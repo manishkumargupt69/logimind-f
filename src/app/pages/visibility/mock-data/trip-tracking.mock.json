@@ -1,282 +1,196 @@
 {
-  "tripNumber": "TRP-24790",
-  "summary": {
-    "tripNo": "TRP-24790",
-    "tripNumber": "TRP-24790",
-    "vehicleNo": "MH04 CD 5521",
-    "vehicleNumber": "MH04 CD 5521",
-    "driver": "Suresh Patil",
-    "driverName": "Suresh Patil",
-    "route": "Pune -> Hubli -> Tumakuru -> Bengaluru",
-    "routeInfo": "Pune -> Hubli -> Tumakuru -> Bengaluru",
-    "totalWeight": "4210 KG",
-    "weight": "4210 KG",
-    "packageCount": "9",
-    "totalPackages": "9",
-    "totalCns": "3",
-    "cnCount": "3",
-    "fcaNumbers": [
-      "FCA-10027",
-      "FCA-10028",
-      "FCA-10029"
+    "tripNumber": "TRP-24817",
+    "summary": {
+        "tripNo": "TRP-24817",
+        "tripNumber": "TRP-24817",
+        "vehicleNo": "RJ14 GH 7782",
+        "vehicleNumber": "RJ14 GH 7782",
+        "driver": "Ramesh Yadav",
+        "driverName": "Ramesh Yadav",
+        "driverDL": "RJ14201988045321",
+        "driverPhone": "+91 98290 71234",
+        "route": "Delhi -> Jaipur -> Ahmedabad -> Surat -> Mumbai",
+        "routeInfo": "Delhi -> Mumbai",
+        "totalWeight": "3240 KG",
+        "weight": "3240 KG",
+        "packageCount": "12",
+        "totalPackages": "12",
+        "totalCns": "3",
+        "cnCount": "3",
+        "fcaNumbers": ["FCA-10041", "FCA-10042"],
+        "bookingNumbers": ["BK-100488", "BK-100501"],
+        "cnNumbers": ["CN-771284", "CN-771295", "CN-771210"],
+        "distanceCoveredKm": 870,
+        "distanceTotalKm": 1410,
+        "currentSpeed": 58,
+        "speedUnit": "km/h",
+        "speedLabel": "Moving",
+        "lastPing": "2026-06-13T03:42:00.000Z",
+        "dispatched": "2026-06-11T01:00:00.000Z",
+        "eta": "2026-06-14"
+    },
+    "tripInfo": {
+        "tripNumber": "TRP-24817",
+        "vehicleNumber": "RJ14 GH 7782",
+        "driverName": "Ramesh Yadav",
+        "routeInfo": "Delhi -> Mumbai",
+        "totalWeight": "3240 KG",
+        "packageCount": "12",
+        "totalCns": "3",
+        "fcaNumbers": ["FCA-10041", "FCA-10042"],
+        "bookingNumbers": ["BK-100488", "BK-100501"],
+        "cnNumbers": ["CN-771284", "CN-771295", "CN-771210"]
+    },
+    "basicInfo": {
+        "tripNumber": "TRP-24817",
+        "vehicleNumber": "RJ14 GH 7782",
+        "driverName": "Ramesh Yadav",
+        "totalWeight": "3240 KG",
+        "packageCount": "12",
+        "totalCns": "3",
+        "fcaNumbers": ["FCA-10041", "FCA-10042"],
+        "bookingNumbers": ["BK-100488", "BK-100501"],
+        "cnNumbers": ["CN-771284", "CN-771295", "CN-771210"],
+        "routeInfo": "Delhi -> Mumbai"
+    },
+    "vehicle": {
+        "vehicleNumber": "RJ14 GH 7782",
+        "type": "32ft Multi-Axle Container",
+        "startOdometer": 184320,
+        "currentOdometer": 185190
+    },
+    "driver": {
+        "name": "Ramesh Yadav",
+        "dl": "RJ14201988045321",
+        "phone": "+91 98290 71234"
+    },
+    "mapPoints": [
+        { "label": "Delhi", "lat": 28.7041, "lng": 77.1025 },
+        { "label": "Jaipur", "lat": 26.9124, "lng": 75.7873 },
+        { "label": "Ahmedabad", "lat": 23.0225, "lng": 72.5714 },
+        { "label": "Surat", "lat": 21.1702, "lng": 72.8311 },
+        { "label": "Mumbai", "lat": 19.076, "lng": 72.8777 }
     ],
-    "bookingNumbers": [
-      "BK-100455"
+    "eventLog": [
+        {
+            "status": "Trip dispatched from Delhi Hub",
+            "title": "Trip dispatched from Delhi Hub",
+            "timeStamp": "2026-06-11T01:15:00.000Z",
+            "location": "Delhi",
+            "actor": "Hub Ops - Delhi",
+            "lat": 28.7041,
+            "lng": 77.1025
+        },
+        {
+            "status": "Departed Jaipur Transit Hub",
+            "title": "Departed Jaipur Transit Hub",
+            "timeStamp": "2026-06-11T11:48:00.000Z",
+            "location": "Jaipur",
+            "actor": "Driver - Ramesh Y.",
+            "lat": 26.9124,
+            "lng": 75.7873
+        },
+        {
+            "status": "Night halt - mandatory rest",
+            "title": "Night halt - mandatory rest",
+            "timeStamp": "2026-06-12T18:08:00.000Z",
+            "location": "Udaipur",
+            "actor": "GPS Telematics",
+            "description": "Driver rest near Udaipur bypass",
+            "lat": 24.5854,
+            "lng": 73.7125
+        },
+        {
+            "status": "Arrived Ahmedabad Hub",
+            "title": "Arrived Ahmedabad Hub",
+            "timeStamp": "2026-06-13T03:36:00.000Z",
+            "location": "Ahmedabad",
+            "actor": "Hub Ops - Ahmedabad",
+            "description": "Cross-dock for Surat consignments",
+            "lat": 23.0225,
+            "lng": 72.5714
+        }
     ],
-    "cnNumbers": [
-      "CN-770980",
-      "CN-770981",
-      "CN-770982"
+    "tripLifecycle": [
+        { "status": "Trip Planned", "timeStamp": "2026-06-10T22:00:00.000Z" },
+        { "status": "Trip Loaded", "timeStamp": "2026-06-11T00:30:00.000Z" },
+        { "status": "Trip Started", "timeStamp": "2026-06-11T01:00:00.000Z" },
+        { "status": "In Transit", "timeStamp": "2026-06-11T01:15:00.000Z" }
     ],
-    "distanceCoveredKm": 908,
-    "distanceTotalKm": 908,
-    "currentSpeed": 0,
-    "lastPing": "2026-06-09T21:00:00.000Z"
-  },
-  "tripInfo": {
-    "tripNumber": "TRP-24790",
-    "vehicleNumber": "MH04 CD 5521",
-    "driverName": "Suresh Patil",
-    "routeInfo": "Pune -> Hubli -> Tumakuru -> Bengaluru",
-    "totalWeight": "4210 KG",
-    "packageCount": "9",
-    "totalCns": "3",
-    "fcaNumbers": [
-      "FCA-10027",
-      "FCA-10028",
-      "FCA-10029"
+    "milestoneEvents": [
+        { "status": "Trip Planned", "timeStamp": "2026-06-10T22:00:00.000Z" },
+        { "status": "Trip Loaded", "timeStamp": "2026-06-11T00:30:00.000Z" },
+        { "status": "Trip Started", "timeStamp": "2026-06-11T01:00:00.000Z" },
+        { "status": "In Transit", "timeStamp": "2026-06-11T01:15:00.000Z" }
     ],
-    "bookingNumbers": [
-      "BK-100455"
+    "telemetry": {
+        "speed": 58,
+        "lastPing": "2026-06-13T03:42:00.000Z",
+        "dispatched": "2026-06-11T01:00:00.000Z",
+        "eta": "2026-06-14",
+        "startOdometer": 184320,
+        "currentOdometer": 185190
+    },
+    "stops": [
+        {
+            "name": "Delhi Origin Hub",
+            "type": "Origin",
+            "planned": "2026-06-11T01:00:00.000Z",
+            "actual": "2026-06-11T01:15:00.000Z",
+            "status": "Departed"
+        },
+        {
+            "name": "Jaipur Transit Hub",
+            "type": "Transit Hub",
+            "planned": "2026-06-11T09:30:00.000Z",
+            "actual": "2026-06-11T10:50:00.000Z",
+            "status": "Departed",
+            "delayNote": "40m24s delayed"
+        },
+        {
+            "name": "Ahmedabad Hub",
+            "type": "Transit Hub",
+            "planned": "2026-06-13T02:30:00.000Z",
+            "actual": "2026-06-13T03:38:00.000Z",
+            "actualDelayed": true,
+            "status": "Current"
+        },
+        {
+            "name": "Surat Delivery",
+            "type": "Delivery",
+            "planned": "2026-06-13T08:30:00.000Z",
+            "actual": null,
+            "status": "Awaiting arrival"
+        },
+        {
+            "name": "Mumbai Destination Hub",
+            "type": "Destination",
+            "planned": "2026-06-14T12:30:00.000Z",
+            "actual": null,
+            "status": "Awaiting arrival"
+        }
     ],
-    "cnNumbers": [
-      "CN-770980",
-      "CN-770981",
-      "CN-770982"
+    "tripConsignments": [
+        {
+            "cnNumber": "CN-771284",
+            "route": "Delhi -> Mumbai",
+            "weight": "1240 KG",
+            "packages": "3 item(s)",
+            "status": "In Transit"
+        },
+        {
+            "cnNumber": "CN-771295",
+            "route": "Delhi -> Mumbai",
+            "weight": "320 KG",
+            "packages": "1 item(s)",
+            "status": "In Transit"
+        },
+        {
+            "cnNumber": "CN-771210",
+            "route": "Delhi -> Surat",
+            "weight": "540 KG",
+            "packages": "1 item(s)",
+            "status": "Undelivered"
+        }
     ]
-  },
-  "basicInfo": {
-    "tripNumber": "TRP-24790",
-    "vehicleNumber": "MH04 CD 5521",
-    "driverName": "Suresh Patil",
-    "totalWeight": "4210 KG",
-    "packageCount": "9",
-    "totalCns": "3",
-    "fcaNumbers": [
-      "FCA-10027",
-      "FCA-10028",
-      "FCA-10029"
-    ],
-    "bookingNumbers": [
-      "BK-100455"
-    ],
-    "cnNumbers": [
-      "CN-770980",
-      "CN-770981",
-      "CN-770982"
-    ],
-    "routeInfo": "Pune -> Hubli -> Tumakuru -> Bengaluru"
-  },
-  "mapPoints": [
-    {
-      "label": "Pune",
-      "lat": 18.5204,
-      "lng": 73.8567
-    },
-    {
-      "label": "Hubli",
-      "lat": 15.3647,
-      "lng": 75.124
-    },
-    {
-      "label": "Tumakuru",
-      "lat": 13.3409,
-      "lng": 77.101
-    },
-    {
-      "label": "Bengaluru",
-      "lat": 12.9716,
-      "lng": 77.5946
-    }
-  ],
-  "eventLog": [
-    {
-      "status": "Trip Planned",
-      "title": "Trip planned",
-      "timeStamp": "2026-06-07T23:00:00.000Z",
-      "createdAt": "2026-06-07T23:00:00.000Z",
-      "location": "Pune",
-      "lat": 18.5204,
-      "lng": 73.8567
-    },
-    {
-      "status": "Trip Loaded",
-      "title": "3 CNs loaded against BK-100455",
-      "timeStamp": "2026-06-07T23:20:00.000Z",
-      "createdAt": "2026-06-07T23:20:00.000Z",
-      "location": "Pune",
-      "lat": 18.5204,
-      "lng": 73.8567
-    },
-    {
-      "status": "Trip Started",
-      "title": "Trip dispatched from Pune Hub",
-      "timeStamp": "2026-06-07T23:40:00.000Z",
-      "createdAt": "2026-06-07T23:40:00.000Z",
-      "location": "Pune",
-      "lat": 18.5204,
-      "lng": 73.8567
-    },
-    {
-      "status": "In Transit",
-      "title": "Reached Hubli transit point",
-      "timeStamp": "2026-06-08T15:30:00.000Z",
-      "createdAt": "2026-06-08T15:30:00.000Z",
-      "location": "Hubli",
-      "lat": 15.3647,
-      "lng": 75.124
-    },
-    {
-      "status": "Cross Dock",
-      "title": "CN-770980 and CN-770982 transferred at Tumakuru",
-      "timeStamp": "2026-06-09T02:20:00.000Z",
-      "createdAt": "2026-06-09T02:20:00.000Z",
-      "location": "Tumakuru",
-      "lat": 13.3409,
-      "lng": 77.101
-    },
-    {
-      "status": "Unloaded",
-      "title": "CN-770981 unloaded at Bengaluru",
-      "timeStamp": "2026-06-09T20:40:00.000Z",
-      "createdAt": "2026-06-09T20:40:00.000Z",
-      "location": "Bengaluru",
-      "lat": 12.9716,
-      "lng": 77.5946
-    },
-    {
-      "status": "Trip Ended",
-      "title": "Trip closed at Bengaluru Hub",
-      "timeStamp": "2026-06-09T21:00:00.000Z",
-      "createdAt": "2026-06-09T21:00:00.000Z",
-      "location": "Bengaluru",
-      "lat": 12.9716,
-      "lng": 77.5946
-    }
-  ],
-  "tripLifecycle": [
-    {
-      "status": "Trip Planned",
-      "timeStamp": "2026-06-07T23:00:00.000Z"
-    },
-    {
-      "status": "Trip Loaded",
-      "timeStamp": "2026-06-07T23:20:00.000Z"
-    },
-    {
-      "status": "Trip Started",
-      "timeStamp": "2026-06-07T23:40:00.000Z"
-    },
-    {
-      "status": "In Transit",
-      "timeStamp": "2026-06-08T15:30:00.000Z"
-    },
-    {
-      "status": "Cross Dock",
-      "timeStamp": "2026-06-09T02:20:00.000Z"
-    },
-    {
-      "status": "Unloaded",
-      "timeStamp": "2026-06-09T20:40:00.000Z"
-    },
-    {
-      "status": "Trip Ended",
-      "timeStamp": "2026-06-09T21:00:00.000Z"
-    }
-  ],
-  "milestoneEvents": [
-    {
-      "status": "Trip Planned",
-      "timeStamp": "2026-06-07T23:00:00.000Z"
-    },
-    {
-      "status": "Trip Loaded",
-      "timeStamp": "2026-06-07T23:20:00.000Z"
-    },
-    {
-      "status": "Trip Started",
-      "timeStamp": "2026-06-07T23:40:00.000Z"
-    },
-    {
-      "status": "In Transit",
-      "timeStamp": "2026-06-08T15:30:00.000Z"
-    },
-    {
-      "status": "Cross Dock",
-      "timeStamp": "2026-06-09T02:20:00.000Z"
-    },
-    {
-      "status": "Unloaded",
-      "timeStamp": "2026-06-09T20:40:00.000Z"
-    },
-    {
-      "status": "Trip Ended",
-      "timeStamp": "2026-06-09T21:00:00.000Z"
-    }
-  ],
-  "telemetry": {
-    "speed": 0,
-    "lastPing": "2026-06-09T21:00:00.000Z",
-    "startOdometer": 98230,
-    "currentOdometer": 99210
-  },
-  "stops": [
-    {
-      "name": "Pune Origin Hub",
-      "type": "Origin",
-      "planned": "2026-06-07T23:30:00.000Z",
-      "actual": "2026-06-07T23:40:00.000Z"
-    },
-    {
-      "name": "Hubli Transit",
-      "type": "Transit",
-      "planned": "2026-06-08T14:30:00.000Z",
-      "actual": "2026-06-08T15:30:00.000Z"
-    },
-    {
-      "name": "Tumakuru Transfer",
-      "type": "CrossDock",
-      "planned": "2026-06-09T02:00:00.000Z",
-      "actual": "2026-06-09T02:20:00.000Z"
-    },
-    {
-      "name": "Bengaluru Hub",
-      "type": "Destination",
-      "planned": "2026-06-09T20:30:00.000Z",
-      "actual": "2026-06-09T21:00:00.000Z"
-    }
-  ],
-  "tripConsignments": [
-    {
-      "cnNumber": "CN-770980",
-      "bookingNumber": "BK-100455",
-      "weight": "1850 KG",
-      "packages": "3",
-      "deliveredByTrip": false
-    },
-    {
-      "cnNumber": "CN-770981",
-      "bookingNumber": "BK-100455",
-      "weight": "960 KG",
-      "packages": "2",
-      "deliveredByTrip": true
-    },
-    {
-      "cnNumber": "CN-770982",
-      "bookingNumber": "BK-100455",
-      "weight": "1400 KG",
-      "packages": "4",
-      "deliveredByTrip": false
-    }
-  ]
 }
