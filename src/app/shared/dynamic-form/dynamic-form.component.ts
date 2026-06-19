@@ -35,6 +35,8 @@ import { primeNgModules } from '@/importPrimeNg';
 import { MobileCountryInputComponent } from '../components/mobile-country-input/mobile-country-input.component';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { RoleMenuMappingComponent } from '@/pages/masterData/global/role-menu-mapping/role-menu-mapping.component';
+import { merge } from 'rxjs';
+import { EMPTY } from 'rxjs';
 function volumePackingValidator(group: AbstractControl): ValidationErrors | null {
   const form = group as FormGroup;
   const errors: ValidationErrors = {};
@@ -136,6 +138,8 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
   private _shipPointNameAutoFillSub: any;
   private _shipPointNameManualEdit = false;
   private _isAutoFillingName = false;
+  private _shipPointNameAutoFillActivated = true;
+  private _shipPointInitialSignature = '';
   // Internal watcher flag for PODetails tabular auto-calc
   private _poDetailsTabularWatcher: boolean = false;
   isInitialPageLoad: boolean = true;
@@ -369,6 +373,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
    */
   private procurementService = inject(ProcurementService);
   private translation = inject(TranslationService);
+
   onSendToVendor(item: any) {
     this.sendToVendorDisabled = true;
     this.hideUpdateRfqButton = true;
@@ -542,6 +547,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
                 payload.filters.codeValue = { contains: searchTerm };
               }
             } else if (field.name === 'parentId') {
+              parentField = null;
               const configComponentType = endpointConfig.payload.filters?.componentType?.equals;
               payload.filters = {
                 componentType: { equals: configComponentType }
@@ -1186,6 +1192,18 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       return;
     }
 
+    const getSignature = (): string => {
+      const customerId = customerIdCtrl?.value ?? '';
+      const cityId = cityIdCtrl?.value ?? '';
+      const postalCodeId = postalCodeIdCtrl?.value ?? '';
+      return `${customerId}|${cityId}|${postalCodeId}`;
+    };
+
+    // For ship-point edit prefill, preserve incoming name string until one of these fields changes.
+    const isShipPointEditPrefill = this.isEditMode && !!this.initialValue?.name;
+    this._shipPointNameAutoFillActivated = !isShipPointEditPrefill;
+    this._shipPointInitialSignature = getSignature();
+
     // Prevent duplicate subscriptions
     if (this._shipPointNameManualEditSub) this._shipPointNameManualEditSub.unsubscribe?.();
     this._shipPointNameManualEditSub = nameCtrl.valueChanges.subscribe(val => {
@@ -1197,40 +1215,86 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     // Helper to get optionLabel for dropdowns robustly
     const getOptionLabel = (fieldName: string, value: any): string => {
       if (!value) return '';
+      if (typeof value === 'object') {
+        if (fieldName === 'customerId') {
+          return value?.name || value?.nameCode || value?.code || value?.label || value?.value || '';
+        }
+        return value?.nameCode || value?.name || value?.code || value?.label || value?.value || '';
+      }
       const field = this.fields.find(f => f.name === fieldName);
-      const options = this.fieldOptions[fieldName] || this.getFieldOptions(fieldName) || [];
-      let optLabel = fieldName === 'postalCodeId' ? 'code' : (field?.options?.optionLabel || field?.config?.optionLabel || 'label');
+      const optionsFromField = this.fieldOptions[fieldName] || this.getFieldOptions(fieldName) || [];
+      const optionsFromInitial = this.initialValue?.[`${fieldName}Options`] || [];
+      const options = [...optionsFromField, ...optionsFromInitial];
+      const optionValueKey = field?.options?.optionValue || field?.config?.optionValue || 'id';
+      const optLabel = fieldName === 'postalCodeId' ? 'code' : (field?.options?.optionLabel || field?.config?.optionLabel || 'label');
       let found = options.find((o: any) => {
-        return o.value == value || o.id == value || o[optLabel] == value;
+        return o?.[optionValueKey] == value || o?.value == value || o?.id == value || o?.[optLabel] == value;
       });
       if (!found && typeof value === 'string') {
-        found = options.find((o: any) => String(o.value) === value || String(o.id) === value);
+        found = options.find((o: any) => String(o?.[optionValueKey]) === value || String(o?.value) === value || String(o?.id) === value);
       }
       if (!found) {
+        if (fieldName === 'customerId') {
+          const initialCustomer = this.initialValue?.customer;
+          const initialCustomerId = this.initialValue?.customerId;
+          if (initialCustomer && (initialCustomer.id == value || initialCustomer.value == value || initialCustomerId == value)) {
+            return initialCustomer?.name || initialCustomer?.nameCode || initialCustomer?.label || '';
+          }
+          return '';
+        }
         return value;
       }
-      return found[optLabel] || found.label || found.name || value;
+      if (fieldName === 'customerId') {
+        return found?.name || found?.nameCode || found?.label || '';
+      }
+      return found?.[optLabel] || found?.label || found?.nameCode || found?.name || '';
     };
 
-    // Subscribe to changes in any of the relevant fields
-    this._shipPointNameAutoFillSub = this.form.valueChanges.subscribe(formVal => {
+    const updateShipPointName = () => {
       if (this._shipPointNameManualEdit) return;
-      // Prefer customerId if present, else dealerName
+      // Prefer customer label if present, else dealer/additional name.
       let firstLabel = '';
       if (customerIdCtrl && customerIdCtrl.value) {
         firstLabel = getOptionLabel('customerId', customerIdCtrl.value);
-      } else if (dealerNameCtrl && dealerNameCtrl.value) {
+      }
+      if (!firstLabel && dealerNameCtrl && dealerNameCtrl.value) {
         firstLabel = dealerNameCtrl.value;
-      } else if (additionalNameCtrl && additionalNameCtrl.value) {
+      }
+      if (!firstLabel && additionalNameCtrl && additionalNameCtrl.value) {
         firstLabel = additionalNameCtrl.value;
       }
-      const stateLabel = getOptionLabel('stateId', stateIdCtrl.value);
+
       const cityLabel = getOptionLabel('cityId', cityIdCtrl.value);
       const postalLabel = getOptionLabel('postalCodeId', postalCodeIdCtrl.value);
-      const joined = [firstLabel, '-', stateLabel, '-', cityLabel, '-', postalLabel].filter(Boolean).join(' ');
+      const joined = [firstLabel, cityLabel, postalLabel].filter(Boolean).join(' - ');
+
       this._isAutoFillingName = true;
       nameCtrl.setValue(joined, { emitEvent: false });
       this._isAutoFillingName = false;
+    };
+
+    if (this._shipPointNameAutoFillActivated) {
+      updateShipPointName();
+    }
+
+    // Subscribe only to ship-point name-driving fields.
+    const customerChanges$ = customerIdCtrl?.valueChanges ?? EMPTY;
+    const cityChanges$ = cityIdCtrl?.valueChanges ?? EMPTY;
+    const postalChanges$ = postalCodeIdCtrl?.valueChanges ?? EMPTY;
+
+    this._shipPointNameAutoFillSub = merge(
+      customerChanges$,
+      cityChanges$,
+      postalChanges$
+    ).subscribe(() => {
+      const currentSignature = getSignature();
+      if (!this._shipPointNameAutoFillActivated) {
+        if (currentSignature === this._shipPointInitialSignature) {
+          return;
+        }
+        this._shipPointNameAutoFillActivated = true;
+      }
+      updateShipPointName();
     });
   }
   private setupFieldSync() {
@@ -3108,8 +3172,6 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
         payloadKey = field.options.parentKey;
       }
     }
-
-
 
     // Check if this field has dynamic endpoints configuration OR endpoint is 'dynamic'
     if (field.options?.dynamicEndpoints || field.options?.endpoint === 'dynamic') {
