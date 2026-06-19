@@ -14,6 +14,7 @@ import { buildUpdatePayload, formatToISODate } from './job-sheet-utils';
 import { StepperComponent } from '@/shared/components/stepper/stepper.component';
 import type { StepChangeEvent } from '@/shared/components/stepper/stepper.interfaces';
 import { FileUploadComponent, FileUploadConfig } from '@/shared/components/file-upload/file-upload.component';
+import { MaterialAgainstJobsheetService } from '@/pages/operations/Fleet-operations/material-against-jobsheet/material-against-jobsheet.service';
 
 import type {
   StepConfig, DropdownOption,
@@ -44,6 +45,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private facade = inject(JobSheetFacadeService);
+  private materialAgainstJobsheetService = inject(MaterialAgainstJobsheetService);
   private cdr = inject(ChangeDetectorRef);
   private utilityService = inject(UtilityService);
   readonly translationService = inject(TranslationService);
@@ -105,6 +107,15 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
   materialForm!: FormGroup;
   editingMaterialIndex: number | null = null;
   materialLoading = false;
+
+  // Issue History Dialog state
+  issueHistoryDialogVisible = false;
+  issueHistoryLoading = false;
+  issueHistoryLoadingId: string | null = null;
+  selectedItemHistory: Array<{ issueQty: number; issuedBy: string; remarks: string; issuedAt: string }> = [];
+  selectedItemHistoryLabel = '';
+  selectedItemTotalRequired = 0;
+  selectedItemTotalIssued = 0;
 
   // ORM state
   ormLoading = false;
@@ -778,6 +789,19 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
   private patchJobSheetForm(detail: any): void {
     if (!detail) return;
 
+    detail.vehicle = detail.vehicle || {};
+    detail.driver = detail.driver || {};
+
+    if (detail.totalTyres) detail.vehicle.totalTyres = detail.vehicle.totalTyres ?? detail.totalTyres;
+    if (detail.modelName) detail.vehicle.model = detail.vehicle.model || { modelName: detail.modelName };
+    if (detail.vehicleNumber) detail.vehicle.vehicleNumber = detail.vehicle.vehicleNumber ?? detail.vehicleNumber;
+
+    if (detail.licenseNumber) detail.driver.licenseNumber = detail.driver.licenseNumber ?? detail.licenseNumber;
+    if (detail.licenseValidTill) detail.driver.licenseValidTill = detail.driver.licenseValidTill ?? detail.licenseValidTill;
+    if (detail.driverName) detail.driver.name = detail.driver.name ?? detail.driverName;
+    if (detail.driverCode) detail.driver.driverCode = detail.driver.driverCode ?? detail.driverCode;
+    if (detail.driverCode || detail.driverName) detail.driver.nameCode = detail.driver.nameCode ?? (detail.driverCode || detail.driverName);
+
     const resolvedLocationId = detail.locationId && typeof detail.locationId === 'object' ? (detail.locationId.id || detail.locationId.value) : detail.locationId;
 
     if (this.isReadOnly) {
@@ -804,8 +828,9 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
       // 4. Supervisor option
       this.supervisorOptions = [{
-        label: detail.supervisor?.name || detail.supervisor?.nameCode || 'Selected Supervisor',
-        value: detail.supervisorId
+        label: detail.supervisor?.name || detail.supervisorName || detail.supervisor?.nameCode || 'Selected Supervisor',
+        value: detail.supervisorId,
+        name: detail.supervisor?.name || detail.supervisorName || detail.supervisor?.nameCode || ''
       }];
 
       // 5. Tyre Supervisor option
@@ -883,17 +908,17 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       const vehicle = detail.vehicle || {};
       const driver = detail.driver || {};
       this.vehicleInfo = {
-        totalTyres: vehicle.totalTyres ?? vehicle.noOfTyres ?? vehicle.numberOfTyres ?? null,
-        model: vehicle.model?.modelName || vehicle.modelNumber || (typeof vehicle.model === 'string' ? vehicle.model : '') || vehicle.vehicleModel || ''
+        totalTyres: vehicle.totalTyres ?? vehicle.noOfTyres ?? vehicle.numberOfTyres ?? detail.totalTyres ?? null,
+        model: vehicle.model?.modelName || vehicle.modelNumber || (typeof vehicle.model === 'string' ? vehicle.model : '') || vehicle.vehicleModel || detail.modelName || detail.vehicleModel || ''
       };
       this.vehicleNumber = vehicle.vehicleNumber || detail.vehicleNumber || '';
       this.vehicleTypeName = vehicle.vehicleType?.vehicleType || detail.vehicleType?.vehicleType || '';
       this.modelId = vehicle.modelId || vehicle.model?.id || detail.modelId || null;
       this.driverInfo = {
-        driverCode: driver.nameCode || driver.driverCode || driver.code || '',
-        driverName: driver.name || driver.driverName || driver.employeeName || driver.nameCode || '',
-        licenseNumber: driver.licenseNumber || driver.licenceNumber || '',
-        licenseValidTill: driver.licenseValidTill || driver.licenceValidTill || ''
+        driverCode: driver.nameCode || driver.driverCode || driver.code || detail.driverCode || '',
+        driverName: driver.name || driver.driverName || driver.employeeName || driver.nameCode || detail.driverName || '',
+        licenseNumber: driver.licenseNumber || driver.licenceNumber || detail.licenseNumber || '',
+        licenseValidTill: driver.licenseValidTill || driver.licenceValidTill || detail.licenseValidTill || ''
       };
       this.lastKm = detail.prevKmReading ?? detail.lastKm ?? vehicle.initialKilometer ?? vehicle.initialKm ?? 0;
       this.updateCurrentKmValidators();
@@ -1181,6 +1206,10 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       return;
     }
 
+    const supervisorId = this.jobSheetForm.get('basic_info.supervisorId')?.value;
+    const selectedSupervisor = this.supervisorOptions.find(o => o.value === supervisorId);
+    const supervisorName = selectedSupervisor?.name || selectedSupervisor?.label || '';
+
     const payload = this.facade.getStep1Payload(
       this.jobSheetForm.getRawValue(),
       this.initialValue,
@@ -1189,7 +1218,8 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       this.jobSheetTypeOptions,
       this.vehicleNumber,
       this.kmRun,
-      this.lastKm
+      this.lastKm,
+      supervisorName
     );
     if (!payload) return;
 
@@ -1969,6 +1999,82 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       },
       error: (err) => {
         this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToUpdateJobSheet', 'Failed to update Job Sheet'));
+      }
+    });
+  }
+
+  openIssueHistory(rowIndex: number): void {
+    const ctrl = this.materials.at(rowIndex);
+    const materialRequestId: string = ctrl.get('id')?.value;
+    if (!materialRequestId) return;
+
+    this.selectedItemHistoryLabel = ctrl.get('itemName')?.value || '';
+    this.selectedItemTotalRequired = ctrl.get('requiredQty')?.value ?? 0;
+    this.selectedItemHistory = [];
+    this.selectedItemTotalIssued = 0;
+    this.issueHistoryLoading = true;
+    this.issueHistoryLoadingId = materialRequestId;
+    this.issueHistoryDialogVisible = true;
+    this.cdr.markForCheck();
+
+    const payload = {
+      page: 1,
+      limit: 100,
+      sortBy: 'createdAt',
+      sortOrder: 'desc',
+      select: {
+        materialRequestId: true,
+        status: true,
+        requiredQty: true,
+        approvedQty: true,
+        issuedQty: true,
+        balanceQty: true,
+        issueQty: true,
+        remarks: true,
+        item: {
+          select: {
+            itemCode: true,
+            itemName: true,
+            id: true
+          }
+        },
+        issueHistory: {
+          select: {
+            issueQty: true,
+            issuedBy: true,
+            remarks: true,
+            issuedAt: true
+          }
+        }
+      },
+      filters: {
+        materialRequestId
+      }
+    };
+
+    this.materialAgainstJobsheetService.getMaterialAgainstJobsheetList(payload).subscribe({
+      next: (res: any) => {
+        const records: any[] = res?.data?.data || [];
+        const first = records[0];
+        const history = first?.issueHistory || [];
+        this.selectedItemHistory = history.map((h: any) => ({
+          issueQty: h.issueQty ?? 0,
+          issuedBy: h.issuedBy || '',
+          remarks: h.remarks || '',
+          issuedAt: h.issuedAt || ''
+        }));
+        this.selectedItemTotalIssued = this.selectedItemHistory.reduce((sum, h) => sum + (h.issueQty ?? 0), 0);
+        this.selectedItemTotalRequired = first?.requiredQty ?? this.selectedItemTotalRequired;
+        this.issueHistoryLoading = false;
+        this.issueHistoryLoadingId = null;
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.selectedItemHistory = [];
+        this.issueHistoryLoading = false;
+        this.issueHistoryLoadingId = null;
+        this.utilityService.showError(this.t('errorMessages.failedToLoadIssueHistory', 'Failed to load issue history'));
+        this.cdr.markForCheck();
       }
     });
   }

@@ -149,6 +149,7 @@ export interface JobSheetPayload {
   supervisorId?: string;
   tyreSupervisorId?: string;
   addKmRun?: number;
+  supervisorName?: string;
 }
 
 export interface StepConfig {
@@ -165,6 +166,7 @@ export interface DropdownOption {
   label: string;
   value: string;
   data?: any;
+  name?: string;
 }
 
 export interface JobSheetLookupFieldConfig {

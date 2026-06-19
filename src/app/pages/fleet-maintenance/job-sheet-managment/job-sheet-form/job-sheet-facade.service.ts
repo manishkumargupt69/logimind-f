@@ -104,7 +104,8 @@ export class JobSheetFacadeService {
         const data = res?.data?.data || [];
         return data.map((item: any) => ({
           label: item.nameCode || item.name || 'Unknown',
-          value: item.id
+          value: item.id,
+          name: item.name || item.nameCode || ''
         }));
       }),
       catchError(() => of([]))
@@ -202,7 +203,8 @@ export class JobSheetFacadeService {
     jobSheetTypeOptions: DropdownOption[],
     vehicleNumber: string,
     kmRun: number,
-    lastKm: number
+    lastKm: number,
+    supervisorName?: string
   ): Partial<JobSheetPayload> | null {
     const rawVehicleId = formVal.basic_info?.vehicleId;
     const vehicleId = rawVehicleId && typeof rawVehicleId === 'object' ? rawVehicleId.value : rawVehicleId;
@@ -234,7 +236,8 @@ export class JobSheetFacadeService {
       vehicleNumber,
       typeId,
       kmRun,
-      prevKmReading: lastKm
+      prevKmReading: lastKm,
+      supervisorName
     };
   }
 
