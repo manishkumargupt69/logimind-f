@@ -21,7 +21,6 @@ import { Step1BasicInfoComponent } from './steps/step1-basic-info/step1-basic-in
 import { Step2ComplaintsComponent } from './steps/step2-complaints/step2-complaints.component';
 import { Step3OrmComponent } from './steps/step3-orm/step3-orm.component';
 import { Step4PreventiveComponent } from './steps/step4-preventive/step4-preventive.component';
-import { Step5MechanicComponent } from './steps/step5-mechanic/step5-mechanic.component';
 import { Step6MaterialComponent } from './steps/step6-material/step6-material.component';
 import { Step7WorkExecutionComponent } from './steps/step7-work-execution/step7-work-execution.component';
 import { Step8ReviewComponent } from './steps/step8-review/step8-review.component';
@@ -45,7 +44,6 @@ import type {
     Step2ComplaintsComponent,
     Step3OrmComponent,
     Step4PreventiveComponent,
-    Step5MechanicComponent,
     Step6MaterialComponent,
     Step7WorkExecutionComponent,
     Step8ReviewComponent,
@@ -139,11 +137,10 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     { index: 1, label: 'Vehicle & Job Details', key: 'basic_info', icon: 'pi pi-truck' },
     { index: 2, label: 'Driver Complaints', key: 'step_complaints', icon: 'pi pi-comment' },
     { index: 3, label: 'On-Road Maintenance', key: 'step_orm', icon: 'pi pi-exclamation-triangle' },
-    { index: 4, label: 'Preventive Maintenance', key: 'step_preventive', icon: 'pi pi-shield' },
-    { index: 5, label: 'Mechanic Requirement', key: 'step_mechanic', icon: 'pi pi-users' },
-    { index: 6, label: 'Material Requirements', key: 'step_material', icon: 'pi pi-box' },
-    { index: 7, label: 'Work Execution', key: 'step_work', icon: 'pi pi-wrench' },
-    { index: 8, label: 'Review & Submit', key: 'step_review', icon: 'pi pi-check-circle' }
+    { index: 4, label: 'Work List', key: 'step_preventive', icon: 'pi pi-shield' },
+    { index: 5, label: 'Material Requirements', key: 'step_material', icon: 'pi pi-box' },
+    { index: 6, label: 'Work Execution', key: 'step_work', icon: 'pi pi-wrench' },
+    { index: 7, label: 'Review & Submit', key: 'step_review', icon: 'pi pi-check-circle' }
   ];
 
   private navInfo: any = null;
@@ -1568,9 +1565,17 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
   private saveStep3(onSuccess: () => void): void {
     if (this.isReadOnly || !this.store.jobSheetId()) { onSuccess(); return; }
-    const payload = this.facade.getStep3Payload(this.jobSheetForm.getRawValue(), this.store.initialValue());
-    if (!payload) return;
-    const updatePayload = buildUpdatePayload(this.store.initialValue(), payload);
+    const pmPayload = this.facade.getStep3Payload(this.jobSheetForm.getRawValue(), this.store.initialValue());
+    const mechPayload = this.facade.getStepMechanicPayload(this.jobSheetForm.getRawValue(), this.store.initialValue());
+    if (!pmPayload || !mechPayload) return;
+
+    const mergedPayload = {
+      ...this.store.initialValue(),
+      ...pmPayload,
+      ...mechPayload
+    };
+
+    const updatePayload = buildUpdatePayload(this.store.initialValue(), mergedPayload);
     if (!updatePayload.hasChanges) { onSuccess(); return; }
     this.facade.updateJobSheet(this.store.jobSheetId()!, updatePayload.changedFields).subscribe({
       next: () => { this.store.initialValue.set({ ...this.store.initialValue(), ...updatePayload.changedFields }); onSuccess(); },
@@ -1618,8 +1623,6 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       if (!this.store.validateStep3()) return;
       this.saveStep3(() => { this.store.currentStep.set(step + 1); this.scrollToTop(); this.cdr.markForCheck(); });
     } else if (step === 5) {
-      this.saveStepMechanic(() => { this.store.currentStep.set(step + 1); this.scrollToTop(); this.cdr.markForCheck(); });
-    } else if (step === 6) {
       if (!this.store.validateStepMaterial()) return;
       this.saveStepMaterial(() => { this.store.currentStep.set(step + 1); this.scrollToTop(); this.cdr.markForCheck(); });
     } else {
@@ -1659,8 +1662,6 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       if (!this.store.validateStep3()) { proceed?.(false); return; }
       this.saveStep3(() => done(true));
     } else if (current === 5 && step > 5) {
-      this.saveStepMechanic(() => done(true));
-    } else if (current === 6 && step > 6) {
       if (!this.store.validateStepMaterial()) { proceed?.(false); return; }
       this.saveStepMaterial(() => done(true));
     } else {
@@ -1685,7 +1686,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       if (step === 1) this.store.validateStep1();
       else if (step === 2) this.store.validateStep2();
       else if (step === 4) this.store.validateStep3();
-      else if (step === 6) this.store.validateStepMaterial();
+      else if (step === 5) this.store.validateStepMaterial();
       return;
     }
 
@@ -1703,8 +1704,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     else if (step === 2) this.saveStep2(() => { showSavedMessage(); nav(); });
     else if (step === 3) this.saveStepOrm(() => { showSavedMessage(); nav(); });
     else if (step === 4) this.saveStep3(() => { showSavedMessage(); nav(); });
-    else if (step === 5) this.saveStepMechanic(() => { showSavedMessage(); nav(); });
-    else if (step === 6) this.saveStepMaterial(() => { showSavedMessage(); nav(); });
+    else if (step === 5) this.saveStepMaterial(() => { showSavedMessage(); nav(); });
     else { showSavedMessage(); nav(); }
   }
 

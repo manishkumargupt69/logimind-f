@@ -37,7 +37,7 @@ export class JobSheetFormStore {
 
   // ── Wizard signals ────────────────────────────────────────────────────────
   currentStep = signal<number>(1);
-  totalSteps = 8;
+  totalSteps = 7;
 
   isReadOnly = signal<boolean>(false);
   isEditMode = signal<boolean>(false);
@@ -170,8 +170,7 @@ export class JobSheetFormStore {
       case 1: return this.jobSheetForm.get('basic_info');
       case 2: return this.jobSheetForm.get('step_complaints');
       case 4: return this.jobSheetForm.get('step_preventive');
-      case 5: return this.jobSheetForm.get('step_mechanic');
-      case 6: return this.jobSheetForm.get('step_material');
+      case 5: return this.jobSheetForm.get('step_material');
       default: return null;
     }
   }
@@ -187,7 +186,7 @@ export class JobSheetFormStore {
       case 1: return this.validateStep1();
       case 2: return this.validateStep2();
       case 4: return this.validateStep3();
-      case 6: return this.validateStepMaterial();
+      case 5: return this.validateStepMaterial();
       default: return true;
     }
   }

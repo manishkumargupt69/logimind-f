@@ -601,6 +601,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "enterVehicleNumber": "Enter Vehicle Number"
     },
     "label": {
+        "workList": "Work List",
         "launchType": "Launch Type",
         "entity": "Entity",
         "sendVia": "Send Via",
@@ -1471,7 +1472,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "hsdLtr": "HSD Ltr",
         "advancePurpose": "Advance Purpose",
         "tripAdvanceAmount": "Trip Advance Amount",
-        "preventiveMaintenance": "Preventive Maintenance",
+        "preventiveMaintenance": "Work List",
         "loadingSchedule": "Loading preventive schedule...",
         "pmScheduleInfo": "Pre-filled from schedule. Select items to include. Mandatory items are auto-selected.",
         "noPreventiveSchedule": "No preventive maintenance items. Click Add Manually or go back and ensure a vehicle with a configured schedule is selected.",

@@ -64,6 +64,7 @@
             <app-step4-preventive
               [formArray]="preventiveMaintenances"
               [pmForm]="store.pmForm"
+              [mechanics]="mechanics"
               [workGroupOptions]="workGroupOptions"
               [filteredDialogWorkItemOptions]="filteredDialogWorkItemOptions"
               [pmLoading]="pmLoading"
@@ -81,29 +82,8 @@
             </app-step4-preventive>
           </div>
 
-          <!-- Step 5: Mechanic Requirement -->
-          <div *ngIf="currentStep === 5" class="step-panel" formGroupName="step_mechanic">
-            <app-step5-mechanic
-              [formArray]="mechanics"
-              [mechanicForm]="store.mechanicForm"
-              [workGroupOptions]="workGroupOptions"
-              [filteredMechanicOptions]="filteredMechanicOptions"
-              [showMechanicFormPanel]="showMechanicFormPanel"
-              [selectedMechanicDetails]="selectedMechanicDetails"
-              [missingSkillGroups]="missingSkillGroups"
-              [isReadOnly]="isReadOnly"
-              (openAddMechanicDialog)="onOpenAddMechanicDialog()"
-              (closeMechanicDialog)="onCloseMechanicDialog()"
-              (saveMechanicDialog)="onSaveMechanicDialog()"
-              (mechanicWorkGroupChange)="onDialogMechanicWorkGroupChange()"
-              (mechanicFilter)="onDialogMechanicFilter($event)"
-              (mechanicSelect)="onMechanicSelect($event)"
-              (removeMechanic)="onRemoveMechanicItem($event)">
-            </app-step5-mechanic>
-          </div>
-
-          <!-- Step 6: Material Requirements -->
-          <div *ngIf="currentStep === 6" class="step-panel" formGroupName="step_material">
+          <!-- Step 5: Material Requirements -->
+          <div *ngIf="currentStep === 5" class="step-panel" formGroupName="step_material">
             <app-step6-material
               [formArray]="materials"
               [materialForm]="store.materialForm"
@@ -137,16 +117,16 @@
             </app-step6-material>
           </div>
 
-          <!-- Step 7: Work Execution -->
-          <div *ngIf="currentStep === 7" class="step-panel">
+          <!-- Step 6: Work Execution -->
+          <div *ngIf="currentStep === 6" class="step-panel">
             <app-step7-work-execution
               [isReadOnly]="isReadOnly"
               [selectedPreventiveMaintenances]="selectedPreventiveMaintenances">
             </app-step7-work-execution>
           </div>
 
-          <!-- Step 8: Review & Submit -->
-          <div *ngIf="currentStep === 8" class="step-panel">
+          <!-- Step 7: Review & Submit -->
+          <div *ngIf="currentStep === 7" class="step-panel">
             <app-step8-review
               [formGroup]="jobSheetForm"
               [isReadOnly]="isReadOnly"

@@ -1,7 +1,19 @@
 <div>
+  <!-- Warning: Missing Skill Groups -->
+  <p-message *ngIf="missingSkillGroups.length > 0" severity="warn" styleClass="mb-4 w-full block">
+    <ng-template pTemplate>
+      <div class="flex items-center gap-2 w-full">
+        <i class="pi pi-exclamation-triangle"></i>
+        <span>{{ t('warningMessages.missingSkillGroups', 'Warning: Missing mechanics for the following selected preventive maintenance work groups:') }}
+          <strong>{{ missingSkillGroups.join(', ') }}</strong>
+        </span>
+      </div>
+    </ng-template>
+  </p-message>
+
   <!-- Header + Add Manual Button -->
   <div class="flex justify-between items-center mb-3">
-    <h4 class="font-bold text-lg m-0">{{ t('label.preventiveMaintenance', 'Preventive Maintenance') }}</h4>
+    <h4 class="font-bold text-lg m-0">{{ t('label.workList', 'Work List') }}</h4>
     <button *ngIf="!isReadOnly" pButton type="button" icon="pi pi-plus"
       [label]="t('buttons.addManual', 'Add Manually')" class="p-button-sm p-button-outlined"
       (click)="openAddPmDialog.emit()"></button>
@@ -88,6 +100,7 @@
           <th style="width: 6rem" class="text-center">{{ t('label.overdueKm', 'Overdue KM') }}</th>
           <th style="width: 6rem" class="text-center">{{ t('label.overdueDays', 'Overdue Days') }}</th>
           <th style="width: 5rem" class="text-center">{{ t('label.mandatory', 'Mandatory') }}</th>
+          <th style="width: 12rem" class="text-center">{{ t('label.mechanics', 'Mechanics') }}</th>
           <th>{{ t('label.remarks', 'Remarks') }}</th>
           <th *ngIf="!isReadOnly" style="width: 5.5rem" class="text-center">{{ t('label.action', 'Action') }}
           </th>
@@ -131,6 +144,25 @@
             <span *ngIf="!ctrl.get('mandatory')?.value" class="text-gray-400 text-xs">—</span>
           </td>
 
+          <!-- Inline Assigned Mechanics Names and Manage/Assign button -->
+          <td class="text-center">
+            <div class="flex flex-col items-center gap-1">
+              <div class="flex flex-wrap gap-1 justify-center max-w-[12rem]" *ngIf="getMechanicsForGroup(ctrl.get('workGroupId')?.value).length > 0">
+                <span *ngFor="let mech of getMechanicsForGroup(ctrl.get('workGroupId')?.value)" class="text-xs bg-blue-100 text-blue-800 rounded px-1.5 py-0.5 font-medium">
+                  {{ mech.value.name }}
+                </span>
+              </div>
+              <button pButton type="button" 
+                [icon]="isReadOnly ? 'pi pi-eye' : (getMechanicsForGroup(ctrl.get('workGroupId')?.value).length > 0 ? 'pi pi-pencil' : 'pi pi-user-plus')"
+                [label]="isReadOnly ? t('buttons.view', 'View') : (getMechanicsForGroup(ctrl.get('workGroupId')?.value).length > 0 ? t('buttons.manage', 'Manage') : t('buttons.assign', 'Assign'))"
+                class="p-button-text p-button-sm p-0 font-medium"
+                [class.p-button-info]="getMechanicsForGroup(ctrl.get('workGroupId')?.value).length > 0"
+                [class.p-button-secondary]="getMechanicsForGroup(ctrl.get('workGroupId')?.value).length === 0"
+                (click)="openManageMechanics(i, ctrl.get('workGroupId')?.value, ctrl.get('workGroupName')?.value)">
+              </button>
+            </div>
+          </td>
+
           <td class="p-fluid">
             <span class="text-sm">
               {{ ctrl.get('remarks')?.value || '—' }}
@@ -152,7 +184,7 @@
 
       <ng-template pTemplate="emptymessage">
         <tr>
-          <td [attr.colspan]="isReadOnly ? 8 : 9" class="text-center p-6">
+          <td [attr.colspan]="isReadOnly ? 9 : 10" class="text-center p-6">
             <div class="flex flex-col items-center gap-2">
               <i class="pi pi-shield text-3xl text-gray-300"></i>
               <span class="text-gray-500 text-sm">{{ t('label.noPreventiveSchedule', 'No preventive
@@ -164,4 +196,75 @@
       </ng-template>
     </p-table>
   </div>
+
+  <!-- Manage Mechanics Dialog Modal -->
+  <p-dialog [(visible)]="showManageMechanicsDialog" [modal]="true" [draggable]="false" [resizable]="false"
+    [style]="{ width: '600px', 'max-width': '95vw' }"
+    [header]="t('label.manageMechanicsFor', 'Manage Mechanics') + (activeWorkGroupName ? ' — ' + activeWorkGroupName : '')"
+    appendTo=".layout-container">
+    
+    <div class="flex flex-col gap-4">
+      <!-- Selection Area (only if not ReadOnly) -->
+      <div *ngIf="!isReadOnly" class="bg-gray-50 p-4 border border-gray-200 rounded-lg">
+        <h5 class="font-bold text-sm text-gray-800 mb-2">{{ t('label.assignNewMechanic', 'Assign New Mechanic') }}</h5>
+        <div class="flex gap-3 items-end">
+          <div class="flex-1 flex flex-col gap-1">
+            <label class="font-semibold text-xs text-gray-600">{{ t('label.mechanicName', 'Mechanic Name') }}</label>
+            <p-dropdown [options]="filteredMechanics" [(ngModel)]="selectedMechanicId"
+              [placeholder]="t('placeholder.selectMechanic', 'Select Mechanic')" appendTo="body" styleClass="w-full p-inputtext-sm"
+              [filter]="true" (onChange)="onMechanicSelect($event)" [disabled]="mechanicLoading"></p-dropdown>
+          </div>
+          <button pButton type="button" [label]="t('buttons.assign', 'Assign')" icon="pi pi-plus"
+            class="p-button-primary p-button-sm h-[38px]" [disabled]="!selectedMechanicId" (click)="assignMechanic()"></button>
+        </div>
+      </div>
+
+      <!-- Assigned Mechanics List Table -->
+      <div class="compact-table-container">
+        <p-table [value]="getMechanicsForGroup(activeWorkGroupId || '')" styleClass="p-datatable-sm p-datatable-gridlines" responsiveLayout="scroll">
+          <ng-template pTemplate="header">
+            <tr>
+              <th style="width: 3rem" class="text-center">#</th>
+              <th>{{ t('label.mechanicName', 'Mechanic Name') }}</th>
+              <th>{{ t('label.email', 'Email') }}</th>
+              <th>{{ t('label.phone', 'Phone') }}</th>
+              <th>{{ t('label.mechanicType', 'Type') }}</th>
+              <th style="width: 4rem" class="text-center" *ngIf="!isReadOnly">{{ t('label.action', 'Action') }}</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-item let-rowIndex="rowIndex">
+            <tr>
+              <td class="text-center text-sm">{{ rowIndex + 1 }}</td>
+              <td class="font-semibold text-sm">{{ item.value.name || '—' }}</td>
+              <td class="text-sm">{{ item.value.email || '—' }}</td>
+              <td class="text-sm">{{ item.value.phone || '—' }}</td>
+              <td>
+                <p-tag *ngIf="item.value.mechanicType" [value]="item.value.mechanicType" severity="info" styleClass="text-xs"></p-tag>
+                <span *ngIf="!item.value.mechanicType" class="text-gray-400 text-xs">—</span>
+              </td>
+              <td class="text-center" *ngIf="!isReadOnly">
+                <button pButton type="button" icon="pi pi-trash" class="p-button-rounded p-button-danger p-button-text p-button-sm"
+                  (click)="removeMechanic(item.index)"></button>
+              </td>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="emptymessage">
+            <tr>
+              <td [attr.colspan]="isReadOnly ? 5 : 6" class="text-center p-6 text-gray-500 text-sm">
+                <div class="flex flex-col items-center gap-1">
+                  <i class="pi pi-users text-2xl text-gray-300"></i>
+                  <span>{{ t('label.noMechanicsAssigned', 'No mechanics assigned to this group yet.') }}</span>
+                </div>
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+    </div>
+
+    <ng-template pTemplate="footer">
+      <button pButton type="button" [label]="t('buttons.close', 'Close')" icon="pi pi-times"
+        class="p-button-secondary p-button-outlined p-button-sm" (click)="showManageMechanicsDialog = false"></button>
+    </ng-template>
+  </p-dialog>
 </div>
