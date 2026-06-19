@@ -1,0 +1,109 @@
+<div>
+  <p-message *ngIf="missingSkillGroups.length > 0" severity="warn" styleClass="mb-4 w-full block">
+    <ng-template pTemplate>
+      <div class="flex items-center gap-2 w-full">
+        <i class="pi pi-exclamation-triangle"></i>
+        <span>{{ t('warningMessages.missingSkillGroups', 'Warning: Missing mechanics for the following selected preventive maintenance work groups:') }}
+          <strong>{{ missingSkillGroups.join(', ') }}</strong>
+        </span>
+      </div>
+    </ng-template>
+  </p-message>
+
+  <div class="flex justify-between items-center mb-3">
+    <h4 class="font-bold text-lg m-0">{{ t('label.mechanicsList', 'Mechanic Requirements') }}</h4>
+    <button *ngIf="!isReadOnly" pButton type="button" icon="pi pi-plus"
+      [label]="t('buttons.addMechanic', 'Add Mechanic')" class="p-button-sm p-button-outlined"
+      (click)="openAddMechanicDialog.emit()"></button>
+  </div>
+
+  <div *ngIf="showMechanicFormPanel" class="bg-gray-50 border border-gray-200 rounded-lg p-4 mb-4">
+    <h5 class="font-bold text-base mb-3 text-gray-800">
+      {{ t('buttons.addMechanic', 'Add Mechanic') }}
+    </h5>
+    <div [formGroup]="mechanicForm">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
+        <div class="flex flex-col gap-1 lg:col-span-1">
+          <label class="font-semibold text-sm">{{ t('label.workGroup', 'Work Group') }} <span class="text-red-500">*</span></label>
+          <p-dropdown [options]="workGroupOptions" formControlName="workSubGroupId"
+            [placeholder]="t('placeholder.selectWorkGroup', 'Select Group')" appendTo="body" styleClass="w-full"
+            optionLabel="label" optionValue="value" [filter]="true"
+            (onChange)="mechanicWorkGroupChange.emit()"></p-dropdown>
+        </div>
+
+        <div class="flex flex-col gap-1 lg:col-span-1">
+          <label class="font-semibold text-sm">{{ t('label.mechanicName', 'Mechanic Name') }} <span class="text-red-500">*</span></label>
+          <p-dropdown [options]="filteredMechanicOptions" formControlName="mechanicId"
+            [placeholder]="t('placeholder.selectMechanic', 'Select Mechanic')" appendTo="body" styleClass="w-full"
+            optionLabel="label" optionValue="value" [filter]="true" (onFilter)="mechanicFilter.emit($event)"
+            (onChange)="mechanicSelect.emit($event)" [disabled]="!mechanicForm.get('workSubGroupId')?.value"></p-dropdown>
+        </div>
+
+        <div class="flex flex-col gap-1 lg:col-span-1">
+          <label class="font-semibold text-sm">{{ t('label.email', 'Email') }}</label>
+          <input pInputText [value]="selectedMechanicDetails?.email || ''" [readonly]="true" class="bg-gray-100 p-inputtext-sm w-full" />
+        </div>
+
+        <div class="flex flex-col gap-1 lg:col-span-1">
+          <label class="font-semibold text-sm">{{ t('label.phone', 'Phone') }}</label>
+          <input pInputText [value]="selectedMechanicDetails?.phone || ''" [readonly]="true" class="bg-gray-100 p-inputtext-sm w-full" />
+        </div>
+
+        <div class="flex flex-col gap-1 lg:col-span-1">
+          <label class="font-semibold text-sm">{{ t('label.mechanicType', 'Type') }}</label>
+          <input pInputText [value]="selectedMechanicDetails?.mechanicType?.codeValue || ''" [readonly]="true" class="bg-gray-100 p-inputtext-sm w-full" />
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 mt-4 pt-3 border-t border-gray-200">
+        <button pButton type="button" [label]="t('buttons.cancel', 'Cancel')" icon="pi pi-times"
+          class="p-button-outlined p-button-sm p-button-secondary" (click)="closeMechanicDialog.emit()"></button>
+        <button pButton type="button" [label]="t('buttons.add', 'Add')" icon="pi pi-check"
+          class="p-button-primary p-button-sm" [disabled]="mechanicForm.invalid" (click)="saveMechanicDialog.emit()"></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="compact-table-container mt-2">
+    <p-table [value]="formArray.controls" styleClass="p-datatable-sm p-datatable-gridlines" responsiveLayout="scroll">
+      <ng-template pTemplate="header">
+        <tr>
+          <th style="width: 3rem" class="text-center">#</th>
+          <th>{{ t('label.workGroup', 'Work Group') }}</th>
+          <th>{{ t('label.mechanicName', 'Mechanic Name') }}</th>
+          <th>{{ t('label.email', 'Email') }}</th>
+          <th>{{ t('label.phone', 'Phone') }}</th>
+          <th>{{ t('label.mechanicType', 'Type') }}</th>
+          <th style="width: 4rem" class="text-center" *ngIf="!isReadOnly">{{ t('label.actions', 'Actions') }}</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-ctrl let-i="rowIndex">
+        <tr [formGroup]="$any(ctrl)">
+          <td class="text-center text-sm">{{ i + 1 }}</td>
+          <td>{{ ctrl.get('workSubGroupName')?.value || '—' }}</td>
+          <td class="font-semibold">{{ ctrl.get('name')?.value || '—' }}</td>
+          <td>{{ ctrl.get('email')?.value || '—' }}</td>
+          <td>{{ ctrl.get('phone')?.value || '—' }}</td>
+          <td>
+            <p-tag *ngIf="ctrl.get('mechanicType')?.value" [value]="ctrl.get('mechanicType')?.value" severity="info" styleClass="text-xs"></p-tag>
+            <span *ngIf="!ctrl.get('mechanicType')?.value" class="text-gray-400 text-xs">—</span>
+          </td>
+          <td class="text-center" *ngIf="!isReadOnly">
+            <button pButton type="button" icon="pi pi-trash" class="p-button-rounded p-button-danger p-button-text p-button-sm"
+              [pTooltip]="t('buttons.delete', 'Delete')" tooltipPosition="left" (click)="removeMechanic.emit(i)"></button>
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td [attr.colspan]="isReadOnly ? 6 : 7" class="text-center p-6">
+            <div class="flex flex-col items-center gap-2">
+              <i class="pi pi-users text-3xl text-gray-300"></i>
+              <span class="text-gray-500 text-sm">{{ t('label.noMechanicsAdded', 'No mechanics assigned. Click Add Mechanic to assign one.') }}</span>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</div>

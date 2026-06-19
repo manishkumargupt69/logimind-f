@@ -1,0 +1,54 @@
+import {
+  Component, Input, Output, EventEmitter, ChangeDetectionStrategy
+} from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { ReactiveFormsModule, FormsModule, FormArray, FormGroup } from '@angular/forms';
+import { primeNgModules } from '@/importPrimeNg';
+import { TranslationService } from '@/core/i18n/translation.service';
+import { inject } from '@angular/core';
+import type { DropdownOption } from '../../job-sheet.interfaces';
+
+@Component({
+  selector: 'app-step6-material',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, primeNgModules],
+  templateUrl: './step6-material.component.html'
+})
+export class Step6MaterialComponent {
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
+
+  @Input({ required: true }) formArray!: FormArray;
+  @Input({ required: true }) materialForm!: FormGroup;
+  @Input() storeIdHasValue = false;
+  @Input() materialItemGroupOptions: DropdownOption[] = [];
+  @Input() materialItemSubGroupOptions: DropdownOption[] = [];
+  @Input() materialItemOptions: DropdownOption[] = [];
+  @Input() uomOptions: DropdownOption[] = [];
+  @Input() selectedPreventiveMaintenances: any[] = [];
+  @Input() showMaterialFormPanel = false;
+  @Input() editingMaterialIndex: number | null = null;
+  @Input() materialLoading = false;
+  @Input() isReadOnly = false;
+
+  // Issue History Dialog
+  @Input() issueHistoryDialogVisible = false;
+  @Input() issueHistoryLoading = false;
+  @Input() issueHistoryLoadingId: string | null = null;
+  @Input() selectedItemHistory: Array<{ issueQty: number; issuedBy: string; remarks: string; issuedAt: string }> = [];
+  @Input() selectedItemHistoryLabel = '';
+  @Input() selectedItemTotalRequired = 0;
+  @Input() selectedItemTotalIssued = 0;
+
+  @Output() openAddMaterial = new EventEmitter<void>();
+  @Output() openEditMaterial = new EventEmitter<number>();
+  @Output() closeMaterial = new EventEmitter<void>();
+  @Output() saveMaterial = new EventEmitter<void>();
+  @Output() itemGroupChange = new EventEmitter<void>();
+  @Output() itemSubGroupChange = new EventEmitter<void>();
+  @Output() itemChange = new EventEmitter<void>();
+  @Output() removeMaterial = new EventEmitter<number>();
+  @Output() openIssueHistory = new EventEmitter<number>();
+  @Output() issueHistoryDialogVisibleChange = new EventEmitter<boolean>();
+}
