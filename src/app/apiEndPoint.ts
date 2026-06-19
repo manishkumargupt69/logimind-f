@@ -150,7 +150,7 @@ export const LEDGER_CONFIG_ENDPOINTS = {
 }
 
 export const ROLE_COMPONENT_ENDPOINTS = {
-    ADD: `roleComponent/add-roleComponent`,
+    ADD: `RoleComponent/add-roleComponent`,
     GET_ALL: `roleComponent/search-roleComponent`,
     UPDATE: `roleComponent/update-roleComponent`,
     DELETE: `roleComponent/delete-roleComponent`,

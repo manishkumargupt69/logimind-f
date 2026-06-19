@@ -9,7 +9,6 @@ import { RoleManagementService } from '@/shared/services/role-management.service
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { ProcessService } from '../process.service';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { OrgService } from '../../org/org.service';
 import { DropdownModule } from 'primeng/dropdown';
 import { Textarea } from 'primeng/inputtextarea';
 import { ButtonModule } from 'primeng/button';
@@ -19,6 +18,7 @@ import { environment } from 'src/environment/environment';
 import { QuickFilterComponent, QuickFilterOption } from '@/shared/components/quick-filter/quick-filter.component';
 import { primeNgModules } from '@/importPrimeNg';
 import { SupportTicketGridComponent } from './support-ticket-grid/support-ticket-grid.component';
+import { AdminService } from '@/pages/masterData/admin/admin.service';
 
 @Component({
   selector: 'app-support-ticket',
@@ -50,7 +50,7 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);
   private destroy$ = new Subject<void>();
   private commonfunctionservice = inject(CommonFunctionService);
-  private orgService = inject(OrgService);
+  private adminService = inject(AdminService);
   private fb = inject(FormBuilder);
 
   rowData: any[] = [];
@@ -378,7 +378,7 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
   }
 
   loadUserOptions(): void {
-    this.orgService.getUser({
+    this.adminService.getUser({
       filters: {
         departmentId: { equals: this.selectedTicket?.departmentId }
       }

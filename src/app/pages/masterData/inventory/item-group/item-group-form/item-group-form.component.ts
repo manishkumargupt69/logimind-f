@@ -39,7 +39,7 @@ export class ItemGroupFormComponent implements OnInit {
   constructor(
     private fb: FormBuilder,
     private router: Router,
-    private orgService: ItemGroupService,
+    private itemGroupService: ItemGroupService,
     private utilityService: UtilityService
   ) { }
 
@@ -67,7 +67,7 @@ export class ItemGroupFormComponent implements OnInit {
         department: { select: { id: true, nameCode: true } }
       }
     };
-    this.orgService.detailItemGroup(id, payload).subscribe((res: any) => {
+    this.itemGroupService.detailItemGroup(id, payload).subscribe((res: any) => {
       const data = res?.data?.data || res?.data || {};
       this.patchFormWithInitialValue(data);
     });
@@ -129,7 +129,7 @@ export class ItemGroupFormComponent implements OnInit {
     };
 
     if (id) {
-      this.orgService.updateItemGroup(id, data).subscribe({
+      this.itemGroupService.updateItemGroup(id, data).subscribe({
         next: () => {
           this.router.navigate(['/masterData/inventory/item-group']);
         }
@@ -137,7 +137,7 @@ export class ItemGroupFormComponent implements OnInit {
       return;
     }
 
-    this.orgService.addItemGroup(data).subscribe({
+    this.itemGroupService.addItemGroup(data).subscribe({
       next: () => {
         this.router.navigate(['/masterData/inventory/item-group']);
       }

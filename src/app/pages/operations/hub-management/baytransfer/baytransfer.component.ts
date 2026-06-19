@@ -4,7 +4,6 @@ import { UtilityService } from '../../../../layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
-import { OrgService } from '../../../master/org/org.service';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { Subject } from 'rxjs';
@@ -94,26 +93,26 @@ export class BayTransferListComponent implements OnDestroy {
   }
 
   getData(payload: any) {
-   
+
     const apiPayload = {
       page: payload.page,
       limit: payload.limit,
       ...(payload.search ? { search: { name: payload.search } } : {}),
       ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
       ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
-      ...(payload.filters ? { filters: payload.filters   } : {}),
-    "include": {
-    "branch": true
-    }
+      ...(payload.filters ? { filters: payload.filters } : {}),
+      "include": {
+        "branch": true
+      }
     };
-    this.hubService.getBaytransfer(apiPayload).subscribe((response:any) => {
+    this.hubService.getBaytransfer(apiPayload).subscribe((response: any) => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
   }
 
   async addData() {
-    this.router.navigate(['/master/org/baytransfer/baytransfer-form'], {
+    this.router.navigate(['/operation/hub-management/baytransfer'], {
       info: {
         master: 'baytransfer',
         initialValue: {},
@@ -147,7 +146,7 @@ export class BayTransferListComponent implements OnDestroy {
             this.utilityService?.showSuccess('Bay transfer(s) deleted successfully.');
             this.getData(this.lastPayload);
           },
-          error: (err:any) => {
+          error: (err: any) => {
             console.error('Delete API error:', err);
             this.utilityService.showError(err?.error?.message || 'Error deleting bay transfer(s).');
           },
@@ -155,7 +154,7 @@ export class BayTransferListComponent implements OnDestroy {
       },
     });
   }
- async editData(row: any) {
+  async editData(row: any) {
     if (!row) {
       this.utilityService.showWarn('Please select a row to edit.');
       return;
@@ -167,10 +166,10 @@ export class BayTransferListComponent implements OnDestroy {
         initialValue: selected,
         returnUrl: this.router.url
       },
-        queryParams: { 
-        mode: 'edit', 
-        id: selected.id 
-      } 
+      queryParams: {
+        mode: 'edit',
+        id: selected.id
+      }
     });
   }
   ngOnDestroy(): void {

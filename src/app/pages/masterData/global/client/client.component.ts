@@ -12,7 +12,6 @@ import { MasterFieldConfigService } from '@/shared/services/master-field-config.
 import { Subject, takeUntil } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
-import { OrgService } from '@/pages/master/org/org.service';
 import { InputSwitchModule } from 'primeng/inputswitch';
 import { InputTextModule } from 'primeng/inputtext';
 import { FormsModule } from '@angular/forms';
@@ -33,7 +32,6 @@ export class ClientComponent implements OnDestroy {
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
   private globalService = inject(GlobalService);
-  private orgService = inject(GlobalService);
   private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
   private roleManagementService = inject(RoleManagementService);
@@ -253,7 +251,7 @@ export class ClientComponent implements OnDestroy {
 
     this.isUpdatingMenuAccess = true;
 
-    this.orgService.saveRoleComponentMap(payload).subscribe({
+    this.globalService.saveRoleComponentMap(payload).subscribe({
       next: (res: any) => {
         this.utilityService.showSuccess(res?.message || 'Menu access updated successfully.');
         this.isUpdatingMenuAccess = false;

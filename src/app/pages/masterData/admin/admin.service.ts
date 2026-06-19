@@ -10,12 +10,12 @@ export class AdminService {
   private readonly apiClient = inject(ApiClientService);
 
   // User Endpoints
-  getUsers(payload: any): Observable<any> {
+  getUser(payload: any): Observable<any> {
     return this.apiClient.post(USER_ENDPOINTS.GET_ALL, payload);
   }
 
   deleteUser(ids: string[]): Observable<any> {
-    return this.apiClient.post(USER_ENDPOINTS.DELETE, { ids });
+    return this.apiClient.delete(USER_ENDPOINTS.DELETE, 'api', { body: ids });
   }
 
   // Company Endpoints
@@ -24,6 +24,6 @@ export class AdminService {
   }
 
   deleteCompany(ids: string[]): Observable<any> {
-    return this.apiClient.post(COMPANY_ENDPOINTS.DELETE, { ids });
+    return this.apiClient.delete(COMPANY_ENDPOINTS.DELETE, 'api', { body: { ids } });
   }
 }

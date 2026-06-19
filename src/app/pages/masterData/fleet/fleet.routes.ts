@@ -166,5 +166,28 @@ export const FLEET_ROUTES: Routes = [
     data: { breadcrumb: 'Customer-Vendor Vehicle Type Form' },
     canActivate: [FormAccessGuard],
     loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent)
+  },
+  {
+    path: 'trip',
+    data: { breadcrumb: 'Trip' },
+    loadComponent: () => import('./trip/trip.component').then((m) => m.TripComponent)
+  },
+  {
+    path: 'trip/trip-form',
+    data: { breadcrumb: 'Trip Form' },
+    loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
+    canActivate: [FormAccessGuard]
+  },
+  {
+    path: 'tripsheet',
+    data: { breadcrumb: 'Tripsheet' },
+    loadComponent: () => import('./tripsheet/tripsheet.component').then((m) => m.TripsheetComponent)
+  },
+  {
+    path: 'tripsheet/tripsheet-form',
+    data: { breadcrumb: 'Tripsheet Form' },
+    loadComponent: () => import('./tripsheet/tripsheet-form/tripsheet-form.component').then((m) => m.TripsheetFormComponent),
+    // canActivate: [FormAccessGuard]
   }
+
 ];

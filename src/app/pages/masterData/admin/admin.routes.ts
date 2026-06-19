@@ -19,7 +19,13 @@ export const ADMIN_ROUTES: Routes = [
   },
   {
     path: 'user',
-    data: { breadcrumb: 'User' },
-    loadComponent: () => import('./user/user.component').then(m => m.UserComponent)
-  }
+    data: { breadcrumb: 'User Master' },
+    loadComponent: () => import('./user/user.component').then((m) => m.UserComponent)
+  },
+  {
+    path: 'user/user-form',
+    data: { breadcrumb: 'User Master Form' },
+    loadComponent: () => import('./user/user-form/user-form.component').then((m) => m.UserFormComponent),
+    canActivate: [FormAccessGuard]
+  },
 ];
