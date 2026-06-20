@@ -183,19 +183,23 @@ export class MechanicWorkScreenComponent implements OnInit {
     return !!this.selectedRow && !this.selectedRow.endDate && !this.selectedRow.startDate;
   }
 
+  private getNormalizedStatus(status?: string): string {
+    return (status || '').toLowerCase().replace(/\s+/g, '');
+  }
+
   get button2Enable(): boolean {
-    const status = this.selectedRow?.status?.codeValue;
-    return !!this.selectedRow && !this.selectedRow.endDate && !!this.selectedRow.startDate && (status === 'Started' || status === 'On Hold');
+    const status = this.getNormalizedStatus(this.selectedRow?.status?.codeValue);
+    return !!this.selectedRow && !this.selectedRow.endDate && !!this.selectedRow.startDate && (status === 'started' || status === 'resumed' || status === 'onhold');
   }
 
   get button3Enable(): boolean {
-    const status = this.selectedRow?.status?.codeValue;
-    return !!this.selectedRow && !this.selectedRow.endDate && !!this.selectedRow.startDate && status === 'Started';
+    const status = this.getNormalizedStatus(this.selectedRow?.status?.codeValue);
+    return !!this.selectedRow && !this.selectedRow.endDate && !!this.selectedRow.startDate && (status === 'started' || status === 'resumed');
   }
 
   get button4Enable(): boolean {
-    const status = this.selectedRow?.status?.codeValue;
-    return !!this.selectedRow && !this.selectedRow.endDate && !!this.selectedRow.startDate && status === 'On Hold';
+    const status = this.getNormalizedStatus(this.selectedRow?.status?.codeValue);
+    return !!this.selectedRow && !this.selectedRow.endDate && !!this.selectedRow.startDate && status === 'onhold';
   }
 
   onSelectionChanged(event: any): void {
@@ -215,7 +219,8 @@ export class MechanicWorkScreenComponent implements OnInit {
   }
 
   onHoldAction(): void {
-    if (!this.selectedRow || this.selectedRow.status?.codeValue !== 'Started') {
+    const status = this.getNormalizedStatus(this.selectedRow?.status?.codeValue);
+    if (!this.selectedRow || (status !== 'started' && status !== 'resumed')) {
       return;
     }
     
@@ -225,7 +230,8 @@ export class MechanicWorkScreenComponent implements OnInit {
   }
 
   onResumeAction(): void {
-    if (!this.selectedRow || this.selectedRow.status?.codeValue !== 'On Hold') {
+    const status = this.getNormalizedStatus(this.selectedRow?.status?.codeValue);
+    if (!this.selectedRow || status !== 'onhold') {
       return;
     }
     
@@ -239,8 +245,8 @@ export class MechanicWorkScreenComponent implements OnInit {
       return;
     }
     
-    const status = this.selectedRow.status?.codeValue;
-    if (status !== 'Started' && status !== 'On Hold') {
+    const status = this.getNormalizedStatus(this.selectedRow.status?.codeValue);
+    if (status !== 'started' && status !== 'resumed' && status !== 'onhold') {
       this.utilityService.showWarn(this.t('errorMessages.mustBeStartedOrOnHoldToEnd', 'Work item must be in Started or On Hold status to end it.'));
       return;
     }

@@ -409,7 +409,6 @@ export class JobSheetFacadeService {
     }));
 
     return {
-      ...initialValue,
       preventiveMaintenances: formattedItems
     };
   }
@@ -599,11 +598,11 @@ export class JobSheetFacadeService {
       phone: mat.phone,
       mechanicType: mat.mechanicType,
       workSubGroupId: mat.workSubGroupId,
-      workSubGroupName: mat.workSubGroupName
+      workSubGroupName: mat.workSubGroupName,
+      workItemId: mat.workItemId || ""
     }));
 
     return {
-      ...initialValue,
       mechanics: formattedMechanics
     };
   }

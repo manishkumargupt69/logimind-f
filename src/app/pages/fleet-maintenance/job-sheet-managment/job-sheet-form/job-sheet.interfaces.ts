@@ -110,6 +110,7 @@ export interface MechanicRequirementItem {
   mechanicType: string;
   workSubGroupId: string;
   workSubGroupName?: string;
+  workItemId?: string;
 }
 
 export interface PreventiveMaintenanceItem {
