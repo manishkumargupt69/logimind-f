@@ -1,6 +1,6 @@
 import { Component, OnInit, inject, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule, FormArray } from '@angular/forms';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { UtilityService } from '@/layout/service/utility.service';
@@ -15,6 +15,7 @@ import { InputNumberModule } from 'primeng/inputnumber';
 import { TextareaModule } from 'primeng/textarea';
 import { DatePickerModule } from 'primeng/datepicker';
 import { CalendarModule } from 'primeng/calendar';
+import { TableModule } from 'primeng/table';
 import type { ColDef } from 'ag-grid-community';
 
 @Component({
@@ -33,7 +34,8 @@ import type { ColDef } from 'ag-grid-community';
     InputNumberModule,
     TextareaModule,
     DatePickerModule,
-    CalendarModule
+    CalendarModule,
+    TableModule
   ],
   templateUrl: './mechanic-work-screen.component.html',
   styleUrl: './mechanic-work-screen.component.scss'
@@ -67,6 +69,9 @@ export class MechanicWorkScreenComponent implements OnInit {
   selectedMechanicId: string | null = null;
   mechanicEndpoint = environment.baseUrls.api + MASTER_MECHANIC.GET_ALL;
 
+  materialsList: any[] = [];
+  isLoadingMaterials = false;
+
   constructor() {
     this.startForm = this.fb.group({
       remarks: ['']
@@ -81,10 +86,15 @@ export class MechanicWorkScreenComponent implements OnInit {
     });
 
     this.endForm = this.fb.group({
-      consumedQty: [null, [Validators.required, Validators.min(0.01)]],
+      consumedQty: [null, [Validators.min(0.01)]],
       endDate: [new Date(), Validators.required],
-      remarks: ['']
+      remarks: [''],
+      materials: this.fb.array([])
     });
+  }
+
+  get materialsFormArray(): FormArray {
+    return this.endForm.get('materials') as FormArray;
   }
 
   ngOnInit(): void {
@@ -256,9 +266,45 @@ export class MechanicWorkScreenComponent implements OnInit {
       endDate: new Date(),
       remarks: ''
     });
+    this.materialsFormArray.clear();
+    this.materialsList = [];
+    this.isLoadingMaterials = true;
     
     this.showEndDialog = true;
     this.cdr.markForCheck();
+
+    this.fleetMaintenanceService.getWorkItemMaterials(this.selectedRow.id).subscribe({
+      next: (response) => {
+        this.isLoadingMaterials = false;
+        this.materialsList = response?.data?.materials || [];
+
+        if (this.materialsList.length > 0) {
+          this.endForm.get('consumedQty')?.clearValidators();
+          this.endForm.get('consumedQty')?.setValidators([Validators.min(0.01)]);
+          
+          this.materialsList.forEach((m) => {
+            this.materialsFormArray.push(this.fb.group({
+              id: [m.id],
+              itemName: [m.item?.itemName || ''],
+              itemCode: [m.item?.itemCode || ''],
+              approvedQty: [m.approvedQty || 0],
+              availableQty: [m.availableQty || 0],
+              consumedQty: [null, [Validators.required, Validators.min(0)]]
+            }));
+          });
+        } else {
+          this.endForm.get('consumedQty')?.setValidators([Validators.required, Validators.min(0.01)]);
+        }
+        this.endForm.get('consumedQty')?.updateValueAndValidity();
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.isLoadingMaterials = false;
+        this.endForm.get('consumedQty')?.setValidators([Validators.required, Validators.min(0.01)]);
+        this.endForm.get('consumedQty')?.updateValueAndValidity();
+        this.cdr.markForCheck();
+      }
+    });
   }
 
   closeStartDialog(): void {
@@ -369,11 +415,21 @@ export class MechanicWorkScreenComponent implements OnInit {
     }
 
     const { consumedQty, endDate, remarks } = this.endForm.value;
-    const payload = {
-      consumedQty,
+    const payload: any = {
       endDate: this.formatDateTimeForApi(endDate),
       remarks
     };
+
+    if (this.materialsList && this.materialsList.length > 0) {
+      const materialsPayload = this.materialsFormArray.controls.map((control: any) => ({
+        id: control.value.id,
+        consumedQty: control.value.consumedQty
+      }));
+      payload.materials = materialsPayload;
+      payload.consumedQty = materialsPayload.reduce((sum, item) => sum + (item.consumedQty || 0), 0);
+    } else {
+      payload.consumedQty = consumedQty;
+    }
 
     this.fleetMaintenanceService.endWork(this.selectedRow.id, payload).subscribe({
       next: () => {

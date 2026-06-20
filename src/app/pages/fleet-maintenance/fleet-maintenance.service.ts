@@ -41,6 +41,10 @@ export class FleetMaintenanceService {
     return this.apiClient.put<any>(`${JOBSHEET_MECHANIC_WORK.END}/${id}`, data);
   }
 
+  getWorkItemMaterials(id: string): Observable<any> {
+    return this.apiClient.post<any>(`${JOBSHEET_MECHANIC_WORK.WORK_ITEM_MATERIALS}/${id}`, {});
+  }
+
   holdWork(id: string, data: any): Observable<any> {
     return this.apiClient.put<any>(`${JOBSHEET_MECHANIC_WORK.HOLD}/${id}`, data);
   }

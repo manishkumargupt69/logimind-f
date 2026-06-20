@@ -1212,5 +1212,5 @@ export const JOBSHEET_MECHANIC_WORK = {
     END: `jobSheetMechanics/end`,
     HOLD: `jobSheetMechanics/hold`,
     RESUME: `jobSheetMechanics/resume`,
-
+    WORK_ITEM_MATERIALS: `jobSheetMechanics/work-item-materials`,
 }

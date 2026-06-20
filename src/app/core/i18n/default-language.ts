@@ -698,6 +698,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "noIssueHistory": "No issue history found for this item.",
         "maintenanceWorkItems": "Maintenance Work Items",
         "workItem": "Work Item",
+        "moveToWorkList": "Move to Work List",
         "workItemDescription": "Work Item Description",
         "skillDetails": "Skill Details",
         "skillDescription": "Skill Description",

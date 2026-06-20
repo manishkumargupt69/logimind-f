@@ -51,6 +51,8 @@ export interface ComplaintItem {
   complaintDate: string | Date;
   workGroupId: string;
   workGroupName?: string;
+  workItemId?: string;
+  moveToWorkList?: boolean;
   complaint: string;
   actionRemarks: string;
   convertedToWorkItem?: boolean;

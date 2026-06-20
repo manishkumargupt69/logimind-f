@@ -569,6 +569,7 @@ export class JobSheetFacadeService {
       id: mat.id || null,
       storeId: storeId,
       lineNo: index + 1,
+      workItemId: mat.workItemId || null,
       itemGroupId: mat.itemGroupId,
       itemSubGroupId: mat.itemSubGroupId,
       itemId: mat.itemCode,
