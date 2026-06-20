@@ -146,13 +146,13 @@ export const FLEET_ROUTES: Routes = [
     canActivate: [FormAccessGuard]
   },
   {
-    path: 'vehicle-model',
-    data: { breadcrumb: 'Vehicle Model' },
-    loadComponent: () => import('./vehicle-type-model/vehicle-type-model.component').then((m) => m.VehicleTypeModelComponent)
+    path: 'product-model',
+    data: { breadcrumb: 'Product Model' },
+    loadComponent: () => import('./product-model/product-model.component').then((m) => m.ProductModelComponent)
   },
   {
-    path: 'vehicle-model/vehicle-type-model-form',
-    data: { breadcrumb: 'Vehicle Model Form' },
+    path: 'product-model/product-model-form',
+    data: { breadcrumb: 'Product Model Form' },
     loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
     canActivate: [FormAccessGuard]
   },

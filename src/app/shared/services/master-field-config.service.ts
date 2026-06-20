@@ -6118,7 +6118,7 @@ export class MasterFieldConfigService {
                 options: {
                   type: 'dynamic',
                   endpoint: 'customer/search-customer',
-                  payload: { sortBy: 'nameCode', sortOrder: 'asc', select: {nameCode:true,id:true, name:true} },
+                  payload: { sortBy: 'nameCode', sortOrder: 'asc', select: { nameCode: true, id: true, name: true } },
                   optionLabel: 'nameCode',
                   optionValue: 'id'
                 }
@@ -19917,7 +19917,7 @@ export class MasterFieldConfigService {
           }
         ];
       }
-      case 'vehicle-type-model': {
+      case 'product-model': {
         return [
           {
             group: 'group.basicInformation',
@@ -19983,7 +19983,7 @@ export class MasterFieldConfigService {
               },
               {
                 name: 'capacityTon',
-                label: 'label.capacityTon',
+                label: 'label.capacity',
                 colClass: 'col-span-3',
                 config: {
                   type: 'number',

@@ -10,7 +10,7 @@ import {
   TRIP_ADVANCE_BUDGET_MATRIX_ENDPOINTS,
   TRIP_ADVANCE_MASTER_ENDPOINTS,
   SUB_ADVANCE_TYPE_ENDPOINTS,
-  VEHICLE_TYPE_MODEL_ENDPOINTS,
+  PRODUCT_MODEL_ENDPOINTS,
   Fleet_TRAFFIC_ENDPOINTS,
   DAILY_FUEL_RATE_ENDPOINTS,
   DRIVER_COUNSELLING_ENDPOINTS,
@@ -98,12 +98,12 @@ export class FleetService {
   }
 
   // vehicle type model
-  getVehicleTypeModel(payload: any): Observable<any> {
-    return this.apiClient.post(VEHICLE_TYPE_MODEL_ENDPOINTS.GET_ALL, payload);
+  getProductModel(payload: any): Observable<any> {
+    return this.apiClient.post(PRODUCT_MODEL_ENDPOINTS.GET_ALL, payload);
   }
 
-  deleteVehicleTypeModel(ids: string[]): Observable<any> {
-    return this.apiClient.delete(VEHICLE_TYPE_MODEL_ENDPOINTS.DELETE, 'api', { body: { ids } });
+  deleteProductModel(ids: string[]): Observable<any> {
+    return this.apiClient.delete(PRODUCT_MODEL_ENDPOINTS.DELETE, 'api', { body: { ids } });
   }
 
   // FleetTraffic
