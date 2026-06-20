@@ -75,6 +75,17 @@
     </h5>
     <div [formGroup]="materialForm">
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+        <!-- Work Item -->
+        <div class="flex flex-col gap-1">
+          <label for="materialWorkItemId" class="font-semibold text-sm">
+            {{ t('label.workItem', 'Work Item') }}
+          </label>
+          <p-dropdown id="materialWorkItemId" [options]="preventiveWorkItemOptions"
+            formControlName="workItemId" [placeholder]="t('placeholder.selectWorkItem', 'Select Work Item')"
+            appendTo="body" styleClass="w-full" optionLabel="label" optionValue="value" [filter]="true"
+            [showClear]="true"></p-dropdown>
+        </div>
+
         <!-- Item Group -->
         <div class="flex flex-col gap-1">
           <label for="materialItemGroupId" class="font-semibold text-sm">
@@ -212,6 +223,7 @@
           <th>{{ t('label.itemGroup', 'Item Group') }}</th>
           <th>{{ t('label.itemSubGroup', 'Item Sub Group') }}</th>
           <th>{{ t('label.itemCode', 'Item') }}</th>
+          <th>{{ t('label.workItem', 'Work Item') }}</th>
           <th style="width: 8rem" class="text-center">{{ t('label.make', 'Make') }}</th>
           <th style="width: 8rem" class="text-center">{{ t('label.model', 'Model') }}</th>
           <th style="width: 7rem" class="text-center">{{ t('label.availableQty', 'Available Qty') }}</th>
@@ -230,6 +242,7 @@
           <td>{{ ctrl.get('itemGroupName')?.value || '—' }}</td>
           <td>{{ ctrl.get('itemSubGroupName')?.value || '—' }}</td>
           <td>{{ ctrl.get('itemName')?.value || '—' }}</td>
+          <td>{{ getWorkItemName(ctrl.get('workItemId')?.value) || '—' }}</td>
           <td class="text-center">{{ ctrl.get('make')?.value || '—' }}</td>
           <td class="text-center">{{ ctrl.get('model')?.value || '—' }}</td>
           <td class="text-center">{{ ctrl.get('availableQty')?.value ?? 0 }}</td>
@@ -259,7 +272,7 @@
 
       <ng-template pTemplate="emptymessage">
         <tr>
-          <td [attr.colspan]="isReadOnly ? 10 : 11" class="text-center p-6">
+          <td [attr.colspan]="isReadOnly ? 12 : 13" class="text-center p-6">
             <div class="flex flex-col items-center gap-2">
               <i class="pi pi-box text-3xl text-gray-300"></i>
               <span class="text-gray-500 text-sm">{{ t('label.noMaterialsAdded', 'No material requirements

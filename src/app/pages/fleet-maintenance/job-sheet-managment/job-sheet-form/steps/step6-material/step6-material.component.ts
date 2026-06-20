@@ -19,6 +19,29 @@ export class Step6MaterialComponent {
   readonly translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
 
+  get preventiveWorkItemOptions(): DropdownOption[] {
+    const list: DropdownOption[] = [];
+    const seen = new Set<string>();
+    if (this.selectedPreventiveMaintenances) {
+      this.selectedPreventiveMaintenances.forEach(pm => {
+        if (pm.workItemId && !seen.has(pm.workItemId)) {
+          seen.add(pm.workItemId);
+          list.push({
+            label: pm.workItemName || 'Unknown Work Item',
+            value: pm.workItemId
+          });
+        }
+      });
+    }
+    return list;
+  }
+
+  getWorkItemName(workItemId: string | null | undefined): string {
+    if (!workItemId) return '';
+    const found = this.selectedPreventiveMaintenances?.find(pm => pm.workItemId === workItemId);
+    return found ? (found.workItemName || '') : '';
+  }
+
   @Input({ required: true }) formArray!: FormArray;
   @Input({ required: true }) materialForm!: FormGroup;
   @Input() storeIdHasValue = false;

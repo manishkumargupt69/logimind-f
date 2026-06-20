@@ -128,6 +128,14 @@ export class Step4PreventiveComponent {
       return;
     }
 
+    let workItemId = '';
+    if (this.activeRowIndex !== null && this.activeRowIndex !== undefined) {
+      const pmCtrl = this.formArray.at(this.activeRowIndex);
+      if (pmCtrl) {
+        workItemId = pmCtrl.get('workItemId')?.value || '';
+      }
+    }
+
     const data = this.selectedMechanicDetails;
     const group = this.fb.group({
       id: [null],
@@ -137,7 +145,8 @@ export class Step4PreventiveComponent {
       phone: [data.phone || ''],
       mechanicType: [data.mechanicType?.codeValue || ''],
       workSubGroupId: [this.activeWorkGroupId],
-      workSubGroupName: [this.activeWorkGroupName]
+      workSubGroupName: [this.activeWorkGroupName],
+      workItemId: [workItemId]
     });
 
     this.mechanics.push(group);
