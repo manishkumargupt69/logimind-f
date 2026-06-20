@@ -1,6 +1,6 @@
 import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { UtilityService } from '../../../../../app/layout/service/utility.service';
+import { UtilityService } from '../../../../layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
@@ -10,15 +10,15 @@ import { Subject, takeUntil } from 'rxjs';
 import { FleetService } from '../fleet.service';
 
 @Component({
-  selector: 'app-vehicle-type-model',
+  selector: 'app-product-model',
   standalone: true,
   providers: [ConfirmationService],
   imports: [MasterListComponent, ConfirmDialogModule],
-  templateUrl: './vehicle-type-model.component.html',
-  styleUrl: './vehicle-type-model.component.scss'
+  templateUrl: './product-model.component.html',
+  styleUrl: './product-model.component.scss'
 })
 
-export class VehicleTypeModelComponent {
+export class ProductModelComponent {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
@@ -55,7 +55,7 @@ export class VehicleTypeModelComponent {
   };
   exportFn = (payload: any) => {
     const finalPayload = this.buildPayload(payload);
-    return this.fleetService.getVehicleTypeModel(finalPayload);
+    return this.fleetService.getProductModel(finalPayload);
   };
 
   buildPayload(extra = {}) {
@@ -107,16 +107,16 @@ export class VehicleTypeModelComponent {
   }
 
   getData(payload: any) {
-    this.fleetService.getVehicleTypeModel(this.buildPayload()).subscribe(response => {
+    this.fleetService.getProductModel(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
   }
 
   async addData() {
-    this.router.navigate(['/masterData/fleet/vehicle-model/vehicle-type-model-form'], {
+    this.router.navigate(['/masterData/fleet/product-model/product-model-form'], {
       info: {
-        master: 'vehicle-type-model',
+        master: 'product-model',
         initialValue: {},
         returnUrl: this.router.url
       }
@@ -129,9 +129,9 @@ export class VehicleTypeModelComponent {
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/masterData/fleet/vehicle-model/vehicle-type-model-form'], {
+    this.router.navigate(['/masterData/fleet/product-model/product-model-form'], {
       info: {
-        master: 'vehicle-type-model',
+        master: 'product-model',
         initialValue: selected,
         returnUrl: this.router.url
       }
@@ -139,16 +139,16 @@ export class VehicleTypeModelComponent {
   }
   viewData(row: any) {
     if (!row) {
-      this.fleetService.getVehicleTypeModel(this.buildPayload()).subscribe(response => {
+      this.fleetService.getProductModel(this.buildPayload()).subscribe(response => {
         this.rowData = response?.data?.data || [];
         this.totalItems = response?.data?.totalRecords || 0;
       });
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/masterData/fleet/vehicle-model/vehicle-type-model-form'], {
+    this.router.navigate(['/masterData/fleet/product-model/product-model-form'], {
       info: {
-        master: 'vehicle-type-model',
+        master: 'product-model',
         initialValue: selected,
         returnUrl: this.router.url,
         viewOnly: true
@@ -174,7 +174,7 @@ export class VehicleTypeModelComponent {
       header: 'Delete Confirmation',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        this.fleetService.deleteVehicleTypeModel(idArray).subscribe({
+        this.fleetService.deleteProductModel(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
           },

@@ -1089,6 +1089,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "service": "Service",
         "subService": "Sub Service",
         "materialType": "Material Type",
+        "imeiNumber ": "IMEI Number",
         "vehicleType": "Vehicle Type",
         "minimumChargeUom": "Minimum Charge UOM",
         "minimumChargeQty": "Minimum Charge Qty",
