@@ -409,7 +409,6 @@ export class JobSheetFacadeService {
     }));
 
     return {
-      ...initialValue,
       preventiveMaintenances: formattedItems
     };
   }
@@ -570,6 +569,7 @@ export class JobSheetFacadeService {
       id: mat.id || null,
       storeId: storeId,
       lineNo: index + 1,
+      workItemId: mat.workItemId || null,
       itemGroupId: mat.itemGroupId,
       itemSubGroupId: mat.itemSubGroupId,
       itemId: mat.itemCode,
@@ -599,11 +599,11 @@ export class JobSheetFacadeService {
       phone: mat.phone,
       mechanicType: mat.mechanicType,
       workSubGroupId: mat.workSubGroupId,
-      workSubGroupName: mat.workSubGroupName
+      workSubGroupName: mat.workSubGroupName,
+      workItemId: mat.workItemId || ""
     }));
 
     return {
-      ...initialValue,
       mechanics: formattedMechanics
     };
   }

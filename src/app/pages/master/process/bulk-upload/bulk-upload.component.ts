@@ -189,7 +189,7 @@ export class BulkUploadComponent implements OnDestroy {
   }
 
   get isButton1Enabled(): boolean {
-    return !!(this.selectedRow && this.selectedRow?.status?.codeValue === 'Error');
+    return !!(this.selectedRow);
   }
 
   openValidRecordForm(row: any) {
