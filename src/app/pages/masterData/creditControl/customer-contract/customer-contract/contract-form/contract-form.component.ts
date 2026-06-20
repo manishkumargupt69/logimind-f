@@ -524,13 +524,27 @@ export class ContractFormComponent {
       page: 1, limit: 10,
       include: {
         attachments: true,
-        customer: { select: { nameCode: true } },
+        customer: { select: { id: true, nameCode: true } },
         liabilities: {
-          include: {
+          select: {
+            id: true,
+            slaCategory: true,
+            serviceLevelId: true,
+            KPIId: true,
+            applicable: true,
+            chargeRate: true,
+            chargeBasis: true,
+            chargeType: true,
             serviceLevel: { select: { id: true, codeValue: true } },
             KPI: { select: { id: true, codeValue: true } },
             clauseDetails: {
-              include: {
+              select: {
+                id: true,
+                targetFrom: true,
+                targetTo: true,
+                targetUom: true,
+                periodCodeId: true,
+                impactCodeId: true,
                 periodCode: { select: { id: true, codeValue: true } },
                 impactCode: { select: { id: true, codeValue: true } }
               }
@@ -538,27 +552,84 @@ export class ContractFormComponent {
           }
         },
         fuelSurcharge: {
-          include: { fuelCity: { include: { city: { select: { name: true } } } } }
+          select: {
+            id: true,
+            baseValue: true,
+            baseDate: true,
+            fuelPercentageOfFreight: true,
+            fuelChangePercentage: true,
+            fuelCity: {
+              select: {
+                cityId: true,
+                city: { select: { name: true } }
+              }
+            }
+          }
         },
-        category: { select: { codeValue: true } },
+        category: { select: { id: true, codeValue: true } },
         rateCharts: {
-          include: {
-            service: { select: { nameCode: true } },
-            subService: { select: { name: true } },
-            materialType: { select: { nameCode: true } },
-            vehicleType: { select: { vehicleType: true } },
-            includingChargeType: { select: { chargeType: { select: { id: true, nameCode: true } } } }
+          select: {
+            id: true,
+            materialTypeId: true,
+            vehicleTypeId: true,
+            geoType: true,
+            fromGeoName: true,
+            toGeoName: true,
+            transitTime: true,
+            transitUom: true,
+            km: true,
+            startDate: true,
+            endDate: true,
+            freightRate: true,
+            rateBasisCode: true,
+            rateBasisUom: true,
+            chargeTypeId: true,
+            serviceId: true,
+            subServiceId: true,
+            baseValue: true,
+            incrementRate: true,
+            baseUom: true,
+            includingChargeType: {
+              select: { chargeType: { select: { id: true } } }
+            }
           }
         },
         ntRateCharts: {
-          include: {
-            service: { select: { nameCode: true } },
-            subService: { select: { name: true } },
-            materialType: { select: { nameCode: true } },
-            includingChargeType: { select: { chargeType: { select: { id: true, nameCode: true } } } }
+          select: {
+            id: true,
+            materialTypeId: true,
+            geoType: true,
+            GeoName: true,
+            startDate: true,
+            endDate: true,
+            freightRate: true,
+            rateBasisCode: true,
+            rateBasisUom: true,
+            chargeTypeId: true,
+            serviceId: true,
+            subServiceId: true,
+            baseValue: true,
+            incrementRate: true,
+            baseUom: true,
+            includingChargeType: {
+              select: { chargeType: { select: { id: true } } }
+            }
           }
         },
-        exception: { include: { areaName: { include: { zone: { select: { nameCode: true } } } } } },
+        exception: {
+          select: {
+            id: true,
+            zoneTypeId: true,
+            geoType: true,
+            additionDays: true,
+            chargeRate: true,
+            chargeType: true,
+            chargeBasis: true,
+            areaName: {
+              include: { zone: { select: { nameCode: true } } }
+            }
+          }
+        },
         status: { select: { codeValue: true } }
       }
     };
@@ -1275,12 +1346,11 @@ export class ContractFormComponent {
   }
 
   loadCategories() {
-    this.globalService.getQuickCode({ filters: { codeType: 'CustPayCategory' }, sortBy: 'codeValue', sortOrder: 'asc' })
-
+    this.globalService.getQuickCode({ filters: { codeType: 'CustPayCategory' }, select: { id: true, codeValue: true }, sortBy: 'codeValue', sortOrder: 'asc' })
       .subscribe((res: any) => { this.categories = (res?.data?.data || []).map((item: any) => ({ label: item.codeValue, value: item.id })); });
   }
   loadMinimumChargeUom(): void {
-    this.globalService.getUom({ filters: { type: { codeValue: 'Weight' } }, sortBy: 'options', sortOrder: 'asc' })
+    this.globalService.getUom({ filters: { type: { codeValue: 'Weight' } }, select: { id: true, typeId: true, options: true }, sortBy: 'options', sortOrder: 'asc' })
 
       .subscribe({
         next: (res: any) => {
@@ -1305,17 +1375,15 @@ export class ContractFormComponent {
       });
   }
   loadCustomers() {
-    this.creditControlService.getCustomer({ sortBy: 'nameCode', sortOrder: 'asc' })
-
+    this.creditControlService.getCustomer({ select: { id: true, nameCode: true }, sortBy: 'nameCode', sortOrder: 'asc' })
       .subscribe((res: any) => { this.customers = (res?.data?.data || []).map((item: any) => ({ label: item.nameCode, value: item.id })); });
   }
   loadCityOptions() {
-    this.geoService.getCity({ sortBy: 'name', sortOrder: 'asc' })
-
+    this.geoService.getCity({ select: { id: true, name: true }, sortBy: 'name', sortOrder: 'asc' })
       .subscribe((res: any) => { this.dieselCityOptions = (res?.data?.data || []).map((item: any) => ({ label: item.name, value: item.id })); });
   }
   loadTransitUom(): void {
-    this.globalService.getUom({ filters: { type: { codeValue: 'Time' } }, sortBy: 'options', sortOrder: 'asc' })
+    this.globalService.getUom({ filters: { type: { codeValue: 'Time' } }, select: { id: true, typeId: true, options: true }, sortBy: 'options', sortOrder: 'asc' })
 
       .subscribe({
         next: (res: any) => {
@@ -1342,20 +1410,18 @@ export class ContractFormComponent {
   }
   loadVendors() {
     this.accountService.getVendor({
-      sortBy: 'nameCode', sortOrder: 'asc', include: { status: { select: { codeValue: true } } },
+      select: { id: true, nameCode: true },
+      sortBy: 'nameCode', sortOrder: 'asc',
       filters: { 'status': { 'codeValue': 'Approved' } }
     })
-
       .subscribe((res: any) => { this.vendors = (res?.data?.data || []).map((item: any) => ({ label: item.nameCode, value: item.id })); });
   }
   loadMaterialType() {
-    this.configService.getMaterials({ sortBy: 'nameCode', sortOrder: 'asc' })
-
+    this.configService.getMaterials({ select: { id: true, nameCode: true }, sortBy: 'nameCode', sortOrder: 'asc' })
       .subscribe((res: any) => { this.materialTypes = (res?.data?.data || []).map((item: any) => ({ label: item.nameCode, value: item.id })); });
   }
   loadVehicleType() {
-    this.fleetService.getVehicleType({ sortBy: 'vehicleType', sortOrder: 'asc' })
-
+    this.fleetService.getVehicleType({ select: { id: true, vehicleType: true }, sortBy: 'vehicleType', sortOrder: 'asc' })
       .subscribe((res: any) => { this.vehicleTypes = (res?.data?.data || []).map((item: any) => ({ label: item.vehicleType, value: item.id })); });
   }
 
@@ -1428,7 +1494,7 @@ export class ContractFormComponent {
     // if (payload) this.loadDeliveryZoneOdaOptions(payload, 'deliveryZone');
   }
   loadSubServiceLov() {
-    const payload = { sortBy: 'name', sortOrder: 'asc' };
+    const payload = { select: { id: true, name: true }, sortBy: 'name', sortOrder: 'asc' };
     this.http.post<any>(environment.baseUrls.api + SUB_SERVICE_ENDPOINTS.GET_ALL, payload)
       .subscribe((res: any) => { this.subServiceLov = (res?.data?.data || []).map((item: any) => ({ label: item.name, value: item.id })); });
   }
@@ -1472,17 +1538,15 @@ export class ContractFormComponent {
   }
 
   loadMainClauseCode() {
-    this.globalService.getQuickCode({ filters: { codeType: 'MainClause' }, sortBy: 'codeValue', sortOrder: 'asc' })
-
+    this.globalService.getQuickCode({ filters: { codeType: 'MainClause' }, select: { id: true, codeValue: true }, sortBy: 'codeValue', sortOrder: 'asc' })
       .subscribe((res: any) => { this.mainClauseCodeOptions = (res?.data?.data || []).map((item: any) => ({ label: item.codeValue, value: item.id })); });
   }
   loadSubClauseCode() {
-    this.globalService.getQuickCode({ filters: { codeType: 'SubClause' }, sortBy: 'codeValue', sortOrder: 'asc' })
-
+    this.globalService.getQuickCode({ filters: { codeType: 'SubClause' }, select: { id: true, codeValue: true }, sortBy: 'codeValue', sortOrder: 'asc' })
       .subscribe((res: any) => { this.subClauseCodeOptions = (res?.data?.data || []).map((item: any) => ({ label: item.codeValue, value: item.id })); });
   }
   loadDieselUom() {
-    this.globalService.getUom({ filters: { type: { codeValue: 'Inventory' } }, sortBy: 'options', sortOrder: 'asc' })
+    this.globalService.getUom({ filters: { type: { codeValue: 'Inventory' } }, select: { id: true, typeId: true, options: true }, sortBy: 'options', sortOrder: 'asc' })
 
       .subscribe((res: any) => {
         this.dieselUomOptions = (res?.data?.data || []).flatMap((i: any) =>
@@ -1498,6 +1562,7 @@ export class ContractFormComponent {
     // Rate Basis: load options by sending codeValue 'Contract' in payload
     const rateBasisPayload = {
       filters: { type: { codeValue: 'Contract' } },
+      select: { id: true, typeId: true, options: true },
       sortBy: 'options',
       sortOrder: 'asc'
     };
@@ -1525,6 +1590,7 @@ export class ContractFormComponent {
     const incrementBaseTypeCodeValues = ['Contract', 'Weight', 'Volume'] as const;
     const payload = {
       filters: { type: { codeValue: { in: [...incrementBaseTypeCodeValues] } } },
+      select: { id: true, typeId: true, options: true },
       sortBy: 'options',
       sortOrder: 'asc'
     };
@@ -1557,7 +1623,8 @@ export class ContractFormComponent {
             in: ['Distance', 'Weight', 'Volume', 'Inventory']
           }
         }
-      }
+      },
+      select: { id: true, typeId: true, options: true }
     };
     this.globalService.getUom(payload).subscribe({
       next: (res: any) => {
@@ -1583,20 +1650,18 @@ export class ContractFormComponent {
   }
 
   loadChargeTypes() {
-    this.itemService.getItem({ filters: { 'goodsService': { 'codeValue': 'Services' } }, include: { purpose: { select: { codeValue: true, id: true } } }, sortBy: 'nameCode', sortOrder: 'asc' })
-
+    this.itemService.getItem({ filters: { 'goodsService': { 'codeValue': 'Services' } }, select: { id: true, nameCode: true }, sortBy: 'nameCode', sortOrder: 'asc' })
       .subscribe((res: any) => { this.chargeTypeOptions = (res?.data?.data || []).map((item: any) => ({ label: item.nameCode, value: item.id })); });
   }
   loadServiceOptions() {
-    this.configService.getService({ sortBy: 'nameCode', sortOrder: 'asc' })
-
+    this.configService.getService({ select: { id: true, nameCode: true }, sortBy: 'nameCode', sortOrder: 'asc' })
       .subscribe((res: any) => { this.serviceIdOptions = (res?.data?.data || []).map((item: any) => ({ label: item.nameCode, value: item.id })); });
   }
 
   loadSubServiceIdOptions(serviceId: string): Promise<void> {
     return new Promise((resolve) => {
       if (!serviceId) { this.subServiceIdOptions = []; resolve(); return; }
-      const payload = { sortBy: 'name', sortOrder: 'asc', filters: { serviceMasterId: { equals: serviceId } } };
+      const payload = { select: { id: true, name: true }, sortBy: 'name', sortOrder: 'asc', filters: { serviceMasterId: { equals: serviceId } } };
       this.http.post<any>(environment.baseUrls.api + SUB_SERVICE_ENDPOINTS.GET_ALL, payload)
         .subscribe((res: any) => { this.subServiceIdOptions = (res?.data?.data || []).map((item: any) => ({ label: item.name, value: item.id })); resolve(); });
     });
@@ -1605,7 +1670,7 @@ export class ContractFormComponent {
   ntLoadSubServiceIdOptions(serviceId: string): Promise<void> {
     return new Promise((resolve) => {
       if (!serviceId) { this.ntSubServiceIdOptions = []; resolve(); return; }
-      const payload = { sortBy: 'name', sortOrder: 'asc', filters: { serviceMasterId: { equals: serviceId } } };
+      const payload = { select: { id: true, name: true }, sortBy: 'name', sortOrder: 'asc', filters: { serviceMasterId: { equals: serviceId } } };
       this.http.post<any>(environment.baseUrls.api + SUB_SERVICE_ENDPOINTS.GET_ALL, payload)
         .subscribe((res: any) => { this.ntSubServiceIdOptions = (res?.data?.data || []).map((item: any) => ({ label: item.name, value: item.id })); resolve(); });
     });
@@ -1675,8 +1740,7 @@ export class ContractFormComponent {
   }
 
   loadAllSubServices() {
-    this.http.post<any>(environment.baseUrls.api + 'subService/search-subService', { sortBy: 'name', sortOrder: 'asc', filters: {} })
-
+    this.http.post<any>(environment.baseUrls.api + 'subService/search-subService', { select: { id: true, name: true }, sortBy: 'name', sortOrder: 'asc', filters: {} })
       .subscribe((res: any) => { this.allSubServices = (res?.data?.data || []).map((item: any) => ({ label: item.name, value: item.id })); });
   }
 
@@ -1945,8 +2009,7 @@ export class ContractFormComponent {
 
   // --- Exception Methods --------------------------------------------
   loadZoneTypes() {
-    this.globalService.getQuickCode({ filters: { codeType: 'ZoneType' }, sortBy: 'codeValue', sortOrder: 'asc' })
-
+    this.globalService.getQuickCode({ filters: { codeType: 'ZoneType' }, select: { id: true, codeValue: true }, sortBy: 'codeValue', sortOrder: 'asc' })
       .subscribe((res: any) => { this.zoneTypeOptions = (res?.data?.data || []).map((item: any) => ({ label: item.codeValue, value: item.id })); });
   }
   onExceptionGeoNameDropdownTypeahead(event: { filter: string }) {
@@ -2031,7 +2094,7 @@ export class ContractFormComponent {
   }
 
   loadClauseDetailPeriodOptions(): void {
-    this.globalService.getQuickCode({ filters: { codeType: 'PeriodCode' }, sortBy: 'codeValue', sortOrder: 'asc' })
+    this.globalService.getQuickCode({ filters: { codeType: 'PeriodCode' }, select: { id: true, codeValue: true }, sortBy: 'codeValue', sortOrder: 'asc' })
       .subscribe({
         next: (res: any) => {
           this.clauseDetailPeriodOptions = (res?.data?.data || []).map((item: any): DropdownOption => ({
@@ -2044,7 +2107,7 @@ export class ContractFormComponent {
   }
 
   loadClauseDetailImpactOptions(): void {
-    this.globalService.getQuickCode({ filters: { codeType: 'SLAImpact' }, sortBy: 'codeValue', sortOrder: 'asc' })
+    this.globalService.getQuickCode({ filters: { codeType: 'SLAImpact' }, select: { id: true, codeValue: true }, sortBy: 'codeValue', sortOrder: 'asc' })
       .subscribe((res: any) => {
         this.clauseDetailImpactOptions = (res?.data?.data || []).map((item: any) => ({
           label: item.codeValue,
@@ -3577,6 +3640,7 @@ export class ContractFormComponent {
   loadTermsAndConditions(): void {
     this.globalService.getQuickCode({
       filters: { codeType: 'Terms&Condition' },
+      select: { id: true, codeValue: true },
       sortBy: 'codeValue',
       sortOrder: 'asc'
     }).subscribe((res: any) => {
