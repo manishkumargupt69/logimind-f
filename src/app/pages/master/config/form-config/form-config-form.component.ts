@@ -14,13 +14,13 @@ import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import { TooltipModule } from 'primeng/tooltip';
 import { Subject, takeUntil } from 'rxjs';
 import { COMPONENT_ENDPOINTS } from '@/apiEndPoint';
-import { OrgService } from '@/pages/master/org/org.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { environment } from 'src/environment/environment';
 import { UtilityService } from 'src/app/layout/service/utility.service';
 import { DynamicFormConfig, FormConfigFieldType, FormConfigQuestion, FormConfigSection, SelectOption, FormConfigComponentRef } from './form-config.model';
 import { FormConfigService } from './form-config.service';
 import { FormConfigRenderComponent } from './form-config-render.component';
+import { GlobalService } from '@/pages/masterData/global/global.service';
 
 type QuestionFormGroup = FormGroup<{
   id: FormControl<number>;
@@ -77,7 +77,7 @@ type ActiveQuestionEditor = {
 export class FormConfigFormComponent implements OnInit, OnDestroy {
   private readonly fb = inject(FormBuilder);
   private readonly router = inject(Router);
-  private readonly orgService = inject(OrgService);
+  private readonly globalService = inject(GlobalService);
   private readonly commonFunctionService = inject(CommonFunctionService);
   private readonly formConfigService = inject(FormConfigService);
   private readonly utilityService = inject(UtilityService);
@@ -613,7 +613,7 @@ export class FormConfigFormComponent implements OnInit, OnDestroy {
   }
 
   private loadModuleOptions(): void {
-    this.orgService.getComponent({
+    this.globalService.getMenuMaster({
       sortBy: 'componentName',
       sortOrder: 'asc',
       filters: { componentType: 'Module' }
@@ -627,7 +627,7 @@ export class FormConfigFormComponent implements OnInit, OnDestroy {
       this.subModuleOptions = [];
       return;
     }
-    this.orgService.getComponent({
+    this.globalService.getMenuMaster({
       sortBy: 'componentName',
       sortOrder: 'asc',
       filters: { componentType: 'Sub-Module', parentId: moduleId }
@@ -646,7 +646,7 @@ export class FormConfigFormComponent implements OnInit, OnDestroy {
       this.componentOptions = [];
       return;
     }
-    this.orgService.getComponent({
+    this.globalService.getMenuMaster({
       sortBy: 'componentName',
       sortOrder: 'asc',
       filters: { componentType: 'Component', parentId: subModuleId }

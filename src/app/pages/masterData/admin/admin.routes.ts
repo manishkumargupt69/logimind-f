@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-
+import { FormAccessGuard } from '@/shared/guards/form-access.guard';
 export const ADMIN_ROUTES: Routes = [
   {
     path: 'branch',
@@ -12,8 +12,20 @@ export const ADMIN_ROUTES: Routes = [
     loadComponent: () => import('./company/company.component').then(m => m.CompanyComponent)
   },
   {
+    path: 'company/company-form',
+    data: { breadcrumb: 'Company Master Form' },
+    loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
+    canActivate: [FormAccessGuard]
+  },
+  {
     path: 'user',
-    data: { breadcrumb: 'User' },
-    loadComponent: () => import('./user/user.component').then(m => m.UserComponent)
-  }
+    data: { breadcrumb: 'User Master' },
+    loadComponent: () => import('./user/user.component').then((m) => m.UserComponent)
+  },
+  {
+    path: 'user/user-form',
+    data: { breadcrumb: 'User Master Form' },
+    loadComponent: () => import('./user/user-form/user-form.component').then((m) => m.UserFormComponent),
+    canActivate: [FormAccessGuard]
+  },
 ];

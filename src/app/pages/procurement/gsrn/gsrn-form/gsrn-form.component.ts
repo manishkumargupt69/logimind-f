@@ -26,7 +26,6 @@ import { NetworkService } from '@/pages/master/network/network.service';
 import { ItemService } from '@/pages/master/item/item.service';
 import { Router } from '@angular/router';
 import { UtilityService } from '@/layout/service/utility.service';
-import { OrgService } from '@/pages/master/org/org.service';
 import { SerialNoDialogComponent } from '@/shared/components/serial-no-dialog/serialNo-dialog.component';
 import { primeNgModules } from '@/importPrimeNg';
 import { InventoryService } from '@/pages/masterData/inventory/inventory.service';
@@ -243,7 +242,6 @@ export class GsrnFormComponent {
     private quickService: GlobalService,
     private networkService: NetworkService,
     private itemService: ItemService,
-    private orgService: OrgService
   ) {
     this.gsrnForm = this.fb.group({});
     this.gsrnDetailsInputForm = this.fb.group({
@@ -380,7 +378,7 @@ export class GsrnFormComponent {
   }
 
   loadItemGroupOptions() {
-    this.orgService.getItemGroup({
+    this.inventoryService.getItemGroup({
       sortBy: 'nameCode',
       sortOrder: 'asc'
     }).subscribe((res: any) => {
@@ -399,7 +397,7 @@ export class GsrnFormComponent {
     if (itemGroupId) {
       params.filters = { itemGroupId };
     }
-    this.orgService.getItemSubGroup(params).subscribe((res: any) => {
+    this.inventoryService.getItemSubGroup(params).subscribe((res: any) => {
       this.itemSubGroupOptions = (res?.data?.data || []).map((item: any) => ({
         label: item.nameCode,
         value: item.id
@@ -477,7 +475,7 @@ export class GsrnFormComponent {
     if (searchTerm) {
       params.filters.nameCode = { contains: searchTerm };
     }
-    this.orgService.getItemSubGroup(params).subscribe((res: any) => {
+    this.inventoryService.getItemSubGroup(params).subscribe((res: any) => {
       this.itemSubGroupOptions = (res?.data?.data || []).map((item: any) => ({
         label: item.nameCode,
         value: item.id

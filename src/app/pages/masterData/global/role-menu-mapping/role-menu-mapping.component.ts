@@ -16,13 +16,13 @@ import { ButtonModule } from 'primeng/button';
 
 import { AbstractControl, ValidationErrors } from '@angular/forms';
 import { ButtonGroupModule } from 'primeng/buttongroup';
-import { OrgService } from '@/pages/master/org/org.service';
 import { TreeModule } from 'primeng/tree';
 import { MultiSelectModule } from 'primeng/multiselect';
 import { CheckboxModule } from 'primeng/checkbox';
 import { TreeNode } from 'primeng/api';
 import { UtilityService } from '@/layout/service/utility.service';
 import { HttpHeaders } from '@angular/common/http';
+import { GlobalService } from '../global.service';
 
 @Component({
   selector: 'app-role-menu-mapping',
@@ -72,7 +72,7 @@ export class RoleMenuMappingComponent {
     private cdr: ChangeDetectorRef,
     private commonFunctionService: CommonFunctionService,
     private route: ActivatedRoute,
-    private orgService: OrgService,
+    private globalService: GlobalService,
     private fb: FormBuilder,
     private router: Router,
     private utilityService: UtilityService,
@@ -158,7 +158,7 @@ export class RoleMenuMappingComponent {
       headers = headers.set('company', this.selectedClient.id);
     }
 
-    this.orgService.getRole(payload, headers).subscribe((res: any) => {
+    this.globalService.getRole(payload, headers).subscribe((res: any) => {
       this.roleOptions = (res?.data?.data || []).map((r: any) => ({
         ...r,
         displayLabel: r.company?.name ? `${r.roleName} (${r.company.name})` : r.roleName
@@ -213,7 +213,7 @@ export class RoleMenuMappingComponent {
     return false;
   }
   getRoleComponentMap(selectedRoleId: number) {
-    this.orgService.getRoleComponentMap(selectedRoleId).subscribe((res: any) => {
+    this.globalService.getRoleComponentMap(selectedRoleId).subscribe((res: any) => {
       const rawData = res?.data;
       this.nodeLookup.clear();
       this.actionOptionsCache.clear();
@@ -357,7 +357,7 @@ export class RoleMenuMappingComponent {
     }
 
     // Call your service here
-    this.orgService.saveRoleComponentMap(payload).subscribe({
+    this.globalService.saveRoleComponentMap(payload).subscribe({
       next: (res: any) => {
         this.utilityService.showSuccess(res?.message);
         this.router.navigate(['/dashboards/analytics']);

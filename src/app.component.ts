@@ -4,7 +4,6 @@ import { RouterModule } from '@angular/router';
 import { AuthService } from './app/pages/auth/auth.service';
 import { LayoutService } from './app/layout/service/layout.service';
 import { LoaderComponent } from './app/shared/loader/loader.component';
-import { OrgService } from './app/pages/master/org/org.service';
 import { normalizeFontFamily } from './app/layout/config/font-options';
 import { ProjectNameService } from './app/shared/services/project-name.service';
 import { SessionFacade } from './app/core/session/session.facade';
@@ -26,7 +25,6 @@ import { AppToastComponent } from './app/shared/components/app-toast/app-toast.c
 export class AppComponent implements OnInit {
     private authService = inject(AuthService);
     private layoutService = inject(LayoutService);
-    private orgService = inject(OrgService);
     private projectNameService = inject(ProjectNameService);
     private sessionFacade = inject(SessionFacade);
     private fcmMessaging = inject(FcmMessagingService);

@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { CanActivate, ActivatedRouteSnapshot, RouterStateSnapshot, Router } from '@angular/router';
 import { RoleManagementService } from '../services/role-management.service';
 
+
 @Injectable({
   providedIn: 'root'
 })
@@ -12,12 +13,18 @@ export class AccessControlGuard implements CanActivate {
   ) {}
 
   canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): boolean {
-    const moduleName = route?.data?.['moduleName'];
-    const componentName = route?.data?.['componentName'];
-    const requiredPermission = route?.data?.['permission'];
+
+    const queryString = state?.url?.split("?")[1];
+    const params = Object.fromEntries(
+      new URLSearchParams(queryString)
+    );
+    const moduleName = route?.data?.['moduleName']|| params?.['moduleName'];
+    const componentName = route?.data?.['componentName']|| params?.['componentName'];
+    const requiredPermission = route?.data?.['permission']|| params?.['permission'];
 
     if (!moduleName) {
-      return true; // Allow if no module specified
+      this.router.navigate(['/no-access']);
+      return false; // Deny if no module specified
     }
 
     if (componentName && requiredPermission) {
@@ -29,7 +36,7 @@ export class AccessControlGuard implements CanActivate {
       );
 
       if (!hasAccess) {
-        this.router.navigate(['/dashboards']);
+        this.router.navigate(['/no-access']);
         return false;
       }
     } else if (componentName) {
@@ -40,7 +47,7 @@ export class AccessControlGuard implements CanActivate {
       );
 
       if (!hasAccess) {
-        this.router.navigate(['/dashboards']);
+        this.router.navigate(['/no-access']);
         return false;
       }
     } else {
@@ -48,7 +55,7 @@ export class AccessControlGuard implements CanActivate {
       const hasAccess = this.roleManagementService.hasModuleAccess(moduleName);
 
       if (!hasAccess) {
-        this.router.navigate(['/dashboards']);
+        this.router.navigate(['/no-access']);
         return false;
       }
     }

@@ -17,7 +17,8 @@ import {
   STORE_ENDPOINTS,
   ITEM_GROUP_ENDPOINTS,
   ITEM_SUB_GROUP_ENDPOINTS,
-  ON_HAND_INVENTORY_ENDPOINTS
+  ON_HAND_INVENTORY_ENDPOINTS,
+  MASTER_MECHANIC
 } from '@/apiEndPoint';
 import { environment } from 'src/environment/environment';
 import type { JobSheetPayload, JobSheetStep1LookupConfig } from './job-sheet-form/job-sheet.interfaces';
@@ -347,6 +348,41 @@ export class JobSheetFormService {
       payload.filters.nameCode = { contains: search };
     }
     return this.apiClient.post<any>(ITEM_ENDPOINTS.GET_ALL, payload);
+  }
+
+  // ── Mechanic Lookups ───────────────────────────────────────────────────────
+  searchMechanics(workSubGroupId: string, search: string = ''): Observable<any> {
+    const payload: any = {
+      page: 1,
+      limit: 100,
+      sortBy: 'createdAt',
+      sortOrder: 'desc',
+      include: {
+        mechanicType: { select: { codeValue: true } },
+        skillMatrix: {
+          select: {
+            workSubGroupId: true,
+            workSubGroup: {
+              select: {
+                itemWorkSubGroupId: true,
+                itemWorkSubGroup: {
+                  select: { codeValue: true }
+                }
+              }
+            },
+            skillLevel: { select: { codeValue: true } }
+          }
+        }
+      },
+      filters: {}
+    };
+    if (workSubGroupId) {
+      payload.filters["skillMatrix.workSubGroupId"] = workSubGroupId;
+    }
+    if (search) {
+      payload.search = search;
+    }
+    return this.apiClient.post<any>(MASTER_MECHANIC.GET_ALL, payload);
   }
 
   // ── Workshop / Vendor Lookups ──────────────────────────────────────────────
