@@ -71,6 +71,9 @@ export class FleetTrafficComponent {
         },
         fleetType: {
           select: { codeValue: true }
+        },
+        fleetSupervisor:{
+          select: { nameCode: true, id: true }
         }
       }
     };

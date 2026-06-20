@@ -111,7 +111,7 @@ export class OemComponent implements OnDestroy {
       sortOrder: this.lastPayload.sortOrder || 'desc',
       ...extra,
       include: {
-        product: { select: { nameCode: true } },
+        product: { select: { codeValue: true } },
       }
     };
   }

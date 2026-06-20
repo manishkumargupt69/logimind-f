@@ -134,12 +134,12 @@ export const ROLE_ENDPOINTS = {
     GET_DETAIL: `role/details-role`
 };
 
-export const VEHICLE_TYPE_MODEL_ENDPOINTS = {
-    ADD: `vehicleTypeModel/add-vehicleTypeModel`,
-    GET_ALL: `vehicleTypeModel/search-vehicleTypeModel`,
-    UPDATE: `vehicleTypeModel/update-vehicleTypeModel`,
-    DELETE: `vehicleTypeModel/delete-vehicleTypeModel`,
-    GET_DETAIL: `vehicleTypeModel/details-vehicleTypeModel`
+export const PRODUCT_MODEL_ENDPOINTS = {
+    ADD: `productModel/add-productModel`,
+    GET_ALL: `productModel/search-productModel`,
+    UPDATE: `productModel/update-productModel`,
+    DELETE: `productModel/delete-productModel`,
+    GET_DETAIL: `productModel/details-productModel`
 }
 export const LEDGER_CONFIG_ENDPOINTS = {
     ADD: `/ledgerConfiguration/add-ledgerConfiguration`,
