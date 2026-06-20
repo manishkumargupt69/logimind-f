@@ -13,10 +13,12 @@
         <tr>
           <th style="width: 3rem" class="text-center">#</th>
           <th style="width: 14rem">{{ t('label.date', 'Date') }} <span class="text-red-500">*</span></th>
-          <th style="width: 16rem">{{ t('label.workGroup', 'Work Group') }} <span
+          <th style="width: 14rem">{{ t('label.workGroup', 'Work Group') }} <span
               class="text-red-500">*</span></th>
+          <th style="width: 14rem">{{ t('label.workItem', 'Work Item') }}</th>
           <th>{{ t('label.complaint', 'Complaint') }} <span class="text-red-500">*</span></th>
           <th>{{ t('label.actionRemarks', 'Action / Remarks') }}</th>
+          <th style="width: 8rem" class="text-center">{{ t('label.moveToWorkList', 'Move to Work List') }}</th>
           <th *ngIf="!isReadOnly" style="width: 4rem" class="text-center">{{ t('label.action', 'Action') }}
           </th>
         </tr>
@@ -31,7 +33,15 @@
           <td class="p-fluid">
             <p-dropdown [options]="workGroupOptions" formControlName="workGroupId"
               [placeholder]="t('placeholder.selectGroup', 'Select Group')" appendTo="body" styleClass="w-full"
-              optionLabel="label" optionValue="value" [filter]="true"></p-dropdown>
+              optionLabel="label" optionValue="value" [filter]="true"
+              (onChange)="onWorkGroupChange(i)"></p-dropdown>
+          </td>
+          <td class="p-fluid">
+            <p-dropdown [options]="rowWorkItemOptions[i] || []" formControlName="workItemId"
+              [placeholder]="t('placeholder.selectWorkItem', 'Select Item')" appendTo="body" styleClass="w-full"
+              optionLabel="label" optionValue="value" [filter]="true"
+              (onFilter)="onWorkItemFilter($event, i)"
+              [disabled]="!ctrl.get('workGroupId')?.value"></p-dropdown>
           </td>
           <td class="p-fluid">
             <input pInputText formControlName="complaint" class="w-full"
@@ -41,16 +51,19 @@
             <input pInputText formControlName="actionRemarks" class="w-full"
               [placeholder]="t('placeholder.enterRemarks', 'Enter remarks')" />
           </td>
+          <td class="text-center">
+            <p-checkbox formControlName="moveToWorkList" [binary]="true" [disabled]="isReadOnly"></p-checkbox>
+          </td>
           <td *ngIf="!isReadOnly" class="text-center">
             <button pButton type="button" icon="pi pi-trash"
-              class="p-button-rounded p-button-danger p-button-text p-button-sm"
-              (click)="removeComplaint.emit(i)"></button>
+               class="p-button-rounded p-button-danger p-button-text p-button-sm"
+               (click)="removeComplaint.emit(i)"></button>
           </td>
         </tr>
       </ng-template>
       <ng-template pTemplate="emptymessage">
         <tr>
-          <td [attr.colspan]="isReadOnly ? 5 : 6" class="text-center p-4">
+          <td [attr.colspan]="isReadOnly ? 7 : 8" class="text-center p-4">
             {{ t('label.noComplaints', 'No complaints added.') }}
           </td>
         </tr>

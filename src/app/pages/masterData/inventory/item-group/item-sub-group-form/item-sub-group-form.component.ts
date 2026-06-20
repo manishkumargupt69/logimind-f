@@ -53,8 +53,8 @@ export class ItemSubGroupFormComponent implements OnInit {
   deleteTarget: any = null;
   editingSubGroup: any = null;
 
-  itemGroupEndpoint = ITEM_GROUP_ENDPOINTS.GET_ALL;
-  ledgerEndpoint = ACCOUNT_MASTER_ENDPOINTS.GET_ALL;
+  itemGroupEndpoint = environment.baseUrls.api + ITEM_GROUP_ENDPOINTS.GET_ALL;
+  ledgerEndpoint = environment.baseUrls.api + ACCOUNT_MASTER_ENDPOINTS.GET_ALL;
 
   get itemGroupPayload(): any {
     return {

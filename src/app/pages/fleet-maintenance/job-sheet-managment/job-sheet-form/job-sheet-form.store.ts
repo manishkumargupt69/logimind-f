@@ -125,6 +125,7 @@ export class JobSheetFormStore {
 
   initMaterialForm(): void {
     this.materialForm = this.fb.group({
+      workItemId: [null],
       itemGroupId: [null, Validators.required],
       itemSubGroupId: [null, Validators.required],
       itemCode: [null, Validators.required],

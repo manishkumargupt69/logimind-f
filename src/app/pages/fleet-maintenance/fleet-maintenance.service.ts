@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiClientService } from '@/core/api/api-client.service';
-import { ORM_FLEET_MAINTENANCE } from '@/apiEndPoint';
+import { ORM_FLEET_MAINTENANCE, JOBSHEET_MECHANIC_WORK, MASTER_MECHANIC } from '@/apiEndPoint';
 
 @Injectable({
   providedIn: 'root'
@@ -27,5 +27,33 @@ export class FleetMaintenanceService {
 
   deleteOrm(id: string): Observable<any> {
     return this.apiClient.delete<any>(`${ORM_FLEET_MAINTENANCE.DELETE}/${id}`);
+  }
+
+  searchJobSheets(payload: any): Observable<any> {
+    return this.apiClient.post<any>(JOBSHEET_MECHANIC_WORK.GET_ALL, payload);
+  }
+
+  startWork(id: string, data: any): Observable<any> {
+    return this.apiClient.put<any>(`${JOBSHEET_MECHANIC_WORK.START}/${id}`, data);
+  }
+
+  endWork(id: string, data: any): Observable<any> {
+    return this.apiClient.put<any>(`${JOBSHEET_MECHANIC_WORK.END}/${id}`, data);
+  }
+
+  getWorkItemMaterials(id: string): Observable<any> {
+    return this.apiClient.post<any>(`${JOBSHEET_MECHANIC_WORK.WORK_ITEM_MATERIALS}/${id}`, {});
+  }
+
+  holdWork(id: string, data: any): Observable<any> {
+    return this.apiClient.put<any>(`${JOBSHEET_MECHANIC_WORK.HOLD}/${id}`, data);
+  }
+
+  resumeWork(id: string, data: any): Observable<any> {
+    return this.apiClient.put<any>(`${JOBSHEET_MECHANIC_WORK.RESUME}/${id}`, data);
+  }
+
+  getAllMechanics(payload: any = {}): Observable<any> {
+    return this.apiClient.post<any>(MASTER_MECHANIC.GET_ALL, payload);
   }
 }

@@ -1205,3 +1205,12 @@ export const MATERIAL_AGAINST_JOBSHEET_ENDPOINTS = {
     GET_DETAIL: `materialAgainstJobsheet/details--material-against-jobSheet`,
     ISSUE_MATERIAL: `materialAgainstJobsheet/issue-material`
 }
+// MaterialAgainstJobsheet
+export const JOBSHEET_MECHANIC_WORK = {
+    GET_ALL: `jobSheetMechanics/search-jobsheets`,
+    START: `jobSheetMechanics/start`,
+    END: `jobSheetMechanics/end`,
+    HOLD: `jobSheetMechanics/hold`,
+    RESUME: `jobSheetMechanics/resume`,
+    WORK_ITEM_MATERIALS: `jobSheetMechanics/work-item-materials`,
+}
