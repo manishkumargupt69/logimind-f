@@ -732,7 +732,7 @@
             (click)="toggleTabularVisibility('liabilities')">
             <div class="flex items-center m-0 ps-0 gap-1 text-gray-800 font-semibold">
                 <i class="pi" [ngClass]="tabularVisibility['liabilities'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
-                <span>{{ t('group.slaTermsConditions', 'Service Label Agreement') }}</span>
+                <span>{{ t('group.slaTermsConditions', 'Service Level Agreement') }}</span>
                 <i class="pi" [ngClass]="tabularVisibility['liabilities'] ? 'pi-eye-slash' : 'pi-eye'"></i>
             </div>
         </div>
@@ -740,35 +740,28 @@
         <div *ngIf="!isReadOnly && tabularVisibility['liabilities']" class="tabular-input-form"
             [formGroup]="liabilitiesInputForm">
             <div class="form-field col-span-3">
-                <label class="form-label">{{ t('label.type', 'Type') }} <span
+                <label class="form-label">{{ t('label.slaCategory', 'SLA Category') }} <span
                         class="required-mark">*</span></label>
-                <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly" formControlName="type"
+                <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly" formControlName="slaCategory"
                     [options]="typeOptions" optionLabel="label" optionValue="value"
-                    placeholder="{{ t('placeholder.selectType', 'Select Type') }}" class="w-full"></p-dropdown>
+                    placeholder="{{ t('placeholder.selectSlaCategory', 'Select SLA Category') }}" class="w-full"></p-dropdown>
             </div>
             <div class="form-field col-span-3">
-                <label class="form-label">{{ t('label.mainClause', 'Main Clause') }} <span
+                <label class="form-label">{{ t('label.serviceLevel', 'Service Level') }} <span
                         class="required-mark">*</span></label>
                 <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
-                    formControlName="mainClauseCodeId" [options]="mainClauseCodeOptions" optionLabel="label"
+                    formControlName="serviceLevelId" [options]="mainClauseCodeOptions" optionLabel="label"
                     optionValue="value"
-                    placeholder="{{ t('placeholder.selectMainClause', 'Select Main Clause') }}"
+                    placeholder="{{ t('placeholder.selectServiceLevel', 'Select Service Level') }}"
                     class="w-full"></p-dropdown>
             </div>
             <div class="form-field col-span-3">
-                <label class="form-label">{{ t('label.subClause', 'Sub Clause') }} <span
+                <label class="form-label">{{ t('label.kpi', 'KPI') }} <span
                         class="required-mark">*</span></label>
                 <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
-                    formControlName="subClauseCodeId" [options]="subClauseCodeOptions" optionLabel="label"
-                    optionValue="value" placeholder="{{ t('placeholder.selectSubClause', 'Select Sub Clause') }}"
+                    formControlName="KPIId" [options]="subClauseCodeOptions" optionLabel="label"
+                    optionValue="value" placeholder="{{ t('placeholder.selectKpi', 'Select KPI') }}"
                     class="w-full"></p-dropdown>
-            </div>
-            <div class="form-field col-span-3">
-                <label class="form-label">{{ t('label.clauseDetails', 'Clause Details') }} <span
-                        class="required-mark">*</span></label>
-                <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="clauseDetails"
-                    type="text" class="w-full"
-                    placeholder="{{ t('placeholder.clauseDetails', 'Enter Clause Details') }}" />
             </div>
             <div class="form-field col-span-3">
                 <label class="form-label">{{ t('label.chargeType', 'Charge Type') }}</label>
@@ -794,18 +787,156 @@
                 <p-checkbox id="applicable" [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="applicable"
                     binary="true"></p-checkbox>
             </div>
-            <div class="col-span-3 justify-start">
-                <div class="form-actions">
+
+            <!-- Clause Details tabular sub-section (inline edit table) -->
+            <div class="col-span-12 mt-2 border border-gray-200 rounded-lg p-3 bg-gray-50">
+                <div class="font-semibold text-sm text-gray-700 mb-2 flex items-center justify-between">
+                    <div class="flex items-center gap-1">
+                        <span>{{ t('label.clauseDetails', 'Clause Details') }}</span>
+                        <span class="required-mark">*</span>
+                    </div>
+                    <button pButton type="button" icon="pi pi-plus"
+                        [label]="t('buttons.add', 'Add')"
+                        class="p-button-sm p-button-success"
+                        [disabled]="clauseDetailEditIndex !== null || isAddingClauseDetailRow"
+                        (click)="startAddClauseDetailRow()"></button>
+                </div>
+                <p-table [value]="currentClauseDetails" styleClass="p-datatable-sm p-datatable-gridlines" [rowHover]="true">
+                    <ng-template pTemplate="header">
+                        <tr>
+                            <th style="width:8rem">{{ t('label.targetFrom', 'Target From') }} <span class="required-mark">*</span></th>
+                            <th style="width:8rem">{{ t('label.targetTo', 'Target To') }} <span class="required-mark">*</span></th>
+                            <th style="width:10rem">{{ t('label.targetUom', 'Target UoM') }} <span class="required-mark">*</span></th>
+                            <th style="width:10rem">{{ t('label.period', 'Period') }} <span class="required-mark">*</span></th>
+                            <th style="width:10rem">{{ t('label.impact', 'Impact') }} <span class="required-mark">*</span></th>
+                            <th style="width:8rem">{{ t('label.actions', 'Actions') }}</th>
+                        </tr>
+                    </ng-template>
+                    <ng-template pTemplate="body" let-row let-j="rowIndex">
+                        <!-- Inline edit row -->
+                        <tr *ngIf="clauseDetailEditIndex === j" [formGroup]="clauseDetailInputForm">
+                            <td>
+                                <input pInputText type="number" formControlName="targetFrom" min="0" class="w-full p-inputtext-sm" placeholder="0" />
+                            </td>
+                            <td>
+                                <input pInputText type="number" formControlName="targetTo" min="0" class="w-full p-inputtext-sm" placeholder="0" />
+                                <small class="text-red-500 block" *ngIf="clauseDetailInputForm.hasError('targetToMustBeGreater')">
+                                    {{ t('validation.targetToMustBeGreater', 'To > From') }}
+                                </small>
+                            </td>
+                            <td>
+                                <p-dropdown [appendTo]="'body'" formControlName="targetUom" [options]="transitUom"
+                                    optionLabel="label" optionValue="value"
+                                    [panelStyle]="{'min-width': '180px'}"
+                                    placeholder="{{ t('placeholder.selectTargetUom', 'Select UoM') }}" class="w-full"></p-dropdown>
+                            </td>
+                            <td>
+                                <p-dropdown [appendTo]="'body'" formControlName="periodCodeId" [options]="clauseDetailPeriodOptions"
+                                    optionLabel="label" optionValue="value"
+                                    [panelStyle]="{'min-width': '180px'}"
+                                    placeholder="{{ t('placeholder.selectPeriod', 'Select Period') }}" class="w-full"></p-dropdown>
+                            </td>
+                            <td>
+                                <p-dropdown [appendTo]="'body'" formControlName="impactCodeId" [options]="clauseDetailImpactOptions"
+                                    optionLabel="label" optionValue="value"
+                                    [panelStyle]="{'min-width': '180px'}"
+                                    placeholder="{{ t('placeholder.selectImpact', 'Select Impact') }}" class="w-full"></p-dropdown>
+                            </td>
+                            <td>
+                                <div class="action-btn-group">
+                                    <button pButton type="button" class="action-btn action-btn-blue"
+                                        [disabled]="clauseDetailInputForm.invalid"
+                                        pTooltip="{{ t('tooltip.save', 'Save') }}"
+                                        (click)="updateClauseDetailRow()"><i class="pi pi-check"></i></button>
+                                    <button pButton type="button" class="action-btn action-btn-red"
+                                        pTooltip="{{ t('tooltip.cancel', 'Cancel') }}"
+                                        (click)="cancelClauseDetailEdit()"><i class="pi pi-times"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                        <!-- View row -->
+                        <tr *ngIf="clauseDetailEditIndex !== j">
+                            <td>{{ row.targetFrom }}</td>
+                            <td>{{ row.targetTo }}</td>
+                            <td>{{ getClauseDetailUomLabel(row.targetUom) }}</td>
+                            <td>{{ getClauseDetailPeriodLabel(row.periodCodeId) }}</td>
+                            <td>{{ getClauseDetailImpactLabel(row.impactCodeId) }}</td>
+                            <td>
+                                <div class="action-btn-group">
+                                    <button pButton type="button" class="action-btn action-btn-blue"
+                                        [disabled]="clauseDetailEditIndex !== null || isAddingClauseDetailRow"
+                                        pTooltip="{{ t('tooltip.edit', 'Edit') }}"
+                                        (click)="editClauseDetailRow(j)"><i class="pi pi-pencil"></i></button>
+                                    <button pButton type="button" class="action-btn action-btn-red"
+                                        [disabled]="clauseDetailEditIndex !== null || isAddingClauseDetailRow"
+                                        pTooltip="{{ t('tooltip.delete', 'Delete') }}"
+                                        (click)="deleteClauseDetailRow(j)"><i class="pi pi-trash"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                    </ng-template>
+                    <!-- Add new row inline (footer) -->
+                    <ng-template pTemplate="footer">
+                        <tr *ngIf="isAddingClauseDetailRow" [formGroup]="clauseDetailInputForm">
+                            <td>
+                                <input pInputText type="number" formControlName="targetFrom" min="0" class="w-full p-inputtext-sm" placeholder="0" />
+                            </td>
+                            <td>
+                                <input pInputText type="number" formControlName="targetTo" min="0" class="w-full p-inputtext-sm" placeholder="0" />
+                                <small class="text-red-500 block" *ngIf="clauseDetailInputForm.hasError('targetToMustBeGreater')">
+                                    {{ t('validation.targetToMustBeGreater', 'To > From') }}
+                                </small>
+                            </td>
+                            <td>
+                                <p-dropdown [appendTo]="'body'" formControlName="targetUom" [options]="transitUom"
+                                    optionLabel="label" optionValue="value"
+                                    [panelStyle]="{'min-width': '180px'}"
+                                    placeholder="{{ t('placeholder.selectTargetUom', 'Select UoM') }}" class="w-full"></p-dropdown>
+                            </td>
+                            <td>
+                                <p-dropdown [appendTo]="'body'" formControlName="periodCodeId" [options]="clauseDetailPeriodOptions"
+                                    optionLabel="label" optionValue="value"
+                                    [panelStyle]="{'min-width': '180px'}"
+                                    placeholder="{{ t('placeholder.selectPeriod', 'Select Period') }}" class="w-full"></p-dropdown>
+                            </td>
+                            <td>
+                                <p-dropdown [appendTo]="'body'" formControlName="impactCodeId" [options]="clauseDetailImpactOptions"
+                                    optionLabel="label" optionValue="value"
+                                    [panelStyle]="{'min-width': '180px'}"
+                                    placeholder="{{ t('placeholder.selectImpact', 'Select Impact') }}" class="w-full"></p-dropdown>
+                            </td>
+                            <td>
+                                <div class="action-btn-group">
+                                    <button pButton type="button" class="action-btn action-btn-blue"
+                                        [disabled]="clauseDetailInputForm.invalid"
+                                        pTooltip="{{ t('tooltip.save', 'Save') }}"
+                                        (click)="addClauseDetailRow()"><i class="pi pi-check"></i></button>
+                                    <button pButton type="button" class="action-btn action-btn-red"
+                                        pTooltip="{{ t('tooltip.cancel', 'Cancel') }}"
+                                        (click)="cancelClauseDetailEdit()"><i class="pi pi-times"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                    </ng-template>
+                    <ng-template pTemplate="emptymessage">
+                        <tr *ngIf="!isAddingClauseDetailRow">
+                            <td colspan="6" class="text-center p-3 text-gray-400">
+                                {{ t('info.noClauseDetails', 'No clause detail rows added yet.') }}
+                            </td>
+                        </tr>
+                    </ng-template>
+                </p-table>
+            </div>
+            <div class="col-span-12 flex justify-end gap-2">
                     <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-success"
                         [disabled]="liabilitiesInputForm.invalid"
                         (click)="liabilityEditIndex !== null ? updateLiability() : addLiability()">
                         {{ liabilityEditIndex !== null ? (t('buttons.update', 'Update')) : (t('buttons.add', 'Add')) }}
                     </button>
                     <button *ngIf="!isReadOnly && liabilityEditIndex !== null" pButton type="button"
-                        class="p-button p-button-secondary ml-2" (click)="cancelLiabilityEdit()">
+                        class="p-button p-button-secondary" (click)="cancelLiabilityEdit()">
                         {{ t('buttons.cancel', 'Cancel') }}
                     </button>
-                </div>
             </div>
         </div>
 
@@ -813,8 +944,9 @@
             <p-table [value]="liabilities.controls">
                 <ng-template pTemplate="header">
                     <tr>
-                        <th>{{ t('label.mainClause', 'Main Clause') }}</th>
-                        <th>{{ t('label.subClause', 'Sub Clause') }}</th>
+                        <th>{{ t('label.slaCategory', 'SLA Category') }}</th>
+                        <th>{{ t('label.serviceLevel', 'Service Level') }}</th>
+                        <th>{{ t('label.kpi', 'KPI') }}</th>
                         <th>{{ t('label.clauseDetails', 'Clause Details') }}</th>
                         <th>{{ t('label.chargeRate', 'Charge Rate') }}</th>
                         <th>{{ t('label.chargeBasis', 'Charge Basis') }}</th>
@@ -825,19 +957,28 @@
                 </ng-template>
                 <ng-template pTemplate="body" let-liab let-i="rowIndex">
                     <tr>
-                        <td>{{ getMainClauseLabel(liab.value.mainClauseCodeId) }}</td>
-                        <td>{{ getSubClauseLabel(liab.value.subClauseCodeId) }}</td>
-                        <td>{{ liab.value.clauseDetails }}</td>
+                        <td>{{ liab.value.slaCategory }}</td>
+                        <td>{{ getMainClauseLabel(liab.value.serviceLevelId) }}</td>
+                        <td>{{ getSubClauseLabel(liab.value.KPIId) }}</td>
+                        <td>
+                            <button pButton type="button" class="action-btn action-btn-blue"
+                                (click)="viewClauseDetails(i)"
+                                pTooltip="{{ t('tooltip.viewClauseDetails', 'View Clause Details') }}">
+                                <i class="pi pi-eye"></i>
+                            </button>
+                        </td>
                         <td>{{ liab.value.chargeRate }}</td>
                         <td>{{ liab.value.chargeBasis }}</td>
                         <td>{{ liab.value.chargeType }}</td>
                         <td>{{ liab.value.applicable ? 'Yes' : 'No' }}</td>
                         <td>
-                            <div *ngIf="!isReadOnly" class="action-btn-group">
-                                <button pButton type="button" class="action-btn action-btn-blue"
-                                    (click)="editLiability(i)"><i class="pi pi-pencil"></i></button>
-                                <button pButton type="button" class="action-btn action-btn-red"
-                                    (click)="deleteLiability(i)"><i class="pi pi-trash"></i></button>
+                            <div class="action-btn-group">
+                                <ng-container *ngIf="!isReadOnly">
+                                    <button pButton type="button" class="action-btn action-btn-blue"
+                                        (click)="editLiability(i)"><i class="pi pi-pencil"></i></button>
+                                    <button pButton type="button" class="action-btn action-btn-red"
+                                        (click)="deleteLiability(i)"><i class="pi pi-trash"></i></button>
+                                </ng-container>
                             </div>
                         </td>
                     </tr>
@@ -1094,7 +1235,7 @@
 
         <div *ngIf="tabularVisibility['termsAndCondition']">
 
-            <!-- Add row section — only in add/edit mode -->
+            <!-- Add row section ï¿½ only in add/edit mode -->
             <div *ngIf="!isReadOnly" class="flex flex-wrap gap-3 mt-4 mb-4 items-end">
 
                 <!-- QuickCode dropdown se add -->
@@ -1206,9 +1347,9 @@
 
 
     <!-- ---------------------------------------------------------------
-         TRANSPORT RATE CHART — Excel Preview Dialog
+         TRANSPORT RATE CHART ï¿½ Excel Preview Dialog
     ---------------------------------------------------------------- -->
-    <p-dialog header="Transport Rate Chart — Excel Import Preview" [(visible)]="transportExcelDialogVisible"
+    <p-dialog header="Transport Rate Chart ï¿½ Excel Import Preview" [(visible)]="transportExcelDialogVisible"
         [modal]="true" [closable]="true" [draggable]="true" [resizable]="true"
         [style]="{'width': '96vw', 'max-width': '1600px'}"
         [contentStyle]="{'max-height': '70vh', 'overflow-y': 'auto', 'padding': '0'}"
@@ -1425,7 +1566,7 @@
                                 <i class="pi pi-check-circle"></i> Validated successfully
                             </span>
                             <span *ngIf="!hasRowError(row) && !(row.serverValid && row.validated)"
-                                style="color:#16a34a;">—</span>
+                                style="color:#16a34a;">ï¿½</span>
                         </td>
 
                         <td class="excel-td excel-td--action">
@@ -1479,9 +1620,9 @@
 
 
     <!-- ---------------------------------------------------------------
-         NON-TRANSPORT RATE CHART — Excel Preview Dialog
+         NON-TRANSPORT RATE CHART ï¿½ Excel Preview Dialog
     ---------------------------------------------------------------- -->
-    <p-dialog header="Non-Transport Rate Chart — Excel Import Preview" [(visible)]="ntExcelDialogVisible" [modal]="true"
+    <p-dialog header="Non-Transport Rate Chart ï¿½ Excel Import Preview" [(visible)]="ntExcelDialogVisible" [modal]="true"
         [closable]="true" [draggable]="true" [resizable]="true" [style]="{'width': '96vw', 'max-width': '1400px'}"
         [contentStyle]="{'max-height': '70vh', 'overflow-y': 'auto', 'padding': '0'}" (onHide)="closeNtExcelDialog()">
 
@@ -1647,7 +1788,7 @@
                                 <i class="pi pi-check-circle"></i> Validated successfully
                             </span>
                             <span *ngIf="!hasRowError(row) && !(row.serverValid && row.validated)"
-                                style="color:#16a34a;">—</span>
+                                style="color:#16a34a;">ï¿½</span>
                         </td>
 
                         <td class="excel-td excel-td--action">
@@ -1695,6 +1836,43 @@
                 </div>
             </div>
         </ng-template>
+    </p-dialog>
+
+    <!-- ---------------------------------------------------------------
+         Clause Details View Dialog
+    ---------------------------------------------------------------- -->
+    <p-dialog header="{{ t('label.clauseDetails', 'Clause Details') }}"
+        [(visible)]="viewClauseDetailsDialogVisible"
+        [modal]="true" [closable]="true" [draggable]="false"
+        [style]="{'width': '70vw', 'max-width': '900px'}"
+        [contentStyle]="{'padding': '1rem'}">
+        <p-table [value]="viewClauseDetailsData" styleClass="p-datatable-sm p-datatable-gridlines" [rowHover]="true">
+            <ng-template pTemplate="header">
+                <tr>
+                    <th>{{ t('label.targetFrom', 'Target From') }}</th>
+                    <th>{{ t('label.targetTo', 'Target To') }}</th>
+                    <th>{{ t('label.targetUom', 'Target UoM') }}</th>
+                    <th>{{ t('label.period', 'Period') }}</th>
+                    <th>{{ t('label.impact', 'Impact') }}</th>
+                </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-row>
+                <tr>
+                    <td>{{ row.targetFrom }}</td>
+                    <td>{{ row.targetTo }}</td>
+                    <td>{{ getClauseDetailUomLabel(row.targetUom) }}</td>
+                    <td>{{ getClauseDetailPeriodLabel(row.periodCodeId) }}</td>
+                    <td>{{ getClauseDetailImpactLabel(row.impactCodeId) }}</td>
+                </tr>
+            </ng-template>
+            <ng-template pTemplate="emptymessage">
+                <tr>
+                    <td colspan="5" class="text-center p-4 text-gray-400">
+                        {{ t('info.noClauseDetails', 'No clause details found.') }}
+                    </td>
+                </tr>
+            </ng-template>
+        </p-table>
     </p-dialog>
 
 </form>

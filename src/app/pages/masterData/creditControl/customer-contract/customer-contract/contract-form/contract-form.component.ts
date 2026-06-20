@@ -180,6 +180,16 @@ export class ContractFormComponent {
   areaNameOptions: DropdownOption[] = [];
   exceptionAreaNameLabelOptions: DropdownOption[] = [];
 
+  // --- Clause Detail tabular state ---
+  clauseDetailPeriodOptions: DropdownOption[] = [];
+  clauseDetailImpactOptions: DropdownOption[] = [];
+  clauseDetailInputForm!: FormGroup;
+  currentClauseDetails: any[] = [];
+  clauseDetailEditIndex: number | null = null;
+  isAddingClauseDetailRow: boolean = false;
+  viewClauseDetailsDialogVisible: boolean = false;
+  viewClauseDetailsData: any[] = [];
+
   geoTypeT: string = '';
   fromGeoName: string = '';
   toGeoName: string = '';
@@ -371,15 +381,21 @@ export class ContractFormComponent {
       validators: this.dateRangeValidator('startDate', 'endDate')
     });
     this.liabilitiesInputForm = this.fb.group({
-      type: ['SLA', Validators.required],
-      mainClauseCodeId: [null, Validators.required],
-      subClauseCodeId: [null, Validators.required],
+      slaCategory: ['SLA', Validators.required],
+      serviceLevelId: [null, Validators.required],
+      KPIId: [null, Validators.required],
       applicable: [false],
       chargeType: [null],
       chargeRate: [0],
-      chargeBasis: [null],
-      clauseDetails: ['', Validators.required]
+      chargeBasis: [null]
     });
+    this.clauseDetailInputForm = this.fb.group({
+      targetFrom: [null, [Validators.required, Validators.min(0)]],
+      targetTo: [null, [Validators.required, Validators.min(0)]],
+      targetUom: [null, Validators.required],
+      periodCodeId: [null, Validators.required],
+      impactCodeId: [null, Validators.required],
+    }, { validators: this.targetRangeValidator() });
     this.dieselInputForm = this.fb.group({
       baseValue: [0, Validators.required],
       baseDate: ['', Validators.required],
@@ -472,6 +488,8 @@ export class ContractFormComponent {
     this.setupChargeTypeValidation();
     this.loadSubServiceLov();
     this.loadTermsAndConditions();
+    this.loadClauseDetailPeriodOptions();
+    this.loadClauseDetailImpactOptions();
 
     this.http.post<any>(
       environment.baseUrls.api + 'quick/search-generalCode',
@@ -509,8 +527,14 @@ export class ContractFormComponent {
         customer: { select: { nameCode: true } },
         liabilities: {
           include: {
-            mainClauseCode: { select: { codeValue: true } },
-            subClauseCode: { select: { codeValue: true } },
+            serviceLevel: { select: { id: true, codeValue: true } },
+            KPI: { select: { id: true, codeValue: true } },
+            clauseDetails: {
+              include: {
+                periodCode: { select: { id: true, codeValue: true } },
+                impactCode: { select: { id: true, codeValue: true } }
+              }
+            }
           }
         },
         fuelSurcharge: {
@@ -626,16 +650,55 @@ export class ContractFormComponent {
     }
     if (Array.isArray(initialValue.liabilities)) {
       this.liabilities.clear();
+      // Seed dropdown options from included relation data so labels display
+      // correctly even before the async options API calls complete.
       initialValue.liabilities.forEach((liab: any) => {
+        if (liab.serviceLevelId && liab.serviceLevel?.codeValue) {
+          if (!this.mainClauseCodeOptions.some((o: any) => o.value === liab.serviceLevelId)) {
+            this.mainClauseCodeOptions = [{ label: liab.serviceLevel.codeValue, value: liab.serviceLevelId }, ...this.mainClauseCodeOptions];
+          }
+        }
+        if (liab.KPIId && liab.KPI?.codeValue) {
+          if (!this.subClauseCodeOptions.some((o: any) => o.value === liab.KPIId)) {
+            this.subClauseCodeOptions = [{ label: liab.KPI.codeValue, value: liab.KPIId }, ...this.subClauseCodeOptions];
+          }
+        }
+        if (Array.isArray(liab.clauseDetails)) {
+          liab.clauseDetails.forEach((cd: any) => {
+            if (cd.periodCodeId && cd.periodCode?.codeValue) {
+              if (!this.clauseDetailPeriodOptions.some((o: any) => o.value === cd.periodCodeId)) {
+                this.clauseDetailPeriodOptions = [{ label: cd.periodCode.codeValue, value: cd.periodCodeId }, ...this.clauseDetailPeriodOptions];
+              }
+            }
+            if (cd.impactCodeId && cd.impactCode?.codeValue) {
+              if (!this.clauseDetailImpactOptions.some((o: any) => o.value === cd.impactCodeId)) {
+                this.clauseDetailImpactOptions = [{ label: cd.impactCode.codeValue, value: cd.impactCodeId }, ...this.clauseDetailImpactOptions];
+              }
+            }
+          });
+        }
+      });
+      initialValue.liabilities.forEach((liab: any) => {
+        const clauseDetailsArr = Array.isArray(liab.clauseDetails)
+          ? liab.clauseDetails.map((cd: any) => ({
+              id: cd.id || null,
+              targetFrom: cd.targetFrom ?? null,
+              targetTo: cd.targetTo ?? null,
+              targetUom: cd.targetUom || null,
+              periodCodeId: cd.periodCodeId || null,
+              impactCodeId: cd.impactCodeId || null
+            }))
+          : [];
         this.liabilities.push(this.fb.group({
-          type: liab.type || null,
-          mainClauseCodeId: liab.mainClauseCodeId || null,
-          subClauseCodeId: liab.subClauseCodeId || null,
-          applicable: liab.applicable || false,
-          chargeRate: liab.chargeRate || 0,
-          chargeBasis: liab.chargeBasis || null,
-          chargeType: liab.chargeType || null,
-          clauseDetails: liab.clauseDetails || ''
+          id: [liab.id || null],
+          slaCategory: [liab.slaCategory || null],
+          serviceLevelId: [liab.serviceLevelId || null],
+          KPIId: [liab.KPIId || null],
+          applicable: [liab.applicable || false],
+          chargeRate: [liab.chargeRate || 0],
+          chargeBasis: [liab.chargeBasis || null],
+          chargeType: [liab.chargeType || null],
+          clauseDetails: [clauseDetailsArr]
         }));
       });
     }
@@ -712,17 +775,25 @@ export class ContractFormComponent {
 
   addLiability() {
     if (this.liabilitiesInputForm.valid) {
+      if (this.currentClauseDetails.length === 0) {
+        this.utilityService.showWarn('Please add at least one Clause Detail row.');
+        return;
+      }
       this.liabilities.push(this.fb.group({
-        type: this.liabilitiesInputForm.value.type,
-        mainClauseCodeId: this.liabilitiesInputForm.value.mainClauseCodeId,
-        subClauseCodeId: this.liabilitiesInputForm.value.subClauseCodeId,
-        applicable: this.liabilitiesInputForm.value.applicable,
-        chargeRate: this.liabilitiesInputForm.value.chargeRate,
-        chargeBasis: this.liabilitiesInputForm.value.chargeBasis,
-        chargeType: this.liabilitiesInputForm.value.chargeType,
-        clauseDetails: this.liabilitiesInputForm.value.clauseDetails
+        slaCategory: [this.liabilitiesInputForm.value.slaCategory],
+        serviceLevelId: [this.liabilitiesInputForm.value.serviceLevelId],
+        KPIId: [this.liabilitiesInputForm.value.KPIId],
+        applicable: [this.liabilitiesInputForm.value.applicable],
+        chargeRate: [this.liabilitiesInputForm.value.chargeRate],
+        chargeBasis: [this.liabilitiesInputForm.value.chargeBasis],
+        chargeType: [this.liabilitiesInputForm.value.chargeType],
+        clauseDetails: [[...this.currentClauseDetails]]
       }));
-      this.liabilitiesInputForm.reset();
+      this.liabilitiesInputForm.reset({ slaCategory: 'SLA', chargeRate: 0, applicable: false });
+      this.currentClauseDetails = [];
+      this.clauseDetailInputForm.reset();
+      this.clauseDetailEditIndex = null;
+      this.isAddingClauseDetailRow = false;
     }
   }
 
@@ -1803,19 +1874,49 @@ export class ContractFormComponent {
   editLiability(index: number) {
     this.tabularVisibility['liabilities'] = true;
     const liab = this.liabilities.at(index).value;
-    this.liabilitiesInputForm.patchValue(liab);
+    this.liabilitiesInputForm.patchValue({
+      slaCategory: liab.slaCategory,
+      serviceLevelId: liab.serviceLevelId,
+      KPIId: liab.KPIId,
+      applicable: liab.applicable,
+      chargeType: liab.chargeType,
+      chargeRate: liab.chargeRate,
+      chargeBasis: liab.chargeBasis
+    });
+    this.currentClauseDetails = Array.isArray(liab.clauseDetails) ? [...liab.clauseDetails] : [];
+    this.clauseDetailInputForm.reset();
+    this.clauseDetailEditIndex = null;
     this.liabilityEditIndex = index;
   }
   updateLiability() {
     if (this.liabilitiesInputForm.valid && this.liabilityEditIndex !== null) {
-      this.liabilities.at(this.liabilityEditIndex).patchValue(this.liabilitiesInputForm.value);
-      this.liabilitiesInputForm.reset(); this.liabilityEditIndex = null;
+      const updatedValue = { ...this.liabilitiesInputForm.value, clauseDetails: [...this.currentClauseDetails] };
+      this.liabilities.at(this.liabilityEditIndex).patchValue(updatedValue);
+      this.liabilitiesInputForm.reset({ slaCategory: 'SLA', chargeRate: 0, applicable: false });
+      this.currentClauseDetails = [];
+      this.clauseDetailInputForm.reset();
+      this.clauseDetailEditIndex = null;
+      this.isAddingClauseDetailRow = false;
     }
   }
-  cancelLiabilityEdit() { this.liabilitiesInputForm.reset(); this.liabilityEditIndex = null; }
+  cancelLiabilityEdit() {
+    this.liabilitiesInputForm.reset({ slaCategory: 'SLA', chargeRate: 0, applicable: false });
+    this.currentClauseDetails = [];
+    this.clauseDetailInputForm.reset();
+    this.clauseDetailEditIndex = null;
+    this.isAddingClauseDetailRow = false;
+    this.liabilityEditIndex = null;
+  }
   deleteLiability(index: number) {
     this.liabilities.removeAt(index);
-    if (this.liabilityEditIndex === index) { this.liabilitiesInputForm.reset(); this.liabilityEditIndex = null; }
+    if (this.liabilityEditIndex === index) {
+      this.liabilitiesInputForm.reset({ slaCategory: 'SLA', chargeRate: 0, applicable: false });
+      this.currentClauseDetails = [];
+      this.clauseDetailInputForm.reset();
+      this.clauseDetailEditIndex = null;
+      this.isAddingClauseDetailRow = false;
+      this.liabilityEditIndex = null;
+    }
   }
 
   // --- Diesel Methods -----------------------------------------------
@@ -1911,9 +2012,132 @@ export class ContractFormComponent {
   }
   cancelExceptionTimeEdit() { this.exceptionInputForm.reset(); this.exceptionGeoNameOptions = []; this.areaNameOptions = []; this.exceptionTimeEditIndex = null; }
 
+  // --- Clause Detail Methods ----------------------------------------
+  private targetRangeValidator(): ValidatorFn {
+    return (group: AbstractControl): ValidationErrors | null => {
+      const from = group.get('targetFrom')?.value;
+      const to = group.get('targetTo')?.value;
+      if (from === null || from === undefined || to === null || to === undefined) return null;
+      if (Number(to) <= Number(from)) return { targetToMustBeGreater: true };
+      return null;
+    };
+  }
+
+  private hasClauseDetailRangeOverlap(from: number, to: number, excludeIndex: number | null): boolean {
+    return this.currentClauseDetails.some((row, idx) => {
+      if (excludeIndex !== null && idx === excludeIndex) return false;
+      return Number(from) <= Number(row.targetTo) && Number(row.targetFrom) <= Number(to);
+    });
+  }
+
+  loadClauseDetailPeriodOptions(): void {
+    this.globalService.getQuickCode({ filters: { codeType: 'PeriodCode' }, sortBy: 'codeValue', sortOrder: 'asc' })
+      .subscribe({
+        next: (res: any) => {
+          this.clauseDetailPeriodOptions = (res?.data?.data || []).map((item: any): DropdownOption => ({
+            label: item.codeValue,
+            value: item.id
+          }));
+        },
+        error: () => { this.clauseDetailPeriodOptions = []; }
+      });
+  }
+
+  loadClauseDetailImpactOptions(): void {
+    this.globalService.getQuickCode({ filters: { codeType: 'SLAImpact' }, sortBy: 'codeValue', sortOrder: 'asc' })
+      .subscribe((res: any) => {
+        this.clauseDetailImpactOptions = (res?.data?.data || []).map((item: any) => ({
+          label: item.codeValue,
+          value: item.id
+        }));
+      });
+  }
+
+  addClauseDetailRow(): void {
+    if (this.clauseDetailInputForm.invalid) return;
+    const { targetFrom, targetTo, targetUom, periodCodeId, impactCodeId } = this.clauseDetailInputForm.value;
+    if (this.hasClauseDetailRangeOverlap(Number(targetFrom), Number(targetTo), null)) {
+      this.utilityService.showWarn('Target range overlaps with an existing row. Ranges must not overlap.');
+      return;
+    }
+    this.currentClauseDetails = [...this.currentClauseDetails, { targetFrom, targetTo, targetUom, periodCodeId, impactCodeId }];
+    this.clauseDetailInputForm.reset();
+    this.isAddingClauseDetailRow = false;
+    this.cdr.markForCheck();
+  }
+
+  startAddClauseDetailRow(): void {
+    this.clauseDetailEditIndex = null;
+    this.clauseDetailInputForm.reset();
+    this.isAddingClauseDetailRow = true;
+    this.cdr.markForCheck();
+  }
+
+  editClauseDetailRow(index: number): void {
+    this.isAddingClauseDetailRow = false;
+    this.clauseDetailEditIndex = index;
+    const row = this.currentClauseDetails[index];
+    this.clauseDetailInputForm.patchValue({
+      targetFrom: row.targetFrom,
+      targetTo: row.targetTo,
+      targetUom: row.targetUom,
+      periodCodeId: row.periodCodeId,
+      impactCodeId: row.impactCodeId,
+    });
+    this.cdr.markForCheck();
+  }
+
+  updateClauseDetailRow(): void {
+    if (this.clauseDetailInputForm.invalid || this.clauseDetailEditIndex === null) return;
+    const { targetFrom, targetTo, targetUom, periodCodeId, impactCodeId } = this.clauseDetailInputForm.value;
+    if (this.hasClauseDetailRangeOverlap(Number(targetFrom), Number(targetTo), this.clauseDetailEditIndex)) {
+      this.utilityService.showWarn('Target range overlaps with an existing row. Ranges must not overlap.');
+      return;
+    }
+    const updated = [...this.currentClauseDetails];
+    updated[this.clauseDetailEditIndex] = { targetFrom, targetTo, targetUom, periodCodeId, impactCodeId };
+    this.currentClauseDetails = updated;
+    this.clauseDetailInputForm.reset();
+    this.clauseDetailEditIndex = null;
+    this.cdr.markForCheck();
+  }
+
+  deleteClauseDetailRow(index: number): void {
+    this.currentClauseDetails = this.currentClauseDetails.filter((_, i) => i !== index);
+    if (this.clauseDetailEditIndex === index) {
+      this.clauseDetailInputForm.reset();
+      this.clauseDetailEditIndex = null;
+    }
+    this.cdr.markForCheck();
+  }
+
+  cancelClauseDetailEdit(): void {
+    this.clauseDetailInputForm.reset();
+    this.clauseDetailEditIndex = null;
+    this.isAddingClauseDetailRow = false;
+  }
+
+  viewClauseDetails(index: number): void {
+    const liab = this.liabilities.at(index).value;
+    this.viewClauseDetailsData = Array.isArray(liab.clauseDetails) ? [...liab.clauseDetails] : [];
+    this.viewClauseDetailsDialogVisible = true;
+  }
+
+  getClauseDetailUomLabel(value: string): string {
+    return this.getLabel(this.transitUom, value);
+  }
+
+  getClauseDetailPeriodLabel(value: string): string {
+    return this.getLabel(this.clauseDetailPeriodOptions, value);
+  }
+
+  getClauseDetailImpactLabel(id: string): string {
+    return this.getLabel(this.clauseDetailImpactOptions, id);
+  }
+
   onReset(): void {
     this.contractForm.reset(); this.rateChartInputForm.reset(); this.liabilitiesInputForm.reset();
-    this.dieselInputForm.reset(); this.exceptionInputForm.reset();
+    this.dieselInputForm.reset(); this.exceptionInputForm.reset(); this.clauseDetailInputForm.reset();
     this.rateCharts.clear(); this.ntRateChartInputForm.reset(); this.ntRateCharts.clear();
     this.liabilities.clear(); this.diesels.clear(); this.exception.clear();
     this.uploadedFiles = []; this.displayDocumentArray = [];
@@ -1922,6 +2146,9 @@ export class ContractFormComponent {
     this.exceptionAreaNameLabelOptions = [];
     this.termsAndConditionList = [];
     this.customTermInput = '';
+    this.currentClauseDetails = [];
+    this.clauseDetailEditIndex = null;
+    this.isAddingClauseDetailRow = false;
   }
   onCancel(): void { this.router.navigate(['/masterData/creditControl/customer-contract']); }
 
