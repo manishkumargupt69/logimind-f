@@ -11,13 +11,14 @@
 @use 'primeicons/primeicons.css';
 
 .error-text {
-    color: #F25C05;
-    font-size: 0.8em;
-    margin-bottom: 2px;
-  }
-  .d-none{
-    display: none !important;
-  }
+  color: #F25C05;
+  font-size: 0.8em;
+  margin-bottom: 2px;
+}
+
+.d-none {
+  display: none !important;
+}
 
 
 /* Professional ERP font shortlist */
@@ -94,15 +95,13 @@ body {
 
 .app-page-shell,
 .booking-request-create-container,
-.layout-content-wrapper .layout-content > * {
+.layout-content-wrapper .layout-content>* {
   min-width: 0;
 }
 
 .layout-content-wrapper .layout-content {
   padding:
-    clamp(0.08rem, 0.15vw + 0.04rem, 0.18rem)
-    var(--app-page-padding-x)
-    0.08rem;
+    clamp(0.08rem, 0.15vw + 0.04rem, 0.18rem) var(--app-page-padding-x) 0.08rem;
   gap: var(--app-section-gap);
 }
 
@@ -136,7 +135,7 @@ body {
   min-width: 0;
 }
 
-.form-field > label,
+.form-field>label,
 .input-label,
 .form-label {
   display: inline-flex;
@@ -230,7 +229,8 @@ body {
 .p-dialog .p-dialog-footer .p-button.p-button-text,
 .p-confirm-dialog .p-dialog-footer .p-button.p-button-text,
 .p-dynamic-dialog .p-dialog-footer .p-button.p-button-text {
-  background: #dc2626 !important; /* red */
+  background: #dc2626 !important;
+  /* red */
   border: 1px solid #b91c1c !important;
   color: #ffffff !important;
 }
@@ -241,7 +241,8 @@ body {
 .p-dialog .p-dialog-footer .p-button.p-button-text:focus,
 .p-confirm-dialog .p-dialog-footer .p-button.p-button-text:focus,
 .p-dynamic-dialog .p-dialog-footer .p-button.p-button-text:focus {
-  background: #b91c1c !important; /* darker red */
+  background: #b91c1c !important;
+  /* darker red */
   border-color: #991b1b !important;
   color: #ffffff !important;
 }
@@ -407,24 +408,47 @@ body {
   transform: translateY(0) scale(0.92);
 }
 
-p, span, div, a, button,
-input, textarea, select,
-h1, h2, h3, h4, h5, h6,
-label, td, th, li {
+p,
+span,
+div,
+a,
+button,
+input,
+textarea,
+select,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+label,
+td,
+th,
+li {
   font-family: var(--primary-font);
 }
 
-h1, h2, h3, h4, h5, h6 {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
   color: var(--app-heading-color);
   letter-spacing: -0.01em;
   line-height: var(--app-heading-line-height);
 }
 
-h1, h2 {
+h1,
+h2 {
   font-weight: var(--app-heading-strong-font-weight);
 }
 
-h3, h4, h5, h6 {
+h3,
+h4,
+h5,
+h6 {
   font-weight: var(--app-heading-font-weight);
 }
 
@@ -432,9 +456,20 @@ i {
   font-family: inherit !important;
 }
 
-.pi { font-family: 'primeicons' !important; }
-.material-icons { font-family: 'Material Icons' !important; }
-.fa, .fas, .far, .fab { font-family: 'Font Awesome 5 Free' !important; }
+.pi {
+  font-family: 'primeicons' !important;
+}
+
+.material-icons {
+  font-family: 'Material Icons' !important;
+}
+
+.fa,
+.fas,
+.far,
+.fab {
+  font-family: 'Font Awesome 5 Free' !important;
+}
 
 .p-button-label,
 .p-inputtext,
@@ -555,9 +590,9 @@ textarea.p-inputtext::placeholder,
 }
 
 td,
-.p-datatable-tbody > tr > td,
-.p-treetable-tbody > tr > td,
-.p-table-tbody > tr > td {
+.p-datatable-tbody>tr>td,
+.p-treetable-tbody>tr>td,
+.p-table-tbody>tr>td {
   font-size: var(--app-table-font-size);
   font-weight: var(--app-body-font-weight);
   color: var(--app-text-color);
@@ -565,21 +600,21 @@ td,
 }
 
 th,
-.p-datatable-thead > tr > th,
-.p-treetable-thead > tr > th,
-.p-table-thead > tr > th {
+.p-datatable-thead>tr>th,
+.p-treetable-thead>tr>th,
+.p-table-thead>tr>th {
   font-size: var(--app-table-font-size);
   font-weight: var(--app-table-header-font-weight);
   line-height: var(--app-table-line-height);
   letter-spacing: 0.01em;
 }
 
-.p-datatable-thead > tr > th,
-.p-datatable-tbody > tr > td,
-.p-treetable-thead > tr > th,
-.p-treetable-tbody > tr > td,
-.p-table-thead > tr > th,
-.p-table-tbody > tr > td,
+.p-datatable-thead>tr>th,
+.p-datatable-tbody>tr>td,
+.p-treetable-thead>tr>th,
+.p-treetable-tbody>tr>td,
+.p-table-thead>tr>th,
+.p-table-tbody>tr>td,
 table th,
 table td {
   padding: var(--app-table-cell-padding-y) var(--app-table-cell-padding-x);
@@ -588,7 +623,7 @@ table td {
 .snackbar-light {
   background: #fff !important;
   color: #222 !important;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
   border-radius: 8px;
   font-weight: 500;
   font-size: 1rem;
@@ -609,12 +644,15 @@ table td {
 }
 
 .mat-mdc-snack-bar-container .mat-mdc-button.mat-mdc-snack-bar-action:not(:disabled) {
-    --mat-text-button-state-layer-color: rgb(255, 0, 0)!important;
+  --mat-text-button-state-layer-color: rgb(255, 0, 0) !important;
 }
 
-.layout-sidebar {top: 3.4rem;}
+.layout-sidebar {
+  top: 3.4rem;
+}
+
 .max-w-8xl {
-    max-width: 92rem;
+  max-width: 92rem;
 }
 
 .ag-cell .ag-cell-value {
@@ -630,7 +668,7 @@ table td {
   margin-right: 0rem !important;
 }
 
-.ag-cell-wrapper{
+.ag-cell-wrapper {
   align-items: unset !important;
 }
 
@@ -648,18 +686,18 @@ table td {
 }
 
 .p-dropdown-panel {
-	z-index: 9999 !important;
+  z-index: 9999 !important;
   max-width: calc(100vw - 1rem);
   overflow-x: hidden;
 }
 
 .p-paginator .p-dropdown .p-dropdown-panel {
-	max-height: 200px !important;
+  max-height: 200px !important;
 }
 
-.ag-header{
+.ag-header {
   background-color: var(--topbar-bg);
-  color: var(--topbar-item-text-color)!important;
+  color: var(--topbar-item-text-color) !important;
 }
 
 .ag-header-cell-resize {
@@ -673,23 +711,23 @@ table td {
 // Theme/Ultima layer controls these; feature-specific styling should be scoped.
 
 .tabular-table-container {
-    overflow-x: auto;
-    width: 100%;
-    display: block;
+  overflow-x: auto;
+  width: 100%;
+  display: block;
 }
 
 .tabular-table-container .p-datatable-table {
-    min-width: max-content;
+  min-width: max-content;
 }
 
-.tabular-table-container .p-datatable-thead > tr > th {
-    white-space: nowrap;
+.tabular-table-container .p-datatable-thead>tr>th {
+  white-space: nowrap;
 }
 
-.tabular-table-container .p-datatable-tbody > tr > td {
-    white-space: normal;
-    word-break: break-word;
-    max-width: 250px;
+.tabular-table-container .p-datatable-tbody>tr>td {
+  white-space: normal;
+  word-break: break-word;
+  max-width: 250px;
 }
 
 @media (max-width: 1024px) {
@@ -706,70 +744,70 @@ table td {
 }
 
 .p-button {
-    height: 2rem;
-    border-radius: 6px;
-    font-size: 14px;
-    min-width: 1rem;
-    padding: 0.3rem 0.5rem 0.3rem 0.5rem!important;
+  height: 2rem;
+  border-radius: 6px;
+  font-size: 14px;
+  min-width: 1rem;
+  padding: 0.3rem 0.5rem 0.3rem 0.5rem !important;
 }
 
 body .p-button {
-    height: 2rem;
-    border-radius: 6px;
-    font-size: 14px;
-    min-width: 1rem;
-    padding: 0.3rem 0.5rem 0.3rem 0.5rem!important;
+  height: 2rem;
+  border-radius: 6px;
+  font-size: 14px;
+  min-width: 1rem;
+  padding: 0.3rem 0.5rem 0.3rem 0.5rem !important;
 }
 
 body .p-button.p-button-icon-only {
-    width: 35px;
-    min-width: 1rem;
-    padding: 0.3rem 0.5rem 0.3rem 0.5rem!important;
-    color: var(--topbar-menu-button-bg);
-  }
+  width: 35px;
+  min-width: 1rem;
+  padding: 0.3rem 0.5rem 0.3rem 0.5rem !important;
+  color: var(--topbar-menu-button-bg);
+}
 
 ::ng-deep {
 
   .p-datatable {
-    .p-datatable-thead > tr > th {
+    .p-datatable-thead>tr>th {
       background-color: var(--topbar-bg) !important;
-      color: var(--topbar-item-text-color)!important;
-      white-space: nowrap!important;
+      color: var(--topbar-item-text-color) !important;
+      white-space: nowrap !important;
     }
 
-    .p-datatable-thead > tr > th.p-frozen-column {
+    .p-datatable-thead>tr>th.p-frozen-column {
       background-color: var(--topbar-bg) !important;
-      color: var(--topbar-item-text-color)!important;
+      color: var(--topbar-item-text-color) !important;
     }
 
-    .p-datatable-thead > tr > th.p-sortable-column {
+    .p-datatable-thead>tr>th.p-sortable-column {
       background-color: var(--topbar-bg) !important;
-      color: var(--topbar-item-text-color)!important;
+      color: var(--topbar-item-text-color) !important;
 
       &:hover {
         background-color: var(--topbar-bg) !important;
-        color: var(--topbar-item-text-color)!important;
+        color: var(--topbar-item-text-color) !important;
       }
     }
 
-    .p-datatable-thead > tr > th .p-column-filter {
+    .p-datatable-thead>tr>th .p-column-filter {
       background-color: transparent !important;
     }
   }
 
   .p-treetable {
-    .p-treetable-thead > tr > th {
+    .p-treetable-thead>tr>th {
       background-color: var(--topbar-bg) !important;
-      color: var(--topbar-item-text-color)!important;
+      color: var(--topbar-item-text-color) !important;
     }
 
-    .p-treetable-thead > tr > th.p-sortable-column {
+    .p-treetable-thead>tr>th.p-sortable-column {
       background-color: var(--topbar-bg) !important;
-      color: var(--topbar-item-text-color)!important;
+      color: var(--topbar-item-text-color) !important;
 
       &:hover {
         background-color: var(--topbar-bg) !important;
-        color: var(--topbar-item-text-color)!important;
+        color: var(--topbar-item-text-color) !important;
       }
     }
   }
@@ -777,21 +815,21 @@ body .p-button.p-button-icon-only {
   .p-table {
     thead tr th {
       background-color: var(--topbar-bg) !important;
-      color: var(--topbar-item-text-color)!important;
+      color: var(--topbar-item-text-color) !important;
     }
   }
 
   .p-orderlist {
     .p-orderlist-header {
       background-color: var(--topbar-bg) !important;
-      color: var(--topbar-item-text-color)!important;
+      color: var(--topbar-item-text-color) !important;
     }
   }
 
   .p-picklist {
     .p-picklist-header {
       background-color: var(--topbar-bg) !important;
-      color: var(--topbar-item-text-color)!important;
+      color: var(--topbar-item-text-color) !important;
     }
   }
 }
@@ -801,14 +839,14 @@ table {
     tr {
       th {
         background-color: var(--topbar-bg) !important;
-        color: var(--topbar-item-text-color)!important;
+        color: var(--topbar-item-text-color) !important;
       }
     }
   }
 
   th {
     background-color: var(--topbar-bg) !important;
-    color: var(--topbar-item-text-color)!important;
+    color: var(--topbar-item-text-color) !important;
   }
 }
 
@@ -816,46 +854,48 @@ table {
   thead {
     th {
       background-color: var(--topbar-bg) !important;
-      color: var(--topbar-item-text-color)!important;
+      color: var(--topbar-item-text-color) !important;
     }
   }
 
   th {
     background-color: var(--topbar-bg) !important;
-    color: var(--topbar-item-text-color)!important;
+    color: var(--topbar-item-text-color) !important;
   }
 }
 
 .mat-table {
   .mat-header-cell {
     background-color: var(--topbar-bg) !important;
-    color: var(--topbar-item-text-color)!important;
+    color: var(--topbar-item-text-color) !important;
   }
 }
 
 ::ng-deep {
   .p-datatable-scrollable .p-datatable-thead {
-    tr > th {
+    tr>th {
       background-color: var(--topbar-bg) !important;
-      color: var(--topbar-item-text-color)!important;
+      color: var(--topbar-item-text-color) !important;
     }
   }
 
-  .p-datatable .p-datatable-thead > tr > th.p-sticky-column {
+  .p-datatable .p-datatable-thead>tr>th.p-sticky-column {
     background-color: var(--topbar-bg) !important;
-    color: var(--topbar-item-text-color)!important;
+    color: var(--topbar-item-text-color) !important;
   }
 }
 
 table {
+
   thead.sticky th,
   th.sticky {
     background-color: var(--topbar-bg) !important;
-    color: var(--topbar-item-text-color)!important;
+    color: var(--topbar-item-text-color) !important;
   }
 }
 
 @media (max-width: 768px) {
+
   .dynamic-form-sticky-actions,
   .booking-request-create-container .dynamic-form-sticky-actions,
   .form-actions {
@@ -897,17 +937,17 @@ table {
   }
 
   ::ng-deep {
-    .p-datatable-responsive .p-datatable-thead > tr > th {
+    .p-datatable-responsive .p-datatable-thead>tr>th {
       background-color: var(--topbar-bg) !important;
-      color: var(--topbar-item-text-color)!important;
-      white-space: nowrap!important;
+      color: var(--topbar-item-text-color) !important;
+      white-space: nowrap !important;
     }
   }
 
   table.table-responsive {
     thead th {
       background-color: var(--topbar-bg) !important;
-      color: var(--topbar-item-text-color)!important;
+      color: var(--topbar-item-text-color) !important;
     }
   }
 
@@ -958,13 +998,13 @@ th,
 .th,
 [role="columnheader"] {
   background-color: var(--topbar-bg) !important;
-  color: var(--topbar-item-text-color)!important;
+  color: var(--topbar-item-text-color) !important;
 }
 
 .grid-header,
 .table-header-cell {
   background-color: var(--topbar-bg) !important;
-  color: var(--topbar-item-text-color)!important;
+  color: var(--topbar-item-text-color) !important;
 }
 
 
@@ -977,9 +1017,9 @@ th,
 // targets the router-outlet content wrapper specifically.
 .layout-main-container,
 .layout-content {
-    // Allow tracking page to be full height inside the shell
-    display: flex;
-    flex-direction: column;
+  // Allow tracking page to be full height inside the shell
+  display: flex;
+  flex-direction: column;
 }
 
 // ── Leaflet map z-index fixes ─────────────────────────────────────────────
@@ -987,15 +1027,15 @@ th,
 
 .leaflet-top,
 .leaflet-bottom {
-    z-index: 400 !important;   // below PrimeNG overlays (1000+)
+  z-index: 400 !important; // below PrimeNG overlays (1000+)
 }
 
 .leaflet-pane {
-    z-index: 200 !important;
+  z-index: 200 !important;
 }
 
 .leaflet-control {
-    z-index: 400 !important;
+  z-index: 400 !important;
 }
 
 // PrimeNG overlays should naturally appear above the map because Leaflet panes/controls
@@ -1008,11 +1048,11 @@ th,
 // an explicit height. This targets the router outlet wrapper.
 
 app-tracking {
-    display: flex;
-    flex: 1;
-    height: 100%;
-    min-height: 0;
-    overflow: hidden;
+  display: flex;
+  flex: 1;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
 }
 
 // Allow selecting/copying text from dropdowns and AG Grid cells
@@ -1029,4 +1069,31 @@ app-tracking {
 .ag-group-value {
   -webkit-user-select: text;
   user-select: text;
+}
+
+.p-tooltip {
+  max-width: 400px !important;
+}
+
+.p-tooltip .p-tooltip-text {
+  white-space: normal !important;
+  word-break: break-word !important;
+  max-width: 400px !important;
+  font-size: 0.75rem !important;
+  line-height: 1.4 !important;
+  padding: 0.4rem 0.6rem !important;
+}
+
+// If you used tooltipStyleClass="error-tooltip"
+.error-tooltip {
+  max-width: 400px !important;
+}
+
+.error-tooltip .p-tooltip-text {
+  white-space: normal !important;
+  word-break: break-word !important;
+  max-width: 400px !important;
+  font-size: 0.75rem !important;
+  line-height: 1.4 !important;
+  padding: 0.4rem 0.6rem !important;
 }

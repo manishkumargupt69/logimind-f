@@ -174,7 +174,11 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "endTrip": "End Trip",
         "bidResponse": "Bid Response",
         "handlerDetails": "Handler Details",
-        "equipmentDetails": "Equipment Details"
+        "equipmentDetails": "Equipment Details",
+        "holdWork": "Hold Work Item",
+        "endWork": "End Work Item",
+        "startWork": "Start Work Item",
+        "resumeWork": "Resume Work Item"
     },
     "tabs": {
         "access": "Access",
@@ -280,12 +284,16 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "confirmBidSelection": "Confirm Selection",
         "done": "Done",
         "viewCancelled": "View Cancelled",
-        "viewDetails": "View Details"
+        "viewDetails": "View Details",
+        "start": "Start",
+        "hold": "Hold",
+        "resume": "Resume",
+        "end": "End"
     },
     "group": {
         "transportRateCharts": "Transport Rate Charts",
         "nonTransportRateCharts": "Non-Transport Rate Charts",
-        "slaTermsConditions": "Service Label Agreement",
+        "slaTermsConditions": "Service Level Agreement",
         "diesel": "Diesel",
         "additionalChargesTransitTime": "Additional Charges & Transit Time for Exceptional Delivery",
         "uploadDocumentDetails": "Upload Document Details",
@@ -479,6 +487,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "selectIncludingChargeType": "Select Including Charge Type",
         "selectMainClause": "Select Main Clause",
         "selectSubClause": "Select Sub Clause",
+        "selectSlaCategory": "Select SLA Category",
+        "selectServiceLevel": "Select Service Level",
+        "selectKpi": "Select KPI",
         "clauseDetails": "Clause Details",
         "selectChargeBasis": "Select Charge Basis",
         "selectFuelCity": "Select Fuel City",
@@ -598,7 +609,11 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "enterIfsc": "Enter IFSC Code",
         "enterBankAccount": "Enter Bank Account Number",
         "enterCardKitId": "Enter User Card Kit ID",
-        "enterVehicleNumber": "Enter Vehicle Number"
+        "enterVehicleNumber": "Enter Vehicle Number",
+        "enterConsumedQty": "Enter consumed quantity",
+        "enterHoldReason": "Enter reason for hold",
+        "enterRemarksOptional": "Enter remarks (optional)",
+        "selectMechanic": "Select Mechanic"
     },
     "label": {
         "workList": "Work List",
@@ -686,6 +701,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "noIssueHistory": "No issue history found for this item.",
         "maintenanceWorkItems": "Maintenance Work Items",
         "workItem": "Work Item",
+        "moveToWorkList": "Move to Work List",
         "workItemDescription": "Work Item Description",
         "skillDetails": "Skill Details",
         "skillDescription": "Skill Description",
@@ -1111,6 +1127,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "chargeBasis": "Charge Basis",
         "mainClause": "Main Clause",
         "subClause": "Sub Clause",
+        "slaCategory": "SLA Category",
+        "serviceLevel": "Service Level",
+        "kpi": "KPI",
         "applicable": "Applicable",
         "clauseDetails": "Clause Details",
         "baseDate": "Base Date",
@@ -1506,7 +1525,10 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "walletType": "Wallet Type",
         "bankAccountNumber": "Bank Account Number",
         "userCardKitId": "User Card Kit ID",
-        "vehicleDriverAssignment": "Vehicle & Driver Assignment"
+        "vehicleDriverAssignment": "Vehicle & Driver Assignment",
+        "jobSheetNumber": "Job Sheet Number",
+        "consumedQty": "Consumed Quantity",
+        "mechanic": "Mechanic"
     },
     "errorMessages": {
         "pmListEmpty": "Preventive Maintenance list cannot be empty. Select or add at least one item.",
@@ -1738,7 +1760,11 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "timeFromBeforeTimeTo": "Time From must be before Time To.",
         "timeToAfterTimeFrom": "Time To must be after Time From.",
         "workshopRequired": "Workshop is required",
-        "workshopTypeRequired": "Workshop Type is required"
+        "workshopTypeRequired": "Workshop Type is required",
+        "consumedQtyRequired": "Consumed quantity is required and must be greater than 0",
+        "holdReasonRequired": "Hold reason is required",
+        "mustBeStartedToEnd": "Work item must be in Started status to end it",
+        "mustBeStartedOrOnHoldToEnd": "Work item must be in Started or On Hold status to end it"
     },
     "common": {
         "refresh": "Refresh",

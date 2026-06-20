@@ -428,8 +428,9 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       email: [item.email || ''],
       phone: [item.phone || ''],
       mechanicType: [item.mechanicType || ''],
-      workSubGroupId: [item.workSubGroupId || null],
-      workSubGroupName: [item.workSubGroupName || '']
+      workSubGroupId: [item.workSubGroupId || ''],
+      workSubGroupName: [item.workSubGroupName || ''],
+      workItemId: [item.workItemId || '']
     });
     this.mechanics.push(group);
     this.cdr.markForCheck();
@@ -484,6 +485,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     const ctrl = this.materials.at(index);
 
     this.store.materialForm.patchValue({
+      workItemId: ctrl.get('workItemId')?.value || null,
       itemGroupId: ctrl.get('itemGroupId')?.value,
       itemSubGroupId: ctrl.get('itemSubGroupId')?.value,
       itemCode: ctrl.get('itemCode')?.value,
@@ -640,6 +642,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
     const matData = {
       id: this.editingMaterialIndex !== null ? this.materials.at(this.editingMaterialIndex).get('id')?.value : null,
+      workItemId: formVal.workItemId || null,
       itemGroupId: formVal.itemGroupId,
       itemGroupName: igOpt?.label || '',
       itemSubGroupId: formVal.itemSubGroupId,
@@ -692,6 +695,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
     const group = this.fb.group({
       id: [item?.id || null],
+      workItemId: [item?.workItemId || null],
       itemGroupId: [item?.itemGroupId || null, Validators.required],
       itemGroupName: [itemGroupNameVal],
       itemSubGroupId: [item?.itemSubGroupId || null, Validators.required],
@@ -1395,6 +1399,8 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       lineNo: [complaint?.lineNo || (this.driverComplaints.length + 1)],
       complaintDate: [parsedDate, Validators.required],
       workGroupId: [complaint?.workGroupId || null, Validators.required],
+      workItemId: [complaint?.workItemId || null],
+      moveToWorkList: [complaint?.moveToWorkList ?? false],
       complaint: [complaint?.complaint || '', Validators.required],
       actionRemarks: [complaint?.actionRemarks || '']
     });
@@ -1682,11 +1688,10 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
   onSubmit(): void {
     if (!this.store.isFormValidUpToCurrentStep()) {
-      const step = this.store.currentStep();
-      if (step === 1) this.store.validateStep1();
-      else if (step === 2) this.store.validateStep2();
-      else if (step === 4) this.store.validateStep3();
-      else if (step === 5) this.store.validateStepMaterial();
+      if (!this.store.validateStep1()) { this.navigateToStep(1); return; }
+      if (!this.store.validateStep2()) { this.navigateToStep(2); return; }
+      if (!this.store.validateStep3()) { this.navigateToStep(4); return; }
+      if (!this.store.validateStepMaterial()) { this.navigateToStep(5); return; }
       return;
     }
 

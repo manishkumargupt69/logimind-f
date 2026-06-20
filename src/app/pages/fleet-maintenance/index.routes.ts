@@ -14,6 +14,11 @@ export const FLEET_MAINTENANCE_ROUTES: Routes = [
                 path: 'job-sheet',
                 data: { breadcrumb: 'job sheet' },
                 loadChildren: () => import('./job-sheet-managment/job-sheet-managment.routes').then(m => m.JOB_SHEET_MANAGMENT_ROUTES)
+            },
+            {
+                path: 'mechanic-work',
+                data: { breadcrumb: 'Mechanic Work' },
+                loadComponent: () => import('./mechanic-work-screen/mechanic-work-screen.component').then(m => m.MechanicWorkScreenComponent)
             }
         ]
     }

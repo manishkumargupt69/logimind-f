@@ -108,32 +108,32 @@ export class HtmlTooltipComponent {
 
       [button1Show]="(tableKey === 'BR-EXECUTION-PLAN'||tableKey==='ON-HAND-INVENTORY' || tableKey === 'CONSIGNMENT-NOTE' || tableKey==='QUESTIONARY-CONFIG'||tableKey === 'TRIP'||tableKey === 'PROCESS'||tableKey === 'VEHICLE_EVENT' || tableKey === 'TRIP' || tableKey === 'API-MODULE' || tableKey === 'FIXED-ASSET'
       ||tableKey === 'CLIENT' || tableKey === 'UOM' || tableKey === 'AUTO-MAIL' || tableKey === 'BULK-UPLOAD' || tableKey === 'TRIP-ADVANCE-MASTER' || tableKey === 'ITEM_GROUP' || tableKey === 'MATERIAL-AGAINST-JS' || tableKey === 'MATERIAL-AGAINST-JS-PENDING'
-      ||tableKey === 'EMPTY-TRIP' ||tableKey === 'SUPPORT-TICKET'||tableKey === 'BIDDING_LIST'|| tableKey === 'USER' || tableKey === 'STATUS'||tableKey === 'QUICK-CODE'||tableKey === 'ACCESS-MANAGEMENT'||tableKey === 'VENDOR'||tableKey === 'CITY'|| tableKey === 'MODULE' || tableKey === 'POSTAL-CODE' || tableKey === 'SUBURB' || tableKey === 'ITEM-WORK-GROUP' || tableKey === 'TRIP-ADVANCE-DISBURSE')  && button1Show"
+      ||tableKey === 'EMPTY-TRIP' ||tableKey === 'SUPPORT-TICKET'||tableKey === 'BIDDING_LIST'|| tableKey === 'USER' || tableKey === 'STATUS'||tableKey === 'QUICK-CODE'||tableKey === 'ACCESS-MANAGEMENT'||tableKey === 'VENDOR'||tableKey === 'CITY'|| tableKey === 'MODULE' || tableKey === 'POSTAL-CODE' || tableKey === 'SUBURB' || tableKey === 'ITEM-WORK-GROUP' || tableKey === 'TRIP-ADVANCE-DISBURSE' || tableKey === 'MECHANIC-WORK')  && button1Show"
       [button1Label]="button1Label"
       [button1Icon]="button1Icon"
       [button1Tooltip]="button1Tooltip"
       [button1Enable]="button1Enable"
       (button1Function)="button1Function.emit(selectedRow)"
 
-      [button2Show]="(tableKey === 'BR-EXECUTION-PLAN'|| tableKey==='QUESTIONARY-CONFIG'|| tableKey === 'EMPTY-TRIP' || tableKey === 'CLIENT' ||tableKey==='ON-HAND-INVENTORY' || tableKey === 'TRIP'||tableKey === 'SUPPORT-TICKET' || tableKey === 'API-MODULE' || tableKey === 'USER' || tableKey === 'TRIP-ADVANCE-DISBURSE')  && button2Show"
+      [button2Show]="(tableKey === 'BR-EXECUTION-PLAN'|| tableKey==='QUESTIONARY-CONFIG'|| tableKey === 'EMPTY-TRIP' || tableKey === 'CLIENT' ||tableKey==='ON-HAND-INVENTORY' || tableKey === 'TRIP'||tableKey === 'SUPPORT-TICKET' || tableKey === 'API-MODULE' || tableKey === 'USER' || tableKey === 'TRIP-ADVANCE-DISBURSE' || tableKey === 'MECHANIC-WORK')  && button2Show"
       [button2Label]="button2Label"
       [button2Icon]="button2Icon"
       [button2Tooltip]="button2Tooltip"
-      [button2Enable]="!!selectedRow"
+      [button2Enable]="button2Enable"
       (button2Function)="button2Function.emit(selectedRow)"
 
-      [button3Show]="(tableKey === 'TRIP'  || tableKey==='QUESTIONARY-CONFIG'|| tableKey === 'API-MODULE' || tableKey === 'SUPPORT-TICKET' || tableKey === 'CLIENT' || tableKey === 'TRIP-ADVANCE-DISBURSE')  && button3Show"
+      [button3Show]="(tableKey === 'TRIP'  || tableKey==='QUESTIONARY-CONFIG'|| tableKey === 'API-MODULE' || tableKey === 'SUPPORT-TICKET' || tableKey === 'CLIENT' || tableKey === 'TRIP-ADVANCE-DISBURSE' || tableKey === 'MECHANIC-WORK')  && button3Show"
       [button3Label]="button3Label"
       [button3Icon]="button3Icon"
       [button3Tooltip]="button3Tooltip"
-      [button3Enable]="button3Enable||!!selectedRow"
+      [button3Enable]="button3Enable"
       (button3Function)="button3Function.emit(selectedRow)"
 
-      [button4Show]="(tableKey === 'SUPPORT-TICKET' || tableKey === 'TRIP' || tableKey === 'TRIP-ADVANCE-DISBURSE') && button4Show"
+      [button4Show]="(tableKey === 'SUPPORT-TICKET' || tableKey === 'TRIP' || tableKey === 'TRIP-ADVANCE-DISBURSE' || tableKey === 'MECHANIC-WORK') && button4Show"
       [button4Label]="button4Label"
       [button4Icon]="button4Icon"
       [button4Tooltip]="button4Tooltip"
-      [button4Enable]="button4Enable||!!selectedRow"
+      [button4Enable]="button4Enable"
       (button4Function)="button4Function.emit(selectedRow)"
 
       [button5Show]="(tableKey === 'TRIP' || tableKey === 'TRIP-ADVANCE-DISBURSE') && button5Show"
@@ -673,7 +673,16 @@ export class MasterListComponent implements OnInit, OnChanges {
   @Output() button1Function = new EventEmitter<void>();
 
   // --- button2 ---
-  @Input() button2Enable: boolean = false;
+  private _button2Enable: boolean | null | undefined = undefined;
+  @Input()
+  set button2Enable(val: boolean | null | undefined) {
+    this._button2Enable = val;
+  }
+  get button2Enable(): boolean {
+    return this._button2Enable === true || this._button2Enable === false
+      ? this._button2Enable
+      : !!this.selectedRow;
+  }
   @Input() button2Show: boolean = false;
   @Input() button2Label: string = '';
   @Input() button2Icon: string = '';
@@ -681,7 +690,16 @@ export class MasterListComponent implements OnInit, OnChanges {
   @Output() button2Function = new EventEmitter<void>();
 
   // --- button3 ---
-  @Input() button3Enable: boolean = false;
+  private _button3Enable: boolean | null | undefined = undefined;
+  @Input()
+  set button3Enable(val: boolean | null | undefined) {
+    this._button3Enable = val;
+  }
+  get button3Enable(): boolean {
+    return this._button3Enable === true || this._button3Enable === false
+      ? this._button3Enable
+      : !!this.selectedRow;
+  }
   @Input() button3Show: boolean = false;
   @Input() button3Label: string = '';
   @Input() button3Icon: string = '';
@@ -689,7 +707,16 @@ export class MasterListComponent implements OnInit, OnChanges {
   @Output() button3Function = new EventEmitter<void>();
 
   // --- button4 ---
-  @Input() button4Enable: boolean = false;
+  private _button4Enable: boolean | null | undefined = undefined;
+  @Input()
+  set button4Enable(val: boolean | null | undefined) {
+    this._button4Enable = val;
+  }
+  get button4Enable(): boolean {
+    return this._button4Enable === true || this._button4Enable === false
+      ? this._button4Enable
+      : !!this.selectedRow;
+  }
   @Input() button4Show: boolean = false;
   @Input() button4Label: string = '';
   @Input() button4Icon: string = '';
