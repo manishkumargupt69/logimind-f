@@ -22,7 +22,7 @@ export class InventoryService {
   }
 
   deleteGhu(ids: string[]): Observable<any> {
-    return this.apiClient.post(GHU_ENDPOINTS.DELETE, { ids });
+    return this.apiClient.delete(GHU_ENDPOINTS.DELETE, 'api', { body: { ids } });
   }
 
   // Item
@@ -31,7 +31,7 @@ export class InventoryService {
   }
 
   deleteItem(ids: string[]): Observable<any> {
-    return this.apiClient.post(ITEM_ENDPOINTS.DELETE, { ids });
+    return this.apiClient.delete(ITEM_ENDPOINTS.DELETE, 'api', { body: { ids } });
   }
 
   // Item Group
@@ -40,7 +40,7 @@ export class InventoryService {
   }
 
   deleteItemGroup(ids: string[]): Observable<any> {
-    return this.apiClient.post(ITEM_GROUP_ENDPOINTS.DELETE, { ids });
+    return this.apiClient.delete(ITEM_GROUP_ENDPOINTS.DELETE, 'api', { body: { ids } });
   }
 
   // item sub group 
@@ -49,7 +49,7 @@ export class InventoryService {
   }
 
   deleteItemSubGroup(ids: string[]): Observable<any> {
-    return this.apiClient.post(ITEM_SUB_GROUP_ENDPOINTS.DELETE, { ids });
+    return this.apiClient.delete(ITEM_SUB_GROUP_ENDPOINTS.DELETE, 'api', { body: { ids } });
   }
 
   // OEM
@@ -63,7 +63,7 @@ export class InventoryService {
   }
 
   deleteStore(ids: string[]): Observable<any> {
-    return this.apiClient.post(STORE_ENDPOINTS.DELETE, { ids });
+    return this.apiClient.delete(STORE_ENDPOINTS.DELETE, 'api', { body: { ids } });
   }
 
 }

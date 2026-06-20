@@ -978,7 +978,7 @@ export class MasterFormComponent implements OnInit {
       'vehicle-type': '/masterData/fleet/vehicle-type',
       'vehicle': '/masterData/fleet/vehicle',
       'trailer': '/masterData/fleet/trailer',
-      'instruction': '/master/org/instruction',
+      'instruction': '/masterData/operation/instruction',
       'department': '/masterData/global/department',
       'PR': '/procurement/purchaserequisition',
       'rfq': '/procurement/rfq',
