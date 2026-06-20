@@ -18,7 +18,7 @@ export class FormAccessGuard implements CanActivate {
     }
 
     // Direct access detected - redirect to dashboard
-    this.router.navigate(['/no-access']);
+    this.router.navigate(['/dashboards']);
     return false;
   }
 } 
