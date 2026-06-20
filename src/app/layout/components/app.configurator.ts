@@ -11,9 +11,9 @@ import { DrawerModule } from 'primeng/drawer';
 import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import { RadioButtonModule } from 'primeng/radiobutton';
 import { SelectModule } from 'primeng/select';
-import { OrgService } from '@/pages/master/org/org.service';
 import { AuthService } from '@/pages/auth/auth.service';
 import { ERP_FONT_OPTIONS, FontOption, normalizeFontFamily } from '@/layout/config/font-options';
+import { UserService } from '@/pages/masterData/admin/user/user.service';
 
 const presets = {
     Material
@@ -236,7 +236,7 @@ export class AppConfigurator {
 
     primeng = inject(PrimeNG);
 
-    orgService: OrgService = inject(OrgService);
+    userService: UserService = inject(UserService);
 
     authService = inject(AuthService);
 
@@ -283,15 +283,15 @@ export class AppConfigurator {
         { name: 'grey', color: '#C5C7BC' },
         { name: 'bluegrey', color: '#546E7A' },
         { name: 'indigo', color: '#3F51B5' },
-        { name: 'maroon', color: '#8A2D3B'},
-        { name: 'mutedpink', color: '#E3B7A0'},
-        { name: 'lightpurple', color: '#CDC1FF'},
-        { name: 'purple', color: '#8D5F8C'},
-        { name: 'sage', color: '#A1BC98'},
-        { name: 'pink', color: '#E82561'},
-        { name: 'darkbrown', color: '#452829'},
-        { name: 'skyblue', color: '#9EC6F3'},
-        { name: 'white', color: '#ffffff'}
+        { name: 'maroon', color: '#8A2D3B' },
+        { name: 'mutedpink', color: '#E3B7A0' },
+        { name: 'lightpurple', color: '#CDC1FF' },
+        { name: 'purple', color: '#8D5F8C' },
+        { name: 'sage', color: '#A1BC98' },
+        { name: 'pink', color: '#E82561' },
+        { name: 'darkbrown', color: '#452829' },
+        { name: 'skyblue', color: '#9EC6F3' },
+        { name: 'white', color: '#ffffff' }
     ];
 
     surfaces: SurfacesType[] = [
@@ -557,13 +557,13 @@ export class AppConfigurator {
             menuProfilePosition: this.layoutService.layoutConfig().menuProfilePosition,
             fontFamily: this.layoutService.layoutConfig().fontFamily
         };
-        this.orgService.updateUser(this.userId, themeData).subscribe({
+        this.userService.updateUser(this.userId, themeData).subscribe({
             next: (res) => {
                 console.log('User theme updated:', res);
                 const loginInfo = this.authService.getLoginInfo();
                 const userData = loginInfo?.userData;
-                localStorage.setItem('userData', JSON.stringify({...userData, ...themeData }));
-                sessionStorage.setItem('userData', JSON.stringify({...userData, ...themeData }));
+                localStorage.setItem('userData', JSON.stringify({ ...userData, ...themeData }));
+                sessionStorage.setItem('userData', JSON.stringify({ ...userData, ...themeData }));
             },
             error: (err) => {
                 console.error('Update user theme error:', err);

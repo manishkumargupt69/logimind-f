@@ -5,8 +5,8 @@ import { FormsModule } from '@angular/forms';
 import { GeoServiceService } from '../../geo-location/geo-service.service';
 import { DropdownModule } from 'primeng/dropdown';
 import { UtilityService } from '@/layout/service/utility.service';
-import { OrgService } from '../../org/org.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { GlobalService } from '@/pages/masterData/global/global.service';
 
 interface RoleOption {
   id: string | number;
@@ -25,7 +25,7 @@ interface AccessManagementInitialValue {
   roleId?: string | null;
   roleName?: string | null;
   clientId?: number | null;
-  settings?: Array<{ field: string; headerName: string; hide?: boolean; [key: string]: any }>;
+  settings?: Array<{ field: string; headerName: string; hide?: boolean;[key: string]: any }>;
   Role?: {
     id?: string;
     roleName?: string;
@@ -62,7 +62,7 @@ export class AccessManagementComponent implements OnInit {
   private geoService = inject(GeoServiceService);
   private utilityService = inject(UtilityService);
   private router = inject(Router);
-  private orgService = inject(OrgService);
+  private globalService = inject(GlobalService);
   private commonFunctionService = inject(CommonFunctionService);
 
   constructor() {
@@ -119,7 +119,7 @@ export class AccessManagementComponent implements OnInit {
       };
     }
 
-    this.orgService.getRole(payload).subscribe({
+    this.globalService.getRole(payload).subscribe({
       next: (res: any) => {
         this.loadingRoles = false;
         this.roleDropdownOptions = (res?.data?.data || []).map((role: any) => ({

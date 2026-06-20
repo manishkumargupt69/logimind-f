@@ -1,7 +1,15 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpContext, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment, BaseUrlKey } from 'src/environment/environment';
+
+type HttpOptions = {
+  headers?: HttpHeaders | Record<string, string | string[]>;
+  params?: HttpParams | Record<string, string | string[]>;
+  context?: HttpContext;
+  reportProgress?: boolean;
+  withCredentials?: boolean;
+};
 
 @Injectable({ providedIn: 'root' })
 export class ApiClientService {
@@ -11,7 +19,7 @@ export class ApiClientService {
     return this.http.get<T>(this.buildUrl(path, urlKey), options);
   }
 
-  post<T>(path: string, body: unknown, urlKey: BaseUrlKey = 'api', options?: Record<string, unknown>): Observable<T> {
+  post<T>(path: string, body: unknown, urlKey: BaseUrlKey = 'api', options?: HttpOptions): Observable<T> {
     return this.http.post<T>(this.buildUrl(path, urlKey), body, options);
   }
 

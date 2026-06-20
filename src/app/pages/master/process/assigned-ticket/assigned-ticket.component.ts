@@ -18,12 +18,12 @@ import { CommonModule } from '@angular/common';
 import { Textarea } from 'primeng/inputtextarea';
 import { CheckboxModule } from 'primeng/checkbox';
 import { environment } from 'src/environment/environment';
-import { OrgService } from '../../org/org.service';
 import { QuickFilterOption, QuickFilterComponent } from '@/shared/components/quick-filter/quick-filter.component';
 import { InputTextModule } from 'primeng/inputtext';
 import { TableModule } from 'primeng/table';
 import { QUICK_CODE_ENDPOINTS, USER_ENDPOINTS } from '@/apiEndPoint';
 import { SupportTicketGridComponent } from '../support-ticket/support-ticket-grid/support-ticket-grid.component';
+import { AdminService } from '@/pages/masterData/admin/admin.service';
 
 @Component({
   selector: 'app-assigned-ticket',
@@ -53,7 +53,7 @@ export class AssignedTicketComponent {
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
   private processService = inject(ProcessService);
-  private orgService = inject(OrgService);
+  private adminService = inject(AdminService);
   private formEvents = inject(MasterFormEventsService);
   private fieldConfigService = inject(MasterFieldConfigService);
   private roleManagementService = inject(RoleManagementService);
@@ -278,7 +278,7 @@ export class AssignedTicketComponent {
   }
 
   loadUserOptions(): void {
-    this.orgService.getUser({
+    this.adminService.getUser({
       filters: {
         departmentId: { equals: this.selectedTicket?.departmentId }
       }

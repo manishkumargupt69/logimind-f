@@ -12,7 +12,6 @@ import { Subject, takeUntil } from 'rxjs';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { environment } from 'src/environment/environment';
-import { OrgService } from '../../../master/org/org.service';
 import { DialogModule } from 'primeng/dialog';
 import { InputTextModule } from 'primeng/inputtext';
 import { MultiSelectModule } from 'primeng/multiselect';
@@ -49,7 +48,6 @@ export class QuickCodeComponent implements OnDestroy {
   private commonFunctionService = inject(CommonFunctionService);
   private route = inject(ActivatedRoute);
   private fb = inject(FormBuilder);
-  private orgService = inject(OrgService);
   readonly translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
 
@@ -267,7 +265,7 @@ export class QuickCodeComponent implements OnDestroy {
   }
 
   loadRoleOptions(): void {
-    this.orgService.getRole({}).subscribe((res: any) => {
+    this.globalService.getRole({}).subscribe((res: any) => {
       this.roleOptions = (res?.data?.data || []).map((role: any) => ({
         label: role.nameCode,
         value: role.id
