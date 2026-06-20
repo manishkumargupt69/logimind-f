@@ -5414,9 +5414,9 @@ export class MasterFieldConfigService {
               placeholder: 'Select Product',
               options: {
                 type: 'dynamic',
-                endpoint: 'itemGroup/search-itemGroup',
-                payload: { sortBy: 'nameCode', sortOrder: 'asc' },
-                optionLabel: 'nameCode',
+                endpoint: 'quick/search-generalCode',
+                payload: { filters: { codeType: 'OEMProduct' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                optionLabel: 'codeValue',
                 optionValue: 'id'
               },
             }
@@ -14473,21 +14473,30 @@ export class MasterFieldConfigService {
                 placeholder: 'Enter fleet traffic name'
               },
               {
-                name: 'fleetSupervisor',
+                name: 'fleetSupervisorId',
                 label: 'label.fleetSupervisor',
                 colClass: 'col-span-3',
                 config: {
-                  type: 'text',
+                  type: 'select',
                   editable: true,
                   validations: {
-                    required: true
+                    required: false
                   },
                   errorMessages: {
                     required: 'Fleet supervisor is required'
                   }
                 },
-                transformType: 'firstLetterUpper',
-                placeholder: 'Enter fleet supervisor'
+                placeholder: 'Select a fleet supervisor',
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'employee/search-employee',
+                  optionLabel: 'nameCode',
+                  optionValue: 'id',
+                  payload: {
+                    sortBy: 'nameCode',
+                    sortOrder: 'asc'
+                  }
+                }
               },
               {
                 name: 'email',
