@@ -2,8 +2,8 @@
     [defaultColDef]="defaultColDef" [gridOptions]="gridOptions" [totalItems]="totalItems" [page]="lastPayload.page"
     [limit]="lastPayload.limit" (delete)="confirmDelete($event)"
     (view)="viewData($event)" [showActionToolbar]="true" [showGlobalSearch]="true" [showExportButtons]="true"
-    [showPagination]="true" [exportFn]="exportFn" (payloadChange)="onTablePayload($event)" [showAdd]="showAdd"
-    [showEdit]="showEdit" [showDelete]="showDelete" [showView]="showView" [moduleName]="moduleName"
+    [showPagination]="true" [exportFn]="exportFn" (payloadChange)="onTablePayload($event)" [showAdd]="false"
+    [showEdit]="false" [showDelete]="false" [showView]="false" [moduleName]="moduleName"
     [componentName]="componentName"
     (selectionChange)="onSelectionChange($event)"
     [button1Show]="false">

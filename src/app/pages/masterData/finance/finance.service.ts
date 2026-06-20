@@ -21,7 +21,7 @@ export class FinanceService {
   }
 
   deleteAccountHead(ids: string[]): Observable<any> {
-    return this.apiClient.post(ACCOUNT_HEAD_ENDPOINTS.DELETE, { ids });
+    return this.apiClient.delete(ACCOUNT_HEAD_ENDPOINTS.DELETE, 'api', { body: { ids } });
   }
 
   // Account Group API
@@ -30,7 +30,7 @@ export class FinanceService {
   }
 
   deleteAccountGroup(ids: string[]): Observable<any> {
-    return this.apiClient.post(ACCOUNT_GROUP_ENDPOINTS.DELETE, { ids });
+    return this.apiClient.delete(ACCOUNT_GROUP_ENDPOINTS.DELETE, 'api', { body: { ids } });
   }
 
   // Account Sub Group API
@@ -39,7 +39,7 @@ export class FinanceService {
   }
 
   deleteAccountSubGroup(ids: string[]): Observable<any> {
-    return this.apiClient.post(ACCOUNT_SUB_GROUP_ENDPOINTS.DELETE, { ids });
+    return this.apiClient.delete(ACCOUNT_SUB_GROUP_ENDPOINTS.DELETE, 'api', { body: { ids } });
   }
 
   // Account Master API (Ledger)
@@ -48,7 +48,7 @@ export class FinanceService {
   }
 
   deleteAccount(ids: string[]): Observable<any> {
-    return this.apiClient.post(ACCOUNT_MASTER_ENDPOINTS.DELETE, { ids });
+    return this.apiClient.delete(ACCOUNT_MASTER_ENDPOINTS.DELETE, 'api', { body: { ids } });
   }
 
   // Ledger Config API
@@ -57,6 +57,6 @@ export class FinanceService {
   }
 
   deleteLedgerConfig(ids: string[]): Observable<any> {
-    return this.apiClient.post(LEDGER_CONFIG_ENDPOINTS.DELETE, { ids });
+    return this.apiClient.delete(LEDGER_CONFIG_ENDPOINTS.DELETE, 'api', { body: { ids } });
   }
 }

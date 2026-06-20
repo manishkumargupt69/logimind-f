@@ -1512,7 +1512,7 @@ export class ContractFormComponent {
   }
 
   loadChargeTypes() {
-    this.itemService.getItem({ filters: { 'goodsService': { 'codeValue': 'Services' }, 'purpose': { 'codeValue': 'Service' } }, include: { purpose: { select: { codeValue: true, id: true } } }, sortBy: 'nameCode', sortOrder: 'asc' })
+    this.itemService.getItem({ filters: { 'goodsService': { 'codeValue': 'Services' } }, include: { purpose: { select: { codeValue: true, id: true } } }, sortBy: 'nameCode', sortOrder: 'asc' })
 
       .subscribe((res: any) => { this.chargeTypeOptions = (res?.data?.data || []).map((item: any) => ({ label: item.nameCode, value: item.id })); });
   }

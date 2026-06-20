@@ -150,7 +150,7 @@ export const LEDGER_CONFIG_ENDPOINTS = {
 }
 
 export const ROLE_COMPONENT_ENDPOINTS = {
-    ADD: `roleComponent/add-roleComponent`,
+    ADD: `RoleComponent/add-roleComponent`,
     GET_ALL: `roleComponent/search-roleComponent`,
     UPDATE: `roleComponent/update-roleComponent`,
     DELETE: `roleComponent/delete-roleComponent`,
@@ -594,8 +594,9 @@ export const ITEM_GROUP_ENDPOINTS = {
     ADD: 'itemGroup/add-itemGroup',
     GET_ALL: 'itemGroup/search-itemGroup',
     DELETE: 'itemGroup/delete-itemGroup',
-    CREATE: 'itemGroup/create-itemGroup',
+    // CREATE: 'itemGroup/create-itemGroup',
     UPDATE: 'itemGroup/update-itemGroup',
+    GET_DETAIL: 'itemGroup/details-itemGroup'
 };
 export const ITEM_SUB_GROUP_ENDPOINTS = {
     ADD: 'itemSubGroup/add-itemSubGroup',
@@ -1200,7 +1201,7 @@ export const FLEET_OPERATIONS_ENDPOINTS = {
 }
 // MaterialAgainstJobsheet
 export const MATERIAL_AGAINST_JOBSHEET_ENDPOINTS = {
-    GET_ALL: `/materialAgainstJobsheet/search-material-against-jobSheet`,
+    GET_ALL: `materialAgainstJobsheet/search-material-against-jobSheet`,
     GET_DETAIL: `materialAgainstJobsheet/details--material-against-jobSheet`,
     ISSUE_MATERIAL: `materialAgainstJobsheet/issue-material`
 }
