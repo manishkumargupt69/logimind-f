@@ -1,0 +1,302 @@
+<div class="card p-4 mb-4">
+  <div class="flex items-center gap-4">
+    <div class="form-field w-80">
+      <label class="font-semibold block mb-1 text-sm">
+        {{ t('label.mechanic', 'Mechanic') }} <span class="text-red-500">*</span>
+      </label>
+      <app-lazy-dropdown
+        [endpoint]="mechanicEndpoint"
+        [payload]="{}"
+        [optionLabel]="'name'"
+        [optionValue]="'id'"
+        [labelField]="'name'"
+        [value]="selectedMechanicId"
+        [placeholder]="t('placeholder.selectMechanic', 'Select Mechanic')"
+        (valueChange)="onMechanicChange($event)">
+      </app-lazy-dropdown>
+    </div>
+  </div>
+</div>
+
+<app-master-list
+  [tableKey]="tableKey"
+  [rowData]="rowData"
+  [columnDefs]="columnDefs"
+  [totalItems]="rowData.length"
+  [showActionToolbar]="true"
+  [showAdd]="false"
+  [showEdit]="false"
+  [showDelete]="false"
+  [showView]="false"
+  [showGlobalSearch]="true"
+  [showExportButtons]="false"
+  [showPagination]="false"
+  
+  [button1Show]="true"
+  [button1Label]="t('buttons.start', 'Start')"
+  [button1Icon]="'pi pi-play'"
+  [button1Tooltip]="t('buttons.start', 'Start')"
+  [button1Enable]="button1Enable"
+  (button1Function)="onStartAction()"
+  
+  [button2Show]="true"
+  [button2Label]="t('buttons.end', 'End')"
+  [button2Icon]="'pi pi-stop'"
+  [button2Tooltip]="t('buttons.end', 'End')"
+  [button2Enable]="button2Enable"
+  (button2Function)="onEndAction()"
+  
+  [button3Show]="true"
+  [button3Label]="t('buttons.hold', 'Hold')"
+  [button3Icon]="'pi pi-pause'"
+  [button3Tooltip]="t('buttons.hold', 'Hold')"
+  [button3Enable]="button3Enable"
+  (button3Function)="onHoldAction()"
+  
+  [button4Show]="true"
+  [button4Label]="t('buttons.resume', 'Resume')"
+  [button4Icon]="'pi pi-play-circle'"
+  [button4Tooltip]="t('buttons.resume', 'Resume')"
+  [button4Enable]="button4Enable"
+  (button4Function)="onResumeAction()"
+  
+  (selectionChange)="onSelectionChanged($event)">
+</app-master-list>
+
+<!-- Start Dialog -->
+<p-dialog
+  [header]="t('dialogs.startWork', 'Start Work Item')"
+  [(visible)]="showStartDialog"
+  [modal]="true"
+  [closable]="true"
+  [style]="{ width: '450px' }"
+  (onHide)="closeStartDialog()">
+  
+  <form [formGroup]="startForm" class="flex flex-col gap-4 p-2">
+    <div class="flex flex-col gap-2">
+      <label for="startRemarks" class="font-semibold text-sm">
+        {{ t('label.remark', 'Remark') }}
+      </label>
+      <textarea
+        id="startRemarks"
+        pTextarea
+        formControlName="remarks"
+        rows="3"
+        [placeholder]="t('placeholder.enterRemarksOptional', 'Enter remarks (optional)')"
+        class="w-full">
+      </textarea>
+    </div>
+  </form>
+
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end gap-2">
+      <button
+        pButton
+        type="button"
+        [label]="t('buttons.cancel', 'Cancel')"
+        icon="pi pi-times"
+        class="p-button-text"
+        (click)="closeStartDialog()">
+      </button>
+      <button
+        pButton
+        type="button"
+        [label]="t('buttons.submit', 'Submit')"
+        icon="pi pi-check"
+        [disabled]="startForm.invalid"
+        (click)="submitStart()">
+      </button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<!-- Hold Dialog -->
+<p-dialog
+  [header]="t('dialogs.holdWork', 'Hold Work Item')"
+  [(visible)]="showHoldDialog"
+  [modal]="true"
+  [closable]="true"
+  [style]="{ width: '450px' }"
+  (onHide)="closeHoldDialog()">
+  
+  <form [formGroup]="holdForm" class="flex flex-col gap-4 p-2">
+    <div class="flex flex-col gap-2">
+      <label for="holdRemarks" class="font-semibold text-sm">
+        {{ t('label.reason', 'Reason') }} <span class="text-red-500">*</span>
+      </label>
+      <textarea
+        id="holdRemarks"
+        pTextarea
+        formControlName="remarks"
+        rows="3"
+        [placeholder]="t('placeholder.enterHoldReason', 'Enter reason for hold')"
+        class="w-full">
+      </textarea>
+      <small 
+        class="text-red-500" 
+        *ngIf="holdForm.get('remarks')?.touched && holdForm.get('remarks')?.invalid">
+        {{ t('errorMessages.holdReasonRequired', 'Hold reason is required') }}
+      </small>
+    </div>
+  </form>
+
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end gap-2">
+      <button
+        pButton
+        type="button"
+        [label]="t('buttons.cancel', 'Cancel')"
+        icon="pi pi-times"
+        class="p-button-text"
+        (click)="closeHoldDialog()">
+      </button>
+      <button
+        pButton
+        type="button"
+        [label]="t('buttons.submit', 'Submit')"
+        icon="pi pi-check"
+        [disabled]="holdForm.invalid"
+        (click)="submitHold()">
+      </button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<!-- Resume Dialog -->
+<p-dialog
+  [header]="t('dialogs.resumeWork', 'Resume Work Item')"
+  [(visible)]="showResumeDialog"
+  [modal]="true"
+  [closable]="true"
+  [style]="{ width: '450px' }"
+  (onHide)="closeResumeDialog()">
+  
+  <form [formGroup]="resumeForm" class="flex flex-col gap-4 p-2">
+    <div class="flex flex-col gap-2">
+      <label for="resumeRemarks" class="font-semibold text-sm">
+        {{ t('label.remark', 'Remark') }}
+      </label>
+      <textarea
+        id="resumeRemarks"
+        pTextarea
+        formControlName="remarks"
+        rows="3"
+        [placeholder]="t('placeholder.enterRemarksOptional', 'Enter remarks (optional)')"
+        class="w-full">
+      </textarea>
+    </div>
+  </form>
+
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end gap-2">
+      <button
+        pButton
+        type="button"
+        [label]="t('buttons.cancel', 'Cancel')"
+        icon="pi pi-times"
+        class="p-button-text"
+        (click)="closeResumeDialog()">
+      </button>
+      <button
+        pButton
+        type="button"
+        [label]="t('buttons.submit', 'Submit')"
+        icon="pi pi-check"
+        [disabled]="resumeForm.invalid"
+        (click)="submitResume()">
+      </button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<!-- End Dialog -->
+<p-dialog
+  [header]="t('dialogs.endWork', 'End Work Item')"
+  [(visible)]="showEndDialog"
+  [modal]="true"
+  [closable]="true"
+  [style]="{ width: '500px' }"
+  (onHide)="closeEndDialog()">
+  
+  <form [formGroup]="endForm" class="flex flex-col gap-4 p-2">
+    <!-- Consumed Quantity -->
+    <div class="flex flex-col gap-2">
+      <label for="consumedQty" class="font-semibold text-sm">
+        {{ t('label.consumedQty', 'Consumed Quantity') }} <span class="text-red-500">*</span>
+      </label>
+      <p-inputNumber
+        id="consumedQty"
+        formControlName="consumedQty"
+        [min]="0"
+        mode="decimal"
+        [useGrouping]="false"
+        [placeholder]="t('placeholder.enterConsumedQty', 'Enter consumed quantity')"
+        styleClass="w-full">
+      </p-inputNumber>
+      <small 
+        class="text-red-500" 
+        *ngIf="endForm.get('consumedQty')?.touched && endForm.get('consumedQty')?.invalid">
+        {{ t('errorMessages.consumedQtyRequired', 'Consumed quantity is required and must be greater than 0') }}
+      </small>
+    </div>
+
+    <!-- End Date & Time -->
+    <div class="flex flex-col gap-2">
+      <label for="endDate" class="font-semibold text-sm">
+        {{ t('label.endDate', 'End Date') }} <span class="text-red-500">*</span>
+      </label>
+      <p-calendar
+        id="endDate"
+        formControlName="endDate"
+        [showTime]="true"
+        [showIcon]="true"
+        [appendTo]="'body'"
+        [maxDate]="maxDate"
+        [placeholder]="t('placeholder.selectEndDate', 'Select End Date')"
+        styleClass="w-full"
+        [style]="{ width: '100%' }">
+      </p-calendar>
+      <small 
+        class="text-red-500" 
+        *ngIf="endForm.get('endDate')?.touched && endForm.get('endDate')?.invalid">
+        {{ t('errorMessages.endDateRequired', 'Please select end date') }}
+      </small>
+    </div>
+
+    <!-- Remarks -->
+    <div class="flex flex-col gap-2">
+      <label for="remarks" class="font-semibold text-sm">
+        {{ t('label.remarks', 'Remarks') }}
+      </label>
+      <textarea
+        id="remarks"
+        pTextarea
+        formControlName="remarks"
+        rows="2"
+        [placeholder]="t('placeholder.enterRemarksOptional', 'Enter remarks (optional)')"
+        class="w-full">
+      </textarea>
+    </div>
+  </form>
+
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end gap-2">
+      <button
+        pButton
+        type="button"
+        [label]="t('buttons.cancel', 'Cancel')"
+        icon="pi pi-times"
+        class="p-button-text"
+        (click)="closeEndDialog()">
+      </button>
+      <button
+        pButton
+        type="button"
+        [label]="t('buttons.submit', 'Submit')"
+        icon="pi pi-check"
+        [disabled]="endForm.invalid"
+        (click)="submitEnd()">
+      </button>
+    </div>
+  </ng-template>
+</p-dialog>
