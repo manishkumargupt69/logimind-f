@@ -1,0 +1,73 @@
+:host {
+    display: block;
+    width: 100%;
+    height: calc(100dvh - 8.2rem);
+    box-sizing: border-box;
+}
+
+.card {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    margin: 0;
+}
+
+// Table fills full width, no horizontal scroll on container
+:host ::ng-deep .p-datatable {
+    width: 100%;
+}
+
+:host ::ng-deep .p-datatable-table {
+    width: 100%;
+    table-layout: auto;
+}
+
+// Each td truncates long text instead of expanding
+:host ::ng-deep .p-datatable td {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 200px;
+    padding: 0.25rem 0.5rem !important;
+    font-size: 0.75rem;
+    height: 15px;
+}
+
+// Header cells
+:host ::ng-deep .p-datatable th {
+    white-space: nowrap;
+    padding: 0.3rem 0.5rem !important;
+    font-size: 0.75rem;
+}
+
+// Filter icon color match
+:host ::ng-deep .p-column-filter-menu-button {
+    width: 1.2rem;
+    height: 1.2rem;
+    color: inherit;
+}
+
+:host ::ng-deep .p-column-filter-menu-button.p-column-filter-menu-button-active {
+    color: #f59e0b;
+    background: rgba(245, 158, 11, 0.1);
+    border-radius: 50%;
+}
+
+// Paginator compact
+:host ::ng-deep .p-paginator {
+    padding: 0.4rem 0;
+}
+
+:host ::ng-deep .p-tooltip.error-tooltip {
+    max-width: 400px;
+}
+
+:host ::ng-deep .p-tooltip.error-tooltip .p-tooltip-text {
+    white-space: normal;
+    word-break: break-word;
+    font-size: 0.75rem;
+    line-height: 1.4;
+    padding: 0.4rem 0.6rem;
+    max-width: 400px;
+}

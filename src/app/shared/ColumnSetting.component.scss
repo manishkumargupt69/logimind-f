@@ -49,8 +49,7 @@
     transition: transform 180ms cubic-bezier(0, 0, 0.2, 1);
 }
 
-.column-settings-list.cdk-drop-list-dragging
-.column-settings-row:not(.cdk-drag-placeholder) {
+.column-settings-list.cdk-drop-list-dragging .column-settings-row:not(.cdk-drag-placeholder) {
     transition: transform 180ms cubic-bezier(0, 0, 0.2, 1);
 }
 
