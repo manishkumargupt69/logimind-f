@@ -111,7 +111,7 @@ export class DisburseAdvanceRequestListComponent implements OnInit, OnDestroy {
   }
 
   getData(payload: any) {
-    this.tripAdvanceRequestService.getAdvanceDisbursements(this.buildPayload()).subscribe(response => {
+    this.tripAdvanceRequestService.getTripAdvanceRequests(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
       this.lastSelectedRows = []; // reset selections
@@ -122,10 +122,18 @@ export class DisburseAdvanceRequestListComponent implements OnInit, OnDestroy {
     return {
       page: this.lastPayload.page,
       limit: this.lastPayload.limit,
-      ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
+      ...(this.lastPayload.search
+        ? { search: { name: this.lastPayload.search } }
+        : {}),
       sortBy: this.lastPayload.sortBy,
       sortOrder: this.lastPayload.sortOrder,
-      include: { advanceRequest: true },
+      filters: {
+        ...(this.lastPayload.filters || {}),
+        OR: [
+          { status: 'Pending' },
+          { codeValue: 'Partially Disbursed' }
+        ]
+      },
       ...extra
     };
   }
