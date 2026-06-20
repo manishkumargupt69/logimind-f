@@ -101,6 +101,17 @@ export interface JobSheetDocument {
   step?: number;
 }
 
+export interface MechanicRequirementItem {
+  id?: string;
+  mechanicId: string;
+  name: string;
+  email: string;
+  phone: string;
+  mechanicType: string;
+  workSubGroupId: string;
+  workSubGroupName?: string;
+}
+
 export interface PreventiveMaintenanceItem {
   id?: string;
   lineNo: number;
@@ -136,6 +147,7 @@ export interface JobSheetPayload {
   driverComplaints?: ComplaintItem[];
   preventiveMaintenances?: PreventiveMaintenanceItem[];
   workItems: WorkItemRow[];
+  mechanics?: MechanicRequirementItem[];
   materialRequirements?: any[];
   storeId?: string;
   store?: any;
@@ -149,6 +161,7 @@ export interface JobSheetPayload {
   supervisorId?: string;
   tyreSupervisorId?: string;
   addKmRun?: number;
+  supervisorName?: string;
 }
 
 export interface StepConfig {
@@ -165,6 +178,7 @@ export interface DropdownOption {
   label: string;
   value: string;
   data?: any;
+  name?: string;
 }
 
 export interface JobSheetLookupFieldConfig {
