@@ -12,7 +12,6 @@ import { NetworkService } from '../../../network/network.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { environment } from 'src/environment/environment';
 import { DatePickerModule } from 'primeng/datepicker';
-import { OrgService } from '../../../org/org.service';
 import { ItemService } from '../../item.service';
 import { TableModule } from 'primeng/table';
 import { Router } from '@angular/router';
@@ -22,6 +21,7 @@ import { combineLatest, filter } from 'rxjs';
 import { SerialNoDialogComponent } from '@/shared/components/serial-no-dialog/serialNo-dialog.component';
 import { InventoryService } from '@/pages/masterData/inventory/inventory.service';
 import { GlobalService } from '@/pages/masterData/global/global.service';
+import { ItemGroupService } from '@/pages/masterData/inventory/item-group/itemGroup.service';
 
 @Component({
     selector: 'app-stock-transfer-form',
@@ -87,7 +87,6 @@ export class StockTransferFormComponent implements OnInit {
         private networkService: NetworkService,
         private inventoryService: InventoryService,
         private commonFunctionService: CommonFunctionService,
-        private orgService: OrgService,
         private itemService: ItemService,
         private quickService: GlobalService,
         private router: Router,
@@ -418,7 +417,7 @@ export class StockTransferFormComponent implements OnInit {
         });
     }
     loadItemGroupOptions() {
-        this.orgService.getItemGroup({
+        this.inventoryService.getItemGroup({
             sortBy: 'nameCode',
             sortOrder: 'asc'
         }).subscribe((res: any) => {
@@ -437,7 +436,7 @@ export class StockTransferFormComponent implements OnInit {
         if (itemGroupId) {
             params.filters = { itemGroupId };
         }
-        this.orgService.getItemSubGroup(params).subscribe((res: any) => {
+        this.inventoryService.getItemSubGroup(params).subscribe((res: any) => {
             this.itemSubGroupOptions = (res?.data?.data || []).map((item: any) => ({
                 label: item.nameCode,
                 value: item.id
@@ -532,7 +531,7 @@ export class StockTransferFormComponent implements OnInit {
         if (searchTerm) {
             params.filters.nameCode = { contains: searchTerm };
         }
-        this.orgService.getItemSubGroup(params).subscribe((res: any) => {
+        this.inventoryService.getItemSubGroup(params).subscribe((res: any) => {
             this.itemSubGroupOptions = (res?.data?.data || []).map((item: any) => ({
                 label: item.nameCode,
                 value: item.id

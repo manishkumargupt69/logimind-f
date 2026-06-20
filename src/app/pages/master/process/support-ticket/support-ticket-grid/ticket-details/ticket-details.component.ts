@@ -5,7 +5,6 @@ import { Router } from '@angular/router';
 import { UtilityService } from '@/layout/service/utility.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { Ticket, TicketAttachment, TicketManagerService } from '../support-ticket-grid.component';
-import { OrgService } from '@/pages/master/org/org.service';
 import { ProcessService } from '@/pages/master/process/process.service';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { environment } from 'src/environment/environment';
@@ -16,6 +15,7 @@ import { TagModule } from 'primeng/tag';
 import { ButtonModule } from 'primeng/button';
 import { TextareaModule } from 'primeng/textarea';
 import { TooltipModule } from 'primeng/tooltip';
+import { AdminService } from '@/pages/masterData/admin/admin.service';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -36,8 +36,8 @@ import { TooltipModule } from 'primeng/tooltip';
 })
 
 export class TicketDetailsComponent {
-readonly translationService = inject(TranslationService);
-readonly t = this.translationService.translate.bind(this.translationService);
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
   /** The shared ticket manager service instance passed from the parent */
   @Input({ required: true }) ticketManager!: TicketManagerService;
 
@@ -47,7 +47,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
   private utilityService = inject(UtilityService);
   private commonFunctionService = inject(CommonFunctionService);
   private fb = inject(FormBuilder);
-  private orgService = inject(OrgService);
+  private adminService = inject(AdminService);
   private processService = inject(ProcessService);
 
   /** UI interaction states – local to the details pane */
@@ -155,7 +155,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
         return t;
       })
 
-);
+    );
   }
 
   formatChanges(changesJson: string): string {
@@ -186,7 +186,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
           return `${label}: Changed from "${from}" to "${to}"`;
         })
 
-.join(', ');
+        .join(', ');
     } catch {
       return changesJson || 'Modified properties';
     }
@@ -289,7 +289,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
 
   loadUserOptions(): void {
     if (!this.selectedTicketForModal) return;
-    this.orgService.getUser({
+    this.adminService.getUser({
       filters: {
         departmentId: { equals: this.selectedTicketForModal.departmentId }
       }
@@ -373,7 +373,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
       filters: {
         ...(currentStatusId ? { currentStatusId } : {})
 
-}
+      }
     }).subscribe((res: any) => {
       let allStatusOptions = (res?.data?.data || []).flatMap((item: any) =>
         Array.isArray(item.nextStatusIds)

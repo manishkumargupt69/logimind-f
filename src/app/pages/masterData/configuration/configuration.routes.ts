@@ -1,3 +1,14 @@
 import { Routes } from '@angular/router';
 
-export const CONFIGURATION_ROUTES: Routes = [];
+export const CONFIGURATION_ROUTES: Routes = [
+    {
+        path: 'work-engine',
+        data: { breadcrumb: 'WorkFlow' },
+        loadComponent: () => import('./work-engine/work-engine.component').then((m) => m.WorkEngineComponent)
+    },
+    {
+        path: 'work-engine/work-engine-form',
+        data: { breadcrumb: 'WorkFlow Form' },
+        loadComponent: () => import('./work-engine/work-engine-form/work-engine-form.component').then((m) => m.WorkEngineFormComponent)
+    },
+];

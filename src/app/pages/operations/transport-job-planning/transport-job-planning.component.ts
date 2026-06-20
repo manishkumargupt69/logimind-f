@@ -3228,7 +3228,7 @@ export class TransportJobPlanningComponent implements OnInit {
       .subscribe((response: any) => {
         this.isSaving = false;
         this.utilityService.showSuccess(response?.message || 'Trip updated successfully', 'Close');
-        this.route.navigate(['/master/org/trip']);
+        this.route.navigate(['/masterData/fleet/trip']);
       }, () => {
         this.isSaving = false;
       });
@@ -3241,7 +3241,7 @@ export class TransportJobPlanningComponent implements OnInit {
       .subscribe((response: any) => {
         this.isSaving = false;
         this.utilityService.showSuccess(response?.message || 'Trip allocated successfully', 'Close');
-        this.route.navigate(['/master/org/trip']);
+        this.route.navigate(['/masterData/fleet/trip']);
       }, (error: any) => {
         this.isSaving = false;
         // this.utilityService.showError(error.message||'Error allocating booking jobs',error.status || 'Unknown error');

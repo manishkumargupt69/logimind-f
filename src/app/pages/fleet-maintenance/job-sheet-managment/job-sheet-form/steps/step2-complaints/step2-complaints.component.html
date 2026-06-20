@@ -1,0 +1,60 @@
+<div>
+  <div class="flex justify-between items-center mb-3">
+    <h4 class="font-bold text-lg m-0">{{ t('label.driverComplaints', 'Driver Complaints') }}</h4>
+    <button *ngIf="!isReadOnly" pButton type="button" icon="pi pi-plus"
+      [label]="t('buttons.addComplaint', 'Add Complaint')" class="p-button-sm p-button-outlined"
+      (click)="addComplaint.emit()"></button>
+  </div>
+
+  <div class="compact-table-container">
+    <p-table [value]="formArray.controls" styleClass="p-datatable-sm p-datatable-gridlines"
+      responsiveLayout="scroll">
+      <ng-template pTemplate="header">
+        <tr>
+          <th style="width: 3rem" class="text-center">#</th>
+          <th style="width: 14rem">{{ t('label.date', 'Date') }} <span class="text-red-500">*</span></th>
+          <th style="width: 16rem">{{ t('label.workGroup', 'Work Group') }} <span
+              class="text-red-500">*</span></th>
+          <th>{{ t('label.complaint', 'Complaint') }} <span class="text-red-500">*</span></th>
+          <th>{{ t('label.actionRemarks', 'Action / Remarks') }}</th>
+          <th *ngIf="!isReadOnly" style="width: 4rem" class="text-center">{{ t('label.action', 'Action') }}
+          </th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-ctrl let-i="rowIndex">
+        <tr [formGroup]="$any(ctrl)">
+          <td class="text-center">{{ i + 1 }}</td>
+          <td class="p-fluid">
+            <p-datepicker formControlName="complaintDate" dateFormat="dd-M-yy" appendTo="body"
+              [showTime]="true" hourFormat="24" class="w-full" styleClass="w-full"></p-datepicker>
+          </td>
+          <td class="p-fluid">
+            <p-dropdown [options]="workGroupOptions" formControlName="workGroupId"
+              [placeholder]="t('placeholder.selectGroup', 'Select Group')" appendTo="body" styleClass="w-full"
+              optionLabel="label" optionValue="value" [filter]="true"></p-dropdown>
+          </td>
+          <td class="p-fluid">
+            <input pInputText formControlName="complaint" class="w-full"
+              [placeholder]="t('placeholder.enterComplaint', 'Enter complaint details')" />
+          </td>
+          <td class="p-fluid">
+            <input pInputText formControlName="actionRemarks" class="w-full"
+              [placeholder]="t('placeholder.enterRemarks', 'Enter remarks')" />
+          </td>
+          <td *ngIf="!isReadOnly" class="text-center">
+            <button pButton type="button" icon="pi pi-trash"
+              class="p-button-rounded p-button-danger p-button-text p-button-sm"
+              (click)="removeComplaint.emit(i)"></button>
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td [attr.colspan]="isReadOnly ? 5 : 6" class="text-center p-4">
+            {{ t('label.noComplaints', 'No complaints added.') }}
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</div>

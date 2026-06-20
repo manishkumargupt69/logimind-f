@@ -23,11 +23,11 @@ export const GLOBAL_ROUTES: Routes = [
     data: { breadcrumb: 'Menu' },
     loadComponent: () => import('./menu/menu.component').then(m => m.MenuComponent)
   },
-  {
-    path: 'menu-permission',
-    data: { breadcrumb: 'Menu Permission' },
-    loadComponent: () => import('./menu-permission/menu-permission.component').then(m => m.MenuPermissionComponent)
-  },
+  // {
+  //   path: 'menu-permission',
+  //   data: { breadcrumb: 'Menu Permission' },
+  //   loadComponent: () => import('./menu-permission/menu-master.component').then(m => m.MenuPermissionComponent)
+  // },
   {
     path: 'role',
     data: { breadcrumb: 'Role' },
@@ -63,5 +63,50 @@ export const GLOBAL_ROUTES: Routes = [
     path: 'uom/uom-form',
     data: { breadcrumb: 'UOM Form' },
     loadComponent: () => import('./uom/uom-form/uom-form.component').then((m) => m.UomFormComponent)
+  },
+  {
+    path: 'department',
+    data: { breadcrumb: 'Department Master' },
+    loadComponent: () => import('../../masterData/global/department/department.component').then((m) => m.DepartmentComponent)
+  },
+  {
+    path: 'department/department-form',
+    data: { breadcrumb: 'Department Master Form' },
+    loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
+    canActivate: [FormAccessGuard]
+  },
+  {
+    path: 'role',
+    data: { breadcrumb: 'Role' },
+    loadComponent: () => import('./role/role.component').then(m => m.RoleComponent),
+  },
+  {
+    path: 'role/role-form',
+    data: { breadcrumb: 'Role Master Form' },
+    loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
+    canActivate: [FormAccessGuard]
+  },
+  {
+    path: 'menu-master',
+    data: { breadcrumb: 'Menu Master' },
+    loadComponent: () => import('./menu-master/menu-master.component').then((m) => m.MenuMasterComponent)
+  },
+  {
+    path: 'menu-master/menu-master-form',
+    data: { breadcrumb: 'Menu Master Form' },
+    loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
+    canActivate: [FormAccessGuard]
+  },
+  {
+    path: 'menu-permission',
+    data: { breadcrumb: 'Menu Permission' },
+    loadComponent: () => import('./menu-permission/menu-permission.component').then(m => m.MenuPermissionComponent)
+  },
+  {
+    path: 'menu-permission/menu-permission-form',
+    data: { breadcrumb: 'Menu Permission Form' },
+    loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
+    canActivate: [FormAccessGuard]
   }
+
 ];

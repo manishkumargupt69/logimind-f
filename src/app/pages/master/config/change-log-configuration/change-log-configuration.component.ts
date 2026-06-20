@@ -4,11 +4,11 @@ import { FormsModule, ReactiveFormsModule, FormGroup, FormBuilder, Validators } 
 import { TreeModule } from 'primeng/tree';
 import { ButtonModule } from 'primeng/button';
 import { TreeNode } from 'primeng/api';
-import { OrgService } from '../../org/org.service';
 import { UtilityService } from '@/layout/service/utility.service';
 import { forkJoin, catchError } from 'rxjs';
 import { environment } from 'src/environment/environment';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
+import { ConfigService } from '../config.service';
 
 @Component({
   selector: 'app-change-log-configuration',
@@ -29,7 +29,7 @@ export class ChangeLogConfigurationComponent implements OnInit {
   };
   form!: FormGroup;
 
-  private orgService = inject(OrgService);
+  private configService = inject(ConfigService);
   private utilityService = inject(UtilityService);
   private fb = inject(FormBuilder);
 
@@ -69,14 +69,14 @@ export class ChangeLogConfigurationComponent implements OnInit {
     const effectivePayload = { tableName };
     const configPayload = { filters: { tableName } };
     forkJoin([
-      this.orgService.getEffectiveTableSettings(effectivePayload),
-      this.orgService.getConfig(configPayload)
+      this.configService.getEffectiveTableSettings(effectivePayload),
+      this.configService.getConfig(configPayload)
     ]).pipe(
-        catchError(() => {
-          this.onReset();
-          return [];
-        })
-      )
+      catchError(() => {
+        this.onReset();
+        return [];
+      })
+    )
       .subscribe(([eff, conf]: any) => {
         const settings = eff?.data?.settings ?? [];
         const logFields = this.extractLogFields(conf?.data);
@@ -200,7 +200,7 @@ export class ChangeLogConfigurationComponent implements OnInit {
     const tableName = this.form.get('table')?.value;
     const logFields = this.buildLogFields(this.settingsTree);
     const payload = { tableName, logFields };
-    this.orgService.addConfig(payload).subscribe(
+    this.configService.addConfig(payload).subscribe(
       (res: any) => {
         this.utilityService.showSuccess(res?.message);
         this.onReset();

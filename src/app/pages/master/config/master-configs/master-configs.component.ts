@@ -14,10 +14,10 @@ import { ChargeHierarchyComponent } from '../charge-hierarchy/charge-hierarchy.c
 import { StatusManagementComponent } from '../../process/status-management/status-management.component';
 import { RoleBasedDataSecurityComponent } from '../role-based-data-security/role-based-data-security.component';
 import { TransactionComponent } from '../transaction/transaction.component';
-import { WorkEngineComponent } from '../../org/work-engine/work-engine.component';
+import { WorkEngineComponent } from '@/pages/masterData/configuration/work-engine/work-engine.component';
 import { ChangeLogConfigurationComponent } from '../change-log-configuration/change-log-configuration.component';
 import { AccessManagementTableComponent } from '../acess-management/access-management-table/access-management-table.component';
-import {FormulaMasterListComponent} from '../../formula-master/formula-master-list/formula-master-list.component';
+import { FormulaMasterListComponent } from '../../formula-master/formula-master-list/formula-master-list.component';
 import { AutoMailConfigComponent } from '../auto-mail-config/auto-mail-config.component';
 
 
@@ -55,92 +55,92 @@ interface MasterTab {
 })
 
 export class MasterConfigsComponent {
-readonly translationService = inject(TranslationService);
-readonly t = this.translationService.translate.bind(this.translationService);
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
   private route = inject(ActivatedRoute);
-  
+
   activeTabIndex: number = 0;
   moduleName = '';
   componentName = '';
 
   // Define tabs array with translation keys for localized tab headers.
   masterTabs: MasterTab[] = [
-    { 
-      title: 'System Parameters', 
+    {
+      title: 'System Parameters',
       titleKey: 'tabs.systemParameters',
-      selector: 'system-level', 
-      component: SystemLevelComponent, 
-      loaded: false 
+      selector: 'system-level',
+      component: SystemLevelComponent,
+      loaded: false
     },
-    { 
+    {
       title: 'Form Visibility Rules',
       titleKey: 'tabs.formConfigs',
-      selector: 'config-form', 
-      component: ConfigFormListComponent, 
-      loaded: false 
+      selector: 'config-form',
+      component: ConfigFormListComponent,
+      loaded: false
     },
-    { 
-      title: 'Language', 
+    {
+      title: 'Language',
       titleKey: 'tabs.language',
-      selector: 'language', 
-      component: LanguageComponent, 
-      loaded: false 
+      selector: 'language',
+      component: LanguageComponent,
+      loaded: false
     },
-    { 
-      title: 'Module Parameters', 
+    {
+      title: 'Module Parameters',
       titleKey: 'tabs.processParameters',
-      selector: 'process-level', 
-      component: ProcessLevelComponent, 
-      loaded: false 
+      selector: 'process-level',
+      component: ProcessLevelComponent,
+      loaded: false
     },
-    { 
-      title: 'Financial Year', 
+    {
+      title: 'Financial Year',
       titleKey: 'tabs.financialYear',
-      selector: 'financial-year', 
-      component: FinancialYearComponent, 
-      loaded: false 
+      selector: 'financial-year',
+      component: FinancialYearComponent,
+      loaded: false
     },
-    { 
-      title: 'Charge Hierarchy', 
+    {
+      title: 'Charge Hierarchy',
       titleKey: 'tabs.chargeHierarchy',
-      selector: 'charge-hierarchy', 
-      component: ChargeHierarchyComponent, 
-      loaded: false 
+      selector: 'charge-hierarchy',
+      component: ChargeHierarchyComponent,
+      loaded: false
     },
-    { 
-      title: 'Status Management', 
+    {
+      title: 'Status Management',
       titleKey: 'tabs.statusManagement',
-      selector: 'status-management', 
-      component: StatusManagementComponent, 
-      loaded: false 
+      selector: 'status-management',
+      component: StatusManagementComponent,
+      loaded: false
     },
-    { 
-      title: 'Role Based Data Security', 
+    {
+      title: 'Role Based Data Security',
       titleKey: 'tabs.roleBasedDataSecurity',
-      selector: 'role-based-data-security', 
-      component: RoleBasedDataSecurityComponent, 
-      loaded: false 
+      selector: 'role-based-data-security',
+      component: RoleBasedDataSecurityComponent,
+      loaded: false
     },
-    { 
-      title: 'Transaction', 
+    {
+      title: 'Transaction',
       titleKey: 'tabs.transaction',
-      selector: 'transaction', 
-      component: TransactionComponent, 
-      loaded: false 
+      selector: 'transaction',
+      component: TransactionComponent,
+      loaded: false
     },
-    { 
-      title: 'Work Engine', 
+    {
+      title: 'Work Engine',
       titleKey: 'tabs.workEngine',
-      selector: 'work-engine', 
-      component: WorkEngineComponent, 
-      loaded: false 
+      selector: 'work-engine',
+      component: WorkEngineComponent,
+      loaded: false
     },
-    { 
-      title: 'Change Log Configuration', 
+    {
+      title: 'Change Log Configuration',
       titleKey: 'tabs.changeLogConfiguration',
-      selector: 'change-log-configuration', 
-      component: ChangeLogConfigurationComponent, 
-      loaded: false 
+      selector: 'change-log-configuration',
+      component: ChangeLogConfigurationComponent,
+      loaded: false
     },
     {
       title: 'Access',
@@ -149,7 +149,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
       component: AccessManagementTableComponent,
       loaded: false
     },
-    {      
+    {
       title: 'Formula Master',
       titleKey: 'tabs.formulaMaster',
       selector: 'formula-master-list',
@@ -165,7 +165,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
     }
   ];
 
-  ngOnInit(): void {    
+  ngOnInit(): void {
     this.route.queryParams.subscribe((params: any) => {
       if (params['moduleName'] && params['componentName']) {
         this.moduleName = params['moduleName'];
@@ -181,7 +181,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
     // Load saved tab index from localStorage or default to 0
     const savedTabIndex = localStorage.getItem('masterConfigActiveTab');
     this.activeTabIndex = savedTabIndex ? parseInt(savedTabIndex, 10) : 0;
-    
+
     // Ensure index is valid
     if (this.activeTabIndex < 0 || this.activeTabIndex >= this.masterTabs.length) {
       this.activeTabIndex = 0;

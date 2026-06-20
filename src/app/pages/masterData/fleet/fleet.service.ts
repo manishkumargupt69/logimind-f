@@ -18,6 +18,8 @@ import {
   EVENT_ENDPOINTS,
   SUB_EVENT_ENDPOINTS,
   VEHICLE_MAPPING_ENDPOINTS,
+  TRIP_ENDPOINTS,
+  TRIPSHEET_ENDPOINTS,
   HAPPAY_MASTER_ENDPOINTS,
 } from '@/apiEndPoint';
 
@@ -110,7 +112,7 @@ export class FleetService {
   }
 
   deleteFleetTraffic(ids: string[]): Observable<any> {
-    return this.apiClient.post(Fleet_TRAFFIC_ENDPOINTS.DELETE, { ids });
+    return this.apiClient.delete(Fleet_TRAFFIC_ENDPOINTS.DELETE, 'api', { body: { ids } });
   }
 
   // DailyFuelRate
@@ -166,6 +168,23 @@ export class FleetService {
     return this.apiClient.delete(VEHICLE_MAPPING_ENDPOINTS.DELETE, 'api', { body: { ids } });
   }
 
+  // trip 
+  getTrip(payload: any): Observable<any> {
+    return this.apiClient.post(TRIP_ENDPOINTS.GET_ALL, payload);
+  }
+
+  deleteTrip(ids: string[]): Observable<any> {
+    return this.apiClient.delete(TRIP_ENDPOINTS.DELETE, 'api', { body: { ids } });
+  }
+
+  // tripsheet
+  getTripsheet(payload: any): Observable<any> {
+    return this.apiClient.post(TRIPSHEET_ENDPOINTS.GET_ALL, payload);
+  }
+
+  deleteTripsheet(ids: string[]): Observable<any> {
+    return this.apiClient.delete(TRIPSHEET_ENDPOINTS.DELETE, 'api', { body: { ids } });
+  }
   // Happay Master
   searchHappayMaster(payload: any): Observable<any> {
     return this.apiClient.post(HAPPAY_MASTER_ENDPOINTS.SEARCH, payload);

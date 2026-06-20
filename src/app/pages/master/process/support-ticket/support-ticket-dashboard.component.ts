@@ -16,7 +16,6 @@ import { TagModule } from 'primeng/tag';
 import { TooltipModule } from 'primeng/tooltip';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { UtilityService } from '@/layout/service/utility.service';
-import { OrgService } from '@/pages/master/org/org.service';
 import { ProcessService } from '../process.service';
 import { environment } from 'src/environment/environment';
 import {
@@ -27,6 +26,7 @@ import {
   SupportTicketRecentItem
 } from './support-ticket-dashboard.service';
 import { GlobalService } from '@/pages/masterData/global/global.service';
+import { AdminService } from '@/pages/masterData/admin/admin.service';
 
 interface DashboardMetricCard {
   label: string;
@@ -69,7 +69,7 @@ export class SupportTicketDashboardComponent implements OnInit {
   private readonly dashboardService = inject(SupportTicketDashboardService);
   private readonly processService = inject(ProcessService);
   private readonly globalService = inject(GlobalService);
-  private readonly orgService = inject(OrgService);
+  private readonly adminService = inject(AdminService);
   private readonly commonFunctionService = inject(CommonFunctionService);
   private readonly utilityService = inject(UtilityService);
   private readonly fb = inject(FormBuilder);
@@ -336,11 +336,11 @@ export class SupportTicketDashboardComponent implements OnInit {
       this.applicationOptions = (res?.data?.data || []).map((item: any) => ({ label: item.applicationName, value: item.id }));
     });
 
-    this.orgService.getDepartment({ sortBy: 'nameCode', sortOrder: 'asc' }).subscribe((res: any) => {
+    this.globalService.getDepartment({ sortBy: 'nameCode', sortOrder: 'asc' }).subscribe((res: any) => {
       this.departmentOptions = (res?.data?.data || []).map((item: any) => ({ label: item.nameCode, value: item.id }));
     });
 
-    this.orgService.getUser({ sortBy: 'nameCode', sortOrder: 'asc' }).subscribe((res: any) => {
+    this.adminService.getUser({ sortBy: 'nameCode', sortOrder: 'asc' }).subscribe((res: any) => {
       this.userOptions = (res?.data?.data || []).map((item: any) => ({ label: item.nameCode, value: item.id }));
     });
 

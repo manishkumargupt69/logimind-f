@@ -1,5 +1,5 @@
 import { TranslationService } from '@/core/i18n/translation.service';
-import {Component, OnInit, ViewEncapsulation, OnDestroy, inject } from '@angular/core';
+import { Component, OnInit, ViewEncapsulation, OnDestroy, inject } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -9,13 +9,13 @@ import { DropdownModule } from 'primeng/dropdown';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { CheckboxModule } from 'primeng/checkbox';
-import { OrgService } from '@/pages/master/org/org.service';
 import { environment } from 'src/environment/environment';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { ConfigService } from '../../config.service';
 import { UtilityService } from 'src/app/layout/service/utility.service';
 import { Subject, takeUntil } from 'rxjs';
 import { COMPONENT_ENDPOINTS } from '@/apiEndPoint';
+import { GlobalService } from '@/pages/masterData/global/global.service';
 
 @Component({
   selector: 'app-process-level-form',
@@ -33,8 +33,8 @@ import { COMPONENT_ENDPOINTS } from '@/apiEndPoint';
 })
 
 export class ProcessLevelFormComponent {
-readonly translationService = inject(TranslationService);
-readonly t = this.translationService.translate.bind(this.translationService);
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
   private destroy$ = new Subject<void>();
   private utilityService = new UtilityService();
   private isPopulating = false;
@@ -64,7 +64,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
     private router: Router,
     private activatedRoute: ActivatedRoute,
     private http: HttpClient,
-    private orgService: OrgService,
+    private globalService: GlobalService,
     private commonFunctionService: CommonFunctionService,
     private configService: ConfigService
   ) { }
@@ -178,29 +178,30 @@ readonly t = this.translationService.translate.bind(this.translationService);
       sortOrder: 'asc',
       filters: { componentType: 'Component', parentId: data.subModuleId }
     };
-    this.orgService.getComponent(subModulePayload).pipe(takeUntil(this.destroy$)).subscribe({next: (res: any) => {
-          this.subModuleOptions = this.mapToOptions(res?.data?.data, 'componentName');
+    this.globalService.getMenuMaster(subModulePayload).pipe(takeUntil(this.destroy$)).subscribe({
+      next: (res: any) => {
+        this.subModuleOptions = this.mapToOptions(res?.data?.data, 'componentName');
 
-          this.selectedSubModuleId = data.subModuleId;
-          this.editForm.patchValue({ subModuleId: data.subModuleId }, { emitEvent: false });
+        this.selectedSubModuleId = data.subModuleId;
+        this.editForm.patchValue({ subModuleId: data.subModuleId }, { emitEvent: false });
 
-          this.orgService.getComponent(componentPayload).pipe(takeUntil(this.destroy$)).subscribe({
-            next: (res2: any) => {
-              this.componentOptions = this.mapToOptions(res2?.data?.data, 'componentName');
-              this.editForm.patchValue({ componentId: data.componentId }, { emitEvent: false });
-              this.isPopulating = false;
-            },
-            error: () => {
-              this.componentOptions = [];
-              this.isPopulating = false;
-            }
-          });
-        },
-        error: () => {
-          this.subModuleOptions = [];
-          this.isPopulating = false;
-        }
-      });
+        this.globalService.getMenuMaster(componentPayload).pipe(takeUntil(this.destroy$)).subscribe({
+          next: (res2: any) => {
+            this.componentOptions = this.mapToOptions(res2?.data?.data, 'componentName');
+            this.editForm.patchValue({ componentId: data.componentId }, { emitEvent: false });
+            this.isPopulating = false;
+          },
+          error: () => {
+            this.componentOptions = [];
+            this.isPopulating = false;
+          }
+        });
+      },
+      error: () => {
+        this.subModuleOptions = [];
+        this.isPopulating = false;
+      }
+    });
   }
 
   private mapToOptions(arr: any[], labelField: string): any[] {
@@ -211,14 +212,14 @@ readonly t = this.translationService.translate.bind(this.translationService);
   }
 
   private loadModuleOptions(): void {
-    this.orgService
-      .getComponent({
+    this.globalService
+      .getMenuMaster({
         sortBy: 'componentName',
         sortOrder: 'asc',
         filters: { componentType: 'Module' }
       })
 
-.pipe(takeUntil(this.destroy$))
+      .pipe(takeUntil(this.destroy$))
       .subscribe((res: any) => {
         this.moduleOptions = (res?.data?.data || []).map((item: any) => ({
           label: item.componentName,
@@ -232,7 +233,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
       this.subModuleOptions = [];
       return;
     }
-    this.orgService.getComponent({
+    this.globalService.getMenuMaster({
       sortBy: 'componentName',
       sortOrder: 'asc',
       filters: { componentType: 'Sub-Module', parentId: moduleId }
@@ -254,7 +255,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
       this.componentOptions = [];
       return;
     }
-    this.orgService.getComponent({
+    this.globalService.getMenuMaster({
       sortBy: 'componentName',
       sortOrder: 'asc',
       filters: { componentType: 'Component', parentId: subModuleId }

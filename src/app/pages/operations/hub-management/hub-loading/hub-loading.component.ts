@@ -13,11 +13,11 @@ import { TextareaModule } from 'primeng/textarea';
 import { CheckboxModule } from 'primeng/checkbox';
 import { primeNgModules } from '@/importPrimeNg';
 import { HubManagementService } from '../hub.service';
-import { OrgService } from '@/pages/master/org/org.service';
 import { NetworkService } from '@/pages/master/network/network.service';
 import { UtilityService } from '@/layout/service/utility.service';
 import { Subject } from 'rxjs';
 import { finalize, takeUntil } from 'rxjs/operators';
+import { FleetService } from '@/pages/masterData/fleet/fleet.service';
 
 interface HubConsignmentRow {
   id: string;
@@ -170,7 +170,7 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
   constructor(
     private fb: FormBuilder,
     private hubService: HubManagementService,
-    private orgService: OrgService,
+    private fleetService: FleetService,
     private networkService: NetworkService,
     private utilityService: UtilityService
   ) { }
@@ -331,7 +331,7 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
       }
     };
 
-    this.orgService.getTrip(payload).subscribe({
+    this.fleetService.getTrip(payload).subscribe({
       next: (res: any) => {
         const trips = res?.data?.data || [];
         this.tripOptions = trips.filter((t: any) => {
@@ -449,7 +449,7 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
         ghuNumber,
         ghuName: (item?.ghuName ?? null) as string | null,
         status,
-        branchName:(item?.branchName ?? branchName) as string,
+        branchName: (item?.branchName ?? branchName) as string,
         nextLocationName: (item?.nextLocationName ?? '') as string | '',
         branchId,
         nextLocationId,
