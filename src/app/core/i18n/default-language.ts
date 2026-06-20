@@ -285,7 +285,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
     "group": {
         "transportRateCharts": "Transport Rate Charts",
         "nonTransportRateCharts": "Non-Transport Rate Charts",
-        "slaTermsConditions": "Service Label Agreement",
+        "slaTermsConditions": "Service Level Agreement",
         "diesel": "Diesel",
         "additionalChargesTransitTime": "Additional Charges & Transit Time for Exceptional Delivery",
         "uploadDocumentDetails": "Upload Document Details",
