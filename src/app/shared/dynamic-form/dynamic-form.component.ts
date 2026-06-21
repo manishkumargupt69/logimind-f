@@ -1203,8 +1203,15 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       return `${customerId}|${cityId}|${postalCodeId}`;
     };
 
-    // For ship-point edit prefill, preserve incoming name string until one of these fields changes.
-    const isShipPointEditPrefill = this.isEditMode && !!this.initialValue?.name;
+    // Reset manual-edit flag on each setup so stale state from a previous form
+    // instance does not block auto-fill in a freshly opened add/edit session.
+    this._shipPointNameManualEdit = false;
+
+    // In edit mode (isAddMode = false) with a saved name, defer auto-fill until
+    // the user actually changes one of the name-driving fields (customer / city /
+    // postal code).  Use !isAddMode because isEditMode is not forwarded from
+    // MasterFormComponent.
+    const isShipPointEditPrefill = !this.isAddMode && !!this.initialValue?.name;
     this._shipPointNameAutoFillActivated = !isShipPointEditPrefill;
     this._shipPointInitialSignature = getSignature();
 
