@@ -7,7 +7,7 @@ import { ConfirmationService } from 'primeng/api';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { Subject } from 'rxjs';
 import { InventoryService } from '../inventory.service';
-import { ItemService } from '@/pages/master/item/item.service';
+import { StockTransferService } from '@/pages/inventory/stock-transfer/stock-transfer.service';
 
 @Component({
   selector: 'app-on-hand-inventory-day-wise',
@@ -20,7 +20,7 @@ import { ItemService } from '@/pages/master/item/item.service';
 })
 export class OnHandInventoryDayWiseComponent {
   private inventoryService = inject(InventoryService);
-  private itemService = inject(ItemService);
+  private stockTransferService = inject(StockTransferService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
 
@@ -53,7 +53,7 @@ export class OnHandInventoryDayWiseComponent {
 
   exportFn = (payload: any) => {
     const finalPayload = this.buildPayload(payload);
-    return this.itemService.getStockTransfers(finalPayload);
+    return this.stockTransferService.getStockTransfers(finalPayload);
   };
 
   buildPayload(extra = {}) {

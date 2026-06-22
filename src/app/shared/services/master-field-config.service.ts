@@ -3749,7 +3749,7 @@ export class MasterFieldConfigService {
                       "description": true,
                       "type": { select: { codeType: true, id: true } },
                       "options": true,
-
+                      "optionDetails": true
                     },
                     sortBy: 'options',
                     sortOrder: 'asc'
@@ -3959,7 +3959,7 @@ export class MasterFieldConfigService {
                   optionLabel: 'label',
                   optionValue: 'value',
                   responseTransform: (response: any) =>
-                    (response.data?.data?.flatMap((i: any) => i.optionDetails || []) || [])
+                    (response.data?.data?.flatMap((i: any) => i.options || []) || [])
                       .map((o: any) => ({
                         label: o.aliasName || o.value,
                         value: o.value
