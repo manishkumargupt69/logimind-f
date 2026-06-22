@@ -27,6 +27,7 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy {
   @Output() optionSelect = new EventEmitter<any>();
   @Input() responseTransform?: (res: any) => any[];
   @Input() appendToBody: boolean = false;
+  @Input() showClear: boolean = true;
 
   @ViewChild('triggerRef') triggerRef!: ElementRef;
 

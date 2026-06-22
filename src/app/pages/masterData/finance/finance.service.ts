@@ -1,13 +1,8 @@
+import { ACCOUNT_GROUP_ENDPOINTS, ACCOUNT_HEAD_ENDPOINTS, ACCOUNT_MASTER_ENDPOINTS, ACCOUNT_SUB_GROUP_ENDPOINTS, FIXED_ASSET_ENDPOINTS, LEDGER_CONFIG_ENDPOINTS } from '@/apiEndPoint';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiClientService } from '@/core/api/api-client.service';
-import {
-  ACCOUNT_HEAD_ENDPOINTS,
-  ACCOUNT_GROUP_ENDPOINTS,
-  ACCOUNT_SUB_GROUP_ENDPOINTS,
-  ACCOUNT_MASTER_ENDPOINTS,
-  LEDGER_CONFIG_ENDPOINTS
-} from '@/apiEndPoint';
+
 
 @Injectable({
   providedIn: 'root'
@@ -15,48 +10,61 @@ import {
 export class FinanceService {
   private readonly apiClient = inject(ApiClientService);
 
-  // Account Head API
   getAccountHead(payload: any): Observable<any> {
     return this.apiClient.post(ACCOUNT_HEAD_ENDPOINTS.GET_ALL, payload);
   }
 
-  deleteAccountHead(ids: string[]): Observable<any> {
+  deleteAccountHead(ids: string[]): Observable<{ status: string; data: any }> {
     return this.apiClient.delete(ACCOUNT_HEAD_ENDPOINTS.DELETE, 'api', { body: { ids } });
   }
 
-  // Account Group API
+
+  // ACCOUNT GROUP API
   getAccountGroup(payload: any): Observable<any> {
     return this.apiClient.post(ACCOUNT_GROUP_ENDPOINTS.GET_ALL, payload);
   }
 
-  deleteAccountGroup(ids: string[]): Observable<any> {
+  deleteAccountGroup(ids: string[]): Observable<{ status: string; data: any }> {
     return this.apiClient.delete(ACCOUNT_GROUP_ENDPOINTS.DELETE, 'api', { body: { ids } });
   }
 
-  // Account Sub Group API
+  // ACCOUNT SUB GROUP API
   getAccountSubGroup(payload: any): Observable<any> {
     return this.apiClient.post(ACCOUNT_SUB_GROUP_ENDPOINTS.GET_ALL, payload);
   }
 
-  deleteAccountSubGroup(ids: string[]): Observable<any> {
+  deleteAccountSubGroup(ids: string[]): Observable<{ status: string; data: any }> {
     return this.apiClient.delete(ACCOUNT_SUB_GROUP_ENDPOINTS.DELETE, 'api', { body: { ids } });
   }
 
-  // Account Master API (Ledger)
+  // ACCOUNT MASTER API
   getAccount(payload: any): Observable<any> {
     return this.apiClient.post(ACCOUNT_MASTER_ENDPOINTS.GET_ALL, payload);
   }
 
-  deleteAccount(ids: string[]): Observable<any> {
+  deleteAccount(ids: string[]): Observable<{ status: string; data: any }> {
     return this.apiClient.delete(ACCOUNT_MASTER_ENDPOINTS.DELETE, 'api', { body: { ids } });
   }
 
-  // Ledger Config API
+  // ledger config
   getLedgerConfig(payload: any): Observable<any> {
     return this.apiClient.post(LEDGER_CONFIG_ENDPOINTS.GET_ALL, payload);
   }
 
-  deleteLedgerConfig(ids: string[]): Observable<any> {
+  deleteledgerConfig(ids: string[]): Observable<{ status: string; data: any }> {
     return this.apiClient.delete(LEDGER_CONFIG_ENDPOINTS.DELETE, 'api', { body: { ids } });
+  }
+
+  // fixed asset
+  getFixedAssetList(payload: any): Observable<any> {
+    return this.apiClient.post(FIXED_ASSET_ENDPOINTS.GET, payload);
+  }
+
+  detailFixedAsset(id: string, payload: any): Observable<any> {
+    return this.apiClient.post(FIXED_ASSET_ENDPOINTS.GET_DETAIL, payload);
+  }
+
+  assignFAR(id: string, payload: any): Observable<any> {
+    return this.apiClient.post(FIXED_ASSET_ENDPOINTS.ASSIGN_FAR, payload);
   }
 }
