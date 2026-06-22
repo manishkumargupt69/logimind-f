@@ -4,7 +4,6 @@ import { ActivatedRoute } from '@angular/router';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
-import { ItemService } from '../item.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { Subject } from 'rxjs';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -14,7 +13,8 @@ import { DropdownModule } from 'primeng/dropdown';
 import { CommonModule, DatePipe } from '@angular/common';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { UtilityService } from 'src/app/layout/service/utility.service';
-import { ConfigService } from '../../config/config.service';
+import { ConfigService } from '@/pages/master/config/config.service';
+import { FinanceService } from '../finance.service';
 
 @Component({
   selector: 'app-fixed-asset',
@@ -32,7 +32,7 @@ import { ConfigService } from '../../config/config.service';
   styleUrl: './fixed-asset.component.scss'
 })
 export class FixedAssetComponent implements OnDestroy {
-  private itemService = inject(ItemService);
+  private itemService = inject(FinanceService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
   private fb = inject(FormBuilder);

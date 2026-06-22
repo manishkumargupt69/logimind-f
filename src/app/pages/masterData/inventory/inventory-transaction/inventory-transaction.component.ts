@@ -4,30 +4,28 @@ import { UtilityService } from '../../../../../app/layout/service/utility.servic
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
-import { ItemService } from '../item.service';  // service stays the same
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
-import { MasterService } from '../../master.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { Subject, takeUntil } from 'rxjs';
+import { InventoryService } from '../inventory.service';
 
 @Component({
-  selector: 'app-inventory-transaction',  // changed selector
+  selector: 'app-inventory-transaction',
   standalone: true,
   providers: [ConfirmationService],
   imports: [MasterListComponent, ConfirmDialogModule],
-  templateUrl: './inventory-transaction.component.html',  // changed template path
-  styleUrls: ['./inventory-transaction.component.scss'],  // changed style path
+  templateUrl: './inventory-transaction.component.html',
+  styleUrls: ['./inventory-transaction.component.scss'],
   encapsulation: ViewEncapsulation.None
 })
 export class InventoryTransactionComponent implements OnDestroy {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
-  private itemService = inject(ItemService);  // service stays same
+  private inventoryService = inject(InventoryService);
   private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
-  private masterService = inject(MasterService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
 
@@ -62,7 +60,7 @@ export class InventoryTransactionComponent implements OnDestroy {
 
   exportFn = (payload: any) => {
     const finalPayload = this.buildPayload(payload);
-    return this.itemService.getInventoryTransactionList(finalPayload);
+    return this.inventoryService.getInventoryTransactionList(finalPayload);
   };
 
   buildPayload(extra = {}) {
@@ -144,7 +142,7 @@ export class InventoryTransactionComponent implements OnDestroy {
   }
 
   getData(payload: any) {
-    this.itemService.getInventoryTransactionList(this.buildPayload()).subscribe(response => {
+    this.inventoryService.getInventoryTransactionList(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
@@ -152,7 +150,7 @@ export class InventoryTransactionComponent implements OnDestroy {
 
   viewData(row: any) {
     if (!row) {
-      this.itemService.getInventoryTransactionList(this.buildPayload()).subscribe(response => {
+      this.inventoryService.getInventoryTransactionList(this.buildPayload()).subscribe(response => {
         this.rowData = response?.data?.data || [];
         this.totalItems = response?.data?.totalRecords || 0;
       });
@@ -182,7 +180,7 @@ export class InventoryTransactionComponent implements OnDestroy {
       header: 'Delete Confirmation',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        this.itemService.deleteInventoryTransaction(idArray).subscribe({  // service method same
+        this.inventoryService.deleteInventoryTransaction(idArray).subscribe({  // service method same
           next: () => {
             this.getData(this.lastPayload);
           }

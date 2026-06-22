@@ -9,12 +9,12 @@ import { TableModule } from 'primeng/table';
 import { CardModule } from 'primeng/card';
 import { CommonModule } from '@angular/common';
 import { ConfirmationService } from 'primeng/api';
-import { ItemService } from '../item.service';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
-import { MasterService } from '../../master.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { Subject } from 'rxjs';
+import { ItemService } from '@/pages/master/item/item.service';
+import { InventoryService } from '../inventory.service';
 
 @Component({
   selector: 'app-on-hand',
@@ -37,10 +37,9 @@ export class OnHandComponent implements OnDestroy {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
-  private itemService = inject(ItemService);
+  private inventoryService = inject(InventoryService);
   private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
-  private masterService = inject(MasterService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
 
@@ -80,7 +79,7 @@ export class OnHandComponent implements OnDestroy {
 
   exportFn = (payload: any) => {
     const finalPayload = this.buildPayload(payload);
-    return this.itemService.getOnHandInventoryList(finalPayload);
+    return this.inventoryService.getOnHandInventoryList(finalPayload);
   };
 
   constructor(private route: ActivatedRoute) { }
@@ -118,7 +117,7 @@ export class OnHandComponent implements OnDestroy {
   }
 
   getData(payload: any) {
-    this.itemService.getOnHandInventoryList(this.buildPayload()).subscribe(response => {
+    this.inventoryService.getOnHandInventoryList(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
@@ -162,7 +161,7 @@ export class OnHandComponent implements OnDestroy {
   }
 
   addData() {
-    this.router.navigate(['/master/item/onhand/onhand-form'], {
+    this.router.navigate(['/masterData/inventory/onhand/onhand-form'], {
       info: {
         master: 'onHand',
         initialValue: {},
@@ -173,14 +172,14 @@ export class OnHandComponent implements OnDestroy {
 
   viewData(row: any) {
     if (!row) {
-      this.itemService.getOnHandInventoryList(this.buildPayload()).subscribe(response => {
+      this.inventoryService.getOnHandInventoryList(this.buildPayload()).subscribe(response => {
         this.rowData = response?.data?.data || [];
         this.totalItems = response?.data?.totalRecords || 0;
       });
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/master/item/onhand/onhand-form'], {
+    this.router.navigate(['/masterData/inventory/onhand/onhand-form'], {
       info: {
         master: 'onHand',
         initialValue: selected,
@@ -196,7 +195,7 @@ export class OnHandComponent implements OnDestroy {
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/master/item/onhand/onhand-form'], {
+    this.router.navigate(['/masterData/inventory/onhand/onhand-form'], {
       info: {
         master: 'onHand',
         initialValue: selected,
@@ -218,7 +217,7 @@ export class OnHandComponent implements OnDestroy {
       header: 'Delete Confirmation',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        this.itemService.deleteOnHandInventory(idArray).subscribe({
+        this.inventoryService.deleteOnHandInventory(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
           }
@@ -228,7 +227,7 @@ export class OnHandComponent implements OnDestroy {
   }
 
   downloadReport(payload: any) {
-    this.itemService.downloadReport({ download: true }).subscribe(response => {
+    this.inventoryService.downloadReport({ download: true }).subscribe(response => {
       // If the API returns a file URL, trigger download
       const url = response?.fileUrl;
       if (url) {
@@ -256,8 +255,8 @@ export class OnHandComponent implements OnDestroy {
       itemId: selectedRow.itemId,
       companyId: selectedRow.companyId
     };
-    
-    this.itemService.getInventoryItemByCompany(payload).subscribe({
+
+    this.inventoryService.getInventoryItemByCompany(payload).subscribe({
       next: (response) => {
         if (response?.status === 'success' && response?.data) {
           this.inventoryDialogData = response.data;

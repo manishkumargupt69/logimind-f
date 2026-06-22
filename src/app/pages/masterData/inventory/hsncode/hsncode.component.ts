@@ -4,32 +4,30 @@ import { UtilityService } from '../../../../../app/layout/service/utility.servic
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
-import { ItemService } from '../item.service';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
-import { MasterService } from '../../master.service';
-import { RoleManagementService } from '@/shared/services/role-management.service';
 import { Subject, takeUntil } from 'rxjs';
+import { RoleManagementService } from '@/shared/services/role-management.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { InventoryService } from '../inventory.service';
 
 @Component({
-  selector: 'app-item',
+  selector: 'app-hsncode',
   standalone: true,
   providers: [ConfirmationService],
   imports: [MasterListComponent, ConfirmDialogModule],
-  templateUrl: './item.component.html',
-  styleUrl: './item.component.scss',
+  templateUrl: './hsncode.component.html',
+  styleUrl: './hsncode.component.scss',
   encapsulation: ViewEncapsulation.None
 })
-export class ItemsComponent implements OnDestroy {
+export class HSNCodeComponent {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
-  private itemService = inject(ItemService);
+  private inventoryService = inject(InventoryService);
   private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
-  private masterService = inject(MasterService);
-  private roleManagementService = inject(RoleManagementService);
+  private roleManagementService = inject(RoleManagementService)
   private commonfunctionservice = inject(CommonFunctionService)
 
   private destroy$ = new Subject<void>();
@@ -60,11 +58,10 @@ export class ItemsComponent implements OnDestroy {
     }
   };
   exportFn = (payload: any) => {
-    const finalPayload = this.buildPayload(payload);
-    return this.itemService.getItem(finalPayload);
+    const finalPayload = this.buildPayload(payload); // payload = { format: 'Excel' }
+    return this.inventoryService.gethsnCode(finalPayload);
   };
   constructor(private route: ActivatedRoute) { }
-
   ngOnInit(): void {
     // First try to get from query params
     this.route.queryParams.subscribe((params: any) => {
@@ -96,13 +93,6 @@ export class ItemsComponent implements OnDestroy {
     this.showDelete = permissions.includes('delete');
   }
 
-  getData(payload: any) {
-    this.itemService.getItem(this.buildPayload()).subscribe(response => {
-      this.rowData = response?.data?.data || [];
-      this.totalItems = response?.data?.totalRecords || 0;
-    });
-  }
-
   buildPayload(extra = {}) {
     return {
       page: this.lastPayload.page,
@@ -110,97 +100,88 @@ export class ItemsComponent implements OnDestroy {
       ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
-      ...extra,
-      include: {
-        oem: { select: { nameCode: true } },
-        goodsService: { select: { codeValue: true } },
-        itemType: { select: { codeValue: true } },
-        purpose: { select: { codeValue: true } },
-        // workGroup: { select: { codeValue: true } },
-        // workSubGroup: { select: { codeValue: true } },
-        itemGroup: { select: { nameCode: true } },
-        itemSubGroup: { select: { nameCode: true } },
-        invTrackingMethod: { select: { codeValue: true } },
-        assetType: { select: { codeValue: true } },
-        fsnCategory: { select: { codeValue: true } },
-        depreciationMethod: { select: { codeValue: true } },
-        hsnSacCode: { select: { hsnSacCode: true } },
-        usedInItemCode: { select: { nameCode: true } },
-        account: { select: { accountLedgerName: true } }
-      }
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
+      ...extra
     };
   }
 
-  async addData() {
-    this.router.navigate(['/master/item/item/item-form'], {
-      info: {
-        master: 'item',
-        initialValue: {},
-        returnUrl: this.router.url
-      }
-    });
-  }
   viewData(row: any) {
     if (!row) {
-      this.itemService.getItem(this.buildPayload()).subscribe(response => {
+      this.inventoryService.gethsnCode(this.buildPayload()).subscribe(response => {
         this.rowData = response?.data?.data || [];
         this.totalItems = response?.data?.totalRecords || 0;
       });
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/master/item/item/item-form'], {
+    this.router.navigate(['/masterData/inventory/hsncode/hsncode-form'], {
       info: {
-        master: 'item',
+        master: 'HSN Code',
         initialValue: selected,
         returnUrl: this.router.url,
         viewOnly: true
       }
     });
   }
+
+  getData(payload: any) {
+    this.inventoryService.gethsnCode(this.buildPayload()).subscribe(response => {
+      this.rowData = response?.data?.data || [];
+      this.totalItems = response?.data?.totalRecords || 0;
+    });
+  }
+
+  async addData() {
+    this.router.navigate(['/masterData/inventory/hsncode/hsncode-form'], {
+      info: {
+        master: 'HSN Code',
+        initialValue: {},
+        returnUrl: this.router.url
+      }
+    });
+  }
+
   async editData(row: any) {
     if (!row) {
       this.utilityService.showWarn('Please select a row to edit.');
       return;
     }
+    // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
       this.utilityService.showWarn('You are not allowed to edit this record.');
       return;
     }
-    this.router.navigate(['/master/item/item/item-form'], {
+    this.router.navigate(['/masterData/inventory/hsncode/hsncode-form'], {
       info: {
-        master: 'item',
+        master: 'HSN Code',
         initialValue: selected,
         returnUrl: this.router.url
       }
     });
   }
 
-  confirmDelete(ids: string[] | string) {
+  confirmDelete(ids: string | string[]) {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn('Please select at least one row to delete.');
+      this.utilityService.showWarn('Please select at least one HSN Code to delete.');
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} item(s)?`,
+      message: `Are you sure you want to delete ${idArray.length} HSN Code(s)?`,
       header: 'Delete Confirmation',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        this.itemService.deleteItem(idArray).subscribe({
+        this.inventoryService.deletehsnCode(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
           }
         });
-      }
+      },
     });
   }
-
-
-
 
   ngOnDestroy(): void {
     this.destroy$.next();

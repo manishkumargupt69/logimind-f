@@ -4,13 +4,12 @@ import { UtilityService } from '../../../../../app/layout/service/utility.servic
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
-import { ItemService } from '../item.service';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { Subject, takeUntil } from 'rxjs';
-import { MasterService } from '../../master.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { InventoryService } from '../inventory.service';
 @Component({
   selector: 'app-article',
   standalone: true,
@@ -24,10 +23,9 @@ export class ArticleComponent implements OnDestroy {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
-  private itemService = inject(ItemService);
+  private inventoryService = inject(InventoryService);
   private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
-  private masterService = inject(MasterService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
   private commonfunctionservice = inject(CommonFunctionService)
@@ -60,7 +58,7 @@ export class ArticleComponent implements OnDestroy {
   };
   exportFn = (payload: any) => {
     const finalPayload = this.buildPayload(payload);
-    return this.itemService.getArticle(finalPayload);
+    return this.inventoryService.getArticle(finalPayload);
   };
 
   buildPayload(extra = {}) {
@@ -122,14 +120,14 @@ export class ArticleComponent implements OnDestroy {
     this.showDelete = permissions.includes('delete');
   }
   getData(payload: any) {
-    this.itemService.getArticle(this.buildPayload()).subscribe(response => {
+    this.inventoryService.getArticle(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
   }
 
   async addData() {
-    this.router.navigate(['/master/item/article/article-form'], {
+    this.router.navigate(['/masterData/inventory/article/article-form'], {
       info: {
         master: 'article',
         initialValue: {},
@@ -190,7 +188,7 @@ export class ArticleComponent implements OnDestroy {
       this.utilityService.showWarn('You are not allowed to edit this record.');
       return;
     }
-    this.router.navigate(['/master/item/article/article-form'], {
+    this.router.navigate(['/masterData/inventory/article/article-form'], {
       info: {
         master: 'article',
         initialValue: selected,
@@ -200,14 +198,14 @@ export class ArticleComponent implements OnDestroy {
   }
   viewData(row: any) {
     if (!row) {
-      this.itemService.getArticle(this.buildPayload()).subscribe(response => {
+      this.inventoryService.getArticle(this.buildPayload()).subscribe(response => {
         this.rowData = response?.data?.data || [];
         this.totalItems = response?.data?.totalRecords || 0;
       });
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/master/item/article/article-form'], {
+    this.router.navigate(['/masterData/inventory/article/article-form'], {
       info: {
         master: 'article',
         initialValue: selected,
@@ -230,7 +228,7 @@ export class ArticleComponent implements OnDestroy {
       header: 'Delete Confirmation',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        this.itemService.deleteArticle(idArray).subscribe({
+        this.inventoryService.deleteArticle(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
           }

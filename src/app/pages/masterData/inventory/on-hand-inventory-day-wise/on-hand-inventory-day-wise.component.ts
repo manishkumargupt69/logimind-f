@@ -4,12 +4,10 @@ import { UtilityService } from '../../../../../app/layout/service/utility.servic
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
-import { ItemService } from '../item.service';
-import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
-import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
-import { MasterService } from '../../master.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
-import { Subject, takeUntil } from 'rxjs';
+import { Subject } from 'rxjs';
+import { InventoryService } from '../inventory.service';
+import { ItemService } from '@/pages/master/item/item.service';
 
 @Component({
   selector: 'app-on-hand-inventory-day-wise',
@@ -21,6 +19,7 @@ import { Subject, takeUntil } from 'rxjs';
   encapsulation: ViewEncapsulation.None
 })
 export class OnHandInventoryDayWiseComponent {
+  private inventoryService = inject(InventoryService);
   private itemService = inject(ItemService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
@@ -113,7 +112,7 @@ export class OnHandInventoryDayWiseComponent {
   }
 
   getData(payload: any) {
-    this.itemService.getInventoryDayWise(this.buildPayload()).subscribe(response => {
+    this.inventoryService.getInventoryDayWise(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
