@@ -1100,6 +1100,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "arrivalUnloadingCutoffTime": "Arrival/Unloading Cutoff Time",
         "transitUom": "Transit UOM",
         "transitTime": "Transit Time",
+        "offeredService": "Offered Service",
         "startDate": "Start Date",
         "endDate": "End Date",
         "service": "Service",
