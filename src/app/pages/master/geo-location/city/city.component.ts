@@ -16,7 +16,7 @@ import { DialogModule } from 'primeng/dialog';
 import { ButtonModule } from 'primeng/button';
 import { DropdownModule } from 'primeng/dropdown';
 import { CommonModule } from '@angular/common';
-import { NetworkService } from '../../network/network.service';
+import { AdminService } from '@/pages/masterData/admin/admin.service';
 
 @Component({
   selector: 'app-city',
@@ -45,7 +45,7 @@ export class CityComponent implements OnDestroy {
   private destroy$ = new Subject<void>();
   private commonfunctionservice = inject(CommonFunctionService);
   private fb = inject(FormBuilder);
-  private networkService = inject(NetworkService);
+  private adminService = inject(AdminService);
   readonly translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
 
@@ -198,11 +198,11 @@ export class CityComponent implements OnDestroy {
 
   viewData(row: any) {
     if (!row) {
-     this.geoService.getCity(this.buildPayload()).subscribe(response => {
+      this.geoService.getCity(this.buildPayload()).subscribe(response => {
         this.rowData = response?.data?.data || [];
         this.totalItems = response?.data?.totalRecords || 0;
       });
-      return;    
+      return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
     this.router.navigate(['/master/geo-location/city/city-form'], {
@@ -242,7 +242,7 @@ export class CityComponent implements OnDestroy {
         this.geoService.deleteCity(idArray).subscribe({
           next: (res: any) => {
             this.utilityService.showSuccess(
-              res?.data?.message || res?.message 
+              res?.data?.message || res?.message
             );
             this.getData(this.lastPayload);
           },
@@ -291,7 +291,7 @@ export class CityComponent implements OnDestroy {
       sortOrder: 'asc'
     };
 
-    this.networkService.getLocation(payload).subscribe((res: any) => {
+    this.adminService.getLocation(payload).subscribe((res: any) => {
       this.salesOfficeOptions = (res?.data?.data || []).map((location: any) => ({
         label: location.branchName,
         value: location.id
@@ -305,7 +305,7 @@ export class CityComponent implements OnDestroy {
       sortOrder: 'asc'
     };
 
-    this.networkService.getLocation(payload).subscribe((res: any) => {
+    this.adminService.getLocation(payload).subscribe((res: any) => {
       this.pickupBranchOptions = (res?.data?.data || []).map((location: any) => ({
         label: location.branchName,
         value: location.id
@@ -319,7 +319,7 @@ export class CityComponent implements OnDestroy {
       sortOrder: 'asc'
     };
 
-    this.networkService.getLocation(payload).subscribe((res: any) => {
+    this.adminService.getLocation(payload).subscribe((res: any) => {
       this.deliveryBranchOptions = (res?.data?.data || []).map((location: any) => ({
         label: location.branchName,
         value: location.id
@@ -333,7 +333,7 @@ export class CityComponent implements OnDestroy {
       sortOrder: 'asc',
     };
 
-    this.networkService.getLocation(payload).subscribe((res: any) => {
+    this.adminService.getLocation(payload).subscribe((res: any) => {
       this.hubOptions = (res?.data?.data || []).map((location: any) => ({
         label: location.branchName,
         value: location.id
@@ -349,7 +349,7 @@ export class CityComponent implements OnDestroy {
       ...(searchTerm && { filters: { branchName: { contains: searchTerm } } })
     };
 
-    this.networkService.getLocation(payload).subscribe((res: any) => {
+    this.adminService.getLocation(payload).subscribe((res: any) => {
       this.salesOfficeOptions = (res?.data?.data || []).map((location: any) => ({
         value: location.id,
         label: location.branchName
@@ -365,7 +365,7 @@ export class CityComponent implements OnDestroy {
       ...(searchTerm && { filters: { branchName: { contains: searchTerm } } })
     };
 
-    this.networkService.getLocation(payload).subscribe((res: any) => {
+    this.adminService.getLocation(payload).subscribe((res: any) => {
       this.pickupBranchOptions = (res?.data?.data || []).map((location: any) => ({
         value: location.id,
         label: location.branchName
@@ -381,7 +381,7 @@ export class CityComponent implements OnDestroy {
       ...(searchTerm && { filters: { branchName: { contains: searchTerm } } })
     };
 
-    this.networkService.getLocation(payload).subscribe((res: any) => {
+    this.adminService.getLocation(payload).subscribe((res: any) => {
       this.deliveryBranchOptions = (res?.data?.data || []).map((location: any) => ({
         value: location.id,
         label: location.branchName
@@ -397,7 +397,7 @@ export class CityComponent implements OnDestroy {
       ...(searchTerm && { filters: { branchName: { contains: searchTerm } } })
     };
 
-    this.networkService.getLocation(payload).subscribe((res: any) => {
+    this.adminService.getLocation(payload).subscribe((res: any) => {
       this.hubOptions = (res?.data?.data || []).map((location: any) => ({
         value: location.id,
         label: location.branchName

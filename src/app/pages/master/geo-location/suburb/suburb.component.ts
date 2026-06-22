@@ -18,6 +18,7 @@ import { ButtonModule } from 'primeng/button';
 import { DropdownModule } from 'primeng/dropdown';
 import { CommonModule } from '@angular/common';
 import { NetworkService } from '../../network/network.service';
+import { AdminService } from '@/pages/masterData/admin/admin.service';
 
 @Component({
   selector: 'app-suburb',
@@ -47,7 +48,7 @@ export class SuburbComponent implements OnDestroy {
   private destroy$ = new Subject<void>();
   private commonfunctionservice = inject(CommonFunctionService);
   private fb = inject(FormBuilder);
-  private networkService = inject(NetworkService);
+  private adminService = inject(AdminService);
   readonly translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
 
@@ -310,7 +311,7 @@ export class SuburbComponent implements OnDestroy {
 
   loadSalesOfficeOptions(): void {
     const payload = { sortBy: 'nameCode', sortOrder: 'asc' };
-    this.networkService.getLocation(payload).subscribe((res: any) => {
+    this.adminService.getLocation(payload).subscribe((res: any) => {
       this.salesOfficeOptions = (res?.data?.data || []).map((location: any) => ({
         label: location.nameCode,
         value: location.id
@@ -320,7 +321,7 @@ export class SuburbComponent implements OnDestroy {
 
   loadPickupBranchOptions(): void {
     const payload = { sortBy: 'nameCode', sortOrder: 'asc' };
-    this.networkService.getLocation(payload).subscribe((res: any) => {
+    this.adminService.getLocation(payload).subscribe((res: any) => {
       this.pickupBranchOptions = (res?.data?.data || []).map((location: any) => ({
         label: location.nameCode,
         value: location.id
@@ -330,7 +331,7 @@ export class SuburbComponent implements OnDestroy {
 
   loadDeliveryBranchOptions(): void {
     const payload = { sortBy: 'nameCode', sortOrder: 'asc' };
-    this.networkService.getLocation(payload).subscribe((res: any) => {
+    this.adminService.getLocation(payload).subscribe((res: any) => {
       this.deliveryBranchOptions = (res?.data?.data || []).map((location: any) => ({
         label: location.nameCode,
         value: location.id
@@ -340,7 +341,7 @@ export class SuburbComponent implements OnDestroy {
 
   loadHubOptions(): void {
     const payload = { sortBy: 'nameCode', sortOrder: 'asc' };
-    this.networkService.getLocation(payload).subscribe((res: any) => {
+    this.adminService.getLocation(payload).subscribe((res: any) => {
       this.hubOptions = (res?.data?.data || []).map((location: any) => ({
         label: location.nameCode,
         value: location.id
@@ -351,7 +352,7 @@ export class SuburbComponent implements OnDestroy {
   onSalesOfficeTypeahead(event: any): void {
     const searchTerm = event?.filter ?? '';
     const payload = { sortBy: 'nameCode', sortOrder: 'asc', ...(searchTerm && { search: { nameCode: searchTerm } }) };
-    this.networkService.getLocation(payload).subscribe((res: any) => {
+    this.adminService.getLocation(payload).subscribe((res: any) => {
       this.salesOfficeOptions = (res?.data?.data || []).map((location: any) => ({ value: location.id, label: location.nameCode }));
     });
   }
@@ -359,7 +360,7 @@ export class SuburbComponent implements OnDestroy {
   onPickupBranchTypeahead(event: any): void {
     const searchTerm = event?.filter ?? '';
     const payload = { sortBy: 'nameCode', sortOrder: 'asc', ...(searchTerm && { search: { nameCode: searchTerm } }) };
-    this.networkService.getLocation(payload).subscribe((res: any) => {
+    this.adminService.getLocation(payload).subscribe((res: any) => {
       this.pickupBranchOptions = (res?.data?.data || []).map((location: any) => ({ value: location.id, label: location.nameCode }));
     });
   }
@@ -367,7 +368,7 @@ export class SuburbComponent implements OnDestroy {
   onDeliveryBranchTypeahead(event: any): void {
     const searchTerm = event?.filter ?? '';
     const payload = { sortBy: 'nameCode', sortOrder: 'asc', ...(searchTerm && { search: { nameCode: searchTerm } }) };
-    this.networkService.getLocation(payload).subscribe((res: any) => {
+    this.adminService.getLocation(payload).subscribe((res: any) => {
       this.deliveryBranchOptions = (res?.data?.data || []).map((location: any) => ({ value: location.id, label: location.nameCode }));
     });
   }
@@ -375,7 +376,7 @@ export class SuburbComponent implements OnDestroy {
   onHubTypeahead(event: any): void {
     const searchTerm = event?.filter ?? '';
     const payload = { sortBy: 'nameCode', sortOrder: 'asc', ...(searchTerm && { search: { nameCode: searchTerm } }) };
-    this.networkService.getLocation(payload).subscribe((res: any) => {
+    this.adminService.getLocation(payload).subscribe((res: any) => {
       this.hubOptions = (res?.data?.data || []).map((location: any) => ({ value: location.id, label: location.nameCode }));
     });
   }

@@ -20,7 +20,6 @@ import { environment } from '../../../../environment/environment';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { UtilityService } from '@/layout/service/utility.service';
 import { primeNgModules } from '@/importPrimeNg';
-import { NetworkService } from '@/pages/master/network/network.service';
 import { DynamicMapPoint, DynamicMapViewerComponent } from '@/shared/components/dynamic-map-viewer/dynamic-map-viewer.component';
 import { OlaMapsService } from '@/core/ola-maps/ola-maps.service';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
@@ -40,6 +39,7 @@ import {
   UTILITIES_ENDPOINTS
 } from '../../../apiEndPoint';
 import { Router } from '@angular/router';
+import { AdminService } from '@/pages/masterData/admin/admin.service';
 
 interface bookingJob {
   packageType: string;
@@ -209,7 +209,7 @@ export class TransportJobPlanningComponent implements OnInit {
   private utilityService = inject(UtilityService);
   readonly translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
-  private networkService = inject(NetworkService);
+  private adminService = inject(AdminService);
   private route = inject(Router);
   private http = inject(HttpClient);
   private olaMapsService = inject(OlaMapsService);
@@ -1822,7 +1822,7 @@ export class TransportJobPlanningComponent implements OnInit {
       payload.filters = { nameCode: { contains: searchTerm } };
     }
 
-    this.networkService.getLocation(payload).subscribe((response: any) => {
+    this.adminService.getLocation(payload).subscribe((response: any) => {
       const options = this.dedupeOptions((response?.data?.data || []).map((branch: any) => ({
         label: branch.branchName || branch.nameCode || `${branch.branchName || ''} ${branch.branchCode || ''}`.trim(),
         value: branch.branchName || branch.nameCode || '',
