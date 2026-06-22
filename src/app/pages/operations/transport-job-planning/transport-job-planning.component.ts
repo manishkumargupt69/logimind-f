@@ -999,7 +999,9 @@ export class TransportJobPlanningComponent implements OnInit {
         ownershipType: { select: { id: true, codeValue: true } },
         vehicleType: { select: { id: true, vehicleType: true } },
         vehicle: { select: { id: true, vehicleNumber: true } },
-        driver: { select: { id: true, nameCode: true } }
+        driver: { select: { id: true, nameCode: true } },
+        bookingJobs: true,
+        routeSegment: true
       }
     };
     this.commonFunctionService.postApi(endpoint, payload).subscribe({
