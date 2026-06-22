@@ -75,6 +75,8 @@ export class AuthService {
     this.sessionFacade.saveLoginInfo(loginInfo);
     this.sessionFacade.saveUserData(loginInfo.userData);
     this.authSync.broadcastLogin(loginInfo);
+    // Open SSE connection for server-triggered logout (authenticated users only).
+    this.authSync.initSse(loginInfo.token);
     this.syncLanguageFrameworkFromLoginInfo(loginInfo);
     this.projectNameService.updateProjectNameFromLoginInfo(loginInfo);
     const userData = loginInfo?.userData;
@@ -183,6 +185,7 @@ export class AuthService {
     void this.translationService.clearAllLanguagesOnLogout();
     // Clear user roles on logout
     this.roleManagementService.clearUserRoles();
+    this.authSync.closeSse();
     this.authSync.broadcastLogout();
   }
 
@@ -191,19 +194,23 @@ export class AuthService {
     this.router.navigateByUrl(normalizedTargetUrl);
   }
 
+  /**
+   * Full logout flow: calls the logout API then delegates all cleanup/navigation
+   * to the centralized AuthSyncService.logoutUser(). This is the single source
+   * of truth for manual logout in the authenticated application.
+   */
   logoutFunction() {
     const loginInfo = this.getLoginInfo();
     this.apiClient.post(LOGOUT_ENDPOINTS.LOGOUT, {}, 'api', {
       headers: { Authorization: `Bearer ${loginInfo?.token}` }
     }).subscribe({
       next: () => {
-        this.removeToken();
-        this.router.navigate(['auth/login']);
+        this.authSync.logoutUser('manual');
       },
       error: (err) => {
-        console.error('Logout failed:', err);
-        this.removeToken(); // Even if API fails, still remove token
-        this.router.navigate(['auth/login']);
+        console.error('Logout API failed:', err);
+        // Still perform local logout even when the API call fails.
+        this.authSync.logoutUser('manual');
       }
     });
   }
