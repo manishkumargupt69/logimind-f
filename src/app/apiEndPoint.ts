@@ -1203,7 +1203,8 @@ export const FLEET_OPERATIONS_ENDPOINTS = {
 export const MATERIAL_AGAINST_JOBSHEET_ENDPOINTS = {
     GET_ALL: `materialAgainstJobsheet/search-material-against-jobSheet`,
     GET_DETAIL: `materialAgainstJobsheet/details--material-against-jobSheet`,
-    ISSUE_MATERIAL: `materialAgainstJobsheet/issue-material`
+    ISSUE_MATERIAL: `materialAgainstJobsheet/issue-material`,
+    RETURN_MATERIAL: `materialAgainstJobsheet/return-material`
 }
 // MaterialAgainstJobsheet
 export const JOBSHEET_MECHANIC_WORK = {
