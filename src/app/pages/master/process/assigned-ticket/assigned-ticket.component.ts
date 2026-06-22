@@ -24,6 +24,7 @@ import { TableModule } from 'primeng/table';
 import { QUICK_CODE_ENDPOINTS, USER_ENDPOINTS } from '@/apiEndPoint';
 import { SupportTicketGridComponent } from '../support-ticket/support-ticket-grid/support-ticket-grid.component';
 import { AdminService } from '@/pages/masterData/admin/admin.service';
+import { ListStateService } from '@/shared/services/list-state.service';
 
 @Component({
   selector: 'app-assigned-ticket',
@@ -61,6 +62,9 @@ export class AssignedTicketComponent {
   private destroy$ = new Subject<void>();
   private commonfunctionservice = inject(CommonFunctionService);
   private fb = inject(FormBuilder);
+  private listStateService = inject(ListStateService);
+
+  private readonly FILTER_STATE_KEY = 'ASSIGNED-TICKET::status-filter';
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -130,6 +134,14 @@ export class AssignedTicketComponent {
       }
     });
 
+    const savedFilter = this.listStateService.getExtra(this.FILTER_STATE_KEY);
+    if (savedFilter) {
+      this.activeStatusFilter = savedFilter.activeStatusFilter ?? null;
+      if (savedFilter.statusFilterOptions?.length > 1) {
+        this.statusFilterOptions = savedFilter.statusFilterOptions;
+      }
+    }
+
     this.getData(this.lastPayload);
     this.setToolbarPermissions();
   }
@@ -147,6 +159,10 @@ export class AssignedTicketComponent {
   onStatusFilterChange(statusId: string | null): void {
     this.activeStatusFilter = statusId;
     this.lastPayload = { ...this.lastPayload, page: 1 };
+    this.listStateService.saveExtra(this.FILTER_STATE_KEY, {
+      activeStatusFilter: statusId,
+      statusFilterOptions: this.statusFilterOptions
+    });
     this.getData(this.lastPayload);
   }
 
@@ -220,6 +236,10 @@ export class AssignedTicketComponent {
         const total = response?.data?.statusSummary?.summary?.totalCount ?? response?.data?.statusSummary?.total ?? 0;
         if (byStatus.length > 0) {
           this.buildFilterOptionsFromStatusSummary(byStatus, total);
+          this.listStateService.saveExtra(this.FILTER_STATE_KEY, {
+            activeStatusFilter: this.activeStatusFilter,
+            statusFilterOptions: this.statusFilterOptions
+          });
         }
       }
     });

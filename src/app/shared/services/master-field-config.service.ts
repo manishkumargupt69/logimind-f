@@ -5770,15 +5770,17 @@ export class MasterFieldConfigService {
                 colClass: 'col-span-3',
                 config: {
                   type: 'number',
-                  editable: true,
+                  step: 'any',
+                  editable: false,
                   validations: {
-                    required: true
+                    pattern: '^\\d*(\\.\\d+)?$'
                   },
                   errorMessages: {
-                    required: 'Latitude is required'
+                    pattern: 'Latitude must be a valid number'
                   }
                 },
-                placeholder: 'Enter Latitude'
+                placeholder: 'Autofilled from location',
+                specialCase: '.'
               },
               {
                 name: 'longitude',
@@ -5786,15 +5788,17 @@ export class MasterFieldConfigService {
                 colClass: 'col-span-3',
                 config: {
                   type: 'number',
-                  editable: true,
+                  step: 'any',
+                  editable: false,
                   validations: {
-                    required: true,
+                    pattern: '^\\d*(\\.\\d+)?$'
                   },
                   errorMessages: {
-                    required: 'Longitude is required',
+                    pattern: 'Longitude must be a valid number'
                   }
                 },
-                placeholder: 'Enter Longitude'
+                placeholder: 'Autofilled from location',
+                specialCase: '.'
               },
               {
                 name: 'zoneId',
