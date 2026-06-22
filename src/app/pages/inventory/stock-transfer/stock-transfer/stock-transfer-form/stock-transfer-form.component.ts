@@ -8,11 +8,10 @@ import { InputNumberModule } from 'primeng/inputnumber';
 import { CommonModule } from '@angular/common';
 import { TextareaModule } from 'primeng/textarea';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators, FormArray } from '@angular/forms';
-import { NetworkService } from '../../../network/network.service';
+import { NetworkService } from '@/pages/master/network/network.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { environment } from 'src/environment/environment';
 import { DatePickerModule } from 'primeng/datepicker';
-import { ItemService } from '../../item.service';
 import { TableModule } from 'primeng/table';
 import { Router } from '@angular/router';
 import { UtilityService } from '@/layout/service/utility.service';
@@ -22,6 +21,7 @@ import { SerialNoDialogComponent } from '@/shared/components/serial-no-dialog/se
 import { InventoryService } from '@/pages/masterData/inventory/inventory.service';
 import { GlobalService } from '@/pages/masterData/global/global.service';
 import { ItemGroupService } from '@/pages/masterData/inventory/item-group/itemGroup.service';
+import { StockTransferService } from '../../stock-transfer.service';
 
 @Component({
     selector: 'app-stock-transfer-form',
@@ -87,7 +87,7 @@ export class StockTransferFormComponent implements OnInit {
         private networkService: NetworkService,
         private inventoryService: InventoryService,
         private commonFunctionService: CommonFunctionService,
-        private itemService: ItemService,
+        private stockService: StockTransferService,
         private quickService: GlobalService,
         private router: Router,
         private utilityService: UtilityService
@@ -307,7 +307,7 @@ export class StockTransferFormComponent implements OnInit {
             "item": { "select": { "itemName": true, "serialNumber": true, id: true } },
             internalStockSerial: !(this.isDispatch || this.isReceive)
         };
-        this.itemService.detailStockTransfer(id, {
+        this.stockService.detailStockTransfer(id, {
             include: {
                 "fromLocation": { "select": { "branchName": true } },
                 "toLocation": { "select": { "branchName": true } },
@@ -723,11 +723,11 @@ export class StockTransferFormComponent implements OnInit {
 
     onCancel(): void {
         if (this.isReceive) {
-            this.router.navigate(['/master/item/istn-receive']);
+            this.router.navigate(['/inventory/stock-transfer/receive-stn']);
         } else if (this.isDispatch) {
-            this.router.navigate(['/master/item/pending-dispatch']);
+            this.router.navigate(['/inventory/stock-transfer/dispatch-stn']);
         } else {
-            this.router.navigate(['/master/item/stock-transfer']);
+            this.router.navigate(['/inventory/stock-transfer/generate-stn']);
         }
     }
 
@@ -778,12 +778,12 @@ export class StockTransferFormComponent implements OnInit {
         // If you have an id for edit mode, add it here
         const id = (window as any).history.state?.info?.initialValue?.id;
         const action$ = this.isEditMode && id
-            ? this.itemService.updateStockTransfer(id, payload)
-            : this.itemService.addStockTransfer(payload);
+            ? this.stockService.updateStockTransfer(id, payload)
+            : this.stockService.addStockTransfer(payload);
         action$.subscribe({
             next: (res: any) => {
                 this.utilityService.showSuccess(res?.message);
-                this.router.navigate(['/master/item/stock-transfer']);
+                this.router.navigate(['/inventory/stock-transfer/generate-stn']);
             },
             error: (err: any) => {
                 this.utilityService.showError(err?.message);
@@ -838,11 +838,11 @@ export class StockTransferFormComponent implements OnInit {
         if (!id) {
             return;
         }
-        this.itemService.dispatchStockTransfer(id, payload).subscribe({
+        this.stockService.dispatchStockTransfer(id, payload).subscribe({
             next: (res: any) => {
                 this.utilityService.showError(res?.message);
                 this.isDispatchSubmitDialogVisible = false;
-                this.router.navigate(['/master/item/pending-dispatch']);
+                this.router.navigate(['/inventory/stock-transfer/dispatch-stn']);
             },
             error: (err: any) => {
                 this.utilityService.showError(err?.message);
@@ -875,14 +875,14 @@ export class StockTransferFormComponent implements OnInit {
         if (!id) {
             return;
         }
-        this.itemService.receiveStockTransfer(id, payload).subscribe({
+        this.stockService.receiveStockTransfer(id, payload).subscribe({
             next: (res: any) => {
                 this.utilityService.showError(res?.message);
                 this.isReceiveSubmitDialogVisible = false;
-                this.router.navigate(['/master/item/istn-receive']);
+                this.router.navigate(['/inventory/stock-transfer/receive-stn']);
             },
             error: (err: any) => {
-                this.utilityService.showError(err?.message);
+                this.utilityService.showError(err?.message); ``
             }
         });
     }

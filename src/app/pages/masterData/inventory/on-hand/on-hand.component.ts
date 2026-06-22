@@ -13,7 +13,6 @@ import { MasterFormEventsService } from '@/shared/services/master-form-events.se
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { Subject } from 'rxjs';
-import { ItemService } from '@/pages/master/item/item.service';
 import { InventoryService } from '../inventory.service';
 
 @Component({
