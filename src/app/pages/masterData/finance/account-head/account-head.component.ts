@@ -118,7 +118,7 @@ export class AccountHeadComponent {
   }
 
   async addData() {
-    this.router.navigate(['/master/finance/account-head/account-head-form'], {
+    this.router.navigate(['/masterData/finance/account-head/account-head-form'], {
       info: {
         master: 'account-head',
         initialValue: {},
@@ -138,7 +138,7 @@ export class AccountHeadComponent {
       this.utilityService.showWarn('You are not allowed to edit this record.');
       return;
     }
-    this.router.navigate(['/master/finance/account-head/account-head-form'], {
+    this.router.navigate(['/masterData/finance/account-head/account-head-form'], {
       info: {
         master: 'account-head',
         initialValue: selected,
@@ -154,7 +154,7 @@ export class AccountHeadComponent {
       }); return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/master/finance/account-head/account-head-form'], {
+    this.router.navigate(['/masterData/finance/account-head/account-head-form'], {
       info: {
         master: 'account-head',
         initialValue: selected,

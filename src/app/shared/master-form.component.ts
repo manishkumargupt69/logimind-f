@@ -982,10 +982,10 @@ export class MasterFormComponent implements OnInit {
       'department': '/masterData/global/department',
       'PR': '/procurement/purchaserequisition',
       'rfq': '/procurement/rfq',
-      'account-head': '/master/finance/account-head',
-      'account-group': '/master/finance/account-group',
-      'account-sub-group': '/master/finance/account-sub-group',
-      'account': '/master/finance/account',
+      'account-head': '/masterData/finance/account-head',
+      'account-group': '/masterData/finance/account-group',
+      'account-sub-group': '/masterData/finance/account-sub-group',
+      'account': '/masterData/finance/account',
       'store': '/masterData/inventory/store',
       'workEngine': '/master/config/master-configs',
       'baytransfer': '/master/org/bayMaster',
@@ -1019,7 +1019,7 @@ export class MasterFormComponent implements OnInit {
       'orm': '/fleet-maintenance/orm',
       'item-work-group': '/masterData/fleet-maintenance/item-work-group',
       'vehicle-type-model': '/masterData/fleet/vehicle-model',
-      'ledgerConfig': '/master/finance/ledger-config',
+      'ledgerConfig': '/masterData/finance/ledger-config',
       'happay-master': '/masterData/fleet/happay-master',
     };
 

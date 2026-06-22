@@ -130,7 +130,7 @@ export class AccountComponent {
   }
 
   async addData() {
-    this.router.navigate(['/master/finance/account/account-form'], {
+    this.router.navigate(['/masterData/finance/account/account-form'], {
       info: {
         master: 'account',
         initialValue: {},
@@ -150,7 +150,7 @@ export class AccountComponent {
       this.utilityService.showWarn('You are not allowed to edit this record.');
       return;
     }
-    this.router.navigate(['/master/finance/account/account-form'], {
+    this.router.navigate(['/masterData/finance/account/account-form'], {
       info: {
         master: 'account',
         initialValue: selected,
@@ -166,7 +166,7 @@ export class AccountComponent {
       }); return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/master/finance/account/account-form'], {
+    this.router.navigate(['/masterData/finance/account/account-form'], {
       info: {
         master: 'account',
         initialValue: selected,

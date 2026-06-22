@@ -127,7 +127,7 @@ export class LedgerConfigComponent {
   }
 
   async addData() {
-    this.router.navigate(['/master/finance/ledger-config/ledger-config-form'], {
+    this.router.navigate(['/masterData/finance/ledger-config/ledger-config-form'], {
       info: {
         master: 'ledgerConfig',
         initialValue: {},
@@ -147,7 +147,7 @@ export class LedgerConfigComponent {
       this.utilityService.showWarn('You are not allowed to edit this record.');
       return;
     }
-    this.router.navigate(['/master/finance/ledger-config/ledger-config-form'], {
+    this.router.navigate(['/masterData/finance/ledger-config/ledger-config-form'], {
       info: {
         master: 'ledgerConfig',
         initialValue: selected,
@@ -163,7 +163,7 @@ export class LedgerConfigComponent {
       }); return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/master/finance/ledger-config/ledger-config-form'], {
+    this.router.navigate(['/masterData/finance/ledger-config/ledger-config-form'], {
       info: {
         master: 'ledgerConfig',
         initialValue: selected,
