@@ -19,6 +19,7 @@ import { QuickFilterComponent, QuickFilterOption } from '@/shared/components/qui
 import { primeNgModules } from '@/importPrimeNg';
 import { SupportTicketGridComponent } from './support-ticket-grid/support-ticket-grid.component';
 import { AdminService } from '@/pages/masterData/admin/admin.service';
+import { ListStateService } from '@/shared/services/list-state.service';
 
 @Component({
   selector: 'app-support-ticket',
@@ -52,6 +53,9 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
   private commonfunctionservice = inject(CommonFunctionService);
   private adminService = inject(AdminService);
   private fb = inject(FormBuilder);
+  private listStateService = inject(ListStateService);
+
+  private readonly FILTER_STATE_KEY = 'SUPPORT-TICKET::status-filter';
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -134,6 +138,15 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
     });
     const userData = JSON.parse(localStorage.getItem('userData') || '{}');
     this.currentUserId = userData?.id || userData?.userId || '';
+
+    const savedFilter = this.listStateService.getExtra(this.FILTER_STATE_KEY);
+    if (savedFilter) {
+      this.activeStatusFilter = savedFilter.activeStatusFilter ?? null;
+      if (savedFilter.statusFilterOptions?.length > 1) {
+        this.statusFilterOptions = savedFilter.statusFilterOptions;
+      }
+    }
+
     this.getData(this.lastPayload);
     this.setToolbarPermissions();
   }
@@ -152,6 +165,10 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
   onStatusFilterChange(statusId: string | null): void {
     this.activeStatusFilter = statusId;
     this.lastPayload = { ...this.lastPayload, page: 1 };
+    this.listStateService.saveExtra(this.FILTER_STATE_KEY, {
+      activeStatusFilter: statusId,
+      statusFilterOptions: this.statusFilterOptions
+    });
     this.getData(this.lastPayload);
   }
 
@@ -236,6 +253,10 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
         const totalCount = response?.data?.statusSummary?.summary?.totalCount ?? response?.data?.statusSummary?.total ?? 0;
         if (byStatus.length > 0) {
           this.buildFilterOptionsFromStatusSummary(byStatus, totalCount);
+          this.listStateService.saveExtra(this.FILTER_STATE_KEY, {
+            activeStatusFilter: this.activeStatusFilter,
+            statusFilterOptions: this.statusFilterOptions
+          });
         }
       }
     });
