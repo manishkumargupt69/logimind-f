@@ -412,7 +412,11 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     if (searchTerm.length === 0) {
       if (field?.options?.type === 'dynamic' && field?.options?.endpoint) {
         const optionsConfig = { ...field.options, payload: { ...(field.options.payload || {}) } };
-        this.dynamicOptionsService.getOptions(optionsConfig).subscribe((options: any[]) => {
+        let data={
+          field:field,
+          rowData:this.initialValue
+        }
+        this.dynamicOptionsService.getOptions(optionsConfig, data).subscribe((options: any[]) => {
           const key = `tabular_${field?._tabularFieldName}_${field.name}`;
           if (field?._tabularFieldName) {
             this.fieldOptions[key] = options;
@@ -1199,8 +1203,15 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       return `${customerId}|${cityId}|${postalCodeId}`;
     };
 
-    // For ship-point edit prefill, preserve incoming name string until one of these fields changes.
-    const isShipPointEditPrefill = this.isEditMode && !!this.initialValue?.name;
+    // Reset manual-edit flag on each setup so stale state from a previous form
+    // instance does not block auto-fill in a freshly opened add/edit session.
+    this._shipPointNameManualEdit = false;
+
+    // In edit mode (isAddMode = false) with a saved name, defer auto-fill until
+    // the user actually changes one of the name-driving fields (customer / city /
+    // postal code).  Use !isAddMode because isEditMode is not forwarded from
+    // MasterFormComponent.
+    const isShipPointEditPrefill = !this.isAddMode && !!this.initialValue?.name;
     this._shipPointNameAutoFillActivated = !isShipPointEditPrefill;
     this._shipPointInitialSignature = getSignature();
 
@@ -2388,7 +2399,11 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
         // Note: if API returns [], treat it as loaded to avoid an infinite refetch loop during change detection.
         if (!this.fieldOptionsLoaded[key] && !this.fieldOptionsLoading[key]) {
           this.fieldOptionsLoading[key] = true;
-          this.dynamicOptionsService.getOptions(field.options).subscribe((options: any[]) => {
+          let data={
+            field:field,
+            rowData:this.initialValue
+          }
+          this.dynamicOptionsService.getOptions(field.options, data).subscribe((options: any[]) => {
             this.fieldOptions[key] = options;
             this.fieldOptionsLoaded[key] = true;
             this.fieldOptionsLoading[key] = false;
@@ -2421,7 +2436,11 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
         // Only load if not already loaded or loading
         if (!this.fieldOptionsLoaded[key] && !this.fieldOptionsLoading[key]) {
           this.fieldOptionsLoading[key] = true;
-          this.dynamicOptionsService.getOptions(field.options).subscribe((options: any[]) => {
+          let data={
+            field:field,
+            rowData:this.initialValue
+          }
+          this.dynamicOptionsService.getOptions(field.options, data).subscribe((options: any[]) => {
             this.fieldOptions[key] = options;
             this.fieldOptionsLoaded[key] = true;
             this.fieldOptionsLoading[key] = false;
@@ -2792,7 +2811,11 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
         if (field.options.type !== 'dependent') {
           // Only load options if we don't already have them
           if (!this.fieldOptions[field.name] || this.fieldOptions[field.name].length === 0) {
-            this.dynamicOptionsService.getOptions(field.options).subscribe(options => {
+            let data={
+              field:field,
+              rowData:this.initialValue
+            }
+            this.dynamicOptionsService.getOptions(field.options, data).subscribe(options => {
               this.fieldOptions[field.name] = options;
 
               // For multiselect fields, restore the initial value after options are loaded
@@ -2838,7 +2861,11 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
               const fieldName = `tabular_${tabularField.name}_${column.name}`;
               // Only load options if we don't already have them
               if (!this.fieldOptions[fieldName] || this.fieldOptions[fieldName].length === 0) {
-                this.dynamicOptionsService.getOptions(column.options).subscribe(options => {
+                let data={
+                  field:column,
+                  rowData:this.initialValue
+                }
+                this.dynamicOptionsService.getOptions(column.options, data).subscribe(options => {
                   this.fieldOptions[fieldName] = options;
                   this.requestViewUpdate();
                 });

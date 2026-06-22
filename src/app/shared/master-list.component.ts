@@ -3,6 +3,7 @@ import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChange
 import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { NavigationDataService } from '@/shared/services/navigation-data.service';
+import { ListStateService } from '@/shared/services/list-state.service';
 import { ActionToolbarComponent } from './action-toolbar.component';
 import { GlobalSearchComponent } from './global-search.component';
 import { PaginationComponent } from './pagination/pagination.component';
@@ -201,7 +202,7 @@ export class HtmlTooltipComponent {
     ></app-action-toolbar>
 
 
-    <app-global-search class="master-list-search" *ngIf="showGlobalSearch" (search)="onSearch($event)"></app-global-search>
+    <app-global-search class="master-list-search" *ngIf="showGlobalSearch" [searchStringValue]="searchString" (search)="onSearch($event)"></app-global-search>
     <div
       class="master-list-sort-hint"
       aria-label="Sort mode toggle">
@@ -869,6 +870,9 @@ export class MasterListComponent implements OnInit, OnChanges {
   private currentUserId: string | null = null;
   private lastAppliedLanguageVersion: number | null = null;
   private hasInitializedGrid = false;
+  private hasRestoredState = false;
+  private isRestoringState = false;
+  private suppressFilterEmit = false;
   public isReadOnlySettings: boolean = false;
   isOwner: boolean = false;
   settingOwnerId: string = '';
@@ -888,7 +892,8 @@ export class MasterListComponent implements OnInit, OnChanges {
     private navigationDataService: NavigationDataService,
     private indexedDbStoreService: IndexedDbStoreService,
     private translationService: TranslationService,
-    private roleManagementService: RoleManagementService
+    private roleManagementService: RoleManagementService,
+    private listStateService: ListStateService
   ) {
     effect(() => {
       const activeLanguageCode = this.translationService.languageCode();
@@ -1035,6 +1040,7 @@ export class MasterListComponent implements OnInit, OnChanges {
       this.applySettingsToGrid(this.columnSettings);
       this.hasAppliedSavedSettings = true;
     }
+    this.tryRestoreListState();
   }
 
   ngOnInit() {
@@ -1089,7 +1095,12 @@ export class MasterListComponent implements OnInit, OnChanges {
       this.settingId = null;
       this.hasAppliedSavedSettings = false;
       this.isSettingsLoaded = false;
+      this.hasRestoredState = false;
       this.loadTableSettings();
+    }
+
+    if (changes['rowData'] && !changes['rowData'].firstChange && this.hasRestoredState) {
+      this.tryRestoreSelection();
     }
 
     if (changes['page']) {
@@ -1163,6 +1174,7 @@ export class MasterListComponent implements OnInit, OnChanges {
       this.applySettingsToGrid(this.columnSettings);
       this.hasAppliedSavedSettings = true;
     }
+    this.tryRestoreListState();
   }
 
   emitPayload(filterModel: any = this.lastFilterModel) {
@@ -1182,6 +1194,7 @@ export class MasterListComponent implements OnInit, OnChanges {
     }
 
     this.payloadChange.emit(payload);
+    this.saveListState();
   }
   onColumnMoved(event: any) {
     if (this.isColumnSettingsOpen || this.isApplyingSettings || !this.isGridInitialized) {
@@ -1239,6 +1252,7 @@ export class MasterListComponent implements OnInit, OnChanges {
     this.selectedRow = event.data;
     this._enableResponse = !!this.selectedRow;
     this.emitSelectionChange();
+    this.saveListState();
   }
 
   onSelectionChanged(event: any) {
@@ -1253,6 +1267,7 @@ export class MasterListComponent implements OnInit, OnChanges {
     }
     this._enableResponse = selectedRows && selectedRows.length > 0;
     this.emitSelectionChange();
+    this.saveListState();
   }
 
   emitSelectionChange() {
@@ -1311,6 +1326,7 @@ export class MasterListComponent implements OnInit, OnChanges {
   }
 
   onFilterChanged(event: any) {
+    if (this.suppressFilterEmit) return;
     const filterModel = event.api.getFilterModel();
     this.lastFilterModel = filterModel;
     this.page = 1;
@@ -1487,6 +1503,66 @@ export class MasterListComponent implements OnInit, OnChanges {
         console.error('❌ Failed to save settings remotely', err);
       }
     });
+  }
+
+  private saveListState(): void {
+    if (!this.tableKey || this.isRestoringState) return;
+    this.listStateService.save(this.tableKey, {
+      filterModel: this.lastFilterModel,
+      sortModel: this.sortModel,
+      page: this.page,
+      searchString: this.searchString,
+      selectedRow: Array.isArray(this.selectedRow) ? null : this.selectedRow,
+    });
+  }
+
+  private tryRestoreListState(): void {
+    if (!this.gridApi || !this.isSettingsLoaded || this.hasRestoredState) return;
+    this.hasRestoredState = true;
+
+    const saved = this.listStateService.get(this.tableKey);
+    if (!saved) return;
+
+    this.isRestoringState = true;
+    this.searchString = saved.searchString ?? '';
+    this.page = saved.page ?? 1;
+    this.sortModel = saved.sortModel ?? null;
+    this.lastFilterModel = saved.filterModel ?? {};
+
+    if (saved.filterModel && Object.keys(saved.filterModel).length > 0) {
+      this.suppressFilterEmit = true;
+      this.gridApi.setFilterModel(saved.filterModel);
+      this.suppressFilterEmit = false;
+    }
+
+    if (saved.sortModel) {
+      this.suppressSortEmit = true;
+      this.gridApi.applyColumnState({
+        state: [{ colId: saved.sortModel.colId, sort: saved.sortModel.sort }]
+      });
+      setTimeout(() => { this.suppressSortEmit = false; }, 0);
+    }
+
+    this.emitPayload(this.lastFilterModel);
+    this.isRestoringState = false;
+  }
+
+  private tryRestoreSelection(): void {
+    const saved = this.listStateService.get(this.tableKey);
+    if (!saved?.selectedRow?.id || !this.gridApi) return;
+
+    const savedId = saved.selectedRow.id;
+    setTimeout(() => {
+      if (!this.gridApi) return;
+      this.gridApi.forEachNode((node: any) => {
+        if (node.data?.id === savedId) {
+          node.setSelected(true, true);
+          this.selectedRow = node.data;
+          this.gridApi.ensureNodeVisible(node);
+          this.emitSelectionChange();
+        }
+      });
+    }, 0);
   }
 
   resetSettings() {
@@ -1893,10 +1969,13 @@ export class MasterListComponent implements OnInit, OnChanges {
 
   onClearFilters() {
     if (this.gridApi) {
+      this.searchString = '';
       this.gridApi.setFilterModel(null);
       this.gridApi.onFilterChanged();
       this.lastFilterModel = {};
       this.page = 1;
+      this.selectedRow = null;
+      this.listStateService.clear(this.tableKey);
       // this.emitPayload();
     }
   }
