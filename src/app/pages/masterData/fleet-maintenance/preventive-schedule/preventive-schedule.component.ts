@@ -6,19 +6,17 @@ import { ConfirmationService } from 'primeng/api';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { FleetMaintenanceService } from '../fleet-maintenance.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
-import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { forkJoin, Subject, takeUntil } from 'rxjs';
+import { CommonFunctionService } from '@/shared/services/common-function.service';
 
 @Component({
-  selector: 'app-maintenace-work-item',
+  selector: 'app-preventive-schedule',
   imports: [MasterListComponent, ConfirmDialogModule],
   providers: [ConfirmationService],
-
-  templateUrl: './maintenace-work-item.component.html',
-  styleUrl: './maintenace-work-item.component.scss'
+  templateUrl: './preventive-schedule.component.html',
+  styleUrl: './preventive-schedule.component.scss'
 })
-export class MaintenaceWorkItemComponent {
-
+export class PreventiveScheduleComponent {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
@@ -44,6 +42,7 @@ export class MaintenaceWorkItemComponent {
 
   columnDefs: any[] = [];
 
+
   defaultColDef = {
     resizable: true,
     editable: true,
@@ -64,54 +63,37 @@ export class MaintenaceWorkItemComponent {
   };
 
   exportFn = (payload: any) => {
-    return this.config_Service.getAllMaintenanceWorkItem(this.buildPayload(payload));
+    return this.config_Service.getAllPreventiveSchedule(this.buildPayload(payload));
   };
 
   buildPayload(extra = {}) {
     return {
       page: this.lastPayload.page,
       limit: this.lastPayload.limit,
-      ...(this.lastPayload.search ? { search: { workItem: this.lastPayload.search } } : {}),
+      ...(this.lastPayload.search ? { search: { vehicleMake: this.lastPayload.search } } : {}),
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
-      "include": {
-        "workGroup": {
+      include: {
+        "details": {
           "select": {
-            "itemWorkGroup": {
+            "workItem": true,
+            "workGroup": {
               "select": {
-                "codeValue": true
-              }
-            }
-          }
-        },
-        "maintenanceWorkItems": {
-          "select": {
-            "skills": {
-              "select": {
-                "skill": {
-                  "select": {
-                    "codeValue": true
-                  }
-                }
-              }
-            },
-            "workItemDescription": true,
-            "workItem": {
-              "select": {
-                "itemName": true
-              }
-            },
-            "workSubGroup": {
-              "select": {
+                "id": true,
                 "itemWorkSubGroup": {
                   "select": {
+                    "id": true,
                     "codeValue": true
                   }
                 }
               }
-            }
+            },
+            "everyRunKm": true,
+            "periodDays": true,
+            "mandatory": true
           }
         }
+
       },
       ...extra,
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {})
@@ -119,6 +101,7 @@ export class MaintenaceWorkItemComponent {
   }
 
   ngOnInit() {
+    console.log('Initializing PreventiveScheduleComponent with moduleName:', this.moduleName, 'and componentName:', this.componentName);
     // 1. Parse route params for permission check
     this.route.queryParams.pipe(takeUntil(this.destroy$)).subscribe((params: any) => {
       if (params['moduleName'] && params['componentName']) {
@@ -138,6 +121,7 @@ export class MaintenaceWorkItemComponent {
     });
 
     // 4. Initial API Load
+    console.log('Fetching preventive schedule data with payload:', this.lastPayload);
     this.getData(this.lastPayload);
   }
 
@@ -150,7 +134,7 @@ export class MaintenaceWorkItemComponent {
   }
 
   getData(payload: any) {
-    this.config_Service.getAllMaintenanceWorkItem(this.buildPayload(payload)).subscribe(response => {
+    this.config_Service.getAllPreventiveSchedule(this.buildPayload(payload)).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
@@ -163,9 +147,9 @@ export class MaintenaceWorkItemComponent {
 
   async addData() {
 
-    this.router.navigate(['/master/work-item-skill-mapping/work-item-skill-mapping-form'], {
+    this.router.navigate(['/masterData/fleet-maintenance/preventive-schedule/preventive-schedule-form'], {
       info: {
-        master: 'work-item-skill-mapping',
+        master: 'preventive-schedule',
         initialValue: {},
         returnUrl: this.router.url
       }
@@ -182,9 +166,9 @@ export class MaintenaceWorkItemComponent {
       this.utilityService.showWarn('You are not allowed to edit this record.');
       return;
     }
-    this.router.navigate(['/master/work-item-skill-mapping/work-item-skill-mapping-form'], {
+    this.router.navigate(['/masterData/fleet-maintenance/preventive-schedule/preventive-schedule-form'], {
       info: {
-        master: 'work-item-skill-mapping',
+        master: 'preventive-schedule',
         initialValue: selected,
         returnUrl: this.router.url
       }
@@ -197,9 +181,9 @@ export class MaintenaceWorkItemComponent {
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/master/work-item-skill-mapping/work-item-skill-mapping-form'], {
+    this.router.navigate(['/masterData/fleet-maintenance/preventive-schedule/preventive-schedule-form'], {
       info: {
-        master: 'work-item-skill-mapping',
+        master: 'preventive-schedule',
         initialValue: selected,
         returnUrl: this.router.url,
         viewOnly: true
@@ -211,16 +195,16 @@ export class MaintenaceWorkItemComponent {
     const idArray = Array.isArray(item) ? item.map((row: any) => row.id || row).filter((id: any) => !!id) : typeof item === 'string' ? [item] : item && typeof item === 'object' && item.id ? [item.id] : [];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn('Please select at least one work item skill maping to delete.');
+      this.utilityService.showWarn('Please select at least one preventive schedule to delete.');
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} work item skill mapping(s)?`,
+      message: `Are you sure you want to delete ${idArray.length} preventive schedule(s)?`,
       header: 'Delete Confirmation',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        const deleteCalls = idArray.map((id) => this.config_Service.deleteMaintenanceWorkItem(id));
+        const deleteCalls = idArray.map((id) => this.config_Service.deletePreventiveSchedule(id));
         forkJoin(deleteCalls).subscribe({
           next: () => {
             this.getData(this.lastPayload);

@@ -184,7 +184,7 @@ export class MechanicComponent implements OnInit, OnDestroy {
 
   async addData() {
 
-    this.router.navigate(['/master/mechanic/mechanic-form'], {
+    this.router.navigate(['/masterData/fleet-maintenance/mechanic/mechanic-form'], {
       info: {
         master: 'mechanic',
         initialValue: {},
@@ -203,7 +203,7 @@ export class MechanicComponent implements OnInit, OnDestroy {
       this.utilityService.showWarn('You are not allowed to edit this record.');
       return;
     }
-    this.router.navigate(['/master/mechanic/mechanic-form'], {
+    this.router.navigate(['/masterData/fleet-maintenance/mechanic/mechanic-form'], {
       info: {
         master: 'mechanic',
         initialValue: selected,
@@ -218,7 +218,7 @@ export class MechanicComponent implements OnInit, OnDestroy {
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/master/mechanic/mechanic-form'], {
+    this.router.navigate(['/masterData/fleet-maintenance/mechanic/mechanic-form'], {
       info: {
         master: 'mechanic',
         initialValue: selected,

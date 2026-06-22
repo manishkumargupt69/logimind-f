@@ -137,7 +137,7 @@ export class ItemWorkGroupComponent implements OnInit, OnDestroy {
 
   async addData() {
 
-    this.router.navigate(['/master/item-work-group/item-work-group-form'], {
+    this.router.navigate(['/masterData/fleet-maintenance/item-work-group/item-work-group-form'], {
       info: {
         master: 'item-work-group',
         initialValue: {},
@@ -156,7 +156,7 @@ export class ItemWorkGroupComponent implements OnInit, OnDestroy {
       this.utilityService.showWarn('You are not allowed to edit this record.');
       return;
     }
-    this.router.navigate(['/master/item-work-group/item-work-group-form'], {
+    this.router.navigate(['/masterData/fleet-maintenance/item-work-group/item-work-group-form'], {
       info: {
         master: 'item-work-group',
         initialValue: selected,
@@ -171,7 +171,7 @@ export class ItemWorkGroupComponent implements OnInit, OnDestroy {
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/master/item-work-group/item-work-group-form'], {
+    this.router.navigate(['/masterData/fleet-maintenance/item-work-group/item-work-group-form'], {
       info: {
         master: 'item-work-group',
         initialValue: selected,
@@ -187,7 +187,7 @@ export class ItemWorkGroupComponent implements OnInit, OnDestroy {
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/master/item-work-group/sub-item-work-group-form'], {
+    this.router.navigate(['/masterData/fleet-maintenance/item-work-group/sub-item-work-group-form'], {
       state: { row: selected }
     });
   }
