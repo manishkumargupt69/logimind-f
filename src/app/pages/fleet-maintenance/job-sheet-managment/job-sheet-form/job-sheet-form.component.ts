@@ -199,6 +199,13 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
   // ── PM Methods (delegated to by child via outputs) ─────────────────────────
 
   addPmItem(item?: any): void {
+    if (item?.workItemId) {
+      const exists = this.preventiveMaintenances.controls.some(
+        ctrl => ctrl.get('workItemId')?.value === item.workItemId
+      );
+      if (exists) return;
+    }
+
     const workGroupName = item?.workGroupName || item?.workGroup?.itemWorkSubGroup?.codeValue || item?.workGroup?.description || '';
     const workItemName = item?.workItemName || item?.workItem?.nameCode || item?.workItem?.itemName || '';
     const everyRunKm = item?.everyRunKm !== undefined && item?.everyRunKm !== null ? item.everyRunKm : (item?.scheduleDetail?.everyRunKm || null);
@@ -308,6 +315,16 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     const formVal = this.store.pmForm.value;
     const workGroupOpt = this.workGroupOptions.find(o => o.value === formVal.workGroupId);
     const workItemOpt = this.filteredDialogWorkItemOptions.find(o => o.value === formVal.workItemId) || this.workItemOptions.find(o => o.value === formVal.workItemId);
+
+    const isDuplicate = this.preventiveMaintenances.controls.some((ctrl, idx) => {
+      if (this.editingPmIndex !== null && idx === this.editingPmIndex) return false;
+      return ctrl.get('workItemId')?.value === formVal.workItemId;
+    });
+
+    if (isDuplicate) {
+      this.utilityService.showWarn(this.t('errorMessages.duplicateWorkItem', 'This work item is already in the list.'));
+      return;
+    }
 
     const pmData: PreventiveMaintenanceItem = {
       selected: true,

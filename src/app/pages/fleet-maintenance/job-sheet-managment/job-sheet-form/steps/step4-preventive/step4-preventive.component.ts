@@ -1,5 +1,5 @@
 import {
-  Component, Input, Output, EventEmitter, ChangeDetectionStrategy, ChangeDetectorRef
+  Component, Input, Output, EventEmitter, ChangeDetectionStrategy, ChangeDetectorRef, OnInit
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule, FormArray, FormGroup, FormBuilder, Validators } from '@angular/forms';
@@ -16,7 +16,7 @@ import type { DropdownOption } from '../../job-sheet.interfaces';
   imports: [CommonModule, ReactiveFormsModule, FormsModule, primeNgModules],
   templateUrl: './step4-preventive.component.html'
 })
-export class Step4PreventiveComponent {
+export class Step4PreventiveComponent implements OnInit {
   readonly translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
   private fb = inject(FormBuilder);
@@ -26,6 +26,8 @@ export class Step4PreventiveComponent {
   @Input({ required: true }) formArray!: FormArray;
   @Input({ required: true }) pmForm!: FormGroup;
   @Input({ required: true }) mechanics!: FormArray;
+  @Input() driverComplaints!: FormArray;
+  @Input() workItemOptions: DropdownOption[] = [];
   @Input() workGroupOptions: DropdownOption[] = [];
   @Input() filteredDialogWorkItemOptions: DropdownOption[] = [];
   @Input() pmLoading = false;
@@ -41,6 +43,79 @@ export class Step4PreventiveComponent {
   @Output() workGroupChange = new EventEmitter<boolean>();
   @Output() workItemFilter = new EventEmitter<any>();
   @Output() removePmItem = new EventEmitter<number>();
+
+  ngOnInit(): void {
+    this.syncDriverComplaintsToWorkList();
+  }
+
+  syncDriverComplaintsToWorkList(): void {
+    if (this.isReadOnly) return;
+    if (!this.driverComplaints || !this.formArray) return;
+
+    // 1. Get the list of workItemIds from driverComplaints that have moveToWorkList === true
+    const activeComplaintWorkItemIds = new Set(
+      this.driverComplaints.controls
+        .filter(ctrl => ctrl.get('moveToWorkList')?.value === true && ctrl.get('workItemId')?.value)
+        .map(ctrl => ctrl.get('workItemId')?.value)
+    );
+
+    // 2. Remove any items in preventiveMaintenances (formArray) that came from driver complaints but are no longer active/selected
+    for (let i = this.formArray.length - 1; i >= 0; i--) {
+      const ctrl = this.formArray.at(i);
+      const isComplaintItem = ctrl.get('remarks')?.value === 'From Driver Complaint';
+      const workItemId = ctrl.get('workItemId')?.value;
+      if (isComplaintItem && !activeComplaintWorkItemIds.has(workItemId)) {
+        this.formArray.removeAt(i);
+      }
+    }
+
+    // 3. Add active complaint items to formArray if they are not already present
+    this.driverComplaints.controls.forEach(ctrl => {
+      if (ctrl.get('moveToWorkList')?.value !== true) return;
+      const workItemId = ctrl.get('workItemId')?.value;
+      if (!workItemId) return;
+
+      const exists = this.formArray.controls.some(
+        pmCtrl => pmCtrl.get('workItemId')?.value === workItemId
+      );
+
+      if (!exists) {
+        const workGroupId = ctrl.get('workGroupId')?.value;
+        const workGroupOpt = this.workGroupOptions.find(o => o.value === workGroupId);
+        const workItemOpt = this.workItemOptions.find(o => o.value === workItemId);
+
+        const pmGroup = this.fb.group({
+          id: [null],
+          lineNo: [this.formArray.length + 1],
+          selected: [true],
+          additional: [true],
+          scheduleDetailId: [null],
+          workGroupId: [workGroupId, Validators.required],
+          workItemId: [workItemId, Validators.required],
+          lastJobDate: [null],
+          lastJobKmRun: [null],
+          dueKm: [null],
+          dueDate: [null],
+          overdueKm: [null],
+          overdueDays: [null],
+          remarks: ['From Driver Complaint'],
+          workGroupName: [workGroupOpt?.label || ''],
+          workItemName: [workItemOpt?.label || ''],
+          everyRunKm: [null],
+          periodDays: [null],
+          mandatory: [false]
+        });
+        this.formArray.push(pmGroup);
+      }
+    });
+
+    // 4. Update line numbers of all items in the work list
+    this.formArray.controls.forEach((ctrl, idx) => {
+      ctrl.get('lineNo')?.setValue(idx + 1);
+    });
+
+    this.cdr.markForCheck();
+  }
 
   // Inline Mechanic Assignment State
   showManageMechanicsDialog = false;

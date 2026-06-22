@@ -41,6 +41,7 @@
               [placeholder]="t('placeholder.selectWorkItem', 'Select Item')" appendTo="body" styleClass="w-full"
               optionLabel="label" optionValue="value" [filter]="true"
               (onFilter)="onWorkItemFilter($event, i)"
+              (onChange)="onWorkItemChange(i)"
               [disabled]="!ctrl.get('workGroupId')?.value"></p-dropdown>
           </td>
           <td class="p-fluid">
