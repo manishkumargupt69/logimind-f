@@ -3959,7 +3959,7 @@ export class MasterFieldConfigService {
                   optionLabel: 'label',
                   optionValue: 'value',
                   responseTransform: (response: any) =>
-                    (response.data?.data?.flatMap((i: any) => i.options || []) || [])
+                    (response.data?.data?.flatMap((i: any) => i.optionDetails || []) || [])
                       .map((o: any) => ({
                         label: o.aliasName || o.value,
                         value: o.value
