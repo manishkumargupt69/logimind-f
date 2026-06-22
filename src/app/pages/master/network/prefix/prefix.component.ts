@@ -5,7 +5,6 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
 import { NetworkService } from '../network.service';
 import { MasterListComponent } from '@/shared/master-list.component';
-import { ItemService } from '@/pages/master/item/item.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { Subject, takeUntil } from 'rxjs';
@@ -25,7 +24,6 @@ export class PrefixComponent implements OnDestroy {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
-  private itemService = inject(ItemService);
   private NetworkService = inject(NetworkService);
   private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
@@ -171,8 +169,8 @@ export class PrefixComponent implements OnDestroy {
       this.NetworkService.getPrefix(this.buildPayload()).subscribe(response => {
         this.rowData = response?.data?.data || [];
         this.totalItems = response?.data?.totalRecords || 0;
-      }); 
-    return;
+      });
+      return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
     this.router.navigate(['master/network/prefix/prefix-form'], {

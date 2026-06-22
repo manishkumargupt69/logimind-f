@@ -1,23 +1,24 @@
-import { Component, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
-import { ItemService } from '../item.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
-import { Subject } from 'rxjs';
+import { Subject, takeUntil } from 'rxjs';
+import { StockTransferService } from '../stock-transfer.service';
 
 @Component({
-  selector: 'app-already-received',
+  selector: 'app-istn-dispatch',
   standalone: true,
   providers: [ConfirmationService],
-  imports: [MasterListComponent, ConfirmDialogModule, CommonModule],
-  templateUrl: './already-received.component.html',
-  styleUrl: './already-received.component.scss'
+  imports: [MasterListComponent, ConfirmDialogModule],
+  templateUrl: './istn-dispatch.component.html',
+  styleUrl: './istn-dispatch.component.scss',
+  encapsulation: ViewEncapsulation.None
 })
-export class AlreadyReceivedComponent {
-  private itemService = inject(ItemService);
+export class IstnDispatchComponent {
+  private stockService = inject(StockTransferService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
 
@@ -31,8 +32,6 @@ export class AlreadyReceivedComponent {
   moduleName = '';
   componentName = '';
   columnDefs = [];
-  showStockForm = false;
-  selectedRow: any = null;
   defaultColDef = {
     resizable: true,
     editable: true,
@@ -52,8 +51,44 @@ export class AlreadyReceivedComponent {
 
   exportFn = (payload: any) => {
     const finalPayload = this.buildPayload(payload);
-    return this.itemService.getStockTransfers(finalPayload);
+    return this.stockService.getStockTransfers(finalPayload);
   };
+
+  buildPayload(extra = {}) {
+    return {
+      page: this.lastPayload.page,
+      limit: this.lastPayload.limit,
+      ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
+      sortBy: this.lastPayload.sortBy || 'createdAt',
+      sortOrder: this.lastPayload.sortOrder || 'desc',
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
+      ...extra,
+      filters: {
+        dispatchDate: { not: null },
+      },
+      include: {
+        fromLocation: {
+          select: { nameCode: true }
+        },
+        toLocation: {
+          select: { nameCode: true }
+        },
+        status: {
+          select: { codeValue: true }
+        },
+        fromStore: { select: { storeName: true } },
+        toStore: { select: { storeName: true } },
+        itemGroup: { select: { nameCode: true } },
+        lines: {
+          include: {
+            stockStatus: { select: { codeValue: true } },
+            item: { select: { nameCode: true } },
+            itemSubGroup: { select: { nameCode: true } }
+          }
+        }
+      }
+    };
+  }
 
   constructor(private route: ActivatedRoute) { }
 
@@ -74,14 +109,9 @@ export class AlreadyReceivedComponent {
     this.setToolbarPermissions();
   }
 
-
   onTablePayload(payload: any) {
     this.lastPayload = { ...this.lastPayload, ...payload };
     this.getData(this.lastPayload);
-    // If selection is part of payload, update selectedRow
-    if (payload.selectedRow) {
-      this.selectedRow = payload.selectedRow;
-    }
   }
 
   setToolbarPermissions() {
@@ -93,44 +123,14 @@ export class AlreadyReceivedComponent {
   }
 
   getData(payload: any) {
-    const apiPayload = this.buildPayload();
-    this.itemService.getStockTransfers(apiPayload).subscribe(response => {
+    this.stockService.getStockTransfers(this.buildPayload()).subscribe((response: any) => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
-  }
-
-  buildPayload(extra = {}) {
-    return {
-      page: this.lastPayload.page,
-      limit: this.lastPayload.limit,
-      ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
-      sortBy: this.lastPayload.sortBy || 'createdAt',
-      sortOrder: this.lastPayload.sortOrder || 'desc',
-      ...extra,
-      filters: { receiveDate:  { not: null } },
-      include: {
-        itemGroup: { select: { nameCode: true } },
-        fromStore: { select: { storeName: true } },
-        toStore: { select: { storeName: true } },
-        fromLocation: { select: { nameCode: true } },
-        toLocation: { select: { nameCode: true } },
-        status: { select: { codeValue: true } },
-        lines: {
-          include: {
-            stockStatus: { select: { codeValue: true } },
-            item: { select: { itemName: true, nameCode: true, serialNumber: true } },
-            itemSubGroup: { select: { nameCode: true } },
-            internalStockSerial: true
-          }
-        }
-      }
-    };
   }
 
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
   }
-
 }

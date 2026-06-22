@@ -9,6 +9,7 @@ import { inject } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { JobSheetFacadeService } from '../../job-sheet-facade.service';
 import type { DropdownOption } from '../../job-sheet.interfaces';
+import { UtilityService } from '@/layout/service/utility.service';
 
 @Component({
   selector: 'app-step2-complaints',
@@ -22,6 +23,7 @@ export class Step2ComplaintsComponent implements OnInit, OnDestroy, OnChanges {
   readonly t = this.translationService.translate.bind(this.translationService);
   private facade = inject(JobSheetFacadeService);
   private cdr = inject(ChangeDetectorRef);
+  private utilityService = inject(UtilityService);
 
   @Input({ required: true }) formArray!: FormArray;
   @Input() workGroupOptions: DropdownOption[] = [];
@@ -99,6 +101,24 @@ export class Step2ComplaintsComponent implements OnInit, OnDestroy, OnChanges {
     const workGroupId = row?.get('workGroupId')?.value;
     if (workGroupId) {
       this.loadWorkItemsForRow(index, workGroupId, search);
+    }
+  }
+
+  onWorkItemChange(index: number): void {
+    const row = this.formArray.at(index);
+    if (!row) return;
+
+    const workItemId = row.get('workItemId')?.value;
+    if (!workItemId) return;
+
+    const isDuplicate = this.formArray.controls.some((ctrl, idx) => {
+      return idx !== index && ctrl.get('workItemId')?.value === workItemId;
+    });
+
+    if (isDuplicate) {
+      this.utilityService.showWarn(this.t('errorMessages.duplicateWorkItem', 'This work item is already selected.'));
+      row.get('workItemId')?.setValue(null);
+      this.cdr.markForCheck();
     }
   }
 }

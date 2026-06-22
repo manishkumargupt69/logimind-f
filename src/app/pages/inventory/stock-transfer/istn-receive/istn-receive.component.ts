@@ -1,37 +1,33 @@
 import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
-import { ItemService } from '../item.service';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
-import { MasterService } from '../../master.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
-import { Subject, takeUntil } from 'rxjs';
+import { Subject } from 'rxjs';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { StockTransferService } from '../stock-transfer.service';
 
 @Component({
-  selector: 'app-pending-dispatch',
+  selector: 'app-istn-receive',
   standalone: true,
   providers: [ConfirmationService],
-  imports: [MasterListComponent, ConfirmDialogModule, CommonModule],
-  templateUrl: './pending-dispatch.component.html',
-  styleUrl: './pending-dispatch.component.scss'
+  imports: [MasterListComponent, ConfirmDialogModule],
+  templateUrl: './istn-receive.component.html',
+  styleUrl: './istn-receive.component.scss',
+  encapsulation: ViewEncapsulation.None
 })
-export class PendingDispatchComponent {
+export class IstnReceiveComponent implements OnDestroy {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
-  private itemService = inject(ItemService);
-  private formEvents = inject(MasterFormEventsService);
-  private configService = inject(MasterFieldConfigService);
-  private masterService = inject(MasterService);
+  private stockService = inject(StockTransferService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
-  private commonfunctionservice = inject(CommonFunctionService)
+  private commonFunctionService = inject(CommonFunctionService);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -45,7 +41,7 @@ export class PendingDispatchComponent {
   columnDefs = [];
   showStockForm = false;
   selectedRow: any = null;
-  formMode: 'dispatch' = 'dispatch';
+  formMode: 'receive' = 'receive';
   defaultColDef = {
     resizable: true,
     editable: true,
@@ -65,7 +61,7 @@ export class PendingDispatchComponent {
 
   exportFn = (payload: any) => {
     const finalPayload = this.buildPayload(payload);
-    return this.itemService.getStockTransfers(finalPayload);
+    return this.stockService.getStockTransfers(finalPayload);
   };
 
   constructor(private route: ActivatedRoute) { }
@@ -107,7 +103,7 @@ export class PendingDispatchComponent {
 
   getData(payload: any) {
     const apiPayload = this.buildPayload();
-    this.itemService.getStockTransfers(apiPayload).subscribe(response => {
+    this.stockService.getStockTransfers(apiPayload).subscribe((response: any) => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
@@ -121,7 +117,7 @@ export class PendingDispatchComponent {
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
       ...extra,
-      filters: { dispatchDate: null },
+      filters: { receiveDate: null, dispatchDate: { not: null } },
       include: {
         itemGroup: { select: { nameCode: true } },
         fromStore: { select: { storeName: true } },
@@ -141,7 +137,7 @@ export class PendingDispatchComponent {
     };
   }
 
-  async onDispatch(row: any) {
+  async onReceive(row: any) {
     let dataRow = row;
     if (!dataRow) {
       dataRow = this.selectedRow;
@@ -150,25 +146,19 @@ export class PendingDispatchComponent {
       return;
     }
     const selected = Array.isArray(dataRow) ? dataRow[0] : dataRow;
-    if (selected?.status?.codeValue !== 'Submitted') {
-      this.utilityService.showWarn('Dispatch is allowed for Submitted status.');
-      return;
-    }
-    this.router.navigate(['/master/item/stock-transfer/stock-transfer-form'], {
+    this.router.navigate(['/inventory/stock-transfer/generate-stn/generate-stn-form'], {
       state: {
         info: {
           master: 'stock transfer',
           initialValue: selected,
           returnUrl: this.router.url,
-          mode: 'dispatch'
+          mode: 'receive'
         }
       }
     });
   }
-
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
   }
-
 }
