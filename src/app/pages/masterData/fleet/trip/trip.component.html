@@ -669,6 +669,7 @@
                             [labelField]="'roleName'"
                             [disabled]="readOnly"
                             [value]="row.get('roleId')?.value"
+                            [appendToBody]="true"
                             placeholder="Select Role"
                             (valueChange)="row.get('roleId')?.setValue($event); onHandlerRowRoleChange({ value: $event }, i)">
                           </app-lazy-dropdown>
@@ -791,6 +792,7 @@
                             [labelField]="'roleName'"
                             [disabled]="readOnly"
                             [value]="row.get('roleId')?.value"
+                            [appendToBody]="true"
                             placeholder="Select Role"
                             (valueChange)="row.get('roleId')?.setValue($event)">
                           </app-lazy-dropdown>
@@ -1052,6 +1054,7 @@
                             [labelField]="'nameCode'"
                             [disabled]="readOnly"
                             [value]="row.get('equipmentId')?.value"
+                            [appendToBody]="true"
                             placeholder="Select Equipment"
                             (valueChange)="row.get('equipmentId')?.setValue($event); onEquipmentChange({ value: $event }, i)">
                           </app-lazy-dropdown>
@@ -2069,6 +2072,7 @@
                 [optionValue]="'id'"
                 [labelField]="'nameCode'"
                 [value]="det.get('handlerId')?.value"
+                [appendToBody]="true"
                 placeholder="{{ t('placeholder.selectHandler', 'Select Handler') }}"
                 (valueChange)="det.get('handlerId')?.setValue($event); onHandlerDetailChange({ value: $event }, di)">
               </app-lazy-dropdown>
@@ -2193,6 +2197,7 @@
                   [optionValue]="'serialNumber'"
                   [labelField]="'serialNumber'"
                   [value]="det.get('serialId')?.value"
+                  [appendToBody]="true"
                   placeholder="{{ t('placeholder.selectSerialNo', 'Select Serial No.') }}"
                   (valueChange)="det.get('serialId')?.setValue($event); onEquipmentDetailSerialChange({ value: $event }, di)">
                 </app-lazy-dropdown>

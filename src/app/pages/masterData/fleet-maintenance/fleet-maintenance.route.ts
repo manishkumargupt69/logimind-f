@@ -1,0 +1,54 @@
+import { Routes } from "@angular/router";
+import { FormAccessGuard } from "@/shared/guards/form-access.guard";
+
+export const FLEET_MAINTENANCE_ROUTES: Routes = [
+    {
+        path: 'mechanic',
+        data: { breadcrumb: 'MECHANIC' },
+        loadComponent: () => import('./mechanic/mechanic.component').then((m) => m.MechanicComponent)
+    },
+    {
+        path: 'mechanic-form',
+        data: { breadcrumb: 'Mechanic Form' },
+        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
+        canActivate: [FormAccessGuard]
+    },
+    {
+        path: 'work-item-skill-mapping',
+        data: { breadcrumb: 'work item & skills mapping' },
+        loadComponent: () => import('./maintenace-work-item/maintenace-work-item.component').then((m) => m.MaintenaceWorkItemComponent)
+    },
+    {
+        path: 'work-item-skill-mapping-form',
+        data: { breadcrumb: 'form' },
+        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
+        canActivate: [FormAccessGuard]
+    },
+    {
+        path: 'preventive-schedule',
+        data: { breadcrumb: 'Preventive Schedule' },
+        loadComponent: () => import('./preventive-schedule/preventive-schedule.component').then((m) => m.PreventiveScheduleComponent)
+    },
+    {
+        path: 'preventive-schedule-form',
+        data: { breadcrumb: 'Preventive Schedule Form' },
+        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
+        canActivate: [FormAccessGuard]
+    },
+    {
+        path: 'item-work-group',
+        data: { breadcrumb: 'Item Work Group' },
+        loadComponent: () => import('./item-work-group/item-work-group.component').then((m) => m.ItemWorkGroupComponent)
+    },
+    {
+        path: 'item-work-group-form',
+        data: { breadcrumb: 'Item Work Group Form' },
+        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
+        // canActivate: [FormAccessGuard]
+    },
+    {
+        path: 'sub-item-work-group-form',
+        data: { breadcrumb: 'Sub Item Work Group Form' },
+        loadComponent: () => import('./item-work-group/sub-item-work-group-form/sub-item-work-group-form.component').then((m) => m.SubItemWorkGroupFormComponent)
+    }
+];
