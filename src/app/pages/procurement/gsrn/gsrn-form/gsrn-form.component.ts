@@ -23,7 +23,6 @@ import { ProcurementService } from '../../procurement.service';
 import { environment } from 'src/environment/environment';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { NetworkService } from '@/pages/master/network/network.service';
-import { ItemService } from '@/pages/master/item/item.service';
 import { Router } from '@angular/router';
 import { UtilityService } from '@/layout/service/utility.service';
 import { SerialNoDialogComponent } from '@/shared/components/serial-no-dialog/serialNo-dialog.component';
@@ -240,8 +239,7 @@ export class GsrnFormComponent {
     private accountService: AccountService,
     private inventoryService: InventoryService,
     private quickService: GlobalService,
-    private networkService: NetworkService,
-    private itemService: ItemService,
+    private networkService: NetworkService
   ) {
     this.gsrnForm = this.fb.group({});
     this.gsrnDetailsInputForm = this.fb.group({
@@ -368,7 +366,7 @@ export class GsrnFormComponent {
     if (itemSubGroupId) {
       params.filters = { itemSubGroupId };
     }
-    this.itemService.getItem(params).subscribe((res: any) => {
+    this.inventoryService.getItem(params).subscribe((res: any) => {
       this.itemOptions = (res?.data?.data || []).map((item: any) => ({
         label: item.nameCode,
         value: item.id,
