@@ -2,39 +2,7 @@ import { Routes } from "@angular/router";
 import { FormAccessGuard } from '@/shared/guards/form-access.guard';
 
 export const ITEM_ROUTES: Routes = [
-    {
-        path: 'item',
-        data: { breadcrumb: 'Item Master' },
-        loadComponent: () => import('./item/item.component').then((m) => m.ItemsComponent)
-    },
-    {
-        path: 'item/item-form',
-        data: { breadcrumb: 'Item Master Form' },
-        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
-        canActivate: [FormAccessGuard]
-    },
-    {
-        path: 'article',
-        data: { breadcrumb: 'Customer Article Master' },
-        loadComponent: () => import('./article/article.component').then((m) => m.ArticleComponent)
-    },
-    {
-        path: 'article/article-form',
-        data: { breadcrumb: 'Customer Article Master Form' },
-        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
-        canActivate: [FormAccessGuard]
-    },
-    {
-        path: 'oem',
-        data: { breadcrumb: 'Oem' },
-        loadComponent: () => import('./oem/oem.component').then((m) => m.OemComponent)
-    },
-    {
-        path: 'oem/oem-form',
-        data: { breadcrumb: 'Oem Form' },
-        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
-        canActivate: [FormAccessGuard]
-    },
+
     {
         path: 'stock-transfer',
         data: { breadcrumb: 'Stock Transfer' },
@@ -73,33 +41,6 @@ export const ITEM_ROUTES: Routes = [
         canActivate: [FormAccessGuard]
     },
     {
-        path: 'inventory-transaction',
-        data: { breadcrumb: ' Inventory Transaction' },
-        loadComponent: () => import('./inventory-transaction/inventory-transaction.component').then((m) => m.InventoryTransactionComponent)
-    },
-    {
-        path: 'onhand-inventory',
-        data: { breadcrumb: ' On Hand Inventory Details' },
-        loadComponent: () => import('./on-hand/on-hand.component').then((m) => m.OnHandComponent)
-    },
-    {
-        path: 'onhand/onhand-form',
-        data: { breadcrumb: 'onHand Form' },
-        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
-        canActivate: [FormAccessGuard]
-    },
-    {
-        path: 'hsncode',
-        data: { breadcrumb: 'HSN Code' },
-        loadComponent: () => import('./hsncode/hsncode.component').then((m) => m.HSNCodeComponent)
-    },
-    {
-        path: 'hsncode/hsncode-form',
-        data: { breadcrumb: 'HSN Code Form' },
-        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
-        canActivate: [FormAccessGuard]
-    },
-    {
         path: 'pending-dispatch',
         data: { breadcrumb: 'Pending Dispatch' },
         loadComponent: () => import('./pending-dispatch/pending-dispatch.component').then((m) => m.PendingDispatchComponent)
@@ -108,15 +49,5 @@ export const ITEM_ROUTES: Routes = [
         path: 'already-received',
         data: { breadcrumb: 'Already Received' },
         loadComponent: () => import('./already-received/already-received.component').then((m) => m.AlreadyReceivedComponent)
-    },
-    {
-        path: 'onHandInventoryDayWise',
-        data: { breadcrumb: 'OnHand Inventory Day Wise' },
-        loadComponent: () => import('./on-hand-inventory-day-wise/on-hand-inventory-day-wise.component').then((m) => m.OnHandInventoryDayWiseComponent)
-    },
-    {
-        path: 'fixed-asset',
-        data: { breadcrumb: 'Fixed Asset' },
-        loadComponent: () => import('./fixed-asset/fixed-asset.component').then((m) => m.FixedAssetComponent)
     }
 ];

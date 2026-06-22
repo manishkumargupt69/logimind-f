@@ -14,11 +14,6 @@ export const INVENTORY_ROUTES: Routes = [
     canActivate: [FormAccessGuard]
   },
   {
-    path: 'item',
-    data: { breadcrumb: 'Item' },
-    loadComponent: () => import('./item/item.component').then(m => m.ItemComponent)
-  },
-  {
     path: 'item-group',
     data: { breadcrumb: 'Item Group/Sub Group' },
     loadComponent: () => import('./item-group/item-group.component').then((m) => m.ItemGroupComponent)
@@ -34,11 +29,6 @@ export const INVENTORY_ROUTES: Routes = [
     loadComponent: () => import('./item-group/item-sub-group-form/item-sub-group-form.component').then((m) => m.ItemSubGroupFormComponent)
   },
   {
-    path: 'oem',
-    data: { breadcrumb: 'OEM' },
-    loadComponent: () => import('./oem/oem.component').then(m => m.OemComponent)
-  },
-  {
     path: 'store',
     data: { breadcrumb: 'Store Master' },
     loadComponent: () => import('./store/store.component').then(m => m.StoreComponent)
@@ -48,5 +38,70 @@ export const INVENTORY_ROUTES: Routes = [
     data: { breadcrumb: 'Store Master Form' },
     loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
     canActivate: [FormAccessGuard]
-  }
+  },
+  {
+    path: 'item',
+    data: { breadcrumb: 'Item Master' },
+    loadComponent: () => import('./item/item.component').then((m) => m.ItemComponent)
+  },
+  {
+    path: 'item/item-form',
+    data: { breadcrumb: 'Item Master Form' },
+    loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
+    canActivate: [FormAccessGuard]
+  },
+  {
+    path: 'article',
+    data: { breadcrumb: 'Customer Article Master' },
+    loadComponent: () => import('./article/article.component').then((m) => m.ArticleComponent)
+  },
+  {
+    path: 'article/article-form',
+    data: { breadcrumb: 'Customer Article Master Form' },
+    loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
+    canActivate: [FormAccessGuard]
+  },
+  {
+    path: 'oem',
+    data: { breadcrumb: 'Oem' },
+    loadComponent: () => import('./oem/oem.component').then((m) => m.OemComponent)
+  },
+  {
+    path: 'oem/oem-form',
+    data: { breadcrumb: 'Oem Form' },
+    loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
+    canActivate: [FormAccessGuard]
+  },
+  {
+    path: 'onHandInventoryDayWise',
+    data: { breadcrumb: 'OnHand Inventory Day Wise' },
+    loadComponent: () => import('./on-hand-inventory-day-wise/on-hand-inventory-day-wise.component').then((m) => m.OnHandInventoryDayWiseComponent)
+  },
+  {
+    path: 'inventory-transaction',
+    data: { breadcrumb: ' Inventory Transaction' },
+    loadComponent: () => import('./inventory-transaction/inventory-transaction.component').then((m) => m.InventoryTransactionComponent)
+  },
+  {
+    path: 'onhand',
+    data: { breadcrumb: 'On Hand Inventory Details' },
+    loadComponent: () => import('./on-hand/on-hand.component').then((m) => m.OnHandComponent)
+  },
+  {
+    path: 'onhand/onhand-form',
+    data: { breadcrumb: 'On Hand Inventory Details Form' },
+    loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
+    canActivate: [FormAccessGuard]
+  },
+  {
+    path: 'hsncode',
+    data: { breadcrumb: 'HSN Code' },
+    loadComponent: () => import('./hsncode/hsncode.component').then((m) => m.HSNCodeComponent)
+  },
+  {
+    path: 'hsncode/hsncode-form',
+    data: { breadcrumb: 'HSN Code Form' },
+    loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
+    canActivate: [FormAccessGuard]
+  },
 ];

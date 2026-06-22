@@ -11,9 +11,9 @@ import { CheckboxModule } from 'primeng/checkbox';
 import { TabViewModule } from 'primeng/tabview';
 import { ConfigService } from '../../config.service';
 import { MasterDataService } from '@/pages/booking-request/services/master-data.service';
-import { ItemService } from '@/pages/master/item/item.service';
 import { GlobalService } from '@/pages/masterData/global/global.service';
 import { OperationService } from '@/pages/masterData/operation/operation.service';
+import { InventoryService } from '@/pages/masterData/inventory/inventory.service';
 @Component({
   selector: 'app-form',
   standalone: true,
@@ -120,7 +120,7 @@ export class FormComponent implements OnInit {
   private configService = inject(ConfigService);
   private masterDataService = inject(MasterDataService);
   private operationService = inject(OperationService);
-  private itemService = inject(ItemService);
+  private inventoryService = inject(InventoryService);
   private globalService = inject(GlobalService);
   // Toggle between list and tabs view
   toggleViewMode() {
@@ -514,7 +514,7 @@ export class FormComponent implements OnInit {
     if (payload.filter) {
       delete payload.filter;
     }
-    this.itemService.getItem(payload)
+    this.inventoryService.getItem(payload)
       .subscribe((response: any) => {
         this.equipmentOptions = (response?.data?.data || []).map((item: any) => ({
           label: item.nameCode,
@@ -607,7 +607,7 @@ export class FormComponent implements OnInit {
     if (payload.filter) {
       delete payload.filter;
     }
-    this.itemService.getArticle(payload)
+    this.inventoryService.getArticle(payload)
       .subscribe((response: any) => {
         this.articleOptions = (response?.data?.data || []).map((item: any) => ({
           label: item.nameCode,
@@ -642,7 +642,7 @@ export class FormComponent implements OnInit {
     if (payload.filter) {
       delete payload.filter;
     }
-    this.itemService.getItem(payload)
+    this.inventoryService.getItem(payload)
       .subscribe((response: any) => {
         this.itemOptions = (response?.data?.data || []).map((item: any) => ({
           label: item.nameCode,
