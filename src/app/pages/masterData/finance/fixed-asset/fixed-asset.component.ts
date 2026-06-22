@@ -32,7 +32,7 @@ import { FinanceService } from '../finance.service';
   styleUrl: './fixed-asset.component.scss'
 })
 export class FixedAssetComponent implements OnDestroy {
-  private itemService = inject(FinanceService);
+  private financeService = inject(FinanceService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
   private fb = inject(FormBuilder);
@@ -80,7 +80,7 @@ export class FixedAssetComponent implements OnDestroy {
 
   exportFn = (payload: any) => {
     const finalPayload = this.buildPayload(payload);
-    return this.itemService.getFixedAssetList(finalPayload);
+    return this.financeService.getFixedAssetList(finalPayload);
   };
 
   constructor(private route: ActivatedRoute) {
@@ -133,7 +133,7 @@ export class FixedAssetComponent implements OnDestroy {
   }
 
   getData(payload: any) {
-    this.itemService.getFixedAssetList(this.buildPayload()).subscribe(response => {
+    this.financeService.getFixedAssetList(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
@@ -193,7 +193,7 @@ export class FixedAssetComponent implements OnDestroy {
       employeeId: formValue.assignedToEmployeeId
     };
 
-    this.itemService.assignFAR(this.selectedAsset.id, payload).subscribe({
+    this.financeService.assignFAR(this.selectedAsset.id, payload).subscribe({
       next: (response: any) => {
         this.utilityService.showSuccess(response?.data?.message || response?.message);
         this.closeAssignDialog();

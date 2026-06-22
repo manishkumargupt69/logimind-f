@@ -168,6 +168,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "noTripAdvanceWarning": "Trip doesn't exist for this vehicle. Advance can't be given.",
         "jobSheetApproval": "Job Sheet Approval",
         "issueMaterial": "Issue Material",
+        "returnMaterial": "Return Material",
         "emptyTrip": "Empty Trip",
         "cancelTrip": "Cancel Trip",
         "startTrip": "Start Trip",
@@ -204,7 +205,10 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "review": "Review",
         "vehicleDriver": "Vehicle / Driver",
         "handlers": "Handlers",
-        "equipment": "Equipment"
+        "equipment": "Equipment",
+        "materialPending": "Material Pending",
+        "materialComplete": "Material Complete",
+        "materialReturn": "Material Return"
     },
     "buttons": {
         "addRow": "Add Row",
@@ -279,6 +283,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "addMaterial": "Add Material",
         "editMaterial": "Edit Material",
         "issueMaterial": "Issue Material",
+        "returnMaterial": "Return Material",
         "addHandler": "Add Handler",
         "addEquipment": "Add Equipment",
         "confirmBidSelection": "Confirm Selection",
@@ -691,6 +696,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "issuedQty": "Issued Qty",
         "issueQty": "Issue Qty",
         "pendingQty": "Pending Qty",
+        "returnedQty": "Returned Qty",
+        "toBeReturnedQty": "To Be Returned Qty",
+        "consumedQty": "Consumed Qty",
         "issueHistory": "Issue History",
         "viewHistory": "View",
         "issueHistoryFor": "Issue History",
@@ -1528,7 +1536,6 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "userCardKitId": "User Card Kit ID",
         "vehicleDriverAssignment": "Vehicle & Driver Assignment",
         "jobSheetNumber": "Job Sheet Number",
-        "consumedQty": "Consumed Quantity",
         "mechanic": "Mechanic"
     },
     "errorMessages": {
