@@ -22,7 +22,6 @@ import { Step2ComplaintsComponent } from './steps/step2-complaints/step2-complai
 import { Step3OrmComponent } from './steps/step3-orm/step3-orm.component';
 import { Step4PreventiveComponent } from './steps/step4-preventive/step4-preventive.component';
 import { Step6MaterialComponent } from './steps/step6-material/step6-material.component';
-import { Step7WorkExecutionComponent } from './steps/step7-work-execution/step7-work-execution.component';
 import { Step8ReviewComponent } from './steps/step8-review/step8-review.component';
 
 import type {
@@ -45,7 +44,6 @@ import type {
     Step3OrmComponent,
     Step4PreventiveComponent,
     Step6MaterialComponent,
-    Step7WorkExecutionComponent,
     Step8ReviewComponent,
   ],
   providers: [JobSheetFormStore],
@@ -139,8 +137,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     { index: 3, label: 'On-Road Maintenance', key: 'step_orm', icon: 'pi pi-exclamation-triangle' },
     { index: 4, label: 'Work List', key: 'step_preventive', icon: 'pi pi-shield' },
     { index: 5, label: 'Material Requirements', key: 'step_material', icon: 'pi pi-box' },
-    { index: 6, label: 'Work Execution', key: 'step_work', icon: 'pi pi-wrench' },
-    { index: 7, label: 'Review & Submit', key: 'step_review', icon: 'pi pi-check-circle' }
+    { index: 6, label: 'Review & Submit', key: 'step_review', icon: 'pi pi-check-circle' }
   ];
 
   private navInfo: any = null;
@@ -487,7 +484,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     this.store.materialForm.reset({
       itemGroupId: null, itemSubGroupId: null, itemCode: null,
       itemName: '', make: '', model: '', availableQty: 0,
-      requiredQty: 1, issuedQty: 0, pendingQty: 0,
+      requiredQty: 1, issuedQty: 0, consumedQty: 0, pendingQty: 0,
       uomId: null, uomName: '', remarks: '', approvalStatus: 'DRAFT'
     });
     this.materialItemSubGroupOptions = [];
@@ -513,6 +510,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       requiredQty: ctrl.get('requiredQty')?.value,
       approvedQty: ctrl.get('approvedQty')?.value,
       issuedQty: ctrl.get('issuedQty')?.value,
+      consumedQty: ctrl.get('consumedQty')?.value,
       pendingQty: ctrl.get('pendingQty')?.value,
       uomId: ctrl.get('uomId')?.value,
       uomName: ctrl.get('uomName')?.value,
@@ -668,11 +666,12 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       itemName: itemOpt?.label || '',
       make: formVal.make || '',
       model: formVal.model || '',
-      availableQty: formVal.availableQty ?? 0,
+      availableQty: formVal.availableQty ?? null,
       requiredQty: formVal.requiredQty,
-      approvedQty: formVal.approvedQty ?? 0,
-      issuedQty: formVal.issuedQty ?? 0,
-      pendingQty: formVal.pendingQty ?? 0,
+      approvedQty: formVal.approvedQty ?? null,
+      issuedQty: formVal.issuedQty ?? null,
+      consumedQty: formVal.consumedQty ?? null,
+      pendingQty: formVal.pendingQty ?? null,
       uomId: formVal.uomId,
       uomName: formVal.uomName || uomOpt?.label || formVal.uomId || '',
       remarks: formVal.remarks || '',
@@ -721,11 +720,12 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       itemName: [itemNameVal],
       make: [{ value: makeVal, disabled: true }],
       model: [{ value: modelVal, disabled: true }],
-      availableQty: [{ value: item?.availableQty ?? item?.stockQty ?? 0, disabled: true }],
-      requiredQty: [item?.requiredQty ?? 0, [Validators.required, Validators.min(1)]],
-      approvedQty: [{ value: item?.approvedQty ?? 0, disabled: true }],
-      issuedQty: [{ value: item?.issuedQty ?? 0, disabled: true }],
-      pendingQty: [{ value: item?.pendingQty ?? 0, disabled: true }],
+      availableQty: [{ value: item?.availableQty ?? item?.stockQty ?? null, disabled: true }],
+      requiredQty: [item?.requiredQty ?? null, [Validators.required, Validators.min(1)]],
+      approvedQty: [{ value: item?.approvedQty ?? null, disabled: true }],
+      issuedQty: [{ value: item?.issuedQty ?? null, disabled: true }],
+      consumedQty: [{ value: item?.consumedQty ?? null, disabled: true }],
+      pendingQty: [{ value: item?.pendingQty ?? null, disabled: true }],
       uomId: [item?.uomId || null],
       uomName: [resolvedUomName],
       remarks: [item?.remarks || ''],
@@ -1703,7 +1703,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     }
   }
 
-  onSubmit(): void {
+  onSubmit(isSubmit = false): void {
     if (!this.store.isFormValidUpToCurrentStep()) {
       if (!this.store.validateStep1()) { this.navigateToStep(1); return; }
       if (!this.store.validateStep2()) { this.navigateToStep(2); return; }
@@ -1721,6 +1721,23 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
     const step = this.store.currentStep();
     const nav = () => this.router.navigate([this.returnUrl?.split('?')?.[0]]);
+
+    if (isSubmit) {
+      if (this.store.jobSheetId()) {
+        this.facade.updateJobSheet(this.store.jobSheetId()!, { submit: true }).subscribe({
+          next: () => {
+            this.utilityService.showSuccess(this.t('info.jobSheetSubmitted', 'Job Sheet submitted successfully'));
+            nav();
+          },
+          error: (err) => {
+            this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToSubmitJobSheet', 'Failed to submit Job Sheet'));
+          }
+        });
+      } else {
+        this.utilityService.showError(this.t('errorMessages.jobSheetNotFound', 'Job Sheet ID not found.'));
+      }
+      return;
+    }
 
     if (step === 1) this.saveStep1(() => { showSavedMessage(); nav(); });
     else if (step === 2) this.saveStep2(() => { showSavedMessage(); nav(); });
