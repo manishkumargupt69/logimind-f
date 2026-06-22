@@ -5,34 +5,28 @@ import { UtilityService } from '../../../../../app/layout/service/utility.servic
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
-import { ItemService } from '../item.service';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
-import { MasterService } from '../../master.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { Subject, takeUntil } from 'rxjs';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { StockTransferService } from '../stock-transfer.service';
 
 @Component({
-  selector: 'app-stock-transfer',
+  selector: 'app-pending-dispatch',
   standalone: true,
   providers: [ConfirmationService],
   imports: [MasterListComponent, ConfirmDialogModule, CommonModule],
-  templateUrl: './stock-transfer.component.html',
-  styleUrl: './stock-transfer.component.scss',
-  encapsulation: ViewEncapsulation.None
+  templateUrl: './pending-dispatch.component.html',
+  styleUrl: './pending-dispatch.component.scss'
 })
-export class StockTransferComponent implements OnDestroy {
+export class PendingDispatchComponent {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
-  private itemService = inject(ItemService);
-  private formEvents = inject(MasterFormEventsService);
-  private configService = inject(MasterFieldConfigService);
-  private masterService = inject(MasterService);
+  private stockService = inject(StockTransferService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
-  private commonfunctionservice = inject(CommonFunctionService)
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -46,7 +40,7 @@ export class StockTransferComponent implements OnDestroy {
   columnDefs = [];
   showStockForm = false;
   selectedRow: any = null;
-  formMode: 'add' | 'edit' | 'dispatch' | 'receive' = 'add';
+  formMode: 'dispatch' = 'dispatch';
   defaultColDef = {
     resizable: true,
     editable: true,
@@ -66,7 +60,7 @@ export class StockTransferComponent implements OnDestroy {
 
   exportFn = (payload: any) => {
     const finalPayload = this.buildPayload(payload);
-    return this.itemService.getStockTransfers(finalPayload);
+    return this.stockService.getStockTransfers(finalPayload);
   };
 
   constructor(private route: ActivatedRoute) { }
@@ -108,7 +102,7 @@ export class StockTransferComponent implements OnDestroy {
 
   getData(payload: any) {
     const apiPayload = this.buildPayload();
-    this.itemService.getStockTransfers(apiPayload).subscribe(response => {
+    this.stockService.getStockTransfers(apiPayload).subscribe((response: any) => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
@@ -122,18 +116,19 @@ export class StockTransferComponent implements OnDestroy {
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
       ...extra,
+      filters: { dispatchDate: null },
       include: {
         itemGroup: { select: { nameCode: true } },
         fromStore: { select: { storeName: true } },
         toStore: { select: { storeName: true } },
-        fromLocation: { select: { branchName: true } },
-        toLocation: { select: { branchName: true } },
+        fromLocation: { select: { nameCode: true } },
+        toLocation: { select: { nameCode: true } },
         status: { select: { codeValue: true } },
         lines: {
           include: {
             stockStatus: { select: { codeValue: true } },
             item: { select: { itemName: true, nameCode: true, serialNumber: true } },
-            itemSubGroup: { select: { nameCode: true }},
+            itemSubGroup: { select: { nameCode: true } },
             internalStockSerial: true
           }
         }
@@ -141,79 +136,26 @@ export class StockTransferComponent implements OnDestroy {
     };
   }
 
-  confirmDelete(ids: string[] | string) {
-    const idArray = Array.isArray(ids) ? ids : [ids];
-
-    if (idArray.length === 0) {
-      this.utilityService.showWarn('Please select at least one row to delete.');
+  async onDispatch(row: any) {
+    let dataRow = row;
+    if (!dataRow) {
+      dataRow = this.selectedRow;
+    }
+    if (!dataRow) {
       return;
     }
-
-    this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} stock transfer(s)?`,
-      header: 'Delete Confirmation',
-      icon: 'pi pi-exclamation-triangle',
-      accept: () => {
-        this.itemService.deleteStockTransfers(idArray).subscribe({
-          next: () => {
-            this.getData(this.lastPayload);
-          }
-        });
-      }
-    });
-  }
-
-  async addData() {
-    this.router.navigate(['/master/item/stock-transfer/stock-transfer-form'], {
-      state: {
-        info: {
-          master: 'stock transfer',
-          initialValue: {},
-          returnUrl: this.router.url
-        }
-      }
-    });
-  }
-  viewData(row: any) {
-    if (!row) {
-      this.itemService.getStockTransfers(this.buildPayload()).subscribe(response => {
-        this.rowData = response?.data?.data || [];
-        this.totalItems = response?.data?.totalRecords || 0;
-      });
+    const selected = Array.isArray(dataRow) ? dataRow[0] : dataRow;
+    if (selected?.status?.codeValue !== 'Submitted') {
+      this.utilityService.showWarn('Dispatch is allowed for Submitted status.');
       return;
     }
-    const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/master/item/stock-transfer/stock-transfer-form'], {
+    this.router.navigate(['/inventory/stock-transfer/generate-stn/generate-stn-form'], {
       state: {
         info: {
           master: 'stock transfer',
           initialValue: selected,
           returnUrl: this.router.url,
-          viewOnly: true
-        }
-      }
-    });
-  }
-  async editData(row: any) {
-    if (!row) {
-      this.utilityService.showWarn('Please select a row to edit.');
-      return;
-    }
-    const selected = Array.isArray(row) ? row[0] : row;
-    if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
-      this.utilityService.showWarn('You are not allowed to edit this record.');
-      return;
-    }
-    if (selected && selected.submit === true) {
-      this.utilityService.showWarn("You can't edit this form because it has already been submitted.");
-      return;
-    }
-    this.router.navigate(['/master/item/stock-transfer/stock-transfer-form'], {
-      state: {
-        info: {
-          master: 'stock transfer',
-          initialValue: selected,
-          returnUrl: this.router.url
+          mode: 'dispatch'
         }
       }
     });
@@ -223,4 +165,5 @@ export class StockTransferComponent implements OnDestroy {
     this.destroy$.next();
     this.destroy$.complete();
   }
+
 }
