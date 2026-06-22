@@ -3749,7 +3749,7 @@ export class MasterFieldConfigService {
                       "description": true,
                       "type": { select: { codeType: true, id: true } },
                       "options": true,
-
+                      "optionDetails": true
                     },
                     sortBy: 'options',
                     sortOrder: 'asc'
