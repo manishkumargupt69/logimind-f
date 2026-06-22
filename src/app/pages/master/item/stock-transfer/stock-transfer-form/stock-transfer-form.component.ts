@@ -263,7 +263,7 @@ export class StockTransferFormComponent implements OnInit {
                             itemId: itemId,
                         }
                     };
-                    this.itemService.getOnHandInventoryList(payload).subscribe((res: any) => {
+                    this.inventoryService.getOnHandInventoryList(payload).subscribe((res: any) => {
                         const qty = res?.data?.data?.[0]?.stockQty ?? 0;
                         row.patchValue({ availableQty: qty });
                     });
@@ -293,7 +293,7 @@ export class StockTransferFormComponent implements OnInit {
             }
         };
 
-        this.itemService.getOnHandInventoryList(payload).subscribe((res: any) => {
+        this.inventoryService.getOnHandInventoryList(payload).subscribe((res: any) => {
             const qty = res?.data?.data?.[0]?.stockQty ?? 0;
             this.stockTransferDetailsForm.patchValue({ availableQty: qty });
         });
@@ -408,7 +408,7 @@ export class StockTransferFormComponent implements OnInit {
         if (itemSubGroupId) {
             params.filters = { itemSubGroupId };
         }
-        this.itemService.getItem(params).subscribe((res: any) => {
+        this.inventoryService.getItem(params).subscribe((res: any) => {
             this.itemOptions = (res?.data?.data || []).map((item: any) => ({
                 label: item.nameCode,
                 value: item.id,
