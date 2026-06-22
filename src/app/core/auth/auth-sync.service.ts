@@ -6,10 +6,16 @@ import { CoreAuthService } from './auth.service';
 import { AuthSyncEvent, AuthTokens, LoginInfo } from './auth.models';
 import { filter, take } from 'rxjs/operators';
 import { NavigationEnd } from '@angular/router';
+import { TranslationService } from '@/core/i18n/translation.service';
+import { environment } from 'src/environment/environment';
+import { LOGOUT_ENDPOINTS } from '@/apiEndPoint';
 
 const CHANNEL_NAME = 'tms.auth.sync.v1';
 const IDLE_HEARTBEAT_KEY = 'tms.auth.idle.heartbeat';
 const DEFAULT_IDLE_TIMEOUT_MS = 30 * 60 * 1000;
+
+/** Routes that are fully public and must never receive auth sync logic. */
+const PUBLIC_ROUTE_PREFIXES = ['/public-form'];
 
 function nowEpochMs(): number {
   return Date.now();
@@ -28,8 +34,10 @@ export class AuthSyncService {
   private readonly zone = inject(NgZone);
   private readonly router = inject(Router);
   private readonly auth = inject(CoreAuthService);
+  private readonly translationService = inject(TranslationService);
 
   private channel: BroadcastChannel | null = null;
+  private sseSource: EventSource | null = null;
   private readonly tabId = this.resolveTabId();
   private lastHandledEventId: string | null = null;
   private idleTimer: ReturnType<typeof setTimeout> | null = null;
@@ -50,10 +58,22 @@ export class AuthSyncService {
     this.started = true;
     if (!isPlatformBrowser(this.platformId)) return;
 
+    // CRITICAL: completely skip auth sync for public form routes.
+    // Public forms are standalone, independent flows and must never interact
+    // with the authenticated application's auth state.
+    if (this.isPublicRoute(window.location.pathname)) return;
+
+    // BroadcastChannel and SSE both work on plain HTTP — no secure context required.
+    // The only HTTP risk is mixed content: if the frontend is ever served over HTTPS
+    // while the backend SSE endpoint is HTTP, the browser will block the SSE request.
+    // In that case, BroadcastChannel still handles cross-tab sync without any issues.
     if (!window.isSecureContext) {
       this.warnOnce(
-        'secure-context',
-        'Auth sync: window.isSecureContext=false. Some browsers restrict BroadcastChannel on non-HTTPS origins; storage-event fallback requires same-origin tabs.'
+        'non-secure-context',
+        'Auth sync: running on a non-secure (HTTP) origin. ' +
+        'BroadcastChannel cross-tab sync works normally. ' +
+        'SSE will be blocked only if the frontend is later moved to HTTPS while the API remains HTTP (mixed content). ' +
+        'For production, serve both frontend and API over HTTPS.'
       );
     }
 
@@ -68,6 +88,12 @@ export class AuthSyncService {
     this.configuredIdleTimeoutMs = options?.idleTimeoutMs ?? DEFAULT_IDLE_TIMEOUT_MS;
     this.setupIdleSync(this.configuredIdleTimeoutMs);
 
+    // If already authenticated on page load (e.g. page refresh), re-open SSE.
+    const existingToken = this.auth.accessToken();
+    if (existingToken) {
+      this.initSse(existingToken);
+    }
+
     // Wait for the first real navigation; during bootstrap `router.url` can be `/` briefly even on deep links.
     this.router.events
       .pipe(
@@ -75,6 +101,86 @@ export class AuthSyncService {
         take(1)
       )
       .subscribe(() => this.ensureRouteForCurrentAuthState());
+  }
+
+  /**
+   * Opens a Server-Sent Events connection for server-triggered logout.
+   * Must only be called for authenticated application users — never for public-form routes.
+   * Safe to call multiple times; closes any existing connection first.
+   */
+  initSse(token: string): void {
+    if (!isPlatformBrowser(this.platformId)) return;
+    if (!token) return;
+    if (this.isPublicRoute(window.location.pathname)) return;
+
+    this.closeSse();
+
+    const baseUrl = environment.baseUrls['api'];
+    const url = `${baseUrl}${LOGOUT_ENDPOINTS.SSE_EVENTS}?token=${encodeURIComponent(token)}`;
+
+    try {
+      const source = new EventSource(url);
+
+      source.addEventListener('logout', () => {
+        // SSE fires in this tab only — broadcast so all other tabs also logout.
+        this.zone.run(() => this.logoutUser('server-triggered'));
+      });
+
+      // Close on ANY error (404, network failure, CORS, etc.).
+      // EventSource retries by default even on 4xx responses, which would spam
+      // the server with 404 requests when the SSE endpoint is not yet available.
+      // BroadcastChannel is the primary cross-tab mechanism and works independently.
+      source.addEventListener('error', () => {
+        this.closeSse();
+      });
+
+      this.sseSource = source;
+    } catch {
+      // EventSource not supported or failed to open; SSE fallback unavailable.
+    }
+  }
+
+  /** Closes the current SSE connection without triggering logout. */
+  closeSse(): void {
+    if (this.sseSource) {
+      try {
+        this.sseSource.close();
+      } catch {
+        // ignore
+      }
+      this.sseSource = null;
+    }
+  }
+
+  /**
+   * Unified logout handler. Single exit point for all logout paths.
+   *
+   * @param reason   Debug label (e.g. 'manual', 'cross-tab', 'server-triggered', 'unauthorized')
+   * @param options.skipBroadcast  Set to true when this tab is RECEIVING a logout event
+   *   from another tab or SSE propagation is already complete — prevents a
+   *   re-broadcast loop where every receiving tab broadcasts back to all others.
+   */
+  logoutUser(reason?: string, options?: { skipBroadcast?: boolean }): void {
+    if (!isPlatformBrowser(this.platformId)) return;
+
+    // 1. Clear all auth tokens, session, and role state
+    this.auth.clearSession();
+
+    // 2. Clear language/i18n cache
+    void this.translationService.clearAllLanguagesOnLogout();
+
+    // 3. Close SSE connection
+    this.closeSse();
+
+    // 4. Broadcast to other tabs — only when THIS tab is the logout initiator.
+    //    Cross-tab receivers must pass skipBroadcast: true to avoid an infinite
+    //    re-broadcast chain across all open tabs.
+    if (!options?.skipBroadcast) {
+      this.broadcastLogout();
+    }
+
+    // 5. Navigate to login
+    this.zone.run(() => void this.router.navigateByUrl('/auth/login'));
   }
 
   broadcastLogin(loginInfo: LoginInfo): void {
@@ -171,8 +277,8 @@ export class AuthSyncService {
     if (event.sourceTabId === this.tabId) return;
     this.lastHandledEventId = event.id;
 
-    const currentUrl = this.router.url || '';
-    if (currentUrl.startsWith('/public-form') || window.location.pathname.includes('/public-form')) {
+    // Never process cross-tab auth events on public-form routes.
+    if (this.isPublicRoute(this.router.url) || this.isPublicRoute(window.location.pathname)) {
       return;
     }
 
@@ -188,8 +294,9 @@ export class AuthSyncService {
           break;
         }
         case 'auth/logout': {
-          this.auth.clearSession();
-          void this.router.navigateByUrl('/auth/login');
+          // Receiving tab: skipBroadcast=true prevents a re-broadcast loop.
+          // Tab A broadcasts → Tab B receives and logs out locally (no re-broadcast).
+          this.logoutUser('cross-tab', { skipBroadcast: true });
           break;
         }
         case 'auth/tokens': {
@@ -216,14 +323,19 @@ export class AuthSyncService {
           break;
         }
         case 'auth/idle/timeout': {
-          this.auth.clearSession();
-          void this.router.navigateByUrl('/auth/login');
+          // Receiving tab: skipBroadcast=true for the same reason as auth/logout.
+          this.logoutUser('idle-timeout', { skipBroadcast: true });
           break;
         }
         default:
           break;
       }
     });
+  }
+
+  /** Returns true when the given pathname belongs to a public (non-authenticated) route. */
+  private isPublicRoute(path: string): boolean {
+    return PUBLIC_ROUTE_PREFIXES.some((prefix) => (path || '').startsWith(prefix));
   }
 
   private setupIdleSync(idleTimeoutMs: number): void {
@@ -299,6 +411,8 @@ export class AuthSyncService {
       target.removeEventListener(type, listener, options);
     }
     this.idleListeners.length = 0;
+
+    this.closeSse();
 
     if (this.channel) {
       if (this.onChannelMessage) {
