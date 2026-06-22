@@ -13,9 +13,24 @@ export class DynamicOptionsService {
 
   constructor(private http: HttpClient) { }
 
-  getOptions(fieldOptions: any): Observable<any[]> {
+  getOptions(fieldOptions: any, data?: any): Observable<any[]> {
     if (!fieldOptions) {
       return of([]);
+    }
+    //deep copy to avoid mutating original config
+    fieldOptions = JSON.parse(JSON.stringify(fieldOptions));
+    data = data ? JSON.parse(JSON.stringify(data)) : {};
+
+    if (data?.field?.name && data?.rowData[data.field.name]) {
+      const key = fieldOptions.optionValue;
+      const value = data.rowData[data.field.name];
+      fieldOptions.payload = {
+        ...fieldOptions.payload,
+        filters: {
+          [key]: Array.isArray(value) ? { in: value } : value,
+          ...fieldOptions.payload?.filters
+        }
+      };
     }
 
     // Handle static options
