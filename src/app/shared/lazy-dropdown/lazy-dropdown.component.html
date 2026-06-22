@@ -13,7 +13,7 @@
     </span>
 
     <div class="lazy-dropdown-icons">
-      <i *ngIf="selectedOption" class="pi pi-times clear-icon" (click)="clearSelection($event)"></i>
+      <i *ngIf="selectedOption && showClear" class="pi pi-times clear-icon" (click)="clearSelection($event)"></i>
       <i class="pi pi-chevron-down arrow-icon" [class.rotated]="isOpen"></i>
     </div>
   </div>
