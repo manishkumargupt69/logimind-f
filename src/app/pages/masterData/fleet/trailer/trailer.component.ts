@@ -65,7 +65,7 @@ export class TrailerComponent {
       ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
-      ...extra,
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),      ...extra,
       include: {
         trailerStatus: { select: { codeValue: true } },
         controllingLocation: { select: { nameCode: true } },

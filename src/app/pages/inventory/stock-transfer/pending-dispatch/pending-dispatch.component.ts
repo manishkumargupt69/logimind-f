@@ -116,7 +116,10 @@ export class PendingDispatchComponent {
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
       ...extra,
-      filters: { dispatchDate: null },
+      filters: {
+        ...(this.lastPayload.filters || {}),
+        dispatchDate: null,
+      },
       include: {
         itemGroup: { select: { nameCode: true } },
         fromStore: { select: { storeName: true } },

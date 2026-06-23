@@ -73,7 +73,7 @@ export class JobFormComponent implements OnDestroy {
       ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
-      ...extra,
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),      ...extra,
       include: {
         TaskMaster: { include: { taskActions: true, taskInstructions: true } },
         jobEquipment: { select: { id: true, equipmentId: true, remark: true, quantity: true, locationId: true, equipment: { select: { nameCode: true } }, location: { select: { codeValue: true } } } },
