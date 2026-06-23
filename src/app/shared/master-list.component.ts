@@ -13,9 +13,8 @@ import type { GridApi, ColDef, ColumnState } from 'ag-grid-community';
 import { CommonModule, NgIf } from '@angular/common';
 import { ExportButtonsComponent } from './export-button.component';
 import { ColumnSettingsComponent, ColumnSetting } from './ColumnSetting.component';
-import { GeoServiceService } from '@/pages/master/geo-location/geo-service.service';
-import { ColumnSettingDto } from '@/pages/master/geo-location/geo-service.service';
-import { TableSettingDto } from '@/pages/master/geo-location/geo-service.service';
+import { ColumnSettingDto } from '@/pages/master/config/config.service';
+import { TableSettingDto } from '@/pages/master/config/config.service';
 import { IndexedDbStoreService } from '@/core/i18n/indexeddb-store.service';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
@@ -26,6 +25,7 @@ import { ModuleRegistry } from 'ag-grid-community';
 import { Observable } from 'rxjs';
 import { DialogModule } from 'primeng/dialog';
 import { primeNgModules } from "@/importPrimeNg";
+import { ConfigService } from '@/pages/master/config/config.service';
 ModuleRegistry.registerModules([]);
 
 @Component({
@@ -56,7 +56,7 @@ export class HtmlTooltipComponent {
     NgIf,
     DialogModule,
     primeNgModules
-],
+  ],
   template: `
 <div class="master-list-shell">
   <!-- Toolbar -->
@@ -887,7 +887,7 @@ export class MasterListComponent implements OnInit, OnChanges {
   constructor(
     private http: HttpClient,
     private cdr: ChangeDetectorRef,
-    private geoService: GeoServiceService,
+    private geoService: ConfigService,
     private router: Router,
     private navigationDataService: NavigationDataService,
     private indexedDbStoreService: IndexedDbStoreService,

@@ -10,8 +10,8 @@ import { MasterService } from '@/pages/master/master.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { Subject, takeUntil } from 'rxjs';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
-import { GeoServiceService } from '@/pages/master/geo-location/geo-service.service';
 import { MapComponent } from '@/shared/components/leaflet-location/map.component';
+import { GpsService } from '../gps.service';
 
 @Component({
   selector: 'app-gps-pov',
@@ -25,7 +25,7 @@ export class GpsPovComponent {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
-  private itemService = inject(GeoServiceService);
+  private gpsService = inject(GpsService);
   private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
   private masterService = inject(MasterService);
@@ -57,10 +57,10 @@ export class GpsPovComponent {
       headerCheckbox: true
     }
   };
-  
+
   exportFn = (payload: any) => {
     const finalPayload = this.buildPayload(payload);
-    return this.itemService.getGpsPov(finalPayload);
+    return this.gpsService.getGpsPov(finalPayload);
   };
 
   // Map viewer properties
@@ -80,7 +80,7 @@ export class GpsPovComponent {
       ...extra
     };
   }
-  
+
   constructor(private route: ActivatedRoute) { }
 
   ngOnInit(): void {
@@ -113,14 +113,14 @@ export class GpsPovComponent {
   }
 
   getData(payload: any) {
-    this.itemService.getGpsPov(this.buildPayload()).subscribe(response => {
+    this.gpsService.getGpsPov(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
   }
 
   viewData(row: any) {
-    this.itemService.getGpsPov(this.buildPayload()).subscribe(response => {
+    this.gpsService.getGpsPov(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
@@ -128,7 +128,7 @@ export class GpsPovComponent {
   }
 
   onHyperlinkClicked(rowData: any) {
-        if (rowData.latitude && rowData.longitude) {
+    if (rowData.latitude && rowData.longitude) {
       this.mapLatitude = rowData.latitude;
       this.mapLongitude = rowData.longitude;
       this.mapAddress = rowData.address || '';

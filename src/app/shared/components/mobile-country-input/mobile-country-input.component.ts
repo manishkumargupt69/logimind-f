@@ -4,7 +4,7 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, Inpu
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, ValidatorFn, Validators } from '@angular/forms';
 import { primeNgModules } from '@/importPrimeNg';
-import { GeoServiceService } from '@/pages/master/geo-location/geo-service.service';
+import { OperationService } from '@/pages/masterData/operation/operation.service';
 
 interface CountryOption {
   id: string | null;
@@ -27,8 +27,8 @@ interface CountryOption {
 })
 
 export class MobileCountryInputComponent {
-readonly translationService = inject(TranslationService);
-readonly t = this.translationService.translate.bind(this.translationService);
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
   @Input({ required: true }) formGroup!: FormGroup;
   @Input() mobileControlName = 'mobile';
   @Input() countryControlName = 'countryId';
@@ -44,7 +44,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
   loadingCountries = false;
   selectedCountry: CountryOption | null = null;
 
-  private readonly geoService = inject(GeoServiceService);
+  private readonly geoService = inject(OperationService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly cdr = inject(ChangeDetectorRef);
 
@@ -156,10 +156,10 @@ readonly t = this.translationService.translate.bind(this.translationService);
       limit: 500,
       sortBy: 'name',
       sortOrder: 'asc',
-      select:{name:true, code:true, callingCode:true, maxMobileLength:true, id:true}
+      select: { name: true, code: true, callingCode: true, maxMobileLength: true, id: true }
     })
 
-.pipe(takeUntilDestroyed(this.destroyRef))
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (response: any) => {
           this.loadingCountries = false;

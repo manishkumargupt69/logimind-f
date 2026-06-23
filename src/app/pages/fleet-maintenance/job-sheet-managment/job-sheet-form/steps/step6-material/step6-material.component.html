@@ -63,7 +63,7 @@
   <div class="flex justify-between items-center mb-3">
     <h4 class="font-bold text-lg m-0">{{ t('label.materialsList', 'Material Requirements') }}</h4>
     <button *ngIf="!isReadOnly" pButton type="button" icon="pi pi-plus"
-      [label]="t('buttons.addMaterial', 'Add Material')" class="p-button-sm p-button-outlined"
+      [label]="t('buttons.addMaterial', 'Add Material')" class="p-button p-button-primary p-button-sm"
       [disabled]="!storeIdHasValue" (click)="openAddMaterial.emit()"></button>
   </div>
 
@@ -207,7 +207,7 @@
           class="p-button-outlined p-button-secondary p-button-sm" (click)="closeMaterial.emit()"></button>
         <button pButton type="button"
           [label]="editingMaterialIndex !== null ? t('buttons.update', 'Update') : t('buttons.add', 'Add')"
-          [disabled]="materialForm.invalid" class="p-button-primary p-button-sm"
+          [disabled]="materialForm.invalid" class="p-button p-button-primary p-button-sm"
           (click)="saveMaterial.emit()"></button>
       </div>
     </div>
@@ -358,7 +358,7 @@
 
     <ng-template pTemplate="footer">
       <button pButton type="button" [label]="t('buttons.close', 'Close')" icon="pi pi-times"
-        class="p-button-secondary p-button-outlined p-button-sm"
+        class="p-button-outlined p-button-secondary p-button-sm"
         (click)="issueHistoryDialogVisibleChange.emit(false)"></button>
     </ng-template>
   </p-dialog>
