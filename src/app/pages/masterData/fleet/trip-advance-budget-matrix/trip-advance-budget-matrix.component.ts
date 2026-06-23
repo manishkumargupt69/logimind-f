@@ -65,7 +65,7 @@ export class TripAdvanceBudgetMatrixComponent implements OnInit {
       ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
-      ...extra,
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),      ...extra,
       include: {
         fromZone: { select: { nameCode: true } },
         toZone: { select: { nameCode: true } },

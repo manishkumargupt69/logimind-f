@@ -73,7 +73,18 @@ export class PreventiveScheduleComponent {
       ...(this.lastPayload.search ? { search: { vehicleMake: this.lastPayload.search } } : {}),
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
-      include: {
+      "include": {
+        "make": {
+          "select": {
+            "nameCode": true
+          }
+        },
+        "model": {
+          "select": {
+            "modelName": true,
+            "capacityTon": true
+          }
+        },
         "details": {
           "select": {
             "workItem": true,
@@ -93,7 +104,6 @@ export class PreventiveScheduleComponent {
             "mandatory": true
           }
         }
-
       },
       ...extra,
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {})
@@ -146,6 +156,8 @@ export class PreventiveScheduleComponent {
   }
 
   async addData() {
+    console.log("add data");
+    return;
 
     this.router.navigate(['/masterData/fleet-maintenance/preventive-schedule/preventive-schedule-form'], {
       info: {

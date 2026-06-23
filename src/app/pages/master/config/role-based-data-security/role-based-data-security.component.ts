@@ -72,7 +72,7 @@ export class RoleBasedDataSecurityComponent implements OnDestroy {
       ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
-      ...extra,
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),      ...extra,
       include: {
         roleIds: { select: { roleId: true, role: { select: { id: true, nameCode: true, roleName: true } } } },
         process: { select: { componentName: true } },

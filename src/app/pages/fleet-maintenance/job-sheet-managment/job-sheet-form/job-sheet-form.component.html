@@ -119,22 +119,24 @@
             </app-step6-material>
           </div>
 
-          <!-- Step 6: Work Execution -->
           <div *ngIf="currentStep === 6" class="step-panel">
-            <app-step7-work-execution
-              [isReadOnly]="isReadOnly"
-              [selectedPreventiveMaintenances]="selectedPreventiveMaintenances">
-            </app-step7-work-execution>
-          </div>
-
-          <!-- Step 7: Review & Submit -->
-          <div *ngIf="currentStep === 7" class="step-panel">
             <app-step8-review
               [formGroup]="jobSheetForm"
               [isReadOnly]="isReadOnly"
               [ormList]="ormList"
               [vehicleInfo]="store.vehicleInfo"
-              [driverInfo]="store.driverInfo">
+              [driverInfo]="store.driverInfo"
+              [lastKm]="store.lastKm"
+              [initialValue]="store.initialValue()"
+              [locationOptions]="locationOptions"
+              [jobSheetTypeOptions]="jobSheetTypeOptions"
+              [vehicleOptions]="vehicleOptions"
+              [workshopOptions]="workshopOptions"
+              [supervisorOptions]="supervisorOptions"
+              [tyreSupervisorOptions]="tyreSupervisorOptions"
+              [storeOptions]="storeOptions"
+              [workGroupOptions]="workGroupOptions"
+              [workItemOptions]="workItemOptions">
             </app-step8-review>
           </div>
 
@@ -160,7 +162,7 @@
       <button pButton *ngIf="!isReadOnly && currentStep === totalSteps" type="button"
         [label]="t('buttons.submit', 'Submit')" [disabled]="!store.isFormValidUpToCurrentStep()" icon="pi pi-check"
         [class]="!store.isFormValidUpToCurrentStep() ? 'p-button p-button-warning' : 'p-button p-button-success'"
-        (click)="onSubmit()"></button>
+        (click)="onSubmit(true)"></button>
     </div>
 
     <!-- Right: Back / Next Step buttons -->
