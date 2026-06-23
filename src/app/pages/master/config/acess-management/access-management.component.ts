@@ -2,11 +2,11 @@ import { Component, OnInit, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { GeoServiceService } from '../../geo-location/geo-service.service';
 import { DropdownModule } from 'primeng/dropdown';
 import { UtilityService } from '@/layout/service/utility.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { GlobalService } from '@/pages/masterData/global/global.service';
+import { ConfigService } from '../config.service';
 
 interface RoleOption {
   id: string | number;
@@ -59,7 +59,7 @@ export class AccessManagementComponent implements OnInit {
   loadingSave = false;
 
   columnsError = false;
-  private geoService = inject(GeoServiceService);
+  private configService = inject(ConfigService);
   private utilityService = inject(UtilityService);
   private router = inject(Router);
   private globalService = inject(GlobalService);
@@ -227,7 +227,7 @@ export class AccessManagementComponent implements OnInit {
       select: { tableName: true }
     };
 
-    this.geoService.searchTableSettings(payload).subscribe({
+    this.configService.searchTableSettings(payload).subscribe({
       next: (res: any) => {
         this.loadingTables = false;
         const data = res?.data?.data || [];
@@ -284,7 +284,7 @@ export class AccessManagementComponent implements OnInit {
       targetRoleId: this.selectedRoleId
     };
 
-    this.geoService.getEffectiveSettingByTableName(payload).subscribe({
+    this.configService.getEffectiveSettingByTableName(payload).subscribe({
       next: (res: any) => {
         this.loadingColumns = false;
         const settings = res?.data?.settings || [];
@@ -355,7 +355,7 @@ export class AccessManagementComponent implements OnInit {
     };
 
     this.loadingSave = true;
-    this.geoService.saveTableSetting(payload).subscribe({
+    this.configService.saveTableSetting(payload).subscribe({
       next: (res: any) => {
         this.loadingSave = false;
         this.utilityService.showSuccess(res.message);

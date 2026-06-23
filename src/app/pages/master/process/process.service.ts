@@ -36,44 +36,6 @@ export class ProcessService {
         );
     }
 
-    //  sampleDownload
-    sampleDownload(data: any): Observable<{ status: string; data: any }> {
-        return this.http.post<{ status: string; data: any }>(
-            `${environment.baseUrls.api}${BULK_UPLOAD_ENDPOINTS['SAMPLE_FILE']}`, data
-        );
-    }
-    bulkExcelUpload(data: any): Observable<{ status: string; data: any }> {
-        return this.http.post<{ status: string; data: any }>(
-            `${environment.baseUrls.api}${BULK_UPLOAD_ENDPOINTS['UPLOAD_EXCEL']}`, data
-        );
-    }
-    downloadTempFile(tempId: string): Observable<any> {
-        return this.http.get<any>(
-            `${environment.baseUrls.api}${BULK_UPLOAD_ENDPOINTS['DOWNLOAD_TEMP']}/${tempId}`
-        );
-    }
-    uploadData(data: any, id: string): Observable<{ status: string; data: any }> {
-        return this.http.post<{ status: string; data: any }>(
-            `${environment.baseUrls.api}${BULK_UPLOAD_ENDPOINTS['UPLOAD_DATA']}/${id}`, data
-        );
-    }
-    getBulkUpload(payload: any): Observable<any> {
-        return this.http.post(`${environment.baseUrls.api}${BULK_UPLOAD_ENDPOINTS['GET_ALL']}`, payload);
-    }
-    updateTempData(data: any, tempId: string): Observable<{ status: string; data: any }> {
-        return this.http.put<{ status: string; data: any }>(
-            `${environment.baseUrls.api}${BULK_UPLOAD_ENDPOINTS['UPDATE_TEMP_DATA']}/${tempId}`,
-            data
-        );
-    }
-
-    deleteTempData(tempId: string, data: any): Observable<{ status: string; data: any }> {
-        return this.http.delete<{ status: string; data: any }>(
-            `${environment.baseUrls.api}${BULK_UPLOAD_ENDPOINTS['DELETE_TEMP_DATA']}/${tempId}`,
-            { body: data }
-        );
-    }
-
     // SUb process api sampleDownload
 
     getSubProcess(payload: any): Observable<any> {

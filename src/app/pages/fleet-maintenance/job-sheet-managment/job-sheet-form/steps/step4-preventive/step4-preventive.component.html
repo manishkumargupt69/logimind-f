@@ -16,16 +16,7 @@
   <div class="flex justify-between items-center mb-3">
     <h4 class="font-bold text-lg m-0">{{ t('label.workList', 'Work List') }}</h4>
     <button *ngIf="!isReadOnly" pButton type="button" icon="pi pi-plus" [label]="t('buttons.addManual', 'Add Manually')"
-      class="p-button-sm p-button-outlined" (click)="openAddPmDialog.emit()"></button>
-  </div>
-
-  <!-- Info bar when schedule loaded -->
-  <div *ngIf="!pmLoading && pmScheduleLoaded && formArray.length > 0" class="pm-apply-bar mb-3">
-    <div class="pm-apply-hint">
-      <i class="pi pi-info-circle"></i>
-      <span>{{ t('label.pmScheduleInfo', 'Pre-filled from schedule. Select items to include. Mandatory items
-        are auto-selected.') }}</span>
-    </div>
+      class="p-button p-button-primary p-button-sm" (click)="openAddPmDialog.emit()"></button>
   </div>
 
   <!-- Manual Add/Edit Form Panel -->
@@ -81,7 +72,7 @@
           class="p-button-outlined p-button-secondary p-button-sm" (click)="closePmDialog.emit()"></button>
         <button pButton type="button"
           [label]="editingPmIndex !== null ? t('buttons.update', 'Update') : t('buttons.add', 'Add')"
-          [disabled]="pmForm.invalid" class="p-button-primary p-button-sm" (click)="savePmDialog.emit()"></button>
+          [disabled]="pmForm.invalid" class="p-button p-button-primary p-button-sm" (click)="savePmDialog.emit()"></button>
       </div>
     </div>
   </div>
@@ -160,9 +151,8 @@
               <button pButton type="button"
                 [icon]="isReadOnly ? 'pi pi-eye' : (getMechanicsForGroup(ctrl.get('workGroupId')?.value).length > 0 ? 'pi pi-pencil' : 'pi pi-user-plus')"
                 [label]="isReadOnly ? t('buttons.view', 'View') : (getMechanicsForGroup(ctrl.get('workGroupId')?.value).length > 0 ? t('buttons.manage', 'Manage') : t('buttons.assign', 'Assign'))"
-                class="p-button-text p-button-sm p-0 font-medium"
-                [class.p-button-info]="getMechanicsForGroup(ctrl.get('workGroupId')?.value).length > 0"
-                [class.p-button-secondary]="getMechanicsForGroup(ctrl.get('workGroupId')?.value).length === 0"
+                class="p-button p-button-sm"
+                [ngClass]="getMechanicsForGroup(ctrl.get('workGroupId')?.value).length > 0 ? 'p-button-primary' : 'p-button-outlined p-button-secondary'"
                 (click)="openManageMechanics(i, ctrl.get('workGroupId')?.value, ctrl.get('workGroupName')?.value)">
               </button>
             </div>
@@ -221,7 +211,7 @@
               [disabled]="mechanicLoading"></p-dropdown>
           </div>
           <button pButton type="button" [label]="t('buttons.assign', 'Assign')" icon="pi pi-plus"
-            class="p-button-primary p-button-sm h-[38px]" [disabled]="!selectedMechanicId"
+            class="p-button p-button-primary p-button-sm h-[38px]" [disabled]="!selectedMechanicId"
             (click)="assignMechanic()"></button>
         </div>
       </div>
@@ -274,7 +264,7 @@
 
     <ng-template pTemplate="footer">
       <button pButton type="button" [label]="t('buttons.close', 'Close')" icon="pi pi-times"
-        class="p-button-secondary p-button-outlined p-button-sm" (click)="showManageMechanicsDialog = false"></button>
+        class="p-button-outlined p-button-secondary p-button-sm" (click)="showManageMechanicsDialog = false"></button>
     </ng-template>
   </p-dialog>
 
