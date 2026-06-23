@@ -3236,7 +3236,12 @@ export class MasterFieldConfigService {
                     sortBy: 'options',
                     sortOrder: 'asc',
                     select: {
-                      id: true, typeId: true, options: true
+                      "id": true,
+                      "typeId": true,
+                      "description": true,
+                      "type": { select: { codeType: true, id: true } },
+                      "options": true,
+                      "optionDetails": true
                     }
                   },
                   optionLabel: 'label',
@@ -3317,7 +3322,14 @@ export class MasterFieldConfigService {
                     filters: { type: { codeValue: 'Volume' } },
                     sortBy: 'options',
                     sortOrder: 'asc',
-                    select: { id: true, typeId: true, options: true }
+                    select: {
+                      "id": true,
+                      "typeId": true,
+                      "description": true,
+                      "type": { select: { codeType: true, id: true } },
+                      "options": true,
+                      "optionDetails": true
+                    }
                   },
                   optionLabel: 'label',
                   optionValue: 'value',
@@ -3547,7 +3559,12 @@ export class MasterFieldConfigService {
                             sortBy: 'options',
                             sortOrder: 'asc',
                             select: {
-                              id: true, typeId: true, options: true
+                              "id": true,
+                              "typeId": true,
+                              "description": true,
+                              "type": { select: { codeType: true, id: true } },
+                              "options": true,
+                              "optionDetails": true
                             }
                           },
                           optionLabel: 'label',
@@ -4752,7 +4769,12 @@ export class MasterFieldConfigService {
                     sortBy: 'options',
                     sortOrder: 'asc',
                     select: {
-                      id: true, typeId: true, options: true
+                      "id": true,
+                      "typeId": true,
+                      "description": true,
+                      "type": { select: { codeType: true, id: true } },
+                      "options": true,
+                      "optionDetails": true
                     }
                   },
                   optionLabel: 'label',
@@ -10631,40 +10653,7 @@ export class MasterFieldConfigService {
                   endpoint: 'uom/search-uom',
                   payload: {
                     filters: { type: { codeValue: 'Weight' } },
-                    sortBy: 'options',
-                    sortOrder: 'asc'
-                  },
-                  optionLabel: 'label',
-                  optionValue: 'value',
-                  responseTransform: (response: any) =>
-                    (response.data?.data?.flatMap((i: any) => i.optionDetails || []) || [])
-                      .map((o: any) => ({
-                        label: o.aliasName || o.value,
-                        value: o.value
-                      })).sort((a: any, b: any) => a.label.localeCompare(b.label))
-                }
-              },
-              {
-                name: 'uom',
-                label: 'label.uom',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'select',
-                  editable: true,
-                  validations: {
-                    required: true
-                  },
-                  errorMessages: {
-                    required: 'UOM is required'
-                  }
-                },
-                placeholder: 'Select Uom',
-                options: {
-                  type: 'dynamic',
-                  endpoint: 'uom/search-uom',
-                  payload: {
-                    filters: { type: { codeValue: 'Inventory' } },
-                    "select": {
+                    select: {
                       "id": true,
                       "typeId": true,
                       "description": true,
@@ -10736,10 +10725,10 @@ export class MasterFieldConfigService {
                   type: 'select',
                   editable: true,
                   validations: {
-                    required: false
+                    required: true
                   },
                   errorMessages: {
-                    required: 'Please select an OEM'
+                    required: 'Please select an Manufacturer'
                   }
                 },
                 options: {
@@ -10763,7 +10752,7 @@ export class MasterFieldConfigService {
                   type: 'select',
                   editable: true,
                   validations: {
-                    required: false
+                    required: true
                   },
                   errorMessages: {
                     required: 'Please select a model number'
@@ -10772,7 +10761,7 @@ export class MasterFieldConfigService {
                 options: {
                   type: 'dependent',
                   parentField: 'makeId',
-                  endpoint: 'vehicleTypeModel/search-vehicleTypeModel',
+                  endpoint: 'productModel/search-productModel',
                   optionLabel: 'modelName',
                   optionValue: 'id',
                   payload: {
@@ -10792,11 +10781,11 @@ export class MasterFieldConfigService {
                   editable: true,
                   validations: {
                     required: true,
-                    // pattern: '^[A-Z]{2}[0-9]{1,2}[A-Z]{1,3}[0-9]{1,4}$'
+                    pattern: '^[A-Z]{2}[0-9]{1,2}[A-Z]{1,3}[0-9]{1,4}$'
                   },
                   errorMessages: {
                     required: 'Vehicle number is required',
-                    // pattern: 'e.g. DL01AB1234'
+                    pattern: 'e.g. DL01AB1234'
                   }
                 },
                 transformType: 'allUppercase',
@@ -11008,7 +10997,7 @@ export class MasterFieldConfigService {
                 name: 'fleetSupervisor',
                 label: 'label.fleetSupervisor',
                 linkedTo: 'fleetTraffic',
-                linkedField: 'fleetSupervisor',
+                linkedField: 'fleetSupervisor.nameCode',
                 colClass: 'col-span-3',
                 config: {
                   type: 'text',
@@ -11178,11 +11167,44 @@ export class MasterFieldConfigService {
                 specialCase: 'alpha-numeric'
               },
               {
-                name: 'emissionStandard',
+                name: 'emissionStandardId',
                 label: 'label.emissionStandard',
                 colClass: 'col-span-3',
-                config: { type: 'text', editable: true },
-                placeholder: 'e.g. Euro 6'
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: { required: true },
+                  errorMessages: { required: 'Emission Standard is required' }
+                },
+                placeholder: 'Select Emission Standard',
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'quick/search-generalCode',
+                  payload: {
+                    filters: { codeType: 'EmissionStandard' },
+                    sortBy: 'codeValue',
+                    sortOrder: 'asc'
+                  },
+                  optionLabel: 'codeValue',
+                  optionValue: 'id'
+                }
+              },
+              {
+                name: 'dealerTypeId',
+                label: 'label.dealerType',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  validations: { required: false }
+                },
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'quick/search-generalCode',
+                  payload: { filters: { codeType: 'DealerType' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                  optionLabel: 'codeValue',
+                  optionValue: 'id'
+                },
+                placeholder: 'Select Claim Status'
               },
               {
                 name: 'dealerNameId',
@@ -11212,23 +11234,6 @@ export class MasterFieldConfigService {
                   }
                 },
                 placeholder: 'Select a dealer',
-              },
-              {
-                name: 'dealerTypeId',
-                label: 'label.dealerType',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'select',
-                  validations: { required: false }
-                },
-                options: {
-                  type: 'dynamic',
-                  endpoint: 'quick/search-generalCode',
-                  payload: { filters: { codeType: 'DealerType' }, sortBy: 'codeValue', sortOrder: 'asc' },
-                  optionLabel: 'codeValue',
-                  optionValue: 'id'
-                },
-                placeholder: 'Select Claim Status'
               },
               {
                 name: 'purchaseDate',
@@ -14525,7 +14530,7 @@ export class MasterFieldConfigService {
                   type: 'select',
                   editable: true,
                   validations: {
-                    required: false
+                    required: true
                   },
                   errorMessages: {
                     required: 'Fleet supervisor is required'
@@ -19131,7 +19136,7 @@ export class MasterFieldConfigService {
                 options: {
                   type: 'dependent',
                   parentField: 'makeId',
-                  endpoint: 'vehicleTypeModel/search-vehicleTypeModel',
+                  endpoint: 'productModel/search-productModel',
                   optionLabel: 'modelName',
                   optionValue: 'id',
                   payload: {
