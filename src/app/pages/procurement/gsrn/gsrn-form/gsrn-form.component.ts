@@ -22,7 +22,6 @@ import { TableModule } from 'primeng/table';
 import { ProcurementService } from '../../procurement.service';
 import { environment } from 'src/environment/environment';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
-import { NetworkService } from '@/pages/master/network/network.service';
 import { Router } from '@angular/router';
 import { UtilityService } from '@/layout/service/utility.service';
 import { SerialNoDialogComponent } from '@/shared/components/serial-no-dialog/serialNo-dialog.component';
@@ -30,6 +29,7 @@ import { primeNgModules } from '@/importPrimeNg';
 import { InventoryService } from '@/pages/masterData/inventory/inventory.service';
 import { AccountService } from '@/pages/masterData/account/account.service';
 import { GlobalService } from '@/pages/masterData/global/global.service';
+import { AdminService } from '@/pages/masterData/admin/admin.service';
 
 @Component({
   selector: 'app-gsrn-form',
@@ -239,7 +239,7 @@ export class GsrnFormComponent {
     private accountService: AccountService,
     private inventoryService: InventoryService,
     private quickService: GlobalService,
-    private networkService: NetworkService
+    private adminService: AdminService
   ) {
     this.gsrnForm = this.fb.group({});
     this.gsrnDetailsInputForm = this.fb.group({
@@ -290,7 +290,7 @@ export class GsrnFormComponent {
   }
 
   loadBanchOptions() {
-    this.networkService.getLocation({
+    this.adminService.getLocation({
       sortBy: 'nameCode',
       sortOrder: 'asc'
     }).subscribe((res: any) => {
