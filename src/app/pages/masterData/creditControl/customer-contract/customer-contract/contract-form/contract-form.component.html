@@ -790,16 +790,9 @@
 
             <!-- Clause Details tabular sub-section (inline edit table) -->
             <div class="col-span-12 mt-2 border border-gray-200 rounded-lg p-3 bg-gray-50">
-                <div class="font-semibold text-sm text-gray-700 mb-2 flex items-center justify-between">
-                    <div class="flex items-center gap-1">
-                        <span>{{ t('label.clauseDetails', 'Clause Details') }}</span>
-                        <span class="required-mark">*</span>
-                    </div>
-                    <button pButton type="button" icon="pi pi-plus"
-                        [label]="t('buttons.add', 'Add')"
-                        class="p-button-sm p-button-success"
-                        [disabled]="clauseDetailEditIndex !== null || isAddingClauseDetailRow"
-                        (click)="startAddClauseDetailRow()"></button>
+                <div class="font-semibold text-sm text-gray-700 mb-2 flex items-center gap-1">
+                    <span>{{ t('label.clauseDetails', 'Clause Details') }}</span>
+                    <span class="required-mark">*</span>
                 </div>
                 <p-table [value]="currentClauseDetails" styleClass="p-datatable-sm p-datatable-gridlines" [rowHover]="true">
                     <ng-template pTemplate="header">
@@ -871,6 +864,11 @@
                                         [disabled]="clauseDetailEditIndex !== null || isAddingClauseDetailRow"
                                         pTooltip="{{ t('tooltip.delete', 'Delete') }}"
                                         (click)="deleteClauseDetailRow(j)"><i class="pi pi-trash"></i></button>
+                                    <button *ngIf="j === currentClauseDetails.length - 1 && !isReadOnly"
+                                        pButton type="button" class="action-btn action-btn-green"
+                                        [disabled]="clauseDetailEditIndex !== null || isAddingClauseDetailRow"
+                                        pTooltip="{{ t('tooltip.add', 'Add') }}"
+                                        (click)="startAddClauseDetailRow()"><i class="pi pi-plus"></i></button>
                                 </div>
                             </td>
                         </tr>

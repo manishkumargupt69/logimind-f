@@ -621,6 +621,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "selectMechanic": "Select Mechanic"
     },
     "label": {
+        "initialKmDate": "Initial KM Date",
+        "agent": "Agent",
+        "imeiNumber": "IMEI No",
         "workList": "Work List",
         "cnActivity": "CN Activity",
         "coordinator": "Coordinator",

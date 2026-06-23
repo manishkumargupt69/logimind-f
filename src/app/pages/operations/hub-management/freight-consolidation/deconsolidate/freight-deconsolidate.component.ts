@@ -9,11 +9,11 @@ import { InputTextModule } from 'primeng/inputtext';
 import { TableModule } from 'primeng/table';
 import { TextareaModule } from 'primeng/textarea';
 import { primeNgModules } from '@/importPrimeNg';
-import { NetworkService } from '@/pages/master/network/network.service';
 import { UtilityService } from '@/layout/service/utility.service';
 import { HubManagementService } from '../../hub.service';
 import { of, Subject } from 'rxjs';
 import { catchError, debounceTime, distinctUntilChanged, finalize, map, switchMap, takeUntil } from 'rxjs/operators';
+import { AdminService } from '@/pages/masterData/admin/admin.service';
 
 interface FreightGhuRow {
   id: string;
@@ -127,7 +127,7 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
   constructor(
     private fb: FormBuilder,
     private hubService: HubManagementService,
-    private networkService: NetworkService,
+    private adminService: AdminService,
     private utilityService: UtilityService
   ) { }
 
@@ -417,7 +417,7 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
       ...(selectedBranchId ? { filters: { id: selectedBranchId } } : {})
     };
 
-    this.networkService.getLocation(payload).subscribe({
+    this.adminService.getLocation(payload).subscribe({
       next: (res: any) => {
         this.branchOptions = res?.data?.data || [];
         if (selectedBranchId && !this.deconsolidateForm.get('branchId')?.value) {
@@ -494,7 +494,7 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
       sortOrder: 'asc',
       search: { name: search }
     };
-    return this.networkService.getLocation(payload).pipe(map((res: any) => res?.data?.data || []));
+    return this.adminService.getLocation(payload).pipe(map((res: any) => res?.data?.data || []));
   }
 
   private filterEligible(term: string): void {

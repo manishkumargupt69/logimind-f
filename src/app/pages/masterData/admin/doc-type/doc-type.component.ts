@@ -1,35 +1,37 @@
+import { TranslationService } from '@/core/i18n/translation.service';
 import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { UtilityService } from '../../../../../app/layout/service/utility.service';
-import { ConfirmDialogModule } from 'primeng/confirmdialog';
-import { ConfirmationService } from 'primeng/api';
-import { NetworkService } from '../network.service';
-import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
-import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
-import { Subject, takeUntil } from 'rxjs';
-import { MasterService } from '../../master.service';
-import { RoleManagementService } from '@/shared/services/role-management.service';
+import { UtilityService } from '../../../../layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
+import { ConfirmationService } from 'primeng/api';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
+import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
+import { Subject, takeUntil } from 'rxjs';
+import { RoleManagementService } from '@/shared/services/role-management.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { AdminService } from '../admin.service';
+
 @Component({
-  selector: 'app-branch',
+  selector: 'app-doc-type',
   standalone: true,
   providers: [ConfirmationService],
   imports: [MasterListComponent, ConfirmDialogModule],
-  templateUrl: './branch.component.html',
-  styleUrl: './branch.component.scss',
+  templateUrl: './doc-type.component.html',
+  styleUrl: './doc-type.component.scss',
   encapsulation: ViewEncapsulation.None
 })
-export class BranchComponent {
+export class DocTypeComponent implements OnDestroy {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
+  private adminService = inject(AdminService);
   private utilityService = inject(UtilityService);
-  private NetworkService = inject(NetworkService);
-  private formEvents = inject(MasterFormEventsService);
-  private masterService = inject(MasterService);
   private roleManagementService = inject(RoleManagementService);
+  private route = inject(ActivatedRoute);
   private destroy$ = new Subject<void>();
-  private commonFunctionService = inject(CommonFunctionService)
+  private commonfunctionservice = inject(CommonFunctionService);
+  private translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -38,6 +40,7 @@ export class BranchComponent {
   showEdit = false;
   showDelete = false;
   showView = false;
+  showSubEventForm = false;
   moduleName = '';
   componentName = '';
   columnDefs = []
@@ -47,8 +50,11 @@ export class BranchComponent {
     sortable: true,
     filter: true,
     flex: 1,
-    minWidth: 150
+    minWidth: 150,
+    suppressSorting: false,
+    suppressFilterSync: true
   };
+
   gridOptions = {
     rowSelection: {
       mode: 'multiRow',
@@ -56,33 +62,49 @@ export class BranchComponent {
       headerCheckbox: true
     }
   };
+
+  buildPayload(extra = {}) {
+    return {
+      page: this.lastPayload.page,
+      limit: this.lastPayload.limit,
+      ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
+      ...(this.lastPayload.sortBy ? { sortBy: this.lastPayload.sortBy } : { sortBy: 'createdAt' }),
+      ...(this.lastPayload.sortOrder ? { sortOrder: this.lastPayload.sortOrder } : { sortOrder: 'desc' }),
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
+      ...extra,
+      include: {
+        documentType: { select: { codeValue: true } }
+      }
+    };
+  }
+
   exportFn = (payload: any) => {
-    const finalPayload = this.buildPayload(payload); // payload = { format: 'Excel' }
-    return this.NetworkService.getLocation(finalPayload);
+    const finalPayload = this.buildPayload(payload);
+    return this.adminService.getDocType(finalPayload);
   };
-  constructor(private route: ActivatedRoute) { }
+
   ngOnInit(): void {
-    // First try to get from query params
     this.route.queryParams.subscribe((params: any) => {
       if (params['moduleName'] && params['componentName']) {
         this.moduleName = params['moduleName'];
         this.componentName = params['componentName'];
-        // Store in session storage for persistence
         sessionStorage.setItem('currentModule', this.moduleName);
         sessionStorage.setItem('currentComponent', this.componentName);
       } else {
-        // If no query params, try to get from session storage
         this.moduleName = sessionStorage.getItem('currentModule') || '';
         this.componentName = sessionStorage.getItem('currentComponent') || '';
       }
     });
+
     this.getData(this.lastPayload);
     this.setToolbarPermissions();
   }
+
   onTablePayload(payload: any) {
-    this.lastPayload = payload;
-    this.getData(payload);
+    this.lastPayload = { ...this.lastPayload, ...payload };
+    this.getData(this.lastPayload);
   }
+
   setToolbarPermissions() {
     const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
     this.showView = permissions.includes('read');
@@ -91,39 +113,17 @@ export class BranchComponent {
     this.showDelete = permissions.includes('delete');
   }
 
-  buildPayload(extra = {}) {
-    return {
-      page: this.lastPayload.page,
-      limit: this.lastPayload.limit,
-      ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
-      sortBy: this.lastPayload.sortBy || 'createdAt',
-      sortOrder: this.lastPayload.sortOrder || 'desc',
-      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
-      include: {
-        branchStatus: { select: { codeValue: true } },
-        branchTypes: { include: { type: { select: { codeValue: true } } } },
-        postalCode: { select: { code: true } },
-        state: { select: { nameCode: true } },
-        city: { select: { name: true } },
-        branchManager: { select: { nameCode: true } },
-        zone: { select: { nameCode: true } }
-      },
-      ...extra
-    };
-  }
-
   getData(payload: any) {
-    this.NetworkService.getLocation(this.buildPayload()).subscribe(response => {
+    this.adminService.getDocType(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
   }
 
   addData() {
-    this.router.navigate(['master/network/branch/branch-form'], {
-      info: {
-        master: 'branch',
-        initialValue: {},
+    this.router.navigate(['/masterData/admin/doc-type/doc-type-form'], {
+      queryParams: {
+        mode: 'add',
         returnUrl: this.router.url
       }
     });
@@ -131,68 +131,81 @@ export class BranchComponent {
 
   editData(row: any) {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to edit.');
-      return
-    }
-    // Before navigating, resolve your options:
-    const selected = Array.isArray(row) ? row[0] : row;
-    const userClientId = this.commonFunctionService.getCurrentUserClientId();
-    if (!this.commonFunctionService.canEditByClientId(selected?.clientId)) {
-      this.utilityService.showWarn('You are not allowed to edit this record.');
+      this.utilityService.showWarn(
+        this.t('errorMessages.selectRowToEdit', 'Please select a row to edit.')
+      );
       return;
     }
-    this.router.navigate(['master/network/branch/branch-form'], {
-      info: {
-        master: 'branch',
-        initialValue: selected,
-        returnUrl: this.router.url
-      }
+    const selected = Array.isArray(row) ? row[0] : row;
+    if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.')
+      );
+      return;
+    }
+    this.router.navigate(['/masterData/admin/doc-type/doc-type-form'], {
+      state: { row: selected }
     });
   }
+
   viewData(row: any) {
     if (!row) {
-      this.NetworkService.getLocation(this.buildPayload()).subscribe(response => {
+      this.adminService.getDocType(this.buildPayload()).subscribe(response => {
         this.rowData = response?.data?.data || [];
         this.totalItems = response?.data?.totalRecords || 0;
-      }); return;
+      });
+      return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['master/network/branch/branch-form'], {
-      info: {
-        master: 'branch',
-        initialValue: selected,
-        returnUrl: this.router.url,
+    this.router.navigate(['/masterData/admin/doc-type/doc-type-form'], {
+      state: {
+        row: selected,
         viewOnly: true
       }
     });
   }
+
   confirmDelete(ids: string | string[]) {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn('Please select at least one branch to delete.');
+      this.utilityService.showWarn(
+        this.t('errorMessages.selectRowToDelete', 'Please select at least one row to delete.')
+      );
       return;
     }
 
+    const messageText = this.t(
+      'dialogs.deleteConfirmationMessage',
+      `Are you sure you want to delete ${idArray.length} document type(s)?`
+    );
+    const headerText = this.t('dialogs.deleteConfirmation', 'Delete Confirmation');
+
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} branch(es)?`,
-      header: 'Delete Confirmation',
+      message: messageText,
+      header: headerText,
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        this.NetworkService.deleteLocation(idArray).subscribe({
-          next: () => {
+        this.adminService.deleteDocType(idArray).subscribe({
+          next: (res: any) => {
             this.getData(this.lastPayload);
+            this.utilityService.showSuccess(
+              res?.message
+            );
+          },
+          error: (err: any) => {
+            this.utilityService.showError(err?.message);
           }
         });
-      }
+      },
     });
-
   }
-
 
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
   }
-
 }
+
+
+

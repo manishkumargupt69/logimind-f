@@ -1,35 +1,34 @@
 import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { UtilityService } from '@/layout/service/utility.service';
-import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { ConfirmationService } from 'primeng/api';
-import { NetworkService } from '../network.service';
 import { MasterListComponent } from '@/shared/master-list.component';
-import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
-import { Subject, takeUntil } from 'rxjs';
-import { MasterService } from '@/pages/master/master.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
+import { Subject, takeUntil } from 'rxjs';
+import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { OperationService } from '../operation.service';
 
 @Component({
-  selector: 'app-prefix',
+  selector: 'app-ship-point',
   standalone: true,
   providers: [ConfirmationService],
   imports: [MasterListComponent, ConfirmDialogModule],
-  templateUrl: './prefix.component.html',
-  styleUrl: './prefix.component.scss',
+  templateUrl: './ship-point.component.html',
+  styleUrl: './ship-point.component.scss',
   encapsulation: ViewEncapsulation.None
 })
-export class PrefixComponent implements OnDestroy {
+export class ShipPointComponent implements OnDestroy {
+
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
-  private NetworkService = inject(NetworkService);
+  private operationService = inject(OperationService);
   private formEvents = inject(MasterFormEventsService);
-  private configService = inject(MasterFieldConfigService);
-  private masterService = inject(MasterService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
+  private commonFunctionService = inject(CommonFunctionService);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -40,7 +39,7 @@ export class PrefixComponent implements OnDestroy {
   showView = false;
   moduleName = '';
   componentName = '';
-  columnDefs = []
+  columnDefs = [];
   defaultColDef = {
     resizable: true,
     editable: true,
@@ -49,6 +48,11 @@ export class PrefixComponent implements OnDestroy {
     flex: 1,
     minWidth: 150
   };
+  exportFn = (payload: any) => {
+    const finalPayload = this.buildPayload(payload); // payload = { format: 'Excel' }
+    return this.operationService.getShipPoint(finalPayload);
+  };
+  constructor(private route: ActivatedRoute) { }
   gridOptions = {
     rowSelection: {
       mode: 'multiRow',
@@ -56,11 +60,6 @@ export class PrefixComponent implements OnDestroy {
       headerCheckbox: true
     }
   };
-  exportFn = (payload: any) => {
-    const finalPayload = this.buildPayload(payload); // payload = { format: 'Excel' }
-    return this.NetworkService.getPrefix(finalPayload);
-  };
-  constructor(private route: ActivatedRoute) { }
   ngOnInit(): void {
     // First try to get from query params
     this.route.queryParams.subscribe((params: any) => {
@@ -79,10 +78,12 @@ export class PrefixComponent implements OnDestroy {
     this.getData(this.lastPayload);
     this.setToolbarPermissions();
   }
+
   onTablePayload(payload: any) {
     this.lastPayload = payload;
     this.getData(payload);
   }
+
   setToolbarPermissions() {
     const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
     this.showView = permissions.includes('read');
@@ -95,36 +96,54 @@ export class PrefixComponent implements OnDestroy {
     return {
       page: this.lastPayload.page,
       limit: this.lastPayload.limit,
-      include: {
-        type: {
-          select: { codeValue: true }
-        }
-      },
       ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
+      include: {
+        type: { select: { codeValue: true } },
+        postalCode: { select: { code: true } },
+        state: { select: { name: true } },
+        city: { select: { name: true } },
+      },
       ...extra
     };
   }
 
   getData(payload: any) {
-    this.NetworkService.getPrefix(this.buildPayload()).subscribe(response => {
+    this.operationService.getShipPoint(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
   }
 
   addData() {
-    this.router.navigate(['master/network/prefix/prefix-form'], {
+    this.router.navigate(['masterData/operation/ship-point/ship-point-form'], {
       info: {
-        master: 'prefix',
+        master: 'ship-point',
         initialValue: {},
         returnUrl: this.router.url
       }
     });
   }
-
+  viewData(row: any) {
+    if (!row) {
+      this.operationService.getShipPoint(this.buildPayload()).subscribe(response => {
+        this.rowData = response?.data?.data || [];
+        this.totalItems = response?.data?.totalRecords || 0;
+      });
+      return;
+    }
+    const selected = Array.isArray(row) ? row[0] : row;
+    this.router.navigate(['masterData/operation/ship-point/ship-point-form'], {
+      info: {
+        master: 'ship-point',
+        initialValue: selected,
+        returnUrl: this.router.url,
+        viewOnly: true
+      }
+    });
+  }
   editData(row: any) {
     if (!row) {
       this.utilityService.showWarn('Please select a row to edit.');
@@ -132,56 +151,41 @@ export class PrefixComponent implements OnDestroy {
     }
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['master/network/prefix/prefix-form'], {
+    if (!this.commonFunctionService.canEditByClientId(selected?.clientId)) {
+      this.utilityService.showWarn('You are not allowed to edit this record.');
+      return;
+    }
+    this.router.navigate(['masterData/operation/ship-point/ship-point-form'], {
       info: {
-        master: 'prefix',
+        master: 'ship-point',
         initialValue: selected,
         returnUrl: this.router.url
       }
     });
   }
-
   confirmDelete(ids: string | string[]) {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn('Please select at least one prefix to delete.');
+      this.utilityService.showWarn('Please select at least one ship point to delete.');
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} prefix(s)?`,
+      message: `Are you sure you want to delete ${idArray.length} ship point(s)?`,
       header: 'Delete Confirmation',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        this.NetworkService.deletePrefix(idArray).subscribe({
+        this.operationService.deleteShipPoint(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
           }
         });
       }
     });
-
   }
 
-  viewData(row: any) {
-    if (!row) {
-      this.NetworkService.getPrefix(this.buildPayload()).subscribe(response => {
-        this.rowData = response?.data?.data || [];
-        this.totalItems = response?.data?.totalRecords || 0;
-      });
-      return;
-    }
-    const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['master/network/prefix/prefix-form'], {
-      info: {
-        master: 'prefix',
-        initialValue: selected,
-        returnUrl: this.router.url,
-        viewOnly: true
-      }
-    });
-  }
+
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
