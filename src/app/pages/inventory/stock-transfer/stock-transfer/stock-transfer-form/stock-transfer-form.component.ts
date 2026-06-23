@@ -8,7 +8,6 @@ import { InputNumberModule } from 'primeng/inputnumber';
 import { CommonModule } from '@angular/common';
 import { TextareaModule } from 'primeng/textarea';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators, FormArray } from '@angular/forms';
-import { NetworkService } from '@/pages/master/network/network.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { environment } from 'src/environment/environment';
 import { DatePickerModule } from 'primeng/datepicker';
@@ -22,6 +21,7 @@ import { InventoryService } from '@/pages/masterData/inventory/inventory.service
 import { GlobalService } from '@/pages/masterData/global/global.service';
 import { ItemGroupService } from '@/pages/masterData/inventory/item-group/itemGroup.service';
 import { StockTransferService } from '../../stock-transfer.service';
+import { AdminService } from '@/pages/masterData/admin/admin.service';
 
 @Component({
     selector: 'app-stock-transfer-form',
@@ -84,7 +84,7 @@ export class StockTransferFormComponent implements OnInit {
 
     constructor(
         private fb: FormBuilder,
-        private networkService: NetworkService,
+        private adminService: AdminService,
         private inventoryService: InventoryService,
         private commonFunctionService: CommonFunctionService,
         private stockService: StockTransferService,
@@ -372,7 +372,7 @@ export class StockTransferFormComponent implements OnInit {
     }
 
     loadBranchOptions() {
-        this.networkService.getLocation({
+        this.adminService.getLocation({
             sortBy: 'nameCode', sortOrder: 'asc'
         }).subscribe((res: any) => {
             this.toBranchOptions = this.fromBranchOptions = (res?.data?.data || []).map((item: any) => ({
