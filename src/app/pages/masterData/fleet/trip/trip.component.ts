@@ -1523,7 +1523,7 @@ export class TripComponent implements OnInit, OnDestroy {
       ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
-      ...extra,
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),      ...extra,
       filters: {
         status: { codeValue: { in: ['Submitted', 'Allocated', 'Quotation Received', 'Started', 'Ended', 'Released', 'Cancelled'] } },
         isCancelled: iscancelled,
