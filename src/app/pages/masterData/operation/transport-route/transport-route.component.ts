@@ -3,7 +3,6 @@ import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { ConfirmationService } from 'primeng/api';
-import { NetworkService } from '../network.service';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
@@ -12,6 +11,7 @@ import { Subject, takeUntil } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { TransportRouteFormComponent } from './transport-route-form/transport-route-form.component';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { OperationService } from '../operation.service';
 @Component({
   selector: 'app-transport-route',
   standalone: true,
@@ -25,7 +25,7 @@ export class TransportRouteComponent implements OnDestroy {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
-  private networkService = inject(NetworkService);
+  private operationService = inject(OperationService);
   private formEvents = inject(MasterFormEventsService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
@@ -60,7 +60,7 @@ export class TransportRouteComponent implements OnDestroy {
 
   exportFn = (payload: any) => {
     const finalPayload = this.buildPayload(payload); // payload = { format: 'Excel' }
-    return this.networkService.getTransportRoute(finalPayload);
+    return this.operationService.getTransportRoute(finalPayload);
   };
   constructor(private route: ActivatedRoute) { }
   ngOnInit(): void {
@@ -107,7 +107,7 @@ export class TransportRouteComponent implements OnDestroy {
   }
 
   getData(payload: any) {
-    this.networkService.getTransportRoute(this.buildPayload()).subscribe(response => {
+    this.operationService.getTransportRoute(this.buildPayload()).subscribe(response => {
       this.rowData = response && response.data && response.data.data ? response.data.data : [];
       this.totalItems = response && response.data && response.data.totalRecords ? response.data.totalRecords : 0;
     });
@@ -139,7 +139,7 @@ export class TransportRouteComponent implements OnDestroy {
   }
   viewData(row: any) {
     if (!row) {
-      this.networkService.getTransportRoute(this.buildPayload()).subscribe(response => {
+      this.operationService.getTransportRoute(this.buildPayload()).subscribe(response => {
         this.rowData = response?.data?.data || [];
         this.totalItems = response?.data?.totalRecords || 0;
       });
@@ -176,7 +176,7 @@ export class TransportRouteComponent implements OnDestroy {
       header: 'Delete Confirmation',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        this.networkService.deleteTransportRoute(idArray).subscribe({
+        this.operationService.deleteTransportRoute(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
           }

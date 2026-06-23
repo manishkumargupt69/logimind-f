@@ -15,6 +15,7 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { TooltipModule } from 'primeng/tooltip';
 import { CheckboxModule } from 'primeng/checkbox';
+import { ServiceNetworkService } from '../service-network.service';
 
 @Component({
   selector: 'app-service-network-form',
@@ -48,6 +49,7 @@ export class ServiceNetworkFormComponent implements OnInit {
   private commonFunctionService = inject(CommonFunctionService);
   private confirmationService = inject(ConfirmationService);
   readonly translationService = inject(TranslationService);
+  private serviceNetworkService = inject(ServiceNetworkService);
   readonly t = this.translationService.translate.bind(this.translationService);
   viewOnly = false;
 
@@ -158,7 +160,7 @@ export class ServiceNetworkFormComponent implements OnInit {
         const config = this.geoTypeEndpoints[this.initialValue.geoType];
         this.http.post<any>(
           environment.baseUrls.api + config.endpoint,
-          {...config.payload, filters: { name: { in: [this.initialValue.fromGeoName, this.initialValue.toGeoName] } }}
+          { ...config.payload, filters: { name: { in: [this.initialValue.fromGeoName, this.initialValue.toGeoName] } } }
         ).subscribe(res => {
           const arr = res?.data?.data || [];
           this.fromGeoNameOptions = arr.map((item: any) => ({ label: config.optionLabel(item), value: item[config.optionValue] }));
@@ -316,31 +318,19 @@ export class ServiceNetworkFormComponent implements OnInit {
 
     const initialValue = (window.history.state && window.history.state.initialValue) ? window.history.state.initialValue : null;
     if (initialValue && initialValue.id) {
-      this.http.put<any>(
-        environment.baseUrls.api + 'serviceNetwork/update-serviceNetwork/' + initialValue.id,
-        payload,
-        { headers: { id: initialValue.id } }
-      ).subscribe({
+      this.serviceNetworkService.updateServiceNetwork(initialValue.id, payload).subscribe({
         next: (res: any) => {
-          // ✅ API response as-is
-          this.utilityService.showSuccess(res?.data?.message || res?.message || 'Service network updated successfully.');
-          this.router.navigate(['/master/network/service-network']);
+          this.router.navigate(['/masterData/operation/service-network']);
         },
         error: (err: any) => {
-          // ✅ API error as-is
-          this.utilityService.showError(err?.error?.message || err?.message);
         }
       });
     } else {
-      this.http.post<any>(environment.baseUrls.api + 'serviceNetwork/add-serviceNetwork', payload).subscribe({
+      this.serviceNetworkService.addServiceNetwork(payload).subscribe({
         next: (res: any) => {
-          // ✅ API response as-is
-          this.utilityService.showSuccess(res?.data?.message || res?.message || 'Service network saved successfully.');
-          this.router.navigate(['/master/network/service-network']);
+          this.router.navigate(['/masterData/operation/service-network']);
         },
         error: (err: any) => {
-          // ✅ API error as-is
-          this.utilityService.showError(err?.error?.message || err?.message);
         }
       });
     }
@@ -497,7 +487,7 @@ export class ServiceNetworkFormComponent implements OnInit {
   }
 
   goBack() {
-    this.router.navigate(['master/network/service-network']);
+    this.router.navigate(['masterData/operation/service-network']);
   }
 
   onCancel() {

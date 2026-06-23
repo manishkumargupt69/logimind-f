@@ -117,7 +117,11 @@ export class IstnReceiveComponent implements OnDestroy {
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
       ...extra,
-      filters: { receiveDate: null, dispatchDate: { not: null } },
+      filters: {
+        ...(this.lastPayload.filters || {}),
+        receiveDate: null,
+        dispatchDate: { not: null },
+      },
       include: {
         itemGroup: { select: { nameCode: true } },
         fromStore: { select: { storeName: true } },

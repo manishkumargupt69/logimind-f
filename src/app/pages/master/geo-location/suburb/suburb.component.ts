@@ -17,7 +17,6 @@ import { DialogModule } from 'primeng/dialog';
 import { ButtonModule } from 'primeng/button';
 import { DropdownModule } from 'primeng/dropdown';
 import { CommonModule } from '@angular/common';
-import { NetworkService } from '../../network/network.service';
 import { AdminService } from '@/pages/masterData/admin/admin.service';
 
 @Component({

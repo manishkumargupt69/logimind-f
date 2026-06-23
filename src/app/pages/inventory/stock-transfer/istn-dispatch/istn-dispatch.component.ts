@@ -61,9 +61,9 @@ export class IstnDispatchComponent {
       ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
-      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
       ...extra,
       filters: {
+        ...(this.lastPayload.filters || {}),
         dispatchDate: { not: null },
       },
       include: {
