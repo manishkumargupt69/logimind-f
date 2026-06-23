@@ -6,11 +6,6 @@ export const MASTER_ROUTES: Routes = [
     loadComponent: () => import('./master.component').then((m) => m.MasterComponent),
     children: [
       {
-        path: 'geo-location',
-        data: { breadcrumb: 'Geo Location' },
-        loadChildren: () => import('./geo-location/geo-location.routes').then(m => m.GEO_LOCATION_ROUTES)
-      },
-      {
         path: 'oda',
         data: { breadcrumb: 'ODA' },
         loadChildren: () => import('./oda/oda.routes').then(c => c.ODA_ROUTES)

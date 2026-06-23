@@ -13,7 +13,6 @@ import { firstValueFrom, map, Observable } from 'rxjs';
 import { primeNgModules } from '@/importPrimeNg';
 import { UtilityService } from '@/layout/service/utility.service';
 import { ConfigService } from '@/pages/master/config/config.service';
-import { GeoServiceService } from '@/pages/master/geo-location/geo-service.service';
 import { AccountService } from '@/pages/masterData/account/account.service';
 import { ProcurementService } from '@/pages/procurement/procurement.service';
 import { MobileCountryInputComponent } from '@/shared/components/mobile-country-input/mobile-country-input.component';
@@ -24,6 +23,8 @@ import { DriverService } from '@/pages/masterData/fleet/driver/driver.service';
 import { AdminService } from '@/pages/masterData/admin/admin.service';
 import { UserService } from '../user.service';
 import { GlobalService } from '@/pages/masterData/global/global.service';
+import { OperationService } from '@/pages/masterData/operation/operation.service';
+import { GeoService } from '@/pages/operations/geo/geo.service';
 
 interface SelectOption {
   label: string;
@@ -52,7 +53,8 @@ export class UserFormComponent implements OnInit {
   private driverService = inject(DriverService);
   private procurementService = inject(ProcurementService);
   private configService = inject(ConfigService);
-  private geoService = inject(GeoServiceService);
+  private operationService = inject(OperationService);
+  private geoService = inject(GeoService);
   private utilityService = inject(UtilityService);
   readonly translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
@@ -1062,14 +1064,14 @@ export class UserFormComponent implements OnInit {
 
   private loadStates(searchTerm = ''): void {
     this.mapOptions(
-      this.geoService.getStates(this.buildTypeaheadPayload(searchTerm, 'nameCode', { sortBy: 'nameCode', sortOrder: 'asc' })),
+      this.operationService.getState(this.buildTypeaheadPayload(searchTerm, 'nameCode', { sortBy: 'nameCode', sortOrder: 'asc' })),
       (item) => item?.nameCode || ''
     )
       .subscribe(options => this.stateOptions = options);
   }
 
   private loadCities(stateId: string, selectedCityId?: string | null, selectedPostalCodeId?: string | null): void {
-    this.geoService.getCity({
+    this.operationService.getCity({
       filters: { stateId: { equals: stateId } },
       sortBy: 'name',
       sortOrder: 'asc'

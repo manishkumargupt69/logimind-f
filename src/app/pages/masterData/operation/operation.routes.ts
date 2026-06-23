@@ -31,7 +31,7 @@ export const OPERATION_ROUTES: Routes = [
         data: { breadcrumb: 'Service Network' },
         loadComponent: () => import('./service-network/service-network.component').then((m) => m.ServiceNetworkComponent)
     },
-        {
+    {
         path: 'service-network/service-network-form',
         data: { breadcrumb: 'Service Network Form' },
         loadComponent: () => import('./service-network/service-network-form/service-network-form.component').then((m) => m.ServiceNetworkFormComponent),
@@ -41,9 +41,42 @@ export const OPERATION_ROUTES: Routes = [
         data: { breadcrumb: 'Service Network Leg' },
         loadComponent: () => import('./transport-route/transport-route.component').then((m) => m.TransportRouteComponent)
     },
-     {
+    {
         path: 'service-network-leg/service-network-leg-form',
         data: { breadcrumb: 'Service Network Leg Form' },
         loadComponent: () => import('./transport-route/transport-route-form/transport-route-form.component').then((m) => m.TransportRouteFormComponent)
-    }
+    },
+    {
+        path: 'country',
+        data: { breadcrumb: 'Country' },
+        loadComponent: () => import('./country/country.component').then((m) => m.CountryComponent)
+    },
+    {
+        path: 'country/country-form',
+        data: { breadcrumb: 'Country Form' },
+        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
+        canActivate: [FormAccessGuard]
+    },
+    {
+        path: 'state',
+        data: { breadcrumb: 'State' },
+        loadComponent: () => import('./state/state.component').then((m) => m.StateListComponent)
+    },
+    {
+        path: 'state/state-form',
+        data: { breadcrumb: 'State Form' },
+        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
+        canActivate: [FormAccessGuard]
+    },
+    {
+        path: 'city',
+        data: { breadcrumb: 'City' },
+        loadComponent: () => import('./city/city.component').then((m) => m.CityComponent)
+    },
+    {
+        path: 'city/city-form',
+        data: { breadcrumb: 'City Form' },
+        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
+        canActivate: [FormAccessGuard]
+    },
 ];

@@ -4,6 +4,25 @@ import { environment } from 'src/environment/environment';
 import { Observable } from 'rxjs';
 import { ACTIVITY_MASTER_ENDPOINTS, ROLE_BASED_DATA_SECURITY_ENDPOINTS, CARRIER_ENDPOINTS, FACE_LOG_ENDPOINTS, CHANGE_AUDIT_LOG, CHARGE_HIERARCHY_ENDPOINTS, CONSIGNOR_CONSIGNEE_ENDPOINTS, EMPLOYEE_ENDPOINTS, FINANCIAL_YEAR, JOB_ENDPOINTS, LANGUAGE_ENDPOINTS, MATERIAL_ENDPOINTS, NOTIFICATION_ENDPOINTS, PROCESS_LEVEL_ENDPOINTS, SCHEDULE_ENDPOINTS, SERVICE_ENDPOINTS, SERVICE_JOB_MAPPING_ENDPOINTS, STATIONARY_ENDPOINTS, SYSTEM_LEVEL_ENDPOINTS, ODA_ENDPOINTS, TRANSPORT_ROUTE_ENDPOINTS, TRANSACTION_ENDPOINTS, JOB_MASTER_ENDPOINTS, AUTO_MAIL_CONFIG_ENDPOINTS, MASTER_ADMIN_SKILL, MASTER_MECHANIC, GET_TABLE_SETTINGS, CHANGE_LOG_CONFIG_ENDPOINTS } from '@/apiEndPoint';
 
+export interface ColumnSettingDto {
+  field: string;
+  headerName: string;
+  hide: boolean;
+  filter: boolean;
+  sortable: boolean;
+  directValue: any;
+  order?: number | null;
+  width?: number | null;
+
+}
+
+
+export interface TableSettingDto {
+  tableName: string;
+  userId?: string | null;
+  roleId?: string | null;
+  settings: ColumnSettingDto[];
+}
 
 @Injectable({
   providedIn: 'root'
@@ -30,6 +49,33 @@ export class ConfigService {
   addLanguage(data: any): Observable<{ status: string; data: any }> {
     return this.http.post<{ status: string; data: any }>(
       `${environment.baseUrls.api}${LANGUAGE_ENDPOINTS['ADD']}`, data
+    );
+  }
+
+  // table setting
+  saveTableSetting(payload: {
+    tableName: string;
+    settings: any[];
+    clientId?: number | null;
+    targetUserId?: string;
+    targetRoleId?: string | number;
+  }): Observable<any> {
+    return this.http.post(`${environment.baseUrls.api}tableSetting/save-tableSetting`, payload);
+  }
+
+  searchTableSettings(payload: any) {
+    return this.http.post<any>(`${environment.baseUrls.api}tableSetting/search-tableSetting`, payload);
+  }
+
+  getEffectiveSettingByTableName(payload: {
+    tableName: string;
+    clientId?: number | null;
+    targetUserId?: string;
+    targetRoleId?: string | number;
+  }): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrls.api}tableSetting/get-effective-setting`,
+      payload
     );
   }
 

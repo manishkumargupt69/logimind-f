@@ -3,13 +3,12 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { ConfirmationService } from 'primeng/api';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { MasterListComponent } from 'src/app/shared/master-list.component';
-import { GeoServiceService } from 'src/app/pages/master/geo-location/geo-service.service'
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
-import { MasterService } from '../../master.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { Subject } from 'rxjs';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { GeoService } from '../geo.service';
 
 @Component({
   selector: 'app-region',
@@ -24,9 +23,8 @@ export class RegionListComponent implements OnDestroy {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
-  private geoService = inject(GeoServiceService);
+  private geoService = inject(GeoService);
   private configService = inject(MasterFieldConfigService);
-  private masterService = inject(MasterService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
   private commonfunctionservice = inject(CommonFunctionService)
@@ -127,7 +125,7 @@ export class RegionListComponent implements OnDestroy {
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/master/geo-location/region/region-form'], {
+    this.router.navigate(['/operations/geo/region/region-form'], {
       info: {
         master: 'region',
         initialValue: selected,
@@ -145,7 +143,7 @@ export class RegionListComponent implements OnDestroy {
   }
 
   async addData() {
-    this.router.navigate(['/master/geo-location/region/region-form'], {
+    this.router.navigate(['/operations/geo/region/region-form'], {
       info: {
         master: 'region',
         initialValue: {},
@@ -199,7 +197,7 @@ export class RegionListComponent implements OnDestroy {
       geo: geoIds
     };
 
-    this.router.navigate(['/master/geo-location/region/region-form'], {
+    this.router.navigate(['/operations/geo/region/region-form'], {
       info: {
         master: 'region',
         initialValue: processed,

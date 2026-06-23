@@ -3,36 +3,32 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { ConfirmationService } from 'primeng/api';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { MasterListComponent } from 'src/app/shared/master-list.component';
-import { GeoServiceService } from 'src/app/pages/master/geo-location/geo-service.service'
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
-import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
-import { MasterService } from '../../master.service';
-import { RoleManagementService } from '@/shared/services/role-management.service';
 import { Subject, takeUntil } from 'rxjs';
+import { RoleManagementService } from '@/shared/services/role-management.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { GeoService } from '../geo.service';
 
 @Component({
-  selector: 'app-sub-zone',
+  selector: 'app-zone',
   standalone: true,
   providers: [ConfirmationService,],
   imports: [MasterListComponent, ConfirmDialogModule],
-  templateUrl: './sub-zone.component.html',
-  styleUrl: './sub-zone.component.scss',
+  templateUrl: './zone.component.html',
+  styleUrl: './zone.component.scss',
   encapsulation: ViewEncapsulation.None
 })
-export class SubZoneComponent implements OnDestroy {
+export class ZoneComponent implements OnDestroy {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
-  private geoService = inject(GeoServiceService);
-  private formEvents = inject(MasterFormEventsService);
+  private geoService = inject(GeoService);
   private configService = inject(MasterFieldConfigService);
-  private masterService = inject(MasterService);
   private roleManagementService = inject(RoleManagementService);
-  private destroy$ = new Subject<void>();
   private commonfunctionservice = inject(CommonFunctionService)
 
+  private destroy$ = new Subject<void>();
   rowData: any[] = [];
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 25, search: '', sortBy: '', sortOrder: '' };
@@ -53,6 +49,8 @@ export class SubZoneComponent implements OnDestroy {
     suppressSorting: false,
     suppressFilterSync: true,
   };
+
+  // theme = themeQuartz.withParams({ accentColor: 'blue' });
   gridOptions = {
     rowSelection: {
       mode: 'multiRow',
@@ -60,9 +58,10 @@ export class SubZoneComponent implements OnDestroy {
       headerCheckbox: true
     }
   };
+
   exportFn = (payload: any) => {
     const finalPayload = this.buildPayload(payload);
-    return this.geoService.getSubZone(finalPayload);
+    return this.geoService.getZone(finalPayload);
   };
   constructor(private route: ActivatedRoute) { }
 
@@ -81,6 +80,7 @@ export class SubZoneComponent implements OnDestroy {
         this.componentName = sessionStorage.getItem('currentComponent') || '';
       }
     });
+
     this.getData(this.lastPayload);
     this.setToolbarPermissions();
   }
@@ -90,6 +90,7 @@ export class SubZoneComponent implements OnDestroy {
       page: this.lastPayload.page,
       limit: this.lastPayload.limit,
       include: {
+        type: { select: { id: true, codeValue: true } },
         geo: {
           include: {
             state: { select: { nameCode: true } },
@@ -97,9 +98,8 @@ export class SubZoneComponent implements OnDestroy {
             zone: { select: { name: true } },
             suburb: { select: { name: true } },
             region: { select: { name: true } },
-            postalCode: { select: { code: true } },
-            subZone: { select: { name: true } }
-          },
+            postalCode: { select: { code: true } }
+          }
         }
       },
       ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
@@ -123,39 +123,40 @@ export class SubZoneComponent implements OnDestroy {
   }
 
   getData(payload: any) {
-    this.geoService.getSubZone(this.buildPayload()).subscribe(response => {
+    this.geoService.getZone(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
+    });
+
+  }
+
+  async addData() {
+    this.router.navigate(['/operations/geo/zone/zone-form'], {
+      info: {
+        master: 'zone',
+        initialValue: {},
+        returnUrl: this.router.url
+      }
     });
   }
   viewData(row: any) {
     if (!row) {
-      this.geoService.getSubZone(this.buildPayload()).subscribe(response => {
+      this.geoService.getZone(this.buildPayload()).subscribe(response => {
         this.rowData = response?.data?.data || [];
         this.totalItems = response?.data?.totalRecords || 0;
       });
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/master/geo-location/sub-zone/sub-zone-form'], {
+    this.router.navigate(['/operations/geo/zone/zone-form'], {
       info: {
-        master: 'subzone',
+        master: 'zone',
         initialValue: selected,
         returnUrl: this.router.url,
         viewOnly: true
       }
     });
   }
-  async addData() {
-    this.router.navigate(['/master/geo-location/sub-zone/sub-zone-form'], {
-      info: {
-        master: 'subzone',
-        initialValue: {},
-        returnUrl: this.router.url
-      }
-    });
-  }
-
   async editData(row: any) {
     if (!row) {
       this.utilityService.showWarn('Please select a row to edit.');
@@ -185,12 +186,12 @@ export class SubZoneComponent implements OnDestroy {
           case 'suburb':
             geoIds = selected.geo.map((g: any) => g.suburbId || g.id).filter(Boolean);
             break;
-          case 'zone':
-            geoIds = selected.geo.map((g: any) => g.zoneId || g.id).filter(Boolean);
-            break;
           case 'postalcode':
           case 'postal code':
             geoIds = selected.geo.map((g: any) => g.postalCodeId || g.id).filter(Boolean);
+            break;
+          case 'subZone':
+            geoIds = selected.geo.map((g: any) => g.subZoneId || g.id).filter(Boolean);
             break;
           default:
             geoIds = selected.geo.map((g: any) => g.id).filter(Boolean);
@@ -204,15 +205,14 @@ export class SubZoneComponent implements OnDestroy {
       geo: geoIds
     };
 
-    this.router.navigate(['/master/geo-location/sub-zone/sub-zone-form'], {
+    this.router.navigate(['/operations/geo/zone/zone-form'], {
       info: {
-        master: 'subzone',
+        master: 'zone',
         initialValue: processed,
         returnUrl: this.router.url
       }
     });
   }
-
 
   confirmDelete(item: string | any | any[]) {
     const idArray = Array.isArray(item)
@@ -224,16 +224,16 @@ export class SubZoneComponent implements OnDestroy {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn('Please select at least one subzone to delete.');
+      this.utilityService.showWarn('Please select at least one zone to delete.');
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} subzone(s)?`,
+      message: `Are you sure you want to delete ${idArray.length} zone(s)?`,
       header: 'Delete Confirmation',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        this.geoService.deleteSubZone(idArray).subscribe({
+        this.geoService.deleteZone(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
           }
@@ -242,11 +242,9 @@ export class SubZoneComponent implements OnDestroy {
     });
   }
 
-
-
-
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
   }
+
 }

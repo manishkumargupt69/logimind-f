@@ -3,36 +3,34 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { ConfirmationService } from 'primeng/api';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { MasterListComponent } from 'src/app/shared/master-list.component';
-import { GeoServiceService } from 'src/app/pages/master/geo-location/geo-service.service'
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
-import { MasterService } from '../../master.service';
+import { CommonModule } from '@angular/common';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { Subject, takeUntil } from 'rxjs';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { OperationService } from '../operation.service';
 
 @Component({
-  selector: 'app-country',
+  selector: 'app-state',
   standalone: true,
+  imports: [MasterListComponent, ConfirmDialogModule, CommonModule],
   providers: [ConfirmationService,],
-  imports: [MasterListComponent, ConfirmDialogModule],
-  templateUrl: './country.component.html',
-  styleUrl: './country.component.scss',
+  templateUrl: 'state.component.html',
+  styleUrls: ['state.component.scss'],
   encapsulation: ViewEncapsulation.None
 })
-export class CountryComponent implements OnDestroy {
+export class StateListComponent implements OnDestroy {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
-  private geoService = inject(GeoServiceService);
+  private operationService = inject(OperationService);
   private configService = inject(MasterFieldConfigService);
-  private masterService = inject(MasterService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
   private commonfunctionservice = inject(CommonFunctionService)
 
   rowData: any[] = [];
-  totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 25, search: '', sortBy: '', sortOrder: '' };
   showAdd = false;
   showEdit = false;
@@ -40,27 +38,29 @@ export class CountryComponent implements OnDestroy {
   showView = false;
   moduleName = '';
   componentName = '';
-  columnDefs = [];
+  totalItems: number = 0;
+  columnDefs: any[] = [];
   defaultColDef = {
     resizable: true,
     editable: true,
     sortable: true,
     filter: true,
     flex: 1,
-    minWidth: 150
+    minWidth: 150,
+    suppressSorting: false,
+    suppressFilterSync: true,
   };
-
   gridOptions = {
     rowSelection: {
       mode: 'multiRow',
       checkboxes: true,
-      headerCheckbox: true
-    }
+      headerCheckbox: true,
+    },
   };
 
   exportFn = (payload: any) => {
-    const finalPayload = this.buildPayload(payload); // payload = { format: 'Excel' }
-    return this.geoService.getCountry(finalPayload);
+    const finalPayload = this.buildPayload(payload);
+    return this.operationService.getState(finalPayload);
   };
   constructor(private route: ActivatedRoute) { }
 
@@ -83,6 +83,21 @@ export class CountryComponent implements OnDestroy {
     this.setToolbarPermissions();
   }
 
+  buildPayload(extra = {}) {
+    return {
+      page: this.lastPayload.page,
+      limit: this.lastPayload.limit,
+      include: {
+        country: { select: { nameCode: true } }
+      },
+      ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
+      sortBy: this.lastPayload.sortBy || 'createdAt',
+      sortOrder: this.lastPayload.sortOrder || 'desc',
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
+      ...extra
+    };
+  }
+
   onTablePayload(payload: any) {
     this.lastPayload = { ...this.lastPayload, ...payload };
     this.getData(this.lastPayload);
@@ -94,30 +109,18 @@ export class CountryComponent implements OnDestroy {
     this.showEdit = permissions.includes('write');
     this.showDelete = permissions.includes('delete');
   }
-  buildPayload(extra = {}) {
-    return {
-      page: this.lastPayload.page,
-      limit: this.lastPayload.limit,
-      ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
-      sortBy: this.lastPayload.sortBy || 'createdAt',
-      sortOrder: this.lastPayload.sortOrder || 'desc',
-      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),      ...extra
-    };
-  }
 
   getData(payload: any) {
-    this.lastPayload = { ...this.lastPayload, ...payload };
-    const apiPayload = this.buildPayload();
-    this.geoService.getCountry(apiPayload).subscribe(response => {
+    this.operationService.getState(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
   }
 
   async addData() {
-    this.router.navigate(['/master/geo-location/country/country-form'], {
+    this.router.navigate(['/masterData/operation/state/state-form'], {
       info: {
-        master: 'country',
+        master: 'state',
         initialValue: {},
         returnUrl: this.router.url
       }
@@ -135,9 +138,9 @@ export class CountryComponent implements OnDestroy {
       this.utilityService.showWarn('You are not allowed to edit this record.');
       return;
     }
-    this.router.navigate(['/master/geo-location/country/country-form'], {
+    this.router.navigate(['/masterData/operation/state/state-form'], {
       info: {
-        master: 'country',
+        master: 'state',
         initialValue: selected,
         returnUrl: this.router.url
       }
@@ -145,43 +148,51 @@ export class CountryComponent implements OnDestroy {
   }
   viewData(row: any) {
     if (!row) {
-    this.geoService.getCountry(this.buildPayload()).subscribe(response => {
-      this.rowData = response?.data?.data || [];
-      this.totalItems = response?.data?.totalRecords || 0;
-    });
+      this.operationService.getState(this.buildPayload()).subscribe(response => {
+        this.rowData = response?.data?.data || [];
+        this.totalItems = response?.data?.totalRecords || 0;
+      });
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/master/geo-location/country/country-form'], {
+    this.router.navigate(['/masterData/operation/state/state-form'], {
       info: {
-        master: 'country',
+        master: 'state',
         initialValue: selected,
         returnUrl: this.router.url,
         viewOnly: true
       }
     });
   }
-  confirmDelete(ids: string[] | string) {
-    const idArray = Array.isArray(ids) ? ids : [ids];
+  confirmDelete(item: string | any | any[]) {
+    const idArray = Array.isArray(item)
+      ? item.map((row: any) => row.id || row).filter((id: any) => !!id)
+      : typeof item === 'string'
+        ? [item]
+        : item && typeof item === 'object' && item.id
+          ? [item.id]
+          : [];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn('Please select at least one row to delete.');
+      this.utilityService.showWarn('Please select at least one state to delete.');
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} country(ies)?`,
+      message: `Are you sure you want to delete ${idArray.length} state(s)?`,
       header: 'Delete Confirmation',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        this.geoService.deleteCountry(idArray).subscribe({
+        this.operationService.deleteState(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
           }
         });
-      }
+      },
     });
   }
+
+
 
 
 
@@ -189,6 +200,4 @@ export class CountryComponent implements OnDestroy {
     this.destroy$.next();
     this.destroy$.complete();
   }
-
-
 }
