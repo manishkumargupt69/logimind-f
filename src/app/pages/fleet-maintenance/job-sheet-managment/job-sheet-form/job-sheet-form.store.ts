@@ -37,7 +37,7 @@ export class JobSheetFormStore {
 
   // ── Wizard signals ────────────────────────────────────────────────────────
   currentStep = signal<number>(1);
-  totalSteps = 7;
+  totalSteps = 6;
 
   isReadOnly = signal<boolean>(false);
   isEditMode = signal<boolean>(false);
@@ -132,11 +132,12 @@ export class JobSheetFormStore {
       itemName: [''],
       make: [{ value: '', disabled: true }],
       model: [{ value: '', disabled: true }],
-      availableQty: [{ value: 0, disabled: true }],
-      requiredQty: [1, [Validators.required, Validators.min(1)]],
-      approvedQty: [{ value: 0, disabled: true }],
-      issuedQty: [{ value: 0, disabled: true }],
-      pendingQty: [{ value: 0, disabled: true }],
+      availableQty: [{ value: null, disabled: true }],
+      requiredQty: [null, [Validators.required, Validators.min(1)]],
+      approvedQty: [{ value: null, disabled: true }],
+      issuedQty: [{ value: null, disabled: true }],
+      consumedQty: [{ value: null, disabled: true }],
+      pendingQty: [{ value: null, disabled: true }],
       uomId: [null],
       uomName: [{ value: '', disabled: true }],
       remarks: [''],
