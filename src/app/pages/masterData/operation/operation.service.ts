@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiClientService } from '@/core/api/api-client.service';
-import { INSTRUCTION_ENDPOINTS, SERVICE_NETWORK_ENDPOINTS, SHIP_POINT_ENDPOINTS, TRANSPORT_ROUTE_ENDPOINTS } from '@/apiEndPoint';
+import { CITY_ENDPOINTS, COUNTRY_ENDPOINTS, INSTRUCTION_ENDPOINTS, SERVICE_NETWORK_ENDPOINTS, SHIP_POINT_ENDPOINTS, STATE_ENDPOINTS, TRANSPORT_ROUTE_ENDPOINTS } from '@/apiEndPoint';
 
 @Injectable({
   providedIn: 'root'
@@ -39,5 +39,32 @@ export class OperationService {
 
   deleteServiceNetwork(ids: string[]): Observable<any> {
     return this.apiClient.delete(SERVICE_NETWORK_ENDPOINTS.DELETE, 'api', { body: { ids } });
+  }
+
+  getCountry(payload: any): Observable<any> {
+    return this.apiClient.post(COUNTRY_ENDPOINTS.GET_ALL, payload);
+  }
+
+  deleteCountry(ids: string[]): Observable<any> {
+    return this.apiClient.delete(COUNTRY_ENDPOINTS.DELETE, 'api', { body: { ids } });
+  }
+  getState(payload: any): Observable<any> {
+    return this.apiClient.post(STATE_ENDPOINTS.GET_ALL, payload);
+  }
+
+  deleteState(ids: string[]): Observable<any> {
+    return this.apiClient.delete(STATE_ENDPOINTS.DELETE, 'api', { body: { ids } });
+  }
+
+  getCity(payload: any): Observable<any> {
+    return this.apiClient.post(CITY_ENDPOINTS.GET_ALL, payload);
+  }
+
+  facilityCity(payload: any): Observable<any> {
+    return this.apiClient.post(CITY_ENDPOINTS.FACILITY, payload);
+  }
+
+  deleteCity(ids: string[]): Observable<any> {
+    return this.apiClient.delete(CITY_ENDPOINTS.DELETE, 'api', { body: { ids } });
   }
 }

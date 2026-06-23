@@ -3,13 +3,12 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { ConfirmationService } from 'primeng/api';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { MasterListComponent } from 'src/app/shared/master-list.component';
-import { GeoServiceService } from 'src/app/pages/master/geo-location/geo-service.service'
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
-import { MasterService } from '../../master.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { Subject, takeUntil } from 'rxjs';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { OperationService } from '../operation.service';
 
 @Component({
   selector: 'app-country',
@@ -24,9 +23,8 @@ export class CountryComponent implements OnDestroy {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
-  private geoService = inject(GeoServiceService);
+  private operationService = inject(OperationService);
   private configService = inject(MasterFieldConfigService);
-  private masterService = inject(MasterService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
   private commonfunctionservice = inject(CommonFunctionService)
@@ -60,7 +58,7 @@ export class CountryComponent implements OnDestroy {
 
   exportFn = (payload: any) => {
     const finalPayload = this.buildPayload(payload); // payload = { format: 'Excel' }
-    return this.geoService.getCountry(finalPayload);
+    return this.operationService.getCountry(finalPayload);
   };
   constructor(private route: ActivatedRoute) { }
 
@@ -108,14 +106,14 @@ export class CountryComponent implements OnDestroy {
   getData(payload: any) {
     this.lastPayload = { ...this.lastPayload, ...payload };
     const apiPayload = this.buildPayload();
-    this.geoService.getCountry(apiPayload).subscribe(response => {
+    this.operationService.getCountry(apiPayload).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
   }
 
   async addData() {
-    this.router.navigate(['/master/geo-location/country/country-form'], {
+    this.router.navigate(['/masterData/operation/country/country-form'], {
       info: {
         master: 'country',
         initialValue: {},
@@ -135,7 +133,7 @@ export class CountryComponent implements OnDestroy {
       this.utilityService.showWarn('You are not allowed to edit this record.');
       return;
     }
-    this.router.navigate(['/master/geo-location/country/country-form'], {
+    this.router.navigate(['/masterData/operation/country/country-form'], {
       info: {
         master: 'country',
         initialValue: selected,
@@ -145,14 +143,14 @@ export class CountryComponent implements OnDestroy {
   }
   viewData(row: any) {
     if (!row) {
-    this.geoService.getCountry(this.buildPayload()).subscribe(response => {
-      this.rowData = response?.data?.data || [];
-      this.totalItems = response?.data?.totalRecords || 0;
-    });
+      this.operationService.getCountry(this.buildPayload()).subscribe(response => {
+        this.rowData = response?.data?.data || [];
+        this.totalItems = response?.data?.totalRecords || 0;
+      });
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/master/geo-location/country/country-form'], {
+    this.router.navigate(['/masterData/operation/country/country-form'], {
       info: {
         master: 'country',
         initialValue: selected,
@@ -174,7 +172,7 @@ export class CountryComponent implements OnDestroy {
       header: 'Delete Confirmation',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        this.geoService.deleteCountry(idArray).subscribe({
+        this.operationService.deleteCountry(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
           }

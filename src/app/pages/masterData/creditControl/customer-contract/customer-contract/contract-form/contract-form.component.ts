@@ -30,7 +30,6 @@ import { TableModule } from 'primeng/table';
 import { primeNgModules } from '@/importPrimeNg';
 import { TabViewModule } from 'primeng/tabview';
 import { GlobalService } from '@/pages/masterData/global/global.service';
-import { GeoServiceService } from '@/pages/master/geo-location/geo-service.service';
 import { CITY_ENDPOINTS, CUSTOMER_ENDPOINTS, MATERIAL_ENDPOINTS, SERVICE_ENDPOINTS, SUB_SERVICE_ENDPOINTS, UOM_ENDPOINTS, VEHICLE_TYPE_ENDPOINTS, VENDOR_ENDPOINTS } from '@/apiEndPoint';
 import * as ExcelJS from 'exceljs';
 import { V } from 'node_modules/@angular/cdk/scrolling-module.d-ud2XrbF8';
@@ -39,6 +38,7 @@ import { FleetService } from '@/pages/masterData/fleet/fleet.service';
 import { ContractService } from '../../contract.service';
 import { AccountService } from '@/pages/masterData/account/account.service';
 import { InventoryService } from '@/pages/masterData/inventory/inventory.service';
+import { OperationService } from '@/pages/masterData/operation/operation.service';
 
 type DropdownOption = { label: string; value: string; id?: string };
 
@@ -330,7 +330,7 @@ export class ContractFormComponent {
     private configService: ConfigService,
     private inventoryService: InventoryService,
     private http: HttpClient,
-    private geoService: GeoServiceService,
+    private geoService: OperationService,
     private fleetService: FleetService,
   ) {
     this.contractForm = this.fb.group({});

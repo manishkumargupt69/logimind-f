@@ -4,11 +4,9 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { ConfirmationService } from 'primeng/api';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { MasterListComponent } from 'src/app/shared/master-list.component';
-import { GeoServiceService } from 'src/app/pages/master/geo-location/geo-service.service'
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
-import { MasterService } from '../../master.service';
 import { Subject, takeUntil } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
@@ -18,9 +16,10 @@ import { ButtonModule } from 'primeng/button';
 import { DropdownModule } from 'primeng/dropdown';
 import { CommonModule } from '@angular/common';
 import { AdminService } from '@/pages/masterData/admin/admin.service';
+import { GeoService } from '../geo.service';
 
 @Component({
-  selector: 'app-postal-code',
+  selector: 'app-suburb',
   standalone: true,
   providers: [ConfirmationService],
   imports: [
@@ -31,18 +30,17 @@ import { AdminService } from '@/pages/masterData/admin/admin.service';
     DropdownModule,
     ReactiveFormsModule,
     CommonModule],
-  templateUrl: './postal-code.component.html',
-  styleUrl: './postal-code.component.scss',
+  templateUrl: './suburb.component.html',
+  styleUrl: './suburb.component.scss',
   encapsulation: ViewEncapsulation.None
 })
-export class PostalCodeComponent implements OnDestroy {
+export class SuburbComponent implements OnDestroy {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
-  private geoService = inject(GeoServiceService);
+  private geoService = inject(GeoService);
   private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
-  private masterService = inject(MasterService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
   private commonfunctionservice = inject(CommonFunctionService);
@@ -52,6 +50,8 @@ export class PostalCodeComponent implements OnDestroy {
   readonly t = this.translationService.translate.bind(this.translationService);
 
   rowData: any[] = [];
+  totalItems: number = 0;
+  lastPayload: any = { page: 1, limit: 25, search: '', sortBy: '', sortOrder: '' };
   showAdd = false;
   showEdit = false;
   showDelete = false;
@@ -59,18 +59,15 @@ export class PostalCodeComponent implements OnDestroy {
   facilityType = false;
   moduleName = '';
   componentName = '';
-  totalItems: number = 0;
-  lastPayload: any = { page: 1, limit: 25, search: '', sortBy: '', sortOrder: '' };
   columnDefs = [];
   showFacilityDialog = false;
   facilityForm: FormGroup;
-  areaOptions: any[] = [];
   salesOfficeOptions: any[] = [];
   serviceOfficeOptions: any[] = [];
   pickupBranchOptions: any[] = [];
   deliveryBranchOptions: any[] = [];
   hubOptions: any[] = [];
-  selectedPostalCode: any = null;
+  selectedSuburb: any = null;
 
   defaultColDef = {
     resizable: true,
@@ -80,7 +77,7 @@ export class PostalCodeComponent implements OnDestroy {
     flex: 1,
     minWidth: 150,
     suppressSorting: false,
-    suppressFilterSync: true,
+    suppressFilterSync: true
   };
 
   gridOptions = {
@@ -93,12 +90,11 @@ export class PostalCodeComponent implements OnDestroy {
 
   exportFn = (payload: any) => {
     const finalPayload = this.buildPayload(payload);
-    return this.geoService.getPostalCode(finalPayload);
+    return this.geoService.getSuburb(finalPayload);
   };
 
   constructor(private route: ActivatedRoute) {
     this.facilityForm = this.fb.group({
-      postalCodeId: [null, Validators.required],
       salesOfficeId: [null, Validators.required],
       pickupBranchId: [null, Validators.required],
       deliveryBranchId: [null, Validators.required],
@@ -122,6 +118,24 @@ export class PostalCodeComponent implements OnDestroy {
     this.setToolbarPermissions();
   }
 
+  buildPayload(extra = {}) {
+    return {
+      page: this.lastPayload.page,
+      limit: this.lastPayload.limit,
+      include: {
+        city: { select: { name: true } },
+        state: { select: { nameCode: true } },
+        country: { select: { nameCode: true } },
+        postalCode: { include: { postalCodeArea: { select: { code: true } } } }
+      },
+      ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
+      sortBy: this.lastPayload.sortBy || 'createdAt',
+      sortOrder: this.lastPayload.sortOrder || 'desc',
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
+      ...extra
+    };
+  }
+
   onTablePayload(payload: any) {
     this.lastPayload = { ...this.lastPayload, ...payload };
     this.getData(this.lastPayload);
@@ -136,65 +150,24 @@ export class PostalCodeComponent implements OnDestroy {
     this.facilityType = permissions.includes('write');
   }
 
-  buildPayload(extra = {}) {
-    return {
-      page: this.lastPayload.page,
-      limit: this.lastPayload.limit,
-      include: {
-        country: { select: { nameCode: true } },
-        state: { select: { nameCode: true } },
-        city: { select: { name: true } },
-        area: {
-          include: {
-            MST_ADM_GEO_City_ClientWise: true
-          }
-        }
-      },
-      ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
-      sortBy: this.lastPayload.sortBy || 'createdAt',
-      sortOrder: this.lastPayload.sortOrder || 'desc',
-      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
-      ...extra
-    };
-  }
-
   getData(payload: any) {
-    this.geoService.getPostalCode(this.buildPayload()).subscribe(response => {
+    this.geoService.getSuburb(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
   }
 
   async addData() {
-    this.router.navigate(['/master/geo-location/postal-code/postal-code-form'], {
+    this.router.navigate(['/operations/geo/suburb/suburb-form'], {
       info: {
-        master: 'postalCode',
+        master: 'suburb',
         initialValue: {},
         returnUrl: this.router.url
       }
     });
   }
 
-  viewData(row: any) {
-    if (!row) {
-      this.geoService.getPostalCode(this.buildPayload()).subscribe(response => {
-        this.rowData = response?.data?.data || [];
-        this.totalItems = response?.data?.totalRecords || 0;
-      });
-      return;
-    }
-    const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/master/geo-location/postal-code/postal-code-form'], {
-      info: {
-        master: 'postalCode',
-        initialValue: selected,
-        returnUrl: this.router.url,
-        viewOnly: true
-      }
-    });
-  }
-
-  editData(row: any) {
+  async editData(row: any) {
     if (!row) {
       this.utilityService.showWarn(
         this.t('errorMessages.selectRowToEdit', 'Please select a row to edit.')
@@ -208,18 +181,69 @@ export class PostalCodeComponent implements OnDestroy {
       );
       return;
     }
-    this.router.navigate(['/master/geo-location/postal-code/postal-code-form'], {
-      info: {
-        master: 'postalCode',
-        initialValue: selected,
-        returnUrl: this.router.url
-      }
+    this.geoService.getPostalCode({ page: 1, limit: 10000, include: { area: true } }).subscribe((res: any) => {
+      const allAreas = res?.data?.data?.flatMap((pc: any) => pc?.area) || [];
+      const codeToIdMap = new Map<string, string>();
+      allAreas.forEach((area: any) => {
+        if (area?.code && area?.id) codeToIdMap.set(area.code, area.id);
+      });
+      const processed = {
+        ...selected,
+        postalCode: Array.isArray(selected.postalCode)
+          ? selected.postalCode.map((p: any) => codeToIdMap.get(p?.postalCodeArea?.code)).filter((id: any) => !!id)
+          : []
+      };
+      this.router.navigate(['/operations/geo/suburb/suburb-form'], {
+        info: {
+          master: 'suburb',
+          initialValue: processed,
+          returnUrl: this.router.url
+        }
+      });
     });
   }
 
-  confirmDelete(item: string | any | any[]): void {
-    const idArray: string[] = Array.isArray(item)
-      ? item.map((row: any) => row?.id ?? row).filter((id: any) => !!id)
+  viewData(row: any) {
+    if (!row) {
+      this.geoService.getSuburb(this.buildPayload()).subscribe(response => {
+        this.rowData = response?.data?.data || [];
+        this.totalItems = response?.data?.totalRecords || 0;
+      });
+      return;
+    }
+    const selected = Array.isArray(row) ? row[0] : row;
+    if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.')
+      );
+      return;
+    }
+    this.geoService.getPostalCode({ page: 1, limit: 10000, include: { area: true } }).subscribe((res: any) => {
+      const allAreas = res?.data?.data?.flatMap((pc: any) => pc?.area) || [];
+      const codeToIdMap = new Map<string, string>();
+      allAreas.forEach((area: any) => {
+        if (area?.code && area?.id) codeToIdMap.set(area.code, area.id);
+      });
+      const processed = {
+        ...selected,
+        postalCode: Array.isArray(selected.postalCode)
+          ? selected.postalCode.map((p: any) => codeToIdMap.get(p?.postalCodeArea?.code)).filter((id: any) => !!id)
+          : []
+      };
+      this.router.navigate(['/operations/geo/suburb/suburb-form'], {
+        info: {
+          master: 'suburb',
+          initialValue: processed,
+          returnUrl: this.router.url,
+          viewOnly: true
+        }
+      });
+    });
+  }
+
+  confirmDelete(item: string | any | any[]) {
+    const idArray = Array.isArray(item)
+      ? item.map((row: any) => row.id || row).filter((id: any) => !!id)
       : typeof item === 'string'
         ? [item]
         : item && typeof item === 'object' && item.id
@@ -236,12 +260,12 @@ export class PostalCodeComponent implements OnDestroy {
     this.confirmationService.confirm({
       message: this.t(
         'dialogs.deleteConfirmationMessage',
-        `Are you sure you want to delete ${idArray.length} item(s)?`
+        `Are you sure you want to delete ${idArray.length} suburb(s)?`
       ),
       header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        this.geoService.deletePostalCode(idArray).subscribe({
+        this.geoService.deleteSuburb(idArray).subscribe({
           next: (res: any) => {
             this.utilityService.showSuccess(res?.data?.message || res?.message);
             this.getData(this.lastPayload);
@@ -263,44 +287,23 @@ export class PostalCodeComponent implements OnDestroy {
     }
 
     const selected = Array.isArray(row) ? row[0] : row;
-    this.selectedPostalCode = selected;
-
-    this.areaOptions = (selected.area || []).map((area: any) => ({
-      label: `${area.name} (${area.code})`,
-      value: area.id,
-      area
-    }));
+    this.selectedSuburb = selected;
 
     this.loadSalesOfficeOptions();
     this.loadPickupBranchOptions();
     this.loadDeliveryBranchOptions();
     this.loadHubOptions();
 
-    const selectedArea =
-      selected.area?.find((area: any) => area?.MST_ADM_GEO_City_ClientWise?.length) ||
-      selected.area?.[0] ||
-      null;
-
-    this.applyAreaFacilityValues(selectedArea?.id ?? null);
-
-    this.showFacilityDialog = true;
-  }
-
-  onAreaChange(areaId: string | null): void {
-    this.applyAreaFacilityValues(areaId);
-  }
-
-  private applyAreaFacilityValues(areaId: string | null): void {
-    const selectedArea = this.selectedPostalCode?.area?.find((area: any) => area?.id === areaId) || null;
-    const clientWiseArea = selectedArea?.MST_ADM_GEO_City_ClientWise?.[0] || {};
+    const clientWiseSuburb = this.selectedSuburb.MST_ADM_GEO_City_ClientWise?.[0] || {};
 
     this.facilityForm.patchValue({
-      postalCodeId: selectedArea?.id || null,
-      salesOfficeId: clientWiseArea.salesOfficeId || this.selectedPostalCode?.salesOfficeId || null,
-      pickupBranchId: clientWiseArea.pickupBranchId || this.selectedPostalCode?.pickupBranchId || null,
-      deliveryBranchId: clientWiseArea.deliveryBranchId || this.selectedPostalCode?.deliveryBranchId || null,
-      hubId: clientWiseArea.hubId || this.selectedPostalCode?.hubId || null
+      salesOfficeId: clientWiseSuburb.salesOfficeId || this.selectedSuburb.salesOfficeId || null,
+      pickupBranchId: clientWiseSuburb.pickupBranchId || this.selectedSuburb.pickupBranchId || null,
+      deliveryBranchId: clientWiseSuburb.deliveryBranchId || this.selectedSuburb.deliveryBranchId || null,
+      hubId: clientWiseSuburb.hubId || this.selectedSuburb.hubId || null
     });
+
+    this.showFacilityDialog = true;
   }
 
   loadSalesOfficeOptions(): void {
@@ -384,16 +387,17 @@ export class PostalCodeComponent implements OnDestroy {
     }
 
     const formValue = this.facilityForm.value;
+    const suburbId = this.selectedSuburb.id;
 
     const updatePayload = {
-      postalCodeId: formValue.postalCodeId,
+      suburbId: suburbId,
       salesOfficeId: formValue.salesOfficeId,
       pickupBranchId: formValue.pickupBranchId,
       deliveryBranchId: formValue.deliveryBranchId,
       hubId: formValue.hubId
     };
 
-    this.geoService.facilityPostalCode(updatePayload).subscribe({
+    this.geoService.facilitySuburb(updatePayload).subscribe({
       next: (response: any) => {
         this.utilityService.showSuccess(response?.data?.message || response?.message);
         this.closeFacilityDialog();
@@ -408,7 +412,7 @@ export class PostalCodeComponent implements OnDestroy {
   closeFacilityDialog(): void {
     this.showFacilityDialog = false;
     this.facilityForm.reset();
-    this.selectedPostalCode = null;
+    this.selectedSuburb = null;
   }
 
   ngOnDestroy(): void {
@@ -416,7 +420,6 @@ export class PostalCodeComponent implements OnDestroy {
     this.destroy$.complete();
   }
 }
-
 
 
 

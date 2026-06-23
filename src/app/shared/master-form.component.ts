@@ -925,15 +925,14 @@ export class MasterFormComponent implements OnInit {
 
   private getMasterListRoute(): string {
     const masterRouteMap: { [key: string]: string } = {
-      'zone': '/master/geo-location/zone',
-      'subzone': '/master/geo-location/sub-zone',
-      'city': '/master/geo-location/city',
-      'state': '/master/geo-location/state',
-      'country': '/master/geo-location/country',
-      'region': '/master/geo-location/region',
-      'district': '/master/geo-location/district',
-      'suburb': '/master/geo-location/Suburb',
-      'postalCode': '/master/geo-location/postal-code',
+      'zone': '/operations/geo/zone',
+      'subzone': '/operations/geo/sub-zone',
+      'city': '/masterData/operation/city',
+      'state': '/masterData/operation/state',
+      'country': '/masterData/operation/country',
+      'region': '/operations/geo/region',
+      'suburb': '/operations/geo/suburb',
+      'postalCode': '/operations/geo/postal-code',
       'role': '/masterData/global/role',
       'roleComponent': '/masterData/global/role-component',
       'component': '/masterData/global/menu-master',
