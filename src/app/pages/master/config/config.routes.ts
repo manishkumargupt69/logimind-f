@@ -46,17 +46,6 @@ export const CONFIG_ROUTES: Routes = [
         canActivate: [FormAccessGuard]
     },
     {
-        path: 'activity',
-        data: { breadcrumb: 'Activity Master' },
-        loadComponent: () => import('./activity/activity.component').then((m) => m.ActivityComponent)
-    },
-    {
-        path: 'activity/activity-form',
-        data: { breadcrumb: 'Activity Master Form' },
-        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
-        canActivate: [FormAccessGuard]
-    },
-    {
         path: 'system-level',
         data: { breadcrumb: 'System Parameters' },
         loadComponent: () => import('./system-level/system-level.component').then((m) => m.SystemLevelComponent)

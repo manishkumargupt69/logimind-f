@@ -3,11 +3,11 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmationService } from 'primeng/api';
-import { ConfigService } from '../config.service';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { Subject } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { OperationService } from '../operation.service';
 
 @Component({
   selector: 'app-activity',
@@ -22,7 +22,7 @@ export class ActivityComponent implements OnDestroy {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
-  private config_Service = inject(ConfigService);
+  private operationService = inject(OperationService);
   private commonfunctionservice = inject(CommonFunctionService)
 
   private roleManagementService = inject(RoleManagementService);
@@ -58,7 +58,7 @@ export class ActivityComponent implements OnDestroy {
   };
   exportFn = (payload: any) => {
     const finalPayload = this.buildPayload(payload);
-    return this.config_Service.getActivity(finalPayload);
+    return this.operationService.getActivity(finalPayload);
   };
 
   buildPayload(extra = {}) {
@@ -108,7 +108,7 @@ export class ActivityComponent implements OnDestroy {
   }
 
   getData(payload: any) {
-    this.config_Service.getActivity(this.buildPayload()).subscribe(response => {
+    this.operationService.getActivity(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
@@ -122,7 +122,7 @@ export class ActivityComponent implements OnDestroy {
       this.utilityService.showWarn('Only Super Admin can perform this action.');
       return;
     }
-    this.router.navigate(['/master/config/activity/activity-form'], {
+    this.router.navigate(['/masterData/operation/activity/activity-form'], {
       info: {
         master: 'activityMaster',
         initialValue: {},
@@ -143,7 +143,7 @@ export class ActivityComponent implements OnDestroy {
       return;
     }
 
-    this.router.navigate(['/master/config/activity/activity-form'], {
+    this.router.navigate(['/masterData/operation/activity/activity-form'], {
       info: {
         master: 'activityMaster',
         initialValue: selected,
@@ -154,7 +154,7 @@ export class ActivityComponent implements OnDestroy {
 
   viewData(row: any) {
     if (!row) {
-      this.config_Service.getActivity(this.buildPayload()).subscribe(response => {
+      this.operationService.getActivity(this.buildPayload()).subscribe(response => {
         this.rowData = response?.data?.data || [];
         this.totalItems = response?.data?.totalRecords || 0;
       });
@@ -162,7 +162,7 @@ export class ActivityComponent implements OnDestroy {
     }
     const selected = Array.isArray(row) ? row[0] : row;
 
-    this.router.navigate(['/master/config/activity/activity-form'], {
+    this.router.navigate(['/masterData/operation/activity/activity-form'], {
       info: {
         master: 'activityMaster',
         initialValue: selected,
@@ -185,7 +185,7 @@ export class ActivityComponent implements OnDestroy {
       header: 'Delete Confirmation',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        this.config_Service.deleteActivity(idArray).subscribe({
+        this.operationService.deleteActivity(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
           },

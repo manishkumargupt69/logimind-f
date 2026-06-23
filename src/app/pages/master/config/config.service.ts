@@ -193,33 +193,6 @@ export class ConfigService {
     return this.http.post(`${environment.baseUrls.api}${PROCESS_LEVEL_ENDPOINTS['GET_DETAIL']}/${id}`, {});
   }
 
-  // Activity api
-  getActivity(payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrls.api}${ACTIVITY_MASTER_ENDPOINTS['GET_ALL']}`, payload);
-  }
-
-  deleteActivity(ids: string[]): Observable<{ status: string; data: any }> {
-    return this.http.request<{ status: string; data: any }>(
-      'delete',
-      `${environment.baseUrls.api}${ACTIVITY_MASTER_ENDPOINTS['DELETE']}`,
-      {
-        body: { ids }
-      }
-    );
-  }
-
-  updateActivity(id: string, data: any): Observable<{ status: string; data: any }> {
-    return this.http.put<{ status: string; data: any }>(
-      `${environment.baseUrls.api}${ACTIVITY_MASTER_ENDPOINTS['UPDATE']}/${id}`, data
-    );
-  }
-
-  addActivity(data: any): Observable<{ status: string; data: any }> {
-    return this.http.post<{ status: string; data: any }>(
-      `${environment.baseUrls.api}${ACTIVITY_MASTER_ENDPOINTS['ADD']}`, data
-    );
-  }
-
   // job api
   getJob(payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrls.api}${JOB_ENDPOINTS['GET_ALL']}`, payload);

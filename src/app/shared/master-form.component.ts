@@ -944,7 +944,7 @@ export class MasterFormComponent implements OnInit {
       'roleBasedDataSecurity': '/master/config/master-configs',
       'language': '/master/config/master-configs',
       'financialYear': '/master/config/master-configs',
-      'activityMaster': '/master/config/activity',
+      'activityMaster': '/masterData/operation/activity',
       'job': '/master/config/job',
       'access-management': '/master/config/access-management',
       'accessManagement': '/master/config/master-configs',

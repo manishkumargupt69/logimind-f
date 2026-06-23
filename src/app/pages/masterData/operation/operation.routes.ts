@@ -89,5 +89,16 @@ export const OPERATION_ROUTES: Routes = [
         data: { breadcrumb: 'ODA Form' },
         loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
         canActivate: [FormAccessGuard]
-    }
+    },
+    {
+        path: 'activity',
+        data: { breadcrumb: 'Activity Master' },
+        loadComponent: () => import('./activity/activity.component').then((m) => m.ActivityComponent)
+    },
+    {
+        path: 'activity/activity-form',
+        data: { breadcrumb: 'Activity Master Form' },
+        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
+        canActivate: [FormAccessGuard]
+    },
 ];
