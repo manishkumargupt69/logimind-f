@@ -71,7 +71,6 @@ export class JobSheetFacadeService {
     vehicles: VehicleDropdowType[];
     supervisors: DropdownOption[];
     tyreSupervisors: DropdownOption[];
-    workGroups: DropdownOption[];
     workItems: DropdownOption[];
   }> {
     const locations = this.loadLocalLocations();
@@ -123,17 +122,6 @@ export class JobSheetFacadeService {
       catchError(() => of([]))
     );
 
-    const workGroups$ = this.jobSheetService.getMechanicWorkGroups().pipe(
-      map(res => {
-        const data = res?.data?.data || [];
-        return data.map((item: any) => ({
-          label: item.itemWorkSubGroup?.codeValue || item.codeValue,
-          value: item.id
-        }));
-      }),
-      catchError(() => of([]))
-    );
-
     // Load maintenance items for the manual PM row's workItemId dropdown
     const workItems$ = this.jobSheetService.getMaintenanceItems().pipe(
       map(res => {
@@ -152,13 +140,25 @@ export class JobSheetFacadeService {
       vehicles: vehicles$,
       supervisors: supervisors$,
       tyreSupervisors: tyreSupervisors$,
-      workGroups: workGroups$,
       workItems: workItems$
     }).pipe(
       map(results => ({
         ...results,
         locations
       }))
+    );
+  }
+
+  getMechanicWorkGroups(): Observable<DropdownOption[]> {
+    return this.jobSheetService.getMechanicWorkGroups().pipe(
+      map(res => {
+        const data = res?.data?.data || [];
+        return data.map((item: any) => ({
+          label: item.itemWorkSubGroup?.codeValue || item.codeValue,
+          value: item.id
+        }));
+      }),
+      catchError(() => of([]))
     );
   }
 

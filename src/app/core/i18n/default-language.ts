@@ -134,7 +134,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "selectVendorFirst": "Select a vendor first",
         "availableAfterDeadline": "Available only after the response deadline has passed",
         "confirmSelection": "Confirm selection",
-        "viewLastWork": "'View Last work"
+        "viewLastWork": "View Last work"
     },
     "dialogs": {
         "launchForm": "Launch Form",

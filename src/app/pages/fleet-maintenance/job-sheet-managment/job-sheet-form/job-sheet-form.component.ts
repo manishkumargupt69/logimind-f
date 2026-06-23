@@ -84,6 +84,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
   supervisorOptions: DropdownOption[] = [];
   tyreSupervisorOptions: DropdownOption[] = [];
   workGroupOptions: DropdownOption[] = [];
+  workGroupsLoaded = false;
   workItemOptions: DropdownOption[] = [];
   storeOptions: DropdownOption[] = [];
 
@@ -932,8 +933,9 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     });
   }
 
-  loadOrmsIfNeeded(): void {
-    if (this.isReadOnly || this.store.ormLoadedFromDetail) return;
+  loadOrmsIfNeeded(force = false): void {
+    if (this.isReadOnly) return;
+    if (!force && this.store.ormLoadedFromDetail) return;
 
     const rawVehicleId = this.jobSheetForm.get('basic_info.vehicleId')?.value;
     const vehicleId = rawVehicleId && typeof rawVehicleId === 'object' ? rawVehicleId.value : rawVehicleId;
@@ -957,6 +959,18 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         console.error('Error loading ORMs:', err);
         this.ormList = [];
         this.ormLoading = false;
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  loadWorkGroupsIfNeeded(): void {
+    if (this.isReadOnly || this.workGroupsLoaded) return;
+
+    this.facade.getMechanicWorkGroups().subscribe({
+      next: (options) => {
+        this.workGroupOptions = options;
+        this.workGroupsLoaded = true;
         this.cdr.markForCheck();
       }
     });
@@ -1383,7 +1397,6 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         this.vehicleOptions = lookups.vehicles;
         this.supervisorOptions = lookups.supervisors;
         this.tyreSupervisorOptions = lookups.tyreSupervisors;
-        this.workGroupOptions = lookups.workGroups;
         this.workItemOptions = lookups.workItems;
 
         const currentVehicleId = this.jobSheetForm.get('basic_info.vehicleId')?.value;
@@ -1741,12 +1754,28 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     const step = this.store.currentStep();
     if (step === 1) {
       if (!this.store.validateStep1()) return;
-      this.saveStep1(() => { this.store.currentStep.set(step + 1); this.scrollToTop(); this.cdr.markForCheck(); });
+      this.saveStep1(() => {
+        this.store.currentStep.set(step + 1);
+        this.loadWorkGroupsIfNeeded();
+        this.scrollToTop();
+        this.cdr.markForCheck();
+      });
     } else if (step === 2) {
       if (!this.store.validateStep2()) return;
-      this.saveStep2(() => { this.store.currentStep.set(step + 1); this.loadOrmsIfNeeded(); this.scrollToTop(); this.cdr.markForCheck(); });
+      this.saveStep2(() => {
+        this.store.currentStep.set(step + 1);
+        this.loadOrmsIfNeeded(true);
+        this.scrollToTop();
+        this.cdr.markForCheck();
+      });
     } else if (step === 3) {
-      this.saveStepOrm(() => { this.store.currentStep.set(step + 1); this.loadPmScheduleIfNeeded(); this.scrollToTop(); this.cdr.markForCheck(); });
+      this.saveStepOrm(() => {
+        this.store.currentStep.set(step + 1);
+        this.loadWorkGroupsIfNeeded();
+        this.loadPmScheduleIfNeeded();
+        this.scrollToTop();
+        this.cdr.markForCheck();
+      });
     } else if (step === 4) {
       if (!this.store.validateStep3()) return;
       this.saveStep3(() => { this.store.currentStep.set(step + 1); this.scrollToTop(); this.cdr.markForCheck(); });
@@ -1761,6 +1790,13 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
   previousStep(): void {
     if (this.store.currentStep() > 1) {
       this.store.currentStep.update(s => s - 1);
+      const newStep = this.store.currentStep();
+      if (newStep === 2) this.loadWorkGroupsIfNeeded();
+      if (newStep === 3) this.loadOrmsIfNeeded(true);
+      if (newStep === 4) {
+        this.loadWorkGroupsIfNeeded();
+        this.loadPmScheduleIfNeeded();
+      }
       this.scrollToTop();
     }
   }
@@ -1800,8 +1836,12 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
   private navigateToStep(step: number): void {
     if (step >= 1 && step <= this.totalSteps) {
       this.store.currentStep.set(step);
-      if (step === 3) this.loadOrmsIfNeeded();
-      if (step === 4) this.loadPmScheduleIfNeeded();
+      if (step === 2) this.loadWorkGroupsIfNeeded();
+      if (step === 3) this.loadOrmsIfNeeded(true);
+      if (step === 4) {
+        this.loadWorkGroupsIfNeeded();
+        this.loadPmScheduleIfNeeded();
+      }
       if (step === 5) this.loadMaterialLookupsIfNeeded();
       this.scrollToTop();
       this.cdr.markForCheck();
