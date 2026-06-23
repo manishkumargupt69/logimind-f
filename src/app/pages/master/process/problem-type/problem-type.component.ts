@@ -67,7 +67,7 @@ export class ProblemTypeComponent {
       ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
-      ...extra,
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),      ...extra,
       include: {
         process: { select: { nameCode: true } },
         subProcess: { select: { nameCode: true } },

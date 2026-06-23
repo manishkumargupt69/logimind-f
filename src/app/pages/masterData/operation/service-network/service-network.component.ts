@@ -3,13 +3,13 @@ import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { ConfirmationService } from 'primeng/api';
-import { NetworkService } from '../network.service';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { Subject, takeUntil } from 'rxjs';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { OperationService } from '../operation.service';
 
 @Component({
   selector: 'app-service-network',
@@ -24,7 +24,7 @@ export class ServiceNetworkComponent implements OnDestroy {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
-  private networkService = inject(NetworkService);
+  private operationService = inject(OperationService);
   private formEvents = inject(MasterFormEventsService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
@@ -61,7 +61,7 @@ export class ServiceNetworkComponent implements OnDestroy {
 
   exportFn = (payload: any) => {
     const finalPayload = this.buildPayload(payload);
-    return this.networkService.getServiceNetwork(finalPayload);
+    return this.operationService.getServiceNetwork(finalPayload);
   };
   
   constructor(private route: ActivatedRoute) { }
@@ -113,14 +113,14 @@ export class ServiceNetworkComponent implements OnDestroy {
   }
 
   getData(payload: any) {
-    this.networkService.getServiceNetwork(this.buildPayload()).subscribe(response => {
+    this.operationService.getServiceNetwork(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
   }
 
   addData() {
-    this.router.navigate(['master/network/service-network/service-network-form'], {
+    this.router.navigate(['masterData/operation/service-network/service-network-form'], {
     });
   }
 
@@ -139,7 +139,7 @@ export class ServiceNetworkComponent implements OnDestroy {
       );
       return;
     }
-    this.router.navigate(['master/network/service-network/service-network-form'], {
+    this.router.navigate(['masterData/operation/service-network/service-network-form'], {
       state: {
         initialValue: selected,
         returnUrl: this.router.url
@@ -155,7 +155,7 @@ export class ServiceNetworkComponent implements OnDestroy {
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['master/network/service-network/service-network-form'], {
+    this.router.navigate(['masterData/operation/service-network/service-network-form'], {
       state: {
         initialValue: selected,
         returnUrl: this.router.url,
@@ -191,7 +191,7 @@ export class ServiceNetworkComponent implements OnDestroy {
       header: headerText,
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        this.networkService.deleteServiceNetwork(idArray).subscribe({
+        this.operationService.deleteServiceNetwork(idArray).subscribe({
           next: (res: any) => {
             // ✅ API response as-is
             this.getData(this.lastPayload);

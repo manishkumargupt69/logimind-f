@@ -1,106 +1,47 @@
 <div class="card w-full mt-1.5 p-4">
   <p-tabView [(activeIndex)]="activeTabIndex" (onChange)="onTabChange($event)">
-    
+
     <!-- Material Pending Tab -->
     <p-tabPanel [header]="t('tabs.materialPending', 'Material Pending')">
-      <app-master-list 
-        [tableKey]="'MATERIAL-AGAINST-JS-PENDING'" 
-        [rowData]="pendingRowData" 
-        [columnDefs]="pendingColumnDefs"
-        [defaultColDef]="defaultColDef" 
-        [gridOptions]="gridOptions" 
-        [totalItems]="pendingTotalItems" 
-        [page]="pendingLastPayload.page"
-        [limit]="pendingLastPayload.limit" 
-        (add)="addData()" 
-        (edit)="editData($event)" 
-        (delete)="confirmDelete($event)"
-        (view)="viewData($event)" 
-        [showActionToolbar]="true" 
-        [showGlobalSearch]="true" 
-        [showExportButtons]="true"
-        [showPagination]="true" 
-        [exportFn]="pendingExportFn" 
-        (payloadChange)="onPendingTablePayload($event)" 
-        [showAdd]="false"
-        [showEdit]="false" 
-        [showDelete]="false" 
-        [showView]="false" 
-        [moduleName]="moduleName"
-        [componentName]="componentName" 
-        (selectionChange)="onPendingSelectionChange($event)" 
-        [button1Show]="true"
-        [button1Label]="t('buttons.issueMaterial', 'Issue Material')" 
-        button1Icon="pi pi-check"
-        [button1Enable]="pendingLastSelectedRows.length === 1" 
-        (button1Function)="onIssueMaterial($event)">
+      <app-master-list [tableKey]="'MATERIAL-AGAINST-JS'" [rowData]="pendingRowData" [columnDefs]="pendingColumnDefs"
+        [defaultColDef]="defaultColDef" [gridOptions]="gridOptions" [totalItems]="pendingTotalItems"
+        [page]="pendingLastPayload.page" [limit]="pendingLastPayload.limit" (add)="addData()" (edit)="editData($event)"
+        (delete)="confirmDelete($event)" (view)="viewData($event)" [showActionToolbar]="true" [showGlobalSearch]="true"
+        [showExportButtons]="true" [showPagination]="true" [exportFn]="pendingExportFn"
+        (payloadChange)="onPendingTablePayload($event)" [showAdd]="false" [showEdit]="false" [showDelete]="false"
+        [showView]="false" [moduleName]="moduleName" [componentName]="componentName"
+        (selectionChange)="onPendingSelectionChange($event)" [button1Show]="true"
+        [button1Label]="t('buttons.issueMaterial', 'Issue Material')" button1Icon="pi pi-check"
+        [button1Enable]="pendingLastSelectedRows.length === 1" (button1Function)="onIssueMaterial($event)">
       </app-master-list>
     </p-tabPanel>
-    
+
     <!-- Material Complete Tab -->
     <p-tabPanel [header]="t('tabs.materialComplete', 'Material Complete')">
-      <app-master-list 
-        [tableKey]="'MATERIAL-AGAINST-JS'" 
-        [rowData]="completeRowData" 
-        [columnDefs]="completeColumnDefs"
-        [defaultColDef]="defaultColDef" 
-        [gridOptions]="gridOptions" 
-        [totalItems]="completeTotalItems" 
-        [page]="completeLastPayload.page"
-        [limit]="completeLastPayload.limit" 
-        (delete)="confirmDelete($event)"
-        (view)="viewData($event)" 
-        [showActionToolbar]="true" 
-        [showGlobalSearch]="true" 
-        [showExportButtons]="true"
-        [showPagination]="true" 
-        [exportFn]="completeExportFn" 
-        (payloadChange)="onCompleteTablePayload($event)" 
-        [showAdd]="false"
-        [showEdit]="false" 
-        [showDelete]="false" 
-        [showView]="false" 
-        [moduleName]="moduleName"
-        [componentName]="componentName"
-        (selectionChange)="onCompleteSelectionChange($event)"
-        [button1Show]="false">
+      <app-master-list [tableKey]="'MATERIAL-AGAINST-JS'" [rowData]="completeRowData" [columnDefs]="completeColumnDefs"
+        [defaultColDef]="defaultColDef" [gridOptions]="gridOptions" [totalItems]="completeTotalItems"
+        [page]="completeLastPayload.page" [limit]="completeLastPayload.limit" (delete)="confirmDelete($event)"
+        (view)="viewData($event)" [showActionToolbar]="true" [showGlobalSearch]="true" [showExportButtons]="true"
+        [showPagination]="true" [exportFn]="completeExportFn" (payloadChange)="onCompleteTablePayload($event)"
+        [showAdd]="false" [showEdit]="false" [showDelete]="false" [showView]="false" [moduleName]="moduleName"
+        [componentName]="componentName" (selectionChange)="onCompleteSelectionChange($event)" [button1Show]="false">
       </app-master-list>
     </p-tabPanel>
 
     <!-- Material Return Tab -->
     <p-tabPanel [header]="t('tabs.materialReturn', 'Material Return')">
-      <app-master-list 
-        [tableKey]="'MATERIAL-AGAINST-JS'" 
-        [rowData]="returnRowData" 
-        [columnDefs]="returnColumnDefs"
-        [defaultColDef]="defaultColDef" 
-        [gridOptions]="gridOptions" 
-        [totalItems]="returnTotalItems" 
-        [page]="returnLastPayload.page"
-        [limit]="returnLastPayload.limit" 
-        (delete)="confirmDelete($event)"
-        (view)="viewData($event)" 
-        [showActionToolbar]="true" 
-        [showGlobalSearch]="true" 
-        [showExportButtons]="true"
-        [showPagination]="true" 
-        [exportFn]="returnExportFn" 
-        (payloadChange)="onReturnTablePayload($event)" 
-        [showAdd]="false"
-        [showEdit]="false" 
-        [showDelete]="false" 
-        [showView]="false" 
-        [moduleName]="moduleName"
-        [componentName]="componentName"
-        (selectionChange)="onReturnSelectionChange($event)"
-        [button1Show]="true"
-        [button1Label]="t('buttons.returnMaterial', 'Return Material')"
-        button1Icon="pi pi-undo"
-        [button1Enable]="returnLastSelectedRows.length === 1"
-        (button1Function)="onReturnMaterial($event)">
+      <app-master-list [tableKey]="'MATERIAL-AGAINST-JS'" [rowData]="returnRowData" [columnDefs]="returnColumnDefs"
+        [defaultColDef]="defaultColDef" [gridOptions]="gridOptions" [totalItems]="returnTotalItems"
+        [page]="returnLastPayload.page" [limit]="returnLastPayload.limit" (delete)="confirmDelete($event)"
+        (view)="viewData($event)" [showActionToolbar]="true" [showGlobalSearch]="true" [showExportButtons]="true"
+        [showPagination]="true" [exportFn]="returnExportFn" (payloadChange)="onReturnTablePayload($event)"
+        [showAdd]="false" [showEdit]="false" [showDelete]="false" [showView]="false" [moduleName]="moduleName"
+        [componentName]="componentName" (selectionChange)="onReturnSelectionChange($event)" [button1Show]="true"
+        [button1Label]="t('buttons.returnMaterial', 'Return Material')" button1Icon="pi pi-undo"
+        [button1Enable]="returnLastSelectedRows.length === 1" (button1Function)="onReturnMaterial($event)">
       </app-master-list>
     </p-tabPanel>
-    
+
   </p-tabView>
 </div>
 
