@@ -13,11 +13,11 @@ import { TextareaModule } from 'primeng/textarea';
 import { CheckboxModule } from 'primeng/checkbox';
 import { primeNgModules } from '@/importPrimeNg';
 import { HubManagementService } from '../hub.service';
-import { NetworkService } from '@/pages/master/network/network.service';
 import { UtilityService } from '@/layout/service/utility.service';
 import { Subject } from 'rxjs';
 import { finalize, takeUntil } from 'rxjs/operators';
 import { FleetService } from '@/pages/masterData/fleet/fleet.service';
+import { AdminService } from '@/pages/masterData/admin/admin.service';
 
 interface HubConsignmentRow {
   id: string;
@@ -171,7 +171,7 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
     private fb: FormBuilder,
     private hubService: HubManagementService,
     private fleetService: FleetService,
-    private networkService: NetworkService,
+    private adminService: AdminService,
     private utilityService: UtilityService
   ) { }
 
@@ -285,7 +285,7 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
   }
 
   private loadBranches(options?: { reloadTripsAfterLoad?: boolean }): void {
-    this.networkService.getLocation({ page: 1, limit: 1000, sortBy: 'nameCode', sortOrder: 'asc' }).subscribe({
+    this.adminService.getLocation({ page: 1, limit: 1000, sortBy: 'nameCode', sortOrder: 'asc' }).subscribe({
       next: (res: any) => {
         this.branchOptions = res?.data?.data || [];
 

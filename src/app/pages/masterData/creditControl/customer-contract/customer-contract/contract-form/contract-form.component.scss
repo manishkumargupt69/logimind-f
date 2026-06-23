@@ -27,6 +27,17 @@ button[disabled],
   color: #fff;
 }
 
+.action-btn-green {
+  border: 1.5px solid #16a34a;
+  border-color: #16a34a;
+  color: #16a34a;
+}
+
+.action-btn-green:hover {
+  background: #16a34a;
+  color: #fff;
+}
+
 .action-btn-group {
   display: flex;
   flex-direction: row;
