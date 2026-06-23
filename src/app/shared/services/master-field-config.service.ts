@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { environment } from '../../../environment/environment';
 import { TranslationService } from '@/core/i18n/translation.service';
+import { PRODUCT_MODEL_ENDPOINTS } from '@/apiEndPoint';
 
 const gpsValues = new WeakMap<any, any>();
 
@@ -19090,7 +19091,7 @@ export class MasterFieldConfigService {
                 options: {
                   type: 'dependent',
                   parentField: 'makeId',
-                  endpoint: 'vehicleTypeModel/search-vehicleTypeModel',
+                  endpoint: PRODUCT_MODEL_ENDPOINTS.GET_ALL,
                   optionLabel: 'modelName',
                   optionValue: 'id',
                   payload: {
