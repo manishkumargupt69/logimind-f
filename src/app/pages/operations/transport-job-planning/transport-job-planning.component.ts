@@ -214,6 +214,7 @@ export class TransportJobPlanningComponent implements OnInit {
   private http = inject(HttpClient);
   private olaMapsService = inject(OlaMapsService);
   activeTab: string = '0';
+  layoutMode: 'tabs' | 'list' = 'tabs';
 
   quickCodeEndpoint = environment.baseUrls.api + QUICK_CODE_ENDPOINTS.GET_ALL;
   locationEndpoint = environment.baseUrls.api + LOCATION_ENDPOINTS.GET_ALL;
@@ -284,10 +285,10 @@ export class TransportJobPlanningComponent implements OnInit {
       sortOrder: 'asc',
       filters: { vehicle: { ownershipType: 'Own' }, status: { codeValue: 'Created' } },
       include: {
-        vehicle: { select: { vehicleNumber: true } },
-        driver: { select: { nameCode: true } },
-        status: { select: { codeValue: true } },
-        branch: { select: { nameCode: true } }
+        vehicle: { select: { vehicleNumber: true, id:true } },
+        driver: { select: { nameCode: true, id:true } },
+        status: { select: { codeValue: true, id:true} },
+        branch: { select: { nameCode: true, id:true } }
       }
     };
   }
@@ -840,6 +841,7 @@ export class TransportJobPlanningComponent implements OnInit {
     const driverId = selectedVehicle?.driverId || driverObj?.id || '';
     const driverNameCode = selectedVehicle?.driver?.nameCode || driverObj?.nameCode || '';
     this.driverOptions = driverId ? [{ label: driverNameCode, value: driverId }] : [];
+    this.selectedDriverOption = driverId ? { value: driverId, label: driverNameCode } : null;
     this.hubLoadingForm.patchValue({
       driverId: driverId || null,
       settlementId: this.vehicleOwnershipType === 'Own' ? selectedVehicle?.id : null
@@ -997,7 +999,9 @@ export class TransportJobPlanningComponent implements OnInit {
         ownershipType: { select: { id: true, codeValue: true } },
         vehicleType: { select: { id: true, vehicleType: true } },
         vehicle: { select: { id: true, vehicleNumber: true } },
-        driver: { select: { id: true, nameCode: true } }
+        driver: { select: { id: true, nameCode: true } },
+        bookingJobs: true,
+        routeSegment: true
       }
     };
     this.commonFunctionService.postApi(endpoint, payload).subscribe({
@@ -3125,6 +3129,9 @@ export class TransportJobPlanningComponent implements OnInit {
       this.tableViewMode = 'focus';
       this.focusedTable = 'planned';
       this.expandedTable = null;
+    }
+    if (this.layoutMode === 'tabs' && this.plannedJobs.length) {
+      this.activeTab = '1';
     }
   }
 

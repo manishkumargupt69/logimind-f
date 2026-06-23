@@ -3749,7 +3749,7 @@ export class MasterFieldConfigService {
                       "description": true,
                       "type": { select: { codeType: true, id: true } },
                       "options": true,
-
+                      "optionDetails": true
                     },
                     sortBy: 'options',
                     sortOrder: 'asc'
@@ -10631,6 +10631,47 @@ export class MasterFieldConfigService {
                   endpoint: 'uom/search-uom',
                   payload: {
                     filters: { type: { codeValue: 'Weight' } },
+                    sortBy: 'options',
+                    sortOrder: 'asc'
+                  },
+                  optionLabel: 'label',
+                  optionValue: 'value',
+                  responseTransform: (response: any) =>
+                    (response.data?.data?.flatMap((i: any) => i.optionDetails || []) || [])
+                      .map((o: any) => ({
+                        label: o.aliasName || o.value,
+                        value: o.value
+                      })).sort((a: any, b: any) => a.label.localeCompare(b.label))
+                }
+              },
+              {
+                name: 'uom',
+                label: 'label.uom',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: {
+                    required: true
+                  },
+                  errorMessages: {
+                    required: 'UOM is required'
+                  }
+                },
+                placeholder: 'Select Uom',
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'uom/search-uom',
+                  payload: {
+                    filters: { type: { codeValue: 'Inventory' } },
+                    "select": {
+                      "id": true,
+                      "typeId": true,
+                      "description": true,
+                      "type": { select: { codeType: true, id: true } },
+                      "options": true,
+                      "optionDetails": true
+                    },
                     sortBy: 'options',
                     sortOrder: 'asc'
                   },

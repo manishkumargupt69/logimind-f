@@ -21,7 +21,9 @@ export const LOGOUT_ENDPOINTS = {
     LOGOUT: `auth/logout`,
     ACTIVE_SESSIONS: `auth/active-sessions`,
     LOGOUT_SESSION: `auth/logout-session`,
-    LOGOUT_ALL_SESSIONS: `auth/logout-all-sessions`
+    LOGOUT_ALL_SESSIONS: `auth/logout-all-sessions`,
+    /** Server-Sent Events endpoint for server-triggered logout. Auth users only. */
+    SSE_EVENTS: `auth/events`
 }
 
 export const REGION_ENDPOINTS = {
@@ -1203,7 +1205,8 @@ export const FLEET_OPERATIONS_ENDPOINTS = {
 export const MATERIAL_AGAINST_JOBSHEET_ENDPOINTS = {
     GET_ALL: `materialAgainstJobsheet/search-material-against-jobSheet`,
     GET_DETAIL: `materialAgainstJobsheet/details--material-against-jobSheet`,
-    ISSUE_MATERIAL: `materialAgainstJobsheet/issue-material`
+    ISSUE_MATERIAL: `materialAgainstJobsheet/issue-material`,
+    RETURN_MATERIAL: `materialAgainstJobsheet/return-material`
 }
 // MaterialAgainstJobsheet
 export const JOBSHEET_MECHANIC_WORK = {
