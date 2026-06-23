@@ -27,7 +27,7 @@
           <!-- Step 2: Driver Complaints -->
           <div *ngIf="currentStep === 2" class="step-panel" formGroupName="step_complaints">
             <app-step2-complaints [formArray]="driverComplaints" [workGroupOptions]="workGroupOptions"
-              [isReadOnly]="isReadOnly" (addComplaint)="addComplaint()" (removeComplaint)="onRemoveComplaint($event)">
+              [isReadOnly]="isReadOnly" (removeComplaint)="onRemoveComplaint($event)">
             </app-step2-complaints>
           </div>
 
