@@ -1622,7 +1622,28 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     if (this.isReadOnly || !this.store.jobSheetId()) { onSuccess(); return; }
     const payload = this.facade.getStepMaterialPayload(this.jobSheetForm.getRawValue(), this.store.initialValue());
     if (!payload) return;
-    const updatePayload = buildUpdatePayload(this.store.initialValue(), payload);
+    this.store.getStep(6)
+
+    const initialPaylaodBuild = this.store.initialValue().materialRequirements?.map((material: any) =>
+    ({
+
+      "id": material.id,
+      "storeId": this.store.initialValue().storeId,
+      "lineNo": material.lineNo,
+      "workItemId": material.workItemId,
+      "itemGroupId": material.itemGroupId,
+      "itemSubGroupId": material.itemSubGroupId,
+      "itemId": material.itemId,
+      "availableQty": material.availableQty,
+      "requiredQty": material.requiredQty,
+      "issuedQty": material.issuedQty,
+      "pendingQty": material.pendingQty,
+      "approvedQty": material.approvedQty,
+      "consumedQty": material.consumedQty,
+      "remarks": material.remarks,
+      "make": material.make
+    }));
+    const updatePayload = buildUpdatePayload({ materialRequirements: initialPaylaodBuild }, { materialRequirements: payload.materialRequirements });
     if (!updatePayload.hasChanges) { onSuccess(); return; }
     this.facade.updateJobSheet(this.store.jobSheetId()!, updatePayload.changedFields).subscribe({
       next: () => { this.store.initialValue.set({ ...this.store.initialValue(), ...updatePayload.changedFields }); onSuccess(); },
