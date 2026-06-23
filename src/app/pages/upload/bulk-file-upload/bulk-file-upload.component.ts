@@ -2,13 +2,13 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
-import { ProcessService } from '@/pages/master/process/process.service';
 import { UtilityService } from '@/layout/service/utility.service';
 import { environment } from 'src/environment/environment';
 import { FileUploadConfig, SimpleDocumentUploadComponent, UploadedFile } from '@/shared/components/simple-document-upload/simple-document-upload.component';
 import { Router } from '@angular/router';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { COMPONENT_ENDPOINTS } from '@/apiEndPoint';
+import { UploadService } from '../upload.service';
 
 @Component({
   selector: 'app-bulk-file-upload',
@@ -41,7 +41,7 @@ export class BulkFileUploadComponent {
   };
 
   constructor(
-    private processService: ProcessService,
+    private uploadService: UploadService,
     private utilityService: UtilityService,
     private router: Router
   ) { }
@@ -138,7 +138,7 @@ export class BulkFileUploadComponent {
     this.isDownloading = true;
     const payload = this.buildPayload();
 
-    this.processService.sampleDownload(payload).subscribe({
+    this.uploadService.sampleDownload(payload).subscribe({
       next: (res: any) => {
         const responseUrl = res?.data?.fileUrl;
 
@@ -232,7 +232,7 @@ export class BulkFileUploadComponent {
     formData.append('files', originalFile, fileName);
     formData.append('filesMeta', JSON.stringify(fileMeta));
 
-    this.processService.bulkExcelUpload(formData).subscribe({
+    this.uploadService.bulkExcelUpload(formData).subscribe({
       next: (res: any) => {
         this.isUploading = false;
         this.utilityService.showSuccess(res?.message);
@@ -240,7 +240,7 @@ export class BulkFileUploadComponent {
         this.uploadedFiles = [];
         const tempId = res?.error;
         if (!tempId) {
-        this.router.navigate(['/master/process/bulk-upload']);
+        this.router.navigate(['/upload/bulk-upload']);
         }
       },
       error: (err: any) => {
@@ -251,7 +251,7 @@ export class BulkFileUploadComponent {
   }
 
   onCancel(){
-    this.router.navigate(['/master/process/bulk-upload']);
+    this.router.navigate(['/upload/bulk-upload']);
   }
 
 }

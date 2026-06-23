@@ -1,25 +1,26 @@
 import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { UtilityService } from '../../../../../app/layout/service/utility.service';
+import { UtilityService } from '@/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmationService } from 'primeng/api';
-import { ConfigService } from '../config.service';
+import { ConfigService } from '@/pages/master/config/config.service';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { Subject } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
+
 @Component({
-  selector: 'app-carrier',
+  selector: 'app-oda',
   standalone: true,
   providers: [ConfirmationService],
   imports: [MasterListComponent, ConfirmDialogModule],
-  templateUrl: './carrier.component.html',
-  styleUrl: './carrier.component.scss',
-  encapsulation: ViewEncapsulation.None
+  templateUrl: './oda.component.html',
+  styleUrl: './oda.component.scss'
 })
-export class CarrierComponent implements OnDestroy {
+export class OdaComponent implements OnDestroy {
+
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
@@ -39,7 +40,7 @@ export class CarrierComponent implements OnDestroy {
   showView = false;
   moduleName = '';
   componentName = '';
-  columnDefs = [];
+  columnDefs = []
   defaultColDef = {
     resizable: true,
     editable: true,
@@ -48,11 +49,19 @@ export class CarrierComponent implements OnDestroy {
     flex: 1,
     minWidth: 150,
     suppressSorting: false,
-    suppressFilterSync: true,
+    suppressFilterSync: true
+  };
+
+  gridOptions = {
+    rowSelection: {
+      mode: 'multiRow',
+      checkboxes: true,
+      headerCheckbox: true
+    }
   };
   exportFn = (payload: any) => {
     const finalPayload = this.buildPayload(payload);
-    return this.config_Service.getCarrier(finalPayload);
+    return this.config_Service.getSystemLevel(finalPayload);
   };
 
   buildPayload(extra = {}) {
@@ -62,20 +71,14 @@ export class CarrierComponent implements OnDestroy {
       ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
-      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),      ...extra,
       include: {
-        carrierType: { select: { codeValue: true } }
-      }
+        zoneType: { select: { codeValue: true } }
+      },
+      ...extra,
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {})
     };
   }
   constructor(private route: ActivatedRoute) { }
-  gridOptions = {
-    rowSelection: {
-      mode: 'multiRow',
-      checkboxes: true,
-      headerCheckbox: true
-    }
-  };
 
   ngOnInit(): void {
     // First try to get from query params
@@ -94,13 +97,13 @@ export class CarrierComponent implements OnDestroy {
     });
     this.getData(this.lastPayload);
     this.setToolbarPermissions();
-
   }
 
   onTablePayload(payload: any) {
     this.lastPayload = { ...this.lastPayload, ...payload };
     this.getData(this.lastPayload);
   }
+
   setToolbarPermissions() {
     const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
     this.showView = permissions.includes('read');
@@ -110,16 +113,16 @@ export class CarrierComponent implements OnDestroy {
   }
 
   getData(payload: any) {
-    this.config_Service.getCarrier(this.buildPayload()).subscribe(response => {
+    this.config_Service.getOda(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
   }
 
   async addData() {
-    this.router.navigate(['/master/config/carrier/carrier-form'], {
+    this.router.navigate(['/masterData/operation/oda/oda-form'], {
       info: {
-        master: 'carrier',
+        master: 'oda',
         initialValue: {},
         returnUrl: this.router.url
       }
@@ -137,9 +140,9 @@ export class CarrierComponent implements OnDestroy {
       this.utilityService.showWarn('You are not allowed to edit this record.');
       return;
     }
-    this.router.navigate(['/master/config/carrier/carrier-form'], {
+    this.router.navigate(['/masterData/operation/oda/oda-form'], {
       info: {
-        master: 'carrier',
+        master: 'oda',
         initialValue: selected,
         returnUrl: this.router.url
       }
@@ -147,52 +150,46 @@ export class CarrierComponent implements OnDestroy {
   }
   viewData(row: any) {
     if (!row) {
-      this.config_Service.getCarrier(this.buildPayload()).subscribe(response => {
+      this.config_Service.getSystemLevel(this.buildPayload()).subscribe(response => {
         this.rowData = response?.data?.data || [];
         this.totalItems = response?.data?.totalRecords || 0;
       });
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/master/config/carrier/carrier-form'], {
+    this.router.navigate(['/masterData/operation/oda/oda-form'], {
       info: {
-        master: 'carrier',
+        master: 'oda',
         initialValue: selected,
         returnUrl: this.router.url,
         viewOnly: true
       }
     });
   }
-  confirmDelete(item: string | any | any[]) {
-    const idArray = Array.isArray(item)
-      ? item.map((row: any) => row.id || row).filter((id: any) => !!id)
-      : typeof item === 'string'
-        ? [item]
-        : item && typeof item === 'object' && item.id
-          ? [item.id]
-          : [];
+
+  confirmDelete(ids: string | string[]) {
+    const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn('Please select at least one carrier to delete.');
+      this.utilityService.showWarn('Please select at least one record to delete.');
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} carrier(s)?`,
+      message: `Are you sure you want to delete ${idArray.length} ODA?`,
       header: 'Delete Confirmation',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        this.config_Service.deleteCarrier(idArray).subscribe({
+        this.config_Service.deleteOda(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
-          },
-          error: (err) => {
-            console.error('Delete API error:', err);
-          },
+          }
         });
       },
     });
   }
+
+
 
   ngOnDestroy(): void {
     this.destroy$.next();

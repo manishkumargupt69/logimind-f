@@ -7,8 +7,8 @@ import { InputTextModule } from 'primeng/inputtext';
 import { FormsModule } from '@angular/forms';
 import { DialogModule } from 'primeng/dialog';
 import { TooltipModule } from 'primeng/tooltip';
-import { ProcessService } from '../../process.service';
 import { UtilityService } from '@/layout/service/utility.service';
+import { UploadService } from '../../upload.service';
 
 @Component({
   selector: 'app-excel-data',
@@ -48,7 +48,7 @@ export class ExcelDataComponent implements OnInit {
 
   constructor(
     private router: Router,
-    private processService: ProcessService,
+    private uploadService: UploadService,
     private utilityService: UtilityService
   ) {
     const nav = this.router.getCurrentNavigation();
@@ -132,7 +132,7 @@ export class ExcelDataComponent implements OnInit {
 
     this.isDialogSaving = true;
 
-    this.processService.updateTempData(payload, this.tempId).subscribe({
+    this.uploadService.updateTempData(payload, this.tempId).subscribe({
       next: (res: any) => {
         this.isDialogSaving = false;
         const result = res?.data?.results?.[0];
@@ -186,7 +186,7 @@ export class ExcelDataComponent implements OnInit {
 
     this.isDialogSaving = true;
 
-    this.processService.deleteTempData(this.tempId, payload).subscribe({
+    this.uploadService.deleteTempData(this.tempId, payload).subscribe({
       next: (res: any) => {
         this.isDialogSaving = false;
         this.utilityService.showSuccess(res?.message);
@@ -235,7 +235,7 @@ export class ExcelDataComponent implements OnInit {
     const row = this.tableData[index];
     const payload = { rowIndexes: [row.rowIndex] };
 
-    this.processService.deleteTempData(this.tempId, payload).subscribe({
+    this.uploadService.deleteTempData(this.tempId, payload).subscribe({
       next: (res: any) => {
         this.tableData.splice(index, 1);
         this.errorRows = this.tableData.filter(r => r.errorMessage);
