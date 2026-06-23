@@ -1,7 +1,7 @@
 import { TranslationService } from '@/core/i18n/translation.service';
 import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { UtilityService } from '../../../../../app/layout/service/utility.service';
+import { UtilityService } from '@/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmationService } from 'primeng/api';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
@@ -10,9 +10,9 @@ import { MasterFieldConfigService } from '@/shared/services/master-field-config.
 import { Subject, takeUntil } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
-import { ProcessService } from '../process.service';
 import * as XLSX from 'xlsx';
 import { environment } from 'src/environment/environment';
+import { UploadService } from '../upload.service';
 
 @Component({
   selector: 'app-bulk-upload',
@@ -27,7 +27,7 @@ export class BulkUploadComponent implements OnDestroy {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
-  private processService = inject(ProcessService);
+  private uploadService = inject(UploadService);
   private formEvents = inject(MasterFormEventsService);
   private fieldConfigService = inject(MasterFieldConfigService);
   private roleManagementService = inject(RoleManagementService);
@@ -90,7 +90,7 @@ export class BulkUploadComponent implements OnDestroy {
 
   exportFn = (payload: any) => {
     const finalPayload = this.buildPayload(payload);
-    return this.processService.getBulkUpload(finalPayload);
+    return this.uploadService.getBulkUpload(finalPayload);
   };
 
   ngOnInit(): void {
@@ -125,14 +125,14 @@ export class BulkUploadComponent implements OnDestroy {
   }
 
   getData(payload: any) {
-    this.processService.getBulkUpload(this.buildPayload()).subscribe(response => {
+    this.uploadService.getBulkUpload(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
   }
 
   addData() {
-    this.router.navigate(['master/process/bulk-file-upload'], {
+    this.router.navigate(['upload/bulk-file-upload'], {
       queryParams: {
         mode: 'add',
         returnUrl: this.router.url
@@ -142,46 +142,12 @@ export class BulkUploadComponent implements OnDestroy {
 
   viewData(row: any) {
     if (!row) {
-      this.processService.getBulkUpload(this.buildPayload()).subscribe(response => {
+      this.uploadService.getBulkUpload(this.buildPayload()).subscribe(response => {
         this.rowData = response?.data?.data || [];
         this.totalItems = response?.data?.totalRecords || 0;
       });
       return;
     }
-  }
-
-  confirmDelete(ids: string | string[]) {
-    const idArray = Array.isArray(ids) ? ids : [ids];
-
-    if (idArray.length === 0) {
-      this.utilityService.showWarn(
-        this.t('errorMessages.selectRowToDelete', 'Please select at least one row to delete.')
-      );
-      return;
-    }
-
-    const messageText = this.t(
-      'dialogs.deleteConfirmationMessage',
-      `Are you sure you want to delete ${idArray.length} support ticket(s)?`
-    );
-    const headerText = this.t('dialogs.deleteConfirmation', 'Delete Confirmation');
-
-    this.confirmationService.confirm({
-      message: messageText,
-      header: headerText,
-      icon: 'pi pi-exclamation-triangle',
-      accept: () => {
-        this.processService.deleteSupportTicket(idArray).subscribe({
-          next: (res: any) => {
-            this.getData(this.lastPayload);
-            this.utilityService.showSuccess(res?.data?.message || res?.message);
-          },
-          error: (err: any) => {
-            this.utilityService.showError(err?.error?.message || err?.message);
-          }
-        });
-      },
-    });
   }
 
   onSelectionChange(row: any) {
@@ -196,7 +162,7 @@ export class BulkUploadComponent implements OnDestroy {
     const selected = Array.isArray(row) ? row[0] : row;
     const tempId = selected?.tempRow?.id || selected?.id;
 
-    this.processService.downloadTempFile(tempId).subscribe({
+    this.uploadService.downloadTempFile(tempId).subscribe({
       next: (response: any) => {
         const downloadUrl = response?.data?.downloadUrl;
         const baseUrl = environment.baseUrls.api.replace(/\/$/, '');
@@ -218,7 +184,7 @@ export class BulkUploadComponent implements OnDestroy {
               };
             });
 
-            this.router.navigate(['/master/process/bulk-file-upload/excel-data'], {
+            this.router.navigate(['/upload/bulk-file-upload/excel-data'], {
               state: {
                 rawData, tempId,
                 totalRecords: selected?.totalRecords || 0,
@@ -240,7 +206,3 @@ export class BulkUploadComponent implements OnDestroy {
   }
 
 }
-
-
-
-
