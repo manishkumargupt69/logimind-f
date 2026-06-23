@@ -8,6 +8,7 @@ import {
 import { AppStateStore } from './app-state.store';
 import { IndexedDbStoreService } from './indexeddb-store.service';
 import { deepMergeLanguage } from './deep-merge-language.util';
+import { Subject } from 'rxjs';
 
 type TranslationParams = Record<string, string | number | boolean | null | undefined>;
 
@@ -53,6 +54,17 @@ export class TranslationService {
   private readonly indexedDbStoreService = inject(IndexedDbStoreService);
   private readonly languageAppliedVersionSignal = signal(0);
 
+  /** Emits the new language code whenever a cross-tab language change is received. */
+  readonly crossTabLanguageChanged$ = new Subject<string>();
+
+  private readonly tabId = `tab-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  private readonly langSyncChannel: BroadcastChannel | null =
+    typeof globalThis !== 'undefined' && 'BroadcastChannel' in globalThis
+      ? (() => {
+          try { return new BroadcastChannel('tms.language.sync.v1'); } catch { return null; }
+        })()
+      : null;
+
   readonly languageCode = computed(() => this.appStateStore.languageCodeSignal());
   readonly language = computed(() => this.appStateStore.languageSignal());
   readonly languageAppliedVersion = computed(() => this.languageAppliedVersionSignal());
@@ -63,6 +75,42 @@ export class TranslationService {
       this.languageCode();
       this.language();
     });
+    this.setupLanguageSyncChannel();
+  }
+
+  /**
+   * Listens for cross-tab language change broadcasts and re-hydrates this tab's
+   * AppStateStore from IndexedDB so all tabs stay in sync without a page reload.
+   */
+  private setupLanguageSyncChannel(): void {
+    if (!this.langSyncChannel) return;
+    this.langSyncChannel.addEventListener('message', (ev: MessageEvent) => {
+      const msg = ev.data as { type?: string; languageCode?: string; tabId?: string };
+      if (!msg || msg.tabId === this.tabId) return; // skip own messages
+      if (msg.type === 'language/changed' && typeof msg.languageCode === 'string') {
+        void this.rehydrateFromIndexedDb(msg.languageCode);
+      }
+    });
+  }
+
+  /** Re-reads the language dictionary from IndexedDB and updates AppStateStore. */
+  private async rehydrateFromIndexedDb(languageCode: string): Promise<void> {
+    const normalizedCode = this.normalizeLanguageCode(languageCode);
+    const fromDb = await this.indexedDbStoreService.getLanguage(normalizedCode);
+    if (!fromDb) return;
+    const merged = deepMergeLanguage(DEFAULT_LANGUAGE, fromDb);
+    this.appStateStore.setLanguage(normalizedCode, merged);
+    this.languageAppliedVersionSignal.update((v) => v + 1);
+    this.crossTabLanguageChanged$.next(normalizedCode);
+  }
+
+  /** Broadcasts a language-changed event to all other tabs. */
+  private broadcastLanguageChange(languageCode: string): void {
+    try {
+      this.langSyncChannel?.postMessage({ type: 'language/changed', languageCode, tabId: this.tabId });
+    } catch {
+      // ignore — non-critical
+    }
   }
 
   private normalizeLanguageCode(languageCode: string): string {
@@ -104,6 +152,7 @@ export class TranslationService {
 
     this.appStateStore.setLanguage(normalizedCode, merged);
     this.languageAppliedVersionSignal.update((version) => version + 1);
+    this.broadcastLanguageChange(normalizedCode);
     return merged;
   }
 

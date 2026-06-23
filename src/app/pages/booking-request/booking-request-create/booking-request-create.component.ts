@@ -1958,7 +1958,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
           this.ensureVehicleTypeOptionLoaded(vehicleTypeId);
         }
 
-        mockBookingData?.bookingJobs?.sort((a: any, b: any) => (a?.sequence || 0) - (b?.sequence || 0));
+        // mockBookingData?.bookingJobs?.sort((a: any, b: any) => (a?.sequence || 0) - (b?.sequence || 0));
 
         if (this.fromPage === 'BR' && mockBookingData?.brStatus?.codeValue === 'Confirmed') {
           this.isReadOnly = true;
