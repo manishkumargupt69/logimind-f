@@ -1172,6 +1172,9 @@ export const JOB_SHEET_MANAGMENT_ENDPOINTS = {
     DELETE: `jobSheet/delete-jobSheet`,
 
 }
+export const JOB_SHEET_DETAIL_ENDPOINTS = {
+    GET_ALL: `jobSheet/search-work-items`
+}
 
 export const ITEM_WORK_GROUP = {
     GET_ALL: `itemWorkGroup/search-itemWorkGroup`,
