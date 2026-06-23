@@ -109,6 +109,7 @@ export class ItemComponent implements OnDestroy {
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
       ...extra,
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
       include: {
         oem: { select: { nameCode: true } },
         goodsService: { select: { codeValue: true } },
