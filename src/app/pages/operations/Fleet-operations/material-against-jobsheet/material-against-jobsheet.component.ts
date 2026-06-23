@@ -81,40 +81,20 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
   pendingTotalItems: number = 0;
   pendingLastPayload: any = { page: 1, limit: 25, search: '', sortBy: '', sortOrder: '' };
   pendingLastSelectedRows: any[] = [];
-  pendingColumnDefs: any[] = [];
 
   // --- Material Complete Tab State ---
   completeRowData: any[] = [];
   completeTotalItems: number = 0;
   completeLastPayload: any = { page: 1, limit: 25, search: '', sortBy: '', sortOrder: '' };
   completeLastSelectedRows: any[] = [];
-  completeColumnDefs: any[] = [
-    { field: 'jobSheet.jobSheetNumber', headerName: this.t('label.jobSheetNumber', 'Job Sheet Number'), flex: 1, minWidth: 150, checkboxSelection: true, headerCheckboxSelection: true },
-    { field: 'item.itemCode', headerName: this.t('label.itemCode', 'Item Code'), flex: 1, minWidth: 120 },
-    { field: 'item.itemName', headerName: this.t('label.itemName', 'Item Name'), flex: 1, minWidth: 150 },
-    { field: 'requiredQty', headerName: this.t('label.requiredQty', 'Required Qty'), flex: 1, minWidth: 100 },
-    { field: 'approvedQty', headerName: this.t('label.approvedQty', 'Approved Qty'), flex: 1, minWidth: 100 },
-    { field: 'issuedQty', headerName: this.t('label.issuedQty', 'Issued Qty'), flex: 1, minWidth: 100 },
-    { field: 'balanceQty', headerName: this.t('label.pendingQty', 'Pending Qty'), flex: 1, minWidth: 100 },
-    { field: 'remarks', headerName: this.t('label.remarks', 'Remarks'), flex: 1, minWidth: 150 },
-    { field: 'status', headerName: this.t('label.status', 'Status'), flex: 1, minWidth: 120 }
-  ];
+
 
   // --- Material Return Tab State ---
   returnRowData: any[] = [];
   returnTotalItems: number = 0;
   returnLastPayload: any = { page: 1, limit: 25, search: '', sortBy: '', sortOrder: '' };
   returnLastSelectedRows: any[] = [];
-  returnColumnDefs: any[] = [
-    { field: 'jobSheet.jobSheetNumber', headerName: this.t('label.jobSheetNumber', 'Job Sheet Number'), flex: 1, minWidth: 150, checkboxSelection: true, headerCheckboxSelection: true },
-    { field: 'item.itemCode', headerName: this.t('label.itemCode', 'Item Code'), flex: 1, minWidth: 120 },
-    { field: 'item.itemName', headerName: this.t('label.itemName', 'Item Name'), flex: 1, minWidth: 150 },
-    { field: 'issuedQty', headerName: this.t('label.issuedQty', 'Issued Qty'), flex: 1, minWidth: 100 },
-    { field: 'toBeReturnedQty', headerName: this.t('label.toBeReturnedQty', 'To Be Returned Qty'), flex: 1, minWidth: 120 },
-    { field: 'returnedQty', headerName: this.t('label.returnedQty', 'Returned Qty'), flex: 1, minWidth: 100 },
-    { field: 'remarks', headerName: this.t('label.remarks', 'Remarks'), flex: 1, minWidth: 150 },
-    { field: 'status', headerName: this.t('label.status', 'Status'), flex: 1, minWidth: 120 }
-  ];
+
 
   // Issue Material Dialog State
   showIssueDialog = false;
