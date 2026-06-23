@@ -939,7 +939,7 @@ export class MasterFormComponent implements OnInit {
       'defaultComponent': '/masterData/global/menu-permission',
       'userBranch': '/master/org/user-branch',
       'systemLevel': '/master/config/master-configs',
-      'oda': '/master/oda/oda',
+      'oda': '/masterData/operation/oda',
       'processLevel': '/master/config/master-configs',
       'roleBasedDataSecurity': '/master/config/master-configs',
       'language': '/master/config/master-configs',

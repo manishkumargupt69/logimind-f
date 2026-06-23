@@ -41,11 +41,6 @@ export const CONFIG_ROUTES: Routes = [
         canActivate: [FormAccessGuard]
     },
     {
-        path: 'process-level',
-        data: { breadcrumb: 'Process Parameters' },
-        loadComponent: () => import('./process-level/process-level.component').then((m) => m.ProcessLevelComponent)
-    },
-    {
         path: 'master-configs/process-level-form',
         data: { breadcrumb: 'Process Parameters Form' },
         loadComponent: () => import('./process-level/process-level-form/process-level-form.component').then((m) => m.ProcessLevelFormComponent)

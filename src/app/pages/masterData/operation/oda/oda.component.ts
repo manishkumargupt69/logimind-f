@@ -1,6 +1,6 @@
 import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { UtilityService } from '../../../../app/layout/service/utility.service';
+import { UtilityService } from '@/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmationService } from 'primeng/api';
 import { ConfigService } from '@/pages/master/config/config.service';
@@ -120,7 +120,7 @@ export class OdaComponent implements OnDestroy {
   }
 
   async addData() {
-    this.router.navigate(['/master/oda/oda/oda-form'], {
+    this.router.navigate(['/masterData/operation/oda/oda-form'], {
       info: {
         master: 'oda',
         initialValue: {},
@@ -140,7 +140,7 @@ export class OdaComponent implements OnDestroy {
       this.utilityService.showWarn('You are not allowed to edit this record.');
       return;
     }
-    this.router.navigate(['/master/oda/oda/oda-form'], {
+    this.router.navigate(['/masterData/operation/oda/oda-form'], {
       info: {
         master: 'oda',
         initialValue: selected,
@@ -157,7 +157,7 @@ export class OdaComponent implements OnDestroy {
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/master/oda/oda/oda-form'], {
+    this.router.navigate(['/masterData/operation/oda/oda-form'], {
       info: {
         master: 'oda',
         initialValue: selected,

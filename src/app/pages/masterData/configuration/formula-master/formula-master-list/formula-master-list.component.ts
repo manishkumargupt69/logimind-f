@@ -149,7 +149,7 @@ export class FormulaMasterListComponent implements OnDestroy {
   }
 
   addData() {
-    this.router.navigate(['/master/formula-master/new']);
+    this.router.navigate(['/masterData/configuration/formula-master/new']);
   }
 
   editData(row: any) {
@@ -158,7 +158,7 @@ export class FormulaMasterListComponent implements OnDestroy {
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/master/formula-master', selected.id]);
+    this.router.navigate(['/masterData/configuration/formula-master', selected.id]);
   }
 
   viewData(row: any) {
@@ -167,7 +167,7 @@ export class FormulaMasterListComponent implements OnDestroy {
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/master/formula-master', selected.id], { state: { viewOnly: true } });
+    this.router.navigate(['/masterData/configuration/formula-master', selected.id], { state: { viewOnly: true } });
   }
 
   confirmDelete(items: any[] | any | string) {
