@@ -14,7 +14,6 @@ import { primeNgModules } from '@/importPrimeNg';
 import { UtilityService } from '@/layout/service/utility.service';
 import { ConfigService } from '@/pages/master/config/config.service';
 import { GeoServiceService } from '@/pages/master/geo-location/geo-service.service';
-import { NetworkService } from '@/pages/master/network/network.service';
 import { AccountService } from '@/pages/masterData/account/account.service';
 import { ProcurementService } from '@/pages/procurement/procurement.service';
 import { MobileCountryInputComponent } from '@/shared/components/mobile-country-input/mobile-country-input.component';
@@ -54,7 +53,6 @@ export class UserFormComponent implements OnInit {
   private procurementService = inject(ProcurementService);
   private configService = inject(ConfigService);
   private geoService = inject(GeoServiceService);
-  private networkService = inject(NetworkService);
   private utilityService = inject(UtilityService);
   readonly translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
@@ -1169,7 +1167,7 @@ export class UserFormComponent implements OnInit {
 
   private loadBranchOptions(rowIndex: number, selectedValues: string[] = [], companyId?: string): void {
     const headers = companyId ? new HttpHeaders({ 'company': companyId }) : undefined;
-    this.networkService.getLocationWithCompany({
+    this.adminService.getLocationWithCompany({
       sortBy: 'nameCode',
       sortOrder: 'asc'
     }, headers).subscribe((res: any) => {
@@ -1218,7 +1216,7 @@ export class UserFormComponent implements OnInit {
 
     const headers = new HttpHeaders({ 'company': companyId });
 
-    this.networkService.getLocationWithCompany({
+    this.adminService.getLocationWithCompany({
       filters: {
         companyId: { equals: companyId },
         ...(event?.filter && event.filter.length >= 2 ? { nameCode: { contains: event.filter } } : {})

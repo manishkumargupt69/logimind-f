@@ -31,11 +31,6 @@ export const MASTER_ROUTES: Routes = [
         loadChildren: () => import('./process/process.routes').then(p => p.PROCESS_ROUTES)
       },
       {
-        path: 'document',
-        data: { breadcrumb: 'Document' },
-        loadChildren: () => import('./document/document.route').then(d => d.DOCUMENT_ROUTES)
-      },
-      {
         path: 'formula-master',
         data: { breadcrumb: 'Formula Master' },
         loadChildren: () => import('./formula-master/formula-master.routes').then(f => f.FORMULA_MASTER_ROUTES)
