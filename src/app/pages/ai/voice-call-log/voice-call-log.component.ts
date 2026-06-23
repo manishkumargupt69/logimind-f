@@ -10,7 +10,6 @@ import { MasterService } from '@/pages/master/master.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { Subject, takeUntil } from 'rxjs';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
-import { GeoServiceService } from '@/pages/master/geo-location/geo-service.service';
 import { AiService } from '../ai.service';
 
 @Component({

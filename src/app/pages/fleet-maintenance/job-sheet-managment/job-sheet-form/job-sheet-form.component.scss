@@ -38,12 +38,12 @@ $spacing-xl: 2rem;
   // Global date picker width fix
   :host ::ng-deep .p-datepicker {
     width: 100% !important;
-    
+
     input,
     .p-inputtext {
       width: 100% !important;
     }
-    
+
     .p-datepicker-trigger {
       position: absolute;
       right: 0;
@@ -106,19 +106,20 @@ $spacing-xl: 2rem;
 // Form Container
 // ----------------------------------------------------------------------------
 .form-container {
-  margin: 1rem 0;
+  // margin: 1rem 0;
   width: 100%;
 
   ::ng-deep .form-card {
     &.p-card {
-      background: var(--p-surface-card) !important;
+      background: var(--p-card-background) !important;
       border-radius: $border-radius-xl !important;
       box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08) !important;
       border: 1px solid var(--p-surface-border) !important;
 
       .p-card-body {
-        padding: 1.5rem !important;
-        margin: 0 !important;
+        // background-color: white;
+        // padding: 1.5rem !important;
+        // margin: 0 !important;
       }
     }
   }
@@ -137,8 +138,15 @@ $spacing-xl: 2rem;
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 // ----------------------------------------------------------------------------
@@ -198,11 +206,11 @@ $spacing-xl: 2rem;
 
 // PM row highlighting
 ::ng-deep {
-  .pm-row-due > td {
+  .pm-row-due>td {
     background: rgba(var(--p-primary-rgb, 59, 130, 246), 0.04) !important;
   }
 
-  .pm-row-additional > td {
+  .pm-row-additional>td {
     background: rgba(250, 204, 21, 0.06) !important;
     border-left: 3px solid #f59e0b !important;
   }
@@ -288,43 +296,5 @@ $spacing-xl: 2rem;
       background: #e0a800 !important;
       border-color: #e0a800 !important;
     }
-  }
-}
-
-// ----------------------------------------------------------------------------
-// RESPONSIVE DESIGN
-// ----------------------------------------------------------------------------
-@media (max-width: 1024px) {
-  // Stepper responsive styles are now in stepper.component.scss
-}
-
-@media (max-width: 768px) {
-  .create-header {
-    .header-content {
-      flex-direction: column;
-      text-align: center;
-      gap: $spacing-md;
-
-      .title-section {
-        text-align: center;
-        .main-title {
-          justify-content: center;
-        }
-      }
-      .progress-info {
-        text-align: center;
-      }
-    }
-  }
-
-  .dynamic-form-sticky-actions {
-    padding: 0.5rem 1rem;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
-
-  .pm-apply-bar {
-    flex-direction: column;
-    align-items: flex-start;
   }
 }

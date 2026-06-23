@@ -1,1 +1,0 @@
-// This file is intentionally left blank. NgModule is not needed because all components are standalone and imported in the route definitions. 
