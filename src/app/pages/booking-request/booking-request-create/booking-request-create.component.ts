@@ -18,7 +18,6 @@ import { UtilityService } from '@/layout/service/utility.service';
 import { DynamicFormComponent } from '@/shared/dynamic-form/dynamic-form.component';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { MasterApiService } from '@/shared/services/master-api.service';
-import { NetworkService } from '@/pages/master/network/network.service';
 import { MaskValuePipe } from '@/shared/pipe/mask-value.pipe';
 import * as ExcelJS from 'exceljs';
 
@@ -49,6 +48,7 @@ import { BOOKING_FORM_TAB_VISIBILITY_CONFIG, BOOKING_FORM_VISIBILITY_CONFIG, Fie
 import { CN_MANAGEMENT_FORM_VISIBILITY_CONFIG } from '../../operations/cn-management/cn-management-create/cn-management-form-visibility.config';
 import { cnManagementService } from '../../operations/cn-management/services/cn-managementService';
 import { SerialNoDialogComponent } from '@/shared/components/serial-no-dialog/serialNo-dialog.component';
+import { OperationService } from '@/pages/masterData/operation/operation.service';
 interface StepItem {
   label: string;
   command: () => void;
@@ -145,7 +145,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   private utilityService = inject(UtilityService);
   private masterFieldConfigService = inject(MasterFieldConfigService);
   private masterApiService = inject(MasterApiService);
-  private networkService = inject(NetworkService);
+  private operationService = inject(OperationService);
   readonly translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
 
@@ -4802,7 +4802,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       }
     }
 
-    this.networkService.getServiceNetwork(payload).subscribe((response: any) => {
+    this.operationService.getServiceNetwork(payload).subscribe((response: any) => {
       if (response && response?.data?.data?.length > 0) {
         this.transportServiceNetwork = response?.data?.data[0] || {};
         this.prepareAllServicesSelection(dontRefresh);

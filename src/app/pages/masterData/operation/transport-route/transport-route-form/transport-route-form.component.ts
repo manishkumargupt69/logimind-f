@@ -15,11 +15,11 @@ import { TooltipModule } from 'primeng/tooltip';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
 import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
-import { NetworkService } from '../../network.service';
 import { Button } from "primeng/button";
 import { UtilityService } from 'src/app/layout/service/utility.service';
 import { combineLatest } from 'rxjs';
 import { ButtonModule } from 'primeng/button';
+import { TransportService } from '../transport.service';
 
 @Component({
   selector: 'app-transport-route-form',
@@ -331,7 +331,7 @@ export class TransportRouteFormComponent implements OnInit {
   constructor(
     private http: HttpClient,
     private cdr: ChangeDetectorRef,
-    private networkService: NetworkService,
+    private transportService: TransportService,
     private router: Router,
     private _utilityService: UtilityService,
     private commonFunctionService: CommonFunctionService
@@ -753,12 +753,12 @@ export class TransportRouteFormComponent implements OnInit {
         payload.via = viaEntries;
       }
       if (this.mode === 'edit' && this.model && this.model.id) {
-        this.networkService.updateTransportRoute(this.model.id, payload).subscribe(res => {
+        this.transportService.updateTransportRoute(this.model.id, payload).subscribe(res => {
           this.utilityService.showSuccess('Transport route updated successfully.');
           this.close.emit();
         });
       } else {
-        this.networkService.addTransportRoute(payload).subscribe(res => {
+        this.transportService.addTransportRoute(payload).subscribe(res => {
           this.utilityService.showSuccess('Transport route saved successfully.');
           this.close.emit();
         });
