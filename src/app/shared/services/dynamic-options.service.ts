@@ -17,11 +17,16 @@ export class DynamicOptionsService {
     if (!fieldOptions) {
       return of([]);
     }
+    // Preserve function properties before deep copy — JSON.stringify strips functions
+    const responseTransformFn = fieldOptions.responseTransform;
     //deep copy to avoid mutating original config
     fieldOptions = JSON.parse(JSON.stringify(fieldOptions));
+    if (responseTransformFn) {
+      fieldOptions.responseTransform = responseTransformFn;
+    }
     data = data ? JSON.parse(JSON.stringify(data)) : {};
 
-    if (data?.field?.name && data?.rowData[data.field.name]) {
+    if (data?.field?.name && data?.rowData[data.field.name] && !responseTransformFn) {
       const key = fieldOptions.optionValue;
       const value = data.rowData[data.field.name];
       fieldOptions.payload = {

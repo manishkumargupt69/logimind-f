@@ -28,7 +28,12 @@ export const MASTER_DATA_ROUTES: Routes = [
       {
         path: 'finance',
         data: { breadcrumb: 'Finance' },
-        loadChildren: () => import('./finance/finance.routes').then(m => m.FINANCE_ROUTES)
+        loadChildren: () => import('./finance/finance.route').then(m => m.FINANCE_ROUTES)
+      },
+      {
+        path: 'fleet-maintenance',
+        data: { breadcrumb: 'Fleet Maintenance' },
+        loadChildren: () => import('./fleet-maintenance/fleet-maintenance.route').then(m => m.FLEET_MAINTENANCE_ROUTES)
       },
       {
         path: 'fleet',

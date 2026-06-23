@@ -30,7 +30,6 @@ import { TableModule } from 'primeng/table';
 import { primeNgModules } from '@/importPrimeNg';
 import { TabViewModule } from 'primeng/tabview';
 import { GlobalService } from '@/pages/masterData/global/global.service';
-import { ItemService } from '@/pages/master/item/item.service';
 import { GeoServiceService } from '@/pages/master/geo-location/geo-service.service';
 import { CITY_ENDPOINTS, CUSTOMER_ENDPOINTS, MATERIAL_ENDPOINTS, SERVICE_ENDPOINTS, SUB_SERVICE_ENDPOINTS, UOM_ENDPOINTS, VEHICLE_TYPE_ENDPOINTS, VENDOR_ENDPOINTS } from '@/apiEndPoint';
 import * as ExcelJS from 'exceljs';
@@ -39,6 +38,7 @@ import { CreditControlService } from '@/pages/masterData/creditControl/credit-co
 import { FleetService } from '@/pages/masterData/fleet/fleet.service';
 import { ContractService } from '../../contract.service';
 import { AccountService } from '@/pages/masterData/account/account.service';
+import { InventoryService } from '@/pages/masterData/inventory/inventory.service';
 
 type DropdownOption = { label: string; value: string; id?: string };
 
@@ -328,7 +328,7 @@ export class ContractFormComponent {
     private creditControlService: CreditControlService,
     private cdr: ChangeDetectorRef,
     private configService: ConfigService,
-    private itemService: ItemService,
+    private inventoryService: InventoryService,
     private http: HttpClient,
     private geoService: GeoServiceService,
     private fleetService: FleetService,
@@ -752,13 +752,13 @@ export class ContractFormComponent {
       initialValue.liabilities.forEach((liab: any) => {
         const clauseDetailsArr = Array.isArray(liab.clauseDetails)
           ? liab.clauseDetails.map((cd: any) => ({
-              id: cd.id || null,
-              targetFrom: cd.targetFrom ?? null,
-              targetTo: cd.targetTo ?? null,
-              targetUom: cd.targetUom || null,
-              periodCodeId: cd.periodCodeId || null,
-              impactCodeId: cd.impactCodeId || null
-            }))
+            id: cd.id || null,
+            targetFrom: cd.targetFrom ?? null,
+            targetTo: cd.targetTo ?? null,
+            targetUom: cd.targetUom || null,
+            periodCodeId: cd.periodCodeId || null,
+            impactCodeId: cd.impactCodeId || null
+          }))
           : [];
         this.liabilities.push(this.fb.group({
           id: [liab.id || null],
@@ -1650,7 +1650,7 @@ export class ContractFormComponent {
   }
 
   loadChargeTypes() {
-    this.itemService.getItem({ filters: { 'goodsService': { 'codeValue': 'Services' } }, select: { id: true, nameCode: true }, sortBy: 'nameCode', sortOrder: 'asc' })
+    this.inventoryService.getItem({ filters: { 'goodsService': { 'codeValue': 'Services' } }, select: { id: true, nameCode: true }, sortBy: 'nameCode', sortOrder: 'asc' })
       .subscribe((res: any) => { this.chargeTypeOptions = (res?.data?.data || []).map((item: any) => ({ label: item.nameCode, value: item.id })); });
   }
   loadServiceOptions() {

@@ -26,16 +26,6 @@ export const MASTER_ROUTES: Routes = [
         loadChildren: () => import('./network/network.routes').then(n => n.NETWORK_ROUTES)
       },
       {
-        path: 'item',
-        data: { breadcrumb: 'Item' },
-        loadChildren: () => import('./item/item.routes').then(i => i.ITEM_ROUTES)
-      },
-      {
-        path: 'finance',
-        data: { breadcrumb: 'Finance' },
-        loadChildren: () => import('./finance/finance.route').then(f => f.FINANCE_ROUTES)
-      },
-      {
         path: 'process',
         data: { breadcrumb: 'Process' },
         loadChildren: () => import('./process/process.routes').then(p => p.PROCESS_ROUTES)
@@ -59,26 +49,6 @@ export const MASTER_ROUTES: Routes = [
         path: 'skill',
         data: { breadcrumb: 'SKILL' },
         loadChildren: () => import('./config/skill/skill.routes').then((c) => c.SKILL_ROUTES)
-      },
-      {
-        path: 'mechanic',
-        data: { breadcrumb: 'MECHANIC' },
-        loadChildren: () => import('./fleet-maintenance/mechanic/mechanic.routes').then((c) => c.MECHANIC_ROUTES)
-      },
-      {
-        path: 'work-item-skill-mapping',
-        data: { breadcrumb: 'Work Item Skill Mapping' },
-        loadChildren: () => import('./fleet-maintenance/maintenace-work-item/maintenance-work.routes').then((c) => c.MAINTENANCE_WORK_ITEM_ROUTES)
-      },
-      {
-        path: 'preventive-schedule',
-        data: { breadcrumb: 'Preventive schedule' },
-        loadChildren: () => import('./fleet-maintenance/preventive-schedule/preventive-schedule.routes').then((c) => c.PREVENTIVE_SCHEDULE_ROUTES)
-      },
-      {
-        path: 'item-work-group',
-        data: { breadcrumb: 'Item Work Group' },
-        loadChildren: () => import('./fleet-maintenance/item-work-group/item-work-group.routes').then((c) => c.ITEM_WORK_GROUP)
       }
     ]
   }
