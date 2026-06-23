@@ -269,34 +269,6 @@ export class ConfigService {
     );
   }
 
-
-  // Consignor-Consignee
-  getConsignorConsignee(payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrls.api}${CONSIGNOR_CONSIGNEE_ENDPOINTS['GET_ALL']}`, payload);
-  }
-
-  deleteConsignorConsignee(ids: string[]): Observable<{ status: string; data: any }> {
-    return this.http.request<{ status: string; data: any }>(
-      'delete',
-      `${environment.baseUrls.api}${CONSIGNOR_CONSIGNEE_ENDPOINTS['DELETE']}`,
-      {
-        body: { ids }
-      }
-    );
-  }
-
-  updateConsignorConsignee(id: string, data: any): Observable<{ status: string; data: any }> {
-    return this.http.put<{ status: string; data: any }>(
-      `${environment.baseUrls.api}${CONSIGNOR_CONSIGNEE_ENDPOINTS['UPDATE']}/${id}`, data
-    );
-  }
-
-  addConsignorConsignee(data: any): Observable<{ status: string; data: any }> {
-    return this.http.post<{ status: string; data: any }>(
-      `${environment.baseUrls.api}${CONSIGNOR_CONSIGNEE_ENDPOINTS['ADD']}`, data
-    );
-  }
-
   //  material 
   getMaterials(payload: any): Observable<{ status: string; data: any }> {
     return this.http.post<{ status: string; data: any }>(
@@ -413,34 +385,6 @@ export class ConfigService {
       data
     );
   }
-  // servicejobmappping 
-  getServiceJobMapping(payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrls.api}${SERVICE_JOB_MAPPING_ENDPOINTS.GET_ALL}`, payload);
-  }
-
-  deleteServiceJobMapping(ids: string[]): Observable<{ status: string; data: any }> {
-    return this.http.request<{ status: string; data: any }>(
-      'delete',
-      `${environment.baseUrls.api}${SERVICE_JOB_MAPPING_ENDPOINTS.DELETE}`,
-      {
-        body: { ids }
-      }
-    );
-  }
-
-  updateServiceJobMapping(id: string, data: any): Observable<{ status: string; data: any }> {
-    return this.http.put<{ status: string; data: any }>(
-      `${environment.baseUrls.api}${SERVICE_JOB_MAPPING_ENDPOINTS.UPDATE}/${id}`,
-      data
-    );
-  }
-
-  addServiceJobMapping(data: any): Observable<{ status: string; data: any }> {
-    return this.http.post<{ status: string; data: any }>(
-      `${environment.baseUrls.api}${SERVICE_JOB_MAPPING_ENDPOINTS.ADD}`,
-      data
-    );
-  }
 
   getEmployee(payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrls.api}${EMPLOYEE_ENDPOINTS['GET_ALL']}`, payload);
@@ -470,29 +414,6 @@ export class ConfigService {
 
   detailEmployee(id: string, payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrls.api}${EMPLOYEE_ENDPOINTS['GET_DETAIL']}/${id}`, payload);
-  }
-
-  //  Carrier API
-  getCarrier(payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrls.api}${CARRIER_ENDPOINTS['GET_ALL']}`, payload);
-  }
-
-  deleteCarrier(ids: string[]): Observable<{ status: string; data: any }> {
-    return this.http.request<{ status: string; data: any }>('delete', `${environment.baseUrls.api}${CARRIER_ENDPOINTS['DELETE']}`, {
-      body: { ids }
-    });
-  }
-
-  updateCarrier(id: string, data: any): Observable<{ status: string; data: any }> {
-    return this.http.put<{ status: string; data: any }>(
-      `${environment.baseUrls.api}${CARRIER_ENDPOINTS['UPDATE']}/${id}`, data
-    );
-  }
-
-  addCarrier(data: any): Observable<{ status: string; data: any }> {
-    return this.http.post<{ status: string; data: any }>(
-      `${environment.baseUrls.api}${CARRIER_ENDPOINTS['ADD']}`, data
-    );
   }
 
   // Schedule API
