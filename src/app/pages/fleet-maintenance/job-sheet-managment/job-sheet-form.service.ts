@@ -3,6 +3,7 @@ import { Observable } from 'rxjs';
 import { ApiClientService } from '@/core/api/api-client.service';
 import {
   JOB_SHEET_MANAGMENT_ENDPOINTS,
+  JOB_SHEET_DETAIL_ENDPOINTS,
   VEHICLE_ENDPOINTS,
   DRIVER_MASTER_ENDPOINTS,
   VEHICLE_TYPE_ENDPOINTS,
@@ -232,6 +233,39 @@ export class JobSheetFormService {
       filters: {
         vehicleNumber: vehicleNumber,
         actualCompletionDate: { not: null }
+      }
+    });
+  }
+
+  /**
+   * Fetch previous work done (workItem entries) for a specific vehicle and work item.
+   */
+  getPreviousWorkDone(workItemId: string, vehicleNumber: string, limit = 1): Observable<any> {
+    return this.apiClient.post<any>(JOB_SHEET_DETAIL_ENDPOINTS.GET_ALL, {
+      page: 1,
+      limit: limit,
+      sortBy: 'currentDate',
+      sortOrder: 'desc',
+      select: {
+        id: true,
+        jobSheetId: true,
+        kmReading: true,
+        currentDate: true,
+        jobSheet: {
+          select: {
+            jobSheetNumber: true
+          }
+        },
+        workItem: {
+          select: {
+            id: true,
+            nameCode: true
+          }
+        }
+      },
+      filters: {
+        vehicleNumber: vehicleNumber,
+        workItemId: workItemId
       }
     });
   }

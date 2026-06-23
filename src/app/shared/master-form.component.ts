@@ -957,8 +957,6 @@ export class MasterFormComponent implements OnInit {
       'client': '/masterData/global/client',
       'company': '/masterData/admin/company',
       'user': '/master/org/user',
-      'transport-route': '/master/network/route',
-      'service-network': '/master/network/service-network',
       'branch': '/masterData/admin/branch',
       'ship-point': '/masterData/operation/ship-point',
       'customer': '/masterData/creditControl/customer',

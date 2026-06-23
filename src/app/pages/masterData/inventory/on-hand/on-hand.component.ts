@@ -129,7 +129,7 @@ export class OnHandComponent implements OnDestroy {
       ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
       sortBy: this.lastPayload.sortBy || 'locationId',
       sortOrder: this.lastPayload.sortOrder || 'desc',
-      ...extra,
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),      ...extra,
       include: {
         itemGroup: { select: { nameCode: true } },
         store: { select: { storeName: true } },
