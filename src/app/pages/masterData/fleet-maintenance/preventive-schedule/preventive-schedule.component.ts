@@ -156,8 +156,6 @@ export class PreventiveScheduleComponent {
   }
 
   async addData() {
-    console.log("add data");
-    return;
 
     this.router.navigate(['/masterData/fleet-maintenance/preventive-schedule/preventive-schedule-form'], {
       info: {

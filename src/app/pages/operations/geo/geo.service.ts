@@ -1,0 +1,61 @@
+import { Injectable, inject } from '@angular/core';
+import { Observable } from 'rxjs';
+import { ApiClientService } from '@/core/api/api-client.service';
+import { CITY_ENDPOINTS, COUNTRY_ENDPOINTS, INSTRUCTION_ENDPOINTS, POSTALCODE_ENDPOINTS, REGION_ENDPOINTS, SERVICE_NETWORK_ENDPOINTS, SHIP_POINT_ENDPOINTS, STATE_ENDPOINTS, SUB_ZONE_ENDPOINTS, SUBURB_ENDPOINTS, TRANSPORT_ROUTE_ENDPOINTS, ZONE_ENDPOINTS } from '@/apiEndPoint';
+import { PostalCodeComponent } from './postal-code/postal-code.component';
+
+@Injectable({
+    providedIn: 'root'
+})
+export class GeoService {
+    private readonly apiClient = inject(ApiClientService);
+
+    getPostalCode(payload: any): Observable<any> {
+        return this.apiClient.post(POSTALCODE_ENDPOINTS.GET_ALL, payload);
+    }
+
+    facilityPostalCode(payload: any): Observable<any> {
+        return this.apiClient.post(POSTALCODE_ENDPOINTS.FACILITY, payload);
+    }
+
+    deletePostalCode(ids: string[]): Observable<any> {
+        return this.apiClient.delete(POSTALCODE_ENDPOINTS.DELETE, 'api', { body: { ids } });
+    }
+
+    getRegion(payload: any): Observable<any> {
+        return this.apiClient.post(REGION_ENDPOINTS.GET_ALL, payload);
+    }
+
+    deleteRegion(ids: string[]): Observable<any> {
+        return this.apiClient.delete(REGION_ENDPOINTS.DELETE, 'api', { body: { ids } });
+    }
+
+    getSubZone(payload: any): Observable<any> {
+        return this.apiClient.post(SUB_ZONE_ENDPOINTS.GET_ALL, payload);
+    }
+
+    deleteSubZone(ids: string[]): Observable<any> {
+        return this.apiClient.delete(SUB_ZONE_ENDPOINTS.DELETE, 'api', { body: { ids } });
+    }
+
+    getSuburb(payload: any): Observable<any> {
+        return this.apiClient.post(SUBURB_ENDPOINTS.GET_ALL, payload);
+    }
+
+    facilitySuburb(payload: any): Observable<any> {
+        return this.apiClient.post(SUBURB_ENDPOINTS.FACILITY, payload);
+    }
+
+    deleteSuburb(ids: string[]): Observable<any> {
+        return this.apiClient.delete(SUBURB_ENDPOINTS.DELETE, 'api', { body: { ids } });
+    }
+
+    getZone(payload: any): Observable<any> {
+        return this.apiClient.post(ZONE_ENDPOINTS.GET_ALL, payload);
+    }
+
+    deleteZone(ids: string[]): Observable<any> {
+        return this.apiClient.delete(ZONE_ENDPOINTS.DELETE, 'api', { body: { ids } });
+    }
+
+}

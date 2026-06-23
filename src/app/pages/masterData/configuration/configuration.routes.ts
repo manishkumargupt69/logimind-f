@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { FORMULA_MASTER_ROUTES } from './formula-master/formula-master.routes';
 
 export const CONFIGURATION_ROUTES: Routes = [
     {
@@ -10,5 +11,10 @@ export const CONFIGURATION_ROUTES: Routes = [
         path: 'work-engine/work-engine-form',
         data: { breadcrumb: 'WorkFlow Form' },
         loadComponent: () => import('./work-engine/work-engine-form/work-engine-form.component').then((m) => m.WorkEngineFormComponent)
+    },
+    {
+        path: 'formula-master',
+        data: { breadcrumb: 'Formula Master' },
+        loadChildren: () => import('./formula-master/formula-master.routes').then(f => f.FORMULA_MASTER_ROUTES)
     },
 ];
