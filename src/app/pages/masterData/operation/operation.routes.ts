@@ -25,5 +25,25 @@ export const OPERATION_ROUTES: Routes = [
         data: { breadcrumb: 'Ship Point Form' },
         loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
         canActivate: [FormAccessGuard]
+    },
+    {
+        path: 'service-network',
+        data: { breadcrumb: 'Service Network' },
+        loadComponent: () => import('./service-network/service-network.component').then((m) => m.ServiceNetworkComponent)
+    },
+        {
+        path: 'service-network/service-network-form',
+        data: { breadcrumb: 'Service Network Form' },
+        loadComponent: () => import('./service-network/service-network-form/service-network-form.component').then((m) => m.ServiceNetworkFormComponent),
+    },
+    {
+        path: 'service-network-leg',
+        data: { breadcrumb: 'Service Network Leg' },
+        loadComponent: () => import('./transport-route/transport-route.component').then((m) => m.TransportRouteComponent)
+    },
+     {
+        path: 'service-network-leg/service-network-leg-form',
+        data: { breadcrumb: 'Service Network Leg Form' },
+        loadComponent: () => import('./transport-route/transport-route-form/transport-route-form.component').then((m) => m.TransportRouteFormComponent)
     }
 ];

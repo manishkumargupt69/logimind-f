@@ -21,11 +21,6 @@ export const MASTER_ROUTES: Routes = [
         loadChildren: () => import('./config/config.routes').then(c => c.CONFIG_ROUTES)
       },
       {
-        path: 'network',
-        data: { breadcrumb: 'Network' },
-        loadChildren: () => import('./network/network.routes').then(n => n.NETWORK_ROUTES)
-      },
-      {
         path: 'process',
         data: { breadcrumb: 'Process' },
         loadChildren: () => import('./process/process.routes').then(p => p.PROCESS_ROUTES)

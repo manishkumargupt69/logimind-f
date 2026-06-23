@@ -91,7 +91,7 @@ export class AiApiLogComponent implements OnInit, OnDestroy {
   }
 
   buildPayload(extra: any = {}) {
-    return { page: this.lastPayload.page, limit: this.lastPayload.limit, ...extra };
+    return { page: this.lastPayload.page, limit: this.lastPayload.limit, ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}), ...extra };
   }
 
   viewData(row: any) {

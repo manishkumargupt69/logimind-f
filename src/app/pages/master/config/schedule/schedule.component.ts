@@ -63,6 +63,7 @@ export class ScheduleComponent implements OnDestroy {
       ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
       include: {
         scheduleType: { select: { codeValue: true } },
         vehicleType: { select: { vehicleType: true } },

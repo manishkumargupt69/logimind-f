@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiClientService } from '@/core/api/api-client.service';
-import { INSTRUCTION_ENDPOINTS, SHIP_POINT_ENDPOINTS } from '@/apiEndPoint';
+import { INSTRUCTION_ENDPOINTS, SERVICE_NETWORK_ENDPOINTS, SHIP_POINT_ENDPOINTS, TRANSPORT_ROUTE_ENDPOINTS } from '@/apiEndPoint';
 
 @Injectable({
   providedIn: 'root'
@@ -23,5 +23,21 @@ export class OperationService {
 
   deleteShipPoint(ids: string[]): Observable<any> {
     return this.apiClient.delete(SHIP_POINT_ENDPOINTS.DELETE, 'api', { body: { ids } });
+  }
+
+  getTransportRoute(payload: any): Observable<any> {
+    return this.apiClient.post(TRANSPORT_ROUTE_ENDPOINTS.GET_ALL, payload);
+  }
+
+  deleteTransportRoute(ids: string[]): Observable<any> {
+    return this.apiClient.delete(TRANSPORT_ROUTE_ENDPOINTS.DELETE, 'api', { body: { ids } });
+  }
+
+  getServiceNetwork(payload: any): Observable<any> {
+    return this.apiClient.post(SERVICE_NETWORK_ENDPOINTS.GET_ALL, payload);
+  }
+
+  deleteServiceNetwork(ids: string[]): Observable<any> {
+    return this.apiClient.delete(SERVICE_NETWORK_ENDPOINTS.DELETE, 'api', { body: { ids } });
   }
 }

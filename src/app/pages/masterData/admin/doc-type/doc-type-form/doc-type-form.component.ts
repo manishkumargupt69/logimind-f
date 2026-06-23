@@ -14,7 +14,6 @@ import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
 import { CommonFunctionService } from 'src/app/shared/services/common-function.service';
 import { CheckboxModule } from 'primeng/checkbox';
-import { NetworkService } from '@/pages/master/network/network.service';
 import { GlobalService } from '@/pages/masterData/global/global.service';
 import { DocTypeService } from '../doc-type.service';
 
@@ -56,7 +55,6 @@ export class DocTypeFormComponent {
     private commonFunctionService: CommonFunctionService,
     private docTypeService: DocTypeService,
     private globalService: GlobalService,
-    private networkService: NetworkService
   ) { }
 
   ngOnInit(): void {
