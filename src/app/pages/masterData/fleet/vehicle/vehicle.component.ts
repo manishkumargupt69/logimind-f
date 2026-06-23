@@ -79,6 +79,7 @@ export class VehicleComponent {
         company: { select: { id: true, nameCode: true } },
         make: { select: { nameCode: true } },
         model: { select: { modelName: true } },
+        emissionStandard: { select: { codeValue: true } },
         documents: true,
         gpsDevices: {
           include: {

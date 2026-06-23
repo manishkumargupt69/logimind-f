@@ -621,6 +621,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "selectMechanic": "Select Mechanic"
     },
     "label": {
+        "initialKmDate": "Initial KM Date",
+        "agent": "Agent",
+        "imeiNumber": "IMEI No",
         "workList": "Work List",
         "cnActivity": "CN Activity",
         "coordinator": "Coordinator",
@@ -1772,7 +1775,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "consumedQtyRequired": "Consumed quantity is required and must be greater than 0",
         "holdReasonRequired": "Hold reason is required",
         "mustBeStartedToEnd": "Work item must be in Started status to end it",
-        "mustBeStartedOrOnHoldToEnd": "Work item must be in Started or On Hold status to end it"
+        "mustBeStartedOrOnHoldToEnd": "Work item must be in Started or On Hold status to end it",
+        "failedToSubmitJobSheet": "Failed to submit Job Sheet",
+        "jobSheetNotFound": "Job Sheet ID not found."
     },
     "common": {
         "refresh": "Refresh",
@@ -1854,6 +1859,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "enterRegisteredMobile": "Please enter your registered mobile number"
     },
     "info": {
+        "jobSheetSubmitted": "Job Sheet submitted successfully.",
         "assignmentDateAuto": "Assignment date will be set to today automatically.",
         "taskStartTriggered": "Task start action triggered.",
         "taskEndTriggered": "Task end action triggered.",

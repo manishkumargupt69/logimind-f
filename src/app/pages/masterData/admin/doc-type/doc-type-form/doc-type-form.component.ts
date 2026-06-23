@@ -15,8 +15,8 @@ import { environment } from 'src/environment/environment';
 import { CommonFunctionService } from 'src/app/shared/services/common-function.service';
 import { CheckboxModule } from 'primeng/checkbox';
 import { NetworkService } from '@/pages/master/network/network.service';
-import { DocumentService } from '../../document.service';
 import { GlobalService } from '@/pages/masterData/global/global.service';
+import { DocTypeService } from '../doc-type.service';
 
 @Component({
   selector: 'app-doc-type-form',
@@ -54,7 +54,7 @@ export class DocTypeFormComponent {
     private configService: ConfigService,
     private http: HttpClient,
     private commonFunctionService: CommonFunctionService,
-    private docTypeService: DocumentService,
+    private docTypeService: DocTypeService,
     private globalService: GlobalService,
     private networkService: NetworkService
   ) { }
@@ -99,7 +99,7 @@ export class DocTypeFormComponent {
   }
 
   onCancel() {
-    this.router.navigate(['/master/document/doc-type']);
+    this.router.navigate(['/masterData/admin/doc-type']);
   }
 
   onUpdateTripsheet() {
@@ -116,7 +116,7 @@ export class DocTypeFormComponent {
             this.utilityService.showSuccess(
               res?.message
             );
-            this.router.navigate(['/master/document/doc-type']);
+            this.router.navigate(['/masterData/admin/doc-type']);
           },
           error: (err: any) => {
             this.utilityService.showError(err?.message);
@@ -128,7 +128,7 @@ export class DocTypeFormComponent {
             this.utilityService.showSuccess(
               res?.message
             );
-            this.router.navigate(['/master/document/doc-type']);
+            this.router.navigate(['/masterData/admin/doc-type']);
           },
           error: (err: any) => {
             this.utilityService.showError(err?.message);

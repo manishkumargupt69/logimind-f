@@ -1,6 +1,236 @@
-<div class="text-center py-8">
+<div class="text-center py-4">
   <i class="pi pi-check-circle text-4xl text-green-500 mb-3 block"></i>
   <h4 class="font-bold text-lg mb-2">{{ t('label.reviewAndSubmit', 'Review & Submit') }}</h4>
-  <p class="text-gray-500 max-w-md mx-auto">{{ t('label.reviewSubmitDescription', 'Review all sections before
-    finalizing. Click Submit to save and complete the job sheet.') }}</p>
+  <p class="text-gray-500 max-w-md mx-auto">{{ t('label.reviewSubmitDescription', 'Review all sections before finalizing. Click Submit to save and complete the job sheet.') }}</p>
+</div>
+
+<div class="flex flex-col gap-4">
+  <!-- Basic Info -->
+  <p-panel [header]="t('label.basicInfo', 'Basic Information')" [toggleable]="true">
+    <div class="flex flex-col gap-6">
+      <!-- Subsection 1: Vehicle & Driver Info -->
+      <div>
+        <h5 class="text-primary font-bold border-b pb-2 mb-3 flex items-center gap-2 m-0">
+          <i class="pi pi-truck text-lg"></i>
+          {{ t('group.vehicleDriverInfo', 'Vehicle & Driver Information') }}
+        </h5>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="flex flex-col gap-1">
+            <span class="text-xs text-gray-500 font-semibold">{{ t('label.vehicle', 'Vehicle') }}</span>
+            <span class="font-medium text-gray-800">{{ vehicleNumberName }}</span>
+          </div>
+          <div class="flex flex-col gap-1">
+            <span class="text-xs text-gray-500 font-semibold">{{ t('label.vehicleModel', 'Model') }}</span>
+            <span class="font-medium text-gray-800">{{ vehicleInfo?.model || basicInfo.modelName || '-' }}</span>
+          </div>
+          <div class="flex flex-col gap-1">
+            <span class="text-xs text-gray-500 font-semibold">{{ t('label.totalTyres', 'Number of Tyres') }}</span>
+            <span class="font-medium text-gray-800">{{ vehicleInfo?.totalTyres || basicInfo.totalTyres || '-' }}</span>
+          </div>
+          <div class="flex flex-col gap-1">
+            <span class="text-xs text-gray-500 font-semibold">{{ t('label.driverName', 'Driver Name') }}</span>
+            <span class="font-medium text-gray-800">{{ driverInfo?.driverName || basicInfo.driverName || '-' }}</span>
+          </div>
+          <div class="flex flex-col gap-1">
+            <span class="text-xs text-gray-500 font-semibold">{{ t('label.driverCode', 'Driver Code') }}</span>
+            <span class="font-medium text-gray-800">{{ driverInfo?.driverCode || basicInfo.driverCode || '-' }}</span>
+          </div>
+          <div class="flex flex-col gap-1">
+            <span class="text-xs text-gray-500 font-semibold">{{ t('label.driverLicense', 'Driver Licence') }}</span>
+            <span class="font-medium text-gray-800">{{ driverInfo?.licenseNumber || basicInfo.licenseNumber || '-' }}</span>
+          </div>
+          <div class="flex flex-col gap-1">
+            <span class="text-xs text-gray-500 font-semibold">{{ t('label.driverLicExpiry', 'Driver Lic. Expiry') }}</span>
+            <span class="font-medium text-gray-800">{{ ((driverInfo?.licenseValidTill || basicInfo.licenseValidTill) | date:'dd-MMM-yyyy') || '-' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Subsection 2: Job Details -->
+      <div>
+        <h5 class="text-primary font-bold border-b pb-2 mb-3 flex items-center gap-2 m-0">
+          <i class="pi pi-cog text-lg"></i>
+          {{ t('group.jobDetails', 'Job Details') }}
+        </h5>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="flex flex-col gap-1">
+            <span class="text-xs text-gray-500 font-semibold">{{ t('label.jobSheetNumber', 'Job Sheet No.') }}</span>
+            <span class="font-medium text-gray-800">{{ basicInfo.jobSheetNumber || '-' }}</span>
+          </div>
+          <div class="flex flex-col gap-1">
+            <span class="text-xs text-gray-500 font-semibold">{{ t('label.jobSheetType', 'Job Sheet Type') }}</span>
+            <span class="font-medium text-gray-800">{{ jobSheetTypeName }}</span>
+          </div>
+          <div class="flex flex-col gap-1">
+            <span class="text-xs text-gray-500 font-semibold">{{ t('label.location', 'Branch / Location') }}</span>
+            <span class="font-medium text-gray-800">{{ locationName }}</span>
+          </div>
+          <div class="flex flex-col gap-1">
+            <span class="text-xs text-gray-500 font-semibold">{{ t('label.selectStore', 'Select Store') }}</span>
+            <span class="font-medium text-gray-800">{{ storeName }}</span>
+          </div>
+          <div class="flex flex-col gap-1">
+            <span class="text-xs text-gray-500 font-semibold">{{ t('label.workshopType', 'Workshop Type') }}</span>
+            <span class="font-medium text-gray-800">{{ basicInfo.workshopType || '-' }}</span>
+          </div>
+          <div class="flex flex-col gap-1" *ngIf="basicInfo.workshopType === 'OUTSIDE'">
+            <span class="text-xs text-gray-500 font-semibold">{{ t('label.workshop', 'Workshop') }}</span>
+            <span class="font-medium text-gray-800">{{ workshopName }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Subsection 3: KM Readings & Key Dates -->
+      <div>
+        <h5 class="text-primary font-bold border-b pb-2 mb-3 flex items-center gap-2 m-0">
+          <i class="pi pi-calculator text-lg"></i>
+          {{ t('group.kmAndDates', 'KM Readings & Key Dates') }}
+        </h5>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="flex flex-col gap-1">
+            <span class="text-xs text-gray-500 font-semibold">{{ t('label.previousKmReading', 'Previous KM Reading') }}</span>
+            <span class="font-medium text-gray-800">{{ lastKm }}</span>
+          </div>
+          <div class="flex flex-col gap-1">
+            <span class="text-xs text-gray-500 font-semibold">{{ t('label.currentKm', 'Current KM') }}</span>
+            <span class="font-medium text-gray-800">{{ basicInfo.kmReading || '-' }}</span>
+          </div>
+          <div class="flex flex-col gap-1">
+            <span class="text-xs text-gray-500 font-semibold">{{ t('label.addKmRun', 'Add KM Run') }}</span>
+            <span class="font-medium text-gray-800">{{ basicInfo.addKmRun || '-' }}</span>
+          </div>
+          <div class="flex flex-col gap-1">
+            <span class="text-xs text-gray-500 font-semibold">{{ t('label.kmRun', 'Km Run') }}</span>
+            <span class="font-medium text-gray-800">{{ kmRun }}</span>
+          </div>
+          <div class="flex flex-col gap-1">
+            <span class="text-xs text-gray-500 font-semibold">{{ t('label.vehicleInDate', 'Vehicle In Date') }}</span>
+            <span class="font-medium text-gray-800">{{ (basicInfo.vehicleInDate | date:'dd-MMM-yyyy') || '-' }}</span>
+          </div>
+          <div class="flex flex-col gap-1">
+            <span class="text-xs text-gray-500 font-semibold">{{ t('label.expectedCompletionDate', 'Expected Completion Date') }}</span>
+            <span class="font-medium text-gray-800">{{ (basicInfo.expectedCompletionDate | date:'dd-MMM-yyyy') || '-' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Subsection 4: Personnel & Remarks -->
+      <div>
+        <h5 class="text-primary font-bold border-b pb-2 mb-3 flex items-center gap-2 m-0">
+          <i class="pi pi-users text-lg"></i>
+          {{ t('group.personnelAndRemarks', 'Personnel & Remarks') }}
+        </h5>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="flex flex-col gap-1">
+            <span class="text-xs text-gray-500 font-semibold">{{ t('label.supervisor', 'Supervisor') }}</span>
+            <span class="font-medium text-gray-800">{{ supervisorName }}</span>
+          </div>
+          <div class="flex flex-col gap-1">
+            <span class="text-xs text-gray-500 font-semibold">{{ t('label.tyreSupervisor', 'Tyre Supervisor') }}</span>
+            <span class="font-medium text-gray-800">{{ tyreSupervisorName }}</span>
+          </div>
+          <div class="flex flex-col gap-1 md:col-span-2 lg:col-span-2">
+            <span class="text-xs text-gray-500 font-semibold">{{ t('label.remarks', 'Remarks') }}</span>
+            <span class="font-medium text-gray-800 whitespace-pre-line">{{ basicInfo.remarks || '-' }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </p-panel>
+
+  <!-- Driver Complaints -->
+  <p-panel [header]="t('label.driverComplaints', 'Driver Complaints')" [toggleable]="true" *ngIf="resolvedComplaints.length > 0">
+    <p-table [value]="resolvedComplaints" styleClass="p-datatable-sm" [rowHover]="true">
+      <ng-template pTemplate="header">
+        <tr>
+          <th>{{ t('label.date', 'Date') }}</th>
+          <th>{{ t('label.workGroup', 'Work Group') }}</th>
+          <th>{{ t('label.workItem', 'Work Item') }}</th>
+          <th>{{ t('label.complaint', 'Complaint') }}</th>
+          <th>{{ t('label.actionRemarks', 'Action / Remarks') }}</th>
+          <th style="width: 8rem" class="text-center">{{ t('label.moveToWorkList', 'Move to Work List') }}</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-item>
+        <tr>
+          <td>{{ (item.complaintDate | date:'dd-MMM-yyyy HH:mm') || '-' }}</td>
+          <td>{{ item.workGroupName || '-' }}</td>
+          <td>{{ item.workItemName || '-' }}</td>
+          <td>{{ item.complaintText || '-' }}</td>
+          <td>{{ item.actionRemarksText || '-' }}</td>
+          <td class="text-center">
+            <i class="pi" [ngClass]="{'pi-check-circle text-green-500 text-lg': item.moveToWorkList, 'pi-times-circle text-red-500 text-lg': !item.moveToWorkList}"></i>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </p-panel>
+
+  <!-- Preventive Maintenance -->
+  <p-panel [header]="t('label.preventiveMaintenance', 'Preventive Maintenance')" [toggleable]="true" *ngIf="pmList.length > 0">
+    <p-table [value]="pmList" styleClass="p-datatable-sm" [rowHover]="true">
+      <ng-template pTemplate="header">
+        <tr>
+          <th>{{ t('label.workGroup', 'Work Group') }}</th>
+          <th>{{ t('label.workItem', 'Work Item') }}</th>
+          <th>{{ t('label.remarks', 'Remarks') }}</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-item>
+        <tr>
+          <td>{{ item.workGroupName || '-' }}</td>
+          <td>{{ item.workItemName || '-' }}</td>
+          <td>{{ item.remarks || '-' }}</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </p-panel>
+
+  <!-- Mechanics -->
+  <p-panel [header]="t('label.mechanics', 'Mechanics')" [toggleable]="true" *ngIf="mechanics.length > 0">
+    <p-table [value]="mechanics" styleClass="p-datatable-sm" [rowHover]="true">
+      <ng-template pTemplate="header">
+        <tr>
+          <th>{{ t('label.mechanicName', 'Mechanic Name') }}</th>
+          <th>{{ t('label.workGroup', 'Work Group') }}</th>
+          <th>{{ t('label.phone', 'Phone') }}</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-item>
+        <tr>
+          <td>{{ item.name || '-' }}</td>
+          <td>{{ item.workSubGroupName || '-' }}</td>
+          <td>{{ item.phone || '-' }}</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </p-panel>
+
+  <!-- Materials -->
+  <p-panel [header]="t('label.materials', 'Materials')" [toggleable]="true" *ngIf="materials.length > 0">
+    <p-table [value]="materials" styleClass="p-datatable-sm" [rowHover]="true">
+      <ng-template pTemplate="header">
+        <tr>
+          <th>{{ t('label.itemGroupName', 'Item Group') }}</th>
+          <th>{{ t('label.itemSubGroupName', 'Item Sub Group') }}</th>
+          <th>{{ t('label.itemName', 'Item Name') }}</th>
+          <th class="text-right">{{ t('label.requiredQty', 'Required Qty') }}</th>
+          <th class="text-right">{{ t('label.issuedQty', 'Issued Qty') }}</th>
+          <th class="text-right">{{ t('label.consumedQty', 'Consumed Qty') }}</th>
+          <th>{{ t('label.uom', 'UOM') }}</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-item>
+        <tr>
+          <td>{{ item.itemGroupName || '-' }}</td>
+          <td>{{ item.itemSubGroupName || '-' }}</td>
+          <td>{{ item.itemName || '-' }}</td>
+          <td class="text-right">{{ item.requiredQty || 0 }}</td>
+          <td class="text-right">{{ item.issuedQty || 0 }}</td>
+          <td class="text-right">{{ item.consumedQty || item.approvedQty || 0 }}</td>
+          <td>{{ item.uomName || '-' }}</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </p-panel>
 </div>

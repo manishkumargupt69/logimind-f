@@ -12,11 +12,11 @@ import { TextareaModule } from 'primeng/textarea';
 import { MultiSelectModule } from 'primeng/multiselect';
 import { primeNgModules } from '@/importPrimeNg';
 import { HubManagementService } from '../hub.service';
-import { NetworkService } from '@/pages/master/network/network.service';
 import { UtilityService } from '@/layout/service/utility.service';
 import { of, Subject } from 'rxjs';
 import { catchError, debounceTime, distinctUntilChanged, finalize, map, switchMap, takeUntil } from 'rxjs/operators';
 import { FleetService } from '@/pages/masterData/fleet/fleet.service';
+import { AdminService } from '@/pages/masterData/admin/admin.service';
 
 interface ConsignmentRow {
   id: string;
@@ -146,7 +146,7 @@ export class HubReceiptComponent implements OnInit, OnDestroy {
     private fb: FormBuilder,
     private hubManagementService: HubManagementService,
     private fleetService: FleetService,
-    private networkService: NetworkService,
+    private adminService: AdminService,
     private utilityService: UtilityService
   ) { }
 
@@ -333,7 +333,7 @@ export class HubReceiptComponent implements OnInit, OnDestroy {
       ...(selectedBranchId ? { filters: { id: selectedBranchId } } : {})
     };
 
-    this.networkService.getLocation(payload).subscribe({
+    this.adminService.getLocation(payload).subscribe({
       next: (res: any) => {
         this.branchOptions = res?.data?.data || [];
 
@@ -356,7 +356,7 @@ export class HubReceiptComponent implements OnInit, OnDestroy {
   }
 
   loadNextLocations(): void {
-    this.networkService.getLocation({ page: 1, limit: 1000, sortBy: 'nameCode', sortOrder: 'asc' }).subscribe({
+    this.adminService.getLocation({ page: 1, limit: 1000, sortBy: 'nameCode', sortOrder: 'asc' }).subscribe({
       next: (res: any) => {
         this.nextLocationOptions = res?.data?.data || [];
       },
@@ -384,7 +384,7 @@ export class HubReceiptComponent implements OnInit, OnDestroy {
       search: { name: search }
     };
 
-    return this.networkService.getLocation(payload).pipe(map((res: any) => res?.data?.data || []));
+    return this.adminService.getLocation(payload).pipe(map((res: any) => res?.data?.data || []));
   }
 
   private fetchNextLocationOptions(term: string) {
@@ -401,7 +401,7 @@ export class HubReceiptComponent implements OnInit, OnDestroy {
       search: { name: search }
     };
 
-    return this.networkService.getLocation(payload).pipe(map((res: any) => res?.data?.data || []));
+    return this.adminService.getLocation(payload).pipe(map((res: any) => res?.data?.data || []));
   }
 
   private fetchTripOptions(term: string) {
