@@ -109,6 +109,9 @@ export class AuthSyncService {
    * Safe to call multiple times; closes any existing connection first.
    */
   initSse(token: string): void {
+    // TODO: Re-enable once the backend SSE endpoint is ready.
+    return;
+
     if (!isPlatformBrowser(this.platformId)) return;
     if (!token) return;
     if (this.isPublicRoute(window.location.pathname)) return;
