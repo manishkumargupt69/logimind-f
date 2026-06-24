@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { FORMULA_MASTER_ROUTES } from './formula-master/formula-master.routes';
+import { FormAccessGuard } from '@/shared/guards/form-access.guard';
 
 export const CONFIGURATION_ROUTES: Routes = [
     {
@@ -16,5 +17,11 @@ export const CONFIGURATION_ROUTES: Routes = [
         path: 'formula-master',
         data: { breadcrumb: 'Formula Master' },
         loadChildren: () => import('./formula-master/formula-master.routes').then(f => f.FORMULA_MASTER_ROUTES)
+    },
+    {
+        path: 'status-management/status-management-form',
+        data: { breadcrumb: 'Status Management Form' },
+        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
+        canActivate: [FormAccessGuard]
     },
 ];

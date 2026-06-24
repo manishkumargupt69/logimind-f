@@ -101,4 +101,19 @@ export const OPERATION_ROUTES: Routes = [
         loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
         canActivate: [FormAccessGuard]
     },
+    {
+        path: 'process',
+        data: { breadcrumb: 'Process/Sub Process' },
+        loadComponent: () => import('./process-master/process-master.component').then((m) => m.ProcessMasterComponent)
+    },
+    {
+        path: 'process/process-form',
+        data: { breadcrumb: 'Process/Sub Process Form' },
+        loadComponent: () => import('./process-master/process-form/process-form.component').then((m) => m.ProcessFormComponent)
+    },
+    {
+        path: 'process/sub-process-form',
+        data: { breadcrumb: 'Process/Sub Process Form' },
+        loadComponent: () => import('./process-master/sub-process-form/sub-process-form.component').then((m) => m.SubProcessFormComponent)
+    },
 ];

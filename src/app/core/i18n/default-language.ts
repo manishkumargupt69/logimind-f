@@ -623,6 +623,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "selectMechanic": "Select Mechanic"
     },
     "label": {
+        "associatedBranch": "Associated Branch",
+        "teamPassword": "Team Password",
         "historyFor": "History for",
         "noHistoryFound": "No history found",
         "jobSheetNo": "Job Sheet No",
