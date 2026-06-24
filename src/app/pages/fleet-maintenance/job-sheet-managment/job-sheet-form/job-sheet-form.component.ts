@@ -980,11 +980,15 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
   onLocationChange(event: any): void {
     const locId = event?.value;
-    this.store.locationName = this.locationOptions.find(o => o.value === locId)?.label || '';
+    const selectedLocOpt = this.locationOptions.find(o => o.value === locId);
+    this.store.locationName = selectedLocOpt?.label || '';
     this.storeOptions = [];
     this.jobSheetForm.get('basic_info.storeId')?.setValue(null);
     this.materials.clear();
-    if (locId) this.loadStores(locId);
+    if (locId) {
+      this.loadStores(locId);
+      this.reloadSupervisors(selectedLocOpt?.companyId);
+    }
   }
 
   onLocationFilter(e: any): void {
@@ -1051,8 +1055,8 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     if (!sheet) return;
     this.selectedVehicleOption = sheet;
 
-    this.store.vehicleNumber = sheet.vehicle?.vehicleNumber || '';
-    this.store.vehicleTypeName = sheet.vehicle?.vehicleType?.vehicleType || sheet.vehicleType || '';
+    this.store.vehicleNumber = sheet.vehicle?.vehicleNumber || sheet.vehicleNumber || '';
+    this.store.vehicleTypeName = sheet.vehicle?.vehicleType?.vehicleType || sheet.vehicleType?.vehicleType || sheet.vehicleType || '';
     this.store.modelId = sheet.vehicle?.modelId || sheet.vehicle?.model?.id || sheet.modelId || null;
 
     if (!isProgrammatic) {
@@ -1062,46 +1066,130 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       this.ormList = [];
     }
 
-    const vehicle = sheet.vehicle || {};
-    this.store.vehicleInfo = {
-      totalTyres: vehicle.totalTyres ?? vehicle.noOfTyres ?? vehicle.numberOfTyres ?? null,
-      model: vehicle.model?.modelName || vehicle.modelNumber || (typeof vehicle.model === 'string' ? vehicle.model : '') || vehicle.vehicleModel || '',
-      registrationDate: vehicle.registrationDate || null
-    };
+    if (isProgrammatic) {
+      const vehicle = sheet.vehicle || {};
+      this.store.vehicleInfo = {
+        totalTyres: vehicle.totalTyres ?? vehicle.noOfTyres ?? vehicle.numberOfTyres ?? null,
+        model: vehicle.model?.modelName || vehicle.modelNumber || (typeof vehicle.model === 'string' ? vehicle.model : '') || vehicle.vehicleModel || '',
+        registrationDate: vehicle.registrationDate || null
+      };
 
-    const driver = sheet.driver || {};
-    this.store.driverInfo = {
-      driverCode: driver.nameCode || driver.driverCode || driver.code || driver.employeeCode || '',
-      driverName: driver.name || driver.driverName || driver.employeeName || driver.nameCode || '',
-      licenseNumber: driver.licenseNumber || driver.licenceNumber || '',
-      licenseValidTill: driver.licenseValidTill || driver.licenceValidTill || ''
-    };
+      const driver = sheet.driver || {};
+      this.store.driverInfo = {
+        driverCode: driver.nameCode || driver.driverCode || driver.code || driver.employeeCode || '',
+        driverName: driver.name || driver.driverName || driver.employeeName || driver.nameCode || '',
+        licenseNumber: driver.licenseNumber || driver.licenceNumber || '',
+        licenseValidTill: driver.licenseValidTill || driver.licenceValidTill || ''
+      };
 
-    const isNewForm = !this.isEditMode && !this.viewOnly;
-    if (isNewForm) {
-      const initialKm = vehicle.initialKm ?? vehicle.initialKilometer ?? 0;
-      this.fetchLastKmFromPreviousClosedJobSheet(this.store.vehicleNumber, initialKm);
-    } else {
       if (!this.store.lastKm) {
         this.store.lastKm = sheet.lastKm ?? sheet.currentKm ?? vehicle.initialKilometer ?? vehicle.initialKm ?? 0;
       }
       this.store.updateCurrentKmValidators();
       const initialKm = vehicle.initialKm ?? vehicle.initialKilometer ?? 0;
       this.fetchLastKmFromPreviousClosedJobSheet(this.store.vehicleNumber, initialKm);
-    }
+      this.cdr.markForCheck();
+    } else {
+      this.facade.getLastTripSheetForVehicle(this.store.vehicleNumber).subscribe({
+        next: (tripSheet) => {
+          if (tripSheet) {
+            const vehicle = tripSheet.vehicle || {};
+            this.store.vehicleInfo = {
+              totalTyres: vehicle.totalTyres ?? vehicle.noOfTyres ?? vehicle.numberOfTyres ?? null,
+              model: vehicle.model?.modelName || vehicle.modelNumber || (typeof vehicle.model === 'string' ? vehicle.model : '') || vehicle.vehicleModel || '',
+              registrationDate: vehicle.registrationDate || null
+            };
 
-    this.jobSheetForm.patchValue({
-      basic_info: {
-        driverId: driver.id ?? null,
-        driverCode: this.store.driverInfo.driverCode,
-        driverName: this.store.driverInfo.driverName,
-        licenseNumber: this.store.driverInfo.licenseNumber,
-        licenseValidTill: this.store.driverInfo.licenseValidTill || null,
-        totalTyres: this.store.vehicleInfo?.totalTyres ?? null,
-        modelName: this.store.vehicleInfo?.model || null,
-      }
-    }, { emitEvent: false });
-    this.cdr.markForCheck();
+            const driver = tripSheet.driver || {};
+            this.store.driverInfo = {
+              driverCode: driver.nameCode || driver.driverCode || driver.code || driver.employeeCode || '',
+              driverName: driver.name || driver.driverName || driver.employeeName || driver.nameCode || '',
+              licenseNumber: driver.licenseNumber || driver.licenceNumber || '',
+              licenseValidTill: driver.licenseValidTill || driver.licenceValidTill || ''
+            };
+
+            const initialKm = vehicle.initialKm ?? vehicle.initialKilometer ?? 0;
+            this.fetchLastKmFromPreviousClosedJobSheet(this.store.vehicleNumber, initialKm);
+
+            this.jobSheetForm.patchValue({
+              basic_info: {
+                driverId: driver.id ?? null,
+                driverCode: this.store.driverInfo.driverCode,
+                driverName: this.store.driverInfo.driverName,
+                licenseNumber: this.store.driverInfo.licenseNumber,
+                licenseValidTill: this.store.driverInfo.licenseValidTill || null,
+                totalTyres: this.store.vehicleInfo?.totalTyres ?? null,
+                modelName: this.store.vehicleInfo?.model || null,
+              }
+            }, { emitEvent: false });
+          } else {
+            const vehicle = sheet.vehicle || sheet || {};
+            this.store.vehicleInfo = {
+              totalTyres: vehicle.totalTyres ?? vehicle.noOfTyres ?? vehicle.numberOfTyres ?? null,
+              model: vehicle.model?.modelName || vehicle.modelNumber || (typeof vehicle.model === 'string' ? vehicle.model : '') || vehicle.vehicleModel || '',
+              registrationDate: vehicle.registrationDate || null
+            };
+
+            this.store.driverInfo = {
+              driverCode: '',
+              driverName: '',
+              licenseNumber: '',
+              licenseValidTill: ''
+            };
+
+            const initialKm = vehicle.initialKm ?? vehicle.initialKilometer ?? 0;
+            this.fetchLastKmFromPreviousClosedJobSheet(this.store.vehicleNumber, initialKm);
+
+            this.jobSheetForm.patchValue({
+              basic_info: {
+                driverId: null,
+                driverCode: null,
+                driverName: null,
+                licenseNumber: null,
+                licenseValidTill: null,
+                totalTyres: this.store.vehicleInfo?.totalTyres ?? null,
+                modelName: this.store.vehicleInfo?.model || null,
+              }
+            }, { emitEvent: false });
+          }
+          this.fetchVehicleDailyKilometer();
+          this.cdr.markForCheck();
+        },
+        error: (err) => {
+          console.error('Error fetching last trip sheet:', err);
+          const vehicle = sheet.vehicle || sheet || {};
+          this.store.vehicleInfo = {
+            totalTyres: vehicle.totalTyres ?? vehicle.noOfTyres ?? vehicle.numberOfTyres ?? null,
+            model: vehicle.model?.modelName || vehicle.modelNumber || (typeof vehicle.model === 'string' ? vehicle.model : '') || vehicle.vehicleModel || '',
+            registrationDate: vehicle.registrationDate || null
+          };
+
+          this.store.driverInfo = {
+            driverCode: '',
+            driverName: '',
+            licenseNumber: '',
+            licenseValidTill: ''
+          };
+
+          const initialKm = vehicle.initialKm ?? vehicle.initialKilometer ?? 0;
+          this.fetchLastKmFromPreviousClosedJobSheet(this.store.vehicleNumber, initialKm);
+
+          this.jobSheetForm.patchValue({
+            basic_info: {
+              driverId: null,
+              driverCode: null,
+              driverName: null,
+              licenseNumber: null,
+              licenseValidTill: null,
+              totalTyres: this.store.vehicleInfo?.totalTyres ?? null,
+              modelName: this.store.vehicleInfo?.model || null,
+            }
+          }, { emitEvent: false });
+          this.fetchVehicleDailyKilometer();
+          this.cdr.markForCheck();
+        }
+      });
+    }
   }
 
   onWorkshopFilter(e: any): void {
@@ -1125,6 +1213,57 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     });
   }
 
+  formatDateForDailyKilometer(dateInput: any): string | null {
+    if (!dateInput) return null;
+    const d = new Date(dateInput);
+    if (isNaN(d.getTime())) return String(dateInput);
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    const hours = String(d.getHours()).padStart(2, '0');
+    const minutes = String(d.getMinutes()).padStart(2, '0');
+    const seconds = String(d.getSeconds()).padStart(2, '0');
+    return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+  }
+
+  fetchVehicleDailyKilometer(): void {
+    const vehicleInDate = this.jobSheetForm.get('basic_info.vehicleInDate')?.value;
+    if (vehicleInDate) {
+      this.fetchVehicleDailyKilometerWithDate(vehicleInDate);
+    }
+  }
+
+  fetchVehicleDailyKilometerWithDate(dateVal: Date): void {
+    if (this.isReadOnly) return;
+    const vehicleNumber = this.store.vehicleNumber;
+    if (!vehicleNumber || !dateVal) return;
+
+    const formattedDate = this.formatDateForDailyKilometer(dateVal);
+    if (!formattedDate) return;
+
+    this.facade.getVehicleDailyKilometer(vehicleNumber, formattedDate).subscribe({
+      next: (res) => {
+        const list = res?.data?.data || [];
+        if (list.length > 0) {
+          const cbKilometer = list[0].cbKilometer;
+          if (cbKilometer !== undefined && cbKilometer !== null) {
+            this.jobSheetForm.get('basic_info.kmReading')?.setValue(cbKilometer);
+          } else {
+            this.jobSheetForm.get('basic_info.kmReading')?.setValue(null);
+          }
+        } else {
+          this.jobSheetForm.get('basic_info.kmReading')?.setValue(null);
+        }
+        this.cdr.markForCheck();
+      },
+      error: (err) => {
+        console.error('Error fetching vehicle daily kilometer:', err);
+        this.jobSheetForm.get('basic_info.kmReading')?.setValue(null);
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
   onVehicleInDateSelect(date: Date): void {
     this.store.minExpectedCompletionDate = date;
     const expectedCtrl = this.jobSheetForm.get('basic_info.expectedCompletionDate');
@@ -1132,6 +1271,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       expectedCtrl.setValue(null);
     }
     this.cdr.markForCheck();
+    this.fetchVehicleDailyKilometerWithDate(date);
   }
 
   onStoreFilter(e: any): void {
@@ -1305,11 +1445,21 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       const initialKm = vehicle.initialKm ?? vehicle.initialKilometer ?? 0;
       this.fetchLastKmFromPreviousClosedJobSheet(this.store.vehicleNumber, initialKm);
 
-      if (this.vehicleOptions.length > 0) {
-        const matchedSheet = this.vehicleOptions.find(opt => opt.value === detail.vehicleId);
-        if (matchedSheet) {
-          this.onVehicleSelect({ value: matchedSheet }, true);
-        }
+      const exists = this.vehicleOptions.some(opt => opt.value === detail.vehicleId);
+      if (!exists && !this.isReadOnly) {
+        const opt: VehicleDropdowType = {
+          label: vehicle.vehicleNumber || detail.vehicleNumber || 'Selected Vehicle',
+          value: detail.vehicleId,
+          vehicle: vehicle,
+          driver: driver
+        };
+        this.vehicleOptions = [opt, ...this.vehicleOptions];
+        this.selectedVehicleOption = opt;
+      }
+
+      const matchedSheet = this.vehicleOptions.find(opt => opt.value === detail.vehicleId);
+      if (matchedSheet) {
+        this.onVehicleSelect({ value: matchedSheet }, true);
       }
     }
 
@@ -1418,6 +1568,21 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     });
   }
 
+  reloadSupervisors(companyId?: string | null): void {
+    this.facade.getSupervisors(companyId || undefined).subscribe({
+      next: (options) => {
+        this.supervisorOptions = options;
+        this.cdr.markForCheck();
+      }
+    });
+    this.facade.getTyreSupervisors(companyId || undefined).subscribe({
+      next: (options) => {
+        this.tyreSupervisorOptions = options;
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
   loadLookups(): void {
     this.facade.loadAllLookups().subscribe({
       next: (lookups) => {
@@ -1429,6 +1594,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         this.workItemOptions = lookups.workItems;
 
         const currentLocId = this.jobSheetForm.get('basic_info.locationId')?.value;
+        let companyId: string | undefined = undefined;
         if (currentLocId) {
           const currentLocIdStr = typeof currentLocId === 'object' ? currentLocId.value : currentLocId;
           const exists = this.locationOptions.some(opt => opt.value === currentLocIdStr);
@@ -1436,14 +1602,36 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
             const initialVal = this.store.initialValue();
             const matchedLoc = initialVal?.location;
             const label = matchedLoc?.nameCode || matchedLoc?.name || initialVal?.locationName || 'Selected Location';
-            this.locationOptions = [{ label, value: currentLocIdStr }, ...this.locationOptions];
+            this.locationOptions = [{ label, value: currentLocIdStr, companyId: matchedLoc?.companyId || initialVal?.companyId || null }, ...this.locationOptions];
           }
+          this.loadStores(currentLocIdStr);
+          const matchedLoc = this.locationOptions.find(opt => opt.value === currentLocIdStr);
+          companyId = matchedLoc?.companyId || undefined;
         }
+
+        this.reloadSupervisors(companyId);
 
         const currentVehicleId = this.jobSheetForm.get('basic_info.vehicleId')?.value;
         if (currentVehicleId) {
           const matchedSheet = this.vehicleOptions.find(opt => opt.value === currentVehicleId || opt.value === currentVehicleId?.value);
-          if (matchedSheet) this.onVehicleSelect({ value: matchedSheet }, true);
+          if (matchedSheet) {
+            this.onVehicleSelect({ value: matchedSheet }, true);
+          } else {
+            const initVal = this.store.initialValue();
+            if (initVal && (initVal.vehicleId === currentVehicleId || initVal.vehicle?.id === currentVehicleId)) {
+              const vehicle = initVal.vehicle || {};
+              const driver = initVal.driver || {};
+              const opt: VehicleDropdowType = {
+                label: vehicle.vehicleNumber || initVal.vehicleNumber || 'Selected Vehicle',
+                value: currentVehicleId,
+                vehicle: vehicle,
+                driver: driver
+              };
+              this.vehicleOptions = [opt, ...this.vehicleOptions];
+              this.selectedVehicleOption = opt;
+              this.onVehicleSelect({ value: opt }, true);
+            }
+          }
         }
 
         const selectedBranchId = localStorage.getItem('selectBranchId');
@@ -1452,6 +1640,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
           const preselectedOpt = this.locationOptions.find(o => o.value === selectedBranchId);
           this.store.locationName = preselectedOpt?.label || '';
           this.loadStores(selectedBranchId);
+          this.reloadSupervisors(preselectedOpt?.companyId);
         }
 
         this.facade.getItemGroups().subscribe({

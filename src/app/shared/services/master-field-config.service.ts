@@ -19403,7 +19403,9 @@ export class MasterFieldConfigService {
                 linkKey: "supervisor",
                 config: {
                   type: 'select',
-                  editable: true
+                  editable: true,
+                  validations: { required: true },
+                  errorMessages: { required: 'errorMessages.thisFieldRequired' }
                 },
                 placeholder: 'placeholder.selectMaintenanceSupervisor',
                 options: {
@@ -19412,7 +19414,13 @@ export class MasterFieldConfigService {
                   payload: {
                     sortBy: 'nameCode',
                     sortOrder: 'asc',
-                    filters: { role: { nameCode: 'MaintainanceSuperviser (R006)' } }
+                    filters: {
+                      role: {
+                        roleName: "Hub Supervisor" // TODO: Add enum for role
+                        // 'MaintainanceSuperviser' 
+
+                      }
+                    }
                   },
                   optionLabel: 'nameCode',
                   optionValue: 'id'

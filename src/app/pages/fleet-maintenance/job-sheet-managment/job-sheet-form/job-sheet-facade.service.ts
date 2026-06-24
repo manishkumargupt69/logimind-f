@@ -45,7 +45,8 @@ export class JobSheetFacadeService {
             const label = companyName ? `${branchName} (${companyName})` : branchName;
             options.push({
               label: label,
-              value: ub.branchId
+              value: ub.branchId,
+              companyId: branch.companyId || companyItem.companyId || companyItem.company?.id || null
             });
           });
         });
@@ -96,6 +97,34 @@ export class JobSheetFacadeService {
         const data = res?.data?.data || [];
         return data.map((item: any) => ({
           label: item.nameCode || item.branchName || item.name || 'Unknown Location',
+          value: item.id,
+          companyId: item.companyId || null
+        }));
+      }),
+      catchError(() => of([]))
+    );
+  }
+
+  getSupervisors(companyId?: string): Observable<DropdownOption[]> {
+    return this.jobSheetService.searchEmployeesByRole('Hub Supervisor', companyId).pipe(
+      map(res => {
+        const data = res?.data?.data || [];
+        return data.map((item: any) => ({
+          label: item.nameCode || item.name || 'Unknown',
+          value: item.id,
+          name: item.name || item.nameCode || ''
+        }));
+      }),
+      catchError(() => of([]))
+    );
+  }
+
+  getTyreSupervisors(companyId?: string): Observable<DropdownOption[]> {
+    return this.jobSheetService.searchEmployeesByRole('Tyre Supervisor', companyId).pipe(
+      map(res => {
+        const data = res?.data?.data || [];
+        return data.map((item: any) => ({
+          label: item.nameCode || item.name || 'Unknown',
           value: item.id
         }));
       }),
@@ -103,7 +132,7 @@ export class JobSheetFacadeService {
     );
   }
 
-  loadAllLookups(): Observable<{
+  loadAllLookups(companyId?: string): Observable<{
     locations: DropdownOption[];
     jobSheetTypes: DropdownOption[];
     vehicles: VehicleDropdowType[];
@@ -125,40 +154,22 @@ export class JobSheetFacadeService {
       catchError(() => of([]))
     );
 
-    const vehicles$ = this.jobSheetService.searchTripSheets().pipe(
+    const vehicles$ = this.jobSheetService.searchVehicles().pipe(
       map(res => {
         const data = res?.data?.data || [];
         return data.map((item: any) => ({
           ...item,
-          label: item?.vehicle?.vehicleNumber || 'Unknown Vehicle',
-          value: item?.vehicle?.id,
-        }));
-      }),
-      catchError(() => of([]))
-    );
-
-    const supervisors$ = this.jobSheetService.searchEmployeesByDesignation('MaintainanceSuperviser').pipe(
-      map(res => {
-        const data = res?.data?.data || [];
-        return data.map((item: any) => ({
-          label: item.nameCode || item.name || 'Unknown',
+          label: item.vehicleNumber || 'Unknown Vehicle',
           value: item.id,
-          name: item.name || item.nameCode || ''
+          vehicle: item
         }));
       }),
       catchError(() => of([]))
     );
 
-    const tyreSupervisors$ = this.jobSheetService.searchEmployeesByDesignation('TyreSupervisor').pipe(
-      map(res => {
-        const data = res?.data?.data || [];
-        return data.map((item: any) => ({
-          label: item.nameCode || item.name || 'Unknown',
-          value: item.id
-        }));
-      }),
-      catchError(() => of([]))
-    );
+    const supervisors$ = this.getSupervisors(companyId);
+
+    const tyreSupervisors$ = this.getTyreSupervisors(companyId);
 
     // Load maintenance items for the manual PM row's workItemId dropdown
     const workItems$ = this.jobSheetService.getMaintenanceItems().pipe(
@@ -197,16 +208,27 @@ export class JobSheetFacadeService {
   }
 
   searchVehicles(query?: string): Observable<VehicleDropdowType[]> {
-    return this.jobSheetService.searchTripSheets(query).pipe(
+    return this.jobSheetService.searchVehicles(query).pipe(
       map(res => {
         const data = res?.data?.data || [];
         return data.map((item: any) => ({
           ...item,
-          label: item?.vehicle?.vehicleNumber || 'Unknown Vehicle',
-          value: item?.vehicle?.id,
+          label: item.vehicleNumber || 'Unknown Vehicle',
+          value: item.id,
+          vehicle: item
         }));
       }),
       catchError(() => of([]))
+    );
+  }
+
+  getLastTripSheetForVehicle(vehicleNumber: string): Observable<any> {
+    return this.jobSheetService.getLastTripSheetForVehicle(vehicleNumber).pipe(
+      map(res => {
+        const arr = res?.data?.data || [];
+        return arr[0] || null;
+      }),
+      catchError(() => of(null))
     );
   }
 
@@ -554,5 +576,9 @@ export class JobSheetFacadeService {
     return {
       mechanics: formattedMechanics
     };
+  }
+
+  getVehicleDailyKilometer(vehicleNumber: string, date: string): Observable<any> {
+    return this.jobSheetService.getVehicleDailyKilometer(vehicleNumber, date);
   }
 }
