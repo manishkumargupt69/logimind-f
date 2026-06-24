@@ -55,8 +55,8 @@ export class GlobalService {
     return this.apiClient.post(QUICK_CODE_ENDPOINTS.GET_ALL, payload);
   }
 
-  deleteQuickCode(ids: string[]): Observable<{ status: string; data: any }> {
-    return this.apiClient.delete(QUICK_CODE_ENDPOINTS.DELETE, 'api', { body: ids });
+  deleteQuickCode(ids: string[]): Observable<any> {
+    return this.apiClient.delete(QUICK_CODE_ENDPOINTS.DELETE, 'api', { body: { ids } });
   }
 
   upsertALias(data: any): Observable<{ status: string; data: any }> {
