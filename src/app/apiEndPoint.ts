@@ -1226,3 +1226,7 @@ export const JOBSHEET_MECHANIC_WORK = {
     RESUME: `jobSheetMechanics/resume`,
     WORK_ITEM_MATERIALS: `jobSheetMechanics/work-item-materials`,
 }
+
+export const VEHICLE_DAILY_KILOMETER_ENDPOINTS = {
+    GET_ALL: 'vehicleDailyKilometer/search-vehicleDailyKilometer'
+};
