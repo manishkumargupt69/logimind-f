@@ -111,7 +111,7 @@ export const appRoutes: Routes = [
             {
                 path: 'fleet-maintenance',
                 data: { breadcrumb: 'Fleet Maintenance' },
-                loadChildren: () => import('@/pages/fleet-maintenance/index.routes').then(m => m.FLEET_MAINTENANCE_ROUTES)
+                loadChildren: () => import('@/pages/fleet-maintenance/fleet-maintenance.routes').then(m => m.FLEET_MAINTENANCE_ROUTES)
             },
             {
                 path: 'ai',
