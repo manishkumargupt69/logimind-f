@@ -1204,6 +1204,9 @@ export const FLEET_OPERATIONS_ENDPOINTS = {
     DELETE: 'fleetTraffic/delete-fleetTraffic',
     GET_DETAIL: 'fleetTraffic/details-fleetTraffic'
 }
+export const VEHICLE_DAILY_KILOMETER_ENDPOINTS = {
+    GET_ALL: `vehicleDailyKilometer/search-vehicleDailyKilometer`
+}
 // MaterialAgainstJobsheet
 export const MATERIAL_AGAINST_JOBSHEET_ENDPOINTS = {
     GET_ALL: `materialAgainstJobsheet/search-material-against-jobSheet`,

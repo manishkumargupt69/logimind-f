@@ -19,6 +19,11 @@ export const FLEET_MAINTENANCE_ROUTES: Routes = [
                 path: 'mechanic-work',
                 data: { breadcrumb: 'Mechanic Work' },
                 loadComponent: () => import('./mechanic-work-screen/mechanic-work-screen.component').then(m => m.MechanicWorkScreenComponent)
+            },
+            {
+                path: 'vehicle-daily-km',
+                data: { breadcrumb: 'Vehicle Daily Km' },
+                loadComponent: () => import('./vehicle-daily-kilometer/vehicle-daily-kilometer.component').then(m => m.VehicleDailyKilometerComponent)
             }
         ]
     }
