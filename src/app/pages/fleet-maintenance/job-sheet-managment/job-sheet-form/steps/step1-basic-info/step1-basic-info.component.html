@@ -1,4 +1,4 @@
-<div class="form-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" [formGroup]="formGroup">
+<div class="form-grid grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4" [formGroup]="formGroup">
 
   <!-- Location -->
   <div class="form-field flex flex-col gap-1">
@@ -7,7 +7,7 @@
     </label>
     <p-dropdown id="locationId" [appendTo]="'body'" [options]="locationOptions" formControlName="locationId"
       [placeholder]="t('placeholder.selectLocation', 'Select Location')" class="w-full" optionLabel="label"
-      optionValue="value" [filter]="true" (onChange)="locationChange.emit($event)"></p-dropdown>
+      optionValue="value" [filter]="true" (onFilter)="locationFilter.emit($event)" (onChange)="locationChange.emit($event)"></p-dropdown>
     <div class="error-message text-red-500 text-xs mt-1"
       *ngIf="formGroup.get('locationId')?.invalid && formGroup.get('locationId')?.touched">
       {{ t('errorMessages.locationRequired', 'Branch / Location is required') }}
