@@ -1,7 +1,8 @@
 import { Injectable, inject } from '@angular/core';
 import { environment } from '../../../environment/environment';
 import { TranslationService } from '@/core/i18n/translation.service';
-import { PRODUCT_MODEL_ENDPOINTS } from '@/apiEndPoint';
+import { PRODUCT_MODEL_ENDPOINTS, PROCESS_LEVEL_ENDPOINTS } from '@/apiEndPoint';
+import { ApiClientService } from '@/core/api/api-client.service';
 
 const gpsValues = new WeakMap<any, any>();
 
@@ -30,6 +31,37 @@ Object.defineProperty(Object.prototype, 'currentGPSLocation', {
 @Injectable({ providedIn: 'root' })
 export class MasterFieldConfigService {
   private translation = inject(TranslationService);
+  private apiClient = inject(ApiClientService);
+
+  static hubSupervisorRoleName = 'Hub Supervisor';
+
+  constructor() {
+    this.loadHubSupervisorRole();
+  }
+
+  private loadHubSupervisorRole() {
+    const payload = {
+      page: 1,
+      limit: 1,
+      sortBy: 'createdAt',
+      sortOrder: 'desc',
+      filters: {
+        parameterName: 'Fleet-Maintenance-Supervisor-Role'
+      }
+    };
+    this.apiClient.post<any>(PROCESS_LEVEL_ENDPOINTS.GET_ALL, payload).subscribe({
+      next: (res) => {
+        const processLevelData = res?.data?.data || [];
+        const role = processLevelData[0]?.parameterValue;
+        if (role) {
+          MasterFieldConfigService.hubSupervisorRoleName = role;
+        }
+      },
+      error: (err) => {
+        console.error('Failed to load dynamic Hub Supervisor role in MasterFieldConfigService:', err);
+      }
+    });
+  }
   getFields(master: string) {
     switch (master) {
       case 'country': {
@@ -19416,9 +19448,9 @@ export class MasterFieldConfigService {
                     sortOrder: 'asc',
                     filters: {
                       role: {
-                        roleName: "Hub Supervisor" // TODO: Add enum for role
-                        // 'MaintainanceSuperviser' 
-
+                        get roleName() {
+                          return MasterFieldConfigService.hubSupervisorRoleName;
+                        }
                       }
                     }
                   },
