@@ -10768,7 +10768,7 @@ export class MasterFieldConfigService {
                   payload: {
                     sortBy: 'modelName',
                     sortOrder: 'asc',
-                    select: { modelName: true, id: true, makeId: true, noOfTyres: true }
+                    select: {emissionStandardId:true, capacityTon:true, tareWeightTon:true, grossWeightTon:true, modelName: true, id: true, makeId: true, noOfTyres: true }
                   },
                 },
                 placeholder: 'Select a model number'
@@ -11017,8 +11017,8 @@ export class MasterFieldConfigService {
                 name: 'capacityRcTon',
                 label: 'label.capacity',
                 colClass: 'col-span-3',
-                linkedTo: 'vehicleType',
-                linkedField: 'capacity',
+                linkedTo: 'model',
+                linkedField: 'capacityTon',
                 config: {
                   type: 'number',
                   editable: true,
@@ -11037,6 +11037,8 @@ export class MasterFieldConfigService {
                 name: 'tareWeightTon',
                 label: 'label.tareWeight',
                 colClass: 'col-span-3',
+                linkedTo: 'model',
+                linkedField: 'tareWeightTon',
                 placeholder: 'e.g. 5',
                 config: {
                   type: 'number',
@@ -11170,6 +11172,8 @@ export class MasterFieldConfigService {
               {
                 name: 'emissionStandardId',
                 label: 'label.emissionStandard',
+                linkedTo: 'model',
+                linkedField: 'emissionStandardId',
                 colClass: 'col-span-3',
                 config: {
                   type: 'select',
