@@ -26,7 +26,7 @@ export interface FieldVisibilityConfig {
 export const BOOKING_FORM_VISIBILITY_CONFIG: FieldVisibilityConfig[] = [
   // Step 1: Basic Info
   { key: 'customerPRRef', visible: true },
-  {key:'gcType', visible: true},
+  {key:'gcTypeId', visible: true},
   {key:'gcDate', visible: true},
   { key: 'brDateTime', visible: true },
   { key: 'customerId', visible: true },
@@ -104,7 +104,7 @@ export const BOOKING_FORM_VISIBILITY_CONFIG: FieldVisibilityConfig[] = [
   { key: 'expiryDate', visible: true },
 
   // CN page fields
-  { key: 'gcType', visible: true },
+  { key: 'gcTypeId', visible: true },
   { key: 'gcDate', visible: true },
   { key: 'gcStatusId', visible: true },
 ];

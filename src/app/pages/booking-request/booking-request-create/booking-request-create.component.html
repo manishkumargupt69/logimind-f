@@ -87,15 +87,15 @@
                 </p-dropdown>
               </div>
 
-              <div class="form-field" *ngIf="isFieldVisible('gcType') && fromPage==='CN'">
-                <label for="gcType">
+              <div class="form-field" *ngIf="isFieldVisible('gcTypeId') && fromPage==='CN'">
+                <label for="gcTypeId">
                   {{ t('label.cnType', 'CN Type') }} <span class="required">*</span>
                 </label>
-                <p-dropdown id="gcType" [options]="gcTypeOptions" [appendTo]="'body'" formControlName="gcType"
+                <p-dropdown id="gcTypeId" [options]="gcTypeOptions" [appendTo]="'body'" formControlName="gcTypeId"
                   [placeholder]="t('placeholder.selectCnType', 'Select CN Type (Commercial, HHG)')" class="w-full" optionLabel="label" optionValue="value"
-                  [filter]="false" [disabled]="isReadOnly" [readonly]="isReadOnly" required (onFilter)="onGcTypeTypeahead($event)"></p-dropdown>
+                  [filter]="true" [disabled]="isReadOnly" [readonly]="isReadOnly" required (onFilter)="onGcTypeTypeahead($event)"></p-dropdown>
                 <div class="error-message"
-                  *ngIf="bookingForm.get('gcType')?.invalid && bookingForm.get('gcType')?.touched">
+                  *ngIf="bookingForm.get('gcTypeId')?.invalid && bookingForm.get('gcTypeId')?.touched">
                   {{ t('errorMessages.cnTypeRequired', 'CN Type is required') }}
                 </div>
               </div>
