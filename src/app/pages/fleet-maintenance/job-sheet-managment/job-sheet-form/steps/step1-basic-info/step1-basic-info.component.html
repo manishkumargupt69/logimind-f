@@ -5,9 +5,15 @@
     <label for="locationId" class="font-semibold text-sm">
       {{ t('label.location', 'Branch / Location') }} <span class="required text-red-500">*</span>
     </label>
-    <p-dropdown id="locationId" [appendTo]="'body'" [options]="locationOptions" formControlName="locationId"
-      [placeholder]="t('placeholder.selectLocation', 'Select Location')" class="w-full" optionLabel="label"
-      optionValue="value" [filter]="true" (onFilter)="locationFilter.emit($event)" (onChange)="locationChange.emit($event)"></p-dropdown>
+    <app-simple-lazy-dropdown id="locationId" [disabled]="isReadOnly"
+      [endpoint]="locationEndpoint" [payload]="locationPayload"
+      [optionLabel]="'label'" [optionValue]="'value'" [labelField]="'nameCode'"
+      formControlName="locationId" [selectedOptionData]="selectedLocationOption"
+      [responseTransform]="locationResponseTransform"
+      [placeholder]="t('placeholder.selectLocation', 'Select Location')"
+      (valueChange)="locationChange.emit({ value: $event })"
+      (optionSelect)="locationSelect.emit($event)">
+    </app-simple-lazy-dropdown>
     <div class="error-message text-red-500 text-xs mt-1"
       *ngIf="formGroup.get('locationId')?.invalid && formGroup.get('locationId')?.touched">
       {{ t('errorMessages.locationRequired', 'Branch / Location is required') }}
@@ -29,9 +35,14 @@
     <label for="typeId" class="font-semibold text-sm">
       {{ t('label.jobSheetType', 'Job Sheet Type') }} <span class="required text-red-500">*</span>
     </label>
-    <p-dropdown id="typeId" [appendTo]="'body'" [options]="jobSheetTypeOptions" formControlName="typeId"
-      [placeholder]="t('placeholder.selectJobSheetType', 'Select Job Sheet Type')" class="w-full" optionLabel="label"
-      optionValue="value" [filter]="true"></p-dropdown>
+    <app-simple-lazy-dropdown id="typeId" [disabled]="isReadOnly"
+      [endpoint]="jobSheetTypeEndpoint" [payload]="jobSheetTypePayload"
+      [optionLabel]="'label'" [optionValue]="'value'" [labelField]="'codeValue'"
+      formControlName="typeId" [selectedOptionData]="selectedTypeOption"
+      [responseTransform]="jobSheetTypeResponseTransform"
+      [placeholder]="t('placeholder.selectJobSheetType', 'Select Job Sheet Type')"
+      (optionSelect)="typeSelect.emit($event)">
+    </app-simple-lazy-dropdown>
     <div class="error-message text-red-500 text-xs mt-1"
       *ngIf="formGroup.get('typeId')?.invalid && formGroup.get('typeId')?.touched">
       {{ t('errorMessages.jobSheetTypeRequired', 'Job Sheet Type is required') }}
@@ -43,10 +54,14 @@
     <label for="vehicleId" class="font-semibold text-sm">
       {{ t('label.vehicle', 'Vehicle') }} <span class="required text-red-500">*</span>
     </label>
-    <p-dropdown id="vehicleId" [appendTo]="'body'" [options]="vehicleOptions" formControlName="vehicleId"
-      [placeholder]="t('placeholder.selectVehicle', 'Select Vehicle')" class="w-full" optionLabel="label"
-      optionValue="value" [filter]="true" (onFilter)="vehicleFilter.emit($event)"
-      (onChange)="vehicleSelect.emit($event)"></p-dropdown>
+    <app-simple-lazy-dropdown id="vehicleId" [disabled]="isReadOnly"
+      [endpoint]="vehicleEndpoint" [payload]="vehiclePayload"
+      [optionLabel]="'label'" [optionValue]="'value'" [labelField]="'vehicleNumber'"
+      formControlName="vehicleId" [selectedOptionData]="selectedVehicleOption"
+      [responseTransform]="vehicleResponseTransform"
+      [placeholder]="t('placeholder.selectVehicle', 'Select Vehicle')"
+      (optionSelect)="vehicleSelect.emit($event)">
+    </app-simple-lazy-dropdown>
     <div class="error-message text-red-500 text-xs mt-1"
       *ngIf="formGroup.get('vehicleId')?.invalid && formGroup.get('vehicleId')?.touched">
       {{ t('errorMessages.vehicleRequired', 'Vehicle is required') }}
@@ -90,9 +105,14 @@
     <label for="workshopVendorId" class="font-semibold text-sm">
       {{ t('label.workshop', 'Workshop') }} <span class="required text-red-500">*</span>
     </label>
-    <p-dropdown id="workshopVendorId" [appendTo]="'body'" [options]="workshopOptions" formControlName="workshopVendorId"
-      [placeholder]="t('placeholder.selectWorkshop', 'Select Workshop')" class="w-full" optionLabel="label"
-      optionValue="value" [filter]="true" (onFilter)="workshopFilter.emit($event)"></p-dropdown>
+    <app-simple-lazy-dropdown id="workshopVendorId" [disabled]="isReadOnly"
+      [endpoint]="workshopEndpoint" [payload]="workshopPayload"
+      [optionLabel]="'label'" [optionValue]="'value'" [labelField]="'nameCode'"
+      formControlName="workshopVendorId" [selectedOptionData]="selectedWorkshopOption"
+      [responseTransform]="workshopResponseTransform"
+      [placeholder]="t('placeholder.selectWorkshop', 'Select Workshop')"
+      (optionSelect)="workshopSelect.emit($event)">
+    </app-simple-lazy-dropdown>
     <div class="error-message text-red-500 text-xs mt-1"
       *ngIf="formGroup.get('workshopVendorId')?.invalid && formGroup.get('workshopVendorId')?.touched">
       {{ t('errorMessages.workshopRequired', 'Workshop is required') }}
@@ -104,10 +124,15 @@
     <label for="storeId" class="font-semibold text-sm">
       {{ t('label.selectStore', 'Select Store') }} <span class="required text-red-500">*</span>
     </label>
-    <p-dropdown id="storeId" [appendTo]="'body'" [options]="storeOptions" formControlName="storeId"
-      [placeholder]="t('placeholder.selectStore', 'Select Store')" class="w-full" optionLabel="label"
-      optionValue="value" [filter]="true" (onFilter)="storeFilter.emit($event)" (onChange)="storeChange.emit($event)"
-      [disabled]="!formGroup.get('locationId')?.value"></p-dropdown>
+    <app-simple-lazy-dropdown id="storeId" [disabled]="isReadOnly || !formGroup.get('locationId')?.value"
+      [endpoint]="storeEndpoint" [payload]="storePayload"
+      [optionLabel]="'label'" [optionValue]="'value'" [labelField]="'storeName'"
+      formControlName="storeId" [selectedOptionData]="selectedStoreOption"
+      [responseTransform]="storeResponseTransform"
+      [placeholder]="t('placeholder.selectStore', 'Select Store')"
+      (valueChange)="storeChange.emit({ value: $event })"
+      (optionSelect)="storeSelect.emit($event)">
+    </app-simple-lazy-dropdown>
     <div class="error-message text-red-500 text-xs mt-1"
       *ngIf="formGroup.get('storeId')?.invalid && formGroup.get('storeId')?.touched">
       {{ t('errorMessages.storeRequired', 'Store is required') }}
@@ -198,9 +223,14 @@
     <label for="supervisorId" class="font-semibold text-sm">
       {{ t('label.supervisor', 'Supervisor') }} <span class="required text-red-500">*</span>
     </label>
-    <p-dropdown id="supervisorId" [appendTo]="'body'" [options]="supervisorOptions" formControlName="supervisorId"
-      [placeholder]="t('placeholder.selectSupervisor', 'Select Supervisor')" class="w-full" optionLabel="label"
-      optionValue="value" [filter]="true"></p-dropdown>
+    <app-simple-lazy-dropdown id="supervisorId" [disabled]="isReadOnly"
+      [endpoint]="employeeEndpoint" [payload]="supervisorPayload"
+      [optionLabel]="'label'" [optionValue]="'value'" [labelField]="'nameCode'"
+      formControlName="supervisorId" [selectedOptionData]="selectedSupervisorOption"
+      [responseTransform]="supervisorResponseTransform"
+      [placeholder]="t('placeholder.selectSupervisor', 'Select Supervisor')"
+      (optionSelect)="supervisorSelect.emit($event)">
+    </app-simple-lazy-dropdown>
     <div class="error-message text-red-500 text-xs mt-1"
       *ngIf="formGroup.get('supervisorId')?.invalid && formGroup.get('supervisorId')?.touched">
       {{ t('errorMessages.supervisorRequired', 'Supervisor is required') }}
@@ -212,9 +242,14 @@
     <label for="tyreSupervisorId" class="font-semibold text-sm">
       {{ t('label.tyreSupervisor', 'Tyre Supervisor') }}
     </label>
-    <p-dropdown id="tyreSupervisorId" [appendTo]="'body'" [options]="tyreSupervisorOptions"
-      formControlName="tyreSupervisorId" [placeholder]="t('placeholder.selectTyreSupervisor', 'Select Tyre Supervisor')"
-      class="w-full" optionLabel="label" optionValue="value" [filter]="true"></p-dropdown>
+    <app-simple-lazy-dropdown id="tyreSupervisorId" [disabled]="isReadOnly"
+      [endpoint]="employeeEndpoint" [payload]="tyreSupervisorPayload"
+      [optionLabel]="'label'" [optionValue]="'value'" [labelField]="'nameCode'"
+      formControlName="tyreSupervisorId" [selectedOptionData]="selectedTyreSupervisorOption"
+      [responseTransform]="tyreSupervisorResponseTransform"
+      [placeholder]="t('placeholder.selectTyreSupervisor', 'Select Tyre Supervisor')"
+      (optionSelect)="tyreSupervisorSelect.emit($event)">
+    </app-simple-lazy-dropdown>
   </div>
 
   <!-- Driver Code -->

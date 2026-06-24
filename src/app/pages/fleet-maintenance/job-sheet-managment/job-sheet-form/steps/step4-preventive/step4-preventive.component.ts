@@ -29,7 +29,7 @@ export class Step4PreventiveComponent implements OnInit {
   @Input({ required: true }) pmForm!: FormGroup;
   @Input({ required: true }) mechanics!: FormArray;
   @Input() driverComplaints!: FormArray;
-  @Input() workItemOptions: DropdownOption[] = [];
+  workItemOptions: DropdownOption[] = [];
   @Input() workGroupOptions: DropdownOption[] = [];
   @Input() filteredDialogWorkItemOptions: DropdownOption[] = [];
   @Input() pmLoading = false;
@@ -47,6 +47,12 @@ export class Step4PreventiveComponent implements OnInit {
   @Output() removePmItem = new EventEmitter<number>();
 
   ngOnInit(): void {
+    this.facade.getMaintenanceItems().subscribe({
+      next: (workItems) => {
+        this.workItemOptions = workItems;
+        this.cdr.markForCheck();
+      }
+    });
     this.syncDriverComplaintsToWorkList();
   }
 

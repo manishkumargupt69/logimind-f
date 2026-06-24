@@ -3,6 +3,7 @@ import { environment } from '../../../environment/environment';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { PRODUCT_MODEL_ENDPOINTS, PROCESS_LEVEL_ENDPOINTS } from '@/apiEndPoint';
 import { ApiClientService } from '@/core/api/api-client.service';
+import { loadHubSupervisorRole } from '@/pages/fleet-maintenance/orm/orm-helper';
 
 const gpsValues = new WeakMap<any, any>();
 
@@ -35,33 +36,6 @@ export class MasterFieldConfigService {
 
   static hubSupervisorRoleName = 'Hub Supervisor';
 
-  constructor() {
-    this.loadHubSupervisorRole();
-  }
-
-  private loadHubSupervisorRole() {
-    const payload = {
-      page: 1,
-      limit: 1,
-      sortBy: 'createdAt',
-      sortOrder: 'desc',
-      filters: {
-        parameterName: 'Fleet-Maintenance-Supervisor-Role'
-      }
-    };
-    this.apiClient.post<any>(PROCESS_LEVEL_ENDPOINTS.GET_ALL, payload).subscribe({
-      next: (res) => {
-        const processLevelData = res?.data?.data || [];
-        const role = processLevelData[0]?.parameterValue;
-        if (role) {
-          MasterFieldConfigService.hubSupervisorRoleName = role;
-        }
-      },
-      error: (err) => {
-        console.error('Failed to load dynamic Hub Supervisor role in MasterFieldConfigService:', err);
-      }
-    });
-  }
   getFields(master: string) {
     switch (master) {
       case 'country': {
@@ -10800,7 +10774,7 @@ export class MasterFieldConfigService {
                   payload: {
                     sortBy: 'modelName',
                     sortOrder: 'asc',
-                    select: {emissionStandardId:true, capacityTon:true, tareWeightTon:true, grossWeightTon:true, modelName: true, id: true, makeId: true, noOfTyres: true }
+                    select: { emissionStandardId: true, capacityTon: true, tareWeightTon: true, grossWeightTon: true, modelName: true, id: true, makeId: true, noOfTyres: true }
                   },
                 },
                 placeholder: 'Select a model number'
@@ -19373,6 +19347,9 @@ export class MasterFieldConfigService {
         ];
       }
       case 'orm': {
+        loadHubSupervisorRole(this.apiClient, (role) => {
+          MasterFieldConfigService.hubSupervisorRoleName = role;
+        });
         return [
           {
             group: 'group.basicInformation',
@@ -19402,11 +19379,24 @@ export class MasterFieldConfigService {
                     "include": {
                       "vehicle": {
                         "select": {
-                          "currentGPSStatus": true,
+                          "currentGPSStatus": {
+                            "select": {
+                              "address": true
+                            }
+                          },
                           "id": true,
                           "vehicleNumber": true,
                           "vehicleTypeId": true,
-                          "fleetTraffic": true,
+                          "fleetTraffic": {
+                            "select": {
+                              "fleetSupervisor": {
+                                "select": {
+                                  "nameCode": true
+                                }
+                              },
+                              "fleetTrafficName": true
+                            }
+                          },
                           "gpsLastLocation": true,
                           "gpsLastLocationTime": true
                         }
@@ -19426,7 +19416,8 @@ export class MasterFieldConfigService {
                         "select": {
                           "id": true,
                           "endDate": true,
-                          "startDate": true
+                          "startDate": true,
+                          "tripNumber": true
                         }
                       }
                     }
@@ -19441,12 +19432,28 @@ export class MasterFieldConfigService {
                       return {
                         ...item,
                         vehicleNumber: baseVehicleNum + (activeTrip ? hasActiveTripStr : noActiveTripStr),
-                        tripId: activeTrip ? activeTrip.id : null
+                        tripId: activeTrip ? activeTrip.id : null,
+                        tripNumber: activeTrip ? activeTrip.tripNumber : null,
+                        fleetSupervisor: {
+                          nameCode: item.vehicle?.fleetTraffic?.fleetSupervisor?.nameCode
+                        },
+                        fleetMaintenanceSupervisorRole: MasterFieldConfigService.hubSupervisorRoleName || 'Hub Supervisor'
                       };
                     });
                   },
                   optionLabel: 'vehicleNumber',
                   optionValue: 'id'
+                }
+              },
+              {
+                name: 'fleetMaintenanceSupervisorRole',
+                hide: true,
+                linkedField: 'fleetMaintenanceSupervisorRole',
+                linkedTo: 'vehicle',
+                defaultValue: MasterFieldConfigService.hubSupervisorRoleName || 'Hub Supervisor',
+                config: {
+                  type: 'text',
+                  editable: false
                 }
               },
               {
@@ -19462,18 +19469,12 @@ export class MasterFieldConfigService {
                 },
                 placeholder: 'placeholder.selectMaintenanceSupervisor',
                 options: {
-                  type: 'dynamic',
+                  type: 'dependent',
+                  parentField: { field: 'fleetMaintenanceSupervisorRole', mapTo: 'role.roleName.equals' },
                   endpoint: 'employee/search-employee',
                   payload: {
                     sortBy: 'nameCode',
-                    sortOrder: 'asc',
-                    filters: {
-                      role: {
-                        get roleName() {
-                          return MasterFieldConfigService.hubSupervisorRoleName;
-                        }
-                      }
-                    }
+                    sortOrder: 'asc'
                   },
                   optionLabel: 'nameCode',
                   optionValue: 'id'
@@ -19531,10 +19532,10 @@ export class MasterFieldConfigService {
                 placeholder: 'placeholder.autofilledFromTripSheet'
               },
               {
-                name: 'tripsheetNo',
+                name: 'tripNumber',
                 label: 'label.trip',
                 colClass: 'col-span-12 md:col-span-3',
-                linkedField: 'tripsheetNo',
+                linkedField: 'tripNumber',
                 linkedTo: 'vehicle',
                 // hide: true,
                 config: {
@@ -19597,10 +19598,10 @@ export class MasterFieldConfigService {
                 placeholder: 'placeholder.autofilledFromMaintenanceSupervisor'
               },
               {
-                name: 'fleetSupervisor',
+                name: 'fleetSupervisorName',
                 label: 'label.fleetSupervisor',
                 colClass: 'col-span-12 md:col-span-4',
-                linkedField: "vehicle.fleetTraffic.fleetSupervisor",
+                linkedField: "fleetSupervisor.nameCode",
                 linkedTo: 'vehicle',
                 config: {
                   type: 'text',

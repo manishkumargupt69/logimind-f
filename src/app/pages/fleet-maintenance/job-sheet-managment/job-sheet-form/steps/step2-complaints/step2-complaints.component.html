@@ -10,7 +10,8 @@
   <!-- Expandable Form Panel -->
   <div *ngIf="showFormPanel" class="bg-gray-50 border border-gray-200 rounded-lg p-4 mb-4">
     <h5 class="font-bold text-base mb-3 text-gray-800">
-      {{ editingComplaintIndex !== null ? t('buttons.editComplaint', 'Edit Complaint') : t('buttons.addComplaint', 'Add Complaint') }}
+      {{ editingComplaintIndex !== null ? t('buttons.editComplaint', 'Edit Complaint') : t('buttons.addComplaint', 'Add
+      Complaint') }}
     </h5>
     <div [formGroup]="complaintForm">
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
@@ -32,10 +33,10 @@
           <label for="workGroupId" class="font-semibold text-sm">
             {{ t('label.workGroup', 'Work Group') }} <span class="text-red-500">*</span>
           </label>
-          <p-dropdown id="workGroupId" [options]="workGroupOptions" formControlName="workGroupId"
-            [placeholder]="t('placeholder.selectGroup', 'Select Group')" appendTo="body" styleClass="w-full"
-            optionLabel="label" optionValue="value" [filter]="true"
-            (onChange)="onLocalWorkGroupChange()"></p-dropdown>
+          <app-simple-lazy-dropdown id="workGroupId" formControlName="workGroupId"
+            [endpoint]="workGroupEndpoint" [payload]="workGroupPayload" [responseTransform]="workGroupResponseTransform"
+            [placeholder]="t('placeholder.selectGroup', 'Select Group')" [appendToBody]="true" [labelField]="'itemWorkSubGroup.codeValue'"
+            (optionSelect)="onLocalWorkGroupChange($event)"></app-simple-lazy-dropdown>
           <div class="error-message text-red-500 text-xs mt-1"
             *ngIf="complaintForm.get('workGroupId')?.invalid && complaintForm.get('workGroupId')?.touched">
             {{ t('errorMessages.workGroupRequired', 'Work Group is required') }}
@@ -47,12 +48,10 @@
           <label for="workItemId" class="font-semibold text-sm">
             {{ t('label.workItem', 'Work Item') }}
           </label>
-          <p-dropdown id="workItemId" [options]="localWorkItemOptions" formControlName="workItemId"
-            [placeholder]="t('placeholder.selectWorkItem', 'Select Item')" appendTo="body" styleClass="w-full"
-            optionLabel="label" optionValue="value" [filter]="true"
-            (onFilter)="onLocalWorkItemFilter($event)"
-            (onChange)="onLocalWorkItemChange()"
-            [disabled]="!complaintForm.get('workGroupId')?.value"></p-dropdown>
+          <app-simple-lazy-dropdown id="workItemId" formControlName="workItemId"
+            [endpoint]="workItemEndpoint" [payload]="workItemPayload" [responseTransform]="workItemResponseTransform"
+            [placeholder]="t('placeholder.selectWorkItem', 'Select Item')" [appendToBody]="true" [labelField]="'nameCode'"
+            (optionSelect)="onLocalWorkItemChange($event)" [disabled]="!complaintForm.get('workGroupId')?.value"></app-simple-lazy-dropdown>
         </div>
 
         <!-- Complaint -->
@@ -99,8 +98,7 @@
 
   <!-- Summary Table -->
   <div class="compact-table-container">
-    <p-table [value]="formArray.controls" styleClass="p-datatable-sm p-datatable-gridlines"
-      responsiveLayout="scroll">
+    <p-table [value]="formArray.controls" styleClass="p-datatable-sm p-datatable-gridlines" responsiveLayout="scroll">
       <ng-template pTemplate="header">
         <tr>
           <th style="width: 3rem" class="text-center">#</th>
@@ -117,8 +115,8 @@
         <tr>
           <td class="text-center text-sm">{{ i + 1 }}</td>
           <td>{{ ctrl.get('complaintDate')?.value | date:'dd-MMM-yyyy HH:mm' }}</td>
-          <td>{{ getWorkGroupName(ctrl.get('workGroupId')?.value) }}</td>
-          <td>{{ getWorkItemName(i, ctrl.get('workItemId')?.value) }}</td>
+          <td>{{ getWorkGroupName(ctrl.get('workGroupId')?.value, ctrl.get('workGroupName')?.value) }}</td>
+          <td>{{ getWorkItemName(ctrl.get('workItemId')?.value, ctrl.get('workItemName')?.value) }}</td>
           <td>{{ ctrl.get('complaint')?.value }}</td>
           <td>{{ ctrl.get('actionRemarks')?.value || '—' }}</td>
           <td class="text-center">
@@ -126,12 +124,11 @@
           </td>
           <td *ngIf="!isReadOnly" class="text-center">
             <div class="flex justify-center gap-1">
-              <button pButton type="button" icon="pi pi-pencil"
-                 class="p-button-rounded p-button-text p-button-sm"
-                 (click)="openEditComplaint(i)"></button>
+              <button pButton type="button" icon="pi pi-pencil" class="p-button-rounded p-button-text p-button-sm"
+                (click)="openEditComplaint(i)"></button>
               <button pButton type="button" icon="pi pi-trash"
-                 class="p-button-rounded p-button-danger p-button-text p-button-sm"
-                 (click)="removeComplaint.emit(i)"></button>
+                class="p-button-rounded p-button-danger p-button-text p-button-sm"
+                (click)="removeComplaint.emit(i)"></button>
             </div>
           </td>
         </tr>
@@ -146,4 +143,3 @@
     </p-table>
   </div>
 </div>
-

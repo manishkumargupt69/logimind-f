@@ -593,4 +593,38 @@ export class JobSheetFacadeService {
   getVehicleDailyKilometer(vehicleNumber: string, date: string): Observable<any> {
     return this.jobSheetService.getVehicleDailyKilometer(vehicleNumber, date);
   }
+
+  getHubSupervisorRole(): Observable<string> {
+    return this.jobSheetService.getProcessLevel('Fleet-Maintenance-Supervisor-Role').pipe(
+      map(res => {
+        const processLevelData = res?.data?.data || [];
+        return processLevelData[0]?.parameterValue || 'Hub Supervisor';
+      }),
+      catchError(() => of('Hub Supervisor'))
+    );
+  }
+
+  getTyreSupervisorRole(): Observable<string> {
+    return this.jobSheetService.getProcessLevel('Tyre-Supervisor-Role').pipe(
+      map(res => {
+        const processLevelData = res?.data?.data || [];
+        return processLevelData[0]?.parameterValue || 'Tyre Supervisor';
+      }),
+      catchError(() => of('Tyre Supervisor'))
+    );
+  }
+
+  getMaintenanceItems(): Observable<DropdownOption[]> {
+    return this.jobSheetService.getMaintenanceItems().pipe(
+      map(res => {
+        const data = res?.data?.data || [];
+        return data.map((item: any) => ({
+          label: item.nameCode || item.itemName || item.itemCode || 'Unknown',
+          value: item.id,
+          workSubGroupId: item.workSubGroupId
+        }));
+      }),
+      catchError(() => of([]))
+    );
+  }
 }

@@ -6,19 +6,20 @@ import { ReactiveFormsModule, FormsModule, FormArray, FormBuilder, FormGroup, Va
 import { primeNgModules } from '@/importPrimeNg';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { inject } from '@angular/core';
-import { Subscription } from 'rxjs';
 import { JobSheetFacadeService } from '../../job-sheet-facade.service';
 import type { DropdownOption } from '../../job-sheet.interfaces';
 import { UtilityService } from '@/layout/service/utility.service';
+import { SimpleLazyDropdownComponent } from '@/pages/fleet-maintenance/job-sheet-managment/job-sheet-form/simple-lazy-dropdown/simple-lazy-dropdown.component';
+import { environment } from 'src/environment/environment';
 
 @Component({
   selector: 'app-step2-complaints',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, primeNgModules],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, primeNgModules, SimpleLazyDropdownComponent],
   templateUrl: './step2-complaints.component.html'
 })
-export class Step2ComplaintsComponent implements OnInit, OnDestroy, OnChanges {
+export class Step2ComplaintsComponent implements OnInit, OnChanges {
   readonly translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
   private facade = inject(JobSheetFacadeService);
@@ -35,32 +36,74 @@ export class Step2ComplaintsComponent implements OnInit, OnDestroy, OnChanges {
   complaintForm!: FormGroup;
   showFormPanel = false;
   editingComplaintIndex: number | null = null;
-  localWorkItemOptions: DropdownOption[] = [];
+  
+  // Endpoints
+  workGroupEndpoint = environment.baseUrls.api + 'itemWorkSubGroup/search-itemWorkSubGroup';
+  workItemEndpoint = environment.baseUrls.api + 'item/search-item';
 
-  rowWorkItemOptions: { [index: number]: DropdownOption[] } = {};
-  private formArraySubscription?: Subscription;
+  // Payloads
+  workGroupPayload = {
+    page: 1,
+    limit: 25,
+    select: {
+      id: true,
+      itemWorkGroupMasterId: true,
+      itemWorkSubGroup: {
+        select: {
+          id: true,
+          codeType: true,
+          codeValue: true
+        }
+      }
+    },
+    filters: {
+      itemWorkGroupMaster: {
+        itemWorkGroup: {
+          codeValue: 'Fleet Maintenance'
+        }
+      }
+    }
+  };
+
+  get workItemPayload(): any {
+    const wgId = this.complaintForm?.get('workGroupId')?.value;
+    return {
+      page: 1,
+      limit: 100,
+      sortBy: 'nameCode',
+      sortOrder: 'asc',
+      select: {
+        id: true,
+        nameCode: true,
+        itemName: true,
+        itemCode: true
+      },
+      filters: wgId ? { workSubGroupId: { equals: wgId } } : {}
+    };
+  }
+
+  // Response transforms
+  workGroupResponseTransform = (res: any) => {
+    const data = res?.data?.data || [];
+    return data.map((item: any) => ({
+      label: item.itemWorkSubGroup?.codeValue || item.codeValue || 'Unknown Group',
+      value: item.id
+    }));
+  };
+
+  workItemResponseTransform = (res: any) => {
+    const data = res?.data?.data || [];
+    return data.map((item: any) => ({
+      label: item.nameCode || item.itemName || item.itemCode || 'Unknown Item',
+      value: item.id
+    }));
+  };
 
   ngOnInit(): void {
     this.initComplaintForm();
-    this.loadInitialWorkItems();
-    this.formArraySubscription = this.formArray.valueChanges.subscribe(() => {
-      this.formArray.controls.forEach((ctrl, index) => {
-        const workGroupId = ctrl.get('workGroupId')?.value;
-        if (workGroupId && !this.rowWorkItemOptions[index]) {
-          this.loadWorkItemsForRow(index, workGroupId);
-        }
-      });
-    });
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['formArray']) {
-      this.loadInitialWorkItems();
-    }
-  }
-
-  ngOnDestroy(): void {
-    this.formArraySubscription?.unsubscribe();
   }
 
   initComplaintForm(complaint?: any): void {
@@ -77,7 +120,9 @@ export class Step2ComplaintsComponent implements OnInit, OnDestroy, OnChanges {
       lineNo: [complaint?.lineNo || null],
       complaintDate: [parsedDate, Validators.required],
       workGroupId: [complaint?.workGroupId || null, Validators.required],
-      workItemId: [complaint?.workItemId || null],
+      workGroupName: [complaint?.workGroupName || ''],
+      workItemId: [{ value: complaint?.workItemId || null, disabled: !complaint?.workGroupId }],
+      workItemName: [complaint?.workItemName || ''],
       moveToWorkList: [complaint?.moveToWorkList ?? false],
       complaint: [complaint?.complaint || '', Validators.required],
       actionRemarks: [complaint?.actionRemarks || '']
@@ -87,7 +132,6 @@ export class Step2ComplaintsComponent implements OnInit, OnDestroy, OnChanges {
   openAddComplaint(): void {
     if (this.isReadOnly) return;
     this.initComplaintForm();
-    this.localWorkItemOptions = [];
     this.editingComplaintIndex = null;
     this.showFormPanel = true;
     this.cdr.markForCheck();
@@ -102,25 +146,8 @@ export class Step2ComplaintsComponent implements OnInit, OnDestroy, OnChanges {
     const val = row.value;
     this.initComplaintForm(val);
 
-    const workGroupId = val.workGroupId;
-    if (workGroupId) {
-      this.facade.getItemsByWorkGroup(workGroupId).subscribe({
-        next: (options) => {
-          this.localWorkItemOptions = options;
-          this.showFormPanel = true;
-          this.cdr.markForCheck();
-        },
-        error: () => {
-          this.localWorkItemOptions = [];
-          this.showFormPanel = true;
-          this.cdr.markForCheck();
-        }
-      });
-    } else {
-      this.localWorkItemOptions = [];
-      this.showFormPanel = true;
-      this.cdr.markForCheck();
-    }
+    this.showFormPanel = true;
+    this.cdr.markForCheck();
   }
 
   closeFormPanel(): void {
@@ -141,7 +168,6 @@ export class Step2ComplaintsComponent implements OnInit, OnDestroy, OnChanges {
       const row = this.formArray.at(this.editingComplaintIndex);
       if (row) {
         row.patchValue(val);
-        this.rowWorkItemOptions[this.editingComplaintIndex] = [...this.localWorkItemOptions];
       }
     } else {
       const newIndex = this.formArray.length;
@@ -150,13 +176,14 @@ export class Step2ComplaintsComponent implements OnInit, OnDestroy, OnChanges {
         lineNo: [newIndex + 1],
         complaintDate: [val.complaintDate, Validators.required],
         workGroupId: [val.workGroupId, Validators.required],
+        workGroupName: [val.workGroupName || ''],
         workItemId: [val.workItemId],
+        workItemName: [val.workItemName || ''],
         moveToWorkList: [val.moveToWorkList ?? false],
         complaint: [val.complaint, Validators.required],
         actionRemarks: [val.actionRemarks || '']
       });
       this.formArray.push(group);
-      this.rowWorkItemOptions[newIndex] = [...this.localWorkItemOptions];
     }
 
     this.formArray.markAsDirty();
@@ -168,42 +195,22 @@ export class Step2ComplaintsComponent implements OnInit, OnDestroy, OnChanges {
     this.cdr.markForCheck();
   }
 
-  onLocalWorkGroupChange(): void {
-    const workGroupId = this.complaintForm.get('workGroupId')?.value;
-    this.complaintForm.get('workItemId')?.setValue(null);
-    this.localWorkItemOptions = [];
-
-    if (!workGroupId) {
-      this.cdr.markForCheck();
-      return;
+  onLocalWorkGroupChange(option: any): void {
+    const workItemIdControl = this.complaintForm.get('workItemId');
+    workItemIdControl?.setValue(null);
+    this.complaintForm.get('workItemName')?.setValue('');
+    this.complaintForm.get('workGroupName')?.setValue(option ? option.label : '');
+    
+    if (option && option.value) {
+      workItemIdControl?.enable();
+    } else {
+      workItemIdControl?.disable();
     }
-
-    this.facade.getItemsByWorkGroup(workGroupId).subscribe({
-      next: (options) => {
-        this.localWorkItemOptions = options;
-        this.cdr.markForCheck();
-      },
-      error: () => {
-        this.localWorkItemOptions = [];
-        this.cdr.markForCheck();
-      }
-    });
+    
+    this.cdr.markForCheck();
   }
 
-  onLocalWorkItemFilter(event: any): void {
-    const search = event?.filter || '';
-    const workGroupId = this.complaintForm.get('workGroupId')?.value;
-    if (!workGroupId) return;
-
-    this.facade.getItemsByWorkGroup(workGroupId, search).subscribe({
-      next: (options) => {
-        this.localWorkItemOptions = options;
-        this.cdr.markForCheck();
-      }
-    });
-  }
-
-  onLocalWorkItemChange(): void {
+  onLocalWorkItemChange(option: any): void {
     const workItemId = this.complaintForm.get('workItemId')?.value;
     if (!workItemId) return;
 
@@ -217,50 +224,24 @@ export class Step2ComplaintsComponent implements OnInit, OnDestroy, OnChanges {
     if (isDuplicate) {
       this.utilityService.showWarn(this.t('errorMessages.duplicateWorkItem', 'This work item is already selected.'));
       this.complaintForm.get('workItemId')?.setValue(null);
+      this.complaintForm.get('workItemName')?.setValue('');
       this.cdr.markForCheck();
+    } else {
+      this.complaintForm.get('workItemName')?.setValue(option ? option.label : '');
     }
   }
 
-  loadInitialWorkItems(): void {
-    if (this.formArray && this.formArray.controls) {
-      this.formArray.controls.forEach((ctrl, index) => {
-        const workGroupId = ctrl.get('workGroupId')?.value;
-        if (workGroupId) {
-          this.loadWorkItemsForRow(index, workGroupId);
-        }
-      });
-    }
-  }
-
-  loadWorkItemsForRow(index: number, workGroupId: string, search: string = ''): void {
-    if (!workGroupId) {
-      this.rowWorkItemOptions[index] = [];
-      this.cdr.markForCheck();
-      return;
-    }
-    this.facade.getItemsByWorkGroup(workGroupId, search).subscribe({
-      next: (options) => {
-        this.rowWorkItemOptions[index] = options;
-        this.cdr.markForCheck();
-      },
-      error: () => {
-        this.rowWorkItemOptions[index] = [];
-        this.cdr.markForCheck();
-      }
-    });
-  }
-
-  getWorkGroupName(workGroupId: string): string {
+  getWorkGroupName(workGroupId: string, workGroupName: string): string {
+    if (workGroupName) return workGroupName;
     if (!workGroupId) return '—';
     const opt = this.workGroupOptions.find(o => String(o.value) === String(workGroupId));
     return opt ? opt.label : workGroupId;
   }
 
-  getWorkItemName(index: number, workItemId: string): string {
+  getWorkItemName(workItemId: string, workItemName: string): string {
+    if (workItemName) return workItemName;
     if (!workItemId) return '—';
-    const options = this.rowWorkItemOptions[index] || [];
-    const opt = options.find(o => String(o.value) === String(workItemId));
-    return opt ? opt.label : workItemId;
+    return workItemId;
   }
 }
 
