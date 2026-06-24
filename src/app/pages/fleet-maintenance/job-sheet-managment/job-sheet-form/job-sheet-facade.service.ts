@@ -106,7 +106,13 @@ export class JobSheetFacadeService {
   }
 
   getSupervisors(companyId?: string): Observable<DropdownOption[]> {
-    return this.jobSheetService.searchEmployeesByRole('Hub Supervisor', companyId).pipe(
+    return this.jobSheetService.getProcessLevel('Fleet-Maintenance-Supervisor-Role').pipe(
+      map(res => {
+        const processLevelData = res?.data?.data || [];
+        return processLevelData[0]?.parameterValue;
+      }),
+      catchError(() => of('Hub Supervisor')),
+      switchMap(roleName => this.jobSheetService.searchEmployeesByRole(roleName, companyId)),
       map(res => {
         const data = res?.data?.data || [];
         return data.map((item: any) => ({
@@ -120,7 +126,13 @@ export class JobSheetFacadeService {
   }
 
   getTyreSupervisors(companyId?: string): Observable<DropdownOption[]> {
-    return this.jobSheetService.searchEmployeesByRole('Tyre Supervisor', companyId).pipe(
+    return this.jobSheetService.getProcessLevel('Tyre-Supervisor-Role').pipe(
+      map(res => {
+        const processLevelData = res?.data?.data || [];
+        return processLevelData[0]?.parameterValue;
+      }),
+      catchError(() => of('Tyre Supervisor')),
+      switchMap(roleName => this.jobSheetService.searchEmployeesByRole(roleName, companyId)),
       map(res => {
         const data = res?.data?.data || [];
         return data.map((item: any) => ({

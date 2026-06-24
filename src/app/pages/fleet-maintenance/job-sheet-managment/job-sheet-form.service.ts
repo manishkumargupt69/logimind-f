@@ -20,7 +20,9 @@ import {
   ITEM_SUB_GROUP_ENDPOINTS,
   ON_HAND_INVENTORY_ENDPOINTS,
   MASTER_MECHANIC,
-  VEHICLE_DAILY_KILOMETER_ENDPOINTS
+  VEHICLE_DAILY_KILOMETER_ENDPOINTS,
+  PROCESS_LEVEL_ENDPOINTS,
+  // USER_ENDPOINTS
 } from '@/apiEndPoint';
 import { environment } from 'src/environment/environment';
 import type { JobSheetPayload, JobSheetStep1LookupConfig } from './job-sheet-form/job-sheet.interfaces';
@@ -86,6 +88,19 @@ export class JobSheetFormService {
         placeholder: 'Search supervisor...'
       }
     };
+  }
+
+  getProcessLevel(parameterName: string): Observable<any> {
+    const payload = {
+      page: 1,
+      limit: 1,
+      sortBy: 'createdAt',
+      sortOrder: 'desc',
+      filters: {
+        parameterName: parameterName
+      }
+    };
+    return this.apiClient.post<any>(PROCESS_LEVEL_ENDPOINTS.GET_ALL, payload);
   }
 
   // ── Job Sheet CRUD ─────────────────────────────────────────────────────────
