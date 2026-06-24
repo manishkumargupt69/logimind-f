@@ -85,7 +85,7 @@
       </tr>
     </ng-template>
 
-    <ng-template pTemplate="body" let-segment>
+    <ng-template pTemplate="body" let-segment let-rowIndex="rowIndex">
       <tr>
         <td>{{ segment.sequence || '-' }}</td>
         <td>{{ segment.location || getRouteSegmentName(segment) }}</td>
@@ -121,6 +121,8 @@
               [label]="t('buttons.departure', 'Departure')"
               [disabled]="!isSegmentActionEnabled(segment, 'DEPARTURE')"
               [pTooltip]="!segment.vehicleArrivedAt ? (t('errorMessages.arriveRequiredFirst', 'Arrive required first')) : ''"
+              [style.visibility]="rowIndex < routeSegments.length - 1 ? 'visible' : 'hidden'"
+              [style.pointerEvents]="rowIndex < routeSegments.length - 1 ? 'auto' : 'none'"
               (onClick)="openTripExecutionActionDialog(segment, 'DEPARTURE')">
             </p-button>
           </div>

@@ -17,7 +17,7 @@
               [supervisorOptions]="supervisorOptions" [tyreSupervisorOptions]="tyreSupervisorOptions"
               [storeOptions]="storeOptions" [vehicleInfo]="store.vehicleInfo" [driverInfo]="store.driverInfo"
               [lastKm]="store.lastKm" [kmRun]="kmRun" [minExpectedCompletionDate]="store.minExpectedCompletionDate"
-              [isReadOnly]="isReadOnly" (locationChange)="onLocationChange($event)"
+              [isReadOnly]="isReadOnly" (locationChange)="onLocationChange($event)" (locationFilter)="onLocationFilter($event)"
               (vehicleSelect)="onVehicleSelect($event)" (vehicleFilter)="onVehicleFilter($event)"
               (workshopFilter)="onWorkshopFilter($event)" (vehicleInDateSelect)="onVehicleInDateSelect($event)"
               (storeFilter)="onStoreFilter($event)" (storeChange)="onStoreChange($event)">
