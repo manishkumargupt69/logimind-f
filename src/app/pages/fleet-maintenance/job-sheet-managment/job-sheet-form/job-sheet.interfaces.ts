@@ -182,6 +182,7 @@ export interface DropdownOption {
   value: string;
   data?: any;
   name?: string;
+  companyId?: string | null;
 }
 
 export interface JobSheetLookupFieldConfig {
