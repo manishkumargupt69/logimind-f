@@ -24,6 +24,11 @@ export const FLEET_MAINTENANCE_ROUTES: Routes = [
                 path: 'vehicle-daily-km',
                 data: { breadcrumb: 'Vehicle Daily Km' },
                 loadComponent: () => import('./vehicle-daily-kilometer/vehicle-daily-kilometer.component').then(m => m.VehicleDailyKilometerComponent)
+            },
+            {
+                path: 'vehicle-status-log',
+                data: { breadcrumb: 'Vehicle Status Log' },
+                loadComponent: () => import('./vehicle-status-log/vehicle-status-log.component').then(m => m.VehicleStatusLogComponent)
             }
         ]
     }

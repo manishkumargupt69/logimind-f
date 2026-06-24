@@ -625,6 +625,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
     "label": {
         "associatedBranch": "Associated Branch",
         "vehicleDailyKilometer": "Vehicle Daily Kilometer",
+        "vehicleStatusLog": "Vehicle Status Log",
         "teamPassword": "Team Password",
         "historyFor": "History for",
         "noHistoryFound": "No history found",
