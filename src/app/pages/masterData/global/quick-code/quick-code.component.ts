@@ -223,39 +223,24 @@ export class QuickCodeComponent implements OnDestroy {
     });
   }
 
-  confirmDelete(items: any[] | any | string) {
-    const idArray = Array.isArray(items)
-      ? items.map((item: any) => item?.id ?? item).filter(Boolean)
-      : typeof items === 'string'
-        ? [items]
-        : items?.id
-          ? [items.id]
-          : [];
+  confirmDelete(ids: string[] | string | string) {
+    const idArray = Array.isArray(ids) ? ids : [ids];
 
-    if (!idArray.length) {
-      this.utilityService.showWarn(
-        this.t('errorMessages.selectRowToDelete', 'Please select at least one row to delete.')
-      );
+    if (idArray.length === 0) {
+      this.utilityService.showWarn('Please select at least one row to delete.');
       return;
     }
-
     this.confirmationService.confirm({
-      message: this.t('dialogs.deleteConfirmationMessage', 'Are you sure you want to delete this quick code?'),
-      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
+      message: `Are you sure you want to delete ${idArray.length} item(s)?`,
+      header: 'Delete Confirmation',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.globalService.deleteQuickCode(idArray).subscribe({
-          next: (res: any) => {
-            this.utilityService.showSuccess(
-              res?.data?.message || res?.message
-            );
+          next: () => {
             this.getData(this.lastPayload);
-          },
-          error: (err) => {
-            this.utilityService.showError(err.error.message);
           }
         });
-      },
+      }
     });
   }
 

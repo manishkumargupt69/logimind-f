@@ -11021,17 +11021,19 @@ export class MasterFieldConfigService {
                 linkedField: 'capacity',
                 config: {
                   type: 'number',
+                  step: 'any',
                   editable: true,
                   validations: {
                     required: true,
                     min: 0,
+                    pattern: '^\\d*(\\.\\d+)?$'
                   },
                   errorMessages: {
                     required: 'Capacity is required',
                     min: 'Capacity cannot be negative',
                   }
                 },
-                placeholder: 'e.g. 10'
+                placeholder: 'eg- 12.5'
               },
               {
                 name: 'tareWeightTon',
@@ -11040,14 +11042,17 @@ export class MasterFieldConfigService {
                 placeholder: 'e.g. 5',
                 config: {
                   type: 'number',
+                  step: 'any',
                   editable: true,
                   validations: {
                     required: true,
                     min: 0,
+                    pattern: '^\\d*(\\.\\d+)?$'
                   },
                   errorMessages: {
                     required: 'Tare weight is required',
                     min: 'Tare weight cannot be negative',
+                    pattern: 'Tare weight must be a valid number'
                   }
                 }
               },
@@ -11058,14 +11063,17 @@ export class MasterFieldConfigService {
                 placeholder: 'e.g. 15',
                 config: {
                   type: 'number',
+                  step: 'any',
                   editable: true,
                   validations: {
                     required: true,
                     min: 0,
+                    pattern: '^\\d*(\\.\\d+)?$'
                   },
                   errorMessages: {
                     required: 'Goods weight allowed is required',
                     min: 'Goods weight allowed cannot be negative',
+                    pattern: 'Goods weight allowed must be a valid number'
                   }
                 }
               },
@@ -11077,13 +11085,16 @@ export class MasterFieldConfigService {
                 config: {
                   type: 'number',
                   editable: false,
+                  step: 'any',
                   validations: {
                     min: 0,
-                    required: true
+                    required: true,
+                    pattern: '^\\d*(\\.\\d+)?$'
                   },
                   errorMessages: {
                     required: 'Gross weight allowed is required',
                     min: 'Gross weight allowed cannot be negative',
+                    pattern: 'Gross weight allowed must be a valid number'
                   }
                 }
               },
@@ -11094,12 +11105,15 @@ export class MasterFieldConfigService {
                 placeholder: 'e.g. 6000',
                 config: {
                   type: 'number',
+                  step: 'any',
                   editable: true,
                   validations: {
                     min: 0,
+                    pattern: '^\\d*(\\.\\d+)?$'
                   },
                   errorMessages: {
                     min: 'Dimensions cannot be negative',
+                    pattern: 'Dimensions must be a valid number'
                   }
                 }
               },
@@ -11124,11 +11138,14 @@ export class MasterFieldConfigService {
                 name: 'ledgerAccountNumber',
                 label: 'label.ledgerAccountNumber',
                 colClass: 'col-span-3',
+                syncKey: 'VehicleNumber',
                 config: {
                   type: 'text',
-                  editable: true
+                  editable: true,
+                  validations: { required: true },
+                  errorMessages: { required: 'Ledger account number is required' }
                 },
-                specialCase: 'numbers-only',
+                specialCase: '',
                 placeholder: 'e.g. 123456789'
               },
               {
