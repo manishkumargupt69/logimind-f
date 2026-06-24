@@ -130,8 +130,13 @@ export const appRoutes: Routes = [
             },
             {
                 path: 'upload',
-                data: { breadcrumb: 'Upload'},
+                data: { breadcrumb: 'Upload' },
                 loadChildren: () => import('@/pages/upload/upload.routes').then((m) => m.UPLOAD_ROUTES)
+            },
+            {
+                path: 'actionable',
+                data: { breadcrumb: 'My Actionable' },
+                loadChildren: () => import('@/pages/myActionable/actionable.routes').then(m => m.ACTIONABLE_ROUTES)
             }
         ]
     },

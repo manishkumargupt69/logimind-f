@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiClientService } from '@/core/api/api-client.service';
-import { ACTIVITY_MASTER_ENDPOINTS, CITY_ENDPOINTS, COUNTRY_ENDPOINTS, INSTRUCTION_ENDPOINTS, SERVICE_NETWORK_ENDPOINTS, SHIP_POINT_ENDPOINTS, STATE_ENDPOINTS, TRANSPORT_ROUTE_ENDPOINTS } from '@/apiEndPoint';
+import { ACTIVITY_MASTER_ENDPOINTS, CITY_ENDPOINTS, COUNTRY_ENDPOINTS, INSTRUCTION_ENDPOINTS, PROCESS_MASTER_ENDPOINTS, SERVICE_NETWORK_ENDPOINTS, SHIP_POINT_ENDPOINTS, STATE_ENDPOINTS, TRANSPORT_ROUTE_ENDPOINTS } from '@/apiEndPoint';
 
 @Injectable({
   providedIn: 'root'
@@ -74,5 +74,13 @@ export class OperationService {
 
   deleteActivity(ids: string[]): Observable<any> {
     return this.apiClient.delete(ACTIVITY_MASTER_ENDPOINTS.DELETE, 'api', { body: { ids } });
+  }
+
+  getProcess(payload: any): Observable<any> {
+    return this.apiClient.post(`${PROCESS_MASTER_ENDPOINTS.GET_ALL}`, payload);
+  }
+
+  deleteProcess(ids: string[]): Observable<{ status: string; data: any }> {
+    return this.apiClient.delete(PROCESS_MASTER_ENDPOINTS.DELETE, 'api', { body: { ids } });
   }
 }
