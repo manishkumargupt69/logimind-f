@@ -36,6 +36,7 @@ export class Step1BasicInfoComponent {
   @Input() minExpectedCompletionDate: Date | null = null;
   @Input() isReadOnly = false;
 
+  @Output() locationFilter = new EventEmitter<any>();
   @Output() locationChange = new EventEmitter<any>();
   @Output() vehicleSelect = new EventEmitter<any>();
   @Output() vehicleFilter = new EventEmitter<any>();
