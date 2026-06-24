@@ -210,14 +210,14 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     const workItemId = item?.workItemId;
     const sched = workItemId ? this.store.findScheduleDetail(workItemId) : null;
 
-    const everyRunKm = item?.everyRunKm !== undefined && item?.everyRunKm !== null 
-      ? item.everyRunKm 
+    const everyRunKm = item?.everyRunKm !== undefined && item?.everyRunKm !== null
+      ? item.everyRunKm
       : (sched?.everyRunKm || null);
-    const periodDays = item?.periodDays !== undefined && item?.periodDays !== null 
-      ? item.periodDays 
+    const periodDays = item?.periodDays !== undefined && item?.periodDays !== null
+      ? item.periodDays
       : (sched?.periodDays || null);
-    const mandatory = item?.mandatory !== undefined && item?.mandatory !== null 
-      ? item.mandatory 
+    const mandatory = item?.mandatory !== undefined && item?.mandatory !== null
+      ? item.mandatory
       : (sched?.mandatory || false);
 
     // Baseline details
@@ -987,6 +987,27 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     if (locId) this.loadStores(locId);
   }
 
+  onLocationFilter(e: any): void {
+    const query = e.filter !== undefined ? e.filter : e.query;
+    this.facade.searchLocations(query).subscribe({
+      next: (res) => {
+        this.locationOptions = res;
+        const currentLocId = this.jobSheetForm.get('basic_info.locationId')?.value;
+        if (currentLocId) {
+          const currentLocIdStr = typeof currentLocId === 'object' ? currentLocId.value : currentLocId;
+          const exists = this.locationOptions.some(opt => opt.value === currentLocIdStr);
+          if (!exists) {
+            const initialVal = this.store.initialValue();
+            const matchedLoc = initialVal?.location;
+            const label = matchedLoc?.nameCode || matchedLoc?.name || initialVal?.locationName || 'Selected Location';
+            this.locationOptions = [{ label, value: currentLocIdStr }, ...this.locationOptions];
+          }
+        }
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
   onVehicleFilter(e: any): void {
     const query = e.filter !== undefined ? e.filter : e.query;
     this.facade.searchVehicles(query).subscribe({
@@ -1216,6 +1237,14 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         const initialStore = detail.store || firstMatStore || null;
         this.storeOptions = [{ label: initialStore?.storeName || 'Selected Store', value: resolvedStoreId }];
       }
+    } else {
+      if (resolvedLocationId) {
+        const exists = this.locationOptions.some(opt => opt.value === resolvedLocationId);
+        if (!exists) {
+          const label = detail.location?.nameCode || detail.location?.name || detail.locationName || 'Selected Location';
+          this.locationOptions = [{ label, value: resolvedLocationId }, ...this.locationOptions];
+        }
+      }
     }
 
     this.jobSheetForm.patchValue({
@@ -1398,6 +1427,18 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         this.supervisorOptions = lookups.supervisors;
         this.tyreSupervisorOptions = lookups.tyreSupervisors;
         this.workItemOptions = lookups.workItems;
+
+        const currentLocId = this.jobSheetForm.get('basic_info.locationId')?.value;
+        if (currentLocId) {
+          const currentLocIdStr = typeof currentLocId === 'object' ? currentLocId.value : currentLocId;
+          const exists = this.locationOptions.some(opt => opt.value === currentLocIdStr);
+          if (!exists) {
+            const initialVal = this.store.initialValue();
+            const matchedLoc = initialVal?.location;
+            const label = matchedLoc?.nameCode || matchedLoc?.name || initialVal?.locationName || 'Selected Location';
+            this.locationOptions = [{ label, value: currentLocIdStr }, ...this.locationOptions];
+          }
+        }
 
         const currentVehicleId = this.jobSheetForm.get('basic_info.vehicleId')?.value;
         if (currentVehicleId) {

@@ -65,6 +65,44 @@ export class JobSheetFacadeService {
     return [];
   }
 
+  searchLocations(query?: string): Observable<DropdownOption[]> {
+    const filters: any = {};
+    if (query) {
+      filters.nameCode = { contains: query };
+    }
+    return this.jobSheetService.searchLocations({
+      page: 1,
+      limit: 100,
+      sortBy: 'createdAt',
+      sortOrder: 'desc',
+      filters,
+      include: {
+        branchStatus: {
+          select: { codeValue: true }
+        },
+        branchTypes: {
+          include: {
+            type: { select: { codeValue: true } }
+          }
+        },
+        postalCode: { select: { code: true } },
+        state: { select: { nameCode: true } },
+        city: { select: { name: true } },
+        branchManager: { select: { nameCode: true } },
+        zone: { select: { nameCode: true } }
+      }
+    }).pipe(
+      map(res => {
+        const data = res?.data?.data || [];
+        return data.map((item: any) => ({
+          label: item.nameCode || item.branchName || item.name || 'Unknown Location',
+          value: item.id
+        }));
+      }),
+      catchError(() => of([]))
+    );
+  }
+
   loadAllLookups(): Observable<{
     locations: DropdownOption[];
     jobSheetTypes: DropdownOption[];
@@ -73,7 +111,7 @@ export class JobSheetFacadeService {
     tyreSupervisors: DropdownOption[];
     workItems: DropdownOption[];
   }> {
-    const locations = this.loadLocalLocations();
+    const locations$ = this.searchLocations();
 
     const jobSheetTypes$ = this.jobSheetService.getJobSheetTypes().pipe(
       map(res => {
@@ -136,17 +174,13 @@ export class JobSheetFacadeService {
     );
 
     return forkJoin({
+      locations: locations$,
       jobSheetTypes: jobSheetTypes$,
       vehicles: vehicles$,
       supervisors: supervisors$,
       tyreSupervisors: tyreSupervisors$,
       workItems: workItems$
-    }).pipe(
-      map(results => ({
-        ...results,
-        locations
-      }))
-    );
+    });
   }
 
   getMechanicWorkGroups(): Observable<DropdownOption[]> {

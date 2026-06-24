@@ -50,7 +50,7 @@ export class JobSheetFormService {
         payload: {
           sortBy: 'codeValue',
           sortOrder: 'asc',
-          filters: { codeType: 'jobSheetType' }
+          filters: { codeType: 'JobSheetType' }
         },
         optionLabel: 'codeValue',
         optionValue: 'codeValue',
@@ -330,7 +330,7 @@ export class JobSheetFormService {
     return this.apiClient.post<any>(QUICK_CODE_ENDPOINTS.GET_ALL, {
       sortBy: 'codeValue',
       sortOrder: 'asc',
-      filters: { codeType: 'jobSheetType' }
+      filters: { codeType: 'JobSheetType' }
     });
   }
 
@@ -440,6 +440,10 @@ export class JobSheetFormService {
 
   verifyOrm(ormId: string): Observable<any> {
     return this.apiClient.put<any>(`${ORM_FLEET_MAINTENANCE.VERIFY}/${ormId}`, {});
+  }
+
+  searchLocations(payload: any): Observable<any> {
+    return this.apiClient.post<any>(LOCATION_ENDPOINTS.GET_ALL, payload);
   }
 
   // ── Material Requirements Lookups ──────────────────────────────────────────

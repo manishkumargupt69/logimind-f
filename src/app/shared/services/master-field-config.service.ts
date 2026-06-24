@@ -19272,7 +19272,9 @@ export class MasterFieldConfigService {
                               id: true,
                               nameCode: true,
                               itemId: true,
-                              workSubGroupId: true
+                              workSubGroupId: true,
+                              workSubGroup: true,
+                              item: true,
                             }
                           },
                           optionLabel: 'nameCode',
