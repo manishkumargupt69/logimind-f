@@ -1902,6 +1902,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     const statusInclude = options?.statusInclude ?? (this.fromPage === 'CN' ? 'gcStatus' : 'brStatus');
     if (statusInclude === 'gcStatus') {
       payload.include.gcStatus = { select: { codeValue: true } };
+      payload.include.gcType= { select: { codeValue: true, id: true } };
     } else {
       payload.include.brStatus = { select: { codeValue: true } };
     }
