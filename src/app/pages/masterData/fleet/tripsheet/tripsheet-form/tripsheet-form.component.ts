@@ -13,12 +13,12 @@ import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
 import { CommonFunctionService } from 'src/app/shared/services/common-function.service';
 import { CheckboxModule } from 'primeng/checkbox';
-import { NetworkService } from '@/pages/master/network/network.service';
 import { primeNgModules } from '@/importPrimeNg';
 import { DRIVER_MASTER_ENDPOINTS, QUICK_CODE_ENDPOINTS, LOCATION_ENDPOINTS, VEHICLE_ENDPOINTS } from '@/apiEndPoint';
 import { FleetService } from '@/pages/masterData/fleet/fleet.service';
 import { GlobalService } from '@/pages/masterData/global/global.service';
 import { TripsheetService } from '../tripsheet.service';
+import { AdminService } from '@/pages/masterData/admin/admin.service';
 
 @Component({
   selector: 'app-tripsheet-form',
@@ -58,7 +58,7 @@ export class TripsheetFormComponent {
     private commonFunctionService: CommonFunctionService,
     private fleetService: FleetService,
     private quickService: GlobalService,
-    private networkService: NetworkService,
+    private adminService: AdminService,
     private tripsheetService: TripsheetService
   ) { }
 
@@ -188,7 +188,7 @@ export class TripsheetFormComponent {
   }
 
   loadLocationOptions() {
-    this.networkService.getLocation({
+    this.adminService.getLocation({
       sortBy: 'nameCode',
       sortOrder: 'asc'
     }).subscribe((res: any) => {

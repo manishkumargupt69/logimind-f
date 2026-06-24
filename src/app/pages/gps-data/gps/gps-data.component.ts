@@ -10,7 +10,7 @@ import { MasterService } from '@/pages/master/master.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { Subject, takeUntil } from 'rxjs';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
-import { GeoServiceService } from '@/pages/master/geo-location/geo-service.service';
+import { GpsService } from '../gps.service';
 
 @Component({
   selector: 'app-gps-data',
@@ -24,7 +24,7 @@ export class GpsDataComponent {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
-  private itemService = inject(GeoServiceService);
+  private gpsService = inject(GpsService);
   private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
   private masterService = inject(MasterService);
@@ -58,7 +58,7 @@ export class GpsDataComponent {
   };
   exportFn = (payload: any) => {
     const finalPayload = this.buildPayload(payload);
-    return this.itemService.getGPS(finalPayload);
+    return this.gpsService.getGPS(finalPayload);
   };
 
   buildPayload(extra = {}) {
@@ -104,14 +104,14 @@ export class GpsDataComponent {
   }
 
   getData(payload: any) {
-    this.itemService.getGPS(this.buildPayload()).subscribe(response => {
+    this.gpsService.getGPS(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
   }
 
   viewData(row: any) {
-    this.itemService.getGPS(this.buildPayload()).subscribe(response => {
+    this.gpsService.getGPS(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });

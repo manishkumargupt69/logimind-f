@@ -71,7 +71,6 @@ export class JobSheetFacadeService {
     vehicles: VehicleDropdowType[];
     supervisors: DropdownOption[];
     tyreSupervisors: DropdownOption[];
-    workGroups: DropdownOption[];
     workItems: DropdownOption[];
   }> {
     const locations = this.loadLocalLocations();
@@ -123,17 +122,6 @@ export class JobSheetFacadeService {
       catchError(() => of([]))
     );
 
-    const workGroups$ = this.jobSheetService.getMechanicWorkGroups().pipe(
-      map(res => {
-        const data = res?.data?.data || [];
-        return data.map((item: any) => ({
-          label: item.itemWorkSubGroup?.codeValue || item.codeValue,
-          value: item.id
-        }));
-      }),
-      catchError(() => of([]))
-    );
-
     // Load maintenance items for the manual PM row's workItemId dropdown
     const workItems$ = this.jobSheetService.getMaintenanceItems().pipe(
       map(res => {
@@ -152,13 +140,25 @@ export class JobSheetFacadeService {
       vehicles: vehicles$,
       supervisors: supervisors$,
       tyreSupervisors: tyreSupervisors$,
-      workGroups: workGroups$,
       workItems: workItems$
     }).pipe(
       map(results => ({
         ...results,
         locations
       }))
+    );
+  }
+
+  getMechanicWorkGroups(): Observable<DropdownOption[]> {
+    return this.jobSheetService.getMechanicWorkGroups().pipe(
+      map(res => {
+        const data = res?.data?.data || [];
+        return data.map((item: any) => ({
+          label: item.itemWorkSubGroup?.codeValue || item.codeValue,
+          value: item.id
+        }));
+      }),
+      catchError(() => of([]))
     );
   }
 
@@ -257,108 +257,21 @@ export class JobSheetFacadeService {
 
   /**
    * Load preventive schedule items for a vehicle model ID.
-   * Computes which items are due based on:
-   * - kmRun >= everyRunKm (km-based due)
-   * - daysSinceLastMaint >= periodDays (date-based due, using lastActualCompletionDate)
-   * Returns a list of PreventiveMaintenanceItem pre-populated from the schedule.
    */
-  getPreventiveScheduleForVehicle(
-    modelId: string,
-    vehicleNumber: string,
-    kmRun: number,
-    registrationDate?: string | null
-  ): Observable<PreventiveMaintenanceItem[]> {
-    const schedule$ = this.jobSheetService.getPreventiveScheduleByModelId(modelId).pipe(
+  getPreventiveScheduleForVehicle(modelId: string): Observable<any[]> {
+    return this.jobSheetService.getPreventiveScheduleByModelId(modelId).pipe(
       map(res => res?.data?.data || []),
       catchError(() => of([]))
     );
+  }
 
-    const lastJobSheet$ = vehicleNumber
-      ? this.jobSheetService.getLastClosedJobSheetByVehicle(vehicleNumber).pipe(
-        map(res => (res?.data?.data || [])[0] || null),
-        catchError(() => of(null))
-      )
-      : of(null);
-
-    return forkJoin({ schedules: schedule$, lastJobSheet: lastJobSheet$ }).pipe(
-      map(({ schedules, lastJobSheet }) => {
-        const lastActualDate: Date | null = lastJobSheet?.actualCompletionDate
-          ? new Date(lastJobSheet.actualCompletionDate)
-          : null;
-        const lastKmRun: number = lastJobSheet?.kmRun ?? 0;
-        const today = new Date();
-
-        const items: PreventiveMaintenanceItem[] = [];
-        let lineNo = 1;
-
-        const referenceDate = lastActualDate || (registrationDate ? new Date(registrationDate) : null);
-
-        for (const schedule of schedules) {
-          const details: any[] = schedule.details || [];
-          for (const detail of details) {
-            const everyRunKm: number = detail.everyRunKm || 0;
-            const periodDays: number = detail.periodDays || 0;
-
-            // KM-based due check
-            const kmDue = everyRunKm > 0 && kmRun >= everyRunKm;
-            const overdueKm = everyRunKm > 0 ? Math.max(0, kmRun - everyRunKm) : 0;
-            const dueKm = everyRunKm > 0 ? lastKmRun + everyRunKm : null;
-
-            // Date-based due check
-            let daysDue = false;
-            let overdueDays = 0;
-            let dueDate: string | null = null;
-            let daysSinceLastMaint = 0;
-
-            if (referenceDate && periodDays > 0) {
-              daysSinceLastMaint = Math.floor(
-                (today.getTime() - referenceDate.getTime()) / (1000 * 60 * 60 * 24)
-              );
-              daysDue = daysSinceLastMaint >= periodDays;
-              overdueDays = Math.max(0, daysSinceLastMaint - periodDays);
-              const dueDateObj = new Date(referenceDate);
-              dueDateObj.setDate(dueDateObj.getDate() + periodDays);
-              dueDate = dueDateObj.toISOString();
-            } else if (!referenceDate && periodDays > 0) {
-              // No previous job sheet — treat as due
-              daysDue = true;
-            }
-
-            const isDue = kmDue || daysDue;
-
-            // workGroup is the sub-group (job group)
-            const workGroupId = detail.workGroup?.id || null;
-            const workGroupName = detail.workGroup?.itemWorkSubGroup?.codeValue || '';
-            // workItem is the job item
-            const workItemId = detail.workItem?.id || null;
-            const workItemName = detail.workItem?.nameCode || detail.workItem?.itemName || '';
-
-            items.push({
-              lineNo: lineNo++,
-              selected: isDue,
-              additional: false,
-              scheduleDetailId: detail.id || null,
-              workGroupId,
-              workItemId,
-              lastJobDate: referenceDate ? referenceDate.toISOString() : null,
-              lastJobKmRun: lastKmRun || null,
-              dueKm,
-              dueDate,
-              overdueKm: overdueKm || null,
-              overdueDays: overdueDays || null,
-              remarks: '',
-              // display-only
-              workGroupName,
-              workItemName,
-              everyRunKm: detail.everyRunKm,
-              periodDays: detail.periodDays,
-              mandatory: detail.mandatory
-            });
-          }
-        }
-
-        return items;
-      })
+  /**
+   * Fetch previous work done (workItem entries) for a specific vehicle and work item.
+   */
+  getPreviousWorkDone(workItemId: string, vehicleNumber: string, limit = 1): Observable<any[]> {
+    return this.jobSheetService.getPreviousWorkDone(workItemId, vehicleNumber, limit).pipe(
+      map(res => res?.data?.data || []),
+      catchError(() => of([]))
     );
   }
 
@@ -578,6 +491,7 @@ export class JobSheetFacadeService {
       issuedQty: mat.issuedQty,
       pendingQty: mat.pendingQty,
       approvedQty: mat.approvedQty,
+      consumedQty: mat.consumedQty,
       remarks: mat.remarks || '',
       make: mat.make || ''
     }));

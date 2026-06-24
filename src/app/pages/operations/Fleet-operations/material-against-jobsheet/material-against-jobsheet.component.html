@@ -1,0 +1,179 @@
+<div class="card w-full mt-1.5 p-4">
+  <p-tabView [(activeIndex)]="activeTabIndex" (onChange)="onTabChange($event)">
+
+    <!-- Material Pending Tab -->
+    <p-tabPanel [header]="t('tabs.materialPending', 'Material Pending')">
+      <app-master-list [tableKey]="'MATERIAL-AGAINST-JS'" [rowData]="pendingRowData" [defaultColDef]="defaultColDef"
+        [gridOptions]="gridOptions" [totalItems]="pendingTotalItems" [page]="pendingLastPayload.page"
+        [limit]="pendingLastPayload.limit" (add)="addData()" (edit)="editData($event)" (delete)="confirmDelete($event)"
+        (view)="viewData($event)" [showActionToolbar]="true" [showGlobalSearch]="true" [showExportButtons]="true"
+        [showPagination]="true" [exportFn]="pendingExportFn" (payloadChange)="onPendingTablePayload($event)"
+        [showAdd]="false" [showEdit]="false" [showDelete]="false" [showView]="false" [moduleName]="moduleName"
+        [componentName]="componentName" (selectionChange)="onPendingSelectionChange($event)" [button1Show]="true"
+        [button1Label]="t('buttons.issueMaterial', 'Issue Material')" button1Icon="pi pi-check"
+        [button1Enable]="pendingLastSelectedRows.length === 1" (button1Function)="onIssueMaterial($event)">
+      </app-master-list>
+    </p-tabPanel>
+
+    <!-- Material Complete Tab -->
+    <p-tabPanel [header]="t('tabs.materialComplete', 'Material Complete')">
+      <app-master-list [tableKey]="'MATERIAL-AGAINST-JS'" [rowData]="completeRowData" [defaultColDef]="defaultColDef"
+        [gridOptions]="gridOptions" [totalItems]="completeTotalItems" [page]="completeLastPayload.page"
+        [limit]="completeLastPayload.limit" (delete)="confirmDelete($event)" (view)="viewData($event)"
+        [showActionToolbar]="true" [showGlobalSearch]="true" [showExportButtons]="true" [showPagination]="true"
+        [exportFn]="completeExportFn" (payloadChange)="onCompleteTablePayload($event)" [showAdd]="false"
+        [showEdit]="false" [showDelete]="false" [showView]="false" [moduleName]="moduleName"
+        [componentName]="componentName" (selectionChange)="onCompleteSelectionChange($event)" [button1Show]="false">
+      </app-master-list>
+    </p-tabPanel>
+
+    <!-- Material Return Tab -->
+    <p-tabPanel [header]="t('tabs.materialReturn', 'Material Return')">
+      <app-master-list [tableKey]="'MATERIAL-AGAINST-JS'" [rowData]="returnRowData" [defaultColDef]="defaultColDef"
+        [gridOptions]="gridOptions" [totalItems]="returnTotalItems" [page]="returnLastPayload.page"
+        [limit]="returnLastPayload.limit" (delete)="confirmDelete($event)" (view)="viewData($event)"
+        [showActionToolbar]="true" [showGlobalSearch]="true" [showExportButtons]="true" [showPagination]="true"
+        [exportFn]="returnExportFn" (payloadChange)="onReturnTablePayload($event)" [showAdd]="false" [showEdit]="false"
+        [showDelete]="false" [showView]="false" [moduleName]="moduleName" [componentName]="componentName"
+        (selectionChange)="onReturnSelectionChange($event)" [button1Show]="true"
+        [button1Label]="t('buttons.returnMaterial', 'Return Material')" button1Icon="pi pi-undo"
+        [button1Enable]="returnLastSelectedRows.length === 1" (button1Function)="onReturnMaterial($event)">
+      </app-master-list>
+    </p-tabPanel>
+
+  </p-tabView>
+</div>
+
+<p-confirmDialog></p-confirmDialog>
+
+<!-- Issue Material Dialog -->
+<p-dialog [(visible)]="showIssueDialog" [header]="t('dialogs.issueMaterial', 'Issue Material')" [modal]="true"
+  [style]="{width: '450px'}">
+  <div class="flex flex-col gap-4 py-2" *ngIf="selectedMaterialForIssue">
+
+    <!-- Details Grid -->
+    <div class="grid grid-cols-12 gap-y-2 text-sm bg-gray-50 p-4 rounded-md border border-gray-200 text-gray-800">
+      <div class="col-span-5 font-medium text-gray-600">{{ t('label.jobSheetNumber', 'Job Sheet No') }}</div>
+      <div class="col-span-1 text-center">:</div>
+      <div class="col-span-6 font-semibold">{{ selectedMaterialForIssue.jobSheet?.jobSheetNumber ||
+        selectedMaterialForIssue.jobSheetNumber || '' }}</div>
+
+      <div class="col-span-5 font-medium text-gray-600">{{ t('label.itemCode', 'Item Code') }}</div>
+      <div class="col-span-1 text-center">:</div>
+      <div class="col-span-6 font-semibold">{{ selectedMaterialForIssue.item?.itemCode ||
+        selectedMaterialForIssue.itemCode || '' }}</div>
+
+      <div class="col-span-5 font-medium text-gray-600">{{ t('label.itemName', 'Item Name') }}</div>
+      <div class="col-span-1 text-center">:</div>
+      <div class="col-span-6 font-semibold">{{ selectedMaterialForIssue.item?.itemName ||
+        selectedMaterialForIssue.itemName || '' }}</div>
+
+      <div class="col-span-5 font-medium text-gray-600">{{ t('label.approvedQty', 'Approved Qty') }}</div>
+      <div class="col-span-1 text-center">:</div>
+      <div class="col-span-6 font-semibold">{{ selectedMaterialForIssue.approvedQty || 0 }}</div>
+
+      <div class="col-span-5 font-medium text-gray-600">{{ t('label.issuedQty', 'Issued Qty') }}</div>
+      <div class="col-span-1 text-center">:</div>
+      <div class="col-span-6 font-semibold">{{ selectedMaterialForIssue.issuedQty || 0 }}</div>
+
+      <div class="col-span-5 font-medium text-gray-600">{{ t('label.pendingQty', 'Pending Qty') }}</div>
+      <div class="col-span-1 text-center">:</div>
+      <div class="col-span-6 font-semibold">{{ selectedMaterialForIssue.pendingQty ??
+        ((selectedMaterialForIssue.approvedQty || 0) - (selectedMaterialForIssue.issuedQty || 0)) }}</div>
+
+      <div class="col-span-5 font-medium text-gray-600">{{ t('label.stockQuantity', 'Stock Quantity') }}</div>
+      <div class="col-span-1 text-center">:</div>
+      <div class="col-span-6 font-semibold">
+        <span
+          class="px-2 py-0.5 bg-green-100 text-green-800 rounded border border-green-200 inline-block font-semibold">
+          {{ inventoryStockQty }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Input Fields -->
+    <div class="flex flex-col gap-2 mt-2">
+      <label class="font-medium text-gray-700">{{ t('label.issueQty', 'Issue Qty') }} <span
+          class="text-red-500">*</span></label>
+      <p-inputNumber [(ngModel)]="issueQty" [min]="0" [placeholder]="t('placeholder.qtyPlaceholder', 'e.g. 1')"
+        class="w-full" styleClass="w-full"></p-inputNumber>
+    </div>
+
+    <div class="flex flex-col gap-2">
+      <label class="font-medium text-gray-700">{{ t('label.remarks', 'Remarks') }}</label>
+      <textarea pTextarea [(ngModel)]="issueRemarks" [placeholder]="t('placeholder.enterRemarks', 'Enter Remarks')"
+        rows="3" class="w-full"></textarea>
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end gap-2">
+      <button pButton type="button" [label]="t('buttons.cancel', 'Cancel')" icon="pi pi-times"
+        class="p-button-secondary" (click)="showIssueDialog = false" [disabled]="isSubmitting"></button>
+      <button pButton type="button" [label]="t('buttons.submit', 'Submit')" icon="pi pi-check" class="p-button-primary"
+        (click)="confirmIssue()" [loading]="isSubmitting"></button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<!-- Return Material Dialog -->
+<p-dialog [(visible)]="showReturnDialog" [header]="t('dialogs.returnMaterial', 'Return Material')" [modal]="true"
+  [style]="{width: '450px'}">
+  <div class="flex flex-col gap-4 py-2" *ngIf="selectedMaterialForReturn">
+
+    <!-- Details Grid -->
+    <div class="grid grid-cols-12 gap-y-2 text-sm bg-gray-50 p-4 rounded-md border border-gray-200 text-gray-800">
+      <div class="col-span-5 font-medium text-gray-600">{{ t('label.jobSheetNumber', 'Job Sheet No') }}</div>
+      <div class="col-span-1 text-center">:</div>
+      <div class="col-span-6 font-semibold">{{ selectedMaterialForReturn.jobSheet?.jobSheetNumber ||
+        selectedMaterialForReturn.jobSheetNumber || '' }}</div>
+
+      <div class="col-span-5 font-medium text-gray-600">{{ t('label.itemCode', 'Item Code') }}</div>
+      <div class="col-span-1 text-center">:</div>
+      <div class="col-span-6 font-semibold">{{ selectedMaterialForReturn.item?.itemCode ||
+        selectedMaterialForReturn.itemCode || '' }}</div>
+
+      <div class="col-span-5 font-medium text-gray-600">{{ t('label.itemName', 'Item Name') }}</div>
+      <div class="col-span-1 text-center">:</div>
+      <div class="col-span-6 font-semibold">{{ selectedMaterialForReturn.item?.itemName ||
+        selectedMaterialForReturn.itemName || '' }}</div>
+
+      <div class="col-span-5 font-medium text-gray-600">{{ t('label.issuedQty', 'Issued Qty') }}</div>
+      <div class="col-span-1 text-center">:</div>
+      <div class="col-span-6 font-semibold">{{ selectedMaterialForReturn.issuedQty || 0 }}</div>
+
+      <div class="col-span-5 font-medium text-gray-600">{{ t('label.consumedQty', 'Consumed Qty') }}</div>
+      <div class="col-span-1 text-center">:</div>
+      <div class="col-span-6 font-semibold">{{ selectedMaterialForReturn.consumedQty || 0 }}</div>
+
+      <div class="col-span-5 font-medium text-gray-600">{{ t('label.toBeReturnedQty', 'To Be Returned Qty') }}</div>
+      <div class="col-span-1 text-center">:</div>
+      <div class="col-span-6 font-semibold font-bold text-blue-700">
+        {{ selectedMaterialForReturn.toBeReturnedQty || 0 }}
+      </div>
+    </div>
+
+    <!-- Input Fields -->
+    <div class="flex flex-col gap-2 mt-2">
+      <label class="font-medium text-gray-700">{{ t('label.returnedQty', 'Returned Qty') }} <span
+          class="text-red-500">*</span></label>
+      <p-inputNumber [(ngModel)]="returnedQty" [min]="0" [placeholder]="t('placeholder.qtyPlaceholder', 'e.g. 1')"
+        class="w-full" styleClass="w-full"></p-inputNumber>
+    </div>
+
+    <div class="flex flex-col gap-2">
+      <label class="font-medium text-gray-700">{{ t('label.remarks', 'Remarks') }}</label>
+      <textarea pTextarea [(ngModel)]="returnRemarks" [placeholder]="t('placeholder.enterRemarks', 'Enter Remarks')"
+        rows="3" class="w-full"></textarea>
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end gap-2">
+      <button pButton type="button" [label]="t('buttons.cancel', 'Cancel')" icon="pi pi-times"
+        class="p-button-secondary" (click)="showReturnDialog = false" [disabled]="isSubmittingReturn"></button>
+      <button pButton type="button" [label]="t('buttons.submit', 'Submit')" icon="pi pi-check" class="p-button-primary"
+        (click)="confirmReturn()" [loading]="isSubmittingReturn"></button>
+    </div>
+  </ng-template>
+</p-dialog>

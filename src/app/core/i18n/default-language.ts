@@ -133,7 +133,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "someRowsConfirmed": "Some rows confirmed",
         "selectVendorFirst": "Select a vendor first",
         "availableAfterDeadline": "Available only after the response deadline has passed",
-        "confirmSelection": "Confirm selection"
+        "confirmSelection": "Confirm selection",
+        "viewLastWork": "View Last work"
     },
     "dialogs": {
         "launchForm": "Launch Form",
@@ -168,6 +169,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "noTripAdvanceWarning": "Trip doesn't exist for this vehicle. Advance can't be given.",
         "jobSheetApproval": "Job Sheet Approval",
         "issueMaterial": "Issue Material",
+        "returnMaterial": "Return Material",
         "emptyTrip": "Empty Trip",
         "cancelTrip": "Cancel Trip",
         "startTrip": "Start Trip",
@@ -178,7 +180,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "holdWork": "Hold Work Item",
         "endWork": "End Work Item",
         "startWork": "Start Work Item",
-        "resumeWork": "Resume Work Item"
+        "resumeWork": "Resume Work Item",
+        "workItemHistory": "Work Item History"
     },
     "tabs": {
         "access": "Access",
@@ -204,7 +207,10 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "review": "Review",
         "vehicleDriver": "Vehicle / Driver",
         "handlers": "Handlers",
-        "equipment": "Equipment"
+        "equipment": "Equipment",
+        "materialPending": "Material Pending",
+        "materialComplete": "Material Complete",
+        "materialReturn": "Material Return"
     },
     "buttons": {
         "addRow": "Add Row",
@@ -279,6 +285,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "addMaterial": "Add Material",
         "editMaterial": "Edit Material",
         "issueMaterial": "Issue Material",
+        "returnMaterial": "Return Material",
         "addHandler": "Add Handler",
         "addEquipment": "Add Equipment",
         "confirmBidSelection": "Confirm Selection",
@@ -616,6 +623,22 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "selectMechanic": "Select Mechanic"
     },
     "label": {
+        "historyFor": "History for",
+        "noHistoryFound": "No history found",
+        "jobSheetNo": "Job Sheet No",
+        "kmReading": "KM Reading",
+        "historyDate": "Date",
+        "lastMaintKm": "Last Maintenance KM",
+        "currentKm": "Current KM",
+        "runSinceLast": "Run KM Since Last",
+        "kmOverdue": "KM Overdue",
+        "ok": "OK",
+        "lastJobNo": "Last Job No",
+        "lastJobDate": "Last Job Date",
+        "lastJobDetails": "Last Closed Job Details",
+        "initialKmDate": "Initial KM Date",
+        "agent": "Agent",
+        "imeiNumber": "IMEI No",
         "workList": "Work List",
         "cnActivity": "CN Activity",
         "coordinator": "Coordinator",
@@ -691,6 +714,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "issuedQty": "Issued Qty",
         "issueQty": "Issue Qty",
         "pendingQty": "Pending Qty",
+        "returnedQty": "Returned Qty",
+        "toBeReturnedQty": "To Be Returned Qty",
+        "consumedQty": "Consumed Qty",
         "issueHistory": "Issue History",
         "viewHistory": "View",
         "issueHistoryFor": "Issue History",
@@ -1528,7 +1554,6 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "userCardKitId": "User Card Kit ID",
         "vehicleDriverAssignment": "Vehicle & Driver Assignment",
         "jobSheetNumber": "Job Sheet Number",
-        "consumedQty": "Consumed Quantity",
         "mechanic": "Mechanic"
     },
     "errorMessages": {
@@ -1765,7 +1790,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "consumedQtyRequired": "Consumed quantity is required and must be greater than 0",
         "holdReasonRequired": "Hold reason is required",
         "mustBeStartedToEnd": "Work item must be in Started status to end it",
-        "mustBeStartedOrOnHoldToEnd": "Work item must be in Started or On Hold status to end it"
+        "mustBeStartedOrOnHoldToEnd": "Work item must be in Started or On Hold status to end it",
+        "failedToSubmitJobSheet": "Failed to submit Job Sheet",
+        "jobSheetNotFound": "Job Sheet ID not found."
     },
     "common": {
         "refresh": "Refresh",
@@ -1847,6 +1874,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "enterRegisteredMobile": "Please enter your registered mobile number"
     },
     "info": {
+        "jobSheetSubmitted": "Job Sheet submitted successfully.",
         "assignmentDateAuto": "Assignment date will be set to today automatically.",
         "taskStartTriggered": "Task start action triggered.",
         "taskEndTriggered": "Task end action triggered.",

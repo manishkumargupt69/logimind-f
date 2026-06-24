@@ -4,7 +4,8 @@
     <ng-template pTemplate>
       <div class="flex items-center gap-2 w-full">
         <i class="pi pi-exclamation-triangle"></i>
-        <span>{{ t('warningMessages.missingSkillGroups', 'Warning: Missing mechanics for the following selected preventive maintenance work groups:') }}
+        <span>{{ t('warningMessages.missingSkillGroups', 'Warning: Missing mechanics for the following selected
+          preventive maintenance work groups:') }}
           <strong>{{ missingSkillGroups.join(', ') }}</strong>
         </span>
       </div>
@@ -14,18 +15,8 @@
   <!-- Header + Add Manual Button -->
   <div class="flex justify-between items-center mb-3">
     <h4 class="font-bold text-lg m-0">{{ t('label.workList', 'Work List') }}</h4>
-    <button *ngIf="!isReadOnly" pButton type="button" icon="pi pi-plus"
-      [label]="t('buttons.addManual', 'Add Manually')" class="p-button-sm p-button-outlined"
-      (click)="openAddPmDialog.emit()"></button>
-  </div>
-
-  <!-- Info bar when schedule loaded -->
-  <div *ngIf="!pmLoading && pmScheduleLoaded && formArray.length > 0" class="pm-apply-bar mb-3">
-    <div class="pm-apply-hint">
-      <i class="pi pi-info-circle"></i>
-      <span>{{ t('label.pmScheduleInfo', 'Pre-filled from schedule. Select items to include. Mandatory items
-        are auto-selected.') }}</span>
-    </div>
+    <button *ngIf="!isReadOnly" pButton type="button" icon="pi pi-plus" [label]="t('buttons.addManual', 'Add Manually')"
+      class="p-button p-button-primary p-button-sm" (click)="openAddPmDialog.emit()"></button>
   </div>
 
   <!-- Manual Add/Edit Form Panel -->
@@ -42,8 +33,8 @@
             {{ t('label.workGroup', 'Work Group') }} <span class="text-red-500">*</span>
           </label>
           <p-dropdown id="dialogWorkGroupId" [options]="workGroupOptions" formControlName="workGroupId"
-            [placeholder]="t('placeholder.selectWorkGroup', 'Select Group')" appendTo="body"
-            styleClass="w-full" optionLabel="label" optionValue="value" [filter]="true"
+            [placeholder]="t('placeholder.selectWorkGroup', 'Select Group')" appendTo="body" styleClass="w-full"
+            optionLabel="label" optionValue="value" [filter]="true"
             (onChange)="workGroupChange.emit(false)"></p-dropdown>
           <div class="error-message text-red-500 text-xs mt-1"
             *ngIf="pmForm.get('workGroupId')?.invalid && pmForm.get('workGroupId')?.touched">
@@ -56,10 +47,9 @@
           <label for="dialogWorkItemId" class="font-semibold text-sm">
             {{ t('label.workItem', 'Work Item') }} <span class="text-red-500">*</span>
           </label>
-          <p-dropdown id="dialogWorkItemId" [options]="filteredDialogWorkItemOptions"
-            formControlName="workItemId" [placeholder]="t('placeholder.selectWorkItem', 'Select Item')"
-            appendTo="body" styleClass="w-full" optionLabel="label" optionValue="value" [filter]="true"
-            (onFilter)="workItemFilter.emit($event)"
+          <p-dropdown id="dialogWorkItemId" [options]="filteredDialogWorkItemOptions" formControlName="workItemId"
+            [placeholder]="t('placeholder.selectWorkItem', 'Select Item')" appendTo="body" styleClass="w-full"
+            optionLabel="label" optionValue="value" [filter]="true" (onFilter)="workItemFilter.emit($event)"
             [disabled]="!pmForm.get('workGroupId')?.value"></p-dropdown>
           <div class="error-message text-red-500 text-xs mt-1"
             *ngIf="pmForm.get('workItemId')?.invalid && pmForm.get('workItemId')?.touched">
@@ -82,15 +72,14 @@
           class="p-button-outlined p-button-secondary p-button-sm" (click)="closePmDialog.emit()"></button>
         <button pButton type="button"
           [label]="editingPmIndex !== null ? t('buttons.update', 'Update') : t('buttons.add', 'Add')"
-          [disabled]="pmForm.invalid" class="p-button-primary p-button-sm" (click)="savePmDialog.emit()"></button>
+          [disabled]="pmForm.invalid" class="p-button p-button-primary p-button-sm" (click)="savePmDialog.emit()"></button>
       </div>
     </div>
   </div>
 
   <!-- PM Table -->
   <div *ngIf="!pmLoading" class="compact-table-container">
-    <p-table [value]="formArray.controls" styleClass="p-datatable-sm p-datatable-gridlines"
-      responsiveLayout="scroll">
+    <p-table [value]="formArray.controls" styleClass="p-datatable-sm p-datatable-gridlines" responsiveLayout="scroll">
       <ng-template pTemplate="header">
         <tr>
           <th style="width: 3rem" class="text-center">#</th>
@@ -108,8 +97,7 @@
       </ng-template>
 
       <ng-template pTemplate="body" let-ctrl let-i="rowIndex">
-        <tr [formGroup]="$any(ctrl)"
-          [class.pm-row-due]="ctrl.get('selected')?.value && !ctrl.get('additional')?.value"
+        <tr [formGroup]="$any(ctrl)" [class.pm-row-due]="ctrl.get('selected')?.value && !ctrl.get('additional')?.value"
           [class.pm-row-additional]="ctrl.get('additional')?.value">
           <td class="text-center text-sm">{{ i + 1 }}</td>
 
@@ -125,9 +113,15 @@
           </td>
 
           <td class="p-fluid">
-            <span class="text-sm">
-              {{ ctrl.get('workItemName')?.value || '—' }}
-            </span>
+            <div class="flex justify-between items-center gap-2">
+              <span class="text-sm">
+                {{ ctrl.get('workItemName')?.value || '—' }}
+              </span>
+              <button *ngIf="ctrl.get('workItemId')?.value" pButton type="button" icon="pi pi-history"
+                class="p-button-rounded p-button-text p-button-sm p-0 w-8 h-8 flex-shrink-0" [tooltipPosition]="'top'"
+                [pTooltip]="t('tooltips.viewLastWork', 'View Last work')"
+                (click)="openWorkItemHistory(ctrl.get('workItemId')?.value, ctrl.get('workItemName')?.value, ctrl.get('everyRunKm')?.value)"></button>
+            </div>
           </td>
 
           <td class="text-center text-sm" [class.text-orange-600]="ctrl.get('overdueKm')?.value > 0">
@@ -139,25 +133,26 @@
           </td>
 
           <td class="text-center">
-            <p-tag *ngIf="ctrl.get('mandatory')?.value" severity="danger"
-              [value]="t('label.mandatory', 'Mandatory')" styleClass="text-xs"></p-tag>
+            <p-tag *ngIf="ctrl.get('mandatory')?.value" severity="danger" [value]="t('label.mandatory', 'Mandatory')"
+              styleClass="text-xs"></p-tag>
             <span *ngIf="!ctrl.get('mandatory')?.value" class="text-gray-400 text-xs">—</span>
           </td>
 
           <!-- Inline Assigned Mechanics Names and Manage/Assign button -->
           <td class="text-center">
             <div class="flex flex-col items-center gap-1">
-              <div class="flex flex-wrap gap-1 justify-center max-w-[12rem]" *ngIf="getMechanicsForGroup(ctrl.get('workGroupId')?.value).length > 0">
-                <span *ngFor="let mech of getMechanicsForGroup(ctrl.get('workGroupId')?.value)" class="text-xs bg-blue-100 text-blue-800 rounded px-1.5 py-0.5 font-medium">
+              <div class="flex flex-wrap gap-1 justify-center max-w-[12rem]"
+                *ngIf="getMechanicsForGroup(ctrl.get('workGroupId')?.value).length > 0">
+                <span *ngFor="let mech of getMechanicsForGroup(ctrl.get('workGroupId')?.value)"
+                  class="text-xs bg-blue-100 text-blue-800 rounded px-1.5 py-0.5 font-medium">
                   {{ mech.value.name }}
                 </span>
               </div>
-              <button pButton type="button" 
+              <button pButton type="button"
                 [icon]="isReadOnly ? 'pi pi-eye' : (getMechanicsForGroup(ctrl.get('workGroupId')?.value).length > 0 ? 'pi pi-pencil' : 'pi pi-user-plus')"
                 [label]="isReadOnly ? t('buttons.view', 'View') : (getMechanicsForGroup(ctrl.get('workGroupId')?.value).length > 0 ? t('buttons.manage', 'Manage') : t('buttons.assign', 'Assign'))"
-                class="p-button-text p-button-sm p-0 font-medium"
-                [class.p-button-info]="getMechanicsForGroup(ctrl.get('workGroupId')?.value).length > 0"
-                [class.p-button-secondary]="getMechanicsForGroup(ctrl.get('workGroupId')?.value).length === 0"
+                class="p-button p-button-sm"
+                [ngClass]="getMechanicsForGroup(ctrl.get('workGroupId')?.value).length > 0 ? 'p-button-primary' : 'p-button-outlined p-button-secondary'"
                 (click)="openManageMechanics(i, ctrl.get('workGroupId')?.value, ctrl.get('workGroupName')?.value)">
               </button>
             </div>
@@ -202,7 +197,7 @@
     [style]="{ width: '600px', 'max-width': '95vw' }"
     [header]="t('label.manageMechanicsFor', 'Manage Mechanics') + (activeWorkGroupName ? ' — ' + activeWorkGroupName : '')"
     appendTo=".layout-container">
-    
+
     <div class="flex flex-col gap-4">
       <!-- Selection Area (only if not ReadOnly) -->
       <div *ngIf="!isReadOnly" class="bg-gray-50 p-4 border border-gray-200 rounded-lg">
@@ -211,17 +206,20 @@
           <div class="flex-1 flex flex-col gap-1">
             <label class="font-semibold text-xs text-gray-600">{{ t('label.mechanicName', 'Mechanic Name') }}</label>
             <p-dropdown [options]="filteredMechanics" [(ngModel)]="selectedMechanicId"
-              [placeholder]="t('placeholder.selectMechanic', 'Select Mechanic')" appendTo="body" styleClass="w-full p-inputtext-sm"
-              [filter]="true" (onChange)="onMechanicSelect($event)" [disabled]="mechanicLoading"></p-dropdown>
+              [placeholder]="t('placeholder.selectMechanic', 'Select Mechanic')" appendTo="body"
+              styleClass="w-full p-inputtext-sm" [filter]="true" (onChange)="onMechanicSelect($event)"
+              [disabled]="mechanicLoading"></p-dropdown>
           </div>
           <button pButton type="button" [label]="t('buttons.assign', 'Assign')" icon="pi pi-plus"
-            class="p-button-primary p-button-sm h-[38px]" [disabled]="!selectedMechanicId" (click)="assignMechanic()"></button>
+            class="p-button p-button-primary p-button-sm h-[38px]" [disabled]="!selectedMechanicId"
+            (click)="assignMechanic()"></button>
         </div>
       </div>
 
       <!-- Assigned Mechanics List Table -->
       <div class="compact-table-container">
-        <p-table [value]="getMechanicsForGroup(activeWorkGroupId || '')" styleClass="p-datatable-sm p-datatable-gridlines" responsiveLayout="scroll">
+        <p-table [value]="getMechanicsForGroup(activeWorkGroupId || '')"
+          styleClass="p-datatable-sm p-datatable-gridlines" responsiveLayout="scroll">
           <ng-template pTemplate="header">
             <tr>
               <th style="width: 3rem" class="text-center">#</th>
@@ -239,11 +237,13 @@
               <td class="text-sm">{{ item.value.email || '—' }}</td>
               <td class="text-sm">{{ item.value.phone || '—' }}</td>
               <td>
-                <p-tag *ngIf="item.value.mechanicType" [value]="item.value.mechanicType" severity="info" styleClass="text-xs"></p-tag>
+                <p-tag *ngIf="item.value.mechanicType" [value]="item.value.mechanicType" severity="info"
+                  styleClass="text-xs"></p-tag>
                 <span *ngIf="!item.value.mechanicType" class="text-gray-400 text-xs">—</span>
               </td>
               <td class="text-center" *ngIf="!isReadOnly">
-                <button pButton type="button" icon="pi pi-trash" class="p-button-rounded p-button-danger p-button-text p-button-sm"
+                <button pButton type="button" icon="pi pi-trash"
+                  class="p-button-rounded p-button-danger p-button-text p-button-sm"
                   (click)="removeMechanic(item.index)"></button>
               </td>
             </tr>
@@ -264,7 +264,120 @@
 
     <ng-template pTemplate="footer">
       <button pButton type="button" [label]="t('buttons.close', 'Close')" icon="pi pi-times"
-        class="p-button-secondary p-button-outlined p-button-sm" (click)="showManageMechanicsDialog = false"></button>
+        class="p-button-outlined p-button-secondary p-button-sm" (click)="showManageMechanicsDialog = false"></button>
+    </ng-template>
+  </p-dialog>
+
+  <!-- Work Item History Dialog Modal -->
+  <p-dialog [(visible)]="showHistoryDialog" [modal]="true" [draggable]="false" [resizable]="false"
+    [style]="{ width: '550px', 'max-width': '95vw' }"
+    [header]="t('dialogs.workItemHistory', 'Work Item History') + (historyWorkItemName ? ' — ' + historyWorkItemName : '')"
+    appendTo=".layout-container">
+
+    <div class="flex flex-col gap-4">
+      <!-- Loaded content -->
+      <div>
+        <!-- If no history found -->
+        <div *ngIf="historyList.length === 0" class="text-center p-6 text-gray-500 text-sm">
+          <div class="flex flex-col items-center gap-2">
+            <i class="pi pi-history text-3xl text-gray-300"></i>
+            <span>{{ t('label.noHistoryFound', 'No work item history found.') }}</span>
+          </div>
+        </div>
+
+        <!-- History item card / layout (we only show the last item since limit is 1) -->
+        <div *ngIf="historyList.length > 0"
+          class="flex flex-col gap-4 bg-gray-50 p-4 border border-gray-200 rounded-lg">
+          <h5 class="font-bold text-sm text-gray-700 m-0 border-b border-gray-200 pb-2">
+            {{ t('label.lastJobDetails', 'Last Closed Job Details') }}
+          </h5>
+
+          <div class="grid grid-cols-2 gap-4">
+            <!-- Job Sheet Number -->
+            <div class="flex flex-col">
+              <span class="text-xs font-semibold text-gray-500">{{ t('label.jobSheetNo', 'Job Sheet No') }}</span>
+              <span class="text-sm font-medium text-gray-800">
+                {{ historyList[0]?.jobSheet?.jobSheetNumber || historyList[0]?.jobSheetId || '—' }}
+              </span>
+            </div>
+
+            <!-- Job Date -->
+            <div class="flex flex-col">
+              <span class="text-xs font-semibold text-gray-500">{{ t('label.lastJobDate', 'Last Job Date') }}</span>
+              <span class="text-sm font-medium text-gray-800">
+                {{ (historyList[0]?.currentDate || historyList[0]?.createdAt) ? (historyList[0]?.currentDate ||
+                historyList[0]?.createdAt | date: 'dd-MMM-yyyy HH:mm') : '—' }}
+              </span>
+            </div>
+
+            <!-- Last Maint KM -->
+            <div class="flex flex-col">
+              <span class="text-xs font-semibold text-gray-500">{{ t('label.lastMaintKm', 'Last Maint KM') }}</span>
+              <span class="text-sm font-medium text-gray-800">
+                {{ historyList[0]?.kmReading !== null ? (historyList[0]?.kmReading | number) : '—' }}
+              </span>
+            </div>
+
+            <!-- Current KM -->
+            <div class="flex flex-col">
+              <span class="text-xs font-semibold text-gray-500">{{ t('label.currentKm', 'Current KM') }}</span>
+              <span class="text-sm font-medium text-gray-800">
+                {{ currentKm !== null ? (currentKm | number) : '—' }}
+              </span>
+            </div>
+
+            <!-- KM Run Since Last -->
+            <div class="flex flex-col">
+              <span class="text-xs font-semibold text-gray-500">{{ t('label.runSinceLast', 'KM Run Since Last')
+                }}</span>
+              <span class="text-sm font-medium text-gray-800 font-bold">
+                {{ (historyList[0]?.kmReading !== null && currentKm !== null) ? ((currentKm - historyList[0]?.kmReading)
+                | number) : '—' }}
+              </span>
+            </div>
+
+            <!-- Every Run KM -->
+            <div class="flex flex-col">
+              <span class="text-xs font-semibold text-gray-500">{{ t('label.everyRunKm', 'Every Run KM') }}</span>
+              <span class="text-sm font-medium text-gray-800">
+                {{ historyEveryRunKm !== null ? (historyEveryRunKm | number) : '—' }}
+              </span>
+            </div>
+
+            <!-- Status -->
+            <div class="flex flex-col col-span-2 border-t border-gray-200 pt-3">
+              <span class="text-xs font-semibold text-gray-500 mb-1">{{ t('label.status', 'Status') }}</span>
+              <div class="flex items-center gap-2">
+                <ng-container *ngIf="historyList[0]?.kmReading !== null && currentKm !== null && historyEveryRunKm">
+                  <!-- OK Status -->
+                  <p-tag *ngIf="(currentKm - historyList[0]?.kmReading) <= historyEveryRunKm" severity="success"
+                    [value]="t('label.ok', 'OK')" styleClass="text-sm font-semibold px-2 py-1"></p-tag>
+
+                  <!-- Overdue Status -->
+                  <div *ngIf="(currentKm - historyList[0]?.kmReading) > historyEveryRunKm"
+                    class="flex items-center gap-2">
+                    <p-tag severity="danger" [value]="t('label.kmOverdue', 'KM Overdue')"
+                      styleClass="text-sm font-semibold px-2 py-1"></p-tag>
+                    <span class="text-sm text-red-600 font-bold">
+                      ({{ ((currentKm - historyList[0]?.kmReading) - historyEveryRunKm) | number }} KM Overdue)
+                    </span>
+                  </div>
+                </ng-container>
+
+                <span *ngIf="!(historyList[0]?.kmReading !== null && currentKm !== null && historyEveryRunKm)"
+                  class="text-sm text-gray-400">—</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <ng-template pTemplate="footer">
+      <button pButton type="button" [label]="t('buttons.close', 'Close')" icon="pi pi-times"
+        class="p-button-secondary p-button-outlined p-button-sm" (click)="showHistoryDialog = false"></button>
     </ng-template>
   </p-dialog>
 </div>

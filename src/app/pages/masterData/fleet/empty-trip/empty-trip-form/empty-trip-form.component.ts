@@ -10,11 +10,12 @@ import { InputTextModule } from 'primeng/inputtext';
 import { environment } from 'src/environment/environment';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { UtilityService } from '@/layout/service/utility.service';
-import { NetworkService } from '@/pages/master/network/network.service';
 import { LOCATION_ENDPOINTS, TRANSPORT_ROUTE_ENDPOINTS, TRIPSHEET_ENDPOINTS, VEHICLE_ENDPOINTS } from '@/apiEndPoint';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { TripService } from '../../trip/trip.service';
 import { EmptyTripService } from './empty.service';
+import { AdminService } from '@/pages/masterData/admin/admin.service';
+import { TransportService } from '@/pages/masterData/operation/transport-route/transport.service';
 
 @Component({
   selector: 'app-empty-trip-form',
@@ -92,7 +93,8 @@ export class EmptyTripFormComponent implements OnInit {
     private router: Router,
     private commonFunctionService: CommonFunctionService,
     private utilityService: UtilityService,
-    private networkService: NetworkService,
+    private transportService: TransportService,
+    private adminService: AdminService,
     private tripService: TripService,
     private emptyService: EmptyTripService
   ) {
@@ -184,7 +186,7 @@ export class EmptyTripFormComponent implements OnInit {
     if (searchTerm && searchTerm.length < 2) return;
     if (searchTerm) payload.filters = { branchName: { contains: searchTerm } };
 
-    this.networkService.getLocation(payload).subscribe((res: any) => {
+    this.adminService.getLocation(payload).subscribe((res: any) => {
       this.sourceOptions = (res?.data?.data || []).map((b: any) => ({
         label: b.branchName,
         value: b.branchName,
@@ -216,7 +218,7 @@ export class EmptyTripFormComponent implements OnInit {
     if (searchTerm && searchTerm.length < 2) return;
     if (searchTerm) payload.filters = { branchName: { contains: searchTerm } };
 
-    this.networkService.getLocation(payload).subscribe((res: any) => {
+    this.adminService.getLocation(payload).subscribe((res: any) => {
       this.destinationOptions = (res?.data?.data || []).map((b: any) => ({
         label: b.branchName,
         value: b.branchName,
@@ -250,7 +252,7 @@ export class EmptyTripFormComponent implements OnInit {
     if (this.selectedFrom) payload.filters = { ...payload.filters, fromGeoName: { equals: this.selectedFrom } };
     if (this.selectedTo) payload.filters = { ...payload.filters, toGeoName: { equals: this.selectedTo } };
 
-    this.networkService.getNetworkLeg(payload).subscribe((res: any) => {
+    this.transportService.getNetworkLeg(payload).subscribe((res: any) => {
       this.routeOptions = (res?.data?.data || []).map((item: any) => ({
         label: item.name,
         value: item.id,

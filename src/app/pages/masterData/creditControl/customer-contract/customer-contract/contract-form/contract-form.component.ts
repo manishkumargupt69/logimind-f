@@ -30,8 +30,6 @@ import { TableModule } from 'primeng/table';
 import { primeNgModules } from '@/importPrimeNg';
 import { TabViewModule } from 'primeng/tabview';
 import { GlobalService } from '@/pages/masterData/global/global.service';
-import { ItemService } from '@/pages/master/item/item.service';
-import { GeoServiceService } from '@/pages/master/geo-location/geo-service.service';
 import { CITY_ENDPOINTS, CUSTOMER_ENDPOINTS, MATERIAL_ENDPOINTS, SERVICE_ENDPOINTS, SUB_SERVICE_ENDPOINTS, UOM_ENDPOINTS, VEHICLE_TYPE_ENDPOINTS, VENDOR_ENDPOINTS } from '@/apiEndPoint';
 import * as ExcelJS from 'exceljs';
 import { V } from 'node_modules/@angular/cdk/scrolling-module.d-ud2XrbF8';
@@ -39,6 +37,8 @@ import { CreditControlService } from '@/pages/masterData/creditControl/credit-co
 import { FleetService } from '@/pages/masterData/fleet/fleet.service';
 import { ContractService } from '../../contract.service';
 import { AccountService } from '@/pages/masterData/account/account.service';
+import { InventoryService } from '@/pages/masterData/inventory/inventory.service';
+import { OperationService } from '@/pages/masterData/operation/operation.service';
 
 type DropdownOption = { label: string; value: string; id?: string };
 
@@ -328,9 +328,9 @@ export class ContractFormComponent {
     private creditControlService: CreditControlService,
     private cdr: ChangeDetectorRef,
     private configService: ConfigService,
-    private itemService: ItemService,
+    private inventoryService: InventoryService,
     private http: HttpClient,
-    private geoService: GeoServiceService,
+    private geoService: OperationService,
     private fleetService: FleetService,
   ) {
     this.contractForm = this.fb.group({});
@@ -473,6 +473,7 @@ export class ContractFormComponent {
     this.loadAllSubServices();
     this.serviceChangeListener();
     this.initContractForm();
+    this.startAddClauseDetailRow();
     this.loadCategories();
     this.loadCustomers();
     this.loadCityOptions();
@@ -752,13 +753,13 @@ export class ContractFormComponent {
       initialValue.liabilities.forEach((liab: any) => {
         const clauseDetailsArr = Array.isArray(liab.clauseDetails)
           ? liab.clauseDetails.map((cd: any) => ({
-              id: cd.id || null,
-              targetFrom: cd.targetFrom ?? null,
-              targetTo: cd.targetTo ?? null,
-              targetUom: cd.targetUom || null,
-              periodCodeId: cd.periodCodeId || null,
-              impactCodeId: cd.impactCodeId || null
-            }))
+            id: cd.id || null,
+            targetFrom: cd.targetFrom ?? null,
+            targetTo: cd.targetTo ?? null,
+            targetUom: cd.targetUom || null,
+            periodCodeId: cd.periodCodeId || null,
+            impactCodeId: cd.impactCodeId || null
+          }))
           : [];
         this.liabilities.push(this.fb.group({
           id: [liab.id || null],
@@ -862,9 +863,7 @@ export class ContractFormComponent {
       }));
       this.liabilitiesInputForm.reset({ slaCategory: 'SLA', chargeRate: 0, applicable: false });
       this.currentClauseDetails = [];
-      this.clauseDetailInputForm.reset();
-      this.clauseDetailEditIndex = null;
-      this.isAddingClauseDetailRow = false;
+      this.startAddClauseDetailRow();
     }
   }
 
@@ -1650,7 +1649,7 @@ export class ContractFormComponent {
   }
 
   loadChargeTypes() {
-    this.itemService.getItem({ filters: { 'goodsService': { 'codeValue': 'Services' } }, select: { id: true, nameCode: true }, sortBy: 'nameCode', sortOrder: 'asc' })
+    this.inventoryService.getItem({ filters: { 'itemType': { 'codeValue': 'Services' } }, select: { id: true, nameCode: true }, sortBy: 'nameCode', sortOrder: 'asc' })
       .subscribe((res: any) => { this.chargeTypeOptions = (res?.data?.data || []).map((item: any) => ({ label: item.nameCode, value: item.id })); });
   }
   loadServiceOptions() {
@@ -1948,9 +1947,15 @@ export class ContractFormComponent {
       chargeBasis: liab.chargeBasis
     });
     this.currentClauseDetails = Array.isArray(liab.clauseDetails) ? [...liab.clauseDetails] : [];
-    this.clauseDetailInputForm.reset();
     this.clauseDetailEditIndex = null;
     this.liabilityEditIndex = index;
+    if (this.currentClauseDetails.length === 0) {
+      this.startAddClauseDetailRow();
+    } else {
+      this.clauseDetailInputForm.reset();
+      this.isAddingClauseDetailRow = false;
+      this.cdr.markForCheck();
+    }
   }
   updateLiability() {
     if (this.liabilitiesInputForm.valid && this.liabilityEditIndex !== null) {
@@ -1958,28 +1963,22 @@ export class ContractFormComponent {
       this.liabilities.at(this.liabilityEditIndex).patchValue(updatedValue);
       this.liabilitiesInputForm.reset({ slaCategory: 'SLA', chargeRate: 0, applicable: false });
       this.currentClauseDetails = [];
-      this.clauseDetailInputForm.reset();
-      this.clauseDetailEditIndex = null;
-      this.isAddingClauseDetailRow = false;
+      this.startAddClauseDetailRow();
     }
   }
   cancelLiabilityEdit() {
     this.liabilitiesInputForm.reset({ slaCategory: 'SLA', chargeRate: 0, applicable: false });
     this.currentClauseDetails = [];
-    this.clauseDetailInputForm.reset();
-    this.clauseDetailEditIndex = null;
-    this.isAddingClauseDetailRow = false;
     this.liabilityEditIndex = null;
+    this.startAddClauseDetailRow();
   }
   deleteLiability(index: number) {
     this.liabilities.removeAt(index);
     if (this.liabilityEditIndex === index) {
       this.liabilitiesInputForm.reset({ slaCategory: 'SLA', chargeRate: 0, applicable: false });
       this.currentClauseDetails = [];
-      this.clauseDetailInputForm.reset();
-      this.clauseDetailEditIndex = null;
-      this.isAddingClauseDetailRow = false;
       this.liabilityEditIndex = null;
+      this.startAddClauseDetailRow();
     }
   }
 
@@ -2168,16 +2167,22 @@ export class ContractFormComponent {
   deleteClauseDetailRow(index: number): void {
     this.currentClauseDetails = this.currentClauseDetails.filter((_, i) => i !== index);
     if (this.clauseDetailEditIndex === index) {
-      this.clauseDetailInputForm.reset();
       this.clauseDetailEditIndex = null;
     }
-    this.cdr.markForCheck();
+    if (this.currentClauseDetails.length === 0) {
+      this.startAddClauseDetailRow();
+    } else {
+      this.cdr.markForCheck();
+    }
   }
 
   cancelClauseDetailEdit(): void {
     this.clauseDetailInputForm.reset();
     this.clauseDetailEditIndex = null;
     this.isAddingClauseDetailRow = false;
+    if (this.currentClauseDetails.length === 0) {
+      this.startAddClauseDetailRow();
+    }
   }
 
   viewClauseDetails(index: number): void {

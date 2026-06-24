@@ -122,6 +122,16 @@ export const appRoutes: Routes = [
                 path: 'log',
                 data: { breadcrumb: 'Log' },
                 loadChildren: () => import('@/pages/log/log.route').then(m => m.LOG_ROUTES)
+            },
+            {
+                path: 'inventory',
+                data: { breadcrumb: 'Inventory' },
+                loadChildren: () => import('@/pages/inventory/inventory.routes').then(m => m.INVENTORY_ROUTES)
+            },
+            {
+                path: 'upload',
+                data: { breadcrumb: 'Upload'},
+                loadChildren: () => import('@/pages/upload/upload.routes').then((m) => m.UPLOAD_ROUTES)
             }
         ]
     },

@@ -67,7 +67,7 @@ export class DriverComponent implements OnDestroy {
       ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
-      ...extra,
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),      ...extra,
       include: {
         tempCity: { select: { name: true } },
         tempCountry: { select: { name: true } },

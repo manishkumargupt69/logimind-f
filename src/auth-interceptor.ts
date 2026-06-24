@@ -5,7 +5,11 @@ import { Observable, throwError } from 'rxjs';
 import { catchError, finalize, tap } from 'rxjs/operators';
 import { UtilityService } from 'src/app/layout/service/utility.service';
 import { AuthService } from '@/pages/auth/auth.service';
+import { AuthSyncService } from '@/core/auth/auth-sync.service';
 import { LoaderService } from './app/shared/loader/loader.service';
+
+/** Route prefixes that are fully public and must never receive auth headers. */
+const PUBLIC_ROUTE_PREFIXES = ['/public-form'];
 
 const HTTP_STATUS = Object.freeze({
   OK: 200,
@@ -26,6 +30,7 @@ export class AuthInterceptor implements HttpInterceptor {
   constructor(
     private utilityService: UtilityService,
     private auth: AuthService,
+    private authSync: AuthSyncService,
     private loader: LoaderService,
     private translationService: TranslationService
   ) { }
@@ -102,7 +107,13 @@ export class AuthInterceptor implements HttpInterceptor {
     // skip by custom header (set manually on specific requests)
     if (req.headers.has('X-Skip-Interceptor')) return true;
     // skip by URL pattern (covers all Ola Maps API calls automatically)
-    return this.SKIP_URLS.some(url => req.url.includes(url));
+    if (this.SKIP_URLS.some(url => req.url.includes(url))) return true;
+    // skip for public-form routes — these are standalone flows with no auth context
+    if (typeof window !== 'undefined' &&
+        PUBLIC_ROUTE_PREFIXES.some(prefix => window.location.pathname.startsWith(prefix))) {
+      return true;
+    }
+    return false;
   }
 
   intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
@@ -160,7 +171,9 @@ export class AuthInterceptor implements HttpInterceptor {
         this.handleHttpStatusMessage(error.status, message);
 
         if (error.status === HTTP_STATUS.UNAUTHORIZED && this.auth.isLoggedIn()) {
-          this.auth.logoutFunction();
+          // Use the centralized logout — avoids making another API call that
+          // would also 401 and recurse through the interceptor.
+          this.authSync.logoutUser('unauthorized');
         }
 
         return throwError(() => error);

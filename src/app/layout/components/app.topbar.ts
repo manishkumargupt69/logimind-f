@@ -12,7 +12,7 @@ import { OverlayPanelModule } from 'primeng/overlaypanel';
 import { DropdownModule } from 'primeng/dropdown';
 import { FormsModule } from '@angular/forms';
 import { MegaMenuItem } from 'primeng/api';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, Subscription } from 'rxjs';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { BreadcrumbModule } from 'primeng/breadcrumb';
 import { TruncatePipe } from '@/shared/pipe/truncate.pipe';
@@ -801,10 +801,14 @@ export class AppTopbar implements OnInit, OnDestroy {
         this.initializeRoleManagement();
         void this.hydrateLanguageOnLoad();
         this.initializeSwitchUser();
+        this.subscribeToLanguageSyncChannel();
     }
+
+    private crossTabLangSub: Subscription | null = null;
 
     ngOnDestroy(): void {
         clearInterval(this.timerId);
+        this.crossTabLangSub?.unsubscribe();
     }
 
     private updateTime(): void {
@@ -1381,6 +1385,26 @@ export class AppTopbar implements OnInit, OnDestroy {
         }
 
         return null;
+    }
+
+    /**
+     * Listens for cross-tab language change events emitted by TranslationService.
+     * When another tab changes the language, this tab re-applies the cached menu
+     * from IndexedDB so the sidebar updates without a page reload.
+     */
+    private subscribeToLanguageSyncChannel(): void {
+        this.crossTabLangSub = this.translationService.crossTabLanguageChanged$.subscribe(async (languageCode) => {
+            try {
+                const activeRoleId = this.getActiveRoleId();
+                const cachedMenu = await this.translationService.getLanguageMenu(languageCode, activeRoleId);
+                if (Array.isArray(cachedMenu) && cachedMenu.length > 0) {
+                    this.applyLanguageMenu(cachedMenu);
+                }
+                this.syncSelectedLanguage(languageCode);
+            } catch {
+                // Non-critical — other tab sync failure should not affect this tab.
+            }
+        });
     }
 
     private applyLanguageMenu(menu: any[]): void {

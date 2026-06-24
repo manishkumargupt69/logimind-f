@@ -37,7 +37,7 @@ export class JobSheetFormStore {
 
   // ── Wizard signals ────────────────────────────────────────────────────────
   currentStep = signal<number>(1);
-  totalSteps = 7;
+  totalSteps = 6;
 
   isReadOnly = signal<boolean>(false);
   isEditMode = signal<boolean>(false);
@@ -56,11 +56,99 @@ export class JobSheetFormStore {
   prevJobSheetCompletionDate: string | null = null;
   pmScheduleLoaded = false;
   ormLoadedFromDetail = false;
+  previousWorkMap = new Map<string, any>();
+  preventiveScheduleDetails: any[] = [];
 
   get kmRun(): number {
     const currentKm = this.jobSheetForm?.get('basic_info.kmReading')?.value || 0;
     const addKmRun = this.jobSheetForm?.get('basic_info.addKmRun')?.value || 0;
     return Math.max(0, (currentKm + addKmRun) - this.lastKm);
+  }
+
+  findScheduleDetail(workItemId: string): any | null {
+    for (const schedule of this.preventiveScheduleDetails) {
+      const details = schedule.details || [];
+      for (const d of details) {
+        const id = d.workItemId || d.workItem?.id;
+        if (id === workItemId) {
+          return d;
+        }
+      }
+    }
+    return null;
+  }
+
+  calculateDueStatus(
+    workItemId: string,
+    everyRunKm: number | null,
+    periodDays: number | null
+  ) {
+    let lastJobKmRun: number | null = null;
+    let lastJobDate: string | null = null;
+
+    if (workItemId && this.previousWorkMap && this.previousWorkMap.has(workItemId)) {
+      const lastWork = this.previousWorkMap.get(workItemId);
+      lastJobKmRun = lastWork.kmReading ?? null;
+      lastJobDate = lastWork.currentDate || lastWork.createdAt || null;
+    }
+
+    return this.calculateDueStatusWithValues(lastJobKmRun, lastJobDate, everyRunKm, periodDays);
+  }
+
+  calculateDueStatusWithValues(
+    lastJobKmRun: number | null,
+    lastJobDate: string | null,
+    everyRunKm: number | null,
+    periodDays: number | null
+  ) {
+    const currentKmVal = Number(this.jobSheetForm?.get('basic_info.kmReading')?.value || 0) + 
+                         Number(this.jobSheetForm?.get('basic_info.addKmRun')?.value || 0);
+
+    let dueKm: number | null = null;
+    let overdueKm: number | null = null;
+    let kmDue = false;
+
+    if (everyRunKm && everyRunKm > 0) {
+      const lastKm = lastJobKmRun || 0;
+      const preventive_km = currentKmVal - lastKm;
+      dueKm = lastKm + everyRunKm;
+      overdueKm = Math.max(0, preventive_km - everyRunKm);
+      kmDue = preventive_km >= everyRunKm;
+    }
+
+    let daysDue = false;
+    let overdueDays: number | null = null;
+    let dueDate: string | null = null;
+
+    if (periodDays && periodDays > 0) {
+      const registrationDate = this.vehicleInfo?.registrationDate || null;
+      const referenceDate = lastJobDate ? new Date(lastJobDate) : (registrationDate ? new Date(registrationDate) : null);
+      if (referenceDate) {
+        const today = new Date();
+        const daysSinceLastMaint = Math.floor(
+          (today.getTime() - referenceDate.getTime()) / (1000 * 60 * 60 * 24)
+        );
+        daysDue = daysSinceLastMaint >= periodDays;
+        overdueDays = Math.max(0, daysSinceLastMaint - periodDays);
+        const dueDateObj = new Date(referenceDate);
+        dueDateObj.setDate(dueDateObj.getDate() + periodDays);
+        dueDate = dueDateObj.toISOString();
+      } else {
+        daysDue = true;
+      }
+    }
+
+    const isDue = kmDue || daysDue;
+
+    return {
+      lastJobKmRun,
+      lastJobDate,
+      dueKm,
+      dueDate,
+      overdueKm,
+      overdueDays,
+      isDue
+    };
   }
 
   // ── Initialization ────────────────────────────────────────────────────────
@@ -132,11 +220,12 @@ export class JobSheetFormStore {
       itemName: [''],
       make: [{ value: '', disabled: true }],
       model: [{ value: '', disabled: true }],
-      availableQty: [{ value: 0, disabled: true }],
-      requiredQty: [1, [Validators.required, Validators.min(1)]],
-      approvedQty: [{ value: 0, disabled: true }],
-      issuedQty: [{ value: 0, disabled: true }],
-      pendingQty: [{ value: 0, disabled: true }],
+      availableQty: [{ value: null, disabled: true }],
+      requiredQty: [null, [Validators.required, Validators.min(1)]],
+      approvedQty: [{ value: null, disabled: true }],
+      issuedQty: [{ value: null, disabled: true }],
+      consumedQty: [{ value: null, disabled: true }],
+      pendingQty: [{ value: null, disabled: true }],
       uomId: [null],
       uomName: [{ value: '', disabled: true }],
       remarks: [''],

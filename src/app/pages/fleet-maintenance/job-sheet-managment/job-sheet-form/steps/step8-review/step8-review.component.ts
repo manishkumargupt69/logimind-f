@@ -24,4 +24,163 @@ export class Step8ReviewComponent {
   @Input() ormList: any[] = [];
   @Input() vehicleInfo: any = null;
   @Input() driverInfo: any = null;
+  @Input() lastKm = 0;
+  @Input() initialValue: any = null;
+
+  @Input() locationOptions: any[] = [];
+  @Input() jobSheetTypeOptions: any[] = [];
+  @Input() vehicleOptions: any[] = [];
+  @Input() workshopOptions: any[] = [];
+  @Input() supervisorOptions: any[] = [];
+  @Input() tyreSupervisorOptions: any[] = [];
+  @Input() storeOptions: any[] = [];
+  @Input() workGroupOptions: any[] = [];
+  @Input() workItemOptions: any[] = [];
+
+  get basicInfo() {
+    return this.formGroup?.get('basic_info')?.value || {};
+  }
+
+  get locationName(): string {
+    const id = this.basicInfo.locationId;
+    if (!id) return '-';
+    const opt = this.locationOptions?.find((o: any) => o.value === id);
+    if (opt) return opt.label;
+
+    const initialLocation = this.initialValue?.location;
+    if (initialLocation && (initialLocation.id === id || this.initialValue?.locationId === id)) {
+      return initialLocation.nameCode || initialLocation.name || this.initialValue?.locationName || '-';
+    }
+    return this.initialValue?.locationName || '-';
+  }
+
+  get jobSheetTypeName(): string {
+    const id = this.basicInfo.typeId;
+    if (!id) return '-';
+    const opt = this.jobSheetTypeOptions?.find((o: any) => o.value === id);
+    if (opt) return opt.label;
+
+    const initialType = this.initialValue?.type || this.initialValue?.jobSheetType;
+    if (initialType && (initialType.id === id || this.initialValue?.typeId === id)) {
+      return initialType.codeValue || initialType.nameCode || '-';
+    }
+    return '-';
+  }
+
+  get vehicleNumberName(): string {
+    const id = this.basicInfo.vehicleId;
+    if (!id) return '-';
+    const opt = this.vehicleOptions?.find((o: any) => o.value === id);
+    if (opt) return opt.label;
+
+    return this.initialValue?.vehicle?.vehicleNumber || this.initialValue?.vehicleNumber || '-';
+  }
+
+  get workshopName(): string {
+    const id = this.basicInfo.workshopVendorId;
+    if (!id) return '-';
+    const opt = this.workshopOptions?.find((o: any) => o.value === id);
+    if (opt) return opt.label;
+
+    const initialWorkshop = this.initialValue?.workshopVendor || this.initialValue?.workshop;
+    if (initialWorkshop && (initialWorkshop.id === id || this.initialValue?.workshopVendorId === id)) {
+      return initialWorkshop.nameCode || initialWorkshop.vendorName || '-';
+    }
+    return '-';
+  }
+
+  get supervisorName(): string {
+    const id = this.basicInfo.supervisorId;
+    if (!id) return '-';
+    const opt = this.supervisorOptions?.find((o: any) => o.value === id);
+    if (opt) return opt.label || opt.name;
+
+    const initialSupervisor = this.initialValue?.supervisor;
+    if (initialSupervisor && (initialSupervisor.id === id || this.initialValue?.supervisorId === id)) {
+      return initialSupervisor.name || initialSupervisor.nameCode || this.initialValue?.supervisorName || '-';
+    }
+    return this.initialValue?.supervisorName || '-';
+  }
+
+  get tyreSupervisorName(): string {
+    const id = this.basicInfo.tyreSupervisorId;
+    if (!id) return '-';
+    const opt = this.tyreSupervisorOptions?.find((o: any) => o.value === id);
+    if (opt) return opt.label || opt.name;
+
+    const initialTyreSupervisor = this.initialValue?.tyreSupervisor;
+    if (initialTyreSupervisor && (initialTyreSupervisor.id === id || this.initialValue?.tyreSupervisorId === id)) {
+      return initialTyreSupervisor.name || initialTyreSupervisor.nameCode || '-';
+    }
+    return '-';
+  }
+
+  get storeName(): string {
+    const id = this.basicInfo.storeId;
+    if (!id) return '-';
+    const opt = this.storeOptions?.find((o: any) => o.value === id);
+    if (opt) return opt.label;
+
+    const initialStore = this.initialValue?.store;
+    if (initialStore && (initialStore.id === id || this.initialValue?.storeId === id)) {
+      return initialStore.storeName || '-';
+    }
+    return '-';
+  }
+
+  get kmRun(): number {
+    const currentKm = this.basicInfo.kmReading || 0;
+    const addKmRun = this.basicInfo.addKmRun || 0;
+    return Math.max(0, (currentKm + addKmRun) - this.lastKm);
+  }
+
+  get resolvedComplaints() {
+    const list = this.formGroup?.get('step_complaints.driverComplaints')?.value || [];
+    const initialComplaints = this.initialValue?.driverComplaints || [];
+
+    return list.map((item: any) => {
+      const workGroupOpt = this.workGroupOptions?.find((o: any) => o.value === item.workGroupId);
+      let workGroupName = workGroupOpt?.label || '';
+
+      const workItemOpt = this.workItemOptions?.find((o: any) => o.value === item.workItemId);
+      let workItemName = workItemOpt?.label || '';
+
+      if (!workGroupName || !workItemName) {
+        const matchingInitial = initialComplaints.find((c: any) => c.id === item.id || c.lineNo === item.lineNo);
+        if (matchingInitial) {
+          if (!workGroupName) {
+            workGroupName = matchingInitial.workGroup?.itemWorkSubGroup?.codeValue ||
+                            matchingInitial.workGroup?.description ||
+                            matchingInitial.workGroupName || '';
+          }
+          if (!workItemName) {
+            workItemName = matchingInitial.workItem?.nameCode ||
+                           matchingInitial.workItem?.itemName ||
+                           matchingInitial.workItemName || '';
+          }
+        }
+      }
+
+      return {
+        ...item,
+        workGroupName: workGroupName || '-',
+        workItemName: workItemName || '-',
+        complaintText: item.complaint || '-',
+        actionRemarksText: item.actionRemarks || '-'
+      };
+    });
+  }
+
+  get pmList() {
+    const list = this.formGroup?.get('step_preventive.preventiveMaintenances')?.value || [];
+    return list.filter((item: any) => item.selected);
+  }
+
+  get mechanics() {
+    return this.formGroup?.get('step_mechanic.mechanics')?.value || [];
+  }
+
+  get materials() {
+    return this.formGroup?.get('step_material.materials')?.value || [];
+  }
 }
