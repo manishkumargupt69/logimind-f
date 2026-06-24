@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiClientService } from '@/core/api/api-client.service';
-import { INSTRUCTION_ENDPOINTS, SHIP_POINT_ENDPOINTS } from '@/apiEndPoint';
+import { ACTIVITY_MASTER_ENDPOINTS, CITY_ENDPOINTS, COUNTRY_ENDPOINTS, INSTRUCTION_ENDPOINTS, SERVICE_NETWORK_ENDPOINTS, SHIP_POINT_ENDPOINTS, STATE_ENDPOINTS, TRANSPORT_ROUTE_ENDPOINTS } from '@/apiEndPoint';
 
 @Injectable({
   providedIn: 'root'
@@ -23,5 +23,56 @@ export class OperationService {
 
   deleteShipPoint(ids: string[]): Observable<any> {
     return this.apiClient.delete(SHIP_POINT_ENDPOINTS.DELETE, 'api', { body: { ids } });
+  }
+
+  getTransportRoute(payload: any): Observable<any> {
+    return this.apiClient.post(TRANSPORT_ROUTE_ENDPOINTS.GET_ALL, payload);
+  }
+
+  deleteTransportRoute(ids: string[]): Observable<any> {
+    return this.apiClient.delete(TRANSPORT_ROUTE_ENDPOINTS.DELETE, 'api', { body: { ids } });
+  }
+
+  getServiceNetwork(payload: any): Observable<any> {
+    return this.apiClient.post(SERVICE_NETWORK_ENDPOINTS.GET_ALL, payload);
+  }
+
+  deleteServiceNetwork(ids: string[]): Observable<any> {
+    return this.apiClient.delete(SERVICE_NETWORK_ENDPOINTS.DELETE, 'api', { body: { ids } });
+  }
+
+  getCountry(payload: any): Observable<any> {
+    return this.apiClient.post(COUNTRY_ENDPOINTS.GET_ALL, payload);
+  }
+
+  deleteCountry(ids: string[]): Observable<any> {
+    return this.apiClient.delete(COUNTRY_ENDPOINTS.DELETE, 'api', { body: { ids } });
+  }
+  getState(payload: any): Observable<any> {
+    return this.apiClient.post(STATE_ENDPOINTS.GET_ALL, payload);
+  }
+
+  deleteState(ids: string[]): Observable<any> {
+    return this.apiClient.delete(STATE_ENDPOINTS.DELETE, 'api', { body: { ids } });
+  }
+
+  getCity(payload: any): Observable<any> {
+    return this.apiClient.post(CITY_ENDPOINTS.GET_ALL, payload);
+  }
+
+  facilityCity(payload: any): Observable<any> {
+    return this.apiClient.post(CITY_ENDPOINTS.FACILITY, payload);
+  }
+
+  deleteCity(ids: string[]): Observable<any> {
+    return this.apiClient.delete(CITY_ENDPOINTS.DELETE, 'api', { body: { ids } });
+  }
+
+  getActivity(payload: any): Observable<any> {
+    return this.apiClient.post(ACTIVITY_MASTER_ENDPOINTS.GET_ALL, payload);
+  }
+
+  deleteActivity(ids: string[]): Observable<any> {
+    return this.apiClient.delete(ACTIVITY_MASTER_ENDPOINTS.DELETE, 'api', { body: { ids } });
   }
 }

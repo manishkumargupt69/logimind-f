@@ -85,6 +85,7 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
             codeValue: true
           }
         },
+        gcType:{select:{codeValue:true, id:true}},
         serviceNetwork:{select:{name:true}},
         vehicleType:{select:{vehicleType:true}},
         customer: {

@@ -74,8 +74,8 @@ export class ServiceMasterComponent implements OnDestroy {
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
       ...extra,
       include: {
-        serviceName: true,
-        SubService: true
+        serviceName: {select : {id:true, itemName:true, nameCode:true}},
+        cnType: {select :{codeValue:true, id:true}}
       }
     };
   }

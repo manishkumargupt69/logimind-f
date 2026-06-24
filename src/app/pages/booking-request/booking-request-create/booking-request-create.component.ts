@@ -18,7 +18,6 @@ import { UtilityService } from '@/layout/service/utility.service';
 import { DynamicFormComponent } from '@/shared/dynamic-form/dynamic-form.component';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { MasterApiService } from '@/shared/services/master-api.service';
-import { NetworkService } from '@/pages/master/network/network.service';
 import { MaskValuePipe } from '@/shared/pipe/mask-value.pipe';
 import * as ExcelJS from 'exceljs';
 
@@ -49,6 +48,7 @@ import { BOOKING_FORM_TAB_VISIBILITY_CONFIG, BOOKING_FORM_VISIBILITY_CONFIG, Fie
 import { CN_MANAGEMENT_FORM_VISIBILITY_CONFIG } from '../../operations/cn-management/cn-management-create/cn-management-form-visibility.config';
 import { cnManagementService } from '../../operations/cn-management/services/cn-managementService';
 import { SerialNoDialogComponent } from '@/shared/components/serial-no-dialog/serialNo-dialog.component';
+import { OperationService } from '@/pages/masterData/operation/operation.service';
 interface StepItem {
   label: string;
   command: () => void;
@@ -145,7 +145,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   private utilityService = inject(UtilityService);
   private masterFieldConfigService = inject(MasterFieldConfigService);
   private masterApiService = inject(MasterApiService);
-  private networkService = inject(NetworkService);
+  private operationService = inject(OperationService);
   readonly translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
 
@@ -195,7 +195,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   formControlOptionMap: Record<string, string> = {
     // --- Step 1: Basic Information & Services ---
-    gcType: "gcTypeOptions",
+    gcTypeId: "gcTypeOptions",
     customerId: "customerOptions",
     customerContractId: "customerContractOptions",
     consignorId: "consignorOptions",
@@ -560,7 +560,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   }
 
   // Dropdown options
-  gcTypeOptions: any[] = ['Commercial', 'HHG'].map(type => ({ label: type, value: type }));
+  gcTypeOptions: any[] =  [];
   transportServiceTypeOptions: any[] = [];
   bookingStatusOptions: any[] = [];
   riskCoverOptions: any[] = [];
@@ -1550,7 +1550,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
           return this.getLabelFromOptions(value, this.riskCoverOptions);
         case 'brStatusId':
           return this.getLabelFromOptions(value, this.bookingStatusOptions);
-        case 'gcType':
+        case 'gcTypeId':
           return this.getLabelFromOptions(value, this.gcTypeOptions);
         case 'customerContractId':
           return this.getLabelFromOptions(value, this.customerContractOptions);
@@ -1902,6 +1902,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     const statusInclude = options?.statusInclude ?? (this.fromPage === 'CN' ? 'gcStatus' : 'brStatus');
     if (statusInclude === 'gcStatus') {
       payload.include.gcStatus = { select: { codeValue: true } };
+      payload.include.gcType= { select: { codeValue: true, id: true } };
     } else {
       payload.include.brStatus = { select: { codeValue: true } };
     }
@@ -1929,7 +1930,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         this.setRelatedBrCnItems(mockBookingData);
 
         // Patch customer, consignor, consignee first
-        const { gcType, customerId, consignorId, consigneeId, bookingJobs, transportServiceTypeId, customerContract, vehicleTypeId } = mockBookingData;
+        const { gcTypeId, customerId, consignorId, consigneeId, bookingJobs, transportServiceTypeId, customerContract, vehicleTypeId } = mockBookingData;
         this.bookingJobs = bookingJobs || [];
         if (this.fromPage === 'CN' && mockBookingData?.brStatus) {
           delete mockBookingData?.brStatus;
@@ -1958,7 +1959,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
           this.ensureVehicleTypeOptionLoaded(vehicleTypeId);
         }
 
-        mockBookingData?.bookingJobs?.sort((a: any, b: any) => (a?.sequence || 0) - (b?.sequence || 0));
+        // mockBookingData?.bookingJobs?.sort((a: any, b: any) => (a?.sequence || 0) - (b?.sequence || 0));
 
         if (this.fromPage === 'BR' && mockBookingData?.brStatus?.codeValue === 'Confirmed') {
           this.isReadOnly = true;
@@ -1995,10 +1996,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
           this.fetchJobLegs(true);
         }
 
-        if (gcType) {
-          const gcTypeOpt = this.gcTypeOptions.find(opt => opt.value === gcType);
+        if (gcTypeId) {
+          const gcTypeOpt = this.gcTypeOptions.find(opt => opt.value === gcTypeId);
           if (gcTypeOpt) {
-            this.bookingForm.patchValue({ gcType: gcTypeOpt.value });
+            this.bookingForm.patchValue({ gcTypeId: gcTypeOpt.value });
           }
         }
 
@@ -2089,7 +2090,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
           { key: 'transportServiceTypeId', options: this.transportServiceTypeOptions },
           { key: 'transportSubService', options: this.transportSubServiceIdOptions },
           { key: 'BookingService', options: this.BookingServiceOptions },
-          { key: 'gcType', options: this.gcTypeOptions },
+          { key: 'gcTypeId', options: this.gcTypeOptions },
           { key: 'riskCoverId', options: this.loadUomOptions },
           { key: 'loadWeightUom', options: this.containsOptions },
           { key: 'brStatusId', options: this.bookingStatusOptions },
@@ -2523,7 +2524,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         // Basic Information - in exact sequence as specified
 
         bookingRequestId: [''], // CN add-only: selected booking to prefill from
-        gcType: ['',], // CN Type for CN page
+        gcTypeId: [null], // CN Type for CN page
         gcDate: [new Date(),],// for CN page
         customerPRRef: ['',], // Should be Unique for same customer
         brDateTime: [new Date(),], // Default System Date
@@ -2815,7 +2816,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     const payload: any = {
       sortBy: 'codeValue',
       sortOrder: 'asc',
-      filters: { codeType: 'CNTYPE' }
+      filters: { codeType: 'CNType' }
     };
     if (searchTerm) {
       payload.filters = { ...payload.filters, codeValue: { contains: searchTerm } };
@@ -2867,7 +2868,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
 
     // Customer options will be loaded from API
-    // this.loadGcTypeOptions();
+    this.loadGcTypeOptions();
     this.loadShipPointType();
     this.loadCustomerOptions();
     this.loadVehicleTypeOptions();
@@ -4802,7 +4803,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       }
     }
 
-    this.networkService.getServiceNetwork(payload).subscribe((response: any) => {
+    this.operationService.getServiceNetwork(payload).subscribe((response: any) => {
       if (response && response?.data?.data?.length > 0) {
         this.transportServiceNetwork = response?.data?.data[0] || {};
         this.prepareAllServicesSelection(dontRefresh);

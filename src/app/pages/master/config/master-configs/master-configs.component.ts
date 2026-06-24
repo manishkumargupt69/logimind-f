@@ -17,7 +17,7 @@ import { TransactionComponent } from '../transaction/transaction.component';
 import { WorkEngineComponent } from '@/pages/masterData/configuration/work-engine/work-engine.component';
 import { ChangeLogConfigurationComponent } from '../change-log-configuration/change-log-configuration.component';
 import { AccessManagementTableComponent } from '../acess-management/access-management-table/access-management-table.component';
-import { FormulaMasterListComponent } from '../../formula-master/formula-master-list/formula-master-list.component';
+import { FormulaMasterListComponent } from '@/pages/masterData/configuration/formula-master/formula-master-list/formula-master-list.component';
 import { AutoMailConfigComponent } from '../auto-mail-config/auto-mail-config.component';
 
 

@@ -16,27 +16,254 @@
     </section>
 
     <ng-container *ngIf="showInfo">
-        <!-- Stepper -->
-        <!-- Stepper -->
-        <div class="stepper-card">
-            <div class="stepper-wrap" [style.--num-steps]="bookingMilestoneTimeline.length">
-                <!-- Track Line -->
-                <div class="stepper-track">
-                    <div class="stepper-track-fill" [style.width.%]="bookingProgressLinePercent"></div>
-                </div>
-                <div class="stepper">
-                    <div class="step" *ngFor="let m of bookingMilestoneTimeline; let i = index" 
-                         [class.done]="m.completed" 
-                         [class.active]="selectedBookingMilestoneKey === m.key" 
-                         (click)="onBookingMilestoneClick(m)">
-                        <div class="step-circle">
-                            <i class="pi pi-check" *ngIf="m.completed"></i>
-                            <span *ngIf="!m.completed">{{ i + 1 }}</span>
+        <!-- Booking Milestone Timeline -->
+        <div class="milestone-tl-card">
+            <div class="mtl-header">
+                <span class="mtl-title"><i class="pi pi-list-check"></i>
+                    {{ t('label.orderMilestones', 'Order Milestones') }}</span>
+                <span class="mtl-bknum">{{ bookingInfo.bookingNumber }}</span>
+            </div>
+
+            <!-- Horizontal scrollable nodes -->
+            <div class="mtl-scroll-outer">
+                <div class="mtl-nodes">
+                    <div class="mtl-node"
+                         *ngFor="let m of orderMilestones; let i = index; let last = last"
+                         [class.mtl-completed]="m.milestoneStatus === 'completed'"
+                         [class.mtl-inprogress]="m.milestoneStatus === 'in-progress'"
+                         [class.mtl-pending]="m.milestoneStatus === 'pending'"
+                         [class.mtl-expandable]="m.type !== 'order-created' && m.type !== 'order-confirmed'"
+                         [class.mtl-expanded]="expandedMilestoneKey === m.key">
+
+                        <!-- Timestamp above -->
+                        <div class="mtl-ts">
+                            <ng-container *ngIf="m.timeStamp">
+                                <span class="ts-date">{{ m.timeStamp | date:'dd MMM' }}</span>
+                                <span class="ts-time">{{ m.timeStamp | date:'hh:mm a' }}</span>
+                            </ng-container>
+                            <span class="ts-empty" *ngIf="!m.timeStamp">—</span>
                         </div>
-                        <span class="step-text">{{ m.label }}</span>
-                        <span class="step-time" *ngIf="m.completed && m.timeStamp">{{ m.timeStamp | date: 'dd MMM, hh:mm a' }}</span>
+
+                        <!-- Icon row with connectors -->
+                        <div class="mtl-icon-row">
+                            <div class="mtl-conn" [class.conn-done]="isConnectorDone(i)" *ngIf="i > 0"></div>
+                            <button type="button" class="mtl-icon-btn"
+                                    (click)="onMilestoneNodeClick(m)"
+                                    [attr.aria-label]="m.label"
+                                    [disabled]="m.type === 'order-created' || m.type === 'order-confirmed'">
+                                <i class="pi pi-check" *ngIf="m.milestoneStatus === 'completed'"></i>
+                                <span class="ip-dot" *ngIf="m.milestoneStatus === 'in-progress'"></span>
+                                <span class="pending-ring" *ngIf="m.milestoneStatus === 'pending'"></span>
+                            </button>
+                            <div class="mtl-conn" [class.conn-done]="m.milestoneStatus === 'completed'" *ngIf="!last"></div>
+                        </div>
+
+                        <!-- Label below -->
+                        <div class="mtl-label" (click)="onMilestoneNodeClick(m)">
+                            {{ m.label }}
+                            <i class="pi pi-chevron-down mtl-caret"
+                               *ngIf="m.type !== 'order-created' && m.type !== 'order-confirmed'"
+                               [class.rotated]="expandedMilestoneKey === m.key"></i>
+                        </div>
                     </div>
                 </div>
+            </div>
+
+            <!-- Expanded detail panel -->
+            <div class="mtl-detail" *ngIf="expandedMilestone">
+
+                <!-- CN Assigned -->
+                <ng-container *ngIf="expandedMilestone.type === 'cn-assigned'">
+                    <div class="mtl-detail-title">
+                        <i class="pi pi-file-o"></i>
+                        {{ t('label.assignedConsignments', 'Assigned Consignments') }}
+                    </div>
+                    <div class="cn-assign-list">
+                        <div class="cn-assign-row" *ngFor="let cn of expandedMilestone.cnAssignments">
+                            <span class="cn-num"><i class="pi pi-tag"></i> {{ cn.cnNumber }}</span>
+                            <span class="status-pill" [ngClass]="getStatusClass(cn.status.toLowerCase())">{{ cn.status }}</span>
+                            <span class="cn-assign-time" *ngIf="cn.assignedAt">
+                                <i class="pi pi-clock"></i> {{ cn.assignedAt | date:'dd MMM, hh:mm a' }}
+                            </span>
+                        </div>
+                        <div class="empty-msg" *ngIf="!expandedMilestone.cnAssignments?.length">
+                            {{ t('errorMessages.noDataFound', 'No CNs assigned yet') }}
+                        </div>
+                    </div>
+                </ng-container>
+
+                <!-- Non-transport job — Activity / Action tree -->
+                <ng-container *ngIf="expandedMilestone.type === 'job' && expandedMilestone.jobData?.jobType === 'non-transport'">
+                    <ng-container *ngIf="expandedMilestone.jobData as job">
+                    <div class="job-detail-wrap">
+                        <div class="job-detail-header">
+                            <div class="jd-title-row">
+                                <span class="jd-name">{{ job.jobName }}</span>
+                                <span class="status-pill" [ngClass]="getStatusClass((job.status || '').toLowerCase())">
+                                    {{ job.status }}
+                                </span>
+                            </div>
+                            <div class="jd-times">
+                                <span *ngIf="job.startedAt">
+                                    <i class="pi pi-play-circle"></i>
+                                    {{ job.startedAt | date:'dd MMM, hh:mm a' }}
+                                </span>
+                                <span *ngIf="job.completedAt">
+                                    <i class="pi pi-check-circle"></i>
+                                    {{ job.completedAt | date:'dd MMM, hh:mm a' }}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="activity-tree" *ngIf="job.activities?.length">
+                            <div class="activity-node" *ngFor="let act of job.activities">
+                                <div class="act-header">
+                                    <span class="act-dot" [class.act-dot-done]="act.status === 'Completed'"></span>
+                                    <span class="act-name">{{ act.activityName }}</span>
+                                    <span class="status-pill sm" [ngClass]="getStatusClass(act.status.toLowerCase())">{{ act.status }}</span>
+                                    <span class="act-time" *ngIf="act.completedAt">{{ act.completedAt | date:'dd MMM, hh:mm a' }}</span>
+                                </div>
+                                <div class="action-list" *ngIf="act.actions.length">
+                                    <div class="action-row" *ngFor="let action of act.actions">
+                                        <span class="action-bullet"></span>
+                                        <span class="action-name">{{ action.actionName }}</span>
+                                        <span class="status-pill sm" [ngClass]="getStatusClass(action.status.toLowerCase())">{{ action.status }}</span>
+                                        <span class="action-time" *ngIf="action.completedAt">{{ action.completedAt | date:'dd MMM, hh:mm a' }}</span>
+                                        <span class="action-by" *ngIf="action.completedBy">
+                                            <i class="pi pi-user"></i> {{ action.completedBy }}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    </ng-container>
+                </ng-container>
+
+                <!-- Transport job — Pickup (trip columns) -->
+                <ng-container *ngIf="expandedMilestone.type === 'job' && expandedMilestone.jobData?.transportType === 'pickup'">
+                    <ng-container *ngIf="expandedMilestone.jobData as job">
+                        <div class="job-detail-wrap">
+                            <div class="job-detail-header">
+                                <div class="jd-title-row">
+                                    <span class="jd-name">{{ job.jobName }}</span>
+                                    <span class="status-pill" [ngClass]="getStatusClass((job.status || '').toLowerCase())">{{ job.status }}</span>
+                                </div>
+                            </div>
+                            <div class="trip-cols-scroll">
+                                <div class="trip-col" *ngFor="let trip of job.trips">
+                                    <div class="trip-col-header">
+                                        <span class="trip-num"><i class="pi pi-car"></i> {{ trip.tripNumber }}</span>
+                                        <div class="trip-cns">
+                                            <span class="cn-badge" *ngFor="let cn of trip.cns">{{ cn }}</span>
+                                        </div>
+                                        <span class="status-pill sm" [ngClass]="getStatusClass(trip.status.toLowerCase())">{{ trip.status }}</span>
+                                    </div>
+                                    <div class="trip-col-body">
+                                        <div class="td-row">
+                                            <i class="pi pi-truck"></i>
+                                            <span>{{ t('label.vehicle', 'Vehicle') }}</span>
+                                            <strong>{{ trip.vehicle || '-' }}</strong>
+                                        </div>
+                                        <div class="td-row">
+                                            <i class="pi pi-user"></i>
+                                            <span>{{ t('label.driver', 'Driver') }}</span>
+                                            <strong>{{ trip.driver || '-' }}</strong>
+                                        </div>
+                                        <div class="td-row">
+                                            <i class="pi pi-clock"></i>
+                                            <span>{{ t('label.pickupDateTime', 'Pickup Date/Time') }}</span>
+                                            <strong>{{ (trip.pickupDateTime | date:'dd MMM, hh:mm a') || '-' }}</strong>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </ng-container>
+                </ng-container>
+
+                <!-- Transport job — Line Haul (trip columns) -->
+                <ng-container *ngIf="expandedMilestone.type === 'job' && expandedMilestone.jobData?.transportType === 'linehaul'">
+                    <ng-container *ngIf="expandedMilestone.jobData as job">
+                        <div class="job-detail-wrap">
+                            <div class="job-detail-header">
+                                <div class="jd-title-row">
+                                    <span class="jd-name">{{ job.jobName }}</span>
+                                    <span class="status-pill" [ngClass]="getStatusClass((job.status || '').toLowerCase())">{{ job.status }}</span>
+                                </div>
+                            </div>
+                            <div class="trip-cols-scroll">
+                                <div class="trip-col" *ngFor="let trip of job.trips">
+                                    <div class="trip-col-header">
+                                        <span class="trip-num"><i class="pi pi-send"></i> {{ trip.tripNumber }}</span>
+                                        <div class="trip-cns">
+                                            <span class="cn-badge" *ngFor="let cn of trip.cns">{{ cn }}</span>
+                                        </div>
+                                        <span class="status-pill sm" [ngClass]="getStatusClass(trip.status.toLowerCase())">{{ trip.status }}</span>
+                                    </div>
+                                    <div class="trip-col-body">
+                                        <div class="hub-journey-wrap">
+                                            <div class="hub-node" *ngFor="let hub of trip.hubs; let hlast = last">
+                                                <div class="hub-track">
+                                                    <div class="hub-dot" [class.hub-dot-done]="hub.status === 'Departed' || hub.status === 'Arrived' || hub.status === 'Completed'"></div>
+                                                    <div class="hub-vert-line" *ngIf="!hlast"></div>
+                                                </div>
+                                                <div class="hub-info">
+                                                    <div class="hub-name-row">
+                                                        <span class="hub-name"><i class="pi pi-building"></i> {{ hub.hubName }}</span>
+                                                        <span class="hub-location"><i class="pi pi-map-marker"></i> {{ hub.location }}</span>
+                                                        <span class="status-pill sm" [ngClass]="getStatusClass(hub.status.toLowerCase())">{{ hub.status }}</span>
+                                                    </div>
+                                                    <div class="hub-times">
+                                                        <span *ngIf="hub.arrivalTime"><i class="pi pi-sign-in"></i> {{ t('label.arrival', 'Arrival') }}: {{ hub.arrivalTime | date:'dd MMM, hh:mm a' }}</span>
+                                                        <span *ngIf="hub.departureTime"><i class="pi pi-sign-out"></i> {{ t('label.departure', 'Departure') }}: {{ hub.departureTime | date:'dd MMM, hh:mm a' }}</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </ng-container>
+                </ng-container>
+
+                <!-- Transport job — Delivery (trip columns) -->
+                <ng-container *ngIf="expandedMilestone.type === 'job' && expandedMilestone.jobData?.transportType === 'delivery'">
+                    <ng-container *ngIf="expandedMilestone.jobData as job">
+                        <div class="job-detail-wrap">
+                            <div class="job-detail-header">
+                                <div class="jd-title-row">
+                                    <span class="jd-name">{{ job.jobName }}</span>
+                                    <span class="status-pill" [ngClass]="getStatusClass((job.status || '').toLowerCase())">{{ job.status }}</span>
+                                </div>
+                            </div>
+                            <div class="trip-cols-scroll">
+                                <div class="trip-col" *ngFor="let trip of job.trips">
+                                    <div class="trip-col-header">
+                                        <span class="trip-num"><i class="pi pi-box"></i> {{ trip.tripNumber }}</span>
+                                        <div class="trip-cns">
+                                            <span class="cn-badge" *ngFor="let cn of trip.cns">{{ cn }}</span>
+                                        </div>
+                                        <span class="status-pill sm" [ngClass]="getStatusClass(trip.status.toLowerCase())">{{ trip.status }}</span>
+                                    </div>
+                                    <div class="trip-col-body">
+                                        <div class="delivery-stages-wrap">
+                                            <div class="del-stage-row" *ngFor="let stage of trip.deliveryStages">
+                                                <div class="del-dot" [class.del-dot-done]="stage.status === 'Completed'"></div>
+                                                <div class="del-stage-info">
+                                                    <span class="del-stage-label">{{ stage.label }}</span>
+                                                    <span class="status-pill sm" [ngClass]="getStatusClass(stage.status.toLowerCase())">{{ stage.status }}</span>
+                                                    <span class="del-stage-time" *ngIf="stage.time">{{ stage.time | date:'dd MMM, hh:mm a' }}</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </ng-container>
+                </ng-container>
+
             </div>
         </div>
 

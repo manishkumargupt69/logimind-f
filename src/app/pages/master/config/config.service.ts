@@ -4,6 +4,25 @@ import { environment } from 'src/environment/environment';
 import { Observable } from 'rxjs';
 import { ACTIVITY_MASTER_ENDPOINTS, ROLE_BASED_DATA_SECURITY_ENDPOINTS, CARRIER_ENDPOINTS, FACE_LOG_ENDPOINTS, CHANGE_AUDIT_LOG, CHARGE_HIERARCHY_ENDPOINTS, CONSIGNOR_CONSIGNEE_ENDPOINTS, EMPLOYEE_ENDPOINTS, FINANCIAL_YEAR, JOB_ENDPOINTS, LANGUAGE_ENDPOINTS, MATERIAL_ENDPOINTS, NOTIFICATION_ENDPOINTS, PROCESS_LEVEL_ENDPOINTS, SCHEDULE_ENDPOINTS, SERVICE_ENDPOINTS, SERVICE_JOB_MAPPING_ENDPOINTS, STATIONARY_ENDPOINTS, SYSTEM_LEVEL_ENDPOINTS, ODA_ENDPOINTS, TRANSPORT_ROUTE_ENDPOINTS, TRANSACTION_ENDPOINTS, JOB_MASTER_ENDPOINTS, AUTO_MAIL_CONFIG_ENDPOINTS, MASTER_ADMIN_SKILL, MASTER_MECHANIC, GET_TABLE_SETTINGS, CHANGE_LOG_CONFIG_ENDPOINTS } from '@/apiEndPoint';
 
+export interface ColumnSettingDto {
+  field: string;
+  headerName: string;
+  hide: boolean;
+  filter: boolean;
+  sortable: boolean;
+  directValue: any;
+  order?: number | null;
+  width?: number | null;
+
+}
+
+
+export interface TableSettingDto {
+  tableName: string;
+  userId?: string | null;
+  roleId?: string | null;
+  settings: ColumnSettingDto[];
+}
 
 @Injectable({
   providedIn: 'root'
@@ -30,6 +49,33 @@ export class ConfigService {
   addLanguage(data: any): Observable<{ status: string; data: any }> {
     return this.http.post<{ status: string; data: any }>(
       `${environment.baseUrls.api}${LANGUAGE_ENDPOINTS['ADD']}`, data
+    );
+  }
+
+  // table setting
+  saveTableSetting(payload: {
+    tableName: string;
+    settings: any[];
+    clientId?: number | null;
+    targetUserId?: string;
+    targetRoleId?: string | number;
+  }): Observable<any> {
+    return this.http.post(`${environment.baseUrls.api}tableSetting/save-tableSetting`, payload);
+  }
+
+  searchTableSettings(payload: any) {
+    return this.http.post<any>(`${environment.baseUrls.api}tableSetting/search-tableSetting`, payload);
+  }
+
+  getEffectiveSettingByTableName(payload: {
+    tableName: string;
+    clientId?: number | null;
+    targetUserId?: string;
+    targetRoleId?: string | number;
+  }): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrls.api}tableSetting/get-effective-setting`,
+      payload
     );
   }
 
@@ -147,33 +193,6 @@ export class ConfigService {
     return this.http.post(`${environment.baseUrls.api}${PROCESS_LEVEL_ENDPOINTS['GET_DETAIL']}/${id}`, {});
   }
 
-  // Activity api
-  getActivity(payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrls.api}${ACTIVITY_MASTER_ENDPOINTS['GET_ALL']}`, payload);
-  }
-
-  deleteActivity(ids: string[]): Observable<{ status: string; data: any }> {
-    return this.http.request<{ status: string; data: any }>(
-      'delete',
-      `${environment.baseUrls.api}${ACTIVITY_MASTER_ENDPOINTS['DELETE']}`,
-      {
-        body: { ids }
-      }
-    );
-  }
-
-  updateActivity(id: string, data: any): Observable<{ status: string; data: any }> {
-    return this.http.put<{ status: string; data: any }>(
-      `${environment.baseUrls.api}${ACTIVITY_MASTER_ENDPOINTS['UPDATE']}/${id}`, data
-    );
-  }
-
-  addActivity(data: any): Observable<{ status: string; data: any }> {
-    return this.http.post<{ status: string; data: any }>(
-      `${environment.baseUrls.api}${ACTIVITY_MASTER_ENDPOINTS['ADD']}`, data
-    );
-  }
-
   // job api
   getJob(payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrls.api}${JOB_ENDPOINTS['GET_ALL']}`, payload);
@@ -220,34 +239,6 @@ export class ConfigService {
       {
         body: { ids }
       }
-    );
-  }
-
-
-  // Consignor-Consignee
-  getConsignorConsignee(payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrls.api}${CONSIGNOR_CONSIGNEE_ENDPOINTS['GET_ALL']}`, payload);
-  }
-
-  deleteConsignorConsignee(ids: string[]): Observable<{ status: string; data: any }> {
-    return this.http.request<{ status: string; data: any }>(
-      'delete',
-      `${environment.baseUrls.api}${CONSIGNOR_CONSIGNEE_ENDPOINTS['DELETE']}`,
-      {
-        body: { ids }
-      }
-    );
-  }
-
-  updateConsignorConsignee(id: string, data: any): Observable<{ status: string; data: any }> {
-    return this.http.put<{ status: string; data: any }>(
-      `${environment.baseUrls.api}${CONSIGNOR_CONSIGNEE_ENDPOINTS['UPDATE']}/${id}`, data
-    );
-  }
-
-  addConsignorConsignee(data: any): Observable<{ status: string; data: any }> {
-    return this.http.post<{ status: string; data: any }>(
-      `${environment.baseUrls.api}${CONSIGNOR_CONSIGNEE_ENDPOINTS['ADD']}`, data
     );
   }
 
@@ -367,34 +358,6 @@ export class ConfigService {
       data
     );
   }
-  // servicejobmappping 
-  getServiceJobMapping(payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrls.api}${SERVICE_JOB_MAPPING_ENDPOINTS.GET_ALL}`, payload);
-  }
-
-  deleteServiceJobMapping(ids: string[]): Observable<{ status: string; data: any }> {
-    return this.http.request<{ status: string; data: any }>(
-      'delete',
-      `${environment.baseUrls.api}${SERVICE_JOB_MAPPING_ENDPOINTS.DELETE}`,
-      {
-        body: { ids }
-      }
-    );
-  }
-
-  updateServiceJobMapping(id: string, data: any): Observable<{ status: string; data: any }> {
-    return this.http.put<{ status: string; data: any }>(
-      `${environment.baseUrls.api}${SERVICE_JOB_MAPPING_ENDPOINTS.UPDATE}/${id}`,
-      data
-    );
-  }
-
-  addServiceJobMapping(data: any): Observable<{ status: string; data: any }> {
-    return this.http.post<{ status: string; data: any }>(
-      `${environment.baseUrls.api}${SERVICE_JOB_MAPPING_ENDPOINTS.ADD}`,
-      data
-    );
-  }
 
   getEmployee(payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrls.api}${EMPLOYEE_ENDPOINTS['GET_ALL']}`, payload);
@@ -424,29 +387,6 @@ export class ConfigService {
 
   detailEmployee(id: string, payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrls.api}${EMPLOYEE_ENDPOINTS['GET_DETAIL']}/${id}`, payload);
-  }
-
-  //  Carrier API
-  getCarrier(payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrls.api}${CARRIER_ENDPOINTS['GET_ALL']}`, payload);
-  }
-
-  deleteCarrier(ids: string[]): Observable<{ status: string; data: any }> {
-    return this.http.request<{ status: string; data: any }>('delete', `${environment.baseUrls.api}${CARRIER_ENDPOINTS['DELETE']}`, {
-      body: { ids }
-    });
-  }
-
-  updateCarrier(id: string, data: any): Observable<{ status: string; data: any }> {
-    return this.http.put<{ status: string; data: any }>(
-      `${environment.baseUrls.api}${CARRIER_ENDPOINTS['UPDATE']}/${id}`, data
-    );
-  }
-
-  addCarrier(data: any): Observable<{ status: string; data: any }> {
-    return this.http.post<{ status: string; data: any }>(
-      `${environment.baseUrls.api}${CARRIER_ENDPOINTS['ADD']}`, data
-    );
   }
 
   // Schedule API

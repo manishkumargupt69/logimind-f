@@ -8,17 +8,6 @@ export const CONFIG_ROUTES: Routes = [
         loadComponent: () => import('./master-configs/master-configs.component').then((m) => m.MasterConfigsComponent)
     },
     {
-        path: 'service-job-map',
-        data: { breadcrumb: 'Service Job Mapping' },
-        loadComponent: () => import('./service-job-mapping/service-job-mapping.component').then((m) => m.ServiceJobMappingComponent)
-    },
-    {
-        path: 'service-job-map/form',
-        data: { breadcrumb: 'Service Job Mapping Form' },
-        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
-        canActivate: [FormAccessGuard]
-    },
-    {
         path: 'language',
         data: { breadcrumb: 'Language' },
         loadComponent: () => import('./language/language.component').then((m) => m.LanguageComponent)
@@ -41,11 +30,6 @@ export const CONFIG_ROUTES: Routes = [
         canActivate: [FormAccessGuard]
     },
     {
-        path: 'process-level',
-        data: { breadcrumb: 'Process Parameters' },
-        loadComponent: () => import('./process-level/process-level.component').then((m) => m.ProcessLevelComponent)
-    },
-    {
         path: 'master-configs/process-level-form',
         data: { breadcrumb: 'Process Parameters Form' },
         loadComponent: () => import('./process-level/process-level-form/process-level-form.component').then((m) => m.ProcessLevelFormComponent)
@@ -58,17 +42,6 @@ export const CONFIG_ROUTES: Routes = [
     {
         path: 'role-based-data-security/role-based-data-security-form',
         data: { breadcrumb: 'Role Base Data Security Form' },
-        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
-        canActivate: [FormAccessGuard]
-    },
-    {
-        path: 'activity',
-        data: { breadcrumb: 'Activity Master' },
-        loadComponent: () => import('./activity/activity.component').then((m) => m.ActivityComponent)
-    },
-    {
-        path: 'activity/activity-form',
-        data: { breadcrumb: 'Activity Master Form' },
         loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
         canActivate: [FormAccessGuard]
     },
@@ -164,17 +137,6 @@ export const CONFIG_ROUTES: Routes = [
         canActivate: [FormAccessGuard]
     },
     {
-        path: 'consignor-consignee',
-        data: { breadcrumb: 'Consignor-Consignee' },
-        loadComponent: () => import('./consignorConsignee/consignor-consignee/consignor-consignee.component').then((m) => m.ConsignorConsigneeComponent)
-    },
-    {
-        path: 'consignor-consignee/consignor-consignee-form',
-        data: { breadcrumb: 'consignor-consignee Form' },
-        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
-        canActivate: [FormAccessGuard]
-    },
-    {
         path: 'material',
         data: { breadcrumb: 'Customer Material' },
         loadComponent: () => import('./material/material.component').then((m) => m.MaterialComponent)
@@ -189,17 +151,6 @@ export const CONFIG_ROUTES: Routes = [
         path: 'service',
         data: { breadcrumb: 'Service' },
         loadComponent: () => import('./service-master/service-master.component').then((m) => m.ServiceMasterComponent)
-    },
-    {
-        path: 'servicejobmap',
-        data: { breadcrumb: 'Service-Job-Map' },
-        loadComponent: () => import('./service-job-mapping/service-job-mapping.component').then((m) => m.ServiceJobMappingComponent)
-    },
-    {
-        path: 'servicejobmap/servicejobmapservice-form',
-        data: { breadcrumb: 'service Form' },
-        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
-        canActivate: [FormAccessGuard]
     },
     {
         path: 'service/service-master-form',
@@ -231,17 +182,6 @@ export const CONFIG_ROUTES: Routes = [
         path: 'change-log-configuration',
         data: { breadcrumb: 'Change Log Configuration' },
         loadComponent: () => import('./change-log-configuration/change-log-configuration.component').then((m) => m.ChangeLogConfigurationComponent)
-    },
-    {
-        path: 'carrier',
-        data: { breadcrumb: 'Carrier Master' },
-        loadComponent: () => import('./carrier/carrier.component').then((m) => m.CarrierComponent)
-    },
-    {
-        path: 'carrier/carrier-form',
-        data: { breadcrumb: 'Carrier Master Form' },
-        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
-        canActivate: [FormAccessGuard]
     },
     {
         path: 'schedule',
