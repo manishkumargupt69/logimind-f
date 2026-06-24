@@ -13,12 +13,13 @@ import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
 import { CommonFunctionService } from 'src/app/shared/services/common-function.service';
 import { CheckboxModule } from 'primeng/checkbox';
+import { LazyDropdownComponent } from 'src/app/shared/lazy-dropdown/lazy-dropdown.component';
 @Component({
     selector: 'app-service-edit',
     templateUrl: './service-edit.component.html',
     styleUrl: './service-edit.component.scss',
     standalone: true,
-    imports: [CommonModule, ReactiveFormsModule, InputTextModule, ButtonModule, DropdownModule, CheckboxModule],
+    imports: [CommonModule, ReactiveFormsModule, InputTextModule, ButtonModule, DropdownModule, CheckboxModule, LazyDropdownComponent],
 })
 export class ServiceEditComponent implements OnInit {
     // Centralized API endpoints as a class property
@@ -33,35 +34,19 @@ export class ServiceEditComponent implements OnInit {
     addEditType: 'Save' | 'Update' = 'Save';
     url = environment.baseUrls.api + this.endpoints.addService;
 
-    onServiceDropdownTypeahead(event: any) {
-        const searchTerm = event?.filter ?? '';
-        const endpoint = `${environment.baseUrls.api}${this.endpoints.searchService}`;
-        this.commonFunctionService.typeaheadDropdown(
-            endpoint,
-            searchTerm,
-            'nameCode',
-            { filters: { goodsService:{codeValue: 'Services'}}, sortBy: 'nameCode', sortOrder: 'asc' }
-        ).subscribe((res: any) => {
-            const arr = res?.data?.data || [];
-            this.services = arr.map((s: any) => ({
-                id: s.id,
-                codeValue: s.nameCode,
-                description: s.description
-            }));
-        });
-    }
+    serviceEndpoint = environment.baseUrls.api + 'item/search-item';
+    servicePayload = { filters: { goodsService: { codeValue: 'Services' }, itemType: { codeValue: 'Service' } }, sortBy: 'nameCode', sortOrder: 'asc' };
     private utilityService = new UtilityService();
     editForm!: FormGroup;
     serviceCode = '';
     codeValue = '';
     loading = false;
     updateSuccess = false;
-    services: any[] = [];
-    selectedServiceId: string | null = null;
-    cnTypeOptions = [
-        { label: 'HHG', value: 'HHG' },
-        { label: 'Commercial', value: 'Commercial' },
-    ];
+    cnTypeEndpoint = environment.baseUrls.api + 'quick/search-generalCode';
+    cnTypePayload = { filters: { codeType: 'CNType' }, sortBy: 'codeValue', sortOrder: 'asc' };
+
+    selectedServiceOption: any = null;
+    selectedCnTypeOption: any = null;
 
     constructor(
         private fb: FormBuilder,
@@ -77,51 +62,26 @@ export class ServiceEditComponent implements OnInit {
             serviceNameId: [null, Validators.required],
             codeValue: [{ value: '', disabled: true }, Validators.required],
             description: ['', Validators.required],
-            cnType: [null]
+            cnTypeId: [null]
         });
 
-        if (window.history.state && window.history.state.row) {
+        const state = window.history.state;
+        if (state?.row) {
             this.addEditType = 'Update';
+            const data = state.row;
+            this.selectedServiceOption = data.serviceName || null;
+            this.selectedCnTypeOption = data.cnType || null;
+            this.editForm.patchValue({
+                serviceNameId: data.serviceNameId || null,
+                description: data.description || '',
+                cnTypeId: data.cnTypeId || null
+            });
+            if (state.viewOnly) {
+                this.editForm.disable({ emitEvent: false });
+            }
         } else {
             this.addEditType = 'Save';
         }
-
-        // Direct API call to quick/search-generalCode for ServiceName
-        const payload = { filters: { goodsService:{codeValue: 'Services'} }, sortBy: 'nameCode', sortOrder: 'asc' };
-        this.http.post(`${environment.baseUrls.api}${this.endpoints.searchService}`, payload).subscribe((res: any) => {
-            const arr = res?.data?.data || [];
-            this.services = arr.map((s: any) => ({
-                id: s.id,
-                codeValue: s.nameCode,
-                description: s.description
-            }));
-            const state = window.history.state;
-            let serviceNameId = null;
-            let codeValue = '';
-            let description = '';
-            let cnType = null;
-            // Prefer row, fallback to direct state
-            if (state && (state.row || state.serviceNameId)) {
-                const data = state.row || state;
-                const found = this.services.find((srv: any) => srv.id === data.serviceNameId);
-                if (found) {
-                    serviceNameId = found.id;
-                    codeValue = found.nameCode || '';
-                }
-                description = data.description || '';
-                cnType = data.cnType || null;
-            }
-            this.editForm.patchValue({
-                serviceNameId,
-                codeValue,
-                description,
-                cnType
-            });
-            // If viewOnly, disable the form
-            if (state && state.viewOnly) {
-                this.editForm.disable({ emitEvent: false });
-            }
-        });
     }
 
     onSubmit() {
@@ -142,7 +102,7 @@ export class ServiceEditComponent implements OnInit {
             const data = {
                 serviceNameId: this.editForm.value.serviceNameId,
                 description: this.editForm.value.description,
-                cnType: this.editForm.value.cnType
+                cnTypeId: this.editForm.value.cnTypeId
             };
             // Example usage of endpoints.updateService if you want to use it here
             // const endpoint = `${environment.baseUrls.api}${endpoints.updateService}`;
@@ -181,13 +141,5 @@ export class ServiceEditComponent implements OnInit {
         }
     }
 
-    onServiceChange(event: any) {
-
-        // Match by id, not serviceName.id
-        //   const selected = this.services.find((s: any) => s.id === event.value);
-        // this.editForm.patchValue({
-        //     description: selected?.description || ''
-        // });
-        // No longer patch description here; user description should not change on dropdown select
-    }
+    onServiceChange(event: any) { }
 }
