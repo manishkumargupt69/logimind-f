@@ -192,6 +192,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   showViewSerialsDialog = false;
   viewSerialsData: string[] = [];
   viewSerialsQty = 0;
+  brStatus: string | null = null;
 
   formControlOptionMap: Record<string, string> = {
     // --- Step 1: Basic Information & Services ---
@@ -1964,6 +1965,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         if (this.fromPage === 'BR' && mockBookingData?.brStatus?.codeValue === 'Confirmed') {
           this.isReadOnly = true;
         }
+        this.brStatus = mockBookingData?.brStatus?.codeValue || null;
 
         if (this.fromPage === 'CN' && mockBookingData?.gcStatus?.codeValue === 'Confirmed') {
           this.isReadOnly = true;
