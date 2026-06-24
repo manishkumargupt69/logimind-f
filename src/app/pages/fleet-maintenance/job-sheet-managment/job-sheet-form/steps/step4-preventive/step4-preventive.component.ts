@@ -199,16 +199,18 @@ export class Step4PreventiveComponent implements OnInit {
   activeRowIndex: number | null = null;
   activeWorkGroupId: string | null = null;
   activeWorkGroupName = '';
+  activeWorkItemId: string | null = null;
+  activeWorkItemName = '';
   filteredMechanics: DropdownOption[] = [];
   selectedMechanicId: string | null = null;
   selectedMechanicDetails: any = null;
   mechanicLoading = false;
 
-  getMechanicsForGroup(workGroupId: string): any[] {
-    if (!this.mechanics) return [];
+  getMechanicsForWorkItem(workItemId: string): any[] {
+    if (!this.mechanics || !workItemId) return [];
     return this.mechanics.controls
       .map((ctrl, index) => ({ value: ctrl.value, index }))
-      .filter(item => item.value.workSubGroupId === workGroupId);
+      .filter(item => item.value.workItemId === workItemId);
   }
 
   get missingSkillGroups(): string[] {
@@ -234,6 +236,11 @@ export class Step4PreventiveComponent implements OnInit {
     this.activeRowIndex = index;
     this.activeWorkGroupId = workGroupId;
     this.activeWorkGroupName = workGroupName;
+
+    const ctrl = this.formArray?.at(index);
+    this.activeWorkItemId = ctrl?.get('workItemId')?.value || null;
+    this.activeWorkItemName = ctrl?.get('workItemName')?.value || '';
+
     this.selectedMechanicId = null;
     this.selectedMechanicDetails = null;
     this.filteredMechanics = [];
@@ -266,10 +273,10 @@ export class Step4PreventiveComponent implements OnInit {
   }
 
   assignMechanic(): void {
-    if (!this.selectedMechanicId || !this.selectedMechanicDetails || !this.activeWorkGroupId) return;
+    if (!this.selectedMechanicId || !this.selectedMechanicDetails || !this.activeWorkGroupId || !this.activeWorkItemId) return;
 
-    // Check if mechanic is already assigned to this group
-    const alreadyAssigned = this.getMechanicsForGroup(this.activeWorkGroupId).some(
+    // Check if mechanic is already assigned to this work item
+    const alreadyAssigned = this.getMechanicsForWorkItem(this.activeWorkItemId).some(
       item => item.value.mechanicId === this.selectedMechanicId
     );
 
@@ -278,14 +285,6 @@ export class Step4PreventiveComponent implements OnInit {
       this.selectedMechanicDetails = null;
       this.cdr.markForCheck();
       return;
-    }
-
-    let workItemId = '';
-    if (this.activeRowIndex !== null && this.activeRowIndex !== undefined) {
-      const pmCtrl = this.formArray.at(this.activeRowIndex);
-      if (pmCtrl) {
-        workItemId = pmCtrl.get('workItemId')?.value || '';
-      }
     }
 
     const data = this.selectedMechanicDetails;
@@ -298,7 +297,7 @@ export class Step4PreventiveComponent implements OnInit {
       mechanicType: [data.mechanicType?.codeValue || ''],
       workSubGroupId: [this.activeWorkGroupId],
       workSubGroupName: [this.activeWorkGroupName],
-      workItemId: [workItemId]
+      workItemId: [this.activeWorkItemId]
     });
 
     this.mechanics.push(group);
