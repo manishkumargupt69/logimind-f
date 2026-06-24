@@ -52,16 +52,13 @@
       </div>
 
     </div>
-
-    <div *ngIf="updateSuccess" class="text-green-600 mt-2">Service updated successfully!</div>
-    <div *ngIf="loading" class="text-blue-600 mt-2">Updating...</div>
   </div>
 
   <div class="service-form-sticky-actions mt-8 flex justify-between items-center gap-4">
     <div class="flex gap-2">
       <button pButton type="button" (click)="onCancel()" label="Cancel" icon="pi pi-times"
         class="p-button-primary"></button>
-      <button pButton type="reset" (click)="editForm.reset({ serviceNameId: '', description: '' })" label="Reset"
+      <button pButton type="reset" (click)="editForm.reset({ serviceNameId: '', cnTypeId: '', description: '' })" label="Reset"
         icon="pi pi-refresh" class="p-button-primary" [disabled]="loading"></button>
     </div>
     <div class="flex gap-2">
