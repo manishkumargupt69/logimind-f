@@ -3806,6 +3806,14 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     return obj;
   }
   private submitBookingRequest(isDraft: boolean = false, step?: number): void {
+    // Validate service network is resolved before saving or submitting (BR and CN)
+    if (!this.transportServiceNetwork?.id) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.serviceNetworkRequired', 'Service Network is required. Please select a valid service and sub-service combination.')
+      );
+      return;
+    }
+
     // const jobTablePayload = this.serviceJobsEmbeddedComponentRef.getJobTablePayload();
 
     const formValue = this.bookingForm.value;
