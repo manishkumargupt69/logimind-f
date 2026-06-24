@@ -52,21 +52,20 @@
       </div>
 
     </div>
-
-    <div *ngIf="updateSuccess" class="text-green-600 mt-2">Service updated successfully!</div>
-    <div *ngIf="loading" class="text-blue-600 mt-2">Updating...</div>
-  </div>
-
-  <div class="service-form-sticky-actions mt-8 flex justify-between items-center gap-4">
-    <div class="flex gap-2">
-      <button pButton type="button" (click)="onCancel()" label="Cancel" icon="pi pi-times"
-        class="p-button-primary"></button>
-      <button pButton type="reset" (click)="editForm.reset({ serviceNameId: '', description: '' })" label="Reset"
-        icon="pi pi-refresh" class="p-button-primary" [disabled]="loading"></button>
-    </div>
-    <div class="flex gap-2">
-      <button pButton type="submit" [label]="addEditType" icon="pi pi-save" class="p-button-primary"
-        [disabled]="!editForm.valid || loading"></button>
-    </div>
   </div>
 </form>
+
+<div *ngIf="!editForm.disabled"
+  class="dynamic-form-sticky-actions transport-route-form-sticky-actions split-actions mt-8 flex justify-between items-center gap-4">
+  <div class="sticky-actions-left flex gap-2">
+    <button pButton type="button" (click)="onCancel()" label="Cancel" icon="pi pi-times"
+      class="p-button-primary"></button>
+    <button pButton type="button" (click)="editForm.reset({ serviceNameId: null, cnTypeId: null, description: '' })"
+      label="Reset" icon="pi pi-refresh" class="p-button-primary" [disabled]="loading"></button>
+  </div>
+  <div class="sticky-actions-right flex gap-2">
+    <button pButton type="button" (click)="onSubmit()"
+      [label]="addEditType === 'Save' ? 'Save' : 'Update'" icon="pi pi-save" class="p-button-primary"
+      [disabled]="!editForm.valid || loading"></button>
+  </div>
+</div>

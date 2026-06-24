@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiClientService } from '@/core/api/api-client.service';
-import { WORK_ENGINE_ENDPOINTS } from '@/apiEndPoint';
+import { DOCTYPE_STATUS_ENDPOINTS, STATUS_MANAGEMENT_ENDPOINTS, WORK_ENGINE_ENDPOINTS } from '@/apiEndPoint';
 
 @Injectable({
   providedIn: 'root'
@@ -15,5 +15,19 @@ export class ConfigurationService {
 
   deleteWorkEngine(ids: string[]): Observable<any> {
     return this.apiClient.delete(WORK_ENGINE_ENDPOINTS.DELETE, 'api', { body: { ids } });
+  }
+
+  getStatus(payload: any): Observable<any> {
+    return this.apiClient.post(STATUS_MANAGEMENT_ENDPOINTS.GET_ALL, payload);
+  }
+
+  deleteStatus(ids: string[]): Observable<any> {
+    return this.apiClient.delete(STATUS_MANAGEMENT_ENDPOINTS.DELETE, 'api', { body: { ids } });
+  }
+
+  addDocStatus(data: any): Observable<{ status: string; data: any }> {
+    return this.apiClient.post<{ status: string; data: any }>(
+      `${DOCTYPE_STATUS_ENDPOINTS.ADD}`, data
+    );
   }
 }
