@@ -245,7 +245,7 @@ export class BulkFileUploadComponent {
       },
       error: (err: any) => {
         this.isUploading = false;
-        this.utilityService.showError(err?.error?.message);
+        this.utilityService.showExcelErrors(err?.error?.errors,'Upload Errors', err?.error?.message || 'Upload failed');
       }
     });
   }

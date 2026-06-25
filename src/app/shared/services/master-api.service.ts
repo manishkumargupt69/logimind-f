@@ -216,7 +216,8 @@ export class MasterApiService {
       'preventive-schedule': MASTER_PREVENTIVE,
       'product-model': PRODUCT_MODEL_ENDPOINTS,
       'ledgerConfig': LEDGER_CONFIG_ENDPOINTS,
-      'customerGroup': CUSTOMER_GROUP_ENDPOINTS
+      'customerGroup': CUSTOMER_GROUP_ENDPOINTS,
+      'tyre-item': ITEM_ENDPOINTS
     };
 
     return endpointMap[master] || null;

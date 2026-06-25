@@ -1,7 +1,9 @@
 import {
   MASTER_MAINTENANCE, MASTER_PREVENTIVE, MASTER_MECHANIC, ITEM_WORK_GROUP,
-  ITEM_WORK_SUB_GROUP
+  ITEM_WORK_SUB_GROUP,
+  TYRE_MASTER_ENDPOINTS
 } from '@/apiEndPoint';
+import { ApiClientService } from '@/core/api/api-client.service';
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
@@ -12,7 +14,9 @@ import { environment } from 'src/environment/environment';
   providedIn: 'root'
 })
 export class FleetMaintenanceService {
-  constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient,
+    private apiClient: ApiClientService
+  ) { }
 
   // mechanic master
   getAllMechanic(payload: any = {}) {
@@ -113,6 +117,11 @@ export class FleetMaintenanceService {
   }
   deleteItemWorkSubGroup(id: string) {
     return this.http.delete<any>(`${environment.baseUrls.api}${ITEM_WORK_SUB_GROUP.DELETE}/${id}`);
+  }
+
+  // get tyre master
+  getTyreMaster(payload: any): Observable<any> {
+    return this.apiClient.post(TYRE_MASTER_ENDPOINTS.GET_ALL, payload);
   }
 
 }
