@@ -9,14 +9,14 @@ import { inject } from '@angular/core';
 import { JobSheetFacadeService } from '../../job-sheet-facade.service';
 import type { DropdownOption } from '../../job-sheet.interfaces';
 import { UtilityService } from '@/layout/service/utility.service';
-import { SimpleLazyDropdownComponent } from '@/pages/fleet-maintenance/job-sheet-managment/job-sheet-form/simple-lazy-dropdown/simple-lazy-dropdown.component';
 import { environment } from 'src/environment/environment';
+import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 
 @Component({
   selector: 'app-step2-complaints',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, primeNgModules, SimpleLazyDropdownComponent],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, primeNgModules, LazyDropdownComponent],
   templateUrl: './step2-complaints.component.html'
 })
 export class Step2ComplaintsComponent implements OnInit, OnChanges {
@@ -36,7 +36,7 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges {
   complaintForm!: FormGroup;
   showFormPanel = false;
   editingComplaintIndex: number | null = null;
-  
+
   // Endpoints
   workGroupEndpoint = environment.baseUrls.api + 'itemWorkSubGroup/search-itemWorkSubGroup';
   workItemEndpoint = environment.baseUrls.api + 'item/search-item';
@@ -200,13 +200,13 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges {
     workItemIdControl?.setValue(null);
     this.complaintForm.get('workItemName')?.setValue('');
     this.complaintForm.get('workGroupName')?.setValue(option ? option.label : '');
-    
+
     if (option && option.value) {
       workItemIdControl?.enable();
     } else {
       workItemIdControl?.disable();
     }
-    
+
     this.cdr.markForCheck();
   }
 

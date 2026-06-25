@@ -33,10 +33,11 @@
           <label for="workGroupId" class="font-semibold text-sm">
             {{ t('label.workGroup', 'Work Group') }} <span class="text-red-500">*</span>
           </label>
-          <app-simple-lazy-dropdown id="workGroupId" formControlName="workGroupId"
-            [endpoint]="workGroupEndpoint" [payload]="workGroupPayload" [responseTransform]="workGroupResponseTransform"
-            [placeholder]="t('placeholder.selectGroup', 'Select Group')" [appendToBody]="true" [labelField]="'itemWorkSubGroup.codeValue'"
-            (optionSelect)="onLocalWorkGroupChange($event)"></app-simple-lazy-dropdown>
+          <app-lazy-dropdown id="workGroupId" formControlName="workGroupId" [endpoint]="workGroupEndpoint"
+            [payload]="workGroupPayload" [responseTransform]="workGroupResponseTransform"
+            [placeholder]="t('placeholder.selectGroup', 'Select Group')" [appendToBody]="true"
+            [labelField]="'itemWorkSubGroup.codeValue'"
+            (optionSelect)="onLocalWorkGroupChange($event)"></app-lazy-dropdown>
           <div class="error-message text-red-500 text-xs mt-1"
             *ngIf="complaintForm.get('workGroupId')?.invalid && complaintForm.get('workGroupId')?.touched">
             {{ t('errorMessages.workGroupRequired', 'Work Group is required') }}
@@ -48,10 +49,11 @@
           <label for="workItemId" class="font-semibold text-sm">
             {{ t('label.workItem', 'Work Item') }}
           </label>
-          <app-simple-lazy-dropdown id="workItemId" formControlName="workItemId"
-            [endpoint]="workItemEndpoint" [payload]="workItemPayload" [responseTransform]="workItemResponseTransform"
-            [placeholder]="t('placeholder.selectWorkItem', 'Select Item')" [appendToBody]="true" [labelField]="'nameCode'"
-            (optionSelect)="onLocalWorkItemChange($event)" [disabled]="!complaintForm.get('workGroupId')?.value"></app-simple-lazy-dropdown>
+          <app-lazy-dropdown id="workItemId" formControlName="workItemId" [endpoint]="workItemEndpoint"
+            [payload]="workItemPayload" [responseTransform]="workItemResponseTransform"
+            [placeholder]="t('placeholder.selectWorkItem', 'Select Item')" [appendToBody]="true"
+            [labelField]="'nameCode'" (optionSelect)="onLocalWorkItemChange($event)"
+            [disabled]="!complaintForm.get('workGroupId')?.value"></app-lazy-dropdown>
         </div>
 
         <!-- Complaint -->

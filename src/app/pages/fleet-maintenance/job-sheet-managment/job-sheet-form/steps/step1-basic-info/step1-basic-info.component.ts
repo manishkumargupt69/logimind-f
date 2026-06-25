@@ -6,16 +6,17 @@ import { ReactiveFormsModule, FormsModule, FormGroup } from '@angular/forms';
 import { primeNgModules } from '@/importPrimeNg';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { inject } from '@angular/core';
-import { SimpleLazyDropdownComponent } from '@/pages/fleet-maintenance/job-sheet-managment/job-sheet-form/simple-lazy-dropdown/simple-lazy-dropdown.component';
+// import { SimpleLazyDropdownComponent } from '@/pages/fleet-maintenance/job-sheet-managment/job-sheet-form/simple-lazy-dropdown/simple-lazy-dropdown.component';
 import { environment } from 'src/environment/environment';
 import type { DropdownOption } from '../../job-sheet.interfaces';
 import type { VehicleDropdowType } from '../../job-sheet-facade.service';
+import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 
 @Component({
   selector: 'app-step1-basic-info',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, primeNgModules, SimpleLazyDropdownComponent],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, primeNgModules, LazyDropdownComponent],
   templateUrl: './step1-basic-info.component.html'
 })
 export class Step1BasicInfoComponent {
@@ -96,6 +97,10 @@ export class Step1BasicInfoComponent {
   jobSheetTypePayload = {
     sortBy: 'codeValue',
     sortOrder: 'asc',
+    select: {
+      id: true,
+      codeValue: true,
+    },
     filters: { codeType: 'JobSheetType' }
   };
 
@@ -160,7 +165,12 @@ export class Step1BasicInfoComponent {
       limit: 100,
       sortBy: 'nameCode',
       sortOrder: 'asc',
-      filters
+      filters,
+      select: {
+        id: true,
+        name: true,
+        nameCode: true
+      }
     };
   }
 
@@ -177,7 +187,12 @@ export class Step1BasicInfoComponent {
       limit: 100,
       sortBy: 'nameCode',
       sortOrder: 'asc',
-      filters
+      filters,
+      select: {
+        id: true,
+        name: true,
+        nameCode: true
+      }
     };
   }
 
