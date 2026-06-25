@@ -100,7 +100,7 @@ export class MasterFormComponent implements OnInit {
           'language', 'financialYear', 'activityMaster', 'processLevel', 'roleBasedDataSecurity', 'oda', 'systemLevel', 'job', 'access-management', 'accessManagement',
           'transport-route', 'service-network', 'branch', 'ship-point', 'driver', 'carrier', 'schedule', 'api', 'problem-type', 'product-model', 'ledgerConfig',
           'customer', 'vendor', 'billing-party', 'ghu', 'quick-code', 'prefix', 'vehicle-type', 'vehicle', 'instruction', 'employee', 'happay-master',
-          'itemGroup', 'itemSubGroup', 'department', 'stockTrasnfer', 'defaultComponent', 'PR', 'rfq', 'stock transfer', 'trailer',
+          'itemGroup', 'itemSubGroup', 'department', 'stockTrasnfer', 'defaultComponent', 'PR', 'rfq', 'stock transfer', 'trailer', 'tyre-item',
           'account-head', 'account-group', 'account-sub-group', 'account', 'store', 'workEngine', 'baytransfer', 'onHand', 'po', 'trip', 'codeType', 'tripAdvanceBudgetMatrix', 'dailyFuelRate', "skill", "mechanic", "work-item-skill-mapping", "preventive-schedule", "orm", "item-work-group"].includes(segment)
       );
 
@@ -1016,6 +1016,7 @@ export class MasterFormComponent implements OnInit {
       'product-model': '/masterData/fleet/product-model',
       'ledgerConfig': '/masterData/finance/ledger-config',
       'happay-master': '/masterData/fleet/happay-master',
+      'tyre-item': '/masterData/fleet-maintenance/tyre-item'
     };
 
     return masterRouteMap[this.master] || this.returnUrl;
