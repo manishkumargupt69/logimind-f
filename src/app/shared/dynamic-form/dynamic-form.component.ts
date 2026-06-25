@@ -408,6 +408,36 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
   /**
    * Typeahead handler for select/multi-select dropdowns. Fetches options from API as user types.
    */
+
+
+  buildFilter(config: any, searchTerm: string ): Record<string, any> {
+    const filterValue = {
+      contains: searchTerm
+    };
+
+    const parts = config.field.split('.');
+
+    // Array relation
+    if (config.relationType === 'array') {
+      return {
+        [parts[0]]: {
+          some: parts
+            .slice(1)
+            .reduceRight(
+              (acc:any, key:any) => ({ [key]: acc }),
+              filterValue
+            )
+        }
+      };
+    }
+
+    // Nested object relation
+    return parts.reduceRight(
+      (acc:any, key:any) => ({ [key]: acc }),
+      filterValue
+    );
+  }
+
   onDropdownTypeahead(event: any, field: any) {
     const searchTerm = event?.filter ?? '';
     // If searchTerm is empty, show all options (no filter)
@@ -570,7 +600,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
             });
         } else {
           // ...existing code for other dependent fields...
-          const filterKey = field?.options?.optionLabel || this.resolveOptionLabel(field) || 'name';
+          const filterKey = field?.options?.searchPayloadKey || field?.options?.optionLabel || this.resolveOptionLabel(field) || 'name';
           let payload = { ...(field.options.payload || {}) };
           payload.filters = payload.filters || {};
           let parentField = field.options.parentField;
@@ -585,7 +615,14 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
           } else {
             payload.filters[parentFilterKey] = { equals: parentValue };
           }
-          payload.filters[filterKey] = { contains: searchTerm };
+
+          if (field?.options?.searchPayloadKey && field?.options?.searchPayloadType){
+            let filter=this.buildFilter({field: field?.options?.searchPayloadKey, relationType: field?.options?.searchPayloadType},searchTerm);
+            payload.filters={...payload.filters,...filter};
+          }else{
+            payload.filters[filterKey] = { contains: searchTerm };
+          }
+
           const optionsConfig = { ...field.options, payload };
           const parentFieldKey = typeof parentField === 'object' && parentField !== null
             ? parentField.mapTo || parentField.field
