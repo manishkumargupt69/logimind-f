@@ -11172,7 +11172,6 @@ export class MasterFieldConfigService {
                 name: 'ledgerAccountNumber',
                 label: 'label.ledgerAccountNumber',
                 colClass: 'col-span-3',
-                syncKey: 'VehicleNumber',
                 config: {
                   type: 'text',
                   editable: true,
