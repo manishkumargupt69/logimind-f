@@ -97,6 +97,8 @@
               size="small"
               icon="pi pi-map-marker"
               [label]="t('buttons.arrive', 'Arrive')"
+              [disabled]="!isSegmentActionEnabled(segment, 'ARRIVE', rowIndex)"
+              [pTooltip]="!isSegmentActionEnabled(segment, 'ARRIVE', rowIndex) ? t('errorMessages.previousDepartureRequiredFirst', 'Previous stop must depart first') : ''"
               (onClick)="openTripExecutionActionDialog(segment, 'ARRIVE')">
             </p-button>
             <p-button
@@ -243,6 +245,15 @@
                   [placeholder]="t('placeholder.enterQuantity', 'Enter Quantity')"
                   styleClass="w-full">
                 </p-inputNumber>
+                <small class="text-red-500 block mt-1"
+                  *ngIf="currentAction() === 'UNLOAD' && executionItems.at(rowIndex).controls.unloadQty.touched && executionItems.at(rowIndex).controls.unloadQty.errors?.['max']">
+                  {{ t('errorMessages.unloadQtyExceedsLoadQty', 'Cannot exceed loaded qty') }}
+                  ({{ t('label.max', 'Max') }}: {{ getLoadedQtyForCn(executionItems.at(rowIndex).controls.cnNumber.value) }})
+                </small>
+                <small class="text-red-500 block mt-1"
+                  *ngIf="currentAction() === 'UNLOAD' && executionItems.at(rowIndex).controls.unloadQty.touched && executionItems.at(rowIndex).controls.unloadQty.errors?.['min']">
+                  {{ t('errorMessages.qtyMustBePositive', 'Quantity must be greater than 0') }}
+                </small>
               </td>
               <td>
                 <textarea
@@ -267,15 +278,21 @@
                 </div>
               </td>
               <td *ngIf="currentAction() === 'UNLOAD'">
-                <div class="flex items-center gap-2">
-                  <p-button
-                    size="small"
-                    icon="pi pi-upload"
-                    [label]="t('buttons.upload', 'Upload')"
-                    [disabled]="executionItems.at(rowIndex).disabled"
-                    (onClick)="openPodUploadDialog(rowIndex)">
-                  </p-button>
-                  <span class="text-xs text-gray-500">{{ getPodFileCount(executionItems.at(rowIndex).get('cnNumber')?.value || '') }}</span>
+                <div class="flex flex-col gap-1">
+                  <div class="flex items-center gap-2">
+                    <p-button
+                      size="small"
+                      icon="pi pi-upload"
+                      [label]="t('buttons.upload', 'Upload')"
+                      [disabled]="executionItems.at(rowIndex).disabled"
+                      (onClick)="openPodUploadDialog(rowIndex)">
+                    </p-button>
+                    <span class="text-xs text-gray-500">{{ getPodFileCount(executionItems.at(rowIndex).controls.cnNumber.value) }}</span>
+                  </div>
+                  <small class="text-red-500"
+                    *ngIf="isPodMissingForCn(executionItems.at(rowIndex).controls.cnNumber.value)">
+                    {{ t('errorMessages.podDocumentRequired', 'POD document required') }}
+                  </small>
                 </div>
               </td>
             </tr>
