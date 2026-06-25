@@ -1066,7 +1066,6 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     this.setupTemplateAutoFill();
     this.setupLinkedFieldHandlers();
     if (this.master === 'vehicle') {
-      console.log(this.master, 'vehicle')
       this.setupVehicleNumberToLedgerAutoFill();
     }
     this.form.valueChanges.subscribe(() => {
@@ -3655,7 +3654,6 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     const matchedOption = options.find(opt => opt[optionLabelKey] === labelOrLabels);
 
     if (!matchedOption) {
-      console.warn(`No option found with label "${labelOrLabels}" for field: ${fieldName}`);
       return labelOrLabels;
     }
 
