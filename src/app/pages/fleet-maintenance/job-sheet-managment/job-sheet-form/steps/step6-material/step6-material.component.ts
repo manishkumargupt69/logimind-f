@@ -1,5 +1,5 @@
 import {
-  Component, Input, Output, EventEmitter, ChangeDetectionStrategy
+  Component, Input, Output, EventEmitter, ChangeDetectionStrategy, OnInit, ChangeDetectorRef
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule, FormArray, FormGroup } from '@angular/forms';
@@ -7,6 +7,7 @@ import { primeNgModules } from '@/importPrimeNg';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { inject } from '@angular/core';
 import type { DropdownOption } from '../../job-sheet.interfaces';
+import { JobSheetFacadeService } from '../../job-sheet-facade.service';
 
 @Component({
   selector: 'app-step6-material',
@@ -15,9 +16,13 @@ import type { DropdownOption } from '../../job-sheet.interfaces';
   imports: [CommonModule, ReactiveFormsModule, FormsModule, primeNgModules],
   templateUrl: './step6-material.component.html'
 })
-export class Step6MaterialComponent {
+export class Step6MaterialComponent implements OnInit {
   readonly translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
+  private facade = inject(JobSheetFacadeService);
+  private cdr = inject(ChangeDetectorRef);
+
+  materialItemGroupOptions: DropdownOption[] = [];
 
   get preventiveWorkItemOptions(): DropdownOption[] {
     const list: DropdownOption[] = [];
@@ -45,7 +50,6 @@ export class Step6MaterialComponent {
   @Input({ required: true }) formArray!: FormArray;
   @Input({ required: true }) materialForm!: FormGroup;
   @Input() storeIdHasValue = false;
-  @Input() materialItemGroupOptions: DropdownOption[] = [];
   @Input() materialItemSubGroupOptions: DropdownOption[] = [];
   @Input() materialItemOptions: DropdownOption[] = [];
   @Input() uomOptions: DropdownOption[] = [];
@@ -74,4 +78,17 @@ export class Step6MaterialComponent {
   @Output() removeMaterial = new EventEmitter<number>();
   @Output() openIssueHistory = new EventEmitter<number>();
   @Output() issueHistoryDialogVisibleChange = new EventEmitter<boolean>();
+
+  ngOnInit(): void {
+    this.facade.getItemGroups().subscribe({
+      next: (res) => {
+        const arr = res?.data?.data || [];
+        this.materialItemGroupOptions = arr.map((ig: any) => ({
+          label: ig.nameCode || ig.itemGroupName || 'Unknown Group',
+          value: ig.id
+        }));
+        this.cdr.markForCheck();
+      }
+    });
+  }
 }
