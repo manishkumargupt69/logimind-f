@@ -1,7 +1,8 @@
 import { Injectable, inject } from '@angular/core';
 import { environment } from '../../../environment/environment';
 import { TranslationService } from '@/core/i18n/translation.service';
-import { PRODUCT_MODEL_ENDPOINTS } from '@/apiEndPoint';
+import { PRODUCT_MODEL_ENDPOINTS, PROCESS_LEVEL_ENDPOINTS } from '@/apiEndPoint';
+import { ApiClientService } from '@/core/api/api-client.service';
 
 const gpsValues = new WeakMap<any, any>();
 
@@ -30,6 +31,37 @@ Object.defineProperty(Object.prototype, 'currentGPSLocation', {
 @Injectable({ providedIn: 'root' })
 export class MasterFieldConfigService {
   private translation = inject(TranslationService);
+  private apiClient = inject(ApiClientService);
+
+  static hubSupervisorRoleName = 'Hub Supervisor';
+
+  constructor() {
+    this.loadHubSupervisorRole();
+  }
+
+  private loadHubSupervisorRole() {
+    const payload = {
+      page: 1,
+      limit: 1,
+      sortBy: 'createdAt',
+      sortOrder: 'desc',
+      filters: {
+        parameterName: 'Fleet-Maintenance-Supervisor-Role'
+      }
+    };
+    this.apiClient.post<any>(PROCESS_LEVEL_ENDPOINTS.GET_ALL, payload).subscribe({
+      next: (res) => {
+        const processLevelData = res?.data?.data || [];
+        const role = processLevelData[0]?.parameterValue;
+        if (role) {
+          MasterFieldConfigService.hubSupervisorRoleName = role;
+        }
+      },
+      error: (err) => {
+        console.error('Failed to load dynamic Hub Supervisor role in MasterFieldConfigService:', err);
+      }
+    });
+  }
   getFields(master: string) {
     switch (master) {
       case 'country': {
@@ -10768,7 +10800,7 @@ export class MasterFieldConfigService {
                   payload: {
                     sortBy: 'modelName',
                     sortOrder: 'asc',
-                    select: { modelName: true, id: true, makeId: true, noOfTyres: true }
+                    select: {emissionStandardId:true, capacityTon:true, tareWeightTon:true, grossWeightTon:true, modelName: true, id: true, makeId: true, noOfTyres: true }
                   },
                 },
                 placeholder: 'Select a model number'
@@ -11017,8 +11049,8 @@ export class MasterFieldConfigService {
                 name: 'capacityRcTon',
                 label: 'label.capacity',
                 colClass: 'col-span-3',
-                linkedTo: 'vehicleType',
-                linkedField: 'capacity',
+                linkedTo: 'model',
+                linkedField: 'capacityTon',
                 config: {
                   type: 'number',
                   step: 'any',
@@ -11039,6 +11071,8 @@ export class MasterFieldConfigService {
                 name: 'tareWeightTon',
                 label: 'label.tareWeight',
                 colClass: 'col-span-3',
+                linkedTo: 'model',
+                linkedField: 'tareWeightTon',
                 placeholder: 'e.g. 5',
                 config: {
                   type: 'number',
@@ -11186,6 +11220,8 @@ export class MasterFieldConfigService {
               {
                 name: 'emissionStandardId',
                 label: 'label.emissionStandard',
+                linkedTo: 'model',
+                linkedField: 'emissionStandardId',
                 colClass: 'col-span-3',
                 config: {
                   type: 'select',
@@ -19288,7 +19324,9 @@ export class MasterFieldConfigService {
                               id: true,
                               nameCode: true,
                               itemId: true,
-                              workSubGroupId: true
+                              workSubGroupId: true,
+                              workSubGroup: true,
+                              item: true,
                             }
                           },
                           optionLabel: 'nameCode',
@@ -19417,7 +19455,9 @@ export class MasterFieldConfigService {
                 linkKey: "supervisor",
                 config: {
                   type: 'select',
-                  editable: true
+                  editable: true,
+                  validations: { required: true },
+                  errorMessages: { required: 'errorMessages.thisFieldRequired' }
                 },
                 placeholder: 'placeholder.selectMaintenanceSupervisor',
                 options: {
@@ -19426,7 +19466,13 @@ export class MasterFieldConfigService {
                   payload: {
                     sortBy: 'nameCode',
                     sortOrder: 'asc',
-                    filters: { role: { nameCode: 'MaintainanceSuperviser (R006)' } }
+                    filters: {
+                      role: {
+                        get roleName() {
+                          return MasterFieldConfigService.hubSupervisorRoleName;
+                        }
+                      }
+                    }
                   },
                   optionLabel: 'nameCode',
                   optionValue: 'id'

@@ -142,17 +142,17 @@
           <td class="text-center">
             <div class="flex flex-col items-center gap-1">
               <div class="flex flex-wrap gap-1 justify-center max-w-[12rem]"
-                *ngIf="getMechanicsForGroup(ctrl.get('workGroupId')?.value).length > 0">
-                <span *ngFor="let mech of getMechanicsForGroup(ctrl.get('workGroupId')?.value)"
+                *ngIf="getMechanicsForWorkItem(ctrl.get('workItemId')?.value).length > 0">
+                <span *ngFor="let mech of getMechanicsForWorkItem(ctrl.get('workItemId')?.value)"
                   class="text-xs bg-blue-100 text-blue-800 rounded px-1.5 py-0.5 font-medium">
                   {{ mech.value.name }}
                 </span>
               </div>
               <button pButton type="button"
-                [icon]="isReadOnly ? 'pi pi-eye' : (getMechanicsForGroup(ctrl.get('workGroupId')?.value).length > 0 ? 'pi pi-pencil' : 'pi pi-user-plus')"
-                [label]="isReadOnly ? t('buttons.view', 'View') : (getMechanicsForGroup(ctrl.get('workGroupId')?.value).length > 0 ? t('buttons.manage', 'Manage') : t('buttons.assign', 'Assign'))"
+                [icon]="isReadOnly ? 'pi pi-eye' : (getMechanicsForWorkItem(ctrl.get('workItemId')?.value).length > 0 ? 'pi pi-pencil' : 'pi pi-user-plus')"
+                [label]="isReadOnly ? t('buttons.view', 'View') : (getMechanicsForWorkItem(ctrl.get('workItemId')?.value).length > 0 ? t('buttons.manage', 'Manage') : t('buttons.assign', 'Assign'))"
                 class="p-button p-button-sm"
-                [ngClass]="getMechanicsForGroup(ctrl.get('workGroupId')?.value).length > 0 ? 'p-button-primary' : 'p-button-outlined p-button-secondary'"
+                [ngClass]="getMechanicsForWorkItem(ctrl.get('workItemId')?.value).length > 0 ? 'p-button-primary' : 'p-button-outlined p-button-secondary'"
                 (click)="openManageMechanics(i, ctrl.get('workGroupId')?.value, ctrl.get('workGroupName')?.value)">
               </button>
             </div>
@@ -195,7 +195,7 @@
   <!-- Manage Mechanics Dialog Modal -->
   <p-dialog [(visible)]="showManageMechanicsDialog" [modal]="true" [draggable]="false" [resizable]="false"
     [style]="{ width: '600px', 'max-width': '95vw' }"
-    [header]="t('label.manageMechanicsFor', 'Manage Mechanics') + (activeWorkGroupName ? ' — ' + activeWorkGroupName : '')"
+    [header]="t('label.manageMechanicsFor', 'Manage Mechanics') + (activeWorkItemName ? ' — ' + activeWorkItemName : (activeWorkGroupName ? ' — ' + activeWorkGroupName : ''))"
     appendTo=".layout-container">
 
     <div class="flex flex-col gap-4">
@@ -218,7 +218,7 @@
 
       <!-- Assigned Mechanics List Table -->
       <div class="compact-table-container">
-        <p-table [value]="getMechanicsForGroup(activeWorkGroupId || '')"
+        <p-table [value]="getMechanicsForWorkItem(activeWorkItemId || '')"
           styleClass="p-datatable-sm p-datatable-gridlines" responsiveLayout="scroll">
           <ng-template pTemplate="header">
             <tr>
@@ -253,7 +253,7 @@
               <td [attr.colspan]="isReadOnly ? 5 : 6" class="text-center p-6 text-gray-500 text-sm">
                 <div class="flex flex-col items-center gap-1">
                   <i class="pi pi-users text-2xl text-gray-300"></i>
-                  <span>{{ t('label.noMechanicsAssigned', 'No mechanics assigned to this group yet.') }}</span>
+                  <span>{{ t('label.noMechanicsAssigned', 'No mechanics assigned to this work item yet.') }}</span>
                 </div>
               </td>
             </tr>
