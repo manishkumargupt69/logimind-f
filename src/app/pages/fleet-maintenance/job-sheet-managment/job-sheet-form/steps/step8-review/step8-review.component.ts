@@ -4,9 +4,10 @@ import {
 import { CommonModule } from '@angular/common';
 import { primeNgModules } from '@/importPrimeNg';
 import { TranslationService } from '@/core/i18n/translation.service';
-import { inject } from '@angular/core';
+import { inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { ReactiveFormsModule } from '@angular/forms';
+import { JobSheetFacadeService } from '../../job-sheet-facade.service';
 
 @Component({
   selector: 'app-step8-review',
@@ -15,9 +16,11 @@ import { ReactiveFormsModule } from '@angular/forms';
   imports: [CommonModule, ReactiveFormsModule, primeNgModules],
   templateUrl: './step8-review.component.html'
 })
-export class Step8ReviewComponent {
+export class Step8ReviewComponent implements OnInit {
   readonly translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
+  private facade = inject(JobSheetFacadeService);
+  private cdr = inject(ChangeDetectorRef);
 
   @Input() formGroup: FormGroup | null = null;
   @Input() isReadOnly = false;
@@ -35,7 +38,17 @@ export class Step8ReviewComponent {
   @Input() tyreSupervisorOptions: any[] = [];
   @Input() storeOptions: any[] = [];
   @Input() workGroupOptions: any[] = [];
-  @Input() workItemOptions: any[] = [];
+
+  workItemOptions: any[] = [];
+
+  ngOnInit(): void {
+    this.facade.getMaintenanceItems().subscribe({
+      next: (workItems) => {
+        this.workItemOptions = workItems;
+        this.cdr.markForCheck();
+      }
+    });
+  }
 
   get basicInfo() {
     return this.formGroup?.get('basic_info')?.value || {};

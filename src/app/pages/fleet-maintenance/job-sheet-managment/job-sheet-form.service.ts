@@ -10,7 +10,8 @@ import {
   MASTER_PREVENTIVE,
   QUICK_CODE_ENDPOINTS,
   VENDOR_ENDPOINTS,
-  EMPLOYEE_ENDPOINTS,
+  // EMPLOYEE_ENDPOINTS,
+  USER_ENDPOINTS,
   LOCATION_ENDPOINTS,
   TRIPSHEET_ENDPOINTS,
   ITEM_ENDPOINTS,
@@ -31,7 +32,7 @@ import type { JobSheetPayload, JobSheetStep1LookupConfig } from './job-sheet-for
 export class JobSheetFormService {
   private apiClient = inject(ApiClientService);
 
-  getStep1LookupConfig(): JobSheetStep1LookupConfig {
+  getStep1LookupConfig(roleName: string): JobSheetStep1LookupConfig {
     return {
       vehicle: {
         endpoint: `${environment.baseUrls.api}${VEHICLE_ENDPOINTS.GET_ALL}`,
@@ -72,14 +73,17 @@ export class JobSheetFormService {
         placeholder: 'Select Workshop'
       },
       supervisor: {
-        endpoint: `${environment.baseUrls.api}${EMPLOYEE_ENDPOINTS.GET_ALL}`,
+        endpoint: `${environment.baseUrls.api}${USER_ENDPOINTS.GET_ALL}`,
         payload: {
           sortBy: 'nameCode',
           sortOrder: 'asc',
+          "select": {
+            "id": true,
+            "name": true,
+            "nameCode": true
+          },
           filters: {
-            role: {
-              roleName: 'Hub Supervisor'
-            }
+            "userCompany.userRole.role.roleName": { "equals": roleName }
           }
         },
         optionLabel: 'nameCode',
@@ -309,15 +313,18 @@ export class JobSheetFormService {
   // ── Preventive Schedule ────────────────────────────────────────────────────
 
   /**
-   * Fetch preventive schedule records filtered by modelId.
+   * Fetch preventive schedule records filtered by modelName.
    * Returns the full details array including workItem and workGroup for display.
    */
-  getPreventiveScheduleByModelId(modelId: string): Observable<any> {
+  getPreventiveScheduleByModelId(modelName: string): Observable<any> {
     return this.apiClient.post<any>(MASTER_PREVENTIVE.GET_ALL, {
       page: 1,
       limit: 200,
       filters: {
-        modelId: modelId
+        "model": {
+          modelName: modelName
+        }
+        // modelId: modelId
       },
       include: {
         model: { select: { id: true, modelName: true } },
@@ -434,23 +441,30 @@ export class JobSheetFormService {
     });
   }
 
-  // ── Employee Designation Lookups ───────────────────────────────────────────
-  searchEmployeesByRole(roleName: string, companyId?: string): Observable<any> {
+  // ── Employee/user Role Lookups ───────────────────────────────────────────
+  searchEmployeesByRole(roleName: string, branchId?: string): Observable<any> {
     const payload: any = {
       page: 1,
       limit: 100,
       sortBy: 'nameCode',
       sortOrder: 'asc',
+      "select": {
+        "id": true,
+        "name": true,
+        "nameCode": true
+      },
       filters: {
-        role: {
-          roleName: roleName
-        }
+        "userCompany.userRole.role.roleName": { "equals": roleName }
+        // "userCompany.userBranch.branchId": "f647d88e-ead2-40d6-88cb-3b1d785d03a9"
+        // role: {
+        //   roleName: roleName
+        // }
       }
     };
-    if (companyId) {
-      payload.filters.companyId = { equals: companyId };
+    if (branchId) {
+      payload.filters["userCompany.userBranch.branchId"] = { equals: branchId };
     }
-    return this.apiClient.post<any>(EMPLOYEE_ENDPOINTS.GET_ALL, payload);
+    return this.apiClient.post<any>(USER_ENDPOINTS.GET_ALL, payload);
   }
 
   getVehicleDailyKilometer(vehicleNumber: string, date: string): Observable<any> {
