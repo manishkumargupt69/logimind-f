@@ -11,16 +11,31 @@
 
           <!-- Step 1: Vehicle & Job Details -->
           <div *ngIf="currentStep === 1" class="step-panel" formGroupName="basic_info">
-            <app-step1-basic-info [formGroup]="$any(jobSheetForm.get('basic_info'))" [locationOptions]="locationOptions"
-              [jobSheetTypeOptions]="jobSheetTypeOptions" [vehicleOptions]="vehicleOptions"
+            <app-step1-basic-info [formGroup]="$any(jobSheetForm.get('basic_info'))"
+              [locationOptions]="locationOptions" [jobSheetTypeOptions]="jobSheetTypeOptions" [vehicleOptions]="vehicleOptions"
               [workshopTypeOptions]="workshopTypeOptions" [workshopOptions]="workshopOptions"
               [supervisorOptions]="supervisorOptions" [tyreSupervisorOptions]="tyreSupervisorOptions"
               [storeOptions]="storeOptions" [vehicleInfo]="store.vehicleInfo" [driverInfo]="store.driverInfo"
               [lastKm]="store.lastKm" [kmRun]="kmRun" [minExpectedCompletionDate]="store.minExpectedCompletionDate"
-              [isReadOnly]="isReadOnly" (locationChange)="onLocationChange($event)" (locationFilter)="onLocationFilter($event)"
-              (vehicleSelect)="onVehicleSelect($event)" (vehicleFilter)="onVehicleFilter($event)"
-              (workshopFilter)="onWorkshopFilter($event)" (vehicleInDateSelect)="onVehicleInDateSelect($event)"
-              (storeFilter)="onStoreFilter($event)" (storeChange)="onStoreChange($event)">
+              [isReadOnly]="isReadOnly"
+              [hubSupervisorRoleName]="hubSupervisorRoleName"
+              [tyreSupervisorRoleName]="tyreSupervisorRoleName"
+              [selectedLocationCompanyId]="selectedLocationCompanyId"
+              [selectedLocationOption]="selectedLocationOption"
+              [selectedTypeOption]="selectedTypeOption"
+              [selectedVehicleOption]="selectedVehicleOption"
+              [selectedWorkshopOption]="selectedWorkshopOption"
+              [selectedStoreOption]="selectedStoreOption"
+              [selectedSupervisorOption]="selectedSupervisorOption"
+              [selectedTyreSupervisorOption]="selectedTyreSupervisorOption"
+              (vehicleSelect)="onVehicleSelect($event)"
+              (vehicleInDateSelect)="onVehicleInDateSelect($event)"
+              (locationSelect)="onLocationSelect($event)"
+              (typeSelect)="onJobSheetTypeSelect($event)"
+              (workshopSelect)="onWorkshopSelect($event)"
+              (storeSelect)="onStoreSelect($event)"
+              (supervisorSelect)="onSupervisorSelect($event)"
+              (tyreSupervisorSelect)="onTyreSupervisorSelect($event)">
             </app-step1-basic-info>
           </div>
 
@@ -42,7 +57,7 @@
           <div *ngIf="currentStep === 4" class="step-panel" formGroupName="step_preventive">
             <app-step4-preventive [formArray]="preventiveMaintenances" [pmForm]="store.pmForm" [mechanics]="mechanics"
               [workGroupOptions]="workGroupOptions" [driverComplaints]="driverComplaints"
-              [workItemOptions]="workItemOptions" [filteredDialogWorkItemOptions]="filteredDialogWorkItemOptions"
+              [filteredDialogWorkItemOptions]="filteredDialogWorkItemOptions"
               [pmLoading]="pmLoading" [pmScheduleLoaded]="store.pmScheduleLoaded" [showPmFormPanel]="showPmFormPanel"
               [editingPmIndex]="editingPmIndex" [isReadOnly]="isReadOnly" (openAddPmDialog)="onOpenAddPmDialog()"
               (openEditPmDialog)="onOpenEditPmDialog($event)" (closePmDialog)="onClosePmDialog()"
@@ -55,7 +70,6 @@
           <div *ngIf="currentStep === 5" class="step-panel" formGroupName="step_material">
             <app-step6-material [formArray]="materials" [materialForm]="store.materialForm"
               [storeIdHasValue]="!!jobSheetForm.get('basic_info.storeId')?.value"
-              [materialItemGroupOptions]="materialItemGroupOptions"
               [materialItemSubGroupOptions]="materialItemSubGroupOptions" [materialItemOptions]="materialItemOptions"
               [uomOptions]="uomOptions" [selectedPreventiveMaintenances]="selectedPreventiveMaintenances"
               [showMaterialFormPanel]="showMaterialFormPanel" [editingMaterialIndex]="editingMaterialIndex"
@@ -80,7 +94,7 @@
               [jobSheetTypeOptions]="jobSheetTypeOptions" [vehicleOptions]="vehicleOptions"
               [workshopOptions]="workshopOptions" [supervisorOptions]="supervisorOptions"
               [tyreSupervisorOptions]="tyreSupervisorOptions" [storeOptions]="storeOptions"
-              [workGroupOptions]="workGroupOptions" [workItemOptions]="workItemOptions">
+              [workGroupOptions]="workGroupOptions">
             </app-step8-review>
           </div>
 

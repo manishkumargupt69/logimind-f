@@ -1,5 +1,5 @@
 import {
-  Component, Input, Output, EventEmitter, ChangeDetectionStrategy, ChangeDetectorRef, OnInit
+  Component, Input, Output, EventEmitter, ChangeDetectionStrategy, ChangeDetectorRef, OnInit, OnChanges, SimpleChanges
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule, FormArray, FormGroup, FormBuilder, Validators } from '@angular/forms';
@@ -17,7 +17,7 @@ import { JobSheetFormStore } from '../../job-sheet-form.store';
   imports: [CommonModule, ReactiveFormsModule, FormsModule, primeNgModules],
   templateUrl: './step4-preventive.component.html'
 })
-export class Step4PreventiveComponent implements OnInit {
+export class Step4PreventiveComponent implements OnInit, OnChanges {
   readonly translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
   readonly store = inject(JobSheetFormStore);
@@ -29,7 +29,7 @@ export class Step4PreventiveComponent implements OnInit {
   @Input({ required: true }) pmForm!: FormGroup;
   @Input({ required: true }) mechanics!: FormArray;
   @Input() driverComplaints!: FormArray;
-  @Input() workItemOptions: DropdownOption[] = [];
+  workItemOptions: DropdownOption[] = [];
   @Input() workGroupOptions: DropdownOption[] = [];
   @Input() filteredDialogWorkItemOptions: DropdownOption[] = [];
   @Input() pmLoading = false;
@@ -47,7 +47,20 @@ export class Step4PreventiveComponent implements OnInit {
   @Output() removePmItem = new EventEmitter<number>();
 
   ngOnInit(): void {
+    this.facade.getMaintenanceItems().subscribe({
+      next: (workItems) => {
+        this.workItemOptions = workItems;
+        this.syncDriverComplaintsToWorkList();
+        this.cdr.markForCheck();
+      }
+    });
     this.syncDriverComplaintsToWorkList();
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['pmScheduleLoaded'] && changes['pmScheduleLoaded'].currentValue === true) {
+      this.syncDriverComplaintsToWorkList();
+    }
   }
 
   syncDriverComplaintsToWorkList(): void {
@@ -108,8 +121,8 @@ export class Step4PreventiveComponent implements OnInit {
           overdueKm: [null as number | null],
           overdueDays: [null as number | null],
           remarks: ['From Driver Complaint'],
-          workGroupName: [workGroupOpt?.label || ''],
-          workItemName: [workItemOpt?.label || ''],
+          workGroupName: [ctrl.get('workGroupName')?.value || workGroupOpt?.label || ''],
+          workItemName: [ctrl.get('workItemName')?.value || workItemOpt?.label || ''],
           everyRunKm: [everyRunKm],
           periodDays: [periodDays],
           mandatory: [mandatory]
@@ -168,7 +181,7 @@ export class Step4PreventiveComponent implements OnInit {
 
   get currentKm(): number {
     return Number(this.store.jobSheetForm?.get('basic_info.kmReading')?.value || 0) +
-           Number(this.store.jobSheetForm?.get('basic_info.addKmRun')?.value || 0);
+      Number(this.store.jobSheetForm?.get('basic_info.addKmRun')?.value || 0);
   }
 
   openWorkItemHistory(workItemId: string, workItemName: string, everyRunKm: number | null): void {

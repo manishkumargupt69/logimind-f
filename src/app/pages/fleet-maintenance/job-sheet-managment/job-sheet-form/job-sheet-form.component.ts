@@ -1,6 +1,6 @@
 import { TranslationService } from '@/core/i18n/translation.service';
 import {
-  Component, OnInit, inject, ChangeDetectionStrategy, ChangeDetectorRef, Input, Output, EventEmitter, OnChanges, SimpleChanges
+  Component, OnInit, inject, ChangeDetectionStrategy, ChangeDetectorRef, Input, Output, EventEmitter, OnChanges, SimpleChanges, ViewChild
 } from '@angular/core';
 import {
   FormBuilder, FormGroup, FormArray, Validators, ReactiveFormsModule, FormsModule
@@ -64,6 +64,9 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
   /** Central state store — provided at this component level, not global */
   readonly store = inject(JobSheetFormStore);
 
+  @ViewChild(Step4PreventiveComponent) step4PreventiveComponent?: Step4PreventiveComponent;
+  @ViewChild(Step6MaterialComponent) step6MaterialComponent?: Step6MaterialComponent;
+
   @Input() jobSheetId: string | null = null;
   @Input() viewOnly = false;
   @Input() returnUrl = '/fleet-maintenance/job-sheet-managment';
@@ -87,6 +90,17 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
   workGroupsLoaded = false;
   workItemOptions: DropdownOption[] = [];
   storeOptions: DropdownOption[] = [];
+
+  hubSupervisorRoleName = 'Hub Supervisor';
+  tyreSupervisorRoleName = 'Tyre Supervisor';
+  selectedLocationCompanyId: string | null = null;
+
+  selectedLocationOption: any = null;
+  selectedTypeOption: any = null;
+  selectedWorkshopOption: any = null;
+  selectedStoreOption: any = null;
+  selectedSupervisorOption: any = null;
+  selectedTyreSupervisorOption: any = null;
 
   // ── Step 3 (ORM) state ────────────────────────────────────────────────────
   ormLoading = false;
@@ -114,7 +128,6 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
   missingSkillGroups: string[] = [];
 
   // ── Step 6 (Material) state ───────────────────────────────────────────────
-  materialItemGroupOptions: DropdownOption[] = [];
   materialItemSubGroupOptions: DropdownOption[] = [];
   materialItemOptions: DropdownOption[] = [];
   uomOptions: DropdownOption[] = [];
@@ -169,6 +182,14 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     this.store.initForm();
     this.resolveNavigationState();
     if (!this.isReadOnly) {
+      this.facade.getHubSupervisorRole().subscribe(role => {
+        this.hubSupervisorRoleName = role;
+        this.cdr.markForCheck();
+      });
+      this.facade.getTyreSupervisorRole().subscribe(role => {
+        this.tyreSupervisorRoleName = role;
+        this.cdr.markForCheck();
+      });
       this.loadLookups();
       this.setupConditionalValidation();
     }
@@ -366,7 +387,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
     const formVal = this.store.pmForm.value;
     const workGroupOpt = this.workGroupOptions.find(o => o.value === formVal.workGroupId);
-    const workItemOpt = this.filteredDialogWorkItemOptions.find(o => o.value === formVal.workItemId) || this.workItemOptions.find(o => o.value === formVal.workItemId);
+    const workItemOpt = this.step4PreventiveComponent?.workItemOptions?.find(o => o.value === formVal.workItemId) || this.workItemOptions.find(o => o.value === formVal.workItemId);
 
     const isDuplicate = this.preventiveMaintenances.controls.some((ctrl, idx) => {
       if (this.editingPmIndex !== null && idx === this.editingPmIndex) return false;
@@ -705,7 +726,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
     const formVal = this.store.materialForm.getRawValue();
 
-    const igOpt = this.materialItemGroupOptions.find(o => o.value === formVal.itemGroupId);
+    const igOpt = this.step6MaterialComponent?.materialItemGroupOptions?.find((o: any) => o.value === formVal.itemGroupId);
     const isgOpt = this.materialItemSubGroupOptions.find(o => o.value === formVal.itemSubGroupId);
     const itemOpt = this.materialItemOptions.find(o => o.value === formVal.itemCode);
     const uomOpt = this.uomOptions.find(o => o.value === formVal.uomId);
@@ -948,6 +969,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
     this.ormLoading = true;
     this.cdr.markForCheck();
+    console.log("store ", this.store)
 
     this.facade.getOrmsForVehicle(vehicleId, this.store.prevJobSheetCompletionDate).subscribe({
       next: (orms) => {
@@ -987,7 +1009,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     this.materials.clear();
     if (locId) {
       this.loadStores(locId);
-      this.reloadSupervisors(selectedLocOpt?.companyId);
+      this.reloadSupervisors(locId);
     }
   }
 
@@ -1031,7 +1053,12 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
   }
 
   onVehicleSelect(event: any, isProgrammatic = false): void {
-    const val = event?.value;
+    let optionObj = event;
+    if (event && event.value !== undefined && typeof event.value === 'object') {
+      optionObj = event.value;
+    }
+
+    const val = optionObj && typeof optionObj === 'object' ? optionObj.value : event?.value || event;
     if (!val) {
       this.store.vehicleInfo = null;
       this.store.driverInfo = null;
@@ -1046,6 +1073,13 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       }, { emitEvent: false });
       this.cdr.markForCheck();
       return;
+    }
+
+    if (optionObj && typeof optionObj === 'object') {
+      const exists = this.vehicleOptions.some(o => o.value === optionObj.value);
+      if (!exists) {
+        this.vehicleOptions = [optionObj, ...this.vehicleOptions];
+      }
     }
 
     const sheet = typeof val === 'string'
@@ -1345,19 +1379,123 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
     const resolvedLocationId = detail.locationId && typeof detail.locationId === 'object' ? (detail.locationId.id || detail.locationId.value) : detail.locationId;
 
-    if (this.isReadOnly) {
-      this.locationOptions = [{ label: detail.location?.nameCode || detail.location?.name || detail.locationName || 'Selected Location', value: resolvedLocationId }];
-      this.jobSheetTypeOptions = [{ label: detail.type?.codeValue || detail.type?.nameCode || detail.jobSheetType?.codeValue || 'Selected Type', value: detail.typeId }];
-      const vehicle = detail.vehicle || {};
-      this.vehicleOptions = [{ label: vehicle.vehicleNumber || detail.vehicleNumber || 'Selected Vehicle', value: detail.vehicleId, vehicle: vehicle, driver: detail.driver } as any];
-      this.supervisorOptions = [{ label: detail.supervisor?.name || detail.supervisorName || detail.supervisor?.nameCode || 'Selected Supervisor', value: detail.supervisorId, name: detail.supervisor?.name || detail.supervisorName || detail.supervisor?.nameCode || '' }];
+    // Populate selected option data for lazy dropdowns
+    if (detail.location) {
+      this.selectedLocationOption = {
+        label: detail.location.nameCode || detail.location.name || detail.locationName || 'Selected Location',
+        value: resolvedLocationId,
+        companyId: detail.location.companyId || detail.companyId || null
+      };
+    } else if (detail.locationName) {
+      this.selectedLocationOption = {
+        label: detail.locationName,
+        value: resolvedLocationId,
+        companyId: detail.companyId || null
+      };
+    } else if (resolvedLocationId) {
+      this.selectedLocationOption = {
+        label: 'Selected Location',
+        value: resolvedLocationId,
+        companyId: detail.companyId || null
+      };
+    }
+    if (this.selectedLocationOption) {
+      this.selectedLocationCompanyId = this.selectedLocationOption.companyId;
+      this.locationOptions = [this.selectedLocationOption];
+    }
 
-      if (detail.tyreSupervisorId) {
-        this.tyreSupervisorOptions = [{ label: detail.tyreSupervisor?.name || detail.tyreSupervisor?.nameCode || 'Selected Tyre Supervisor', value: detail.tyreSupervisorId }];
-      }
-      if (detail.workshopVendorId) {
-        this.workshopOptions = [{ label: detail.workshopVendor?.nameCode || detail.workshopVendor?.vendorName || detail.workshop?.nameCode || 'Selected Workshop', value: detail.workshopVendorId }];
-      }
+    if (detail.type || detail.jobSheetType) {
+      const typeOpt = detail.type || detail.jobSheetType;
+      this.selectedTypeOption = {
+        label: typeOpt.codeValue || typeOpt.nameCode || 'Selected Type',
+        value: detail.typeId
+      };
+      this.jobSheetTypeOptions = [this.selectedTypeOption];
+    } else if (detail.typeId) {
+      this.selectedTypeOption = {
+        label: 'Selected Type',
+        value: detail.typeId
+      };
+      this.jobSheetTypeOptions = [this.selectedTypeOption];
+    }
+
+    if (detail.vehicleId) {
+      const vehicle = detail.vehicle || {};
+      this.selectedVehicleOption = {
+        label: vehicle.vehicleNumber || detail.vehicleNumber || 'Selected Vehicle',
+        value: detail.vehicleId,
+        vehicle: vehicle,
+        driver: detail.driver
+      };
+      this.vehicleOptions = [this.selectedVehicleOption];
+    }
+
+    if (detail.supervisor) {
+      this.selectedSupervisorOption = {
+        label: detail.supervisor.name || detail.supervisorName || detail.supervisor.nameCode || 'Selected Supervisor',
+        value: detail.supervisorId,
+        name: detail.supervisor.name || detail.supervisorName || detail.supervisor.nameCode || ''
+      };
+      this.supervisorOptions = [this.selectedSupervisorOption];
+    } else if (detail.supervisorName) {
+      this.selectedSupervisorOption = {
+        label: detail.supervisorName,
+        value: detail.supervisorId,
+        name: detail.supervisorName
+      };
+      this.supervisorOptions = [this.selectedSupervisorOption];
+    } else if (detail.supervisorId) {
+      this.selectedSupervisorOption = {
+        label: 'Selected Supervisor',
+        value: detail.supervisorId,
+        name: ''
+      };
+      this.supervisorOptions = [this.selectedSupervisorOption];
+    }
+
+    if (detail.tyreSupervisor) {
+      this.selectedTyreSupervisorOption = {
+        label: detail.tyreSupervisor.name || detail.tyreSupervisor.nameCode || 'Selected Tyre Supervisor',
+        value: detail.tyreSupervisorId
+      };
+      this.tyreSupervisorOptions = [this.selectedTyreSupervisorOption];
+    } else if (detail.tyreSupervisorId) {
+      this.selectedTyreSupervisorOption = {
+        label: 'Selected Tyre Supervisor',
+        value: detail.tyreSupervisorId
+      };
+      this.tyreSupervisorOptions = [this.selectedTyreSupervisorOption];
+    }
+
+    if (detail.workshopVendor || detail.workshop) {
+      const ws = detail.workshopVendor || detail.workshop;
+      this.selectedWorkshopOption = {
+        label: ws.nameCode || ws.vendorName || 'Selected Workshop',
+        value: detail.workshopVendorId
+      };
+      this.workshopOptions = [this.selectedWorkshopOption];
+    } else if (detail.workshopVendorId) {
+      this.selectedWorkshopOption = {
+        label: 'Selected Workshop',
+        value: detail.workshopVendorId
+      };
+      this.workshopOptions = [this.selectedWorkshopOption];
+    }
+
+    const detailMaterialsVal = detail.materialRequirements || detail.materials;
+    const resolvedStoreIdVal1 = detail.storeId || (detailMaterialsVal && Array.isArray(detailMaterialsVal) && detailMaterialsVal.length > 0 ? (detailMaterialsVal[0]?.storeId || detailMaterialsVal[0]?.store?.id || null) : null);
+    if (resolvedStoreIdVal1) {
+      const materialsList = detailMaterialsVal || [];
+      const firstMatStore = (materialsList && materialsList.length > 0) ? (materialsList[0]?.store || null) : null;
+      const initialStore = detail.store || firstMatStore || null;
+      this.selectedStoreOption = {
+        label: initialStore?.storeName || 'Selected Store',
+        value: resolvedStoreIdVal1
+      };
+      this.storeOptions = [this.selectedStoreOption];
+    }
+
+    if (this.isReadOnly) {
       if (detail.driverComplaints && Array.isArray(detail.driverComplaints)) {
         const uniqueWorkGroups = new Map<string, string>();
         detail.driverComplaints.forEach((c: any) => {
@@ -1367,23 +1505,6 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
           }
         });
         this.workGroupOptions = Array.from(uniqueWorkGroups.entries()).map(([value, label]) => ({ label, value }));
-      }
-
-      const detailMaterials = detail.materialRequirements || detail.materials;
-      const resolvedStoreId = detail.storeId || (detailMaterials && Array.isArray(detailMaterials) && detailMaterials.length > 0 ? (detailMaterials[0]?.storeId || detailMaterials[0]?.store?.id || null) : null);
-      if (resolvedStoreId) {
-        const materialsList = detailMaterials || [];
-        const firstMatStore = (materialsList && materialsList.length > 0) ? (materialsList[0]?.store || null) : null;
-        const initialStore = detail.store || firstMatStore || null;
-        this.storeOptions = [{ label: initialStore?.storeName || 'Selected Store', value: resolvedStoreId }];
-      }
-    } else {
-      if (resolvedLocationId) {
-        const exists = this.locationOptions.some(opt => opt.value === resolvedLocationId);
-        if (!exists) {
-          const label = detail.location?.nameCode || detail.location?.name || detail.locationName || 'Selected Location';
-          this.locationOptions = [{ label, value: resolvedLocationId }, ...this.locationOptions];
-        }
       }
     }
 
@@ -1442,9 +1563,6 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         }
       }, { emitEvent: false });
 
-      const initialKm = vehicle.initialKm ?? vehicle.initialKilometer ?? 0;
-      this.fetchLastKmFromPreviousClosedJobSheet(this.store.vehicleNumber, initialKm);
-
       const exists = this.vehicleOptions.some(opt => opt.value === detail.vehicleId);
       if (!exists && !this.isReadOnly) {
         const opt: VehicleDropdowType = {
@@ -1483,14 +1601,14 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     if (detail.locationId && !this.isReadOnly) {
       this.loadStores(detail.locationId);
     }
-    const detailMaterials = detail.materialRequirements || detail.materials;
-    const resolvedStoreId = detail.storeId || (detailMaterials && Array.isArray(detailMaterials) && detailMaterials.length > 0 ? (detailMaterials[0]?.storeId || detailMaterials[0]?.store?.id || null) : null);
-    if (resolvedStoreId) {
-      this.jobSheetForm.get('basic_info.storeId')?.setValue(resolvedStoreId);
+    const detailMaterialsSrc = detail.materialRequirements || detail.materials;
+    const resolvedStoreIdVal = detail.storeId || (detailMaterialsSrc && Array.isArray(detailMaterialsSrc) && detailMaterialsSrc.length > 0 ? (detailMaterialsSrc[0]?.storeId || detailMaterialsSrc[0]?.store?.id || null) : null);
+    if (resolvedStoreIdVal) {
+      this.jobSheetForm.get('basic_info.storeId')?.setValue(resolvedStoreIdVal);
     }
-    if (detailMaterials && Array.isArray(detailMaterials) && detailMaterials.length > 0) {
+    if (detailMaterialsSrc && Array.isArray(detailMaterialsSrc) && detailMaterialsSrc.length > 0) {
       this.materials.clear();
-      detailMaterials.forEach((mat: any) => this.addMaterialItem(mat));
+      detailMaterialsSrc.forEach((mat: any) => this.addMaterialItem(mat));
     } else {
       this.materials.clear();
     }
@@ -1568,14 +1686,14 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     });
   }
 
-  reloadSupervisors(companyId?: string | null): void {
-    this.facade.getSupervisors(companyId || undefined).subscribe({
+  reloadSupervisors(branchId?: string | null): void {
+    this.facade.getSupervisors(branchId || undefined).subscribe({
       next: (options) => {
         this.supervisorOptions = options;
         this.cdr.markForCheck();
       }
     });
-    this.facade.getTyreSupervisors(companyId || undefined).subscribe({
+    this.facade.getTyreSupervisors(branchId || undefined).subscribe({
       next: (options) => {
         this.tyreSupervisorOptions = options;
         this.cdr.markForCheck();
@@ -1584,97 +1702,99 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
   }
 
   loadLookups(): void {
-    this.facade.loadAllLookups().subscribe({
-      next: (lookups) => {
-        this.locationOptions = lookups.locations;
-        this.jobSheetTypeOptions = lookups.jobSheetTypes;
-        this.vehicleOptions = lookups.vehicles;
-        this.supervisorOptions = lookups.supervisors;
-        this.tyreSupervisorOptions = lookups.tyreSupervisors;
-        this.workItemOptions = lookups.workItems;
-
-        const currentLocId = this.jobSheetForm.get('basic_info.locationId')?.value;
-        let companyId: string | undefined = undefined;
-        if (currentLocId) {
-          const currentLocIdStr = typeof currentLocId === 'object' ? currentLocId.value : currentLocId;
-          const exists = this.locationOptions.some(opt => opt.value === currentLocIdStr);
-          if (!exists) {
-            const initialVal = this.store.initialValue();
-            const matchedLoc = initialVal?.location;
-            const label = matchedLoc?.nameCode || matchedLoc?.name || initialVal?.locationName || 'Selected Location';
-            this.locationOptions = [{ label, value: currentLocIdStr, companyId: matchedLoc?.companyId || initialVal?.companyId || null }, ...this.locationOptions];
-          }
-          this.loadStores(currentLocIdStr);
-          const matchedLoc = this.locationOptions.find(opt => opt.value === currentLocIdStr);
-          companyId = matchedLoc?.companyId || undefined;
+    const selectedBranchId = localStorage.getItem('selectBranchId');
+    if (selectedBranchId && !this.jobSheetForm.get('basic_info.locationId')?.value) {
+      this.jobSheetForm.patchValue({ basic_info: { locationId: selectedBranchId } });
+      this.facade.searchLocations().subscribe(locs => {
+        const preselectedOpt = locs.find(o => o.value === selectedBranchId);
+        if (preselectedOpt) {
+          this.selectedLocationOption = preselectedOpt;
+          this.selectedLocationCompanyId = preselectedOpt.companyId || null;
+          this.locationOptions = [preselectedOpt];
+          this.store.locationName = preselectedOpt.label || '';
+          this.cdr.markForCheck();
         }
+      });
+    }
+  }
 
-        this.reloadSupervisors(companyId);
+  onLocationSelect(option: any): void {
+    this.selectedLocationOption = option;
+    const locId = option?.value;
+    this.selectedLocationCompanyId = option?.companyId || null;
 
-        const currentVehicleId = this.jobSheetForm.get('basic_info.vehicleId')?.value;
-        if (currentVehicleId) {
-          const matchedSheet = this.vehicleOptions.find(opt => opt.value === currentVehicleId || opt.value === currentVehicleId?.value);
-          if (matchedSheet) {
-            this.onVehicleSelect({ value: matchedSheet }, true);
-          } else {
-            const initVal = this.store.initialValue();
-            if (initVal && (initVal.vehicleId === currentVehicleId || initVal.vehicle?.id === currentVehicleId)) {
-              const vehicle = initVal.vehicle || {};
-              const driver = initVal.driver || {};
-              const opt: VehicleDropdowType = {
-                label: vehicle.vehicleNumber || initVal.vehicleNumber || 'Selected Vehicle',
-                value: currentVehicleId,
-                vehicle: vehicle,
-                driver: driver
-              };
-              this.vehicleOptions = [opt, ...this.vehicleOptions];
-              this.selectedVehicleOption = opt;
-              this.onVehicleSelect({ value: opt }, true);
-            }
-          }
-        }
-
-        const selectedBranchId = localStorage.getItem('selectBranchId');
-        if (selectedBranchId && !this.jobSheetForm.get('basic_info.locationId')?.value) {
-          this.jobSheetForm.patchValue({ basic_info: { locationId: selectedBranchId } });
-          const preselectedOpt = this.locationOptions.find(o => o.value === selectedBranchId);
-          this.store.locationName = preselectedOpt?.label || '';
-          this.loadStores(selectedBranchId);
-          this.reloadSupervisors(preselectedOpt?.companyId);
-        }
-
-        this.facade.getItemGroups().subscribe({
-          next: (res) => {
-            const arr = res?.data?.data || [];
-            this.materialItemGroupOptions = arr.map((ig: any) => ({
-              label: ig.nameCode || ig.itemGroupName || 'Unknown Group',
-              value: ig.id
-            }));
-            this.cdr.markForCheck();
-          }
-        });
-
-        this.facade.getWorkWorkShop().subscribe({
-          next: (options) => {
-            this.workshopOptions = options;
-            const currentVal = this.jobSheetForm.get('basic_info.workshopVendorId')?.value;
-            if (currentVal) {
-              const exists = this.workshopOptions.some(opt => opt.value === currentVal);
-              if (!exists) {
-                const matchedOpt = this.store.initialValue()?.workshopVendor || this.store.initialValue()?.workshop;
-                this.workshopOptions = [
-                  { label: matchedOpt?.nameCode || matchedOpt?.vendorName || 'Selected Workshop', value: currentVal },
-                  ...this.workshopOptions
-                ];
-              }
-            }
-            this.cdr.markForCheck();
-          }
-        });
-
-        this.cdr.markForCheck();
+    if (option) {
+      const exists = this.locationOptions.some(o => o.value === option.value);
+      if (!exists) {
+        this.locationOptions = [option, ...this.locationOptions];
       }
-    });
+    }
+
+    this.store.locationName = option?.label || '';
+    this.selectedStoreOption = null;
+    this.jobSheetForm.get('basic_info.storeId')?.setValue(null);
+    this.materials.clear();
+    if (locId) {
+      this.loadStores(locId);
+      this.reloadSupervisors(locId);
+    }
+    this.cdr.markForCheck();
+  }
+
+  onJobSheetTypeSelect(option: any): void {
+    this.selectedTypeOption = option;
+    if (option) {
+      const exists = this.jobSheetTypeOptions.some(o => o.value === option.value);
+      if (!exists) {
+        this.jobSheetTypeOptions = [option, ...this.jobSheetTypeOptions];
+      }
+    }
+    this.cdr.markForCheck();
+  }
+
+  onWorkshopSelect(option: any): void {
+    this.selectedWorkshopOption = option;
+    if (option) {
+      const exists = this.workshopOptions.some(o => o.value === option.value);
+      if (!exists) {
+        this.workshopOptions = [option, ...this.workshopOptions];
+      }
+    }
+    this.cdr.markForCheck();
+  }
+
+  onStoreSelect(option: any): void {
+    this.selectedStoreOption = option;
+    if (option) {
+      const exists = this.storeOptions.some(o => o.value === option.value);
+      if (!exists) {
+        this.storeOptions = [option, ...this.storeOptions];
+      }
+    }
+    this.materials.clear();
+    this.cdr.markForCheck();
+  }
+
+  onSupervisorSelect(option: any): void {
+    this.selectedSupervisorOption = option;
+    if (option) {
+      const exists = this.supervisorOptions.some(o => o.value === option.value);
+      if (!exists) {
+        this.supervisorOptions = [option, ...this.supervisorOptions];
+      }
+    }
+    this.cdr.markForCheck();
+  }
+
+  onTyreSupervisorSelect(option: any): void {
+    this.selectedTyreSupervisorOption = option;
+    if (option) {
+      const exists = this.tyreSupervisorOptions.some(o => o.value === option.value);
+      if (!exists) {
+        this.tyreSupervisorOptions = [option, ...this.tyreSupervisorOptions];
+      }
+    }
+    this.cdr.markForCheck();
   }
 
   setupConditionalValidation(): void {
@@ -1715,7 +1835,9 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       lineNo: [complaint?.lineNo || (this.driverComplaints.length + 1)],
       complaintDate: [parsedDate, Validators.required],
       workGroupId: [complaint?.workGroupId || null, Validators.required],
+      workGroupName: [complaint?.workGroupName || ''],
       workItemId: [complaint?.workItemId || null],
+      workItemName: [complaint?.workItemName || ''],
       moveToWorkList: [complaint?.moveToWorkList ?? false],
       complaint: [complaint?.complaint || '', Validators.required],
       actionRemarks: [complaint?.actionRemarks || '']
@@ -1764,19 +1886,22 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
     if (!vehicleId) return;
 
-    if (this.isReadOnly || this.store.pmScheduleLoaded || this.preventiveMaintenances.length > 0) return;
+    const hasPmItems = this.preventiveMaintenances.controls.some(
+      ctrl => ctrl.get('remarks')?.value !== 'From Driver Complaint'
+    );
+    if (this.isReadOnly || this.store.pmScheduleLoaded || hasPmItems) return;
 
     const vehicleOpt = this.vehicleOptions.find(
       opt => opt.value === this.jobSheetForm.get('basic_info.vehicleId')?.value
     ) || this.selectedVehicleOption;
 
-    const modelId: string =
-      (vehicleOpt as any)?.vehicle?.modelId ||
-      (vehicleOpt as any)?.vehicle?.model?.id ||
-      (vehicleOpt as any)?.modelId ||
-      this.store.modelId || '';
+    const modelName: string =
+      (vehicleOpt as any)?.vehicle?.model?.modelName ||
+      (vehicleOpt as any)?.vehicle?.modelName ||
+      (vehicleOpt as any)?.modelName ||
+      this.store.vehicleInfo?.model || '';
 
-    if (!modelId) {
+    if (!modelName) {
       this.store.pmScheduleLoaded = true;
       return;
     }
@@ -1784,7 +1909,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     this.pmLoading = true;
     this.cdr.markForCheck();
 
-    this.facade.getPreventiveScheduleForVehicle(modelId).subscribe({
+    this.facade.getPreventiveScheduleForVehicle(modelName).subscribe({
       next: (schedules) => {
         this.store.preventiveScheduleDetails = schedules;
         this.preventiveMaintenances.clear();
@@ -1822,20 +1947,6 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       error: () => {
         this.store.pmScheduleLoaded = true;
         this.pmLoading = false;
-        this.cdr.markForCheck();
-      }
-    });
-  }
-
-  loadMaterialLookupsIfNeeded(): void {
-    if (this.isReadOnly || this.materialItemGroupOptions.length > 0) return;
-    this.facade.getItemGroups().subscribe({
-      next: (res) => {
-        const arr = res?.data?.data || [];
-        this.materialItemGroupOptions = arr.map((ig: any) => ({
-          label: ig.nameCode || ig.itemGroupName || 'Unknown Group',
-          value: ig.id
-        }));
         this.cdr.markForCheck();
       }
     });
@@ -1949,7 +2060,6 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     if (this.isReadOnly || !this.store.jobSheetId()) { onSuccess(); return; }
     const payload = this.facade.getStepMaterialPayload(this.jobSheetForm.getRawValue(), this.store.initialValue());
     if (!payload) return;
-    this.store.getStep(6)
 
     const initialPaylaodBuild = this.store.initialValue().materialRequirements?.map((material: any) =>
     ({
@@ -2072,7 +2182,6 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         this.loadWorkGroupsIfNeeded();
         this.loadPmScheduleIfNeeded();
       }
-      if (step === 5) this.loadMaterialLookupsIfNeeded();
       this.scrollToTop();
       this.cdr.markForCheck();
     }
