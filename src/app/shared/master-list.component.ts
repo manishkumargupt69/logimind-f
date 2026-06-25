@@ -288,8 +288,8 @@ export class HtmlTooltipComponent {
     <app-export-buttons
       *ngIf="showExportButtons"
       [exportFn]="exportFn"
-      [sortBy]="sortModel?.colId"
-      [sortOrder]="sortModel?.sort"
+      [sortBy]="sortModel?.[0]?.colId || ''"
+      [sortOrder]="sortModel?.[0]?.sort || ''"
       [filters]="parseFilterModel(lastFilterModel)"
       [search]="searchString"
       [totalItems]="totalItems"
@@ -852,7 +852,7 @@ export class MasterListComponent implements OnInit, OnChanges {
   set enableAddPo(val: boolean) {
     this._enableAddPo = val;
   }
-  public sortModel: any;
+  public sortModel: Array<{colId: string, sort: string}> | null = null;
   public lastFilterModel: any = {};
   private gridApi!: GridApi;
   isMultiSortEnabled = true;
@@ -1184,9 +1184,12 @@ export class MasterListComponent implements OnInit, OnChanges {
       limit: this.limit,
     };
 
-    if (this.sortModel) {
-      payload.sortBy = this.sortModel.colId;
-      payload.sortOrder = this.sortModel.sort;
+    if (this.sortModel?.length) {
+      payload.sortBy = this.sortModel[0].colId;
+      payload.sortOrder = this.sortModel[0].sort;
+      if (this.sortModel.length > 1) {
+        payload.sortModels = this.sortModel;
+      }
     }
 
     if (filterModel) {
@@ -1279,14 +1282,18 @@ export class MasterListComponent implements OnInit, OnChanges {
     this.emitPayload();
   }
 
-  onSortChanged(event: any) {
+  onSortChanged(_event: any) {
     if (this.suppressSortEmit) {
       return;
     }
 
-    const sortedColumns = event.columns.filter((col: any) => col.sort);
-    this.sortModel = sortedColumns.length
-      ? { colId: sortedColumns[0].colId, sort: sortedColumns[0].sort }
+    // Use grid column state as snapshot source of truth so sortIndex (priority) is captured correctly
+    const columnState = this.gridApi?.getColumnState() ?? [];
+    const sortedCols = columnState
+      .filter(s => s.sort != null)
+      .sort((a, b) => (a.sortIndex ?? 0) - (b.sortIndex ?? 0));
+    this.sortModel = sortedCols.length
+      ? sortedCols.map(s => ({ colId: s.colId!, sort: s.sort! }))
       : null;
     this.page = 1;
     this.emitPayload();
@@ -1507,9 +1514,14 @@ export class MasterListComponent implements OnInit, OnChanges {
 
   private saveListState(): void {
     if (!this.tableKey || this.isRestoringState) return;
+    // Snapshot sort state directly from the grid so sortIndex (multi-level priority) is preserved
+    const rawColumnState = this.gridApi?.getColumnState() ?? [];
+    const sortSnapshot = rawColumnState
+      .filter(s => s.sort != null)
+      .map(s => ({ colId: s.colId, sort: s.sort, sortIndex: s.sortIndex }));
     this.listStateService.save(this.tableKey, {
       filterModel: this.lastFilterModel,
-      sortModel: this.sortModel,
+      sortModel: sortSnapshot.length ? sortSnapshot : null,
       page: this.page,
       searchString: this.searchString,
       selectedRow: Array.isArray(this.selectedRow) ? null : this.selectedRow,
@@ -1537,8 +1549,12 @@ export class MasterListComponent implements OnInit, OnChanges {
 
     if (saved.sortModel) {
       this.suppressSortEmit = true;
+      const snapshots: any[] = Array.isArray(saved.sortModel) ? saved.sortModel : [saved.sortModel];
+      // Sort by sortIndex to restore exact multi-level sort priority
+      const ordered = [...snapshots].sort((a, b) => (a.sortIndex ?? 0) - (b.sortIndex ?? 0));
+      this.sortModel = ordered.map(s => ({ colId: s.colId, sort: s.sort }));
       this.gridApi.applyColumnState({
-        state: [{ colId: saved.sortModel.colId, sort: saved.sortModel.sort }]
+        state: snapshots.map(s => ({ colId: s.colId, sort: s.sort, sortIndex: s.sortIndex ?? 0 }))
       });
       setTimeout(() => { this.suppressSortEmit = false; }, 0);
     }
@@ -1979,6 +1995,7 @@ export class MasterListComponent implements OnInit, OnChanges {
       // this.emitPayload();
     }
   }
+
   emitSelectedIdsForDelete() {
     if (Array.isArray(this.selectedRow)) {
       if (this.selectedRow.length === 0) return;
