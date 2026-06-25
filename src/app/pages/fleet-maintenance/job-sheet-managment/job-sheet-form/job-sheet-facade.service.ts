@@ -105,14 +105,14 @@ export class JobSheetFacadeService {
     );
   }
 
-  getSupervisors(companyId?: string): Observable<DropdownOption[]> {
+  getSupervisors(branchId?: string): Observable<DropdownOption[]> {
     return this.jobSheetService.getProcessLevel('Fleet-Maintenance-Supervisor-Role').pipe(
       map(res => {
         const processLevelData = res?.data?.data || [];
         return processLevelData[0]?.parameterValue;
       }),
       catchError(() => of('Hub Supervisor')),
-      switchMap(roleName => this.jobSheetService.searchEmployeesByRole(roleName, companyId)),
+      switchMap(roleName => this.jobSheetService.searchEmployeesByRole(roleName, branchId)),
       map(res => {
         const data = res?.data?.data || [];
         return data.map((item: any) => ({
@@ -125,14 +125,14 @@ export class JobSheetFacadeService {
     );
   }
 
-  getTyreSupervisors(companyId?: string): Observable<DropdownOption[]> {
+  getTyreSupervisors(branchId?: string): Observable<DropdownOption[]> {
     return this.jobSheetService.getProcessLevel('Tyre-Supervisor-Role').pipe(
       map(res => {
         const processLevelData = res?.data?.data || [];
         return processLevelData[0]?.parameterValue;
       }),
       catchError(() => of('Tyre Supervisor')),
-      switchMap(roleName => this.jobSheetService.searchEmployeesByRole(roleName, companyId)),
+      switchMap(roleName => this.jobSheetService.searchEmployeesByRole(roleName, branchId)),
       map(res => {
         const data = res?.data?.data || [];
         return data.map((item: any) => ({
@@ -324,10 +324,10 @@ export class JobSheetFacadeService {
   }
 
   /**
-   * Load preventive schedule items for a vehicle model ID.
+   * Load preventive schedule items for a vehicle model name.
    */
-  getPreventiveScheduleForVehicle(modelId: string): Observable<any[]> {
-    return this.jobSheetService.getPreventiveScheduleByModelId(modelId).pipe(
+  getPreventiveScheduleForVehicle(modelName: string): Observable<any[]> {
+    return this.jobSheetService.getPreventiveScheduleByModelId(modelName).pipe(
       map(res => res?.data?.data || []),
       catchError(() => of([]))
     );
@@ -409,6 +409,11 @@ export class JobSheetFacadeService {
       filters.ormDate = {
         lte: presentDay
       };
+    }
+    filters.status = {
+      NOT: {
+        codeValue: "Draft"
+      }
     }
 
     const payload = {

@@ -74,7 +74,7 @@ export class Step1BasicInfoComponent {
   vehicleEndpoint = environment.baseUrls.api + 'vehicle/search-vehicle';
   workshopEndpoint = environment.baseUrls.api + 'vendor/search-vendor';
   storeEndpoint = environment.baseUrls.api + 'store/search-store';
-  employeeEndpoint = environment.baseUrls.api + 'employee/search-employee';
+  employeeEndpoint = environment.baseUrls.api + 'user/search-user';
 
   // Payloads
   locationPayload = {
@@ -148,11 +148,12 @@ export class Step1BasicInfoComponent {
   }
 
   get supervisorPayload(): any {
+    const branchId = this.formGroup.get('locationId')?.value;
     const filters: any = {
-      role: { roleName: this.hubSupervisorRoleName }
+      "userCompany.userRole.role.roleName": { "equals": this.hubSupervisorRoleName }
     };
-    if (this.selectedLocationCompanyId) {
-      filters.companyId = { equals: this.selectedLocationCompanyId };
+    if (branchId) {
+      filters["userCompany.userBranch.branchId"] = { equals: branchId };
     }
     return {
       page: 1,
@@ -164,11 +165,12 @@ export class Step1BasicInfoComponent {
   }
 
   get tyreSupervisorPayload(): any {
+    const branchId = this.formGroup.get('locationId')?.value;
     const filters: any = {
-      role: { roleName: this.tyreSupervisorRoleName }
+      "userCompany.userRole.role.roleName": { "equals": this.tyreSupervisorRoleName }
     };
-    if (this.selectedLocationCompanyId) {
-      filters.companyId = { equals: this.selectedLocationCompanyId };
+    if (branchId) {
+      filters["userCompany.userBranch.branchId"] = { equals: branchId };
     }
     return {
       page: 1,

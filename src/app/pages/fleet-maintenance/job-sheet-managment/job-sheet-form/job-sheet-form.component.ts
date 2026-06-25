@@ -969,6 +969,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
     this.ormLoading = true;
     this.cdr.markForCheck();
+    console.log("store ", this.store)
 
     this.facade.getOrmsForVehicle(vehicleId, this.store.prevJobSheetCompletionDate).subscribe({
       next: (orms) => {
@@ -1008,7 +1009,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     this.materials.clear();
     if (locId) {
       this.loadStores(locId);
-      this.reloadSupervisors(selectedLocOpt?.companyId);
+      this.reloadSupervisors(locId);
     }
   }
 
@@ -1685,14 +1686,14 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     });
   }
 
-  reloadSupervisors(companyId?: string | null): void {
-    this.facade.getSupervisors(companyId || undefined).subscribe({
+  reloadSupervisors(branchId?: string | null): void {
+    this.facade.getSupervisors(branchId || undefined).subscribe({
       next: (options) => {
         this.supervisorOptions = options;
         this.cdr.markForCheck();
       }
     });
-    this.facade.getTyreSupervisors(companyId || undefined).subscribe({
+    this.facade.getTyreSupervisors(branchId || undefined).subscribe({
       next: (options) => {
         this.tyreSupervisorOptions = options;
         this.cdr.markForCheck();
@@ -1733,6 +1734,10 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     this.selectedStoreOption = null;
     this.jobSheetForm.get('basic_info.storeId')?.setValue(null);
     this.materials.clear();
+    if (locId) {
+      this.loadStores(locId);
+      this.reloadSupervisors(locId);
+    }
     this.cdr.markForCheck();
   }
 
@@ -1881,19 +1886,22 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
     if (!vehicleId) return;
 
-    if (this.isReadOnly || this.store.pmScheduleLoaded || this.preventiveMaintenances.length > 0) return;
+    const hasPmItems = this.preventiveMaintenances.controls.some(
+      ctrl => ctrl.get('remarks')?.value !== 'From Driver Complaint'
+    );
+    if (this.isReadOnly || this.store.pmScheduleLoaded || hasPmItems) return;
 
     const vehicleOpt = this.vehicleOptions.find(
       opt => opt.value === this.jobSheetForm.get('basic_info.vehicleId')?.value
     ) || this.selectedVehicleOption;
 
-    const modelId: string =
-      (vehicleOpt as any)?.vehicle?.modelId ||
-      (vehicleOpt as any)?.vehicle?.model?.id ||
-      (vehicleOpt as any)?.modelId ||
-      this.store.modelId || '';
+    const modelName: string =
+      (vehicleOpt as any)?.vehicle?.model?.modelName ||
+      (vehicleOpt as any)?.vehicle?.modelName ||
+      (vehicleOpt as any)?.modelName ||
+      this.store.vehicleInfo?.model || '';
 
-    if (!modelId) {
+    if (!modelName) {
       this.store.pmScheduleLoaded = true;
       return;
     }
@@ -1901,7 +1909,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     this.pmLoading = true;
     this.cdr.markForCheck();
 
-    this.facade.getPreventiveScheduleForVehicle(modelId).subscribe({
+    this.facade.getPreventiveScheduleForVehicle(modelName).subscribe({
       next: (schedules) => {
         this.store.preventiveScheduleDetails = schedules;
         this.preventiveMaintenances.clear();
