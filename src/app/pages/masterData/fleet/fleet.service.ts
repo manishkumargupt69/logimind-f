@@ -197,4 +197,5 @@ export class FleetService {
   deleteHappayMaster(id: string): Observable<any> {
     return this.apiClient.delete(`${HAPPAY_MASTER_ENDPOINTS.DELETE}/${id}`);
   }
+
 }

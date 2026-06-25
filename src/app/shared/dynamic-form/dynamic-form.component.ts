@@ -1006,6 +1006,10 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     this.setupGeoAutoFill();
     this.setupTemplateAutoFill();
     this.setupLinkedFieldHandlers();
+    if (this.master === 'vehicle') {
+      console.log(this.master, 'vehicle')
+      this.setupVehicleNumberToLedgerAutoFill();
+    }
     this.form.valueChanges.subscribe(() => {
       this.updateDynamicValidators();
     });
@@ -2372,9 +2376,9 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
         // Note: if API returns [], treat it as loaded to avoid an infinite refetch loop during change detection.
         if (!this.fieldOptionsLoaded[key] && !this.fieldOptionsLoading[key]) {
           this.fieldOptionsLoading[key] = true;
-          let data={
-            field:field,
-            rowData:this.initialValue
+          let data = {
+            field: field,
+            rowData: this.initialValue
           }
           this.dynamicOptionsService.getOptions(field.options, data).subscribe((options: any[]) => {
             this.fieldOptions[key] = options;
@@ -2409,9 +2413,9 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
         // Only load if not already loaded or loading
         if (!this.fieldOptionsLoaded[key] && !this.fieldOptionsLoading[key]) {
           this.fieldOptionsLoading[key] = true;
-          let data={
-            field:field,
-            rowData:this.initialValue
+          let data = {
+            field: field,
+            rowData: this.initialValue
           }
           this.dynamicOptionsService.getOptions(field.options, data).subscribe((options: any[]) => {
             this.fieldOptions[key] = options;
@@ -2785,9 +2789,9 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
         if (field.options.type !== 'dependent') {
           // Only load options if we don't already have them
           if (!this.fieldOptions[field.name] || this.fieldOptions[field.name].length === 0) {
-            let data={
-              field:field,
-              rowData:this.initialValue
+            let data = {
+              field: field,
+              rowData: this.initialValue
             }
             this.dynamicOptionsService.getOptions(field.options, data).subscribe(options => {
               this.fieldOptions[field.name] = options;
@@ -2836,9 +2840,9 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
               const fieldName = `tabular_${tabularField.name}_${column.name}`;
               // Only load options if we don't already have them
               if (!this.fieldOptions[fieldName] || this.fieldOptions[fieldName].length === 0) {
-                let data={
-                  field:column,
-                  rowData:this.initialValue
+                let data = {
+                  field: column,
+                  rowData: this.initialValue
                 }
                 this.dynamicOptionsService.getOptions(column.options, data).subscribe(options => {
                   this.fieldOptions[fieldName] = options;
@@ -5723,6 +5727,25 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     if (this.form && this.form.get('totalAmount')) {
       this.form.get('totalAmount')!.setValue(total, { emitEvent: false });
     }
+  }
+  private setupVehicleNumberToLedgerAutoFill(): void {
+    if (this.master !== 'vehicle') return;
+    if (!this.form) return;
+
+    const vehicleControl = this.form.get('vehicleNumber');
+    const ledgerControl = this.form.get('ledgerAccountNumber');
+
+    if (!vehicleControl || !ledgerControl) return;
+
+    let hasBeenFilled = false;
+
+    const sub = vehicleControl.valueChanges.subscribe((value: any) => {
+      if (hasBeenFilled) return;
+      ledgerControl.setValue(value ?? '', { emitEvent: false });
+      hasBeenFilled = true;
+    });
+
+    this.subscriptions.push(sub);
   }
 
   onRoleDialogConfirm(payload: any): void {
