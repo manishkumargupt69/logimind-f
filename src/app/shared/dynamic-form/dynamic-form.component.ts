@@ -35,6 +35,7 @@ import { MobileCountryInputComponent } from '../components/mobile-country-input/
 import { TranslationService } from '@/core/i18n/translation.service';
 import { RoleMenuMappingComponent } from '@/pages/masterData/global/role-menu-mapping/role-menu-mapping.component';
 import { AdminService } from '@/pages/masterData/admin/admin.service';
+import { ApiClientService } from '@/core/api/api-client.service';
 import { merge } from 'rxjs';
 import { EMPTY } from 'rxjs';
 function volumePackingValidator(group: AbstractControl): ValidationErrors | null {
@@ -373,6 +374,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
    */
   private procurementService = inject(ProcurementService);
   private translation = inject(TranslationService);
+  private apiClient = inject(ApiClientService);
 
   onSendToVendor(item: any) {
     this.sendToVendorDisabled = true;
@@ -445,9 +447,17 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
           if (field?.options?.removeParentFieldFromPayload) parentField = null;
           let payload = { ...(field.options.payload || {}) };
           payload.filters = payload.filters || {};
-          payload.filters[parentFilterKey] = { equals: parentValue };
+          const isFlat = field.options?.flatFilter === true || field.options?.parentField?.flatFilter === true;
+          if (isFlat) {
+            payload.filters[parentFilterKey] = parentValue;
+          } else {
+            payload.filters[parentFilterKey] = { equals: parentValue };
+          }
           const optionsConfig = { ...field.options, payload };
-          this.dynamicOptionsService.getDependentOptions(optionsConfig, parentValue, parentField)
+          const parentFieldKey = typeof parentField === 'object' && parentField !== null
+            ? parentField.mapTo || parentField.field
+            : parentField;
+          this.dynamicOptionsService.getDependentOptions(optionsConfig, parentValue, parentFieldKey)
             .subscribe((options: any[]) => {
               const key = field?._tabularFieldName ? `tabular_${field._tabularFieldName}_${field.name}` : field.name;
               this.fieldOptions[key] = this.mergeSelectedOptions(field, options, key);
@@ -550,7 +560,10 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
             optionValue: endpointConfig?.optionValue || field.options.optionValue,
             payload
           };
-          this.dynamicOptionsService.getDependentOptions(optionsConfig, parentValue, parentField)
+          const parentFieldKey = typeof parentField === 'object' && parentField !== null
+            ? parentField.mapTo || parentField.field
+            : parentField;
+          this.dynamicOptionsService.getDependentOptions(optionsConfig, parentValue, parentFieldKey)
             .subscribe((options: any[]) => {
               const key = field?._tabularFieldName ? `tabular_${field._tabularFieldName}_${field.name}` : field.name;
               this.fieldOptions[key] = this.mergeSelectedOptions(field, options, key);
@@ -566,10 +579,18 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
           }
           if (field.name === 'moduleName') parentField = null;
           if (field?.options?.removeParentFieldFromPayload) parentField = null;
-          payload.filters[parentFilterKey] = { equals: parentValue };
+          const isFlat = field.options?.flatFilter === true || field.options?.parentField?.flatFilter === true;
+          if (isFlat) {
+            payload.filters[parentFilterKey] = parentValue;
+          } else {
+            payload.filters[parentFilterKey] = { equals: parentValue };
+          }
           payload.filters[filterKey] = { contains: searchTerm };
           const optionsConfig = { ...field.options, payload };
-          this.dynamicOptionsService.getDependentOptions(optionsConfig, parentValue, parentField)
+          const parentFieldKey = typeof parentField === 'object' && parentField !== null
+            ? parentField.mapTo || parentField.field
+            : parentField;
+          this.dynamicOptionsService.getDependentOptions(optionsConfig, parentValue, parentFieldKey)
             .subscribe((options: any[]) => {
               const key = field?._tabularFieldName ? `tabular_${field._tabularFieldName}_${field.name}` : field.name;
               this.fieldOptions[key] = this.mergeSelectedOptions(field, options, key);
@@ -1002,6 +1023,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     setTimeout(() => this.setupPODetailsGSTCalculation(), 500);
     this.loadDynamicOptions();
     this.setupDependentFields();
+    this.loadGetFields();
     this.setupSyncFields();
     this.setupGeoAutoFill();
     this.setupTemplateAutoFill();
@@ -1120,6 +1142,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       setTimeout(() => this.setupPODetailsGSTCalculation(), 500);
       this.loadDynamicOptions();
       this.setupDependentFields();
+      this.loadGetFields();
       this.setupGeoAutoFill();
       this.setupSyncFields();
       this.updateDynamicValidators();
@@ -1964,8 +1987,15 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     // Filter: only allow fields present in form config (plus id) for all masters
     const allowedKeys = Array.from(new Set(
       (this.fields?.[0]?.group
-        ? this.flattenGroupedFields(this.fields).map(f => f.name)
-        : this.fields.map(f => f.name))
+        ? this.flattenGroupedFields(this.fields)
+        : this.fields)
+        .filter((field: any) => {
+          if (field?.config?.type === 'get') {
+            return field?.config?.includeInPayload === true || field?.config?.sendInPayload === true;
+          }
+          return true;
+        })
+        .map((f: any) => f.name)
         .concat(additionalPayloadKeys)
     ));
     finalPayload = Object.keys(finalPayload)
@@ -2857,6 +2887,43 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       }
     });
   }
+
+  loadGetFields() {
+    if (!this.form) return;
+
+    let fieldsToProcess: any[] = [];
+    if (this.fields && this.fields.length > 0 && this.fields[0].group) {
+      fieldsToProcess = this.flattenGroupedFields(this.fields);
+    } else {
+      fieldsToProcess = this.fields || [];
+    }
+
+    fieldsToProcess.forEach(field => {
+      if (
+        field.config?.type === 'get' &&
+        field.config?.fetchOnLoad === true &&
+        field.getData
+      ) {
+        const { endpoint, payload, responseTransform } = field.getData;
+        if (endpoint) {
+          this.apiClient.post<any>(endpoint, payload || {}).subscribe({
+            next: (res: any) => {
+              const control = this.form.get(field.name);
+              if (control) {
+                const value = responseTransform ? responseTransform(res) : res;
+                control.setValue(value, { emitEvent: true });
+                this.requestViewUpdate();
+              }
+            },
+            error: (err) => {
+              console.error(`Error fetching data for field ${field.name}:`, err);
+            }
+          });
+        }
+      }
+    });
+  }
+
   setupDependentFields() {
 
     // Handle both grouped and flat field structures

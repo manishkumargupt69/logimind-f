@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { environment } from '../../../environment/environment';
 import { TranslationService } from '@/core/i18n/translation.service';
-import { PRODUCT_MODEL_ENDPOINTS, PROCESS_LEVEL_ENDPOINTS } from '@/apiEndPoint';
+import { PRODUCT_MODEL_ENDPOINTS, PROCESS_LEVEL_ENDPOINTS, USER_ENDPOINTS } from '@/apiEndPoint';
 import { ApiClientService } from '@/core/api/api-client.service';
 import { loadHubSupervisorRole } from '@/pages/fleet-maintenance/orm/orm-helper';
 
@@ -19347,9 +19347,9 @@ export class MasterFieldConfigService {
         ];
       }
       case 'orm': {
-        loadHubSupervisorRole(this.apiClient, (role) => {
-          MasterFieldConfigService.hubSupervisorRoleName = role;
-        });
+
+        const activeBranchId = localStorage.getItem('selectBranchId') || '';
+
         return [
           {
             group: 'group.basicInformation',
@@ -19446,15 +19446,30 @@ export class MasterFieldConfigService {
                 }
               },
               {
-                name: 'fleetMaintenanceSupervisorRole',
+                name: 'supervisorRoleName',
                 hide: true,
-                linkedField: 'fleetMaintenanceSupervisorRole',
-                linkedTo: 'vehicle',
-                defaultValue: MasterFieldConfigService.hubSupervisorRoleName || 'Hub Supervisor',
                 config: {
-                  type: 'text',
-                  editable: false
-                }
+                  type: 'get',
+                  fetchOnLoad: true,
+                },
+                getData: {
+                  endpoint: PROCESS_LEVEL_ENDPOINTS.GET_ALL,
+                  payload: {
+                    page: 1,
+                    limit: 1,
+                    sortBy: "createdAt",
+                    sortOrder: "desc",
+                    filters: {
+                      parameterName: "Fleet-Maintenance-Supervisor-Role"
+                    }
+                  },
+                  responseTransform: (res: any) => {
+                    console.log(res);
+                    const data = res?.data?.data || res?.data || res || [];
+                    const supervisorName = data[0]?.parameterValue;
+                    return supervisorName;
+                  }
+                },
               },
               {
                 name: 'maintenanceSupervisorId',
@@ -19470,11 +19485,19 @@ export class MasterFieldConfigService {
                 placeholder: 'placeholder.selectMaintenanceSupervisor',
                 options: {
                   type: 'dependent',
-                  parentField: { field: 'fleetMaintenanceSupervisorRole', mapTo: 'role.roleName.equals' },
-                  endpoint: 'employee/search-employee',
+                  parentField: { field: 'supervisorRoleName', mapTo: 'userCompany.userRole.role.roleName', flatFilter: true },
+                  endpoint: USER_ENDPOINTS.GET_ALL,
                   payload: {
                     sortBy: 'nameCode',
-                    sortOrder: 'asc'
+                    sortOrder: 'asc',
+                    "select": {
+                      "id": true,
+                      "name": true,
+                      "nameCode": true
+                    },
+                    "filters": {
+                      "userCompany.userBranch.branchId": activeBranchId
+                    }
                   },
                   optionLabel: 'nameCode',
                   optionValue: 'id'
@@ -19614,7 +19637,7 @@ export class MasterFieldConfigService {
                 name: 'currentGPSLocation',
                 label: 'label.currentGPSLocation',
                 colClass: 'col-span-12 md:col-span-4',
-                linkedField: 'vehicle.currentGPSLocation',
+                linkedField: 'vehicle.gpsLastLocation.address',
                 linkedTo: 'vehicle',
                 config: {
                   type: 'text',
@@ -19767,7 +19790,9 @@ export class MasterFieldConfigService {
                 colClass: 'col-span-12 md:col-span-4',
                 config: {
                   type: 'select',
-                  editable: true
+                  editable: true,
+                  validations: { required: true },
+                  errorMessages: { required: 'errorMessages.thisFieldRequired' }
                 },
                 placeholder: 'placeholder.selectORMNature',
                 options: {
@@ -19790,7 +19815,9 @@ export class MasterFieldConfigService {
                   type: 'location-search',
                   editable: true,
                   latField: 'lat',
-                  lngField: 'lng'
+                  lngField: 'lng',
+                  validations: { required: true },
+                  errorMessages: { required: 'errorMessages.thisFieldRequired' }
                 },
                 placeholder: 'placeholder.searchOrmPlace'
               },
@@ -19978,10 +20005,10 @@ export class MasterFieldConfigService {
                         placeholder: 'placeholder.qtyPlaceholder'
                       },
                       {
-                        name: 'oldPartsRequired',
+                        name: 'oldPartsReturnRequired',
                         label: 'label.oldPartsRequired',
                         type: 'checkbox',
-                        hidden: true,
+                        hidden: false,
                         config: {
                           defaultValue: true
                         }
