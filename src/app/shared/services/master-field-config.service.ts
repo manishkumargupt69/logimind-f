@@ -3,7 +3,6 @@ import { environment } from '../../../environment/environment';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { PRODUCT_MODEL_ENDPOINTS, PROCESS_LEVEL_ENDPOINTS, USER_ENDPOINTS } from '@/apiEndPoint';
 import { ApiClientService } from '@/core/api/api-client.service';
-import { loadHubSupervisorRole } from '@/pages/fleet-maintenance/orm/orm-helper';
 
 const gpsValues = new WeakMap<any, any>();
 
