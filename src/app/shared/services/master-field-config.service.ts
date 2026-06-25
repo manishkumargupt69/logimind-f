@@ -6264,6 +6264,8 @@ export class MasterFieldConfigService {
                     include: { area: { orderBy: { code: 'asc' } } }
                   },
                   optionLabel: 'code',
+                  searchPayloadKey:'area.code',
+                  searchPayloadType:'array',//object, array
                   optionValue: 'id',
                   responseTransform: (response: any) => {
                     const areas = response.data?.data?.flatMap((postalCode: any) => postalCode?.area || []) || [];
