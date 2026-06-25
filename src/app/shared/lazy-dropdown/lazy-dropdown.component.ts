@@ -1,6 +1,6 @@
-import { Component, Input, Output, EventEmitter, OnInit, OnChanges, OnDestroy, SimpleChanges, ViewChild, ElementRef } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, OnChanges, OnDestroy, SimpleChanges, ViewChild, ElementRef, ChangeDetectorRef, ChangeDetectionStrategy, forwardRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { Subject, debounceTime, distinctUntilChanged, takeUntil } from 'rxjs';
 import { ClickOutsideDirective } from '../directives/click-outside.directive';
@@ -9,10 +9,18 @@ import { ClickOutsideDirective } from '../directives/click-outside.directive';
   selector: 'app-lazy-dropdown',
   standalone: true,
   imports: [CommonModule, FormsModule, ClickOutsideDirective],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './lazy-dropdown.component.html',
-  styleUrl: './lazy-dropdown.component.scss'
+  styleUrl: './lazy-dropdown.component.scss',
+  providers: [
+    {
+      provide: NG_VALUE_ACCESSOR,
+      useExisting: forwardRef(() => LazyDropdownComponent),
+      multi: true
+    }
+  ]
 })
-export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy {
+export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, ControlValueAccessor {
 
   @Input() endpoint: string = '';
   @Input() payload: any = {};
@@ -37,7 +45,9 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy {
       document.body.appendChild(element.nativeElement);
     }
   }
-
+  // ControlValueAccessor Callbacks
+  onChangeCallback: any = () => { };
+  onTouchedCallback: any = () => { };
   private teleportedPanel: HTMLElement | null = null;
 
   panelPosition: any = {};
@@ -68,10 +78,41 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy {
     return path.split('.').reduce((current: any, key: string) => {
       if (current == null) {
         return undefined;
+
       }
       return current[key];
     }, source);
   }
+  // --- ControlValueAccessor Implementation ---
+  writeValue(value: any): void {
+    this.value = value;
+    if (this.value && this.options.length) {
+      this.setSelectedFromValue();
+    } else if (this.value && !this.options.length) {
+      this.selectedOption = this.getSelectedOptionData() || { [this.optionValue]: this.value };
+    } else {
+      this.selectedOption = null;
+    }
+    this.cdr.markForCheck();
+  }
+
+  registerOnChange(fn: any): void {
+    this.onChangeCallback = fn;
+  }
+
+  registerOnTouched(fn: any): void {
+    this.onTouchedCallback = fn;
+  }
+
+  setDisabledState(isDisabled: boolean): void {
+    this.disabled = isDisabled;
+    if (this.disabled) {
+      this.isOpen = false;
+    }
+    this.cdr.markForCheck();
+  }
+  // --------------------------------------------
+
 
   private buildContainsFilter(fieldPath: string, searchTerm: string): any {
     if (!fieldPath || !searchTerm) {
@@ -124,8 +165,7 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy {
     return output;
   }
 
-  constructor(private http: HttpClient) { }
-
+  constructor(private http: HttpClient, private cdr: ChangeDetectorRef) { } // Added ChangeDetectorRef
   ngOnInit(): void {
     this.searchSubject.pipe(
       debounceTime(400),
@@ -276,12 +316,12 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy {
         const data = this.responseTransform
           ? this.responseTransform(res)
           : res?.data?.data || [];
-        this.totalRecords = this.responseTransform ? data.length : (res?.data?.totalRecords || 0);
+        this.totalRecords = res?.data?.totalRecords !== undefined ? res.data.totalRecords : data.length;
         this.options = [...this.options, ...data];
-        this.hasMore = this.responseTransform ? false : this.options.length < this.totalRecords;
+        this.hasMore = this.options.length < this.totalRecords;
         this.page++;
         this.isLoading = false;
-
+        this.cdr.markForCheck(); // This only runs synchronously BEFORE the network call returns!
         if (this.value) {
           this.setSelectedFromValue();
         }
@@ -291,8 +331,10 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy {
           return;
         }
         this.isLoading = false;
+        this.cdr.markForCheck(); // This only runs synchronously BEFORE the network call returns!
       }
     });
+    this.cdr.markForCheck();
   }
 
   onScroll(event: any): void {
@@ -301,24 +343,35 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy {
     if (atBottom && !this.isLoading && this.hasMore) {
       this.loadData(this.searchText);
     }
+    this.cdr.markForCheck();
   }
 
   selectOption(option: any): void {
     this.cleanupTeleport();
     this.selectedOption = option;
     this.value = this.getValueByPath(option, this.optionValue);
+
+    // Notify Angular Form and parent hooks
     this.valueChange.emit(this.value);
+    this.onChangeCallback(this.value);
+    this.onTouchedCallback();
     this.optionSelect.emit(option);
+
     this.isOpen = false;
     this.searchText = '';
+    this.cdr.markForCheck();
   }
 
   clearSelection(event: Event): void {
     event.stopPropagation();
     this.selectedOption = null;
     this.value = null;
+
     this.valueChange.emit(null);
+    this.onChangeCallback(null);
+    this.onTouchedCallback();
     this.optionSelect.emit(null);
+    this.cdr.markForCheck();
   }
 
   getLabel(option: any): string {

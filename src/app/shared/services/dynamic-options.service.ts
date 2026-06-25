@@ -145,7 +145,13 @@ export class DynamicOptionsService {
       };
     }
     if (payloadKey) {
-      if (payloadKey?.includes('.')) {
+      const isFlatFilter = fieldOptions.flatFilter === true || fieldOptions.parentField?.flatFilter === true;
+      if (isFlatFilter) {
+        requestPayload.filters = {
+          ...requestPayload.filters,
+          [payloadKey]: filterValue
+        };
+      } else if (payloadKey?.includes('.')) {
         this.setNestedProperty(requestPayload.filters, payloadKey, filterValue);
       } else {
         requestPayload.filters = {
