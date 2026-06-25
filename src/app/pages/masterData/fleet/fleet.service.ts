@@ -21,6 +21,7 @@ import {
   TRIP_ENDPOINTS,
   TRIPSHEET_ENDPOINTS,
   HAPPAY_MASTER_ENDPOINTS,
+  TYRE_MASTER_ENDPOINTS,
 } from '@/apiEndPoint';
 
 @Injectable({
@@ -197,4 +198,9 @@ export class FleetService {
   deleteHappayMaster(id: string): Observable<any> {
     return this.apiClient.delete(`${HAPPAY_MASTER_ENDPOINTS.DELETE}/${id}`);
   }
+  // get tyre master
+  getTyreMaster(payload: any): Observable<any> {
+    return this.apiClient.post(TYRE_MASTER_ENDPOINTS.GET_ALL, payload);
+  }
+
 }

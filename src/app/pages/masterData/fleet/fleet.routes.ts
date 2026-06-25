@@ -198,6 +198,21 @@ export const FLEET_ROUTES: Routes = [
     path: 'happay-master/happay-master-form',
     data: { breadcrumb: 'Happay Master Form' },
     loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
+  },
+  {
+    path: 'tyre-item',
+    data: { breadcrumb: 'Tyre Item' },
+    loadComponent: () => import('./tyre-item/tyre-item.component').then((m) => m.TyreItemComponent)
+  },
+  {
+    path: 'tyre-item/tyre-item-form',
+    data: { breadcrumb: 'Tyre Item Form' },
+    loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
+  },
+  {
+    path: 'tyre-master',
+    data: { breadcrumb: 'Tyre Master' },
+    loadComponent: () => import('./tyre-master/tyre-master.component').then((m) => m.TyreMasterComponent)
   }
 
 ];
