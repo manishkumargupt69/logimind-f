@@ -11107,7 +11107,7 @@ export class MasterFieldConfigService {
                 linkedTo: 'model',
                 linkedField: 'noOfTyres',
                 config: {
-                  type: 'number', editable: true,
+                  type: 'number', editable: false,
                   validations: {
                     min: 0
                   },
