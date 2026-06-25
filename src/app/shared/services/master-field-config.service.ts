@@ -10800,7 +10800,7 @@ export class MasterFieldConfigService {
                   payload: {
                     sortBy: 'modelName',
                     sortOrder: 'asc',
-                    select: {emissionStandardId:true, capacityTon:true, tareWeightTon:true, grossWeightTon:true, modelName: true, id: true, makeId: true, noOfTyres: true }
+                    select: { emissionStandardId: true, capacityTon: true, tareWeightTon: true, grossWeightTon: true, modelName: true, id: true, makeId: true, noOfTyres: true }
                   },
                 },
                 placeholder: 'Select a model number'
@@ -20600,6 +20600,1097 @@ export class MasterFieldConfigService {
                 },
                 specialCase: 'numbers-only',
                 placeholder: 'placeholder.enterPhone'
+              }
+            ]
+          }
+        ];
+      }
+      case 'tyre-item': {
+        return [
+          {
+            group: 'group.basicInformation',
+            fields: [
+              {
+                name: 'goodsServiceId',
+                label: 'label.itemNature',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: {
+                    required: true
+                  },
+                  errorMessages: {
+                    required: 'Please select goods or service'
+                  }
+                },
+                placeholder: 'e.g., Goods',
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'quick/search-generalCode',
+                  payload: {
+                    filters: { codeType: 'GoodsService' },
+                    sortBy: 'codeValue',
+                    sortOrder: 'asc'
+                  },
+                  optionLabel: 'codeValue',
+                  optionValue: 'id'
+                }
+              },
+              {
+                name: 'itemGroupId',
+                label: 'label.itemGroup',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: {
+                    required: true
+                  },
+                  errorMessage: {
+                    required: 'Item group id required'
+                  }
+                },
+                placeholder: 'e.g., Spare',
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'itemGroup/search-itemGroup',
+                  optionLabel: 'nameCode',
+                  payload: {
+                    sortBy: 'nameCode',
+                    sortOrder: 'asc'
+                  },
+                  optionValue: 'id'
+                }
+              },
+              {
+                name: 'itemSubGroupId',
+                label: 'label.itemSubGroup',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: {
+                    required: true
+                  },
+                  errorMessage: {
+                    required: 'Item sub group is required'
+                  }
+                },
+                placeholder: 'e.g., Spare',
+                options: {
+                  type: 'dependent',
+                  endpoint: 'itemSubGroup/search-itemSubGroup',
+                  optionLabel: 'nameCode',
+                  optionValue: 'id',
+                  parentField: 'itemGroupId',
+                  payload: {
+                    sortBy: 'nameCode',
+                    sortOrder: 'asc'
+                  }
+                }
+              },
+              {
+                name: 'itemCode',
+                label: 'label.itemCode',
+                placeholder: 'e.g., ABCD123',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'text',
+                  editable: true,
+                  validations: {
+                    required: true,
+                    pattern: '^[A-Z0-9-]+$'
+                  },
+                  errorMessages: {
+                    required: 'Item code is required',
+                    pattern: 'Item code must contain only uppercase letters , Hyphens  and numbers'
+                  }
+                },
+                transformType: 'allUppercase',
+                specialCase: '- '
+              },
+              {
+                name: 'itemName',
+                label: 'label.itemName',
+                placeholder: 'e.g., Fridge - Double Door',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'text',
+                  editable: true,
+                  validations: {
+                    required: true,
+                    pattern: '^[A-Za-z0-9\\s\\-()]+$'
+                  },
+                  errorMessages: {
+                    required: 'Item name is required',
+                    pattern: 'Item name can only contain letters, numbers, spaces, hyphens, and parentheses'
+                  }
+                },
+                transformType: 'capitalizeWithNumbers',
+                specialCase: '-() '
+              },
+              {
+                name: 'uom',
+                label: 'label.uom',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: {
+                    required: true
+                  },
+                  errorMessages: {
+                    required: 'UOM is required'
+                  }
+                },
+                placeholder: 'Select Uom',
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'uom/search-uom',
+                  payload: {
+                    filters: { type: { codeValue: 'Inventory' } },
+                    "select": {
+                      "id": true,
+                      "typeId": true,
+                      "description": true,
+                      "type": { select: { codeType: true, id: true } },
+                      "options": true,
+                      "optionDetails": true
+                    },
+                    sortBy: 'options',
+                    sortOrder: 'asc'
+                  },
+                  optionLabel: 'label',
+                  optionValue: 'value',
+                  responseTransform: (response: any) =>
+                    (response.data?.data?.flatMap((i: any) => i.optionDetails || []) || [])
+                      .map((o: any) => ({
+                        label: o.aliasName || o.value,
+                        value: o.value
+                      })).sort((a: any, b: any) => a.label.localeCompare(b.label))
+                }
+              },
+              {
+                name: 'itemTypeId',
+                label: 'label.itemType',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: {
+                    required: true
+                  },
+                  errorMessages: {
+                    required: 'Item type is required'
+                  }
+                },
+                placeholder: 'e.g., Consumable',
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'quick/search-generalCode',
+                  payload: {
+                    filters: { codeType: 'ItemType' },
+                    sortBy: 'codeValue',
+                    sortOrder: 'asc'
+                  },
+                  optionLabel: 'codeValue',
+                  optionValue: 'id'
+                }
+              },
+              {
+                name: 'purposeId',
+                label: 'label.purpose',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: {
+                    required: true
+                  },
+                  errorMessages: {
+                    required: 'Purpose is required'
+                  }
+                },
+                placeholder: 'Select Purpose',
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'quick/search-generalCode',
+                  payload: {
+                    filters: { codeType: 'ItemPurpose' },
+                    sortBy: 'codeValue',
+                    sortOrder: 'asc'
+                  },
+                  optionLabel: 'codeValue',
+                  optionValue: 'id'
+                }
+              },
+              {
+                name: 'partModel',
+                label: 'label.partModel',
+                placeholder: 'e.g., PMX-220',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'text',
+                  editable: true,
+                  validations: {
+                    required: false,
+                  }
+                },
+                transformType: 'allUppercase',
+                specialCase: '- '
+              },
+              {
+                name: 'oemid',
+                label: 'label.oem',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: {
+                    required: false
+                  },
+                  errorMessages: {
+                    required: 'Please select an OEM'
+                  }
+                },
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'oem/search-oem',
+                  optionLabel: 'nameCode',
+                  optionValue: 'id',
+                  payload: {
+                    sortBy: 'nameCode',
+                    sortOrder: 'asc'
+                  }
+                },
+                placeholder: 'Select an OEM'
+              },
+              {
+                name: 'weightuom',
+                label: 'label.weightUom',
+                colClass: 'col-span-3',
+                showWhen: { field: 'goodsServiceId', value: 'Goods', matchByLabel: true },
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: {
+                    required: true
+                  },
+                  errorMessages: {
+                    required: 'Weight UOM is required'
+                  },
+                },
+                placeholder: 'Select Weight UOM',
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'uom/search-uom',
+                  payload: {
+                    filters: { type: { codeValue: 'Weight' } },
+                    "select": {
+                      "id": true,
+                      "typeId": true,
+                      "description": true,
+                      "type": { select: { codeType: true, id: true } },
+                      "options": true,
+
+                    },
+                    sortBy: 'options',
+                    sortOrder: 'asc'
+                  },
+                  optionLabel: 'label',
+                  optionValue: 'value',
+                  responseTransform: (response: any) =>
+                    (response.data?.data?.flatMap((i: any) => i.optionDetails || []) || [])
+                      .map((o: any) => ({
+                        label: o.aliasName || o.value,
+                        value: o.value
+                      })).sort((a: any, b: any) => a.label.localeCompare(b.label))
+                }
+              },
+              {
+                name: 'weightKg',
+                label: 'label.weight',
+                colClass: 'col-span-3',
+                showWhen: { field: 'goodsServiceId', value: 'Goods', matchByLabel: true },
+                config: {
+                  type: 'number',
+                  step: 'any',
+                  editable: true,
+                  validations: {
+                    required: false,
+                    min: 0,
+                    pattern: '^\\d*(\\.\\d+)?$'
+                  },
+                  errorMessages: {
+                    min: 'Weight must be at least 0',
+                    pattern: 'Weight must be a valid number'
+                  }
+                },
+                placeholder: 'e.g. 12.5',
+                specialCase: '.'
+              },
+              {
+                name: 'volumeUom',
+                label: 'label.volumeUom',
+                colClass: 'col-span-3',
+                showWhen: { field: 'goodsServiceId', value: 'Goods', matchByLabel: true },
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: {
+                    required: true
+                  },
+                  errorMessages: {
+                    required: 'Volume UOM is required'
+                  },
+                },
+                placeholder: 'Select Volume UOM',
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'uom/search-uom',
+
+                  payload: {
+                    filters: { type: { codeValue: 'Volume' } },
+                    sortBy: 'options',
+                    sortOrder: 'asc',
+                    "select": {
+                      "id": true,
+                      "typeId": true,
+                      "description": true,
+                      "type": { select: { codeType: true, id: true } },
+                      "options": true
+
+                    },
+                  },
+                  optionLabel: 'label',
+                  optionValue: 'value',
+                  responseTransform: (response: any) =>
+                    (response.data?.data?.flatMap((i: any) => i.optionDetails || []) || [])
+                      .map((o: any) => ({
+                        label: o.aliasName || o.value,
+                        value: o.value
+                      })).sort((a: any, b: any) => a.label.localeCompare(b.label))
+                }
+              },
+              {
+                name: 'volume',
+                label: 'label.volume',
+                colClass: 'col-span-3',
+                showWhen: { field: 'goodsServiceId', value: 'Goods', matchByLabel: true },
+                config: {
+                  type: 'number',
+                  step: 'any',
+                  editable: true,
+                  validations: {
+                    min: 0,
+                    pattern: '^\\d*(\\.\\d+)?$'
+                  },
+                  errorMessages: {
+                    min: 'Volume must be at least 0',
+                    pattern: 'Volume must be a valid number'
+                  }
+                },
+                placeholder: 'eg 12',
+                specialCase: '.'
+              },
+              {
+                name: 'description',
+                label: 'label.description',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'text',
+                  editable: true,
+                  validations: {
+                    required: false,
+                  },
+                  errorMessages: {
+                    required: 'Description is required',
+                  }
+                },
+                placeholder: 'Enter Description',
+                transformType: 'capitalizeWithNumbers',
+              },
+              {
+                name: 'accountId',
+                label: 'label.ledgerAccount',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: {
+                    required: false
+                  }
+                },
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'accountMaster/search-account-master',
+                  payload: {
+                    sortBy: 'accountLedgerName',
+                    sortOrder: 'asc'
+                  },
+                  optionLabel: 'accountLedgerName',
+                  optionValue: 'id'
+                },
+                placeholder: 'Select Ledger Account'
+              },
+              {
+                name: 'ghu',
+                label: 'label.ghu',
+                colClass: 'col-span-1',
+                config: {
+                  type: 'checkbox',
+                  editable: true,
+                  validations: {
+                    required: false
+                  }
+                }
+              },
+              {
+                name: 'serialNumber',
+                label: 'label.serialNo',
+                colClass: 'col-span-1',
+                config: {
+                  type: 'checkbox',
+                  editable: true,
+                  defaultValue: false,
+                  validations: {
+                    required: false
+                  }
+                }
+              }
+            ]
+          },
+          {
+            group: 'group.maintenanceDetail',
+            // item-master
+            fields: [
+              {
+                name: 'workGroupId',
+                label: 'label.workGroup',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: {
+                    required: false
+                  }
+                },
+                placeholder: 'e.g., Electrical',
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'itemWorkGroup/search-itemWorkGroup',
+                  searchKey: 'description',
+                  payload: {
+                    sortBy: 'description',
+                    sortOrder: 'asc',
+                    select: {
+                      id: true,
+                      description: true,
+                      itemWorkGroup: {
+                        select: { id: true, codeValue: true }
+                      }
+                    }
+                  },
+                  responseTransform: (res: any) => {
+                    const data = res?.data?.data || res?.data || res || [];
+                    if (Array.isArray(data)) {
+                      data.forEach((item: any) => {
+                        item.displayLabel = item.itemWorkGroup?.codeValue || item.description || '';
+                      });
+                    }
+                    return data;
+                  },
+                  optionLabel: 'displayLabel',
+                  optionValue: 'id'
+                }
+              },
+              {
+                name: 'workSubGroupId',
+                label: 'label.workSubGroup',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: {
+                    required: false
+                  }
+                },
+                placeholder: 'e.g., Panel',
+                options: {
+                  type: 'dependent',
+                  parentField: { field: 'workGroupId', mapTo: 'itemWorkGroupMasterId' },
+                  endpoint: 'itemWorkSubGroup/search-itemWorkSubGroup',
+                  payload: {
+                    page: 0,
+                    limit: 50,
+                    select: {
+                      id: true,
+                      itemWorkSubGroup: {
+                        select: {
+                          id: true,
+                          codeValue: true
+                        }
+                      }
+                    },
+
+                  },
+                  responseTransform: (res: any) => {
+                    const data = res?.data?.data || res?.data || res || [];
+                    if (Array.isArray(data)) {
+                      data.forEach((item: any) => {
+                        item.codeValue = item.itemWorkSubGroup?.codeValue || '';
+                      });
+                    }
+                    return data;
+                  },
+                  optionLabel: 'codeValue',
+                  optionValue: 'id'
+                }
+              },
+              {
+                name: 'usedInItemCodeId',
+                label: 'label.usedInItemCode',
+                placeholder: 'e.g., ABC123',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: {
+                    required: false
+                  }
+                },
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'item/search-item',
+                  payload: {
+                    sortBy: 'nameCode',
+                    sortOrder: 'asc'
+                  },
+                  optionLabel: 'nameCode',
+                  optionValue: 'id'
+                },
+              },
+              {
+                name: 'defaultFitmentPos',
+                label: 'label.defaultFitmentPos',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'text',
+                  editable: true,
+                  validations: {
+                    pattern: '^[A-Za-z\\s]+$',
+                    required: false
+                  },
+                  errorMessages: {
+                    pattern: 'Only letters and spaces are allowed'
+                  }
+                },
+                transformType: 'firstLetterUpper',
+                placeholder: 'e.g., Front Left'
+              },
+              {
+                name: 'afterUse',
+                label: 'label.afterUse',
+                placeholder: 'e.g., Scrap',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'text',
+                  editable: true,
+                  validations: {
+                    pattern: '^[A-Za-z\\s]+$',
+                    required: false
+                  },
+                  errorMessages: {
+                    pattern: 'After use can only contain letters and spaces'
+                  }
+                },
+                transformType: 'firstLetterUpper'
+              },
+              {
+                name: 'expectedLife',
+                label: 'label.expectedLife',
+                placeholder: 'e.g., 60',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'number',
+                  editable: true,
+                  validations: {
+                    min: 0,
+                    pattern: '^\\d+$'
+                  },
+                  errorMessages: {
+                    min: 'Expected life must be at least 0',
+                    pattern: 'Expected life must be a valid number'
+                  }
+                }
+              },
+            ]
+          },
+          {
+            group: 'group.classificationDetails',
+            fields: [
+              {
+                name: 'hsnSacCodeId',
+                label: 'label.hsnSacCode',
+                placeholder: 'select code',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: {
+                    required: true,
+                  },
+                  errorMessages: {
+                    required: 'HSN/SAC code is required',
+                  }
+                },
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'hsnCode/search-hsnCode',
+                  payload: {
+                    sortBy: 'hsnSacCode',
+                    sortOrder: 'asc',
+                    "select": {
+                      "id": true,
+                      "hsnSacCode": true,
+                      "description": true
+                    }
+                  },
+                  optionLabel: 'label',
+                  optionValue: 'value',
+                  responseTransform: (response: any) => {
+                    const options = response.data?.data?.flatMap((item: any) => item || {}) || [];
+                    return options.map((option: any) => ({
+                      label: `${option.hsnSacCode} (${option.description})`,
+                      value: option.id
+                    }));
+                  }
+                }
+              },
+              {
+                name: 'invTracking',
+                label: 'label.invTracking',
+                colClass: 'col-span-1',
+                config: {
+                  type: 'checkbox',
+                  editable: true,
+                  defaultValue: false
+                }
+              },
+              {
+                name: 'invTrackingMethodId',
+                label: 'label.inventoryTracking',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: {
+                    required: true
+                  },
+                  errorMessages: {
+                    required: 'Please select inventory tracking method'
+                  }
+                },
+                placeholder: 'e.g., Serial',
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'quick/search-generalCode',
+                  payload: {
+                    filters: { codeType: 'ItemInvTrackingMethod' },
+                    sortBy: 'codeValue',
+                    sortOrder: 'asc'
+                  },
+                  optionLabel: 'codeValue',
+                  optionValue: 'id'
+                },
+                showWhen: { field: 'invTracking', value: true }
+              },
+            ]
+          },
+          {
+            group: 'group.inventoryDetails',
+            fields: [
+              {
+                name: 'fsnCategoryId',
+                label: 'label.fsnCategory',
+                colClass: 'col-span-3',
+                showWhen: { field: 'goodsServiceId', value: 'Goods', matchByLabel: true },
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: {
+                    required: true
+                  },
+                  errorMessages: {
+                    required: 'Please select FSN category'
+                  }
+                },
+                placeholder: 'e.g., Fast Moving',
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'quick/search-generalCode',
+                  payload: {
+                    filters: { codeType: 'ItemFSNCategory' },
+                    sortBy: 'codeValue',
+                    sortOrder: 'asc'
+                  },
+                  optionLabel: 'codeValue',
+                  optionValue: 'id'
+                }
+              },
+              {
+                name: 'minStockLevel',
+                label: 'label.minStockLevel',
+                placeholder: 'e.g., 10',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'number',
+                  editable: true,
+                  validations: {
+                    min: 0,
+                    pattern: '^\\d+$'
+                  },
+                  errorMessages: {
+                    min: 'Min stock level must be at least 0',
+                    pattern: 'Min stock level must be a valid number'
+                  }
+                }
+              },
+              {
+                name: 'maxStockLevel',
+                label: 'label.maxStockLevel',
+                placeholder: 'e.g., 100',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'number',
+                  editable: true,
+                  validations: {
+                    min: 0,
+                    pattern: '^\\d+$'
+                  },
+                  errorMessages: {
+                    min: 'Max stock level must be at least 0',
+                    pattern: 'Max stock level must be a valid number'
+                  }
+                }
+              },
+              {
+                name: 'reorderLevel',
+                label: 'label.reorderLevel',
+                placeholder: 'e.g., 20',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'number',
+                  editable: true,
+                  validations: {
+                    min: 0,
+                    pattern: '^\\d+$'
+                  },
+                  errorMessages: {
+                    min: 'Reorder level must be at least 0',
+                    pattern: 'Reorder level must be a valid number'
+                  }
+                }
+              },
+              {
+                name: 'reorderQty',
+                label: 'label.reorderQty',
+                placeholder: 'e.g., 50',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'number',
+                  editable: true,
+                  validations: {
+                    min: 0,
+                    pattern: '^\\d+$'
+                  },
+                  errorMessages: {
+                    min: 'Reorder quantity must be at least 0',
+                    pattern: 'Reorder quantity must be a valid number'
+                  }
+                }
+              },
+              {
+                name: 'leadTime',
+                label: 'label.leadTime',
+                placeholder: 'e.g., 7',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'number',
+                  editable: true,
+                  validations: {
+                    min: 0,
+                    pattern: '^\\d+$'
+                  },
+                  errorMessages: {
+                    min: 'Lead time must be at least 0',
+                    pattern: 'Lead time must be a valid number'
+                  }
+                },
+                specialCase: '.'
+              },
+              {
+                name: 'defaultLocation',
+                label: 'label.defaultLocation',
+                placeholder: 'e.g., WH-A01',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'text',
+                  editable: true,
+                  validations: {
+                    pattern: '^[A-Z0-9\\-]+$'
+                  },
+                  errorMessages: {
+                    pattern: 'Default location must contain only uppercase letters, numbers, and hyphens'
+                  }
+                },
+                transformType: 'firstLetterUpper',
+                specialCase: '-'
+              },
+              {
+                name: 'safetyStock',
+                label: 'label.safetyStock',
+                placeholder: 'e.g., 5',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'number',
+                  editable: true,
+                  validations: {
+                    min: 0,
+                    pattern: '^\\d+$'
+                  },
+                  errorMessages: {
+                    min: 'Safety stock must be at least 0',
+                    pattern: 'Safety stock must be a valid number'
+                  }
+                }
+              }
+            ]
+          },
+          {
+            group: 'group.pricingAndCosting',
+            fields: [
+              {
+                name: 'purchasePrice',
+                label: 'label.purchasePrice',
+                placeholder: 'e.g., 1999.99',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'number',
+                  editable: true,
+                  validations: {
+                    min: 0,
+                    pattern: '^\\d+(\\.\\d{1,2})?$',
+                    required: false
+                  },
+                  errorMessages: {
+                    min: 'Purchase price must be at least 0',
+                    pattern: 'Purchase price must be a valid number with up to 2 decimal places'
+                  }
+                },
+              },
+              {
+                name: 'preferredVendorId',
+                label: 'label.preferredVendor',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: {
+                    required: false
+                  }
+                },
+                placeholder: 'Select Vendor',
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'vendor/search-vendor',
+                  payload: {
+                    sortBy: 'nameCode',
+                    sortOrder: 'asc',
+                    include: { status: { select: { codeValue: true } } },
+                    filters: { 'status': { 'codeValue': 'Approved' } }
+                  },
+                  optionLabel: 'nameCode',
+                  optionValue: 'id'         // Or 'vendorId' if that matches better
+                }
+              },
+              {
+                name: 'vendorPartCode',
+                label: 'label.vendorPartCode',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: {
+                    required: false
+                  },
+                  errorMessages: {
+                    required: 'Vendor part code is required'
+                  }
+                },
+                placeholder: 'Select Vendor Part Code',
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'quick/search-generalCode',
+                  payload: {
+                    filters: { codeType: 'VendorPartCode' },
+                    sortBy: 'codeValue',
+                    sortOrder: 'asc'
+                  },
+                  optionLabel: 'codeValue',
+                  optionValue: 'id'
+                }
+              },
+              {
+                name: 'vendorLeadTime',
+                label: 'label.vendorLeadTime',
+                placeholder: 'e.g., 14',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'number',
+                  editable: true,
+                  validations: {
+                    pattern: '^\\d+$',
+                    required: false
+                  },
+                  errorMessages: {
+                    pattern: 'Vendor lead time must be a valid number'
+                  }
+                },
+              },
+              {
+                name: 'moq',
+                label: 'label.moq',
+                placeholder: 'e.g., 25',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'number',
+                  editable: true,
+                  validations: {
+                    min: 0,
+                    pattern: '^\\d+$'
+                  },
+                  errorMessages: {
+                    min: 'MOQ must be at least 0',
+                    pattern: 'MOQ must be a valid number'
+                  }
+                }
+              },
+              {
+                name: 'warrantyPeriod',
+                label: 'label.warrantyPeriod',
+                placeholder: 'e.g., 12',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'number',
+                  editable: true,
+                  validations: {
+                    min: 0,
+                    pattern: '^\\d+$'
+                  },
+                  errorMessages: {
+                    min: 'Warranty period must be at least 0',
+                    pattern: 'Warranty period must be a valid number'
+                  }
+                }
+              }
+            ]
+          },
+          {
+            group: 'group.assetInformation',
+            fields: [
+              {
+                name: 'isFixedAsset',
+                label: 'label.isFixedAsset',
+                colClass: 'col-span-1',
+                config: {
+                  type: 'checkbox',
+                  editable: true
+                }
+              },
+              {
+                name: 'assetCodePrefix',
+                label: 'label.assetCodePrefix',
+                placeholder: 'e.g., AST',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'text',
+                  editable: true,
+                  validations: {
+                    required: true,
+                  },
+                  errorMessages: {
+                    required: 'Asset code prefix is required'
+                  }
+                },
+                showWhen: { field: 'isFixedAsset', value: true }
+              },
+              {
+                name: 'assetTypeId',
+                label: 'label.assetType',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: {
+                    required: false
+                  }
+                },
+                placeholder: 'e.g., Capital Asset',
+                showWhen: { field: 'isFixedAsset', value: true },
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'quick/search-generalCode',
+                  payload: {
+                    filters: { codeType: 'ItemAssetType' },
+                    sortBy: 'codeValue',
+                    sortOrder: 'asc'
+                  },
+                  optionLabel: 'codeValue',
+                  optionValue: 'id'
+                }
+              },
+              {
+                name: 'assetId',
+                label: 'label.asset',
+                colClass: 'col-span-3',
+                placeholder: 'e.g., AST-1001',
+                showWhen: { field: 'isFixedAsset', value: true },
+                config: {
+                  type: 'text',
+                  editable: true,
+                  validations: {
+                    pattern: '^[A-Za-z0-9 \\s-]+$',
+                    required: false
+                  },
+                  errorMessages: {
+                    pattern: 'Asset Id can only contain Capital letters, numbers, hyphens like AST-111'
+                  }
+                },
+                tranzsformType: 'capitalizeWithNumbers',
+                specialCase: '- '
+              },
+              {
+                name: 'depreciationMethodId',
+                label: 'label.depreciationMethod',
+                placeholder: 'Select Depreciation Method',
+                showWhen: { field: 'isFixedAsset', value: true },
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: {
+                    required: false
+                  }
+                },
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'quick/search-generalCode',
+                  payload: { filters: { codeType: 'ItemFADepreciationMethod' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                  optionLabel: 'codeValue',
+                  optionValue: 'id'
+                },
               }
             ]
           }
