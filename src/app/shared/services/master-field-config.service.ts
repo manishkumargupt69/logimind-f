@@ -19636,7 +19636,7 @@ export class MasterFieldConfigService {
                 name: 'currentGPSLocation',
                 label: 'label.currentGPSLocation',
                 colClass: 'col-span-12 md:col-span-4',
-                linkedField: 'vehicle.gpsLastLocation.address',
+                linkedField: 'vehicle.gpsLastLocation',
                 linkedTo: 'vehicle',
                 config: {
                   type: 'text',
