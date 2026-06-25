@@ -181,7 +181,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "endWork": "End Work Item",
         "startWork": "Start Work Item",
         "resumeWork": "Resume Work Item",
-        "workItemHistory": "Work Item History"
+        "workItemHistory": "Work Item History",
+        "excelUploadErrors": "Upload Errors"
     },
     "tabs": {
         "access": "Access",
@@ -270,6 +271,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "addAdditionalService": "Add Additional Service",
         "downloadSample": "Download Sample",
         "uploadExcel": "Upload Excel",
+        "downloadExcel": "Download Excel",
         "addArticle": "Add Article",
         "addShipment": "Add Shipment",
         "addCharge": "Add Charge",
