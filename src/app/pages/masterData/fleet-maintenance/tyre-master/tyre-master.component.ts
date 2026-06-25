@@ -6,7 +6,7 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { Subject, takeUntil } from 'rxjs';
-import { FleetService } from '../fleet.service';
+import { FleetMaintenanceService } from '../fleet-maintenance.service';
 
 @Component({
   selector: 'app-tyre-master',
@@ -18,7 +18,7 @@ import { FleetService } from '../fleet.service';
   encapsulation: ViewEncapsulation.None
 })
 export class TyreMasterComponent {
-  private fleetService = inject(FleetService);
+  private fleetService = inject(FleetMaintenanceService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
 

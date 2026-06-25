@@ -132,7 +132,7 @@ export class TyreItemComponent implements OnDestroy {
   }
 
   async addData() {
-    this.router.navigate(['/masterData/fleet/tyre-item/tyre-item-form'], {
+    this.router.navigate(['/masterData/fleet-maintenance/tyre-item/tyre-item-form'], {
       info: {
         master: 'tyre-item',
         initialValue: {},
@@ -149,7 +149,7 @@ export class TyreItemComponent implements OnDestroy {
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/masterData/fleet/tyre-item/tyre-item-form'], {
+    this.router.navigate(['/masterData/fleet-maintenance/tyre-item/tyre-item-form'], {
       info: {
         master: 'tyre-item',
         initialValue: selected,
@@ -168,7 +168,7 @@ export class TyreItemComponent implements OnDestroy {
       this.utilityService.showWarn('You are not allowed to edit this record.');
       return;
     }
-    this.router.navigate(['/masterData/fleet/tyre-item/tyre-item-form'], {
+    this.router.navigate(['/masterData/fleet-maintenance/tyre-item/tyre-item-form'], {
       info: {
         master: 'tyre-item',
         initialValue: selected,
