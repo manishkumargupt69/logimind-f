@@ -26,6 +26,8 @@ export class UtilityService {
     return `https://drive.usercontent.google.com/download?id=${fileId}&export=download&authuser=0&confirm=t`;
   }
 
+  defaultLife = 5000; // Default life for toast messages in milliseconds
+
   downloadApkFile(key: string, filename: string): void {
     const url = this.getApkDownloadUrl(key);
     const anchor = document.createElement('a');
@@ -37,12 +39,12 @@ export class UtilityService {
     document.body.removeChild(anchor);
   }
 
-  private showToast(severity: ToastSeverity, message: string, summary?: string): void {
+  private showToast(severity: ToastSeverity, message: string, summary?: string, life: number = this.defaultLife): void {
     this.messageService.add({
       severity,
       summary: summary || this.defaultSummary[severity],
       detail: message || (severity === 'success' ? 'Operation successful' : 'Message is not defined'),
-      ...(severity === 'success' || severity === 'info' || severity === 'error' || severity === 'warn' ? { life: 5000 } : { sticky: true })
+      ...(severity === 'success' || severity === 'info' || severity === 'error' || severity === 'warn' ? { life } : { sticky: true })
     });
   }
 
@@ -122,23 +124,23 @@ export class UtilityService {
     return 'success';
   }
 
-  showSuccess(message: string, summary = ''): void {
+  showSuccess(message: string, summary = '', life: number = this.defaultLife): void {
     const explicitSeverity = this.normalizeSeverity(summary);
     const severity = explicitSeverity || this.inferSeverity(message);
     const resolvedSummary = explicitSeverity ? this.defaultSummary[severity] : summary;
-    this.showToast(severity, message, resolvedSummary);
+    this.showToast(severity, message, resolvedSummary, life);
   }
 
-  showInfo(message: string, summary = 'Info'): void {
-    this.showToast('info', message, summary);
+  showInfo(message: string, summary = 'Info', life: number = this.defaultLife): void {
+    this.showToast('info', message, summary, life);
   }
 
-  showWarn(message: string, summary = 'Warning'): void {
-    this.showToast('warn', message, summary);
+  showWarn(message: string, summary = 'Warning', life: number = this.defaultLife): void {
+    this.showToast('warn', message, summary, life);
   }
 
-  showError(message: string, summary = 'Error'): void {
-    this.showToast('error', message, summary);
+  showError(message: string, summary = 'Error', life: number = this.defaultLife): void {
+    this.showToast('error', message, summary, life);
   }
 
 }
