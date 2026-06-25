@@ -52,7 +52,7 @@ export class ServiceMasterFormComponent implements OnInit {
       endpoint,
       searchTerm,
       filterKey,
-      { sortBy: 'nameCode', sortOrder: 'asc', include: { serviceName: true, SubService: true } }
+      { sortBy: 'nameCode', filters:{id:this.model.serviceId}, sortOrder: 'asc', include: { serviceName: true, SubService: true } }
     ).subscribe((response: any) => {
       this.optionsMap['serviceId'] = (response?.data?.data || []).map((s: any) => ({
         id: s.id,
@@ -173,7 +173,7 @@ export class ServiceMasterFormComponent implements OnInit {
   loadServiceOptions() {
     // Use real API base URL from environment
     const url = environment.baseUrls.api + this.endpoints.searchService;
-    const payload = { include: { serviceName: true, SubService: true }, sortBy: 'nameCode', sortOrder: 'asc' };
+    const payload = {filters:{id:this.model.serviceId}, include: { serviceName: true, SubService: true }, sortBy: 'nameCode', sortOrder: 'asc' };
     this.http.post(url, payload).subscribe((response: any) => {
       this.optionsMap['serviceId'] = (response?.data?.data || []).map((s: any) => ({
         id: s.id,
@@ -216,7 +216,7 @@ export class ServiceMasterFormComponent implements OnInit {
     // Validation: Only add new row if previous row is filled
     if (this.selectedServiceSubServices.length > 0) {
       const last = this.selectedServiceSubServices[this.selectedServiceSubServices.length - 1];
-      if (!last.subServiceNameId || !last.description) {
+      if (!last.subServiceNameId) {
         this.utilityService.showWarn('Please fill all fields in the current row before adding a new one.');
         return;
       }
