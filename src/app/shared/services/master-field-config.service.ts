@@ -2,38 +2,11 @@ import { Injectable, inject } from '@angular/core';
 import { environment } from '../../../environment/environment';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { PRODUCT_MODEL_ENDPOINTS, PROCESS_LEVEL_ENDPOINTS, USER_ENDPOINTS } from '@/apiEndPoint';
-import { ApiClientService } from '@/core/api/api-client.service';
 
-const gpsValues = new WeakMap<any, any>();
-
-Object.defineProperty(Object.prototype, 'currentGPSLocation', {
-  get: function () {
-    if (gpsValues.has(this)) {
-      return gpsValues.get(this);
-    }
-    if (this && ('gpsLastLocation' in this || 'gpsLastLocationTime' in this)) {
-      const loc = this.gpsLastLocation;
-      const time = this.gpsLastLocationTime;
-      if (loc && time) {
-        return `${loc} (${time})`;
-      }
-      return loc || time || '';
-    }
-    return undefined;
-  },
-  set: function (val) {
-    gpsValues.set(this, val);
-  },
-  configurable: true,
-  enumerable: false
-});
 
 @Injectable({ providedIn: 'root' })
 export class MasterFieldConfigService {
   private translation = inject(TranslationService);
-  private apiClient = inject(ApiClientService);
-
-  static hubSupervisorRoleName = 'Hub Supervisor';
 
   getFields(master: string) {
     switch (master) {
@@ -19435,8 +19408,7 @@ export class MasterFieldConfigService {
                         tripNumber: activeTrip ? activeTrip.tripNumber : null,
                         fleetSupervisor: {
                           nameCode: item.vehicle?.fleetTraffic?.fleetSupervisor?.nameCode
-                        },
-                        fleetMaintenanceSupervisorRole: MasterFieldConfigService.hubSupervisorRoleName || 'Hub Supervisor'
+                        }
                       };
                     });
                   },
