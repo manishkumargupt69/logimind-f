@@ -383,7 +383,7 @@ export class WorkEngineFormComponent implements OnInit {
       endpoint,
       searchTerm,
       'codeValue',
-      { filter: { codeType: 'DocumentType' }, sortBy: 'codeValue', sortOrder: 'asc' }
+      { filters: { codeType: 'DocumentType' }, sortBy: 'codeValue', sortOrder: 'asc' }
     ).subscribe((response: any) => {
       this.documentTypeOptions = response?.data?.data || [];
     });
