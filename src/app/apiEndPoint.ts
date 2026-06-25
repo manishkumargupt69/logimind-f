@@ -931,6 +931,10 @@ export const ODA_ENDPOINTS = {
     DELETE: `oda/delete-oda`,
     GET_DETAIL: `oda/details-oda`
 }
+export const TYRE_MASTER_ENDPOINTS = {
+    GET_ALL: 'tyreMaster/search-tyreMaster',
+    GET_DETAIL: 'tyreMaster/details-tyreMaster'
+}
 export const APPLICATION_ENDPOINTS = {
     ADD: `applicationMaster/add-applicationMaster`,
     GET_ALL: `applicationMaster/search-applicationMaster`,
