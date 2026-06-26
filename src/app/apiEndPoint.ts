@@ -1089,6 +1089,10 @@ export const VENDOR_DASHBOARD_ENDPOINTS = {
 export const API_LOG_EXECUTION_ENDPOINTS = {
     LOG_DATA: `apiExecutionLog/search-apiExecutionLog`,
 }
+export const VEHICLE_LAST_STATUS = {
+    GET_ALL: 'gpsVehicleStatus/search-vehicleLastStatus',
+    GET_DETAIL: 'gpsVehicleStatus/details-vehicleLastStatus'
+}
 export const VISIBILITY_ENDPOINTS = {
     CN_TRACKING: `cnTracking/search-cnTracking`,
     CN_TRACKING_DETAIL: `cnTracking/details-cnTracking`,
@@ -1203,7 +1207,17 @@ export const TRIP_ADVANCE_REQUEST_ENDPOINTS = {
     GET_ALL: `tripAdvanceRequest/search-tripAdvanceRequest`,
     UPDATE: `tripAdvanceRequest/update-tripAdvanceRequest`,
     DELETE: `tripAdvanceRequest/delete-tripAdvanceRequest`,
-    GET_DETAIL: `tripAdvanceRequest/details-tripAdvanceRequest`
+    GET_DETAIL: `tripAdvanceRequest/details-tripAdvanceRequest`,
+    UPDATE_STATUS: `tripAdvanceRequest/update-status`,
+    PROCESS_DISBURSEMENT: `tripAdvanceRequest/process-disbursement`
+};
+export const TRIP_ADVANCE_DISBURSE_ENDPOINTS = {
+    ADD: `tripAdvanceDisburse/add-disburse`,
+    GET_ALL: `tripAdvanceDisburse/search-disburse`,
+    HAPPAY_DOWNLOAD: `tripAdvanceDisburse/happay-download`,
+    HSD_DOWNLOAD: `tripAdvanceDisburse/hsd-download`,
+    HAPPAY_UPLOAD: `tripAdvanceDisburse/happay-upload`,
+    HSD_UPLOAD: `tripAdvanceDisburse/hsd-upload`
 };
 export const FLEET_OPERATIONS_ENDPOINTS = {
     GET_ALL: 'fleetTraffic/search-fleetTraffic',

@@ -12,5 +12,10 @@ export const LOG_ROUTES: Routes = [
         path: 'api-log',
         data: { breadcrumb: 'API Log' },
         loadComponent: () => import('./api-log/api-log.component').then((m) => m.ApiLogComponent)
+    },
+    {
+        path: 'api-log/:id',
+        data: { breadcrumb: 'API Log Detail' },
+        loadComponent: () => import('./api-log/api-log-detail/api-log-detail.component').then((m) => m.ApiLogDetailComponent)
     }
 ];

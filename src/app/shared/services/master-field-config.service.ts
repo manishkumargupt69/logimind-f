@@ -769,6 +769,8 @@ export class MasterFieldConfigService {
                 options: {
                   type: 'dependent',
                   endpoint: 'postalCode/search-postalCode',
+                  searchPayloadKey:'area.code',
+                  isSearchPayloadkeyArray:true,
                   parentField: 'cityId',
                   payload: {
                     include: { area: { orderBy: { code: 'asc' } } }
@@ -946,6 +948,8 @@ export class MasterFieldConfigService {
                     },
                     'Postalcode': {
                       endpoint: 'postalCode/search-postalCode',
+                      searchPayloadKey:'area.code',
+                      isSearchPayloadkeyArray:true,
                       responseTransform: (response: any) => {
                         const areas = response.data?.data?.flatMap((postalCode: any) => postalCode?.area || []) || [];
                         return areas.sort((a: { code: string }, b: { code: string }) =>
@@ -1109,6 +1113,8 @@ export class MasterFieldConfigService {
                     },
                     'Postalcode': {
                       endpoint: 'postalCode/search-postalCode',
+                      searchPayloadKey:'area.code',
+                      isSearchPayloadkeyArray:true,
                       responseTransform: (response: any) => {
                         const areas = response.data?.data?.flatMap((postalCode: any) => postalCode?.area || []) || [];
                         return areas.sort((a: { code: string }, b: { code: string }) =>
@@ -1268,6 +1274,8 @@ export class MasterFieldConfigService {
                     },
                     'Postalcode': {
                       endpoint: 'postalCode/search-postalCode',
+                      searchPayloadKey:'area.code',
+                      isSearchPayloadkeyArray:true,
                       responseTransform: (response: any) => {
                         const areas = response.data?.data?.flatMap((postalCode: any) => postalCode?.area || []) || [];
                         return areas.sort((a: { code: string }, b: { code: string }) =>
@@ -1718,6 +1726,8 @@ export class MasterFieldConfigService {
                   type: 'dependent',
                   endpoint: 'postalCode/search-postalCode',
                   parentField: 'cityId',
+                  searchPayloadKey:'area.code',
+                  isSearchPayloadkeyArray:true,
                   payload: {
                     include: { area: { orderBy: { code: 'asc' } } }
                   },
@@ -4069,7 +4079,7 @@ export class MasterFieldConfigService {
                 options: {
                   type: 'dynamic',
                   endpoint: 'itemWorkGroup/search-itemWorkGroup',
-                  searchKey: 'description',
+                  searchPayloadKey: 'description',
                   payload: {
                     sortBy: 'description',
                     sortOrder: 'asc',
@@ -4248,6 +4258,7 @@ export class MasterFieldConfigService {
                   },
                   optionLabel: 'label',
                   optionValue: 'value',
+                  searchPayloadKey:'hsnSacCode',
                   responseTransform: (response: any) => {
                     const options = response.data?.data?.flatMap((item: any) => item || {}) || [];
                     return options.map((option: any) => ({
@@ -5752,6 +5763,8 @@ export class MasterFieldConfigService {
                   },
                   optionLabel: 'code',
                   optionValue: 'id',
+                  searchPayloadKey:'area.code',
+                  isSearchPayloadkeyArray:true,
                   responseTransform: (response: any) => {
                     const areas = response.data?.data?.flatMap((postalCode: any) => postalCode?.area || []) || [];
                     return areas.sort((a: { code: string }, b: { code: string }) =>
@@ -6265,7 +6278,7 @@ export class MasterFieldConfigService {
                   },
                   optionLabel: 'code',
                   searchPayloadKey:'area.code',
-                  searchPayloadType:'array',//object, array
+                  isSearchPayloadkeyArray:true,//object, array
                   optionValue: 'id',
                   responseTransform: (response: any) => {
                     const areas = response.data?.data?.flatMap((postalCode: any) => postalCode?.area || []) || [];
@@ -7027,6 +7040,8 @@ export class MasterFieldConfigService {
                 options: {
                   type: 'dependent',
                   endpoint: 'postalCode/search-postalCode',
+                  searchPayloadKey:'area.code',
+                  isSearchPayloadkeyArray:true,
                   parentField: 'cityId',
                   payload: {
                     include: { area: { orderBy: { code: 'asc' } } }
@@ -7437,6 +7452,8 @@ export class MasterFieldConfigService {
                         options: {
                           type: 'dependent',
                           endpoint: 'postalCode/search-postalCode',
+                          searchPayloadKey:'area.code',
+                          isSearchPayloadkeyArray:true,
                           parentField: 'cityId',
                           payload: {
                             include: { area: { orderBy: { code: 'asc' } } }
@@ -8670,6 +8687,8 @@ export class MasterFieldConfigService {
                 options: {
                   type: 'dependent',
                   endpoint: 'postalCode/search-postalCode',
+                  searchPayloadKey:'area.code',
+                  isSearchPayloadkeyArray:true,
                   parentField: 'cityId',
                   payload: {
                     include: { area: { orderBy: { code: 'asc' } } }
@@ -9222,6 +9241,8 @@ export class MasterFieldConfigService {
                 options: {
                   type: 'dependent',
                   endpoint: 'postalCode/search-postalCode',
+                  searchPayloadKey:'area.code',
+                  isSearchPayloadkeyArray:true,
                   parentField: 'cityId',
                   payload: {
                     include: { area: { orderBy: { code: 'asc' } } }
@@ -10160,6 +10181,8 @@ export class MasterFieldConfigService {
                 options: {
                   type: 'dependent',
                   endpoint: 'postalCode/search-postalCode',
+                  searchPayloadKey:'area.code',
+                  isSearchPayloadkeyArray:true,
                   parentField: 'cityId',
                   payload: {
                     include: { area: { orderBy: { code: 'asc' } } }
@@ -13348,7 +13371,7 @@ export class MasterFieldConfigService {
                   endpoint: 'location/search-location',
                   optionLabel: 'nameCode',
                   optionValue: 'id',
-                  payload: { sortBy: 'nameCode', sortOrder: 'asc' }
+                  payload: { sortBy: 'nameCode', sortOrder: 'asc', select:{stateId:true, id:true, nameCode:true, branchName:true, branchCode:true} }
                 },
               },
               {
@@ -13395,7 +13418,7 @@ export class MasterFieldConfigService {
                   endpoint: 'vendor/search-vendor',
                   payload: {
                     sortBy: 'nameCode', sortOrder: 'asc',
-                    select: { id: true, nameCode: true, name: true, address1: true, status: { select: { codeValue: true } } },
+                    select: { id: true, nameCode: true, name: true, address1: true, stateId:true, status: { select: { codeValue: true } } },
                     filters: { 'status': { 'codeValue': 'Approved' } }
                   },
                   optionLabel: 'nameCode',
@@ -18411,7 +18434,7 @@ export class MasterFieldConfigService {
                 options: {
                   type: 'dynamic',
                   endpoint: 'itemWorkGroup/search-itemWorkGroup',
-                  searchKey: 'itemWorkGroup.codeValue',
+                  searchPayloadKey: 'itemWorkGroup.codeValue',
                   payload: {
                     sortBy: 'description',
                     sortOrder: 'asc',
@@ -18463,7 +18486,7 @@ export class MasterFieldConfigService {
                           // parentField: "workGroupId",
                           parentField: { field: 'workGroupId', mapTo: 'itemWorkGroupMasterId' },
                           // 'itemWorkGroupMasterId',
-                          // searchKey: "itemWorkSubGroup.codeValue",
+                          // searchPayloadKey: "itemWorkSubGroup.codeValue",
                           endpoint: 'itemWorkSubGroup/search-itemWorkSubGroup',
                           payload: {
                             page: 0,
@@ -18752,7 +18775,7 @@ export class MasterFieldConfigService {
                 options: {
                   type: 'dynamic',
                   endpoint: 'itemWorkGroup/search-itemWorkGroup',
-                  searchKey: 'itemWorkGroup.codeValue',
+                  searchPayloadKey: 'itemWorkGroup.codeValue',
                   payload: {
                     sortBy: 'description',
                     sortOrder: 'asc',
@@ -18898,7 +18921,7 @@ export class MasterFieldConfigService {
                 options: {
                   type: 'dynamic',
                   endpoint: 'itemWorkGroup/search-itemWorkGroup',
-                  searchKey: 'itemWorkGroup.codeValue',
+                  searchPayloadKey: 'itemWorkGroup.codeValue',
                   payload: {
                     sortBy: 'description',
                     sortOrder: 'asc',
@@ -18988,7 +19011,7 @@ export class MasterFieldConfigService {
                         options: {
                           type: 'dependent',
                           endpoint: 'item/search-item',
-                          searchKey: 'nameCode',
+                          searchPayloadKey: 'nameCode',
                           parentField: { field: 'workSubGroupId', mapTo: 'workSubGroupId' },
                           payload: {
                             page: 0,
@@ -19037,7 +19060,7 @@ export class MasterFieldConfigService {
                         options: {
                           type: 'dependent',
                           endpoint: 'skillMaster/search-skillMaster',
-                          searchKey: "skillSet.codeValue",
+                          searchPayloadKey: "skillSet.codeValue",
                           parentField: { field: 'workSubGroupId', mapTo: "details.some.workSubGroup.id" },
                           payload: {
                             page: 0,
@@ -19220,7 +19243,7 @@ export class MasterFieldConfigService {
                         options: {
                           type: 'dynamic',
                           endpoint: 'itemWorkSubGroup/search-itemWorkSubGroup',
-                          searchKey: "itemWorkSubGroup.codeValue",
+                          searchPayloadKey: "itemWorkSubGroup.codeValue",
                           payload: {
                             page: 0,
                             limit: 25,
@@ -19269,7 +19292,7 @@ export class MasterFieldConfigService {
                           type: 'dependent',
                           parentField: { field: 'workGroupId', mapTo: 'workSubGroupId' },
                           endpoint: 'item/search-item',
-                          searchKey: 'nameCode',
+                          searchPayloadKey: 'nameCode',
                           payload: {
                             page: 0,
                             limit: 25,
@@ -19349,7 +19372,7 @@ export class MasterFieldConfigService {
                 options: {
                   type: 'dynamic',
                   endpoint: 'tripSheet/search-tripSheet',
-                  searchKey: "vehicle.vehicleNumber",
+                  searchPayloadKey: "vehicle.vehicleNumber",
                   payload: {
                     sortBy: 'vehicle.vehicleNumber',
                     sortOrder: 'asc',
@@ -19679,7 +19702,7 @@ export class MasterFieldConfigService {
                 options: {
                   type: 'dynamic',
                   endpoint: 'itemWorkSubGroup/search-itemWorkSubGroup',
-                  searchKey: 'itemWorkSubGroup.codeValue',
+                  searchPayloadKey: 'itemWorkSubGroup.codeValue',
                   payload: {
                     page: 0,
                     limit: 25,
@@ -19726,7 +19749,7 @@ export class MasterFieldConfigService {
                   type: 'dependent',
                   parentField: { field: 'workGroupId', mapTo: 'workSubGroupId' },
                   endpoint: 'item/search-item',
-                  searchKey: 'nameCode',
+                  searchPayloadKey: 'nameCode',
                   payload: {
                     page: 0,
                     limit: 25,
@@ -20053,21 +20076,10 @@ export class MasterFieldConfigService {
             group: 'group.basicInformation',
             fields: [
               {
-                name: 'modelName',
-                label: 'label.modelName',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'text',
-                  editable: true,
-                  validations: { required: true },
-                  errorMessages: { required: 'Model Name is required' }
-                },
-                placeholder: 'Enter Model Name'
-              },
-              {
                 name: 'makeId',
                 label: 'label.make',
                 colClass: 'col-span-3',
+                linkKey: 'oem',
                 config: {
                   type: 'select',
                   editable: true,
@@ -20084,11 +20096,37 @@ export class MasterFieldConfigService {
                   optionLabel: 'nameCode',
                   optionValue: 'id',
                   payload: {
+                    select: { product: { select: { codeValue: true } }, nameCode: true, id: true },
                     sortBy: 'nameCode',
                     sortOrder: 'asc'
                   }
                 },
                 placeholder: 'Select an manufacturer'
+              },
+              {
+                name: 'productName',
+                label: 'label.productName',
+                colClass: 'col-span-3',
+                linkedTo: 'oem',
+                linkedField: 'product.codeValue',
+                config: {
+                  type: 'text',
+                  editable: false,
+                  validations: { required: false }
+                },
+                placeholder: 'Autofilled from Manufacturer'
+              },
+              {
+                name: 'modelName',
+                label: 'label.modelName',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'text',
+                  editable: true,
+                  validations: { required: true },
+                  errorMessages: { required: 'Model Name is required' }
+                },
+                placeholder: 'Enter Model Name'
               },
               {
                 name: 'tareWeightTon',
@@ -20099,7 +20137,7 @@ export class MasterFieldConfigService {
                   step: 'any',
                   editable: true,
                   validations: {
-                    required: true,
+                    required: false,
                     min: 0,
                     pattern: '^\\d*(\\.\\d+)?$'
                   },
@@ -20120,7 +20158,7 @@ export class MasterFieldConfigService {
                   step: 'any',
                   editable: true,
                   validations: {
-                    required: true,
+                    required: false,
                     min: 0,
                     pattern: '^\\d*(\\.\\d+)?$'
                   },
@@ -20141,7 +20179,7 @@ export class MasterFieldConfigService {
                   step: 'any',
                   editable: true,
                   validations: {
-                    required: true,
+                    required: false,
                     min: 0,
                     pattern: '^\\d*(\\.\\d+)?$'
                   },
@@ -20160,7 +20198,7 @@ export class MasterFieldConfigService {
                 config: {
                   type: 'select',
                   editable: true,
-                  validations: { required: true },
+                  validations: { required: false },
                   errorMessages: { required: 'Emission Standard is required' }
                 },
                 placeholder: 'Select Emission Standard',
@@ -20177,15 +20215,15 @@ export class MasterFieldConfigService {
                 }
               },
               {
-                name: 'noOfTyres',
-                label: 'label.noOfTyres',
+                name: 'noOfTyresWithoutStephne',
+                label: 'label.noOfTyresWithoutStephne',
                 colClass: 'col-span-3',
                 placeholder: 'e.g. 5',
                 config: {
                   type: 'number',
                   editable: true,
                   validations: {
-                    required: true,
+                    required: false,
                     min: 0,
                   },
                   errorMessages: {
@@ -20203,7 +20241,7 @@ export class MasterFieldConfigService {
                   type: 'number',
                   editable: true,
                   validations: {
-                    required: true,
+                    required: false,
                     min: 0,
                   },
                   errorMessages: {
@@ -20213,13 +20251,63 @@ export class MasterFieldConfigService {
                 }
               },
               {
+                name: 'totalTyres',
+                label: 'label.totalTyres',
+                colClass: 'col-span-3',
+                placeholder: 'e.g. 5',
+                config: {
+                  type: 'number',
+                  editable: false,
+                  validations: {
+                    required: false,
+                    min: 0,
+                  },
+                  errorMessages: {
+                    required: 'Total No of tyres is required',
+                    min: 'Total tyres cannot be negative',
+                  }
+                }
+              },
+              {
+                name: 'nsd',
+                label: 'label.nsd',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'number',
+                  step: 'any',
+                  editable: true,
+                  validations: {
+                    required: false,
+                    min: 0,
+                    pattern: '^\\d*(\\.\\d+)?$'
+                  },
+                  errorMessages: {
+                    required: 'NSD is required',
+                    min: 'NSD must be at least 0',
+                    pattern: 'NSD must be a valid number'
+                  }
+                },
+                placeholder: 'Enter NSD'
+              },
+              {
+                name: 'size',
+                label: 'label.size',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'text',
+                  editable: true,
+                  validations: { required: false }
+                },
+                placeholder: 'Enter Size'
+              },
+              {
                 name: 'addBlue',
                 label: 'label.addBlue',
                 colClass: 'col-span-1',
                 config: {
                   type: 'checkbox',
                   editable: true,
-                  defaultValue: false  // Default to active
+                  defaultValue: false
                 }
               }
             ]
@@ -20622,6 +20710,7 @@ export class MasterFieldConfigService {
                 name: 'goodsServiceId',
                 label: 'label.itemNature',
                 colClass: 'col-span-3',
+                hide: true,
                 config: {
                   type: 'select',
                   editable: true,
@@ -20637,65 +20726,62 @@ export class MasterFieldConfigService {
                   type: 'dynamic',
                   endpoint: 'quick/search-generalCode',
                   payload: {
-                    filters: { codeType: 'GoodsService' },
+                    filters: { codeType: 'GoodsService', codeValue: 'Goods' },
                     sortBy: 'codeValue',
                     sortOrder: 'asc'
                   },
                   optionLabel: 'codeValue',
-                  optionValue: 'id'
+                  optionValue: 'id',
+                  autoSelectFirst: true
                 }
               },
               {
                 name: 'itemGroupId',
                 label: 'label.itemGroup',
                 colClass: 'col-span-3',
+                hide: true,
                 config: {
                   type: 'select',
                   editable: true,
-                  validations: {
-                    required: true
-                  },
-                  errorMessage: {
-                    required: 'Item group id required'
-                  }
+                  validations: { required: true },
+                  errorMessage: { required: 'Item group id required' }
                 },
-                placeholder: 'e.g., Spare',
                 options: {
                   type: 'dynamic',
                   endpoint: 'itemGroup/search-itemGroup',
-                  optionLabel: 'nameCode',
+                  optionLabel: 'itemGroupName',
+                  optionValue: 'id',
                   payload: {
-                    sortBy: 'nameCode',
-                    sortOrder: 'asc'
+                    sortBy: 'itemGroupName',
+                    sortOrder: 'asc',
+                    filters: { itemGroupName: { equals: 'Fleet Maintenance' } }
                   },
-                  optionValue: 'id'
+                  autoSelectFirst: true
                 }
               },
               {
                 name: 'itemSubGroupId',
                 label: 'label.itemSubGroup',
                 colClass: 'col-span-3',
+                hide: true,
                 config: {
                   type: 'select',
                   editable: true,
-                  validations: {
-                    required: true
-                  },
-                  errorMessage: {
-                    required: 'Item sub group is required'
-                  }
+                  validations: { required: true },
+                  errorMessage: { required: 'Item sub group is required' }
                 },
-                placeholder: 'e.g., Spare',
                 options: {
                   type: 'dependent',
                   endpoint: 'itemSubGroup/search-itemSubGroup',
-                  optionLabel: 'nameCode',
+                  optionLabel: 'itemSubGroupName',
                   optionValue: 'id',
                   parentField: 'itemGroupId',
                   payload: {
-                    sortBy: 'nameCode',
-                    sortOrder: 'asc'
-                  }
+                    sortBy: 'itemSubGroupName',
+                    sortOrder: 'asc',
+                    filters: { itemSubGroupName: { equals: 'Tyre' } }
+                  },
+                  autoSelectFirst: true
                 }
               },
               {
@@ -20783,6 +20869,7 @@ export class MasterFieldConfigService {
                 name: 'itemTypeId',
                 label: 'label.itemType',
                 colClass: 'col-span-3',
+                hide: true,
                 config: {
                   type: 'select',
                   editable: true,
@@ -20798,18 +20885,20 @@ export class MasterFieldConfigService {
                   type: 'dynamic',
                   endpoint: 'quick/search-generalCode',
                   payload: {
-                    filters: { codeType: 'ItemType' },
+                    filters: { codeType: 'ItemType', codeValue: 'Tyre' },
                     sortBy: 'codeValue',
                     sortOrder: 'asc'
                   },
                   optionLabel: 'codeValue',
-                  optionValue: 'id'
+                  optionValue: 'id',
+                  autoSelectFirst: true
                 }
               },
               {
                 name: 'purposeId',
                 label: 'label.purpose',
                 colClass: 'col-span-3',
+                hide: true,
                 config: {
                   type: 'select',
                   editable: true,
@@ -20825,12 +20914,13 @@ export class MasterFieldConfigService {
                   type: 'dynamic',
                   endpoint: 'quick/search-generalCode',
                   payload: {
-                    filters: { codeType: 'ItemPurpose' },
+                    filters: { codeType: 'ItemPurpose', codeValue: 'Maintenance' },
                     sortBy: 'codeValue',
                     sortOrder: 'asc'
                   },
                   optionLabel: 'codeValue',
-                  optionValue: 'id'
+                  optionValue: 'id',
+                  autoSelectFirst: true
                 }
               },
               {
@@ -20850,7 +20940,7 @@ export class MasterFieldConfigService {
               },
               {
                 name: 'oemid',
-                label: 'label.oem',
+                label: 'label.make',
                 colClass: 'col-span-3',
                 config: {
                   type: 'select',
@@ -21088,7 +21178,7 @@ export class MasterFieldConfigService {
                 options: {
                   type: 'dynamic',
                   endpoint: 'itemWorkGroup/search-itemWorkGroup',
-                  searchKey: 'description',
+                  searchPayloadKey: 'description',
                   payload: {
                     sortBy: 'description',
                     sortOrder: 'asc',

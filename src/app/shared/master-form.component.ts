@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, Input } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, Input, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DynamicFormComponent } from './dynamic-form/dynamic-form.component';
 import { MasterFieldConfigService } from './services/master-field-config.service';
@@ -28,12 +28,14 @@ import { DRIVER_COUNSELLING_ENDPOINTS, DRIVER_MASTER_ENDPOINTS } from '@/apiEndP
       [showSubmitButton]="showSubmitButton"
       [viewOnly]="viewOnly"
       (formSubmit)="formSubmit($event)"
+      (formSaveAndStay)="onFormSaveAndStay($event)"
       (formCancel)="formCancel()"
       (submitConfirmed)="onSubmitConfirmed($event)"
     ></app-dynamic-form>
   `
 })
 export class MasterFormComponent implements OnInit {
+  @ViewChild(DynamicFormComponent) dynamicFormRef!: DynamicFormComponent;
   fields: any[] = [];
   initialValue: any = {};
   submitLabel = 'Save';
@@ -852,6 +854,24 @@ export class MasterFormComponent implements OnInit {
     );
   }
 
+  onFormSaveAndStay(value: any) {
+    if (this.isSubmitting) { return; }
+    this.isSubmitting = true;
+    this.masterApiService.addMaster(this.master, value).subscribe({
+      next: (res: any) => {
+        this.utilityService.showSuccess(res?.message || 'Data saved successfully');
+        this.isSubmitting = false;
+        this.dynamicFormRef?.onReset();
+        this.cdr.markForCheck();
+      },
+      error: (err: any) => {
+        // this.utilityService.showError(err?.error?.message || 'Error saving data');
+        this.isSubmitting = false;
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
   formSubmit(value: any) {
     if (this.isSubmitting) {
       return;
@@ -863,8 +883,8 @@ export class MasterFormComponent implements OnInit {
     if (id) {
       // Update existing record
       this.masterApiService.updateMaster(this.master, id, value).subscribe({
-        next: () => {
-          // this.utilityService.showSuccess('Data Updated Successfully');
+        next: (res: any) => {
+          this.utilityService.showSuccess(res?.message || 'Data updated successfully');
           this.router.navigate([this.getMasterListRoute()]);
         },
         error: (err) => {
@@ -876,8 +896,8 @@ export class MasterFormComponent implements OnInit {
     } else {
       // Add new record
       this.masterApiService.addMaster(this.master, value).subscribe({
-        next: () => {
-          // this.utilityService.showSuccess('Data Created Successfully');
+        next: (res: any) => {
+          this.utilityService.showSuccess(res?.message || 'Data created successfully');
           this.router.navigate([this.getMasterListRoute()]);
         },
         error: (err) => {
@@ -894,8 +914,8 @@ export class MasterFormComponent implements OnInit {
     if (this.isAddMode) {
       this.isSubmitting = true;
       this.masterApiService.addMaster(this.master, value).subscribe({
-        next: () => {
-          // this.utilityService.showSuccess('Data Submited Successfully');
+        next: (res: any) => {
+          this.utilityService.showSuccess(res?.message || 'Data submitted successfully');
           this.router.navigate([this.getMasterListRoute()]);
         },
         error: (err) => {
@@ -908,8 +928,8 @@ export class MasterFormComponent implements OnInit {
     else {
       this.isSubmitting = true;
       this.masterApiService.updateMaster(this.master, this.initialValue?.id, value).subscribe({
-        next: () => {
-          // this.utilityService.showSuccess('Data Submited Successfully');
+        next: (res: any) => {
+          this.utilityService.showSuccess(res?.message || 'Data submitted successfully');
           this.router.navigate([this.getMasterListRoute()]);
         },
         error: (err) => {

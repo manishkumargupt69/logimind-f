@@ -34,7 +34,6 @@ import { primeNgModules } from '@/importPrimeNg';
 import { MobileCountryInputComponent } from '../components/mobile-country-input/mobile-country-input.component';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { RoleMenuMappingComponent } from '@/pages/masterData/global/role-menu-mapping/role-menu-mapping.component';
-import { AdminService } from '@/pages/masterData/admin/admin.service';
 import { ApiClientService } from '@/core/api/api-client.service';
 import { merge } from 'rxjs';
 import { EMPTY } from 'rxjs';
@@ -410,32 +409,30 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
    */
 
 
-  buildFilter(config: any, searchTerm: string ): Record<string, any> {
-    const filterValue = {
-      contains: searchTerm
-    };
+  buildNestedFilter(field: string, searchTerm: string, isArray = false): Record<string, any> {
+    const value = { contains: searchTerm };
 
-    const parts = config.field.split('.');
-
-    // Array relation
-    if (config.relationType === 'array') {
-      return {
-        [parts[0]]: {
-          some: parts
-            .slice(1)
-            .reduceRight(
-              (acc:any, key:any) => ({ [key]: acc }),
-              filterValue
-            )
-        }
-      };
+    // Normal field
+    if (!field.includes('.')) {
+      return { [field]: value };
     }
 
-    // Nested object relation
-    return parts.reduceRight(
-      (acc:any, key:any) => ({ [key]: acc }),
-      filterValue
-    );
+    const parts = field.split('.');
+
+    const nestedFilter = parts
+      .slice(isArray ? 1 : 0)
+      .reduceRight(
+        (acc, key) => ({ [key]: acc }),
+        value as Record<string, any>
+      );
+
+    return isArray
+      ? {
+          [parts[0]]: {
+            some: nestedFilter
+          }
+        }
+      : nestedFilter;
   }
 
   onDropdownTypeahead(event: any, field: any) {
@@ -511,7 +508,8 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
 
     // Only hit API if more than 1 character is typed
     if (field?.options?.type === 'dynamic' && field?.options?.endpoint) {
-      const filter = this.resolveNestedPath(field.options.searchKey ?? (field?.options?.optionLabel || this.resolveOptionLabel(field) || 'name'), { contains: searchTerm });
+      const filterKey = field?.options?.searchPayloadKey || field?.options?.optionLabel || this.resolveOptionLabel(field) || 'name';
+      const filter = this.buildNestedFilter(filterKey, searchTerm, field?.options?.isSearchPayloadkeyArray);
       const basePayload = field.options.payload || {};
       const mergedFilters = {
         ...(basePayload.filters || {}),
@@ -617,7 +615,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
           }
 
           if (field?.options?.searchPayloadKey && field?.options?.searchPayloadType){
-            let filter=this.buildFilter({field: field?.options?.searchPayloadKey, relationType: field?.options?.searchPayloadType},searchTerm);
+            let filter=this.buildNestedFilter(field?.options?.searchPayloadKey, searchTerm, field?.options?.isSearchPayloadkeyArray);
             payload.filters={...payload.filters,...filter};
           }else{
             payload.filters[filterKey] = { contains: searchTerm };
@@ -636,13 +634,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       }
     }
   }
-  resolveNestedPath(path: string, value: any) {
-    const keys = path.split(".");
-
-    return keys.reduceRight((acc, key) => {
-      return { [key]: acc };
-    }, value);
-  }
+  
 
   /**
    * Helper: Always return string property name for optionLabel/optionValue for PrimeNG
@@ -740,6 +732,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
   @Input() tabularViewButtonLabel: string = 'View Details'; // Added tabularViewButtonLabel input
 
   @Output() formSubmit = new EventEmitter<any>();
+  @Output() formSaveAndStay = new EventEmitter<any>();
   @Output() submitConfirmed = new EventEmitter<any>();
   @Input() showSubmitButton: boolean = false;
   @Output() formCancel = new EventEmitter<any>();
@@ -840,7 +833,6 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     private dynamicOptionsService: DynamicOptionsService,
     private masterFieldConfigService: MasterFieldConfigService,
     private confirmationService: ConfirmationService,
-    private adminService: AdminService,
     private commonFunctionService: CommonFunctionService,
     private http: HttpClient
 
@@ -849,9 +841,6 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
   }
   // --- GST Calculation State Cache ---
   private _gstListenerControls = new Set<any>();  // Keeps track of which controls already have listeners
-  private _branchStateId: string | null = null;   // Cached branch stateId
-  private _companyStateId: string | null = null;  // Cached company stateId
-  private _lastCompanyId: string | null = null;   // Track last selected company for change detection
   private _gstDetailAutoFillUpdateFn: (() => void) | null = null;
   private _gstDetailAttachListenersFn: (() => void) | null = null;
   private _isCompanyStorageListenerAttached = false;
@@ -873,10 +862,8 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       subscribeOnce(tabularForm.get(field), () => this.handlePODetailsGSTCalculation())
     );
 
-    subscribeOnce(this.form.get('branchId'), () => {
-      this._branchStateId = null;
-      this.handlePODetailsGSTCalculation();
-    });
+    subscribeOnce(this.form.get('branchId'), () => this.handlePODetailsGSTCalculation());
+    subscribeOnce(this.form.get('vendorId'), () => this.handlePODetailsGSTCalculation());
 
     const qtyCtrl = tabularForm.get('orderedQuantity');
     const rateCtrl = tabularForm.get('unitRate');
@@ -892,7 +879,6 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       subscribeOnce(rateCtrl, updateAmt);
       updateAmt(); // Initial amount setup
     }
-    this.detectCompanyChangeAndRecalculate();
 
     // --- Listen for PODetails tabular data changes to auto-update poAmount ---
     if (this.master === 'po') {
@@ -922,43 +908,6 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
         // Also recalc on direct array mutation (polling fallback)
         setInterval(recalcPoAmount, 1000);
       }
-    }
-  }
-
-  private detectCompanyChangeAndRecalculate() {
-    this._lastCompanyId = localStorage.getItem('selectCompanyId');
-
-    setInterval(async () => {
-      const currentCompanyId = localStorage.getItem('selectCompanyId');
-      if (currentCompanyId && currentCompanyId !== this._lastCompanyId) {
-        this._lastCompanyId = currentCompanyId;
-        this._companyStateId = await this.fetchCompanyStateId(currentCompanyId);
-        this.handlePODetailsGSTCalculation();
-      }
-    }, 2000); // Check every 2 seconds
-  }
-
-  private async fetchBranchStateId(branchId: string): Promise<string | null> {
-    try {
-      const payload = { filters: { id: { equals: branchId } }, select: { id: true, nameCode: true, stateId: true } };
-      const res: any = await this.dynamicOptionsService.getOptions({
-        type: 'dynamic',
-        endpoint: 'location/search-location',
-        payload
-      }).toPromise();
-      return res?.[0]?.stateId ?? null;
-    } catch {
-      return null;
-    }
-  }
-
-  private async fetchCompanyStateId(companyId: string): Promise<string | null> {
-    try {
-      const payload = { filters: { id: { equals: companyId } } };
-      const res: any = await this.adminService.getCompany(payload).toPromise();
-      return res?.data?.data?.[0]?.stateId ?? null;
-    } catch {
-      return null;
     }
   }
 
@@ -997,29 +946,24 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
 
-  private async handlePODetailsGSTCalculation() {
+  private handlePODetailsGSTCalculation() {
     const tabularForm = this.tabularForms['PODetails'];
     if (!tabularForm) return;
 
     const amountWithoutTax = +tabularForm.get('amountWithoutTax')?.value || 0;
     const taxRate = +tabularForm.get('taxRate')?.value || 0;
     const branchId = this.form.get('branchId')?.value;
-    if (!branchId) return;
+    const vendorId = this.form.get('vendorId')?.value;
+    if (!branchId || !vendorId) return;
 
-    if (!this._branchStateId)
-      this._branchStateId = await this.fetchBranchStateId(branchId);
+    // Read stateId directly from already-loaded dropdown options — no API calls needed
+    const branchStateId = (this.fieldOptions['branchId'] || []).find((o: any) => o.id === branchId)?.stateId;
+    const vendorStateId = (this.fieldOptions['vendorId'] || []).find((o: any) => o.id === vendorId)?.stateId;
+    if (!branchStateId || !vendorStateId) return;
 
-    const companyId = localStorage.getItem('selectCompanyId');
-    if (!companyId) return;
-
-    if (!this._companyStateId)
-      this._companyStateId = await this.fetchCompanyStateId(companyId);
-
-    if (!this._branchStateId || !this._companyStateId) return;
-
-    // --- GST Calculation ---
+    // Same state → CGST + SGST; different state → IGST
     let igst = 0, cgst = 0, sgst = 0;
-    if (this._branchStateId === this._companyStateId) {
+    if (branchStateId === vendorStateId) {
       cgst = sgst = +(amountWithoutTax * (taxRate / 2) / 100).toFixed(2);
     } else {
       igst = +(amountWithoutTax * taxRate / 100).toFixed(2);
@@ -1027,17 +971,11 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     const totalAmount = +(amountWithoutTax + igst + cgst + sgst).toFixed(2);
     tabularForm.patchValue({ igst, cgst, sgst, totalAmount }, { emitEvent: false });
 
-    // --- Sum totalAmount from all PODetails rows and set to poAmount if master === 'po' ---
+    // Update poAmount from all PODetails rows
     if (this.master === 'po') {
-      // tabularFieldData['PODetails'] is the array of all rows
       const poDetailsRows = this.tabularFieldData['PODetails'] || [];
-      const totalPOAmount = poDetailsRows.reduce((sum: number, row: any) => {
-        const amt = +row.totalAmount || 0;
-        return sum + amt;
-      }, 0);
-      if (this.form.get('poAmount')) {
-        this.form.get('poAmount')!.setValue(+totalPOAmount.toFixed(2), { emitEvent: false });
-      }
+      const totalPOAmount = poDetailsRows.reduce((sum: number, row: any) => sum + (+row.totalAmount || 0), 0);
+      this.form.get('poAmount')?.setValue(+totalPOAmount.toFixed(2), { emitEvent: false });
     }
   }
 
@@ -1048,6 +986,11 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     this.form.get('ownershipType')?.valueChanges.subscribe(() => this.applySelectedCompanyForOwnOwnership());
     if (this.master === 'api') {
       this.setupApiFullUrlAutoFill();
+    }
+    if (this.master === 'product-model') {
+      this.form.get('noOfTyresWithoutStephne')?.valueChanges.subscribe(() => this.computeTotalTyres());
+      this.form.get('noOfStephne')?.valueChanges.subscribe(() => this.computeTotalTyres());
+      this.computeTotalTyres();
     }
     setTimeout(() => this.setupShipPointNameAutoFill(), 0);
     this.setupFullNameAutoFill();
@@ -2211,15 +2154,28 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
 
       formData.append('data', JSON.stringify(payloadForJson));
       // formData.append('filesInfo', JSON.stringify(filesInfo));
-      this.formSubmit.emit(formData);
+      if (this.isSaveAndStay) {
+        this.formSaveAndStay.emit(formData);
+      } else {
+        this.formSubmit.emit(formData);
+      }
     } else {
-      this.formSubmit.emit(finalPayload);
+      if (this.isSaveAndStay) {
+        this.formSaveAndStay.emit(finalPayload);
+      } else {
+        this.formSubmit.emit(finalPayload);
+      }
     }
 
     // Re-enable form after short delay
     setTimeout(() => {
       this.isSubmitting = false;
       this.form.enable();
+      if (this.isSaveAndStay) {
+        this.isSaveAndStay = false;
+        // Reset is now triggered by the parent only on API success,
+        // so the form data is preserved when there is an error.
+      }
     }, 1000);
   }
   private generateFileUploadId(): string {
@@ -2549,6 +2505,12 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
   onCancel() { this.formCancel.emit('true'); }
   onReset() { this.form.reset(); }
 
+  private isSaveAndStay = false;
+  onSaveAndStay() {
+    this.isSaveAndStay = true;
+    this.onSubmit();
+  }
+
   isRequired(field: any) {
     // Handle both regular fields and tabular field columns
     if (field.config?.validations?.required === true) {
@@ -2862,6 +2824,17 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
             this.dynamicOptionsService.getOptions(field.options, data).subscribe(options => {
               this.fieldOptions[field.name] = options;
               this.initialFieldOptions[field.name] = options;
+
+              if (field.options?.autoSelectFirst && options.length > 0) {
+                const valueKey = field.options?.optionValue || 'id';
+                const firstValue = options[0]?.[valueKey];
+                if (firstValue) {
+                  const control = this.form.get(field.name);
+                  if (control && !control.value) {
+                    control.setValue(firstValue, { emitEvent: true });
+                  }
+                }
+              }
 
               // For multiselect fields, restore the initial value after options are loaded
               if (field.config?.type === 'multi-select' && this.initialValue[field.name]) {
@@ -3368,6 +3341,16 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
                 control?.setValue(valueToSet, { emitEvent: false });
               } else {
                 control?.setValue('', { emitEvent: false });
+              }
+            }
+          }
+          if (field.options?.autoSelectFirst && options.length > 0 && !fieldName) {
+            const valueKey = field.options?.optionValue || 'id';
+            const firstValue = options[0]?.[valueKey];
+            if (firstValue) {
+              const control = this.form.get(field.name);
+              if (control && !control.value) {
+                control.setValue(firstValue, { emitEvent: false });
               }
             }
           }
@@ -4088,9 +4071,11 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
           // For dependent fields, trigger loading of options using parent value
           if (field.options?.type === 'dependent') {
             const parentField = field?.options?.parentField;
-            const parentValue = this.form?.get(parentField)?.value;
-            if (parentValue) {
-              this.loadDependentOptions(field, parentValue, this.form.get(field.name)?.value, field.name);
+            if (parentField && typeof parentField === 'string') {
+              const parentValue = this.form?.get(parentField)?.value;
+              if (parentValue) {
+                this.loadDependentOptions(field, parentValue, this.form.get(field.name)?.value, field.name);
+              }
             }
           }
           // For multi-selects, patch value after options are loaded
@@ -5917,6 +5902,12 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
 
     // Initial update
     updateFullUrl();
+  }
+
+  computeTotalTyres() {
+    const withoutStephne = parseFloat(this.form.get('noOfTyresWithoutStephne')?.value) || 0;
+    const stephne = parseFloat(this.form.get('noOfStephne')?.value) || 0;
+    this.form.get('totalTyres')?.setValue(withoutStephne + stephne, { emitEvent: false });
   }
 
 }
