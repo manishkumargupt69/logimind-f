@@ -574,6 +574,10 @@
   </div>
 
   <div class="sticky-actions-right flex gap-2 justify-end">
+    <button pButton *ngIf="!hideUpdateRfqButton && isAddMode" type="button" (click)="onSaveAndStay()"
+      [label]="translateKey('buttons.save', 'Save')"
+      [disabled]="!isFormValidForSave()" icon="pi pi-check" class="p-button"></button>
+
     <button pButton *ngIf="!hideUpdateRfqButton" type="button" (click)="onSubmit()"
       [label]="isAddMode ? translateKey('buttons.saveAndExit', 'Save And Exit') : translateKey('buttons.update', 'Update')"
       [disabled]="!isFormValidForSave()" icon="pi pi-save" class="p-button"></button>
