@@ -12,4 +12,8 @@ export class LogService {
     getApiLog(payload: any): Observable<any> {
         return this.apiClient.post(API_LOG_ENDPOINTS.GET_ALL, payload);
     }
+
+    detailApiLog(id: string, payload?: any): Observable<any> {
+        return this.apiClient.post(`${API_LOG_ENDPOINTS.GET_DETAIL}/${id}`, payload);
+    }
 }

@@ -20,6 +20,7 @@ export class ApiLogComponent {
   private fleetService = inject(LogService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
+  private router = inject(Router);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -103,6 +104,13 @@ export class ApiLogComponent {
     });
   }
 
+  viewData(row: any) {
+    if (!row) return;
+    const selected = Array.isArray(row) ? row[0] : row;
+    const id = selected?.id;
+    if (!id) return;
+    this.router.navigate([`/log/api-log/${id}`]);
+  }
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();

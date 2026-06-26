@@ -60,19 +60,20 @@
 					<td>{{ i + 1 }}</td>
 					<td>
 						<ng-container *ngIf="sub.editing; else viewSubName">
-							<!-- <input pInputText [(ngModel)]="sub.name" placeholder="Name" /> -->
-							<p-select 
-								id="subServiceNameId" 
-								[options]="subServiceNameOptions" 
+							<app-lazy-dropdown
+								id="subServiceNameId"
+								[endpoint]="subServiceNameEndpoint"
+								[payload]="subServiceNamePayload"
+								[optionLabel]="'nameCode'"
+								[optionValue]="'id'"
+								[labelField]="'nameCode'"
 								[(ngModel)]="sub.subServiceNameId"
-								class="w-full"
-								appendTo="body"
-								(onChange)="onSubServiceNameChange(sub)"
+								(optionSelect)="onSubServiceNameOptionSelect(sub, $event)"
 								placeholder="Select Sub Service"
-								optionLabel="codeValue"
-								optionValue="id"
 								[showClear]="true"
-							></p-select>
+								[appendToBody]="true"
+								class="w-full"
+							></app-lazy-dropdown>
 						</ng-container>
 						<ng-template #viewSubName>{{ sub.name }}</ng-template>
 					</td>
