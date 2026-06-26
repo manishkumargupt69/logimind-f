@@ -1,5 +1,6 @@
 import {
-  Component, Input, Output, EventEmitter, ChangeDetectionStrategy, ChangeDetectorRef, OnInit, OnChanges, SimpleChanges
+  Component, Input, Output, EventEmitter, ChangeDetectionStrategy, ChangeDetectorRef, OnInit, OnChanges, SimpleChanges,
+  signal
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule, FormArray, FormGroup, FormBuilder, Validators } from '@angular/forms';
@@ -10,13 +11,52 @@ import { JobSheetFacadeService } from '../../job-sheet-facade.service';
 import type { DropdownOption } from '../../job-sheet.interfaces';
 import { JobSheetFormStore } from '../../job-sheet-form.store';
 
+
 @Component({
   selector: 'app-step4-preventive',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, ReactiveFormsModule, FormsModule, primeNgModules],
-  templateUrl: './step4-preventive.component.html'
+  templateUrl: './step4-preventive.component.html',
+  styles: [`
+    .pm-table-filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin-bottom: 0.5rem;
+    }
+    .pm-search-wrap {
+      position: relative;
+      width: clamp(11rem, 24vw, 14rem);
+      min-width: 9rem;
+    }
+    .pm-search-input {
+      width: 100%;
+      height: 2rem;
+      font-size: 13px;
+      border-radius: 6px;
+      padding-right: 2rem;
+    }
+    .pm-search-icon {
+      position: absolute;
+      right: 0.65rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #94a3b8;
+      font-size: 12px;
+      pointer-events: none;
+    }
+    .pm-filter-clear-btn {
+      height: 2rem;
+      width: 2rem;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  `]
 })
+
 export class Step4PreventiveComponent implements OnInit, OnChanges {
   readonly translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
@@ -74,8 +114,7 @@ export class Step4PreventiveComponent implements OnInit, OnChanges {
         .map(ctrl => ctrl.get('workItemId')?.value)
     );
 
-    // 2. Remove any items in 
-    // Maintenances (formArray) that came from driver complaints but are no longer active/selected
+    // 2. Remove any items in Maintenances (formArray) that came from driver complaints but are no longer active/selected
     for (let i = this.formArray.length - 1; i >= 0; i--) {
       const ctrl = this.formArray.at(i);
       const isComplaintItem = ctrl.get('remarks')?.value === 'From Driver Complaint';
@@ -85,7 +124,8 @@ export class Step4PreventiveComponent implements OnInit, OnChanges {
       }
     }
 
-    // 3. Add active complaint items to formArray if they are not already present
+    // 3. Find active complaint items to add (not already present in formArray)
+    const newComplaintControls: any[] = [];
     this.driverComplaints.controls.forEach(ctrl => {
       if (ctrl.get('moveToWorkList')?.value !== true) return;
       const workItemId = ctrl.get('workItemId')?.value;
@@ -96,118 +136,188 @@ export class Step4PreventiveComponent implements OnInit, OnChanges {
       );
 
       if (!exists) {
-        const workGroupId = ctrl.get('workGroupId')?.value;
-        const workGroupOpt = this.workGroupOptions.find(o => o.value === workGroupId);
-        const workItemOpt = this.workItemOptions.find(o => o.value === workItemId);
+        newComplaintControls.push(ctrl);
+      }
+    });
 
-        // Resolve schedule config if this matches one
-        const sched = this.store.findScheduleDetail(workItemId);
-        const everyRunKm = sched?.everyRunKm || null;
-        const periodDays = sched?.periodDays || null;
-        const mandatory = sched?.mandatory || false;
+    const finishSync = () => {
+      // 4. Update line numbers of all items in the work list
+      this.formArray.controls.forEach((ctrl, idx) => {
+        ctrl.get('lineNo')?.setValue(idx + 1);
+      });
+      this.cdr.markForCheck();
+    };
 
-        const pmGroup = this.fb.group({
-          id: [null as string | null],
-          lineNo: [this.formArray.length + 1],
-          selected: [false],
-          additional: [true],
-          scheduleDetailId: [sched?.id || null],
-          workGroupId: [workGroupId, Validators.required],
-          workItemId: [workItemId, Validators.required],
-          lastJobDate: [null as string | null],
-          lastJobKmRun: [null as number | null],
-          dueKm: [null as number | null],
-          dueDate: [null as string | null],
-          overdueKm: [null as number | null],
-          overdueDays: [null as number | null],
-          remarks: ['From Driver Complaint'],
-          workGroupName: [ctrl.get('workGroupName')?.value || workGroupOpt?.label || ''],
-          workItemName: [ctrl.get('workItemName')?.value || workItemOpt?.label || ''],
-          everyRunKm: [everyRunKm],
-          periodDays: [periodDays],
-          mandatory: [mandatory]
-        });
-        this.formArray.push(pmGroup);
-
-        // Dynamically retrieve previous work done for synced complaint item
-        if (this.store.vehicleNumber) {
-          this.facade.getPreviousWorkDone(workItemId, this.store.vehicleNumber, 1).subscribe({
-            next: (resData) => {
-              const lastWork = (resData || [])[0];
-              if (lastWork) {
-                const lastJobKmRunVal = lastWork.kmReading ?? null;
-                const lastJobDateVal = lastWork.currentDate || lastWork.createdAt || null;
-
-                // Re-run calculations
-                const dueStatus = this.store.calculateDueStatusWithValues(
-                  lastJobKmRunVal,
-                  lastJobDateVal,
-                  everyRunKm,
-                  periodDays
-                );
-
-                // Update FormGroup values
-                pmGroup.patchValue({
-                  lastJobKmRun: lastJobKmRunVal,
-                  lastJobDate: lastJobDateVal,
-                  dueKm: dueStatus.dueKm,
-                  dueDate: dueStatus.dueDate,
-                  overdueKm: dueStatus.overdueKm,
-                  overdueDays: dueStatus.overdueDays,
-                  selected: dueStatus.isDue
-                });
-                this.cdr.markForCheck();
+    if (newComplaintControls.length > 0) {
+      const newWorkItemIds = newComplaintControls.map(ctrl => ctrl.get('workItemId')?.value);
+      if (this.store.vehicleNumber) {
+        this.facade.getPreviousWorkDone(newWorkItemIds, this.store.vehicleNumber, newWorkItemIds.length).subscribe({
+          next: (resData) => {
+            const latestWorkMap = new Map<string, any>();
+            (resData || []).forEach((work: any) => {
+              const wId = work.workItem?.id || work.workItemId;
+              if (wId && !latestWorkMap.has(wId)) {
+                latestWorkMap.set(wId, work);
               }
-            }
+            });
+
+            newComplaintControls.forEach(ctrl => {
+              const workItemId = ctrl.get('workItemId')?.value;
+              const workGroupId = ctrl.get('workGroupId')?.value;
+              const workGroupOpt = this.workGroupOptions.find(o => o.value === workGroupId);
+              const workItemOpt = this.workItemOptions.find(o => o.value === workItemId);
+
+              // Resolve schedule config if this matches one
+              const sched = this.store.findScheduleDetail(workItemId);
+              const everyRunKm = sched?.everyRunKm || null;
+              const periodDays = sched?.periodDays || null;
+              const mandatory = sched?.mandatory || false;
+
+              const lastWork = latestWorkMap.get(workItemId);
+              let lastJobKmRunVal: number | null = null;
+              let lastJobDateVal: string | null = null;
+              let lastJobSheetNumberVal: string | null = null;
+
+              if (lastWork) {
+                lastJobKmRunVal = lastWork.kmReading ?? null;
+                lastJobDateVal = lastWork.currentDate || lastWork.createdAt || null;
+                lastJobSheetNumberVal = lastWork.jobSheet?.jobSheetNumber || lastWork.jobSheetId || null;
+              }
+
+              const res = this.store.calculateDueStatusWithValues({
+                lastJobKmRun: lastJobKmRunVal !== null ? lastJobKmRunVal : 0,
+                lastJobDate: lastJobDateVal || this.store.vehicleInfo?.registrationDate || null,
+                everyRunKm: everyRunKm,
+                periodDays: periodDays,
+                currentKm: this.store.currentKm
+              });
+              const overdueKmVal = res.overDueKm !== undefined ? res.overDueKm : null;
+              const overdueDaysVal = res.overDueDays !== undefined ? res.overDueDays : null;
+              const isDue = (overdueKmVal !== null && overdueKmVal > 0) || (overdueDaysVal !== null && overdueDaysVal > 0);
+
+              const pmGroup = this.fb.group({
+                id: [null as string | null],
+                lineNo: [this.formArray.length + 1],
+                selected: [isDue],
+                additional: [true],
+                scheduleDetailId: [sched?.id || null],
+                workGroupId: [workGroupId, Validators.required],
+                workItemId: [workItemId, Validators.required],
+                lastJobDate: [lastJobDateVal],
+                lastJobKmRun: [lastJobKmRunVal],
+                lastJobSheetNumber: [lastJobSheetNumberVal],
+                dueKm: [everyRunKm ? ((lastJobKmRunVal !== null ? lastJobKmRunVal : 0) + everyRunKm) : null],
+                dueDate: [res.dueDate || null],
+                overdueKm: [overdueKmVal],
+                overdueDays: [overdueDaysVal],
+                remarks: ['From Driver Complaint'],
+                workGroupName: [ctrl.get('workGroupName')?.value || workGroupOpt?.label || ''],
+                workItemName: [ctrl.get('workItemName')?.value || workItemOpt?.label || ''],
+                everyRunKm: [everyRunKm],
+                periodDays: [periodDays],
+                mandatory: [mandatory]
+              });
+              this.formArray.push(pmGroup);
+            });
+            finishSync();
+          },
+          error: () => {
+            // fallback if API errors out
+            newComplaintControls.forEach(ctrl => {
+              const workItemId = ctrl.get('workItemId')?.value;
+              const workGroupId = ctrl.get('workGroupId')?.value;
+              const workGroupOpt = this.workGroupOptions.find(o => o.value === workGroupId);
+              const workItemOpt = this.workItemOptions.find(o => o.value === workItemId);
+              const sched = this.store.findScheduleDetail(workItemId);
+
+              const pmGroup = this.fb.group({
+                id: [null as string | null],
+                lineNo: [this.formArray.length + 1],
+                selected: [false],
+                additional: [true],
+                scheduleDetailId: [sched?.id || null],
+                workGroupId: [workGroupId, Validators.required],
+                workItemId: [workItemId, Validators.required],
+                lastJobDate: [null as string | null],
+                lastJobKmRun: [null as number | null],
+                lastJobSheetNumber: [null as string | null],
+                dueKm: [null as number | null],
+                dueDate: [null as string | null],
+                overdueKm: [null as number | null],
+                overdueDays: [null as number | null],
+                remarks: ['From Driver Complaint'],
+                workGroupName: [ctrl.get('workGroupName')?.value || workGroupOpt?.label || ''],
+                workItemName: [ctrl.get('workItemName')?.value || workItemOpt?.label || ''],
+                everyRunKm: [sched?.everyRunKm || null],
+                periodDays: [sched?.periodDays || null],
+                mandatory: [sched?.mandatory || false]
+              });
+              this.formArray.push(pmGroup);
+            });
+            finishSync();
+          }
+        });
+      } else {
+        // Fallback if vehicleNumber is not set
+        newComplaintControls.forEach(ctrl => {
+          const workItemId = ctrl.get('workItemId')?.value;
+          const workGroupId = ctrl.get('workGroupId')?.value;
+          const workGroupOpt = this.workGroupOptions.find(o => o.value === workGroupId);
+          const workItemOpt = this.workItemOptions.find(o => o.value === workItemId);
+          const sched = this.store.findScheduleDetail(workItemId);
+
+          const pmGroup = this.fb.group({
+            id: [null as string | null],
+            lineNo: [this.formArray.length + 1],
+            selected: [false],
+            additional: [true],
+            scheduleDetailId: [sched?.id || null],
+            workGroupId: [workGroupId, Validators.required],
+            workItemId: [workItemId, Validators.required],
+            lastJobDate: [null as string | null],
+            lastJobKmRun: [null as number | null],
+            lastJobSheetNumber: [null as string | null],
+            dueKm: [null as number | null],
+            dueDate: [null as string | null],
+            overdueKm: [null as number | null],
+            overdueDays: [null as number | null],
+            remarks: ['From Driver Complaint'],
+            workGroupName: [ctrl.get('workGroupName')?.value || workGroupOpt?.label || ''],
+            workItemName: [ctrl.get('workItemName')?.value || workItemOpt?.label || ''],
+            everyRunKm: [sched?.everyRunKm || null],
+            periodDays: [sched?.periodDays || null],
+            mandatory: [sched?.mandatory || false]
           });
-        }
+          this.formArray.push(pmGroup);
+        });
+        finishSync();
       }
-    });
-
-    // 4. Update line numbers of all items in the work list
-    this.formArray.controls.forEach((ctrl, idx) => {
-      ctrl.get('lineNo')?.setValue(idx + 1);
-    });
-
-    this.cdr.markForCheck();
+    } else {
+      finishSync();
+    }
   }
 
-  // Work Item History State
-  showHistoryDialog = false;
-  historyLoading = false;
-  historyList: any[] = [];
-  historyWorkItemName = '';
-  historyEveryRunKm: number | null = null;
 
-  get currentKm(): number {
-    return Number(this.store.jobSheetForm?.get('basic_info.kmReading')?.value || 0) +
-      Number(this.store.jobSheetForm?.get('basic_info.addKmRun')?.value || 0);
+
+
+
+  // --- Local search filter for PM table (same design as master-list global search) ---
+  filterGlobal = signal('');
+
+  get filteredPmControls(): { ctrl: any; originalIndex: number }[] {
+    const term = this.filterGlobal().toLowerCase().trim();
+    return this.formArray.controls
+      .map((ctrl, idx) => ({ ctrl, originalIndex: idx }))
+      .filter(({ ctrl }) => {
+        if (!term) return true;
+        const wg = (ctrl.get('workGroupName')?.value ?? '').toLowerCase();
+        const wi = (ctrl.get('workItemName')?.value ?? '').toLowerCase();
+        const rem = (ctrl.get('remarks')?.value ?? '').toLowerCase();
+        return wg.includes(term) || wi.includes(term) || rem.includes(term);
+      });
   }
 
-  openWorkItemHistory(workItemId: string, workItemName: string, everyRunKm: number | null): void {
-    if (!workItemId || !this.store.vehicleNumber) return;
-
-    this.historyWorkItemName = workItemName;
-    this.historyEveryRunKm = everyRunKm;
-    this.showHistoryDialog = true;
-    this.historyLoading = true;
-    this.historyList = [];
-    this.cdr.markForCheck();
-
-    this.facade.getPreviousWorkDone(workItemId, this.store.vehicleNumber, 1).subscribe({
-      next: (res) => {
-        this.historyList = res || [];
-        this.historyLoading = false;
-        this.cdr.markForCheck();
-      },
-      error: () => {
-        this.historyLoading = false;
-        this.cdr.markForCheck();
-      }
-    });
-  }
-
-  // Inline Mechanic Assignment State
+  // --- Inline Mechanic Assignment State ---
   showManageMechanicsDialog = false;
   activeRowIndex: number | null = null;
   activeWorkGroupId: string | null = null;

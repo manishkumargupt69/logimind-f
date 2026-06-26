@@ -361,6 +361,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
 
   isTabVisible(tabKey: string): boolean {
+    // fromPage-driven visibility overrides
+    if (tabKey === 'tab_goods_info' && this.fromPage === 'BR') return false;
+    if (tabKey === 'tab_article_list' && this.fromPage === 'CN') return false;
+
     const tabConfigs = this.formConfigs.filter(
       c => c.configType === 'tab' && (c.tabKey === tabKey || c.key === tabKey)
     );
@@ -3624,15 +3628,27 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   // Step navigation
   nextStep(): void {
-    if (this.currentStep < this.totalSteps) {
-      this.currentStep++;
+    let next = this.currentStep + 1;
+    while (next <= this.totalSteps) {
+      const step = this.steps[next - 1];
+      if (!step || this.isTabVisible(step.tabKey || '')) break;
+      next++;
+    }
+    if (next <= this.totalSteps) {
+      this.currentStep = next;
       this.scrollToTop();
     }
   }
 
   previousStep(): void {
     if (this.currentStep > 1) {
-      const targetStep = this.currentStep - 1;
+      let targetStep = this.currentStep - 1;
+      while (targetStep > 0) {
+        const step = this.steps[targetStep - 1];
+        if (!step || this.isTabVisible(step.tabKey || '')) break;
+        targetStep--;
+      }
+      if (targetStep < 1) targetStep = 1;
       if (!(this.currentStep === targetStep) && !this.isBookingSubmitted && !this.isViewMode && this.hasUnsavedChanges()) {
         this.confirmationService.confirm({
           message: 'Do you want to Save Changes?',
@@ -3643,7 +3659,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
           }
         });
       }
-      this.currentStep--;
+      this.currentStep = targetStep;
       this.scrollToTop();
     }
   }

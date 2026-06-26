@@ -21,6 +21,11 @@ const routes: Routes = [
     path: 'tracking',
     data: { breadcrumb: 'Tracking' },
     loadComponent: () => import('./tracking/tracking.component').then((m) => m.TrackingComponent)
+  },
+  {
+    path: 'vehicle-last-status',
+    data: { breadcrumb: 'Vehicle Last Status' },
+    loadComponent: () => import('./vehicle-last-status/vehicle-last-status.component').then((m) => m.VehicleLastStatusComponent)
   }
 ];
 
