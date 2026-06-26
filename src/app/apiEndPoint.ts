@@ -1089,6 +1089,10 @@ export const VENDOR_DASHBOARD_ENDPOINTS = {
 export const API_LOG_EXECUTION_ENDPOINTS = {
     LOG_DATA: `apiExecutionLog/search-apiExecutionLog`,
 }
+export const VEHICLE_LAST_STATUS = {
+    GET_ALL: 'gpsVehicleStatus/search-vehicleLastStatus',
+    GET_DETAIL: 'gpsVehicleStatus/details-vehicleLastStatus'
+}
 export const VISIBILITY_ENDPOINTS = {
     CN_TRACKING: `cnTracking/search-cnTracking`,
     CN_TRACKING_DETAIL: `cnTracking/details-cnTracking`,
