@@ -7,5 +7,10 @@ export const LOG_ROUTES: Routes = [
         path: 'work-flow-log',
         data: { breadcrumb: 'Workflow Log' },
         loadComponent: () => import('./work-engine-log/work-engine-log.component').then((m) => m.WorkEngineLogComponent)
+    },
+    {
+        path: 'api-log',
+        data: { breadcrumb: 'API Log' },
+        loadComponent: () => import('./api-log/api-log.component').then((m) => m.ApiLogComponent)
     }
 ];
