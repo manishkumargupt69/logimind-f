@@ -16,11 +16,12 @@ import { CommonFunctionService } from '@/shared/services/common-function.service
 import { NavigationDataService } from '@/shared/services/navigation-data.service';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { primeNgModules } from '@/importPrimeNg';
+import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 
 @Component({
   selector: 'app-service-master-form',
   standalone: true,
-  imports: [CommonModule, DialogModule, DropdownModule, TableModule, ButtonModule, InputTextModule, FormsModule, ConfirmDialogModule, primeNgModules],
+  imports: [CommonModule, DialogModule, DropdownModule, TableModule, ButtonModule, InputTextModule, FormsModule, ConfirmDialogModule, primeNgModules, LazyDropdownComponent],
   templateUrl: './service-master-form.component.html',
   styleUrl: './service-master-form.component.scss'
 })
@@ -28,6 +29,8 @@ export class ServiceMasterFormComponent implements OnInit {
   public isEditMode = false;
   viewOnly = false;
   subServiceNameOptions: any[] = [];
+  readonly subServiceNameEndpoint = environment.baseUrls.api + 'item/search-item';
+  readonly subServiceNamePayload = { filters: { goodsService: { codeValue: 'Services' } },select:{nameCode: true, id:true, description:true},sortBy: 'nameCode', sortOrder: 'asc' };
 
   constructor(private cdr: ChangeDetectorRef, private utilityService: UtilityService) {}
 
@@ -138,7 +141,7 @@ export class ServiceMasterFormComponent implements OnInit {
 
   ngOnInit(): void {
     // Detect viewOnly mode from navigation state
-    this.loadSubServiceOptions();
+    // this.loadSubServiceOptions();
     const nav = window.history.state;
     if (nav && nav.viewOnly) {
       this.viewOnly = true;
@@ -189,7 +192,7 @@ export class ServiceMasterFormComponent implements OnInit {
   }
 
   loadSubServiceOptions() {
-    const payload = { filters: { goodsService:{codeValue: 'Services'} }, sortBy: 'nameCode', sortOrder: 'asc' };
+    const payload = { filters: { goodsService:{codeValue: 'Services'} }, select:{nameCode: true, id:true, description:true}, sortBy: 'nameCode', sortOrder: 'asc' };
         this.http.post(`${environment.baseUrls.api}${this.endpoints.searchItems}`, payload).subscribe((res: any) => {
             const arr = res?.data?.data || [];
             this.subServiceNameOptions = arr.map((s: any) => ({
@@ -223,6 +226,38 @@ export class ServiceMasterFormComponent implements OnInit {
     }
     this.selectedServiceSubServices.push({ subServiceNameId: '', name:'', description: '', editing: true });
     this.editingSubService = this.selectedServiceSubServices[this.selectedServiceSubServices.length - 1];
+  }
+
+  onSubServiceNameOptionSelect(sub: any, option: any) {
+    const selectedId = option?.id;
+    // sub service cannot be same as parent service
+    if (this.model.serviceNameId === selectedId) {
+      this.utilityService.showWarn('Service and subservice cannot be the same.');
+      setTimeout(() => {
+        sub.subServiceNameId = '';
+        sub.name = '';
+        sub.description = '';
+        this.cdr.detectChanges();
+      }, 1);
+      return;
+    }
+    // Check for duplicate
+    const isDuplicate = this.selectedServiceSubServices.some(
+      (s: any) => s !== sub && s.subServiceNameId && s.subServiceNameId === selectedId
+    );
+    if (isDuplicate) {
+      this.utilityService.showWarn('Duplicate subservice not allowed.');
+      setTimeout(() => {
+        sub.subServiceNameId = '';
+        sub.name = '';
+        sub.description = '';
+        this.cdr.detectChanges();
+      }, 1);
+      return;
+    }
+    sub.name = option?.nameCode || '';
+    sub.description = option?.description || '';
+    this.cdr.detectChanges();
   }
 
   onSubServiceNameChange(sub: any) {
