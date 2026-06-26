@@ -13371,7 +13371,7 @@ export class MasterFieldConfigService {
                   endpoint: 'location/search-location',
                   optionLabel: 'nameCode',
                   optionValue: 'id',
-                  payload: { sortBy: 'nameCode', sortOrder: 'asc' }
+                  payload: { sortBy: 'nameCode', sortOrder: 'asc', select:{stateId:true, id:true, nameCode:true, branchName:true, branchCode:true} }
                 },
               },
               {
@@ -13418,7 +13418,7 @@ export class MasterFieldConfigService {
                   endpoint: 'vendor/search-vendor',
                   payload: {
                     sortBy: 'nameCode', sortOrder: 'asc',
-                    select: { id: true, nameCode: true, name: true, address1: true, status: { select: { codeValue: true } } },
+                    select: { id: true, nameCode: true, name: true, address1: true, stateId:true, status: { select: { codeValue: true } } },
                     filters: { 'status': { 'codeValue': 'Approved' } }
                   },
                   optionLabel: 'nameCode',
