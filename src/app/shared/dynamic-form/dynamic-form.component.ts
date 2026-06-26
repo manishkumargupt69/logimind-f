@@ -2224,7 +2224,8 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       this.form.enable();
       if (this.isSaveAndStay) {
         this.isSaveAndStay = false;
-        this.onReset();
+        // Reset is now triggered by the parent only on API success,
+        // so the form data is preserved when there is an error.
       }
     }, 1000);
   }
