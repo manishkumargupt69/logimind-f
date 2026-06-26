@@ -410,32 +410,30 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
    */
 
 
-  buildFilter(config: any, searchTerm: string ): Record<string, any> {
-    const filterValue = {
-      contains: searchTerm
-    };
+  buildNestedFilter(field: string, searchTerm: string, isArray = false): Record<string, any> {
+    const value = { contains: searchTerm };
 
-    const parts = config.field.split('.');
-
-    // Array relation
-    if (config.relationType === 'array') {
-      return {
-        [parts[0]]: {
-          some: parts
-            .slice(1)
-            .reduceRight(
-              (acc:any, key:any) => ({ [key]: acc }),
-              filterValue
-            )
-        }
-      };
+    // Normal field
+    if (!field.includes('.')) {
+      return { [field]: value };
     }
 
-    // Nested object relation
-    return parts.reduceRight(
-      (acc:any, key:any) => ({ [key]: acc }),
-      filterValue
-    );
+    const parts = field.split('.');
+
+    const nestedFilter = parts
+      .slice(isArray ? 1 : 0)
+      .reduceRight(
+        (acc, key) => ({ [key]: acc }),
+        value as Record<string, any>
+      );
+
+    return isArray
+      ? {
+          [parts[0]]: {
+            some: nestedFilter
+          }
+        }
+      : nestedFilter;
   }
 
   onDropdownTypeahead(event: any, field: any) {
@@ -511,7 +509,8 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
 
     // Only hit API if more than 1 character is typed
     if (field?.options?.type === 'dynamic' && field?.options?.endpoint) {
-      const filter = this.resolveNestedPath(field.options.searchKey ?? (field?.options?.optionLabel || this.resolveOptionLabel(field) || 'name'), { contains: searchTerm });
+      const filterKey = field?.options?.searchPayloadKey || field?.options?.optionLabel || this.resolveOptionLabel(field) || 'name';
+      const filter = this.buildNestedFilter(filterKey, searchTerm, field?.options?.isSearchPayloadkeyArray);
       const basePayload = field.options.payload || {};
       const mergedFilters = {
         ...(basePayload.filters || {}),
@@ -617,7 +616,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
           }
 
           if (field?.options?.searchPayloadKey && field?.options?.searchPayloadType){
-            let filter=this.buildFilter({field: field?.options?.searchPayloadKey, relationType: field?.options?.searchPayloadType},searchTerm);
+            let filter=this.buildNestedFilter(field?.options?.searchPayloadKey, searchTerm, field?.options?.isSearchPayloadkeyArray);
             payload.filters={...payload.filters,...filter};
           }else{
             payload.filters[filterKey] = { contains: searchTerm };
@@ -636,13 +635,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       }
     }
   }
-  resolveNestedPath(path: string, value: any) {
-    const keys = path.split(".");
-
-    return keys.reduceRight((acc, key) => {
-      return { [key]: acc };
-    }, value);
-  }
+  
 
   /**
    * Helper: Always return string property name for optionLabel/optionValue for PrimeNG
