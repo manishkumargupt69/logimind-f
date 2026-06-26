@@ -165,6 +165,7 @@ export interface JobSheetPayload {
   tyreSupervisorId?: string;
   addKmRun?: number;
   supervisorName?: string;
+  licenseValidTill?: string | Date | null;
 }
 
 export interface StepConfig {

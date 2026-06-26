@@ -1972,6 +1972,10 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     );
     if (!payload) return;
 
+    if (payload.licenseValidTill) {
+      payload.licenseValidTill = formatToISODate(payload.licenseValidTill) || payload.licenseValidTill;
+    }
+
     if (this.isEditMode && this.store.jobSheetId()) {
       const updatePayload = buildUpdatePayload(this.store.initialValue(), payload);
       if (!updatePayload.hasChanges) { onSuccess(); return; }
