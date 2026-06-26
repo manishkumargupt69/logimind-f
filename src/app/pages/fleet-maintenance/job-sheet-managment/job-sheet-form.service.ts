@@ -100,6 +100,11 @@ export class JobSheetFormService {
       limit: 1,
       sortBy: 'createdAt',
       sortOrder: 'desc',
+      select: {
+        id: true,
+        parameterName: true,
+        parameterValue: true
+      },
       filters: {
         parameterName: parameterName
       }
@@ -119,11 +124,31 @@ export class JobSheetFormService {
         attachments: true,
         type: { select: { codeValue: true } },
         driverComplaints: {
-          include: { workGroup: true, workItem: true },
+          include: {
+            workGroup: {
+              select: {
+                id: true,
+                "itemWorkSubGroup": {
+                  "select": { "id": true, "codeValue": true }
+                }
+              }
+            },
+            workItem: { "select": { "nameCode": true, id: true } }
+          },
           orderBy: { lineNo: "asc" },
         },
         preventiveMaintenances: {
-          include: { workGroup: true, workItem: true, scheduleDetail: true },
+          include: {
+            workGroup: {
+              select: {
+                id: true,
+                "itemWorkSubGroup": {
+                  "select": { "id": true, "codeValue": true }
+                }
+              }
+            }
+            , workItem: { "select": { "nameCode": true, id: true } }, scheduleDetail: true
+          },
           orderBy: { lineNo: "asc" },
         },
         materialRequirements: {

@@ -1829,14 +1829,19 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       parsedDate = new Date(dateStr);
     }
 
+    const workGroupId = complaint?.workGroupId || null;
+    const workGroupName = complaint?.workGroupName || complaint?.workGroup?.itemWorkSubGroup?.codeValue || complaint?.workGroup?.description || '';
+    const workItemId = complaint?.workItemId || complaint?.workItem?.id || null;
+    const workItemName = complaint?.workItemName || complaint?.workItem?.nameCode || complaint?.workItem?.itemName || '';
+
     const group = this.fb.group({
       id: [complaint?.id || null],
       lineNo: [complaint?.lineNo || (this.driverComplaints.length + 1)],
       complaintDate: [parsedDate, Validators.required],
-      workGroupId: [complaint?.workGroupId || null, Validators.required],
-      workGroupName: [complaint?.workGroupName || ''],
-      workItemId: [complaint?.workItemId || null],
-      workItemName: [complaint?.workItemName || ''],
+      workGroupId: [workGroupId, Validators.required],
+      workGroupName: [workGroupName],
+      workItemId: [workItemId],
+      workItemName: [workItemName],
       moveToWorkList: [complaint?.moveToWorkList ?? false],
       complaint: [complaint?.complaint || '', Validators.required],
       actionRemarks: [complaint?.actionRemarks || '']

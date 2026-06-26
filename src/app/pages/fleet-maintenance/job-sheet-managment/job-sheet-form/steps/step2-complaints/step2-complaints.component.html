@@ -8,70 +8,62 @@
   </div>
 
   <!-- Expandable Form Panel -->
-  <div *ngIf="showFormPanel" class="bg-gray-50 border border-gray-200 rounded-lg p-4 mb-4">
-    <h5 class="font-bold text-base mb-3 text-gray-800">
-      {{ editingComplaintIndex !== null ? t('buttons.editComplaint', 'Edit Complaint') : t('buttons.addComplaint', 'Add
-      Complaint') }}
-    </h5>
+  @if(showFormPanel) {
+  <div class="bg-gray-50 border border-gray-200 rounded-lg p-3 mb-3">
     <div [formGroup]="complaintForm">
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
-        <!-- Date -->
-        <div class="flex flex-col gap-1 p-fluid">
-          <label for="complaintDate" class="font-semibold text-sm">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-2 items-end">
+        <!-- Complaint -->
+        <div class="flex flex-col gap-1 p-fluid col-span-12 md:col-span-4 lg:col-span-3">
+          <label for="complaintText" class="font-semibold text-xs text-gray-700">
+            {{ t('label.complaint', 'Complaint') }} <span class="text-red-500">*</span>
+          </label>
+          <input pInputText id="complaintText" formControlName="complaint" class="w-full"
+            [placeholder]="t('placeholder.enterComplaint', 'Enter complaint details')" />
+          <div class="error-message text-red-500 text-xs mt-0.5"
+            *ngIf="complaintForm.get('complaint')?.invalid && complaintForm.get('complaint')?.touched">
+            {{ t('errorMessages.complaintRequired', 'Complaint is required') }}
+          </div>
+        </div>
+        <!-- Date (hidden) -->
+        <div class="flex-col gap-1 p-fluid hidden">
+          <label for="complaintDate" class="font-semibold text-xs text-gray-700">
             {{ t('label.date', 'Date') }} <span class="text-red-500">*</span>
           </label>
           <p-datepicker id="complaintDate" formControlName="complaintDate" dateFormat="dd-M-yy" appendTo="body"
             [showTime]="true" hourFormat="24" styleClass="w-full"></p-datepicker>
-          <div class="error-message text-red-500 text-xs mt-1"
-            *ngIf="complaintForm.get('complaintDate')?.invalid && complaintForm.get('complaintDate')?.touched">
-            {{ t('errorMessages.dateRequired', 'Date is required') }}
-          </div>
         </div>
 
         <!-- Work Group -->
-        <div class="flex flex-col gap-1 p-fluid">
-          <label for="workGroupId" class="font-semibold text-sm">
+        <div class="flex flex-col gap-1 p-fluid col-span-12 md:col-span-4 lg:col-span-2">
+          <label for="workGroupId" class="font-semibold text-xs text-gray-700">
             {{ t('label.workGroup', 'Work Group') }} <span class="text-red-500">*</span>
           </label>
           <app-lazy-dropdown id="workGroupId" formControlName="workGroupId" [endpoint]="workGroupEndpoint"
             [payload]="workGroupPayload" [responseTransform]="workGroupResponseTransform"
             [placeholder]="t('placeholder.selectGroup', 'Select Group')" [appendToBody]="true"
-            [labelField]="'itemWorkSubGroup.codeValue'"
+            [labelField]="'itemWorkSubGroup.codeValue'" [selectedOptionData]="selectedWorkGroupData"
             (optionSelect)="onLocalWorkGroupChange($event)"></app-lazy-dropdown>
-          <div class="error-message text-red-500 text-xs mt-1"
+          <div class="error-message text-red-500 text-xs mt-0.5"
             *ngIf="complaintForm.get('workGroupId')?.invalid && complaintForm.get('workGroupId')?.touched">
             {{ t('errorMessages.workGroupRequired', 'Work Group is required') }}
           </div>
         </div>
 
         <!-- Work Item -->
-        <div class="flex flex-col gap-1 p-fluid">
-          <label for="workItemId" class="font-semibold text-sm">
+        <div class="flex flex-col gap-1 p-fluid col-span-12 md:col-span-4 lg:col-span-2">
+          <label for="workItemId" class="font-semibold text-xs text-gray-700">
             {{ t('label.workItem', 'Work Item') }}
           </label>
           <app-lazy-dropdown id="workItemId" formControlName="workItemId" [endpoint]="workItemEndpoint"
             [payload]="workItemPayload" [responseTransform]="workItemResponseTransform"
             [placeholder]="t('placeholder.selectWorkItem', 'Select Item')" [appendToBody]="true"
-            [labelField]="'nameCode'" (optionSelect)="onLocalWorkItemChange($event)"
+            [labelField]="'nameCode'" [selectedOptionData]="selectedWorkItemData" (optionSelect)="onLocalWorkItemChange($event)"
             [disabled]="!complaintForm.get('workGroupId')?.value"></app-lazy-dropdown>
         </div>
 
-        <!-- Complaint -->
-        <div class="flex flex-col gap-1 p-fluid">
-          <label for="complaintText" class="font-semibold text-sm">
-            {{ t('label.complaint', 'Complaint') }} <span class="text-red-500">*</span>
-          </label>
-          <input pInputText id="complaintText" formControlName="complaint" class="w-full"
-            [placeholder]="t('placeholder.enterComplaint', 'Enter complaint details')" />
-          <div class="error-message text-red-500 text-xs mt-1"
-            *ngIf="complaintForm.get('complaint')?.invalid && complaintForm.get('complaint')?.touched">
-            {{ t('errorMessages.complaintRequired', 'Complaint is required') }}
-          </div>
-        </div>
-
         <!-- Action / Remarks -->
-        <div class="flex flex-col gap-1 p-fluid">
-          <label for="actionRemarks" class="font-semibold text-sm">
+        <div class="flex flex-col gap-1 p-fluid col-span-12 md:col-span-4 lg:col-span-2">
+          <label for="actionRemarks" class="font-semibold text-xs text-gray-700">
             {{ t('label.actionRemarks', 'Action / Remarks') }}
           </label>
           <input pInputText id="actionRemarks" formControlName="actionRemarks" class="w-full"
@@ -79,24 +71,28 @@
         </div>
 
         <!-- Move to Work List -->
-        <div class="flex items-center gap-2 mb-3.5">
+        <div class="flex items-center gap-2 mb-2 col-span-12 md:col-span-4 lg:col-span-1">
           <p-checkbox id="moveToWorkList" formControlName="moveToWorkList" [binary]="true"></p-checkbox>
-          <label for="moveToWorkList" class="font-semibold text-sm cursor-pointer mb-0">
+          <label for="moveToWorkList" class="font-semibold text-xs cursor-pointer mb-0 text-gray-700 whitespace-nowrap">
             {{ t('label.moveToWorkList', 'Move to Work List') }}
           </label>
         </div>
-      </div>
 
-      <div class="flex justify-end gap-2 mt-4">
-        <button pButton type="button" [label]="t('buttons.cancel', 'Cancel')"
-          class="p-button-outlined p-button-secondary p-button-sm" (click)="closeFormPanel()"></button>
-        <button pButton type="button"
-          [label]="editingComplaintIndex !== null ? t('buttons.update', 'Update') : t('buttons.add', 'Add')"
-          [disabled]="complaintForm.invalid" class="p-button p-button-primary p-button-sm"
-          (click)="saveComplaint()"></button>
+        <!-- Buttons -->
+        <div class="flex justify-end gap-1.5 col-span-12 md:col-span-4 lg:col-span-2 mb-0.5">
+          <button pButton type="button" [label]="t('buttons.cancel', 'Cancel')"
+            class="p-button-outlined p-button-secondary p-button-sm" (click)="closeFormPanel()"></button>
+          <button pButton type="button"
+            [label]="editingComplaintIndex !== null ? t('buttons.update', 'Update') : t('buttons.add', 'Add')"
+            [disabled]="complaintForm.invalid" class="p-button p-button-primary p-button-sm"
+            (click)="saveComplaint()"></button>
+        </div>
+
       </div>
     </div>
   </div>
+  }
+
 
   <!-- Summary Table -->
   <div class="compact-table-container">
