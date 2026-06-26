@@ -59,10 +59,13 @@ export class JobSheetFormStore {
   previousWorkMap = new Map<string, any>();
   preventiveScheduleDetails: any[] = [];
 
+  get currentKm(): number {
+    return Number(this.jobSheetForm?.get('basic_info.kmReading')?.value || 0) +
+      Number(this.jobSheetForm?.get('basic_info.addKmRun')?.value || 0);
+  }
+
   get kmRun(): number {
-    const currentKm = this.jobSheetForm?.get('basic_info.kmReading')?.value || 0;
-    const addKmRun = this.jobSheetForm?.get('basic_info.addKmRun')?.value || 0;
-    return Math.max(0, (currentKm + addKmRun) - this.lastKm);
+    return Math.max(0, this.currentKm - this.lastKm);
   }
 
   findScheduleDetail(workItemId: string): any | null {
@@ -92,62 +95,70 @@ export class JobSheetFormStore {
       lastJobDate = lastWork.currentDate || lastWork.createdAt || null;
     }
 
-    return this.calculateDueStatusWithValues(lastJobKmRun, lastJobDate, everyRunKm, periodDays);
-  }
+    const res = this.calculateDueStatusWithValues({
+      lastJobKmRun: lastJobKmRun ?? 0,
+      lastJobDate: lastJobDate || this.vehicleInfo?.registrationDate || null,
+      everyRunKm: everyRunKm ?? 0,
+      periodDays: periodDays ?? 0,
+      currentKm: this.currentKm
+    });
 
-  calculateDueStatusWithValues(
-    lastJobKmRun: number | null,
-    lastJobDate: string | null,
-    everyRunKm: number | null,
-    periodDays: number | null
-  ) {
-    const currentKmVal = Number(this.jobSheetForm?.get('basic_info.kmReading')?.value || 0) + 
-                         Number(this.jobSheetForm?.get('basic_info.addKmRun')?.value || 0);
-
-    let dueKm: number | null = null;
-    let overdueKm: number | null = null;
-    let kmDue = false;
-
-    if (everyRunKm && everyRunKm > 0) {
-      const lastKm = lastJobKmRun || 0;
-      const preventive_km = currentKmVal - lastKm;
-      dueKm = lastKm + everyRunKm;
-      overdueKm = Math.max(0, preventive_km - everyRunKm);
-      kmDue = preventive_km >= everyRunKm;
-    }
-
-    let daysDue = false;
-    let overdueDays: number | null = null;
-    let dueDate: string | null = null;
-
-    if (periodDays && periodDays > 0) {
-      const registrationDate = this.vehicleInfo?.registrationDate || null;
-      const referenceDate = lastJobDate ? new Date(lastJobDate) : (registrationDate ? new Date(registrationDate) : null);
-      if (referenceDate) {
-        const today = new Date();
-        const daysSinceLastMaint = Math.floor(
-          (today.getTime() - referenceDate.getTime()) / (1000 * 60 * 60 * 24)
-        );
-        daysDue = daysSinceLastMaint >= periodDays;
-        overdueDays = Math.max(0, daysSinceLastMaint - periodDays);
-        const dueDateObj = new Date(referenceDate);
-        dueDateObj.setDate(dueDateObj.getDate() + periodDays);
-        dueDate = dueDateObj.toISOString();
-      } else {
-        daysDue = true;
-      }
-    }
-
-    const isDue = kmDue || daysDue;
+    const overdueKmVal = res.overDueKm !== undefined ? res.overDueKm : null;
+    const overdueDaysVal = res.overDueDays !== undefined ? res.overDueDays : null;
+    const isDue = (overdueKmVal && overdueKmVal > 0) || (overdueDaysVal && overdueDaysVal > 0);
 
     return {
       lastJobKmRun,
       lastJobDate,
-      dueKm,
-      dueDate,
-      overdueKm,
-      overdueDays,
+      dueKm: lastJobKmRun && everyRunKm ? (lastJobKmRun + everyRunKm) : null,
+      dueDate: res.dueDate || null,
+      overdueKm: overdueKmVal,
+      overdueDays: overdueDaysVal,
       isDue
+    };
+  }
+
+  calculateDueStatusWithValues({
+    lastJobKmRun,
+    lastJobDate,
+    everyRunKm,
+    periodDays,
+    currentKm
+  }: {
+    lastJobKmRun: number | null;
+    lastJobDate: string | null;
+    periodDays: number | null;
+    everyRunKm: number | null;
+    currentKm?: number | null;
+  }) {
+    // KM Based
+    if (!Number.isNaN(Number(everyRunKm)) && Number(everyRunKm) > 0) {
+      const overDueKm =
+        (Number(currentKm) - Number(lastJobKmRun)) - Number(everyRunKm);
+      return {
+        overDueKm: Math.max(overDueKm, 0)
+      };
+    }
+
+    // Date Based
+    if (!lastJobDate || Number.isNaN(Number(periodDays)) || Number(periodDays) <= 0) {
+      return {
+        overDueDays: 0
+      };
+    }
+
+    const dueDate = new Date(lastJobDate);
+    dueDate.setDate(dueDate.getDate() + Number(periodDays));
+
+    const today = new Date();
+
+    const overDueDays = Math.floor(
+      (today.getTime() - dueDate.getTime()) / (1000 * 60 * 60 * 24)
+    );
+
+    return {
+      dueDate: dueDate.toISOString(),
+      overDueDays: Math.max(overDueDays, 0)
     };
   }
 
