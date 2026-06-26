@@ -148,6 +148,7 @@
           [showClear]="field.config?.editable === true" [disabled]="viewOnly || field.config?.editable === false"
           [readonly]="viewOnly || field.config?.editable === false"
           [loading]="field?.options?.type === 'dependent' && getFieldOptions(field?.name).length === 0"
+          panelStyleClass="df-select-panel"
           [ngClass]="getResponsiveColClass(field) + ' w-full'">
         </p-dropdown>
       </ng-container>
@@ -168,6 +169,7 @@
           (onFilter)="onDropdownTypeahead($event, field)" [showToggleAll]="true" [appendTo]="'body'"
           [disabled]="viewOnly || field.config?.editable === false"
           [readonly]="viewOnly || field.config?.editable === false"
+          panelStyleClass="df-select-panel"
           [ngClass]="getResponsiveColClass(field) + ' w-full '" />
       </ng-container>
       <ng-template #multiSelectViewOnly>
@@ -319,6 +321,7 @@
                           (onFilter)="onDropdownTypeahead($event, addTabularFieldName(column, field.name))"
                           [appendTo]="'body'" [disabled]="viewOnly || column.config?.editable === false"
                           [readonly]="viewOnly || column.config?.editable === false"
+                          panelStyleClass="df-select-panel"
                           [ngClass]="getResponsiveColClass(column)"></p-dropdown>
                       </ng-container>
 
@@ -331,6 +334,7 @@
                           [placeholder]="translateSelectColumnPlaceholder(column)" [display]="'chip'" [filter]="true"
                           (onFilter)="onDropdownTypeahead($event, addTabularFieldName(column, field.name))"
                           [showToggleAll]="true" [appendTo]="'body'" [disabled]="column.config?.editable === false"
+                          panelStyleClass="df-select-panel"
                           [ngClass]="getResponsiveColClass(column)"></p-multiSelect>
                       </ng-container>
 
