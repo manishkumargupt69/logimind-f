@@ -991,6 +991,11 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     if (this.master === 'api') {
       this.setupApiFullUrlAutoFill();
     }
+    if (this.master === 'product-model') {
+      this.form.get('noOfTyresWithoutStephne')?.valueChanges.subscribe(() => this.computeTotalTyres());
+      this.form.get('noOfStephne')?.valueChanges.subscribe(() => this.computeTotalTyres());
+      this.computeTotalTyres();
+    }
     setTimeout(() => this.setupShipPointNameAutoFill(), 0);
     this.setupFullNameAutoFill();
     setTimeout(() => this.setupgstDetailTabularFormGSTAutoFill(), 500);
@@ -2796,6 +2801,17 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
               this.fieldOptions[field.name] = options;
               this.initialFieldOptions[field.name] = options;
 
+              if (field.options?.autoSelectFirst && options.length > 0) {
+                const valueKey = field.options?.optionValue || 'id';
+                const firstValue = options[0]?.[valueKey];
+                if (firstValue) {
+                  const control = this.form.get(field.name);
+                  if (control && !control.value) {
+                    control.setValue(firstValue, { emitEvent: true });
+                  }
+                }
+              }
+
               // For multiselect fields, restore the initial value after options are loaded
               if (field.config?.type === 'multi-select' && this.initialValue[field.name]) {
                 const initialValue = this.initialValue[field.name];
@@ -3264,6 +3280,16 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
                 control?.setValue(valueToSet, { emitEvent: false });
               } else {
                 control?.setValue('', { emitEvent: false });
+              }
+            }
+          }
+          if (field.options?.autoSelectFirst && options.length > 0 && !fieldName) {
+            const valueKey = field.options?.optionValue || 'id';
+            const firstValue = options[0]?.[valueKey];
+            if (firstValue) {
+              const control = this.form.get(field.name);
+              if (control && !control.value) {
+                control.setValue(firstValue, { emitEvent: false });
               }
             }
           }
@@ -5813,6 +5839,12 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
 
     // Initial update
     updateFullUrl();
+  }
+
+  computeTotalTyres() {
+    const withoutStephne = parseFloat(this.form.get('noOfTyresWithoutStephne')?.value) || 0;
+    const stephne = parseFloat(this.form.get('noOfStephne')?.value) || 0;
+    this.form.get('totalTyres')?.setValue(withoutStephne + stephne, { emitEvent: false });
   }
 
 }

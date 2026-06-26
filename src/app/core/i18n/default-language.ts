@@ -624,6 +624,10 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
     },
     "label": {
         "associatedBranch": "Associated Branch",
+        "noOfTyresWithoutStephne": "No Of Tyres Without Stepney",
+        "productName": "Product Name",
+        "nsd": "NSD",
+        "assetCodePrefix": "Asset Code Prefix",
         "vehicleDailyKilometer": "Vehicle Daily Kilometer",
         "vehicleStatusLog": "Vehicle Status Log",
         "teamPassword": "Team Password",
