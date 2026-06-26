@@ -10748,8 +10748,15 @@ export class MasterFieldConfigService {
                   payload: {
                     sortBy: 'modelName',
                     sortOrder: 'asc',
-                    select: { emissionStandardId: true, capacityTon: true, tareWeightTon: true, grossWeightTon: true, modelName: true, id: true, makeId: true, noOfTyres: true }
+                    select: { emissionStandardId: true, capacityTon: true, tareWeightTon: true, grossWeightTon: true, modelName: true, id: true, makeId: true, noOfTyres: true, noOfStephne:true }
                   },
+                  responseTransform: (response: any) => {
+                    const data = response?.data?.data || [];
+                    data.forEach((item: any) => {
+                      item.noOfTyres = (item.noOfTyres || 0) + (item.noOfStephne || 0);
+                    });
+                    return data;
+                  }
                 },
                 placeholder: 'Select a model number'
               },
