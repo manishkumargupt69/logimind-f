@@ -4100,9 +4100,11 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
           // For dependent fields, trigger loading of options using parent value
           if (field.options?.type === 'dependent') {
             const parentField = field?.options?.parentField;
-            const parentValue = this.form?.get(parentField)?.value;
-            if (parentValue) {
-              this.loadDependentOptions(field, parentValue, this.form.get(field.name)?.value, field.name);
+            if (parentField && typeof parentField === 'string') {
+              const parentValue = this.form?.get(parentField)?.value;
+              if (parentValue) {
+                this.loadDependentOptions(field, parentValue, this.form.get(field.name)?.value, field.name);
+              }
             }
           }
           // For multi-selects, patch value after options are loaded
