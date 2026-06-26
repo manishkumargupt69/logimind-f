@@ -38,6 +38,7 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
   @Input() showClear: boolean = true;
 
   @ViewChild('triggerRef') triggerRef!: ElementRef;
+  @ViewChild('searchInput') searchInput!: ElementRef;
 
   @ViewChild('panelRef') set panelRef(element: ElementRef | undefined) {
     if (element && this.appendToBody) {
@@ -266,6 +267,7 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
       if (!this.options.length) {
         this.resetAndLoad('');
       }
+      setTimeout(() => this.searchInput?.nativeElement?.focus(), 0);
     } else {
       this.cleanupTeleport();
     }
