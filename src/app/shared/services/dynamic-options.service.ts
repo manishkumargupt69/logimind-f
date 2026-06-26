@@ -29,13 +29,16 @@ export class DynamicOptionsService {
     if (data?.field?.name && data?.rowData[data.field.name] && !responseTransformFn) {
       const key = fieldOptions.optionValue;
       const value = data.rowData[data.field.name];
-      fieldOptions.payload = {
-        ...fieldOptions.payload,
-        filters: {
-          [key]: Array.isArray(value) ? { in: value } : value,
-          ...fieldOptions.payload?.filters
-        }
-      };
+      if(value && Array.isArray(value) && value.length > 0 || value && !Array.isArray(value)) {
+        fieldOptions.payload = {
+              ...fieldOptions.payload,
+              filters: {
+                [key]: Array.isArray(value) ? { in: value } : value,
+                ...fieldOptions.payload?.filters
+              }
+            };
+      }
+      
     }
 
     // Handle static options
