@@ -72,7 +72,8 @@
           class="p-button-outlined p-button-secondary p-button-sm" (click)="closePmDialog.emit()"></button>
         <button pButton type="button"
           [label]="editingPmIndex !== null ? t('buttons.update', 'Update') : t('buttons.add', 'Add')"
-          [disabled]="pmForm.invalid" class="p-button p-button-primary p-button-sm" (click)="savePmDialog.emit()"></button>
+          [disabled]="pmForm.invalid" class="p-button p-button-primary p-button-sm"
+          (click)="savePmDialog.emit()"></button>
       </div>
     </div>
   </div>
@@ -113,24 +114,22 @@
           </td>
 
           <td class="p-fluid">
-            <div class="flex justify-between items-center gap-2">
-              <span class="text-sm">
-                {{ ctrl.get('workItemName')?.value || '—' }}
-              </span>
-              <button *ngIf="ctrl.get('workItemId')?.value" pButton type="button" icon="pi pi-history"
-                class="p-button-rounded p-button-text p-button-sm p-0 w-8 h-8 flex-shrink-0" [tooltipPosition]="'top'"
-                [pTooltip]="t('tooltips.viewLastWork', 'View Last work')"
-                (click)="openWorkItemHistory(ctrl.get('workItemId')?.value, ctrl.get('workItemName')?.value, ctrl.get('everyRunKm')?.value)"></button>
-            </div>
+            <span class="text-sm">
+              {{ ctrl.get('workItemName')?.value || '—' }}
+            </span>
           </td>
 
-          <td class="text-center text-sm" [class.text-orange-600]="ctrl.get('overdueKm')?.value > 0">
+          <td class="text-center text-sm" [class.text-red-600]="ctrl.get('overdueKm')?.value > 0"
+            [class.font-bold]="ctrl.get('overdueKm')?.value > 0">
             {{ ctrl.get('overdueKm')?.value > 0 ? (ctrl.get('overdueKm')?.value | number) : '—' }}
           </td>
 
-          <td class="text-center text-sm" [class.text-red-600]="ctrl.get('overdueDays')?.value > 0">
+          <td class="text-center text-sm" [class.text-red-600]="ctrl.get('overdueDays')?.value > 0"
+            [class.font-bold]="ctrl.get('overdueDays')?.value > 0">
             {{ ctrl.get('overdueDays')?.value > 0 ? ctrl.get('overdueDays')?.value : '—' }}
           </td>
+
+
 
           <td class="text-center">
             <p-tag *ngIf="ctrl.get('mandatory')?.value" severity="danger" [value]="t('label.mandatory', 'Mandatory')"
@@ -179,7 +178,7 @@
 
       <ng-template pTemplate="emptymessage">
         <tr>
-          <td [attr.colspan]="isReadOnly ? 9 : 10" class="text-center p-6">
+          <td [attr.colspan]="isReadOnly ? 10 : 11" class="text-center p-6">
             <div class="flex flex-col items-center gap-2">
               <i class="pi pi-shield text-3xl text-gray-300"></i>
               <span class="text-gray-500 text-sm">{{ t('label.noPreventiveSchedule', 'No preventive
@@ -268,116 +267,4 @@
     </ng-template>
   </p-dialog>
 
-  <!-- Work Item History Dialog Modal -->
-  <p-dialog [(visible)]="showHistoryDialog" [modal]="true" [draggable]="false" [resizable]="false"
-    [style]="{ width: '550px', 'max-width': '95vw' }"
-    [header]="t('dialogs.workItemHistory', 'Work Item History') + (historyWorkItemName ? ' — ' + historyWorkItemName : '')"
-    appendTo=".layout-container">
-
-    <div class="flex flex-col gap-4">
-      <!-- Loaded content -->
-      <div>
-        <!-- If no history found -->
-        <div *ngIf="historyList.length === 0" class="text-center p-6 text-gray-500 text-sm">
-          <div class="flex flex-col items-center gap-2">
-            <i class="pi pi-history text-3xl text-gray-300"></i>
-            <span>{{ t('label.noHistoryFound', 'No work item history found.') }}</span>
-          </div>
-        </div>
-
-        <!-- History item card / layout (we only show the last item since limit is 1) -->
-        <div *ngIf="historyList.length > 0"
-          class="flex flex-col gap-4 bg-gray-50 p-4 border border-gray-200 rounded-lg">
-          <h5 class="font-bold text-sm text-gray-700 m-0 border-b border-gray-200 pb-2">
-            {{ t('label.lastJobDetails', 'Last Closed Job Details') }}
-          </h5>
-
-          <div class="grid grid-cols-2 gap-4">
-            <!-- Job Sheet Number -->
-            <div class="flex flex-col">
-              <span class="text-xs font-semibold text-gray-500">{{ t('label.jobSheetNo', 'Job Sheet No') }}</span>
-              <span class="text-sm font-medium text-gray-800">
-                {{ historyList[0]?.jobSheet?.jobSheetNumber || historyList[0]?.jobSheetId || '—' }}
-              </span>
-            </div>
-
-            <!-- Job Date -->
-            <div class="flex flex-col">
-              <span class="text-xs font-semibold text-gray-500">{{ t('label.lastJobDate', 'Last Job Date') }}</span>
-              <span class="text-sm font-medium text-gray-800">
-                {{ (historyList[0]?.currentDate || historyList[0]?.createdAt) ? (historyList[0]?.currentDate ||
-                historyList[0]?.createdAt | date: 'dd-MMM-yyyy HH:mm') : '—' }}
-              </span>
-            </div>
-
-            <!-- Last Maint KM -->
-            <div class="flex flex-col">
-              <span class="text-xs font-semibold text-gray-500">{{ t('label.lastMaintKm', 'Last Maint KM') }}</span>
-              <span class="text-sm font-medium text-gray-800">
-                {{ historyList[0]?.kmReading !== null ? (historyList[0]?.kmReading | number) : '—' }}
-              </span>
-            </div>
-
-            <!-- Current KM -->
-            <div class="flex flex-col">
-              <span class="text-xs font-semibold text-gray-500">{{ t('label.currentKm', 'Current KM') }}</span>
-              <span class="text-sm font-medium text-gray-800">
-                {{ currentKm !== null ? (currentKm | number) : '—' }}
-              </span>
-            </div>
-
-            <!-- KM Run Since Last -->
-            <div class="flex flex-col">
-              <span class="text-xs font-semibold text-gray-500">{{ t('label.runSinceLast', 'KM Run Since Last')
-                }}</span>
-              <span class="text-sm font-medium text-gray-800 font-bold">
-                {{ (historyList[0]?.kmReading !== null && currentKm !== null) ? ((currentKm - historyList[0]?.kmReading)
-                | number) : '—' }}
-              </span>
-            </div>
-
-            <!-- Every Run KM -->
-            <div class="flex flex-col">
-              <span class="text-xs font-semibold text-gray-500">{{ t('label.everyRunKm', 'Every Run KM') }}</span>
-              <span class="text-sm font-medium text-gray-800">
-                {{ historyEveryRunKm !== null ? (historyEveryRunKm | number) : '—' }}
-              </span>
-            </div>
-
-            <!-- Status -->
-            <div class="flex flex-col col-span-2 border-t border-gray-200 pt-3">
-              <span class="text-xs font-semibold text-gray-500 mb-1">{{ t('label.status', 'Status') }}</span>
-              <div class="flex items-center gap-2">
-                <ng-container *ngIf="historyList[0]?.kmReading !== null && currentKm !== null && historyEveryRunKm">
-                  <!-- OK Status -->
-                  <p-tag *ngIf="(currentKm - historyList[0]?.kmReading) <= historyEveryRunKm" severity="success"
-                    [value]="t('label.ok', 'OK')" styleClass="text-sm font-semibold px-2 py-1"></p-tag>
-
-                  <!-- Overdue Status -->
-                  <div *ngIf="(currentKm - historyList[0]?.kmReading) > historyEveryRunKm"
-                    class="flex items-center gap-2">
-                    <p-tag severity="danger" [value]="t('label.kmOverdue', 'KM Overdue')"
-                      styleClass="text-sm font-semibold px-2 py-1"></p-tag>
-                    <span class="text-sm text-red-600 font-bold">
-                      ({{ ((currentKm - historyList[0]?.kmReading) - historyEveryRunKm) | number }} KM Overdue)
-                    </span>
-                  </div>
-                </ng-container>
-
-                <span *ngIf="!(historyList[0]?.kmReading !== null && currentKm !== null && historyEveryRunKm)"
-                  class="text-sm text-gray-400">—</span>
-              </div>
-            </div>
-
-          </div>
-        </div>
-
-      </div>
-    </div>
-
-    <ng-template pTemplate="footer">
-      <button pButton type="button" [label]="t('buttons.close', 'Close')" icon="pi pi-times"
-        class="p-button-secondary p-button-outlined p-button-sm" (click)="showHistoryDialog = false"></button>
-    </ng-template>
-  </p-dialog>
 </div>

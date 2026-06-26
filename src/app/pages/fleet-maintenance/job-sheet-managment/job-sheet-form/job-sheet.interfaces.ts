@@ -136,6 +136,7 @@ export interface PreventiveMaintenanceItem {
   everyRunKm?: number;
   periodDays?: number;
   mandatory?: boolean;
+  lastJobSheetNumber?: string | null;
 }
 
 export interface JobSheetPayload {

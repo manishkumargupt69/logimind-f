@@ -413,7 +413,8 @@ export class JobSheetFormService {
   /**
    * Fetch previous work done (workItem entries) for a specific vehicle and work item.
    */
-  getPreviousWorkDone(workItemId: string, vehicleNumber: string, limit = 1): Observable<any> {
+  getPreviousWorkDone(workItemId: string | string[], vehicleNumber: string, limit = 1): Observable<any> {
+    const workItemFilter = Array.isArray(workItemId) ? { in: workItemId } : workItemId;
     return this.apiClient.post<any>(JOB_SHEET_DETAIL_ENDPOINTS.GET_ALL, {
       page: 1,
       limit: limit,
@@ -438,10 +439,11 @@ export class JobSheetFormService {
       },
       filters: {
         vehicleNumber: vehicleNumber,
-        workItemId: workItemId
+        workItemId: workItemFilter
       }
     });
   }
+
 
 
 
