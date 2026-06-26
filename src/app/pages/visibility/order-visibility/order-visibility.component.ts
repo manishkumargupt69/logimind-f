@@ -119,6 +119,79 @@ interface TimelineEvent {
     timeStamp: string | null;
 }
 
+// ── Booking Milestone types ─────────────────────────────────────────────────
+type MilestoneStatus = 'completed' | 'in-progress' | 'pending';
+
+interface BookingAction {
+    actionName: string;
+    status: string;
+    completedAt: string | null;
+    completedBy?: string;
+}
+
+interface BookingActivity {
+    activityName: string;
+    status: string;
+    startedAt: string | null;
+    completedAt: string | null;
+    actions: BookingAction[];
+}
+
+interface HubInfo {
+    hubName: string;
+    location: string;
+    arrivalTime: string | null;
+    departureTime: string | null;
+    status: string;
+}
+
+interface DeliveryStage {
+    label: string;
+    time: string | null;
+    status: string;
+}
+
+interface TripDetail {
+    tripNumber: string;
+    cns: string[];
+    status: string;
+    // Pickup
+    vehicle?: string;
+    driver?: string;
+    pickupDateTime?: string | null;
+    // Line Haul
+    hubs?: HubInfo[];
+    // Delivery
+    deliveryStages?: DeliveryStage[];
+}
+
+interface BookingJob {
+    jobName: string;
+    jobType: 'transport' | 'non-transport';
+    transportType?: 'pickup' | 'linehaul' | 'delivery';
+    status: string;
+    startedAt: string | null;
+    completedAt: string | null;
+    activities?: BookingActivity[];
+    trips?: TripDetail[];
+}
+
+interface CnAssignment {
+    cnNumber: string;
+    status: string;
+    assignedAt: string | null;
+}
+
+interface OrderMilestone {
+    key: string;
+    label: string;
+    milestoneStatus: MilestoneStatus;
+    timeStamp: string | null;
+    type: 'order-created' | 'order-confirmed' | 'cn-assigned' | 'job';
+    jobData?: BookingJob;
+    cnAssignments?: CnAssignment[];
+}
+
 @Component({
     selector: 'app-order-visibility',
     standalone: true,
@@ -145,6 +218,14 @@ export class OrderVisibilityComponent {
 
     rawPayload: any = null;
     activityTimelineRaw: any[] = [];
+
+    // Booking milestone timeline (new)
+    orderMilestones: OrderMilestone[] = [];
+    expandedMilestoneKey: string | null = null;
+
+    get expandedMilestone(): OrderMilestone | null {
+        return this.orderMilestones.find((m) => m.key === this.expandedMilestoneKey) ?? null;
+    }
 
     get activeCnCard(): CnDetailView | null {
         return this.cnCards[this.activeCnIndex] || null;
@@ -348,6 +429,8 @@ export class OrderVisibilityComponent {
         this.activeCnIndex = 0;
         this.rawPayload = null;
         this.activityTimelineRaw = [];
+        this.orderMilestones = [];
+        this.expandedMilestoneKey = null;
     }
 
     private getEmptyBookingInfo(): BookingBasicInfoCard {
@@ -426,6 +509,10 @@ export class OrderVisibilityComponent {
         }));
 
         this.activeCnIndex = 0;
+
+        // Build new booking milestone timeline
+        this.orderMilestones = this.buildOrderMilestones(payload);
+        this.expandedMilestoneKey = null;
     }
 
     private buildBookingMilestones(events: Array<{ status: string; timeStamp: string | null }>): BookingMilestoneItem[] {
@@ -778,5 +865,97 @@ export class OrderVisibilityComponent {
             return 'Started';
         }
         return trip.status || 'Pending';
+    }
+
+    // ── New Booking Milestone Methods ────────────────────────────────────────
+
+    onMilestoneNodeClick(m: OrderMilestone): void {
+        if (m.type === 'order-created' || m.type === 'order-confirmed') return;
+        this.expandedMilestoneKey = this.expandedMilestoneKey === m.key ? null : m.key;
+    }
+
+    getMilestoneIconClass(m: OrderMilestone): string {
+        if (m.milestoneStatus === 'completed') return 'mtl-icon-completed';
+        if (m.milestoneStatus === 'in-progress') return 'mtl-icon-inprogress';
+        return 'mtl-icon-pending';
+    }
+
+    private buildOrderMilestones(payload: any): OrderMilestone[] {
+        const milestones: OrderMilestone[] = [];
+
+        // 1. Order Created — always completed when booking exists
+        milestones.push({
+            key: 'order-created',
+            label: 'Order Created',
+            milestoneStatus: 'completed',
+            timeStamp: payload.bookingCreatedAt || payload.orderDetails?.bookedOn || null,
+            type: 'order-created'
+        });
+
+        // 2. Order Confirmed
+        const confirmedAt = payload.confirmedAt || null;
+        const statusLower = String(payload.bookingStatus || '').toLowerCase();
+        const isConfirmed = !!confirmedAt || ['confirmed', 'in transit', 'delivered', 'completed'].some((s) => statusLower.includes(s));
+        milestones.push({
+            key: 'order-confirmed',
+            label: 'Order Confirmed',
+            milestoneStatus: isConfirmed ? 'completed' : 'pending',
+            timeStamp: confirmedAt,
+            type: 'order-confirmed'
+        });
+
+        // 3. CN Assigned — expandable, shows all assigned CNs
+        const cnAssignments: CnAssignment[] = (payload.cnAssignments || []).map((cn: any) => ({
+            cnNumber: this.getDisplayValue(cn.cnNumber || cn.cnNo),
+            status: this.getDisplayValue(cn.status),
+            assignedAt: cn.assignedAt || cn.createdAt || null
+        }));
+        const firstCnTime = cnAssignments.length ? cnAssignments[0].assignedAt : null;
+        milestones.push({
+            key: 'cn-assigned',
+            label: 'CN Assigned',
+            milestoneStatus: cnAssignments.length > 0 ? 'completed' : 'pending',
+            timeStamp: firstCnTime,
+            type: 'cn-assigned',
+            cnAssignments
+        });
+
+        // 4. Dynamic job milestones from bookingJobs array
+        const jobs: BookingJob[] = payload.bookingJobs || [];
+        jobs.forEach((job, idx) => {
+            const ms = this.calcJobMilestoneStatus(job);
+            const ts = ms === 'completed' ? (job.completedAt || job.startedAt) : ms === 'in-progress' ? job.startedAt : null;
+            milestones.push({
+                key: `job-${idx}-${job.jobName.replace(/\s+/g, '-')}`,
+                label: job.jobName,
+                milestoneStatus: ms,
+                timeStamp: ts,
+                type: 'job',
+                jobData: job
+            });
+        });
+
+        return milestones;
+    }
+
+    private calcJobMilestoneStatus(job: BookingJob): MilestoneStatus {
+        const s = String(job.status || '').toLowerCase();
+        if (s === 'completed') return 'completed';
+        if (s === 'in progress' || s === 'inprogress' || s === 'started') return 'in-progress';
+        // Derive from activities if available
+        const acts = job.activities || [];
+        if (acts.length) {
+            const allDone = acts.every((a) => String(a.status).toLowerCase() === 'completed');
+            if (allDone) return 'completed';
+            const anyStarted = acts.some((a) => !!a.startedAt || String(a.status).toLowerCase() !== 'pending');
+            if (anyStarted) return 'in-progress';
+        }
+        return 'pending';
+    }
+
+    isConnectorDone(index: number): boolean {
+        if (index <= 0) return false;
+        const prev = this.orderMilestones[index - 1];
+        return prev?.milestoneStatus === 'completed';
     }
 }

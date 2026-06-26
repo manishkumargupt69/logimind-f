@@ -3,6 +3,7 @@ import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChange
 import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { NavigationDataService } from '@/shared/services/navigation-data.service';
+import { ListStateService } from '@/shared/services/list-state.service';
 import { ActionToolbarComponent } from './action-toolbar.component';
 import { GlobalSearchComponent } from './global-search.component';
 import { PaginationComponent } from './pagination/pagination.component';
@@ -12,9 +13,8 @@ import type { GridApi, ColDef, ColumnState } from 'ag-grid-community';
 import { CommonModule, NgIf } from '@angular/common';
 import { ExportButtonsComponent } from './export-button.component';
 import { ColumnSettingsComponent, ColumnSetting } from './ColumnSetting.component';
-import { GeoServiceService } from '@/pages/master/geo-location/geo-service.service';
-import { ColumnSettingDto } from '@/pages/master/geo-location/geo-service.service';
-import { TableSettingDto } from '@/pages/master/geo-location/geo-service.service';
+import { ColumnSettingDto } from '@/pages/master/config/config.service';
+import { TableSettingDto } from '@/pages/master/config/config.service';
 import { IndexedDbStoreService } from '@/core/i18n/indexeddb-store.service';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
@@ -25,6 +25,7 @@ import { ModuleRegistry } from 'ag-grid-community';
 import { Observable } from 'rxjs';
 import { DialogModule } from 'primeng/dialog';
 import { primeNgModules } from "@/importPrimeNg";
+import { ConfigService } from '@/pages/master/config/config.service';
 ModuleRegistry.registerModules([]);
 
 @Component({
@@ -55,7 +56,7 @@ export class HtmlTooltipComponent {
     NgIf,
     DialogModule,
     primeNgModules
-],
+  ],
   template: `
 <div class="master-list-shell">
   <!-- Toolbar -->
@@ -108,32 +109,32 @@ export class HtmlTooltipComponent {
 
       [button1Show]="(tableKey === 'BR-EXECUTION-PLAN'||tableKey==='ON-HAND-INVENTORY' || tableKey === 'CONSIGNMENT-NOTE' || tableKey==='QUESTIONARY-CONFIG'||tableKey === 'TRIP'||tableKey === 'PROCESS'||tableKey === 'VEHICLE_EVENT' || tableKey === 'TRIP' || tableKey === 'API-MODULE' || tableKey === 'FIXED-ASSET'
       ||tableKey === 'CLIENT' || tableKey === 'UOM' || tableKey === 'AUTO-MAIL' || tableKey === 'BULK-UPLOAD' || tableKey === 'TRIP-ADVANCE-MASTER' || tableKey === 'ITEM_GROUP' || tableKey === 'MATERIAL-AGAINST-JS' || tableKey === 'MATERIAL-AGAINST-JS-PENDING'
-      ||tableKey === 'EMPTY-TRIP' ||tableKey === 'SUPPORT-TICKET'||tableKey === 'BIDDING_LIST'|| tableKey === 'USER' || tableKey === 'STATUS'||tableKey === 'QUICK-CODE'||tableKey === 'ACCESS-MANAGEMENT'||tableKey === 'VENDOR'||tableKey === 'CITY'|| tableKey === 'MODULE' || tableKey === 'POSTAL-CODE' || tableKey === 'SUBURB' || tableKey === 'ITEM-WORK-GROUP' || tableKey === 'TRIP-ADVANCE-DISBURSE')  && button1Show"
+      ||tableKey === 'EMPTY-TRIP' ||tableKey === 'SUPPORT-TICKET'||tableKey === 'BIDDING_LIST'|| tableKey === 'USER' || tableKey === 'STATUS'||tableKey === 'QUICK-CODE'||tableKey === 'ACCESS-MANAGEMENT'||tableKey === 'VENDOR'||tableKey === 'CITY'|| tableKey === 'MODULE' || tableKey === 'POSTAL-CODE' || tableKey === 'SUBURB' || tableKey === 'ITEM-WORK-GROUP' || tableKey === 'TRIP-ADVANCE-DISBURSE' || tableKey === 'MECHANIC-WORK')  && button1Show"
       [button1Label]="button1Label"
       [button1Icon]="button1Icon"
       [button1Tooltip]="button1Tooltip"
       [button1Enable]="button1Enable"
       (button1Function)="button1Function.emit(selectedRow)"
 
-      [button2Show]="(tableKey === 'BR-EXECUTION-PLAN'|| tableKey==='QUESTIONARY-CONFIG'|| tableKey === 'EMPTY-TRIP' || tableKey === 'CLIENT' ||tableKey==='ON-HAND-INVENTORY' || tableKey === 'TRIP'||tableKey === 'SUPPORT-TICKET' || tableKey === 'API-MODULE' || tableKey === 'USER' || tableKey === 'TRIP-ADVANCE-DISBURSE')  && button2Show"
+      [button2Show]="(tableKey === 'BR-EXECUTION-PLAN'|| tableKey==='QUESTIONARY-CONFIG'|| tableKey === 'EMPTY-TRIP' || tableKey === 'CLIENT' ||tableKey==='ON-HAND-INVENTORY' || tableKey === 'TRIP'||tableKey === 'SUPPORT-TICKET' || tableKey === 'API-MODULE' || tableKey === 'USER' || tableKey === 'TRIP-ADVANCE-DISBURSE' || tableKey === 'MECHANIC-WORK')  && button2Show"
       [button2Label]="button2Label"
       [button2Icon]="button2Icon"
       [button2Tooltip]="button2Tooltip"
-      [button2Enable]="!!selectedRow"
+      [button2Enable]="button2Enable"
       (button2Function)="button2Function.emit(selectedRow)"
 
-      [button3Show]="(tableKey === 'TRIP'  || tableKey==='QUESTIONARY-CONFIG'|| tableKey === 'API-MODULE' || tableKey === 'SUPPORT-TICKET' || tableKey === 'CLIENT' || tableKey === 'TRIP-ADVANCE-DISBURSE')  && button3Show"
+      [button3Show]="(tableKey === 'TRIP'  || tableKey==='QUESTIONARY-CONFIG'|| tableKey === 'API-MODULE' || tableKey === 'SUPPORT-TICKET' || tableKey === 'CLIENT' || tableKey === 'TRIP-ADVANCE-DISBURSE' || tableKey === 'MECHANIC-WORK')  && button3Show"
       [button3Label]="button3Label"
       [button3Icon]="button3Icon"
       [button3Tooltip]="button3Tooltip"
-      [button3Enable]="button3Enable||!!selectedRow"
+      [button3Enable]="button3Enable"
       (button3Function)="button3Function.emit(selectedRow)"
 
-      [button4Show]="(tableKey === 'SUPPORT-TICKET' || tableKey === 'TRIP' || tableKey === 'TRIP-ADVANCE-DISBURSE') && button4Show"
+      [button4Show]="(tableKey === 'SUPPORT-TICKET' || tableKey === 'TRIP' || tableKey === 'TRIP-ADVANCE-DISBURSE' || tableKey === 'MECHANIC-WORK') && button4Show"
       [button4Label]="button4Label"
       [button4Icon]="button4Icon"
       [button4Tooltip]="button4Tooltip"
-      [button4Enable]="button4Enable||!!selectedRow"
+      [button4Enable]="button4Enable"
       (button4Function)="button4Function.emit(selectedRow)"
 
       [button5Show]="(tableKey === 'TRIP' || tableKey === 'TRIP-ADVANCE-DISBURSE') && button5Show"
@@ -201,7 +202,7 @@ export class HtmlTooltipComponent {
     ></app-action-toolbar>
 
 
-    <app-global-search class="master-list-search" *ngIf="showGlobalSearch" (search)="onSearch($event)"></app-global-search>
+    <app-global-search class="master-list-search" *ngIf="showGlobalSearch" [searchStringValue]="searchString" (search)="onSearch($event)"></app-global-search>
     <div
       class="master-list-sort-hint"
       aria-label="Sort mode toggle">
@@ -287,8 +288,8 @@ export class HtmlTooltipComponent {
     <app-export-buttons
       *ngIf="showExportButtons"
       [exportFn]="exportFn"
-      [sortBy]="sortModel?.colId"
-      [sortOrder]="sortModel?.sort"
+      [sortBy]="sortModel?.[0]?.colId || ''"
+      [sortOrder]="sortModel?.[0]?.sort || ''"
       [filters]="parseFilterModel(lastFilterModel)"
       [search]="searchString"
       [totalItems]="totalItems"
@@ -673,7 +674,16 @@ export class MasterListComponent implements OnInit, OnChanges {
   @Output() button1Function = new EventEmitter<void>();
 
   // --- button2 ---
-  @Input() button2Enable: boolean = false;
+  private _button2Enable: boolean | null | undefined = undefined;
+  @Input()
+  set button2Enable(val: boolean | null | undefined) {
+    this._button2Enable = val;
+  }
+  get button2Enable(): boolean {
+    return this._button2Enable === true || this._button2Enable === false
+      ? this._button2Enable
+      : !!this.selectedRow;
+  }
   @Input() button2Show: boolean = false;
   @Input() button2Label: string = '';
   @Input() button2Icon: string = '';
@@ -681,7 +691,16 @@ export class MasterListComponent implements OnInit, OnChanges {
   @Output() button2Function = new EventEmitter<void>();
 
   // --- button3 ---
-  @Input() button3Enable: boolean = false;
+  private _button3Enable: boolean | null | undefined = undefined;
+  @Input()
+  set button3Enable(val: boolean | null | undefined) {
+    this._button3Enable = val;
+  }
+  get button3Enable(): boolean {
+    return this._button3Enable === true || this._button3Enable === false
+      ? this._button3Enable
+      : !!this.selectedRow;
+  }
   @Input() button3Show: boolean = false;
   @Input() button3Label: string = '';
   @Input() button3Icon: string = '';
@@ -689,7 +708,16 @@ export class MasterListComponent implements OnInit, OnChanges {
   @Output() button3Function = new EventEmitter<void>();
 
   // --- button4 ---
-  @Input() button4Enable: boolean = false;
+  private _button4Enable: boolean | null | undefined = undefined;
+  @Input()
+  set button4Enable(val: boolean | null | undefined) {
+    this._button4Enable = val;
+  }
+  get button4Enable(): boolean {
+    return this._button4Enable === true || this._button4Enable === false
+      ? this._button4Enable
+      : !!this.selectedRow;
+  }
   @Input() button4Show: boolean = false;
   @Input() button4Label: string = '';
   @Input() button4Icon: string = '';
@@ -824,7 +852,7 @@ export class MasterListComponent implements OnInit, OnChanges {
   set enableAddPo(val: boolean) {
     this._enableAddPo = val;
   }
-  public sortModel: any;
+  public sortModel: Array<{colId: string, sort: string}> | null = null;
   public lastFilterModel: any = {};
   private gridApi!: GridApi;
   isMultiSortEnabled = true;
@@ -842,6 +870,9 @@ export class MasterListComponent implements OnInit, OnChanges {
   private currentUserId: string | null = null;
   private lastAppliedLanguageVersion: number | null = null;
   private hasInitializedGrid = false;
+  private hasRestoredState = false;
+  private isRestoringState = false;
+  private suppressFilterEmit = false;
   public isReadOnlySettings: boolean = false;
   isOwner: boolean = false;
   settingOwnerId: string = '';
@@ -856,12 +887,13 @@ export class MasterListComponent implements OnInit, OnChanges {
   constructor(
     private http: HttpClient,
     private cdr: ChangeDetectorRef,
-    private geoService: GeoServiceService,
+    private geoService: ConfigService,
     private router: Router,
     private navigationDataService: NavigationDataService,
     private indexedDbStoreService: IndexedDbStoreService,
     private translationService: TranslationService,
-    private roleManagementService: RoleManagementService
+    private roleManagementService: RoleManagementService,
+    private listStateService: ListStateService
   ) {
     effect(() => {
       const activeLanguageCode = this.translationService.languageCode();
@@ -1008,6 +1040,7 @@ export class MasterListComponent implements OnInit, OnChanges {
       this.applySettingsToGrid(this.columnSettings);
       this.hasAppliedSavedSettings = true;
     }
+    this.tryRestoreListState();
   }
 
   ngOnInit() {
@@ -1062,7 +1095,12 @@ export class MasterListComponent implements OnInit, OnChanges {
       this.settingId = null;
       this.hasAppliedSavedSettings = false;
       this.isSettingsLoaded = false;
+      this.hasRestoredState = false;
       this.loadTableSettings();
+    }
+
+    if (changes['rowData'] && !changes['rowData'].firstChange && this.hasRestoredState) {
+      this.tryRestoreSelection();
     }
 
     if (changes['page']) {
@@ -1136,6 +1174,7 @@ export class MasterListComponent implements OnInit, OnChanges {
       this.applySettingsToGrid(this.columnSettings);
       this.hasAppliedSavedSettings = true;
     }
+    this.tryRestoreListState();
   }
 
   emitPayload(filterModel: any = this.lastFilterModel) {
@@ -1145,9 +1184,12 @@ export class MasterListComponent implements OnInit, OnChanges {
       limit: this.limit,
     };
 
-    if (this.sortModel) {
-      payload.sortBy = this.sortModel.colId;
-      payload.sortOrder = this.sortModel.sort;
+    if (this.sortModel?.length) {
+      payload.sortBy = this.sortModel[0].colId;
+      payload.sortOrder = this.sortModel[0].sort;
+      if (this.sortModel.length > 1) {
+        payload.sortModels = this.sortModel;
+      }
     }
 
     if (filterModel) {
@@ -1155,6 +1197,7 @@ export class MasterListComponent implements OnInit, OnChanges {
     }
 
     this.payloadChange.emit(payload);
+    this.saveListState();
   }
   onColumnMoved(event: any) {
     if (this.isColumnSettingsOpen || this.isApplyingSettings || !this.isGridInitialized) {
@@ -1212,6 +1255,7 @@ export class MasterListComponent implements OnInit, OnChanges {
     this.selectedRow = event.data;
     this._enableResponse = !!this.selectedRow;
     this.emitSelectionChange();
+    this.saveListState();
   }
 
   onSelectionChanged(event: any) {
@@ -1226,6 +1270,7 @@ export class MasterListComponent implements OnInit, OnChanges {
     }
     this._enableResponse = selectedRows && selectedRows.length > 0;
     this.emitSelectionChange();
+    this.saveListState();
   }
 
   emitSelectionChange() {
@@ -1237,14 +1282,18 @@ export class MasterListComponent implements OnInit, OnChanges {
     this.emitPayload();
   }
 
-  onSortChanged(event: any) {
+  onSortChanged(_event: any) {
     if (this.suppressSortEmit) {
       return;
     }
 
-    const sortedColumns = event.columns.filter((col: any) => col.sort);
-    this.sortModel = sortedColumns.length
-      ? { colId: sortedColumns[0].colId, sort: sortedColumns[0].sort }
+    // Use grid column state as snapshot source of truth so sortIndex (priority) is captured correctly
+    const columnState = this.gridApi?.getColumnState() ?? [];
+    const sortedCols = columnState
+      .filter(s => s.sort != null)
+      .sort((a, b) => (a.sortIndex ?? 0) - (b.sortIndex ?? 0));
+    this.sortModel = sortedCols.length
+      ? sortedCols.map(s => ({ colId: s.colId!, sort: s.sort! }))
       : null;
     this.page = 1;
     this.emitPayload();
@@ -1284,6 +1333,7 @@ export class MasterListComponent implements OnInit, OnChanges {
   }
 
   onFilterChanged(event: any) {
+    if (this.suppressFilterEmit) return;
     const filterModel = event.api.getFilterModel();
     this.lastFilterModel = filterModel;
     this.page = 1;
@@ -1460,6 +1510,75 @@ export class MasterListComponent implements OnInit, OnChanges {
         console.error('❌ Failed to save settings remotely', err);
       }
     });
+  }
+
+  private saveListState(): void {
+    if (!this.tableKey || this.isRestoringState) return;
+    // Snapshot sort state directly from the grid so sortIndex (multi-level priority) is preserved
+    const rawColumnState = this.gridApi?.getColumnState() ?? [];
+    const sortSnapshot = rawColumnState
+      .filter(s => s.sort != null)
+      .map(s => ({ colId: s.colId, sort: s.sort, sortIndex: s.sortIndex }));
+    this.listStateService.save(this.tableKey, {
+      filterModel: this.lastFilterModel,
+      sortModel: sortSnapshot.length ? sortSnapshot : null,
+      page: this.page,
+      searchString: this.searchString,
+      selectedRow: Array.isArray(this.selectedRow) ? null : this.selectedRow,
+    });
+  }
+
+  private tryRestoreListState(): void {
+    if (!this.gridApi || !this.isSettingsLoaded || this.hasRestoredState) return;
+    this.hasRestoredState = true;
+
+    const saved = this.listStateService.get(this.tableKey);
+    if (!saved) return;
+
+    this.isRestoringState = true;
+    this.searchString = saved.searchString ?? '';
+    this.page = saved.page ?? 1;
+    this.sortModel = saved.sortModel ?? null;
+    this.lastFilterModel = saved.filterModel ?? {};
+
+    if (saved.filterModel && Object.keys(saved.filterModel).length > 0) {
+      this.suppressFilterEmit = true;
+      this.gridApi.setFilterModel(saved.filterModel);
+      this.suppressFilterEmit = false;
+    }
+
+    if (saved.sortModel) {
+      this.suppressSortEmit = true;
+      const snapshots: any[] = Array.isArray(saved.sortModel) ? saved.sortModel : [saved.sortModel];
+      // Sort by sortIndex to restore exact multi-level sort priority
+      const ordered = [...snapshots].sort((a, b) => (a.sortIndex ?? 0) - (b.sortIndex ?? 0));
+      this.sortModel = ordered.map(s => ({ colId: s.colId, sort: s.sort }));
+      this.gridApi.applyColumnState({
+        state: snapshots.map(s => ({ colId: s.colId, sort: s.sort, sortIndex: s.sortIndex ?? 0 }))
+      });
+      setTimeout(() => { this.suppressSortEmit = false; }, 0);
+    }
+
+    this.emitPayload(this.lastFilterModel);
+    this.isRestoringState = false;
+  }
+
+  private tryRestoreSelection(): void {
+    const saved = this.listStateService.get(this.tableKey);
+    if (!saved?.selectedRow?.id || !this.gridApi) return;
+
+    const savedId = saved.selectedRow.id;
+    setTimeout(() => {
+      if (!this.gridApi) return;
+      this.gridApi.forEachNode((node: any) => {
+        if (node.data?.id === savedId) {
+          node.setSelected(true, true);
+          this.selectedRow = node.data;
+          this.gridApi.ensureNodeVisible(node);
+          this.emitSelectionChange();
+        }
+      });
+    }, 0);
   }
 
   resetSettings() {
@@ -1866,13 +1985,17 @@ export class MasterListComponent implements OnInit, OnChanges {
 
   onClearFilters() {
     if (this.gridApi) {
+      this.searchString = '';
       this.gridApi.setFilterModel(null);
       this.gridApi.onFilterChanged();
       this.lastFilterModel = {};
       this.page = 1;
+      this.selectedRow = null;
+      this.listStateService.clear(this.tableKey);
       // this.emitPayload();
     }
   }
+
   emitSelectedIdsForDelete() {
     if (Array.isArray(this.selectedRow)) {
       if (this.selectedRow.length === 0) return;

@@ -51,6 +51,8 @@ export interface ComplaintItem {
   complaintDate: string | Date;
   workGroupId: string;
   workGroupName?: string;
+  workItemId?: string;
+  moveToWorkList?: boolean;
   complaint: string;
   actionRemarks: string;
   convertedToWorkItem?: boolean;
@@ -110,6 +112,7 @@ export interface MechanicRequirementItem {
   mechanicType: string;
   workSubGroupId: string;
   workSubGroupName?: string;
+  workItemId?: string;
 }
 
 export interface PreventiveMaintenanceItem {
@@ -133,6 +136,7 @@ export interface PreventiveMaintenanceItem {
   everyRunKm?: number;
   periodDays?: number;
   mandatory?: boolean;
+  lastJobSheetNumber?: string | null;
 }
 
 export interface JobSheetPayload {
@@ -162,6 +166,7 @@ export interface JobSheetPayload {
   tyreSupervisorId?: string;
   addKmRun?: number;
   supervisorName?: string;
+  licenseValidTill?: string | Date | null;
 }
 
 export interface StepConfig {
@@ -179,6 +184,7 @@ export interface DropdownOption {
   value: string;
   data?: any;
   name?: string;
+  companyId?: string | null;
 }
 
 export interface JobSheetLookupFieldConfig {

@@ -21,7 +21,9 @@ export const LOGOUT_ENDPOINTS = {
     LOGOUT: `auth/logout`,
     ACTIVE_SESSIONS: `auth/active-sessions`,
     LOGOUT_SESSION: `auth/logout-session`,
-    LOGOUT_ALL_SESSIONS: `auth/logout-all-sessions`
+    LOGOUT_ALL_SESSIONS: `auth/logout-all-sessions`,
+    /** Server-Sent Events endpoint for server-triggered logout. Auth users only. */
+    SSE_EVENTS: `auth/events`
 }
 
 export const REGION_ENDPOINTS = {
@@ -134,12 +136,12 @@ export const ROLE_ENDPOINTS = {
     GET_DETAIL: `role/details-role`
 };
 
-export const VEHICLE_TYPE_MODEL_ENDPOINTS = {
-    ADD: `vehicleTypeModel/add-vehicleTypeModel`,
-    GET_ALL: `vehicleTypeModel/search-vehicleTypeModel`,
-    UPDATE: `vehicleTypeModel/update-vehicleTypeModel`,
-    DELETE: `vehicleTypeModel/delete-vehicleTypeModel`,
-    GET_DETAIL: `vehicleTypeModel/details-vehicleTypeModel`
+export const PRODUCT_MODEL_ENDPOINTS = {
+    ADD: `productModel/add-productModel`,
+    GET_ALL: `productModel/search-productModel`,
+    UPDATE: `productModel/update-productModel`,
+    DELETE: `productModel/delete-productModel`,
+    GET_DETAIL: `productModel/details-productModel`
 }
 export const LEDGER_CONFIG_ENDPOINTS = {
     ADD: `/ledgerConfiguration/add-ledgerConfiguration`,
@@ -929,6 +931,14 @@ export const ODA_ENDPOINTS = {
     DELETE: `oda/delete-oda`,
     GET_DETAIL: `oda/details-oda`
 }
+export const TYRE_MASTER_ENDPOINTS = {
+    GET_ALL: 'tyreMaster/search-tyreMaster',
+    GET_DETAIL: 'tyreMaster/details-tyreMaster'
+}
+export const API_LOG_ENDPOINTS = {
+    GET_ALL: 'apiLog/search-apiLog',
+    GET_DETAIL: 'apiLog/details-apiLog'
+}
 export const APPLICATION_ENDPOINTS = {
     ADD: `applicationMaster/add-applicationMaster`,
     GET_ALL: `applicationMaster/search-applicationMaster`,
@@ -1079,6 +1089,10 @@ export const VENDOR_DASHBOARD_ENDPOINTS = {
 export const API_LOG_EXECUTION_ENDPOINTS = {
     LOG_DATA: `apiExecutionLog/search-apiExecutionLog`,
 }
+export const VEHICLE_LAST_STATUS = {
+    GET_ALL: 'gpsVehicleStatus/search-vehicleLastStatus',
+    GET_DETAIL: 'gpsVehicleStatus/details-vehicleLastStatus'
+}
 export const VISIBILITY_ENDPOINTS = {
     CN_TRACKING: `cnTracking/search-cnTracking`,
     CN_TRACKING_DETAIL: `cnTracking/details-cnTracking`,
@@ -1170,6 +1184,9 @@ export const JOB_SHEET_MANAGMENT_ENDPOINTS = {
     DELETE: `jobSheet/delete-jobSheet`,
 
 }
+export const JOB_SHEET_DETAIL_ENDPOINTS = {
+    GET_ALL: `jobSheet/search-work-items`
+}
 
 export const ITEM_WORK_GROUP = {
     GET_ALL: `itemWorkGroup/search-itemWorkGroup`,
@@ -1209,9 +1226,25 @@ export const FLEET_OPERATIONS_ENDPOINTS = {
     DELETE: 'fleetTraffic/delete-fleetTraffic',
     GET_DETAIL: 'fleetTraffic/details-fleetTraffic'
 }
+export const VEHICLE_DAILY_KILOMETER_ENDPOINTS = {
+    GET_ALL: `vehicleDailyKilometer/search-vehicleDailyKilometer`
+}
+export const VEHICLE_STATUS_LOG_ENDPOINTS = {
+    GET_ALL: `vehicleStatusLog/search-vehicleStatusLog`
+}
 // MaterialAgainstJobsheet
 export const MATERIAL_AGAINST_JOBSHEET_ENDPOINTS = {
     GET_ALL: `materialAgainstJobsheet/search-material-against-jobSheet`,
     GET_DETAIL: `materialAgainstJobsheet/details--material-against-jobSheet`,
-    ISSUE_MATERIAL: `materialAgainstJobsheet/issue-material`
+    ISSUE_MATERIAL: `materialAgainstJobsheet/issue-material`,
+    RETURN_MATERIAL: `materialAgainstJobsheet/return-material`
+}
+// MaterialAgainstJobsheet
+export const JOBSHEET_MECHANIC_WORK = {
+    GET_ALL: `jobSheetMechanics/search-jobsheets`,
+    START: `jobSheetMechanics/start`,
+    END: `jobSheetMechanics/end`,
+    HOLD: `jobSheetMechanics/hold`,
+    RESUME: `jobSheetMechanics/resume`,
+    WORK_ITEM_MATERIALS: `jobSheetMechanics/work-item-materials`,
 }

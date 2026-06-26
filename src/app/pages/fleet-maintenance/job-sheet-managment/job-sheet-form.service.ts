@@ -3,13 +3,15 @@ import { Observable } from 'rxjs';
 import { ApiClientService } from '@/core/api/api-client.service';
 import {
   JOB_SHEET_MANAGMENT_ENDPOINTS,
+  JOB_SHEET_DETAIL_ENDPOINTS,
   VEHICLE_ENDPOINTS,
   DRIVER_MASTER_ENDPOINTS,
   VEHICLE_TYPE_ENDPOINTS,
   MASTER_PREVENTIVE,
   QUICK_CODE_ENDPOINTS,
   VENDOR_ENDPOINTS,
-  EMPLOYEE_ENDPOINTS,
+  // EMPLOYEE_ENDPOINTS,
+  USER_ENDPOINTS,
   LOCATION_ENDPOINTS,
   TRIPSHEET_ENDPOINTS,
   ITEM_ENDPOINTS,
@@ -18,7 +20,10 @@ import {
   ITEM_GROUP_ENDPOINTS,
   ITEM_SUB_GROUP_ENDPOINTS,
   ON_HAND_INVENTORY_ENDPOINTS,
-  MASTER_MECHANIC
+  MASTER_MECHANIC,
+  VEHICLE_DAILY_KILOMETER_ENDPOINTS,
+  PROCESS_LEVEL_ENDPOINTS,
+  // USER_ENDPOINTS
 } from '@/apiEndPoint';
 import { environment } from 'src/environment/environment';
 import type { JobSheetPayload, JobSheetStep1LookupConfig } from './job-sheet-form/job-sheet.interfaces';
@@ -27,7 +32,7 @@ import type { JobSheetPayload, JobSheetStep1LookupConfig } from './job-sheet-for
 export class JobSheetFormService {
   private apiClient = inject(ApiClientService);
 
-  getStep1LookupConfig(): JobSheetStep1LookupConfig {
+  getStep1LookupConfig(roleName: string): JobSheetStep1LookupConfig {
     return {
       vehicle: {
         endpoint: `${environment.baseUrls.api}${VEHICLE_ENDPOINTS.GET_ALL}`,
@@ -49,7 +54,7 @@ export class JobSheetFormService {
         payload: {
           sortBy: 'codeValue',
           sortOrder: 'asc',
-          filters: { codeType: 'jobSheetType' }
+          filters: { codeType: 'JobSheetType' }
         },
         optionLabel: 'codeValue',
         optionValue: 'codeValue',
@@ -68,11 +73,18 @@ export class JobSheetFormService {
         placeholder: 'Select Workshop'
       },
       supervisor: {
-        endpoint: `${environment.baseUrls.api}${EMPLOYEE_ENDPOINTS.GET_ALL}`,
+        endpoint: `${environment.baseUrls.api}${USER_ENDPOINTS.GET_ALL}`,
         payload: {
           sortBy: 'nameCode',
           sortOrder: 'asc',
-          filters: { designation: { codeValue: 'MaintainanceSuperviser' } }
+          "select": {
+            "id": true,
+            "name": true,
+            "nameCode": true
+          },
+          filters: {
+            "userCompany.userRole.role.roleName": { "equals": roleName }
+          }
         },
         optionLabel: 'nameCode',
         optionValue: 'id',
@@ -82,6 +94,24 @@ export class JobSheetFormService {
     };
   }
 
+  getProcessLevel(parameterName: string): Observable<any> {
+    const payload = {
+      page: 1,
+      limit: 1,
+      sortBy: 'createdAt',
+      sortOrder: 'desc',
+      select: {
+        id: true,
+        parameterName: true,
+        parameterValue: true
+      },
+      filters: {
+        parameterName: parameterName
+      }
+    };
+    return this.apiClient.post<any>(PROCESS_LEVEL_ENDPOINTS.GET_ALL, payload);
+  }
+
   // ── Job Sheet CRUD ─────────────────────────────────────────────────────────
 
   getJobSheet(payload: any): Observable<any> {
@@ -89,7 +119,45 @@ export class JobSheetFormService {
   }
 
   getJobSheetDetail(id: string): Observable<any> {
-    return this.apiClient.post<any>(`${JOB_SHEET_MANAGMENT_ENDPOINTS.GET_DETAIL}/${id}`, {});
+    return this.apiClient.post<any>(`${JOB_SHEET_MANAGMENT_ENDPOINTS.GET_DETAIL}/${id}`, {
+      include: {
+        attachments: true,
+        type: { select: { codeValue: true } },
+        driverComplaints: {
+          include: {
+            workGroup: {
+              select: {
+                id: true,
+                "itemWorkSubGroup": {
+                  "select": { "id": true, "codeValue": true }
+                }
+              }
+            },
+            workItem: { "select": { "nameCode": true, id: true } }
+          },
+          orderBy: { lineNo: "asc" },
+        },
+        preventiveMaintenances: {
+          include: {
+            workGroup: {
+              select: {
+                id: true,
+                "itemWorkSubGroup": {
+                  "select": { "id": true, "codeValue": true }
+                }
+              }
+            }
+            , workItem: { "select": { "nameCode": true, id: true } }, scheduleDetail: true
+          },
+          orderBy: { lineNo: "asc" },
+        },
+        materialRequirements: {
+          include: { itemGroup: true, itemSubGroup: true, item: true },
+          orderBy: { lineNo: "asc" },
+        },
+        mechanics: { include: { workSubGroup: true } },
+      },
+    });
   }
 
   addJobSheet(payload: Partial<JobSheetPayload>): Observable<any> {
@@ -180,20 +248,126 @@ export class JobSheetFormService {
     return this.apiClient.post<any>(TRIPSHEET_ENDPOINTS.GET_ALL, payload);
   }
 
+  searchVehicles(search: string = ''): Observable<any> {
+    const payload: any = {
+      page: 1,
+      limit: 100,
+      sortBy: 'createdAt',
+      sortOrder: 'desc',
+      select: {
+        id: true,
+        vehicleNumber: true,
+        ownershipType: true,
+        initialKm: true,
+        modelId: true,
+        makeId: true,
+        vehicleStatus: {
+          select: {
+            codeValue: true
+          }
+        },
+        vehicleType: {
+          select: {
+            vehicleType: true
+          }
+        },
+        make: {
+          select: {
+            nameCode: true
+          }
+        },
+        model: {
+          select: {
+            modelName: true
+          }
+        }
+      },
+      filters: {
+        ownershipType: 'Own'
+      }
+    };
+    if (search) {
+      payload.filters.vehicleNumber = { contains: search };
+    }
+    return this.apiClient.post<any>(VEHICLE_ENDPOINTS.GET_ALL, payload);
+  }
+
+  getLastTripSheetForVehicle(vehicleNumber: string): Observable<any> {
+    const payload: any = {
+      page: 1,
+      limit: 1,
+      sortBy: 'toDate',
+      sortOrder: 'desc',
+      filters: {
+        vehicle: { vehicleNumber: vehicleNumber }
+      },
+      include: {
+        vehicle: {
+          select: {
+            id: true,
+            vehicleNumber: true,
+            initialKm: true,
+            gpsLastLocation: true,
+            totalTyres: true,
+            registrationDate: true,
+            modelId: true,
+            makeId: true,
+            model: {
+              select: {
+                id: true,
+                modelName: true
+              }
+            },
+            make: {
+              select: {
+                nameCode: true,
+                id: true
+              }
+            }
+          }
+        },
+        driver: {
+          select: {
+            nameCode: true,
+            id: true,
+            licenseNumber: true,
+            licenseValidTill: true
+          }
+        },
+        status: {
+          select: {
+            codeValue: true
+          }
+        },
+        trips: {
+          select: {
+            id: true,
+            endDate: true,
+            startDate: true
+          }
+        }
+      }
+    };
+    return this.apiClient.post<any>(TRIPSHEET_ENDPOINTS.GET_ALL, payload);
+  }
+
 
 
   // ── Preventive Schedule ────────────────────────────────────────────────────
 
   /**
-   * Fetch preventive schedule records filtered by modelId.
+   * Fetch preventive schedule records filtered by modelName.
    * Returns the full details array including workItem and workGroup for display.
    */
-  getPreventiveScheduleByModelId(modelId: string): Observable<any> {
+  getPreventiveScheduleByModelId(modelName: string): Observable<any> {
     return this.apiClient.post<any>(MASTER_PREVENTIVE.GET_ALL, {
       page: 1,
       limit: 200,
       filters: {
-        modelId: modelId
+        "model": {
+          modelName: modelName
+        }
+        // modelId: modelId
       },
       include: {
         model: { select: { id: true, modelName: true } },
@@ -236,6 +410,41 @@ export class JobSheetFormService {
     });
   }
 
+  /**
+   * Fetch previous work done (workItem entries) for a specific vehicle and work item.
+   */
+  getPreviousWorkDone(workItemId: string | string[], vehicleNumber: string, limit = 1): Observable<any> {
+    const workItemFilter = Array.isArray(workItemId) ? { in: workItemId } : workItemId;
+    return this.apiClient.post<any>(JOB_SHEET_DETAIL_ENDPOINTS.GET_ALL, {
+      page: 1,
+      limit: limit,
+      sortBy: 'currentDate',
+      sortOrder: 'desc',
+      select: {
+        id: true,
+        jobSheetId: true,
+        kmReading: true,
+        currentDate: true,
+        jobSheet: {
+          select: {
+            jobSheetNumber: true
+          }
+        },
+        workItem: {
+          select: {
+            id: true,
+            nameCode: true
+          }
+        }
+      },
+      filters: {
+        vehicleNumber: vehicleNumber,
+        workItemId: workItemFilter
+      }
+    });
+  }
+
+
 
 
   // ── Last KM from previous Job Sheet ───────────────────────────────────────
@@ -277,18 +486,41 @@ export class JobSheetFormService {
     });
   }
 
-  // ── Employee Designation Lookups ───────────────────────────────────────────
-  searchEmployeesByDesignation(designationCode: string): Observable<any> {
+  // ── Employee/user Role Lookups ───────────────────────────────────────────
+  searchEmployeesByRole(roleName: string, branchId?: string): Observable<any> {
     const payload: any = {
       page: 1,
       limit: 100,
       sortBy: 'nameCode',
-      sortOrder: 'asc'
+      sortOrder: 'asc',
+      "select": {
+        "id": true,
+        "name": true,
+        "nameCode": true
+      },
+      filters: {
+        "userCompany.userRole.role.roleName": { "equals": roleName }
+        // "userCompany.userBranch.branchId": "f647d88e-ead2-40d6-88cb-3b1d785d03a9"
+        // role: {
+        //   roleName: roleName
+        // }
+      }
     };
-    if (designationCode) {
-      payload.filters = { designation: { codeValue: designationCode } };
+    if (branchId) {
+      payload.filters["userCompany.userBranch.branchId"] = { equals: branchId };
     }
-    return this.apiClient.post<any>(EMPLOYEE_ENDPOINTS.GET_ALL, payload);
+    return this.apiClient.post<any>(USER_ENDPOINTS.GET_ALL, payload);
+  }
+
+  getVehicleDailyKilometer(vehicleNumber: string, date: string): Observable<any> {
+    return this.apiClient.post<any>(VEHICLE_DAILY_KILOMETER_ENDPOINTS.GET_ALL, {
+      page: 1,
+      limit: 50,
+      filters: {
+        vehicleNumber: vehicleNumber,
+        date: date
+      }
+    });
   }
 
   // ── Job Sheet Types ────────────────────────────────────────────────────────
@@ -296,7 +528,7 @@ export class JobSheetFormService {
     return this.apiClient.post<any>(QUICK_CODE_ENDPOINTS.GET_ALL, {
       sortBy: 'codeValue',
       sortOrder: 'asc',
-      filters: { codeType: 'jobSheetType' }
+      filters: { codeType: 'JobSheetType' }
     });
   }
 
@@ -406,6 +638,10 @@ export class JobSheetFormService {
 
   verifyOrm(ormId: string): Observable<any> {
     return this.apiClient.put<any>(`${ORM_FLEET_MAINTENANCE.VERIFY}/${ormId}`, {});
+  }
+
+  searchLocations(payload: any): Observable<any> {
+    return this.apiClient.post<any>(LOCATION_ENDPOINTS.GET_ALL, payload);
   }
 
   // ── Material Requirements Lookups ──────────────────────────────────────────

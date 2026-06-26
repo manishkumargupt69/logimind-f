@@ -8,9 +8,9 @@ import { FormsModule } from '@angular/forms';
 import { InputTextModule } from 'primeng/inputtext';
 import { DropdownModule } from 'primeng/dropdown';
 import { DialogModule } from 'primeng/dialog';
-import { NetworkService } from '@/pages/master/network/network.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '@/layout/service/utility.service';
+import { AdminService } from '@/pages/masterData/admin/admin.service';
 
 
 export type LocationType = 'Regular' | 'Short' | 'Excess';
@@ -65,7 +65,7 @@ export class BayTransferFormComponent implements OnInit {
   ngAfterViewInit(): void {
     // Listen for changes to range fields and auto-select locations
     const controls = this.bayTransferForm.controls;
-    ['rowFrom','rowTo','columnFrom','columnTo','heightFrom','heightTo'].forEach(field => {
+    ['rowFrom', 'rowTo', 'columnFrom', 'columnTo', 'heightFrom', 'heightTo'].forEach(field => {
       controls[field].valueChanges.subscribe(() => {
         this.updateSelectedLocationsFromRange();
       });
@@ -122,10 +122,10 @@ export class BayTransferFormComponent implements OnInit {
     private fb: FormBuilder,
     private hubService: HubManagementService,
     private http: HttpClient,
-    private networkService: NetworkService,
-      private route: ActivatedRoute,
-      private utilityService: UtilityService,
-      private router: Router,
+    private adminService: AdminService,
+    private route: ActivatedRoute,
+    private utilityService: UtilityService,
+    private router: Router,
   ) {
     this.bayTransferForm = this.fb.group({
       branchId: ['', Validators.required],
@@ -140,20 +140,20 @@ export class BayTransferFormComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.networkService.getLocation({ page: 1, limit: 100, sortBy: 'branchName', sortOrder: 'asc', include: { branchType: true }, filters: { 'branchType.codeValue': 'Hub' } }).subscribe(res => {
+    this.adminService.getLocation({ page: 1, limit: 100, sortBy: 'branchName', sortOrder: 'asc', include: { branchType: true }, filters: { 'branchType.codeValue': 'Hub' } }).subscribe(res => {
       this.branchOptions = res.data.data.map((b: any) => ({ label: b.branchCode, value: b.id }));
     });
-   this.route.queryParams.subscribe(params => {
+    this.route.queryParams.subscribe(params => {
       if (params['mode'] === 'edit' && params['id']) {
         this.isEditMode = true;
         this.bayId = params['id'];
       }
     });
-  
+
     if (this.bayId) {
       this.isEditMode = true;
-    
-      this.hubService.getBaytransferDetail(this.bayId ,{}).subscribe((res: any) => {
+
+      this.hubService.getBaytransferDetail(this.bayId, {}).subscribe((res: any) => {
         // Patch form and pre-select locations
         if (res && res.data.data) {
           const detailData = res.data.data;
@@ -179,7 +179,7 @@ export class BayTransferFormComponent implements OnInit {
           // Select all grid locations based on the patched range fields
           setTimeout(() => this.updateSelectedLocationsFromRangeEdit(), 0);
 
-  // Select all grid locations in edit mode based on the current range fields
+          // Select all grid locations in edit mode based on the current range fields
 
         }
       });
@@ -200,7 +200,7 @@ export class BayTransferFormComponent implements OnInit {
       this.showLocationPopup = true;
     }
   }
- get hasNewLocations(): boolean {
+  get hasNewLocations(): boolean {
     if (!this.isEditMode) return false;
     // A new location is one that is in selectedLocations but not in originalLocations
     return this.selectedLocations.some(sel =>
@@ -301,7 +301,7 @@ export class BayTransferFormComponent implements OnInit {
         height: loc.height,
         bayCode: `BAY-${loc.row}-${loc.column}-${loc.height}`,
         locationName: `${loc.row}-${loc.column}-${loc.height}`,
-         "capacityVolume": 0
+        "capacityVolume": 0
       }));
       const payload = {
         branchId,
@@ -312,15 +312,15 @@ export class BayTransferFormComponent implements OnInit {
         heightFrom: form.heightFrom,
         heightTo: form.heightTo,
         BayMasterDetail,
-       
+
       };
       this.hubService.addBaytransfer(payload).subscribe({
         next: (res) => {
-          if(res) {
+          if (res) {
             this.utilityService.showSuccess('Bay Location saved successfully.');
             this.router.navigate(['operations/hub-management/bay-transfer']);
           }
-     
+
         },
         error: (err) => {
           this.utilityService.showError('Error confirming Bay Location.');
@@ -370,7 +370,7 @@ export class BayTransferFormComponent implements OnInit {
           capacityVolume: this.capacityVolume || 0
         }]
       };
-      this.hubService.updateBaytransfer(payload,this.bayId).subscribe({
+      this.hubService.updateBaytransfer(payload, this.bayId).subscribe({
         next: () => {
           this.onPopupCancel();
           this.utilityService.showSuccess('Bay Location updated successfully.');

@@ -4,11 +4,11 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '@/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmationService } from 'primeng/api';
-import { GeoServiceService } from '@/pages/master/geo-location/geo-service.service';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { Subject, takeUntil } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
+import { ConfigService } from '../../config.service';
 
 interface TableEntry {
   id: string;
@@ -41,7 +41,7 @@ export class AccessManagementTableComponent {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
-  private geoService = inject(GeoServiceService);
+  private geoService = inject(ConfigService);
   private formEvents = inject(MasterFormEventsService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();

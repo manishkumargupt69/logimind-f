@@ -148,6 +148,7 @@
           [showClear]="field.config?.editable === true" [disabled]="viewOnly || field.config?.editable === false"
           [readonly]="viewOnly || field.config?.editable === false"
           [loading]="field?.options?.type === 'dependent' && getFieldOptions(field?.name).length === 0"
+          panelStyleClass="df-select-panel"
           [ngClass]="getResponsiveColClass(field) + ' w-full'">
         </p-dropdown>
       </ng-container>
@@ -168,6 +169,7 @@
           (onFilter)="onDropdownTypeahead($event, field)" [showToggleAll]="true" [appendTo]="'body'"
           [disabled]="viewOnly || field.config?.editable === false"
           [readonly]="viewOnly || field.config?.editable === false"
+          panelStyleClass="df-select-panel"
           [ngClass]="getResponsiveColClass(field) + ' w-full '" />
       </ng-container>
       <ng-template #multiSelectViewOnly>
@@ -319,6 +321,7 @@
                           (onFilter)="onDropdownTypeahead($event, addTabularFieldName(column, field.name))"
                           [appendTo]="'body'" [disabled]="viewOnly || column.config?.editable === false"
                           [readonly]="viewOnly || column.config?.editable === false"
+                          panelStyleClass="df-select-panel"
                           [ngClass]="getResponsiveColClass(column)"></p-dropdown>
                       </ng-container>
 
@@ -331,6 +334,7 @@
                           [placeholder]="translateSelectColumnPlaceholder(column)" [display]="'chip'" [filter]="true"
                           (onFilter)="onDropdownTypeahead($event, addTabularFieldName(column, field.name))"
                           [showToggleAll]="true" [appendTo]="'body'" [disabled]="column.config?.editable === false"
+                          panelStyleClass="df-select-panel"
                           [ngClass]="getResponsiveColClass(column)"></p-multiSelect>
                       </ng-container>
 
@@ -574,9 +578,13 @@
   </div>
 
   <div class="sticky-actions-right flex gap-2 justify-end">
+    <button pButton *ngIf="!hideUpdateRfqButton && isAddMode" type="button" (click)="onSaveAndStay()"
+      [label]="translateKey('buttons.save', 'Save')"
+      [disabled]="!isFormValidForSave()" icon="pi pi-check" class="p-button"></button>
+
     <button pButton *ngIf="!hideUpdateRfqButton" type="button" (click)="onSubmit()"
-      [label]="translateKey('buttons.save', 'Save')" [disabled]="!isFormValidForSave()" icon="pi pi-save"
-      class="p-button"></button>
+      [label]="isAddMode ? translateKey('buttons.saveAndExit', 'Save And Exit') : translateKey('buttons.update', 'Update')"
+      [disabled]="!isFormValidForSave()" icon="pi pi-save" class="p-button"></button>
 
     <!-- Dynamic Submit Button -->
     <button pButton *ngIf="showSubmitButton" type="button" [label]="translateKey('buttons.submit', 'Submit')"

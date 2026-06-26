@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, Input } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, Input, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DynamicFormComponent } from './dynamic-form/dynamic-form.component';
 import { MasterFieldConfigService } from './services/master-field-config.service';
@@ -28,12 +28,14 @@ import { DRIVER_COUNSELLING_ENDPOINTS, DRIVER_MASTER_ENDPOINTS } from '@/apiEndP
       [showSubmitButton]="showSubmitButton"
       [viewOnly]="viewOnly"
       (formSubmit)="formSubmit($event)"
+      (formSaveAndStay)="onFormSaveAndStay($event)"
       (formCancel)="formCancel()"
       (submitConfirmed)="onSubmitConfirmed($event)"
     ></app-dynamic-form>
   `
 })
 export class MasterFormComponent implements OnInit {
+  @ViewChild(DynamicFormComponent) dynamicFormRef!: DynamicFormComponent;
   fields: any[] = [];
   initialValue: any = {};
   submitLabel = 'Save';
@@ -98,9 +100,9 @@ export class MasterFormComponent implements OnInit {
           'item', 'article', 'packing-material', 'oem', 'equipment', 'customerContract', 'cusGhuMap', 'status', 'transaction',
           'client', 'user', 'company', 'role', 'roleComponent', 'component', 'application', 'sub-process', 'vehicle-event',
           'language', 'financialYear', 'activityMaster', 'processLevel', 'roleBasedDataSecurity', 'oda', 'systemLevel', 'job', 'access-management', 'accessManagement',
-          'transport-route', 'service-network', 'branch', 'ship-point', 'driver', 'carrier', 'schedule', 'api', 'problem-type', 'vehicle-type-model', 'ledgerConfig',
+          'transport-route', 'service-network', 'branch', 'ship-point', 'driver', 'carrier', 'schedule', 'api', 'problem-type', 'product-model', 'ledgerConfig',
           'customer', 'vendor', 'billing-party', 'ghu', 'quick-code', 'prefix', 'vehicle-type', 'vehicle', 'instruction', 'employee', 'happay-master',
-          'itemGroup', 'itemSubGroup', 'department', 'stockTrasnfer', 'defaultComponent', 'PR', 'rfq', 'stock transfer', 'trailer',
+          'itemGroup', 'itemSubGroup', 'department', 'stockTrasnfer', 'defaultComponent', 'PR', 'rfq', 'stock transfer', 'trailer', 'tyre-item',
           'account-head', 'account-group', 'account-sub-group', 'account', 'store', 'workEngine', 'baytransfer', 'onHand', 'po', 'trip', 'codeType', 'tripAdvanceBudgetMatrix', 'dailyFuelRate', "skill", "mechanic", "work-item-skill-mapping", "preventive-schedule", "orm", "item-work-group"].includes(segment)
       );
 
@@ -572,6 +574,7 @@ export class MasterFormComponent implements OnInit {
 
       payload: {
         "include": {
+          nearestCity: { "select": { "id": true, "nameCode": true } },
           "attachments": true,
           "parts": {
             "select": {
@@ -851,6 +854,24 @@ export class MasterFormComponent implements OnInit {
     );
   }
 
+  onFormSaveAndStay(value: any) {
+    if (this.isSubmitting) { return; }
+    this.isSubmitting = true;
+    this.masterApiService.addMaster(this.master, value).subscribe({
+      next: (res: any) => {
+        this.utilityService.showSuccess(res?.message || 'Data saved successfully');
+        this.isSubmitting = false;
+        this.dynamicFormRef?.onReset();
+        this.cdr.markForCheck();
+      },
+      error: (err: any) => {
+        // this.utilityService.showError(err?.error?.message || 'Error saving data');
+        this.isSubmitting = false;
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
   formSubmit(value: any) {
     if (this.isSubmitting) {
       return;
@@ -862,8 +883,8 @@ export class MasterFormComponent implements OnInit {
     if (id) {
       // Update existing record
       this.masterApiService.updateMaster(this.master, id, value).subscribe({
-        next: () => {
-          // this.utilityService.showSuccess('Data Updated Successfully');
+        next: (res: any) => {
+          this.utilityService.showSuccess(res?.message || 'Data updated successfully');
           this.router.navigate([this.getMasterListRoute()]);
         },
         error: (err) => {
@@ -875,8 +896,8 @@ export class MasterFormComponent implements OnInit {
     } else {
       // Add new record
       this.masterApiService.addMaster(this.master, value).subscribe({
-        next: () => {
-          // this.utilityService.showSuccess('Data Created Successfully');
+        next: (res: any) => {
+          this.utilityService.showSuccess(res?.message || 'Data created successfully');
           this.router.navigate([this.getMasterListRoute()]);
         },
         error: (err) => {
@@ -893,8 +914,8 @@ export class MasterFormComponent implements OnInit {
     if (this.isAddMode) {
       this.isSubmitting = true;
       this.masterApiService.addMaster(this.master, value).subscribe({
-        next: () => {
-          // this.utilityService.showSuccess('Data Submited Successfully');
+        next: (res: any) => {
+          this.utilityService.showSuccess(res?.message || 'Data submitted successfully');
           this.router.navigate([this.getMasterListRoute()]);
         },
         error: (err) => {
@@ -907,8 +928,8 @@ export class MasterFormComponent implements OnInit {
     else {
       this.isSubmitting = true;
       this.masterApiService.updateMaster(this.master, this.initialValue?.id, value).subscribe({
-        next: () => {
-          // this.utilityService.showSuccess('Data Submited Successfully');
+        next: (res: any) => {
+          this.utilityService.showSuccess(res?.message || 'Data submitted successfully');
           this.router.navigate([this.getMasterListRoute()]);
         },
         error: (err) => {
@@ -925,27 +946,26 @@ export class MasterFormComponent implements OnInit {
 
   private getMasterListRoute(): string {
     const masterRouteMap: { [key: string]: string } = {
-      'zone': '/master/geo-location/zone',
-      'subzone': '/master/geo-location/sub-zone',
-      'city': '/master/geo-location/city',
-      'state': '/master/geo-location/state',
-      'country': '/master/geo-location/country',
-      'region': '/master/geo-location/region',
-      'district': '/master/geo-location/district',
-      'suburb': '/master/geo-location/Suburb',
-      'postalCode': '/master/geo-location/postal-code',
+      'zone': '/operations/geo/zone',
+      'subzone': '/operations/geo/sub-zone',
+      'city': '/masterData/operation/city',
+      'state': '/masterData/operation/state',
+      'country': '/masterData/operation/country',
+      'region': '/operations/geo/region',
+      'suburb': '/operations/geo/suburb',
+      'postalCode': '/operations/geo/postal-code',
       'role': '/masterData/global/role',
       'roleComponent': '/masterData/global/role-component',
       'component': '/masterData/global/menu-master',
       'defaultComponent': '/masterData/global/menu-permission',
       'userBranch': '/master/org/user-branch',
       'systemLevel': '/master/config/master-configs',
-      'oda': '/master/oda/oda',
+      'oda': '/masterData/operation/oda',
       'processLevel': '/master/config/master-configs',
       'roleBasedDataSecurity': '/master/config/master-configs',
       'language': '/master/config/master-configs',
       'financialYear': '/master/config/master-configs',
-      'activityMaster': '/master/config/activity',
+      'activityMaster': '/masterData/operation/activity',
       'job': '/master/config/job',
       'access-management': '/master/config/access-management',
       'accessManagement': '/master/config/master-configs',
@@ -957,10 +977,8 @@ export class MasterFormComponent implements OnInit {
       'client': '/masterData/global/client',
       'company': '/masterData/admin/company',
       'user': '/master/org/user',
-      'transport-route': '/master/network/route',
-      'service-network': '/master/network/service-network',
-      'branch': '/master/network/branch',
-      'ship-point': '/master/network/ship-point',
+      'branch': '/masterData/admin/branch',
+      'ship-point': '/masterData/operation/ship-point',
       'customer': '/masterData/creditControl/customer',
       'vendor': '/masterData/account/vendor',
       'billing-party': '/masterData/creditControl/billing-party',
@@ -968,59 +986,58 @@ export class MasterFormComponent implements OnInit {
       'payment-terms': '/masterData/creditControl/paymentTerm',
       'ghu': '/masterData/inventory/ghu',
       'cusGhuMap': '/masterData/creditControl/cus-ghu-map',
-      'item': '/master/item/item',
-      'article': '/master/item/article',
-      'oem': '/master/item/oem',
-      'equipment': '/master/item/equipment',
+      'item': '/masterData/inventory/item',
+      'article': '/masterData/inventory/article',
+      'oem': '/masterData/inventory/oem',
       'service-job-map': '/master/config/service-job-map',
       'customerGroup': '/masterData/creditControl/customer-group',
-      'prefix': '/master/network/prefix',
+      'prefix': '/masterData/admin/document-numbering',
       'vehicle-type': '/masterData/fleet/vehicle-type',
       'vehicle': '/masterData/fleet/vehicle',
       'trailer': '/masterData/fleet/trailer',
-      'instruction': '/master/org/instruction',
+      'instruction': '/masterData/operation/instruction',
       'department': '/masterData/global/department',
       'PR': '/procurement/purchaserequisition',
       'rfq': '/procurement/rfq',
-      'account-head': '/master/finance/account-head',
-      'account-group': '/master/finance/account-group',
-      'account-sub-group': '/master/finance/account-sub-group',
-      'account': '/master/finance/account',
+      'account-head': '/masterData/finance/account-head',
+      'account-group': '/masterData/finance/account-group',
+      'account-sub-group': '/masterData/finance/account-sub-group',
+      'account': '/masterData/finance/account',
       'store': '/masterData/inventory/store',
       'workEngine': '/master/config/master-configs',
       'baytransfer': '/master/org/bayMaster',
-      'onHand': '/master/item/onhand-inventory',
+      'onHand': '/masterData/inventory/onhand-inventory',
       'po': '/procurement/po',
       'trip': '/master/org/trip',
       'codeType': '/masterData/global/quick-code',
       'fleetTraffic': '/masterData/fleet/fleet-traffic',
-      'HSN Code': '/master/item/hsncode',
+      'HSN Code': '/masterData/inventory/hsncode',
       'employee': '/master/config/employee',
       'gsrn': '/procurement/gsrn',
       'dailyFuelRate': '/masterData/fleet/daily-fuel-rate',
       'tripAdvanceBudgetMatrix': '/masterData/fleet/trip-advance-budget-matrix',
-      'stock transfer': '/master/item/stock-transfer',
       'carrier': '/master/config/carrier',
       'schedule': '/master/config/schedule',
-      'application': '/master/process/application',
-      'sub-process': '/master/process/sub-process',
+      'application': '/masterData/supportTicket/application',
+      'sub-process': '/masterData/supportTicket/support-ticket-setup',
       'status': '/master/config/master-configs',
       'api': '/ai/api-module',
-      'problem-type': '/master/process/problem-type',
+      'problem-type': '/masterData/supportTicket/problem-type',
       'vehicle-event': '/masterData/fleet/vehicle-event',
       'transaction': '/master/config/master-configs',
       'mapping': '/masterData/fleet/vehicle-mapping',
       'driverCounselling': '/masterData/fleet/driverCounselling',
       'autoMailConfig': '/master/config/auto-mail-config',
       'skill': '/master/skill',
-      'mechanic': '/master/mechanic',
-      'work-item-skill-mapping': '/master/work-item-skill-mapping',
-      'preventive-schedule': '/master/preventive-schedule',
+      'mechanic': '/masterData/fleet-maintenance/mechanic',
+      'work-item-skill-mapping': '/masterData/fleet-maintenance/work-item-skill-mapping',
+      'preventive-schedule': '/masterData/fleet-maintenance/preventive-schedule',
       'orm': '/fleet-maintenance/orm',
-      'item-work-group': '/master/item-work-group',
-      'vehicle-type-model': '/masterData/fleet/vehicle-model',
-      'ledgerConfig': '/master/finance/ledger-config',
+      'item-work-group': '/masterData/fleet-maintenance/item-work-group',
+      'product-model': '/masterData/fleet/product-model',
+      'ledgerConfig': '/masterData/finance/ledger-config',
       'happay-master': '/masterData/fleet/happay-master',
+      'tyre-item': '/masterData/fleet-maintenance/tyre-item'
     };
 
     return masterRouteMap[this.master] || this.returnUrl;

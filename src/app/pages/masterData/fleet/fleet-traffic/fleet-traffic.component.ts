@@ -64,13 +64,16 @@ export class FleetTrafficComponent {
       ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
-      ...extra,
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),      ...extra,
       include: {
         branch: {
           select: { nameCode: true }
         },
         fleetType: {
           select: { codeValue: true }
+        },
+        fleetSupervisor:{
+          select: { nameCode: true, id: true }
         }
       }
     };

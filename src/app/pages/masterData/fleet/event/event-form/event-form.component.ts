@@ -13,7 +13,6 @@ import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
 import { CommonFunctionService } from 'src/app/shared/services/common-function.service';
 import { CheckboxModule } from 'primeng/checkbox';
-import { NetworkService } from '@/pages/master/network/network.service';
 import { MultiSelectModule } from 'primeng/multiselect';
 import { FormConfigService } from '@/pages/master/config/form-config/form-config.service';
 import { EventService } from '../event.service';
@@ -55,8 +54,7 @@ export class EventFormComponent {
     private eventService: EventService,
     private fleetService: FleetService,
     private FormConfigService: FormConfigService,
-    private quickService: GlobalService,
-    private networkService: NetworkService
+    private quickService: GlobalService
   ) { }
 
   ngOnInit(): void {

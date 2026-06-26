@@ -29,10 +29,6 @@ export class ItemGroupService {
         return this.apiClient.post(`${ITEM_GROUP_ENDPOINTS.GET_DETAIL}/${id}`, payload);
     }
 
-    deleteItemGroup(ids: string[]): Observable<any> {
-        return this.apiClient.post(ITEM_GROUP_ENDPOINTS.DELETE, { ids });
-    }
-
     // item sub group
     addItemSubGroup(payload: any): Observable<any> {
         return this.apiClient.post(ITEM_SUB_GROUP_ENDPOINTS.ADD, payload);
@@ -47,7 +43,7 @@ export class ItemGroupService {
     }
 
     deleteItemSubGroup(ids: string[]): Observable<any> {
-        return this.apiClient.post(ITEM_SUB_GROUP_ENDPOINTS.DELETE, { ids });
+        return this.apiClient.delete(ITEM_SUB_GROUP_ENDPOINTS.DELETE, 'api', { body: { ids } });
     }
 
 }

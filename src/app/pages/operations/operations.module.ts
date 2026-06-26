@@ -62,6 +62,14 @@ const routes: Routes = [
   {
     path: 'execution',
     loadChildren: () => import('./execution/execution.route').then(m => m.EXECUTION_ROUTES)
+  },
+  {
+    path: 'geo',
+    loadChildren: () => import('./geo/geo.routes').then(m => m.GEO_ROUTES)
+  },
+  {
+    path: 'ticket',
+    loadChildren: () => import('./ticket/ticket.routes').then(m => m.TICKET_ROUTES)
   }
   // { path: 'tracking', loadChildren: () => import('../tracking/tracking.module').then(m => m.TrackingModule) },
   // { path: 'invoicing', loadChildren: () => import('../invoicing/invoicing.module').then(m => m.InvoicingModule) }

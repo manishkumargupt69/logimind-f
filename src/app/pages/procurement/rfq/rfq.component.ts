@@ -80,6 +80,7 @@ export class RfqComponent implements OnInit, OnDestroy {
   buildPayload(extra: any = {}) {
     return {
       page: this.lastPayload.page, limit: this.lastPayload.limit,
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
       include: {
         status: { select: { codeValue: true } },
         department: { select: { nameCode: true } },

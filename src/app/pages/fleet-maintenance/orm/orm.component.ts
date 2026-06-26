@@ -50,7 +50,41 @@ export class OrmComponent implements OnInit {
       sortOrder: payload.sortOrder || 'desc',
       search: payload.search ? { ormNumber: payload.search } : undefined,
       filters: payload.filters || undefined,
-      "include": {
+      "select": {
+        "id": true,
+        "ormNumber": true,
+        "ormDate": true,
+        "tripsheetNo": true,
+        "driverName": true,
+        "maintenanceSupervisorName": true,
+        "ormCreationDateTime": true,
+        "ormPlace": true,
+        "approxAmount": true,
+        "approvedAmount": true,
+        "createdBy": true,
+        "createdAt": true,
+        "driverComments": true,
+        "fleetSupervisorRemarks": true,
+        "maintenanceSupervisorRemarks": true,
+        "verificationRemarks": true,
+        "verifiedBy": true,
+        "parts": {
+          "select": {
+            "itemWorkSubGroup": {
+              "select": {
+                "codeValue": true
+              }
+            },
+            "itemWorkGroup": {
+              "select": {
+                "codeValue": true
+              }
+            },
+            "lineNo": true,
+            "qty": true,
+            "oldPartsReturnRequired": true
+          }
+        },
         "status": {
           "select": {
             "codeValue": true
@@ -71,7 +105,17 @@ export class OrmComponent implements OnInit {
             "codeValue": true
           }
         },
-        "vehicle": true,
+        "vehicle": {
+          "select": {
+            "vehicleNumber": true,
+            "ownershipType": true,
+            "fleetTraffic": {
+              "select": {
+                "fleetSupervisor": { "select": { "nameCode": true } }
+              }
+            }
+          }
+        },
         "workGroup": {
           "select": {
             "itemWorkSubGroup": {

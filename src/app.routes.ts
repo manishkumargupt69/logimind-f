@@ -111,7 +111,7 @@ export const appRoutes: Routes = [
             {
                 path: 'fleet-maintenance',
                 data: { breadcrumb: 'Fleet Maintenance' },
-                loadChildren: () => import('@/pages/fleet-maintenance/index.routes').then(m => m.FLEET_MAINTENANCE_ROUTES)
+                loadChildren: () => import('@/pages/fleet-maintenance/fleet-maintenance.routes').then(m => m.FLEET_MAINTENANCE_ROUTES)
             },
             {
                 path: 'ai',
@@ -122,6 +122,21 @@ export const appRoutes: Routes = [
                 path: 'log',
                 data: { breadcrumb: 'Log' },
                 loadChildren: () => import('@/pages/log/log.route').then(m => m.LOG_ROUTES)
+            },
+            {
+                path: 'inventory',
+                data: { breadcrumb: 'Inventory' },
+                loadChildren: () => import('@/pages/inventory/inventory.routes').then(m => m.INVENTORY_ROUTES)
+            },
+            {
+                path: 'upload',
+                data: { breadcrumb: 'Upload' },
+                loadChildren: () => import('@/pages/upload/upload.routes').then((m) => m.UPLOAD_ROUTES)
+            },
+            {
+                path: 'actionable',
+                data: { breadcrumb: 'My Actionable' },
+                loadChildren: () => import('@/pages/myActionable/actionable.routes').then(m => m.ACTIONABLE_ROUTES)
             }
         ]
     },

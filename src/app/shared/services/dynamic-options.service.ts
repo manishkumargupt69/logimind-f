@@ -13,9 +13,32 @@ export class DynamicOptionsService {
 
   constructor(private http: HttpClient) { }
 
-  getOptions(fieldOptions: any): Observable<any[]> {
+  getOptions(fieldOptions: any, data?: any): Observable<any[]> {
     if (!fieldOptions) {
       return of([]);
+    }
+    // Preserve function properties before deep copy — JSON.stringify strips functions
+    const responseTransformFn = fieldOptions.responseTransform;
+    //deep copy to avoid mutating original config
+    fieldOptions = JSON.parse(JSON.stringify(fieldOptions));
+    if (responseTransformFn) {
+      fieldOptions.responseTransform = responseTransformFn;
+    }
+    data = data ? JSON.parse(JSON.stringify(data)) : {};
+
+    if (data?.field?.name && data?.rowData[data.field.name] && !responseTransformFn) {
+      const key = fieldOptions.optionValue;
+      const value = data.rowData[data.field.name];
+      if(value && Array.isArray(value) && value.length > 0 || value && !Array.isArray(value)) {
+        fieldOptions.payload = {
+              ...fieldOptions.payload,
+              filters: {
+                [key]: Array.isArray(value) ? { in: value } : value,
+                ...fieldOptions.payload?.filters
+              }
+            };
+      }
+      
     }
 
     // Handle static options
@@ -125,7 +148,13 @@ export class DynamicOptionsService {
       };
     }
     if (payloadKey) {
-      if (payloadKey?.includes('.')) {
+      const isFlatFilter = fieldOptions.flatFilter === true || fieldOptions.parentField?.flatFilter === true;
+      if (isFlatFilter) {
+        requestPayload.filters = {
+          ...requestPayload.filters,
+          [payloadKey]: filterValue
+        };
+      } else if (payloadKey?.includes('.')) {
         this.setNestedProperty(requestPayload.filters, payloadKey, filterValue);
       } else {
         requestPayload.filters = {

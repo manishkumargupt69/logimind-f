@@ -266,6 +266,7 @@ export class TripExecutionComponent implements OnInit {
   loading = signal(false);
   private readonly loadedCnState = new Map<string, LoadedCnState>();
   private readonly podFilesByCn = new Map<string, UploadedFile[]>();
+  private readonly podMissingUploadCns = new Set<string>();
   readonly maxDate = new Date();
   readonly podFileUploadConfig: FileUploadConfig = {
     maxFileSize: 10,
@@ -528,9 +529,13 @@ export class TripExecutionComponent implements OnInit {
     this.showTripExecutionActionDialog.set(true);
   }
 
-  isSegmentActionEnabled(routeSegment: TripRouteSegment, actionType: TripExecutionActionType): boolean {
+  isSegmentActionEnabled(routeSegment: TripRouteSegment, actionType: TripExecutionActionType, rowIndex: number = 0): boolean {
     const hasArrived = !!routeSegment.vehicleArrivedAt;
-    if (actionType === 'ARRIVE') return true;
+    if (actionType === 'ARRIVE') {
+      if (rowIndex === 0) return true;
+      const previousSegment = this.routeSegments[rowIndex - 1];
+      return !!previousSegment?.vehicleDepartedAt;
+    }
     if (!hasArrived) return false;
     if (actionType === 'LOAD') return (routeSegment.loadCns?.length || 0) > 0;
     if (actionType === 'UNLOAD') return (routeSegment.unloadCns?.length || 0) > 0;
@@ -769,6 +774,10 @@ export class TripExecutionComponent implements OnInit {
   }
 
   private validateTripExecutionAction(actionInput: TripExecutionActionDialogInput): boolean {
+    if (!this.validateDateTimeOrder(actionInput)) {
+      return false;
+    }
+
     if (actionInput.actionType === 'ARRIVE' || actionInput.actionType === 'DEPARTURE') {
       return true;
     }
@@ -825,14 +834,18 @@ export class TripExecutionComponent implements OnInit {
       return true;
     }
 
-    const missingPodDocuments = rowsToSubmit.find((itemForm) => {
+    this.podMissingUploadCns.clear();
+    rowsToSubmit.forEach((itemForm) => {
       const cnNumber = itemForm.controls.cnNumber.value;
-      return this.getPodFilesForCn(cnNumber).length === 0;
+      if (this.getPodFilesForCn(cnNumber).length === 0) {
+        this.podMissingUploadCns.add(cnNumber);
+      }
     });
+    this.cdr.markForCheck();
 
-    if (missingPodDocuments) {
+    if (this.podMissingUploadCns.size > 0) {
       this.utilityService.showWarn(
-        this.t('errorMessages.podDocumentRequired', 'Please upload POD documents for this CN.')
+        this.t('errorMessages.podDocumentRequired', 'Please upload POD documents for all CN rows.')
       );
       return false;
     }
@@ -874,6 +887,111 @@ export class TripExecutionComponent implements OnInit {
     return true;
   }
 
+  private validateDateTimeOrder(actionInput: TripExecutionActionDialogInput): boolean {
+    const { actionType, routeSegment } = actionInput;
+    const formValue = this.tripExecutionActionForm.getRawValue();
+
+    if (actionType === 'ARRIVE') {
+      const enteredDate = formValue.eventDateTime ? new Date(formValue.eventDateTime) : null;
+      if (!enteredDate) return true;
+      const currentIndex = this.routeSegments.findIndex(
+        s => this.getRouteSegmentId(s) === this.getRouteSegmentId(routeSegment)
+      );
+      if (currentIndex > 0) {
+        const prevDeparted = this.toOptionalDate(this.routeSegments[currentIndex - 1].vehicleDepartedAt);
+        if (prevDeparted && enteredDate <= prevDeparted) {
+          this.tripExecutionActionForm.controls.eventDateTime.setErrors({ dateOrder: true });
+          this.tripExecutionActionForm.controls.eventDateTime.markAsTouched();
+          this.utilityService.showWarn(
+            this.t('errorMessages.arrivalMustBeAfterPreviousDeparture', 'Arrival time must be after the previous stop\'s departure time.')
+          );
+          return false;
+        }
+      }
+      return true;
+    }
+
+    if (actionType === 'LOAD') {
+      const arrivedAt = this.toOptionalDate(routeSegment.vehicleArrivedAt);
+      if (!arrivedAt) return true;
+      const rowsToSubmit = this.getRowsToSubmit('LOAD');
+      for (const itemForm of rowsToSubmit) {
+        const loadDate = itemForm.controls.loadDateTime.value
+          ? new Date(itemForm.controls.loadDateTime.value) : null;
+        if (loadDate && loadDate <= arrivedAt) {
+          itemForm.controls.loadDateTime.setErrors({ dateOrder: true });
+          itemForm.controls.loadDateTime.markAsTouched();
+          this.utilityService.showWarn(
+            this.t('errorMessages.loadMustBeAfterArrival', 'Load time must be after the arrival time.')
+          );
+          return false;
+        }
+      }
+      return true;
+    }
+
+    if (actionType === 'UNLOAD') {
+      const arrivedAt = this.toOptionalDate(routeSegment.vehicleArrivedAt);
+      const loadEndAt = this.toOptionalDate(routeSegment.loadEndAt);
+      const compareDate = loadEndAt || arrivedAt;
+      if (!compareDate) return true;
+      const errorMsg = loadEndAt
+        ? this.t('errorMessages.unloadMustBeAfterLoad', 'Unload time must be after the load time.')
+        : this.t('errorMessages.unloadMustBeAfterArrival', 'Unload time must be after the arrival time.');
+      const rowsToSubmit = this.getRowsToSubmit('UNLOAD');
+      for (const itemForm of rowsToSubmit) {
+        const unloadDate = itemForm.controls.unloadDateTime.value
+          ? new Date(itemForm.controls.unloadDateTime.value) : null;
+        if (unloadDate && unloadDate <= compareDate) {
+          itemForm.controls.unloadDateTime.setErrors({ dateOrder: true });
+          itemForm.controls.unloadDateTime.markAsTouched();
+          this.utilityService.showWarn(errorMsg);
+          return false;
+        }
+      }
+      return true;
+    }
+
+    if (actionType === 'DEPARTURE') {
+      const enteredDate = formValue.eventDateTime ? new Date(formValue.eventDateTime) : null;
+      if (!enteredDate) return true;
+
+      const arrivedAt = this.toOptionalDate(routeSegment.vehicleArrivedAt);
+      if (arrivedAt && enteredDate <= arrivedAt) {
+        this.tripExecutionActionForm.controls.eventDateTime.setErrors({ dateOrder: true });
+        this.tripExecutionActionForm.controls.eventDateTime.markAsTouched();
+        this.utilityService.showWarn(
+          this.t('errorMessages.departureMustBeAfterArrival', 'Departure time must be after the arrival time.')
+        );
+        return false;
+      }
+
+      const loadEndAt = this.toOptionalDate(routeSegment.loadEndAt);
+      if (loadEndAt && enteredDate <= loadEndAt) {
+        this.tripExecutionActionForm.controls.eventDateTime.setErrors({ dateOrder: true });
+        this.tripExecutionActionForm.controls.eventDateTime.markAsTouched();
+        this.utilityService.showWarn(
+          this.t('errorMessages.departureMustBeAfterLoad', 'Departure time must be after the load time.')
+        );
+        return false;
+      }
+
+      const unloadEndAt = this.toOptionalDate(routeSegment.unloadEndAt);
+      if (unloadEndAt && enteredDate <= unloadEndAt) {
+        this.tripExecutionActionForm.controls.eventDateTime.setErrors({ dateOrder: true });
+        this.tripExecutionActionForm.controls.eventDateTime.markAsTouched();
+        this.utilityService.showWarn(
+          this.t('errorMessages.departureMustBeAfterUnload', 'Departure time must be after the unload time.')
+        );
+        return false;
+      }
+
+      return true;
+    }
+
+    return true;
+  }
+
   private isConsignmentLoadedBeforeSegment(cnNumber: string, routeSegment: TripRouteSegment): boolean {
     const currentSequence = routeSegment.sequence || 0;
     const loadedState = this.loadedCnState.get(cnNumber);
@@ -909,6 +1027,7 @@ export class TripExecutionComponent implements OnInit {
     this.tripExecutionActionForm.controls.remarks.reset('');
     this.executionItems.clear();
     this.podFilesByCn.clear();
+    this.podMissingUploadCns.clear();
     this.showPodUploadDialog.set(false);
     this.currentPodUploadCnNumber.set(null);
   }
@@ -1018,6 +1137,9 @@ export class TripExecutionComponent implements OnInit {
     if (!cnNumber) return;
 
     this.podFilesByCn.set(cnNumber, [...files]);
+    if (files.length > 0) {
+      this.podMissingUploadCns.delete(cnNumber);
+    }
     this.cdr.markForCheck();
   }
 
@@ -1040,6 +1162,10 @@ export class TripExecutionComponent implements OnInit {
 
   getPodFilesForCn(cnNumber: string): UploadedFile[] {
     return this.podFilesByCn.get(cnNumber) || [];
+  }
+
+  isPodMissingForCn(cnNumber: string): boolean {
+    return this.podMissingUploadCns.has(cnNumber);
   }
 
   getPodFileCount(cnNumber: string): number {
@@ -1525,7 +1651,7 @@ export class TripExecutionComponent implements OnInit {
       ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
-      ...extra,
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),      ...extra,
       filters: {
         status: { codeValue: { in: ['Started', 'Ended', 'Released', 'Cancelled'] } },
         isCancelled: false

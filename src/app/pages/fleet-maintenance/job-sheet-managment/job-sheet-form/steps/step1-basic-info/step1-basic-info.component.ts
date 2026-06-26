@@ -6,14 +6,17 @@ import { ReactiveFormsModule, FormsModule, FormGroup } from '@angular/forms';
 import { primeNgModules } from '@/importPrimeNg';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { inject } from '@angular/core';
+// import { SimpleLazyDropdownComponent } from '@/pages/fleet-maintenance/job-sheet-managment/job-sheet-form/simple-lazy-dropdown/simple-lazy-dropdown.component';
+import { environment } from 'src/environment/environment';
 import type { DropdownOption } from '../../job-sheet.interfaces';
 import type { VehicleDropdowType } from '../../job-sheet-facade.service';
+import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 
 @Component({
   selector: 'app-step1-basic-info',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, primeNgModules],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, primeNgModules, LazyDropdownComponent],
   templateUrl: './step1-basic-info.component.html'
 })
 export class Step1BasicInfoComponent {
@@ -36,6 +39,20 @@ export class Step1BasicInfoComponent {
   @Input() minExpectedCompletionDate: Date | null = null;
   @Input() isReadOnly = false;
 
+  // Inputs for supervisor configurations & parent selected options
+  @Input() hubSupervisorRoleName = 'Hub Supervisor';
+  @Input() tyreSupervisorRoleName = 'Tyre Supervisor';
+  @Input() selectedLocationCompanyId: string | null = null;
+
+  @Input() selectedLocationOption: any = null;
+  @Input() selectedTypeOption: any = null;
+  @Input() selectedVehicleOption: any = null;
+  @Input() selectedWorkshopOption: any = null;
+  @Input() selectedStoreOption: any = null;
+  @Input() selectedSupervisorOption: any = null;
+  @Input() selectedTyreSupervisorOption: any = null;
+
+  @Output() locationFilter = new EventEmitter<any>();
   @Output() locationChange = new EventEmitter<any>();
   @Output() vehicleSelect = new EventEmitter<any>();
   @Output() vehicleFilter = new EventEmitter<any>();
@@ -43,4 +60,201 @@ export class Step1BasicInfoComponent {
   @Output() vehicleInDateSelect = new EventEmitter<Date>();
   @Output() storeFilter = new EventEmitter<any>();
   @Output() storeChange = new EventEmitter<any>();
+
+  // Lazy selection outputs
+  @Output() locationSelect = new EventEmitter<any>();
+  @Output() typeSelect = new EventEmitter<any>();
+  @Output() workshopSelect = new EventEmitter<any>();
+  @Output() storeSelect = new EventEmitter<any>();
+  @Output() supervisorSelect = new EventEmitter<any>();
+  @Output() tyreSupervisorSelect = new EventEmitter<any>();
+
+  // Endpoints
+  locationEndpoint = environment.baseUrls.api + 'location/search-location';
+  jobSheetTypeEndpoint = environment.baseUrls.api + 'quick/search-generalCode';
+  vehicleEndpoint = environment.baseUrls.api + 'vehicle/search-vehicle';
+  workshopEndpoint = environment.baseUrls.api + 'vendor/search-vendor';
+  storeEndpoint = environment.baseUrls.api + 'store/search-store';
+  employeeEndpoint = environment.baseUrls.api + 'user/search-user';
+
+  // Payloads
+  locationPayload = {
+    page: 1,
+    limit: 100,
+    sortBy: 'createdAt',
+    sortOrder: 'desc',
+    include: {
+      branchStatus: { select: { codeValue: true } },
+      branchTypes: { include: { type: { select: { codeValue: true } } } },
+      postalCode: { select: { code: true } },
+      state: { select: { nameCode: true } },
+      city: { select: { name: true } },
+      branchManager: { select: { nameCode: true } },
+      zone: { select: { nameCode: true } }
+    }
+  };
+
+  jobSheetTypePayload = {
+    sortBy: 'codeValue',
+    sortOrder: 'asc',
+    select: {
+      id: true,
+      codeValue: true,
+    },
+    filters: { codeType: 'JobSheetType' }
+  };
+
+  vehiclePayload = {
+    page: 1,
+    limit: 100,
+    sortBy: 'createdAt',
+    sortOrder: 'desc',
+    select: {
+      id: true,
+      vehicleNumber: true,
+      ownershipType: true,
+      initialKm: true,
+      modelId: true,
+      makeId: true,
+      vehicleStatus: { select: { codeValue: true } },
+      vehicleType: { select: { vehicleType: true } },
+      make: { select: { nameCode: true } },
+      model: { select: { modelName: true } }
+    },
+    filters: {
+      ownershipType: 'Own'
+    }
+  };
+
+  workshopPayload = {
+    page: 1,
+    limit: 25,
+    sortBy: 'createdAt',
+    sortOrder: 'desc',
+    select: {
+      id: true,
+      nameCode: true
+    }
+  };
+
+  get storePayload(): any {
+    const locId = this.formGroup.get('locationId')?.value;
+    return {
+      page: 1,
+      limit: 25,
+      sortBy: 'createdAt',
+      sortOrder: 'desc',
+      filters: { locationId: locId },
+      include: {
+        contactPerson: { select: { nameCode: true } },
+        location: { select: { nameCode: true } }
+      }
+    };
+  }
+
+  get supervisorPayload(): any {
+    const branchId = this.formGroup.get('locationId')?.value;
+    const filters: any = {
+      "userCompany.userRole.role.roleName": { "equals": this.hubSupervisorRoleName }
+    };
+    if (branchId) {
+      filters["userCompany.userBranch.branchId"] = { equals: branchId };
+    }
+    return {
+      page: 1,
+      limit: 100,
+      sortBy: 'nameCode',
+      sortOrder: 'asc',
+      filters,
+      select: {
+        id: true,
+        name: true,
+        nameCode: true
+      }
+    };
+  }
+
+  get tyreSupervisorPayload(): any {
+    const branchId = this.formGroup.get('locationId')?.value;
+    const filters: any = {
+      "userCompany.userRole.role.roleName": { "equals": this.tyreSupervisorRoleName }
+    };
+    if (branchId) {
+      filters["userCompany.userBranch.branchId"] = { equals: branchId };
+    }
+    return {
+      page: 1,
+      limit: 100,
+      sortBy: 'nameCode',
+      sortOrder: 'asc',
+      filters,
+      select: {
+        id: true,
+        name: true,
+        nameCode: true
+      }
+    };
+  }
+
+  // Response transforms
+  locationResponseTransform = (res: any) => {
+    const data = res?.data?.data || [];
+    return data.map((item: any) => ({
+      label: item.nameCode || item.branchName || item.name || 'Unknown Location',
+      value: item.id,
+      companyId: item.companyId || null
+    }));
+  };
+
+  jobSheetTypeResponseTransform = (res: any) => {
+    const data = res?.data?.data || [];
+    return data.map((item: any) => ({
+      label: item.codeValue,
+      value: item.id,
+      typeCode: item.codeValue
+    }));
+  };
+
+  vehicleResponseTransform = (res: any) => {
+    const data = res?.data?.data || [];
+    return data.map((item: any) => ({
+      ...item,
+      label: item.vehicleNumber || 'Unknown Vehicle',
+      value: item.id,
+      vehicle: item
+    }));
+  };
+
+  workshopResponseTransform = (res: any) => {
+    const data = res?.data?.data || [];
+    return data.map((item: any) => ({
+      label: item.nameCode || 'Unknown',
+      value: item.id
+    }));
+  };
+
+  storeResponseTransform = (res: any) => {
+    const data = res?.data?.data || [];
+    return data.map((s: any) => ({
+      label: s.storeName,
+      value: s.id
+    }));
+  };
+
+  supervisorResponseTransform = (res: any) => {
+    const data = res?.data?.data || [];
+    return data.map((item: any) => ({
+      label: item.nameCode || item.name || 'Unknown',
+      value: item.id,
+      name: item.name || item.nameCode || ''
+    }));
+  };
+
+  tyreSupervisorResponseTransform = (res: any) => {
+    const data = res?.data?.data || [];
+    return data.map((item: any) => ({
+      label: item.nameCode || item.name || 'Unknown',
+      value: item.id
+    }));
+  };
 }

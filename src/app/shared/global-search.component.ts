@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, OnDestroy, OnInit } from '@angular/core';
+import { Component, EventEmitter, Input, Output, OnDestroy, OnInit, OnChanges, SimpleChanges } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { InputTextModule } from 'primeng/inputtext';
 import { Subject, Subscription } from 'rxjs';
@@ -55,7 +55,7 @@ import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
     }
   `]
 })
-export class GlobalSearchComponent implements OnInit, OnDestroy {
+export class GlobalSearchComponent implements OnInit, OnChanges, OnDestroy {
   @Input() placeholder: string = 'Search...';
   @Input() searchStringValue: string = '';
   @Output() search = new EventEmitter<string>();
@@ -72,6 +72,12 @@ export class GlobalSearchComponent implements OnInit, OnDestroy {
     ).subscribe(value => {
       this.search.emit(value.trim());
     });
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['searchStringValue'] && !changes['searchStringValue'].firstChange) {
+      this.searchString = changes['searchStringValue'].currentValue ?? '';
+    }
   }
 
   onInputChange(value: string) {

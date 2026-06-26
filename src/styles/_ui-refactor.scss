@@ -393,6 +393,29 @@ body .p-button.p-button-primary.p-disabled {
   overscroll-behavior: contain;
 }
 
+// Dynamic-form dropdown/multiselect panels: fix panel width to the trigger field width
+// so option text wraps instead of expanding the panel horizontally.
+// contain:inline-size tells the browser not to size this element based on its children's
+// inline size, so the panel stays at min-width (= trigger width) set by PrimeNG.
+.df-select-panel {
+  contain: inline-size;
+  overflow-x: hidden;
+
+  .p-dropdown-items-wrapper,
+  .p-select-list-container,
+  .p-multiselect-items-wrapper {
+    overflow-x: hidden;
+  }
+
+  .p-dropdown-item,
+  .p-select-option,
+  .p-multiselect-item {
+    white-space: normal !important;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+  }
+}
+
 // Keep selected label text from expanding the page width.
 .p-dropdown .p-dropdown-label,
 .p-dropdown .p-select-label,

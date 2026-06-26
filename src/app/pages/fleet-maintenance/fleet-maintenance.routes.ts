@@ -1,0 +1,35 @@
+import { Routes } from '@angular/router';
+
+export const FLEET_MAINTENANCE_ROUTES: Routes = [
+    {
+        path: '',
+        loadComponent: () => import('./fleet-maintenance.component').then((m) => m.FleetMaintenanceComponent),
+        children: [
+            {
+                path: 'orm',
+                data: { breadcrumb: 'ORM' },
+                loadChildren: () => import('./orm/orm.routes').then(m => m.ORM_ROUTES)
+            },
+            {
+                path: 'job-sheet',
+                data: { breadcrumb: 'job sheet' },
+                loadChildren: () => import('./job-sheet-managment/job-sheet-managment.routes').then(m => m.JOB_SHEET_MANAGMENT_ROUTES)
+            },
+            {
+                path: 'mechanic-work',
+                data: { breadcrumb: 'Mechanic Work' },
+                loadComponent: () => import('./mechanic-work-screen/mechanic-work-screen.component').then(m => m.MechanicWorkScreenComponent)
+            },
+            {
+                path: 'vehicle-daily-km',
+                data: { breadcrumb: 'Vehicle Daily Km' },
+                loadComponent: () => import('./vehicle-daily-kilometer/vehicle-daily-kilometer.component').then(m => m.VehicleDailyKilometerComponent)
+            },
+            {
+                path: 'vehicle-status-log',
+                data: { breadcrumb: 'Vehicle Status Log' },
+                loadComponent: () => import('./vehicle-status-log/vehicle-status-log.component').then(m => m.VehicleStatusLogComponent)
+            }
+        ]
+    }
+];

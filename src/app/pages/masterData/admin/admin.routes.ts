@@ -28,4 +28,36 @@ export const ADMIN_ROUTES: Routes = [
     loadComponent: () => import('./user/user-form/user-form.component').then((m) => m.UserFormComponent),
     canActivate: [FormAccessGuard]
   },
+  {
+    path: 'doc-type',
+    data: { breadcrumb: 'DocType Category' },
+    loadComponent: () => import('./doc-type/doc-type.component').then(m => m.DocTypeComponent)
+  },
+  {
+    path: 'doc-type/doc-type-form',
+    data: { breadcrumb: 'DocType Category Form' },
+    loadComponent: () => import('./doc-type/doc-type-form/doc-type-form.component').then(m => m.DocTypeFormComponent),
+  },
+  {
+    path: 'branch',
+    data: { breadcrumb: 'Branch Master' },
+    loadComponent: () => import('./branch/branch.component').then((m) => m.BranchComponent)
+  },
+  {
+    path: 'branch/branch-form',
+    data: { breadcrumb: 'Branch Master Form' },
+    loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
+    canActivate: [FormAccessGuard]
+  },
+  {
+    path: 'document-numbering',
+    data: { breadcrumb: 'Document Numbering' },
+    loadComponent: () => import('./prefix/prefix.component').then((m) => m.PrefixComponent)
+  },
+  {
+    path: 'document-numbering/document-numbering-form',
+    data: { breadcrumb: 'Document Numbering Form' },
+    loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
+    canActivate: [FormAccessGuard]
+  }
 ];

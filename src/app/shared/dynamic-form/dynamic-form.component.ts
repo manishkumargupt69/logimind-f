@@ -35,6 +35,7 @@ import { MobileCountryInputComponent } from '../components/mobile-country-input/
 import { TranslationService } from '@/core/i18n/translation.service';
 import { RoleMenuMappingComponent } from '@/pages/masterData/global/role-menu-mapping/role-menu-mapping.component';
 import { AdminService } from '@/pages/masterData/admin/admin.service';
+import { ApiClientService } from '@/core/api/api-client.service';
 import { merge } from 'rxjs';
 import { EMPTY } from 'rxjs';
 function volumePackingValidator(group: AbstractControl): ValidationErrors | null {
@@ -373,6 +374,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
    */
   private procurementService = inject(ProcurementService);
   private translation = inject(TranslationService);
+  private apiClient = inject(ApiClientService);
 
   onSendToVendor(item: any) {
     this.sendToVendorDisabled = true;
@@ -406,19 +408,47 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
   /**
    * Typeahead handler for select/multi-select dropdowns. Fetches options from API as user types.
    */
+
+
+  buildNestedFilter(field: string, searchTerm: string, isArray = false): Record<string, any> {
+    const value = { contains: searchTerm };
+
+    // Normal field
+    if (!field.includes('.')) {
+      return { [field]: value };
+    }
+
+    const parts = field.split('.');
+
+    const nestedFilter = parts
+      .slice(isArray ? 1 : 0)
+      .reduceRight(
+        (acc, key) => ({ [key]: acc }),
+        value as Record<string, any>
+      );
+
+    return isArray
+      ? {
+          [parts[0]]: {
+            some: nestedFilter
+          }
+        }
+      : nestedFilter;
+  }
+
   onDropdownTypeahead(event: any, field: any) {
     const searchTerm = event?.filter ?? '';
     // If searchTerm is empty, show all options (no filter)
     if (searchTerm.length === 0) {
       if (field?.options?.type === 'dynamic' && field?.options?.endpoint) {
         const optionsConfig = { ...field.options, payload: { ...(field.options.payload || {}) } };
-        this.dynamicOptionsService.getOptions(optionsConfig).subscribe((options: any[]) => {
-          const key = `tabular_${field?._tabularFieldName}_${field.name}`;
-          if (field?._tabularFieldName) {
-            this.fieldOptions[key] = options;
-          } else {
-            this.fieldOptions[field.name] = options;
-          }
+        let data = {
+          field: field,
+          rowData: this.initialValue
+        }
+        this.dynamicOptionsService.getOptions(optionsConfig, data).subscribe((options: any[]) => {
+          const key = field?._tabularFieldName ? `tabular_${field._tabularFieldName}_${field.name}` : field.name;
+          this.fieldOptions[key] = this.mergeSelectedOptions(field, options, key);
         });
       } else if (field?.options?.type === 'dependent' && field?.options?.parentField) {
         // Support object or string for parentField
@@ -445,20 +475,24 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
           if (field?.options?.removeParentFieldFromPayload) parentField = null;
           let payload = { ...(field.options.payload || {}) };
           payload.filters = payload.filters || {};
-          payload.filters[parentFilterKey] = { equals: parentValue };
+          const isFlat = field.options?.flatFilter === true || field.options?.parentField?.flatFilter === true;
+          if (isFlat) {
+            payload.filters[parentFilterKey] = parentValue;
+          } else {
+            payload.filters[parentFilterKey] = { equals: parentValue };
+          }
           const optionsConfig = { ...field.options, payload };
-          this.dynamicOptionsService.getDependentOptions(optionsConfig, parentValue, parentField)
+          const parentFieldKey = typeof parentField === 'object' && parentField !== null
+            ? parentField.mapTo || parentField.field
+            : parentField;
+          this.dynamicOptionsService.getDependentOptions(optionsConfig, parentValue, parentFieldKey)
             .subscribe((options: any[]) => {
-              const key = `tabular_${field?._tabularFieldName}_${field.name}`;
-              if (field?._tabularFieldName) {
-                this.fieldOptions[key] = options;
-              } else {
-                this.fieldOptions[field.name] = options;
-              }
+              const key = field?._tabularFieldName ? `tabular_${field._tabularFieldName}_${field.name}` : field.name;
+              this.fieldOptions[key] = this.mergeSelectedOptions(field, options, key);
             });
         }
       } else if (field?.name) {
-        this.fieldOptions[field.name] = [];
+        this.fieldOptions[field.name] = this.mergeSelectedOptions(field, [], field.name);
         this.fieldOptionsLoaded[field.name] = false;
       }
       return;
@@ -466,7 +500,8 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     // If only one character, do not hit API, just clear options
     if (searchTerm.length === 1) {
       if (field?.name) {
-        this.fieldOptions[field.name] = [];
+        const key = field?._tabularFieldName ? `tabular_${field._tabularFieldName}_${field.name}` : field.name;
+        this.fieldOptions[key] = this.mergeSelectedOptions(field, [], key);
         this.fieldOptionsLoaded[field.name] = false;
       }
       return;
@@ -474,20 +509,12 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
 
     // Only hit API if more than 1 character is typed
     if (field?.options?.type === 'dynamic' && field?.options?.endpoint) {
-      // ...existing code...
-      console.log("field", field.options.searchKey);
-
-
-
-
-      // const filterKey = field?.options?.optionLabel || this.resolveOptionLabel(field) || 'name';
-      const filter = this.resolveNestedPath(field.options.searchKey ?? (field?.options?.optionLabel || this.resolveOptionLabel(field) || 'name'), { contains: searchTerm });
+      const filterKey = field?.options?.searchPayloadKey || field?.options?.optionLabel || this.resolveOptionLabel(field) || 'name';
+      const filter = this.buildNestedFilter(filterKey, searchTerm, field?.options?.isSearchPayloadkeyArray);
       const basePayload = field.options.payload || {};
       const mergedFilters = {
         ...(basePayload.filters || {}),
         ...filter
-        // [filterKey]: { contains: searchTerm }
-
       };
       const optionsConfig = {
         ...field.options,
@@ -497,12 +524,8 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
         }
       };
       this.dynamicOptionsService.getOptions(optionsConfig).subscribe((options: any[]) => {
-        const key = `tabular_${field?._tabularFieldName}_${field.name}`;
-        if (field?._tabularFieldName) {
-          this.fieldOptions[key] = options;
-        } else {
-          this.fieldOptions[field.name] = options;
-        }
+        const key = field?._tabularFieldName ? `tabular_${field._tabularFieldName}_${field.name}` : field.name;
+        this.fieldOptions[key] = this.mergeSelectedOptions(field, options, key);
       });
     } else if (field?.options?.type === 'dependent' && field?.options?.parentField) {
       // Support object or string for parentField
@@ -566,18 +589,17 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
             optionValue: endpointConfig?.optionValue || field.options.optionValue,
             payload
           };
-          this.dynamicOptionsService.getDependentOptions(optionsConfig, parentValue, parentField)
+          const parentFieldKey = typeof parentField === 'object' && parentField !== null
+            ? parentField.mapTo || parentField.field
+            : parentField;
+          this.dynamicOptionsService.getDependentOptions(optionsConfig, parentValue, parentFieldKey)
             .subscribe((options: any[]) => {
-              const key = `tabular_${field?._tabularFieldName}_${field.name}`;
-              if (field?._tabularFieldName) {
-                this.fieldOptions[key] = options;
-              } else {
-                this.fieldOptions[field.name] = options;
-              }
+              const key = field?._tabularFieldName ? `tabular_${field._tabularFieldName}_${field.name}` : field.name;
+              this.fieldOptions[key] = this.mergeSelectedOptions(field, options, key);
             });
         } else {
           // ...existing code for other dependent fields...
-          const filterKey = field?.options?.optionLabel || this.resolveOptionLabel(field) || 'name';
+          const filterKey = field?.options?.searchPayloadKey || field?.options?.optionLabel || this.resolveOptionLabel(field) || 'name';
           let payload = { ...(field.options.payload || {}) };
           payload.filters = payload.filters || {};
           let parentField = field.options.parentField;
@@ -586,29 +608,34 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
           }
           if (field.name === 'moduleName') parentField = null;
           if (field?.options?.removeParentFieldFromPayload) parentField = null;
-          payload.filters[parentFilterKey] = { equals: parentValue };
-          payload.filters[filterKey] = { contains: searchTerm };
+          const isFlat = field.options?.flatFilter === true || field.options?.parentField?.flatFilter === true;
+          if (isFlat) {
+            payload.filters[parentFilterKey] = parentValue;
+          } else {
+            payload.filters[parentFilterKey] = { equals: parentValue };
+          }
+
+          if (field?.options?.searchPayloadKey && field?.options?.searchPayloadType){
+            let filter=this.buildNestedFilter(field?.options?.searchPayloadKey, searchTerm, field?.options?.isSearchPayloadkeyArray);
+            payload.filters={...payload.filters,...filter};
+          }else{
+            payload.filters[filterKey] = { contains: searchTerm };
+          }
+
           const optionsConfig = { ...field.options, payload };
-          this.dynamicOptionsService.getDependentOptions(optionsConfig, parentValue, parentField)
+          const parentFieldKey = typeof parentField === 'object' && parentField !== null
+            ? parentField.mapTo || parentField.field
+            : parentField;
+          this.dynamicOptionsService.getDependentOptions(optionsConfig, parentValue, parentFieldKey)
             .subscribe((options: any[]) => {
-              const key = `tabular_${field?._tabularFieldName}_${field.name}`;
-              if (field?._tabularFieldName) {
-                this.fieldOptions[key] = options;
-              } else {
-                this.fieldOptions[field.name] = options;
-              }
+              const key = field?._tabularFieldName ? `tabular_${field._tabularFieldName}_${field.name}` : field.name;
+              this.fieldOptions[key] = this.mergeSelectedOptions(field, options, key);
             });
         }
       }
     }
   }
-  resolveNestedPath(path: string, value: any) {
-    const keys = path.split(".");
-
-    return keys.reduceRight((acc, key) => {
-      return { [key]: acc };
-    }, value);
-  }
+  
 
   /**
    * Helper: Always return string property name for optionLabel/optionValue for PrimeNG
@@ -706,6 +733,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
   @Input() tabularViewButtonLabel: string = 'View Details'; // Added tabularViewButtonLabel input
 
   @Output() formSubmit = new EventEmitter<any>();
+  @Output() formSaveAndStay = new EventEmitter<any>();
   @Output() submitConfirmed = new EventEmitter<any>();
   @Input() showSubmitButton: boolean = false;
   @Output() formCancel = new EventEmitter<any>();
@@ -769,6 +797,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
 
   form!: FormGroup;
   fieldOptions: { [key: string]: any[] } = {};
+  private initialFieldOptions: { [key: string]: any[] } = {};
   fieldOptionsLoading: { [key: string]: boolean } = {}; // Prevent duplicate API calls
   fieldOptionsLoaded: { [key: string]: boolean } = {}; // Prevent re-fetch loop on empty API response
   private isSubmitting = false;
@@ -1014,6 +1043,11 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     if (this.master === 'api') {
       this.setupApiFullUrlAutoFill();
     }
+    if (this.master === 'product-model') {
+      this.form.get('noOfTyresWithoutStephne')?.valueChanges.subscribe(() => this.computeTotalTyres());
+      this.form.get('noOfStephne')?.valueChanges.subscribe(() => this.computeTotalTyres());
+      this.computeTotalTyres();
+    }
     setTimeout(() => this.setupShipPointNameAutoFill(), 0);
     this.setupFullNameAutoFill();
     setTimeout(() => this.setupgstDetailTabularFormGSTAutoFill(), 500);
@@ -1025,10 +1059,14 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     setTimeout(() => this.setupPODetailsGSTCalculation(), 500);
     this.loadDynamicOptions();
     this.setupDependentFields();
+    this.loadGetFields();
     this.setupSyncFields();
     this.setupGeoAutoFill();
     this.setupTemplateAutoFill();
     this.setupLinkedFieldHandlers();
+    if (this.master === 'vehicle') {
+      this.setupVehicleNumberToLedgerAutoFill();
+    }
     this.form.valueChanges.subscribe(() => {
       this.updateDynamicValidators();
     });
@@ -1143,6 +1181,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       setTimeout(() => this.setupPODetailsGSTCalculation(), 500);
       this.loadDynamicOptions();
       this.setupDependentFields();
+      this.loadGetFields();
       this.setupGeoAutoFill();
       this.setupSyncFields();
       this.updateDynamicValidators();
@@ -1199,8 +1238,15 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       return `${customerId}|${cityId}|${postalCodeId}`;
     };
 
-    // For ship-point edit prefill, preserve incoming name string until one of these fields changes.
-    const isShipPointEditPrefill = this.isEditMode && !!this.initialValue?.name;
+    // Reset manual-edit flag on each setup so stale state from a previous form
+    // instance does not block auto-fill in a freshly opened add/edit session.
+    this._shipPointNameManualEdit = false;
+
+    // In edit mode (isAddMode = false) with a saved name, defer auto-fill until
+    // the user actually changes one of the name-driving fields (customer / city /
+    // postal code).  Use !isAddMode because isEditMode is not forwarded from
+    // MasterFormComponent.
+    const isShipPointEditPrefill = !this.isAddMode && !!this.initialValue?.name;
     this._shipPointNameAutoFillActivated = !isShipPointEditPrefill;
     this._shipPointInitialSignature = getSignature();
 
@@ -1980,8 +2026,15 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     // Filter: only allow fields present in form config (plus id) for all masters
     const allowedKeys = Array.from(new Set(
       (this.fields?.[0]?.group
-        ? this.flattenGroupedFields(this.fields).map(f => f.name)
-        : this.fields.map(f => f.name))
+        ? this.flattenGroupedFields(this.fields)
+        : this.fields)
+        .filter((field: any) => {
+          if (field?.config?.type === 'get') {
+            return field?.config?.includeInPayload === true || field?.config?.sendInPayload === true;
+          }
+          return true;
+        })
+        .map((f: any) => f.name)
         .concat(additionalPayloadKeys)
     ));
     finalPayload = Object.keys(finalPayload)
@@ -2157,15 +2210,28 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
 
       formData.append('data', JSON.stringify(payloadForJson));
       // formData.append('filesInfo', JSON.stringify(filesInfo));
-      this.formSubmit.emit(formData);
+      if (this.isSaveAndStay) {
+        this.formSaveAndStay.emit(formData);
+      } else {
+        this.formSubmit.emit(formData);
+      }
     } else {
-      this.formSubmit.emit(finalPayload);
+      if (this.isSaveAndStay) {
+        this.formSaveAndStay.emit(finalPayload);
+      } else {
+        this.formSubmit.emit(finalPayload);
+      }
     }
 
     // Re-enable form after short delay
     setTimeout(() => {
       this.isSubmitting = false;
       this.form.enable();
+      if (this.isSaveAndStay) {
+        this.isSaveAndStay = false;
+        // Reset is now triggered by the parent only on API success,
+        // so the form data is preserved when there is an error.
+      }
     }, 1000);
   }
   private generateFileUploadId(): string {
@@ -2388,7 +2454,11 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
         // Note: if API returns [], treat it as loaded to avoid an infinite refetch loop during change detection.
         if (!this.fieldOptionsLoaded[key] && !this.fieldOptionsLoading[key]) {
           this.fieldOptionsLoading[key] = true;
-          this.dynamicOptionsService.getOptions(field.options).subscribe((options: any[]) => {
+          let data = {
+            field: field,
+            rowData: this.initialValue
+          }
+          this.dynamicOptionsService.getOptions(field.options, data).subscribe((options: any[]) => {
             this.fieldOptions[key] = options;
             this.fieldOptionsLoaded[key] = true;
             this.fieldOptionsLoading[key] = false;
@@ -2421,8 +2491,13 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
         // Only load if not already loaded or loading
         if (!this.fieldOptionsLoaded[key] && !this.fieldOptionsLoading[key]) {
           this.fieldOptionsLoading[key] = true;
-          this.dynamicOptionsService.getOptions(field.options).subscribe((options: any[]) => {
+          let data = {
+            field: field,
+            rowData: this.initialValue
+          }
+          this.dynamicOptionsService.getOptions(field.options, data).subscribe((options: any[]) => {
             this.fieldOptions[key] = options;
+            this.initialFieldOptions[key] = options;
             this.fieldOptionsLoaded[key] = true;
             this.fieldOptionsLoading[key] = false;
             this.requestViewUpdate();
@@ -2485,6 +2560,12 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
 
   onCancel() { this.formCancel.emit('true'); }
   onReset() { this.form.reset(); }
+
+  private isSaveAndStay = false;
+  onSaveAndStay() {
+    this.isSaveAndStay = true;
+    this.onSubmit();
+  }
 
   isRequired(field: any) {
     // Handle both regular fields and tabular field columns
@@ -2792,8 +2873,24 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
         if (field.options.type !== 'dependent') {
           // Only load options if we don't already have them
           if (!this.fieldOptions[field.name] || this.fieldOptions[field.name].length === 0) {
-            this.dynamicOptionsService.getOptions(field.options).subscribe(options => {
+            let data = {
+              field: field,
+              rowData: this.initialValue
+            }
+            this.dynamicOptionsService.getOptions(field.options, data).subscribe(options => {
               this.fieldOptions[field.name] = options;
+              this.initialFieldOptions[field.name] = options;
+
+              if (field.options?.autoSelectFirst && options.length > 0) {
+                const valueKey = field.options?.optionValue || 'id';
+                const firstValue = options[0]?.[valueKey];
+                if (firstValue) {
+                  const control = this.form.get(field.name);
+                  if (control && !control.value) {
+                    control.setValue(firstValue, { emitEvent: true });
+                  }
+                }
+              }
 
               // For multiselect fields, restore the initial value after options are loaded
               if (field.config?.type === 'multi-select' && this.initialValue[field.name]) {
@@ -2838,14 +2935,20 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
               const fieldName = `tabular_${tabularField.name}_${column.name}`;
               // Only load options if we don't already have them
               if (!this.fieldOptions[fieldName] || this.fieldOptions[fieldName].length === 0) {
-                this.dynamicOptionsService.getOptions(column.options).subscribe(options => {
+                let data = {
+                  field: column,
+                  rowData: this.initialValue
+                }
+                this.dynamicOptionsService.getOptions(column.options, data).subscribe(options => {
                   this.fieldOptions[fieldName] = options;
+                  this.initialFieldOptions[fieldName] = options;
                   this.requestViewUpdate();
                 });
               }
             } else if (column.options.type === 'static') {
               const fieldName = `tabular_${tabularField.name}_${column.name}`;
               this.fieldOptions[fieldName] = column.options.data || [];
+              this.initialFieldOptions[fieldName] = column.options.data || [];
               this.requestViewUpdate();
             }
           }
@@ -2853,6 +2956,43 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       }
     });
   }
+
+  loadGetFields() {
+    if (!this.form) return;
+
+    let fieldsToProcess: any[] = [];
+    if (this.fields && this.fields.length > 0 && this.fields[0].group) {
+      fieldsToProcess = this.flattenGroupedFields(this.fields);
+    } else {
+      fieldsToProcess = this.fields || [];
+    }
+
+    fieldsToProcess.forEach(field => {
+      if (
+        field.config?.type === 'get' &&
+        field.config?.fetchOnLoad === true &&
+        field.getData
+      ) {
+        const { endpoint, payload, responseTransform } = field.getData;
+        if (endpoint) {
+          this.apiClient.post<any>(endpoint, payload || {}).subscribe({
+            next: (res: any) => {
+              const control = this.form.get(field.name);
+              if (control) {
+                const value = responseTransform ? responseTransform(res) : res;
+                control.setValue(value, { emitEvent: true });
+                this.requestViewUpdate();
+              }
+            },
+            error: (err) => {
+              console.error(`Error fetching data for field ${field.name}:`, err);
+            }
+          });
+        }
+      }
+    });
+  }
+
   setupDependentFields() {
 
     // Handle both grouped and flat field structures
@@ -3260,9 +3400,60 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
               }
             }
           }
+          if (field.options?.autoSelectFirst && options.length > 0 && !fieldName) {
+            const valueKey = field.options?.optionValue || 'id';
+            const firstValue = options[0]?.[valueKey];
+            if (firstValue) {
+              const control = this.form.get(field.name);
+              if (control && !control.value) {
+                control.setValue(firstValue, { emitEvent: false });
+              }
+            }
+          }
           this.requestViewUpdate();
         });
     }
+  }
+
+  private mergeSelectedOptions(field: any, options: any[], key: string): any[] {
+    if (!field || !options) return options || [];
+
+    const fieldType = field.config?.type || field.type;
+    if (fieldType !== 'select' && fieldType !== 'multi-select') {
+      return options;
+    }
+
+    const controlValue = field?._tabularFieldName
+      ? this.tabularForms[field._tabularFieldName]?.get(field.name)?.value
+      : this.form?.get(field.name)?.value;
+
+    const selectedValues = Array.isArray(controlValue)
+      ? controlValue
+      : (controlValue !== null && controlValue !== undefined && controlValue !== '' ? [controlValue] : []);
+
+    if (selectedValues.length === 0 || !this.initialFieldOptions[key]) {
+      return options;
+    }
+
+    const valueKey = this.resolveOptionValue(field) || 'id';
+    const currentOptionValues = new Set(options.map(o => (typeof o === 'object' && o !== null) ? o[valueKey] : o));
+
+    const missingSelected = selectedValues.map(val => {
+      const lookVal = (typeof val === 'object' && val !== null) ? val[valueKey] : val;
+      if (!currentOptionValues.has(lookVal)) {
+        return this.initialFieldOptions[key].find(o => {
+          const optVal = (typeof o === 'object' && o !== null) ? o[valueKey] : o;
+          return optVal === lookVal;
+        });
+      }
+      return null;
+    }).filter(Boolean);
+
+    if (missingSelected.length > 0) {
+      return [...options, ...missingSelected];
+    }
+
+    return options;
   }
 
   getFieldOptions(fieldName: string): any[] {
@@ -3502,7 +3693,6 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     const matchedOption = options.find(opt => opt[optionLabelKey] === labelOrLabels);
 
     if (!matchedOption) {
-      console.warn(`No option found with label "${labelOrLabels}" for field: ${fieldName}`);
       return labelOrLabels;
     }
 
@@ -3937,9 +4127,11 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
           // For dependent fields, trigger loading of options using parent value
           if (field.options?.type === 'dependent') {
             const parentField = field?.options?.parentField;
-            const parentValue = this.form?.get(parentField)?.value;
-            if (parentValue) {
-              this.loadDependentOptions(field, parentValue, this.form.get(field.name)?.value, field.name);
+            if (parentField && typeof parentField === 'string') {
+              const parentValue = this.form?.get(parentField)?.value;
+              if (parentValue) {
+                this.loadDependentOptions(field, parentValue, this.form.get(field.name)?.value, field.name);
+              }
             }
           }
           // For multi-selects, patch value after options are loaded
@@ -5679,6 +5871,25 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       this.form.get('totalAmount')!.setValue(total, { emitEvent: false });
     }
   }
+  private setupVehicleNumberToLedgerAutoFill(): void {
+    if (this.master !== 'vehicle') return;
+    if (!this.form) return;
+
+    const vehicleControl = this.form.get('vehicleNumber');
+    const ledgerControl = this.form.get('ledgerAccountNumber');
+
+    if (!vehicleControl || !ledgerControl) return;
+
+    let hasBeenFilled = false;
+
+    const sub = vehicleControl.valueChanges.subscribe((value: any) => {
+      if (hasBeenFilled) return;
+      ledgerControl.setValue(value ?? '', { emitEvent: false });
+      hasBeenFilled = true;
+    });
+
+    this.subscriptions.push(sub);
+  }
 
   onRoleDialogConfirm(payload: any): void {
     this.clientRolePayload = payload;
@@ -5747,6 +5958,12 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
 
     // Initial update
     updateFullUrl();
+  }
+
+  computeTotalTyres() {
+    const withoutStephne = parseFloat(this.form.get('noOfTyresWithoutStephne')?.value) || 0;
+    const stephne = parseFloat(this.form.get('noOfStephne')?.value) || 0;
+    this.form.get('totalTyres')?.setValue(withoutStephne + stephne, { emitEvent: false });
   }
 
 }

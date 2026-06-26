@@ -1,18 +1,48 @@
 import { Injectable } from '@angular/core';
 import { CanActivate, ActivatedRouteSnapshot, RouterStateSnapshot, Router } from '@angular/router';
 import { RoleManagementService } from '../services/role-management.service';
+import { TranslationService } from '@/core/i18n/translation.service';
+import { IndexedDbStoreService } from '@/core/i18n/indexeddb-store.service';
 
 
 @Injectable({
   providedIn: 'root'
 })
 export class AccessControlGuard implements CanActivate {
+  languageMenus: any[] = [];
+
   constructor(
     private roleManagementService: RoleManagementService,
-    private router: Router
+    private router: Router,
+    private translationService: TranslationService,
+    private indexedDbStoreService: IndexedDbStoreService
   ) {}
 
-  canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): boolean {
+  private isRouteInMenus(menus: any[], path: string): boolean {
+    const normalize = (p: string) => (p || '').trim().replace(/^\//, '').toLowerCase();
+    const normalizedPath = normalize(path);
+    for (const item of menus) {
+      if (item.routeLink && normalize(item.routeLink) === normalizedPath) {
+        return true;
+      }
+      if (Array.isArray(item.children) && item.children.length > 0) {
+        if (this.isRouteInMenus(item.children, path)) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  async canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): Promise<boolean> {
+    const languageCode = this.translationService.languageCode();
+    const menus = await this.indexedDbStoreService.getMenu(languageCode);
+    this.languageMenus = menus ?? [];
+    const path = state.url.split('?')[0];
+
+    if (this.languageMenus.length > 0 && this.isRouteInMenus(this.languageMenus, path)) {
+      return true;
+    }
 
     const queryString = state?.url?.split("?")[1];
     const params = Object.fromEntries(
@@ -62,4 +92,4 @@ export class AccessControlGuard implements CanActivate {
 
     return true;
   }
-} 
+}
