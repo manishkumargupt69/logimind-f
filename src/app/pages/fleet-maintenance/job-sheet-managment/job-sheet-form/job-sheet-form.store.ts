@@ -406,7 +406,6 @@ export class JobSheetFormStore {
 
   get selectedPreventiveMaintenances(): any[] {
     return (this.preventiveMaintenances?.controls || [])
-      .filter(ctrl => ctrl.get('selected')?.value === true)
       .map(ctrl => ctrl.value);
   }
 }

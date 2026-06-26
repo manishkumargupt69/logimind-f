@@ -34,7 +34,6 @@ import { primeNgModules } from '@/importPrimeNg';
 import { MobileCountryInputComponent } from '../components/mobile-country-input/mobile-country-input.component';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { RoleMenuMappingComponent } from '@/pages/masterData/global/role-menu-mapping/role-menu-mapping.component';
-import { AdminService } from '@/pages/masterData/admin/admin.service';
 import { ApiClientService } from '@/core/api/api-client.service';
 import { merge } from 'rxjs';
 import { EMPTY } from 'rxjs';
@@ -834,7 +833,6 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     private dynamicOptionsService: DynamicOptionsService,
     private masterFieldConfigService: MasterFieldConfigService,
     private confirmationService: ConfirmationService,
-    private adminService: AdminService,
     private commonFunctionService: CommonFunctionService,
     private http: HttpClient
 
@@ -843,9 +841,6 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
   }
   // --- GST Calculation State Cache ---
   private _gstListenerControls = new Set<any>();  // Keeps track of which controls already have listeners
-  private _branchStateId: string | null = null;   // Cached branch stateId
-  private _companyStateId: string | null = null;  // Cached company stateId
-  private _lastCompanyId: string | null = null;   // Track last selected company for change detection
   private _gstDetailAutoFillUpdateFn: (() => void) | null = null;
   private _gstDetailAttachListenersFn: (() => void) | null = null;
   private _isCompanyStorageListenerAttached = false;
@@ -867,10 +862,8 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       subscribeOnce(tabularForm.get(field), () => this.handlePODetailsGSTCalculation())
     );
 
-    subscribeOnce(this.form.get('branchId'), () => {
-      this._branchStateId = null;
-      this.handlePODetailsGSTCalculation();
-    });
+    subscribeOnce(this.form.get('branchId'), () => this.handlePODetailsGSTCalculation());
+    subscribeOnce(this.form.get('vendorId'), () => this.handlePODetailsGSTCalculation());
 
     const qtyCtrl = tabularForm.get('orderedQuantity');
     const rateCtrl = tabularForm.get('unitRate');
@@ -886,7 +879,6 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       subscribeOnce(rateCtrl, updateAmt);
       updateAmt(); // Initial amount setup
     }
-    this.detectCompanyChangeAndRecalculate();
 
     // --- Listen for PODetails tabular data changes to auto-update poAmount ---
     if (this.master === 'po') {
@@ -916,43 +908,6 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
         // Also recalc on direct array mutation (polling fallback)
         setInterval(recalcPoAmount, 1000);
       }
-    }
-  }
-
-  private detectCompanyChangeAndRecalculate() {
-    this._lastCompanyId = localStorage.getItem('selectCompanyId');
-
-    setInterval(async () => {
-      const currentCompanyId = localStorage.getItem('selectCompanyId');
-      if (currentCompanyId && currentCompanyId !== this._lastCompanyId) {
-        this._lastCompanyId = currentCompanyId;
-        this._companyStateId = await this.fetchCompanyStateId(currentCompanyId);
-        this.handlePODetailsGSTCalculation();
-      }
-    }, 2000); // Check every 2 seconds
-  }
-
-  private async fetchBranchStateId(branchId: string): Promise<string | null> {
-    try {
-      const payload = { filters: { id: { equals: branchId } }, select: { id: true, nameCode: true, stateId: true } };
-      const res: any = await this.dynamicOptionsService.getOptions({
-        type: 'dynamic',
-        endpoint: 'location/search-location',
-        payload
-      }).toPromise();
-      return res?.[0]?.stateId ?? null;
-    } catch {
-      return null;
-    }
-  }
-
-  private async fetchCompanyStateId(companyId: string): Promise<string | null> {
-    try {
-      const payload = { filters: { id: { equals: companyId } } };
-      const res: any = await this.adminService.getCompany(payload).toPromise();
-      return res?.data?.data?.[0]?.stateId ?? null;
-    } catch {
-      return null;
     }
   }
 
@@ -991,29 +946,24 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
 
-  private async handlePODetailsGSTCalculation() {
+  private handlePODetailsGSTCalculation() {
     const tabularForm = this.tabularForms['PODetails'];
     if (!tabularForm) return;
 
     const amountWithoutTax = +tabularForm.get('amountWithoutTax')?.value || 0;
     const taxRate = +tabularForm.get('taxRate')?.value || 0;
     const branchId = this.form.get('branchId')?.value;
-    if (!branchId) return;
+    const vendorId = this.form.get('vendorId')?.value;
+    if (!branchId || !vendorId) return;
 
-    if (!this._branchStateId)
-      this._branchStateId = await this.fetchBranchStateId(branchId);
+    // Read stateId directly from already-loaded dropdown options — no API calls needed
+    const branchStateId = (this.fieldOptions['branchId'] || []).find((o: any) => o.id === branchId)?.stateId;
+    const vendorStateId = (this.fieldOptions['vendorId'] || []).find((o: any) => o.id === vendorId)?.stateId;
+    if (!branchStateId || !vendorStateId) return;
 
-    const companyId = localStorage.getItem('selectCompanyId');
-    if (!companyId) return;
-
-    if (!this._companyStateId)
-      this._companyStateId = await this.fetchCompanyStateId(companyId);
-
-    if (!this._branchStateId || !this._companyStateId) return;
-
-    // --- GST Calculation ---
+    // Same state → CGST + SGST; different state → IGST
     let igst = 0, cgst = 0, sgst = 0;
-    if (this._branchStateId === this._companyStateId) {
+    if (branchStateId === vendorStateId) {
       cgst = sgst = +(amountWithoutTax * (taxRate / 2) / 100).toFixed(2);
     } else {
       igst = +(amountWithoutTax * taxRate / 100).toFixed(2);
@@ -1021,17 +971,11 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     const totalAmount = +(amountWithoutTax + igst + cgst + sgst).toFixed(2);
     tabularForm.patchValue({ igst, cgst, sgst, totalAmount }, { emitEvent: false });
 
-    // --- Sum totalAmount from all PODetails rows and set to poAmount if master === 'po' ---
+    // Update poAmount from all PODetails rows
     if (this.master === 'po') {
-      // tabularFieldData['PODetails'] is the array of all rows
       const poDetailsRows = this.tabularFieldData['PODetails'] || [];
-      const totalPOAmount = poDetailsRows.reduce((sum: number, row: any) => {
-        const amt = +row.totalAmount || 0;
-        return sum + amt;
-      }, 0);
-      if (this.form.get('poAmount')) {
-        this.form.get('poAmount')!.setValue(+totalPOAmount.toFixed(2), { emitEvent: false });
-      }
+      const totalPOAmount = poDetailsRows.reduce((sum: number, row: any) => sum + (+row.totalAmount || 0), 0);
+      this.form.get('poAmount')?.setValue(+totalPOAmount.toFixed(2), { emitEvent: false });
     }
   }
 
