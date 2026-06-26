@@ -23,7 +23,7 @@
 <!-- Disburse Dialog -->
 <p-dialog [(visible)]="showDisburseDialog" [header]="t('dialogs.disburseAdvance', 'Disburse Advance')" [modal]="true"
     [style]="{width: '450px'}">
-    <div class="flex flex-col gap-4 py-2" *ngIf="selectedAdvanceForDisburse">
+    <div [formGroup]="disburseForm" class="flex flex-col gap-4 py-2" *ngIf="selectedAdvanceForDisburse">
 
         <!-- Details Grid -->
         <div class="grid grid-cols-12 gap-y-2 text-sm bg-gray-50 p-4 rounded-md border border-gray-200">
@@ -52,14 +52,14 @@
         <div class="flex flex-col gap-2 mt-2">
             <label class="font-medium text-gray-700">{{ t('label.disburseAmount', 'Disburse Amount') }} <span
                     class="text-red-500">*</span></label>
-            <p-inputNumber [(ngModel)]="disburseAmount" mode="currency" currency="INR"
+            <p-inputNumber formControlName="disburseAmount" mode="currency" currency="INR"
                 [placeholder]="t('placeholder.enterAmount', 'Enter Amount')" class="w-full"
                 styleClass="w-full"></p-inputNumber>
         </div>
 
         <div class="flex flex-col gap-2">
             <label class="font-medium text-gray-700">{{ t('label.remarks', 'Remarks') }}</label>
-            <textarea pTextarea [(ngModel)]="disburseRemarks"
+            <textarea pTextarea formControlName="remarks"
                 [placeholder]="t('placeholder.enterRemarks', 'Enter Remarks')" rows="3" class="w-full"></textarea>
         </div>
     </div>
