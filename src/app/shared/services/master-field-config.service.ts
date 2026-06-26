@@ -769,6 +769,8 @@ export class MasterFieldConfigService {
                 options: {
                   type: 'dependent',
                   endpoint: 'postalCode/search-postalCode',
+                  searchPayloadKey:'area.code',
+                  searchPayloadType:'array',
                   parentField: 'cityId',
                   payload: {
                     include: { area: { orderBy: { code: 'asc' } } }
@@ -946,6 +948,8 @@ export class MasterFieldConfigService {
                     },
                     'Postalcode': {
                       endpoint: 'postalCode/search-postalCode',
+                      searchPayloadKey:'area.code',
+                      searchPayloadType:'array',
                       responseTransform: (response: any) => {
                         const areas = response.data?.data?.flatMap((postalCode: any) => postalCode?.area || []) || [];
                         return areas.sort((a: { code: string }, b: { code: string }) =>
@@ -1109,6 +1113,8 @@ export class MasterFieldConfigService {
                     },
                     'Postalcode': {
                       endpoint: 'postalCode/search-postalCode',
+                      searchPayloadKey:'area.code',
+                      searchPayloadType:'array',
                       responseTransform: (response: any) => {
                         const areas = response.data?.data?.flatMap((postalCode: any) => postalCode?.area || []) || [];
                         return areas.sort((a: { code: string }, b: { code: string }) =>
@@ -1268,6 +1274,8 @@ export class MasterFieldConfigService {
                     },
                     'Postalcode': {
                       endpoint: 'postalCode/search-postalCode',
+                      searchPayloadKey:'area.code',
+                      searchPayloadType:'array',
                       responseTransform: (response: any) => {
                         const areas = response.data?.data?.flatMap((postalCode: any) => postalCode?.area || []) || [];
                         return areas.sort((a: { code: string }, b: { code: string }) =>
@@ -1718,6 +1726,8 @@ export class MasterFieldConfigService {
                   type: 'dependent',
                   endpoint: 'postalCode/search-postalCode',
                   parentField: 'cityId',
+                  searchPayloadKey:'area.code',
+                  searchPayloadType:'array',
                   payload: {
                     include: { area: { orderBy: { code: 'asc' } } }
                   },
@@ -5752,6 +5762,8 @@ export class MasterFieldConfigService {
                   },
                   optionLabel: 'code',
                   optionValue: 'id',
+                  searchPayloadKey:'area.code',
+                  searchPayloadType:'array',
                   responseTransform: (response: any) => {
                     const areas = response.data?.data?.flatMap((postalCode: any) => postalCode?.area || []) || [];
                     return areas.sort((a: { code: string }, b: { code: string }) =>
@@ -7027,6 +7039,8 @@ export class MasterFieldConfigService {
                 options: {
                   type: 'dependent',
                   endpoint: 'postalCode/search-postalCode',
+                  searchPayloadKey:'area.code',
+                  searchPayloadType:'array',
                   parentField: 'cityId',
                   payload: {
                     include: { area: { orderBy: { code: 'asc' } } }
@@ -7437,6 +7451,8 @@ export class MasterFieldConfigService {
                         options: {
                           type: 'dependent',
                           endpoint: 'postalCode/search-postalCode',
+                          searchPayloadKey:'area.code',
+                          searchPayloadType:'array',
                           parentField: 'cityId',
                           payload: {
                             include: { area: { orderBy: { code: 'asc' } } }
@@ -8670,6 +8686,8 @@ export class MasterFieldConfigService {
                 options: {
                   type: 'dependent',
                   endpoint: 'postalCode/search-postalCode',
+                  searchPayloadKey:'area.code',
+                  searchPayloadType:'array',
                   parentField: 'cityId',
                   payload: {
                     include: { area: { orderBy: { code: 'asc' } } }
@@ -9222,6 +9240,8 @@ export class MasterFieldConfigService {
                 options: {
                   type: 'dependent',
                   endpoint: 'postalCode/search-postalCode',
+                  searchPayloadKey:'area.code',
+                  searchPayloadType:'array',
                   parentField: 'cityId',
                   payload: {
                     include: { area: { orderBy: { code: 'asc' } } }
@@ -10160,6 +10180,8 @@ export class MasterFieldConfigService {
                 options: {
                   type: 'dependent',
                   endpoint: 'postalCode/search-postalCode',
+                  searchPayloadKey:'area.code',
+                  searchPayloadType:'array',
                   parentField: 'cityId',
                   payload: {
                     include: { area: { orderBy: { code: 'asc' } } }
