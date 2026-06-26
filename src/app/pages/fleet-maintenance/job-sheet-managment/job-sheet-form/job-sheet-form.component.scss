@@ -206,15 +206,16 @@ $spacing-xl: 2rem;
 
 // PM row highlighting
 ::ng-deep {
-  .pm-row-due>td {
-    background: rgba(var(--p-primary-rgb, 59, 130, 246), 0.04) !important;
+  .pm-row-due > td {
+    // no highlight — selected field removed
   }
 
-  .pm-row-additional>td {
-    background: rgba(250, 204, 21, 0.06) !important;
-    border-left: 3px solid #f59e0b !important;
+  .pm-row-additional > td {
+    background: rgba(250, 204, 21, 0.04) !important;
+    border-left: 2px solid rgba(245, 158, 11, 0.25) !important;
   }
 }
+
 
 // ----------------------------------------------------------------------------
 // ORM Cards (compact)

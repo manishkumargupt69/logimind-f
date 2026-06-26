@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { ApiClientService } from '@/core/api/api-client.service';
 import { environment } from 'src/environment/environment';
 import { Observable } from 'rxjs';
-import { TRIP_ENDPOINTS, VEHICLE_ENDPOINTS, QUICK_CODE_ENDPOINTS, VENDOR_ENDPOINTS, TRIP_ADVANCE_REQUEST_ENDPOINTS } from '@/apiEndPoint';
+import { TRIP_ENDPOINTS, VEHICLE_ENDPOINTS, QUICK_CODE_ENDPOINTS, VENDOR_ENDPOINTS, TRIP_ADVANCE_REQUEST_ENDPOINTS, TRIP_ADVANCE_DISBURSE_ENDPOINTS } from '@/apiEndPoint';
 
 @Injectable({
   providedIn: 'root'
@@ -52,7 +52,7 @@ export class TripAdvanceRequestService {
   }
 
   getAdvanceDisbursements(payload: any): Observable<any> {
-    return this.apiClient.post(`tripAdvanceDisburse/search-disburse`, payload);
+    return this.apiClient.post(TRIP_ADVANCE_DISBURSE_ENDPOINTS.GET_ALL, payload);
   }
 
   deleteTripAdvanceRequest(ids: any[]): Observable<any> {
@@ -60,18 +60,51 @@ export class TripAdvanceRequestService {
   }
 
   detailTripAdvance(id: string, payload: any): Observable<any> {
-    return this.apiClient.post(`tripAdvanceRequest/details-tripAdvanceRequest/${id}`, payload);
+    return this.apiClient.post(`${TRIP_ADVANCE_REQUEST_ENDPOINTS.GET_DETAIL}/${id}`, payload);
   }
 
   updateAdvanceRequestStatus(payload: { ids: string[], status: string }): Observable<any> {
-    return this.apiClient.put(`tripAdvanceRequest/update-status`, payload);
+    return this.apiClient.put(TRIP_ADVANCE_REQUEST_ENDPOINTS.UPDATE_STATUS, payload);
   }
 
   processDisbursement(payload: { id: string, type: string }): Observable<any> {
-    return this.apiClient.post(`tripAdvanceRequest/process-disbursement`, payload);
+    return this.apiClient.post(TRIP_ADVANCE_REQUEST_ENDPOINTS.PROCESS_DISBURSEMENT, payload);
   }
 
   searchDisbursements(advanceRequestId: string, payload: any = {}): Observable<any> {
-    return this.apiClient.post(`tripAdvanceDisburse/search-disburse`, payload);
+    return this.apiClient.post(TRIP_ADVANCE_DISBURSE_ENDPOINTS.GET_ALL, payload);
+  }
+
+  addDisbursement(payload: any): Observable<any> {
+    return this.apiClient.post(TRIP_ADVANCE_DISBURSE_ENDPOINTS.ADD, payload);
+  }
+
+  downloadHappayExcel(ids: string[]): Observable<any> {
+    return this.apiClient.post(TRIP_ADVANCE_DISBURSE_ENDPOINTS.HAPPAY_DOWNLOAD, { advanceRequestIds: ids });
+  }
+
+  downloadHsdExcel(ids: string[]): Observable<any> {
+    return this.apiClient.post(TRIP_ADVANCE_DISBURSE_ENDPOINTS.HSD_DOWNLOAD, { advanceRequestIds: ids });
+  }
+
+  uploadHappayExcel(formData: FormData): Observable<any> {
+    return this.apiClient.post(TRIP_ADVANCE_DISBURSE_ENDPOINTS.HAPPAY_UPLOAD, formData);
+  }
+
+  uploadHsdExcel(formData: FormData): Observable<any> {
+    return this.apiClient.post(TRIP_ADVANCE_DISBURSE_ENDPOINTS.HSD_UPLOAD, formData);
+  }
+
+  triggerFileDownload(relativeUrl: string): void {
+    if (!relativeUrl) return;
+    const baseUrl = this.baseUrl.replace(/\/$/, '');
+    const fileUrl = baseUrl + (relativeUrl.startsWith('/') ? relativeUrl : '/' + relativeUrl);
+    const link = document.createElement('a');
+    link.href = fileUrl;
+    link.download = '';
+    link.target = '_blank';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   }
 }

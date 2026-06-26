@@ -66,10 +66,13 @@ export class JobSheetFacadeService {
     return [];
   }
 
-  searchLocations(query?: string): Observable<DropdownOption[]> {
+  searchLocations(query?: string, locationId?: string): Observable<DropdownOption[]> {
     const filters: any = {};
     if (query) {
       filters.nameCode = { contains: query };
+    }
+    if (locationId) {
+      filters.id = { equals: locationId };
     }
     return this.jobSheetService.searchLocations({
       page: 1,

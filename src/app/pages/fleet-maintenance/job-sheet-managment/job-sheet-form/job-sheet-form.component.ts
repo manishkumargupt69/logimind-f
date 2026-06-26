@@ -1747,7 +1747,20 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     const selectedBranchId = localStorage.getItem('selectBranchId');
     if (selectedBranchId && !this.jobSheetForm.get('basic_info.locationId')?.value) {
       this.jobSheetForm.patchValue({ basic_info: { locationId: selectedBranchId } });
-      this.facade.searchLocations().subscribe(locs => {
+
+      // First, try loading from local locations (stored in loginInfo) for instant display
+      const localLocs = this.facade.loadLocalLocations();
+      const localOpt = localLocs.find(o => o.value === selectedBranchId);
+      if (localOpt) {
+        this.selectedLocationOption = localOpt;
+        this.selectedLocationCompanyId = localOpt.companyId || null;
+        this.locationOptions = [localOpt];
+        this.store.locationName = localOpt.label || '';
+        this.cdr.markForCheck();
+      }
+
+      // Query the API specifically for this branch ID to ensure we have it correctly
+      this.facade.searchLocations(undefined, selectedBranchId).subscribe(locs => {
         const preselectedOpt = locs.find(o => o.value === selectedBranchId);
         if (preselectedOpt) {
           this.selectedLocationOption = preselectedOpt;
