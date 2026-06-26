@@ -1737,7 +1737,10 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "timeFromBeforeTimeTo": "Time From must be before Time To.",
         "timeToAfterTimeFrom": "Time To must be after Time From.",
         "workshopRequired": "Workshop is required",
-        "workshopTypeRequired": "Workshop Type is required"
+        "workshopTypeRequired": "Workshop Type is required",
+        "failedToDownload": "Export failed: No file URL received.",
+        "exportFailed": "Export failed.",
+        "uploadFailed": "Failed to upload Excel."
     },
     "common": {
         "refresh": "Refresh",
@@ -1838,7 +1841,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "addUpToDetails": "Add up to detail(s) for this row",
         "permissionDeniedBadge": "Permission Check",
         "permissionDeniedTitle": "You do not have permission to view this page.",
-        "permissionDeniedMessage": "Please contact your system admin if you believe this access should be available to your role."
+        "permissionDeniedMessage": "Please contact your system admin if you believe this access should be available to your role.",
+        "downloadStarted": "Download started successfully.",
+        "uploadSuccess": "Excel uploaded and processed successfully."
     },
     "meta": {
         "lang": "en",
