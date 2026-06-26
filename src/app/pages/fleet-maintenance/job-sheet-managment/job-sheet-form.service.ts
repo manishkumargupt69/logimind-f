@@ -114,7 +114,25 @@ export class JobSheetFormService {
   }
 
   getJobSheetDetail(id: string): Observable<any> {
-    return this.apiClient.post<any>(`${JOB_SHEET_MANAGMENT_ENDPOINTS.GET_DETAIL}/${id}`, {});
+    return this.apiClient.post<any>(`${JOB_SHEET_MANAGMENT_ENDPOINTS.GET_DETAIL}/${id}`, {
+      include: {
+        attachments: true,
+        type: { select: { codeValue: true } },
+        driverComplaints: {
+          include: { workGroup: true, workItem: true },
+          orderBy: { lineNo: "asc" },
+        },
+        preventiveMaintenances: {
+          include: { workGroup: true, workItem: true, scheduleDetail: true },
+          orderBy: { lineNo: "asc" },
+        },
+        materialRequirements: {
+          include: { itemGroup: true, itemSubGroup: true, item: true },
+          orderBy: { lineNo: "asc" },
+        },
+        mechanics: { include: { workSubGroup: true } },
+      },
+    });
   }
 
   addJobSheet(payload: Partial<JobSheetPayload>): Observable<any> {

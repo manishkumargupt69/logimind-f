@@ -1404,10 +1404,9 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       this.locationOptions = [this.selectedLocationOption];
     }
 
-    if (detail.type || detail.jobSheetType) {
-      const typeOpt = detail.type || detail.jobSheetType;
+    if (detail.type) {
       this.selectedTypeOption = {
-        label: typeOpt.codeValue || typeOpt.nameCode || 'Selected Type',
+        label: detail.type.codeValue || detail.type.nameCode || 'Selected Type',
         value: detail.typeId
       };
       this.jobSheetTypeOptions = [this.selectedTypeOption];
