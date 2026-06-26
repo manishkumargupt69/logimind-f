@@ -25,6 +25,7 @@
     <div class="lazy-dropdown-search">
       <i class="pi pi-search search-icon"></i>
       <input
+        #searchInput
         type="text"
         [(ngModel)]="searchText"
         (input)="onSearch($event)"
