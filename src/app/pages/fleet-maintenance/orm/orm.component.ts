@@ -51,6 +51,7 @@ export class OrmComponent implements OnInit {
       search: payload.search ? { ormNumber: payload.search } : undefined,
       filters: payload.filters || undefined,
       "select": {
+        "id": true,
         "ormNumber": true,
         "ormDate": true,
         "tripsheetNo": true,
@@ -62,6 +63,11 @@ export class OrmComponent implements OnInit {
         "approvedAmount": true,
         "createdBy": true,
         "createdAt": true,
+        "driverComments": true,
+        "fleetSupervisorRemarks": true,
+        "maintenanceSupervisorRemarks": true,
+        "verificationRemarks": true,
+        "verifiedBy": true,
         "parts": {
           "select": {
             "itemWorkSubGroup": {
