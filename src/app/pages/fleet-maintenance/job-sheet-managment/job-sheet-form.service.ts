@@ -100,6 +100,11 @@ export class JobSheetFormService {
       limit: 1,
       sortBy: 'createdAt',
       sortOrder: 'desc',
+      select: {
+        id: true,
+        parameterName: true,
+        parameterValue: true
+      },
       filters: {
         parameterName: parameterName
       }
@@ -114,7 +119,45 @@ export class JobSheetFormService {
   }
 
   getJobSheetDetail(id: string): Observable<any> {
-    return this.apiClient.post<any>(`${JOB_SHEET_MANAGMENT_ENDPOINTS.GET_DETAIL}/${id}`, {});
+    return this.apiClient.post<any>(`${JOB_SHEET_MANAGMENT_ENDPOINTS.GET_DETAIL}/${id}`, {
+      include: {
+        attachments: true,
+        type: { select: { codeValue: true } },
+        driverComplaints: {
+          include: {
+            workGroup: {
+              select: {
+                id: true,
+                "itemWorkSubGroup": {
+                  "select": { "id": true, "codeValue": true }
+                }
+              }
+            },
+            workItem: { "select": { "nameCode": true, id: true } }
+          },
+          orderBy: { lineNo: "asc" },
+        },
+        preventiveMaintenances: {
+          include: {
+            workGroup: {
+              select: {
+                id: true,
+                "itemWorkSubGroup": {
+                  "select": { "id": true, "codeValue": true }
+                }
+              }
+            }
+            , workItem: { "select": { "nameCode": true, id: true } }, scheduleDetail: true
+          },
+          orderBy: { lineNo: "asc" },
+        },
+        materialRequirements: {
+          include: { itemGroup: true, itemSubGroup: true, item: true },
+          orderBy: { lineNo: "asc" },
+        },
+        mechanics: { include: { workSubGroup: true } },
+      },
+    });
   }
 
   addJobSheet(payload: Partial<JobSheetPayload>): Observable<any> {
@@ -370,7 +413,8 @@ export class JobSheetFormService {
   /**
    * Fetch previous work done (workItem entries) for a specific vehicle and work item.
    */
-  getPreviousWorkDone(workItemId: string, vehicleNumber: string, limit = 1): Observable<any> {
+  getPreviousWorkDone(workItemId: string | string[], vehicleNumber: string, limit = 1): Observable<any> {
+    const workItemFilter = Array.isArray(workItemId) ? { in: workItemId } : workItemId;
     return this.apiClient.post<any>(JOB_SHEET_DETAIL_ENDPOINTS.GET_ALL, {
       page: 1,
       limit: limit,
@@ -395,10 +439,11 @@ export class JobSheetFormService {
       },
       filters: {
         vehicleNumber: vehicleNumber,
-        workItemId: workItemId
+        workItemId: workItemFilter
       }
     });
   }
+
 
 
 

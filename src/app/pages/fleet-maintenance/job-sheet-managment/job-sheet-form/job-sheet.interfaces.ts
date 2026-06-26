@@ -136,6 +136,7 @@ export interface PreventiveMaintenanceItem {
   everyRunKm?: number;
   periodDays?: number;
   mandatory?: boolean;
+  lastJobSheetNumber?: string | null;
 }
 
 export interface JobSheetPayload {
@@ -165,6 +166,7 @@ export interface JobSheetPayload {
   tyreSupervisorId?: string;
   addKmRun?: number;
   supervisorName?: string;
+  licenseValidTill?: string | Date | null;
 }
 
 export interface StepConfig {

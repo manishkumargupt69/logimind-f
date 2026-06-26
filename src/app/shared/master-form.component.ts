@@ -573,6 +573,7 @@ export class MasterFormComponent implements OnInit {
 
       payload: {
         "include": {
+          nearestCity: { "select": { "id": true, "nameCode": true } },
           "attachments": true,
           "parts": {
             "select": {
