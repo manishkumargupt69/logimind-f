@@ -336,12 +336,13 @@ export class JobSheetFacadeService {
   /**
    * Fetch previous work done (workItem entries) for a specific vehicle and work item.
    */
-  getPreviousWorkDone(workItemId: string, vehicleNumber: string, limit = 1): Observable<any[]> {
+  getPreviousWorkDone(workItemId: string | string[], vehicleNumber: string, limit = 1): Observable<any[]> {
     return this.jobSheetService.getPreviousWorkDone(workItemId, vehicleNumber, limit).pipe(
       map(res => res?.data?.data || []),
       catchError(() => of([]))
     );
   }
+
 
   getItemsByWorkGroup(workGroupId: string, search: string = ''): Observable<DropdownOption[]> {
     return this.jobSheetService.getItemsByWorkGroup(workGroupId, search).pipe(

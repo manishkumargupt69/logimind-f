@@ -36,6 +36,8 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges {
   complaintForm!: FormGroup;
   showFormPanel = false;
   editingComplaintIndex: number | null = null;
+  selectedWorkGroupData: any = null;
+  selectedWorkItemData: any = null;
 
   // Endpoints
   workGroupEndpoint = environment.baseUrls.api + 'itemWorkSubGroup/search-itemWorkSubGroup';
@@ -115,14 +117,22 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges {
       parsedDate = new Date(dateStr);
     }
 
+    const workGroupId = complaint?.workGroupId || null;
+    const workGroupName = complaint?.workGroupName || complaint?.workGroup?.itemWorkSubGroup?.codeValue || complaint?.workGroup?.description || '';
+    const workItemId = complaint?.workItemId || complaint?.workItem?.id || null;
+    const workItemName = complaint?.workItemName || complaint?.workItem?.nameCode || complaint?.workItem?.itemName || '';
+
+    this.selectedWorkGroupData = workGroupId ? { label: workGroupName, value: workGroupId } : null;
+    this.selectedWorkItemData = workItemId ? { label: workItemName, value: workItemId } : null;
+
     this.complaintForm = this.fb.group({
       id: [complaint?.id || null],
       lineNo: [complaint?.lineNo || null],
       complaintDate: [parsedDate, Validators.required],
-      workGroupId: [complaint?.workGroupId || null, Validators.required],
-      workGroupName: [complaint?.workGroupName || ''],
-      workItemId: [{ value: complaint?.workItemId || null, disabled: !complaint?.workGroupId }],
-      workItemName: [complaint?.workItemName || ''],
+      workGroupId: [workGroupId, Validators.required],
+      workGroupName: [workGroupName],
+      workItemId: [{ value: workItemId, disabled: !workGroupId }],
+      workItemName: [workItemName],
       moveToWorkList: [complaint?.moveToWorkList ?? false],
       complaint: [complaint?.complaint || '', Validators.required],
       actionRemarks: [complaint?.actionRemarks || '']
@@ -201,6 +211,9 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges {
     this.complaintForm.get('workItemName')?.setValue('');
     this.complaintForm.get('workGroupName')?.setValue(option ? option.label : '');
 
+    this.selectedWorkGroupData = option ? { label: option.label, value: option.value } : null;
+    this.selectedWorkItemData = null;
+
     if (option && option.value) {
       workItemIdControl?.enable();
     } else {
@@ -212,7 +225,10 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges {
 
   onLocalWorkItemChange(option: any): void {
     const workItemId = this.complaintForm.get('workItemId')?.value;
-    if (!workItemId) return;
+    if (!workItemId) {
+      this.selectedWorkItemData = null;
+      return;
+    }
 
     const isDuplicate = this.formArray.controls.some((ctrl, idx) => {
       if (this.editingComplaintIndex !== null && idx === this.editingComplaintIndex) {
@@ -225,9 +241,12 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges {
       this.utilityService.showWarn(this.t('errorMessages.duplicateWorkItem', 'This work item is already selected.'));
       this.complaintForm.get('workItemId')?.setValue(null);
       this.complaintForm.get('workItemName')?.setValue('');
+      this.selectedWorkItemData = null;
       this.cdr.markForCheck();
     } else {
-      this.complaintForm.get('workItemName')?.setValue(option ? option.label : '');
+      const label = option ? option.label : '';
+      this.complaintForm.get('workItemName')?.setValue(label);
+      this.selectedWorkItemData = option ? { label, value: workItemId } : null;
     }
   }
 
