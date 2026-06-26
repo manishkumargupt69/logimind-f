@@ -227,6 +227,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "csv": "CSV",
         "view": "View",
         "save": "Save",
+        "saveAndExit": "Save & Exit",
         "update": "Update",
         "cancel": "Cancel",
         "download": "Download",

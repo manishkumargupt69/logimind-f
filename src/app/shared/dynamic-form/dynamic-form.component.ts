@@ -740,6 +740,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
   @Input() tabularViewButtonLabel: string = 'View Details'; // Added tabularViewButtonLabel input
 
   @Output() formSubmit = new EventEmitter<any>();
+  @Output() formSaveAndStay = new EventEmitter<any>();
   @Output() submitConfirmed = new EventEmitter<any>();
   @Input() showSubmitButton: boolean = false;
   @Output() formCancel = new EventEmitter<any>();
@@ -2211,15 +2212,27 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
 
       formData.append('data', JSON.stringify(payloadForJson));
       // formData.append('filesInfo', JSON.stringify(filesInfo));
-      this.formSubmit.emit(formData);
+      if (this.isSaveAndStay) {
+        this.formSaveAndStay.emit(formData);
+      } else {
+        this.formSubmit.emit(formData);
+      }
     } else {
-      this.formSubmit.emit(finalPayload);
+      if (this.isSaveAndStay) {
+        this.formSaveAndStay.emit(finalPayload);
+      } else {
+        this.formSubmit.emit(finalPayload);
+      }
     }
 
     // Re-enable form after short delay
     setTimeout(() => {
       this.isSubmitting = false;
       this.form.enable();
+      if (this.isSaveAndStay) {
+        this.isSaveAndStay = false;
+        this.onReset();
+      }
     }, 1000);
   }
   private generateFileUploadId(): string {
@@ -2548,6 +2561,12 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
 
   onCancel() { this.formCancel.emit('true'); }
   onReset() { this.form.reset(); }
+
+  private isSaveAndStay = false;
+  onSaveAndStay() {
+    this.isSaveAndStay = true;
+    this.onSubmit();
+  }
 
   isRequired(field: any) {
     // Handle both regular fields and tabular field columns
