@@ -1,17 +1,4 @@
 <div>
-  <!-- Warning: Missing Skill Groups -->
-  <p-message *ngIf="missingSkillGroups.length > 0" severity="warn" styleClass="mb-4 w-full block">
-    <ng-template pTemplate>
-      <div class="flex items-center gap-2 w-full">
-        <i class="pi pi-exclamation-triangle"></i>
-        <span>{{ t('warningMessages.missingSkillGroups', 'Warning: Missing mechanics for the following selected
-          preventive maintenance work groups:') }}
-          <strong>{{ missingSkillGroups.join(', ') }}</strong>
-        </span>
-      </div>
-    </ng-template>
-  </p-message>
-
   <!-- Header + Add Manual Button -->
   <div class="flex justify-between items-center mb-3">
     <h4 class="font-bold text-lg m-0">{{ t('label.workList', 'Work List') }}</h4>
@@ -20,71 +7,88 @@
   </div>
 
   <!-- Manual Add/Edit Form Panel -->
-  <div *ngIf="showPmFormPanel" class="bg-gray-50 border border-gray-200 rounded-lg p-4 mb-4">
-    <h5 class="font-bold text-base mb-3 text-gray-800">
-      {{ editingPmIndex !== null ? t('buttons.editManual', 'Edit Maintenance') : t('buttons.addManual', 'Add
-      Manually') }}
-    </h5>
+  @if(showPmFormPanel) {
+  <div class="bg-gray-50 border border-gray-200 rounded-lg p-3 mb-3">
     <div [formGroup]="pmForm">
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-2 items-end">
         <!-- Work Group -->
-        <div class="flex flex-col gap-1">
-          <label for="dialogWorkGroupId" class="font-semibold text-sm">
+        <div class="flex flex-col gap-1 p-fluid col-span-12 md:col-span-4 lg:col-span-3">
+          <label for="dialogWorkGroupId" class="font-semibold text-xs text-gray-700">
             {{ t('label.workGroup', 'Work Group') }} <span class="text-red-500">*</span>
           </label>
           <p-dropdown id="dialogWorkGroupId" [options]="workGroupOptions" formControlName="workGroupId"
             [placeholder]="t('placeholder.selectWorkGroup', 'Select Group')" appendTo="body" styleClass="w-full"
             optionLabel="label" optionValue="value" [filter]="true"
             (onChange)="workGroupChange.emit(false)"></p-dropdown>
-          <div class="error-message text-red-500 text-xs mt-1"
+          <div class="error-message text-red-500 text-xs mt-0.5"
             *ngIf="pmForm.get('workGroupId')?.invalid && pmForm.get('workGroupId')?.touched">
             {{ t('errorMessages.workGroupRequired', 'Work Group is required') }}
           </div>
         </div>
 
         <!-- Work Item -->
-        <div class="flex flex-col gap-1">
-          <label for="dialogWorkItemId" class="font-semibold text-sm">
+        <div class="flex flex-col gap-1 p-fluid col-span-12 md:col-span-4 lg:col-span-3">
+          <label for="dialogWorkItemId" class="font-semibold text-xs text-gray-700">
             {{ t('label.workItem', 'Work Item') }} <span class="text-red-500">*</span>
           </label>
           <p-dropdown id="dialogWorkItemId" [options]="filteredDialogWorkItemOptions" formControlName="workItemId"
             [placeholder]="t('placeholder.selectWorkItem', 'Select Item')" appendTo="body" styleClass="w-full"
             optionLabel="label" optionValue="value" [filter]="true" (onFilter)="workItemFilter.emit($event)"
             [disabled]="!pmForm.get('workGroupId')?.value"></p-dropdown>
-          <div class="error-message text-red-500 text-xs mt-1"
+          <div class="error-message text-red-500 text-xs mt-0.5"
             *ngIf="pmForm.get('workItemId')?.invalid && pmForm.get('workItemId')?.touched">
             {{ t('errorMessages.workItemRequired', 'Work Item is required') }}
           </div>
         </div>
 
         <!-- Remarks -->
-        <div class="flex flex-col gap-1">
-          <label for="dialogRemarks" class="font-semibold text-sm">
+        <div class="flex flex-col gap-1 p-fluid col-span-12 md:col-span-4 lg:col-span-4">
+          <label for="dialogRemarks" class="font-semibold text-xs text-gray-700">
             {{ t('label.remarks', 'Remarks') }}
           </label>
-          <textarea pInputTextarea id="dialogRemarks" formControlName="remarks" rows="1"
-            [placeholder]="t('placeholder.enterRemarks', 'Enter remarks')" class="w-full"></textarea>
+          <input pInputText id="dialogRemarks" formControlName="remarks"
+            [placeholder]="t('placeholder.enterRemarks', 'Enter remarks')" class="w-full" />
         </div>
-      </div>
 
-      <div class="flex justify-end gap-2 mt-4">
-        <button pButton type="button" [label]="t('buttons.cancel', 'Cancel')"
-          class="p-button-outlined p-button-secondary p-button-sm" (click)="closePmDialog.emit()"></button>
-        <button pButton type="button"
-          [label]="editingPmIndex !== null ? t('buttons.update', 'Update') : t('buttons.add', 'Add')"
-          [disabled]="pmForm.invalid" class="p-button p-button-primary p-button-sm"
-          (click)="savePmDialog.emit()"></button>
+        <!-- Buttons -->
+        <div class="flex justify-end gap-1.5 col-span-12 md:col-span-4 lg:col-span-2 mb-0.5">
+          <button pButton type="button" [label]="t('buttons.cancel', 'Cancel')"
+            class="p-button-outlined p-button-secondary p-button-sm w-full md:w-auto" (click)="closePmDialog.emit()"></button>
+          <button pButton type="button"
+            [label]="editingPmIndex !== null ? t('buttons.update', 'Update') : t('buttons.add', 'Add')"
+            [disabled]="pmForm.invalid" class="p-button p-button-primary p-button-sm w-full md:w-auto"
+            (click)="savePmDialog.emit()"></button>
+        </div>
       </div>
     </div>
   </div>
+  }
 
   <!-- PM Table -->
-  <div *ngIf="!pmLoading" class="compact-table-container">
-    <p-table [value]="formArray.controls" styleClass="p-datatable-sm p-datatable-gridlines" responsiveLayout="scroll">
+  @if(!pmLoading){
+  <!-- Filter bar (same design as master-list global search) -->
+  <div class="pm-table-filter-bar">
+    <div class="pm-search-wrap">
+      <input pInputText type="text"
+        [ngModel]="filterGlobal()" (ngModelChange)="filterGlobal.set($event)"
+        [placeholder]="t('placeholder.search', 'Search...')"
+        class="pm-search-input" />
+      <i class="pi pi-search pm-search-icon"></i>
+    </div>
+    <button pButton type="button" icon="pi pi-filter-slash"
+      class="p-button-text p-button-sm pm-filter-clear-btn"
+      [disabled]="!filterGlobal()"
+      [pTooltip]="t('buttons.clearFilter', 'Clear filter')"
+      tooltipPosition="left"
+      (click)="filterGlobal.set('')"
+      [attr.aria-label]="t('buttons.clearFilter', 'Clear filter')">
+    </button>
+  </div>
+  <div class="compact-table-container">
+    <p-table [value]="filteredPmControls" styleClass="p-datatable-sm p-datatable-gridlines" responsiveLayout="scroll">
       <ng-template pTemplate="header">
         <tr>
           <th style="width: 3rem" class="text-center">#</th>
-          <th style="width: 3.5rem" class="text-center">{{ t('label.selected', 'Select') }}</th>
           <th style="width: 14rem">{{ t('label.workGroup', 'Work Group') }}</th>
           <th style="width: 14rem">{{ t('label.workItem', 'Work Item') }}</th>
           <th style="width: 6rem" class="text-center">{{ t('label.overdueKm', 'Overdue KM') }}</th>
@@ -92,85 +96,77 @@
           <th style="width: 5rem" class="text-center">{{ t('label.mandatory', 'Mandatory') }}</th>
           <th style="width: 12rem" class="text-center">{{ t('label.mechanics', 'Mechanics') }}</th>
           <th>{{ t('label.remarks', 'Remarks') }}</th>
-          <th *ngIf="!isReadOnly" style="width: 5.5rem" class="text-center">{{ t('label.action', 'Action') }}
-          </th>
+          <th *ngIf="!isReadOnly" style="width: 5.5rem" class="text-center">{{ t('label.action', 'Action') }}</th>
         </tr>
       </ng-template>
 
-      <ng-template pTemplate="body" let-ctrl let-i="rowIndex">
-        <tr [formGroup]="$any(ctrl)" [class.pm-row-due]="ctrl.get('selected')?.value && !ctrl.get('additional')?.value"
-          [class.pm-row-additional]="ctrl.get('additional')?.value">
-          <td class="text-center text-sm">{{ i + 1 }}</td>
-
-          <td class="text-center">
-            <p-checkbox formControlName="selected" [binary]="true"
-              [disabled]="isReadOnly || ctrl.get('mandatory')?.value"></p-checkbox>
-          </td>
+      <ng-template pTemplate="body" let-item>
+        <tr [formGroup]="$any(item.ctrl)" [class.pm-row-due]="item.ctrl.get('selected')?.value && !item.ctrl.get('additional')?.value"
+          [class.pm-row-additional]="item.ctrl.get('additional')?.value">
+          <td class="text-center text-sm">{{ item.originalIndex + 1 }}</td>
 
           <td class="p-fluid">
             <span class="text-sm font-medium">
-              {{ ctrl.get('workGroupName')?.value || '—' }}
+              {{ item.ctrl.get('workGroupName')?.value || '—' }}
             </span>
           </td>
 
           <td class="p-fluid">
             <span class="text-sm">
-              {{ ctrl.get('workItemName')?.value || '—' }}
+              {{ item.ctrl.get('workItemName')?.value || '—' }}
             </span>
           </td>
 
-          <td class="text-center text-sm" [class.text-red-600]="ctrl.get('overdueKm')?.value > 0"
-            [class.font-bold]="ctrl.get('overdueKm')?.value > 0">
-            {{ ctrl.get('overdueKm')?.value > 0 ? (ctrl.get('overdueKm')?.value | number) : '—' }}
+          <td class="text-center text-sm" [class.text-red-600]="item.ctrl.get('overdueKm')?.value > 0"
+            [class.font-bold]="item.ctrl.get('overdueKm')?.value > 0">
+            {{ item.ctrl.get('overdueKm')?.value > 0 ? (item.ctrl.get('overdueKm')?.value | number) : '—' }}
           </td>
 
-          <td class="text-center text-sm" [class.text-red-600]="ctrl.get('overdueDays')?.value > 0"
-            [class.font-bold]="ctrl.get('overdueDays')?.value > 0">
-            {{ ctrl.get('overdueDays')?.value > 0 ? ctrl.get('overdueDays')?.value : '—' }}
+          <td class="text-center text-sm" [class.text-red-600]="item.ctrl.get('overdueDays')?.value > 0"
+            [class.font-bold]="item.ctrl.get('overdueDays')?.value > 0">
+            {{ item.ctrl.get('overdueDays')?.value > 0 ? item.ctrl.get('overdueDays')?.value : '—' }}
           </td>
-
-
 
           <td class="text-center">
-            <p-tag *ngIf="ctrl.get('mandatory')?.value" severity="danger" [value]="t('label.mandatory', 'Mandatory')"
+            <p-tag *ngIf="item.ctrl.get('mandatory')?.value" severity="danger" [value]="t('label.mandatory', 'Mandatory')"
               styleClass="text-xs"></p-tag>
-            <span *ngIf="!ctrl.get('mandatory')?.value" class="text-gray-400 text-xs">—</span>
+            <span *ngIf="!item.ctrl.get('mandatory')?.value" class="text-gray-400 text-xs">—</span>
           </td>
 
           <!-- Inline Assigned Mechanics Names and Manage/Assign button -->
           <td class="text-center">
             <div class="flex flex-col items-center gap-1">
               <div class="flex flex-wrap gap-1 justify-center max-w-[12rem]"
-                *ngIf="getMechanicsForWorkItem(ctrl.get('workItemId')?.value).length > 0">
-                <span *ngFor="let mech of getMechanicsForWorkItem(ctrl.get('workItemId')?.value)"
+                *ngIf="getMechanicsForWorkItem(item.ctrl.get('workItemId')?.value).length > 0">
+                <span *ngFor="let mech of getMechanicsForWorkItem(item.ctrl.get('workItemId')?.value)"
                   class="text-xs bg-blue-100 text-blue-800 rounded px-1.5 py-0.5 font-medium">
                   {{ mech.value.name }}
                 </span>
               </div>
               <button pButton type="button"
-                [icon]="isReadOnly ? 'pi pi-eye' : (getMechanicsForWorkItem(ctrl.get('workItemId')?.value).length > 0 ? 'pi pi-pencil' : 'pi pi-user-plus')"
-                [label]="isReadOnly ? t('buttons.view', 'View') : (getMechanicsForWorkItem(ctrl.get('workItemId')?.value).length > 0 ? t('buttons.manage', 'Manage') : t('buttons.assign', 'Assign'))"
+                [icon]="isReadOnly ? 'pi pi-eye' : (getMechanicsForWorkItem(item.ctrl.get('workItemId')?.value).length > 0 ? 'pi pi-pencil' : 'pi pi-user-plus')"
+                [label]="isReadOnly ? t('buttons.view', 'View') : (getMechanicsForWorkItem(item.ctrl.get('workItemId')?.value).length > 0 ? t('buttons.manage', 'Manage') : t('buttons.assign', 'Assign'))"
                 class="p-button p-button-sm"
-                [ngClass]="getMechanicsForWorkItem(ctrl.get('workItemId')?.value).length > 0 ? 'p-button-primary' : 'p-button-outlined p-button-secondary'"
-                (click)="openManageMechanics(i, ctrl.get('workGroupId')?.value, ctrl.get('workGroupName')?.value)">
+                [ngClass]="getMechanicsForWorkItem(item.ctrl.get('workItemId')?.value).length > 0 ? 'p-button-primary' : 'p-button-outlined p-button-secondary'"
+                (click)="openManageMechanics(item.originalIndex, item.ctrl.get('workGroupId')?.value, item.ctrl.get('workGroupName')?.value)">
               </button>
             </div>
           </td>
 
           <td class="p-fluid">
             <span class="text-sm">
-              {{ ctrl.get('remarks')?.value || '—' }}
+              {{ item.ctrl.get('remarks')?.value || '—' }}
             </span>
           </td>
 
           <td *ngIf="!isReadOnly" class="text-center">
             <div class="flex justify-center gap-1">
-              <button *ngIf="ctrl.get('additional')?.value" pButton type="button" icon="pi pi-pencil"
-                class="p-button-rounded p-button-text p-button-sm" (click)="openEditPmDialog.emit(i)"
+              <button *ngIf="item.ctrl.get('additional')?.value" pButton type="button" icon="pi pi-pencil"
+                class="p-button-rounded p-button-text p-button-sm" (click)="openEditPmDialog.emit(item.originalIndex)"
                 [disabled]="isReadOnly"></button>
               <button pButton type="button" icon="pi pi-trash"
-                class="p-button-rounded p-button-danger p-button-text p-button-sm" (click)="removePmItem.emit(i)"
-                [disabled]="isReadOnly || ctrl.get('mandatory')?.value"></button>
+                class="p-button-rounded p-button-danger p-button-text p-button-sm" (click)="removePmItem.emit(item.originalIndex)"
+                [disabled]="isReadOnly || item.ctrl.get('mandatory')?.value"></button>
             </div>
           </td>
         </tr>
@@ -178,7 +174,7 @@
 
       <ng-template pTemplate="emptymessage">
         <tr>
-          <td [attr.colspan]="isReadOnly ? 10 : 11" class="text-center p-6">
+          <td [attr.colspan]="isReadOnly ? 8 : 9" class="text-center p-6">
             <div class="flex flex-col items-center gap-2">
               <i class="pi pi-shield text-3xl text-gray-300"></i>
               <span class="text-gray-500 text-sm">{{ t('label.noPreventiveSchedule', 'No preventive
@@ -190,6 +186,7 @@
       </ng-template>
     </p-table>
   </div>
+  }
 
   <!-- Manage Mechanics Dialog Modal -->
   <p-dialog [(visible)]="showManageMechanicsDialog" [modal]="true" [draggable]="false" [resizable]="false"

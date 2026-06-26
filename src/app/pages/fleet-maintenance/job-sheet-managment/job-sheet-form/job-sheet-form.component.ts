@@ -462,11 +462,12 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     if (this.editingPmIndex !== null) {
       const ctrl = this.preventiveMaintenances.at(this.editingPmIndex);
       ctrl.patchValue(pmData);
+      this.onClosePmDialog();
     } else {
       this.addPmItem(pmData);
+      this.store.pmForm.get('workItemId')?.reset();
+      this.store.pmForm.get('remarks')?.reset();
     }
-
-    this.onClosePmDialog();
     this.cdr.markForCheck();
   }
 

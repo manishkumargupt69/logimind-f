@@ -1,5 +1,6 @@
 import {
-  Component, Input, Output, EventEmitter, ChangeDetectionStrategy, ChangeDetectorRef, OnInit, OnChanges, SimpleChanges
+  Component, Input, Output, EventEmitter, ChangeDetectionStrategy, ChangeDetectorRef, OnInit, OnChanges, SimpleChanges,
+  signal
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule, FormArray, FormGroup, FormBuilder, Validators } from '@angular/forms';
@@ -10,13 +11,52 @@ import { JobSheetFacadeService } from '../../job-sheet-facade.service';
 import type { DropdownOption } from '../../job-sheet.interfaces';
 import { JobSheetFormStore } from '../../job-sheet-form.store';
 
+
 @Component({
   selector: 'app-step4-preventive',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, ReactiveFormsModule, FormsModule, primeNgModules],
-  templateUrl: './step4-preventive.component.html'
+  templateUrl: './step4-preventive.component.html',
+  styles: [`
+    .pm-table-filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin-bottom: 0.5rem;
+    }
+    .pm-search-wrap {
+      position: relative;
+      width: clamp(11rem, 24vw, 14rem);
+      min-width: 9rem;
+    }
+    .pm-search-input {
+      width: 100%;
+      height: 2rem;
+      font-size: 13px;
+      border-radius: 6px;
+      padding-right: 2rem;
+    }
+    .pm-search-icon {
+      position: absolute;
+      right: 0.65rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #94a3b8;
+      font-size: 12px;
+      pointer-events: none;
+    }
+    .pm-filter-clear-btn {
+      height: 2rem;
+      width: 2rem;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  `]
 })
+
 export class Step4PreventiveComponent implements OnInit, OnChanges {
   readonly translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
@@ -261,7 +301,23 @@ export class Step4PreventiveComponent implements OnInit, OnChanges {
 
 
 
-  // Inline Mechanic Assignment State
+  // --- Local search filter for PM table (same design as master-list global search) ---
+  filterGlobal = signal('');
+
+  get filteredPmControls(): { ctrl: any; originalIndex: number }[] {
+    const term = this.filterGlobal().toLowerCase().trim();
+    return this.formArray.controls
+      .map((ctrl, idx) => ({ ctrl, originalIndex: idx }))
+      .filter(({ ctrl }) => {
+        if (!term) return true;
+        const wg = (ctrl.get('workGroupName')?.value ?? '').toLowerCase();
+        const wi = (ctrl.get('workItemName')?.value ?? '').toLowerCase();
+        const rem = (ctrl.get('remarks')?.value ?? '').toLowerCase();
+        return wg.includes(term) || wi.includes(term) || rem.includes(term);
+      });
+  }
+
+  // --- Inline Mechanic Assignment State ---
   showManageMechanicsDialog = false;
   activeRowIndex: number | null = null;
   activeWorkGroupId: string | null = null;
