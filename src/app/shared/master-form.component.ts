@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, Input } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, Input, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DynamicFormComponent } from './dynamic-form/dynamic-form.component';
 import { MasterFieldConfigService } from './services/master-field-config.service';
@@ -35,6 +35,7 @@ import { DRIVER_COUNSELLING_ENDPOINTS, DRIVER_MASTER_ENDPOINTS } from '@/apiEndP
   `
 })
 export class MasterFormComponent implements OnInit {
+  @ViewChild(DynamicFormComponent) dynamicFormRef!: DynamicFormComponent;
   fields: any[] = [];
   initialValue: any = {};
   submitLabel = 'Save';
@@ -860,6 +861,7 @@ export class MasterFormComponent implements OnInit {
       next: (res: any) => {
         this.utilityService.showSuccess(res?.message || 'Data saved successfully');
         this.isSubmitting = false;
+        this.dynamicFormRef?.onReset();
         this.cdr.markForCheck();
       },
       error: (err: any) => {
