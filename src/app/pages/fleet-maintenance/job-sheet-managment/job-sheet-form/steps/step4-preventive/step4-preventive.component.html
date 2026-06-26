@@ -101,7 +101,7 @@
       </ng-template>
 
       <ng-template pTemplate="body" let-item>
-        <tr [formGroup]="$any(item.ctrl)" [class.pm-row-due]="item.ctrl.get('selected')?.value && !item.ctrl.get('additional')?.value"
+        <tr [formGroup]="$any(item.ctrl)"
           [class.pm-row-additional]="item.ctrl.get('additional')?.value">
           <td class="text-center text-sm">{{ item.originalIndex + 1 }}</td>
 
