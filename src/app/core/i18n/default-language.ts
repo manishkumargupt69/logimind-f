@@ -301,6 +301,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "end": "End"
     },
     "group": {
+        "tyres": "Tyres",
         "transportRateCharts": "Transport Rate Charts",
         "nonTransportRateCharts": "Non-Transport Rate Charts",
         "slaTermsConditions": "Service Level Agreement",
@@ -626,6 +627,14 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "selectMechanic": "Select Mechanic"
     },
     "label": {
+        "tyreItem": "Tyre Item",
+        "tyreNumber": "Tyre Number",
+        "model": "Model",
+        "position": "Position",
+        "purchaseBillNo": "Purchase Bill No",
+        "currentCost": "Current Cost",
+        "purchaseCost": "Purchase Cost",
+        "tyrePosition": "Tyre Position",
         "associatedBranch": "Associated Branch",
         "noOfTyresWithoutStephne": "No Of Tyres Without Stepney",
         "productName": "Product Name",
