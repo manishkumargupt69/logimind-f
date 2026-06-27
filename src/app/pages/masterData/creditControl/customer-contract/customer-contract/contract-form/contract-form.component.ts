@@ -380,7 +380,7 @@ export class ContractFormComponent {
       validators: this.dateRangeValidator('startDate', 'endDate')
     });
     this.liabilitiesInputForm = this.fb.group({
-      slaCategory: ['SLA', Validators.required],
+      slaCategoryId: [null, Validators.required],
       serviceLevelId: [null, Validators.required],
       KPIId: [null, Validators.required],
       applicable: [false],
@@ -530,7 +530,7 @@ export class ContractFormComponent {
         liabilities: {
           select: {
             id: true,
-            slaCategory: true,
+            slaCategoryId: true,
             serviceLevelId: true,
             KPIId: true,
             applicable: true,
@@ -764,7 +764,7 @@ export class ContractFormComponent {
           : [];
         this.liabilities.push(this.fb.group({
           id: [liab.id || null],
-          slaCategory: [liab.slaCategory || null],
+          slaCategoryId: [liab.slaCategoryId || null],
           serviceLevelId: [liab.serviceLevelId || null],
           KPIId: [liab.KPIId || null],
           applicable: [liab.applicable || false],
@@ -853,7 +853,7 @@ export class ContractFormComponent {
         return;
       }
       this.liabilities.push(this.fb.group({
-        slaCategory: [this.liabilitiesInputForm.value.slaCategory],
+        slaCategoryId: [this.liabilitiesInputForm.value.slaCategoryId],
         serviceLevelId: [this.liabilitiesInputForm.value.serviceLevelId],
         KPIId: [this.liabilitiesInputForm.value.KPIId],
         applicable: [this.liabilitiesInputForm.value.applicable],
@@ -862,7 +862,7 @@ export class ContractFormComponent {
         chargeType: [this.liabilitiesInputForm.value.chargeType],
         clauseDetails: [[...this.currentClauseDetails]]
       }));
-      this.liabilitiesInputForm.reset({ slaCategory: 'SLA', chargeRate: 0, applicable: false });
+      this.liabilitiesInputForm.reset({ slaCategoryId: null, chargeRate: 0, applicable: false });
       this.currentClauseDetails = [];
       this.startAddClauseDetailRow();
     }
@@ -1944,7 +1944,7 @@ export class ContractFormComponent {
     this.tabularVisibility['liabilities'] = true;
     const liab = this.liabilities.at(index).value;
     this.liabilitiesInputForm.patchValue({
-      slaCategory: liab.slaCategory,
+      slaCategoryId: liab.slaCategoryId,
       serviceLevelId: liab.serviceLevelId,
       KPIId: liab.KPIId,
       applicable: liab.applicable,
@@ -1967,13 +1967,13 @@ export class ContractFormComponent {
     if (this.liabilitiesInputForm.valid && this.liabilityEditIndex !== null) {
       const updatedValue = { ...this.liabilitiesInputForm.value, clauseDetails: [...this.currentClauseDetails] };
       this.liabilities.at(this.liabilityEditIndex).patchValue(updatedValue);
-      this.liabilitiesInputForm.reset({ slaCategory: 'SLA', chargeRate: 0, applicable: false });
+      this.liabilitiesInputForm.reset({ slaCategoryId: null, chargeRate: 0, applicable: false });
       this.currentClauseDetails = [];
       this.startAddClauseDetailRow();
     }
   }
   cancelLiabilityEdit() {
-    this.liabilitiesInputForm.reset({ slaCategory: 'SLA', chargeRate: 0, applicable: false });
+    this.liabilitiesInputForm.reset({ slaCategoryId: null, chargeRate: 0, applicable: false });
     this.currentClauseDetails = [];
     this.liabilityEditIndex = null;
     this.startAddClauseDetailRow();
@@ -1981,7 +1981,7 @@ export class ContractFormComponent {
   deleteLiability(index: number) {
     this.liabilities.removeAt(index);
     if (this.liabilityEditIndex === index) {
-      this.liabilitiesInputForm.reset({ slaCategory: 'SLA', chargeRate: 0, applicable: false });
+      this.liabilitiesInputForm.reset({ slaCategoryId: null, chargeRate: 0, applicable: false });
       this.currentClauseDetails = [];
       this.liabilityEditIndex = null;
       this.startAddClauseDetailRow();
@@ -2245,6 +2245,7 @@ export class ContractFormComponent {
   getToGeoNameLabel(val: string): string { return this.getLabel(this.toGeoNameOptions, val); }
   getMainClauseLabel(id: number): string { return this.getLabel(this.mainClauseCodeOptions, id); }
   getSubClauseLabel(id: number): string { return this.getLabel(this.subClauseCodeOptions, id); }
+  getSlaCategoryLabel(id: any): string { return this.getLabel(this.typeOptions, id); }
   toggleTabularVisibility(fieldName: string): void { this.tabularVisibility[fieldName] = !this.tabularVisibility[fieldName]; }
   getZoneTypeLabel(id: string): string { return this.getLabel(this.zoneTypeOptions, id); }
   getExceptionGeoTypeLabel(id: string): string { return this.getLabel(this.geoTypeOptions, id); }
