@@ -224,6 +224,7 @@ export class ContractFormComponent {
     exception: false,
     termsAndCondition: false
   };
+  selectedContract:any = null;
 
   // --- Excel Upload State -------------------------------------------
   transportExcelDialogVisible: boolean = false;
@@ -475,7 +476,6 @@ export class ContractFormComponent {
     this.initContractForm();
     this.startAddClauseDetailRow();
     this.loadCategories();
-    this.loadCustomers();
     this.loadCityOptions();
     this.loadVendors();
     this.loadMaterialType();
@@ -507,6 +507,7 @@ export class ContractFormComponent {
         this.contractVersions = nav.contractVersions || initialValue.versions || [];
         this.isEditMode = true;
         this.contractId = initialValue.id || null;
+        this.selectedContract = initialValue;
         this.isSubmitted = (initialValue.status?.codeValue === 'Submitted' || initialValue.status?.codeValue === 'Resubmitted') ? true : false;
       }
       if (nav.viewOnly) { this.isReadOnly = nav.viewOnly || false; }
@@ -517,6 +518,7 @@ export class ContractFormComponent {
       this.isReadOnly = true;
       this.getContractDetails(this.selectedData.contractId);
     }
+    this.loadCustomers(this.selectedContract?.customerId || this.selectedData?.customerId || null);
   }
 
   private getContractDetails(id: string): void {
@@ -1373,8 +1375,8 @@ export class ContractFormComponent {
         }
       });
   }
-  loadCustomers() {
-    this.creditControlService.getCustomer({ select: { id: true, nameCode: true }, sortBy: 'nameCode', sortOrder: 'asc' })
+  loadCustomers(id?: string) {
+    this.creditControlService.getCustomer({filters:{id: id || this.selectedContract?.customerId}, select: { id: true, nameCode: true }, sortBy: 'nameCode', sortOrder: 'asc' })
       .subscribe((res: any) => { this.customers = (res?.data?.data || []).map((item: any) => ({ label: item.nameCode, value: item.id })); });
   }
   loadCityOptions() {
