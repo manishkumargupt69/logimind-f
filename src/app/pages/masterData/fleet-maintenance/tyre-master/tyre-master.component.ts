@@ -61,7 +61,19 @@ export class TyreMasterComponent {
       ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
-      ...extra
+      ...extra,
+      include: {
+        tyreItem: { select: { nameCode: true } },
+        tyreType: { select: { codeValue: true } },
+        status: { select: { codeValue: true } },
+        stockStatus: { select: { codeValue: true } },
+        vendor: { select: { nameCode: true } },
+        oemVehicle: { select: { vehicleNumber: true } },
+        currentVehicle: { select: { vehicleNumber: true } },
+        currentLocation: { select: { nameCode: true } },
+        currentStore: { select: { storeName: true } },
+        wheelPosition: { select: { codeValue: true } }
+      }
     };
   }
 
