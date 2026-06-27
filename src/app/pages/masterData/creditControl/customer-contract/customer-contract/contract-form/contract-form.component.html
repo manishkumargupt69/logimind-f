@@ -742,7 +742,7 @@
             <div class="form-field col-span-3">
                 <label class="form-label">{{ t('label.slaCategory', 'SLA Category') }} <span
                         class="required-mark">*</span></label>
-                <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly" formControlName="slaCategory"
+                <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly" formControlName="slaCategoryId"
                     [options]="typeOptions" optionLabel="label" optionValue="value"
                     placeholder="{{ t('placeholder.selectSlaCategory', 'Select SLA Category') }}" class="w-full"></p-dropdown>
             </div>
@@ -955,7 +955,7 @@
                 </ng-template>
                 <ng-template pTemplate="body" let-liab let-i="rowIndex">
                     <tr>
-                        <td>{{ liab.value.slaCategory }}</td>
+                        <td>{{ getSlaCategoryLabel(liab.value.slaCategoryId) }}</td>
                         <td>{{ getMainClauseLabel(liab.value.serviceLevelId) }}</td>
                         <td>{{ getSubClauseLabel(liab.value.KPIId) }}</td>
                         <td>
