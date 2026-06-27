@@ -1649,7 +1649,7 @@ export class ContractFormComponent {
   }
 
   loadChargeTypes() {
-    this.inventoryService.getItem({ filters: { 'itemType': { 'codeValue': 'Services' } }, select: { id: true, nameCode: true }, sortBy: 'nameCode', sortOrder: 'asc' })
+    this.inventoryService.getItem({ filters: { 'itemType': { 'codeValue': 'Service' } }, select: { id: true, nameCode: true }, sortBy: 'nameCode', sortOrder: 'asc' })
       .subscribe((res: any) => { this.chargeTypeOptions = (res?.data?.data || []).map((item: any) => ({ label: item.nameCode, value: item.id })); });
   }
   loadServiceOptions() {

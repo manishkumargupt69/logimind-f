@@ -769,8 +769,8 @@ export class MasterFieldConfigService {
                 options: {
                   type: 'dependent',
                   endpoint: 'postalCode/search-postalCode',
-                  searchPayloadKey:'area.code',
-                  searchPayloadType:'array',
+                  searchPayloadKey: 'area.code',
+                  searchPayloadType: 'array',
                   parentField: 'cityId',
                   payload: {
                     include: { area: { orderBy: { code: 'asc' } } }
@@ -948,8 +948,8 @@ export class MasterFieldConfigService {
                     },
                     'Postalcode': {
                       endpoint: 'postalCode/search-postalCode',
-                      searchPayloadKey:'area.code',
-                      searchPayloadType:'array',
+                      searchPayloadKey: 'area.code',
+                      searchPayloadType: 'array',
                       responseTransform: (response: any) => {
                         const areas = response.data?.data?.flatMap((postalCode: any) => postalCode?.area || []) || [];
                         return areas.sort((a: { code: string }, b: { code: string }) =>
@@ -1113,8 +1113,8 @@ export class MasterFieldConfigService {
                     },
                     'Postalcode': {
                       endpoint: 'postalCode/search-postalCode',
-                      searchPayloadKey:'area.code',
-                      searchPayloadType:'array',
+                      searchPayloadKey: 'area.code',
+                      searchPayloadType: 'array',
                       responseTransform: (response: any) => {
                         const areas = response.data?.data?.flatMap((postalCode: any) => postalCode?.area || []) || [];
                         return areas.sort((a: { code: string }, b: { code: string }) =>
@@ -1274,8 +1274,8 @@ export class MasterFieldConfigService {
                     },
                     'Postalcode': {
                       endpoint: 'postalCode/search-postalCode',
-                      searchPayloadKey:'area.code',
-                      searchPayloadType:'array',
+                      searchPayloadKey: 'area.code',
+                      searchPayloadType: 'array',
                       responseTransform: (response: any) => {
                         const areas = response.data?.data?.flatMap((postalCode: any) => postalCode?.area || []) || [];
                         return areas.sort((a: { code: string }, b: { code: string }) =>
@@ -1726,8 +1726,8 @@ export class MasterFieldConfigService {
                   type: 'dependent',
                   endpoint: 'postalCode/search-postalCode',
                   parentField: 'cityId',
-                  searchPayloadKey:'area.code',
-                  searchPayloadType:'array',
+                  searchPayloadKey: 'area.code',
+                  searchPayloadType: 'array',
                   payload: {
                     include: { area: { orderBy: { code: 'asc' } } }
                   },
@@ -3684,8 +3684,16 @@ export class MasterFieldConfigService {
                   optionValue: 'id',
                   parentField: 'itemGroupId',
                   payload: {
+                    filters: {
+                      itemSubGroupName: { not: 'Tyre' }
+                    },
                     sortBy: 'nameCode',
-                    sortOrder: 'asc'
+                    sortOrder: 'asc',
+                    select: {
+                      itemSubGroupName: true,
+                      nameCode: true,
+                      id: true
+                    }
                   }
                 }
               },
@@ -5762,8 +5770,8 @@ export class MasterFieldConfigService {
                   },
                   optionLabel: 'code',
                   optionValue: 'id',
-                  searchPayloadKey:'area.code',
-                  searchPayloadType:'array',
+                  searchPayloadKey: 'area.code',
+                  searchPayloadType: 'array',
                   responseTransform: (response: any) => {
                     const areas = response.data?.data?.flatMap((postalCode: any) => postalCode?.area || []) || [];
                     return areas.sort((a: { code: string }, b: { code: string }) =>
@@ -6276,8 +6284,8 @@ export class MasterFieldConfigService {
                     include: { area: { orderBy: { code: 'asc' } } }
                   },
                   optionLabel: 'code',
-                  searchPayloadKey:'area.code',
-                  searchPayloadType:'array',//object, array
+                  searchPayloadKey: 'area.code',
+                  searchPayloadType: 'array',//object, array
                   optionValue: 'id',
                   responseTransform: (response: any) => {
                     const areas = response.data?.data?.flatMap((postalCode: any) => postalCode?.area || []) || [];
@@ -7039,8 +7047,8 @@ export class MasterFieldConfigService {
                 options: {
                   type: 'dependent',
                   endpoint: 'postalCode/search-postalCode',
-                  searchPayloadKey:'area.code',
-                  searchPayloadType:'array',
+                  searchPayloadKey: 'area.code',
+                  searchPayloadType: 'array',
                   parentField: 'cityId',
                   payload: {
                     include: { area: { orderBy: { code: 'asc' } } }
@@ -7451,8 +7459,8 @@ export class MasterFieldConfigService {
                         options: {
                           type: 'dependent',
                           endpoint: 'postalCode/search-postalCode',
-                          searchPayloadKey:'area.code',
-                          searchPayloadType:'array',
+                          searchPayloadKey: 'area.code',
+                          searchPayloadType: 'array',
                           parentField: 'cityId',
                           payload: {
                             include: { area: { orderBy: { code: 'asc' } } }
@@ -8686,8 +8694,8 @@ export class MasterFieldConfigService {
                 options: {
                   type: 'dependent',
                   endpoint: 'postalCode/search-postalCode',
-                  searchPayloadKey:'area.code',
-                  searchPayloadType:'array',
+                  searchPayloadKey: 'area.code',
+                  searchPayloadType: 'array',
                   parentField: 'cityId',
                   payload: {
                     include: { area: { orderBy: { code: 'asc' } } }
@@ -9240,8 +9248,8 @@ export class MasterFieldConfigService {
                 options: {
                   type: 'dependent',
                   endpoint: 'postalCode/search-postalCode',
-                  searchPayloadKey:'area.code',
-                  searchPayloadType:'array',
+                  searchPayloadKey: 'area.code',
+                  searchPayloadType: 'array',
                   parentField: 'cityId',
                   payload: {
                     include: { area: { orderBy: { code: 'asc' } } }
@@ -10180,8 +10188,8 @@ export class MasterFieldConfigService {
                 options: {
                   type: 'dependent',
                   endpoint: 'postalCode/search-postalCode',
-                  searchPayloadKey:'area.code',
-                  searchPayloadType:'array',
+                  searchPayloadKey: 'area.code',
+                  searchPayloadType: 'array',
                   parentField: 'cityId',
                   payload: {
                     include: { area: { orderBy: { code: 'asc' } } }
@@ -10770,7 +10778,7 @@ export class MasterFieldConfigService {
                   payload: {
                     sortBy: 'modelName',
                     sortOrder: 'asc',
-                    select: { emissionStandardId: true, capacityTon: true, tareWeightTon: true, grossWeightTon: true, modelName: true, id: true, makeId: true, noOfTyres: true, noOfStephne:true }
+                    select: { emissionStandardId: true, capacityTon: true, tareWeightTon: true, grossWeightTon: true, modelName: true, id: true, makeId: true, noOfTyres: true, noOfStephne: true }
                   },
                   responseTransform: (response: any) => {
                     const data = response?.data?.data || [];
