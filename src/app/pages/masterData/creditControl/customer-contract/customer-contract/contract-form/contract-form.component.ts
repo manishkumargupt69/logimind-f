@@ -213,9 +213,7 @@ export class ContractFormComponent {
     { label: 'BUY', value: 'BUY' },
     { label: 'SELL', value: 'SELL' }
   ];
-  typeOptions: { label: string; value: string }[] = [
-    { label: 'SLA', value: 'SLA' }
-  ];
+  typeOptions: any = [];
   tabularVisibility: { [key: string]: boolean } = {
     rateCharts: false,
     ntRateCharts: false,
@@ -465,6 +463,7 @@ export class ContractFormComponent {
 
   ngOnInit(): void {
     this.loadMainClauseCode();
+    this.loadSlaCode();
     this.loadSubClauseCode();
     this.loadDieselUom();
     this.loadRateBasisCode();
@@ -1538,12 +1537,17 @@ export class ContractFormComponent {
     });
   }
 
+  loadSlaCode() {
+    this.globalService.getQuickCode({ filters: { codeType: 'SLACategory' }, select: { id: true, codeValue: true }, sortBy: 'codeValue', sortOrder: 'asc' })
+      .subscribe((res: any) => { this.typeOptions = (res?.data?.data || []).map((item: any) => ({ label: item.codeValue, value: item.id })); });
+  }
+
   loadMainClauseCode() {
-    this.globalService.getQuickCode({ filters: { codeType: 'MainClause' }, select: { id: true, codeValue: true }, sortBy: 'codeValue', sortOrder: 'asc' })
+    this.globalService.getQuickCode({ filters: { codeType: 'ServiceLevel' }, select: { id: true, codeValue: true }, sortBy: 'codeValue', sortOrder: 'asc' })
       .subscribe((res: any) => { this.mainClauseCodeOptions = (res?.data?.data || []).map((item: any) => ({ label: item.codeValue, value: item.id })); });
   }
   loadSubClauseCode() {
-    this.globalService.getQuickCode({ filters: { codeType: 'SubClause' }, select: { id: true, codeValue: true }, sortBy: 'codeValue', sortOrder: 'asc' })
+    this.globalService.getQuickCode({ filters: { codeType: 'KPI' }, select: { id: true, codeValue: true }, sortBy: 'codeValue', sortOrder: 'asc' })
       .subscribe((res: any) => { this.subClauseCodeOptions = (res?.data?.data || []).map((item: any) => ({ label: item.codeValue, value: item.id })); });
   }
   loadDieselUom() {
