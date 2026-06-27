@@ -110,6 +110,7 @@ export class ItemComponent implements OnDestroy {
       sortOrder: this.lastPayload.sortOrder || 'desc',
       ...extra,
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
+      filters: { itemSubGroupName: { not: 'Tyre' } },
       include: {
         oem: { select: { nameCode: true } },
         goodsService: { select: { codeValue: true } },
