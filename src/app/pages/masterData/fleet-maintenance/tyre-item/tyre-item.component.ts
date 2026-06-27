@@ -111,6 +111,9 @@ export class TyreItemComponent implements OnDestroy {
       sortOrder: this.lastPayload.sortOrder || 'desc',
       ...extra,
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
+      filters: {
+        itemSubGroup: { itemSubGroupName: 'Tyre' }
+      },
       include: {
         oem: { select: { nameCode: true } },
         goodsService: { select: { codeValue: true } },
@@ -119,7 +122,7 @@ export class TyreItemComponent implements OnDestroy {
         // workGroup: { select: { codeValue: true } },
         // workSubGroup: { select: { codeValue: true } },
         itemGroup: { select: { nameCode: true } },
-        itemSubGroup: { select: { nameCode: true } },
+        itemSubGroup: { select: { nameCode: true, itemSubGroupName: true } },
         invTrackingMethod: { select: { codeValue: true } },
         assetType: { select: { codeValue: true } },
         fsnCategory: { select: { codeValue: true } },
