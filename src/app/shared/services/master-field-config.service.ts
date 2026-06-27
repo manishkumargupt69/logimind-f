@@ -770,7 +770,7 @@ export class MasterFieldConfigService {
                   type: 'dependent',
                   endpoint: 'postalCode/search-postalCode',
                   searchPayloadKey: 'area.code',
-                  searchPayloadType: 'array',
+                  isSearchPayloadkeyArray: true,
                   parentField: 'cityId',
                   payload: {
                     include: { area: { orderBy: { code: 'asc' } } }
@@ -949,7 +949,7 @@ export class MasterFieldConfigService {
                     'Postalcode': {
                       endpoint: 'postalCode/search-postalCode',
                       searchPayloadKey: 'area.code',
-                      searchPayloadType: 'array',
+                      isSearchPayloadkeyArray: true,
                       responseTransform: (response: any) => {
                         const areas = response.data?.data?.flatMap((postalCode: any) => postalCode?.area || []) || [];
                         return areas.sort((a: { code: string }, b: { code: string }) =>
@@ -1114,7 +1114,7 @@ export class MasterFieldConfigService {
                     'Postalcode': {
                       endpoint: 'postalCode/search-postalCode',
                       searchPayloadKey: 'area.code',
-                      searchPayloadType: 'array',
+                      isSearchPayloadkeyArray: true,
                       responseTransform: (response: any) => {
                         const areas = response.data?.data?.flatMap((postalCode: any) => postalCode?.area || []) || [];
                         return areas.sort((a: { code: string }, b: { code: string }) =>
@@ -1275,7 +1275,7 @@ export class MasterFieldConfigService {
                     'Postalcode': {
                       endpoint: 'postalCode/search-postalCode',
                       searchPayloadKey: 'area.code',
-                      searchPayloadType: 'array',
+                      isSearchPayloadkeyArray: true,
                       responseTransform: (response: any) => {
                         const areas = response.data?.data?.flatMap((postalCode: any) => postalCode?.area || []) || [];
                         return areas.sort((a: { code: string }, b: { code: string }) =>
@@ -1727,7 +1727,7 @@ export class MasterFieldConfigService {
                   endpoint: 'postalCode/search-postalCode',
                   parentField: 'cityId',
                   searchPayloadKey: 'area.code',
-                  searchPayloadType: 'array',
+                  isSearchPayloadkeyArray: true,
                   payload: {
                     include: { area: { orderBy: { code: 'asc' } } }
                   },
@@ -4087,7 +4087,7 @@ export class MasterFieldConfigService {
                 options: {
                   type: 'dynamic',
                   endpoint: 'itemWorkGroup/search-itemWorkGroup',
-                  searchKey: 'description',
+                  searchPayloadKey: 'description',
                   payload: {
                     sortBy: 'description',
                     sortOrder: 'asc',
@@ -4266,6 +4266,7 @@ export class MasterFieldConfigService {
                   },
                   optionLabel: 'label',
                   optionValue: 'value',
+                  searchPayloadKey: 'hsnSacCode',
                   responseTransform: (response: any) => {
                     const options = response.data?.data?.flatMap((item: any) => item || {}) || [];
                     return options.map((option: any) => ({
@@ -5771,7 +5772,7 @@ export class MasterFieldConfigService {
                   optionLabel: 'code',
                   optionValue: 'id',
                   searchPayloadKey: 'area.code',
-                  searchPayloadType: 'array',
+                  isSearchPayloadkeyArray: true,
                   responseTransform: (response: any) => {
                     const areas = response.data?.data?.flatMap((postalCode: any) => postalCode?.area || []) || [];
                     return areas.sort((a: { code: string }, b: { code: string }) =>
@@ -6285,7 +6286,7 @@ export class MasterFieldConfigService {
                   },
                   optionLabel: 'code',
                   searchPayloadKey: 'area.code',
-                  searchPayloadType: 'array',//object, array
+                  isSearchPayloadkeyArray: true,//object, array
                   optionValue: 'id',
                   responseTransform: (response: any) => {
                     const areas = response.data?.data?.flatMap((postalCode: any) => postalCode?.area || []) || [];
@@ -7048,7 +7049,7 @@ export class MasterFieldConfigService {
                   type: 'dependent',
                   endpoint: 'postalCode/search-postalCode',
                   searchPayloadKey: 'area.code',
-                  searchPayloadType: 'array',
+                  isSearchPayloadkeyArray: true,
                   parentField: 'cityId',
                   payload: {
                     include: { area: { orderBy: { code: 'asc' } } }
@@ -7460,7 +7461,7 @@ export class MasterFieldConfigService {
                           type: 'dependent',
                           endpoint: 'postalCode/search-postalCode',
                           searchPayloadKey: 'area.code',
-                          searchPayloadType: 'array',
+                          isSearchPayloadkeyArray: true,
                           parentField: 'cityId',
                           payload: {
                             include: { area: { orderBy: { code: 'asc' } } }
@@ -8695,7 +8696,7 @@ export class MasterFieldConfigService {
                   type: 'dependent',
                   endpoint: 'postalCode/search-postalCode',
                   searchPayloadKey: 'area.code',
-                  searchPayloadType: 'array',
+                  isSearchPayloadkeyArray: true,
                   parentField: 'cityId',
                   payload: {
                     include: { area: { orderBy: { code: 'asc' } } }
@@ -9249,7 +9250,7 @@ export class MasterFieldConfigService {
                   type: 'dependent',
                   endpoint: 'postalCode/search-postalCode',
                   searchPayloadKey: 'area.code',
-                  searchPayloadType: 'array',
+                  isSearchPayloadkeyArray: true,
                   parentField: 'cityId',
                   payload: {
                     include: { area: { orderBy: { code: 'asc' } } }
@@ -10189,7 +10190,7 @@ export class MasterFieldConfigService {
                   type: 'dependent',
                   endpoint: 'postalCode/search-postalCode',
                   searchPayloadKey: 'area.code',
-                  searchPayloadType: 'array',
+                  isSearchPayloadkeyArray: true,
                   parentField: 'cityId',
                   payload: {
                     include: { area: { orderBy: { code: 'asc' } } }
@@ -13378,7 +13379,7 @@ export class MasterFieldConfigService {
                   endpoint: 'location/search-location',
                   optionLabel: 'nameCode',
                   optionValue: 'id',
-                  payload: { sortBy: 'nameCode', sortOrder: 'asc' }
+                  payload: { sortBy: 'nameCode', sortOrder: 'asc', select: { stateId: true, id: true, nameCode: true, branchName: true, branchCode: true } }
                 },
               },
               {
@@ -13425,7 +13426,7 @@ export class MasterFieldConfigService {
                   endpoint: 'vendor/search-vendor',
                   payload: {
                     sortBy: 'nameCode', sortOrder: 'asc',
-                    select: { id: true, nameCode: true, name: true, address1: true, status: { select: { codeValue: true } } },
+                    select: { id: true, nameCode: true, name: true, address1: true, stateId: true, status: { select: { codeValue: true } } },
                     filters: { 'status': { 'codeValue': 'Approved' } }
                   },
                   optionLabel: 'nameCode',
@@ -18441,7 +18442,7 @@ export class MasterFieldConfigService {
                 options: {
                   type: 'dynamic',
                   endpoint: 'itemWorkGroup/search-itemWorkGroup',
-                  searchKey: 'itemWorkGroup.codeValue',
+                  searchPayloadKey: 'itemWorkGroup.codeValue',
                   payload: {
                     sortBy: 'description',
                     sortOrder: 'asc',
@@ -18493,7 +18494,7 @@ export class MasterFieldConfigService {
                           // parentField: "workGroupId",
                           parentField: { field: 'workGroupId', mapTo: 'itemWorkGroupMasterId' },
                           // 'itemWorkGroupMasterId',
-                          // searchKey: "itemWorkSubGroup.codeValue",
+                          // searchPayloadKey: "itemWorkSubGroup.codeValue",
                           endpoint: 'itemWorkSubGroup/search-itemWorkSubGroup',
                           payload: {
                             page: 0,
@@ -18782,7 +18783,7 @@ export class MasterFieldConfigService {
                 options: {
                   type: 'dynamic',
                   endpoint: 'itemWorkGroup/search-itemWorkGroup',
-                  searchKey: 'itemWorkGroup.codeValue',
+                  searchPayloadKey: 'itemWorkGroup.codeValue',
                   payload: {
                     sortBy: 'description',
                     sortOrder: 'asc',
@@ -18928,7 +18929,7 @@ export class MasterFieldConfigService {
                 options: {
                   type: 'dynamic',
                   endpoint: 'itemWorkGroup/search-itemWorkGroup',
-                  searchKey: 'itemWorkGroup.codeValue',
+                  searchPayloadKey: 'itemWorkGroup.codeValue',
                   payload: {
                     sortBy: 'description',
                     sortOrder: 'asc',
@@ -19018,7 +19019,7 @@ export class MasterFieldConfigService {
                         options: {
                           type: 'dependent',
                           endpoint: 'item/search-item',
-                          searchKey: 'nameCode',
+                          searchPayloadKey: 'nameCode',
                           parentField: { field: 'workSubGroupId', mapTo: 'workSubGroupId' },
                           payload: {
                             page: 0,
@@ -19067,7 +19068,7 @@ export class MasterFieldConfigService {
                         options: {
                           type: 'dependent',
                           endpoint: 'skillMaster/search-skillMaster',
-                          searchKey: "skillSet.codeValue",
+                          searchPayloadKey: "skillSet.codeValue",
                           parentField: { field: 'workSubGroupId', mapTo: "details.some.workSubGroup.id" },
                           payload: {
                             page: 0,
@@ -19250,7 +19251,7 @@ export class MasterFieldConfigService {
                         options: {
                           type: 'dynamic',
                           endpoint: 'itemWorkSubGroup/search-itemWorkSubGroup',
-                          searchKey: "itemWorkSubGroup.codeValue",
+                          searchPayloadKey: "itemWorkSubGroup.codeValue",
                           payload: {
                             page: 0,
                             limit: 25,
@@ -19299,7 +19300,7 @@ export class MasterFieldConfigService {
                           type: 'dependent',
                           parentField: { field: 'workGroupId', mapTo: 'workSubGroupId' },
                           endpoint: 'item/search-item',
-                          searchKey: 'nameCode',
+                          searchPayloadKey: 'nameCode',
                           payload: {
                             page: 0,
                             limit: 25,
@@ -19379,7 +19380,7 @@ export class MasterFieldConfigService {
                 options: {
                   type: 'dynamic',
                   endpoint: 'tripSheet/search-tripSheet',
-                  searchKey: "vehicle.vehicleNumber",
+                  searchPayloadKey: "vehicle.vehicleNumber",
                   payload: {
                     sortBy: 'vehicle.vehicleNumber',
                     sortOrder: 'asc',
@@ -19709,7 +19710,7 @@ export class MasterFieldConfigService {
                 options: {
                   type: 'dynamic',
                   endpoint: 'itemWorkSubGroup/search-itemWorkSubGroup',
-                  searchKey: 'itemWorkSubGroup.codeValue',
+                  searchPayloadKey: 'itemWorkSubGroup.codeValue',
                   payload: {
                     page: 0,
                     limit: 25,
@@ -19756,7 +19757,7 @@ export class MasterFieldConfigService {
                   type: 'dependent',
                   parentField: { field: 'workGroupId', mapTo: 'workSubGroupId' },
                   endpoint: 'item/search-item',
-                  searchKey: 'nameCode',
+                  searchPayloadKey: 'nameCode',
                   payload: {
                     page: 0,
                     limit: 25,
@@ -21185,7 +21186,7 @@ export class MasterFieldConfigService {
                 options: {
                   type: 'dynamic',
                   endpoint: 'itemWorkGroup/search-itemWorkGroup',
-                  searchKey: 'description',
+                  searchPayloadKey: 'description',
                   payload: {
                     sortBy: 'description',
                     sortOrder: 'asc',

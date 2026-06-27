@@ -66,10 +66,13 @@ export class JobSheetFacadeService {
     return [];
   }
 
-  searchLocations(query?: string): Observable<DropdownOption[]> {
+  searchLocations(query?: string, locationId?: string): Observable<DropdownOption[]> {
     const filters: any = {};
     if (query) {
       filters.nameCode = { contains: query };
+    }
+    if (locationId) {
+      filters.id = { equals: locationId };
     }
     return this.jobSheetService.searchLocations({
       page: 1,
@@ -336,12 +339,13 @@ export class JobSheetFacadeService {
   /**
    * Fetch previous work done (workItem entries) for a specific vehicle and work item.
    */
-  getPreviousWorkDone(workItemId: string, vehicleNumber: string, limit = 1): Observable<any[]> {
+  getPreviousWorkDone(workItemId: string | string[], vehicleNumber: string, limit = 1): Observable<any[]> {
     return this.jobSheetService.getPreviousWorkDone(workItemId, vehicleNumber, limit).pipe(
       map(res => res?.data?.data || []),
       catchError(() => of([]))
     );
   }
+
 
   getItemsByWorkGroup(workGroupId: string, search: string = ''): Observable<DropdownOption[]> {
     return this.jobSheetService.getItemsByWorkGroup(workGroupId, search).pipe(
