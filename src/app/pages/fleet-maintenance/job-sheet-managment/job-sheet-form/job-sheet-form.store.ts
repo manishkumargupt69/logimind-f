@@ -132,6 +132,13 @@ export class JobSheetFormStore {
     currentKm?: number | null;
   }) {
     // KM Based
+    console.log("due km ", {
+      currentKm,
+      lastJobKmRun,
+      everyRunKm,
+      periodDays,
+      lastJobDate,
+    })
     if (!Number.isNaN(Number(everyRunKm)) && Number(everyRunKm) > 0) {
       const overDueKm =
         (Number(currentKm) - Number(lastJobKmRun)) - Number(everyRunKm);
@@ -335,11 +342,11 @@ export class JobSheetFormStore {
     const pmArray = this.preventiveMaintenances;
     if (pmArray.length === 0) return true;
 
-    const hasSelected = pmArray.controls.some(ctrl => ctrl.get('selected')?.value === true);
-    if (!hasSelected) {
-      this.utilityService.showWarn(this.t('errorMessages.pmNoneSelected', 'Please select at least one preventive maintenance item to proceed.'));
-      return false;
-    }
+    // const hasSelected = pmArray.controls.some(ctrl => ctrl.get('selected')?.value === true);
+    // if (!hasSelected) {
+    //   this.utilityService.showWarn(this.t('errorMessages.pmNoneSelected', 'Please select at least one preventive maintenance item to proceed.'));
+    //   return false;
+    // }
     if (pmArray.invalid) {
       pmArray.markAllAsTouched();
       this.utilityService.showWarn(this.t('errorMessages.pleaseFillRequiredFields', 'Please fill all required fields correctly.'));
@@ -372,10 +379,10 @@ export class JobSheetFormStore {
     }
     if (step >= 4) {
       const pmArray = this.preventiveMaintenances;
-      if (pmArray && pmArray.length > 0) {
-        const hasSelected = pmArray.controls.some(ctrl => ctrl.get('selected')?.value === true);
-        if (!hasSelected || pmArray.invalid) return false;
-      }
+      // if (pmArray && pmArray.length > 0) {
+      //   const hasSelected = pmArray.controls.some(ctrl => ctrl.get('selected')?.value === true);
+      //   if (!hasSelected || pmArray.invalid) return false;
+      // }
     }
     return true;
   }

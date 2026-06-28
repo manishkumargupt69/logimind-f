@@ -562,7 +562,11 @@ export class JobSheetFormService {
       page: 1,
       limit: 500,
       sortBy: 'nameCode',
-      sortOrder: 'asc'
+      sortOrder: 'asc',
+      select: {
+        id: true,
+        nameCode: true
+      },
     });
   }
 
@@ -572,6 +576,10 @@ export class JobSheetFormService {
       limit: 100,
       sortBy: 'nameCode',
       sortOrder: 'asc',
+      select: {
+        id: true,
+        nameCode: true
+      },
       filters: {
         workSubGroupId: { equals: workGroupId }
       }
@@ -700,6 +708,10 @@ export class JobSheetFormService {
       limit: 100,
       sortBy: 'nameCode',
       sortOrder: 'asc',
+      select: {
+        id: true,
+        nameCode: true
+      },
       filters: { itemSubGroupId }
     };
     if (search) {

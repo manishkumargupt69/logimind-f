@@ -233,13 +233,19 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
     const everyRunKm = item?.everyRunKm !== undefined && item?.everyRunKm !== null
       ? item.everyRunKm
-      : (sched?.everyRunKm || null);
+      : (item?.scheduleDetail?.everyRunKm !== undefined && item?.scheduleDetail?.everyRunKm !== null
+        ? item.scheduleDetail.everyRunKm
+        : (sched?.everyRunKm !== undefined && sched?.everyRunKm !== null ? sched.everyRunKm : null));
     const periodDays = item?.periodDays !== undefined && item?.periodDays !== null
       ? item.periodDays
-      : (sched?.periodDays || null);
+      : (item?.scheduleDetail?.periodDays !== undefined && item?.scheduleDetail?.periodDays !== null
+        ? item.scheduleDetail.periodDays
+        : (sched?.periodDays !== undefined && sched?.periodDays !== null ? sched.periodDays : null));
     const mandatory = item?.mandatory !== undefined && item?.mandatory !== null
       ? item.mandatory
-      : (sched?.mandatory || false);
+      : (item?.scheduleDetail?.mandatory !== undefined && item?.scheduleDetail?.mandatory !== null
+        ? item.scheduleDetail.mandatory
+        : (sched?.mandatory || false));
 
     // Baseline details
     const initialDueStatus = {
@@ -1946,10 +1952,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
     if (!vehicleId) return;
 
-    const hasPmItems = this.preventiveMaintenances.controls.some(
-      ctrl => ctrl.get('remarks')?.value !== 'From Driver Complaint'
-    );
-    if (this.isReadOnly || this.store.pmScheduleLoaded || hasPmItems) return;
+    if (this.store.pmScheduleLoaded) return;
 
     const vehicleOpt = this.vehicleOptions.find(
       opt => opt.value === this.jobSheetForm.get('basic_info.vehicleId')?.value
@@ -1972,92 +1975,96 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     this.facade.getPreventiveScheduleForVehicle(modelName).subscribe({
       next: (schedules) => {
         this.store.preventiveScheduleDetails = schedules;
-        this.preventiveMaintenances.clear();
+        this.store.pmScheduleLoaded = true;
+        this.pmLoading = false;
 
-        const items: any[] = [];
-        schedules.forEach(schedule => {
-          const details: any[] = schedule.details || [];
-          details.forEach(detail => {
-            const workGroupId = detail.workGroup?.id || null;
-            const workGroupName = detail.workGroup?.itemWorkSubGroup?.codeValue || '';
-            const workItemId = detail.workItem?.id || null;
-            const workItemName = detail.workItem?.nameCode || detail.workItem?.itemName || '';
+        const hasPmItems = this.preventiveMaintenances.controls.some(
+          ctrl => ctrl.get('remarks')?.value !== 'From Driver Complaint'
+        );
 
-            items.push({
-              selected: undefined, // let it calculate automatically
-              additional: false,
-              scheduleDetailId: detail.id || null,
-              workGroupId,
-              workItemId,
-              remarks: '',
-              workGroupName,
-              workItemName,
-              everyRunKm: detail.everyRunKm,
-              periodDays: detail.periodDays,
-              mandatory: detail.mandatory
+        if (!hasPmItems && !this.isReadOnly) {
+          this.preventiveMaintenances.clear();
+
+          const items: any[] = [];
+          schedules.forEach(schedule => {
+            const details: any[] = schedule.details || [];
+            details.forEach(detail => {
+              const workGroupId = detail.workGroup?.id || null;
+              const workGroupName = detail.workGroup?.itemWorkSubGroup?.codeValue || '';
+              const workItemId = detail.workItem?.id || null;
+              const workItemName = detail.workItem?.nameCode || detail.workItem?.itemName || '';
+
+              items.push({
+                selected: undefined, // let it calculate automatically
+                additional: false,
+                scheduleDetailId: detail.id || null,
+                workGroupId,
+                workItemId,
+                remarks: '',
+                workGroupName,
+                workItemName,
+                everyRunKm: detail.everyRunKm,
+                periodDays: detail.periodDays,
+                mandatory: detail.mandatory
+              });
             });
           });
-        });
 
-        const workItemIds = items.map(item => item.workItemId).filter(id => !!id);
-        if (workItemIds.length > 0 && this.store.vehicleNumber) {
-          this.facade.getPreviousWorkDone(workItemIds, this.store.vehicleNumber, workItemIds.length).subscribe({
-            next: (resData) => {
-              const latestWorkMap = new Map<string, any>();
-              (resData || []).forEach((work: any) => {
-                const wId = work.workItem?.id || work.workItemId;
-                if (wId && !latestWorkMap.has(wId)) {
-                  latestWorkMap.set(wId, work);
-                }
-              });
-
-              items.forEach(item => {
-                const lastWork = latestWorkMap.get(item.workItemId);
-                const lastJobKmRunVal = lastWork ? (lastWork.kmReading ?? null) : null;
-                const lastJobDateVal = lastWork ? (lastWork.currentDate || lastWork.createdAt || null) : null;
-                const lastJobSheetNumberVal = lastWork ? (lastWork.jobSheet?.jobSheetNumber || lastWork.jobSheetId || null) : null;
-
-                const res = this.store.calculateDueStatusWithValues({
-                  lastJobKmRun: lastJobKmRunVal !== null ? lastJobKmRunVal : 0,
-                  lastJobDate: lastJobDateVal || this.store.vehicleInfo?.registrationDate || null,
-                  everyRunKm: item.everyRunKm,
-                  periodDays: item.periodDays,
-                  currentKm: this.store.currentKm
+          const workItemIds = items.map(item => item.workItemId).filter(id => !!id);
+          if (workItemIds.length > 0 && this.store.vehicleNumber) {
+            this.facade.getPreviousWorkDone(workItemIds, this.store.vehicleNumber, workItemIds.length).subscribe({
+              next: (resData) => {
+                const latestWorkMap = new Map<string, any>();
+                (resData || []).forEach((work: any) => {
+                  const wId = work.workItem?.id || work.workItemId;
+                  if (wId && !latestWorkMap.has(wId)) {
+                    latestWorkMap.set(wId, work);
+                  }
                 });
-                const overdueKmVal = res.overDueKm !== undefined ? res.overDueKm : null;
-                const overdueDaysVal = res.overDueDays !== undefined ? res.overDueDays : null;
-                const isDue = (overdueKmVal !== null && overdueKmVal > 0) || (overdueDaysVal !== null && overdueDaysVal > 0);
 
-                item.lastJobKmRun = lastJobKmRunVal;
-                item.lastJobDate = lastJobDateVal;
-                item.lastJobSheetNumber = lastJobSheetNumberVal;
-                item.dueKm = item.everyRunKm ? ((lastJobKmRunVal !== null ? lastJobKmRunVal : 0) + item.everyRunKm) : null;
-                item.dueDate = res.dueDate || null;
-                item.overdueKm = overdueKmVal;
-                item.overdueDays = overdueDaysVal;
-                item.selected = isDue;
-              });
+                items.forEach(item => {
+                  const lastWork = latestWorkMap.get(item.workItemId);
+                  const lastJobKmRunVal = lastWork ? (lastWork.kmReading ?? null) : null;
+                  const lastJobDateVal = lastWork ? (lastWork.currentDate || lastWork.createdAt || null) : null;
+                  const lastJobSheetNumberVal = lastWork ? (lastWork.jobSheet?.jobSheetNumber || lastWork.jobSheetId || null) : null;
 
-              items.forEach(item => this.addPmItem(item));
-              this.store.pmScheduleLoaded = true;
-              this.pmLoading = false;
-              this.cdr.markForCheck();
-            },
-            error: () => {
-              items.forEach(item => this.addPmItem(item));
-              this.store.pmScheduleLoaded = true;
-              this.pmLoading = false;
-              this.cdr.markForCheck();
-            }
-          });
+                  const res = this.store.calculateDueStatusWithValues({
+                    lastJobKmRun: lastJobKmRunVal !== null ? lastJobKmRunVal : 0,
+                    lastJobDate: lastJobDateVal || this.store.vehicleInfo?.registrationDate || null,
+                    everyRunKm: item.everyRunKm,
+                    periodDays: item.periodDays,
+                    currentKm: this.store.currentKm
+                  });
+                  const overdueKmVal = res.overDueKm !== undefined ? res.overDueKm : null;
+                  const overdueDaysVal = res.overDueDays !== undefined ? res.overDueDays : null;
+                  const isDue = (overdueKmVal !== null && overdueKmVal > 0) || (overdueDaysVal !== null && overdueDaysVal > 0);
+
+                  item.lastJobKmRun = lastJobKmRunVal;
+                  item.lastJobDate = lastJobDateVal;
+                  item.lastJobSheetNumber = lastJobSheetNumberVal;
+                  item.dueKm = item.everyRunKm ? ((lastJobKmRunVal !== null ? lastJobKmRunVal : 0) + item.everyRunKm) : null;
+                  item.dueDate = res.dueDate || null;
+                  item.overdueKm = overdueKmVal;
+                  item.overdueDays = overdueDaysVal;
+                  item.selected = isDue;
+                });
+
+                items.forEach(item => this.addPmItem(item));
+                this.cdr.markForCheck();
+              },
+              error: () => {
+                items.forEach(item => this.addPmItem(item));
+                this.cdr.markForCheck();
+              }
+            });
+          } else {
+            items.forEach(item => this.addPmItem(item));
+            this.cdr.markForCheck();
+          }
         } else {
-          items.forEach(item => this.addPmItem(item));
-          this.store.pmScheduleLoaded = true;
-          this.pmLoading = false;
           this.cdr.markForCheck();
         }
       },
-
       error: () => {
         this.store.pmScheduleLoaded = true;
         this.pmLoading = false;
