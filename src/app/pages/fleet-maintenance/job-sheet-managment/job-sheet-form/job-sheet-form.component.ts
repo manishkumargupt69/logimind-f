@@ -294,7 +294,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     this.cdr.markForCheck();
 
     // Dynamically retrieve previous work done for this specific workItem
-    if (workItemId && (item?.lastJobKmRun === undefined || item?.lastJobKmRun === null) && this.store.vehicleNumber) {
+    if (workItemId && (item?.lastJobKmRun === undefined || item?.lastJobKmRun === null) && this.store.vehicleNumber && !item?.id) {
       this.facade.getPreviousWorkDone(workItemId, this.store.vehicleNumber, 1).subscribe({
         next: (resData) => {
           const lastWork = (resData || [])[0];
@@ -444,8 +444,23 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     if (this.store.pmForm.invalid) return;
 
     const formVal = this.store.pmForm.value;
-    const workGroupOpt = this.workGroupOptions.find(o => o.value === formVal.workGroupId);
-    const workItemOpt = this.step4PreventiveComponent?.workItemOptions?.find(o => o.value === formVal.workItemId) || this.workItemOptions.find(o => o.value === formVal.workItemId);
+    let workGroupName = '';
+    let workItemName = '';
+
+    if (this.editingPmIndex !== null) {
+      const existingRow = this.preventiveMaintenances.at(this.editingPmIndex);
+      if (existingRow) {
+        workGroupName = existingRow.get('workGroupName')?.value || '';
+        workItemName = existingRow.get('workItemName')?.value || '';
+      }
+    }
+
+    if (this.step4PreventiveComponent?.selectedWorkGroupData?.value === formVal.workGroupId) {
+       workGroupName = this.step4PreventiveComponent?.selectedWorkGroupData?.label || '';
+    }
+    if (this.step4PreventiveComponent?.selectedWorkItemData?.value === formVal.workItemId) {
+       workItemName = this.step4PreventiveComponent?.selectedWorkItemData?.label || '';
+    }
 
     const isDuplicate = this.preventiveMaintenances.controls.some((ctrl, idx) => {
       if (this.editingPmIndex !== null && idx === this.editingPmIndex) return false;
@@ -461,9 +476,9 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       selected: true,
       additional: true,
       workGroupId: formVal.workGroupId,
-      workGroupName: workGroupOpt?.label || '',
+      workGroupName: workGroupName,
       workItemId: formVal.workItemId,
-      workItemName: workItemOpt?.label || '',
+      workItemName: workItemName,
       remarks: formVal.remarks || '',
       lineNo: this.editingPmIndex !== null ? (this.editingPmIndex + 1) : (this.preventiveMaintenances.length + 1),
       scheduleDetailId: null,
@@ -887,8 +902,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     this.showMaterialFormPanelInline = false;
     this.editingMaterialIndexInline = null;
     this.showManageMaterialDialog = true;
-    // Ensure item groups are loaded for the inline dialog.
-    this.loadMaterialItemGroupsIfNeeded();
+    // this.loadMaterialItemGroupsIfNeeded(); // Now handled by app-lazy-dropdown
     this.cdr.markForCheck();
   }
 
@@ -1207,9 +1221,14 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       : val;
 
     if (!sheet) return;
-    this.selectedVehicleOption = sheet;
 
-    this.store.vehicleNumber = sheet.vehicle?.vehicleNumber || sheet.vehicleNumber || '';
+    const newVehicleNumber = sheet.vehicle?.vehicleNumber || sheet.vehicleNumber || '';
+    if (!isProgrammatic && this.store.vehicleNumber === newVehicleNumber && this.store.vehicleInfo) {
+      return; // Prevent duplicate API calls if the same vehicle is selected again
+    }
+
+    this.selectedVehicleOption = sheet;
+    this.store.vehicleNumber = newVehicleNumber;
     this.store.vehicleTypeName = sheet.vehicle?.vehicleType?.vehicleType || sheet.vehicleType?.vehicleType || sheet.vehicleType || '';
     this.store.modelId = sheet.vehicle?.modelId || sheet.vehicle?.model?.id || sheet.modelId || null;
 
@@ -1466,7 +1485,6 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
           this.store.prevJobSheetCompletionDate = null;
         }
         this.store.updateCurrentKmValidators();
-        this.loadOrmsIfNeeded();
         this.cdr.markForCheck();
       },
       error: (err) => {
@@ -1476,7 +1494,6 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         }
         this.store.prevJobSheetCompletionDate = null;
         this.store.updateCurrentKmValidators();
-        this.loadOrmsIfNeeded();
         this.cdr.markForCheck();
       }
     });
@@ -1717,9 +1734,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     }
     this.checkMissingSkillGroups();
 
-    if (detail.locationId && !this.isReadOnly) {
-      this.loadStores(detail.locationId);
-    }
+    // Store load is now handled by app-lazy-dropdown automatically based on locationId
     const detailMaterialsSrc = detail.materialRequirements || detail.materials;
     const resolvedStoreIdVal = detail.storeId || (detailMaterialsSrc && Array.isArray(detailMaterialsSrc) && detailMaterialsSrc.length > 0 ? (detailMaterialsSrc[0]?.storeId || detailMaterialsSrc[0]?.store?.id || null) : null);
     if (resolvedStoreIdVal) {
@@ -1798,7 +1813,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         this.store.initialValue.set({ ...this.store.initialValue(), ...normalizedDetail });
         this.store.isEditMode.set(true);
         this.patchJobSheetForm(this.store.initialValue());
-        this.loadMaterialIssueDetails(id);
+        // this.loadMaterialIssueDetails(id);
       },
       error: () => {
         this.utilityService.showError(this.t('errorMessages.failedToLoadDetails', 'Failed to load details'));
@@ -1893,7 +1908,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     }
 
     // Load material item groups once for both Step 4 inline dialog and Step 6.
-    this.loadMaterialItemGroupsIfNeeded();
+    // this.loadMaterialItemGroupsIfNeeded(); // Now handled by app-lazy-dropdown
   }
 
   /** Lazily fetches material item groups. Idempotent — skips if already loaded. */
@@ -2435,10 +2450,8 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
   private navigateToStep(step: number): void {
     if (step >= 1 && step <= this.totalSteps) {
       this.store.currentStep.set(step);
-      if (step === 2) this.loadWorkGroupsIfNeeded();
       if (step === 3) this.loadOrmsIfNeeded(true);
       if (step === 4) {
-        this.loadWorkGroupsIfNeeded();
         this.loadPmScheduleIfNeeded();
       }
       this.scrollToTop();

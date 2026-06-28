@@ -91,10 +91,13 @@
           <label for="materialItemGroupId" class="font-semibold text-sm">
             {{ t('label.itemGroup', 'Item Group') }} <span class="text-red-500">*</span>
           </label>
-          <p-dropdown id="materialItemGroupId" [options]="materialItemGroupOptions"
-            formControlName="itemGroupId" [placeholder]="t('placeholder.selectItemGroup', 'Select Group')"
-            appendTo="body" styleClass="w-full" optionLabel="label" optionValue="value" [filter]="true"
-            (onChange)="itemGroupChange.emit()"></p-dropdown>
+          <app-lazy-dropdown id="materialItemGroupId" formControlName="itemGroupId"
+            [endpoint]="itemGroupEndpoint" [payload]="itemGroupPayload"
+            [responseTransform]="itemGroupResponseTransform"
+            [placeholder]="t('placeholder.selectItemGroup', 'Select Group')"
+            [appendToBody]="true" [labelField]="'nameCode'"
+            [selectedOptionData]="selectedItemGroupData"
+            (optionSelect)="onLocalItemGroupChange($event)"></app-lazy-dropdown>
           <div class="error-message text-red-500 text-xs mt-1"
             *ngIf="materialForm.get('itemGroupId')?.invalid && materialForm.get('itemGroupId')?.touched">
             {{ t('errorMessages.itemGroupRequired', 'Item Group is required') }}
@@ -106,12 +109,14 @@
           <label for="materialItemSubGroupId" class="font-semibold text-sm">
             {{ t('label.itemSubGroup', 'Item Sub Group') }} <span class="text-red-500">*</span>
           </label>
-          <p-dropdown id="materialItemSubGroupId" [options]="materialItemSubGroupOptions"
-            formControlName="itemSubGroupId"
-            [placeholder]="t('placeholder.selectItemSubGroup', 'Select Sub Group')" appendTo="body"
-            styleClass="w-full" optionLabel="label" optionValue="value" [filter]="true"
-            (onChange)="itemSubGroupChange.emit()"
-            [disabled]="!materialForm.get('itemGroupId')?.value"></p-dropdown>
+          <app-lazy-dropdown id="materialItemSubGroupId" formControlName="itemSubGroupId"
+            [endpoint]="itemSubGroupEndpoint" [payload]="itemSubGroupPayload"
+            [responseTransform]="itemSubGroupResponseTransform"
+            [placeholder]="t('placeholder.selectItemSubGroup', 'Select Sub Group')"
+            [appendToBody]="true" [labelField]="'codeValue'"
+            [selectedOptionData]="selectedItemSubGroupData"
+            (optionSelect)="onLocalItemSubGroupChange($event)"
+            [disabled]="!materialForm.get('itemGroupId')?.value"></app-lazy-dropdown>
           <div class="error-message text-red-500 text-xs mt-1"
             *ngIf="materialForm.get('itemSubGroupId')?.invalid && materialForm.get('itemSubGroupId')?.touched">
             {{ t('errorMessages.itemSubGroupRequired', 'Item Sub Group is required') }}
@@ -123,10 +128,14 @@
           <label for="materialItemCode" class="font-semibold text-sm">
             {{ t('label.itemCode', 'Item') }} <span class="text-red-500">*</span>
           </label>
-          <p-dropdown id="materialItemCode" [options]="materialItemOptions" formControlName="itemCode"
-            [placeholder]="t('placeholder.selectItemCode', 'Select Item')" appendTo="body" styleClass="w-full"
-            optionLabel="label" optionValue="value" [filter]="true" (onChange)="itemChange.emit()"
-            [disabled]="!materialForm.get('itemSubGroupId')?.value"></p-dropdown>
+          <app-lazy-dropdown id="materialItemCode" formControlName="itemCode"
+            [endpoint]="itemEndpoint" [payload]="itemPayload"
+            [responseTransform]="itemResponseTransform"
+            [placeholder]="t('placeholder.selectItemCode', 'Select Item')"
+            [appendToBody]="true" [labelField]="'nameCode'"
+            [selectedOptionData]="selectedItemData"
+            (optionSelect)="onLocalItemChange($event)"
+            [disabled]="!materialForm.get('itemSubGroupId')?.value"></app-lazy-dropdown>
           <div class="error-message text-red-500 text-xs mt-1"
             *ngIf="materialForm.get('itemCode')?.invalid && materialForm.get('itemCode')?.touched">
             {{ t('errorMessages.itemCodeRequired', 'Item Code is required') }}

@@ -10,6 +10,8 @@ import { inject } from '@angular/core';
 import { JobSheetFacadeService } from '../../job-sheet-facade.service';
 import type { DropdownOption } from '../../job-sheet.interfaces';
 import { JobSheetFormStore } from '../../job-sheet-form.store';
+import { environment } from 'src/environment/environment';
+import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 
 /** Event payload when the user opens the material management dialog for a row. */
 export interface OpenManageMaterialEvent {
@@ -23,7 +25,7 @@ export interface OpenManageMaterialEvent {
   selector: 'app-step4-preventive',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, primeNgModules],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, primeNgModules, LazyDropdownComponent],
   templateUrl: './step4-preventive.component.html',
   styles: [`
     .pm-table-filter-bar {
@@ -122,14 +124,130 @@ export class Step4PreventiveComponent implements OnInit, OnChanges {
   @Output() materialItemSubGroupChange = new EventEmitter<void>();
   @Output() materialItemChange = new EventEmitter<void>();
 
+  // PM Form lazy dropdown state
+  selectedWorkGroupData: any = null;
+  selectedWorkItemData: any = null;
+
+  workGroupEndpoint = environment.baseUrls.api + 'itemWorkSubGroup/search-itemWorkSubGroup';
+  workItemEndpoint = environment.baseUrls.api + 'item/search-item';
+
+  workGroupPayload = {
+    page: 1, limit: 25,
+    select: {
+      id: true, itemWorkGroupMasterId: true,
+      itemWorkSubGroup: { select: { id: true, codeType: true, codeValue: true } }
+    },
+    filters: { itemWorkGroupMaster: { itemWorkGroup: { codeValue: 'Fleet Maintenance' } } }
+  };
+
+  get workItemPayload(): any {
+    const wgId = this.pmForm?.get('workGroupId')?.value;
+    return {
+      page: 1, limit: 100, sortBy: 'nameCode', sortOrder: 'asc',
+      select: { id: true, nameCode: true, itemName: true, itemCode: true },
+      filters: wgId ? { workSubGroupId: { equals: wgId } } : {}
+    };
+  }
+
+  workGroupResponseTransform = (res: any) => {
+    const data = res?.data?.data || [];
+    return data.map((item: any) => ({
+      label: item.itemWorkSubGroup?.codeValue || item.codeValue || 'Unknown Group',
+      value: item.id
+    }));
+  };
+
+  workItemResponseTransform = (res: any) => {
+    const data = res?.data?.data || [];
+    return data.map((item: any) => ({
+      label: item.nameCode || item.itemName || item.itemCode || 'Unknown Item',
+      value: item.id
+    }));
+  };
+
+  onLocalWorkGroupChange(event: any): void {
+    this.selectedWorkGroupData = event.data;
+    this.workGroupChange.emit(false);
+  }
+
+  onLocalWorkItemChange(event: any): void {
+    this.selectedWorkItemData = event.data;
+  }
+
+  // Material Form lazy dropdown state
+  selectedItemGroupData: any = null;
+  selectedItemSubGroupData: any = null;
+  selectedItemData: any = null;
+
+  itemGroupEndpoint = environment.baseUrls.api + 'itemGroup/search-itemGroup';
+  itemSubGroupEndpoint = environment.baseUrls.api + 'itemSubGroup/search-itemSubGroup';
+  itemEndpoint = environment.baseUrls.api + 'item/search-item';
+
+  get itemGroupPayload() {
+    return {
+      page: 1, limit: 100, sortBy: 'nameCode', sortOrder: 'asc',
+      select: { id: true, nameCode: true, itemGroupName: true }
+    };
+  }
+
+  get itemSubGroupPayload() {
+    const igId = this.materialForm?.get('itemGroupId')?.value;
+    return {
+      page: 1, limit: 100, sortBy: 'codeValue', sortOrder: 'asc',
+      select: { id: true, codeValue: true },
+      filters: igId ? { itemGroupId: { equals: igId } } : {}
+    };
+  }
+
+  get itemPayload() {
+    const isgId = this.materialForm?.get('itemSubGroupId')?.value;
+    return {
+      page: 1, limit: 100, sortBy: 'nameCode', sortOrder: 'asc',
+      select: { id: true, nameCode: true, itemName: true, itemCode: true },
+      filters: isgId ? { itemSubGroupId: { equals: isgId } } : {}
+    };
+  }
+
+  itemGroupResponseTransform = (res: any) => {
+    const data = res?.data?.data || [];
+    return data.map((item: any) => ({
+      label: item.nameCode || item.itemGroupName || 'Unknown Group',
+      value: item.id
+    }));
+  };
+
+  itemSubGroupResponseTransform = (res: any) => {
+    const data = res?.data?.data || [];
+    return data.map((item: any) => ({
+      label: item.codeValue || 'Unknown Sub Group',
+      value: item.id
+    }));
+  };
+
+  itemResponseTransform = (res: any) => {
+    const data = res?.data?.data || [];
+    return data.map((item: any) => ({
+      label: item.nameCode || item.itemName || item.itemCode || 'Unknown Item',
+      value: item.id
+    }));
+  };
+
+  onLocalItemGroupChange(event: any): void {
+    this.selectedItemGroupData = event.data;
+    this.materialItemGroupChange.emit();
+  }
+
+  onLocalItemSubGroupChange(event: any): void {
+    this.selectedItemSubGroupData = event.data;
+    this.materialItemSubGroupChange.emit();
+  }
+
+  onLocalItemChange(event: any): void {
+    this.selectedItemData = event.data;
+    this.materialItemChange.emit();
+  }
+
   ngOnInit(): void {
-    this.facade.getMaintenanceItems().subscribe({
-      next: (workItems) => {
-        this.workItemOptions = workItems;
-        this.syncDriverComplaintsToWorkList();
-        this.cdr.markForCheck();
-      }
-    });
     this.syncDriverComplaintsToWorkList();
   }
 

@@ -9,11 +9,14 @@ import { inject } from '@angular/core';
 import type { DropdownOption } from '../../job-sheet.interfaces';
 import { JobSheetFacadeService } from '../../job-sheet-facade.service';
 
+import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
+import { environment } from 'src/environment/environment';
+
 @Component({
   selector: 'app-step6-material',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, primeNgModules],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, primeNgModules, LazyDropdownComponent],
   templateUrl: './step6-material.component.html'
 })
 export class Step6MaterialComponent implements OnInit {
@@ -22,7 +25,77 @@ export class Step6MaterialComponent implements OnInit {
   private facade = inject(JobSheetFacadeService);
   private cdr = inject(ChangeDetectorRef);
 
-  materialItemGroupOptions: DropdownOption[] = [];
+  selectedItemGroupData: any = null;
+  selectedItemSubGroupData: any = null;
+  selectedItemData: any = null;
+
+  itemGroupEndpoint = environment.baseUrls.api + 'itemGroup/search-itemGroup';
+  itemSubGroupEndpoint = environment.baseUrls.api + 'itemSubGroup/search-itemSubGroup';
+  itemEndpoint = environment.baseUrls.api + 'item/search-item';
+
+  get itemGroupPayload() {
+    return {
+      page: 1, limit: 100, sortBy: 'nameCode', sortOrder: 'asc',
+      select: { id: true, nameCode: true, itemGroupName: true }
+    };
+  }
+
+  get itemSubGroupPayload() {
+    const igId = this.materialForm?.get('itemGroupId')?.value;
+    return {
+      page: 1, limit: 100, sortBy: 'codeValue', sortOrder: 'asc',
+      select: { id: true, codeValue: true },
+      filters: igId ? { itemGroupId: { equals: igId } } : {}
+    };
+  }
+
+  get itemPayload() {
+    const isgId = this.materialForm?.get('itemSubGroupId')?.value;
+    return {
+      page: 1, limit: 100, sortBy: 'nameCode', sortOrder: 'asc',
+      select: { id: true, nameCode: true, itemName: true, itemCode: true },
+      filters: isgId ? { itemSubGroupId: { equals: isgId } } : {}
+    };
+  }
+
+  itemGroupResponseTransform = (res: any) => {
+    const data = res?.data?.data || [];
+    return data.map((item: any) => ({
+      label: item.nameCode || item.itemGroupName || 'Unknown Group',
+      value: item.id
+    }));
+  };
+
+  itemSubGroupResponseTransform = (res: any) => {
+    const data = res?.data?.data || [];
+    return data.map((item: any) => ({
+      label: item.codeValue || 'Unknown Sub Group',
+      value: item.id
+    }));
+  };
+
+  itemResponseTransform = (res: any) => {
+    const data = res?.data?.data || [];
+    return data.map((item: any) => ({
+      label: item.nameCode || item.itemName || item.itemCode || 'Unknown Item',
+      value: item.id
+    }));
+  };
+
+  onLocalItemGroupChange(event: any): void {
+    this.selectedItemGroupData = event.data;
+    this.itemGroupChange.emit();
+  }
+
+  onLocalItemSubGroupChange(event: any): void {
+    this.selectedItemSubGroupData = event.data;
+    this.itemSubGroupChange.emit();
+  }
+
+  onLocalItemChange(event: any): void {
+    this.selectedItemData = event.data;
+    this.itemChange.emit();
+  }
 
   get preventiveWorkItemOptions(): DropdownOption[] {
     const list: DropdownOption[] = [];
@@ -101,15 +174,5 @@ export class Step6MaterialComponent implements OnInit {
   @Output() issueHistoryDialogVisibleChange = new EventEmitter<boolean>();
 
   ngOnInit(): void {
-    this.facade.getItemGroups().subscribe({
-      next: (res) => {
-        const arr = res?.data?.data || [];
-        this.materialItemGroupOptions = arr.map((ig: any) => ({
-          label: ig.nameCode || ig.itemGroupName || 'Unknown Group',
-          value: ig.id
-        }));
-        this.cdr.markForCheck();
-      }
-    });
   }
 }
