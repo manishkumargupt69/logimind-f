@@ -43,6 +43,7 @@ export class JobSheetFormStore {
   isEditMode = signal<boolean>(false);
   jobSheetId = signal<string | null>(null);
   initialValue = signal<any>({});
+  materialIssueDetails = new Map<string, any>();
 
   // ── Cross-step shared state (plain props; set by parent) ─────────────────
   lastKm = 0;

@@ -58,6 +58,27 @@ export class Step6MaterialComponent implements OnInit {
   @Input() editingMaterialIndex: number | null = null;
   @Input() materialLoading = false;
   @Input() isReadOnly = false;
+  @Input() materialIssueDetails: Map<string, any> = new Map();
+
+  // Pricing Dialog State
+  pricingDialogVisible = false;
+  selectedPricingLotDetails: any[] = [];
+  selectedPricingTotalAmount = 0;
+  selectedPricingMaterialName = '';
+
+  getMaterialIssueData(ctrl: any): any {
+    const id = ctrl.get('id')?.value;
+    const itemId = ctrl.get('itemCode')?.value;
+    return this.materialIssueDetails.get(itemId) || this.materialIssueDetails.get(id) || {};
+  }
+
+  onOpenPricingDialog(ctrl: any): void {
+    const data = this.getMaterialIssueData(ctrl);
+    this.selectedPricingLotDetails = data.issueLotDetails || [];
+    this.selectedPricingTotalAmount = data.totalAmount || 0;
+    this.selectedPricingMaterialName = ctrl.get('itemName')?.value || '';
+    this.pricingDialogVisible = true;
+  }
 
   // Issue History Dialog
   @Input() issueHistoryDialogVisible = false;

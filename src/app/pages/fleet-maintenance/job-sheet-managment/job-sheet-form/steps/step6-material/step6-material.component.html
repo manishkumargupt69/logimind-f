@@ -229,6 +229,11 @@
           <th style="width: 7rem" class="text-center">{{ t('label.availableQty', 'Available Qty') }}</th>
           <th style="width: 7rem" class="text-center">{{ t('label.requiredQty', 'Required Qty') }}</th>
           <th style="width: 7rem" class="text-center">{{ t('label.approvedQty', 'Approved Qty') }}</th>
+          <th style="width: 7rem" class="text-center">{{ t('label.issuePending', 'Issue Pending') }}</th>
+          <th style="width: 7rem" class="text-center">{{ t('label.returnedQty', 'Returned Qty') }}</th>
+          <th style="width: 7rem" class="text-center">{{ t('label.consumedQty', 'Consumed Qty') }}</th>
+          <th style="width: 7rem" class="text-center">{{ t('label.toBeReturned', 'To Be Returned') }}</th>
+          <th style="width: 7rem" class="text-center">{{ t('label.totalAmount', 'Total Amount') }}</th>
           <th style="width: 8rem" class="text-center">{{ t('label.issueHistory', 'Issue History') }}</th>
           <th>{{ t('label.remarks', 'Remarks') }}</th>
           <th *ngIf="!isReadOnly" style="width: 5.5rem" class="text-center">{{ t('label.action', 'Action') }}
@@ -248,6 +253,11 @@
           <td class="text-center">{{ ctrl.get('availableQty')?.value ?? 0 }}</td>
           <td class="text-center font-bold">{{ ctrl.get('requiredQty')?.value }}</td>
           <td class="text-center">{{ ctrl.get('approvedQty')?.value ?? 0 }}</td>
+          <td class="text-center font-semibold text-orange-600">{{ getMaterialIssueData(ctrl)?.balanceQty ?? 0 }}</td>
+          <td class="text-center text-blue-600">{{ getMaterialIssueData(ctrl)?.returnedQty ?? 0 }}</td>
+          <td class="text-center text-green-600">{{ getMaterialIssueData(ctrl)?.consumedQty ?? 0 }}</td>
+          <td class="text-center text-red-600">{{ getMaterialIssueData(ctrl)?.toBeReturnedQty ?? 0 }}</td>
+          <td class="text-center font-bold">{{ getMaterialIssueData(ctrl)?.totalAmount ?? 0 | currency:'INR':'symbol':'1.0-2' }}</td>
           <td class="text-center">
             <button *ngIf="ctrl.get('id')?.value" pButton type="button"
               [label]="t('label.viewHistory', 'View')" icon="pi pi-history"
@@ -259,6 +269,9 @@
           <td>{{ ctrl.get('remarks')?.value || '—' }}</td>
           <td *ngIf="!isReadOnly" class="text-center">
             <div class="flex justify-center gap-1">
+              <button *ngIf="getMaterialIssueData(ctrl)?.issueLotDetails?.length" pButton type="button" icon="pi pi-dollar"
+                class="p-button-rounded p-button-text p-button-success p-button-sm" (click)="onOpenPricingDialog(ctrl)"
+                pTooltip="View Pricing Breakdown" tooltipPosition="top"></button>
               <button pButton type="button" icon="pi pi-pencil"
                 class="p-button-rounded p-button-text p-button-sm" (click)="openEditMaterial.emit(i)"
                 [disabled]="isReadOnly"></button>
@@ -272,7 +285,7 @@
 
       <ng-template pTemplate="emptymessage">
         <tr>
-          <td [attr.colspan]="isReadOnly ? 12 : 13" class="text-center p-6">
+          <td [attr.colspan]="isReadOnly ? 16 : 17" class="text-center p-6">
             <div class="flex flex-col items-center gap-2">
               <i class="pi pi-box text-3xl text-gray-300"></i>
               <span class="text-gray-500 text-sm">{{ t('label.noMaterialsAdded', 'No material requirements
@@ -360,6 +373,56 @@
       <button pButton type="button" [label]="t('buttons.close', 'Close')" icon="pi pi-times"
         class="p-button-outlined p-button-secondary p-button-sm"
         (click)="issueHistoryDialogVisibleChange.emit(false)"></button>
+    </ng-template>
+  </p-dialog>
+
+  <!-- Pricing Lot Breakdown Dialog -->
+  <p-dialog [(visible)]="pricingDialogVisible" [modal]="true" [draggable]="false" [resizable]="false"
+    [style]="{ width: '700px', 'max-width': '95vw' }"
+    [header]="t('label.pricingBreakdown', 'Pricing Breakdown') + (selectedPricingMaterialName ? ' — ' + selectedPricingMaterialName : '')"
+    appendTo=".layout-container">
+
+    <ng-container *ngIf="pricingDialogVisible">
+      <div class="flex gap-4 mb-4 p-3 bg-green-50 border border-green-100 rounded-lg text-sm justify-between items-center">
+        <div class="flex flex-col items-start px-2">
+          <span class="text-xs text-green-600 font-semibold uppercase tracking-wide">{{ t('label.totalAmount', 'Total Amount') }}</span>
+          <span class="font-bold text-green-800 text-xl">{{ selectedPricingTotalAmount | currency:'INR':'symbol':'1.0-2' }}</span>
+        </div>
+      </div>
+
+      <p-table [value]="selectedPricingLotDetails" styleClass="p-datatable-sm p-datatable-gridlines" responsiveLayout="scroll">
+        <ng-template pTemplate="header">
+          <tr>
+            <th style="width: 3rem" class="text-center">#</th>
+            <th>{{ t('label.lotNo', 'Lot No') }}</th>
+            <th class="text-center">{{ t('label.issuedQty', 'Issued Qty') }}</th>
+            <th class="text-center">{{ t('label.returnedQty', 'Returned Qty') }}</th>
+            <th class="text-right">{{ t('label.rate', 'Rate') }}</th>
+            <th class="text-right">{{ t('label.amount', 'Amount') }}</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-lot let-i="rowIndex">
+          <tr>
+            <td class="text-center text-sm">{{ i + 1 }}</td>
+            <td class="font-medium text-gray-800">{{ lot.lotNo || '—' }}</td>
+            <td class="text-center font-semibold text-blue-600">{{ lot.issuedQty ?? 0 }}</td>
+            <td class="text-center font-semibold text-orange-500">{{ lot.returnedQty ?? 0 }}</td>
+            <td class="text-right">{{ lot.rate ?? 0 | currency:'INR':'symbol':'1.0-2' }}</td>
+            <td class="text-right font-bold">{{ lot.amount ?? 0 | currency:'INR':'symbol':'1.0-2' }}</td>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td colspan="6" class="text-center p-4 text-gray-500">
+              {{ t('label.noPricingDetails', 'No lot pricing details found.') }}
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </ng-container>
+    <ng-template pTemplate="footer">
+      <button pButton type="button" [label]="t('buttons.close', 'Close')" icon="pi pi-times"
+        class="p-button-outlined p-button-secondary p-button-sm" (click)="pricingDialogVisible = false"></button>
     </ng-template>
   </p-dialog>
 </div>

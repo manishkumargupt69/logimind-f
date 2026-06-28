@@ -216,7 +216,11 @@
           <th>{{ t('label.itemName', 'Item Name') }}</th>
           <th class="text-right">{{ t('label.requiredQty', 'Required Qty') }}</th>
           <th class="text-right">{{ t('label.issuedQty', 'Issued Qty') }}</th>
+          <th class="text-right">{{ t('label.issuePending', 'Issue Pending') }}</th>
+          <th class="text-right">{{ t('label.returnedQty', 'Returned Qty') }}</th>
           <th class="text-right">{{ t('label.consumedQty', 'Consumed Qty') }}</th>
+          <th class="text-right">{{ t('label.toBeReturned', 'To Be Returned') }}</th>
+          <th class="text-right">{{ t('label.totalAmount', 'Total Amount') }}</th>
           <th>{{ t('label.uom', 'UOM') }}</th>
         </tr>
       </ng-template>
@@ -227,7 +231,11 @@
           <td>{{ item.itemName || '-' }}</td>
           <td class="text-right">{{ item.requiredQty || 0 }}</td>
           <td class="text-right">{{ item.issuedQty || 0 }}</td>
-          <td class="text-right">{{ item.consumedQty || item.approvedQty || 0 }}</td>
+          <td class="text-right text-orange-600 font-semibold">{{ getMaterialIssueData(item)?.balanceQty || 0 }}</td>
+          <td class="text-right text-blue-600">{{ getMaterialIssueData(item)?.returnedQty || 0 }}</td>
+          <td class="text-right text-green-600">{{ getMaterialIssueData(item)?.consumedQty || 0 }}</td>
+          <td class="text-right text-red-600">{{ getMaterialIssueData(item)?.toBeReturnedQty || 0 }}</td>
+          <td class="text-right font-bold">{{ getMaterialIssueData(item)?.totalAmount || 0 | currency:'INR':'symbol':'1.0-2' }}</td>
           <td>{{ item.uomName || '-' }}</td>
         </tr>
       </ng-template>

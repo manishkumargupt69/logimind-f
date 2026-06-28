@@ -1798,9 +1798,52 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         this.store.initialValue.set({ ...this.store.initialValue(), ...normalizedDetail });
         this.store.isEditMode.set(true);
         this.patchJobSheetForm(this.store.initialValue());
+        this.loadMaterialIssueDetails(id);
       },
       error: () => {
         this.utilityService.showError(this.t('errorMessages.failedToLoadDetails', 'Failed to load details'));
+      }
+    });
+  }
+
+  loadMaterialIssueDetails(jobSheetId: string): void {
+    const payload = {
+      page: 1,
+      limit: 100,
+      sortBy: 'createdAt',
+      sortOrder: 'desc',
+      select: {
+        issueLotDetails: {
+          select: {
+            issuedQty: true, returnedQty: true, rate: true, amount: true, lotNo: true, lotId: true
+          }
+        },
+        lineNo: true, id: true, returnedBy: true, totalAmount: true,
+        issuedQty: true, balanceQty: true, issueQty: true, toBeReturnedQty: true,
+        consumedQty: true, approvedQty: true, requiredQty: true, returnedQty: true,
+        isReturned: true,
+        jobSheet: { select: { jobSheetNumber: true, locationId: true } },
+        item: { select: { itemCode: true, itemName: true, id: true } },
+        store: { select: { id: true, storeName: true } },
+        itemSubGroup: { select: { id: true } }
+      },
+      filters: { jobSheetId }
+    };
+
+    this.materialAgainstJobsheetService.getMaterialAgainstJobsheetList(payload).subscribe({
+      next: (res: any) => {
+        const data = res?.data?.data || [];
+        const detailsMap = new Map<string, any>();
+        data.forEach((item: any) => {
+          if (item?.item?.id) {
+            detailsMap.set(item.item.id, item);
+          }
+          if (item?.id) {
+            detailsMap.set(item.id, item); // Fallback mapping by ID
+          }
+        });
+        this.store.materialIssueDetails = detailsMap;
+        this.cdr.markForCheck();
       }
     });
   }

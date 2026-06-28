@@ -99,7 +99,9 @@
               [issueHistoryLoadingId]="issueHistoryLoadingId" [selectedItemHistory]="selectedItemHistory"
               [selectedItemHistoryLabel]="selectedItemHistoryLabel"
               [selectedItemTotalRequired]="selectedItemTotalRequired"
-              [selectedItemTotalIssued]="selectedItemTotalIssued" (openAddMaterial)="onOpenAddMaterialDialog()"
+              [selectedItemTotalIssued]="selectedItemTotalIssued"
+              [materialIssueDetails]="store.materialIssueDetails"
+              (openAddMaterial)="onOpenAddMaterialDialog()"
               (openEditMaterial)="onOpenEditMaterialDialog($event)" (closeMaterial)="onCloseMaterialDialog()"
               (saveMaterial)="onSaveMaterialDialog()" (itemGroupChange)="onMaterialItemGroupChange()"
               (itemSubGroupChange)="onMaterialItemSubGroupChange()" (itemChange)="onMaterialItemChange()"
@@ -115,7 +117,7 @@
               [jobSheetTypeOptions]="jobSheetTypeOptions" [vehicleOptions]="vehicleOptions"
               [workshopOptions]="workshopOptions" [supervisorOptions]="supervisorOptions"
               [tyreSupervisorOptions]="tyreSupervisorOptions" [storeOptions]="storeOptions"
-              [workGroupOptions]="workGroupOptions">
+              [workGroupOptions]="workGroupOptions" [materialIssueDetails]="store.materialIssueDetails">
             </app-step8-review>
           </div>
 
