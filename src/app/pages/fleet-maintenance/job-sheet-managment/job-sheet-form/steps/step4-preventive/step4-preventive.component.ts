@@ -11,6 +11,13 @@ import { JobSheetFacadeService } from '../../job-sheet-facade.service';
 import type { DropdownOption } from '../../job-sheet.interfaces';
 import { JobSheetFormStore } from '../../job-sheet-form.store';
 
+/** Event payload when the user opens the material management dialog for a row. */
+export interface OpenManageMaterialEvent {
+  rowIndex: number;
+  workItemId: string;
+  workItemName: string;
+}
+
 
 @Component({
   selector: 'app-step4-preventive',
@@ -78,6 +85,24 @@ export class Step4PreventiveComponent implements OnInit, OnChanges {
   @Input() editingPmIndex: number | null = null;
   @Input() isReadOnly = false;
 
+  // ── Inline Material Assignment (mirroring mechanic pattern) ──────────────
+  /** The shared materials FormArray from the store — same source as Step 6. */
+  @Input({ required: true }) materials!: FormArray;
+  /** Material add/edit form (store.materialForm) driven by the parent. */
+  @Input({ required: true }) materialForm!: FormGroup;
+  @Input() materialItemSubGroupOptions: DropdownOption[] = [];
+  @Input() materialItemOptions: DropdownOption[] = [];
+  @Input() materialItemGroupOptions: DropdownOption[] = [];
+  @Input() showManageMaterialDialog = false;
+  @Input() showMaterialFormPanel = false;
+  @Input() editingMaterialIndex: number | null = null;
+  @Input() activeMaterialWorkItemId: string | null = null;
+  @Input() activeMaterialWorkItemName = '';
+  @Input() materialLoadingInline = false;
+  @Input() storeIdHasValue = false;
+  /** Needed so the Work Item dropdown in the material form is populated. */
+  @Input() selectedPreventiveMaintenances: any[] = [];
+
   @Output() openAddPmDialog = new EventEmitter<void>();
   @Output() openEditPmDialog = new EventEmitter<number>();
   @Output() closePmDialog = new EventEmitter<void>();
@@ -85,6 +110,17 @@ export class Step4PreventiveComponent implements OnInit, OnChanges {
   @Output() workGroupChange = new EventEmitter<boolean>();
   @Output() workItemFilter = new EventEmitter<any>();
   @Output() removePmItem = new EventEmitter<number>();
+
+  // Material outputs — all business logic lives in the parent.
+  @Output() openManageMaterial = new EventEmitter<OpenManageMaterialEvent>();
+  @Output() openAddMaterialForWorkItem = new EventEmitter<void>();
+  @Output() closeMaterialForWorkItem = new EventEmitter<void>();
+  @Output() saveMaterialForWorkItem = new EventEmitter<void>();
+  @Output() removeMaterialForWorkItem = new EventEmitter<number>();
+  @Output() manageMaterialDialogVisibleChange = new EventEmitter<boolean>();
+  @Output() materialItemGroupChange = new EventEmitter<void>();
+  @Output() materialItemSubGroupChange = new EventEmitter<void>();
+  @Output() materialItemChange = new EventEmitter<void>();
 
   ngOnInit(): void {
     this.facade.getMaintenanceItems().subscribe({
@@ -333,6 +369,14 @@ export class Step4PreventiveComponent implements OnInit, OnChanges {
     if (!this.mechanics || !workItemId) return [];
     return this.mechanics.controls
       .map((ctrl, index) => ({ value: ctrl.value, index }))
+      .filter(item => item.value.workItemId === workItemId);
+  }
+
+  /** Returns all material rows linked to the given workItemId. */
+  getMaterialsForWorkItem(workItemId: string): any[] {
+    if (!this.materials || !workItemId) return [];
+    return this.materials.controls
+      .map((ctrl, index) => ({ value: ctrl.getRawValue(), index }))
       .filter(item => item.value.workItemId === workItemId);
   }
 
