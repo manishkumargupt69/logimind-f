@@ -121,6 +121,7 @@ export class JobSheetFormService {
   getJobSheetDetail(id: string): Observable<any> {
     return this.apiClient.post<any>(`${JOB_SHEET_MANAGMENT_ENDPOINTS.GET_DETAIL}/${id}`, {
       include: {
+        "ormDetails": true,
         attachments: true,
         type: { select: { codeValue: true } },
         driverComplaints: {
@@ -698,6 +699,11 @@ export class JobSheetFormService {
       limit: 100,
       sortBy: 'nameCode',
       sortOrder: 'asc',
+      select: {
+        id: true,
+        nameCode: true,
+        itemSubGroupName: true
+      },
       filters: { itemGroupId }
     });
   }

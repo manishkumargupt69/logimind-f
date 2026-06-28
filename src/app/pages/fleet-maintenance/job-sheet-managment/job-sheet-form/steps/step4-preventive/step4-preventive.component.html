@@ -349,10 +349,9 @@
                 [endpoint]="itemSubGroupEndpoint" [payload]="itemSubGroupPayload"
                 [responseTransform]="itemSubGroupResponseTransform"
                 [placeholder]="t('placeholder.selectItemSubGroup', 'Select Sub Group')"
-                [appendToBody]="true" [labelField]="'codeValue'"
+                [appendToBody]="true" [labelField]="'nameCode'"
                 [selectedOptionData]="selectedItemSubGroupData"
-                (optionSelect)="onLocalItemSubGroupChange($event)"
-                [disabled]="!materialForm.get('itemGroupId')?.value"></app-lazy-dropdown>
+                (optionSelect)="onLocalItemSubGroupChange($event)"></app-lazy-dropdown>
               <div class="text-red-500 text-xs mt-0.5"
                 *ngIf="materialForm.get('itemSubGroupId')?.invalid && materialForm.get('itemSubGroupId')?.touched">
                 {{ t('errorMessages.itemSubGroupRequired', 'Item Sub Group is required') }}
@@ -370,8 +369,7 @@
                 [placeholder]="t('placeholder.selectItemCode', 'Select Item')"
                 [appendToBody]="true" [labelField]="'nameCode'"
                 [selectedOptionData]="selectedItemData"
-                (optionSelect)="onLocalItemChange($event)"
-                [disabled]="!materialForm.get('itemSubGroupId')?.value"></app-lazy-dropdown>
+                (optionSelect)="onLocalItemChange($event)"></app-lazy-dropdown>
               <div class="text-red-500 text-xs mt-0.5"
                 *ngIf="materialForm.get('itemCode')?.invalid && materialForm.get('itemCode')?.touched">
                 {{ t('errorMessages.itemCodeRequired', 'Item Code is required') }}

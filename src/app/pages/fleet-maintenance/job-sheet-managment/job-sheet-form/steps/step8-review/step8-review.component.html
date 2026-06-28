@@ -230,7 +230,7 @@
           <td>{{ item.itemSubGroupName || '-' }}</td>
           <td>{{ item.itemName || '-' }}</td>
           <td class="text-right">{{ item.requiredQty || 0 }}</td>
-          <td class="text-right">{{ item.issuedQty || 0 }}</td>
+          <td class="text-right text-blue-600 font-semibold">{{ getMaterialIssueData(item)?.issuedQty || 0 }}</td>
           <td class="text-right text-orange-600 font-semibold">{{ getMaterialIssueData(item)?.balanceQty || 0 }}</td>
           <td class="text-right text-blue-600">{{ getMaterialIssueData(item)?.returnedQty || 0 }}</td>
           <td class="text-right text-green-600">{{ getMaterialIssueData(item)?.consumedQty || 0 }}</td>

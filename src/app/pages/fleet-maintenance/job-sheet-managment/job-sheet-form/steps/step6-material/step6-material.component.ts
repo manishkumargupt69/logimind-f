@@ -1,5 +1,5 @@
 import {
-  Component, Input, Output, EventEmitter, ChangeDetectionStrategy, OnInit, ChangeDetectorRef
+  Component, Input, Output, EventEmitter, ChangeDetectionStrategy, OnInit, OnChanges, SimpleChanges, ChangeDetectorRef
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule, FormArray, FormGroup } from '@angular/forms';
@@ -19,7 +19,7 @@ import { environment } from 'src/environment/environment';
   imports: [CommonModule, ReactiveFormsModule, FormsModule, primeNgModules, LazyDropdownComponent],
   templateUrl: './step6-material.component.html'
 })
-export class Step6MaterialComponent implements OnInit {
+export class Step6MaterialComponent implements OnInit, OnChanges {
   readonly translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
   private facade = inject(JobSheetFacadeService);
@@ -43,8 +43,8 @@ export class Step6MaterialComponent implements OnInit {
   get itemSubGroupPayload() {
     const igId = this.materialForm?.get('itemGroupId')?.value;
     return {
-      page: 1, limit: 100, sortBy: 'codeValue', sortOrder: 'asc',
-      select: { id: true, codeValue: true },
+      page: 1, limit: 100, sortBy: 'nameCode', sortOrder: 'asc',
+      select: { id: true, nameCode: true, itemSubGroupName: true },
       filters: igId ? { itemGroupId: { equals: igId } } : {}
     };
   }
@@ -69,7 +69,7 @@ export class Step6MaterialComponent implements OnInit {
   itemSubGroupResponseTransform = (res: any) => {
     const data = res?.data?.data || [];
     return data.map((item: any) => ({
-      label: item.codeValue || 'Unknown Sub Group',
+      label: item.nameCode || item.codeValue || 'Unknown Sub Group',
       value: item.id
     }));
   };
@@ -174,5 +174,31 @@ export class Step6MaterialComponent implements OnInit {
   @Output() issueHistoryDialogVisibleChange = new EventEmitter<boolean>();
 
   ngOnInit(): void {
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['editingMaterialIndex'] || changes['showMaterialFormPanel']) {
+      if (this.editingMaterialIndex !== null && this.formArray) {
+        const ctrl = this.formArray.at(this.editingMaterialIndex);
+        if (ctrl) {
+          this.selectedItemGroupData = {
+            value: ctrl.get('itemGroupId')?.value,
+            label: ctrl.get('itemGroupName')?.value || ctrl.get('itemGroupId')?.value
+          };
+          this.selectedItemSubGroupData = {
+            value: ctrl.get('itemSubGroupId')?.value,
+            label: ctrl.get('itemSubGroupName')?.value || ctrl.get('itemSubGroupId')?.value
+          };
+          this.selectedItemData = {
+            value: ctrl.get('itemCode')?.value,
+            label: ctrl.get('itemName')?.value || ctrl.get('itemCode')?.value
+          };
+        }
+      } else if (!this.materialForm?.get('itemGroupId')?.value) {
+        this.selectedItemGroupData = null;
+        this.selectedItemSubGroupData = null;
+        this.selectedItemData = null;
+      }
+    }
   }
 }
