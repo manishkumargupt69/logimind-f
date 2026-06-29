@@ -289,6 +289,7 @@ export class MechanicWorkScreenComponent implements OnInit {
               itemCode: [m.item?.itemCode || ''],
               approvedQty: [m.approvedQty || 0],
               availableQty: [m.availableQty || 0],
+              issuedQty: [m.issuedQty || 0],
               consumedQty: [null, [Validators.required, Validators.min(0)]]
             }));
           });
