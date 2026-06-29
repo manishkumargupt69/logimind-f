@@ -362,8 +362,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   isTabVisible(tabKey: string): boolean {
     // fromPage-driven visibility overrides
-    if (tabKey === 'tab_goods_info' && this.fromPage === 'BR') return false;
-    if (tabKey === 'tab_article_list' && this.fromPage === 'CN') return false;
+    // if (tabKey === 'tab_goods_info' && this.fromPage === 'BR') return false;
+    // if (tabKey === 'tab_article_list' && this.fromPage === 'CN') return false;
 
     const tabConfigs = this.formConfigs.filter(
       c => c.configType === 'tab' && (c.tabKey === tabKey || c.key === tabKey)
