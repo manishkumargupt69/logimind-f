@@ -95,16 +95,64 @@
     <p-table [value]="filteredPmControls" styleClass="p-datatable-sm p-datatable-gridlines" responsiveLayout="scroll">
       <ng-template pTemplate="header">
         <tr>
-          <th style="width: 3rem" class="text-center">#</th>
-          <th style="width: 14rem">{{ t('label.workGroup', 'Work Group') }}</th>
-          <th style="width: 14rem">{{ t('label.workItem', 'Work Item') }}</th>
-          <th style="width: 6rem" class="text-center">{{ t('label.overdueKm', 'Overdue KM') }}</th>
-          <th style="width: 6rem" class="text-center">{{ t('label.overdueDays', 'Overdue Days') }}</th>
-          <th style="width: 5rem" class="text-center">{{ t('label.mandatory', 'Mandatory') }}</th>
-          <th style="width: 12rem" class="text-center">{{ t('label.mechanics', 'Mechanics') }}</th>
-          <th style="width: 12rem" class="text-center">{{ t('label.materials', 'Materials') }}</th>
-          <th>{{ t('label.remarks', 'Remarks') }}</th>
-          <th *ngIf="!isReadOnly" style="width: 5.5rem" class="text-center">{{ t('label.action', 'Action') }}</th>
+          <th style="min-width: 3rem" class="text-center">#</th>
+          <th style="min-width: 14rem" pSortableColumn="ctrl.value.workGroupName">
+            <div class="flex items-center justify-between">
+              <span class="whitespace-nowrap">{{ t('label.workGroup', 'Work Group') }}</span>
+              <div class="flex items-center gap-1 scale-[0.8] origin-right">
+                <p-sortIcon field="ctrl.value.workGroupName"></p-sortIcon>
+                <p-columnFilter type="text" field="ctrl.value.workGroupName" display="menu" [showAddButton]="false" [showOperator]="false" matchMode="contains"></p-columnFilter>
+              </div>
+            </div>
+          </th>
+          <th style="min-width: 14rem" pSortableColumn="ctrl.value.workItemName">
+            <div class="flex items-center justify-between">
+              <span class="whitespace-nowrap">{{ t('label.workItem', 'Work Item') }}</span>
+              <div class="flex items-center gap-1 scale-[0.8] origin-right">
+                <p-sortIcon field="ctrl.value.workItemName"></p-sortIcon>
+                <p-columnFilter type="text" field="ctrl.value.workItemName" display="menu" [showAddButton]="false" [showOperator]="false" matchMode="contains"></p-columnFilter>
+              </div>
+            </div>
+          </th>
+          <th style="min-width: 9rem" class="text-center" pSortableColumn="ctrl.value.overdueKm">
+            <div class="flex items-center justify-between">
+              <span class="whitespace-nowrap">{{ t('label.overdueKm', 'Overdue KM') }}</span>
+              <div class="flex items-center gap-1 scale-[0.8] origin-right">
+                <p-sortIcon field="ctrl.value.overdueKm"></p-sortIcon>
+                <p-columnFilter type="numeric" field="ctrl.value.overdueKm" display="menu" [showAddButton]="false" [showOperator]="false"></p-columnFilter>
+              </div>
+            </div>
+          </th>
+          <th style="min-width: 9rem" class="text-center" pSortableColumn="ctrl.value.overdueDays">
+            <div class="flex items-center justify-between">
+              <span class="whitespace-nowrap">{{ t('label.overdueDays', 'Overdue Days') }}</span>
+              <div class="flex items-center gap-1 scale-[0.8] origin-right">
+                <p-sortIcon field="ctrl.value.overdueDays"></p-sortIcon>
+                <p-columnFilter type="numeric" field="ctrl.value.overdueDays" display="menu" [showAddButton]="false" [showOperator]="false"></p-columnFilter>
+              </div>
+            </div>
+          </th>
+          <th style="min-width: 6rem" class="text-center">
+            <span class="whitespace-nowrap">{{ t('label.mandatory', 'Mandatory') }}</span>
+          </th>
+          <th style="min-width: 12rem" class="text-center">
+            <span class="whitespace-nowrap">{{ t('label.mechanics', 'Mechanics') }}</span>
+          </th>
+          <th style="min-width: 12rem" class="text-center">
+            <span class="whitespace-nowrap">{{ t('label.materials', 'Materials') }}</span>
+          </th>
+          <th style="min-width: 14rem" pSortableColumn="ctrl.value.remarks">
+            <div class="flex items-center justify-between">
+              <span class="whitespace-nowrap">{{ t('label.remarks', 'Remarks') }}</span>
+              <div class="flex items-center gap-1 scale-[0.8] origin-right">
+                <p-sortIcon field="ctrl.value.remarks"></p-sortIcon>
+                <p-columnFilter type="text" field="ctrl.value.remarks" display="menu" [showAddButton]="false" [showOperator]="false" matchMode="contains"></p-columnFilter>
+              </div>
+            </div>
+          </th>
+          <th *ngIf="!isReadOnly" style="min-width: 6rem" class="text-center">
+            <span class="whitespace-nowrap">{{ t('label.action', 'Action') }}</span>
+          </th>
         </tr>
       </ng-template>
 
