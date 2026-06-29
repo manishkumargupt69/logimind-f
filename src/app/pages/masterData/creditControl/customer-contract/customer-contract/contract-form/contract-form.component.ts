@@ -476,7 +476,6 @@ export class ContractFormComponent {
     this.startAddClauseDetailRow();
     this.loadCategories();
     this.loadCityOptions();
-    this.loadVendors();
     this.loadMaterialType();
     this.loadVehicleType();
     this.geoTypeChangeListener();
@@ -518,6 +517,7 @@ export class ContractFormComponent {
       this.getContractDetails(this.selectedData.contractId);
     }
     this.loadCustomers(this.selectedContract?.customerId || this.selectedData?.customerId || null);
+    this.loadVendors(this.selectedContract?.vendorId || this.selectedData?.vendorId || null);
   }
 
   private getContractDetails(id: string): void {
@@ -1374,8 +1374,9 @@ export class ContractFormComponent {
         }
       });
   }
-  loadCustomers(id?: string) {
-    this.creditControlService.getCustomer({filters:{id: id || this.selectedContract?.customerId}, select: { id: true, nameCode: true }, sortBy: 'nameCode', sortOrder: 'asc' })
+  loadCustomers(id?: string | null) {
+    const filters: any = id ? { id } : {};
+    this.creditControlService.getCustomer({ filters, select: { id: true, nameCode: true }, sortBy: 'nameCode', sortOrder: 'asc' })
       .subscribe((res: any) => { this.customers = (res?.data?.data || []).map((item: any) => ({ label: item.nameCode, value: item.id })); });
   }
   loadCityOptions() {
@@ -1408,11 +1409,12 @@ export class ContractFormComponent {
         }
       });
   }
-  loadVendors() {
+  loadVendors(id?: string | null) {
+    const filters: any = { 'status': { 'codeValue': 'Approved' }, ...(id ? { id } : {}) };
     this.accountService.getVendor({
       select: { id: true, nameCode: true },
       sortBy: 'nameCode', sortOrder: 'asc',
-      filters: { 'status': { 'codeValue': 'Approved' } }
+      filters
     })
       .subscribe((res: any) => { this.vendors = (res?.data?.data || []).map((item: any) => ({ label: item.nameCode, value: item.id })); });
   }
