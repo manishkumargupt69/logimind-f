@@ -52,7 +52,7 @@
     </div>
 
     <div class="col-span-3 form-field">
-      <label for="toStoreId" class="form-label">{{ t('label.toStore', 'To Store') }} <span style="color: black">*</span></label>
+      <label for="toStoreId" class="form-label">{{ t('label.toStore', 'To Store') }} <span style="color: black"></span></label>
       <p-dropdown formControlName="toStoreId" [options]="toStoreOptions" optionLabel="label" optionValue="value"
         [placeholder]="t('placeholder.selectToStore', 'Select to store')" [showClear]="!headerReadOnly" class="form-dropdown col-span-3"
         [readonly]="headerReadOnly" [disabled]="headerReadOnly" (onFilter)="onToStoreDropdownTypeahead($event)"
