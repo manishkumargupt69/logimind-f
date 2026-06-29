@@ -157,10 +157,24 @@ export class Step1BasicInfoComponent {
   get supervisorPayload(): any {
     const branchId = this.formGroup.get('locationId')?.value;
     const filters: any = {
-      "userCompany.userRole.role.roleName": { "equals": this.hubSupervisorRoleName }
+      userCompany: {
+        some: {
+          userRole: {
+            some: {
+              role: {
+                roleName: { equals: this.hubSupervisorRoleName }
+              }
+            }
+          }
+        }
+      }
     };
     if (branchId) {
-      filters["userCompany.userBranch.branchId"] = { equals: branchId };
+      filters.userCompany.some.userBranch = {
+        some: {
+          branchId: { equals: branchId }
+        }
+      };
     }
     return {
       page: 1,
@@ -179,10 +193,24 @@ export class Step1BasicInfoComponent {
   get tyreSupervisorPayload(): any {
     const branchId = this.formGroup.get('locationId')?.value;
     const filters: any = {
-      "userCompany.userRole.role.roleName": { "equals": this.tyreSupervisorRoleName }
+      userCompany: {
+        some: {
+          userRole: {
+            some: {
+              role: {
+                roleName: { equals: this.tyreSupervisorRoleName }
+              }
+            }
+          }
+        }
+      }
     };
     if (branchId) {
-      filters["userCompany.userBranch.branchId"] = { equals: branchId };
+      filters.userCompany.some.userBranch = {
+        some: {
+          branchId: { equals: branchId }
+        }
+      };
     }
     return {
       page: 1,

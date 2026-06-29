@@ -244,5 +244,16 @@ export const CONFIG_ROUTES: Routes = [
         path: 'auto-mail-config/auto-mail-config-form',
         data: { breadcrumb: 'Auto Mail Configuration Form' },
         loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
-        canActivate: [FormAccessGuard]}
+        canActivate: [FormAccessGuard]},
+    {
+        path: 'sla-master',
+        data: { breadcrumb: 'SLA Master' },
+        loadComponent: () => import('./sla-master/sla-master.component').then((m) => m.SlaMasterComponent)
+    },
+    {
+        path: 'sla-master/sla-master-form',
+        data: { breadcrumb: 'SLA Master Form' },
+        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
+        canActivate: [FormAccessGuard]
+    }
 ];

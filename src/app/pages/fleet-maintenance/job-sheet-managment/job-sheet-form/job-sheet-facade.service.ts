@@ -264,8 +264,8 @@ export class JobSheetFacadeService {
     );
   }
 
-  getPreviousClosedJobSheet(vehicleNumber: string): Observable<any> {
-    return this.jobSheetService.getPreviousClosedJobSheet(vehicleNumber).pipe(
+  getPreviousClosedJobSheet(vehicleId: string): Observable<any> {
+    return this.jobSheetService.getPreviousClosedJobSheet(vehicleId).pipe(
       map(res => res?.data?.data || [])
     );
   }

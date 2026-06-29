@@ -10,7 +10,8 @@ import {
   UOM_ENDPOINTS,
   DEPARTMENT_ENDPOINTS,
   COMPONENT_ENDPOINTS,
-  DEFAULT_COMPONENT_ENDPOINTS
+  DEFAULT_COMPONENT_ENDPOINTS,
+  SLA_MASTER_ENDPOINTS
 } from '@/apiEndPoint';
 import { HttpHeaders } from '@angular/common/http';
 
@@ -109,6 +110,15 @@ export class GlobalService {
 
   deleteMenuMaster(ids: string[]): Observable<any> {
     return this.apiClient.delete(COMPONENT_ENDPOINTS.DELETE, 'api', { body: { ids } });
+  }
+
+  // SLA Master
+  getSlaMaster(payload: any): Observable<any> {
+    return this.apiClient.post(SLA_MASTER_ENDPOINTS.GET_ALL, payload);
+  }
+
+  deleteSlaMaster(ids: string[]): Observable<any> {
+    return this.apiClient.delete(SLA_MASTER_ENDPOINTS.DELETE, 'api', { body: { ids } });
   }
 
   // menu permission
