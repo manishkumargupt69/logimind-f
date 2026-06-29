@@ -125,6 +125,8 @@ export class ContractFormComponent {
   isSubmitted: boolean = false;
   mainClauseCodeOptions: any[] = [];
   subClauseCodeOptions: any[] = [];
+  private slaServiceLevelCache: Record<string, string> = {};
+  private slaKpiCache: Record<string, string> = {};
   dieselUomOptions: any[] = [];
   liabilitiesInputForm: FormGroup;
   dieselInputForm: FormGroup;
@@ -189,6 +191,7 @@ export class ContractFormComponent {
   isAddingClauseDetailRow: boolean = false;
   viewClauseDetailsDialogVisible: boolean = false;
   viewClauseDetailsData: any[] = [];
+  viewLiabilityInfo: any = null;
 
   geoTypeT: string = '';
   fromGeoName: string = '';
@@ -383,18 +386,20 @@ export class ContractFormComponent {
       slaCategoryId: [null, Validators.required],
       serviceLevelId: [null, Validators.required],
       KPIId: [null, Validators.required],
-      applicable: [false],
-      chargeType: [null],
-      chargeRate: [0],
-      chargeBasis: [null]
-    });
-    this.clauseDetailInputForm = this.fb.group({
-      targetFrom: [null, [Validators.required, Validators.min(0)]],
-      targetTo: [null, [Validators.required, Validators.min(0)]],
-      targetUom: [null, Validators.required],
       periodCodeId: [null, Validators.required],
       impactCodeId: [null, Validators.required],
-    }, { validators: this.targetRangeValidator() });
+      applicable: [false]
+    });
+    this.clauseDetailInputForm = this.fb.group({
+      kpiFrom: [null, [Validators.required, Validators.min(0)]],
+      kpiTo: [null, [Validators.required, Validators.min(0)]],
+      kpiUom: [null, Validators.required],
+      kpiPerfFrom: [null, [Validators.required, Validators.min(0)]],
+      kpiPerfTo: [null, [Validators.required, Validators.min(0)]],
+      chargeType: [null],
+      chargeValue: [null, [Validators.min(0)]],
+      chargeBasis: [null]
+    }, { validators: this.kpiRangeValidator() });
     this.dieselInputForm = this.fb.group({
       baseValue: [0, Validators.required],
       baseDate: ['', Validators.required],
@@ -462,9 +467,8 @@ export class ContractFormComponent {
   onFileDelete(fileId: string) { }
 
   ngOnInit(): void {
-    this.loadMainClauseCode();
     this.loadSlaCode();
-    this.loadSubClauseCode();
+    this.setupSlaChangeListeners();
     this.loadDieselUom();
     this.loadRateBasisCode();
     this.loadRateBasisUom();
@@ -533,22 +537,24 @@ export class ContractFormComponent {
             slaCategoryId: true,
             serviceLevelId: true,
             KPIId: true,
+            periodCodeId: true,
+            impactCodeId: true,
             applicable: true,
-            chargeRate: true,
-            chargeBasis: true,
-            chargeType: true,
             serviceLevel: { select: { id: true, codeValue: true } },
             KPI: { select: { id: true, codeValue: true } },
+            periodCode: { select: { id: true, codeValue: true } },
+            impactCode: { select: { id: true, codeValue: true } },
             clauseDetails: {
               select: {
                 id: true,
-                targetFrom: true,
-                targetTo: true,
-                targetUom: true,
-                periodCodeId: true,
-                impactCodeId: true,
-                periodCode: { select: { id: true, codeValue: true } },
-                impactCode: { select: { id: true, codeValue: true } }
+                kpiFrom: true,
+                kpiTo: true,
+                kpiUom: true,
+                kpiPerfFrom: true,
+                kpiPerfTo: true,
+                chargeType: true,
+                chargeValue: true,
+                chargeBasis: true
               }
             }
           }
@@ -727,39 +733,40 @@ export class ContractFormComponent {
       // correctly even before the async options API calls complete.
       initialValue.liabilities.forEach((liab: any) => {
         if (liab.serviceLevelId && liab.serviceLevel?.codeValue) {
+          this.slaServiceLevelCache[String(liab.serviceLevelId)] = liab.serviceLevel.codeValue;
           if (!this.mainClauseCodeOptions.some((o: any) => o.value === liab.serviceLevelId)) {
             this.mainClauseCodeOptions = [{ label: liab.serviceLevel.codeValue, value: liab.serviceLevelId }, ...this.mainClauseCodeOptions];
           }
         }
         if (liab.KPIId && liab.KPI?.codeValue) {
+          this.slaKpiCache[String(liab.KPIId)] = liab.KPI.codeValue;
           if (!this.subClauseCodeOptions.some((o: any) => o.value === liab.KPIId)) {
             this.subClauseCodeOptions = [{ label: liab.KPI.codeValue, value: liab.KPIId }, ...this.subClauseCodeOptions];
           }
         }
-        if (Array.isArray(liab.clauseDetails)) {
-          liab.clauseDetails.forEach((cd: any) => {
-            if (cd.periodCodeId && cd.periodCode?.codeValue) {
-              if (!this.clauseDetailPeriodOptions.some((o: any) => o.value === cd.periodCodeId)) {
-                this.clauseDetailPeriodOptions = [{ label: cd.periodCode.codeValue, value: cd.periodCodeId }, ...this.clauseDetailPeriodOptions];
-              }
-            }
-            if (cd.impactCodeId && cd.impactCode?.codeValue) {
-              if (!this.clauseDetailImpactOptions.some((o: any) => o.value === cd.impactCodeId)) {
-                this.clauseDetailImpactOptions = [{ label: cd.impactCode.codeValue, value: cd.impactCodeId }, ...this.clauseDetailImpactOptions];
-              }
-            }
-          });
+        if (liab.periodCodeId && liab.periodCode?.codeValue) {
+          if (!this.clauseDetailPeriodOptions.some((o: any) => o.value === liab.periodCodeId)) {
+            this.clauseDetailPeriodOptions = [{ label: liab.periodCode.codeValue, value: liab.periodCodeId }, ...this.clauseDetailPeriodOptions];
+          }
+        }
+        if (liab.impactCodeId && liab.impactCode?.codeValue) {
+          if (!this.clauseDetailImpactOptions.some((o: any) => o.value === liab.impactCodeId)) {
+            this.clauseDetailImpactOptions = [{ label: liab.impactCode.codeValue, value: liab.impactCodeId }, ...this.clauseDetailImpactOptions];
+          }
         }
       });
       initialValue.liabilities.forEach((liab: any) => {
         const clauseDetailsArr = Array.isArray(liab.clauseDetails)
           ? liab.clauseDetails.map((cd: any) => ({
             id: cd.id || null,
-            targetFrom: cd.targetFrom ?? null,
-            targetTo: cd.targetTo ?? null,
-            targetUom: cd.targetUom || null,
-            periodCodeId: cd.periodCodeId || null,
-            impactCodeId: cd.impactCodeId || null
+            kpiFrom: cd.kpiFrom ?? null,
+            kpiTo: cd.kpiTo ?? null,
+            kpiUom: cd.kpiUom || null,
+            kpiPerfFrom: cd.kpiPerfFrom ?? null,
+            kpiPerfTo: cd.kpiPerfTo ?? null,
+            chargeType: cd.chargeType || null,
+            chargeValue: cd.chargeValue ?? null,
+            chargeBasis: cd.chargeBasis || null
           }))
           : [];
         this.liabilities.push(this.fb.group({
@@ -767,10 +774,9 @@ export class ContractFormComponent {
           slaCategoryId: [liab.slaCategoryId || null],
           serviceLevelId: [liab.serviceLevelId || null],
           KPIId: [liab.KPIId || null],
+          periodCodeId: [liab.periodCodeId || null],
+          impactCodeId: [liab.impactCodeId || null],
           applicable: [liab.applicable || false],
-          chargeRate: [liab.chargeRate || 0],
-          chargeBasis: [liab.chargeBasis || null],
-          chargeType: [liab.chargeType || null],
           clauseDetails: [clauseDetailsArr]
         }));
       });
@@ -856,13 +862,14 @@ export class ContractFormComponent {
         slaCategoryId: [this.liabilitiesInputForm.value.slaCategoryId],
         serviceLevelId: [this.liabilitiesInputForm.value.serviceLevelId],
         KPIId: [this.liabilitiesInputForm.value.KPIId],
+        periodCodeId: [this.liabilitiesInputForm.value.periodCodeId],
+        impactCodeId: [this.liabilitiesInputForm.value.impactCodeId],
         applicable: [this.liabilitiesInputForm.value.applicable],
-        chargeRate: [this.liabilitiesInputForm.value.chargeRate],
-        chargeBasis: [this.liabilitiesInputForm.value.chargeBasis],
-        chargeType: [this.liabilitiesInputForm.value.chargeType],
         clauseDetails: [[...this.currentClauseDetails]]
       }));
-      this.liabilitiesInputForm.reset({ slaCategoryId: null, chargeRate: 0, applicable: false });
+      this.liabilitiesInputForm.reset({ slaCategoryId: null, applicable: false });
+      this.mainClauseCodeOptions = [];
+      this.subClauseCodeOptions = [];
       this.currentClauseDetails = [];
       this.startAddClauseDetailRow();
     }
@@ -1544,14 +1551,152 @@ export class ContractFormComponent {
       .subscribe((res: any) => { this.typeOptions = (res?.data?.data || []).map((item: any) => ({ label: item.codeValue, value: item.id })); });
   }
 
-  loadMainClauseCode() {
-    this.globalService.getQuickCode({ filters: { codeType: 'ServiceLevel' }, select: { id: true, codeValue: true }, sortBy: 'codeValue', sortOrder: 'asc' })
-      .subscribe((res: any) => { this.mainClauseCodeOptions = (res?.data?.data || []).map((item: any) => ({ label: item.codeValue, value: item.id })); });
+  private setupSlaChangeListeners(): void {
+    this.liabilitiesInputForm.get('slaCategoryId')?.valueChanges.subscribe(slaCategoryId => {
+      this.liabilitiesInputForm.patchValue({ serviceLevelId: null, KPIId: null }, { emitEvent: false });
+      this.mainClauseCodeOptions = [];
+      this.subClauseCodeOptions = [];
+      if (slaCategoryId) { this.loadServiceLevelOptions(slaCategoryId); }
+    });
+    this.liabilitiesInputForm.get('serviceLevelId')?.valueChanges.subscribe(serviceLevelId => {
+      this.liabilitiesInputForm.patchValue({ KPIId: null }, { emitEvent: false });
+      this.subClauseCodeOptions = [];
+      const slaCategoryId = this.liabilitiesInputForm.get('slaCategoryId')?.value;
+      if (slaCategoryId && serviceLevelId) { this.loadKpiOptions(slaCategoryId, serviceLevelId); }
+    });
   }
-  loadSubClauseCode() {
-    this.globalService.getQuickCode({ filters: { codeType: 'KPI' }, select: { id: true, codeValue: true }, sortBy: 'codeValue', sortOrder: 'asc' })
-      .subscribe((res: any) => { this.subClauseCodeOptions = (res?.data?.data || []).map((item: any) => ({ label: item.codeValue, value: item.id })); });
+
+  loadServiceLevelOptions(slaCategoryId: string): void {
+    if (!slaCategoryId) { this.mainClauseCodeOptions = []; return; }
+    this.globalService.getSlaMaster({
+      filters: { slaCategoryId },
+      include: { serviceLevel: { select: { id: true, codeValue: true } } },
+      sortBy: 'createdAt', sortOrder: 'asc', page: 1, limit: 500
+    }).subscribe((res: any) => {
+      const records = res?.data?.data || [];
+      const seen = new Set<string>();
+      this.mainClauseCodeOptions = records.reduce((acc: DropdownOption[], item: any) => {
+        if (item.serviceLevelId && item.serviceLevel?.codeValue && !seen.has(item.serviceLevelId)) {
+          seen.add(item.serviceLevelId);
+          this.slaServiceLevelCache[String(item.serviceLevelId)] = item.serviceLevel.codeValue;
+          acc.push({ label: item.serviceLevel.codeValue, value: item.serviceLevelId });
+        }
+        return acc;
+      }, []);
+      this.cdr.markForCheck();
+    });
   }
+
+  loadKpiOptions(slaCategoryId: string, serviceLevelId: string): void {
+    if (!slaCategoryId || !serviceLevelId) { this.subClauseCodeOptions = []; return; }
+    this.globalService.getSlaMaster({
+      filters: { slaCategoryId, serviceLevelId },
+      include: { KPI: { select: { id: true, codeValue: true } } },
+      sortBy: 'createdAt', sortOrder: 'asc', page: 1, limit: 500
+    }).subscribe((res: any) => {
+      const records = res?.data?.data || [];
+      const seen = new Set<string>();
+      this.subClauseCodeOptions = records.reduce((acc: DropdownOption[], item: any) => {
+        if (item.KPIId && item.KPI?.codeValue && !seen.has(item.KPIId)) {
+          seen.add(item.KPIId);
+          this.slaKpiCache[String(item.KPIId)] = item.KPI.codeValue;
+          acc.push({ label: item.KPI.codeValue, value: item.KPIId });
+        }
+        return acc;
+      }, []);
+      this.cdr.markForCheck();
+    });
+  }
+
+  onSlaCategoryTypeahead(event: { filter: string }): void {
+    this.commonFunctionService.typeaheadDropdown(
+      environment.baseUrls.api + 'quick/search-generalCode',
+      event.filter,
+      'codeValue',
+      { filters: { codeType: 'SLACategory' }, select: { id: true, codeValue: true }, sortBy: 'codeValue', sortOrder: 'asc' }
+    ).subscribe((res: any) => {
+      this.typeOptions = (res?.data?.data || []).map((item: any) => ({ label: item.codeValue, value: item.id }));
+      this.cdr.markForCheck();
+    });
+  }
+
+  onServiceLevelTypeahead(event: { filter: string }): void {
+    const slaCategoryId = this.liabilitiesInputForm.get('slaCategoryId')?.value;
+    if (!slaCategoryId) return;
+    const filters: any = { slaCategoryId };
+    if (event.filter && event.filter.length >= 2) {
+      filters['serviceLevel'] = { codeValue: { contains: event.filter, mode: 'insensitive' } };
+    }
+    this.globalService.getSlaMaster({
+      filters,
+      include: { serviceLevel: { select: { id: true, codeValue: true } } },
+      sortBy: 'createdAt', sortOrder: 'asc', page: 1, limit: 500
+    }).subscribe((res: any) => {
+      const records = res?.data?.data || [];
+      const seen = new Set<string>();
+      this.mainClauseCodeOptions = records.reduce((acc: DropdownOption[], item: any) => {
+        if (item.serviceLevelId && item.serviceLevel?.codeValue && !seen.has(item.serviceLevelId)) {
+          seen.add(item.serviceLevelId);
+          this.slaServiceLevelCache[String(item.serviceLevelId)] = item.serviceLevel.codeValue;
+          acc.push({ label: item.serviceLevel.codeValue, value: item.serviceLevelId });
+        }
+        return acc;
+      }, []);
+      this.cdr.markForCheck();
+    });
+  }
+
+  onKpiTypeahead(event: { filter: string }): void {
+    const slaCategoryId = this.liabilitiesInputForm.get('slaCategoryId')?.value;
+    const serviceLevelId = this.liabilitiesInputForm.get('serviceLevelId')?.value;
+    if (!slaCategoryId || !serviceLevelId) return;
+    const filters: any = { slaCategoryId, serviceLevelId };
+    if (event.filter && event.filter.length >= 2) {
+      filters['KPI'] = { codeValue: { contains: event.filter, mode: 'insensitive' } };
+    }
+    this.globalService.getSlaMaster({
+      filters,
+      include: { KPI: { select: { id: true, codeValue: true } } },
+      sortBy: 'createdAt', sortOrder: 'asc', page: 1, limit: 500
+    }).subscribe((res: any) => {
+      const records = res?.data?.data || [];
+      const seen = new Set<string>();
+      this.subClauseCodeOptions = records.reduce((acc: DropdownOption[], item: any) => {
+        if (item.KPIId && item.KPI?.codeValue && !seen.has(item.KPIId)) {
+          seen.add(item.KPIId);
+          this.slaKpiCache[String(item.KPIId)] = item.KPI.codeValue;
+          acc.push({ label: item.KPI.codeValue, value: item.KPIId });
+        }
+        return acc;
+      }, []);
+      this.cdr.markForCheck();
+    });
+  }
+
+  onPeriodCodeTypeahead(event: { filter: string }): void {
+    this.commonFunctionService.typeaheadDropdown(
+      environment.baseUrls.api + 'quick/search-generalCode',
+      event.filter,
+      'codeValue',
+      { filters: { codeType: 'PeriodCode' }, select: { id: true, codeValue: true }, sortBy: 'codeValue', sortOrder: 'asc' }
+    ).subscribe((res: any) => {
+      this.clauseDetailPeriodOptions = (res?.data?.data || []).map((item: any) => ({ label: item.codeValue, value: item.id }));
+      this.cdr.markForCheck();
+    });
+  }
+
+  onImpactCodeTypeahead(event: { filter: string }): void {
+    this.commonFunctionService.typeaheadDropdown(
+      environment.baseUrls.api + 'quick/search-generalCode',
+      event.filter,
+      'codeValue',
+      { filters: { codeType: 'ImpactCode' }, select: { id: true, codeValue: true }, sortBy: 'codeValue', sortOrder: 'asc' }
+    ).subscribe((res: any) => {
+      this.clauseDetailImpactOptions = (res?.data?.data || []).map((item: any) => ({ label: item.codeValue, value: item.id }));
+      this.cdr.markForCheck();
+    });
+  }
+
   loadDieselUom() {
     this.globalService.getUom({ filters: { type: { codeValue: 'Inventory' } }, select: { id: true, typeId: true, options: true }, sortBy: 'options', sortOrder: 'asc' })
 
@@ -1945,14 +2090,16 @@ export class ContractFormComponent {
   editLiability(index: number) {
     this.tabularVisibility['liabilities'] = true;
     const liab = this.liabilities.at(index).value;
+    // Load dependent dropdown options for edit mode
+    if (liab.slaCategoryId) { this.loadServiceLevelOptions(liab.slaCategoryId); }
+    if (liab.slaCategoryId && liab.serviceLevelId) { this.loadKpiOptions(liab.slaCategoryId, liab.serviceLevelId); }
     this.liabilitiesInputForm.patchValue({
       slaCategoryId: liab.slaCategoryId,
       serviceLevelId: liab.serviceLevelId,
       KPIId: liab.KPIId,
-      applicable: liab.applicable,
-      chargeType: liab.chargeType,
-      chargeRate: liab.chargeRate,
-      chargeBasis: liab.chargeBasis
+      periodCodeId: liab.periodCodeId,
+      impactCodeId: liab.impactCodeId,
+      applicable: liab.applicable
     });
     this.currentClauseDetails = Array.isArray(liab.clauseDetails) ? [...liab.clauseDetails] : [];
     this.clauseDetailEditIndex = null;
@@ -1969,13 +2116,17 @@ export class ContractFormComponent {
     if (this.liabilitiesInputForm.valid && this.liabilityEditIndex !== null) {
       const updatedValue = { ...this.liabilitiesInputForm.value, clauseDetails: [...this.currentClauseDetails] };
       this.liabilities.at(this.liabilityEditIndex).patchValue(updatedValue);
-      this.liabilitiesInputForm.reset({ slaCategoryId: null, chargeRate: 0, applicable: false });
+      this.liabilitiesInputForm.reset({ slaCategoryId: null, applicable: false });
+      this.mainClauseCodeOptions = [];
+      this.subClauseCodeOptions = [];
       this.currentClauseDetails = [];
       this.startAddClauseDetailRow();
     }
   }
   cancelLiabilityEdit() {
-    this.liabilitiesInputForm.reset({ slaCategoryId: null, chargeRate: 0, applicable: false });
+    this.liabilitiesInputForm.reset({ slaCategoryId: null, applicable: false });
+    this.mainClauseCodeOptions = [];
+    this.subClauseCodeOptions = [];
     this.currentClauseDetails = [];
     this.liabilityEditIndex = null;
     this.startAddClauseDetailRow();
@@ -1983,7 +2134,9 @@ export class ContractFormComponent {
   deleteLiability(index: number) {
     this.liabilities.removeAt(index);
     if (this.liabilityEditIndex === index) {
-      this.liabilitiesInputForm.reset({ slaCategoryId: null, chargeRate: 0, applicable: false });
+      this.liabilitiesInputForm.reset({ slaCategoryId: null, applicable: false });
+      this.mainClauseCodeOptions = [];
+      this.subClauseCodeOptions = [];
       this.currentClauseDetails = [];
       this.liabilityEditIndex = null;
       this.startAddClauseDetailRow();
@@ -2083,12 +2236,12 @@ export class ContractFormComponent {
   cancelExceptionTimeEdit() { this.exceptionInputForm.reset(); this.exceptionGeoNameOptions = []; this.areaNameOptions = []; this.exceptionTimeEditIndex = null; }
 
   // --- Clause Detail Methods ----------------------------------------
-  private targetRangeValidator(): ValidatorFn {
+  private kpiRangeValidator(): ValidatorFn {
     return (group: AbstractControl): ValidationErrors | null => {
-      const from = group.get('targetFrom')?.value;
-      const to = group.get('targetTo')?.value;
+      const from = group.get('kpiFrom')?.value;
+      const to = group.get('kpiTo')?.value;
       if (from === null || from === undefined || to === null || to === undefined) return null;
-      if (Number(to) <= Number(from)) return { targetToMustBeGreater: true };
+      if (Number(to) <= Number(from)) return { kpiToMustBeGreater: true };
       return null;
     };
   }
@@ -2096,7 +2249,7 @@ export class ContractFormComponent {
   private hasClauseDetailRangeOverlap(from: number, to: number, excludeIndex: number | null): boolean {
     return this.currentClauseDetails.some((row, idx) => {
       if (excludeIndex !== null && idx === excludeIndex) return false;
-      return Number(from) <= Number(row.targetTo) && Number(row.targetFrom) <= Number(to);
+      return Number(from) <= Number(row.kpiTo) && Number(row.kpiFrom) <= Number(to);
     });
   }
 
@@ -2114,7 +2267,7 @@ export class ContractFormComponent {
   }
 
   loadClauseDetailImpactOptions(): void {
-    this.globalService.getQuickCode({ filters: { codeType: 'SLAImpact' }, select: { id: true, codeValue: true }, sortBy: 'codeValue', sortOrder: 'asc' })
+    this.globalService.getQuickCode({ filters: { codeType: 'ImpactCode' }, select: { id: true, codeValue: true }, sortBy: 'codeValue', sortOrder: 'asc' })
       .subscribe((res: any) => {
         this.clauseDetailImpactOptions = (res?.data?.data || []).map((item: any) => ({
           label: item.codeValue,
@@ -2125,12 +2278,12 @@ export class ContractFormComponent {
 
   addClauseDetailRow(): void {
     if (this.clauseDetailInputForm.invalid) return;
-    const { targetFrom, targetTo, targetUom, periodCodeId, impactCodeId } = this.clauseDetailInputForm.value;
-    if (this.hasClauseDetailRangeOverlap(Number(targetFrom), Number(targetTo), null)) {
-      this.utilityService.showWarn('Target range overlaps with an existing row. Ranges must not overlap.');
+    const { kpiFrom, kpiTo, kpiUom, kpiPerfFrom, kpiPerfTo, chargeType, chargeValue, chargeBasis } = this.clauseDetailInputForm.value;
+    if (this.hasClauseDetailRangeOverlap(Number(kpiFrom), Number(kpiTo), null)) {
+      this.utilityService.showWarn('KPI range overlaps with an existing row. Ranges must not overlap.');
       return;
     }
-    this.currentClauseDetails = [...this.currentClauseDetails, { targetFrom, targetTo, targetUom, periodCodeId, impactCodeId }];
+    this.currentClauseDetails = [...this.currentClauseDetails, { kpiFrom, kpiTo, kpiUom, kpiPerfFrom, kpiPerfTo, chargeType, chargeValue, chargeBasis }];
     this.clauseDetailInputForm.reset();
     this.isAddingClauseDetailRow = false;
     this.cdr.markForCheck();
@@ -2148,24 +2301,28 @@ export class ContractFormComponent {
     this.clauseDetailEditIndex = index;
     const row = this.currentClauseDetails[index];
     this.clauseDetailInputForm.patchValue({
-      targetFrom: row.targetFrom,
-      targetTo: row.targetTo,
-      targetUom: row.targetUom,
-      periodCodeId: row.periodCodeId,
-      impactCodeId: row.impactCodeId,
+      kpiFrom: row.kpiFrom,
+      kpiTo: row.kpiTo,
+      kpiUom: row.kpiUom,
+      kpiPerfFrom: row.kpiPerfFrom,
+      kpiPerfTo: row.kpiPerfTo,
+      chargeType: row.chargeType,
+      chargeValue: row.chargeValue,
+      chargeBasis: row.chargeBasis
     });
     this.cdr.markForCheck();
   }
 
   updateClauseDetailRow(): void {
     if (this.clauseDetailInputForm.invalid || this.clauseDetailEditIndex === null) return;
-    const { targetFrom, targetTo, targetUom, periodCodeId, impactCodeId } = this.clauseDetailInputForm.value;
-    if (this.hasClauseDetailRangeOverlap(Number(targetFrom), Number(targetTo), this.clauseDetailEditIndex)) {
-      this.utilityService.showWarn('Target range overlaps with an existing row. Ranges must not overlap.');
+    const { kpiFrom, kpiTo, kpiUom, kpiPerfFrom, kpiPerfTo, chargeType, chargeValue, chargeBasis } = this.clauseDetailInputForm.value;
+    if (this.hasClauseDetailRangeOverlap(Number(kpiFrom), Number(kpiTo), this.clauseDetailEditIndex)) {
+      this.utilityService.showWarn('KPI range overlaps with an existing row. Ranges must not overlap.');
       return;
     }
     const updated = [...this.currentClauseDetails];
-    updated[this.clauseDetailEditIndex] = { targetFrom, targetTo, targetUom, periodCodeId, impactCodeId };
+    const existingRow = this.currentClauseDetails[this.clauseDetailEditIndex];
+    updated[this.clauseDetailEditIndex] = { ...(existingRow?.id ? { id: existingRow.id } : {}), kpiFrom, kpiTo, kpiUom, kpiPerfFrom, kpiPerfTo, chargeType, chargeValue, chargeBasis };
     this.currentClauseDetails = updated;
     this.clauseDetailInputForm.reset();
     this.clauseDetailEditIndex = null;
@@ -2195,6 +2352,14 @@ export class ContractFormComponent {
 
   viewClauseDetails(index: number): void {
     const liab = this.liabilities.at(index).value;
+    this.viewLiabilityInfo = {
+      slaCategoryId: liab.slaCategoryId,
+      serviceLevelId: liab.serviceLevelId,
+      KPIId: liab.KPIId,
+      periodCodeId: liab.periodCodeId,
+      impactCodeId: liab.impactCodeId,
+      applicable: liab.applicable
+    };
     this.viewClauseDetailsData = Array.isArray(liab.clauseDetails) ? [...liab.clauseDetails] : [];
     this.viewClauseDetailsDialogVisible = true;
   }
@@ -2245,9 +2410,21 @@ export class ContractFormComponent {
   getFromGeoNameLabel(val: string): string { return this.getLabel(this.fromGeoNameOptions, val); }
   getGeoNameLabel(val: string): string { return this.getLabel(this.allGeoNames, val); }
   getToGeoNameLabel(val: string): string { return this.getLabel(this.toGeoNameOptions, val); }
-  getMainClauseLabel(id: number): string { return this.getLabel(this.mainClauseCodeOptions, id); }
-  getSubClauseLabel(id: number): string { return this.getLabel(this.subClauseCodeOptions, id); }
+  getMainClauseLabel(id: any): string {
+    if (!id) return '';
+    const found = this.mainClauseCodeOptions.find((o: any) => o.value === id);
+    if (found) return found.label || found.name || '';
+    return this.slaServiceLevelCache[String(id)] || (id?.toString() || '');
+  }
+  getSubClauseLabel(id: any): string {
+    if (!id) return '';
+    const found = this.subClauseCodeOptions.find((o: any) => o.value === id);
+    if (found) return found.label || found.name || '';
+    return this.slaKpiCache[String(id)] || (id?.toString() || '');
+  }
   getSlaCategoryLabel(id: any): string { return this.getLabel(this.typeOptions, id); }
+  getSlaChargeTypeLabel(value: string): string { return this.getLabel(this.chargeTypeOption, value); }
+  getSlaChargeBasisLabel(value: string): string { return this.getLabel(this.chargeBasisOption, value); }
   toggleTabularVisibility(fieldName: string): void { this.tabularVisibility[fieldName] = !this.tabularVisibility[fieldName]; }
   getZoneTypeLabel(id: string): string { return this.getLabel(this.zoneTypeOptions, id); }
   getExceptionGeoTypeLabel(id: string): string { return this.getLabel(this.geoTypeOptions, id); }
