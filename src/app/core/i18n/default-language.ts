@@ -628,8 +628,10 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
     },
     "label": {
         "tyreItem": "Tyre Item",
+        "materialGroup": "Material Group",
         "tyreNumber": "Tyre Number",
         "model": "Model",
+        "target": "Target",
         "position": "Position",
         "purchaseBillNo": "Purchase Bill No",
         "currentCost": "Current Cost",
