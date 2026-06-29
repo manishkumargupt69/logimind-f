@@ -83,7 +83,17 @@ export class JobSheetFormService {
             "nameCode": true
           },
           filters: {
-            "userCompany.userRole.role.roleName": { "equals": roleName }
+            userCompany: {
+              some: {
+                userRole: {
+                  some: {
+                    role: {
+                      roleName: { equals: roleName }
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         optionLabel: 'nameCode',
@@ -500,15 +510,25 @@ export class JobSheetFormService {
         "nameCode": true
       },
       filters: {
-        "userCompany.userRole.role.roleName": { "equals": roleName }
-        // "userCompany.userBranch.branchId": "f647d88e-ead2-40d6-88cb-3b1d785d03a9"
-        // role: {
-        //   roleName: roleName
-        // }
+        userCompany: {
+          some: {
+            userRole: {
+              some: {
+                role: {
+                  roleName: { equals: roleName }
+                }
+              }
+            }
+          }
+        }
       }
     };
     if (branchId) {
-      payload.filters["userCompany.userBranch.branchId"] = { equals: branchId };
+      payload.filters.userCompany.some.userBranch = {
+        some: {
+          branchId: { equals: branchId }
+        }
+      };
     }
     return this.apiClient.post<any>(USER_ENDPOINTS.GET_ALL, payload);
   }
