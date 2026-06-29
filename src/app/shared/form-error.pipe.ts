@@ -1,11 +1,14 @@
-import { Pipe, PipeTransform } from '@angular/core';
+import { Pipe, PipeTransform, inject } from '@angular/core';
 import { FormControl } from '@angular/forms';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 @Pipe({
   name: 'formError',
   pure: false,
 })
 export class FormErrorPipe implements PipeTransform {
+  private translation = inject(TranslationService);
+
   transform(control: FormControl | null, field: any): string | null {
     if (!control || !control.errors) {
       return null;
@@ -31,7 +34,8 @@ export class FormErrorPipe implements PipeTransform {
       };
 
       // Return the message from the field's config.errorMessages or default message
-      return field?.config?.errorMessages?.[errorKey] || defaultMessages[errorKey] || `Invalid value`;
+      const rawMessage = field?.config?.errorMessages?.[errorKey] || defaultMessages[errorKey] || `Invalid value`;
+      return this.translation.translate(rawMessage, rawMessage);
     }
 
     return null;
