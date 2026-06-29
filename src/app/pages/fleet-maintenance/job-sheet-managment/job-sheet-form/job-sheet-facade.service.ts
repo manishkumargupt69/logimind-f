@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { forkJoin, of, Observable } from 'rxjs';
-import { map, catchError, switchMap } from 'rxjs/operators';
+import { map, catchError, switchMap, shareReplay } from 'rxjs/operators';
 import { JobSheetFormService } from '../job-sheet-form.service';
 import { formatToISODate } from './job-sheet-utils';
 
@@ -27,6 +27,25 @@ export type VehicleDropdowType = DropdownOption & {
 })
 export class JobSheetFacadeService {
   private jobSheetService = inject(JobSheetFormService);
+
+  /** Cached role name observables — fetched once and replayed to all subscribers. */
+  private readonly hubSupervisorRole$ = this.jobSheetService.getProcessLevel('Fleet-Maintenance-Supervisor-Role').pipe(
+    map(res => {
+      const data = res?.data?.data || [];
+      return data[0]?.parameterValue || 'Hub Supervisor';
+    }),
+    catchError(() => of('Hub Supervisor')),
+    shareReplay(1)
+  );
+
+  private readonly tyreSupervisorRole$ = this.jobSheetService.getProcessLevel('Tyre-Supervisor-Role').pipe(
+    map(res => {
+      const data = res?.data?.data || [];
+      return data[0]?.parameterValue || 'Tyre Supervisor';
+    }),
+    catchError(() => of('Tyre Supervisor')),
+    shareReplay(1)
+  );
 
   loadLocalLocations(): DropdownOption[] {
     try {
@@ -109,12 +128,7 @@ export class JobSheetFacadeService {
   }
 
   getSupervisors(branchId?: string): Observable<DropdownOption[]> {
-    return this.jobSheetService.getProcessLevel('Fleet-Maintenance-Supervisor-Role').pipe(
-      map(res => {
-        const processLevelData = res?.data?.data || [];
-        return processLevelData[0]?.parameterValue;
-      }),
-      catchError(() => of('Hub Supervisor')),
+    return this.hubSupervisorRole$.pipe(
       switchMap(roleName => this.jobSheetService.searchEmployeesByRole(roleName, branchId)),
       map(res => {
         const data = res?.data?.data || [];
@@ -129,12 +143,7 @@ export class JobSheetFacadeService {
   }
 
   getTyreSupervisors(branchId?: string): Observable<DropdownOption[]> {
-    return this.jobSheetService.getProcessLevel('Tyre-Supervisor-Role').pipe(
-      map(res => {
-        const processLevelData = res?.data?.data || [];
-        return processLevelData[0]?.parameterValue;
-      }),
-      catchError(() => of('Tyre Supervisor')),
+    return this.tyreSupervisorRole$.pipe(
       switchMap(roleName => this.jobSheetService.searchEmployeesByRole(roleName, branchId)),
       map(res => {
         const data = res?.data?.data || [];
@@ -604,23 +613,11 @@ export class JobSheetFacadeService {
   }
 
   getHubSupervisorRole(): Observable<string> {
-    return this.jobSheetService.getProcessLevel('Fleet-Maintenance-Supervisor-Role').pipe(
-      map(res => {
-        const processLevelData = res?.data?.data || [];
-        return processLevelData[0]?.parameterValue || 'Hub Supervisor';
-      }),
-      catchError(() => of('Hub Supervisor'))
-    );
+    return this.hubSupervisorRole$;
   }
 
   getTyreSupervisorRole(): Observable<string> {
-    return this.jobSheetService.getProcessLevel('Tyre-Supervisor-Role').pipe(
-      map(res => {
-        const processLevelData = res?.data?.data || [];
-        return processLevelData[0]?.parameterValue || 'Tyre Supervisor';
-      }),
-      catchError(() => of('Tyre Supervisor'))
-    );
+    return this.tyreSupervisorRole$;
   }
 
   getMaintenanceItems(): Observable<DropdownOption[]> {

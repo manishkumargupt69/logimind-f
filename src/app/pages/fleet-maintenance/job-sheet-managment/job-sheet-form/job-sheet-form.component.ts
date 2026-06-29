@@ -1135,10 +1135,6 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     this.storeOptions = [];
     this.jobSheetForm.get('basic_info.storeId')?.setValue(null);
     this.materials.clear();
-    if (locId) {
-      this.loadStores(locId);
-      this.reloadSupervisors(locId);
-    }
   }
 
   onLocationFilter(e: any): void {
@@ -1945,7 +1941,6 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
   onLocationSelect(option: any): void {
     this.selectedLocationOption = option;
-    const locId = option?.value;
     this.selectedLocationCompanyId = option?.companyId || null;
 
     if (option) {
@@ -1959,10 +1954,6 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     this.selectedStoreOption = null;
     this.jobSheetForm.get('basic_info.storeId')?.setValue(null);
     this.materials.clear();
-    if (locId) {
-      this.loadStores(locId);
-      this.reloadSupervisors(locId);
-    }
     this.cdr.markForCheck();
   }
 
