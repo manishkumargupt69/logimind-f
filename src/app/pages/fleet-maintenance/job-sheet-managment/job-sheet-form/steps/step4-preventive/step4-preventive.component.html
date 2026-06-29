@@ -114,15 +114,19 @@
           <td class="text-center text-sm">{{ item.originalIndex + 1 }}</td>
 
           <td class="p-fluid">
-            <span class="text-sm font-medium">
-              {{ item.ctrl.get('workGroupName')?.value || '—' }}
-            </span>
+            <div class="truncate max-w-[150px]" [pTooltip]="item.ctrl.get('workGroupName')?.value || ''" tooltipPosition="top">
+              <span class="text-sm font-medium">
+                {{ item.ctrl.get('workGroupName')?.value || '—' }}
+              </span>
+            </div>
           </td>
 
           <td class="p-fluid">
-            <span class="text-sm">
-              {{ item.ctrl.get('workItemName')?.value || '—' }}
-            </span>
+            <div class="truncate max-w-[150px]" [pTooltip]="item.ctrl.get('workItemName')?.value || ''" tooltipPosition="top">
+              <span class="text-sm">
+                {{ item.ctrl.get('workItemName')?.value || '—' }}
+              </span>
+            </div>
           </td>
 
           <td class="text-center text-sm" [class.text-red-600]="item.ctrl.get('overdueKm')?.value > 0"
@@ -180,9 +184,11 @@
           </td>
 
           <td class="p-fluid">
-            <span class="text-sm">
-              {{ item.ctrl.get('remarks')?.value || '—' }}
-            </span>
+            <div class="truncate max-w-[150px]" [pTooltip]="item.ctrl.get('remarks')?.value || ''" tooltipPosition="top">
+              <span class="text-sm">
+                {{ item.ctrl.get('remarks')?.value || '—' }}
+              </span>
+            </div>
           </td>
 
           <td *ngIf="!isReadOnly" class="text-center">
@@ -255,8 +261,16 @@
           <ng-template pTemplate="body" let-item let-rowIndex="rowIndex">
             <tr>
               <td class="text-center text-sm">{{ rowIndex + 1 }}</td>
-              <td class="font-semibold text-sm">{{ item.value.name || '—' }}</td>
-              <td class="text-sm">{{ item.value.email || '—' }}</td>
+              <td>
+                <div class="truncate max-w-[150px]" [pTooltip]="item.value.name || ''" tooltipPosition="top">
+                  <span class="font-semibold text-sm">{{ item.value.name || '—' }}</span>
+                </div>
+              </td>
+              <td>
+                <div class="truncate max-w-[150px]" [pTooltip]="item.value.email || ''" tooltipPosition="top">
+                  <span class="text-sm">{{ item.value.email || '—' }}</span>
+                </div>
+              </td>
               <td class="text-sm">{{ item.value.phone || '—' }}</td>
               <td>
                 <p-tag *ngIf="item.value.mechanicType" [value]="item.value.mechanicType" severity="info"
@@ -456,12 +470,28 @@
         <ng-template pTemplate="body" let-item let-rowIndex="rowIndex">
           <tr>
             <td class="text-center text-sm">{{ rowIndex + 1 }}</td>
-            <td class="text-sm">{{ item.value.itemGroupName || '—' }}</td>
-            <td class="text-sm">{{ item.value.itemSubGroupName || '—' }}</td>
-            <td class="font-semibold text-sm">{{ item.value.itemName || item.value.itemCode || '—' }}</td>
+            <td>
+              <div class="truncate max-w-[150px]" [pTooltip]="item.value.itemGroupName || ''" tooltipPosition="top">
+                <span class="text-sm">{{ item.value.itemGroupName || '—' }}</span>
+              </div>
+            </td>
+            <td>
+              <div class="truncate max-w-[150px]" [pTooltip]="item.value.itemSubGroupName || ''" tooltipPosition="top">
+                <span class="text-sm">{{ item.value.itemSubGroupName || '—' }}</span>
+              </div>
+            </td>
+            <td>
+              <div class="truncate max-w-[180px]" [pTooltip]="(item.value.itemName || item.value.itemCode) || ''" tooltipPosition="top">
+                <span class="font-semibold text-sm">{{ item.value.itemName || item.value.itemCode || '—' }}</span>
+              </div>
+            </td>
             <td class="text-center text-sm">{{ item.value.availableQty ?? '—' }}</td>
             <td class="text-center font-bold text-sm">{{ item.value.requiredQty }}</td>
-            <td class="text-sm">{{ item.value.remarks || '—' }}</td>
+            <td>
+              <div class="truncate max-w-[150px]" [pTooltip]="item.value.remarks || ''" tooltipPosition="top">
+                <span class="text-sm">{{ item.value.remarks || '—' }}</span>
+              </div>
+            </td>
             <td class="text-center" *ngIf="!isReadOnly">
               <button pButton type="button" icon="pi pi-trash"
                 class="p-button-rounded p-button-danger p-button-text p-button-sm"

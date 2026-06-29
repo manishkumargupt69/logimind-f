@@ -254,12 +254,36 @@
       <ng-template pTemplate="body" let-ctrl let-i="rowIndex">
         <tr [formGroup]="$any(ctrl)">
           <td class="text-center text-sm">{{ i + 1 }}</td>
-          <td>{{ ctrl.get('itemGroupName')?.value || '—' }}</td>
-          <td>{{ ctrl.get('itemSubGroupName')?.value || '—' }}</td>
-          <td>{{ ctrl.get('itemName')?.value || '—' }}</td>
-          <td>{{ getWorkItemName(ctrl.get('workItemId')?.value) || '—' }}</td>
-          <td class="text-center">{{ ctrl.get('make')?.value || '—' }}</td>
-          <td class="text-center">{{ ctrl.get('model')?.value || '—' }}</td>
+          <td>
+            <div class="truncate max-w-[150px]" [pTooltip]="ctrl.get('itemGroupName')?.value || ''" tooltipPosition="top">
+              {{ ctrl.get('itemGroupName')?.value || '—' }}
+            </div>
+          </td>
+          <td>
+            <div class="truncate max-w-[150px]" [pTooltip]="ctrl.get('itemSubGroupName')?.value || ''" tooltipPosition="top">
+              {{ ctrl.get('itemSubGroupName')?.value || '—' }}
+            </div>
+          </td>
+          <td>
+            <div class="truncate max-w-[180px]" [pTooltip]="ctrl.get('itemName')?.value || ''" tooltipPosition="top">
+              {{ ctrl.get('itemName')?.value || '—' }}
+            </div>
+          </td>
+          <td>
+            <div class="truncate max-w-[150px]" [pTooltip]="getWorkItemName(ctrl.get('workItemId')?.value) || ''" tooltipPosition="top">
+              {{ getWorkItemName(ctrl.get('workItemId')?.value) || '—' }}
+            </div>
+          </td>
+          <td class="text-center">
+            <div class="truncate max-w-[100px] mx-auto" [pTooltip]="ctrl.get('make')?.value || ''" tooltipPosition="top">
+              {{ ctrl.get('make')?.value || '—' }}
+            </div>
+          </td>
+          <td class="text-center">
+            <div class="truncate max-w-[100px] mx-auto" [pTooltip]="ctrl.get('model')?.value || ''" tooltipPosition="top">
+              {{ ctrl.get('model')?.value || '—' }}
+            </div>
+          </td>
           <td class="text-center">{{ ctrl.get('availableQty')?.value ?? 0 }}</td>
           <td class="text-center font-bold">{{ ctrl.get('requiredQty')?.value }}</td>
           <td class="text-center">{{ ctrl.get('approvedQty')?.value ?? 0 }}</td>
@@ -277,7 +301,11 @@
               (click)="openIssueHistory.emit(i)"></button>
             <span *ngIf="!ctrl.get('id')?.value" class="text-gray-400 text-xs">—</span>
           </td>
-          <td>{{ ctrl.get('remarks')?.value || '—' }}</td>
+          <td>
+            <div class="truncate max-w-[150px]" [pTooltip]="ctrl.get('remarks')?.value || ''" tooltipPosition="top">
+              {{ ctrl.get('remarks')?.value || '—' }}
+            </div>
+          </td>
           <td class="text-center">
             <div class="flex justify-center gap-1">
               <button *ngIf="getMaterialIssueData(ctrl)?.issueLotDetails?.length" pButton type="button" icon="pi pi-dollar"
