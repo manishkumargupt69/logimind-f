@@ -21825,6 +21825,96 @@ export class MasterFieldConfigService {
           }
         ];
       }
+      case 'slaMaster': {
+        return [
+          {
+            group: 'group.basicInformation',
+            fields: [
+              {
+                name: 'slaCategoryId',
+                label: 'label.slaCategory',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: { required: true },
+                  errorMessages: { required: 'SLA Category is required' }
+                },
+                placeholder: 'Select SLA Category',
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'quick/search-generalCode',
+                  optionLabel: 'codeValue',
+                  optionValue: 'id',
+                  payload: { filters: { codeType: 'SLACategory' }, sortBy: 'codeValue', sortOrder: 'asc' }
+                }
+              },
+              {
+                name: 'serviceLevelId',
+                label: 'label.serviceLevel',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: { required: true },
+                  errorMessages: { required: 'Service Level is required' }
+                },
+                placeholder: 'Select Service Level',
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'quick/search-generalCode',
+                  optionLabel: 'codeValue',
+                  optionValue: 'id',
+                  payload: { filters: { codeType: 'ServiceLevel' }, sortBy: 'codeValue', sortOrder: 'asc' }
+                }
+              },
+              {
+                name: 'KPIId',
+                label: 'label.kpi',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: { required: true },
+                  errorMessages: { required: 'KPI is required' }
+                },
+                placeholder: 'Select KPI',
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'quick/search-generalCode',
+                  optionLabel: 'codeValue',
+                  optionValue: 'id',
+                  payload: { filters: { codeType: 'KPI' }, sortBy: 'codeValue', sortOrder: 'asc' }
+                }
+              },
+              {
+                name: 'target',
+                label: 'label.target',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'number',
+                  step: 'any',
+                  editable: true,
+                  validations: {
+                    required: true,
+                    min: 0,
+                    max: 100,
+                    pattern: '^\\d*(\\.\\d+)?$'
+                  },
+                  errorMessages: {
+                    required: 'Target is required',
+                    min: 'Target must be at least 0',
+                    max: 'Target cannot exceed 100',
+                    pattern: 'Target must be a valid number'
+                  }
+                },
+                placeholder: 'e.g. 95.5',
+                specialCase: '.'
+              }
+            ]
+          }
+        ];
+      }
       default: return [];
 
     }

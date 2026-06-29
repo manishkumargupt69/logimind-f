@@ -98,6 +98,7 @@ import { InputIconModule } from 'primeng/inputicon';
 import { DrawerModule } from 'primeng/drawer';
 import { KeyFilterModule } from 'primeng/keyfilter';
 import { DropdownModule } from 'primeng/dropdown';
+import { PopoverModule } from 'primeng/popover';
 import {CalendarModule } from 'primeng/calendar';
 import { PhoneInputComponent } from './shared/components/phone-input.component';
 import { MixedChipsComponent, ChipOption } from './shared/components/mixed-chips.component';
@@ -214,6 +215,7 @@ import { MixedChipsComponent, ChipOption } from './shared/components/mixed-chips
     AutoFocusModule,
     OverlayBadgeModule,
     DropdownModule,
+    PopoverModule,
     PhoneInputComponent
     ],
 exports: [
@@ -321,6 +323,7 @@ exports: [
     AutoFocusModule,
     OverlayBadgeModule,
     DropdownModule,
+    PopoverModule,
     PhoneInputComponent
           ],
       providers: []
