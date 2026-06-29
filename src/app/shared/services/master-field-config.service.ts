@@ -9528,6 +9528,29 @@ export class MasterFieldConfigService {
                 }
               },
               {
+                name: 'materialGroupId',
+                label: 'label.materialGroup',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: {
+                    required: true
+                  },
+                  errorMessages: {
+                    required: 'Material Group is required'
+                  }
+                },
+                placeholder: 'Select Material Group',
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'quick/search-generalCode',
+                  payload: { filters: { codeType: 'MaterialGroup' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                  optionLabel: 'codeValue',
+                  optionValue: 'id'
+                }
+              },
+              {
                 name: 'remarks',
                 label: 'label.remarks',
                 colClass: 'col-span-3',
