@@ -121,6 +121,7 @@ export class JobSheetFormService {
   getJobSheetDetail(id: string): Observable<any> {
     return this.apiClient.post<any>(`${JOB_SHEET_MANAGMENT_ENDPOINTS.GET_DETAIL}/${id}`, {
       include: {
+        "ormDetails": true,
         attachments: true,
         type: { select: { codeValue: true } },
         driverComplaints: {
@@ -562,7 +563,11 @@ export class JobSheetFormService {
       page: 1,
       limit: 500,
       sortBy: 'nameCode',
-      sortOrder: 'asc'
+      sortOrder: 'asc',
+      select: {
+        id: true,
+        nameCode: true
+      },
     });
   }
 
@@ -572,6 +577,10 @@ export class JobSheetFormService {
       limit: 100,
       sortBy: 'nameCode',
       sortOrder: 'asc',
+      select: {
+        id: true,
+        nameCode: true
+      },
       filters: {
         workSubGroupId: { equals: workGroupId }
       }
@@ -653,7 +662,9 @@ export class JobSheetFormService {
       sortBy: 'createdAt',
       sortOrder: 'desc',
       filters: { locationId: locId },
-      include: {
+      select: {
+        storeName: true,
+        id: true,
         contactPerson: { select: { nameCode: true } },
         location: { select: { nameCode: true } }
       }
@@ -690,6 +701,11 @@ export class JobSheetFormService {
       limit: 100,
       sortBy: 'nameCode',
       sortOrder: 'asc',
+      select: {
+        id: true,
+        nameCode: true,
+        itemSubGroupName: true
+      },
       filters: { itemGroupId }
     });
   }
@@ -700,6 +716,10 @@ export class JobSheetFormService {
       limit: 100,
       sortBy: 'nameCode',
       sortOrder: 'asc',
+      select: {
+        id: true,
+        nameCode: true
+      },
       filters: { itemSubGroupId }
     };
     if (search) {

@@ -10,13 +10,22 @@ import { inject } from '@angular/core';
 import { JobSheetFacadeService } from '../../job-sheet-facade.service';
 import type { DropdownOption } from '../../job-sheet.interfaces';
 import { JobSheetFormStore } from '../../job-sheet-form.store';
+import { environment } from 'src/environment/environment';
+import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
+
+/** Event payload when the user opens the material management dialog for a row. */
+export interface OpenManageMaterialEvent {
+  rowIndex: number;
+  workItemId: string;
+  workItemName: string;
+}
 
 
 @Component({
   selector: 'app-step4-preventive',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, primeNgModules],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, primeNgModules, LazyDropdownComponent],
   templateUrl: './step4-preventive.component.html',
   styles: [`
     .pm-table-filter-bar {
@@ -78,6 +87,24 @@ export class Step4PreventiveComponent implements OnInit, OnChanges {
   @Input() editingPmIndex: number | null = null;
   @Input() isReadOnly = false;
 
+  // ── Inline Material Assignment (mirroring mechanic pattern) ──────────────
+  /** The shared materials FormArray from the store — same source as Step 6. */
+  @Input({ required: true }) materials!: FormArray;
+  /** Material add/edit form (store.materialForm) driven by the parent. */
+  @Input({ required: true }) materialForm!: FormGroup;
+  @Input() materialItemSubGroupOptions: DropdownOption[] = [];
+  @Input() materialItemOptions: DropdownOption[] = [];
+  @Input() materialItemGroupOptions: DropdownOption[] = [];
+  @Input() showManageMaterialDialog = false;
+  @Input() showMaterialFormPanel = false;
+  @Input() editingMaterialIndex: number | null = null;
+  @Input() activeMaterialWorkItemId: string | null = null;
+  @Input() activeMaterialWorkItemName = '';
+  @Input() materialLoadingInline = false;
+  @Input() storeIdHasValue = false;
+  /** Needed so the Work Item dropdown in the material form is populated. */
+  @Input() selectedPreventiveMaintenances: any[] = [];
+
   @Output() openAddPmDialog = new EventEmitter<void>();
   @Output() openEditPmDialog = new EventEmitter<number>();
   @Output() closePmDialog = new EventEmitter<void>();
@@ -86,20 +113,170 @@ export class Step4PreventiveComponent implements OnInit, OnChanges {
   @Output() workItemFilter = new EventEmitter<any>();
   @Output() removePmItem = new EventEmitter<number>();
 
+  // Material outputs — all business logic lives in the parent.
+  @Output() openManageMaterial = new EventEmitter<OpenManageMaterialEvent>();
+  @Output() openAddMaterialForWorkItem = new EventEmitter<void>();
+  @Output() closeMaterialForWorkItem = new EventEmitter<void>();
+  @Output() saveMaterialForWorkItem = new EventEmitter<void>();
+  @Output() removeMaterialForWorkItem = new EventEmitter<number>();
+  @Output() manageMaterialDialogVisibleChange = new EventEmitter<boolean>();
+  @Output() materialItemGroupChange = new EventEmitter<void>();
+  @Output() materialItemSubGroupChange = new EventEmitter<void>();
+  @Output() materialItemChange = new EventEmitter<void>();
+
+  // PM Form lazy dropdown state
+  selectedWorkGroupData: any = null;
+  selectedWorkItemData: any = null;
+
+  workGroupEndpoint = environment.baseUrls.api + 'itemWorkSubGroup/search-itemWorkSubGroup';
+  workItemEndpoint = environment.baseUrls.api + 'item/search-item';
+
+  workGroupPayload = {
+    page: 1, limit: 25,
+    select: {
+      id: true, itemWorkGroupMasterId: true,
+      itemWorkSubGroup: { select: { id: true, codeType: true, codeValue: true } }
+    },
+    filters: { itemWorkGroupMaster: { itemWorkGroup: { codeValue: 'Fleet Maintenance' } } }
+  };
+
+  get workItemPayload(): any {
+    const wgId = this.pmForm?.get('workGroupId')?.value;
+    return {
+      page: 1, limit: 100, sortBy: 'nameCode', sortOrder: 'asc',
+      select: { id: true, nameCode: true, itemName: true, itemCode: true },
+      filters: wgId ? { workSubGroupId: { equals: wgId } } : {}
+    };
+  }
+
+  workGroupResponseTransform = (res: any) => {
+    const data = res?.data?.data || [];
+    return data.map((item: any) => ({
+      label: item.itemWorkSubGroup?.codeValue || item.codeValue || 'Unknown Group',
+      value: item.id
+    }));
+  };
+
+  workItemResponseTransform = (res: any) => {
+    const data = res?.data?.data || [];
+    return data.map((item: any) => ({
+      label: item.nameCode || item.itemName || item.itemCode || 'Unknown Item',
+      value: item.id
+    }));
+  };
+
+  onLocalWorkGroupChange(event: any): void {
+    this.selectedWorkGroupData = event.data;
+    this.workGroupChange.emit(false);
+  }
+
+  onLocalWorkItemChange(event: any): void {
+    this.selectedWorkItemData = event.data;
+  }
+
+  // Material Form lazy dropdown state
+  selectedItemGroupData: any = null;
+  selectedItemSubGroupData: any = null;
+  selectedItemData: any = null;
+
+  itemGroupEndpoint = environment.baseUrls.api + 'itemGroup/search-itemGroup';
+  itemSubGroupEndpoint = environment.baseUrls.api + 'itemSubGroup/search-itemSubGroup';
+  itemEndpoint = environment.baseUrls.api + 'item/search-item';
+
+  get itemGroupPayload() {
+    return {
+      page: 1, limit: 100, sortBy: 'nameCode', sortOrder: 'asc',
+      select: { id: true, nameCode: true, itemGroupName: true }
+    };
+  }
+
+  get itemSubGroupPayload() {
+    const igId = this.materialForm?.get('itemGroupId')?.value;
+    return {
+      page: 1, limit: 100, sortBy: 'nameCode', sortOrder: 'asc',
+      select: { id: true, nameCode: true, itemSubGroupName: true },
+      filters: igId ? { itemGroupId: { equals: igId } } : {}
+    };
+  }
+
+  get itemPayload() {
+    const isgId = this.materialForm?.get('itemSubGroupId')?.value;
+    return {
+      page: 1, limit: 100, sortBy: 'nameCode', sortOrder: 'asc',
+      select: { id: true, nameCode: true, itemName: true, itemCode: true },
+      filters: isgId ? { itemSubGroupId: { equals: isgId } } : {}
+    };
+  }
+
+  itemGroupResponseTransform = (res: any) => {
+    const data = res?.data?.data || [];
+    return data.map((item: any) => ({
+      label: item.nameCode || item.itemGroupName || 'Unknown Group',
+      value: item.id
+    }));
+  };
+
+  itemSubGroupResponseTransform = (res: any) => {
+    const data = res?.data?.data || [];
+    return data.map((item: any) => ({
+      label: item.nameCode || item.codeValue || 'Unknown Sub Group',
+      value: item.id
+    }));
+  };
+
+  itemResponseTransform = (res: any) => {
+    const data = res?.data?.data || [];
+    return data.map((item: any) => ({
+      label: item.nameCode || item.itemName || item.itemCode || 'Unknown Item',
+      value: item.id
+    }));
+  };
+
+  onLocalItemGroupChange(event: any): void {
+    this.selectedItemGroupData = event.data;
+    this.materialItemGroupChange.emit();
+  }
+
+  onLocalItemSubGroupChange(event: any): void {
+    this.selectedItemSubGroupData = event.data;
+    this.materialItemSubGroupChange.emit();
+  }
+
+  onLocalItemChange(event: any): void {
+    this.selectedItemData = event.data;
+    this.materialItemChange.emit();
+  }
+
   ngOnInit(): void {
-    this.facade.getMaintenanceItems().subscribe({
-      next: (workItems) => {
-        this.workItemOptions = workItems;
-        this.syncDriverComplaintsToWorkList();
-        this.cdr.markForCheck();
-      }
-    });
     this.syncDriverComplaintsToWorkList();
   }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['pmScheduleLoaded'] && changes['pmScheduleLoaded'].currentValue === true) {
       this.syncDriverComplaintsToWorkList();
+    }
+    if (changes['editingMaterialIndex'] || changes['showMaterialFormPanel']) {
+      if (this.editingMaterialIndex !== null && this.materials) {
+        const ctrl = this.materials.at(this.editingMaterialIndex);
+        if (ctrl) {
+          this.selectedItemGroupData = {
+            value: ctrl.get('itemGroupId')?.value,
+            label: ctrl.get('itemGroupName')?.value || ctrl.get('itemGroupId')?.value
+          };
+          this.selectedItemSubGroupData = {
+            value: ctrl.get('itemSubGroupId')?.value,
+            label: ctrl.get('itemSubGroupName')?.value || ctrl.get('itemSubGroupId')?.value
+          };
+          this.selectedItemData = {
+            value: ctrl.get('itemCode')?.value,
+            label: ctrl.get('itemName')?.value || ctrl.get('itemCode')?.value
+          };
+        }
+      } else if (!this.materialForm?.get('itemGroupId')?.value) {
+        this.selectedItemGroupData = null;
+        this.selectedItemSubGroupData = null;
+        this.selectedItemData = null;
+      }
     }
   }
 
@@ -149,149 +326,38 @@ export class Step4PreventiveComponent implements OnInit, OnChanges {
     };
 
     if (newComplaintControls.length > 0) {
-      const newWorkItemIds = newComplaintControls.map(ctrl => ctrl.get('workItemId')?.value);
-      if (this.store.vehicleNumber) {
-        this.facade.getPreviousWorkDone(newWorkItemIds, this.store.vehicleNumber, newWorkItemIds.length).subscribe({
-          next: (resData) => {
-            const latestWorkMap = new Map<string, any>();
-            (resData || []).forEach((work: any) => {
-              const wId = work.workItem?.id || work.workItemId;
-              if (wId && !latestWorkMap.has(wId)) {
-                latestWorkMap.set(wId, work);
-              }
-            });
+      newComplaintControls.forEach(ctrl => {
+        const workItemId = ctrl.get('workItemId')?.value;
+        const workGroupId = ctrl.get('workGroupId')?.value;
+        const workGroupOpt = this.workGroupOptions.find(o => o.value === workGroupId);
+        const workItemOpt = this.workItemOptions.find(o => o.value === workItemId);
+        const sched = this.store.findScheduleDetail(workItemId);
 
-            newComplaintControls.forEach(ctrl => {
-              const workItemId = ctrl.get('workItemId')?.value;
-              const workGroupId = ctrl.get('workGroupId')?.value;
-              const workGroupOpt = this.workGroupOptions.find(o => o.value === workGroupId);
-              const workItemOpt = this.workItemOptions.find(o => o.value === workItemId);
-
-              // Resolve schedule config if this matches one
-              const sched = this.store.findScheduleDetail(workItemId);
-              const everyRunKm = sched?.everyRunKm || null;
-              const periodDays = sched?.periodDays || null;
-              const mandatory = sched?.mandatory || false;
-
-              const lastWork = latestWorkMap.get(workItemId);
-              let lastJobKmRunVal: number | null = null;
-              let lastJobDateVal: string | null = null;
-              let lastJobSheetNumberVal: string | null = null;
-
-              if (lastWork) {
-                lastJobKmRunVal = lastWork.kmReading ?? null;
-                lastJobDateVal = lastWork.currentDate || lastWork.createdAt || null;
-                lastJobSheetNumberVal = lastWork.jobSheet?.jobSheetNumber || lastWork.jobSheetId || null;
-              }
-
-              const res = this.store.calculateDueStatusWithValues({
-                lastJobKmRun: lastJobKmRunVal !== null ? lastJobKmRunVal : 0,
-                lastJobDate: lastJobDateVal || this.store.vehicleInfo?.registrationDate || null,
-                everyRunKm: everyRunKm,
-                periodDays: periodDays,
-                currentKm: this.store.currentKm
-              });
-              const overdueKmVal = res.overDueKm !== undefined ? res.overDueKm : null;
-              const overdueDaysVal = res.overDueDays !== undefined ? res.overDueDays : null;
-              const isDue = (overdueKmVal !== null && overdueKmVal > 0) || (overdueDaysVal !== null && overdueDaysVal > 0);
-
-              const pmGroup = this.fb.group({
-                id: [null as string | null],
-                lineNo: [this.formArray.length + 1],
-                selected: [isDue],
-                additional: [true],
-                scheduleDetailId: [sched?.id || null],
-                workGroupId: [workGroupId, Validators.required],
-                workItemId: [workItemId, Validators.required],
-                lastJobDate: [lastJobDateVal],
-                lastJobKmRun: [lastJobKmRunVal],
-                lastJobSheetNumber: [lastJobSheetNumberVal],
-                dueKm: [everyRunKm ? ((lastJobKmRunVal !== null ? lastJobKmRunVal : 0) + everyRunKm) : null],
-                dueDate: [res.dueDate || null],
-                overdueKm: [overdueKmVal],
-                overdueDays: [overdueDaysVal],
-                remarks: ['From Driver Complaint'],
-                workGroupName: [ctrl.get('workGroupName')?.value || workGroupOpt?.label || ''],
-                workItemName: [ctrl.get('workItemName')?.value || workItemOpt?.label || ''],
-                everyRunKm: [everyRunKm],
-                periodDays: [periodDays],
-                mandatory: [mandatory]
-              });
-              this.formArray.push(pmGroup);
-            });
-            finishSync();
-          },
-          error: () => {
-            // fallback if API errors out
-            newComplaintControls.forEach(ctrl => {
-              const workItemId = ctrl.get('workItemId')?.value;
-              const workGroupId = ctrl.get('workGroupId')?.value;
-              const workGroupOpt = this.workGroupOptions.find(o => o.value === workGroupId);
-              const workItemOpt = this.workItemOptions.find(o => o.value === workItemId);
-              const sched = this.store.findScheduleDetail(workItemId);
-
-              const pmGroup = this.fb.group({
-                id: [null as string | null],
-                lineNo: [this.formArray.length + 1],
-                selected: [false],
-                additional: [true],
-                scheduleDetailId: [sched?.id || null],
-                workGroupId: [workGroupId, Validators.required],
-                workItemId: [workItemId, Validators.required],
-                lastJobDate: [null as string | null],
-                lastJobKmRun: [null as number | null],
-                lastJobSheetNumber: [null as string | null],
-                dueKm: [null as number | null],
-                dueDate: [null as string | null],
-                overdueKm: [null as number | null],
-                overdueDays: [null as number | null],
-                remarks: ['From Driver Complaint'],
-                workGroupName: [ctrl.get('workGroupName')?.value || workGroupOpt?.label || ''],
-                workItemName: [ctrl.get('workItemName')?.value || workItemOpt?.label || ''],
-                everyRunKm: [sched?.everyRunKm || null],
-                periodDays: [sched?.periodDays || null],
-                mandatory: [sched?.mandatory || false]
-              });
-              this.formArray.push(pmGroup);
-            });
-            finishSync();
-          }
+        const pmGroup = this.fb.group({
+          id: [null as string | null],
+          lineNo: [this.formArray.length + 1],
+          selected: [false],
+          additional: [true],
+          scheduleDetailId: [sched?.id || null],
+          workGroupId: [workGroupId, Validators.required],
+          workItemId: [workItemId, Validators.required],
+          lastJobDate: [null as string | null],
+          lastJobKmRun: [null as number | null],
+          lastJobSheetNumber: [null as string | null],
+          dueKm: [null as number | null],
+          dueDate: [null as string | null],
+          overdueKm: [null as number | null],
+          overdueDays: [null as number | null],
+          remarks: ['From Driver Complaint'],
+          workGroupName: [ctrl.get('workGroupName')?.value || workGroupOpt?.label || ''],
+          workItemName: [ctrl.get('workItemName')?.value || workItemOpt?.label || ''],
+          everyRunKm: [sched?.everyRunKm || null],
+          periodDays: [sched?.periodDays || null],
+          mandatory: [sched?.mandatory || false]
         });
-      } else {
-        // Fallback if vehicleNumber is not set
-        newComplaintControls.forEach(ctrl => {
-          const workItemId = ctrl.get('workItemId')?.value;
-          const workGroupId = ctrl.get('workGroupId')?.value;
-          const workGroupOpt = this.workGroupOptions.find(o => o.value === workGroupId);
-          const workItemOpt = this.workItemOptions.find(o => o.value === workItemId);
-          const sched = this.store.findScheduleDetail(workItemId);
-
-          const pmGroup = this.fb.group({
-            id: [null as string | null],
-            lineNo: [this.formArray.length + 1],
-            selected: [false],
-            additional: [true],
-            scheduleDetailId: [sched?.id || null],
-            workGroupId: [workGroupId, Validators.required],
-            workItemId: [workItemId, Validators.required],
-            lastJobDate: [null as string | null],
-            lastJobKmRun: [null as number | null],
-            lastJobSheetNumber: [null as string | null],
-            dueKm: [null as number | null],
-            dueDate: [null as string | null],
-            overdueKm: [null as number | null],
-            overdueDays: [null as number | null],
-            remarks: ['From Driver Complaint'],
-            workGroupName: [ctrl.get('workGroupName')?.value || workGroupOpt?.label || ''],
-            workItemName: [ctrl.get('workItemName')?.value || workItemOpt?.label || ''],
-            everyRunKm: [sched?.everyRunKm || null],
-            periodDays: [sched?.periodDays || null],
-            mandatory: [sched?.mandatory || false]
-          });
-          this.formArray.push(pmGroup);
-        });
-        finishSync();
-      }
+        this.formArray.push(pmGroup);
+      });
+      finishSync();
     } else {
       finishSync();
     }
@@ -333,6 +399,14 @@ export class Step4PreventiveComponent implements OnInit, OnChanges {
     if (!this.mechanics || !workItemId) return [];
     return this.mechanics.controls
       .map((ctrl, index) => ({ value: ctrl.value, index }))
+      .filter(item => item.value.workItemId === workItemId);
+  }
+
+  /** Returns all material rows linked to the given workItemId. */
+  getMaterialsForWorkItem(workItemId: string): any[] {
+    if (!this.materials || !workItemId) return [];
+    return this.materials.controls
+      .map((ctrl, index) => ({ value: ctrl.getRawValue(), index }))
       .filter(item => item.value.workItemId === workItemId);
   }
 

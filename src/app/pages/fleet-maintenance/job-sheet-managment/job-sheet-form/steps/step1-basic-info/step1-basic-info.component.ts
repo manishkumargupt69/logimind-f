@@ -145,7 +145,9 @@ export class Step1BasicInfoComponent {
       sortBy: 'createdAt',
       sortOrder: 'desc',
       filters: { locationId: locId },
-      include: {
+      select: {
+        storeName: true,
+        id: true,
         contactPerson: { select: { nameCode: true } },
         location: { select: { nameCode: true } }
       }
