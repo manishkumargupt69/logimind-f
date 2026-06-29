@@ -179,6 +179,8 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges {
       if (row) {
         row.patchValue(val);
       }
+      this.showFormPanel = false;
+      this.editingComplaintIndex = null;
     } else {
       const newIndex = this.formArray.length;
       const group = this.fb.group({
@@ -194,14 +196,15 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges {
         actionRemarks: [val.actionRemarks || '']
       });
       this.formArray.push(group);
+      
+      // Reset the form for the next complaint entry
+      this.initComplaintForm();
     }
 
     this.formArray.markAsDirty();
     this.formArray.markAsTouched();
     this.formArray.updateValueAndValidity();
 
-    this.showFormPanel = false;
-    this.editingComplaintIndex = null;
     this.cdr.markForCheck();
   }
 

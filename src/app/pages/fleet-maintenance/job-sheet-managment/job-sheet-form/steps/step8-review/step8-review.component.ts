@@ -38,8 +38,15 @@ export class Step8ReviewComponent implements OnInit {
   @Input() tyreSupervisorOptions: any[] = [];
   @Input() storeOptions: any[] = [];
   @Input() workGroupOptions: any[] = [];
+  @Input() materialIssueDetails: Map<string, any> = new Map();
 
   workItemOptions: any[] = [];
+
+  getMaterialIssueData(item: any): any {
+    const id = item?.id;
+    const itemId = item?.itemCode;
+    return this.materialIssueDetails.get(itemId) || this.materialIssueDetails.get(id) || {};
+  }
 
   ngOnInit(): void {
     this.facade.getMaintenanceItems().subscribe({
