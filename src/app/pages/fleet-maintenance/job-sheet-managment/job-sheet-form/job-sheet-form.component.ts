@@ -2473,12 +2473,20 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
   }
 
   onSubmit(isSubmit = false): void {
-    if (!this.store.isFormValidUpToCurrentStep()) {
-      if (!this.store.validateStep1()) { this.navigateToStep(1); return; }
-      if (!this.store.validateStep2()) { this.navigateToStep(2); return; }
-      if (!this.store.validateStep3()) { this.navigateToStep(4); return; }
-      if (!this.store.validateStepMaterial()) { this.navigateToStep(5); return; }
-      return;
+    const step = this.store.currentStep();
+    if (isSubmit) {
+      if (!this.store.isFormValidUpToCurrentStep()) {
+        if (!this.store.validateStep1()) { this.navigateToStep(1); return; }
+        if (!this.store.validateStep2()) { this.navigateToStep(2); return; }
+        if (!this.store.validateStep3()) { this.navigateToStep(4); return; }
+        if (!this.store.validateStepMaterial()) { this.navigateToStep(5); return; }
+        return;
+      }
+    } else {
+      if (step === 1 && !this.store.validateStep1()) return;
+      if (step === 2 && !this.store.validateStep2()) return;
+      if (step === 4 && !this.store.validateStep3()) return;
+      if (step === 5 && !this.store.validateStepMaterial()) return;
     }
 
     const wasEditMode = this.isEditMode;
@@ -2488,7 +2496,6 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       }
     };
 
-    const step = this.store.currentStep();
     const nav = () => this.router.navigate([this.returnUrl?.split('?')?.[0]]);
 
     if (isSubmit) {

@@ -99,7 +99,9 @@ export class JobSheetFacadeService {
       sortBy: 'createdAt',
       sortOrder: 'desc',
       filters,
-      include: {
+      select: {
+        id: true,
+        nameCode: true,
         branchStatus: {
           select: { codeValue: true }
         },

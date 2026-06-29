@@ -137,7 +137,7 @@
 
       <!-- Center: Save / Submit buttons -->
       <div class="flex gap-2">
-        <button pButton *ngIf="!isReadOnly" type="button" [disabled]="!store.isFormValidUpToCurrentStep()"
+        <button pButton *ngIf="!isReadOnly" type="button"
           [label]="t('buttons.save', 'Save')" icon="pi pi-save" class="p-button p-button-primary"
           (click)="onSubmit()"></button>
 
