@@ -107,6 +107,6 @@ export const GLOBAL_ROUTES: Routes = [
     data: { breadcrumb: 'Menu Permission Form' },
     loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
     canActivate: [FormAccessGuard]
-  }
+  },
 
 ];
