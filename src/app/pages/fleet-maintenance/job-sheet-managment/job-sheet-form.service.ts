@@ -83,7 +83,17 @@ export class JobSheetFormService {
             "nameCode": true
           },
           filters: {
-            "userCompany.userRole.role.roleName": { "equals": roleName }
+            userCompany: {
+              some: {
+                userRole: {
+                  some: {
+                    role: {
+                      roleName: { equals: roleName }
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         optionLabel: 'nameCode',
@@ -302,49 +312,13 @@ export class JobSheetFormService {
       filters: {
         vehicle: { vehicleNumber: vehicleNumber }
       },
-      include: {
-        vehicle: {
-          select: {
-            id: true,
-            vehicleNumber: true,
-            initialKm: true,
-            gpsLastLocation: true,
-            totalTyres: true,
-            registrationDate: true,
-            modelId: true,
-            makeId: true,
-            model: {
-              select: {
-                id: true,
-                modelName: true
-              }
-            },
-            make: {
-              select: {
-                nameCode: true,
-                id: true
-              }
-            }
-          }
-        },
+      select: {
         driver: {
           select: {
             nameCode: true,
             id: true,
             licenseNumber: true,
             licenseValidTill: true
-          }
-        },
-        status: {
-          select: {
-            codeValue: true
-          }
-        },
-        trips: {
-          select: {
-            id: true,
-            endDate: true,
-            startDate: true
           }
         }
       }
@@ -462,17 +436,19 @@ export class JobSheetFormService {
 
   // ── Previous Closed Job Sheet ──────────────────────────────────────────────
   // Fetches the previous closed job sheet by vehicle number to get kmRun
-  getPreviousClosedJobSheet(vehicleNumber: string): Observable<any> {
-    return this.apiClient.post<any>(JOB_SHEET_MANAGMENT_ENDPOINTS.GET_ALL, {
+  getPreviousClosedJobSheet(vehicleId: string): Observable<any> {
+    return this.apiClient.post<any>(JOB_SHEET_DETAIL_ENDPOINTS.GET_ALL, {
       page: 1,
       limit: 1,
-      sortBy: 'actualCompletionDate',
+      sortBy: 'currentDate',
       sortOrder: 'desc',
-      search: '',
-      include: {},
+      select: {
+        jobSheetId: true,
+        kmReading: true,
+        currentDate: true
+      },
       filters: {
-        vehicleNumber: vehicleNumber,
-        actualCompletionDate: { not: null }
+        vehicleId: vehicleId
       }
     });
   }
@@ -500,15 +476,25 @@ export class JobSheetFormService {
         "nameCode": true
       },
       filters: {
-        "userCompany.userRole.role.roleName": { "equals": roleName }
-        // "userCompany.userBranch.branchId": "f647d88e-ead2-40d6-88cb-3b1d785d03a9"
-        // role: {
-        //   roleName: roleName
-        // }
+        userCompany: {
+          some: {
+            userRole: {
+              some: {
+                role: {
+                  roleName: { equals: roleName }
+                }
+              }
+            }
+          }
+        }
       }
     };
     if (branchId) {
-      payload.filters["userCompany.userBranch.branchId"] = { equals: branchId };
+      payload.filters.userCompany.some.userBranch = {
+        some: {
+          branchId: { equals: branchId }
+        }
+      };
     }
     return this.apiClient.post<any>(USER_ENDPOINTS.GET_ALL, payload);
   }

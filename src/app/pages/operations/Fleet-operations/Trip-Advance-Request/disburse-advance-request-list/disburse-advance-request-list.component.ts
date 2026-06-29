@@ -148,7 +148,7 @@ export class DisburseAdvanceRequestListComponent implements OnInit, OnDestroy {
   }
 
   onSelectionChange(event: any) {
-    this.lastSelectedRows = Array.isArray(event) ? event : [];
+    this.lastSelectedRows = Array.isArray(event) ? event : (event ? [event] : []);
   }
 
   viewData(row: any) {
@@ -252,10 +252,9 @@ export class DisburseAdvanceRequestListComponent implements OnInit, OnDestroy {
   }
 
   onHappayDownload(selectedRow: any) {
-    const rows = Array.isArray(selectedRow) ? selectedRow : (this.lastSelectedRows.length ? this.lastSelectedRows : []);
-    if (rows.length === 0) {
-      this.utilityService.showWarn(this.t('errorMessages.selectAtLeastOneRecord', 'Please select at least one record.'));
-      return;
+    let rows = Array.isArray(selectedRow) ? selectedRow : (selectedRow ? [selectedRow] : []);
+    if (rows.length === 0 && this.lastSelectedRows && this.lastSelectedRows.length > 0) {
+      rows = this.lastSelectedRows;
     }
     const ids = rows.map(r => r.tripAdvanceRequestId || r.advanceRequestId || r.advanceRequest?.id || r.id);
     this.tripAdvanceRequestService.downloadHappayExcel(ids).subscribe({
@@ -297,7 +296,10 @@ export class DisburseAdvanceRequestListComponent implements OnInit, OnDestroy {
   }
 
   onHsdDownload(selectedRow: any) {
-    const rows = Array.isArray(selectedRow) ? selectedRow : (this.lastSelectedRows.length ? this.lastSelectedRows : []);
+    let rows = Array.isArray(selectedRow) ? selectedRow : (selectedRow ? [selectedRow] : []);
+    if (rows.length === 0 && this.lastSelectedRows && this.lastSelectedRows.length > 0) {
+      rows = this.lastSelectedRows;
+    }
     const ids = rows.map(r => r.tripAdvanceRequestId || r.advanceRequestId || r.advanceRequest?.id || r.id);
     this.tripAdvanceRequestService.downloadHsdExcel(ids).subscribe({
       next: (response: any) => {
