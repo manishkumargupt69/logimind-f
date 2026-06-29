@@ -102,7 +102,8 @@ import {
   LEDGER_CONFIG_ENDPOINTS,
   HAPPAY_MASTER_ENDPOINTS,
   CUSTOMER_GROUP_ENDPOINTS,
-  PRODUCT_MODEL_ENDPOINTS
+  PRODUCT_MODEL_ENDPOINTS,
+  SLA_MASTER_ENDPOINTS
 } from '../../apiEndPoint';
 
 @Injectable({
@@ -217,7 +218,8 @@ export class MasterApiService {
       'product-model': PRODUCT_MODEL_ENDPOINTS,
       'ledgerConfig': LEDGER_CONFIG_ENDPOINTS,
       'customerGroup': CUSTOMER_GROUP_ENDPOINTS,
-      'tyre-item': ITEM_ENDPOINTS
+      'tyre-item': ITEM_ENDPOINTS,
+      'slaMaster': SLA_MASTER_ENDPOINTS
     };
 
     return endpointMap[master] || null;

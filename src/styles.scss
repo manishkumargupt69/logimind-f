@@ -10,6 +10,73 @@
 /* PrimeIcons */
 @use 'primeicons/primeicons.css';
 
+/* ── Rate-chart column filter popover (appended to body) ───────────── */
+.rc-filter-popover {
+  .p-popover-content {
+    padding: 0 !important;
+  }
+}
+
+.rc-filter-popup {
+  display: flex;
+  flex-direction: column;
+  width: 240px;
+
+  .rc-filter-popup-search {
+    padding: 0.5rem 0.5rem 0.25rem;
+    border-bottom: 1px solid #f3f4f6;
+
+    .rc-filter-search-input {
+      height: 1.875rem;
+      font-size: 0.8125rem;
+      padding: 0 0.5rem;
+      width: 100%;
+    }
+  }
+
+  .rc-filter-listbox {
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+
+    .p-listbox-list-wrapper { max-height: 200px; }
+    .p-listbox-option { font-size: 0.8125rem; padding: 0.35rem 0.6rem; }
+  }
+
+  .rc-filter-popup-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.35rem 0.6rem;
+    border-top: 1px solid #f3f4f6;
+    gap: 0.5rem;
+
+    .rc-filter-count {
+      font-size: 0.75rem;
+      color: #6b7280;
+    }
+
+    .rc-filter-clear-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: #dc2626;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      padding: 0.2rem 0.35rem;
+      border-radius: 4px;
+      white-space: nowrap;
+
+      &:hover { background: #fef2f2; }
+      &:disabled { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
+    }
+  }
+}
+/* ──────────────────────────────────────────────────────────────────── */
+
 .error-text {
   color: #F25C05;
   font-size: 0.8em;

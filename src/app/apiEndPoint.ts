@@ -281,6 +281,14 @@ export const CUSTOMER_GROUP_ENDPOINTS = {
     GET_DETAIL: `customerGroup/details-customerGroup`
 };
 
+export const SLA_MASTER_ENDPOINTS = {
+    ADD: `slaMaster/add-slaMaster`,
+    GET_ALL: `slaMaster/search-slaMaster`,
+    UPDATE: `slaMaster/update-slaMaster`,
+    DELETE: `slaMaster/delete-slaMaster`,
+    GET_DETAIL: `slaMaster/details-slaMaster`
+};
+
 export const USER_ENDPOINTS = {
     ADD: `user/add-user`,
     GET_ALL: `user/search-user`,
