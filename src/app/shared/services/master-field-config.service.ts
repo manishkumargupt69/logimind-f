@@ -21896,7 +21896,7 @@ export class MasterFieldConfigService {
                   step: 'any',
                   editable: true,
                   validations: {
-                    required: true,
+                    required: false,
                     min: 0,
                     max: 100,
                     pattern: '^\\d*(\\.\\d+)?$'
