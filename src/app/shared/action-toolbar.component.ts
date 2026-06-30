@@ -15,6 +15,8 @@ import { TranslationService } from '@/core/i18n/translation.service';
         <button *ngIf="showView" pButton class="p-button-sm icon-only-button rounded-lg px-5 py-2 transition-all" icon="pi pi-eye" [pTooltip]="showViewLabel" tooltipPosition="top" (click)="view.emit()"></button>
         <button *ngIf="showEdit" pButton class="p-button-sm icon-only-button rounded-lg px-5 py-2 transition-all" icon="pi pi-pencil" [pTooltip]="showEditLabel" tooltipPosition="top" [disabled]="!enableEdit" (click)="edit.emit()"></button>
         <button *ngIf="showDelete" pButton class="p-button-sm icon-only-button rounded-lg px-5 py-2 transition-all" icon="pi pi-trash" [pTooltip]="showDeleteLabel" tooltipPosition="top" [disabled]="!enableDelete" (click)="delete.emit()"></button>
+        <button *ngIf="showPrint" pButton class="p-button-sm icon-only-button rounded-lg px-5 py-2 transition-all" icon="pi pi-print" pTooltip="Print" tooltipPosition="top" [disabled]="!enablePrint" (click)="print.emit()"></button>
+        <button *ngIf="showDownload" pButton class="p-button-sm icon-only-button rounded-lg px-5 py-2 transition-all" icon="pi pi-download" pTooltip="Download" tooltipPosition="top" [disabled]="!enableDownload" (click)="download.emit()"></button>
         <button *ngIf="showCustomize" pButton class="p-button-sm icon-only-button rounded-lg px-5 py-2 transition-all" icon="pi pi-table" pTooltip="Customize Table" tooltipPosition="top" [disabled]="!enableCustomize" (click)="customize.emit()"></button>
         <button *ngIf="showClearFilters"
           pButton
@@ -256,9 +258,20 @@ export class ActionToolbarComponent {
   @Input() button10Enable = false;
   @Output() button10Function = new EventEmitter<void>();
 
+
+  @Input() showPrint = false;
+  @Input() enablePrint = false;
+  @Output() print = new EventEmitter<void>();
+
+  @Input() showDownload = false;
+  @Input() enableDownload = false;
+  @Output() download = new EventEmitter<void>();
+
   @Input() showResponse = false;
   @Input() enableResponse = false;
   @Output() response = new EventEmitter<void>();
+  
+
   @Input() showAddPo = false;
   @Input() enableAddPo = false;
   @Output() addPo = new EventEmitter<void>();

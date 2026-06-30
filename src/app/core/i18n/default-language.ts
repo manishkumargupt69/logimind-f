@@ -138,6 +138,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
     },
     "dialogs": {
         "launchForm": "Launch Form",
+        "assignMechanic": "Assign Mechanic",
         "deleteConfirmation": "Delete Confirmation",
         "deleteConfirmationMessage": "Are you sure you want to delete this data?",
         "deleteRowAndBelow": "Deleting this row will also delete row(s) below. Are you sure?",
@@ -298,7 +299,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "start": "Start",
         "hold": "Hold",
         "resume": "Resume",
-        "end": "End"
+        "end": "End",
+        "assignMechanic": "Assign Mechanic"
     },
     "group": {
         "tyres": "Tyres",
@@ -642,6 +644,14 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "deadStockDays": "Dead Stock Days",
         "discount": "Discount",
         "tyreItem": "Tyre Item",
+        "selectedJobSheets": "Selected Job Sheets",
+        "selectMechanics": "Select Mechanics",
+        "mechanicName": "Mechanic Name",
+        "noMechanicsFound": "No mechanics found for the selected work item.",
+        "assignNewMechanic": "Assign New Mechanic",
+        "assignedMechanics": "Assigned Mechanics",
+        "noMechanicsAssigned": "No mechanics assigned to this work item yet.",
+        "lastJobKmRun": "Last Job KM",
         "materialGroup": "Material Group",
         "tyreNumber": "Tyre Number",
         "model": "Model",
@@ -1594,6 +1604,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "mechanic": "Mechanic"
     },
     "errorMessages": {
+        "selectAtLeastOneJobSheet": "Please select at least one Job Sheet",
+        "assignAtLeastOneMechanic": "Please assign at least one Mechanic",
         "pmListEmpty": "Preventive Maintenance list cannot be empty. Select or add at least one item.",
         "pmNoneSelected": "Please select at least one preventive maintenance item to proceed.",
         "ownershipTypeRequired": "Ownership Type is required",
@@ -1917,6 +1929,10 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "enterRegisteredMobile": "Please enter your registered mobile number"
     },
     "info": {
+        "noWorkItemSelected": "No Work Item Selected",
+        "selectWorkItemToAssign": "Please select a work item from the dropdown above to view pending job sheets and assign mechanics.",
+        "mechanicAssignedSuccess": "Mechanic assigned successfully",
+        "mechanicAssignedError": "Failed to assign Mechanic",
         "jobSheetSubmitted": "Job Sheet submitted successfully.",
         "assignmentDateAuto": "Assignment date will be set to today automatically.",
         "taskStartTriggered": "Task start action triggered.",

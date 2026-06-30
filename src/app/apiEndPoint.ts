@@ -1256,3 +1256,9 @@ export const JOBSHEET_MECHANIC_WORK = {
     RESUME: `jobSheetMechanics/resume`,
     WORK_ITEM_MATERIALS: `jobSheetMechanics/work-item-materials`,
 }
+
+export const JOB_SHEET_WORK_ITEMS_ENDPOINTS = {
+    LIST: `jobSheetWorkItems/list`,
+    JOB_SHEETS: `jobSheetWorkItems/jobSheets`,
+    ASSIGN_MECHANIC: `jobSheetWorkItems/assign-mechanic`
+}
