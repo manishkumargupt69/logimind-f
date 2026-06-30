@@ -9779,6 +9779,29 @@ export class MasterFieldConfigService {
                 }
               },
               {
+                name: 'materialGroupId',
+                label: 'label.materialGroup',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: {
+                    required: true
+                  },
+                  errorMessages: {
+                    required: 'Material Group is required'
+                  }
+                },
+                placeholder: 'Select Material Group',
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'quick/search-generalCode',
+                  payload: { filters: { codeType: 'MaterialGroup' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                  optionLabel: 'codeValue',
+                  optionValue: 'id'
+                }
+              },
+              {
                 name: 'remarks',
                 label: 'label.remarks',
                 colClass: 'col-span-3',
@@ -19757,7 +19780,7 @@ export class MasterFieldConfigService {
                   type: 'select',
                   editable: true,
                   validations: { required: true },
-                  errorMessages: { required: 'errorMessages.thisFieldRequired' }
+                  errorMessages: { required: 'errorMessages.vehicleRequired' }
                 },
                 placeholder: 'placeholder.selectVehicle',
                 linkKey: 'vehicle',
@@ -19874,7 +19897,7 @@ export class MasterFieldConfigService {
                   type: 'select',
                   editable: true,
                   validations: { required: true },
-                  errorMessages: { required: 'errorMessages.thisFieldRequired' }
+                  errorMessages: { required: 'errorMessages.maintenanceSupervisorRequired' }
                 },
                 placeholder: 'placeholder.selectMaintenanceSupervisor',
                 options: {
@@ -20053,7 +20076,7 @@ export class MasterFieldConfigService {
                   type: 'date',
                   editable: true,
                   validations: { required: true },
-                  errorMessages: { required: 'errorMessages.thisFieldRequired' }
+                  errorMessages: { required: 'errorMessages.ormDateRequired' }
                 },
                 placeholder: 'placeholder.selectDate'
               },
@@ -20065,7 +20088,7 @@ export class MasterFieldConfigService {
                   type: 'select',
                   editable: true,
                   validations: { required: true },
-                  errorMessages: { required: 'errorMessages.thisFieldRequired' }
+                  errorMessages: { required: 'errorMessages.ormTypeRequired' }
                 },
                 placeholder: 'placeholder.selectORMType',
                 options: {
@@ -20088,7 +20111,7 @@ export class MasterFieldConfigService {
                   type: 'select',
                   editable: true,
                   validations: { required: true },
-                  errorMessages: { required: 'errorMessages.thisFieldRequired' }
+                  errorMessages: { required: 'errorMessages.workGroupRequired' }
                 },
                 placeholder: 'placeholder.selectWorkGroup',
                 options: {
@@ -20186,7 +20209,7 @@ export class MasterFieldConfigService {
                   type: 'select',
                   editable: true,
                   validations: { required: true },
-                  errorMessages: { required: 'errorMessages.thisFieldRequired' }
+                  errorMessages: { required: 'errorMessages.ormNatureRequired' }
                 },
                 placeholder: 'placeholder.selectORMNature',
                 options: {
@@ -20211,7 +20234,7 @@ export class MasterFieldConfigService {
                   latField: 'lat',
                   lngField: 'lng',
                   validations: { required: true },
-                  errorMessages: { required: 'errorMessages.thisFieldRequired' }
+                  errorMessages: { required: 'errorMessages.ormPlaceRequired' }
                 },
                 placeholder: 'placeholder.searchOrmPlace'
               },
@@ -20248,7 +20271,7 @@ export class MasterFieldConfigService {
                     required: true
                   },
                   errorMessages: {
-                    required: 'errorMessages.thisFieldRequired'
+                    required: 'errorMessages.approxAmountRequired'
                   }
                 },
                 placeholder: 'placeholder.approxAmount',
@@ -20338,7 +20361,7 @@ export class MasterFieldConfigService {
                         config: {
                           editable: true,
                           validations: { required: true },
-                          errorMessages: { required: 'errorMessages.thisFieldRequired' }
+                          errorMessages: { required: 'errorMessages.itemGroupRequired' }
                         },
                         options: {
                           type: 'dynamic',
@@ -20377,7 +20400,7 @@ export class MasterFieldConfigService {
                         config: {
                           editable: true,
                           validations: { required: true },
-                          errorMessages: { required: 'errorMessages.thisFieldRequired' }
+                          errorMessages: { required: 'errorMessages.itemRequired' }
                         },
                         options: {
                           type: 'dependent',
@@ -20395,7 +20418,10 @@ export class MasterFieldConfigService {
                         colClass: 'col-span-4',
                         type: 'number',
                         validations: { required: true, min: 1 },
-                        errorMessages: { required: 'errorMessages.thisFieldRequired' },
+                        errorMessages: {
+                          required: 'errorMessages.qtyRequired',
+                          min: 'errorMessages.requiredAndGreaterThanZero'
+                        },
                         placeholder: 'placeholder.qtyPlaceholder'
                       },
                       {
@@ -22241,6 +22267,96 @@ export class MasterFieldConfigService {
                   optionLabel: 'codeValue',
                   optionValue: 'id'
                 },
+              }
+            ]
+          }
+        ];
+      }
+      case 'slaMaster': {
+        return [
+          {
+            group: 'group.basicInformation',
+            fields: [
+              {
+                name: 'slaCategoryId',
+                label: 'label.slaCategory',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: { required: true },
+                  errorMessages: { required: 'SLA Category is required' }
+                },
+                placeholder: 'Select SLA Category',
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'quick/search-generalCode',
+                  optionLabel: 'codeValue',
+                  optionValue: 'id',
+                  payload: { filters: { codeType: 'SLACategory' }, sortBy: 'codeValue', sortOrder: 'asc' }
+                }
+              },
+              {
+                name: 'serviceLevelId',
+                label: 'label.serviceLevel',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: { required: true },
+                  errorMessages: { required: 'Service Level is required' }
+                },
+                placeholder: 'Select Service Level',
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'quick/search-generalCode',
+                  optionLabel: 'codeValue',
+                  optionValue: 'id',
+                  payload: { filters: { codeType: 'ServiceLevel' }, sortBy: 'codeValue', sortOrder: 'asc' }
+                }
+              },
+              {
+                name: 'KPIId',
+                label: 'label.kpi',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: { required: true },
+                  errorMessages: { required: 'KPI is required' }
+                },
+                placeholder: 'Select KPI',
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'quick/search-generalCode',
+                  optionLabel: 'codeValue',
+                  optionValue: 'id',
+                  payload: { filters: { codeType: 'KPI' }, sortBy: 'codeValue', sortOrder: 'asc' }
+                }
+              },
+              {
+                name: 'target',
+                label: 'label.target',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'number',
+                  step: 'any',
+                  editable: true,
+                  validations: {
+                    required: false,
+                    min: 0,
+                    max: 100,
+                    pattern: '^\\d*(\\.\\d+)?$'
+                  },
+                  errorMessages: {
+                    required: 'Target is required',
+                    min: 'Target must be at least 0',
+                    max: 'Target cannot exceed 100',
+                    pattern: 'Target must be a valid number'
+                  }
+                },
+                placeholder: 'e.g. 95.5',
+                specialCase: '.'
               }
             ]
           }

@@ -128,12 +128,22 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
   missingSkillGroups: string[] = [];
 
   // ── Step 6 (Material) state ───────────────────────────────────────────────
+  materialItemGroupOptions: DropdownOption[] = [];
   materialItemSubGroupOptions: DropdownOption[] = [];
   materialItemOptions: DropdownOption[] = [];
   uomOptions: DropdownOption[] = [];
   showMaterialFormPanel = false;
   editingMaterialIndex: number | null = null;
   materialLoading = false;
+
+  // ── Step 4 Inline Material Assignment state ───────────────────────────────
+  /** Controls the material management p-dialog in the Step 4 work list. */
+  showManageMaterialDialog = false;
+  activeMaterialWorkItemId: string | null = null;
+  activeMaterialWorkItemName = ''
+  /** When true, the add/edit form panel is shown inside the Step 4 material dialog. */
+  showMaterialFormPanelInline = false;
+  editingMaterialIndexInline: number | null = null;
 
   // Issue History Dialog state
   issueHistoryDialogVisible = false;
@@ -233,13 +243,19 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
     const everyRunKm = item?.everyRunKm !== undefined && item?.everyRunKm !== null
       ? item.everyRunKm
-      : (sched?.everyRunKm || null);
+      : (item?.scheduleDetail?.everyRunKm !== undefined && item?.scheduleDetail?.everyRunKm !== null
+        ? item.scheduleDetail.everyRunKm
+        : (sched?.everyRunKm !== undefined && sched?.everyRunKm !== null ? sched.everyRunKm : null));
     const periodDays = item?.periodDays !== undefined && item?.periodDays !== null
       ? item.periodDays
-      : (sched?.periodDays || null);
+      : (item?.scheduleDetail?.periodDays !== undefined && item?.scheduleDetail?.periodDays !== null
+        ? item.scheduleDetail.periodDays
+        : (sched?.periodDays !== undefined && sched?.periodDays !== null ? sched.periodDays : null));
     const mandatory = item?.mandatory !== undefined && item?.mandatory !== null
       ? item.mandatory
-      : (sched?.mandatory || false);
+      : (item?.scheduleDetail?.mandatory !== undefined && item?.scheduleDetail?.mandatory !== null
+        ? item.scheduleDetail.mandatory
+        : (sched?.mandatory || false));
 
     // Baseline details
     const initialDueStatus = {
@@ -277,45 +293,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     this.preventiveMaintenances.push(group);
     this.cdr.markForCheck();
 
-    // Dynamically retrieve previous work done for this specific workItem
-    if (workItemId && (item?.lastJobKmRun === undefined || item?.lastJobKmRun === null) && this.store.vehicleNumber) {
-      this.facade.getPreviousWorkDone(workItemId, this.store.vehicleNumber, 1).subscribe({
-        next: (resData) => {
-          const lastWork = (resData || [])[0];
-          if (lastWork) {
-            const lastJobKmRunVal = lastWork.kmReading ?? null;
-            const lastJobDateVal = lastWork.currentDate || lastWork.createdAt || null;
-            const lastJobSheetNumberVal = lastWork.jobSheet?.jobSheetNumber || lastWork.jobSheetId || null;
-
-            // Re-run the calculations
-            const res = this.store.calculateDueStatusWithValues({
-              lastJobKmRun: lastJobKmRunVal !== null ? lastJobKmRunVal : 0,
-              lastJobDate: lastJobDateVal || this.store.vehicleInfo?.registrationDate || null,
-              everyRunKm: everyRunKm,
-              periodDays: periodDays,
-              currentKm: this.store.currentKm
-            });
-
-            const overdueKmVal = res.overDueKm !== undefined ? res.overDueKm : null;
-            const overdueDaysVal = res.overDueDays !== undefined ? res.overDueDays : null;
-            const isDue = (overdueKmVal !== null && overdueKmVal > 0) || (overdueDaysVal !== null && overdueDaysVal > 0);
-
-            // Update FormGroup values
-            group.patchValue({
-              lastJobKmRun: lastJobKmRunVal,
-              lastJobDate: lastJobDateVal,
-              lastJobSheetNumber: lastJobSheetNumberVal,
-              dueKm: everyRunKm ? ((lastJobKmRunVal !== null ? lastJobKmRunVal : 0) + everyRunKm) : null,
-              dueDate: res.dueDate || null,
-              overdueKm: overdueKmVal,
-              overdueDays: overdueDaysVal,
-              selected: item?.selected !== undefined ? item.selected : isDue
-            });
-            this.cdr.markForCheck();
-          }
-        }
-      });
-    }
+    // Individual fetch is removed because data is loaded in bulk via single API
 
 
   }
@@ -428,8 +406,23 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     if (this.store.pmForm.invalid) return;
 
     const formVal = this.store.pmForm.value;
-    const workGroupOpt = this.workGroupOptions.find(o => o.value === formVal.workGroupId);
-    const workItemOpt = this.step4PreventiveComponent?.workItemOptions?.find(o => o.value === formVal.workItemId) || this.workItemOptions.find(o => o.value === formVal.workItemId);
+    let workGroupName = '';
+    let workItemName = '';
+
+    if (this.editingPmIndex !== null) {
+      const existingRow = this.preventiveMaintenances.at(this.editingPmIndex);
+      if (existingRow) {
+        workGroupName = existingRow.get('workGroupName')?.value || '';
+        workItemName = existingRow.get('workItemName')?.value || '';
+      }
+    }
+
+    if (this.step4PreventiveComponent?.selectedWorkGroupData?.value === formVal.workGroupId) {
+      workGroupName = this.step4PreventiveComponent?.selectedWorkGroupData?.label || '';
+    }
+    if (this.step4PreventiveComponent?.selectedWorkItemData?.value === formVal.workItemId) {
+      workItemName = this.step4PreventiveComponent?.selectedWorkItemData?.label || '';
+    }
 
     const isDuplicate = this.preventiveMaintenances.controls.some((ctrl, idx) => {
       if (this.editingPmIndex !== null && idx === this.editingPmIndex) return false;
@@ -445,9 +438,9 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       selected: true,
       additional: true,
       workGroupId: formVal.workGroupId,
-      workGroupName: workGroupOpt?.label || '',
+      workGroupName: workGroupName,
       workItemId: formVal.workItemId,
-      workItemName: workItemOpt?.label || '',
+      workItemName: workItemName,
       remarks: formVal.remarks || '',
       lineNo: this.editingPmIndex !== null ? (this.editingPmIndex + 1) : (this.preventiveMaintenances.length + 1),
       scheduleDetailId: null,
@@ -606,6 +599,8 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       requiredQty: 1, issuedQty: 0, consumedQty: 0, pendingQty: 0,
       uomId: null, uomName: '', remarks: '', approvalStatus: 'DRAFT'
     });
+    this.store.materialForm.get('itemSubGroupId')?.disable();
+    this.store.materialForm.get('itemCode')?.disable();
     this.materialItemSubGroupOptions = [];
     this.materialItemOptions = [];
     this.showMaterialFormPanel = true;
@@ -616,6 +611,21 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     if (this.isReadOnly) return;
     this.editingMaterialIndex = index;
     const ctrl = this.materials.at(index);
+
+    const igId = ctrl.get('itemGroupId')?.value;
+    const isgId = ctrl.get('itemSubGroupId')?.value;
+
+    if (igId) {
+      this.store.materialForm.get('itemSubGroupId')?.enable();
+    } else {
+      this.store.materialForm.get('itemSubGroupId')?.disable();
+    }
+
+    if (isgId) {
+      this.store.materialForm.get('itemCode')?.enable();
+    } else {
+      this.store.materialForm.get('itemCode')?.disable();
+    }
 
     this.store.materialForm.patchValue({
       workItemId: ctrl.get('workItemId')?.value || null,
@@ -631,14 +641,13 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       issuedQty: ctrl.get('issuedQty')?.value,
       consumedQty: ctrl.get('consumedQty')?.value,
       pendingQty: ctrl.get('pendingQty')?.value,
+      returnedQty: ctrl.get('returnedQty')?.value,
+      toBeReturnedQty: ctrl.get('toBeReturnedQty')?.value,
       uomId: ctrl.get('uomId')?.value,
       uomName: ctrl.get('uomName')?.value,
       remarks: ctrl.get('remarks')?.value,
       approvalStatus: ctrl.get('approvalStatus')?.value
     });
-
-    const igId = ctrl.get('itemGroupId')?.value;
-    const isgId = ctrl.get('itemSubGroupId')?.value;
 
     if (igId) {
       this.facade.getItemSubGroups(igId).subscribe(res => {
@@ -676,7 +685,14 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     this.materialItemOptions = [];
     this.store.materialForm.patchValue({ make: '', model: '', availableQty: 0, issuedQty: 0, pendingQty: 0, uomId: null });
 
-    if (!igId) return;
+    if (!igId) {
+      this.store.materialForm.get('itemSubGroupId')?.disable();
+      this.store.materialForm.get('itemCode')?.disable();
+      return;
+    }
+
+    this.store.materialForm.get('itemSubGroupId')?.enable();
+    this.store.materialForm.get('itemCode')?.disable();
 
     this.facade.getItemSubGroups(igId).subscribe({
       next: (res) => {
@@ -696,7 +712,12 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     this.materialItemOptions = [];
     this.store.materialForm.patchValue({ make: '', model: '', availableQty: 0, issuedQty: 0, pendingQty: 0, uomId: null });
 
-    if (!isgId) return;
+    if (!isgId) {
+      this.store.materialForm.get('itemCode')?.disable();
+      return;
+    }
+
+    this.store.materialForm.get('itemCode')?.enable();
 
     this.facade.getItemsBySubGroup(isgId).subscribe({
       next: (options) => {
@@ -769,7 +790,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
     const formVal = this.store.materialForm.getRawValue();
 
-    const igOpt = this.step6MaterialComponent?.materialItemGroupOptions?.find((o: any) => o.value === formVal.itemGroupId);
+    const igOpt = this.materialItemGroupOptions.find((o: any) => o.value === formVal.itemGroupId)
     const isgOpt = this.materialItemSubGroupOptions.find(o => o.value === formVal.itemSubGroupId);
     const itemOpt = this.materialItemOptions.find(o => o.value === formVal.itemCode);
     const uomOpt = this.uomOptions.find(o => o.value === formVal.uomId);
@@ -845,6 +866,8 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       issuedQty: [{ value: item?.issuedQty ?? null, disabled: true }],
       consumedQty: [{ value: item?.consumedQty ?? null, disabled: true }],
       pendingQty: [{ value: item?.pendingQty ?? null, disabled: true }],
+      returnedQty: [{ value: item?.returnedQty ?? null, disabled: true }],
+      toBeReturnedQty: [{ value: item?.toBeReturnedQty ?? null, disabled: true }],
       uomId: [item?.uomId || null],
       uomName: [resolvedUomName],
       remarks: [item?.remarks || ''],
@@ -858,6 +881,68 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     if (this.isReadOnly) return;
     this.materials.removeAt(index);
     this.cdr.markForCheck();
+  }
+
+  // ── Step 4 Inline Material Dialog Handlers ────────────────────────────────
+  // These reuse the exact same form/logic as Step 6's material methods.
+  // The only extra context is the `activeMaterialWorkItemId` which is pre-set
+  // on the materialForm before saving so the material is linked to the work item.
+
+  onOpenManageMaterial(event: { rowIndex: number; workItemId: string; workItemName: string }): void {
+    this.activeMaterialWorkItemId = event.workItemId;
+    this.activeMaterialWorkItemName = event.workItemName;
+    this.showMaterialFormPanelInline = false;
+    this.editingMaterialIndexInline = null;
+    this.showManageMaterialDialog = true;
+    // this.loadMaterialItemGroupsIfNeeded(); // Now handled by app-lazy-dropdown
+    this.cdr.markForCheck();
+  }
+
+  onOpenAddMaterialForWorkItem(): void {
+    if (this.isReadOnly) return;
+    this.editingMaterialIndexInline = null;
+    this.store.materialForm.reset({
+      itemGroupId: null, itemSubGroupId: null, itemCode: null,
+      itemName: '', make: '', model: '', availableQty: 0,
+      requiredQty: 1, issuedQty: 0, consumedQty: 0, pendingQty: 0,
+      uomId: null, uomName: '', remarks: '', approvalStatus: 'DRAFT',
+      // Pre-set the work item so the saved material is linked to this row.
+      workItemId: this.activeMaterialWorkItemId
+    });
+    this.store.materialForm.get('itemSubGroupId')?.disable();
+    this.store.materialForm.get('itemCode')?.disable();
+    this.materialItemSubGroupOptions = [];
+    this.materialItemOptions = [];
+    this.showMaterialFormPanelInline = true;
+    this.cdr.markForCheck();
+  }
+
+  onCloseMaterialForWorkItem(): void {
+    this.showMaterialFormPanelInline = false;
+    this.editingMaterialIndexInline = null;
+    this.store.materialForm.reset();
+    this.materialItemSubGroupOptions = [];
+    this.materialItemOptions = [];
+    this.cdr.markForCheck();
+  }
+
+  onSaveMaterialForWorkItem(): void {
+    if (this.store.materialForm.invalid) return;
+
+    // Force-set the workItemId to the active work item before delegating to the shared save logic.
+    this.store.materialForm.patchValue({ workItemId: this.activeMaterialWorkItemId });
+
+    // Delegate to the shared material save handler — no logic duplication.
+    this.onSaveMaterialDialog();
+
+    // After save, close the inline add form but keep the dialog open.
+    this.showMaterialFormPanelInline = false;
+    this.editingMaterialIndexInline = null;
+    this.cdr.markForCheck();
+  }
+
+  onRemoveMaterialForWorkItem(materialIndex: number): void {
+    this.onRemoveMaterialItem(materialIndex);
   }
 
   onOpenIssueHistory(rowIndex: number): void {
@@ -1050,10 +1135,6 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     this.storeOptions = [];
     this.jobSheetForm.get('basic_info.storeId')?.setValue(null);
     this.materials.clear();
-    if (locId) {
-      this.loadStores(locId);
-      this.reloadSupervisors(locId);
-    }
   }
 
   onLocationFilter(e: any): void {
@@ -1130,9 +1211,14 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       : val;
 
     if (!sheet) return;
-    this.selectedVehicleOption = sheet;
 
-    this.store.vehicleNumber = sheet.vehicle?.vehicleNumber || sheet.vehicleNumber || '';
+    const newVehicleNumber = sheet.vehicle?.vehicleNumber || sheet.vehicleNumber || '';
+    if (!isProgrammatic && this.store.vehicleNumber === newVehicleNumber && this.store.vehicleInfo) {
+      return; // Prevent duplicate API calls if the same vehicle is selected again
+    }
+
+    this.selectedVehicleOption = sheet;
+    this.store.vehicleNumber = newVehicleNumber;
     this.store.vehicleTypeName = sheet.vehicle?.vehicleType?.vehicleType || sheet.vehicleType?.vehicleType || sheet.vehicleType || '';
     this.store.modelId = sheet.vehicle?.modelId || sheet.vehicle?.model?.id || sheet.modelId || null;
 
@@ -1164,7 +1250,8 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       }
       this.store.updateCurrentKmValidators();
       const initialKm = vehicle.initialKm ?? vehicle.initialKilometer ?? 0;
-      this.fetchLastKmFromPreviousClosedJobSheet(this.store.vehicleNumber, initialKm);
+      const vehicleId = vehicle.id || sheet.vehicleId || sheet.id;
+      this.fetchLastKmFromPreviousClosedJobSheet(vehicleId, initialKm, true);
       this.cdr.markForCheck();
     } else {
       this.facade.getLastTripSheetForVehicle(this.store.vehicleNumber).subscribe({
@@ -1186,7 +1273,8 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
             };
 
             const initialKm = vehicle.initialKm ?? vehicle.initialKilometer ?? 0;
-            this.fetchLastKmFromPreviousClosedJobSheet(this.store.vehicleNumber, initialKm);
+            const vehicleId = vehicle.id || sheet.vehicle?.id || sheet.vehicleId || sheet.id;
+            this.fetchLastKmFromPreviousClosedJobSheet(vehicleId, initialKm);
 
             this.jobSheetForm.patchValue({
               basic_info: {
@@ -1215,7 +1303,8 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
             };
 
             const initialKm = vehicle.initialKm ?? vehicle.initialKilometer ?? 0;
-            this.fetchLastKmFromPreviousClosedJobSheet(this.store.vehicleNumber, initialKm);
+            const vehicleId = vehicle.id || sheet.vehicleId || sheet.id;
+            this.fetchLastKmFromPreviousClosedJobSheet(vehicleId, initialKm);
 
             this.jobSheetForm.patchValue({
               basic_info: {
@@ -1249,7 +1338,8 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
           };
 
           const initialKm = vehicle.initialKm ?? vehicle.initialKilometer ?? 0;
-          this.fetchLastKmFromPreviousClosedJobSheet(this.store.vehicleNumber, initialKm);
+          const vehicleId = vehicle.id || sheet.vehicleId || sheet.id;
+          this.fetchLastKmFromPreviousClosedJobSheet(vehicleId, initialKm);
 
           this.jobSheetForm.patchValue({
             basic_info: {
@@ -1364,9 +1454,9 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
   // ── Private helpers ───────────────────────────────────────────────────────
 
-  private fetchLastKmFromPreviousClosedJobSheet(vehicleNumber: string, initialKm: number): void {
+  private fetchLastKmFromPreviousClosedJobSheet(vehicleId: string, initialKm: number, isProgrammatic: boolean = false): void {
     if (this.isReadOnly) return;
-    if (!vehicleNumber) {
+    if (!vehicleId) {
       this.store.lastKm = initialKm;
       this.store.prevJobSheetCompletionDate = null;
       this.store.updateCurrentKmValidators();
@@ -1374,22 +1464,21 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       return;
     }
 
-    this.facade.getPreviousClosedJobSheet(vehicleNumber).subscribe({
+    this.facade.getPreviousClosedJobSheet(vehicleId).subscribe({
       next: (data) => {
         if (data && data.length > 0) {
           const prevJobSheet = data[0];
-          if (!this.isEditMode && !this.viewOnly) {
-            this.store.lastKm = prevJobSheet.kmRun ?? initialKm;
+          if ((!this.isEditMode && !this.viewOnly) || !isProgrammatic) {
+            this.store.lastKm = prevJobSheet.kmReading ?? initialKm;
           }
-          this.store.prevJobSheetCompletionDate = prevJobSheet.actualCompletionDate || null;
+          this.store.prevJobSheetCompletionDate = prevJobSheet.currentDate || prevJobSheet.actualCompletionDate || null;
         } else {
-          if (!this.isEditMode && !this.viewOnly) {
+          if ((!this.isEditMode && !this.viewOnly) || !isProgrammatic) {
             this.store.lastKm = initialKm;
           }
           this.store.prevJobSheetCompletionDate = null;
         }
         this.store.updateCurrentKmValidators();
-        this.loadOrmsIfNeeded();
         this.cdr.markForCheck();
       },
       error: (err) => {
@@ -1399,7 +1488,6 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         }
         this.store.prevJobSheetCompletionDate = null;
         this.store.updateCurrentKmValidators();
-        this.loadOrmsIfNeeded();
         this.cdr.markForCheck();
       }
     });
@@ -1640,9 +1728,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     }
     this.checkMissingSkillGroups();
 
-    if (detail.locationId && !this.isReadOnly) {
-      this.loadStores(detail.locationId);
-    }
+    // Store load is now handled by app-lazy-dropdown automatically based on locationId
     const detailMaterialsSrc = detail.materialRequirements || detail.materials;
     const resolvedStoreIdVal = detail.storeId || (detailMaterialsSrc && Array.isArray(detailMaterialsSrc) && detailMaterialsSrc.length > 0 ? (detailMaterialsSrc[0]?.storeId || detailMaterialsSrc[0]?.store?.id || null) : null);
     if (resolvedStoreIdVal) {
@@ -1718,12 +1804,78 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         if (normalizedDetail.ormHistory && !normalizedDetail.ormDetails) {
           normalizedDetail.ormDetails = normalizedDetail.ormHistory;
         }
+        if (normalizedDetail.submit) {
+          this.viewOnly = true;
+          this.store.setReadOnly(true);
+        }
         this.store.initialValue.set({ ...this.store.initialValue(), ...normalizedDetail });
         this.store.isEditMode.set(true);
         this.patchJobSheetForm(this.store.initialValue());
+        this.loadMaterialIssueDetails(id);
       },
       error: () => {
         this.utilityService.showError(this.t('errorMessages.failedToLoadDetails', 'Failed to load details'));
+      }
+    });
+  }
+
+  loadMaterialIssueDetails(jobSheetId: string): void {
+    const payload = {
+      page: 1,
+      limit: 100,
+      sortBy: 'createdAt',
+      sortOrder: 'desc',
+      select: {
+        issueLotDetails: {
+          select: {
+            issuedQty: true, returnedQty: true, rate: true, amount: true, lotNo: true, lotId: true
+          }
+        },
+        lineNo: true, id: true, returnedBy: true, totalAmount: true,
+        issuedQty: true, balanceQty: true, issueQty: true, toBeReturnedQty: true,
+        consumedQty: true, approvedQty: true, requiredQty: true, returnedQty: true,
+        isReturned: true,
+        jobSheet: { select: { jobSheetNumber: true, locationId: true } },
+        item: { select: { itemCode: true, itemName: true, id: true } },
+        store: { select: { id: true, storeName: true } },
+        itemSubGroup: { select: { id: true } }
+      },
+      filters: { jobSheetId }
+    };
+
+    this.materialAgainstJobsheetService.getMaterialAgainstJobsheetList(payload).subscribe({
+      next: (res: any) => {
+        const data = res?.data?.data || [];
+        const detailsMap = new Map<string, any>();
+        data.forEach((item: any) => {
+          if (item?.item?.id) {
+            detailsMap.set(item.item.id, item);
+          }
+          if (item?.id) {
+            detailsMap.set(item.id, item); // Fallback mapping by ID
+          }
+        });
+        this.store.materialIssueDetails = detailsMap;
+        this.mapIssueDetailsToFormControls();
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  mapIssueDetailsToFormControls(): void {
+    if (!this.materials || this.materials.length === 0) return;
+    this.materials.controls.forEach((ctrl) => {
+      const id = ctrl.get('id')?.value;
+      const itemId = ctrl.get('itemCode')?.value;
+      const issueData = this.store.materialIssueDetails.get(itemId) || this.store.materialIssueDetails.get(id);
+      if (issueData) {
+        ctrl.patchValue({
+          issuedQty: issueData.issuedQty ?? ctrl.get('issuedQty')?.value,
+          consumedQty: issueData.consumedQty ?? ctrl.get('consumedQty')?.value,
+          pendingQty: issueData.balanceQty ?? ctrl.get('pendingQty')?.value,
+          returnedQty: issueData.returnedQty ?? ctrl.get('returnedQty')?.value,
+          toBeReturnedQty: issueData.toBeReturnedQty ?? ctrl.get('toBeReturnedQty')?.value
+        }, { emitEvent: false });
       }
     });
   }
@@ -1771,11 +1923,28 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         }
       });
     }
+
+    // Load material item groups once for both Step 4 inline dialog and Step 6.
+    // this.loadMaterialItemGroupsIfNeeded(); // Now handled by app-lazy-dropdown
+  }
+
+  /** Lazily fetches material item groups. Idempotent — skips if already loaded. */
+  loadMaterialItemGroupsIfNeeded(): void {
+    if (this.materialItemGroupOptions.length > 0) return;
+    this.facade.getItemGroups().subscribe({
+      next: (res) => {
+        const arr = res?.data?.data || [];
+        this.materialItemGroupOptions = arr.map((ig: any) => ({
+          label: ig.nameCode || ig.itemGroupName || 'Unknown Group',
+          value: ig.id
+        }));
+        this.cdr.markForCheck();
+      }
+    });
   }
 
   onLocationSelect(option: any): void {
     this.selectedLocationOption = option;
-    const locId = option?.value;
     this.selectedLocationCompanyId = option?.companyId || null;
 
     if (option) {
@@ -1789,10 +1958,6 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     this.selectedStoreOption = null;
     this.jobSheetForm.get('basic_info.storeId')?.setValue(null);
     this.materials.clear();
-    if (locId) {
-      this.loadStores(locId);
-      this.reloadSupervisors(locId);
-    }
     this.cdr.markForCheck();
   }
 
@@ -1946,10 +2111,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
     if (!vehicleId) return;
 
-    const hasPmItems = this.preventiveMaintenances.controls.some(
-      ctrl => ctrl.get('remarks')?.value !== 'From Driver Complaint'
-    );
-    if (this.isReadOnly || this.store.pmScheduleLoaded || hasPmItems) return;
+    if (this.store.pmScheduleLoaded) return;
 
     const vehicleOpt = this.vehicleOptions.find(
       opt => opt.value === this.jobSheetForm.get('basic_info.vehicleId')?.value
@@ -1972,92 +2134,96 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     this.facade.getPreventiveScheduleForVehicle(modelName).subscribe({
       next: (schedules) => {
         this.store.preventiveScheduleDetails = schedules;
-        this.preventiveMaintenances.clear();
+        this.store.pmScheduleLoaded = true;
+        this.pmLoading = false;
 
-        const items: any[] = [];
-        schedules.forEach(schedule => {
-          const details: any[] = schedule.details || [];
-          details.forEach(detail => {
-            const workGroupId = detail.workGroup?.id || null;
-            const workGroupName = detail.workGroup?.itemWorkSubGroup?.codeValue || '';
-            const workItemId = detail.workItem?.id || null;
-            const workItemName = detail.workItem?.nameCode || detail.workItem?.itemName || '';
+        const hasPmItems = this.preventiveMaintenances.controls.some(
+          ctrl => ctrl.get('remarks')?.value !== 'From Driver Complaint'
+        );
 
-            items.push({
-              selected: undefined, // let it calculate automatically
-              additional: false,
-              scheduleDetailId: detail.id || null,
-              workGroupId,
-              workItemId,
-              remarks: '',
-              workGroupName,
-              workItemName,
-              everyRunKm: detail.everyRunKm,
-              periodDays: detail.periodDays,
-              mandatory: detail.mandatory
+        if (!hasPmItems && !this.isReadOnly) {
+          this.preventiveMaintenances.clear();
+
+          const items: any[] = [];
+          schedules.forEach(schedule => {
+            const details: any[] = schedule.details || [];
+            details.forEach(detail => {
+              const workGroupId = detail.workGroup?.id || null;
+              const workGroupName = detail.workGroup?.itemWorkSubGroup?.codeValue || '';
+              const workItemId = detail.workItem?.id || null;
+              const workItemName = detail.workItem?.nameCode || detail.workItem?.itemName || '';
+
+              items.push({
+                selected: undefined, // let it calculate automatically
+                additional: false,
+                scheduleDetailId: detail.id || null,
+                workGroupId,
+                workItemId,
+                remarks: '',
+                workGroupName,
+                workItemName,
+                everyRunKm: detail.everyRunKm,
+                periodDays: detail.periodDays,
+                mandatory: detail.mandatory
+              });
             });
           });
-        });
 
-        const workItemIds = items.map(item => item.workItemId).filter(id => !!id);
-        if (workItemIds.length > 0 && this.store.vehicleNumber) {
-          this.facade.getPreviousWorkDone(workItemIds, this.store.vehicleNumber, workItemIds.length).subscribe({
-            next: (resData) => {
-              const latestWorkMap = new Map<string, any>();
-              (resData || []).forEach((work: any) => {
-                const wId = work.workItem?.id || work.workItemId;
-                if (wId && !latestWorkMap.has(wId)) {
-                  latestWorkMap.set(wId, work);
-                }
-              });
-
-              items.forEach(item => {
-                const lastWork = latestWorkMap.get(item.workItemId);
-                const lastJobKmRunVal = lastWork ? (lastWork.kmReading ?? null) : null;
-                const lastJobDateVal = lastWork ? (lastWork.currentDate || lastWork.createdAt || null) : null;
-                const lastJobSheetNumberVal = lastWork ? (lastWork.jobSheet?.jobSheetNumber || lastWork.jobSheetId || null) : null;
-
-                const res = this.store.calculateDueStatusWithValues({
-                  lastJobKmRun: lastJobKmRunVal !== null ? lastJobKmRunVal : 0,
-                  lastJobDate: lastJobDateVal || this.store.vehicleInfo?.registrationDate || null,
-                  everyRunKm: item.everyRunKm,
-                  periodDays: item.periodDays,
-                  currentKm: this.store.currentKm
+          const workItemIds = items.map(item => item.workItemId).filter(id => !!id);
+          if (workItemIds.length > 0 && this.store.vehicleNumber) {
+            this.facade.getPreviousWorkDone(workItemIds, this.store.vehicleNumber, workItemIds.length).subscribe({
+              next: (resData) => {
+                const latestWorkMap = new Map<string, any>();
+                (resData || []).forEach((work: any) => {
+                  const wId = work.workItem?.id || work.workItemId;
+                  if (wId && !latestWorkMap.has(wId)) {
+                    latestWorkMap.set(wId, work);
+                  }
                 });
-                const overdueKmVal = res.overDueKm !== undefined ? res.overDueKm : null;
-                const overdueDaysVal = res.overDueDays !== undefined ? res.overDueDays : null;
-                const isDue = (overdueKmVal !== null && overdueKmVal > 0) || (overdueDaysVal !== null && overdueDaysVal > 0);
 
-                item.lastJobKmRun = lastJobKmRunVal;
-                item.lastJobDate = lastJobDateVal;
-                item.lastJobSheetNumber = lastJobSheetNumberVal;
-                item.dueKm = item.everyRunKm ? ((lastJobKmRunVal !== null ? lastJobKmRunVal : 0) + item.everyRunKm) : null;
-                item.dueDate = res.dueDate || null;
-                item.overdueKm = overdueKmVal;
-                item.overdueDays = overdueDaysVal;
-                item.selected = isDue;
-              });
+                items.forEach(item => {
+                  const lastWork = latestWorkMap.get(item.workItemId);
+                  const lastJobKmRunVal = lastWork ? (lastWork.kmReading ?? null) : null;
+                  const lastJobDateVal = lastWork ? (lastWork.currentDate || lastWork.createdAt || null) : null;
+                  const lastJobSheetNumberVal = lastWork ? (lastWork.jobSheet?.jobSheetNumber || lastWork.jobSheetId || null) : null;
 
-              items.forEach(item => this.addPmItem(item));
-              this.store.pmScheduleLoaded = true;
-              this.pmLoading = false;
-              this.cdr.markForCheck();
-            },
-            error: () => {
-              items.forEach(item => this.addPmItem(item));
-              this.store.pmScheduleLoaded = true;
-              this.pmLoading = false;
-              this.cdr.markForCheck();
-            }
-          });
+                  const res = this.store.calculateDueStatusWithValues({
+                    lastJobKmRun: lastJobKmRunVal !== null ? lastJobKmRunVal : 0,
+                    lastJobDate: lastJobDateVal || this.store.vehicleInfo?.registrationDate || null,
+                    everyRunKm: item.everyRunKm,
+                    periodDays: item.periodDays,
+                    currentKm: this.store.currentKm
+                  });
+                  const overdueKmVal = res.overDueKm !== undefined ? res.overDueKm : null;
+                  const overdueDaysVal = res.overDueDays !== undefined ? res.overDueDays : null;
+                  const isDue = (overdueKmVal !== null && overdueKmVal > 0) || (overdueDaysVal !== null && overdueDaysVal > 0);
+
+                  item.lastJobKmRun = lastJobKmRunVal;
+                  item.lastJobDate = lastJobDateVal;
+                  item.lastJobSheetNumber = lastJobSheetNumberVal;
+                  item.dueKm = item.everyRunKm ? ((lastJobKmRunVal !== null ? lastJobKmRunVal : 0) + item.everyRunKm) : null;
+                  item.dueDate = res.dueDate || null;
+                  item.overdueKm = overdueKmVal;
+                  item.overdueDays = overdueDaysVal;
+                  item.selected = isDue;
+                });
+
+                items.forEach(item => this.addPmItem(item));
+                this.cdr.markForCheck();
+              },
+              error: () => {
+                items.forEach(item => this.addPmItem(item));
+                this.cdr.markForCheck();
+              }
+            });
+          } else {
+            items.forEach(item => this.addPmItem(item));
+            this.cdr.markForCheck();
+          }
         } else {
-          items.forEach(item => this.addPmItem(item));
-          this.store.pmScheduleLoaded = true;
-          this.pmLoading = false;
           this.cdr.markForCheck();
         }
       },
-
       error: () => {
         this.store.pmScheduleLoaded = true;
         this.pmLoading = false;
@@ -2179,25 +2345,30 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     const payload = this.facade.getStepMaterialPayload(this.jobSheetForm.getRawValue(), this.store.initialValue());
     if (!payload) return;
 
-    const initialPaylaodBuild = this.store.initialValue().materialRequirements?.map((material: any) =>
-    ({
+    const initialPaylaodBuild = this.store.initialValue().materialRequirements?.map((material: any) => {
+      const matchingCurrent = payload.materialRequirements?.find((m: any) =>
+        (m.id && m.id === material.id) ||
+        (!m.id && !material.id && m.itemId === material.itemId && m.workItemId === material.workItemId)
+      );
 
-      "id": material.id,
-      "storeId": this.store.initialValue().storeId,
-      "lineNo": material.lineNo,
-      "workItemId": material.workItemId,
-      "itemGroupId": material.itemGroupId,
-      "itemSubGroupId": material.itemSubGroupId,
-      "itemId": material.itemId,
-      "availableQty": material.availableQty,
-      "requiredQty": material.requiredQty,
-      "issuedQty": material.issuedQty,
-      "pendingQty": material.pendingQty,
-      "approvedQty": material.approvedQty,
-      "consumedQty": material.consumedQty,
-      "remarks": material.remarks,
-      "make": material.make
-    }));
+      return {
+        "id": material.id,
+        "storeId": matchingCurrent ? matchingCurrent.storeId : (material.storeId || this.store.initialValue().storeId || null),
+        "lineNo": material.lineNo,
+        "workItemId": material.workItemId || null,
+        "itemGroupId": material.itemGroupId,
+        "itemSubGroupId": material.itemSubGroupId,
+        "itemId": material.itemId,
+        "requiredQty": material.requiredQty,
+        "remarks": material.remarks || '',
+        "make": material.make || '',
+        "availableQty": matchingCurrent ? matchingCurrent.availableQty : material.availableQty,
+        "issuedQty": matchingCurrent ? matchingCurrent.issuedQty : material.issuedQty,
+        "pendingQty": matchingCurrent ? matchingCurrent.pendingQty : material.pendingQty,
+        "approvedQty": matchingCurrent ? matchingCurrent.approvedQty : material.approvedQty,
+        "consumedQty": matchingCurrent ? matchingCurrent.consumedQty : material.consumedQty,
+      };
+    });
     const updatePayload = buildUpdatePayload({ materialRequirements: initialPaylaodBuild }, { materialRequirements: payload.materialRequirements });
     if (!updatePayload.hasChanges) { onSuccess(); return; }
     this.facade.updateJobSheet(this.store.jobSheetId()!, updatePayload.changedFields).subscribe({
@@ -2296,10 +2467,8 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
   private navigateToStep(step: number): void {
     if (step >= 1 && step <= this.totalSteps) {
       this.store.currentStep.set(step);
-      if (step === 2) this.loadWorkGroupsIfNeeded();
       if (step === 3) this.loadOrmsIfNeeded(true);
       if (step === 4) {
-        this.loadWorkGroupsIfNeeded();
         this.loadPmScheduleIfNeeded();
       }
       this.scrollToTop();
@@ -2308,12 +2477,20 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
   }
 
   onSubmit(isSubmit = false): void {
-    if (!this.store.isFormValidUpToCurrentStep()) {
-      if (!this.store.validateStep1()) { this.navigateToStep(1); return; }
-      if (!this.store.validateStep2()) { this.navigateToStep(2); return; }
-      if (!this.store.validateStep3()) { this.navigateToStep(4); return; }
-      if (!this.store.validateStepMaterial()) { this.navigateToStep(5); return; }
-      return;
+    const step = this.store.currentStep();
+    if (isSubmit) {
+      if (!this.store.isFormValidUpToCurrentStep()) {
+        if (!this.store.validateStep1()) { this.navigateToStep(1); return; }
+        if (!this.store.validateStep2()) { this.navigateToStep(2); return; }
+        if (!this.store.validateStep3()) { this.navigateToStep(4); return; }
+        if (!this.store.validateStepMaterial()) { this.navigateToStep(5); return; }
+        return;
+      }
+    } else {
+      if (step === 1 && !this.store.validateStep1()) return;
+      if (step === 2 && !this.store.validateStep2()) return;
+      if (step === 4 && !this.store.validateStep3()) return;
+      if (step === 5 && !this.store.validateStepMaterial()) return;
     }
 
     const wasEditMode = this.isEditMode;
@@ -2323,7 +2500,6 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       }
     };
 
-    const step = this.store.currentStep();
     const nav = () => this.router.navigate([this.returnUrl?.split('?')?.[0]]);
 
     if (isSubmit) {

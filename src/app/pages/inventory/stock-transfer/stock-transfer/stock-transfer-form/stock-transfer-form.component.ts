@@ -15,7 +15,7 @@ import { TableModule } from 'primeng/table';
 import { Router } from '@angular/router';
 import { UtilityService } from '@/layout/service/utility.service';
 import { DialogModule } from 'primeng/dialog';
-import { combineLatest, filter } from 'rxjs';
+import { filter } from 'rxjs';
 import { SerialNoDialogComponent } from '@/shared/components/serial-no-dialog/serialNo-dialog.component';
 import { InventoryService } from '@/pages/masterData/inventory/inventory.service';
 import { GlobalService } from '@/pages/masterData/global/global.service';
@@ -99,7 +99,7 @@ export class StockTransferFormComponent implements OnInit {
             fromLocationId: ['', Validators.required],
             fromStoreId: ['', Validators.required],
             toLocationId: ['', Validators.required],
-            toStoreId: ['', Validators.required],
+            toStoreId: [''],
             itemGroupId: [''],
             reason: [''],
             remarks: [''],
@@ -163,25 +163,27 @@ export class StockTransferFormComponent implements OnInit {
         this.stockTransferDetailsForm.get('itemSubGroupId')?.valueChanges.subscribe((itemSubGroupId) => {
             if (itemSubGroupId) {
                 this.loadItemOptions(itemSubGroupId);
-                this.stockTransferForm.get('itemId')?.setValue(null);
+                this.stockTransferDetailsForm.get('itemId')?.setValue(null);
             } else {
                 this.itemOptions = [];
-                this.stockTransferForm.get('itemId')?.setValue(null);
+                this.stockTransferDetailsForm.get('itemId')?.setValue(null);
             }
         });
         this.loadItemStatusOptions();
         this.stockTransferDetailsForm.get('itemId')?.valueChanges.subscribe((value) => this.patchValuefromItemSelection(value));
-        combineLatest([
-            this.stockTransferDetailsForm.get('stockStatusId')!.valueChanges,
-            this.stockTransferDetailsForm.get('itemId')!.valueChanges,
-            this.stockTransferForm.get('fromLocationId')!.valueChanges,
-            this.stockTransferForm.get('fromStoreId')!.valueChanges
-        ]).subscribe(([statusId, itemId, locationId, storeId]) => {
-
-            if (!statusId || !itemId || !locationId || !storeId) return;
-
-            this.patchAvailableQty();
-        });
+        const triggerAvailableQty = () => {
+            const statusId = this.stockTransferDetailsForm.get('stockStatusId')?.value;
+            const itemId = this.stockTransferDetailsForm.get('itemId')?.value;
+            const locationId = this.stockTransferForm.get('fromLocationId')?.value;
+            const storeId = this.stockTransferForm.get('fromStoreId')?.value;
+            if (statusId && itemId && locationId && storeId) {
+                this.patchAvailableQty();
+            }
+        };
+        this.stockTransferDetailsForm.get('stockStatusId')!.valueChanges.subscribe(triggerAvailableQty);
+        this.stockTransferDetailsForm.get('itemId')!.valueChanges.subscribe(triggerAvailableQty);
+        this.stockTransferForm.get('fromLocationId')!.valueChanges.subscribe(triggerAvailableQty);
+        this.stockTransferForm.get('fromStoreId')!.valueChanges.subscribe(triggerAvailableQty);
         this.isEditMode = !!info?.initialValue?.id;
         if (this.isEditMode) {
             this.fetchAndPatchStockTransfer(info.initialValue.id);
@@ -289,7 +291,7 @@ export class StockTransferFormComponent implements OnInit {
                 locationId: this.stockTransferForm.get('fromLocationId')?.value,
                 storeId: this.stockTransferForm.get('fromStoreId')?.value,
                 itemId: this.stockTransferDetailsForm.get('itemId')?.value,
-                inventoryStatusId: '9f7a589f-0b81-4e69-b29e-5310c730d3d8'
+                inventoryStatus: { codeType: 'InventoryStatus', codeValue: 'Available' }
             }
         };
 
@@ -568,6 +570,7 @@ export class StockTransferFormComponent implements OnInit {
             this.itemOptions = arr.map((s: any) => ({
                 value: s.id,
                 label: s.nameCode,
+                fullData: s,
             }));
         });
     }
@@ -712,7 +715,7 @@ export class StockTransferFormComponent implements OnInit {
         if (selectedItem && selectedItem.fullData) {
             const data = selectedItem.fullData;
             this.stockTransferDetailsForm.patchValue({
-                uom: data.uom?.codeValue ?? '',
+                uom: data.uom?.codeValue ?? data.uom ?? '',
             });
         }
     }

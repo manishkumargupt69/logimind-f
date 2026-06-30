@@ -215,7 +215,7 @@
   [(visible)]="showEndDialog"
   [modal]="true"
   [closable]="!isLoadingMaterials"
-  [style]="{ width: materialsList && materialsList.length > 0 ? '650px' : '500px' }"
+  [style]="{ width: materialsList && materialsList.length > 0 ? '600px' : '500px' }"
   (onHide)="closeEndDialog()">
   
   <form [formGroup]="endForm" class="flex flex-col gap-4 p-2">
@@ -236,8 +236,7 @@
             <ng-template pTemplate="header">
               <tr>
                 <th>{{ t('label.itemName', 'Item Name') }}</th>
-                <th class="text-right" style="width: 100px;">{{ t('label.approvedQty', 'Approved Qty') }}</th>
-                <th class="text-right" style="width: 100px;">{{ t('label.availableQty', 'Available Qty') }}</th>
+                <th class="text-right" style="width: 120px;">{{ t('label.issuedQty', 'Issued Qty') }}</th>
                 <th style="width: 130px;">{{ t('label.consumedQty', 'Consumed Qty') }} <span class="text-red-500">*</span></th>
               </tr>
             </ng-template>
@@ -247,8 +246,7 @@
                   <div class="font-medium text-sm text-gray-900">{{ control.get('itemName').value }}</div>
                   <div class="text-xs text-gray-500">{{ control.get('itemCode').value }}</div>
                 </td>
-                <td class="text-right text-sm">{{ control.get('approvedQty').value }}</td>
-                <td class="text-right text-sm">{{ control.get('availableQty').value }}</td>
+                <td class="text-right text-sm">{{ control.get('issuedQty').value }}</td>
                 <td>
                   <p-inputNumber
                     formControlName="consumedQty"
