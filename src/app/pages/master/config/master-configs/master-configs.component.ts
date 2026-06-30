@@ -19,6 +19,7 @@ import { ChangeLogConfigurationComponent } from '../change-log-configuration/cha
 import { AccessManagementTableComponent } from '../acess-management/access-management-table/access-management-table.component';
 import { FormulaMasterListComponent } from '@/pages/masterData/configuration/formula-master/formula-master-list/formula-master-list.component';
 import { AutoMailConfigComponent } from '../auto-mail-config/auto-mail-config.component';
+import { SlaMasterComponent } from '../sla-master/sla-master.component';
 
 
 interface MasterTab {
@@ -48,7 +49,8 @@ interface MasterTab {
     ChangeLogConfigurationComponent,
     AccessManagementTableComponent,
     AutoMailConfigComponent,
-    FormulaMasterListComponent
+    FormulaMasterListComponent,
+    SlaMasterComponent
   ],
   templateUrl: './master-configs.component.html',
   styleUrl: './master-configs.component.scss'
@@ -161,6 +163,13 @@ export class MasterConfigsComponent {
       titleKey: 'tabs.autoMailConfig',
       selector: 'auto-mail-config',
       component: AutoMailConfigComponent,
+      loaded: false
+    },
+    {
+      title: 'SLA Master',
+      titleKey: 'tabs.slaMaster',
+      selector: 'sla-master',
+      component: SlaMasterComponent,
       loaded: false
     }
   ];
