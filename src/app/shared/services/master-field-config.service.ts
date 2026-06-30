@@ -4042,6 +4042,68 @@ export class MasterFieldConfigService {
                 placeholder: 'Select Ledger Account'
               },
               {
+                name: 'makeId',
+                label: 'label.make',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: {
+                    required: true
+                  },
+                  errorMessages: {
+                    required: 'Please select an Manufacturer'
+                  }
+                },
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'oem/search-oem',
+                  optionLabel: 'nameCode',
+                  optionValue: 'id',
+                  payload: {
+                    sortBy: 'nameCode',
+                    sortOrder: 'asc'
+                  }
+                },
+                placeholder: 'Select an OEM'
+              },
+              {
+                name: 'modelId',
+                label: 'label.modelNo',
+                colClass: 'col-span-3',
+                linkKey: 'model',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: {
+                    required: true
+                  },
+                  errorMessages: {
+                    required: 'Please select a model number'
+                  }
+                },
+                options: {
+                  type: 'dependent',
+                  parentField: 'makeId',
+                  endpoint: 'productModel/search-productModel',
+                  optionLabel: 'modelName',
+                  optionValue: 'id',
+                  payload: {
+                    sortBy: 'modelName',
+                    sortOrder: 'asc',
+                    select: { emissionStandardId: true, capacityTon: true, tareWeightTon: true, grossWeightTon: true, modelName: true, id: true, makeId: true, noOfTyres: true, noOfStephne: true }
+                  },
+                  responseTransform: (response: any) => {
+                    const data = response?.data?.data || [];
+                    data.forEach((item: any) => {
+                      item.noOfTyres = (item.noOfTyres || 0) + (item.noOfStephne || 0);
+                    });
+                    return data;
+                  }
+                },
+                placeholder: 'Select a model number'
+              },
+              {
                 name: 'ghu',
                 label: 'label.ghu',
                 colClass: 'col-span-1',
@@ -4232,6 +4294,195 @@ export class MasterFieldConfigService {
                   }
                 }
               },
+              {
+                name: 'metalTypeId',
+                label: 'label.metalType',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: { required: false }
+                },
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'quick/search-generalCode',
+                  payload: {
+                    filters: { codeType: 'MetalType' },
+                    sortBy: 'codeValue',
+                    sortOrder: 'asc'
+                  },
+                  optionLabel: 'codeValue',
+                  optionValue: 'id'
+                },
+                placeholder: 'Select Metal Type'
+              },
+              {
+                name: 'barCodePrint',
+                label: 'label.barCodePrint',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: { required: false }
+                },
+                options: {
+                  type: 'static',
+                  data: [
+                    { label: 'Single', value: 'SINGLE' },
+                    { label: 'Multiple', value: 'MULTIPLE' }
+                  ]
+                },
+                placeholder: 'Select Barcode Print Type'
+              },
+              {
+                name: 'inWardUnit',
+                label: 'label.inWardUnit',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: { required: false }
+                },
+                placeholder: 'Select Inward Unit',
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'uom/search-uom',
+                  payload: {
+                    filters: { type: { codeValue: 'Inventory' } },
+                    select: {
+                      id: true,
+                      typeId: true,
+                      description: true,
+                      type: { select: { codeType: true, id: true } },
+                      options: true,
+                      optionDetails: true
+                    },
+                    sortBy: 'options',
+                    sortOrder: 'asc'
+                  },
+                  optionLabel: 'label',
+                  optionValue: 'value',
+                  responseTransform: (response: any) =>
+                    (response.data?.data?.flatMap((i: any) => i.optionDetails || []) || [])
+                      .map((o: any) => ({
+                        label: o.aliasName || o.value,
+                        value: o.value
+                      })).sort((a: any, b: any) => a.label.localeCompare(b.label))
+                }
+              },
+              {
+                name: 'outWardUnit',
+                label: 'label.outWardUnit',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: { required: false }
+                },
+                placeholder: 'Select Outward Unit',
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'uom/search-uom',
+                  payload: {
+                    filters: { type: { codeValue: 'Inventory' } },
+                    select: {
+                      id: true,
+                      typeId: true,
+                      description: true,
+                      type: { select: { codeType: true, id: true } },
+                      options: true,
+                      optionDetails: true
+                    },
+                    sortBy: 'options',
+                    sortOrder: 'asc'
+                  },
+                  optionLabel: 'label',
+                  optionValue: 'value',
+                  responseTransform: (response: any) =>
+                    (response.data?.data?.flatMap((i: any) => i.optionDetails || []) || [])
+                      .map((o: any) => ({
+                        label: o.aliasName || o.value,
+                        value: o.value
+                      })).sort((a: any, b: any) => a.label.localeCompare(b.label))
+                }
+              },
+              {
+                name: 'MRP',
+                label: 'label.mrp',
+                placeholder: 'e.g., 999.99',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'number',
+                  step: 'any',
+                  editable: true,
+                  validations: {
+                    min: 0,
+                    pattern: '^\\d+(\\.\\d{1,2})?$'
+                  },
+                  errorMessages: {
+                    min: 'MRP must be at least 0',
+                    pattern: 'MRP must be a valid number with up to 2 decimal places'
+                  }
+                }
+              },
+              {
+                name: 'openingRate',
+                label: 'label.openingRate',
+                placeholder: 'e.g., 500.00',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'number',
+                  step: 'any',
+                  editable: true,
+                  validations: {
+                    min: 0,
+                    pattern: '^\\d+(\\.\\d{1,2})?$'
+                  },
+                  errorMessages: {
+                    min: 'Opening rate must be at least 0',
+                    pattern: 'Opening rate must be a valid number with up to 2 decimal places'
+                  }
+                }
+              },
+              {
+                name: 'discount',
+                label: 'label.discount',
+                placeholder: 'e.g., 10',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'number',
+                  step: 'any',
+                  editable: true,
+                  validations: {
+                    min: 0,
+                    max: 100,
+                    pattern: '^\\d+(\\.\\d{1,2})?$'
+                  },
+                  errorMessages: {
+                    min: 'Discount must be at least 0',
+                    max: 'Discount cannot exceed 100',
+                    pattern: 'Discount must be a valid number'
+                  }
+                }
+              },
+              {
+                name: 'deadStockDays',
+                label: 'label.deadStockDays',
+                placeholder: 'e.g., 30',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'number',
+                  editable: true,
+                  validations: {
+                    min: 0,
+                    pattern: '^\\d+$'
+                  },
+                  errorMessages: {
+                    min: 'Dead stock days must be at least 0',
+                    pattern: 'Dead stock days must be a valid number'
+                  }
+                }
+              }
             ]
           },
           {
@@ -11349,6 +11600,139 @@ export class MasterFieldConfigService {
                 label: 'label.isAC',
                 colClass: 'col-span-1',
                 config: { type: 'checkbox', editable: true }
+              },
+              {
+                name: 'tyres',
+                label: 'label.tyres',
+                colClass: 'col-span-12',
+                showWhen: { field: 'ownershipType', value: 'Own' },
+                config: {
+                  type: 'tabular',
+                  editable: true,
+                  tabular: {
+                    columns: [
+                      {
+                        name: 'tyreNumber',
+                        label: 'label.tyreNumber',
+                        type: 'text',
+                        validations: { required: true },
+                        errorMessages: {
+                          required: 'Tyre Number is required'
+                        },
+                        placeholder: 'Enter Tyre Number',
+                        transformType: 'allUppercase'
+                      },
+                      {
+                        name: 'tyreItemId',
+                        label: 'label.tyreItem',
+                        linkKey: 'oem',
+                        type: 'select',
+                        validations: { required: true },
+                        errorMessages: {
+                          required: 'Tyre Item is required'
+                        },
+                        options: {
+                          type: 'dynamic',
+                          endpoint: 'item/search-item',
+                          payload: {
+                            select: {
+                              itemSubGroup: { select: { itemSubGroupName: true } },
+                              id: true, nameCode: true
+                            },
+                            filters: { itemSubGroup: { itemSubGroupName: 'Tyre' } },
+                            sortBy: 'nameCode',
+                            sortOrder: 'asc'
+                          },
+                          optionLabel: 'nameCode',
+                          optionValue: 'id'
+                        },
+                        placeholder: 'Select Tyre Item'
+                      },
+                      {
+                        name: 'make',
+                        label: 'label.make',
+                        linkedTo: 'item',
+                        linkedField: 'oem.name',
+                        type: 'text',
+                        placeholder: 'Enter Make'
+                      },
+                      {
+                        name: 'model',
+                        label: 'label.model',
+                        type: 'text',
+                        placeholder: 'Enter Model'
+                      },
+                      {
+                        name: 'size',
+                        label: 'label.size',
+                        type: 'text',
+                        placeholder: 'Enter Size'
+                      },
+                      {
+                        name: 'purchaseDate',
+                        label: 'label.purchaseDate',
+                        type: 'date',
+                        placeholder: 'Select Purchase Date'
+                      },
+                      {
+                        name: 'purchaseBillNo',
+                        label: 'label.purchaseBillNo',
+                        type: 'text',
+                        placeholder: 'Enter Purchase Bill No.'
+                      },
+                      {
+                        name: 'purchaseCost',
+                        label: 'label.purchaseCost',
+                        type: 'number',
+                        placeholder: 'Enter Purchase Cost'
+                      },
+                      {
+                        name: 'currentCost',
+                        label: 'label.currentCost',
+                        type: 'number',
+                        placeholder: 'Enter Current Cost'
+                      },
+                      {
+                        name: 'vendorId',
+                        label: 'label.vendor',
+                        type: 'select',
+                        options: {
+                          type: 'dynamic',
+                          endpoint: 'vendor/search-vendor',
+                          payload: {
+                            sortBy: 'nameCode',
+                            sortOrder: 'asc'
+                          },
+                          optionLabel: 'nameCode',
+                          optionValue: 'id'
+                        },
+                        placeholder: 'Select Vendor'
+                      },
+                      {
+                        name: 'wheelPositionId',
+                        label: 'label.tyrePosition',
+                        type: 'select',
+                        options: {
+                          type: 'dynamic',
+                          endpoint: 'quick/search-generalCode',
+                          payload: {
+                            filters: {
+                              codeType: 'TyreWheelPosition'
+                            },
+                            sortBy: 'codeValue',
+                            sortOrder: 'asc'
+                          },
+                          optionLabel: 'codeValue',
+                          optionValue: 'id'
+                        },
+                        placeholder: 'Select Wheel Position'
+                      }
+                    ],
+                    allowAdd: true,
+                    allowEdit: true,
+                    allowDelete: true
+                  }
+                }
               },
               {
                 name: 'gpsDevices',
@@ -20085,9 +20469,8 @@ export class MasterFieldConfigService {
             fields: [
               {
                 name: 'makeId',
-                label: 'label.make',
+                label: 'label.oem',
                 colClass: 'col-span-3',
-                linkKey: 'oem',
                 config: {
                   type: 'select',
                   editable: true,
@@ -20115,14 +20498,29 @@ export class MasterFieldConfigService {
                 name: 'productName',
                 label: 'label.productName',
                 colClass: 'col-span-3',
-                linkedTo: 'oem',
-                linkedField: 'product.codeValue',
                 config: {
-                  type: 'text',
-                  editable: false,
-                  validations: { required: false }
+                  type: 'select',
+                  editable: true,
+                  validations: {
+                    required: true
+                  },
+                  errorMessages: {
+                    required: 'Please select product name'
+                  }
                 },
-                placeholder: 'Autofilled from Manufacturer'
+                options: {
+                  type: 'dependent',
+                  parentField: { field: 'makeId', mapTo: 'id' },
+                  endpoint: 'oem/search-oem',
+                  optionLabel: 'product.codeValue',
+                  optionValue: 'id',
+                  payload: {
+                    select: { product: { select: { codeValue: true } }, nameCode: true, id: true },
+                    sortBy: 'product.codeValue',
+                    sortOrder: 'asc'
+                  }
+                },
+                placeholder: 'Select a product name'
               },
               {
                 name: 'modelName',
@@ -20833,6 +21231,23 @@ export class MasterFieldConfigService {
                 specialCase: '-() '
               },
               {
+                name: 'description',
+                label: 'label.description',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'text',
+                  editable: true,
+                  validations: {
+                    required: false,
+                  },
+                  errorMessages: {
+                    required: 'Description is required',
+                  }
+                },
+                placeholder: 'Enter Description',
+                transformType: 'capitalizeWithNumbers',
+              },
+              {
                 name: 'uom',
                 label: 'label.uom',
                 colClass: 'col-span-3',
@@ -21101,23 +21516,6 @@ export class MasterFieldConfigService {
                 specialCase: '.'
               },
               {
-                name: 'description',
-                label: 'label.description',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'text',
-                  editable: true,
-                  validations: {
-                    required: false,
-                  },
-                  errorMessages: {
-                    required: 'Description is required',
-                  }
-                },
-                placeholder: 'Enter Description',
-                transformType: 'capitalizeWithNumbers',
-              },
-              {
                 name: 'accountId',
                 label: 'label.ledgerAccount',
                 colClass: 'col-span-3',
@@ -21169,7 +21567,6 @@ export class MasterFieldConfigService {
           },
           {
             group: 'group.maintenanceDetail',
-            // item-master
             fields: [
               {
                 name: 'workGroupId',
@@ -21329,6 +21726,53 @@ export class MasterFieldConfigService {
                     min: 'Expected life must be at least 0',
                     pattern: 'Expected life must be a valid number'
                   }
+                }
+              },
+              {
+                name: 'expectedLifeKms',
+                label: 'label.expectedLifeKms',
+                placeholder: 'e.g., 50000',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'number',
+                  step: 'any',
+                  editable: true,
+                  validations: {
+                    min: 0,
+                    pattern: '^\\d*(\\.\\d+)?$'
+                  },
+                  errorMessages: {
+                    min: 'Expected life kms must be at least 0',
+                    pattern: 'Expected life kms must be a valid number'
+                  }
+                }
+              },
+              {
+                name: 'expectedLifeMonths',
+                label: 'label.expectedLifeMonths',
+                placeholder: 'e.g., 24',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'number',
+                  editable: true,
+                  validations: {
+                    min: 0,
+                    pattern: '^\\d+$'
+                  },
+                  errorMessages: {
+                    min: 'Expected life months must be at least 0',
+                    pattern: 'Expected life months must be a valid number'
+                  }
+                }
+              },
+              {
+                name: 'used',
+                label: 'label.used',
+                colClass: 'col-span-1',
+                config: {
+                  type: 'checkbox',
+                  editable: true,
+                  defaultValue: false
                 }
               },
             ]
