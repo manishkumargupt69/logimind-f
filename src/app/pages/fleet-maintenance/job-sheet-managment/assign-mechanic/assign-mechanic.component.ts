@@ -7,10 +7,9 @@ import { ApiClientService } from '@/core/api/api-client.service';
 import { UtilityService } from '@/layout/service/utility.service';
 import { JOB_SHEET_WORK_ITEMS_ENDPOINTS, MASTER_MECHANIC } from '@/apiEndPoint';
 import { environment } from 'src/environment/environment';
-import { DialogModule } from 'primeng/dialog';
-import { ButtonModule } from 'primeng/button';
 import type { ColDef } from 'ag-grid-community';
-import { TableModule } from 'primeng/table';
+import { primeNgModules } from '@/importPrimeNg';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 @Component({
   selector: 'app-assign-mechanic',
@@ -20,9 +19,7 @@ import { TableModule } from 'primeng/table';
     FormsModule,
     MasterListComponent,
     LazyDropdownComponent,
-    DialogModule,
-    ButtonModule,
-    TableModule
+    primeNgModules
   ],
   templateUrl: './assign-mechanic.component.html',
   styleUrl: './assign-mechanic.component.scss'
@@ -30,6 +27,8 @@ import { TableModule } from 'primeng/table';
 export class AssignMechanicComponent implements OnInit {
   private apiClient = inject(ApiClientService);
   private utilityService = inject(UtilityService);
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
   // Work Item Selection
   selectedWorkItemId: string | null = null;
@@ -69,22 +68,61 @@ export class AssignMechanicComponent implements OnInit {
   lastPayload: any = { page: 1, limit: 10, sortBy: 'createdAt', sortOrder: 'desc' };
   selectedJobSheets: any[] = [];
 
-  columnDefs: (ColDef & { isDate?: boolean; isDateTime?: boolean })[] = [
-    { field: 'jobSheet.jobSheetNumber', headerName: 'Job Sheet No.', sortable: true, filter: true },
-    { field: 'jobSheet.vehicleNumber', headerName: 'Vehicle No.', sortable: true, filter: true },
-    { field: 'workItem.itemName', headerName: 'Work Item', sortable: true, filter: true },
-    { field: 'lastJobDate', headerName: 'Last Job Date', sortable: true, filter: true, isDate: true },
-    { field: 'lastJobKmRun', headerName: 'Last Job KM', sortable: true, filter: true },
-    { field: 'dueKm', headerName: 'Due KM', sortable: true, filter: true },
-    { field: 'overdueKm', headerName: 'Overdue KM', sortable: true, filter: true }
-  ];
+  columnDefs: (ColDef & { isDate?: boolean; isDateTime?: boolean })[] = [];
 
   // Mechanic Assignment Dialog
   showMechanicDialog = false;
-  mechanicsList: any[] = [];
-  selectedMechanics: any[] = [];
+  selectedMechanicId: string | null = null;
+  selectedMechanicFullData: any = null;
+  assignedMechanicsList: any[] = [];
 
-  ngOnInit(): void { }
+  mechanicDropdownConfig = {
+    endpoint: `${environment.baseUrls.api}${MASTER_MECHANIC.GET_ALL}`,
+    optionLabel: 'name',
+    optionValue: 'id',
+    labelField: 'name',
+  };
+
+  get mechanicDropdownPayload(): any {
+    const payload: any = {
+      sortBy: "createdAt",
+      sortOrder: "desc",
+      include: {
+        mechanicType: { select: { codeValue: true } },
+        skillMatrix: {
+          select: {
+            workSubGroupId: true,
+            workSubGroup: {
+              select: {
+                itemWorkSubGroupId: true,
+                itemWorkSubGroup: { select: { codeValue: true } }
+              }
+            },
+            skillLevel: { select: { codeValue: true } }
+          }
+        }
+      },
+      filters: {}
+    };
+
+    if (this.selectedWorkItemFullData?.workSubGroup?.id) {
+      payload.filters["skillMatrix.workSubGroupId"] = this.selectedWorkItemFullData.workSubGroup.id;
+    }
+
+    return payload;
+  }
+
+  ngOnInit(): void {
+    this.columnDefs = [
+      { field: 'jobSheet.jobSheetNumber', headerName: this.t('label.jobSheetNumber', 'Job Sheet No.'), sortable: true, filter: true, checkboxSelection: true, headerCheckboxSelection: true },
+      { field: 'jobSheet.vehicleNumber', headerName: this.t('label.vehicleNumber', 'Vehicle No.'), sortable: true, filter: true },
+      { field: 'workItem.itemName', headerName: this.t('label.workItem', 'Work Item'), sortable: true, filter: true },
+      { field: 'lastJobDate', headerName: this.t('label.lastJobDate', 'Last Job Date'), sortable: true, filter: true, isDate: true },
+      { field: 'lastJobKmRun', headerName: this.t('label.lastJobKmRun', 'Last Job KM'), sortable: true, filter: true },
+      { field: 'dueKm', headerName: this.t('label.dueKm', 'Due KM'), sortable: true, filter: true },
+      { field: 'overdueKm', headerName: this.t('label.overdueKm', 'Overdue KM'), sortable: true, filter: true }
+    ];
+  }
 
   onWorkItemChange(item: any): void {
     this.selectedWorkItemFullData = item;
@@ -110,7 +148,6 @@ export class AssignMechanicComponent implements OnInit {
     const payload = {
       ...this.lastPayload,
       workItemId: this.selectedWorkItemId,
-      // select: { id: true, jobSheetNumber: true, vehicle: true, status: true, createdAt: true }
     };
 
     this.apiClient.post(JOB_SHEET_WORK_ITEMS_ENDPOINTS.JOB_SHEETS, payload).subscribe({
@@ -124,73 +161,72 @@ export class AssignMechanicComponent implements OnInit {
     });
   }
 
-  onSelectionChange(selected: any[]): void {
-    this.selectedJobSheets = selected;
+  onSelectionChange(selected: any): void {
+    this.selectedJobSheets = Array.isArray(selected) ? selected : (selected ? [selected] : []);
   }
 
   openAssignDialog(): void {
     if (!this.selectedJobSheets || !this.selectedJobSheets.length) {
-      this.utilityService.showError('Please select at least one Job Sheet');
+      this.utilityService.showError(this.t('errorMessages.selectAtLeastOneJobSheet', 'Please select at least one Job Sheet'));
       return;
     }
-    this.selectedMechanics = [];
-    this.fetchMechanics();
+    this.selectedMechanicId = null;
+    this.selectedMechanicFullData = null;
+    this.assignedMechanicsList = [];
+    this.showMechanicDialog = true;
   }
 
-  fetchMechanics(): void {
-    const payload = {
-      page: 1,
-      limit: 100,
-      sortBy: "createdAt",
-      sortOrder: "desc",
-      include: {
-        mechanicType: { select: { codeValue: true } },
-        skillMatrix: {
-          select: {
-            workSubGroupId: true,
-            workSubGroup: {
-              select: {
-                itemWorkSubGroupId: true,
-                itemWorkSubGroup: { select: { codeValue: true } }
-              }
-            },
-            skillLevel: { select: { codeValue: true } }
-          }
-        }
-      },
-      filters: {} as any
-    };
+  onLocalMechanicSelect(mechanic: any): void {
+    this.selectedMechanicFullData = mechanic;
+    this.selectedMechanicId = mechanic ? mechanic.id : null;
+  }
 
-    if (this.selectedWorkItemFullData?.workSubGroup?.id) {
-      payload.filters["skillMatrix.workSubGroupId"] = this.selectedWorkItemFullData.workSubGroup.id;
+  addMechanicToLocalList(): void {
+    if (!this.selectedMechanicId || !this.selectedMechanicFullData) return;
+
+    const alreadyAdded = this.assignedMechanicsList.some(m => m.id === this.selectedMechanicId);
+    if (alreadyAdded) {
+      this.selectedMechanicId = null;
+      this.selectedMechanicFullData = null;
+      return;
     }
 
-    this.apiClient.post(MASTER_MECHANIC.GET_ALL, payload).subscribe({
-      next: (res: any) => {
-        this.mechanicsList = res?.data?.data || [];
-        this.showMechanicDialog = true;
-      },
-      error: () => {
-        this.utilityService.showError('Failed to load Mechanics');
-      }
-    });
+    this.assignedMechanicsList.push(this.selectedMechanicFullData);
+    this.selectedMechanicId = null;
+    this.selectedMechanicFullData = null;
+  }
+
+  removeMechanicFromLocalList(index: number): void {
+    this.assignedMechanicsList.splice(index, 1);
   }
 
   assignMechanic(): void {
-    if (!this.selectedMechanics || !this.selectedMechanics.length) {
-      this.utilityService.showError('Please select at least one Mechanic');
+    if (!this.assignedMechanicsList || !this.assignedMechanicsList.length) {
+      this.utilityService.showError(this.t('errorMessages.assignAtLeastOneMechanic', 'Please assign at least one Mechanic'));
       return;
     }
 
     // Construct payload
-    const jobSheetIds = this.selectedJobSheets.map(js => js.id || js.jobSheetId || js.jobSheet?.id); // jobSheets api returns jobSheet objects
-    const mechanics = this.selectedMechanics.map(m => ({
-      mechanicId: m.id,
-      mechanicType: m.mechanicType?.codeValue || 'Internal',
-      name: m.name,
-      workSubGroupId: m.skillMatrix?.[0]?.workSubGroupId || null,
-      workItemId: this.selectedWorkItemId
-    }));
+    const jobSheetIds = this.selectedJobSheets.map(js => js.jobSheetId || js.jobSheet?.id || js.id); // use jobSheetId as primary key from row data
+    const mechanics: any[] = [];
+
+    jobSheetIds.forEach(jobSheetId => {
+      this.assignedMechanicsList.forEach(m => {
+        mechanics.push({
+          jobSheetId: jobSheetId,
+          mechanicId: m.id,
+          name: m.name,
+          email: m.email || '',
+          phone: m.phone || '',
+          mechanicType: m.mechanicType?.codeValue || 'Own',
+          workSubGroupId: this.selectedWorkItemFullData?.workSubGroup?.id || m.skillMatrix?.[0]?.workSubGroupId || null,
+          workSubGroupName: this.selectedWorkItemFullData?.workSubGroup?.itemWorkSubGroup?.codeValue || 
+                            this.selectedWorkItemFullData?.workSubGroup?.description || 
+                            m.skillMatrix?.[0]?.workSubGroup?.itemWorkSubGroup?.codeValue || null,
+          workItemId: this.selectedWorkItemId
+        });
+      });
+    });
 
     const payload = {
       jobSheetIds,
@@ -199,13 +235,13 @@ export class AssignMechanicComponent implements OnInit {
 
     this.apiClient.post(JOB_SHEET_WORK_ITEMS_ENDPOINTS.ASSIGN_MECHANIC, payload).subscribe({
       next: (res: any) => {
-        this.utilityService.showSuccess('Mechanic assigned successfully');
+        this.utilityService.showSuccess(this.t('info.mechanicAssignedSuccess', 'Mechanic assigned successfully'));
         this.showMechanicDialog = false;
         this.getJobSheets(); // Refresh the list
         this.selectedJobSheets = [];
       },
       error: () => {
-        this.utilityService.showError('Failed to assign Mechanic');
+        this.utilityService.showError(this.t('info.mechanicAssignedError', 'Failed to assign Mechanic'));
       }
     });
   }
