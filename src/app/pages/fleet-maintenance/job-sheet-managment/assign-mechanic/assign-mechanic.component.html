@@ -1,1 +1,69 @@
-<p>assign-mechanic works!</p>
+<div class="card">
+  <div class="flex justify-content-between align-items-center mb-3">
+    <div class="w-20rem">
+      <app-lazy-dropdown
+        [endpoint]="workItemConfig.endpoint"
+        [payload]="workItemConfig.payload"
+        [optionLabel]="workItemConfig.optionLabel"
+        [optionValue]="workItemConfig.optionValue"
+        [labelField]="workItemConfig.labelField"
+        [placeholder]="workItemConfig.placeholder"
+        (optionSelect)="onWorkItemChange($event)"
+      ></app-lazy-dropdown>
+    </div>
+    <div *ngIf="selectedWorkItemId">
+      <p-button label="Assign Mechanic" icon="pi pi-user-plus" (click)="openAssignDialog()"
+        [disabled]="!selectedJobSheets.length"></p-button>
+    </div>
+  </div>
+
+  <div *ngIf="!selectedWorkItemId" class="empty-state surface-ground border-round p-5 text-center mt-4">
+    <i class="pi pi-inbox text-4xl text-color-secondary mb-3"></i>
+    <div class="text-xl text-color-secondary font-semibold">No Work Item Selected</div>
+    <p class="text-color-secondary mt-2">Please select a work item from the dropdown above to view pending job sheets and assign mechanics.</p>
+  </div>
+
+  <div *ngIf="selectedWorkItemId" class="mt-4">
+    <app-master-list
+      tableKey="JOB-SHEET-WORK-ITEM"
+      [rowData]="rowData"
+      [columnDefs]="columnDefs"
+      [defaultColDef]="defaultColDef"
+      [gridOptions]="gridOptions"
+      [totalItems]="totalItems"
+      [page]="lastPayload.page"
+      [limit]="lastPayload.limit"
+      [showActionToolbar]="false"
+      (payloadChange)="onTablePayload($event)"
+      (selectionChange)="onSelectionChange($event)">
+    </app-master-list>
+  </div>
+</div>
+
+<p-dialog header="Assign Mechanic" [(visible)]="showMechanicDialog" [modal]="true" [style]="{width: '50vw'}">
+  <div class="p-fluid">
+    <div class="field">
+      <label>Select Mechanics</label>
+      <p-table [value]="mechanicsList" [(selection)]="selectedMechanics" dataKey="id" [paginator]="true" [rows]="5" styleClass="p-datatable-sm p-datatable-striped">
+        <ng-template pTemplate="header">
+            <tr>
+                <th style="width: 4rem"><p-tableHeaderCheckbox></p-tableHeaderCheckbox></th>
+                <th>Name</th>
+                <th>Mechanic Type</th>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-mechanic>
+            <tr>
+                <td><p-tableCheckbox [value]="mechanic"></p-tableCheckbox></td>
+                <td>{{ mechanic.name }}</td>
+                <td>{{ mechanic.mechanicType?.codeValue || 'Internal' }}</td>
+            </tr>
+        </ng-template>
+      </p-table>
+    </div>
+  </div>
+  <ng-template pTemplate="footer">
+    <p-button label="Cancel" icon="pi pi-times" styleClass="p-button-text" (click)="showMechanicDialog = false"></p-button>
+    <p-button label="Assign" icon="pi pi-check" (click)="assignMechanic()"></p-button>
+  </ng-template>
+</p-dialog>
