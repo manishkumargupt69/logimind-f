@@ -705,8 +705,10 @@ export class ContractFormComponent {
             baseValue: true,
             incrementRate: true,
             baseUom: true,
+            service: { select: { id: true, nameCode: true } },
+            subService: { select: { id: true, name: true } },
             includingChargeType: {
-              select: { chargeType: { select: { id: true } } }
+              select: { chargeType: { select: { id: true, nameCode: true } } }
             }
           }
         },
@@ -727,8 +729,10 @@ export class ContractFormComponent {
             baseValue: true,
             incrementRate: true,
             baseUom: true,
+            service: { select: { id: true, nameCode: true } },
+            subService: { select: { id: true, name: true } },
             includingChargeType: {
-              select: { chargeType: { select: { id: true } } }
+              select: { chargeType: { select: { id: true, nameCode: true } } }
             }
           }
         },
@@ -790,6 +794,22 @@ export class ContractFormComponent {
     if (Array.isArray(initialValue.rateCharts)) {
       this.rateCharts.clear();
       initialValue.rateCharts.forEach((rc: any) => {
+        // Seed service/subService labels immediately so the display table shows
+        // the correct labels even before the async loadServiceOptions() / loadAllSubServices() calls complete.
+        if (rc.serviceId && rc.service?.nameCode && !this.serviceIdOptions.some((o: any) => o.value === rc.serviceId)) {
+          this.serviceIdOptions = [{ label: rc.service.nameCode, value: rc.serviceId }, ...this.serviceIdOptions];
+        }
+        if (rc.subServiceId && rc.subService?.name && !this.allSubServices.some((o: any) => o.value === rc.subServiceId)) {
+          this.allSubServices = [{ label: rc.subService.name, value: rc.subServiceId }, ...this.allSubServices];
+        }
+        // Seed chargeTypeOptions for the includingChargeType multi-select labels.
+        if (Array.isArray(rc.includingChargeType)) {
+          rc.includingChargeType.forEach((item: any) => {
+            if (item.chargeType?.id && item.chargeType?.nameCode && !this.chargeTypeOptions.some((o: any) => o.value === item.chargeType.id)) {
+              this.chargeTypeOptions = [{ label: item.chargeType.nameCode, value: item.chargeType.id }, ...this.chargeTypeOptions];
+            }
+          });
+        }
         const includingChargeTypeIds = Array.isArray(rc.includingChargeType)
           ? rc.includingChargeType.map((item: any) => item.chargeType?.id).filter(Boolean) : [];
         this.rateCharts.push(this.fb.group({
@@ -821,6 +841,21 @@ export class ContractFormComponent {
     if (Array.isArray(initialValue.ntRateCharts)) {
       this.ntRateCharts.clear();
       initialValue.ntRateCharts.forEach((rc: any) => {
+        // Seed service/subService labels for the non-transport table.
+        if (rc.serviceId && rc.service?.nameCode && !this.serviceIdOptions.some((o: any) => o.value === rc.serviceId)) {
+          this.serviceIdOptions = [{ label: rc.service.nameCode, value: rc.serviceId }, ...this.serviceIdOptions];
+        }
+        if (rc.subServiceId && rc.subService?.name && !this.allSubServices.some((o: any) => o.value === rc.subServiceId)) {
+          this.allSubServices = [{ label: rc.subService.name, value: rc.subServiceId }, ...this.allSubServices];
+        }
+        // Seed chargeTypeOptions for the includingChargeType multi-select labels.
+        if (Array.isArray(rc.includingChargeType)) {
+          rc.includingChargeType.forEach((item: any) => {
+            if (item.chargeType?.id && item.chargeType?.nameCode && !this.chargeTypeOptions.some((o: any) => o.value === item.chargeType.id)) {
+              this.chargeTypeOptions = [{ label: item.chargeType.nameCode, value: item.chargeType.id }, ...this.chargeTypeOptions];
+            }
+          });
+        }
         const includingChargeTypeIds = Array.isArray(rc.includingChargeType)
           ? rc.includingChargeType.map((item: any) => item.chargeType?.id).filter(Boolean) : [];
         this.ntRateCharts.push(this.fb.group({
@@ -2509,7 +2544,15 @@ export class ContractFormComponent {
   getGeoLabel(id: string): string { return this._geoTypeMap().get(String(id)) ?? String(id); }
   getVehicleLabel(id: number): string { return this._vehicleTypeMap().get(String(id)) ?? String(id); }
   getChargeTypeLabel(id: number): string { return this._chargeTypeMap().get(String(id)) ?? ''; }
-  getIncludingChargeTypeLabel(id: any): string { return this._chargeTypeMap().get(String(id)) ?? ''; }
+  getIncludingChargeTypeLabel(ids: any): string {
+    if (!ids) return '';
+    if (Array.isArray(ids)) {
+      if (ids.length === 0) return '';
+      const map = this._chargeTypeMap();
+      return ids.map(id => map.get(String(id)) ?? String(id)).join(', ');
+    }
+    return this._chargeTypeMap().get(String(ids)) ?? '';
+  }
   getServiceLabel(id: number): string { return this._serviceIdMap().get(String(id)) ?? String(id); }
   getSubServiceLabel(id: number): string {
     return this._allSubServMap().get(String(id)) ?? (id ? String(id) : 'Unknown');
