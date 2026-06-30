@@ -1,5 +1,6 @@
-import { TranslationService } from '@/core/i18n/translation.service';
-import { Component, inject, OnInit, ChangeDetectorRef, Input } from '@angular/core';
+﻿import { TranslationService } from '@/core/i18n/translation.service';
+import { Component, inject, OnInit, ChangeDetectorRef, Input, signal, computed } from '@angular/core';
+import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
 import { FormBuilder, FormGroup, Validators, FormArray, AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
@@ -113,7 +114,8 @@ interface NtValidationResult {
     TableModule,
     DialogModule,
     primeNgModules,
-    TabViewModule],
+    TabViewModule,
+    SortableFilterTableComponent],
   templateUrl: './contract-form.component.html',
   styleUrls: ['./contract-form.component.scss']
 })
@@ -121,25 +123,139 @@ interface NtValidationResult {
 export class ContractFormComponent {
   readonly translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
-  contractId: string | null = null;
+
+  // ── Generic sortable+filterable table column definitions ────────────────
+  /** Column definitions for the Transport Rate Chart table. */
+  readonly transportColumns: SortableFilterColumn[] = [
+    { key: 'serviceId',          header: this.t('label.service', 'Service'),                getValue: (row) => this.getServiceLabel(row.serviceId) },
+    { key: 'subServiceId',       header: this.t('label.subService', 'Sub Service'),          getValue: (row) => this.getSubServiceLabel(row.subServiceId) },
+    { key: 'materialTypeId',     header: this.t('label.materialType', 'Material Type'),      getValue: (row) => this.getMaterialTypeLabel(row.materialTypeId) },
+    { key: 'vehicleTypeId',      header: this.t('label.vehicleType', 'Vehicle Type'),        getValue: (row) => this.getVehicleTypeLabel(row.vehicleTypeId) },
+    { key: 'geoType',            header: this.t('label.geoType', 'Geo Type'),                getValue: (row) => this.getGeoTypeLabel(row.geoType) },
+    { key: 'fromGeoName',        header: this.t('label.fromGeoName', 'From Geo Name'),       getValue: (row) => this.getFromGeoNameLabel(row.fromGeoName), minWidth: '10rem' },
+    { key: 'toGeoName',          header: this.t('label.toGeoName', 'To Geo Name'),           getValue: (row) => this.getToGeoNameLabel(row.toGeoName),     minWidth: '10rem' },
+    { key: 'km',                 header: this.t('label.kms', 'KMs'),                         align: 'right', wrap: false },
+    { key: 'transitUom',         header: this.t('label.transitUom', 'Transit UOM'),          getValue: (row) => this.getOptionLabel(row.transitUom, this.transitUom) },
+    { key: 'transitTime',        header: this.t('label.transitTime', 'Transit Time'),        align: 'right', wrap: false },
+    { key: 'startDate',          header: this.t('label.startDate', 'Start Date'),            getValue: (row) => this.formatDisplayDate(row.startDate), wrap: false },
+    { key: 'endDate',            header: this.t('label.endDate', 'End Date'),                getValue: (row) => this.formatDisplayDate(row.endDate), wrap: false },
+    { key: 'rateBasisCode',      header: this.t('label.rateBasis', 'Rate Basis'),            getValue: (row) => this.getOptionLabel(row.rateBasisCode, this.rateBasisCodeOptions) },
+    { key: 'rateBasisUom',       header: this.t('label.rateBasisUom', 'Rate Basis UOM'),     getValue: (row) => this.getOptionLabel(row.rateBasisUom, this.rateBasisUomOptions) },
+    { key: 'freightRate',        header: this.t('label.rate', 'Rate'),                       align: 'right', wrap: false },
+    { key: 'baseValue',          header: this.t('label.baseValue', 'Base Value'),            align: 'right', wrap: false },
+    { key: 'incrementRate',      header: this.t('label.incrementRate', 'Increment Rate'),    align: 'right', wrap: false },
+    { key: 'includingChargeType', header: this.t('label.includingChargeType', 'Including Charge Type'), getValue: (row) => this.getIncludingChargeTypeLabel(row.includingChargeType), minWidth: '12rem' },
+  ];
+
+  /** Column definitions for the Non-Transport Rate Chart table. */
+  readonly ntColumns: SortableFilterColumn[] = [
+    { key: 'serviceId',          header: this.t('label.service', 'Service'),                getValue: (row) => this.getServiceLabel(row.serviceId) },
+    { key: 'subServiceId',       header: this.t('label.subService', 'Sub Service'),          getValue: (row) => this.getSubServiceLabel(row.subServiceId) },
+    { key: 'materialTypeId',     header: this.t('label.materialType', 'Material Type'),      getValue: (row) => this.getMaterialTypeLabel(row.materialTypeId) },
+    { key: 'geoType',            header: this.t('label.geoType', 'Geo Type'),                getValue: (row) => this.getGeoTypeLabel(row.geoType) },
+    { key: 'GeoName',            header: this.t('label.geoName', 'Geo Name'),               getValue: (row) => this.getGeoNameLabel(row.GeoName),          minWidth: '10rem' },
+    { key: 'startDate',          header: this.t('label.startDate', 'Start Date'),            getValue: (row) => this.formatDisplayDate(row.startDate), wrap: false },
+    { key: 'endDate',            header: this.t('label.endDate', 'End Date'),                getValue: (row) => this.formatDisplayDate(row.endDate), wrap: false },
+    { key: 'rateBasisCode',      header: this.t('label.rateBasis', 'Rate Basis'),            getValue: (row) => this.getOptionLabel(row.rateBasisCode, this.rateBasisCodeOptions) },
+    { key: 'rateBasisUom',       header: this.t('label.rateBasisUom', 'Rate Basis UOM'),     getValue: (row) => this.getOptionLabel(row.rateBasisUom, this.rateBasisUomOptions) },
+    { key: 'freightRate',        header: this.t('label.rate', 'Rate'),                       align: 'right', wrap: false },
+    { key: 'baseValue',          header: this.t('label.baseValue', 'Base Value'),            align: 'right', wrap: false },
+    { key: 'incrementRate',      header: this.t('label.incrementRate', 'Increment Rate'),    align: 'right', wrap: false },
+    { key: 'includingChargeType', header: this.t('label.includingChargeType', 'Including Charge Type'), getValue: (row) => this.getIncludingChargeTypeLabel(row.includingChargeType), minWidth: '12rem' },
+  ];
+
+  // ── Table data views (row values + _idx for action buttons) ─────────────
+  /** Flat row objects for the transport rate chart table. Each row includes _idx = original FormArray index. */
+  get rateChartsData(): any[] {
+    return (this.rateCharts?.controls ?? []).map((c, i) => ({ ...c.value, _idx: i }));
+  }
+  /** Flat row objects for the non-transport rate chart table. */
+  get ntRateChartsData(): any[] {
+    return (this.ntRateCharts?.controls ?? []).map((c, i) => ({ ...c.value, _idx: i }));
+  }
+
   isSubmitted: boolean = false;
-  mainClauseCodeOptions: any[] = [];
-  subClauseCodeOptions: any[] = [];
+  contractId: string | null = null;
   private slaServiceLevelCache: Record<string, string> = {};
   private slaKpiCache: Record<string, string> = {};
   dieselUomOptions: any[] = [];
+
+  // ── Signal-backed option arrays + O(1) computed lookup Maps ─────────────────
+  // Arrays are exposed via getter/setter pairs that keep a backing Signal in sync.
+  // The computed Map only rebuilds when the signal changes, making label lookups
+  // O(1) Map.get() instead of O(n) Array.find() on every template render cycle.
+  private readonly _mainClauseCodeOptions  = signal<any[]>([]);
+  private readonly _subClauseCodeOptions   = signal<any[]>([]);
+  private readonly _chargeTypeOptions      = signal<any[]>([]);
+  private readonly _serviceIdOptions       = signal<any[]>([]);
+  private readonly _allSubServices         = signal<any[]>([]);
+  private readonly _geoTypeOptions         = signal<{ label: string; value: string }[]>([]);
+  private readonly _zoneTypeOptions        = signal<any[]>([]);
+  private readonly _transitUom             = signal<any[]>([]);
+  private readonly _materialTypes          = signal<any[]>([]);
+  private readonly _dieselCityOptions      = signal<any[]>([]);
+  private readonly _vehicleTypes           = signal<any[]>([]);
+  private readonly _typeOptions            = signal<any[]>([]);
+  private readonly _clauseDetailPeriodOpts = signal<DropdownOption[]>([]);
+  private readonly _clauseDetailImpactOpts = signal<DropdownOption[]>([]);
+
+  /** Builds a string→label Map from an options array for O(1) label resolution. */
+  private buildLabelMap(options: any[]): Map<string, string> {
+    return new Map(options.map(o => [String(o.value), String(o.label ?? o.name ?? o.value ?? '')]));
+  }
+
+  private readonly _mainClauseMap   = computed(() => this.buildLabelMap(this._mainClauseCodeOptions()));
+  private readonly _subClauseMap    = computed(() => this.buildLabelMap(this._subClauseCodeOptions()));
+  private readonly _chargeTypeMap   = computed(() => this.buildLabelMap(this._chargeTypeOptions()));
+  private readonly _serviceIdMap    = computed(() => this.buildLabelMap(this._serviceIdOptions()));
+  private readonly _allSubServMap   = computed(() => this.buildLabelMap(this._allSubServices()));
+  private readonly _geoTypeMap      = computed(() => this.buildLabelMap(this._geoTypeOptions()));
+  private readonly _zoneTypeMap     = computed(() => this.buildLabelMap(this._zoneTypeOptions()));
+  private readonly _transitUomMap   = computed(() => this.buildLabelMap(this._transitUom()));
+  private readonly _materialTypeMap = computed(() => this.buildLabelMap(this._materialTypes()));
+  private readonly _dieselCityMap   = computed(() => this.buildLabelMap(this._dieselCityOptions()));
+  private readonly _vehicleTypeMap  = computed(() => this.buildLabelMap(this._vehicleTypes()));
+  private readonly _typeOptsMap     = computed(() => this.buildLabelMap(this._typeOptions()));
+  private readonly _periodOptsMap   = computed(() => this.buildLabelMap(this._clauseDetailPeriodOpts()));
+  private readonly _impactOptsMap   = computed(() => this.buildLabelMap(this._clauseDetailImpactOpts()));
+
+  get mainClauseCodeOptions(): any[] { return this._mainClauseCodeOptions(); }
+  set mainClauseCodeOptions(v: any[]) { this._mainClauseCodeOptions.set(v ?? []); }
+  get subClauseCodeOptions(): any[] { return this._subClauseCodeOptions(); }
+  set subClauseCodeOptions(v: any[]) { this._subClauseCodeOptions.set(v ?? []); }
+  get chargeTypeOptions(): any[] { return this._chargeTypeOptions(); }
+  set chargeTypeOptions(v: any[]) { this._chargeTypeOptions.set(v ?? []); }
+  get serviceIdOptions(): any[] { return this._serviceIdOptions(); }
+  set serviceIdOptions(v: any[]) { this._serviceIdOptions.set(v ?? []); }
+  get allSubServices(): any[] { return this._allSubServices(); }
+  set allSubServices(v: any[]) { this._allSubServices.set(v ?? []); }
+  get geoTypeOptions(): { label: string; value: string }[] { return this._geoTypeOptions(); }
+  set geoTypeOptions(v: { label: string; value: string }[]) { this._geoTypeOptions.set(v ?? []); }
+  get zoneTypeOptions(): any[] { return this._zoneTypeOptions(); }
+  set zoneTypeOptions(v: any[]) { this._zoneTypeOptions.set(v ?? []); }
+  get transitUom(): any[] { return this._transitUom(); }
+  set transitUom(v: any[]) { this._transitUom.set(v ?? []); }
+  get materialTypes(): any[] { return this._materialTypes(); }
+  set materialTypes(v: any[]) { this._materialTypes.set(v ?? []); }
+  get dieselCityOptions(): any[] { return this._dieselCityOptions(); }
+  set dieselCityOptions(v: any[]) { this._dieselCityOptions.set(v ?? []); }
+  get vehicleTypes(): any[] { return this._vehicleTypes(); }
+  set vehicleTypes(v: any[]) { this._vehicleTypes.set(v ?? []); }
+  get typeOptions(): any[] { return this._typeOptions(); }
+  set typeOptions(v: any[]) { this._typeOptions.set(v ?? []); }
+  get clauseDetailPeriodOptions(): DropdownOption[] { return this._clauseDetailPeriodOpts(); }
+  set clauseDetailPeriodOptions(v: DropdownOption[]) { this._clauseDetailPeriodOpts.set(v ?? []); }
+  get clauseDetailImpactOptions(): DropdownOption[] { return this._clauseDetailImpactOpts(); }
+  set clauseDetailImpactOptions(v: DropdownOption[]) { this._clauseDetailImpactOpts.set(v ?? []);  }
   liabilitiesInputForm: FormGroup;
   dieselInputForm: FormGroup;
   exceptionInputForm: FormGroup;
   rateBasisCodeOptions: any[] = [];
   rateBasisUomOptions: DropdownOption[] = [];
   incrementBaseOptions: DropdownOption[] = [];
-  chargeTypeOptions: any[] = [];
-  serviceIdOptions: any[] = [];
   subServiceIdOptions: any[] = [];
   subServiceLov: any[] = [];
   ntSubServiceIdOptions: any[] = [];
-  allSubServices: any[] = [];
   allGeoNames: any[] = [];
   exceptionGeoNameOptions: { label: string; value: string }[] = [];
   contractForm: FormGroup;
@@ -155,14 +271,12 @@ export class ContractFormComponent {
   isEditMode: boolean = false;
   displayDocumentArray: any[] = [];
   uploadedFiles: any[] = [];
-  geoTypeOptions: { label: string; value: string }[] = [];
   fromGeoNameOptions: DropdownOption[] = [];
   toGeoNameOptions: DropdownOption[] = [];
   geoNameOptions: DropdownOption[] = [];
   categories: any[] = [];
   minimumChargeUomOptions: any[] = [];
   customers: any[] = [];
-  zoneTypeOptions: any[] = [];
   chargeBasisOption: { label: string; value: string }[] = [
     { label: 'Invoice Value', value: 'INVOICE_VALUE' },
     { label: 'Freight Value', value: 'FREIGHT_VALUE' },
@@ -172,10 +286,6 @@ export class ContractFormComponent {
     { label: 'Fixed', value: 'FIXED' },
     { label: 'Percentage', value: 'PERCENTAGE' }
   ];
-  transitUom: any[] = [];
-  materialTypes: any[] = [];
-  dieselCityOptions: any[] = [];
-  vehicleTypes: any[] = [];
   fromDeliveryZoneOptions: any[] = [];
   toDeliveryZoneOptions: any[] = [];
   deliveryZoneOptions: any[] = [];
@@ -183,8 +293,6 @@ export class ContractFormComponent {
   exceptionAreaNameLabelOptions: DropdownOption[] = [];
 
   // --- Clause Detail tabular state ---
-  clauseDetailPeriodOptions: DropdownOption[] = [];
-  clauseDetailImpactOptions: DropdownOption[] = [];
   clauseDetailInputForm!: FormGroup;
   currentClauseDetails: any[] = [];
   clauseDetailEditIndex: number | null = null;
@@ -216,7 +324,6 @@ export class ContractFormComponent {
     { label: 'BUY', value: 'BUY' },
     { label: 'SELL', value: 'SELL' }
   ];
-  typeOptions: any = [];
   tabularVisibility: { [key: string]: boolean } = {
     rateCharts: false,
     ntRateCharts: false,
@@ -225,7 +332,7 @@ export class ContractFormComponent {
     exception: false,
     termsAndCondition: false
   };
-  selectedContract:any = null;
+  selectedContract: any = null;
 
   // --- Excel Upload State -------------------------------------------
   transportExcelDialogVisible: boolean = false;
@@ -518,7 +625,8 @@ export class ContractFormComponent {
     if (this.isEditMode && initialValue?.id) { this.getContractDetails(initialValue.id); }
     if (this.selectedData?.id) {
       this.isReadOnly = true;
-      this.getContractDetails(this.selectedData.contractId);
+      this.isEditMode = true;
+      this.getContractDetails(this.selectedData.contractId || this.selectedData.id);
     }
     this.loadCustomers(this.selectedContract?.customerId || this.selectedData?.customerId || null);
     this.loadVendors(this.selectedContract?.vendorId || this.selectedData?.vendorId || null);
@@ -597,8 +705,10 @@ export class ContractFormComponent {
             baseValue: true,
             incrementRate: true,
             baseUom: true,
+            service: { select: { id: true, nameCode: true } },
+            subService: { select: { id: true, name: true } },
             includingChargeType: {
-              select: { chargeType: { select: { id: true } } }
+              select: { chargeType: { select: { id: true, nameCode: true } } }
             }
           }
         },
@@ -619,8 +729,10 @@ export class ContractFormComponent {
             baseValue: true,
             incrementRate: true,
             baseUom: true,
+            service: { select: { id: true, nameCode: true } },
+            subService: { select: { id: true, name: true } },
             includingChargeType: {
-              select: { chargeType: { select: { id: true } } }
+              select: { chargeType: { select: { id: true, nameCode: true } } }
             }
           }
         },
@@ -653,6 +765,14 @@ export class ContractFormComponent {
 
   patchFormWithInitialValue(initialValue: any) {
     if (!initialValue) return;
+    if (initialValue.customerId && initialValue.customer) {
+      const custOption = { label: initialValue.customer.nameCode, value: initialValue.customerId };
+      if (!this.customers.some((o: any) => o.value === initialValue.customerId)) {
+        this.customers = [custOption, ...this.customers];
+      }
+    } else if (initialValue.customerId) {
+      this.loadCustomers(initialValue.customerId);
+    }
     this.contractForm.patchValue({
       contractName: initialValue.contractName || '',
       contractDescription: initialValue.contractDescription || '',
@@ -674,6 +794,22 @@ export class ContractFormComponent {
     if (Array.isArray(initialValue.rateCharts)) {
       this.rateCharts.clear();
       initialValue.rateCharts.forEach((rc: any) => {
+        // Seed service/subService labels immediately so the display table shows
+        // the correct labels even before the async loadServiceOptions() / loadAllSubServices() calls complete.
+        if (rc.serviceId && rc.service?.nameCode && !this.serviceIdOptions.some((o: any) => o.value === rc.serviceId)) {
+          this.serviceIdOptions = [{ label: rc.service.nameCode, value: rc.serviceId }, ...this.serviceIdOptions];
+        }
+        if (rc.subServiceId && rc.subService?.name && !this.allSubServices.some((o: any) => o.value === rc.subServiceId)) {
+          this.allSubServices = [{ label: rc.subService.name, value: rc.subServiceId }, ...this.allSubServices];
+        }
+        // Seed chargeTypeOptions for the includingChargeType multi-select labels.
+        if (Array.isArray(rc.includingChargeType)) {
+          rc.includingChargeType.forEach((item: any) => {
+            if (item.chargeType?.id && item.chargeType?.nameCode && !this.chargeTypeOptions.some((o: any) => o.value === item.chargeType.id)) {
+              this.chargeTypeOptions = [{ label: item.chargeType.nameCode, value: item.chargeType.id }, ...this.chargeTypeOptions];
+            }
+          });
+        }
         const includingChargeTypeIds = Array.isArray(rc.includingChargeType)
           ? rc.includingChargeType.map((item: any) => item.chargeType?.id).filter(Boolean) : [];
         this.rateCharts.push(this.fb.group({
@@ -705,6 +841,21 @@ export class ContractFormComponent {
     if (Array.isArray(initialValue.ntRateCharts)) {
       this.ntRateCharts.clear();
       initialValue.ntRateCharts.forEach((rc: any) => {
+        // Seed service/subService labels for the non-transport table.
+        if (rc.serviceId && rc.service?.nameCode && !this.serviceIdOptions.some((o: any) => o.value === rc.serviceId)) {
+          this.serviceIdOptions = [{ label: rc.service.nameCode, value: rc.serviceId }, ...this.serviceIdOptions];
+        }
+        if (rc.subServiceId && rc.subService?.name && !this.allSubServices.some((o: any) => o.value === rc.subServiceId)) {
+          this.allSubServices = [{ label: rc.subService.name, value: rc.subServiceId }, ...this.allSubServices];
+        }
+        // Seed chargeTypeOptions for the includingChargeType multi-select labels.
+        if (Array.isArray(rc.includingChargeType)) {
+          rc.includingChargeType.forEach((item: any) => {
+            if (item.chargeType?.id && item.chargeType?.nameCode && !this.chargeTypeOptions.some((o: any) => o.value === item.chargeType.id)) {
+              this.chargeTypeOptions = [{ label: item.chargeType.nameCode, value: item.chargeType.id }, ...this.chargeTypeOptions];
+            }
+          });
+        }
         const includingChargeTypeIds = Array.isArray(rc.includingChargeType)
           ? rc.includingChargeType.map((item: any) => item.chargeType?.id).filter(Boolean) : [];
         this.ntRateCharts.push(this.fb.group({
@@ -1381,9 +1532,13 @@ export class ContractFormComponent {
         }
       });
   }
-  loadCustomers(id?: string | null) {
-    const filters: any = id ? { id } : {};
-    this.creditControlService.getCustomer({ filters, select: { id: true, nameCode: true }, sortBy: 'nameCode', sortOrder: 'asc' })
+  loadCustomers(id?: string) {
+    const customerId = id || this.selectedContract?.customerId;
+    if (!customerId) {
+      this.customers = [];
+      return;
+    }
+    this.creditControlService.getCustomer({ filters: { id: customerId }, select: { id: true, nameCode: true }, sortBy: 'nameCode', sortOrder: 'asc' })
       .subscribe((res: any) => { this.customers = (res?.data?.data || []).map((item: any) => ({ label: item.nameCode, value: item.id })); });
   }
   loadCityOptions() {
@@ -2364,17 +2519,9 @@ export class ContractFormComponent {
     this.viewClauseDetailsDialogVisible = true;
   }
 
-  getClauseDetailUomLabel(value: string): string {
-    return this.getLabel(this.transitUom, value);
-  }
-
-  getClauseDetailPeriodLabel(value: string): string {
-    return this.getLabel(this.clauseDetailPeriodOptions, value);
-  }
-
-  getClauseDetailImpactLabel(id: string): string {
-    return this.getLabel(this.clauseDetailImpactOptions, id);
-  }
+  getClauseDetailUomLabel(value: string): string { return this._transitUomMap().get(String(value)) ?? String(value); }
+  getClauseDetailPeriodLabel(value: string): string { return this._periodOptsMap().get(String(value)) ?? String(value); }
+  getClauseDetailImpactLabel(id: string): string { return this._impactOptsMap().get(String(id)) ?? String(id); }
 
   onReset(): void {
     this.contractForm.reset(); this.rateChartInputForm.reset(); this.liabilitiesInputForm.reset();
@@ -2393,41 +2540,43 @@ export class ContractFormComponent {
   }
   onCancel(): void { this.router.navigate(['/masterData/creditControl/customer-contract']); }
 
-  getMaterialLabel(id: number): string { return this.getLabel(this.materialTypes, id); }
-  getGeoLabel(id: string): string { return this.getLabel(this.geoTypeOptions, id); }
-  getVehicleLabel(id: number): string { return this.getLabel(this.vehicleTypes, id); }
-  getChargeTypeLabel(id: number): string { return this.getLabel(this.chargeTypeOptions, id); }
-  getIncludingChargeTypeLabel(id: any): string { return this.getLabel(this.chargeTypeOptions, id); }
-  getServiceLabel(id: number): string { return this.getLabel(this.serviceIdOptions, id); }
-  getSubServiceLabel(id: number): string {
-    let item = this.allSubServices.find(m => m.value === id);
-    if (item && (item.label || item.name)) return item.label || item.name;
-    return id ? id.toString() : 'Unknown';
+  getMaterialLabel(id: number): string { return this._materialTypeMap().get(String(id)) ?? String(id); }
+  getGeoLabel(id: string): string { return this._geoTypeMap().get(String(id)) ?? String(id); }
+  getVehicleLabel(id: number): string { return this._vehicleTypeMap().get(String(id)) ?? String(id); }
+  getChargeTypeLabel(id: number): string { return this._chargeTypeMap().get(String(id)) ?? ''; }
+  getIncludingChargeTypeLabel(ids: any): string {
+    if (!ids) return '';
+    if (Array.isArray(ids)) {
+      if (ids.length === 0) return '';
+      const map = this._chargeTypeMap();
+      return ids.map(id => map.get(String(id)) ?? String(id)).join(', ');
+    }
+    return this._chargeTypeMap().get(String(ids)) ?? '';
   }
-  getMaterialTypeLabel(id: number): string { return this.getLabel(this.materialTypes, id); }
-  getVehicleTypeLabel(id: number): string { return this.getLabel(this.vehicleTypes, id); }
-  getGeoTypeLabel(id: string): string { return this.getLabel(this.geoTypeOptions, id); }
+  getServiceLabel(id: number): string { return this._serviceIdMap().get(String(id)) ?? String(id); }
+  getSubServiceLabel(id: number): string {
+    return this._allSubServMap().get(String(id)) ?? (id ? String(id) : 'Unknown');
+  }
+  getMaterialTypeLabel(id: number): string { return this._materialTypeMap().get(String(id)) ?? String(id); }
+  getVehicleTypeLabel(id: number): string { return this._vehicleTypeMap().get(String(id)) ?? String(id); }
+  getGeoTypeLabel(id: string): string { return this._geoTypeMap().get(String(id)) ?? String(id); }
   getFromGeoNameLabel(val: string): string { return this.getLabel(this.fromGeoNameOptions, val); }
   getGeoNameLabel(val: string): string { return this.getLabel(this.allGeoNames, val); }
   getToGeoNameLabel(val: string): string { return this.getLabel(this.toGeoNameOptions, val); }
   getMainClauseLabel(id: any): string {
     if (!id) return '';
-    const found = this.mainClauseCodeOptions.find((o: any) => o.value === id);
-    if (found) return found.label || found.name || '';
-    return this.slaServiceLevelCache[String(id)] || (id?.toString() || '');
+    return this._mainClauseMap().get(String(id)) || this.slaServiceLevelCache[String(id)] || String(id);
   }
   getSubClauseLabel(id: any): string {
     if (!id) return '';
-    const found = this.subClauseCodeOptions.find((o: any) => o.value === id);
-    if (found) return found.label || found.name || '';
-    return this.slaKpiCache[String(id)] || (id?.toString() || '');
+    return this._subClauseMap().get(String(id)) || this.slaKpiCache[String(id)] || String(id);
   }
-  getSlaCategoryLabel(id: any): string { return this.getLabel(this.typeOptions, id); }
+  getSlaCategoryLabel(id: any): string { return this._typeOptsMap().get(String(id)) ?? ''; }
   getSlaChargeTypeLabel(value: string): string { return this.getLabel(this.chargeTypeOption, value); }
   getSlaChargeBasisLabel(value: string): string { return this.getLabel(this.chargeBasisOption, value); }
   toggleTabularVisibility(fieldName: string): void { this.tabularVisibility[fieldName] = !this.tabularVisibility[fieldName]; }
-  getZoneTypeLabel(id: string): string { return this.getLabel(this.zoneTypeOptions, id); }
-  getExceptionGeoTypeLabel(id: string): string { return this.getLabel(this.geoTypeOptions, id); }
+  getZoneTypeLabel(id: string): string { return this._zoneTypeMap().get(String(id)) ?? String(id); }
+  getExceptionGeoTypeLabel(id: string): string { return this._geoTypeMap().get(String(id)) ?? String(id); }
   getExceptionAreaNameLabel(ids: any): string {
     const values = Array.isArray(ids) ? ids : (ids ? [ids] : []);
     if (values.length === 0) return '�';
@@ -2437,11 +2586,9 @@ export class ContractFormComponent {
     }).join(', ');
   }
   getFuelCityLabel(ids: any[]): string {
-    if (!ids || !Array.isArray(ids) || ids.length === 0) return '�';
-    return ids.map(id => {
-      const found = this.dieselCityOptions.find(opt => opt.value === id);
-      return found ? found.label : id;
-    }).join(', ');
+    if (!ids || !Array.isArray(ids) || ids.length === 0) return '–';
+    const map = this._dieselCityMap();
+    return ids.map(id => map.get(String(id)) ?? String(id)).join(', ');
   }
 
   private getOptionLabelText(option: any): string {

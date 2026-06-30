@@ -392,76 +392,27 @@
                             </div>
                         </div>
 
-                        <!-- Transport rate chart table -->
+                        <!-- Transport rate chart table — generic sortable+filter component -->
+                        <ng-template #transportActions let-row let-origIdx="origIdx">
+                            <div class="action-btn-group">
+                                <button *ngIf="!isReadOnly" pButton type="button"
+                                    class="action-btn action-btn-blue" (click)="editRateChart(origIdx)">
+                                    <i class="pi pi-pencil"></i>
+                                </button>
+                                <button *ngIf="!isReadOnly" pButton type="button"
+                                    class="action-btn action-btn-red" (click)="deleteRateChart(origIdx)">
+                                    <i class="pi pi-trash"></i>
+                                </button>
+                            </div>
+                        </ng-template>
                         <div class="tabular-table-container mt-4">
-                            <p-table [value]="rateCharts.controls">
-                                <ng-template pTemplate="header">
-                                    <tr>
-                                        <th>{{ t('label.service', 'Service') }}</th>
-                                        <th>{{ t('label.subService', 'Sub Service') }}</th>
-                                        <th>{{ t('label.materialType', 'Material Type') }}</th>
-                                        <th>{{ t('label.vehicleType', 'Vehicle Type') }}</th>
-                                        <th>{{ t('label.geoType', 'Geo Type') }}</th>
-                                        <th>{{ t('label.fromGeoName', 'From Geo Name') }}</th>
-                                        <!-- <th>{{ t('label.fromDeliveryZone', 'From Delivery Zone') }}</th> -->
-                                        <th>{{ t('label.toGeoName', 'To Geo Name') }}</th>
-                                        <!-- <th>{{ t('label.toDeliveryZone', 'To Delivery Zone') }}</th> -->
-                                        <th>{{ t('label.kms', 'Kms') }}</th>
-                                        <th>{{ t('label.transitUom', 'Transit Uom') }}</th>
-                                        <th>{{ t('label.transitTime', 'Transit Time') }}</th>
-                                        <th>{{ t('label.startDate', 'Start Date') }}</th>
-                                        <th>{{ t('label.endDate', 'End Date') }}</th>
-                                        <th>{{ t('label.rateBasis', 'Rate Basis') }}</th>
-                                        <th>{{ t('label.rateBasisUom', 'Rate Basis UOM') }}</th>
-                                        <th *ngIf="false">{{ t('label.chargeType', 'Charge Type') }}</th>
-                                        <th>{{ t('label.rate', 'Rate') }}</th>
-                                        <th>{{ t('label.baseValue', 'Base Value') }}</th>
-                                        <th>{{ t('label.incrementRate', 'Increment Rate') }}</th>
-                                        <th *ngIf="false">{{ t('label.incrementBase', 'Increment Base') }}</th>
-                                        <th>{{ t('label.includingChargeType', 'Including Charge Type') }}</th>
-                                        <th>{{ t('label.actions', 'Actions') }}</th>
-                                    </tr>
-                                </ng-template>
-                                <ng-template pTemplate="body" let-rate let-i="rowIndex">
-                                    <tr>
-                                        <td>{{ getServiceLabel(rate.value.serviceId) }}</td>
-                                        <td>{{ getSubServiceLabel(rate.value.subServiceId) }}</td>
-                                        <td>{{ getMaterialTypeLabel(rate.value.materialTypeId) }}</td>
-                                        <td>{{ getVehicleTypeLabel(rate.value.vehicleTypeId) }}</td>
-                                        <td>{{ getGeoTypeLabel(rate.value.geoType) }}</td>
-                                        <td>{{ getFromGeoNameLabel(rate.value.fromGeoName) }}</td>
-                                        <!-- <td>{{ rate.value.fromDeliveryZone }}</td> -->
-                                        <td>{{ getToGeoNameLabel(rate.value.toGeoName) }}</td>
-                                        <!-- <td>{{ rate.value.toDeliveryZone }}</td> -->
-                                        <td>{{ rate.value.km }}</td>
-                                        <td>{{ getOptionLabel(rate.value.transitUom, transitUom) }}</td>
-                                        <td>{{ rate.value.transitTime }}</td>
-                                        <td>{{ formatDisplayDate(rate.value.startDate) }}</td>
-                                        <td>{{ formatDisplayDate(rate.value.endDate) }}</td>
-                                        <td>{{ getOptionLabel(rate.value.rateBasisCode, rateBasisCodeOptions) }}</td>
-                                        <td>{{ getOptionLabel(rate.value.rateBasisUom, rateBasisUomOptions) }}</td>
-                                        <td *ngIf="false">{{ getChargeTypeLabel(rate.value.chargeTypeId) }}</td>
-                                        <td>{{ rate.value.freightRate }}</td>
-                                        <td>{{ rate.value.baseValue }}</td>
-                                        <td>{{ rate.value.incrementRate }}</td>
-                                        <td *ngIf="false">{{ getOptionLabel(rate.value.baseUom, incrementBaseOptions) }}
-                                        </td>
-                                        <td>{{ getIncludingChargeTypeLabel(rate.value.includingChargeType) }}</td>
-                                        <td>
-                                            <div class="action-btn-group">
-                                                <button *ngIf="!isReadOnly" pButton type="button"
-                                                    class="action-btn action-btn-blue" (click)="editRateChart(i)">
-                                                    <i class="pi pi-pencil"></i>
-                                                </button>
-                                                <button *ngIf="!isReadOnly" pButton type="button"
-                                                    class="action-btn action-btn-red" (click)="deleteRateChart(i)">
-                                                    <i class="pi pi-trash"></i>
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                </ng-template>
-                            </p-table>
+                            <app-sortable-filter-table
+                                [data]="rateChartsData"
+                                [columns]="transportColumns"
+                                [actionTemplate]="transportActions"
+                                [actionHeader]="t('label.actions', 'Actions')"
+                                [emptyMessage]="t('label.noDataFound', 'No rate charts added yet')">
+                            </app-sortable-filter-table>
                         </div>
                     </div>
                 </p-tabPanel>
@@ -658,64 +609,27 @@
                             </div>
                         </div>
 
-                        <!-- NT rate chart table -->
+                        <!-- NT rate chart table — generic sortable+filter component -->
+                        <ng-template #ntActions let-row let-origIdx="origIdx">
+                            <div class="action-btn-group">
+                                <button *ngIf="!isReadOnly" pButton type="button"
+                                    class="action-btn action-btn-blue" (click)="editNtRateChart(origIdx)">
+                                    <i class="pi pi-pencil"></i>
+                                </button>
+                                <button *ngIf="!isReadOnly" pButton type="button"
+                                    class="action-btn action-btn-red" (click)="deleteNtRateChart(origIdx)">
+                                    <i class="pi pi-trash"></i>
+                                </button>
+                            </div>
+                        </ng-template>
                         <div class="tabular-table-container mt-4">
-                            <p-table [value]="ntRateCharts.controls">
-                                <ng-template pTemplate="header">
-                                    <tr>
-                                        <th>{{ t('label.service', 'Service') }}</th>
-                                        <th>{{ t('label.subService', 'Sub Service') }}</th>
-                                        <th>{{ t('label.materialType', 'Material Type') }}</th>
-                                        <th>{{ t('label.geoType', 'Geo Type') }}</th>
-                                        <th>{{ t('label.geoName', 'Geo Name') }}</th>
-                                        <!-- <th>{{ t('label.deliveryZone', 'Delivery Zone') }}</th> -->
-                                        <th>{{ t('label.startDate', 'Start Date') }}</th>
-                                        <th>{{ t('label.endDate', 'End Date') }}</th>
-                                        <th>{{ t('label.rateBasis', 'Rate Basis') }}</th>
-                                        <th>{{ t('label.rateBasisUom', 'Rate Basis UOM') }}</th>
-                                        <th *ngIf="false">{{ t('label.chargeType', 'Charge Type') }}</th>
-                                        <th>{{ t('label.rate', 'Rate') }}</th>
-                                        <th>{{ t('label.baseValue', 'Base Value') }}</th>
-                                        <th>{{ t('label.incrementRate', 'Increment Rate') }}</th>
-                                        <th *ngIf="false">{{ t('label.incrementBase', 'Increment Base') }}</th>
-                                        <th>{{ t('label.includingChargeType', 'Including Charge Type') }}</th>
-                                        <th>{{ t('label.actions', 'Actions') }}</th>
-                                    </tr>
-                                </ng-template>
-                                <ng-template pTemplate="body" let-rate let-i="rowIndex">
-                                    <tr>
-                                        <td>{{ getServiceLabel(rate.value.serviceId) }}</td>
-                                        <td>{{ getSubServiceLabel(rate.value.subServiceId) }}</td>
-                                        <td>{{ getMaterialTypeLabel(rate.value.materialTypeId) }}</td>
-                                        <td>{{ getGeoTypeLabel(rate.value.geoType) }}</td>
-                                        <td>{{ getGeoNameLabel(rate.value.GeoName) }}</td>
-                                        <!-- <td>{{ rate.value.deliveryZone }}</td> -->
-                                        <td>{{ formatDisplayDate(rate.value.startDate) }}</td>
-                                        <td>{{ formatDisplayDate(rate.value.endDate) }}</td>
-                                        <td>{{ getOptionLabel(rate.value.rateBasisCode, rateBasisCodeOptions)}}</td>
-                                        <td>{{ getOptionLabel(rate.value.rateBasisUom, rateBasisUomOptions)}}</td>
-                                        <td *ngIf="false">{{ getChargeTypeLabel(rate.value.chargeTypeId) }}</td>
-                                        <td>{{ rate.value.freightRate }}</td>
-                                        <td>{{ rate.value.baseValue }}</td>
-                                        <td>{{ rate.value.incrementRate }}</td>
-                                        <td *ngIf="false">{{ getOptionLabel(rate.value.baseUom, incrementBaseOptions) }}
-                                        </td>
-                                        <td>{{ getIncludingChargeTypeLabel(rate.value.includingChargeType) }}</td>
-                                        <td>
-                                            <div class="action-btn-group">
-                                                <button *ngIf="!isReadOnly" pButton type="button"
-                                                    class="action-btn action-btn-blue" (click)="editNtRateChart(i)">
-                                                    <i class="pi pi-pencil"></i>
-                                                </button>
-                                                <button *ngIf="!isReadOnly" pButton type="button"
-                                                    class="action-btn action-btn-red" (click)="deleteNtRateChart(i)">
-                                                    <i class="pi pi-trash"></i>
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                </ng-template>
-                            </p-table>
+                            <app-sortable-filter-table
+                                [data]="ntRateChartsData"
+                                [columns]="ntColumns"
+                                [actionTemplate]="ntActions"
+                                [actionHeader]="t('label.actions', 'Actions')"
+                                [emptyMessage]="t('label.noDataFound', 'No rate charts added yet')">
+                            </app-sortable-filter-table>
                         </div>
                     </div>
                 </p-tabPanel>
