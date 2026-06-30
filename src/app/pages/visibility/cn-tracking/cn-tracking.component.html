@@ -32,7 +32,7 @@
 
             <div class="search-wrap">
                 <i class="pi pi-search"></i>
-                <input pInputText [(ngModel)]="gcNumber" (input)="onGcInput()" (keyup.enter)="onGcSearch()" [ngModelOptions]="{ standalone: true }" [placeholder]="t('placeholder.enterGcNumber', 'Enter GC Number')" class="search-input" />
+                <input pInputText [(ngModel)]="gcNumber" (input)="onGcInput()" (keyup.enter)="onGcSearch()" [ngModelOptions]="{ standalone: true }" [placeholder]="t('placeholder.enterCnNumber', 'Enter CN Number')" class="search-input" />
                 <button pButton type="button" class="p-button-primary search-btn" (click)="onGcSearch()" [disabled]="!gcNumber || loading">
                     <span *ngIf="!loading">{{ t('buttons.search', 'Search') }}</span>
                     <span *ngIf="loading" class="spinner"></span>

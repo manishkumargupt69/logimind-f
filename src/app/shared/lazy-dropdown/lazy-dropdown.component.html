@@ -29,6 +29,7 @@
         type="text"
         [(ngModel)]="searchText"
         (input)="onSearch($event)"
+        (paste)="onPaste($event)"
         placeholder="Search..."
         class="lazy-dropdown-search-input"
         (click)="$event.stopPropagation()">
