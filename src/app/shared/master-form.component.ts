@@ -688,6 +688,7 @@ export class MasterFormComponent implements OnInit {
           vendor: { select: { id: true, nameCode: true } },
           company: { select: { id: true, nameCode: true } },
           documents: true,
+          tyres: true,
           gpsDevices: {
             include: {
               vendor: { select: { nameCode: true } }
