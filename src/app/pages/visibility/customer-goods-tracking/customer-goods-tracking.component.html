@@ -15,7 +15,7 @@
                 [(ngModel)]="gcNumber"
                 (input)="onGcInput()"
                 (keyup.enter)="onGcSearch()"
-                [placeholder]="t('placeholder.enterGcNumber', 'Enter GC Number')"
+                [placeholder]="t('placeholder.enterCnNumber', 'Enter CN Number')"
                 [ngModelOptions]="{ standalone: true }"
                 class="search-input"
             />
@@ -33,7 +33,7 @@
                 <i class="pi pi-tag"></i>
             </div>
             <div class="card-content">
-                <span class="card-label">{{ t('label.gcNumber', 'GC Number') }}</span>
+                <span class="card-label">{{ t('label.cnNumber', 'CN Number') }}</span>
                 <span class="card-value">{{ trackingTimeline[0]?.cnNumber }}</span>
             </div>
         </div>
@@ -167,7 +167,7 @@
                         <div class="detail-row">
                             <i class="pi pi-tag"></i>
                             <div>
-                                <span class="detail-label">{{ t('label.gcNumber', 'CN:') }}</span>
+                                <span class="detail-label">{{ t('label.cnNumber', 'CN:') }}</span>
                                 <span class="detail-value">{{ track.cnNumber }}</span>
                             </div>
                         </div>
