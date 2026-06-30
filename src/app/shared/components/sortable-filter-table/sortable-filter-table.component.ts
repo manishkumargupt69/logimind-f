@@ -13,7 +13,7 @@ import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { Popover, PopoverModule } from 'primeng/popover';
 
-/** Column definition â€” pass an array to [columns]. */
+/** Column definition — pass an array to [columns]. */
 export interface SortableFilterColumn {
   key: string;
   header: string;
@@ -23,6 +23,11 @@ export interface SortableFilterColumn {
   filterable?: boolean;
   minWidth?: string;
   align?: 'left' | 'center' | 'right';
+  /**
+   * Controls cell text-wrapping. Defaults to true (wrap at word boundaries
+   * and commas). Set false to keep the cell on one line (nowrap).
+   */
+  wrap?: boolean;
 }
 
 interface SortLevel { key: string; dir: 'asc' | 'desc'; }

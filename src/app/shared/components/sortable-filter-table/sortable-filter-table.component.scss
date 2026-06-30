@@ -72,7 +72,10 @@
     border: 1px solid #e5e7eb;
     color: #374151;
     vertical-align: middle;
-    white-space: nowrap;
+    /* Default: wrap at word boundaries and after commas; never break mid-letter. */
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: break-word;
     font-size: 0.8rem;
   }
 
@@ -132,6 +135,8 @@
 .sft-th--center, .sft-td--center { text-align: center; }
 .sft-th--right,  .sft-td--right  { text-align: right; }
 .sft-th--action, .sft-td--action { text-align: center; white-space: nowrap; }
+/* Opt-out: explicit nowrap on a per-column basis via wrap: false */
+.sft-td--nowrap { white-space: nowrap !important; word-break: normal !important; overflow-wrap: normal !important; }
 
 /* ── Empty state ───────────────────────────────────────────────────────────── */
 .sft-empty {
