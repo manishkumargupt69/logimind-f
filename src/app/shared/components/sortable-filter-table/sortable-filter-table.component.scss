@@ -1,0 +1,183 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.sft-container {
+  width: 100%;
+}
+
+/* ── Toolbar (icon-only buttons, right-aligned above table) ────────────────── */
+.sft-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.15rem;
+  margin-bottom: 0.25rem;
+}
+
+:host ::ng-deep .sft-tool-btn.p-button {
+  color: #334155;
+  min-width: unset;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+
+  &:enabled:hover { color: #0f172a; background: rgba(0,0,0,0.06); }
+
+  .p-button-icon {
+    font-size: 0.75rem;
+  }
+}
+
+/* ── Scroll container ────────────────────────────────────────────────────── */
+.sft-scroll {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: auto;
+  /* max-height bound via [style.max-height] in template */
+}
+
+/* ── Table ─────────────────────────────────────────────────────────────────── */
+.sft-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+  background: #fff;
+
+  thead tr {
+    background: #f3f4f6;
+  }
+
+  /* Sticky header — stays fixed while body rows scroll underneath */
+  thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #f3f4f6; /* must be opaque so scrolling rows don't bleed through */
+    box-shadow: 0 1px 0 #e5e7eb; /* keeps the bottom border visible when stuck */
+  }
+
+  th {
+    padding: 0.35rem 0.45rem;
+    border: 1px solid #e5e7eb;
+    font-weight: 600;
+    color: #374151;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 0.3rem 0.45rem;
+    border: 1px solid #e5e7eb;
+    color: #374151;
+    vertical-align: middle;
+    white-space: nowrap;
+    font-size: 0.8rem;
+  }
+
+  tbody tr:nth-child(even) { background: #f9fafb; }
+  tbody tr:hover            { background: #eff6ff; }
+}
+
+/* ── Column header inner row ───────────────────────────────────────────────── */
+.sft-th-inner {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+.sft-th-label {
+  flex: 0 1 auto;
+  white-space: nowrap;
+  min-width: 0;
+  user-select: none;
+
+  &.sft-th-label--sortable { cursor: pointer; }
+}
+
+/* ── Icon buttons (sort + filter) — match AG Grid custom header style ─────── */
+.sft-icon-btn {
+  position: relative;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0 1px;
+  line-height: 1;
+  border-radius: 3px;
+  transition: background 0.12s;
+
+  i {
+    font-size: 0.72rem;
+    color: var(--topbar-item-text-color, #334155);
+    pointer-events: none;
+  }
+
+  &:hover {
+    background: rgba(0, 0, 0, 0.06);
+  }
+}
+
+/* Sort icon states — same color regardless of sort direction */
+.sft-icon--neutral,
+.sft-icon--active { color: var(--topbar-item-text-color, #334155) !important; }
+
+/* ── Alignment ─────────────────────────────────────────────────────────────── */
+.sft-th--center, .sft-td--center { text-align: center; }
+.sft-th--right,  .sft-td--right  { text-align: right; }
+.sft-th--action, .sft-td--action { text-align: center; white-space: nowrap; }
+
+/* ── Empty state ───────────────────────────────────────────────────────────── */
+.sft-empty {
+  text-align: center;
+  padding: 1.25rem;
+  color: #9ca3af;
+  font-style: italic;
+  font-size: 0.8rem;
+}
+
+/* ── Filter popup (global, appended to body) ────────────────────────────────── */
+:global(.sft-filter-popover .p-popover-content) {
+  padding: 0 !important;
+}
+
+.sft-popup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.6rem 0.75rem 0.5rem;
+  min-width: 200px;
+
+  &__title {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #374151;
+    border-bottom: 1px solid #e5e7eb;
+    padding-bottom: 0.35rem;
+    margin-bottom: 0.1rem;
+  }
+
+  &__title-icon {
+    font-size: 0.7rem;
+    color: var(--topbar-item-text-color, #334155);
+  }
+
+  &__clear-btn {
+    align-self: flex-start;
+  }
+}
+
+.sft-popup-input {
+  width: 100%;
+  font-size: 0.82rem;
+  height: 2rem;
+}
