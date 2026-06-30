@@ -283,6 +283,18 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
     this.searchSubject.next(this.searchText);
   }
 
+  onPaste(event: ClipboardEvent): void {
+    // (input) fires after paste in modern browsers, but schedule a read after
+    // the browser finishes inserting the pasted text to be safe.
+    setTimeout(() => {
+      const value = (event.target as HTMLInputElement).value;
+      if (value !== this.searchText) {
+        this.searchText = value;
+        this.searchSubject.next(this.searchText);
+      }
+    }, 0);
+  }
+
   resetAndLoad(searchTerm: string = ''): void {
     this.requestVersion += 1;
     this.isLoading = false;
@@ -296,6 +308,7 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
     if (this.isLoading || !this.hasMore || !this.endpoint) return;
 
     this.isLoading = true;
+    this.cdr.markForCheck();
     const activeRequestVersion = this.requestVersion;
     const searchFilter = searchTerm ? this.buildContainsFilter(this.labelField, searchTerm) : {};
     const filters = this.deepMerge(this.payload?.filters || {}, searchFilter);
@@ -323,20 +336,19 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
         this.hasMore = this.options.length < this.totalRecords;
         this.page++;
         this.isLoading = false;
-        this.cdr.markForCheck(); // This only runs synchronously BEFORE the network call returns!
         if (this.value) {
           this.setSelectedFromValue();
         }
+        this.cdr.detectChanges();
       },
       error: () => {
         if (activeRequestVersion !== this.requestVersion) {
           return;
         }
         this.isLoading = false;
-        this.cdr.markForCheck(); // This only runs synchronously BEFORE the network call returns!
+        this.cdr.detectChanges();
       }
     });
-    this.cdr.markForCheck();
   }
 
   onScroll(event: any): void {
