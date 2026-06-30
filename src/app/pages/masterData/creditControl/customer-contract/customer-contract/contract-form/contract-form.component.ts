@@ -1,5 +1,6 @@
 import { TranslationService } from '@/core/i18n/translation.service';
 import { Component, inject, OnInit, ChangeDetectorRef, Input } from '@angular/core';
+import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
 import { FormBuilder, FormGroup, Validators, FormArray, AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
@@ -113,7 +114,8 @@ interface NtValidationResult {
     TableModule,
     DialogModule,
     primeNgModules,
-    TabViewModule],
+    TabViewModule,
+    SortableFilterTableComponent],
   templateUrl: './contract-form.component.html',
   styleUrls: ['./contract-form.component.scss']
 })
@@ -121,8 +123,59 @@ interface NtValidationResult {
 export class ContractFormComponent {
   readonly translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
-  contractId: string | null = null;
+
+  // ── Generic sortable+filterable table column definitions ────────────────
+  /** Column definitions for the Transport Rate Chart table. */
+  readonly transportColumns: SortableFilterColumn[] = [
+    { key: 'serviceId',          header: this.t('label.service', 'Service'),                getValue: (row) => this.getServiceLabel(row.serviceId) },
+    { key: 'subServiceId',       header: this.t('label.subService', 'Sub Service'),          getValue: (row) => this.getSubServiceLabel(row.subServiceId) },
+    { key: 'materialTypeId',     header: this.t('label.materialType', 'Material Type'),      getValue: (row) => this.getMaterialTypeLabel(row.materialTypeId) },
+    { key: 'vehicleTypeId',      header: this.t('label.vehicleType', 'Vehicle Type'),        getValue: (row) => this.getVehicleTypeLabel(row.vehicleTypeId) },
+    { key: 'geoType',            header: this.t('label.geoType', 'Geo Type'),                getValue: (row) => this.getGeoTypeLabel(row.geoType) },
+    { key: 'fromGeoName',        header: this.t('label.fromGeoName', 'From Geo Name'),       getValue: (row) => this.getFromGeoNameLabel(row.fromGeoName), minWidth: '10rem' },
+    { key: 'toGeoName',          header: this.t('label.toGeoName', 'To Geo Name'),           getValue: (row) => this.getToGeoNameLabel(row.toGeoName),     minWidth: '10rem' },
+    { key: 'km',                 header: this.t('label.kms', 'KMs'),                         align: 'right' },
+    { key: 'transitUom',         header: this.t('label.transitUom', 'Transit UOM'),          getValue: (row) => this.getOptionLabel(row.transitUom, this.transitUom) },
+    { key: 'transitTime',        header: this.t('label.transitTime', 'Transit Time'),        align: 'right' },
+    { key: 'startDate',          header: this.t('label.startDate', 'Start Date'),            getValue: (row) => this.formatDisplayDate(row.startDate) },
+    { key: 'endDate',            header: this.t('label.endDate', 'End Date'),                getValue: (row) => this.formatDisplayDate(row.endDate) },
+    { key: 'rateBasisCode',      header: this.t('label.rateBasis', 'Rate Basis'),            getValue: (row) => this.getOptionLabel(row.rateBasisCode, this.rateBasisCodeOptions) },
+    { key: 'rateBasisUom',       header: this.t('label.rateBasisUom', 'Rate Basis UOM'),     getValue: (row) => this.getOptionLabel(row.rateBasisUom, this.rateBasisUomOptions) },
+    { key: 'freightRate',        header: this.t('label.rate', 'Rate'),                       align: 'right' },
+    { key: 'baseValue',          header: this.t('label.baseValue', 'Base Value'),            align: 'right' },
+    { key: 'incrementRate',      header: this.t('label.incrementRate', 'Increment Rate'),    align: 'right' },
+    { key: 'includingChargeType', header: this.t('label.includingChargeType', 'Including Charge Type'), getValue: (row) => this.getIncludingChargeTypeLabel(row.includingChargeType), minWidth: '12rem' },
+  ];
+
+  /** Column definitions for the Non-Transport Rate Chart table. */
+  readonly ntColumns: SortableFilterColumn[] = [
+    { key: 'serviceId',          header: this.t('label.service', 'Service'),                getValue: (row) => this.getServiceLabel(row.serviceId) },
+    { key: 'subServiceId',       header: this.t('label.subService', 'Sub Service'),          getValue: (row) => this.getSubServiceLabel(row.subServiceId) },
+    { key: 'materialTypeId',     header: this.t('label.materialType', 'Material Type'),      getValue: (row) => this.getMaterialTypeLabel(row.materialTypeId) },
+    { key: 'geoType',            header: this.t('label.geoType', 'Geo Type'),                getValue: (row) => this.getGeoTypeLabel(row.geoType) },
+    { key: 'GeoName',            header: this.t('label.geoName', 'Geo Name'),               getValue: (row) => this.getGeoNameLabel(row.GeoName),          minWidth: '10rem' },
+    { key: 'startDate',          header: this.t('label.startDate', 'Start Date'),            getValue: (row) => this.formatDisplayDate(row.startDate) },
+    { key: 'endDate',            header: this.t('label.endDate', 'End Date'),                getValue: (row) => this.formatDisplayDate(row.endDate) },
+    { key: 'rateBasisCode',      header: this.t('label.rateBasis', 'Rate Basis'),            getValue: (row) => this.getOptionLabel(row.rateBasisCode, this.rateBasisCodeOptions) },
+    { key: 'rateBasisUom',       header: this.t('label.rateBasisUom', 'Rate Basis UOM'),     getValue: (row) => this.getOptionLabel(row.rateBasisUom, this.rateBasisUomOptions) },
+    { key: 'freightRate',        header: this.t('label.rate', 'Rate'),                       align: 'right' },
+    { key: 'baseValue',          header: this.t('label.baseValue', 'Base Value'),            align: 'right' },
+    { key: 'incrementRate',      header: this.t('label.incrementRate', 'Increment Rate'),    align: 'right' },
+    { key: 'includingChargeType', header: this.t('label.includingChargeType', 'Including Charge Type'), getValue: (row) => this.getIncludingChargeTypeLabel(row.includingChargeType), minWidth: '12rem' },
+  ];
+
+  // ── Table data views (row values + _idx for action buttons) ─────────────
+  /** Flat row objects for the transport rate chart table. Each row includes _idx = original FormArray index. */
+  get rateChartsData(): any[] {
+    return (this.rateCharts?.controls ?? []).map((c, i) => ({ ...c.value, _idx: i }));
+  }
+  /** Flat row objects for the non-transport rate chart table. */
+  get ntRateChartsData(): any[] {
+    return (this.ntRateCharts?.controls ?? []).map((c, i) => ({ ...c.value, _idx: i }));
+  }
+
   isSubmitted: boolean = false;
+  contractId: string | null = null;
   mainClauseCodeOptions: any[] = [];
   subClauseCodeOptions: any[] = [];
   private slaServiceLevelCache: Record<string, string> = {};

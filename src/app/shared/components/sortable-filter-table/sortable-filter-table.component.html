@@ -1,0 +1,125 @@
+<div class="sft-container">
+
+  <!-- ── Toolbar: clear all filters / sorts (icon-only, top-right) ──────────── -->
+  <div class="sft-toolbar" *ngIf="hasActiveFilters || hasActiveSort">
+    <button *ngIf="hasActiveFilters"
+      type="button" pButton
+      icon="pi pi-filter-slash"
+      class="p-button-text p-button-sm sft-tool-btn"
+      [pTooltip]="t('tooltips.clearAllFilters', 'Clear all column filters')"
+      tooltipPosition="top"
+      (click)="clearAllFilters()">
+    </button>
+    <button *ngIf="hasActiveSort"
+      type="button" pButton
+      icon="pi pi-sort-alt"
+      class="p-button-text p-button-sm sft-tool-btn"
+      [pTooltip]="t('tooltips.clearAllSorts', 'Clear all sort levels')"
+      tooltipPosition="top"
+      (click)="clearAllSorts()">
+    </button>
+  </div>
+
+  <!-- ── Scrollable table (sticky header; all data rendered; scroll for overflow) ── -->
+  <div class="sft-scroll" #scrollContainer>
+    <table class="sft-table">
+
+      <thead>
+        <tr>
+          <th *ngFor="let col of columns"
+              [style.min-width]="col.minWidth"
+              [class.sft-th--center]="col.align === 'center'"
+              [class.sft-th--right]="col.align === 'right'">
+
+            <!-- Label + sort icon + filter icon — all in one flex row -->
+            <div class="sft-th-inner">
+
+              <!-- Header label (click = sort, same as AG Grid custom header) -->
+              <span class="sft-th-label"
+                [title]="col.header"
+                [class.sft-th-label--sortable]="col.sortable !== false"
+                (click)="col.sortable !== false ? toggleSort(col.key, $event) : null">
+                {{ col.header }}
+              </span>
+
+              <!-- Sort icon -->
+              <button *ngIf="col.sortable !== false"
+                class="sft-icon-btn"
+                type="button"
+                [pTooltip]="getSortTooltip(col)"
+                tooltipPosition="top"
+                (click)="toggleSort(col.key, $event)">
+                <i [ngClass]="getSortIconClass(col.key)"></i>
+              </button>
+
+              <!-- Filter icon button (matches AG Grid custom header filter icon) -->
+              <button *ngIf="col.filterable !== false"
+                class="sft-icon-btn"
+                type="button"
+                [class.sft-icon-btn--filtered]="isFiltered(col.key)"
+                [pTooltip]="isFiltered(col.key) ? ('Active filter: ' + getFilterValue(col.key)) : ('Filter ' + col.header)"
+                tooltipPosition="top"
+                (click)="onFilterIconClick(col.key, $event)">
+                <i [ngClass]="isFiltered(col.key) ? 'pi pi-filter' : 'pi pi-filter-slash'"></i>
+              </button>
+
+            </div>
+          </th>
+
+          <!-- Actions column header -->
+          <th *ngIf="actionTemplate" class="sft-th--action">
+            {{ actionHeader || t('label.actions', 'Actions') }}
+          </th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <!-- All data rows (filter/sort run on full dataset via processedData) -->
+        <tr *ngFor="let pr of processedData; trackBy: trackByOrigIdx">
+          <td *ngFor="let col of columns; let ci = index"
+              [class.sft-td--center]="col.align === 'center'"
+              [class.sft-td--right]="col.align === 'right'">
+            {{ pr.displayValues[ci] }}
+          </td>
+          <td *ngIf="actionTemplate" class="sft-td--action">
+            <ng-container
+              *ngTemplateOutlet="actionTemplate; context: { $implicit: pr.row, origIdx: pr.originalIndex }">
+            </ng-container>
+          </td>
+        </tr>
+
+        <!-- Empty state -->
+        <tr *ngIf="!processedData.length">
+          <td [attr.colspan]="getEmptyColspan()" class="sft-empty">
+            {{ emptyMessage || t('label.noDataFound', 'No data found') }}
+          </td>
+        </tr>
+      </tbody>
+
+    </table>
+  </div>
+
+  <p-popover #filterPopover appendTo="body" styleClass="sft-filter-popover">
+    <div class="sft-popup">
+      <div class="sft-popup__title">
+        <i class="pi pi-filter sft-popup__title-icon"></i>
+        {{ getActiveColHeader() }}
+      </div>
+      <input type="text"
+        class="sft-popup-input"
+        pInputText
+        [ngModel]="getPendingFilterValue(activeFilterCol)"
+        (ngModelChange)="onFilterTyped(activeFilterCol, $event)"
+        [placeholder]="t('placeholder.typeToFilter', 'Type to filter...')" />
+      <button
+        type="button" pButton
+        icon="pi pi-filter-slash"
+        [label]="t('buttons.clear', 'Clear')"
+        class="p-button-text p-button-sm p-button-danger sft-popup__clear-btn"
+        [disabled]="!getPendingFilterValue(activeFilterCol)"
+        (click)="clearFilter(activeFilterCol)">
+      </button>
+    </div>
+  </p-popover>
+
+</div>
