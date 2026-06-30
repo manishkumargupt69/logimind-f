@@ -332,7 +332,7 @@ export class ContractFormComponent {
     exception: false,
     termsAndCondition: false
   };
-  selectedContract:any = null;
+  selectedContract: any = null;
 
   // --- Excel Upload State -------------------------------------------
   transportExcelDialogVisible: boolean = false;
@@ -625,7 +625,8 @@ export class ContractFormComponent {
     if (this.isEditMode && initialValue?.id) { this.getContractDetails(initialValue.id); }
     if (this.selectedData?.id) {
       this.isReadOnly = true;
-      this.getContractDetails(this.selectedData.contractId);
+      this.isEditMode = true;
+      this.getContractDetails(this.selectedData.contractId || this.selectedData.id);
     }
     this.loadCustomers(this.selectedContract?.customerId || this.selectedData?.customerId || null);
     this.loadVendors(this.selectedContract?.vendorId || this.selectedData?.vendorId || null);
@@ -760,6 +761,14 @@ export class ContractFormComponent {
 
   patchFormWithInitialValue(initialValue: any) {
     if (!initialValue) return;
+    if (initialValue.customerId && initialValue.customer) {
+      const custOption = { label: initialValue.customer.nameCode, value: initialValue.customerId };
+      if (!this.customers.some((o: any) => o.value === initialValue.customerId)) {
+        this.customers = [custOption, ...this.customers];
+      }
+    } else if (initialValue.customerId) {
+      this.loadCustomers(initialValue.customerId);
+    }
     this.contractForm.patchValue({
       contractName: initialValue.contractName || '',
       contractDescription: initialValue.contractDescription || '',
@@ -1488,9 +1497,13 @@ export class ContractFormComponent {
         }
       });
   }
-  loadCustomers(id?: string | null) {
-    const filters: any = id ? { id } : {};
-    this.creditControlService.getCustomer({ filters, select: { id: true, nameCode: true }, sortBy: 'nameCode', sortOrder: 'asc' })
+  loadCustomers(id?: string) {
+    const customerId = id || this.selectedContract?.customerId;
+    if (!customerId) {
+      this.customers = [];
+      return;
+    }
+    this.creditControlService.getCustomer({ filters: { id: customerId }, select: { id: true, nameCode: true }, sortBy: 'nameCode', sortOrder: 'asc' })
       .subscribe((res: any) => { this.customers = (res?.data?.data || []).map((item: any) => ({ label: item.nameCode, value: item.id })); });
   }
   loadCityOptions() {
