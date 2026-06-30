@@ -113,15 +113,6 @@ export class AssignMechanicComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.columnDefs = [
-      { field: 'jobSheet.jobSheetNumber', headerName: this.t('label.jobSheetNumber', 'Job Sheet No.'), sortable: true, filter: true, checkboxSelection: true, headerCheckboxSelection: true },
-      { field: 'jobSheet.vehicleNumber', headerName: this.t('label.vehicleNumber', 'Vehicle No.'), sortable: true, filter: true },
-      { field: 'workItem.itemName', headerName: this.t('label.workItem', 'Work Item'), sortable: true, filter: true },
-      { field: 'lastJobDate', headerName: this.t('label.lastJobDate', 'Last Job Date'), sortable: true, filter: true, isDate: true },
-      { field: 'lastJobKmRun', headerName: this.t('label.lastJobKmRun', 'Last Job KM'), sortable: true, filter: true },
-      { field: 'dueKm', headerName: this.t('label.dueKm', 'Due KM'), sortable: true, filter: true },
-      { field: 'overdueKm', headerName: this.t('label.overdueKm', 'Overdue KM'), sortable: true, filter: true }
-    ];
   }
 
   onWorkItemChange(item: any): void {
@@ -220,9 +211,9 @@ export class AssignMechanicComponent implements OnInit {
           phone: m.phone || '',
           mechanicType: m.mechanicType?.codeValue || 'Own',
           workSubGroupId: this.selectedWorkItemFullData?.workSubGroup?.id || m.skillMatrix?.[0]?.workSubGroupId || null,
-          workSubGroupName: this.selectedWorkItemFullData?.workSubGroup?.itemWorkSubGroup?.codeValue || 
-                            this.selectedWorkItemFullData?.workSubGroup?.description || 
-                            m.skillMatrix?.[0]?.workSubGroup?.itemWorkSubGroup?.codeValue || null,
+          workSubGroupName: this.selectedWorkItemFullData?.workSubGroup?.itemWorkSubGroup?.codeValue ||
+            this.selectedWorkItemFullData?.workSubGroup?.description ||
+            m.skillMatrix?.[0]?.workSubGroup?.itemWorkSubGroup?.codeValue || null,
           workItemId: this.selectedWorkItemId
         });
       });
