@@ -78,7 +78,8 @@
         <tr *ngFor="let pr of processedData; trackBy: trackByOrigIdx">
           <td *ngFor="let col of columns; let ci = index"
               [class.sft-td--center]="col.align === 'center'"
-              [class.sft-td--right]="col.align === 'right'">
+              [class.sft-td--right]="col.align === 'right'"
+              [class.sft-td--nowrap]="col.wrap === false">
             {{ pr.displayValues[ci] }}
           </td>
           <td *ngIf="actionTemplate" class="sft-td--action">
