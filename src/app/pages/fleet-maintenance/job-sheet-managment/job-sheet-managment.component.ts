@@ -8,6 +8,7 @@ import { UtilityService } from '@/layout/service/utility.service';
 import type { ColDef } from 'ag-grid-community';
 import { JobSheetFormService } from './job-sheet-form.service';
 import { forkJoin } from 'rxjs';
+import { JOB_SHEET_MANAGMENT_ENDPOINTS } from '@/apiEndPoint';
 
 @Component({
   selector: 'app-job-sheet-managment',
@@ -23,6 +24,10 @@ export class JobSheetManagmentComponent implements OnInit {
   private jobSheetService = inject(JobSheetFormService);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
+  printConfig = {
+    endPoint: JOB_SHEET_MANAGMENT_ENDPOINTS.GET_DETAIL,
+    print: true
+  }
 
   readonly tableKey = 'JOB-SHEET';
 
