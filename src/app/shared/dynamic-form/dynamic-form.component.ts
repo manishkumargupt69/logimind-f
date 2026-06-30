@@ -428,10 +428,10 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
 
     return isArray
       ? {
-          [parts[0]]: {
-            some: nestedFilter
-          }
+        [parts[0]]: {
+          some: nestedFilter
         }
+      }
       : nestedFilter;
   }
 
@@ -614,10 +614,10 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
             payload.filters[parentFilterKey] = { equals: parentValue };
           }
 
-          if (field?.options?.searchPayloadKey && field?.options?.searchPayloadType){
-            let filter=this.buildNestedFilter(field?.options?.searchPayloadKey, searchTerm, field?.options?.isSearchPayloadkeyArray);
-            payload.filters={...payload.filters,...filter};
-          }else{
+          if (field?.options?.searchPayloadKey && field?.options?.searchPayloadType) {
+            let filter = this.buildNestedFilter(field?.options?.searchPayloadKey, searchTerm, field?.options?.isSearchPayloadkeyArray);
+            payload.filters = { ...payload.filters, ...filter };
+          } else {
             payload.filters[filterKey] = { contains: searchTerm };
           }
 
@@ -634,7 +634,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       }
     }
   }
-  
+
 
   /**
    * Helper: Always return string property name for optionLabel/optionValue for PrimeNG
@@ -994,6 +994,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     }
     setTimeout(() => this.setupShipPointNameAutoFill(), 0);
     this.setupFullNameAutoFill();
+    this.setupTyreItemAutoFill();
     setTimeout(() => this.setupgstDetailTabularFormGSTAutoFill(), 500);
     setTimeout(() => this.setupgstDetailGSTAutoFill(), 500);
     setTimeout(() => {
@@ -1135,6 +1136,9 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       if (this.master === 'ship-point' && this.form) {
         setTimeout(() => this.setupShipPointNameAutoFill(), 0);
       }
+      if (this.master === 'tyre-item' && this.form) {
+        this.setupTyreItemAutoFill();
+      }
     } else if (changes['master'] && this.master) {
       this.initializeVisibilityTracking();
       this.setupFieldSync();
@@ -1157,6 +1161,125 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     // Clean up location-search subjects
     Object.values(this._locationSearchSubjects).forEach(sub => sub?.complete?.());
     this._locationSearchSubjects = {};
+  }
+
+  private setupTyreItemAutoFill() {
+    if (this.master !== 'tyre-item' || !this.form) return;
+
+    const subGroupCtrl = this.form.get('itemSubGroupId');
+    const makeCtrl = this.form.get('makeId');
+    const modelCtrl = this.form.get('modelId');
+    const metalTypeCtrl = this.form.get('metalTypeId');
+    const descriptionCtrl = this.form.get('description');
+
+    const itemCodeCtrl = this.form.get('itemCode');
+    const itemNameCtrl = this.form.get('itemName');
+
+    if (!itemCodeCtrl || !itemNameCtrl) return;
+
+    const getOptionLabel = (fieldName: string, value: any, labelKey: string): string => {
+      if (!value) return '';
+      const options = this.fieldOptions[fieldName] || this.getFieldOptions(fieldName) || [];
+      const field = this.fields.find(f => f.name === fieldName);
+      const optionValueKey = field?.options?.optionValue || 'id';
+      let found = options.find((o: any) => o[optionValueKey] === value || o.id === value || o.value === value);
+      if (found) {
+        return found[labelKey] || found.label || '';
+      }
+      if (this.initialValue) {
+        if (fieldName === 'itemSubGroupId' && this.initialValue.itemSubGroup && this.initialValue.itemSubGroupId === value) {
+          return this.initialValue.itemSubGroup.itemSubGroupName || '';
+        }
+        if (fieldName === 'makeId') {
+          const makeObj = this.initialValue.oem || this.initialValue.make;
+          if (makeObj && this.initialValue.makeId === value) {
+            return makeObj.nameCode || makeObj.name || '';
+          }
+        }
+        if (fieldName === 'modelId') {
+          const modelObj = this.initialValue.productModel || this.initialValue.model;
+          if (modelObj && this.initialValue.modelId === value) {
+            return modelObj.modelName || modelObj.name || '';
+          }
+        }
+        if (fieldName === 'metalTypeId' && this.initialValue.metalType && this.initialValue.metalTypeId === value) {
+          return this.initialValue.metalType.codeValue || '';
+        }
+      }
+      return '';
+    };
+
+    const updateTyreItemFields = () => {
+      const subGroupValue = subGroupCtrl?.value;
+      const makeValue = makeCtrl?.value;
+      const modelValue = modelCtrl?.value;
+      const metalTypeValue = metalTypeCtrl?.value;
+      const descriptionValue = descriptionCtrl?.value ? String(descriptionCtrl.value).trim() : '';
+
+      const subGroupLabel = getOptionLabel('itemSubGroupId', subGroupValue, 'itemSubGroupName');
+      const makeLabel = getOptionLabel('makeId', makeValue, 'nameCode');
+
+      let modelLabel = '';
+      let sizeValue = '';
+      if (modelValue) {
+        const modelOptions = this.fieldOptions['modelId'] || this.getFieldOptions('modelId') || [];
+        const field = this.fields.find(f => f.name === 'modelId');
+        const optionValueKey = field?.options?.optionValue || 'id';
+        const foundModel = modelOptions.find((o: any) => o[optionValueKey] === modelValue || o.id === modelValue || o.value === modelValue);
+        if (foundModel) {
+          modelLabel = foundModel.modelName || foundModel.label || '';
+          sizeValue = foundModel.size || '';
+        } else if (this.initialValue) {
+          const modelObj = this.initialValue.productModel || this.initialValue.model;
+          if (modelObj && this.initialValue.modelId === modelValue) {
+            modelLabel = modelObj.modelName || modelObj.name || '';
+            sizeValue = modelObj.size || '';
+          }
+        }
+      }
+
+      const metalTypeLabel = getOptionLabel('metalTypeId', metalTypeValue, 'codeValue');
+
+      const codeParts = [subGroupLabel, makeLabel, modelLabel, sizeValue, metalTypeLabel]
+        .map(val => String(val || '').trim())
+        .filter(Boolean);
+
+      let itemCode = codeParts.join('-');
+      itemCode = itemCode
+        .toUpperCase()
+        .replace(/[^A-Z0-9-]/g, '-')
+        .replace(/-+/g, '-');
+      itemCode = codeParts.length > 0 ? itemCode.replace(/^-+|-+$/g, '') : '';
+
+      let itemName = itemCode;
+      if (descriptionValue) {
+        itemName = itemCode ? `${itemCode} - ${descriptionValue}` : descriptionValue;
+      }
+
+      if (itemCodeCtrl.value !== itemCode) {
+        itemCodeCtrl.setValue(itemCode, { emitEvent: false });
+      }
+      if (itemNameCtrl.value !== itemName) {
+        itemNameCtrl.setValue(itemName, { emitEvent: false });
+      }
+    };
+
+    const valueChanges$ = [
+      subGroupCtrl?.valueChanges,
+      makeCtrl?.valueChanges,
+      modelCtrl?.valueChanges,
+      metalTypeCtrl?.valueChanges,
+      descriptionCtrl?.valueChanges
+    ].filter(Boolean);
+
+    const sub = merge(...valueChanges$).subscribe(() => {
+      updateTyreItemFields();
+    });
+
+    this.subscriptions.push(sub);
+
+    // Initial update if fields have values
+    updateTyreItemFields();
   }
 
   private setupShipPointNameAutoFill() {
@@ -2479,7 +2602,11 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
         const validators = this.buildValidators(field);
         control.setValidators(validators);
         // Prevent statusId from being enabled in add mode only for master === 'rfq'
-        if (this.master === 'rfq' && field.name === 'statusId' && this.isAddMode || this.master === 'po' && field.name === 'poStatusId' && this.isAddMode) {
+        if (
+          (this.master === 'rfq' && field.name === 'statusId' && this.isAddMode) ||
+          (this.master === 'po' && field.name === 'poStatusId' && this.isAddMode) ||
+          (field.config?.editable === false)
+        ) {
           control.disable({ emitEvent: false });
         }
         else {
