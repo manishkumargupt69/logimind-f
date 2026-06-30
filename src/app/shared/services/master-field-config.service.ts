@@ -13487,22 +13487,6 @@ export class MasterFieldConfigService {
                   optionValue: 'id',
                   parentField: 'accountHeadId',
                 }
-              },
-              {
-                name: 'accountLedger',
-                label: 'label.accountLedger',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'text',
-                  editable: true,
-                  validations: {
-                    required: true,
-                  },
-                  errorMessages: {
-                    required: 'Account ledger is required',
-                  }
-                },
-                placeholder: 'Enter Account Ledger',
               }
             ]
           }
