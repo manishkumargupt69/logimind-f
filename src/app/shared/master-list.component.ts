@@ -1,5 +1,5 @@
 import { CustomDropdownFilterComponent } from './filters/custom-dropdown-filter.component';
-import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges, ChangeDetectorRef, effect } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges, ChangeDetectorRef, effect, inject, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { NavigationDataService } from '@/shared/services/navigation-data.service';
@@ -26,6 +26,7 @@ import { Observable } from 'rxjs';
 import { DialogModule } from 'primeng/dialog';
 import { primeNgModules } from "@/importPrimeNg";
 import { ConfigService } from '@/pages/master/config/config.service';
+import { PrintPreviewService, PrintConfig } from '@/shared/services/print-preview.service';
 ModuleRegistry.registerModules([]);
 
 @Component({
@@ -81,6 +82,12 @@ export class HtmlTooltipComponent {
       [showClearFilters]="true"
       [enableClearFilters]="true"
       [enableEdit]="enableEdit"
+      [showPrint]="printConfig?.print ?? false"
+      [enablePrint]="!!selectedRow"
+      (print)="onPrintClicked()"
+      [showDownload]="printConfig?.download ?? false"
+      [enableDownload]="!!selectedRow"
+      (download)="onDownloadClicked()"
       [showAddRfq]="showAddRfq"
       [enableAddRfq]="enableAddRfq"
       (addRfq)="addRfq.emit()"
@@ -563,7 +570,7 @@ export class HtmlTooltipComponent {
   `]
 
 })
-export class MasterListComponent implements OnInit, OnChanges {
+export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
 
   @Output() addCodeType = new EventEmitter<void>();
   @Output() rejectApproval = new EventEmitter<void>();
@@ -597,6 +604,30 @@ export class MasterListComponent implements OnInit, OnChanges {
       return !!this.selectedRow && !!this.selectedRow?.dispatchDate && !this.selectedRow?.receiveDate;
     }
     return !!this.selectedRow;
+  }
+  
+  @Input() printConfig?: PrintConfig;
+  private printService = inject(PrintPreviewService);
+
+  onPrintClicked() {
+    if (this.printConfig && this.selectedRow) {
+      // check if selectedRow is an array and handle appropriately, typically we assume single select for details
+      const id = Array.isArray(this.selectedRow) ? this.selectedRow[0].id : this.selectedRow.id;
+      const endpoint = `${this.printConfig.endPoint}/${id}`;
+      this.printService.execute({ ...this.printConfig, endPoint: endpoint, print: true, download: false, action: 'print' } as any);
+    }
+  }
+
+  onDownloadClicked() {
+    if (this.printConfig && this.selectedRow) {
+      const id = Array.isArray(this.selectedRow) ? this.selectedRow[0].id : this.selectedRow.id;
+      const endpoint = `${this.printConfig.endPoint}/${id}`;
+      this.printService.execute({ ...this.printConfig, endPoint: endpoint, print: false, download: true, action: 'download' } as any);
+    }
+  }
+  
+  ngOnDestroy() {
+    this.printService.cleanup();
   }
   onRetryClicked() {
     this.retry.emit(this.selectedRow);
@@ -1252,6 +1283,7 @@ export class MasterListComponent implements OnInit, OnChanges {
   }
 
   onRowClicked(event: any) {
+    this.printService.cleanup();
     this.selectedRow = event.data;
     this._enableResponse = !!this.selectedRow;
     this.emitSelectionChange();
@@ -1259,6 +1291,7 @@ export class MasterListComponent implements OnInit, OnChanges {
   }
 
   onSelectionChanged(event: any) {
+    this.printService.cleanup();
     const api = event.api || event;
     const selectedRows = api.getSelectedRows();
     if (selectedRows && selectedRows.length > 1) {
