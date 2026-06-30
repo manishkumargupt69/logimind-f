@@ -291,7 +291,7 @@ export class StockTransferFormComponent implements OnInit {
                 locationId: this.stockTransferForm.get('fromLocationId')?.value,
                 storeId: this.stockTransferForm.get('fromStoreId')?.value,
                 itemId: this.stockTransferDetailsForm.get('itemId')?.value,
-                inventoryStatusId: '9f7a589f-0b81-4e69-b29e-5310c730d3d8'
+                inventoryStatus: { codeType: 'InventoryStatus', codeValue: 'Available' }
             }
         };
 
