@@ -352,6 +352,12 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "ormDetails": "ORM Details"
     },
     "placeholder": {
+        "itemType": "Select Item Type",
+        "enterCode": "Enter Code",
+        "purpose": "Select Purpose",
+        "itemNature": "Select Item Nature",
+        "itemGroup": "Select Item Group",
+        "itemSubGroup": "Select Item Sub Group",
         "selectLaunchType": "Select Launch Type",
         "selectEntity": "Select Entity",
         "selectSendVia": "Select Send Via",
