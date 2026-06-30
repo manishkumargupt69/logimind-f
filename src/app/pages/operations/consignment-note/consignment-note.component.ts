@@ -13,10 +13,11 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { TooltipModule } from 'primeng/tooltip';
 import { Subject, takeUntil } from 'rxjs';
 import type { ColDef } from 'ag-grid-community';
+import { GN } from '@/apiEndPoint';
 
 @Component({
   selector: 'app-consignment-note',
-   templateUrl: './consignment-note.component.html',
+  templateUrl: './consignment-note.component.html',
   styleUrl: './consignment-note.component.scss',
   imports: [
     CommonModule,
@@ -26,7 +27,7 @@ import type { ColDef } from 'ag-grid-community';
     TooltipModule
   ],
   providers: [ConfirmationService],
- 
+
 })
 export class ConsignmentNoteComponent implements OnInit, OnDestroy {
   private router = inject(Router);
@@ -36,12 +37,15 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
   private roleManagementService = inject(RoleManagementService);
   private masterDataService = inject(MasterDataService);
   private destroy$ = new Subject<void>();
-
+  printConfig = {
+    endPoint: GN.GET_DETAIL,
+    print: true
+  }
   rowData: any[] = [];
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 25, search: '', sortBy: '', sortOrder: '' };
   selectedRow: any = null;
- 
+
   showView = false;
   showAdd = false;
   showEdit = false;
@@ -85,9 +89,9 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
             codeValue: true
           }
         },
-        gcType:{select:{codeValue:true, id:true}},
-        serviceNetwork:{select:{name:true}},
-        vehicleType:{select:{vehicleType:true}},
+        gcType: { select: { codeValue: true, id: true } },
+        serviceNetwork: { select: { name: true } },
+        vehicleType: { select: { vehicleType: true } },
         customer: {
           select: {
             nameCode: true
@@ -198,12 +202,12 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
     });
   }
 
-   onSelectionChange(selected: any) {
+  onSelectionChange(selected: any) {
     this.selectedRow = selected;
     if (Array.isArray(selected) && selected.length > 1) {
       return this.utilityService.showWarn('Please Select Single record only.');
     }
-    this.enableConfirm = selected?.gcStatus?.codeValue === 'Submitted'? true : false;
+    this.enableConfirm = selected?.gcStatus?.codeValue === 'Submitted' ? true : false;
   }
 
   async addData() {
@@ -217,18 +221,18 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
     });
   }
   async confirmCn(row: any) {
-  if (!row) {
+    if (!row) {
       this.utilityService.showWarn('Please select a row to edit.');
       return;
     }
     // Before calling api, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
-     this.masterDataService.confirmCn(selected?.id).subscribe(response => {
-      if(response && response['status'] === 'success'){
+    this.masterDataService.confirmCn(selected?.id).subscribe(response => {
+      if (response && response['status'] === 'success') {
         this.utilityService.showSuccess('CN confirmed successfully.');
         this.getData(this.lastPayload);
       }
-    }); 
+    });
   }
   async editData(row: any) {
     if (!row) {
@@ -242,11 +246,11 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
         initialValue: selected,
         returnUrl: this.router.url
       },
-       queryParams: { 
-        mode: 'edit', 
-        id: selected.id ,
+      queryParams: {
+        mode: 'edit',
+        id: selected.id,
         fromPage: 'CN'
-      } 
+      }
     });
   }
 
