@@ -565,7 +565,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   }
 
   // Dropdown options
-  gcTypeOptions: any[] =  [];
+  gcTypeOptions: any[] = [];
   transportServiceTypeOptions: any[] = [];
   bookingStatusOptions: any[] = [];
   riskCoverOptions: any[] = [];
@@ -1842,21 +1842,21 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         invoice: true,
         bookingBranch: { select: { nameCode: true, id: true, city: { select: { name: true } } } },
         servingBranch: { select: { nameCode: true, id: true } },
-        deliveryBranch: { select: {name:true, nameCode: true, id: true } },
-        customer: {               
-            select: { 
-                nameCode: true, 
-                id: true, 
-                name: true,
-                code: true,
-                country: {
-                  "select": {
-                      "id": true,
-                      "name": true,
-                      "code": true
-                   }
-                },
-            }
+        deliveryBranch: { select: { name: true, nameCode: true, id: true } },
+        customer: {
+          select: {
+            nameCode: true,
+            id: true,
+            name: true,
+            code: true,
+            country: {
+              "select": {
+                "id": true,
+                "name": true,
+                "code": true
+              }
+            },
+          }
         },
         customerContract: { include: { rateCharts: true, ntRateCharts: true } },
         consignor: {
@@ -1907,7 +1907,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     const statusInclude = options?.statusInclude ?? (this.fromPage === 'CN' ? 'gcStatus' : 'brStatus');
     if (statusInclude === 'gcStatus') {
       payload.include.gcStatus = { select: { codeValue: true } };
-      payload.include.gcType= { select: { codeValue: true, id: true } };
+      payload.include.gcType = { select: { codeValue: true, id: true } };
     } else {
       payload.include.brStatus = { select: { codeValue: true } };
     }
@@ -1989,8 +1989,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
           delete mockBookingData.transportServiceTypeId;
         }
 
-        if(mockBookingData.customer.id){
-          this.customerOptions=[{ label: mockBookingData.customer.nameCode, value: mockBookingData.customer.id, data: mockBookingData.customer }];
+        if (mockBookingData.customer.id) {
+          this.customerOptions = [{ label: mockBookingData.customer.nameCode, value: mockBookingData.customer.id, data: mockBookingData.customer }];
         }
 
         if (this.isViewMode) {
@@ -4808,6 +4808,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         subServiceId: lookupFilters.subServiceId,
         consignorId: lookupFilters.consignorId,
         consigneeId: lookupFilters.consigneeId,
+        network: { some: {} }
       },
       include: {
         "serviceType": {
@@ -6035,9 +6036,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     };
 
     if (customerId) {
-      payload.filters = { "customerId": customerId, status:{codeValue:'Approved'} };
+      payload.filters = { "customerId": customerId, status: { codeValue: 'Approved' } };
     } else {
-      payload.filters = { "standardContract": true, type: 'SELL', status:{codeValue:'Approved'} };
+      payload.filters = { "standardContract": true, type: 'SELL', status: { codeValue: 'Approved' } };
     }
 
 
