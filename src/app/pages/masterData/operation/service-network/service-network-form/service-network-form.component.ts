@@ -317,6 +317,10 @@ export class ServiceNetworkFormComponent implements OnInit {
     };
 
     const initialValue = (window.history.state && window.history.state.initialValue) ? window.history.state.initialValue : null;
+    if (!(payload.network && Array.isArray(payload.network) && payload.network.length)) {
+      this.utilityService.showError("Network Leg is required");
+      return;
+    }
     if (initialValue && initialValue.id) {
       this.serviceNetworkService.updateServiceNetwork(initialValue.id, payload).subscribe({
         next: (res: any) => {
