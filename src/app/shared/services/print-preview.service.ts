@@ -4,12 +4,75 @@ import { UtilityService } from '@/layout/service/utility.service';
 import { firstValueFrom, fromEvent } from 'rxjs';
 import { take } from 'rxjs/operators';
 
+/**
+ * Configuration passed to `<app-print-preview-modal>` (or the service directly).
+ *
+ * ── Minimal example ──────────────────────────────────────────────────────────
+ *
+ * ```ts
+ * printConfig: PrintConfig = {
+ *   endPoint: apiEndPoint.jobSheet.print,
+ *   print: true,
+ *   download: true,
+ * };
+ * ```
+ *
+ * ── With custom ID resolver ──────────────────────────────────────────────────
+ *
+ * ```ts
+ * printConfig: PrintConfig = {
+ *   endPoint: apiEndPoint.jobSheet.print,
+ *   print: true,
+ *   idResolver: async (row) => row.jobSheetNo,
+ * };
+ * ```
+ *
+ * ── Full URL (no ID appended) ────────────────────────────────────────────────
+ *
+ * ```ts
+ * printConfig: PrintConfig = {
+ *   endPoint: apiEndPoint.report.monthly,
+ *   print: true,
+ *   appendId: false,
+ * };
+ * ```
+ */
 export interface PrintConfig {
+  /** Base API endpoint. The resolved ID is appended as `{endPoint}/{id}` unless `appendId` is false. */
   endPoint: string;
+
+  /** Show the **Print** button in the preview modal footer. */
   print?: boolean;
+
+  /** Show the **Download** button in the preview modal footer. */
   download?: boolean;
-  preview?: boolean;
+
+  /**
+   * Set to `false` to use `endPoint` as the complete URL — no ID segment will
+   * be appended. Useful when the endpoint already encodes all required params.
+   * Defaults to `true`.
+   */
+  appendId?: boolean;
+
+  /** Extra request body merged into the default `{ print: true }` payload. */
   payload?: any;
+
+  /**
+   * Optional async resolver to derive the ID (or any key segment) from the
+   * selected row object. The resolved value is appended to `endPoint`.
+   *
+   * When omitted the component falls back to `row?.id`.
+   *
+   * @example
+   *   idResolver: async (row) => row.jobSheetNo
+   */
+  idResolver?: (row: any) => Promise<string | number> | string | number;
+
+  /**
+   * Optional header text for the preview dialog.
+   * Defaults to `'Print Preview'`.
+   */
+  dialogHeader?: string;
 }
 
 @Injectable({
@@ -29,37 +92,33 @@ export class PrintPreviewService {
     }
   }
 
-  async execute(config: PrintConfig): Promise<void> {
-    this.cleanup();
-
-    const payload = config.payload || { print: true };
-
+  /**
+   * Fetch the HTML string from the API for the given endpoint.
+   * Returns `null` on error (error toast is shown internally).
+   */
+  async fetchHtml(endPoint: string, payload?: any): Promise<string | null> {
+    const body = payload || { print: true };
     try {
-      // Assuming the endpoint returns HTML text
       const response = await firstValueFrom(
-        this.apiClient.post<string>(config.endPoint, payload, 'api', { responseType: 'text' } as any)
+        this.apiClient.post<string>(endPoint, body, 'api', { responseType: 'text' } as any)
       );
 
-      // Check if response is actually a JSON error payload
+      // Detect JSON error payloads disguised as text responses
       if (response && response.trim().startsWith('{') && response.trim().endsWith('}')) {
         try {
           const json = JSON.parse(response);
           if (json.status === 'error' || json.error || json.message) {
-            this.utilityService.showError(json.message || json.error || 'Failed to generate print/download content');
-            return;
+            this.utilityService.showError(
+              json.message || json.error || 'Failed to generate print/download content'
+            );
+            return null;
           }
-        } catch (e) {
-          // not a JSON, continue to treat as HTML
+        } catch {
+          // Not JSON — treat as HTML
         }
       }
 
-      if (config.print) {
-        this.printHtml(response);
-      }
-
-      if (config.download) {
-        this.downloadHtml(response);
-      }
+      return response;
     } catch (error: any) {
       console.error('Error fetching print/download content:', error);
       let errorMessage = 'An error occurred while fetching the document.';
@@ -68,7 +127,7 @@ export class PrintPreviewService {
           try {
             const parsed = JSON.parse(error.error);
             errorMessage = parsed.message || parsed.error || errorMessage;
-          } catch (e) {
+          } catch {
             errorMessage = error.error;
           }
         } else if (error.error.message) {
@@ -78,10 +137,15 @@ export class PrintPreviewService {
         errorMessage = error.message;
       }
       this.utilityService.showError(errorMessage);
+      return null;
     }
   }
 
-  private printHtml(htmlContent: string): void {
+  /**
+   * Open the system print dialog for the given HTML string using a hidden
+   * iframe. The iframe is cleaned up automatically after the print dialog closes.
+   */
+  printHtml(htmlContent: string): void {
     this.cleanup();
 
     const iframe = document.createElement('iframe');
@@ -100,16 +164,12 @@ export class PrintPreviewService {
       doc.write(htmlContent);
       doc.close();
 
-      // Wait for resources to load if needed before printing
       iframe.onload = () => {
         const win = iframe.contentWindow;
         if (win) {
-          // Must attach the listener BEFORE calling print() since print() blocks execution
           fromEvent(win, 'afterprint').pipe(take(1)).subscribe(() => {
-            console.log('Closed');
             this.cleanup();
           });
-          
           win.focus();
           win.print();
         }
@@ -119,17 +179,20 @@ export class PrintPreviewService {
     }
   }
 
-  private downloadHtml(content: string, filename = 'document.html'): void {
+  /**
+   * Trigger a browser download of the HTML string as a `.html` file.
+   */
+  downloadHtml(content: string, filename = 'document.html'): void {
     const blob = new Blob([content], { type: 'text/html;charset=utf-8' });
     const url = window.URL.createObjectURL(blob);
-    
+
     const a = document.createElement('a');
     a.href = url;
     a.download = filename;
     a.style.display = 'none';
     document.body.appendChild(a);
     a.click();
-    
+
     window.URL.revokeObjectURL(url);
     document.body.removeChild(a);
   }
