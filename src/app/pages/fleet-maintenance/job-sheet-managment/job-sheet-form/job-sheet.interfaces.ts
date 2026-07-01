@@ -167,6 +167,7 @@ export interface JobSheetPayload {
   addKmRun?: number;
   supervisorName?: string;
   licenseValidTill?: string | Date | null;
+  lastJobSheetNo?: string | null;
 }
 
 export interface StepConfig {

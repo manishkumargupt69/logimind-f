@@ -80,6 +80,34 @@
       class="w-full bg-gray-100 cursor-not-allowed" />
   </div>
 
+  <!-- Trip Sheet Number -->
+  <div class="form-field flex flex-col gap-1">
+    <label for="tripSheetNumber" class="font-semibold text-sm">
+      {{ t('label.tripSheetNumber', 'Trip Sheet Number') }}
+    </label>
+    <input pInputText id="tripSheetNumber" formControlName="tripSheetNumber" [readonly]="true"
+      class="w-full bg-gray-100 cursor-not-allowed" />
+  </div>
+
+  <!-- Trip Sheet Status -->
+  <div class="form-field flex flex-col gap-1">
+    <label for="tripSheetStatus" class="font-semibold text-sm">
+      {{ t('label.tripSheetStatus', 'Trip Sheet Status') }}
+    </label>
+    <input pInputText id="tripSheetStatus" formControlName="tripSheetStatus" [readonly]="true"
+      class="w-full bg-gray-100 cursor-not-allowed" />
+  </div>
+
+  <!-- Last Job Sheet No -->
+  <div class="form-field flex flex-col gap-1">
+    <label for="lastJobSheetNo" class="font-semibold text-sm">
+      {{ t('label.lastJobSheetNo', 'Last Job Sheet No.') }}
+    </label>
+    <input pInputText id="lastJobSheetNo" formControlName="lastJobSheetNo" [readonly]="true"
+      class="w-full bg-gray-100 cursor-not-allowed" />
+  </div>
+
+
   <!-- Workshop Type -->
   <div class="form-field flex flex-col gap-1">
     <label for="workshopType" class="font-semibold text-sm">
@@ -238,6 +266,7 @@
       (optionSelect)="tyreSupervisorSelect.emit($event)">
     </app-lazy-dropdown>
   </div>
+
 
   <!-- Driver Code -->
   <div class="form-field flex flex-col gap-1">

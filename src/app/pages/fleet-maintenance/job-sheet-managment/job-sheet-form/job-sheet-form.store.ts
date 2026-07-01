@@ -52,6 +52,8 @@ export class JobSheetFormStore {
   modelId: string | null = null;
   vehicleInfo: any = null;
   driverInfo: any = null;
+  tripSheetNumber = '';
+  tripSheetStatus = '';
   locationName = '';
   minExpectedCompletionDate: Date | null = null;
   prevJobSheetCompletionDate: string | null = null;
@@ -197,6 +199,9 @@ export class JobSheetFormStore {
         licenseValidTill: [null],
         totalTyres: [null],
         modelName: [null],
+        tripSheetNumber: [null],
+        tripSheetStatus: [null],
+        lastJobSheetNo: [null],
         storeId: [null, Validators.required],
         remarks: [null],
       }),
