@@ -27,6 +27,7 @@ import { DialogModule } from 'primeng/dialog';
 import { primeNgModules } from "@/importPrimeNg";
 import { ConfigService } from '@/pages/master/config/config.service';
 import { PrintPreviewService, PrintConfig } from '@/shared/services/print-preview.service';
+import { PrintPreviewModalComponent } from '@/shared/print-preview-modal/print-preview-modal.component';
 ModuleRegistry.registerModules([]);
 
 @Component({
@@ -56,7 +57,8 @@ export class HtmlTooltipComponent {
     ExportButtonsComponent,
     NgIf,
     DialogModule,
-    primeNgModules
+    primeNgModules,
+    PrintPreviewModalComponent,
   ],
   template: `
 <div class="master-list-shell">
@@ -82,12 +84,6 @@ export class HtmlTooltipComponent {
       [showClearFilters]="true"
       [enableClearFilters]="true"
       [enableEdit]="enableEdit"
-      [showPrint]="printConfig?.print ?? false"
-      [enablePrint]="!!selectedRow"
-      (print)="onPrintClicked()"
-      [showDownload]="printConfig?.download ?? false"
-      [enableDownload]="!!selectedRow"
-      (download)="onDownloadClicked()"
       [showAddRfq]="showAddRfq"
       [enableAddRfq]="enableAddRfq"
       (addRfq)="addRfq.emit()"
@@ -213,6 +209,7 @@ export class HtmlTooltipComponent {
     <div
       class="master-list-sort-hint"
       aria-label="Sort mode toggle">
+
       <i class="pi pi-sort-alt" aria-hidden="true"></i>
       <span>{{ isMultiSortEnabled ? 'Multi' : 'Single' }}</span>
       <button
@@ -228,6 +225,7 @@ export class HtmlTooltipComponent {
         </span>
         <span class="master-list-sort-toggle__label">{{ isMultiSortEnabled ? 'ON' : 'OFF' }}</span>
       </button>
+
       <button
         pButton
         type="button"
@@ -240,6 +238,19 @@ export class HtmlTooltipComponent {
         aria-label="Clear all sorting">
       </button>
     </div>
+    @if(printConfig) {
+          <button
+            pButton
+            type="button"
+            icon="pi pi-print"
+            class="p-button-sm master-list-preview-btn"
+            pTooltip="Print Preview"
+            tooltipPosition="top"
+            [disabled]="!selectedRow"
+            (click)="showPrintPreviewDialog = true"
+            aria-label="Open print preview">
+          </button>
+    }
   </div>
 
   <!-- Column settings modal -->
@@ -289,6 +300,13 @@ export class HtmlTooltipComponent {
       <div [innerHTML]="htmlDialogContent" style="padding: 0.5rem; overflow: auto;"></div>
     </p-dialog>
   </div>
+
+  <!-- Print Preview Modal -->
+  <app-print-preview-modal
+    [(visible)]="showPrintPreviewDialog"
+    [config]="printConfig"
+    [row]="selectedRow">
+  </app-print-preview-modal>
 
   <!-- Footer -->
   <div class="master-list-footer">
@@ -388,10 +406,39 @@ export class HtmlTooltipComponent {
     flex-shrink: 0;
   }
 
+
   .master-list-sort-hint i {
     font-size: 0.68rem;
     color: #2563eb;
   }
+
+  :host ::ng-deep .master-list-preview-btn.p-button {
+    background: var(--topbar-menu-button-bg) !important;
+    border: 1px solid var(--topbar-menu-button-bg) !important;
+    color: var(--topbar-menu-button-text-color) !important;
+    font-size: 13px !important;
+    min-width: 2rem !important;
+    height: 2rem !important;
+    border-radius: 6px !important;
+    padding: 1px 5px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin: 0 0.25rem !important;
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+  }
+
+  :host ::ng-deep .master-list-preview-btn.p-button:enabled:hover {
+    background: var(--topbar-menu-button-hover-bg) !important;
+    border-color: var(--topbar-menu-button-hover-bg) !important;
+  }
+
+  :host ::ng-deep .master-list-preview-btn.p-button:disabled {
+    opacity: 0.5 !important;
+  }
+
+
+
 
   .master-list-sort-toggle {
     display: inline-flex;
@@ -605,27 +652,14 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
     }
     return !!this.selectedRow;
   }
-  
+
   @Input() printConfig?: PrintConfig;
   private printService = inject(PrintPreviewService);
 
-  onPrintClicked() {
-    if (this.printConfig && this.selectedRow) {
-      // check if selectedRow is an array and handle appropriately, typically we assume single select for details
-      const id = Array.isArray(this.selectedRow) ? this.selectedRow[0].id : this.selectedRow.id;
-      const endpoint = `${this.printConfig.endPoint}/${id}`;
-      this.printService.execute({ ...this.printConfig, endPoint: endpoint, print: true, download: false, action: 'print' } as any);
-    }
-  }
+  // ── Print Preview Modal ────────────────────────────────────────────────────
+  /** Whether the print preview dialog is open. */
+  showPrintPreviewDialog = false;
 
-  onDownloadClicked() {
-    if (this.printConfig && this.selectedRow) {
-      const id = Array.isArray(this.selectedRow) ? this.selectedRow[0].id : this.selectedRow.id;
-      const endpoint = `${this.printConfig.endPoint}/${id}`;
-      this.printService.execute({ ...this.printConfig, endPoint: endpoint, print: false, download: true, action: 'download' } as any);
-    }
-  }
-  
   ngOnDestroy() {
     this.printService.cleanup();
   }
@@ -883,7 +917,7 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
   set enableAddPo(val: boolean) {
     this._enableAddPo = val;
   }
-  public sortModel: Array<{colId: string, sort: string}> | null = null;
+  public sortModel: Array<{ colId: string, sort: string }> | null = null;
   public lastFilterModel: any = {};
   private gridApi!: GridApi;
   isMultiSortEnabled = true;
