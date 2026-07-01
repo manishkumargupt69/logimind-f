@@ -1181,10 +1181,20 @@ export class AppTopbar implements OnInit, OnDestroy {
 
     get filteredBranches(): any[] {
         const query = (this.branchSearchQuery || '').trim().toLowerCase();
-        if (!query) return this.branch;
-        return this.branch.filter((b: any) =>
-            (b.branch?.branchCode || '').toLowerCase().includes(query)
-        );
+
+        if (!query) {
+            return this.branch;
+        }
+
+        return this.branch.filter((b: any) => {
+            const branchCode = b.branch?.branchCode?.toLowerCase() || '';
+            const branchName = b.branch?.branchName?.toLowerCase() || '';
+
+            return (
+                branchCode.includes(query) ||
+                branchName.includes(query)
+            );
+        });
     }
 
 
