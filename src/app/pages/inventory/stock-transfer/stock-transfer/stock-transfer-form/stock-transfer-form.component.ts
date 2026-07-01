@@ -740,13 +740,47 @@ export class StockTransferFormComponent implements OnInit {
         this.stockTransferForm.reset();
     }
 
+    private cleanPayload(obj: any, isEdit: boolean): any {
+        if (Array.isArray(obj)) {
+            const cleanedArray = obj
+                .map(item => this.cleanPayload(item, isEdit))
+                .filter(item => item !== undefined);
+            if (!isEdit && cleanedArray.length === 0) {
+                return undefined; // Remove empty arrays in add mode
+            }
+            return cleanedArray; // Keep [] in edit mode
+        }
+        if (obj !== null && typeof obj === 'object') {
+            const newObj: any = {};
+            Object.keys(obj).forEach(key => {
+                const cleanedValue = this.cleanPayload(obj[key], isEdit);
+                if (cleanedValue !== undefined) {
+                    newObj[key] = cleanedValue;
+                }
+            });
+            if (Object.keys(newObj).length === 0) {
+                return isEdit ? null : undefined; // null in edit, remove in add
+            }
+            return newObj;
+        }
+        // Empty string handling
+        if (obj === '') {
+            return isEdit ? null : undefined;
+        }
+        // Keep null in edit mode, remove in add mode
+        if (obj === null || obj === undefined) {
+            return isEdit ? null : undefined;
+        }
+        return obj;
+    }
+
     onSubmitStockTransfer(isSubmit: boolean = false) {
         if (this.stockTransferForm.invalid || this.lines.length === 0) return;
         // Prevent submit if locations are same
-        const fromLocation = this.stockTransferForm.get('fromLocationId')?.value;
-        const toLocation = this.stockTransferForm.get('toLocationId')?.value;
-        const requestQty = this.stockTransferDetailsForm.get('requestedQty')?.value;
-        const availableQty = this.stockTransferDetailsForm.get('availableQty')?.value;
+        const fromLocation = this.stockTransferForm.get('fromLocationId')?.value || null;
+        const toLocation = this.stockTransferForm.get('toLocationId')?.value || null;
+        const requestQty = this.stockTransferDetailsForm.get('requestedQty')?.value || null;
+        const availableQty = this.stockTransferDetailsForm.get('availableQty')?.value || null;
         if (fromLocation && toLocation && fromLocation === toLocation) {
             this.utilityService.showWarn(this.t('errorMessages.sameFromToLocation', 'From Location and To Location cannot be the same.'));
             return;
@@ -771,7 +805,7 @@ export class StockTransferFormComponent implements OnInit {
             const { serialNumber, itemLabel, ...rest } = line;
             return rest;
         });
-        const payload: any = {
+        let payload: any = {
             ...formValue,
             lines: cleanedLines
         };
@@ -780,6 +814,8 @@ export class StockTransferFormComponent implements OnInit {
         }
         // If you have an id for edit mode, add it here
         const id = (window as any).history.state?.info?.initialValue?.id;
+        //clean payload in edit mode if id not exists
+        payload = this.cleanPayload(payload, id);
         const action$ = this.isEditMode && id
             ? this.stockService.updateStockTransfer(id, payload)
             : this.stockService.addStockTransfer(payload);

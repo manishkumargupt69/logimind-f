@@ -20515,7 +20515,7 @@ export class MasterFieldConfigService {
                   parentField: { field: 'makeId', mapTo: 'id' },
                   endpoint: 'oem/search-oem',
                   optionLabel: 'product.codeValue',
-                  optionValue: 'id',
+                  optionValue: 'product.codeValue',
                   payload: {
                     select: { product: { select: { codeValue: true } }, nameCode: true, id: true },
                     sortBy: 'product.codeValue',

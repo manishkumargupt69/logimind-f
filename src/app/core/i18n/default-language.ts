@@ -635,6 +635,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "selectMechanic": "Select Mechanic"
     },
     "label": {
+        "itemWorkGroup": "Item Work Group",
+        "active": "Active",
         "metalType": "Metal Type",
         "barCodePrint": "Bar Code Print",
         "inWardUnit": "In Ward Unit",
