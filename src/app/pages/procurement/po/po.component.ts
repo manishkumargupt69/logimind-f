@@ -8,6 +8,7 @@ import { MasterFormEventsService } from '@/shared/services/master-form-events.se
 import { Subject } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { ProcurementService } from '../procurement.service';
+import { PO_ENDPOINTS } from '@/apiEndPoint';
 
 @Component({
   selector: 'app-po',
@@ -27,6 +28,11 @@ export class PoComponent {
   private process_Service = inject(ProcurementService)
   private destroy$ = new Subject<void>();
 
+
+  printConfig = {
+    endPoint: PO_ENDPOINTS.GET_DETAIL,
+    print: true
+  }
   rowData: any[] = [];
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 25, search: '', sortBy: '', sortOrder: '' };
@@ -171,7 +177,7 @@ export class PoComponent {
     }
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
-    if(selected.status?.codeValue === 'Fully Closed'){
+    if (selected.status?.codeValue === 'Fully Closed') {
       this.utilityService.showWarn('Cannot edit a PO that is Fully Closed.');
       return;
     }

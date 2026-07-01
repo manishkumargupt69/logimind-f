@@ -17,6 +17,7 @@ import { ButtonModule } from 'primeng/button';
 import { TooltipModule } from 'primeng/tooltip';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { PrintPreviewService, PrintConfig } from '@/shared/services/print-preview.service';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 /**
  * Self-contained Print Preview modal.
@@ -82,17 +83,49 @@ import { PrintPreviewService, PrintConfig } from '@/shared/services/print-previe
   ],
   template: `
     <p-dialog
-      [header]="config?.dialogHeader ?? 'Print Preview'"
       [(visible)]="visible"
       (visibleChange)="onDialogVisibleChange($event)"
       [modal]="true"
-      [maximizable]="true"
-      [resizable]="true"
-      [style]="{ width: '900px', maxWidth: '98vw' }"
+      [style]="{ width: '100vw', height: '100vh', margin: '0' }"
       [contentStyle]="{ padding: '0', overflow: 'hidden' }"
       styleClass="print-preview-dialog"
-      [draggable]="true"
+      [draggable]="false"
+      [resizable]="false"
     >
+      <!-- ── Custom Header with Actions ── -->
+      <ng-template pTemplate="header">
+        <div class="print-preview-header">
+          <span class="print-preview-title">{{ config?.dialogHeader ?? (t('buttons.print', 'Print') + ' ' + 'Preview') }}</span>
+          <div class="print-preview-actions">
+            <button
+              *ngIf="config?.print"
+              pButton
+              type="button"
+              icon="pi pi-print"
+              [label]="t('buttons.print', 'Print')"
+              class="p-button-sm p-button-primary"
+              [pTooltip]="t('tooltips.sendToPrinter', 'Send to printer')"
+              tooltipPosition="bottom"
+              [disabled]="loading || !htmlContent"
+              (click)="doPrint()"
+            ></button>
+
+            <button
+              *ngIf="config?.download"
+              pButton
+              type="button"
+              icon="pi pi-download"
+              [label]="t('buttons.download', 'Download')"
+              class="p-button-sm p-button-outlined"
+              [pTooltip]="t('tooltips.downloadHtml', 'Download as HTML file')"
+              tooltipPosition="bottom"
+              [disabled]="loading || !htmlContent"
+              (click)="doDownload()"
+            ></button>
+          </div>
+        </div>
+      </ng-template>
+
       <!-- ── Body ── -->
       <div class="print-preview-body">
 
@@ -103,7 +136,7 @@ import { PrintPreviewService, PrintConfig } from '@/shared/services/print-previe
             strokeWidth="4"
             animationDuration=".8s"
           ></p-progressSpinner>
-          <span class="print-preview-loader-text">Loading preview…</span>
+          <span class="print-preview-loader-text">{{ t('info.loadingPreview', 'Loading preview...') }}</span>
         </div>
 
         <!-- Preview iframe -->
@@ -118,70 +151,62 @@ import { PrintPreviewService, PrintConfig } from '@/shared/services/print-previe
         <!-- Empty / error state -->
         <div *ngIf="!loading && !htmlContent" class="print-preview-empty">
           <i class="pi pi-file-excel print-preview-empty-icon"></i>
-          <p>No preview available.</p>
+          <p>{{ t('info.noPreviewAvailable', 'No preview available.') }}</p>
         </div>
 
       </div>
-
-      <!-- ── Footer ── -->
-      <ng-template pTemplate="footer">
-        <div class="print-preview-footer">
-
-          <button
-            *ngIf="config?.print"
-            pButton
-            type="button"
-            icon="pi pi-print"
-            label="Print"
-            class="p-button-sm p-button-primary print-preview-btn"
-            pTooltip="Send to printer"
-            tooltipPosition="top"
-            [disabled]="loading || !htmlContent"
-            (click)="doPrint()"
-          ></button>
-
-          <button
-            *ngIf="config?.download"
-            pButton
-            type="button"
-            icon="pi pi-download"
-            label="Download"
-            class="p-button-sm p-button-outlined print-preview-btn"
-            pTooltip="Download as HTML file"
-            tooltipPosition="top"
-            [disabled]="loading || !htmlContent"
-            (click)="doDownload()"
-          ></button>
-
-          <button
-            pButton
-            type="button"
-            icon="pi pi-times"
-            label="Close"
-            class="p-button-sm p-button-text print-preview-btn"
-            (click)="close()"
-          ></button>
-
-        </div>
-      </ng-template>
     </p-dialog>
   `,
   styles: [`
+    :host ::ng-deep .print-preview-dialog.p-dialog {
+      max-height: 100vh !important;
+      height: 100vh !important;
+      max-width: 100vw !important;
+      width: 100vw !important;
+      border-radius: 0 !important;
+      margin: 0 !important;
+      top: 0 !important;
+      left: 0 !important;
+    }
+
     :host ::ng-deep .print-preview-dialog .p-dialog-content {
       padding: 0 !important;
       overflow: hidden !important;
-      height: 70vh;
+      height: calc(100vh - 46px) !important; /* height minus header */
+      flex-grow: 1;
     }
 
     :host ::ng-deep .print-preview-dialog .p-dialog-header {
-      padding: 0.85rem 1.25rem;
+      padding: 0.4rem 1rem;
       border-bottom: 1px solid var(--surface-border, #e2e8f0);
+      display: flex;
+      align-items: center;
+    }
+
+    .print-preview-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding-right: 2.5rem; /* leave space for the built-in close icon */
+    }
+
+    .print-preview-title {
+      font-weight: 600;
+      font-size: 1rem;
+      color: var(--text-color, #1e293b);
+    }
+
+    .print-preview-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
     }
 
     .print-preview-body {
       display: flex;
       flex-direction: column;
-      height: 70vh;
+      height: 100%;
       background: #f8fafc;
       overflow: hidden;
     }
@@ -230,20 +255,13 @@ import { PrintPreviewService, PrintConfig } from '@/shared/services/print-previe
       font-size: 3rem;
       opacity: 0.4;
     }
-
-    /* Footer */
-    .print-preview-footer {
-      display: flex;
-      justify-content: flex-end;
-      align-items: center;
-      gap: 0.5rem;
-      padding: 0.5rem 0;
-    }
   `],
 })
 export class PrintPreviewModalComponent implements OnChanges {
   private printService = inject(PrintPreviewService);
   private cdr = inject(ChangeDetectorRef);
+  private translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
   // ── Inputs ───────────────────────────────────────────────────────────────
 
