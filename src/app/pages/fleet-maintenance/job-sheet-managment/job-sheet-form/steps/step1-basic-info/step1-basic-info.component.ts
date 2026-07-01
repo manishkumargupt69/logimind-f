@@ -112,6 +112,7 @@ export class Step1BasicInfoComponent {
     select: {
       id: true,
       vehicleNumber: true,
+      "totalTyres": true,
       ownershipType: true,
       initialKm: true,
       modelId: true,
