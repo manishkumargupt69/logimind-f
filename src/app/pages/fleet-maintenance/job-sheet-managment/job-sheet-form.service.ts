@@ -313,6 +313,12 @@ export class JobSheetFormService {
         vehicle: { vehicleNumber: vehicleNumber }
       },
       select: {
+        tripSheetNumber: true,
+        status: {
+          select: {
+            codeValue: true
+          }
+        },
         driver: {
           select: {
             nameCode: true,
@@ -444,6 +450,11 @@ export class JobSheetFormService {
       sortOrder: 'desc',
       select: {
         jobSheetId: true,
+        jobSheet: {
+          select: {
+            jobSheetNumber: true
+          }
+        },
         kmReading: true,
         currentDate: true
       },
