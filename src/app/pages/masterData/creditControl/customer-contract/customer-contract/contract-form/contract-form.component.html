@@ -179,8 +179,8 @@
                         </div>
 
                         <!-- -- Manual input form ----------------------- -->
-                        <div *ngIf="!isReadOnly && tabularVisibility['rateCharts']" class="tabular-input-form"
-                            [formGroup]="rateChartInputForm">
+                        <div *ngIf="!isReadOnly && tabularVisibility['rateCharts'] && rateChartEditIndex === null"
+                            class="tabular-input-form" [formGroup]="rateChartInputForm">
                             <div class="form-field col-span-3">
                                 <label class="form-label">{{ t('label.service', 'Service') }} <span
                                         class="required-mark">*</span></label>
@@ -380,14 +380,8 @@
                             </div>
                             <div class="form-actions col-span-3">
                                 <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-success"
-                                    [disabled]="rateChartInputForm.invalid"
-                                    (click)="rateChartEditIndex !== null ? updateRateChart() : addRateChart()">
-                                    {{ rateChartEditIndex !== null ? (t('buttons.update', 'Update')) :
-                                    (t('buttons.add', 'Add')) }}
-                                </button>
-                                <button *ngIf="!isReadOnly && rateChartEditIndex !== null" pButton type="button"
-                                    class="p-button p-button-secondary ml-2" (click)="cancelRateChartEdit()">
-                                    {{ t('buttons.cancel', 'Cancel') }}
+                                    [disabled]="rateChartInputForm.invalid" (click)="addRateChart()">
+                                    {{ t('buttons.add', 'Add') }}
                                 </button>
                             </div>
                         </div>
@@ -414,6 +408,157 @@
                                 [emptyMessage]="t('label.noDataFound', 'No rate charts added yet')">
                             </app-sortable-filter-table>
                         </div>
+
+                        <!-- Transport Edit Dialog — same rateChartInputForm, add form *ngIf'd out so only one is in DOM -->
+                        <p-dialog header="{{ t('dialog.editTransportRateChart', 'Edit Transport Rate Chart') }}"
+                            [(visible)]="transportEditDialogVisible" (onHide)="cancelRateChartEdit()" [modal]="true"
+                            [style]="{ width: '75vw' }" [breakpoints]="{ '960px': '85vw', '641px': '95vw' }"
+                            [closable]="true" [appendTo]="'body'">
+                            <div *ngIf="transportEditDialogVisible" [formGroup]="rateChartInputForm"
+                                class="grid grid-cols-12 gap-4 p-4">
+                                <div class="form-field col-span-4">
+                                    <label class="form-label">{{ t('label.service', 'Service') }} <span class="required-mark">*</span></label>
+                                    <p-dropdown [appendTo]="'body'" [filter]="true" [showClear]="true"
+                                        (onChange)="onChangeService($event)" (onFilter)="onServiceDropdownTypeahead($event)"
+                                        formControlName="serviceId" [options]="serviceIdOptions"
+                                        optionLabel="label" optionValue="value"
+                                        placeholder="{{ t('placeholder.selectService', 'Select Service') }}"
+                                        class="form-dropdown"></p-dropdown>
+                                </div>
+                                <div class="form-field col-span-4">
+                                    <label class="form-label">{{ t('label.subService', 'Sub Service') }} <span class="required-mark">*</span></label>
+                                    <p-dropdown [appendTo]="'body'" [filter]="true" [showClear]="true"
+                                        (onFilter)="onSubServiceDropdownTypeahead($event)"
+                                        formControlName="subServiceId" [options]="subServiceIdOptions"
+                                        optionLabel="label" optionValue="value"
+                                        placeholder="{{ t('placeholder.selectSubService', 'Select Sub Service') }}"
+                                        class="form-dropdown"></p-dropdown>
+                                </div>
+                                <div class="form-field col-span-4">
+                                    <label class="form-label">{{ t('label.materialType', 'Material Type') }}</label>
+                                    <p-dropdown [appendTo]="'body'" [showClear]="true" [filter]="true"
+                                        (onFilter)="onMaterialTypeDropdownTypeahead($event)" [options]="materialTypes"
+                                        formControlName="materialTypeId" optionLabel="label" optionValue="value"
+                                        placeholder="{{ t('placeholder.selectMaterialType', 'Select Material Type') }}"
+                                        class="form-dropdown"></p-dropdown>
+                                </div>
+                                <div class="form-field col-span-4">
+                                    <label class="form-label">{{ t('label.vehicleType', 'Vehicle Type') }}</label>
+                                    <p-dropdown [appendTo]="'body'" [filter]="true"
+                                        (onFilter)="onVehicleTypeDropdownTypeahead($event)"
+                                        formControlName="vehicleTypeId" [options]="vehicleTypes"
+                                        optionLabel="label" optionValue="value"
+                                        placeholder="{{ t('placeholder.selectVehicleType', 'Select Vehicle Type') }}"
+                                        class="form-dropdown"></p-dropdown>
+                                </div>
+                                <div class="form-field col-span-4">
+                                    <label class="form-label">{{ t('label.geoType', 'Geo Type') }} <span class="required-mark">*</span></label>
+                                    <p-dropdown [appendTo]="'body'" [filter]="true"
+                                        formControlName="geoType" (onChange)="onChangeGeoTypeT($event)"
+                                        [options]="geoTypeOptions" optionLabel="label" optionValue="value"
+                                        placeholder="{{ t('placeholder.selectGeoType', 'Select Geo Type') }}"
+                                        class="form-dropdown"></p-dropdown>
+                                </div>
+                                <div class="form-field col-span-4">
+                                    <label class="form-label">{{ t('label.fromGeoName', 'From Geo Name') }} <span class="required-mark">*</span></label>
+                                    <p-dropdown [appendTo]="'body'" [filter]="true"
+                                        (onChange)="onChangeFromGeoName($event)" formControlName="fromGeoName"
+                                        [options]="fromGeoNameOptions" optionLabel="label" optionValue="value"
+                                        (onFilter)="onFromGeoNameDropdownTypeahead($event)"
+                                        placeholder="{{ t('placeholder.selectFromGeoName', 'Select From Geo Name') }}"
+                                        class="form-dropdown"></p-dropdown>
+                                </div>
+                                <div class="form-field col-span-4">
+                                    <label class="form-label">{{ t('label.toGeoName', 'To Geo Name') }} <span class="required-mark">*</span></label>
+                                    <p-dropdown [appendTo]="'body'" [filter]="true"
+                                        (onChange)="onChangeToGeoName($event)" formControlName="toGeoName"
+                                        [options]="toGeoNameOptions" optionLabel="label" optionValue="value"
+                                        (onFilter)="onToGeoNameDropdownTypeahead($event)"
+                                        placeholder="{{ t('placeholder.selectToGeoName', 'Select To Geo Name') }}"
+                                        class="form-dropdown"></p-dropdown>
+                                </div>
+                                <div class="form-field col-span-4">
+                                    <label class="form-label">{{ t('label.km', 'KM') }} <span class="required-mark">*</span></label>
+                                    <input pInputText formControlName="km" type="number" step="0.01" min="0"
+                                        class="form-input" placeholder="{{ t('placeholder.kms', 'KMs') }}" />
+                                </div>
+                                <div class="form-field col-span-4">
+                                    <label class="form-label">{{ t('label.transitUom', 'Transit UOM') }} <span class="required-mark">*</span></label>
+                                    <p-dropdown [appendTo]="'body'" [filter]="true" [showClear]="true"
+                                        (onFilter)="onRateBasisUomTypeahead($event)"
+                                        formControlName="transitUom" [options]="transitUom"
+                                        optionLabel="label" optionValue="value"
+                                        placeholder="{{ t('placeholder.selectTransitUom', 'Select Transit UOM') }}"
+                                        class="form-dropdown"></p-dropdown>
+                                </div>
+                                <div class="form-field col-span-4">
+                                    <label class="form-label">{{ t('label.transitTime', 'Transit Time') }} <span class="required-mark">*</span></label>
+                                    <input pInputText formControlName="transitTime" type="number" step="0.01" min="0"
+                                        class="form-input" placeholder="{{ t('placeholder.transitTime', 'Enter Transit Time') }}" />
+                                </div>
+                                <div class="form-field col-span-4">
+                                    <label class="form-label">{{ t('label.startDate', 'Start Date') }} <span class="required-mark">*</span></label>
+                                    <p-datepicker formControlName="startDate" dateFormat="dd-M-yy" [appendTo]="'body'"
+                                        placeholder="{{ t('placeholder.selectStartDate', 'Select Start Date') }}"
+                                        [showIcon]="true" [dataType]="'date'" class="w-full" [style]="{'width': '100%'}">
+                                    </p-datepicker>
+                                </div>
+                                <div class="form-field col-span-4">
+                                    <label class="form-label">{{ t('label.endDate', 'End Date') }} <span class="required-mark">*</span></label>
+                                    <p-datepicker formControlName="endDate" dateFormat="dd-M-yy" [appendTo]="'body'"
+                                        placeholder="{{ t('placeholder.selectEndDate', 'Select End Date') }}"
+                                        [showIcon]="true" [dataType]="'date'" class="w-full" [style]="{'width': '100%'}">
+                                    </p-datepicker>
+                                    <small class="text-red-500" *ngIf="rateChartInputForm.hasError('startDateAfterEndDate') && rateChartInputForm.get('startDate')?.value && rateChartInputForm.get('endDate')?.value">
+                                        {{ t('validation.startDateCannotBeGreaterThanEndDate', 'Start Date cannot be greater than End Date') }}
+                                    </small>
+                                </div>
+                                <div class="form-field col-span-4">
+                                    <label class="form-label">{{ t('label.rate', 'Rate') }} <span class="required-mark">*</span></label>
+                                    <input pInputText formControlName="freightRate" type="number" step="0.01" min="0"
+                                        class="form-input" placeholder="{{ t('placeholder.rate', 'Enter Rate') }}" />
+                                </div>
+                                <div class="form-field col-span-4">
+                                    <label class="form-label">{{ t('label.rateBasis', 'Rate Basis') }} <span class="required-mark">*</span></label>
+                                    <p-dropdown [appendTo]="'body'" formControlName="rateBasisCode"
+                                        [options]="rateBasisCodeOptions" optionLabel="label" optionValue="value"
+                                        placeholder="{{ t('placeholder.selectRateBasis', 'Select Rate Basis') }}"
+                                        class="form-dropdown"></p-dropdown>
+                                </div>
+                                <div class="form-field col-span-4">
+                                    <label class="form-label">{{ t('label.rateBasisUom', 'Rate Basis UOM') }}</label>
+                                    <p-dropdown [appendTo]="'body'" [filter]="true" [showClear]="true"
+                                        (onFilter)="onRateBasisUomTypeahead($event)" formControlName="rateBasisUom"
+                                        [options]="rateBasisUomOptions" optionLabel="label" optionValue="value"
+                                        placeholder="{{ t('placeholder.selectRateBasisUom', 'Select Rate Basis UOM') }}"
+                                        class="form-dropdown"></p-dropdown>
+                                </div>
+                                <div class="form-field col-span-4">
+                                    <label class="form-label">{{ t('label.baseValue', 'Base Value') }}</label>
+                                    <input pInputText formControlName="baseValue" type="number" step="0.01" min="0"
+                                        class="form-input" placeholder="{{ t('placeholder.baseValue', 'Enter Base Value') }}" />
+                                </div>
+                                <div class="form-field col-span-4">
+                                    <label class="form-label">{{ t('label.incrementRate', 'Increment Rate') }}</label>
+                                    <input pInputText formControlName="incrementRate" type="number" step="0.01" min="0"
+                                        class="form-input" placeholder="{{ t('placeholder.incrementRate', 'Enter Increment Rate') }}" />
+                                </div>
+                                <div class="form-field col-span-4">
+                                    <label class="form-label">{{ t('label.includingChargeType', 'Services Included') }} <span class="required-mark">*</span></label>
+                                    <p-multi-select [appendTo]="'body'" formControlName="includingChargeType"
+                                        [options]="chargeTypeOptions" optionLabel="label" optionValue="value"
+                                        placeholder="{{ t('placeholder.selectIncludingChargeType', 'Select Including Charge Type') }}"
+                                        class="form-dropdown"></p-multi-select>
+                                </div>
+                            </div>
+                            <ng-template pTemplate="footer">
+                                <button pButton type="button" label="{{ t('buttons.cancel', 'Cancel') }}"
+                                    class="p-button-secondary" (click)="cancelRateChartEdit()"></button>
+                                <button pButton type="button" label="{{ t('buttons.update', 'Update') }}"
+                                    class="p-button-success" [disabled]="rateChartInputForm.invalid"
+                                    (click)="updateRateChart()"></button>
+                            </ng-template>
+                        </p-dialog>
                     </div>
                 </p-tabPanel>
 
@@ -449,8 +594,8 @@
                         </div>
 
                         <!-- -- Manual input form ----------------------- -->
-                        <div *ngIf="!isReadOnly && tabularVisibility['ntRateCharts']" class="tabular-input-form"
-                            [formGroup]="ntRateChartInputForm">
+                        <div *ngIf="!isReadOnly && tabularVisibility['ntRateCharts'] && ntRateChartEditIndex === null"
+                            class="tabular-input-form" [formGroup]="ntRateChartInputForm">
                             <div class="form-field col-span-3">
                                 <label class="form-label">{{ t('label.service', 'Service') }} <span
                                         class="required-mark">*</span></label>
@@ -597,14 +742,8 @@
                             </div>
                             <div class="form-actions col-span-3">
                                 <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-success"
-                                    [disabled]="ntRateChartInputForm.invalid"
-                                    (click)="ntRateChartEditIndex !== null ? updateNtRateChart() : addNtRateChart()">
-                                    {{ ntRateChartEditIndex !== null ? (t('buttons.update', 'Update')) :
-                                    (t('buttons.add', 'Add')) }}
-                                </button>
-                                <button *ngIf="!isReadOnly && ntRateChartEditIndex !== null" pButton type="button"
-                                    class="p-button p-button-secondary ml-2" (click)="cancelNtRateChartEdit()">
-                                    {{ t('buttons.cancel', 'Cancel') }}
+                                    [disabled]="ntRateChartInputForm.invalid" (click)="addNtRateChart()">
+                                    {{ t('buttons.add', 'Add') }}
                                 </button>
                             </div>
                         </div>
@@ -631,6 +770,120 @@
                                 [emptyMessage]="t('label.noDataFound', 'No rate charts added yet')">
                             </app-sortable-filter-table>
                         </div>
+
+                        <!-- NT Edit Dialog — same ntRateChartInputForm, add form *ngIf'd out so only one is in DOM -->
+                        <p-dialog header="{{ t('dialog.editNonTransportRateChart', 'Edit Non-Transport Rate Chart') }}"
+                            [(visible)]="ntEditDialogVisible" (onHide)="cancelNtRateChartEdit()" [modal]="true"
+                            [style]="{ width: '75vw' }" [breakpoints]="{ '960px': '85vw', '641px': '95vw' }"
+                            [closable]="true" [appendTo]="'body'">
+                            <div *ngIf="ntEditDialogVisible" [formGroup]="ntRateChartInputForm"
+                                class="grid grid-cols-12 gap-4 p-4">
+                                <div class="form-field col-span-4">
+                                    <label class="form-label">{{ t('label.service', 'Service') }} <span class="required-mark">*</span></label>
+                                    <p-dropdown [appendTo]="'body'" [filter]="true" [showClear]="true"
+                                        (onChange)="onChangeNtService($event)" (onFilter)="onServiceDropdownTypeahead($event)"
+                                        formControlName="serviceId" [options]="serviceIdOptions"
+                                        optionLabel="label" optionValue="value"
+                                        placeholder="{{ t('placeholder.selectService', 'Select Service') }}"
+                                        class="form-dropdown"></p-dropdown>
+                                </div>
+                                <div class="form-field col-span-4">
+                                    <label class="form-label">{{ t('label.subService', 'Sub Service') }} <span class="required-mark">*</span></label>
+                                    <p-dropdown [appendTo]="'body'" [filter]="true" [showClear]="true"
+                                        (onFilter)="onNtSubServiceDropdownTypeahead($event)"
+                                        formControlName="subServiceId" [options]="ntSubServiceIdOptions"
+                                        optionLabel="label" optionValue="value"
+                                        placeholder="{{ t('placeholder.selectSubService', 'Select Sub Service') }}"
+                                        class="form-dropdown"></p-dropdown>
+                                </div>
+                                <div class="form-field col-span-4">
+                                    <label class="form-label">{{ t('label.materialType', 'Material Type') }}</label>
+                                    <p-dropdown [appendTo]="'body'" [showClear]="true" [filter]="true"
+                                        (onFilter)="onMaterialTypeDropdownTypeahead($event)" [options]="materialTypes"
+                                        formControlName="materialTypeId" optionLabel="label" optionValue="value"
+                                        placeholder="{{ t('placeholder.selectMaterialType', 'Select Material Type') }}"
+                                        class="form-dropdown"></p-dropdown>
+                                </div>
+                                <div class="form-field col-span-4">
+                                    <label class="form-label">{{ t('label.geoType', 'Geo Type') }} <span class="required-mark">*</span></label>
+                                    <p-dropdown [appendTo]="'body'" [filter]="true"
+                                        formControlName="geoType" (onChange)="onChangeGeoType($event)"
+                                        [options]="geoTypeOptions" optionLabel="label" optionValue="value"
+                                        placeholder="{{ t('placeholder.selectGeoType', 'Select Geo Type') }}"
+                                        class="form-dropdown"></p-dropdown>
+                                </div>
+                                <div class="form-field col-span-4">
+                                    <label class="form-label">{{ t('label.geoName', 'Geo Name') }} <span class="required-mark">*</span></label>
+                                    <p-dropdown [appendTo]="'body'" [filter]="true"
+                                        formControlName="GeoName" (onChange)="onChangeGeoName($event)"
+                                        [options]="geoNameOptions" optionLabel="label" optionValue="value"
+                                        (onFilter)="onGeoNameDropdownTypeahead($event)"
+                                        placeholder="{{ t('placeholder.selectGeoName', 'Select Geo Name') }}"
+                                        class="form-dropdown"></p-dropdown>
+                                </div>
+                                <div class="form-field col-span-4">
+                                    <label class="form-label">{{ t('label.startDate', 'Start Date') }} <span class="required-mark">*</span></label>
+                                    <p-datepicker formControlName="startDate" dateFormat="dd-M-yy" [appendTo]="'body'"
+                                        placeholder="{{ t('placeholder.selectStartDate', 'Select Start Date') }}"
+                                        [showIcon]="true" class="w-full" [style]="{'width': '100%'}">
+                                    </p-datepicker>
+                                </div>
+                                <div class="form-field col-span-4">
+                                    <label class="form-label">{{ t('label.endDate', 'End Date') }} <span class="required-mark">*</span></label>
+                                    <p-datepicker formControlName="endDate" dateFormat="dd-M-yy" [appendTo]="'body'"
+                                        placeholder="{{ t('placeholder.selectEndDate', 'Select End Date') }}"
+                                        [showIcon]="true" class="w-full" [style]="{'width': '100%'}">
+                                    </p-datepicker>
+                                    <small class="text-red-500" *ngIf="ntRateChartInputForm.hasError('startDateAfterEndDate') && ntRateChartInputForm.get('startDate')?.value && ntRateChartInputForm.get('endDate')?.value">
+                                        {{ t('validation.startDateCannotBeGreaterThanEndDate', 'Start Date cannot be greater than End Date') }}
+                                    </small>
+                                </div>
+                                <div class="form-field col-span-4">
+                                    <label class="form-label">{{ t('label.rate', 'Rate') }} <span class="required-mark">*</span></label>
+                                    <input pInputText formControlName="freightRate" type="number" step="0.01" min="0"
+                                        class="form-input" placeholder="{{ t('placeholder.rate', 'Rate') }}" />
+                                </div>
+                                <div class="form-field col-span-4">
+                                    <label class="form-label">{{ t('label.rateBasis', 'Rate Basis') }} <span class="required-mark">*</span></label>
+                                    <p-dropdown [appendTo]="'body'" formControlName="rateBasisCode"
+                                        [options]="rateBasisCodeOptions" optionLabel="label" optionValue="value"
+                                        placeholder="{{ t('placeholder.selectRateBasis', 'Select Rate Basis') }}"
+                                        class="form-dropdown"></p-dropdown>
+                                </div>
+                                <div class="form-field col-span-4">
+                                    <label class="form-label">{{ t('label.rateBasisUom', 'Rate Basis UOM') }}</label>
+                                    <p-dropdown [appendTo]="'body'" [filter]="true" [showClear]="true"
+                                        (onFilter)="onRateBasisUomTypeahead($event)" formControlName="rateBasisUom"
+                                        [options]="rateBasisUomOptions" optionLabel="label" optionValue="value"
+                                        placeholder="{{ t('placeholder.selectRateBasisUom', 'Select Rate Basis UOM') }}"
+                                        class="form-dropdown"></p-dropdown>
+                                </div>
+                                <div class="form-field col-span-4">
+                                    <label class="form-label">{{ t('label.baseValue', 'Base Value') }}</label>
+                                    <input pInputText formControlName="baseValue" type="number" step="0.01" min="0"
+                                        class="form-input" placeholder="{{ t('placeholder.baseValue', 'Enter Base Value') }}" />
+                                </div>
+                                <div class="form-field col-span-4">
+                                    <label class="form-label">{{ t('label.incrementRate', 'Increment Rate') }}</label>
+                                    <input pInputText formControlName="incrementRate" type="number" step="0.01" min="0"
+                                        class="form-input" placeholder="{{ t('placeholder.incrementRate', 'Enter Increment Rate') }}" />
+                                </div>
+                                <div class="form-field col-span-4">
+                                    <label class="form-label">{{ t('label.includingChargeType', 'Including Charge Type') }}</label>
+                                    <p-multi-select [appendTo]="'body'" formControlName="includingChargeType"
+                                        [options]="chargeTypeOptions" optionLabel="label" optionValue="value"
+                                        placeholder="{{ t('placeholder.selectIncludingChargeType', 'Select Including Charge Type') }}"
+                                        class="form-dropdown"></p-multi-select>
+                                </div>
+                            </div>
+                            <ng-template pTemplate="footer">
+                                <button pButton type="button" label="{{ t('buttons.cancel', 'Cancel') }}"
+                                    class="p-button-secondary" (click)="cancelNtRateChartEdit()"></button>
+                                <button pButton type="button" label="{{ t('buttons.update', 'Update') }}"
+                                    class="p-button-success" [disabled]="ntRateChartInputForm.invalid"
+                                    (click)="updateNtRateChart()"></button>
+                            </ng-template>
+                        </p-dialog>
                     </div>
                 </p-tabPanel>
             </p-tabView>
