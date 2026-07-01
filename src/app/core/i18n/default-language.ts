@@ -674,6 +674,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "historyFor": "History for",
         "noHistoryFound": "No history found",
         "jobSheetNo": "Job Sheet No",
+        "lastJobSheetNo": "Last Job Sheet No.",
         "kmReading": "KM Reading",
         "historyDate": "Date",
         "lastMaintKm": "Last Maintenance KM",
