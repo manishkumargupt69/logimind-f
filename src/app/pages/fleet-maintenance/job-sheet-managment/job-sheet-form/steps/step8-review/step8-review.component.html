@@ -58,6 +58,10 @@
             <span class="font-medium text-gray-800">{{ basicInfo.jobSheetNumber || '-' }}</span>
           </div>
           <div class="flex flex-col gap-1">
+            <span class="text-xs text-gray-500 font-semibold">{{ t('label.lastJobSheetNo', 'Last Job Sheet No.') }}</span>
+            <span class="font-medium text-gray-800">{{ basicInfo.lastJobSheetNo || '-' }}</span>
+          </div>
+          <div class="flex flex-col gap-1">
             <span class="text-xs text-gray-500 font-semibold">{{ t('label.jobSheetType', 'Job Sheet Type') }}</span>
             <span class="font-medium text-gray-800">{{ jobSheetTypeName }}</span>
           </div>

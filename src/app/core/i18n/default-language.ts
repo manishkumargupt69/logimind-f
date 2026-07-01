@@ -635,6 +635,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "selectMechanic": "Select Mechanic"
     },
     "label": {
+        "itemWorkGroup": "Item Work Group",
+        "active": "Active",
         "metalType": "Metal Type",
         "barCodePrint": "Bar Code Print",
         "inWardUnit": "In Ward Unit",
@@ -672,6 +674,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "historyFor": "History for",
         "noHistoryFound": "No history found",
         "jobSheetNo": "Job Sheet No",
+        "lastJobSheetNo": "Last Job Sheet No.",
         "kmReading": "KM Reading",
         "historyDate": "Date",
         "lastMaintKm": "Last Maintenance KM",

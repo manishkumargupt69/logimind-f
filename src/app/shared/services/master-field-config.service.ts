@@ -5650,12 +5650,10 @@ export class MasterFieldConfigService {
                 editable: true,
                 required: true,
                 validations: {
-                  required: true,
-                  pattern: '^[A-Za-z\\s]+$'
+                  required: true
                 },
                 errorMessages: {
-                  required: 'OEM name is required',
-                  pattern: 'OEM name can only contain letters and spaces'
+                  required: 'OEM name is required'
                 }
               },
               transformType: 'firstLetterUpper',
@@ -20515,7 +20513,7 @@ export class MasterFieldConfigService {
                   parentField: { field: 'makeId', mapTo: 'id' },
                   endpoint: 'oem/search-oem',
                   optionLabel: 'product.codeValue',
-                  optionValue: 'id',
+                  optionValue: 'product.codeValue',
                   payload: {
                     select: { product: { select: { codeValue: true } }, nameCode: true, id: true },
                     sortBy: 'product.codeValue',
