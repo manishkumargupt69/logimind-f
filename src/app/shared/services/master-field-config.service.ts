@@ -5650,12 +5650,10 @@ export class MasterFieldConfigService {
                 editable: true,
                 required: true,
                 validations: {
-                  required: true,
-                  pattern: '^[A-Za-z\\s]+$'
+                  required: true
                 },
                 errorMessages: {
-                  required: 'OEM name is required',
-                  pattern: 'OEM name can only contain letters and spaces'
+                  required: 'OEM name is required'
                 }
               },
               transformType: 'firstLetterUpper',
