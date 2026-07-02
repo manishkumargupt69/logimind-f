@@ -11043,7 +11043,7 @@ export class MasterFieldConfigService {
                   payload: {
                     sortBy: 'modelName',
                     sortOrder: 'asc',
-                    select: { emissionStandardId: true, capacityTon: true, tareWeightTon: true, grossWeightTon: true, modelName: true, id: true, makeId: true, totalTyres:true, noOfTyresWithoutStephne: true, noOfStephne: true }
+                    select: { emissionStandardId: true, capacityTon: true, tareWeightTon: true, grossWeightTon: true, modelName: true, id: true, makeId: true, totalTyres: true, noOfTyresWithoutStephne: true, noOfStephne: true }
                   }
                 },
                 placeholder: 'Select a model number'
@@ -18998,7 +18998,6 @@ export class MasterFieldConfigService {
                     }
                   },
                   responseTransform: (res: any) => {
-                    console.log(res);
                     const data = res?.data?.data || res?.data || res || [];
                     const EmployeeRoleName = data[0]?.parameterValue;
                     return EmployeeRoleName;
@@ -19876,7 +19875,6 @@ export class MasterFieldConfigService {
                     }
                   },
                   responseTransform: (res: any) => {
-                    console.log(res);
                     const data = res?.data?.data || res?.data || res || [];
                     const supervisorName = data[0]?.parameterValue;
                     return supervisorName;
