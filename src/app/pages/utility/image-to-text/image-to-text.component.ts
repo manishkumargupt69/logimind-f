@@ -49,7 +49,7 @@ export class ImageToTextComponent {
     { label: 'Recognize License Plate', value: 'RecognizeLicensePlate' },
     { label: 'Validate Number Plate with Human Detect', value: 'ValidateNumberPlateWithHumanDetect' },
     { label: 'Check Duplicate Image', value: 'CheckDuplicateImage' },
-    { label: 'Extract GC Details', value: 'ExtractGcDetails' },
+    { label: 'Extract CN Details', value: 'ExtractGcDetails' },
     { label: 'Extract Contract Clauses', value: 'ExtractContractClauses' }
   ];
   selectedDocType: string = '';
