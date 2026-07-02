@@ -303,9 +303,9 @@
               ({{filteredEligibleJobs.length || 0}})</h3>
           </div>
           <div class="table-header-summary text-xs text-gray-500 flex gap-2">
-            <span class="bg-gray-100 px-2 py-0.5 rounded">{{ eligibleTotalWeight || 0 }} {{ weightUomLabel }}</span>
-            <span class="bg-gray-100 px-2 py-0.5 rounded">{{ eligibleTotalVolume || 0 }} {{ volumeUomLabel }}</span>
-            <span class="bg-gray-100 px-2 py-0.5 rounded">{{ eligibleTotalDistance || 0 }} Km</span>
+            <span class="bg-gray-100 px-2 py-0.5 rounded">{{ eligibleTotalWeight | number:'1.2-2' }} {{ weightUomLabel }}</span>
+            <span class="bg-gray-100 px-2 py-0.5 rounded">{{ eligibleTotalVolume | number:'1.2-2' }} {{ volumeUomLabel }}</span>
+            <span class="bg-gray-100 px-2 py-0.5 rounded">{{ eligibleTotalDistance | number:'1.2-2' }} Km</span>
           </div>
           <div class="table-header-actions flex gap-2">
             <button pButton type="button"
@@ -351,8 +351,8 @@
                     }}</span>
                 </td>
                 <td>{{ resolveJobCnType(row) }}</td>
-                <td class="font-semibold text-right">{{ row.totalWeight }}</td>
-                <td class="font-semibold text-right">{{ row.totalVolume }}</td>
+                <td class="font-semibold text-right">{{ row.totalWeight | number:'1.2-2' }}</td>
+                <td class="font-semibold text-right">{{ row.totalVolume | number:'1.2-2' }}</td>
                 <td class="text-center"><span
                     class="px-2 py-0.5 rounded text-[11px] border border-gray-300 bg-gray-50 text-gray-600 font-medium">{{
                     row.mode }}</span></td>
@@ -396,9 +396,9 @@
               ({{plannedJobs.length || 0}})</h3>
           </div>
           <div class="table-header-summary text-xs text-gray-500 flex gap-2">
-            <span class="bg-gray-100 px-2 py-0.5 rounded">Max Load: {{ maxWeight || 0 }} {{ weightUomLabel }}</span>
-            <span class="bg-gray-100 px-2 py-0.5 rounded">{{ totalVolume || 0 }} {{ volumeUomLabel }}</span>
-            <span class="bg-gray-100 px-2 py-0.5 rounded">{{ plannedTotalDistance || 0 }} Km</span>
+            <span class="bg-gray-100 px-2 py-0.5 rounded">Max Load: {{ maxWeight | number:'1.2-2' }} {{ weightUomLabel }}</span>
+            <span class="bg-gray-100 px-2 py-0.5 rounded">{{ totalVolume | number:'1.2-2' }} {{ volumeUomLabel }}</span>
+            <span class="bg-gray-100 px-2 py-0.5 rounded">{{ plannedTotalDistance | number:'1.2-2' }} Km</span>
           </div>
           <div class="table-header-actions flex gap-2">
             <button pButton type="button"
@@ -445,8 +445,8 @@
                     }}</span>
                 </td>
                 <td>{{ resolveJobCnType(row) }}</td>
-                <td class="font-semibold text-right">{{ row.totalWeight }}</td>
-                <td class="font-semibold text-right">{{ row.totalVolume }}</td>
+                <td class="font-semibold text-right">{{ row.totalWeight | number:'1.2-2' }}</td>
+                <td class="font-semibold text-right">{{ row.totalVolume | number:'1.2-2' }}</td>
                 <td class="text-center"><span
                     class="px-2 py-0.5 rounded text-[11px] border border-gray-300 bg-gray-50 text-gray-600 font-medium">{{
                     row.mode }}</span></td>
@@ -607,7 +607,7 @@
           class="flex items-center gap-1.5 text-purple-700 bg-purple-50 px-2.5 py-1 rounded text-xs font-semibold border border-purple-100 cursor-pointer"
           [pTooltip]="'Max Load'" tooltipPosition="top">
           <i class="pi pi-info-circle text-purple-600"></i>
-          <strong>Max Load: {{ maxWeight || 0 }} {{ weightUomLabel }}</strong>
+          <strong>Max Load: {{ maxWeight | number:'1.2-2' }} {{ weightUomLabel }}</strong>
         </span>
       </div>
 
