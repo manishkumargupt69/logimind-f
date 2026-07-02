@@ -941,7 +941,9 @@ export const ODA_ENDPOINTS = {
 }
 export const TYRE_MASTER_ENDPOINTS = {
     GET_ALL: 'tyreMaster/search-tyreMaster',
-    GET_DETAIL: 'tyreMaster/details-tyreMaster'
+    GET_DETAIL: 'tyreMaster/details-tyreMaster',
+    ISSUED: 'tyreMaster/issue-to-vehicle',
+    RECEIPT: 'tyreMaster/receipt-from-vehicle',
 }
 export const API_LOG_ENDPOINTS = {
     GET_ALL: 'apiLog/search-apiLog',
