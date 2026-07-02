@@ -61,7 +61,7 @@ export class IstnReceiveComponent implements OnDestroy {
 
   exportFn = (payload: any) => {
     const finalPayload = this.buildPayload(payload);
-    return this.stockService.getStockTransfers(finalPayload);
+    return this.stockService.getStockTransfersReceive(finalPayload);
   };
 
   constructor(private route: ActivatedRoute) { }
@@ -103,7 +103,7 @@ export class IstnReceiveComponent implements OnDestroy {
 
   getData(payload: any) {
     const apiPayload = this.buildPayload();
-    this.stockService.getStockTransfers(apiPayload).subscribe((response: any) => {
+    this.stockService.getStockTransfersReceive(apiPayload).subscribe((response: any) => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });

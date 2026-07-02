@@ -362,6 +362,14 @@ export const OEM_ENDPOINTS = {
     GET_DETAIL: `oem/details-oem`
 };
 
+export const OEM_PRODUCT_ENDPOINTS = {
+    ADD: `oem-product/add-oem-product`,
+    GET_ALL: `oem-product/search-oem-product`,
+    UPDATE: `oem-product/update-oem-product`,
+    DELETE: `oem-product/delete-oem-product`,
+    GET_DETAIL: `oem-product/details-oem-product`
+};
+
 export const JOB_ENDPOINTS = {
     ADD: `job/add-job`,
     GET_ALL: `job/search-job`,
@@ -636,6 +644,8 @@ export const PR_ENDPOINTS = {
 };
 export const INTERNAL_STOCK_TRANSFER_ENDPOINTS = {
     GET_ALL: 'internalStockTransfer/search-internalStockTransfer',
+    GET_ALL_RECEIVE: 'internalStockTransfer/search-receive-internalStockTransfer',
+    GET_ALL_DISPATCH: 'internalStockTransfer/search-dispatch-internalStockTransfer',
     ADD: 'internalStockTransfer/add-internalStockTransfer',
     UPDATE: 'internalStockTransfer/update-internalStockTransfer',
     DELETE: 'internalStockTransfer/delete-internalStockTransfer',
@@ -941,7 +951,9 @@ export const ODA_ENDPOINTS = {
 }
 export const TYRE_MASTER_ENDPOINTS = {
     GET_ALL: 'tyreMaster/search-tyreMaster',
-    GET_DETAIL: 'tyreMaster/details-tyreMaster'
+    GET_DETAIL: 'tyreMaster/details-tyreMaster',
+    ISSUED: 'tyreMaster/issue-to-vehicle',
+    RECEIPT: 'tyreMaster/receipt-from-vehicle',
 }
 export const API_LOG_ENDPOINTS = {
     GET_ALL: 'apiLog/search-apiLog',

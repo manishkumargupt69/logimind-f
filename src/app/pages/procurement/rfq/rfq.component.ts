@@ -15,6 +15,7 @@ import { RadioButtonModule } from 'primeng/radiobutton';
 import { ProcurementService } from '../procurement.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { primeNgModules } from "@/importPrimeNg";
+import { RFQ_ENDPOINTS } from '@/apiEndPoint';
 
 @Component({
   selector: 'app-rfq',
@@ -33,6 +34,11 @@ export class RfqComponent implements OnInit, OnDestroy {
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
   private commonFunctionService = inject(CommonFunctionService);
+
+  printConfig = {
+    endPoint: RFQ_ENDPOINTS.GET_DETAIL,
+    print: true
+  }
 
   rowData: any[] = [];
   totalItems: number = 0;

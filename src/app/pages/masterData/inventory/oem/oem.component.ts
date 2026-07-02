@@ -10,6 +10,7 @@ import { Subject, takeUntil } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { InventoryService } from '../inventory.service';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 @Component({
   selector: 'app-oem',
@@ -28,8 +29,10 @@ export class OemComponent implements OnDestroy {
   private inventoryService = inject(InventoryService);
   private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
-  private roleManagementService = inject(RoleManagementService)
-  private commonfunctionservice = inject(CommonFunctionService)
+  private roleManagementService = inject(RoleManagementService);
+  private commonfunctionservice = inject(CommonFunctionService);
+  private translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
   private destroy$ = new Subject<void>();
   rowData: any[] = [];
@@ -39,6 +42,7 @@ export class OemComponent implements OnDestroy {
   showEdit = false;
   showDelete = false;
   showView = false;
+  showProductForm = false;
   moduleName = '';
   componentName = '';
   columnDefs = [];
@@ -92,6 +96,7 @@ export class OemComponent implements OnDestroy {
     this.showAdd = permissions.includes('write');
     this.showEdit = permissions.includes('write');
     this.showDelete = permissions.includes('delete');
+    this.showProductForm = permissions.includes('write');
   }
 
   getData(payload: any) {
@@ -109,18 +114,23 @@ export class OemComponent implements OnDestroy {
       ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
-      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),      ...extra,
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}), ...extra,
       include: {
-        product: { select: { codeValue: true } },
+        oemProducts: {
+          select: {
+            product: {
+              select: { codeValue: true }
+            }, description: true
+          }
+        }
       }
     };
   }
 
   async addData() {
     this.router.navigate(['/masterData/inventory/oem/oem-form'], {
-      info: {
-        master: 'oem',
-        initialValue: {},
+      queryParams: {
+        mode: 'add',
         returnUrl: this.router.url
       }
     });
@@ -131,20 +141,16 @@ export class OemComponent implements OnDestroy {
       this.utilityService.showWarn('Please select a row to edit.');
       return;
     }
-    // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
       this.utilityService.showWarn('You are not allowed to edit this record.');
       return;
     }
     this.router.navigate(['/masterData/inventory/oem/oem-form'], {
-      info: {
-        master: 'oem',
-        initialValue: selected,
-        returnUrl: this.router.url
-      }
+      state: { row: selected }
     });
   }
+
   viewData(row: any) {
     if (!row) {
       this.inventoryService.getOem(this.buildPayload()).subscribe(response => {
@@ -155,12 +161,21 @@ export class OemComponent implements OnDestroy {
     }
     const selected = Array.isArray(row) ? row[0] : row;
     this.router.navigate(['/masterData/inventory/oem/oem-form'], {
-      info: {
-        master: 'oem',
-        initialValue: selected,
-        returnUrl: this.router.url,
+      state: {
+        row: selected,
         viewOnly: true
       }
+    });
+  }
+
+  onProduct(row: any) {
+    if (!row) {
+      this.utilityService.showWarn('Please select a row to view its products.');
+      return;
+    }
+    const selected = Array.isArray(row) ? row[0] : row;
+    this.router.navigate(['/masterData/inventory/oem-product/product-form'], {
+      state: { row: selected }
     });
   }
 
@@ -185,10 +200,6 @@ export class OemComponent implements OnDestroy {
       },
     });
   }
-
-
-
-
 
   ngOnDestroy(): void {
     this.destroy$.next();

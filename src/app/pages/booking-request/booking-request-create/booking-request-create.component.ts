@@ -3937,6 +3937,11 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     payload.totalPackages = this.getTotalGoodsQuantity();
     payload.totalDistance = this.getTotalDistance();
 
+    if(!payload.bookingJobs.length){
+      this.utilityService.showError('Please add at least one job.');
+      return;
+    }
+
     // Prepare FormData: main form as JSON, documents as binary, and metadata for each file
     const formData = new FormData();
     formData.append('data', JSON.stringify(payload));
@@ -4549,9 +4554,27 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   }
 
 
+  resetLegMaster(data:any) {
+    data.forEach((service:any) => {
+      service.SubService?.forEach((subService:any) => {
+        if (subService.legMaster?.length) {
+          subService.legMaster = [];
+        }
+      });
+    });
+  }
+
+
   prepareAllServicesSelection(dontRebuild?: boolean): void {
     const network = this.transportServiceNetwork?.network;
     const jobs: any[] = this.transportServiceNetwork?.subServiceType?.JobMaster || [];
+
+    if(!dontRebuild){
+      this.resetLegMaster(this.serviceJobsData);
+      if(this.bookingJobs && Array.isArray(this.bookingJobs) && this.bookingJobs.length){
+        this.bookingJobs.splice(0, this.bookingJobs.length, ...this.bookingJobs.filter(x => x?.jobType !== 'TRANSPORT'));
+      }
+    }    
 
     if (!this.transportServiceNetwork?.id || !network?.length) return;
 
@@ -4724,26 +4747,30 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         });
 
       selectedJobs?.forEach((job: any, jobIdx: number) => {
-        rows.push({
-          id: rowId++,
-          serviceName,
-          subServiceName,
-          from: job.from || '',
-          to: job.to || '',
-          mode: job.mode || '',
-          jobId: job.id || '',
-          distance: job.totalDistance || job.googleKm || 0,
-          transitTime: job.transitTime || 0,
-          descriptions: job.descriptions || '',
-          jobName: job.jobName?.nameCode || job.jobName || '',
-          legBehavior: job.legBehavior || '',
-          jobType: job.jobType || '',
-          jobLocation: job.jobName?.jobLocation || job?.jobLocation || '',
-          sequence: jobIdx + 1,
-          mandatory: job.mandatory ?? false,
-          bookingTask: Array.isArray(job.TaskMaster) ? job.TaskMaster : [],
-          tasksCount: Array.isArray(job.TaskMaster) ? job.TaskMaster.length : 0
-        });
+        const legBehavior= job.legBehavior;
+        const jobType= job.jobType;
+        if(!(jobType==='TRANSPORT' && !legBehavior)){
+          rows.push({
+            id: rowId++,
+            serviceName,
+            subServiceName,
+            from: job.from || '',
+            to: job.to || '',
+            mode: job.mode || '',
+            jobId: job.id || '',
+            distance: job.totalDistance || job.googleKm || 0,
+            transitTime: job.transitTime || 0,
+            descriptions: job.descriptions || '',
+            jobName: job.jobName?.nameCode || job.jobName || '',
+            legBehavior: job.legBehavior || '',
+            jobType: job.jobType || '',
+            jobLocation: job.jobName?.jobLocation || job?.jobLocation || '',
+            sequence: jobIdx + 1,
+            mandatory: job.mandatory ?? false,
+            bookingTask: Array.isArray(job.TaskMaster) ? job.TaskMaster : [],
+            tasksCount: Array.isArray(job.TaskMaster) ? job.TaskMaster.length : 0
+          });
+        }
       });
     });
     let sequence = 1;
@@ -4833,6 +4860,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.operationService.getServiceNetwork(payload).subscribe((response: any) => {
       if (response && response?.data?.data?.length > 0) {
         this.transportServiceNetwork = response?.data?.data[0] || {};
+        if(!this.transportServiceNetwork.network || this.transportServiceNetwork.network.length == 0){
+          this.utilityService.showWarn('No network leg found for the selected service and sub-service.');
+        }
         this.prepareAllServicesSelection(dontRefresh);
       }
     }, (error: any) => {

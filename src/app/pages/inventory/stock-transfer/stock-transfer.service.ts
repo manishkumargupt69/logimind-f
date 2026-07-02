@@ -12,6 +12,14 @@ export class StockTransferService {
         return this.apiClient.post(INTERNAL_STOCK_TRANSFER_ENDPOINTS['GET_ALL'], payload);
     }
 
+    getStockTransfersReceive(payload: any) {
+        return this.apiClient.post(INTERNAL_STOCK_TRANSFER_ENDPOINTS['GET_ALL_RECEIVE'], payload);
+    }
+
+    getStockTransfersDispatch(payload: any) {
+        return this.apiClient.post(INTERNAL_STOCK_TRANSFER_ENDPOINTS['GET_ALL_DISPATCH'], payload);
+    }
+
     deleteStockTransfers(ids: string[]) {
         return this.apiClient.delete(INTERNAL_STOCK_TRANSFER_ENDPOINTS['DELETE'], 'api', { body: { ids } });
     }
