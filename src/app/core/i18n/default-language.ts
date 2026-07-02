@@ -134,7 +134,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "selectVendorFirst": "Select a vendor first",
         "availableAfterDeadline": "Available only after the response deadline has passed",
         "confirmSelection": "Confirm selection",
-        "viewLastWork": "View Last work"
+        "viewLastWork": "View Last work",
+        "sendToPrinter": "Send to printer",
+        "downloadHtml": "Download as HTML file"
     },
     "dialogs": {
         "launchForm": "Launch Form",
@@ -232,6 +234,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "update": "Update",
         "cancel": "Cancel",
         "download": "Download",
+        "print": "Print",
         "addCodeType": "Add CodeType",
         "submit": "Submit",
         "reset": "Reset",
@@ -1008,6 +1011,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "taskInstructions": "Task Instructions",
         "taskActions": "Task Actions",
         "remarks": "Remarks",
+        "nextServiceKm": "Next Service KM",
+        "lastWorkItems": "Last Work Items",
         "verified": "Verified",
         "verifiedBy": "Verified By",
         "verificationRemarks": "Verification Remarks",
@@ -1932,6 +1937,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "enterRegisteredMobile": "Please enter your registered mobile number"
     },
     "info": {
+        "selectVehicleToViewWorkItems": "Select a vehicle to view its last work items",
         "noWorkItemSelected": "No Work Item Selected",
         "selectWorkItemToAssign": "Please select a work item from the dropdown above to view pending job sheets and assign mechanics.",
         "mechanicAssignedSuccess": "Mechanic assigned successfully",
@@ -1958,7 +1964,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "permissionDeniedTitle": "You do not have permission to view this page.",
         "permissionDeniedMessage": "Please contact your system admin if you believe this access should be available to your role.",
         "downloadStarted": "Download started successfully.",
-        "uploadSuccess": "Excel uploaded and processed successfully."
+        "uploadSuccess": "Excel uploaded and processed successfully.",
+        "loadingPreview": "Loading preview...",
+        "noPreviewAvailable": "No preview available."
     },
     "meta": {
         "lang": "en",

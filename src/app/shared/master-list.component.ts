@@ -310,8 +310,8 @@ export class HtmlTooltipComponent {
 
   <!-- Footer -->
   <div class="master-list-footer">
+  @if(showExportButtons) {
     <app-export-buttons
-      *ngIf="showExportButtons"
       [exportFn]="exportFn"
       [sortBy]="sortModel?.[0]?.colId || ''"
       [sortOrder]="sortModel?.[0]?.sort || ''"
@@ -320,14 +320,15 @@ export class HtmlTooltipComponent {
       [totalItems]="totalItems"
       (limitChange)="onExportLimitChange($event)"
     ></app-export-buttons>
-
+  }
+  @if(showPagination) {
     <app-pagination
-      *ngIf="showPagination"
       [totalItems]="totalItems"
       [itemsPerPage]="limit"
       [currentPage]="page"
       (pageChange)="goToPage($event)"
     ></app-pagination>
+  }
   </div>
 </div>
 

@@ -4724,26 +4724,30 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         });
 
       selectedJobs?.forEach((job: any, jobIdx: number) => {
-        rows.push({
-          id: rowId++,
-          serviceName,
-          subServiceName,
-          from: job.from || '',
-          to: job.to || '',
-          mode: job.mode || '',
-          jobId: job.id || '',
-          distance: job.totalDistance || job.googleKm || 0,
-          transitTime: job.transitTime || 0,
-          descriptions: job.descriptions || '',
-          jobName: job.jobName?.nameCode || job.jobName || '',
-          legBehavior: job.legBehavior || '',
-          jobType: job.jobType || '',
-          jobLocation: job.jobName?.jobLocation || job?.jobLocation || '',
-          sequence: jobIdx + 1,
-          mandatory: job.mandatory ?? false,
-          bookingTask: Array.isArray(job.TaskMaster) ? job.TaskMaster : [],
-          tasksCount: Array.isArray(job.TaskMaster) ? job.TaskMaster.length : 0
-        });
+        const legBehavior= job.legBehavior;
+        const jobType= job.jobType;
+        if(!(jobType==='TRANSPORT' && !legBehavior)){
+          rows.push({
+            id: rowId++,
+            serviceName,
+            subServiceName,
+            from: job.from || '',
+            to: job.to || '',
+            mode: job.mode || '',
+            jobId: job.id || '',
+            distance: job.totalDistance || job.googleKm || 0,
+            transitTime: job.transitTime || 0,
+            descriptions: job.descriptions || '',
+            jobName: job.jobName?.nameCode || job.jobName || '',
+            legBehavior: job.legBehavior || '',
+            jobType: job.jobType || '',
+            jobLocation: job.jobName?.jobLocation || job?.jobLocation || '',
+            sequence: jobIdx + 1,
+            mandatory: job.mandatory ?? false,
+            bookingTask: Array.isArray(job.TaskMaster) ? job.TaskMaster : [],
+            tasksCount: Array.isArray(job.TaskMaster) ? job.TaskMaster.length : 0
+          });
+        }
       });
     });
     let sequence = 1;

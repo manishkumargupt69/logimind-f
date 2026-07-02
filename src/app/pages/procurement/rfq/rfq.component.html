@@ -1,11 +1,11 @@
-<app-master-list
-  [tableKey]="'RFQ'" [rowData]="rowData" [columnDefs]="columnDefs" [defaultColDef]="defaultColDef"
-  [gridOptions]="gridOptions" [totalItems]="totalItems" [page]="lastPayload.page" [limit]="lastPayload.limit"
-  (add)="addData()" (edit)="editData($event)" (delete)="confirmDelete($event)" (view)="viewData($event)"
-  [showActionToolbar]="true" [showGlobalSearch]="true" [showExportButtons]="true" [showPagination]="true"
-  [exportFn]="exportFn" (payloadChange)="onTablePayload($event)" [showAdd]="showAdd" [showEdit]="showEdit"
-  [showDelete]="showDelete" [showView]="showView" [showAddPo]="showAddPo" [enableAddPo]="enableAddPo"
-  (addPo)="onAddPo()" [moduleName]="moduleName" [componentName]="componentName" (selectionChange)="onSelectionChange($event)">
+<app-master-list [printConfig]="printConfig" [tableKey]="'RFQ'" [rowData]="rowData" [columnDefs]="columnDefs"
+  [defaultColDef]="defaultColDef" [gridOptions]="gridOptions" [totalItems]="totalItems" [page]="lastPayload.page"
+  [limit]="lastPayload.limit" (add)="addData()" (edit)="editData($event)" (delete)="confirmDelete($event)"
+  (view)="viewData($event)" [showActionToolbar]="true" [showGlobalSearch]="true" [showExportButtons]="true"
+  [showPagination]="true" [exportFn]="exportFn" (payloadChange)="onTablePayload($event)" [showAdd]="showAdd"
+  [showEdit]="showEdit" [showDelete]="showDelete" [showView]="showView" [showAddPo]="showAddPo"
+  [enableAddPo]="enableAddPo" (addPo)="onAddPo()" [moduleName]="moduleName" [componentName]="componentName"
+  (selectionChange)="onSelectionChange($event)">
 </app-master-list>
 
 <p-confirmDialog></p-confirmDialog>
@@ -13,14 +13,19 @@
 <p-dialog [(visible)]="showPoDialog" [modal]="true" [styleClass]="'po-dialog'" [maximizable]="true">
   <div class="po-dialog-content">
     <div class="po-rfq-info">
-      <div class="po-rfq-info-item"><span class="po-rfq-label">RFQ No:</span> <span class="po-rfq-value">{{selectedRfq?.rfqNumber}}</span></div>
-      <div class="po-rfq-info-item"><span class="po-rfq-label">Department:</span> <span class="po-rfq-value">{{selectedRfq?.department?.nameCode}}</span></div>
-      <div class="po-rfq-info-item"><span class="po-rfq-label">Item Group:</span> <span class="po-rfq-value">{{selectedRfq?.itemGroup?.nameCode}}</span></div>
-      <div class="po-rfq-info-item"><span class="po-rfq-label">Delivery Location:</span> <span class="po-rfq-value">{{selectedRfq?.deliveryLocation?.nameCode}}</span></div>
+      <div class="po-rfq-info-item"><span class="po-rfq-label">RFQ No:</span> <span
+          class="po-rfq-value">{{selectedRfq?.rfqNumber}}</span></div>
+      <div class="po-rfq-info-item"><span class="po-rfq-label">Department:</span> <span
+          class="po-rfq-value">{{selectedRfq?.department?.nameCode}}</span></div>
+      <div class="po-rfq-info-item"><span class="po-rfq-label">Item Group:</span> <span
+          class="po-rfq-value">{{selectedRfq?.itemGroup?.nameCode}}</span></div>
+      <div class="po-rfq-info-item"><span class="po-rfq-label">Delivery Location:</span> <span
+          class="po-rfq-value">{{selectedRfq?.deliveryLocation?.nameCode}}</span></div>
     </div>
 
     <div *ngIf="selectedRfq?.rfqItem?.length && selectedRfq?.bid?.bidSuppliers?.length; else noData">
-      <div class="po-instruction-text">* Select a vendor for each item. Rows with a pre-assigned vendor are locked.</div>
+      <div class="po-instruction-text">* Select a vendor for each item. Rows with a pre-assigned vendor are locked.
+      </div>
 
       <div class="po-table-wrapper">
         <table class="po-vendor-table">
@@ -40,7 +45,7 @@
           </thead>
           <tbody>
             <tr *ngFor="let item of selectedRfq.rfqItem; let i = index"
-                [class.po-row-locked]="isPrefillItem(item.itemId)">
+              [class.po-row-locked]="isPrefillItem(item.itemId)">
               <td class="po-td-item-code">
                 <span class="po-lock-icon" *ngIf="isPrefillItem(item.itemId)" title="Vendor pre-assigned">
                   <i class="pi pi-lock"></i>
@@ -56,16 +61,9 @@
                     <span class="po-price-badge">₹&nbsp;{{ getSupplierPrice(supplier, item) }}</span>
                     <span class="po-rank-badge">Rank:{{ getSupplierScoreRanking(supplier, item) }}</span>
                     <span class="po-rating-badge">Rating:{{ getSupplierRating(supplier) }}</span>
-                    <label class="po-vendor-select-label"
-                           [class.po-vendor-select-locked]="isPrefillItem(item.itemId)">
-                      <input
-                        type="radio"
-                        class="po-vendor-radio"
-                        [name]="'vendorSelect' + i"
-                        [value]="supplier"
-                        [(ngModel)]="selectedVendors[item.itemId]"
-                        [disabled]="isPrefillItem(item.itemId)"
-                      />
+                    <label class="po-vendor-select-label" [class.po-vendor-select-locked]="isPrefillItem(item.itemId)">
+                      <input type="radio" class="po-vendor-radio" [name]="'vendorSelect' + i" [value]="supplier"
+                        [(ngModel)]="selectedVendors[item.itemId]" [disabled]="isPrefillItem(item.itemId)" />
                       <span class="po-select-text">
                         {{ isPrefillItem(item.itemId) ? 'Assigned' : 'Select' }}
                       </span>
@@ -79,7 +77,9 @@
       </div>
     </div>
 
-    <ng-template #noData><div class="po-no-vendors">No items or suppliers found.</div></ng-template>
+    <ng-template #noData>
+      <div class="po-no-vendors">No items or suppliers found.</div>
+    </ng-template>
     <div class="po-dialog-actions">
       <button class="po-btn po-btn-cancel" (click)="showPoDialog=false">Cancel</button>
       <button class="po-btn po-btn-save" [disabled]="!isSelectionValid()" (click)="savePoSelection()">Save</button>

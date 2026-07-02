@@ -3902,7 +3902,7 @@ export class MasterFieldConfigService {
                   payload: {
                     sortBy: 'modelName',
                     sortOrder: 'asc',
-                    select: { emissionStandardId: true, capacityTon: true, tareWeightTon: true, grossWeightTon: true, modelName: true, id: true, makeId: true, noOfTyres: true, noOfStephne: true }
+                    select: { emissionStandardId: true, capacityTon: true, tareWeightTon: true, grossWeightTon: true, modelName: true, id: true, makeId: true, noOfTyresWithoutStephne: true, noOfStephne: true }
                   }
                 },
                 placeholder: 'Select a model number'
@@ -11043,14 +11043,7 @@ export class MasterFieldConfigService {
                   payload: {
                     sortBy: 'modelName',
                     sortOrder: 'asc',
-                    select: { emissionStandardId: true, capacityTon: true, tareWeightTon: true, grossWeightTon: true, modelName: true, id: true, makeId: true, noOfTyres: true, noOfStephne: true }
-                  },
-                  responseTransform: (response: any) => {
-                    const data = response?.data?.data || [];
-                    data.forEach((item: any) => {
-                      item.noOfTyres = (item.noOfTyres || 0) + (item.noOfStephne || 0);
-                    });
-                    return data;
+                    select: { emissionStandardId: true, capacityTon: true, tareWeightTon: true, grossWeightTon: true, modelName: true, id: true, makeId: true, totalTyres:true, noOfTyresWithoutStephne: true, noOfStephne: true }
                   }
                 },
                 placeholder: 'Select a model number'
@@ -11407,7 +11400,7 @@ export class MasterFieldConfigService {
                 colClass: 'col-span-3',
                 placeholder: 'e.g. 16',
                 linkedTo: 'model',
-                linkedField: 'noOfTyres',
+                linkedField: 'totalTyres',
                 config: {
                   type: 'number', editable: false,
                   validations: {
@@ -21293,7 +21286,7 @@ export class MasterFieldConfigService {
                   payload: {
                     sortBy: 'modelName',
                     sortOrder: 'asc',
-                    select: { emissionStandardId: true, capacityTon: true, tareWeightTon: true, grossWeightTon: true, modelName: true, id: true, makeId: true, noOfTyres: true, noOfStephne: true, size: true }
+                    select: { emissionStandardId: true, capacityTon: true, tareWeightTon: true, grossWeightTon: true, modelName: true, id: true, makeId: true, noOfTyresWithoutStephne: true, noOfStephne: true, size: true }
                   }
                 },
                 placeholder: 'Select a model number'

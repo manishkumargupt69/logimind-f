@@ -18,6 +18,7 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { BookingService } from '../services/booking.service';
 import { ServiceJobsDialogComponent } from '@/shared/components/service-jobs-dialog/service-jobs-dialog.component';
 import { MasterDataService } from '../services/master-data.service';
+import { BOOKING_ENDPOINTS } from '@/apiEndPoint';
 
 
 @Component({
@@ -46,6 +47,10 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
   private translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
   private destroy$ = new Subject<void>();
+  printConfig = {
+    endPoint: BOOKING_ENDPOINTS.GET_DETAIL,
+    print: true
+  }
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -129,8 +134,8 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
             "nameCode": true
           }
         },
-        serviceNetwork:{select:{name:true}},
-        vehicleType:{select:{vehicleType:true}},
+        serviceNetwork: { select: { name: true } },
+        vehicleType: { select: { vehicleType: true } },
         "shipmentDetails": {
           "select": {
             "ghuName": true, "ghuDescription": true, "quantity": true, "goodsValue": true, "weight": true
@@ -320,7 +325,7 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
         this.bookingService.deleteBooking(idArray).subscribe({
           next: (response: any) => {
             this.getData(this.lastPayload);
-            this.utilityService.showSuccess( response?.message || 'BR(s) deleted successfully.');
+            this.utilityService.showSuccess(response?.message || 'BR(s) deleted successfully.');
           },
           error: (err) => {
             this.utilityService.showError(err?.error?.message || 'Failed to delete BR(s). Please try again.');
