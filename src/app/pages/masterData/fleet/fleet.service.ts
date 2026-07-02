@@ -38,6 +38,10 @@ export class FleetService {
     return this.apiClient.delete(VEHICLE_ENDPOINTS.DELETE, 'api', { body: { ids } });
   }
 
+  detailVehicle(id: string, payload?: any): Observable<any> {
+    return this.apiClient.post(`${VEHICLE_ENDPOINTS.GET_DETAIL}/${id}`, payload);
+  }
+
   // Driver
   getDriver(payload: any): Observable<any> {
     return this.apiClient.post(DRIVER_MASTER_ENDPOINTS.GET_ALL, payload);

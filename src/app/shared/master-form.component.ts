@@ -97,7 +97,7 @@ export class MasterFormComponent implements OnInit {
 
       const masterIndex = urlSegments.findIndex(segment =>
         ['state', 'district', 'region', 'country', 'city', 'zone', 'subzone', 'postalCode', 'suburb', 'user-branch', 'mapping',
-          'item', 'article', 'packing-material', 'oem', 'equipment', 'customerContract', 'cusGhuMap', 'status', 'transaction',
+          'item', 'article', 'packing-material', 'equipment', 'customerContract', 'cusGhuMap', 'status', 'transaction',
           'client', 'user', 'company', 'role', 'roleComponent', 'component', 'application', 'sub-process', 'vehicle-event',
           'language', 'financialYear', 'activityMaster', 'processLevel', 'roleBasedDataSecurity', 'oda', 'systemLevel', 'job', 'access-management', 'accessManagement',
           'transport-route', 'service-network', 'branch', 'ship-point', 'driver', 'carrier', 'schedule', 'api', 'problem-type', 'product-model', 'ledgerConfig',
@@ -989,7 +989,6 @@ export class MasterFormComponent implements OnInit {
       'cusGhuMap': '/masterData/creditControl/cus-ghu-map',
       'item': '/masterData/inventory/item',
       'article': '/masterData/inventory/article',
-      'oem': '/masterData/inventory/oem',
       'service-job-map': '/master/config/service-job-map',
       'customerGroup': '/masterData/creditControl/customer-group',
       'prefix': '/masterData/admin/document-numbering',
