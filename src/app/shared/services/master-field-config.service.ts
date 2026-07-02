@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { environment } from '../../../environment/environment';
 import { TranslationService } from '@/core/i18n/translation.service';
-import { PRODUCT_MODEL_ENDPOINTS, PROCESS_LEVEL_ENDPOINTS, USER_ENDPOINTS } from '@/apiEndPoint';
+import { PRODUCT_MODEL_ENDPOINTS, PROCESS_LEVEL_ENDPOINTS, USER_ENDPOINTS, OEM_PRODUCT_ENDPOINTS } from '@/apiEndPoint';
 
 
 @Injectable({ providedIn: 'root' })
@@ -3902,7 +3902,7 @@ export class MasterFieldConfigService {
                   payload: {
                     sortBy: 'modelName',
                     sortOrder: 'asc',
-                    select: { emissionStandardId: true, capacityTon: true, tareWeightTon: true, grossWeightTon: true, modelName: true, id: true, makeId: true, noOfTyres: true, noOfStephne: true }
+                    select: { emissionStandardId: true, capacityTon: true, tareWeightTon: true, grossWeightTon: true, modelName: true, id: true, makeId: true, noOfTyresWithoutStephne: true, noOfStephne: true }
                   }
                 },
                 placeholder: 'Select a model number'
@@ -5633,55 +5633,6 @@ export class MasterFieldConfigService {
               }
             },
             transformType: 'firstLetterUpper',
-          }
-        ]
-      }
-      case 'oem': {
-        return [
-          {
-            group: 'group.basicInformation',
-            fields: [{
-              name: 'name',
-              label: 'label.name',
-              placeholder: 'e.g., Honda Motors',
-              colClass: 'col-span-3',
-              config: {
-                type: 'text',
-                editable: true,
-                required: true,
-                validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'OEM name is required'
-                }
-              },
-              transformType: 'firstLetterUpper',
-            },
-            {
-              name: 'productId',
-              label: 'label.product',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true,
-                validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'Product is required'
-                }
-              },
-              placeholder: 'Select Product',
-              options: {
-                type: 'dynamic',
-                endpoint: 'quick/search-generalCode',
-                payload: { filters: { codeType: 'OEMProduct' }, sortBy: 'codeValue', sortOrder: 'asc' },
-                optionLabel: 'codeValue',
-                optionValue: 'id'
-              },
-            }
-            ]
           }
         ]
       }
@@ -11043,14 +10994,7 @@ export class MasterFieldConfigService {
                   payload: {
                     sortBy: 'modelName',
                     sortOrder: 'asc',
-                    select: { emissionStandardId: true, capacityTon: true, tareWeightTon: true, grossWeightTon: true, modelName: true, id: true, makeId: true, noOfTyres: true, noOfStephne: true }
-                  },
-                  responseTransform: (response: any) => {
-                    const data = response?.data?.data || [];
-                    data.forEach((item: any) => {
-                      item.noOfTyres = (item.noOfTyres || 0) + (item.noOfStephne || 0);
-                    });
-                    return data;
+                    select: { emissionStandardId: true, capacityTon: true, tareWeightTon: true, grossWeightTon: true, modelName: true, id: true, makeId: true, totalTyres: true, noOfTyresWithoutStephne: true, noOfStephne: true }
                   }
                 },
                 placeholder: 'Select a model number'
@@ -11407,7 +11351,7 @@ export class MasterFieldConfigService {
                 colClass: 'col-span-3',
                 placeholder: 'e.g. 16',
                 linkedTo: 'model',
-                linkedField: 'noOfTyres',
+                linkedField: 'totalTyres',
                 config: {
                   type: 'number', editable: false,
                   validations: {
@@ -18958,6 +18902,7 @@ export class MasterFieldConfigService {
           {
             group: 'group.basicInformation',
             fields: [
+
               {
                 name: 'mechanicTypeId',
                 label: 'label.mechanicType',
@@ -18986,6 +18931,31 @@ export class MasterFieldConfigService {
                 }
               },
               {
+                name: 'employeeRoleName',
+                hide: true,
+                config: {
+                  type: 'get',
+                  fetchOnLoad: true,
+                },
+                getData: {
+                  endpoint: PROCESS_LEVEL_ENDPOINTS.GET_ALL,
+                  payload: {
+                    page: 1,
+                    limit: 1,
+                    sortBy: "createdAt",
+                    sortOrder: "desc",
+                    filters: {
+                      parameterName: "Mechanic_Role"
+                    }
+                  },
+                  responseTransform: (res: any) => {
+                    const data = res?.data?.data || res?.data || res || [];
+                    const EmployeeRoleName = data[0]?.parameterValue;
+                    return EmployeeRoleName;
+                  }
+                },
+              },
+              {
                 name: 'employeeId',
                 label: 'label.employee',
                 colClass: 'col-span-12 md:col-span-6 lg:col-span-3',
@@ -19003,8 +18973,9 @@ export class MasterFieldConfigService {
                 },
                 placeholder: 'placeholder.selectEmployee',
                 options: {
-                  type: 'dynamic',
+                  type: 'dependent',
                   endpoint: 'employee/search-employee',
+                  parentField: { field: 'employeeRoleName', mapTo: 'user.some.userCompany.some.userRole.some.role.roleName' },
                   payload: {
                     sortBy: 'nameCode',
                     sortOrder: 'asc',
@@ -19855,7 +19826,6 @@ export class MasterFieldConfigService {
                     }
                   },
                   responseTransform: (res: any) => {
-                    console.log(res);
                     const data = res?.data?.data || res?.data || res || [];
                     const supervisorName = data[0]?.parameterValue;
                     return supervisorName;
@@ -19876,7 +19846,7 @@ export class MasterFieldConfigService {
                 placeholder: 'placeholder.selectMaintenanceSupervisor',
                 options: {
                   type: 'dependent',
-                  parentField: { field: 'supervisorRoleName', mapTo: 'userCompany.userRole.role.roleName', flatFilter: true },
+                  parentField: { field: 'supervisorRoleName', mapTo: 'userCompany.some.userRole.some.role.roleName' },
                   endpoint: USER_ENDPOINTS.GET_ALL,
                   payload: {
                     sortBy: 'nameCode',
@@ -19887,7 +19857,15 @@ export class MasterFieldConfigService {
                       "nameCode": true
                     },
                     "filters": {
-                      "userCompany.userBranch.branchId": activeBranchId
+                      "userCompany": {
+                        "some": {
+                          "userBranch": {
+                            "some": {
+                              "branchId": activeBranchId
+                            }
+                          }
+                        }
+                      }
                     }
                   },
                   optionLabel: 'nameCode',
@@ -20495,7 +20473,7 @@ export class MasterFieldConfigService {
                 placeholder: 'Select an manufacturer'
               },
               {
-                name: 'productName',
+                name: 'productId',
                 label: 'label.productName',
                 colClass: 'col-span-3',
                 config: {
@@ -20510,14 +20488,28 @@ export class MasterFieldConfigService {
                 },
                 options: {
                   type: 'dependent',
-                  parentField: { field: 'makeId', mapTo: 'id' },
-                  endpoint: 'oem/search-oem',
-                  optionLabel: 'product.codeValue',
-                  optionValue: 'product.codeValue',
+                  parentField: { field: 'makeId', mapTo: 'oemId' },
+                  endpoint: OEM_PRODUCT_ENDPOINTS.GET_ALL,
+                  optionLabel: 'label',
+                  optionValue: 'value',
+                  searchPayloadKey: 'product.codeValue',
+                  searchPayloadType: 'array',
                   payload: {
-                    select: { product: { select: { codeValue: true } }, nameCode: true, id: true },
+                    select: {
+                      productId: true,
+                      product: { select: { codeValue: true, id: true } },
+                      nameCode: true,
+                      id: true
+                    },
                     sortBy: 'product.codeValue',
                     sortOrder: 'asc'
+                  },
+                  responseTransform: (res: any) => {
+                    const data = res?.data?.data || res?.data || res || [];
+                    return data.map((item: any) => ({
+                      label: item?.product?.codeValue || '',
+                      value: item?.product?.id || ''
+                    }));
                   }
                 },
                 placeholder: 'Select a product name'
@@ -21293,7 +21285,7 @@ export class MasterFieldConfigService {
                   payload: {
                     sortBy: 'modelName',
                     sortOrder: 'asc',
-                    select: { emissionStandardId: true, capacityTon: true, tareWeightTon: true, grossWeightTon: true, modelName: true, id: true, makeId: true, noOfTyres: true, noOfStephne: true, size: true }
+                    select: { emissionStandardId: true, capacityTon: true, tareWeightTon: true, grossWeightTon: true, modelName: true, id: true, makeId: true, noOfTyresWithoutStephne: true, noOfStephne: true, size: true }
                   }
                 },
                 placeholder: 'Select a model number'

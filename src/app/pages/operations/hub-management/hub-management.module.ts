@@ -12,7 +12,7 @@ const routes: Routes = [
   { path: '', loadComponent: () => import('./hub-management-landing.component').then((m) => m.HubManagementLandingComponent) },
   { path: 'receipt', loadComponent: () => import('./hub-receipt/hub-receipt.component').then((m) => m.HubReceiptComponent) },
   { path: 'loading', loadComponent: () => import('./hub-loading/hub-loading.component').then((m) => m.HubLoadingComponent) },
-  { path: 'inventory', loadComponent: () => import('./hub-inventory/hub-inventory.component').then((m) => m.HubInventoryComponent) },
+  { path: 'inventory', data: { breadcrumb: 'Consignment Inventory' }, loadComponent: () => import('./hub-inventory/hub-inventory.component').then((m) => m.HubInventoryComponent) },
   { path: 'freight-conversion', loadComponent: () => import('./freight-conversion/freight-conversion.component').then((m) => m.FreightConversionComponent) },
   { path: 'consolidate', loadComponent: () => import('./freight-consolidation/consolidate/freight-consolidate.component').then((m) => m.FreightConsolidateComponent) },
   { path: 'deconsolidate', loadComponent: () => import('./freight-consolidation/deconsolidate/freight-deconsolidate.component').then((m) => m.FreightDeconsolidateComponent) },

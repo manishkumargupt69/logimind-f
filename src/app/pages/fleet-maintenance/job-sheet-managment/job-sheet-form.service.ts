@@ -769,4 +769,8 @@ export class JobSheetFormService {
   getWorkWorkShop(payload: any): Observable<any> {
     return this.apiClient.post<any>(VENDOR_ENDPOINTS.GET_ALL, payload);
   }
+
+  searchWorkItems(payload: any): Observable<any> {
+    return this.apiClient.post<any>(JOB_SHEET_DETAIL_ENDPOINTS.GET_ALL, payload);
+  }
 }

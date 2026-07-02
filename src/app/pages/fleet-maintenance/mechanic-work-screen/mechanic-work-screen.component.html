@@ -1,22 +1,3 @@
-<div class="card p-4 mb-4">
-  <div class="flex items-center gap-4">
-    <div class="form-field w-80">
-      <label class="font-semibold block mb-1 text-sm">
-        {{ t('label.mechanic', 'Mechanic') }} <span class="text-red-500">*</span>
-      </label>
-      <app-lazy-dropdown
-        [endpoint]="mechanicEndpoint"
-        [payload]="{}"
-        [optionLabel]="'name'"
-        [optionValue]="'id'"
-        [labelField]="'name'"
-        [value]="selectedMechanicId"
-        [placeholder]="t('placeholder.selectMechanic', 'Select Mechanic')"
-        (valueChange)="onMechanicChange($event)">
-      </app-lazy-dropdown>
-    </div>
-  </div>
-</div>
 
 <app-master-list
   [tableKey]="tableKey"
@@ -73,6 +54,29 @@
   (onHide)="closeStartDialog()">
   
   <form [formGroup]="startForm" class="flex flex-col gap-4 p-2">
+    <!-- Start Date & Time -->
+    <div class="flex flex-col gap-2">
+      <label for="startDate" class="font-semibold text-sm">
+        {{ t('label.startDate', 'Start Date') }}
+      </label>
+      <p-calendar
+        id="startDate"
+        formControlName="startDate"
+        [showTime]="true"
+        [showIcon]="true"
+        [appendTo]="'body'"
+        [maxDate]="maxDate"
+        [placeholder]="t('placeholder.selectStartDate', 'Select Start Date')"
+        styleClass="w-full"
+        [style]="{ width: '100%' }">
+      </p-calendar>
+      <small 
+        class="text-red-500" 
+        *ngIf="startForm.get('startDate')?.touched && startForm.get('startDate')?.invalid">
+        {{ t('errorMessages.startDateRequired', 'Please select start date') }}
+      </small>
+    </div>
+
     <div class="flex flex-col gap-2">
       <label for="startRemarks" class="font-semibold text-sm">
         {{ t('label.remark', 'Remark') }}
@@ -266,31 +270,11 @@
         </div>
       </div>
 
-      <!-- Consumed Quantity Fallback (if no materials list) -->
-      <div *ngIf="!materialsList || materialsList.length === 0" class="flex flex-col gap-2">
-        <label for="consumedQty" class="font-semibold text-sm">
-          {{ t('label.consumedQty', 'Consumed Quantity') }} <span class="text-red-500">*</span>
-        </label>
-        <p-inputNumber
-          id="consumedQty"
-          formControlName="consumedQty"
-          [min]="0"
-          mode="decimal"
-          [useGrouping]="false"
-          [placeholder]="t('placeholder.enterConsumedQty', 'Enter consumed quantity')"
-          styleClass="w-full">
-        </p-inputNumber>
-        <small 
-          class="text-red-500" 
-          *ngIf="endForm.get('consumedQty')?.touched && endForm.get('consumedQty')?.invalid">
-          {{ t('errorMessages.consumedQtyRequired', 'Consumed quantity is required and must be greater than 0') }}
-        </small>
-      </div>
 
       <!-- End Date & Time -->
       <div class="flex flex-col gap-2">
         <label for="endDate" class="font-semibold text-sm">
-          {{ t('label.endDate', 'End Date') }} <span class="text-red-500">*</span>
+          {{ t('label.endDate', 'End Date') }}
         </label>
         <p-calendar
           id="endDate"
