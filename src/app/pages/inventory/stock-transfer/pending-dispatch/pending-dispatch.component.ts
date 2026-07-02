@@ -60,7 +60,7 @@ export class PendingDispatchComponent {
 
   exportFn = (payload: any) => {
     const finalPayload = this.buildPayload(payload);
-    return this.stockService.getStockTransfers(finalPayload);
+    return this.stockService.getStockTransfersDispatch(finalPayload);
   };
 
   constructor(private route: ActivatedRoute) { }
@@ -102,7 +102,7 @@ export class PendingDispatchComponent {
 
   getData(payload: any) {
     const apiPayload = this.buildPayload();
-    this.stockService.getStockTransfers(apiPayload).subscribe((response: any) => {
+    this.stockService.getStockTransfersDispatch(apiPayload).subscribe((response: any) => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });

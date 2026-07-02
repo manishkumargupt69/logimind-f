@@ -644,6 +644,8 @@ export const PR_ENDPOINTS = {
 };
 export const INTERNAL_STOCK_TRANSFER_ENDPOINTS = {
     GET_ALL: 'internalStockTransfer/search-internalStockTransfer',
+    GET_ALL_RECEIVE: 'internalStockTransfer/search-receive-internalStockTransfer',
+    GET_ALL_DISPATCH: 'internalStockTransfer/search-dispatch-internalStockTransfer',
     ADD: 'internalStockTransfer/add-internalStockTransfer',
     UPDATE: 'internalStockTransfer/update-internalStockTransfer',
     DELETE: 'internalStockTransfer/delete-internalStockTransfer',
