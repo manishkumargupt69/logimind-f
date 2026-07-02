@@ -11,6 +11,7 @@ import { RoleManagementService } from '@/shared/services/role-management.service
 import { Subject, takeUntil } from 'rxjs';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { StockTransferService } from '../stock-transfer.service';
+import { INTERNAL_STOCK_TRANSFER_ENDPOINTS } from '@/apiEndPoint';
 
 @Component({
   selector: 'app-stock-transfer',
@@ -30,6 +31,10 @@ export class StockTransferComponent implements OnDestroy {
   private destroy$ = new Subject<void>();
   private commonfunctionservice = inject(CommonFunctionService)
 
+  printConfig = {
+    endPoint: INTERNAL_STOCK_TRANSFER_ENDPOINTS.GET_DETAIL,
+    print: true
+  }
   rowData: any[] = [];
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 25, search: '', sortBy: '', sortOrder: '' };
@@ -117,7 +122,7 @@ export class StockTransferComponent implements OnDestroy {
       ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
-      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),      ...extra,
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}), ...extra,
       include: {
         itemGroup: { select: { nameCode: true } },
         fromStore: { select: { storeName: true } },
