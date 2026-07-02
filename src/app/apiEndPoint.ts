@@ -650,6 +650,8 @@ export const INTERNAL_STOCK_TRANSFER_ENDPOINTS = {
     UPDATE: 'internalStockTransfer/update-internalStockTransfer',
     DELETE: 'internalStockTransfer/delete-internalStockTransfer',
     GET_DETAIL: 'internalStockTransfer/details-internalStockTransfer',
+    GET_DISPATCH_DETAILS: 'internalStockTransfer/details-dispatch-internalStockTransfer',
+    GET_RECEIVE_DETAILS: 'internalStockTransfer/details-receive-internalStockTransfer',
     DISPATCH: 'internalStockTransfer/dispatch-internalStockTransfer',
     RECEIVE: 'internalStockTransfer/receive-internalStockTransfer'
 };

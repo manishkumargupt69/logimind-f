@@ -176,6 +176,23 @@ import { TranslationService } from '@/core/i18n/translation.service';
       flex-grow: 1;
     }
 
+    @media (min-width: 768px) {
+      :host ::ng-deep .print-preview-dialog.p-dialog {
+        max-width: 90vw !important;
+        width: 90vw !important;
+        max-height: 98vh !important;
+        height: 98vh !important;
+        border-radius: 6px !important;
+        top: auto !important;
+        left: auto !important;
+        margin: auto !important;
+      }
+
+      :host ::ng-deep .print-preview-dialog .p-dialog-content {
+        height: calc(98vh - 46px) !important;
+      }
+    }
+
     :host ::ng-deep .print-preview-dialog .p-dialog-header {
       padding: 0.4rem 1rem;
       border-bottom: 1px solid var(--surface-border, #e2e8f0);
@@ -299,7 +316,7 @@ export class PrintPreviewModalComponent implements OnChanges {
       changes['visible'].previousValue !== true;
 
     const configChanged = changes['config'] && !changes['config'].firstChange;
-    const rowChanged    = changes['row']    && !changes['row'].firstChange;
+    const rowChanged = changes['row'] && !changes['row'].firstChange;
 
     // Fetch whenever the dialog is newly opened OR config/row updates while open
     if (visibleOpened || ((configChanged || rowChanged) && this.visible)) {
