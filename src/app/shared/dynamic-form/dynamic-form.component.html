@@ -1,12 +1,6 @@
 <form *ngIf="form" [formGroup]="form" (ngSubmit)="onSubmit()">
   <div class="card w-full mt-1.5 p-8">
-    <div *ngIf="master === 'client' && logoSignedUrl && !viewOnly" class="mb-6 flex flex-col items-center gap-2">
-      <span class="text-sm font-semibold text-gray-700">Company Logo</span>
-      <div class="border rounded-lg p-2 bg-gray-50 flex items-center justify-center"
-        style="width: 192px; height: 96px; display: flex; align-items: center; justify-content: center;">
-        <img [src]="logoSignedUrl" alt="Client Logo" style="max-width: 100%; max-height: 100%; object-fit: contain;" />
-      </div>
-    </div>
+
     <ng-container *ngIf="fields && fields.length > 0 && fields[0].group; else flatFields">
       <ng-container *ngFor="let group of fields; let last = last">
         <div class="bg-white rounded-lg border border-gray-200 shadow-sm p-1 mb-0.1rem">

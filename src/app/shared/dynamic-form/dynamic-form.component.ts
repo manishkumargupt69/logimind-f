@@ -135,7 +135,6 @@ function volumePackingValidator(group: AbstractControl): ValidationErrors | null
 export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
   private _shipPointNameManualEditSub: any;
   private globalService = inject(GlobalService);
-  logoSignedUrl = '';
   private _shipPointNameAutoFillSub: any;
   private _shipPointNameManualEdit = false;
   private _isAutoFillingName = false;
@@ -982,7 +981,6 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
 
   ngOnInit() {
     this.isInitialPageLoad = false;
-    this.loadClientLogo();
     this.initializeTabularFields();
     this.buildForm();
     this.form.get('ownershipType')?.valueChanges.subscribe(() => this.applySelectedCompanyForOwnOwnership());
@@ -1086,22 +1084,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     this.form.get('grossWeightAllowedTon')?.setValue(goods + tare, { emitEvent: false });
   }
 
-  loadClientLogo(): void {
-    if (this.viewOnly) {
-      return;
-    }
-    const logoPath = this.initialValue?.logoPath || this.initialValue?.logo;
-    if (this.master === 'client' && logoPath) {
-      this.globalService.getClientLogoSignedUrl(logoPath).subscribe({
-        next: (res: any) => {
-          if (res?.data?.signedUrl || res?.signedUrl) {
-            this.logoSignedUrl = res?.data?.signedUrl || res?.signedUrl;
-            this.cdr.markForCheck();
-          }
-        }
-      });
-    }
-  }
+
   dateRangeValidator(control: AbstractControl): ValidationErrors | null {
     const formGroup = control as FormGroup;
     // Try to find a valid date field pair
@@ -1139,7 +1122,6 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     }
 
     if ((changes['fields'] || changes['initialValue']) && this.master) {
-      this.loadClientLogo();
       this.initializeTabularFields();
       this.buildForm();
       this.initializeVisibilityTracking();
