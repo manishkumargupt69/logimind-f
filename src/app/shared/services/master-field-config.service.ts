@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { environment } from '../../../environment/environment';
 import { TranslationService } from '@/core/i18n/translation.service';
-import { PRODUCT_MODEL_ENDPOINTS, PROCESS_LEVEL_ENDPOINTS, USER_ENDPOINTS } from '@/apiEndPoint';
+import { PRODUCT_MODEL_ENDPOINTS, PROCESS_LEVEL_ENDPOINTS, USER_ENDPOINTS, OEM_PRODUCT_ENDPOINTS } from '@/apiEndPoint';
 
 
 @Injectable({ providedIn: 'root' })
@@ -20473,7 +20473,7 @@ export class MasterFieldConfigService {
                 placeholder: 'Select an manufacturer'
               },
               {
-                name: 'productName',
+                name: 'productId',
                 label: 'label.productName',
                 colClass: 'col-span-3',
                 config: {
@@ -20488,14 +20488,28 @@ export class MasterFieldConfigService {
                 },
                 options: {
                   type: 'dependent',
-                  parentField: { field: 'makeId', mapTo: 'id' },
-                  endpoint: 'oem/search-oem',
-                  optionLabel: 'product.codeValue',
-                  optionValue: 'product.codeValue',
+                  parentField: { field: 'makeId', mapTo: 'oemId' },
+                  endpoint: OEM_PRODUCT_ENDPOINTS.GET_ALL,
+                  optionLabel: 'label',
+                  optionValue: 'value',
+                  searchPayloadKey: 'product.codeValue',
+                  searchPayloadType: 'array',
                   payload: {
-                    select: { product: { select: { codeValue: true } }, nameCode: true, id: true },
+                    select: {
+                      productId: true,
+                      product: { select: { codeValue: true, id: true } },
+                      nameCode: true,
+                      id: true
+                    },
                     sortBy: 'product.codeValue',
                     sortOrder: 'asc'
+                  },
+                  responseTransform: (res: any) => {
+                    const data = res?.data?.data || res?.data || res || [];
+                    return data.map((item: any) => ({
+                      label: item?.product?.codeValue || '',
+                      value: item?.product?.id || ''
+                    }));
                   }
                 },
                 placeholder: 'Select a product name'
