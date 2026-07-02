@@ -3870,13 +3870,53 @@ export class MasterFieldConfigService {
                   optionValue: 'id',
                   payload: {
                     sortBy: 'nameCode',
-                    sortOrder: 'asc',
-                    filters: {
-                      product: { codeValue: { not: 'Tyre' } }
-                    }
+                    sortOrder: 'asc'
                   }
                 },
                 placeholder: 'Select an OEM'
+              },
+              {
+                name: 'productId',
+                label: 'label.product',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: {
+                    required: true
+                  },
+                  errorMessages: {
+                    required: 'Select a model number'
+                  }
+                },
+                options: {
+                  type: 'dependent',
+                  parentField: { field: 'makeId', mapTo: 'oemId' },
+                  endpoint: OEM_PRODUCT_ENDPOINTS.GET_ALL,
+                  optionLabel: 'label',
+                  optionValue: 'value',
+                  searchPayloadKey: 'product.codeValue',
+                  searchPayloadType: 'array',
+                  payload: {
+                    select: {
+                      productId: true,
+                      product: { select: { codeValue: true, id: true } },
+                      nameCode: true,
+                      id: true
+                    },
+                    filters: { product: { codeValue: { not: 'Tyre' } } },
+                    sortBy: 'product.codeValue',
+                    sortOrder: 'asc'
+                  },
+                  responseTransform: (res: any) => {
+                    const data = res?.data?.data || res?.data || res || [];
+                    return data.map((item: any) => ({
+                      label: item?.product?.codeValue || '',
+                      value: item?.product?.id || ''
+                    }));
+                  }
+                },
+                placeholder: 'Select a model number'
               },
               {
                 name: 'modelId',
@@ -3895,8 +3935,8 @@ export class MasterFieldConfigService {
                 },
                 options: {
                   type: 'dependent',
-                  parentField: 'makeId',
-                  endpoint: 'productModel/search-productModel',
+                  parentField: 'productId',
+                  endpoint: PRODUCT_MODEL_ENDPOINTS.GET_ALL,
                   optionLabel: 'modelName',
                   optionValue: 'id',
                   payload: {
@@ -21254,12 +21294,52 @@ export class MasterFieldConfigService {
                     sortBy: 'nameCode',
                     sortOrder: 'asc',
                     select: { nameCode: true, id: true },
-                    filters: {
-                      product: { codeValue: 'Tyre' }
-                    }
                   }
                 },
                 placeholder: 'Select an OEM'
+              },
+              {
+                name: 'productId',
+                label: 'label.product',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: {
+                    required: true
+                  },
+                  errorMessages: {
+                    required: 'Select a model number'
+                  }
+                },
+                options: {
+                  type: 'dependent',
+                  parentField: { field: 'makeId', mapTo: 'oemId' },
+                  endpoint: OEM_PRODUCT_ENDPOINTS.GET_ALL,
+                  optionLabel: 'label',
+                  optionValue: 'value',
+                  searchPayloadKey: 'product.codeValue',
+                  searchPayloadType: 'array',
+                  payload: {
+                    select: {
+                      productId: true,
+                      product: { select: { codeValue: true, id: true } },
+                      nameCode: true,
+                      id: true
+                    },
+                    filters: { product: { codeValue: 'Tyre' } },
+                    sortBy: 'product.codeValue',
+                    sortOrder: 'asc'
+                  },
+                  responseTransform: (res: any) => {
+                    const data = res?.data?.data || res?.data || res || [];
+                    return data.map((item: any) => ({
+                      label: item?.product?.codeValue || '',
+                      value: item?.product?.id || ''
+                    }));
+                  }
+                },
+                placeholder: 'Select a model number'
               },
               {
                 name: 'modelId',
@@ -21278,8 +21358,8 @@ export class MasterFieldConfigService {
                 },
                 options: {
                   type: 'dependent',
-                  parentField: 'makeId',
-                  endpoint: 'productModel/search-productModel',
+                  parentField: 'productId',
+                  endpoint: PRODUCT_MODEL_ENDPOINTS.GET_ALL,
                   optionLabel: 'modelName',
                   optionValue: 'id',
                   payload: {
