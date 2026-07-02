@@ -3937,6 +3937,11 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     payload.totalPackages = this.getTotalGoodsQuantity();
     payload.totalDistance = this.getTotalDistance();
 
+    if(!payload.bookingJobs.length){
+      this.utilityService.showError('Please add at least one job.');
+      return;
+    }
+
     // Prepare FormData: main form as JSON, documents as binary, and metadata for each file
     const formData = new FormData();
     formData.append('data', JSON.stringify(payload));
