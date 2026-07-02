@@ -63,14 +63,18 @@ export const INVENTORY_ROUTES: Routes = [
   },
   {
     path: 'oem',
-    data: { breadcrumb: 'Oem' },
+    data: { breadcrumb: 'Oem Master' },
     loadComponent: () => import('./oem/oem.component').then((m) => m.OemComponent)
   },
   {
     path: 'oem/oem-form',
-    data: { breadcrumb: 'Oem Form' },
-    loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
-    canActivate: [FormAccessGuard]
+    data: { breadcrumb: 'Oem Master Form' },
+    loadComponent: () => import('./oem/oem-form/oem-form.component').then((m) => m.OemFormComponent)
+  },
+  {
+    path: 'oem-product/product-form',
+    data: { breadcrumb: 'Oem Master Form' },
+    loadComponent: () => import('./oem/product-form/product-form.component').then((m) => m.ProductFormComponent)
   },
   {
     path: 'onHandInventoryDayWise',

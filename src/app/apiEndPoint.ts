@@ -362,6 +362,14 @@ export const OEM_ENDPOINTS = {
     GET_DETAIL: `oem/details-oem`
 };
 
+export const OEM_PRODUCT_ENDPOINTS = {
+    ADD: `oem-product/add-oem-product`,
+    GET_ALL: `oem-product/search-oem-product`,
+    UPDATE: `oem-product/update-oem-product`,
+    DELETE: `oem-product/delete-oem-product`,
+    GET_DETAIL: `oem-product/details-oem-product`
+};
+
 export const JOB_ENDPOINTS = {
     ADD: `job/add-job`,
     GET_ALL: `job/search-job`,

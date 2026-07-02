@@ -5636,55 +5636,6 @@ export class MasterFieldConfigService {
           }
         ]
       }
-      case 'oem': {
-        return [
-          {
-            group: 'group.basicInformation',
-            fields: [{
-              name: 'name',
-              label: 'label.name',
-              placeholder: 'e.g., Honda Motors',
-              colClass: 'col-span-3',
-              config: {
-                type: 'text',
-                editable: true,
-                required: true,
-                validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'OEM name is required'
-                }
-              },
-              transformType: 'firstLetterUpper',
-            },
-            {
-              name: 'productId',
-              label: 'label.product',
-              colClass: 'col-span-3',
-              config: {
-                type: 'select',
-                editable: true,
-                validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'Product is required'
-                }
-              },
-              placeholder: 'Select Product',
-              options: {
-                type: 'dynamic',
-                endpoint: 'quick/search-generalCode',
-                payload: { filters: { codeType: 'OEMProduct' }, sortBy: 'codeValue', sortOrder: 'asc' },
-                optionLabel: 'codeValue',
-                optionValue: 'id'
-              },
-            }
-            ]
-          }
-        ]
-      }
       case 'defaultComponent': {
         return [
           {
@@ -11043,7 +10994,7 @@ export class MasterFieldConfigService {
                   payload: {
                     sortBy: 'modelName',
                     sortOrder: 'asc',
-                    select: { emissionStandardId: true, capacityTon: true, tareWeightTon: true, grossWeightTon: true, modelName: true, id: true, makeId: true, totalTyres:true, noOfTyresWithoutStephne: true, noOfStephne: true }
+                    select: { emissionStandardId: true, capacityTon: true, tareWeightTon: true, grossWeightTon: true, modelName: true, id: true, makeId: true, totalTyres: true, noOfTyresWithoutStephne: true, noOfStephne: true }
                   }
                 },
                 placeholder: 'Select a model number'
