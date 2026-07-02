@@ -18960,6 +18960,7 @@ export class MasterFieldConfigService {
           {
             group: 'group.basicInformation',
             fields: [
+
               {
                 name: 'mechanicTypeId',
                 label: 'label.mechanicType',
@@ -18988,6 +18989,32 @@ export class MasterFieldConfigService {
                 }
               },
               {
+                name: 'employeeRoleName',
+                hide: true,
+                config: {
+                  type: 'get',
+                  fetchOnLoad: true,
+                },
+                getData: {
+                  endpoint: PROCESS_LEVEL_ENDPOINTS.GET_ALL,
+                  payload: {
+                    page: 1,
+                    limit: 1,
+                    sortBy: "createdAt",
+                    sortOrder: "desc",
+                    filters: {
+                      parameterName: "Mechanic_Role"
+                    }
+                  },
+                  responseTransform: (res: any) => {
+                    console.log(res);
+                    const data = res?.data?.data || res?.data || res || [];
+                    const EmployeeRoleName = data[0]?.parameterValue;
+                    return EmployeeRoleName;
+                  }
+                },
+              },
+              {
                 name: 'employeeId',
                 label: 'label.employee',
                 colClass: 'col-span-12 md:col-span-6 lg:col-span-3',
@@ -19005,8 +19032,9 @@ export class MasterFieldConfigService {
                 },
                 placeholder: 'placeholder.selectEmployee',
                 options: {
-                  type: 'dynamic',
+                  type: 'dependent',
                   endpoint: 'employee/search-employee',
+                  parentField: { field: 'employeeRoleName', mapTo: 'user.some.userCompany.some.userRole.some.role.roleName' },
                   payload: {
                     sortBy: 'nameCode',
                     sortOrder: 'asc',
@@ -19878,7 +19906,7 @@ export class MasterFieldConfigService {
                 placeholder: 'placeholder.selectMaintenanceSupervisor',
                 options: {
                   type: 'dependent',
-                  parentField: { field: 'supervisorRoleName', mapTo: 'userCompany.userRole.role.roleName', flatFilter: true },
+                  parentField: { field: 'supervisorRoleName', mapTo: 'userCompany.some.userRole.some.role.roleName' },
                   endpoint: USER_ENDPOINTS.GET_ALL,
                   payload: {
                     sortBy: 'nameCode',
@@ -19889,7 +19917,15 @@ export class MasterFieldConfigService {
                       "nameCode": true
                     },
                     "filters": {
-                      "userCompany.userBranch.branchId": activeBranchId
+                      "userCompany": {
+                        "some": {
+                          "userBranch": {
+                            "some": {
+                              "branchId": activeBranchId
+                            }
+                          }
+                        }
+                      }
                     }
                   },
                   optionLabel: 'nameCode',
