@@ -111,7 +111,7 @@ export class HtmlTooltipComponent {
       (upsert)="upsert.emit(selectedRow)"
 
       [button1Show]="(tableKey === 'BR-EXECUTION-PLAN'||tableKey==='ON-HAND-INVENTORY' || tableKey === 'CONSIGNMENT-NOTE' || tableKey==='QUESTIONARY-CONFIG'||tableKey === 'TRIP'||tableKey === 'PROCESS'||tableKey === 'VEHICLE_EVENT' || tableKey === 'TRIP' || tableKey === 'API-MODULE' || tableKey === 'FIXED-ASSET'
-      ||tableKey === 'CLIENT' || tableKey === 'UOM' || tableKey === 'AUTO-MAIL' || tableKey === 'BULK-UPLOAD' || tableKey === 'TRIP-ADVANCE-MASTER' || tableKey === 'ITEM_GROUP' || tableKey === 'MATERIAL-AGAINST-JS' || tableKey === 'MATERIAL-AGAINST-JS-PENDING'
+      ||tableKey === 'CLIENT' || tableKey === 'UOM' || tableKey === 'AUTO-MAIL' || tableKey === 'BULK-UPLOAD' || tableKey === 'TRIP-ADVANCE-MASTER' || tableKey === 'ITEM_GROUP' || tableKey === 'MATERIAL-AGAINST-JS' || tableKey === 'MATERIAL-AGAINST-JS-PENDING' || tableKey === 'OEM' 
       ||tableKey === 'EMPTY-TRIP' ||tableKey === 'SUPPORT-TICKET'||tableKey === 'BIDDING_LIST'|| tableKey === 'USER' || tableKey === 'STATUS'||tableKey === 'QUICK-CODE'||tableKey === 'ACCESS-MANAGEMENT'||tableKey === 'VENDOR'||tableKey === 'CITY'|| tableKey === 'MODULE' || tableKey === 'POSTAL-CODE' || tableKey === 'SUBURB' || tableKey === 'ITEM-WORK-GROUP' || tableKey === 'TRIP-ADVANCE-DISBURSE' || tableKey === 'MECHANIC-WORK')  && button1Show"
       [button1Label]="button1Label"
       [button1Icon]="button1Icon"
@@ -310,8 +310,8 @@ export class HtmlTooltipComponent {
 
   <!-- Footer -->
   <div class="master-list-footer">
+  @if(showExportButtons) {
     <app-export-buttons
-      *ngIf="showExportButtons"
       [exportFn]="exportFn"
       [sortBy]="sortModel?.[0]?.colId || ''"
       [sortOrder]="sortModel?.[0]?.sort || ''"
@@ -320,14 +320,15 @@ export class HtmlTooltipComponent {
       [totalItems]="totalItems"
       (limitChange)="onExportLimitChange($event)"
     ></app-export-buttons>
-
+  }
+  @if(showPagination) {
     <app-pagination
-      *ngIf="showPagination"
       [totalItems]="totalItems"
       [itemsPerPage]="limit"
       [currentPage]="page"
       (pageChange)="goToPage($event)"
     ></app-pagination>
+  }
   </div>
 </div>
 

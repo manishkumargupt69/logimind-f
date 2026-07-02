@@ -99,7 +99,7 @@
           <div class="eligible-action-bar" style="width: 100%; display: flex; flex-direction: row; gap: 1rem; align-items: center; background: #f4f6fa; border-radius: 6px; padding: 0.75rem 1rem; margin-bottom: 0.75rem; box-shadow: 0 1px 4px rgba(0,0,0,0.03); min-width: 0;">
               <div class="modern-scan-input-group" style="display: flex; align-items: center; gap: 0.5rem; flex: 1 1 0; min-width: 0;">
                 <span class="scan-icon"><i class="pi pi-barcode"></i></span>
-                <input pInputText id="scanInput" formControlName="scanInput" placeholder="GC No / GHU No / FC Number"
+                <input pInputText id="scanInput" formControlName="scanInput" placeholder="CN No / GHU No / FC Number"
                   style="width: 260px; min-width: 0;" />
                 <button pButton type="button" icon="pi pi-search" label="Search" (click)="onSearchEligibleConsignments()"
                   [disabled]="isSearching || !hubLoadingForm.get('branchId')?.value || !hubLoadingForm.get('scanInput')?.value">

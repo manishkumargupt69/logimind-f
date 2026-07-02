@@ -23,6 +23,11 @@
 [showDelete]="showDelete"
 [showView]="showView"
 [moduleName]="moduleName"
-[componentName]="componentName">
+[componentName]="componentName"
+[button1Show]="showProductForm"
+[button1Label]="t('buttons.product', 'Product')"
+[button1Icon]="'pi pi-box'"
+[button1Tooltip]="t('tooltips.productForm', 'Product Form')"
+(button1Function)="onProduct($event)">
 </app-master-list>
 <p-confirmDialog></p-confirmDialog>

@@ -2,11 +2,9 @@ import { Component, OnInit, inject, ChangeDetectionStrategy, ChangeDetectorRef }
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule, FormArray } from '@angular/forms';
 import { MasterListComponent } from '@/shared/master-list.component';
-import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { UtilityService } from '@/layout/service/utility.service';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { FleetMaintenanceService } from '../fleet-maintenance.service';
-import { MASTER_MECHANIC } from '@/apiEndPoint';
 import { environment } from 'src/environment/environment';
 import { DialogModule } from 'primeng/dialog';
 import { ButtonModule } from 'primeng/button';
@@ -27,7 +25,6 @@ import type { ColDef } from 'ag-grid-community';
     ReactiveFormsModule,
     FormsModule,
     MasterListComponent,
-    LazyDropdownComponent,
     DialogModule,
     ButtonModule,
     InputTextModule,
@@ -66,14 +63,12 @@ export class MechanicWorkScreenComponent implements OnInit {
   endForm: FormGroup;
   maxDate = new Date();
 
-  selectedMechanicId: string | null = null;
-  mechanicEndpoint = environment.baseUrls.api + MASTER_MECHANIC.GET_ALL;
-
   materialsList: any[] = [];
   isLoadingMaterials = false;
 
   constructor() {
     this.startForm = this.fb.group({
+      startDate: [new Date(), Validators.required],
       remarks: ['']
     });
 
@@ -86,7 +81,6 @@ export class MechanicWorkScreenComponent implements OnInit {
     });
 
     this.endForm = this.fb.group({
-      consumedQty: [null, [Validators.min(0.01)]],
       endDate: [new Date(), Validators.required],
       remarks: [''],
       materials: this.fb.array([])
@@ -99,6 +93,7 @@ export class MechanicWorkScreenComponent implements OnInit {
 
   ngOnInit(): void {
     this.initializeColumns();
+    this.loadJobSheets();
   }
 
   private initializeColumns(): void {
@@ -160,16 +155,9 @@ export class MechanicWorkScreenComponent implements OnInit {
   }
 
   loadJobSheets(): void {
-    if (!this.selectedMechanicId) {
-      this.rowData = [];
-      this.cdr.markForCheck();
-      return;
-    }
-
     const payload = {
       page: 1,
-      limit: 100,
-      mechanicId: this.selectedMechanicId
+      limit: 100
     };
 
     this.fleetMaintenanceService.searchJobSheets(payload).subscribe({
@@ -181,12 +169,6 @@ export class MechanicWorkScreenComponent implements OnInit {
         this.utilityService.showError('Failed to load mechanic work data');
       }
     });
-  }
-
-  onMechanicChange(mechanicId: string | null): void {
-    this.selectedMechanicId = mechanicId;
-    this.selectedRow = null;
-    this.loadJobSheets();
   }
 
   get button1Enable(): boolean {
@@ -223,7 +205,7 @@ export class MechanicWorkScreenComponent implements OnInit {
       return;
     }
 
-    this.startForm.reset({ remarks: '' });
+    this.startForm.reset({ startDate: new Date(), remarks: '' });
     this.showStartDialog = true;
     this.cdr.markForCheck();
   }
@@ -262,7 +244,6 @@ export class MechanicWorkScreenComponent implements OnInit {
     }
 
     this.endForm.reset({
-      consumedQty: null,
       endDate: new Date(),
       remarks: ''
     });
@@ -279,9 +260,6 @@ export class MechanicWorkScreenComponent implements OnInit {
         this.materialsList = response?.data?.materials || [];
 
         if (this.materialsList.length > 0) {
-          this.endForm.get('consumedQty')?.clearValidators();
-          this.endForm.get('consumedQty')?.setValidators([Validators.min(0.01)]);
-          
           this.materialsList.forEach((m) => {
             this.materialsFormArray.push(this.fb.group({
               id: [m.id],
@@ -293,16 +271,11 @@ export class MechanicWorkScreenComponent implements OnInit {
               consumedQty: [null, [Validators.required, Validators.min(0)]]
             }));
           });
-        } else {
-          this.endForm.get('consumedQty')?.setValidators([Validators.required, Validators.min(0.01)]);
         }
-        this.endForm.get('consumedQty')?.updateValueAndValidity();
         this.cdr.markForCheck();
       },
       error: () => {
         this.isLoadingMaterials = false;
-        this.endForm.get('consumedQty')?.setValidators([Validators.required, Validators.min(0.01)]);
-        this.endForm.get('consumedQty')?.updateValueAndValidity();
         this.cdr.markForCheck();
       }
     });
@@ -349,9 +322,9 @@ export class MechanicWorkScreenComponent implements OnInit {
       return;
     }
 
-    const { remarks } = this.startForm.value;
+    const { startDate, remarks } = this.startForm.value;
     const payload = {
-      startDate: this.formatDateTimeForApi(new Date()),
+      startDate: this.formatDateTimeForApi(startDate),
       remarks
     };
 
@@ -415,7 +388,7 @@ export class MechanicWorkScreenComponent implements OnInit {
       return;
     }
 
-    const { consumedQty, endDate, remarks } = this.endForm.value;
+    const { endDate, remarks } = this.endForm.value;
     const payload: any = {
       endDate: this.formatDateTimeForApi(endDate),
       remarks
@@ -428,8 +401,6 @@ export class MechanicWorkScreenComponent implements OnInit {
       }));
       payload.materials = materialsPayload;
       payload.consumedQty = materialsPayload.reduce((sum, item) => sum + (item.consumedQty || 0), 0);
-    } else {
-      payload.consumedQty = consumedQty;
     }
 
     this.fleetMaintenanceService.endWork(this.selectedRow.id, payload).subscribe({

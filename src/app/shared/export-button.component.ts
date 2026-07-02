@@ -84,7 +84,6 @@ import { TranslationService } from '@/core/i18n/translation.service';
       background: var(--topbar-menu-button-bg);
       color: var(--topbar-menu-button-text-color);
       cursor: pointer;
-      z-index: 1000;
       user-select: none;
       min-height: 1.95rem;
       height: 1.95rem;
