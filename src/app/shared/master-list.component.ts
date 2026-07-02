@@ -137,7 +137,7 @@ export class HtmlTooltipComponent {
       [button3Enable]="button3Enable"
       (button3Function)="button3Function.emit(selectedRow)"
 
-      [button4Show]="(tableKey === 'SUPPORT-TICKET' || tableKey === 'TRIP' || tableKey === 'TRIP-ADVANCE-DISBURSE' || tableKey === 'MECHANIC-WORK') && button4Show"
+      [button4Show]="(tableKey === 'SUPPORT-TICKET' || tableKey === 'TRIP' || tableKey === 'TRIP-ADVANCE-DISBURSE' || tableKey === 'MECHANIC-WORK' || tableKey === 'CLIENT') && button4Show"
       [button4Label]="button4Label"
       [button4Icon]="button4Icon"
       [button4Tooltip]="button4Tooltip"
@@ -605,7 +605,7 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
     }
     return !!this.selectedRow;
   }
-  
+
   @Input() printConfig?: PrintConfig;
   private printService = inject(PrintPreviewService);
 
@@ -625,7 +625,7 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
       this.printService.execute({ ...this.printConfig, endPoint: endpoint, print: false, download: true, action: 'download' } as any);
     }
   }
-  
+
   ngOnDestroy() {
     this.printService.cleanup();
   }
@@ -883,7 +883,7 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
   set enableAddPo(val: boolean) {
     this._enableAddPo = val;
   }
-  public sortModel: Array<{colId: string, sort: string}> | null = null;
+  public sortModel: Array<{ colId: string, sort: string }> | null = null;
   public lastFilterModel: any = {};
   private gridApi!: GridApi;
   isMultiSortEnabled = true;
