@@ -4549,9 +4549,27 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   }
 
 
+  resetLegMaster(data:any) {
+    data.forEach((service:any) => {
+      service.SubService?.forEach((subService:any) => {
+        if (subService.legMaster?.length) {
+          subService.legMaster = [];
+        }
+      });
+    });
+  }
+
+
   prepareAllServicesSelection(dontRebuild?: boolean): void {
     const network = this.transportServiceNetwork?.network;
     const jobs: any[] = this.transportServiceNetwork?.subServiceType?.JobMaster || [];
+
+    if(!dontRebuild){
+      this.resetLegMaster(this.serviceJobsData);
+      if(this.bookingJobs && Array.isArray(this.bookingJobs) && this.bookingJobs.length){
+        this.bookingJobs.splice(0, this.bookingJobs.length, ...this.bookingJobs.filter(x => x?.jobType !== 'TRANSPORT'));
+      }
+    }    
 
     if (!this.transportServiceNetwork?.id || !network?.length) return;
 
@@ -4837,6 +4855,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.operationService.getServiceNetwork(payload).subscribe((response: any) => {
       if (response && response?.data?.data?.length > 0) {
         this.transportServiceNetwork = response?.data?.data[0] || {};
+        if(!this.transportServiceNetwork.network || this.transportServiceNetwork.network.length == 0){
+          this.utilityService.showWarn('No network leg found for the selected service and sub-service.');
+        }
         this.prepareAllServicesSelection(dontRefresh);
       }
     }, (error: any) => {
