@@ -376,7 +376,7 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
 
     const searchText = (this.hubLoadingForm.get('scanInput')?.value || '').toString().trim();
     if (!searchText) {
-      this.utilityService.showWarn('Please enter GC No / GHU No / FC Number to search.');
+      this.utilityService.showWarn('Please enter CN No / GHU No / FC Number to search.');
       return;
     }
 
