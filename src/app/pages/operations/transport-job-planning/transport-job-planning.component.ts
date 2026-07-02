@@ -223,7 +223,7 @@ export class TransportJobPlanningComponent implements OnInit {
   tripsheetEndpoint = environment.baseUrls.api + TRIPSHEET_ENDPOINTS.GET_ALL;
   bookingJobEndpoint = environment.baseUrls.api + BOOKING_ENDPOINTS.GET_ALL_BOOKINGJOBS;
   customerEndpoint = environment.baseUrls.api + CUSTOMER_ENDPOINTS.GET_ALL;
-  consigneeEndpoint = environment.baseUrls.api + CONSIGNOR_CONSIGNEE_ENDPOINTS.GET_ALL;
+  consigneeEndpoint = environment.baseUrls.api + SHIP_POINT_ENDPOINTS.GET_ALL;
 
   get modePayload(): any {
     return {
@@ -285,10 +285,10 @@ export class TransportJobPlanningComponent implements OnInit {
       sortOrder: 'asc',
       filters: { vehicle: { ownershipType: 'Own' }, status: { codeValue: 'Created' } },
       include: {
-        vehicle: { select: { vehicleNumber: true, id:true } },
-        driver: { select: { nameCode: true, id:true } },
-        status: { select: { codeValue: true, id:true} },
-        branch: { select: { nameCode: true, id:true } }
+        vehicle: { select: { vehicleNumber: true, id: true } },
+        driver: { select: { nameCode: true, id: true } },
+        status: { select: { codeValue: true, id: true } },
+        branch: { select: { nameCode: true, id: true } }
       }
     };
   }
@@ -339,6 +339,11 @@ export class TransportJobPlanningComponent implements OnInit {
       limit: 50,
       sortBy: 'nameCode',
       sortOrder: 'asc',
+      filter: {
+        type: {
+          codeValue: "Consignor-Consignee"
+        }
+      },
       include: {
         state: { select: { name: true } },
         city: { select: { name: true } },

@@ -39,6 +39,7 @@ export class StockTransferFormComponent implements OnInit {
     }
     @Input() model: any;
     @Input() mode: 'add' | 'edit' | 'dispatch' | 'receive' = 'add';
+    @Input() pageFrom: 'stockTransfer' | 'dispatch' | 'receive' = 'stockTransfer';
     stockTransferForm!: FormGroup;
     stockTransferDetailsForm!: FormGroup;
     fromBranchOptions: any[] = [];
@@ -123,6 +124,7 @@ export class StockTransferFormComponent implements OnInit {
         if (info?.viewOnly) {
             this.isReadOnly = true;
         }
+        this.pageFrom = info?.mode||'stockTransfer';
         if (info?.mode === 'dispatch') { this.isDispatch = true; }
         if (info?.mode === 'receive') { this.isReceive = true; }
         if (this.isDispatch) {
@@ -309,7 +311,12 @@ export class StockTransferFormComponent implements OnInit {
             "item": { "select": { "itemName": true, "serialNumber": true, id: true } },
             internalStockSerial: !(this.isDispatch || this.isReceive)
         };
-        this.stockService.detailStockTransfer(id, {
+        const functionToCall:any={
+            'dispatch': this.stockService.detailDispatchStockTransfer.bind(this.stockService),
+            'receive': this.stockService.detailReceiveStockTransfer.bind(this.stockService)
+        }
+        const serviceFunction = functionToCall[this.pageFrom] || this.stockService.detailStockTransfer.bind(this.stockService);
+        serviceFunction(id, {
             include: {
                 "fromLocation": { "select": { "branchName": true } },
                 "toLocation": { "select": { "branchName": true } },
