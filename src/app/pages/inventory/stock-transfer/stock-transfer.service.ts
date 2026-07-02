@@ -35,6 +35,14 @@ export class StockTransferService {
         return this.apiClient.post(`${INTERNAL_STOCK_TRANSFER_ENDPOINTS['GET_DETAIL']}/${id}`, payload);
     }
 
+    detailDispatchStockTransfer(id: string, payload: any) {
+        return this.apiClient.post(`${INTERNAL_STOCK_TRANSFER_ENDPOINTS['GET_DISPATCH_DETAILS']}/${id}`, payload);
+    }
+
+    detailReceiveStockTransfer(id: string, payload: any) {
+        return this.apiClient.post(`${INTERNAL_STOCK_TRANSFER_ENDPOINTS['GET_RECEIVE_DETAILS']}/${id}`, payload);
+    }
+
     dispatchStockTransfer(id: string, data: any) {
         return this.apiClient.put(`${INTERNAL_STOCK_TRANSFER_ENDPOINTS['DISPATCH']}/${id}`, data);
     }
