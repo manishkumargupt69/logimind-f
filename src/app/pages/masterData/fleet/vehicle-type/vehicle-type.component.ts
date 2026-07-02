@@ -65,7 +65,8 @@ export class VehicleTypeComponent implements OnDestroy {
       ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
-      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),      ...extra
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),      ...extra,
+      include:{vehicleCategory:{select:{codeValue:true,id:true}}, bodyType:{select:{codeValue:true,id:true}}}
     };
   }
   constructor(private route: ActivatedRoute) { }
