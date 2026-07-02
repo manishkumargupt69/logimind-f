@@ -10875,12 +10875,117 @@ export class MasterFieldConfigService {
                     required: true
                   },
                   errorMessages: {
-                    required: 'Vehicle type is required'
+                    required: 'errorMessages.thisFieldRequired'
                   }
                 },
                 transformType: 'capitalWithNumbers',
-                placeholder: 'Enter Vehicle Type',
+                placeholder: 'placeholder.enterVehicleType',
                 specialCase: '- ._/'
+              },
+              {
+                name: 'vehicleCategoryId',
+                label: 'label.vehicleCategory',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: {
+                    required: true
+                  },
+                  errorMessages: {
+                    required: 'errorMessages.thisFieldRequired'
+                  }
+                },
+                placeholder: 'placeholder.selectVehicleCategory',
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'quick/search-generalCode',
+                  payload: { filters: { codeType: 'VehicleCategory' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                  optionLabel: 'codeValue',
+                  optionValue: 'id'
+                }
+              },
+              {
+                name: 'bodyTypeId',
+                label: 'label.bodyType',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: {
+                    required: true
+                  },
+                  errorMessages: {
+                    required: 'errorMessages.thisFieldRequired'
+                  }
+                },
+                placeholder: 'placeholder.selectBodyType',
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'quick/search-generalCode',
+                  payload: { filters: { codeType: 'BodyType' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                  optionLabel: 'codeValue',
+                  optionValue: 'id'
+                }
+              },
+              {
+                name: 'length',
+                label: 'label.length',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'number',
+                  step: 'any',
+                  editable: true,
+                  validations: {
+                    required: true
+                  },
+                  errorMessages: {
+                    required: 'errorMessages.thisFieldRequired'
+                  }
+                },
+                placeholder: 'placeholder.enterLength',
+                specialCase: '.'
+              },
+              {
+                name: 'lengthUom',
+                label: 'label.uom',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: {
+                    required: true
+                  },
+                  errorMessages: {
+                    required: 'errorMessages.thisFieldRequired'
+                  }
+                },
+                placeholder: 'placeholder.selectUom',
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'uom/search-uom',
+                  payload: {
+                    filters: { type: { codeValue: 'Distance' } },
+                    select: {
+                      "id": true,
+                      "typeId": true,
+                      "description": true,
+                      "type": { select: { codeType: true, id: true } },
+                      "options": true,
+                      "optionDetails": true
+                    },
+                    sortBy: 'options',
+                    sortOrder: 'asc'
+                  },
+                  optionLabel: 'label',
+                  optionValue: 'value',
+                  responseTransform: (response: any) =>
+                    (response.data?.data?.flatMap((i: any) => i.optionDetails || []) || [])
+                      .map((o: any) => ({
+                        label: o.aliasName || o.value,
+                        value: o.value
+                      })).sort((a: any, b: any) => a.label.localeCompare(b.label))
+                }
               },
               {
                 name: 'capacity',
@@ -10894,14 +10999,14 @@ export class MasterFieldConfigService {
                     required: true
                   },
                   errorMessages: {
-                    required: 'Capacity is required'
+                    required: 'errorMessages.thisFieldRequired'
                   }
                 },
-                placeholder: 'e.g. 4',
+                placeholder: 'placeholder.enterCapacity',
                 specialCase: '.'
               },
               {
-                name: 'uom',
+                name: 'capacityUom',
                 label: 'label.uom',
                 colClass: 'col-span-3',
                 config: {
@@ -10911,10 +11016,10 @@ export class MasterFieldConfigService {
                     required: true
                   },
                   errorMessages: {
-                    required: 'UOM is required'
+                    required: 'errorMessages.thisFieldRequired'
                   }
                 },
-                placeholder: 'Select Uom',
+                placeholder: 'placeholder.selectUom',
                 options: {
                   type: 'dynamic',
                   endpoint: 'uom/search-uom',

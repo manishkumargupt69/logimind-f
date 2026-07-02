@@ -133,6 +133,10 @@ export class ProfileComponent implements OnInit {
     });
   }
 
+  onCancel() {
+    history.back();
+  }
+
   onSubmit() {
     if (this.profileForm.invalid) return;
     const payload: any = {};
@@ -156,7 +160,9 @@ export class ProfileComponent implements OnInit {
             localStorage.setItem('loginDataInfo', JSON.stringify(parsed));
           } catch (e) {}
         }
-        this.router.navigate(['/dashboards']);
+        // this.router.navigate(['/dashboards']);
+        //go to back page after update profile
+        history.back();
       },
       error: () => {
         this.error = 'Failed to update profile.';
