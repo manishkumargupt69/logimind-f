@@ -9,6 +9,16 @@
 
     <div class="render-top-actions">
       <button
+        *ngIf="previewMode"
+        pButton
+        type="button"
+        icon="pi pi-print"
+        class="p-button-rounded p-button-text"
+        [pTooltip]="t('tooltips.printForm', 'Print / Save as PDF')"
+        tooltipPosition="bottom"
+        (click)="downloadPdf()">
+      </button>
+      <button
         *ngIf="embeddedMode"
         pButton
         type="button"

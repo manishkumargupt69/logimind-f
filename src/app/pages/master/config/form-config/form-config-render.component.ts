@@ -1,6 +1,6 @@
 import { TranslationService } from '@/core/i18n/translation.service';
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, inject } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, inject } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
@@ -60,6 +60,7 @@ export class FormConfigRenderComponent implements OnInit, OnChanges, OnDestroy {
   private readonly fb = inject(FormBuilder);
   private readonly formConfigService = inject(FormConfigService);
   private readonly utilityService = inject(UtilityService);
+  private readonly elRef = inject(ElementRef);
   readonly translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
   private readonly destroy$ = new Subject<void>();
@@ -159,6 +160,49 @@ export class FormConfigRenderComponent implements OnInit, OnChanges, OnDestroy {
         this.t('messages.formResponseValidated', 'Form response validated successfully.')
       );
     }
+  }
+
+  downloadPdf(): void {
+    if (!this.config) return;
+
+    const renderEl = this.elRef.nativeElement.querySelector('.render-shell') as HTMLElement | null;
+    if (!renderEl) return;
+
+    // Clone the rendered form and strip button rows
+    const clone = renderEl.cloneNode(true) as HTMLElement;
+    clone.querySelector('.render-top-actions')?.remove();
+    clone.querySelector('.dynamic-form-sticky-actions')?.remove();
+
+    // Append clone directly to body — same page, so every CSS variable,
+    // font, Angular scoped style and PrimeNG theme applies identically
+    const overlay = document.createElement('div');
+    overlay.id = 'tms-form-print-overlay';
+    overlay.appendChild(clone);
+    document.body.appendChild(overlay);
+
+    // Inject scoped print styles
+    const printStyle = document.createElement('style');
+    printStyle.id = 'tms-form-print-style';
+    printStyle.textContent = `
+      @media screen { #tms-form-print-overlay { display: none; } }
+      @media print {
+        body > *:not(#tms-form-print-overlay) { display: none !important; }
+        #tms-form-print-overlay { display: block; }
+        #tms-form-print-overlay .render-shell { padding-bottom: 0 !important; }
+        #tms-form-print-overlay .card.render-section { break-inside: avoid; }
+        @page { margin: 15mm; size: A4 portrait; }
+      }
+    `;
+    document.head.appendChild(printStyle);
+
+    const cleanup = () => {
+      document.body.removeChild(overlay);
+      document.head.removeChild(printStyle);
+      window.removeEventListener('afterprint', cleanup);
+    };
+    window.addEventListener('afterprint', cleanup);
+
+    window.print();
   }
 
   onBack(): void {
