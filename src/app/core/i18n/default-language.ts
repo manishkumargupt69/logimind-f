@@ -656,6 +656,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "inWardUnit": "In Ward Unit",
         "outWardUnit": "Out Ward Unit",
         "mrp": "MRP",
+        "inspectionDate": "Date",
         "openingRate": "Opening Rate",
         "deadStockDays": "Dead Stock Days",
         "discount": "Discount",

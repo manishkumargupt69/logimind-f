@@ -61,7 +61,7 @@
 
     <div *ngIf="config.inspectionDate" class="card render-section render-section-intro">
       <label class="form-label">
-        {{ t('label.inspectionDate', 'Inspection Date') }} <span class="text-red-500">*</span>
+        {{ t('label.inspectionDate', 'Date') }} <span class="text-red-500">*</span>
       </label>
       <p-datePicker formControlName="inspectionDate" [showIcon]="!readOnlyMode" [showTime]="true" [readonlyInput]="readOnlyMode" [disabled]="readOnlyMode" hourFormat="12" [appendTo]="'body'" class="w-full"></p-datePicker>
     </div>
