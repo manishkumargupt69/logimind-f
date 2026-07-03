@@ -1243,6 +1243,13 @@ export const TRIP_ADVANCE_DISBURSE_ENDPOINTS = {
     HAPPAY_UPLOAD: `tripAdvanceDisburse/happay-upload`,
     HSD_UPLOAD: `tripAdvanceDisburse/hsd-upload`
 };
+export const TRIP_EXPENSES_ENDPOINTS = {
+    ADD: 'tripExpenseRequest/add-tripExpenseRequest',
+    GET_ALL: 'tripExpenseRequest/search-tripExpenseRequest',
+    UPDATE: 'tripExpenseRequest/update-tripExpenseRequest',
+    DELETE: 'tripExpenseRequest/delete-tripExpenseRequest',
+    GET_DETAIL: 'tripExpenseRequest/details-tripExpenseRequest'
+};
 export const FLEET_OPERATIONS_ENDPOINTS = {
     GET_ALL: 'fleetTraffic/search-fleetTraffic',
     ADD: 'fleetTraffic/add-fleetTraffic',

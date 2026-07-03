@@ -646,10 +646,19 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "enterConsumedQty": "Enter consumed quantity",
         "enterHoldReason": "Enter reason for hold",
         "enterRemarksOptional": "Enter remarks (optional)",
-        "selectMechanic": "Select Mechanic"
+        "selectMechanic": "Select Mechanic",
+        "tripNumber": "Trip Number",
+        "driverNameAndMobile": "Driver Name & Mobile",
+        "fleetTraffic": "Fleet Traffic",
+        "segment": "Segment",
+        "selectExpenseType": "Select Expense Type",
+        "selectExpenseDate": "Select Expense Date"
     },
     "label": {
         "itemWorkGroup": "Item Work Group",
+        "expenseType": "Expense Type",
+        "expenseDate": "Expense Date",
+        "expenseAmount": "Expense Amount",
         "active": "Active",
         "metalType": "Metal Type",
         "barCodePrint": "Bar Code Print",
