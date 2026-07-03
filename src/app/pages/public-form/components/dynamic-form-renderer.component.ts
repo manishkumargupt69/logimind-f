@@ -7,6 +7,8 @@ import { TranslationService } from '@/core/i18n/translation.service';
 import {
   PublicFormConfig,
   PublicFormQuestion,
+  PublicFormSection,
+  PublicFormSectionLocalized,
   PublicFormSubmitEvent,
   PublicSectionResponse
 } from '../interfaces/public-form.interface';
@@ -46,7 +48,7 @@ import { FieldDateComponent } from './field-date.component';
       </div>
 
       <!-- Sections & Questions -->
-      <div *ngFor="let section of config.sections; let sectionIndex = index" class="render-section mb-4 last:mb-0 w-full">
+      <div *ngFor="let section of displaySections; let sectionIndex = index" class="render-section mb-4 last:mb-0 w-full">
         <div class="render-section-header flex items-center gap-2 pb-2 mb-3 border-b-2 border-blue-500 w-full">
           <div class="render-section-index w-7 h-7 rounded-full bg-[#512da8] text-white flex items-center justify-center font-bold text-xs shadow-md shadow-purple-500/10">
             {{ sectionIndex + 1 }}
@@ -93,6 +95,7 @@ import { FieldDateComponent } from './field-date.component';
                     [form]="responseForm"
                     [controlName]="controlName(question)"
                     [options]="question.options || []"
+                    [displayLabels]="getDisplayLabels(sectionIndex, questionIndex)"
                   ></app-field-checkbox>
 
                   <app-field-radio
@@ -100,6 +103,7 @@ import { FieldDateComponent } from './field-date.component';
                     [form]="responseForm"
                     [controlName]="controlName(question)"
                     [options]="question.options || []"
+                    [displayLabels]="getDisplayLabels(sectionIndex, questionIndex)"
                   ></app-field-radio>
 
                   <app-field-date
@@ -127,7 +131,7 @@ import { FieldDateComponent } from './field-date.component';
           class="rounded-full bg-[#512da8] hover:bg-[#4527a0] active:scale-95 text-white py-2.5 px-6 font-bold shadow-lg shadow-purple-500/20 flex items-center gap-2 transition-all duration-200 border-none cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed text-sm"
         >
           <i class="pi pi-check-circle text-base"></i>
-          <span>{{ t('buttons.submitFeedback', 'Submit Feedback') }}</span>
+          <span>{{ lang === 'hi' ? 'सहेजें' : t('buttons.save', 'Save') }}</span>
         </button>
       </div>
 
@@ -149,21 +153,32 @@ export class DynamicFormRendererComponent implements OnInit, OnChanges {
   @Input() initialAnswers: Record<string, any> | null = null;
   @Input() submitting = false;
   @Input() readOnly = false;
+  @Input() lang: 'en' | 'hi' = 'en';
+  @Input() sectionsHi?: PublicFormSectionLocalized[];
 
   @Output() formSubmitted = new EventEmitter<PublicFormSubmitEvent>();
   @Output() cancelled = new EventEmitter<void>();
 
   responseForm: FormGroup<Record<string, FormControl<any>>> = this.fb.group({});
 
+  // Stable pre-computed display arrays — rebuilt only when lang/config/sectionsHi changes
+  displaySections: PublicFormSection[] = [];
+  private displayOptionsMap: string[][][] = [];
+
   ngOnInit(): void {
     if (this.config) {
       this.buildForm();
+      this.recomputeDisplay();
     }
   }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['config'] && this.config && !changes['config'].firstChange) {
       this.buildForm();
+      this.recomputeDisplay();
+    }
+    if ((changes['lang'] || changes['sectionsHi']) && this.config) {
+      this.recomputeDisplay();
     }
     if (changes['initialAnswers'] && this.initialAnswers) {
       this.applyInitialAnswers();
@@ -174,6 +189,50 @@ export class DynamicFormRendererComponent implements OnInit, OnChanges {
       } else {
         this.responseForm.enable({ emitEvent: false });
       }
+    }
+  }
+
+  getDisplayLabels(si: number, qi: number): string[] {
+    return this.displayOptionsMap[si]?.[qi] ?? [];
+  }
+
+  private recomputeDisplay(): void {
+    if (!this.config) {
+      this.displaySections = [];
+      this.displayOptionsMap = [];
+      return;
+    }
+
+    const hiSections = this.sectionsHi;
+    if (this.lang === 'hi' && hiSections?.length) {
+      this.displaySections = hiSections.map((hiSec: PublicFormSectionLocalized, si: number) => {
+        const enSec = this.config.sections[si] ?? { id: hiSec.id, title: hiSec.title, questions: [] };
+        return {
+          id: enSec.id,
+          title: hiSec.title,
+          questions: enSec.questions.map((enQ: PublicFormQuestion, qi: number) => ({
+            ...enQ,
+            question: hiSec.questions[qi]?.question ?? enQ.question
+          }))
+        };
+      });
+      this.displayOptionsMap = this.config.sections.map((sec, si) =>
+        sec.questions.map((q, qi) => {
+          const enOptions = q.options || [];
+          const hiRaw = hiSections[si]?.questions[qi]?.options || [];
+          return enOptions.map((enOpt, i) => {
+            const hiOpt = hiRaw[i];
+            if (hiOpt == null) return enOpt;
+            if (typeof hiOpt === 'string') return hiOpt;
+            return (hiOpt as { key: string; label: string }).label;
+          });
+        })
+      );
+    } else {
+      this.displaySections = this.config.sections;
+      this.displayOptionsMap = this.config.sections.map(sec =>
+        sec.questions.map(q => q.options || [])
+      );
     }
   }
 
