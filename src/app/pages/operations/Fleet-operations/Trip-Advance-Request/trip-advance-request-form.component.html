@@ -181,6 +181,14 @@
     </div>
   </p-dialog>
 
+  <div class="mt-8">
+    <app-file-upload [config]="fileUploadConfig" [isReadOnly]="isViewMode" [docType]="'TripAdvance'"
+      [existingFiles]="isEditMode ? displayDocumentArray : uploadedFiles" (filesChange)="onFilesChange($event)"
+      (filePreview)="onFilePreview($event)" (fileDownload)="onFileDownload($event)"
+      (fileDelete)="onFileDelete($event)">
+    </app-file-upload>
+  </div>
+
 </div>
 
 <!-- Sticky Actions -->
