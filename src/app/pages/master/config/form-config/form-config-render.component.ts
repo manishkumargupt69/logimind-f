@@ -1,6 +1,7 @@
 import { TranslationService } from '@/core/i18n/translation.service';
 import { CommonModule } from '@angular/common';
 import { Component, ElementRef, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, inject } from '@angular/core';
+import { DynamicFormConfig, FormConfigQuestion, FormConfigSection, FormConfigSectionLocalized } from './form-config.model';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
@@ -12,7 +13,6 @@ import { RadioButtonModule } from 'primeng/radiobutton';
 import { TooltipModule } from 'primeng/tooltip';
 import { Subject, takeUntil } from 'rxjs';
 import { UtilityService } from 'src/app/layout/service/utility.service';
-import { DynamicFormConfig, FormConfigQuestion } from './form-config.model';
 import { FormConfigService } from './form-config.service';
 
 export interface InspectionQuestionResponse {
@@ -76,6 +76,86 @@ export class FormConfigRenderComponent implements OnInit, OnChanges, OnDestroy {
   @Output() formSubmitted = new EventEmitter<InspectionFormSubmitEvent>();
 
   config: DynamicFormConfig | null = null;
+  currentLang: 'en' | 'hi' = 'en';
+
+  // Pre-computed stable references — only rebuilt on config load or lang toggle,
+  // never on every change-detection cycle (avoids *ngFor thrashing / infinite loops)
+  computedSections: FormConfigSection[] = [];
+  computedRenderedOptions: Array<Array<Array<{ value: string; label: string }>>> = [];
+
+  get hasHindi(): boolean {
+    return !!(this.config?.headingHi || this.config?.sectionsHi?.length);
+  }
+
+  get activeHeading(): string {
+    return (this.currentLang === 'hi' && this.config?.headingHi) ? this.config.headingHi : (this.config?.heading || '');
+  }
+
+  get activeTitle(): string {
+    return (this.currentLang === 'hi' && this.config?.titleHi) ? this.config.titleHi : (this.config?.title || '');
+  }
+
+  get activeInspectionDateLabel(): string {
+    return this.currentLang === 'hi' ? 'दिनांक' : this.t('label.inspectionDate', 'Date');
+  }
+
+  get activeQuestionPrefix(): string {
+    return this.currentLang === 'hi' ? 'प्र. सं.' : this.t('label.question', 'Q. No.');
+  }
+
+  getOptionsAt(si: number, qi: number): Array<{ value: string; label: string }> {
+    return this.computedRenderedOptions[si]?.[qi] ?? [];
+  }
+
+  private recomputeActiveData(): void {
+    if (!this.config) {
+      this.computedSections = [];
+      this.computedRenderedOptions = [];
+      return;
+    }
+
+    // Sections with localised display text
+    if (this.currentLang === 'hi' && this.config.sectionsHi?.length) {
+      this.computedSections = this.config.sectionsHi.map((hiSec: FormConfigSectionLocalized, si: number) => {
+        const enSec = this.config!.sections[si] ?? { id: hiSec.id, title: hiSec.title, questions: [] };
+        return {
+          id: enSec.id,
+          title: hiSec.title,
+          questions: enSec.questions.map((enQ: FormConfigQuestion, qi: number) => ({
+            ...enQ,
+            question: hiSec.questions[qi]?.question ?? enQ.question
+          }))
+        };
+      });
+    } else {
+      this.computedSections = this.config.sections;
+    }
+
+    // Options [sectionIndex][questionIndex] — value stays English key, label switches
+    this.computedRenderedOptions = this.config.sections.map((sec, si) =>
+      sec.questions.map((q, qi) => {
+        const enOptions = q.options || [];
+        if (this.currentLang === 'hi') {
+          const hiRaw = this.config?.sectionsHi?.[si]?.questions[qi]?.options || [];
+          return enOptions.map((enOpt, i) => {
+            const hiOpt = hiRaw[i];
+            const label = hiOpt == null
+              ? enOpt
+              : typeof hiOpt === 'string'
+                ? hiOpt
+                : (hiOpt as { key: string; label: string }).label;
+            return { value: enOpt, label };
+          });
+        }
+        return enOptions.map(opt => ({ value: opt, label: opt }));
+      })
+    );
+  }
+
+  toggleLang(): void {
+    this.currentLang = this.currentLang === 'en' ? 'hi' : 'en';
+    this.recomputeActiveData();
+  }
 
   get hasBasicInfo(): boolean {
     if (!this.basicInfo) return false;
@@ -261,6 +341,8 @@ export class FormConfigRenderComponent implements OnInit, OnChanges, OnDestroy {
 
   private applyConfig(config: DynamicFormConfig): void {
     this.config = config;
+    this.currentLang = 'en';
+    this.recomputeActiveData();
     this.buildResponseForm(config);
   }
 
