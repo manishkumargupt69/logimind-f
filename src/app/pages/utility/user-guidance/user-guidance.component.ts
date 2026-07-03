@@ -18,8 +18,8 @@ import { AiUtilityService, UserGuidePayload } from '@/pages/utility/aiUtility.se
 })
 
 export class UserGuidanceComponent {
-readonly translationService = inject(TranslationService);
-readonly t = this.translationService.translate.bind(this.translationService);
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
   private readonly aiUtilityService = inject(AiUtilityService);
   private readonly utilityService = inject(UtilityService);
   private readonly sanitizer = inject(DomSanitizer);
@@ -47,7 +47,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
           this.cdr.markForCheck();
         })
 
-)
+      )
       .subscribe({
         next: (response) => {
           this.userGuide = response?.data ?? null;
@@ -93,7 +93,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
         try {
           const arrayBuffer = await blob.arrayBuffer();
           const result = await mammoth.convertToHtml({ arrayBuffer });
-          console.log('Mammoth conversion result:', result);
+
           const html = this.sanitizer.sanitize(SecurityContext.HTML, result.value) || '';
           this.renderedContent = this.sanitizer.bypassSecurityTrustHtml(html);
 

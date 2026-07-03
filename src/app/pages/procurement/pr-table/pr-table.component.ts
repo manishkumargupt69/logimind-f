@@ -1,21 +1,21 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { FormGroup,FormsModule, FormArray, Validators, FormControl, FormBuilder } from '@angular/forms';
+import { FormGroup, FormsModule, FormArray, Validators, FormControl, FormBuilder } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { TableModule } from 'primeng/table';
 import { environment } from 'src/environment/environment';
 import { UtilityService } from 'src/app/layout/service/utility.service';
 import { ProcurementService } from '../procurement.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
-import {primeNgModules} from "@/importPrimeNg";
-import { 
+import { primeNgModules } from "@/importPrimeNg";
+import {
   PR_ENDPOINTS
 } from '@/apiEndPoint';
 
 @Component({
   selector: 'app-pr-table',
   standalone: true,
-  imports: [CommonModule, TableModule,primeNgModules, FormsModule],
+  imports: [CommonModule, TableModule, primeNgModules, FormsModule],
   templateUrl: './pr-table.component.html',
   styleUrl: './pr-table.component.scss'
 })
@@ -47,31 +47,31 @@ export class PrTableComponent implements OnInit {
   onItemGroupFilter(event: any): void {
     this.loadItemGroups(event?.filter ?? '');
   }
-  
+
   private loadItemGroups(searchTerm: string = ''): void {
-        const endpoint = environment.baseUrls.api + PR_ENDPOINTS.GET_UNIQUE_ITEM_GROUP;
-        const payload: any = {
-          
-        };
-        if(searchTerm && searchTerm?.length<2){
-          return;
-        }
-        if (searchTerm) {
-          payload.filters = { itemGroup: { contains: searchTerm } };
-        }
-        if (payload.filter) {
-          delete payload.filter;
-        }
-        this.commonFunctionService.getApi(endpoint, payload)
-          .subscribe((response: any) => {
-            this.itemGroupOptions = (response?.data || []).map((item: any) => ({
-              label: item.nameCode,
-              value: item.id,
-              data: item
-            }));
-          }, (error: any) => {
-            this.itemGroupOptions = [];
-          });
+    const endpoint = environment.baseUrls.api + PR_ENDPOINTS.GET_UNIQUE_ITEM_GROUP;
+    const payload: any = {
+
+    };
+    if (searchTerm && searchTerm?.length < 2) {
+      return;
+    }
+    if (searchTerm) {
+      payload.filters = { itemGroup: { contains: searchTerm } };
+    }
+    if (payload.filter) {
+      delete payload.filter;
+    }
+    this.commonFunctionService.getApi(endpoint, payload)
+      .subscribe((response: any) => {
+        this.itemGroupOptions = (response?.data || []).map((item: any) => ({
+          label: item.nameCode,
+          value: item.id,
+          data: item
+        }));
+      }, (error: any) => {
+        this.itemGroupOptions = [];
+      });
   }
 
   onSearchPR() {
@@ -129,28 +129,28 @@ export class PrTableComponent implements OnInit {
 
 
   onSubmit() {
-  if (this.selectedRows.length === 0) {
+    if (this.selectedRows.length === 0) {
       this.utilityService.showWarn('No rows selected for RFQ conversion.');
       return;
     } else {
-     console.log(this.selectedRows);
+
       let row = this.selectedRows[0];
       let payload: any = {
         prIds: [...new Set(this.selectedRows.flatMap(item => item.prIds))],
         itemGroupId: row?.itemGroup?.id,
         departmentId: row?.departmentId,
         rfqItem: this.selectedRows.map(row => ({
-            itemCode: row?.itemCode,
-            itemSubGroupId: row?.itemSubGroup?.id,
-            itemId: row?.item?.id,
-            itemDescription: row?.item?.description,
-            specifications: row?.specifications,
-            uom: row?.uom,
-            quantity: row.quantity,
-            remarks: row?.remarks || ''
-          }))
+          itemCode: row?.itemCode,
+          itemSubGroupId: row?.itemSubGroup?.id,
+          itemId: row?.item?.id,
+          itemDescription: row?.item?.description,
+          specifications: row?.specifications,
+          uom: row?.uom,
+          quantity: row.quantity,
+          remarks: row?.remarks || ''
+        }))
       };
-      payload=this.cleanObject(payload);
+      payload = this.cleanObject(payload);
       this.purchasingService.addRfq(payload).subscribe({
         next: (res: any) => {
           this.utilityService.showSuccess(res.message);
