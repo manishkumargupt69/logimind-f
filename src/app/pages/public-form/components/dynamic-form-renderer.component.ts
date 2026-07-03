@@ -131,7 +131,7 @@ import { FieldDateComponent } from './field-date.component';
           class="rounded-full bg-[#512da8] hover:bg-[#4527a0] active:scale-95 text-white py-2.5 px-6 font-bold shadow-lg shadow-purple-500/20 flex items-center gap-2 transition-all duration-200 border-none cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed text-sm"
         >
           <i class="pi pi-check-circle text-base"></i>
-          <span>{{ lang === 'hi' ? 'सहेजें' : t('buttons.save', 'Save') }}</span>
+          <span>{{ lang === 'hi' ? 'सुरक्षित करें' : t('buttons.submit', 'Submit') }}</span>
         </button>
       </div>
 
