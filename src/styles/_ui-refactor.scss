@@ -395,10 +395,15 @@ body .p-button.p-button-primary.p-disabled {
 
 // Dynamic-form dropdown/multiselect panels: fix panel width to the trigger field width
 // so option text wraps instead of expanding the panel horizontally.
-// contain:inline-size tells the browser not to size this element based on its children's
-// inline size, so the panel stays at min-width (= trigger width) set by PrimeNG.
+// We use width: 0 (without !important) so that the resolved width is dictated by the
+// min-width or width inline style set dynamically by PrimeNG, which matches the trigger's width.
+// We also add a fallback min-width: 15rem (without !important) so that if inline styles
+// are absent or resolved late, the overlay is guaranteed not to render as a thin line.
+// Note: We avoid contain: inline-size here because it causes the browser to sometimes
+// render the overlay panel with a height of 0 (a thin line) due to layout containment.
 .df-select-panel {
-  contain: inline-size;
+  width: 0;
+  min-width: 15rem;
   overflow-x: hidden;
 
   .p-dropdown-items-wrapper,

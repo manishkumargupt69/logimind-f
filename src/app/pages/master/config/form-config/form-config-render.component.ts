@@ -1,6 +1,7 @@
 import { TranslationService } from '@/core/i18n/translation.service';
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, inject } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, inject } from '@angular/core';
+import { DynamicFormConfig, FormConfigQuestion, FormConfigSection, FormConfigSectionLocalized } from './form-config.model';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
@@ -12,7 +13,6 @@ import { RadioButtonModule } from 'primeng/radiobutton';
 import { TooltipModule } from 'primeng/tooltip';
 import { Subject, takeUntil } from 'rxjs';
 import { UtilityService } from 'src/app/layout/service/utility.service';
-import { DynamicFormConfig, FormConfigQuestion } from './form-config.model';
 import { FormConfigService } from './form-config.service';
 
 export interface InspectionQuestionResponse {
@@ -60,6 +60,7 @@ export class FormConfigRenderComponent implements OnInit, OnChanges, OnDestroy {
   private readonly fb = inject(FormBuilder);
   private readonly formConfigService = inject(FormConfigService);
   private readonly utilityService = inject(UtilityService);
+  private readonly elRef = inject(ElementRef);
   readonly translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
   private readonly destroy$ = new Subject<void>();
@@ -75,6 +76,86 @@ export class FormConfigRenderComponent implements OnInit, OnChanges, OnDestroy {
   @Output() formSubmitted = new EventEmitter<InspectionFormSubmitEvent>();
 
   config: DynamicFormConfig | null = null;
+  currentLang: 'en' | 'hi' = 'en';
+
+  // Pre-computed stable references — only rebuilt on config load or lang toggle,
+  // never on every change-detection cycle (avoids *ngFor thrashing / infinite loops)
+  computedSections: FormConfigSection[] = [];
+  computedRenderedOptions: Array<Array<Array<{ value: string; label: string }>>> = [];
+
+  get hasHindi(): boolean {
+    return !!(this.config?.headingHi || this.config?.sectionsHi?.length);
+  }
+
+  get activeHeading(): string {
+    return (this.currentLang === 'hi' && this.config?.headingHi) ? this.config.headingHi : (this.config?.heading || '');
+  }
+
+  get activeTitle(): string {
+    return (this.currentLang === 'hi' && this.config?.titleHi) ? this.config.titleHi : (this.config?.title || '');
+  }
+
+  get activeInspectionDateLabel(): string {
+    return this.currentLang === 'hi' ? 'दिनांक' : this.t('label.inspectionDate', 'Date');
+  }
+
+  get activeQuestionPrefix(): string {
+    return this.currentLang === 'hi' ? 'प्र. सं.' : this.t('label.question', 'Q. No.');
+  }
+
+  getOptionsAt(si: number, qi: number): Array<{ value: string; label: string }> {
+    return this.computedRenderedOptions[si]?.[qi] ?? [];
+  }
+
+  private recomputeActiveData(): void {
+    if (!this.config) {
+      this.computedSections = [];
+      this.computedRenderedOptions = [];
+      return;
+    }
+
+    // Sections with localised display text
+    if (this.currentLang === 'hi' && this.config.sectionsHi?.length) {
+      this.computedSections = this.config.sectionsHi.map((hiSec: FormConfigSectionLocalized, si: number) => {
+        const enSec = this.config!.sections[si] ?? { id: hiSec.id, title: hiSec.title, questions: [] };
+        return {
+          id: enSec.id,
+          title: hiSec.title,
+          questions: enSec.questions.map((enQ: FormConfigQuestion, qi: number) => ({
+            ...enQ,
+            question: hiSec.questions[qi]?.question ?? enQ.question
+          }))
+        };
+      });
+    } else {
+      this.computedSections = this.config.sections;
+    }
+
+    // Options [sectionIndex][questionIndex] — value stays English key, label switches
+    this.computedRenderedOptions = this.config.sections.map((sec, si) =>
+      sec.questions.map((q, qi) => {
+        const enOptions = q.options || [];
+        if (this.currentLang === 'hi') {
+          const hiRaw = this.config?.sectionsHi?.[si]?.questions[qi]?.options || [];
+          return enOptions.map((enOpt, i) => {
+            const hiOpt = hiRaw[i];
+            const label = hiOpt == null
+              ? enOpt
+              : typeof hiOpt === 'string'
+                ? hiOpt
+                : (hiOpt as { key: string; label: string }).label;
+            return { value: enOpt, label };
+          });
+        }
+        return enOptions.map(opt => ({ value: opt, label: opt }));
+      })
+    );
+  }
+
+  toggleLang(): void {
+    this.currentLang = this.currentLang === 'en' ? 'hi' : 'en';
+    this.recomputeActiveData();
+  }
 
   get hasBasicInfo(): boolean {
     if (!this.basicInfo) return false;
@@ -161,6 +242,49 @@ export class FormConfigRenderComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
 
+  downloadPdf(): void {
+    if (!this.config) return;
+
+    const renderEl = this.elRef.nativeElement.querySelector('.render-shell') as HTMLElement | null;
+    if (!renderEl) return;
+
+    // Clone the rendered form and strip button rows
+    const clone = renderEl.cloneNode(true) as HTMLElement;
+    clone.querySelector('.render-top-actions')?.remove();
+    clone.querySelector('.dynamic-form-sticky-actions')?.remove();
+
+    // Append clone directly to body — same page, so every CSS variable,
+    // font, Angular scoped style and PrimeNG theme applies identically
+    const overlay = document.createElement('div');
+    overlay.id = 'tms-form-print-overlay';
+    overlay.appendChild(clone);
+    document.body.appendChild(overlay);
+
+    // Inject scoped print styles
+    const printStyle = document.createElement('style');
+    printStyle.id = 'tms-form-print-style';
+    printStyle.textContent = `
+      @media screen { #tms-form-print-overlay { display: none; } }
+      @media print {
+        body > *:not(#tms-form-print-overlay) { display: none !important; }
+        #tms-form-print-overlay { display: block; }
+        #tms-form-print-overlay .render-shell { padding-bottom: 0 !important; }
+        #tms-form-print-overlay .card.render-section { break-inside: avoid; }
+        @page { margin: 15mm; size: A4 portrait; }
+      }
+    `;
+    document.head.appendChild(printStyle);
+
+    const cleanup = () => {
+      document.body.removeChild(overlay);
+      document.head.removeChild(printStyle);
+      window.removeEventListener('afterprint', cleanup);
+    };
+    window.addEventListener('afterprint', cleanup);
+
+    window.print();
+  }
+
   onBack(): void {
     if (this.embeddedMode) {
       this.closeRequested.emit();
@@ -217,6 +341,8 @@ export class FormConfigRenderComponent implements OnInit, OnChanges, OnDestroy {
 
   private applyConfig(config: DynamicFormConfig): void {
     this.config = config;
+    this.currentLang = 'en';
+    this.recomputeActiveData();
     this.buildResponseForm(config);
   }
 

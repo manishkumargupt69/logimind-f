@@ -11,18 +11,22 @@
 
 .render-top-bar {
   display: grid;
-  grid-template-columns: 2.5rem 1fr 2.5rem;
-  align-items: start;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
 }
 
 .render-top-spacer {
-  width: 2.5rem;
+  display: flex;
+  align-items: center;
 }
 
 .render-top-actions {
   display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
   justify-content: flex-end;
-  width: 2.5rem;
+  gap: 0.25rem;
 }
 
 .render-header-main {
