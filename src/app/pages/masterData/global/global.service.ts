@@ -34,6 +34,24 @@ export class GlobalService {
     return this.apiClient.put(`${CLIENT_ENDPOINTS.STATUS}/${id}`, data);
   }
 
+  uploadClientLogo(id: string, file: File): Observable<any> {
+    const formData = new FormData();
+    formData.append('file', file);
+    return this.apiClient.put(`${CLIENT_ENDPOINTS.UPLOAD_LOGO}/${id}`, formData);
+  }
+
+  getClientLogoSignedUrl(path: string): Observable<any> {
+    return this.apiClient.get(`${CLIENT_ENDPOINTS.LOGO_SIGNED_URL}`, 'api', { params: { path } });
+  }
+
+  getClientByClientId(clientId: number | string): Observable<any> {
+    return this.apiClient.post('client/search-client', {
+      page: 1,
+      limit: 1,
+      filters: { clientId: Number(clientId) }
+    });
+  }
+
   // Role
   getRole(payload: any, headers?: HttpHeaders): Observable<any> {
     return this.apiClient.post(ROLE_ENDPOINTS.GET_ALL, payload, 'api', { headers });

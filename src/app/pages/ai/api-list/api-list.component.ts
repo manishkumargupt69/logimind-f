@@ -127,7 +127,7 @@ export class ApiListComponent implements OnDestroy {
       ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
-      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),      ...extra,
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}), ...extra,
       include: {
         apis: {
           include: {
@@ -639,7 +639,7 @@ export class ApiListComponent implements OnDestroy {
   }
 
   confirmDeleteAssignment(assignmentId: string) {
-    console.log('CLICK WORKING', assignmentId);
+
     this.confirmationService.confirm({
       message: 'Are you sure you want to delete this assignment?',
       header: 'Delete Confirmation',
