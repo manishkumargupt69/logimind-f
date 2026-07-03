@@ -9,7 +9,7 @@ import { CheckboxModule } from 'primeng/checkbox';
   imports: [CommonModule, ReactiveFormsModule, CheckboxModule],
   template: `
     <div [formGroup]="form" class="choice-list flex flex-wrap items-center gap-6 mt-1.5 w-full">
-      <div *ngFor="let option of options" class="choice-row flex items-center gap-2 cursor-pointer">
+      <div *ngFor="let option of options; let i = index" class="choice-row flex items-center gap-2 cursor-pointer">
         <p-checkbox
           [inputId]="controlName + '_' + option"
           [value]="option"
@@ -17,7 +17,7 @@ import { CheckboxModule } from 'primeng/checkbox';
           styleClass="mx-0.5"
         ></p-checkbox>
         <label [for]="controlName + '_' + option" class="cursor-pointer select-none text-slate-700 font-medium text-sm">
-          {{ option }}
+          {{ (displayLabels && displayLabels[i] != null) ? displayLabels[i] : option }}
         </label>
       </div>
     </div>
@@ -27,4 +27,5 @@ export class FieldCheckboxComponent {
   @Input() form!: FormGroup;
   @Input() controlName!: string;
   @Input() options: string[] = [];
+  @Input() displayLabels: string[] = [];
 }

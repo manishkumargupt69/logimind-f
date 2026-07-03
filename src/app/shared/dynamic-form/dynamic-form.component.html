@@ -79,6 +79,9 @@
           <ng-container *ngSwitchCase="'file-upload'" [ngTemplateOutlet]="fileUploadField"
             [ngTemplateOutletContext]="{ $implicit: field }">
           </ng-container>
+          <ng-container *ngSwitchCase="'lazy-select'" [ngTemplateOutlet]="lazyDropdownField"
+            [ngTemplateOutletContext]="{ $implicit: field }">
+          </ng-container>
         </ng-container>
 
         <div *ngIf="field.config?.type !== 'mobile' && form.get(field.name)?.invalid && form.get(field.name)?.touched"
@@ -94,6 +97,30 @@
         [documentTypeOptionsConfig]="field.config?.documentTypeOptionsConfig"
         [disabled]="viewOnly || field.config?.editable === false" (filesChange)="onFilesChange(field.name, $event)">
       </app-file-upload>
+    </ng-template>
+
+    <ng-template #lazyDropdownField let-field>
+      <ng-container *ngIf="!viewOnly; else lazyDropdownViewOnly">
+        <app-lazy-dropdown
+          [formControlName]="field.name"
+          [endpoint]="field.options?.endpoint"
+          [payload]="field.options?.payload || {}"
+          [optionLabel]="resolveOptionLabel(field)"
+          [optionValue]="resolveOptionValue(field)"
+          [labelField]="resolveOptionLabel(field)"
+          [placeholder]="translateFieldPlaceholder(field)"
+          [disabled]="viewOnly || field.config?.editable === false"
+          [selectedOptionData]="initialValue?.[field.options?.relationName || field.name.replace('Id', '')]"
+          [showClear]="true">
+        </app-lazy-dropdown>
+      </ng-container>
+      <ng-template #lazyDropdownViewOnly>
+        <div
+          class="p-inputtext p-component w-full min-h-[2.5rem] flex items-center p-filled p-variant-filled"
+          [ngClass]="getResponsiveColClass(field)">
+          {{ initialValue?.[field.options?.relationName || field.name.replace('Id', '')]?.[resolveOptionLabel(field)] || '-' }}
+        </div>
+      </ng-template>
     </ng-template>
 
     <ng-template #textField let-field>

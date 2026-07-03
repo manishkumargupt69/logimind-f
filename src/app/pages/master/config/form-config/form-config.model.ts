@@ -1,5 +1,7 @@
 export type FormConfigFieldType = 'text' | 'textarea' | 'radio' | 'checkbox';
 
+export type FormConfigLocalizedOption = string | { key: string; label: string };
+
 export interface FormConfigQuestion {
   id: number;
   question: string;
@@ -9,10 +11,29 @@ export interface FormConfigQuestion {
   options?: string[];
 }
 
+export interface FormConfigQuestionLocalized {
+  id: number;
+  question: string;
+  fieldType: FormConfigFieldType;
+  mandatory: boolean;
+  photoRequired?: boolean;
+  options?: FormConfigLocalizedOption[];
+  questionKey?: string;
+  questionLabel?: string;
+}
+
 export interface FormConfigSection {
   id: number;
   title: string;
   questions: FormConfigQuestion[];
+}
+
+export interface FormConfigSectionLocalized {
+  id: number;
+  title: string;
+  titleKey?: string;
+  titleLabel?: string;
+  questions: FormConfigQuestionLocalized[];
 }
 
 export interface FormConfigComponentRef {
@@ -25,7 +46,9 @@ export interface DynamicFormConfig {
   id?: string;
   formId: string;
   heading: string;
+  headingHi?: string;
   title: string;
+  titleHi?: string;
   moduleId: string;
   subModuleId: string;
   componentId: string;
@@ -33,7 +56,9 @@ export interface DynamicFormConfig {
   subModule?: string | FormConfigComponentRef;
   component?: string | FormConfigComponentRef;
   inspectionDate: boolean;
+  showQuestionNumbers?: boolean;
   sections: FormConfigSection[];
+  sectionsHi?: FormConfigSectionLocalized[];
   status?: { codeValue?: string, id?: string };
   release?: boolean;
 }
