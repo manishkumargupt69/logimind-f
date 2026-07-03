@@ -1,4 +1,4 @@
-import { Component, ElementRef, effect, inject, viewChild, ViewChild, OnInit, OnDestroy, Signal } from '@angular/core';
+import { Component, ElementRef, effect, inject, viewChild, ViewChild, OnInit, OnDestroy, Signal, ChangeDetectorRef } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { StyleClassModule } from 'primeng/styleclass';
@@ -24,6 +24,7 @@ import { ActiveSessionsComponent } from './active-sessions/active-sessions.compo
 import { environment } from 'src/environment/environment';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { DEFAULT_LANGUAGE_CODE } from '@/core/i18n/default-language';
+import { GlobalService } from '@/pages/masterData/global/global.service';
 
 @Component({
     selector: '[app-topbar]',
@@ -92,8 +93,8 @@ import { DEFAULT_LANGUAGE_CODE } from '@/core/i18n/default-language';
                         </div>
                     </li>
                     <li>
-                        <a pStyleClass="@next" enterFromClass="hidden" enterActiveClass="animate-scalein" leaveToClass="hidden" leaveActiveClass="animate-fadeout" [hideOnOutsideClick]="true">
-                            <img [src]="profileImageUrl" (error)="onProfileImageError()" alt="avatar" class="w-8 h-8 rounded-full cursor-pointer" />
+                        <a pStyleClass="@next" enterFromClass="hidden" enterActiveClass="animate-scalein" leaveToClass="hidden" leaveActiveClass="animate-fadeout" [hideOnOutsideClick]="true" style="width: auto; border-radius: var(--app-radius-md); background-color: var(--topbar-bg);">
+                            <img [src]="hasClientLogo ? clientLogoUrl : profileImageUrl" (error)="onProfileImageError()" alt="avatar" style="width: 100px; height: 36px; object-fit: contain; background-color: var(--topbar-bg);" class="rounded-md cursor-pointer" />
                         </a>
 
                         <div class="hidden">
@@ -722,6 +723,10 @@ export class AppTopbar implements OnInit, OnDestroy {
     translationService = inject(TranslationService);
     readonly t = this.translationService.translate.bind(this.translationService);
     masterDataService = inject(MasterDataService);
+    globalService = inject(GlobalService);
+    private cdr = inject(ChangeDetectorRef);
+    clientLogoUrl: string = '';
+    hasClientLogo: boolean = false;
     quickCode: any[] = [];
     errorMessage: string = '';
     selectedLanguage: any = null;
@@ -802,6 +807,105 @@ export class AppTopbar implements OnInit, OnDestroy {
         void this.hydrateLanguageOnLoad();
         this.initializeSwitchUser();
         this.subscribeToLanguageSyncChannel();
+        this.loadClientLogo();
+    }
+
+    loadClientLogo(): void {
+
+        this.hasClientLogo = false;
+        try {
+            const userDataStr = sessionStorage.getItem('userData') || localStorage.getItem('userData');
+
+            let userData: any = null;
+            if (userDataStr) {
+                userData = JSON.parse(userDataStr);
+            }
+
+            const clientId = userData?.clientId || this.loginInfo?.userData?.clientId;
+
+
+            const fetchLogoForPath = (logoPath: string) => {
+                if (!logoPath) {
+
+                    return;
+                }
+
+                this.globalService.getClientLogoSignedUrl(logoPath).subscribe({
+                    next: (res: any) => {
+
+                        const signedUrl = res?.data?.signedUrl || res?.signedUrl;
+                        if (signedUrl) {
+                            this.clientLogoUrl = signedUrl;
+                            this.hasClientLogo = true;
+
+                            this.cdr.detectChanges();
+                        } else {
+                            console.warn('[ClientLogo] API returned success but signedUrl key was missing/falsy.');
+                        }
+                    },
+                    error: (err: any) => {
+                        console.error('[ClientLogo] Error fetching signed URL:', err);
+                        this.hasClientLogo = false;
+                        this.cdr.detectChanges();
+                    }
+                });
+            };
+
+            // If we already have the logo path in storage, load it immediately
+            const logoPath = userData?.client?.logoPath || userData?.logoPath;
+
+            if (logoPath) {
+                fetchLogoForPath(logoPath);
+            }
+
+            // Fetch fresh details from the backend client details API to keep it updated
+            if (clientId) {
+
+                this.globalService.getClientByClientId(clientId).subscribe({
+                    next: (detailRes: any) => {
+
+                        const clientList = detailRes?.data?.data || detailRes?.data || [];
+                        const clientDetail = Array.isArray(clientList) ? clientList[0] : clientList;
+                        const freshLogoPath = clientDetail?.logoPath || clientDetail?.logo;
+
+
+                        if (clientDetail && userData) {
+                            // Sync storage with latest details
+                            userData.client = { ...userData.client, ...clientDetail };
+                            userData.logoPath = freshLogoPath;
+                            sessionStorage.setItem('userData', JSON.stringify(userData));
+                            localStorage.setItem('userData', JSON.stringify(userData));
+
+                            const loginInfoStr = localStorage.getItem('loginInfo');
+                            if (loginInfoStr) {
+                                try {
+                                    const loginInfo = JSON.parse(loginInfoStr);
+                                    if (loginInfo.userData) {
+                                        loginInfo.userData.client = { ...loginInfo.userData.client, ...clientDetail };
+                                        loginInfo.userData.logoPath = freshLogoPath;
+                                        localStorage.setItem('loginInfo', JSON.stringify(loginInfo));
+                                    }
+                                } catch (e) { }
+                            }
+                        }
+
+                        // Fetch signed URL if path changed, or if it wasn't loaded previously
+                        if (freshLogoPath && (freshLogoPath !== logoPath || !this.hasClientLogo)) {
+
+                            fetchLogoForPath(freshLogoPath);
+                        }
+                        this.cdr.detectChanges();
+                    },
+                    error: (err) => {
+                        console.error('[ClientLogo] Error fetching client details in topbar:', err);
+                    }
+                });
+            } else {
+                console.warn('[ClientLogo] No clientId found, cannot call client details API.');
+            }
+        } catch (e) {
+            this.hasClientLogo = false;
+        }
     }
 
     private crossTabLangSub: Subscription | null = null;

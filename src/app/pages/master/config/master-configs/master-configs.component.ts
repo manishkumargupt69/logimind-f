@@ -203,7 +203,7 @@ export class MasterConfigsComponent {
   }
 
   onTabChange(event: any) {
-    console.log('Tab changed to index:', event.index); // Debug log
+
     const index = event.index;
     if (index >= 0 && index < this.masterTabs.length) {
       this.masterTabs[index].loaded = true;

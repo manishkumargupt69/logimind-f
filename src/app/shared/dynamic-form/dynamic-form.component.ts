@@ -35,6 +35,7 @@ import { MobileCountryInputComponent } from '../components/mobile-country-input/
 import { TranslationService } from '@/core/i18n/translation.service';
 import { RoleMenuMappingComponent } from '@/pages/masterData/global/role-menu-mapping/role-menu-mapping.component';
 import { ApiClientService } from '@/core/api/api-client.service';
+import { GlobalService } from '@/pages/masterData/global/global.service';
 import { merge } from 'rxjs';
 import { EMPTY } from 'rxjs';
 function volumePackingValidator(group: AbstractControl): ValidationErrors | null {
@@ -133,8 +134,7 @@ function volumePackingValidator(group: AbstractControl): ValidationErrors | null
 })
 export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
   private _shipPointNameManualEditSub: any;
-
-  // --- Ship-point Name Auto-fill ---
+  private globalService = inject(GlobalService);
   private _shipPointNameAutoFillSub: any;
   private _shipPointNameManualEdit = false;
   private _isAutoFillingName = false;
@@ -1083,6 +1083,8 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     const tare = parseFloat(this.form.get('tareWeightTon')?.value) || 0;
     this.form.get('grossWeightAllowedTon')?.setValue(goods + tare, { emitEvent: false });
   }
+
+
   dateRangeValidator(control: AbstractControl): ValidationErrors | null {
     const formGroup = control as FormGroup;
     // Try to find a valid date field pair

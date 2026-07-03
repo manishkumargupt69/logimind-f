@@ -559,7 +559,7 @@ export class AppConfigurator {
         };
         this.userService.updateUser(this.userId, themeData).subscribe({
             next: (res) => {
-                console.log('User theme updated:', res);
+
                 const loginInfo = this.authService.getLoginInfo();
                 const userData = loginInfo?.userData;
                 localStorage.setItem('userData', JSON.stringify({ ...userData, ...themeData }));

@@ -47,7 +47,7 @@ export class AppSidebar implements OnDestroy {
 
     anchored = computed(() => this.layoutService.layoutState().anchored);
 
-    isExpanded:boolean=false;
+    isExpanded: boolean = false;
 
     timeout: any;
     private projectNameService = inject(ProjectNameService);
