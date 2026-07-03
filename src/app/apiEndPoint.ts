@@ -214,7 +214,9 @@ export const CLIENT_ENDPOINTS = {
     UPDATE: `client/update-client`,
     DELETE: `client/delete-client`,
     GET_DETAIL: `client/details-client`,
-    STATUS: `client/active-inactive-client`
+    STATUS: `client/active-inactive-client`,
+    UPLOAD_LOGO: `client/upload-logo`,
+    LOGO_SIGNED_URL: `client/logo-signed-url`
 };
 
 export const COMPANY_ENDPOINTS = {
