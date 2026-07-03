@@ -57,7 +57,7 @@ import { FieldDateComponent } from './field-date.component';
         <div class="flex flex-col gap-4">
           <div *ngFor="let question of section.questions; let questionIndex = index" class="render-question last:mb-0 w-full">
             <div class="flex items-start gap-2.5">
-              <span class="text-slate-500 font-bold text-base select-none pt-0.5">{{ questionIndex + 1 }}.</span>
+              <span class="text-slate-800 font-bold text-base select-none leading-snug">{{ questionIndex + 1 }}.</span>
               <div class="flex-grow min-w-0">
                 <label class="form-label font-bold block mb-1.5 text-slate-800 text-base leading-snug">
                   {{ question.question }}
