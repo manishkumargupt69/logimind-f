@@ -3,40 +3,34 @@ import { Component, OnInit, inject, Input, Output, EventEmitter } from '@angular
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { DropdownModule } from 'primeng/dropdown';
-import { CalendarModule } from 'primeng/calendar';
+import { DatePickerModule } from 'primeng/datepicker';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { environment } from 'src/environment/environment';
-import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { UtilityService } from '@/layout/service/utility.service';
-import { LOCATION_ENDPOINTS, TRANSPORT_ROUTE_ENDPOINTS, TRIPSHEET_ENDPOINTS, VEHICLE_ENDPOINTS } from '@/apiEndPoint';
+import { CITY_ENDPOINTS, TRANSPORT_ROUTE_ENDPOINTS, TRIPSHEET_ENDPOINTS } from '@/apiEndPoint';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { TripService } from '../../trip/trip.service';
 import { EmptyTripService } from './empty.service';
-import { AdminService } from '@/pages/masterData/admin/admin.service';
 import { TransportService } from '@/pages/masterData/operation/transport-route/transport.service';
 
 @Component({
   selector: 'app-empty-trip-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, CalendarModule, ButtonModule, InputTextModule, LazyDropdownComponent],
+  imports: [CommonModule, ReactiveFormsModule, DatePickerModule, ButtonModule, InputTextModule, LazyDropdownComponent],
   templateUrl: './empty-trip-form.component.html',
   styleUrl: './empty-trip-form.component.scss'
 })
 export class EmptyTripFormComponent implements OnInit {
-  locationEndpoint = environment.baseUrls.api + LOCATION_ENDPOINTS.GET_ALL;
+  locationEndpoint = environment.baseUrls.api + CITY_ENDPOINTS.GET_ALL;
   routeEndpoint = environment.baseUrls.api + TRANSPORT_ROUTE_ENDPOINTS.GET_ALL;
-  vehicleEndpoint = environment.baseUrls.api + VEHICLE_ENDPOINTS.GET_ALL;
+  vehicleEndpoint = environment.baseUrls.api + TRIPSHEET_ENDPOINTS.GET_ALL;
 
   emptyTripForm!: FormGroup;
   isSubmitting = false;
   isEditMode = false;
   editId: string = '';
-  sourceOptions: any[] = [];
-  destinationOptions: any[] = [];
   routeOptions: any[] = [];
-  vehicleOptions: any[] = [];
   sourceSelectedOptionData: any = null;
   destinationSelectedOptionData: any = null;
   routeSelectedOptionData: any = null;
@@ -47,6 +41,8 @@ export class EmptyTripFormComponent implements OnInit {
   routeKm: number | null = null;
   isViewOnly = false;
   private rowData: any = null;
+  private selectedVehicleItem: any = null;
+
   @Input() selectedTrip: any = null;
   @Input() viewOnly = false;
   @Output() formSubmitted = new EventEmitter<any>();
@@ -57,7 +53,7 @@ export class EmptyTripFormComponent implements OnInit {
     return {
       page: 1,
       limit: 25,
-      sortBy: 'branchName',
+      sortBy: 'name',
       sortOrder: 'asc'
     };
   }
@@ -79,11 +75,13 @@ export class EmptyTripFormComponent implements OnInit {
     return {
       page: 1,
       limit: 25,
-      sortBy: 'vehicleNumber',
+      sortBy: 'vehicle.vehicleNumber',
       sortOrder: 'asc',
-      filters: { ownershipType: 'Own' },
+      filters: { vehicle: { ownershipType: 'Own' }, status: { codeValue: 'Created' } },
       include: {
-        drivers: { select: { id: true, nameCode: true } }
+        vehicle: { select: { vehicleNumber: true, vehicleTypeId: true } },
+        driver: { select: { nameCode: true, id: true } },
+        status: { select: { codeValue: true } }
       }
     };
   }
@@ -91,10 +89,8 @@ export class EmptyTripFormComponent implements OnInit {
   constructor(
     private fb: FormBuilder,
     private router: Router,
-    private commonFunctionService: CommonFunctionService,
     private utilityService: UtilityService,
     private transportService: TransportService,
-    private adminService: AdminService,
     private tripService: TripService,
     private emptyService: EmptyTripService
   ) {
@@ -121,9 +117,6 @@ export class EmptyTripFormComponent implements OnInit {
       this.isEditMode = false;
       this.editId = '';
       this.resetSelectedOptionData();
-      this.loadSourceOptions();
-      this.loadDestinationOptions();
-      this.loadVehicleOptions();
     } else {
       this.isEditMode = true;
       this.editId = this.rowData.id;
@@ -143,17 +136,16 @@ export class EmptyTripFormComponent implements OnInit {
           this.driverName = data?.driver?.nameCode || '';
           this.routeKm = data?.routeKm || null;
           this.prepareSelectedOptionDataFromRow(data);
-          this.sourceOptions = [{ label: data?.source, value: data?.source }];
-          this.destinationOptions = [{ label: data?.destination, value: data?.destination }];
+          this.selectedVehicleItem = {
+            id: data?.tripSheetId,
+            vehicleId: data?.vehicleId,
+            vehicle: { vehicleNumber: data?.vehicle?.vehicleNumber, vehicleTypeId: data?.vehicle?.vehicleTypeId },
+            driver: data?.driver ? { id: data.driver.id, nameCode: data.driver.nameCode } : null
+          };
           this.routeOptions = [{
             label: data?.routeName,
             value: data?.routeId,
             data: { routeKm: data?.routeKm, name: data?.routeName }
-          }];
-          this.vehicleOptions = [{
-            label: data?.vehicle?.vehicleNumber,
-            value: data?.vehicleId,
-            data: data
           }];
 
           this.emptyTripForm.patchValue({
@@ -174,30 +166,9 @@ export class EmptyTripFormComponent implements OnInit {
   }
 
   // Source
-  onSourceFilter(event: any): void {
-    this.loadSourceOptions(event?.filter ?? '');
-  }
-
-  loadSourceOptions(searchTerm: string = ''): void {
-    const payload: any = {
-      page: 1, limit: 25,
-      sortBy: 'branchName', sortOrder: 'asc'
-    };
-    if (searchTerm && searchTerm.length < 2) return;
-    if (searchTerm) payload.filters = { branchName: { contains: searchTerm } };
-
-    this.adminService.getLocation(payload).subscribe((res: any) => {
-      this.sourceOptions = (res?.data?.data || []).map((b: any) => ({
-        label: b.branchName,
-        value: b.branchName,
-        data: b
-      }));
-    });
-  }
-
   onSourceChange(event: any): void {
     this.selectedFrom = event || '';
-    this.sourceSelectedOptionData = this.selectedFrom ? { branchName: this.selectedFrom } : null;
+    this.sourceSelectedOptionData = this.selectedFrom ? { name: this.selectedFrom } : null;
     this.emptyTripForm.patchValue({ routeId: null });
     this.routeOptions = [];
     this.routeSelectedOptionData = null;
@@ -206,30 +177,9 @@ export class EmptyTripFormComponent implements OnInit {
   }
 
   // Destination
-  onDestinationFilter(event: any): void {
-    this.loadDestinationOptions(event?.filter ?? '');
-  }
-
-  loadDestinationOptions(searchTerm: string = ''): void {
-    const payload: any = {
-      page: 1, limit: 25,
-      sortBy: 'branchName', sortOrder: 'asc'
-    };
-    if (searchTerm && searchTerm.length < 2) return;
-    if (searchTerm) payload.filters = { branchName: { contains: searchTerm } };
-
-    this.adminService.getLocation(payload).subscribe((res: any) => {
-      this.destinationOptions = (res?.data?.data || []).map((b: any) => ({
-        label: b.branchName,
-        value: b.branchName,
-        data: b
-      }));
-    });
-  }
-
   onDestinationChange(event: any): void {
     this.selectedTo = event || '';
-    this.destinationSelectedOptionData = this.selectedTo ? { branchName: this.selectedTo } : null;
+    this.destinationSelectedOptionData = this.selectedTo ? { name: this.selectedTo } : null;
     this.emptyTripForm.patchValue({ routeId: null });
     this.routeOptions = [];
     this.routeSelectedOptionData = null;
@@ -270,43 +220,21 @@ export class EmptyTripFormComponent implements OnInit {
   }
 
   // Vehicle
-  onVehicleFilter(event: any): void {
-    this.loadVehicleOptions(event?.filter ?? '');
-  }
-
-  loadVehicleOptions(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrls.api + TRIPSHEET_ENDPOINTS.GET_ALL;
-    const payload: any = {
-      page: 1, limit: 25,
-      sortBy: 'vehicle.vehicleNumber', sortOrder: 'asc',
-      filters: { vehicle: { ownershipType: 'Own' }, status: { codeValue: 'Created' } },
-      include: {
-        vehicle: { select: { vehicleNumber: true, vehicleTypeId: true } },
-        driver: { select: { nameCode: true, id: true } },
-        status: { select: { codeValue: true } }
-      }
-    };
-    if (searchTerm && searchTerm.length < 2) return;
-    if (searchTerm) payload.filters = { ...payload.filters, vehicle: { vehicleNumber: { contains: searchTerm } } };
-
-    this.commonFunctionService.searchDropdown(endpoint, payload).subscribe((res: any) => {
-      this.vehicleOptions = (res?.data?.data || []).map((item: any) => ({
-        label: item?.vehicle?.vehicleNumber,
-        value: item?.vehicleId,
-        data: item
-      }));
-    });
-  }
-
   onVehicleChange(event: any): void {
-    const selected = this.vehicleOptions.find(v => v.value === event);
-    this.vehicleSelectedOptionData = event
-      ? {
-        id: event,
-        vehicleNumber: selected?.data?.vehicle?.vehicleNumber || selected?.label || ''
-      }
+    this.emptyTripForm.patchValue({ vehicleId: event });
+    if (!event) {
+      this.selectedVehicleItem = null;
+      this.vehicleSelectedOptionData = null;
+      this.driverName = '';
+    }
+  }
+
+  onVehicleItemSelect(option: any): void {
+    this.selectedVehicleItem = option || null;
+    this.vehicleSelectedOptionData = option
+      ? { vehicleId: option.vehicleId, vehicle: { vehicleNumber: option.vehicle?.vehicleNumber || '' } }
       : null;
-    this.driverName = selected?.data?.driver?.nameCode || '';
+    this.driverName = option?.driver?.nameCode || '';
   }
 
   private resetSelectedOptionData(): void {
@@ -317,32 +245,28 @@ export class EmptyTripFormComponent implements OnInit {
   }
 
   private prepareSelectedOptionDataFromRow(row: any): void {
-    this.sourceSelectedOptionData = row?.source ? { branchName: row.source } : null;
-    this.destinationSelectedOptionData = row?.destination ? { branchName: row.destination } : null;
+    this.sourceSelectedOptionData = row?.source ? { name: row.source } : null;
+    this.destinationSelectedOptionData = row?.destination ? { name: row.destination } : null;
     this.routeSelectedOptionData = row?.routeId
       ? { id: row.routeId, name: row.routeName || row?.route?.name || '' }
       : null;
     this.vehicleSelectedOptionData = row?.vehicleId
-      ? {
-        id: row.vehicleId,
-        vehicleNumber: row?.vehicle?.vehicleNumber || ''
-      }
+      ? { vehicleId: row.vehicleId, vehicle: { vehicleNumber: row?.vehicle?.vehicleNumber || '' } }
       : null;
   }
 
   buildPayload(): any {
     const { source, destination, routeId, startDate, endDate, vehicleId } = this.emptyTripForm.value;
     const selectedRoute = this.routeOptions.find(r => r.value === routeId);
-    const selectedVehicle = this.vehicleOptions.find(v => v.value === vehicleId);
 
     const payload: any = {
       transportMode: 'Road',
-      vehicleTypeId: selectedVehicle?.data?.vehicle?.vehicleTypeId,
-      vehicleId: selectedVehicle?.data?.vehicleId,
-      driverId: selectedVehicle?.data?.driver?.id,
+      vehicleTypeId: this.selectedVehicleItem?.vehicle?.vehicleTypeId,
+      vehicleId: this.selectedVehicleItem?.vehicleId ?? vehicleId,
+      driverId: this.selectedVehicleItem?.driver?.id,
       ownershipType: 'Own',
       loadStatus: 'EMPTY',
-      tripSheetId: selectedVehicle?.data?.id,
+      tripSheetId: this.selectedVehicleItem?.id,
       routeId,
       routeName: selectedRoute?.data?.name,
       routeKm: selectedRoute?.data?.routeKm,
