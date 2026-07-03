@@ -272,7 +272,7 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
 
   private deleteData(selectedIds: string[]) {
     // Implement actual delete logic here
-    console.log('Delete CNs:', selectedIds);
+
     // You can call a service method to delete the records
   }
 

@@ -437,16 +437,62 @@ export class Login implements OnInit, OnDestroy {
   }
 
   private async handleLoginSuccess(res: any) {
+    const proceedWithLogin = async (updatedLoginData: any) => {
+      if (updatedLoginData?.userData) {
+        sessionStorage.setItem('userData', JSON.stringify(updatedLoginData.userData));
+      }
+      await this.authService.saveLoginInfo(updatedLoginData);
+      void this.fcmMessaging.enableForLoggedInUser();
+      // Check if vendor
+      if (this.authService.isVendor()) {
+        this.authService.navigateAfterLogin('/dashboards/vendor-dashboard');
+      } else {
+        this.authService.navigateAfterLogin('/dashboards');
+      }
+    };
+
     if (res?.data) {
       sessionStorage.setItem('userData', JSON.stringify(res.data));
     }
-    await this.authService.saveLoginInfo(res?.data);
-    void this.fcmMessaging.enableForLoggedInUser();
-    // Check if vendor
-    if (this.authService.isVendor()) {
-      this.authService.navigateAfterLogin('/dashboards/vendor-dashboard');
+
+    const userId = res?.data?.userData?.id;
+    const clientId = res?.data?.userData?.clientId;
+
+    if (userId) {
+      this.authService.getUserDetail(userId, { include: { client: true } }).subscribe({
+        next: (detailRes: any) => {
+          const userDetail = detailRes?.data?.data || detailRes?.data || detailRes;
+          if (userDetail) {
+            res.data.userData = { ...res.data.userData, ...userDetail };
+          }
+          
+          if (clientId) {
+            this.authService.getClientByClientId(clientId).subscribe({
+              next: async (clientRes: any) => {
+                const clientList = clientRes?.data?.data || clientRes?.data || [];
+                const clientDetail = Array.isArray(clientList) ? clientList[0] : clientList;
+                if (clientDetail) {
+                  res.data.userData.client = clientDetail;
+                  res.data.userData.logoPath = clientDetail?.logoPath || clientDetail?.logo;
+                }
+                await proceedWithLogin(res.data);
+              },
+              error: async (err) => {
+                console.error('Failed to load client details during login:', err);
+                await proceedWithLogin(res.data);
+              }
+            });
+          } else {
+            void proceedWithLogin(res.data);
+          }
+        },
+        error: async (err) => {
+          console.error('Failed to load full user details during login:', err);
+          await proceedWithLogin(res?.data);
+        }
+      });
     } else {
-      this.authService.navigateAfterLogin('/dashboards');
+      await proceedWithLogin(res?.data);
     }
   }
 

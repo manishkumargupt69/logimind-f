@@ -107,7 +107,7 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.initForm();
     const state = window.history.state;
-    console.log('Navigation State:', state);
+
     if (state?.row?.id) {
       this.editId = state.row.id;
       this.isViewMode = state.viewMode === true;

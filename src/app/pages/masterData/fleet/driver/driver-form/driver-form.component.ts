@@ -371,9 +371,9 @@ export class DriverFormComponent {
     if (this.uploadedFiles.length) {
       this.uploadedFiles.forEach((item) => {
         const uniqueId = item.id;
-        console.log(uniqueId, 'unique id')
+
         const meta = { ...item, uniqueId };
-        console.log('meta', meta);
+
         const fileName = item.originalFile instanceof File ? item.originalFile.name : 'unnamed_blob';
         formData.append('files', item.originalFile, `${uniqueId}_${fileName}`);
         formData.append('filesMeta', JSON.stringify(meta));

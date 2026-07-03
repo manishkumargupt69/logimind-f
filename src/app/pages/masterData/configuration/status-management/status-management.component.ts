@@ -535,7 +535,7 @@ export class StatusManagementComponent {
         this.closeStatusDialog();
         this.getData(this.lastPayload);
       }, (error: any) => {
-        console.log(error);
+
       });
   }
 

@@ -12,8 +12,10 @@
     [button2Label]="'API Assignments'" [button2Icon]="'pi pi-link'" [button2Tooltip]="'View API Assignments'"
     (button2Function)="openApiAssignmentDialog($event)" [button3Show]="showStatusUpdate"
     [button3Enable]="enableMenuAccess" [button3Label]="'Update Status'" [button3Icon]="'pi pi-power-off'"
-    [button3Tooltip]="'Update Client Status'" (button3Function)="openStatusDialog($event)" [moduleName]="moduleName"
-    [componentName]="componentName">
+    [button3Tooltip]="'Update Client Status'" (button3Function)="openStatusDialog($event)"
+    [button4Show]="showLogoUpload" [button4Enable]="enableLogoUpload" [button4Label]="'Logo Upload'"
+    [button4Icon]="'pi pi-upload'" [button4Tooltip]="'Upload Company Logo'" (button4Function)="openLogoUploadDialog($event)"
+    [moduleName]="moduleName" [componentName]="componentName">
 </app-master-list>
 
 <!-- Menu Access Dialog -->
@@ -145,4 +147,11 @@
             (click)="confirmStatusUpdate()">
         </button>
     </ng-template>
+</p-dialog>
+
+<p-dialog [(visible)]="showLogoUploadDialog" [modal]="true" [header]="'Upload Company Logo'" [style]="{ width: '400px' }">
+    <div class="p-4 flex flex-col items-center gap-4">
+        <p-fileUpload mode="basic" chooseLabel="Select Logo Image" accept="image/*" maxFileSize="2000000" [customUpload]="true" [disabled]="isUploadingLogo" [auto]="true" (uploadHandler)="onLogoFileSelect($event)"></p-fileUpload>
+        <small class="text-gray-500">Supports JPG, PNG (Max 2MB)</small>
+    </div>
 </p-dialog>
