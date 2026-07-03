@@ -17,12 +17,13 @@ import { InputTextModule } from 'primeng/inputtext';
 import { FormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { RoleMenuMappingComponent } from '../role-menu-mapping/role-menu-mapping.component';
+import { FileUploadModule } from 'primeng/fileupload';
 
 @Component({
   selector: 'app-client',
   standalone: true,
   providers: [ConfirmationService],
-  imports: [CommonModule, MasterListComponent, ConfirmDialogModule, DialogModule, InputSwitchModule, ButtonModule, InputTextModule, FormsModule, RoleMenuMappingComponent],
+  imports: [CommonModule, MasterListComponent, ConfirmDialogModule, DialogModule, InputSwitchModule, ButtonModule, InputTextModule, FormsModule, RoleMenuMappingComponent, FileUploadModule],
   templateUrl: './client.component.html',
   styleUrl: './client.component.scss',
   encapsulation: ViewEncapsulation.None
@@ -60,6 +61,10 @@ export class ClientComponent implements OnDestroy {
   showStatusDialog = false;
   isUpdatingStatus = false;
   selectedClientForStatus: any = null;
+  showLogoUpload = false;
+  showLogoUploadDialog = false;
+  selectedClientForLogo: any = null;
+  isUploadingLogo = false;
   statusForm = {
     isActive: true,
     reason: '',
@@ -129,6 +134,7 @@ export class ClientComponent implements OnDestroy {
     this.showDelete = permissions.includes('delete');
     this.showApiAssignment = permissions.includes('write');
     this.showStatusUpdate = permissions.includes('write');
+    this.showLogoUpload = permissions.includes('write');
   }
   buildPayload(extra = {}) {
     return {
@@ -283,6 +289,14 @@ export class ClientComponent implements OnDestroy {
     return !!this.selectedClientRow;
   }
 
+  get enableLogoUpload(): boolean {
+    if (Array.isArray(this.selectedClientRow)) {
+      return this.selectedClientRow.length === 1;
+    }
+
+    return !!this.selectedClientRow;
+  }
+
 
   openApiAssignmentDialog(row: any): void {
     if (!row) {
@@ -385,6 +399,88 @@ export class ClientComponent implements OnDestroy {
     this.showStatusDialog = false;
     this.selectedClientForStatus = null;
     this.statusForm = { isActive: true, reason: '', remarks: '' };
+  }
+
+  openLogoUploadDialog(row: any): void {
+    if (!row) {
+      this.utilityService.showWarn('Please select a client to upload a logo.');
+      return;
+    }
+    const selected = Array.isArray(row) ? row[0] : row;
+    const userClientId = this.commonfunctionservice.getCurrentUserClientId();
+    const selectedClientId = selected.clientId || selected.id;
+    if (!userClientId || Number(selectedClientId) !== Number(userClientId)) {
+      this.utilityService.showWarn('Only the client company itself can upload its own logo. Superadmins or other clients are not allowed.');
+      return;
+    }
+    this.selectedClientForLogo = selected;
+    this.showLogoUploadDialog = true;
+  }
+
+  onLogoFileSelect(event: any): void {
+    const file = event.files && event.files[0];
+    if (!file) {
+      return;
+    }
+    this.isUploadingLogo = true;
+    this.globalService.uploadClientLogo(this.selectedClientForLogo.id, file).subscribe({
+      next: (res: any) => {
+        this.utilityService.showSuccess('Logo uploaded successfully.');
+        this.showLogoUploadDialog = false;
+        this.isUploadingLogo = false;
+
+        // Update local storage/session storage with the new logo path so the top bar updates immediately
+        const userClientId = this.commonfunctionservice.getCurrentUserClientId();
+        const uploadedClientId = this.selectedClientForLogo.clientId || this.selectedClientForLogo.id;
+
+        if (userClientId && Number(uploadedClientId) === Number(userClientId)) {
+          const userDataStr = sessionStorage.getItem('userData') || localStorage.getItem('userData');
+          if (userDataStr) {
+            try {
+              const userData = JSON.parse(userDataStr);
+              const newPath = res?.data?.logoPath || res?.logoPath || res?.data?.path || res?.path;
+              if (newPath) {
+                if (userData.client) {
+                  userData.client.logoPath = newPath;
+                }
+                userData.logoPath = newPath;
+
+                if (sessionStorage.getItem('userData')) {
+                  sessionStorage.setItem('userData', JSON.stringify(userData));
+                }
+                if (localStorage.getItem('userData')) {
+                  localStorage.setItem('userData', JSON.stringify(userData));
+                }
+
+                const loginInfoStr = localStorage.getItem('loginInfo');
+                if (loginInfoStr) {
+                  const loginInfo = JSON.parse(loginInfoStr);
+                  if (loginInfo.userData) {
+                    if (loginInfo.userData.client) {
+                      loginInfo.userData.client.logoPath = newPath;
+                    }
+                    loginInfo.userData.logoPath = newPath;
+                    localStorage.setItem('loginInfo', JSON.stringify(loginInfo));
+                  }
+                }
+
+                // Reload the window to re-trigger OnInit hooks and load client logo
+                window.location.reload();
+              }
+            } catch (e) {
+              console.error('Error updating local client logo info:', e);
+            }
+          }
+        }
+
+        this.selectedClientForLogo = null;
+        this.getData(this.lastPayload);
+      },
+      error: (err: any) => {
+        this.isUploadingLogo = false;
+        this.utilityService.showError(err?.error?.message || 'Failed to upload logo.');
+      }
+    });
   }
   ngOnDestroy(): void {
     this.destroy$.next();
