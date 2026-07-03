@@ -811,33 +811,33 @@ export class AppTopbar implements OnInit, OnDestroy {
     }
 
     loadClientLogo(): void {
-        console.log('[ClientLogo] Initializing loadClientLogo...');
+
         this.hasClientLogo = false;
         try {
             const userDataStr = sessionStorage.getItem('userData') || localStorage.getItem('userData');
-            console.log('[ClientLogo] userDataStr in storage:', userDataStr);
+
             let userData: any = null;
             if (userDataStr) {
                 userData = JSON.parse(userDataStr);
             }
 
             const clientId = userData?.clientId || this.loginInfo?.userData?.clientId;
-            console.log('[ClientLogo] Extracted clientId:', clientId);
+
 
             const fetchLogoForPath = (logoPath: string) => {
                 if (!logoPath) {
-                    console.log('[ClientLogo] logoPath is empty, skipping signature request.');
+
                     return;
                 }
-                console.log('[ClientLogo] Requesting signed URL for path:', logoPath);
+
                 this.globalService.getClientLogoSignedUrl(logoPath).subscribe({
                     next: (res: any) => {
-                        console.log('[ClientLogo] Signed URL API Response:', res);
+
                         const signedUrl = res?.data?.signedUrl || res?.signedUrl;
                         if (signedUrl) {
                             this.clientLogoUrl = signedUrl;
                             this.hasClientLogo = true;
-                            console.log('[ClientLogo] Logo loaded successfully. URL:', signedUrl);
+
                             this.cdr.detectChanges();
                         } else {
                             console.warn('[ClientLogo] API returned success but signedUrl key was missing/falsy.');
@@ -853,21 +853,21 @@ export class AppTopbar implements OnInit, OnDestroy {
 
             // If we already have the logo path in storage, load it immediately
             const logoPath = userData?.client?.logoPath || userData?.logoPath;
-            console.log('[ClientLogo] Initial logoPath from storage:', logoPath);
+
             if (logoPath) {
                 fetchLogoForPath(logoPath);
             }
 
             // Fetch fresh details from the backend client details API to keep it updated
             if (clientId) {
-                console.log('[ClientLogo] Fetching fresh client details for ID:', clientId);
+
                 this.globalService.getClientByClientId(clientId).subscribe({
                     next: (detailRes: any) => {
-                        console.log('[ClientLogo] Fresh client details Response:', detailRes);
+
                         const clientList = detailRes?.data?.data || detailRes?.data || [];
                         const clientDetail = Array.isArray(clientList) ? clientList[0] : clientList;
                         const freshLogoPath = clientDetail?.logoPath || clientDetail?.logo;
-                        console.log('[ClientLogo] Fresh logo path from API:', freshLogoPath);
+
 
                         if (clientDetail && userData) {
                             // Sync storage with latest details
@@ -891,7 +891,7 @@ export class AppTopbar implements OnInit, OnDestroy {
 
                         // Fetch signed URL if path changed, or if it wasn't loaded previously
                         if (freshLogoPath && (freshLogoPath !== logoPath || !this.hasClientLogo)) {
-                            console.log('[ClientLogo] Loading logo path from fresh client details:', freshLogoPath);
+
                             fetchLogoForPath(freshLogoPath);
                         }
                         this.cdr.detectChanges();

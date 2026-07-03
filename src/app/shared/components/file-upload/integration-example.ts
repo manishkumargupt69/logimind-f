@@ -48,12 +48,12 @@ export class BookingRequestCreateComponent {
   }
 
   onDocumentsUploadComplete(files: UploadedFile[]) {
-    console.log('Documents uploaded successfully:', files);
+
     // You can show a success message or update UI
   }
 
   onDocumentsUploadError(error: any) {
-    console.error('Document upload failed:', error);
+
     // You can show an error message
   }
 
