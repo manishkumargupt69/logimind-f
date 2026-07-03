@@ -10,7 +10,7 @@ export const FLEET_MAINTENANCE_ROUTES: Routes = [
     {
         path: 'mechanic/mechanic-form',
         data: { breadcrumb: 'Mechanic Form' },
-        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
+        loadComponent: () => import('./mechanic/mechanic-master-form.component').then((m) => m.MechanicMasterFormComponent),
         canActivate: [FormAccessGuard]
     },
     {
