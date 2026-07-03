@@ -830,7 +830,7 @@ export const TRIP_EXECUTION_ENDPOINTS = {
 export const EMPTY_TRIP_ENDPOINTS = {
     ADD: `trip/allocateTrip`,
     UPDATE_EMPTY_TRIP: `trip/edit-trip`,
-    UPDATE: `bookingJob/update-allocateTrip`,
+    UPDATE: `trip/edit-trip`,
 }
 export const CODETYPE_ENDPOINTS = {
     ADD: 'codeType/add-codeType',
