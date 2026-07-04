@@ -116,8 +116,6 @@ function volumePackingValidator(group: AbstractControl): ValidationErrors | null
   return Object.keys(errors).length > 0 ? errors : null;
 }
 
-import { LazyDropdownComponent } from '../lazy-dropdown/lazy-dropdown.component';
-
 @Component({
   selector: 'app-dynamic-form',
   standalone: true,
@@ -128,8 +126,7 @@ import { LazyDropdownComponent } from '../lazy-dropdown/lazy-dropdown.component'
     CheckboxModule, RadioButtonModule, CalendarModule,
     PasswordModule, ButtonModule, FormErrorPipe,
     InputTransformDirective, ButtonGroupModule,
-    MultiSelect, AutoComplete, TableModule, TooltipModule, ConfirmDialogModule, DialogModule, FileUploadComponent, primeNgModules, RoleMenuMappingComponent, MobileCountryInputComponent,
-    LazyDropdownComponent
+    MultiSelect, AutoComplete, TableModule, TooltipModule, ConfirmDialogModule, DialogModule, FileUploadComponent, primeNgModules, RoleMenuMappingComponent, MobileCountryInputComponent
   ],
   providers: [ConfirmationService],
   templateUrl: './dynamic-form.component.html',
