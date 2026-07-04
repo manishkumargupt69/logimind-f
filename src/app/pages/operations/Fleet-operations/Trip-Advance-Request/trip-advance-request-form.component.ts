@@ -151,7 +151,8 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
         advanceType: { include: { advanceType: true, subAdvTypes: true } },
         advancePurpose: true,
         hsdSource: true,
-        fuelVendor: true
+        fuelVendor: true,
+        trip: { include: { tripSheet: true } }
       }
     };
     this.tripAdvanceRequestService.detailTripAdvance(id, payload)
@@ -169,6 +170,10 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
   patchForm(data: any): void {
     // 1. Prepare selected option data for dropdowns first
     this.selectedVehicleOption = data.vehicle ? { ...data.vehicle } : null;
+
+    if (data.trip) {
+      this.tripDetails = data.trip;
+    }
 
     if (data.advanceTypeId) {
       this.selectedAdvanceTypeOption = {
@@ -237,7 +242,7 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
     }
 
     const fetchTrip = (filters: any = {}) => {
-      this.fleetOperationsService.getTripDetailsByVehicle(vehicleId, filters)
+      this.fleetOperationsService.getTripDetailsByVehicle(vehicleId, filters, { tripSheet: true })
         .pipe(takeUntil(this.destroy$))
         .subscribe({
           next: (res: any) => {
