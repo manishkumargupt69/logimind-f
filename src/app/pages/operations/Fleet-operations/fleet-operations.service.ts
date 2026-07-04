@@ -9,13 +9,16 @@ import { ApiClientService } from '@/core/api/api-client.service';
 export class FleetOperationsService {
   private readonly apiClient = inject(ApiClientService);
 
-  getTripDetailsByVehicle(vehicleId: string, customFilters: any = {}): Observable<any> {
-    const payload = {
+  getTripDetailsByVehicle(vehicleId: string, customFilters: any = {}, include: any = {}): Observable<any> {
+    const payload: any = {
       filters: { vehicleId: { equals: vehicleId }, ...customFilters },
       sortBy: 'createdAt',
       sortOrder: 'desc',
       limit: 1
     };
+    if (include && Object.keys(include).length > 0) {
+      payload.include = include;
+    }
     return this.apiClient.post(TRIP_ENDPOINTS.GET_ALL, payload);
   }
 

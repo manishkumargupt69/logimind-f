@@ -20565,7 +20565,7 @@ export class MasterFieldConfigService {
                 label: 'label.vehicle',
                 colClass: 'col-span-3',
                 config: {
-                  type: 'lazy-select',
+                  type: 'select',
                   editable: true,
                   validations: { required: true },
                   errorMessages: { required: 'Please select a vehicle' }
