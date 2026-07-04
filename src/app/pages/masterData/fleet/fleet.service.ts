@@ -181,6 +181,11 @@ export class FleetService {
     return this.apiClient.delete(TRIP_ENDPOINTS.DELETE, 'api', { body: { ids } });
   }
 
+  // vehicle status logs
+  getVehicleStatusLogs(id: string, payload:any={}): Observable<any> {
+    return this.apiClient.post(`${VEHICLE_ENDPOINTS.GET_DETAIL}/${id}`, payload);
+  }
+
   // tripsheet
   getTripsheet(payload: any): Observable<any> {
     return this.apiClient.post(TRIPSHEET_ENDPOINTS.GET_ALL, payload);
