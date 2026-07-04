@@ -31,7 +31,7 @@ export class TripsheetFormComponent implements OnInit {
   driverEndpoint = environment.baseUrls.api + DRIVER_MASTER_ENDPOINTS.GET_ALL;
   locationEndpoint = environment.baseUrls.api + LOCATION_ENDPOINTS.GET_ALL;
 
-  vehiclePayload = { sortBy: 'vehicleNumber', sortOrder: 'asc', filters: { ownershipType: 'Own', vehicleStatus: { codeValue: 'Available' } } };
+  vehiclePayload = { sortBy: 'vehicleNumber', sortOrder: 'asc', filters: { ownershipType: 'Own', vehicleStatus: { codeValue: 'DNA' } } };
   driverPayload = { sortBy: 'nameCode', sortOrder: 'asc', filters: { status: { codeValue: 'Available' } } };
   locationPayload = { sortBy: 'nameCode', sortOrder: 'asc' };
 
