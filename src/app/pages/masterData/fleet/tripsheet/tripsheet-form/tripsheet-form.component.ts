@@ -165,6 +165,7 @@ export class TripsheetFormComponent {
   loadDriverOptions() {
     this.fleetService.getDriver({
       sortBy: 'nameCode',
+      filters:{status:{codeValue:'Available'}},
       sortOrder: 'asc'
     }).subscribe((res: any) => {
       this.driverOptions = (res?.data?.data || []).map((item: any) => ({
@@ -178,7 +179,7 @@ export class TripsheetFormComponent {
     this.fleetService.getVehicle({
       sortBy: 'vehicleNumber',
       sortOrder: 'asc',
-      filters: { ownershipType: 'Own' }
+      filters: { ownershipType: 'Own', vehicleStatus: { codeValue: 'Available' } }
     }).subscribe((res: any) => {
       this.vehicleOptions = (res?.data?.data || []).map((item: any) => ({
         label: item.vehicleNumber,
@@ -206,7 +207,7 @@ export class TripsheetFormComponent {
       endpoint,
       searchTerm,
       'vehicleNumber',
-      { sortBy: 'vehicleNumber', sortOrder: 'asc' }
+      { sortBy: 'vehicleNumber', sortOrder: 'asc', filters:{ownershipType:'Own', vehicleStatus:{codeValue:'Available'}} }
     ).subscribe((res: any) => {
       const arr = res?.data?.data || [];
       this.vehicleOptions = arr.map((s: any) => ({
@@ -223,7 +224,7 @@ export class TripsheetFormComponent {
       endpoint,
       searchTerm,
       'nameCode',
-      { sortBy: 'nameCode', sortOrder: 'asc' }
+      { sortBy: 'nameCode', sortOrder: 'asc', filters:{status:{codeValue:'Available'}} }
     ).subscribe((res: any) => {
       const arr = res?.data?.data || [];
       this.driverOptions = arr.map((s: any) => ({
