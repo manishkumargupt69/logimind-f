@@ -1,4 +1,5 @@
 import { CustomDropdownFilterComponent } from './filters/custom-dropdown-filter.component';
+import { TmsDatePipe } from '@/shared/pipe/tms-date.pipe';
 import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges, ChangeDetectorRef, effect, inject, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
@@ -112,7 +113,7 @@ export class HtmlTooltipComponent {
 
       [button1Show]="(tableKey === 'BR-EXECUTION-PLAN'||tableKey==='ON-HAND-INVENTORY' || tableKey === 'CONSIGNMENT-NOTE' || tableKey==='QUESTIONARY-CONFIG'||tableKey === 'TRIP'||tableKey === 'PROCESS'||tableKey === 'VEHICLE_EVENT' || tableKey === 'TRIP' || tableKey === 'API-MODULE' || tableKey === 'FIXED-ASSET'
       ||tableKey === 'CLIENT' || tableKey === 'UOM' || tableKey === 'AUTO-MAIL' || tableKey === 'BULK-UPLOAD' || tableKey === 'TRIP-ADVANCE-MASTER' || tableKey === 'ITEM_GROUP' || tableKey === 'MATERIAL-AGAINST-JS' || tableKey === 'MATERIAL-AGAINST-JS-PENDING' || tableKey === 'OEM' 
-      ||tableKey === 'EMPTY-TRIP' ||tableKey === 'SUPPORT-TICKET'||tableKey === 'BIDDING_LIST'|| tableKey === 'USER' || tableKey === 'STATUS'||tableKey === 'QUICK-CODE'||tableKey === 'ACCESS-MANAGEMENT'||tableKey === 'VENDOR'||tableKey === 'CITY'|| tableKey === 'MODULE' || tableKey === 'POSTAL-CODE' || tableKey === 'SUBURB' || tableKey === 'ITEM-WORK-GROUP' || tableKey === 'TRIP-ADVANCE-DISBURSE' || tableKey === 'MECHANIC-WORK')  && button1Show"
+      ||tableKey === 'EMPTY-TRIP' ||tableKey === 'SUPPORT-TICKET'||tableKey === 'BIDDING_LIST'|| tableKey === 'USER' || tableKey === 'STATUS'||tableKey === 'QUICK-CODE'||tableKey === 'ACCESS-MANAGEMENT'||tableKey === 'VENDOR'||tableKey === 'CITY'|| tableKey === 'MODULE' || tableKey === 'POSTAL-CODE' || tableKey === 'SUBURB' || tableKey === 'ITEM-WORK-GROUP' || tableKey === 'TRIP-ADVANCE-DISBURSE' || tableKey === 'MECHANIC-WORK' || tableKey === 'VEHICLE')  && button1Show"
       [button1Label]="button1Label"
       [button1Icon]="button1Icon"
       [button1Tooltip]="button1Tooltip"
@@ -959,7 +960,8 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
     private indexedDbStoreService: IndexedDbStoreService,
     private translationService: TranslationService,
     private roleManagementService: RoleManagementService,
-    private listStateService: ListStateService
+    private listStateService: ListStateService,
+    private tmsDatePipe: TmsDatePipe
   ) {
     effect(() => {
       const activeLanguageCode = this.translationService.languageCode();
@@ -1813,49 +1815,9 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
           };
         }
         if (setting.isDateTime) {
-          valueFormatter = (params: any) => {
-            if (!params.value) {
-              return '';
-            }
-            const date = new Date(params.value);
-            if (isNaN(date.getTime())) {
-              return params.value;
-            }
-            const day = date
-              .getDate()
-              .toString()
-              .padStart(2, '0');
-
-            const month = date.toLocaleString(
-              'en-US',
-              { month: 'short' }
-            );
-            const year = date
-              .getFullYear()
-              .toString()
-              .slice(-2);
-
-            // Time in AM/PM
-            const time = date.toLocaleString(
-              'en-US',
-              {
-                hour: '2-digit',
-                minute: '2-digit',
-                hour12: true
-              }
-            );
-            return `${day}-${month}-${year} ${time}`;
-          };
+          valueFormatter = (params: any) => this.tmsDatePipe.transform(params.value, 'datetime');
         } else if (setting.isDate) {
-          valueFormatter = (params: any) => {
-            if (!params.value) return '';
-            const date = new Date(params.value);
-            if (isNaN(date.getTime())) return params.value;
-            const day = date.getDate().toString().padStart(2, '0');
-            const month = date.toLocaleString('en-US', { month: 'short' });
-            const year = date.getFullYear().toString().slice(-2);
-            return `${day}-${month}-${year}`;
-          };
+          valueFormatter = (params: any) => this.tmsDatePipe.transform(params.value, 'date');
         }
 
         let filter: boolean | undefined = typeof setting.filter === 'boolean' ? setting.filter : undefined;

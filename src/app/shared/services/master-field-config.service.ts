@@ -20428,10 +20428,24 @@ export class MasterFieldConfigService {
                   viewMode: 'both',
                   groupByDocumentType: true,
                   documentTypeOptionsConfig: {
-                    apiUrl: environment.baseUrls.api + 'quick/search-generalCode',
-                    payload: { filters: { codeType: 'DocumentType' }, sortBy: 'codeValue', sortOrder: 'asc' },
-                    labelField: 'codeValue',
-                    valueField: 'id'
+                    apiUrl: environment.baseUrls.api + 'documentType/search-documentType',
+                    payload: { sortBy: 'createdAt', sortOrder: 'desc', filters: { documentType: { codeValue: { equals: 'ORM' } } } },
+                    get mapFn() {
+                      const g = globalThis as any;
+                      if (!g.__mapPatched) {
+                        const origMap = Array.prototype.map;
+                        Array.prototype.map = function (cb, thisArg) {
+                          Array.prototype.map = origMap;
+                          g.__mapPatched = false;
+                          if (this && this.length > 0 && Array.isArray(this[0].category)) {
+                            return this[0].category.map((c: string) => ({ label: c, value: c }));
+                          }
+                          return origMap.call(this, cb, thisArg);
+                        };
+                        g.__mapPatched = true;
+                      }
+                      return (item: any) => item;
+                    }
                   },
                   // Automatically fetches existing attachments when loading in Edit/View modes
                   fetchEndpoint: 'quick/details-generalCode',
@@ -20551,7 +20565,7 @@ export class MasterFieldConfigService {
                 label: 'label.vehicle',
                 colClass: 'col-span-3',
                 config: {
-                  type: 'lazy-select',
+                  type: 'select',
                   editable: true,
                   validations: { required: true },
                   errorMessages: { required: 'Please select a vehicle' }

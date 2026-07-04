@@ -1,0 +1,952 @@
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  OnInit,
+  inject,
+} from '@angular/core';
+import {
+  FormArray,
+  FormBuilder,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
+import { Router } from '@angular/router';
+import { CommonModule } from '@angular/common';
+import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
+
+import { ButtonModule } from 'primeng/button';
+import { InputTextModule } from 'primeng/inputtext';
+import { InputNumberModule } from 'primeng/inputnumber';
+import { TextareaModule } from 'primeng/textarea';
+import { DatePickerModule } from 'primeng/datepicker';
+import { CheckboxModule } from 'primeng/checkbox';
+import { CardModule } from 'primeng/card';
+import { PanelModule } from 'primeng/panel';
+import { DividerModule } from 'primeng/divider';
+import { TableModule } from 'primeng/table';
+import { TooltipModule } from 'primeng/tooltip';
+import { AutoCompleteModule } from 'primeng/autocomplete';
+
+import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
+import { FileUploadComponent } from '@/shared/components/file-upload/file-upload.component';
+import { TranslationService } from '@/core/i18n/translation.service';
+import { FleetMaintenanceService } from '../../fleet-maintenance.service';
+import { UtilityService } from '@/layout/service/utility.service';
+import { ApiClientService } from '@/core/api/api-client.service';
+
+import {
+  ORM_FLEET_MAINTENANCE,
+  PROCESS_LEVEL_ENDPOINTS,
+  USER_ENDPOINTS,
+} from '@/apiEndPoint';
+import { environment } from 'src/environment/environment';
+
+const API = environment.baseUrls.api;
+
+/** Detail payload — strictly mirrors masterConfig['orm'] */
+const DETAIL_PAYLOAD = {
+  include: {
+    nearestCity: { select: { id: true, nameCode: true, name: true } },
+    attachments: true,
+    parts: {
+      select: {
+        qty: true,
+        oldPartsRequired: true,
+        itemSubGroup: { select: { nameCode: true, id: true } },
+        itemGroup: { select: { nameCode: true, id: true } },
+        item: { select: { nameCode: true, id: true } },
+      },
+    },
+    ormNature: { select: { codeValue: true } },
+    ormType: { select: { codeValue: true } },
+    vehicle: {
+      select: {
+        vehicleNumber: true,
+        fleetTraffic: {
+          select: {
+            fleetTrafficName: true,
+            fleetSupervisor: true,
+            email: true,
+          },
+        },
+      },
+    },
+    driver: { select: { id: true, name: true, code: true, nameCode: true } },
+    workGroup: {
+      select: {
+        id: true,
+        itemWorkSubGroup: { select: { id: true, codeValue: true, codeType: true } },
+      },
+    },
+    workItem: {
+      select: { id: true, nameCode: true, itemName: true, itemCode: true }
+    },
+    supervisor: {
+      select: { id: true, nameCode: true, name: true }
+    }
+  },
+};
+
+@Component({
+  selector: 'app-orm-form',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    ButtonModule,
+    InputTextModule,
+    InputNumberModule,
+    TextareaModule,
+    DatePickerModule,
+    CheckboxModule,
+    CardModule,
+    PanelModule,
+    DividerModule,
+    TableModule,
+    TooltipModule,
+    AutoCompleteModule,
+    LazyDropdownComponent,
+    FileUploadComponent,
+  ],
+  templateUrl: './orm-form.component.html',
+  styleUrl: './orm-form.component.scss',
+})
+export class OrmFormComponent implements OnInit {
+  private fb = inject(FormBuilder);
+  private router = inject(Router);
+  private cdr = inject(ChangeDetectorRef);
+  private fleetService = inject(FleetMaintenanceService);
+  private utilityService = inject(UtilityService);
+  private apiClient = inject(ApiClientService);
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
+
+  // ─── Mode flags ───────────────────────────────────────────────────────────
+  isViewMode = false;
+  isEditMode = false;
+  isCreateMode = true;
+  isLoading = false;
+  isSubmitting = false;
+
+  recordId: string | null = null;
+  returnUrl = '/fleet-maintenance/orm';
+
+  // ─── Form ─────────────────────────────────────────────────────────────────
+  form!: FormGroup;
+
+  // ─── Existing files for edit/view ─────────────────────────────────────────
+  existingFiles: any[] = [];
+
+  // ─── Uploaded new files ───────────────────────────────────────────────────
+  uploadedFiles: any[] = [];
+
+  // ─── Supervisor role (loaded once from processLevel) ──────────────────────
+  supervisorRoleName = '';
+
+  // ─── Prefilled selected-option data for lazy-dropdowns ────────────────────
+  tripSheetSelectedData: any = null;
+  supervisorSelectedData: any = null;
+  ormTypeSelectedData: any = null;
+  workGroupSelectedData: any = null;
+  workItemSelectedData: any = null;
+  nearestCitySelectedData: any = null;
+  ormNatureSelectedData: any = null;
+
+  // ─── Endpoint constants (full URL for lazy-dropdown) ─────────────────────
+  readonly ENDPOINTS = {
+    tripSheet: `${API}tripSheet/search-tripSheet`,
+    supervisor: `${API}${USER_ENDPOINTS.GET_ALL}`,
+    ormType: `${API}quick/search-generalCode`,
+    workGroup: `${API}itemWorkSubGroup/search-itemWorkSubGroup`,
+    workItem: `${API}item/search-item`,
+    nearestCity: `${API}city/search-city`,
+    ormNature: `${API}quick/search-generalCode`,
+    itemGroup: `${API}itemGroup/search-itemGroup`,
+    itemSubGroup: `${API}itemSubGroup/search-itemSubGroup`,
+    item: `${API}item/search-item`,
+  };
+
+  // ─── Payload builders ─────────────────────────────────────────────────────
+  readonly activeBranchId = localStorage.getItem('selectBranchId') || '';
+
+  readonly tripSheetPayload = {
+    sortBy: 'vehicle.vehicleNumber',
+    sortOrder: 'asc',
+    filters: { toDate: null },
+    include: {
+      vehicle: {
+        select: {
+          currentGPSStatus: { select: { address: true } },
+          id: true,
+          vehicleNumber: true,
+          vehicleTypeId: true,
+          fleetTraffic: {
+            select: {
+              fleetSupervisor: { select: { nameCode: true } },
+              fleetTrafficName: true,
+            },
+          },
+          gpsLastLocation: true,
+          gpsLastLocationTime: true,
+        },
+      },
+      driver: { select: { nameCode: true, id: true } },
+      status: { select: { codeValue: true } },
+      trips: { select: { id: true, endDate: true, startDate: true, tripNumber: true } },
+    },
+  };
+
+  readonly ormTypePayload = {
+    filters: { codeType: 'ORMType' },
+    sortBy: 'codeValue',
+    sortOrder: 'asc',
+  };
+
+  readonly ormNaturePayload = {
+    filters: { codeType: 'ORMNature' },
+    sortBy: 'codeValue',
+    sortOrder: 'asc',
+  };
+
+  readonly workGroupPayload = {
+    page: 0,
+    limit: 25,
+    select: {
+      id: true,
+      itemWorkGroupMasterId: true,
+      itemWorkSubGroup: { select: { id: true, codeType: true, codeValue: true } },
+    },
+    filters: {
+      itemWorkGroupMaster: {
+        itemWorkGroup: { codeValue: 'Fleet Maintenance' },
+      },
+    },
+  };
+
+  readonly nearestCityPayload = { sortBy: 'name', sortOrder: 'asc' };
+
+  readonly itemGroupPayload = { sortBy: 'nameCode', sortOrder: 'asc' };
+
+  // ─── Dynamic payloads (rebuilt when parent changes) ───────────────────────
+  supervisorPayload: any = {};
+  workItemPayload: any = {};
+
+  // ─── Per-row payloads for parts table ────────────────────────────────────
+  partRowPayloads: Array<{
+    itemSubGroupPayload: any;
+    itemPayload: any;
+    itemSubGroupSelectedData: any;
+    itemSelectedData: any;
+    itemGroupSelectedData: any;
+  }> = [];
+
+  // ─── Response transforms ─────────────────────────────────────────────────
+  readonly tripSheetTransform = (res: any): any[] => {
+    const data = res?.data?.data || res?.data || res || [];
+    const hasActiveTripStr = this.t('label.hasActiveTrip', ' (Has Active Trip)');
+    const noActiveTripStr = this.t('label.noActiveTrip', ' (No Active Trip)');
+    return data.map((item: any) => {
+      const activeTrip = item.trips?.find(
+        (tr: any) => tr.endDate === null || tr.endDate === undefined
+      );
+      const baseVehicleNum =
+        item.vehicle?.vehicleNumber || item.vehicleNumber || 'Unknown Vehicle';
+      return {
+        ...item,
+        vehicleNumber:
+          baseVehicleNum + (activeTrip ? hasActiveTripStr : noActiveTripStr),
+        tripId: activeTrip ? activeTrip.id : null,
+        tripNumber: activeTrip ? activeTrip.tripNumber : null,
+        fleetSupervisor: {
+          nameCode: item.vehicle?.fleetTraffic?.fleetSupervisor?.nameCode,
+        },
+      };
+    });
+  };
+
+  readonly workGroupTransform = (res: any): any[] => {
+    const data = res?.data?.data || res?.data || res || [];
+    if (Array.isArray(data)) {
+      data.forEach((item: any) => {
+        item.codeValue =
+          item.itemWorkSubGroup?.codeValue || item.codeValue || '';
+      });
+    }
+    return data;
+  };
+
+  readonly fileUploadConfig = {
+    maxFileSize: 10,
+    allowedFileTypes: ['.pdf', '.jpg', '.jpeg', '.png'],
+    multipleFiles: true,
+    showPreview: true,
+    showDownload: true,
+    showDelete: true,
+    viewMode: 'both' as const,
+    groupByDocumentType: true,
+  };
+
+  readonly docTypeOptionsConfig = {
+    apiUrl: `${API}documentType/search-documentType`,
+    payload: {
+      sortBy: 'createdAt',
+      sortOrder: 'desc',
+      filters: { documentType: { codeValue: { equals: 'ORM' } } },
+    },
+  };
+
+  // Location Search State
+  locationSuggestions: any[] = [];
+  isLocationSearching = false;
+  private locationSearchSubject = new Subject<string>();
+
+  // Default Item Group state
+  private defaultItemGroupId: string | null = null;
+
+  ngOnInit(): void {
+    this.initForm();
+    this.readNavigationState();
+    this.loadSupervisorRole();
+    this.loadDefaultItemGroup();
+  }
+
+  // ─── Init ─────────────────────────────────────────────────────────────────
+  private initForm(): void {
+    this.form = this.fb.group({
+      // Basic Information
+      tripSheetId: [null, Validators.required],
+      maintenanceSupervisorId: [null, Validators.required],
+      tripsheetNo: [{ value: '', disabled: true }],
+      vehicleNumber: [{ value: '', disabled: true }],
+      vehicleId: [null],
+      tripId: [null],
+      tripNumber: [{ value: '', disabled: true }],
+      driverId: [null],
+      driverName: [{ value: '', disabled: true }],
+      fleetTrafficName: [{ value: '', disabled: true }],
+      fleetSupervisorName: [{ value: '', disabled: true }],
+      maintenanceSupervisorName: [{ value: '', disabled: true }],
+      currentGPSLocation: [{ value: '', disabled: true }],
+
+      // ORM Details
+      ormDate: [null, Validators.required],
+      ormTypeId: [null, Validators.required],
+      workGroupId: [null, Validators.required],
+      workItemId: [null],
+      nearestCityId: [null],
+      ormNatureId: [null, Validators.required],
+      ormPlace: [null, Validators.required],
+      lat: [null],
+      lng: [null],
+      approxAmount: [null, Validators.required],
+      driverComments: [''],
+      fleetSupervisorRemarks: [''],
+      maintenanceSupervisorRemarks: [''],
+      remark: [''],
+
+      // Attachments (managed via file-upload component)
+      attachments: [[]],
+
+      // Parts
+      parts: this.fb.array([]),
+    });
+
+    // Setup location search debouncing
+    this.locationSearchSubject
+      .pipe(debounceTime(400), distinctUntilChanged())
+      .subscribe((query: string) => {
+        if (!query || query.trim().length < 2) {
+          this.locationSuggestions = [];
+          this.isLocationSearching = false;
+          this.cdr.markForCheck();
+          return;
+        }
+
+        this.isLocationSearching = true;
+        this.cdr.markForCheck();
+        
+        const url = `${environment.baseUrls.api}public/getLocation`;
+        // We use ApiClientService instead of raw HttpClient
+        this.apiClient.post<any>(url, { address: query }).subscribe({
+          next: (res: any) => {
+            this.locationSuggestions = res?.data ? [res.data] : [];
+            this.isLocationSearching = false;
+            this.cdr.markForCheck();
+          },
+          error: () => {
+            this.locationSuggestions = [];
+            this.isLocationSearching = false;
+            this.cdr.markForCheck();
+          }
+        });
+      });
+  }
+
+  private navigationInfo: any = null;
+
+  constructor() {
+    const nav = this.router.getCurrentNavigation();
+    this.navigationInfo = (nav?.extras as any)?.info || null;
+  }
+
+  private readNavigationState(): void {
+    const info = this.navigationInfo;
+    if (info) {
+      this.returnUrl = info.returnUrl || this.returnUrl;
+      this.isViewMode = !!info.viewOnly;
+      const initialValue = info.initialValue || {};
+      this.recordId = initialValue.id || null;
+      this.isEditMode = !!(this.recordId && !this.isViewMode);
+      this.isCreateMode = !this.recordId;
+
+      if (this.recordId) {
+        this.loadDetail(this.recordId);
+      } else {
+        this.applyModeRestrictions();
+      }
+    } else {
+      this.applyModeRestrictions();
+    }
+    this.cdr.markForCheck();
+  }
+
+  private applyModeRestrictions(): void {
+    if (this.isViewMode) {
+      this.form.disable();
+    }
+  }
+
+  // ─── Load supervisor role ─────────────────────────────────────────────────
+  private loadSupervisorRole(): void {
+    const url = `${API}${PROCESS_LEVEL_ENDPOINTS.GET_ALL}`;
+    const payload = {
+      page: 1,
+      limit: 1,
+      sortBy: 'createdAt',
+      sortOrder: 'desc',
+      filters: { parameterName: 'Fleet-Maintenance-Supervisor-Role' },
+    };
+    this.apiClient.post<any>(url, payload).subscribe({
+      next: (res: any) => {
+        const data = res?.data?.data || res?.data || [];
+        this.supervisorRoleName = data[0]?.parameterValue || '';
+        this.rebuildSupervisorPayload();
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.rebuildSupervisorPayload();
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  private loadDefaultItemGroup(): void {
+    const processUrl = `${API}${PROCESS_LEVEL_ENDPOINTS.GET_ALL}`;
+    const processPayload = {
+      page: 1,
+      limit: 1,
+      sortBy: 'createdAt',
+      sortOrder: 'desc',
+      select: { parameterValue: true },
+      filters: { parameterName: 'Fleet-Maintenance-Item-Group' }
+    };
+
+    this.apiClient.post<any>(processUrl, processPayload).subscribe({
+      next: (res: any) => {
+        const paramValue = res?.data?.data?.[0]?.parameterValue || res?.data?.[0]?.parameterValue;
+        if (paramValue) {
+          const igUrl = this.ENDPOINTS.itemGroup;
+          const igPayload = {
+            page: 1,
+            limit: 1,
+            sortBy: 'nameCode',
+            sortOrder: 'asc',
+            filters: { nameCode: { contains: paramValue } }
+          };
+          this.apiClient.post<any>(igUrl, igPayload).subscribe({
+            next: (igRes: any) => {
+              const itemGroupId = igRes?.data?.data?.[0]?.id || igRes?.data?.[0]?.id;
+              if (itemGroupId) {
+                this.defaultItemGroupId = itemGroupId;
+                
+                // If any empty part row was added before this loaded, update it
+                this.partsArray.controls.forEach((ctrl, i) => {
+                  if (!ctrl.get('itemGroupId')?.value) {
+                    ctrl.get('itemGroupId')?.setValue(this.defaultItemGroupId);
+                    this.partRowPayloads[i].itemSubGroupPayload = this.buildItemSubGroupPayload(this.defaultItemGroupId);
+                  }
+                });
+                this.cdr.markForCheck();
+              }
+            }
+          });
+        }
+      }
+    });
+  }
+
+  private rebuildSupervisorPayload(): void {
+    const userCompanySome: any = {};
+    if (this.activeBranchId) {
+      userCompanySome.userBranch = { some: { branchId: this.activeBranchId } };
+    }
+    if (this.supervisorRoleName) {
+      userCompanySome.userRole = { some: { role: { roleName: this.supervisorRoleName } } };
+    }
+
+    this.supervisorPayload = {
+      sortBy: 'nameCode',
+      sortOrder: 'asc',
+      select: { id: true, name: true, nameCode: true },
+      filters: Object.keys(userCompanySome).length > 0
+        ? { userCompany: { some: userCompanySome } }
+        : {}
+    };
+    this.cdr.markForCheck();
+  }
+
+  // ─── Load detail for edit/view ────────────────────────────────────────────
+  private loadDetail(id: string): void {
+    this.isLoading = true;
+    this.cdr.markForCheck();
+
+    this.fleetService.getOrmDetail(id, DETAIL_PAYLOAD).subscribe({
+      next: (res: any) => {
+        const raw = res?.data?.data || res?.data || {};
+        this.patchFormFromDetail(raw);
+        this.isLoading = false;
+        
+        // If the backend returns submit: true, lock the form to view mode
+        if (raw.submit) {
+          this.isViewMode = true;
+          this.isEditMode = false;
+        }
+
+        this.applyModeRestrictions();
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.isLoading = false;
+        this.utilityService.showError(
+          this.t('errorMessages.invalidForm', 'Failed to load ORM details.')
+        );
+        this.cdr.markForCheck();
+      },
+    });
+  }
+
+  private patchFormFromDetail(data: any): void {
+    if (!data) return;
+
+    // Map IDs from nested objects (mirrors responseTransform in masterConfig)
+    if (data.workGroup) {
+      data.workGroupId = data.workGroup.id;
+    }
+    if (data.workItem) {
+      data.workItemId = data.workItem.id;
+    }
+    if (data.nearestCity) {
+      data.nearestCityId = data.nearestCity.id;
+    }
+
+    // Set selected-option data for lazy-dropdowns to show the label
+    if (data.tripSheetId) {
+      this.tripSheetSelectedData = {
+        id: data.tripSheetId,
+        vehicleNumber: data.vehicleNumber || data.vehicle?.vehicleNumber || '',
+      };
+    }
+    const supId = data.maintenanceSupervisorId || data.supervisorId || data.maintenanceSupervisor?.id || data.supervisor?.id;
+    if (supId) {
+      this.supervisorSelectedData = {
+        id: supId,
+        nameCode: data.supervisor?.nameCode || data.supervisor?.name || data.maintenanceSupervisor?.nameCode || data.maintenanceSupervisor?.name || data.maintenanceSupervisorName || '',
+      };
+    }
+    if (data.ormTypeId || data.ormType) {
+      this.ormTypeSelectedData = data.ormType
+        ? { id: data.ormTypeId, codeValue: data.ormType.codeValue }
+        : null;
+    }
+    if (data.workGroupId || data.workGroup || data.jobGroup) {
+      const wgId = data.workGroup?.id || data.jobGroup?.id || data.workGroupId;
+      this.workGroupSelectedData = {
+        id: wgId,
+        codeValue: data.workGroup?.itemWorkSubGroup?.codeValue || data.jobGroup?.codeValue || '',
+      };
+      data.workGroupId = wgId; // ensure it's patched correctly later
+      // Build workItem payload based on workGroup
+      this.rebuildWorkItemPayload(wgId);
+    }
+    if (data.workItemId || data.workItem) {
+      this.workItemSelectedData = data.workItem
+        ? { id: data.workItem.id, nameCode: data.workItem.nameCode || data.workItem.itemName || data.workItem.itemCode || '' }
+        : null;
+    }
+    if (data.nearestCityId || data.nearestCity) {
+      this.nearestCitySelectedData = data.nearestCity
+        ? { id: data.nearestCity.id, name: data.nearestCity.name || '' }
+        : null;
+    }
+    if (data.ormNatureId || data.ormNature) {
+      this.ormNatureSelectedData = data.ormNature
+        ? { id: data.ormNatureId, codeValue: data.ormNature.codeValue }
+        : null;
+    }
+
+    // Patch scalar fields
+    this.form.patchValue({
+      tripSheetId: data.tripSheetId || null,
+      maintenanceSupervisorId: data.maintenanceSupervisorId || data.supervisorId || data.maintenanceSupervisor?.id || data.supervisor?.id || null,
+      tripsheetNo: data.tripsheetNo || data.tripSheet?.tripSheetNumber || '',
+      vehicleNumber:
+        data.vehicleNumber ||
+        data.tripSheet?.vehicle?.vehicleNumber ||
+        '',
+      vehicleId: data.vehicleId || data.tripSheet?.vehicleId || null,
+      tripId: data.tripId || null,
+      tripNumber: data.tripNumber || '',
+      driverId:
+        data.driverId || data.driver?.id || data.tripSheet?.driver?.id || null,
+      driverName:
+        data.driverName ||
+        data.driver?.nameCode ||
+        data.tripSheet?.driver?.nameCode ||
+        '',
+      fleetTrafficName:
+        data.fleetTrafficName ||
+        data.vehicle?.fleetTraffic?.fleetTrafficName ||
+        '',
+      fleetSupervisorName:
+        data.fleetSupervisorName ||
+        data.vehicle?.fleetTraffic?.fleetSupervisor?.nameCode ||
+        '',
+      maintenanceSupervisorName:
+        data.maintenanceSupervisorName ||
+        data.maintenanceSupervisor?.nameCode ||
+        '',
+      currentGPSLocation:
+        data.currentGPSLocation ||
+        data.tripSheet?.vehicle?.gpsLastLocation ||
+        '',
+
+      ormDate: data.ormDate ? new Date(data.ormDate) : null,
+      ormTypeId: data.ormTypeId || data.ormType?.id || null,
+      workGroupId: data.workGroupId || null,
+      workItemId: data.workItemId || data.workItem?.id || null,
+      nearestCityId: data.nearestCityId || data.nearestCity?.id || null,
+      ormNatureId: data.ormNatureId || data.ormNature?.id || null,
+      ormPlace: data.ormPlace || '',
+      lat: data.lat ?? null,
+      lng: data.lng ?? null,
+      approxAmount: data.approxAmount ?? null,
+      driverComments: data.driverComments || '',
+      fleetSupervisorRemarks: data.fleetSupervisorRemarks || '',
+      maintenanceSupervisorRemarks: data.maintenanceSupervisorRemarks || '',
+      remark: data.remark || '',
+    });
+
+    // Patch parts array
+    const partsArray = this.form.get('parts') as FormArray;
+    partsArray.clear();
+    this.partRowPayloads = [];
+    if (Array.isArray(data.parts)) {
+      data.parts.forEach((p: any) => {
+        const itemGroupId = p.itemGroup?.id || p.itemGroupId || null;
+        const itemSubGroupId = p.itemSubGroup?.id || p.itemSubGroupId || null;
+        const itemId = p.item?.id || p.itemId || null;
+        partsArray.push(this.buildPartRow(itemGroupId, itemSubGroupId, itemId, p.qty, !!p.oldPartsRequired));
+        this.partRowPayloads.push({
+          itemSubGroupPayload: this.buildItemSubGroupPayload(itemGroupId),
+          itemPayload: this.buildItemPayload(itemSubGroupId),
+          itemSubGroupSelectedData: p.itemSubGroup
+            ? { id: p.itemSubGroup.id, nameCode: p.itemSubGroup.nameCode }
+            : null,
+          itemSelectedData: p.item
+            ? { id: p.item.id, nameCode: p.item.nameCode }
+            : null,
+          itemGroupSelectedData: p.itemGroup
+            ? { id: p.itemGroup.id, nameCode: p.itemGroup.nameCode }
+            : null,
+        });
+      });
+    }
+
+    // Existing attachments
+    if (Array.isArray(data.attachments)) {
+        this.existingFiles = data.attachments;
+      this.form.get('attachments')?.setValue(data.attachments);
+    }
+  }
+
+  onSupervisorSelect(option: any): void {
+    if (option) {
+      this.form.patchValue({
+        maintenanceSupervisorName: option.nameCode || option.name || '',
+      });
+    } else {
+      this.form.patchValue({
+        maintenanceSupervisorName: '',
+      });
+    }
+  }
+
+  // ─── Dynamic dropdown handlers ──────────────────────────────────────────────
+  get partsArray(): FormArray {
+    return this.form.get('parts') as FormArray;
+  }
+
+  private buildPartRow(
+    itemGroupId: any = null,
+    itemSubGroupId: any = null,
+    itemId: any = null,
+    qty: any = null,
+    oldPartsReturnRequired = true
+  ): FormGroup {
+    return this.fb.group({
+      itemGroupId: [itemGroupId, Validators.required],
+      itemSubGroupId: [itemSubGroupId],
+      itemId: [itemId, Validators.required],
+      qty: [qty, [Validators.required, Validators.min(1)]],
+      oldPartsReturnRequired: [oldPartsReturnRequired],
+    });
+  }
+
+  addPartRow(): void {
+    this.partsArray.push(this.buildPartRow(this.defaultItemGroupId));
+    this.partRowPayloads.push({
+      itemSubGroupPayload: this.buildItemSubGroupPayload(this.defaultItemGroupId),
+      itemPayload: { sortBy: 'nameCode', sortOrder: 'asc' },
+      itemSubGroupSelectedData: null,
+      itemSelectedData: null,
+      itemGroupSelectedData: null,
+    });
+    this.cdr.markForCheck();
+  }
+
+  removePartRow(index: number): void {
+    this.partsArray.removeAt(index);
+    this.partRowPayloads.splice(index, 1);
+    this.cdr.markForCheck();
+  }
+
+  private buildItemSubGroupPayload(itemGroupId: any): any {
+    const payload: any = { sortBy: 'nameCode', sortOrder: 'asc' };
+    if (itemGroupId) {
+      payload.filters = { itemGroupId };
+    }
+    return payload;
+  }
+
+  private buildItemPayload(itemSubGroupId: any): any {
+    const payload: any = { sortBy: 'nameCode', sortOrder: 'asc', select: { id: true, nameCode: true } };
+    if (itemSubGroupId) {
+      payload.filters = { itemSubGroupId };
+    }
+    return payload;
+  }
+
+  // ─── Cascade handlers for parts rows ─────────────────────────────────────
+  onPartItemGroupSelect(index: number, option: any): void {
+    const row = this.partsArray.at(index) as FormGroup;
+    row.patchValue({ itemSubGroupId: null, itemId: null });
+    const id = option?.id ?? null;
+    this.partRowPayloads[index].itemSubGroupPayload = this.buildItemSubGroupPayload(id);
+    this.partRowPayloads[index].itemPayload = this.buildItemPayload(null);
+    this.partRowPayloads[index].itemSubGroupSelectedData = null;
+    this.partRowPayloads[index].itemSelectedData = null;
+    this.cdr.markForCheck();
+  }
+
+  onPartItemSubGroupSelect(index: number, option: any): void {
+    const row = this.partsArray.at(index) as FormGroup;
+    row.patchValue({ itemId: null });
+    const id = option?.id ?? null;
+    this.partRowPayloads[index].itemPayload = this.buildItemPayload(id);
+    this.partRowPayloads[index].itemSelectedData = null;
+    this.cdr.markForCheck();
+  }
+
+  // ─── Trip sheet select → auto-fill readonly fields ────────────────────────
+  onTripSheetSelect(option: any): void {
+    if (!option) {
+      this.form.patchValue({
+        tripsheetNo: '',
+        vehicleNumber: '',
+        vehicleId: null,
+        tripId: null,
+        tripNumber: '',
+        driverId: null,
+        driverName: '',
+        fleetTrafficName: '',
+        fleetSupervisorName: '',
+        currentGPSLocation: '',
+      });
+      return;
+    }
+
+    this.form.patchValue({
+      tripsheetNo: option.tripSheetNumber || '',
+      vehicleNumber: option.vehicle?.vehicleNumber || '',
+      vehicleId: option.vehicleId || option.vehicle?.id || null,
+      tripId: option.tripId || null,
+      tripNumber: option.tripNumber || '',
+      driverId: option.driver?.id || null,
+      driverName: option.driver?.nameCode || '',
+      fleetTrafficName: option.vehicle?.fleetTraffic?.fleetTrafficName || '',
+      fleetSupervisorName: option.fleetSupervisor?.nameCode || option.vehicle?.fleetTraffic?.fleetSupervisor?.nameCode || '',
+      currentGPSLocation: option.vehicle?.gpsLastLocation || '',
+    });
+    this.cdr.markForCheck();
+  }
+
+  // ─── WorkGroup → WorkItem dependency ─────────────────────────────────────
+  onWorkGroupSelect(option: any): void {
+    this.form.patchValue({ workItemId: null });
+    this.workItemSelectedData = null;
+    const workSubGroupId = option?.id ?? null;
+    this.rebuildWorkItemPayload(workSubGroupId);
+  }
+
+  private rebuildWorkItemPayload(workSubGroupId: any): void {
+    this.workItemPayload = {
+      page: 0,
+      limit: 25,
+      sortBy: 'createdAt',
+      sortOrder: 'desc',
+      select: { id: true, nameCode: true, itemId: true, workSubGroupId: true },
+      ...(workSubGroupId ? { filters: { workSubGroupId } } : {}),
+    };
+    this.cdr.markForCheck();
+  }
+
+  // ─── Files change ─────────────────────────────────────────────────────────
+  onFilesChange(files: any[]): void {
+    this.uploadedFiles = files;
+    this.form.get('attachments')?.setValue(files);
+  }
+
+  // ─── Location Search Methods ──────────────────────────────────────────────
+  searchLocation(event: any): void {
+    const query = event?.query ?? '';
+    this.locationSearchSubject.next(query);
+  }
+
+  selectLocation(event: any): void {
+    const selectedItem = event?.value || event;
+    const formattedAddress = selectedItem?.formattedAddress ?? '';
+    const lat = selectedItem?.location?.lat ?? null;
+    const lng = selectedItem?.location?.lng ?? null;
+
+    this.form.patchValue({
+      ormPlace: formattedAddress,
+      lat: lat,
+      lng: lng
+    });
+  }
+
+  // ─── Save / Submit ───────────────────────────────────────────────────────────────
+  onSubmit(isSubmitAction = false): void {
+    if (this.isViewMode || this.isSubmitting) return;
+
+    // Mark everything touched to trigger validation UI
+    this.form.markAllAsTouched();
+    this.partsArray.controls.forEach((g) => (g as FormGroup).markAllAsTouched());
+
+    if (this.form.invalid) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.invalidForm', 'Please fix validation errors before submitting.')
+      );
+      return;
+    }
+
+    this.isSubmitting = true;
+    const rawValue = this.form.getRawValue();
+    const { attachments, ...restPayload } = rawValue;
+
+    // Build final payload
+    const payload: any = {
+      ...restPayload,
+      submit: isSubmitAction,
+      parts: (restPayload.parts || []).map((p: any) => ({
+        itemGroupId: p.itemGroupId,
+        itemSubGroupId: p.itemSubGroupId,
+        itemId: p.itemId,
+        qty: p.qty,
+        oldPartsReturnRequired: !!p.oldPartsReturnRequired,
+      })),
+    };
+
+    // Check for new files with originalFile
+    const newFiles = (this.uploadedFiles || []).filter(
+      (f: any) => f && f.originalFile instanceof File
+    );
+
+    if (newFiles.length > 0) {
+      // Build FormData
+      const formData = new FormData();
+      formData.append('data', JSON.stringify(payload));
+      newFiles.forEach((item: any) => {
+        const uniqueId = item.id;
+        const meta = { ...item, uniqueId };
+        const fileName =
+          item.originalFile instanceof File
+            ? item.originalFile.name
+            : 'unnamed_blob';
+        formData.append('files', item.originalFile, `${uniqueId}_${fileName}`);
+        formData.append('filesMeta', JSON.stringify(meta));
+      });
+      this.sendRequest(formData);
+    } else {
+      this.sendRequest(payload);
+    }
+  }
+
+  private sendRequest(payload: any): void {
+    const request$ = this.isEditMode && this.recordId
+      ? this.fleetService.updateOrm(this.recordId, payload)
+      : this.fleetService.addOrm(payload);
+
+    request$.subscribe({
+      next: (res: any) => {
+        this.isSubmitting = false;
+        this.utilityService.showSuccess(
+          res?.message ||
+            res?.data?.message ||
+            this.t('info.jobSheetSubmitted', 'ORM saved successfully.')
+        );
+        this.router.navigate(['/fleet-maintenance/orm']);
+      },
+      error: (err: any) => {
+        this.isSubmitting = false;
+        this.utilityService.showError(
+          err?.error?.message ||
+            this.t('errorMessages.invalidForm', 'Failed to save ORM.')
+        );
+        this.cdr.markForCheck();
+      },
+    });
+  }
+
+  onCancel(): void {
+    this.router.navigate(['/fleet-maintenance/orm']);
+  }
+
+  // ─── Template helpers ─────────────────────────────────────────────────────
+  isFieldInvalid(controlName: string): boolean {
+    const ctrl = this.form.get(controlName);
+    return !!(ctrl && ctrl.invalid && ctrl.touched);
+  }
+
+  isPartFieldInvalid(rowIndex: number, controlName: string): boolean {
+    const ctrl = this.partsArray.at(rowIndex)?.get(controlName);
+    return !!(ctrl && ctrl.invalid && ctrl.touched);
+  }
+
+  getPartControl(rowIndex: number, controlName: string) {
+    return this.partsArray.at(rowIndex)?.get(controlName);
+  }
+}
