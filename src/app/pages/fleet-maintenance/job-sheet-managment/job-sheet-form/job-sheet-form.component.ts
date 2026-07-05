@@ -2099,15 +2099,16 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     const workItemId = complaint?.workItemId || complaint?.workItem?.id || null;
     const workItemName = complaint?.workItemName || complaint?.workItem?.nameCode || complaint?.workItem?.itemName || '';
 
+    const moveToWorkList = complaint?.moveToWorkList ?? false;
     const group = this.fb.group({
       id: [complaint?.id || null],
       lineNo: [complaint?.lineNo || (this.driverComplaints.length + 1)],
       complaintDate: [parsedDate, Validators.required],
-      workGroupId: [workGroupId, Validators.required],
+      workGroupId: [workGroupId, moveToWorkList ? Validators.required : null],
       workGroupName: [workGroupName],
-      workItemId: [workItemId],
+      workItemId: [workItemId, moveToWorkList ? Validators.required : null],
       workItemName: [workItemName],
-      moveToWorkList: [complaint?.moveToWorkList ?? false],
+      moveToWorkList: [moveToWorkList],
       complaint: [complaint?.complaint || '', Validators.required],
       actionRemarks: [complaint?.actionRemarks || '']
     });

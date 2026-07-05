@@ -36,7 +36,7 @@
         <!-- Work Group -->
         <div class="flex flex-col gap-1 p-fluid col-span-12 md:col-span-4 lg:col-span-2">
           <label for="workGroupId" class="font-semibold text-xs text-gray-700">
-            {{ t('label.workGroup', 'Work Group') }} <span class="text-red-500">*</span>
+            {{ t('label.workGroup', 'Work Group') }} <span class="text-red-500" *ngIf="complaintForm.get('moveToWorkList')?.value">*</span>
           </label>
           <app-lazy-dropdown id="workGroupId" formControlName="workGroupId" [endpoint]="workGroupEndpoint"
             [payload]="workGroupPayload" [responseTransform]="workGroupResponseTransform"
@@ -52,13 +52,17 @@
         <!-- Work Item -->
         <div class="flex flex-col gap-1 p-fluid col-span-12 md:col-span-4 lg:col-span-2">
           <label for="workItemId" class="font-semibold text-xs text-gray-700">
-            {{ t('label.workItem', 'Work Item') }}
+            {{ t('label.workItem', 'Work Item') }} <span class="text-red-500" *ngIf="complaintForm.get('moveToWorkList')?.value">*</span>
           </label>
           <app-lazy-dropdown id="workItemId" formControlName="workItemId" [endpoint]="workItemEndpoint"
             [payload]="workItemPayload" [responseTransform]="workItemResponseTransform"
             [placeholder]="t('placeholder.selectWorkItem', 'Select Item')" [appendToBody]="true"
             [labelField]="'nameCode'" [selectedOptionData]="selectedWorkItemData" (optionSelect)="onLocalWorkItemChange($event)"
             [disabled]="!complaintForm.get('workGroupId')?.value"></app-lazy-dropdown>
+          <div class="error-message text-red-500 text-xs mt-0.5"
+            *ngIf="complaintForm.get('workItemId')?.invalid && complaintForm.get('workItemId')?.touched">
+            {{ t('errorMessages.workItemRequired', 'Work Item is required') }}
+          </div>
         </div>
 
         <!-- Action / Remarks -->
