@@ -1,6 +1,6 @@
 import {
   Component, Input, Output, EventEmitter, ChangeDetectionStrategy, ChangeDetectorRef, OnInit, OnChanges, SimpleChanges,
-  signal
+  signal, TemplateRef, ViewChild, AfterViewInit
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule, FormArray, FormGroup, FormBuilder, Validators } from '@angular/forms';
@@ -12,6 +12,7 @@ import type { DropdownOption } from '../../job-sheet.interfaces';
 import { JobSheetFormStore } from '../../job-sheet-form.store';
 import { environment } from 'src/environment/environment';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
+import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
 
 /** Event payload when the user opens the material management dialog for a row. */
 export interface OpenManageMaterialEvent {
@@ -25,7 +26,7 @@ export interface OpenManageMaterialEvent {
   selector: 'app-step4-preventive',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, primeNgModules, LazyDropdownComponent],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, primeNgModules, LazyDropdownComponent, SortableFilterTableComponent],
   templateUrl: './step4-preventive.component.html',
   styles: [`
     .pm-table-filter-bar {
@@ -66,13 +67,48 @@ export interface OpenManageMaterialEvent {
   `]
 })
 
-export class Step4PreventiveComponent implements OnInit, OnChanges {
+export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewInit {
   readonly translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
   readonly store = inject(JobSheetFormStore);
   private fb = inject(FormBuilder);
   private facade = inject(JobSheetFacadeService);
   private cdr = inject(ChangeDetectorRef);
+
+  @ViewChild('lineNoCol', { static: false }) lineNoCol!: TemplateRef<any>;
+  @ViewChild('overdueKmCol', { static: false }) overdueKmCol!: TemplateRef<any>;
+  @ViewChild('overdueDaysCol', { static: false }) overdueDaysCol!: TemplateRef<any>;
+  @ViewChild('mandatoryCol', { static: false }) mandatoryCol!: TemplateRef<any>;
+  @ViewChild('mechanicsCol', { static: false }) mechanicsCol!: TemplateRef<any>;
+  @ViewChild('materialsCol', { static: false }) materialsCol!: TemplateRef<any>;
+  @ViewChild('remarksCol', { static: false }) remarksCol!: TemplateRef<any>;
+
+  pmCellTemplates: { [key: string]: TemplateRef<any> } = {};
+
+  readonly pmTableColumns: SortableFilterColumn[] = [
+    { key: 'lineNo', header: '#', sortable: false, filterable: false, minWidth: '3rem', align: 'center' },
+    { key: 'workGroupName', header: this.t('label.workGroup', 'Work Group'), minWidth: '14rem' },
+    { key: 'workItemName', header: this.t('label.workItem', 'Work Item'), minWidth: '14rem' },
+    { key: 'overdueKm', header: this.t('label.overdueKm', 'Overdue KM'), minWidth: '9rem', align: 'center' },
+    { key: 'overdueDays', header: this.t('label.overdueDays', 'Overdue Days'), minWidth: '9rem', align: 'center' },
+    { key: 'mandatory', header: this.t('label.mandatory', 'Mandatory'), minWidth: '6rem', align: 'center' },
+    { key: 'mechanics', header: this.t('label.mechanics', 'Mechanics'), minWidth: '12rem', align: 'center', sortable: false, filterable: false },
+    { key: 'materials', header: this.t('label.materials', 'Materials'), minWidth: '12rem', align: 'center', sortable: false, filterable: false },
+    { key: 'remarks', header: this.t('label.remarks', 'Remarks'), minWidth: '14rem' }
+  ];
+
+  ngAfterViewInit(): void {
+    this.pmCellTemplates = {
+      lineNo: this.lineNoCol,
+      overdueKm: this.overdueKmCol,
+      overdueDays: this.overdueDaysCol,
+      mandatory: this.mandatoryCol,
+      mechanics: this.mechanicsCol,
+      materials: this.materialsCol,
+      remarks: this.remarksCol
+    };
+    this.cdr.markForCheck();
+  }
 
   @Input({ required: true }) formArray!: FormArray;
   @Input({ required: true }) pmForm!: FormGroup;
