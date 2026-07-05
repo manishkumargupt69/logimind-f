@@ -165,13 +165,13 @@ export class Step4PreventiveComponent implements OnInit, OnChanges {
     }));
   };
 
-  onLocalWorkGroupChange(event: any): void {
-    this.selectedWorkGroupData = event.data;
+  onLocalWorkGroupChange(option: any): void {
+    this.selectedWorkGroupData = option ? { label: option.label, value: option.value } : null;
     this.workGroupChange.emit(false);
   }
 
-  onLocalWorkItemChange(event: any): void {
-    this.selectedWorkItemData = event.data;
+  onLocalWorkItemChange(option: any): void {
+    this.selectedWorkItemData = option ? { label: option.label, value: option.value } : null;
   }
 
   // Material Form lazy dropdown state

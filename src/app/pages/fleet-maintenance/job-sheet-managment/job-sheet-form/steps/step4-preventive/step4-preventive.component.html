@@ -241,7 +241,7 @@
 
           <td *ngIf="!isReadOnly" class="text-center">
             <div class="flex justify-center gap-1">
-              <button *ngIf="item.ctrl.get('additional')?.value" pButton type="button" icon="pi pi-pencil"
+              <button pButton type="button" icon="pi pi-pencil"
                 class="p-button-rounded p-button-text p-button-sm" (click)="openEditPmDialog.emit(item.originalIndex)"
                 [disabled]="isReadOnly"></button>
               <button pButton type="button" icon="pi pi-trash"

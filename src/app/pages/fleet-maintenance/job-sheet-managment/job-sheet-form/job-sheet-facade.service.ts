@@ -401,7 +401,8 @@ export class JobSheetFacadeService {
       dueDate: item.dueDate,
       overdueKm: item.overdueKm,
       overdueDays: item.overdueDays,
-      remarks: item.remarks
+      remarks: item.remarks,
+      mandatory: item.mandatory
     }));
 
     return {

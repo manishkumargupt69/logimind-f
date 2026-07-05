@@ -344,6 +344,12 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     if (this.isReadOnly) return;
     this.editingPmIndex = null;
     this.store.pmForm.reset();
+    if (this.step4PreventiveComponent) {
+      this.step4PreventiveComponent.selectedWorkGroupData = null;
+      this.step4PreventiveComponent.selectedWorkItemData = null;
+    }
+    this.store.pmForm.get('workGroupId')?.enable();
+    this.store.pmForm.get('workItemId')?.enable();
     this.filteredDialogWorkItemOptions = [];
     this.showPmFormPanel = true;
     this.cdr.markForCheck();
@@ -353,11 +359,33 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     if (this.isReadOnly) return;
     this.editingPmIndex = index;
     const ctrl = this.preventiveMaintenances.at(index);
+    const isAdditional = ctrl.get('additional')?.value;
+
     this.store.pmForm.patchValue({
       workGroupId: ctrl.get('workGroupId')?.value,
       workItemId: ctrl.get('workItemId')?.value,
       remarks: ctrl.get('remarks')?.value
     });
+
+    if (this.step4PreventiveComponent) {
+      this.step4PreventiveComponent.selectedWorkGroupData = {
+        value: ctrl.get('workGroupId')?.value,
+        label: ctrl.get('workGroupName')?.value
+      };
+      this.step4PreventiveComponent.selectedWorkItemData = {
+        value: ctrl.get('workItemId')?.value,
+        label: ctrl.get('workItemName')?.value
+      };
+    }
+
+    if (isAdditional) {
+      this.store.pmForm.get('workGroupId')?.enable();
+      this.store.pmForm.get('workItemId')?.enable();
+    } else {
+      this.store.pmForm.get('workGroupId')?.disable();
+      this.store.pmForm.get('workItemId')?.disable();
+    }
+
     this.onDialogWorkGroupChange(true);
     this.showPmFormPanel = true;
     this.cdr.markForCheck();
@@ -366,6 +394,8 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
   onClosePmDialog(): void {
     this.showPmFormPanel = false;
     this.store.pmForm.reset();
+    this.store.pmForm.get('workGroupId')?.enable();
+    this.store.pmForm.get('workItemId')?.enable();
     this.cdr.markForCheck();
   }
 
@@ -406,7 +436,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
   onSavePmDialog(): void {
     if (this.store.pmForm.invalid) return;
 
-    const formVal = this.store.pmForm.value;
+    const formVal = this.store.pmForm.getRawValue();
     let workGroupName = '';
     let workItemName = '';
 
@@ -435,29 +465,36 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       return;
     }
 
-    const pmData: PreventiveMaintenanceItem = {
-      selected: true,
-      additional: true,
-      workGroupId: formVal.workGroupId,
-      workGroupName: workGroupName,
-      workItemId: formVal.workItemId,
-      workItemName: workItemName,
-      remarks: formVal.remarks || '',
-      lineNo: this.editingPmIndex !== null ? (this.editingPmIndex + 1) : (this.preventiveMaintenances.length + 1),
-      scheduleDetailId: null,
-      lastJobDate: null,
-      lastJobKmRun: null,
-      dueKm: null,
-      dueDate: null,
-      overdueKm: null,
-      overdueDays: null
-    };
-
     if (this.editingPmIndex !== null) {
       const ctrl = this.preventiveMaintenances.at(this.editingPmIndex);
-      ctrl.patchValue(pmData);
+      if (ctrl) {
+        ctrl.patchValue({
+          workGroupId: formVal.workGroupId,
+          workGroupName: workGroupName,
+          workItemId: formVal.workItemId,
+          workItemName: workItemName,
+          remarks: formVal.remarks || ''
+        });
+      }
       this.onClosePmDialog();
     } else {
+      const pmData: PreventiveMaintenanceItem = {
+        selected: true,
+        additional: true,
+        workGroupId: formVal.workGroupId,
+        workGroupName: workGroupName,
+        workItemId: formVal.workItemId,
+        workItemName: workItemName,
+        remarks: formVal.remarks || '',
+        lineNo: this.preventiveMaintenances.length + 1,
+        scheduleDetailId: null,
+        lastJobDate: null,
+        lastJobKmRun: null,
+        dueKm: null,
+        dueDate: null,
+        overdueKm: null,
+        overdueDays: null
+      };
       this.addPmItem(pmData);
       this.store.pmForm.get('workItemId')?.reset();
       this.store.pmForm.get('remarks')?.reset();
@@ -1758,7 +1795,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     if (detail.preventiveMaintenances && Array.isArray(detail.preventiveMaintenances) && detail.preventiveMaintenances.length > 0) {
       this.preventiveMaintenances.clear();
       detail.preventiveMaintenances.forEach((pm: any) => this.addPmItem(pm));
-      this.store.pmScheduleLoaded = true;
+      this.store.pmScheduleLoaded = false;
     } else {
       this.preventiveMaintenances.clear();
       this.store.pmScheduleLoaded = false;
@@ -1803,6 +1840,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     }
 
     this.cdr.markForCheck();
+    this.loadPmScheduleIfNeeded();
   }
 
   private resolveNavigationState(): void {
@@ -2266,6 +2304,27 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
             this.cdr.markForCheck();
           }
         } else {
+          // If we have PM items loaded from backend, update their schedule detail properties (like mandatory)
+          this.preventiveMaintenances.controls.forEach(ctrl => {
+            const wId = ctrl.get('workItemId')?.value;
+            if (wId) {
+              const schedDetail = this.store.findScheduleDetail(wId);
+              if (schedDetail) {
+                if (ctrl.get('mandatory')?.value === null || ctrl.get('mandatory')?.value === undefined || ctrl.get('mandatory')?.value === false) {
+                  ctrl.get('mandatory')?.setValue(schedDetail.mandatory || false, { emitEvent: false });
+                }
+                if (ctrl.get('scheduleDetailId')?.value === null) {
+                  ctrl.get('scheduleDetailId')?.setValue(schedDetail.id || null, { emitEvent: false });
+                }
+                if (ctrl.get('everyRunKm')?.value === null || ctrl.get('everyRunKm')?.value === undefined) {
+                  ctrl.get('everyRunKm')?.setValue(schedDetail.everyRunKm || null, { emitEvent: false });
+                }
+                if (ctrl.get('periodDays')?.value === null || ctrl.get('periodDays')?.value === undefined) {
+                  ctrl.get('periodDays')?.setValue(schedDetail.periodDays || null, { emitEvent: false });
+                }
+              }
+            }
+          });
           this.cdr.markForCheck();
         }
       },
