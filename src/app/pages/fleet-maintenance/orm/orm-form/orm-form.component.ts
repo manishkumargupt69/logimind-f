@@ -2,7 +2,10 @@ import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
+  Input,
+  OnChanges,
   OnInit,
+  SimpleChanges,
   inject,
 } from '@angular/core';
 import {
@@ -83,7 +86,7 @@ const DETAIL_PAYLOAD = {
     workItem: {
       select: { id: true, nameCode: true, itemName: true, itemCode: true }
     },
-    supervisor: {
+    maintenanceSupervisor: {
       select: { id: true, nameCode: true, name: true }
     }
   },
@@ -114,7 +117,9 @@ const DETAIL_PAYLOAD = {
   templateUrl: './orm-form.component.html',
   styleUrl: './orm-form.component.scss',
 })
-export class OrmFormComponent implements OnInit {
+export class OrmFormComponent implements OnInit, OnChanges {
+  @Input() ormId: string | null = null;
+  @Input() viewOnly = false;
   private fb = inject(FormBuilder);
   private router = inject(Router);
   private cdr = inject(ChangeDetectorRef);
@@ -313,6 +318,28 @@ export class OrmFormComponent implements OnInit {
     this.loadDefaultItemGroup();
   }
 
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['viewOnly']) {
+      this.isViewMode = this.viewOnly;
+      this.isEditMode = !!(this.recordId && !this.isViewMode);
+      this.applyModeRestrictions();
+    }
+
+    if (changes['ormId'] && !changes['ormId'].firstChange) {
+      const newId = changes['ormId'].currentValue;
+      this.recordId = newId;
+      this.isEditMode = !!(this.recordId && !this.isViewMode);
+      this.isCreateMode = !this.recordId;
+      if (newId) {
+        this.loadDetail(newId);
+      } else {
+        this.form.reset();
+        this.partsArray.clear();
+        this.cdr.markForCheck();
+      }
+    }
+  }
+
   // ─── Init ─────────────────────────────────────────────────────────────────
   private initForm(): void {
     this.form = this.fb.group({
@@ -367,7 +394,7 @@ export class OrmFormComponent implements OnInit {
 
         this.isLocationSearching = true;
         this.cdr.markForCheck();
-        
+
         const url = `${environment.baseUrls.api}public/getLocation`;
         // We use ApiClientService instead of raw HttpClient
         this.apiClient.post<any>(url, { address: query }).subscribe({
@@ -401,12 +428,15 @@ export class OrmFormComponent implements OnInit {
       this.recordId = initialValue.id || null;
       this.isEditMode = !!(this.recordId && !this.isViewMode);
       this.isCreateMode = !this.recordId;
+    } else {
+      this.isViewMode = this.viewOnly;
+      this.recordId = this.ormId;
+      this.isEditMode = !!(this.recordId && !this.isViewMode);
+      this.isCreateMode = !this.recordId;
+    }
 
-      if (this.recordId) {
-        this.loadDetail(this.recordId);
-      } else {
-        this.applyModeRestrictions();
-      }
+    if (this.recordId) {
+      this.loadDetail(this.recordId);
     } else {
       this.applyModeRestrictions();
     }
@@ -444,45 +474,28 @@ export class OrmFormComponent implements OnInit {
   }
 
   private loadDefaultItemGroup(): void {
-    const processUrl = `${API}${PROCESS_LEVEL_ENDPOINTS.GET_ALL}`;
-    const processPayload = {
+    const igUrl = this.ENDPOINTS.itemGroup;
+    const igPayload = {
       page: 1,
       limit: 1,
-      sortBy: 'createdAt',
-      sortOrder: 'desc',
-      select: { parameterValue: true },
-      filters: { parameterName: 'Fleet-Maintenance-Item-Group' }
+      sortBy: 'nameCode',
+      sortOrder: 'asc',
+      filters: { nameCode: { contains: 'Fleet Maintenance' } }
     };
+    this.apiClient.post<any>(igUrl, igPayload).subscribe({
+      next: (igRes: any) => {
+        const itemGroupId = igRes?.data?.data?.[0]?.id || igRes?.data?.[0]?.id;
+        if (itemGroupId) {
+          this.defaultItemGroupId = itemGroupId;
 
-    this.apiClient.post<any>(processUrl, processPayload).subscribe({
-      next: (res: any) => {
-        const paramValue = res?.data?.data?.[0]?.parameterValue || res?.data?.[0]?.parameterValue;
-        if (paramValue) {
-          const igUrl = this.ENDPOINTS.itemGroup;
-          const igPayload = {
-            page: 1,
-            limit: 1,
-            sortBy: 'nameCode',
-            sortOrder: 'asc',
-            filters: { nameCode: { contains: paramValue } }
-          };
-          this.apiClient.post<any>(igUrl, igPayload).subscribe({
-            next: (igRes: any) => {
-              const itemGroupId = igRes?.data?.data?.[0]?.id || igRes?.data?.[0]?.id;
-              if (itemGroupId) {
-                this.defaultItemGroupId = itemGroupId;
-                
-                // If any empty part row was added before this loaded, update it
-                this.partsArray.controls.forEach((ctrl, i) => {
-                  if (!ctrl.get('itemGroupId')?.value) {
-                    ctrl.get('itemGroupId')?.setValue(this.defaultItemGroupId);
-                    this.partRowPayloads[i].itemSubGroupPayload = this.buildItemSubGroupPayload(this.defaultItemGroupId);
-                  }
-                });
-                this.cdr.markForCheck();
-              }
+          // If any empty part row was added before this loaded, update it
+          this.partsArray.controls.forEach((ctrl, i) => {
+            if (!ctrl.get('itemGroupId')?.value) {
+              ctrl.get('itemGroupId')?.setValue(this.defaultItemGroupId);
+              this.partRowPayloads[i].itemSubGroupPayload = this.buildItemSubGroupPayload(this.defaultItemGroupId);
             }
           });
+          this.cdr.markForCheck();
         }
       }
     });
@@ -518,7 +531,7 @@ export class OrmFormComponent implements OnInit {
         const raw = res?.data?.data || res?.data || {};
         this.patchFormFromDetail(raw);
         this.isLoading = false;
-        
+
         // If the backend returns submit: true, lock the form to view mode
         if (raw.submit) {
           this.isViewMode = true;
@@ -539,6 +552,7 @@ export class OrmFormComponent implements OnInit {
   }
 
   private patchFormFromDetail(data: any): void {
+    console.log('ORM Detail loaded:', data);
     if (!data) return;
 
     // Map IDs from nested objects (mirrors responseTransform in masterConfig)
@@ -563,7 +577,7 @@ export class OrmFormComponent implements OnInit {
     if (supId) {
       this.supervisorSelectedData = {
         id: supId,
-        nameCode: data.supervisor?.nameCode || data.supervisor?.name || data.maintenanceSupervisor?.nameCode || data.maintenanceSupervisor?.name || data.maintenanceSupervisorName || '',
+        nameCode: data.maintenanceSupervisorName || data.supervisor?.nameCode || data.supervisor?.name || data.maintenanceSupervisor?.nameCode || data.maintenanceSupervisor?.name || '',
       };
     }
     if (data.ormTypeId || data.ormType) {
@@ -677,7 +691,7 @@ export class OrmFormComponent implements OnInit {
 
     // Existing attachments
     if (Array.isArray(data.attachments)) {
-        this.existingFiles = data.attachments;
+      this.existingFiles = data.attachments;
       this.form.get('attachments')?.setValue(data.attachments);
     }
   }
@@ -707,7 +721,7 @@ export class OrmFormComponent implements OnInit {
     oldPartsReturnRequired = true
   ): FormGroup {
     return this.fb.group({
-      itemGroupId: [itemGroupId, Validators.required],
+      itemGroupId: [itemGroupId],
       itemSubGroupId: [itemSubGroupId],
       itemId: [itemId, Validators.required],
       qty: [qty, [Validators.required, Validators.min(1)]],
@@ -870,6 +884,7 @@ export class OrmFormComponent implements OnInit {
     // Build final payload
     const payload: any = {
       ...restPayload,
+      tripId: restPayload.tripId || null,
       submit: isSubmitAction,
       parts: (restPayload.parts || []).map((p: any) => ({
         itemGroupId: p.itemGroupId,
@@ -915,8 +930,8 @@ export class OrmFormComponent implements OnInit {
         this.isSubmitting = false;
         this.utilityService.showSuccess(
           res?.message ||
-            res?.data?.message ||
-            this.t('info.jobSheetSubmitted', 'ORM saved successfully.')
+          res?.data?.message ||
+          this.t('info.jobSheetSubmitted', 'ORM saved successfully.')
         );
         this.router.navigate(['/fleet-maintenance/orm']);
       },
@@ -924,7 +939,7 @@ export class OrmFormComponent implements OnInit {
         this.isSubmitting = false;
         this.utilityService.showError(
           err?.error?.message ||
-            this.t('errorMessages.invalidForm', 'Failed to save ORM.')
+          this.t('errorMessages.invalidForm', 'Failed to save ORM.')
         );
         this.cdr.markForCheck();
       },
