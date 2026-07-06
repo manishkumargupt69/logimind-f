@@ -13,10 +13,19 @@ $ai-radius-xl:    20px;
 $ai-shadow:       0 4px 24px rgba(0, 0, 0, 0.08);
 $ai-shadow-md:    0 8px 32px rgba(0, 0, 0, 0.12);
 
+// -- Host element - fills the flex column of .layout-content
+:host {
+  display: flex;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
 // ── Root container ─────────────────────────────────────────────────────────────
 .cb-root {
   display: flex;
-  height: calc(100vh - 80px);
+  flex: 1 1 0;
+  min-height: 0;
   overflow: hidden;
   background: var(--surface-ground, #f9fafb);
   border-radius: $ai-radius-xl;
@@ -74,6 +83,13 @@ $ai-shadow-md:    0 8px 32px rgba(0, 0, 0, 0.12);
   display: flex;
   flex-direction: column;
   gap: 2px;
+  min-width: 0;
+}
+
+.cb-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .cb-title-text {
@@ -82,6 +98,16 @@ $ai-shadow-md:    0 8px 32px rgba(0, 0, 0, 0.12);
   color: $ai-text;
   letter-spacing: -0.01em;
   line-height: 1.2;
+  white-space: nowrap;
+}
+
+.cb-title-sub {
+  font-size: 11px;
+  color: $ai-text-muted;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .cb-title-badge {
@@ -91,6 +117,7 @@ $ai-shadow-md:    0 8px 32px rgba(0, 0, 0, 0.12);
   font-size: 11px;
   color: #16a34a;
   font-weight: 500;
+  white-space: nowrap;
 
   .cb-badge-dot {
     width: 6px;
@@ -164,8 +191,8 @@ $ai-shadow-md:    0 8px 32px rgba(0, 0, 0, 0.12);
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 40px 20px;
-  gap: 16px;
+  padding: 24px 20px;
+  gap: 0;
 }
 
 .cb-welcome-icon-wrap {
@@ -571,37 +598,194 @@ $ai-shadow-md:    0 8px 32px rgba(0, 0, 0, 0.12);
   }
 }
 
-// ── History new button ─────────────────────────────────────────────────────────
-.cb-history-new {
-  padding: 12px 12px 8px;
+// ── Panel two-section layout ──────────────────────────────────────────────────
+.cb-panel-top {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.cb-panel-section-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 14px 10px;
+  border-bottom: 1px solid $ai-surface-b;
   flex-shrink: 0;
 }
 
-.cb-history-new-btn {
+.cb-panel-section-title {
   display: flex;
   align-items: center;
-  gap: 8px;
-  width: 100%;
-  padding: 9px 14px;
-  background: rgba($ai-primary, 0.06);
-  border: 1.5px dashed rgba($ai-primary, 0.35);
-  border-radius: 10px;
-  color: $ai-primary;
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  white-space: nowrap;
+  gap: 7px;
+  font-size: 11px;
+  font-weight: 700;
+  color: $ai-text;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
 
-  i {
-    font-size: 13px;
+  i { font-size: 13px; color: #f59e0b; }
+}
+
+.cb-shortcuts-list {
+  flex: 1 1 0;
+  overflow-y: auto;
+  padding: 6px 8px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  &::-webkit-scrollbar { width: 3px; }
+  &::-webkit-scrollbar-thumb {
+    background: rgba($ai-primary, 0.2);
+    border-radius: 2px;
   }
+}
+
+.cb-shortcut-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.15s ease;
 
   &:hover {
-    background: rgba($ai-primary, 0.12);
-    border-color: $ai-primary;
-    transform: translateY(-1px);
+    background: rgba($ai-primary, 0.05);
+    border-color: rgba($ai-primary, 0.12);
+
+    .cb-shortcut-send { opacity: 1; }
   }
+
+  &.cb-shortcut-featured {
+    background: linear-gradient(135deg, rgba($ai-primary, 0.05), rgba(#a855f7, 0.04));
+    border-color: rgba($ai-primary, 0.15);
+
+    .cb-shortcut-icon { background: rgba($ai-primary, 0.1); }
+
+    &:hover {
+      background: linear-gradient(135deg, rgba($ai-primary, 0.1), rgba(#a855f7, 0.08));
+      border-color: rgba($ai-primary, 0.3);
+      box-shadow: 0 2px 10px $ai-primary-glow;
+    }
+  }
+}
+
+.cb-shortcut-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--surface-ground, #f9fafb);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  i { font-size: 13px; color: $ai-primary; }
+
+  &.cb-icon-amber i { color: #f59e0b; }
+}
+
+.cb-shortcut-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.cb-shortcut-label {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: $ai-text;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.3;
+}
+
+.cb-shortcut-desc {
+  font-size: 11px;
+  color: $ai-text-muted;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cb-shortcut-send {
+  font-size: 11px;
+  color: $ai-primary;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  flex-shrink: 0;
+}
+
+// ── Panel split divider ────────────────────────────────────────────────────────
+.cb-panel-split-divider {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px 7px 14px;
+  background: var(--surface-ground, #f9fafb);
+  border-top: 1px solid $ai-surface-b;
+  border-bottom: 1px solid $ai-surface-b;
+  flex-shrink: 0;
+
+  .cb-split-icon {
+    font-size: 12px;
+    color: $ai-primary;
+    flex-shrink: 0;
+  }
+}
+
+.cb-panel-split-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: $ai-text-muted;
+  white-space: nowrap;
+}
+
+.cb-split-spacer {
+  flex: 1;
+}
+
+.cb-history-new-btn-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  border: 1px solid rgba($ai-primary, 0.25);
+  background: rgba($ai-primary, 0.06);
+  color: $ai-primary;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.15s ease;
+
+  i { font-size: 11px; }
+
+  &:hover {
+    background: rgba($ai-primary, 0.15);
+    border-color: $ai-primary;
+  }
+}
+
+.cb-panel-bottom {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
 // ── History list ───────────────────────────────────────────────────────────────
@@ -961,6 +1145,325 @@ $ai-shadow-md:    0 8px 32px rgba(0, 0, 0, 0.12);
     text-align: center;
     font-style: italic;
   }
+
+  // Bar chart
+  :global(.cb-chart-wrapper) {
+    margin: 14px 0;
+    padding: 16px 18px;
+    background: var(--surface-ground, #f9fafb);
+    border: 1px solid $ai-surface-b;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  :global(.cb-chart-title) {
+    font-size: 13px;
+    font-weight: 600;
+    color: $ai-text;
+    margin-bottom: 12px;
+    letter-spacing: -0.01em;
+  }
+
+  :global(.cb-chart-bars) {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  :global(.cb-chart-row) {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  :global(.cb-chart-label) {
+    font-size: 12px;
+    color: $ai-text-muted;
+    min-width: 110px;
+    max-width: 110px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  :global(.cb-chart-bar-track) {
+    flex: 1;
+    height: 22px;
+    background: rgba($ai-primary, 0.06);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  :global(.cb-chart-bar) {
+    height: 100%;
+    border-radius: 6px;
+    min-width: 4px;
+    animation: cb-bar-grow 0.7s cubic-bezier(0.4, 0, 0.2, 1) both;
+  }
+
+  :global(.cb-chart-value) {
+    font-size: 12px;
+    font-weight: 600;
+    color: $ai-text;
+    min-width: 38px;
+    flex-shrink: 0;
+  }
+}
+
+// ── Streaming cursor ───────────────────────────────────────────────────────────
+.cb-stream-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 14px;
+  background: $ai-primary;
+  margin-left: 3px;
+  vertical-align: middle;
+  border-radius: 1px;
+  animation: cb-blink 0.75s step-end infinite;
+}
+
+.cb-md-streaming {
+  &::after { content: ''; }
+}
+
+// ── Error state ────────────────────────────────────────────────────────────────
+.cb-md-error {
+  color: #b91c1c !important;
+  opacity: 0.85;
+}
+
+.cb-error-actions {
+  margin-top: 10px;
+  display: flex;
+  gap: 8px;
+}
+
+.cb-retry-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 8px;
+  border: 1.5px solid rgba(239, 68, 68, 0.35);
+  background: rgba(239, 68, 68, 0.07);
+  color: #dc2626;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+
+  i { font-size: 12px; }
+
+  &:hover {
+    background: rgba(239, 68, 68, 0.14);
+    border-color: #dc2626;
+    transform: translateY(-1px);
+  }
+
+  &:active { transform: translateY(0); }
+}
+
+// ── Message hover action toolbar ──────────────────────────────────────────────
+.cb-msg-hover-bar {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(3px);
+  transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s;
+  align-self: flex-start;   // AI messages → left-aligned
+  padding: 2px 0;
+
+  &.cb-hover-bar-user {
+    align-self: flex-end;   // User messages → right-aligned
+  }
+}
+
+.cb-msg-wrapper:hover .cb-msg-hover-bar {
+  visibility: visible;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.cb-hbar-btn {
+  width: 28px;
+  height: 28px;
+  border: 1px solid $ai-surface-b;
+  background: var(--surface-card, #fff);
+  border-radius: 7px;
+  color: $ai-text-muted;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.12s ease;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.07);
+  padding: 0;
+
+  i { font-size: 12px; }
+
+  &:hover {
+    background: rgba($ai-primary, 0.07);
+    border-color: rgba($ai-primary, 0.2);
+    color: $ai-primary;
+    transform: scale(1.1);
+    box-shadow: 0 2px 8px $ai-primary-glow;
+  }
+
+  &.cb-hbar-starred {
+    color: #f59e0b;
+    background: rgba(245, 158, 11, 0.06);
+    border-color: rgba(245, 158, 11, 0.25);
+    visibility: visible !important;
+    opacity: 1 !important;
+
+    &:hover {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: #f59e0b;
+      transform: scale(1.1);
+    }
+  }
+}
+
+// Starred dot in meta row
+.cb-starred-dot {
+  font-size: 10px;
+  color: #f59e0b;
+}
+
+// ── Editing-mode banner above input ───────────────────────────────────────────
+.cb-editing-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  background: rgba($ai-primary, 0.08);
+  border: 1px solid rgba($ai-primary, 0.2);
+  border-radius: 9px;
+  font-size: 12px;
+  color: $ai-primary;
+  font-weight: 500;
+  animation: cb-fadein 0.2s ease;
+
+  i { font-size: 12px; flex-shrink: 0; }
+
+  span { flex: 1; }
+}
+
+.cb-editing-cancel {
+  width: 20px;
+  height: 20px;
+  border: none;
+  background: transparent;
+  color: $ai-primary;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  padding: 0;
+  flex-shrink: 0;
+  transition: background 0.15s ease;
+
+  i { font-size: 11px; }
+  &:hover { background: rgba($ai-primary, 0.15); }
+}
+
+.cb-input-editing {
+  border-color: $ai-primary !important;
+  box-shadow: 0 0 0 3px $ai-primary-glow !important;
+}
+
+// ── Message meta row ───────────────────────────────────────────────────────────
+.cb-msg-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+// ── Star button ────────────────────────────────────────────────────────────────
+.cb-star-btn {
+  width: 22px;
+  height: 22px;
+  border: none;
+  background: transparent;
+  color: $ai-text-muted;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 5px;
+  transition: all 0.15s ease;
+  opacity: 0;
+  padding: 0;
+  flex-shrink: 0;
+
+  i { font-size: 12px; }
+
+  &:hover {
+    background: rgba($ai-primary, 0.08);
+    color: $ai-primary;
+    opacity: 1 !important;
+  }
+
+  &.cb-star-active {
+    color: #f59e0b;
+    opacity: 1 !important;
+  }
+}
+
+.cb-msg-wrapper:hover .cb-star-btn {
+  opacity: 0.6;
+}
+
+// ── Header stats badges ────────────────────────────────────────────────────────
+.cb-header-stats {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cb-stat-badge {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+  background: var(--surface-ground, #f9fafb);
+  color: $ai-text-muted;
+  border: 1px solid $ai-surface-b;
+  cursor: default;
+  white-space: nowrap;
+  user-select: none;
+
+  i { font-size: 11px; }
+
+  &.cb-stat-starred {
+    color: #f59e0b;
+    background: rgba(245, 158, 11, 0.08);
+    border-color: rgba(245, 158, 11, 0.25);
+  }
+}
+
+// ── Featured suggestion chip ───────────────────────────────────────────────────
+.cb-suggestion-chip-featured {
+  background: linear-gradient(135deg, rgba($ai-primary, 0.06) 0%, rgba(#a855f7, 0.06) 100%) !important;
+  border-color: rgba($ai-primary, 0.3) !important;
+  color: $ai-primary !important;
+  font-weight: 500;
+
+  i { color: $ai-primary !important; }
+
+  &:hover {
+    background: linear-gradient(135deg, rgba($ai-primary, 0.12) 0%, rgba(#a855f7, 0.12) 100%) !important;
+    border-color: $ai-primary !important;
+    box-shadow: 0 2px 16px $ai-primary-glow !important;
+  }
 }
 
 // ── Animations ─────────────────────────────────────────────────────────────────
@@ -979,10 +1482,19 @@ $ai-shadow-md:    0 8px 32px rgba(0, 0, 0, 0.12);
   50%       { opacity: 0.4; }
 }
 
+@keyframes cb-blink {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0; }
+}
+
+@keyframes cb-bar-grow {
+  from { width: 0 !important; opacity: 0; }
+  to   { opacity: 1; }
+}
+
 // ── Responsive ─────────────────────────────────────────────────────────────────
 @media (max-width: 768px) {
   .cb-root {
-    height: calc(100vh - 60px);
     border-radius: 0;
   }
 
