@@ -8,6 +8,8 @@ import { MasterFormEventsService } from '@/shared/services/master-form-events.se
 import { Subject } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { ProcurementService } from '../procurement.service';
+import { GSRN_ENDPOINTS } from '@/apiEndPoint';
+import { ApprovalHistoryConfig } from '@/shared/services/approval-history.service';
 
 @Component({
   selector: 'app-gsrn',
@@ -49,6 +51,11 @@ export class GsrnComponent {
     minWidth: 150,
     suppressSorting: false,
     suppressFilterSync: true
+  };
+  readonly approvalHistoryConfig: ApprovalHistoryConfig = {
+    endpoint: `${GSRN_ENDPOINTS.GET_DETAIL}/:id`,
+    payload: { select: { approvals: true } },
+    idResolver: (row: any) => row?.id,
   };
 
   gridOptions = {
@@ -120,7 +127,7 @@ export class GsrnComponent {
         },
         status: { select: { codeValue: true } },
         gsrnSerial: {
-          include:{
+          include: {
             item: { select: { nameCode: true } }
           }
         },

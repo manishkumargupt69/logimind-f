@@ -9,6 +9,7 @@ import type { ColDef } from 'ag-grid-community';
 import { JobSheetFormService } from './job-sheet-form.service';
 import { forkJoin } from 'rxjs';
 import { JOB_SHEET_MANAGMENT_ENDPOINTS } from '@/apiEndPoint';
+import { ApprovalHistoryConfig } from '@/shared/services/approval-history.service';
 
 @Component({
   selector: 'app-job-sheet-managment',
@@ -30,6 +31,12 @@ export class JobSheetManagmentComponent implements OnInit {
   }
 
   readonly tableKey = 'JOB-SHEET';
+
+  readonly approvalHistoryConfig: ApprovalHistoryConfig = {
+    endpoint: `${JOB_SHEET_MANAGMENT_ENDPOINTS.GET_DETAIL}/:id`,
+    payload: { select: { approvals: true } },
+    idResolver: (row: any) => row?.id,
+  };
 
   rowData: any[] = [];
   totalItems = 0;
