@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, AfterViewInit, OnDestroy, ViewChild, ElementRef, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, AfterViewInit, OnDestroy, ViewChild, ElementRef, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
@@ -42,6 +42,43 @@ export class PublicFormComponent implements OnInit, OnDestroy {
   readonly errorMsg = signal<string | null>(null);
   readonly initialAnswers = signal<Record<string, any> | null>(null);
   readonly isReadOnly = signal<boolean>(false);
+  readonly currentLang = signal<'en' | 'hi' | 'both'>('both');
+
+  readonly hasHindi = computed(() => {
+    const q = this.questionnaire();
+    return !!(q?.headingHi || q?.sectionsHi?.length);
+  });
+
+  readonly activeHeading = computed(() => {
+    const q = this.questionnaire();
+    return (this.currentLang() === 'hi' && q?.headingHi) ? q.headingHi : (q?.heading || '');
+  });
+
+  readonly activeTitle = computed(() => {
+    const q = this.questionnaire();
+    return (this.currentLang() === 'hi' && q?.titleHi) ? q.titleHi : (q?.title || '');
+  });
+
+  readonly langToggleLabel = computed(() => {
+    const lang = this.currentLang();
+    if (lang === 'en') return 'हिंदी';
+    if (lang === 'hi') return 'Both';
+    return 'English';
+  });
+
+  readonly langToggleTooltip = computed(() => {
+    const lang = this.currentLang();
+    if (lang === 'en') return 'हिंदी पर स्विच करें';
+    if (lang === 'hi') return 'Show both languages';
+    return 'Switch to English';
+  });
+
+  toggleLang(): void {
+    const lang = this.currentLang();
+    if (lang === 'en') this.currentLang.set('hi');
+    else if (lang === 'hi') this.currentLang.set('both');
+    else this.currentLang.set('en');
+  }
 
   // Dynamic ViewChild Setter to track canvas rendering under *ngIf
   @ViewChild('headerFlowerCanvas') set headerFlowerCanvas(content: ElementRef<HTMLCanvasElement>) {
@@ -208,7 +245,9 @@ export class PublicFormComponent implements OnInit, OnDestroy {
       id: config.id || detail.inspectionFormConfigId || detail.id,
       formId: config.formId || detail.inspectionFormConfigId || detail.formId || detail.id,
       heading: config.heading || '',
+      headingHi: config.headingHi,
       title: config.title || '',
+      titleHi: config.titleHi,
       inspectionDate: !!config.inspectionDate,
       sections: sections.map((section: any, sectionIndex: number) => ({
         id: section.id || section.sectionId || sectionIndex + 1,
@@ -221,7 +260,8 @@ export class PublicFormComponent implements OnInit, OnDestroy {
           photoRequired: !!question.photoRequired,
           options: Array.isArray(question.options) ? question.options : []
         }))
-      }))
+      })),
+      sectionsHi: config.sectionsHi
     };
   }
 

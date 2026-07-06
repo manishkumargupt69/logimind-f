@@ -87,4 +87,17 @@ export class AiService {
   getApiLog(payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrls.api}${API_LOG_EXECUTION_ENDPOINTS['LOG_DATA']}`, payload);
   }
+
+  /**
+   * Chat with AI using Pollinations free API (no key required).
+   * TODO: Replace with real AI backend endpoint when available.
+   */
+  chatWithAI(messages: Array<{ role: string; content: string }>): Observable<any> {
+    // Pollinations OpenAI-compatible free endpoint — no API key required
+    return this.http.post<any>('https://text.pollinations.ai/openai', {
+      model: 'openai',
+      messages,
+      stream: false
+    });
+  }
 }

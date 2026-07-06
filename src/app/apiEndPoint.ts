@@ -214,7 +214,9 @@ export const CLIENT_ENDPOINTS = {
     UPDATE: `client/update-client`,
     DELETE: `client/delete-client`,
     GET_DETAIL: `client/details-client`,
-    STATUS: `client/active-inactive-client`
+    STATUS: `client/active-inactive-client`,
+    UPLOAD_LOGO: `client/upload-logo`,
+    LOGO_SIGNED_URL: `client/logo-signed-url`
 };
 
 export const COMPANY_ENDPOINTS = {
@@ -650,6 +652,8 @@ export const INTERNAL_STOCK_TRANSFER_ENDPOINTS = {
     UPDATE: 'internalStockTransfer/update-internalStockTransfer',
     DELETE: 'internalStockTransfer/delete-internalStockTransfer',
     GET_DETAIL: 'internalStockTransfer/details-internalStockTransfer',
+    GET_DISPATCH_DETAILS: 'internalStockTransfer/details-dispatch-internalStockTransfer',
+    GET_RECEIVE_DETAILS: 'internalStockTransfer/details-receive-internalStockTransfer',
     DISPATCH: 'internalStockTransfer/dispatch-internalStockTransfer',
     RECEIVE: 'internalStockTransfer/receive-internalStockTransfer'
 };
@@ -826,7 +830,7 @@ export const TRIP_EXECUTION_ENDPOINTS = {
 export const EMPTY_TRIP_ENDPOINTS = {
     ADD: `trip/allocateTrip`,
     UPDATE_EMPTY_TRIP: `trip/edit-trip`,
-    UPDATE: `bookingJob/update-allocateTrip`,
+    UPDATE: `trip/edit-trip`,
 }
 export const CODETYPE_ENDPOINTS = {
     ADD: 'codeType/add-codeType',
@@ -1238,6 +1242,13 @@ export const TRIP_ADVANCE_DISBURSE_ENDPOINTS = {
     HSD_DOWNLOAD: `tripAdvanceDisburse/hsd-download`,
     HAPPAY_UPLOAD: `tripAdvanceDisburse/happay-upload`,
     HSD_UPLOAD: `tripAdvanceDisburse/hsd-upload`
+};
+export const TRIP_EXPENSES_ENDPOINTS = {
+    ADD: 'tripExpenseRequest/add-tripExpenseRequest',
+    GET_ALL: 'tripExpenseRequest/search-tripExpenseRequest',
+    UPDATE: 'tripExpenseRequest/update-tripExpenseRequest',
+    DELETE: 'tripExpenseRequest/delete-tripExpenseRequest',
+    GET_DETAIL: 'tripExpenseRequest/details-tripExpenseRequest'
 };
 export const FLEET_OPERATIONS_ENDPOINTS = {
     GET_ALL: 'fleetTraffic/search-fleetTraffic',

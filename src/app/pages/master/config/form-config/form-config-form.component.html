@@ -81,11 +81,21 @@
 
       <div class="form-field col-span-12 md:col-span-3">
         <label for="inspectionDate" class="form-label">
-          {{ t('label.inspectionDate', 'Inspection Date') }}
+          {{ t('label.inspectionDate', 'Date') }}
         </label>
         <div class="flex items-center gap-2 min-h-[2.5rem]">
           <p-checkbox inputId="inspectionDate" formControlName="inspectionDate" [binary]="true"></p-checkbox>
           <span>{{ t('label.requiredOnRender', 'Show in rendered form') }}</span>
+        </div>
+      </div>
+
+      <div class="form-field col-span-12 md:col-span-3">
+        <label for="showQuestionNumbers" class="form-label">
+          {{ t('label.questionNumbers', 'Question Numbers') }}
+        </label>
+        <div class="flex items-center gap-2 min-h-[2.5rem]">
+          <p-checkbox inputId="showQuestionNumbers" formControlName="showQuestionNumbers" [binary]="true"></p-checkbox>
+          <span>{{ t('label.showQuestionNumbers', 'Show Q. No. prefix') }}</span>
         </div>
       </div>
     </div>
@@ -196,7 +206,7 @@
               (click)="!isReadOnly && enterQuestionEditMode(sectionIndex, questionIndex)">
               <div class="question-readonly-content">
                 <div class="question-readonly-title">
-                  {{ t('label.questionNo', 'Q. No.') }} {{ questionIndex + 1 }} :
+                  <ng-container *ngIf="form.controls.showQuestionNumbers.value">{{ t('label.questionNo', 'Q. No.') }} {{ questionIndex + 1 }} :</ng-container>
                   {{ question.controls.question.value || (t('label.questionText', 'Question text')) }}
                   <span *ngIf="question.controls.mandatory.value" class="text-red-500">*</span>
                 </div>

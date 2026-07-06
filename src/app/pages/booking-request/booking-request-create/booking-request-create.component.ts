@@ -2561,7 +2561,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         servingBranchId: ['', Validators.required],
         // pickupBranchId: [''],
         deliveryBranchId: ['', Validators.required], //
-        vehicleTypeId: [''],
+        vehicleTypeId: ['', Validators.required],
         bookingBranchId: ['', Validators.required], // Will be updated by updateBookingLocation 
         rdd: ['', Validators.required], // RDD (User Enterable, Can't be earlier than EDD)
         riskCoverId: ['', Validators.required], // Risk Cover (Carrier or Customer)
@@ -2810,7 +2810,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
           });
         }
       }, (error: any) => {
-        console.log(error);
+
       });
   }
 
@@ -3937,7 +3937,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     payload.totalPackages = this.getTotalGoodsQuantity();
     payload.totalDistance = this.getTotalDistance();
 
-    if(!payload.bookingJobs.length){
+    if (!payload.bookingJobs.length) {
       this.utilityService.showError('Please add at least one job.');
       return;
     }
@@ -4554,9 +4554,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   }
 
 
-  resetLegMaster(data:any) {
-    data.forEach((service:any) => {
-      service.SubService?.forEach((subService:any) => {
+  resetLegMaster(data: any) {
+    data.forEach((service: any) => {
+      service.SubService?.forEach((subService: any) => {
         if (subService.legMaster?.length) {
           subService.legMaster = [];
         }
@@ -4569,12 +4569,12 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     const network = this.transportServiceNetwork?.network;
     const jobs: any[] = this.transportServiceNetwork?.subServiceType?.JobMaster || [];
 
-    if(!dontRebuild){
+    if (!dontRebuild) {
       this.resetLegMaster(this.serviceJobsData);
-      if(this.bookingJobs && Array.isArray(this.bookingJobs) && this.bookingJobs.length){
+      if (this.bookingJobs && Array.isArray(this.bookingJobs) && this.bookingJobs.length) {
         this.bookingJobs.splice(0, this.bookingJobs.length, ...this.bookingJobs.filter(x => x?.jobType !== 'TRANSPORT'));
       }
-    }    
+    }
 
     if (!this.transportServiceNetwork?.id || !network?.length) return;
 
@@ -4747,9 +4747,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         });
 
       selectedJobs?.forEach((job: any, jobIdx: number) => {
-        const legBehavior= job.legBehavior;
-        const jobType= job.jobType;
-        if(!(jobType==='TRANSPORT' && !legBehavior)){
+        const legBehavior = job.legBehavior;
+        const jobType = job.jobType;
+        if (!(jobType === 'TRANSPORT' && !legBehavior)) {
           rows.push({
             id: rowId++,
             serviceName,
@@ -4860,7 +4860,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.operationService.getServiceNetwork(payload).subscribe((response: any) => {
       if (response && response?.data?.data?.length > 0) {
         this.transportServiceNetwork = response?.data?.data[0] || {};
-        if(!this.transportServiceNetwork.network || this.transportServiceNetwork.network.length == 0){
+        if (!this.transportServiceNetwork.network || this.transportServiceNetwork.network.length == 0) {
           this.utilityService.showWarn('No network leg found for the selected service and sub-service.');
         }
         this.prepareAllServicesSelection(dontRefresh);
@@ -5075,7 +5075,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       .subscribe((response: any) => {
         this.processCharges(response?.data || []);
       }, (error: any) => {
-        console.log(error);
+
       });
   }
 

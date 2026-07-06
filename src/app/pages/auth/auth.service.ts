@@ -83,7 +83,7 @@ export class AuthService {
     if (userData?.profile) {
       this.commonFunctionService.updateProfileImage(userData.profile);
     }
-    console.log('userData:', userData);
+
     setTimeout(() => {
       this.layoutService.layoutConfig.update((config) =>
         this.getUpdatedThemeConfig(config, userData)
@@ -260,6 +260,14 @@ export class AuthService {
     return this.apiClient.post(`${LOGIN_ENDPOINTS['GET_USER_PROFILE_DETAILS']}/${id}`, payload || {});
   }
 
+  getClientByClientId(clientId: number | string) {
+    return this.apiClient.post('client/search-client', {
+      page: 1,
+      limit: 1,
+      filters: { clientId: Number(clientId) }
+    });
+  }
+
   changeLanguage(language: any) {
     return this.apiClient.post(`${LOGIN_ENDPOINTS['CHANGE_LANGUAGE']}`, language);
   }
@@ -317,10 +325,10 @@ export class AuthService {
    * @returns Observable of the raw API login response
    */
   loginWithCredentials(payload: {
-    userId:   string;
+    userId: string;
     password: string;
-    iv:       string;
-    detail:   boolean;
+    iv: string;
+    detail: boolean;
   }): Observable<any> {
     return this.apiClient.post(LOGIN_ENDPOINTS['LOGIN'], payload);
   }

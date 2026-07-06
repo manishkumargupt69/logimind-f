@@ -23,6 +23,11 @@ export const FLEET_OPERATIONS_ROUTES: Routes = [
     pathMatch: 'full'
   },
   {
+    path: 'trip-expenses',
+    data: { breadcrumb: 'Trip Expenses' },
+    loadComponent: () => import('./trip-expenses/trip-expenses.component').then(c => c.TripExpensesComponent)
+  },
+  {
     path: 'material-against-jobsheet',
     loadChildren: () => import('./material-against-jobsheet/material-against-jobsheet.routes').then(r => r.MATERIAL_AGAINST_JOBSHEET_ROUTES)
   }

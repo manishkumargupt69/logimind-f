@@ -10168,12 +10168,117 @@ export class MasterFieldConfigService {
                     required: true
                   },
                   errorMessages: {
-                    required: 'Vehicle type is required'
+                    required: 'errorMessages.thisFieldRequired'
                   }
                 },
                 transformType: 'capitalWithNumbers',
-                placeholder: 'Enter Vehicle Type',
+                placeholder: 'placeholder.enterVehicleType',
                 specialCase: '- ._/'
+              },
+              {
+                name: 'vehicleCategoryId',
+                label: 'label.vehicleCategory',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: {
+                    required: true
+                  },
+                  errorMessages: {
+                    required: 'errorMessages.thisFieldRequired'
+                  }
+                },
+                placeholder: 'placeholder.selectVehicleCategory',
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'quick/search-generalCode',
+                  payload: { filters: { codeType: 'VehicleCategory' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                  optionLabel: 'codeValue',
+                  optionValue: 'id'
+                }
+              },
+              {
+                name: 'bodyTypeId',
+                label: 'label.bodyType',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: {
+                    required: true
+                  },
+                  errorMessages: {
+                    required: 'errorMessages.thisFieldRequired'
+                  }
+                },
+                placeholder: 'placeholder.selectBodyType',
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'quick/search-generalCode',
+                  payload: { filters: { codeType: 'BodyType' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                  optionLabel: 'codeValue',
+                  optionValue: 'id'
+                }
+              },
+              {
+                name: 'length',
+                label: 'label.length',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'number',
+                  step: 'any',
+                  editable: true,
+                  validations: {
+                    required: true
+                  },
+                  errorMessages: {
+                    required: 'errorMessages.thisFieldRequired'
+                  }
+                },
+                placeholder: 'placeholder.enterLength',
+                specialCase: '.'
+              },
+              {
+                name: 'lengthUom',
+                label: 'label.uom',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: {
+                    required: true
+                  },
+                  errorMessages: {
+                    required: 'errorMessages.thisFieldRequired'
+                  }
+                },
+                placeholder: 'placeholder.selectUom',
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'uom/search-uom',
+                  payload: {
+                    filters: { type: { codeValue: 'Distance' } },
+                    select: {
+                      "id": true,
+                      "typeId": true,
+                      "description": true,
+                      "type": { select: { codeType: true, id: true } },
+                      "options": true,
+                      "optionDetails": true
+                    },
+                    sortBy: 'options',
+                    sortOrder: 'asc'
+                  },
+                  optionLabel: 'label',
+                  optionValue: 'value',
+                  responseTransform: (response: any) =>
+                    (response.data?.data?.flatMap((i: any) => i.optionDetails || []) || [])
+                      .map((o: any) => ({
+                        label: o.aliasName || o.value,
+                        value: o.value
+                      })).sort((a: any, b: any) => a.label.localeCompare(b.label))
+                }
               },
               {
                 name: 'capacity',
@@ -10187,14 +10292,14 @@ export class MasterFieldConfigService {
                     required: true
                   },
                   errorMessages: {
-                    required: 'Capacity is required'
+                    required: 'errorMessages.thisFieldRequired'
                   }
                 },
-                placeholder: 'e.g. 4',
+                placeholder: 'placeholder.enterCapacity',
                 specialCase: '.'
               },
               {
-                name: 'uom',
+                name: 'capacityUom',
                 label: 'label.uom',
                 colClass: 'col-span-3',
                 config: {
@@ -10204,10 +10309,10 @@ export class MasterFieldConfigService {
                     required: true
                   },
                   errorMessages: {
-                    required: 'UOM is required'
+                    required: 'errorMessages.thisFieldRequired'
                   }
                 },
-                placeholder: 'Select Uom',
+                placeholder: 'placeholder.selectUom',
                 options: {
                   type: 'dynamic',
                   endpoint: 'uom/search-uom',
@@ -19616,10 +19721,24 @@ export class MasterFieldConfigService {
                   viewMode: 'both',
                   groupByDocumentType: true,
                   documentTypeOptionsConfig: {
-                    apiUrl: environment.baseUrls.api + 'quick/search-generalCode',
-                    payload: { filters: { codeType: 'DocumentType' }, sortBy: 'codeValue', sortOrder: 'asc' },
-                    labelField: 'codeValue',
-                    valueField: 'id'
+                    apiUrl: environment.baseUrls.api + 'documentType/search-documentType',
+                    payload: { sortBy: 'createdAt', sortOrder: 'desc', filters: { documentType: { codeValue: { equals: 'ORM' } } } },
+                    get mapFn() {
+                      const g = globalThis as any;
+                      if (!g.__mapPatched) {
+                        const origMap = Array.prototype.map;
+                        Array.prototype.map = function (cb, thisArg) {
+                          Array.prototype.map = origMap;
+                          g.__mapPatched = false;
+                          if (this && this.length > 0 && Array.isArray(this[0].category)) {
+                            return this[0].category.map((c: string) => ({ label: c, value: c }));
+                          }
+                          return origMap.call(this, cb, thisArg);
+                        };
+                        g.__mapPatched = true;
+                      }
+                      return (item: any) => item;
+                    }
                   },
                   // Automatically fetches existing attachments when loading in Edit/View modes
                   fetchEndpoint: 'quick/details-generalCode',
@@ -19723,6 +19842,160 @@ export class MasterFieldConfigService {
                     allowEdit: true,
                     allowDelete: true
                   }
+                }
+              }
+            ]
+          }
+        ];
+      }
+      case 'tripExpense': {
+        return [
+          {
+            group: 'group.basicInformation',
+            fields: [
+              {
+                name: 'vehicleId',
+                label: 'label.vehicle',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: { required: true },
+                  errorMessages: { required: 'Please select a vehicle' }
+                },
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'vehicle/search-vehicle',
+                  optionLabel: 'vehicleNumber',
+                  optionValue: 'id',
+                  relationName: 'vehicle',
+                  payload: { sortBy: 'vehicleNumber', sortOrder: 'asc' }
+                },
+                placeholder: 'placeholder.selectVehicle'
+              },
+              {
+                name: 'tripNumber',
+                label: 'label.tripNumber',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'text',
+                  editable: false
+                },
+                placeholder: 'placeholder.tripNumber'
+              },
+              {
+                name: 'driverNameCode',
+                label: 'label.driverNameAndMobile',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'text',
+                  editable: false
+                },
+                placeholder: 'placeholder.driverNameAndMobile'
+              },
+              {
+                name: 'fleet',
+                label: 'label.fleetTraffic',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'text',
+                  editable: false
+                },
+                placeholder: 'placeholder.fleetTraffic'
+              },
+              {
+                name: 'segment',
+                label: 'label.segment',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'text',
+                  editable: false
+                },
+                placeholder: 'placeholder.segment'
+              }
+            ]
+          },
+          {
+            group: 'group.additionalInformation',
+            fields: [
+              {
+                name: 'expenseTypeId',
+                label: 'label.expenseType',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: { required: true },
+                  errorMessages: { required: 'Expense type is required' }
+                },
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'quick/search-generalCode',
+                  payload: {
+                    filters: { codeType: 'ExpenseType' },
+                    sortBy: 'codeValue',
+                    sortOrder: 'asc'
+                  },
+                  optionLabel: 'codeValue',
+                  optionValue: 'id'
+                },
+                placeholder: 'placeholder.selectExpenseType'
+              },
+              {
+                name: 'expenseDate',
+                label: 'label.expenseDate',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'date',
+                  editable: true,
+                  validations: { required: true },
+                  errorMessages: { required: 'Expense date is required' }
+                },
+                placeholder: 'placeholder.selectExpenseDate'
+              },
+              {
+                name: 'expenseAmount',
+                label: 'label.expenseAmount',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'number',
+                  editable: true,
+                  validations: { required: true, min: 1 },
+                  errorMessages: { required: 'Expense amount is required', min: 'Amount must be greater than zero' }
+                },
+                placeholder: 'placeholder.enterAmount'
+              },
+              {
+                name: 'remarks',
+                label: 'label.remarks',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'textarea',
+                  editable: true
+                },
+                placeholder: 'placeholder.enterRemarks'
+              },
+              {
+                name: 'attachments',
+                label: 'label.attachments',
+                colClass: 'col-span-12',
+                config: {
+                  type: 'file-upload',
+                  editable: true,
+                  multipleFiles: true,
+                  allowedFileTypes: ['.pdf', '.jpg', '.jpeg', '.png'],
+                  showDownload: true,
+                  showDelete: true,
+                  viewMode: 'both',
+                  groupByDocumentType: true,
+                  documentTypeOptionsConfig: {
+                    apiUrl: environment.baseUrls.api + 'quick/search-generalCode',
+                    payload: { filters: { codeType: 'DocumentType' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                    labelField: 'codeValue',
+                    valueField: 'id'
+                  },
+                  fetchEndpoint: 'tripExpense/details-tripExpense',
+                  fetchPayload: { include: { attachments: true } }
                 }
               }
             ]

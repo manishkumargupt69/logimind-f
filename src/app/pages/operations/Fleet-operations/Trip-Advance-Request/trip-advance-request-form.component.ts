@@ -15,6 +15,7 @@ import { FleetOperationsService } from '../fleet-operations.service';
 import { TripAdvanceRequestService } from './trip-advance-request.service';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { TranslationService } from '@/core/i18n/translation.service';
+import { FileUploadComponent, FileUploadConfig } from '@/shared/components/file-upload';
 
 const RETURN_ROUTE = '/operations/fleet-operations/trip-advance-request';
 
@@ -32,7 +33,8 @@ const RETURN_ROUTE = '/operations/fleet-operations/trip-advance-request';
     CheckboxModule,
     TextareaModule,
     DropdownModule,
-    DialogModule
+    DialogModule,
+    FileUploadComponent
   ],
   templateUrl: './trip-advance-request-form.component.html',
 })
@@ -55,12 +57,24 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
   advanceTypes: any[] = [];
   hsdSources: any[] = [];
 
+  uploadedFiles: any[] = [];
+  displayDocumentArray: any[] = [];
+
+  fileUploadConfig: FileUploadConfig = {
+    maxFileSize: 10,
+    allowedFileTypes: ['.pdf', '.doc', '.docx', '.jpg', '.jpeg', '.png', '.xlsx', '.xls'],
+    multipleFiles: true,
+    showPreview: true,
+    showDownload: true,
+    showDelete: true,
+    viewMode: 'both',
+    groupByDocumentType: true
+  };
 
   editId: string | null = null;
   isEditMode = false;
   isViewMode = false;
   selectedVehicleOption: any = null;
-
 
   showNoTripDialog = false;
 
@@ -107,7 +121,7 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.initForm();
     const state = window.history.state;
-    console.log('Navigation State:', state);
+
     if (state?.row?.id) {
       this.editId = state.row.id;
       this.isViewMode = state.viewMode === true;
@@ -137,7 +151,8 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
         advanceType: { include: { advanceType: true, subAdvTypes: true } },
         advancePurpose: true,
         hsdSource: true,
-        fuelVendor: true
+        fuelVendor: true,
+        trip: { include: { tripSheet: true } }
       }
     };
     this.tripAdvanceRequestService.detailTripAdvance(id, payload)
@@ -155,6 +170,10 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
   patchForm(data: any): void {
     // 1. Prepare selected option data for dropdowns first
     this.selectedVehicleOption = data.vehicle ? { ...data.vehicle } : null;
+
+    if (data.trip) {
+      this.tripDetails = data.trip;
+    }
 
     if (data.advanceTypeId) {
       this.selectedAdvanceTypeOption = {
@@ -191,6 +210,15 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
       isPriority: data.priority || false
     }, { emitEvent: false });
 
+    // Map attachments/documents
+    if (data.attachments && Array.isArray(data.attachments)) {
+      this.displayDocumentArray = data.attachments;
+    } else if (data.documents && Array.isArray(data.documents)) {
+      this.displayDocumentArray = data.documents;
+    } else {
+      this.displayDocumentArray = [];
+    }
+
     // 3. Trigger dependent logic handlers now that all data is in place
     if (data.advanceTypeId) {
       this.onAdvanceRequestChange(data.advanceTypeId);
@@ -214,7 +242,7 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
     }
 
     const fetchTrip = (filters: any = {}) => {
-      this.fleetOperationsService.getTripDetailsByVehicle(vehicleId, filters)
+      this.fleetOperationsService.getTripDetailsByVehicle(vehicleId, filters, { tripSheet: true })
         .pipe(takeUntil(this.destroy$))
         .subscribe({
           next: (res: any) => {
@@ -366,7 +394,17 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
     this.selectedAdvanceTypeOption = null;
     this.selectedHsdSourceOption = null;
     this.selectedVendorOption = null;
+    this.uploadedFiles = [];
+    this.displayDocumentArray = [];
   }
+
+  onFilesChange(files: any[]) {
+    const newFiles = files.filter(f => f && f.originalFile);
+    if (newFiles && newFiles.length) { this.uploadedFiles = newFiles; }
+  }
+  onFilePreview(file: any) { }
+  onFileDownload(file: any) { }
+  onFileDelete(fileId: string) { }
 
   onSubmit(isSubmitAction: boolean = false): void {
     if (this.tripAdvanceForm.invalid || !this.tripDetails) {
@@ -404,9 +442,19 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
       payload.submit = true;
     }
 
+    const formData = new FormData();
+    formData.append('data', JSON.stringify(payload));
+    this.uploadedFiles.length && (this.uploadedFiles || []).forEach((item) => {
+      const uniqueId = item.id;
+      const meta = { ...item, uniqueId };
+      const fileName = item.originalFile instanceof File ? item.originalFile.name : 'unnamed_blob';
+      formData.append('files', item.originalFile, `${uniqueId}_${fileName}`);
+      formData.append('filesMeta', JSON.stringify(meta));
+    });
+
     const request$ = this.isEditMode && this.editId
-      ? this.tripAdvanceRequestService.updateTripAdvanceRequest(this.editId, payload)
-      : this.tripAdvanceRequestService.addTripAdvanceRequest(payload);
+      ? this.tripAdvanceRequestService.updateTripAdvanceRequest(this.editId, formData)
+      : this.tripAdvanceRequestService.addTripAdvanceRequest(formData);
 
     request$.pipe(takeUntil(this.destroy$)).subscribe({
       next: (res: any) => {

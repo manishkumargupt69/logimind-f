@@ -105,6 +105,7 @@ export class FormConfigFormComponent implements OnInit, OnDestroy {
     subModuleId: FormControl<string>;
     componentId: FormControl<string>;
     inspectionDate: FormControl<boolean>;
+    showQuestionNumbers: FormControl<boolean>;
     sections: FormArray<SectionFormGroup>;
   }>;
 
@@ -387,7 +388,8 @@ export class FormConfigFormComponent implements OnInit, OnDestroy {
       moduleId: '',
       subModuleId: '',
       componentId: '',
-      inspectionDate: true
+      inspectionDate: true,
+      showQuestionNumbers: true
     });
     this.selectedModuleId = null;
     this.selectedSubModuleId = null;
@@ -457,6 +459,7 @@ export class FormConfigFormComponent implements OnInit, OnDestroy {
       subModuleId: this.fb.nonNullable.control('', Validators.required),
       componentId: this.fb.nonNullable.control('', Validators.required),
       inspectionDate: this.fb.nonNullable.control(true),
+      showQuestionNumbers: this.fb.nonNullable.control(true),
       sections: this.fb.array<SectionFormGroup>([])
     });
 
@@ -490,7 +493,8 @@ export class FormConfigFormComponent implements OnInit, OnDestroy {
       moduleId,
       subModuleId,
       componentId,
-      inspectionDate: !!config.inspectionDate
+      inspectionDate: !!config.inspectionDate,
+      showQuestionNumbers: config.showQuestionNumbers !== false
     }, { emitEvent: false });
 
     this.selectedModuleId = moduleId || null;
@@ -551,6 +555,7 @@ export class FormConfigFormComponent implements OnInit, OnDestroy {
       subModuleId: raw.subModuleId,
       componentId: raw.componentId,
       inspectionDate: raw.inspectionDate,
+      showQuestionNumbers: raw.showQuestionNumbers,
       sections: raw.sections.map((section) => ({
         id: section.id,
         title: section.title,

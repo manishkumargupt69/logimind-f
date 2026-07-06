@@ -57,12 +57,25 @@
         <!-- Canvas for Flower Shower -->
         <canvas #headerFlowerCanvas class="absolute inset-0 w-full h-full pointer-events-none z-0"></canvas>
 
-        <h1 class="relative z-10 text-2xl md:text-3xl font-bold tracking-tight mb-1 !text-white">
-          {{ questionnaire() ? questionnaire()?.heading : t('label.questionnaire', 'Questionnaire') }}
+        <h1 class="relative z-10 text-2xl md:text-3xl font-bold tracking-tight mb-1 !text-white flex flex-wrap justify-center items-baseline gap-x-2">
+          <span>{{ activeHeading() }}</span>
+          <span *ngIf="currentLang() === 'both' && questionnaire()?.headingHi" class="opacity-80 italic font-normal text-lg md:text-xl">({{ questionnaire()?.headingHi }})</span>
         </h1>
-        <p class="relative z-10 !text-white opacity-90 text-sm md:text-base mb-0">
-          {{ questionnaire() ? questionnaire()?.title : t('label.pleaseFillForm', 'Please provide your responses below.') }}
+        <p class="relative z-10 !text-white opacity-90 text-sm md:text-base mb-0 flex flex-wrap justify-center items-baseline gap-x-2">
+          <span>{{ activeTitle() }}</span>
+          <span *ngIf="currentLang() === 'both' && questionnaire()?.titleHi" class="opacity-70 italic">({{ questionnaire()?.titleHi }})</span>
         </p>
+
+        <!-- Language Toggle -->
+        <button
+          *ngIf="hasHindi()"
+          type="button"
+          (click)="toggleLang()"
+          [title]="langToggleTooltip()"
+          class="absolute top-2 right-2 z-10 flex items-center gap-1.5 border border-white/60 text-white text-xs font-bold px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 transition-colors cursor-pointer">
+          <i class="pi pi-language text-xs"></i>
+          <span>{{ langToggleLabel() }}</span>
+        </button>
 
         <!-- Inline Basic Information centered and compact -->
         <div *ngIf="hasBasicInfo" class="relative z-10 flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-white text-xs md:text-sm w-full mt-2">
@@ -97,8 +110,15 @@
       <div class="p-3 sm:p-5 md:p-6 md:pb-5 flex flex-col gap-5 bg-white relative">
 
         <!-- Renderer Component -->
-        <app-dynamic-form-renderer class="w-full block px-2 sm:px-4 md:px-10" [config]="questionnaire()!" [initialAnswers]="initialAnswers()" [readOnly]="isReadOnly()" [submitting]="isSubmitting()"
-          (formSubmitted)="onSubmitResponse($event)" (cancelled)="onCancel()"></app-dynamic-form-renderer>
+        <app-dynamic-form-renderer class="w-full block px-2 sm:px-4 md:px-10"
+          [config]="questionnaire()!"
+          [initialAnswers]="initialAnswers()"
+          [readOnly]="isReadOnly()"
+          [submitting]="isSubmitting()"
+          [lang]="currentLang()"
+          [sectionsHi]="questionnaire()?.sectionsHi"
+          (formSubmitted)="onSubmitResponse($event)"
+          (cancelled)="onCancel()"></app-dynamic-form-renderer>
 
       </div>
     </div>

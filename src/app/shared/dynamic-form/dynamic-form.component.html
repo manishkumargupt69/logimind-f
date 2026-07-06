@@ -1,5 +1,6 @@
 <form *ngIf="form" [formGroup]="form" (ngSubmit)="onSubmit()">
   <div class="card w-full mt-1.5 p-8">
+
     <ng-container *ngIf="fields && fields.length > 0 && fields[0].group; else flatFields">
       <ng-container *ngFor="let group of fields; let last = last">
         <div class="bg-white rounded-lg border border-gray-200 shadow-sm p-1 mb-0.1rem">
@@ -78,6 +79,7 @@
           <ng-container *ngSwitchCase="'file-upload'" [ngTemplateOutlet]="fileUploadField"
             [ngTemplateOutletContext]="{ $implicit: field }">
           </ng-container>
+
         </ng-container>
 
         <div *ngIf="field.config?.type !== 'mobile' && form.get(field.name)?.invalid && form.get(field.name)?.touched"
@@ -94,6 +96,8 @@
         [disabled]="viewOnly || field.config?.editable === false" (filesChange)="onFilesChange(field.name, $event)">
       </app-file-upload>
     </ng-template>
+
+
 
     <ng-template #textField let-field>
       <input pInputText [id]="field.name" [formControlName]="field.name"
@@ -148,8 +152,7 @@
           [showClear]="field.config?.editable === true" [disabled]="viewOnly || field.config?.editable === false"
           [readonly]="viewOnly || field.config?.editable === false"
           [loading]="field?.options?.type === 'dependent' && getFieldOptions(field?.name).length === 0"
-          panelStyleClass="df-select-panel"
-          [ngClass]="getResponsiveColClass(field) + ' w-full'">
+          panelStyleClass="df-select-panel" [ngClass]="getResponsiveColClass(field) + ' w-full'">
         </p-dropdown>
       </ng-container>
       <ng-template #selectViewOnly>
@@ -168,8 +171,7 @@
           [placeholder]="translateFieldPlaceholder(field)" [display]="'chip'" [filter]="true"
           (onFilter)="onDropdownTypeahead($event, field)" [showToggleAll]="true" [appendTo]="'body'"
           [disabled]="viewOnly || field.config?.editable === false"
-          [readonly]="viewOnly || field.config?.editable === false"
-          panelStyleClass="df-select-panel"
+          [readonly]="viewOnly || field.config?.editable === false" panelStyleClass="df-select-panel"
           [ngClass]="getResponsiveColClass(field) + ' w-full '" />
       </ng-container>
       <ng-template #multiSelectViewOnly>
@@ -320,8 +322,7 @@
                           [placeholder]="translateColumnPlaceholder(column)" [filter]="true"
                           (onFilter)="onDropdownTypeahead($event, addTabularFieldName(column, field.name))"
                           [appendTo]="'body'" [disabled]="viewOnly || column.config?.editable === false"
-                          [readonly]="viewOnly || column.config?.editable === false"
-                          panelStyleClass="df-select-panel"
+                          [readonly]="viewOnly || column.config?.editable === false" panelStyleClass="df-select-panel"
                           [ngClass]="getResponsiveColClass(column)"></p-dropdown>
                       </ng-container>
 
@@ -334,8 +335,7 @@
                           [placeholder]="translateSelectColumnPlaceholder(column)" [display]="'chip'" [filter]="true"
                           (onFilter)="onDropdownTypeahead($event, addTabularFieldName(column, field.name))"
                           [showToggleAll]="true" [appendTo]="'body'" [disabled]="column.config?.editable === false"
-                          panelStyleClass="df-select-panel"
-                          [ngClass]="getResponsiveColClass(column)"></p-multiSelect>
+                          panelStyleClass="df-select-panel" [ngClass]="getResponsiveColClass(column)"></p-multiSelect>
                       </ng-container>
 
                       <!-- Checkbox input -->
@@ -579,8 +579,8 @@
 
   <div class="sticky-actions-right flex gap-2 justify-end">
     <button pButton *ngIf="!hideUpdateRfqButton && isAddMode" type="button" (click)="onSaveAndStay()"
-      [label]="translateKey('buttons.save', 'Save')"
-      [disabled]="!isFormValidForSave()" icon="pi pi-check" class="p-button"></button>
+      [label]="translateKey('buttons.save', 'Save')" [disabled]="!isFormValidForSave()" icon="pi pi-check"
+      class="p-button"></button>
 
     <button pButton *ngIf="!hideUpdateRfqButton" type="button" (click)="onSubmit()"
       [label]="isAddMode ? translateKey('buttons.saveAndExit', 'Save And Exit') : translateKey('buttons.update', 'Update')"
