@@ -57,42 +57,34 @@
 
       <!-- Welcome Screen -->
       <div *ngIf="!hasMessages" class="cb-welcome">
-        <p class="cb-welcome-lead">What can I help you with today?</p>
+        <div class="cb-welcome-greeting">
+          <span class="cb-greeting-salutation">{{ greeting }}<span *ngIf="userName">, {{ userName }}</span>!</span>
+          <span class="cb-greeting-sub">What can I help you with today?</span>
+        </div>
         <div class="cb-suggestions">
           <button class="cb-suggestion-chip" (click)="userInput = 'Summarize the key features of this LogiNetra system'; sendMessage()">
             <span class="cb-chip-icon"><i class="pi pi-file-check"></i></span>
-            <span class="cb-chip-body">
-              <span class="cb-chip-title">LogiNetra Features</span>
-              <span class="cb-chip-desc">System overview &amp; capabilities</span>
-            </span>
+            <span class="cb-chip-title">LogiNetra Features</span>
           </button>
           <button class="cb-suggestion-chip" (click)="userInput = 'How do I create a new booking in the system?'; sendMessage()">
             <span class="cb-chip-icon"><i class="pi pi-map-marker"></i></span>
-            <span class="cb-chip-body">
-              <span class="cb-chip-title">Create Booking</span>
-              <span class="cb-chip-desc">Step-by-step guidance</span>
-            </span>
+            <span class="cb-chip-title">Create Booking</span>
           </button>
           <button class="cb-suggestion-chip" (click)="userInput = 'Explain the trip planning workflow'; sendMessage()">
             <span class="cb-chip-icon"><i class="pi pi-directions"></i></span>
-            <span class="cb-chip-body">
-              <span class="cb-chip-title">Trip Planning</span>
-              <span class="cb-chip-desc">Workflow explanation</span>
-            </span>
+            <span class="cb-chip-title">Trip Planning</span>
           </button>
           <button class="cb-suggestion-chip" (click)="userInput = 'What are the key reports available?'; sendMessage()">
             <span class="cb-chip-icon"><i class="pi pi-chart-bar"></i></span>
-            <span class="cb-chip-body">
-              <span class="cb-chip-title">Available Reports</span>
-              <span class="cb-chip-desc">Reports &amp; dashboards</span>
-            </span>
+            <span class="cb-chip-title">Available Reports</span>
+          </button>
+          <button class="cb-suggestion-chip" (click)="userInput = 'Give me a fleet maintenance overview with vehicle status table, upcoming maintenance schedule, and service alerts.'; sendMessage()">
+            <span class="cb-chip-icon"><i class="pi pi-car"></i></span>
+            <span class="cb-chip-title">Fleet Maintenance</span>
           </button>
           <button class="cb-suggestion-chip cb-suggestion-chip-featured" (click)="triggerSupportTicketReport()">
             <span class="cb-chip-icon"><i class="pi pi-ticket"></i></span>
-            <span class="cb-chip-body">
-              <span class="cb-chip-title">Support Ticket Report</span>
-              <span class="cb-chip-desc">Status, priority &amp; trend analysis</span>
-            </span>
+            <span class="cb-chip-title">Ticket Report</span>
           </button>
         </div>
       </div>
@@ -235,10 +227,9 @@
           (input)="onTextareaInput($event)"
           [disabled]="isLoading"
           rows="1"
-          placeholder="Ask me anything... (Shift+Enter for new line)">
+          placeholder="Ask anything… (Shift+Enter for new line)">
         </textarea>
         <div class="cb-input-actions">
-          <span class="cb-input-hint">Shift+Enter for new line</span>
           <button
             class="cb-send-btn"
             [class.cb-send-btn-active]="userInput.trim() && !isLoading"

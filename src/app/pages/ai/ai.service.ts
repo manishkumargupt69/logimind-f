@@ -3,6 +3,7 @@ import { HttpClient, HttpHeaders, HttpResponse } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
 import { Observable } from 'rxjs';
 import { API_MODULE_ENDPOINTS, CLIENT_API_ASSIGNMENT_ENDPOINTS, UTILITIES_ENDPOINTS, CLIENT_API_CONFIG_ENDPOINTS, CLIENT_ENDPOINTS, API_LOG_EXECUTION_ENDPOINTS, CLIENT_API_SCHEDULE_ENDPOINTS, CHATBOT_ADMIN_ENDPOINTS } from '@/apiEndPoint';
+import { INTERCEPTOR_HEADERS } from 'src/auth-interceptor';
 
 @Injectable({
   providedIn: 'root'
@@ -94,7 +95,11 @@ export class AiService {
    */
   chatWithAI(messages: Array<{ role: string; content: string }>): Observable<any> {
     const query = [...messages].reverse().find((m) => m.role === 'user')?.content ?? '';
-    return this.http.post<any>(`${environment.baseUrls.api}${CHATBOT_ADMIN_ENDPOINTS.AI_CHAT}`, { query });
+    return this.http.post<any>(
+      `${environment.baseUrls.api}${CHATBOT_ADMIN_ENDPOINTS.AI_CHAT}`,
+      { query },
+      { headers: { [INTERCEPTOR_HEADERS.NO_LOADER]: '1' } }
+    );
   }
 
   /**
@@ -110,7 +115,11 @@ export class AiService {
       let timeoutId: ReturnType<typeof setTimeout> | null = null;
 
       const subscription = this.http
-        .post<any>(`${environment.baseUrls.api}${CHATBOT_ADMIN_ENDPOINTS.AI_CHAT}`, { query })
+        .post<any>(
+          `${environment.baseUrls.api}${CHATBOT_ADMIN_ENDPOINTS.AI_CHAT}`,
+          { query },
+          { headers: { [INTERCEPTOR_HEADERS.NO_LOADER]: '1' } }
+        )
         .subscribe({
           next: (response) => {
             // Resolve content from common backend response shapes
