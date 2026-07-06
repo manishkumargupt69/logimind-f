@@ -1020,7 +1020,8 @@ export const STATUS_MANAGEMENT_ENDPOINTS = {
     GET_DETAIL: `statusHandler/details-status-handler`
 }
 export const CHATBOT_ADMIN_ENDPOINTS = {
-    FAQS: `chatbot/admin/faqs`
+    FAQS: `chatbot/admin/faqs`,
+    AI_CHAT: `chatBot/ai-chat`
 }
 export const DOCTYPE_STATUS_ENDPOINTS = {
     ADD: `docTypeStatusLink/add-docTypeStatusLink`,

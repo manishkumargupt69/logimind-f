@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders, HttpResponse } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
 import { Observable } from 'rxjs';
-import { API_MODULE_ENDPOINTS, CLIENT_API_ASSIGNMENT_ENDPOINTS, UTILITIES_ENDPOINTS, CLIENT_API_CONFIG_ENDPOINTS, CLIENT_ENDPOINTS, API_LOG_EXECUTION_ENDPOINTS, CLIENT_API_SCHEDULE_ENDPOINTS } from '@/apiEndPoint';
+import { API_MODULE_ENDPOINTS, CLIENT_API_ASSIGNMENT_ENDPOINTS, UTILITIES_ENDPOINTS, CLIENT_API_CONFIG_ENDPOINTS, CLIENT_ENDPOINTS, API_LOG_EXECUTION_ENDPOINTS, CLIENT_API_SCHEDULE_ENDPOINTS, CHATBOT_ADMIN_ENDPOINTS } from '@/apiEndPoint';
 
 @Injectable({
   providedIn: 'root'
@@ -89,15 +89,73 @@ export class AiService {
   }
 
   /**
-   * Chat with AI using Pollinations free API (no key required).
-   * TODO: Replace with real AI backend endpoint when available.
+   * Chat with AI using the real backend endpoint.
+   * POST /api/chatBot/ai-chat  body: { query: string }
    */
   chatWithAI(messages: Array<{ role: string; content: string }>): Observable<any> {
-    // Pollinations OpenAI-compatible free endpoint — no API key required
-    return this.http.post<any>('https://text.pollinations.ai/openai', {
-      model: 'openai',
-      messages,
-      stream: false
+    const query = [...messages].reverse().find((m) => m.role === 'user')?.content ?? '';
+    return this.http.post<any>(`${environment.baseUrls.api}${CHATBOT_ADMIN_ENDPOINTS.AI_CHAT}`, { query });
+  }
+
+  /**
+   * Chat with AI using the real backend endpoint.
+   * Emits the response word-by-word (typewriter effect) for a live streaming feel.
+   * POST /api/chatBot/ai-chat  body: { query: string }
+   */
+  chatWithAIStream(messages: Array<{ role: string; content: string }>): Observable<string> {
+    const query = [...messages].reverse().find((m) => m.role === 'user')?.content ?? '';
+
+    return new Observable<string>((observer) => {
+      let cancelled = false;
+      let timeoutId: ReturnType<typeof setTimeout> | null = null;
+
+      const subscription = this.http
+        .post<any>(`${environment.baseUrls.api}${CHATBOT_ADMIN_ENDPOINTS.AI_CHAT}`, { query })
+        .subscribe({
+          next: (response) => {
+            // Resolve content from common backend response shapes
+            const content: string =
+              response?.data?.response ??
+              response?.data?.answer ??
+              response?.data?.message ??
+              response?.data?.content ??
+              response?.response ??
+              response?.answer ??
+              response?.message ??
+              response?.content ??
+              (typeof response?.data === 'string' ? response.data : '') ??
+              '';
+
+            if (!content) { observer.complete(); return; }
+
+            // Adaptive word-by-word typewriter effect
+            const tokens: string[] = content.match(/\S+\s*/g) ?? [content];
+            const delayMs =
+              content.length > 2000 ? 8 :
+              content.length > 800  ? 14 :
+              content.length > 300  ? 22 : 32;
+
+            let index = 0;
+            const tick = () => {
+              if (cancelled) return;
+              if (index < tokens.length) {
+                observer.next(tokens[index]);
+                index++;
+                timeoutId = setTimeout(tick, delayMs);
+              } else {
+                observer.complete();
+              }
+            };
+            tick();
+          },
+          error: (err) => observer.error(err)
+        });
+
+      return () => {
+        cancelled = true;
+        if (timeoutId) clearTimeout(timeoutId);
+        subscription.unsubscribe();
+      };
     });
   }
 }
