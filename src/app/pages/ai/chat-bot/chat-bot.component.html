@@ -89,6 +89,14 @@
         </div>
       </div>
 
+      <!-- Session loading state (server conversation selected, messages fetching) -->
+      <div *ngIf="activeConversation?.isLoadingMessages" class="cb-session-loading">
+        <div class="cb-typing-indicator">
+          <span></span><span></span><span></span>
+        </div>
+        <span class="cb-loading-text">Loading conversation...</span>
+      </div>
+
       <!-- Messages -->
       <div
         *ngFor="let msg of activeMessages; trackBy: trackByMsg"
@@ -315,7 +323,11 @@
               </div>
               <div class="cb-history-item-content">
                 <span class="cb-history-item-title">{{ conv.title }}</span>
-                <span class="cb-history-item-meta">{{ formatRelativeDate(conv.updatedAt) }} · {{ conv.messages.length }} msg</span>
+              <span class="cb-history-item-meta">
+                {{ formatRelativeDate(conv.updatedAt) }}
+                <ng-container *ngIf="!conv.isFromServer"> · {{ conv.messages.length }} msg</ng-container>
+                <span *ngIf="conv.isFromServer && !conv.isMessagesLoaded" class="cb-item-server-badge">cloud</span>
+              </span>
               </div>
               <button
                 class="cb-history-item-delete"
