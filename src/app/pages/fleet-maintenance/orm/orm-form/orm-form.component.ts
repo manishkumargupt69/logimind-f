@@ -57,7 +57,8 @@ const DETAIL_PAYLOAD = {
     parts: {
       select: {
         qty: true,
-        oldPartsRequired: true,
+        lineNo: true,
+        oldPartsReturnRequired: true,
         itemSubGroup: { select: { nameCode: true, id: true } },
         itemGroup: { select: { nameCode: true, id: true } },
         item: { select: { nameCode: true, id: true } },
@@ -673,7 +674,7 @@ export class OrmFormComponent implements OnInit, OnChanges {
         const itemGroupId = p.itemGroup?.id || p.itemGroupId || null;
         const itemSubGroupId = p.itemSubGroup?.id || p.itemSubGroupId || null;
         const itemId = p.item?.id || p.itemId || null;
-        partsArray.push(this.buildPartRow(itemGroupId, itemSubGroupId, itemId, p.qty, !!p.oldPartsRequired));
+        partsArray.push(this.buildPartRow(itemGroupId, itemSubGroupId, itemId, p.qty, !!p.oldPartsReturnRequired));
         this.partRowPayloads.push({
           itemSubGroupPayload: this.buildItemSubGroupPayload(itemGroupId),
           itemPayload: this.buildItemPayload(itemSubGroupId),
