@@ -76,12 +76,13 @@ export class FormConfigRenderComponent implements OnInit, OnChanges, OnDestroy {
   @Output() formSubmitted = new EventEmitter<InspectionFormSubmitEvent>();
 
   config: DynamicFormConfig | null = null;
-  currentLang: 'en' | 'hi' = 'en';
+  currentLang: 'en' | 'hi' | 'both' = 'both';
 
   // Pre-computed stable references — only rebuilt on config load or lang toggle,
   // never on every change-detection cycle (avoids *ngFor thrashing / infinite loops)
   computedSections: FormConfigSection[] = [];
   computedRenderedOptions: Array<Array<Array<{ value: string; label: string }>>> = [];
+  computedBilingualData: Array<{ titleHi: string; questions: Array<{ questionHi: string; optionsHi: string[] }> }> = [];
 
   get hasHindi(): boolean {
     return !!(this.config?.headingHi || this.config?.sectionsHi?.length);
@@ -103,14 +104,35 @@ export class FormConfigRenderComponent implements OnInit, OnChanges, OnDestroy {
     return this.currentLang === 'hi' ? 'प्र. सं.' : this.t('label.question', 'Q. No.');
   }
 
+  get langToggleLabel(): string {
+    if (this.currentLang === 'en') return 'हिंदी';
+    if (this.currentLang === 'hi') return 'Both';
+    return 'English';
+  }
+
+  get langToggleTooltip(): string {
+    if (this.currentLang === 'en') return 'हिंदी पर स्विच करें';
+    if (this.currentLang === 'hi') return this.t('tooltips.showBothLanguages', 'Show both languages');
+    return this.t('tooltips.switchToEnglish', 'Switch to English');
+  }
+
   getOptionsAt(si: number, qi: number): Array<{ value: string; label: string }> {
     return this.computedRenderedOptions[si]?.[qi] ?? [];
+  }
+
+  getBilingualQuestionHi(si: number, qi: number): string {
+    return this.computedBilingualData[si]?.questions[qi]?.questionHi || '';
+  }
+
+  getBilingualOptionLabelHi(si: number, qi: number, oi: number): string {
+    return this.computedBilingualData[si]?.questions[qi]?.optionsHi[oi] || '';
   }
 
   private recomputeActiveData(): void {
     if (!this.config) {
       this.computedSections = [];
       this.computedRenderedOptions = [];
+      this.computedBilingualData = [];
       return;
     }
 
@@ -150,10 +172,37 @@ export class FormConfigRenderComponent implements OnInit, OnChanges, OnDestroy {
         return enOptions.map(opt => ({ value: opt, label: opt }));
       })
     );
+
+    // Bilingual data (for 'both' mode)
+    if (this.currentLang === 'both') {
+      this.computedBilingualData = this.config.sections.map((sec, si) => {
+        const hiSec = this.config!.sectionsHi?.[si];
+        return {
+          titleHi: hiSec?.title || '',
+          questions: sec.questions.map((q, qi) => {
+            const hiQ = hiSec?.questions[qi];
+            const enOptions = q.options || [];
+            const hiRaw = hiQ?.options || [];
+            return {
+              questionHi: hiQ?.question || '',
+              optionsHi: enOptions.map((_, i) => {
+                const hiOpt = hiRaw[i];
+                if (!hiOpt) return '';
+                return typeof hiOpt === 'string' ? hiOpt : (hiOpt as { key: string; label: string }).label;
+              })
+            };
+          })
+        };
+      });
+    } else {
+      this.computedBilingualData = [];
+    }
   }
 
   toggleLang(): void {
-    this.currentLang = this.currentLang === 'en' ? 'hi' : 'en';
+    if (this.currentLang === 'en') this.currentLang = 'hi';
+    else if (this.currentLang === 'hi') this.currentLang = 'both';
+    else this.currentLang = 'en';
     this.recomputeActiveData();
   }
 
@@ -251,6 +300,7 @@ export class FormConfigRenderComponent implements OnInit, OnChanges, OnDestroy {
     // Clone the rendered form and strip button rows
     const clone = renderEl.cloneNode(true) as HTMLElement;
     clone.querySelector('.render-top-actions')?.remove();
+    clone.querySelector('.render-top-spacer')?.remove();
     clone.querySelector('.dynamic-form-sticky-actions')?.remove();
 
     // Append clone directly to body — same page, so every CSS variable,
@@ -269,6 +319,8 @@ export class FormConfigRenderComponent implements OnInit, OnChanges, OnDestroy {
         body > *:not(#tms-form-print-overlay) { display: none !important; }
         #tms-form-print-overlay { display: block; }
         #tms-form-print-overlay .render-shell { padding-bottom: 0 !important; }
+        #tms-form-print-overlay .render-top-bar { display: block; text-align: center; }
+        #tms-form-print-overlay .render-header-main { text-align: center; }
         #tms-form-print-overlay .card.render-section { break-inside: avoid; }
         @page { margin: 15mm; size: A4 portrait; }
       }
@@ -341,7 +393,7 @@ export class FormConfigRenderComponent implements OnInit, OnChanges, OnDestroy {
 
   private applyConfig(config: DynamicFormConfig): void {
     this.config = config;
-    this.currentLang = 'en';
+    this.currentLang = 'both';
     this.recomputeActiveData();
     this.buildResponseForm(config);
   }

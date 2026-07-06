@@ -24,8 +24,8 @@
 
             <div class="col-span-12 md:col-span-3">
                 <label class="block mb-2 font-medium text-gray-600">{{ t('label.supervisor', 'Supervisor') }}</label>
-                <input pInputText [value]="tripDetails?.fleetTraffic || '0'" [readonly]="true" class="w-full"
-                    style="background:#f1f5f9; color:#64748b;" />
+                <input pInputText [value]="tripDetails?.fleetSupervisorName || t('common.notAvailable', 'N/A')"
+                    [readonly]="true" class="w-full" style="background:#f1f5f9; color:#64748b;" />
             </div>
 
             <div class="col-span-12 md:col-span-3">
@@ -54,7 +54,7 @@
             <div class="col-span-12 md:col-span-3">
                 <label class="block mb-2 font-medium text-gray-600">{{ t('label.lastTrip', 'Last Trip') }}</label>
                 <input pInputText
-                    [value]="tripDetails?.tripSheet?.lastTrip || tripDetails?.tripSheet?.lastTripNumber || t('common.notAvailable', 'N/A')"
+                    [value]="tripDetails?.tripSheet?.lastTrip || tripDetails?.tripSheet?.lastTripNumber || tripDetails?.lastTrip || tripDetails?.lastTripNumber || t('common.notAvailable', 'N/A')"
                     [readonly]="true" class="w-full" style="background:#f1f5f9; color:#64748b;" />
             </div>
 
@@ -68,14 +68,14 @@
                 <label class="block mb-2 font-medium text-gray-600">{{ t('label.tripLoadFrom', 'Trip Load From')
                     }}</label>
                 <input pInputText
-                    [value]="tripDetails?.tripSheet?.fromLocation?.nameCode || tripDetails?.tripSheet?.fromLocation || tripDetails?.fromLocation?.nameCode || tripDetails?.fromLocation || t('common.notAvailable', 'N/A')"
+                    [value]="tripDetails?.tripLoadFrom || tripDetails?.tripSheet?.fromLocation?.nameCode || tripDetails?.tripSheet?.fromLocation?.codeValue || tripDetails?.tripSheet?.fromLocation || tripDetails?.fromLocation?.nameCode || tripDetails?.fromLocation?.codeValue || tripDetails?.fromLocation || t('common.notAvailable', 'N/A')"
                     [readonly]="true" class="w-full" style="background:#f1f5f9; color:#64748b;" />
             </div>
 
             <div class="col-span-12 md:col-span-3">
                 <label class="block mb-2 font-medium text-gray-600">{{ t('label.tripLoadTo', 'Trip Load To') }}</label>
                 <input pInputText
-                    [value]="tripDetails?.tripSheet?.toLocation?.nameCode || tripDetails?.tripSheet?.toLocation || tripDetails?.toLocation?.nameCode || tripDetails?.toLocation || t('common.notAvailable', 'N/A')"
+                    [value]="tripDetails?.tripLoadTo || tripDetails?.tripSheet?.toLocation?.nameCode || tripDetails?.tripSheet?.toLocation?.codeValue || tripDetails?.tripSheet?.toLocation || tripDetails?.toLocation?.nameCode || tripDetails?.toLocation?.codeValue || tripDetails?.toLocation || t('common.notAvailable', 'N/A')"
                     [readonly]="true" class="w-full" style="background:#f1f5f9; color:#64748b;" />
             </div>
 

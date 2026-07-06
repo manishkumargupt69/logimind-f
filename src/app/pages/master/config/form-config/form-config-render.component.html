@@ -6,17 +6,23 @@
         pButton
         type="button"
         icon="pi pi-language"
-        [label]="currentLang === 'en' ? 'हिंदी' : 'English'"
+        [label]="langToggleLabel"
         class="p-button-outlined p-button-sm font-bold"
-        [pTooltip]="currentLang === 'en' ? 'हिंदी पर स्विच करें' : t('tooltips.switchToEnglish', 'Switch to English')"
+        [pTooltip]="langToggleTooltip"
         tooltipPosition="bottom"
         (click)="toggleLang()">
       </button>
     </div>
 
     <div class="render-header-main render-header-middle">
-      <h2>{{ activeHeading }}</h2>
-      <p>{{ activeTitle }}</p>
+      <h2 [class.bilingual-text]="currentLang === 'both'">
+        <span>{{ activeHeading }}</span>
+        <span *ngIf="currentLang === 'both' && config.headingHi" class="bilingual-secondary">({{ config.headingHi }})</span>
+      </h2>
+      <p [class.bilingual-text]="currentLang === 'both'">
+        <span>{{ activeTitle }}</span>
+        <span *ngIf="currentLang === 'both' && config.titleHi" class="bilingual-secondary">({{ config.titleHi }})</span>
+      </p>
     </div>
 
     <div class="render-top-actions">
@@ -73,7 +79,9 @@
 
     <div *ngIf="config.inspectionDate" class="card render-section render-section-intro">
       <label class="form-label">
-        {{ activeInspectionDateLabel }} <span class="text-red-500">*</span>
+        {{ activeInspectionDateLabel }}
+        <span *ngIf="currentLang === 'both'" class="bilingual-secondary">(दिनांक)</span>
+        <span class="text-red-500">*</span>
       </label>
       <p-datePicker formControlName="inspectionDate" [showIcon]="!readOnlyMode" [showTime]="true" [readonlyInput]="readOnlyMode" [disabled]="readOnlyMode" hourFormat="12" [appendTo]="'body'" class="w-full"></p-datePicker>
     </div>
@@ -81,16 +89,25 @@
     <div *ngFor="let section of computedSections; let sectionIndex = index" class="card render-section">
       <div class="render-section-header">
         <div class="render-section-index">{{ sectionIndex + 1 }}</div>
-        <h3>{{ section.title }}</h3>
+        <h3 [class.bilingual-text]="currentLang === 'both'">
+          <span>{{ section.title }}</span>
+          <span *ngIf="currentLang === 'both' && computedBilingualData[sectionIndex]?.titleHi" class="bilingual-secondary">({{ computedBilingualData[sectionIndex].titleHi }})</span>
+        </h3>
       </div>
 
       <div *ngFor="let question of section.questions; let questionIndex = index" class="render-question">
-        <label class="form-label">
-          <ng-container *ngIf="config.showQuestionNumbers !== false">
-            {{ activeQuestionPrefix }} {{ questionIndex + 1 }}:
-          </ng-container>
-          {{ question.question }}
-          <span *ngIf="question.mandatory" class="text-red-500">*</span>
+        <label class="form-label" [class.bilingual-label]="currentLang === 'both'">
+          <span class="label-primary">
+            <ng-container *ngIf="config.showQuestionNumbers !== false">
+              {{ activeQuestionPrefix }} {{ questionIndex + 1 }}:
+            </ng-container>
+            {{ question.question }}
+            <span *ngIf="question.mandatory" class="text-red-500">*</span>
+          </span>
+          <span *ngIf="currentLang === 'both' && getBilingualQuestionHi(sectionIndex, questionIndex)"
+                class="label-secondary bilingual-secondary">
+            ({{ getBilingualQuestionHi(sectionIndex, questionIndex) }})
+          </span>
         </label>
 
         <input
@@ -110,18 +127,28 @@
         </textarea>
 
         <div *ngIf="question.fieldType === 'radio'" class="choice-list">
-          <div *ngFor="let opt of getOptionsAt(sectionIndex, questionIndex)" class="choice-row">
+          <div *ngFor="let opt of getOptionsAt(sectionIndex, questionIndex); let optIdx = index" class="choice-row">
             <p-radioButton [inputId]="controlName(question) + opt.value" [name]="controlName(question)"
               [value]="opt.value" [disabled]="readOnlyMode" [formControlName]="controlName(question)"></p-radioButton>
-            <label [for]="controlName(question) + opt.value">{{ opt.label }}</label>
+            <label [for]="controlName(question) + opt.value" [class.bilingual-option]="currentLang === 'both'">
+              <span>{{ opt.label }}</span>
+              <span *ngIf="currentLang === 'both' && getBilingualOptionLabelHi(sectionIndex, questionIndex, optIdx)" class="bilingual-secondary">
+                ({{ getBilingualOptionLabelHi(sectionIndex, questionIndex, optIdx) }})
+              </span>
+            </label>
           </div>
         </div>
 
         <div *ngIf="question.fieldType === 'checkbox'" class="choice-list">
-          <div *ngFor="let opt of getOptionsAt(sectionIndex, questionIndex)" class="choice-row">
+          <div *ngFor="let opt of getOptionsAt(sectionIndex, questionIndex); let optIdx = index" class="choice-row">
             <p-checkbox [inputId]="controlName(question) + opt.value" [value]="opt.value"
               [disabled]="readOnlyMode" [formControlName]="controlName(question)"></p-checkbox>
-            <label [for]="controlName(question) + opt.value">{{ opt.label }}</label>
+            <label [for]="controlName(question) + opt.value" [class.bilingual-option]="currentLang === 'both'">
+              <span>{{ opt.label }}</span>
+              <span *ngIf="currentLang === 'both' && getBilingualOptionLabelHi(sectionIndex, questionIndex, optIdx)" class="bilingual-secondary">
+                ({{ getBilingualOptionLabelHi(sectionIndex, questionIndex, optIdx) }})
+              </span>
+            </label>
           </div>
         </div>
 
