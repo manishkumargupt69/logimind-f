@@ -7,6 +7,8 @@ import { ConfirmationService, MessageService } from 'primeng/api';
 import { UtilityService } from '@/layout/service/utility.service';
 import type { ColDef } from 'ag-grid-community';
 import { forkJoin } from 'rxjs';
+import { ApprovalHistoryConfig } from '@/shared/services/approval-history.service';
+import { ORM_FLEET_MAINTENANCE } from '@/apiEndPoint';
 
 @Component({
   selector: 'app-orm',
@@ -24,6 +26,13 @@ export class OrmComponent implements OnInit {
   private utilityService = inject(UtilityService);
 
   readonly tableKey = 'ORM';
+
+  /** Approval History config — calls the ORM details endpoint and reads the nested approvals. */
+  readonly approvalHistoryConfig: ApprovalHistoryConfig = {
+    endpoint: `${ORM_FLEET_MAINTENANCE.GET_DETAIL}/:id`,
+    payload: { select: { approvals: true } },
+    idResolver: (row: any) => row?.id,
+  };
 
   rowData: any[] = [];
   totalItems = 0;
