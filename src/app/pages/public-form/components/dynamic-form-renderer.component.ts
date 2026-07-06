@@ -39,7 +39,9 @@ import { FieldDateComponent } from './field-date.component';
       <!-- Optional Inspection Date -->
       <div *ngIf="config.inspectionDate" class="card render-section-intro p-5 border border-slate-200/60 bg-white rounded-lg shadow-sm">
         <label class="form-label font-semibold text-sm text-slate-500 mb-1.5 block">
-          {{ t('label.inspectionDate', 'Inspection Date') }} <span class="text-red-500">*</span>
+          {{ lang === 'hi' ? 'दिनांक' : t('label.inspectionDate', 'Inspection Date') }}
+          <span *ngIf="lang === 'both'" class="italic font-normal text-xs ml-1 text-slate-400">(दिनांक)</span>
+          <span class="text-red-500">*</span>
         </label>
         <app-field-date [form]="responseForm" controlName="inspectionDate" [showTime]="true"></app-field-date>
         <div *ngIf="isControlInvalid('inspectionDate')" class="text-red-500 font-semibold text-sm mt-1.5 block animate-fadein">
@@ -53,7 +55,10 @@ import { FieldDateComponent } from './field-date.component';
           <div class="render-section-index w-7 h-7 rounded-full bg-[#512da8] text-white flex items-center justify-center font-bold text-xs shadow-md shadow-purple-500/10">
             {{ sectionIndex + 1 }}
           </div>
-          <h3 class="margin-0 font-bold text-base text-[#512da8]">{{ section.title }}</h3>
+          <h3 class="margin-0 font-bold text-base text-[#512da8] flex flex-wrap items-baseline gap-x-1.5">
+              <span>{{ section.title }}</span>
+              <span *ngIf="lang === 'both' && getBilingualSectionTitleHi(sectionIndex)" class="font-normal italic text-sm text-[#7c5cbf]">({{ getBilingualSectionTitleHi(sectionIndex) }})</span>
+            </h3>
         </div>
 
         <div class="flex flex-col gap-4">
@@ -61,9 +66,9 @@ import { FieldDateComponent } from './field-date.component';
             <div class="flex items-start gap-2.5">
               <span class="text-slate-800 font-bold text-base select-none leading-snug">{{ questionIndex + 1 }}.</span>
               <div class="flex-grow min-w-0">
-                <label class="form-label font-bold block mb-1.5 text-slate-800 text-base leading-snug">
-                  {{ question.question }}
-                  <span *ngIf="question.mandatory" class="text-red-500 ml-0.5 font-bold">*</span>
+                <label class="form-label font-bold mb-1.5 text-slate-800 text-base leading-snug flex flex-wrap items-baseline gap-x-1.5">
+                  <span>{{ question.question }}<span *ngIf="question.mandatory" class="text-red-500 ml-0.5 font-bold">*</span></span>
+                  <span *ngIf="lang === 'both' && getBilingualQuestionHi(sectionIndex, questionIndex)" class="text-slate-500 italic font-normal text-sm">({{ getBilingualQuestionHi(sectionIndex, questionIndex) }})</span>
                 </label>
 
                 <!-- Dynamic Fields Container -->
@@ -131,7 +136,7 @@ import { FieldDateComponent } from './field-date.component';
           class="rounded-full bg-[#512da8] hover:bg-[#4527a0] active:scale-95 text-white py-2.5 px-6 font-bold shadow-lg shadow-purple-500/20 flex items-center gap-2 transition-all duration-200 border-none cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed text-sm"
         >
           <i class="pi pi-check-circle text-base"></i>
-          <span>{{ lang === 'hi' ? 'सुरक्षित करें' : t('buttons.submit', 'Submit') }}</span>
+          <span>{{ lang === 'hi' ? 'सुरक्षित करें' : t('buttons.submit', 'Submit') }}<ng-container *ngIf="lang === 'both'"> (सुरक्षित करें)</ng-container></span>
         </button>
       </div>
 
@@ -153,7 +158,7 @@ export class DynamicFormRendererComponent implements OnInit, OnChanges {
   @Input() initialAnswers: Record<string, any> | null = null;
   @Input() submitting = false;
   @Input() readOnly = false;
-  @Input() lang: 'en' | 'hi' = 'en';
+  @Input() lang: 'en' | 'hi' | 'both' = 'both';
   @Input() sectionsHi?: PublicFormSectionLocalized[];
 
   @Output() formSubmitted = new EventEmitter<PublicFormSubmitEvent>();
@@ -164,6 +169,7 @@ export class DynamicFormRendererComponent implements OnInit, OnChanges {
   // Stable pre-computed display arrays — rebuilt only when lang/config/sectionsHi changes
   displaySections: PublicFormSection[] = [];
   private displayOptionsMap: string[][][] = [];
+  private bilingualData: { titleHi: string; questions: { questionHi: string }[] }[] = [];
 
   ngOnInit(): void {
     if (this.config) {
@@ -196,10 +202,19 @@ export class DynamicFormRendererComponent implements OnInit, OnChanges {
     return this.displayOptionsMap[si]?.[qi] ?? [];
   }
 
+  getBilingualSectionTitleHi(si: number): string {
+    return this.bilingualData[si]?.titleHi || '';
+  }
+
+  getBilingualQuestionHi(si: number, qi: number): string {
+    return this.bilingualData[si]?.questions[qi]?.questionHi || '';
+  }
+
   private recomputeDisplay(): void {
     if (!this.config) {
       this.displaySections = [];
       this.displayOptionsMap = [];
+      this.bilingualData = [];
       return;
     }
 
@@ -228,11 +243,33 @@ export class DynamicFormRendererComponent implements OnInit, OnChanges {
           });
         })
       );
+      this.bilingualData = [];
+    } else if (this.lang === 'both') {
+      this.displaySections = this.config.sections;
+      this.displayOptionsMap = this.config.sections.map((sec, si) =>
+        sec.questions.map((q, qi) => {
+          const enOptions = q.options || [];
+          const hiRaw = hiSections?.[si]?.questions[qi]?.options || [];
+          return enOptions.map((enOpt, i) => {
+            const hiOpt = hiRaw[i];
+            if (!hiOpt) return enOpt;
+            const hiLabel = typeof hiOpt === 'string' ? hiOpt : (hiOpt as { key: string; label: string }).label;
+            return hiLabel ? `${enOpt} (${hiLabel})` : enOpt;
+          });
+        })
+      );
+      this.bilingualData = this.config.sections.map((sec, si) => ({
+        titleHi: hiSections?.[si]?.title || '',
+        questions: sec.questions.map((q, qi) => ({
+          questionHi: hiSections?.[si]?.questions[qi]?.question || ''
+        }))
+      }));
     } else {
       this.displaySections = this.config.sections;
       this.displayOptionsMap = this.config.sections.map(sec =>
         sec.questions.map(q => q.options || [])
       );
+      this.bilingualData = [];
     }
   }
 

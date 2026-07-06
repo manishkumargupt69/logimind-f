@@ -6,6 +6,11 @@ export const AI_ROUTES: Routes = [
         path: '',
         children: [
             {
+                path: 'chat-bot',
+                data: { breadcrumb: 'AI Chat' },
+                loadComponent: () => import('./chat-bot/chat-bot.component').then(m => m.ChatBotComponent)
+            },
+            {
                 path: 'voice-log',
                 data: { breadcrumb: 'AI API Logs' },
                 loadComponent: () => import('./voice-call-log/voice-call-log.component').then(m => m.VoiceCallLogComponent)
