@@ -3,12 +3,12 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { INSPECTION_FORM_ENDPOINTS } from '@/apiEndPoint';
 import { environment } from 'src/environment/environment';
-import { InspectionFormSearchResponse } from './inspection-form.model';
+import { InspectionFormSearchResponse } from './questionnaire-form.model';
 
 @Injectable({
   providedIn: 'root'
 })
-export class InspectionFormService {
+export class QuestionnaireFormService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = environment.baseUrls.api;
 

@@ -42,7 +42,7 @@ export class PublicFormComponent implements OnInit, OnDestroy {
   readonly errorMsg = signal<string | null>(null);
   readonly initialAnswers = signal<Record<string, any> | null>(null);
   readonly isReadOnly = signal<boolean>(false);
-  readonly currentLang = signal<'en' | 'hi'>('en');
+  readonly currentLang = signal<'en' | 'hi' | 'both'>('both');
 
   readonly hasHindi = computed(() => {
     const q = this.questionnaire();
@@ -59,8 +59,25 @@ export class PublicFormComponent implements OnInit, OnDestroy {
     return (this.currentLang() === 'hi' && q?.titleHi) ? q.titleHi : (q?.title || '');
   });
 
+  readonly langToggleLabel = computed(() => {
+    const lang = this.currentLang();
+    if (lang === 'en') return 'हिंदी';
+    if (lang === 'hi') return 'Both';
+    return 'English';
+  });
+
+  readonly langToggleTooltip = computed(() => {
+    const lang = this.currentLang();
+    if (lang === 'en') return 'हिंदी पर स्विच करें';
+    if (lang === 'hi') return 'Show both languages';
+    return 'Switch to English';
+  });
+
   toggleLang(): void {
-    this.currentLang.set(this.currentLang() === 'en' ? 'hi' : 'en');
+    const lang = this.currentLang();
+    if (lang === 'en') this.currentLang.set('hi');
+    else if (lang === 'hi') this.currentLang.set('both');
+    else this.currentLang.set('en');
   }
 
   // Dynamic ViewChild Setter to track canvas rendering under *ngIf
