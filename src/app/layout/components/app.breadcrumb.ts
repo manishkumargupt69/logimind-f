@@ -94,105 +94,113 @@ export class AppBreadcrumb implements AfterViewInit {
 
         const url = this.router.url.split('?')[0].split('#')[0];
 
-        // Recursively search the menu tree for the deepest match by routeLink or componentName
-        function findPath(menu: any[], matcher: (item: any) => boolean, path: any[] = []): any[] | null {
-            for (const item of menu) {
-                const newPath = [...path, item];
-                if (matcher(item)) {
-                    return newPath;
-                }
-                if (item.items) {
-                    const childPath = findPath(item.items, matcher, newPath);
-                    if (childPath) return childPath;
-                }
+        const normalizeRoute = (r: string): string =>
+            ('/' + r).replace(/\/+/g, '/').replace(/\/$/, '') || '/';
+
+        const getItemRoute = (item: any): string | null => {
+            if (item.routeLink && typeof item.routeLink === 'string') {
+                return item.routeLink;
+            }
+            if (item.routerLink) {
+                return Array.isArray(item.routerLink)
+                    ? ('/' + item.routerLink.join('/')).replace(/\/+/g, '/')
+                    : String(item.routerLink);
             }
             return null;
-        }
-
-        // Match by routeLink (if present) or by componentName (case-insensitive, spaces and dashes ignored)
-        const matcher = (item: any) => {
-            if (item.routerLink && Array.isArray(item.routerLink)) {
-                const joined = item.routerLink.join('/').replace(/\/+/g, '/');
-                if (url.endsWith(joined)) return true;
-            }
-            if (item.componentName) {
-                const cleanComponent = (item.componentName + '').replace(/[-\s]/g, '').toLowerCase();
-                const cleanUrl = url.split('/').pop()?.replace(/[-\s]/g, '').toLowerCase();
-                if (cleanComponent && cleanUrl && cleanComponent === cleanUrl) return true;
-            }
-            return false;
         };
-        let breadcrumbPath = findPath(this.sidebarMenuTree, matcher) || [];
-        // Only show breadcrumbs if the last item in the path has a routerLink that matches the current route exactly
-        let breadcrumbs: Breadcrumb[] = [];
-        if (
-            breadcrumbPath.length > 0 &&
-            breadcrumbPath[breadcrumbPath.length - 1].routerLink &&
-            Array.isArray(breadcrumbPath[breadcrumbPath.length - 1].routerLink) &&
-            ('/' + breadcrumbPath[breadcrumbPath.length - 1].routerLink.join('/')).replace(/\/+/g, '/') === url
-        ) {
-            breadcrumbs = breadcrumbPath.map(item => ({
-                label: item.label || '',
-                url: item.routerLink ? (Array.isArray(item.routerLink) ? '/' + item.routerLink.join('/') : item.routerLink) : undefined
-            }));
-        }
 
-        // If on a form route, extract the first word (parent) and build the menu path up to that parent
-        const currentRoute = this.router.routerState.snapshot.root;
-        let formBreadcrumb: Breadcrumb | null = null;
-        let parentLabel: string | null = null;
-        let parentPath: any[] | null = null;
-        // Helper to normalize labels (remove spaces/dashes, lowercase)
-        function normalizeLabel(label: string): string {
-            return label.replace(/[-\s]/g, '').toLowerCase();
-        }
-        function findFormBreadcrumb(node: ActivatedRouteSnapshot, parentUrlAcc: string = '', parentLabelAcc: string = ''): void {
-            const segments = node.url.map(s => s.path);
-            const thisUrl = segments.length ? parentUrlAcc + '/' + segments.join('/') : parentUrlAcc;
-            if (node.data && node.data['breadcrumb']) {
-                if (/form/i.test(node.data['breadcrumb'])) {
-                    formBreadcrumb = { label: node.data['breadcrumb'], url: thisUrl };
-                    // Extract all words except 'Form' as parent label (handles multi-word parents)
-                    const words = node.data['breadcrumb'].split(' ');
-                    parentLabel = words.filter((w: string) => w.toLowerCase() !== 'form').join(' ');
+        const normUrl = normalizeRoute(url);
+
+        // Find the deepest menu path whose routeLink/routerLink exactly matches or is a prefix of
+        // the current URL. Exact match is preferred over prefix; deeper paths over shallower ones.
+        const findBestMenuPath = (
+            menu: any[],
+            path: any[] = []
+        ): { path: any[]; isExact: boolean } | null => {
+            let best: { path: any[]; isExact: boolean } | null = null;
+
+            for (const item of menu) {
+                const current = [...path, item];
+                const route = getItemRoute(item);
+
+                if (route) {
+                    const normRoute = normalizeRoute(route);
+                    const isExact = normRoute === normUrl;
+                    const isPrefix = !isExact && normUrl.startsWith(normRoute + '/');
+
+                    if (isExact || isPrefix) {
+                        if (
+                            !best ||
+                            (isExact && !best.isExact) ||
+                            (isExact === best.isExact && current.length > best.path.length)
+                        ) {
+                            best = { path: current, isExact };
+                        }
+                    }
+                }
+
+                const children: any[] | undefined = item.children || item.items;
+                if (children?.length) {
+                    const childResult = findBestMenuPath(children, current);
+                    if (
+                        childResult &&
+                        (
+                            !best ||
+                            (childResult.isExact && !best.isExact) ||
+                            (childResult.isExact === best.isExact && childResult.path.length > best.path.length)
+                        )
+                    ) {
+                        best = childResult;
+                    }
                 }
             }
-            node.children.forEach(child => findFormBreadcrumb(child, thisUrl, node.data && node.data['breadcrumb'] ? node.data['breadcrumb'] : parentLabelAcc));
-        }
-        findFormBreadcrumb(currentRoute);
 
-        // If we are on a form and parentLabel is found, build menu path up to parent (full ancestor path)
-        if (formBreadcrumb && parentLabel) {
-            // Find full menu path for parentLabel (deepest match, normalized)
-            parentPath = findPath(this.sidebarMenuTree, (item: any) => {
-                const menuLabel = item.label || '';
-                return normalizeLabel(menuLabel) === normalizeLabel(parentLabel!);
-            }) || [];
-            if (parentPath.length > 0) {
-                const parentBreadcrumbs: Breadcrumb[] = parentPath.map(item => ({
-                    label: item.label || '',
-                    url: item.routerLink ? (Array.isArray(item.routerLink) ? '/' + item.routerLink.join('/') : item.routerLink) : undefined
-                }));
-                // Show full path: menu up to parent (all ancestors), then form
-                breadcrumbs = [...parentBreadcrumbs, formBreadcrumb];
-            } else {
-                // If no parent path in menu, do not show any breadcrumb
-                breadcrumbs = [];
+            return best;
+        };
+
+        const menuResult = findBestMenuPath(this.sidebarMenuTree);
+
+        let breadcrumbs: Breadcrumb[] = [];
+
+        if (menuResult) {
+            breadcrumbs = menuResult.path.map(item => ({
+                label: item.componentName || item.label || '',
+                url: getItemRoute(item) ?? undefined
+            }));
+
+            // For prefix matches (sub-routes not in the menu), append route-data breadcrumb if present.
+            if (!menuResult.isExact) {
+                const routeLabel = this.getLeafRouteBreadcrumb(this.router.routerState.snapshot.root);
+                if (routeLabel) {
+                    breadcrumbs.push({ label: routeLabel });
+                }
             }
-        }
-
-        if (breadcrumbs.length === 0) {
-            breadcrumbs = this.buildRouteBreadcrumbs(currentRoute);
+        } else {
+            // No menu match — fall back entirely to route-data breadcrumbs.
+            breadcrumbs = this.buildRouteBreadcrumbs(this.router.routerState.snapshot.root);
         }
 
         // Remove duplicates (by label)
-        const seen = new Set();
+        const seen = new Set<string>();
         breadcrumbs = breadcrumbs.filter(b => {
             if (seen.has(b.label)) return false;
             seen.add(b.label);
             return true;
         });
         this._breadcrumbs$.next(breadcrumbs);
+    }
+
+    /** Returns the deepest route-data `breadcrumb` label found in the activated route tree. */
+    private getLeafRouteBreadcrumb(root: ActivatedRouteSnapshot): string | null {
+        let label: string | null = null;
+        let current: ActivatedRouteSnapshot | null = root;
+        while (current) {
+            if (current.data?.['breadcrumb']) {
+                label = String(current.data['breadcrumb']);
+            }
+            current = current.firstChild;
+        }
+        return label;
     }
 
     private buildRouteBreadcrumbs(root: ActivatedRouteSnapshot): Breadcrumb[] {
@@ -209,7 +217,7 @@ export class AppBreadcrumb implements AfterViewInit {
             const label = current.data?.['breadcrumb'];
             if (label) {
                 breadcrumbs.push({
-                    label,
+                    label: String(label),
                     url: segments.length > 0 ? '/' + segments.join('/') : undefined
                 });
             }
