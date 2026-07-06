@@ -53,6 +53,7 @@ const DETAIL_PAYLOAD = {
   include: {
     nearestCity: { select: { id: true, nameCode: true, name: true } },
     attachments: true,
+    trip: true,
     parts: {
       select: {
         qty: true,
@@ -621,8 +622,8 @@ export class OrmFormComponent implements OnInit, OnChanges {
         data.tripSheet?.vehicle?.vehicleNumber ||
         '',
       vehicleId: data.vehicleId || data.tripSheet?.vehicleId || null,
-      tripId: data.tripId || null,
-      tripNumber: data.tripNumber || '',
+      tripId: data.tripId || data.trip?.id || null,
+      tripNumber: data.tripNumber || data.trip?.tripNumber || '',
       driverId:
         data.driverId || data.driver?.id || data.tripSheet?.driver?.id || null,
       driverName:
