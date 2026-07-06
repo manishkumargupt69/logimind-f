@@ -7,17 +7,25 @@
         optionValue="id" labelField="vehicleNumber" placeholder="Select Vehicle" [value]="selectedVehicleId()"
         [selectedOptionData]="selectedVehicle()" (optionSelect)="onVehicleSelect($event)">
       </app-lazy-dropdown>
+    </div>
+  </div>
 
+  <div class="truck-panel">
+    <div class="truck-panel-header">
       @if (selectedVehicleId()) {
+      <div class="legend">
+        @for (item of legendItems; track item.label) {
+        <span class="legend-item">
+          <span class="dot" [style.background]="item.legendColor"></span>
+          {{ item.label }}
+        </span>
+        }
+      </div>
       <button pButton type="button" label="Issue Tyre" class="issue-tyre-btn" [disabled]="!selectedVehicleId()"
         (click)="openGeneralIssueDialog()">
       </button>
       }
     </div>
-  </div>
-
-  <div class="truck-panel">
-
     @if (loading()) {
     <div class="layout-state">Loading vehicle tyres...</div>
     } @else if (!selectedVehicleId()) {

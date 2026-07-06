@@ -45,28 +45,12 @@
 
 .truck-panel-header {
     align-items: center;
-    border-bottom: 1px solid #eef1f5;
     display: flex;
     flex-wrap: wrap;
-    gap: 12px;
+    gap: 1px;
     justify-content: space-between;
-    margin-bottom: 16px;
-    padding-bottom: 14px;
-
-    h2 {
-        color: #0f172a;
-        font-size: 13px;
-        font-weight: 800;
-        letter-spacing: 0.05em;
-        margin: 0;
-        text-transform: uppercase;
-    }
-
-    p {
-        color: #64748b;
-        font-size: 12px;
-        margin: 2px 0 0;
-    }
+    margin-bottom: 2px;
+    padding-bottom: 2px;
 }
 
 .legend {
@@ -679,7 +663,7 @@
 // ----------------------------------------------------------------
 
 .truck-panel {
-    padding: 12px 14px 10px;
+    padding: 5px 8px 6px;
 }
 
 .truck-diagram {
@@ -891,6 +875,7 @@
     bottom: 32px;
     top: 32px;
 }
+
 // ----------------------------------------------------------------
 // TRUE FINAL: front axle as stacked column beside cab body
 // ----------------------------------------------------------------
