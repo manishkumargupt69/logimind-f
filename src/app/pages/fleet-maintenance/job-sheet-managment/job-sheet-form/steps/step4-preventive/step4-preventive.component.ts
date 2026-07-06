@@ -1,7 +1,8 @@
 import {
   Component, Input, Output, EventEmitter, ChangeDetectionStrategy, ChangeDetectorRef, OnInit, OnChanges, SimpleChanges,
-  signal, TemplateRef, ViewChild, AfterViewInit
+  signal, TemplateRef, ViewChild, AfterViewInit, DestroyRef
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule, FormArray, FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { primeNgModules } from '@/importPrimeNg';
@@ -69,6 +70,12 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
   private fb = inject(FormBuilder);
   private facade = inject(JobSheetFacadeService);
   private cdr = inject(ChangeDetectorRef);
+  private destroyRef = inject(DestroyRef);
+
+  /** Snapshot of formArray.controls as a new array reference.
+   * Refreshed on every FormArray mutation so SortableFilterTableComponent
+   * sees a changed input reference and rebuilds its internal signal. */
+  readonly pmTableData = signal<any[]>([]);
 
   @ViewChild('lineNoCol', { static: false }) lineNoCol!: TemplateRef<any>;
   @ViewChild('overdueKmCol', { static: false }) overdueKmCol!: TemplateRef<any>;
@@ -177,9 +184,34 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
 
   ngOnInit(): void {
     this.syncDriverComplaintsToWorkList();
+    this._refreshPmTableData();
+    // Subscribe once — every FormArray mutation triggers a fresh array spread
+    this.formArray.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        this._refreshPmTableData();
+        this.cdr.markForCheck();
+      });
+  }
+
+  private _refreshPmTableData(): void {
+    this.pmTableData.set([...this.formArray.controls]);
   }
 
   ngOnChanges(changes: SimpleChanges): void {
+    if (changes['formArray']) {
+      // formArray input reference itself changed — resubscribe is NOT needed
+      // because we subscribe inside ngOnInit after the first assignment,
+      // but we do need to refresh the snapshot and re-wire valueChanges
+      // if the FormArray instance itself was swapped out.
+      this._refreshPmTableData();
+      this.formArray.valueChanges
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe(() => {
+          this._refreshPmTableData();
+          this.cdr.markForCheck();
+        });
+    }
     if (changes['pmScheduleLoaded'] && changes['pmScheduleLoaded'].currentValue === true) {
       this.syncDriverComplaintsToWorkList();
     }
@@ -227,6 +259,7 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
       this.formArray.controls.forEach((ctrl, idx) => {
         ctrl.get('lineNo')?.setValue(idx + 1);
       });
+      this._refreshPmTableData();
       this.cdr.markForCheck();
     };
 

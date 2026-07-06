@@ -140,7 +140,7 @@
 
   <div class="compact-table-container">
     <app-sortable-filter-table
-      [data]="formArray.controls"
+      [data]="pmTableData()"
       [columns]="pmTableColumns"
       [cellTemplates]="pmCellTemplates"
       [actionTemplate]="!isReadOnly ? pmActions : null"
