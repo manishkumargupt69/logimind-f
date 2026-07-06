@@ -14,12 +14,7 @@ import { environment } from 'src/environment/environment';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
 
-/** Event payload when the user opens the material management dialog for a row. */
-export interface OpenManageMaterialEvent {
-  rowIndex: number;
-  workItemId: string;
-  workItemName: string;
-}
+
 
 
 @Component({
@@ -80,7 +75,6 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
   @ViewChild('overdueDaysCol', { static: false }) overdueDaysCol!: TemplateRef<any>;
   @ViewChild('mandatoryCol', { static: false }) mandatoryCol!: TemplateRef<any>;
   @ViewChild('mechanicsCol', { static: false }) mechanicsCol!: TemplateRef<any>;
-  @ViewChild('materialsCol', { static: false }) materialsCol!: TemplateRef<any>;
   @ViewChild('remarksCol', { static: false }) remarksCol!: TemplateRef<any>;
 
   pmCellTemplates: { [key: string]: TemplateRef<any> } = {};
@@ -93,7 +87,6 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
     { key: 'overdueDays', header: this.t('label.overdueDays', 'Overdue Days'), minWidth: '9rem', align: 'center' },
     { key: 'mandatory', header: this.t('label.mandatory', 'Mandatory'), minWidth: '6rem', align: 'center' },
     { key: 'mechanics', header: this.t('label.mechanics', 'Mechanics'), minWidth: '12rem', align: 'center', sortable: false, filterable: false },
-    { key: 'materials', header: this.t('label.materials', 'Materials'), minWidth: '12rem', align: 'center', sortable: false, filterable: false },
     { key: 'remarks', header: this.t('label.remarks', 'Remarks'), minWidth: '14rem' }
   ];
 
@@ -104,7 +97,6 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
       overdueDays: this.overdueDaysCol,
       mandatory: this.mandatoryCol,
       mechanics: this.mechanicsCol,
-      materials: this.materialsCol,
       remarks: this.remarksCol
     };
     this.cdr.markForCheck();
@@ -123,24 +115,6 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
   @Input() editingPmIndex: number | null = null;
   @Input() isReadOnly = false;
 
-  // ── Inline Material Assignment (mirroring mechanic pattern) ──────────────
-  /** The shared materials FormArray from the store — same source as Step 6. */
-  @Input({ required: true }) materials!: FormArray;
-  /** Material add/edit form (store.materialForm) driven by the parent. */
-  @Input({ required: true }) materialForm!: FormGroup;
-  @Input() materialItemSubGroupOptions: DropdownOption[] = [];
-  @Input() materialItemOptions: DropdownOption[] = [];
-  @Input() materialItemGroupOptions: DropdownOption[] = [];
-  @Input() showManageMaterialDialog = false;
-  @Input() showMaterialFormPanel = false;
-  @Input() editingMaterialIndex: number | null = null;
-  @Input() activeMaterialWorkItemId: string | null = null;
-  @Input() activeMaterialWorkItemName = '';
-  @Input() materialLoadingInline = false;
-  @Input() storeIdHasValue = false;
-  /** Needed so the Work Item dropdown in the material form is populated. */
-  @Input() selectedPreventiveMaintenances: any[] = [];
-
   @Output() openAddPmDialog = new EventEmitter<void>();
   @Output() openEditPmDialog = new EventEmitter<number>();
   @Output() closePmDialog = new EventEmitter<void>();
@@ -148,17 +122,6 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
   @Output() workGroupChange = new EventEmitter<boolean>();
   @Output() workItemFilter = new EventEmitter<any>();
   @Output() removePmItem = new EventEmitter<number>();
-
-  // Material outputs — all business logic lives in the parent.
-  @Output() openManageMaterial = new EventEmitter<OpenManageMaterialEvent>();
-  @Output() openAddMaterialForWorkItem = new EventEmitter<void>();
-  @Output() closeMaterialForWorkItem = new EventEmitter<void>();
-  @Output() saveMaterialForWorkItem = new EventEmitter<void>();
-  @Output() removeMaterialForWorkItem = new EventEmitter<number>();
-  @Output() manageMaterialDialogVisibleChange = new EventEmitter<boolean>();
-  @Output() materialItemGroupChange = new EventEmitter<void>();
-  @Output() materialItemSubGroupChange = new EventEmitter<void>();
-  @Output() materialItemChange = new EventEmitter<void>();
 
   // PM Form lazy dropdown state
   selectedWorkGroupData: any = null;
@@ -210,78 +173,7 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
     this.selectedWorkItemData = option ? { label: option.label, value: option.value } : null;
   }
 
-  // Material Form lazy dropdown state
-  selectedItemGroupData: any = null;
-  selectedItemSubGroupData: any = null;
-  selectedItemData: any = null;
 
-  itemGroupEndpoint = environment.baseUrls.api + 'itemGroup/search-itemGroup';
-  itemSubGroupEndpoint = environment.baseUrls.api + 'itemSubGroup/search-itemSubGroup';
-  itemEndpoint = environment.baseUrls.api + 'item/search-item';
-
-  get itemGroupPayload() {
-    return {
-      page: 1, limit: 100, sortBy: 'nameCode', sortOrder: 'asc',
-      select: { id: true, nameCode: true, itemGroupName: true }
-    };
-  }
-
-  get itemSubGroupPayload() {
-    const igId = this.materialForm?.get('itemGroupId')?.value;
-    return {
-      page: 1, limit: 100, sortBy: 'nameCode', sortOrder: 'asc',
-      select: { id: true, nameCode: true, itemSubGroupName: true },
-      filters: igId ? { itemGroupId: { equals: igId } } : {}
-    };
-  }
-
-  get itemPayload() {
-    const isgId = this.materialForm?.get('itemSubGroupId')?.value;
-    return {
-      page: 1, limit: 100, sortBy: 'nameCode', sortOrder: 'asc',
-      select: { id: true, nameCode: true, itemName: true, itemCode: true },
-      filters: isgId ? { itemSubGroupId: { equals: isgId } } : {}
-    };
-  }
-
-  itemGroupResponseTransform = (res: any) => {
-    const data = res?.data?.data || [];
-    return data.map((item: any) => ({
-      label: item.nameCode || item.itemGroupName || 'Unknown Group',
-      value: item.id
-    }));
-  };
-
-  itemSubGroupResponseTransform = (res: any) => {
-    const data = res?.data?.data || [];
-    return data.map((item: any) => ({
-      label: item.nameCode || item.codeValue || 'Unknown Sub Group',
-      value: item.id
-    }));
-  };
-
-  itemResponseTransform = (res: any) => {
-    const data = res?.data?.data || [];
-    return data.map((item: any) => ({
-      label: item.nameCode || item.itemName || item.itemCode || 'Unknown Item',
-      value: item.id
-    }));
-  };
-
-  onLocalItemGroupChange(event: any): void {
-    this.selectedItemGroupData = event.data;
-    this.materialItemGroupChange.emit();
-  }
-
-  onLocalItemSubGroupChange(event: any): void {
-    this.selectedItemSubGroupData = event.data;
-    this.materialItemSubGroupChange.emit();
-  }
-
-  onLocalItemChange(event: any): void {
-    this.selectedItemData = event.data;
-    this.materialItemChange.emit();
-  }
 
   ngOnInit(): void {
     this.syncDriverComplaintsToWorkList();
@@ -290,29 +182,6 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['pmScheduleLoaded'] && changes['pmScheduleLoaded'].currentValue === true) {
       this.syncDriverComplaintsToWorkList();
-    }
-    if (changes['editingMaterialIndex'] || changes['showMaterialFormPanel']) {
-      if (this.editingMaterialIndex !== null && this.materials) {
-        const ctrl = this.materials.at(this.editingMaterialIndex);
-        if (ctrl) {
-          this.selectedItemGroupData = {
-            value: ctrl.get('itemGroupId')?.value,
-            label: ctrl.get('itemGroupName')?.value || ctrl.get('itemGroupId')?.value
-          };
-          this.selectedItemSubGroupData = {
-            value: ctrl.get('itemSubGroupId')?.value,
-            label: ctrl.get('itemSubGroupName')?.value || ctrl.get('itemSubGroupId')?.value
-          };
-          this.selectedItemData = {
-            value: ctrl.get('itemCode')?.value,
-            label: ctrl.get('itemName')?.value || ctrl.get('itemCode')?.value
-          };
-        }
-      } else if (!this.materialForm?.get('itemGroupId')?.value) {
-        this.selectedItemGroupData = null;
-        this.selectedItemSubGroupData = null;
-        this.selectedItemData = null;
-      }
     }
   }
 
@@ -438,13 +307,7 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
       .filter(item => item.value.workItemId === workItemId);
   }
 
-  /** Returns all material rows linked to the given workItemId. */
-  getMaterialsForWorkItem(workItemId: string): any[] {
-    if (!this.materials || !workItemId) return [];
-    return this.materials.controls
-      .map((ctrl, index) => ({ value: ctrl.getRawValue(), index }))
-      .filter(item => item.value.workItemId === workItemId);
-  }
+
 
   get missingSkillGroups(): string[] {
     if (!this.formArray || !this.mechanics) return [];

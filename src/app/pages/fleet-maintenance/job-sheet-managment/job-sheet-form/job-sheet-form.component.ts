@@ -137,14 +137,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
   editingMaterialIndex: number | null = null;
   materialLoading = false;
 
-  // ── Step 4 Inline Material Assignment state ───────────────────────────────
-  /** Controls the material management p-dialog in the Step 4 work list. */
-  showManageMaterialDialog = false;
-  activeMaterialWorkItemId: string | null = null;
-  activeMaterialWorkItemName = ''
-  /** When true, the add/edit form panel is shown inside the Step 4 material dialog. */
-  showMaterialFormPanelInline = false;
-  editingMaterialIndexInline: number | null = null;
+
 
   // Issue History Dialog state
   issueHistoryDialogVisible = false;
@@ -921,67 +914,6 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     this.cdr.markForCheck();
   }
 
-  // ── Step 4 Inline Material Dialog Handlers ────────────────────────────────
-  // These reuse the exact same form/logic as Step 6's material methods.
-  // The only extra context is the `activeMaterialWorkItemId` which is pre-set
-  // on the materialForm before saving so the material is linked to the work item.
-
-  onOpenManageMaterial(event: { rowIndex: number; workItemId: string; workItemName: string }): void {
-    this.activeMaterialWorkItemId = event.workItemId;
-    this.activeMaterialWorkItemName = event.workItemName;
-    this.showMaterialFormPanelInline = false;
-    this.editingMaterialIndexInline = null;
-    this.showManageMaterialDialog = true;
-    // this.loadMaterialItemGroupsIfNeeded(); // Now handled by app-lazy-dropdown
-    this.cdr.markForCheck();
-  }
-
-  onOpenAddMaterialForWorkItem(): void {
-    if (this.isReadOnly) return;
-    this.editingMaterialIndexInline = null;
-    this.store.materialForm.reset({
-      itemGroupId: null, itemSubGroupId: null, itemCode: null,
-      itemName: '', make: '', model: '', availableQty: 0,
-      requiredQty: 1, issuedQty: 0, consumedQty: 0, pendingQty: 0,
-      uomId: null, uomName: '', remarks: '', approvalStatus: 'DRAFT',
-      // Pre-set the work item so the saved material is linked to this row.
-      workItemId: this.activeMaterialWorkItemId
-    });
-    this.store.materialForm.get('itemSubGroupId')?.disable();
-    this.store.materialForm.get('itemCode')?.disable();
-    this.materialItemSubGroupOptions = [];
-    this.materialItemOptions = [];
-    this.showMaterialFormPanelInline = true;
-    this.cdr.markForCheck();
-  }
-
-  onCloseMaterialForWorkItem(): void {
-    this.showMaterialFormPanelInline = false;
-    this.editingMaterialIndexInline = null;
-    this.store.materialForm.reset();
-    this.materialItemSubGroupOptions = [];
-    this.materialItemOptions = [];
-    this.cdr.markForCheck();
-  }
-
-  onSaveMaterialForWorkItem(): void {
-    if (this.store.materialForm.invalid) return;
-
-    // Force-set the workItemId to the active work item before delegating to the shared save logic.
-    this.store.materialForm.patchValue({ workItemId: this.activeMaterialWorkItemId });
-
-    // Delegate to the shared material save handler — no logic duplication.
-    this.onSaveMaterialDialog();
-
-    // After save, close the inline add form but keep the dialog open.
-    this.showMaterialFormPanelInline = false;
-    this.editingMaterialIndexInline = null;
-    this.cdr.markForCheck();
-  }
-
-  onRemoveMaterialForWorkItem(materialIndex: number): void {
-    this.onRemoveMaterialItem(materialIndex);
-  }
 
   onOpenIssueHistory(rowIndex: number): void {
     const ctrl = this.materials.at(rowIndex);
@@ -1886,9 +1818,12 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         if (normalizedDetail.ormHistory && !normalizedDetail.ormDetails) {
           normalizedDetail.ormDetails = normalizedDetail.ormHistory;
         }
-        if (normalizedDetail.submit) {
+        const isSubmitted = normalizedDetail.submit === true || normalizedDetail.submit === 'true';
+        if (isSubmitted) {
           this.viewOnly = true;
           this.store.setReadOnly(true);
+        } else {
+          this.store.setReadOnly(this.viewOnly);
         }
         this.store.initialValue.set({ ...this.store.initialValue(), ...normalizedDetail });
         this.store.isEditMode.set(true);
