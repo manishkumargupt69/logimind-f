@@ -1,0 +1,312 @@
+<div class="tyre-page">
+
+  <div class="col-span-4 vehicle-row">
+    <div class="vehicle-field">
+      <label class="block mb-2 font-medium">Select Vehicle</label>
+      <app-lazy-dropdown [endpoint]="vehicleEndpoint" [payload]="vehiclePayload" optionLabel="vehicleNumber"
+        optionValue="id" labelField="vehicleNumber" placeholder="Select Vehicle" [value]="selectedVehicleId()"
+        [selectedOptionData]="selectedVehicle()" (optionSelect)="onVehicleSelect($event)">
+      </app-lazy-dropdown>
+
+      @if (selectedVehicleId()) {
+      <button pButton type="button" label="Issue Tyre" class="issue-tyre-btn" [disabled]="!selectedVehicleId()"
+        (click)="openGeneralIssueDialog()">
+      </button>
+      }
+    </div>
+  </div>
+
+  <div class="truck-panel">
+
+    @if (loading()) {
+    <div class="layout-state">Loading vehicle tyres...</div>
+    } @else if (!selectedVehicleId()) {
+    <div class="layout-state">Select a vehicle to view tyre layout.</div>
+    } @else if (!axleGroups().length) {
+    <div class="layout-state">No tyre positions found for this vehicle.</div>
+    } @else {
+    <div class="truck-diagram">
+      <div class="truck-diagram-inner">
+
+        @if (stepneyColumns().length) {
+        <div class="axle-section stepney-section" [class.wide]="stepneyColumns().length > 1">
+          <span class="axle-label">Stepney</span>
+          <div class="chassis-rail">
+            <span class="rail-line"></span>
+            <span class="rail-shaft"></span>
+            <span class="rail-line"></span>
+          </div>
+
+          <div class="axle-columns stepney-columns">
+            @for (column of stepneyColumns(); track column.left.label) {
+            <div class="axle-column">
+              <div class="axle-bar"></div>
+
+              <button type="button" class="tyre-node tyre-node-3d" [class]="column.left.statusMeta.cssClass"
+                [class.clickable]="isIssued(column.left.tyre)"
+                (click)="onTyreNodeClick(column.left.tyre, column.left.label)">
+                <span class="tyre-tooltip">
+                  <strong>{{ column.left.tyre?.tyreNumber || 'Empty' }}</strong>
+                  <span>Position: {{ column.left.label }}</span>
+                  <span>Status: {{ column.left.statusMeta.label }}</span>
+                </span>
+                <span class="tyre-tread tyre-tread-top"></span>
+                <span class="tyre-chip">
+                  <span class="tyre-code">{{ column.left.tyre?.tyreNumber || column.left.label }}</span>
+                </span>
+                <span class="tyre-tread tyre-tread-bottom"></span>
+              </button>
+
+              <div class="suspension-block"></div>
+
+              @if (column.right) {
+              <button type="button" class="tyre-node tyre-node-3d" [class]="column.right.statusMeta.cssClass"
+                [class.clickable]="isIssued(column.right.tyre)"
+                (click)="onTyreNodeClick(column.right.tyre, column.right.label)">
+                <span class="tyre-tooltip">
+                  <strong>{{ column.right.tyre?.tyreNumber || 'Empty' }}</strong>
+                  <span>Position: {{ column.right.label }}</span>
+                  <span>Status: {{ column.right.statusMeta.label }}</span>
+                </span>
+                <span class="tyre-tread tyre-tread-top"></span>
+                <span class="tyre-chip">
+                  <span class="tyre-code">{{ column.right.tyre?.tyreNumber || column.right.label }}</span>
+                </span>
+                <span class="tyre-tread tyre-tread-bottom"></span>
+              </button>
+              }
+            </div>
+            }
+          </div>
+        </div>
+        }
+
+        @for (axle of rearDiagramAxles(); track axle.axle) {
+        <div class="axle-section axle-diagram-section">
+          <span class="axle-label">{{ axle.label }}</span>
+
+          <div class="single-axle-stack">
+            <div class="axle-vertical-line"></div>
+
+            @if (axle.leftOuter; as position) {
+            <button type="button" class="tyre-node tyre-node-3d top-outer" [class]="position.statusMeta.cssClass"
+              [class.clickable]="isClickable(position.tyre)" (click)="onTyreNodeClick(position.tyre, position.label)">
+              <span class="tyre-tooltip">
+                <strong>{{ position.tyre?.tyreNumber || 'Empty' }}</strong>
+                <span>Position: {{ position.label }}</span>
+                <span>Status: {{ position.statusMeta.label }}</span>
+              </span>
+              <span class="tyre-tread tyre-tread-top"></span>
+              <span class="tyre-chip">
+                <span class="tyre-code">{{ position.tyre?.tyreNumber || position.label }}</span>
+              </span>
+              <span class="tyre-tread tyre-tread-bottom"></span>
+            </button>
+            }
+
+            @if (axle.leftInner; as position) {
+            <button type="button" class="tyre-node tyre-node-3d top-inner" [class]="position.statusMeta.cssClass"
+              [class.clickable]="isClickable(position.tyre)" (click)="onTyreNodeClick(position.tyre, position.label)">
+              <span class="tyre-tooltip">
+                <strong>{{ position.tyre?.tyreNumber || 'Empty' }}</strong>
+                <span>Position: {{ position.label }}</span>
+                <span>Status: {{ position.statusMeta.label }}</span>
+              </span>
+              <span class="tyre-tread tyre-tread-top"></span>
+              <span class="tyre-chip">
+                <span class="tyre-code">{{ position.tyre?.tyreNumber || position.label }}</span>
+              </span>
+              <span class="tyre-tread tyre-tread-bottom"></span>
+            </button>
+            }
+
+            <div class="axle-hub"></div>
+
+            @if (axle.rightInner; as position) {
+            <button type="button" class="tyre-node tyre-node-3d bottom-inner" [class]="position.statusMeta.cssClass"
+              [class.clickable]="isClickable(position.tyre)" (click)="onTyreNodeClick(position.tyre, position.label)">
+              <span class="tyre-tooltip">
+                <strong>{{ position.tyre?.tyreNumber || 'Empty' }}</strong>
+                <span>Position: {{ position.label }}</span>
+                <span>Status: {{ position.statusMeta.label }}</span>
+              </span>
+              <span class="tyre-tread tyre-tread-top"></span>
+              <span class="tyre-chip">
+                <span class="tyre-code">{{ position.tyre?.tyreNumber || position.label }}</span>
+              </span>
+              <span class="tyre-tread tyre-tread-bottom"></span>
+            </button>
+            }
+
+            @if (axle.rightOuter; as position) {
+            <button type="button" class="tyre-node tyre-node-3d bottom-outer" [class]="position.statusMeta.cssClass"
+              [class.clickable]="isClickable(position.tyre)" (click)="onTyreNodeClick(position.tyre, position.label)">
+              <span class="tyre-tooltip">
+                <strong>{{ position.tyre?.tyreNumber || 'Empty' }}</strong>
+                <span>Position: {{ position.label }}</span>
+                <span>Status: {{ position.statusMeta.label }}</span>
+              </span>
+              <span class="tyre-tread tyre-tread-top"></span>
+              <span class="tyre-chip">
+                <span class="tyre-code">{{ position.tyre?.tyreNumber || position.label }}</span>
+              </span>
+              <span class="tyre-tread tyre-tread-bottom"></span>
+            </button>
+            }
+          </div>
+
+          <div class="chassis-rail">
+            <span class="rail-line"></span>
+            <span class="rail-shaft"></span>
+            <span class="rail-line"></span>
+          </div>
+        </div>
+        }
+
+        <div class="truck-cab">
+          @if (frontAxleColumn(); as front) {
+          <div class="cab-front-axle">
+            <button type="button" class="tyre-node tyre-node-3d front-left-tyre"
+              [class]="front.left.statusMeta.cssClass" [class.clickable]="isIssued(front.left.tyre)"
+              (click)="onTyreNodeClick(front.left.tyre, front.left.label)">
+              <span class="tyre-tooltip">
+                <strong>{{ front.left.tyre?.tyreNumber || 'Empty' }}</strong>
+                <span>Position: {{ front.left.label }}</span>
+                <span>Status: {{ front.left.statusMeta.label }}</span>
+              </span>
+              <span class="tyre-tread tyre-tread-top"></span>
+              <span class="tyre-chip">
+                <span class="tyre-code">{{ front.left.tyre?.tyreNumber || front.left.label }}</span>
+              </span>
+              <span class="tyre-tread tyre-tread-bottom"></span>
+            </button>
+
+            <span class="cab-front-axle-bar"></span>
+
+            <button type="button" class="tyre-node tyre-node-3d front-right-tyre"
+              [class]="front.right.statusMeta.cssClass" [class.clickable]="isIssued(front.right.tyre)"
+              (click)="onTyreNodeClick(front.right.tyre, front.right.label)">
+              <span class="tyre-tooltip">
+                <strong>{{ front.right.tyre?.tyreNumber || 'Empty' }}</strong>
+                <span>Position: {{ front.right.label }}</span>
+                <span>Status: {{ front.right.statusMeta.label }}</span>
+              </span>
+              <span class="tyre-tread tyre-tread-top"></span>
+              <span class="tyre-chip">
+                <span class="tyre-code">{{ front.right.tyre?.tyreNumber || front.right.label }}</span>
+              </span>
+              <span class="tyre-tread tyre-tread-bottom"></span>
+            </button>
+          </div>
+          }
+
+          <div class="truck-cab-body">
+            <div class="truck-cab-roof"></div>
+            <div class="truck-cab-grille"></div>
+            <div class="truck-cab-window"></div>
+            <div class="truck-cab-mirror mirror-top"></div>
+            <div class="truck-cab-mirror mirror-bottom"></div>
+            <div class="truck-cab-bumper"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+    }
+
+    <p-dialog header="Receipt Tyre" [(visible)]="receiptDialogVisible" [modal]="true" [style]="{ width: '420px' }"
+      [closable]="!submittingReceipt()" (onHide)="closeReceiptDialog()">
+
+      @if (selectedTyreForReceipt(); as tyre) {
+      <div class="receipt-tyre-info">
+        <div class="info-row"><span>Tyre No.</span><strong>{{ tyre.tyreNumber }}</strong></div>
+        <div class="info-row"><span>Position</span><strong>{{ selectedTyrePositionLabel() }}</strong></div>
+        <div class="info-row"><span>Vehicle</span><strong>{{ selectedVehicle()?.vehicleNumber }}</strong></div>
+      </div>
+
+      <form [formGroup]="receiptForm" class="receipt-form">
+        <div class="field">
+          <label>Receipt Date & Time</label>
+          <p-datepicker formControlName="receiptDate" dateFormat="dd-M-yy" appendTo="body" [showIcon]="true"
+            [showTime]="true" hourFormat="24" styleClass="w-full" [style]="{ 'width': '100%' }"></p-datepicker>
+        </div>
+
+        <div class="field">
+          <label>Vehicle Current KM</label>
+          <p-inputNumber formControlName="vehicleCurrentKm" [min]="0" placeholder="e.g. 95000"></p-inputNumber>
+        </div>
+
+        <div class="field">
+          <label>Current Depth (mm)</label>
+          <p-inputNumber formControlName="currentDepth" [min]="0" [maxFractionDigits]="2"
+            placeholder="e.g. 8.5"></p-inputNumber>
+        </div>
+      </form>
+      }
+
+      <ng-template pTemplate="footer">
+        <button pButton type="button" label="Cancel" class="p-button-text" (click)="closeReceiptDialog()"
+          [disabled]="submittingReceipt()"></button>
+        <button pButton type="button" label="Receipt Tyre" [loading]="submittingReceipt()"
+          (click)="submitReceipt()"></button>
+      </ng-template>
+    </p-dialog>
+
+    <!-- Issued Dialog -->
+    <p-dialog header="Issue Tyre" [(visible)]="issueDialogVisible" [modal]="true" [style]="{ width: '440px' }"
+      [closable]="!submittingIssue()" (onHide)="closeIssueDialog()">
+
+      <div class="receipt-tyre-info">
+        <div class="info-row"><span>Vehicle</span><strong>{{ selectedVehicle()?.vehicleNumber }}</strong></div>
+        @if (issueMode() === 'position') {
+        <div class="info-row"><span>Position</span><strong>{{ selectedPositionLabelForIssue() }}</strong></div>
+        }
+      </div>
+
+      <form [formGroup]="issueForm" class="receipt-form">
+        <div class="field">
+          <label>Tyre (Stock)</label>
+          <app-lazy-dropdown [endpoint]="tyreMasterEndpoint" [payload]="tyreMasterPayload" optionLabel="tyreNumber"
+            optionValue="id" labelField="tyreNumber" placeholder="Select Stock Tyre" [value]="selectedTyreIdForIssue()"
+            [selectedOptionData]="selectedTyreForIssue()" (optionSelect)="onIssueTyreSelect($event)">
+          </app-lazy-dropdown>
+        </div>
+
+        @if (issueMode() === 'general') {
+        <div class="field">
+          <label>Wheel Position</label>
+          <app-lazy-dropdown [endpoint]="wheelPositionEndpoint" [payload]="wheelPositionPayload" optionLabel="codeValue"
+            optionValue="id" labelField="codeValue" placeholder="Select Wheel Position"
+            [value]="selectedWheelPositionId()" [selectedOptionData]="selectedWheelPositionOption()"
+            (optionSelect)="onIssueWheelPositionSelect($event)">
+          </app-lazy-dropdown>
+        </div>
+        }
+
+        <div class="field">
+          <label>Issue Date & Time</label>
+          <p-datepicker formControlName="issueDate" dateFormat="dd-M-yy" appendTo="body" [showIcon]="true"
+            [showTime]="true" hourFormat="24" styleClass="w-full" [style]="{ 'width': '100%' }"></p-datepicker>
+        </div>
+
+        <div class="field">
+          <label>Vehicle Current KM</label>
+          <p-inputNumber formControlName="vehicleCurrentKm" [min]="0" placeholder="e.g. 75000"></p-inputNumber>
+        </div>
+
+        <div class="field">
+          <label>Issue NSD (mm)</label>
+          <p-inputNumber formControlName="issueNsd" [min]="0" [maxFractionDigits]="2"
+            placeholder="e.g. 16.5"></p-inputNumber>
+        </div>
+      </form>
+
+      <ng-template pTemplate="footer">
+        <button pButton type="button" label="Cancel" class="p-button-text" (click)="closeIssueDialog()"
+          [disabled]="submittingIssue()"></button>
+        <button pButton type="button" label="Issue Tyre" [loading]="submittingIssue()" (click)="submitIssue()"></button>
+      </ng-template>
+    </p-dialog>
+
+  </div>
+</div>
