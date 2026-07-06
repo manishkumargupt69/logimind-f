@@ -70,7 +70,6 @@ interface WheelPositionOption {
 const STEPNEY_LABEL = 'Stepney';
 const TYRE_STATUS_META: Record<string, TyreStatusMeta> = {
   SCRAPPED: { cssClass: 'status-scrapped', label: 'Scrapped', legendColor: '#fca5a5' },
-  ISSUED: { cssClass: 'status-issued', label: 'Issued', legendColor: '#86efac' },
   ISSUEDTOVEHICLE: { cssClass: 'status-issued', label: 'Issued To Vehicle', legendColor: '#86efac' },
   STOCK: { cssClass: 'status-stock', label: 'Stock', legendColor: '#93c5fd' },
   AVAILABLE: { cssClass: 'status-stock', label: 'Stock', legendColor: '#93c5fd' }
@@ -295,10 +294,6 @@ export class TyreManagementComponent {
       }
       bySlot.set(key, entry);
     });
-
-    // Agar kisi wajah se pair ka sirf ek side active hua (jaise totalTyres beech mein cut ho
-    // jaaye, ya sirf outer tyres hi entered ho), toh missing side ko silently drop na karo —
-    // uski jagah Empty placeholder bhar do, taaki poora column gayab na ho.
     bySlot.forEach((entry) => {
       if (!entry.left) {
         const def = POSITION_DEFINITIONS.find((d) => d.axle === entry.axle && d.slot === entry.slot && d.side === 'left');
