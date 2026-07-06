@@ -117,8 +117,8 @@ export const CONFIG_ROUTES: Routes = [
     },
     {
         path: 'inspection-response',
-        data: { breadcrumb: 'Inspection Form Responses' },
-        loadComponent: () => import('./inspection-form/inspection-form.component').then((m) => m.InspectionFormComponent)
+        data: { breadcrumb: 'Questionnaire Response' },
+        loadComponent: () => import('./questionnaire-form/questionnaire-form.component').then((m) => m.QuestionnaireFormComponent)
     },
     {
         path: 'notification',

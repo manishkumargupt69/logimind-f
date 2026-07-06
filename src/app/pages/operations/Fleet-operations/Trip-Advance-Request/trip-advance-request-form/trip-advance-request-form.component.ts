@@ -152,7 +152,18 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
         advancePurpose: true,
         hsdSource: true,
         fuelVendor: true,
-        trip: { include: { tripSheet: true } }
+        trip: {
+          include: {
+            tripSheet: {
+              include: {
+                fromLocation: true,
+                toLocation: true,
+                customer: true,
+                status: true
+              }
+            }
+          }
+        }
       }
     };
     this.tripAdvanceRequestService.detailTripAdvance(id, payload)
@@ -172,7 +183,35 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
     this.selectedVehicleOption = data.vehicle ? { ...data.vehicle } : null;
 
     if (data.trip) {
-      this.tripDetails = data.trip;
+      this.tripDetails = {
+        ...data.trip,
+        fleetTraffic: data.fleetTrafficName || data.trip?.fleetTraffic,
+        fleetTrafficId: data.fleetTrafficId || data.trip?.fleetTrafficId,
+        fleetTrafficName: data.fleetTrafficName || data.trip?.fleetTrafficName,
+        fleetSupervisorId: data.fleetSupervisorId,
+        fleetSupervisorName: data.fleetSupervisorName,
+        driverName: data.driverName || data.trip?.driverName,
+        driverContact: data.driverMobile || data.trip?.driverContact || data.driver?.mobile,
+        driver: data.driver || data.trip?.driver,
+        customerName: data.customerName || data.trip?.customerName || data.customer?.nameCode || data.customerName,
+        tripLocation: data.tripLocation || data.trip?.tripLocation,
+        routeName: data.trip?.routeName || (data.tripLoadFrom && data.tripLoadTo ? `${data.tripLoadFrom} - ${data.tripLoadTo}` : data.tripLocation || data.trip?.tripLocation),
+        fromLocation: data.tripLoadFrom || data.trip?.fromLocation || data.trip?.tripSheet?.fromLocation,
+        toLocation: data.tripLoadTo || data.trip?.toLocation || data.trip?.tripSheet?.toLocation,
+        tripCategory: data.tripCategory ? { codeValue: data.tripCategory } : data.trip?.tripCategory,
+        status: data.tripStatus ? { codeValue: data.tripStatus } : data.trip?.status,
+        tripNumber: data.tripNumber || data.trip?.tripNumber,
+        gpsLocation: data.gpsLocation || data.trip?.gpsLocation,
+        gpsDateTime: data.gpsLocationDateTime || data.trip?.gpsLocationDateTime || data.trip?.gpsDateTime,
+        tripSheet: data.tripSheetStartDate ? {
+          tripSheetNumber: data.tripSheetNumber || data.trip?.tripSheet?.tripSheetNumber || 'N/A',
+          startDate: data.tripSheetStartDate,
+          fromDate: data.tripSheetStartDate,
+          lastTrip: data.lastTrip || data.trip?.tripSheet?.lastTrip,
+          lastTripNumber: data.lastTripNumber || data.trip?.tripSheet?.lastTripNumber,
+          status: data.tripSheetStatus || data.trip?.tripSheet?.status
+        } : data.trip?.tripSheet
+      };
     }
 
     if (data.advanceTypeId) {
@@ -226,7 +265,7 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
     if (data.hsdSourceId) {
       this.onHsdSourceChange(data.hsdSourceId);
     }
-    if (data.vehicleId) {
+    if (data.vehicleId && !this.isEditMode && !this.isViewMode) {
       this.onVehicleChange(data.vehicleId);
     }
 
@@ -242,13 +281,47 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
     }
 
     const fetchTrip = (filters: any = {}) => {
-      this.fleetOperationsService.getTripDetailsByVehicle(vehicleId, filters, { tripSheet: true })
+      this.fleetOperationsService.getTripDetailsByVehicle(vehicleId, filters, {
+        fromLocation: true,
+        toLocation: true,
+        fleetSupervisor: true,
+        tripSheet: {
+          include: {
+            fromLocation: true,
+            toLocation: true,
+            customer: true,
+            status: true
+          }
+        },
+        vehicle: {
+          include: {
+            fleetTraffic: {
+              include: {
+                fleetSupervisor: true
+              }
+            }
+          }
+        }
+      })
         .pipe(takeUntil(this.destroy$))
         .subscribe({
           next: (res: any) => {
             const tripRecords = res?.data?.data || [];
             if (tripRecords.length > 0) {
-              this.tripDetails = tripRecords[0];
+              const trip = tripRecords[0];
+              this.tripDetails = {
+                ...trip,
+                fleetSupervisorId: trip.fleetSupervisor?.id || trip.vehicle?.fleetTraffic?.fleetSupervisor?.id || trip.fleetSupervisorId || null,
+                fleetSupervisorName: trip.fleetSupervisorName || trip.vehicle?.fleetSupervisor || trip.vehicle?.fleetTraffic?.fleetSupervisor?.nameCode || trip.fleetSupervisor?.nameCode || '',
+                fleetTraffic: trip.fleetTraffic || trip.vehicle?.fleetTraffic?.fleetTrafficName || '',
+                fromLocation: trip.source || trip.fromLocation || trip.tripSheet?.fromLocation || null,
+                toLocation: trip.destination || trip.toLocation || trip.tripSheet?.toLocation || null,
+                tripLoadFrom: trip.source || trip.tripLoadFrom || trip.fromLocation?.nameCode || trip.fromLocation || trip.tripSheet?.fromLocation?.nameCode || trip.tripSheet?.fromLocation || null,
+                tripLoadTo: trip.destination || trip.tripLoadTo || trip.toLocation?.nameCode || trip.toLocation || trip.tripSheet?.toLocation?.nameCode || trip.tripSheet?.toLocation || null,
+                lastTrip: trip.lastTrip || trip.tripSheet?.lastTrip || null,
+                lastTripNumber: trip.lastTripNumber || trip.tripSheet?.lastTripNumber || null,
+                routeName: trip.routeName || (trip.source && trip.destination ? `${trip.source} - ${trip.destination}` : '') || (trip.tripSheet?.fromLocation && trip.tripSheet?.toLocation ? `${trip.tripSheet.fromLocation.nameCode || trip.tripSheet.fromLocation} - ${trip.tripSheet.toLocation.nameCode || trip.tripSheet.toLocation}` : trip.tripLocation || '')
+              };
             } else {
               if ('endDate' in filters) {
                 fetchTrip({});
@@ -431,6 +504,12 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
       fuelTypeId: formValue.hsdSourceId || null,
       fleetTrafficId: this.tripDetails?.fleetTrafficId || null,
       fleetTrafficName: this.tripDetails?.fleetTraffic || null,
+      fleetSupervisorId: this.tripDetails?.fleetSupervisorId || null,
+      fleetSupervisorName: this.tripDetails?.fleetSupervisorName || null,
+      tripLoadFrom: this.tripDetails?.tripLoadFrom || this.tripDetails?.tripSheet?.fromLocation?.nameCode || this.tripDetails?.tripSheet?.fromLocation || this.tripDetails?.fromLocation || null,
+      tripLoadTo: this.tripDetails?.tripLoadTo || this.tripDetails?.tripSheet?.toLocation?.nameCode || this.tripDetails?.tripSheet?.toLocation || this.tripDetails?.toLocation || null,
+      tripStatus: this.tripDetails?.status?.codeValue || this.tripDetails?.status || null,
+      tripSheetStatus: this.tripDetails?.tripSheet?.status?.codeValue || this.tripDetails?.tripSheet?.status || null,
       hsdLtr: formValue.hsdLtr || null,
       budgetedCash: this.tripDetails?.budgetCash || 0,
       budgetedDiesel: this.tripDetails?.budgetedDiesel || 0,

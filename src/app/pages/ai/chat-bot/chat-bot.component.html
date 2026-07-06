@@ -10,14 +10,25 @@
           <i class="pi pi-sparkles cb-logo-icon"></i>
         </div>
         <div class="cb-header-title">
-          <span class="cb-title-text" appTranslate="label.chatBot" appTranslateDefault="AI Assistant"></span>
-          <span class="cb-title-badge">
-            <span class="cb-badge-dot"></span>
-            <span appTranslate="common.online" appTranslateDefault="Online"></span>
-          </span>
+          <div class="cb-title-row">
+            <span class="cb-title-text" appTranslate="label.chatBot" appTranslateDefault="AI Assistant"></span>
+            <span class="cb-title-badge">
+              <span class="cb-badge-dot"></span>
+              <span appTranslate="common.online" appTranslateDefault="Online"></span>
+            </span>
+          </div>
+          <span class="cb-title-sub" appTranslate="common.startConversation" appTranslateDefault="Ask me anything — I can help with data, analysis, and insights."></span>
         </div>
       </div>
       <div class="cb-header-actions">
+        <div class="cb-header-stats" *ngIf="hasMessages">
+          <span class="cb-stat-badge" pTooltip="Total messages" tooltipPosition="bottom">
+            <i class="pi pi-comments"></i>&nbsp;{{ messageCount }}
+          </span>
+          <span class="cb-stat-badge cb-stat-starred" *ngIf="starredCount > 0" pTooltip="Starred messages" tooltipPosition="bottom">
+            <i class="pi pi-star-fill"></i>&nbsp;{{ starredCount }}
+          </span>
+        </div>
         <button
           pButton
           type="button"
@@ -46,28 +57,34 @@
 
       <!-- Welcome Screen -->
       <div *ngIf="!hasMessages" class="cb-welcome">
-        <div class="cb-welcome-icon-wrap">
-          <span class="cb-welcome-icon"><i class="pi pi-sparkles"></i></span>
-          <div class="cb-welcome-glow"></div>
+        <div class="cb-welcome-greeting">
+          <span class="cb-greeting-salutation">{{ greeting }}<span *ngIf="userName">, {{ userName }}</span>!</span>
+          <span class="cb-greeting-sub">What can I help you with today?</span>
         </div>
-        <h2 class="cb-welcome-title" appTranslate="label.chatBot" appTranslateDefault="AI Assistant"></h2>
-        <p class="cb-welcome-subtitle" appTranslate="common.startConversation" appTranslateDefault="Ask me anything — I can help with data, analysis, and insights."></p>
         <div class="cb-suggestions">
-          <button class="cb-suggestion-chip" (click)="userInput = 'Summarize the key features of this TMS system'; sendMessage()">
-            <i class="pi pi-file-check"></i>
-            <span>Summarize TMS features</span>
+          <button class="cb-suggestion-chip" (click)="userInput = 'Summarize the key features of this LogiNetra system'; sendMessage()">
+            <span class="cb-chip-icon"><i class="pi pi-file-check"></i></span>
+            <span class="cb-chip-title">LogiNetra Features</span>
           </button>
           <button class="cb-suggestion-chip" (click)="userInput = 'How do I create a new booking in the system?'; sendMessage()">
-            <i class="pi pi-map-marker"></i>
-            <span>How to create booking?</span>
+            <span class="cb-chip-icon"><i class="pi pi-map-marker"></i></span>
+            <span class="cb-chip-title">Create Booking</span>
           </button>
           <button class="cb-suggestion-chip" (click)="userInput = 'Explain the trip planning workflow'; sendMessage()">
-            <i class="pi pi-directions"></i>
-            <span>Trip planning workflow</span>
+            <span class="cb-chip-icon"><i class="pi pi-directions"></i></span>
+            <span class="cb-chip-title">Trip Planning</span>
           </button>
           <button class="cb-suggestion-chip" (click)="userInput = 'What are the key reports available?'; sendMessage()">
-            <i class="pi pi-chart-bar"></i>
-            <span>Available reports</span>
+            <span class="cb-chip-icon"><i class="pi pi-chart-bar"></i></span>
+            <span class="cb-chip-title">Available Reports</span>
+          </button>
+          <button class="cb-suggestion-chip" (click)="userInput = 'Give me a fleet maintenance overview with vehicle status table, upcoming maintenance schedule, and service alerts.'; sendMessage()">
+            <span class="cb-chip-icon"><i class="pi pi-car"></i></span>
+            <span class="cb-chip-title">Fleet Maintenance</span>
+          </button>
+          <button class="cb-suggestion-chip cb-suggestion-chip-featured" (click)="triggerSupportTicketReport()">
+            <span class="cb-chip-icon"><i class="pi pi-ticket"></i></span>
+            <span class="cb-chip-title">Ticket Report</span>
           </button>
         </div>
       </div>
@@ -103,12 +120,81 @@
             <div
               *ngIf="!msg.isLoading && msg.role === 'assistant'"
               class="cb-md-content"
+              [class.cb-md-streaming]="msg.isStreaming"
+              [class.cb-md-error]="msg.hasError"
               [innerHTML]="parseMarkdown(msg.content)">
+            </div>
+            <span *ngIf="msg.isStreaming" class="cb-stream-cursor"></span>
+            <!-- Retry button on error -->
+            <div *ngIf="msg.hasError && !msg.isLoading" class="cb-error-actions">
+              <button class="cb-retry-btn" (click)="retryMessage(msg)" type="button">
+                <i class="pi pi-refresh"></i>
+                <span>Retry</span>
+              </button>
             </div>
           </div>
 
+          <!-- Hover action toolbar -->
+          <div
+            *ngIf="!msg.isLoading"
+            class="cb-msg-hover-bar"
+            [class.cb-hover-bar-user]="msg.role === 'user'">
+
+            <!-- Copy -->
+            <button class="cb-hbar-btn" (click)="copyMessage(msg)" pTooltip="Copy" tooltipPosition="bottom" type="button">
+              <i class="pi pi-copy"></i>
+            </button>
+
+            <!-- Retry AI response (assistant only, not while loading) -->
+            <button
+              *ngIf="msg.role === 'assistant' && !isLoading"
+              class="cb-hbar-btn"
+              (click)="retryMessage(msg)"
+              pTooltip="Regenerate response"
+              tooltipPosition="bottom"
+              type="button">
+              <i class="pi pi-refresh"></i>
+            </button>
+
+            <!-- Edit (user only, not while loading) -->
+            <button
+              *ngIf="msg.role === 'user' && !isLoading"
+              class="cb-hbar-btn"
+              (click)="editMessage(msg)"
+              pTooltip="Edit & modify"
+              tooltipPosition="bottom"
+              type="button">
+              <i class="pi pi-pencil"></i>
+            </button>
+
+            <!-- Re-send (user only) -->
+            <button
+              *ngIf="msg.role === 'user' && !isLoading"
+              class="cb-hbar-btn"
+              (click)="retryUserMessage(msg)"
+              pTooltip="Re-send"
+              tooltipPosition="bottom"
+              type="button">
+              <i class="pi pi-replay"></i>
+            </button>
+
+            <!-- Star -->
+            <button
+              class="cb-hbar-btn"
+              [class.cb-hbar-starred]="msg.isStarred"
+              (click)="toggleStar(msg)"
+              [pTooltip]="msg.isStarred ? 'Unstar' : 'Star'"
+              tooltipPosition="bottom"
+              type="button">
+              <i [ngClass]="msg.isStarred ? 'pi pi-star-fill' : 'pi pi-star'"></i>
+            </button>
+          </div>
+
           <!-- Timestamp -->
-          <span class="cb-timestamp">{{ formatTime(msg.timestamp) }}</span>
+          <div class="cb-msg-meta-row">
+            <span class="cb-timestamp">{{ formatTime(msg.timestamp) }}</span>
+            <i *ngIf="msg.isStarred" class="pi pi-star-fill cb-starred-dot"></i>
+          </div>
         </div>
 
         <!-- User Avatar -->
@@ -122,7 +208,17 @@
 
     <!-- Input Area -->
     <div class="cb-input-area">
-      <div class="cb-input-card">
+
+      <!-- Editing mode banner -->
+      <div *ngIf="editingMsgId" class="cb-editing-banner">
+        <i class="pi pi-pencil"></i>
+        <span>Editing a previous message — modify below and send</span>
+        <button class="cb-editing-cancel" (click)="cancelEditMode()" type="button" pTooltip="Discard edit" tooltipPosition="top">
+          <i class="pi pi-times"></i>
+        </button>
+      </div>
+
+      <div class="cb-input-card" [class.cb-input-editing]="editingMsgId">
         <textarea
           #messageTextarea
           class="cb-textarea"
@@ -131,10 +227,9 @@
           (input)="onTextareaInput($event)"
           [disabled]="isLoading"
           rows="1"
-          placeholder="Ask me anything... (Shift+Enter for new line)">
+          placeholder="Ask anything… (Shift+Enter for new line)">
         </textarea>
         <div class="cb-input-actions">
-          <span class="cb-input-hint">Shift+Enter for new line</span>
           <button
             class="cb-send-btn"
             [class.cb-send-btn-active]="userInput.trim() && !isLoading"
@@ -150,69 +245,96 @@
 
   </div>
 
-  <!-- HISTORY PANEL -->
+  <!-- RIGHT PANEL -->
   <div class="cb-history-panel" [class.cb-history-panel-open]="showHistory" role="complementary">
 
-    <!-- History Header -->
-    <div class="cb-history-header">
-      <div class="cb-history-title-wrap">
-        <i class="pi pi-history cb-history-icon"></i>
-        <span class="cb-history-title" appTranslate="label.conversationHistory" appTranslateDefault="History"></span>
-        <span class="cb-history-count" *ngIf="conversations.length > 0">{{ conversations.length }}</span>
+    <!-- ── TOP HALF: Hot & Quick Searches ──────────────── -->
+    <div class="cb-panel-top">
+
+      <div class="cb-panel-section-hdr">
+        <div class="cb-panel-section-title">
+          <i class="pi pi-bolt"></i>
+          <span>Hot &amp; Quick Searches</span>
+        </div>
+        <button
+          pButton type="button" icon="pi pi-times"
+          class="p-button-text p-button-sm cb-history-close-btn"
+          (click)="toggleHistory()">
+        </button>
       </div>
+
+      <div class="cb-shortcuts-list">
+        <button
+          *ngFor="let s of quickPrompts"
+          class="cb-shortcut-item"
+          [class.cb-shortcut-featured]="s.featured"
+          (click)="sendShortcut(s.prompt)">
+          <span class="cb-shortcut-icon" [class.cb-icon-amber]="s.featured">
+            <i [class]="s.icon"></i>
+          </span>
+          <div class="cb-shortcut-text">
+            <span class="cb-shortcut-label">{{ s.label }}</span>
+            <span class="cb-shortcut-desc">{{ s.desc }}</span>
+          </div>
+          <i class="pi pi-send cb-shortcut-send"></i>
+        </button>
+      </div>
+
+    </div>
+
+    <!-- ── SPLIT DIVIDER ───────────────────────────────── -->
+    <div class="cb-panel-split-divider">
+      <i class="pi pi-history cb-split-icon"></i>
+      <span class="cb-panel-split-label">Conversation History</span>
+      <span class="cb-history-count" *ngIf="conversations.length > 0">{{ conversations.length }}</span>
+      <div class="cb-split-spacer"></div>
       <button
-        pButton
-        type="button"
-        icon="pi pi-times"
-        class="p-button-text p-button-sm cb-history-close-btn"
-        (click)="toggleHistory()">
-      </button>
-    </div>
-
-    <!-- New Chat Button in History -->
-    <div class="cb-history-new">
-      <button class="cb-history-new-btn" (click)="newConversation()">
+        class="cb-history-new-btn-icon"
+        (click)="newConversation()"
+        pTooltip="New conversation"
+        tooltipPosition="left">
         <i class="pi pi-plus"></i>
-        <span appTranslate="label.newConversation" appTranslateDefault="New Conversation"></span>
       </button>
     </div>
 
-    <!-- Conversation Groups -->
-    <div class="cb-history-list">
-      <ng-container *ngIf="conversations.length > 0; else noHistory">
-        <div
-          *ngFor="let group of getConversationGroups(); trackBy: trackByGroup"
-          class="cb-history-group">
-          <div class="cb-history-group-label">{{ group.label }}</div>
-          <button
-            *ngFor="let conv of group.items; trackBy: trackByConv"
-            class="cb-history-item"
-            [class.cb-history-item-active]="conv.id === activeConversation?.id"
-            (click)="selectConversation(conv)">
-            <div class="cb-history-item-icon">
-              <i class="pi pi-comment"></i>
-            </div>
-            <div class="cb-history-item-content">
-              <span class="cb-history-item-title">{{ conv.title }}</span>
-              <span class="cb-history-item-meta">{{ formatRelativeDate(conv.updatedAt) }} · {{ conv.messages.length }} msg</span>
-            </div>
+    <!-- ── BOTTOM HALF: History ────────────────────────── -->
+    <div class="cb-panel-bottom">
+      <div class="cb-history-list">
+        <ng-container *ngIf="conversations.length > 0; else noHistory">
+          <div
+            *ngFor="let group of getConversationGroups(); trackBy: trackByGroup"
+            class="cb-history-group">
+            <div class="cb-history-group-label">{{ group.label }}</div>
             <button
-              class="cb-history-item-delete"
-              (click)="deleteConversation(conv, $event)"
-              pTooltip="Delete"
-              tooltipPosition="left">
-              <i class="pi pi-trash"></i>
+              *ngFor="let conv of group.items; trackBy: trackByConv"
+              class="cb-history-item"
+              [class.cb-history-item-active]="conv.id === activeConversation?.id"
+              (click)="selectConversation(conv)">
+              <div class="cb-history-item-icon">
+                <i class="pi pi-comment"></i>
+              </div>
+              <div class="cb-history-item-content">
+                <span class="cb-history-item-title">{{ conv.title }}</span>
+                <span class="cb-history-item-meta">{{ formatRelativeDate(conv.updatedAt) }} · {{ conv.messages.length }} msg</span>
+              </div>
+              <button
+                class="cb-history-item-delete"
+                (click)="deleteConversation(conv, $event)"
+                pTooltip="Delete"
+                tooltipPosition="left">
+                <i class="pi pi-trash"></i>
+              </button>
             </button>
-          </button>
-        </div>
-      </ng-container>
+          </div>
+        </ng-container>
 
-      <ng-template #noHistory>
-        <div class="cb-history-empty">
-          <i class="pi pi-comments cb-history-empty-icon"></i>
-          <p appTranslate="common.noConversations" appTranslateDefault="No conversations yet"></p>
-        </div>
-      </ng-template>
+        <ng-template #noHistory>
+          <div class="cb-history-empty">
+            <i class="pi pi-comments cb-history-empty-icon"></i>
+            <p appTranslate="common.noConversations" appTranslateDefault="No conversations yet"></p>
+          </div>
+        </ng-template>
+      </div>
     </div>
 
   </div>
