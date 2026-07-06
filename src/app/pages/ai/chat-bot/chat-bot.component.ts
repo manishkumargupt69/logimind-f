@@ -18,6 +18,7 @@ import { AvatarModule } from 'primeng/avatar';
 import { BadgeModule } from 'primeng/badge';
 import { TranslateDirective } from '@/core/i18n/translate.directive';
 import { TranslationService } from '@/core/i18n/translation.service';
+import { SessionFacade } from '@/core/session/session.facade';
 import { AiService } from '../ai.service';
 import { ChatIdbService, ConversationRecord } from '../chat-idb.service';
 import { Subject, takeUntil } from 'rxjs';
@@ -62,6 +63,7 @@ export class ChatBotComponent implements OnInit, OnDestroy {
   private readonly aiService = inject(AiService);
   private readonly sanitizer = inject(DomSanitizer);
   private readonly translationService = inject(TranslationService);
+  private readonly sessionFacade = inject(SessionFacade);
   private readonly chatIdb = inject(ChatIdbService);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly destroy$ = new Subject<void>();
@@ -658,6 +660,19 @@ export class ChatBotComponent implements OnInit, OnDestroy {
 
   get starredCount(): number {
     return (this.activeConversation?.messages ?? []).filter((m) => m.isStarred).length;
+  }
+
+  get userName(): string {
+    const info = this.sessionFacade.getLoginInfo<{ userData?: { name?: string } }>();
+    return info?.userData?.name ?? '';
+  }
+
+  get greeting(): string {
+    const h = new Date().getHours();
+    if (h < 12) return 'Good morning';
+    if (h < 17) return 'Good afternoon';
+    if (h < 21) return 'Good evening';
+    return 'Good night';
   }
 
   onTextareaInput(event: Event): void {
