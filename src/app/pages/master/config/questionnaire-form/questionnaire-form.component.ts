@@ -10,24 +10,24 @@ import { Subject, takeUntil } from 'rxjs';
 import { UtilityService } from 'src/app/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { RoleManagementService } from '@/shared/services/role-management.service';
-import { InspectionFormResponseItem, InspectionFormSearchResponse } from './inspection-form.model';
-import { InspectionFormService } from './inspection-form.service';
+import { InspectionFormResponseItem, InspectionFormSearchResponse } from './questionnaire-form.model';
+import { QuestionnaireFormService } from './questionnaire-form.service';
 import { DynamicFormConfig } from '../form-config/form-config.model';
 import { FormConfigRenderComponent } from '../form-config/form-config-render.component';
 
 @Component({
-  selector: 'app-inspection-form',
+  selector: 'app-questionnaire-form',
   standalone: true,
   providers: [ConfirmationService],
   imports: [CommonModule, MasterListComponent, ConfirmDialogModule, DialogModule, FormConfigRenderComponent],
-  templateUrl: './inspection-form.component.html',
-  styleUrl: './inspection-form.component.scss',
+  templateUrl: './questionnaire-form.component.html',
+  styleUrl: './questionnaire-form.component.scss',
   encapsulation: ViewEncapsulation.None
 })
-export class InspectionFormComponent implements OnInit, OnDestroy {
+export class QuestionnaireFormComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly confirmationService = inject(ConfirmationService);
-  private readonly inspectionFormService = inject(InspectionFormService);
+  private readonly questionnaireFormService = inject(QuestionnaireFormService);
   private readonly roleManagementService = inject(RoleManagementService);
   private readonly utilityService = inject(UtilityService);
   private readonly translationService = inject(TranslationService);
@@ -66,7 +66,7 @@ export class InspectionFormComponent implements OnInit, OnDestroy {
     }
   };
 
-  exportFn = (payload: object) => this.inspectionFormService.search(this.buildPayload(payload));
+  exportFn = (payload: object) => this.questionnaireFormService.search(this.buildPayload(payload));
 
   ngOnInit(): void {
     this.route.queryParams.pipe(takeUntil(this.destroy$)).subscribe((params) => {
@@ -77,7 +77,7 @@ export class InspectionFormComponent implements OnInit, OnDestroy {
         sessionStorage.setItem('currentComponent', this.componentName);
       } else {
         this.moduleName = sessionStorage.getItem('currentModule') || 'Master';
-        this.componentName = sessionStorage.getItem('currentComponent') || 'Inspection Form';
+        this.componentName = sessionStorage.getItem('currentComponent') || 'Questionnaire Form';
       }
       this.setToolbarPermissions();
     });
@@ -106,8 +106,12 @@ export class InspectionFormComponent implements OnInit, OnDestroy {
         questionaryConfig: {
           select: {
             heading: true,
+            headingHi: true,
             title: true,
+            titleHi: true,
             formId: true,
+            sections: true,
+            sectionsHi: true,
             module: { select: { componentName: true } },
             subModule: { select: { componentName: true } },
             component: { select: { componentName: true } },
@@ -177,7 +181,7 @@ export class InspectionFormComponent implements OnInit, OnDestroy {
       header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        this.inspectionFormService.delete(idArray).pipe(takeUntil(this.destroy$)).subscribe({
+        this.questionnaireFormService.delete(idArray).pipe(takeUntil(this.destroy$)).subscribe({
           next: () => {
             this.utilityService.showSuccess(
               this.t('messages.deletedSuccessfully', 'Deleted successfully')
@@ -199,7 +203,7 @@ export class InspectionFormComponent implements OnInit, OnDestroy {
   }
 
   private getData(): void {
-    this.inspectionFormService.search(this.buildPayload()).pipe(takeUntil(this.destroy$)).subscribe({
+    this.questionnaireFormService.search(this.buildPayload()).pipe(takeUntil(this.destroy$)).subscribe({
       next: (response: InspectionFormSearchResponse) => {
         this.rowData = response?.data?.data || [];
         this.totalItems = response?.data?.totalRecords || 0;
@@ -250,11 +254,14 @@ export class InspectionFormComponent implements OnInit, OnDestroy {
         id: detail.inspectionFormConfigId,
         formId: detail.inspectionFormConfigId,
         heading: config.heading || '',
+        headingHi: config.headingHi,
         title: config.title || '',
+        titleHi: config.titleHi,
         moduleId: '',
         subModuleId: '',
         componentId: '',
         inspectionDate: !!detail.inspectionDate,
+        sectionsHi: config.sectionsHi,
         sections: responsesArray.map((section, sectionIndex) => ({
           id: section.sectionId || sectionIndex + 1,
           title: section.sectionTitle,
@@ -278,11 +285,14 @@ export class InspectionFormComponent implements OnInit, OnDestroy {
         id: config.id || detail.inspectionFormConfigId,
         formId: config.formId || detail.inspectionFormConfigId,
         heading: config.heading || '',
+        headingHi: config.headingHi,
         title: config.title || '',
+        titleHi: config.titleHi,
         moduleId: config.moduleId || '',
         subModuleId: config.subModuleId || '',
         componentId: config.componentId || '',
         inspectionDate: !!config.inspectionDate,
+        sectionsHi: config.sectionsHi,
         sections: sections.map((section: any, sectionIndex: number) => ({
           id: section.id || sectionIndex + 1,
           title: section.title,

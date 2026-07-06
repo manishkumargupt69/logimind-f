@@ -23,10 +23,15 @@
             <!-- Trip Details Fields (shown when trip exists) -->
 
             <div class="col-span-12 md:col-span-3">
-                <label class="block mb-2 font-medium text-gray-600">{{ t('label.customerName', 'Customer Name')
+                <label class="block mb-2 font-medium text-gray-600">{{ t('label.supervisor', 'Supervisor') }}</label>
+                <input pInputText [value]="tripDetails?.fleetSupervisorName || t('common.notAvailable', 'N/A')"
+                    [readonly]="true" class="w-full" style="background:#f1f5f9; color:#64748b;" />
+            </div>
+
+            <div class="col-span-12 md:col-span-3">
+                <label class="block mb-2 font-medium text-gray-600">{{ t('label.tripsheetNo', 'Trip Sheet No.')
                     }}</label>
-                <input pInputText
-                    [value]="tripDetails?.customerName || tripDetails?.customer?.nameCode || t('common.notAvailable', 'N/A')"
+                <input pInputText [value]="tripDetails?.tripSheet?.tripSheetNumber || t('common.notAvailable', 'N/A')"
                     [readonly]="true" class="w-full" style="background:#f1f5f9; color:#64748b;" />
             </div>
 
@@ -39,9 +44,17 @@
             </div>
 
             <div class="col-span-12 md:col-span-3">
-                <label class="block mb-2 font-medium text-gray-600">{{ t('label.tripNumber', 'Trip Number') }}</label>
+                <label class="block mb-2 font-medium text-gray-600">{{ t('label.tripSheetStartDate', 'Trip Sheet Start
+                    Date') }}</label>
                 <input pInputText
-                    [value]="tripDetails?.tripNumber || tripDetails?.tripNo || t('common.notAvailable', 'N/A')"
+                    [value]="(tripDetails?.tripSheet?.fromDate | date:'mediumDate') || (tripDetails?.tripSheet?.startDate | date:'mediumDate') || t('common.notAvailable', 'N/A')"
+                    [readonly]="true" class="w-full" style="background:#f1f5f9; color:#64748b;" />
+            </div>
+
+            <div class="col-span-12 md:col-span-3">
+                <label class="block mb-2 font-medium text-gray-600">{{ t('label.lastTrip', 'Last Trip') }}</label>
+                <input pInputText
+                    [value]="tripDetails?.tripSheet?.lastTrip || tripDetails?.tripSheet?.lastTripNumber || tripDetails?.lastTrip || tripDetails?.lastTripNumber || t('common.notAvailable', 'N/A')"
                     [readonly]="true" class="w-full" style="background:#f1f5f9; color:#64748b;" />
             </div>
 
@@ -52,8 +65,37 @@
             </div>
 
             <div class="col-span-12 md:col-span-3">
-                <label class="block mb-2 font-medium text-gray-600">{{ t('label.tripLocation', 'Trip Location')
+                <label class="block mb-2 font-medium text-gray-600">{{ t('label.tripLoadFrom', 'Trip Load From')
                     }}</label>
+                <input pInputText
+                    [value]="tripDetails?.tripLoadFrom || tripDetails?.tripSheet?.fromLocation?.nameCode || tripDetails?.tripSheet?.fromLocation?.codeValue || tripDetails?.tripSheet?.fromLocation || tripDetails?.fromLocation?.nameCode || tripDetails?.fromLocation?.codeValue || tripDetails?.fromLocation || t('common.notAvailable', 'N/A')"
+                    [readonly]="true" class="w-full" style="background:#f1f5f9; color:#64748b;" />
+            </div>
+
+            <div class="col-span-12 md:col-span-3">
+                <label class="block mb-2 font-medium text-gray-600">{{ t('label.tripLoadTo', 'Trip Load To') }}</label>
+                <input pInputText
+                    [value]="tripDetails?.tripLoadTo || tripDetails?.tripSheet?.toLocation?.nameCode || tripDetails?.tripSheet?.toLocation?.codeValue || tripDetails?.tripSheet?.toLocation || tripDetails?.toLocation?.nameCode || tripDetails?.toLocation?.codeValue || tripDetails?.toLocation || t('common.notAvailable', 'N/A')"
+                    [readonly]="true" class="w-full" style="background:#f1f5f9; color:#64748b;" />
+            </div>
+
+            <div class="col-span-12 md:col-span-3">
+                <label class="block mb-2 font-medium text-gray-600">{{ t('label.customerName', 'Customer Name')
+                    }}</label>
+                <input pInputText
+                    [value]="tripDetails?.tripSheet?.customer?.nameCode || tripDetails?.tripSheet?.customerName || tripDetails?.customerName || tripDetails?.customer?.nameCode || t('common.notAvailable', 'N/A')"
+                    [readonly]="true" class="w-full" style="background:#f1f5f9; color:#64748b;" />
+            </div>
+
+            <div class="col-span-12 md:col-span-3">
+                <label class="block mb-2 font-medium text-gray-600">{{ t('label.tripNumber', 'Trip Number') }}</label>
+                <input pInputText
+                    [value]="tripDetails?.tripNumber || tripDetails?.tripNo || t('common.notAvailable', 'N/A')"
+                    [readonly]="true" class="w-full" style="background:#f1f5f9; color:#64748b;" />
+            </div>
+
+            <div class="col-span-12 md:col-span-3">
+                <label class="block mb-2 font-medium text-gray-600">{{ t('label.routeName', 'Route') }}</label>
                 <input pInputText
                     [value]="tripDetails?.routeName || tripDetails?.tripLocation || t('common.notAvailable', 'N/A')"
                     [readonly]="true" class="w-full" style="background:#f1f5f9; color:#64748b;" />
@@ -76,10 +118,11 @@
             </div>
 
             <div class="col-span-12 md:col-span-3">
-                <label class="block mb-2 font-medium text-gray-600">{{ t('label.fleetTraffic', 'Fleet Traffic')
+                <label class="block mb-2 font-medium text-gray-600">{{ t('label.tripSheetStatus', 'Trip Sheet Status')
                     }}</label>
-                <input pInputText [value]="tripDetails?.fleetTraffic || '0'" [readonly]="true" class="w-full"
-                    style="background:#f1f5f9; color:#64748b;" />
+                <input pInputText
+                    [value]="tripDetails?.tripSheet?.status?.codeValue || tripDetails?.tripSheet?.status || t('common.notAvailable', 'N/A')"
+                    [readonly]="true" class="w-full" style="background:#f1f5f9; color:#64748b;" />
             </div>
 
             <!-- Advance Type -->
@@ -207,6 +250,14 @@
             </div>
         </div>
     </p-dialog>
+
+    <div class="mt-8">
+        <app-file-upload [config]="fileUploadConfig" [isReadOnly]="isViewMode" [docType]="'TripAdvance'"
+            [existingFiles]="isEditMode ? displayDocumentArray : uploadedFiles" (filesChange)="onFilesChange($event)"
+            (filePreview)="onFilePreview($event)" (fileDownload)="onFileDownload($event)"
+            (fileDelete)="onFileDelete($event)">
+        </app-file-upload>
+    </div>
 
 </div>
 

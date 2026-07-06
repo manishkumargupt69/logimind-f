@@ -83,7 +83,7 @@ export class AuthService {
     if (userData?.profile) {
       this.commonFunctionService.updateProfileImage(userData.profile);
     }
-    console.log('userData:', userData);
+
     setTimeout(() => {
       this.layoutService.layoutConfig.update((config) =>
         this.getUpdatedThemeConfig(config, userData)
@@ -325,10 +325,10 @@ export class AuthService {
    * @returns Observable of the raw API login response
    */
   loginWithCredentials(payload: {
-    userId:   string;
+    userId: string;
     password: string;
-    iv:       string;
-    detail:   boolean;
+    iv: string;
+    detail: boolean;
   }): Observable<any> {
     return this.apiClient.post(LOGIN_ENDPOINTS['LOGIN'], payload);
   }

@@ -3,18 +3,27 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { DialogModule } from 'primeng/dialog';
+import { TableModule } from 'primeng/table';
+import { TagModule } from 'primeng/tag';
+import { SkeletonModule } from 'primeng/skeleton';
+import { ButtonModule } from 'primeng/button';
+import { CommonModule, DatePipe } from '@angular/common';
 import { ConfirmationService } from 'primeng/api';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { Subject, takeUntil } from 'rxjs';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { FleetService } from '../fleet.service';
+import { TranslationService } from '@/core/i18n/translation.service';
+import { TmsDatePipe } from '@/shared/pipe/tms-date.pipe';
+import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
 
 @Component({
   selector: 'app-vehicle',
   standalone: true,
-  providers: [ConfirmationService],
-  imports: [MasterListComponent, ConfirmDialogModule],
+  providers: [ConfirmationService, DatePipe],
+  imports: [MasterListComponent, ConfirmDialogModule, DialogModule, SkeletonModule, ButtonModule, CommonModule, SortableFilterTableComponent],
   templateUrl: './vehicle.component.html',
   styleUrl: './vehicle.component.scss',
   encapsulation: ViewEncapsulation.None
@@ -28,7 +37,9 @@ export class VehicleComponent {
   private configService = inject(MasterFieldConfigService);
   private roleManagementService = inject(RoleManagementService)
   private destroy$ = new Subject<void>();
-  private commonfunctionservice = inject(CommonFunctionService)
+  private commonfunctionservice = inject(CommonFunctionService);
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -48,6 +59,18 @@ export class VehicleComponent {
     flex: 1,
     minWidth: 150
   };
+  ShowVehicleStatus = false;
+
+  private readonly tmsDatePipe = inject(TmsDatePipe);
+
+  // Vehicle Status Log dialog
+  showStatusLogDialog = false;
+  statusLogData: any[] = [];
+  statusLogLoading = false;
+  selectedVehicleNumber = '';
+  selectedVehicleStatus = '';
+  statusLogColumns: SortableFilterColumn[] = [];
+
 
   gridOptions = {
     rowSelection: {
@@ -121,11 +144,61 @@ export class VehicleComponent {
     });
     this.getData(this.lastPayload);
     this.setToolbarPermissions();
+    this.statusLogColumns = [
+      { key: 'oldStatus',      header: this.t('label.oldStatus', 'Old Status'),         sortable: true, filterable: true },
+      { key: 'newStatus',      header: this.t('label.newStatus', 'New Status'),         sortable: true, filterable: true },
+      { key: 'documentType',   header: this.t('label.documentType', 'Document Type'),  sortable: true, filterable: true },
+      { key: 'documentNumber', header: this.t('label.documentNumber', 'Document No.'), sortable: true, filterable: true },
+      { key: 'eventTime',      header: this.t('label.eventTime', 'Event Time'),        sortable: true, filterable: true,
+        getValue: (row: any) => this.tmsDatePipe.transform(row.eventTime, 'datetime') },
+      { key: 'remarks',        header: this.t('label.remarks', 'Remarks'),             sortable: true, filterable: true },
+      { key: 'createdBy',      header: this.t('label.createdBy', 'Created By'),        sortable: true, filterable: true },
+      { key: 'createdAt',      header: this.t('label.createdAt', 'Created At'),        sortable: true, filterable: true,
+        getValue: (row: any) => this.tmsDatePipe.transform(row.createdAt, 'datetime') },
+    ];
   }
 
   onTablePayload(payload: any) {
     this.lastPayload = { ...this.lastPayload, ...payload };
     this.getData(this.lastPayload);
+  }
+
+  openVehicleStatus(event: any) {
+    const row = Array.isArray(event) ? event[0] : event;
+    if (!row?.id) {
+      this.utilityService.showWarn(this.t('errorMessages.selectRowForStatusLog', 'Please select a vehicle to view status log.'));
+      return;
+    }
+    this.selectedVehicleNumber = row.vehicleNumber || '';
+    this.selectedVehicleStatus = row.vehicleStatus?.codeValue || '';
+    this.showStatusLogDialog = true;
+    this.statusLogData = [];
+    this.statusLogLoading = true;
+    const payload = {
+          select: {
+             VehicleStatusLog:true
+          }
+    };
+    this.fleetService.getVehicleStatusLogs(row.id, payload).subscribe({
+      next: (response) => {
+        this.statusLogData = response?.data?.data?.VehicleStatusLog || [];
+        this.statusLogLoading = false;
+      },
+      error: () => {
+        this.statusLogLoading = false;
+        this.utilityService.showError(this.t('errorMessages.fetchStatusLogFailed', 'Failed to load vehicle status log.'));
+      }
+    });
+  }
+
+  getStatusSeverity(status: string | null): 'success' | 'info' | 'warn' | 'danger' | 'secondary' {
+    if (!status) return 'secondary';
+    const s = status.toLowerCase();
+    if (s.includes('trip') || s.includes('active')) return 'success';
+    if (s.includes('idle') || s.includes('available')) return 'info';
+    if (s.includes('maintenance') || s.includes('service')) return 'warn';
+    if (s.includes('breakdown') || s.includes('inactive')) return 'danger';
+    return 'secondary';
   }
 
   setToolbarPermissions() {
@@ -134,6 +207,7 @@ export class VehicleComponent {
     this.showAdd = permissions.includes('write');
     this.showEdit = permissions.includes('write');
     this.showDelete = permissions.includes('delete');
+    this.ShowVehicleStatus = permissions.includes('write');
   }
 
   getData(payload: any) {

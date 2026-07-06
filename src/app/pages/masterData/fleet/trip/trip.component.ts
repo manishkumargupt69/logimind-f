@@ -1525,7 +1525,7 @@ export class TripComponent implements OnInit, OnDestroy {
       sortOrder: this.lastPayload.sortOrder || 'desc',
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),      ...extra,
       filters: {
-        status: { codeValue: { in: ['Submitted', 'Allocated', 'Quotation Received', 'Started', 'Ended', 'Released', 'Cancelled'] } },
+        status: { codeValue: { in: ['Created', 'Quotation Received', 'Started', 'Closed', 'Released', 'Cancelled'] } },
         isCancelled: iscancelled,
       },
       include: {

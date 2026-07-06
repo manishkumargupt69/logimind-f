@@ -7858,713 +7858,6 @@ export class MasterFieldConfigService {
           }
         ];
       }
-      case 'customerContract': {
-        return [
-          {
-            group: 'group.basicInformation',
-            fields: [
-              {
-                name: 'contractName',
-                label: 'label.name',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'text',
-                  editable: true,
-                  validations: {
-                    required: true,
-                    pattern: '^[A-Za-z0-9\\s\\-_\\./]+$'
-                  },
-                  errorMessages: {
-                    required: 'Contract name is required'
-                  }
-                },
-                specialCase: `.-_/`,
-                placeholder: 'Name'
-              },
-              {
-                name: 'contractDescription',
-                label: 'label.description',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'text',
-                  editable: true,
-                  validations: {
-                    required: true,
-                  },
-                  errorMessages: {
-                  }
-                },
-                specialCase: `.-_/`,
-                placeholder: 'Contract Description',
-              },
-              {
-                name: 'customerProjectName',
-                label: 'label.customerProjectName',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'text',
-                  editable: true,
-                  validations: {
-                    required: true,
-                    pattern: '^[A-Za-z0-9\\s\\-_\\./]+$'
-                  },
-                  errorMessages: {
-                    required: 'Customer project name is required'
-                  }
-                },
-                specialCase: `.-_/`,
-                placeholder: 'Customer Project Name',
-              },
-              {
-                name: 'rfpNumber',
-                label: 'label.rfpNumber',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'text',
-                  editable: true,
-                  validations: {
-                    required: true,
-                    pattern: '^[A-Za-z0-9!@#$%^&*()_+\\-={}\\[\\]|:;"\'<>,.?/~` ]+$'
-                  },
-                  errorMessages: {
-                    required: 'RFP number is required'
-                  }
-                },
-                transformType: 'allUppercase',
-                specialCase: `!@#$%^&*()_+-={}[]|:;"'<>,.?/~\` `,
-                placeholder: 'RFP Number'
-              },
-              {
-                name: 'rfpDate',
-                label: 'label.rfpDate',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'date',
-                  editable: true,
-                  validations: {
-                    required: true
-                  },
-                  errorMessages: {
-                    required: 'RFP date is required'
-                  }
-                },
-                transformType: 'none',
-                placeholder: 'RFP Date'
-              },
-              {
-                name: 'categoryId',
-                label: 'label.category',
-                colClass: 'col-span-3',
-                type: 'select',
-                config: {
-                  type: 'select',
-                  editable: true,
-                  validations: {
-                    required: true
-                  },
-                  errorMessages: {
-                    required: 'Category is required'
-                  }
-                },
-                options: {
-                  type: 'dynamic',
-                  endpoint: 'quick/search-generalCode',
-                  payload: { filters: { codeType: 'Category' }, sortBy: 'codeValue', sortOrder: 'asc' },
-                  optionLabel: 'codeValue',
-                  optionValue: 'id'
-                },
-                placeholder: 'Select Category',
-              },
-              {
-                name: 'contractStartDate',
-                label: 'label.contractStartDate',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'date',
-                  editable: true,
-                  validations: {
-                    required: true
-                  },
-                  errorMessages: {
-                    required: 'Contract start date is required'
-                  }
-                },
-                transformType: 'none',
-                placeholder: 'Start Date'
-              },
-              {
-                name: 'contractEndDate',
-                label: 'label.contractEndDate',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'date',
-                  editable: true,
-                  validations: {
-                    required: true
-                  },
-                  errorMessages: {
-                    required: 'Contract end date is required'
-                  }
-                },
-                transformType: 'none',
-                placeholder: 'End Date'
-              },
-              {
-                name: 'standardContract',
-                label: 'label.standardContract',
-                colClass: 'col-span-1',
-                config: {
-                  type: 'checkbox',
-                  editable: true,
-                  defaultValue: false,
-                  validations: {
-                    required: false
-                  }
-                }
-              },
-              {
-                name: 'customerId',
-                label: 'label.customerName',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'select',
-                  editable: true,
-                  validations: {
-                    required: true
-                  },
-                  errorMessages: {
-                    required: 'Please select a customer'
-                  }
-                },
-                placeholder: 'Select a Customer',
-                showWhen: { field: 'standardContract', value: false },
-                options: {
-                  type: 'dynamic',
-                  endpoint: 'customer/search-customer',
-                  payload: { page: 1, limit: 50, sortBy: 'nameCode', sortOrder: 'asc' },
-                  optionLabel: 'nameCode',
-                  optionValue: 'id'
-                }
-              },
-              {
-                name: 'rateCharts',
-                label: 'label.rateCharts',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'tabular',
-                  editable: true,
-                  validations: {
-                    required: false
-                  },
-                  errorMessages: {
-                    required: 'At least one rate chart is required'
-                  },
-                  tabular: {
-                    columns: [
-                      {
-                        name: 'geoType',
-                        label: 'label.geoType',
-                        colClass: 'col-span-3',
-                        type: 'select',
-                        config: {
-                          editable: true,
-                          validations: {
-                            required: true
-                          },
-                          errorMessages: {
-                            required: 'Geo type is required'
-                          }
-                        },
-                        options: {
-                          type: 'dynamic',
-                          endpoint: 'quick/search-generalCode',
-                          payload: { filters: { codeType: 'Geo' }, sortBy: 'codeValue', sortOrder: 'asc' },
-                          optionLabel: 'codeValue',
-                          optionValue: 'codeValue'
-                        },
-                        placeholder: 'Select geo type',
-                        syncKey: 'fromGeoType'
-                      },
-                      {
-                        name: 'fromGeoName',
-                        label: 'label.fromGeoName',
-                        colClass: 'col-span-3',
-                        type: 'select',
-                        config: {
-                          editable: true,
-                          type: 'select',
-                          validations: {
-                            required: true
-                          },
-                          errorMessages: {
-                            required: 'From geo name is required'
-                          }
-                        },
-                        placeholder: 'Enter from location',
-                        options: {
-                          type: 'dependent',
-                          parentField: 'geoType',
-                          // Dynamic endpoints based on geo type selection
-                          dynamicEndpoints: {
-                            'State': {
-                              endpoint: 'state/search-state',
-                              optionLabel: 'nameCode',
-                              optionValue: 'nameCode',
-                              payload: {
-                                sortBy: 'nameCode',
-                                sortOrder: 'asc'
-                              }
-                            },
-                            'City': {
-                              endpoint: 'city/search-city',
-                              optionLabel: 'name',
-                              optionValue: 'name',
-                              payload: {
-                                sortBy: 'name',
-                                sortOrder: 'asc'
-                              }
-                            },
-                            'Country': {
-                              endpoint: 'country/search-country',
-                              optionLabel: 'nameCode',
-                              optionValue: 'nameCode',
-                              payload: {
-                                sortBy: 'nameCode',
-                                sortOrder: 'asc'
-                              }
-                            },
-                          }
-                        },
-                      },
-                      {
-                        name: 'toGeoName',
-                        label: 'label.toGeoName',
-                        colClass: 'col-span-3',
-                        type: 'select',
-                        config: {
-                          editable: true,
-                          validations: {
-                            required: true
-                          },
-                          errorMessages: {
-                            required: 'To geo name is required'
-                          }
-                        },
-                        placeholder: 'Enter to location',
-                        options: {
-                          type: 'dependent',
-                          parentField: 'geoType',
-                          // Dynamic endpoints based on geo type selection
-                          dynamicEndpoints: {
-                            'State': {
-                              endpoint: 'state/search-state',
-                              optionLabel: 'nameCode',
-                              optionValue: 'nameCode',
-                              payload: {
-                                sortBy: 'nameCode',
-                                sortOrder: 'asc'
-                              }
-                            },
-                            'City': {
-                              endpoint: 'city/search-city',
-                              optionLabel: 'name',
-                              optionValue: 'name',
-                              payload: {
-                                sortBy: 'name',
-                                sortOrder: 'asc'
-                              }
-                            },
-                            'Country': {
-                              endpoint: 'country/search-country',
-                              optionLabel: 'nameCode',
-                              optionValue: 'nameCode',
-                              payload: {
-                                sortBy: 'nameCode',
-                                sortOrder: 'asc'
-                              }
-                            }
-                          }
-                        },
-                      },
-                      {
-                        name: 'materialTypeId',
-                        label: 'label.materialType',
-                        colClass: 'col-span-3',
-                        type: 'select',
-                        config: {
-                          editable: true,
-                          validations: {
-                            required: true
-                          },
-                          errorMessages: {
-                            required: 'Material type is required'
-                          }
-                        },
-                        options: {
-                          type: 'dynamic',
-                          endpoint: 'material/search-material',
-                          payload: { sortBy: 'nameCode', sortOrder: 'asc' },
-                          optionLabel: 'nameCode',
-                          optionValue: 'id'
-                        },
-                        placeholder: 'Enter material type'
-                      },
-                      {
-                        name: 'vehicleTypeId',
-                        label: 'label.vehicleType',
-                        colClass: 'col-span-3',
-                        type: 'select',
-                        config: {
-                          editable: true,
-                          validations: {
-                            required: true
-                          },
-                          errorMessages: {
-                            required: 'Vehicle type is required'
-                          }
-                        },
-                        options: {
-                          type: 'dynamic',
-                          endpoint: 'vehicleType/search-vehicleType',
-                          payload: { sortBy: 'vehicleType', sortOrder: 'asc' },
-                          optionLabel: 'vehicleType',
-                          optionValue: 'id'
-                        },
-                        placeholder: 'Enter vehicle type'
-                      },
-                      {
-                        name: 'serviceId',
-                        label: 'label.service',
-                        colClass: 'col-span-3',
-                        type: 'select',
-                        config: {
-                          editable: true,
-                          validations: {
-                            required: true
-                          },
-                          errorMessages: {
-                            required: 'Service is required'
-                          }
-                        },
-                        options: {
-                          type: 'dynamic',
-                          endpoint: 'service/search-service',
-                          payload: { sortBy: 'nameCode', sortOrder: 'asc' },
-                          optionLabel: 'nameCode',
-                          optionValue: 'id'
-                        },
-                        placeholder: 'Select service type'
-                      },
-                      {
-                        name: 'subServiceId',
-                        label: 'label.subService',
-                        colClass: 'col-span-3',
-                        type: 'select',
-                        config: {
-                          editable: true,
-                          validations: {
-                            required: false
-                          }
-                        },
-                        options: {
-                          type: 'dependent',
-                          parentField: 'serviceId',
-                          parentKey: 'serviceMasterId',
-                          endpoint: 'subService/search-subService',
-                          payload: { sortBy: 'name', sortOrder: 'asc' },
-                          optionLabel: 'name',
-                          optionValue: 'id'
-                        },
-                        placeholder: 'Select sub service'
-                      },
-                      {
-                        name: 'freightRate',
-                        label: 'label.freightRate',
-                        colClass: 'col-span-3',
-                        type: 'number',
-                        config: {
-                          editable: true,
-                          validations: {
-                            required: true,
-                            min: 0
-                          },
-                          errorMessages: {
-                            required: 'Freight rate is required',
-                            min: 'Freight rate must be at least 0'
-                          }
-                        },
-                        placeholder: 'Enter freight rate'
-                      },
-                      {
-                        name: 'chargeTypeId',
-                        label: 'label.chargeType',
-                        colClass: 'col-span-3',
-                        type: 'select',
-                        config: {
-                          editable: true,
-                          validations: {
-                            required: true
-                          },
-                          errorMessages: {
-                            required: 'charge type  is required'
-                          }
-                        },
-                        placeholder: 'Select charge type ',
-                        options: {
-                          type: 'dynamic',
-                          endpoint: 'quick/search-generalCode',
-                          payload: { filters: { codeType: 'ChargeType' }, sortBy: 'codeValue', sortOrder: 'asc' },
-                          optionLabel: 'codeValue',
-                          optionValue: 'id'
-                        }
-                      },
-                      {
-                        name: 'rateBasisCodeId',
-                        label: 'label.rateBasis',
-                        colClass: 'col-span-3',
-                        type: 'select',
-                        config: {
-                          editable: true,
-                          validations: {
-                            required: true
-                          },
-                          errorMessages: {
-                            required: 'Rate basis is required'
-                          }
-                        },
-                        options: {
-                          type: 'dynamic',
-                          endpoint: 'quick/search-generalCode',
-                          payload: { filters: { codeType: 'RateBasisCode' }, sortBy: 'codeValue', sortOrder: 'asc' },
-                          optionLabel: 'codeValue',
-                          optionValue: 'id'
-                        },
-                        placeholder: 'Select rate basis',
-                      },
-                      {
-                        name: 'startDate',
-                        label: 'label.startDate',
-                        colClass: 'col-span-3',
-                        type: 'date',
-                        config: {
-                          editable: true,
-                          validations: {
-                            required: true
-                          },
-                          errorMessages: {
-                            required: 'Start date is required'
-                          }
-                        },
-                        errorMessages: {
-                          inBetweenDateMin: 'Start date must be after contract start date',
-                          inBetweenDateMax: 'Start date must be before contract end date'
-                        },
-                        inBetweenDate: {
-                          minField: 'contractStartDate',
-                          maxField: 'contractEndDate',
-                          context: 'main' // reference main form fields
-                        },
-                        placeholder: 'Enter start date'
-                      },
-                      {
-                        name: 'endDate',
-                        label: 'label.endDate',
-                        colClass: 'col-span-3',
-                        type: 'date',
-                        config: {
-                          editable: true,
-                          validations: {
-                            required: true
-                          },
-                          errorMessages: {
-                            required: 'End date is required'
-                          }
-                        },
-                        errorMessages: {
-                          inBetweenDateMin: 'End date must be after contract start date',
-                          inBetweenDateMax: 'End date must be before contract end date'
-                        },
-                        inBetweenDate: {
-                          minField: 'contractStartDate',
-                          maxField: 'contractEndDate',
-                          context: 'main'
-                        },
-                        placeholder: 'Enter end date'
-                      }
-                    ],
-                    defaultData: [],
-                    allowAdd: true,
-                    allowEdit: true,
-                    allowDelete: true,
-                    allowView: true,
-                    maxRows: 20,
-                    minRows: 0
-                  }
-                }
-              },
-              {
-                name: 'liabilities',
-                label: 'label.liabilities',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'tabular',
-                  editable: true,
-                  validations: {
-                    required: false
-                  },
-                  errorMessages: {
-                    required: 'At least one liability is required'
-                  },
-                  tabular: {
-                    columns: [
-                      {
-                        name: 'mainClauseCodeId',
-                        label: 'label.mainClauseCode',
-                        colClass: 'col-span-3',
-                        type: 'select',
-                        config: {
-                          editable: true,
-                          validations: {
-                            required: true
-                          },
-                          errorMessages: {
-                            required: 'Main clause code is required'
-                          }
-                        },
-                        placeholder: 'Select main clause code',
-                        options: {
-                          type: 'dynamic',
-                          endpoint: 'quick/search-generalCode',
-                          payload: { filters: { codeType: 'MainClause' }, sortBy: 'codeValue', sortOrder: 'asc' },
-                          optionLabel: 'codeValue',
-                          optionValue: 'id'
-                        }
-                      },
-                      {
-                        name: 'subClauseCodeId',
-                        label: 'label.subClauseCode',
-                        colClass: 'col-span-3',
-                        type: 'select',
-                        config: {
-                          editable: true,
-                          validations: {
-                            required: true
-                          },
-                          errorMessages: {
-                            required: 'Sub clause code is required'
-                          }
-                        },
-                        placeholder: 'Select sub clause code',
-                        options: {
-                          type: 'dynamic',
-                          endpoint: 'quick/search-generalCode',
-                          payload: { filters: { codeType: 'SubClause' }, sortBy: 'codeValue', sortOrder: 'asc' },
-                          optionLabel: 'codeValue',
-                          optionValue: 'id'
-                        }
-                      },
-                      {
-                        name: 'applicable',
-                        label: 'label.applicable',
-                        colClass: 'col-span-1',
-                        type: 'checkbox',
-                        config: {
-                          editable: true,
-                          defaultValue: false,
-                          validations: {
-                            required: false
-                          }
-                        }
-                      },
-                      {
-                        name: 'rate',
-                        label: 'label.rate',
-                        colClass: 'col-span-3',
-                        type: 'number',
-                        config: {
-                          editable: true,
-                          validations: {
-                            required: true,
-                            min: 0,
-                          },
-                          errorMessages: {
-                            required: 'Rate is required',
-                            min: 'Rate must be at least 0%',
-                          }
-                        },
-                        placeholder: 'Enter rate percentage'
-                      },
-                      {
-                        name: 'rateUoMCodeId',
-                        label: 'label.rateUom',
-                        colClass: 'col-span-3',
-                        type: 'select',
-                        config: {
-                          editable: true,
-                          validations: {
-                            required: true
-                          },
-                          errorMessages: {
-                            required: 'Rate UOM is required'
-                          }
-                        },
-                        placeholder: 'Select rate UOM',
-                        options: {
-                          type: 'dynamic',
-                          endpoint: 'quick/search-generalCode',
-                          payload: { filters: { codeType: 'RateUomCode' }, sortBy: 'codeValue', sortOrder: 'asc' },
-                          optionLabel: 'codeValue',
-                          optionValue: 'id'
-                        },
-                      },
-                      {
-                        name: 'clauseDetails',
-                        label: 'label.clauseDetails',
-                        colClass: 'col-span-3',
-                        type: 'text',
-                        config: {
-                          editable: true
-                        },
-                        placeholder: 'Enter clause details'
-                      }
-                    ],
-                    defaultData: [],
-                    allowAdd: true,
-                    allowEdit: true,
-                    allowDelete: true,
-                    allowView: true,
-                    maxRows: 10,
-                    minRows: 0
-                  }
-                }
-              },
-              {
-                name: 'documents',
-                label: 'label.documents',
-                colClass: 'col-span-12',
-                config: {
-                  type: 'file-upload',
-                  editable: true,
-                  multipleFiles: true,
-                  fetchEndpoint: 'contract/details-contract', // Only the path!
-                  fetchPayload: { include: { attachments: true }, page: 1, limit: 25 },
-                  allowedFileTypes: ['.pdf', '.jpg', '.png'],
-                  groupByDocumentType: true,
-                  showDownload: true,
-                  showDelete: true,
-                  viewMode: 'both',
-                  documentTypeOptionsConfig: {
-                    apiUrl: environment.baseUrls.api + 'quick/search-generalCode',
-                    payload: { filters: { codeType: 'Category' }, sortBy: 'codeValue', sortOrder: 'asc' },
-                    labelField: 'codeValue',
-                    valueField: 'id'
-                  },
-                }
-              }
-            ]
-          }
-        ]
-      }
       case 'vendor': {
         return [
           {
@@ -20549,6 +19842,160 @@ export class MasterFieldConfigService {
                     allowEdit: true,
                     allowDelete: true
                   }
+                }
+              }
+            ]
+          }
+        ];
+      }
+      case 'tripExpense': {
+        return [
+          {
+            group: 'group.basicInformation',
+            fields: [
+              {
+                name: 'vehicleId',
+                label: 'label.vehicle',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: { required: true },
+                  errorMessages: { required: 'Please select a vehicle' }
+                },
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'vehicle/search-vehicle',
+                  optionLabel: 'vehicleNumber',
+                  optionValue: 'id',
+                  relationName: 'vehicle',
+                  payload: { sortBy: 'vehicleNumber', sortOrder: 'asc' }
+                },
+                placeholder: 'placeholder.selectVehicle'
+              },
+              {
+                name: 'tripNumber',
+                label: 'label.tripNumber',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'text',
+                  editable: false
+                },
+                placeholder: 'placeholder.tripNumber'
+              },
+              {
+                name: 'driverNameCode',
+                label: 'label.driverNameAndMobile',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'text',
+                  editable: false
+                },
+                placeholder: 'placeholder.driverNameAndMobile'
+              },
+              {
+                name: 'fleet',
+                label: 'label.fleetTraffic',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'text',
+                  editable: false
+                },
+                placeholder: 'placeholder.fleetTraffic'
+              },
+              {
+                name: 'segment',
+                label: 'label.segment',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'text',
+                  editable: false
+                },
+                placeholder: 'placeholder.segment'
+              }
+            ]
+          },
+          {
+            group: 'group.additionalInformation',
+            fields: [
+              {
+                name: 'expenseTypeId',
+                label: 'label.expenseType',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: { required: true },
+                  errorMessages: { required: 'Expense type is required' }
+                },
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'quick/search-generalCode',
+                  payload: {
+                    filters: { codeType: 'ExpenseType' },
+                    sortBy: 'codeValue',
+                    sortOrder: 'asc'
+                  },
+                  optionLabel: 'codeValue',
+                  optionValue: 'id'
+                },
+                placeholder: 'placeholder.selectExpenseType'
+              },
+              {
+                name: 'expenseDate',
+                label: 'label.expenseDate',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'date',
+                  editable: true,
+                  validations: { required: true },
+                  errorMessages: { required: 'Expense date is required' }
+                },
+                placeholder: 'placeholder.selectExpenseDate'
+              },
+              {
+                name: 'expenseAmount',
+                label: 'label.expenseAmount',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'number',
+                  editable: true,
+                  validations: { required: true, min: 1 },
+                  errorMessages: { required: 'Expense amount is required', min: 'Amount must be greater than zero' }
+                },
+                placeholder: 'placeholder.enterAmount'
+              },
+              {
+                name: 'remarks',
+                label: 'label.remarks',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'textarea',
+                  editable: true
+                },
+                placeholder: 'placeholder.enterRemarks'
+              },
+              {
+                name: 'attachments',
+                label: 'label.attachments',
+                colClass: 'col-span-12',
+                config: {
+                  type: 'file-upload',
+                  editable: true,
+                  multipleFiles: true,
+                  allowedFileTypes: ['.pdf', '.jpg', '.jpeg', '.png'],
+                  showDownload: true,
+                  showDelete: true,
+                  viewMode: 'both',
+                  groupByDocumentType: true,
+                  documentTypeOptionsConfig: {
+                    apiUrl: environment.baseUrls.api + 'quick/search-generalCode',
+                    payload: { filters: { codeType: 'DocumentType' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                    labelField: 'codeValue',
+                    valueField: 'id'
+                  },
+                  fetchEndpoint: 'tripExpense/details-tripExpense',
+                  fetchPayload: { include: { attachments: true } }
                 }
               }
             ]

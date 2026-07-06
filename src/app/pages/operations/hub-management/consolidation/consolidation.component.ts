@@ -367,12 +367,12 @@ export class ConsolidationComponent implements OnInit {
 
   // ── Actions ───────────────────────────────────────────────
   openCreateModal(): void {
-    console.log('Open create consolidation group modal');
+
     // TODO: Open modal / navigate to create form
   }
 
   editGroup(group: ConsolidationGroup): void {
-    console.log('Edit group:', group.id);
+
     // TODO: Open edit modal or navigate to edit route
   }
 
@@ -390,22 +390,22 @@ export class ConsolidationComponent implements OnInit {
   }
 
   generateMBL(group: ConsolidationGroup): void {
-    console.log('Generate MBL for:', group.id);
+
     // TODO: Call document generation service
   }
 
   addShipment(group: ConsolidationGroup): void {
-    console.log('Add shipment to:', group.id);
+
     // TODO: Open shipment picker modal
   }
 
   downloadDocuments(group: ConsolidationGroup): void {
-    console.log('Download documents for:', group.id);
+
     // TODO: Call document download API
   }
 
   exportData(): void {
-    console.log('Export consolidation data');
+
     // TODO: Export to CSV/Excel
   }
 

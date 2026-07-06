@@ -79,6 +79,7 @@
           <ng-container *ngSwitchCase="'file-upload'" [ngTemplateOutlet]="fileUploadField"
             [ngTemplateOutletContext]="{ $implicit: field }">
           </ng-container>
+
         </ng-container>
 
         <div *ngIf="field.config?.type !== 'mobile' && form.get(field.name)?.invalid && form.get(field.name)?.touched"
@@ -95,6 +96,8 @@
         [disabled]="viewOnly || field.config?.editable === false" (filesChange)="onFilesChange(field.name, $event)">
       </app-file-upload>
     </ng-template>
+
+
 
     <ng-template #textField let-field>
       <input pInputText [id]="field.name" [formControlName]="field.name"
@@ -261,8 +264,8 @@
 
     <!-- Tabular Fields Section -->
     <div *ngFor="let field of flattenedFields">
-      <!-- Check if this field is a tabular field -->
-      <div *ngIf="isTabularField(field)" class="tabular-field-container">
+      <!-- Check if this field is a visible tabular field -->
+      <div *ngIf="isTabularField(field) && isTabularFieldVisible(field)" class="tabular-field-container">
         <!-- Header -->
         <div class="tabular-field-header mb-1">
           <h3 class="text-lg font-semibold">&nbsp;</h3>

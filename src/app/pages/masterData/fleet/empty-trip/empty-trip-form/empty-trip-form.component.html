@@ -9,9 +9,9 @@
           [endpoint]="locationEndpoint"
           [selectedOptionData]="sourceSelectedOptionData"
           [payload]="locationPayload"
-          [optionLabel]="'branchName'"
-          [optionValue]="'branchName'"
-          [labelField]="'branchName'"
+          [optionLabel]="'name'"
+          [optionValue]="'name'"
+          [labelField]="'name'"
           [disabled]="isViewOnly"
           [value]="emptyTripForm.get('source')?.value"
           [placeholder]="t('placeholder.selectFromLocation', 'Select Source')"
@@ -26,9 +26,9 @@
           [endpoint]="locationEndpoint"
           [selectedOptionData]="destinationSelectedOptionData"
           [payload]="locationPayload"
-          [optionLabel]="'branchName'"
-          [optionValue]="'branchName'"
-          [labelField]="'branchName'"
+          [optionLabel]="'name'"
+          [optionValue]="'name'"
+          [labelField]="'name'"
           [disabled]="isViewOnly"
           [value]="emptyTripForm.get('destination')?.value"
           [placeholder]="t('placeholder.selectToLocation', 'Select Destination')"
@@ -71,13 +71,14 @@
           [endpoint]="vehicleEndpoint"
           [selectedOptionData]="vehicleSelectedOptionData"
           [payload]="vehiclePayload"
-          [optionLabel]="'vehicleNumber'"
-          [optionValue]="'id'"
-          [labelField]="'vehicleNumber'"
+          [optionLabel]="'vehicle.vehicleNumber'"
+          [optionValue]="'vehicleId'"
+          [labelField]="'vehicle.vehicleNumber'"
           [disabled]="isViewOnly"
           [value]="emptyTripForm.get('vehicleId')?.value"
           [placeholder]="t('placeholder.selectVehicle', 'Select Vehicle')"
-          (valueChange)="emptyTripForm.get('vehicleId')?.setValue($event); onVehicleChange($event)">
+          (valueChange)="onVehicleChange($event)"
+          (optionSelect)="onVehicleItemSelect($event)">
         </app-lazy-dropdown>
       </div>
 
@@ -95,27 +96,27 @@
       <!-- Start Date -->
       <div class="form-field col-span-3">
         <label class="form-label">{{ t('label.startDate', 'Start Date') }}</label>
-        <p-calendar
+        <p-datepicker
           formControlName="startDate"
           [showTime]="true"
           [showIcon]="true"
-          [appendTo]="'body'"
+          appendTo="body"
           [placeholder]="t('placeholder.selectStartDate', 'Select Start Date')"
           styleClass="w-full">
-        </p-calendar>
+        </p-datepicker>
       </div>
 
       <!-- End Date -->
       <div class="form-field col-span-3">
         <label class="form-label">{{ t('label.endDate', 'End Date') }}</label>
-        <p-calendar
+        <p-datepicker
           formControlName="endDate"
           [showTime]="true"
           [showIcon]="true"
-          [appendTo]="'body'"
+          appendTo="body"
           [placeholder]="t('placeholder.selectEndDate', 'Select End Date')"
           styleClass="w-full">
-        </p-calendar>
+        </p-datepicker>
       </div>
 
     </div>
