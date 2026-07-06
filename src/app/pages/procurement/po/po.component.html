@@ -1,4 +1,6 @@
-<app-master-list [tableKey]="'PO'" [printConfig]="printConfig" [rowData]="rowData" [columnDefs]="columnDefs"
+<app-master-list [tableKey]="'PO'" 
+  [approvalHistoryConfig]="approvalHistoryConfig"
+  [printConfig]="printConfig" [rowData]="rowData" [columnDefs]="columnDefs"
   [defaultColDef]="defaultColDef" [gridOptions]="gridOptions" [totalItems]="totalItems" [page]="lastPayload.page"
   [limit]="lastPayload.limit" (add)="addData()" (edit)="editData($event)" (delete)="confirmDelete($event)"
   (view)="viewData($event)" [showActionToolbar]="true" [showGlobalSearch]="true" [showExportButtons]="true"

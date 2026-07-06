@@ -192,7 +192,7 @@ export class JobSheetFormStore {
         expectedCompletionDate: [null, Validators.required],
         supervisorId: [null, Validators.required],
         tyreSupervisorId: [null],
-        driverId: [null, Validators.required],
+        driverId: [null],
         driverCode: [null],
         driverName: [null],
         licenseNumber: [null],
@@ -331,7 +331,33 @@ export class JobSheetFormStore {
       }
     });
     if (!isValid) {
-      this.utilityService.showWarn(this.t('errorMessages.pleaseFillRequiredFields', 'Please fill all required fields correctly.'));
+      const fieldLabels: Record<string, string> = {
+        locationId: 'Location',
+        typeId: 'Type',
+        vehicleId: 'Vehicle',
+        workshopType: 'Workshop Type',
+        workshopVendorId: 'Workshop Vendor',
+        vehicleInDate: 'Vehicle In Date',
+        kmReading: 'KM Reading',
+        addKmRun: 'Add KM Run',
+        expectedCompletionDate: 'Expected Completion Date',
+        supervisorId: 'Supervisor',
+        tyreSupervisorId: 'Tyre Supervisor',
+        storeId: 'Store'
+      };
+
+      const invalidControls: string[] = [];
+      step1Controls.forEach(ctrlName => {
+        const ctrl = this.jobSheetForm.get(ctrlName);
+        if (ctrl && ctrl.enabled && ctrl.invalid) {
+          const shortName = ctrlName.replace('basic_info.', '');
+          const label = fieldLabels[shortName] || shortName;
+          invalidControls.push(this.t(`label.${shortName}`, label));
+        }
+      });
+
+      const message = `${this.t('errorMessages.invalidFields', 'The following fields are invalid')}: ${invalidControls.join(', ')}`;
+      this.utilityService.showWarn(message);
     }
     return isValid;
   }
@@ -379,18 +405,33 @@ export class JobSheetFormStore {
 
     if (step >= 1) {
       const basicInfo = this.jobSheetForm.get('basic_info');
-      if (basicInfo && basicInfo.invalid) return false;
+      if (basicInfo && basicInfo.invalid) {
+        console.warn('isFormValidUpToCurrentStep: step 1 (basic_info) is invalid. Invalid controls:', 
+          Object.keys((basicInfo as FormGroup).controls).filter(key => (basicInfo as FormGroup).controls[key].invalid)
+        );
+        return false;
+      }
     }
     if (step >= 2) {
       const stepComplaints = this.jobSheetForm.get('step_complaints');
-      if (stepComplaints && stepComplaints.invalid) return false;
+      if (stepComplaints && stepComplaints.invalid) {
+        console.warn('isFormValidUpToCurrentStep: step 2 (step_complaints) is invalid.');
+        return false;
+      }
     }
     if (step >= 4) {
       const pmArray = this.preventiveMaintenances;
-      // if (pmArray && pmArray.length > 0) {
-      //   const hasSelected = pmArray.controls.some(ctrl => ctrl.get('selected')?.value === true);
-      //   if (!hasSelected || pmArray.invalid) return false;
-      // }
+      if (pmArray && pmArray.invalid) {
+        console.warn('isFormValidUpToCurrentStep: step 4 (step_preventive) is invalid.');
+        return false;
+      }
+    }
+    if (step >= 5) {
+      const materialGroup = this.jobSheetForm.get('step_material');
+      if (materialGroup && materialGroup.invalid) {
+        console.warn('isFormValidUpToCurrentStep: step 5 (step_material) is invalid.');
+        return false;
+      }
     }
     return true;
   }
