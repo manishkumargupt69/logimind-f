@@ -264,8 +264,8 @@
 
     <!-- Tabular Fields Section -->
     <div *ngFor="let field of flattenedFields">
-      <!-- Check if this field is a tabular field -->
-      <div *ngIf="isTabularField(field)" class="tabular-field-container">
+      <!-- Check if this field is a visible tabular field -->
+      <div *ngIf="isTabularField(field) && isTabularFieldVisible(field)" class="tabular-field-container">
         <!-- Header -->
         <div class="tabular-field-header mb-1">
           <h3 class="text-lg font-semibold">&nbsp;</h3>

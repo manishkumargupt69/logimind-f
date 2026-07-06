@@ -206,7 +206,7 @@
               (click)="!isReadOnly && enterQuestionEditMode(sectionIndex, questionIndex)">
               <div class="question-readonly-content">
                 <div class="question-readonly-title">
-                  {{ t('label.questionNo', 'Q. No.') }} {{ questionIndex + 1 }} :
+                  <ng-container *ngIf="form.controls.showQuestionNumbers.value">{{ t('label.questionNo', 'Q. No.') }} {{ questionIndex + 1 }} :</ng-container>
                   {{ question.controls.question.value || (t('label.questionText', 'Question text')) }}
                   <span *ngIf="question.controls.mandatory.value" class="text-red-500">*</span>
                 </div>
