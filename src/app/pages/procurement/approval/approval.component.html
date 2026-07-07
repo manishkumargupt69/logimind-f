@@ -164,10 +164,14 @@
     </app-contract-form>
   </div>
 
-  <div class="dialog-body" *ngIf="fromPage!=='Contract' && fromPage!=='GSRN' && fromPage?.toLowerCase() !== 'jobsheet'">
+  <div class="dialog-body" *ngIf="fromPage!=='Contract' && fromPage!=='GSRN' && fromPage!=='ORM' && fromPage?.toLowerCase() !== 'jobsheet'">
     <app-master-form [selectedData]="selectedHyperlinkRow" [masterType]="masterType" [isReadOnly]="true"
       [fromUrl]="returnUrl">
     </app-master-form>
+  </div>
+
+  <div class="dialog-body" *ngIf="fromPage==='ORM'">
+    <app-orm-form [ormId]="selectedHyperlinkRow.id" [viewOnly]="true"></app-orm-form>
   </div>
 
   <div class="dialog-body" *ngIf="fromPage==='GSRN'">

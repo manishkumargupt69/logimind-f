@@ -125,17 +125,36 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges {
     this.selectedWorkGroupData = workGroupId ? { label: workGroupName, value: workGroupId } : null;
     this.selectedWorkItemData = workItemId ? { label: workItemName, value: workItemId } : null;
 
+    const moveToWorkList = complaint?.moveToWorkList ?? false;
+
     this.complaintForm = this.fb.group({
       id: [complaint?.id || null],
       lineNo: [complaint?.lineNo || null],
       complaintDate: [parsedDate, Validators.required],
-      workGroupId: [workGroupId, Validators.required],
+      workGroupId: [workGroupId, moveToWorkList ? Validators.required : null],
       workGroupName: [workGroupName],
-      workItemId: [{ value: workItemId, disabled: !workGroupId }],
+      workItemId: [{ value: workItemId, disabled: !workGroupId }, moveToWorkList ? Validators.required : null],
       workItemName: [workItemName],
-      moveToWorkList: [complaint?.moveToWorkList ?? false],
+      moveToWorkList: [moveToWorkList],
       complaint: [complaint?.complaint || '', Validators.required],
       actionRemarks: [complaint?.actionRemarks || '']
+    });
+
+    this.complaintForm.get('moveToWorkList')?.valueChanges.subscribe((checked: boolean) => {
+      const wgCtrl = this.complaintForm.get('workGroupId');
+      const wiCtrl = this.complaintForm.get('workItemId');
+
+      if (checked) {
+        wgCtrl?.setValidators([Validators.required]);
+        wiCtrl?.setValidators([Validators.required]);
+      } else {
+        wgCtrl?.clearValidators();
+        wiCtrl?.clearValidators();
+      }
+
+      wgCtrl?.updateValueAndValidity({ emitEvent: false });
+      wiCtrl?.updateValueAndValidity({ emitEvent: false });
+      this.cdr.markForCheck();
     });
   }
 
@@ -173,10 +192,25 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges {
     }
 
     const val = this.complaintForm.getRawValue();
+    const moveToWorkList = val.moveToWorkList ?? false;
 
     if (this.editingComplaintIndex !== null) {
       const row = this.formArray.at(this.editingComplaintIndex);
       if (row) {
+        const wgCtrl = row.get('workGroupId');
+        const wiCtrl = row.get('workItemId');
+
+        if (moveToWorkList) {
+          wgCtrl?.setValidators([Validators.required]);
+          wiCtrl?.setValidators([Validators.required]);
+        } else {
+          wgCtrl?.clearValidators();
+          wiCtrl?.clearValidators();
+        }
+
+        wgCtrl?.updateValueAndValidity({ emitEvent: false });
+        wiCtrl?.updateValueAndValidity({ emitEvent: false });
+
         row.patchValue(val);
       }
       this.showFormPanel = false;
@@ -187,11 +221,11 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges {
         id: [val.id || null],
         lineNo: [newIndex + 1],
         complaintDate: [val.complaintDate, Validators.required],
-        workGroupId: [val.workGroupId, Validators.required],
+        workGroupId: [val.workGroupId, moveToWorkList ? Validators.required : null],
         workGroupName: [val.workGroupName || ''],
-        workItemId: [val.workItemId],
+        workItemId: [val.workItemId, moveToWorkList ? Validators.required : null],
         workItemName: [val.workItemName || ''],
-        moveToWorkList: [val.moveToWorkList ?? false],
+        moveToWorkList: [moveToWorkList],
         complaint: [val.complaint, Validators.required],
         actionRemarks: [val.actionRemarks || '']
       });

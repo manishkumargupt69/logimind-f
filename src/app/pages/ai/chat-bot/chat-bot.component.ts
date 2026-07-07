@@ -18,7 +18,9 @@ import { AvatarModule } from 'primeng/avatar';
 import { BadgeModule } from 'primeng/badge';
 import { TranslateDirective } from '@/core/i18n/translate.directive';
 import { TranslationService } from '@/core/i18n/translation.service';
+import { SessionFacade } from '@/core/session/session.facade';
 import { AiService } from '../ai.service';
+import { ChatIdbService, ConversationRecord } from '../chat-idb.service';
 import { Subject, takeUntil } from 'rxjs';
 
 export interface ChatMessage {
@@ -27,6 +29,9 @@ export interface ChatMessage {
   content: string;
   timestamp: Date;
   isLoading?: boolean;
+  isStreaming?: boolean;
+  isStarred?: boolean;
+  hasError?: boolean;
 }
 
 export interface Conversation {
@@ -35,6 +40,12 @@ export interface Conversation {
   messages: ChatMessage[];
   createdAt: Date;
   updatedAt: Date;
+  /** True when this conversation was fetched from the server (not created locally). */
+  isFromServer?: boolean;
+  /** True once the full message list has been loaded from the detail API. */
+  isMessagesLoaded?: boolean;
+  /** True while the detail API call is in flight. */
+  isLoadingMessages?: boolean;
 }
 
 @Component({
@@ -58,6 +69,8 @@ export class ChatBotComponent implements OnInit, OnDestroy {
   private readonly aiService = inject(AiService);
   private readonly sanitizer = inject(DomSanitizer);
   private readonly translationService = inject(TranslationService);
+  private readonly sessionFacade = inject(SessionFacade);
+  private readonly chatIdb = inject(ChatIdbService);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly destroy$ = new Subject<void>();
 
@@ -69,8 +82,11 @@ export class ChatBotComponent implements OnInit, OnDestroy {
   showHistory = false;
   userInput = '';
   isLoading = false;
+  /** When non-null, the user is editing a previously sent message. */
+  editingMsgId: string | null = null;
 
-  private readonly storageKey = 'tms_chat_conversations';
+  /** Legacy key — only used for one-time migration to IndexedDB. */
+  private readonly legacyStorageKey = 'tms_chat_conversations';
 
   get activeMessages(): ChatMessage[] {
     return this.activeConversation?.messages ?? [];
@@ -81,13 +97,7 @@ export class ChatBotComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.loadConversations();
-    if (this.conversations.length === 0) {
-      this.newConversation();
-    } else {
-      this.activeConversation = this.conversations[0];
-      this.cdr.markForCheck();
-    }
+    void this.loadConversations();
   }
 
   ngOnDestroy(): void {
@@ -95,32 +105,157 @@ export class ChatBotComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
-  loadConversations(): void {
+  async loadConversations(): Promise<void> {
     try {
-      const stored = localStorage.getItem(this.storageKey);
-      if (stored) {
-        const parsed = JSON.parse(stored) as any[];
-        this.conversations = parsed.map((c) => ({
-          ...c,
-          createdAt: new Date(c.createdAt),
-          updatedAt: new Date(c.updatedAt),
-          messages: (c.messages as any[]).map((m) => ({
-            ...m,
-            timestamp: new Date(m.timestamp)
-          }))
-        }));
+      let records = await this.chatIdb.getAll();
+
+      // One-time migration: move existing localStorage data into IndexedDB
+      if (records.length === 0) {
+        const raw = localStorage.getItem(this.legacyStorageKey);
+        if (raw) {
+          const parsed = JSON.parse(raw) as any[];
+          for (const c of parsed) {
+            await this.chatIdb.save(this.toRecord({
+              ...c,
+              createdAt: new Date(c.createdAt),
+              updatedAt: new Date(c.updatedAt),
+              messages: (c.messages as any[]).map((m: any) => ({
+                ...m,
+                timestamp: new Date(m.timestamp)
+              }))
+            }));
+          }
+          localStorage.removeItem(this.legacyStorageKey);
+          records = await this.chatIdb.getAll();
+        }
       }
+
+      this.conversations = records.map((r) => this.fromRecord(r));
     } catch {
       this.conversations = [];
     }
+
+    if (this.conversations.length === 0) {
+      this.newConversation();
+    } else {
+      this.activeConversation = this.conversations[0];
+      this.cdr.markForCheck();
+    }
+
+    // Load server-side history in the background
+    this.loadServerHistory();
   }
 
-  saveConversations(): void {
-    try {
-      localStorage.setItem(this.storageKey, JSON.stringify(this.conversations));
-    } catch {
-      // Ignore storage errors
-    }
+  private loadServerHistory(): void {
+    this.aiService.searchChatSession()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (response) => {
+          const sessions: any[] = response?.data?.items ?? response?.data ?? [];
+          if (!Array.isArray(sessions) || sessions.length === 0) return;
+
+          let changed = false;
+          for (const session of sessions) {
+            const id: string = session.id ?? session.sessionId ?? session._id;
+            if (!id) continue;
+            // Skip if already in the local list (do not duplicate)
+            if (this.conversations.some((c) => c.id === id)) continue;
+
+            const serverConv: Conversation = {
+              id,
+              title: session.sessionTitle ?? session.title ?? (session.query as string | undefined)?.substring(0, 45) ?? 'Chat Session',
+              messages: [],
+              createdAt: new Date(session.createdAt ?? session.created_at ?? Date.now()),
+              updatedAt: new Date(session.updatedAt ?? session.updated_at ?? Date.now()),
+              isFromServer: true,
+              isMessagesLoaded: false
+            };
+            this.conversations.push(serverConv);
+            changed = true;
+          }
+
+          if (changed) {
+            this.conversations.sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime());
+            this.cdr.markForCheck();
+          }
+        },
+        error: () => { /* silently ignore history load failure */ }
+      });
+  }
+
+  private loadSessionDetails(conv: Conversation): void {
+    conv.isLoadingMessages = true;
+    this.cdr.markForCheck();
+
+    this.aiService.getChatSessionDetails(conv.id)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (response) => {
+          const data = response?.data ?? response;
+          const rawMessages: any[] = data?.messages ?? data?.chats ?? data?.chatMessages ?? [];
+
+          conv.messages = rawMessages.map((m: any): ChatMessage => ({
+            id: m.id ?? m._id ?? this.generateId(),
+            role: (m.role ?? m.sender ?? m.type ?? 'assistant') === 'user' ? 'user' : 'assistant',
+            content: m.content ?? m.message ?? m.text ?? '',
+            timestamp: new Date(m.timestamp ?? m.createdAt ?? m.created_at ?? Date.now())
+          }));
+
+          if (data?.sessionTitle ?? data?.title) {
+            conv.title = data.sessionTitle ?? data.title;
+          }
+          conv.isMessagesLoaded = true;
+          conv.isLoadingMessages = false;
+          // Cache in IDB for offline access
+          this.saveConversation(conv);
+          this.cdr.markForCheck();
+          setTimeout(() => this.scrollToBottom(), 80);
+        },
+        error: () => {
+          conv.isLoadingMessages = false;
+          conv.isMessagesLoaded = true; // prevent retry loop
+          this.cdr.markForCheck();
+        }
+      });
+  }
+
+  private saveConversation(conv: Conversation): void {
+    void this.chatIdb.save(this.toRecord(conv));
+  }
+
+  private toRecord(conv: Conversation): ConversationRecord {
+    return {
+      id: conv.id,
+      title: conv.title,
+      messages: conv.messages.map((m) => ({
+        id: m.id,
+        role: m.role,
+        content: m.content,
+        timestamp: m.timestamp.toISOString(),
+        isStarred: m.isStarred,
+        hasError: m.hasError
+      })),
+      createdAt: conv.createdAt.toISOString(),
+      updatedAt: conv.updatedAt.toISOString()
+    };
+  }
+
+  private fromRecord(r: ConversationRecord): Conversation {
+    return {
+      id: r.id,
+      title: r.title,
+      createdAt: new Date(r.createdAt),
+      updatedAt: new Date(r.updatedAt),
+      isMessagesLoaded: true,
+      messages: r.messages.map((m) => ({
+        id: m.id,
+        role: m.role,
+        content: m.content,
+        timestamp: new Date(m.timestamp),
+        isStarred: m.isStarred,
+        hasError: m.hasError
+      }))
+    };
   }
 
   newConversation(): void {
@@ -129,18 +264,24 @@ export class ChatBotComponent implements OnInit, OnDestroy {
       title: this.translationService.translate('label.newConversation', 'New Conversation'),
       messages: [],
       createdAt: new Date(),
-      updatedAt: new Date()
+      updatedAt: new Date(),
+      isMessagesLoaded: true
     };
     this.conversations.unshift(conv);
     this.activeConversation = conv;
-    this.saveConversations();
+    this.saveConversation(conv);
     this.cdr.markForCheck();
   }
 
   selectConversation(conv: Conversation): void {
     this.activeConversation = conv;
     this.cdr.markForCheck();
-    setTimeout(() => this.scrollToBottom(), 100);
+
+    if (conv.isFromServer && !conv.isMessagesLoaded) {
+      this.loadSessionDetails(conv);
+    } else {
+      setTimeout(() => this.scrollToBottom(), 100);
+    }
   }
 
   deleteConversation(conv: Conversation, event: Event): void {
@@ -149,6 +290,7 @@ export class ChatBotComponent implements OnInit, OnDestroy {
     if (idx !== -1) {
       this.conversations.splice(idx, 1);
     }
+    void this.chatIdb.delete(conv.id);
     if (this.activeConversation?.id === conv.id) {
       if (this.conversations.length > 0) {
         this.activeConversation = this.conversations[0];
@@ -157,7 +299,7 @@ export class ChatBotComponent implements OnInit, OnDestroy {
         return;
       }
     }
-    this.saveConversations();
+    if (this.activeConversation) this.saveConversation(this.activeConversation);
     this.cdr.markForCheck();
   }
 
@@ -209,47 +351,70 @@ export class ChatBotComponent implements OnInit, OnDestroy {
 
     this.userInput = '';
     this.isLoading = true;
+    this.editingMsgId = null;
     this.cdr.markForCheck();
     setTimeout(() => this.scrollToBottom(), 50);
     this.resetTextareaHeight();
 
     const apiMessages = this.activeConversation!.messages
-      .filter((m) => !m.isLoading)
+      .filter((m) => !m.isLoading && !m.isStreaming)
       .map((m) => ({ role: m.role, content: m.content }));
 
-    this.aiService.chatWithAI(apiMessages)
+    let accumulatedContent = '';
+    let streamingStarted = false;
+
+    this.aiService.chatWithAIStream(apiMessages)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
-        next: (response) => {
-          const assistantContent: string =
-            response?.choices?.[0]?.message?.content ??
-            this.translationService.translate('common.aiErrorResponse', 'Sorry, I could not process that request.');
-
-          const msgIdx = this.activeConversation!.messages.findIndex((m) => m.id === loadingId);
-          if (msgIdx !== -1) {
-            this.activeConversation!.messages[msgIdx] = {
-              id: loadingId,
-              role: 'assistant',
-              content: assistantContent,
-              timestamp: new Date(),
-              isLoading: false
+        next: (chunk: string) => {
+          if (!streamingStarted) {
+            streamingStarted = true;
+            const idx = this.activeConversation!.messages.findIndex((m) => m.id === loadingId);
+            if (idx !== -1) {
+              this.activeConversation!.messages[idx] = {
+                ...this.activeConversation!.messages[idx],
+                isLoading: false,
+                isStreaming: true,
+                content: ''
+              };
+            }
+          }
+          accumulatedContent += chunk;
+          const idx = this.activeConversation!.messages.findIndex((m) => m.id === loadingId);
+          if (idx !== -1) {
+            this.activeConversation!.messages[idx] = {
+              ...this.activeConversation!.messages[idx],
+              content: accumulatedContent
+            };
+          }
+          this.cdr.markForCheck();
+          this.scrollToBottomIfNearEnd();
+        },
+        complete: () => {
+          const idx = this.activeConversation!.messages.findIndex((m) => m.id === loadingId);
+          if (idx !== -1) {
+            this.activeConversation!.messages[idx] = {
+              ...this.activeConversation!.messages[idx],
+              content: accumulatedContent || this.translationService.translate('common.aiErrorResponse', 'Sorry, I could not process that request.'),
+              isLoading: false,
+              isStreaming: false
             };
           }
           this.activeConversation!.updatedAt = new Date();
           this.isLoading = false;
-          this.saveConversations();
+          if (this.activeConversation) this.saveConversation(this.activeConversation);
           this.cdr.markForCheck();
           setTimeout(() => this.scrollToBottom(), 50);
         },
         error: () => {
-          const msgIdx = this.activeConversation!.messages.findIndex((m) => m.id === loadingId);
-          if (msgIdx !== -1) {
-            this.activeConversation!.messages[msgIdx] = {
-              id: loadingId,
-              role: 'assistant',
-              content: this.translationService.translate('common.aiErrorResponse', 'Sorry, an error occurred. Please try again.'),
-              timestamp: new Date(),
-              isLoading: false
+          const idx = this.activeConversation!.messages.findIndex((m) => m.id === loadingId);
+          if (idx !== -1) {
+            this.activeConversation!.messages[idx] = {
+              ...this.activeConversation!.messages[idx],
+              content: this.translationService.translate('common.aiErrorResponse', 'Failed to get a response. You can retry or rephrase your message.'),
+              isLoading: false,
+              isStreaming: false,
+              hasError: true
             };
           }
           this.isLoading = false;
@@ -267,6 +432,11 @@ export class ChatBotComponent implements OnInit, OnDestroy {
 
     // Markdown tables
     html = this.parseMarkdownTables(html);
+
+    // Bar chart blocks (before generic code blocks)
+    html = html.replace(/```chart\n([\s\S]*?)```/g, (_match, content) => {
+      return this.renderBarChart(content.trim());
+    });
 
     // Fenced code blocks
     html = html.replace(/```(\w*)\n?([\s\S]*?)```/g, (_match, lang, code) => {
@@ -324,6 +494,54 @@ export class ChatBotComponent implements OnInit, OnDestroy {
     return this.sanitizer.bypassSecurityTrustHtml(html);
   }
 
+  private renderBarChart(content: string): string {
+    const lines = content.split('\n').map((l) => l.trim()).filter(Boolean);
+    if (lines.length < 1) return '';
+
+    const items: Array<{ label: string; value: number; unit: string }> = [];
+    let title = '';
+
+    for (const line of lines) {
+      if (line.startsWith('#')) {
+        title = line.replace(/^#+\s*/, '');
+        continue;
+      }
+      const parts = line.split('|').map((p) => p.trim());
+      if (parts.length >= 2) {
+        const rawVal = parts[1];
+        const value = parseFloat(rawVal.replace(/[^0-9.]/g, ''));
+        const unit = rawVal.replace(/[0-9.\s]/g, '').trim();
+        if (!isNaN(value)) {
+          items.push({ label: parts[0], value, unit });
+        }
+      }
+    }
+
+    if (items.length === 0) {
+      return `<pre class="cb-code">${this.escapeHtml(content)}</pre>`;
+    }
+
+    const maxVal = Math.max(...items.map((i) => i.value));
+    const colors = ['#7c3aed', '#0ea5e9', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4', '#84cc16'];
+
+    let html = `<div class="cb-chart-wrapper">`;
+    if (title) html += `<div class="cb-chart-title">${this.escapeHtml(title)}</div>`;
+    html += `<div class="cb-chart-bars">`;
+
+    items.forEach((item, idx) => {
+      const pct = maxVal > 0 ? Math.round((item.value / maxVal) * 100) : 0;
+      const color = colors[idx % colors.length];
+      html += `<div class="cb-chart-row">
+        <span class="cb-chart-label" title="${this.escapeHtml(item.label)}">${this.escapeHtml(item.label)}</span>
+        <div class="cb-chart-bar-track"><div class="cb-chart-bar" style="width:${pct}%;background:${color}"></div></div>
+        <span class="cb-chart-value">${item.value}${this.escapeHtml(item.unit)}</span>
+      </div>`;
+    });
+
+    html += `</div></div>`;
+    return html;
+  }
+
   private parseMarkdownTables(text: string): string {
     const tableRegex = /(\|.+\|\r?\n\|[-: |]+\|\r?\n(?:\|.+\|\r?\n?)+)/g;
     return text.replace(tableRegex, (match) => {
@@ -367,6 +585,183 @@ export class ChatBotComponent implements OnInit, OnDestroy {
     if (el) {
       el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
     }
+  }
+
+  scrollToBottomIfNearEnd(): void {
+    const el = this.messagesContainer?.nativeElement;
+    if (el) {
+      const distFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
+      if (distFromBottom < 200) {
+        el.scrollTop = el.scrollHeight;
+      }
+    }
+  }
+
+  /** Retry the AI response for a failed message. */
+  retryMessage(errorMsg: ChatMessage): void {
+    if (!this.activeConversation || this.isLoading) return;
+    const msgs = this.activeConversation.messages;
+    const errorIdx = msgs.findIndex((m) => m.id === errorMsg.id);
+    const userMsg = errorIdx > 0 ? msgs[errorIdx - 1] : null;
+    if (!userMsg || userMsg.role !== 'user') return;
+    msgs.splice(errorIdx, 1);
+    msgs.splice(msgs.findIndex((m) => m.id === userMsg.id), 1);
+    this.userInput = userMsg.content;
+    this.sendMessage();
+  }
+
+  /**
+   * Re-send a user message immediately (removes the AI reply after it
+   * and re-submits the same prompt).
+   */
+  retryUserMessage(msg: ChatMessage): void {
+    if (!this.activeConversation || this.isLoading) return;
+    const msgs = this.activeConversation.messages;
+    const idx = msgs.findIndex((m) => m.id === msg.id);
+    if (idx === -1) return;
+    // Remove the user message + everything after it, then re-send
+    msgs.splice(idx);
+    this.userInput = msg.content;
+    this.editingMsgId = null;
+    this.sendMessage();
+  }
+
+  /**
+   * Load a sent user message into the input box for editing.
+   * Removes the message and all replies after it so the user
+   * can modify and re-send.
+   */
+  editMessage(msg: ChatMessage): void {
+    if (!this.activeConversation || this.isLoading) return;
+    const msgs = this.activeConversation.messages;
+    const idx = msgs.findIndex((m) => m.id === msg.id);
+    if (idx === -1) return;
+    // Pull the text into the input box and remove this message + subsequent ones
+    this.userInput = msg.content;
+    this.editingMsgId = msg.id;
+    msgs.splice(idx);
+    this.cdr.markForCheck();
+    // Focus the textarea
+    setTimeout(() => {
+      const el = this.messageTextarea?.nativeElement;
+      if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+    }, 50);
+  }
+
+  cancelEditMode(): void {
+    this.userInput = '';
+    this.editingMsgId = null;
+    this.resetTextareaHeight();
+    this.cdr.markForCheck();
+  }
+
+  toggleStar(msg: ChatMessage): void {
+    msg.isStarred = !msg.isStarred;
+    if (this.activeConversation) this.saveConversation(this.activeConversation);
+    this.cdr.markForCheck();
+  }
+
+  copyMessage(msg: ChatMessage): void {
+    const text = msg.content || '';
+    navigator.clipboard.writeText(text).catch(() => {
+      // Fallback for browsers without clipboard API
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    });
+  }
+
+  triggerSupportTicketReport(): void {
+    this.sendShortcut(
+      'Generate a comprehensive support ticket summary report including: total ticket counts by status (Open, In Progress, Resolved, Closed) as a table, priority distribution (Critical, High, Medium, Low) as a bar chart, average resolution time by category, top 5 issue types by volume, and a monthly trend overview with actionable insights.'
+    );
+  }
+
+  sendShortcut(prompt: string): void {
+    this.userInput = prompt;
+    this.sendMessage();
+    if (this.showHistory) {
+      this.showHistory = false;
+      this.cdr.markForCheck();
+    }
+  }
+
+  readonly quickPrompts: Array<{ icon: string; label: string; desc: string; featured?: boolean; prompt: string }> = [
+    {
+      icon: 'pi pi-ticket',
+      label: 'Support Ticket Report',
+      desc: 'Status, priority & trend analysis',
+      featured: true,
+      prompt: 'Generate a comprehensive support ticket summary report including: total ticket counts by status (Open, In Progress, Resolved, Closed) as a table, priority distribution (Critical, High, Medium, Low) as a bar chart, average resolution time by category, top 5 issue types by volume, and a monthly trend overview with actionable insights.'
+    },
+    {
+      icon: 'pi pi-file-check',
+      label: 'LogiNetra Features',
+      desc: 'System overview',
+      prompt: 'Summarize the key features of this LogiNetra transport management system.'
+    },
+    {
+      icon: 'pi pi-map-marker',
+      label: 'Create Booking',
+      desc: 'Step-by-step guide',
+      prompt: 'How do I create a new booking in the system? Walk me through the steps.'
+    },
+    {
+      icon: 'pi pi-directions',
+      label: 'Trip Planning',
+      desc: 'Workflow explanation',
+      prompt: 'Explain the trip planning workflow in detail.'
+    },
+    {
+      icon: 'pi pi-chart-bar',
+      label: 'Available Reports',
+      desc: 'Reports & dashboards',
+      prompt: 'What are the key reports available in the TMS system? List them with descriptions as a table.'
+    },
+    {
+      icon: 'pi pi-car',
+      label: 'Fleet Maintenance',
+      desc: 'Vehicle status & schedule',
+      prompt: 'Give me a fleet maintenance overview with vehicle status table, upcoming maintenance schedule, and service alerts.'
+    },
+    {
+      icon: 'pi pi-box',
+      label: 'Inventory Summary',
+      desc: 'Stock levels & alerts',
+      prompt: 'Provide an inventory status summary with current stock levels, low stock alerts, and top items by quantity as a table.'
+    },
+    {
+      icon: 'pi pi-map',
+      label: 'GPS Tracking',
+      desc: 'Real-time monitoring',
+      prompt: 'Explain the GPS tracking features and how to monitor vehicles in real-time.'
+    }
+  ];
+
+  get messageCount(): number {
+    return (this.activeConversation?.messages ?? []).filter((m) => !m.isLoading && !m.isStreaming).length;
+  }
+
+  get starredCount(): number {
+    return (this.activeConversation?.messages ?? []).filter((m) => m.isStarred).length;
+  }
+
+  get userName(): string {
+    const info = this.sessionFacade.getLoginInfo<{ userData?: { name?: string } }>();
+    return info?.userData?.name ?? '';
+  }
+
+  get greeting(): string {
+    const h = new Date().getHours();
+    if (h < 12) return 'Good morning';
+    if (h < 17) return 'Good afternoon';
+    if (h < 21) return 'Good evening';
+    return 'Good night';
   }
 
   onTextareaInput(event: Event): void {
