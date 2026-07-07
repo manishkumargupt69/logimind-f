@@ -79,6 +79,7 @@ export class HubReceiptComponent implements OnInit, OnDestroy {
   hasSearched = false;
   isSearching = false;
   isRefreshing = false;
+  layoutMode: 'side' | 'list' = 'side';
 
   expectedConsignments: ConsignmentRow[] = [];
   filteredExpectedConsignments: ConsignmentRow[] = [];
