@@ -32,6 +32,8 @@ export interface ChatMessage {
   isStreaming?: boolean;
   isStarred?: boolean;
   hasError?: boolean;
+  /** Status text shown inside the loading bubble (e.g. "Understanding your request…") */
+  statusText?: string;
 }
 
 export interface Conversation {
@@ -368,6 +370,21 @@ export class ChatBotComponent implements OnInit, OnDestroy {
       .subscribe({
         next: (chunk: string) => {
           if (!streamingStarted) {
+            const trimmed = chunk.trim();
+            // Status chunks (e.g. "Understanding your request…") end with an ellipsis.
+            // Keep the loading state active and show them as status text, not as content.
+            const isStatusChunk = trimmed.endsWith('\u2026') || trimmed.endsWith('...');
+            if (isStatusChunk) {
+              const idx = this.activeConversation!.messages.findIndex((m) => m.id === loadingId);
+              if (idx !== -1) {
+                this.activeConversation!.messages[idx] = {
+                  ...this.activeConversation!.messages[idx],
+                  statusText: trimmed
+                };
+              }
+              this.cdr.markForCheck();
+              return;
+            }
             streamingStarted = true;
             const idx = this.activeConversation!.messages.findIndex((m) => m.id === loadingId);
             if (idx !== -1) {
@@ -375,7 +392,8 @@ export class ChatBotComponent implements OnInit, OnDestroy {
                 ...this.activeConversation!.messages[idx],
                 isLoading: false,
                 isStreaming: true,
-                content: ''
+                content: '',
+                statusText: undefined
               };
             }
           }
