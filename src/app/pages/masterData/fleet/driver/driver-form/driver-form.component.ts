@@ -345,7 +345,7 @@ export class DriverFormComponent {
   }
 
   onStepChange(event: StepChangeEvent): void {
-    if (event.to > event.from && event.from === 1 && !this.validateDriverInfo()) {
+    if (event.to > event.from && event.from === 1 && !this.validateStep(1)) {
       event.proceed(false);
       return;
     }
@@ -354,7 +354,7 @@ export class DriverFormComponent {
   }
 
   nextStep(): void {
-    if (this.currentStep === 1 && !this.validateDriverInfo()) return;
+    if (this.currentStep === 1 && !this.validateStep(1)) return;
     if (this.currentStep < 5) this.currentStep++;
   }
 
@@ -463,9 +463,34 @@ export class DriverFormComponent {
     return !!control && control.invalid && (control.touched || control.dirty);
   }
 
+  private validateStep(stepNumber: number): boolean {
+    const step = this.sections[stepNumber - 1];
+    if (!step) {
+      return true;
+    }
+
+    let isValid = true;
+    step.fields
+      .filter((field) => this.isFieldVisible(field))
+      .forEach((field) => {
+        const control = this.driverForm.get(field.control);
+        if (!control) {
+          return;
+        }
+
+        control.markAsTouched();
+        if (control.invalid) {
+          isValid = false;
+        }
+      });
+
+    return isValid;
+  }
+
   private validateDriverInfo(): boolean {
     this.driverForm.markAllAsTouched();
     if (this.driverForm.invalid) {
+      console.log('Form is invalid:', this.driverForm.errors, this.driverForm.invalid);
       this.utilityService.showWarn('Please fill all required fields');
       return false;
     }
