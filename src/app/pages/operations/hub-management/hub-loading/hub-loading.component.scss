@@ -143,6 +143,12 @@
 		font-weight: 500;
 		display: block;
 	}
+
+	// Ensure p-datepicker stretches to full column width
+	p-datepicker {
+		display: block;
+		width: 100%;
+	}
 }
 
 // --- Action / Scan Bar ---
@@ -259,11 +265,82 @@
 }
 
 // --- Consignment Layout ---
+.hub-tables-card {
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #fff;
+  overflow: hidden;
+  margin-bottom: 0.6rem;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+}
+
+.hub-layout-toggle-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.4rem 0.75rem;
+  background: rgba(248, 249, 250, 0.6);
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.hub-layout-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.hub-list-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.55rem 1rem;
+  background: rgba(248, 249, 250, 0.5);
+  border-bottom: 1px solid #e2e8f0;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.consignment-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.4rem;
+}
+
+.consignment-title {
+  white-space: nowrap;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #000;
+}
+
+.consignment-metrics {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+
+.consignment-metrics .metric {
+  font-size: 11px;
+  color: #111827;
+  background: rgba(17, 24, 39, 0.05);
+  border: 1px solid rgba(17, 24, 39, 0.08);
+  padding: 2px 6px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
 .consignment-flex-row {
 	display: grid;
 	grid-template-columns: 1fr 1fr;
 	gap: 0.6rem;
-	margin-bottom: 0.6rem;
+  padding: 0.6rem;
 	width: 100%;
 	align-items: start;
 }
@@ -346,6 +423,16 @@
 	justify-content: flex-end;
 	gap: 0.4rem;
 	width: 100%;
+}
+
+// Fix p-datepicker inner input to fill cell width
+:host ::ng-deep .form-field .p-datepicker {
+  width: 100%;
+}
+:host ::ng-deep .form-field .p-datepicker .p-inputtext {
+  flex: 1;
+  min-width: 0;
+  width: 0;
 }
 
 // --- Typography ---

@@ -175,6 +175,12 @@ export const SYSTEM_LEVEL_ENDPOINTS = {
     GET_DETAIL: `systemLevel/details-systemLevel`
 };
 
+export const TABLE_SETTING_ENDPOINTS = {
+    SAVE: `tableSetting/save-tableSetting`,
+    SEARCH: `tableSetting/search-tableSetting`,
+    GET_EFFECTIVE_SETTING: `tableSetting/get-effective-setting`
+};
+
 export const PROCESS_LEVEL_ENDPOINTS = {
     ADD: `processLevel/add-processLevel`,
     GET_ALL: `processLevel/search-processLevel`,
@@ -693,6 +699,10 @@ export const ACCOUNT_MASTER_ENDPOINTS = {
     DELETE: 'accountMaster/delete-account-master',
     GET_DETAIL: 'accountMaster/details-account-master'
 }
+export const ACCOUNT_LEDGER_TRANSACTION_MASTER_ENDPOINTS = {
+    GET_ALL: 'accountLedger/search-account-ledger',
+    GET_DETAIL: 'accountLedger/details-account-ledger'
+}
 export const ISTN_DISPATCH_ENDPOINTS = {
     GET_ALL: 'istnDispatch/search-istnDispatch',
     ADD: 'istnDispatch/add-istnDispatch',
@@ -1022,6 +1032,7 @@ export const STATUS_MANAGEMENT_ENDPOINTS = {
 export const CHATBOT_ADMIN_ENDPOINTS = {
     FAQS: `chatbot/admin/faqs`,
     AI_CHAT: `chatBot/ai-chat`,
+    AI_CHAT_STREAM: `chatBot/ai-chat-stream`,
     SEARCH_CHAT_SESSION: `chatBot/search-chat-session`,
     DETAILS_CHAT_SESSION: `chatBot/details-chat-session`
 }
