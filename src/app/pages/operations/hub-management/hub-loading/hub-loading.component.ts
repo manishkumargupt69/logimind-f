@@ -111,6 +111,7 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
   hasSearched = false;
   isSearching = false;
   isScanning = false;
+  layoutMode: 'side' | 'list' = 'side';
   isMarkingDamage = false;
   isLoadingTrip = false;
 
