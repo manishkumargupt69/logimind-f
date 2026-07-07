@@ -252,7 +252,8 @@
     </p-dialog>
 
     <div class="mt-8">
-        <app-file-upload [config]="fileUploadConfig" [isReadOnly]="isViewMode" [docType]="'TripAdvance'"
+        <app-file-upload [config]="fileUploadConfig" [isReadOnly]="isViewMode"
+            [documentTypeOptionsConfig]="documentTypeOptionsConfig"
             [existingFiles]="isEditMode ? displayDocumentArray : uploadedFiles" (filesChange)="onFilesChange($event)"
             (filePreview)="onFilePreview($event)" (fileDownload)="onFileDownload($event)"
             (fileDelete)="onFileDelete($event)">

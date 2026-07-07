@@ -1,7 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { DropdownModule } from 'primeng/dropdown';
@@ -56,7 +55,6 @@ interface DamageDialogData {
     InputTextModule,
     DialogModule,
     TextareaModule,
-    RouterLink,
     primeNgModules
   ],
   templateUrl: './freight-consolidate.component.html',
@@ -73,6 +71,7 @@ export class FreightConsolidateComponent implements OnInit, OnDestroy {
   isRefreshing = false;
   isScanning = false;
   isSaving = false;
+  layoutMode: 'side' | 'list' = 'side';
 
   eligibleItems: FreightGhuRow[] = [];
   filteredEligibleItems: FreightGhuRow[] = [];
@@ -418,7 +417,12 @@ export class FreightConsolidateComponent implements OnInit, OnDestroy {
       )
       .subscribe((options) => {
         if (options && options.length) {
-          this.nextLocationOptions = options;
+          // Preserve currently selected options so selected values don't become null
+          const selectedIds = this.getSelectedNextLocationIds();
+          const preserved = (this.nextLocationOptions || []).filter((o: any) => selectedIds.includes(o.id));
+          const merged = new Map<string, any>();
+          [...preserved, ...options].forEach(o => merged.set(o.id, o));
+          this.nextLocationOptions = Array.from(merged.values());
         } else {
           this.loadNextLocations();
         }

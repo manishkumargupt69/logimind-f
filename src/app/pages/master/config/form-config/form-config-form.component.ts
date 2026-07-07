@@ -121,6 +121,8 @@ export class FormConfigFormComponent implements OnInit, OnDestroy {
   previewConfig: DynamicFormConfig | null = null;
   activeQuestionEditor: ActiveQuestionEditor | null = null;
   private isPopulating = false;
+  /** Hindi fields preserved from the loaded config — not editable in the form but passed to preview */
+  private loadedHindiFields: { headingHi?: string; titleHi?: string; sectionsHi?: any[] } = {};
   private readonly endpoints = {
     component: COMPONENT_ENDPOINTS.GET_ALL
   };
@@ -135,6 +137,11 @@ export class FormConfigFormComponent implements OnInit, OnDestroy {
 
     if (selectedConfig && Object.keys(selectedConfig).length) {
       this.formConfigId = selectedConfig.id || null;
+      this.loadedHindiFields = {
+        headingHi: selectedConfig.headingHi,
+        titleHi: selectedConfig.titleHi,
+        sectionsHi: selectedConfig.sectionsHi
+      };
       this.populateForm(selectedConfig);
     } else {
       this.addSection();
@@ -369,7 +376,7 @@ export class FormConfigFormComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.previewConfig = this.buildPayload();
+    this.previewConfig = { ...this.buildPayload(), ...this.loadedHindiFields };
     this.showPreviewDialog = true;
   }
 

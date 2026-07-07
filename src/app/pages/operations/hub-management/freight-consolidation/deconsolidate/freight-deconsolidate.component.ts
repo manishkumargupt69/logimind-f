@@ -1,7 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { DropdownModule } from 'primeng/dropdown';
@@ -53,7 +52,6 @@ interface DamageDialogData {
     InputTextModule,
     DialogModule,
     TextareaModule,
-    RouterLink,
     primeNgModules
   ],
   templateUrl: './freight-deconsolidate.component.html',
@@ -70,6 +68,7 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
   isRefreshing = false;
   isScanning = false;
   isSaving = false;
+  layoutMode: 'side' | 'list' = 'side';
 
   eligibleItems: FreightGhuRow[] = [];
   filteredEligibleItems: FreightGhuRow[] = [];
