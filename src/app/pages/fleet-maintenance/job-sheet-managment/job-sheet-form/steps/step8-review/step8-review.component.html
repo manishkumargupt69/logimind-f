@@ -177,6 +177,7 @@
         <tr>
           <th>{{ t('label.workGroup', 'Work Group') }}</th>
           <th>{{ t('label.workItem', 'Work Item') }}</th>
+          <th style="width: 7rem" class="text-center">{{ t('label.mandatory', 'Mandatory') }}</th>
           <th>{{ t('label.remarks', 'Remarks') }}</th>
         </tr>
       </ng-template>
@@ -184,6 +185,11 @@
         <tr>
           <td>{{ item.workGroupName || '-' }}</td>
           <td>{{ item.workItemName || '-' }}</td>
+          <td class="text-center">
+            <p-tag *ngIf="item.mandatory" severity="danger" [value]="t('label.mandatory', 'Mandatory')"
+              styleClass="text-xs"></p-tag>
+            <span *ngIf="!item.mandatory" class="text-gray-400 text-xs">—</span>
+          </td>
           <td>{{ item.remarks || '-' }}</td>
         </tr>
       </ng-template>

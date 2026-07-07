@@ -62,28 +62,7 @@
               [editingPmIndex]="editingPmIndex" [isReadOnly]="isReadOnly" (openAddPmDialog)="onOpenAddPmDialog()"
               (openEditPmDialog)="onOpenEditPmDialog($event)" (closePmDialog)="onClosePmDialog()"
               (savePmDialog)="onSavePmDialog()" (workGroupChange)="onDialogWorkGroupChange($event)"
-              (workItemFilter)="onDialogWorkItemFilter($event)" (removePmItem)="removePmItem($event)"
-              [materials]="materials"
-              [materialForm]="store.materialForm"
-              [materialItemGroupOptions]="materialItemGroupOptions"
-              [materialItemSubGroupOptions]="materialItemSubGroupOptions"
-              [materialItemOptions]="materialItemOptions"
-              [showManageMaterialDialog]="showManageMaterialDialog"
-              [showMaterialFormPanel]="showMaterialFormPanelInline"
-              [editingMaterialIndex]="editingMaterialIndexInline"
-              [activeMaterialWorkItemId]="activeMaterialWorkItemId"
-              [activeMaterialWorkItemName]="activeMaterialWorkItemName"
-              [storeIdHasValue]="!!jobSheetForm.get('basic_info.storeId')?.value"
-              [selectedPreventiveMaintenances]="selectedPreventiveMaintenances"
-              (openManageMaterial)="onOpenManageMaterial($event)"
-              (openAddMaterialForWorkItem)="onOpenAddMaterialForWorkItem()"
-              (closeMaterialForWorkItem)="onCloseMaterialForWorkItem()"
-              (saveMaterialForWorkItem)="onSaveMaterialForWorkItem()"
-              (removeMaterialForWorkItem)="onRemoveMaterialForWorkItem($event)"
-              (manageMaterialDialogVisibleChange)="showManageMaterialDialog = $event"
-              (materialItemGroupChange)="onMaterialItemGroupChange()"
-              (materialItemSubGroupChange)="onMaterialItemSubGroupChange()"
-              (materialItemChange)="onMaterialItemChange()">
+              (workItemFilter)="onDialogWorkItemFilter($event)" (removePmItem)="removePmItem($event)">
             </app-step4-preventive>
           </div>
 
@@ -142,7 +121,9 @@
           (click)="onSubmit()"></button>
 
         <button pButton *ngIf="!isReadOnly && currentStep === totalSteps" type="button"
-          [label]="t('buttons.submit', 'Submit')" [disabled]="!store.isFormValidUpToCurrentStep()" icon="pi pi-check"
+          [label]="t('buttons.submit', 'Submit')" 
+          [disabled]="store.initialValue()?.submit === true || store.initialValue()?.submit === 'true'" 
+          icon="pi pi-check"
           [class]="!store.isFormValidUpToCurrentStep() ? 'p-button p-button-warning' : 'p-button p-button-success'"
           (click)="onSubmit(true)"></button>
       </div>

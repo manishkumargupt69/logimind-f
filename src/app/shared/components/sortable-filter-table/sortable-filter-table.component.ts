@@ -1,4 +1,4 @@
-﻿import {
+import {
   Component, Input, TemplateRef, inject, OnChanges, OnInit, AfterViewInit,
   SimpleChanges, ChangeDetectionStrategy, ViewChild,
   ElementRef, DestroyRef, NgZone, signal, computed
@@ -69,6 +69,7 @@ export class SortableFilterTableComponent implements OnChanges, OnInit, AfterVie
   @Input({ required: true }) columns: SortableFilterColumn[] = [];
   @Input() actionTemplate: TemplateRef<{ $implicit: any; origIdx: number }> | null = null;
   @Input() actionHeader: string = '';
+  @Input() cellTemplates: { [key: string]: TemplateRef<any> } = {};
   @Input() emptyMessage: string = '';
   /** Rows visible before scroll kicks in. Default: 10. All data is always rendered. */
   @Input() rowsVisible = 10;
@@ -290,7 +291,7 @@ export class SortableFilterTableComponent implements OnChanges, OnInit, AfterVie
   // â”€â”€ Misc â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   private rawDisplayValue(col: SortableFilterColumn, row: any): string {
     if (col.getValue) { try { return col.getValue(row) ?? ''; } catch { return ''; } }
-    const v = row?.[col.key];
+    const v = (row && typeof row.get === 'function') ? row.get(col.key)?.value : row?.[col.key];
     return v != null ? String(v) : '';
   }
 
