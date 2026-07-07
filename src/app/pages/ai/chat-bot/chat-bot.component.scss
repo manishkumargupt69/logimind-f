@@ -431,6 +431,31 @@ $sh-md:   0 6px 28px rgba(0,0,0,.10);
 .cb-user-text { white-space: pre-wrap; }
 
 // ══════════════════════════════════════════════════════════════════════════════
+// Session loading state
+// ══════════════════════════════════════════════════════════════════════════════
+.cb-session-loading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 28px 32px;
+  animation: cb-fadein .2s ease;
+}
+
+.cb-item-server-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 9px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: $p;
+  background: $p-soft;
+  padding: 1px 5px;
+  border-radius: 4px;
+  margin-left: 3px;
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
 // Loading / typing indicator
 // ══════════════════════════════════════════════════════════════════════════════
 .cb-loading {

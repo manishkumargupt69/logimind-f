@@ -40,6 +40,12 @@ export interface Conversation {
   messages: ChatMessage[];
   createdAt: Date;
   updatedAt: Date;
+  /** True when this conversation was fetched from the server (not created locally). */
+  isFromServer?: boolean;
+  /** True once the full message list has been loaded from the detail API. */
+  isMessagesLoaded?: boolean;
+  /** True while the detail API call is in flight. */
+  isLoadingMessages?: boolean;
 }
 
 @Component({
@@ -135,6 +141,82 @@ export class ChatBotComponent implements OnInit, OnDestroy {
       this.activeConversation = this.conversations[0];
       this.cdr.markForCheck();
     }
+
+    // Load server-side history in the background
+    this.loadServerHistory();
+  }
+
+  private loadServerHistory(): void {
+    this.aiService.searchChatSession()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (response) => {
+          const sessions: any[] = response?.data?.items ?? response?.data ?? [];
+          if (!Array.isArray(sessions) || sessions.length === 0) return;
+
+          let changed = false;
+          for (const session of sessions) {
+            const id: string = session.id ?? session.sessionId ?? session._id;
+            if (!id) continue;
+            // Skip if already in the local list (do not duplicate)
+            if (this.conversations.some((c) => c.id === id)) continue;
+
+            const serverConv: Conversation = {
+              id,
+              title: session.sessionTitle ?? session.title ?? (session.query as string | undefined)?.substring(0, 45) ?? 'Chat Session',
+              messages: [],
+              createdAt: new Date(session.createdAt ?? session.created_at ?? Date.now()),
+              updatedAt: new Date(session.updatedAt ?? session.updated_at ?? Date.now()),
+              isFromServer: true,
+              isMessagesLoaded: false
+            };
+            this.conversations.push(serverConv);
+            changed = true;
+          }
+
+          if (changed) {
+            this.conversations.sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime());
+            this.cdr.markForCheck();
+          }
+        },
+        error: () => { /* silently ignore history load failure */ }
+      });
+  }
+
+  private loadSessionDetails(conv: Conversation): void {
+    conv.isLoadingMessages = true;
+    this.cdr.markForCheck();
+
+    this.aiService.getChatSessionDetails(conv.id)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (response) => {
+          const data = response?.data ?? response;
+          const rawMessages: any[] = data?.messages ?? data?.chats ?? data?.chatMessages ?? [];
+
+          conv.messages = rawMessages.map((m: any): ChatMessage => ({
+            id: m.id ?? m._id ?? this.generateId(),
+            role: (m.role ?? m.sender ?? m.type ?? 'assistant') === 'user' ? 'user' : 'assistant',
+            content: m.content ?? m.message ?? m.text ?? '',
+            timestamp: new Date(m.timestamp ?? m.createdAt ?? m.created_at ?? Date.now())
+          }));
+
+          if (data?.sessionTitle ?? data?.title) {
+            conv.title = data.sessionTitle ?? data.title;
+          }
+          conv.isMessagesLoaded = true;
+          conv.isLoadingMessages = false;
+          // Cache in IDB for offline access
+          this.saveConversation(conv);
+          this.cdr.markForCheck();
+          setTimeout(() => this.scrollToBottom(), 80);
+        },
+        error: () => {
+          conv.isLoadingMessages = false;
+          conv.isMessagesLoaded = true; // prevent retry loop
+          this.cdr.markForCheck();
+        }
+      });
   }
 
   private saveConversation(conv: Conversation): void {
@@ -164,6 +246,7 @@ export class ChatBotComponent implements OnInit, OnDestroy {
       title: r.title,
       createdAt: new Date(r.createdAt),
       updatedAt: new Date(r.updatedAt),
+      isMessagesLoaded: true,
       messages: r.messages.map((m) => ({
         id: m.id,
         role: m.role,
@@ -181,7 +264,8 @@ export class ChatBotComponent implements OnInit, OnDestroy {
       title: this.translationService.translate('label.newConversation', 'New Conversation'),
       messages: [],
       createdAt: new Date(),
-      updatedAt: new Date()
+      updatedAt: new Date(),
+      isMessagesLoaded: true
     };
     this.conversations.unshift(conv);
     this.activeConversation = conv;
@@ -192,7 +276,12 @@ export class ChatBotComponent implements OnInit, OnDestroy {
   selectConversation(conv: Conversation): void {
     this.activeConversation = conv;
     this.cdr.markForCheck();
-    setTimeout(() => this.scrollToBottom(), 100);
+
+    if (conv.isFromServer && !conv.isMessagesLoaded) {
+      this.loadSessionDetails(conv);
+    } else {
+      setTimeout(() => this.scrollToBottom(), 100);
+    }
   }
 
   deleteConversation(conv: Conversation, event: Event): void {

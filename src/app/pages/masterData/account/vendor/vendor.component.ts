@@ -9,6 +9,8 @@ import { RoleManagementService } from '@/shared/services/role-management.service
 import { Subject, takeUntil } from 'rxjs';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { AccountService } from '../account.service';
+import { VENDOR_ENDPOINTS } from '@/apiEndPoint';
+import { ApprovalHistoryConfig } from '@/shared/services/approval-history.service';
 
 @Component({
   selector: 'app-vendor',
@@ -28,6 +30,11 @@ export class VendorComponent implements OnDestroy {
   private roleManagementService = inject(RoleManagementService)
   private destroy$ = new Subject<void>();
   private commonfunctionservice = inject(CommonFunctionService)
+  readonly approvalHistoryConfig: ApprovalHistoryConfig = {
+    endpoint: `${VENDOR_ENDPOINTS.GET_DETAIL}/:id`,
+    payload: { select: { approvals: true } },
+    idResolver: (row: any) => row?.id,
+  };
 
 
   rowData: any[] = [];
@@ -72,7 +79,7 @@ export class VendorComponent implements OnDestroy {
       ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
-      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),      ...extra,
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}), ...extra,
       include: {
         paymentTerm: { select: { name: true } },
         account: { select: { accountLedgerName: true } },

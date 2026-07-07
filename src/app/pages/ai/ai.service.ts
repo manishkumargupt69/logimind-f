@@ -90,6 +90,26 @@ export class AiService {
     return this.http.post(`${environment.baseUrls.api}${API_LOG_EXECUTION_ENDPOINTS['LOG_DATA']}`, payload);
   }
 
+  /** Fetch paginated chat session history from the server. */
+  searchChatSession(payload: { page: number; limit: number; sortBy: string; sortOrder: string } = {
+    page: 1, limit: 50, sortBy: 'updatedAt', sortOrder: 'desc'
+  }): Observable<any> {
+    return this.http.post<any>(
+      `${environment.baseUrls.api}${CHATBOT_ADMIN_ENDPOINTS.SEARCH_CHAT_SESSION}`,
+      payload,
+      { headers: { [INTERCEPTOR_HEADERS.NO_LOADER]: '1' } }
+    );
+  }
+
+  /** Fetch full message detail for a given chat session. */
+  getChatSessionDetails(sessionId: string): Observable<any> {
+    return this.http.post<any>(
+      `${environment.baseUrls.api}${CHATBOT_ADMIN_ENDPOINTS.DETAILS_CHAT_SESSION}/${sessionId}`,
+      {},
+      { headers: { [INTERCEPTOR_HEADERS.NO_LOADER]: '1' } }
+    );
+  }
+
   /**
    * Chat with AI using the real backend endpoint.
    * POST /api/chatBot/ai-chat  body: { query: string }
@@ -142,8 +162,8 @@ export class AiService {
             const tokens: string[] = content.match(/\S+\s*/g) ?? [content];
             const delayMs =
               content.length > 2000 ? 8 :
-              content.length > 800  ? 14 :
-              content.length > 300  ? 22 : 32;
+                content.length > 800 ? 14 :
+                  content.length > 300 ? 22 : 32;
 
             let index = 0;
             const tick = () => {
@@ -169,7 +189,7 @@ export class AiService {
     });
   }
 
-      getChatSession(payload: any): Observable<any> {
-          return this.apiClient.post(CHATBOT_ADMIN_ENDPOINTS.SESSION, payload);
-      }
+  getChatSession(payload: any): Observable<any> {
+    return this.apiClient.post(CHATBOT_ADMIN_ENDPOINTS.SEARCH_CHAT_SESSION, payload);
+  }
 }

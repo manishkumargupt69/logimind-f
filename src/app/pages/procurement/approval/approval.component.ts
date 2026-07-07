@@ -21,6 +21,7 @@ import { GsrnFormComponent } from '../gsrn/gsrn-form/gsrn-form.component';
 import { JobSheetFormComponent } from '@/pages/fleet-maintenance/job-sheet-managment/job-sheet-form/job-sheet-form.component';
 import { TableModule } from 'primeng/table';
 import { JobSheetFormService } from '@/pages/fleet-maintenance/job-sheet-managment/job-sheet-form.service';
+import { OrmFormComponent } from '@/pages/fleet-maintenance/orm/orm-form/orm-form.component';
 
 @Component({
   selector: 'app-approval',
@@ -39,6 +40,7 @@ import { JobSheetFormService } from '@/pages/fleet-maintenance/job-sheet-managme
     InputNumberModule,
     GsrnFormComponent,
     JobSheetFormComponent,
+    OrmFormComponent,
     TableModule],
   templateUrl: './approval.component.html',
   styleUrl: './approval.component.scss',
