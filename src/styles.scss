@@ -88,12 +88,7 @@
 }
 
 
-/* Professional ERP font shortlist */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap');
+/* Fonts are self-hosted via @fontsource packages — loaded through angular.json styles */
 
 :root {
   --primary-font: "Inter", "Segoe UI", Roboto, Arial, sans-serif;
