@@ -1,4 +1,4 @@
-import { ACCOUNT_GROUP_ENDPOINTS, ACCOUNT_HEAD_ENDPOINTS, ACCOUNT_MASTER_ENDPOINTS, ACCOUNT_SUB_GROUP_ENDPOINTS, FIXED_ASSET_ENDPOINTS, LEDGER_CONFIG_ENDPOINTS } from '@/apiEndPoint';
+import { ACCOUNT_GROUP_ENDPOINTS, ACCOUNT_HEAD_ENDPOINTS, ACCOUNT_LEDGER_TRANSACTION_MASTER_ENDPOINTS, ACCOUNT_MASTER_ENDPOINTS, ACCOUNT_SUB_GROUP_ENDPOINTS, FIXED_ASSET_ENDPOINTS, LEDGER_CONFIG_ENDPOINTS } from '@/apiEndPoint';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiClientService } from '@/core/api/api-client.service';
@@ -66,5 +66,10 @@ export class FinanceService {
 
   assignFAR(id: string, payload: any): Observable<any> {
     return this.apiClient.post(FIXED_ASSET_ENDPOINTS.ASSIGN_FAR, payload);
+  }
+
+  // account ledger transaction
+  getAccountLedgerTransaction(payload: any): Observable<any> {
+    return this.apiClient.post(ACCOUNT_LEDGER_TRANSACTION_MASTER_ENDPOINTS.GET_ALL, payload);
   }
 }
