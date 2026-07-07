@@ -124,67 +124,123 @@ export class AiService {
   }
 
   /**
-   * Chat with AI using the real backend endpoint.
-   * Emits the response word-by-word (typewriter effect) for a live streaming feel.
-   * POST /api/chatBot/ai-chat  body: { query: string }
+   * Chat with AI using the real SSE backend endpoint.
+   * POST /api/chatBot/ai-chat-stream  body: { query: string }
+   * Response: text/event-stream — emits each SSE data chunk as a string token.
    */
   chatWithAIStream(messages: Array<{ role: string; content: string }>): Observable<string> {
     const query = [...messages].reverse().find((m) => m.role === 'user')?.content ?? '';
 
     return new Observable<string>((observer) => {
       let cancelled = false;
-      let timeoutId: ReturnType<typeof setTimeout> | null = null;
+      const controller = new AbortController();
 
-      const subscription = this.http
-        .post<any>(
-          `${environment.baseUrls.api}${CHATBOT_ADMIN_ENDPOINTS.AI_CHAT}`,
-          { query },
-          { headers: { [INTERCEPTOR_HEADERS.NO_LOADER]: '1' } }
-        )
-        .subscribe({
-          next: (response) => {
-            // Resolve content from common backend response shapes
-            const content: string =
-              response?.data?.response ??
-              response?.data?.answer ??
-              response?.data?.message ??
-              response?.data?.content ??
-              response?.response ??
-              response?.answer ??
-              response?.message ??
-              response?.content ??
-              (typeof response?.data === 'string' ? response.data : '') ??
-              '';
+      // Read auth headers the same way the interceptor does
+      const loginInfo = JSON.parse(localStorage?.getItem('loginInfo') ?? 'null');
+      const token: string = loginInfo?.token ?? '';
+      const company: string = localStorage?.getItem('selectCompanyId') ?? '';
+      const year: string = localStorage?.getItem('selectedYear') ?? '';
+      const language: string = localStorage?.getItem('selectedLanguageCode') ?? '';
+      const branch: string = localStorage?.getItem('selectBranchId') ?? '';
+      const role = JSON.parse(localStorage?.getItem('selectedRole') ?? 'null');
+      const roleId: string = role?.roleId ?? loginInfo?.userData?.defaultRoleId ?? '';
 
-            if (!content) { observer.complete(); return; }
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+        'Accept': 'text/event-stream',
+        ...(token && { 'Authorization': token }),
+        ...(company && { 'Company': company }),
+        ...(year && { 'Year': year }),
+        ...(language && { 'Language': language }),
+        ...(branch && { 'Branch': branch }),
+        ...(roleId && { 'Role': roleId }),
+      };
 
-            // Adaptive word-by-word typewriter effect
-            const tokens: string[] = content.match(/\S+\s*/g) ?? [content];
-            const delayMs =
-              content.length > 2000 ? 8 :
-                content.length > 800 ? 14 :
-                  content.length > 300 ? 22 : 32;
+      const url = `${environment.baseUrls.api}${CHATBOT_ADMIN_ENDPOINTS.AI_CHAT_STREAM}`;
 
-            let index = 0;
-            const tick = () => {
-              if (cancelled) return;
-              if (index < tokens.length) {
-                observer.next(tokens[index]);
-                index++;
-                timeoutId = setTimeout(tick, delayMs);
-              } else {
-                observer.complete();
+      fetch(url, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ query }),
+        signal: controller.signal
+      }).then(async (response) => {
+        if (!response.ok) {
+          observer.error(new Error(`HTTP ${response.status}`));
+          return;
+        }
+
+        const reader = response.body?.getReader();
+        if (!reader) {
+          observer.error(new Error('No response body'));
+          return;
+        }
+
+        const decoder = new TextDecoder();
+        let buffer = '';
+
+        try {
+          while (!cancelled) {
+            const { done, value } = await reader.read();
+            if (done) break;
+
+            buffer += decoder.decode(value, { stream: true });
+
+            // Extract every complete {...} JSON object from the buffer.
+            // The server sends concatenated JSON objects (not standard SSE data: lines).
+            let searchFrom = 0;
+            while (searchFrom < buffer.length) {
+              const start = buffer.indexOf('{', searchFrom);
+              if (start === -1) { buffer = ''; break; }
+
+              // Find matching closing brace using depth counter
+              let depth = 0;
+              let end = -1;
+              for (let j = start; j < buffer.length; j++) {
+                if (buffer[j] === '{') depth++;
+                else if (buffer[j] === '}') {
+                  depth--;
+                  if (depth === 0) { end = j; break; }
+                }
               }
-            };
-            tick();
-          },
-          error: (err) => observer.error(err)
-        });
+
+              if (end === -1) {
+                // Incomplete object — keep remainder for next read
+                buffer = buffer.slice(start);
+                searchFrom = buffer.length;
+                break;
+              }
+
+              const jsonStr = buffer.slice(start, end + 1);
+              searchFrom = end + 1;
+
+              try {
+                const parsed = JSON.parse(jsonStr) as Record<string, unknown>;
+                // Final summary object — already accumulated via chunks, skip it
+                if ('answer' in parsed) continue;
+                const chunk =
+                  (parsed['chunk'] as string | undefined) ??
+                  (parsed['content'] as string | undefined) ??
+                  (parsed['text'] as string | undefined) ??
+                  ((parsed['delta'] as Record<string, unknown> | undefined)?.['content'] as string | undefined) ??
+                  (parsed['message'] as string | undefined);
+                if (chunk != null) observer.next(chunk);
+              } catch { /* skip malformed fragment */ }
+            }
+            if (searchFrom > 0 && searchFrom <= buffer.length) {
+              buffer = buffer.slice(searchFrom);
+            }
+          }
+          observer.complete();
+        } catch (err) {
+          if (!cancelled) observer.error(err);
+        }
+      }).catch((err: unknown) => {
+        if (!cancelled) observer.error(err);
+      });
 
       return () => {
         cancelled = true;
-        if (timeoutId) clearTimeout(timeoutId);
-        subscription.unsubscribe();
+        controller.abort();
       };
     });
   }

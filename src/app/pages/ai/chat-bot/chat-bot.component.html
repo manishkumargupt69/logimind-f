@@ -118,7 +118,8 @@
               <div class="cb-typing-indicator">
                 <span></span><span></span><span></span>
               </div>
-              <span class="cb-loading-text" appTranslate="common.thinking" appTranslateDefault="Thinking..."></span>
+              <span *ngIf="msg.statusText" class="cb-loading-text">{{ msg.statusText }}</span>
+              <span *ngIf="!msg.statusText" class="cb-loading-text" appTranslate="common.thinking" appTranslateDefault="Thinking..."></span>
             </div>
 
             <!-- User message -->
