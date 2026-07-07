@@ -1032,6 +1032,7 @@ export const STATUS_MANAGEMENT_ENDPOINTS = {
 export const CHATBOT_ADMIN_ENDPOINTS = {
     FAQS: `chatbot/admin/faqs`,
     AI_CHAT: `chatBot/ai-chat`,
+    AI_CHAT_STREAM: `chatBot/ai-chat-stream`,
     SEARCH_CHAT_SESSION: `chatBot/search-chat-session`,
     DETAILS_CHAT_SESSION: `chatBot/details-chat-session`
 }
