@@ -137,14 +137,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
   editingMaterialIndex: number | null = null;
   materialLoading = false;
 
-  // ── Step 4 Inline Material Assignment state ───────────────────────────────
-  /** Controls the material management p-dialog in the Step 4 work list. */
-  showManageMaterialDialog = false;
-  activeMaterialWorkItemId: string | null = null;
-  activeMaterialWorkItemName = ''
-  /** When true, the add/edit form panel is shown inside the Step 4 material dialog. */
-  showMaterialFormPanelInline = false;
-  editingMaterialIndexInline: number | null = null;
+
 
   // Issue History Dialog state
   issueHistoryDialogVisible = false;
@@ -344,6 +337,12 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     if (this.isReadOnly) return;
     this.editingPmIndex = null;
     this.store.pmForm.reset();
+    if (this.step4PreventiveComponent) {
+      this.step4PreventiveComponent.selectedWorkGroupData = null;
+      this.step4PreventiveComponent.selectedWorkItemData = null;
+    }
+    this.store.pmForm.get('workGroupId')?.enable();
+    this.store.pmForm.get('workItemId')?.enable();
     this.filteredDialogWorkItemOptions = [];
     this.showPmFormPanel = true;
     this.cdr.markForCheck();
@@ -353,11 +352,33 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     if (this.isReadOnly) return;
     this.editingPmIndex = index;
     const ctrl = this.preventiveMaintenances.at(index);
+    const isAdditional = ctrl.get('additional')?.value;
+
     this.store.pmForm.patchValue({
       workGroupId: ctrl.get('workGroupId')?.value,
       workItemId: ctrl.get('workItemId')?.value,
       remarks: ctrl.get('remarks')?.value
     });
+
+    if (this.step4PreventiveComponent) {
+      this.step4PreventiveComponent.selectedWorkGroupData = {
+        value: ctrl.get('workGroupId')?.value,
+        label: ctrl.get('workGroupName')?.value
+      };
+      this.step4PreventiveComponent.selectedWorkItemData = {
+        value: ctrl.get('workItemId')?.value,
+        label: ctrl.get('workItemName')?.value
+      };
+    }
+
+    if (isAdditional) {
+      this.store.pmForm.get('workGroupId')?.enable();
+      this.store.pmForm.get('workItemId')?.enable();
+    } else {
+      this.store.pmForm.get('workGroupId')?.disable();
+      this.store.pmForm.get('workItemId')?.disable();
+    }
+
     this.onDialogWorkGroupChange(true);
     this.showPmFormPanel = true;
     this.cdr.markForCheck();
@@ -366,6 +387,8 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
   onClosePmDialog(): void {
     this.showPmFormPanel = false;
     this.store.pmForm.reset();
+    this.store.pmForm.get('workGroupId')?.enable();
+    this.store.pmForm.get('workItemId')?.enable();
     this.cdr.markForCheck();
   }
 
@@ -406,7 +429,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
   onSavePmDialog(): void {
     if (this.store.pmForm.invalid) return;
 
-    const formVal = this.store.pmForm.value;
+    const formVal = this.store.pmForm.getRawValue();
     let workGroupName = '';
     let workItemName = '';
 
@@ -435,29 +458,36 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       return;
     }
 
-    const pmData: PreventiveMaintenanceItem = {
-      selected: true,
-      additional: true,
-      workGroupId: formVal.workGroupId,
-      workGroupName: workGroupName,
-      workItemId: formVal.workItemId,
-      workItemName: workItemName,
-      remarks: formVal.remarks || '',
-      lineNo: this.editingPmIndex !== null ? (this.editingPmIndex + 1) : (this.preventiveMaintenances.length + 1),
-      scheduleDetailId: null,
-      lastJobDate: null,
-      lastJobKmRun: null,
-      dueKm: null,
-      dueDate: null,
-      overdueKm: null,
-      overdueDays: null
-    };
-
     if (this.editingPmIndex !== null) {
       const ctrl = this.preventiveMaintenances.at(this.editingPmIndex);
-      ctrl.patchValue(pmData);
+      if (ctrl) {
+        ctrl.patchValue({
+          workGroupId: formVal.workGroupId,
+          workGroupName: workGroupName,
+          workItemId: formVal.workItemId,
+          workItemName: workItemName,
+          remarks: formVal.remarks || ''
+        });
+      }
       this.onClosePmDialog();
     } else {
+      const pmData: PreventiveMaintenanceItem = {
+        selected: true,
+        additional: true,
+        workGroupId: formVal.workGroupId,
+        workGroupName: workGroupName,
+        workItemId: formVal.workItemId,
+        workItemName: workItemName,
+        remarks: formVal.remarks || '',
+        lineNo: this.preventiveMaintenances.length + 1,
+        scheduleDetailId: null,
+        lastJobDate: null,
+        lastJobKmRun: null,
+        dueKm: null,
+        dueDate: null,
+        overdueKm: null,
+        overdueDays: null
+      };
       this.addPmItem(pmData);
       this.store.pmForm.get('workItemId')?.reset();
       this.store.pmForm.get('remarks')?.reset();
@@ -884,67 +914,6 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     this.cdr.markForCheck();
   }
 
-  // ── Step 4 Inline Material Dialog Handlers ────────────────────────────────
-  // These reuse the exact same form/logic as Step 6's material methods.
-  // The only extra context is the `activeMaterialWorkItemId` which is pre-set
-  // on the materialForm before saving so the material is linked to the work item.
-
-  onOpenManageMaterial(event: { rowIndex: number; workItemId: string; workItemName: string }): void {
-    this.activeMaterialWorkItemId = event.workItemId;
-    this.activeMaterialWorkItemName = event.workItemName;
-    this.showMaterialFormPanelInline = false;
-    this.editingMaterialIndexInline = null;
-    this.showManageMaterialDialog = true;
-    // this.loadMaterialItemGroupsIfNeeded(); // Now handled by app-lazy-dropdown
-    this.cdr.markForCheck();
-  }
-
-  onOpenAddMaterialForWorkItem(): void {
-    if (this.isReadOnly) return;
-    this.editingMaterialIndexInline = null;
-    this.store.materialForm.reset({
-      itemGroupId: null, itemSubGroupId: null, itemCode: null,
-      itemName: '', make: '', model: '', availableQty: 0,
-      requiredQty: 1, issuedQty: 0, consumedQty: 0, pendingQty: 0,
-      uomId: null, uomName: '', remarks: '', approvalStatus: 'DRAFT',
-      // Pre-set the work item so the saved material is linked to this row.
-      workItemId: this.activeMaterialWorkItemId
-    });
-    this.store.materialForm.get('itemSubGroupId')?.disable();
-    this.store.materialForm.get('itemCode')?.disable();
-    this.materialItemSubGroupOptions = [];
-    this.materialItemOptions = [];
-    this.showMaterialFormPanelInline = true;
-    this.cdr.markForCheck();
-  }
-
-  onCloseMaterialForWorkItem(): void {
-    this.showMaterialFormPanelInline = false;
-    this.editingMaterialIndexInline = null;
-    this.store.materialForm.reset();
-    this.materialItemSubGroupOptions = [];
-    this.materialItemOptions = [];
-    this.cdr.markForCheck();
-  }
-
-  onSaveMaterialForWorkItem(): void {
-    if (this.store.materialForm.invalid) return;
-
-    // Force-set the workItemId to the active work item before delegating to the shared save logic.
-    this.store.materialForm.patchValue({ workItemId: this.activeMaterialWorkItemId });
-
-    // Delegate to the shared material save handler — no logic duplication.
-    this.onSaveMaterialDialog();
-
-    // After save, close the inline add form but keep the dialog open.
-    this.showMaterialFormPanelInline = false;
-    this.editingMaterialIndexInline = null;
-    this.cdr.markForCheck();
-  }
-
-  onRemoveMaterialForWorkItem(materialIndex: number): void {
-    this.onRemoveMaterialItem(materialIndex);
-  }
 
   onOpenIssueHistory(rowIndex: number): void {
     const ctrl = this.materials.at(rowIndex);
@@ -1758,7 +1727,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     if (detail.preventiveMaintenances && Array.isArray(detail.preventiveMaintenances) && detail.preventiveMaintenances.length > 0) {
       this.preventiveMaintenances.clear();
       detail.preventiveMaintenances.forEach((pm: any) => this.addPmItem(pm));
-      this.store.pmScheduleLoaded = true;
+      this.store.pmScheduleLoaded = false;
     } else {
       this.preventiveMaintenances.clear();
       this.store.pmScheduleLoaded = false;
@@ -1803,6 +1772,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     }
 
     this.cdr.markForCheck();
+    this.loadPmScheduleIfNeeded();
   }
 
   private resolveNavigationState(): void {
@@ -1848,9 +1818,12 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         if (normalizedDetail.ormHistory && !normalizedDetail.ormDetails) {
           normalizedDetail.ormDetails = normalizedDetail.ormHistory;
         }
-        if (normalizedDetail.submit) {
+        const isSubmitted = normalizedDetail.submit === true || normalizedDetail.submit === 'true';
+        if (isSubmitted) {
           this.viewOnly = true;
           this.store.setReadOnly(true);
+        } else {
+          this.store.setReadOnly(this.viewOnly);
         }
         this.store.initialValue.set({ ...this.store.initialValue(), ...normalizedDetail });
         this.store.isEditMode.set(true);
@@ -2099,15 +2072,16 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     const workItemId = complaint?.workItemId || complaint?.workItem?.id || null;
     const workItemName = complaint?.workItemName || complaint?.workItem?.nameCode || complaint?.workItem?.itemName || '';
 
+    const moveToWorkList = complaint?.moveToWorkList ?? false;
     const group = this.fb.group({
       id: [complaint?.id || null],
       lineNo: [complaint?.lineNo || (this.driverComplaints.length + 1)],
       complaintDate: [parsedDate, Validators.required],
-      workGroupId: [workGroupId, Validators.required],
+      workGroupId: [workGroupId, moveToWorkList ? Validators.required : null],
       workGroupName: [workGroupName],
-      workItemId: [workItemId],
+      workItemId: [workItemId, moveToWorkList ? Validators.required : null],
       workItemName: [workItemName],
-      moveToWorkList: [complaint?.moveToWorkList ?? false],
+      moveToWorkList: [moveToWorkList],
       complaint: [complaint?.complaint || '', Validators.required],
       actionRemarks: [complaint?.actionRemarks || '']
     });
@@ -2265,6 +2239,27 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
             this.cdr.markForCheck();
           }
         } else {
+          // If we have PM items loaded from backend, update their schedule detail properties (like mandatory)
+          this.preventiveMaintenances.controls.forEach(ctrl => {
+            const wId = ctrl.get('workItemId')?.value;
+            if (wId) {
+              const schedDetail = this.store.findScheduleDetail(wId);
+              if (schedDetail) {
+                if (ctrl.get('mandatory')?.value === null || ctrl.get('mandatory')?.value === undefined || ctrl.get('mandatory')?.value === false) {
+                  ctrl.get('mandatory')?.setValue(schedDetail.mandatory || false, { emitEvent: false });
+                }
+                if (ctrl.get('scheduleDetailId')?.value === null) {
+                  ctrl.get('scheduleDetailId')?.setValue(schedDetail.id || null, { emitEvent: false });
+                }
+                if (ctrl.get('everyRunKm')?.value === null || ctrl.get('everyRunKm')?.value === undefined) {
+                  ctrl.get('everyRunKm')?.setValue(schedDetail.everyRunKm || null, { emitEvent: false });
+                }
+                if (ctrl.get('periodDays')?.value === null || ctrl.get('periodDays')?.value === undefined) {
+                  ctrl.get('periodDays')?.setValue(schedDetail.periodDays || null, { emitEvent: false });
+                }
+              }
+            }
+          });
           this.cdr.markForCheck();
         }
       },

@@ -35,10 +35,8 @@
               <td class="text-center text-sm" [class.text-red-600]="pm.overdueDays > 0">
                 {{ pm.overdueDays > 0 ? pm.overdueDays : '—' }}
               </td>
-              <td class="text-center">
-                <p-tag *ngIf="pm.mandatory" severity="danger" [value]="t('label.mandatory', 'Mandatory')"
-                  styleClass="text-xs"></p-tag>
-                <span *ngIf="!pm.mandatory" class="text-gray-400 text-xs">—</span>
+              <td class="text-center text-sm">
+                {{ pm.mandatory ? t('label.yes', 'Yes') : t('label.no', 'No') }}
               </td>
               <td>{{ pm.remarks || '—' }}</td>
             </tr>
@@ -75,16 +73,7 @@
     </h5>
     <div [formGroup]="materialForm">
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
-        <!-- Work Item -->
-        <div class="flex flex-col gap-1">
-          <label for="materialWorkItemId" class="font-semibold text-sm">
-            {{ t('label.workItem', 'Work Item') }}
-          </label>
-          <p-dropdown id="materialWorkItemId" [options]="preventiveWorkItemOptions"
-            formControlName="workItemId" [placeholder]="t('placeholder.selectWorkItem', 'Select Work Item')"
-            appendTo="body" styleClass="w-full" optionLabel="label" optionValue="value" [filter]="true"
-            [showClear]="true"></p-dropdown>
-        </div>
+
 
         <!-- Item Group -->
         <div class="flex flex-col gap-1">
@@ -232,7 +221,7 @@
           <th>{{ t('label.itemGroup', 'Item Group') }}</th>
           <th>{{ t('label.itemSubGroup', 'Item Sub Group') }}</th>
           <th>{{ t('label.itemCode', 'Item') }}</th>
-          <th>{{ t('label.workItem', 'Work Item') }}</th>
+
           <th style="width: 8rem" class="text-center">{{ t('label.make', 'Make') }}</th>
           <th style="width: 8rem" class="text-center">{{ t('label.model', 'Model') }}</th>
           <th style="width: 7rem" class="text-center">{{ t('label.availableQty', 'Available Qty') }}</th>
@@ -269,11 +258,7 @@
               {{ ctrl.get('itemName')?.value || '—' }}
             </div>
           </td>
-          <td>
-            <div class="truncate max-w-[150px]" [pTooltip]="getWorkItemName(ctrl.get('workItemId')?.value) || ''" tooltipPosition="top">
-              {{ getWorkItemName(ctrl.get('workItemId')?.value) || '—' }}
-            </div>
-          </td>
+
           <td class="text-center">
             <div class="truncate max-w-[100px] mx-auto" [pTooltip]="ctrl.get('make')?.value || ''" tooltipPosition="top">
               {{ ctrl.get('make')?.value || '—' }}
