@@ -247,7 +247,12 @@ export class HubReceiptComponent implements OnInit, OnDestroy {
       )
       .subscribe((options) => {
         if (options && options.length) {
-          this.nextLocationOptions = options;
+          // Preserve currently selected options so selected values don't become null
+          const selectedIds = this.getSelectedNextLocationIds();
+          const preserved = (this.nextLocationOptions || []).filter((o: any) => selectedIds.includes(o.id));
+          const merged = new Map<string, any>();
+          [...preserved, ...options].forEach(o => merged.set(o.id, o));
+          this.nextLocationOptions = Array.from(merged.values());
         } else {
           this.loadNextLocations();
         }

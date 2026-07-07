@@ -114,139 +114,216 @@
             </div>
 
 
-        <div class="consignment-flex-row flex gap-8 w-full items-start" *ngIf="hasSearched">
-          <!-- Eligible Consignments Section -->
-          <div class="consignment-list eligible flex-1 min-w-0">
-              <h3 class="text-lg font-semibold mb-2" style="display:flex; align-items:center; justify-content: space-between; gap: .75rem; flex-wrap: wrap;">
-                <span>Eligible Consignments</span>
-                <span style="font-weight: 500; font-size: .95rem;">
-                  Count: {{ eligibleCount }} | Wt: {{ eligibleTotalWeight || 0 }} | Vol: {{ eligibleTotalVolume || 0 }}
-                </span>
-              </h3>
-              <p-table 
-                  [value]="filteredEligibleConsignments" 
-                  dataKey="id" 
-                  styleClass="modern-table p-datatable-striped p-datatable-gridlines p-datatable-sm"
-                  [selection]="selectedConsignments" 
-                  (onHeaderCheckboxToggle)="onSelectAllEligible($event)">
-                  
-                  <!-- Header with Tailwind CSS for blue background and white font -->
-                  <ng-template pTemplate="header">
-                      <tr class="bg-blue-600!important text-white!important">
-                          <th class="w-10">
-                              <p-tableHeaderCheckbox></p-tableHeaderCheckbox>
-                          </th>
-                          <th>CN No</th>
-                          <th>FC No</th>
-                          <th>GHU No</th>
-                          <th>GHU Name</th>
-                          <th>Status</th>
-                          <th>Branch</th>
-                          <th>Next Location</th>
-                          <th>Weight</th>
-                          <th>Volume</th>
-                          <th>Scan</th>
-                          <th>Damage</th>
-                          <th>Damage Remarks</th>
-                      </tr>
-                  </ng-template>
+        <div class="hub-tables-card" *ngIf="hasSearched">
 
-                  <!-- Table Body -->
-                  <ng-template pTemplate="body" let-row let-rowIndex="rowIndex">
-                      <tr [ngClass]="row.selected ? 'selected-row' : ''" (click)="onRowClick($event, row)" class="hover:bg-gray-50">
-                          <td class="text-center">
-                              <p-checkbox  
-                                  (onChange)="onRowSelect($event, row)" 
-                                  [binary]="true"
-                                  [(ngModel)]="row.selected"
-                                  [ngModelOptions]="{standalone: true}">
-                              </p-checkbox>
-                          </td>
-                          <td>{{ row.cnNumber || '-' }}</td>
-                          <td>{{ row.fcNumber || '-' }}</td>
-                          <td>{{ row.ghuNumber || row.packageNumber || '-' }}</td>
-                          <td>{{ row.ghuName || '-' }}</td>
-                          <td>{{ row.status }}</td>
-                          <td>{{ row.branchName }}</td>
-                          <td>{{ row.nextLocationName }}</td>
-                          <td>{{ row.weight || 0 }}</td>
-                          <td>{{ row.volume || 0 }}</td>
-                          <td>{{ row.scan ? 'Yes' : 'No' }}</td>
-                          <td>{{ row.damage ? 'Yes' : 'No' }}</td>
-                          <td>{{ row.damageRemarks || '-' }}</td>
-                      </tr>
-                  </ng-template>
-
-                  <!-- No Data Message -->
-                  <ng-template pTemplate="emptymessage">
-                      <tr>
-                          <td colspan="13" class="text-center text-gray-500">No eligible consignments</td>
-                      </tr>
-                  </ng-template>
-              </p-table>
+          <!-- Layout toggle bar -->
+          <div class="hub-layout-toggle-bar">
+            <span class="hub-layout-label">View</span>
+            <div class="flex gap-1">
+              <button pButton type="button" pTooltip="Side by Side" tooltipPosition="top"
+                icon="pi pi-th-large" class="p-button-sm"
+                [class.p-button-outlined]="layoutMode !== 'side'"
+                (click)="layoutMode = 'side'">
+              </button>
+              <button pButton type="button" pTooltip="List View" tooltipPosition="top"
+                icon="pi pi-list" class="p-button-sm"
+                [class.p-button-outlined]="layoutMode !== 'list'"
+                (click)="layoutMode = 'list'">
+              </button>
+            </div>
           </div>
-          <!-- Scanned Consignments Section -->
-          <div class="consignment-list scanned flex-1 min-w-0">
-              <h3 class="text-lg font-semibold mb-3" style="display:flex; align-items:center; justify-content: space-between; gap: .75rem; flex-wrap: wrap;">
-                <span>Scanned Consignments</span>
-                <span style="font-weight: 500; font-size: .95rem;">
-                  Count: {{ scannedCount }} | Wt: {{ totalWeight || 0 }} | Vol: {{ totalVolume || 0 }}
+
+          <!-- SIDE VIEW -->
+          <div class="consignment-flex-row" *ngIf="layoutMode === 'side'">
+
+            <!-- Eligible Consignments -->
+            <div class="consignment-list eligible">
+              <div class="consignment-header">
+                <span class="consignment-title"><i class="pi pi-inbox text-blue-500 mr-1"></i>Eligible Consignments</span>
+                <span class="consignment-metrics">
+                  <span class="metric">Count: {{ eligibleCount }}</span>
+                  <span class="metric">Wt: {{ eligibleTotalWeight || 0 }}</span>
+                  <span class="metric">Vol: {{ eligibleTotalVolume || 0 }}</span>
                 </span>
-              </h3>
-              <p-table 
-                  [value]="scannedConsignments" 
+              </div>
+              <p-table
+                [value]="filteredEligibleConsignments"
+                dataKey="id"
+                styleClass="modern-table p-datatable-striped p-datatable-gridlines p-datatable-sm"
+                [selection]="selectedConsignments"
+                (onHeaderCheckboxToggle)="onSelectAllEligible($event)"
+                [scrollable]="true" scrollHeight="360px">
+                <ng-template pTemplate="header">
+                  <tr>
+                    <th class="w-10"><p-tableHeaderCheckbox></p-tableHeaderCheckbox></th>
+                    <th>CN No</th><th>FC No</th><th>GHU No</th><th>GHU Name</th>
+                    <th>Status</th><th>Branch</th><th>Next Location</th>
+                    <th>Weight</th><th>Volume</th><th>Scan</th><th>Damage</th><th>Damage Remarks</th>
+                  </tr>
+                </ng-template>
+                <ng-template pTemplate="body" let-row let-rowIndex="rowIndex">
+                  <tr [ngClass]="row.selected ? 'selected-row' : ''" (click)="onRowClick($event, row)" class="hover:bg-gray-50">
+                    <td class="text-center">
+                      <p-checkbox (onChange)="onRowSelect($event, row)" [binary]="true"
+                        [(ngModel)]="row.selected" [ngModelOptions]="{standalone: true}">
+                      </p-checkbox>
+                    </td>
+                    <td>{{ row.cnNumber || '-' }}</td><td>{{ row.fcNumber || '-' }}</td>
+                    <td>{{ row.ghuNumber || row.packageNumber || '-' }}</td><td>{{ row.ghuName || '-' }}</td>
+                    <td>{{ row.status }}</td><td>{{ row.branchName }}</td><td>{{ row.nextLocationName }}</td>
+                    <td>{{ row.weight || 0 }}</td><td>{{ row.volume || 0 }}</td>
+                    <td>{{ row.scan ? 'Yes' : 'No' }}</td><td>{{ row.damage ? 'Yes' : 'No' }}</td>
+                    <td>{{ row.damageRemarks || '-' }}</td>
+                  </tr>
+                </ng-template>
+                <ng-template pTemplate="emptymessage">
+                  <tr><td colspan="13" class="text-center text-gray-500">No eligible consignments</td></tr>
+                </ng-template>
+              </p-table>
+            </div>
+
+            <!-- Scanned Consignments -->
+            <div class="consignment-list scanned">
+              <div class="consignment-header">
+                <span class="consignment-title"><i class="pi pi-check-circle text-emerald-500 mr-1"></i>Scanned Consignments</span>
+                <span class="consignment-metrics">
+                  <span class="metric">Count: {{ scannedCount }}</span>
+                  <span class="metric">Wt: {{ totalWeight || 0 }}</span>
+                  <span class="metric">Vol: {{ totalVolume || 0 }}</span>
+                </span>
+              </div>
+              <p-table
+                [value]="scannedConsignments"
+                selectionMode="single"
+                [(selection)]="selectedScannedConsignment"
+                dataKey="id"
+                styleClass="modern-table p-datatable-striped p-datatable-gridlines p-datatable-sm"
+                [scrollable]="true" scrollHeight="360px">
+                <ng-template pTemplate="header">
+                  <tr>
+                    <th>CN No</th><th>FC No</th><th>GHU No</th><th>GHU Name</th>
+                    <th>Status</th><th>Branch</th><th>Next Location</th>
+                    <th>Weight</th><th>Volume</th><th>Scan</th><th>Damage</th><th>Damage Remarks</th>
+                  </tr>
+                </ng-template>
+                <ng-template pTemplate="body" let-row>
+                  <tr [pSelectableRow]="row"
+                    [ngClass]="{ 'selected-scanned-row': selectedScannedConsignment?.id === row.id, 'damaged-row': row.damaged || row.damage }">
+                    <td>{{ row.cnNumber || '-' }}</td><td>{{ row.fcNumber || '-' }}</td>
+                    <td>{{ row.ghuNumber || row.packageNumber || '-' }}</td><td>{{ row.ghuName || '-' }}</td>
+                    <td>{{ row.status }}</td><td>{{ row.branchName }}</td><td>{{ row.nextLocationName }}</td>
+                    <td>{{ row.weight || 0 }}</td><td>{{ row.volume || 0 }}</td>
+                    <td>{{ row.scan ? 'Yes' : 'No' }}</td><td>{{ row.damage ? 'Yes' : 'No' }}</td>
+                    <td>{{ row.damageRemarks || '-' }}</td>
+                  </tr>
+                </ng-template>
+                <ng-template pTemplate="emptymessage">
+                  <tr><td colspan="12" class="text-center text-gray-500">No scanned consignments</td></tr>
+                </ng-template>
+              </p-table>
+            </div>
+          </div>
+
+          <!-- LIST VIEW -->
+          <div *ngIf="layoutMode === 'list'">
+
+            <!-- Eligible Items Section -->
+            <div class="hub-list-section border-b border-gray-200">
+              <div class="hub-list-section-header">
+                <div class="flex items-center gap-2">
+                  <i class="pi pi-inbox text-blue-500"></i>
+                  <span class="font-semibold text-sm">Eligible Consignments</span>
+                </div>
+                <span class="consignment-metrics">
+                  <span class="metric">Count: {{ eligibleCount }}</span>
+                  <span class="metric">Wt: {{ eligibleTotalWeight || 0 }}</span>
+                  <span class="metric">Vol: {{ eligibleTotalVolume || 0 }}</span>
+                </span>
+              </div>
+              <div class="p-3">
+                <p-table
+                  [value]="filteredEligibleConsignments"
+                  dataKey="id"
+                  styleClass="modern-table p-datatable-striped p-datatable-gridlines p-datatable-sm"
+                  [selection]="selectedConsignments"
+                  (onHeaderCheckboxToggle)="onSelectAllEligible($event)"
+                  [scrollable]="true" scrollHeight="300px">
+                  <ng-template pTemplate="header">
+                    <tr>
+                      <th class="w-10"><p-tableHeaderCheckbox></p-tableHeaderCheckbox></th>
+                      <th>CN No</th><th>FC No</th><th>GHU No</th><th>GHU Name</th>
+                      <th>Status</th><th>Branch</th><th>Next Location</th>
+                      <th>Weight</th><th>Volume</th><th>Scan</th><th>Damage</th><th>Damage Remarks</th>
+                    </tr>
+                  </ng-template>
+                  <ng-template pTemplate="body" let-row let-rowIndex="rowIndex">
+                    <tr [ngClass]="row.selected ? 'selected-row' : ''" (click)="onRowClick($event, row)" class="hover:bg-gray-50">
+                      <td class="text-center">
+                        <p-checkbox (onChange)="onRowSelect($event, row)" [binary]="true"
+                          [(ngModel)]="row.selected" [ngModelOptions]="{standalone: true}">
+                        </p-checkbox>
+                      </td>
+                      <td>{{ row.cnNumber || '-' }}</td><td>{{ row.fcNumber || '-' }}</td>
+                      <td>{{ row.ghuNumber || row.packageNumber || '-' }}</td><td>{{ row.ghuName || '-' }}</td>
+                      <td>{{ row.status }}</td><td>{{ row.branchName }}</td><td>{{ row.nextLocationName }}</td>
+                      <td>{{ row.weight || 0 }}</td><td>{{ row.volume || 0 }}</td>
+                      <td>{{ row.scan ? 'Yes' : 'No' }}</td><td>{{ row.damage ? 'Yes' : 'No' }}</td>
+                      <td>{{ row.damageRemarks || '-' }}</td>
+                    </tr>
+                  </ng-template>
+                  <ng-template pTemplate="emptymessage">
+                    <tr><td colspan="13" class="text-center text-gray-500">No eligible consignments</td></tr>
+                  </ng-template>
+                </p-table>
+              </div>
+            </div>
+
+            <!-- Scanned Items Section -->
+            <div class="hub-list-section">
+              <div class="hub-list-section-header">
+                <div class="flex items-center gap-2">
+                  <i class="pi pi-check-circle text-emerald-500"></i>
+                  <span class="font-semibold text-sm">Scanned Consignments</span>
+                </div>
+                <span class="consignment-metrics">
+                  <span class="metric">Count: {{ scannedCount }}</span>
+                  <span class="metric">Wt: {{ totalWeight || 0 }}</span>
+                  <span class="metric">Vol: {{ totalVolume || 0 }}</span>
+                </span>
+              </div>
+              <div class="p-3">
+                <p-table
+                  [value]="scannedConsignments"
                   selectionMode="single"
                   [(selection)]="selectedScannedConsignment"
                   dataKey="id"
-                  styleClass="modern-table p-datatable-striped p-datatable-gridlines p-datatable-sm">
-                  
-                  <!-- Header -->
+                  styleClass="modern-table p-datatable-striped p-datatable-gridlines p-datatable-sm"
+                  [scrollable]="true" scrollHeight="300px">
                   <ng-template pTemplate="header">
-                      <tr class="bg-blue-600 text-white">
-                          <th>CN No</th>
-                          <th>FC No</th>
-                          <th>GHU No</th>
-                          <th>GHU Name</th>
-                          <th>Status</th>
-                          <th>Branch</th>
-                          <th>Next Location</th>
-                          <th>Weight</th>
-                          <th>Volume</th>
-                          <th>Scan</th>
-                          <th>Damage</th>
-                          <th>Damage Remarks</th>
-                      </tr>
+                    <tr>
+                      <th>CN No</th><th>FC No</th><th>GHU No</th><th>GHU Name</th>
+                      <th>Status</th><th>Branch</th><th>Next Location</th>
+                      <th>Weight</th><th>Volume</th><th>Scan</th><th>Damage</th><th>Damage Remarks</th>
+                    </tr>
                   </ng-template>
-
-                  <!-- Body -->
                   <ng-template pTemplate="body" let-row>
-                      <tr [pSelectableRow]="row"
-                        [ngClass]="{
-                          'selected-scanned-row': selectedScannedConsignment?.id === row.id,
-                          'damaged-row': row.damaged || row.damage
-                        }">
-                          <td>{{ row.cnNumber || '-' }}</td>
-                          <td>{{ row.fcNumber || '-' }}</td>
-                          <td>{{ row.ghuNumber || row.packageNumber || '-' }}</td>
-                          <td>{{ row.ghuName || '-' }}</td>
-                          <td>{{ row.status }}</td>
-                          <td>{{ row.branchName }}</td>
-                          <td>{{ row.nextLocationName }}</td>
-                          <td>{{ row.weight || 0 }}</td>
-                          <td>{{ row.volume || 0 }}</td>
-                          <td>{{ row.scan ? 'Yes' : 'No' }}</td>
-                          <td>{{ row.damage ? 'Yes' : 'No' }}</td>
-                          <td>{{ row.damageRemarks || '-' }}</td>
-                      </tr>
+                    <tr [pSelectableRow]="row"
+                      [ngClass]="{ 'selected-scanned-row': selectedScannedConsignment?.id === row.id, 'damaged-row': row.damaged || row.damage }">
+                      <td>{{ row.cnNumber || '-' }}</td><td>{{ row.fcNumber || '-' }}</td>
+                      <td>{{ row.ghuNumber || row.packageNumber || '-' }}</td><td>{{ row.ghuName || '-' }}</td>
+                      <td>{{ row.status }}</td><td>{{ row.branchName }}</td><td>{{ row.nextLocationName }}</td>
+                      <td>{{ row.weight || 0 }}</td><td>{{ row.volume || 0 }}</td>
+                      <td>{{ row.scan ? 'Yes' : 'No' }}</td><td>{{ row.damage ? 'Yes' : 'No' }}</td>
+                      <td>{{ row.damageRemarks || '-' }}</td>
+                    </tr>
                   </ng-template>
-
-                  <!-- No Data Message -->
                   <ng-template pTemplate="emptymessage">
-                      <tr>
-                          <td colspan="12" class="text-center text-gray-500">No scanned consignments</td>
-                      </tr>
+                    <tr><td colspan="12" class="text-center text-gray-500">No scanned consignments</td></tr>
                   </ng-template>
-              </p-table>
+                </p-table>
+              </div>
+            </div>
+
           </div>
         </div>
 
