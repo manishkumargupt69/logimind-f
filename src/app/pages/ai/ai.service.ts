@@ -4,12 +4,13 @@ import { environment } from 'src/environment/environment';
 import { Observable } from 'rxjs';
 import { API_MODULE_ENDPOINTS, CLIENT_API_ASSIGNMENT_ENDPOINTS, UTILITIES_ENDPOINTS, CLIENT_API_CONFIG_ENDPOINTS, CLIENT_ENDPOINTS, API_LOG_EXECUTION_ENDPOINTS, CLIENT_API_SCHEDULE_ENDPOINTS, CHATBOT_ADMIN_ENDPOINTS } from '@/apiEndPoint';
 import { INTERCEPTOR_HEADERS } from 'src/auth-interceptor';
+import { ApiClientService } from '@/core/api/api-client.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AiService {
-  constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient, private apiClient: ApiClientService) { }
 
   getVoiceLogs(payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrls.api}${UTILITIES_ENDPOINTS['SEARCH_VOICE_CALL_LOGS']}`, payload);
@@ -167,4 +168,8 @@ export class AiService {
       };
     });
   }
+
+      getChatSession(payload: any): Observable<any> {
+          return this.apiClient.post(CHATBOT_ADMIN_ENDPOINTS.SESSION, payload);
+      }
 }

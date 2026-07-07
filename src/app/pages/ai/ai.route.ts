@@ -30,6 +30,11 @@ export const AI_ROUTES: Routes = [
                 path: 'api-execution',
                 data: { breadcrumb: 'Schedular Log' },
                 loadComponent: () => import('./log-execution/log-execution.component').then((m) => m.LogExecutionComponent)
+            },
+            {
+                path: 'chat-session',
+                data: { breadcrumb: 'Chat Session' },
+                loadComponent: () => import('./chat-session/chat-session.component').then((m) => m.ChatSessionComponent)
             }
         ]
     }
