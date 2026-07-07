@@ -133,6 +133,11 @@ export class JobSheetFormService {
       include: {
         "ormDetails": true,
         attachments: true,
+        status: {
+          "select": {
+            codeValue: true
+          }
+        },
         type: { select: { codeValue: true } },
         driverComplaints: {
           include: {

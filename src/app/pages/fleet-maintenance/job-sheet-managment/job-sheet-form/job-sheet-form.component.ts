@@ -1818,8 +1818,9 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         if (normalizedDetail.ormHistory && !normalizedDetail.ormDetails) {
           normalizedDetail.ormDetails = normalizedDetail.ormHistory;
         }
-        const isSubmitted = normalizedDetail.submit === true || normalizedDetail.submit === 'true';
-        if (isSubmitted) {
+        const statusValue = normalizedDetail.status?.codeValue;
+        const isReadOnlyStatus = statusValue === 'Submitted' || statusValue === 'Approved';
+        if (isReadOnlyStatus) {
           this.viewOnly = true;
           this.store.setReadOnly(true);
         } else {
