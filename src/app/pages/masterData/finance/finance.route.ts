@@ -61,5 +61,10 @@ export const FINANCE_ROUTES: Routes = [
         path: 'fixed-asset',
         data: { breadcrumb: 'Fixed Asset' },
         loadComponent: () => import('./fixed-asset/fixed-asset.component').then((m) => m.FixedAssetComponent)
+    },
+    {
+        path: 'account-ledger-transaction',
+        data: { breadcrumb: 'Account Ledger Transaction' },
+        loadComponent: () => import('./account-ledger-transaction/account-ledger-transaction.component').then((m) => m.AccountLedgerTransactionComponent)
     }
 ];
