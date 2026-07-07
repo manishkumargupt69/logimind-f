@@ -401,7 +401,8 @@ export class JobSheetFacadeService {
       dueDate: item.dueDate,
       overdueKm: item.overdueKm,
       overdueDays: item.overdueDays,
-      remarks: item.remarks
+      remarks: item.remarks,
+      mandatory: item.mandatory
     }));
 
     return {
@@ -570,7 +571,6 @@ export class JobSheetFacadeService {
       id: mat.id || null,
       storeId: storeId,
       lineNo: index + 1,
-      workItemId: mat.workItemId || null,
       itemGroupId: mat.itemGroupId,
       itemSubGroupId: mat.itemSubGroupId,
       itemId: mat.itemCode,
