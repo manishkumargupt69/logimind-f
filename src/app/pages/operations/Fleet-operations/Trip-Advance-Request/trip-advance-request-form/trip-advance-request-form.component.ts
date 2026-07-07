@@ -16,6 +16,8 @@ import { TripAdvanceRequestService } from '../trip-advance-request.service';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { FileUploadComponent, FileUploadConfig } from '@/shared/components/file-upload';
+import { environment } from 'src/environment/environment';
+import { QUICK_CODE_ENDPOINTS } from '@/apiEndPoint';
 
 const RETURN_ROUTE = '/operations/fleet-operations/trip-advance-request';
 
@@ -69,6 +71,17 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
     showDelete: true,
     viewMode: 'both',
     groupByDocumentType: true
+  };
+
+  documentTypeOptionsConfig: any = {
+    apiUrl: environment.baseUrls.api + QUICK_CODE_ENDPOINTS.GET_ALL,
+    payload: {
+      filters: { codeType: 'DocumentType' },
+      sortBy: 'codeValue',
+      sortOrder: 'asc'
+    },
+    labelField: 'codeValue',
+    valueField: 'id'
   };
 
   editId: string | null = null;
@@ -150,6 +163,7 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
         vehicle: { select: { vehicleNumber: true, id: true } },
         advanceType: { include: { advanceType: true, subAdvTypes: true } },
         advancePurpose: true,
+        attachments: true,
         hsdSource: true,
         fuelVendor: true,
         trip: {

@@ -1,27 +1,11 @@
 @use '../../hub-receipt/hub-receipt.component.scss' as *;
 
-.subnav {
-  display: flex;
-  gap: 0.5rem;
-  align-items: center;
-  justify-content: flex-end;
-  margin-bottom: 0.5rem;
-  flex-wrap: wrap;
-}
-
-.action-row {
-  display: flex;
-  gap: 0.5rem;
-  justify-content: flex-end;
-  flex-wrap: wrap;
-}
-
-.move-actions {
-  display: flex;
-  gap: 0.4rem;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  margin-bottom: 0.4rem;
+.hub-filter-actions {
+  .p-button {
+    font-size: 0.875rem;
+    padding-block: 0.375rem;
+    min-height: 0;
+  }
 }
 
 .footer-row {
