@@ -89,7 +89,13 @@
             </app-step6-material>
           </div>
 
-          <div *ngIf="currentStep === 6" class="step-panel">
+          <div *ngIf="currentStep === 6" class="step-panel" formGroupName="step_document">
+            <app-step7-document-attachment [formGroup]="$any(jobSheetForm.get('step_document'))" 
+              [isReadOnly]="isReadOnly" [existingFiles]="existingFiles">
+            </app-step7-document-attachment>
+          </div>
+
+          <div *ngIf="currentStep === 7" class="step-panel">
             <app-step8-review [formGroup]="jobSheetForm" [isReadOnly]="isReadOnly" [ormList]="ormList"
               [vehicleInfo]="store.vehicleInfo" [driverInfo]="store.driverInfo" [lastKm]="store.lastKm"
               [initialValue]="store.initialValue()" [locationOptions]="locationOptions"

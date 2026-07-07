@@ -22,6 +22,7 @@ import { Step2ComplaintsComponent } from './steps/step2-complaints/step2-complai
 import { Step3OrmComponent } from './steps/step3-orm/step3-orm.component';
 import { Step4PreventiveComponent } from './steps/step4-preventive/step4-preventive.component';
 import { Step6MaterialComponent } from './steps/step6-material/step6-material.component';
+import { Step7DocumentAttachmentComponent } from './steps/step7-document-attachment/step7-document-attachment.component';
 import { Step8ReviewComponent } from './steps/step8-review/step8-review.component';
 
 import type {
@@ -44,6 +45,7 @@ import type {
     Step3OrmComponent,
     Step4PreventiveComponent,
     Step6MaterialComponent,
+    Step7DocumentAttachmentComponent,
     Step8ReviewComponent,
   ],
   providers: [JobSheetFormStore],
@@ -103,6 +105,8 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
   selectedSupervisorOption: any = null;
   selectedTyreSupervisorOption: any = null;
 
+  existingFiles: any[] = [];
+
   // ── Step 3 (ORM) state ────────────────────────────────────────────────────
   ormLoading = false;
   ormList: any[] = [];
@@ -155,7 +159,8 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     { index: 3, label: 'On-Road Maintenance', key: 'step_orm', icon: 'pi pi-exclamation-triangle' },
     { index: 4, label: 'Work List', key: 'step_preventive', icon: 'pi pi-shield' },
     { index: 5, label: 'Material Requirements', key: 'step_material', icon: 'pi pi-box' },
-    { index: 6, label: 'Review & Submit', key: 'step_review', icon: 'pi pi-check-circle' }
+    { index: 6, label: 'Documents', key: 'step_document', icon: 'pi pi-file' },
+    { index: 7, label: 'Review & Submit', key: 'step_review', icon: 'pi pi-check-circle' }
   ];
 
   private navInfo: any = null;
@@ -1767,6 +1772,13 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       this.store.minExpectedCompletionDate = new Date(detail.vehicleInDate);
     }
 
+    this.existingFiles = detail.attachments || [];
+    this.jobSheetForm.patchValue({
+      step_document: {
+        attachments: detail.attachments || []
+      }
+    }, { emitEvent: false });
+
     if (this.isReadOnly) {
       this.jobSheetForm.disable();
     }
@@ -2417,6 +2429,42 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     });
   }
 
+  private saveStepDocument(onSuccess: () => void): void {
+    if (this.isReadOnly || !this.store.jobSheetId()) { onSuccess(); return; }
+    
+    const documentGroup = this.jobSheetForm.get('step_document');
+    if (!documentGroup) { onSuccess(); return; }
+    
+    const attachments = documentGroup.get('attachments')?.value || [];
+    const newFiles = attachments.filter((f: any) => f && f.originalFile instanceof File);
+
+    if (newFiles.length === 0) { 
+      onSuccess(); 
+      return; 
+    }
+    
+    const formData = new FormData();
+    formData.append('data', JSON.stringify({}));
+    newFiles.forEach((item: any) => {
+      const uniqueId = item.id;
+      const meta = { ...item, uniqueId };
+      const fileName = item.originalFile instanceof File ? item.originalFile.name : 'unnamed_blob';
+      formData.append('files', item.originalFile, `${uniqueId}_${fileName}`);
+      formData.append('filesMeta', JSON.stringify(meta));
+    });
+    
+    this.facade.updateJobSheet(this.store.jobSheetId()!, formData as any).subscribe({
+      next: () => { 
+        // We can skip storing objectURLs back into initialValue 
+        // so that they get refetched from backend when reloading
+        onSuccess(); 
+      },
+      error: (err) => { 
+        this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToUpdateJobSheet', 'Failed to update Job Sheet')); 
+      }
+    });
+  }
+
   // ── Navigation ────────────────────────────────────────────────────────────
 
   nextStep(): void {
@@ -2452,6 +2500,9 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     } else if (step === 5) {
       if (!this.store.validateStepMaterial()) return;
       this.saveStepMaterial(() => { this.store.currentStep.set(step + 1); this.scrollToTop(); this.cdr.markForCheck(); });
+    } else if (step === 6) {
+      if (!this.store.isFormValidUpToCurrentStep()) return;
+      this.saveStepDocument(() => { this.store.currentStep.set(step + 1); this.scrollToTop(); this.cdr.markForCheck(); });
     } else {
       if (step < this.totalSteps) { this.store.currentStep.set(step + 1); this.scrollToTop(); this.cdr.markForCheck(); }
     }
@@ -2499,6 +2550,9 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     } else if (current === 5 && step > 5) {
       if (!this.store.validateStepMaterial()) { proceed?.(false); return; }
       this.saveStepMaterial(() => done(true));
+    } else if (current === 6 && step > 6) {
+      if (!this.store.isFormValidUpToCurrentStep()) { proceed?.(false); return; }
+      this.saveStepDocument(() => done(true));
     } else {
       done(true);
     }
@@ -2531,6 +2585,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       if (step === 2 && !this.store.validateStep2()) return;
       if (step === 4 && !this.store.validateStep3()) return;
       if (step === 5 && !this.store.validateStepMaterial()) return;
+      if (step === 6 && !this.store.isFormValidUpToCurrentStep()) return;
     }
 
     const wasEditMode = this.isEditMode;
@@ -2564,6 +2619,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     else if (step === 3) this.saveStepOrm(() => { showSavedMessage(); nav(); });
     else if (step === 4) this.saveStep3(() => { showSavedMessage(); nav(); });
     else if (step === 5) this.saveStepMaterial(() => { showSavedMessage(); nav(); });
+    else if (step === 6) this.saveStepDocument(() => { showSavedMessage(); nav(); });
     else { showSavedMessage(); nav(); }
   }
 
