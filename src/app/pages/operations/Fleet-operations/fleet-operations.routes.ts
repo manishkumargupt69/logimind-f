@@ -1,13 +1,16 @@
 import { Routes } from '@angular/router';
+import { FormAccessGuard } from "@/shared/guards/form-access.guard";
 
 export const FLEET_OPERATIONS_ROUTES: Routes = [
   {
     path: 'trip-advance-request/form',
-    loadComponent: () => import('./Trip-Advance-Request/trip-advance-request-form/trip-advance-request-form.component').then(c => c.TripAdvanceRequestFormComponent)
+    loadComponent: () => import('./Trip-Advance-Request/trip-advance-request-form/trip-advance-request-form.component').then(c => c.TripAdvanceRequestFormComponent),
+    data: { breadcrumb: 'Trip Advance Request' }
   },
   {
     path: 'trip-advance-request/disburse-advance-request',
-    loadComponent: () => import('./Trip-Advance-Request/disburse-advance-request-list/disburse-advance-request-list.component').then(c => c.DisburseAdvanceRequestListComponent)
+    loadComponent: () => import('./Trip-Advance-Request/disburse-advance-request-list/disburse-advance-request-list.component').then(c => c.DisburseAdvanceRequestListComponent),
+    data: { breadcrumb: 'Trip Advance Request' }
   },
   {
     path: 'trip-advance-request/disperse-advance-request',
@@ -26,6 +29,12 @@ export const FLEET_OPERATIONS_ROUTES: Routes = [
     path: 'trip-expenses',
     data: { breadcrumb: 'Trip Expenses' },
     loadComponent: () => import('./trip-expenses/trip-expenses.component').then(c => c.TripExpensesComponent)
+  },
+  {
+    path: 'trip-expenses/trip-expenses-form',
+    data: { breadcrumb: 'Trip Expenses Form' },
+    loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
+    canActivate: [FormAccessGuard]
   },
   {
     path: 'material-against-jobsheet',
