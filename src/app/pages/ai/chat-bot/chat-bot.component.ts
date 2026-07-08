@@ -38,6 +38,8 @@ export interface ChatMessage {
 
 export interface Conversation {
   id: string;
+  /** Backend-assigned chat session ID sent with every request. Null for new unsent conversations. */
+  chatId?: string | null;
   title: string;
   messages: ChatMessage[];
   createdAt: Date;
@@ -153,35 +155,60 @@ export class ChatBotComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (response) => {
-          const sessions: any[] = response?.data?.items ?? response?.data ?? [];
-          if (!Array.isArray(sessions) || sessions.length === 0) return;
+          // API returns: { data: { data: [...], totalRecords, ... } }
+          const sessions: any[] = response?.data?.data ?? response?.data?.items ?? response?.data ?? [];
+          if (!Array.isArray(sessions)) return;
 
-          let changed = false;
-          for (const session of sessions) {
-            const id: string = session.id ?? session.sessionId ?? session._id;
-            if (!id) continue;
-            // Skip if already in the local list (do not duplicate)
-            if (this.conversations.some((c) => c.id === id)) continue;
+          // Preserve any unsent new local conversation (no chatId, no messages yet)
+          const localNewConv = (this.activeConversation && !this.activeConversation.chatId && this.activeConversation.messages.length === 0)
+            ? this.activeConversation
+            : null;
 
-            const serverConv: Conversation = {
-              id,
-              title: session.sessionTitle ?? session.title ?? (session.query as string | undefined)?.substring(0, 45) ?? 'Chat Session',
-              messages: [],
-              createdAt: new Date(session.createdAt ?? session.created_at ?? Date.now()),
-              updatedAt: new Date(session.updatedAt ?? session.updated_at ?? Date.now()),
-              isFromServer: true,
-              isMessagesLoaded: false
-            };
-            this.conversations.push(serverConv);
-            changed = true;
+          const serverConversations: Conversation[] = sessions
+            .filter((session) => !!(session.id ?? session.sessionId ?? session._id))
+            .map((session): Conversation => {
+              const id: string = session.id ?? session.sessionId ?? session._id;
+              // chatId is separate from id — it's the value sent with every chat request
+              const chatId: string = session.chatId ?? session.chat_id ?? id;
+              return {
+                id,
+                chatId,
+                title: session.title ?? session.sessionTitle ?? (session.query as string | undefined)?.substring(0, 45) ?? 'Chat Session',
+                messages: [],
+                createdAt: new Date(session.createdAt ?? session.created_at ?? Date.now()),
+                updatedAt: new Date(session.updatedAt ?? session.updated_at ?? Date.now()),
+                isFromServer: true,
+                isMessagesLoaded: false
+              };
+            });
+
+          // Persist fresh backend history to IDB (clear old entries, save new ones)
+          void this.chatIdb.clearAll();
+          for (const conv of serverConversations) {
+            void this.chatIdb.save(this.toRecord(conv));
           }
 
-          if (changed) {
-            this.conversations.sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime());
+          const sorted = [...serverConversations].sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime());
+
+          if (sorted.length === 0) {
+            if (!localNewConv) this.newConversation();
             this.cdr.markForCheck();
+            return;
           }
+
+          this.conversations = sorted;
+
+          // Restore active conversation: prefer in-progress local new conv, else match by id, else first
+          if (localNewConv) {
+            this.activeConversation = localNewConv;
+          } else {
+            const prevId = this.activeConversation?.id;
+            this.activeConversation = sorted.find((c) => c.id === prevId) ?? sorted[0];
+          }
+
+          this.cdr.markForCheck();
         },
-        error: () => { /* silently ignore history load failure */ }
+        error: () => { /* silently keep current local state on history load failure */ }
       });
   }
 
@@ -193,18 +220,40 @@ export class ChatBotComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (response) => {
-          const data = response?.data ?? response;
+          // API returns: { data: { data: { id, chatId, title, messages: [{query, answer, createdAt}] } } }
+          const data = response?.data?.data ?? response?.data ?? response;
           const rawMessages: any[] = data?.messages ?? data?.chats ?? data?.chatMessages ?? [];
 
-          conv.messages = rawMessages.map((m: any): ChatMessage => ({
-            id: m.id ?? m._id ?? this.generateId(),
-            role: (m.role ?? m.sender ?? m.type ?? 'assistant') === 'user' ? 'user' : 'assistant',
-            content: m.content ?? m.message ?? m.text ?? '',
-            timestamp: new Date(m.timestamp ?? m.createdAt ?? m.created_at ?? Date.now())
-          }));
+          // Each record contains a query (user) + answer (assistant) pair — expand into two ChatMessages
+          const chatMessages: ChatMessage[] = [];
+          for (const m of rawMessages) {
+            const ts = new Date(m.createdAt ?? m.created_at ?? m.timestamp ?? Date.now());
+            if (m.query) {
+              chatMessages.push({
+                id: `${m.id ?? this.generateId()}-user`,
+                role: 'user',
+                content: m.query,
+                timestamp: ts
+              });
+            }
+            if (m.answer) {
+              chatMessages.push({
+                id: `${m.id ?? this.generateId()}-assistant`,
+                role: 'assistant',
+                content: m.answer,
+                timestamp: ts
+              });
+            }
+          }
+          conv.messages = chatMessages;
 
-          if (data?.sessionTitle ?? data?.title) {
-            conv.title = data.sessionTitle ?? data.title;
+          // Sync chatId from detail response in case it differs from what was stored
+          if (data?.chatId ?? data?.chat_id) {
+            conv.chatId = data.chatId ?? data.chat_id;
+          }
+
+          if (data?.title ?? data?.sessionTitle) {
+            conv.title = data.title ?? data.sessionTitle;
           }
           conv.isMessagesLoaded = true;
           conv.isLoadingMessages = false;
@@ -228,6 +277,7 @@ export class ChatBotComponent implements OnInit, OnDestroy {
   private toRecord(conv: Conversation): ConversationRecord {
     return {
       id: conv.id,
+      chatId: conv.chatId ?? null,
       title: conv.title,
       messages: conv.messages.map((m) => ({
         id: m.id,
@@ -243,12 +293,17 @@ export class ChatBotComponent implements OnInit, OnDestroy {
   }
 
   private fromRecord(r: ConversationRecord): Conversation {
+    // isFromServer: true when chatId is set (assigned by backend)
+    // isMessagesLoaded: false when messages are empty — clicking will trigger loadSessionDetails()
+    const isFromServer = !!r.chatId;
     return {
       id: r.id,
+      chatId: r.chatId ?? null,
       title: r.title,
       createdAt: new Date(r.createdAt),
       updatedAt: new Date(r.updatedAt),
-      isMessagesLoaded: true,
+      isFromServer,
+      isMessagesLoaded: r.messages.length > 0,
       messages: r.messages.map((m) => ({
         id: m.id,
         role: m.role,
@@ -263,6 +318,7 @@ export class ChatBotComponent implements OnInit, OnDestroy {
   newConversation(): void {
     const conv: Conversation = {
       id: this.generateId(),
+      chatId: null,
       title: this.translationService.translate('label.newConversation', 'New Conversation'),
       messages: [],
       createdAt: new Date(),
@@ -362,13 +418,21 @@ export class ChatBotComponent implements OnInit, OnDestroy {
       .filter((m) => !m.isLoading && !m.isStreaming)
       .map((m) => ({ role: m.role, content: m.content }));
 
+    const chatId = this.activeConversation!.chatId ?? null;
     let accumulatedContent = '';
     let streamingStarted = false;
 
-    this.aiService.chatWithAIStream(apiMessages)
+    this.aiService.chatWithAIStream(apiMessages, chatId)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
-        next: (chunk: string) => {
+        next: ({ chunk, chatId: responseChatId }: { chunk?: string; chatId?: string | null }) => {
+          // Capture chatId from backend and persist it on the conversation
+          if (responseChatId && this.activeConversation && !this.activeConversation.chatId) {
+            this.activeConversation.chatId = responseChatId;
+          }
+
+          if (chunk == null) return; // chatId-only or metadata event — no content to render
+
           if (!streamingStarted) {
             const trimmed = chunk.trim();
             // Status chunks (e.g. "Understanding your request…") end with an ellipsis.
