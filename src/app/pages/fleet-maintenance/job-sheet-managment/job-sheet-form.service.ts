@@ -141,6 +141,7 @@ export class JobSheetFormService {
         type: { select: { codeValue: true } },
         driverComplaints: {
           include: {
+            "attachments": true,
             workGroup: {
               select: {
                 id: true,

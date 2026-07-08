@@ -13,6 +13,7 @@ import { JobSheetFacadeService, VehicleDropdowType } from './job-sheet-facade.se
 import { buildUpdatePayload, formatToISODate } from './job-sheet-utils';
 import { StepperComponent } from '@/shared/components/stepper/stepper.component';
 import type { StepChangeEvent } from '@/shared/components/stepper/stepper.interfaces';
+
 import { MaterialAgainstJobsheetService } from '@/pages/operations/Fleet-operations/material-against-jobsheet/material-against-jobsheet.service';
 import { merge } from 'rxjs';
 import { JobSheetFormStore } from './job-sheet-form.store';
@@ -58,6 +59,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
   private route = inject(ActivatedRoute);
   private facade = inject(JobSheetFacadeService);
   private materialAgainstJobsheetService = inject(MaterialAgainstJobsheetService);
+
   private cdr = inject(ChangeDetectorRef);
   private utilityService = inject(UtilityService);
   private lastJobSheetNoFetched = false;
@@ -1772,10 +1774,13 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       this.store.minExpectedCompletionDate = new Date(detail.vehicleInDate);
     }
 
-    this.existingFiles = detail.attachments || [];
+    const filteredAttachments = (detail.attachments || []).filter(
+      (file: any) => file.documentType !== 'DriverComplaint' && file.documentType !== 'Preventive'
+    );
+    this.existingFiles = filteredAttachments;
     this.jobSheetForm.patchValue({
       step_document: {
-        attachments: detail.attachments || []
+        attachments: filteredAttachments
       }
     }, { emitEvent: false });
 
@@ -2096,8 +2101,20 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       workItemName: [workItemName],
       moveToWorkList: [moveToWorkList],
       complaint: [complaint?.complaint || '', Validators.required],
-      actionRemarks: [complaint?.actionRemarks || '']
+      actionRemarks: [complaint?.actionRemarks || ''],
+      uniqueId: [complaint?.uniqueId || null],
+      audioUrl: [complaint?.audioUrl || null],
+      audioBlob: [null]
     });
+
+    if (complaint?.attachments && Array.isArray(complaint.attachments) && complaint.attachments.length > 0) {
+      const attachment = complaint.attachments[0];
+      const url = attachment.signedUrl || attachment.attachmentUrl;
+      if (url && !complaint?.audioUrl) {
+        group.get('audioUrl')?.setValue(url);
+      }
+    }
+
     this.driverComplaints.push(group);
     this.cdr.markForCheck();
   }
@@ -2338,12 +2355,60 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
   private saveStep2(onSuccess: () => void): void {
     if (this.isReadOnly || !this.store.jobSheetId()) { onSuccess(); return; }
+    
+    // First, process any audioBlobs in the form controls to gather new files
+    const complaintsFormArray = this.jobSheetForm.get('step_complaints.driverComplaints') as FormArray;
+    const newFiles: { uniqueId: string, blob: Blob }[] = [];
+    
+    complaintsFormArray.controls.forEach(ctrl => {
+      const blob = ctrl.get('audioBlob')?.value;
+      const uniqueId = ctrl.get('uniqueId')?.value;
+      if (blob && uniqueId) {
+        newFiles.push({ uniqueId, blob });
+      }
+    });
+
     const payload = this.facade.getStep2Payload(this.jobSheetForm.getRawValue(), this.store.initialValue());
     if (!payload) return;
     const updatePayload = buildUpdatePayload(this.store.initialValue(), payload);
-    if (!updatePayload.hasChanges) { onSuccess(); return; }
-    this.facade.updateJobSheet(this.store.jobSheetId()!, updatePayload.changedFields).subscribe({
-      next: () => { this.store.initialValue.set({ ...this.store.initialValue(), ...updatePayload.changedFields }); onSuccess(); },
+    
+    if (!updatePayload.hasChanges && newFiles.length === 0) { 
+      onSuccess(); 
+      return; 
+    }
+    
+    let finalPayload: any = updatePayload.changedFields;
+    
+    if (newFiles.length > 0) {
+      const formData = new FormData();
+      formData.append('data', JSON.stringify(finalPayload));
+      
+      newFiles.forEach(item => {
+        const meta = { 
+          uniqueId: item.uniqueId, 
+          documentType: 'DriverComplaint', 
+          documentNumber: this.store.jobSheetId() 
+        };
+        formData.append('files', item.blob, `${item.uniqueId}_complaint_audio.webm`);
+        formData.append('filesMeta', JSON.stringify(meta));
+      });
+      finalPayload = formData;
+    }
+
+    this.facade.updateJobSheet(this.store.jobSheetId()!, finalPayload).subscribe({
+      next: () => { 
+        // We do not overwrite initialValue's audioBlob so that it gets refetched, or we can just update other fields
+        this.store.initialValue.set({ ...this.store.initialValue(), ...updatePayload.changedFields }); 
+        
+        // Reset audioBlobs in form controls so they are not uploaded again
+        complaintsFormArray.controls.forEach(ctrl => {
+          if (ctrl.get('audioBlob')?.value) {
+            ctrl.get('audioBlob')?.setValue(null, { emitEvent: false });
+          }
+        });
+        
+        onSuccess(); 
+      },
       error: (err) => { this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToUpdateJobSheet', 'Failed to update Job Sheet')); }
     });
   }
