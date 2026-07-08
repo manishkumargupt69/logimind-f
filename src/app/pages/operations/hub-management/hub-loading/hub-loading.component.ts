@@ -250,20 +250,28 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
     this.hubLoadingForm.get('tripId')?.valueChanges
       .pipe(takeUntil(this.destroy$))
       .subscribe((tripId: string) => {
+        // Always clear first so previous trip's values don't linger
+        this.hubLoadingForm.patchValue(
+          { vehicleNumber: '', driverName: '' },
+          { emitEvent: false }
+        );
+        this.selectedVehicleCapacity = null;
+
         const selectedTrip = (this.tripOptions || []).find(t => t?.id === tripId);
         if (selectedTrip) {
-          this.hubLoadingForm.patchValue({
-            vehicleNumber: selectedTrip.vehicleNumber || '',
-            driverName: selectedTrip.driverName || ''
-          });
-          this.selectedVehicleCapacity = selectedTrip?.vehicleType?.capacity ?? null;
+          const vehicleNumber = selectedTrip.vehicleNumber || null;
+          const driverName = selectedTrip.driverName || null;
+          const capacity = selectedTrip?.vehicleType?.capacity ?? null;
+          this.hubLoadingForm.patchValue(
+            {
+              vehicleNumber: vehicleNumber ?? '',
+              driverName: driverName ?? ''
+            },
+            { emitEvent: false }
+          );
+          this.selectedVehicleCapacity = capacity;
           this.fetchInventoryByTrip(tripId);
         } else {
-          this.hubLoadingForm.patchValue({
-            vehicleNumber: '',
-            driverName: ''
-          });
-          this.selectedVehicleCapacity = null;
           this.clearInventory();
         }
       });
@@ -697,8 +705,8 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
     const payload: any = {
       ...(tripId ? { tripId } : {}),
       branchId,
-      vehicleNumber: (this.hubLoadingForm.get('vehicleNumber')?.value || selectedTrip?.vehicleNumber || '').toString(),
-      driverName: (this.hubLoadingForm.get('driverName')?.value || selectedTrip?.driverName || '').toString(),
+      vehicleNumber: (this.hubLoadingForm.get('vehicleNumber')?.value || null) as string | null,
+      driverName: (this.hubLoadingForm.get('driverName')?.value || null) as string | null,
       ...(scheduleId ? { scheduleId } : {}),
       loadingDate,
       totalWeight: this.totalWeight,
