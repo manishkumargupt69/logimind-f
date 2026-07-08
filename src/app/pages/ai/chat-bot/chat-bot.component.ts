@@ -38,6 +38,8 @@ export interface ChatMessage {
 
 export interface Conversation {
   id: string;
+  /** Backend-assigned chat session ID sent with every request. Null for new unsent conversations. */
+  chatId?: string | null;
   title: string;
   messages: ChatMessage[];
   createdAt: Date;
@@ -87,6 +89,77 @@ export class ChatBotComponent implements OnInit, OnDestroy {
   /** When non-null, the user is editing a previously sent message. */
   editingMsgId: string | null = null;
 
+  // ── Sidebar state ──────────────────────────────────────────────────────────
+  activeTab: 'chat' | 'history' | 'quick' = 'chat';
+  sidebarCollapsed = false;
+  sidebarWidth = 350;
+  historySearch = '';
+  isResizing = false;
+  showQuickActions = false;
+  /** Controls which panel is visible on narrow screens (< 768 px). */
+  mobileView: 'chat' | 'insights' = 'chat';
+
+  /** Tracks which insight sections are collapsed (key = section id). */
+  collapsedSections: Record<string, boolean> = {
+    critical:  false,
+    contracts: false,
+    pending:   false,
+    anomaly:   false
+  };
+  private readonly MIN_SIDEBAR = 350;
+  private readonly MAX_SIDEBAR = 600;
+  private resizeStartX = 0;
+  private resizeStartWidth = 0;
+  private readonly onMouseMove = (e: MouseEvent) => this.handleResizeMove(e);
+  private readonly onMouseUp = () => this.handleResizeEnd();
+
+  toggleSection(key: string): void {
+    this.collapsedSections[key] = !this.collapsedSections[key];
+    this.cdr.markForCheck();
+  }
+
+  isSectionCollapsed(key: string): boolean {
+    return !!this.collapsedSections[key];
+  }
+
+  // ── App-wide health & alert monitor dummy data (will come from API later) ──────
+  readonly criticalIssues = [
+    { icon: 'pi pi-times-circle',  severity: 'critical', title: 'Payment Gateway Timeout',     desc: '3 failed payment transactions in the last hour. Invoices #INV-2891, #INV-2893, #INV-2897 affected.',        time: '12 min ago', module: 'Billing' },
+    { icon: 'pi pi-wifi',          severity: 'critical', title: 'GPS Offline – 2 Vehicles',       desc: 'KA-01-AB-1234 and MH-04-CD-5678 have not reported location for 45+ minutes. Driver unreachable.',           time: '43 min ago', module: 'GPS Tracking' },
+    { icon: 'pi pi-file-excel',    severity: 'warning',  title: 'Invoice Auto-generation Error', desc: 'Auto-invoicing failed for 7 completed trips. Manual intervention required before EOD.',                       time: '1h ago',     module: 'Finance' },
+    { icon: 'pi pi-database',      severity: 'warning',  title: 'Nightly Backup Incomplete',     desc: 'Database backup did not finish. Last successful backup: 2026-07-07 02:15 AM.',                               time: '6h ago',     module: 'System' }
+  ];
+
+  readonly contractAlerts = [
+    { icon: 'pi pi-file-edit', severity: 'critical', title: 'FastFleet Ltd – Vendor Contract',   desc: 'Contract expires in 3 days. Renewal process not yet initiated.',                          expiry: '2026-07-11', daysLeft: 3  },
+    { icon: 'pi pi-tag',       severity: 'critical', title: 'Rate Card Expired – CH→MH Route',  desc: 'Chennai to Mumbai route rate card expired 2 days ago. Bookings using last known rates.',  expiry: '2026-07-06', daysLeft: -2 },
+    { icon: 'pi pi-car',       severity: 'warning',  title: 'Vehicle Insurance – 8 Vehicles',    desc: 'Policy covers KA-01 series fleet. Expires in 15 days. Broker not yet notified.',          expiry: '2026-07-23', daysLeft: 15 },
+    { icon: 'pi pi-id-card',   severity: 'warning',  title: 'Driver Agreements – 5 Drivers',    desc: 'Employment agreements for Raju Singh and 4 others expire this month.',                    expiry: '2026-07-31', daysLeft: 23 }
+  ];
+
+  readonly pendingActions = [
+    { icon: 'pi pi-receipt',       count: 12, title: 'Expense Claims Pending',          desc: 'Awaiting manager approval for more than 48h. Oldest claim is 3 days old.',    urgency: 'high',   module: 'Finance' },
+    { icon: 'pi pi-calendar',      count: 3,  title: 'Booking Requests Unconfirmed',    desc: 'Client confirmation pending. Risk of auto-cancellation after 24h SLA breach.', urgency: 'high',   module: 'Bookings' },
+    { icon: 'pi pi-lock',          count: 5,  title: 'Trip Closures Awaiting Sign-off', desc: 'POD received but supervisor sign-off pending for final settlement.',            urgency: 'medium', module: 'Operations' },
+    { icon: 'pi pi-check-square',  count: 2,  title: 'Driver Onboarding Applications', desc: 'Documents submitted. Background verification not yet started.',               urgency: 'medium', module: 'HR' }
+  ];
+
+  readonly anomalies = [
+    { icon: 'pi pi-shield',        severity: 'critical', title: 'Multiple Failed Login Attempts',    desc: 'IP 192.168.1.101 made 14 failed login attempts in 10 minutes. Account temporarily locked.', module: 'Security' },
+    { icon: 'pi pi-chart-line',    severity: 'warning',  title: 'Abnormal Fuel Consumption',         desc: 'KA-01-AB-1234 consumed 45% more fuel than average on last 3 trips. Possible leak or misuse.',module: 'Fleet' },
+    { icon: 'pi pi-money-bill',    severity: 'warning',  title: 'Unusually High Booking Amount',     desc: 'Booking #BK-4521 amount ₹2.5L is 3× higher than the standard rate for this route. Verify.',   module: 'Bookings' },
+    { icon: 'pi pi-user',          severity: 'info',     title: 'Driver Overload Detected',           desc: 'Driver Raju Singh has 8 trips this week vs team average of 5. Review compliance policy.',  module: 'Operations' }
+  ];
+
+  get alertSummary(): { critical: number; warning: number; info: number } {
+    const all = [...this.criticalIssues, ...this.contractAlerts, ...this.anomalies];
+    return {
+      critical: all.filter((i) => i.severity === 'critical').length,
+      warning:  all.filter((i) => i.severity === 'warning').length,
+      info:     all.filter((i) => i.severity === 'info').length
+    };
+  }
+
   /** Legacy key — only used for one-time migration to IndexedDB. */
   private readonly legacyStorageKey = 'tms_chat_conversations';
 
@@ -105,6 +178,46 @@ export class ChatBotComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
+    document.removeEventListener('mousemove', this.onMouseMove);
+    document.removeEventListener('mouseup', this.onMouseUp);
+  }
+
+  // ── Sidebar open helper (used by Ask AI button) ────────────────────────────
+  openChat(): void {
+    this.activeTab = 'chat';
+    this.sidebarCollapsed = false;
+    this.cdr.markForCheck();
+  }
+
+  // ── Sidebar resize ─────────────────────────────────────────────────────────
+  startResize(e: MouseEvent): void {
+    this.isResizing = true;
+    this.resizeStartX = e.clientX;
+    this.resizeStartWidth = this.sidebarWidth;
+    document.addEventListener('mousemove', this.onMouseMove);
+    document.addEventListener('mouseup', this.onMouseUp);
+    e.preventDefault();
+  }
+
+  private handleResizeMove(e: MouseEvent): void {
+    if (!this.isResizing) return;
+    const delta = this.resizeStartX - e.clientX;
+    this.sidebarWidth = Math.max(this.MIN_SIDEBAR, Math.min(this.MAX_SIDEBAR, this.resizeStartWidth + delta));
+    this.cdr.markForCheck();
+  }
+
+  private handleResizeEnd(): void {
+    this.isResizing = false;
+    document.removeEventListener('mousemove', this.onMouseMove);
+    document.removeEventListener('mouseup', this.onMouseUp);
+    this.cdr.markForCheck();
+  }
+
+  // ── Filtered conversation groups (for history search) ──────────────────────
+  get filteredGroups(): Array<{ label: string; items: Conversation[] }> {
+    const q = this.historySearch.trim().toLowerCase();
+    const source = q ? this.conversations.filter((c) => c.title.toLowerCase().includes(q)) : this.conversations;
+    return this.groupConversations(source);
   }
 
   async loadConversations(): Promise<void> {
@@ -153,35 +266,60 @@ export class ChatBotComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (response) => {
-          const sessions: any[] = response?.data?.items ?? response?.data ?? [];
-          if (!Array.isArray(sessions) || sessions.length === 0) return;
+          // API returns: { data: { data: [...], totalRecords, ... } }
+          const sessions: any[] = response?.data?.data ?? response?.data?.items ?? response?.data ?? [];
+          if (!Array.isArray(sessions)) return;
 
-          let changed = false;
-          for (const session of sessions) {
-            const id: string = session.id ?? session.sessionId ?? session._id;
-            if (!id) continue;
-            // Skip if already in the local list (do not duplicate)
-            if (this.conversations.some((c) => c.id === id)) continue;
+          // Preserve any unsent new local conversation (no chatId, no messages yet)
+          const localNewConv = (this.activeConversation && !this.activeConversation.chatId && this.activeConversation.messages.length === 0)
+            ? this.activeConversation
+            : null;
 
-            const serverConv: Conversation = {
-              id,
-              title: session.sessionTitle ?? session.title ?? (session.query as string | undefined)?.substring(0, 45) ?? 'Chat Session',
-              messages: [],
-              createdAt: new Date(session.createdAt ?? session.created_at ?? Date.now()),
-              updatedAt: new Date(session.updatedAt ?? session.updated_at ?? Date.now()),
-              isFromServer: true,
-              isMessagesLoaded: false
-            };
-            this.conversations.push(serverConv);
-            changed = true;
+          const serverConversations: Conversation[] = sessions
+            .filter((session) => !!(session.id ?? session.sessionId ?? session._id))
+            .map((session): Conversation => {
+              const id: string = session.id ?? session.sessionId ?? session._id;
+              // chatId is separate from id — it's the value sent with every chat request
+              const chatId: string = session.chatId ?? session.chat_id ?? id;
+              return {
+                id,
+                chatId,
+                title: session.title ?? session.sessionTitle ?? (session.query as string | undefined)?.substring(0, 45) ?? 'Chat Session',
+                messages: [],
+                createdAt: new Date(session.createdAt ?? session.created_at ?? Date.now()),
+                updatedAt: new Date(session.updatedAt ?? session.updated_at ?? Date.now()),
+                isFromServer: true,
+                isMessagesLoaded: false
+              };
+            });
+
+          // Persist fresh backend history to IDB (clear old entries, save new ones)
+          void this.chatIdb.clearAll();
+          for (const conv of serverConversations) {
+            void this.chatIdb.save(this.toRecord(conv));
           }
 
-          if (changed) {
-            this.conversations.sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime());
+          const sorted = [...serverConversations].sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime());
+
+          if (sorted.length === 0) {
+            if (!localNewConv) this.newConversation();
             this.cdr.markForCheck();
+            return;
           }
+
+          this.conversations = sorted;
+
+          // Restore active conversation: prefer in-progress local new conv, else match by id, else first
+          if (localNewConv) {
+            this.activeConversation = localNewConv;
+          } else {
+            const prevId = this.activeConversation?.id;
+            this.activeConversation = sorted.find((c) => c.id === prevId) ?? sorted[0];
+          }
+
+          this.cdr.markForCheck();
         },
-        error: () => { /* silently ignore history load failure */ }
+        error: () => { /* silently keep current local state on history load failure */ }
       });
   }
 
@@ -193,18 +331,40 @@ export class ChatBotComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (response) => {
-          const data = response?.data ?? response;
+          // API returns: { data: { data: { id, chatId, title, messages: [{query, answer, createdAt}] } } }
+          const data = response?.data?.data ?? response?.data ?? response;
           const rawMessages: any[] = data?.messages ?? data?.chats ?? data?.chatMessages ?? [];
 
-          conv.messages = rawMessages.map((m: any): ChatMessage => ({
-            id: m.id ?? m._id ?? this.generateId(),
-            role: (m.role ?? m.sender ?? m.type ?? 'assistant') === 'user' ? 'user' : 'assistant',
-            content: m.content ?? m.message ?? m.text ?? '',
-            timestamp: new Date(m.timestamp ?? m.createdAt ?? m.created_at ?? Date.now())
-          }));
+          // Each record contains a query (user) + answer (assistant) pair — expand into two ChatMessages
+          const chatMessages: ChatMessage[] = [];
+          for (const m of rawMessages) {
+            const ts = new Date(m.createdAt ?? m.created_at ?? m.timestamp ?? Date.now());
+            if (m.query) {
+              chatMessages.push({
+                id: `${m.id ?? this.generateId()}-user`,
+                role: 'user',
+                content: m.query,
+                timestamp: ts
+              });
+            }
+            if (m.answer) {
+              chatMessages.push({
+                id: `${m.id ?? this.generateId()}-assistant`,
+                role: 'assistant',
+                content: m.answer,
+                timestamp: ts
+              });
+            }
+          }
+          conv.messages = chatMessages;
 
-          if (data?.sessionTitle ?? data?.title) {
-            conv.title = data.sessionTitle ?? data.title;
+          // Sync chatId from detail response in case it differs from what was stored
+          if (data?.chatId ?? data?.chat_id) {
+            conv.chatId = data.chatId ?? data.chat_id;
+          }
+
+          if (data?.title ?? data?.sessionTitle) {
+            conv.title = data.title ?? data.sessionTitle;
           }
           conv.isMessagesLoaded = true;
           conv.isLoadingMessages = false;
@@ -228,6 +388,7 @@ export class ChatBotComponent implements OnInit, OnDestroy {
   private toRecord(conv: Conversation): ConversationRecord {
     return {
       id: conv.id,
+      chatId: conv.chatId ?? null,
       title: conv.title,
       messages: conv.messages.map((m) => ({
         id: m.id,
@@ -243,12 +404,17 @@ export class ChatBotComponent implements OnInit, OnDestroy {
   }
 
   private fromRecord(r: ConversationRecord): Conversation {
+    // isFromServer: true when chatId is set (assigned by backend)
+    // isMessagesLoaded: false when messages are empty — clicking will trigger loadSessionDetails()
+    const isFromServer = !!r.chatId;
     return {
       id: r.id,
+      chatId: r.chatId ?? null,
       title: r.title,
       createdAt: new Date(r.createdAt),
       updatedAt: new Date(r.updatedAt),
-      isMessagesLoaded: true,
+      isFromServer,
+      isMessagesLoaded: r.messages.length > 0,
       messages: r.messages.map((m) => ({
         id: m.id,
         role: m.role,
@@ -263,6 +429,7 @@ export class ChatBotComponent implements OnInit, OnDestroy {
   newConversation(): void {
     const conv: Conversation = {
       id: this.generateId(),
+      chatId: null,
       title: this.translationService.translate('label.newConversation', 'New Conversation'),
       messages: [],
       createdAt: new Date(),
@@ -271,8 +438,10 @@ export class ChatBotComponent implements OnInit, OnDestroy {
     };
     this.conversations.unshift(conv);
     this.activeConversation = conv;
+    this.activeTab = 'chat';
     this.saveConversation(conv);
     this.cdr.markForCheck();
+    setTimeout(() => this.messageTextarea?.nativeElement?.focus(), 50);
   }
 
   selectConversation(conv: Conversation): void {
@@ -362,13 +531,21 @@ export class ChatBotComponent implements OnInit, OnDestroy {
       .filter((m) => !m.isLoading && !m.isStreaming)
       .map((m) => ({ role: m.role, content: m.content }));
 
+    const chatId = this.activeConversation!.chatId ?? null;
     let accumulatedContent = '';
     let streamingStarted = false;
 
-    this.aiService.chatWithAIStream(apiMessages)
+    this.aiService.chatWithAIStream(apiMessages, chatId)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
-        next: (chunk: string) => {
+        next: ({ chunk, chatId: responseChatId }: { chunk?: string; chatId?: string | null }) => {
+          // Capture chatId from backend and persist it on the conversation
+          if (responseChatId && this.activeConversation && !this.activeConversation.chatId) {
+            this.activeConversation.chatId = responseChatId;
+          }
+
+          if (chunk == null) return; // chatId-only or metadata event — no content to render
+
           if (!streamingStarted) {
             const trimmed = chunk.trim();
             // Status chunks (e.g. "Understanding your request…") end with an ellipsis.
@@ -701,12 +878,12 @@ export class ChatBotComponent implements OnInit, OnDestroy {
   }
 
   sendShortcut(prompt: string): void {
+    this.activeTab = 'chat';
+    this.sidebarCollapsed = false;
+    this.showQuickActions = false;
     this.userInput = prompt;
     this.sendMessage();
-    if (this.showHistory) {
-      this.showHistory = false;
-      this.cdr.markForCheck();
-    }
+    this.cdr.markForCheck();
   }
 
   readonly quickPrompts: Array<{ icon: string; label: string; desc: string; featured?: boolean; prompt: string }> = [
@@ -815,36 +992,52 @@ export class ChatBotComponent implements OnInit, OnDestroy {
   }
 
   getConversationGroups(): Array<{ label: string; items: Conversation[] }> {
-    const now = new Date();
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const yesterday = new Date(today.getTime() - 86400000);
-    const lastWeek = new Date(today.getTime() - 7 * 86400000);
+    return this.groupConversations(this.conversations);
+  }
 
-    const groups: Record<string, Conversation[]> = {
-      today: [],
-      yesterday: [],
-      lastWeek: [],
-      older: []
+  /**
+   * Groups conversations using AI-app style labels:
+   * Today → Yesterday → Previous 7 Days → Previous 30 Days → [Month Year] → …
+   */
+  private groupConversations(source: Conversation[]): Array<{ label: string; items: Conversation[] }> {
+    if (source.length === 0) return [];
+
+    const now      = new Date();
+    const today    = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const yest     = new Date(today.getTime() - 86400000);
+    const prev7    = new Date(today.getTime() - 7  * 86400000);
+    const prev30   = new Date(today.getTime() - 30 * 86400000);
+
+    // Ordered fixed buckets + dynamic month buckets
+    const fixed: Record<string, Conversation[]> = {
+      'Today': [], 'Yesterday': [], 'Previous 7 Days': [], 'Previous 30 Days': []
     };
+    const byMonth = new Map<string, Conversation[]>();
 
-    this.conversations.forEach((c) => {
+    source.forEach((c) => {
       const d = new Date(c.updatedAt.getFullYear(), c.updatedAt.getMonth(), c.updatedAt.getDate());
-      if (d.getTime() >= today.getTime()) {
-        groups['today'].push(c);
-      } else if (d.getTime() >= yesterday.getTime()) {
-        groups['yesterday'].push(c);
-      } else if (d.getTime() >= lastWeek.getTime()) {
-        groups['lastWeek'].push(c);
-      } else {
-        groups['older'].push(c);
+      if      (d >= today)  fixed['Today'].push(c);
+      else if (d >= yest)   fixed['Yesterday'].push(c);
+      else if (d >= prev7)  fixed['Previous 7 Days'].push(c);
+      else if (d >= prev30) fixed['Previous 30 Days'].push(c);
+      else {
+        const key = c.updatedAt.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+        if (!byMonth.has(key)) byMonth.set(key, []);
+        byMonth.get(key)!.push(c);
       }
     });
 
     const result: Array<{ label: string; items: Conversation[] }> = [];
-    if (groups['today'].length) result.push({ label: this.translationService.translate('common.today', 'Today'), items: groups['today'] });
-    if (groups['yesterday'].length) result.push({ label: this.translationService.translate('common.yesterday', 'Yesterday'), items: groups['yesterday'] });
-    if (groups['lastWeek'].length) result.push({ label: this.translationService.translate('common.lastWeek', 'Last 7 days'), items: groups['lastWeek'] });
-    if (groups['older'].length) result.push({ label: this.translationService.translate('common.older', 'Older'), items: groups['older'] });
+    for (const [label, items] of Object.entries(fixed)) {
+      if (items.length) result.push({ label, items });
+    }
+    // Month buckets: most-recent month first
+    const sorted = [...byMonth.entries()].sort(([, a], [, b]) =>
+      b[0].updatedAt.getTime() - a[0].updatedAt.getTime()
+    );
+    for (const [label, items] of sorted) {
+      result.push({ label, items });
+    }
     return result;
   }
 
