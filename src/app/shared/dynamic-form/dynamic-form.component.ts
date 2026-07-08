@@ -35,8 +35,6 @@ import { MobileCountryInputComponent } from '../components/mobile-country-input/
 import { TranslationService } from '@/core/i18n/translation.service';
 import { RoleMenuMappingComponent } from '@/pages/masterData/global/role-menu-mapping/role-menu-mapping.component';
 import { ApiClientService } from '@/core/api/api-client.service';
-import { GlobalService } from '@/pages/masterData/global/global.service';
-import { FleetOperationsService } from '@/pages/operations/Fleet-operations/fleet-operations.service';
 import { merge } from 'rxjs';
 import { EMPTY } from 'rxjs';
 function volumePackingValidator(group: AbstractControl): ValidationErrors | null {
@@ -135,7 +133,6 @@ function volumePackingValidator(group: AbstractControl): ValidationErrors | null
 })
 export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
   private _shipPointNameManualEditSub: any;
-  private globalService = inject(GlobalService);
   private _shipPointNameAutoFillSub: any;
   private _shipPointNameManualEdit = false;
   private _isAutoFillingName = false;
@@ -375,7 +372,6 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
   private procurementService = inject(ProcurementService);
   private translation = inject(TranslationService);
   private apiClient = inject(ApiClientService);
-  private fleetOperationsService = inject(FleetOperationsService);
 
   onSendToVendor(item: any) {
     this.sendToVendorDisabled = true;
@@ -989,9 +985,6 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     if (this.master === 'api') {
       this.setupApiFullUrlAutoFill();
     }
-    if (this.master === 'tripExpense') {
-      this.setupTripExpenseAutoFill();
-    }
     if (this.master === 'product-model') {
       this.form.get('noOfTyresWithoutStephne')?.valueChanges.subscribe(() => this.computeTotalTyres());
       this.form.get('noOfStephne')?.valueChanges.subscribe(() => this.computeTotalTyres());
@@ -1168,83 +1161,6 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     // Clean up location-search subjects
     Object.values(this._locationSearchSubjects).forEach(sub => sub?.complete?.());
     this._locationSearchSubjects = {};
-  }
-
-  private setupTripExpenseAutoFill() {
-    if (!this.form) return;
-
-    // Add hidden fields needed for API payload submission if they don't exist
-    if (!this.form.get('tripId')) {
-      this.form.addControl('tripId', new FormControl(this.initialValue?.tripId || ''));
-    }
-    if (!this.form.get('vehicleNumber')) {
-      this.form.addControl('vehicleNumber', new FormControl(this.initialValue?.vehicleNumber || ''));
-    }
-    if (!this.form.get('expenseStatus')) {
-      this.form.addControl('expenseStatus', new FormControl(this.initialValue?.expenseStatus || 'Unsettled'));
-    }
-    if (!this.form.get('approvalStatus')) {
-      this.form.addControl('approvalStatus', new FormControl(this.initialValue?.approvalStatus || 'Pending'));
-    }
-
-    const sub = this.form.get('vehicleId')?.valueChanges
-      .subscribe((vehicleId: string) => {
-        if (vehicleId) {
-          this.fleetOperationsService.getTripDetailsByVehicle(vehicleId, {
-            startDate: { not: null },
-            endDate: { equals: null }
-          })
-            .subscribe({
-              next: (res: any) => {
-                const trip = res?.data?.data?.[0];
-                if (trip) {
-                  this.form.patchValue({
-                    tripId: trip.id || trip.tripId || '',
-                    vehicleNumber: trip.vehicleNumber || trip.vehicle?.vehicleNumber || '',
-                    tripNumber: trip.tripNumber || trip.tripNo || '',
-                    driverNameCode: (trip.driverName || trip.driver?.nameCode || '') + ' | ' + (trip.driverContact || trip.driver?.mobile || ''),
-                    fleet: trip.fleetTraffic || trip.fleetTrafficName || '',
-                    segment: trip.segment?.codeValue || trip.segment || ''
-                  });
-                } else {
-                  this.utilityService.showWarn(this.translation.translate('dialogs.noTripAdvanceWarning', 'No active trip exists for this vehicle.'));
-                  this.form.patchValue({
-                    tripId: '',
-                    vehicleNumber: '',
-                    tripNumber: '',
-                    driverNameCode: '',
-                    fleet: '',
-                    segment: ''
-                  });
-                }
-              },
-              error: () => {
-                this.utilityService.showError(this.translation.translate('errorMessages.failedToFetchTripDetails', 'Failed to fetch trip details.'));
-                this.form.patchValue({
-                  tripId: '',
-                  vehicleNumber: '',
-                  tripNumber: '',
-                  driverNameCode: '',
-                  fleet: '',
-                  segment: ''
-                });
-              }
-            });
-        } else {
-          this.form.patchValue({
-            tripId: '',
-            vehicleNumber: '',
-            tripNumber: '',
-            driverNameCode: '',
-            fleet: '',
-            segment: ''
-          });
-        }
-      });
-
-    if (sub) {
-      this.subscriptions.push(sub);
-    }
   }
 
   private setupTyreItemAutoFill() {

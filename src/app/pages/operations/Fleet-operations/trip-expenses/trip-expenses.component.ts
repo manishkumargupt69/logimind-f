@@ -53,15 +53,70 @@ export class TripExpensesComponent implements OnInit, OnDestroy {
 
   // Fallback Grid Columns
   columnDefs = [
-    { field: 'tripNumber', headerName: 'Trip Number', flex: 1, minWidth: 150, checkboxSelection: true, headerCheckboxSelection: true },
+    {
+      field: 'expenseRequestNo',
+      headerName: 'Expense Request No',
+      flex: 1,
+      minWidth: 180,
+      checkboxSelection: true,
+      headerCheckboxSelection: true
+    },
+    {
+      field: 'requestDate',
+      headerName: 'Request Date',
+      flex: 1,
+      minWidth: 150
+    },
+    {
+      field: 'tripNumber',
+      headerName: 'Trip Number',
+      flex: 1,
+      minWidth: 150
+    },
     { field: 'rtNumber', headerName: 'RT Number', flex: 1, minWidth: 120 },
-    { field: 'vehicleNumber', headerName: 'Vehicle Number', flex: 1, minWidth: 150 },
-    { field: 'driverCode', headerName: 'Driver Code', flex: 1, minWidth: 120 },
-    { field: 'expenseType', headerName: 'Expense Type', flex: 1, minWidth: 150 },
+    {
+      field: 'vehicleNumber',
+      headerName: 'Vehicle Number',
+      flex: 1,
+      minWidth: 150
+    },
+    {
+      field: 'driverCode',
+      headerName: 'Driver Code',
+      flex: 1,
+      minWidth: 120
+    },
+    {
+      field: 'driverName',
+      headerName: 'Driver Name',
+      flex: 1,
+      minWidth: 150
+    },
+    {
+      field: 'expenseType',
+      headerName: 'Expense Type',
+      flex: 1,
+      minWidth: 150
+    },
     { field: 'expenseAmount', headerName: 'Amount', flex: 1, minWidth: 120 },
-    { field: 'status', headerName: 'Status', flex: 1, minWidth: 120 },
-    { field: 'fleet', headerName: 'Fleet', flex: 1, minWidth: 120 },
-    { field: 'segment', headerName: 'Segment', flex: 1, minWidth: 120 },
+    {
+      field: 'status',
+      headerName: 'Status',
+      flex: 1,
+      minWidth: 120
+    },
+    {
+      field: 'fleet',
+      headerName: 'Fleet',
+      flex: 1,
+      minWidth: 120
+    },
+    {
+      field: 'segment',
+      headerName: 'Segment',
+      flex: 1,
+      minWidth: 120
+    },
     { field: 'remarks', headerName: 'Remarks', flex: 1, minWidth: 200 }
   ];
 
@@ -103,11 +158,23 @@ export class TripExpensesComponent implements OnInit, OnDestroy {
 
   getData(payload: any) {
     const finalPayload = this.buildPayload();
-    this.apiClient.post<any>(TRIP_EXPENSES_ENDPOINTS.GET_ALL, finalPayload)
+    this.apiClient
+      .post<any>(TRIP_EXPENSES_ENDPOINTS.GET_ALL, finalPayload)
       .pipe(takeUntil(this.destroy$))
-      .subscribe(response => {
-        this.rowData = response?.data?.data || [];
-        this.totalItems = response?.data?.totalRecords || 0;
+      .subscribe((response) => {
+        const rawList = response?.data?.value || [];
+        this.rowData = rawList.map((item: any) => ({
+          ...item,
+          tripNumber: item.tripNumber || item.trip?.tripNumber || item.trip?.tripNo || '',
+          vehicleNumber: item.vehicleNumber || item.trip?.vehicleNumber || item.trip?.vehicle?.vehicleNumber || '',
+          driverCode: item.driverCode || item.driverNameCode || item.trip?.driverName || item.trip?.driver?.nameCode || '',
+          driverName: item.driverName || item.trip?.driverName || '',
+          expenseType: item.expenseType?.codeValue || item.expenseType || '',
+          status: item.status?.codeValue || item.approvalStatus || '',
+          fleet: item.fleetTrafficName || item.fleet || item.trip?.fleetTraffic || item.trip?.fleetTrafficName || item.trip?.vehicle?.fleetTraffic?.fleetTrafficName || '',
+          segment: item.segment || item.trip?.segment?.codeValue || item.trip?.segment || item.trip?.vehicle?.segment?.codeValue || ''
+        }));
+        this.totalItems = response?.data?.pagination?.total || response?.data?.totalRecords || 0;
       });
   }
 
@@ -119,6 +186,20 @@ export class TripExpensesComponent implements OnInit, OnDestroy {
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
+      include: {
+        expenseType: true,
+        trip: {
+          include: {
+            driver: true,
+            vehicle: {
+              include: {
+                fleetTraffic: true,
+                segment: true
+              }
+            }
+          }
+        }
+      },
       ...extra
     };
   }
@@ -141,12 +222,7 @@ export class TripExpensesComponent implements OnInit, OnDestroy {
 
   addData() {
     this.router.navigate(['/operations/fleet-operations/trip-expenses/trip-expenses-form'], {
-      info: {
-        master: this.masterKey,
-        initialValue: {},
-        returnUrl: this.router.url,
-        options: { showSubmitButton: true }
-      }
+      queryParams: { mode: 'add', returnUrl: this.router.url }
     });
   }
 
@@ -155,12 +231,7 @@ export class TripExpensesComponent implements OnInit, OnDestroy {
     if (!selected) return;
 
     this.router.navigate(['/operations/fleet-operations/trip-expenses/trip-expenses-form'], {
-      info: {
-        master: this.masterKey,
-        initialValue: selected,
-        returnUrl: this.router.url,
-        options: { showSubmitButton: true }
-      }
+      state: { row: selected }
     });
   }
 
@@ -169,19 +240,12 @@ export class TripExpensesComponent implements OnInit, OnDestroy {
     if (!selected) return;
 
     this.router.navigate(['/operations/fleet-operations/trip-expenses/trip-expenses-form'], {
-      info: {
-        master: this.masterKey,
-        initialValue: selected,
-        returnUrl: this.router.url,
-        viewOnly: true
-      }
+      state: { row: selected, viewOnly: true }
     });
   }
 
   confirmDelete(item: any) {
-    const idArray = Array.isArray(item)
-      ? item.map((row: any) => row.id).filter(Boolean)
-      : [item?.id].filter(Boolean);
+    const idArray = Array.isArray(item) ? item.map((row: any) => row.id).filter(Boolean) : [item?.id].filter(Boolean);
 
     if (idArray.length === 0) return;
 
