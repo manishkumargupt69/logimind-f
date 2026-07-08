@@ -7,6 +7,7 @@ import { AuthSyncEvent, AuthTokens, LoginInfo } from './auth.models';
 import { filter, take } from 'rxjs/operators';
 import { NavigationEnd } from '@angular/router';
 import { TranslationService } from '@/core/i18n/translation.service';
+import { IndexedDbStoreService, CHAT_CONVERSATIONS_STORE } from '@/core/i18n/indexeddb-store.service';
 import { environment } from 'src/environment/environment';
 import { LOGOUT_ENDPOINTS } from '@/apiEndPoint';
 
@@ -35,6 +36,7 @@ export class AuthSyncService {
   private readonly router = inject(Router);
   private readonly auth = inject(CoreAuthService);
   private readonly translationService = inject(TranslationService);
+  private readonly indexedDb = inject(IndexedDbStoreService);
 
   private channel: BroadcastChannel | null = null;
   private sseSource: EventSource | null = null;
@@ -172,17 +174,20 @@ export class AuthSyncService {
     // 2. Clear language/i18n cache
     void this.translationService.clearAllLanguagesOnLogout();
 
-    // 3. Close SSE connection
+    // 3. Clear chat conversation history from IndexedDB
+    void this.indexedDb.clearStore(CHAT_CONVERSATIONS_STORE);
+
+    // 4. Close SSE connection
     this.closeSse();
 
-    // 4. Broadcast to other tabs — only when THIS tab is the logout initiator.
+    // 5. Broadcast to other tabs — only when THIS tab is the logout initiator.
     //    Cross-tab receivers must pass skipBroadcast: true to avoid an infinite
     //    re-broadcast chain across all open tabs.
     if (!options?.skipBroadcast) {
       this.broadcastLogout();
     }
 
-    // 5. Navigate to login
+    // 6. Navigate to login
     this.zone.run(() => void this.router.navigateByUrl('/auth/login'));
   }
 
