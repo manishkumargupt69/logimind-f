@@ -74,36 +74,29 @@
         </div>
         <div class="form-field">
           <label for="vehicleNumber">Vehicle Number</label>
-          <input pInputText id="vehicleNumber" formControlName="vehicleNumber" placeholder="Enter vehicle number" />
+          <input pInputText id="vehicleNumber" formControlName="vehicleNumber" placeholder="Vehicle number" [readonly]="true" />
         </div>
         <div class="form-field">
           <label for="driverName">Driver Name</label>
-          <input pInputText id="driverName" formControlName="driverName" placeholder="Enter driver name" />
+          <input pInputText id="driverName" formControlName="driverName" placeholder="Driver name" [readonly]="true" />
         </div>
         <div class="form-field">
-          <label for="dateTime">Date & Time</label>
+          <label for="dateTime">Date &amp; Time</label>
           <p-datepicker id="dateTime" appendTo="body" formControlName="dateTime" [dateFormat]="'dd-M-yy'"
-            [showTime]="true" [showIcon]="true" placeholder="Select date & time">
+            [showTime]="true" [showIcon]="true" placeholder="Select date &amp; time">
           </p-datepicker>
         </div>
-        <div class="form-field">
-          <label for="toLocation">To Location(s)</label>
-          <input pInputText id="toLocation" formControlName="toLocation" placeholder="Enter destination(s)" />
-        </div>
-        <div class="form-field">
-          <label for="transportMode">Transport Mode</label>
-          <input pInputText id="transportMode" formControlName="transportMode" placeholder="Enter transport mode" />
+        <div class="form-field" *ngIf="selectedVehicleCapacity !== null">
+          <label>Vehicle Capacity</label>
+          <input pInputText [value]="selectedVehicleCapacity + ' kg'" [disabled]="true" />
         </div>
       </div>
       <!-- Scan input and action buttons are now in the action bar above the table -->
           <div class="eligible-action-bar" style="width: 100%; display: flex; flex-direction: row; gap: 1rem; align-items: center; background: #f4f6fa; border-radius: 6px; padding: 0.75rem 1rem; margin-bottom: 0.75rem; box-shadow: 0 1px 4px rgba(0,0,0,0.03); min-width: 0;">
               <div class="modern-scan-input-group" style="display: flex; align-items: center; gap: 0.5rem; flex: 1 1 0; min-width: 0;">
                 <span class="scan-icon"><i class="pi pi-barcode"></i></span>
-                <input pInputText id="scanInput" formControlName="scanInput" placeholder="CN No / GHU No / FC Number"
-                  style="width: 260px; min-width: 0;" />
-                <button pButton type="button" icon="pi pi-search" label="Search" (click)="onSearchEligibleConsignments()"
-                  [disabled]="isSearching || !hubLoadingForm.get('branchId')?.value || !hubLoadingForm.get('scanInput')?.value">
-                </button>
+                <input pInputText id="scanInput" formControlName="scanInput" placeholder="Filter by CN No / GHU No / FC Number"
+                  style="width: 320px; min-width: 0;" />
               </div>
               <button pButton type="button" label="Scan" icon="pi pi-check" class="p-button-success" style="min-width: 120px;"
                 (click)="onScanSelected()" [disabled]="isScanning || selectedConsignments.length === 0">
@@ -156,9 +149,11 @@
                 <ng-template pTemplate="header">
                   <tr>
                     <th class="w-10"><p-tableHeaderCheckbox></p-tableHeaderCheckbox></th>
-                    <th>CN No</th><th>FC No</th><th>GHU No</th><th>GHU Name</th>
-                    <th>Status</th><th>Branch</th><th>Next Location</th>
-                    <th>Weight</th><th>Volume</th><th>Scan</th><th>Damage</th><th>Damage Remarks</th>
+                    <th>CN No</th><th>GHU No</th><th>Customer</th><th>Consignor</th><th>Consignee</th>
+                    <th>Source Branch</th><th>Destination Branch</th>
+                    <th>Packages</th><th>Weight</th><th>Volume</th>
+                    <th>Branch</th><th>Next Location</th>
+                    <th>Damage</th><th>Damage Remarks</th>
                   </tr>
                 </ng-template>
                 <ng-template pTemplate="body" let-row let-rowIndex="rowIndex">
@@ -168,16 +163,24 @@
                         [(ngModel)]="row.selected" [ngModelOptions]="{standalone: true}">
                       </p-checkbox>
                     </td>
-                    <td>{{ row.cnNumber || '-' }}</td><td>{{ row.fcNumber || '-' }}</td>
-                    <td>{{ row.ghuNumber || row.packageNumber || '-' }}</td><td>{{ row.ghuName || '-' }}</td>
-                    <td>{{ row.status }}</td><td>{{ row.branchName }}</td><td>{{ row.nextLocationName }}</td>
-                    <td>{{ row.weight || 0 }}</td><td>{{ row.volume || 0 }}</td>
-                    <td>{{ row.scan ? 'Yes' : 'No' }}</td><td>{{ row.damage ? 'Yes' : 'No' }}</td>
+                    <td>{{ row.docNumber || '-' }}</td>
+                    <td>{{ row.ghuNumber || '-' }}</td>
+                    <td>{{ row.customerName || '-' }}</td>
+                    <td>{{ row.consignorName || '-' }}</td>
+                    <td>{{ row.consigneeName || '-' }}</td>
+                    <td>{{ row.sourceBranchName || '-' }}</td>
+                    <td>{{ row.destinationBranchName || '-' }}</td>
+                    <td>{{ row.totalPackages || 0 }}</td>
+                    <td>{{ row.totalWeight || 0 }}</td>
+                    <td>{{ row.totalVolume || 0 }}</td>
+                    <td>{{ row.branchNameCode || '-' }}</td>
+                    <td>{{ row.nextLocationNameCode || '-' }}</td>
+                    <td>{{ row.damage ? 'Yes' : 'No' }}</td>
                     <td>{{ row.damageRemarks || '-' }}</td>
                   </tr>
                 </ng-template>
                 <ng-template pTemplate="emptymessage">
-                  <tr><td colspan="13" class="text-center text-gray-500">No eligible consignments</td></tr>
+                  <tr><td colspan="15" class="text-center text-gray-500">No eligible consignments</td></tr>
                 </ng-template>
               </p-table>
             </div>
@@ -201,24 +204,35 @@
                 [scrollable]="true" scrollHeight="360px">
                 <ng-template pTemplate="header">
                   <tr>
-                    <th>CN No</th><th>FC No</th><th>GHU No</th><th>GHU Name</th>
-                    <th>Status</th><th>Branch</th><th>Next Location</th>
-                    <th>Weight</th><th>Volume</th><th>Scan</th><th>Damage</th><th>Damage Remarks</th>
+                    <th>CN No</th><th>GHU No</th><th>Customer</th><th>Consignor</th><th>Consignee</th>
+                    <th>Source Branch</th><th>Destination Branch</th>
+                    <th>Packages</th><th>Weight</th><th>Volume</th>
+                    <th>Branch</th><th>Next Location</th>
+                    <th>Status</th><th>Damage</th><th>Damage Remarks</th>
                   </tr>
                 </ng-template>
                 <ng-template pTemplate="body" let-row>
                   <tr [pSelectableRow]="row"
                     [ngClass]="{ 'selected-scanned-row': selectedScannedConsignment?.id === row.id, 'damaged-row': row.damaged || row.damage }">
-                    <td>{{ row.cnNumber || '-' }}</td><td>{{ row.fcNumber || '-' }}</td>
-                    <td>{{ row.ghuNumber || row.packageNumber || '-' }}</td><td>{{ row.ghuName || '-' }}</td>
-                    <td>{{ row.status }}</td><td>{{ row.branchName }}</td><td>{{ row.nextLocationName }}</td>
-                    <td>{{ row.weight || 0 }}</td><td>{{ row.volume || 0 }}</td>
-                    <td>{{ row.scan ? 'Yes' : 'No' }}</td><td>{{ row.damage ? 'Yes' : 'No' }}</td>
+                    <td>{{ row.docNumber || '-' }}</td>
+                    <td>{{ row.ghuNumber || '-' }}</td>
+                    <td>{{ row.customerName || '-' }}</td>
+                    <td>{{ row.consignorName || '-' }}</td>
+                    <td>{{ row.consigneeName || '-' }}</td>
+                    <td>{{ row.sourceBranchName || '-' }}</td>
+                    <td>{{ row.destinationBranchName || '-' }}</td>
+                    <td>{{ row.totalPackages || 0 }}</td>
+                    <td>{{ row.totalWeight || 0 }}</td>
+                    <td>{{ row.totalVolume || 0 }}</td>
+                    <td>{{ row.branchNameCode || '-' }}</td>
+                    <td>{{ row.nextLocationNameCode || '-' }}</td>
+                    <td>{{ row.status }}</td>
+                    <td>{{ row.damage ? 'Yes' : 'No' }}</td>
                     <td>{{ row.damageRemarks || '-' }}</td>
                   </tr>
                 </ng-template>
                 <ng-template pTemplate="emptymessage">
-                  <tr><td colspan="12" class="text-center text-gray-500">No scanned consignments</td></tr>
+                  <tr><td colspan="15" class="text-center text-gray-500">No scanned consignments</td></tr>
                 </ng-template>
               </p-table>
             </div>
@@ -251,9 +265,11 @@
                   <ng-template pTemplate="header">
                     <tr>
                       <th class="w-10"><p-tableHeaderCheckbox></p-tableHeaderCheckbox></th>
-                      <th>CN No</th><th>FC No</th><th>GHU No</th><th>GHU Name</th>
-                      <th>Status</th><th>Branch</th><th>Next Location</th>
-                      <th>Weight</th><th>Volume</th><th>Scan</th><th>Damage</th><th>Damage Remarks</th>
+                      <th>CN No</th><th>GHU No</th><th>Customer</th><th>Consignor</th><th>Consignee</th>
+                      <th>Source Branch</th><th>Destination Branch</th>
+                      <th>Packages</th><th>Weight</th><th>Volume</th>
+                      <th>Branch</th><th>Next Location</th>
+                      <th>Damage</th><th>Damage Remarks</th>
                     </tr>
                   </ng-template>
                   <ng-template pTemplate="body" let-row let-rowIndex="rowIndex">
@@ -263,16 +279,24 @@
                           [(ngModel)]="row.selected" [ngModelOptions]="{standalone: true}">
                         </p-checkbox>
                       </td>
-                      <td>{{ row.cnNumber || '-' }}</td><td>{{ row.fcNumber || '-' }}</td>
-                      <td>{{ row.ghuNumber || row.packageNumber || '-' }}</td><td>{{ row.ghuName || '-' }}</td>
-                      <td>{{ row.status }}</td><td>{{ row.branchName }}</td><td>{{ row.nextLocationName }}</td>
-                      <td>{{ row.weight || 0 }}</td><td>{{ row.volume || 0 }}</td>
-                      <td>{{ row.scan ? 'Yes' : 'No' }}</td><td>{{ row.damage ? 'Yes' : 'No' }}</td>
+                      <td>{{ row.docNumber || '-' }}</td>
+                      <td>{{ row.ghuNumber || '-' }}</td>
+                      <td>{{ row.customerName || '-' }}</td>
+                      <td>{{ row.consignorName || '-' }}</td>
+                      <td>{{ row.consigneeName || '-' }}</td>
+                      <td>{{ row.sourceBranchName || '-' }}</td>
+                      <td>{{ row.destinationBranchName || '-' }}</td>
+                      <td>{{ row.totalPackages || 0 }}</td>
+                      <td>{{ row.totalWeight || 0 }}</td>
+                      <td>{{ row.totalVolume || 0 }}</td>
+                      <td>{{ row.branchNameCode || '-' }}</td>
+                      <td>{{ row.nextLocationNameCode || '-' }}</td>
+                      <td>{{ row.damage ? 'Yes' : 'No' }}</td>
                       <td>{{ row.damageRemarks || '-' }}</td>
                     </tr>
                   </ng-template>
                   <ng-template pTemplate="emptymessage">
-                    <tr><td colspan="13" class="text-center text-gray-500">No eligible consignments</td></tr>
+                    <tr><td colspan="15" class="text-center text-gray-500">No eligible consignments</td></tr>
                   </ng-template>
                 </p-table>
               </div>
@@ -301,24 +325,35 @@
                   [scrollable]="true" scrollHeight="300px">
                   <ng-template pTemplate="header">
                     <tr>
-                      <th>CN No</th><th>FC No</th><th>GHU No</th><th>GHU Name</th>
-                      <th>Status</th><th>Branch</th><th>Next Location</th>
-                      <th>Weight</th><th>Volume</th><th>Scan</th><th>Damage</th><th>Damage Remarks</th>
+                      <th>CN No</th><th>GHU No</th><th>Customer</th><th>Consignor</th><th>Consignee</th>
+                      <th>Source Branch</th><th>Destination Branch</th>
+                      <th>Packages</th><th>Weight</th><th>Volume</th>
+                      <th>Branch</th><th>Next Location</th>
+                      <th>Status</th><th>Damage</th><th>Damage Remarks</th>
                     </tr>
                   </ng-template>
                   <ng-template pTemplate="body" let-row>
                     <tr [pSelectableRow]="row"
                       [ngClass]="{ 'selected-scanned-row': selectedScannedConsignment?.id === row.id, 'damaged-row': row.damaged || row.damage }">
-                      <td>{{ row.cnNumber || '-' }}</td><td>{{ row.fcNumber || '-' }}</td>
-                      <td>{{ row.ghuNumber || row.packageNumber || '-' }}</td><td>{{ row.ghuName || '-' }}</td>
-                      <td>{{ row.status }}</td><td>{{ row.branchName }}</td><td>{{ row.nextLocationName }}</td>
-                      <td>{{ row.weight || 0 }}</td><td>{{ row.volume || 0 }}</td>
-                      <td>{{ row.scan ? 'Yes' : 'No' }}</td><td>{{ row.damage ? 'Yes' : 'No' }}</td>
+                      <td>{{ row.docNumber || '-' }}</td>
+                      <td>{{ row.ghuNumber || '-' }}</td>
+                      <td>{{ row.customerName || '-' }}</td>
+                      <td>{{ row.consignorName || '-' }}</td>
+                      <td>{{ row.consigneeName || '-' }}</td>
+                      <td>{{ row.sourceBranchName || '-' }}</td>
+                      <td>{{ row.destinationBranchName || '-' }}</td>
+                      <td>{{ row.totalPackages || 0 }}</td>
+                      <td>{{ row.totalWeight || 0 }}</td>
+                      <td>{{ row.totalVolume || 0 }}</td>
+                      <td>{{ row.branchNameCode || '-' }}</td>
+                      <td>{{ row.nextLocationNameCode || '-' }}</td>
+                      <td>{{ row.status }}</td>
+                      <td>{{ row.damage ? 'Yes' : 'No' }}</td>
                       <td>{{ row.damageRemarks || '-' }}</td>
                     </tr>
                   </ng-template>
                   <ng-template pTemplate="emptymessage">
-                    <tr><td colspan="12" class="text-center text-gray-500">No scanned consignments</td></tr>
+                    <tr><td colspan="15" class="text-center text-gray-500">No scanned consignments</td></tr>
                   </ng-template>
                 </p-table>
               </div>

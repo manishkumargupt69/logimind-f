@@ -105,7 +105,7 @@ export class AiService {
   getChatSessionDetails(sessionId: string): Observable<any> {
     return this.http.post<any>(
       `${environment.baseUrls.api}${CHATBOT_ADMIN_ENDPOINTS.DETAILS_CHAT_SESSION}/${sessionId}`,
-      {},
+      { include: { messages: true } },
       { headers: { [INTERCEPTOR_HEADERS.NO_LOADER]: '1' } }
     );
   }
@@ -125,13 +125,13 @@ export class AiService {
 
   /**
    * Chat with AI using the real SSE backend endpoint.
-   * POST /api/chatBot/ai-chat-stream  body: { query: string }
-   * Response: text/event-stream — emits each SSE data chunk as a string token.
+   * POST /api/chatBot/ai-chat-stream  body: { query: string, chatId: string | null }
+   * Response: text/event-stream — emits each SSE data chunk alongside any chatId returned by the server.
    */
-  chatWithAIStream(messages: Array<{ role: string; content: string }>): Observable<string> {
+  chatWithAIStream(messages: Array<{ role: string; content: string }>, chatId: string | null): Observable<{ chunk?: string; chatId?: string | null }> {
     const query = [...messages].reverse().find((m) => m.role === 'user')?.content ?? '';
 
-    return new Observable<string>((observer) => {
+    return new Observable<{ chunk?: string; chatId?: string | null }>((observer) => {
       let cancelled = false;
       const controller = new AbortController();
 
@@ -161,7 +161,7 @@ export class AiService {
       fetch(url, {
         method: 'POST',
         headers,
-        body: JSON.stringify({ query }),
+        body: JSON.stringify({ query, chatId }),
         signal: controller.signal
       }).then(async (response) => {
         if (!response.ok) {
@@ -185,49 +185,48 @@ export class AiService {
 
             buffer += decoder.decode(value, { stream: true });
 
-            // Extract every complete {...} JSON object from the buffer.
-            // The server sends concatenated JSON objects (not standard SSE data: lines).
-            let searchFrom = 0;
-            while (searchFrom < buffer.length) {
-              const start = buffer.indexOf('{', searchFrom);
-              if (start === -1) { buffer = ''; break; }
+            // Parse proper SSE format: individual events are separated by double newlines.
+            // Each event block has "event: <type>" and "data: <json>" lines.
+            const sseEvents = buffer.split('\n\n');
+            // Keep the last (potentially incomplete) block in the buffer for the next read.
+            buffer = sseEvents.pop() ?? '';
 
-              // Find matching closing brace using depth counter
-              let depth = 0;
-              let end = -1;
-              for (let j = start; j < buffer.length; j++) {
-                if (buffer[j] === '{') depth++;
-                else if (buffer[j] === '}') {
-                  depth--;
-                  if (depth === 0) { end = j; break; }
+            for (const eventBlock of sseEvents) {
+              if (!eventBlock.trim()) continue;
+
+              let eventType = '';
+              let dataStr = '';
+
+              for (const line of eventBlock.split('\n')) {
+                if (line.startsWith('event:')) {
+                  eventType = line.slice(6).trim();
+                } else if (line.startsWith('data:')) {
+                  dataStr = line.slice(5).trim();
                 }
               }
 
-              if (end === -1) {
-                // Incomplete object — keep remainder for next read
-                buffer = buffer.slice(start);
-                searchFrom = buffer.length;
-                break;
-              }
-
-              const jsonStr = buffer.slice(start, end + 1);
-              searchFrom = end + 1;
+              if (!dataStr) continue;
 
               try {
-                const parsed = JSON.parse(jsonStr) as Record<string, unknown>;
-                // Final summary object — already accumulated via chunks, skip it
-                if ('answer' in parsed) continue;
-                const chunk =
-                  (parsed['chunk'] as string | undefined) ??
-                  (parsed['content'] as string | undefined) ??
-                  (parsed['text'] as string | undefined) ??
-                  ((parsed['delta'] as Record<string, unknown> | undefined)?.['content'] as string | undefined) ??
-                  (parsed['message'] as string | undefined);
-                if (chunk != null) observer.next(chunk);
-              } catch { /* skip malformed fragment */ }
-            }
-            if (searchFrom > 0 && searchFrom <= buffer.length) {
-              buffer = buffer.slice(searchFrom);
+                const parsed = JSON.parse(dataStr) as Record<string, unknown>;
+
+                if (eventType === 'thinking') {
+                  // Emit the thinking message as a status chunk.
+                  // The component detects status chunks by the trailing "…".
+                  const message = (parsed['message'] as string | undefined);
+                  if (message != null) observer.next({ chunk: message });
+                } else if (eventType === 'chunk') {
+                  const chunk = (parsed['chunk'] as string | undefined);
+                  if (chunk != null) observer.next({ chunk });
+                } else if (eventType === 'done') {
+                  // The done event carries the chatId to associate with this session.
+                  const chatId =
+                    (parsed['chatId'] as string | undefined) ??
+                    (parsed['sessionId'] as string | undefined) ??
+                    undefined;
+                  if (chatId != null) observer.next({ chatId });
+                }
+              } catch { /* skip malformed SSE data */ }
             }
           }
           observer.complete();
