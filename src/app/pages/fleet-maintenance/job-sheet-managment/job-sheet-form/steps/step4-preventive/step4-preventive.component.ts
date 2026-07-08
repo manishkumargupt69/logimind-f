@@ -14,6 +14,8 @@ import { JobSheetFormStore } from '../../job-sheet-form.store';
 import { environment } from 'src/environment/environment';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
+import { DomSanitizer, SafeUrl, SafeResourceUrl } from '@angular/platform-browser';
+import { UtilityService } from '@/layout/service/utility.service';
 
 
 
@@ -71,6 +73,17 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
   private facade = inject(JobSheetFacadeService);
   private cdr = inject(ChangeDetectorRef);
   private destroyRef = inject(DestroyRef);
+  private sanitizer = inject(DomSanitizer);
+  private utilityService = inject(UtilityService);
+
+  private safeUrlCache = new Map<string, SafeResourceUrl>();
+
+  // --- Audio Recording Logic ---
+  isRecording = false;
+  audioUrl: SafeResourceUrl | null = null;
+  audioBlob: Blob | null = null;
+  private audioChunks: Blob[] = [];
+  mediaRecorder: MediaRecorder | null = null;
 
   /** Snapshot of formArray.controls as a new array reference.
    * Refreshed on every FormArray mutation so SortableFilterTableComponent
@@ -83,6 +96,7 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
   @ViewChild('mandatoryCol', { static: false }) mandatoryCol!: TemplateRef<any>;
   @ViewChild('mechanicsCol', { static: false }) mechanicsCol!: TemplateRef<any>;
   @ViewChild('remarksCol', { static: false }) remarksCol!: TemplateRef<any>;
+  @ViewChild('audioCol', { static: false }) audioCol!: TemplateRef<any>;
 
   pmCellTemplates: { [key: string]: TemplateRef<any> } = {};
 
@@ -94,7 +108,8 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
     { key: 'overdueDays', header: this.t('label.overdueDays', 'Overdue Days'), minWidth: '9rem', align: 'center' },
     { key: 'mandatory', header: this.t('label.mandatory', 'Mandatory'), minWidth: '6rem', align: 'center' },
     { key: 'mechanics', header: this.t('label.mechanics', 'Mechanics'), minWidth: '12rem', align: 'center', sortable: false, filterable: false },
-    { key: 'remarks', header: this.t('label.remarks', 'Remarks'), minWidth: '14rem' }
+    { key: 'remarks', header: this.t('label.remarks', 'Remarks'), minWidth: '14rem' },
+    { key: 'audio', header: this.t('label.audio', 'Audio'), minWidth: '14rem', align: 'center', sortable: false, filterable: false }
   ];
 
   ngAfterViewInit(): void {
@@ -104,7 +119,8 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
       overdueDays: this.overdueDaysCol,
       mandatory: this.mandatoryCol,
       mechanics: this.mechanicsCol,
-      remarks: this.remarksCol
+      remarks: this.remarksCol,
+      audio: this.audioCol
     };
     this.cdr.markForCheck();
   }
@@ -192,6 +208,20 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
         this._refreshPmTableData();
         this.cdr.markForCheck();
       });
+
+    // Listen for form resets to clear local audio recording variables
+    this.pmForm.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        const urlVal = this.pmForm.get('audioUrl')?.value;
+        const blobVal = this.pmForm.get('audioBlob')?.value;
+        if (!urlVal && !blobVal) {
+          this.audioUrl = null;
+          this.audioBlob = null;
+          this.isRecording = false;
+          this.cdr.markForCheck();
+        }
+      });
   }
 
   private _refreshPmTableData(): void {
@@ -214,6 +244,23 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
     }
     if (changes['pmScheduleLoaded'] && changes['pmScheduleLoaded'].currentValue === true) {
       this.syncDriverComplaintsToWorkList();
+    }
+    if (changes['showPmFormPanel'] || changes['editingPmIndex']) {
+      if (this.showPmFormPanel) {
+        if (this.editingPmIndex !== null && this.formArray) {
+          const ctrl = this.formArray.at(this.editingPmIndex);
+          const url = ctrl.get('audioUrl')?.value;
+          this.audioUrl = url ? this.getAudioUrl(url) : null;
+          this.audioBlob = ctrl.get('audioBlob')?.value || null;
+        } else {
+          this.audioUrl = null;
+          this.audioBlob = null;
+        }
+      } else {
+        this.audioUrl = null;
+        this.audioBlob = null;
+        this.isRecording = false;
+      }
     }
   }
 
@@ -291,7 +338,10 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
           workItemName: [ctrl.get('workItemName')?.value || workItemOpt?.label || ''],
           everyRunKm: [sched?.everyRunKm || null],
           periodDays: [sched?.periodDays || null],
-          mandatory: [sched?.mandatory || false]
+          mandatory: [sched?.mandatory || false],
+          uniqueId: [ctrl.get('uniqueId')?.value || null],
+          audioUrl: [ctrl.get('audioUrl')?.value || null],
+          audioBlob: [ctrl.get('audioBlob')?.value || null]
         });
         this.formArray.push(pmGroup);
       });
@@ -439,5 +489,74 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
     if (this.isReadOnly) return;
     this.mechanics.removeAt(mechanicIndex);
     this.cdr.markForCheck();
+  }
+
+  // --- Audio Recording Logic ---
+  async startRecording(): Promise<void> {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      this.mediaRecorder = new MediaRecorder(stream);
+      this.audioChunks = [];
+
+      this.mediaRecorder.ondataavailable = (event) => {
+        if (event.data.size > 0) {
+          this.audioChunks.push(event.data);
+        }
+      };
+
+      this.mediaRecorder.onstop = () => {
+        this.audioBlob = new Blob(this.audioChunks, { type: 'audio/webm' });
+        const objUrl = URL.createObjectURL(this.audioBlob);
+        this.audioUrl = this.sanitizer.bypassSecurityTrustResourceUrl(objUrl);
+        this.isRecording = false;
+
+        // Update form group
+        this.pmForm.get('audioUrl')?.setValue(objUrl);
+        this.pmForm.get('audioBlob')?.setValue(this.audioBlob);
+
+        // Stop all tracks
+        stream.getTracks().forEach(track => track.stop());
+        this.cdr.markForCheck();
+      };
+
+      this.mediaRecorder.start();
+      this.isRecording = true;
+      this.cdr.markForCheck();
+    } catch (err) {
+      console.error('Error accessing microphone', err);
+      this.utilityService.showError('Microphone access denied or unavailable.');
+    }
+  }
+
+  stopRecording(save: boolean = true): void {
+    if (this.mediaRecorder && this.isRecording) {
+      if (!save) {
+        this.audioChunks = [];
+      }
+      this.mediaRecorder.stop();
+    }
+  }
+
+  deleteRecording(): void {
+    this.audioBlob = null;
+    this.audioUrl = null;
+    this.audioChunks = [];
+    this.pmForm.get('audioUrl')?.setValue(null);
+    this.pmForm.get('audioBlob')?.setValue(null);
+    this.cdr.markForCheck();
+  }
+
+  getSafeUrl(url: string): SafeResourceUrl {
+    if (!url) {
+      return this.sanitizer.bypassSecurityTrustResourceUrl('');
+    }
+    if (!this.safeUrlCache.has(url)) {
+      this.safeUrlCache.set(url, this.sanitizer.bypassSecurityTrustResourceUrl(url));
+    }
+    return this.safeUrlCache.get(url)!;
+  }
+
+  getAudioUrl(url: string): SafeResourceUrl | null {
+    return url ? this.getSafeUrl(url) : null;
   }
 }

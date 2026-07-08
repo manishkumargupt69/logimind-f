@@ -3,6 +3,85 @@
   (payloadChange)="onTablePayload($event)" (add)="onAddAction()" (edit)="onEditAction($event)"
   (view)="onViewAction($event)" (delete)="onDeleteAction($event)"
   [approvalHistoryConfig]="approvalHistoryConfig"
+  (selectionChange)="selectedRow = $event"
+  [button1Show]="true"
+  [button1Label]="t('buttons.operationallyClose', 'Operationally Close')"
+  [button1Tooltip]="t('buttons.operationallyClose', 'Operationally Close')"
+  [button1Enable]="isSingleRowSelected"
+  (button1Function)="onOperationallyClose($event)"
 >
 </app-master-list>
 <p-confirmDialog></p-confirmDialog>
+
+<p-dialog [(visible)]="showCloseDialog" [modal]="true" [draggable]="false" [resizable]="false"
+  [style]="{ width: '800px', 'max-width': '95vw' }" [header]="t('dialogs.operationallyCloseJobSheet', 'Operationally Close Job Sheet')"
+  appendTo=".layout-container" (onHide)="onCloseDialogHide()">
+
+  <div class="flex flex-col gap-4" *ngIf="selectedJobSheetForClose">
+    <!-- Summary Info -->
+    <div class="bg-gray-50 p-3 border border-gray-200 rounded-lg text-sm text-gray-700 grid grid-cols-2 gap-4">
+      <div>
+        <span class="font-bold text-gray-800">{{ t('label.jobSheetNo', 'Job Sheet No') }}:</span>
+        <span class="ml-2 font-medium">{{ selectedJobSheetForClose.jobSheetNumber || '—' }}</span>
+      </div>
+      <div>
+        <span class="font-bold text-gray-800">{{ t('label.vehicle', 'Vehicle') }}:</span>
+        <span class="ml-2 font-medium">{{ selectedJobSheetForClose.vehicle?.vehicleNumber || selectedJobSheetForClose.vehicleNumber || '—' }}</span>
+      </div>
+    </div>
+
+    <!-- Materials Table -->
+    <div class="flex flex-col gap-2">
+      <h5 class="font-bold text-sm text-gray-800">{{ t('label.materialRequirements', 'Material Requirements') }}</h5>
+      
+      <div *ngIf="loadingMaterials" class="flex justify-center p-6">
+        <p-progressSpinner styleClass="w-8 h-8" strokeWidth="4"></p-progressSpinner>
+      </div>
+
+      <div *ngIf="!loadingMaterials && materials.length === 0" class="text-center p-6 text-gray-500 bg-gray-50 border border-dashed rounded-lg">
+        <i class="pi pi-info-circle text-2xl mb-2"></i>
+        <div>{{ t('info.noMaterialsRequired', 'No materials required for this job sheet.') }}</div>
+      </div>
+
+      <div *ngIf="!loadingMaterials && materials.length > 0" class="compact-table-container" style="max-height: 350px; overflow-y: auto;">
+        <p-table [value]="materials" styleClass="p-datatable-sm p-datatable-gridlines" responsiveLayout="scroll">
+          <ng-template pTemplate="header">
+            <tr>
+              <th style="width: 3rem" class="text-center">#</th>
+              <th>{{ t('label.material', 'Material') }}</th>
+              <th style="width: 8rem" class="text-center">{{ t('label.uom', 'UOM') }}</th>
+              <th style="width: 8rem" class="text-center">{{ t('label.requiredQty', 'Required Qty') }}</th>
+              <th style="width: 10rem" class="text-center">{{ t('label.consumedQty', 'Consumed Qty') }}</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-mat let-rowIndex="rowIndex">
+            <tr>
+              <td class="text-center text-sm">{{ rowIndex + 1 }}</td>
+              <td>
+                <span class="font-medium text-sm">{{ mat.itemName || mat.itemCode || '—' }}</span>
+              </td>
+              <td class="text-center text-sm">
+                {{ mat.uomName || '—' }}
+              </td>
+              <td class="text-center text-sm">
+                {{ mat.requiredQty ?? 0 }}
+              </td>
+              <td class="text-center">
+                <p-inputNumber [(ngModel)]="mat.consumedQty" [min]="0" styleClass="w-full text-center" inputStyleClass="text-center" class="w-full" placeholder="0"></p-inputNumber>
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end gap-2 mt-4">
+      <button pButton type="button" [label]="t('buttons.cancel', 'Cancel')" icon="pi pi-times"
+        class="p-button-outlined p-button-secondary p-button-sm" (click)="showCloseDialog = false"></button>
+      <button pButton type="button" [label]="t('buttons.closeOperationally', 'Close Operationally')" icon="pi pi-check"
+        class="p-button p-button-primary p-button-sm" [loading]="submittingClose" (click)="submitOperationallyClose()"></button>
+    </div>
+  </ng-template>
+</p-dialog>
