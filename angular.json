@@ -178,7 +178,7 @@
                                     "maximumError": "1mb"
                                 }
                             ],
-                            "outputHashing": "none",
+                            "outputHashing": "all",
                             "optimization": false,
                             "sourceMap": true,
                             "namedChunks": true,
@@ -203,7 +203,7 @@
                                     "maximumError": "1mb"
                                 }
                             ],
-                            "outputHashing": "none",
+                            "outputHashing": "all",
                             "optimization": false,
                             "sourceMap": true,
                             "namedChunks": true,
