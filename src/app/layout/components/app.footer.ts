@@ -1,14 +1,14 @@
 import {Component, inject, OnInit, Signal} from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
 import { ProjectNameService } from '@/shared/services/project-name.service';
 import {LayoutService} from "@/layout/service/layout.service";
-import { ChatbotComponent } from './chatbot/chatbot.component';
 
 
 @Component({
     standalone: true,
     selector: '[app-footer]',
-    imports: [CommonModule, ChatbotComponent],
+    imports: [CommonModule],
     template: ` 
       <span class="app-footer__text font-md text-md text-secondary-color">
         © {{ currentYear }} {{ projectName() }}. All Rights Reserved. &nbsp; &nbsp;&nbsp;  Contact: Mr. Manish Gupta&nbsp;
@@ -24,27 +24,24 @@ import { ChatbotComponent } from './chatbot/chatbot.component';
         <button type="button" class="app-footer__icon-btn" aria-label="Twitter">
           <i class="pi pi-twitter"></i>
         </button>
-        <button type="button" class="app-footer__icon-btn" aria-label="Chat" (click)="toggleChatbot()">
+        <button type="button" class="app-footer__icon-btn" aria-label="Chat" (click)="openChatBot()">
           <i class="pi pi-comments"></i>
         </button>
       </div>
-      
-      <app-chatbot *ngIf="showChatbot" (onClose)="toggleChatbot()"></app-chatbot>
     `
 })
 export class AppFooter implements OnInit {
   layoutService = inject(LayoutService);
+  private readonly router = inject(Router);
   projectNameService = inject(ProjectNameService);
   currentYear: number = new Date().getFullYear();
   projectName: Signal<string> = this.projectNameService.projectName;
-  
-  showChatbot: boolean = false;
 
   ngOnInit() {
     this.currentYear = new Date().getFullYear();
   }
 
-  toggleChatbot() {
-    this.showChatbot = !this.showChatbot;
+  openChatBot(): void {
+    void this.router.navigateByUrl('/ai/chat-bot');
   }
 }
