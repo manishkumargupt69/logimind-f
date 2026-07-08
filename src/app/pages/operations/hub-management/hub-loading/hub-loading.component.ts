@@ -348,6 +348,7 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
       page: 1,
       limit: 1000,
       filters: {
+        startDate: null,
         OR: [
           { source: { contains: branchName } },
           { via: { contains: branchName } }
