@@ -227,7 +227,10 @@ export class JobSheetFormStore {
     this.pmForm = this.fb.group({
       workGroupId: [null, Validators.required],
       workItemId: [null, Validators.required],
-      remarks: ['']
+      remarks: [''],
+      uniqueId: [null],
+      audioUrl: [null],
+      audioBlob: [null]
     });
   }
 

@@ -61,7 +61,8 @@ export class ChatSessionComponent {
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
-      ...extra
+      ...extra,
+      include: { messages: true }
     };
   }
 
