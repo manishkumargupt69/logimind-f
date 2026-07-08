@@ -141,7 +141,16 @@ export class JobSheetFormService {
         type: { select: { codeValue: true } },
         driverComplaints: {
           include: {
-            "attachments": true,
+            "attachments": {
+              "select": {
+                "id": true,
+                "moduleName": true,
+                "documentType": true,
+                "documentNumber": true,
+                "attachmentUrl": true,
+                "signedUrl": true
+              }
+            },
             workGroup: {
               select: {
                 id: true,
@@ -156,6 +165,16 @@ export class JobSheetFormService {
         },
         preventiveMaintenances: {
           include: {
+            "attachments": {
+              "select": {
+                "id": true,
+                "moduleName": true,
+                "documentType": true,
+                "documentNumber": true,
+                "attachmentUrl": true,
+                "signedUrl": true
+              }
+            },
             workGroup: {
               select: {
                 id: true,

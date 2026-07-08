@@ -184,6 +184,7 @@
           <th>{{ t('label.workItem', 'Work Item') }}</th>
           <th style="width: 7rem" class="text-center">{{ t('label.mandatory', 'Mandatory') }}</th>
           <th>{{ t('label.remarks', 'Remarks') }}</th>
+          <th style="width: 14rem" class="text-center">{{ t('label.audio', 'Audio') }}</th>
         </tr>
       </ng-template>
       <ng-template pTemplate="body" let-item>
@@ -196,6 +197,10 @@
             <span *ngIf="!item.mandatory" class="text-gray-400 text-xs">—</span>
           </td>
           <td>{{ item.remarks || '-' }}</td>
+          <td class="text-center">
+            <audio *ngIf="item.audioUrl" [src]="getAudioUrl(item.audioUrl)" controls class="h-8 w-full max-w-[12rem]"></audio>
+            <span *ngIf="!item.audioUrl" class="text-gray-400 text-xs">{{ t('label.noAudio', 'No Audio') }}</span>
+          </td>
         </tr>
       </ng-template>
     </p-table>
