@@ -326,10 +326,13 @@ export class JobSheetFacadeService {
 
   getStep2Payload(formVal: any, initialValue: any): Partial<JobSheetPayload> | null {
     const complaints = formVal.step_complaints?.driverComplaints || [];
-    const formattedComplaints = complaints.map((c: any) => ({
-      ...c,
-      complaintDate: formatToISODate(c.complaintDate)
-    }));
+    const formattedComplaints = complaints.map((c: any) => {
+      const { audioBlob, audioUrl, ...rest } = c;
+      return {
+        ...rest,
+        complaintDate: formatToISODate(c.complaintDate)
+      };
+    });
 
     return {
       ...initialValue,
