@@ -187,7 +187,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "startWork": "Start Work Item",
         "resumeWork": "Resume Work Item",
         "workItemHistory": "Work Item History",
-        "excelUploadErrors": "Upload Errors"
+        "excelUploadErrors": "Upload Errors",
+        "operationallyCloseJobSheet": "Operationally Close Job Sheet"
     },
     "tabs": {
         "access": "Access",
@@ -308,7 +309,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "end": "End",
         "assignMechanic": "Assign Mechanic",
         "newChat": "New Chat",
-        "sendMessage": "Send"
+        "sendMessage": "Send",
+        "operationallyClose": "Operationally Close",
+        "closeOperationally": "Close Operationally"
     },
     "group": {
         "tyres": "Tyres",
@@ -1898,7 +1901,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "mustBeStartedToEnd": "Work item must be in Started status to end it",
         "mustBeStartedOrOnHoldToEnd": "Work item must be in Started or On Hold status to end it",
         "failedToSubmitJobSheet": "Failed to submit Job Sheet",
-        "jobSheetNotFound": "Job Sheet ID not found."
+        "jobSheetNotFound": "Job Sheet ID not found.",
+        "consumedQtyNonNegative": "Consumed quantity must be greater than or equal to 0",
+        "failedToCloseJobSheet": "Failed to close Job Sheet"
     },
     "common": {
         "refresh": "Refresh",
@@ -2019,7 +2024,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "downloadStarted": "Download started successfully.",
         "uploadSuccess": "Excel uploaded and processed successfully.",
         "loadingPreview": "Loading preview...",
-        "noPreviewAvailable": "No preview available."
+        "noPreviewAvailable": "No preview available.",
+        "jobSheetClosedOperationally": "Job Sheet operationally closed successfully."
     },
     "meta": {
         "lang": "en",

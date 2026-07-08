@@ -5,7 +5,7 @@ export const environment = {
   useDummyTrackingData: true,
   baseUrls: {
     // api: 'http://dev.loginetra.com/api/',
-    api: 'http://192.168.1.43:5012/',
+    api: 'http://192.168.1.35:5012/',
     ai: 'http://34.100.253.156:8000/',
   },
   secretKey,
