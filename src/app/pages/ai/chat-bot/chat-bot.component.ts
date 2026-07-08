@@ -3,6 +3,9 @@ import {
   OnInit,
   OnDestroy,
   inject,
+  Input,
+  Output,
+  EventEmitter,
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   ViewChild,
@@ -70,6 +73,11 @@ export interface Conversation {
   styleUrl: './chat-bot.component.scss'
 })
 export class ChatBotComponent implements OnInit, OnDestroy {
+  /** When true the insights panel is hidden and the chat sidebar fills full width.
+   *  Used when embedding this component inside the floating footer widget. */
+  @Input() chatOnly = false;
+  /** Emitted when the user clicks ✕ in chat-only/popup mode. */
+  @Output() closeRequest = new EventEmitter<void>();
   private readonly aiService = inject(AiService);
   private readonly sanitizer = inject(DomSanitizer);
   private readonly translationService = inject(TranslationService);

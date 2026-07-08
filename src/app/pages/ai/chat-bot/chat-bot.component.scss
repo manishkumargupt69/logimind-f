@@ -619,6 +619,7 @@ $sh-md:   0 6px 28px rgba(0,0,0,.10);
   transition: all .14s ease;
   i { font-size: 13px; }
   &:hover { background: $p-soft; color: $p; }
+  &--close:hover { background: rgba(239,68,68,.1); color: #ef4444; }
 }
 
 // ── Chat messages scrollable area ───────────────────────────────
@@ -1186,6 +1187,25 @@ $sh-md:   0 6px 28px rgba(0,0,0,.10);
 @keyframes cb-bar-grow {
   from { width: 0 !important; opacity: 0; }
   to   { opacity: 1; }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// Chat-only mode — used when embedded in the footer popup widget
+// ═══════════════════════════════════════════════════════════════
+.ai-page--chat-only {
+  border-radius: 0;
+  box-shadow: none;
+
+  .ai-insights,
+  .ai-resize-handle,
+  .ai-expand-btn,
+  .ai-mobile-nav { display: none !important; }
+
+  .ai-sidebar {
+    flex: 1 1 0 !important;
+    width: 100% !important;
+    border-left: none !important;
+  }
 }
 
 // ═══════════════════════════════════════════════════════════════
