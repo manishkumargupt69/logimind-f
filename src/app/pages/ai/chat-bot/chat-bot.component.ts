@@ -3,6 +3,9 @@ import {
   OnInit,
   OnDestroy,
   inject,
+  Input,
+  Output,
+  EventEmitter,
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   ViewChild,
@@ -70,6 +73,11 @@ export interface Conversation {
   styleUrl: './chat-bot.component.scss'
 })
 export class ChatBotComponent implements OnInit, OnDestroy {
+  /** When true the insights panel is hidden and the chat sidebar fills full width.
+   *  Used when embedding this component inside the floating footer widget. */
+  @Input() chatOnly = false;
+  /** Emitted when the user clicks ✕ in chat-only/popup mode. */
+  @Output() closeRequest = new EventEmitter<void>();
   private readonly aiService = inject(AiService);
   private readonly sanitizer = inject(DomSanitizer);
   private readonly translationService = inject(TranslationService);
@@ -107,7 +115,7 @@ export class ChatBotComponent implements OnInit, OnDestroy {
     anomaly:   false
   };
   private readonly MIN_SIDEBAR = 350;
-  private readonly MAX_SIDEBAR = 600;
+  private readonly MAX_SIDEBAR = 700;
   private resizeStartX = 0;
   private resizeStartWidth = 0;
   private readonly onMouseMove = (e: MouseEvent) => this.handleResizeMove(e);
@@ -172,6 +180,8 @@ export class ChatBotComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    // Set initial sidebar to ~40% of the available viewport width
+    this.sidebarWidth = Math.max(this.MIN_SIDEBAR, Math.min(this.MAX_SIDEBAR, Math.round(document.documentElement.clientWidth * 0.40)));
     void this.loadConversations();
   }
 
@@ -526,6 +536,7 @@ export class ChatBotComponent implements OnInit, OnDestroy {
     this.cdr.markForCheck();
     setTimeout(() => this.scrollToBottom(), 50);
     this.resetTextareaHeight();
+    setTimeout(() => this.messageTextarea?.nativeElement?.focus(), 0);
 
     const apiMessages = this.activeConversation!.messages
       .filter((m) => !m.isLoading && !m.isStreaming)
@@ -600,6 +611,7 @@ export class ChatBotComponent implements OnInit, OnDestroy {
           if (this.activeConversation) this.saveConversation(this.activeConversation);
           this.cdr.markForCheck();
           setTimeout(() => this.scrollToBottom(), 50);
+          setTimeout(() => this.messageTextarea?.nativeElement?.focus(), 60);
         },
         error: () => {
           const idx = this.activeConversation!.messages.findIndex((m) => m.id === loadingId);
@@ -614,6 +626,7 @@ export class ChatBotComponent implements OnInit, OnDestroy {
           }
           this.isLoading = false;
           this.cdr.markForCheck();
+          setTimeout(() => this.messageTextarea?.nativeElement?.focus(), 60);
         }
       });
   }

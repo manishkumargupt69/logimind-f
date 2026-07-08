@@ -69,9 +69,7 @@ export class AccountLedgerTransactionComponent {
       sortOrder: this.lastPayload.sortOrder || "desc",
       filters: this.lastPayload.filters || {},
       include: {
-        accountHead: { select: { headName: true } },
-        accountGroup: { select: { groupName: true } },
-        accountSubGroup: { select: { subGroupName: true } },
+        account: { select: { accountLedgerName: true } },
         branch: { select: { nameCode: true } },
         company: { select: { nameCode: true } }
       },

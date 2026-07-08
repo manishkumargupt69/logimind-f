@@ -1,4 +1,4 @@
-<div class="ai-page" [class.ai-page--show-insights]="mobileView === 'insights'">
+<div class="ai-page" [class.ai-page--show-insights]="mobileView === 'insights'" [class.ai-page--chat-only]="chatOnly">
 
   <!-- ════════════════════════════════════════════════════════════
        LEFT — APP HEALTH & ALERTS MONITOR
@@ -168,8 +168,8 @@
   ════════════════════════════════════════════════════════════ -->
   <div
     class="ai-sidebar"
-    [class.ai-sidebar--collapsed]="sidebarCollapsed"
-    [style.width.px]="sidebarCollapsed ? 0 : sidebarWidth">
+    [class.ai-sidebar--collapsed]="sidebarCollapsed && !chatOnly"
+    [style.width.px]="chatOnly ? null : (sidebarCollapsed ? 0 : sidebarWidth)">
 
     <!-- Sticky Header + Tabs -->
     <div class="ai-sb-header">
@@ -190,7 +190,9 @@
       </div>
       <div class="ai-sb-actions">
         <button class="ai-icon-btn" (click)="newConversation(); activeTab = 'chat'" pTooltip="New chat" tooltipPosition="bottom"><i class="pi pi-plus"></i></button>
-        <button class="ai-icon-btn" (click)="sidebarCollapsed = true" pTooltip="Collapse" tooltipPosition="bottom"><i class="pi pi-chevron-right"></i></button>
+        <!-- In chatOnly/popup mode show ✕ close; on full page show collapse chevron -->
+        <button *ngIf="chatOnly"  class="ai-icon-btn ai-icon-btn--close" (click)="closeRequest.emit()" pTooltip="Close" tooltipPosition="bottom"><i class="pi pi-times"></i></button>
+        <button *ngIf="!chatOnly" class="ai-icon-btn" (click)="sidebarCollapsed = true" pTooltip="Collapse" tooltipPosition="bottom"><i class="pi pi-chevron-right"></i></button>
       </div>
     </div>
 
@@ -306,7 +308,7 @@
             (input)="onTextareaInput($event)"
             [disabled]="isLoading"
             rows="1"
-            placeholder="Ask anything… (Shift+Enter for new line)">
+            placeholder="Message AI…">
           </textarea>
           <button class="ai-send-btn" [class.ai-send-btn--ready]="userInput.trim() && !isLoading" [disabled]="!userInput.trim() || isLoading" (click)="sendMessage()">
             <i *ngIf="!isLoading" class="pi pi-send"></i>

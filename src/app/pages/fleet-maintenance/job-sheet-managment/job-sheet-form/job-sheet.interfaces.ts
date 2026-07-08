@@ -130,6 +130,9 @@ export interface PreventiveMaintenanceItem {
   overdueKm: number | null;
   overdueDays: number | null;
   remarks: string;
+  uniqueId?: string;
+  audioUrl?: string | null;
+  audioBlob?: Blob | null;
   // Display-only (not sent to API)
   workGroupName?: string;
   workItemName?: string;
