@@ -306,7 +306,7 @@
             (input)="onTextareaInput($event)"
             [disabled]="isLoading"
             rows="1"
-            placeholder="Ask anything… (Shift+Enter for new line)">
+            placeholder="Message AI…">
           </textarea>
           <button class="ai-send-btn" [class.ai-send-btn--ready]="userInput.trim() && !isLoading" [disabled]="!userInput.trim() || isLoading" (click)="sendMessage()">
             <i *ngIf="!isLoading" class="pi pi-send"></i>
