@@ -10,9 +10,9 @@
         [endpoint]="componentEndpoint"
         [payload]="modulePayload"
         [optionLabel]="'moduleName'"
-        [optionValue]="'id'"
+        [optionValue]="'componentName'"
         [labelField]="'moduleName'"
-        [value]="selectedModuleId"
+        [value]="selectedModuleName"
         placeholder="Select Module"
         (valueChange)="onModuleValueChange($event)">
       </app-lazy-dropdown>
@@ -27,10 +27,10 @@
         [endpoint]="componentEndpoint"
         [payload]="subModulePayload"
         [optionLabel]="'componentName'"
-        [optionValue]="'id'"
+        [optionValue]="'componentName'"
         [labelField]="'componentName'"
-        [value]="selectedSubModuleId"
-        [disabled]="!selectedModuleId"
+        [value]="selectedSubModuleName"
+        [disabled]="!selectedModuleName"
         placeholder="Select Sub Module"
         (valueChange)="onSubModuleValueChange($event)">
       </app-lazy-dropdown>
@@ -43,10 +43,10 @@
         [endpoint]="componentEndpoint"
         [payload]="componentPayload"
         [optionLabel]="'componentName'"
-        [optionValue]="'id'"
+        [optionValue]="'componentName'"
         [labelField]="'componentName'"
-        [value]="selectedComponentId"
-        [disabled]="!selectedSubModuleId"
+        [value]="selectedComponentName"
+        [disabled]="!selectedSubModuleName"
         placeholder="Select Component"
         (valueChange)="onComponentValueChange($event)">
       </app-lazy-dropdown>
@@ -59,10 +59,10 @@
         [endpoint]="componentEndpoint"
         [payload]="subComponentPayload"
         [optionLabel]="'componentName'"
-        [optionValue]="'id'"
+        [optionValue]="'componentName'"
         [labelField]="'componentName'"
-        [value]="selectedSubComponentId"
-        [disabled]="!selectedComponentId"
+        [value]="selectedSubComponentName"
+        [disabled]="!selectedComponentName"
         placeholder="Select Sub Component"
         (valueChange)="onSubComponentValueChange($event)">
       </app-lazy-dropdown>

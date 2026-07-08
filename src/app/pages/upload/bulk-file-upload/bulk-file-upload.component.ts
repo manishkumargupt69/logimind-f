@@ -19,10 +19,10 @@ import { UploadService } from '../upload.service';
 })
 export class BulkFileUploadComponent {
 
-  selectedModuleId: string = '';
-  selectedSubModuleId: string = '';
-  selectedComponentId: string = '';
-  selectedSubComponentId: string = '';
+  selectedModuleName: string = '';
+  selectedSubModuleName: string = '';
+  selectedComponentName: string = '';
+  selectedSubComponentName: string = '';
   selectedFile: File | null = null;
   uploadedFiles: UploadedFile[] = [];
   isUploading: boolean = false;
@@ -49,10 +49,9 @@ export class BulkFileUploadComponent {
   get modulePayload(): any {
     return {
       filters: {
-        componentType: { equals: 'Module' },
-        parentId: null
+        componentType: { equals: 'Module' }
       },
-      sortBy: 'moduleName',
+      sortBy: 'componentName',
       sortOrder: 'asc'
     };
   }
@@ -61,7 +60,7 @@ export class BulkFileUploadComponent {
     return {
       filters: {
         componentType: { equals: 'Sub-Module' },
-        parentId: { equals: this.selectedModuleId }
+        moduleName: { equals: this.selectedModuleName }
       },
       sortBy: 'componentName',
       sortOrder: 'asc'
@@ -72,7 +71,7 @@ export class BulkFileUploadComponent {
     return {
       filters: {
         componentType: { equals: 'Component' },
-        parentId: { equals: this.selectedSubModuleId }
+        moduleName: { equals: this.selectedSubModuleName }
       },
       sortBy: 'componentName',
       sortOrder: 'asc'
@@ -83,51 +82,52 @@ export class BulkFileUploadComponent {
     return {
       filters: {
         componentType: { equals: 'Sub-Component' },
-        parentId: { equals: this.selectedComponentId }
+        componentName: { equals: this.selectedComponentName }
       },
       sortBy: 'componentName',
       sortOrder: 'asc'
     };
   }
 
-  onModuleValueChange(moduleId: string | null): void {
-    this.selectedModuleId = moduleId || '';
-    this.selectedSubModuleId = '';
-    this.selectedComponentId = '';
-    this.selectedSubComponentId = '';
+  onModuleValueChange(moduleName: string | null): void {
+    this.selectedModuleName = moduleName || '';
+    this.selectedSubModuleName = '';
+    this.selectedComponentName = '';
+    this.selectedSubComponentName = '';
   }
 
-  onSubModuleValueChange(subModuleId: string | null): void {
-    this.selectedSubModuleId = subModuleId || '';
-    this.selectedComponentId = '';
-    this.selectedSubComponentId = '';
+  onSubModuleValueChange(subModuleName: string | null): void {
+    this.selectedSubModuleName = subModuleName || '';
+    this.selectedComponentName = '';
+    this.selectedSubComponentName = '';
   }
 
-  onComponentValueChange(componentId: string | null): void {
-    this.selectedComponentId = componentId || '';
-    this.selectedSubComponentId = '';
+  onComponentValueChange(componentName: string | null): void {
+    this.selectedComponentName = componentName || '';
+    this.selectedSubComponentName = '';
   }
 
-  onSubComponentValueChange(subComponentId: string | null): void {
-    this.selectedSubComponentId = subComponentId || '';
+  onSubComponentValueChange(subComponentName: string | null): void {
+    this.selectedSubComponentName = subComponentName || '';
   }
 
   buildPayload(): any {
     const payload: any = {
-      moduleId: this.selectedModuleId,
-      subModuleId: this.selectedSubModuleId,
+      moduleName: this.selectedModuleName,
+      subModuleName: this.selectedSubModuleName,
     };
-    if (this.selectedComponentId) {
-      payload.componentId = this.selectedComponentId;
+    if (this.selectedComponentName) {
+      payload.componentName = this.selectedComponentName;
+      console.log('Selected Component Name:', this.selectedComponentName);
     }
-    if (this.selectedSubComponentId) {
-      payload.subComponentId = this.selectedSubComponentId;
+    if (this.selectedSubComponentName) {
+      payload.subComponentName = this.selectedSubComponentName;
     }
     return payload;
   }
 
   isMandatorySelected(): boolean {
-    return !!(this.selectedModuleId && this.selectedSubModuleId);
+    return !!(this.selectedModuleName && this.selectedSubModuleName);
   }
 
   onSampleDownload(): void {

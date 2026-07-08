@@ -45,8 +45,8 @@ type DropdownOption = { label: string; value: string; id?: string };
 
 export interface ExcelRow {
   raw: any;
-  errors: string[];        // basic/required errors � shown immediately
-  serverErrors: string[];  // backend errors � shown only after Validate clicked
+  errors: string[];        // basic/required errors  shown immediately
+  serverErrors: string[];  // backend errors  shown only after Validate clicked
   isValid: boolean;        // false if basic errors exist
   serverValid: boolean;    // set true/false after API validation
   validated: boolean;      // true once this row went through API validation
@@ -62,11 +62,11 @@ interface TransportValidationResult {
   subService?: string; subServiceId?: string | null;
   materialType?: string; materialTypeId?: string | null;
   vehicleType?: string; vehicleTypeId?: string | null;
-  geoType?: string;             // no geoTypeId in response � geoType is used as-is
+  geoType?: string;             // no geoTypeId in response  geoType is used as-is
   fromGeoName?: string; fromGeoNameId?: string | null;
-  fromDeliveryZone?: string;    // auto-resolved by backend � returned as string, no ID
+  fromDeliveryZone?: string;    // auto-resolved by backend  returned as string, no ID
   toGeoName?: string; toGeoNameId?: string | null;
-  toDeliveryZone?: string;      // auto-resolved by backend � returned as string, no ID
+  toDeliveryZone?: string;      // auto-resolved by backend  returned as string, no ID
   transitUom?: string; transitUomId?: string | null;
   chargeType?: string; chargeTypeId?: string | null;
   rateBasis?: string; rateBasisId?: string | null;
@@ -79,9 +79,9 @@ interface NtValidationResult {
   service?: string; serviceId?: string | null;
   subService?: string; subServiceId?: string | null;
   materialType?: string; materialTypeId?: string | null;
-  geoType?: string;             // no geoTypeId in response � geoType is used as-is
+  geoType?: string;             // no geoTypeId in response  geoType is used as-is
   GeoName?: string; GeoNameId?: string | null;
-  deliveryZone?: string;        // auto-resolved by backend � returned as string, no ID
+  deliveryZone?: string;        // auto-resolved by backend  returned as string, no ID
   chargeType?: string; chargeTypeId?: string | null;
   rateBasis?: string; rateBasisId?: string | null;
   incrementBase?: string; incrementBaseId?: string | null;
@@ -320,7 +320,7 @@ export class ContractFormComponent {
   contractVersions: any[] = [];
   vendors: any[] = [];
   termsAndConditionOptions: { label: string; value: string }[] = [];
-  termsAndConditionList: string[] = []; // current list � payload mein jayega
+  termsAndConditionList: string[] = []; // current list  payload mein jayega
   customTermInput: string = '';         // user ka custom input
   contractTypeOptions: { label: string; value: string }[] = [
     { label: 'BUY', value: 'BUY' },
@@ -2582,7 +2582,7 @@ export class ContractFormComponent {
   getExceptionGeoTypeLabel(id: string): string { return this._geoTypeMap().get(String(id)) ?? String(id); }
   getExceptionAreaNameLabel(ids: any): string {
     const values = Array.isArray(ids) ? ids : (ids ? [ids] : []);
-    if (values.length === 0) return '�';
+    if (values.length === 0) return '';
     return values.map(id => {
       const found = this.exceptionAreaNameLabelOptions.find(opt => opt.value === id) || this.areaNameOptions.find(opt => opt.value === id);
       return found ? found.label : id;
@@ -2995,7 +2995,7 @@ export class ContractFormComponent {
     return isNaN(d.getTime()) ? null : d;
   }
 
-  // Returns "YYYY-MM-DD" string for storage in row.mapped � compatible with
+  // Returns "YYYY-MM-DD" string for storage in row.mapped  compatible with
   // input[type=date] binding. Returns null if the value is invalid.
   private parseExcelDateString(val: any): string | null {
     const d = this.parseExcelDate(val);
@@ -3091,12 +3091,12 @@ export class ContractFormComponent {
     const startDate = this.parseExcelDate(row['Start Date']);
     const startDateStr = this.parseExcelDateString(row['Start Date']);
     if (!row['Start Date']?.toString().trim()) errors.push('Start Date is required');
-    else if (!startDate) errors.push(`Start Date "${row['Start Date']}" is invalid � use YYYY-MM-DD`);
+    else if (!startDate) errors.push(`Start Date "${row['Start Date']}" is invalid  use YYYY-MM-DD`);
 
     const endDate = this.parseExcelDate(row['End Date']);
     const endDateStr = this.parseExcelDateString(row['End Date']);
     if (!row['End Date']?.toString().trim()) errors.push('End Date is required');
-    else if (!endDate) errors.push(`End Date "${row['End Date']}" is invalid � use YYYY-MM-DD`);
+    else if (!endDate) errors.push(`End Date "${row['End Date']}" is invalid  use YYYY-MM-DD`);
 
     if (startDate && endDate && startDate > endDate) errors.push('Start Date cannot be greater than End Date');
 
@@ -3153,12 +3153,12 @@ export class ContractFormComponent {
     const startDate = this.parseExcelDate(row['Start Date']);
     const startDateStr = this.parseExcelDateString(row['Start Date']);
     if (!row['Start Date']?.toString().trim()) errors.push('Start Date is required');
-    else if (!startDate) errors.push(`Start Date "${row['Start Date']}" is invalid � use YYYY-MM-DD`);
+    else if (!startDate) errors.push(`Start Date "${row['Start Date']}" is invalid  use YYYY-MM-DD`);
 
     const endDate = this.parseExcelDate(row['End Date']);
     const endDateStr = this.parseExcelDateString(row['End Date']);
     if (!row['End Date']?.toString().trim()) errors.push('End Date is required');
-    else if (!endDate) errors.push(`End Date "${row['End Date']}" is invalid � use YYYY-MM-DD`);
+    else if (!endDate) errors.push(`End Date "${row['End Date']}" is invalid  use YYYY-MM-DD`);
 
     if (startDate && endDate && startDate > endDate) errors.push('Start Date cannot be greater than End Date');
 
@@ -3199,9 +3199,9 @@ export class ContractFormComponent {
 
   private transportDuplicateKey(row: any): string {
     return [
-      row.serviceId, row.subServiceId, row.geoType,
-      row.fromGeoName, row.fromDeliveryZone,
-      row.toGeoName, row.toDeliveryZone,
+      row.serviceId, row.subServiceId, row.vehicleTypeId,
+      row.geoType,
+      row.fromGeoName, row.toGeoName,
       this.normDateKey(row.startDate),
       this.normDateKey(row.endDate)
     ].join('||');
@@ -3210,7 +3210,7 @@ export class ContractFormComponent {
   private ntDuplicateKey(row: any): string {
     return [
       row.serviceId, row.subServiceId,
-      row.geoType, row.GeoName, row.deliveryZone,
+      row.geoType, row.GeoName,
       this.normDateKey(row.startDate),
       this.normDateKey(row.endDate)
     ].join('||');
@@ -3258,7 +3258,7 @@ export class ContractFormComponent {
       else errs.push(`Charge Type "${row.mapped.chargeType}" not found`);
     }
 
-    // Geo Type ? plain string (e.g. "City") � table stores string
+    // Geo Type ? plain string (e.g. "City")  table stores string
     row.mapped.geoType = result.geoType || row.mapped.geoType;
 
     // From Geo Name ? keep original string from Excel (table optionValue is the name string)
@@ -3311,7 +3311,7 @@ export class ContractFormComponent {
           const notFound = nullIndices.map(i => inputNames[i] || `item ${i + 1}`).join(', ');
           errs.push(`Including Charge Type(s) not found: ${notFound}`);
         }
-        // Store valid IDs � submitted as includingChargeType (array of IDs) to match table
+        // Store valid IDs  submitted as includingChargeType (array of IDs) to match table
         row.mapped.includingChargeTypeIds = (result.includingChargeTypeIds || []).filter((id): id is string => !!id);
 
         const responseLabels = this.getIncludingChargeTypeResponseLabels(result.includingChargeType);
@@ -3327,11 +3327,11 @@ export class ContractFormComponent {
       row.serverErrors = errs;
       row.serverValid = false;
       row.selected = false;
-      row.editing = true;  // keep inputs editable � still has errors
+      row.editing = true;  // keep inputs editable  still has errors
     } else {
       row.serverErrors = [];
       row.serverValid = true;
-      row.editing = false; // all resolved � switch to readonly display
+      row.editing = false; // all resolved  switch to readonly display
       row.selected = true;
     }
   }
@@ -3373,7 +3373,7 @@ export class ContractFormComponent {
       else errs.push(`Charge Type "${row.mapped.chargeType}" not found`);
     }
 
-    // Geo Type ? plain string (e.g. "City") � table stores string
+    // Geo Type ? plain string (e.g. "City")  table stores string
     row.mapped.geoType = result.geoType || row.mapped.geoType;
 
     // Geo Name ? keep original string from Excel (table optionValue is the name string, stored as GeoName)
@@ -3426,11 +3426,11 @@ export class ContractFormComponent {
       row.serverErrors = errs;
       row.serverValid = false;
       row.selected = false;
-      row.editing = true;  // keep inputs editable � still has errors
+      row.editing = true;  // keep inputs editable  still has errors
     } else {
       row.serverErrors = [];
       row.serverValid = true;
-      row.editing = false; // all resolved � switch to readonly display
+      row.editing = false; // all resolved  switch to readonly display
       row.selected = true;
     }
   }
@@ -3473,7 +3473,7 @@ export class ContractFormComponent {
           const results: TransportValidationResult[] =
             res?.data ?? selectedRows.map((_: any, i: number) => ({ _rowIndex: i }));
 
-          // Apply API results first � this resolves all IDs into row.mapped
+          // Apply API results first  this resolves all IDs into row.mapped
           results.forEach(result => {
             const row = selectedRows[result._rowIndex];
             if (!row) return;
@@ -3483,7 +3483,7 @@ export class ContractFormComponent {
             this.applyTransportValidationResult(row, result);
           });
 
-          // Now IDs are resolved � run dedup on rows that passed API validation
+          // Now IDs are resolved  run dedup on rows that passed API validation
           const apiValidRows = selectedRows.filter(r => r.serverValid);
 
           // Dedup within upload (against other api-valid rows)
@@ -3491,7 +3491,7 @@ export class ContractFormComponent {
           apiValidRows.forEach(r => {
             const key = this.transportDuplicateKey(r.mapped);
             if (seenKeys.has(key)) {
-              r.serverErrors.push('Duplicate row � same combination already exists in this upload');
+              r.serverErrors.push('Duplicate row  same combination already exists in this upload');
               r.serverValid = false; r.editing = true; r.selected = false;
             } else {
               seenKeys.add(key);
@@ -3504,7 +3504,7 @@ export class ContractFormComponent {
           );
           apiValidRows.filter(r => r.serverValid).forEach(r => {
             if (existingKeys.has(this.transportDuplicateKey(r.mapped))) {
-              r.serverErrors.push('Duplicate row � this combination already exists in the rate chart table');
+              r.serverErrors.push('Duplicate row  this combination already exists in the rate chart table');
               r.serverValid = false; r.editing = true; r.selected = false;
             }
           });
@@ -3550,7 +3550,7 @@ export class ContractFormComponent {
         freightRate: [r.mapped.freightRate],
         baseValue: [r.mapped.baseValue],
         incrementRate: [r.mapped.incrementRate],
-        // Dates � p-datepicker needs Date objects, convert from "YYYY-MM-DD" string
+        // Dates  p-datepicker needs Date objects, convert from "YYYY-MM-DD" string
         startDate: [this.convertToDate(r.mapped.startDate)],
         endDate: [this.convertToDate(r.mapped.endDate)],
         // Multi-select: array of IDs
@@ -3597,7 +3597,7 @@ export class ContractFormComponent {
           const results: NtValidationResult[] =
             res?.data ?? selectedRows.map((_: any, i: number) => ({ _rowIndex: i }));
 
-          // Apply API results first � this resolves all IDs into row.mapped
+          // Apply API results first  this resolves all IDs into row.mapped
           results.forEach(result => {
             const row = selectedRows[result._rowIndex];
             if (!row) return;
@@ -3606,7 +3606,7 @@ export class ContractFormComponent {
             this.applyNtValidationResult(row, result);
           });
 
-          // Now IDs are resolved � run dedup on rows that passed API validation
+          // Now IDs are resolved  run dedup on rows that passed API validation
           const apiValidRows = selectedRows.filter(r => r.serverValid);
 
           // Dedup within upload
@@ -3614,7 +3614,7 @@ export class ContractFormComponent {
           apiValidRows.forEach(r => {
             const key = this.ntDuplicateKey(r.mapped);
             if (seenKeys.has(key)) {
-              r.serverErrors.push('Duplicate row � same combination already exists in this upload');
+              r.serverErrors.push('Duplicate row  same combination already exists in this upload');
               r.serverValid = false; r.editing = true; r.selected = false;
             } else {
               seenKeys.add(key);
@@ -3627,7 +3627,7 @@ export class ContractFormComponent {
           );
           apiValidRows.filter(r => r.serverValid).forEach(r => {
             if (existingKeys.has(this.ntDuplicateKey(r.mapped))) {
-              r.serverErrors.push('Duplicate row � this combination already exists in the NT rate chart table');
+              r.serverErrors.push('Duplicate row  this combination already exists in the NT rate chart table');
               r.serverValid = false; r.editing = true; r.selected = false;
             }
           });
@@ -3667,7 +3667,7 @@ export class ContractFormComponent {
         freightRate: [r.mapped.freightRate],
         baseValue: [r.mapped.baseValue],
         incrementRate: [r.mapped.incrementRate],
-        // Dates � p-datepicker needs Date objects, convert from "YYYY-MM-DD" string
+        // Dates  p-datepicker needs Date objects, convert from "YYYY-MM-DD" string
         startDate: [this.convertToDate(r.mapped.startDate)],
         endDate: [this.convertToDate(r.mapped.endDate)],
         // Multi-select: array of IDs
@@ -3719,7 +3719,7 @@ export class ContractFormComponent {
     if (m.incrementRate !== null && m.incrementRate !== undefined && m.incrementRate !== '' && isNaN(Number(m.incrementRate))) errs.push('Increment Rate must be a non-negative number');
     row.errors = errs;
     row.isValid = errs.length === 0;
-    // Keep row in editing mode � do NOT clear serverErrors or flip editing off.
+    // Keep row in editing mode  do NOT clear serverErrors or flip editing off.
     // Inputs stay visible until a successful validate response clears editing.
     row.editing = true;
     row.serverValid = false;
@@ -3742,7 +3742,7 @@ export class ContractFormComponent {
     if (m.incrementRate !== null && m.incrementRate !== undefined && m.incrementRate !== '' && isNaN(Number(m.incrementRate))) errs.push('Increment Rate must be a non-negative number');
     row.errors = errs;
     row.isValid = errs.length === 0;
-    // Keep row in editing mode � do NOT clear serverErrors or flip editing off.
+    // Keep row in editing mode  do NOT clear serverErrors or flip editing off.
     // Inputs stay visible until a successful validate response clears editing.
     row.editing = true;
     row.serverValid = false;
@@ -3799,12 +3799,12 @@ export class ContractFormComponent {
             const otherRows = this.transportExcelRows.filter((_, i) => i !== index);
             const isDupUpload = otherRows.some(r => this.transportDuplicateKey(r.mapped) === this.transportDuplicateKey(row.mapped));
             if (isDupUpload) {
-              row.serverErrors.push('Duplicate row � same combination already exists in this upload');
+              row.serverErrors.push('Duplicate row  same combination already exists in this upload');
               row.serverValid = false; row.editing = true; row.selected = false;
             } else {
               const isDupTable = this.rateCharts.controls.some(c => this.transportDuplicateKey(c.value) === this.transportDuplicateKey(row.mapped));
               if (isDupTable) {
-                row.serverErrors.push('Duplicate row � this combination already exists in the rate chart table');
+                row.serverErrors.push('Duplicate row  this combination already exists in the rate chart table');
                 row.serverValid = false; row.editing = true; row.selected = false;
               }
             }
@@ -3864,12 +3864,12 @@ export class ContractFormComponent {
             const otherRows = this.ntExcelRows.filter((_, i) => i !== index);
             const isDupUpload = otherRows.some(r => this.ntDuplicateKey(r.mapped) === this.ntDuplicateKey(row.mapped));
             if (isDupUpload) {
-              row.serverErrors.push('Duplicate row � same combination already exists in this upload');
+              row.serverErrors.push('Duplicate row  same combination already exists in this upload');
               row.serverValid = false; row.editing = true; row.selected = false;
             } else {
               const isDupTable = this.ntRateCharts.controls.some(c => this.ntDuplicateKey(c.value) === this.ntDuplicateKey(row.mapped));
               if (isDupTable) {
-                row.serverErrors.push('Duplicate row � this combination already exists in the NT rate chart table');
+                row.serverErrors.push('Duplicate row  this combination already exists in the NT rate chart table');
                 row.serverValid = false; row.editing = true; row.selected = false;
               }
             }
