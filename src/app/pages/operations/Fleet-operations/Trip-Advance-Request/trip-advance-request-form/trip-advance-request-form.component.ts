@@ -15,7 +15,7 @@ import { FleetOperationsService } from '../../fleet-operations.service';
 import { TripAdvanceRequestService } from '../trip-advance-request.service';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { TranslationService } from '@/core/i18n/translation.service';
-import { FileUploadComponent, FileUploadConfig } from '@/shared/components/file-upload';
+import { FileUploadComponent, FileUploadConfig, DropdownOptionsConfig } from '@/shared/components/file-upload';
 import { environment } from 'src/environment/environment';
 import { QUICK_CODE_ENDPOINTS } from '@/apiEndPoint';
 
@@ -72,6 +72,7 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
     viewMode: 'both',
     groupByDocumentType: true
   };
+
 
   documentTypeOptionsConfig: any = {
     apiUrl: environment.baseUrls.api + QUICK_CODE_ENDPOINTS.GET_ALL,
@@ -160,10 +161,10 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
   loadDetail(id: string): void {
     const payload = {
       include: {
+        attachments: true,
         vehicle: { select: { vehicleNumber: true, id: true } },
         advanceType: { include: { advanceType: true, subAdvTypes: true } },
         advancePurpose: true,
-        attachments: true,
         hsdSource: true,
         fuelVendor: true,
         trip: {
