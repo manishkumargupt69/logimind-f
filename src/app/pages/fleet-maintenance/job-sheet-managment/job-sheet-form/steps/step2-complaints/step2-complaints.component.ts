@@ -11,7 +11,7 @@ import type { DropdownOption } from '../../job-sheet.interfaces';
 import { UtilityService } from '@/layout/service/utility.service';
 import { environment } from 'src/environment/environment';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
-
+import { DomSanitizer, SafeUrl, SafeResourceUrl } from '@angular/platform-browser';
 @Component({
   selector: 'app-step2-complaints',
   standalone: true,
@@ -26,6 +26,9 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges {
   private cdr = inject(ChangeDetectorRef);
   private utilityService = inject(UtilityService);
   private fb = inject(FormBuilder);
+  private sanitizer = inject(DomSanitizer);
+
+  private safeUrlCache = new Map<string, SafeResourceUrl>();
 
   @Input({ required: true }) formArray!: FormArray;
   @Input() workGroupOptions: DropdownOption[] = [];
@@ -38,6 +41,14 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges {
   editingComplaintIndex: number | null = null;
   selectedWorkGroupData: any = null;
   selectedWorkItemData: any = null;
+
+  // Audio Recording State
+  mediaRecorder: MediaRecorder | null = null;
+  audioChunks: Blob[] = [];
+  isRecording = false;
+  audioBlob: Blob | null = null;
+  audioUrl: SafeUrl | null = null;
+  isUploadingAudio = false;
 
   // Endpoints
   workGroupEndpoint = environment.baseUrls.api + 'itemWorkSubGroup/search-itemWorkSubGroup';
@@ -137,8 +148,19 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges {
       workItemName: [workItemName],
       moveToWorkList: [moveToWorkList],
       complaint: [complaint?.complaint || '', Validators.required],
-      actionRemarks: [complaint?.actionRemarks || '']
+      actionRemarks: [complaint?.actionRemarks || ''],
+      uniqueId: [complaint?.uniqueId || null],
+      audioUrl: [complaint?.audioUrl || null],
+      audioBlob: [complaint?.audioBlob || null]
     });
+
+    if (complaint?.audioUrl) {
+      this.audioUrl = this.getSafeUrl(complaint.audioUrl);
+    } else {
+      this.audioUrl = null;
+    }
+    this.audioBlob = null;
+    this.isRecording = false;
 
     this.complaintForm.get('moveToWorkList')?.valueChanges.subscribe((checked: boolean) => {
       const wgCtrl = this.complaintForm.get('workGroupId');
@@ -163,6 +185,8 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges {
     this.initComplaintForm();
     this.editingComplaintIndex = null;
     this.showFormPanel = true;
+    this.stopRecording(false);
+    this.deleteRecording();
     this.cdr.markForCheck();
   }
 
@@ -182,6 +206,8 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges {
   closeFormPanel(): void {
     this.showFormPanel = false;
     this.editingComplaintIndex = null;
+    this.stopRecording(false);
+    this.deleteRecording();
     this.cdr.markForCheck();
   }
 
@@ -194,52 +220,74 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges {
     const val = this.complaintForm.getRawValue();
     const moveToWorkList = val.moveToWorkList ?? false;
 
-    if (this.editingComplaintIndex !== null) {
-      const row = this.formArray.at(this.editingComplaintIndex);
-      if (row) {
-        const wgCtrl = row.get('workGroupId');
-        const wiCtrl = row.get('workItemId');
+    const processSave = (finalUniqueId: string, finalAudioUrl: string | null, finalBlob: Blob | null) => {
+      if (this.editingComplaintIndex !== null) {
+        const row = this.formArray.at(this.editingComplaintIndex);
+        if (row) {
+          const wgCtrl = row.get('workGroupId');
+          const wiCtrl = row.get('workItemId');
 
-        if (moveToWorkList) {
-          wgCtrl?.setValidators([Validators.required]);
-          wiCtrl?.setValidators([Validators.required]);
-        } else {
-          wgCtrl?.clearValidators();
-          wiCtrl?.clearValidators();
+          if (moveToWorkList) {
+            wgCtrl?.setValidators([Validators.required]);
+            wiCtrl?.setValidators([Validators.required]);
+          } else {
+            wgCtrl?.clearValidators();
+            wiCtrl?.clearValidators();
+          }
+
+          wgCtrl?.updateValueAndValidity({ emitEvent: false });
+          wiCtrl?.updateValueAndValidity({ emitEvent: false });
+
+          row.patchValue({
+            ...val,
+            uniqueId: finalUniqueId,
+            audioUrl: finalAudioUrl || val.audioUrl,
+            audioBlob: finalBlob || val.audioBlob
+          });
         }
-
-        wgCtrl?.updateValueAndValidity({ emitEvent: false });
-        wiCtrl?.updateValueAndValidity({ emitEvent: false });
-
-        row.patchValue(val);
+        this.showFormPanel = false;
+        this.editingComplaintIndex = null;
+      } else {
+        const newIndex = this.formArray.length;
+        const group = this.fb.group({
+          id: [val.id || null],
+          lineNo: [newIndex + 1],
+          complaintDate: [val.complaintDate, Validators.required],
+          workGroupId: [val.workGroupId, moveToWorkList ? Validators.required : null],
+          workGroupName: [val.workGroupName || ''],
+          workItemId: [val.workItemId, moveToWorkList ? Validators.required : null],
+          workItemName: [val.workItemName || ''],
+          moveToWorkList: [moveToWorkList],
+          complaint: [val.complaint, Validators.required],
+          actionRemarks: [val.actionRemarks || ''],
+          uniqueId: [finalUniqueId],
+          audioUrl: [finalAudioUrl],
+          audioBlob: [finalBlob]
+        });
+        this.formArray.push(group);
+        
+        // Reset the form for the next complaint entry
+        this.initComplaintForm();
       }
-      this.showFormPanel = false;
-      this.editingComplaintIndex = null;
-    } else {
-      const newIndex = this.formArray.length;
-      const group = this.fb.group({
-        id: [val.id || null],
-        lineNo: [newIndex + 1],
-        complaintDate: [val.complaintDate, Validators.required],
-        workGroupId: [val.workGroupId, moveToWorkList ? Validators.required : null],
-        workGroupName: [val.workGroupName || ''],
-        workItemId: [val.workItemId, moveToWorkList ? Validators.required : null],
-        workItemName: [val.workItemName || ''],
-        moveToWorkList: [moveToWorkList],
-        complaint: [val.complaint, Validators.required],
-        actionRemarks: [val.actionRemarks || '']
-      });
-      this.formArray.push(group);
-      
-      // Reset the form for the next complaint entry
-      this.initComplaintForm();
+
+      this.deleteRecording();
+      this.isUploadingAudio = false;
+      this.formArray.markAsDirty();
+      this.formArray.markAsTouched();
+      this.formArray.updateValueAndValidity();
+      this.cdr.markForCheck();
+    };
+
+    let uniqueId = val.uniqueId;
+    if (!uniqueId) {
+      uniqueId = Date.now().toString(36) + Math.random().toString(36).substring(2);
     }
 
-    this.formArray.markAsDirty();
-    this.formArray.markAsTouched();
-    this.formArray.updateValueAndValidity();
-
-    this.cdr.markForCheck();
+    if (this.audioBlob) {
+      processSave(uniqueId, this.audioUrl ? (this.audioUrl as any).changingThisBreaksApplicationSecurity || this.audioUrl : null, this.audioBlob);
+    } else {
+      processSave(uniqueId, val.audioUrl, val.audioBlob);
+    }
   }
 
   onLocalWorkGroupChange(option: any): void {
@@ -298,6 +346,73 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges {
     if (workItemName) return workItemName;
     if (!workItemId) return '—';
     return workItemId;
+  }
+
+  // --- Audio Recording Logic ---
+  async startRecording(): Promise<void> {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      this.mediaRecorder = new MediaRecorder(stream);
+      this.audioChunks = [];
+
+      this.mediaRecorder.ondataavailable = (event) => {
+        if (event.data.size > 0) {
+          this.audioChunks.push(event.data);
+        }
+      };
+
+      this.mediaRecorder.onstop = () => {
+        this.audioBlob = new Blob(this.audioChunks, { type: 'audio/webm' });
+        const objUrl = URL.createObjectURL(this.audioBlob);
+        this.audioUrl = this.sanitizer.bypassSecurityTrustResourceUrl(objUrl);
+        this.isRecording = false;
+        
+        // Stop all tracks
+        stream.getTracks().forEach(track => track.stop());
+        this.cdr.markForCheck();
+      };
+
+      this.mediaRecorder.start();
+      this.isRecording = true;
+      this.cdr.markForCheck();
+    } catch (err) {
+      console.error('Error accessing microphone', err);
+      this.utilityService.showError('Microphone access denied or unavailable.');
+    }
+  }
+
+  stopRecording(save: boolean = true): void {
+    if (this.mediaRecorder && this.isRecording) {
+      if (!save) {
+        // If we don't want to save, just clear chunks so onstop creates empty blob
+        this.audioChunks = [];
+      }
+      this.mediaRecorder.stop();
+    }
+  }
+
+  deleteRecording(): void {
+    this.audioBlob = null;
+    this.audioUrl = null;
+    this.audioChunks = [];
+    if (this.complaintForm) {
+      this.complaintForm.get('audioUrl')?.setValue(null);
+    }
+    this.cdr.markForCheck();
+  }
+
+  getSafeUrl(url: string): SafeResourceUrl {
+    if (!url) {
+      return this.sanitizer.bypassSecurityTrustResourceUrl('');
+    }
+    if (!this.safeUrlCache.has(url)) {
+      this.safeUrlCache.set(url, this.sanitizer.bypassSecurityTrustResourceUrl(url));
+    }
+    return this.safeUrlCache.get(url)!;
+  }
+
+  getAudioUrl(url: string): SafeResourceUrl | null {
+    return url ? this.getSafeUrl(url) : null;
   }
 }
 

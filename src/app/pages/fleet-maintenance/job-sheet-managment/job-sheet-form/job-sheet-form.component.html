@@ -89,7 +89,13 @@
             </app-step6-material>
           </div>
 
-          <div *ngIf="currentStep === 6" class="step-panel">
+          <div *ngIf="currentStep === 6" class="step-panel" formGroupName="step_document">
+            <app-step7-document-attachment [formGroup]="$any(jobSheetForm.get('step_document'))" 
+              [isReadOnly]="isReadOnly" [existingFiles]="existingFiles">
+            </app-step7-document-attachment>
+          </div>
+
+          <div *ngIf="currentStep === 7" class="step-panel">
             <app-step8-review [formGroup]="jobSheetForm" [isReadOnly]="isReadOnly" [ormList]="ormList"
               [vehicleInfo]="store.vehicleInfo" [driverInfo]="store.driverInfo" [lastKm]="store.lastKm"
               [initialValue]="store.initialValue()" [locationOptions]="locationOptions"
@@ -122,7 +128,7 @@
 
         <button pButton *ngIf="!isReadOnly && currentStep === totalSteps" type="button"
           [label]="t('buttons.submit', 'Submit')" 
-          [disabled]="store.initialValue()?.submit === true || store.initialValue()?.submit === 'true'" 
+          [disabled]="store.initialValue()?.status?.codeValue === 'Submitted' || store.initialValue()?.status?.codeValue === 'Approved'" 
           icon="pi pi-check"
           [class]="!store.isFormValidUpToCurrentStep() ? 'p-button p-button-warning' : 'p-button p-button-success'"
           (click)="onSubmit(true)"></button>
