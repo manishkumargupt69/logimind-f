@@ -32,7 +32,7 @@ export const AI_ROUTES: Routes = [
                 loadComponent: () => import('./log-execution/log-execution.component').then((m) => m.LogExecutionComponent)
             },
             {
-                path: 'chat-session',
+                path: 'chatbot-session',
                 data: { breadcrumb: 'Chat Session' },
                 loadComponent: () => import('./chat-session/chat-session.component').then((m) => m.ChatSessionComponent)
             }
