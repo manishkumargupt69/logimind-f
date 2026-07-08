@@ -689,9 +689,9 @@ $sh-md:   0 6px 28px rgba(0,0,0,.10);
 }
 
 .ai-input-box {
-  display: flex; align-items: flex-end; gap: 8px;
+  display: flex; align-items: center; gap: 8px;
   background: $ground; border: 1.5px solid $surf-b; border-radius: $r;
-  padding: 7px 8px 7px 12px;
+  padding: 6px 8px 6px 12px;
   transition: border-color .18s ease, box-shadow .18s ease;
   &:focus-within { border-color: $p; box-shadow: 0 0 0 3px $p-glow; background: $surf; }
   &.ai-input-box--editing { border-color: $p; box-shadow: 0 0 0 3px $p-glow; }
@@ -701,6 +701,8 @@ $sh-md:   0 6px 28px rgba(0,0,0,.10);
   flex: 1; border: none; outline: none; background: transparent;
   resize: none; font-size: 13.5px; color: $txt; line-height: 1.55;
   max-height: 140px; overflow-y: auto; font-family: inherit;
+  padding: 0; margin: 0; // ensures placeholder aligns with button centre
+  align-self: center;
   &::placeholder { color: rgba($txt-m,.6); }
   &:disabled { opacity: .5; cursor: not-allowed; }
   &::-webkit-scrollbar { width: 3px; }
