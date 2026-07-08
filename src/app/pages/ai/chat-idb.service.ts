@@ -4,6 +4,7 @@ import { IndexedDbStoreService, CHAT_CONVERSATIONS_STORE } from '@/core/i18n/ind
 /** Raw serialised shape stored in IndexedDB (dates as ISO strings). */
 export interface ConversationRecord {
   id: string;
+  chatId?: string | null;
   title: string;
   messages: MessageRecord[];
   createdAt: string;
@@ -46,6 +47,15 @@ export class ChatIdbService {
       await this.db.deleteRecord(CHAT_CONVERSATIONS_STORE, id);
     } catch {
       // Silently ignore delete failures
+    }
+  }
+
+  /** Clears all conversation records (called on logout). */
+  async clearAll(): Promise<void> {
+    try {
+      await this.db.clearStore(CHAT_CONVERSATIONS_STORE);
+    } catch {
+      // Silently ignore clear failures
     }
   }
 }
