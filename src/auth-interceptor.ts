@@ -8,6 +8,14 @@ import { AuthService } from '@/pages/auth/auth.service';
 import { AuthSyncService } from '@/core/auth/auth-sync.service';
 import { LoaderService } from './app/shared/loader/loader.service';
 
+/** Custom header names used to control interceptor behaviour per-request. */
+export const INTERCEPTOR_HEADERS = Object.freeze({
+  /** Skip the entire interceptor (auth, loader, error handling). */
+  SKIP: 'X-Skip-Interceptor',
+  /** Suppress only the global loader — auth headers and error handling still apply. */
+  NO_LOADER: 'X-No-Loader',
+} as const);
+
 /** Route prefixes that are fully public and must never receive auth headers. */
 const PUBLIC_ROUTE_PREFIXES = ['/public-form'];
 
@@ -125,6 +133,9 @@ export class AuthInterceptor implements HttpInterceptor {
       return next.handle(cleanReq);
     }
 
+    // Suppress loader when the request carries X-No-Loader
+    const suppressLoader = req.headers.has(INTERCEPTOR_HEADERS.NO_LOADER);
+
     const loginInfo = JSON.parse(localStorage?.getItem('loginInfo')!!);
     const token = loginInfo?.token;
     const company = localStorage?.getItem('selectCompanyId') || '';
@@ -158,7 +169,7 @@ export class AuthInterceptor implements HttpInterceptor {
       setHeaders: headers
     });
 
-    this.loader?.show();
+    if (!suppressLoader) this.loader?.show();
     return next.handle(clonedRequest).pipe(
       tap((event) => {
         if (event instanceof HttpResponse) {
@@ -179,7 +190,7 @@ export class AuthInterceptor implements HttpInterceptor {
         return throwError(() => error);
       }),
       finalize(() => {
-        this.loader?.hide();
+        if (!suppressLoader) this.loader?.hide();
       })
     );
   }

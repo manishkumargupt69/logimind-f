@@ -9,6 +9,7 @@ import { Subject } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { ProcurementService } from '../procurement.service';
 import { PO_ENDPOINTS } from '@/apiEndPoint';
+import { ApprovalHistoryConfig } from '@/shared/services/approval-history.service';
 
 @Component({
   selector: 'app-po',
@@ -33,6 +34,11 @@ export class PoComponent {
     endPoint: PO_ENDPOINTS.GET_DETAIL,
     print: true
   }
+  readonly approvalHistoryConfig: ApprovalHistoryConfig = {
+    endpoint: `${PO_ENDPOINTS.GET_DETAIL}/:id`,
+    payload: { select: { approvals: true } },
+    idResolver: (row: any) => row?.id,
+  };
   rowData: any[] = [];
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 25, search: '', sortBy: '', sortOrder: '' };

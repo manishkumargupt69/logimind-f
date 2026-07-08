@@ -25,11 +25,12 @@ interface TableSettingRecord {
 }
 
 const DB_NAME = 'tms_db';
-const DB_VERSION = 3;
+const DB_VERSION = 4;
 const LANGUAGE_STORE = 'languages';
 const MENU_STORE = 'language_menus';
 const META_STORE = 'meta';
 const TABLE_SETTINGS_STORE = 'table_settings';
+export const CHAT_CONVERSATIONS_STORE = 'chat_conversations';
 const ACTIVE_LANG_KEY = 'activeLanguage';
 
 @Injectable({
@@ -270,6 +271,10 @@ export class IndexedDbStoreService {
 
           if (!db.objectStoreNames.contains(TABLE_SETTINGS_STORE)) {
             db.createObjectStore(TABLE_SETTINGS_STORE, { keyPath: 'key' });
+          }
+
+          if (!db.objectStoreNames.contains(CHAT_CONVERSATIONS_STORE)) {
+            db.createObjectStore(CHAT_CONVERSATIONS_STORE, { keyPath: 'id' });
           }
         };
 

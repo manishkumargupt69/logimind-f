@@ -17,6 +17,8 @@ import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.comp
 import { TranslationService } from '@/core/i18n/translation.service';
 import { FileUploadComponent, FileUploadConfig, DropdownOptionsConfig } from '@/shared/components/file-upload';
 import { environment } from 'src/environment/environment';
+import { environment } from 'src/environment/environment';
+import { QUICK_CODE_ENDPOINTS } from '@/apiEndPoint';
 
 const RETURN_ROUTE = '/operations/fleet-operations/trip-advance-request';
 
@@ -74,6 +76,17 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
 
   documentTypeOptionsConfig: DropdownOptionsConfig = {
     apiUrl: environment.baseUrls.api + 'quick/search-generalCode',
+    payload: {
+      filters: { codeType: 'DocumentType' },
+      sortBy: 'codeValue',
+      sortOrder: 'asc'
+    },
+    labelField: 'codeValue',
+    valueField: 'id'
+  };
+
+  documentTypeOptionsConfig: any = {
+    apiUrl: environment.baseUrls.api + QUICK_CODE_ENDPOINTS.GET_ALL,
     payload: {
       filters: { codeType: 'DocumentType' },
       sortBy: 'codeValue',
@@ -163,6 +176,7 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
         vehicle: { select: { vehicleNumber: true, id: true } },
         advanceType: { include: { advanceType: true, subAdvTypes: true } },
         advancePurpose: true,
+        attachments: true,
         hsdSource: true,
         fuelVendor: true,
         trip: {

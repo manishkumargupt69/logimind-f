@@ -49,7 +49,7 @@
         </div>
 
         <!-- Remarks -->
-        <div class="flex flex-col gap-1 p-fluid col-span-12 md:col-span-4 lg:col-span-4">
+        <div class="flex flex-col gap-1 p-fluid col-span-12 md:col-span-4 lg:col-span-3">
           <label for="dialogRemarks" class="font-semibold text-xs text-gray-700">
             {{ t('label.remarks', 'Remarks') }}
           </label>
@@ -57,8 +57,33 @@
             [placeholder]="t('placeholder.enterRemarks', 'Enter remarks')" class="w-full" />
         </div>
 
+        <!-- Audio Recording -->
+        <div class="flex flex-col gap-1 p-fluid col-span-12 md:col-span-4 lg:col-span-3">
+          <label class="font-semibold text-xs text-gray-700">
+            {{ t('label.audioRecording', 'Audio Recording') }}
+          </label>
+          <div class="flex items-center gap-2 h-9">
+            <button *ngIf="!isRecording && !audioUrl" pButton type="button" icon="pi pi-microphone"
+              class="p-button-rounded p-button-outlined p-button-primary p-button-sm"
+              [label]="t('buttons.startRecording', 'Record')" (click)="startRecording()"></button>
+            <button *ngIf="isRecording" pButton type="button" icon="pi pi-stop-circle"
+              class="p-button-rounded p-button-danger p-button-sm"
+              [label]="t('buttons.stopRecording', 'Stop')" (click)="stopRecording()"></button>
+            
+            <audio *ngIf="audioUrl" [src]="audioUrl" controls class="h-8 w-36"></audio>
+            
+            <button *ngIf="audioUrl" pButton type="button" icon="pi pi-trash"
+              class="p-button-rounded p-button-text p-button-danger p-button-sm"
+              [pTooltip]="t('buttons.deleteRecording', 'Delete Recording')" (click)="deleteRecording()"></button>
+
+            <span *ngIf="isRecording" class="text-red-500 text-xs font-semibold animate-pulse flex items-center gap-1">
+              <i class="pi pi-circle-fill" style="font-size: 0.5rem"></i> Rec...
+            </span>
+          </div>
+        </div>
+
         <!-- Buttons -->
-        <div class="flex justify-end gap-1.5 col-span-12 md:col-span-4 lg:col-span-2 mb-0.5">
+        <div class="flex justify-end gap-1.5 col-span-12 mt-2">
           <button pButton type="button" [label]="t('buttons.cancel', 'Cancel')"
             class="p-button-outlined p-button-secondary p-button-sm w-full md:w-auto" (click)="closePmDialog.emit()"></button>
           <button pButton type="button"
@@ -73,198 +98,15 @@
 
   <!-- PM Table -->
   @if(!pmLoading){
-  <!-- Filter bar (same design as master-list global search) -->
-  <div class="pm-table-filter-bar">
-    <div class="pm-search-wrap">
-      <input pInputText type="text"
-        [ngModel]="filterGlobal()" (ngModelChange)="filterGlobal.set($event)"
-        [placeholder]="t('placeholder.search', 'Search...')"
-        class="pm-search-input" />
-      <i class="pi pi-search pm-search-icon"></i>
-    </div>
-    <button pButton type="button" icon="pi pi-filter-slash"
-      class="p-button-text p-button-sm pm-filter-clear-btn"
-      [disabled]="!filterGlobal()"
-      [pTooltip]="t('buttons.clearFilter', 'Clear filter')"
-      tooltipPosition="left"
-      (click)="filterGlobal.set('')"
-      [attr.aria-label]="t('buttons.clearFilter', 'Clear filter')">
-    </button>
-  </div>
   <div class="compact-table-container">
-    <p-table [value]="filteredPmControls" styleClass="p-datatable-sm p-datatable-gridlines" responsiveLayout="scroll">
-      <ng-template pTemplate="header">
-        <tr>
-          <th style="min-width: 3rem" class="text-center">#</th>
-          <th style="min-width: 14rem" pSortableColumn="ctrl.value.workGroupName">
-            <div class="flex items-center justify-between">
-              <span class="whitespace-nowrap">{{ t('label.workGroup', 'Work Group') }}</span>
-              <div class="flex items-center gap-1 scale-[0.8] origin-right">
-                <p-sortIcon field="ctrl.value.workGroupName"></p-sortIcon>
-                <p-columnFilter type="text" field="ctrl.value.workGroupName" display="menu" [showAddButton]="false" [showOperator]="false" matchMode="contains"></p-columnFilter>
-              </div>
-            </div>
-          </th>
-          <th style="min-width: 14rem" pSortableColumn="ctrl.value.workItemName">
-            <div class="flex items-center justify-between">
-              <span class="whitespace-nowrap">{{ t('label.workItem', 'Work Item') }}</span>
-              <div class="flex items-center gap-1 scale-[0.8] origin-right">
-                <p-sortIcon field="ctrl.value.workItemName"></p-sortIcon>
-                <p-columnFilter type="text" field="ctrl.value.workItemName" display="menu" [showAddButton]="false" [showOperator]="false" matchMode="contains"></p-columnFilter>
-              </div>
-            </div>
-          </th>
-          <th style="min-width: 9rem" class="text-center" pSortableColumn="ctrl.value.overdueKm">
-            <div class="flex items-center justify-between">
-              <span class="whitespace-nowrap">{{ t('label.overdueKm', 'Overdue KM') }}</span>
-              <div class="flex items-center gap-1 scale-[0.8] origin-right">
-                <p-sortIcon field="ctrl.value.overdueKm"></p-sortIcon>
-                <p-columnFilter type="numeric" field="ctrl.value.overdueKm" display="menu" [showAddButton]="false" [showOperator]="false"></p-columnFilter>
-              </div>
-            </div>
-          </th>
-          <th style="min-width: 9rem" class="text-center" pSortableColumn="ctrl.value.overdueDays">
-            <div class="flex items-center justify-between">
-              <span class="whitespace-nowrap">{{ t('label.overdueDays', 'Overdue Days') }}</span>
-              <div class="flex items-center gap-1 scale-[0.8] origin-right">
-                <p-sortIcon field="ctrl.value.overdueDays"></p-sortIcon>
-                <p-columnFilter type="numeric" field="ctrl.value.overdueDays" display="menu" [showAddButton]="false" [showOperator]="false"></p-columnFilter>
-              </div>
-            </div>
-          </th>
-          <th style="min-width: 6rem" class="text-center">
-            <span class="whitespace-nowrap">{{ t('label.mandatory', 'Mandatory') }}</span>
-          </th>
-          <th style="min-width: 12rem" class="text-center">
-            <span class="whitespace-nowrap">{{ t('label.mechanics', 'Mechanics') }}</span>
-          </th>
-          <th style="min-width: 12rem" class="text-center">
-            <span class="whitespace-nowrap">{{ t('label.materials', 'Materials') }}</span>
-          </th>
-          <th style="min-width: 14rem" pSortableColumn="ctrl.value.remarks">
-            <div class="flex items-center justify-between">
-              <span class="whitespace-nowrap">{{ t('label.remarks', 'Remarks') }}</span>
-              <div class="flex items-center gap-1 scale-[0.8] origin-right">
-                <p-sortIcon field="ctrl.value.remarks"></p-sortIcon>
-                <p-columnFilter type="text" field="ctrl.value.remarks" display="menu" [showAddButton]="false" [showOperator]="false" matchMode="contains"></p-columnFilter>
-              </div>
-            </div>
-          </th>
-          <th *ngIf="!isReadOnly" style="min-width: 6rem" class="text-center">
-            <span class="whitespace-nowrap">{{ t('label.action', 'Action') }}</span>
-          </th>
-        </tr>
-      </ng-template>
-
-      <ng-template pTemplate="body" let-item>
-        <tr [formGroup]="$any(item.ctrl)"
-          [class.pm-row-additional]="item.ctrl.get('additional')?.value">
-          <td class="text-center text-sm">{{ item.originalIndex + 1 }}</td>
-
-          <td class="p-fluid">
-            <div class="truncate max-w-[150px]" [pTooltip]="item.ctrl.get('workGroupName')?.value || ''" tooltipPosition="top">
-              <span class="text-sm font-medium">
-                {{ item.ctrl.get('workGroupName')?.value || '—' }}
-              </span>
-            </div>
-          </td>
-
-          <td class="p-fluid">
-            <div class="truncate max-w-[150px]" [pTooltip]="item.ctrl.get('workItemName')?.value || ''" tooltipPosition="top">
-              <span class="text-sm">
-                {{ item.ctrl.get('workItemName')?.value || '—' }}
-              </span>
-            </div>
-          </td>
-
-          <td class="text-center text-sm" [class.text-red-600]="item.ctrl.get('overdueKm')?.value > 0"
-            [class.font-bold]="item.ctrl.get('overdueKm')?.value > 0">
-            {{ item.ctrl.get('overdueKm')?.value > 0 ? (item.ctrl.get('overdueKm')?.value | number) : '—' }}
-          </td>
-
-          <td class="text-center text-sm" [class.text-red-600]="item.ctrl.get('overdueDays')?.value > 0"
-            [class.font-bold]="item.ctrl.get('overdueDays')?.value > 0">
-            {{ item.ctrl.get('overdueDays')?.value > 0 ? item.ctrl.get('overdueDays')?.value : '—' }}
-          </td>
-
-          <td class="text-center">
-            <p-tag *ngIf="item.ctrl.get('mandatory')?.value" severity="danger" [value]="t('label.mandatory', 'Mandatory')"
-              styleClass="text-xs"></p-tag>
-            <span *ngIf="!item.ctrl.get('mandatory')?.value" class="text-gray-400 text-xs">—</span>
-          </td>
-
-          <!-- Mechanics: count badge + Assign/Manage button -->
-          <td class="text-center">
-            <div class="flex flex-col items-center gap-1">
-              <!-- Count pill (only when at least one is assigned) -->
-              <span *ngIf="getMechanicsForWorkItem(item.ctrl.get('workItemId')?.value).length > 0"
-                class="inline-flex items-center gap-1 text-xs bg-blue-100 text-blue-700 font-semibold rounded-full px-2 py-0.5">
-                <i class="pi pi-users" style="font-size: 0.65rem"></i>
-                {{ getMechanicsForWorkItem(item.ctrl.get('workItemId')?.value).length }}
-              </span>
-              <button pButton type="button"
-                [icon]="isReadOnly ? 'pi pi-eye' : (getMechanicsForWorkItem(item.ctrl.get('workItemId')?.value).length > 0 ? 'pi pi-pencil' : 'pi pi-user-plus')"
-                [label]="isReadOnly ? t('buttons.view', 'View') : (getMechanicsForWorkItem(item.ctrl.get('workItemId')?.value).length > 0 ? t('buttons.manage', 'Manage') : t('buttons.assign', 'Assign'))"
-                class="p-button p-button-sm"
-                [ngClass]="getMechanicsForWorkItem(item.ctrl.get('workItemId')?.value).length > 0 ? 'p-button-primary' : 'p-button-outlined p-button-secondary'"
-                (click)="openManageMechanics(item.originalIndex, item.ctrl.get('workGroupId')?.value, item.ctrl.get('workGroupName')?.value)">
-              </button>
-            </div>
-          </td>
-
-          <!-- Materials: count badge + Assign/Manage button -->
-          <td class="text-center">
-            <div class="flex flex-col items-center gap-1">
-              <!-- Count pill (only when at least one is assigned) -->
-              <span *ngIf="getMaterialsForWorkItem(item.ctrl.get('workItemId')?.value).length > 0"
-                class="inline-flex items-center gap-1 text-xs bg-green-100 text-green-700 font-semibold rounded-full px-2 py-0.5">
-                <i class="pi pi-box" style="font-size: 0.65rem"></i>
-                {{ getMaterialsForWorkItem(item.ctrl.get('workItemId')?.value).length }}
-              </span>
-              <button pButton type="button"
-                [icon]="isReadOnly ? 'pi pi-eye' : (getMaterialsForWorkItem(item.ctrl.get('workItemId')?.value).length > 0 ? 'pi pi-pencil' : 'pi pi-box')"
-                [label]="isReadOnly ? t('buttons.view', 'View') : (getMaterialsForWorkItem(item.ctrl.get('workItemId')?.value).length > 0 ? t('buttons.manage', 'Manage') : t('buttons.assign', 'Assign'))"
-                class="p-button p-button-sm"
-                [ngClass]="getMaterialsForWorkItem(item.ctrl.get('workItemId')?.value).length > 0 ? 'p-button-success' : 'p-button-outlined p-button-secondary'"
-                (click)="openManageMaterial.emit({ rowIndex: item.originalIndex, workItemId: item.ctrl.get('workItemId')?.value, workItemName: item.ctrl.get('workItemName')?.value })">
-              </button>
-            </div>
-          </td>
-
-          <td class="p-fluid">
-            <div class="truncate max-w-[150px]" [pTooltip]="item.ctrl.get('remarks')?.value || ''" tooltipPosition="top">
-              <span class="text-sm">
-                {{ item.ctrl.get('remarks')?.value || '—' }}
-              </span>
-            </div>
-          </td>
-
-          <td *ngIf="!isReadOnly" class="text-center">
-            <div class="flex justify-center gap-1">
-              <button *ngIf="item.ctrl.get('additional')?.value" pButton type="button" icon="pi pi-pencil"
-                class="p-button-rounded p-button-text p-button-sm" (click)="openEditPmDialog.emit(item.originalIndex)"
-                [disabled]="isReadOnly"></button>
-              <button pButton type="button" icon="pi pi-trash"
-                class="p-button-rounded p-button-danger p-button-text p-button-sm" (click)="removePmItem.emit(item.originalIndex)"
-                [disabled]="isReadOnly || item.ctrl.get('mandatory')?.value"></button>
-            </div>
-          </td>
-        </tr>
-      </ng-template>
-
-      <ng-template pTemplate="emptymessage">
-        <tr>
-          <td [attr.colspan]="isReadOnly ? 9 : 10" class="text-center p-6">
-            <div class="flex flex-col items-center gap-2">
-              <i class="pi pi-shield text-3xl text-gray-300"></i>
-              <span class="text-gray-500 text-sm">{{ t('label.noPreventiveSchedule', 'No preventive
-                maintenance items. Click Add Manually or go back and ensure a vehicle with a configured
-                schedule is selected.') }}</span>
-            </div>
-          </td>
-        </tr>
-      </ng-template>
-    </p-table>
+    <app-sortable-filter-table
+      [data]="pmTableData()"
+      [columns]="pmTableColumns"
+      [cellTemplates]="pmCellTemplates"
+      [actionTemplate]="!isReadOnly ? pmActions : null"
+      [actionHeader]="t('label.action', 'Action')"
+      [emptyMessage]="t('label.noPreventiveSchedule', 'No preventive maintenance items.')">
+    </app-sortable-filter-table>
   </div>
   }
 
@@ -352,221 +194,73 @@
     </ng-template>
   </p-dialog>
 
-</div>
-
-<!-- Manage Materials Dialog Modal -->
-<p-dialog [(visible)]="showManageMaterialDialog" [modal]="true" [draggable]="false" [resizable]="false"
-  [style]="{ width: '700px', 'max-width': '95vw' }"
-  [header]="t('label.manageMaterialsFor', 'Manage Materials') + (activeMaterialWorkItemName ? ' — ' + activeMaterialWorkItemName : '')"
-  appendTo=".layout-container"
-  (visibleChange)="manageMaterialDialogVisibleChange.emit($event)">
-
-  <div class="flex flex-col gap-4">
-
-    <!-- Add Material Form Panel (only when not read-only) -->
-    <div *ngIf="!isReadOnly">
-      <!-- Toggle button to show the add form -->
-      <div *ngIf="!showMaterialFormPanel" class="flex justify-end">
-        <button pButton type="button" icon="pi pi-plus"
-          [label]="t('buttons.addMaterial', 'Add Material')"
-          class="p-button p-button-primary p-button-sm"
-          [disabled]="!storeIdHasValue"
-          [pTooltip]="!storeIdHasValue ? t('info.selectStoreFirst', 'Select a store in step 1 first') : ''"
-          (click)="openAddMaterialForWorkItem.emit()">
-        </button>
-      </div>
-
-      <!-- Inline Add / Edit Form -->
-      <div *ngIf="showMaterialFormPanel" class="bg-gray-50 border border-gray-200 rounded-lg p-3">
-        <h5 class="font-bold text-sm mb-3 text-gray-800">
-          {{ editingMaterialIndex !== null ? t('buttons.editMaterial', 'Edit Material') : t('buttons.addMaterial', 'Add Material') }}
-        </h5>
-        <div [formGroup]="materialForm">
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
-
-            <!-- Item Group -->
-            <div class="flex flex-col gap-1 p-fluid">
-              <label class="font-semibold text-xs text-gray-700">
-                {{ t('label.itemGroup', 'Item Group') }} <span class="text-red-500">*</span>
-              </label>
-              <app-lazy-dropdown formControlName="itemGroupId"
-                [endpoint]="itemGroupEndpoint" [payload]="itemGroupPayload"
-                [responseTransform]="itemGroupResponseTransform"
-                [placeholder]="t('placeholder.selectItemGroup', 'Select Group')"
-                [appendToBody]="true" [labelField]="'nameCode'"
-                [selectedOptionData]="selectedItemGroupData"
-                (optionSelect)="onLocalItemGroupChange($event)"></app-lazy-dropdown>
-              <div class="text-red-500 text-xs mt-0.5"
-                *ngIf="materialForm.get('itemGroupId')?.invalid && materialForm.get('itemGroupId')?.touched">
-                {{ t('errorMessages.itemGroupRequired', 'Item Group is required') }}
-              </div>
-            </div>
-
-            <!-- Item Sub Group -->
-            <div class="flex flex-col gap-1 p-fluid">
-              <label class="font-semibold text-xs text-gray-700">
-                {{ t('label.itemSubGroup', 'Item Sub Group') }} <span class="text-red-500">*</span>
-              </label>
-              <app-lazy-dropdown formControlName="itemSubGroupId"
-                [endpoint]="itemSubGroupEndpoint" [payload]="itemSubGroupPayload"
-                [responseTransform]="itemSubGroupResponseTransform"
-                [placeholder]="t('placeholder.selectItemSubGroup', 'Select Sub Group')"
-                [appendToBody]="true" [labelField]="'nameCode'"
-                [selectedOptionData]="selectedItemSubGroupData"
-                (optionSelect)="onLocalItemSubGroupChange($event)"></app-lazy-dropdown>
-              <div class="text-red-500 text-xs mt-0.5"
-                *ngIf="materialForm.get('itemSubGroupId')?.invalid && materialForm.get('itemSubGroupId')?.touched">
-                {{ t('errorMessages.itemSubGroupRequired', 'Item Sub Group is required') }}
-              </div>
-            </div>
-
-            <!-- Item Code -->
-            <div class="flex flex-col gap-1 p-fluid">
-              <label class="font-semibold text-xs text-gray-700">
-                {{ t('label.itemCode', 'Item') }} <span class="text-red-500">*</span>
-              </label>
-              <app-lazy-dropdown formControlName="itemCode"
-                [endpoint]="itemEndpoint" [payload]="itemPayload"
-                [responseTransform]="itemResponseTransform"
-                [placeholder]="t('placeholder.selectItemCode', 'Select Item')"
-                [appendToBody]="true" [labelField]="'nameCode'"
-                [selectedOptionData]="selectedItemData"
-                (optionSelect)="onLocalItemChange($event)"></app-lazy-dropdown>
-              <div class="text-red-500 text-xs mt-0.5"
-                *ngIf="materialForm.get('itemCode')?.invalid && materialForm.get('itemCode')?.touched">
-                {{ t('errorMessages.itemCodeRequired', 'Item Code is required') }}
-              </div>
-            </div>
-
-            <!-- Make (read-only) -->
-            <div class="flex flex-col gap-1 p-fluid">
-              <label class="font-semibold text-xs text-gray-700">{{ t('label.make', 'Make') }}</label>
-              <input pInputText formControlName="make" [readonly]="true" class="w-full bg-gray-100 cursor-not-allowed" />
-            </div>
-
-            <!-- Model (read-only) -->
-            <div class="flex flex-col gap-1 p-fluid">
-              <label class="font-semibold text-xs text-gray-700">{{ t('label.model', 'Model') }}</label>
-              <input pInputText formControlName="model" [readonly]="true" class="w-full bg-gray-100 cursor-not-allowed" />
-            </div>
-
-            <!-- Available Qty (read-only) -->
-            <div class="flex flex-col gap-1 p-fluid">
-              <label class="font-semibold text-xs text-gray-700">{{ t('label.availableQty', 'Available Qty') }}</label>
-              <input pInputText type="number" formControlName="availableQty" [readonly]="true" class="w-full bg-gray-100 cursor-not-allowed" />
-            </div>
-
-            <!-- Required Qty -->
-            <div class="flex flex-col gap-1 p-fluid">
-              <label class="font-semibold text-xs text-gray-700">
-                {{ t('label.requiredQty', 'Required Qty') }} <span class="text-red-500">*</span>
-              </label>
-              <input pInputText type="number" formControlName="requiredQty" class="w-full" />
-              <div class="text-red-500 text-xs mt-0.5"
-                *ngIf="materialForm.get('requiredQty')?.invalid && materialForm.get('requiredQty')?.touched">
-                {{ t('errorMessages.requiredQtyRequired', 'Required Qty is required') }}
-              </div>
-            </div>
-
-            <!-- UoM (read-only) -->
-            <div class="flex flex-col gap-1 p-fluid">
-              <label class="font-semibold text-xs text-gray-700">{{ t('label.uom', 'UoM') }}</label>
-              <input pInputText formControlName="uomName" [readonly]="true" class="w-full bg-gray-100 cursor-not-allowed" />
-            </div>
-
-            <!-- Remarks -->
-            <div class="flex flex-col gap-1 p-fluid">
-              <label class="font-semibold text-xs text-gray-700">{{ t('label.remarks', 'Remarks') }}</label>
-              <input pInputText formControlName="remarks" class="w-full" />
-            </div>
-
-          </div>
-
-          <!-- Form action buttons -->
-          <div class="flex justify-end gap-2 mt-3">
-            <button pButton type="button" [label]="t('buttons.cancel', 'Cancel')"
-              class="p-button-outlined p-button-secondary p-button-sm"
-              (click)="closeMaterialForWorkItem.emit()">
-            </button>
-            <button pButton type="button"
-              [label]="editingMaterialIndex !== null ? t('buttons.update', 'Update') : t('buttons.add', 'Add')"
-              [disabled]="materialForm.invalid"
-              class="p-button p-button-primary p-button-sm"
-              (click)="saveMaterialForWorkItem.emit()">
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Assigned Materials Table (scrollable so it never overflows the dialog) -->
-    <div class="compact-table-container" style="max-height: 280px; overflow-y: auto;">
-      <p-table [value]="getMaterialsForWorkItem(activeMaterialWorkItemId || '')"
-        styleClass="p-datatable-sm p-datatable-gridlines" responsiveLayout="scroll">
-        <ng-template pTemplate="header">
-          <tr>
-            <th style="width: 3rem" class="text-center">#</th>
-            <th>{{ t('label.itemGroup', 'Item Group') }}</th>
-            <th>{{ t('label.itemSubGroup', 'Item Sub Group') }}</th>
-            <th>{{ t('label.itemCode', 'Item') }}</th>
-            <th style="width: 7rem" class="text-center">{{ t('label.availableQty', 'Available Qty') }}</th>
-            <th style="width: 7rem" class="text-center">{{ t('label.requiredQty', 'Required Qty') }}</th>
-            <th>{{ t('label.remarks', 'Remarks') }}</th>
-            <th style="width: 4rem" class="text-center" *ngIf="!isReadOnly">{{ t('label.action', 'Action') }}</th>
-          </tr>
-        </ng-template>
-        <ng-template pTemplate="body" let-item let-rowIndex="rowIndex">
-          <tr>
-            <td class="text-center text-sm">{{ rowIndex + 1 }}</td>
-            <td>
-              <div class="truncate max-w-[150px]" [pTooltip]="item.value.itemGroupName || ''" tooltipPosition="top">
-                <span class="text-sm">{{ item.value.itemGroupName || '—' }}</span>
-              </div>
-            </td>
-            <td>
-              <div class="truncate max-w-[150px]" [pTooltip]="item.value.itemSubGroupName || ''" tooltipPosition="top">
-                <span class="text-sm">{{ item.value.itemSubGroupName || '—' }}</span>
-              </div>
-            </td>
-            <td>
-              <div class="truncate max-w-[180px]" [pTooltip]="(item.value.itemName || item.value.itemCode) || ''" tooltipPosition="top">
-                <span class="font-semibold text-sm">{{ item.value.itemName || item.value.itemCode || '—' }}</span>
-              </div>
-            </td>
-            <td class="text-center text-sm">{{ item.value.availableQty ?? '—' }}</td>
-            <td class="text-center font-bold text-sm">{{ item.value.requiredQty }}</td>
-            <td>
-              <div class="truncate max-w-[150px]" [pTooltip]="item.value.remarks || ''" tooltipPosition="top">
-                <span class="text-sm">{{ item.value.remarks || '—' }}</span>
-              </div>
-            </td>
-            <td class="text-center" *ngIf="!isReadOnly">
-              <button pButton type="button" icon="pi pi-trash"
-                class="p-button-rounded p-button-danger p-button-text p-button-sm"
-                (click)="removeMaterialForWorkItem.emit(item.index)">
-              </button>
-            </td>
-          </tr>
-        </ng-template>
-        <ng-template pTemplate="emptymessage">
-          <tr>
-            <td [attr.colspan]="isReadOnly ? 7 : 8" class="text-center p-6 text-gray-500 text-sm">
-              <div class="flex flex-col items-center gap-1">
-                <i class="pi pi-box text-2xl text-gray-300"></i>
-                <span>{{ t('label.noMaterialsAssigned', 'No materials assigned to this work item yet.') }}</span>
-              </div>
-            </td>
-          </tr>
-        </ng-template>
-      </p-table>
-    </div>
-
-  </div>
-
-  <ng-template pTemplate="footer">
-    <button pButton type="button" [label]="t('buttons.close', 'Close')" icon="pi pi-times"
-      class="p-button-outlined p-button-secondary p-button-sm"
-      (click)="manageMaterialDialogVisibleChange.emit(false)">
-    </button>
+  <!-- Custom Column Cell Templates (Placed outside @if blocks so ViewChild captures them immediately) -->
+  <ng-template #lineNoCol let-row let-origIdx="origIdx">
+    <span class="text-sm">{{ origIdx + 1 }}</span>
   </ng-template>
-</p-dialog>
+
+  <ng-template #overdueKmCol let-row>
+    <span class="text-sm" [class.text-red-600]="row.get('overdueKm')?.value > 0"
+      [class.font-bold]="row.get('overdueKm')?.value > 0">
+      {{ row.get('overdueKm')?.value > 0 ? (row.get('overdueKm')?.value | number) : '—' }}
+    </span>
+  </ng-template>
+
+  <ng-template #overdueDaysCol let-row>
+    <span class="text-sm" [class.text-red-600]="row.get('overdueDays')?.value > 0"
+      [class.font-bold]="row.get('overdueDays')?.value > 0">
+      {{ row.get('overdueDays')?.value > 0 ? row.get('overdueDays')?.value : '—' }}
+    </span>
+  </ng-template>
+
+  <ng-template #mandatoryCol let-row>
+    <span class="text-sm">
+      {{ row.get('mandatory')?.value ? t('label.yes', 'Yes') : t('label.no', 'No') }}
+    </span>
+  </ng-template>
+
+  <ng-template #mechanicsCol let-row let-origIdx="origIdx">
+    <div class="flex flex-col items-center gap-1">
+      <!-- Count pill (only when at least one is assigned) -->
+      <span *ngIf="getMechanicsForWorkItem(row.get('workItemId')?.value).length > 0"
+        class="inline-flex items-center gap-1 text-xs bg-blue-100 text-blue-700 font-semibold rounded-full px-2 py-0.5">
+        <i class="pi pi-users" style="font-size: 0.65rem"></i>
+        {{ getMechanicsForWorkItem(row.get('workItemId')?.value).length }}
+      </span>
+      <button pButton type="button"
+        [icon]="isReadOnly ? 'pi pi-eye' : (getMechanicsForWorkItem(row.get('workItemId')?.value).length > 0 ? 'pi pi-pencil' : 'pi pi-user-plus')"
+        [label]="isReadOnly ? t('buttons.view', 'View') : (getMechanicsForWorkItem(row.get('workItemId')?.value).length > 0 ? t('buttons.manage', 'Manage') : t('buttons.assign', 'Assign'))"
+        class="p-button p-button-sm"
+        [ngClass]="getMechanicsForWorkItem(row.get('workItemId')?.value).length > 0 ? 'p-button-primary' : 'p-button-outlined p-button-secondary'"
+        (click)="openManageMechanics(origIdx, row.get('workGroupId')?.value, row.get('workGroupName')?.value)">
+      </button>
+    </div>
+  </ng-template>
+
+  <ng-template #remarksCol let-row>
+    <div class="truncate max-w-[150px]" [pTooltip]="row.get('remarks')?.value || ''" tooltipPosition="top">
+      <span class="text-sm">
+        {{ row.get('remarks')?.value || '—' }}
+      </span>
+    </div>
+  </ng-template>
+
+  <ng-template #audioCol let-row>
+    <div class="flex justify-center items-center">
+      <audio *ngIf="row.get('audioUrl')?.value" [src]="getAudioUrl(row.get('audioUrl')?.value)" controls class="h-8 w-full max-w-[12rem]"></audio>
+      <span *ngIf="!row.get('audioUrl')?.value" class="text-gray-400 text-xs">{{ t('label.noAudio', 'No Audio') }}</span>
+    </div>
+  </ng-template>
+
+  <ng-template #pmActions let-row let-origIdx="origIdx">
+    <div class="flex justify-center gap-1">
+      <button pButton type="button" icon="pi pi-pencil"
+        class="p-button-rounded p-button-text p-button-sm" (click)="openEditPmDialog.emit(origIdx)"
+        [disabled]="isReadOnly"></button>
+      <button pButton type="button" icon="pi pi-trash"
+        class="p-button-rounded p-button-danger p-button-text p-button-sm" (click)="removePmItem.emit(origIdx)"
+        [disabled]="isReadOnly || row.get('mandatory')?.value"></button>
+    </div>
+  </ng-template>
+
+</div>

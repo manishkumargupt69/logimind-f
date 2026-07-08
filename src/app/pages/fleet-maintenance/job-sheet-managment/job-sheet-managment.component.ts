@@ -9,11 +9,16 @@ import type { ColDef } from 'ag-grid-community';
 import { JobSheetFormService } from './job-sheet-form.service';
 import { forkJoin } from 'rxjs';
 import { JOB_SHEET_MANAGMENT_ENDPOINTS } from '@/apiEndPoint';
+import { ApprovalHistoryConfig } from '@/shared/services/approval-history.service';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { primeNgModules } from '@/importPrimeNg';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 @Component({
   selector: 'app-job-sheet-managment',
   standalone: true,
-  imports: [MasterListComponent, ConfirmDialogModule],
+  imports: [MasterListComponent, ConfirmDialogModule, CommonModule, FormsModule, primeNgModules],
   providers: [ConfirmationService, MessageService],
   templateUrl: './job-sheet-managment.component.html',
   styleUrl: './job-sheet-managment.component.scss'
@@ -24,12 +29,30 @@ export class JobSheetManagmentComponent implements OnInit {
   private jobSheetService = inject(JobSheetFormService);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
+  private translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
+
   printConfig = {
     endPoint: JOB_SHEET_MANAGMENT_ENDPOINTS.GET_DETAIL,
     print: true
   }
 
   readonly tableKey = 'JOB-SHEET';
+
+  readonly approvalHistoryConfig: ApprovalHistoryConfig = {
+    endpoint: `${JOB_SHEET_MANAGMENT_ENDPOINTS.GET_DETAIL}/:id`,
+    payload: { select: { approvals: true } },
+    idResolver: (row: any) => row?.id,
+  };
+
+  selectedRow: any = null;
+
+  // Operationally Close Modal State
+  showCloseDialog = false;
+  selectedJobSheetForClose: any = null;
+  materials: any[] = [];
+  loadingMaterials = false;
+  submittingClose = false;
 
   rowData: any[] = [];
   totalItems = 0;
@@ -127,5 +150,94 @@ export class JobSheetManagmentComponent implements OnInit {
         });
       }
     });
+  }
+
+  get isSingleRowSelected(): boolean {
+    if (!this.selectedRow) return false;
+    if (Array.isArray(this.selectedRow)) return this.selectedRow.length === 1;
+    return true;
+  }
+
+  onOperationallyClose(item: any): void {
+    const selected = Array.isArray(item) ? item[0] : item;
+    if (!selected || !selected.id) return;
+
+    this.selectedJobSheetForClose = selected;
+    this.showCloseDialog = true;
+    this.loadingMaterials = true;
+    this.materials = [];
+
+    this.jobSheetService.getJobSheetDetail(selected.id).subscribe({
+      next: (res: any) => {
+        this.loadingMaterials = false;
+        const detail = res?.data?.data || res?.data || res || {};
+        const materialsList = detail.materialRequirements || detail.materials || [];
+        this.materials = materialsList.map((m: any) => {
+          let resolvedUomName = m.uomName || '';
+          if (!resolvedUomName && m.uom) {
+            resolvedUomName = typeof m.uom === 'object'
+              ? (m.uom.codeValue || m.uom.id || '')
+              : String(m.uom);
+          }
+          if (!resolvedUomName && m.item?.uom) {
+            resolvedUomName = typeof m.item.uom === 'object'
+              ? (m.item.uom.codeValue || m.item.uom.id || '')
+              : String(m.item.uom);
+          }
+
+          const itemNameVal = m.itemName || m.item?.nameCode || m.item?.itemName || '';
+          const itemCodeVal = m.itemCode || m.item?.itemCode || m.itemId || null;
+
+          return {
+            id: m.id,
+            itemName: itemNameVal,
+            itemCode: itemCodeVal,
+            uomName: resolvedUomName,
+            requiredQty: m.requiredQty ?? 0,
+            consumedQty: m.consumedQty ?? m.issuedQty ?? m.requiredQty ?? 0
+          };
+        });
+      },
+      error: () => {
+        this.loadingMaterials = false;
+        this.utilityService.showError(this.t('errorMessages.failedToLoadDetails', 'Failed to load details'));
+      }
+    });
+  }
+
+  submitOperationallyClose(): void {
+    const invalidMat = this.materials.find(m => m.consumedQty === null || m.consumedQty === undefined || m.consumedQty < 0);
+    if (invalidMat) {
+      this.utilityService.showError(this.t('errorMessages.consumedQtyNonNegative', 'Consumed quantity must be greater than or equal to 0'));
+      return;
+    }
+
+    const payload = {
+      materials: this.materials.map(m => ({
+        materialRequestId: m.id,
+        consumedQty: m.consumedQty
+      }))
+    };
+
+    const id = this.selectedJobSheetForClose.id;
+    this.submittingClose = true;
+
+    this.jobSheetService.closeJobSheet(id, payload).subscribe({
+      next: () => {
+        this.utilityService.showSuccess(this.t('info.jobSheetClosedOperationally', 'Job Sheet operationally closed successfully.'));
+        this.showCloseDialog = false;
+        this.submittingClose = false;
+        this.getData(this.lastPayload);
+      },
+      error: () => {
+        this.submittingClose = false;
+        this.utilityService.showError(this.t('errorMessages.failedToCloseJobSheet', 'Failed to close Job Sheet.'));
+      }
+    });
+  }
+
+  onCloseDialogHide(): void {
+    this.selectedJobSheetForClose = null;
+    this.materials = [];
   }
 }

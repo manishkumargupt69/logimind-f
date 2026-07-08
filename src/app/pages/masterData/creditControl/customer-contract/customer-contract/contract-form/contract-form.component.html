@@ -1427,7 +1427,7 @@
 
         <div *ngIf="tabularVisibility['termsAndCondition']">
 
-            <!-- Add row section � only in add/edit mode -->
+            <!-- Add row section  only in add/edit mode -->
             <div *ngIf="!isReadOnly" class="flex flex-wrap gap-3 mt-4 mb-4 items-end">
 
                 <!-- QuickCode dropdown se add -->
@@ -1539,9 +1539,9 @@
 
 
     <!-- ---------------------------------------------------------------
-         TRANSPORT RATE CHART � Excel Preview Dialog
+         TRANSPORT RATE CHART  Excel Preview Dialog
     ---------------------------------------------------------------- -->
-    <p-dialog header="Transport Rate Chart � Excel Import Preview" [(visible)]="transportExcelDialogVisible"
+    <p-dialog header="Transport Rate Chart  Excel Import Preview" [(visible)]="transportExcelDialogVisible"
         [modal]="true" [closable]="true" [draggable]="true" [resizable]="true"
         [style]="{'width': '96vw', 'max-width': '1600px'}"
         [contentStyle]="{'max-height': '70vh', 'overflow-y': 'auto', 'padding': '0'}"
@@ -1758,7 +1758,7 @@
                                 <i class="pi pi-check-circle"></i> Validated successfully
                             </span>
                             <span *ngIf="!hasRowError(row) && !(row.serverValid && row.validated)"
-                                style="color:#16a34a;">�</span>
+                                style="color:#16a34a;"></span>
                         </td>
 
                         <td class="excel-td excel-td--action">
@@ -1812,9 +1812,9 @@
 
 
     <!-- ---------------------------------------------------------------
-         NON-TRANSPORT RATE CHART � Excel Preview Dialog
+         NON-TRANSPORT RATE CHART  Excel Preview Dialog
     ---------------------------------------------------------------- -->
-    <p-dialog header="Non-Transport Rate Chart � Excel Import Preview" [(visible)]="ntExcelDialogVisible" [modal]="true"
+    <p-dialog header="Non-Transport Rate Chart  Excel Import Preview" [(visible)]="ntExcelDialogVisible" [modal]="true"
         [closable]="true" [draggable]="true" [resizable]="true" [style]="{'width': '96vw', 'max-width': '1400px'}"
         [contentStyle]="{'max-height': '70vh', 'overflow-y': 'auto', 'padding': '0'}" (onHide)="closeNtExcelDialog()">
 
@@ -1980,7 +1980,7 @@
                                 <i class="pi pi-check-circle"></i> Validated successfully
                             </span>
                             <span *ngIf="!hasRowError(row) && !(row.serverValid && row.validated)"
-                                style="color:#16a34a;">�</span>
+                                style="color:#16a34a;"></span>
                         </td>
 
                         <td class="excel-td excel-td--action">

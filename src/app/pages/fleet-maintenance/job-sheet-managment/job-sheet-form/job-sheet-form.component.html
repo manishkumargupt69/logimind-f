@@ -62,28 +62,7 @@
               [editingPmIndex]="editingPmIndex" [isReadOnly]="isReadOnly" (openAddPmDialog)="onOpenAddPmDialog()"
               (openEditPmDialog)="onOpenEditPmDialog($event)" (closePmDialog)="onClosePmDialog()"
               (savePmDialog)="onSavePmDialog()" (workGroupChange)="onDialogWorkGroupChange($event)"
-              (workItemFilter)="onDialogWorkItemFilter($event)" (removePmItem)="removePmItem($event)"
-              [materials]="materials"
-              [materialForm]="store.materialForm"
-              [materialItemGroupOptions]="materialItemGroupOptions"
-              [materialItemSubGroupOptions]="materialItemSubGroupOptions"
-              [materialItemOptions]="materialItemOptions"
-              [showManageMaterialDialog]="showManageMaterialDialog"
-              [showMaterialFormPanel]="showMaterialFormPanelInline"
-              [editingMaterialIndex]="editingMaterialIndexInline"
-              [activeMaterialWorkItemId]="activeMaterialWorkItemId"
-              [activeMaterialWorkItemName]="activeMaterialWorkItemName"
-              [storeIdHasValue]="!!jobSheetForm.get('basic_info.storeId')?.value"
-              [selectedPreventiveMaintenances]="selectedPreventiveMaintenances"
-              (openManageMaterial)="onOpenManageMaterial($event)"
-              (openAddMaterialForWorkItem)="onOpenAddMaterialForWorkItem()"
-              (closeMaterialForWorkItem)="onCloseMaterialForWorkItem()"
-              (saveMaterialForWorkItem)="onSaveMaterialForWorkItem()"
-              (removeMaterialForWorkItem)="onRemoveMaterialForWorkItem($event)"
-              (manageMaterialDialogVisibleChange)="showManageMaterialDialog = $event"
-              (materialItemGroupChange)="onMaterialItemGroupChange()"
-              (materialItemSubGroupChange)="onMaterialItemSubGroupChange()"
-              (materialItemChange)="onMaterialItemChange()">
+              (workItemFilter)="onDialogWorkItemFilter($event)" (removePmItem)="removePmItem($event)">
             </app-step4-preventive>
           </div>
 
@@ -110,7 +89,13 @@
             </app-step6-material>
           </div>
 
-          <div *ngIf="currentStep === 6" class="step-panel">
+          <div *ngIf="currentStep === 6" class="step-panel" formGroupName="step_document">
+            <app-step7-document-attachment [formGroup]="$any(jobSheetForm.get('step_document'))" 
+              [isReadOnly]="isReadOnly" [existingFiles]="existingFiles">
+            </app-step7-document-attachment>
+          </div>
+
+          <div *ngIf="currentStep === 7" class="step-panel">
             <app-step8-review [formGroup]="jobSheetForm" [isReadOnly]="isReadOnly" [ormList]="ormList"
               [vehicleInfo]="store.vehicleInfo" [driverInfo]="store.driverInfo" [lastKm]="store.lastKm"
               [initialValue]="store.initialValue()" [locationOptions]="locationOptions"
@@ -142,7 +127,9 @@
           (click)="onSubmit()"></button>
 
         <button pButton *ngIf="!isReadOnly && currentStep === totalSteps" type="button"
-          [label]="t('buttons.submit', 'Submit')" [disabled]="!store.isFormValidUpToCurrentStep()" icon="pi pi-check"
+          [label]="t('buttons.submit', 'Submit')" 
+          [disabled]="store.initialValue()?.status?.codeValue === 'Submitted' || store.initialValue()?.status?.codeValue === 'Approved'" 
+          icon="pi pi-check"
           [class]="!store.isFormValidUpToCurrentStep() ? 'p-button p-button-warning' : 'p-button p-button-success'"
           (click)="onSubmit(true)"></button>
       </div>

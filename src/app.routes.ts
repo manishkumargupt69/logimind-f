@@ -1,9 +1,5 @@
 import { Routes } from '@angular/router';
-import { AppLayout } from '@/layout/components/app.layout';
 import { authCanMatch } from './app/guards/auth.guard';
-import { Landing } from '@/pages/landing/landing';
-import { Notfound } from '@/pages/notfound/notfound';
-import { NoAccess } from '@/pages/no-access/no-access';
 
 export const appRoutes: Routes = [
     { path: '', redirectTo: 'auth/login', pathMatch: 'full' },
@@ -18,7 +14,7 @@ export const appRoutes: Routes = [
     },
     {
         path: '',
-        component: AppLayout,
+        loadComponent: () => import('@/layout/components/app.layout').then(m => m.AppLayout),
         children: [
             { path: '', redirectTo: '/dashboards', pathMatch: 'full' },
             {
@@ -142,15 +138,15 @@ export const appRoutes: Routes = [
     },
     {
         path: 'landing',
-        component: Landing
+        loadComponent: () => import('@/pages/landing/landing').then(m => m.Landing)
     },
     {
         path: 'notfound',
-        component: Notfound
+        loadComponent: () => import('@/pages/notfound/notfound').then(m => m.Notfound)
     },
     {
         path: 'no-access',
-        component: NoAccess
+        loadComponent: () => import('@/pages/no-access/no-access').then(m => m.NoAccess)
     },
     { path: '**', redirectTo: '/notfound' }
 ];

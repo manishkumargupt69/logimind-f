@@ -46,6 +46,11 @@
               [label]="t('buttons.verify', 'Verify')" class="p-button-sm p-button-success"
               [disabled]="ormVerifyingIds.has(orm.ormId || orm.id)" (click)="verifyOrm.emit(orm)">
             </button>
+            <!-- View Details Button -->
+            <button pButton type="button" icon="pi pi-eye"
+              [label]="t('buttons.viewDetails', 'View Details')" class="p-button-sm p-button-outlined"
+              (click)="viewDetails(orm)">
+            </button>
           </div>
         </div>
 
@@ -159,4 +164,64 @@
       </div>
     </div>
   </div>
+
+  <!-- ORM Details Dialog -->
+  <p-dialog [(visible)]="showDetailsModal" [header]="t('label.ormDetails', 'ORM Details') + ' - ' + (selectedOrm?.ormNumber || 'N/A')" [modal]="true" [style]="{width: '70vw'}" [maximizable]="true" (onHide)="closeDetails()">
+    <ng-container *ngIf="selectedOrm">
+      <!-- Loading State -->
+      <div *ngIf="selectedOrm._loading" class="flex flex-col items-center justify-center p-8">
+        <i class="pi pi-spin pi-spinner text-4xl text-blue-500 mb-3"></i>
+        <span class="text-gray-500 font-medium">{{ t('info.loadingDetails', 'Loading details...') }}</span>
+      </div>
+
+      <!-- Details Content -->
+      <ng-container *ngIf="!selectedOrm._loading">
+        <!-- Parts List Table -->
+        <h5 class="font-semibold mt-0 mb-3">{{ t('label.partsList', 'Parts List') }}</h5>
+        <p-table [value]="selectedOrm.parts || []" responsiveLayout="scroll" styleClass="p-datatable-sm mb-5">
+          <ng-template pTemplate="header">
+            <tr>
+              <th>{{ t('label.itemSubGroup', 'Item Sub Group') }}</th>
+              <th>{{ t('label.item', 'Item') }}</th>
+              <th>{{ t('label.quantity', 'Qty') }}</th>
+              <th class="text-center">{{ t('label.oldPartsRequired', 'Old Parts Required') }}</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-part>
+            <tr>
+              <td>{{ part.itemWorkSubGroup?.codeValue || part.itemGroup?.nameCode || '—' }}</td>
+              <td>{{ part.item?.nameCode || '—' }}</td>
+              <td>{{ part.qty || '—' }}</td>
+              <td class="text-center">
+                <i *ngIf="part.oldPartsReturnRequired || part.oldPartsRequired" class="pi pi-check text-green-500"></i>
+                <i *ngIf="!part.oldPartsReturnRequired && !part.oldPartsRequired" class="pi pi-times text-gray-300"></i>
+              </td>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="emptymessage">
+            <tr>
+              <td colspan="4" class="text-center text-gray-500 py-3">{{ t('common.noDataFound', 'No parts added yet.') }}</td>
+            </tr>
+          </ng-template>
+        </p-table>
+
+        <!-- Attachments -->
+        <h5 class="font-semibold mb-3">{{ t('label.attachments', 'Attachments') }}</h5>
+        <div *ngIf="selectedOrm.attachments?.length > 0; else noAttachments">
+          <app-file-upload
+            [config]="fileUploadConfig"
+            [existingFiles]="selectedOrm.attachments"
+            [isReadOnly]="true"
+            [disabled]="true"
+            docType="ORM"
+          ></app-file-upload>
+        </div>
+        <ng-template #noAttachments>
+          <div class="text-gray-500 text-sm mb-2 p-3 bg-gray-50 border border-dashed border-gray-300 rounded text-center">
+            {{ t('common.noAttachments', 'No attachments available.') }}
+          </div>
+        </ng-template>
+      </ng-container>
+    </ng-container>
+  </p-dialog>
 </div>

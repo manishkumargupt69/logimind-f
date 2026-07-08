@@ -22,14 +22,16 @@ import { RoleManagementService } from '@/shared/services/role-management.service
 import { SortAlwaysHeaderComponent } from './sortingIcons.components';
 
 import type { RowSelectionOptions } from 'ag-grid-community';
-import { ModuleRegistry } from 'ag-grid-community';
+import { ModuleRegistry, AllCommunityModule } from 'ag-grid-community';
 import { Observable } from 'rxjs';
 import { DialogModule } from 'primeng/dialog';
 import { primeNgModules } from "@/importPrimeNg";
 import { ConfigService } from '@/pages/master/config/config.service';
 import { PrintPreviewService, PrintConfig } from '@/shared/services/print-preview.service';
 import { PrintPreviewModalComponent } from '@/shared/print-preview-modal/print-preview-modal.component';
-ModuleRegistry.registerModules([]);
+import { ApprovalHistoryModalComponent } from '@/shared/components/approval-history-modal/approval-history-modal.component';
+import { ApprovalHistoryConfig } from '@/shared/services/approval-history.service';
+ModuleRegistry.registerModules([AllCommunityModule]);
 
 @Component({
   selector: 'app-html-tooltip',
@@ -60,6 +62,7 @@ export class HtmlTooltipComponent {
     DialogModule,
     primeNgModules,
     PrintPreviewModalComponent,
+    ApprovalHistoryModalComponent,
   ],
   template: `
 <div class="master-list-shell">
@@ -113,7 +116,7 @@ export class HtmlTooltipComponent {
 
       [button1Show]="(tableKey === 'BR-EXECUTION-PLAN'||tableKey==='ON-HAND-INVENTORY' || tableKey === 'CONSIGNMENT-NOTE' || tableKey==='QUESTIONARY-CONFIG'||tableKey === 'TRIP'||tableKey === 'PROCESS'||tableKey === 'VEHICLE_EVENT' || tableKey === 'TRIP' || tableKey === 'API-MODULE' || tableKey === 'FIXED-ASSET'
       ||tableKey === 'CLIENT' || tableKey === 'UOM' || tableKey === 'AUTO-MAIL' || tableKey === 'BULK-UPLOAD' || tableKey === 'TRIP-ADVANCE-MASTER' || tableKey === 'ITEM_GROUP' || tableKey === 'MATERIAL-AGAINST-JS' || tableKey === 'MATERIAL-AGAINST-JS-PENDING' || tableKey === 'OEM' 
-      ||tableKey === 'EMPTY-TRIP' ||tableKey === 'SUPPORT-TICKET'||tableKey === 'BIDDING_LIST'|| tableKey === 'USER' || tableKey === 'STATUS'||tableKey === 'QUICK-CODE'||tableKey === 'ACCESS-MANAGEMENT'||tableKey === 'VENDOR'||tableKey === 'CITY'|| tableKey === 'MODULE' || tableKey === 'POSTAL-CODE' || tableKey === 'SUBURB' || tableKey === 'ITEM-WORK-GROUP' || tableKey === 'TRIP-ADVANCE-DISBURSE' || tableKey === 'MECHANIC-WORK' || tableKey === 'VEHICLE')  && button1Show"
+      ||tableKey === 'EMPTY-TRIP' ||tableKey === 'SUPPORT-TICKET'||tableKey === 'BIDDING_LIST'|| tableKey === 'USER' || tableKey === 'STATUS'||tableKey === 'QUICK-CODE'||tableKey === 'ACCESS-MANAGEMENT'||tableKey === 'VENDOR'||tableKey === 'CITY'|| tableKey === 'MODULE' || tableKey === 'POSTAL-CODE' || tableKey === 'SUBURB' || tableKey === 'ITEM-WORK-GROUP' || tableKey === 'TRIP-ADVANCE-DISBURSE' || tableKey === 'MECHANIC-WORK' || tableKey === 'VEHICLE' || tableKey === 'JOB-SHEET')  && button1Show"
       [button1Label]="button1Label"
       [button1Icon]="button1Icon"
       [button1Tooltip]="button1Tooltip"
@@ -204,6 +207,20 @@ export class HtmlTooltipComponent {
       (confirmCn)="confirmCn.emit(selectedRow)"
       (addCodeType)="addCodeType.emit()"
     ></app-action-toolbar>
+    @if(approvalHistoryConfig) {
+          <button
+            pButton
+            type="button"
+            icon="pi pi-history"
+            class="p-button-sm master-list-approval-history-btn"
+            [pTooltip]="t('tooltips.approvalHistory', 'Approval History')"
+            tooltipPosition="top"
+            [disabled]="!isSingleRowSelected"
+            (click)="openApprovalHistory()"
+            aria-label="Open approval history"
+            id="btn-approval-history">
+          </button>
+    }
 
 
     <app-global-search class="master-list-search" *ngIf="showGlobalSearch" [searchStringValue]="searchString" (search)="onSearch($event)"></app-global-search>
@@ -252,6 +269,7 @@ export class HtmlTooltipComponent {
             aria-label="Open print preview">
           </button>
     }
+
   </div>
 
   <!-- Column settings modal -->
@@ -308,6 +326,15 @@ export class HtmlTooltipComponent {
     [config]="printConfig"
     [row]="selectedRow">
   </app-print-preview-modal>
+
+  <!-- Approval History Modal -->
+  @if(approvalHistoryConfig) {
+    <app-approval-history-modal
+      [(visible)]="showApprovalHistoryDialog"
+      [config]="approvalHistoryConfig"
+      [row]="selectedRow">
+    </app-approval-history-modal>
+  }
 
   <!-- Footer -->
   <div class="master-list-footer">
@@ -414,7 +441,8 @@ export class HtmlTooltipComponent {
     color: #2563eb;
   }
 
-  :host ::ng-deep .master-list-preview-btn.p-button {
+  :host ::ng-deep .master-list-preview-btn.p-button,
+  :host ::ng-deep .master-list-approval-history-btn.p-button {
     background: var(--topbar-menu-button-bg) !important;
     border: 1px solid var(--topbar-menu-button-bg) !important;
     color: var(--topbar-menu-button-text-color) !important;
@@ -430,12 +458,14 @@ export class HtmlTooltipComponent {
     transition: background-color 0.15s, border-color 0.15s, color 0.15s;
   }
 
-  :host ::ng-deep .master-list-preview-btn.p-button:enabled:hover {
+  :host ::ng-deep .master-list-preview-btn.p-button:enabled:hover,
+  :host ::ng-deep .master-list-approval-history-btn.p-button:enabled:hover {
     background: var(--topbar-menu-button-hover-bg) !important;
     border-color: var(--topbar-menu-button-hover-bg) !important;
   }
 
-  :host ::ng-deep .master-list-preview-btn.p-button:disabled {
+  :host ::ng-deep .master-list-preview-btn.p-button:disabled,
+  :host ::ng-deep .master-list-approval-history-btn.p-button:disabled {
     opacity: 0.5 !important;
   }
 
@@ -661,6 +691,29 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
   // ── Print Preview Modal ────────────────────────────────────────────────────
   /** Whether the print preview dialog is open. */
   showPrintPreviewDialog = false;
+
+  // ── Approval History ───────────────────────────────────────────────────────
+  /** Config for the approval history feature. When undefined the button/modal are hidden. */
+  @Input() approvalHistoryConfig?: ApprovalHistoryConfig;
+
+  /** Whether the approval history dialog is open. */
+  showApprovalHistoryDialog = false;
+
+  /**
+   * Returns true only when exactly one row is selected.
+   * Handles both a single-object `selectedRow` and an array `selectedRow`.
+   */
+  get isSingleRowSelected(): boolean {
+    if (!this.selectedRow) return false;
+    if (Array.isArray(this.selectedRow)) return this.selectedRow.length === 1;
+    return true;
+  }
+
+  /** Opens the approval history dialog. */
+  openApprovalHistory(): void {
+    if (!this.isSingleRowSelected) return;
+    this.showApprovalHistoryDialog = true;
+  }
 
   ngOnDestroy() {
     this.printService.cleanup();
@@ -950,6 +1003,10 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
   htmlDialogContent = '';
 
   tooltipShowDelay = 500;
+
+  /** Translation helper — mirrors the pattern used in other components. */
+  readonly t = (key: string, fallback: string = '') =>
+    this.translationService.translate(key, fallback);
 
   constructor(
     private http: HttpClient,

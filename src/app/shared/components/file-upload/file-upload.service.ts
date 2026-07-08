@@ -27,7 +27,7 @@ export interface UploadResponse {
 export class FileUploadService {
   private baseUrl = environment.baseUrls.api || 'http://localhost:5012';
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient) { }
 
   /**
    * Upload files with progress tracking
@@ -36,11 +36,11 @@ export class FileUploadService {
    * @returns Observable with upload response
    */
   uploadFile(
-    formData: FormData, 
+    formData: FormData,
     progressCallback?: (progress: number) => void
   ): Observable<UploadResponse> {
-    const url = `${thisbaseUrls.api}/document/upload`;
-    
+    const url = `${this.baseUrl}/document/upload`.replace(/([^:])\/\//g, '$1/');
+
     const req = new HttpRequest('POST', url, formData, {
       reportProgress: true,
       responseType: 'json'
@@ -88,11 +88,11 @@ export class FileUploadService {
     progressCallback?: (progress: number) => void
   ): Observable<UploadResponse> {
     const formData = new FormData();
-    
+
     files.forEach(file => {
       formData.append('files', file);
     });
-    
+
     formData.append('referenceType', referenceType);
     formData.append('documentType', documentType);
     formData.append('referenceId', referenceId);
@@ -125,8 +125,12 @@ export class FileUploadService {
    * @returns Observable with signed URL
    */
   getFilePreviewUrl(gcsPath: string): Observable<{ signedUrl: string }> {
-    const url = `${thisbaseUrls.api}/document/preview`;
-    return this.http.post<{ signedUrl: string }>(url, { gcsPath });
+    const url = `${this.baseUrl}/user/signed-url?path=${gcsPath}`.replace(/([^:])\/\//g, '$1/');
+    return this.http.get<any>(url).pipe(
+      map(res => ({
+        signedUrl: res?.data?.signedUrl || res?.signedUrl || ''
+      }))
+    );
   }
 
   /**
@@ -135,7 +139,7 @@ export class FileUploadService {
    * @returns Observable with deletion response
    */
   deleteFile(fileId: string): Observable<{ status: string; message: string }> {
-    const url = `${thisbaseUrls.api}/document/delete/${fileId}`;
+    const url = `${this.baseUrl}/document/delete/${fileId}`.replace(/([^:])\/\//g, '$1/');
     return this.http.delete<{ status: string; message: string }>(url);
   }
 
@@ -145,7 +149,7 @@ export class FileUploadService {
    * @returns Observable with file information
    */
   getFileInfo(fileId: string): Observable<any> {
-    const url = `${thisbaseUrls.api}/document/info/${fileId}`;
+    const url = `${this.baseUrl}/document/info/${fileId}`.replace(/([^:])\/\//g, '$1/');
     return this.http.get<any>(url);
   }
 
@@ -155,7 +159,7 @@ export class FileUploadService {
    * @returns Observable with file blob
    */
   downloadFile(gcsPath: string): Observable<Blob> {
-    const url = `${thisbaseUrls.api}/document/download`;
+    const url = `${this.baseUrl}/document/download`.replace(/([^:])\/\//g, '$1/');
     return this.http.post(url, { gcsPath }, { responseType: 'blob' });
   }
 
@@ -167,8 +171,8 @@ export class FileUploadService {
    * @returns Validation result
    */
   validateFile(
-    file: File, 
-    maxSize: number = 10000000, 
+    file: File,
+    maxSize: number = 10000000,
     allowedTypes: string[] = []
   ): { valid: boolean; error?: string } {
     // Check file size
@@ -244,9 +248,9 @@ export class FileUploadService {
    * @returns True if file can be previewed
    */
   canPreviewFile(fileType: string): boolean {
-    return this.isImageFile(fileType) || 
-           this.isPdfFile(fileType) || 
-           fileType.includes('text') ||
-           fileType.includes('html');
+    return this.isImageFile(fileType) ||
+      this.isPdfFile(fileType) ||
+      fileType.includes('text') ||
+      fileType.includes('html');
   }
 }

@@ -8,6 +8,7 @@ import { inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { ReactiveFormsModule } from '@angular/forms';
 import { JobSheetFacadeService } from '../../job-sheet-facade.service';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 
 @Component({
   selector: 'app-step8-review',
@@ -21,6 +22,9 @@ export class Step8ReviewComponent implements OnInit {
   readonly t = this.translationService.translate.bind(this.translationService);
   private facade = inject(JobSheetFacadeService);
   private cdr = inject(ChangeDetectorRef);
+  private sanitizer = inject(DomSanitizer);
+
+  private safeUrlCache = new Map<string, SafeResourceUrl>();
 
   @Input() formGroup: FormGroup | null = null;
   @Input() isReadOnly = false;
@@ -202,5 +206,22 @@ export class Step8ReviewComponent implements OnInit {
 
   get materials() {
     return this.formGroup?.get('step_material.materials')?.value || [];
+  }
+
+  ngOnDestroy(): void {
+  }
+
+  getSafeUrl(url: string): SafeResourceUrl {
+    if (!url) {
+      return this.sanitizer.bypassSecurityTrustResourceUrl('');
+    }
+    if (!this.safeUrlCache.has(url)) {
+      this.safeUrlCache.set(url, this.sanitizer.bypassSecurityTrustResourceUrl(url));
+    }
+    return this.safeUrlCache.get(url)!;
+  }
+
+  getAudioUrl(url: string): SafeResourceUrl | null {
+    return url ? this.getSafeUrl(url) : null;
   }
 }

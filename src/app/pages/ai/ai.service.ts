@@ -2,13 +2,15 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders, HttpResponse } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
 import { Observable } from 'rxjs';
-import { API_MODULE_ENDPOINTS, CLIENT_API_ASSIGNMENT_ENDPOINTS, UTILITIES_ENDPOINTS, CLIENT_API_CONFIG_ENDPOINTS, CLIENT_ENDPOINTS, API_LOG_EXECUTION_ENDPOINTS, CLIENT_API_SCHEDULE_ENDPOINTS } from '@/apiEndPoint';
+import { API_MODULE_ENDPOINTS, CLIENT_API_ASSIGNMENT_ENDPOINTS, UTILITIES_ENDPOINTS, CLIENT_API_CONFIG_ENDPOINTS, CLIENT_ENDPOINTS, API_LOG_EXECUTION_ENDPOINTS, CLIENT_API_SCHEDULE_ENDPOINTS, CHATBOT_ADMIN_ENDPOINTS } from '@/apiEndPoint';
+import { INTERCEPTOR_HEADERS } from 'src/auth-interceptor';
+import { ApiClientService } from '@/core/api/api-client.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AiService {
-  constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient, private apiClient: ApiClientService) { }
 
   getVoiceLogs(payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrls.api}${UTILITIES_ENDPOINTS['SEARCH_VOICE_CALL_LOGS']}`, payload);
@@ -88,16 +90,161 @@ export class AiService {
     return this.http.post(`${environment.baseUrls.api}${API_LOG_EXECUTION_ENDPOINTS['LOG_DATA']}`, payload);
   }
 
+  /** Fetch paginated chat session history from the server. */
+  searchChatSession(payload: { page: number; limit: number; sortBy: string; sortOrder: string } = {
+    page: 1, limit: 50, sortBy: 'updatedAt', sortOrder: 'desc'
+  }): Observable<any> {
+    return this.http.post<any>(
+      `${environment.baseUrls.api}${CHATBOT_ADMIN_ENDPOINTS.SEARCH_CHAT_SESSION}`,
+      payload,
+      { headers: { [INTERCEPTOR_HEADERS.NO_LOADER]: '1' } }
+    );
+  }
+
+  /** Fetch full message detail for a given chat session. */
+  getChatSessionDetails(sessionId: string): Observable<any> {
+    return this.http.post<any>(
+      `${environment.baseUrls.api}${CHATBOT_ADMIN_ENDPOINTS.DETAILS_CHAT_SESSION}/${sessionId}`,
+      { include: { messages: true } },
+      { headers: { [INTERCEPTOR_HEADERS.NO_LOADER]: '1' } }
+    );
+  }
+
   /**
-   * Chat with AI using Pollinations free API (no key required).
-   * TODO: Replace with real AI backend endpoint when available.
+   * Chat with AI using the real backend endpoint.
+   * POST /api/chatBot/ai-chat  body: { query: string }
    */
   chatWithAI(messages: Array<{ role: string; content: string }>): Observable<any> {
-    // Pollinations OpenAI-compatible free endpoint — no API key required
-    return this.http.post<any>('https://text.pollinations.ai/openai', {
-      model: 'openai',
-      messages,
-      stream: false
+    const query = [...messages].reverse().find((m) => m.role === 'user')?.content ?? '';
+    return this.http.post<any>(
+      `${environment.baseUrls.api}${CHATBOT_ADMIN_ENDPOINTS.AI_CHAT}`,
+      { query },
+      { headers: { [INTERCEPTOR_HEADERS.NO_LOADER]: '1' } }
+    );
+  }
+
+  /**
+   * Chat with AI using the real SSE backend endpoint.
+   * POST /api/chatBot/ai-chat-stream  body: { query: string, chatId: string | null }
+   * Response: text/event-stream — emits each SSE data chunk alongside any chatId returned by the server.
+   */
+  chatWithAIStream(messages: Array<{ role: string; content: string }>, chatId: string | null): Observable<{ chunk?: string; chatId?: string | null }> {
+    const query = [...messages].reverse().find((m) => m.role === 'user')?.content ?? '';
+
+    return new Observable<{ chunk?: string; chatId?: string | null }>((observer) => {
+      let cancelled = false;
+      const controller = new AbortController();
+
+      // Read auth headers the same way the interceptor does
+      const loginInfo = JSON.parse(localStorage?.getItem('loginInfo') ?? 'null');
+      const token: string = loginInfo?.token ?? '';
+      const company: string = localStorage?.getItem('selectCompanyId') ?? '';
+      const year: string = localStorage?.getItem('selectedYear') ?? '';
+      const language: string = localStorage?.getItem('selectedLanguageCode') ?? '';
+      const branch: string = localStorage?.getItem('selectBranchId') ?? '';
+      const role = JSON.parse(localStorage?.getItem('selectedRole') ?? 'null');
+      const roleId: string = role?.roleId ?? loginInfo?.userData?.defaultRoleId ?? '';
+
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+        'Accept': 'text/event-stream',
+        ...(token && { 'Authorization': token }),
+        ...(company && { 'Company': company }),
+        ...(year && { 'Year': year }),
+        ...(language && { 'Language': language }),
+        ...(branch && { 'Branch': branch }),
+        ...(roleId && { 'Role': roleId }),
+      };
+
+      const url = `${environment.baseUrls.api}${CHATBOT_ADMIN_ENDPOINTS.AI_CHAT_STREAM}`;
+
+      fetch(url, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ query, chatId }),
+        signal: controller.signal
+      }).then(async (response) => {
+        if (!response.ok) {
+          observer.error(new Error(`HTTP ${response.status}`));
+          return;
+        }
+
+        const reader = response.body?.getReader();
+        if (!reader) {
+          observer.error(new Error('No response body'));
+          return;
+        }
+
+        const decoder = new TextDecoder();
+        let buffer = '';
+
+        try {
+          while (!cancelled) {
+            const { done, value } = await reader.read();
+            if (done) break;
+
+            buffer += decoder.decode(value, { stream: true });
+
+            // Parse proper SSE format: individual events are separated by double newlines.
+            // Each event block has "event: <type>" and "data: <json>" lines.
+            const sseEvents = buffer.split('\n\n');
+            // Keep the last (potentially incomplete) block in the buffer for the next read.
+            buffer = sseEvents.pop() ?? '';
+
+            for (const eventBlock of sseEvents) {
+              if (!eventBlock.trim()) continue;
+
+              let eventType = '';
+              let dataStr = '';
+
+              for (const line of eventBlock.split('\n')) {
+                if (line.startsWith('event:')) {
+                  eventType = line.slice(6).trim();
+                } else if (line.startsWith('data:')) {
+                  dataStr = line.slice(5).trim();
+                }
+              }
+
+              if (!dataStr) continue;
+
+              try {
+                const parsed = JSON.parse(dataStr) as Record<string, unknown>;
+
+                if (eventType === 'thinking') {
+                  // Emit the thinking message as a status chunk.
+                  // The component detects status chunks by the trailing "…".
+                  const message = (parsed['message'] as string | undefined);
+                  if (message != null) observer.next({ chunk: message });
+                } else if (eventType === 'chunk') {
+                  const chunk = (parsed['chunk'] as string | undefined);
+                  if (chunk != null) observer.next({ chunk });
+                } else if (eventType === 'done') {
+                  // The done event carries the chatId to associate with this session.
+                  const chatId =
+                    (parsed['chatId'] as string | undefined) ??
+                    (parsed['sessionId'] as string | undefined) ??
+                    undefined;
+                  if (chatId != null) observer.next({ chatId });
+                }
+              } catch { /* skip malformed SSE data */ }
+            }
+          }
+          observer.complete();
+        } catch (err) {
+          if (!cancelled) observer.error(err);
+        }
+      }).catch((err: unknown) => {
+        if (!cancelled) observer.error(err);
+      });
+
+      return () => {
+        cancelled = true;
+        controller.abort();
+      };
     });
+  }
+
+  getChatSession(payload: any): Observable<any> {
+    return this.apiClient.post(CHATBOT_ADMIN_ENDPOINTS.SEARCH_CHAT_SESSION, payload);
   }
 }

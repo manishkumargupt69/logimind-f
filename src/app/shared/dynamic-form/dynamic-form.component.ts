@@ -359,7 +359,27 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     if (column?.hidden) return false;
     if (this.isAddMode && column?.showInAdd === false) return false;
     if (!this.isAddMode && column?.showInEdit === false) return false;
+    if (column?.showWhen && this.form) {
+      return this.evaluateShowWhen(column.showWhen, this.form.getRawValue());
+    }
     return true;
+  }
+
+  // Returns true if a tabular field should be rendered based on hidden/showWhen conditions
+  isTabularFieldVisible(field: any): boolean {
+    if (!field) {
+      return true;
+    }
+
+    if (field.hidden) {
+      return false;
+    }
+
+    if (!field.showWhen || !this.form) {
+      return true;
+    }
+
+    return this.evaluateShowWhen(field.showWhen, this.form.getRawValue());
   }
   hideUpdateRfqButton = false;
   sendToVendorDisabled = false;
@@ -5251,6 +5271,10 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
 
       if (!column.colClass) {
         column.colClass = 'col-span-3';
+      }
+
+      if (column.showWhen && this.form) {
+        return this.evaluateShowWhen(column.showWhen, this.form.getRawValue());
       }
 
       return true;

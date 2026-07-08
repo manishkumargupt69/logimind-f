@@ -1,7 +1,8 @@
 import {
   Component, Input, Output, EventEmitter, ChangeDetectionStrategy, ChangeDetectorRef, OnInit, OnChanges, SimpleChanges,
-  signal
+  signal, TemplateRef, ViewChild, AfterViewInit, DestroyRef
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule, FormArray, FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { primeNgModules } from '@/importPrimeNg';
@@ -12,20 +13,18 @@ import type { DropdownOption } from '../../job-sheet.interfaces';
 import { JobSheetFormStore } from '../../job-sheet-form.store';
 import { environment } from 'src/environment/environment';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
+import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
+import { DomSanitizer, SafeUrl, SafeResourceUrl } from '@angular/platform-browser';
+import { UtilityService } from '@/layout/service/utility.service';
 
-/** Event payload when the user opens the material management dialog for a row. */
-export interface OpenManageMaterialEvent {
-  rowIndex: number;
-  workItemId: string;
-  workItemName: string;
-}
+
 
 
 @Component({
   selector: 'app-step4-preventive',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, primeNgModules, LazyDropdownComponent],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, primeNgModules, LazyDropdownComponent, SortableFilterTableComponent],
   templateUrl: './step4-preventive.component.html',
   styles: [`
     .pm-table-filter-bar {
@@ -66,13 +65,65 @@ export interface OpenManageMaterialEvent {
   `]
 })
 
-export class Step4PreventiveComponent implements OnInit, OnChanges {
+export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewInit {
   readonly translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
   readonly store = inject(JobSheetFormStore);
   private fb = inject(FormBuilder);
   private facade = inject(JobSheetFacadeService);
   private cdr = inject(ChangeDetectorRef);
+  private destroyRef = inject(DestroyRef);
+  private sanitizer = inject(DomSanitizer);
+  private utilityService = inject(UtilityService);
+
+  private safeUrlCache = new Map<string, SafeResourceUrl>();
+
+  // --- Audio Recording Logic ---
+  isRecording = false;
+  audioUrl: SafeResourceUrl | null = null;
+  audioBlob: Blob | null = null;
+  private audioChunks: Blob[] = [];
+  mediaRecorder: MediaRecorder | null = null;
+
+  /** Snapshot of formArray.controls as a new array reference.
+   * Refreshed on every FormArray mutation so SortableFilterTableComponent
+   * sees a changed input reference and rebuilds its internal signal. */
+  readonly pmTableData = signal<any[]>([]);
+
+  @ViewChild('lineNoCol', { static: false }) lineNoCol!: TemplateRef<any>;
+  @ViewChild('overdueKmCol', { static: false }) overdueKmCol!: TemplateRef<any>;
+  @ViewChild('overdueDaysCol', { static: false }) overdueDaysCol!: TemplateRef<any>;
+  @ViewChild('mandatoryCol', { static: false }) mandatoryCol!: TemplateRef<any>;
+  @ViewChild('mechanicsCol', { static: false }) mechanicsCol!: TemplateRef<any>;
+  @ViewChild('remarksCol', { static: false }) remarksCol!: TemplateRef<any>;
+  @ViewChild('audioCol', { static: false }) audioCol!: TemplateRef<any>;
+
+  pmCellTemplates: { [key: string]: TemplateRef<any> } = {};
+
+  readonly pmTableColumns: SortableFilterColumn[] = [
+    { key: 'lineNo', header: '#', sortable: false, filterable: false, minWidth: '3rem', align: 'center' },
+    { key: 'workGroupName', header: this.t('label.workGroup', 'Work Group'), minWidth: '14rem' },
+    { key: 'workItemName', header: this.t('label.workItem', 'Work Item'), minWidth: '14rem' },
+    { key: 'overdueKm', header: this.t('label.overdueKm', 'Overdue KM'), minWidth: '9rem', align: 'center' },
+    { key: 'overdueDays', header: this.t('label.overdueDays', 'Overdue Days'), minWidth: '9rem', align: 'center' },
+    { key: 'mandatory', header: this.t('label.mandatory', 'Mandatory'), minWidth: '6rem', align: 'center' },
+    { key: 'mechanics', header: this.t('label.mechanics', 'Mechanics'), minWidth: '12rem', align: 'center', sortable: false, filterable: false },
+    { key: 'remarks', header: this.t('label.remarks', 'Remarks'), minWidth: '14rem' },
+    { key: 'audio', header: this.t('label.audio', 'Audio'), minWidth: '14rem', align: 'center', sortable: false, filterable: false }
+  ];
+
+  ngAfterViewInit(): void {
+    this.pmCellTemplates = {
+      lineNo: this.lineNoCol,
+      overdueKm: this.overdueKmCol,
+      overdueDays: this.overdueDaysCol,
+      mandatory: this.mandatoryCol,
+      mechanics: this.mechanicsCol,
+      remarks: this.remarksCol,
+      audio: this.audioCol
+    };
+    this.cdr.markForCheck();
+  }
 
   @Input({ required: true }) formArray!: FormArray;
   @Input({ required: true }) pmForm!: FormGroup;
@@ -87,24 +138,6 @@ export class Step4PreventiveComponent implements OnInit, OnChanges {
   @Input() editingPmIndex: number | null = null;
   @Input() isReadOnly = false;
 
-  // ── Inline Material Assignment (mirroring mechanic pattern) ──────────────
-  /** The shared materials FormArray from the store — same source as Step 6. */
-  @Input({ required: true }) materials!: FormArray;
-  /** Material add/edit form (store.materialForm) driven by the parent. */
-  @Input({ required: true }) materialForm!: FormGroup;
-  @Input() materialItemSubGroupOptions: DropdownOption[] = [];
-  @Input() materialItemOptions: DropdownOption[] = [];
-  @Input() materialItemGroupOptions: DropdownOption[] = [];
-  @Input() showManageMaterialDialog = false;
-  @Input() showMaterialFormPanel = false;
-  @Input() editingMaterialIndex: number | null = null;
-  @Input() activeMaterialWorkItemId: string | null = null;
-  @Input() activeMaterialWorkItemName = '';
-  @Input() materialLoadingInline = false;
-  @Input() storeIdHasValue = false;
-  /** Needed so the Work Item dropdown in the material form is populated. */
-  @Input() selectedPreventiveMaintenances: any[] = [];
-
   @Output() openAddPmDialog = new EventEmitter<void>();
   @Output() openEditPmDialog = new EventEmitter<number>();
   @Output() closePmDialog = new EventEmitter<void>();
@@ -112,17 +145,6 @@ export class Step4PreventiveComponent implements OnInit, OnChanges {
   @Output() workGroupChange = new EventEmitter<boolean>();
   @Output() workItemFilter = new EventEmitter<any>();
   @Output() removePmItem = new EventEmitter<number>();
-
-  // Material outputs — all business logic lives in the parent.
-  @Output() openManageMaterial = new EventEmitter<OpenManageMaterialEvent>();
-  @Output() openAddMaterialForWorkItem = new EventEmitter<void>();
-  @Output() closeMaterialForWorkItem = new EventEmitter<void>();
-  @Output() saveMaterialForWorkItem = new EventEmitter<void>();
-  @Output() removeMaterialForWorkItem = new EventEmitter<number>();
-  @Output() manageMaterialDialogVisibleChange = new EventEmitter<boolean>();
-  @Output() materialItemGroupChange = new EventEmitter<void>();
-  @Output() materialItemSubGroupChange = new EventEmitter<void>();
-  @Output() materialItemChange = new EventEmitter<void>();
 
   // PM Form lazy dropdown state
   selectedWorkGroupData: any = null;
@@ -165,117 +187,79 @@ export class Step4PreventiveComponent implements OnInit, OnChanges {
     }));
   };
 
-  onLocalWorkGroupChange(event: any): void {
-    this.selectedWorkGroupData = event.data;
+  onLocalWorkGroupChange(option: any): void {
+    this.selectedWorkGroupData = option ? { label: option.label, value: option.value } : null;
     this.workGroupChange.emit(false);
   }
 
-  onLocalWorkItemChange(event: any): void {
-    this.selectedWorkItemData = event.data;
+  onLocalWorkItemChange(option: any): void {
+    this.selectedWorkItemData = option ? { label: option.label, value: option.value } : null;
   }
 
-  // Material Form lazy dropdown state
-  selectedItemGroupData: any = null;
-  selectedItemSubGroupData: any = null;
-  selectedItemData: any = null;
 
-  itemGroupEndpoint = environment.baseUrls.api + 'itemGroup/search-itemGroup';
-  itemSubGroupEndpoint = environment.baseUrls.api + 'itemSubGroup/search-itemSubGroup';
-  itemEndpoint = environment.baseUrls.api + 'item/search-item';
-
-  get itemGroupPayload() {
-    return {
-      page: 1, limit: 100, sortBy: 'nameCode', sortOrder: 'asc',
-      select: { id: true, nameCode: true, itemGroupName: true }
-    };
-  }
-
-  get itemSubGroupPayload() {
-    const igId = this.materialForm?.get('itemGroupId')?.value;
-    return {
-      page: 1, limit: 100, sortBy: 'nameCode', sortOrder: 'asc',
-      select: { id: true, nameCode: true, itemSubGroupName: true },
-      filters: igId ? { itemGroupId: { equals: igId } } : {}
-    };
-  }
-
-  get itemPayload() {
-    const isgId = this.materialForm?.get('itemSubGroupId')?.value;
-    return {
-      page: 1, limit: 100, sortBy: 'nameCode', sortOrder: 'asc',
-      select: { id: true, nameCode: true, itemName: true, itemCode: true },
-      filters: isgId ? { itemSubGroupId: { equals: isgId } } : {}
-    };
-  }
-
-  itemGroupResponseTransform = (res: any) => {
-    const data = res?.data?.data || [];
-    return data.map((item: any) => ({
-      label: item.nameCode || item.itemGroupName || 'Unknown Group',
-      value: item.id
-    }));
-  };
-
-  itemSubGroupResponseTransform = (res: any) => {
-    const data = res?.data?.data || [];
-    return data.map((item: any) => ({
-      label: item.nameCode || item.codeValue || 'Unknown Sub Group',
-      value: item.id
-    }));
-  };
-
-  itemResponseTransform = (res: any) => {
-    const data = res?.data?.data || [];
-    return data.map((item: any) => ({
-      label: item.nameCode || item.itemName || item.itemCode || 'Unknown Item',
-      value: item.id
-    }));
-  };
-
-  onLocalItemGroupChange(event: any): void {
-    this.selectedItemGroupData = event.data;
-    this.materialItemGroupChange.emit();
-  }
-
-  onLocalItemSubGroupChange(event: any): void {
-    this.selectedItemSubGroupData = event.data;
-    this.materialItemSubGroupChange.emit();
-  }
-
-  onLocalItemChange(event: any): void {
-    this.selectedItemData = event.data;
-    this.materialItemChange.emit();
-  }
 
   ngOnInit(): void {
     this.syncDriverComplaintsToWorkList();
+    this._refreshPmTableData();
+    // Subscribe once — every FormArray mutation triggers a fresh array spread
+    this.formArray.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        this._refreshPmTableData();
+        this.cdr.markForCheck();
+      });
+
+    // Listen for form resets to clear local audio recording variables
+    this.pmForm.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        const urlVal = this.pmForm.get('audioUrl')?.value;
+        const blobVal = this.pmForm.get('audioBlob')?.value;
+        if (!urlVal && !blobVal) {
+          this.audioUrl = null;
+          this.audioBlob = null;
+          this.isRecording = false;
+          this.cdr.markForCheck();
+        }
+      });
+  }
+
+  private _refreshPmTableData(): void {
+    this.pmTableData.set([...this.formArray.controls]);
   }
 
   ngOnChanges(changes: SimpleChanges): void {
+    if (changes['formArray']) {
+      // formArray input reference itself changed — resubscribe is NOT needed
+      // because we subscribe inside ngOnInit after the first assignment,
+      // but we do need to refresh the snapshot and re-wire valueChanges
+      // if the FormArray instance itself was swapped out.
+      this._refreshPmTableData();
+      this.formArray.valueChanges
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe(() => {
+          this._refreshPmTableData();
+          this.cdr.markForCheck();
+        });
+    }
     if (changes['pmScheduleLoaded'] && changes['pmScheduleLoaded'].currentValue === true) {
       this.syncDriverComplaintsToWorkList();
     }
-    if (changes['editingMaterialIndex'] || changes['showMaterialFormPanel']) {
-      if (this.editingMaterialIndex !== null && this.materials) {
-        const ctrl = this.materials.at(this.editingMaterialIndex);
-        if (ctrl) {
-          this.selectedItemGroupData = {
-            value: ctrl.get('itemGroupId')?.value,
-            label: ctrl.get('itemGroupName')?.value || ctrl.get('itemGroupId')?.value
-          };
-          this.selectedItemSubGroupData = {
-            value: ctrl.get('itemSubGroupId')?.value,
-            label: ctrl.get('itemSubGroupName')?.value || ctrl.get('itemSubGroupId')?.value
-          };
-          this.selectedItemData = {
-            value: ctrl.get('itemCode')?.value,
-            label: ctrl.get('itemName')?.value || ctrl.get('itemCode')?.value
-          };
+    if (changes['showPmFormPanel'] || changes['editingPmIndex']) {
+      if (this.showPmFormPanel) {
+        if (this.editingPmIndex !== null && this.formArray) {
+          const ctrl = this.formArray.at(this.editingPmIndex);
+          const url = ctrl.get('audioUrl')?.value;
+          this.audioUrl = url ? this.getAudioUrl(url) : null;
+          this.audioBlob = ctrl.get('audioBlob')?.value || null;
+        } else {
+          this.audioUrl = null;
+          this.audioBlob = null;
         }
-      } else if (!this.materialForm?.get('itemGroupId')?.value) {
-        this.selectedItemGroupData = null;
-        this.selectedItemSubGroupData = null;
-        this.selectedItemData = null;
+      } else {
+        this.audioUrl = null;
+        this.audioBlob = null;
+        this.isRecording = false;
       }
     }
   }
@@ -322,6 +306,7 @@ export class Step4PreventiveComponent implements OnInit, OnChanges {
       this.formArray.controls.forEach((ctrl, idx) => {
         ctrl.get('lineNo')?.setValue(idx + 1);
       });
+      this._refreshPmTableData();
       this.cdr.markForCheck();
     };
 
@@ -353,7 +338,10 @@ export class Step4PreventiveComponent implements OnInit, OnChanges {
           workItemName: [ctrl.get('workItemName')?.value || workItemOpt?.label || ''],
           everyRunKm: [sched?.everyRunKm || null],
           periodDays: [sched?.periodDays || null],
-          mandatory: [sched?.mandatory || false]
+          mandatory: [sched?.mandatory || false],
+          uniqueId: [ctrl.get('uniqueId')?.value || null],
+          audioUrl: [ctrl.get('audioUrl')?.value || null],
+          audioBlob: [ctrl.get('audioBlob')?.value || null]
         });
         this.formArray.push(pmGroup);
       });
@@ -402,13 +390,7 @@ export class Step4PreventiveComponent implements OnInit, OnChanges {
       .filter(item => item.value.workItemId === workItemId);
   }
 
-  /** Returns all material rows linked to the given workItemId. */
-  getMaterialsForWorkItem(workItemId: string): any[] {
-    if (!this.materials || !workItemId) return [];
-    return this.materials.controls
-      .map((ctrl, index) => ({ value: ctrl.getRawValue(), index }))
-      .filter(item => item.value.workItemId === workItemId);
-  }
+
 
   get missingSkillGroups(): string[] {
     if (!this.formArray || !this.mechanics) return [];
@@ -507,5 +489,74 @@ export class Step4PreventiveComponent implements OnInit, OnChanges {
     if (this.isReadOnly) return;
     this.mechanics.removeAt(mechanicIndex);
     this.cdr.markForCheck();
+  }
+
+  // --- Audio Recording Logic ---
+  async startRecording(): Promise<void> {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      this.mediaRecorder = new MediaRecorder(stream);
+      this.audioChunks = [];
+
+      this.mediaRecorder.ondataavailable = (event) => {
+        if (event.data.size > 0) {
+          this.audioChunks.push(event.data);
+        }
+      };
+
+      this.mediaRecorder.onstop = () => {
+        this.audioBlob = new Blob(this.audioChunks, { type: 'audio/webm' });
+        const objUrl = URL.createObjectURL(this.audioBlob);
+        this.audioUrl = this.sanitizer.bypassSecurityTrustResourceUrl(objUrl);
+        this.isRecording = false;
+
+        // Update form group
+        this.pmForm.get('audioUrl')?.setValue(objUrl);
+        this.pmForm.get('audioBlob')?.setValue(this.audioBlob);
+
+        // Stop all tracks
+        stream.getTracks().forEach(track => track.stop());
+        this.cdr.markForCheck();
+      };
+
+      this.mediaRecorder.start();
+      this.isRecording = true;
+      this.cdr.markForCheck();
+    } catch (err) {
+      console.error('Error accessing microphone', err);
+      this.utilityService.showError('Microphone access denied or unavailable.');
+    }
+  }
+
+  stopRecording(save: boolean = true): void {
+    if (this.mediaRecorder && this.isRecording) {
+      if (!save) {
+        this.audioChunks = [];
+      }
+      this.mediaRecorder.stop();
+    }
+  }
+
+  deleteRecording(): void {
+    this.audioBlob = null;
+    this.audioUrl = null;
+    this.audioChunks = [];
+    this.pmForm.get('audioUrl')?.setValue(null);
+    this.pmForm.get('audioBlob')?.setValue(null);
+    this.cdr.markForCheck();
+  }
+
+  getSafeUrl(url: string): SafeResourceUrl {
+    if (!url) {
+      return this.sanitizer.bypassSecurityTrustResourceUrl('');
+    }
+    if (!this.safeUrlCache.has(url)) {
+      this.safeUrlCache.set(url, this.sanitizer.bypassSecurityTrustResourceUrl(url));
+    }
+    return this.safeUrlCache.get(url)!;
+  }
+
+  getAudioUrl(url: string): SafeResourceUrl | null {
+    return url ? this.getSafeUrl(url) : null;
   }
 }
