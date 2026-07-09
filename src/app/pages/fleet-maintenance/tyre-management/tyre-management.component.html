@@ -36,14 +36,80 @@
     <div class="truck-diagram">
       <div class="truck-diagram-inner">
 
+        <!-- ======================================================
+             VEHICLE MECHANICAL FRAME (CHASSIS & SHAFT BACKGROUND)
+             ====================================================== -->
+        <div class="chassis-frame" [style.left.px]="stepneyColumns().length ? 160 : 20">
+          <div class="main-rail rail-upper">
+            <span class="rail-highlight"></span>
+            <span class="rail-rivet rivet-1"></span>
+            <span class="rail-rivet rivet-2"></span>
+            <span class="rail-rivet rivet-3"></span>
+            <span class="rail-rivet rivet-4"></span>
+            <span class="rail-rivet rivet-5"></span>
+            <span class="rail-rivet rivet-6"></span>
+            <span class="rail-rivet rivet-7"></span>
+            <span class="rail-rivet rivet-8"></span>
+          </div>
+          <div class="main-rail rail-lower">
+            <span class="rail-highlight"></span>
+            <span class="rail-rivet rivet-1"></span>
+            <span class="rail-rivet rivet-2"></span>
+            <span class="rail-rivet rivet-3"></span>
+            <span class="rail-rivet rivet-4"></span>
+            <span class="rail-rivet rivet-5"></span>
+            <span class="rail-rivet rivet-6"></span>
+            <span class="rail-rivet rivet-7"></span>
+            <span class="rail-rivet rivet-8"></span>
+          </div>
+          <div class="cross-member cross-member-1"><span class="cross-highlight"></span></div>
+          <div class="cross-member cross-member-2"><span class="cross-highlight"></span></div>
+          <div class="cross-member cross-member-3"><span class="cross-highlight"></span></div>
+          <div class="cross-member cross-member-4"><span class="cross-highlight"></span></div>
+          <div class="cross-member cross-member-5"><span class="cross-highlight"></span></div>
+          <div class="cross-member cross-member-6"><span class="cross-highlight"></span></div>
+          <div class="cross-member cross-member-7"><span class="cross-highlight"></span></div>
+        </div>
+
+        <div class="propeller-shaft-assembly" [style.left.px]="stepneyColumns().length ? 230 : 80">
+          <div class="universal-joint universal-joint-rear">
+            <span class="joint-horizontal"></span>
+            <span class="joint-vertical"></span>
+            <span class="joint-center"></span>
+          </div>
+          <div class="main-drive-shaft">
+            <span class="drive-shaft-highlight"></span>
+          </div>
+          <div class="slip-yoke">
+            <span class="yoke-line yoke-line-1"></span>
+            <span class="yoke-line yoke-line-2"></span>
+            <span class="yoke-line yoke-line-3"></span>
+          </div>
+          <div class="universal-joint universal-joint-front">
+            <span class="joint-horizontal"></span>
+            <span class="joint-vertical"></span>
+            <span class="joint-center"></span>
+          </div>
+        </div>
+
+        <div class="transmission-connector">
+          <div class="transmission-neck"></div>
+          <div class="transmission-body">
+            <span class="transmission-ring ring-1"></span>
+            <span class="transmission-ring ring-2"></span>
+            <span class="transmission-ring ring-3"></span>
+          </div>
+          <div class="cabin-coupling">
+            <span class="coupling-center"></span>
+          </div>
+        </div>
+
+        <!-- Global Cabin Image aligned at the front of the chassis -->
+        <img src="images/vehicle/truckCabin.png" class="truck-cabin-img" alt="Truck Cabin">
+
         @if (stepneyColumns().length) {
         <div class="axle-section stepney-section" [class.wide]="stepneyColumns().length > 1">
           <span class="axle-label">Stepney</span>
-          <div class="chassis-rail">
-            <span class="rail-line"></span>
-            <span class="rail-shaft"></span>
-            <span class="rail-line"></span>
-          </div>
 
           <div class="axle-columns stepney-columns">
             @for (column of stepneyColumns(); track column.left.label) {
@@ -58,11 +124,26 @@
                   <span>Position: {{ column.left.label }}</span>
                   <span>Status: {{ column.left.statusMeta.label }}</span>
                 </span>
-                <span class="tyre-tread tyre-tread-top"></span>
-                <span class="tyre-chip">
+                <div class="tyre">
+                  <div class="tyre-shoulder top"></div>
+                  <div class="tyre-tread">
+                    @for (col of treadRows; track $index) {
+                    <div class="tread-col">
+                      <span class="groove groove-top"></span>
+                      <span class="groove groove-center"></span>
+                      <span class="groove groove-bottom"></span>
+                    </div>
+                    }
+                  </div>
+                  <div class="tyre-shoulder bottom"></div>
+                </div>
+                <div class="tyre-info">
                   <span class="tyre-code">{{ column.left.tyre?.tyreNumber || column.left.label }}</span>
-                </span>
-                <span class="tyre-tread tyre-tread-bottom"></span>
+                  @if (column.left.tyre && column.left.tyre['health'] !== undefined && column.left.tyre['health'] !==
+                  null) {
+                  <span class="health">{{ column.left.tyre['health'] }}%</span>
+                  }
+                </div>
               </button>
 
               <div class="suspension-block"></div>
@@ -76,11 +157,26 @@
                   <span>Position: {{ column.right.label }}</span>
                   <span>Status: {{ column.right.statusMeta.label }}</span>
                 </span>
-                <span class="tyre-tread tyre-tread-top"></span>
-                <span class="tyre-chip">
+                <div class="tyre">
+                  <div class="tyre-shoulder top"></div>
+                  <div class="tyre-tread">
+                    @for (col of treadRows; track $index) {
+                    <div class="tread-col">
+                      <span class="groove groove-top"></span>
+                      <span class="groove groove-center"></span>
+                      <span class="groove groove-bottom"></span>
+                    </div>
+                    }
+                  </div>
+                  <div class="tyre-shoulder bottom"></div>
+                </div>
+                <div class="tyre-info">
                   <span class="tyre-code">{{ column.right.tyre?.tyreNumber || column.right.label }}</span>
-                </span>
-                <span class="tyre-tread tyre-tread-bottom"></span>
+                  @if (column.right.tyre && column.right.tyre['health'] !== undefined && column.right.tyre['health'] !==
+                  null) {
+                  <span class="health">{{ column.right.tyre['health'] }}%</span>
+                  }
+                </div>
               </button>
               }
             </div>
@@ -93,129 +189,294 @@
         <div class="axle-section axle-diagram-section">
           <span class="axle-label">{{ axle.label }}</span>
 
-          <div class="single-axle-stack">
-            <div class="axle-vertical-line"></div>
+          <div class="axle-assembly rear-axle">
+            <!-- COMPLETE VERTICAL AXLE TUBE -->
+            <div class="axle-tube">
+              <span class="axle-metal-highlight"></span>
+              <div class="axle-collar collar-upper"></div>
+              <div class="axle-collar collar-lower"></div>
+            </div>
 
-            @if (axle.leftOuter; as position) {
-            <button type="button" class="tyre-node tyre-node-3d top-outer" [class]="position.statusMeta.cssClass"
-              [class.clickable]="isClickable(position.tyre)" (click)="onTyreNodeClick(position.tyre, position.label)">
-              <span class="tyre-tooltip">
-                <strong>{{ position.tyre?.tyreNumber || 'Empty' }}</strong>
-                <span>Position: {{ position.label }}</span>
-                <span>Status: {{ position.statusMeta.label }}</span>
-              </span>
-              <span class="tyre-tread tyre-tread-top"></span>
-              <span class="tyre-chip">
-                <span class="tyre-code">{{ position.tyre?.tyreNumber || position.label }}</span>
-              </span>
-              <span class="tyre-tread tyre-tread-bottom"></span>
-            </button>
-            }
+            <!-- UPPER WHEEL END CONNECTOR -->
+            <div class="wheel-end wheel-end-upper">
+              <div class="bearing-housing">
+                <span class="bearing-ring"></span>
+                <span class="bearing-cap"></span>
+              </div>
 
-            @if (axle.leftInner; as position) {
-            <button type="button" class="tyre-node tyre-node-3d top-inner" [class]="position.statusMeta.cssClass"
-              [class.clickable]="isClickable(position.tyre)" (click)="onTyreNodeClick(position.tyre, position.label)">
-              <span class="tyre-tooltip">
-                <strong>{{ position.tyre?.tyreNumber || 'Empty' }}</strong>
-                <span>Position: {{ position.label }}</span>
-                <span>Status: {{ position.statusMeta.label }}</span>
-              </span>
-              <span class="tyre-tread tyre-tread-top"></span>
-              <span class="tyre-chip">
-                <span class="tyre-code">{{ position.tyre?.tyreNumber || position.label }}</span>
-              </span>
-              <span class="tyre-tread tyre-tread-bottom"></span>
-            </button>
-            }
+              <!-- Tyres container -->
+              <div class="wheel-tyres">
+                @if (axle.leftOuter; as position) {
+                <button type="button" class="tyre-node tyre-node-3d top-outer" [class]="position.statusMeta.cssClass"
+                  [class.clickable]="isClickable(position.tyre)"
+                  (click)="onTyreNodeClick(position.tyre, position.label)">
+                  <span class="tyre-tooltip">
+                    <strong>{{ position.tyre?.tyreNumber || 'Empty' }}</strong>
+                    <span>Position: {{ position.label }}</span>
+                    <span>Status: {{ position.statusMeta.label }}</span>
+                  </span>
+                  <div class="tyre">
+                    <div class="tyre-shoulder top"></div>
+                    <div class="tyre-tread">
+                      @for (col of treadRows; track $index) {
+                      <div class="tread-col">
+                        <span class="groove groove-top"></span>
+                        <span class="groove groove-center"></span>
+                        <span class="groove groove-bottom"></span>
+                      </div>
+                      }
+                    </div>
+                    <div class="tyre-shoulder bottom"></div>
+                  </div>
+                  <div class="tyre-info">
+                    <span class="tyre-code">{{ position.tyre?.tyreNumber || position.label }}</span>
+                    @if (position.tyre && position.tyre['health'] !== undefined && position.tyre['health'] !== null) {
+                    <span class="health">{{ position.tyre['health'] }}%</span>
+                    }
+                  </div>
+                </button>
+                }
 
-            <div class="axle-hub"></div>
+                @if (axle.leftInner; as position) {
+                <button type="button" class="tyre-node tyre-node-3d top-inner" [class]="position.statusMeta.cssClass"
+                  [class.clickable]="isClickable(position.tyre)"
+                  (click)="onTyreNodeClick(position.tyre, position.label)">
+                  <span class="tyre-tooltip">
+                    <strong>{{ position.tyre?.tyreNumber || 'Empty' }}</strong>
+                    <span>Position: {{ position.label }}</span>
+                    <span>Status: {{ position.statusMeta.label }}</span>
+                  </span>
+                  <div class="tyre">
+                    <div class="tyre-shoulder top"></div>
+                    <div class="tyre-tread">
+                      @for (col of treadRows; track $index) {
+                      <div class="tread-col">
+                        <span class="groove groove-top"></span>
+                        <span class="groove groove-center"></span>
+                        <span class="groove groove-bottom"></span>
+                      </div>
+                      }
+                    </div>
+                    <div class="tyre-shoulder bottom"></div>
+                  </div>
+                  <div class="tyre-info">
+                    <span class="tyre-code">{{ position.tyre?.tyreNumber || position.label }}</span>
+                    @if (position.tyre && position.tyre['health'] !== undefined && position.tyre['health'] !== null) {
+                    <span class="health">{{ position.tyre['health'] }}%</span>
+                    }
+                  </div>
+                </button>
+                }
+              </div>
+            </div>
 
-            @if (axle.rightInner; as position) {
-            <button type="button" class="tyre-node tyre-node-3d bottom-inner" [class]="position.statusMeta.cssClass"
-              [class.clickable]="isClickable(position.tyre)" (click)="onTyreNodeClick(position.tyre, position.label)">
-              <span class="tyre-tooltip">
-                <strong>{{ position.tyre?.tyreNumber || 'Empty' }}</strong>
-                <span>Position: {{ position.label }}</span>
-                <span>Status: {{ position.statusMeta.label }}</span>
-              </span>
-              <span class="tyre-tread tyre-tread-top"></span>
-              <span class="tyre-chip">
-                <span class="tyre-code">{{ position.tyre?.tyreNumber || position.label }}</span>
-              </span>
-              <span class="tyre-tread tyre-tread-bottom"></span>
-            </button>
-            }
+            <!-- DIFFERENTIAL HOUSING -->
+            <div class="differential-housing">
+              <div class="differential-shell">
+                <div class="differential-cover">
+                  <span class="diff-bolt bolt-1"></span>
+                  <span class="diff-bolt bolt-2"></span>
+                  <span class="diff-bolt bolt-3"></span>
+                  <span class="diff-bolt bolt-4"></span>
+                  <span class="diff-bolt bolt-5"></span>
+                  <span class="diff-bolt bolt-6"></span>
+                  <span class="diff-bolt bolt-7"></span>
+                  <span class="diff-bolt bolt-8"></span>
+                  <div class="differential-center">
+                    <span class="center-bearing"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
 
-            @if (axle.rightOuter; as position) {
-            <button type="button" class="tyre-node tyre-node-3d bottom-outer" [class]="position.statusMeta.cssClass"
-              [class.clickable]="isClickable(position.tyre)" (click)="onTyreNodeClick(position.tyre, position.label)">
-              <span class="tyre-tooltip">
-                <strong>{{ position.tyre?.tyreNumber || 'Empty' }}</strong>
-                <span>Position: {{ position.label }}</span>
-                <span>Status: {{ position.statusMeta.label }}</span>
-              </span>
-              <span class="tyre-tread tyre-tread-top"></span>
-              <span class="tyre-chip">
-                <span class="tyre-code">{{ position.tyre?.tyreNumber || position.label }}</span>
-              </span>
-              <span class="tyre-tread tyre-tread-bottom"></span>
-            </button>
-            }
-          </div>
+            <!-- LOWER WHEEL END CONNECTOR -->
+            <div class="wheel-end wheel-end-lower">
+              <div class="bearing-housing">
+                <span class="bearing-ring"></span>
+                <span class="bearing-cap"></span>
+              </div>
 
-          <div class="chassis-rail">
-            <span class="rail-line"></span>
-            <span class="rail-shaft"></span>
-            <span class="rail-line"></span>
+              <!-- Tyres container -->
+              <div class="wheel-tyres">
+                @if (axle.rightInner; as position) {
+                <button type="button" class="tyre-node tyre-node-3d bottom-inner" [class]="position.statusMeta.cssClass"
+                  [class.clickable]="isClickable(position.tyre)"
+                  (click)="onTyreNodeClick(position.tyre, position.label)">
+                  <span class="tyre-tooltip">
+                    <strong>{{ position.tyre?.tyreNumber || 'Empty' }}</strong>
+                    <span>Position: {{ position.label }}</span>
+                    <span>Status: {{ position.statusMeta.label }}</span>
+                  </span>
+                  <div class="tyre">
+                    <div class="tyre-shoulder top"></div>
+                    <div class="tyre-tread">
+                      @for (col of treadRows; track $index) {
+                      <div class="tread-col">
+                        <span class="groove groove-top"></span>
+                        <span class="groove groove-center"></span>
+                        <span class="groove groove-bottom"></span>
+                      </div>
+                      }
+                    </div>
+                    <div class="tyre-shoulder bottom"></div>
+                  </div>
+                  <div class="tyre-info">
+                    <span class="tyre-code">{{ position.tyre?.tyreNumber || position.label }}</span>
+                    @if (position.tyre && position.tyre['health'] !== undefined && position.tyre['health'] !== null) {
+                    <span class="health">{{ position.tyre['health'] }}%</span>
+                    }
+                  </div>
+                </button>
+                }
+
+                @if (axle.rightOuter; as position) {
+                <button type="button" class="tyre-node tyre-node-3d bottom-outer" [class]="position.statusMeta.cssClass"
+                  [class.clickable]="isClickable(position.tyre)"
+                  (click)="onTyreNodeClick(position.tyre, position.label)">
+                  <span class="tyre-tooltip">
+                    <strong>{{ position.tyre?.tyreNumber || 'Empty' }}</strong>
+                    <span>Position: {{ position.label }}</span>
+                    <span>Status: {{ position.statusMeta.label }}</span>
+                  </span>
+                  <div class="tyre">
+                    <div class="tyre-shoulder top"></div>
+                    <div class="tyre-tread">
+                      @for (col of treadRows; track $index) {
+                      <div class="tread-col">
+                        <span class="groove groove-top"></span>
+                        <span class="groove groove-center"></span>
+                        <span class="groove groove-bottom"></span>
+                      </div>
+                      }
+                    </div>
+                    <div class="tyre-shoulder bottom"></div>
+                  </div>
+                  <div class="tyre-info">
+                    <span class="tyre-code">{{ position.tyre?.tyreNumber || position.label }}</span>
+                    @if (position.tyre && position.tyre['health'] !== undefined && position.tyre['health'] !== null) {
+                    <span class="health">{{ position.tyre['health'] }}%</span>
+                    }
+                  </div>
+                </button>
+                }
+              </div>
+            </div>
           </div>
         </div>
         }
 
         <div class="truck-cab">
           @if (frontAxleColumn(); as front) {
-          <div class="cab-front-axle">
-            <button type="button" class="tyre-node tyre-node-3d front-left-tyre"
-              [class]="front.left.statusMeta.cssClass" [class.clickable]="isIssued(front.left.tyre)"
-              (click)="onTyreNodeClick(front.left.tyre, front.left.label)">
-              <span class="tyre-tooltip">
-                <strong>{{ front.left.tyre?.tyreNumber || 'Empty' }}</strong>
-                <span>Position: {{ front.left.label }}</span>
-                <span>Status: {{ front.left.statusMeta.label }}</span>
-              </span>
-              <span class="tyre-tread tyre-tread-top"></span>
-              <span class="tyre-chip">
-                <span class="tyre-code">{{ front.left.tyre?.tyreNumber || front.left.label }}</span>
-              </span>
-              <span class="tyre-tread tyre-tread-bottom"></span>
-            </button>
+          <div class="axle-assembly front-axle">
+            <!-- COMPLETE VERTICAL AXLE TUBE -->
+            <div class="axle-tube">
+              <span class="axle-metal-highlight"></span>
+              <div class="axle-collar collar-upper"></div>
+              <div class="axle-collar collar-lower"></div>
+            </div>
 
-            <span class="cab-front-axle-bar"></span>
+            <!-- UPPER END -->
+            <div class="wheel-end wheel-end-upper">
+              <div class="bearing-housing">
+                <span class="bearing-ring"></span>
+                <span class="bearing-cap"></span>
+              </div>
 
-            <button type="button" class="tyre-node tyre-node-3d front-right-tyre"
-              [class]="front.right.statusMeta.cssClass" [class.clickable]="isIssued(front.right.tyre)"
-              (click)="onTyreNodeClick(front.right.tyre, front.right.label)">
-              <span class="tyre-tooltip">
-                <strong>{{ front.right.tyre?.tyreNumber || 'Empty' }}</strong>
-                <span>Position: {{ front.right.label }}</span>
-                <span>Status: {{ front.right.statusMeta.label }}</span>
-              </span>
-              <span class="tyre-tread tyre-tread-top"></span>
-              <span class="tyre-chip">
-                <span class="tyre-code">{{ front.right.tyre?.tyreNumber || front.right.label }}</span>
-              </span>
-              <span class="tyre-tread tyre-tread-bottom"></span>
-            </button>
+              <!-- Tyres container -->
+              <div class="wheel-tyres">
+                <button type="button" class="tyre-node tyre-node-3d front-left-tyre"
+                  [class]="front.left.statusMeta.cssClass" [class.clickable]="isIssued(front.left.tyre)"
+                  (click)="onTyreNodeClick(front.left.tyre, front.left.label)">
+                  <span class="tyre-tooltip">
+                    <strong>{{ front.left.tyre?.tyreNumber || 'Empty' }}</strong>
+                    <span>Position: {{ front.left.label }}</span>
+                    <span>Status: {{ front.left.statusMeta.label }}</span>
+                  </span>
+                  <div class="tyre">
+                    <div class="tyre-shoulder top"></div>
+                    <div class="tyre-tread">
+                      @for (col of treadRows; track $index) {
+                      <div class="tread-col">
+                        <span class="groove groove-top"></span>
+                        <span class="groove groove-center"></span>
+                        <span class="groove groove-bottom"></span>
+                      </div>
+                      }
+                    </div>
+                    <div class="tyre-shoulder bottom"></div>
+                  </div>
+                  <div class="tyre-info">
+                    <span class="tyre-code">{{ front.left.tyre?.tyreNumber || front.left.label }}</span>
+                    @if (front.left.tyre && front.left.tyre['health'] !== undefined && front.left.tyre['health'] !==
+                    null) {
+                    <span class="health">{{ front.left.tyre['health'] }}%</span>
+                    }
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            <!-- FRONT DIFFERENTIAL -->
+            <div class="differential-housing">
+              <div class="differential-shell">
+                <div class="differential-cover">
+                  <span class="diff-bolt bolt-1"></span>
+                  <span class="diff-bolt bolt-2"></span>
+                  <span class="diff-bolt bolt-3"></span>
+                  <span class="diff-bolt bolt-4"></span>
+                  <span class="diff-bolt bolt-5"></span>
+                  <span class="diff-bolt bolt-6"></span>
+                  <span class="diff-bolt bolt-7"></span>
+                  <span class="diff-bolt bolt-8"></span>
+                  <div class="differential-center">
+                    <span class="center-bearing"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- LOWER END -->
+            <div class="wheel-end wheel-end-lower">
+              <div class="bearing-housing">
+                <span class="bearing-ring"></span>
+                <span class="bearing-cap"></span>
+              </div>
+
+              <!-- Tyres container -->
+              <div class="wheel-tyres">
+                <button type="button" class="tyre-node tyre-node-3d front-right-tyre"
+                  [class]="front.right.statusMeta.cssClass" [class.clickable]="isIssued(front.right.tyre)"
+                  (click)="onTyreNodeClick(front.right.tyre, front.right.label)">
+                  <span class="tyre-tooltip">
+                    <strong>{{ front.right.tyre?.tyreNumber || 'Empty' }}</strong>
+                    <span>Position: {{ front.right.label }}</span>
+                    <span>Status: {{ front.right.statusMeta.label }}</span>
+                  </span>
+                  <div class="tyre">
+                    <div class="tyre-shoulder top"></div>
+                    <div class="tyre-tread">
+                      @for (col of treadRows; track $index) {
+                      <div class="tread-col">
+                        <span class="groove groove-top"></span>
+                        <span class="groove groove-center"></span>
+                        <span class="groove groove-bottom"></span>
+                      </div>
+                      }
+                    </div>
+                    <div class="tyre-shoulder bottom"></div>
+                  </div>
+                  <div class="tyre-info">
+                    <span class="tyre-code">{{ front.right.tyre?.tyreNumber || front.right.label }}</span>
+                    @if (front.right.tyre && front.right.tyre['health'] !== undefined && front.right.tyre['health'] !==
+                    null) {
+                    <span class="health">{{ front.right.tyre['health'] }}%</span>
+                    }
+                  </div>
+                </button>
+              </div>
+            </div>
           </div>
           }
-
-          <div class="truck-cab-body">
-            <div class="truck-cab-roof"></div>
-            <div class="truck-cab-grille"></div>
-            <div class="truck-cab-window"></div>
-            <div class="truck-cab-mirror mirror-top"></div>
-            <div class="truck-cab-mirror mirror-bottom"></div>
-            <div class="truck-cab-bumper"></div>
-          </div>
         </div>
 
       </div>
