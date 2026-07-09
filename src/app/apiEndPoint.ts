@@ -1282,6 +1282,10 @@ export const FLEET_OPERATIONS_ENDPOINTS = {
 export const VEHICLE_DAILY_KILOMETER_ENDPOINTS = {
     GET_ALL: `vehicleDailyKilometer/search-vehicleDailyKilometer`
 }
+export const TRIP_BUDGET_ASSIGNMENT_ENDPOINTS = {
+    GET_ALL: `tripBudgetAssignment/search-tripBudgetAssignment`,
+    GET_DETAIL: `tripBudgetAssignment/details-tripBudgetAssignment`,
+}
 export const VEHICLE_STATUS_LOG_ENDPOINTS = {
     GET_ALL: `vehicleStatusLog/search-vehicleStatusLog`
 }

@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { FLEET_OPERATIONS_ENDPOINTS, TRIP_ENDPOINTS } from '@/apiEndPoint';
+import { FLEET_OPERATIONS_ENDPOINTS, TRIP_BUDGET_ASSIGNMENT_ENDPOINTS, TRIP_ENDPOINTS } from '@/apiEndPoint';
 import { ApiClientService } from '@/core/api/api-client.service';
 
 @Injectable({
@@ -40,7 +40,9 @@ export class FleetOperationsService {
     return this.apiClient.post<{ status: string; data: any }>(FLEET_OPERATIONS_ENDPOINTS['ADD'], data);
   }
 
-  getFleetOperationsDetail(id: string, payload: any): Observable<any> {
-    return this.apiClient.post(`${FLEET_OPERATIONS_ENDPOINTS['GET_DETAIL']}/${id}`, payload);
+  getTripBudgetAssignment(payload: any): Observable<any> {
+    return this.apiClient.post(`${TRIP_BUDGET_ASSIGNMENT_ENDPOINTS['GET_ALL']}`, payload);
   }
+
+
 }
