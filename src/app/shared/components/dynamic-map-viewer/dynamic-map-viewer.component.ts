@@ -5,6 +5,7 @@ import { DialogModule } from 'primeng/dialog';
 import { TableModule } from 'primeng/table';
 import { Subscription } from 'rxjs';
 import * as L from 'leaflet';
+import '@/shared/leaflet-global'; // ensures window.L is set for the markercluster UMD factory
 import 'leaflet.markercluster';
 import { OlaMapsService } from '@/core/ola-maps/ola-maps.service';
 
