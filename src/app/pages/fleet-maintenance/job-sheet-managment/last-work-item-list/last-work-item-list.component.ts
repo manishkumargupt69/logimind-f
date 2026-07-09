@@ -6,7 +6,6 @@ import { MasterListComponent } from '@/shared/master-list.component';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { JobSheetFormService } from '../job-sheet-form.service';
 import { UtilityService } from '@/layout/service/utility.service';
-import { environment } from 'src/environment/environment';
 import type { ColDef } from 'ag-grid-community';
 
 @Component({
@@ -30,7 +29,7 @@ export class LastWorkItemListComponent implements OnInit {
   readonly t = this.translationService.translate.bind(this.translationService);
   readonly tableKey = 'LAST-WORK-ITEM-LIST';
 
-  vehicleEndpoint = environment.baseUrls.api + 'vehicle/search-vehicle';
+  vehicleEndpoint = 'vehicle/search-vehicle';
   vehiclePayload = {
     page: 1,
     limit: 100,
