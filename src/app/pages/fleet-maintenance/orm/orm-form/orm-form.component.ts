@@ -16,6 +16,7 @@ import {
   Validators,
 } from '@angular/forms';
 import { Router } from '@angular/router';
+import { HttpClient } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
 
@@ -128,6 +129,7 @@ export class OrmFormComponent implements OnInit, OnChanges {
   private fleetService = inject(FleetMaintenanceService);
   private utilityService = inject(UtilityService);
   private apiClient = inject(ApiClientService);
+  private http = inject(HttpClient);
   readonly translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
 
@@ -152,6 +154,7 @@ export class OrmFormComponent implements OnInit, OnChanges {
 
   // ─── Supervisor role (loaded once from processLevel) ──────────────────────
   supervisorRoleName = '';
+  itemGroupName = '';
 
   // ─── Prefilled selected-option data for lazy-dropdowns ────────────────────
   tripSheetSelectedData: any = null;
@@ -218,20 +221,7 @@ export class OrmFormComponent implements OnInit, OnChanges {
     sortOrder: 'asc',
   };
 
-  readonly workGroupPayload = {
-    page: 0,
-    limit: 25,
-    select: {
-      id: true,
-      itemWorkGroupMasterId: true,
-      itemWorkSubGroup: { select: { id: true, codeType: true, codeValue: true } },
-    },
-    filters: {
-      itemWorkGroupMaster: {
-        itemWorkGroup: { codeValue: 'Fleet Maintenance' },
-      },
-    },
-  };
+  workGroupPayload: any = {};
 
   readonly nearestCityPayload = { sortBy: 'name', sortOrder: 'asc' };
 
@@ -316,8 +306,9 @@ export class OrmFormComponent implements OnInit, OnChanges {
   ngOnInit(): void {
     this.initForm();
     this.readNavigationState();
+    this.rebuildWorkGroupPayload();
     this.loadSupervisorRole();
-    this.loadDefaultItemGroup();
+    this.loadItemGroupParam();
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -398,8 +389,7 @@ export class OrmFormComponent implements OnInit, OnChanges {
         this.cdr.markForCheck();
 
         const url = `${environment.baseUrls.api}public/getLocation`;
-        // We use ApiClientService instead of raw HttpClient
-        this.apiClient.post<any>(url, { address: query }).subscribe({
+        this.http.post<any>(url, { address: query }).subscribe({
           next: (res: any) => {
             this.locationSuggestions = res?.data ? [res.data] : [];
             this.isLocationSearching = false;
@@ -461,7 +451,7 @@ export class OrmFormComponent implements OnInit, OnChanges {
       sortOrder: 'desc',
       filters: { parameterName: 'Fleet-Maintenance-Supervisor-Role' },
     };
-    this.apiClient.post<any>(url, payload).subscribe({
+    this.http.post<any>(url, payload).subscribe({
       next: (res: any) => {
         const data = res?.data?.data || res?.data || [];
         this.supervisorRoleName = data[0]?.parameterValue || '';
@@ -482,9 +472,9 @@ export class OrmFormComponent implements OnInit, OnChanges {
       limit: 1,
       sortBy: 'nameCode',
       sortOrder: 'asc',
-      filters: { nameCode: { contains: 'Fleet Maintenance' } }
+      filters: { nameCode: { contains: this.itemGroupName } }
     };
-    this.apiClient.post<any>(igUrl, igPayload).subscribe({
+    this.http.post<any>(igUrl, igPayload).subscribe({
       next: (igRes: any) => {
         const itemGroupId = igRes?.data?.data?.[0]?.id || igRes?.data?.[0]?.id;
         if (itemGroupId) {
@@ -519,6 +509,49 @@ export class OrmFormComponent implements OnInit, OnChanges {
       filters: Object.keys(userCompanySome).length > 0
         ? { userCompany: { some: userCompanySome } }
         : {}
+    };
+    this.cdr.markForCheck();
+  }
+
+  // ─── Load item group parameter ─────────────────────────────────────────────
+  private loadItemGroupParam(): void {
+    const url = `${API}${PROCESS_LEVEL_ENDPOINTS.GET_ALL}`;
+    const payload = {
+      page: 1,
+      limit: 1,
+      sortBy: 'createdAt',
+      sortOrder: 'desc',
+      filters: { parameterName: 'Fleet-Maintenance-Item-Group' },
+    };
+    this.http.post<any>(url, payload).subscribe({
+      next: (res: any) => {
+        const data = res?.data?.data || res?.data || [];
+        this.itemGroupName = data[0]?.parameterValue || 'Fleet Maintenance';
+        this.rebuildWorkGroupPayload();
+        this.loadDefaultItemGroup();
+      },
+      error: () => {
+        this.itemGroupName = 'Fleet Maintenance';
+        this.rebuildWorkGroupPayload();
+        this.loadDefaultItemGroup();
+      }
+    });
+  }
+
+  private rebuildWorkGroupPayload(): void {
+    this.workGroupPayload = {
+      page: 0,
+      limit: 25,
+      select: {
+        id: true,
+        itemWorkGroupMasterId: true,
+        itemWorkSubGroup: { select: { id: true, codeType: true, codeValue: true } },
+      },
+      filters: {
+        itemWorkGroupMaster: {
+          itemWorkGroup: { codeValue: this.itemGroupName },
+        },
+      },
     };
     this.cdr.markForCheck();
   }
