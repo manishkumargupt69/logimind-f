@@ -1,14 +1,20 @@
-<div class="card p-4">
-  <div class="flex justify-between items-center mb-4">
-    <h2 class="text-xl font-bold">{{ t('label.tyreFleetManagement', 'Tyre Fleet Management') }}</h2>
-    <button
-      pButton
-      type="button"
-      icon="pi pi-plus"
-      [label]="t('buttons.addOrderBill', 'Add Order Bill')"
-      class="p-button-primary"
-      (click)="navigateToAddOrderBill()"
-    ></button>
-  </div>
-  <p class="text-gray-500">{{ t('messages.selectActionAbove', 'Use the button above to create a new tyre order bill.') }}</p>
-</div>
+<app-master-list
+  [tableKey]="tableKey"
+  [rowData]="rowData"
+  [columnDefs]="columnDefs"
+  [totalItems]="totalItems"
+  [page]="lastPayload.page"
+  [limit]="lastPayload.limit"
+  (payloadChange)="onTablePayload($event)"
+  (add)="onAddAction()"
+  (edit)="onEditAction($event)"
+  (view)="onViewAction($event)"
+  (delete)="onDeleteAction($event)"
+  [button1Show]="true"
+  [button1Label]="t('buttons.sendToVendor', 'Send to Vendor')"
+  [button1Icon]="'pi pi-send'"
+  (button1Function)="onSendToVendor($event)"
+>
+</app-master-list>
+
+<p-confirmDialog></p-confirmDialog>

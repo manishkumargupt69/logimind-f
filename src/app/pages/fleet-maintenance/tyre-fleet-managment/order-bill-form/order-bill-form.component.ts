@@ -15,7 +15,7 @@ import {
   ReactiveFormsModule,
 } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
 
 import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
@@ -39,6 +39,8 @@ import { TooltipModule } from 'primeng/tooltip';
 import { DatePicker } from 'primeng/datepicker';
 import { SelectModule } from 'primeng/select';
 import { Textarea } from 'primeng/textarea';
+import { ConfirmationService } from 'primeng/api';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
 
 export type OrderType = 'Scrap' | 'Claim' | 'Retread';
 
@@ -85,16 +87,20 @@ const ORDER_TYPE_OPTIONS: Array<{ label: string; value: OrderType }> = [
     DatePicker,
     SelectModule,
     Textarea,
+    ConfirmDialogModule,
   ],
+  providers: [ConfirmationService],
   templateUrl: './order-bill-form.component.html',
   styleUrl: './order-bill-form.component.scss',
 })
 export class OrderBillFormComponent implements OnInit, OnDestroy {
   private fb = inject(FormBuilder);
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
   private tyreFleetService = inject(TyreFleetService);
   private utilityService = inject(UtilityService);
   private cdr = inject(ChangeDetectorRef);
+  private confirmationService = inject(ConfirmationService);
   readonly translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
 
@@ -255,9 +261,25 @@ export class OrderBillFormComponent implements OnInit, OnDestroy {
     ];
     this.syncBalanceQty();
 
-    if (this.isEditMode && this.orderBillId) {
-      this.loadDetail(this.orderBillId);
-    }
+    this.route.queryParams.pipe(takeUntil(this.destroy$)).subscribe((queryParams) => {
+      if (queryParams['viewOnly'] === 'true') {
+        this.viewOnly = true;
+        if (this.orderBillForm) {
+          this.orderBillForm.disable();
+        }
+      }
+    });
+
+    this.route.params.pipe(takeUntil(this.destroy$)).subscribe((params) => {
+      const id = params['id'];
+      if (id) {
+        this.isEditMode = true;
+        this.orderBillId = id;
+        this.loadDetail(id);
+      } else if (this.isEditMode && this.orderBillId) {
+        this.loadDetail(this.orderBillId);
+      }
+    });
   }
 
   initForm(): void {
@@ -334,14 +356,23 @@ export class OrderBillFormComponent implements OnInit, OnDestroy {
       const tyresArray = this.orderBillForm.get('tyres') as FormArray;
       tyresArray.clear();
       data.tyres.forEach((tyre: any) => {
-        tyresArray.push(
-          this.fb.group({
-            tyreId: [tyre.tyreId, Validators.required],
-            saleAmount: [tyre.saleAmount, [Validators.required, Validators.min(0)]],
-            remarks: [tyre.remarks ?? ''],
-            _tyreOption: [tyre._tyreOption ?? { id: tyre.tyreId }],
-          })
-        );
+        const tyreOpt = tyre.tyre ? {
+          ...tyre.tyre,
+          displayLabel: tyre.tyre.tyreNumber
+            ? `${tyre.tyre.tyreNumber}${tyre.tyre.model ? ' - ' + tyre.tyre.model : ''}${tyre.tyre.size ? ' (' + tyre.tyre.size + ')' : ''}`
+            : tyre.tyre.id
+        } : { id: tyre.tyreId };
+
+        const group = this.fb.group({
+          tyreId: [tyre.tyreId, Validators.required],
+          saleAmount: [tyre.saleAmount, [Validators.required, Validators.min(0)]],
+          remarks: [tyre.remarks ?? ''],
+          _tyreOption: [tyre._tyreOption ?? tyreOpt],
+        });
+        if (this.viewOnly) {
+          group.disable();
+        }
+        tyresArray.push(group);
       });
     }
 
@@ -452,6 +483,15 @@ export class OrderBillFormComponent implements OnInit, OnDestroy {
   }
 
   save(): void {
+    if (this.tyresCount !== this.noOfTyres) {
+      this.utilityService.showError(
+        this.t(
+          'errorMessages.tyreCountMismatch',
+          'Number of tyres must equal the tyre list count before saving.'
+        )
+      );
+      return;
+    }
     if (this.orderBillForm.invalid) {
       this.orderBillForm.markAllAsTouched();
       this.utilityService.showError(
@@ -463,8 +503,8 @@ export class OrderBillFormComponent implements OnInit, OnDestroy {
   }
 
   submitOrder(): void {
-    if (!this.canSubmit) {
-      this.utilityService.showWarn(
+    if (this.tyresCount !== this.noOfTyres) {
+      this.utilityService.showError(
         this.t(
           'errorMessages.tyreCountMismatch',
           'Number of tyres must equal the tyre list count before submitting.'
@@ -479,7 +519,18 @@ export class OrderBillFormComponent implements OnInit, OnDestroy {
       );
       return;
     }
-    this.submitForm(true);
+
+    this.confirmationService.confirm({
+      message: this.t(
+        'dialogs.confirmSubmitOrder',
+        'Do you really want to submit this tyre order?'
+      ),
+      header: this.t('dialogs.confirmSubmitHeader', 'Confirm Submit'),
+      icon: 'pi pi-exclamation-triangle',
+      accept: () => {
+        this.submitForm(true);
+      },
+    });
   }
 
   private submitForm(submit: boolean): void {

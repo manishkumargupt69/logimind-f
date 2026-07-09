@@ -15,6 +15,10 @@ export class TyreFleetService {
 
   // ── Order Bill CRUD ─────────────────────────────────────────────────────────
 
+  getOrderBillList(payload: any): Observable<any> {
+    return this.apiClient.post<any>(TYRE_FLEET_ORDER_BILL_ENDPOINTS.GET_ALL, payload);
+  }
+
   addOrderBill(payload: any): Observable<any> {
     return this.apiClient.post<any>(TYRE_FLEET_ORDER_BILL_ENDPOINTS.ADD, payload);
   }
@@ -24,7 +28,61 @@ export class TyreFleetService {
   }
 
   getOrderBillDetail(id: string): Observable<any> {
-    return this.apiClient.post<any>(`${TYRE_FLEET_ORDER_BILL_ENDPOINTS.GET_DETAIL}/${id}`, {});
+    const payload = {
+      include: {
+        tyres: {
+          include: {
+            tyre: {
+              select: {
+                id: true,
+                tyreNumber: true,
+                make: true,
+                model: true,
+                size: true,
+                totalKms: true,
+                currentDepth: true,
+                purchaseDate: true,
+                currentCost: true,
+                purchaseCost: true,
+                life: true,
+                status: {
+                  select: {
+                    codeValue: true
+                  }
+                }
+              }
+            }
+          }
+        },
+        vendor: {
+          select: {
+            nameCode: true,
+            id: true
+          }
+        },
+        store: {
+          select: {
+            storeName: true,
+            id: true
+          }
+        },
+        location: {
+          select: {
+            nameCode: true,
+            id: true
+          }
+        }
+      }
+    };
+    return this.apiClient.post<any>(`${TYRE_FLEET_ORDER_BILL_ENDPOINTS.GET_DETAIL}/${id}`, payload);
+  }
+
+  deleteOrderBill(id: string): Observable<any> {
+    return this.apiClient.delete<any>(`${TYRE_FLEET_ORDER_BILL_ENDPOINTS.DELETE}/${id}`);
+  }
+
+  closeTyreOrder(id: string): Observable<any> {
+    return this.apiClient.post<any>(`${TYRE_FLEET_ORDER_BILL_ENDPOINTS.CLOSE_TYRE_ORDER}/${id}`, {});
   }
 
   // ── Vendor Lookup ───────────────────────────────────────────────────────────
@@ -102,7 +160,12 @@ export class TyreFleetService {
         life: true,
         status: { select: { codeValue: true } },
       },
-      filters: { currentStoreId: storeId },
+      filters: {
+        currentStoreId: storeId,
+        "status": {
+          "codeValue": "Not Useable"
+        }
+      },
     };
     if (search) {
       payload.filters.tyreNumber = { contains: search };

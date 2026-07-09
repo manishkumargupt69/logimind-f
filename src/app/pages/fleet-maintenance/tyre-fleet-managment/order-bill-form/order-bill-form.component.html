@@ -114,21 +114,21 @@
     <!-- No Of Tyres -->
     <div class="form-field flex flex-col gap-1">
       <label for="noOfTyres" class="font-semibold text-sm">
-        {{ t('label.noOfTyres', 'No. of Tyres') }} <span class="text-red-500">*</span>
+        {{ t('label.noOfTyres', 'Total Tyres') }} <span class="text-red-500">*</span>
       </label>
       <p-inputNumber
         id="noOfTyres"
         formControlName="noOfTyres"
         [min]="1"
         [disabled]="viewOnly"
-        [placeholder]="t('placeholder.enterNoOfTyres', 'Enter no. of tyres')"
+        [placeholder]="t('placeholder.enterNoOfTyres', 'Enter total tyres')"
         styleClass="w-full"
       ></p-inputNumber>
       <div
         class="text-red-500 text-xs mt-1"
         *ngIf="orderBillForm.get('noOfTyres')?.invalid && orderBillForm.get('noOfTyres')?.touched"
       >
-        {{ t('errorMessages.noOfTyresRequired', 'No. of tyres is required and must be at least 1') }}
+        {{ t('errorMessages.noOfTyresRequired', 'Total tyres is required and must be at least 1') }}
       </div>
     </div>
 
@@ -381,14 +381,14 @@
     ></button>
   </div>
   <div class="sticky-actions-right flex gap-2">
-    <!-- Save (always allowed if form is valid) -->
+    <!-- Save / Update (always allowed if form is valid) -->
     <button
       pButton
       type="button"
       (click)="save()"
       icon="pi pi-save"
       class="p-button-secondary p-button-outlined"
-      [label]="t('buttons.save', 'Save Draft')"
+      [label]="isEditMode ? t('buttons.update', 'Update') : t('buttons.save', 'Save Draft')"
     ></button>
     <!-- Submit (only when noOfTyres === tyresCount) -->
     <button
@@ -397,10 +397,11 @@
       (click)="submitOrder()"
       icon="pi pi-send"
       class="p-button-primary"
-      [label]="isEditMode ? t('buttons.update', 'Update & Submit') : t('buttons.submit', 'Submit')"
+      [label]="t('buttons.submit', 'Submit')"
       [disabled]="!canSubmit"
       [pTooltip]="!canSubmit ? t('tooltips.submitDisabled', 'Add all required tyres before submitting') : ''"
       tooltipPosition="top"
     ></button>
-  </div>
 </div>
+
+<p-confirmDialog></p-confirmDialog>
