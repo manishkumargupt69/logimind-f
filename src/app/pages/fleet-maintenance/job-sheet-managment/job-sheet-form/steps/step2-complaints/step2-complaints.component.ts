@@ -9,7 +9,6 @@ import { inject } from '@angular/core';
 import { JobSheetFacadeService } from '../../job-sheet-facade.service';
 import type { DropdownOption } from '../../job-sheet.interfaces';
 import { UtilityService } from '@/layout/service/utility.service';
-import { environment } from 'src/environment/environment';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { DomSanitizer, SafeUrl, SafeResourceUrl } from '@angular/platform-browser';
 @Component({
@@ -51,8 +50,8 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges {
   isUploadingAudio = false;
 
   // Endpoints
-  workGroupEndpoint = environment.baseUrls.api + 'itemWorkSubGroup/search-itemWorkSubGroup';
-  workItemEndpoint = environment.baseUrls.api + 'item/search-item';
+  workGroupEndpoint = 'itemWorkSubGroup/search-itemWorkSubGroup';
+  workItemEndpoint = 'item/search-item';
 
   // Payloads
   workGroupPayload = {

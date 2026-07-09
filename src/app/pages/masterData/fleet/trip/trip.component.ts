@@ -74,11 +74,11 @@ export class TripComponent implements OnInit, OnDestroy {
   readonly t = this.translationService.translate.bind(this.translationService);
   private destroy$ = new Subject<void>();
 
-  roleEndpoint = environment.baseUrls.api + ROLE_ENDPOINTS.GET_ALL;
-  locationEndpoint = environment.baseUrls.api + LOCATION_ENDPOINTS.GET_ALL;
-  equipmentEndpoint = environment.baseUrls.api + ITEM_ENDPOINTS.GET_ALL;
-  handlerEndpoint = environment.baseUrls.api + EMPLOYEE_ENDPOINTS.GET_ALL;
-  equipmentSerialEndpoint = environment.baseUrls.api + ON_HAND_INVENTORY_ENDPOINTS.GET_ALL;
+  roleEndpoint = ROLE_ENDPOINTS.GET_ALL;
+  locationEndpoint = LOCATION_ENDPOINTS.GET_ALL;
+  equipmentEndpoint = ITEM_ENDPOINTS.GET_ALL;
+  handlerEndpoint = EMPLOYEE_ENDPOINTS.GET_ALL;
+  equipmentSerialEndpoint = ON_HAND_INVENTORY_ENDPOINTS.GET_ALL;
 
   get roleDropdownPayload(): any {
     return {
