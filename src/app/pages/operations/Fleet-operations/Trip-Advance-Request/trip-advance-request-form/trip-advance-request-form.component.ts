@@ -162,7 +162,7 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
     const payload = {
       include: {
         attachments: true,
-        vehicle: { select: { vehicleNumber: true, id: true } },
+        vehicle: { select: { vehicleNumber: true, id: true, gpsLastLocation: true, gpsLastLocationTime: true } },
         advanceType: { include: { advanceType: true, subAdvTypes: true } },
         advancePurpose: true,
         hsdSource: true,
@@ -216,8 +216,8 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
         tripCategory: data.tripCategory ? { codeValue: data.tripCategory } : data.trip?.tripCategory,
         status: data.tripStatus ? { codeValue: data.tripStatus } : data.trip?.status,
         tripNumber: data.tripNumber || data.trip?.tripNumber,
-        gpsLocation: data.gpsLocation || data.trip?.gpsLocation,
-        gpsDateTime: data.gpsLocationDateTime || data.trip?.gpsLocationDateTime || data.trip?.gpsDateTime,
+        gpsLocation: data.gpsLocation || data.trip?.gpsLocation || data.vehicle?.gpsLastLocation || null,
+        gpsDateTime: data.gpsLocationDateTime || data.trip?.gpsLocationDateTime || data.trip?.gpsDateTime || data.vehicle?.gpsLastLocationTime || null,
         tripSheet: data.tripSheetStartDate ? {
           tripSheetNumber: data.tripSheetNumber || data.trip?.tripSheet?.tripSheetNumber || 'N/A',
           startDate: data.tripSheetStartDate,
@@ -335,7 +335,9 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
                 tripLoadTo: trip.destination || trip.tripLoadTo || trip.toLocation?.nameCode || trip.toLocation || trip.tripSheet?.toLocation?.nameCode || trip.tripSheet?.toLocation || null,
                 lastTrip: trip.lastTrip || trip.tripSheet?.lastTrip || null,
                 lastTripNumber: trip.lastTripNumber || trip.tripSheet?.lastTripNumber || null,
-                routeName: trip.routeName || (trip.source && trip.destination ? `${trip.source} - ${trip.destination}` : '') || (trip.tripSheet?.fromLocation && trip.tripSheet?.toLocation ? `${trip.tripSheet.fromLocation.nameCode || trip.tripSheet.fromLocation} - ${trip.tripSheet.toLocation.nameCode || trip.tripSheet.toLocation}` : trip.tripLocation || '')
+                routeName: trip.routeName || (trip.source && trip.destination ? `${trip.source} - ${trip.destination}` : '') || (trip.tripSheet?.fromLocation && trip.tripSheet?.toLocation ? `${trip.tripSheet.fromLocation.nameCode || trip.tripSheet.fromLocation} - ${trip.tripSheet.toLocation.nameCode || trip.tripSheet.toLocation}` : trip.tripLocation || ''),
+                gpsLocation: trip.gpsLocation || trip.vehicle?.gpsLastLocation || null,
+                gpsDateTime: trip.gpsDateTime || trip.gpsLocationDateTime || trip.vehicle?.gpsLastLocationTime || null
               };
             } else {
               if ('endDate' in filters) {
@@ -541,8 +543,10 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
     this.uploadedFiles.length && (this.uploadedFiles || []).forEach((item) => {
       const uniqueId = item.id;
       const meta = { ...item, uniqueId };
-      const fileName = item.originalFile instanceof File ? item.originalFile.name : 'unnamed_blob';
-      formData.append('files', item.originalFile, `${uniqueId}_${fileName}`);
+      if (item.originalFile instanceof File) {
+        const fileName = item.originalFile.name;
+        formData.append('files', item.originalFile, `${uniqueId}_${fileName}`);
+      }
       formData.append('filesMeta', JSON.stringify(meta));
     });
 
