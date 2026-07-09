@@ -295,6 +295,49 @@
         </div>
       </div>
 
+      <!-- Read-only tyre info preview (shown after selecting a tyre) -->
+      <div
+        *ngIf="selectedTyreOption"
+        class="tyre-info-preview grid grid-cols-2 md:grid-cols-4 gap-x-4 gap-y-2 p-3 rounded-md border border-blue-100 bg-blue-50"
+      >
+        <div class="flex flex-col gap-0.5">
+          <span class="text-xs text-gray-500 font-medium">{{ t('label.make', 'Make') }}</span>
+          <span class="text-sm font-semibold text-gray-800">{{ selectedTyreOption?.make ?? '—' }}</span>
+        </div>
+        <div class="flex flex-col gap-0.5">
+          <span class="text-xs text-gray-500 font-medium">{{ t('label.model', 'Model') }}</span>
+          <span class="text-sm font-semibold text-gray-800">{{ selectedTyreOption?.model ?? '—' }}</span>
+        </div>
+        <div class="flex flex-col gap-0.5">
+          <span class="text-xs text-gray-500 font-medium">{{ t('label.size', 'Size') }}</span>
+          <span class="text-sm font-semibold text-gray-800">{{ selectedTyreOption?.size ?? '—' }}</span>
+        </div>
+        <div class="flex flex-col gap-0.5">
+          <span class="text-xs text-gray-500 font-medium">{{ t('label.status', 'Status') }}</span>
+          <span class="text-sm font-semibold"
+            [class.text-red-600]="selectedTyreOption?.status?.codeValue === 'Scrapped'"
+            [class.text-green-700]="selectedTyreOption?.status?.codeValue === 'Active'"
+            [class.text-gray-700]="selectedTyreOption?.status?.codeValue !== 'Scrapped' && selectedTyreOption?.status?.codeValue !== 'Active'"
+          >{{ selectedTyreOption?.status?.codeValue ?? '—' }}</span>
+        </div>
+        <div class="flex flex-col gap-0.5">
+          <span class="text-xs text-gray-500 font-medium">{{ t('label.currentCost', 'Current Cost') }}</span>
+          <span class="text-sm font-semibold text-gray-800">{{ selectedTyreOption?.currentCost ?? '—' }}</span>
+        </div>
+        <div class="flex flex-col gap-0.5">
+          <span class="text-xs text-gray-500 font-medium">{{ t('label.purchaseCost', 'Purchase Cost') }}</span>
+          <span class="text-sm font-semibold text-gray-800">{{ selectedTyreOption?.purchaseCost ?? '—' }}</span>
+        </div>
+        <div class="flex flex-col gap-0.5">
+          <span class="text-xs text-gray-500 font-medium">{{ t('label.totalKms', 'Total Kms') }}</span>
+          <span class="text-sm font-semibold text-gray-800">{{ selectedTyreOption?.totalKms ?? '—' }}</span>
+        </div>
+        <div class="flex flex-col gap-0.5">
+          <span class="text-xs text-gray-500 font-medium">{{ t('label.purchaseDate', 'Purchase Date') }}</span>
+          <span class="text-sm font-semibold text-gray-800">{{ selectedTyreOption?.purchaseDate ? (selectedTyreOption.purchaseDate | date:'dd-MMM-yyyy') : '—' }}</span>
+        </div>
+      </div>
+
       <div class="flex justify-end gap-2 mt-1">
         <button
           pButton
@@ -312,6 +355,13 @@
       [columns]="tyreTableColumns"
       [cellTemplates]="{
         tyreId: tyreTemplate,
+        _make: tyreMakeTemplate,
+        _model: tyreModelTemplate,
+        _size: tyreSizeTemplate,
+        _status: tyreStatusTemplate,
+        _currentCost: tyreCurrentCostTemplate,
+        _purchaseCost: tyrePurchaseCostTemplate,
+        _totalKms: tyreTotalKmsTemplate,
         saleAmount: saleAmountTemplate,
         remarks: remarksTemplate
       }"
@@ -324,6 +374,22 @@
     <ng-template #tyreTemplate let-row>
       {{ getTyreLabel(row) }}
     </ng-template>
+
+    <!-- Read-only tyre detail column templates -->
+    <ng-template #tyreMakeTemplate let-row>{{ getTyreInfo(row, '_make') }}</ng-template>
+    <ng-template #tyreModelTemplate let-row>{{ getTyreInfo(row, '_model') }}</ng-template>
+    <ng-template #tyreSizeTemplate let-row>{{ getTyreInfo(row, '_size') }}</ng-template>
+    <ng-template #tyreStatusTemplate let-row>
+      <span
+        class="tyre-status-badge"
+        [class.status-scrapped]="getTyreInfo(row, '_status') === 'Scrapped'"
+        [class.status-active]="getTyreInfo(row, '_status') === 'Active'"
+        [class.status-other]="getTyreInfo(row, '_status') !== 'Scrapped' && getTyreInfo(row, '_status') !== 'Active'"
+      >{{ getTyreInfo(row, '_status') }}</span>
+    </ng-template>
+    <ng-template #tyreCurrentCostTemplate let-row>{{ getTyreInfo(row, '_currentCost') }}</ng-template>
+    <ng-template #tyrePurchaseCostTemplate let-row>{{ getTyreInfo(row, '_purchaseCost') }}</ng-template>
+    <ng-template #tyreTotalKmsTemplate let-row>{{ getTyreInfo(row, '_totalKms') }}</ng-template>
 
     <ng-template #saleAmountTemplate let-row>
       <div [formGroup]="row">

@@ -195,7 +195,12 @@ export class OrderBillFormComponent implements OnInit, OnDestroy {
         life: true,
         status: { select: { codeValue: true } },
       },
-      filters: storeId ? { currentStoreId: storeId } : {},
+      filters: storeId ? {
+        currentStoreId: storeId,
+        status: {
+          codeValue: "Not Useable"
+        }
+      } : {},
     };
   }
 
@@ -255,7 +260,14 @@ export class OrderBillFormComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.tyreTableColumns = [
-      { key: 'tyreId', header: this.t('label.tyreNumber', 'Tyre'), sortable: true, filterable: true },
+      { key: 'tyreId', header: this.t('label.tyreNumber', 'Tyre #'), sortable: true, filterable: true },
+      { key: '_make', header: this.t('label.make', 'Make'), sortable: false, filterable: false },
+      { key: '_model', header: this.t('label.model', 'Model'), sortable: false, filterable: false },
+      { key: '_size', header: this.t('label.size', 'Size'), sortable: false, filterable: false },
+      { key: '_status', header: this.t('label.status', 'Status'), sortable: false, filterable: false },
+      { key: '_currentCost', header: this.t('label.currentCost', 'Current Cost'), sortable: false, filterable: false },
+      { key: '_purchaseCost', header: this.t('label.purchaseCost', 'Purchase Cost'), sortable: false, filterable: false },
+      { key: '_totalKms', header: this.t('label.totalKms', 'Total Kms'), sortable: false, filterable: false },
       { key: 'saleAmount', header: this.t('label.saleAmount', 'Sale Amount'), sortable: true, filterable: true },
       { key: 'remarks', header: this.t('label.remarks', 'Remarks'), sortable: true, filterable: true },
     ];
@@ -454,6 +466,22 @@ export class OrderBillFormComponent implements OnInit, OnDestroy {
   getTyreLabel(ctrl: any): string {
     const opt = ctrl.get('_tyreOption')?.value;
     return opt?.displayLabel || opt?.tyreNumber || ctrl.get('tyreId')?.value || '';
+  }
+
+  /** Read a tyre info field from the cached _tyreOption on a row FormGroup */
+  getTyreInfo(ctrl: any, field: string): string {
+    const opt = ctrl.get('_tyreOption')?.value;
+    if (!opt) return '—';
+    switch (field) {
+      case '_make': return opt.make ?? '—';
+      case '_model': return opt.model ?? '—';
+      case '_size': return opt.size ?? '—';
+      case '_status': return opt.status?.codeValue ?? '—';
+      case '_currentCost': return opt.currentCost != null ? String(opt.currentCost) : '—';
+      case '_purchaseCost': return opt.purchaseCost != null ? String(opt.purchaseCost) : '—';
+      case '_totalKms': return opt.totalKms != null ? String(opt.totalKms) : '—';
+      default: return '—';
+    }
   }
 
   // ── Save / Submit ───────────────────────────────────────────────────────────
