@@ -172,6 +172,7 @@ export class TyreManagementComponent {
   readonly selectedVehicleId = signal<string | null>(null);
   readonly vehicleDetail = signal<VehicleDetail | null>(null);
   readonly loading = signal(false);
+  readonly treadRows = Array.from({ length: 9 });
   private readonly fleetMaintenanceService = inject(FleetMaintenanceService);
   private readonly fb = inject(FormBuilder);
 
