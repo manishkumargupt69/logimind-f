@@ -1,0 +1,531 @@
+import {
+  Component,
+  OnInit,
+  OnDestroy,
+  inject,
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  signal,
+} from '@angular/core';
+import {
+  FormBuilder,
+  FormGroup,
+  FormArray,
+  Validators,
+  ReactiveFormsModule,
+} from '@angular/forms';
+import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
+import { Subject, takeUntil } from 'rxjs';
+
+import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
+import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
+import { TyreFleetService } from '../tyre-fleet.service';
+import { UtilityService } from '@/layout/service/utility.service';
+import { TranslationService } from '@/core/i18n/translation.service';
+import {
+  VENDOR_ENDPOINTS,
+  LOCATION_ENDPOINTS,
+  STORE_ENDPOINTS,
+  TYRE_MASTER_ENDPOINTS,
+} from '@/apiEndPoint';
+import { environment } from 'src/environment/environment';
+
+import { ButtonModule } from 'primeng/button';
+import { InputTextModule } from 'primeng/inputtext';
+import { InputNumberModule } from 'primeng/inputnumber';
+import { CardModule } from 'primeng/card';
+import { TooltipModule } from 'primeng/tooltip';
+import { DatePicker } from 'primeng/datepicker';
+import { SelectModule } from 'primeng/select';
+import { Textarea } from 'primeng/textarea';
+
+export type OrderType = 'Scrap' | 'Claim' | 'Retread';
+
+export interface OrderBillTyreLine {
+  tyreId: string;
+  saleAmount: number | null;
+  remarks: string;
+  _tyreOption?: any; // cached for display
+}
+
+export interface OrderBillPayload {
+  submit: boolean;
+  vendorId: string;
+  locationId: string;
+  storeId: string;
+  orderType: OrderType;
+  noOfTyres: number;
+  balanceQty: number;
+  scrapDate: string;
+  saleRemarks: string;
+  tyres: Array<{ tyreId: string; saleAmount: number | null; remarks: string }>;
+}
+
+const ORDER_TYPE_OPTIONS: Array<{ label: string; value: OrderType }> = [
+  { label: 'Scrap', value: 'Scrap' },
+  { label: 'Claim', value: 'Claim' },
+  { label: 'Retread', value: 'Retread' },
+];
+
+@Component({
+  selector: 'app-order-bill-form',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    LazyDropdownComponent,
+    SortableFilterTableComponent,
+    ButtonModule,
+    InputTextModule,
+    InputNumberModule,
+    CardModule,
+    TooltipModule,
+    DatePicker,
+    SelectModule,
+    Textarea,
+  ],
+  templateUrl: './order-bill-form.component.html',
+  styleUrl: './order-bill-form.component.scss',
+})
+export class OrderBillFormComponent implements OnInit, OnDestroy {
+  private fb = inject(FormBuilder);
+  private router = inject(Router);
+  private tyreFleetService = inject(TyreFleetService);
+  private utilityService = inject(UtilityService);
+  private cdr = inject(ChangeDetectorRef);
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
+
+  private destroy$ = new Subject<void>();
+
+  readonly apiBase = environment.baseUrls.api;
+
+  // Form + mode flags
+  orderBillForm!: FormGroup;
+  addTyreForm!: FormGroup;
+  isEditMode = false;
+  viewOnly = false;
+  orderBillId: string | null = null;
+  returnUrl = '/fleet-maintenance/tyre-fleet-managment';
+
+  // Inline form state for adding tyre lines
+  showAddTyreForm = false;
+  submittingTyre = signal(false);
+  tyresTableData: any[] = [];
+
+  // Static order type options list
+  readonly orderTypeOptions = ORDER_TYPE_OPTIONS;
+
+  // Selected option caches for lazy dropdowns
+  selectedVendorOption: any = null;
+  selectedLocationOption: any = null;
+  selectedStoreOption: any = null;
+
+  // Tyre dialog lazy dropdown state
+  selectedTyreOption: any = null;
+  selectedTyreId: string | null = null;
+
+  // Lazy dropdown endpoints
+  readonly vendorEndpoint = this.apiBase + VENDOR_ENDPOINTS.GET_ALL;
+  readonly vendorPayload = {
+    sortBy: 'nameCode',
+    sortOrder: 'asc',
+    select: { id: true, nameCode: true },
+  };
+
+  readonly locationEndpoint = this.apiBase + LOCATION_ENDPOINTS.GET_ALL;
+  readonly locationPayload = {
+    sortBy: 'nameCode',
+    sortOrder: 'asc',
+    select: { id: true, nameCode: true },
+  };
+
+  // Derived: store payload changes when location changes
+  get storePayload() {
+    const locationId = this.orderBillForm?.get('locationId')?.value;
+    return {
+      page: 1,
+      limit: 25,
+      sortBy: 'createdAt',
+      sortOrder: 'desc',
+      filters: locationId ? { locationId } : {},
+      select: {
+        storeName: true,
+        id: true,
+        location: { select: { nameCode: true } },
+      },
+    };
+  }
+
+  get storeEndpoint() {
+    return this.apiBase + STORE_ENDPOINTS.GET_ALL;
+  }
+
+  // Tyre search endpoint (filtered by storeId)
+  get tyreEndpoint() {
+    return this.apiBase + TYRE_MASTER_ENDPOINTS.GET_ALL;
+  }
+
+  get tyreSearchPayload() {
+    const storeId = this.orderBillForm?.get('storeId')?.value;
+    return {
+      page: 1,
+      limit: 25,
+      sortBy: 'createdAt',
+      sortOrder: 'desc',
+      select: {
+        id: true,
+        tyreNumber: true,
+        make: true,
+        model: true,
+        size: true,
+        totalKms: true,
+        currentDepth: true,
+        purchaseDate: true,
+        currentCost: true,
+        purchaseCost: true,
+        life: true,
+        status: { select: { codeValue: true } },
+      },
+      filters: storeId ? { currentStoreId: storeId } : {},
+    };
+  }
+
+  // Computed values
+  get tyresArray(): FormArray {
+    return this.orderBillForm.get('tyres') as FormArray;
+  }
+
+  get noOfTyres(): number {
+    return this.orderBillForm.get('noOfTyres')?.value ?? 0;
+  }
+
+  get tyresCount(): number {
+    return this.tyresArray?.length ?? 0;
+  }
+
+  get balanceQty(): number {
+    return Math.max(0, this.noOfTyres - this.tyresCount);
+  }
+
+  /** User can submit (noOfTyres === tyres.length && noOfTyres > 0) */
+  get canSubmit(): boolean {
+    return this.noOfTyres > 0 && this.tyresCount === this.noOfTyres;
+  }
+
+  // Tyre option response transform for lazy dropdown (display tyreNumber)
+  tyreResponseTransform = (res: any) => {
+    const data = res?.data?.data || res?.data || res || [];
+    return data.map((item: any) => ({
+      ...item,
+      displayLabel: item.tyreNumber
+        ? `${item.tyreNumber}${item.model ? ' - ' + item.model : ''}${item.size ? ' (' + item.size + ')' : ''}`
+        : item.id,
+    }));
+  };
+
+  tyreTableColumns: SortableFilterColumn[] = [];
+
+  constructor() {
+    const nav = this.router.getCurrentNavigation();
+    const info = nav?.extras?.info || window.history.state?.info;
+    if (info?.viewOnly) {
+      this.viewOnly = true;
+    }
+    if (info?.returnUrl) {
+      this.returnUrl = info.returnUrl;
+    }
+    const initialValue = info?.initialValue || null;
+    if (initialValue && initialValue.id) {
+      this.isEditMode = true;
+      this.orderBillId = initialValue.id;
+    }
+
+    this.initForm();
+    this.initAddTyreForm();
+  }
+
+  ngOnInit(): void {
+    this.tyreTableColumns = [
+      { key: 'tyreId', header: this.t('label.tyreNumber', 'Tyre'), sortable: true, filterable: true },
+      { key: 'saleAmount', header: this.t('label.saleAmount', 'Sale Amount'), sortable: true, filterable: true },
+      { key: 'remarks', header: this.t('label.remarks', 'Remarks'), sortable: true, filterable: true },
+    ];
+    this.syncBalanceQty();
+
+    if (this.isEditMode && this.orderBillId) {
+      this.loadDetail(this.orderBillId);
+    }
+  }
+
+  initForm(): void {
+    this.orderBillForm = this.fb.group({
+      vendorId: [null, Validators.required],
+      locationId: [null, Validators.required],
+      storeId: [null, Validators.required],
+      orderType: [null, Validators.required],
+      noOfTyres: [null, [Validators.required, Validators.min(1)]],
+      balanceQty: [{ value: 0, disabled: true }],
+      scrapDate: [null, Validators.required],
+      saleRemarks: [''],
+      tyres: this.fb.array([]),
+    });
+
+    if (this.viewOnly) {
+      this.orderBillForm.disable();
+    }
+
+    // Keep balanceQty display in sync when noOfTyres changes
+    this.orderBillForm.get('noOfTyres')?.valueChanges
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(() => this.syncBalanceQty());
+  }
+
+  initAddTyreForm(): void {
+    this.addTyreForm = this.fb.group({
+      tyreId: [null, Validators.required],
+      saleAmount: [null, [Validators.required, Validators.min(0)]],
+      remarks: [''],
+    });
+  }
+
+  private syncBalanceQty(): void {
+    this.orderBillForm.get('balanceQty')?.setValue(this.balanceQty, { emitEvent: false });
+    this.tyresTableData = [...this.tyresArray.controls];
+    this.cdr.markForCheck();
+  }
+
+  loadDetail(id: string): void {
+    this.tyreFleetService.getOrderBillDetail(id)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (res) => {
+          const data = res?.data?.data || res?.data || res;
+          if (data) this.patchFormValues(data);
+        },
+      });
+  }
+
+  patchFormValues(data: any): void {
+    // Cache selected option data for lazy dropdowns
+    if (data.vendor) {
+      this.selectedVendorOption = { id: data.vendor.id, nameCode: data.vendor.nameCode };
+    }
+    if (data.location) {
+      this.selectedLocationOption = { id: data.location.id, nameCode: data.location.nameCode };
+    }
+    if (data.store) {
+      this.selectedStoreOption = { id: data.store.id, storeName: data.store.storeName };
+    }
+
+    this.orderBillForm.patchValue({
+      vendorId: data.vendorId,
+      locationId: data.locationId,
+      storeId: data.storeId,
+      orderType: data.orderType,
+      noOfTyres: data.noOfTyres,
+      scrapDate: data.scrapDate ? new Date(data.scrapDate) : null,
+      saleRemarks: data.saleRemarks ?? '',
+    });
+
+    if (data.tyres && Array.isArray(data.tyres)) {
+      const tyresArray = this.orderBillForm.get('tyres') as FormArray;
+      tyresArray.clear();
+      data.tyres.forEach((tyre: any) => {
+        tyresArray.push(
+          this.fb.group({
+            tyreId: [tyre.tyreId, Validators.required],
+            saleAmount: [tyre.saleAmount, [Validators.required, Validators.min(0)]],
+            remarks: [tyre.remarks ?? ''],
+            _tyreOption: [tyre._tyreOption ?? { id: tyre.tyreId }],
+          })
+        );
+      });
+    }
+
+    this.syncBalanceQty();
+    this.cdr.markForCheck();
+  }
+
+  // ── Location change → clear store & tyres ──────────────────────────────────
+
+  onLocationChange(): void {
+    this.orderBillForm.patchValue({ storeId: null });
+    this.selectedStoreOption = null;
+    this.tyresArray.clear();
+    this.syncBalanceQty();
+  }
+
+  onStoreChange(): void {
+    this.tyresArray.clear();
+    this.syncBalanceQty();
+  }
+
+  // ── Add Tyre Form Spacing / Logic ──────────────────────────────────────────
+  toggleAddTyreForm(): void {
+    this.showAddTyreForm = !this.showAddTyreForm;
+    if (this.showAddTyreForm) {
+      this.addTyreForm.reset({ tyreId: null, saleAmount: null, remarks: '' });
+      this.selectedTyreOption = null;
+      this.selectedTyreId = null;
+    }
+    this.cdr.markForCheck();
+  }
+
+  onTyreSelect(option: any): void {
+    this.selectedTyreOption = option;
+    this.selectedTyreId = option?.id ?? null;
+  }
+
+  confirmAddTyre(): void {
+    if (this.addTyreForm.invalid) {
+      this.addTyreForm.markAllAsTouched();
+      return;
+    }
+
+    const { tyreId, saleAmount, remarks } = this.addTyreForm.getRawValue();
+
+    // Prevent duplicate tyres
+    const alreadyAdded = this.tyresArray.controls.some(
+      (ctrl) => ctrl.get('tyreId')?.value === tyreId
+    );
+    if (alreadyAdded) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.tyreDuplicate', 'This tyre has already been added.')
+      );
+      return;
+    }
+
+    this.tyresArray.push(
+      this.fb.group({
+        tyreId: [tyreId, Validators.required],
+        saleAmount: [saleAmount, [Validators.required, Validators.min(0)]],
+        remarks: [remarks ?? ''],
+        _tyreOption: [this.selectedTyreOption],
+      })
+    );
+
+    this.syncBalanceQty();
+    // Do not hide the form, just clear fields for the next tyre
+    this.addTyreForm.reset({ tyreId: null, saleAmount: null, remarks: '' });
+    this.selectedTyreOption = null;
+    this.selectedTyreId = null;
+    this.cdr.markForCheck();
+  }
+
+  removeTyreLine(index: number): void {
+    this.tyresArray.removeAt(index);
+    this.syncBalanceQty();
+  }
+
+  getTyreLabel(ctrl: any): string {
+    const opt = ctrl.get('_tyreOption')?.value;
+    return opt?.displayLabel || opt?.tyreNumber || ctrl.get('tyreId')?.value || '';
+  }
+
+  // ── Save / Submit ───────────────────────────────────────────────────────────
+
+  private buildPayload(submit: boolean): OrderBillPayload {
+    const raw = this.orderBillForm.getRawValue();
+    const scrapDate = raw.scrapDate instanceof Date
+      ? raw.scrapDate.toISOString().split('T')[0]
+      : raw.scrapDate;
+
+    return {
+      submit,
+      vendorId: raw.vendorId,
+      locationId: raw.locationId,
+      storeId: raw.storeId,
+      orderType: raw.orderType,
+      noOfTyres: raw.noOfTyres ?? 0,
+      balanceQty: this.balanceQty,
+      scrapDate,
+      saleRemarks: raw.saleRemarks ?? '',
+      tyres: (raw.tyres ?? []).map((t: any) => ({
+        tyreId: t.tyreId,
+        saleAmount: t.saleAmount,
+        remarks: t.remarks ?? '',
+      })),
+    };
+  }
+
+  save(): void {
+    if (this.orderBillForm.invalid) {
+      this.orderBillForm.markAllAsTouched();
+      this.utilityService.showError(
+        this.t('errorMessages.formInvalid', 'Please fill all required fields correctly.')
+      );
+      return;
+    }
+    this.submitForm(false);
+  }
+
+  submitOrder(): void {
+    if (!this.canSubmit) {
+      this.utilityService.showWarn(
+        this.t(
+          'errorMessages.tyreCountMismatch',
+          'Number of tyres must equal the tyre list count before submitting.'
+        )
+      );
+      return;
+    }
+    if (this.orderBillForm.invalid) {
+      this.orderBillForm.markAllAsTouched();
+      this.utilityService.showError(
+        this.t('errorMessages.formInvalid', 'Please fill all required fields correctly.')
+      );
+      return;
+    }
+    this.submitForm(true);
+  }
+
+  private submitForm(submit: boolean): void {
+    const payload = this.buildPayload(submit);
+
+    if (this.isEditMode && this.orderBillId) {
+      this.tyreFleetService.updateOrderBill(this.orderBillId, payload)
+        .pipe(takeUntil(this.destroy$))
+        .subscribe({
+          next: (res) => {
+            this.utilityService.showSuccess(
+              res?.message || this.t('messages.updateSuccess', 'Order bill updated successfully.')
+            );
+            this.cancel();
+          },
+          error: (err) => {
+            this.utilityService.showError(
+              err?.error?.message || this.t('messages.updateError', 'Error updating order bill.')
+            );
+          },
+        });
+    } else {
+      this.tyreFleetService.addOrderBill(payload)
+        .pipe(takeUntil(this.destroy$))
+        .subscribe({
+          next: (res) => {
+            this.utilityService.showSuccess(
+              res?.message || this.t('messages.addSuccess', 'Order bill created successfully.')
+            );
+            this.cancel();
+          },
+          error: (err) => {
+            this.utilityService.showError(
+              err?.error?.message || this.t('messages.addError', 'Error creating order bill.')
+            );
+          },
+        });
+    }
+  }
+
+  cancel(): void {
+    this.router.navigateByUrl(this.returnUrl);
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+}
