@@ -6,7 +6,6 @@ import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.comp
 import { ApiClientService } from '@/core/api/api-client.service';
 import { UtilityService } from '@/layout/service/utility.service';
 import { JOB_SHEET_WORK_ITEMS_ENDPOINTS, MASTER_MECHANIC } from '@/apiEndPoint';
-import { environment } from 'src/environment/environment';
 import type { ColDef } from 'ag-grid-community';
 import { primeNgModules } from '@/importPrimeNg';
 import { TranslationService } from '@/core/i18n/translation.service';
@@ -34,7 +33,7 @@ export class AssignMechanicComponent implements OnInit {
   selectedWorkItemId: string | null = null;
   selectedWorkItemFullData: any = null;
   workItemConfig = {
-    endpoint: `${environment.baseUrls.api}${JOB_SHEET_WORK_ITEMS_ENDPOINTS.LIST}`,
+    endpoint: JOB_SHEET_WORK_ITEMS_ENDPOINTS.LIST,
     payload: { sortBy: 'createdAt', sortOrder: 'desc', select: {} },
     optionLabel: 'workItem.itemName',
     optionValue: 'workItemId',
@@ -77,7 +76,7 @@ export class AssignMechanicComponent implements OnInit {
   assignedMechanicsList: any[] = [];
 
   mechanicDropdownConfig = {
-    endpoint: `${environment.baseUrls.api}${MASTER_MECHANIC.GET_ALL}`,
+    endpoint: MASTER_MECHANIC.GET_ALL,
     optionLabel: 'name',
     optionValue: 'id',
     labelField: 'name',

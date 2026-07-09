@@ -23,7 +23,7 @@ export class TripExpensesService {
     }
 
     updateTripExpense(id: string, payload: any): Observable<any> {
-        return this.apiClient.post(`${TRIP_EXPENSES_ENDPOINTS.UPDATE}/${id}`, payload);
+        return this.apiClient.put(`${TRIP_EXPENSES_ENDPOINTS.UPDATE}/${id}`, payload);
     }
 
     getTripExpenseDetail(id: string, payload: any = {}): Observable<any> {

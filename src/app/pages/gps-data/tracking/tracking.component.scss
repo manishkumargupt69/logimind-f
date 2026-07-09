@@ -443,14 +443,43 @@
 
 // ─── Vehicle List ─────────────────────────────────────────────────────────────
 
+// Container: flex column, fills remaining left-panel height
 .trk-list {
   flex: 1;
-  overflow-y: auto;
-  overflow-x: hidden;
-  padding: 0.2rem 0;
+  min-height: 0;       // required for flex children to scroll correctly
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+
+  // Loading / empty states need their own scroll/overflow
+  &--state {
+    overflow: auto;
+  }
 
   &::-webkit-scrollbar { width: 4px; }
   &::-webkit-scrollbar-thumb { background: var(--trk-border); border-radius: 2px; }
+}
+
+// CDK virtual scroll viewport fills the container
+.trk-vscroll {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  padding: 0.2rem 0;
+  box-sizing: border-box;
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  &::-webkit-scrollbar { width: 4px; }
+  &::-webkit-scrollbar-thumb { background: var(--trk-border); border-radius: 2px; }
+}
+
+// Ensure each virtual-scroll item (the host element) has exact height
+.trk-vscroll app-vehicle-card {
+  display: block;
+  height: 320px;
+  box-sizing: border-box;
+  contain: layout style;  // CSS containment: prevent style/layout bleed between items
 }
 
 .trk-loading, .trk-empty {

@@ -16,7 +16,6 @@ import { TableModule } from 'primeng/table';
 import { UomService } from '@/shared/services/uom.service';
 import { ProcurementService } from '../procurement.service';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
-import { environment } from 'src/environment/environment';
 import { UOM_ENDPOINTS } from '@/apiEndPoint';
 
 @Component({
@@ -28,7 +27,7 @@ import { UOM_ENDPOINTS } from '@/apiEndPoint';
   styleUrl: './bidrfq-response.component.scss'
 })
 export class BidrfqResponseComponent {
-  uomEndpoint = environment.baseUrls.api + UOM_ENDPOINTS.GET_ALL;
+  uomEndpoint = UOM_ENDPOINTS.GET_ALL;
   uomPayload = {
     page: 1,
     limit: 100,

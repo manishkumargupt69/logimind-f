@@ -6,6 +6,7 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { ScrollingModule } from '@angular/cdk/scrolling';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
@@ -33,7 +34,7 @@ import { TrackingDetailsPanelComponent } from '@/pages/gps-data/tracking/compone
   providers: [TrackingMapService, TrackingFacade],
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    CommonModule, FormsModule,
+    CommonModule, FormsModule, ScrollingModule,
     ButtonModule, InputTextModule, DropdownModule, CalendarModule,
     TooltipModule, TagModule, ProgressSpinnerModule,
     VehicleCardComponent, PlaybackBarComponent, TrackingDetailsPanelComponent
@@ -46,11 +47,16 @@ export class TrackingComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly trackingFacade = inject(TrackingFacade);
   private readonly mapService = inject(TrackingMapService);
   private readonly destroy$ = new Subject<void>();
+  // Fixed item height for CDK virtual scroll — must match rendered card height
+  readonly VEHICLE_CARD_HEIGHT = 320;
+
   private hasCenteredOnce = false;
   private mapRefreshTimer: ReturnType<typeof setTimeout> | null = null;
   private mapInvalidateFrame: number | null = null;
   private vehicleNoCommitTimer: ReturnType<typeof setTimeout> | null = null;
   private detailPanelPreviousWidth: number | null = null;
+  // RAF handle for resize throttle — prevents signal storm on every mousemove pixel
+  private resizeRafId: number | null = null;
   private readonly excelBorder = {
     top: { style: 'thin' as const, color: { argb: 'FFD1D5DB' } },
     left: { style: 'thin' as const, color: { argb: 'FFD1D5DB' } },
@@ -128,15 +134,24 @@ export class TrackingComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   });
 
+  // ── Single-pass stats — one loop instead of 5+8 separate filter() passes ─
+  private readonly vehicleStats = computed(() => {
+    let running = 0, stopped = 0, noGps = 0, offline = 0, idle = 0, maintenance = 0;
+    for (const v of this.allVehicles()) {
+      if      (v.gpsStatus === 'Running') running++;
+      else if (v.gpsStatus === 'Stopped') stopped++;
+      else if (v.gpsStatus === 'No GPS')  noGps++;
+      else if (v.gpsStatus === 'Offline') offline++;
+      if (v.status === 'Idle')        idle++;
+      if (v.status === 'Maintenance') maintenance++;
+    }
+    const total = this.allVehicles().length;
+    return { total, running, stopped, noGps, offline, idle, maintenance, withGps: total - noGps };
+  });
+
   readonly tabCounts = computed(() => {
-    const all = this.allVehicles();
-    return {
-      All: all.length,
-      Running: all.filter(v => v.gpsStatus === 'Running').length,
-      Stopped: all.filter(v => v.gpsStatus === 'Stopped').length,
-      'No GPS': all.filter(v => v.gpsStatus === 'No GPS').length,
-      Offline: all.filter(v => v.gpsStatus === 'Offline').length
-    };
+    const s = this.vehicleStats();
+    return { All: s.total, Running: s.running, Stopped: s.stopped, 'No GPS': s.noGps, Offline: s.offline };
   });
 
   readonly hasActiveFilters = computed(() => {
@@ -156,29 +171,24 @@ export class TrackingComponent implements OnInit, AfterViewInit, OnDestroy {
 
   readonly today = new Date();
 
-  // ── All summary tiles are now clickable and filter list ───────────────────
+  // ── Derived from single-pass vehicleStats ─────────────────────────────────
   readonly summary = computed<VehicleSummary>(() => {
-    const all = this.allVehicles();
+    const s = this.vehicleStats();
     return {
-      totalVehicles: all.length,
-      withGps: all.filter(v => v.gpsStatus !== 'No GPS').length,
-      withoutGps: all.filter(v => v.gpsStatus === 'No GPS').length,
-      running: all.filter(v => v.gpsStatus === 'Running').length,
-      idle: all.filter(v => v.status === 'Idle').length,
-      stopped: all.filter(v => v.gpsStatus === 'Stopped').length,
-      offline: all.filter(v => v.gpsStatus === 'Offline').length,
-      onMaintenance: all.filter(v => v.status === 'Maintenance').length
+      totalVehicles: s.total, withGps: s.withGps, withoutGps: s.noGps,
+      running: s.running, idle: s.idle, stopped: s.stopped,
+      offline: s.offline, onMaintenance: s.maintenance
     };
   });
 
   readonly summaryTiles = computed(() => {
-    const s = this.summary();
+    const s = this.vehicleStats();
     return [
-      { label: 'Total', count: s.totalVehicles, color: '#1d4ed8', icon: 'pi-car', filterKey: 'All' },
-      { label: 'Running', count: s.running, color: '#16a34a', icon: 'pi-play', filterKey: 'Running' },
-      { label: 'Stopped', count: s.stopped, color: '#dc2626', icon: 'pi-stop-circle', filterKey: 'Stopped' },
-      { label: 'No GPS', count: s.withoutGps, color: '#64748b', icon: 'pi-ban', filterKey: 'No GPS' },
-      { label: 'Offline', count: s.offline, color: '#d97706', icon: 'pi-wifi', filterKey: 'Offline' }
+      { label: 'Total',   count: s.total,   color: '#1d4ed8', icon: 'pi-car',         filterKey: 'All' },
+      { label: 'Running', count: s.running,  color: '#16a34a', icon: 'pi-play',        filterKey: 'Running' },
+      { label: 'Stopped', count: s.stopped,  color: '#dc2626', icon: 'pi-stop-circle', filterKey: 'Stopped' },
+      { label: 'No GPS',  count: s.noGps,    color: '#64748b', icon: 'pi-ban',         filterKey: 'No GPS' },
+      { label: 'Offline', count: s.offline,  color: '#d97706', icon: 'pi-wifi',        filterKey: 'Offline' }
     ];
   });
 
@@ -222,18 +232,27 @@ export class TrackingComponent implements OnInit, AfterViewInit, OnDestroy {
   @HostListener('document:mousemove', ['$event'])
   onDocumentMouseMove(event: MouseEvent): void {
     if (!this.isDragging) return;
-    const newWidth = Math.max(
-      this.MIN_PANEL_WIDTH,
-      Math.min(this.MAX_PANEL_WIDTH, this.dragStartWidth + event.clientX - this.dragStartX)
-    );
-    this.leftPanelWidth.set(newWidth);
-    this.scheduleMapInvalidate();
+    // Throttle to one update per animation frame — prevents OnPush CD storm
+    if (this.resizeRafId !== null) return;
+    const clientX = event.clientX;
+    this.resizeRafId = requestAnimationFrame(() => {
+      this.resizeRafId = null;
+      const newWidth = Math.max(
+        this.MIN_PANEL_WIDTH,
+        Math.min(this.MAX_PANEL_WIDTH, this.dragStartWidth + clientX - this.dragStartX)
+      );
+      this.leftPanelWidth.set(newWidth);
+    });
   }
 
   @HostListener('document:mouseup')
   onDocumentMouseUp(): void {
     if (this.isDragging) {
       this.isDragging = false;
+      if (this.resizeRafId !== null) {
+        cancelAnimationFrame(this.resizeRafId);
+        this.resizeRafId = null;
+      }
       document.body.style.cursor = '';
       document.body.style.userSelect = '';
       this.scheduleMapInvalidate();
@@ -518,16 +537,35 @@ export class TrackingComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private updateFilterOptionsFromVehicles(vehicles: Vehicle[]): void {
-    const uniq = (values: string[]) => ['All', ...Array.from(new Set(values.filter(Boolean)))];
-    const gpsStatuses: GpsStatus[] = ['Running', 'Stopped', 'No GPS', 'Offline'];
+    // Single pass over vehicles instead of 7 separate map() calls
+    const customers = new Set<string>();
+    const owners = new Set<string>();
+    const gpsProviders = new Set<string>();
+    const segments = new Set<string>();
+    const fleets = new Set<string>();
+    const statuses = new Set<string>();
+    const gpsStatuses = new Set<GpsStatus>();
 
-    this.ddCustomers.set(uniq(vehicles.map(v => v.customerName)));
-    this.ddOwners.set(uniq(vehicles.map(v => v.owner)));
-    this.ddGpsProviders.set(uniq(vehicles.map(v => v.gpsProvider)));
-    this.ddSegments.set(uniq(vehicles.map(v => v.segment)));
-    this.ddFleets.set(uniq(vehicles.map(v => v.fleet)));
-    this.ddRunningStatus.set(uniq(vehicles.map(v => v.status)));
-    this.ddVehicleStatus.set(['All', ...gpsStatuses.filter(status => vehicles.some(v => v.gpsStatus === status))]);
+    for (const v of vehicles) {
+      if (v.customerName) customers.add(v.customerName);
+      if (v.owner)        owners.add(v.owner);
+      if (v.gpsProvider)  gpsProviders.add(v.gpsProvider);
+      if (v.segment)      segments.add(v.segment);
+      if (v.fleet)        fleets.add(v.fleet);
+      if (v.status)       statuses.add(v.status);
+      gpsStatuses.add(v.gpsStatus);
+    }
+
+    const toArr = (s: Set<string>) => ['All', ...Array.from(s).sort()];
+    const gpsOrder: GpsStatus[] = ['Running', 'Stopped', 'No GPS', 'Offline'];
+
+    this.ddCustomers.set(toArr(customers));
+    this.ddOwners.set(toArr(owners));
+    this.ddGpsProviders.set(toArr(gpsProviders));
+    this.ddSegments.set(toArr(segments));
+    this.ddFleets.set(toArr(fleets));
+    this.ddRunningStatus.set(toArr(statuses));
+    this.ddVehicleStatus.set(['All', ...gpsOrder.filter(s => gpsStatuses.has(s))]);
   }
 
   getTabCount(tab: FilterTab): number {
