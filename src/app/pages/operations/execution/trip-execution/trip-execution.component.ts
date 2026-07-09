@@ -6,7 +6,6 @@ import { ConfirmationService } from 'primeng/api';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
-import { environment } from '../../../../../environment/environment';
 import { FormArray, FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { DialogModule } from 'primeng/dialog';
 import { InputTextModule } from 'primeng/inputtext';
@@ -203,7 +202,7 @@ export class TripExecutionComponent implements OnInit {
   selectedTrip: any = null;
   filteredEventOptions: any[] = [];
   currentLatestEventId: string | null = null;
-  eventEndpoint = environment.baseUrls.api + EVENT_ENDPOINTS.GET_ALL;
+  eventEndpoint = EVENT_ENDPOINTS.GET_ALL;
 
   get eventPayload(): any {
     const payload: any = {

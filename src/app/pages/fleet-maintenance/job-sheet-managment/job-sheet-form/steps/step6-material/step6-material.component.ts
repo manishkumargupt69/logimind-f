@@ -10,7 +10,6 @@ import type { DropdownOption } from '../../job-sheet.interfaces';
 import { JobSheetFacadeService } from '../../job-sheet-facade.service';
 
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
-import { environment } from 'src/environment/environment';
 
 @Component({
   selector: 'app-step6-material',
@@ -29,9 +28,9 @@ export class Step6MaterialComponent implements OnInit, OnChanges {
   selectedItemSubGroupData: any = null;
   selectedItemData: any = null;
 
-  itemGroupEndpoint = environment.baseUrls.api + 'itemGroup/search-itemGroup';
-  itemSubGroupEndpoint = environment.baseUrls.api + 'itemSubGroup/search-itemSubGroup';
-  itemEndpoint = environment.baseUrls.api + 'item/search-item';
+  itemGroupEndpoint = 'itemGroup/search-itemGroup';
+  itemSubGroupEndpoint = 'itemSubGroup/search-itemSubGroup';
+  itemEndpoint = 'item/search-item';
 
   get itemGroupPayload() {
     return {

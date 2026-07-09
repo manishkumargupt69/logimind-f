@@ -14,7 +14,8 @@ import { FleetOperationsService } from '../../fleet-operations.service';
 import { TripExpensesService } from '../trip-expenses.service';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { TranslationService } from '@/core/i18n/translation.service';
-import { FileUploadComponent, FileUploadConfig } from '@/shared/components/file-upload';
+import { FileUploadComponent, FileUploadConfig, DropdownOptionsConfig } from '@/shared/components/file-upload';
+import { QUICK_CODE_ENDPOINTS } from '@/apiEndPoint';
 import { environment } from 'src/environment/environment';
 
 @Component({
@@ -56,7 +57,7 @@ export class TripExpensesFormComponent implements OnInit, OnDestroy {
     };
 
     documentTypeOptionsConfig: any = {
-        apiUrl: environment.baseUrls.api + 'quick/search-generalCode',
+        apiUrl: environment.baseUrls.api + QUICK_CODE_ENDPOINTS.GET_ALL,
         payload: {
             filters: { codeType: 'DocumentType' },
             sortBy: 'codeValue',
@@ -358,8 +359,10 @@ export class TripExpensesFormComponent implements OnInit, OnDestroy {
         this.uploadedFiles.length && (this.uploadedFiles || []).forEach((item) => {
             const uniqueId = item.id;
             const meta = { ...item, uniqueId };
-            const fileName = item.originalFile instanceof File ? item.originalFile.name : 'unnamed_blob';
-            formData.append('files', item.originalFile, `${uniqueId}_${fileName}`);
+            if (item.originalFile instanceof File) {
+                const fileName = item.originalFile.name;
+                formData.append('files', item.originalFile, `${uniqueId}_${fileName}`);
+            }
             formData.append('filesMeta', JSON.stringify(meta));
         });
 

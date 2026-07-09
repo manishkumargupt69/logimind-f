@@ -38,5 +38,9 @@ export const FLEET_OPERATIONS_ROUTES: Routes = [
     {
         path: 'material-against-jobsheet',
         loadChildren: () => import('./material-against-jobsheet/material-against-jobsheet.routes').then((r) => r.MATERIAL_AGAINST_JOBSHEET_ROUTES)
+    },
+    {
+        path: 'trip-budget-assignment',
+        loadComponent: () => import('./trip-budget-assignment/trip-budget-assignment.component').then((r) => r.TripBudgetAssignmentComponent)
     }
 ];

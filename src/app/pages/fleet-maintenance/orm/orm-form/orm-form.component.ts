@@ -41,13 +41,18 @@ import { UtilityService } from '@/layout/service/utility.service';
 import { ApiClientService } from '@/core/api/api-client.service';
 
 import {
-  ORM_FLEET_MAINTENANCE,
+  CITY_ENDPOINTS,
+  ITEM_ENDPOINTS,
+  ITEM_GROUP_ENDPOINTS,
+  ITEM_SUB_GROUP_ENDPOINTS,
+  ITEM_WORK_SUB_GROUP,
+  LONGITUDE_LATITUDE_ENDPOINTS,
   PROCESS_LEVEL_ENDPOINTS,
+  QUICK_CODE_ENDPOINTS,
+  TRIPSHEET_ENDPOINTS,
   USER_ENDPOINTS,
 } from '@/apiEndPoint';
-import { environment } from 'src/environment/environment';
 
-const API = environment.baseUrls.api;
 
 /** Detail payload — strictly mirrors masterConfig['orm'] */
 const DETAIL_PAYLOAD = {
@@ -165,18 +170,18 @@ export class OrmFormComponent implements OnInit, OnChanges {
   nearestCitySelectedData: any = null;
   ormNatureSelectedData: any = null;
 
-  // ─── Endpoint constants (full URL for lazy-dropdown) ─────────────────────
+  // ─── Endpoint constants (only endpoints for lazy-dropdown) ─────────────────────
   readonly ENDPOINTS = {
-    tripSheet: `${API}tripSheet/search-tripSheet`,
-    supervisor: `${API}${USER_ENDPOINTS.GET_ALL}`,
-    ormType: `${API}quick/search-generalCode`,
-    workGroup: `${API}itemWorkSubGroup/search-itemWorkSubGroup`,
-    workItem: `${API}item/search-item`,
-    nearestCity: `${API}city/search-city`,
-    ormNature: `${API}quick/search-generalCode`,
-    itemGroup: `${API}itemGroup/search-itemGroup`,
-    itemSubGroup: `${API}itemSubGroup/search-itemSubGroup`,
-    item: `${API}item/search-item`,
+    tripSheet: TRIPSHEET_ENDPOINTS.GET_ALL,
+    supervisor: USER_ENDPOINTS.GET_ALL,
+    ormType: QUICK_CODE_ENDPOINTS.GET_ALL,
+    workGroup: ITEM_WORK_SUB_GROUP.GET_ALL,
+    workItem: ITEM_ENDPOINTS.GET_ALL,
+    nearestCity: CITY_ENDPOINTS.GET_ALL,
+    ormNature: QUICK_CODE_ENDPOINTS.GET_ALL,
+    itemGroup: ITEM_GROUP_ENDPOINTS.GET_ALL,
+    itemSubGroup: ITEM_SUB_GROUP_ENDPOINTS.GET_ALL,
+    item: ITEM_ENDPOINTS.GET_ALL,
   };
 
   // ─── Payload builders ─────────────────────────────────────────────────────
@@ -287,7 +292,7 @@ export class OrmFormComponent implements OnInit, OnChanges {
   };
 
   readonly docTypeOptionsConfig = {
-    apiUrl: `${API}documentType/search-documentType`,
+    apiUrl: `documentType/search-documentType`,
     payload: {
       sortBy: 'createdAt',
       sortOrder: 'desc',
@@ -388,8 +393,7 @@ export class OrmFormComponent implements OnInit, OnChanges {
         this.isLocationSearching = true;
         this.cdr.markForCheck();
 
-        const url = `${environment.baseUrls.api}public/getLocation`;
-        this.http.post<any>(url, { address: query }).subscribe({
+        this.apiClient.post<any>(LONGITUDE_LATITUDE_ENDPOINTS.LOCATION, { address: query }).subscribe({
           next: (res: any) => {
             this.locationSuggestions = res?.data ? [res.data] : [];
             this.isLocationSearching = false;
@@ -443,7 +447,6 @@ export class OrmFormComponent implements OnInit, OnChanges {
 
   // ─── Load supervisor role ─────────────────────────────────────────────────
   private loadSupervisorRole(): void {
-    const url = `${API}${PROCESS_LEVEL_ENDPOINTS.GET_ALL}`;
     const payload = {
       page: 1,
       limit: 1,
@@ -451,7 +454,7 @@ export class OrmFormComponent implements OnInit, OnChanges {
       sortOrder: 'desc',
       filters: { parameterName: 'Fleet-Maintenance-Supervisor-Role' },
     };
-    this.http.post<any>(url, payload).subscribe({
+    this.apiClient.post<any>(PROCESS_LEVEL_ENDPOINTS.GET_ALL, payload).subscribe({
       next: (res: any) => {
         const data = res?.data?.data || res?.data || [];
         this.supervisorRoleName = data[0]?.parameterValue || '';
@@ -474,7 +477,7 @@ export class OrmFormComponent implements OnInit, OnChanges {
       sortOrder: 'asc',
       filters: { nameCode: { contains: this.itemGroupName } }
     };
-    this.http.post<any>(igUrl, igPayload).subscribe({
+    this.apiClient.post<any>(igUrl, igPayload).subscribe({
       next: (igRes: any) => {
         const itemGroupId = igRes?.data?.data?.[0]?.id || igRes?.data?.[0]?.id;
         if (itemGroupId) {
@@ -515,7 +518,6 @@ export class OrmFormComponent implements OnInit, OnChanges {
 
   // ─── Load item group parameter ─────────────────────────────────────────────
   private loadItemGroupParam(): void {
-    const url = `${API}${PROCESS_LEVEL_ENDPOINTS.GET_ALL}`;
     const payload = {
       page: 1,
       limit: 1,
@@ -523,7 +525,7 @@ export class OrmFormComponent implements OnInit, OnChanges {
       sortOrder: 'desc',
       filters: { parameterName: 'Fleet-Maintenance-Item-Group' },
     };
-    this.http.post<any>(url, payload).subscribe({
+    this.apiClient.post<any>(PROCESS_LEVEL_ENDPOINTS.GET_ALL, payload).subscribe({
       next: (res: any) => {
         const data = res?.data?.data || res?.data || [];
         this.itemGroupName = data[0]?.parameterValue || 'Fleet Maintenance';
