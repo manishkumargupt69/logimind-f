@@ -2,7 +2,8 @@ import { Component, OnInit, inject, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators, FormsModule } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
-import { Subject, takeUntil } from 'rxjs';
+import { Subject, takeUntil, forkJoin, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 import { InputTextModule } from 'primeng/inputtext';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { ButtonModule } from 'primeng/button';
@@ -17,7 +18,7 @@ import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.comp
 import { TranslationService } from '@/core/i18n/translation.service';
 import { FileUploadComponent, FileUploadConfig, DropdownOptionsConfig } from '@/shared/components/file-upload';
 import { environment } from 'src/environment/environment';
-import { QUICK_CODE_ENDPOINTS } from '@/apiEndPoint';
+import { QUICK_CODE_ENDPOINTS, DOCUMENT_TYPE_ENDPOINTS } from '@/apiEndPoint';
 
 const RETURN_ROUTE = '/operations/fleet-operations/trip-advance-request';
 
@@ -53,11 +54,25 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
 
   tripAdvanceForm!: FormGroup;
   tripDetails: any = null;
+  budgetDetails: any = {
+    advance: 0,
+    fuel: 0,
+    other: 0,
+    alreadyGivenAdvance: 0,
+    alreadyGivenFuel: 0,
+    unsettledAmount: 0
+  };
+  fareDetails: any = null;
+  showDetails = true;
   isHSDSelected = false;
   isSubmitting = false;
   subAdvanceTypes: any[] = [];
   advanceTypes: any[] = [];
   hsdSources: any[] = [];
+
+  toggleDetails(): void {
+    this.showDetails = !this.showDetails;
+  }
 
   uploadedFiles: any[] = [];
   displayDocumentArray: any[] = [];
@@ -75,13 +90,13 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
 
 
   documentTypeOptionsConfig: any = {
-    apiUrl: environment.baseUrls.api + QUICK_CODE_ENDPOINTS.GET_ALL,
+    apiUrl: environment.baseUrls.api + DOCUMENT_TYPE_ENDPOINTS.GET_ALL,
     payload: {
-      filters: { codeType: 'DocumentType' },
-      sortBy: 'codeValue',
+      filters: { documentType: { codeValue: 'Trip Advance Request' } },
+      sortBy: 'category',
       sortOrder: 'asc'
     },
-    labelField: 'codeValue',
+    labelField: 'category',
     valueField: 'id'
   };
 
@@ -162,7 +177,7 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
     const payload = {
       include: {
         attachments: true,
-        vehicle: { select: { vehicleNumber: true, id: true } },
+        vehicle: { select: { vehicleNumber: true, id: true, gpsLastLocation: true, gpsLastLocationTime: true } },
         advanceType: { include: { advanceType: true, subAdvTypes: true } },
         advancePurpose: true,
         hsdSource: true,
@@ -216,8 +231,8 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
         tripCategory: data.tripCategory ? { codeValue: data.tripCategory } : data.trip?.tripCategory,
         status: data.tripStatus ? { codeValue: data.tripStatus } : data.trip?.status,
         tripNumber: data.tripNumber || data.trip?.tripNumber,
-        gpsLocation: data.gpsLocation || data.trip?.gpsLocation,
-        gpsDateTime: data.gpsLocationDateTime || data.trip?.gpsLocationDateTime || data.trip?.gpsDateTime,
+        gpsLocation: data.gpsLocation || data.trip?.gpsLocation || data.vehicle?.gpsLastLocation || null,
+        gpsDateTime: data.gpsLocationDateTime || data.trip?.gpsLocationDateTime || data.trip?.gpsDateTime || data.vehicle?.gpsLastLocationTime || null,
         tripSheet: data.tripSheetStartDate ? {
           tripSheetNumber: data.tripSheetNumber || data.trip?.tripSheet?.tripSheetNumber || 'N/A',
           startDate: data.tripSheetStartDate,
@@ -280,8 +295,26 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
     if (data.hsdSourceId) {
       this.onHsdSourceChange(data.hsdSourceId);
     }
-    if (data.vehicleId && !this.isEditMode && !this.isViewMode) {
-      this.onVehicleChange(data.vehicleId);
+    if (data.vehicleId) {
+      if (this.isEditMode || this.isViewMode) {
+        // Initialize budgetDetails with saved values from database record as baseline
+        this.budgetDetails = {
+          advance: data.budgetedCash || 0,
+          fuel: data.budgetedDiesel || 0,
+          other: data.otherCashAdvance || 0,
+          alreadyGivenAdvance: data.advanceGivenCash || 0,
+          alreadyGivenFuel: data.givenDiesel || 0,
+          unsettledAmount: 0
+        };
+
+        this.tripAdvanceRequestService.getFareSetterDetails(data.vehicleId)
+          .pipe(takeUntil(this.destroy$), catchError(() => of(null)))
+          .subscribe((res: any) => {
+            this.fareDetails = res?.data || res || null;
+          });
+      } else {
+        this.onVehicleChange(data.vehicleId);
+      }
     }
 
     if (this.isViewMode) {
@@ -292,10 +325,19 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
   onVehicleChange(vehicleId: any): void {
     if (!vehicleId) {
       this.tripDetails = null;
+      this.budgetDetails = {
+        advance: 0,
+        fuel: 0,
+        other: 0,
+        alreadyGivenAdvance: 0,
+        alreadyGivenFuel: 0,
+        unsettledAmount: 0
+      };
+      this.fareDetails = null;
       return;
     }
 
-    const fetchTrip = (filters: any = {}) => {
+    const fetchAllData = (filters: any = {}) => {
       this.fleetOperationsService.getTripDetailsByVehicle(vehicleId, filters, {
         fromLocation: true,
         toLocation: true,
@@ -317,40 +359,83 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
             }
           }
         }
-      })
-        .pipe(takeUntil(this.destroy$))
-        .subscribe({
-          next: (res: any) => {
-            const tripRecords = res?.data?.data || [];
-            if (tripRecords.length > 0) {
-              const trip = tripRecords[0];
-              this.tripDetails = {
-                ...trip,
-                fleetSupervisorId: trip.fleetSupervisor?.id || trip.vehicle?.fleetTraffic?.fleetSupervisor?.id || trip.fleetSupervisorId || null,
-                fleetSupervisorName: trip.fleetSupervisorName || trip.vehicle?.fleetSupervisor || trip.vehicle?.fleetTraffic?.fleetSupervisor?.nameCode || trip.fleetSupervisor?.nameCode || '',
-                fleetTraffic: trip.fleetTraffic || trip.vehicle?.fleetTraffic?.fleetTrafficName || '',
-                fromLocation: trip.source || trip.fromLocation || trip.tripSheet?.fromLocation || null,
-                toLocation: trip.destination || trip.toLocation || trip.tripSheet?.toLocation || null,
-                tripLoadFrom: trip.source || trip.tripLoadFrom || trip.fromLocation?.nameCode || trip.fromLocation || trip.tripSheet?.fromLocation?.nameCode || trip.tripSheet?.fromLocation || null,
-                tripLoadTo: trip.destination || trip.tripLoadTo || trip.toLocation?.nameCode || trip.toLocation || trip.tripSheet?.toLocation?.nameCode || trip.tripSheet?.toLocation || null,
-                lastTrip: trip.lastTrip || trip.tripSheet?.lastTrip || null,
-                lastTripNumber: trip.lastTripNumber || trip.tripSheet?.lastTripNumber || null,
-                routeName: trip.routeName || (trip.source && trip.destination ? `${trip.source} - ${trip.destination}` : '') || (trip.tripSheet?.fromLocation && trip.tripSheet?.toLocation ? `${trip.tripSheet.fromLocation.nameCode || trip.tripSheet.fromLocation} - ${trip.tripSheet.toLocation.nameCode || trip.tripSheet.toLocation}` : trip.tripLocation || '')
-              };
+      }).pipe(
+        takeUntil(this.destroy$),
+        catchError(() => of(null))
+      ).subscribe({
+        next: (tripRes: any) => {
+          const tripRecords = tripRes?.data?.data || tripRes?.data || [];
+          if (tripRecords.length > 0) {
+            const trip = tripRecords[0];
+            this.tripDetails = {
+              ...trip,
+              fleetSupervisorId: trip.fleetSupervisor?.id || trip.vehicle?.fleetTraffic?.fleetSupervisor?.id || trip.fleetSupervisorId || null,
+              fleetSupervisorName: trip.fleetSupervisorName || trip.vehicle?.fleetSupervisor || trip.vehicle?.fleetTraffic?.fleetSupervisor?.nameCode || trip.fleetSupervisor?.nameCode || '',
+              fleetTraffic: trip.fleetTraffic || trip.vehicle?.fleetTraffic?.fleetTrafficName || '',
+              fromLocation: trip.source || trip.fromLocation || trip.tripSheet?.fromLocation || null,
+              toLocation: trip.destination || trip.toLocation || trip.tripSheet?.toLocation || null,
+              tripLoadFrom: trip.source || trip.tripLoadFrom || trip.fromLocation?.nameCode || trip.fromLocation || trip.tripSheet?.fromLocation?.nameCode || trip.tripSheet?.fromLocation || null,
+              tripLoadTo: trip.destination || trip.tripLoadTo || trip.toLocation?.nameCode || trip.toLocation || trip.tripSheet?.toLocation?.nameCode || trip.tripSheet?.toLocation || null,
+              lastTrip: trip.lastTrip || trip.tripSheet?.lastTrip || null,
+              lastTripNumber: trip.lastTripNumber || trip.tripSheet?.lastTripNumber || null,
+              routeName: trip.routeName || (trip.source && trip.destination ? `${trip.source} - ${trip.destination}` : '') || (trip.tripSheet?.fromLocation && trip.tripSheet?.toLocation ? `${trip.tripSheet.fromLocation.nameCode || trip.tripSheet.fromLocation} - ${trip.tripSheet.toLocation.nameCode || trip.tripSheet.toLocation}` : trip.tripLocation || ''),
+              gpsLocation: trip.gpsLocation || trip.vehicle?.gpsLastLocation || null,
+              gpsDateTime: trip.gpsDateTime || trip.gpsLocationDateTime || trip.vehicle?.gpsLastLocationTime || null,
+              startKm: trip.tripSheet?.startKm || trip.startKm || null,
+              kmsTillNow: trip.tripSheet?.kmsTillNow || trip.kmsTillNow || null
+            };
+
+            const fare$ = this.tripAdvanceRequestService.getFareSetterDetails(vehicleId).pipe(catchError(() => of(null)));
+            const vNum = trip.vehicleNumber || trip.vehicle?.vehicleNumber || 'N/A';
+            const tNum = trip.tripNumber || trip.tripNo || 'N/A';
+            const budget$ = this.tripAdvanceRequestService.getBudgetAssignment(vNum, tNum).pipe(catchError(() => of(null)));
+
+            forkJoin({ fare: fare$, budget: budget$ })
+              .pipe(takeUntil(this.destroy$))
+              .subscribe({
+                next: (res: any) => {
+                  console.log('--- onVehicleChange forkJoin Res ---', res);
+                  this.fareDetails = res.fare?.data || res.fare || null;
+
+                  let budgetData = res.budget?.data?.data || res.budget?.data || res.budget || {};
+                  if (Array.isArray(budgetData)) {
+                    budgetData = budgetData[0] || {};
+                  }
+                  console.log('--- onVehicleChange BudgetData Unpacked ---', budgetData);
+                  const advance = budgetData.budgetAmount !== undefined ? budgetData.budgetAmount
+                    : (budgetData.advance !== undefined ? budgetData.advance : 0);
+                  const fuel = budgetData.budgetedHSD !== undefined ? budgetData.budgetedHSD
+                    : (budgetData.fuel !== undefined ? budgetData.fuel : 0);
+
+                  this.budgetDetails = {
+                    advance,
+                    fuel,
+                    other: 0,
+                    alreadyGivenAdvance: budgetData.alreadyGivenAdvance !== undefined ? budgetData.alreadyGivenAdvance : 0,
+                    alreadyGivenFuel: budgetData.alreadyGivenFuel !== undefined ? budgetData.alreadyGivenFuel : 0,
+                    unsettledAmount: 0
+                  };
+                  console.log('--- onVehicleChange budgetDetails Mapped ---', this.budgetDetails);
+                }
+              });
+
+          } else {
+            if ('endDate' in filters) {
+              fetchAllData({});
+              return;
             } else {
-              if ('endDate' in filters) {
-                fetchTrip({});
-              } else {
-                this.tripDetails = null;
-                this.showNoTripDialog = true;
-              }
+              this.tripDetails = null;
+              this.showNoTripDialog = true;
             }
-          },
-          error: () => this.utilityService.showError(this.t('errorMessages.failedToFetchTripDetails', 'Failed to fetch trip details.'))
-        });
+          }
+        },
+        error: () => {
+          this.utilityService.showError(this.t('errorMessages.failedToFetchTripDetails', 'Failed to fetch details.'));
+        }
+      });
     };
 
-    fetchTrip({ startDate: { not: null }, endDate: { equals: null } });
+    fetchAllData({ startDate: { not: null }, endDate: { equals: null } });
   }
 
   onAdvanceTypeSelect(option: any): void {
@@ -526,23 +611,31 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
       tripStatus: this.tripDetails?.status?.codeValue || this.tripDetails?.status || null,
       tripSheetStatus: this.tripDetails?.tripSheet?.status?.codeValue || this.tripDetails?.tripSheet?.status || null,
       hsdLtr: formValue.hsdLtr || null,
-      budgetedCash: this.tripDetails?.budgetCash || 0,
-      budgetedDiesel: this.tripDetails?.budgetedDiesel || 0,
+      budgetedCash: this.budgetDetails?.advance || 0,
+      budgetedDiesel: this.budgetDetails?.fuel || 0,
+      advanceGivenCash: this.budgetDetails?.alreadyGivenAdvance || 0,
+      givenDiesel: this.budgetDetails?.alreadyGivenFuel || 0,
+      otherCashAdvance: this.budgetDetails?.other || 0,
+      balanceAmount: this.budgetDetails?.unsettledAmount || 0,
       remarks: formValue.remarks || '',
       priority: formValue.isPriority || false
     };
 
-    if (isSubmitAction) {
-      payload.submit = true;
-    }
+    payload.submit = isSubmitAction;
+    console.log('--- Trip Advance Form Submit ---');
+    console.log('isSubmitAction:', isSubmitAction);
+    console.log('Payload submit:', payload.submit);
+    console.log('Payload:', payload);
 
     const formData = new FormData();
     formData.append('data', JSON.stringify(payload));
     this.uploadedFiles.length && (this.uploadedFiles || []).forEach((item) => {
       const uniqueId = item.id;
       const meta = { ...item, uniqueId };
-      const fileName = item.originalFile instanceof File ? item.originalFile.name : 'unnamed_blob';
-      formData.append('files', item.originalFile, `${uniqueId}_${fileName}`);
+      if (item.originalFile instanceof File) {
+        const fileName = item.originalFile.name;
+        formData.append('files', item.originalFile, `${uniqueId}_${fileName}`);
+      }
       formData.append('filesMeta', JSON.stringify(meta));
     });
 

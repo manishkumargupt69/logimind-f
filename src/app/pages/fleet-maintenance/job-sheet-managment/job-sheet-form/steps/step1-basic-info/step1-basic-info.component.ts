@@ -7,7 +7,6 @@ import { primeNgModules } from '@/importPrimeNg';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { inject } from '@angular/core';
 // import { SimpleLazyDropdownComponent } from '@/pages/fleet-maintenance/job-sheet-managment/job-sheet-form/simple-lazy-dropdown/simple-lazy-dropdown.component';
-import { environment } from 'src/environment/environment';
 import type { DropdownOption } from '../../job-sheet.interfaces';
 import type { VehicleDropdowType } from '../../job-sheet-facade.service';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
@@ -70,12 +69,12 @@ export class Step1BasicInfoComponent {
   @Output() tyreSupervisorSelect = new EventEmitter<any>();
 
   // Endpoints
-  locationEndpoint = environment.baseUrls.api + 'location/search-location';
-  jobSheetTypeEndpoint = environment.baseUrls.api + 'quick/search-generalCode';
-  vehicleEndpoint = environment.baseUrls.api + 'vehicle/search-vehicle';
-  workshopEndpoint = environment.baseUrls.api + 'vendor/search-vendor';
-  storeEndpoint = environment.baseUrls.api + 'store/search-store';
-  employeeEndpoint = environment.baseUrls.api + 'user/search-user';
+  locationEndpoint = 'location/search-location';
+  jobSheetTypeEndpoint = 'quick/search-generalCode';
+  vehicleEndpoint = 'vehicle/search-vehicle';
+  workshopEndpoint = 'vendor/search-vendor';
+  storeEndpoint = 'store/search-store';
+  employeeEndpoint = 'user/search-user';
 
   // Payloads
   locationPayload = {

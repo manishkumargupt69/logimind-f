@@ -22,6 +22,7 @@ import { JobSheetFormComponent } from '@/pages/fleet-maintenance/job-sheet-manag
 import { TableModule } from 'primeng/table';
 import { JobSheetFormService } from '@/pages/fleet-maintenance/job-sheet-managment/job-sheet-form.service';
 import { OrmFormComponent } from '@/pages/fleet-maintenance/orm/orm-form/orm-form.component';
+import { TripViewDialogComponent } from '@/pages/masterData/fleet/trip/trip-view-dialog/trip-view-dialog.component';
 
 @Component({
   selector: 'app-approval',
@@ -41,6 +42,7 @@ import { OrmFormComponent } from '@/pages/fleet-maintenance/orm/orm-form/orm-for
     GsrnFormComponent,
     JobSheetFormComponent,
     OrmFormComponent,
+    TripViewDialogComponent,
     TableModule],
   templateUrl: './approval.component.html',
   styleUrl: './approval.component.scss',
@@ -74,6 +76,9 @@ export class ApprovalComponent implements OnInit, OnDestroy {
   maxApprovalAmount: number = 0;
   dialogType: 'approve' | 'reject' = 'approve';
   private selectedId = '';
+
+  showTripViewDialog = false;
+  tripViewId = '';
 
   showJobSheetApprovalDialog = false;
   loadingJobSheetDetails = false;
@@ -166,52 +171,97 @@ export class ApprovalComponent implements OnInit, OnDestroy {
 
   onHyperLinkClicked(row: any) {
     this.selectedHyperlinkRow = structuredClone(row);
-    if (this.selectedHyperlinkRow.id) {
-      this.fromPage = row.documentType?.codeValue || '';
-      if (this.fromPage === 'Contract' && this.selectedHyperlinkRow.contractId) {
-        this.masterType = 'Contract';
-        this.selectedHyperlinkRow = { ...this.selectedHyperlinkRow, id: this.selectedHyperlinkRow.contractId };
-      } else if (this.fromPage === 'PO' && this.selectedHyperlinkRow.poId) {
-        this.selectedHyperlinkRow = { ...this.selectedHyperlinkRow, id: this.selectedHyperlinkRow.poId };
-        this.masterType = 'po';
-      } else if (this.fromPage === 'PR' && this.selectedHyperlinkRow.prId) {
-        this.selectedHyperlinkRow = { ...this.selectedHyperlinkRow, id: this.selectedHyperlinkRow.prId };
-        this.masterType = 'PR';
-      } else if (this.fromPage === 'RFQ' && this.selectedHyperlinkRow.rfqId) {
-        this.selectedHyperlinkRow = { ...this.selectedHyperlinkRow, id: this.selectedHyperlinkRow.rfqId };
-        this.masterType = 'rfq';
-      } else if (this.fromPage === 'Vendor' && this.selectedHyperlinkRow.vendorId) {
-        this.selectedHyperlinkRow = { ...this.selectedHyperlinkRow, id: this.selectedHyperlinkRow.vendorId };
-        this.masterType = 'vendor';
-      } else if (this.fromPage === 'GSRN' && this.selectedHyperlinkRow.gsrnId) {
-        this.masterType = 'GSRN';
-        this.selectedHyperlinkRow = { ...this.selectedHyperlinkRow, id: this.selectedHyperlinkRow.gsrnId };
-      } else if (this.fromPage === 'ORM' && this.selectedHyperlinkRow.ormId) {
-        this.selectedHyperlinkRow = { ...this.selectedHyperlinkRow, id: this.selectedHyperlinkRow.ormId };
-        this.masterType = 'orm';
-      } else if (this.fromPage?.toLowerCase() === 'jobsheet' && this.selectedHyperlinkRow.jobSheetId) {
-        this.selectedHyperlinkRow = { ...this.selectedHyperlinkRow, id: this.selectedHyperlinkRow.jobSheetId };
-        // this.masterType = 'jobsheet';
-      }
+      if (this.selectedHyperlinkRow.id) {
+        this.fromPage = row.documentType?.codeValue || '';
 
-      else {
+        let documentId = '';
         this.masterType = '';
-        this.selectedHyperlinkRow.id = '';
-      }
 
-      if (!this.selectedHyperlinkRow.id) {
-        return this.utilityService.showInfo(`No valid Document Id found for ${this.fromPage}.`);
-      } else {
+        switch (this.fromPage?.toLowerCase()) {
+          case 'contract':
+            documentId = this.selectedHyperlinkRow.contractId;
+            this.masterType = 'Contract';
+            break;
+
+          case 'po':
+            documentId = this.selectedHyperlinkRow.poId;
+            this.masterType = 'po';
+            break;
+
+          case 'pr':
+            documentId = this.selectedHyperlinkRow.prId;
+            this.masterType = 'PR';
+            break;
+
+          case 'rfq':
+            documentId = this.selectedHyperlinkRow.rfqId;
+            this.masterType = 'rfq';
+            break;
+
+          case 'vendor':
+            documentId = this.selectedHyperlinkRow.vendorId;
+            this.masterType = 'vendor';
+            break;
+
+          case 'gsrn':
+            documentId = this.selectedHyperlinkRow.gsrnId;
+            this.masterType = 'GSRN';
+            break;
+
+          case 'orm':
+            documentId = this.selectedHyperlinkRow.ormId;
+            this.masterType = 'orm';
+            break;
+
+          case 'trip': {
+            const tripDocId = this.selectedHyperlinkRow.tripId;
+            if (!tripDocId) {
+              return this.utilityService.showInfo(`No valid Trip Id found.`);
+            }
+            this.tripViewId = tripDocId;
+            this.showTripViewDialog = true;
+            return;
+          }
+
+          case 'trip expense request':
+            documentId = this.selectedHyperlinkRow.tripExpenseId;
+            this.masterType = 'tripExpense';
+            break;
+
+          case 'jobsheet':
+            documentId = this.selectedHyperlinkRow.jobSheetId;
+            // this.masterType = 'jobsheet';
+            break;
+
+          default:
+            documentId = '';
+            this.masterType = '';
+        }
+
+        this.selectedHyperlinkRow = {
+          ...this.selectedHyperlinkRow,
+          id: documentId || ''
+        };
+
+        if (!this.selectedHyperlinkRow.id) {
+          return this.utilityService.showInfo(
+            `No valid Document Id found for ${this.fromPage}.`
+          );
+        }
+
         this.openHyperlinkDialog = true;
       }
-    }
-
   }
 
   closeDialog(): void {
     this.openHyperlinkDialog = false;
     this.masterType = '';
     this.selectedHyperlinkRow = null;
+  }
+
+  closeTripViewDialog(): void {
+    this.showTripViewDialog = false;
+    this.tripViewId = '';
   }
 
   onAddApproval() {

@@ -140,6 +140,13 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "downloadHtml": "Download as HTML file"
     },
     "dialogs": {
+        "confirmDeleteOrderBills": "Are you sure you want to delete the selected order bill(s)?",
+        "confirmSendToVendor": "Do you really want to send this tyre order to vendor?",
+        "confirmSendToVendorHeader": "Confirm Send to Vendor",
+        "confirmCloseOrder": "Do you really want to close this tyre order?",
+        "confirmCloseHeader": "Confirm Close Order",
+        "confirmSubmitOrder": "Do you really want to submit this tyre order?",
+        "confirmSubmitHeader": "Confirm Submit",
         "launchForm": "Launch Form",
         "assignMechanic": "Assign Mechanic",
         "deleteConfirmation": "Delete Confirmation",
@@ -220,6 +227,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "materialReturn": "Material Return"
     },
     "buttons": {
+        "addOrderBill": "Add Order Bill",
+        "closeOrder": "Close Order",
+        "sendToVendor": "Send to Vendor",
         "addRow": "Add Row",
         "launch": "Launch",
         "documentStatus": "Document Status",
@@ -661,6 +671,10 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "selectExpenseDate": "Select Expense Date"
     },
     "label": {
+        "tyreFleetManagement": "Tyre Fleet Management",
+        "scrapDate": "Scrap Date",
+        "saleRemarks": "Sale Remarks",
+        "store": "Store",
         "itemWorkGroup": "Item Work Group",
         "expenseType": "Expense Type",
         "expenseDate": "Expense Date",
@@ -949,7 +963,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "vehicleAvg3": "Vehicle Average 3",
         "addBlue": "Add Blue",
         "noOfStephne": "Stephne No",
-        "noOfTyres": "Tyre No",
+        "noOfTyres": "Total Tyres",
         "grossWeightTon": "Gross Weight (Ton)",
         "tareWeightTon": "Tare Weight Ton (Ton)",
         "modelName": "Model Name",
@@ -1653,6 +1667,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "mechanic": "Mechanic"
     },
     "errorMessages": {
+        "formInvalid": "Please fill all required fields correctly.",
+        "tyreCountMismatch": "Number of tyres must equal the tyre list count before submitting.",
         "selectAtLeastOneJobSheet": "Please select at least one Job Sheet",
         "assignAtLeastOneMechanic": "Please assign at least one Mechanic",
         "pmListEmpty": "Preventive Maintenance list cannot be empty. Select or add at least one item.",
@@ -1995,6 +2011,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "enterRegisteredMobile": "Please enter your registered mobile number"
     },
     "info": {
+        "closeSuccess": "Tyre order closed successfully.",
+        "sendToVendorSuccess": "Tyre order sent to vendor successfully.",
         "selectVehicleToViewWorkItems": "Select a vehicle to view its last work items",
         "noWorkItemSelected": "No Work Item Selected",
         "selectWorkItemToAssign": "Please select a work item from the dropdown above to view pending job sheets and assign mechanics.",

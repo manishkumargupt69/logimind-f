@@ -399,7 +399,7 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
     this.isSearching = true;
     const payload = {
       filters: {
-        scan: false,
+        "status":"received",
         gc: {
           bookingJobs: {
             some: {

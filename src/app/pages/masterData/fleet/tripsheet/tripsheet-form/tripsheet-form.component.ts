@@ -4,7 +4,6 @@ import { UtilityService } from 'src/app/layout/service/utility.service';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { environment } from 'src/environment/environment';
 import { primeNgModules } from '@/importPrimeNg';
 import { DRIVER_MASTER_ENDPOINTS, LOCATION_ENDPOINTS, VEHICLE_ENDPOINTS } from '@/apiEndPoint';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
@@ -27,9 +26,9 @@ export class TripsheetFormComponent implements OnInit {
   addEditType: 'Save' | 'Update' = 'Save';
   isReadOnly = false;
 
-  vehicleEndpoint = environment.baseUrls.api + VEHICLE_ENDPOINTS.GET_ALL;
-  driverEndpoint = environment.baseUrls.api + DRIVER_MASTER_ENDPOINTS.GET_ALL;
-  locationEndpoint = environment.baseUrls.api + LOCATION_ENDPOINTS.GET_ALL;
+  vehicleEndpoint = VEHICLE_ENDPOINTS.GET_ALL;
+  driverEndpoint = DRIVER_MASTER_ENDPOINTS.GET_ALL;
+  locationEndpoint = LOCATION_ENDPOINTS.GET_ALL;
 
   vehiclePayload = { sortBy: 'vehicleNumber', sortOrder: 'asc', filters: { ownershipType: 'Own', vehicleStatus: { codeValue: 'DNA' } } };
   driverPayload = { sortBy: 'nameCode', sortOrder: 'asc', filters: { status: { codeValue: 'Available' } } };
