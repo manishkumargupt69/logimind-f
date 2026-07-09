@@ -21,24 +21,30 @@ import { AdminService } from '@/pages/masterData/admin/admin.service';
 
 interface HubConsignmentRow {
   id: string;
-  docType: string;
   docNumber: string;
-  cnNumber?: string | null;
-  fcNumber?: string | null;
-  ghuNumber?: string | null;
-  ghuName?: string | null;
-  status: string;
-  branchName: string;
-  nextLocationName: string;
-  branchId?: string | null;
-  nextLocationId?: string | null;
-  packageNumber: string;
+  docType: string;
+  customerName: string;
+  consignorName: string;
+  consigneeName: string;
+  sourceBranchName: string;
+  destinationBranchName: string;
+  totalPackages: number;
+  totalWeight: number;
+  totalVolume: number;
+  branchNameCode: string;
+  nextLocationNameCode: string;
+  scan: boolean;
+  damage: boolean;
+  damageRemarks: string;
+  transactions: any[];
+  ghuNumber: string;
+  // weight/volume aliases used by summary getters
   weight: number;
   volume: number;
-  scan?: boolean;
-  damage?: boolean;
-  damageRemarks?: string;
+  status: string;
   damaged?: boolean;
+  packageNumber: string;
+  selected?: boolean;
 }
 
 interface DamageDialogData {
@@ -107,10 +113,12 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
 
   tripOptions: any[] = [];
   branchOptions: any[] = [];
+  selectedVehicleCapacity: number | null = null;
 
   hasSearched = false;
   isSearching = false;
   isScanning = false;
+  layoutMode: 'side' | 'list' = 'side';
   isMarkingDamage = false;
   isLoadingTrip = false;
 
@@ -195,14 +203,13 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
         vehicleNumber: '',
         driverName: '',
         dateTime: new Date(),
-        toLocation: '',
-        transportMode: '',
         scanInput: ''
       },
       { emitEvent: false }
     );
 
     this.tripOptions = [];
+    this.selectedVehicleCapacity = null;
     this.hasSearched = false;
     this.eligibleConsignments = [];
     this.filteredEligibleConsignments = [];
@@ -231,8 +238,6 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
       vehicleNumber: [''],
       driverName: [''],
       dateTime: [new Date(), Validators.required],
-      toLocation: [''],
-      transportMode: [''],
       scanInput: ['']
     });
 
@@ -245,23 +250,42 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
     this.hubLoadingForm.get('tripId')?.valueChanges
       .pipe(takeUntil(this.destroy$))
       .subscribe((tripId: string) => {
+        // Always clear first so previous trip's values don't linger
+        this.hubLoadingForm.patchValue(
+          { vehicleNumber: '', driverName: '' },
+          { emitEvent: false }
+        );
+        this.selectedVehicleCapacity = null;
+
         const selectedTrip = (this.tripOptions || []).find(t => t?.id === tripId);
         if (selectedTrip) {
-          this.hubLoadingForm.patchValue({
-            vehicleNumber: selectedTrip.vehicleNumber || '',
-            driverName: selectedTrip.driverName || ''
-          });
+          const vehicleNumber = selectedTrip.vehicleNumber || null;
+          const driverName = selectedTrip.driverName || null;
+          const capacity = selectedTrip?.vehicleType?.capacity ?? null;
+          this.hubLoadingForm.patchValue(
+            {
+              vehicleNumber: vehicleNumber ?? '',
+              driverName: driverName ?? ''
+            },
+            { emitEvent: false }
+          );
+          this.selectedVehicleCapacity = capacity;
+          this.fetchInventoryByTrip(tripId);
         } else {
-          this.hubLoadingForm.patchValue({
-            vehicleNumber: '',
-            driverName: ''
-          });
+          this.clearInventory();
         }
+      });
+
+    this.hubLoadingForm.get('scanInput')?.valueChanges
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((text: string) => {
+        this.applyEligibleFilter(text || '');
       });
   }
 
   private onBranchChanged(branchId: string): void {
     this.tripOptions = [];
+    this.selectedVehicleCapacity = null;
     this.hubLoadingForm.patchValue(
       {
         tripId: '',
@@ -324,10 +348,14 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
       page: 1,
       limit: 1000,
       filters: {
+        startDate: null,
         OR: [
           { source: { contains: branchName } },
           { via: { contains: branchName } }
         ]
+      },
+      include: {
+        vehicleType: { select: { capacity: true } }
       }
     };
 
@@ -365,30 +393,64 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
     return idx > 0 ? nameCode.slice(0, idx) : nameCode;
   }
 
-  onSearchEligibleConsignments(): void {
-    if (this.isSearching) return;
-
-    const branchId = (this.hubLoadingForm.get('branchId')?.value as string) || '';
-    if (!branchId) {
-      this.utilityService.showWarn('Location (Branch) is required.');
-      return;
-    }
-
-    const searchText = (this.hubLoadingForm.get('scanInput')?.value || '').toString().trim();
-    if (!searchText) {
-      this.utilityService.showWarn('Please enter CN No / GHU No / FC Number to search.');
-      return;
-    }
+  fetchInventoryByTrip(tripId: string): void {
+    if (!tripId) return;
 
     this.isSearching = true;
-
-    const payload: any = {
-      branchId,
-      searchValue: searchText
+    const payload = {
+      filters: {
+        scan: false,
+        gc: {
+          bookingJobs: {
+            some: {
+              tripId
+            }
+          }
+        }
+      },
+      "select": {
+          "id": true,
+          "docNumber": true,
+          "fcNumber": true,
+          "ghuName": true,
+          "docType": true,
+          "scan": true,
+          "damage": true,
+          "damageRemarks": true,
+          "customerName": true,
+          "consignorName": true,
+          "consigneeName": true,
+          "consignorAddress": true,
+          "consigneeAddress": true,
+          "sourceBranchName": true,
+          "totalPackages": true,
+          "totalVolume": true,
+          "totalWeight": true,
+          "destinationBranchName": true,
+          "transactions": {
+            "select": {
+              "id": true,
+              "packageNumber": true,
+              "weight": true,
+              "volume": true,
+              "scan": true,
+              "activityType": true,
+              "remarks": true,
+              "damage": true,
+              "damageRemarks": true,
+              "bayNumberId": true
+            }
+          },
+          "branch": {
+            "select": {"nameCode": true}
+          },
+          "nextLocation": {
+            "select": {"nameCode": true}
+          }
+        }
     };
 
-    this.hubService
-      .geteligibleCnList(payload)
+    this.hubService.geteligibleCnList(payload)
       .pipe(finalize(() => (this.isSearching = false)))
       .subscribe({
         next: (response: any) => {
@@ -401,8 +463,8 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
           this.hasSearched = true;
         },
         error: (err: any) => {
-          console.error('Hub loading search error:', err);
-          this.utilityService.showError(err?.error?.message || 'Failed to search eligible consignments.');
+          console.error('Hub loading inventory fetch error:', err);
+          this.utilityService.showError(err?.error?.message || 'Failed to fetch inventory for selected trip.');
           this.eligibleConsignments = [];
           this.scannedConsignments = [];
           this.filteredEligibleConsignments = [];
@@ -411,6 +473,36 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
           this.hasSearched = true;
         }
       });
+  }
+
+  private clearInventory(): void {
+    this.hasSearched = false;
+    this.eligibleConsignments = [];
+    this.filteredEligibleConsignments = [];
+    this.selectedConsignments = [];
+    this.scannedConsignments = [];
+    this.selectedScannedConsignment = null;
+  }
+
+  private applyEligibleFilter(text: string): void {
+    const term = text.trim().toLowerCase();
+    if (!term) {
+      this.filteredEligibleConsignments = [...this.eligibleConsignments];
+    } else {
+      this.filteredEligibleConsignments = this.eligibleConsignments.filter(row => {
+        return (
+          (row.docNumber || '').toLowerCase().includes(term) ||
+          (row.customerName || '').toLowerCase().includes(term) ||
+          (row.consignorName || '').toLowerCase().includes(term) ||
+          (row.consigneeName || '').toLowerCase().includes(term) ||
+          (row.sourceBranchName || '').toLowerCase().includes(term) ||
+          (row.destinationBranchName || '').toLowerCase().includes(term) ||
+          (row.ghuNumber || '').toLowerCase().includes(term)
+        );
+      });
+    }
+    this.selectedConsignments = [];
+    this.filteredEligibleConsignments.forEach(r => (r.selected = false));
   }
 
   private mapInventoryResponse(res: any): {
@@ -424,46 +516,79 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
     const scanned: HubConsignmentRow[] = [];
 
     list.forEach((item: any) => {
-      const cnNumber = (item?.cnNumber ?? null) as string | null;
-      const fcNumber = (item?.fcNumber ?? null) as string | null;
-      const ghuNumber = (item?.ghuNumber ?? item?.ghuCode ?? null) as string | null;
-      const docNumber = (cnNumber || fcNumber || ghuNumber || '').toString();
+      const transactions: any[] = item?.transactions || [];
 
-      const scan = Boolean(item?.scan);
-      const damage = Boolean(item?.damage);
-      const status = scan ? (damage ? 'Damage' : 'Scanned') : 'Eligible';
+      if (transactions.length > 0) {
+        // Split at transaction (package) level based on each transaction's scan flag
+        transactions.forEach((txn: any) => {
+          const scan = Boolean(txn?.scan);
+          const damage = Boolean(txn?.damage);
+          const status = scan ? (damage ? 'Damage' : 'Scanned') : 'Eligible';
 
-      const branchId = (item?.branchId ?? null) as string | null;
-      const nextLocationId = (item?.nextLocationId ?? null) as string | null;
+          const row: HubConsignmentRow & { selected?: boolean } = {
+            id: txn?.id || `${item?.id}-${txn?.packageNumber}`,
+            docNumber: item?.docNumber || '',
+            docType: item?.docType || '',
+            customerName: item?.customerName || '',
+            consignorName: item?.consignorName || '',
+            consigneeName: item?.consigneeName || '',
+            sourceBranchName: item?.sourceBranchName || '',
+            destinationBranchName: item?.destinationBranchName || '',
+            totalPackages: Number(item?.totalPackages ?? 0),
+            totalWeight: Number(item?.totalWeight ?? 0),
+            totalVolume: Number(item?.totalVolume ?? 0),
+            branchNameCode: item?.branch?.nameCode || '',
+            nextLocationNameCode: item?.nextLocation?.nameCode || '',
+            scan,
+            damage,
+            damageRemarks: txn?.damageRemarks || item?.damageRemarks || '',
+            transactions,
+            ghuNumber: txn?.packageNumber || '',
+            weight: Number(txn?.weight ?? item?.totalWeight ?? 0),
+            volume: Number(txn?.volume ?? item?.totalVolume ?? 0),
+            status,
+            damaged: damage,
+            packageNumber: txn?.packageNumber || ''
+          };
 
-      const branchName =
-        (this.branchOptions || []).find((b: any) => b?.id === branchId)?.nameCode
-        || (branchId || '-');
+          if (scan) scanned.push(row);
+          else eligible.push(row);
+        });
+      } else {
+        // No transactions — fall back to CN-level scan flag
+        const scan = Boolean(item?.scan);
+        const damage = Boolean(item?.damage);
+        const status = scan ? (damage ? 'Damage' : 'Scanned') : 'Eligible';
 
-      const row: HubConsignmentRow & { selected?: boolean } = {
-        id: docNumber || `${branchId || 'BR'}-${ghuNumber || 'ITEM'}`,
-        docType: fcNumber ? 'FC' : (cnNumber ? 'CN' : 'GHU'),
-        docNumber,
-        cnNumber,
-        fcNumber,
-        ghuNumber,
-        ghuName: (item?.ghuName ?? null) as string | null,
-        status,
-        branchName: (item?.branchName ?? branchName) as string,
-        nextLocationName: (item?.nextLocationName ?? '') as string | '',
-        branchId,
-        nextLocationId,
-        packageNumber: (ghuNumber || '').toString(),
-        weight: Number(item?.weight ?? 0),
-        volume: Number(item?.volume ?? 0),
-        scan,
-        damage,
-        damageRemarks: (item?.damageRemarks || '').toString(),
-        damaged: damage
-      };
+        const row: HubConsignmentRow & { selected?: boolean } = {
+          id: item?.id || item?.docNumber || '',
+          docNumber: item?.docNumber || '',
+          docType: item?.docType || '',
+          customerName: item?.customerName || '',
+          consignorName: item?.consignorName || '',
+          consigneeName: item?.consigneeName || '',
+          sourceBranchName: item?.sourceBranchName || '',
+          destinationBranchName: item?.destinationBranchName || '',
+          totalPackages: Number(item?.totalPackages ?? 0),
+          totalWeight: Number(item?.totalWeight ?? 0),
+          totalVolume: Number(item?.totalVolume ?? 0),
+          branchNameCode: item?.branch?.nameCode || '',
+          nextLocationNameCode: item?.nextLocation?.nameCode || '',
+          scan,
+          damage,
+          damageRemarks: item?.damageRemarks || '',
+          transactions: [],
+          ghuNumber: '',
+          weight: Number(item?.totalWeight ?? 0),
+          volume: Number(item?.totalVolume ?? 0),
+          status,
+          damaged: damage,
+          packageNumber: ''
+        };
 
-      if (scan) scanned.push(row);
-      else eligible.push(row);
+        if (scan) scanned.push(row);
+        else eligible.push(row);
+      }
     });
 
     return { eligible, scanned };
@@ -491,24 +616,11 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
     this.hubService.scanHubReceipt(payload).pipe(finalize(() => (this.isScanning = false))).subscribe({
       next: (res: any) => {
         this.utilityService.showSuccess(res?.message || 'Consignment(s) scanned successfully.');
-
-        // Move scanned rows locally
-        const scannedIds = new Set(scanTargets.map(r => r.id));
-        const moved = this.eligibleConsignments.filter(r => scannedIds.has(r.id));
-        this.scannedConsignments = [
-          ...this.scannedConsignments,
-          ...moved.map(r => ({
-            ...r,
-            scan: true,
-            status: r.damage ? 'Damage' : 'Scanned'
-          }))
-        ];
-
-        this.eligibleConsignments = this.eligibleConsignments
-          .filter(r => !scannedIds.has(r.id))
-          .map(r => ({ ...r, selected: false }));
-        this.filteredEligibleConsignments = [...this.eligibleConsignments];
-        this.selectedConsignments = [];
+        // Re-fetch inventory from API to reflect updated scan state
+        const tripId = (this.hubLoadingForm.get('tripId')?.value as string) || '';
+        if (tripId) {
+          this.fetchInventoryByTrip(tripId);
+        }
       },
       error: (err: any) => {
         console.error('Hub loading scan error:', err);
@@ -554,17 +666,11 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
       next: (res: any) => {
         this.utilityService.showSuccess(res?.message || 'Damage marked successfully.');
         this.showDamageDialog = false;
-
-        // Update local row
-        const idx = this.scannedConsignments.findIndex(r => r.id === row.id);
-        if (idx >= 0) {
-          this.scannedConsignments[idx] = {
-            ...this.scannedConsignments[idx],
-            damage: true,
-            damaged: true,
-            damageRemarks: this.damageDialogData.damageRemark,
-            status: 'Damage'
-          };
+        this.selectedScannedConsignment = null;
+        // Re-fetch inventory from API to reflect updated damage state
+        const tripId = (this.hubLoadingForm.get('tripId')?.value as string) || '';
+        if (tripId) {
+          this.fetchInventoryByTrip(tripId);
         }
       },
       error: (err: any) => {
@@ -600,8 +706,8 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
     const payload: any = {
       ...(tripId ? { tripId } : {}),
       branchId,
-      vehicleNumber: (this.hubLoadingForm.get('vehicleNumber')?.value || selectedTrip?.vehicleNumber || '').toString(),
-      driverName: (this.hubLoadingForm.get('driverName')?.value || selectedTrip?.driverName || '').toString(),
+      vehicleNumber: (this.hubLoadingForm.get('vehicleNumber')?.value || null) as string | null,
+      driverName: (this.hubLoadingForm.get('driverName')?.value || null) as string | null,
       ...(scheduleId ? { scheduleId } : {}),
       loadingDate,
       totalWeight: this.totalWeight,
@@ -612,7 +718,7 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
         docNumber: (row.docNumber || '').toString(),
         weight: Number(row.weight ?? 0),
         volume: Number(row.volume ?? 0),
-        destination: (row.nextLocationName || '').toString(),
+        destination: (row.nextLocationNameCode || '').toString(),
         damaged: Boolean(row.damage ?? row.damaged ?? false)
       }))
     };

@@ -22,7 +22,7 @@ import { RoleManagementService } from '@/shared/services/role-management.service
 import { SortAlwaysHeaderComponent } from './sortingIcons.components';
 
 import type { RowSelectionOptions } from 'ag-grid-community';
-import { ModuleRegistry } from 'ag-grid-community';
+import { ModuleRegistry, AllCommunityModule } from 'ag-grid-community';
 import { Observable } from 'rxjs';
 import { DialogModule } from 'primeng/dialog';
 import { primeNgModules } from "@/importPrimeNg";
@@ -31,7 +31,7 @@ import { PrintPreviewService, PrintConfig } from '@/shared/services/print-previe
 import { PrintPreviewModalComponent } from '@/shared/print-preview-modal/print-preview-modal.component';
 import { ApprovalHistoryModalComponent } from '@/shared/components/approval-history-modal/approval-history-modal.component';
 import { ApprovalHistoryConfig } from '@/shared/services/approval-history.service';
-ModuleRegistry.registerModules([]);
+ModuleRegistry.registerModules([AllCommunityModule]);
 
 @Component({
   selector: 'app-html-tooltip',
@@ -116,7 +116,7 @@ export class HtmlTooltipComponent {
 
       [button1Show]="(tableKey === 'BR-EXECUTION-PLAN'||tableKey==='ON-HAND-INVENTORY' || tableKey === 'CONSIGNMENT-NOTE' || tableKey==='QUESTIONARY-CONFIG'||tableKey === 'TRIP'||tableKey === 'PROCESS'||tableKey === 'VEHICLE_EVENT' || tableKey === 'TRIP' || tableKey === 'API-MODULE' || tableKey === 'FIXED-ASSET'
       ||tableKey === 'CLIENT' || tableKey === 'UOM' || tableKey === 'AUTO-MAIL' || tableKey === 'BULK-UPLOAD' || tableKey === 'TRIP-ADVANCE-MASTER' || tableKey === 'ITEM_GROUP' || tableKey === 'MATERIAL-AGAINST-JS' || tableKey === 'MATERIAL-AGAINST-JS-PENDING' || tableKey === 'OEM' 
-      ||tableKey === 'EMPTY-TRIP' ||tableKey === 'SUPPORT-TICKET'||tableKey === 'BIDDING_LIST'|| tableKey === 'USER' || tableKey === 'STATUS'||tableKey === 'QUICK-CODE'||tableKey === 'ACCESS-MANAGEMENT'||tableKey === 'VENDOR'||tableKey === 'CITY'|| tableKey === 'MODULE' || tableKey === 'POSTAL-CODE' || tableKey === 'SUBURB' || tableKey === 'ITEM-WORK-GROUP' || tableKey === 'TRIP-ADVANCE-DISBURSE' || tableKey === 'MECHANIC-WORK' || tableKey === 'VEHICLE')  && button1Show"
+      ||tableKey === 'EMPTY-TRIP' ||tableKey === 'SUPPORT-TICKET'||tableKey === 'BIDDING_LIST'|| tableKey === 'USER' || tableKey === 'STATUS'||tableKey === 'QUICK-CODE'||tableKey === 'ACCESS-MANAGEMENT'||tableKey === 'VENDOR'||tableKey === 'CITY'|| tableKey === 'MODULE' || tableKey === 'POSTAL-CODE' || tableKey === 'SUBURB' || tableKey === 'ITEM-WORK-GROUP' || tableKey === 'TRIP-ADVANCE-DISBURSE' || tableKey === 'MECHANIC-WORK' || tableKey === 'VEHICLE' || tableKey === 'JOB-SHEET')  && button1Show"
       [button1Label]="button1Label"
       [button1Icon]="button1Icon"
       [button1Tooltip]="button1Tooltip"

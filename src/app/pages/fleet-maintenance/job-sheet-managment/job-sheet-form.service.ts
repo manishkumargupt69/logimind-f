@@ -133,9 +133,24 @@ export class JobSheetFormService {
       include: {
         "ormDetails": true,
         attachments: true,
+        status: {
+          "select": {
+            codeValue: true
+          }
+        },
         type: { select: { codeValue: true } },
         driverComplaints: {
           include: {
+            "attachments": {
+              "select": {
+                "id": true,
+                "moduleName": true,
+                "documentType": true,
+                "documentNumber": true,
+                "attachmentUrl": true,
+                "signedUrl": true
+              }
+            },
             workGroup: {
               select: {
                 id: true,
@@ -150,6 +165,16 @@ export class JobSheetFormService {
         },
         preventiveMaintenances: {
           include: {
+            "attachments": {
+              "select": {
+                "id": true,
+                "moduleName": true,
+                "documentType": true,
+                "documentNumber": true,
+                "attachmentUrl": true,
+                "signedUrl": true
+              }
+            },
             workGroup: {
               select: {
                 id: true,
@@ -181,6 +206,10 @@ export class JobSheetFormService {
 
   deleteJobSheet(id: string): Observable<any> {
     return this.apiClient.delete<any>(`${JOB_SHEET_MANAGMENT_ENDPOINTS.DELETE}/${id}`);
+  }
+
+  closeJobSheet(id: string, payload: any): Observable<any> {
+    return this.apiClient.put<any>(`${JOB_SHEET_MANAGMENT_ENDPOINTS.CLOSE_JOB_SHEET}/${id}`, payload);
   }
 
   saveDraft(payload: Partial<JobSheetPayload>): Observable<any> {

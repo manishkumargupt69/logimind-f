@@ -1032,6 +1032,7 @@ export const STATUS_MANAGEMENT_ENDPOINTS = {
 export const CHATBOT_ADMIN_ENDPOINTS = {
     FAQS: `chatbot/admin/faqs`,
     AI_CHAT: `chatBot/ai-chat`,
+    AI_CHAT_STREAM: `chatBot/ai-chat-stream`,
     SEARCH_CHAT_SESSION: `chatBot/search-chat-session`,
     DETAILS_CHAT_SESSION: `chatBot/details-chat-session`
 }
@@ -1219,7 +1220,7 @@ export const JOB_SHEET_MANAGMENT_ENDPOINTS = {
     ADD: `jobSheet/add-jobSheet`,
     UPDATE: `jobSheet/update-jobSheet`,
     DELETE: `jobSheet/delete-jobSheet`,
-
+    CLOSE_JOB_SHEET: `jobSheet/close-jobSheet`,
 }
 export const JOB_SHEET_DETAIL_ENDPOINTS = {
     GET_ALL: `jobSheet/search-work-items`
@@ -1259,7 +1260,7 @@ export const TRIP_ADVANCE_DISBURSE_ENDPOINTS = {
 export const TRIP_EXPENSES_ENDPOINTS = {
     ADD: 'tripExpenseRequest/add-tripExpenseRequest',
     GET_ALL: 'tripExpenseRequest/search-tripExpenseRequest',
-    UPDATE: 'tripExpenseRequest/update-tripExpenseRequest',
+    UPDATE: 'tripExpenseRequest/edit-tripExpenseRequest',
     DELETE: 'tripExpenseRequest/delete-tripExpenseRequest',
     GET_DETAIL: 'tripExpenseRequest/details-tripExpenseRequest'
 };

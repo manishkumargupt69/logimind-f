@@ -1,7 +1,8 @@
 // src/app/pages/tracking/tracking-map.service.ts
 
 import { Injectable, NgZone } from '@angular/core';
-const L = (window as any).L;
+import * as L from 'leaflet';
+import 'leaflet.markercluster';
 import {
   Vehicle, PlaybackSession, TrackPoint,
   STATUS_COLORS, PlaybackSpeed,
@@ -64,16 +65,13 @@ export class TrackingMapService {
   }
 
   private initClusterGroup(): void {
-    // Use global window.L for cluster check (Angular bundles may scope L differently)
-    const LGlobal = (window as any).L ?? L;
-
-    if (typeof LGlobal.markerClusterGroup !== 'function') {
+    if (typeof L.markerClusterGroup !== 'function') {
       console.warn('MarkerCluster not available — using plain layer group fallback');
       this.clusterGroup = L.layerGroup().addTo(this.map!);
       return;
     }
 
-    this.clusterGroup = LGlobal.markerClusterGroup({
+    this.clusterGroup = L.markerClusterGroup({
       chunkedLoading: true,
       maxClusterRadius: 20,
       disableClusteringAtZoom: 16,   // show individual only at very high zoom

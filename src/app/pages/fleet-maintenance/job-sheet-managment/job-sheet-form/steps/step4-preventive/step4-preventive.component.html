@@ -49,7 +49,7 @@
         </div>
 
         <!-- Remarks -->
-        <div class="flex flex-col gap-1 p-fluid col-span-12 md:col-span-4 lg:col-span-4">
+        <div class="flex flex-col gap-1 p-fluid col-span-12 md:col-span-4 lg:col-span-3">
           <label for="dialogRemarks" class="font-semibold text-xs text-gray-700">
             {{ t('label.remarks', 'Remarks') }}
           </label>
@@ -57,8 +57,33 @@
             [placeholder]="t('placeholder.enterRemarks', 'Enter remarks')" class="w-full" />
         </div>
 
+        <!-- Audio Recording -->
+        <div class="flex flex-col gap-1 p-fluid col-span-12 md:col-span-4 lg:col-span-3">
+          <label class="font-semibold text-xs text-gray-700">
+            {{ t('label.audioRecording', 'Audio Recording') }}
+          </label>
+          <div class="flex items-center gap-2 h-9">
+            <button *ngIf="!isRecording && !audioUrl" pButton type="button" icon="pi pi-microphone"
+              class="p-button-rounded p-button-outlined p-button-primary p-button-sm"
+              [label]="t('buttons.startRecording', 'Record')" (click)="startRecording()"></button>
+            <button *ngIf="isRecording" pButton type="button" icon="pi pi-stop-circle"
+              class="p-button-rounded p-button-danger p-button-sm"
+              [label]="t('buttons.stopRecording', 'Stop')" (click)="stopRecording()"></button>
+            
+            <audio *ngIf="audioUrl" [src]="audioUrl" controls class="h-8 w-36"></audio>
+            
+            <button *ngIf="audioUrl" pButton type="button" icon="pi pi-trash"
+              class="p-button-rounded p-button-text p-button-danger p-button-sm"
+              [pTooltip]="t('buttons.deleteRecording', 'Delete Recording')" (click)="deleteRecording()"></button>
+
+            <span *ngIf="isRecording" class="text-red-500 text-xs font-semibold animate-pulse flex items-center gap-1">
+              <i class="pi pi-circle-fill" style="font-size: 0.5rem"></i> Rec...
+            </span>
+          </div>
+        </div>
+
         <!-- Buttons -->
-        <div class="flex justify-end gap-1.5 col-span-12 md:col-span-4 lg:col-span-2 mb-0.5">
+        <div class="flex justify-end gap-1.5 col-span-12 mt-2">
           <button pButton type="button" [label]="t('buttons.cancel', 'Cancel')"
             class="p-button-outlined p-button-secondary p-button-sm w-full md:w-auto" (click)="closePmDialog.emit()"></button>
           <button pButton type="button"
@@ -73,71 +98,6 @@
 
   <!-- PM Table -->
   @if(!pmLoading){
-  
-  <!-- Custom Column Cell Templates -->
-  <ng-template #lineNoCol let-row let-origIdx="origIdx">
-    <span class="text-sm">{{ origIdx + 1 }}</span>
-  </ng-template>
-
-  <ng-template #overdueKmCol let-row>
-    <span class="text-sm" [class.text-red-600]="row.get('overdueKm')?.value > 0"
-      [class.font-bold]="row.get('overdueKm')?.value > 0">
-      {{ row.get('overdueKm')?.value > 0 ? (row.get('overdueKm')?.value | number) : '—' }}
-    </span>
-  </ng-template>
-
-  <ng-template #overdueDaysCol let-row>
-    <span class="text-sm" [class.text-red-600]="row.get('overdueDays')?.value > 0"
-      [class.font-bold]="row.get('overdueDays')?.value > 0">
-      {{ row.get('overdueDays')?.value > 0 ? row.get('overdueDays')?.value : '—' }}
-    </span>
-  </ng-template>
-
-  <ng-template #mandatoryCol let-row>
-    <span class="text-sm">
-      {{ row.get('mandatory')?.value ? t('label.yes', 'Yes') : t('label.no', 'No') }}
-    </span>
-  </ng-template>
-
-  <ng-template #mechanicsCol let-row let-origIdx="origIdx">
-    <div class="flex flex-col items-center gap-1">
-      <!-- Count pill (only when at least one is assigned) -->
-      <span *ngIf="getMechanicsForWorkItem(row.get('workItemId')?.value).length > 0"
-        class="inline-flex items-center gap-1 text-xs bg-blue-100 text-blue-700 font-semibold rounded-full px-2 py-0.5">
-        <i class="pi pi-users" style="font-size: 0.65rem"></i>
-        {{ getMechanicsForWorkItem(row.get('workItemId')?.value).length }}
-      </span>
-      <button pButton type="button"
-        [icon]="isReadOnly ? 'pi pi-eye' : (getMechanicsForWorkItem(row.get('workItemId')?.value).length > 0 ? 'pi pi-pencil' : 'pi pi-user-plus')"
-        [label]="isReadOnly ? t('buttons.view', 'View') : (getMechanicsForWorkItem(row.get('workItemId')?.value).length > 0 ? t('buttons.manage', 'Manage') : t('buttons.assign', 'Assign'))"
-        class="p-button p-button-sm"
-        [ngClass]="getMechanicsForWorkItem(row.get('workItemId')?.value).length > 0 ? 'p-button-primary' : 'p-button-outlined p-button-secondary'"
-        (click)="openManageMechanics(origIdx, row.get('workGroupId')?.value, row.get('workGroupName')?.value)">
-      </button>
-    </div>
-  </ng-template>
-
-
-
-  <ng-template #remarksCol let-row>
-    <div class="truncate max-w-[150px]" [pTooltip]="row.get('remarks')?.value || ''" tooltipPosition="top">
-      <span class="text-sm">
-        {{ row.get('remarks')?.value || '—' }}
-      </span>
-    </div>
-  </ng-template>
-
-  <ng-template #pmActions let-row let-origIdx="origIdx">
-    <div class="flex justify-center gap-1">
-      <button pButton type="button" icon="pi pi-pencil"
-        class="p-button-rounded p-button-text p-button-sm" (click)="openEditPmDialog.emit(origIdx)"
-        [disabled]="isReadOnly"></button>
-      <button pButton type="button" icon="pi pi-trash"
-        class="p-button-rounded p-button-danger p-button-text p-button-sm" (click)="removePmItem.emit(origIdx)"
-        [disabled]="isReadOnly || row.get('mandatory')?.value"></button>
-    </div>
-  </ng-template>
-
   <div class="compact-table-container">
     <app-sortable-filter-table
       [data]="pmTableData()"
@@ -233,5 +193,74 @@
         class="p-button-outlined p-button-secondary p-button-sm" (click)="showManageMechanicsDialog = false"></button>
     </ng-template>
   </p-dialog>
+
+  <!-- Custom Column Cell Templates (Placed outside @if blocks so ViewChild captures them immediately) -->
+  <ng-template #lineNoCol let-row let-origIdx="origIdx">
+    <span class="text-sm">{{ origIdx + 1 }}</span>
+  </ng-template>
+
+  <ng-template #overdueKmCol let-row>
+    <span class="text-sm" [class.text-red-600]="row.get('overdueKm')?.value > 0"
+      [class.font-bold]="row.get('overdueKm')?.value > 0">
+      {{ row.get('overdueKm')?.value > 0 ? (row.get('overdueKm')?.value | number) : '—' }}
+    </span>
+  </ng-template>
+
+  <ng-template #overdueDaysCol let-row>
+    <span class="text-sm" [class.text-red-600]="row.get('overdueDays')?.value > 0"
+      [class.font-bold]="row.get('overdueDays')?.value > 0">
+      {{ row.get('overdueDays')?.value > 0 ? row.get('overdueDays')?.value : '—' }}
+    </span>
+  </ng-template>
+
+  <ng-template #mandatoryCol let-row>
+    <span class="text-sm">
+      {{ row.get('mandatory')?.value ? t('label.yes', 'Yes') : t('label.no', 'No') }}
+    </span>
+  </ng-template>
+
+  <ng-template #mechanicsCol let-row let-origIdx="origIdx">
+    <div class="flex flex-col items-center gap-1">
+      <!-- Count pill (only when at least one is assigned) -->
+      <span *ngIf="getMechanicsForWorkItem(row.get('workItemId')?.value).length > 0"
+        class="inline-flex items-center gap-1 text-xs bg-blue-100 text-blue-700 font-semibold rounded-full px-2 py-0.5">
+        <i class="pi pi-users" style="font-size: 0.65rem"></i>
+        {{ getMechanicsForWorkItem(row.get('workItemId')?.value).length }}
+      </span>
+      <button pButton type="button"
+        [icon]="isReadOnly ? 'pi pi-eye' : (getMechanicsForWorkItem(row.get('workItemId')?.value).length > 0 ? 'pi pi-pencil' : 'pi pi-user-plus')"
+        [label]="isReadOnly ? t('buttons.view', 'View') : (getMechanicsForWorkItem(row.get('workItemId')?.value).length > 0 ? t('buttons.manage', 'Manage') : t('buttons.assign', 'Assign'))"
+        class="p-button p-button-sm"
+        [ngClass]="getMechanicsForWorkItem(row.get('workItemId')?.value).length > 0 ? 'p-button-primary' : 'p-button-outlined p-button-secondary'"
+        (click)="openManageMechanics(origIdx, row.get('workGroupId')?.value, row.get('workGroupName')?.value)">
+      </button>
+    </div>
+  </ng-template>
+
+  <ng-template #remarksCol let-row>
+    <div class="truncate max-w-[150px]" [pTooltip]="row.get('remarks')?.value || ''" tooltipPosition="top">
+      <span class="text-sm">
+        {{ row.get('remarks')?.value || '—' }}
+      </span>
+    </div>
+  </ng-template>
+
+  <ng-template #audioCol let-row>
+    <div class="flex justify-center items-center">
+      <audio *ngIf="row.get('audioUrl')?.value" [src]="getAudioUrl(row.get('audioUrl')?.value)" controls class="h-8 w-full max-w-[12rem]"></audio>
+      <span *ngIf="!row.get('audioUrl')?.value" class="text-gray-400 text-xs">{{ t('label.noAudio', 'No Audio') }}</span>
+    </div>
+  </ng-template>
+
+  <ng-template #pmActions let-row let-origIdx="origIdx">
+    <div class="flex justify-center gap-1">
+      <button pButton type="button" icon="pi pi-pencil"
+        class="p-button-rounded p-button-text p-button-sm" (click)="openEditPmDialog.emit(origIdx)"
+        [disabled]="isReadOnly"></button>
+      <button pButton type="button" icon="pi pi-trash"
+        class="p-button-rounded p-button-danger p-button-text p-button-sm" (click)="removePmItem.emit(origIdx)"
+        [disabled]="isReadOnly || row.get('mandatory')?.value"></button>
+    </div>
+  </ng-template>
 
 </div>

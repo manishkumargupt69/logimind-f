@@ -105,7 +105,7 @@ export class AiService {
   getChatSessionDetails(sessionId: string): Observable<any> {
     return this.http.post<any>(
       `${environment.baseUrls.api}${CHATBOT_ADMIN_ENDPOINTS.DETAILS_CHAT_SESSION}/${sessionId}`,
-      {},
+      { include: { messages: true } },
       { headers: { [INTERCEPTOR_HEADERS.NO_LOADER]: '1' } }
     );
   }
@@ -124,67 +124,122 @@ export class AiService {
   }
 
   /**
-   * Chat with AI using the real backend endpoint.
-   * Emits the response word-by-word (typewriter effect) for a live streaming feel.
-   * POST /api/chatBot/ai-chat  body: { query: string }
+   * Chat with AI using the real SSE backend endpoint.
+   * POST /api/chatBot/ai-chat-stream  body: { query: string, chatId: string | null }
+   * Response: text/event-stream — emits each SSE data chunk alongside any chatId returned by the server.
    */
-  chatWithAIStream(messages: Array<{ role: string; content: string }>): Observable<string> {
+  chatWithAIStream(messages: Array<{ role: string; content: string }>, chatId: string | null): Observable<{ chunk?: string; chatId?: string | null }> {
     const query = [...messages].reverse().find((m) => m.role === 'user')?.content ?? '';
 
-    return new Observable<string>((observer) => {
+    return new Observable<{ chunk?: string; chatId?: string | null }>((observer) => {
       let cancelled = false;
-      let timeoutId: ReturnType<typeof setTimeout> | null = null;
+      const controller = new AbortController();
 
-      const subscription = this.http
-        .post<any>(
-          `${environment.baseUrls.api}${CHATBOT_ADMIN_ENDPOINTS.AI_CHAT}`,
-          { query },
-          { headers: { [INTERCEPTOR_HEADERS.NO_LOADER]: '1' } }
-        )
-        .subscribe({
-          next: (response) => {
-            // Resolve content from common backend response shapes
-            const content: string =
-              response?.data?.response ??
-              response?.data?.answer ??
-              response?.data?.message ??
-              response?.data?.content ??
-              response?.response ??
-              response?.answer ??
-              response?.message ??
-              response?.content ??
-              (typeof response?.data === 'string' ? response.data : '') ??
-              '';
+      // Read auth headers the same way the interceptor does
+      const loginInfo = JSON.parse(localStorage?.getItem('loginInfo') ?? 'null');
+      const token: string = loginInfo?.token ?? '';
+      const company: string = localStorage?.getItem('selectCompanyId') ?? '';
+      const year: string = localStorage?.getItem('selectedYear') ?? '';
+      const language: string = localStorage?.getItem('selectedLanguageCode') ?? '';
+      const branch: string = localStorage?.getItem('selectBranchId') ?? '';
+      const role = JSON.parse(localStorage?.getItem('selectedRole') ?? 'null');
+      const roleId: string = role?.roleId ?? loginInfo?.userData?.defaultRoleId ?? '';
 
-            if (!content) { observer.complete(); return; }
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+        'Accept': 'text/event-stream',
+        ...(token && { 'Authorization': token }),
+        ...(company && { 'Company': company }),
+        ...(year && { 'Year': year }),
+        ...(language && { 'Language': language }),
+        ...(branch && { 'Branch': branch }),
+        ...(roleId && { 'Role': roleId }),
+      };
 
-            // Adaptive word-by-word typewriter effect
-            const tokens: string[] = content.match(/\S+\s*/g) ?? [content];
-            const delayMs =
-              content.length > 2000 ? 8 :
-                content.length > 800 ? 14 :
-                  content.length > 300 ? 22 : 32;
+      const url = `${environment.baseUrls.api}${CHATBOT_ADMIN_ENDPOINTS.AI_CHAT_STREAM}`;
 
-            let index = 0;
-            const tick = () => {
-              if (cancelled) return;
-              if (index < tokens.length) {
-                observer.next(tokens[index]);
-                index++;
-                timeoutId = setTimeout(tick, delayMs);
-              } else {
-                observer.complete();
+      fetch(url, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ query, chatId }),
+        signal: controller.signal
+      }).then(async (response) => {
+        if (!response.ok) {
+          observer.error(new Error(`HTTP ${response.status}`));
+          return;
+        }
+
+        const reader = response.body?.getReader();
+        if (!reader) {
+          observer.error(new Error('No response body'));
+          return;
+        }
+
+        const decoder = new TextDecoder();
+        let buffer = '';
+
+        try {
+          while (!cancelled) {
+            const { done, value } = await reader.read();
+            if (done) break;
+
+            buffer += decoder.decode(value, { stream: true });
+
+            // Parse proper SSE format: individual events are separated by double newlines.
+            // Each event block has "event: <type>" and "data: <json>" lines.
+            const sseEvents = buffer.split('\n\n');
+            // Keep the last (potentially incomplete) block in the buffer for the next read.
+            buffer = sseEvents.pop() ?? '';
+
+            for (const eventBlock of sseEvents) {
+              if (!eventBlock.trim()) continue;
+
+              let eventType = '';
+              let dataStr = '';
+
+              for (const line of eventBlock.split('\n')) {
+                if (line.startsWith('event:')) {
+                  eventType = line.slice(6).trim();
+                } else if (line.startsWith('data:')) {
+                  dataStr = line.slice(5).trim();
+                }
               }
-            };
-            tick();
-          },
-          error: (err) => observer.error(err)
-        });
+
+              if (!dataStr) continue;
+
+              try {
+                const parsed = JSON.parse(dataStr) as Record<string, unknown>;
+
+                if (eventType === 'thinking') {
+                  // Emit the thinking message as a status chunk.
+                  // The component detects status chunks by the trailing "…".
+                  const message = (parsed['message'] as string | undefined);
+                  if (message != null) observer.next({ chunk: message });
+                } else if (eventType === 'chunk') {
+                  const chunk = (parsed['chunk'] as string | undefined);
+                  if (chunk != null) observer.next({ chunk });
+                } else if (eventType === 'done') {
+                  // The done event carries the chatId to associate with this session.
+                  const chatId =
+                    (parsed['chatId'] as string | undefined) ??
+                    (parsed['sessionId'] as string | undefined) ??
+                    undefined;
+                  if (chatId != null) observer.next({ chatId });
+                }
+              } catch { /* skip malformed SSE data */ }
+            }
+          }
+          observer.complete();
+        } catch (err) {
+          if (!cancelled) observer.error(err);
+        }
+      }).catch((err: unknown) => {
+        if (!cancelled) observer.error(err);
+      });
 
       return () => {
         cancelled = true;
-        if (timeoutId) clearTimeout(timeoutId);
-        subscription.unsubscribe();
+        controller.abort();
       };
     });
   }
