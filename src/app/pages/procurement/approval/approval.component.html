@@ -164,7 +164,7 @@
     </app-contract-form>
   </div>
 
-  <div class="dialog-body" *ngIf="fromPage!=='Contract' && fromPage!=='GSRN' && fromPage!=='ORM' && fromPage?.toLowerCase() !== 'jobsheet'">
+  <div class="dialog-body" *ngIf="fromPage!=='Contract' && fromPage!=='GSRN' && fromPage!=='ORM' && fromPage?.toLowerCase() !== 'jobsheet' && fromPage?.toLowerCase() !== 'trip'">
     <app-master-form [selectedData]="selectedHyperlinkRow" [masterType]="masterType" [isReadOnly]="true"
       [fromUrl]="returnUrl">
     </app-master-form>
@@ -191,3 +191,10 @@
 </p-dialog>
 
 <p-confirmDialog></p-confirmDialog>
+
+<!-- Trip View Dialog -->
+<app-trip-view-dialog
+  [(visible)]="showTripViewDialog"
+  [tripId]="tripViewId"
+  (closed)="closeTripViewDialog()">
+</app-trip-view-dialog>

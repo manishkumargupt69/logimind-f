@@ -969,6 +969,14 @@ export const TYRE_MASTER_ENDPOINTS = {
     ISSUED: 'tyreMaster/issue-to-vehicle',
     RECEIPT: 'tyreMaster/receipt-from-vehicle',
 }
+export const TYRE_FLEET_ORDER_BILL_ENDPOINTS = {
+    ADD: 'tyreOrderTransaction/create-tyre-order',
+    GET_ALL: 'tyreOrderTransaction/search-orderTyre',
+    UPDATE: 'tyreOrderTransaction/update-tyre-order',
+    GET_DETAIL: 'tyreOrderTransaction/details-orderTyre',
+    CLOSE_TYRE_ORDER: "tyreOrderTransaction/close-tyre-order",
+    DELETE: 'tyreOrderTransaction/delete-orderTyre',
+}
 export const API_LOG_ENDPOINTS = {
     GET_ALL: 'apiLog/search-apiLog',
     GET_DETAIL: 'apiLog/details-apiLog'
@@ -1249,6 +1257,13 @@ export const TRIP_ADVANCE_REQUEST_ENDPOINTS = {
     UPDATE_STATUS: `tripAdvanceRequest/update-status`,
     PROCESS_DISBURSEMENT: `tripAdvanceRequest/process-disbursement`
 };
+export const FARE_SETTER_ENDPOINTS = {
+    GET_BY_VEHICLE: `fareSetter/get-by-vehicle`
+};
+export const BUDGET_ASSIGNMENT_ENDPOINTS = {
+    GET_BY_VEHICLE: `budgetAssignment/get-by-vehicle`,
+    SEARCH: `tripBudgetAssignment/search-tripBudgetAssignment`
+};
 export const TRIP_ADVANCE_DISBURSE_ENDPOINTS = {
     ADD: `tripAdvanceDisburse/add-disburse`,
     GET_ALL: `tripAdvanceDisburse/search-disburse`,
@@ -1273,6 +1288,10 @@ export const FLEET_OPERATIONS_ENDPOINTS = {
 }
 export const VEHICLE_DAILY_KILOMETER_ENDPOINTS = {
     GET_ALL: `vehicleDailyKilometer/search-vehicleDailyKilometer`
+}
+export const TRIP_BUDGET_ASSIGNMENT_ENDPOINTS = {
+    GET_ALL: `tripBudgetAssignment/search-tripBudgetAssignment`,
+    GET_DETAIL: `tripBudgetAssignment/details-tripBudgetAssignment`,
 }
 export const VEHICLE_STATUS_LOG_ENDPOINTS = {
     GET_ALL: `vehicleStatusLog/search-vehicleStatusLog`

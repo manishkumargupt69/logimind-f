@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { ApiClientService } from '@/core/api/api-client.service';
 import { environment } from 'src/environment/environment';
 import { Observable } from 'rxjs';
-import { TRIP_ENDPOINTS, VEHICLE_ENDPOINTS, QUICK_CODE_ENDPOINTS, VENDOR_ENDPOINTS, TRIP_ADVANCE_REQUEST_ENDPOINTS, TRIP_ADVANCE_DISBURSE_ENDPOINTS } from '@/apiEndPoint';
+import { TRIP_ENDPOINTS, VEHICLE_ENDPOINTS, QUICK_CODE_ENDPOINTS, VENDOR_ENDPOINTS, TRIP_ADVANCE_REQUEST_ENDPOINTS, TRIP_ADVANCE_DISBURSE_ENDPOINTS, FARE_SETTER_ENDPOINTS, BUDGET_ASSIGNMENT_ENDPOINTS } from '@/apiEndPoint';
 
 @Injectable({
   providedIn: 'root'
@@ -18,6 +18,21 @@ export class TripAdvanceRequestService {
       vendor: `${this.baseUrl}${VENDOR_ENDPOINTS.GET_ALL}`,
       advanceTypeMaster: `${this.baseUrl}advanceType/search-advanceType`
     };
+  }
+
+
+  getFareSetterDetails(vehicleId: string): Observable<any> {
+    return this.apiClient.post(FARE_SETTER_ENDPOINTS.GET_BY_VEHICLE, { vehicleId });
+  }
+
+  getBudgetAssignment(vehicleNumber: string, tripNumber: string): Observable<any> {
+    const payload = {
+      filters: {
+        vehicleNumber: { equals: vehicleNumber },
+        tripNumber: { equals: tripNumber }
+      }
+    };
+    return this.apiClient.post(BUDGET_ASSIGNMENT_ENDPOINTS.SEARCH, payload);
   }
 
   // Replace with the exact endpoint created by the backend team for fetching Trip Details by Vehicle

@@ -219,14 +219,14 @@ export class TransportJobPlanningComponent implements OnInit {
   activeTab: string = '0';
   layoutMode: 'tabs' | 'list' = 'tabs';
 
-  quickCodeEndpoint = environment.baseUrls.api + QUICK_CODE_ENDPOINTS.GET_ALL;
-  locationEndpoint = environment.baseUrls.api + LOCATION_ENDPOINTS.GET_ALL;
-  vehicleTypeEndpoint = environment.baseUrls.api + VEHICLE_TYPE_ENDPOINTS.GET_ALL;
-  vehicleEndpoint = environment.baseUrls.api + VEHICLE_ENDPOINTS.GET_ALL;
-  tripsheetEndpoint = environment.baseUrls.api + TRIPSHEET_ENDPOINTS.GET_ALL;
-  bookingJobEndpoint = environment.baseUrls.api + BOOKING_ENDPOINTS.GET_ALL_BOOKINGJOBS;
-  customerEndpoint = environment.baseUrls.api + CUSTOMER_ENDPOINTS.GET_ALL;
-  consigneeEndpoint = environment.baseUrls.api + SHIP_POINT_ENDPOINTS.GET_ALL;
+  quickCodeEndpoint = QUICK_CODE_ENDPOINTS.GET_ALL;
+  locationEndpoint = LOCATION_ENDPOINTS.GET_ALL;
+  vehicleTypeEndpoint = VEHICLE_TYPE_ENDPOINTS.GET_ALL;
+  vehicleEndpoint = VEHICLE_ENDPOINTS.GET_ALL;
+  tripsheetEndpoint = TRIPSHEET_ENDPOINTS.GET_ALL;
+  bookingJobEndpoint = BOOKING_ENDPOINTS.GET_ALL_BOOKINGJOBS;
+  customerEndpoint = CUSTOMER_ENDPOINTS.GET_ALL;
+  consigneeEndpoint = SHIP_POINT_ENDPOINTS.GET_ALL;
 
   get modePayload(): any {
     return {

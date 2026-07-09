@@ -1,7 +1,7 @@
 import { Component, Input, Output, EventEmitter, OnInit, OnChanges, OnDestroy, SimpleChanges, ViewChild, ElementRef, ChangeDetectorRef, ChangeDetectionStrategy, forwardRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { HttpClient } from '@angular/common/http';
+import { ApiClientService } from '@/core/api/api-client.service';
 import { Subject, debounceTime, distinctUntilChanged, takeUntil } from 'rxjs';
 import { ClickOutsideDirective } from '../directives/click-outside.directive';
 
@@ -166,7 +166,7 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
     return output;
   }
 
-  constructor(private http: HttpClient, private cdr: ChangeDetectorRef) { } // Added ChangeDetectorRef
+  constructor(private apiClient: ApiClientService, private cdr: ChangeDetectorRef) { }
   ngOnInit(): void {
     this.searchSubject.pipe(
       debounceTime(400),
@@ -323,7 +323,7 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
       ...(Object.keys(filters).length ? { filters } : {})
     };
 
-    this.http.post<any>(this.endpoint, requestPayload).subscribe({
+    this.apiClient.post<any>(this.endpoint, requestPayload).subscribe({
       next: (res: any) => {
         if (activeRequestVersion !== this.requestVersion) {
           return;

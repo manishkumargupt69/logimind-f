@@ -268,8 +268,11 @@ export class DynamicMapViewerComponent implements OnChanges, AfterViewInit, OnDe
       return;
     }
 
-    if (this.mode === 'cluster' && typeof L.markerClusterGroup === 'function') {
-      this.markersLayer = L.markerClusterGroup();
+    // Read from window.L — the markercluster UMD plugin mutates the global,
+    // not the ES module namespace snapshot created by esbuild.
+    const globalL = (window as any).L;
+    if (this.mode === 'cluster' && typeof globalL?.markerClusterGroup === 'function') {
+      this.markersLayer = globalL.markerClusterGroup();
       validPoints.forEach((point, index) => {
         const marker = L.marker([point.lat, point.lng], { icon: this.getSvgIcon(index, validPoints.length) });
         marker.bindPopup(this.buildPopupText(point), { closeButton: false, autoPan: true });

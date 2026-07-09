@@ -1668,7 +1668,7 @@
 
 <p-dialog *ngIf="showViewTripDialog" [(visible)]="showViewTripDialog" [modal]="true"
   [style]="{ width: '100vw', height: '100vh' }" [draggable]="false" [resizable]="false" [maximizable]="false"
-  [baseZIndex]="200" styleClass="vtd-dialog" (onHide)="closeViewTripDialog()">
+  [baseZIndex]="200" [closable]="false" styleClass="vtd-dialog" (onHide)="closeViewTripDialog()">
 
   <!-- ── Custom Header ────────────────────────────────────────────────────── -->
   <ng-template pTemplate="header">
@@ -1679,6 +1679,9 @@
           <span class="vtd-header-title">{{ t('label.tripDetails', 'Trip Details') }} : {{ viewTripData?.tripNumber || 'N/A' }}</span>
         </div>
       </div>
+      <button class="vtd-header-close-btn" (click)="closeViewTripDialog()" [title]="t('buttons.close', 'Close')">
+        <i class="pi pi-times"></i>
+      </button>
     </div>
   </ng-template>
 

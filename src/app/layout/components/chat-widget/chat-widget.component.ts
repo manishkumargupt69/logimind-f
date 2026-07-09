@@ -34,6 +34,7 @@ import { ChatBotComponent } from '@/pages/ai/chat-bot/chat-bot.component';
       </div>
 
       <app-chat-bot
+        *ngIf="hasOpened"
         [chatOnly]="true"
         (closeRequest)="close()">
       </app-chat-bot>
@@ -120,6 +121,8 @@ export class ChatWidgetComponent implements OnDestroy {
   @ViewChild('panel') panelRef!: ElementRef<HTMLDivElement>;
 
   show = false;
+  /** Set to true on first open; keeps app-chat-bot mounted so sessions are not re-fetched on close/reopen. */
+  hasOpened = false;
 
   private dragStartX = 0;
   private dragStartY = 0;
@@ -133,8 +136,8 @@ export class ChatWidgetComponent implements OnDestroy {
     return x === 0 && y === 0 ? 'none' : `translate(${x}px, ${y}px)`;
   }
 
-  toggle(): void { this.show = !this.show; this.cdr.markForCheck(); }
-  open(): void   { this.show = true;  this.cdr.markForCheck(); }
+  toggle(): void { this.show = !this.show; if (this.show) this.hasOpened = true; this.cdr.markForCheck(); }
+  open(): void   { this.show = true; this.hasOpened = true; this.cdr.markForCheck(); }
   close(): void  { this.show = false; this.cdr.markForCheck(); }
 
   onDragStart(e: MouseEvent): void {
