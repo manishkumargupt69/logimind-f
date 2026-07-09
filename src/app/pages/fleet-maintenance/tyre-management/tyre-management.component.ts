@@ -484,7 +484,7 @@ export class TyreManagementComponent {
   /** Fetched once — used to resolve the UUID behind a position label (e.g. "Axle 2 Right Outer")
    *  so we can auto-fill + lock the wheel position field when issuing to a known empty slot. */
   private loadWheelPositionOptions(): void {
-    this.apiClient.post<any>(this.wheelPositionEndpoint, this.wheelPositionPayload).subscribe({
+    this.apiClient.post<any>(QUICK_CODE_ENDPOINTS.GET_ALL, this.wheelPositionPayload).subscribe({
       next: (response: unknown) => {
         const list = this.extractData<WheelPositionOption[]>(response) ?? [];
         this.wheelPositionOptions.set(Array.isArray(list) ? list : []);
