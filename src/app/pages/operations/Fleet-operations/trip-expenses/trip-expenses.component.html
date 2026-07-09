@@ -1,21 +1,10 @@
 <p-confirmDialog></p-confirmDialog>
 
-<!-- Module 1: Search Expenses Screen (List View) -->
-<div *ngIf="isListView">
-    <app-master-list [tableKey]="'TRIP-EXPENSE'" [rowData]="rowData" [columnDefs]="columnDefs"
-        [defaultColDef]="defaultColDef" [gridOptions]="gridOptions" [totalItems]="totalItems" [page]="lastPayload.page"
-        [limit]="lastPayload.limit" (add)="addData()" (edit)="editData($event)" (view)="viewData($event)"
-        [showActionToolbar]="true" [showGlobalSearch]="true" [showExportButtons]="true" [showPagination]="true"
-        [exportFn]="exportFn" (payloadChange)="onTablePayload($event)" (selectionChange)="onSelectionChange($event)"
-        [showAdd]="showAdd" [showEdit]="showEdit" [showDelete]="showDelete" [showView]="showView"
-        [moduleName]="moduleName" [componentName]="componentName">
-    </app-master-list>
-</div>
-
-<!-- Modules 2 & 3: Add & Edit Trip Expense Dynamic Form -->
-<div *ngIf="!isListView">
-    <app-dynamic-form #dynamicForm [fields]="fields" [initialValue]="initialValue" [submitLabel]="submitLabel"
-        [master]="masterKey" [isAddMode]="!isEditMode" [isEditMode]="isEditMode" [viewOnly]="isViewMode"
-        [showSubmitButton]="true" (formSubmit)="onFormSubmit($event)" (formCancel)="cancelForm()">
-    </app-dynamic-form>
-</div>
+<app-master-list [tableKey]="'TRIP-EXPENSE'" [rowData]="rowData" [columnDefs]="columnDefs"
+    [defaultColDef]="defaultColDef" [gridOptions]="gridOptions" [totalItems]="totalItems" [page]="lastPayload.page"
+    [limit]="lastPayload.limit" (add)="addData()" (edit)="editData($event)" (view)="viewData($event)"
+    [showActionToolbar]="true" [showGlobalSearch]="true" [showExportButtons]="true" [showPagination]="true"
+    [exportFn]="exportFn" (payloadChange)="onTablePayload($event)" (selectionChange)="onSelectionChange($event)"
+    [showAdd]="showAdd" [showEdit]="showEdit" [showDelete]="showDelete" [showView]="showView" [moduleName]="moduleName"
+    [componentName]="componentName">
+</app-master-list>

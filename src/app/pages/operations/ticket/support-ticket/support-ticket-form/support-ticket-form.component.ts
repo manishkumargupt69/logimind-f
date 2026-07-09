@@ -7,7 +7,6 @@ import { InputTextModule } from 'primeng/inputtext';
 import { ButtonModule } from 'primeng/button';
 import { DropdownModule } from 'primeng/dropdown';
 import { CommonModule } from '@angular/common';
-import { environment } from 'src/environment/environment';
 import { CheckboxModule } from 'primeng/checkbox';
 import { FileUploadConfig, SimpleDocumentUploadComponent } from '@/shared/components/simple-document-upload/simple-document-upload.component';
 import { TextareaModule } from 'primeng/textarea';
@@ -60,14 +59,14 @@ export class SupportTicketFormComponent implements OnInit {
   selectedAppEnvironmentOption: any = null;
   selectedPriorityOption: any = null;
   selectedSeverityOption: any = null;
-  quickCodeEndpoint = environment.baseUrls.api + 'quick/search-generalCode';
-  employeeEndpoint = environment.baseUrls.api + 'employee/search-employee';
-  applicationEndpoint = environment.baseUrls.api + 'applicationMaster/search-applicationMaster';
-  departmentEndpoint = environment.baseUrls.api + 'department/search-department';
-  processEndpoint = environment.baseUrls.api + 'process/search-process';
-  subProcessEndpoint = environment.baseUrls.api + 'sub-Process/search-sub-Process';
-  problemTypeEndpoint = environment.baseUrls.api + 'problemType/search-problemType';
-  ticketOwnerEndpoint = environment.baseUrls.api + EMPLOYEE_ENDPOINTS.GET_ALL;
+  quickCodeEndpoint = 'quick/search-generalCode';
+  employeeEndpoint = 'employee/search-employee';
+  applicationEndpoint = 'applicationMaster/search-applicationMaster';
+  departmentEndpoint = 'department/search-department';
+  processEndpoint = 'process/search-process';
+  subProcessEndpoint = 'sub-Process/search-sub-Process';
+  problemTypeEndpoint = 'problemType/search-problemType';
+  ticketOwnerEndpoint = EMPLOYEE_ENDPOINTS.GET_ALL;
 
   fileUploadConfig: FileUploadConfig = {
     maxFileSize: 25, // in MB

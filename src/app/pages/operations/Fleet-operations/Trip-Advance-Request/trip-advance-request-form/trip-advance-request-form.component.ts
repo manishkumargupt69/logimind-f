@@ -15,7 +15,7 @@ import { FleetOperationsService } from '../../fleet-operations.service';
 import { TripAdvanceRequestService } from '../trip-advance-request.service';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { TranslationService } from '@/core/i18n/translation.service';
-import { FileUploadComponent, FileUploadConfig } from '@/shared/components/file-upload';
+import { FileUploadComponent, FileUploadConfig, DropdownOptionsConfig } from '@/shared/components/file-upload';
 import { environment } from 'src/environment/environment';
 import { QUICK_CODE_ENDPOINTS } from '@/apiEndPoint';
 
@@ -72,6 +72,7 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
     viewMode: 'both',
     groupByDocumentType: true
   };
+
 
   documentTypeOptionsConfig: any = {
     apiUrl: environment.baseUrls.api + QUICK_CODE_ENDPOINTS.GET_ALL,
@@ -160,10 +161,10 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
   loadDetail(id: string): void {
     const payload = {
       include: {
-        vehicle: { select: { vehicleNumber: true, id: true } },
+        attachments: true,
+        vehicle: { select: { vehicleNumber: true, id: true, gpsLastLocation: true, gpsLastLocationTime: true } },
         advanceType: { include: { advanceType: true, subAdvTypes: true } },
         advancePurpose: true,
-        attachments: true,
         hsdSource: true,
         fuelVendor: true,
         trip: {
@@ -215,8 +216,8 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
         tripCategory: data.tripCategory ? { codeValue: data.tripCategory } : data.trip?.tripCategory,
         status: data.tripStatus ? { codeValue: data.tripStatus } : data.trip?.status,
         tripNumber: data.tripNumber || data.trip?.tripNumber,
-        gpsLocation: data.gpsLocation || data.trip?.gpsLocation,
-        gpsDateTime: data.gpsLocationDateTime || data.trip?.gpsLocationDateTime || data.trip?.gpsDateTime,
+        gpsLocation: data.gpsLocation || data.trip?.gpsLocation || data.vehicle?.gpsLastLocation || null,
+        gpsDateTime: data.gpsLocationDateTime || data.trip?.gpsLocationDateTime || data.trip?.gpsDateTime || data.vehicle?.gpsLastLocationTime || null,
         tripSheet: data.tripSheetStartDate ? {
           tripSheetNumber: data.tripSheetNumber || data.trip?.tripSheet?.tripSheetNumber || 'N/A',
           startDate: data.tripSheetStartDate,
@@ -334,7 +335,9 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
                 tripLoadTo: trip.destination || trip.tripLoadTo || trip.toLocation?.nameCode || trip.toLocation || trip.tripSheet?.toLocation?.nameCode || trip.tripSheet?.toLocation || null,
                 lastTrip: trip.lastTrip || trip.tripSheet?.lastTrip || null,
                 lastTripNumber: trip.lastTripNumber || trip.tripSheet?.lastTripNumber || null,
-                routeName: trip.routeName || (trip.source && trip.destination ? `${trip.source} - ${trip.destination}` : '') || (trip.tripSheet?.fromLocation && trip.tripSheet?.toLocation ? `${trip.tripSheet.fromLocation.nameCode || trip.tripSheet.fromLocation} - ${trip.tripSheet.toLocation.nameCode || trip.tripSheet.toLocation}` : trip.tripLocation || '')
+                routeName: trip.routeName || (trip.source && trip.destination ? `${trip.source} - ${trip.destination}` : '') || (trip.tripSheet?.fromLocation && trip.tripSheet?.toLocation ? `${trip.tripSheet.fromLocation.nameCode || trip.tripSheet.fromLocation} - ${trip.tripSheet.toLocation.nameCode || trip.tripSheet.toLocation}` : trip.tripLocation || ''),
+                gpsLocation: trip.gpsLocation || trip.vehicle?.gpsLastLocation || null,
+                gpsDateTime: trip.gpsDateTime || trip.gpsLocationDateTime || trip.vehicle?.gpsLastLocationTime || null
               };
             } else {
               if ('endDate' in filters) {
@@ -540,8 +543,10 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
     this.uploadedFiles.length && (this.uploadedFiles || []).forEach((item) => {
       const uniqueId = item.id;
       const meta = { ...item, uniqueId };
-      const fileName = item.originalFile instanceof File ? item.originalFile.name : 'unnamed_blob';
-      formData.append('files', item.originalFile, `${uniqueId}_${fileName}`);
+      if (item.originalFile instanceof File) {
+        const fileName = item.originalFile.name;
+        formData.append('files', item.originalFile, `${uniqueId}_${fileName}`);
+      }
       formData.append('filesMeta', JSON.stringify(meta));
     });
 

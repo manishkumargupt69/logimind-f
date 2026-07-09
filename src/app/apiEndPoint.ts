@@ -1268,7 +1268,7 @@ export const TRIP_ADVANCE_DISBURSE_ENDPOINTS = {
 export const TRIP_EXPENSES_ENDPOINTS = {
     ADD: 'tripExpenseRequest/add-tripExpenseRequest',
     GET_ALL: 'tripExpenseRequest/search-tripExpenseRequest',
-    UPDATE: 'tripExpenseRequest/update-tripExpenseRequest',
+    UPDATE: 'tripExpenseRequest/edit-tripExpenseRequest',
     DELETE: 'tripExpenseRequest/delete-tripExpenseRequest',
     GET_DETAIL: 'tripExpenseRequest/details-tripExpenseRequest'
 };

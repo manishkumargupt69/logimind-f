@@ -2,6 +2,7 @@
 
 import { Injectable, NgZone } from '@angular/core';
 import * as L from 'leaflet';
+import '@/shared/leaflet-global'; // ensures window.L is set for the markercluster UMD factory
 import 'leaflet.markercluster';
 import {
   Vehicle, PlaybackSession, TrackPoint,
@@ -65,13 +66,16 @@ export class TrackingMapService {
   }
 
   private initClusterGroup(): void {
-    if (typeof L.markerClusterGroup !== 'function') {
+    // The markercluster UMD plugin attaches to window.L (the global it mutates),
+    // not to the ES module namespace that esbuild snapshots before the plugin runs.
+    const globalL = (window as any).L;
+    if (typeof globalL?.markerClusterGroup !== 'function') {
       console.warn('MarkerCluster not available — using plain layer group fallback');
       this.clusterGroup = L.layerGroup().addTo(this.map!);
       return;
     }
 
-    this.clusterGroup = L.markerClusterGroup({
+    this.clusterGroup = globalL.markerClusterGroup({
       chunkedLoading: true,
       maxClusterRadius: 20,
       disableClusteringAtZoom: 16,   // show individual only at very high zoom
@@ -94,19 +98,59 @@ export class TrackingMapService {
 
   addVehicles(vehicles: Vehicle[]): void {
     if (!this.clusterGroup) return;
-    // Clear all layers
-    if (typeof this.clusterGroup.clearLayers === 'function') {
-      this.clusterGroup.clearLayers();
-    }
-    this.markers.clear();
-    this.vehicleDataMap.clear();
 
-    vehicles.forEach(v => {
-      this.vehicleDataMap.set(v.id, v);
-      const marker = this.buildVehicleMarker(v);
-      this.markers.set(v.id, marker);
-      this.clusterGroup.addLayer(marker);
-    });
+    // ── Fast path: empty set → clear everything
+    if (vehicles.length === 0) {
+      if (typeof this.clusterGroup.clearLayers === 'function') {
+        this.clusterGroup.clearLayers();
+      }
+      this.markers.clear();
+      this.vehicleDataMap.clear();
+      return;
+    }
+
+    // ── Diff-based update: only add/remove what changed
+    const incomingIds = new Set(vehicles.map(v => v.id));
+
+    // Collect markers that are no longer in the filtered set
+    const toRemove: L.Marker[] = [];
+    for (const [id, marker] of this.markers) {
+      if (!incomingIds.has(id)) {
+        toRemove.push(marker);
+        this.markers.delete(id);
+        this.vehicleDataMap.delete(id);
+      }
+    }
+
+    // Collect new markers that are not yet on the map
+    const toAdd: L.Marker[] = [];
+    for (const v of vehicles) {
+      if (!this.markers.has(v.id)) {
+        const marker = this.buildVehicleMarker(v);
+        this.markers.set(v.id, marker);
+        this.vehicleDataMap.set(v.id, v);
+        toAdd.push(marker);
+      }
+    }
+
+    // Batch remove — much faster than individual removeLayer calls
+    if (toRemove.length > 0) {
+      if (typeof this.clusterGroup.removeLayers === 'function') {
+        this.clusterGroup.removeLayers(toRemove);
+      } else {
+        toRemove.forEach(m => this.clusterGroup.removeLayer(m));
+      }
+    }
+
+    // Batch add — markercluster addLayers() is orders of magnitude faster
+    // than individual addLayer() for large sets
+    if (toAdd.length > 0) {
+      if (typeof this.clusterGroup.addLayers === 'function') {
+        this.clusterGroup.addLayers(toAdd);
+      } else {
+        toAdd.forEach(m => this.clusterGroup.addLayer(m));
+      }
+    }
   }
 
   zoomToVehicle(vehicle: Vehicle): void {

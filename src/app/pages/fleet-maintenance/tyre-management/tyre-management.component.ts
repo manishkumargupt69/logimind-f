@@ -10,7 +10,6 @@ import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.comp
 import { TYRE_MASTER_ENDPOINTS, VEHICLE_ENDPOINTS, QUICK_CODE_ENDPOINTS } from '@/apiEndPoint';
 import { FleetService } from '@/pages/masterData/fleet/fleet.service';
 import { FleetMaintenanceService } from '@/pages/fleet-maintenance/fleet-maintenance.service';
-import { environment } from 'src/environment/environment';
 import { DatePicker } from 'primeng/datepicker';
 import { ApiClientService } from '@/core/api/api-client.service';
 
@@ -161,7 +160,7 @@ const SLOT_ORDER: Record<PositionSlot, number> = { single: 0, outer: 1, inner: 2
 export class TyreManagementComponent {
   private readonly fleetService = inject(FleetService);
 
-  readonly vehicleEndpoint = environment.baseUrls.api + VEHICLE_ENDPOINTS.GET_ALL;
+  readonly vehicleEndpoint = VEHICLE_ENDPOINTS.GET_ALL;
   readonly vehiclePayload = {
     sortBy: 'vehicleNumber',
     sortOrder: 'asc',
@@ -172,6 +171,7 @@ export class TyreManagementComponent {
   readonly selectedVehicleId = signal<string | null>(null);
   readonly vehicleDetail = signal<VehicleDetail | null>(null);
   readonly loading = signal(false);
+  readonly treadRows = Array.from({ length: 9 });
   private readonly fleetMaintenanceService = inject(FleetMaintenanceService);
   private readonly fb = inject(FormBuilder);
 
@@ -188,7 +188,7 @@ export class TyreManagementComponent {
 
   private readonly apiClient = inject(ApiClientService);
 
-  readonly tyreMasterEndpoint = environment.baseUrls.api + TYRE_MASTER_ENDPOINTS.GET_ALL;
+  readonly tyreMasterEndpoint = TYRE_MASTER_ENDPOINTS.GET_ALL;
   readonly tyreMasterPayload = {
     sortBy: 'tyreNumber',
     sortOrder: 'asc',
@@ -196,7 +196,7 @@ export class TyreManagementComponent {
     select: { id: true, tyreNumber: true, size: true }
   };
 
-  readonly wheelPositionEndpoint = environment.baseUrls.api + QUICK_CODE_ENDPOINTS.GET_ALL;
+  readonly wheelPositionEndpoint = QUICK_CODE_ENDPOINTS.GET_ALL;
   readonly wheelPositionPayload = { filters: { codeType: 'TyreWheelPosition' } };
   readonly wheelPositionOptions = signal<WheelPositionOption[]>([]);
 
@@ -483,7 +483,7 @@ export class TyreManagementComponent {
   /** Fetched once — used to resolve the UUID behind a position label (e.g. "Axle 2 Right Outer")
    *  so we can auto-fill + lock the wheel position field when issuing to a known empty slot. */
   private loadWheelPositionOptions(): void {
-    this.apiClient.post<any>(this.wheelPositionEndpoint, this.wheelPositionPayload).subscribe({
+    this.apiClient.post<any>(QUICK_CODE_ENDPOINTS.GET_ALL, this.wheelPositionPayload).subscribe({
       next: (response: unknown) => {
         const list = this.extractData<WheelPositionOption[]>(response) ?? [];
         this.wheelPositionOptions.set(Array.isArray(list) ? list : []);

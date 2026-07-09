@@ -1,4 +1,3 @@
-
 import { TripAdvanceRequestService } from './trip-advance-request.service';
 import { Component, ViewEncapsulation, inject, OnInit, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -25,7 +24,7 @@ export class TripAdvanceRequestListComponent implements OnInit, OnDestroy {
   private tripAdvanceRequestService = inject(TripAdvanceRequestService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
-  private commonfunctionservice = inject(CommonFunctionService)
+  private commonfunctionservice = inject(CommonFunctionService);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -37,7 +36,7 @@ export class TripAdvanceRequestListComponent implements OnInit, OnDestroy {
   showView = false;
   moduleName = '';
   componentName = '';
-  
+
   columnDefs = [
     { field: 'advanceRequestNo', headerName: 'Trip Advance Request No', flex: 1, minWidth: 200, checkboxSelection: true, headerCheckboxSelection: true },
     { field: 'vehicleNumber', headerName: 'Vehicle Number', flex: 1, minWidth: 150 },
@@ -68,9 +67,7 @@ export class TripAdvanceRequestListComponent implements OnInit, OnDestroy {
 
   exportFn = (payload: any) => {
     const selectedIds = this.lastSelectedRows.map((r: any) => r?.id).filter(Boolean);
-    const extraFilters = selectedIds.length > 0
-      ? { filters: { id: { in: selectedIds } } }
-      : {};
+    const extraFilters = selectedIds.length > 0 ? { filters: { id: { in: selectedIds } } } : {};
     const finalPayload = this.buildPayload({ ...payload, ...extraFilters });
     return this.tripAdvanceRequestService.getTripAdvanceRequests(finalPayload);
   };
@@ -111,7 +108,7 @@ export class TripAdvanceRequestListComponent implements OnInit, OnDestroy {
   }
 
   getData(payload: any) {
-    this.tripAdvanceRequestService.getTripAdvanceRequests(this.buildPayload()).subscribe(response => {
+    this.tripAdvanceRequestService.getTripAdvanceRequests(this.buildPayload()).subscribe((response) => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
@@ -125,6 +122,15 @@ export class TripAdvanceRequestListComponent implements OnInit, OnDestroy {
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
+      include: {
+        attachments: true,
+        advanceType: { include: { advanceType: true, subAdvTypes: true } },
+        advancePurpose: true,
+        hsdSource: true,
+        fuelType: true,
+        fuelVendor: true,
+        fuelCityId: true,
+      },
       ...extra
     };
   }
@@ -136,7 +142,7 @@ export class TripAdvanceRequestListComponent implements OnInit, OnDestroy {
   }
   viewData(row: any) {
     if (!row) {
-      this.tripAdvanceRequestService.getTripAdvanceRequests(this.buildPayload()).subscribe(response => {
+      this.tripAdvanceRequestService.getTripAdvanceRequests(this.buildPayload()).subscribe((response) => {
         this.rowData = response?.data?.data || [];
         this.totalItems = response?.data?.totalRecords || 0;
       });
@@ -167,5 +173,4 @@ export class TripAdvanceRequestListComponent implements OnInit, OnDestroy {
     this.destroy$.next();
     this.destroy$.complete();
   }
-
 }
