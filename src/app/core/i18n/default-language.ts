@@ -375,6 +375,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "ormDetails": "ORM Details"
     },
     "placeholder": {
+        "autofilledFromNearestCity": "Auto-filled from Nearest City",
         "itemType": "Select Item Type",
         "enterCode": "Enter Code",
         "selectVehicleCategory": "Select Vehicle Category",
@@ -672,6 +673,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
     },
     "label": {
         "tyreFleetManagement": "Tyre Fleet Management",
+        "driverMobile": "Driver Mobile",
+        "nearestBranch": "Nearest Branch",
         "scrapDate": "Scrap Date",
         "saleRemarks": "Sale Remarks",
         "store": "Store",
