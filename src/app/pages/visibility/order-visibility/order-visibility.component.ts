@@ -290,6 +290,9 @@ export interface OvTimelineEvent {
     timestamp: string | null;
     plannedTimestamp?: string | null;
     actor?: string;
+    lat?: number;
+    lng?: number;
+    locationName?: string;
     actions?: OvTimelineAction[];
     tripDetails?: {
         tripNumber: string;
@@ -1507,6 +1510,9 @@ export class OrderVisibilityComponent {
                 timestamp: e.timestamp || null,
                 plannedTimestamp: e.plannedTimestamp || null,
                 actor: e.actor || '',
+                lat: e.lat !== undefined ? Number(e.lat) : undefined,
+                lng: e.lng !== undefined ? Number(e.lng) : undefined,
+                locationName: e.locationName || undefined,
                 actions: Array.isArray(e.actions) ? e.actions.map((act: any): OvTimelineAction => ({
                     name: act.name || '',
                     status: act.status || 'pending',

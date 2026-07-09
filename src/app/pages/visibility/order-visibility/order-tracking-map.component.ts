@@ -139,6 +139,7 @@ export class OrderTrackingMapComponent implements AfterViewInit, OnChanges, OnDe
 
     @Input() mapNodes: OvMapNode[] = [];
     @Input() mapLegs: OvMapLeg[] = [];
+    @Input() timelineEvents: any[] = [];
     @Input() vehicleGps: OvVehicleGps | null = null;
     @Input() height = 420;
 
@@ -153,7 +154,7 @@ export class OrderTrackingMapComponent implements AfterViewInit, OnChanges, OnDe
     }
 
     ngOnChanges(changes: SimpleChanges): void {
-        if ((changes['mapNodes'] || changes['mapLegs'] || changes['vehicleGps'] || changes['height']) && this.map) {
+        if ((changes['mapNodes'] || changes['mapLegs'] || changes['timelineEvents'] || changes['vehicleGps'] || changes['height']) && this.map) {
             setTimeout(() => this.renderMap(), 0);
         }
     }
@@ -190,85 +191,15 @@ export class OrderTrackingMapComponent implements AfterViewInit, OnChanges, OnDe
         this.nodeLayer = L.layerGroup().addTo(this.map);
         this.vehicleLayer = L.layerGroup().addTo(this.map);
 
-        const nodeMap = new Map<string, OvMapNode>(
-            (this.mapNodes || []).map((n) => [n.nodeId, n])
+        const hasTimelineCoords = (this.timelineEvents || []).some(
+            (e) => e.lat !== undefined && e.lng !== undefined
         );
 
-        // ── Draw legs ──────────────────────────────────────────────────────
-        (this.mapLegs || []).forEach((leg) => {
-            const from = nodeMap.get(leg.fromNodeId);
-            const to = nodeMap.get(leg.toNodeId);
-            if (!from || !to) return;
-
-            const color = this.legColor(to.label);
-            const isUpcoming = leg.status.toLowerCase() === 'upcoming' || leg.status.toLowerCase() === 'pending';
-            const dash = (to.label.toLowerCase().includes('delhi') && isUpcoming) ? '6 4' : '';
-            const weight = leg.status.toLowerCase().includes('progress') ? 5 : 4;
-
-            const polyline = L.polyline([[from.lat, from.lng], [to.lat, to.lng]], {
-                color,
-                weight,
-                opacity: 0.9,
-                dashArray: dash || undefined
-            });
-
-            const popupHtml = `
-                <div style="font-size:0.8rem;min-width:160px;line-height:1.7;">
-                    <b style="color:#1e40af;">${leg.tripNumber || 'Route Leg'}</b><br/>
-                    ${from.label} &rarr; ${to.label}<br/>
-                    ${leg.distance ? `<span>📏 ${leg.distance}</span><br/>` : ''}
-                    ${leg.duration ? `<span>⏱ ${leg.duration}</span><br/>` : ''}
-                    ${leg.vehicle ? `<span>🚛 ${leg.vehicle}</span><br/>` : ''}
-                    ${leg.driver ? `<span>👤 ${leg.driver}</span><br/>` : ''}
-                    <span class="leg-status-badge" style="
-                        display:inline-block;padding:1px 8px;border-radius:99px;
-                        background:${this.legBadgeBg(leg.status)};color:${color};
-                        font-weight:700;font-size:0.72rem;margin-top:2px;">
-                        ${leg.status}
-                    </span>
-                </div>`;
-            polyline.bindPopup(popupHtml, { maxWidth: 220 });
-            polyline.addTo(this.legLayer!);
-
-            // Arrow at midpoint
-            const midLat = (from.lat + to.lat) / 2;
-            const midLng = (from.lng + to.lng) / 2;
-            const angle = this.bearing(from.lat, from.lng, to.lat, to.lng);
-            const arrowIcon = L.divIcon({
-                className: '',
-                html: `<div style="
-                    width:0;height:0;
-                    border-left:5px solid transparent;
-                    border-right:5px solid transparent;
-                    border-bottom:10px solid ${color};
-                    transform:rotate(${angle}deg);
-                    opacity:0.85;"></div>`,
-                iconSize: [10, 10],
-                iconAnchor: [5, 5]
-            });
-            L.marker([midLat, midLng], { icon: arrowIcon, interactive: false }).addTo(this.legLayer!);
-
-            // Animated pulse for active legs
-            if (leg.status.toLowerCase().includes('progress')) {
-                const pulseIcon = L.divIcon({
-                    className: '',
-                    html: `<div style="
-                        width:12px;height:12px;border-radius:50%;
-                        background:${color};opacity:0.6;
-                        animation:pulse 1.5s infinite;"></div>`,
-                    iconSize: [12, 12],
-                    iconAnchor: [6, 6]
-                });
-                L.marker([midLat, midLng], { icon: pulseIcon, interactive: false }).addTo(this.legLayer!);
-            }
-        });
-
-        // ── Draw node markers ──────────────────────────────────────────────
-        (this.mapNodes || []).forEach((node) => {
-            const icon = this.nodeIcon(node.nodeType, node.label);
-            const marker = L.marker([node.lat, node.lng], { icon });
-            marker.addTo(this.nodeLayer!);
-        });
+        if (hasTimelineCoords) {
+            this.renderTimelineMap();
+        } else {
+            this.renderTraditionalMap();
+        }
 
         // ── Draw vehicle GPS marker ────────────────────────────────────────
         if (this.vehicleGps) {
@@ -315,16 +246,269 @@ export class OrderTrackingMapComponent implements AfterViewInit, OnChanges, OnDe
         }
 
         // ── Fit bounds ─────────────────────────────────────────────────────
-        const allCoords: [number, number][] = [
-            ...(this.mapNodes || []).map((n): [number, number] => [n.lat, n.lng]),
-            ...(this.vehicleGps ? [[this.vehicleGps.lat, this.vehicleGps.lng] as [number, number]] : [])
-        ].filter(([lat, lng]) => Number.isFinite(lat) && Number.isFinite(lng));
+        const allCoords: [number, number][] = [];
+        if (hasTimelineCoords) {
+            (this.timelineEvents || [])
+                .filter((e) => e.lat !== undefined && e.lng !== undefined)
+                .forEach((e) => allCoords.push([e.lat, e.lng]));
+        } else {
+            (this.mapNodes || []).forEach((n) => allCoords.push([n.lat, n.lng]));
+        }
+        if (this.vehicleGps) {
+            allCoords.push([this.vehicleGps.lat, this.vehicleGps.lng]);
+        }
 
         if (allCoords.length) {
             const bounds = L.latLngBounds(allCoords);
             this.map.fitBounds(bounds, { padding: [30, 30], maxZoom: 10 });
         }
         setTimeout(() => this.map?.invalidateSize(), 100);
+    }
+
+    private renderTimelineMap(): void {
+        const validEvents = (this.timelineEvents || []).filter(
+            (e) => e.lat !== undefined && e.lng !== undefined
+        );
+
+        // Group milestones by coordinate key to avoid multiple overlapping markers
+        const groups = new Map<string, { lat: number; lng: number; locationName: string; events: any[] }>();
+        validEvents.forEach((e) => {
+            const key = `${e.lat},${e.lng}`;
+            if (!groups.has(key)) {
+                groups.set(key, {
+                    lat: e.lat,
+                    lng: e.lng,
+                    locationName: e.locationName || e.label,
+                    events: []
+                });
+            }
+            groups.get(key)!.events.push(e);
+        });
+
+        // Unique coordinates sequence for connecting route legs
+        const uniqueLocations: Array<{ lat: number; lng: number; locationName: string; status: string }> = [];
+        validEvents.forEach((e) => {
+            const last = uniqueLocations[uniqueLocations.length - 1];
+            if (!last || last.lat !== e.lat || last.lng !== e.lng) {
+                uniqueLocations.push({
+                    lat: e.lat,
+                    lng: e.lng,
+                    locationName: e.locationName || e.label,
+                    status: e.status
+                });
+            } else {
+                if (e.status === 'in-progress' || (e.status === 'completed' && last.status !== 'in-progress')) {
+                    last.status = e.status;
+                }
+            }
+        });
+
+        // ── Draw connected legs ────────────────────────────────────────────
+        for (let i = 0; i < uniqueLocations.length - 1; i++) {
+            const from = uniqueLocations[i];
+            const to = uniqueLocations[i + 1];
+
+            let status = 'pending';
+            if (to.status === 'completed') {
+                status = 'completed';
+            } else if (to.status === 'in-progress') {
+                status = 'in-progress';
+            }
+
+            const color = status === 'completed' ? '#10b981' : '#f59e0b';
+            const isDash = status === 'pending' ? '6 4' : '';
+            const weight = status === 'in-progress' ? 5 : 3.5;
+
+            const polyline = L.polyline([[from.lat, from.lng], [to.lat, to.lng]], {
+                color,
+                weight,
+                opacity: 0.9,
+                dashArray: isDash || undefined
+            });
+
+            const popupHtml = `
+                <div style="font-size:0.78rem;min-width:150px;line-height:1.6;font-family:inherit;">
+                    <b style="color:#1e40af;font-size:0.82rem;">Route Segment</b><br/>
+                    ${from.locationName} &rarr; ${to.locationName}<br/>
+                    <b>Status:</b> <span style="text-transform:capitalize;font-weight:700;color:${color};">${status}</span>
+                </div>`;
+            polyline.bindPopup(popupHtml, { maxWidth: 220 });
+            polyline.addTo(this.legLayer!);
+
+            // Bearing/Arrow direction
+            const midLat = (from.lat + to.lat) / 2;
+            const midLng = (from.lng + to.lng) / 2;
+            const angle = this.bearing(from.lat, from.lng, to.lat, to.lng);
+            const arrowIcon = L.divIcon({
+                className: '',
+                html: `<div style="
+                    width:0;height:0;
+                    border-left:4px solid transparent;
+                    border-right:4px solid transparent;
+                    border-bottom:8px solid ${color};
+                    transform:rotate(${angle}deg);
+                    opacity:0.85;"></div>`,
+                iconSize: [8, 8],
+                iconAnchor: [4, 4]
+            });
+            L.marker([midLat, midLng], { icon: arrowIcon, interactive: false }).addTo(this.legLayer!);
+
+            // Pulse animation for active leg
+            if (status === 'in-progress') {
+                const pulseIcon = L.divIcon({
+                    className: '',
+                    html: `<div style="
+                        width:10px;height:10px;border-radius:50%;
+                        background:${color};opacity:0.6;
+                        animation:pulse 1.5s infinite;"></div>`,
+                    iconSize: [10, 10],
+                    iconAnchor: [5, 5]
+                });
+                L.marker([midLat, midLng], { icon: pulseIcon, interactive: false }).addTo(this.legLayer!);
+            }
+        }
+
+        // ── Draw milestone pin markers ──────────────────────────────────────
+        groups.forEach((group) => {
+            let groupStatus: 'completed' | 'in-progress' | 'pending' = 'pending';
+            if (group.events.some((e) => e.status === 'in-progress')) {
+                groupStatus = 'in-progress';
+            } else if (group.events.every((e) => e.status === 'completed')) {
+                groupStatus = 'completed';
+            } else if (group.events.some((e) => e.status === 'completed')) {
+                groupStatus = 'completed';
+            }
+
+            const pinColor = groupStatus === 'completed' ? '#10b981' : groupStatus === 'in-progress' ? '#2563eb' : '#94a3b8';
+
+            const icon = L.divIcon({
+                className: 'custom-map-pin-container',
+                html: `
+                    <div class="custom-map-pin-wrap">
+                        <div class="custom-map-pin" style="background-color: ${pinColor}; border-color: ${pinColor};">
+                            <div class="custom-map-pin-inner">
+                                <i class="pi pi-map-marker" style="font-size: 10px; color: ${pinColor}; font-weight: bold;"></i>
+                            </div>
+                        </div>
+                        <div class="custom-map-pin-label">${group.locationName}</div>
+                    </div>
+                `,
+                iconSize: [30, 30],
+                iconAnchor: [12, 24]
+            });
+
+            let popupContent = `
+                <div style="font-size:0.78rem;line-height:1.6;min-width:220px;font-family:inherit;padding:0.15rem 0;">
+                    <div style="font-weight:800;color:#1e293b;font-size:0.85rem;margin-bottom:6px;border-bottom:1px solid #e2e8f0;padding-bottom:3px;">
+                        📍 ${group.locationName} Milestones
+                    </div>
+                    <div style="display:flex;flex-direction:column;gap:5px;">`;
+
+            group.events.forEach((evt) => {
+                const badgeColor = evt.status === 'completed' ? '#10b981' : evt.status === 'in-progress' ? '#2563eb' : '#94a3b8';
+                const timeText = evt.timestamp
+                    ? this.datePipe.transform(evt.timestamp, 'dd MMM, hh:mm a')
+                    : evt.plannedTimestamp
+                        ? `Planned: ${this.datePipe.transform(evt.plannedTimestamp, 'dd MMM, hh:mm a')}`
+                        : '';
+
+                popupContent += `
+                    <div style="display:flex;flex-direction:column;border-left:2.5px solid ${badgeColor};padding-left:6px;margin-bottom:2px;">
+                        <span style="font-weight:700;color:#334155;font-size:0.76rem;">${evt.label}</span>
+                        <span style="font-size:0.65rem;color:#64748b;">
+                            Status: <b style="color:${badgeColor};text-transform:capitalize;">${evt.status}</b> 
+                            ${timeText ? `| ${timeText}` : ''}
+                        </span>
+                        ${evt.actor ? `<span style="font-size:0.62rem;color:#94a3b8;">Actor: ${evt.actor}</span>` : ''}
+                    </div>`;
+            });
+
+            popupContent += `</div></div>`;
+
+            const marker = L.marker([group.lat, group.lng], { icon });
+            marker.bindPopup(popupContent, { maxWidth: 260 });
+            marker.addTo(this.nodeLayer!);
+        });
+    }
+
+    private renderTraditionalMap(): void {
+        const nodeMap = new Map<string, OvMapNode>(
+            (this.mapNodes || []).map((n) => [n.nodeId, n])
+        );
+
+        // Draw legs
+        (this.mapLegs || []).forEach((leg) => {
+            const from = nodeMap.get(leg.fromNodeId);
+            const to = nodeMap.get(leg.toNodeId);
+            if (!from || !to) return;
+
+            const color = this.legColor(to.label);
+            const isUpcoming = leg.status.toLowerCase() === 'upcoming' || leg.status.toLowerCase() === 'pending';
+            const dash = (to.label.toLowerCase().includes('delhi') && isUpcoming) ? '6 4' : '';
+            const weight = leg.status.toLowerCase().includes('progress') ? 5 : 4;
+
+            const polyline = L.polyline([[from.lat, from.lng], [to.lat, to.lng]], {
+                color,
+                weight,
+                opacity: 0.9,
+                dashArray: dash || undefined
+            });
+
+            const popupHtml = `
+                <div style="font-size:0.8rem;min-width:160px;line-height:1.7;">
+                    <b style="color:#1e40af;">${leg.tripNumber || 'Route Leg'}</b><br/>
+                    ${from.label} &rarr; ${to.label}<br/>
+                    ${leg.distance ? `<span>📏 ${leg.distance}</span><br/>` : ''}
+                    ${leg.duration ? `<span>⏱ ${leg.duration}</span><br/>` : ''}
+                    ${leg.vehicle ? `<span>🚛 ${leg.vehicle}</span><br/>` : ''}
+                    ${leg.driver ? `<span>👤 ${leg.driver}</span><br/>` : ''}
+                    <span class="leg-status-badge" style="
+                        display:inline-block;padding:1px 8px;border-radius:99px;
+                        background:${this.legBadgeBg(leg.status)};color:${color};
+                        font-weight:700;font-size:0.72rem;margin-top:2px;">
+                        ${leg.status}
+                    </span>
+                </div>`;
+            polyline.bindPopup(popupHtml, { maxWidth: 220 });
+            polyline.addTo(this.legLayer!);
+
+            const midLat = (from.lat + to.lat) / 2;
+            const midLng = (from.lng + to.lng) / 2;
+            const angle = this.bearing(from.lat, from.lng, to.lat, to.lng);
+            const arrowIcon = L.divIcon({
+                className: '',
+                html: `<div style="
+                    width:0;height:0;
+                    border-left:5px solid transparent;
+                    border-right:5px solid transparent;
+                    border-bottom:10px solid ${color};
+                    transform:rotate(${angle}deg);
+                    opacity:0.85;"></div>`,
+                iconSize: [10, 10],
+                iconAnchor: [5, 5]
+            });
+            L.marker([midLat, midLng], { icon: arrowIcon, interactive: false }).addTo(this.legLayer!);
+
+            if (leg.status.toLowerCase().includes('progress')) {
+                const pulseIcon = L.divIcon({
+                    className: '',
+                    html: `<div style="
+                        width:12px;height:12px;border-radius:50%;
+                        background:${color};opacity:0.6;
+                        animation:pulse 1.5s infinite;"></div>`,
+                    iconSize: [12, 12],
+                    iconAnchor: [6, 6]
+                });
+                L.marker([midLat, midLng], { icon: pulseIcon, interactive: false }).addTo(this.legLayer!);
+            }
+        });
+
+        // Draw node markers
+        (this.mapNodes || []).forEach((node) => {
+            const icon = this.nodeIcon(node.nodeType, node.label);
+            const marker = L.marker([node.lat, node.lng], { icon });
+            marker.addTo(this.nodeLayer!);
+        });
     }
 
     private legColor(toLabel: string): string {
