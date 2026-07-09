@@ -280,83 +280,223 @@
     opacity: 1;
 }
 
-.tyre-tread-top {
-    border-radius: 4px 4px 0 0;
-}
-
-.tyre-tread-bottom {
-    border-radius: 0 0 4px 4px;
-}
-
-.tyre-node:hover .tyre-chip {
-    box-shadow: 0 4px 12px rgb(15 23 42 / 18%);
-    transform: translateY(-2px);
-}
-
-.tyre-chip {
-    align-items: center;
-    border: 2px solid transparent;
-    border-radius: 8px;
-    box-shadow: 0 2px 6px rgb(15 23 42 / 10%);
+/* =================================
+   MAIN HORIZONTAL TYRE
+================================= */
+.tyre {
+    position: relative;
+    width: 110px;
+    height: 58px;
     display: flex;
     flex-direction: column;
-    gap: 2px;
-    height: 40px;
-    justify-content: center;
+    border-radius: 6px;
+    background: linear-gradient(180deg,
+            #050505 0%,
+            #151515 20%,
+            #222222 50%,
+            #151515 80%,
+            #050505 100%);
+    border: 1.5px solid #334155;
+    box-shadow:
+        inset 0 4px 6px rgba(0, 0, 0, 0.9),
+        inset 0 -4px 6px rgba(0, 0, 0, 0.9),
+        0 4px 8px rgba(15, 23, 42, 0.3);
+    overflow: hidden;
     transition: transform 0.15s ease, box-shadow 0.15s ease;
-    width: 72px;
 }
 
-.tyre-tread {
-    background-image: repeating-linear-gradient(90deg, #94a3b8, #94a3b8 3px, #cbd5e1 3px, #cbd5e1 6px);
+/* =================================
+   SIDE SHOULDERS (TOP/BOTTOM)
+================================= */
+.tyre-shoulder {
     height: 6px;
-    width: 64px;
+    width: 100%;
+    background: repeating-linear-gradient(45deg,
+            #080808 0px,
+            #080808 4px,
+            #202020 4px,
+            #202020 6px);
+}
+
+.tyre-shoulder.top {
+    border-bottom: 1px solid #000000;
+}
+
+.tyre-shoulder.bottom {
+    border-top: 1px solid #000000;
+}
+
+/* =================================
+   CENTER TREAD
+================================= */
+.tyre-tread {
+    flex: 1;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-around;
+    background: linear-gradient(180deg,
+            #111111,
+            #262626,
+            #111111);
+    padding: 1px 2px;
+}
+
+/* =================================
+   INDIVIDUAL TREAD COLUMNS
+================================= */
+.tread-col {
+    width: 5px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    align-items: center;
+    border-left: 1px solid #2d3748;
+    border-right: 1px solid #050505;
+    transform: skewX(-6deg);
+}
+
+/* =================================
+   GROOVES
+================================= */
+.groove {
+    display: block;
+    width: 5px;
+    height: 3px;
+    background: #020617;
+    border-radius: 1px;
+    box-shadow:
+        inset 0.5px 0.5px 1px #000,
+        0 0.5px 0.5px #333;
+}
+
+.groove-top {
+    transform: rotate(25deg);
+}
+
+.groove-center {
+    width: 7px;
+    transform: rotate(-20deg);
+}
+
+.groove-bottom {
+    transform: rotate(25deg);
+}
+
+/* =================================
+   INFORMATION CARD OVERLAY
+================================= */
+.tyre-info {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 100px;
+    height: 40px;
+    padding: 2px 4px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: rgba(15, 23, 42, 0.85);
+    border-radius: 4px;
+    backdrop-filter: blur(3px);
+    z-index: 10;
+    transition: all 0.2s ease;
 }
 
 .tyre-code {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 9.5px;
-    font-weight: 800;
-    letter-spacing: 0.02em;
-    overflow: hidden;
-    padding: 0 4px;
+    font-size: 8px;
+    font-weight: 700;
+    color: #ffffff;
     text-align: center;
+    overflow: hidden;
     text-overflow: ellipsis;
+    white-space: nowrap;
     width: 100%;
 }
 
-.status-scrapped .tyre-chip {
-    background: #fca5a5;
-    color: #7f1d1d;
+.health {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    font-weight: 800;
+    margin-top: 1px;
 }
 
-.status-issued .tyre-chip {
-    background: #86efac;
-    color: #14532d;
+/* Hover effects on the card and tyre */
+.tyre-node:hover .tyre {
+    transform: translateY(-2px);
+    box-shadow:
+        inset 0 4px 6px rgba(0, 0, 0, 0.9),
+        inset 0 -4px 6px rgba(0, 0, 0, 0.9),
+        0 8px 16px rgba(15, 23, 42, 0.5);
 }
 
-.status-stock .tyre-chip {
-    background: #93c5fd;
-    color: #1e3a5f;
+.tyre-node:hover .tyre-info {
+    background: rgba(15, 23, 42, 0.95);
+    transform: translate(-50%, -55%);
 }
 
-.status-other .tyre-chip {
-    background: #fde68a;
-    color: #78350f;
+/* =================================
+   STATUS SPECIFIC HIGHLIGHTS
+================================= */
+.status-scrapped .tyre-info {
+    border: 1px solid #f87171;
+    box-shadow: 0 0 10px rgba(248, 113, 113, 0.35);
 }
 
-.status-empty .tyre-chip {
-    background: #f1f5f9;
-    border: 2px dashed #cbd5e1;
+.status-scrapped .health {
+    color: #f87171;
+}
+
+.status-issued .tyre-info {
+    border: 1px solid #34d399;
+    box-shadow: 0 0 10px rgba(52, 211, 153, 0.35);
+}
+
+.status-issued .health {
+    color: #34d399;
+}
+
+.status-stock .tyre-info {
+    border: 1px solid #60a5fa;
+    box-shadow: 0 0 10px rgba(96, 165, 250, 0.35);
+}
+
+.status-stock .health {
+    color: #60a5fa;
+}
+
+.status-other .tyre-info {
+    border: 1px solid #fbbf24;
+    box-shadow: 0 0 10px rgba(251, 191, 36, 0.35);
+}
+
+.status-other .health {
+    color: #fbbf24;
+}
+
+.status-empty .tyre {
+    background: transparent;
+    border: 1.5px dashed #cbd5e1;
     box-shadow: none;
-    color: #94a3b8;
 }
 
-.status-empty .tyre-chip {
-    background: #f1f5f9;
-    border: 2px dashed #cbd5e1;
+.status-empty .tyre-shoulder,
+.status-empty .tyre-tread {
+    visibility: hidden;
+}
+
+.status-empty .tyre-info {
+    border: 1.5px dashed #64748b;
+    background: rgba(30, 41, 59, 0.9);
     box-shadow: none;
+}
+
+.status-empty .tyre-code {
     color: #94a3b8;
+    font-size: 8px;
 }
 
 // ----------------------------------------------------------------
@@ -511,424 +651,794 @@
 // ----------------------------------------------------------------
 
 .truck-diagram {
-    padding: 34px 4px 8px;
+    padding: 24px 0;
 }
 
 .truck-diagram-inner {
+    align-items: center;
+    min-height: 520px;
     min-width: 980px;
+    padding: 16px 20px;
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    z-index: 1;
 }
 
 .axle-section {
-    flex: 0 0 178px;
-}
-
-.axle-diagram-section {
-    min-height: 430px;
-}
-
-.axle-diagram-section .chassis-rail {
-    height: 16px;
-    top: 54%;
-}
-
-.single-axle-stack {
-    align-items: center;
-    display: grid;
-    grid-template-rows: 74px 74px 42px 74px 74px;
-    height: 372px;
-    justify-items: center;
-    margin: 22px auto 0;
+    flex: 0 0 160px;
+    min-height: 520px;
+    padding: 18px 12px;
     position: relative;
-    width: 124px;
-    z-index: 2;
-}
-
-.axle-vertical-line {
-    background: linear-gradient(180deg, #0f172a, #475569 18%, #111827 52%, #475569 84%, #0f172a);
-    border-left: 1px solid #64748b;
-    border-right: 1px solid #64748b;
-    bottom: 18px;
-    box-shadow: 2px 0 5px rgb(15 23 42 / 18%);
-    position: absolute;
-    top: 18px;
-    width: 9px;
-    z-index: -1;
-}
-
-.axle-hub {
-    background: radial-gradient(circle at 45% 45%, #94a3b8 0 16%, #334155 17% 34%, #020617 35% 100%);
-    border: 3px solid #64748b;
-    border-radius: 999px;
-    box-shadow: inset 0 0 0 3px #0f172a, 0 3px 8px rgb(15 23 42 / 26%);
-    height: 34px;
-    width: 34px;
-}
-
-.tyre-node-3d .tyre-chip {
-    border-color: rgb(15 23 42 / 10%);
-    border-radius: 10px;
-    box-shadow:
-        inset 0 1px 0 rgb(255 255 255 / 48%),
-        inset 0 -6px 10px rgb(15 23 42 / 10%),
-        0 6px 12px rgb(15 23 42 / 16%);
-    height: 46px;
-    width: 104px;
-}
-
-.tyre-node-3d .tyre-tread {
-    background-image:
-        repeating-linear-gradient(90deg, #64748b 0 4px, #cbd5e1 4px 8px),
-        linear-gradient(180deg, #e2e8f0, #94a3b8);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 55%);
-    height: 8px;
-    width: 94px;
-}
-
-.tyre-node-3d .tyre-code {
-    font-size: 10px;
-    line-height: 1.15;
-    max-height: 27px;
-    white-space: normal;
-}
-
-.truck-cab-body {
-    background:
-        linear-gradient(90deg, rgb(255 255 255 / 82%), rgb(148 163 184 / 12%) 38%, rgb(15 23 42 / 16%) 100%),
-        linear-gradient(180deg, #f8fafc, #e2e8f0 52%, #cbd5e1);
-    border: 3px solid #94a3b8;
-    border-radius: 18px 32px 32px 18px;
-    box-shadow:
-        inset 8px 0 18px rgb(255 255 255 / 72%),
-        inset -10px 0 16px rgb(15 23 42 / 12%),
-        8px 8px 18px rgb(15 23 42 / 16%);
-    height: 318px;
-    margin-left: 88px;
-    width: 132px;
-    z-index: 2;
-}
-
-.truck-cab-roof {
-    border: 2px solid rgb(15 23 42 / 22%);
-    border-radius: 14px 26px 26px 14px;
-    bottom: 48px;
-    left: 16px;
-    position: absolute;
-    right: 22px;
-    top: 48px;
-}
-
-.truck-cab-grille {
-    background: linear-gradient(180deg, #1e293b, #0f172a);
-    border-radius: 10px;
-    bottom: 66px;
-    position: absolute;
-    right: 10px;
-    top: 66px;
-    width: 18px;
-}
-
-.truck-cab-window {
-    background: linear-gradient(180deg, #dbeafe, #64748b);
-    border: 2px solid rgb(15 23 42 / 28%);
-    border-radius: 8px 18px 18px 8px;
-    bottom: 86px;
-    box-shadow: inset 3px 0 8px rgb(255 255 255 / 55%);
-    left: 26px;
-    right: 42px;
-    top: 86px;
-    width: auto;
-}
-
-.truck-cab-mirror {
-    height: 12px;
-    left: 54px;
-    right: auto;
-    width: 42px;
-}
-
-.mirror-top {
-    top: -14px;
-}
-
-.mirror-bottom {
-    bottom: -14px;
-}
-
-.truck-cab-bumper {
-    background: linear-gradient(180deg, #94a3b8, #f8fafc, #94a3b8);
-}
-
-// ----------------------------------------------------------------
-// Tight 3D truck correction: front tyres + double rectangular chassis
-// ----------------------------------------------------------------
-
-.truck-panel {
-    padding: 5px 8px 6px;
-}
-
-.truck-diagram {
-    padding: 12px 0 4px;
-}
-
-.truck-diagram-inner {
-    align-items: center;
-    min-height: 326px;
-    min-width: max-content;
-    padding: 16px 14px 20px 10px;
-    position: relative;
-}
-
-.truck-diagram-inner::before,
-.truck-diagram-inner::after {
-    content: none;
-}
-
-.axle-section {
-    flex: 0 0 138px;
-    min-height: 330px;
-    padding: 18px 12px 2px;
+    z-index: 5;
 
     &:not(:last-of-type) {
         border-right: 1px dashed #dbe3ec;
     }
 }
 
-.axle-label {
-    top: -2px;
+.axle-diagram-section {
+    min-height: 520px;
 }
 
-.axle-diagram-section .chassis-rail,
-.stepney-section .chassis-rail {
-    background: transparent;
-    border: 0;
-    box-shadow: none;
-    height: 32px;
+/* ============================================================
+   CHASSIS LADDER FRAME (BACKGROUND UNDERLAY)
+============================================================ */
+.chassis-frame {
+    position: absolute;
+    left: 160px;
+    right: -60px;
+    /* Extended to the start (back) of the cabin */
+    top: 50%;
+    transform: translateY(-50%);
+    height: 82px;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.main-rail {
+    position: absolute;
     left: 0;
-    overflow: visible;
-    padding: 0;
-    right: 0;
-    top: 52%;
-    z-index: 1;
-}
-
-.axle-diagram-section .chassis-rail::before,
-.stepney-section .chassis-rail::before,
-.axle-diagram-section .chassis-rail::after,
-.stepney-section .chassis-rail::after {
-    border-bottom: 1px solid rgb(148 163 184 / 24%);
-    border-top: 1px solid rgb(255 255 255 / 14%);
+    width: 100%;
+    height: 6px;
+    background: linear-gradient(180deg,
+            #7b8287 0%,
+            #62696e 8%,
+            #42494e 20%,
+            #24292d 48%,
+            #171b1e 68%,
+            #3c4348 86%,
+            #202529 100%);
+    border: 1px solid #262b2f;
+    border-radius: 1.5px;
+    box-sizing: border-box;
     box-shadow:
-        inset 0 4px 7px rgb(255 255 255 / 10%),
-        0 5px 12px rgb(15 23 42 / 18%);
-    content: '';
-    height: 11px;
-    left: 0;
-    position: absolute;
-    right: 0;
-}
-
-.axle-diagram-section .chassis-rail::before,
-.stepney-section .chassis-rail::before {
-    background:
-        repeating-linear-gradient(90deg, transparent 0 52px, rgb(255 255 255 / 20%) 52px 55px, transparent 55px 110px),
-        linear-gradient(180deg, #050912, #1d2938 55%, #0f172a);
-    top: 3px;
-}
-
-.axle-diagram-section .chassis-rail::after,
-.stepney-section .chassis-rail::after {
-    background:
-        repeating-linear-gradient(90deg, transparent 0 52px, rgb(255 255 255 / 18%) 52px 55px, transparent 55px 110px),
-        linear-gradient(180deg, #050912, #263446 55%, #0f172a);
-    top: 18px;
-}
-
-.axle-diagram-section .rail-line,
-.axle-diagram-section .rail-shaft,
-.stepney-section .rail-line,
-.stepney-section .rail-shaft {
-    display: none;
-}
-
-.single-axle-stack {
-    grid-template-rows: 58px 64px 42px 64px 58px;
-    height: 286px;
-    margin-top: 10px;
-    width: 96px;
-}
-
-.single-axle-stack::before,
-.single-axle-stack::after {
-    background: linear-gradient(180deg, #1e293b, #020617);
-    border-radius: 2px;
-    box-shadow: 0 2px 6px rgb(15 23 42 / 24%);
-    content: '';
-    height: 18px;
-    left: 50%;
-    position: absolute;
-    transform: translateX(-50%);
-    width: 12px;
+        0 2px 3px rgba(15, 23, 42, 0.22),
+        inset 0 1px 0.5px rgba(255, 255, 255, 0.24),
+        inset 0 -1.5px 2px rgba(0, 0, 0, 0.45);
     z-index: 4;
 }
 
-.single-axle-stack::before {
-    top: calc(52% - 28px);
+.rail-upper {
+    top: 0;
 }
 
-.single-axle-stack::after {
-    top: calc(52% + 10px);
+.rail-lower {
+    bottom: 0;
 }
 
-.axle-vertical-line {
-    background:
-        linear-gradient(90deg, #020617, #64748b 48%, #0f172a 52%, #020617),
-        linear-gradient(180deg, #0f172a, #64748b, #0f172a);
-    bottom: 36px;
-    top: 36px;
-    width: 8px;
-    z-index: 2;
+.rail-highlight {
+    position: absolute;
+    left: 5px;
+    right: 5px;
+    top: 1px;
+    height: 1px;
+    background: linear-gradient(90deg,
+            transparent,
+            rgba(255, 255, 255, 0.25),
+            transparent);
+    border-radius: 10px;
+    opacity: 0.8;
 }
 
-.axle-hub {
-    height: 28px;
-    position: relative;
-    width: 28px;
-    z-index: 5;
-}
-
-.axle-hub::before {
-    background: #111827;
-    border-radius: 3px;
-    content: '';
-    height: 34px;
-    left: 50%;
+.rail-rivet {
     position: absolute;
     top: 50%;
-    transform: translate(-50%, -50%);
-    width: 9px;
-    z-index: -1;
+    transform: translateY(-50%);
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%,
+            #a7adb1 0%,
+            #676e73 35%,
+            #252a2e 80%);
+    border: 1px solid #202428;
+    box-shadow: 1px 1px 1px rgba(0, 0, 0, 0.55);
 }
 
-.tyre-node-3d {
-    z-index: 6;
+.rivet-1 {
+    left: 4%;
 }
 
-.tyre-node-3d .tyre-chip {
-    background-image:
-        radial-gradient(circle at 24% 22%, rgb(255 255 255 / 45%), transparent 22%),
-        linear-gradient(180deg, rgb(255 255 255 / 38%), rgb(255 255 255 / 0%) 36%, rgb(15 23 42 / 10%) 100%);
-    border: 1px solid rgb(120 113 108 / 18%);
-    border-radius: 10px;
+.rivet-2 {
+    left: 17%;
+}
+
+.rivet-3 {
+    left: 30%;
+}
+
+.rivet-4 {
+    left: 43%;
+}
+
+.rivet-5 {
+    left: 56%;
+}
+
+.rivet-6 {
+    left: 69%;
+}
+
+.rivet-7 {
+    left: 82%;
+}
+
+.rivet-8 {
+    left: 95%;
+}
+
+.cross-member {
+    position: absolute;
+    top: 6px;
+    width: 12px;
+    height: 70px;
+    background: linear-gradient(90deg,
+            #171b1e 0%,
+            #343a3e 15%,
+            #656d72 45%,
+            #42494d 65%,
+            #181c1f 100%);
+    border-left: 1.5px solid #252a2e;
+    border-right: 1.5px solid #252a2e;
     box-shadow:
-        inset 0 2px 0 rgb(255 255 255 / 56%),
-        inset 0 -7px 10px rgb(15 23 42 / 13%),
-        0 7px 14px rgb(15 23 42 / 18%);
-    height: 34px;
-    width: 88px;
+        3px 0 5px rgba(0, 0, 0, 0.18),
+        inset 2px 0 2px rgba(255, 255, 255, 0.12),
+        inset -3px 0 4px rgba(0, 0, 0, 0.3);
+    z-index: 1;
 }
 
-.tyre-node-3d .tyre-tread {
-    background-image:
-        repeating-linear-gradient(90deg, #4b5d73 0 4px, #d6dee8 4px 8px),
-        linear-gradient(180deg, #f8fafc, #64748b);
-    height: 7px;
-    width: 80px;
+.cross-highlight {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 3px;
+    width: 1.5px;
+    background: linear-gradient(180deg,
+            transparent,
+            rgba(255, 255, 255, 0.22),
+            transparent);
+    border-radius: 10px;
 }
 
-.tyre-node-3d .tyre-code {
-    font-size: 8.5px;
-    line-height: 1.12;
+.cross-member-1 {
+    left: 8%;
 }
 
-.truck-cab-body {
-    border-radius: 18px 30px 30px 18px;
-    height: 224px;
-    margin-left: 76px;
-    width: 98px;
+.cross-member-2 {
+    left: 22%;
 }
 
-.truck-cab-roof {
-    bottom: 32px;
-    top: 32px;
+.cross-member-3 {
+    left: 36%;
 }
 
-.truck-cab-grille {
-    bottom: 47px;
-    top: 47px;
+.cross-member-4 {
+    left: 50%;
 }
 
-.truck-cab-window {
-    bottom: 60px;
-    top: 60px;
+.cross-member-5 {
+    left: 64%;
 }
 
-.stepney-section {
-    flex: 0 0 106px;
-    min-height: 330px;
+.cross-member-6 {
+    left: 78%;
 }
 
-.stepney-section .axle-columns {
-    height: 286px;
+.cross-member-7 {
+    left: 91%;
 }
 
-.stepney-section .axle-bar {
-    bottom: 32px;
-    top: 32px;
+/* ============================================================
+   COMMON AXLE ASSEMBLY (DYNAMIC VERTICAL STACKS)
+============================================================ */
+
+.axle-assembly {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 140px;
+    height: 152px;
+    z-index: 7;
 }
 
-// ----------------------------------------------------------------
-// TRUE FINAL: front axle as stacked column beside cab body
-// ----------------------------------------------------------------
+.axle-tube {
+    position: absolute;
+    left: 50%;
+    top: 12px;
+    transform: translateX(-50%);
+    width: 8px;
+    height: 128px;
+    background: linear-gradient(90deg,
+            #111416 0%,
+            #292e32 10%,
+            #4d555a 26%,
+            #858d92 46%,
+            #9ba2a6 50%,
+            #646c71 60%,
+            #353b3f 78%,
+            #15181b 100%);
+    border: 1px solid #252a2e;
+    border-radius: 2px;
+    box-sizing: border-box;
+    box-shadow:
+        2px 3px 4px rgba(15, 23, 42, 0.22),
+        inset 1px 0 1.5px rgba(255, 255, 255, 0.12),
+        inset -2px 0 3px rgba(0, 0, 0, 0.48);
+    z-index: 3;
+}
+
+.axle-metal-highlight {
+    position: absolute;
+    top: 6px;
+    bottom: 6px;
+    left: 2px;
+    width: 0.8px;
+    background: linear-gradient(180deg,
+            transparent,
+            rgba(255, 255, 255, 0.32),
+            rgba(255, 255, 255, 0.12),
+            transparent);
+    border-radius: 5px;
+}
+
+.axle-collar {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 14px;
+    height: 6px;
+    background: linear-gradient(90deg,
+            #171a1d,
+            #454c50 20%,
+            #747c81 48%,
+            #4b5256 68%,
+            #171a1d);
+    border: 1px solid #24292c;
+    border-radius: 1.5px;
+    box-sizing: border-box;
+    box-shadow:
+        0 1.5px 2px rgba(0, 0, 0, 0.3),
+        inset 0.8px 0 0.8px rgba(255, 255, 255, 0.14);
+}
+
+.collar-upper {
+    top: 20px;
+}
+
+.collar-lower {
+    bottom: 20px;
+}
+
+.wheel-end {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 18px;
+    height: 12px;
+    z-index: 9;
+}
+
+.wheel-end-upper {
+    top: 5px;
+}
+
+.wheel-end-lower {
+    bottom: 5px;
+}
+
+.bearing-housing {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: radial-gradient(ellipse at 35% 30%,
+            #858c91 0%,
+            #5b6267 25%,
+            #363c40 55%,
+            #15191b 88%);
+    border: 1px solid #272c30;
+    border-radius: 3px;
+    box-sizing: border-box;
+    box-shadow:
+        2px 3px 4px rgba(0, 0, 0, 0.3),
+        inset 1px 1px 1.5px rgba(255, 255, 255, 0.12);
+}
+
+.bearing-ring {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: radial-gradient(circle,
+            #858d91 0%,
+            #4b5256 42%,
+            #202427 80%);
+    border: 1px solid #24292c;
+    box-sizing: border-box;
+    box-shadow: inset 0 0 2px rgba(0, 0, 0, 0.6);
+}
+
+.bearing-cap {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%,
+            #c0c5c8,
+            #747c80 45%,
+            #343a3e);
+    border: 1px solid #252a2e;
+    box-sizing: border-box;
+}
+
+/* Tyres Stack inside Wheel Ends */
+.wheel-tyres {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    z-index: 15;
+}
+
+.wheel-end-upper .wheel-tyres {
+    bottom: 12px;
+}
+
+.wheel-end-lower .wheel-tyres {
+    top: 12px;
+}
+
+/* ============================================================
+   DIFFERENTIAL HOUSING
+============================================================ */
+
+.differential-housing {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 48px;
+    height: 48px;
+    z-index: 12;
+}
+
+.differential-shell {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 36% 28%,
+            #92999d 0%,
+            #71797e 12%,
+            #50575c 28%,
+            #33393d 52%,
+            #202427 70%,
+            #101315 92%);
+    border: 1.5px solid #252a2e;
+    border-radius: 48% 48% 45% 45%;
+    box-sizing: border-box;
+    box-shadow:
+        3px 4px 6px rgba(15, 23, 42, 0.3),
+        inset 2px 2px 3px rgba(255, 255, 255, 0.13),
+        inset -4px -4px 5px rgba(0, 0, 0, 0.5);
+}
+
+.differential-cover {
+    position: absolute;
+    inset: 5px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 38% 30%,
+            #7e868b 0%,
+            #565e63 25%,
+            #353b3f 52%,
+            #181c1f 82%);
+    border: 1.5px solid #555d62;
+    box-shadow:
+        inset 0 0 5px rgba(0, 0, 0, 0.75),
+        0 1px 1px rgba(255, 255, 255, 0.15);
+}
+
+.differential-center {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%,
+            #aeb4b7 0%,
+            #747c81 18%,
+            #4a5155 42%,
+            #272c30 68%,
+            #111416 100%);
+    border: 1px solid #1c2023;
+    box-sizing: border-box;
+    box-shadow:
+        0 2px 3px rgba(0, 0, 0, 0.5),
+        inset 1px 1px 1.5px rgba(255, 255, 255, 0.17);
+}
+
+.center-bearing {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%,
+            #d3d7d9,
+            #81898e 40%,
+            #3c4246 75%);
+    border: 1px solid #22272a;
+    box-sizing: border-box;
+}
+
+.diff-bolt {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%,
+            #d7dbdd,
+            #858c90 42%,
+            #373d41 78%);
+    border: 0.5px solid #24292c;
+    box-sizing: border-box;
+    box-shadow: 1px 1px 1px rgba(0, 0, 0, 0.45);
+}
+
+.bolt-1 {
+    left: 47%;
+    top: 2px;
+}
+
+.bolt-2 {
+    right: 15%;
+    top: 12%;
+}
+
+.bolt-3 {
+    right: 2px;
+    top: 47%;
+}
+
+.bolt-4 {
+    right: 15%;
+    bottom: 12%;
+}
+
+.bolt-5 {
+    left: 47%;
+    bottom: 2px;
+}
+
+.bolt-6 {
+    left: 15%;
+    bottom: 12%;
+}
+
+.bolt-7 {
+    left: 2px;
+    top: 47%;
+}
+
+.bolt-8 {
+    left: 15%;
+    top: 12%;
+}
+
+/* ============================================================
+   PROPELLER SHAFT ASSEMBLY (HORIZONTAL MAIN DRIVE LINE)
+============================================================ */
+
+.propeller-shaft-assembly {
+    position: absolute;
+    left: 160px;
+    right: 20px;
+    /* Extended to meet the shifted transmission */
+    top: 50%;
+    transform: translateY(-50%);
+    height: 48px;
+    display: flex;
+    align-items: center;
+    z-index: 3;
+    pointer-events: none;
+}
+
+.main-drive-shaft {
+    position: relative;
+    flex: 1;
+    height: 6px;
+    background: linear-gradient(180deg,
+            #949b9f 0%,
+            #6d757a 12%,
+            #484f53 30%,
+            #252a2e 66%,
+            #1b1f22 78%,
+            #535a5f 100%);
+    border: 1px solid #24292c;
+    border-radius: 3px;
+    box-sizing: border-box;
+    box-shadow:
+        0 2px 4px rgba(0, 0, 0, 0.27),
+        inset 0 1px 1px rgba(255, 255, 255, 0.15),
+        inset 0 -1.5px 2px rgba(0, 0, 0, 0.35);
+}
+
+.drive-shaft-highlight {
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    top: 1px;
+    height: 1px;
+    border-radius: 10px;
+    background: linear-gradient(90deg,
+            transparent,
+            rgba(255, 255, 255, 0.28),
+            transparent);
+}
+
+.slip-yoke {
+    position: relative;
+    width: 24px;
+    height: 10px;
+    flex-shrink: 0;
+    margin: 0 -3px;
+    background: linear-gradient(180deg,
+            #7e868a,
+            #4b5256 30%,
+            #252a2e 72%,
+            #4b5256);
+    border: 1px solid #252a2e;
+    border-radius: 2px;
+    box-sizing: border-box;
+    box-shadow: 0 2px 3px rgba(0, 0, 0, 0.28);
+    z-index: 3;
+}
+
+.yoke-line {
+    position: absolute;
+    top: 1px;
+    bottom: 1px;
+    width: 1px;
+    background: rgba(15, 23, 42, 0.45);
+}
+
+.yoke-line-1 {
+    left: 7px;
+}
+
+.yoke-line-2 {
+    left: 12px;
+}
+
+.yoke-line-3 {
+    left: 17px;
+}
+
+.universal-joint {
+    position: relative;
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    border-radius: 3px;
+    background: radial-gradient(circle,
+            #777f84,
+            #484f53 42%,
+            #202427 82%);
+    border: 1px solid #252a2e;
+    box-sizing: border-box;
+    box-shadow: 1px 2px 3px rgba(0, 0, 0, 0.3);
+    z-index: 4;
+}
+
+.joint-horizontal {
+    position: absolute;
+    left: 2px;
+    right: 2px;
+    top: 50%;
+    transform: translateY(-50%);
+    height: 3px;
+    border-radius: 2px;
+    background: linear-gradient(#858d92,
+            #33393d);
+}
+
+.joint-vertical {
+    position: absolute;
+    top: 2px;
+    bottom: 2px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 3px;
+    border-radius: 2px;
+    background: linear-gradient(90deg,
+            #858d92,
+            #33393d);
+}
+
+.joint-center {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: radial-gradient(circle,
+            #b0b6b9,
+            #555d62 65%);
+    border: 1px solid #252a2e;
+}
+
+/* ============================================================
+   TRANSMISSION CONNECTOR (CABIN-SIDE ADAPTER)
+============================================================ */
+
+.transmission-connector {
+    position: absolute;
+    right: -30px;
+    /* Shifted rightward to connect with the cabin */
+    top: 50%;
+    transform: translateY(-50%);
+    width: 64px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    z-index: 4;
+    pointer-events: none;
+}
+
+.transmission-neck {
+    width: 16px;
+    height: 10px;
+    background: linear-gradient(180deg,
+            #858c90,
+            #4a5155 35%,
+            #22272a 75%);
+    border: 1px solid #252a2e;
+    border-radius: 2px;
+    box-sizing: border-box;
+    box-shadow: 0 2px 3px rgba(0, 0, 0, 0.25);
+}
+
+.transmission-body {
+    position: relative;
+    width: 28px;
+    height: 22px;
+    margin-left: -3px;
+    background: radial-gradient(ellipse at 30% 30%,
+            #8d9498,
+            #555d62 35%,
+            #292e32 70%,
+            #121517);
+    border: 1px solid #252a2e;
+    border-radius: 4px 8px 8px 4px;
+    box-sizing: border-box;
+    box-shadow: 2px 3px 4px rgba(0, 0, 0, 0.3);
+}
+
+.transmission-ring {
+    position: absolute;
+    top: 2px;
+    bottom: 2px;
+    width: 1.5px;
+    background: rgba(15, 23, 42, 0.5);
+}
+
+.ring-1 {
+    left: 6px;
+}
+
+.ring-2 {
+    left: 12px;
+}
+
+.ring-3 {
+    left: 18px;
+}
+
+.cabin-coupling {
+    position: relative;
+    width: 16px;
+    height: 18px;
+    margin-left: -3px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(90deg,
+            #272c30,
+            #656d72 45%,
+            #252a2e);
+    border: 1px solid #252a2e;
+    border-radius: 3px;
+    box-sizing: border-box;
+}
+
+.coupling-center {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: radial-gradient(circle,
+            #a1a8ac,
+            #444b4f 65%);
+    border: 1px solid #202427;
+}
+
+/* ============================================================
+   DRIVERS CABIN STYLING (FRONT RIGHT SIDE)
+============================================================ */
 
 .truck-cab {
     display: flex;
     flex-direction: row;
     align-items: center;
-    gap: 20px;
-    flex: 0 0 auto;
-    min-height: 330px;
-    padding: 0 8px 0 0;
+    justify-content: center;
+    flex: 0 0 160px;
+    min-height: 520px;
+    padding: 0;
     position: relative;
-    width: auto;
+    width: 160px;
+    z-index: 10;
 }
 
 .cab-front-axle {
-    position: static;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-between;
-    height: 224px;
-    left: auto;
-    top: auto;
-    transform: none;
-    z-index: 2;
+    display: none;
 }
 
-.cab-front-axle-bar {
-    display: block;
-    background: linear-gradient(180deg, #0f172a, #64748b, #0f172a);
-    border-radius: 2px;
-    box-shadow: 2px 0 5px rgb(15 23 42 / 18%);
-    height: 60px;
-    width: 7px;
+.truck-cabin-img {
+    position: absolute;
+    right: -160px;
+    /* Aligned at the front/start of the chassis underlay */
+    top: 50%;
+    transform: translateY(-50%) rotate(0deg);
+    /* Reset to original portrait orientation */
+    height: 345px;
+    /* Increased size by 50% */
+    width: auto;
+    object-fit: contain;
+    pointer-events: none;
+    z-index: 6;
+    /* Placed above rails but below tyres for vertical integration */
+    filter: drop-shadow(4px 6px 10px rgba(15, 23, 42, 0.25));
 }
 
-.cab-front-axle .front-left-tyre,
-.cab-front-axle .front-right-tyre {
-    position: static;
-    left: auto;
-    top: auto;
-    transform: none;
+.stepney-section {
+    flex: 0 0 106px;
+    min-height: 520px;
 }
 
-.truck-cab-body {
-    margin-left: 0;
-}
-.truck-diagram {
-    padding-top: 64px;
+.stepney-section .axle-columns {
+    height: 152px;
 }
 
-.truck-panel {
-    overflow: visible;
+.stepney-section .axle-bar {
+    bottom: 10px;
+    top: 10px;
 }
