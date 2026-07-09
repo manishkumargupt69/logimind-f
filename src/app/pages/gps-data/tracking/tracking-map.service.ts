@@ -2,6 +2,7 @@
 
 import { Injectable, NgZone } from '@angular/core';
 import * as L from 'leaflet';
+import '@/shared/leaflet-global'; // ensures window.L is set for the markercluster UMD factory
 import 'leaflet.markercluster';
 import {
   Vehicle, PlaybackSession, TrackPoint,
