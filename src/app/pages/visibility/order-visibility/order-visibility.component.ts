@@ -1,14 +1,16 @@
 import { TranslationService } from '@/core/i18n/translation.service';
-import { Component, inject } from '@angular/core';
+import { Component, ViewChild, ElementRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { InputTextModule } from 'primeng/inputtext';
 import { ButtonModule } from 'primeng/button';
+import { DrawerModule } from 'primeng/drawer';
 import { VisibilityService } from '../cn-tracking.service';
 import { environment } from 'src/environment/environment';
 import { Observable, of } from 'rxjs';
 import orderTrackingMockData from '../mock-data/order-tracking.mock.json';
 import { TrackingInlineMapComponent, TrackingInlineMapPoint } from '@/shared/components/tracking-inline-map/tracking-inline-map.component';
+import { OrderTrackingMapComponent, OvMapNode, OvMapLeg, OvVehicleGps } from './order-tracking-map.component';
 
 type BookingMilestoneKey = 'orderReceived' | 'orderConfirmed' | 'loadingAndPacking' | 'inTransit' | 'outForDelivery' | 'deliveredOrCompleted';
 
@@ -192,10 +194,118 @@ interface OrderMilestone {
     cnAssignments?: CnAssignment[];
 }
 
+// ── Logistics Control Tower Interfaces ────────────────────────────────────
+
+export interface OvAction {
+    actionId: string;
+    actionName: string;
+    status: string;
+    plannedAt: string | null;
+    startedAt: string | null;
+    completedAt: string | null;
+    updatedAt: string | null;
+    duration: string | null;
+    completedBy: string | null;
+    eta?: string | null;
+}
+
+export interface OvJob {
+    jobId: string;
+    jobName: string;
+    sequenceOrder: number;
+    status: string;
+    plannedStartAt: string | null;
+    actualStartAt: string | null;
+    plannedCompletionAt: string | null;
+    actualCompletionAt: string | null;
+    cnCount: number;
+    tripCount: number;
+    sourceLocation: string;
+    destinationLocation: string;
+    actions: OvAction[];
+}
+
+export interface OvTrip {
+    tripNumber: string;
+    tripType: string;
+    source: string;
+    destination: string;
+    vehicleNumber: string;
+    driverName: string;
+    driverMobile: string;
+    startTime: string | null;
+    endTime: string | null;
+    eta: string | null;
+    distance: string;
+    delayMinutes: number;
+    status: string;
+    cns: string[];
+}
+
+export interface OvConsignment {
+    cnNumber: string;
+    weight: string;
+    volume: string;
+    packageCount: string;
+    currentStatus: string;
+    currentLocation: string;
+    currentTrip: string;
+    eta: string | null;
+    progressPercent: number;
+    freight?: number;
+}
+
+interface OvProgress {
+    totalJobs: number;
+    completedJobs: number;
+    activeJob: string;
+    pendingJobs: number;
+    totalActions: number;
+    completedActions: number;
+    totalTrips: number;
+    completedTrips: number;
+    overallPercent: number;
+}
+
+interface NetworkFlowNode {
+    key: string;
+    label: string;
+    status: 'completed' | 'active' | 'pending' | 'failed';
+    isHub: boolean;
+    nodeType?: string;
+}
+
+export interface OvTimelineAction {
+    name: string;
+    status: string;
+    timestamp: string | null;
+    completedBy?: string;
+}
+
+export interface OvTimelineEvent {
+    eventId: string;
+    label: string;
+    status: 'completed' | 'in-progress' | 'pending';
+    isCurrent: boolean;
+    timestamp: string | null;
+    plannedTimestamp?: string | null;
+    actor?: string;
+    actions?: OvTimelineAction[];
+    tripDetails?: {
+        tripNumber: string;
+        from: string;
+        to: string;
+        vehicleNumber: string;
+        driverName: string;
+        driverPhone?: string;
+        consignments: string[];
+    };
+}
+
 @Component({
     selector: 'app-order-visibility',
     standalone: true,
-    imports: [CommonModule, FormsModule, InputTextModule, ButtonModule, TrackingInlineMapComponent],
+    imports: [CommonModule, FormsModule, InputTextModule, ButtonModule, DrawerModule, OrderTrackingMapComponent],
     templateUrl: './order-visibility.component.html',
     styleUrl: './order-visibility.component.scss'
 })
@@ -222,6 +332,121 @@ export class OrderVisibilityComponent {
     // Booking milestone timeline (new)
     orderMilestones: OrderMilestone[] = [];
     expandedMilestoneKey: string | null = null;
+
+    // ── Logistics Control Tower State ──────────────────────────────────────
+    ovJobs: OvJob[] = [];
+    ovTrips: OvTrip[] = [];
+    ovConsignments: OvConsignment[] = [];
+    ovMapNodes: OvMapNode[] = [];
+    ovMapLegs: OvMapLeg[] = [];
+    ovVehicleGps: OvVehicleGps | null = null;
+    expandedJobIds = new Set<string>();
+    selectedTrip: OvTrip | null = null;
+    tripDrawerVisible = false;
+    selectedCnNumber: string | null = null;
+
+    // ── New Timeline + Layout State ────────────────────────────────────────
+    @ViewChild('cnCarouselRef') cnCarouselRef?: ElementRef<HTMLDivElement>;
+
+    timelineEvents: OvTimelineEvent[] = [];
+    expandedTimelineEventId: string | null = null;
+    selectedTimelineEventId: string | null = null;
+    estimatedDelivery: { datetime: string | null; isOnTime: boolean } | null = null;
+
+    get overallProgressPercent(): number {
+        const total = this.timelineEvents.length;
+        if (!total) return 0;
+        const done = this.timelineEvents.filter((e) => e.status === 'completed').length;
+        const active = this.timelineEvents.filter((e) => e.status === 'in-progress').length;
+        return Math.round(((done + active * 0.5) / total) * 100);
+    }
+
+    get selectedCnTrips(): OvTrip[] {
+        if (!this.selectedCnNumber) return this.ovTrips;
+        return this.ovTrips.filter((t) => t.cns.includes(this.selectedCnNumber!));
+    }
+
+    get totalCnWeight(): string {
+        return this.rawPayload?.bookingBasicInfo?.totalWeight || '-';
+    }
+
+    get totalCnVolume(): string {
+        return this.rawPayload?.bookingBasicInfo?.totalVolume || '-';
+    }
+
+    get bookingRoute(): string {
+        return this.rawPayload?.orderDetails?.route || `${this.bookingInfo.consignorName} → ${this.bookingInfo.consigneeName}`;
+    }
+
+    get bookingOrderType(): string {
+        return this.rawPayload?.orderDetails?.orderType || '-';
+    }
+
+    get bookingEta(): string | null {
+        return this.rawPayload?.orderDetails?.eta || null;
+    }
+
+    get bookingIsOnTime(): boolean {
+        return this.rawPayload?.orderDetails?.isOnTime ?? this.rawPayload?.estimatedDelivery?.isOnTime ?? true;
+    }
+
+    get ovProgress(): OvProgress {
+        const totalJobs = this.ovJobs.length;
+        const completedJobs = this.ovJobs.filter((j) => j.status.toLowerCase() === 'completed').length;
+        const activeJobObj = this.ovJobs.find((j) => j.status.toLowerCase().includes('progress'));
+        const activeJob = activeJobObj?.jobName || '-';
+        const pendingJobs = this.ovJobs.filter((j) => j.status.toLowerCase() === 'pending').length;
+        const allActions = this.ovJobs.flatMap((j) => j.actions || []);
+        const totalActions = allActions.length;
+        const completedActions = allActions.filter((a) => a.status.toLowerCase() === 'completed').length;
+        const totalTrips = this.ovTrips.length;
+        const completedTrips = this.ovTrips.filter((t) => t.status.toLowerCase() === 'completed').length;
+        const overallPercent = totalActions > 0 ? Math.round((completedActions / totalActions) * 100) : 0;
+        return { totalJobs, completedJobs, activeJob, pendingJobs, totalActions, completedActions, totalTrips, completedTrips, overallPercent };
+    }
+
+    get networkFlowNodes(): NetworkFlowNode[] {
+        if (!this.ovMapNodes.length) {
+            const nodes: NetworkFlowNode[] = [{ key: 'booking', label: 'Booking Created', status: 'completed', isHub: false }];
+            this.ovJobs.forEach((job) => {
+                const s = job.status.toLowerCase();
+                let st: NetworkFlowNode['status'] = 'pending';
+                if (s === 'completed') st = 'completed';
+                else if (s.includes('progress')) st = 'active';
+                else if (s === 'failed') st = 'failed';
+                nodes.push({ key: job.jobId, label: job.jobName, status: st, isHub: false });
+            });
+            return nodes;
+        }
+        const nodeMap = new Map<string, OvMapNode>(this.ovMapNodes.map((n) => [n.nodeId, n]));
+        const nodes: NetworkFlowNode[] = [];
+        const addedIds = new Set<string>();
+        const orderedLegs = [...this.ovMapLegs];
+        if (orderedLegs.length) {
+            const firstFromId = orderedLegs[0].fromNodeId;
+            const firstNode = nodeMap.get(firstFromId);
+            if (firstNode) {
+                nodes.push({ key: firstNode.nodeId, label: firstNode.label, status: 'completed', isHub: this.isHubNodeType(firstNode.nodeType), nodeType: firstNode.nodeType });
+                addedIds.add(firstNode.nodeId);
+            }
+        }
+        orderedLegs.forEach((leg) => {
+            const toNode = nodeMap.get(leg.toNodeId);
+            if (!toNode || addedIds.has(toNode.nodeId)) return;
+            const s = leg.status.toLowerCase();
+            let st: NetworkFlowNode['status'] = 'pending';
+            if (s === 'completed') st = 'completed';
+            else if (s.includes('progress')) st = 'active';
+            else if (s === 'failed') st = 'failed';
+            nodes.push({ key: toNode.nodeId, label: toNode.label, status: st, isHub: this.isHubNodeType(toNode.nodeType), nodeType: toNode.nodeType });
+            addedIds.add(toNode.nodeId);
+        });
+        return nodes;
+    }
+
+    private isHubNodeType(nodeType?: string): boolean {
+        return ['origin-hub', 'transit-hub', 'destination-hub'].includes(nodeType || '');
+    }
 
     get expandedMilestone(): OrderMilestone | null {
         return this.orderMilestones.find((m) => m.key === this.expandedMilestoneKey) ?? null;
@@ -431,6 +656,20 @@ export class OrderVisibilityComponent {
         this.activityTimelineRaw = [];
         this.orderMilestones = [];
         this.expandedMilestoneKey = null;
+        this.ovJobs = [];
+        this.ovTrips = [];
+        this.ovConsignments = [];
+        this.ovMapNodes = [];
+        this.ovMapLegs = [];
+        this.ovVehicleGps = null;
+        this.expandedJobIds = new Set<string>();
+        this.selectedTrip = null;
+        this.tripDrawerVisible = false;
+        this.selectedCnNumber = null;
+        this.timelineEvents = [];
+        this.expandedTimelineEventId = null;
+        this.selectedTimelineEventId = null;
+        this.estimatedDelivery = null;
     }
 
     private getEmptyBookingInfo(): BookingBasicInfoCard {
@@ -513,6 +752,27 @@ export class OrderVisibilityComponent {
         // Build new booking milestone timeline
         this.orderMilestones = this.buildOrderMilestones(payload);
         this.expandedMilestoneKey = null;
+
+        // ── Logistics Control Tower: parse new fields ──────────────────────
+        this.ovJobs = this.buildOvJobs(payload);
+        this.ovTrips = this.buildOvTrips(payload);
+        this.ovConsignments = this.buildOvConsignments(payload);
+        this.ovMapNodes = Array.isArray(payload.mapNodes) ? payload.mapNodes : [];
+        this.ovMapLegs = Array.isArray(payload.mapLegs) ? payload.mapLegs : [];
+        this.ovVehicleGps = payload.vehicleGps || null;
+        this.expandedJobIds = new Set<string>();
+        this.selectedTrip = null;
+        this.tripDrawerVisible = false;
+        this.selectedCnNumber = this.ovConsignments.length ? this.ovConsignments[0].cnNumber : null;
+
+        // ── Timeline events ────────────────────────────────────────────────
+        this.timelineEvents = this.buildTimelineEvents(payload);
+        const currentEvent = this.timelineEvents.find((e) => e.isCurrent);
+        this.expandedTimelineEventId = currentEvent?.eventId ?? null;
+        this.selectedTimelineEventId = currentEvent?.eventId ?? (this.timelineEvents[0]?.eventId || null);
+        this.estimatedDelivery = payload.estimatedDelivery
+            ? { datetime: payload.estimatedDelivery.datetime || null, isOnTime: payload.estimatedDelivery.isOnTime ?? true }
+            : null;
     }
 
     private buildBookingMilestones(events: Array<{ status: string; timeStamp: string | null }>): BookingMilestoneItem[] {
@@ -957,5 +1217,318 @@ export class OrderVisibilityComponent {
         if (index <= 0) return false;
         const prev = this.orderMilestones[index - 1];
         return prev?.milestoneStatus === 'completed';
+    }
+
+    // ── Logistics Control Tower: Data builders ─────────────────────────────
+
+    private buildOvJobs(payload: any): OvJob[] {
+        if (!Array.isArray(payload.jobs)) return [];
+        return payload.jobs.map((job: any) => ({
+            jobId: job.jobId || `job-${job.jobName}-${job.sequenceOrder}`,
+            jobName: this.getDisplayValue(job.jobName, 'Job'),
+            sequenceOrder: job.sequenceOrder ?? 0,
+            status: this.getDisplayValue(job.status, 'Pending'),
+            plannedStartAt: job.plannedStartAt || null,
+            actualStartAt: job.actualStartAt || null,
+            plannedCompletionAt: job.plannedCompletionAt || null,
+            actualCompletionAt: job.actualCompletionAt || null,
+            cnCount: job.cnCount ?? 0,
+            tripCount: job.tripCount ?? 0,
+            sourceLocation: this.getDisplayValue(job.sourceLocation, '-'),
+            destinationLocation: this.getDisplayValue(job.destinationLocation, '-'),
+            actions: Array.isArray(job.actions) ? job.actions.map((a: any): OvAction => ({
+                actionId: a.actionId || '',
+                actionName: this.getDisplayValue(a.actionName, 'Action'),
+                status: this.getDisplayValue(a.status, 'Pending'),
+                plannedAt: a.plannedAt || null,
+                startedAt: a.startedAt || null,
+                completedAt: a.completedAt || null,
+                updatedAt: a.updatedAt || null,
+                duration: a.duration || null,
+                completedBy: a.completedBy || null,
+                eta: a.eta || null
+            })) : []
+        }));
+    }
+
+    private buildOvTrips(payload: any): OvTrip[] {
+        if (!Array.isArray(payload.trips)) return [];
+        return payload.trips.map((t: any): OvTrip => ({
+            tripNumber: this.getDisplayValue(t.tripNumber, '-'),
+            tripType: this.getDisplayValue(t.tripType, '-'),
+            source: this.getDisplayValue(t.source, '-'),
+            destination: this.getDisplayValue(t.destination, '-'),
+            vehicleNumber: this.getDisplayValue(t.vehicleNumber, '-'),
+            driverName: this.getDisplayValue(t.driverName, '-'),
+            driverMobile: t.driverMobile || '',
+            startTime: t.startTime || null,
+            endTime: t.endTime || null,
+            eta: t.eta || null,
+            distance: t.distance || '',
+            delayMinutes: t.delayMinutes ?? 0,
+            status: this.getDisplayValue(t.status, 'Pending'),
+            cns: Array.isArray(t.cns) ? t.cns : []
+        }));
+    }
+
+    private buildOvConsignments(payload: any): OvConsignment[] {
+        const list = Array.isArray(payload.consignments) ? payload.consignments : [];
+        return list.map((c: any): OvConsignment => ({
+            cnNumber: this.getDisplayValue(c.cnNumber || c.cnNo, '-'),
+            weight: this.getDisplayValue(c.totalWeight || c.weight, '-'),
+            volume: c.totalVolume || '',
+            packageCount: this.getDisplayValue(c.packageCount || c.totalPackages, '-'),
+            currentStatus: this.getDisplayValue(c.currentStatus || c.status, '-'),
+            currentLocation: c.currentLocation || '',
+            currentTrip: c.currentTrip || '',
+            eta: c.eta || null,
+            progressPercent: c.progressPercent ?? 0,
+            freight: c.freight
+        }));
+    }
+
+    // ── Logistics Control Tower: UI interaction ────────────────────────────
+
+    toggleJobExpand(jobId: string): void {
+        if (this.expandedJobIds.has(jobId)) {
+            this.expandedJobIds.delete(jobId);
+        } else {
+            this.expandedJobIds.add(jobId);
+        }
+    }
+
+    isJobExpanded(jobId: string): boolean {
+        return this.expandedJobIds.has(jobId);
+    }
+
+    getJobProgress(job: OvJob): number {
+        if (!job.actions.length) return 0;
+        const done = job.actions.filter((a) => a.status.toLowerCase() === 'completed').length;
+        return Math.round((done / job.actions.length) * 100);
+    }
+
+    getOvStatusClass(status: string, isSelected: boolean = false): string {
+        const s = (status || '').toLowerCase();
+        if (s === 'picked up' || s === 'pickedup') return 'ov-s-upcoming';
+        if (s.includes('completed') || s === 'delivered') return 'ov-s-completed';
+        if (s.includes('transit') || s.includes('progress')) {
+            return isSelected ? 'ov-s-inprogress' : 'ov-s-completed';
+        }
+        if (s === 'upcoming') return 'ov-s-upcoming';
+        if (s === 'pending') return 'ov-s-pending';
+        if (s === 'delayed') return 'ov-s-delayed';
+        if (s === 'failed') return 'ov-s-failed';
+        if (s === 'cancelled') return 'ov-s-cancelled';
+        return 'ov-s-pending';
+    }
+
+    getTripStatusClass(status: string): string {
+        const s = (status || '').toLowerCase();
+        if (s === 'completed') return 'ov-s-completed';
+        if (s.includes('progress') || s.includes('started')) return 'ov-s-inprogress';
+        if (s === 'upcoming' || s === 'pending') return 'ov-s-upcoming';
+        return 'ov-s-pending';
+    }
+
+    getActionStatusClass(status: string): string {
+        const s = (status || '').toLowerCase();
+        if (s === 'completed') return 'act-completed';
+        if (s.includes('progress')) return 'act-inprogress';
+        if (s === 'pending') return 'act-pending';
+        if (s === 'delayed') return 'act-delayed';
+        if (s === 'failed') return 'act-failed';
+        return 'act-pending';
+    }
+
+    getActionStatusIcon(status: string): string {
+        const s = (status || '').toLowerCase();
+        if (s === 'completed') return 'pi pi-check-circle';
+        if (s.includes('progress')) return 'pi pi-sync';
+        if (s === 'failed') return 'pi pi-times-circle';
+        if (s === 'delayed') return 'pi pi-clock';
+        if (s === 'cancelled') return 'pi pi-ban';
+        return 'pi pi-circle';
+    }
+
+    getNetworkFlowNodeClass(node: NetworkFlowNode): string {
+        if (node.status === 'completed') return 'nf-node-completed';
+        if (node.status === 'active') return 'nf-node-active';
+        if (node.status === 'failed') return 'nf-node-failed';
+        return 'nf-node-pending';
+    }
+
+    openTripDrawer(trip: OvTrip): void {
+        this.selectedTrip = trip;
+        this.tripDrawerVisible = true;
+    }
+
+    closeTripDrawer(): void {
+        this.tripDrawerVisible = false;
+        this.selectedTrip = null;
+    }
+
+    getRelativeTime(dateStr: string | null | undefined): string {
+        if (!dateStr) return '';
+        const date = new Date(dateStr);
+        if (isNaN(date.getTime())) return '';
+        const now = new Date();
+        const diffMs = now.getTime() - date.getTime();
+        const diffMins = Math.round(Math.abs(diffMs) / 60000);
+        const isFuture = diffMs < 0;
+        if (diffMins < 1) return 'just now';
+        if (diffMins < 60) return isFuture ? `in ${diffMins}m` : `${diffMins}m ago`;
+        const diffHours = Math.round(diffMins / 60);
+        if (diffHours < 24) return isFuture ? `in ${diffHours}h` : `${diffHours}h ago`;
+        const diffDays = Math.round(diffHours / 24);
+        if (diffDays === 1) return isFuture ? 'tomorrow' : 'yesterday';
+        if (diffDays < 7) return isFuture ? `in ${diffDays}d` : `${diffDays}d ago`;
+        return date.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
+    }
+
+    getFilteredTripsForCn(cnNumber: string): OvTrip[] {
+        if (!cnNumber) return this.ovTrips;
+        return this.ovTrips.filter((t) => t.cns.includes(cnNumber));
+    }
+
+    getJobActionsLabel(job: OvJob): string {
+        const completed = job.actions.filter((a) => a.status.toLowerCase() === 'completed').length;
+        return `${completed} / ${job.actions.length} actions`;
+    }
+
+    getOvNodeTypeIcon(nodeType?: string): string {
+        const icons: Record<string, string> = {
+            'customer-origin': '🏠',
+            'packing-location': '📦',
+            'pickup-point': '🚛',
+            'origin-hub': '🏭',
+            'transit-hub': '🔄',
+            'destination-hub': '🏭',
+            'delivery-address': '🚩'
+        };
+        return icons[nodeType || ''] || '📍';
+    }
+
+    // ── Timeline interaction ───────────────────────────────────────────────
+
+    toggleTimelineEvent(eventId: string): void {
+        this.expandedTimelineEventId = this.expandedTimelineEventId === eventId ? null : eventId;
+    }
+
+    collapseAllTimeline(): void {
+        this.expandedTimelineEventId = null;
+    }
+
+    isTimelineEventExpanded(eventId: string): boolean {
+        return this.expandedTimelineEventId === eventId;
+    }
+
+    selectTimelineEvent(eventId: string): void {
+        this.selectedTimelineEventId = eventId;
+    }
+
+    getSelectedTimelineEvent(): OvTimelineEvent | null {
+        if (!this.selectedTimelineEventId && this.timelineEvents.length) {
+            const current = this.timelineEvents.find((e) => e.isCurrent);
+            this.selectedTimelineEventId = current ? current.eventId : this.timelineEvents[0].eventId;
+        }
+        return this.timelineEvents.find((e) => e.eventId === this.selectedTimelineEventId) || null;
+    }
+
+    selectCn(cnNumber: string): void {
+        this.selectedCnNumber = cnNumber;
+    }
+
+    getTimelineEventIcon(event: OvTimelineEvent): string {
+        if (event.status === 'completed') return 'completed';
+        if (event.status === 'in-progress') return 'active';
+        return 'pending';
+    }
+
+    get mapLegendItems(): { color: string; label: string; isVehicle?: boolean }[] {
+        const items: { color: string; label: string; isVehicle?: boolean }[] = [];
+        const seen = new Set<string>();
+        (this.ovTrips || []).forEach((trip) => {
+            const key = `${trip.tripType}-${trip.status}`;
+            if (!seen.has(key)) {
+                seen.add(key);
+                items.push({ color: this.getLegColorForLegend(trip.tripType, trip.status), label: `${trip.tripType} (${trip.status})` });
+            }
+        });
+        if (this.ovVehicleGps) {
+            items.push({ color: '#1d4ed8', label: 'Vehicle Live Location', isVehicle: true });
+        }
+        return items;
+    }
+
+    private getLegColorForLegend(tripType: string, status: string): string {
+        const s = status.toLowerCase();
+        const t = (tripType || '').toLowerCase();
+        if (t === 'pickup') return '#22c55e';
+        if (t === 'delivery') return '#ef4444';
+        if (s === 'completed') return '#3b82f6';
+        if (s.includes('progress')) return '#2563eb';
+        return '#f59e0b';
+    }
+
+    cnScrollPrev(): void {
+        const el = this.cnCarouselRef?.nativeElement;
+        if (el) el.scrollBy({ left: -280, behavior: 'smooth' });
+    }
+
+    cnScrollNext(): void {
+        const el = this.cnCarouselRef?.nativeElement;
+        if (el) el.scrollBy({ left: 280, behavior: 'smooth' });
+    }
+
+    getTrip(tripNumber: string): OvTrip {
+        return this.ovTrips.find((t) => t.tripNumber === tripNumber) || ({} as OvTrip);
+    }
+
+    getLegStatusKey(status: string): string {
+        const s = (status || '').toLowerCase();
+        if (s === 'completed') return 'completed';
+        if (s.includes('progress')) return 'inprogress';
+        if (s === 'pending' || s === 'upcoming') return 'pending';
+        return 'pending';
+    }
+
+    getOtherCns(trip: OvTrip, selectedCn: string | null): string[] {
+        if (!selectedCn) return trip.cns;
+        return trip.cns.filter((cn) => cn !== selectedCn);
+    }
+
+    private buildTimelineEvents(payload: any): OvTimelineEvent[] {
+        if (Array.isArray(payload.timelineEvents) && payload.timelineEvents.length) {
+            return payload.timelineEvents.map((e: any): OvTimelineEvent => ({
+                eventId: e.eventId || `evt-${Math.random()}`,
+                label: this.getDisplayValue(e.label, 'Event'),
+                status: e.status || 'pending',
+                isCurrent: !!e.isCurrent,
+                timestamp: e.timestamp || null,
+                plannedTimestamp: e.plannedTimestamp || null,
+                actor: e.actor || '',
+                actions: Array.isArray(e.actions) ? e.actions.map((act: any): OvTimelineAction => ({
+                    name: act.name || '',
+                    status: act.status || 'pending',
+                    timestamp: act.timestamp || null,
+                    completedBy: act.completedBy || undefined
+                })) : undefined,
+                tripDetails: e.tripDetails || undefined
+            }));
+        }
+        // Fallback: build from jobs
+        return this.ovJobs.map((job, i): OvTimelineEvent => {
+            const s = job.status.toLowerCase();
+            const status: OvTimelineEvent['status'] = s === 'completed' ? 'completed' : s.includes('progress') ? 'in-progress' : 'pending';
+            return {
+                eventId: job.jobId,
+                label: job.jobName,
+                status,
+                isCurrent: status === 'in-progress',
+                timestamp: job.actualCompletionAt || job.actualStartAt || null,
+                plannedTimestamp: job.plannedStartAt || null,
+                actor: ''
+            };
+        });
     }
 }
