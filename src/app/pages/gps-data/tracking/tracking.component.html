@@ -239,7 +239,8 @@
             </div>
           </div>
 
-          <div class="trk-list">
+          <div class="trk-list"
+               [class.trk-list--state]="isLoading() || filteredVehicles().length === 0">
             @if (isLoading()) {
               <div class="trk-loading">
                 <p-progressSpinner strokeWidth="3" styleClass="trk-spinner" />
@@ -251,14 +252,18 @@
                 <span>No vehicles found</span>
               </div>
             } @else {
-              @for (vehicle of filteredVehicles(); track trackByVehicleId($index, vehicle)) {
-                <app-vehicle-card
-                  [vehicle]="vehicle"
-                  [selected]="selectedVehicle()?.id === vehicle.id"
-                  (vehicleSelect)="onVehicleSelect($event)"
-                  (detailOpen)="onOpenDetails($event)"
-                  (playbackOpen)="onOpenPlayback($event)" />
-              }
+              <cdk-virtual-scroll-viewport [itemSize]="VEHICLE_CARD_HEIGHT" class="trk-vscroll">
+                <ng-container *cdkVirtualFor="let vehicle of filteredVehicles();
+                                             trackBy: trackByVehicleId;
+                                             bufferPx: 640">
+                  <app-vehicle-card
+                    [vehicle]="vehicle"
+                    [selected]="selectedVehicle()?.id === vehicle.id"
+                    (vehicleSelect)="onVehicleSelect($event)"
+                    (detailOpen)="onOpenDetails($event)"
+                    (playbackOpen)="onOpenPlayback($event)" />
+                </ng-container>
+              </cdk-virtual-scroll-viewport>
             }
           </div>
         </div>
