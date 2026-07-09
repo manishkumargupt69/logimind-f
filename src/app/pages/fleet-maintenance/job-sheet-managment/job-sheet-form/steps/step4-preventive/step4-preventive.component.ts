@@ -11,7 +11,6 @@ import { inject } from '@angular/core';
 import { JobSheetFacadeService } from '../../job-sheet-facade.service';
 import type { DropdownOption } from '../../job-sheet.interfaces';
 import { JobSheetFormStore } from '../../job-sheet-form.store';
-import { environment } from 'src/environment/environment';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
 import { DomSanitizer, SafeUrl, SafeResourceUrl } from '@angular/platform-browser';
@@ -150,8 +149,8 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
   selectedWorkGroupData: any = null;
   selectedWorkItemData: any = null;
 
-  workGroupEndpoint = environment.baseUrls.api + 'itemWorkSubGroup/search-itemWorkSubGroup';
-  workItemEndpoint = environment.baseUrls.api + 'item/search-item';
+  workGroupEndpoint = 'itemWorkSubGroup/search-itemWorkSubGroup';
+  workItemEndpoint = 'item/search-item';
 
   workGroupPayload = {
     page: 1, limit: 25,

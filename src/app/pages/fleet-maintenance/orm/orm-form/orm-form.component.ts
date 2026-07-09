@@ -167,16 +167,16 @@ export class OrmFormComponent implements OnInit, OnChanges {
 
   // ─── Endpoint constants (full URL for lazy-dropdown) ─────────────────────
   readonly ENDPOINTS = {
-    tripSheet: `${API}tripSheet/search-tripSheet`,
-    supervisor: `${API}${USER_ENDPOINTS.GET_ALL}`,
-    ormType: `${API}quick/search-generalCode`,
-    workGroup: `${API}itemWorkSubGroup/search-itemWorkSubGroup`,
-    workItem: `${API}item/search-item`,
-    nearestCity: `${API}city/search-city`,
-    ormNature: `${API}quick/search-generalCode`,
-    itemGroup: `${API}itemGroup/search-itemGroup`,
-    itemSubGroup: `${API}itemSubGroup/search-itemSubGroup`,
-    item: `${API}item/search-item`,
+    tripSheet: 'tripSheet/search-tripSheet',
+    supervisor: USER_ENDPOINTS.GET_ALL,
+    ormType: 'quick/search-generalCode',
+    workGroup: 'itemWorkSubGroup/search-itemWorkSubGroup',
+    workItem: 'item/search-item',
+    nearestCity: 'city/search-city',
+    ormNature: 'quick/search-generalCode',
+    itemGroup: 'itemGroup/search-itemGroup',
+    itemSubGroup: 'itemSubGroup/search-itemSubGroup',
+    item: 'item/search-item',
   };
 
   // ─── Payload builders ─────────────────────────────────────────────────────
@@ -474,7 +474,7 @@ export class OrmFormComponent implements OnInit, OnChanges {
       sortOrder: 'asc',
       filters: { nameCode: { contains: this.itemGroupName } }
     };
-    this.http.post<any>(igUrl, igPayload).subscribe({
+    this.apiClient.post<any>(igUrl, igPayload).subscribe({
       next: (igRes: any) => {
         const itemGroupId = igRes?.data?.data?.[0]?.id || igRes?.data?.[0]?.id;
         if (itemGroupId) {
