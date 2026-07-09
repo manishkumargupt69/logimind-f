@@ -969,6 +969,14 @@ export const TYRE_MASTER_ENDPOINTS = {
     ISSUED: 'tyreMaster/issue-to-vehicle',
     RECEIPT: 'tyreMaster/receipt-from-vehicle',
 }
+export const TYRE_FLEET_ORDER_BILL_ENDPOINTS = {
+    ADD: 'tyreOrderTransaction/create-tyre-order',
+    GET_ALL: 'tyreOrderTransaction/search-orderTyre',
+    UPDATE: 'tyreOrderTransaction/update-tyre-order',
+    GET_DETAIL: 'tyreOrderTransaction/details-orderTyre',
+    CLOSE_TYRE_ORDER: "tyreOrderTransaction/close-tyre-order",
+    DELETE: 'tyreOrderTransaction/delete-orderTyre',
+}
 export const API_LOG_ENDPOINTS = {
     GET_ALL: 'apiLog/search-apiLog',
     GET_DETAIL: 'apiLog/details-apiLog'
