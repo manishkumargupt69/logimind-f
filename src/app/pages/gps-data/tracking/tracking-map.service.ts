@@ -66,13 +66,16 @@ export class TrackingMapService {
   }
 
   private initClusterGroup(): void {
-    if (typeof L.markerClusterGroup !== 'function') {
+    // The markercluster UMD plugin attaches to window.L (the global it mutates),
+    // not to the ES module namespace that esbuild snapshots before the plugin runs.
+    const globalL = (window as any).L;
+    if (typeof globalL?.markerClusterGroup !== 'function') {
       console.warn('MarkerCluster not available — using plain layer group fallback');
       this.clusterGroup = L.layerGroup().addTo(this.map!);
       return;
     }
 
-    this.clusterGroup = L.markerClusterGroup({
+    this.clusterGroup = globalL.markerClusterGroup({
       chunkedLoading: true,
       maxClusterRadius: 20,
       disableClusteringAtZoom: 16,   // show individual only at very high zoom
