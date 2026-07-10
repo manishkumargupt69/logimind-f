@@ -1,0 +1,105 @@
+<div class="card w-full mt-1.5 p-6">
+    <div class="form-field mb-6 w-72 max-w-xs">
+        <label class="form-label">Tyre</label>
+        <app-lazy-dropdown [endpoint]="tyreEndpoint" [payload]="tyrePayload" [optionLabel]="'tyreNumber'"
+            [optionValue]="'id'" [labelField]="'tyreNumber'" [value]="selectedTyreId" placeholder="Select Tyre"
+            (valueChange)="onTyreSelect($event)">
+        </app-lazy-dropdown>
+    </div>
+
+
+    <div *ngIf="isLoading" class="text-sm text-slate-500">Loading tyre details...</div>
+
+    <div *ngIf="selectedTyreDetail" class="space-y-3">
+
+        <div class="border rounded-lg p-4 bg-white">
+            <h3 class="text-lg font-semibold mb-3">{{ t('label.tyreHistory', 'Tyre History') }}</h3>
+            <div *ngIf="selectedTyreDetail.histories?.length; else noHistory">
+                <div class="overflow-x-auto">
+                    <table class="min-w-[1600px] w-full text-left border-collapse table-auto text-xs">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-700 uppercase tracking-wide">
+                                <th class="px-2 py-1 border whitespace-nowrap">#</th>
+                                <th class="px-2 py-1 border whitespace-nowrap">{{ t('label.fromDate', 'From Date') }}
+                                </th>
+                                <th class="px-2 py-1 border whitespace-nowrap">{{ t('label.toDate', 'To Date') }}</th>
+                                <th class="px-2 py-1 border whitespace-nowrap">{{ t('label.vehicle', 'Vehicle') }}</th>
+                                <th class="px-2 py-1 border whitespace-nowrap">{{ t('label.issueLocation', 'Issue
+                                    Location') }}</th>
+                                <th class="px-2 py-1 border whitespace-nowrap">{{ t('label.receiptLocation', 'Receipt
+                                    Location') }}</th>
+                                <th class="px-2 py-1 border whitespace-nowrap">{{ t('label.startKms', 'Start KMs') }}
+                                </th>
+                                <th class="px-2 py-1 border whitespace-nowrap">{{ t('label.endKms', 'End KMs') }}</th>
+                                <th class="px-2 py-1 border whitespace-nowrap">{{ t('label.runKms', 'Run KMs') }}</th>
+                                <th class="px-2 py-1 border whitespace-nowrap">{{ t('label.issueNsd', 'Issue NSD') }}
+                                </th>
+                                <th class="px-2 py-1 border whitespace-nowrap">{{ t('label.receiptNsd', 'Receipt NSD')
+                                    }}</th>
+                                <th class="px-2 py-1 border whitespace-nowrap">{{ t('label.tyrePosition', 'Tyre
+                                    Position') }}</th>
+                                <th class="px-2 py-1 border whitespace-nowrap">{{ t('label.tyreValue', 'Tyre Value') }}
+                                </th>
+                                <th class="px-2 py-1 border whitespace-nowrap">{{ t('label.stockStatus', 'Stock Status')
+                                    }}</th>
+                                <th class="px-2 py-1 border whitespace-nowrap">{{ t('label.vendor', 'Vendor') }}</th>
+                                <th class="px-2 py-1 border whitespace-nowrap">{{ t('label.saleAmount', 'Sale Amount')
+                                    }}</th>
+                                <th class="px-2 py-1 border whitespace-nowrap">{{ t('label.billNo', 'Bill No') }}</th>
+                                <th class="px-2 py-1 border whitespace-nowrap">{{ t('label.remarks', 'Remarks') }}</th>
+                                <th class="px-2 py-1 border whitespace-nowrap">{{ t('label.movementType', 'Movement
+                                    Type') }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let history of selectedTyreDetail.histories; let i = index"
+                                class="odd:bg-white even:bg-slate-50 text-xs">
+                                <td class="px-2 py-1 border align-top whitespace-nowrap">{{ i + 1 }}</td>
+                                <td class="px-2 py-1 border align-top whitespace-nowrap">{{ formatDate(history.fromDate)
+                                    }}</td>
+                                <td class="px-2 py-1 border align-top whitespace-nowrap">{{ formatDate(history.toDate)
+                                    }}</td>
+                                <td class="px-2 py-1 border align-top whitespace-nowrap">{{
+                                    formatReference(history.vehicle) }}</td>
+                                <td class="px-2 py-1 border align-top whitespace-nowrap">{{
+                                    formatReference(history.issueLocation) }}</td>
+                                <td class="px-2 py-1 border align-top whitespace-nowrap">{{
+                                    formatReference(history.receiptLocation) }}</td>
+                                <td class="px-2 py-1 border align-top whitespace-nowrap">{{
+                                    formatValue(history.startKms) }}</td>
+                                <td class="px-2 py-1 border align-top whitespace-nowrap">{{ formatValue(history.endKms)
+                                    }}</td>
+                                <td class="px-2 py-1 border align-top whitespace-nowrap">{{ formatValue(history.runKms)
+                                    }}</td>
+                                <td class="px-2 py-1 border align-top whitespace-nowrap">{{
+                                    formatValue(history.issueNsd) }}</td>
+                                <td class="px-2 py-1 border align-top whitespace-nowrap">{{
+                                    formatValue(history.receiptNsd) }}</td>
+                                <td class="px-2 py-1 border align-top whitespace-nowrap">{{
+                                    formatReference(history.tyrePosition) }}</td>
+                                <td class="px-2 py-1 border align-top whitespace-nowrap">{{
+                                    formatValue(history.tyreValue) }}</td>
+                                <td class="px-2 py-1 border align-top whitespace-nowrap">{{
+                                    formatReference(history.stockStatus) }}</td>
+                                <td class="px-2 py-1 border align-top whitespace-nowrap">{{
+                                    formatReference(history.vendor) }}</td>
+                                <td class="px-2 py-1 border align-top whitespace-nowrap">{{
+                                    formatValue(history.saleAmount) }}</td>
+                                <td class="px-2 py-1 border align-top whitespace-nowrap">{{ formatValue(history.billNo)
+                                    }}</td>
+                                <td class="px-2 py-1 border align-top whitespace-nowrap">{{ formatValue(history.remarks)
+                                    }}</td>
+                                <td class="px-2 py-1 border align-top whitespace-nowrap">{{
+                                    formatReference(history.movementType) }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <ng-template #noHistory>
+                <div class="text-sm text-slate-500">{{ t('info.noHistoryFound', 'No tyre history records found.') }}
+                </div>
+            </ng-template>
+        </div>
+    </div>
+</div>

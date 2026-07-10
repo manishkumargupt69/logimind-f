@@ -17,6 +17,7 @@ import { NavigationDataService } from '@/shared/services/navigation-data.service
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { primeNgModules } from '@/importPrimeNg';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
+import { ITEM_ENDPOINTS } from '@/apiEndPoint';
 
 @Component({
   selector: 'app-service-master-form',
@@ -29,7 +30,7 @@ export class ServiceMasterFormComponent implements OnInit {
   public isEditMode = false;
   viewOnly = false;
   subServiceNameOptions: any[] = [];
-  readonly subServiceNameEndpoint = environment.baseUrls.api + 'item/search-item';
+  readonly subServiceNameEndpoint = ITEM_ENDPOINTS.GET_ALL;
   readonly subServiceNamePayload = { filters: { goodsService: { codeValue: 'Services' } },select:{nameCode: true, id:true, description:true},sortBy: 'nameCode', sortOrder: 'asc' };
 
   constructor(private cdr: ChangeDetectorRef, private utilityService: UtilityService) {}

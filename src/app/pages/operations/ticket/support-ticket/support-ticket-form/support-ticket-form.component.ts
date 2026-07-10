@@ -12,7 +12,7 @@ import { FileUploadConfig, SimpleDocumentUploadComponent } from '@/shared/compon
 import { TextareaModule } from 'primeng/textarea';
 import { EditorModule } from 'primeng/editor';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
-import { EMPLOYEE_ENDPOINTS } from '@/apiEndPoint';
+import { APPLICATION_ENDPOINTS, DEPARTMENT_ENDPOINTS, EMPLOYEE_ENDPOINTS, PROBLEM_TYPE_ENDPOINTS, PROCESS_MASTER_ENDPOINTS, QUICK_CODE_ENDPOINTS, SUB_PROCESS_FORM_ENDPOINTS } from '@/apiEndPoint';
 import { TicketService } from '../../ticket.service';
 import { SupportTicketService } from '@/pages/masterData/supportTicket/support-ticket.service';
 
@@ -59,13 +59,13 @@ export class SupportTicketFormComponent implements OnInit {
   selectedAppEnvironmentOption: any = null;
   selectedPriorityOption: any = null;
   selectedSeverityOption: any = null;
-  quickCodeEndpoint = 'quick/search-generalCode';
-  employeeEndpoint = 'employee/search-employee';
-  applicationEndpoint = 'applicationMaster/search-applicationMaster';
-  departmentEndpoint = 'department/search-department';
-  processEndpoint = 'process/search-process';
-  subProcessEndpoint = 'sub-Process/search-sub-Process';
-  problemTypeEndpoint = 'problemType/search-problemType';
+  quickCodeEndpoint = QUICK_CODE_ENDPOINTS.GET_ALL;
+  employeeEndpoint = EMPLOYEE_ENDPOINTS.GET_ALL;
+  applicationEndpoint = APPLICATION_ENDPOINTS.GET_ALL;
+  departmentEndpoint = DEPARTMENT_ENDPOINTS.GET_ALL;
+  processEndpoint = PROCESS_MASTER_ENDPOINTS.GET_ALL;
+  subProcessEndpoint = SUB_PROCESS_FORM_ENDPOINTS.GET_ALL;
+  problemTypeEndpoint = PROBLEM_TYPE_ENDPOINTS.GET_ALL;
   ticketOwnerEndpoint = EMPLOYEE_ENDPOINTS.GET_ALL;
 
   fileUploadConfig: FileUploadConfig = {
