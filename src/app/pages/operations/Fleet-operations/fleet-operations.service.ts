@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { FLEET_OPERATIONS_ENDPOINTS, TRIP_ENDPOINTS } from '@/apiEndPoint';
+import { FLEET_OPERATIONS_ENDPOINTS, TRIP_BUDGET_ASSIGNMENT_ENDPOINTS, TRIP_ENDPOINTS, FARE_SETTER_ENDPOINTS, BUDGET_ASSIGNMENT_ENDPOINTS } from '@/apiEndPoint';
 import { ApiClientService } from '@/core/api/api-client.service';
 
 @Injectable({
@@ -8,6 +8,14 @@ import { ApiClientService } from '@/core/api/api-client.service';
 })
 export class FleetOperationsService {
   private readonly apiClient = inject(ApiClientService);
+
+  getFareSetterDetails(vehicleId: string): Observable<any> {
+    return this.apiClient.post(FARE_SETTER_ENDPOINTS.GET_BY_VEHICLE, { vehicleId });
+  }
+
+  getBudgetAssignment(vehicleId: string): Observable<any> {
+    return this.apiClient.post(BUDGET_ASSIGNMENT_ENDPOINTS.GET_BY_VEHICLE, { vehicleId });
+  }
 
   getTripDetailsByVehicle(vehicleId: string, customFilters: any = {}, include: any = {}): Observable<any> {
     const payload: any = {
@@ -40,7 +48,9 @@ export class FleetOperationsService {
     return this.apiClient.post<{ status: string; data: any }>(FLEET_OPERATIONS_ENDPOINTS['ADD'], data);
   }
 
-  getFleetOperationsDetail(id: string, payload: any): Observable<any> {
-    return this.apiClient.post(`${FLEET_OPERATIONS_ENDPOINTS['GET_DETAIL']}/${id}`, payload);
+  getTripBudgetAssignment(payload: any): Observable<any> {
+    return this.apiClient.post(`${TRIP_BUDGET_ASSIGNMENT_ENDPOINTS['GET_ALL']}`, payload);
   }
+
+
 }

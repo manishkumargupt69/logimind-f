@@ -1257,6 +1257,13 @@ export const TRIP_ADVANCE_REQUEST_ENDPOINTS = {
     UPDATE_STATUS: `tripAdvanceRequest/update-status`,
     PROCESS_DISBURSEMENT: `tripAdvanceRequest/process-disbursement`
 };
+export const FARE_SETTER_ENDPOINTS = {
+    GET_BY_VEHICLE: `fareSetter/get-by-vehicle`
+};
+export const BUDGET_ASSIGNMENT_ENDPOINTS = {
+    GET_BY_VEHICLE: `budgetAssignment/get-by-vehicle`,
+    SEARCH: `tripBudgetAssignment/search-tripBudgetAssignment`
+};
 export const TRIP_ADVANCE_DISBURSE_ENDPOINTS = {
     ADD: `tripAdvanceDisburse/add-disburse`,
     GET_ALL: `tripAdvanceDisburse/search-disburse`,
@@ -1281,6 +1288,10 @@ export const FLEET_OPERATIONS_ENDPOINTS = {
 }
 export const VEHICLE_DAILY_KILOMETER_ENDPOINTS = {
     GET_ALL: `vehicleDailyKilometer/search-vehicleDailyKilometer`
+}
+export const TRIP_BUDGET_ASSIGNMENT_ENDPOINTS = {
+    GET_ALL: `tripBudgetAssignment/search-tripBudgetAssignment`,
+    GET_DETAIL: `tripBudgetAssignment/details-tripBudgetAssignment`,
 }
 export const VEHICLE_STATUS_LOG_ENDPOINTS = {
     GET_ALL: `vehicleStatusLog/search-vehicleStatusLog`
