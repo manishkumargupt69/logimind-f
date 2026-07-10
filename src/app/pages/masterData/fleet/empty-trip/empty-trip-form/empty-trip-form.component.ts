@@ -6,7 +6,6 @@ import { Router } from '@angular/router';
 import { DatePickerModule } from 'primeng/datepicker';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
-import { environment } from 'src/environment/environment';
 import { UtilityService } from '@/layout/service/utility.service';
 import { CITY_ENDPOINTS, TRANSPORT_ROUTE_ENDPOINTS, TRIPSHEET_ENDPOINTS } from '@/apiEndPoint';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
@@ -22,9 +21,9 @@ import { TransportService } from '@/pages/masterData/operation/transport-route/t
   styleUrl: './empty-trip-form.component.scss'
 })
 export class EmptyTripFormComponent implements OnInit {
-  locationEndpoint = environment.baseUrls.api + CITY_ENDPOINTS.GET_ALL;
-  routeEndpoint = environment.baseUrls.api + TRANSPORT_ROUTE_ENDPOINTS.GET_ALL;
-  vehicleEndpoint = environment.baseUrls.api + TRIPSHEET_ENDPOINTS.GET_ALL;
+  locationEndpoint = CITY_ENDPOINTS.GET_ALL;
+  routeEndpoint = TRANSPORT_ROUTE_ENDPOINTS.GET_ALL;
+  vehicleEndpoint = TRIPSHEET_ENDPOINTS.GET_ALL;
 
   emptyTripForm!: FormGroup;
   isSubmitting = false;

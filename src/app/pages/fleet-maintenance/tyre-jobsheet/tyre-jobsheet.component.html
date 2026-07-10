@@ -1,0 +1,36 @@
+<div class="card w-full mt-1.5 p-6">
+  <div class="form-field w-75 mb-6 max-w-xl">
+    <label class="form-label">Vehicle</label>
+    <app-lazy-dropdown
+      [endpoint]="vehicleEndpoint"
+      [payload]="vehiclePayload"
+      [optionLabel]="'vehicleNumber'"
+      [optionValue]="'id'"
+      [labelField]="'vehicleNumber'"
+      [value]="selectedVehicleId"
+      placeholder="Select Vehicle"
+      (valueChange)="onVehicleSelect($event)">
+    </app-lazy-dropdown>
+  </div>
+
+  <div *ngIf="isLoading" class="text-sm text-slate-500">Loading vehicle details...</div>
+
+  <div *ngIf="selectedVehicleDetail" class="border rounded-lg p-4 bg-white">
+    <h3 class="text-lg font-semibold mb-3">Vehicle Details</h3>
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div>
+        <div class="text-xs uppercase text-slate-500">Vehicle Number</div>
+        <div class="font-medium">{{ selectedVehicleDetail.vehicleNumber || 'N/A' }}</div>
+      </div>
+      <div>
+        <div class="text-xs uppercase text-slate-500">Vehicle ID</div>
+        <div class="font-medium">{{ selectedVehicleDetail.id || 'N/A' }}</div>
+      </div>
+      <div>
+        <div class="text-xs uppercase text-slate-500">Controlling Location</div>
+        <div class="font-medium">{{ selectedVehicleDetail.controllingLocationId || 'N/A' }}</div>
+      </div>
+    </div>
+  </div>
+
+</div>
