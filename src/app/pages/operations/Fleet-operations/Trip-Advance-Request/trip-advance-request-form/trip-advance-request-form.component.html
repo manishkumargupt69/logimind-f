@@ -58,6 +58,36 @@
                     </div>
                 </div>
 
+                <!-- Row 3: Purpose & Amount -->
+                <div class="grid grid-cols-12 gap-4">
+                    <div class="col-span-12 md:col-span-6">
+                        <label class="block mb-1.5 text-xs font-bold text-slate-700 uppercase tracking-wider">{{
+                            t('label.advancePurpose', 'Advance Purpose') }} <span class="text-red-500">*</span></label>
+                        <p-dropdown [options]="subAdvanceTypes" optionLabel="subAdvType" optionValue="id"
+                            formControlName="advancePurposeId"
+                            [placeholder]="t('placeholder.selectPurpose', 'Select Purpose')" styleClass="w-full"
+                            [readonly]="isViewMode" (onChange)="onAdvancePurposeChange($event.value)">
+                        </p-dropdown>
+                        <small class="text-red-500 block mt-1 text-[10px]"
+                            *ngIf="tripAdvanceForm.get('advancePurposeId')?.invalid && tripAdvanceForm.get('advancePurposeId')?.touched">
+                            {{ t('errorMessages.required', 'Required') }}
+                        </small>
+                    </div>
+
+                    <div class="col-span-12 md:col-span-6">
+                        <label class="block mb-1.5 text-xs font-bold text-slate-700 uppercase tracking-wider">{{
+                            t('label.tripAdvanceAmount', 'Trip Advance Amount') }} <span
+                                class="text-red-500">*</span></label>
+                        <p-inputNumber formControlName="advanceAmount" mode="currency" currency="INR"
+                            [placeholder]="t('placeholder.enterAmount', 'Enter Amount')" styleClass="w-full"
+                            [readonly]="isViewMode"></p-inputNumber>
+                        <small class="text-red-500 block mt-1 text-[10px]"
+                            *ngIf="tripAdvanceForm.get('advanceAmount')?.hasError('required') && tripAdvanceForm.get('advanceAmount')?.touched">
+                            {{ t('errorMessages.required', 'Required') }}
+                        </small>
+                    </div>
+                </div>
+
                 <!-- Conditional HSD Fields -->
                 <div class="grid grid-cols-12 gap-4 bg-slate-50/50 p-3 rounded-lg border border-slate-200/60"
                     *ngIf="isHSDSelected">
@@ -86,7 +116,8 @@
                             optionLabel="nameCode" optionValue="id"
                             [placeholder]="t('placeholder.selectVendor', 'Select Vendor')"
                             [value]="tripAdvanceForm.get('vendorId')?.value" [selectedOptionData]="selectedVendorOption"
-                            (valueChange)="tripAdvanceForm.get('vendorId')?.setValue($event); tripAdvanceForm.get('vendorId')?.markAsTouched()">
+                            (valueChange)="tripAdvanceForm.get('vendorId')?.setValue($event); tripAdvanceForm.get('vendorId')?.markAsTouched()"
+                            (optionSelect)="onVendorSelect($event)">
                         </app-lazy-dropdown>
                         <small class="text-red-500 block mt-1 text-[10px]"
                             *ngIf="tripAdvanceForm.get('vendorId')?.invalid && tripAdvanceForm.get('vendorId')?.touched">
@@ -102,36 +133,6 @@
                         <small class="text-red-500 block mt-1 text-[10px]"
                             *ngIf="tripAdvanceForm.get('hsdLtr')?.invalid && tripAdvanceForm.get('hsdLtr')?.touched">
                             {{ t('errorMessages.requiredAndGreaterThanZero', 'Required and must be > 0') }}
-                        </small>
-                    </div>
-                </div>
-
-                <!-- Row 3: Purpose & Amount -->
-                <div class="grid grid-cols-12 gap-4">
-                    <div class="col-span-12 md:col-span-6">
-                        <label class="block mb-1.5 text-xs font-bold text-slate-700 uppercase tracking-wider">{{
-                            t('label.advancePurpose', 'Advance Purpose') }} <span class="text-red-500">*</span></label>
-                        <p-dropdown [options]="subAdvanceTypes" optionLabel="subAdvType" optionValue="id"
-                            formControlName="advancePurposeId"
-                            [placeholder]="t('placeholder.selectPurpose', 'Select Purpose')" styleClass="w-full"
-                            [readonly]="isViewMode">
-                        </p-dropdown>
-                        <small class="text-red-500 block mt-1 text-[10px]"
-                            *ngIf="tripAdvanceForm.get('advancePurposeId')?.invalid && tripAdvanceForm.get('advancePurposeId')?.touched">
-                            {{ t('errorMessages.required', 'Required') }}
-                        </small>
-                    </div>
-
-                    <div class="col-span-12 md:col-span-6">
-                        <label class="block mb-1.5 text-xs font-bold text-slate-700 uppercase tracking-wider">{{
-                            t('label.tripAdvanceAmount', 'Trip Advance Amount') }} <span
-                                class="text-red-500">*</span></label>
-                        <p-inputNumber formControlName="advanceAmount" mode="currency" currency="INR"
-                            [placeholder]="t('placeholder.enterAmount', 'Enter Amount')" styleClass="w-full"
-                            [readonly]="isViewMode"></p-inputNumber>
-                        <small class="text-red-500 block mt-1 text-[10px]"
-                            *ngIf="tripAdvanceForm.get('advanceAmount')?.hasError('required') && tripAdvanceForm.get('advanceAmount')?.touched">
-                            {{ t('errorMessages.required', 'Required') }}
                         </small>
                     </div>
                 </div>
@@ -161,7 +162,7 @@
                 <!-- File Upload Component -->
                 <div class="mt-2">
                     <app-file-upload [config]="fileUploadConfig" [isReadOnly]="isViewMode"
-                        [documentTypeOptionsConfig]="documentTypeOptionsConfig"
+                        [documentTypeOptionsConfig]="documentTypeOptionsConfig" docType="Trip Advance Request"
                         [existingFiles]="isEditMode ? displayDocumentArray : uploadedFiles"
                         (filesChange)="onFilesChange($event)" (filePreview)="onFilePreview($event)"
                         (fileDownload)="onFileDownload($event)" (fileDelete)="onFileDelete($event)">
@@ -309,23 +310,27 @@
                     <div class="grid grid-cols-12 gap-2.5">
                         <!-- 4) Budget -->
                         <div
-                            class="col-span-12 md:col-span-5 bg-gradient-to-br from-sky-50/65 to-sky-50/25 p-2.5 rounded-lg border border-sky-200/80 shadow-4xs flex flex-col gap-1.5 hover:shadow-2xs transition-all duration-200 hover:-translate-y-0.5">
+                            class="col-span-12 md:col-span-4 bg-gradient-to-br from-sky-50/65 to-sky-50/25 p-2.5 rounded-lg border border-sky-200/80 shadow-4xs flex flex-col gap-1.5 hover:shadow-2xs transition-all duration-200 hover:-translate-y-0.5">
                             <h5
                                 class="text-[9px] uppercase tracking-wider text-sky-700 font-bold border-b border-sky-200/60 pb-0.5 flex items-center gap-1">
                                 <i class="pi pi-wallet text-[9px]"></i> {{ t('group.budget', 'Assigned') }}
                             </h5>
-                            <div class="flex flex-col gap-1 text-[10px]">
+                            <div class="flex flex-col gap-1 text-[10px] justify-center h-full">
                                 <div class="flex justify-between items-center">
                                     <span class="text-slate-500">{{ t('label.advance', 'Adv') }}:</span>
                                     <span class="font-bold text-slate-800">{{ budgetDetails?.advance |
                                         currency:'INR':'symbol':'1.0-0' }}</span>
                                 </div>
-                                <div class="flex justify-between items-center">
-                                    <span class="text-slate-500">{{ t('label.fuelBudget', 'Fuel') }}:</span>
+                                <div class="flex justify-between items-center mt-0.5">
+                                    <span class="text-slate-500">{{ t('label.fuelLtr', 'Fuel Ltr') }}:</span>
+                                    <span class="font-bold text-slate-800">{{ budgetDetails?.fuelLtr }} Ltr</span>
+                                </div>
+                                <div class="flex justify-between items-center mt-0.5">
+                                    <span class="text-slate-500">{{ t('label.fuelAmt', 'Fuel Amt') }}:</span>
                                     <span class="font-bold text-slate-800">{{ budgetDetails?.fuel |
                                         currency:'INR':'symbol':'1.0-0' }}</span>
                                 </div>
-                                <div class="flex justify-between items-center">
+                                <div class="flex justify-between items-center mt-0.5">
                                     <span class="text-slate-500">{{ t('label.other', 'Other') }}:</span>
                                     <span class="font-bold text-slate-800">{{ 0 | currency:'INR':'symbol':'1.0-0'
                                         }}</span>
@@ -347,8 +352,17 @@
                                         currency:'INR':'symbol':'1.0-0' }}</span>
                                 </div>
                                 <div class="flex justify-between items-center mt-0.5">
-                                    <span class="text-slate-500">{{ t('label.fuel', 'Fuel') }}:</span>
+                                    <span class="text-slate-500">{{ t('label.fuelLtr', 'Fuel Ltr') }}:</span>
+                                    <span class="font-bold text-slate-800">{{ budgetDetails?.alreadyGivenFuelLtr }} Ltr</span>
+                                </div>
+                                <div class="flex justify-between items-center mt-0.5">
+                                    <span class="text-slate-500">{{ t('label.fuelAmt', 'Fuel Amt') }}:</span>
                                     <span class="font-bold text-slate-800">{{ budgetDetails?.alreadyGivenFuel |
+                                        currency:'INR':'symbol':'1.0-0' }}</span>
+                                </div>
+                                <div class="flex justify-between items-center mt-0.5">
+                                    <span class="text-slate-500">{{ t('label.other', 'Other') }}:</span>
+                                    <span class="font-bold text-slate-800">{{ budgetDetails?.alreadyGivenOther |
                                         currency:'INR':'symbol':'1.0-0' }}</span>
                                 </div>
                             </div>
@@ -356,16 +370,32 @@
 
                         <!-- 6) Unsettled -->
                         <div
-                            class="col-span-12 md:col-span-3 bg-gradient-to-br from-rose-50/65 to-rose-50/25 p-2.5 rounded-lg border border-rose-200/80 shadow-4xs flex flex-col justify-between gap-1 hover:shadow-2xs transition-all duration-200 hover:-translate-y-0.5">
+                            class="col-span-12 md:col-span-4 bg-gradient-to-br from-rose-50/65 to-rose-50/25 p-2.5 rounded-lg border border-rose-200/80 shadow-4xs flex flex-col gap-1.5 hover:shadow-2xs transition-all duration-200 hover:-translate-y-0.5">
                             <h5
                                 class="text-[9px] uppercase tracking-wider text-rose-700 font-bold border-b border-rose-200/60 pb-0.5 flex items-center gap-1">
                                 <i class="pi pi-exclamation-circle text-[9px]"></i> {{ t('group.unsettled', 'Unsettled')
                                 }}
                             </h5>
-                            <div class="text-center py-1.5 flex items-center justify-center h-full">
-                                <span class="text-rose-700 font-extrabold text-sm block">
-                                    {{ budgetDetails?.unsettledAmount | currency:'INR':'symbol':'1.0-0' }}
-                                </span>
+                            <div class="flex flex-col gap-1 text-[10px] justify-center h-full">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-slate-500">{{ t('label.advance', 'Adv') }}:</span>
+                                    <span class="font-bold text-slate-800">{{ budgetDetails?.unsettledAdvance |
+                                        currency:'INR':'symbol':'1.0-0' }}</span>
+                                </div>
+                                <div class="flex justify-between items-center mt-0.5">
+                                    <span class="text-slate-500">{{ t('label.fuelLtr', 'Fuel Ltr') }}:</span>
+                                    <span class="font-bold text-slate-800">{{ budgetDetails?.unsettledFuelLtr }} Ltr</span>
+                                </div>
+                                <div class="flex justify-between items-center mt-0.5">
+                                    <span class="text-slate-500">{{ t('label.fuelAmt', 'Fuel Amt') }}:</span>
+                                    <span class="font-bold text-slate-800">{{ budgetDetails?.unsettledFuel |
+                                        currency:'INR':'symbol':'1.0-0' }}</span>
+                                </div>
+                                <div class="flex justify-between items-center mt-0.5">
+                                    <span class="text-slate-500">{{ t('label.other', 'Other') }}:</span>
+                                    <span class="font-bold text-slate-800">{{ budgetDetails?.unsettledOther |
+                                        currency:'INR':'symbol':'1.0-0' }}</span>
+                                </div>
                             </div>
                         </div>
                     </div>
