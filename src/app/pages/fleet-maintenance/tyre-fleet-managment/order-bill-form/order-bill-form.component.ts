@@ -29,7 +29,6 @@ import {
   STORE_ENDPOINTS,
   TYRE_MASTER_ENDPOINTS,
 } from '@/apiEndPoint';
-import { environment } from 'src/environment/environment';
 
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
@@ -43,6 +42,12 @@ import { ConfirmationService } from 'primeng/api';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 
 export type OrderType = 'Scrap' | 'Claim' | 'Retread';
+
+const TYRE_STATUS: Record<OrderType, string> = {
+  Scrap: "Not Useable",
+  Claim: "Stock",
+  Retread: "Stock",
+};
 
 export interface OrderBillTyreLine {
   tyreId: string;
@@ -106,7 +111,6 @@ export class OrderBillFormComponent implements OnInit, OnDestroy {
 
   private destroy$ = new Subject<void>();
 
-  readonly apiBase = environment.baseUrls.api;
 
   // Form + mode flags
   orderBillForm!: FormGroup;
@@ -134,14 +138,14 @@ export class OrderBillFormComponent implements OnInit, OnDestroy {
   selectedTyreId: string | null = null;
 
   // Lazy dropdown endpoints
-  readonly vendorEndpoint = this.apiBase + VENDOR_ENDPOINTS.GET_ALL;
+  readonly vendorEndpoint = VENDOR_ENDPOINTS.GET_ALL;
   readonly vendorPayload = {
     sortBy: 'nameCode',
     sortOrder: 'asc',
     select: { id: true, nameCode: true },
   };
 
-  readonly locationEndpoint = this.apiBase + LOCATION_ENDPOINTS.GET_ALL;
+  readonly locationEndpoint = LOCATION_ENDPOINTS.GET_ALL;
   readonly locationPayload = {
     sortBy: 'nameCode',
     sortOrder: 'asc',
@@ -166,12 +170,12 @@ export class OrderBillFormComponent implements OnInit, OnDestroy {
   }
 
   get storeEndpoint() {
-    return this.apiBase + STORE_ENDPOINTS.GET_ALL;
+    return STORE_ENDPOINTS.GET_ALL;
   }
 
   // Tyre search endpoint (filtered by storeId)
   get tyreEndpoint() {
-    return this.apiBase + TYRE_MASTER_ENDPOINTS.GET_ALL;
+    return TYRE_MASTER_ENDPOINTS.GET_ALL;
   }
 
   get tyreSearchPayload() {
@@ -198,7 +202,7 @@ export class OrderBillFormComponent implements OnInit, OnDestroy {
       filters: storeId ? {
         currentStoreId: storeId,
         status: {
-          codeValue: "Not Useable"
+          codeValue: this.currentOrderType ? TYRE_STATUS[this.currentOrderType] : 'Not Useable',
         }
       } : {},
     };
@@ -298,7 +302,7 @@ export class OrderBillFormComponent implements OnInit, OnDestroy {
     this.orderBillForm = this.fb.group({
       vendorId: [null, Validators.required],
       locationId: [null, Validators.required],
-      storeId: [null, Validators.required],
+      storeId: [{ value: null, disabled: true }, Validators.required],
       orderType: [null, Validators.required],
       noOfTyres: [null, [Validators.required, Validators.min(1)]],
       balanceQty: [{ value: 0, disabled: true }],
@@ -315,14 +319,54 @@ export class OrderBillFormComponent implements OnInit, OnDestroy {
     this.orderBillForm.get('noOfTyres')?.valueChanges
       .pipe(takeUntil(this.destroy$))
       .subscribe(() => this.syncBalanceQty());
+
+    // Enable/disable storeId based on locationId
+    this.orderBillForm.get('locationId')?.valueChanges
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((locationId) => {
+        const storeIdCtrl = this.orderBillForm.get('storeId');
+        if (locationId) {
+          if (!this.viewOnly) {
+            storeIdCtrl?.enable();
+          }
+        } else {
+          storeIdCtrl?.disable();
+          storeIdCtrl?.setValue(null);
+        }
+      });
+
+    // Enable/disable addTyreForm's tyreId control based on storeId and orderType
+    const updateTyreDropdownState = () => {
+      const storeId = this.orderBillForm.get('storeId')?.value;
+      const orderType = this.orderBillForm.get('orderType')?.value;
+      const tyreIdCtrl = this.addTyreForm?.get('tyreId');
+      
+      if (storeId && orderType) {
+        tyreIdCtrl?.enable();
+      } else {
+        tyreIdCtrl?.disable();
+        tyreIdCtrl?.setValue(null);
+      }
+    };
+
+    this.orderBillForm.get('storeId')?.valueChanges
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(() => updateTyreDropdownState());
+
+    this.orderBillForm.get('orderType')?.valueChanges
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(() => updateTyreDropdownState());
   }
 
   initAddTyreForm(): void {
     this.addTyreForm = this.fb.group({
-      tyreId: [null, Validators.required],
+      tyreId: [{ value: null, disabled: true }, Validators.required],
       saleAmount: [null, [Validators.required, Validators.min(0)]],
       remarks: [''],
     });
+  }
+  get currentOrderType(): OrderType | null {
+    return this.orderBillForm?.get('orderType')?.value;
   }
 
   private syncBalanceQty(): void {
@@ -410,7 +454,13 @@ export class OrderBillFormComponent implements OnInit, OnDestroy {
   toggleAddTyreForm(): void {
     this.showAddTyreForm = !this.showAddTyreForm;
     if (this.showAddTyreForm) {
-      this.addTyreForm.reset({ tyreId: null, saleAmount: null, remarks: '' });
+      const storeId = this.orderBillForm.get('storeId')?.value;
+      const orderType = this.orderBillForm.get('orderType')?.value;
+      this.addTyreForm.reset({
+        tyreId: { value: null, disabled: !(storeId && orderType) },
+        saleAmount: null,
+        remarks: ''
+      });
       this.selectedTyreOption = null;
       this.selectedTyreId = null;
     }
@@ -452,7 +502,13 @@ export class OrderBillFormComponent implements OnInit, OnDestroy {
 
     this.syncBalanceQty();
     // Do not hide the form, just clear fields for the next tyre
-    this.addTyreForm.reset({ tyreId: null, saleAmount: null, remarks: '' });
+    const storeId = this.orderBillForm.get('storeId')?.value;
+    const orderType = this.orderBillForm.get('orderType')?.value;
+    this.addTyreForm.reset({
+      tyreId: { value: null, disabled: !(storeId && orderType) },
+      saleAmount: null,
+      remarks: ''
+    });
     this.selectedTyreOption = null;
     this.selectedTyreId = null;
     this.cdr.markForCheck();

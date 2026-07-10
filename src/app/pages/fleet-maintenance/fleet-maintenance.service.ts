@@ -71,4 +71,8 @@ export class FleetMaintenanceService {
   receiptTyre(payload: any): Observable<any> {
     return this.apiClient.post<any>(TYRE_MASTER_ENDPOINTS.RECEIPT, payload);
   }
+
+  detailTyre(id: string, payload?: any): Observable<any> {
+    return this.apiClient.post(`${TYRE_MASTER_ENDPOINTS.GET_DETAIL}/${id}`, payload);
+  }
 }

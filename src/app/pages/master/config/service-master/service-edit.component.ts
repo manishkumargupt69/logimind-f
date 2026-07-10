@@ -14,6 +14,7 @@ import { environment } from 'src/environment/environment';
 import { CommonFunctionService } from 'src/app/shared/services/common-function.service';
 import { CheckboxModule } from 'primeng/checkbox';
 import { LazyDropdownComponent } from 'src/app/shared/lazy-dropdown/lazy-dropdown.component';
+import { ITEM_ENDPOINTS, QUICK_CODE_ENDPOINTS } from '@/apiEndPoint';
 @Component({
     selector: 'app-service-edit',
     templateUrl: './service-edit.component.html',
@@ -34,7 +35,7 @@ export class ServiceEditComponent implements OnInit {
     addEditType: 'Save' | 'Update' = 'Save';
     url = environment.baseUrls.api + this.endpoints.addService;
 
-    serviceEndpoint = environment.baseUrls.api + 'item/search-item';
+    serviceEndpoint = ITEM_ENDPOINTS.GET_ALL;
     servicePayload = { filters: { goodsService: { codeValue: 'Services' }, itemType: { codeValue: 'Service' } }, sortBy: 'nameCode', sortOrder: 'asc' };
     private utilityService = new UtilityService();
     editForm!: FormGroup;
@@ -42,7 +43,7 @@ export class ServiceEditComponent implements OnInit {
     codeValue = '';
     loading = false;
     updateSuccess = false;
-    cnTypeEndpoint = environment.baseUrls.api + 'quick/search-generalCode';
+    cnTypeEndpoint = QUICK_CODE_ENDPOINTS.GET_ALL;
     cnTypePayload = { filters: { codeType: 'CNType' }, sortBy: 'codeValue', sortOrder: 'asc' };
 
     selectedServiceOption: any = null;

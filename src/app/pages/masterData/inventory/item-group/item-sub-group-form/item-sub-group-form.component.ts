@@ -7,7 +7,6 @@ import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { DialogModule } from 'primeng/dialog';
 import { TooltipModule } from 'primeng/tooltip';
-import { environment } from 'src/environment/environment';
 import { UtilityService } from 'src/app/layout/service/utility.service';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { TranslationService } from '@/core/i18n/translation.service';
@@ -53,8 +52,8 @@ export class ItemSubGroupFormComponent implements OnInit {
   deleteTarget: any = null;
   editingSubGroup: any = null;
 
-  itemGroupEndpoint = environment.baseUrls.api + ITEM_GROUP_ENDPOINTS.GET_ALL;
-  ledgerEndpoint = environment.baseUrls.api + ACCOUNT_MASTER_ENDPOINTS.GET_ALL;
+  itemGroupEndpoint = ITEM_GROUP_ENDPOINTS.GET_ALL;
+  ledgerEndpoint = ACCOUNT_MASTER_ENDPOINTS.GET_ALL;
 
   get itemGroupPayload(): any {
     return {
