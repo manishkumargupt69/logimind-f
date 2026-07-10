@@ -29,7 +29,6 @@ import {
   STORE_ENDPOINTS,
   TYRE_MASTER_ENDPOINTS,
 } from '@/apiEndPoint';
-import { environment } from 'src/environment/environment';
 
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
@@ -106,7 +105,6 @@ export class OrderBillFormComponent implements OnInit, OnDestroy {
 
   private destroy$ = new Subject<void>();
 
-  readonly apiBase = environment.baseUrls.api;
 
   // Form + mode flags
   orderBillForm!: FormGroup;
@@ -134,14 +132,14 @@ export class OrderBillFormComponent implements OnInit, OnDestroy {
   selectedTyreId: string | null = null;
 
   // Lazy dropdown endpoints
-  readonly vendorEndpoint = this.apiBase + VENDOR_ENDPOINTS.GET_ALL;
+  readonly vendorEndpoint = VENDOR_ENDPOINTS.GET_ALL;
   readonly vendorPayload = {
     sortBy: 'nameCode',
     sortOrder: 'asc',
     select: { id: true, nameCode: true },
   };
 
-  readonly locationEndpoint = this.apiBase + LOCATION_ENDPOINTS.GET_ALL;
+  readonly locationEndpoint = LOCATION_ENDPOINTS.GET_ALL;
   readonly locationPayload = {
     sortBy: 'nameCode',
     sortOrder: 'asc',
@@ -166,12 +164,12 @@ export class OrderBillFormComponent implements OnInit, OnDestroy {
   }
 
   get storeEndpoint() {
-    return this.apiBase + STORE_ENDPOINTS.GET_ALL;
+    return STORE_ENDPOINTS.GET_ALL;
   }
 
   // Tyre search endpoint (filtered by storeId)
   get tyreEndpoint() {
-    return this.apiBase + TYRE_MASTER_ENDPOINTS.GET_ALL;
+    return TYRE_MASTER_ENDPOINTS.GET_ALL;
   }
 
   get tyreSearchPayload() {

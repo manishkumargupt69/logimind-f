@@ -247,7 +247,22 @@ export class OrmFormComponent implements OnInit, OnChanges {
 
   workGroupPayload: any = {};
 
-  readonly nearestCityPayload = { sortBy: 'name', sortOrder: 'asc' };
+  readonly nearestCityPayload = {
+    sortBy: 'name',
+    sortOrder: 'asc',
+
+    include: {
+      clientWiseCity: {
+        include: {
+          hub: {
+            select: {
+              nameCode: true
+            }
+          }
+        }
+      }
+    }
+  };
 
   readonly itemGroupPayload = { sortBy: 'nameCode', sortOrder: 'asc' };
 
@@ -921,28 +936,9 @@ export class OrmFormComponent implements OnInit, OnChanges {
       this.cdr.markForCheck();
       return;
     }
-    const cityId = option.id;
-    this.apiClient.post<any>(LOCATION_ENDPOINTS.GET_ALL, {
-      page: 1,
-      limit: 1,
-      filters: { cityId }
-    }).subscribe({
-      next: (res: any) => {
-        const branches = res?.data?.data || res?.data || [];
-        if (branches.length > 0) {
-          const firstBranch = branches[0];
-          const val = firstBranch?.branchName || firstBranch?.nameCode || firstBranch?.name || '';
-          this.form.patchValue({ nearestBranch: val });
-        } else {
-          this.form.patchValue({ nearestBranch: '' });
-        }
-        this.cdr.markForCheck();
-      },
-      error: () => {
-        this.form.patchValue({ nearestBranch: '' });
-        this.cdr.markForCheck();
-      }
-    });
+    const branchName = option.clientWiseCity?.[0]?.hub?.nameCode || '';
+    this.form.patchValue({ nearestBranch: branchName });
+    this.cdr.markForCheck();
   }
 
   // ─── WorkGroup → WorkItem dependency ─────────────────────────────────────
