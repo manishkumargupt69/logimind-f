@@ -312,7 +312,8 @@ export class HtmlTooltipComponent {
     [gridOptions]="gridOptions"
     [columnDefs]="nestedColumnDefs"
     [defaultColDef]="{ resizable: true, sortable: false, filter: true, headerClass: 'ag-center-header',}"
-    class="ag-theme-quartz"
+    [ngClass]="theme.className"
+    [ngStyle]="theme.style"
     ></ag-grid-angular>
     </p-dialog>
     <p-dialog header="Preview" [(visible)]="showHtmlDialog" [modal]="true" [style]="{width: '800px', maxHeight: '80vh'}" [maximizable]="true" [resizable]="true">
