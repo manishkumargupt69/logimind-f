@@ -240,7 +240,7 @@
           </label>
           <app-lazy-dropdown
             id="addTyreId"
-            [disabled]="!orderBillForm.get('storeId')?.value"
+            [disabled]="!orderBillForm.get('storeId')?.value || !orderBillForm.get('orderType')?.value"
             [endpoint]="tyreEndpoint"
             [payload]="tyreSearchPayload"
             [optionLabel]="'displayLabel'"
@@ -318,7 +318,7 @@
             [class.text-red-600]="selectedTyreOption?.status?.codeValue === 'Scrapped'"
             [class.text-green-700]="selectedTyreOption?.status?.codeValue === 'Active'"
             [class.text-gray-700]="selectedTyreOption?.status?.codeValue !== 'Scrapped' && selectedTyreOption?.status?.codeValue !== 'Active'"
-          >{{ selectedTyreOption?.status?.codeValue ?? '—' }}</span>
+            >{{ selectedTyreOption?.status?.codeValue ?? '—' }}</span>
         </div>
         <div class="flex flex-col gap-0.5">
           <span class="text-xs text-gray-500 font-medium">{{ t('label.currentCost', 'Current Cost') }}</span>
@@ -354,16 +354,16 @@
       [data]="tyresTableData"
       [columns]="tyreTableColumns"
       [cellTemplates]="{
-        tyreId: tyreTemplate,
-        _make: tyreMakeTemplate,
-        _model: tyreModelTemplate,
-        _size: tyreSizeTemplate,
-        _status: tyreStatusTemplate,
-        _currentCost: tyreCurrentCostTemplate,
-        _purchaseCost: tyrePurchaseCostTemplate,
-        _totalKms: tyreTotalKmsTemplate,
-        saleAmount: saleAmountTemplate,
-        remarks: remarksTemplate
+      tyreId: tyreTemplate,
+      _make: tyreMakeTemplate,
+      _model: tyreModelTemplate,
+      _size: tyreSizeTemplate,
+      _status: tyreStatusTemplate,
+      _currentCost: tyreCurrentCostTemplate,
+      _purchaseCost: tyrePurchaseCostTemplate,
+      _totalKms: tyreTotalKmsTemplate,
+      saleAmount: saleAmountTemplate,
+      remarks: remarksTemplate
       }"
       [actionTemplate]="actionTemplate"
       [emptyMessage]="t('messages.noTyresAdded', 'No tyres added yet. Click \'Add Tyre\' to get started.')"
@@ -385,7 +385,7 @@
         [class.status-scrapped]="getTyreInfo(row, '_status') === 'Scrapped'"
         [class.status-active]="getTyreInfo(row, '_status') === 'Active'"
         [class.status-other]="getTyreInfo(row, '_status') !== 'Scrapped' && getTyreInfo(row, '_status') !== 'Active'"
-      >{{ getTyreInfo(row, '_status') }}</span>
+        >{{ getTyreInfo(row, '_status') }}</span>
     </ng-template>
     <ng-template #tyreCurrentCostTemplate let-row>{{ getTyreInfo(row, '_currentCost') }}</ng-template>
     <ng-template #tyrePurchaseCostTemplate let-row>{{ getTyreInfo(row, '_purchaseCost') }}</ng-template>
@@ -468,6 +468,6 @@
       [pTooltip]="!canSubmit ? t('tooltips.submitDisabled', 'Add all required tyres before submitting') : ''"
       tooltipPosition="top"
     ></button>
-</div>
+  </div>
 
-<p-confirmDialog></p-confirmDialog>
+  <p-confirmDialog></p-confirmDialog>

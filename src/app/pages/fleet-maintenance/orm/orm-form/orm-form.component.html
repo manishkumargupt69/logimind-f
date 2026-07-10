@@ -29,6 +29,7 @@
             [payload]="tripSheetPayload"
             optionLabel="vehicleNumber"
             optionValue="id"
+            labelField="vehicle.vehicleNumber"
             [placeholder]="t('placeholder.selectVehicle', 'Select Vehicle')"
             [responseTransform]="tripSheetTransform"
             [disabled]="isViewMode"
@@ -54,6 +55,7 @@
             [payload]="supervisorPayload"
             optionLabel="nameCode"
             optionValue="id"
+            labelField="nameCode"
             [placeholder]="t('placeholder.selectMaintenanceSupervisor', 'Select Maintenance Supervisor')"
             [disabled]="isViewMode"
             [value]="form.get('maintenanceSupervisorId')?.value"
@@ -95,6 +97,20 @@
           />
         </div>
 
+        <!-- Trip Status (read-only auto-fill) -->
+        <div class="col-span-12 md:col-span-3">
+          <label class="form-field-label">
+            {{ t('label.tripStatus', 'Trip Status') }}
+          </label>
+          <input
+            pInputText
+            formControlName="tripStatus"
+            class="full-width"
+            [placeholder]="t('placeholder.autofilledFromTripSheet', 'Auto-filled from Trip Sheet')"
+            readonly
+          />
+        </div>
+
         <!-- Driver Name (read-only auto-fill) -->
         <div class="col-span-12 md:col-span-3">
           <label class="form-field-label">
@@ -103,6 +119,20 @@
           <input
             pInputText
             formControlName="driverName"
+            class="full-width"
+            [placeholder]="t('placeholder.autofilledFromTripSheet', 'Auto-filled from Trip Sheet')"
+            readonly
+          />
+        </div>
+
+        <!-- Driver Mobile (read-only auto-fill) -->
+        <div class="col-span-12 md:col-span-3">
+          <label class="form-field-label">
+            {{ t('label.driverMobile', 'Driver Mobile') }}
+          </label>
+          <input
+            pInputText
+            formControlName="driverMobile"
             class="full-width"
             [placeholder]="t('placeholder.autofilledFromTripSheet', 'Auto-filled from Trip Sheet')"
             readonly
@@ -194,6 +224,7 @@
             [payload]="ormTypePayload"
             optionLabel="codeValue"
             optionValue="id"
+            labelField="codeValue"
             [placeholder]="t('placeholder.selectORMType', 'Select ORM Type')"
             [disabled]="isViewMode"
             [value]="form.get('ormTypeId')?.value"
@@ -206,93 +237,7 @@
           </small>
         </div>
 
-        <!-- Work Group -->
-        <div class="col-span-12 md:col-span-3">
-          <label class="form-field-label">
-            {{ t('label.workGroup', 'Work Group') }}
-            <span class="required-star">*</span>
-          </label>
-          <app-lazy-dropdown
-            [endpoint]="ENDPOINTS.workGroup"
-            [payload]="workGroupPayload"
-            optionLabel="codeValue"
-            optionValue="id"
-            [placeholder]="t('placeholder.selectWorkGroup', 'Select Work Group')"
-            [responseTransform]="workGroupTransform"
-            [disabled]="isViewMode"
-            [value]="form.get('workGroupId')?.value"
-            [selectedOptionData]="workGroupSelectedData"
-            (optionSelect)="onWorkGroupSelect($event)"
-            (valueChange)="form.get('workGroupId')?.setValue($event)"
-            class="full-width"
-          ></app-lazy-dropdown>
-          <small class="field-error" *ngIf="isFieldInvalid('workGroupId')">
-            {{ t('errorMessages.workGroupRequired', 'Work Group is required') }}
-          </small>
-        </div>
-
-        <!-- Work Item (dependent on Work Group) -->
-        <div class="col-span-12 md:col-span-3">
-          <label class="form-field-label">
-            {{ t('label.workItem', 'Work Item') }}
-          </label>
-          <app-lazy-dropdown
-            [endpoint]="ENDPOINTS.workItem"
-            [payload]="workItemPayload"
-            optionLabel="nameCode"
-            optionValue="id"
-            [placeholder]="t('placeholder.selectWorkItem', 'Select Work Item')"
-            [disabled]="isViewMode || !form.get('workGroupId')?.value"
-            [value]="form.get('workItemId')?.value"
-            [selectedOptionData]="workItemSelectedData"
-            (valueChange)="form.get('workItemId')?.setValue($event)"
-            class="full-width"
-          ></app-lazy-dropdown>
-        </div>
-
-        <!-- Nearest City -->
-        <div class="col-span-12 md:col-span-3">
-          <label class="form-field-label">
-            {{ t('label.nearestCity', 'Nearest City') }}
-          </label>
-          <app-lazy-dropdown
-            [endpoint]="ENDPOINTS.nearestCity"
-            [payload]="nearestCityPayload"
-            optionLabel="name"
-            optionValue="id"
-            [placeholder]="t('placeholder.selectNearestCity', 'Select Nearest City')"
-            [disabled]="isViewMode"
-            [value]="form.get('nearestCityId')?.value"
-            [selectedOptionData]="nearestCitySelectedData"
-            (valueChange)="form.get('nearestCityId')?.setValue($event)"
-            class="full-width"
-          ></app-lazy-dropdown>
-        </div>
-
-        <!-- ORM Nature -->
-        <div class="col-span-12 md:col-span-3">
-          <label class="form-field-label">
-            {{ t('label.ORMNature', 'ORM Nature') }}
-            <span class="required-star">*</span>
-          </label>
-          <app-lazy-dropdown
-            [endpoint]="ENDPOINTS.ormNature"
-            [payload]="ormNaturePayload"
-            optionLabel="codeValue"
-            optionValue="id"
-            [placeholder]="t('placeholder.selectORMNature', 'Select ORM Nature')"
-            [disabled]="isViewMode"
-            [value]="form.get('ormNatureId')?.value"
-            [selectedOptionData]="ormNatureSelectedData"
-            (valueChange)="form.get('ormNatureId')?.setValue($event)"
-            class="full-width"
-          ></app-lazy-dropdown>
-          <small class="field-error" *ngIf="isFieldInvalid('ormNatureId')">
-            {{ t('errorMessages.ormNatureRequired', 'ORM Nature is required') }}
-          </small>
-        </div>
-
-        <!-- ORM Place -->
+        <!-- ORM Location -->
         <div class="col-span-12 md:col-span-3">
           <label class="form-field-label">
             {{ t('label.ormPlace', 'ORM Location') }}
@@ -330,6 +275,111 @@
           </small>
         </div>
 
+        <!-- Nearest City -->
+        <div class="col-span-12 md:col-span-3">
+          <label class="form-field-label">
+            {{ t('label.nearestCity', 'Nearest City') }}
+          </label>
+          <app-lazy-dropdown
+            [endpoint]="ENDPOINTS.nearestCity"
+            [payload]="nearestCityPayload"
+            optionLabel="name"
+            optionValue="id"
+            labelField="name"
+            [placeholder]="t('placeholder.selectNearestCity', 'Select Nearest City')"
+            [disabled]="isViewMode"
+            [value]="form.get('nearestCityId')?.value"
+            [selectedOptionData]="nearestCitySelectedData"
+            (optionSelect)="onNearestCitySelect($event)"
+            (valueChange)="form.get('nearestCityId')?.setValue($event)"
+            class="full-width"
+          ></app-lazy-dropdown>
+        </div>
+
+        <!-- Nearest Branch (display only) -->
+        <div class="col-span-12 md:col-span-3">
+          <label class="form-field-label">
+            {{ t('label.nearestBranch', 'Nearest Branch') }}
+          </label>
+          <input
+            pInputText
+            formControlName="nearestBranch"
+            class="full-width"
+            [placeholder]="t('placeholder.autofilledFromNearestCity', 'Auto-filled from Nearest City')"
+            readonly
+          />
+        </div>
+
+        <!-- Work Group -->
+        <div class="col-span-12 md:col-span-3">
+          <label class="form-field-label">
+            {{ t('label.workGroup', 'Work Group') }}
+            <span class="required-star">*</span>
+          </label>
+          <app-lazy-dropdown
+            [endpoint]="ENDPOINTS.workGroup"
+            [payload]="workGroupPayload"
+            optionLabel="codeValue"
+            optionValue="id"
+            labelField="itemWorkSubGroup.codeValue"
+            [placeholder]="t('placeholder.selectWorkGroup', 'Select Work Group')"
+            [responseTransform]="workGroupTransform"
+            [disabled]="isViewMode"
+            [value]="form.get('workGroupId')?.value"
+            [selectedOptionData]="workGroupSelectedData"
+            (optionSelect)="onWorkGroupSelect($event)"
+            (valueChange)="form.get('workGroupId')?.setValue($event)"
+            class="full-width"
+          ></app-lazy-dropdown>
+          <small class="field-error" *ngIf="isFieldInvalid('workGroupId')">
+            {{ t('errorMessages.workGroupRequired', 'Work Group is required') }}
+          </small>
+        </div>
+
+        <!-- Work Item (dependent on Work Group) -->
+        <div class="col-span-12 md:col-span-3">
+          <label class="form-field-label">
+            {{ t('label.workItem', 'Work Item') }}
+          </label>
+          <app-lazy-dropdown
+            [endpoint]="ENDPOINTS.workItem"
+            [payload]="workItemPayload"
+            optionLabel="nameCode"
+            optionValue="id"
+            labelField="nameCode"
+            [placeholder]="t('placeholder.selectWorkItem', 'Select Work Item')"
+            [disabled]="isViewMode || !form.get('workGroupId')?.value"
+            [value]="form.get('workItemId')?.value"
+            [selectedOptionData]="workItemSelectedData"
+            (valueChange)="form.get('workItemId')?.setValue($event)"
+            class="full-width"
+          ></app-lazy-dropdown>
+        </div>
+
+        <!-- ORM Nature -->
+        <div class="col-span-12 md:col-span-3">
+          <label class="form-field-label">
+            {{ t('label.ORMNature', 'ORM Nature') }}
+            <span class="required-star">*</span>
+          </label>
+          <app-lazy-dropdown
+            [endpoint]="ENDPOINTS.ormNature"
+            [payload]="ormNaturePayload"
+            optionLabel="codeValue"
+            optionValue="id"
+            labelField="codeValue"
+            [placeholder]="t('placeholder.selectORMNature', 'Select ORM Nature')"
+            [disabled]="isViewMode"
+            [value]="form.get('ormNatureId')?.value"
+            [selectedOptionData]="ormNatureSelectedData"
+            (valueChange)="form.get('ormNatureId')?.setValue($event)"
+            class="full-width"
+          ></app-lazy-dropdown>
+          <small class="field-error" *ngIf="isFieldInvalid('ormNatureId')">
+            {{ t('errorMessages.ormNatureRequired', 'ORM Nature is required') }}
+          </small>
+        </div>
+
         <!-- Requested Amount -->
         <div class="col-span-12 md:col-span-3">
           <label class="form-field-label">
@@ -351,7 +401,7 @@
         </div>
 
         <!-- Driver Comments -->
-        <div class="col-span-12 md:col-span-4">
+        <div class="col-span-12 md:col-span-3">
           <label class="form-field-label">
             {{ t('label.driverComments', 'Driver Comments') }}
           </label>
@@ -364,7 +414,7 @@
         </div>
 
         <!-- Fleet Supervisor Remarks -->
-        <div class="col-span-12 md:col-span-4">
+        <div class="col-span-12 md:col-span-3">
           <label class="form-field-label">
             {{ t('label.fleetSupervisorRemarks', 'Fleet Supervisor Remarks') }}
           </label>
@@ -377,7 +427,7 @@
         </div>
 
         <!-- Maintenance Supervisor Remarks -->
-        <div class="col-span-12 md:col-span-4">
+        <div class="col-span-12 md:col-span-3">
           <label class="form-field-label">
             {{ t('label.maintenanceSupervisorRemarks', 'Maintenance Supervisor Remarks') }}
           </label>
@@ -480,6 +530,7 @@
                   [payload]="partRowPayloads[i].itemSubGroupPayload"
                   optionLabel="nameCode"
                   optionValue="id"
+                  labelField="nameCode"
                   [placeholder]="t('placeholder.selectItemSubGroup', 'Select Item Sub Group')"
                   [disabled]="isViewMode || !getPartControl(i, 'itemGroupId')?.value"
                   [value]="getPartControl(i, 'itemSubGroupId')?.value"
@@ -497,6 +548,7 @@
                   [payload]="partRowPayloads[i].itemPayload"
                   optionLabel="nameCode"
                   optionValue="id"
+                  labelField="nameCode"
                   [placeholder]="t('placeholder.selectItem', 'Select Item')"
                   [disabled]="isViewMode || !getPartControl(i, 'itemSubGroupId')?.value"
                   [value]="getPartControl(i, 'itemId')?.value"
