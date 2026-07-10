@@ -4,7 +4,6 @@ import { FormsModule } from '@angular/forms';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { TYRE_MASTER_ENDPOINTS } from '@/apiEndPoint';
-import { environment } from 'src/environment/environment';
 import { FleetMaintenanceService } from '../fleet-maintenance.service';
 
 @Component({
