@@ -49,6 +49,11 @@ export const FLEET_MAINTENANCE_ROUTES: Routes = [
                 pathMatch: 'full',
                 data: { breadcrumb: 'Order Bill Form' },
                 loadComponent: () => import('./tyre-fleet-managment/order-bill-form/order-bill-form.component').then(m => m.OrderBillFormComponent)
+            },
+            {
+                path: 'tyre-jobsheet',
+                data: { breadcrumb: 'Tyre Job Sheet' },
+                loadComponent: () => import('./tyre-jobsheet/tyre-jobsheet.component').then(m => m.TyreJobsheetComponent)
             }
         ]
     }
