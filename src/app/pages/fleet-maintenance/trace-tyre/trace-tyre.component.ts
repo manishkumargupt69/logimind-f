@@ -19,7 +19,7 @@ export class TraceTyreComponent {
   private readonly translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
 
-  readonly tyreEndpoint = environment.baseUrls.api + TYRE_MASTER_ENDPOINTS.GET_ALL;
+  readonly tyreEndpoint = TYRE_MASTER_ENDPOINTS.GET_ALL;
   readonly tyrePayload = {
     sortBy: 'tyreNumber',
     sortOrder: 'asc',
