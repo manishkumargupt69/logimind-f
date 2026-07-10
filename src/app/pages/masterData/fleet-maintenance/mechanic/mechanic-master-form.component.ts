@@ -3,15 +3,14 @@ import { FormBuilder, FormGroup, FormArray, Validators, ReactiveFormsModule, For
 import { ActivatedRoute, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { Subject, takeUntil } from 'rxjs';
-import { HttpClient } from '@angular/common/http';
+import { ApiClientService } from '@/core/api/api-client.service';
 
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { FleetMaintenanceService } from '../fleet-maintenance.service';
 import { UtilityService } from '@/layout/service/utility.service';
 import { NavigationDataService } from '@/shared/services/navigation-data.service';
 import { TranslationService } from '@/core/i18n/translation.service';
-import { PROCESS_LEVEL_ENDPOINTS } from '@/apiEndPoint';
-import { environment } from 'src/environment/environment';
+import { PROCESS_LEVEL_ENDPOINTS, MASTER_MECHANIC } from '@/apiEndPoint';
 
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
@@ -41,7 +40,7 @@ export class MechanicMasterFormComponent implements OnInit, OnDestroy {
   private fb = inject(FormBuilder);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
-  private http = inject(HttpClient);
+  private apiClient = inject(ApiClientService);
   private utilityService = inject(UtilityService);
   private fleetMaintenanceService = inject(FleetMaintenanceService);
   private navigationDataService = inject(NavigationDataService);
@@ -59,7 +58,6 @@ export class MechanicMasterFormComponent implements OnInit, OnDestroy {
 
   employeeRoleName = '';
   mechanicTypeCode: string = '';
-  apiBase = environment.baseUrls.api;
 
   // Selected Options to minimize API calls
   selectedMechanicTypeOption: any;
@@ -142,7 +140,7 @@ export class MechanicMasterFormComponent implements OnInit, OnDestroy {
   }
 
   fetchEmployeeRoleName() {
-    this.http.post<any>(`${environment.baseUrls.api}processLevel/search-processLevel`, {
+    this.apiClient.post<any>(PROCESS_LEVEL_ENDPOINTS.GET_ALL, {
       page: 1, limit: 1, sortBy: "createdAt", sortOrder: "desc",
       filters: { parameterName: "Mechanic-Role" }
     }).subscribe(res => {
@@ -181,7 +179,7 @@ export class MechanicMasterFormComponent implements OnInit, OnDestroy {
         employee: { select: { id: true, nameCode: true } }
       }
     };
-    this.http.post<any>(`${environment.baseUrls.api}mechanicMaster/details-mechanicMaster/${id}`, payload)
+    this.apiClient.post<any>(`${MASTER_MECHANIC.GET_DETAIL}/${id}`, payload)
       .pipe(takeUntil(this.destroy$)).subscribe(res => {
         const data = res?.data?.data || res?.data || res;
         if (data) {
@@ -212,7 +210,11 @@ export class MechanicMasterFormComponent implements OnInit, OnDestroy {
     }
     if (data.workGroup) {
       const label = data.workGroup.itemWorkGroup?.codeValue || data.workGroup.description || '';
-      this.selectedWorkGroupOption = { id: data.workGroup.id, displayLabel: label };
+      this.selectedWorkGroupOption = {
+        id: data.workGroup.id,
+        displayLabel: label,
+        itemWorkGroup: data.workGroup.itemWorkGroup
+      };
     }
 
     this.mechanicForm.patchValue({
@@ -283,7 +285,7 @@ export class MechanicMasterFormComponent implements OnInit, OnDestroy {
     return {
       sortBy: 'nameCode', sortOrder: 'asc',
       select: { nameCode: true, id: true, email: true, mobile: true },
-      filters: { 
+      filters: {
         vendorId: this.mechanicForm.get('vendorId')?.value,
         user: { some: { userCompany: { some: { userRole: { some: { role: { roleName: this.employeeRoleName } } } } } } }
       }
@@ -291,10 +293,17 @@ export class MechanicMasterFormComponent implements OnInit, OnDestroy {
   }
 
   getWorkSubGroupPayload() {
+    const codeValue = this.selectedWorkGroupOption?.itemWorkGroup?.codeValue;
     return {
       page: 0, limit: 100,
       select: { id: true, itemWorkSubGroup: { select: { id: true, codeValue: true } } },
-      filters: { itemWorkGroupMasterId: this.mechanicForm.get('workGroupId')?.value }
+      filters: codeValue ? {
+        itemWorkGroupMaster: {
+          itemWorkGroup: {
+            codeValue: codeValue
+          }
+        }
+      } : {}
     };
   }
 
@@ -359,7 +368,8 @@ export class MechanicMasterFormComponent implements OnInit, OnDestroy {
     }
   }
 
-  onWorkGroupChange() {
+  onWorkGroupSelect(option: any) {
+    this.selectedWorkGroupOption = option;
     this.skillMatrix.clear();
   }
 
@@ -371,7 +381,7 @@ export class MechanicMasterFormComponent implements OnInit, OnDestroy {
     }
 
     const formValue = this.mechanicForm.getRawValue();
-    
+
     const payload: any = {
       ...formValue,
       skillMatrix: formValue.skillMatrix.map((skill: any) => ({
