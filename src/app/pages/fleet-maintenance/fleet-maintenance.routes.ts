@@ -38,7 +38,19 @@ export const FLEET_MAINTENANCE_ROUTES: Routes = [
             {
                 path: 'trace-tyre',
                 loadComponent: () => import('./trace-tyre/trace-tyre.component').then(m => m.TraceTyreComponent)
+            },
+            {
+                path: 'tyre-fleet-managment',
+                data: { breadcrumb: 'Tyre Fleet Management' },
+                loadComponent: () => import('./tyre-fleet-managment/tyre-fleet-managment.component').then(m => m.TyreFleetManagmentComponent)
+            },
+            {
+                path: 'tyre-fleet-managment/order-bill-form',
+                pathMatch: 'full',
+                data: { breadcrumb: 'Order Bill Form' },
+                loadComponent: () => import('./tyre-fleet-managment/order-bill-form/order-bill-form.component').then(m => m.OrderBillFormComponent)
             }
         ]
     }
 ];
+

@@ -27,7 +27,7 @@ export class BulkFileUploadComponent {
   uploadedFiles: UploadedFile[] = [];
   isUploading: boolean = false;
   isDownloading: boolean = false;
-  componentEndpoint = environment.baseUrls.api + COMPONENT_ENDPOINTS.GET_ALL;
+  componentEndpoint = COMPONENT_ENDPOINTS.GET_ALL;
 
   fileUploadConfig: FileUploadConfig = {
     maxFileSize: 10,
