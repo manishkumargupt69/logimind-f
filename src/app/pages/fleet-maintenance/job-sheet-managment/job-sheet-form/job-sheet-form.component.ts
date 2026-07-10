@@ -815,9 +815,11 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     });
   }
 
-  onMaterialItemChange(): void {
+  onMaterialItemChange(selectedOpt?: any): void {
     const itemId = this.store.materialForm.get('itemCode')?.value;
-    const selectedOpt = this.materialItemOptions.find(o => o.value === itemId);
+    if (!selectedOpt || selectedOpt.value !== itemId) {
+      selectedOpt = this.materialItemOptions.find(o => o.value === itemId);
+    }
 
     if (!selectedOpt) {
       this.store.materialForm.patchValue({ make: '', model: '', availableQty: 0, issuedQty: 0, pendingQty: 0, uomId: null, uomName: '' });
@@ -825,7 +827,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       return;
     }
 
-    const item = selectedOpt.data || (selectedOpt as any).fullData;
+    const item = selectedOpt.data || selectedOpt.fullData || selectedOpt;
     const storeId = this.jobSheetForm.get('basic_info.storeId')?.value;
     const locationId = this.jobSheetForm.get('basic_info.locationId')?.value;
 
@@ -850,10 +852,20 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
     const itemSubGroupId = this.store.materialForm.get('itemSubGroupId')?.value;
 
+    let makeVal = '';
+    if (item.make) {
+      makeVal = typeof item.make === 'object' ? (item.make.nameCode || '') : String(item.make);
+    }
+
+    let modelVal = '';
+    if (item.model) {
+      modelVal = typeof item.model === 'object' ? (item.model.modelName || item.model.nameCode || '') : String(item.model);
+    }
+
     this.store.materialForm.patchValue({
       itemName: item.itemName || item.nameCode || '',
-      make: item.make || '',
-      model: item.model || '',
+      make: makeVal,
+      model: modelVal,
       uomId: resolvedUom,
       uomName: resolvedUomName
     });
@@ -933,8 +945,14 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     const itemNameVal = item?.itemName || item?.item?.nameCode || item?.item?.itemName || '';
     const itemGroupNameVal = item?.itemGroupName || item?.itemGroup?.nameCode || item?.itemGroup?.itemGroupName || '';
     const itemSubGroupNameVal = item?.itemSubGroupName || item?.itemSubGroup?.nameCode || item?.itemSubGroup?.itemSubGroupName || '';
-    const makeVal = item?.make || item?.item?.make || '';
-    const modelVal = item?.model || item?.item?.model || '';
+    let makeVal = item?.make || item?.item?.make || '';
+    if (makeVal && typeof makeVal === 'object') {
+      makeVal = makeVal.nameCode || '';
+    }
+    let modelVal = item?.model || item?.item?.model || '';
+    if (modelVal && typeof modelVal === 'object') {
+      modelVal = modelVal.modelName || modelVal.nameCode || '';
+    }
     const statusVal = item?.status || item?.approvalStatus || 'DRAFT';
 
     const group = this.fb.group({
@@ -2579,6 +2597,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         "requiredQty": material.requiredQty,
         "remarks": material.remarks || '',
         "make": material.make || '',
+        "model": material.model || '',
         "availableQty": matchingCurrent ? matchingCurrent.availableQty : material.availableQty,
         "issuedQty": matchingCurrent ? matchingCurrent.issuedQty : material.issuedQty,
         "pendingQty": matchingCurrent ? matchingCurrent.pendingQty : material.pendingQty,

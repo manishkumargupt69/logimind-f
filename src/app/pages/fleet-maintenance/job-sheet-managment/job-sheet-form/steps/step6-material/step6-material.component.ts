@@ -35,7 +35,10 @@ export class Step6MaterialComponent implements OnInit, OnChanges {
   get itemGroupPayload() {
     return {
       page: 1, limit: 100, sortBy: 'nameCode', sortOrder: 'asc',
-      select: { id: true, nameCode: true, itemGroupName: true }
+      select: {
+        id: true, nameCode: true, itemGroupName: true,
+
+      }
     };
   }
 
@@ -52,7 +55,19 @@ export class Step6MaterialComponent implements OnInit, OnChanges {
     const isgId = this.materialForm?.get('itemSubGroupId')?.value;
     return {
       page: 1, limit: 100, sortBy: 'nameCode', sortOrder: 'asc',
-      select: { id: true, nameCode: true, itemName: true, itemCode: true },
+      select: {
+        id: true, nameCode: true, itemName: true, itemCode: true,
+        "make": {
+          "select": {
+            "nameCode": true
+          }
+        },
+        "model": {
+          "select": {
+            "modelName": true
+          }
+        }
+      },
       filters: isgId ? { itemSubGroupId: { equals: isgId } } : {}
     };
   }
@@ -77,23 +92,24 @@ export class Step6MaterialComponent implements OnInit, OnChanges {
     const data = res?.data?.data || [];
     return data.map((item: any) => ({
       label: item.nameCode || item.itemName || item.itemCode || 'Unknown Item',
-      value: item.id
+      value: item.id,
+      fullData: item
     }));
   };
 
   onLocalItemGroupChange(event: any): void {
-    this.selectedItemGroupData = event.data;
+    this.selectedItemGroupData = event;
     this.itemGroupChange.emit();
   }
 
   onLocalItemSubGroupChange(event: any): void {
-    this.selectedItemSubGroupData = event.data;
+    this.selectedItemSubGroupData = event;
     this.itemSubGroupChange.emit();
   }
 
   onLocalItemChange(event: any): void {
-    this.selectedItemData = event.data;
-    this.itemChange.emit();
+    this.selectedItemData = event;
+    this.itemChange.emit(event);
   }
 
 
@@ -146,7 +162,7 @@ export class Step6MaterialComponent implements OnInit, OnChanges {
   @Output() saveMaterial = new EventEmitter<void>();
   @Output() itemGroupChange = new EventEmitter<void>();
   @Output() itemSubGroupChange = new EventEmitter<void>();
-  @Output() itemChange = new EventEmitter<void>();
+  @Output() itemChange = new EventEmitter<any>();
   @Output() removeMaterial = new EventEmitter<number>();
   @Output() openIssueHistory = new EventEmitter<number>();
   @Output() issueHistoryDialogVisibleChange = new EventEmitter<boolean>();
