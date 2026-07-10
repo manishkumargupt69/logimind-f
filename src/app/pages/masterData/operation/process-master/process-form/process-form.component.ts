@@ -8,9 +8,9 @@ import { InputTextModule } from 'primeng/inputtext';
 import { ButtonModule } from 'primeng/button';
 import { CommonModule } from '@angular/common';
 import { CheckboxModule } from 'primeng/checkbox';
-import { environment } from 'src/environment/environment';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { ProcessService } from '../process.service';
+import { DEPARTMENT_ENDPOINTS } from '@/apiEndPoint';
 
 @Component({
   selector: 'app-process-form',
@@ -30,7 +30,7 @@ export class ProcessFormComponent {
   tabularFieldData: { [key: string]: any[] } = {};
   isReadOnly = false;
   selectedDepartmentOption: any = null;
-  departmentEndpoint = environment.baseUrls.api + 'department/search-department';
+  departmentEndpoint = DEPARTMENT_ENDPOINTS.GET_ALL;
 
   constructor(
     private fb: FormBuilder,

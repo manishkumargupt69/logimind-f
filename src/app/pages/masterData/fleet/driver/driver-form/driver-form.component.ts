@@ -17,6 +17,7 @@ import { StepperComponent } from '@/shared/components/stepper/stepper.component'
 import type { StepChangeEvent, StepItem } from '@/shared/components/stepper/stepper.interfaces';
 import { DropdownModule } from 'primeng/dropdown';
 import { DriverService } from '../driver.service';
+import { CITY_ENDPOINTS, COUNTRY_ENDPOINTS, POSTALCODE_ENDPOINTS, QUICK_CODE_ENDPOINTS, STATE_ENDPOINTS, VEHICLE_ENDPOINTS } from '@/apiEndPoint';
 
 type DriverFormMode = 'add' | 'edit' | 'view';
 
@@ -72,13 +73,12 @@ export class DriverFormComponent {
   private readonly driverService = inject(DriverService);
   private readonly utilityService = inject(UtilityService);
 
-  readonly apiBaseUrl = environment.baseUrls.api;
-  readonly quickCodeEndpoint = `${this.apiBaseUrl}quick/search-generalCode`;
-  readonly countryEndpoint = `${this.apiBaseUrl}country/search-country`;
-  readonly stateEndpoint = `${this.apiBaseUrl}state/search-state`;
-  readonly cityEndpoint = `${this.apiBaseUrl}city/search-city`;
-  readonly postalCodeEndpoint = `${this.apiBaseUrl}postalCode/search-postalCode`;
-  readonly vehicleEndpoint = `${this.apiBaseUrl}vehicle/search-vehicle`;
+  readonly quickCodeEndpoint = QUICK_CODE_ENDPOINTS.GET_ALL;
+  readonly countryEndpoint = COUNTRY_ENDPOINTS.GET_ALL;
+  readonly stateEndpoint = STATE_ENDPOINTS.GET_ALL;
+  readonly cityEndpoint = CITY_ENDPOINTS.GET_ALL;
+  readonly postalCodeEndpoint = POSTALCODE_ENDPOINTS.GET_ALL;
+  readonly vehicleEndpoint = VEHICLE_ENDPOINTS.GET_ALL;
 
   driverForm!: FormGroup;
   currentStep = 1;
@@ -108,7 +108,7 @@ export class DriverFormComponent {
   };
 
   documentTypeOptionsConfig: DropdownOptionsConfig = {
-    apiUrl: environment.baseUrls.api + 'quick/search-generalCode',
+    apiUrl: environment.baseUrls.api + QUICK_CODE_ENDPOINTS.GET_ALL,
     payload: {
       filters: { codeType: 'DocumentType' },
       sortBy: 'codeValue',

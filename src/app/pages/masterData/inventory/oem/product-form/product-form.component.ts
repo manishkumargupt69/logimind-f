@@ -7,7 +7,6 @@ import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { DialogModule } from 'primeng/dialog';
 import { TooltipModule } from 'primeng/tooltip';
-import { environment } from 'src/environment/environment';
 import { UtilityService } from 'src/app/layout/service/utility.service';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { TranslationService } from '@/core/i18n/translation.service';
@@ -49,8 +48,8 @@ export class ProductFormComponent implements OnInit {
   deleteTarget: any = null;
   editingProduct: any = null;
 
-  oemEndpoint = environment.baseUrls.api + OEM_ENDPOINTS.GET_ALL;
-  productEndpoint = environment.baseUrls.api + QUICK_CODE_ENDPOINTS.GET_ALL;
+  oemEndpoint = OEM_ENDPOINTS.GET_ALL;
+  productEndpoint = QUICK_CODE_ENDPOINTS.GET_ALL;
 
   get oemPayload(): any {
     return {
