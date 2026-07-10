@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { ApiClientService } from '@/core/api/api-client.service';
 import { environment } from 'src/environment/environment';
 import { Observable } from 'rxjs';
-import { TRIP_ENDPOINTS, VEHICLE_ENDPOINTS, QUICK_CODE_ENDPOINTS, VENDOR_ENDPOINTS, TRIP_ADVANCE_REQUEST_ENDPOINTS, TRIP_ADVANCE_DISBURSE_ENDPOINTS, FARE_SETTER_ENDPOINTS, BUDGET_ASSIGNMENT_ENDPOINTS } from '@/apiEndPoint';
+import { TRIP_ENDPOINTS, VEHICLE_ENDPOINTS, QUICK_CODE_ENDPOINTS, VENDOR_ENDPOINTS, TRIP_ADVANCE_REQUEST_ENDPOINTS, TRIP_ADVANCE_DISBURSE_ENDPOINTS, BUDGET_ASSIGNMENT_ENDPOINTS } from '@/apiEndPoint';
 
 @Injectable({
   providedIn: 'root'
@@ -13,17 +13,13 @@ export class TripAdvanceRequestService {
 
   get dropdownEndpoints() {
     return {
-      vehicle: `${this.baseUrl}${VEHICLE_ENDPOINTS.GET_ALL}`,
-      quickCode: `${this.baseUrl}${QUICK_CODE_ENDPOINTS.GET_ALL}`,
-      vendor: `${this.baseUrl}${VENDOR_ENDPOINTS.GET_ALL}`,
-      advanceTypeMaster: `${this.baseUrl}advanceType/search-advanceType`
+      vehicle: `${VEHICLE_ENDPOINTS.GET_ALL}`,
+      quickCode: `${QUICK_CODE_ENDPOINTS.GET_ALL}`,
+      vendor: `${VENDOR_ENDPOINTS.GET_ALL}`,
+      advanceTypeMaster: `advanceType/search-advanceType`
     };
   }
 
-
-  getFareSetterDetails(vehicleId: string): Observable<any> {
-    return this.apiClient.post(FARE_SETTER_ENDPOINTS.GET_BY_VEHICLE, { vehicleId });
-  }
 
   getBudgetAssignment(vehicleNumber: string, tripNumber: string): Observable<any> {
     const payload = {
@@ -33,6 +29,20 @@ export class TripAdvanceRequestService {
       }
     };
     return this.apiClient.post(BUDGET_ASSIGNMENT_ENDPOINTS.SEARCH, payload);
+  }
+
+  getUnsettledAdvance(vehicleNumber: string): Observable<any> {
+    const loginInfoStr = localStorage.getItem('loginInfo');
+    const loginInfo = loginInfoStr ? JSON.parse(loginInfoStr) : null;
+    const clientId = loginInfo?.userData?.clientId || loginInfo?.clientId || null;
+    const companyId = localStorage.getItem('selectCompanyId') || loginInfo?.userData?.companyId || null;
+
+    const payload = {
+      vehicleNumber,
+      clientId: clientId ? Number(clientId) : null,
+      companyId
+    };
+    return this.apiClient.post(TRIP_ADVANCE_REQUEST_ENDPOINTS.UNSETTLED_ADVANCE, payload);
   }
 
   // Replace with the exact endpoint created by the backend team for fetching Trip Details by Vehicle
