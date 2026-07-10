@@ -46,6 +46,7 @@ import {
   ITEM_GROUP_ENDPOINTS,
   ITEM_SUB_GROUP_ENDPOINTS,
   ITEM_WORK_SUB_GROUP,
+  LOCATION_ENDPOINTS,
   LONGITUDE_LATITUDE_ENDPOINTS,
   PROCESS_LEVEL_ENDPOINTS,
   QUICK_CODE_ENDPOINTS,
@@ -59,7 +60,15 @@ const DETAIL_PAYLOAD = {
   include: {
     nearestCity: { select: { id: true, nameCode: true, name: true } },
     attachments: true,
-    trip: true,
+    trip: {
+      include: {
+        status: {
+          select: {
+            codeValue: true
+          }
+        }
+      }
+    },
     parts: {
       select: {
         qty: true,
@@ -84,7 +93,7 @@ const DETAIL_PAYLOAD = {
         },
       },
     },
-    driver: { select: { id: true, name: true, code: true, nameCode: true } },
+    driver: { select: { id: true, name: true, code: true, nameCode: true, mobile: true } },
     workGroup: {
       select: {
         id: true,
@@ -208,9 +217,19 @@ export class OrmFormComponent implements OnInit, OnChanges {
           gpsLastLocationTime: true,
         },
       },
-      driver: { select: { nameCode: true, id: true } },
+      driver: { select: { nameCode: true, id: true, mobile: true } },
       status: { select: { codeValue: true } },
-      trips: { select: { id: true, endDate: true, startDate: true, tripNumber: true } },
+      trips: {
+        select: {
+          id: true, endDate: true, startDate: true, tripNumber: true,
+
+          "status": {
+            "select": {
+              "codeValue": true
+            }
+          }
+        }
+      },
     },
   };
 
@@ -228,7 +247,22 @@ export class OrmFormComponent implements OnInit, OnChanges {
 
   workGroupPayload: any = {};
 
-  readonly nearestCityPayload = { sortBy: 'name', sortOrder: 'asc' };
+  readonly nearestCityPayload = {
+    sortBy: 'name',
+    sortOrder: 'asc',
+
+    include: {
+      clientWiseCity: {
+        include: {
+          hub: {
+            select: {
+              nameCode: true
+            }
+          }
+        }
+      }
+    }
+  };
 
   readonly itemGroupPayload = { sortBy: 'nameCode', sortOrder: 'asc' };
 
@@ -262,6 +296,7 @@ export class OrmFormComponent implements OnInit, OnChanges {
           baseVehicleNum + (activeTrip ? hasActiveTripStr : noActiveTripStr),
         tripId: activeTrip ? activeTrip.id : null,
         tripNumber: activeTrip ? activeTrip.tripNumber : null,
+        tripStatus: activeTrip ? activeTrip.status?.codeValue : null,
         fleetSupervisor: {
           nameCode: item.vehicle?.fleetTraffic?.fleetSupervisor?.nameCode,
         },
@@ -351,6 +386,8 @@ export class OrmFormComponent implements OnInit, OnChanges {
       tripNumber: [{ value: '', disabled: true }],
       driverId: [null],
       driverName: [{ value: '', disabled: true }],
+      driverMobile: [{ value: '', disabled: true }],
+      tripStatus: [{ value: '', disabled: true }],
       fleetTrafficName: [{ value: '', disabled: true }],
       fleetSupervisorName: [{ value: '', disabled: true }],
       maintenanceSupervisorName: [{ value: '', disabled: true }],
@@ -362,6 +399,7 @@ export class OrmFormComponent implements OnInit, OnChanges {
       workGroupId: [null, Validators.required],
       workItemId: [null],
       nearestCityId: [null],
+      nearestBranch: [{ value: '', disabled: true }],
       ormNatureId: [null, Validators.required],
       ormPlace: [null, Validators.required],
       lat: [null],
@@ -514,6 +552,15 @@ export class OrmFormComponent implements OnInit, OnChanges {
         : {}
     };
     this.cdr.markForCheck();
+
+    const val = this.form?.get('maintenanceSupervisorId')?.value;
+    if (val) {
+      this.form.get('maintenanceSupervisorId')?.setValue(null, { emitEvent: false });
+      setTimeout(() => {
+        this.form.get('maintenanceSupervisorId')?.setValue(val, { emitEvent: false });
+        this.cdr.markForCheck();
+      });
+    }
   }
 
   // ─── Load item group parameter ─────────────────────────────────────────────
@@ -556,6 +603,15 @@ export class OrmFormComponent implements OnInit, OnChanges {
       },
     };
     this.cdr.markForCheck();
+
+    const val = this.form?.get('workGroupId')?.value;
+    if (val) {
+      this.form.get('workGroupId')?.setValue(null, { emitEvent: false });
+      setTimeout(() => {
+        this.form.get('workGroupId')?.setValue(val, { emitEvent: false });
+        this.cdr.markForCheck();
+      });
+    }
   }
 
   // ─── Load detail for edit/view ────────────────────────────────────────────
@@ -590,6 +646,8 @@ export class OrmFormComponent implements OnInit, OnChanges {
 
   private patchFormFromDetail(data: any): void {
     console.log('ORM Detail loaded:', data);
+    console.log('ORM Detail driver:', data?.driver);
+    console.log('ORM Detail trip:', data?.trip);
     if (!data) return;
 
     // Map IDs from nested objects (mirrors responseTransform in masterConfig)
@@ -638,9 +696,11 @@ export class OrmFormComponent implements OnInit, OnChanges {
         : null;
     }
     if (data.nearestCityId || data.nearestCity) {
+      const cityId = data.nearestCityId || data.nearestCity.id;
       this.nearestCitySelectedData = data.nearestCity
-        ? { id: data.nearestCity.id, name: data.nearestCity.name || '' }
-        : null;
+        ? { id: cityId, name: data.nearestCity.name || '' }
+        : { id: cityId, name: '' };
+      // Do NOT trigger onNearestCitySelect to avoid overwriting saved nearestBranch on edit load
     }
     if (data.ormNatureId || data.ormNature) {
       this.ormNatureSelectedData = data.ormNature
@@ -667,6 +727,16 @@ export class OrmFormComponent implements OnInit, OnChanges {
         data.driver?.nameCode ||
         data.tripSheet?.driver?.nameCode ||
         '',
+      driverMobile:
+        data.driverMobile ||
+        data.driver?.mobile ||
+        data.tripSheet?.driver?.mobile ||
+        '',
+      tripStatus:
+        data.tripStatus ||
+        data.trip?.status?.codeValue ||
+        data.tripSheet?.trips?.find((tr: any) => tr.id === data.tripId || tr.id === data.trip?.id)?.status?.codeValue ||
+        '',
       fleetTrafficName:
         data.fleetTrafficName ||
         data.vehicle?.fleetTraffic?.fleetTrafficName ||
@@ -689,6 +759,7 @@ export class OrmFormComponent implements OnInit, OnChanges {
       workGroupId: data.workGroupId || null,
       workItemId: data.workItemId || data.workItem?.id || null,
       nearestCityId: data.nearestCityId || data.nearestCity?.id || null,
+      nearestBranch: data.nearestBranch || '',
       ormNatureId: data.ormNatureId || data.ormNature?.id || null,
       ormPlace: data.ormPlace || '',
       lat: data.lat ?? null,
@@ -823,6 +894,7 @@ export class OrmFormComponent implements OnInit, OnChanges {
 
   // ─── Trip sheet select → auto-fill readonly fields ────────────────────────
   onTripSheetSelect(option: any): void {
+    console.log('onTripSheetSelect option:', option);
     if (!option) {
       this.form.patchValue({
         tripsheetNo: '',
@@ -830,8 +902,10 @@ export class OrmFormComponent implements OnInit, OnChanges {
         vehicleId: null,
         tripId: null,
         tripNumber: '',
+        tripStatus: '',
         driverId: null,
         driverName: '',
+        driverMobile: '',
         fleetTrafficName: '',
         fleetSupervisorName: '',
         currentGPSLocation: '',
@@ -845,12 +919,25 @@ export class OrmFormComponent implements OnInit, OnChanges {
       vehicleId: option.vehicleId || option.vehicle?.id || null,
       tripId: option.tripId || null,
       tripNumber: option.tripNumber || '',
+      tripStatus: option.tripStatus || '',
       driverId: option.driver?.id || null,
       driverName: option.driver?.nameCode || '',
+      driverMobile: option.driver?.mobile || '',
       fleetTrafficName: option.vehicle?.fleetTraffic?.fleetTrafficName || '',
       fleetSupervisorName: option.fleetSupervisor?.nameCode || option.vehicle?.fleetTraffic?.fleetSupervisor?.nameCode || '',
       currentGPSLocation: option.vehicle?.gpsLastLocation || '',
     });
+    this.cdr.markForCheck();
+  }
+
+  onNearestCitySelect(option: any): void {
+    if (!option) {
+      this.form.patchValue({ nearestBranch: '' });
+      this.cdr.markForCheck();
+      return;
+    }
+    const branchName = option.clientWiseCity?.[0]?.hub?.nameCode || '';
+    this.form.patchValue({ nearestBranch: branchName });
     this.cdr.markForCheck();
   }
 
@@ -922,6 +1009,9 @@ export class OrmFormComponent implements OnInit, OnChanges {
     const payload: any = {
       ...restPayload,
       tripId: restPayload.tripId || null,
+      driverMobile: restPayload.driverMobile || '',
+      tripStatus: restPayload.tripStatus || '',
+      nearestBranch: restPayload.nearestBranch || '',
       submit: isSubmitAction,
       parts: (restPayload.parts || []).map((p: any) => ({
         itemGroupId: p.itemGroupId,
