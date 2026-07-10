@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { FLEET_OPERATIONS_ENDPOINTS, TRIP_BUDGET_ASSIGNMENT_ENDPOINTS, TRIP_ENDPOINTS, FARE_SETTER_ENDPOINTS, BUDGET_ASSIGNMENT_ENDPOINTS } from '@/apiEndPoint';
+import { FLEET_OPERATIONS_ENDPOINTS, TRIP_BUDGET_ASSIGNMENT_ENDPOINTS, TRIP_ENDPOINTS, BUDGET_ASSIGNMENT_ENDPOINTS } from '@/apiEndPoint';
 import { ApiClientService } from '@/core/api/api-client.service';
 
 @Injectable({
@@ -8,10 +8,6 @@ import { ApiClientService } from '@/core/api/api-client.service';
 })
 export class FleetOperationsService {
   private readonly apiClient = inject(ApiClientService);
-
-  getFareSetterDetails(vehicleId: string): Observable<any> {
-    return this.apiClient.post(FARE_SETTER_ENDPOINTS.GET_BY_VEHICLE, { vehicleId });
-  }
 
   getBudgetAssignment(vehicleId: string): Observable<any> {
     return this.apiClient.post(BUDGET_ASSIGNMENT_ENDPOINTS.GET_BY_VEHICLE, { vehicleId });

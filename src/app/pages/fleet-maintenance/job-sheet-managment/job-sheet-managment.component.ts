@@ -57,7 +57,14 @@ export class JobSheetManagmentComponent implements OnInit {
   rowData: any[] = [];
   totalItems = 0;
   lastPayload: any = {
-    page: 1, limit: 10, search: '', sortBy: '', sortOrder: ''
+    page: 1, limit: 10, search: '', sortBy: '', sortOrder: '',
+    include: {
+      status: {
+        "select": {
+          "codeValue": true,
+        }
+      }
+    }
   };
 
   columnDefs: (ColDef & { isDate?: boolean; isDateTime?: boolean })[] = []
@@ -79,7 +86,13 @@ export class JobSheetManagmentComponent implements OnInit {
       sortOrder: payload.sortOrder || 'desc',
       search: payload.search,
       filters: payload.filters || undefined,
-      include: {}
+      include: {
+        status: {
+          "select": {
+            "codeValue": true,
+          }
+        }
+      }
     };
 
     this.jobSheetService.getJobSheet(finalPayload).subscribe({

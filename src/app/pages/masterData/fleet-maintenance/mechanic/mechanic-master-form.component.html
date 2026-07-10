@@ -27,7 +27,7 @@
         {{ t('label.employee', 'Employee') }} <span class="required text-red-500">*</span>
       </label>
       <app-lazy-dropdown id="employeeId" [disabled]="viewOnly || !employeeRoleName" 
-        [endpoint]="apiBase + 'employee/search-employee'" [payload]="employeePayload"
+        [endpoint]="'employee/search-employee'" [payload]="employeePayload"
         [optionLabel]="'nameCode'" [optionValue]="'id'" [labelField]="'nameCode'"
         formControlName="employeeId" [selectedOptionData]="selectedEmployeeOption"
         [placeholder]="t('placeholder.selectEmployee', 'Select Employee')"
@@ -44,7 +44,7 @@
         {{ t('label.vendor', 'Vendor') }} <span class="required text-red-500">*</span>
       </label>
       <app-lazy-dropdown id="vendorId" [disabled]="viewOnly" 
-        [endpoint]="apiBase + 'vendor/search-vendor'" [payload]="{ sortBy: 'nameCode', sortOrder: 'asc' }"
+        [endpoint]="'vendor/search-vendor'" [payload]="{ sortBy: 'nameCode', sortOrder: 'asc' }"
         [optionLabel]="'nameCode'" [optionValue]="'id'" [labelField]="'nameCode'"
         formControlName="vendorId" [selectedOptionData]="selectedVendorOption"
         [placeholder]="t('placeholder.selectVendor', 'Select Vendor')"
@@ -61,7 +61,7 @@
         {{ t('label.vendorTeamMember', 'Vendor Team Member') }} <span class="required text-red-500">*</span>
       </label>
       <app-lazy-dropdown id="vendorTeamId" [disabled]="viewOnly || !mechanicForm.get('vendorId')?.value" 
-        [endpoint]="apiBase + 'vendorTeam/search-vendorTeam'" [payload]="vendorTeamPayload"
+        [endpoint]="'vendorTeam/search-vendorTeam'" [payload]="vendorTeamPayload"
         [optionLabel]="'fullName'" [optionValue]="'id'" [labelField]="'fullName'"
         formControlName="vendorTeamId" [selectedOptionData]="selectedVendorTeamOption"
         [responseTransform]="vendorTeamTransform"
@@ -103,12 +103,12 @@
         {{ t('label.workGroup', 'Work Group') }} <span class="required text-red-500">*</span>
       </label>
       <app-lazy-dropdown id="workGroupId" [disabled]="viewOnly" 
-        [endpoint]="apiBase + 'itemWorkGroup/search-itemWorkGroup'" [payload]="workGroupPayload"
+        [endpoint]="'itemWorkGroup/search-itemWorkGroup'" [payload]="workGroupPayload"
         [optionLabel]="'displayLabel'" [optionValue]="'id'" [labelField]="'displayLabel'"
         formControlName="workGroupId" [selectedOptionData]="selectedWorkGroupOption"
         [responseTransform]="workGroupTransform"
         [placeholder]="t('placeholder.selectWorkGroup', 'Select Work Group')"
-        (valueChange)="onWorkGroupChange()">
+        (optionSelect)="onWorkGroupSelect($event)">
       </app-lazy-dropdown>
       <div class="error-message text-red-500 text-xs mt-1" *ngIf="mechanicForm.get('workGroupId')?.invalid && mechanicForm.get('workGroupId')?.touched">
         {{ t('errorMessages.workGroupRequired', 'Work Group is required') }}
@@ -140,8 +140,8 @@
           <td>{{ i + 1 }}</td>
           <td>
             <app-lazy-dropdown [disabled]="viewOnly" 
-              [endpoint]="apiBase + 'itemWorkSubGroup/search-itemWorkSubGroup'" [payload]="getWorkSubGroupPayload()"
-              [optionLabel]="'codeValue'" [optionValue]="'id'" [labelField]="'codeValue'"
+              [endpoint]="'itemWorkSubGroup/search-itemWorkSubGroup'" [payload]="getWorkSubGroupPayload()"
+              [optionLabel]="'codeValue'" [optionValue]="'id'" [labelField]="'itemWorkSubGroup.codeValue'"
               formControlName="workSubGroupId" [selectedOptionData]="row.get('_selectedWorkSubGroupOption')?.value"
               [responseTransform]="workSubGroupTransform"
               [placeholder]="t('placeholder.selectWorkSubGroup', 'Select Work Sub Group')">
@@ -149,7 +149,7 @@
           </td>
           <td>
             <app-lazy-dropdown [disabled]="viewOnly" 
-              [endpoint]="apiBase + 'quick/search-generalCode'" [payload]="skillLevelPayload"
+              [endpoint]="'quick/search-generalCode'" [payload]="skillLevelPayload"
               [optionLabel]="'codeValue'" [optionValue]="'id'" [labelField]="'codeValue'"
               formControlName="skillLevelId" [selectedOptionData]="row.get('_selectedSkillLevelOption')?.value"
               [placeholder]="t('placeholder.selectSkillLevel', 'Select Skill Level')">
