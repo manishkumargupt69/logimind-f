@@ -10,7 +10,7 @@
         {{ t('label.mechanicType', 'Mechanic Type') }} <span class="required text-red-500">*</span>
       </label>
       <app-lazy-dropdown id="mechanicTypeId" [disabled]="viewOnly" 
-        [endpoint]="apiBase + 'quick/search-generalCode'" [payload]="mechanicTypePayload"
+        [endpoint]="'quick/search-generalCode'" [payload]="mechanicTypePayload"
         [optionLabel]="'codeValue'" [optionValue]="'id'" [labelField]="'codeValue'"
         formControlName="mechanicTypeId" [selectedOptionData]="selectedMechanicTypeOption"
         [placeholder]="t('placeholder.selectMechanicType', 'Select Mechanic Type')"

@@ -6,9 +6,9 @@ import { ButtonModule } from 'primeng/button';
 import { TreeNode } from 'primeng/api';
 import { UtilityService } from '@/layout/service/utility.service';
 import { forkJoin, catchError } from 'rxjs';
-import { environment } from 'src/environment/environment';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { ConfigService } from '../config.service';
+import { TABLE_SETTING_ENDPOINTS } from '@/apiEndPoint';
 
 @Component({
   selector: 'app-change-log-configuration',
@@ -21,7 +21,7 @@ export class ChangeLogConfigurationComponent implements OnInit {
   settingsTree: TreeNode[] = [];
   selectedSettings: TreeNode[] = [];
   selectedTableSettingOption: { tableName: string } | null = null;
-  readonly tableSettingsEndpoint = environment.baseUrls.api + 'tableSetting/search-tableSetting';
+  readonly tableSettingsEndpoint = TABLE_SETTING_ENDPOINTS.SEARCH;
   readonly tableSettingsPayload = {
     select: { tableName: true },
     sortBy: 'tableName',
