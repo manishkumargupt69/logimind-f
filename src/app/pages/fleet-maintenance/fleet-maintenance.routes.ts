@@ -36,6 +36,10 @@ export const FLEET_MAINTENANCE_ROUTES: Routes = [
                 loadComponent: () => import('./tyre-management/tyre-management.component').then(m => m.TyreManagementComponent)
             },
             {
+                path: 'trace-tyre',
+                loadComponent: () => import('./trace-tyre/trace-tyre.component').then(m => m.TraceTyreComponent)
+            },
+            {
                 path: 'tyre-fleet-managment',
                 data: { breadcrumb: 'Tyre Fleet Management' },
                 loadComponent: () => import('./tyre-fleet-managment/tyre-fleet-managment.component').then(m => m.TyreFleetManagmentComponent)
