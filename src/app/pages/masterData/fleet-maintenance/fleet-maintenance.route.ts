@@ -21,7 +21,7 @@ export const FLEET_MAINTENANCE_ROUTES: Routes = [
     {
         path: 'work-item-skill-mapping/work-item-skill-mapping-form',
         data: { breadcrumb: 'form' },
-        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
+        loadComponent: () => import('./maintenace-work-item/work-item-skill-mapping-form/work-item-skill-mapping-form.component').then((m) => m.WorkItemSkillMappingFormComponent),
         canActivate: [FormAccessGuard]
     },
     {

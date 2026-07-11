@@ -1,0 +1,56 @@
+import { Injectable, inject } from '@angular/core';
+import { ApiClientService } from '@/core/api/api-client.service';
+import { MASTER_MAINTENANCE } from '@/apiEndPoint';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class WorkItemSkillMappingService {
+  private apiClient = inject(ApiClientService);
+
+  getDetails(id: string) {
+    return this.apiClient.post<any>(`${MASTER_MAINTENANCE.GET_DETAIL}/${id}`, {
+      include: {
+        workGroup: {
+          select: {
+            id: true,
+            description: true,
+            itemWorkGroup: {
+              select: { id: true, codeValue: true }
+            }
+          }
+        },
+        maintenanceWorkItems: {
+          select: {
+            id: true,
+            workItemDescription: true,
+            workItem: {
+              select: { id: true, nameCode: true, itemId: true }
+            },
+            workSubGroup: {
+              select: {
+                id: true,
+                itemWorkSubGroup: { select: { id: true, codeValue: true } }
+              }
+            },
+            skills: {
+              select: {
+                skill: {
+                  select: { id: true, codeValue: true }
+                }
+              }
+            }
+          }
+        }
+      }
+    });
+  }
+  
+  create(data: any) {
+    return this.apiClient.post<any>(`${MASTER_MAINTENANCE.ADD}`, data);
+  }
+  
+  update(id: string, data: any) {
+    return this.apiClient.put<any>(`${MASTER_MAINTENANCE.UPDATE}/${id}`, data);
+  }
+}
