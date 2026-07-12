@@ -1513,12 +1513,17 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     }
   }
 
-  fetchVehicleDailyKilometerWithDate(dateVal: Date): void {
+  fetchVehicleDailyKilometerWithDate(dateVal: Date | string): void {
     if (this.isReadOnly) return;
     const vehicleNumber = this.store.vehicleNumber;
     if (!vehicleNumber || !dateVal) return;
 
-    const formattedDate = this.formatDateForDailyKilometer(dateVal);
+    const targetDate = new Date(dateVal);
+    if (!isNaN(targetDate.getTime())) {
+      targetDate.setDate(targetDate.getDate() - 1);
+    }
+
+    const formattedDate = this.formatDateForDailyKilometer(targetDate);
     if (!formattedDate) return;
 
     this.facade.getVehicleDailyKilometer(vehicleNumber, formattedDate).subscribe({
