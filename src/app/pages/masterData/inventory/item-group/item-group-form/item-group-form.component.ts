@@ -4,12 +4,12 @@ import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { Router } from '@angular/router';
 import { InputTextModule } from 'primeng/inputtext';
 import { ButtonModule } from 'primeng/button';
-import { environment } from 'src/environment/environment';
 import { UtilityService } from 'src/app/layout/service/utility.service';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { Textarea } from 'primeng/inputtextarea';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { ItemGroupService } from '../itemGroup.service';
+import { DEPARTMENT_ENDPOINTS } from '@/apiEndPoint';
 
 @Component({
   selector: 'app-item-group-form',
@@ -34,7 +34,7 @@ export class ItemGroupFormComponent implements OnInit {
   addEditType: 'Save' | 'Update' = 'Save';
   isReadOnly = false;
   selectedDepartmentOption: any = null;
-  departmentEndpoint = environment.baseUrls.api + 'department/search-department';
+  departmentEndpoint = DEPARTMENT_ENDPOINTS.GET_ALL;
 
   constructor(
     private fb: FormBuilder,

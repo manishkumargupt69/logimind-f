@@ -21,7 +21,7 @@ import { DatePickerModule } from 'primeng/datepicker';
 import { ButtonModule } from 'primeng/button';
 import { TooltipModule } from 'primeng/tooltip';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
-import { environment } from 'src/environment/environment';
+import { CUSTOMER_ENDPOINTS, EMPLOYEE_ENDPOINTS, VENDOR_ENDPOINTS } from '@/apiEndPoint';
 
 @Component({
   selector: 'app-form-config',
@@ -93,9 +93,9 @@ export class FormConfigComponent implements OnInit, OnDestroy {
     { label: 'SMS', value: 'Sms' }
   ];
 
-  employeeEndpoint = environment.baseUrls.api + 'employee/search-employee';
-  customerEndpoint = environment.baseUrls.api + 'customer/search-customer';
-  vendorEndpoint = environment.baseUrls.api + 'vendor/search-vendor';
+  employeeEndpoint = EMPLOYEE_ENDPOINTS.GET_ALL;
+  customerEndpoint = CUSTOMER_ENDPOINTS.GET_ALL;
+  vendorEndpoint = VENDOR_ENDPOINTS.GET_ALL;
 
   columnDefs: ColDef[] = [];
 
