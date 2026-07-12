@@ -96,8 +96,8 @@ export class JobSheetFacadeService {
     return this.jobSheetService.searchLocations({
       page: 1,
       limit: 100,
-      sortBy: 'createdAt',
-      sortOrder: 'desc',
+      sortBy: 'nameCode',
+      sortOrder: 'asc',
       filters,
       select: {
         id: true,

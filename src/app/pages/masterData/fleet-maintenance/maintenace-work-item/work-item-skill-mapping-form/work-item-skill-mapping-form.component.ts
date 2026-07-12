@@ -157,7 +157,7 @@ export class WorkItemSkillMappingFormComponent implements OnInit, OnDestroy {
 
     this.maintenanceWorkItems.clear();
     this.workItemPayloads = [];
-    
+
     if (data.maintenanceWorkItems && Array.isArray(data.maintenanceWorkItems)) {
       data.maintenanceWorkItems.forEach((item: any) => {
         const row = this.fb.group({
@@ -169,7 +169,7 @@ export class WorkItemSkillMappingFormComponent implements OnInit, OnDestroy {
           _selectedWorkItemOption: [{ id: item.workItem?.id, nameCode: item.workItem?.nameCode }],
           _skillsOptions: [item.skills?.map((s: any) => ({ id: s.skill?.id, codeValue: s.skill?.codeValue })) || []]
         });
-        
+
         if (this.viewOnly) row.disable();
         this.maintenanceWorkItems.push(row);
 
@@ -200,6 +200,8 @@ export class WorkItemSkillMappingFormComponent implements OnInit, OnDestroy {
 
   updateWorkSubGroupPayload(workGroupId: string) {
     this.workSubGroupPayload = {
+      sortOrder: 'asc',
+      sortBy: "itemWorkSubGroup.codeValue",
       page: 0, limit: 100,
       select: { id: true, itemWorkSubGroup: { select: { id: true, codeValue: true } } },
       filters: workGroupId ? { itemWorkGroupMasterId: workGroupId } : {}
@@ -280,9 +282,9 @@ export class WorkItemSkillMappingFormComponent implements OnInit, OnDestroy {
       _selectedWorkItemOption: null,
       _skillsOptions: []
     });
-    
+
     this.workItemPayloads[index] = this.getWorkItemPayload(option?.id || null);
-    
+
     if (option && option.id) {
       this.fetchSkillsForWorkSubGroup(option.id, row);
     }

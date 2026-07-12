@@ -166,6 +166,8 @@ export class SkillFormComponent implements OnInit, OnDestroy {
     this.workSubGroupPayload = {
       page: 0,
       limit: 100,
+      sortOrder: 'asc',
+      sortBy: "itemWorkSubGroup.codeValue",
       select: {
         id: true,
         itemWorkSubGroup: {
