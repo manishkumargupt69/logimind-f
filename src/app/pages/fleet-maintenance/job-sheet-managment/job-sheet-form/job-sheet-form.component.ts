@@ -356,10 +356,35 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
   removePmItem(index: number): void {
     if (this.isReadOnly) return;
+    const pmCtrl = this.preventiveMaintenances.at(index);
+    const workItemId = pmCtrl.get('workItemId')?.value;
+
     this.preventiveMaintenances.removeAt(index);
     this.preventiveMaintenances.controls.forEach((ctrl, idx) => {
       ctrl.get('lineNo')?.setValue(idx + 1);
     });
+
+    if (workItemId) {
+      const complaintCtrl = this.driverComplaints.controls.find(
+        (ctrl) => ctrl.get('workItemId')?.value === workItemId
+      );
+      if (complaintCtrl) {
+        complaintCtrl.get('moveToWorkList')?.setValue(false);
+        this.saveStep2(() => {
+          this.saveStep3(() => {
+            this.cdr.markForCheck();
+          });
+        });
+      } else {
+        this.saveStep3(() => {
+          this.cdr.markForCheck();
+        });
+      }
+    } else {
+      this.saveStep3(() => {
+        this.cdr.markForCheck();
+      });
+    }
     this.cdr.markForCheck();
   }
 
@@ -1827,7 +1852,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     if (detail.preventiveMaintenances && Array.isArray(detail.preventiveMaintenances) && detail.preventiveMaintenances.length > 0) {
       this.preventiveMaintenances.clear();
       detail.preventiveMaintenances.forEach((pm: any) => this.addPmItem(pm));
-      this.store.pmScheduleLoaded = false;
+      this.store.pmScheduleLoaded = true;
     } else {
       this.preventiveMaintenances.clear();
       this.store.pmScheduleLoaded = false;
@@ -1882,7 +1907,9 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     }
 
     this.cdr.markForCheck();
-    this.loadPmScheduleIfNeeded();
+    if (!!this.preventiveMaintenances?.length && this.preventiveMaintenances.length == 0) {
+      this.loadPmScheduleIfNeeded();
+    }
   }
 
   private resolveNavigationState(): void {
