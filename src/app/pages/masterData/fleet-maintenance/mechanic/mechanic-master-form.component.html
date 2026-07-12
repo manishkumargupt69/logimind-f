@@ -104,7 +104,7 @@
       </label>
       <app-lazy-dropdown id="workGroupId" [disabled]="viewOnly" 
         [endpoint]="'itemWorkGroup/search-itemWorkGroup'" [payload]="workGroupPayload"
-        [optionLabel]="'displayLabel'" [optionValue]="'id'" [labelField]="'displayLabel'"
+        [optionLabel]="'displayLabel'" [optionValue]="'id'" [labelField]="'itemWorkGroup.codeValue'"
         formControlName="workGroupId" [selectedOptionData]="selectedWorkGroupOption"
         [responseTransform]="workGroupTransform"
         [placeholder]="t('placeholder.selectWorkGroup', 'Select Work Group')"

@@ -431,9 +431,7 @@ export class JobSheetFacadeService {
       };
     }
     filters.status = {
-      NOT: {
-        codeValue: "Draft"
-      }
+      codeValue: "Approved"
     }
 
     const payload = {
@@ -493,7 +491,7 @@ export class JobSheetFacadeService {
 
   verifyOrm(ormId: string): Observable<any> {
     return this.jobSheetService.verifyOrm(ormId).pipe(
-      map(res => res?.data?.data || res?.data || res || {})
+      map(res => res?.data?.orm || res?.data || res || {})
     );
   }
 

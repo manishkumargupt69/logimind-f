@@ -1055,16 +1055,20 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       next: (verificationData) => {
         const idx = this.ormList.findIndex(o => (o.ormId || o.id) === id);
         if (idx !== -1) {
+          const updatedOrm = {
+            ...this.ormList[idx],
+            ...verificationData,
+            status: verificationData.status || { codeValue: 'Approved' },
+            ormStatus: verificationData.status?.codeValue || verificationData.ormStatus || 'Approved',
+            verifiedById: verificationData.verifiedById || this.ormList[idx].verifiedById,
+            verifiedBy: verificationData.verifiedBy || this.ormList[idx].verifiedBy,
+            verificationRemarks: verificationData.verificationRemarks || this.ormList[idx].verificationRemarks,
+            approvedAmount: verificationData.approvedAmount != null ? Number(verificationData.approvedAmount) : this.ormList[idx].approvedAmount,
+            verificationDate: verificationData.verificationDate || new Date().toISOString()
+          };
           this.ormList = [
             ...this.ormList.slice(0, idx),
-            {
-              ...this.ormList[idx],
-              verifiedById: verificationData.verifiedById,
-              verifiedBy: verificationData.verifiedBy,
-              verificationRemarks: verificationData.verificationRemarks,
-              approvedAmount: verificationData.approvedAmount,
-              verificationDate: verificationData.verificationDate || new Date().toISOString()
-            },
+            updatedOrm,
             ...this.ormList.slice(idx + 1)
           ];
         }
@@ -1076,7 +1080,6 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
           const mappedOrms = this.getMappedOrms();
           this.facade.updateJobSheet(this.store.jobSheetId()!, { ormDetails: mappedOrms }).subscribe({
             next: () => {
-              this.ormList = this.ormList.map((o, i) => ({ ...o, ...mappedOrms[i] }));
               this.store.initialValue.set({ ...this.store.initialValue(), ormDetails: mappedOrms });
               this.cdr.markForCheck();
             },
@@ -1129,7 +1132,14 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
   loadOrmsIfNeeded(force = false): void {
     if (this.isReadOnly) return;
-    if (!force && this.store.ormLoadedFromDetail) return;
+    
+    // Check if ORMs are already loaded/cached in this.ormList or initialValue
+    const hasCachedOrms = (this.ormList && this.ormList.length > 0) || 
+                          (this.store.initialValue()?.ormDetails && this.store.initialValue().ormDetails.length > 0);
+
+    if (!force && hasCachedOrms) {
+      return;
+    }
 
     const rawVehicleId = this.jobSheetForm.get('basic_info.vehicleId')?.value;
     const vehicleId = rawVehicleId && typeof rawVehicleId === 'object' ? rawVehicleId.value : rawVehicleId;
@@ -1142,13 +1152,26 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
     this.ormLoading = true;
     this.cdr.markForCheck();
-    console.log("store ", this.store)
 
     this.facade.getOrmsForVehicle(vehicleId, this.store.prevJobSheetCompletionDate).subscribe({
       next: (orms) => {
         this.ormList = this.normalizeOrmList(orms);
         this.ormLoading = false;
         this.cdr.markForCheck();
+
+        // Save immediately to Job Sheet if jobSheetId exists and we have ORMs loaded
+        if (this.store.jobSheetId() && this.ormList.length > 0) {
+          const mappedOrms = this.getMappedOrms();
+          this.facade.updateJobSheet(this.store.jobSheetId()!, { ormDetails: mappedOrms }).subscribe({
+            next: () => {
+              this.store.initialValue.set({ ...this.store.initialValue(), ormDetails: mappedOrms });
+              this.cdr.markForCheck();
+            },
+            error: (err) => {
+              console.error('Failed to sync loaded ORMs to Job Sheet:', err);
+            }
+          });
+        }
       },
       error: (err) => {
         console.error('Error loading ORMs:', err);
@@ -2665,7 +2688,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       if (!this.store.validateStep2()) return;
       this.saveStep2(() => {
         this.store.currentStep.set(step + 1);
-        this.loadOrmsIfNeeded(true);
+        this.loadOrmsIfNeeded(false);
         this.scrollToTop();
         this.cdr.markForCheck();
       });
@@ -2697,7 +2720,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       this.store.currentStep.update(s => s - 1);
       const newStep = this.store.currentStep();
       if (newStep === 2) this.loadWorkGroupsIfNeeded();
-      if (newStep === 3) this.loadOrmsIfNeeded(true);
+      if (newStep === 3) this.loadOrmsIfNeeded(false);
       if (newStep === 4) {
         this.loadWorkGroupsIfNeeded();
         this.loadPmScheduleIfNeeded();
@@ -2745,7 +2768,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
   private navigateToStep(step: number): void {
     if (step >= 1 && step <= this.totalSteps) {
       this.store.currentStep.set(step);
-      if (step === 3) this.loadOrmsIfNeeded(true);
+      if (step === 3) this.loadOrmsIfNeeded(false);
       if (step === 4) {
         this.loadPmScheduleIfNeeded();
       }
