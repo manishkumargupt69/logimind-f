@@ -296,6 +296,8 @@ export class MechanicMasterFormComponent implements OnInit, OnDestroy {
     const codeValue = this.selectedWorkGroupOption?.itemWorkGroup?.codeValue;
     return {
       page: 0, limit: 100,
+      sortOrder: 'asc',
+      sortBy: "itemWorkSubGroup.codeValue",
       select: { id: true, itemWorkSubGroup: { select: { id: true, codeValue: true } } },
       filters: codeValue ? {
         itemWorkGroupMaster: {
