@@ -765,6 +765,8 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     this.cdr.markForCheck();
   }
 
+
+
   onMaterialItemGroupChange(): void {
     const igId = this.store.materialForm.get('itemGroupId')?.value;
     this.store.materialForm.get('itemSubGroupId')?.setValue(null);
@@ -899,7 +901,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       id: this.editingMaterialIndex !== null ? this.materials.at(this.editingMaterialIndex).get('id')?.value : null,
       workItemId: formVal.workItemId || null,
       itemGroupId: formVal.itemGroupId,
-      itemGroupName: igOpt?.label || '',
+      itemGroupName: igOpt?.label || this.step6MaterialComponent?.itemGroupName || '',
       itemSubGroupId: formVal.itemSubGroupId,
       itemSubGroupName: isgOpt?.label || '',
       itemCode: formVal.itemCode,
@@ -1073,7 +1075,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
           ];
         }
         this.ormVerifyingIds.delete(id);
-        this.utilityService.showSuccess(this.t('successMessages.ormVerified', 'ORM verified successfully'));
+        // this.utilityService.showSuccess(this.t('successMessages.ormVerified', 'ORM verified successfully'));
         this.cdr.markForCheck();
 
         if (this.store.jobSheetId()) {
@@ -1132,10 +1134,10 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
   loadOrmsIfNeeded(force = false): void {
     if (this.isReadOnly) return;
-    
+
     // Check if ORMs are already loaded/cached in this.ormList or initialValue
-    const hasCachedOrms = (this.ormList && this.ormList.length > 0) || 
-                          (this.store.initialValue()?.ormDetails && this.store.initialValue().ormDetails.length > 0);
+    const hasCachedOrms = (this.ormList && this.ormList.length > 0) ||
+      (this.store.initialValue()?.ormDetails && this.store.initialValue().ormDetails.length > 0);
 
     if (!force && hasCachedOrms) {
       return;
@@ -2069,6 +2071,8 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     });
   }
 
+
+
   onLocationSelect(option: any): void {
     this.selectedLocationOption = option;
     this.selectedLocationCompanyId = option?.companyId || null;
@@ -2442,7 +2446,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
           if (createdData.jobSheetNumber) {
             this.jobSheetForm.patchValue({ basic_info: { jobSheetNumber: createdData.jobSheetNumber } }, { emitEvent: false });
           }
-          this.utilityService.showSuccess(this.t('successMessages.jobSheetCreated', 'Job Sheet created successfully'));
+          // this.utilityService.showSuccess(this.t('successMessages.jobSheetCreated', 'Job Sheet created successfully'));
           onSuccess();
         },
         error: (err) => {
@@ -2454,11 +2458,11 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
   private saveStep2(onSuccess: () => void): void {
     if (this.isReadOnly || !this.store.jobSheetId()) { onSuccess(); return; }
-    
+
     // First, process any audioBlobs in the form controls to gather new files
     const complaintsFormArray = this.jobSheetForm.get('step_complaints.driverComplaints') as FormArray;
     const newFiles: { uniqueId: string, blob: Blob }[] = [];
-    
+
     complaintsFormArray.controls.forEach(ctrl => {
       const blob = ctrl.get('audioBlob')?.value;
       const uniqueId = ctrl.get('uniqueId')?.value;
@@ -2470,23 +2474,23 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     const payload = this.facade.getStep2Payload(this.jobSheetForm.getRawValue(), this.store.initialValue());
     if (!payload) return;
     const updatePayload = buildUpdatePayload(this.store.initialValue(), payload);
-    
-    if (!updatePayload.hasChanges && newFiles.length === 0) { 
-      onSuccess(); 
-      return; 
+
+    if (!updatePayload.hasChanges && newFiles.length === 0) {
+      onSuccess();
+      return;
     }
-    
+
     let finalPayload: any = updatePayload.changedFields;
-    
+
     if (newFiles.length > 0) {
       const formData = new FormData();
       formData.append('data', JSON.stringify(finalPayload));
-      
+
       newFiles.forEach(item => {
-        const meta = { 
-          uniqueId: item.uniqueId, 
-          documentType: 'DriverComplaint', 
-          documentNumber: this.store.jobSheetId() 
+        const meta = {
+          uniqueId: item.uniqueId,
+          documentType: 'DriverComplaint',
+          documentNumber: this.store.jobSheetId()
         };
         formData.append('files', item.blob, `${item.uniqueId}_complaint_audio.webm`);
         formData.append('filesMeta', JSON.stringify(meta));
@@ -2495,18 +2499,18 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     }
 
     this.facade.updateJobSheet(this.store.jobSheetId()!, finalPayload).subscribe({
-      next: () => { 
+      next: () => {
         // We do not overwrite initialValue's audioBlob so that it gets refetched, or we can just update other fields
-        this.store.initialValue.set({ ...this.store.initialValue(), ...updatePayload.changedFields }); 
-        
+        this.store.initialValue.set({ ...this.store.initialValue(), ...updatePayload.changedFields });
+
         // Reset audioBlobs in form controls so they are not uploaded again
         complaintsFormArray.controls.forEach(ctrl => {
           if (ctrl.get('audioBlob')?.value) {
             ctrl.get('audioBlob')?.setValue(null, { emitEvent: false });
           }
         });
-        
-        onSuccess(); 
+
+        onSuccess();
       },
       error: (err) => { this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToUpdateJobSheet', 'Failed to update Job Sheet')); }
     });
@@ -2638,18 +2642,18 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
   private saveStepDocument(onSuccess: () => void): void {
     if (this.isReadOnly || !this.store.jobSheetId()) { onSuccess(); return; }
-    
+
     const documentGroup = this.jobSheetForm.get('step_document');
     if (!documentGroup) { onSuccess(); return; }
-    
+
     const attachments = documentGroup.get('attachments')?.value || [];
     const newFiles = attachments.filter((f: any) => f && f.originalFile instanceof File);
 
-    if (newFiles.length === 0) { 
-      onSuccess(); 
-      return; 
+    if (newFiles.length === 0) {
+      onSuccess();
+      return;
     }
-    
+
     const formData = new FormData();
     formData.append('data', JSON.stringify({}));
     newFiles.forEach((item: any) => {
@@ -2659,15 +2663,15 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       formData.append('files', item.originalFile, `${uniqueId}_${fileName}`);
       formData.append('filesMeta', JSON.stringify(meta));
     });
-    
+
     this.facade.updateJobSheet(this.store.jobSheetId()!, formData as any).subscribe({
-      next: () => { 
+      next: () => {
         // We can skip storing objectURLs back into initialValue 
         // so that they get refetched from backend when reloading
-        onSuccess(); 
+        onSuccess();
       },
-      error: (err) => { 
-        this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToUpdateJobSheet', 'Failed to update Job Sheet')); 
+      error: (err) => {
+        this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToUpdateJobSheet', 'Failed to update Job Sheet'));
       }
     });
   }
@@ -2798,7 +2802,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     const wasEditMode = this.isEditMode;
     const showSavedMessage = () => {
       if (wasEditMode) {
-        this.utilityService.showSuccess(this.t('successMessages.jobSheetSaved', 'Job Sheet saved successfully'));
+        // this.utilityService.showSuccess(this.t('successMessages.jobSheetSaved', 'Job Sheet saved successfully'));
       }
     };
 

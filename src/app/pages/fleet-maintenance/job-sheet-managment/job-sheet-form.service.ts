@@ -721,6 +721,10 @@ export class JobSheetFormService {
     });
   }
 
+  searchItemGroups(payload: any): Observable<any> {
+    return this.apiClient.post<any>(ITEM_GROUP_ENDPOINTS.GET_ALL, payload);
+  }
+
   getItemSubGroups(itemGroupId: string): Observable<any> {
     return this.apiClient.post<any>(ITEM_SUB_GROUP_ENDPOINTS.GET_ALL, {
       page: 1,

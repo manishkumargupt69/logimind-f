@@ -638,4 +638,12 @@ export class JobSheetFacadeService {
       catchError(() => of([]))
     );
   }
+
+  getProcessLevel(parameterName: string): Observable<any> {
+    return this.jobSheetService.getProcessLevel(parameterName);
+  }
+
+  searchItemGroups(payload: any): Observable<any> {
+    return this.jobSheetService.searchItemGroups(payload);
+  }
 }
