@@ -657,18 +657,19 @@
 .truck-diagram-inner {
     align-items: center;
     min-height: 520px;
-    min-width: 980px;
     padding: 16px 20px;
     position: relative;
     display: flex;
-    justify-content: space-between;
+    justify-content: center;
     z-index: 1;
+    width: max-content;
+    margin: 0 auto;
 }
 
 .axle-section {
-    flex: 0 0 160px;
+    flex: 0 0 120px;
     min-height: 520px;
-    padding: 18px 12px;
+    padding: 18px 4px;
     position: relative;
     z-index: 5;
 
@@ -686,8 +687,7 @@
 ============================================================ */
 .chassis-frame {
     position: absolute;
-    left: 160px;
-    right: -60px;
+    right: 100px;
     /* Extended to the start (back) of the cabin */
     top: 50%;
     transform: translateY(-50%);
@@ -741,54 +741,20 @@
     opacity: 0.8;
 }
 
-.rail-rivet {
+.local-chassis {
     position: absolute;
+    left: 0;
+    width: 100%;
     top: 50%;
     transform: translateY(-50%);
-    width: 3px;
-    height: 3px;
-    border-radius: 50%;
-    background: radial-gradient(circle at 30% 30%,
-            #a7adb1 0%,
-            #676e73 35%,
-            #252a2e 80%);
-    border: 1px solid #202428;
-    box-shadow: 1px 1px 1px rgba(0, 0, 0, 0.55);
+    height: 82px;
+    z-index: 2;
+    pointer-events: none;
 }
 
-.rivet-1 {
-    left: 4%;
-}
-
-.rivet-2 {
-    left: 17%;
-}
-
-.rivet-3 {
-    left: 30%;
-}
-
-.rivet-4 {
-    left: 43%;
-}
-
-.rivet-5 {
-    left: 56%;
-}
-
-.rivet-6 {
-    left: 69%;
-}
-
-.rivet-7 {
-    left: 82%;
-}
-
-.rivet-8 {
-    left: 95%;
-}
-
-.cross-member {
+.local-chassis .cross-member {
+    left: 50%;
+    transform: translateX(-50%);
     position: absolute;
     top: 6px;
     width: 12px;
@@ -808,7 +774,7 @@
     z-index: 1;
 }
 
-.cross-highlight {
+.local-chassis .cross-highlight {
     position: absolute;
     top: 4px;
     bottom: 4px;
@@ -821,32 +787,34 @@
     border-radius: 10px;
 }
 
-.cross-member-1 {
-    left: 8%;
+.local-chassis .rail-rivet {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%,
+            #a7adb1 0%,
+            #676e73 35%,
+            #252a2e 80%);
+    border: 1px solid #202428;
+    box-shadow: 1px 1px 1px rgba(0, 0, 0, 0.55);
+    z-index: 5;
 }
 
-.cross-member-2 {
-    left: 22%;
+.local-chassis .rivet-upper {
+    top: 1px;
 }
 
-.cross-member-3 {
-    left: 36%;
+.local-chassis .rivet-lower {
+    bottom: 1px;
 }
 
-.cross-member-4 {
-    left: 50%;
+.local-chassis .rivet-left {
+    left: 20%;
 }
 
-.cross-member-5 {
-    left: 64%;
-}
-
-.cross-member-6 {
-    left: 78%;
-}
-
-.cross-member-7 {
-    left: 91%;
+.local-chassis .rivet-right {
+    right: 20%;
 }
 
 /* ============================================================
@@ -858,7 +826,7 @@
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    width: 140px;
+    width: 120px;
     height: 152px;
     z-index: 7;
 }
@@ -1400,11 +1368,12 @@
     flex-direction: row;
     align-items: center;
     justify-content: center;
-    flex: 0 0 160px;
+    flex: 0 0 120px;
     min-height: 520px;
     padding: 0;
     position: relative;
-    width: 160px;
+    width: 120px;
+    margin-right: 180px;
     z-index: 10;
 }
 
@@ -1414,7 +1383,7 @@
 
 .truck-cabin-img {
     position: absolute;
-    right: -160px;
+    right: 0;
     /* Aligned at the front/start of the chassis underlay */
     top: 50%;
     transform: translateY(-50%) rotate(0deg);
@@ -1430,12 +1399,43 @@
 }
 
 .stepney-section {
-    flex: 0 0 106px;
+    flex: 0 0 auto;
     min-height: 520px;
+    background: rgba(59, 130, 246, 0.04);
+    border-left: 1.5px dashed rgba(59, 130, 246, 0.35);
+    border-right: 1.5px dashed rgba(59, 130, 246, 0.35);
+    border-radius: 8px;
+    box-shadow: inset 0 0 16px rgba(59, 130, 246, 0.06);
+}
+
+.stepney-section .axle-label {
+    color: #3b82f6 !important;
+    font-weight: 800;
+    text-shadow: 0 0 6px rgba(59, 130, 246, 0.2);
 }
 
 .stepney-section .axle-columns {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 100%;
     height: 152px;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    z-index: 7;
+}
+
+.stepney-section .axle-column {
+    width: 120px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+    box-sizing: border-box;
 }
 
 .stepney-section .axle-bar {

@@ -39,39 +39,16 @@
         <!-- ======================================================
              VEHICLE MECHANICAL FRAME (CHASSIS & SHAFT BACKGROUND)
              ====================================================== -->
-        <div class="chassis-frame" [style.left.px]="stepneyColumns().length ? 160 : 20">
+        <div class="chassis-frame" [style.left.px]="stepneyColumns().length ? (stepneyColumns().length * 120) : 20">
           <div class="main-rail rail-upper">
             <span class="rail-highlight"></span>
-            <span class="rail-rivet rivet-1"></span>
-            <span class="rail-rivet rivet-2"></span>
-            <span class="rail-rivet rivet-3"></span>
-            <span class="rail-rivet rivet-4"></span>
-            <span class="rail-rivet rivet-5"></span>
-            <span class="rail-rivet rivet-6"></span>
-            <span class="rail-rivet rivet-7"></span>
-            <span class="rail-rivet rivet-8"></span>
           </div>
           <div class="main-rail rail-lower">
             <span class="rail-highlight"></span>
-            <span class="rail-rivet rivet-1"></span>
-            <span class="rail-rivet rivet-2"></span>
-            <span class="rail-rivet rivet-3"></span>
-            <span class="rail-rivet rivet-4"></span>
-            <span class="rail-rivet rivet-5"></span>
-            <span class="rail-rivet rivet-6"></span>
-            <span class="rail-rivet rivet-7"></span>
-            <span class="rail-rivet rivet-8"></span>
           </div>
-          <div class="cross-member cross-member-1"><span class="cross-highlight"></span></div>
-          <div class="cross-member cross-member-2"><span class="cross-highlight"></span></div>
-          <div class="cross-member cross-member-3"><span class="cross-highlight"></span></div>
-          <div class="cross-member cross-member-4"><span class="cross-highlight"></span></div>
-          <div class="cross-member cross-member-5"><span class="cross-highlight"></span></div>
-          <div class="cross-member cross-member-6"><span class="cross-highlight"></span></div>
-          <div class="cross-member cross-member-7"><span class="cross-highlight"></span></div>
         </div>
 
-        <div class="propeller-shaft-assembly" [style.left.px]="stepneyColumns().length ? 230 : 80">
+        <div class="propeller-shaft-assembly" [style.left.px]="stepneyColumns().length ? (stepneyColumns().length * 120 + 70) : 80">
           <div class="universal-joint universal-joint-rear">
             <span class="joint-horizontal"></span>
             <span class="joint-vertical"></span>
@@ -108,8 +85,17 @@
         <img src="images/vehicle/truckCabin.png" class="truck-cabin-img" alt="Truck Cabin">
 
         @if (stepneyColumns().length) {
-        <div class="axle-section stepney-section" [class.wide]="stepneyColumns().length > 1">
+        <div class="axle-section stepney-section" [style.width.px]="stepneyColumns().length * 120">
           <span class="axle-label">Stepney</span>
+
+          <!-- Local Chassis Elements (Cross-member & Rivets) -->
+          <div class="local-chassis">
+            <div class="cross-member"><span class="cross-highlight"></span></div>
+            <span class="rail-rivet rivet-upper rivet-left"></span>
+            <span class="rail-rivet rivet-upper rivet-right"></span>
+            <span class="rail-rivet rivet-lower rivet-left"></span>
+            <span class="rail-rivet rivet-lower rivet-right"></span>
+          </div>
 
           <div class="axle-columns stepney-columns">
             @for (column of stepneyColumns(); track column.left.label) {
@@ -188,6 +174,15 @@
         @for (axle of rearDiagramAxles(); track axle.axle) {
         <div class="axle-section axle-diagram-section">
           <span class="axle-label">{{ axle.label }}</span>
+
+          <!-- Local Chassis Elements (Cross-member & Rivets) -->
+          <div class="local-chassis">
+            <div class="cross-member"><span class="cross-highlight"></span></div>
+            <span class="rail-rivet rivet-upper rivet-left"></span>
+            <span class="rail-rivet rivet-upper rivet-right"></span>
+            <span class="rail-rivet rivet-lower rivet-left"></span>
+            <span class="rail-rivet rivet-lower rivet-right"></span>
+          </div>
 
           <div class="axle-assembly rear-axle">
             <!-- COMPLETE VERTICAL AXLE TUBE -->
@@ -366,6 +361,15 @@
         }
 
         <div class="truck-cab">
+          <!-- Local Chassis Elements (Cross-member & Rivets) -->
+          <div class="local-chassis">
+            <div class="cross-member"><span class="cross-highlight"></span></div>
+            <span class="rail-rivet rivet-upper rivet-left"></span>
+            <span class="rail-rivet rivet-upper rivet-right"></span>
+            <span class="rail-rivet rivet-lower rivet-left"></span>
+            <span class="rail-rivet rivet-lower rivet-right"></span>
+          </div>
+
           @if (frontAxleColumn(); as front) {
           <div class="axle-assembly front-axle">
             <!-- COMPLETE VERTICAL AXLE TUBE -->
@@ -502,12 +506,13 @@
 
         <div class="field">
           <label>Vehicle Current KM</label>
-          <p-inputNumber formControlName="vehicleCurrentKm" [min]="0" placeholder="e.g. 95000"></p-inputNumber>
+          <p-inputNumber formControlName="vehicleCurrentKm" [min]="0" [readonly]="true"
+            placeholder="e.g. 95000"></p-inputNumber>
         </div>
 
         <div class="field">
           <label>Current Depth (mm)</label>
-          <p-inputNumber formControlName="currentDepth" [min]="0" [maxFractionDigits]="2"
+          <p-inputNumber formControlName="currentDepth" [min]="0" [maxFractionDigits]="2" [readonly]="true"
             placeholder="e.g. 8.5"></p-inputNumber>
         </div>
       </form>
@@ -560,12 +565,13 @@
 
         <div class="field">
           <label>Vehicle Current KM</label>
-          <p-inputNumber formControlName="vehicleCurrentKm" [min]="0" placeholder="e.g. 75000"></p-inputNumber>
+          <p-inputNumber formControlName="vehicleCurrentKm" [min]="0" [readonly]="true"
+            placeholder="e.g. 75000"></p-inputNumber>
         </div>
 
         <div class="field">
           <label>Issue NSD (mm)</label>
-          <p-inputNumber formControlName="issueNsd" [min]="0" [maxFractionDigits]="2"
+          <p-inputNumber formControlName="issueNsd" [min]="0" [maxFractionDigits]="2" [readonly]="true"
             placeholder="e.g. 16.5"></p-inputNumber>
         </div>
       </form>
