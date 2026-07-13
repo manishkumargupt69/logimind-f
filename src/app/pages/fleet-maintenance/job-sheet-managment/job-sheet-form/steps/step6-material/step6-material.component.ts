@@ -167,7 +167,54 @@ export class Step6MaterialComponent implements OnInit, OnChanges {
   @Output() openIssueHistory = new EventEmitter<number>();
   @Output() issueHistoryDialogVisibleChange = new EventEmitter<boolean>();
 
+  defaultItemGroupId: string | null = null;
+  itemGroupName = '';
+
   ngOnInit(): void {
+    if (!this.isReadOnly) {
+      this.loadItemGroupParam();
+    }
+  }
+
+  private loadItemGroupParam(): void {
+    this.facade.getProcessLevel('Fleet-Maintenance-Item-Group').subscribe({
+      next: (res: any) => {
+        const data = res?.data?.data || res?.data || [];
+        this.itemGroupName = data[0]?.parameterValue || 'Fleet Maintenance';
+        this.loadDefaultItemGroup();
+      },
+      error: () => {
+        this.itemGroupName = 'Fleet Maintenance';
+        this.loadDefaultItemGroup();
+      }
+    });
+  }
+
+  private loadDefaultItemGroup(): void {
+    const igPayload = {
+      page: 1,
+      limit: 1,
+      sortBy: 'nameCode',
+      sortOrder: 'asc',
+      filters: { nameCode: { contains: this.itemGroupName } }
+    };
+    this.facade.searchItemGroups(igPayload).subscribe({
+      next: (igRes: any) => {
+        const itemGroup = igRes?.data?.data?.[0] || igRes?.data?.[0];
+        const itemGroupId = itemGroup?.id;
+        if (itemGroupId) {
+          this.defaultItemGroupId = itemGroupId;
+          this.itemGroupName = itemGroup?.nameCode || this.itemGroupName;
+
+          if (this.showMaterialFormPanel && this.editingMaterialIndex === null && !this.materialForm.get('itemGroupId')?.value) {
+            this.materialForm.get('itemGroupId')?.setValue(this.defaultItemGroupId);
+            this.materialForm.get('itemSubGroupId')?.enable();
+            this.itemGroupChange.emit();
+          }
+          this.cdr.markForCheck();
+        }
+      }
+    });
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -187,6 +234,12 @@ export class Step6MaterialComponent implements OnInit, OnChanges {
             value: ctrl.get('itemCode')?.value,
             label: ctrl.get('itemName')?.value || ctrl.get('itemCode')?.value
           };
+        }
+      } else if (this.showMaterialFormPanel && this.editingMaterialIndex === null) {
+        if (this.defaultItemGroupId) {
+          this.materialForm.get('itemGroupId')?.setValue(this.defaultItemGroupId);
+          this.materialForm.get('itemSubGroupId')?.enable();
+          this.itemGroupChange.emit();
         }
       } else if (!this.materialForm?.get('itemGroupId')?.value) {
         this.selectedItemGroupData = null;

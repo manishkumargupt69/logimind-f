@@ -672,6 +672,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "selectExpenseDate": "Select Expense Date"
     },
     "label": {
+        "skillSets": "Skill Sets",
         "tyreFleetManagement": "Tyre Fleet Management",
         "driverMobile": "Driver Mobile",
         "nearestBranch": "Nearest Branch",
