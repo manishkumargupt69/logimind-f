@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, OnDestroy } from '@angular/core';
+import { Component, OnInit, inject, OnDestroy, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators, FormsModule } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
@@ -41,7 +41,7 @@ const RETURN_ROUTE = '/operations/fleet-operations/trip-advance-request';
   ],
   templateUrl: './trip-advance-request-form.component.html',
 })
-export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
+export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy, OnChanges {
   private fb = inject(FormBuilder);
   private utilityService = inject(UtilityService);
   private fleetOperationsService = inject(FleetOperationsService);
@@ -106,9 +106,9 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
     valueField: 'id'
   };
 
-  editId: string | null = null;
+  @Input() editId: string | null = null;
+  @Input() isViewMode = false;
   isEditMode = false;
-  isViewMode = false;
   selectedVehicleOption: any = null;
 
   showNoTripDialog = false;
@@ -160,8 +160,36 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
     if (state?.row?.id) {
       this.editId = state.row.id;
       this.isViewMode = state.viewMode === true;
+    }
+
+    if (this.editId) {
       this.isEditMode = !this.isViewMode;
-      this.loadDetail(this.editId!);
+      this.loadDetail(this.editId);
+    }
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['isViewMode'] && !changes['isViewMode'].firstChange) {
+      this.isViewMode = changes['isViewMode'].currentValue;
+      this.isEditMode = !this.isViewMode;
+      if (this.isViewMode && this.tripAdvanceForm) {
+        this.tripAdvanceForm.disable();
+      } else if (!this.isViewMode && this.tripAdvanceForm) {
+        this.tripAdvanceForm.enable();
+      }
+    }
+
+    if (changes['editId'] && !changes['editId'].firstChange) {
+      const newId = changes['editId'].currentValue;
+      this.editId = newId;
+      this.isEditMode = !this.isViewMode;
+      if (newId) {
+        this.loadDetail(newId);
+      } else {
+        if (this.tripAdvanceForm) {
+          this.tripAdvanceForm.reset();
+        }
+      }
     }
   }
 
@@ -244,13 +272,17 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
         tripNumber: data.tripNumber || data.trip?.tripNumber,
         gpsLocation: data.gpsLocation || data.trip?.gpsLocation || data.vehicle?.gpsLastLocation || null,
         gpsDateTime: data.gpsLocationDateTime || data.trip?.gpsLocationDateTime || data.trip?.gpsDateTime || data.vehicle?.gpsLastLocationTime || null,
+        startKm: data.vehicle?.initialKm || data.trip?.vehicle?.initialKm || data.trip?.initialKM || data.trip?.tripSheet?.initialKM || data.trip?.tripSheet?.initialKm || data.trip?.tripSheet?.startKm || data.trip?.startKm || data.trip?.initialKm || null,
+        kmsTillNow: data.vehicle?.totalKilometer || data.trip?.vehicle?.totalKilometer || data.trip?.totalKilometer || data.trip?.tripSheet?.totalKilometer || data.trip?.tripSheet?.kmsTillNow || data.trip?.kmsTillNow || null,
         tripSheet: data.tripSheetStartDate ? {
           tripSheetNumber: data.tripSheetNumber || data.trip?.tripSheet?.tripSheetNumber || 'N/A',
           startDate: data.tripSheetStartDate,
           fromDate: data.tripSheetStartDate,
           lastTrip: data.lastTrip || data.trip?.tripSheet?.lastTrip,
           lastTripNumber: data.lastTripNumber || data.trip?.tripSheet?.lastTripNumber,
-          status: data.tripSheetStatus || data.trip?.tripSheet?.status
+          status: data.tripSheetStatus || data.trip?.tripSheet?.status,
+          startKm: data.vehicle?.initialKm || data.trip?.vehicle?.initialKm || data.trip?.initialKM || data.trip?.tripSheet?.initialKM || data.trip?.tripSheet?.initialKm || data.trip?.tripSheet?.startKm || data.trip?.startKm || null,
+          kmsTillNow: data.vehicle?.totalKilometer || data.trip?.vehicle?.totalKilometer || data.trip?.totalKilometer || data.trip?.tripSheet?.totalKilometer || data.trip?.tripSheet?.kmsTillNow || data.trip?.kmsTillNow || null
         } : data.trip?.tripSheet
       };
     }
@@ -412,8 +444,8 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
               routeName: trip.routeName || (trip.source && trip.destination ? `${trip.source} - ${trip.destination}` : '') || (trip.tripSheet?.fromLocation && trip.tripSheet?.toLocation ? `${trip.tripSheet.fromLocation.nameCode || trip.tripSheet.fromLocation} - ${trip.tripSheet.toLocation.nameCode || trip.tripSheet.toLocation}` : trip.tripLocation || ''),
               gpsLocation: trip.gpsLocation || trip.vehicle?.gpsLastLocation || null,
               gpsDateTime: trip.gpsDateTime || trip.gpsLocationDateTime || trip.vehicle?.gpsLastLocationTime || null,
-              startKm: trip.tripSheet?.startKm || trip.startKm || null,
-              kmsTillNow: trip.tripSheet?.kmsTillNow || trip.kmsTillNow || null
+              startKm: trip.vehicle?.initialKm || trip.initialKM || trip.tripSheet?.initialKM || trip.tripSheet?.initialKm || trip.tripSheet?.startKm || trip.startKm || trip.initialKm || null,
+              kmsTillNow: trip.vehicle?.totalKilometer || trip.totalKilometer || trip.tripSheet?.totalKilometer || trip.tripSheet?.kmsTillNow || trip.kmsTillNow || null
             };
 
             const vNum = trip.vehicleNumber || trip.vehicle?.vehicleNumber || 'N/A';
@@ -425,22 +457,20 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
               .pipe(takeUntil(this.destroy$))
               .subscribe({
                 next: (res: any) => {
-                  console.log('--- onVehicleChange forkJoin Res ---', res);
-
                   let budgetData = res.budget?.data?.data || res.budget?.data || res.budget || {};
                   if (Array.isArray(budgetData)) {
                     budgetData = budgetData[0] || {};
                   }
-                  console.log('--- onVehicleChange BudgetData Unpacked ---', budgetData);
                   const advance = budgetData.budgetAmount !== undefined ? budgetData.budgetAmount
                     : (budgetData.advance !== undefined ? budgetData.advance
                       : (budgetData.budgetedCash !== undefined ? budgetData.budgetedCash : 0));
-                  const fuel = budgetData.budgetedHSD !== undefined ? budgetData.budgetedHSD
+                  const fuel = budgetData.budgetedHSDAmount !== undefined ? budgetData.budgetedHSDAmount
                     : (budgetData.fuel !== undefined ? budgetData.fuel
                       : (budgetData.budgetedDiesel !== undefined ? budgetData.budgetedDiesel : 0));
-                  const fuelLtr = budgetData.budgetedHSDLtr !== undefined ? budgetData.budgetedHSDLtr
-                    : (budgetData.budgetedDieselLtr !== undefined ? budgetData.budgetedDieselLtr
-                      : (budgetData.budgetedHsdLtr !== undefined ? budgetData.budgetedHsdLtr : 0));
+                  const fuelLtr = budgetData.budgetedHSD !== undefined ? budgetData.budgetedHSD
+                    : (budgetData.budgetedHSDLtr !== undefined ? budgetData.budgetedHSDLtr
+                      : (budgetData.budgetedDieselLtr !== undefined ? budgetData.budgetedDieselLtr
+                        : (budgetData.budgetedHsdLtr !== undefined ? budgetData.budgetedHsdLtr : 0)));
                   const other = budgetData.otherCashAdvance !== undefined ? budgetData.otherCashAdvance
                     : (budgetData.other !== undefined ? budgetData.other : 0);
                   const alreadyGivenAdvance = budgetData.advDisbursedAmount !== undefined ? budgetData.advDisbursedAmount
@@ -460,18 +490,20 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
                   if (Array.isArray(unsettledData)) {
                     unsettledData = unsettledData[0] || {};
                   }
-                  console.log('--- onVehicleChange UnsettledData Unpacked ---', unsettledData);
-                  const unsettledAdvance = unsettledData.advReqAmount !== undefined ? unsettledData.advReqAmount
-                    : (unsettledData.unsettledCash !== undefined ? unsettledData.unsettledCash
-                      : (unsettledData.unsettledAdvance !== undefined ? unsettledData.unsettledAdvance
-                        : (unsettledData.advance !== undefined ? unsettledData.advance : 0)));
-                  const unsettledFuel = unsettledData.advReqHSDAmount !== undefined ? unsettledData.advReqHSDAmount
-                    : (unsettledData.unsettledDiesel !== undefined ? unsettledData.unsettledDiesel
-                      : (unsettledData.unsettledFuel !== undefined ? unsettledData.unsettledFuel
-                        : (unsettledData.fuel !== undefined ? unsettledData.fuel : 0)));
-                  const unsettledFuelLtr = unsettledData.unsettledDieselLtr !== undefined ? unsettledData.unsettledDieselLtr
-                    : (unsettledData.unsettledFuelLtr !== undefined ? unsettledData.unsettledFuelLtr
-                      : (unsettledData.unsettledHsdLtr !== undefined ? unsettledData.unsettledHsdLtr : 0));
+                  const unsettledAdvance = unsettledData.budgetAmount !== undefined ? unsettledData.budgetAmount
+                    : (unsettledData.advReqAmount !== undefined ? unsettledData.advReqAmount
+                      : (unsettledData.unsettledCash !== undefined ? unsettledData.unsettledCash
+                        : (unsettledData.unsettledAdvance !== undefined ? unsettledData.unsettledAdvance
+                          : (unsettledData.advance !== undefined ? unsettledData.advance : 0))));
+                  const unsettledFuel = unsettledData.budgetedHSDAmount !== undefined ? unsettledData.budgetedHSDAmount
+                    : (unsettledData.advReqHSDAmount !== undefined ? unsettledData.advReqHSDAmount
+                      : (unsettledData.unsettledDiesel !== undefined ? unsettledData.unsettledDiesel
+                        : (unsettledData.unsettledFuel !== undefined ? unsettledData.unsettledFuel
+                          : (unsettledData.fuel !== undefined ? unsettledData.fuel : 0))));
+                  const unsettledFuelLtr = unsettledData.budgetedHSD !== undefined ? unsettledData.budgetedHSD
+                    : (unsettledData.unsettledDieselLtr !== undefined ? unsettledData.unsettledDieselLtr
+                      : (unsettledData.unsettledFuelLtr !== undefined ? unsettledData.unsettledFuelLtr
+                        : (unsettledData.unsettledHsdLtr !== undefined ? unsettledData.unsettledHsdLtr : 0)));
                   const unsettledOther = unsettledData.unsettledOther !== undefined ? unsettledData.unsettledOther
                     : (unsettledData.unsettledOtherCash !== undefined ? unsettledData.unsettledOtherCash
                       : (unsettledData.other !== undefined ? unsettledData.other : 0));
@@ -491,7 +523,6 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
                     unsettledOther,
                     unsettledAmount: unsettledAdvance + unsettledFuel + unsettledOther
                   };
-                  console.log('--- onVehicleChange budgetDetails Mapped ---', this.budgetDetails);
                 }
               });
 
@@ -701,7 +732,7 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
       vehicleId: formValue.vehicleId,
       advanceTypeId: formValue.advanceRequestId,
       advancePurposeId: formValue.advancePurposeId,
-      advanceAmount: formValue.advanceAmount,
+      advanceAmount: formValue.advanceAmount || 0,
       tripId: this.tripDetails?.id,
       tripNumber: this.tripDetails?.tripNumber || this.tripDetails?.tripNo,
       customerId: this.tripDetails?.customerId || null,
@@ -722,7 +753,7 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
       tripLoadTo: this.tripDetails?.tripLoadTo || this.tripDetails?.tripSheet?.toLocation?.nameCode || this.tripDetails?.tripSheet?.toLocation || this.tripDetails?.toLocation || null,
       tripStatus: this.tripDetails?.status?.codeValue || this.tripDetails?.status || null,
       tripSheetStatus: this.tripDetails?.tripSheet?.status?.codeValue || this.tripDetails?.tripSheet?.status || null,
-      hsdLtr: formValue.hsdLtr || null,
+      hsdLtr: formValue.hsdLtr || 0,
       budgetedCash: this.budgetDetails?.advance || 0,
       budgetedDiesel: this.budgetDetails?.fuel || 0,
       advanceGivenCash: this.budgetDetails?.alreadyGivenAdvance || 0,
@@ -740,10 +771,6 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
     };
 
     payload.submit = isSubmitAction;
-    console.log('--- Trip Advance Form Submit ---');
-    console.log('isSubmitAction:', isSubmitAction);
-    console.log('Payload submit:', payload.submit);
-    console.log('Payload:', payload);
 
     const formData = new FormData();
     formData.append('data', JSON.stringify(payload));
@@ -775,7 +802,6 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy {
       }
     });
   }
-
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();

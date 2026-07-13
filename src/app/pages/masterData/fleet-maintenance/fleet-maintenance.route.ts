@@ -65,5 +65,11 @@ export const FLEET_MAINTENANCE_ROUTES: Routes = [
         path: 'tyre-master',
         data: { breadcrumb: 'Tyre Master' },
         loadComponent: () => import('./tyre-master/tyre-master.component').then((m) => m.TyreMasterComponent)
+    },
+    {
+        path: 'tyre-master/tyre-master-form',
+        data: {breadcrumb: 'Tyre Master Form'},
+        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
+        canActivate : [FormAccessGuard]
     }
 ];
