@@ -775,9 +775,8 @@ export class FormComponent implements OnInit {
       this.configService.updateJobMaster(id, payload).subscribe({
         next: (response: any) => {
           this.utilityService.showSuccess(response?.message || 'Job updated successfully.');
-          if (!reload && response?.data?.id) {
-            window.history.state.row = response?.data;
-            this.router.navigate(['/master/config/job-form'], { state: { row: response?.data } });
+          if (!reload) {
+            this.clearForm();
           } else {
             this.router.navigate(['/master/config/job-form']);
           }
@@ -790,9 +789,8 @@ export class FormComponent implements OnInit {
       this.configService.addJobMaster(payload).subscribe({
         next: (response: any) => {
           this.utilityService.showSuccess(response?.message || 'Job added successfully.');
-          if (!reload && response?.data?.id) {
-            window.history.state.row = response?.data;
-            this.router.navigate(['/master/config/job-form'], { state: { row: response?.data } });
+          if (!reload) {
+            this.clearForm();
           } else {
             this.router.navigate(['/master/config/job-form']);
           }
@@ -803,6 +801,31 @@ export class FormComponent implements OnInit {
       });
     }
 
+  }
+
+  clearForm() {
+    this.jobForm.reset({
+      jobLocation: null,
+      jobNameId: null,
+      jobType: null,
+      purposeId: null,
+      descriptions: '',
+      sequence: 1,
+      timeDuration: 0,
+      mandatory: true,
+      resources: false,
+      equipments: false,
+      materials: false,
+      instructions: false,
+    });
+    while (this.jobEquipment.length > 0) this.jobEquipment.removeAt(0);
+    while (this.jobResources.length > 0) this.jobResources.removeAt(0);
+    while (this.materialIssues.length > 0) this.materialIssues.removeAt(0);
+    while (this.jobInstruction.length > 0) this.jobInstruction.removeAt(0);
+    this.addEditType = 'Save';
+    this.jobId = '';
+    this.initialState = null;
+    this.errorMessage = '';
   }
 
   cancelEdit() {
