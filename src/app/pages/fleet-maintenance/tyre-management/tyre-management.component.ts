@@ -248,7 +248,17 @@ export class TyreManagementComponent {
     const stepneyTyres = tyres.filter((tyre) => this.normalize(tyre.wheelPosition?.codeValue ?? '') === target);
 
     if (!stepneyTyres.length) {
-      return [];
+      return [{
+        left: {
+          label: STEPNEY_LABEL,
+          axle: 0,
+          side: 'left',
+          slot: 'single',
+          tyre: null,
+          statusMeta: EMPTY_STATUS_META
+        },
+        right: null
+      }];
     }
 
     const views: StepneyView[] = stepneyTyres.map((tyre, index) => ({

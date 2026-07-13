@@ -23,6 +23,7 @@ import { TableModule } from 'primeng/table';
 import { JobSheetFormService } from '@/pages/fleet-maintenance/job-sheet-managment/job-sheet-form.service';
 import { OrmFormComponent } from '@/pages/fleet-maintenance/orm/orm-form/orm-form.component';
 import { TripViewDialogComponent } from '@/pages/masterData/fleet/trip/trip-view-dialog/trip-view-dialog.component';
+import { TripAdvanceRequestFormComponent } from '@/pages/operations/Fleet-operations/Trip-Advance-Request/trip-advance-request-form/trip-advance-request-form.component';
 
 @Component({
   selector: 'app-approval',
@@ -43,6 +44,7 @@ import { TripViewDialogComponent } from '@/pages/masterData/fleet/trip/trip-view
     JobSheetFormComponent,
     OrmFormComponent,
     TripViewDialogComponent,
+    TripAdvanceRequestFormComponent,
     TableModule],
   templateUrl: './approval.component.html',
   styleUrl: './approval.component.scss',
@@ -211,6 +213,12 @@ export class ApprovalComponent implements OnInit, OnDestroy {
           case 'orm':
             documentId = this.selectedHyperlinkRow.ormId;
             this.masterType = 'orm';
+            break;
+
+          case 'trip advance request':
+          case 'trip advance requestst':
+            documentId = this.selectedHyperlinkRow.tripAdvanceRequestId || this.selectedHyperlinkRow.id;
+            this.masterType = 'tripAdvance';
             break;
 
           case 'trip': {
