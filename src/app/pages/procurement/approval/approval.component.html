@@ -164,7 +164,8 @@
     </app-contract-form>
   </div>
 
-  <div class="dialog-body" *ngIf="fromPage!=='Contract' && fromPage!=='GSRN' && fromPage!=='ORM' && fromPage?.toLowerCase() !== 'jobsheet' && fromPage?.toLowerCase() !== 'trip'">
+  <div class="dialog-body"
+    *ngIf="fromPage!=='Contract' && fromPage!=='GSRN' && fromPage!=='ORM' && fromPage?.toLowerCase() !== 'jobsheet' && fromPage?.toLowerCase() !== 'trip' && fromPage?.toLowerCase() !== 'trip advance request' && fromPage?.toLowerCase() !== 'trip advance requestst'">
     <app-master-form [selectedData]="selectedHyperlinkRow" [masterType]="masterType" [isReadOnly]="true"
       [fromUrl]="returnUrl">
     </app-master-form>
@@ -183,6 +184,12 @@
       [showActions]="false"></app-job-sheet-form>
   </div>
 
+  <div class="dialog-body"
+    *ngIf="fromPage?.toLowerCase() === 'trip advance request' || fromPage?.toLowerCase() === 'trip advance requestst'">
+    <app-trip-advance-request-form [editId]="selectedHyperlinkRow.id"
+      [isViewMode]="true"></app-trip-advance-request-form>
+  </div>
+
   <ng-template pTemplate="footer">
     <p-button [label]="t('buttons.close', 'Close')" icon="pi pi-times" (onClick)="closeDialog()"
       styleClass="p-button-primary">
@@ -193,8 +200,5 @@
 <p-confirmDialog></p-confirmDialog>
 
 <!-- Trip View Dialog -->
-<app-trip-view-dialog
-  [(visible)]="showTripViewDialog"
-  [tripId]="tripViewId"
-  (closed)="closeTripViewDialog()">
+<app-trip-view-dialog [(visible)]="showTripViewDialog" [tripId]="tripViewId" (closed)="closeTripViewDialog()">
 </app-trip-view-dialog>

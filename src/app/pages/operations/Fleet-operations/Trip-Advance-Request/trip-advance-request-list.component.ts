@@ -43,6 +43,20 @@ export class TripAdvanceRequestListComponent implements OnInit, OnDestroy {
     { field: 'tripNumber', headerName: 'Trip Number', flex: 1, minWidth: 150 },
     { field: 'driverName', headerName: 'Driver Name', flex: 1, minWidth: 150 },
     { field: 'advanceAmount', headerName: 'Amount', flex: 1, minWidth: 120 },
+    {
+      field: 'fuelCity.name',
+      headerName: 'Fuel City',
+      flex: 1,
+      minWidth: 150,
+      valueGetter: (params: any) => params.data?.fuelCity?.name || params.data?.fuelCity?.nameCode || ''
+    },
+    {
+      field: 'vehicle.gpsLastLocation',
+      headerName: 'GPS Location',
+      flex: 1,
+      minWidth: 180
+    },
+    { field: 'advanceGivenCash', headerName: 'Advance Given (Cash)', flex: 1, minWidth: 150 },
     { field: 'status', headerName: 'Status', flex: 1, minWidth: 120 }
   ];
 
@@ -109,6 +123,7 @@ export class TripAdvanceRequestListComponent implements OnInit, OnDestroy {
 
   getData(payload: any) {
     this.tripAdvanceRequestService.getTripAdvanceRequests(this.buildPayload()).subscribe((response) => {
+      console.log('--- getTripAdvanceRequests Response ---', response);
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
@@ -129,7 +144,8 @@ export class TripAdvanceRequestListComponent implements OnInit, OnDestroy {
         hsdSource: true,
         fuelType: true,
         fuelVendor: true,
-        fuelCityId: true,
+        fuelCity: true,
+        vehicle: { select: { gpsLastLocation: true } }
       },
       ...extra
     };

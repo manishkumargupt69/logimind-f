@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { environment } from '../../../environment/environment';
 import { TranslationService } from '@/core/i18n/translation.service';
-import { PRODUCT_MODEL_ENDPOINTS, PROCESS_LEVEL_ENDPOINTS, USER_ENDPOINTS, OEM_PRODUCT_ENDPOINTS } from '@/apiEndPoint';
+import { PRODUCT_MODEL_ENDPOINTS,QUICK_CODE_ENDPOINTS, PROCESS_LEVEL_ENDPOINTS, USER_ENDPOINTS, OEM_PRODUCT_ENDPOINTS, STORE_ENDPOINTS, LOCATION_ENDPOINTS, VEHICLE_ENDPOINTS, VENDOR_ENDPOINTS, ITEM_ENDPOINTS } from '@/apiEndPoint';
 
 
 @Injectable({ providedIn: 'root' })
@@ -21990,6 +21990,392 @@ export class MasterFieldConfigService {
           }
         ];
       }
+      case 'tyre': {
+        return [
+          {
+            group: 'group.basicInformation',
+            fields: [
+              {
+                name: 'tyreNumber',
+                label: 'label.tyreNumber',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'text',
+                  editable: true,
+                  validations: { required: true },
+                  errorMessages: { required: 'Tyre Number is required' }
+                },
+                placeholder: 'Enter Tyre Number',
+                transformType: 'allUppercase'
+              },
+              {
+                name: 'tyreItemId',
+                label: 'label.tyreItem',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: { required: true },
+                  errorMessages: { required: 'Tyre Item is required' }
+                },
+                options: {
+                  type: 'dynamic',
+                  endpoint: ITEM_ENDPOINTS.GET_ALL,
+                  payload: {
+                    select: {
+                      itemSubGroup: { select: { itemSubGroupName: true } },
+                      id: true,
+                      nameCode: true
+                    },
+                    filters: { itemSubGroup: { itemSubGroupName: 'Tyre' } },
+                    sortBy: 'nameCode',
+                    sortOrder: 'asc'
+                  },
+                  optionLabel: 'nameCode',
+                  optionValue: 'id'
+                },
+                placeholder: 'Select Tyre Item'
+              },
+              {
+                name: 'tyreTypeId',
+                label: 'label.tyreType',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true
+                },
+                options: {
+                  type: 'dynamic',
+                  endpoint: QUICK_CODE_ENDPOINTS.GET_ALL,
+                  payload: {
+                    filters: { codeType: 'TyreType' },
+                    sortBy: 'codeValue',
+                    sortOrder: 'asc'
+                  },
+                  optionLabel: 'codeValue',
+                  optionValue: 'id'
+                },
+                placeholder: 'Select Tyre Type'
+              },
+              {
+                name: 'make',
+                label: 'label.make',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'text',
+                  editable: true
+                },
+                placeholder: 'Enter Make'
+              },
+              {
+                name: 'model',
+                label: 'label.model',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'text',
+                  editable: true
+                },
+                placeholder: 'Enter Model'
+              },
+              {
+                name: 'size',
+                label: 'label.size',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'text',
+                  editable: true
+                },
+                placeholder: 'Enter Size'
+              },
+              {
+                name: 'purchaseDate',
+                label: 'label.purchaseDate',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'date',
+                  editable: true
+                },
+                placeholder: 'Select Purchase Date'
+              },
+              {
+                name: 'purchaseBillNo',
+                label: 'label.purchaseBillNo',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'text',
+                  editable: true
+                },
+                placeholder: 'Enter Purchase Bill No.'
+              },
+              {
+                name: 'purchaseCost',
+                label: 'label.purchaseCost',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'number',
+                  editable: true
+                },
+                placeholder: 'Enter Purchase Cost'
+              },
+              {
+                name: 'currentCost',
+                label: 'label.currentCost',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'number',
+                  editable: true
+                },
+                placeholder: 'Enter Current Cost'
+              },
+              {
+                name: 'vendorId',
+                label: 'label.vendor',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true
+                },
+                options: {
+                  type: 'dynamic',
+                  endpoint: VENDOR_ENDPOINTS.GET_ALL,
+                  payload: {
+                    sortBy: 'nameCode',
+                    sortOrder: 'asc'
+                  },
+                  optionLabel: 'nameCode',
+                  optionValue: 'id'
+                },
+                placeholder: 'Select Vendor'
+              },
+              {
+                name: 'remarks',
+                label: 'label.remarks',
+                colClass: 'col-span-6',
+                config: {
+                  type: 'textarea',
+                  editable: true
+                },
+                placeholder: 'Enter Remarks'
+              }
+            ]
+          },
+          {
+            group: 'group.statusInformation',
+            fields: [
+              {
+                name: 'statusId',
+                label: 'label.status',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true
+                },
+                options: {
+                  type: 'dynamic',
+                  endpoint: QUICK_CODE_ENDPOINTS.GET_ALL,
+                  payload: {
+                    filters: { codeType: 'TyreStatus' },
+                    sortBy: 'codeValue',
+                    sortOrder: 'asc'
+                  },
+                  optionLabel: 'codeValue',
+                  optionValue: 'id'
+                },
+                placeholder: 'Select Status'
+              },
+              {
+                name: 'stockStatusId',
+                label: 'label.stockStatus',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true
+                },
+                options: {
+                  type: 'dynamic',
+                  endpoint: QUICK_CODE_ENDPOINTS.GET_ALL,
+                  payload: {
+                    filters: { codeType: 'StockStatus' },
+                    sortBy: 'codeValue',
+                    sortOrder: 'asc'
+                  },
+                  optionLabel: 'codeValue',
+                  optionValue: 'id'
+                },
+                placeholder: 'Select Stock Status'
+              },
+              {
+                name: 'totalKms',
+                label: 'label.totalKms',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'number',
+                  editable: true
+                },
+                placeholder: 'Total Kms'
+              },
+              {
+                name: 'currentKms',
+                label: 'label.currentKms',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'number',
+                  editable: true
+                },
+                placeholder: 'Enter Current Kms'
+              },
+              {
+                name: 'currentDepth',
+                label: 'label.currentDepth',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'number',
+                  editable: true
+                },
+                placeholder: 'Enter Current Depth'
+              },
+              {
+                name: 'initialKm',
+                label: 'label.initialKm',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'number',
+                  editable: true
+                },
+                placeholder: 'Enter Initial Km'
+              },
+              {
+                name: 'life',
+                label: 'label.life',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'number',
+                  editable: true
+                },
+                placeholder: 'Life (%)'
+              }
+            ]
+          },
+          {
+            group: 'group.vehicleAssignment',
+            fields: [
+              {
+                name: 'oemVehicleId',
+                label: 'label.oemVehicle',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true
+                },
+                options: {
+                  type: 'dynamic',
+                  endpoint: VEHICLE_ENDPOINTS.GET_ALL,
+                  payload: {
+                    sortBy: 'vehicleNumber',
+                    sortOrder: 'asc'
+                  },
+                  optionLabel: 'vehicleNumber',
+                  optionValue: 'id'
+                },
+                placeholder: 'Select OEM Vehicle'
+              },
+              {
+                name: 'currentVehicleId',
+                label: 'label.currentVehicle',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true
+                },
+                options: {
+                  type: 'dynamic',
+                  endpoint: VEHICLE_ENDPOINTS.GET_ALL,
+                  payload: {
+                    sortBy: 'vehicleNumber',
+                    sortOrder: 'asc'
+                  },
+                  optionLabel: 'vehicleNumber',
+                  optionValue: 'id'
+                },
+                placeholder: 'Select Current Vehicle'
+              },
+              {
+                name: 'currentLocationId',
+                label: 'label.currentLocation',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true
+                },
+                options: {
+                  type: 'dynamic',
+                  endpoint: LOCATION_ENDPOINTS.GET_ALL,
+                  payload: {
+                    sortBy: 'nameCode',
+                    sortOrder: 'asc'
+                  },
+                  optionLabel: 'nameCode',
+                  optionValue: 'id'
+                },
+                placeholder: 'Select Current Location'
+              },
+              {
+                name: 'currentStoreId',
+                label: 'label.currentStore',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true
+                },
+                options: {
+                  type: 'dynamic',
+                  endpoint: STORE_ENDPOINTS.GET_ALL,
+                  payload: {
+                    sortBy: 'storeName',
+                    sortOrder: 'asc'
+                  },
+                  optionLabel: 'storeName',
+                  optionValue: 'id'
+                },
+                placeholder: 'Select Current Store'
+              },
+              {
+                name: 'wheelPositionId',
+                label: 'label.tyrePosition',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true
+                },
+                options: {
+                  type: 'dynamic',
+                  endpoint: QUICK_CODE_ENDPOINTS.GET_ALL,
+                  payload: {
+                    filters: {
+                      codeType: 'TyreWheelPosition'
+                    },
+                    sortBy: 'codeValue',
+                    sortOrder: 'asc'
+                  },
+                  optionLabel: 'codeValue',
+                  optionValue: 'id'
+                },
+                placeholder: 'Select Wheel Position'
+              },
+              {
+                name: 'stepney',
+                label: 'label.stepney',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'checkbox',
+                  editable: true
+                }
+              }
+            ]
+          }
+        ];
+      }
+
       default: return [];
 
     }
