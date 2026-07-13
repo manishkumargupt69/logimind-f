@@ -113,10 +113,6 @@
 
       <!-- View Toggle Button - Only show if any detail section is enabled -->
       <div *ngIf="hasDetailSections" class="flex-shrink-0">
-        <button pButton type="button" icon= "pi pi-refresh"
-          label="" pTooltip="Refresh All Dropdowns" class="p-button-outlined p-button-secondary"
-          (click)="fetchAllTabularOptions()">
-        </button>
         <button pButton type="button" [icon]="viewMode === 'list' ? 'pi pi-table' : 'pi pi-list'"
           [label]="viewMode === 'list' ? 'Tab' : 'List'" class="p-button-outlined p-button-secondary"
           (click)="toggleViewMode()">
@@ -328,12 +324,18 @@
                 </p-dropdown>
               </td>
               <td class="px-4 py-3 border-r border-gray-200 min-w-[150px]">
-                <p-dropdown [options]="uomOptions" formControlName="baseUom" [optionLabel]="'label'"
-                  [optionValue]="'value'" [placeholder]="'Select Base UOM'" [showClear]="!viewOnly" [filter]="true"
-                  name="uom_{{i}}" [appendTo]="'body'" (onFilter)="onUOMTypeahead($event)"
-                  [panelStyle]="{ 'max-height': '300px', 'overflow': 'auto', 'z-index': 99999 }" [disabled]="viewOnly"
-                  styleClass="w-full min-w-[130px]">
-                </p-dropdown>
+                <app-lazy-dropdown
+                  formControlName="baseUom"
+                  endpoint="uom/search-uom"
+                  [payload]="lazyPayloads.uom"
+                  labelField="options"
+                  optionLabel="label"
+                  optionValue="value"
+                  [responseTransform]="uomResponseTransform"
+                  placeholder="Select Base UOM"
+                  [disabled]="viewOnly"
+                  [selectedOptionData]="resourceRowOptions[i]?.uom">
+                </app-lazy-dropdown>
               </td>
               <td class="px-4 py-3 border-r border-gray-200 min-w-[150px]">
                 <input type="number" min="1" formControlName="baseQty" name="baseQty_{{i}}"
@@ -341,12 +343,17 @@
                   placeholder="Enter Base Qty" />
               </td>
               <td class="px-4 py-3 border-r border-gray-200 min-w-[200px]">
-                <p-dropdown [options]="roleOptions" formControlName="roleId" [optionLabel]="'label'"
-                  [optionValue]="'value'" [placeholder]="'Select Role'" [showClear]="!viewOnly" [filter]="true"
-                  name="role_{{i}}" [appendTo]="'body'" (onFilter)="onRoleTypeahead($event)"
-                  [panelStyle]="{ 'max-height': '300px', 'overflow': 'auto', 'z-index': 99999 }" [disabled]="viewOnly"
-                  styleClass="w-full min-w-[180px]">
-                </p-dropdown>
+                <app-lazy-dropdown
+                  formControlName="roleId"
+                  endpoint="role/search-role"
+                  [payload]="lazyPayloads.role"
+                  labelField="nameCode"
+                  optionLabel="nameCode"
+                  optionValue="id"
+                  placeholder="Select Role"
+                  [disabled]="viewOnly"
+                  [selectedOptionData]="resourceRowOptions[i]?.role">
+                </app-lazy-dropdown>
               </td>
               <td class="px-4 py-3 border-r border-gray-200 min-w-[120px]">
                 <input type="number" min="1" formControlName="qty" name="qty_{{i}}"
@@ -419,28 +426,44 @@
             <tr *ngFor="let row of materialIssues.controls; let i = index" [formGroupName]="i"
               class="hover:bg-gray-50 transition-colors duration-150">
               <td *ngIf="materialField.type === 'Cleaning'" class="px-4 py-3 border-r border-gray-200 min-w-[200px]">
-                <p-dropdown [options]="buildingConfigurationOptions" formControlName="buildingConfigurationId"
-                  [optionLabel]="'label'" [optionValue]="'value'" [placeholder]="'Select ' + materialField.label"
-                  [showClear]="!viewOnly" [filter]="true" name="buildingConfigurationId_{{i}}" [appendTo]="'body'"
-                  [panelStyle]="{ 'max-height': '300px', 'overflow': 'auto', 'z-index': 99999 }" [disabled]="viewOnly"
-                  styleClass="w-full min-w-[180px]">
-                </p-dropdown>
+                <app-lazy-dropdown
+                  formControlName="buildingConfigurationId"
+                  endpoint="quick/search-generalCode"
+                  [payload]="lazyPayloads.buildingConfig"
+                  labelField="codeValue"
+                  optionLabel="codeValue"
+                  optionValue="id"
+                  [placeholder]="'Select ' + materialField.label"
+                  [disabled]="viewOnly"
+                  [selectedOptionData]="materialRowOptions[i]?.buildingConfig">
+                </app-lazy-dropdown>
               </td>
               <td *ngIf="materialField.type === 'Packing'" class="px-4 py-3 border-r border-gray-200 min-w-[200px]">
-                <p-dropdown [options]="articleOptions" formControlName="articleId" [optionLabel]="'label'"
-                  [optionValue]="'value'" [placeholder]="'Select ' + materialField.label" [showClear]="!viewOnly" [filter]="true"
-                  name="articleId_{{i}}" [appendTo]="'body'"
-                  [panelStyle]="{ 'max-height': '300px', 'overflow': 'auto', 'z-index': 99999 }" [disabled]="viewOnly"
-                  styleClass="w-full min-w-[180px]">
-                </p-dropdown>
+                <app-lazy-dropdown
+                  formControlName="articleId"
+                  endpoint="article/search-article"
+                  [payload]="lazyPayloads.article"
+                  labelField="nameCode"
+                  optionLabel="nameCode"
+                  optionValue="id"
+                  [placeholder]="'Select ' + materialField.label"
+                  [disabled]="viewOnly"
+                  [selectedOptionData]="materialRowOptions[i]?.article">
+                </app-lazy-dropdown>
               </td>
               <td class="px-4 py-3 border-r border-gray-200 min-w-[200px]">
-                <p-dropdown [options]="itemOptions" formControlName="itemId" [optionLabel]="'label'"
-                  [optionValue]="'value'" [placeholder]="'Select Item'" [showClear]="!viewOnly" [filter]="true"
-                  name="itemId_{{i}}" [appendTo]="'body'" (onChange)="onChangeItem($event, i)" (onFilter)="onItemTypeahead($event)"
-                  [panelStyle]="{ 'max-height': '300px', 'overflow': 'auto', 'z-index': 99999 }" [disabled]="viewOnly"
-                  styleClass="w-full min-w-[180px]">
-                </p-dropdown>
+                <app-lazy-dropdown
+                  formControlName="itemId"
+                  endpoint="item/search-item"
+                  [payload]="itemLazyPayload"
+                  labelField="nameCode"
+                  optionLabel="nameCode"
+                  optionValue="id"
+                  placeholder="Select Item"
+                  [disabled]="viewOnly"
+                  [selectedOptionData]="materialRowOptions[i]?.item"
+                  (optionSelect)="onItemSelect($event, i)">
+                </app-lazy-dropdown>
               </td>
               <td class="px-4 py-3 border-r border-gray-200 min-w-[120px]">
                 <input type="text" readonly formControlName="uom" name="uom_{{i}}"
@@ -509,20 +532,30 @@
             <tr *ngFor="let row of jobEquipment.controls; let i = index" [formGroupName]="i"
               class="hover:bg-gray-50 transition-colors duration-150">
               <td class="px-4 py-3 border-r border-gray-200 min-w-[250px]">
-                <p-dropdown [options]="equipmentOptions" formControlName="equipmentId" [optionLabel]="'label'"
-                  [optionValue]="'value'" [placeholder]="'Select Equipment'" [showClear]="!viewOnly" [filter]="true"
-                  name="equipmentId_{{i}}" [appendTo]="'body'" (onFilter)="onEquipmentFilter($event)"
-                  [panelStyle]="{ 'max-height': '300px', 'overflow': 'auto', 'z-index': 99999 }" [disabled]="viewOnly"
-                  styleClass="w-full min-w-[230px]">
-                </p-dropdown>
+                <app-lazy-dropdown
+                  formControlName="equipmentId"
+                  endpoint="item/search-item"
+                  [payload]="lazyPayloads.equipment"
+                  labelField="nameCode"
+                  optionLabel="nameCode"
+                  optionValue="id"
+                  placeholder="Select Equipment"
+                  [disabled]="viewOnly"
+                  [selectedOptionData]="equipmentRowOptions[i]?.equipment">
+                </app-lazy-dropdown>
               </td>
               <td class="px-4 py-3 border-r border-gray-200 min-w-[250px]">
-                <p-dropdown [options]="locationOptions" formControlName="locationId" [optionLabel]="'label'"
-                  [optionValue]="'value'" [placeholder]="'Select Location'" [showClear]="!viewOnly" [filter]="true"
-                  name="locationId_{{i}}" [appendTo]="'body'" (onFilter)="onLocationDropdownTypeahead($event)"
-                  [panelStyle]="{ 'max-height': '300px', 'overflow': 'auto', 'z-index': 99999 }" [disabled]="viewOnly"
-                  styleClass="w-full min-w-[230px]">
-                </p-dropdown>
+                <app-lazy-dropdown
+                  formControlName="locationId"
+                  endpoint="quick/search-generalCode"
+                  [payload]="lazyPayloads.location"
+                  labelField="codeValue"
+                  optionLabel="codeValue"
+                  optionValue="id"
+                  placeholder="Select Location"
+                  [disabled]="viewOnly"
+                  [selectedOptionData]="equipmentRowOptions[i]?.location">
+                </app-lazy-dropdown>
               </td>
               <td class="px-4 py-3 border-r border-gray-200 min-w-[120px]">
                 <input type="number" min="1" formControlName="quantity" name="quantity_{{i}}"
@@ -583,12 +616,18 @@
             <tr *ngFor="let row of jobInstruction.controls; let i = index" [formGroupName]="i"
               class="hover:bg-gray-50 transition-colors duration-150">
               <td class="px-4 py-3 border-r border-gray-200 min-w-[250px]">
-                <p-dropdown [options]="instructionOptions" formControlName="instructionId" [optionLabel]="'label'"
-                  [optionValue]="'value'" [placeholder]="'Select Instruction'" [showClear]="!viewOnly" [filter]="true"
-                  name="instructionId_{{i}}" [appendTo]="'body'" (onChange)="onInstructionChange($event, i)" (onFilter)="onInstructionDropdownTypeahead($event)"
-                  [panelStyle]="{ 'max-height': '300px', 'overflow': 'auto', 'z-index': 99999 }" [disabled]="viewOnly"
-                  styleClass="w-full min-w-[230px]">
-                </p-dropdown>
+                <app-lazy-dropdown
+                  formControlName="instructionId"
+                  endpoint="instruction/search-instruction"
+                  [payload]="lazyPayloads.instruction"
+                  labelField="nameCode"
+                  optionLabel="nameCode"
+                  optionValue="id"
+                  placeholder="Select Instruction"
+                  [disabled]="viewOnly"
+                  [selectedOptionData]="instructionRowOptions[i]?.instruction"
+                  (optionSelect)="onInstructionSelect($event, i)">
+                </app-lazy-dropdown>
               </td>
               <td class="px-4 py-3 border-r border-gray-200 min-w-[350px]">
                 <input type="text" formControlName="description" name="description_{{i}}"

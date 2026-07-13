@@ -13,6 +13,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { CheckboxModule } from 'primeng/checkbox';
 import { TabViewModule } from 'primeng/tabview';
 import { primeNgModules } from "@/importPrimeNg";
+import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 
 type Id = string;
 
@@ -47,7 +48,7 @@ interface JobMasterDropdownOption {
 @Component({
     selector: 'app-job-master-edit',
     standalone: true,
-    imports: [CommonModule, DialogModule, DropdownModule, ButtonModule, InputTextModule, FormsModule, ReactiveFormsModule, CheckboxModule, TabViewModule, primeNgModules],
+    imports: [CommonModule, DialogModule, DropdownModule, ButtonModule, InputTextModule, FormsModule, ReactiveFormsModule, CheckboxModule, TabViewModule, primeNgModules, LazyDropdownComponent],
     templateUrl: './job-master-edit.component.html',
     styleUrl: './job-master-edit.component.scss'
 })
@@ -184,6 +185,40 @@ export class JobMasterEditComponent implements OnInit {
         { label: 'Pickup', value: 'Pickup' }
     ];
 
+    // Per-row selected option data for lazy dropdowns (index-aligned with FormArray).
+    // Typed with `| undefined` so that array index access includes undefined, allowing safe `?.` in templates.
+    resourceRowOptions: Array<{ role?: any; uom?: any } | undefined> = [];
+    equipmentRowOptions: Array<{ equipment?: any; location?: any } | undefined> = [];
+    materialRowOptions: Array<{ buildingConfig?: any; article?: any; item?: any } | undefined> = [];
+    instructionRowOptions: Array<{ instruction?: any } | undefined> = [];
+
+    // UOM response transform: API returns [{options: ['kg','g',...]}], flatten for lazy dropdown
+    readonly uomResponseTransform = (res: any): any[] =>
+        (res?.data?.data || []).flatMap((item: any) =>
+            (item.options || []).map((option: string) => ({ label: option, value: option }))
+        );
+
+    // Static payloads for lazy dropdowns
+    readonly lazyPayloads = {
+        role: { limit: 25, page: 1, sortBy: 'nameCode', sortOrder: 'asc', select: { id: true, nameCode: true } },
+        uom: { filters: { type: { codeValue: 'Weight' } }, select: {
+                      "id": true,
+                      "typeId": true,
+                      "description": true,
+                      "type": { select: { codeType: true, id: true } },
+                      "options": true
+
+                    }, sortBy: 'options', sortOrder: 'asc' },
+        equipment: { limit: 25, page: 1, sortBy: 'nameCode', sortOrder: 'asc', select: { id: true, nameCode: true }, filters: { itemType: { codeValue: 'Equipment' } } },
+        location: { limit: 25, page: 1, sortBy: 'codeValue', sortOrder: 'asc', select: { id: true, codeType: true, codeValue: true }, filters: { codeType: 'EquipmentUseLocation' } },
+        buildingConfig: { limit: 25, page: 1, sortBy: 'codeValue', sortOrder: 'asc', select: { id: true, codeType: true, codeValue: true }, filters: { codeType: 'Building Configuration' } },
+        article: { limit: 25, page: 1, sortBy: 'nameCode', sortOrder: 'asc', select: { id: true, nameCode: true } },
+        instruction: { limit: 25, page: 1, sortBy: 'nameCode', sortOrder: 'asc', select: { id: true, name: true, nameCode: true, description: true } }
+    } as const;
+
+    // Item payload is dynamic (filtered by purpose), update in onPurposeChange
+    itemLazyPayload: any = { limit: 25, page: 1, sortBy: 'nameCode', sortOrder: 'asc', select: { id: true, nameCode: true, uom: true } };
+
     // Centralized API endpoints as a class property
     endpoints = {
         searchService: 'service/search-service',
@@ -226,15 +261,7 @@ export class JobMasterEditComponent implements OnInit {
     jobMasterOptions: JobMasterDropdownOption[] = [];
     jobId: string = '';
     addEditType: 'Save' | 'Update' = 'Save';
-    equipmentOptions: any[] = [];
-    uomOptions: any[] = [];
-    roleOptions: any[] = [];
-    articleOptions: any[] = [];
-    itemOptions: any[] = [];
     purposeOptions: any[] = [];
-    instructionOptions: any[] = [];
-    locationOptions: any[] = [];
-    buildingConfigurationOptions: any[] = [];
     processLevelOptions: any[] = [];
     selectedPurpose: any = null;
     materialField: { label: string, type: string, key: string } = { label: '', type: '', key: '' };
@@ -318,15 +345,6 @@ export class JobMasterEditComponent implements OnInit {
         }
     }
 
-    fetchAllTabularOptions(){
-        this.loadEquipmentOptions();
-        this.loadUOMOptions();
-        this.loadRoleOptions();
-        this.loadArticleOptions();
-        this.loadInstructionOptions();
-        this.loadLocationOptions();
-    }
-
     ngOnInit(): void {
         this.checkMobile();
         window.addEventListener('resize', this.checkMobile.bind(this));
@@ -339,9 +357,7 @@ export class JobMasterEditComponent implements OnInit {
         this.loadJobMasterOptions();
         // this.loadItemOptions();
         this.loadPurposeOptions();
-        this.loadBuildingConfigurationOptions();
         this.loadProcessLevelOptions();
-        this.fetchAllTabularOptions();
         // Use navigation state for edit/view data, like ServiceMaster
         const state = window.history.state;
         if (state && state.viewOnly) {
@@ -380,6 +396,10 @@ export class JobMasterEditComponent implements OnInit {
                             quantity: [row.quantity || 0, [Validators.required]],
                             remark: [row.remark || '']
                         }));
+                        this.equipmentRowOptions.push({
+                            equipment: row.equipmentId ? { nameCode: row.equipment?.nameCode ?? '', id: row.equipmentId } : null,
+                            location: row.locationId ? { codeValue: row.location?.codeValue ?? '', id: row.locationId } : null
+                        });
                     });
                 }
 
@@ -393,6 +413,10 @@ export class JobMasterEditComponent implements OnInit {
                             qty: [row.qty, [Validators.required]],
                             remark: [row.remark || '']
                         }));
+                        this.resourceRowOptions.push({
+                            role: row.roleId ? { nameCode: row.role?.nameCode ?? '', id: row.roleId } : null,
+                            uom: row.baseUom ? { label: row.baseUom, value: row.baseUom } : null
+                        });
                     });
                 }
 
@@ -405,6 +429,11 @@ export class JobMasterEditComponent implements OnInit {
                             uom: [row.uom, Validators.required],
                             quantity: [row.quantity, [Validators.required]],
                         }));
+                        this.materialRowOptions.push({
+                            item: row.itemId ? { nameCode: row.item?.nameCode ?? '', id: row.itemId } : null,
+                            article: row.articleId ? { nameCode: row.article?.nameCode ?? '', id: row.articleId } : null,
+                            buildingConfig: row.buildingConfigurationId ? { codeValue: row.buildingConfiguration?.codeValue ?? '', id: row.buildingConfigurationId } : null
+                        });
                     });
                 }
 
@@ -414,6 +443,9 @@ export class JobMasterEditComponent implements OnInit {
                             instructionId: [row.instructionId, Validators.required],
                             description: [row.description, Validators.required]
                         }));
+                        this.instructionRowOptions.push({
+                            instruction: row.instructionId ? { nameCode: row.instruction?.nameCode ?? '', id: row.instructionId } : null
+                        });
                     });
                 }
 
@@ -591,17 +623,23 @@ export class JobMasterEditComponent implements OnInit {
         this.onPurposeChange(template?.purposeId ?? null);
 
         this.resetFormArray(this.jobEquipment);
-        (template?.jobEquipment || []).forEach((row) => {
+        this.equipmentRowOptions = [];
+        (template?.jobEquipment || []).forEach((row: any) => {
             this.jobEquipment.push(this.fb.group({
                 equipmentId: [row?.equipmentId ?? null, Validators.required],
                 locationId: [row?.locationId ?? null, Validators.required],
                 quantity: [row?.quantity ?? 0, [Validators.required]],
                 remark: [row?.remark ?? '']
             }));
+            this.equipmentRowOptions.push({
+                equipment: row?.equipmentId ? { nameCode: row?.equipment?.nameCode ?? '', id: row.equipmentId } : null,
+                location: row?.locationId ? { codeValue: row?.location?.codeValue ?? '', id: row.locationId } : null
+            });
         });
 
         this.resetFormArray(this.jobResources);
-        (template?.jobResources || []).forEach((row) => {
+        this.resourceRowOptions = [];
+        (template?.jobResources || []).forEach((row: any) => {
             this.jobResources.push(this.fb.group({
                 resourceType: [row?.resourceType ?? null, Validators.required],
                 roleId: [row?.roleId ?? null, Validators.required],
@@ -610,10 +648,15 @@ export class JobMasterEditComponent implements OnInit {
                 qty: [row?.qty ?? 0, [Validators.required]],
                 remark: [row?.remark ?? '']
             }));
+            this.resourceRowOptions.push({
+                role: row?.roleId ? { nameCode: row?.role?.nameCode ?? '', id: row.roleId } : null,
+                uom: row?.baseUom ? { label: row.baseUom, value: row.baseUom } : null
+            });
         });
 
         this.resetFormArray(this.materialIssues);
-        (template?.materialIssues || []).forEach((row) => {
+        this.materialRowOptions = [];
+        (template?.materialIssues || []).forEach((row: any) => {
             this.materialIssues.push(this.fb.group({
                 itemId: [row?.itemId ?? null, Validators.required],
                 articleId: [row?.articleId ?? null],
@@ -621,14 +664,23 @@ export class JobMasterEditComponent implements OnInit {
                 uom: [row?.uom ?? null, Validators.required],
                 quantity: [row?.quantity ?? 0, [Validators.required]],
             }));
+            this.materialRowOptions.push({
+                item: row?.itemId ? { nameCode: row?.item?.nameCode ?? '', id: row.itemId } : null,
+                article: row?.articleId ? { nameCode: row?.article?.nameCode ?? '', id: row.articleId } : null,
+                buildingConfig: row?.buildingConfigurationId ? { codeValue: row?.buildingConfiguration?.codeValue ?? '', id: row.buildingConfigurationId } : null
+            });
         });
 
         this.resetFormArray(this.jobInstruction);
-        (template?.jobInstruction || []).forEach((row) => {
+        this.instructionRowOptions = [];
+        (template?.jobInstruction || []).forEach((row: any) => {
             this.jobInstruction.push(this.fb.group({
                 instructionId: [row?.instructionId ?? null, Validators.required],
                 description: [row?.description ?? '', Validators.required]
             }));
+            this.instructionRowOptions.push({
+                instruction: row?.instructionId ? { nameCode: row?.instruction?.nameCode ?? '', id: row.instructionId } : null
+            });
         });
     }
 
@@ -658,13 +710,8 @@ export class JobMasterEditComponent implements OnInit {
 
         this.commonFunctionService.postApi(url, payload)
             .subscribe((response: any) => {
-                this.buildingConfigurationOptions = (response?.data?.data || []).map((item: any) => ({
-                    label: item.codeValue,
-                    value: item.id,
-                    data: item
-                }));
+                // kept for legacy; row dropdowns now use lazy dropdown
             }, (error: any) => {
-                this.buildingConfigurationOptions = this.buildingConfigurationOptions || [];
             });
     }
 
@@ -683,8 +730,11 @@ export class JobMasterEditComponent implements OnInit {
         if (selectedPurposeLevel) {
             this.materialField = { label: selectedPurposeLevel.parameterValue, type: selectedPurposeLevel.parameterName, key: this.parameterKeyMap[selectedPurposeLevel.parameterName] };
         }
-        if (value) {
-            this.loadItemOptions();
+        // Update item lazy dropdown payload when purpose changes
+        if (this.selectedPurpose?.label) {
+            this.itemLazyPayload = { limit: 25, page: 1, sortBy: 'nameCode', sortOrder: 'asc', select: { id: true, nameCode: true, uom: true }, filters: { purpose: { codeValue: this.selectedPurpose.label } } };
+        } else {
+            this.itemLazyPayload = { limit: 25, page: 1, sortBy: 'nameCode', sortOrder: 'asc', select: { id: true, nameCode: true, uom: true } };
         }
     }
 
@@ -759,260 +809,27 @@ export class JobMasterEditComponent implements OnInit {
     }
 
     onLocationDropdownTypeahead(event: any) {
-        this.loadLocationOptions(event?.filter ?? '');
+        // kept for legacy; row dropdowns now use lazy dropdown
     }
 
     loadLocationOptions(searchTerm: string = '') {
-        const url = environment.baseUrls.api + this.endpoints.quickCode;
-        const payload: any = {
-            limit: 25,
-            page: 1,
-            sortBy: "codeValue", sortOrder: "asc",
-            select: { id: true, codeType: true, codeValue: true },
-            filters: { codeType: 'EquipmentUseLocation' }
-
-        };
-        if (searchTerm && searchTerm?.length < 2) {
-            return;
-        }
-        if (searchTerm) {
-            payload.filters = { ...payload.filters, codeValue: { contains: searchTerm } };
-        }
-        if (payload.filter) {
-            delete payload.filter;
-        }
-
-        this.commonFunctionService.postApi(url, payload)
-            .subscribe((response: any) => {
-                this.locationOptions = (response?.data?.data || []).map((item: any) => ({
-                    label: item.codeValue,
-                    value: item.id,
-                    data: item
-                }));
-            }, (error: any) => {
-                this.locationOptions = this.locationOptions || [];
-            });
+        // kept for legacy; row dropdowns now use lazy dropdown
     }
 
-    onInstructionChange(event: any, index: number) {
-        const selectedInstructionId = event.value;
-        const selectedInstruction = this.instructionOptions.find(inst => inst.value === selectedInstructionId);
-        if (selectedInstruction) {
+    onInstructionSelect(option: any, index: number) {
+        if (option) {
             const descriptionControl = (this.jobInstruction.at(index) as FormGroup).get('description') as FormControl;
-            descriptionControl.setValue(selectedInstruction.data.description || '');
+            descriptionControl.setValue(option.description || '');
+            this.instructionRowOptions[index] = { ...this.instructionRowOptions[index], instruction: option };
         }
     }
 
-    onChangeItem(event: any, index: number) {
-        const selectedItemId = event.value;
-        const selectedItem = this.itemOptions.find(item => item.value === selectedItemId);
-        if (selectedItem) {
+    onItemSelect(option: any, index: number) {
+        if (option) {
             const uomControl = (this.materialIssues.at(index) as FormGroup).get('uom') as FormControl;
-            uomControl.setValue(selectedItem?.data?.uom || '');
+            uomControl.setValue(option.uom || '');
+            this.materialRowOptions[index] = { ...this.materialRowOptions[index], item: option };
         }
-    }
-
-    onInstructionDropdownTypeahead(event: any) {
-        this.loadInstructionOptions(event?.filter ?? '');
-    }
-
-    loadInstructionOptions(searchTerm: string = ''): void {
-        const url = environment.baseUrls.api + this.endpoints.getInstructions;
-        const payload: any = {
-            limit: 25,
-            page: 1,
-            sortBy: "nameCode", sortOrder: "asc",
-            select: { id: true, name: true, nameCode: true, description: true },
-            // filters: { instructionType: { codeValue: 'Delivery' } }
-        };
-        if (searchTerm && searchTerm?.length < 2) {
-            return;
-        }
-        if (searchTerm) {
-            payload.filters = { ...payload.filters, nameCode: { contains: searchTerm } };
-        }
-        if (payload.filter) {
-            delete payload.filter;
-        }
-
-        this.commonFunctionService.postApi(url, payload)
-            .subscribe((response: any) => {
-                this.instructionOptions = (response?.data?.data || []).map((item: any) => ({
-                    label: item.nameCode,
-                    value: item.id,
-                    data: item
-                }));
-            }, (error: any) => {
-                this.instructionOptions = this.instructionOptions || [];
-            });
-    }
-
-    onEquipmentFilter(event: any): void {
-        this.loadEquipmentOptions(event?.filter ?? '');
-    }
-
-    private loadEquipmentOptions(searchTerm: string = ''): void {
-        const endpoint = environment.baseUrls.api + this.endpoints.getItems;
-        const payload: any = {
-            limit: 25,
-            page: 1,
-            sortBy: "nameCode", sortOrder: "asc",
-            select: { id: true, nameCode: true },
-            filters: {
-                itemType: { codeValue: 'Equipment' }
-            }
-        };
-        if (searchTerm && searchTerm?.length < 2) {
-            return;
-        }
-        if (searchTerm) {
-            payload.filters = {...payload?.filters, nameCode: { contains: searchTerm } };
-        }
-        if (payload.filter) {
-            delete payload.filter;
-        }
-        this.commonFunctionService.postApi(endpoint, payload)
-            .subscribe((response: any) => {
-                this.equipmentOptions = (response?.data?.data || []).map((item: any) => ({
-                    label: item.nameCode,
-                    value: item.id,
-                    data: item
-                }));
-            }, (error: any) => {
-                this.equipmentOptions = this.equipmentOptions || [];
-            });
-    }
-
-
-    onUOMTypeahead(event: any): void {
-        this.loadUOMOptions(event?.filter ?? '');
-    }
-
-    loadUOMOptions(searchTerm: string = ''): void {
-        const endpoint = environment.baseUrls.api + this.endpoints.uom;
-        const payload: any = {
-            filters: { type: { codeValue: 'Weight' } },
-            sortBy: 'options',
-            sortOrder: 'asc'
-        };
-
-        if (searchTerm) {
-            payload.filters.options = { contains: searchTerm };
-        }
-
-        this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'options', payload)
-            .subscribe((response: any) => {
-                this.uomOptions = (response?.data?.data || []).flatMap((item: any) =>
-                    (item.options || []).map((option: string) => ({
-                        label: option,
-                        value: option
-                    }))
-                );
-            }, (error: any) => {
-                this.uomOptions = [];
-            });
-    }
-
-    onRoleTypeahead(event: any): void {
-        this.loadRoleOptions(event?.filter ?? '');
-    }
-
-    loadRoleOptions(searchTerm: string = '') {
-        const endpoint = environment.baseUrls.api + this.endpoints.getRoles;
-        const payload: any = {
-            limit: 25,
-            page: 1,
-            sortBy: "nameCode", sortOrder: "asc",
-            select: { id: true, nameCode: true },
-        };
-        if (searchTerm && searchTerm?.length < 2) {
-            return;
-        }
-        if (searchTerm) {
-            payload.filters = { nameCode: { contains: searchTerm } };
-        }
-        if (payload.filter) {
-            delete payload.filter;
-        }
-        this.commonFunctionService.postApi(endpoint, payload)
-            .subscribe((response: any) => {
-                this.roleOptions = (response?.data?.data || []).map((item: any) => ({
-                    label: item.nameCode,
-                    value: item.id,
-                    data: item
-                }));
-            }, (error: any) => {
-                this.roleOptions = this.roleOptions || [];
-            });
-    }
-
-    onArticleTypeahead(event: any): void {
-        this.loadArticleOptions(event?.filter ?? '');
-    }
-
-    loadArticleOptions(searchTerm: string = '') {
-        const endpoint = environment.baseUrls.api + this.endpoints.getArticles;
-        const payload: any = {
-            limit: 25,
-            page: 1,
-            sortBy: "nameCode", sortOrder: "asc",
-            select: { id: true, articleName: true, nameCode: true },
-        };
-        if (searchTerm && searchTerm?.length < 2) {
-            return;
-        }
-        if (searchTerm) {
-            payload.filters = { nameCode: { contains: searchTerm } };
-        }
-        if (payload.filter) {
-            delete payload.filter;
-        }
-        this.commonFunctionService.postApi(endpoint, payload)
-            .subscribe((response: any) => {
-                this.articleOptions = (response?.data?.data || []).map((item: any) => ({
-                    label: item.nameCode,
-                    value: item.id,
-                    data: item
-                }));
-            }, (error: any) => {
-                this.articleOptions = this.articleOptions || [];
-            });
-    }
-
-    onItemTypeahead(event: any): void {
-        this.loadItemOptions(event?.filter ?? '');
-    }
-
-    loadItemOptions(searchTerm: string = '') {
-        const endpoint = environment.baseUrls.api + this.endpoints.getItems;
-        const payload: any = {
-            limit: 25,
-            page: 1,
-            sortBy: "nameCode", sortOrder: "asc",
-            select: { id: true, itemName: true, nameCode: true, uom: true}
-        };
-        if (searchTerm && searchTerm?.length < 2) {
-            return;
-        }
-        if (this.selectedPurpose?.label) {
-            payload.filters = { purpose: { codeValue: this.selectedPurpose.label } };
-        }
-        if (searchTerm) {
-            payload.filters = { ...payload.filters, nameCode: { contains: searchTerm } };
-        }
-        if (payload.filter) {
-            delete payload.filter;
-        }
-        this.commonFunctionService.postApi(endpoint, payload)
-            .subscribe((response: any) => {
-                this.itemOptions = (response?.data?.data || []).map((item: any) => ({
-                    label: item.nameCode,
-                    value: item.id,
-                    data: item
-                }));
-            }, (error: any) => {
-                this.itemOptions = this.itemOptions || [];
-            });
     }
 
 
@@ -1025,10 +842,12 @@ export class JobMasterEditComponent implements OnInit {
                 remark: ['']
             })
         );
+        this.equipmentRowOptions.push({ equipment: null, location: null });
     }
 
     removeEquipmentRow(index: number) {
         this.jobEquipment.removeAt(index);
+        this.equipmentRowOptions.splice(index, 1);
     }
 
 
@@ -1043,10 +862,12 @@ export class JobMasterEditComponent implements OnInit {
                 remark: ['']
             })
         );
+        this.resourceRowOptions.push({ role: null, uom: null });
     }
 
     removeResourceRow(index: number) {
         this.jobResources.removeAt(index);
+        this.resourceRowOptions.splice(index, 1);
     }
 
     isSubmitDisabled(): boolean {
@@ -1063,11 +884,12 @@ export class JobMasterEditComponent implements OnInit {
                 quantity: [0, [Validators.required]],
             })
         );
-
+        this.materialRowOptions.push({ buildingConfig: null, article: null, item: null });
     }
 
     removeMaterialIssueRow(index: number) {
         this.materialIssues.removeAt(index);
+        this.materialRowOptions.splice(index, 1);
     }
 
     addInstructionRow() {
@@ -1077,10 +899,12 @@ export class JobMasterEditComponent implements OnInit {
                 description: ['', Validators.required]
             })
         );
+        this.instructionRowOptions.push({ instruction: null });
     }
 
     removeInstructionRow(index: number) {
         this.jobInstruction.removeAt(index);
+        this.instructionRowOptions.splice(index, 1);
     }
 
 
@@ -1191,6 +1015,10 @@ export class JobMasterEditComponent implements OnInit {
         while (this.jobResources.length > 0) this.jobResources.removeAt(0);
         while (this.materialIssues.length > 0) this.materialIssues.removeAt(0);
         while (this.jobInstruction.length > 0) this.jobInstruction.removeAt(0);
+        this.resourceRowOptions = [];
+        this.equipmentRowOptions = [];
+        this.materialRowOptions = [];
+        this.instructionRowOptions = [];
         this.subServiceOptions = [];
         this.addEditType = 'Save';
         this.jobId = '';
