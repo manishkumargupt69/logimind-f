@@ -1141,9 +1141,8 @@ export class JobMasterEditComponent implements OnInit {
             this.http.put(url, payload).subscribe({
                 next: (response: any) => {
                     this.utilityService.showSuccess('Job updated successfully.');
-                    if (!reload && response?.data?.id) {
-                        window.history.state.row = response?.data;
-                        this.router.navigate(['/master/config/job/job-master-edit'], { state: { row: response?.data } });
+                    if (!reload) {
+                        this.clearForm();
                     } else {
                         this.router.navigate(['/master/config/job']);
                     }
@@ -1157,9 +1156,8 @@ export class JobMasterEditComponent implements OnInit {
             this.http.post(url, payload).subscribe({
                 next: (response: any) => {
                     this.utilityService.showSuccess('Job added successfully.');
-                    if (!reload && response?.data?.id) {
-                        window.history.state.row = response?.data;
-                        this.router.navigate(['/master/config/job/job-master-edit'], { state: { row: response?.data } });
+                    if (!reload) {
+                        this.clearForm();
                     } else {
                         this.router.navigate(['/master/config/job']);
                     }
@@ -1170,6 +1168,34 @@ export class JobMasterEditComponent implements OnInit {
             });
         }
 
+    }
+
+    clearForm() {
+        this.jobForm.reset({
+            serviceId: null,
+            subServiceId: null,
+            jobLocation: null,
+            jobNameId: null,
+            jobType: null,
+            purposeId: null,
+            descriptions: '',
+            sequence: 1,
+            timeDuration: 0,
+            mandatory: true,
+            resources: false,
+            equipments: false,
+            materials: false,
+            instructions: false,
+        });
+        while (this.jobEquipment.length > 0) this.jobEquipment.removeAt(0);
+        while (this.jobResources.length > 0) this.jobResources.removeAt(0);
+        while (this.materialIssues.length > 0) this.materialIssues.removeAt(0);
+        while (this.jobInstruction.length > 0) this.jobInstruction.removeAt(0);
+        this.subServiceOptions = [];
+        this.addEditType = 'Save';
+        this.jobId = '';
+        this.initialState = null;
+        this.errorMessage = '';
     }
 
     cancelEdit() {
