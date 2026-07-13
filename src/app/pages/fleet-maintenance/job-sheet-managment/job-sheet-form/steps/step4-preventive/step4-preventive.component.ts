@@ -105,11 +105,12 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
     { key: 'workItemName', header: this.t('label.workItem', 'Work Item'), minWidth: '14rem' },
     { key: 'overdueKm', header: this.t('label.overdueKm', 'Overdue KM'), minWidth: '9rem', align: 'center' },
     { key: 'overdueDays', header: this.t('label.overdueDays', 'Overdue Days'), minWidth: '9rem', align: 'center' },
-    { key: 'mandatory', header: this.t('label.mandatory', 'Mandatory'), minWidth: '6rem', align: 'center' },
-    { key: 'mechanics', header: this.t('label.mechanics', 'Mechanics'), minWidth: '12rem', align: 'center', sortable: false, filterable: false },
     { key: 'remarks', header: this.t('label.remarks', 'Remarks'), minWidth: '14rem' },
+    { key: 'mechanics', header: this.t('label.mechanics', 'Mechanics'), minWidth: '12rem', align: 'center', sortable: false, filterable: false },
+    { key: 'mandatory', header: this.t('label.mandatory', 'Mandatory'), minWidth: '6rem', align: 'center' },
     { key: 'audio', header: this.t('label.audio', 'Audio'), minWidth: '14rem', align: 'center', sortable: false, filterable: false }
   ];
+
 
   ngAfterViewInit(): void {
     this.pmCellTemplates = {

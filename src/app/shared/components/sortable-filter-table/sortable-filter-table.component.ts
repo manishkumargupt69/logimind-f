@@ -74,6 +74,13 @@ export class SortableFilterTableComponent implements OnChanges, OnInit, AfterVie
   /** Rows visible before scroll kicks in. Default: 10. All data is always rendered. */
   @Input() rowsVisible = 10;
 
+  /**
+   * When true, the action column (rightmost) is pinned to the right edge
+   * of the scroll container — it stays visible as data columns scroll left.
+   * Has no effect when `actionTemplate` is null.
+   */
+  @Input() frozenActionColumn = false;
+
   @ViewChild('filterPopover') filterPopover!: Popover;
   @ViewChild('scrollContainer', { read: ElementRef }) private scrollContainer?: ElementRef;
 
@@ -211,7 +218,7 @@ export class SortableFilterTableComponent implements OnChanges, OnInit, AfterVie
 
   trackByOrigIdx(_: number, pr: ProcessedRow): number { return pr.originalIndex; }
 
-// â”€â”€ Filter API â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // â”€â”€ Filter API â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   onFilterIconClick(colKey: string, event: Event): void {
     event.stopPropagation();
     this._activeFilterCol.set(colKey);
@@ -288,7 +295,7 @@ export class SortableFilterTableComponent implements OnChanges, OnInit, AfterVie
     return `Sorted ${dir} - click to ${dir === 'asc' ? 'sort descending' : 'remove sort'}`;
   }
 
-  // â”€â”€ Misc â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Misc ────────────────────────────────────────────────────────────────────
   private rawDisplayValue(col: SortableFilterColumn, row: any): string {
     if (col.getValue) { try { return col.getValue(row) ?? ''; } catch { return ''; } }
     const v = (row && typeof row.get === 'function') ? row.get(col.key)?.value : row?.[col.key];
