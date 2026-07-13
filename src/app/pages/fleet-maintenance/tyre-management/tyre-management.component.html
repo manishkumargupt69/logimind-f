@@ -502,12 +502,13 @@
 
         <div class="field">
           <label>Vehicle Current KM</label>
-          <p-inputNumber formControlName="vehicleCurrentKm" [min]="0" placeholder="e.g. 95000"></p-inputNumber>
+          <p-inputNumber formControlName="vehicleCurrentKm" [min]="0" [readonly]="true"
+            placeholder="e.g. 95000"></p-inputNumber>
         </div>
 
         <div class="field">
           <label>Current Depth (mm)</label>
-          <p-inputNumber formControlName="currentDepth" [min]="0" [maxFractionDigits]="2"
+          <p-inputNumber formControlName="currentDepth" [min]="0" [maxFractionDigits]="2" [readonly]="true"
             placeholder="e.g. 8.5"></p-inputNumber>
         </div>
       </form>
@@ -560,12 +561,13 @@
 
         <div class="field">
           <label>Vehicle Current KM</label>
-          <p-inputNumber formControlName="vehicleCurrentKm" [min]="0" placeholder="e.g. 75000"></p-inputNumber>
+          <p-inputNumber formControlName="vehicleCurrentKm" [min]="0" [readonly]="true"
+            placeholder="e.g. 75000"></p-inputNumber>
         </div>
 
         <div class="field">
           <label>Issue NSD (mm)</label>
-          <p-inputNumber formControlName="issueNsd" [min]="0" [maxFractionDigits]="2"
+          <p-inputNumber formControlName="issueNsd" [min]="0" [maxFractionDigits]="2" [readonly]="true"
             placeholder="e.g. 16.5"></p-inputNumber>
         </div>
       </form>

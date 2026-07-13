@@ -180,6 +180,16 @@
         ></p-multi-select>
       </div>
 
+      <!-- Edit Allowed -->
+      <div class="field flex items-center gap-2 mt-2">
+        <p-checkbox
+          inputId="editAllowed"
+          [(ngModel)]="upsertStatusData.editAllowed"
+          [binary]="true"
+          [disabled]="readOnlyStatus"
+        ></p-checkbox>
+        <label for="editAllowed" class="mb-0">Edit Allowed</label>
+      </div>
     </div>
 
   </div>

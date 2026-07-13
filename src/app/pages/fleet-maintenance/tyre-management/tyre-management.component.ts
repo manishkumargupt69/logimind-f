@@ -35,7 +35,7 @@ interface VehicleDetail {
   vehicleNumber?: string;
   totalTyres?: number | null;
   controllingLocationId?: string | null;
-  tyres?: TyreDetail[];
+  currentTyres?: TyreDetail[];
   [key: string]: unknown;
 }
 
@@ -59,6 +59,8 @@ interface StepneyColumn {
 interface StockTyreOption {
   id: string;
   tyreNumber?: string;
+  currentKms?: number | null;
+  currentDepth?: number | null;
 }
 
 interface WheelPositionOption {
@@ -193,7 +195,7 @@ export class TyreManagementComponent {
     sortBy: 'tyreNumber',
     sortOrder: 'asc',
     filters: { status: { codeValue: 'Stock' } },
-    select: { id: true, tyreNumber: true, size: true }
+    select: { id: true, tyreNumber: true, size: true, currentKms: true, currentDepth: true }
   };
 
   readonly wheelPositionEndpoint = QUICK_CODE_ENDPOINTS.GET_ALL;
@@ -243,9 +245,9 @@ export class TyreManagementComponent {
      *  Odd one out gets a column with only `left` filled (right stays null → renders empty). */
   readonly stepneyColumns = computed<StepneyColumn[]>(() => {
     const detail = this.vehicleDetail();
-    const tyres = detail?.tyres ?? [];
+    const currentTyres = detail?.currentTyres ?? [];
     const target = this.normalize(STEPNEY_LABEL);
-    const stepneyTyres = tyres.filter((tyre) => this.normalize(tyre.wheelPosition?.codeValue ?? '') === target);
+    const stepneyTyres = currentTyres.filter((tyre) => this.normalize(tyre.wheelPosition?.codeValue ?? '') === target);
 
     if (!stepneyTyres.length) {
       return [];
@@ -277,7 +279,7 @@ export class TyreManagementComponent {
       return [];
     }
 
-    const tyres = detail.tyres ?? [];
+    const tyres = detail.currentTyres ?? [];
     const totalTyres = detail.totalTyres ?? 0;
     const activeDefinitions = POSITION_DEFINITIONS.filter((d) => d.sequence <= totalTyres);
 
@@ -358,7 +360,7 @@ export class TyreManagementComponent {
 
     const payload = {
       include: {
-        tyres: {
+        currentTyres: {
           include: {
             tyreItem: { select: { id: true, tyreNumber: true, make: true, model: true, size: true } },
             wheelPosition: { select: { id: true, codeValue: true } },
@@ -548,6 +550,11 @@ export class TyreManagementComponent {
   onIssueTyreSelect(option: StockTyreOption | null): void {
     this.selectedTyreForIssue.set(option);
     this.selectedTyreIdForIssue.set(option?.id ?? null);
+
+    this.issueForm.patchValue({
+      vehicleCurrentKm: option?.currentKms ?? null,
+      issueNsd: option?.currentDepth ?? null
+    }, { emitEvent: false });
   }
 
   onIssueWheelPositionSelect(option: WheelPositionOption | null): void {
