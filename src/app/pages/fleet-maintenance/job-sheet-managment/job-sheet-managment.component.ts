@@ -207,6 +207,7 @@ export class JobSheetManagmentComponent implements OnInit {
             itemCode: itemCodeVal,
             uomName: resolvedUomName,
             requiredQty: m.requiredQty ?? 0,
+            issuedQty: m.issuedQty ?? 0,
             consumedQty: m.consumedQty ?? m.issuedQty ?? m.requiredQty ?? 0
           };
         });

@@ -75,23 +75,6 @@
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
 
 
-        <!-- Item Group -->
-        <div class="flex flex-col gap-1">
-          <label for="materialItemGroupId" class="font-semibold text-sm">
-            {{ t('label.itemGroup', 'Item Group') }} <span class="text-red-500">*</span>
-          </label>
-          <app-lazy-dropdown id="materialItemGroupId" formControlName="itemGroupId"
-            [endpoint]="itemGroupEndpoint" [payload]="itemGroupPayload"
-            [responseTransform]="itemGroupResponseTransform"
-            [placeholder]="t('placeholder.selectItemGroup', 'Select Group')"
-            [appendToBody]="true" [labelField]="'nameCode'"
-            [selectedOptionData]="selectedItemGroupData"
-            (optionSelect)="onLocalItemGroupChange($event)"></app-lazy-dropdown>
-          <div class="error-message text-red-500 text-xs mt-1"
-            *ngIf="materialForm.get('itemGroupId')?.invalid && materialForm.get('itemGroupId')?.touched">
-            {{ t('errorMessages.itemGroupRequired', 'Item Group is required') }}
-          </div>
-        </div>
 
         <!-- Item Sub Group -->
         <div class="flex flex-col gap-1">
@@ -102,7 +85,7 @@
             [endpoint]="itemSubGroupEndpoint" [payload]="itemSubGroupPayload"
             [responseTransform]="itemSubGroupResponseTransform"
             [placeholder]="t('placeholder.selectItemSubGroup', 'Select Sub Group')"
-            [appendToBody]="true" [labelField]="'codeValue'"
+            [appendToBody]="true" [labelField]="'nameCode'"
             [selectedOptionData]="selectedItemSubGroupData"
             (optionSelect)="onLocalItemSubGroupChange($event)"
             [disabled]="!materialForm.get('itemGroupId')?.value"></app-lazy-dropdown>
