@@ -1729,6 +1729,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "selectEquipmentFirst": "Please select an Equipment before adding details.",
         "noSerialsAvailable": "No serials available for this equipment. Please select equipment first or check vendor inventory.",
         "quantityExceedsAvailableSerials": "Quantity exceeds available serials. Please reduce quantity.",
+        "duplicateEmployeeInAssignResource": "Duplicate employee found. Each row must have a different employee.",
+        "taskStartDateCannotBeAfterEndDate": "Start date cannot be after the task end date.",
+        "taskEndDateCannotBeBeforeStartDate": "End date cannot be before the task start date.",
 
         "subModuleNameRequired": "Please enter a name for the submodule.",
         "moduleRequired": "Module is required.",
