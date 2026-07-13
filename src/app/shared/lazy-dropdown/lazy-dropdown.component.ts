@@ -52,6 +52,8 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
   private teleportedPanel: HTMLElement | null = null;
 
   panelPosition: any = {};
+  /** True when the panel is positioned above the trigger (insufficient space below). */
+  openAbove: boolean = false;
   /** All options ever fetched (de-duped). Client-side filter is applied to this. */
   allLoadedOptions: any[] = [];
   /** Currently displayed options (client-filtered view of allLoadedOptions). */
@@ -92,9 +94,13 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
   // --- ControlValueAccessor Implementation ---
   writeValue(value: any): void {
     this.value = value;
-    if (this.value && this.options.length) {
+    // Seed allLoadedOptions with selectedOptionData so the pre-selected item is
+    // immediately findable (visible in open list & correct trigger label on edit/view).
+    this.seedSelectedOptionData();
+    if (this.value && this.allLoadedOptions.length) {
       this.setSelectedFromValue();
-    } else if (this.value && !this.options.length) {
+      this.applyClientFilter();
+    } else if (this.value) {
       this.selectedOption = this.getSelectedOptionData() || { [this.optionValue]: this.value };
     } else {
       this.selectedOption = null;
@@ -200,6 +206,19 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
     });
   }
 
+  /**
+   * If selectedOptionData matches the current value, add it to allLoadedOptions.
+   * This makes the pre-selected item immediately available in the list on edit/view,
+   * and ensures setSelectedFromValue() always finds it.
+   */
+  private seedSelectedOptionData(): void {
+    if (!this.value || !this.selectedOptionData || !this.optionValue) return;
+    const sdValue = this.getValueByPath(this.selectedOptionData, this.optionValue);
+    if (sdValue != null && String(sdValue) === String(this.value)) {
+      this.mergeIntoAll([this.selectedOptionData]);
+    }
+  }
+
   ngOnInit(): void {
     this.searchSubject.pipe(
       debounceTime(400),
@@ -234,26 +253,45 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
         this.previousPayload = newPayload;
         this.options = [];
         this.allLoadedOptions = [];
-        this.selectedOption = null;
         this.page = 1;
         this.hasMore = true;
+        // Re-seed selectedOptionData after the clear so prefill survives dynamic payload changes
+        // (e.g. itemLazyPayload being rebuilt after purpose loads asynchronously).
+        this.seedSelectedOptionData();
+        if (this.value && this.allLoadedOptions.length) {
+          this.setSelectedFromValue();
+          this.applyClientFilter();
+        } else if (this.value) {
+          this.selectedOption = this.getSelectedOptionData() || { [this.optionValue]: this.value };
+        } else {
+          this.selectedOption = null;
+        }
       }
     }
 
     if (changes['value']) {
-      if (this.value && this.options.length) {
+      this.seedSelectedOptionData();
+      if (this.value && this.allLoadedOptions.length) {
         this.setSelectedFromValue();
-      } else if (this.value && !this.options.length) {
+        this.applyClientFilter();
+      } else if (this.value) {
         this.selectedOption = this.getSelectedOptionData() || { [this.optionValue]: this.value };
       } else if (!this.value) {
         this.selectedOption = null;
       }
     }
 
-    if (changes['selectedOptionData'] && this.value) {
-      const selectedData = this.getSelectedOptionData();
-      if (selectedData) {
-        this.selectedOption = selectedData;
+    if (changes['selectedOptionData']) {
+      // Re-seed whenever selectedOptionData input is updated (covers late-arriving prefill data)
+      this.seedSelectedOptionData();
+      if (this.value && this.allLoadedOptions.length) {
+        this.setSelectedFromValue();
+        this.applyClientFilter();
+      } else if (this.value) {
+        const selectedData = this.getSelectedOptionData();
+        if (selectedData) {
+          this.selectedOption = selectedData;
+        }
       }
     }
   }
@@ -292,18 +330,44 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
     if (this.isOpen) {
       if (this.appendToBody && this.triggerRef) {
         const rect = this.triggerRef.nativeElement.getBoundingClientRect();
-        this.panelPosition = {
-          position: 'fixed',
-          top: (rect.bottom + 2) + 'px',
-          left: rect.left + 'px',
-          width: rect.width + 'px',
-          'z-index': '9999'
-        };
-      }
-      if (!this.allLoadedOptions.length) {
-        this.resetAndLoad('');
+        // Estimated max panel height: list (200px) + search box (~50px) + chrome (~16px)
+        const PANEL_HEIGHT = 266;
+        const spaceBelow = window.innerHeight - rect.bottom;
+        const spaceAbove = rect.top;
+        this.openAbove = spaceBelow < PANEL_HEIGHT && spaceAbove > spaceBelow;
+
+        if (this.openAbove) {
+          this.panelPosition = {
+            position: 'fixed',
+            bottom: (window.innerHeight - rect.top + 2) + 'px',
+            left: rect.left + 'px',
+            width: rect.width + 'px',
+            'z-index': '9999'
+          };
+        } else {
+          this.panelPosition = {
+            position: 'fixed',
+            top: (rect.bottom + 2) + 'px',
+            left: rect.left + 'px',
+            width: rect.width + 'px',
+            'z-index': '9999'
+          };
+        }
       } else {
-        // Re-open: show cached options (applying any leftover search text)
+        // Non-teleported: CSS handles placement; just record direction for class binding
+        if (this.triggerRef) {
+          const rect = this.triggerRef.nativeElement.getBoundingClientRect();
+          const PANEL_HEIGHT = 266;
+          this.openAbove = (window.innerHeight - rect.bottom) < PANEL_HEIGHT &&
+                            rect.top > (window.innerHeight - rect.bottom);
+        }
+      }
+      if (!this.allLoadedOptions.length || this.page === 1) {
+        // No API data yet (empty or only seeded from selectedOptionData) — fetch from API.
+        // page === 1 means resetAndLoad has never successfully completed a fetch.
+        this.resetAndLoad(this.searchText);
+      } else {
+        // Already have API-fetched data — show cached options (client-filtered)
         this.applyClientFilter();
         this.cdr.markForCheck();
       }
