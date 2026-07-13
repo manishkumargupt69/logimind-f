@@ -10,7 +10,7 @@ export const SKILL_ROUTES: Routes = [
     {
         path: 'skill-form',
         data: { breadcrumb: 'Skill Form' },
-        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
+        loadComponent: () => import('./skill-form.component').then((m) => m.SkillFormComponent),
         canActivate: [FormAccessGuard]
     }
 ];
