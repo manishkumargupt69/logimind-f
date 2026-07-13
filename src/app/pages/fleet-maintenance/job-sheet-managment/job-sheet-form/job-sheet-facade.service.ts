@@ -96,8 +96,8 @@ export class JobSheetFacadeService {
     return this.jobSheetService.searchLocations({
       page: 1,
       limit: 100,
-      sortBy: 'createdAt',
-      sortOrder: 'desc',
+      sortBy: 'nameCode',
+      sortOrder: 'asc',
       filters,
       select: {
         id: true,
@@ -431,9 +431,7 @@ export class JobSheetFacadeService {
       };
     }
     filters.status = {
-      NOT: {
-        codeValue: "Draft"
-      }
+      codeValue: "Approved"
     }
 
     const payload = {
@@ -493,7 +491,7 @@ export class JobSheetFacadeService {
 
   verifyOrm(ormId: string): Observable<any> {
     return this.jobSheetService.verifyOrm(ormId).pipe(
-      map(res => res?.data?.data || res?.data || res || {})
+      map(res => res?.data?.orm || res?.data || res || {})
     );
   }
 
@@ -639,5 +637,13 @@ export class JobSheetFacadeService {
       }),
       catchError(() => of([]))
     );
+  }
+
+  getProcessLevel(parameterName: string): Observable<any> {
+    return this.jobSheetService.getProcessLevel(parameterName);
+  }
+
+  searchItemGroups(payload: any): Observable<any> {
+    return this.jobSheetService.searchItemGroups(payload);
   }
 }

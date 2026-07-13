@@ -591,6 +591,8 @@ export class OrmFormComponent implements OnInit, OnChanges {
     this.workGroupPayload = {
       page: 0,
       limit: 25,
+      sortOrder: 'asc',
+      sortBy: "itemWorkSubGroup.codeValue",
       select: {
         id: true,
         itemWorkGroupMasterId: true,
