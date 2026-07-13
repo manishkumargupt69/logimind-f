@@ -7,6 +7,7 @@ import { ConfirmationService } from 'primeng/api';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { Subject, takeUntil } from 'rxjs';
 import { FleetMaintenanceService } from '../fleet-maintenance.service';
+import { CommonFunctionService } from '@/shared/services/common-function.service';
 
 @Component({
   selector: 'app-tyre-master',
@@ -21,6 +22,9 @@ export class TyreMasterComponent {
   private fleetService = inject(FleetMaintenanceService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
+  private router = inject(Router);
+  private utilityService = inject(UtilityService);
+  private commonFunctionService = inject(CommonFunctionService);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -113,6 +117,43 @@ export class TyreMasterComponent {
     this.fleetService.getTyreMaster(this.buildPayload()).subscribe((response: any) => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
+    });
+  }
+
+  viewData(row: any) {
+    if (!row) {
+      this.fleetService.getTyreMaster(this.buildPayload()).subscribe(response => {
+        this.rowData = response?.data?.data || [];
+        this.totalItems = response?.data?.totalRecords || 0;
+      });
+      return;
+    }
+    const selected = Array.isArray(row) ? row[0] : row;
+    this.router.navigate(['/masterData/fleet-maintenance/tyre-master/tyre-master-form'], {
+      info: {
+        master: 'tyre',
+        initialValue: selected,
+        returnUrl: this.router.url,
+        viewOnly: true
+      }
+    });
+  }
+  async editData(row: any) {
+    if (!row) {
+      this.utilityService.showWarn('Please select a row to edit.');
+      return;
+    }
+    const selected = Array.isArray(row) ? row[0] : row;
+    if (!this.commonFunctionService.canEditByClientId(selected?.clientId)) {
+      this.utilityService.showWarn('You are not allowed to edit this record.');
+      return;
+    }
+    this.router.navigate(['/masterData/fleet-maintenance/tyre-master/tyre-master-form'], {
+      info: {
+        master: 'tyre',
+        initialValue: selected,
+        returnUrl: this.router.url
+      }
     });
   }
 

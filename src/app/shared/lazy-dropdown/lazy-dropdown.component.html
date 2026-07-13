@@ -14,12 +14,12 @@
 
     <div class="lazy-dropdown-icons">
       <i *ngIf="selectedOption && showClear" class="pi pi-times clear-icon" (click)="clearSelection($event)"></i>
-      <i class="pi pi-chevron-down arrow-icon" [class.rotated]="isOpen"></i>
+      <i class="pi pi-chevron-down arrow-icon" [class.rotated]="isOpen && !openAbove" [class.rotated-up]="isOpen && openAbove"></i>
     </div>
   </div>
 
   <!-- Dropdown Panel -->
-  <div *ngIf="isOpen" #panelRef class="lazy-dropdown-panel" [ngStyle]="appendToBody ? panelPosition : {}">
+  <div *ngIf="isOpen" #panelRef class="lazy-dropdown-panel" [class.open-above]="openAbove" [ngStyle]="appendToBody ? panelPosition : {}">
 
     <!-- Search -->
     <div class="lazy-dropdown-search">
