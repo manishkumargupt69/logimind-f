@@ -5,31 +5,52 @@
     <div class="form-group">
       <div class="form-field">
         <label for="serviceId">Service<span class="required">*</span></label>
-        <p-dropdown [options]="serviceOptions" formControlName="serviceId" optionLabel="nameCode" optionValue="id"
-          placeholder="Select Service" inputId="serviceId" [appendTo]="'body'" [filter]="true"
-          (onChange)="onServiceChange(true)" (onFilter)="onServiceDropdownTypeahead($event)" [showClear]="true"
-          [disabled]="viewOnly"></p-dropdown>
-        <div *ngIf="jobForm.get('serviceId')?.invalid && jobForm.get('serviceId')?.touched" class="error-text">Service
-          is
-          required</div>
+        <app-lazy-dropdown
+          formControlName="serviceId"
+          endpoint="service/search-service"
+          [payload]="servicePayload"
+          labelField="nameCode"
+          optionLabel="nameCode"
+          optionValue="id"
+          placeholder="Select Service"
+          [disabled]="viewOnly"
+          [selectedOptionData]="serviceSelectedOption"
+          (optionSelect)="onServiceOptionSelect($event)">
+        </app-lazy-dropdown>
+        <div *ngIf="jobForm.get('serviceId')?.invalid && jobForm.get('serviceId')?.touched" class="error-text">Service is required</div>
       </div>
 
       <div class="form-field">
         <label for="subServiceId">Sub Service<span class="required">*</span></label>
-        <p-dropdown [options]="subServiceOptions" formControlName="subServiceId" optionLabel="name" optionValue="id"
-          placeholder="Select Sub Service" inputId="subServiceId" [appendTo]="'body'" [filter]="true" [showClear]="true"
-          (onFilter)="onSubServiceDropdownTypeahead($event)" [disabled]="viewOnly"></p-dropdown>
-        <div *ngIf="jobForm.get('subServiceId')?.invalid && jobForm.get('subServiceId')?.touched" class="error-text">Sub
-          Service is required</div>
+        <app-lazy-dropdown
+          formControlName="subServiceId"
+          endpoint="subService/search-subService"
+          [payload]="subServiceLazyPayload"
+          labelField="name"
+          optionLabel="name"
+          optionValue="id"
+          placeholder="Select Sub Service"
+          [disabled]="!jobForm.get('serviceId')?.value || viewOnly"
+          [selectedOptionData]="subServiceSelectedOption">
+        </app-lazy-dropdown>
+        <div *ngIf="jobForm.get('subServiceId')?.invalid && jobForm.get('subServiceId')?.touched" class="error-text">Sub Service is required</div>
       </div>
 
       <div class="form-field">
         <label for="jobNameId">Job Name<span class="required">*</span></label>
-        <p-dropdown [options]="jobMasterOptions" formControlName="jobNameId" optionLabel="codeValue" optionValue="id"
-          placeholder="Select Job Name" inputId="jobNameId" [appendTo]="'body'" [filter]="true" [showClear]="true"
-          (onFilter)="onJobMasterDropdownTypeahead($event)" (onChange)="onJobNameSelected($event.value)" [disabled]="viewOnly"></p-dropdown>
-        <div *ngIf="jobForm.get('jobNameId')?.invalid && jobForm.get('jobNameId')?.touched" class="error-text">Job
-          Name is required</div>
+        <app-lazy-dropdown
+          formControlName="jobNameId"
+          endpoint="jobMaster/search-jobMaster"
+          [payload]="jobMasterLazyPayload"
+          labelField="jobName.codeValue"
+          optionLabel="nameCode"
+          optionValue="id"
+          placeholder="Select Job Name"
+          [disabled]="viewOnly"
+          [selectedOptionData]="jobNameSelectedOption"
+          (optionSelect)="onJobMasterOptionSelect($event)">
+        </app-lazy-dropdown>
+        <div *ngIf="jobForm.get('jobNameId')?.invalid && jobForm.get('jobNameId')?.touched" class="error-text">Job Name is required</div>
       </div>
 
       <div class="form-field">
@@ -48,11 +69,19 @@
 
       <div class="form-field">
         <label for="purposeId">Job Purpose</label>
-        <p-dropdown [options]="purposeOptions" formControlName="purposeId" optionLabel="label" optionValue="value"
-          placeholder="Select Job Purpose" inputId="purposeId" [appendTo]="'body'" [filter]="true" (onChange)="onPurposeChange($event.value)"
-          (onFilter)="onPurposeDropdownTypeahead($event)" [showClear]="true" [disabled]="viewOnly"></p-dropdown>
-        <div *ngIf="jobForm.get('purposeId')?.invalid && jobForm.get('purposeId')?.touched" class="error-text">Job
-          Purpose is required</div>
+        <app-lazy-dropdown
+          formControlName="purposeId"
+          endpoint="quick/search-generalCode"
+          [payload]="purposeLazyPayload"
+          labelField="codeValue"
+          optionLabel="codeValue"
+          optionValue="id"
+          placeholder="Select Job Purpose"
+          [disabled]="viewOnly"
+          [selectedOptionData]="purposeSelectedOption"
+          (optionSelect)="onPurposeOptionSelect($event)">
+        </app-lazy-dropdown>
+        <div *ngIf="jobForm.get('purposeId')?.invalid && jobForm.get('purposeId')?.touched" class="error-text">Job Purpose is required</div>
       </div>
 
       <div class="form-field">
