@@ -5,14 +5,13 @@ import { Router, ActivatedRoute } from '@angular/router';
 import { ReactiveFormsModule } from '@angular/forms';
 import { InputTextModule } from 'primeng/inputtext';
 import { ButtonModule } from 'primeng/button';
+import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { DropdownModule } from 'primeng/dropdown';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { CheckboxModule } from 'primeng/checkbox';
 import { environment } from 'src/environment/environment';
-import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { ConfigService } from '../../config.service';
-import { UtilityService } from 'src/app/layout/service/utility.service';
 import { Subject, takeUntil } from 'rxjs';
 import { COMPONENT_ENDPOINTS } from '@/apiEndPoint';
 import { GlobalService } from '@/pages/masterData/global/global.service';
@@ -26,7 +25,8 @@ import { GlobalService } from '@/pages/masterData/global/global.service';
     InputTextModule,
     ButtonModule,
     DropdownModule,
-    CheckboxModule],
+    CheckboxModule,
+    LazyDropdownComponent],
   templateUrl: './process-level-form.component.html',
   styleUrl: './process-level-form.component.scss',
   encapsulation: ViewEncapsulation.None
@@ -36,16 +36,16 @@ export class ProcessLevelFormComponent {
   readonly translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
   private destroy$ = new Subject<void>();
-  private utilityService = new UtilityService();
   private isPopulating = false;
   private processLevelId: string | null = null;
 
   editForm!: FormGroup;
   addEditType: 'Save' | 'Update' = 'Save';
   isReadOnly = false;
-  moduleOptions: any[] = [];
-  subModuleOptions: any[] = [];
-  componentOptions: any[] = [];
+  
+  selectedModuleOption: any = null;
+  selectedSubModuleOption: any = null;
+  selectedComponentOption: any = null;
   processScopeOptions: any[] = [
     { label: 'Company', value: 'Company' },
     { label: 'Module', value: 'Module' }
@@ -59,20 +59,41 @@ export class ProcessLevelFormComponent {
     component: COMPONENT_ENDPOINTS.GET_ALL
   };
 
+  get modulePayload() {
+    return {
+      sortBy: 'componentName',
+      sortOrder: 'asc',
+      filters: { componentType: 'Module' }
+    };
+  }
+
+  get subModulePayload() {
+    return {
+      sortBy: 'componentName',
+      sortOrder: 'asc',
+      filters: this.selectedModuleId ? { componentType: 'Sub-Module', parentId: this.selectedModuleId } : { componentType: 'Sub-Module', parentId: '' }
+    };
+  }
+
+  get componentPayload() {
+    return {
+      sortBy: 'componentName',
+      sortOrder: 'asc',
+      filters: this.selectedSubModuleId ? { componentType: 'Component', parentId: this.selectedSubModuleId } : { componentType: 'Component', parentId: '' }
+    };
+  }
+
   constructor(
     private fb: FormBuilder,
     private router: Router,
     private activatedRoute: ActivatedRoute,
     private http: HttpClient,
     private globalService: GlobalService,
-    private commonFunctionService: CommonFunctionService,
     private configService: ConfigService
   ) { }
 
   ngOnInit(): void {
     this.initializeForm();
-    this.loadModuleOptions();
-
     const state = window.history.state;
 
     if (state && state.row && state.row.id) {
@@ -106,7 +127,6 @@ export class ProcessLevelFormComponent {
       this.selectedModuleId = moduleId;
       if (!this.isPopulating) {
         this.editForm.patchValue({ subModuleId: '', componentId: '' }, { emitEvent: false });
-        this.loadSubModuleOptions(moduleId);
       }
     });
 
@@ -114,7 +134,6 @@ export class ProcessLevelFormComponent {
       this.selectedSubModuleId = subModuleId;
       if (!this.isPopulating) {
         this.editForm.patchValue({ componentId: '' }, { emitEvent: false });
-        this.loadComponentOptions(subModuleId);
       }
     });
   }
@@ -127,27 +146,15 @@ export class ProcessLevelFormComponent {
         if (data) {
           this.populateFormWithData(data);
         }
-      },
-      error: (err: any) => {
-        this.utilityService.showError(err?.error?.message || 'Error fetching details');
       }
     });
   }
 
   private populateFormWithData(data: any): void {
     this.isPopulating = true;
-    this.moduleOptions = [{
-      label: data.moduleName,
-      value: data.moduleId
-    }];
-    this.subModuleOptions = [{
-      label: data.subModuleName,
-      value: data.subModuleId
-    }];
-    this.componentOptions = [{
-      label: data.componentName,
-      value: data.componentId
-    }];
+    this.selectedModuleOption = { id: data.moduleId, componentName: data.moduleName };
+    this.selectedSubModuleOption = { id: data.subModuleId, componentName: data.subModuleName };
+    this.selectedComponentOption = { id: data.componentId, componentName: data.componentName };
     this.selectedModuleId = data.moduleId;
     this.selectedSubModuleId = data.subModuleId;
 
@@ -164,165 +171,8 @@ export class ProcessLevelFormComponent {
 
     this.isPopulating = false;
     this.selectedModuleId = data.moduleId;
-    // this.loadAndPatchDependentDropdowns(data);
   }
 
-  private loadAndPatchDependentDropdowns(data: any): void {
-    const subModulePayload = {
-      sortBy: 'componentName',
-      sortOrder: 'asc',
-      filters: { componentType: 'Sub-Module', parentId: data.moduleId }
-    };
-    const componentPayload = {
-      sortBy: 'componentName',
-      sortOrder: 'asc',
-      filters: { componentType: 'Component', parentId: data.subModuleId }
-    };
-    this.globalService.getMenuMaster(subModulePayload).pipe(takeUntil(this.destroy$)).subscribe({
-      next: (res: any) => {
-        this.subModuleOptions = this.mapToOptions(res?.data?.data, 'componentName');
-
-        this.selectedSubModuleId = data.subModuleId;
-        this.editForm.patchValue({ subModuleId: data.subModuleId }, { emitEvent: false });
-
-        this.globalService.getMenuMaster(componentPayload).pipe(takeUntil(this.destroy$)).subscribe({
-          next: (res2: any) => {
-            this.componentOptions = this.mapToOptions(res2?.data?.data, 'componentName');
-            this.editForm.patchValue({ componentId: data.componentId }, { emitEvent: false });
-            this.isPopulating = false;
-          },
-          error: () => {
-            this.componentOptions = [];
-            this.isPopulating = false;
-          }
-        });
-      },
-      error: () => {
-        this.subModuleOptions = [];
-        this.isPopulating = false;
-      }
-    });
-  }
-
-  private mapToOptions(arr: any[], labelField: string): any[] {
-    return (arr || []).map((item: any) => ({
-      label: item[labelField],
-      value: item.id
-    }));
-  }
-
-  private loadModuleOptions(): void {
-    this.globalService
-      .getMenuMaster({
-        sortBy: 'componentName',
-        sortOrder: 'asc',
-        filters: { componentType: 'Module' }
-      })
-
-      .pipe(takeUntil(this.destroy$))
-      .subscribe((res: any) => {
-        this.moduleOptions = (res?.data?.data || []).map((item: any) => ({
-          label: item.componentName,
-          value: item.id
-        }));
-      });
-  }
-
-  private loadSubModuleOptions(moduleId: string): void {
-    if (!moduleId) {
-      this.subModuleOptions = [];
-      return;
-    }
-    this.globalService.getMenuMaster({
-      sortBy: 'componentName',
-      sortOrder: 'asc',
-      filters: { componentType: 'Sub-Module', parentId: moduleId }
-    }).pipe(takeUntil(this.destroy$)).subscribe({
-      next: (res: any) => {
-        this.subModuleOptions = (res?.data?.data || []).map((item: any) => ({
-          label: item.componentName,
-          value: item.id
-        }));
-      },
-      error: () => {
-        this.subModuleOptions = [];
-      }
-    });
-  }
-
-  private loadComponentOptions(subModuleId: string): void {
-    if (!subModuleId) {
-      this.componentOptions = [];
-      return;
-    }
-    this.globalService.getMenuMaster({
-      sortBy: 'componentName',
-      sortOrder: 'asc',
-      filters: { componentType: 'Component', parentId: subModuleId }
-    }).pipe(takeUntil(this.destroy$)).subscribe({
-      next: (res: any) => {
-        this.componentOptions = (res?.data?.data || []).map((item: any) => ({
-          label: item.componentName,
-          value: item.id
-        }));
-      },
-      error: () => {
-        this.componentOptions = [];
-      }
-    });
-  }
-
-  onModuleDropdownTypeahead(event: any): void {
-    const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrls.api}${this.endpoints.component}`;
-    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'componentName',
-      { sortBy: 'componentName', sortOrder: 'asc', filters: { componentType: 'Module' } }
-    ).pipe(takeUntil(this.destroy$)).subscribe((res: any) => {
-      const arr = res?.data?.data || [];
-      this.moduleOptions = arr.map((s: any) => ({
-        value: s.id,
-        label: s.componentName
-      }));
-    });
-  }
-
-  onSubModuleDropdownTypeahead(event: any): void {
-    if (!this.selectedModuleId) return;
-    const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrls.api}${this.endpoints.component}`;
-    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'componentName',
-      {
-        sortBy: 'componentName',
-        sortOrder: 'asc',
-        filters: { componentType: 'Sub-Module', parentId: this.selectedModuleId }
-      }
-    ).pipe(takeUntil(this.destroy$)).subscribe((res: any) => {
-      const arr = res?.data?.data || [];
-      this.subModuleOptions = arr.map((s: any) => ({
-        value: s.id,
-        label: s.componentName
-      }));
-    });
-  }
-
-  onComponentDropdownTypeahead(event: any): void {
-    if (!this.selectedSubModuleId) return;
-    const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrls.api}${this.endpoints.component}`;
-    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'componentName',
-      {
-        sortBy: 'componentName',
-        sortOrder: 'asc',
-        filters: { componentType: 'Component', parentId: this.selectedSubModuleId }
-      }
-    ).pipe(takeUntil(this.destroy$)).subscribe((res: any) => {
-      const arr = res?.data?.data || [];
-      this.componentOptions = arr.map((s: any) => ({
-        value: s.id,
-        label: s.componentName
-      }));
-    });
-  }
 
   onSubmit(): void {
     if (this.editForm.valid) {
@@ -353,29 +203,19 @@ export class ProcessLevelFormComponent {
         .pipe(takeUntil(this.destroy$))
         .subscribe({
           next: (response: any) => {
-            this.utilityService.showSuccess(
-              response?.message || 'Process Level updated successfully'
-            );
             this.router.navigateByUrl('/master/config/master-configs');
           },
-          error: (err: any) => {
-            const errorMessage = err?.error?.message || err?.message || 'Error updating process level';
-            this.utilityService.showError(errorMessage);
+          error: () => {
           }
         });
     } else {
       this.configService.addProcessLevel(payload)
         .pipe(takeUntil(this.destroy$))
         .subscribe({
-          next: (response: any) => {
-            this.utilityService.showSuccess(
-              response?.message || 'Process Level created successfully'
-            );
+          next: () => {
             this.router.navigateByUrl('/master/config/master-configs');
           },
-          error: (err: any) => {
-            const errorMessage = err?.error?.message || err?.message || 'Error creating process level';
-            this.utilityService.showError(errorMessage);
+          error: () => {
           }
         });
     }
@@ -394,8 +234,6 @@ export class ProcessLevelFormComponent {
     });
     this.selectedModuleId = null;
     this.selectedSubModuleId = null;
-    this.subModuleOptions = [];
-    this.componentOptions = [];
   }
 
   ngOnDestroy(): void {

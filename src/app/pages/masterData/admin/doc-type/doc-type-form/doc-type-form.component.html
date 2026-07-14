@@ -7,18 +7,20 @@
         <label for="documentTypeId" class="block text-gray-700 font-medium mb-2">
           {{ t('label.documentType', 'Transaction Document') }} <span class="text-red-500">*</span>
         </label>
-        <p-dropdown 
-          id="documentTypeId" 
-          formControlName="documentTypeId" 
-          [options]="docOptions" 
-          optionLabel="label"
-          optionValue="value" 
-          filter="true" 
-          (onFilter)="onDocTypeDropdownTypeahead($event)"
+        <app-lazy-dropdown
+          id="documentTypeId"
+          formControlName="documentTypeId"
+          [endpoint]="endpoints.quickCode"
+          [payload]="{ filters: { codeType: 'DocumentType' }, sortBy: 'codeValue', sortOrder: 'asc' }"
+          [optionLabel]="'codeValue'"
+          [labelField]="'codeValue'"
+          [optionValue]="'id'"
+          [selectedOptionData]="selectedDocumentTypeOption"
+          [value]="editForm.get('documentTypeId')?.value"
+          (valueChange)="editForm.get('documentTypeId')?.setValue($event)"
           [placeholder]="t('placeholder.selectDocumentType', 'Select document type')"
-          class="w-full border rounded-md focus:ring-1 focus:ring-blue-500 outline-none min-h-[2.5rem]"
-          [appendTo]="'body'">
-        </p-dropdown>
+          class="w-full border rounded-md focus:ring-1 focus:ring-blue-500 outline-none min-h-[2.5rem]">
+        </app-lazy-dropdown>
         <div *ngIf="editForm.get('documentTypeId')?.invalid && editForm.get('documentTypeId')?.touched"
           class="text-red-500 text-sm mt-1">
           {{ t('errorMessages.documentTypeRequired', 'Transaction document is required.') }}

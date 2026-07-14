@@ -7,13 +7,18 @@
                 <label for="advanceTypeId" class="block text-gray-700 font-medium mb-2">
                     {{ t('label.advanceType', 'Advance Type') }} <span class="text-red-500">*</span>
                 </label>
-                <p-dropdown id="advanceTypeId" formControlName="advanceTypeId" [options]="advanceTypeOptions"
-                    optionLabel="label" optionValue="value" filter="true"
-                    (onFilter)="onAdvanceTypeDropdownTypeahead($event)"
-                    [placeholder]="t('placeholder.advanceType', 'Select Trip Advance Type')"
-                    class="w-full border rounded-md focus:ring-1 focus:ring-blue-500 outline-none min-h-[2.5rem]"
-                    [appendTo]="'body'">
-                </p-dropdown>
+                                <app-lazy-dropdown id="advanceTypeId" formControlName="advanceTypeId"
+                                    [endpoint]="endpoints.advanceType"
+                                    [payload]="{ filters: { codeType: 'TripAdvanceType' }, sortBy: 'codeValue', sortOrder: 'asc' }"
+                                    [optionLabel]="'codeValue'"
+                                    [labelField]="'codeValue'"
+                                    [optionValue]="'id'"
+                                    [selectedOptionData]="selectedAdvanceTypeOption"
+                                    [value]="editForm.get('advanceTypeId')?.value"
+                                    (valueChange)="editForm.get('advanceTypeId')?.setValue($event)"
+                                    [placeholder]="t('placeholder.advanceType', 'Select Trip Advance Type')"
+                                    class="w-full border rounded-md focus:ring-1 focus:ring-blue-500 outline-none min-h-[2.5rem]">
+                                </app-lazy-dropdown>
                 <div *ngIf="editForm.get('advanceTypeId')?.invalid && editForm.get('advanceTypeId')?.touched"
                     class="text-red-500 text-sm mt-1">
                     {{ t('errorMessages.advanceTypeRequired', 'Advance Type is required.') }}

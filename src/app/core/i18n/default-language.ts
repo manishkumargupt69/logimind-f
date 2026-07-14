@@ -325,6 +325,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
     },
     "group": {
         "tyres": "Tyres",
+        "horseHistory":"Horse History",
         "statusInformation": "Status Information",
         "vehicleAssignment": "Vehicle Assignment",
         "transportRateCharts": "Transport Rate Charts",
@@ -675,6 +676,15 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
     },
     "label": {
         "skillSets": "Skill Sets",
+        "trailerNumber": "Trailer Number",
+        "totalKilometer":"Total KM",
+        "totalKilometerDate": "Total KM Date",
+        "noOfTyresWithoutStepney": "No Of Tyres Without Stepney",
+        "currentDriver": "Current Driver",
+        "noOfStepney":"No Of Stepney",
+        "controllingLocation": "Controlling Location",
+        "attachedVehicle": "Attached Vehicle",
+        "attachedDate": "Attached Date",
         "tyreFleetManagement": "Tyre Fleet Management",
         "driverMobile": "Driver Mobile",
         "nearestBranch": "Nearest Branch",
