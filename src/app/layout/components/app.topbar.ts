@@ -25,6 +25,7 @@ import { environment } from 'src/environment/environment';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { DEFAULT_LANGUAGE_CODE } from '@/core/i18n/default-language';
 import { GlobalService } from '@/pages/masterData/global/global.service';
+import { SessionContextService } from '@/core/session/session-context.service';
 
 @Component({
     selector: '[app-topbar]',
@@ -724,6 +725,7 @@ export class AppTopbar implements OnInit, OnDestroy {
     readonly t = this.translationService.translate.bind(this.translationService);
     masterDataService = inject(MasterDataService);
     globalService = inject(GlobalService);
+    private sessionCtx = inject(SessionContextService);
     private cdr = inject(ChangeDetectorRef);
     clientLogoUrl: string = '';
     hasClientLogo: boolean = false;
@@ -1016,13 +1018,8 @@ export class AppTopbar implements OnInit, OnDestroy {
                 if (response?.status === 'success' || response?.data) {
                     const loginData = response.data || response;
 
-                    [
-                        'selectCompanyId', 'selectedCompany',
-                        'selectBranchId', 'selectedBranch',
-                        'selectedRole', 'selectedYear',
-                        'ProfileImage',
-                    ].forEach((k) => localStorage.removeItem(k));
-
+                    // saveLoginInfo() now calls sessionFacade.clear() internally,
+                    // so stale context keys are already removed before fresh data is saved.
                     await this.translationService.clearTableSettingsCache();
 
                     await this.auth.saveLoginInfo(loginData);
@@ -1042,22 +1039,20 @@ export class AppTopbar implements OnInit, OnDestroy {
     }
     // ──────────────────────────────────────────────────────────────────────────
 
-    private persistFinancialYear(yearCode: string) {
-        localStorage.setItem('selectedYear', yearCode || '');
+    private persistFinancialYear(yearCode: string, broadcast = false) {
+        this.sessionCtx.setYear(yearCode || '', broadcast);
     }
 
-    private persistCompanySelection(companyId: string, companyName: string) {
-        localStorage.setItem('selectCompanyId', companyId || '');
-        localStorage.setItem('selectedCompany', companyName || '');
+    private persistCompanySelection(companyId: string, companyName: string, broadcast = false) {
+        this.sessionCtx.setCompany(companyId || '', companyName || '', broadcast);
     }
 
-    private persistBranchSelection(branchId: string, branchCode: string) {
-        localStorage.setItem('selectBranchId', branchId || '');
-        localStorage.setItem('selectedBranch', branchCode || '');
+    private persistBranchSelection(branchId: string, branchCode: string, broadcast = false) {
+        this.sessionCtx.setBranch(branchId || '', branchCode || '', broadcast);
     }
 
-    private persistRoleSelection(roleId: string, roleName: string) {
-        localStorage.setItem('selectedRole', JSON.stringify({ roleId: roleId || '', role: roleName || '' }));
+    private persistRoleSelection(roleId: string, roleName: string, broadcast = false) {
+        this.sessionCtx.setRole(roleId || '', roleName || '', broadcast);
     }
 
     setRolesForSelectedCompany() {
@@ -1087,7 +1082,7 @@ export class AppTopbar implements OnInit, OnDestroy {
     onCompanySelect(c: any) {
         this.selectedCompany = c.company?.name;
         this.selectCompany = c.companyId;
-        this.persistCompanySelection(this.selectCompany || '', this.selectedCompany || '');
+        this.persistCompanySelection(this.selectCompany || '', this.selectedCompany || '', true); // broadcast
         this.resolveCompanyDefaults(c);
         this.setRolesForSelectedCompany();
         setTimeout(() => {
@@ -1147,6 +1142,8 @@ export class AppTopbar implements OnInit, OnDestroy {
                         role: roleName,
                         roleId: newRoleData.roleId
                     }));
+                    // Broadcast the confirmed role (with backend-resolved roleId) to all other tabs.
+                    this.sessionCtx.setRole(newRoleData.roleId, roleName, true);
 
                     this.auth.getSelectedRole({ role: roleName, roleId: newRoleData.roleId });
 
@@ -1394,6 +1391,8 @@ export class AppTopbar implements OnInit, OnDestroy {
             }
 
             this.syncSelectedLanguage(selectedLanguageCode);
+            // Persist language code to localStorage + signals and broadcast to all other tabs.
+            this.sessionCtx.setLanguage(selectedLanguageCode, true);
 
             if (this.roleDropdown) {
                 this.roleDropdown.hide();
@@ -1565,7 +1564,7 @@ export class AppTopbar implements OnInit, OnDestroy {
 
     selectYear(year: any) {
         this.selectedYear = year.code;
-        this.persistFinancialYear(this.selectedYear);
+        this.persistFinancialYear(this.selectedYear, true); // broadcast to all tabs
     }
 
     FetchCompany() {
@@ -1635,8 +1634,7 @@ export class AppTopbar implements OnInit, OnDestroy {
         } else {
             this.selectBranchId = this.branch[0]?.branchId || '';
             this.selectedBranch = this.branch[0]?.branch?.branchCode || '';
-            localStorage.setItem('selectBranchId', this.selectBranchId);
-            localStorage.setItem('selectedBranch', this.selectedBranch);
+            this.sessionCtx.setBranch(this.selectBranchId, this.selectedBranch); // no broadcast (init)
         }
     }
 
@@ -1674,7 +1672,7 @@ export class AppTopbar implements OnInit, OnDestroy {
             const match = this.branch?.find((b: any) => b.branch?.branchCode === branchCode);
             this.selectBranchId = match?.branchId || '';
         }
-        this.persistBranchSelection(this.selectBranchId || '', this.selectedBranch || '');
+        this.persistBranchSelection(this.selectBranchId || '', this.selectedBranch || '', true); // broadcast
         setTimeout(() => {
             this.router.navigate(['/dashboards/analytics']).then(() => {
                 window.location.reload();

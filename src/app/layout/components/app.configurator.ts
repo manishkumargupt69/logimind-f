@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { booleanAttribute, Component, computed, inject, Input } from '@angular/core';
+import { booleanAttribute, Component, OnInit, OnDestroy, computed, inject, Input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { updatePreset, updateSurfacePalette } from '@primeng/themes';
 import Material from '@primeng/themes/material';
@@ -14,6 +14,8 @@ import { SelectModule } from 'primeng/select';
 import { AuthService } from '@/pages/auth/auth.service';
 import { ERP_FONT_OPTIONS, FontOption, normalizeFontFamily } from '@/layout/config/font-options';
 import { UserService } from '@/pages/masterData/admin/user/user.service';
+import { SessionContextService, CtxThemePayload } from '@/core/session/session-context.service';
+import { Subscription } from 'rxjs';
 
 const presets = {
     Material
@@ -225,7 +227,7 @@ declare type SurfacesType = {
         </p-drawer>
     `
 })
-export class AppConfigurator {
+export class AppConfigurator implements OnInit, OnDestroy {
     @Input({ transform: booleanAttribute }) simple: boolean = false;
 
     router = inject(Router);
@@ -239,9 +241,66 @@ export class AppConfigurator {
     userService: UserService = inject(UserService);
 
     authService = inject(AuthService);
+    private sessionCtx = inject(SessionContextService);
+    private themeSub: Subscription | null = null;
 
     get userId(): string {
         return this.authService.getLoginInfo()?.userData?.id || '';
+    }
+
+    ngOnInit(): void {
+        // Subscribe to cross-tab theme changes and apply them locally.
+        this.themeSub = this.sessionCtx.themeChanged$.subscribe((themeData) => {
+            this.applyIncomingTheme(themeData);
+        });
+    }
+
+    ngOnDestroy(): void {
+        this.themeSub?.unsubscribe();
+    }
+
+    /**
+     * Apply a theme payload received from another tab via BroadcastChannel.
+     * Updates layoutConfig, applies PrimeNG tokens, and syncs localStorage userData.
+     */
+    private applyIncomingTheme(themeData: CtxThemePayload): void {
+        // 1. Update the layout config signal.
+        this.layoutService.layoutConfig.update((config) => ({
+            ...config,
+            ...(themeData.primary            !== undefined && { primary:            themeData.primary }),
+            ...(themeData.surface            !== undefined && { surface:            themeData.surface }),
+            ...(themeData.darkTheme          !== undefined && { darkTheme:          themeData.darkTheme }),
+            ...(themeData.menuTheme          !== undefined && { menuTheme:          themeData.menuTheme }),
+            ...(themeData.topbarTheme        !== undefined && { topbarTheme:        themeData.topbarTheme }),
+            ...(themeData.menuMode           !== undefined && { menuMode:           themeData.menuMode as MenuMode }),
+            ...(themeData.menuProfilePosition !== undefined && { menuProfilePosition: themeData.menuProfilePosition }),
+            ...(themeData.fontFamily         !== undefined && { fontFamily:         themeData.fontFamily }),
+        }));
+
+        // 2. Re-apply PrimeNG colour tokens.
+        if (themeData.primary !== undefined) {
+            updatePreset(this.getPresetExt());
+        }
+        if (themeData.surface !== undefined && themeData.surface) {
+            const surfaceObj = this.surfaces.find((s) => s.name === themeData.surface);
+            if (surfaceObj?.palette) {
+                updateSurfacePalette(surfaceObj.palette);
+            }
+        }
+        if (themeData.fontFamily) {
+            this.applyFontFamily(themeData.fontFamily);
+        }
+
+        // 3. Persist merged theme into userData so reloads pick up the new theme.
+        try {
+            const loginInfo = this.authService.getLoginInfo();
+            const userData = loginInfo?.userData ?? {};
+            const merged = { ...userData, ...themeData };
+            localStorage.setItem('userData', JSON.stringify(merged));
+            sessionStorage.setItem('userData', JSON.stringify(merged));
+        } catch {
+            // ignore storage errors
+        }
     }
 
     fontFamilies: FontOption[] = [...ERP_FONT_OPTIONS];
@@ -547,7 +606,7 @@ export class AppConfigurator {
     }
 
     updateUserThemeSettings() {
-        const themeData = {
+        const themeData: CtxThemePayload = {
             primary: this.layoutService.layoutConfig().primary,
             surface: this.layoutService.layoutConfig().surface,
             menuTheme: this.layoutService.layoutConfig().menuTheme,
@@ -559,11 +618,12 @@ export class AppConfigurator {
         };
         this.userService.updateUser(this.userId, themeData).subscribe({
             next: (res) => {
-
                 const loginInfo = this.authService.getLoginInfo();
                 const userData = loginInfo?.userData;
                 localStorage.setItem('userData', JSON.stringify({ ...userData, ...themeData }));
                 sessionStorage.setItem('userData', JSON.stringify({ ...userData, ...themeData }));
+                // Broadcast the change so all other open tabs update their theme immediately.
+                this.sessionCtx.broadcastTheme(themeData);
             },
             error: (err) => {
                 console.error('Update user theme error:', err);
