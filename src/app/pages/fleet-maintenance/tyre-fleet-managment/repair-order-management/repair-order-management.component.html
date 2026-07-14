@@ -1,1 +1,23 @@
-<p>repair-order-management works!</p>
+<app-master-list
+  [tableKey]="'REPAIR-ORDER'"
+  [rowData]="rowData"
+  [columnDefs]="columnDefs"
+  [defaultColDef]="defaultColDef"
+  [gridOptions]="gridOptions"
+  [totalItems]="totalItems"
+  [page]="lastPayload.page"
+  [limit]="lastPayload.limit"
+  (add)="addData()"
+  (edit)="editData($event)"
+  (view)="viewData($event)"
+  [showActionToolbar]="true"
+  [showGlobalSearch]="true"
+  [showPagination]="true"
+  (payloadChange)="onTablePayload($event)"
+  [showAdd]="showAdd"
+  [showEdit]="showEdit"
+  [showDelete]="showDelete"
+  [showView]="showView"
+  moduleName="fleet-maintenance"
+  componentName="repair-order-management">
+</app-master-list>
