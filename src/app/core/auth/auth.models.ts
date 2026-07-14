@@ -3,7 +3,15 @@ export type AuthEventType =
   | 'auth/logout'
   | 'auth/tokens'
   | 'auth/idle/ping'
-  | 'auth/idle/timeout';
+  | 'auth/idle/timeout'
+  // Context-switch events — broadcast on company/branch/role/year/language change
+  | 'ctx/company'
+  | 'ctx/branch'
+  | 'ctx/role'
+  | 'ctx/year'
+  | 'ctx/language'
+  // Theme-change event — broadcast when user updates appearance settings
+  | 'ctx/theme';
 
 export interface AuthTokens {
   accessToken: string;
