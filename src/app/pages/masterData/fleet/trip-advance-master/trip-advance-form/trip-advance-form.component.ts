@@ -4,7 +4,6 @@ import { Router } from '@angular/router';
 import { ReactiveFormsModule } from '@angular/forms';
 import { InputTextModule } from 'primeng/inputtext';
 import { ButtonModule } from 'primeng/button';
-import { DropdownModule } from 'primeng/dropdown';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { CommonModule } from '@angular/common';
 import { TranslationService } from '@/core/i18n/translation.service';
@@ -14,7 +13,7 @@ import { QUICK_CODE_ENDPOINTS } from '@/apiEndPoint';
 @Component({
   selector: 'app-trip-advance-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, InputTextModule, ButtonModule, DropdownModule, LazyDropdownComponent],
+  imports: [CommonModule, ReactiveFormsModule, InputTextModule, ButtonModule, LazyDropdownComponent],
   templateUrl: './trip-advance-form.component.html',
   styleUrl: './trip-advance-form.component.scss',
   encapsulation: ViewEncapsulation.None

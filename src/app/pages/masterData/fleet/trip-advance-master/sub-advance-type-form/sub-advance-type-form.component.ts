@@ -6,7 +6,6 @@ import { ButtonModule } from 'primeng/button';
 import { CheckboxModule } from 'primeng/checkbox';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { DialogModule } from 'primeng/dialog';
-import { DropdownModule } from 'primeng/dropdown';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { InputTextModule } from 'primeng/inputtext';
 import { RadioButtonModule } from 'primeng/radiobutton';
@@ -34,7 +33,7 @@ interface SubAdvanceTypeRow {
 @Component({
   selector: 'app-sub-advance-type-form',
   standalone: true,
-  imports: [CommonModule, DialogModule, DropdownModule, TableModule, ButtonModule, InputTextModule, FormsModule, CheckboxModule, RadioButtonModule, ConfirmDialogModule, InputNumberModule, TooltipModule, LazyDropdownComponent],
+  imports: [CommonModule, DialogModule, TableModule, ButtonModule, InputTextModule, FormsModule, CheckboxModule, RadioButtonModule, ConfirmDialogModule, InputNumberModule, TooltipModule, LazyDropdownComponent],
   templateUrl: './sub-advance-type-form.component.html',
   styleUrl: './sub-advance-type-form.component.scss'
 })
@@ -55,7 +54,6 @@ export class SubAdvanceTypeFormComponent implements OnDestroy {
   showDeleteDialog = false;
   deleteTarget: SubAdvanceTypeRow | null = null;
   editingSubAdvanceType: SubAdvanceTypeRow | null = null;
-  // advanceType options are loaded by app-lazy-dropdown; selected seed below
   selectedAdvanceTypeOption: any = null;
   readonly TRIP_ADVANCE_MASTER_ENDPOINTS = TRIP_ADVANCE_MASTER_ENDPOINTS;
   selectedSubAdvanceTypes: SubAdvanceTypeRow[] = [];
