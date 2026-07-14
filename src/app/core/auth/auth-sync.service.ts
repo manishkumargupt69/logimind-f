@@ -319,11 +319,18 @@ export class AuthSyncService {
         case 'auth/login': {
           const payload = event.payload as LoginInfo | undefined;
           if (payload?.token) {
-            // Clear stale context keys from the previous session before applying the
-            // incoming login. Mirrors what saveLoginInfo() does on the originating tab.
-            this.auth.clearSession();
+            // The originating tab's saveLoginInfo() already called localStorage.clear()
+            // and saved fresh loginInfo + userData before broadcasting.  We must NOT
+            // call clearSession() here because localStorage is shared between tabs —
+            // clearing it in this tab would briefly wipe the originating tab's data too.
+            // Sync in-memory token state from the broadcast payload.
             this.auth.applyLoginInfo(payload);
-            void this.router.navigateByUrl('/dashboards');
+            this.sessionCtx.clearContext();
+            // Force a full page reload so the topbar, company/branch/role lists,
+            // profile image, and all user-specific components re-initialize correctly
+            // for the new user.  window.location.href is used instead of the Angular
+            // router so the entire application bootstraps fresh.
+            window.location.href = '/dashboards';
           }
           break;
         }
