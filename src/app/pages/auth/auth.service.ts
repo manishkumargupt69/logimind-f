@@ -71,6 +71,10 @@ export class AuthService {
       console.error('Attempted to save an empty token');
       return;
     }
+    // Clear all stale session data (context keys, userData, loginInfo, profileImage, etc.)
+    // from any previous session before persisting fresh login data. This ensures that
+    // logging in on a new tab (or re-login) never reads stale localStorage values.
+    this.sessionFacade.clear();
     this.commonFunctionService.clearProfileImage();
     this.sessionFacade.saveLoginInfo(loginInfo);
     this.sessionFacade.saveUserData(loginInfo.userData);
