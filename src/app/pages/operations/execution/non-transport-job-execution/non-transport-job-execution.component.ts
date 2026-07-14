@@ -203,7 +203,7 @@ export class NonTransportJobExecutionComponent {
   showView = false;
   showPlanning = false;
   planningDialogVisible = false;
-  activeTab: string = '0';
+  activeTab: string = '5';
   selectedPlanningRow: BookingJobRow | null = null;
   instructionDialogVisible = false;
   actionDialogVisible = false;
@@ -212,6 +212,7 @@ export class NonTransportJobExecutionComponent {
   jobInstructionsDialogVisible = false;
   assignResourceDialogVisible = false;
   articlesDialogVisible = false;
+  rightPanelCollapsed = false;
   selectedInstructionTask: BookingTask | null = null;
   selectedActionTask: BookingTask | null = null;
   selectedActionList: BookingTaskAction[] = [];
@@ -299,13 +300,14 @@ export class NonTransportJobExecutionComponent {
         this.jobInstructionsDialogVisible = false;
         this.assignResourceDialogVisible = false;
         this.articlesDialogVisible = false;
+        this.rightPanelCollapsed = false;
         this.selectedInstructionTask = null;
         this.selectedActionTask = null;
         this.selectedActionList = [];
         this.resourceRoleSections = [];
         this.uniquePackingMaterials = this.buildUniquePackingMaterials();
         this.buildRoleWiseResourceSections();
-        this.activeTab = '0';
+        this.activeTab = '5';
         this.isIssueSlipGenerated = false;
         this.planningDialogVisible = true;
       });
@@ -505,7 +507,7 @@ export class NonTransportJobExecutionComponent {
 
   closePlanningDialog(): void {
     this.planningDialogVisible = false;
-    this.activeTab = '0';
+    this.activeTab = '5';
     this.selectedPlanningRow = null;
     this.instructionDialogVisible = false;
     this.actionDialogVisible = false;
@@ -514,6 +516,7 @@ export class NonTransportJobExecutionComponent {
     this.jobInstructionsDialogVisible = false;
     this.assignResourceDialogVisible = false;
     this.articlesDialogVisible = false;
+    this.rightPanelCollapsed = false;
     this.selectedInstructionTask = null;
     this.selectedActionTask = null;
     this.selectedActionList = [];
