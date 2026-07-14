@@ -41,6 +41,13 @@ export class TripAdvanceRequestListComponent implements OnInit, OnDestroy {
     { field: 'advanceRequestNo', headerName: 'Trip Advance Request No', flex: 1, minWidth: 200, checkboxSelection: true, headerCheckboxSelection: true },
     { field: 'vehicleNumber', headerName: 'Vehicle Number', flex: 1, minWidth: 150 },
     { field: 'tripNumber', headerName: 'Trip Number', flex: 1, minWidth: 150 },
+    {
+      field: 'trip.loadStatus',
+      headerName: 'Trip Category',
+      flex: 1,
+      minWidth: 150,
+      valueGetter: (params: any) => params.data?.trip?.loadStatus?.codeValue || params.data?.trip?.loadStatus || ''
+    },
     { field: 'driverName', headerName: 'Driver Name', flex: 1, minWidth: 150 },
     { field: 'advanceAmount', headerName: 'Amount', flex: 1, minWidth: 120 },
     {
@@ -145,7 +152,12 @@ export class TripAdvanceRequestListComponent implements OnInit, OnDestroy {
         fuelType: true,
         fuelVendor: true,
         fuelCity: true,
-        vehicle: { select: { gpsLastLocation: true } }
+        vehicle: { select: { gpsLastLocation: true } },
+        trip: {
+          include: {
+            loadStatus: true
+          }
+        }
       },
       ...extra
     };

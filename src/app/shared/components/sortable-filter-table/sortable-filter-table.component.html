@@ -67,7 +67,9 @@
           </th>
 
           <!-- Actions column header -->
-          <th *ngIf="actionTemplate" class="sft-th--action">
+          <th *ngIf="actionTemplate"
+              [class.sft-th--action]="true"
+              [class.sft-th--frozen-right]="frozenActionColumn">
             {{ actionHeader || t('label.actions', 'Actions') }}
           </th>
         </tr>
@@ -89,7 +91,9 @@
               {{ pr.displayValues[ci] }}
             </ng-template>
           </td>
-          <td *ngIf="actionTemplate" class="sft-td--action">
+          <td *ngIf="actionTemplate"
+              [class.sft-td--action]="true"
+              [class.sft-td--frozen-right]="frozenActionColumn">
             <ng-container
               *ngTemplateOutlet="actionTemplate; context: { $implicit: pr.row, origIdx: pr.originalIndex }">
             </ng-container>
