@@ -10,6 +10,15 @@ import { TranslationService } from '@/core/i18n/translation.service';
 import { IndexedDbStoreService, CHAT_CONVERSATIONS_STORE } from '@/core/i18n/indexeddb-store.service';
 import { environment } from 'src/environment/environment';
 import { LOGOUT_ENDPOINTS } from '@/apiEndPoint';
+import {
+  SessionContextService,
+  CtxCompanyPayload,
+  CtxBranchPayload,
+  CtxRolePayload,
+  CtxYearPayload,
+  CtxLanguagePayload,
+  CtxThemePayload,
+} from '@/core/session/session-context.service';
 
 const CHANNEL_NAME = 'tms.auth.sync.v1';
 const IDLE_HEARTBEAT_KEY = 'tms.auth.idle.heartbeat';
@@ -37,6 +46,7 @@ export class AuthSyncService {
   private readonly auth = inject(CoreAuthService);
   private readonly translationService = inject(TranslationService);
   private readonly indexedDb = inject(IndexedDbStoreService);
+  private readonly sessionCtx = inject(SessionContextService);
 
   private channel: BroadcastChannel | null = null;
   private sseSource: EventSource | null = null;
@@ -80,6 +90,19 @@ export class AuthSyncService {
     }
 
     this.auth.hydrateFromStorage();
+    // Hydrate context signals (company/branch/role/year/language) from localStorage.
+    this.sessionCtx.hydrateFromStorage();
+    // Register the broadcast callback so SessionContextService can emit ctx events
+    // through this channel without creating a circular DI dependency.
+    this.sessionCtx.registerBroadcast((type, payload) => {
+      this.emit<AuthSyncEvent>({
+        id: randomId(),
+        type: type as AuthSyncEvent['type'],
+        atEpochMs: nowEpochMs(),
+        sourceTabId: this.tabId,
+        payload,
+      });
+    });
     this.setupBroadcastChannel();
     if (!this.channel) {
       this.warnOnce(
@@ -168,8 +191,8 @@ export class AuthSyncService {
   logoutUser(reason?: string, options?: { skipBroadcast?: boolean }): void {
     if (!isPlatformBrowser(this.platformId)) return;
 
-    // 1. Clear all auth tokens, session, and role state
-    this.auth.clearSession();
+    // 1. Clear all auth tokens, session, role state, and context signals
+    this.auth.clearSession();  // calls sessionFacade.clear() + sessionCtx.clearContext()
 
     // 2. Clear language/i18n cache
     void this.translationService.clearAllLanguagesOnLogout();
@@ -296,8 +319,18 @@ export class AuthSyncService {
         case 'auth/login': {
           const payload = event.payload as LoginInfo | undefined;
           if (payload?.token) {
+            // The originating tab's saveLoginInfo() already called localStorage.clear()
+            // and saved fresh loginInfo + userData before broadcasting.  We must NOT
+            // call clearSession() here because localStorage is shared between tabs —
+            // clearing it in this tab would briefly wipe the originating tab's data too.
+            // Sync in-memory token state from the broadcast payload.
             this.auth.applyLoginInfo(payload);
-            void this.router.navigateByUrl('/dashboards');
+            this.sessionCtx.clearContext();
+            // Force a full page reload so the topbar, company/branch/role lists,
+            // profile image, and all user-specific components re-initialize correctly
+            // for the new user.  window.location.href is used instead of the Angular
+            // router so the entire application bootstraps fresh.
+            window.location.href = '/dashboards';
           }
           break;
         }
@@ -305,6 +338,37 @@ export class AuthSyncService {
           // Receiving tab: skipBroadcast=true prevents a re-broadcast loop.
           // Tab A broadcasts → Tab B receives and logs out locally (no re-broadcast).
           this.logoutUser('cross-tab', { skipBroadcast: true });
+          break;
+        }
+        // ── Context-switch events: keep localStorage + signals in sync across tabs ──
+        case 'ctx/company': {
+          const p = event.payload as CtxCompanyPayload | undefined;
+          if (p) this.sessionCtx.applyCompany(p);
+          break;
+        }
+        case 'ctx/branch': {
+          const p = event.payload as CtxBranchPayload | undefined;
+          if (p) this.sessionCtx.applyBranch(p);
+          break;
+        }
+        case 'ctx/role': {
+          const p = event.payload as CtxRolePayload | undefined;
+          if (p) this.sessionCtx.applyRole(p);
+          break;
+        }
+        case 'ctx/year': {
+          const p = event.payload as CtxYearPayload | undefined;
+          if (p) this.sessionCtx.applyYear(p);
+          break;
+        }
+        case 'ctx/language': {
+          const p = event.payload as CtxLanguagePayload | undefined;
+          if (p) this.sessionCtx.applyLanguage(p);
+          break;
+        }
+        case 'ctx/theme': {
+          const p = event.payload as CtxThemePayload | undefined;
+          if (p) this.sessionCtx.notifyThemeChange(p);
           break;
         }
         case 'auth/tokens': {
