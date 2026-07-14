@@ -340,6 +340,9 @@ export class NonTransportJobExecutionComponent {
           select: {
             assignments: { select: { employeeId: true, employee: { select: { nameCode: true, id: true } } } },
             roleId: true,
+            baseUom: true,
+            remark: true,
+            resourceType: true,
             qty: true,
             role: {
               select: {
