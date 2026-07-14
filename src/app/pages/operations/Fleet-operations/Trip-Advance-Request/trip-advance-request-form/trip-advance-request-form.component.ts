@@ -737,6 +737,8 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy, OnCha
       tripNumber: this.tripDetails?.tripNumber || this.tripDetails?.tripNo,
       customerId: this.tripDetails?.customerId || null,
       customerName: this.tripDetails?.customerName || null,
+      tripLocation: this.tripDetails?.tripLocation || null,
+      tripCategory: this.tripDetails?.tripCategory?.codeValue || this.tripDetails?.tripCategory || null,
       driverId: this.tripDetails?.driverId || null,
       driverCode: this.tripDetails?.driverCode || null,
       driverName: this.tripDetails?.driverName || null,
