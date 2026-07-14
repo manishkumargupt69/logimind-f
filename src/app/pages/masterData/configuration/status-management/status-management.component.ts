@@ -18,6 +18,7 @@ import { MultiSelect } from "primeng/multiselect";
 import { DOCTYPE_STATUS_ENDPOINTS, QUICK_CODE_ENDPOINTS, STATUS_MANAGEMENT_ENDPOINTS } from '@/apiEndPoint'
 import { GlobalService } from '@/pages/masterData/global/global.service';
 import { ConfigurationService } from '../configuration.service';
+import { CheckboxModule } from 'primeng/checkbox';
 
 @Component({
   selector: 'app-status-management',
@@ -31,6 +32,7 @@ import { ConfigurationService } from '../configuration.service';
     DropdownModule,
     FormsModule,
     CommonModule,
+    CheckboxModule,
     MultiSelect],
   templateUrl: './status-management.component.html',
   styleUrl: './status-management.component.scss',
@@ -71,7 +73,8 @@ export class StatusManagementComponent {
     id: null,
     docTypeId: null,
     currentStatusId: null,
-    nextStatusIds: []
+    nextStatusIds: [],
+    editAllowed: false
   };
   statusType: string = '';
   allStatusOptions: any[] = [];
@@ -373,7 +376,8 @@ export class StatusManagementComponent {
       id: null,
       docTypeId: null,
       currentStatusId: null,
-      nextStatusIds: []
+      nextStatusIds: [],
+      editAllowed: false
     };
     this.loadDocumentOptions();
   }
@@ -398,7 +402,8 @@ export class StatusManagementComponent {
       id: selected.id,
       docTypeId: selected.docTypeId,
       currentStatusId: selected.currentStatusId,
-      nextStatusIds: selected.nextStatusIds.length && selected.nextStatusIds.map((item: any) => item.nextStatusId) || []
+      nextStatusIds: selected.nextStatusIds.length && selected.nextStatusIds.map((item: any) => item.nextStatusId) || [],
+      editAllowed: selected.editAllowed ?? false
     };
     this.loadDocumentOptions();
   }
@@ -423,7 +428,8 @@ export class StatusManagementComponent {
       id: selected.id,
       docTypeId: selected.docTypeId,
       currentStatusId: selected.currentStatusId,
-      nextStatusIds: selected.nextStatusIds.length && selected.nextStatusIds.map((item: any) => item.nextStatusId) || []
+      nextStatusIds: selected.nextStatusIds.length && selected.nextStatusIds.map((item: any) => item.nextStatusId) || [],
+      editAllowed: selected.editAllowed ?? false
     };
     this.loadDocumentOptions();
   }
@@ -498,7 +504,8 @@ export class StatusManagementComponent {
       id: null,
       docTypeId: null,
       currentStatusId: null,
-      nextStatusIds: []
+      nextStatusIds: [],
+      editAllowed: false
     };
   }
 
@@ -517,7 +524,8 @@ export class StatusManagementComponent {
     payload = {
       docTypeId: this.upsertStatusData.docTypeId,
       currentStatusId: this.upsertStatusData.currentStatusId,
-      nextStatusIds: this.upsertStatusData.nextStatusIds || []
+      nextStatusIds: this.upsertStatusData.nextStatusIds || [],
+      editAllowed: this.upsertStatusData.editAllowed
     };
 
     if (!payload.docTypeId || !payload.currentStatusId || !payload.nextStatusIds.length) {

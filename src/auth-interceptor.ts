@@ -7,6 +7,7 @@ import { UtilityService } from 'src/app/layout/service/utility.service';
 import { AuthService } from '@/pages/auth/auth.service';
 import { AuthSyncService } from '@/core/auth/auth-sync.service';
 import { LoaderService } from './app/shared/loader/loader.service';
+import { SessionContextService } from '@/core/session/session-context.service';
 
 /** Custom header names used to control interceptor behaviour per-request. */
 export const INTERCEPTOR_HEADERS = Object.freeze({
@@ -40,7 +41,8 @@ export class AuthInterceptor implements HttpInterceptor {
     private auth: AuthService,
     private authSync: AuthSyncService,
     private loader: LoaderService,
-    private translationService: TranslationService
+    private translationService: TranslationService,
+    private sessionCtx: SessionContextService
   ) { }
 
   t(key: string, fallback?: string): string {
@@ -137,13 +139,13 @@ export class AuthInterceptor implements HttpInterceptor {
     const suppressLoader = req.headers.has(INTERCEPTOR_HEADERS.NO_LOADER);
 
     const loginInfo = JSON.parse(localStorage?.getItem('loginInfo')!!);
-    const token = loginInfo?.token;
-    const company = localStorage?.getItem('selectCompanyId') || '';
-    const year = localStorage?.getItem('selectedYear') || '';
-    const language = localStorage?.getItem('selectedLanguageCode') || '';
-    const branch = localStorage?.getItem('selectBranchId') || '';
-    const role = JSON.parse(localStorage?.getItem('selectedRole')!!);
-    const roleId = role?.roleId || loginInfo?.userData?.defaultRoleId || '';
+    const token  = loginInfo?.token;
+    // Read context from SessionContextService signals — always in sync across tabs.
+    const company  = this.sessionCtx.companyId();
+    const year     = this.sessionCtx.year();
+    const language = this.sessionCtx.languageCode();
+    const branch   = this.sessionCtx.branchId();
+    const roleId   = this.sessionCtx.roleId() || loginInfo?.userData?.defaultRoleId || '';
     const timezone = this.getSystemTimeZone();
 
     const incomingHeaders: any = {};

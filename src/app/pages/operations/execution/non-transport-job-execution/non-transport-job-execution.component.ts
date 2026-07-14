@@ -195,7 +195,7 @@ export class NonTransportJobExecutionComponent {
 
   rowData: any[] = [];
   totalItems = 0;
-  lastPayload: any = { page: 1, limit: 25, search: '', sortBy: '', sortOrder: '' };
+  lastPayload: any = { page: 1, limit: 25, search: '', sortBy: 'createdAt', sortOrder: 'desc' };
 
   showAdd = false;
   showEdit = false;
@@ -340,6 +340,9 @@ export class NonTransportJobExecutionComponent {
           select: {
             assignments: { select: { employeeId: true, employee: { select: { nameCode: true, id: true } } } },
             roleId: true,
+            baseUom: true,
+            remark: true,
+            resourceType: true,
             qty: true,
             role: {
               select: {
@@ -687,6 +690,17 @@ export class NonTransportJobExecutionComponent {
       return;
     }
     row.employeeId = employeeId || null;
+
+    if (employeeId) {
+      const isDuplicate = this.resourceRoleSections.some((s, si) =>
+        s.assignments.some((a, ri) =>
+          !!a.employeeId && a.employeeId === employeeId && !(si === sectionIndex && ri === rowIndex)
+        )
+      );
+      if (isDuplicate) {
+        this.utilityService.showWarn(this.t('errorMessages.duplicateEmployeeInAssignResource', 'Duplicate employee found. Each row must have a different employee.'));
+      }
+    }
   }
 
   private loadEmployeesForRole(roleId: string, force = false): void {
@@ -819,6 +833,15 @@ export class NonTransportJobExecutionComponent {
       return;
     }
 
+    const allEmployeeIds = this.resourceRoleSections.flatMap((section) =>
+      section.assignments.map((a) => a.employeeId).filter((id) => !!id)
+    );
+    const hasDuplicates = allEmployeeIds.length !== new Set(allEmployeeIds).size;
+    if (hasDuplicates) {
+      this.utilityService.showWarn(this.t('errorMessages.duplicateEmployeeInAssignResource', 'Duplicate employee found. Each row must have a different employee.'));
+      return;
+    }
+
     const employeeDetails = this.resourceRoleSections.flatMap((section) =>
       section.assignments
         .filter((assignment) => !!assignment.employeeId)
@@ -873,11 +896,29 @@ export class NonTransportJobExecutionComponent {
     }
 
     if (this.taskOperationType === 'start' && this.selectedOperationTask) {
+      const existingEndDateTime = this.toDateTimeLocalInput(
+        this.selectedOperationTask.inputCompletedAt
+        || this.selectedOperationTask.completedAt
+        || this.selectedOperationTask.inputPerformedAt
+        || this.selectedOperationTask.performedAt
+      );
+      if (existingEndDateTime && new Date(this.operationDateTime) > new Date(existingEndDateTime)) {
+        this.utilityService.showWarn(this.t('errorMessages.taskStartDateCannotBeAfterEndDate', 'Start date cannot be after the task end date.'));
+        return;
+      }
       this.executeStartTask(this.selectedOperationTask, this.operationDateTime, this.operationRemark);
       return;
     }
 
     if (this.taskOperationType === 'end' && this.selectedOperationTask) {
+      const existingStartDateTime = this.toDateTimeLocalInput(
+        this.selectedOperationTask.inputStartedAt
+        || this.selectedOperationTask.startedAt
+      );
+      if (existingStartDateTime && new Date(this.operationDateTime) < new Date(existingStartDateTime)) {
+        this.utilityService.showWarn(this.t('errorMessages.taskEndDateCannotBeBeforeStartDate', 'End date cannot be before the task start date.'));
+        return;
+      }
       this.executeEndTask(this.selectedOperationTask, this.operationDateTime, this.operationRemark);
       return;
     }
@@ -1328,8 +1369,8 @@ export class NonTransportJobExecutionComponent {
       page: payload.page,
       limit: payload.limit,
       ...(payload.search ? { search: { name: payload.search } } : {}),
-      ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
-      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
+      sortBy: payload.sortBy || 'createdAt',
+      sortOrder: payload.sortOrder || 'desc',
       ...(payload.filters ? { filters: payload.filters } : {}),
       filters: { jobType: 'NON_TRANSPORT', status: 'Due' }
     };

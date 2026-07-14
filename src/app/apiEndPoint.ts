@@ -968,6 +968,7 @@ export const TYRE_MASTER_ENDPOINTS = {
     GET_DETAIL: 'tyreMaster/details-tyreMaster',
     ISSUED: 'tyreMaster/issue-to-vehicle',
     RECEIPT: 'tyreMaster/receipt-from-vehicle',
+    UPDATE: 'tyreMaster/edit-tyreMaster'
 }
 export const TYRE_FLEET_ORDER_BILL_ENDPOINTS = {
     ADD: 'tyreOrderTransaction/create-tyre-order',
@@ -1263,12 +1264,12 @@ export const BUDGET_ASSIGNMENT_ENDPOINTS = {
     SEARCH: `tripBudgetAssignment/search-tripBudgetAssignment`
 };
 export const TRIP_ADVANCE_DISBURSE_ENDPOINTS = {
-    ADD: `tripAdvanceDisburse/add-disburse`,
-    GET_ALL: `tripAdvanceDisburse/search-disburse`,
-    HAPPAY_DOWNLOAD: `tripAdvanceDisburse/happay-download`,
-    HSD_DOWNLOAD: `tripAdvanceDisburse/hsd-download`,
-    HAPPAY_UPLOAD: `tripAdvanceDisburse/happay-upload`,
-    HSD_UPLOAD: `tripAdvanceDisburse/hsd-upload`
+    ADD: `tripAdvanceRequest/add-disburse`,
+    GET_ALL: `tripAdvanceRequest/search-disburse`,
+    HAPPAY_DOWNLOAD: `tripAdvanceRequest/happay-download`,
+    HSD_DOWNLOAD: `tripAdvanceRequest/hsd-download`,
+    HAPPAY_UPLOAD: `tripAdvanceRequest/happay-upload`,
+    HSD_UPLOAD: `tripAdvanceRequest/hsd-upload`
 };
 export const TRIP_EXPENSES_ENDPOINTS = {
     ADD: 'tripExpenseRequest/add-tripExpenseRequest',
