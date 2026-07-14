@@ -16,9 +16,6 @@ import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/com
 import { DomSanitizer, SafeUrl, SafeResourceUrl } from '@angular/platform-browser';
 import { UtilityService } from '@/layout/service/utility.service';
 
-
-
-
 @Component({
   selector: 'app-step4-preventive',
   standalone: true,
@@ -90,6 +87,8 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
   readonly pmTableData = signal<any[]>([]);
 
   @ViewChild('lineNoCol', { static: false }) lineNoCol!: TemplateRef<any>;
+  @ViewChild('workGroupCol', { static: false }) workGroupCol!: TemplateRef<any>;
+  @ViewChild('workItemCol', { static: false }) workItemCol!: TemplateRef<any>;
   @ViewChild('overdueKmCol', { static: false }) overdueKmCol!: TemplateRef<any>;
   @ViewChild('overdueDaysCol', { static: false }) overdueDaysCol!: TemplateRef<any>;
   @ViewChild('mandatoryCol', { static: false }) mandatoryCol!: TemplateRef<any>;
@@ -105,15 +104,18 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
     { key: 'workItemName', header: this.t('label.workItem', 'Work Item'), minWidth: '14rem' },
     { key: 'overdueKm', header: this.t('label.overdueKm', 'Overdue KM'), minWidth: '9rem', align: 'center' },
     { key: 'overdueDays', header: this.t('label.overdueDays', 'Overdue Days'), minWidth: '9rem', align: 'center' },
-    { key: 'mandatory', header: this.t('label.mandatory', 'Mandatory'), minWidth: '6rem', align: 'center' },
-    { key: 'mechanics', header: this.t('label.mechanics', 'Mechanics'), minWidth: '12rem', align: 'center', sortable: false, filterable: false },
     { key: 'remarks', header: this.t('label.remarks', 'Remarks'), minWidth: '14rem' },
+    { key: 'mechanics', header: this.t('label.mechanics', 'Mechanics'), minWidth: '12rem', align: 'center', sortable: false, filterable: false },
+    { key: 'mandatory', header: this.t('label.mandatory', 'Mandatory'), minWidth: '6rem', align: 'center' },
     { key: 'audio', header: this.t('label.audio', 'Audio'), minWidth: '14rem', align: 'center', sortable: false, filterable: false }
   ];
+
 
   ngAfterViewInit(): void {
     this.pmCellTemplates = {
       lineNo: this.lineNoCol,
+      workGroupName: this.workGroupCol,
+      workItemName: this.workItemCol,
       overdueKm: this.overdueKmCol,
       overdueDays: this.overdueDaysCol,
       mandatory: this.mandatoryCol,
@@ -194,8 +196,6 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
   onLocalWorkItemChange(option: any): void {
     this.selectedWorkItemData = option ? { label: option.label, value: option.value } : null;
   }
-
-
 
   ngOnInit(): void {
     this.syncDriverComplaintsToWorkList();
@@ -350,10 +350,6 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
     }
   }
 
-
-
-
-
   // --- Local search filter for PM table (same design as master-list global search) ---
   filterGlobal = signal('');
 
@@ -388,8 +384,6 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
       .map((ctrl, index) => ({ value: ctrl.value, index }))
       .filter(item => item.value.workItemId === workItemId);
   }
-
-
 
   get missingSkillGroups(): string[] {
     if (!this.formArray || !this.mechanics) return [];
@@ -490,7 +484,187 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
     this.cdr.markForCheck();
   }
 
-  // --- Audio Recording Logic ---
+  // --- Inline Table Row Editing Logic ---
+
+  addManualRow(): void {
+    if (this.isReadOnly) return;
+    const uniqueId = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+    const pmGroup = this.fb.group({
+      id: [null as string | null],
+      lineNo: [this.formArray.length + 1],
+      selected: [true],
+      additional: [true],
+      scheduleDetailId: [null as string | null],
+      workGroupId: [null as string | null, Validators.required],
+      workItemId: [null as string | null, Validators.required],
+      lastJobDate: [null as string | null],
+      lastJobKmRun: [null as number | null],
+      lastJobSheetNumber: [null as string | null],
+      dueKm: [null as number | null],
+      dueDate: [null as string | null],
+      overdueKm: [null as number | null],
+      overdueDays: [null as number | null],
+      remarks: [''],
+      workGroupName: [''],
+      workItemName: [''],
+      everyRunKm: [null as number | null],
+      periodDays: [null as number | null],
+      mandatory: [false],
+      uniqueId: [uniqueId],
+      audioUrl: [null as string | null],
+      audioBlob: [null as Blob | null]
+    });
+    this.formArray.push(pmGroup);
+    this._refreshPmTableData();
+    this.cdr.markForCheck();
+  }
+
+  getRowWorkItemPayload(workGroupId: string | null): any {
+    return {
+      page: 1, limit: 100, sortBy: 'nameCode', sortOrder: 'asc',
+      select: { id: true, nameCode: true, itemName: true, itemCode: true },
+      filters: workGroupId ? { workSubGroupId: { equals: workGroupId } } : {}
+    };
+  }
+
+  onRowWorkGroupChange(option: any, row: FormGroup): void {
+    const workGroupName = option?.label || '';
+    row.patchValue({
+      workGroupName: workGroupName,
+      workItemId: null,
+      workItemName: ''
+    });
+    this.cdr.markForCheck();
+  }
+
+  onRowWorkItemChange(option: any, row: FormGroup): void {
+    const workItemName = option?.label || '';
+    row.patchValue({
+      workItemName: workItemName
+    });
+
+    const workItemId = option?.value;
+    if (workItemId) {
+      const isDuplicate = this.formArray.controls.some((ctrl) => {
+        return ctrl !== row && ctrl.get('workItemId')?.value === workItemId;
+      });
+      if (isDuplicate) {
+        this.utilityService.showWarn(this.t('errorMessages.duplicateWorkItem', 'This work item is already in the list.'));
+        row.get('workItemId')?.setValue(null);
+        row.get('workItemName')?.setValue('');
+        this.cdr.markForCheck();
+        return;
+      }
+
+      const sched = this.store.findScheduleDetail(workItemId);
+      if (sched) {
+        row.patchValue({
+          scheduleDetailId: sched.id,
+          everyRunKm: sched.everyRunKm || null,
+          periodDays: sched.periodDays || null,
+          mandatory: sched.mandatory || false
+        });
+      } else {
+        row.patchValue({
+          scheduleDetailId: null,
+          everyRunKm: null,
+          periodDays: null,
+          mandatory: false
+        });
+      }
+
+      this.recalculatePmDueStatusForRow(row);
+    }
+    this.cdr.markForCheck();
+  }
+
+  recalculatePmDueStatusForRow(row: FormGroup): void {
+    const lastJobKmRunVal = row.get('lastJobKmRun')?.value;
+    const lastJobDateVal = row.get('lastJobDate')?.value;
+    const everyRunKm = row.get('everyRunKm')?.value;
+    const periodDays = row.get('periodDays')?.value;
+
+    const res = this.store.calculateDueStatusWithValues({
+      lastJobKmRun: lastJobKmRunVal !== null ? lastJobKmRunVal : 0,
+      lastJobDate: lastJobDateVal || this.store.vehicleInfo?.registrationDate || null,
+      everyRunKm: everyRunKm,
+      periodDays: periodDays,
+      currentKm: this.store.currentKm
+    });
+
+    const overdueKmVal = res.overDueKm !== undefined ? res.overDueKm : null;
+    const overdueDaysVal = res.overDueDays !== undefined ? res.overDueDays : null;
+    const isDue = (overdueKmVal !== null && overdueKmVal > 0) || (overdueDaysVal !== null && overdueDaysVal > 0);
+
+    row.patchValue({
+      overdueKm: overdueKmVal,
+      overdueDays: overdueDaysVal,
+      dueDate: res.dueDate || null,
+      dueKm: everyRunKm ? ((lastJobKmRunVal !== null ? lastJobKmRunVal : 0) + everyRunKm) : null,
+      selected: isDue
+    }, { emitEvent: false });
+    this.cdr.markForCheck();
+  }
+
+  // --- Row-level Audio Recording Logic ---
+  recordingRowIndex: number | null = null;
+
+  async startRecordingForRow(index: number): Promise<void> {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      this.mediaRecorder = new MediaRecorder(stream);
+      this.audioChunks = [];
+
+      this.mediaRecorder.ondataavailable = (event) => {
+        if (event.data.size > 0) {
+          this.audioChunks.push(event.data);
+        }
+      };
+
+      this.mediaRecorder.onstop = () => {
+        if (this.recordingRowIndex !== null) {
+          const row = this.formArray.at(this.recordingRowIndex);
+          if (row) {
+            const blob = new Blob(this.audioChunks, { type: 'audio/webm' });
+            const objUrl = URL.createObjectURL(blob);
+            row.patchValue({
+              audioUrl: objUrl,
+              audioBlob: blob
+            });
+          }
+        }
+        this.isRecording = false;
+        this.recordingRowIndex = null;
+        // Stop all tracks
+        stream.getTracks().forEach(track => track.stop());
+        this.cdr.markForCheck();
+      };
+
+      this.mediaRecorder.start();
+      this.isRecording = true;
+      this.recordingRowIndex = index;
+      this.cdr.markForCheck();
+    } catch (err) {
+      console.error('Error accessing microphone', err);
+      this.utilityService.showError('Microphone access denied or unavailable.');
+    }
+  }
+
+  stopRecordingForRow(row: FormGroup): void {
+    if (this.mediaRecorder && this.isRecording) {
+      this.mediaRecorder.stop();
+    }
+  }
+
+  deleteRecordingForRow(row: FormGroup): void {
+    row.patchValue({
+      audioUrl: null,
+      audioBlob: null
+    });
+    this.cdr.markForCheck();
+  }
+
+  // --- Audio Recording Logic (Form Backup) ---
   async startRecording(): Promise<void> {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });

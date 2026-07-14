@@ -567,15 +567,6 @@ export class OrderBillFormComponent implements OnInit, OnDestroy {
   }
 
   save(): void {
-    if (this.tyresCount !== this.noOfTyres) {
-      this.utilityService.showError(
-        this.t(
-          'errorMessages.tyreCountMismatch',
-          'Number of tyres must equal the tyre list count before saving.'
-        )
-      );
-      return;
-    }
     if (this.orderBillForm.invalid) {
       this.orderBillForm.markAllAsTouched();
       this.utilityService.showError(
