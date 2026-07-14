@@ -1414,6 +1414,16 @@ export class AppTopbar implements OnInit, OnDestroy {
             // Reset language-related IndexedDB cache (menus + dictionaries + table settings).
             await this.translationService.clearLanguageRelatedCache();
 
+            // Skip the language API call if this role has no sidebar permissions.
+            // The sidebar will remain blank — there is nothing to translate.
+            const hasMenuPermissions = this.roleManagementService.getPermissionRoleComponent().length > 0;
+            if (!activeRoleId || !hasMenuPermissions) {
+                this.syncSelectedLanguage(selectedLanguageCode);
+                this.sessionCtx.setLanguage(selectedLanguageCode, true);
+                if (this.roleDropdown) { this.roleDropdown.hide(); }
+                return;
+            }
+
             const { uiLabels, translatedMenu } = await this.fetchLanguageBundleFromApi(selectedLanguageCode);
 
             await this.translationService.applyBackendLanguage(selectedLanguageCode, uiLabels);
@@ -1452,6 +1462,13 @@ export class AppTopbar implements OnInit, OnDestroy {
         const activeRoleId = this.getActiveRoleId();
 
         this.syncSelectedLanguage(activeLanguageCode);
+
+        // Skip language API and cache lookup if this role has no sidebar permissions.
+        // Sidebar stays blank — no API call needed.
+        const hasMenuPermissions = this.roleManagementService.getPermissionRoleComponent().length > 0;
+        if (!activeRoleId || !hasMenuPermissions) {
+            return;
+        }
 
         // Use role-scoped-only fetch to prevent getting a different role's menu via plain-key fallback.
         let cachedMenu = await this.translationService.getMenuRoleScoped(activeLanguageCode, activeRoleId);
