@@ -138,6 +138,38 @@
                 type="number" placeholder="{{ t('placeholder.minimumChargeQty', 'Enter Minimum Charge Qty') }}"
                 class="w-full" />
         </div>
+
+        <div class="col-span-3 form-field">
+            <label for="renewalDate" class="form-label">{{ t('label.renewalDate', 'Renewal Date') }} <span
+                    class="required-mark">*</span></label>
+            <p-datepicker id="renewalDate" formControlName="renewalDate" dateFormat="dd-M-yy"
+                placeholder="{{ t('placeholder.selectRenewalDate', 'Select Renewal Date') }}" [appendTo]="'body'"
+                class="w-full" [showIcon]="!isReadOnly" [disabled]="isReadOnly" [showOnFocus]="!isReadOnly"
+                [readonlyInput]="isReadOnly" [style]="{'width': '100%'}">
+            </p-datepicker>
+        </div>
+
+        <div class="col-span-3 form-field">
+            <label for="renewalIncrement" class="form-label">{{ t('label.renewalIncrement', 'Renewal Increment')
+                }}</label>
+            <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="renewalIncrement"
+                type="number" placeholder="{{ t('placeholder.enterRenewalIncrement', 'Enter Renewal Increment') }}"
+                class="w-full" />
+        </div>
+
+        <div class="form-field col-span-3 checkbox-field">
+            <label class="form-label">{{ t('label.flatSlab', 'Flat Slab') }}</label>
+            <p-checkbox id="flatSlab" [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="flatSlab"
+                binary="true"
+                (onChange)="$event.checked && contractForm.get('progressiveSlab')?.setValue(false)"></p-checkbox>
+        </div>
+
+        <div class="form-field col-span-3 checkbox-field">
+            <label class="form-label">{{ t('label.progressiveSlab', 'Progressive Slab') }}</label>
+            <p-checkbox id="progressiveSlab" [disabled]="isReadOnly" [readonly]="isReadOnly"
+                formControlName="progressiveSlab" binary="true"
+                (onChange)="$event.checked && contractForm.get('flatSlab')?.setValue(false)"></p-checkbox>
+        </div>
     </div>
 
 
@@ -514,6 +546,17 @@
                             </div>
                         </ng-template>
 
+                        <ng-template #trcReverseCol let-row let-origIdx="origIdx">
+                            <div [formGroup]="row" class="trc-cell">
+                                <ng-container *ngIf="transportEditingSet.has(origIdx); else readReverse">
+                                    <p-checkbox formControlName="reverse" binary="true"></p-checkbox>
+                                </ng-container>
+                                <ng-template #readReverse>
+                                    <i class="pi" [ngClass]="row.get('reverse')?.value ? 'pi-check text-green-500' : 'pi-times text-red-500'"></i>
+                                </ng-template>
+                            </div>
+                        </ng-template>
+
                     </div>
                 </p-tabPanel>
 
@@ -796,6 +839,17 @@
                                 </ng-container>
                                 <ng-template #readIC>
                                     <span class="trc-read-val">{{ getIncludingChargeTypeLabel(row.get('includingChargeType')?.value) || '—' }}</span>
+                                </ng-template>
+                            </div>
+                        </ng-template>
+
+                        <ng-template #ntReverseCol let-row let-origIdx="origIdx">
+                            <div [formGroup]="row" class="trc-cell">
+                                <ng-container *ngIf="ntEditingSet.has(origIdx); else readReverse">
+                                    <p-checkbox formControlName="reverse" binary="true"></p-checkbox>
+                                </ng-container>
+                                <ng-template #readReverse>
+                                    <i class="pi" [ngClass]="row.get('reverse')?.value ? 'pi-check text-green-500' : 'pi-times text-red-500'"></i>
                                 </ng-template>
                             </div>
                         </ng-template>

@@ -145,6 +145,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
     { key: 'baseValue',           header: this.t('label.baseValue',           'Base Value'),          minWidth: '7rem',  align: 'right', wrap: false },
     { key: 'incrementRate',       header: this.t('label.incrementRate',       'Increment Rate'),      minWidth: '8rem',  align: 'right', wrap: false },
     { key: 'includingChargeType', header: this.t('label.includingChargeType', 'Services Included'),   minWidth: '13rem' },
+    { key: 'reverse',             header: this.t('label.reverse',             'Reverse'),             minWidth: '7rem' },
   ];
 
   /** Column definitions for the Non-Transport Rate Chart table. */
@@ -162,6 +163,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
     { key: 'baseValue', header: this.t('label.baseValue', 'Base Value'), minWidth: '7rem', align: 'right', wrap: false },
     { key: 'incrementRate', header: this.t('label.incrementRate', 'Increment Rate'), minWidth: '8rem', align: 'right', wrap: false },
     { key: 'includingChargeType', header: this.t('label.includingChargeType', 'Including Charge Type'), minWidth: '12rem' },
+    { key: 'reverse',             header: this.t('label.reverse',             'Reverse'),             minWidth: '7rem' },
   ];
 
   /** Column definitions for the Diesel table (inline-row edit mode). */
@@ -283,6 +285,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
   @ViewChild('trcIncrementRateCol')     trcIncrementRateCol!:     TemplateRef<any>;
   @ViewChild('trcIncludingChargeCol')   trcIncludingChargeCol!:   TemplateRef<any>;
   @ViewChild('trcBaseUomCol')           trcBaseUomCol!:           TemplateRef<any>;
+  @ViewChild('trcReverseCol')           trcReverseCol!:           TemplateRef<any>;
 
   @ViewChild('ntServiceCol') ntServiceCol!: TemplateRef<any>;
   @ViewChild('ntSubServiceCol') ntSubServiceCol!: TemplateRef<any>;
@@ -297,6 +300,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
   @ViewChild('ntBaseValueCol') ntBaseValueCol!: TemplateRef<any>;
   @ViewChild('ntIncrementRateCol') ntIncrementRateCol!: TemplateRef<any>;
   @ViewChild('ntIncludingChargeCol') ntIncludingChargeCol!: TemplateRef<any>;
+  @ViewChild('ntReverseCol') ntReverseCol!: TemplateRef<any>;
 
   @ViewChild('dieselBaseValueCell')       dieselBaseValueCell!:       TemplateRef<any>;
   @ViewChild('dieselBaseDateCell')        dieselBaseDateCell!:        TemplateRef<any>;
@@ -341,6 +345,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
       incrementRate:       this.trcIncrementRateCol,
       baseUom:             this.trcBaseUomCol,
       includingChargeType: this.trcIncludingChargeCol,
+      reverse:             this.trcReverseCol,
     };
     this.ntCellTemplates = {
       serviceId: this.ntServiceCol,
@@ -355,7 +360,8 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
       freightRate: this.ntFreightRateCol,
       baseValue: this.ntBaseValueCol,
       incrementRate: this.ntIncrementRateCol,
-      includingChargeType: this.ntIncludingChargeCol
+      includingChargeType: this.ntIncludingChargeCol,
+      reverse: this.ntReverseCol
     };
     this.dieselCellTemplates = {
       baseValue:               this.dieselBaseValueCell,
@@ -696,7 +702,8 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
       baseValue: [0, [Validators.pattern(/^\d*\.?\d+$/)]],
       incrementRate: [0, [Validators.pattern(/^\d*\.?\d+$/)]],
       baseUom: [null],
-      includingChargeType: [[], Validators.required]
+      includingChargeType: [[], Validators.required],
+      reverse: [false]
     }, {
       validators: this.dateRangeValidator('startDate', 'endDate')
     });
@@ -716,7 +723,8 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
       baseValue: [0, [Validators.pattern(/^\d*\.?\d+$/)]],
       incrementRate: [0, [Validators.pattern(/^\d*\.?\d+$/)]],
       baseUom: [null],
-      includingChargeType: [[]]
+      includingChargeType: [[]],
+      reverse: [false]
     }, {
       validators: this.dateRangeValidator('startDate', 'endDate')
     });
@@ -944,6 +952,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
             baseValue: true,
             incrementRate: true,
             baseUom: true,
+            reverse: true,
             service: { select: { id: true, nameCode: true } },
             subService: { select: { id: true, name: true } },
             includingChargeType: {
@@ -968,6 +977,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
             baseValue: true,
             incrementRate: true,
             baseUom: true,
+            reverse: true,
             service: { select: { id: true, nameCode: true } },
             subService: { select: { id: true, name: true } },
             includingChargeType: {
@@ -1021,6 +1031,10 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
       categoryId: initialValue.categoryId || null,
       minimumChargeUom: initialValue.minimumChargeUom || null,
       minimumCharge: initialValue.minimumCharge || 0,
+      renewalDate: initialValue.renewalDate ? this.convertToDate(initialValue.renewalDate) : null,
+      renewalIncrement: initialValue.renewalIncrement || null,
+      flatSlab: initialValue.flatSlab || false,
+      progressiveSlab: initialValue.progressiveSlab || false,
       contractStartDate: initialValue.contractStartDate ? this.convertToDate(initialValue.contractStartDate) : '',
       contractEndDate: initialValue.contractEndDate ? this.convertToDate(initialValue.contractEndDate) : '',
       loadingCutOffTime: initialValue.loadingCutOffTime || '',
@@ -1075,6 +1089,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
           incrementRate: [rc.incrementRate || 0],
           baseUom: [rc.baseUom || null],
           includingChargeType: [includingChargeTypeIds],
+          reverse: [rc.reverse || false],
         }, { validators: this.dateRangeValidator('startDate', 'endDate') }));
         this._updateRateChartsSignal();
       });
@@ -1116,6 +1131,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
           incrementRate: [rc.incrementRate || 0],
           baseUom: [rc.baseUom || null],
           includingChargeType: [includingChargeTypeIds],
+          reverse: [rc.reverse || false],
         }, { validators: this.dateRangeValidator('startDate', 'endDate') }));
       });
     }
@@ -1339,6 +1355,10 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
       categoryId: [null, Validators.required],
       contractStartDate: ['', Validators.required],
       contractEndDate: ['', Validators.required],
+      renewalDate: [null, Validators.required],
+      renewalIncrement: [null],
+      flatSlab: [false],
+      progressiveSlab: [false],
       loadingCutOffTime: [''],
       arrivalForUnloadingCutOffTime: [''],
       minimumChargeUom: [null],
@@ -4139,6 +4159,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
         endDate: [this.convertToDate(r.mapped.endDate)],
         // Multi-select: array of IDs
         includingChargeType: [r.mapped.includingChargeTypeIds ?? []],
+        reverse: [r.mapped.reverse || false],
       }, { validators: this.dateRangeValidator('startDate', 'endDate') }));
     });
     this._updateRateChartsSignal();
@@ -4257,6 +4278,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
         endDate: [this.convertToDate(r.mapped.endDate)],
         // Multi-select: array of IDs
         includingChargeType: [r.mapped.includingChargeTypeIds ?? []],
+        reverse: [r.mapped.reverse || false],
       }, { validators: this.dateRangeValidator('startDate', 'endDate') }));
     });
     this.ntExcelDialogVisible = false;
