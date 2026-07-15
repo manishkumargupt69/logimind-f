@@ -8,304 +8,381 @@
   [moduleName]="moduleName" [componentName]="componentName">
 </app-master-list>
 
+<!-- ──────────────────────────────────────────────────────────────────────
+     Job Execution Details dialog — two-column layout
+     Left : main tabs (Assign Resource / Tasks Execution)
+     Right: collapsible side panels (Equipments, Materials, Instructions, Articles)
+     ────────────────────────────────────────────────────────────────────── -->
 <p-dialog
-  [header]="t('dialogs.jobExecutionDetails', 'Job Execution') + ' (' + (selectedPlanningRow?.jobName || '-') + ')'"
-  [(visible)]="planningDialogVisible" [modal]="true" [style]="{ width: '85vw', height: '80vh' }"
-  [contentStyle]="{ 'overflow': 'hidden', 'display': 'flex', 'flex-direction': 'column' }" [draggable]="false"
-  [resizable]="true" [maximizable]="true" (onHide)="closePlanningDialog()">
-  <div *ngIf="selectedPlanningRow" class="planning-dialog-content">
-    <p-tabs [(value)]="activeTab">
-      <p-tablist>
-        <p-tab value="0">
-          <i class="pi pi-check-square mr-2"></i>
-          <span>{{ t('tabs.tasks', 'Tasks') }} ({{ selectedPlanningRow.bookingTask?.length || 0 }})</span>
-        </p-tab>
-        <p-tab value="1">
-          <i class="pi pi-cog mr-2"></i>
-          <span>{{ t('tabs.jobEquipments', 'Job Equipments') }} ({{ getJobEquipmentsCount() }})</span>
-        </p-tab>
-        <p-tab value="2">
-          <i class="pi pi-box mr-2"></i>
-          <span>{{ t('tabs.materialIssues', 'Material Issue') }} ({{ getMaterialIssuesCount() }})</span>
-        </p-tab>
-        <p-tab value="3">
-          <i class="pi pi-book mr-2"></i>
-          <span>{{ t('tabs.jobInstructions', 'Job Instructions') }} ({{ getJobInstructionsCount() }})</span>
-        </p-tab>
-        <p-tab value="4">
-          <i class="pi pi-list mr-2"></i>
-          <span>{{ t('tabs.articles', 'Articles') }} ({{ getArticlesCount() }})</span>
-        </p-tab>
-        <p-tab value="5">
-          <i class="pi pi-users mr-2"></i>
-          <span>{{ t('tabs.assignResource', 'Assign Resource') }} ({{ getAssignResourcesCount() }})</span>
-        </p-tab>
-      </p-tablist>
+  [header]="t('dialogs.jobExecutionDetails', 'Job Execution Details') + ' (' + (selectedPlanningRow?.jobName || '-') + ')'"
+  [(visible)]="planningDialogVisible" [modal]="true"
+  [style]="{ width: '95vw', height: '85vh' }"
+  [contentStyle]="{ overflow: 'hidden', display: 'flex', 'flex-direction': 'column', padding: '0' }"
+  [draggable]="false" [resizable]="true" [maximizable]="true" (onHide)="closePlanningDialog()">
 
-      <p-tabpanels>
-        <!-- Tasks Tab -->
-        <p-tabpanel value="0">
-          <div class="py-2">
-            <p-table *ngIf="hasTasks()" [value]="selectedPlanningRow.bookingTask || []" dataKey="id"
-              styleClass="p-datatable-sm p-datatable-gridlines p-datatable-striped">
-              <ng-template pTemplate="header">
-                <tr>
-                  <th>{{ t('label.sequence', 'Sequence') }}</th>
-                  <th>{{ t('label.name', 'Name') }}</th>
-                  <th>{{ t('label.mandatory', 'Mandatory') }}</th>
-                  <th>{{ t('label.status', 'Status') }}</th>
-                  <th>{{ t('label.remarks', 'Remarks') }}</th>
-                  <th>{{ t('buttons.instructions', 'Instructions') }}</th>
-                  <th>{{ t('buttons.actions', 'Actions') }}</th>
-                  <th>{{ t('label.startEnd', 'Start/End') }}</th>
-                </tr>
-              </ng-template>
+  <div *ngIf="selectedPlanningRow" class="exec-dialog-body">
+    <!-- ── LEFT: main tab panel ──────────────────────────────────────── -->
+    <div class="exec-main-panel" [class.exec-main-panel--full]="rightPanelCollapsed">
+      <p-tabs [(value)]="activeTab">
+        <p-tablist>
+          <p-tab value="5">
+            <i class="pi pi-users mr-2"></i>
+            <span>{{ t('tabs.assignResource', 'Assign Resource') }}</span>
+          </p-tab>
+          <p-tab value="0">
+            <i class="pi pi-check-square mr-2"></i>
+            <span>{{ t('tabs.tasksExecution', 'Tasks Execution') }}</span>
+          </p-tab>
+        </p-tablist>
 
-              <ng-template pTemplate="body" let-task>
-                <tr>
-                  <td>{{ task.sequence }}</td>
-                  <td>{{ task.name || '-' }}</td>
-                  <td>{{ task.mandatory ? t('common.yes', 'Yes') : t('common.no', 'No') }}</td>
-                  <td>{{ task.status || '-' }}</td>
-                  <td>{{ task.remarks || '-' }}</td>
-                  <td>
-                    <button pButton type="button" class="p-button-sm p-button-outlined"
-                      [label]="t('buttons.view', 'View')" [icon]="'pi pi-eye'"
-                      (click)="openInstructionsDialog(task)"></button>
-                  </td>
-                  <td>
-                    <button pButton type="button" class="p-button-sm p-button-outlined"
-                      [label]="t('buttons.view', 'View')" [icon]="'pi pi-eye'"
-                      (click)="openActionsDialog(task)"></button>
-                  </td>
-                  <td class="planning-task-actions-cell">
-                    <button pButton type="button" class="p-button-sm p-button-success"
-                      [label]="t('buttons.start', 'Start')" [loading]="isTaskStartLoading(task)"
-                      [disabled]="isTaskStartLoading(task)" (click)="startTask(task)"></button>
-                    <button pButton type="button" class="p-button-sm p-button-outlined p-button-secondary"
-                      [label]="t('buttons.end', 'End')" [loading]="isTaskEndLoading(task)"
-                      [disabled]="isTaskEndLoading(task) || !isTaskStarted(task)" (click)="endTask(task)"></button>
-                  </td>
-                </tr>
-              </ng-template>
+        <p-tabpanels class="exec-tabpanels">
 
-              <ng-template pTemplate="emptymessage">
-                <tr>
-                  <td colspan="8" class="empty-nested-table">{{ t('common.noTasksFound', 'No booking tasks found.') }}
-                  </td>
-                </tr>
-              </ng-template>
-            </p-table>
+          <!-- ── Assign Resource ──────────────────────────────── -->
+          <p-tabpanel value="5">
+            <div class="py-2 flex flex-col gap-3">
+              <div *ngIf="resourceRoleSections.length; else noAssignResourceData" class="assign-resource-container">
+                <div *ngFor="let section of resourceRoleSections; let sectionIndex = index"
+                  class="role-resource-section">
+                  <div class="role-resource-header">
+                    <span>{{ t('label.role', 'Role') }}: {{ section.roleName }}</span>
+                    <span>{{ t('label.resourceQty', 'Quantity') }}: {{ section.qty }}</span>
+                  </div>
 
-            <div *ngIf="!hasTasks()" class="empty-nested-table">
-              {{ t('common.noTasksFound', 'No booking tasks found.') }}
-            </div>
-          </div>
-        </p-tabpanel>
-
-        <!-- Job Equipments Tab -->
-        <p-tabpanel value="1">
-          <div class="py-2">
-            <p-table [value]="selectedPlanningRow.jobEquipments || []"
-              styleClass="p-datatable-sm p-datatable-gridlines p-datatable-striped">
-              <ng-template pTemplate="header">
-                <tr>
-                  <th>{{ t('label.equipment', 'Equipment') }}</th>
-                  <th>{{ t('label.location', 'Location') }}</th>
-                  <th>{{ t('label.quantity', 'Quantity') }}</th>
-                  <th>{{ t('label.remarks', 'Remarks') }}</th>
-                </tr>
-              </ng-template>
-
-              <ng-template pTemplate="body" let-item>
-                <tr>
-                  <td>{{ item.equipment?.nameCode || '-' }}</td>
-                  <td>{{ item.location?.codeValue || '-' }}</td>
-                  <td>{{ item.quantity ?? '-' }}</td>
-                  <td>{{ item.remark || '-' }}</td>
-                </tr>
-              </ng-template>
-
-              <ng-template pTemplate="emptymessage">
-                <tr>
-                  <td colspan="4" class="empty-nested-table">{{ t('common.noDataFound', 'No data found') }}</td>
-                </tr>
-              </ng-template>
-            </p-table>
-          </div>
-        </p-tabpanel>
-
-        <!-- Material Issue Tab -->
-        <p-tabpanel value="2">
-          <div class="py-2">
-            <p-table [value]="selectedPlanningRow.materialIssues || []"
-              styleClass="p-datatable-sm p-datatable-gridlines p-datatable-striped">
-              <ng-template pTemplate="header">
-                <tr>
-                  <th>{{ t('label.item', 'Item') }}</th>
-                  <th>{{ t('label.uom', 'UOM') }}</th>
-                  <th>{{ t('label.quantity', 'Quantity') }}</th>
-                </tr>
-              </ng-template>
-
-              <ng-template pTemplate="body" let-item>
-                <tr>
-                  <td>{{ item.item?.nameCode || '-' }}</td>
-                  <td>{{ item.uom || '-' }}</td>
-                  <td>{{ item.quantity ?? '-' }}</td>
-                </tr>
-              </ng-template>
-
-              <ng-template pTemplate="emptymessage">
-                <tr>
-                  <td colspan="3" class="empty-nested-table">{{ t('common.noDataFound', 'No data found') }}</td>
-                </tr>
-              </ng-template>
-            </p-table>
-          </div>
-        </p-tabpanel>
-
-        <!-- Job Instructions Tab -->
-        <p-tabpanel value="3">
-          <div class="py-2">
-            <p-table [value]="selectedPlanningRow.jobInstructions || []"
-              styleClass="p-datatable-sm p-datatable-gridlines p-datatable-striped">
-              <ng-template pTemplate="header">
-                <tr>
-                  <th>{{ t('label.instructionName', 'Instruction Name') }}</th>
-                  <th>{{ t('label.description', 'Description') }}</th>
-                </tr>
-              </ng-template>
-
-              <ng-template pTemplate="body" let-item>
-                <tr>
-                  <td>{{ item.instruction?.nameCode || '-' }}</td>
-                  <td>{{ item.description || '-' }}</td>
-                </tr>
-              </ng-template>
-
-              <ng-template pTemplate="emptymessage">
-                <tr>
-                  <td colspan="2" class="empty-nested-table">{{ t('common.noDataFound', 'No data found') }}</td>
-                </tr>
-              </ng-template>
-            </p-table>
-          </div>
-        </p-tabpanel>
-
-        <!-- Articles & Packing Materials Tab -->
-        <p-tabpanel value="4">
-          <div class="py-2 flex flex-col gap-3">
-            <div class="articles-section-title">{{ t('label.articles', 'Articles') }}</div>
-            <p-table [value]="getArticlesList()" styleClass="p-datatable-sm p-datatable-gridlines p-datatable-striped">
-              <ng-template pTemplate="header">
-                <tr>
-                  <th>{{ t('label.articleName', 'Article Name') }}</th>
-                  <th>{{ t('label.quantity', 'Quantity') }}</th>
-                  <th>{{ t('label.packingRequired', 'Packing Required') }}</th>
-                </tr>
-              </ng-template>
-              <ng-template pTemplate="body" let-article>
-                <tr>
-                  <td>{{ article.articleName || '-' }}</td>
-                  <td>{{ article.quantity ?? '-' }}</td>
-                  <td>{{ article.packingRequired ? t('common.yes', 'Yes') : t('common.no', 'No') }}</td>
-                </tr>
-              </ng-template>
-              <ng-template pTemplate="emptymessage">
-                <tr>
-                  <td colspan="3" class="empty-nested-table">{{ t('common.noDataFound', 'No data found') }}</td>
-                </tr>
-              </ng-template>
-            </p-table>
-
-            <div class="articles-section-title mt-2">{{ t('label.mergedPackingMaterials', 'Merged Packing Materials') }}
-            </div>
-            <p-table [value]="uniquePackingMaterials"
-              styleClass="p-datatable-sm p-datatable-gridlines p-datatable-striped">
-              <ng-template pTemplate="header">
-                <tr>
-                  <th>{{ t('label.item', 'Item') }}</th>
-                  <th>{{ t('label.requiredUom', 'Required UOM') }}</th>
-                  <th>{{ t('label.requiredQty', 'Required Qty') }}</th>
-                  <th>{{ t('label.stockedUom', 'Stocked UOM') }}</th>
-                  <th>{{ t('label.stockedQty', 'Stocked Qty') }}</th>
-                </tr>
-              </ng-template>
-              <ng-template pTemplate="body" let-row>
-                <tr>
-                  <td>{{ row.itemNameCode }}</td>
-                  <td>{{ row.requiredUom }}</td>
-                  <td>{{ row.requiredQty }}</td>
-                  <td>{{ row.stockedUom }}</td>
-                  <td>{{ row.stockedQty }}</td>
-                </tr>
-              </ng-template>
-              <ng-template pTemplate="emptymessage">
-                <tr>
-                  <td colspan="5" class="empty-nested-table">{{ t('common.noDataFound', 'No data found') }}</td>
-                </tr>
-              </ng-template>
-            </p-table>
-
-          </div>
-        </p-tabpanel>
-
-        <!-- Assign Resource Tab -->
-        <p-tabpanel value="5">
-          <div class="py-2 flex flex-col gap-3">
-            <div *ngIf="resourceRoleSections.length; else noAssignResourceData" class="assign-resource-container">
-              <div *ngFor="let section of resourceRoleSections; let sectionIndex = index" class="role-resource-section">
-                <div class="role-resource-header">
-                  <span>{{ t('label.role', 'Role') }}: {{ section.roleName }}</span>
-                  <span>{{ t('label.resourceQty', 'Quantity') }}: {{ section.qty }}</span>
+                  <p-table [value]="section.assignments"
+                    styleClass="p-datatable-sm p-datatable-gridlines p-datatable-striped"
+                    [tableStyle]="{'min-width':'max-content'}">
+                    <ng-template pTemplate="header">
+                      <tr>
+                        <th>{{ t('label.sequence', 'Sequence') }}</th>
+                        <th>{{ t('label.employee', 'Employee') }}</th>
+                      </tr>
+                    </ng-template>
+                    <ng-template pTemplate="body" let-row let-rowIndex="rowIndex">
+                      <tr>
+                        <td>{{ rowIndex + 1 }}</td>
+                        <td>
+                          <span *ngIf="isAssignResourceReadOnly()" class="resource-readonly-value">
+                            {{ row.employeeNameCode || row.employeeId || '-' }}
+                          </span>
+                          <app-lazy-dropdown
+                            *ngIf="!isAssignResourceReadOnly()"
+                            [endpoint]="employeeEndpoint"
+                            [payload]="section.employeePayload"
+                            [optionLabel]="'nameCode'"
+                            [optionValue]="'id'"
+                            [value]="row.employeeId"
+                            [selectedOptionData]="row.selectedEmployeeData"
+                            [placeholder]="t('placeholder.selectEmployee', 'Select employee')"
+                            [disabled]="false"
+                            [showClear]="true"
+                            (valueChange)="onEmployeeSelected(sectionIndex, rowIndex, $event)">
+                          </app-lazy-dropdown>
+                        </td>
+                      </tr>
+                    </ng-template>
+                  </p-table>
                 </div>
-
-                <p-table [value]="section.assignments"
-                  styleClass="p-datatable-sm p-datatable-gridlines p-datatable-striped">
-                  <ng-template pTemplate="header">
-                    <tr>
-                      <th>{{ t('label.sequence', 'Sequence') }}</th>
-                      <th>{{ t('label.employee', 'Employee') }}</th>
-                    </tr>
-                  </ng-template>
-
-                  <ng-template pTemplate="body" let-row let-rowIndex="rowIndex">
-                    <tr>
-                      <td>{{ rowIndex + 1 }}</td>
-                      <td>
-                        <span *ngIf="isAssignResourceReadOnly()" class="resource-readonly-value">
-                          {{ getAssignedEmployeeDisplay(section.roleId, row.employeeId) }}
-                        </span>
-                        <p-select *ngIf="!isAssignResourceReadOnly()" [ngModel]="row.employeeId"
-                          (ngModelChange)="onEmployeeSelected(sectionIndex, rowIndex, $event)"
-                          [options]="row.options || []" optionLabel="label" optionValue="value" [filter]="true"
-                          [showClear]="true" (onFilter)="onEmployeeSearch(sectionIndex, rowIndex, $event)"
-                          [placeholder]="t('placeholder.selectEmployee', 'Select employee')" [style]="{ width: '100%' }"
-                          appendTo="body"></p-select>
-                      </td>
-                    </tr>
-                  </ng-template>
-                </p-table>
               </div>
 
-            </div>
+              <ng-template #noAssignResourceData>
+                <div class="empty-nested-table">{{ t('common.noDataFound', 'No data found') }}</div>
+              </ng-template>
 
-            <ng-template #noAssignResourceData>
-              <div class="empty-nested-table">{{ t('common.noDataFound', 'No data found') }}</div>
-            </ng-template>
+              <!-- Assign button at the bottom of the tab -->
+              <div class="exec-ar-tab-footer">
+                <button pButton type="button" [label]="t('buttons.assign', 'Assign')"
+                  [loading]="isSubmittingResources"
+                  [disabled]="!canSubmitAssignedResources() || isAssignResourceReadOnly()"
+                  (click)="submitAssignedResources()"></button>
+              </div>
+            </div>
+          </p-tabpanel>
+
+          <!-- ── Tasks Execution ──────────────────────────────── -->
+          <p-tabpanel value="0">
+            <div class="exec-tasks-wrapper">
+              <p-table *ngIf="hasTasks()" [value]="selectedPlanningRow.bookingTask || []" dataKey="id"
+                styleClass="p-datatable-sm p-datatable-gridlines p-datatable-striped"
+                [tableStyle]="{'min-width':'max-content'}">
+                <ng-template pTemplate="header">
+                  <tr>
+                    <th>{{ t('label.sequence', 'Sequence') }}</th>
+                    <th>{{ t('label.name', 'Name') }}</th>
+                    <th>{{ t('label.mandatory', 'Mandatory') }}</th>
+                    <th>{{ t('label.status', 'Status') }}</th>
+                    <th>{{ t('label.remarks', 'Remarks') }}</th>
+                    <th class="task-col-sticky task-col-sticky--3">{{ t('buttons.instructions', 'Instructions') }}</th>
+                    <th class="task-col-sticky task-col-sticky--2">{{ t('buttons.actions', 'Actions') }}</th>
+                    <th class="task-col-sticky task-col-sticky--1">{{ t('label.startEnd', 'Start/End') }}</th>
+                  </tr>
+                </ng-template>
+
+                <ng-template pTemplate="body" let-task>
+                  <tr>
+                    <td>{{ task.sequence }}</td>
+                    <td>{{ task.name || '-' }}</td>
+                    <td>{{ task.mandatory ? t('common.yes', 'Yes') : t('common.no', 'No') }}</td>
+                    <td>{{ task.status || '-' }}</td>
+                    <td>{{ task.remarks || '-' }}</td>
+                    <td class="task-col-sticky task-col-sticky--3">
+                      <button pButton type="button" class="p-button-sm p-button-outlined"
+                        [label]="t('buttons.view', 'View')" [icon]="'pi pi-eye'"
+                        (click)="openInstructionsDialog(task)"></button>
+                    </td>
+                    <td class="task-col-sticky task-col-sticky--2">
+                      <button pButton type="button" class="p-button-sm p-button-outlined"
+                        [label]="t('buttons.view', 'View')" [icon]="'pi pi-eye'"
+                        (click)="openActionsDialog(task)"></button>
+                    </td>
+                    <td class="task-col-sticky task-col-sticky--1 planning-task-actions-cell">
+                      <button pButton type="button" class="p-button-sm p-button-success"
+                        [label]="t('buttons.start', 'Start')" [loading]="isTaskStartLoading(task)"
+                        [disabled]="isTaskStartLoading(task)" (click)="startTask(task)"></button>
+                      <button pButton type="button" class="p-button-sm p-button-outlined p-button-secondary"
+                        [label]="t('buttons.end', 'End')" [loading]="isTaskEndLoading(task)"
+                        [disabled]="isTaskEndLoading(task) || !isTaskStarted(task)"
+                        (click)="endTask(task)"></button>
+                    </td>
+                  </tr>
+                </ng-template>
+                <ng-template pTemplate="emptymessage">
+                  <tr>
+                    <td colspan="8" class="empty-nested-table">
+                      {{ t('common.noTasksFound', 'No booking tasks found.') }}
+                    </td>
+                  </tr>
+                </ng-template>
+              </p-table>
+
+              <div *ngIf="!hasTasks()" class="empty-nested-table">
+                {{ t('common.noTasksFound', 'No booking tasks found.') }}
+              </div>
+            </div>
+          </p-tabpanel>
+
+        </p-tabpanels>
+      </p-tabs>
+    </div><!-- /exec-main-panel -->
+
+    <!-- ── RIGHT: collapsible side panels ───────────────────────────── -->
+    <div class="exec-side-panels">
+
+      <!-- Job Equipments -->
+      <div class="exec-side-accordion">
+        <div class="exec-side-acc-header"
+          (click)="jobEquipmentsDialogVisible = !jobEquipmentsDialogVisible">
+          <div class="exec-side-acc-left">
+            <i class="pi pi-cog"></i>
+            <span>{{ t('tabs.jobEquipments', 'Job Equipments') }}</span>
           </div>
-        </p-tabpanel>
-      </p-tabpanels>
-    </p-tabs>
-  </div>
+          <div class="exec-side-acc-right">
+            <span class="exec-side-acc-count">{{ getJobEquipmentsCount() }}</span>
+            <i class="pi"
+              [ngClass]="jobEquipmentsDialogVisible ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+          </div>
+        </div>
+        <div class="exec-side-acc-body" *ngIf="jobEquipmentsDialogVisible">
+          <p-table [value]="selectedPlanningRow.jobEquipments || []"
+            styleClass="p-datatable-sm p-datatable-gridlines"
+            [tableStyle]="{'min-width':'max-content'}">
+            <ng-template pTemplate="header">
+              <tr>
+                <th>{{ t('label.equipment', 'Equipment') }}</th>
+                <th>{{ t('label.location', 'Location') }}</th>
+                <th>{{ t('label.quantity', 'Quantity') }}</th>
+                <th>{{ t('label.remarks', 'Remarks') }}</th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-item>
+              <tr>
+                <td>{{ item.equipment?.nameCode || '-' }}</td>
+                <td>{{ item.location?.codeValue || '-' }}</td>
+                <td>{{ item.quantity ?? '-' }}</td>
+                <td>{{ item.remark || '-' }}</td>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="emptymessage">
+              <tr>
+                <td colspan="4" class="empty-nested-table">
+                  {{ t('common.noDataFound', 'No data found') }}
+                </td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </div>
+      </div>
+
+      <!-- Material Issue -->
+      <div class="exec-side-accordion">
+        <div class="exec-side-acc-header"
+          (click)="materialIssuesDialogVisible = !materialIssuesDialogVisible">
+          <div class="exec-side-acc-left">
+            <i class="pi pi-box"></i>
+            <span>{{ t('tabs.materialIssues', 'Material Issue') }}</span>
+          </div>
+          <div class="exec-side-acc-right">
+            <span class="exec-side-acc-count">{{ getMaterialIssuesCount() }}</span>
+            <i class="pi"
+              [ngClass]="materialIssuesDialogVisible ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+          </div>
+        </div>
+        <div class="exec-side-acc-body" *ngIf="materialIssuesDialogVisible">
+          <p-table [value]="selectedPlanningRow.materialIssues || []"
+            styleClass="p-datatable-sm p-datatable-gridlines"
+            [tableStyle]="{'min-width':'max-content'}">
+            <ng-template pTemplate="header">
+              <tr>
+                <th>{{ t('label.item', 'Item') }}</th>
+                <th>{{ t('label.uom', 'UOM') }}</th>
+                <th>{{ t('label.quantity', 'Quantity') }}</th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-item>
+              <tr>
+                <td>{{ item.item?.nameCode || '-' }}</td>
+                <td>{{ item.uom || '-' }}</td>
+                <td>{{ item.quantity ?? '-' }}</td>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="emptymessage">
+              <tr>
+                <td colspan="3" class="empty-nested-table">
+                  {{ t('common.noDataFound', 'No data found') }}
+                </td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </div>
+      </div>
+
+      <!-- Job Instructions -->
+      <div class="exec-side-accordion">
+        <div class="exec-side-acc-header"
+          (click)="jobInstructionsDialogVisible = !jobInstructionsDialogVisible">
+          <div class="exec-side-acc-left">
+            <i class="pi pi-book"></i>
+            <span>{{ t('tabs.jobInstructions', 'Job Instructions') }}</span>
+          </div>
+          <div class="exec-side-acc-right">
+            <span class="exec-side-acc-count">{{ getJobInstructionsCount() }}</span>
+            <i class="pi"
+              [ngClass]="jobInstructionsDialogVisible ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+          </div>
+        </div>
+        <div class="exec-side-acc-body" *ngIf="jobInstructionsDialogVisible">
+          <p-table [value]="selectedPlanningRow.jobInstructions || []"
+            styleClass="p-datatable-sm p-datatable-gridlines"
+            [tableStyle]="{'min-width':'max-content'}">
+            <ng-template pTemplate="header">
+              <tr>
+                <th>{{ t('label.instructionName', 'Instruction Name') }}</th>
+                <th>{{ t('label.description', 'Description') }}</th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-item>
+              <tr>
+                <td>{{ item.instruction?.nameCode || '-' }}</td>
+                <td>{{ item.description || '-' }}</td>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="emptymessage">
+              <tr>
+                <td colspan="2" class="empty-nested-table">
+                  {{ t('common.noDataFound', 'No data found') }}
+                </td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </div>
+      </div>
+
+      <!-- Articles -->
+      <div class="exec-side-accordion">
+        <div class="exec-side-acc-header"
+          (click)="articlesDialogVisible ? closeArticlesDialog() : openArticlesDialog()">
+          <div class="exec-side-acc-left">
+            <i class="pi pi-list"></i>
+            <span>{{ t('tabs.articles', 'Articles') }}</span>
+          </div>
+          <div class="exec-side-acc-right">
+            <span class="exec-side-acc-count">{{ getArticlesCount() }}</span>
+            <i class="pi"
+              [ngClass]="articlesDialogVisible ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+          </div>
+        </div>
+        <div class="exec-side-acc-body" *ngIf="articlesDialogVisible">
+          <div class="articles-section-title">{{ t('label.articles', 'Articles') }}</div>
+          <p-table [value]="getArticlesList()"
+            styleClass="p-datatable-sm p-datatable-gridlines p-datatable-striped"
+            [tableStyle]="{'min-width':'max-content'}">
+            <ng-template pTemplate="header">
+              <tr>
+                <th>{{ t('label.articleName', 'Article Name') }}</th>
+                <th>{{ t('label.quantity', 'Quantity') }}</th>
+                <th>{{ t('label.packingRequired', 'Packing Required') }}</th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-article>
+              <tr>
+                <td>{{ article.articleName || '-' }}</td>
+                <td>{{ article.quantity ?? '-' }}</td>
+                <td>{{ article.packingRequired ? t('common.yes', 'Yes') : t('common.no', 'No') }}</td>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="emptymessage">
+              <tr>
+                <td colspan="3" class="empty-nested-table">
+                  {{ t('common.noDataFound', 'No data found') }}
+                </td>
+              </tr>
+            </ng-template>
+          </p-table>
+
+          <div class="articles-section-title mt-2">
+            {{ t('label.mergedPackingMaterials', 'Merged Packing Materials') }}
+          </div>
+          <p-table [value]="uniquePackingMaterials"
+            styleClass="p-datatable-sm p-datatable-gridlines p-datatable-striped"
+            [tableStyle]="{'min-width':'max-content'}">
+            <ng-template pTemplate="header">
+              <tr>
+                <th>{{ t('label.item', 'Item') }}</th>
+                <th>{{ t('label.requiredUom', 'Required UOM') }}</th>
+                <th>{{ t('label.requiredQty', 'Required Qty') }}</th>
+                <th>{{ t('label.stockedUom', 'Stocked UOM') }}</th>
+                <th>{{ t('label.stockedQty', 'Stocked Qty') }}</th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-row>
+              <tr>
+                <td>{{ row.itemNameCode }}</td>
+                <td>{{ row.requiredUom }}</td>
+                <td>{{ row.requiredQty }}</td>
+                <td>{{ row.stockedUom }}</td>
+                <td>{{ row.stockedQty }}</td>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="emptymessage">
+              <tr>
+                <td colspan="5" class="empty-nested-table">
+                  {{ t('common.noDataFound', 'No data found') }}
+                </td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </div>
+      </div>
+
+    </div><!-- /exec-side-panels -->
+  </div><!-- /exec-dialog-body -->
 
   <ng-template pTemplate="footer">
     <div class="assign-resource-footer">
       <button pButton type="button" class="p-button-outlined" [label]="t('buttons.close', 'Close')"
         (click)="closePlanningDialog()"></button>
 
-      <ng-container *ngIf="activeTab === '4'">
+      <!-- Issue slip buttons — shown when the Articles accordion is expanded -->
+      <ng-container *ngIf="articlesDialogVisible">
         <button pButton type="button" [label]="t('buttons.generateIssueSlip', 'Generate Issue Slip')"
           [loading]="isGeneratingIssueSlip" [disabled]="!uniquePackingMaterials.length"
           (click)="generateIssueSlip()"></button>
@@ -315,11 +392,7 @@
         <p-menu #issueSlipMenu [popup]="true" [model]="issueSlipActionItems" appendTo="body"></p-menu>
       </ng-container>
 
-      <ng-container *ngIf="activeTab === '5'">
-        <button pButton type="button" [label]="t('buttons.submit', 'Submit')" [loading]="isSubmittingResources"
-          [disabled]="!canSubmitAssignedResources() || isAssignResourceReadOnly()"
-          (click)="submitAssignedResources()"></button>
-      </ng-container>
+
     </div>
   </ng-template>
 </p-dialog>

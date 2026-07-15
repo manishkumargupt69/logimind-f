@@ -465,7 +465,8 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
         }
         this.dynamicOptionsService.getOptions(optionsConfig, data).subscribe((options: any[]) => {
           const key = field?._tabularFieldName ? `tabular_${field._tabularFieldName}_${field.name}` : field.name;
-          this.fieldOptions[key] = this.mergeSelectedOptions(field, options, key);
+          const merged = this.mergeSelectedOptions(field, options, key);
+          this.fieldOptions[key] = this.mergeTabularRowOptions(key, merged, field);
         });
       } else if (field?.options?.type === 'dependent' && field?.options?.parentField) {
         // Support object or string for parentField
@@ -505,7 +506,8 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
           this.dynamicOptionsService.getDependentOptions(optionsConfig, parentValue, parentFieldKey)
             .subscribe((options: any[]) => {
               const key = field?._tabularFieldName ? `tabular_${field._tabularFieldName}_${field.name}` : field.name;
-              this.fieldOptions[key] = this.mergeSelectedOptions(field, options, key);
+              const merged = this.mergeSelectedOptions(field, options, key);
+              this.fieldOptions[key] = this.mergeTabularRowOptions(key, merged, field);
             });
         }
       } else if (field?.name) {
@@ -518,7 +520,8 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     if (searchTerm.length === 1) {
       if (field?.name) {
         const key = field?._tabularFieldName ? `tabular_${field._tabularFieldName}_${field.name}` : field.name;
-        this.fieldOptions[key] = this.mergeSelectedOptions(field, [], key);
+        const merged = this.mergeSelectedOptions(field, [], key);
+        this.fieldOptions[key] = this.mergeTabularRowOptions(key, merged, field);
         this.fieldOptionsLoaded[field.name] = false;
       }
       return;
@@ -542,7 +545,8 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       };
       this.dynamicOptionsService.getOptions(optionsConfig).subscribe((options: any[]) => {
         const key = field?._tabularFieldName ? `tabular_${field._tabularFieldName}_${field.name}` : field.name;
-        this.fieldOptions[key] = this.mergeSelectedOptions(field, options, key);
+        const merged = this.mergeSelectedOptions(field, options, key);
+        this.fieldOptions[key] = this.mergeTabularRowOptions(key, merged, field);
       });
     } else if (field?.options?.type === 'dependent' && field?.options?.parentField) {
       // Support object or string for parentField
@@ -612,7 +616,8 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
           this.dynamicOptionsService.getDependentOptions(optionsConfig, parentValue, parentFieldKey)
             .subscribe((options: any[]) => {
               const key = field?._tabularFieldName ? `tabular_${field._tabularFieldName}_${field.name}` : field.name;
-              this.fieldOptions[key] = this.mergeSelectedOptions(field, options, key);
+              const merged = this.mergeSelectedOptions(field, options, key);
+              this.fieldOptions[key] = this.mergeTabularRowOptions(key, merged, field);
             });
         } else {
           // ...existing code for other dependent fields...
@@ -646,7 +651,8 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
           this.dynamicOptionsService.getDependentOptions(optionsConfig, parentValue, parentFieldKey)
             .subscribe((options: any[]) => {
               const key = field?._tabularFieldName ? `tabular_${field._tabularFieldName}_${field.name}` : field.name;
-              this.fieldOptions[key] = this.mergeSelectedOptions(field, options, key);
+              const merged = this.mergeSelectedOptions(field, options, key);
+              this.fieldOptions[key] = this.mergeTabularRowOptions(key, merged, field);
             });
         }
       }
@@ -3545,6 +3551,54 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     }
 
     return options;
+  }
+
+  /**
+   * When the user types into a tabular dropdown filter, the shared `fieldOptions[key]` array
+   * is overwritten with a filtered (or empty) subset. Because every saved table row also reads
+   * labels from that same key, their labels disappear and raw IDs are shown instead.
+   *
+   * This helper re-injects option objects for all IDs currently stored in `tabularFieldData`
+   * so that saved row labels stay intact regardless of what has been typed in the filter.
+   *
+   * @param key          - e.g. `tabular_details_workGroupId`
+   * @param newOptions   - the freshly-fetched / filtered options array
+   * @param field        - the column config object (must have `_tabularFieldName` for tabular)
+   * @returns            - merged options array (newOptions ∪ options needed for saved rows)
+   */
+  private mergeTabularRowOptions(key: string, newOptions: any[], field: any): any[] {
+    // Only applies to tabular columns — no-op for regular form fields
+    if (!field?._tabularFieldName) return newOptions;
+
+    const tabularFieldName = field._tabularFieldName as string;
+    const columnName = field.name as string;
+    const savedRows: any[] = this.tabularFieldData[tabularFieldName] || [];
+    if (savedRows.length === 0) return newOptions;
+
+    const valueKey: string = field.options?.optionValue || 'id';
+    const knownOptions: any[] = this.initialFieldOptions[key] || [];
+
+    // Build a set of values already present in the new options array
+    const existingValues = new Set<any>(
+      newOptions.map((o: any) => (o && typeof o === 'object' ? o[valueKey] : o))
+    );
+
+    const extras: any[] = [];
+    for (const row of savedRows) {
+      const rowVal = row[columnName];
+      if (rowVal === null || rowVal === undefined || existingValues.has(rowVal)) continue;
+
+      // Look for this value in the initial (full) options snapshot
+      const found = knownOptions.find((o: any) =>
+        (o && typeof o === 'object' ? o[valueKey] : o) === rowVal
+      );
+      if (found) {
+        extras.push(found);
+        existingValues.add(rowVal);
+      }
+    }
+
+    return extras.length > 0 ? [...newOptions, ...extras] : newOptions;
   }
 
   getFieldOptions(fieldName: string): any[] {

@@ -1212,7 +1212,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "oemName": "OEM Name",
         "oemProduct": "OEM Product",
         "weightUom": "Weight UOM",
-        "weight": "Weight (kg)",
+        "weight": "Weight",
         "volumeUom": "Volume UOM",
         "volume": "Volume Without Packing",
         "ghu": "GHU",

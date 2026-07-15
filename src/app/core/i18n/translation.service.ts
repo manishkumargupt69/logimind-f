@@ -213,6 +213,15 @@ export class TranslationService {
     await this.indexedDbStoreService.clearLanguageRelatedData();
   }
 
+  /**
+   * Clears only the language menu cache (MENU_STORE).
+   * Call on role switch so stale translated menus for all roles/languages are removed.
+   * Language dictionaries (uiLabels) are NOT cleared — only menu entries.
+   */
+  async clearMenuCache(): Promise<void> {
+    await this.indexedDbStoreService.clearMenuStore();
+  }
+
   async saveLanguageMenu(languageCode: string, menu: unknown[], roleId?: string): Promise<void> {
     if (!Array.isArray(menu)) {
       return;
@@ -227,6 +236,33 @@ export class TranslationService {
     if (roleScopedKey !== normalizedCode) {
       await this.indexedDbStoreService.saveMenu(roleScopedKey, menu);
     }
+  }
+
+  /**
+   * Saves the language menu ONLY to the role-scoped key (e.g. "en::roleId").
+   * Does NOT write to the plain language key, preventing cross-role cache contamination.
+   * Use this during role-switch to seed fresh menu data without corrupting the shared plain key.
+   */
+  async saveMenuRoleScoped(languageCode: string, roleId: string, menu: unknown[]): Promise<void> {
+    if (!Array.isArray(menu) || !roleId) return;
+    const normalizedCode = this.normalizeLanguageCode(languageCode);
+    const roleScopedKey = this.buildMenuCacheKey(normalizedCode, roleId);
+    if (roleScopedKey !== normalizedCode) {
+      await this.indexedDbStoreService.saveMenu(roleScopedKey, menu);
+    }
+  }
+
+  /**
+   * Returns the cached language menu for a specific role using ONLY the role-scoped key.
+   * Does NOT fall back to the plain language key.
+   * Use this wherever a plain-key fallback would return a different role's menu.
+   */
+  async getMenuRoleScoped(languageCode: string, roleId: string): Promise<unknown[] | null> {
+    if (!roleId) return null;
+    const normalizedCode = this.normalizeLanguageCode(languageCode);
+    const roleScopedKey = this.buildMenuCacheKey(normalizedCode, roleId);
+    if (roleScopedKey === normalizedCode) return null;
+    return this.indexedDbStoreService.getMenu(roleScopedKey);
   }
 
   async getLanguageMenu(languageCode: string, roleId?: string): Promise<unknown[] | null> {
