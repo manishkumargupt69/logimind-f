@@ -81,6 +81,8 @@ interface BookingJobRow {
 }
 
 interface BookingRequestData {
+  totalWeight?: number | null;
+  totalVolume?: number | null;
   articles?: BookingArticle[];
 }
 
