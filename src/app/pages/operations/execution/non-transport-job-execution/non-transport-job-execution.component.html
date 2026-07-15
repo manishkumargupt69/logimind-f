@@ -49,7 +49,8 @@
                   </div>
 
                   <p-table [value]="section.assignments"
-                    styleClass="p-datatable-sm p-datatable-gridlines p-datatable-striped">
+                    styleClass="p-datatable-sm p-datatable-gridlines p-datatable-striped"
+                    [tableStyle]="{'min-width':'max-content'}">
                     <ng-template pTemplate="header">
                       <tr>
                         <th>{{ t('label.sequence', 'Sequence') }}</th>
@@ -61,14 +62,21 @@
                         <td>{{ rowIndex + 1 }}</td>
                         <td>
                           <span *ngIf="isAssignResourceReadOnly()" class="resource-readonly-value">
-                            {{ getAssignedEmployeeDisplay(section.roleId, row.employeeId) }}
+                            {{ row.employeeNameCode || row.employeeId || '-' }}
                           </span>
-                          <p-select *ngIf="!isAssignResourceReadOnly()" [ngModel]="row.employeeId"
-                            (ngModelChange)="onEmployeeSelected(sectionIndex, rowIndex, $event)"
-                            [options]="row.options || []" optionLabel="label" optionValue="value" [filter]="true"
-                            [showClear]="true" (onFilter)="onEmployeeSearch(sectionIndex, rowIndex, $event)"
+                          <app-lazy-dropdown
+                            *ngIf="!isAssignResourceReadOnly()"
+                            [endpoint]="employeeEndpoint"
+                            [payload]="section.employeePayload"
+                            [optionLabel]="'nameCode'"
+                            [optionValue]="'id'"
+                            [value]="row.employeeId"
+                            [selectedOptionData]="row.selectedEmployeeData"
                             [placeholder]="t('placeholder.selectEmployee', 'Select employee')"
-                            [style]="{ width: '100%' }" appendTo="body"></p-select>
+                            [disabled]="false"
+                            [showClear]="true"
+                            (valueChange)="onEmployeeSelected(sectionIndex, rowIndex, $event)">
+                          </app-lazy-dropdown>
                         </td>
                       </tr>
                     </ng-template>
@@ -94,7 +102,8 @@
           <p-tabpanel value="0">
             <div class="exec-tasks-wrapper">
               <p-table *ngIf="hasTasks()" [value]="selectedPlanningRow.bookingTask || []" dataKey="id"
-                styleClass="p-datatable-sm p-datatable-gridlines p-datatable-striped">
+                styleClass="p-datatable-sm p-datatable-gridlines p-datatable-striped"
+                [tableStyle]="{'min-width':'max-content'}">
                 <ng-template pTemplate="header">
                   <tr>
                     <th>{{ t('label.sequence', 'Sequence') }}</th>
@@ -102,9 +111,9 @@
                     <th>{{ t('label.mandatory', 'Mandatory') }}</th>
                     <th>{{ t('label.status', 'Status') }}</th>
                     <th>{{ t('label.remarks', 'Remarks') }}</th>
-                    <th>{{ t('buttons.instructions', 'Instructions') }}</th>
-                    <th>{{ t('buttons.actions', 'Actions') }}</th>
-                    <th>{{ t('label.startEnd', 'Start/End') }}</th>
+                    <th class="task-col-sticky task-col-sticky--3">{{ t('buttons.instructions', 'Instructions') }}</th>
+                    <th class="task-col-sticky task-col-sticky--2">{{ t('buttons.actions', 'Actions') }}</th>
+                    <th class="task-col-sticky task-col-sticky--1">{{ t('label.startEnd', 'Start/End') }}</th>
                   </tr>
                 </ng-template>
 
@@ -115,17 +124,17 @@
                     <td>{{ task.mandatory ? t('common.yes', 'Yes') : t('common.no', 'No') }}</td>
                     <td>{{ task.status || '-' }}</td>
                     <td>{{ task.remarks || '-' }}</td>
-                    <td>
+                    <td class="task-col-sticky task-col-sticky--3">
                       <button pButton type="button" class="p-button-sm p-button-outlined"
                         [label]="t('buttons.view', 'View')" [icon]="'pi pi-eye'"
                         (click)="openInstructionsDialog(task)"></button>
                     </td>
-                    <td>
+                    <td class="task-col-sticky task-col-sticky--2">
                       <button pButton type="button" class="p-button-sm p-button-outlined"
                         [label]="t('buttons.view', 'View')" [icon]="'pi pi-eye'"
                         (click)="openActionsDialog(task)"></button>
                     </td>
-                    <td class="planning-task-actions-cell">
+                    <td class="task-col-sticky task-col-sticky--1 planning-task-actions-cell">
                       <button pButton type="button" class="p-button-sm p-button-success"
                         [label]="t('buttons.start', 'Start')" [loading]="isTaskStartLoading(task)"
                         [disabled]="isTaskStartLoading(task)" (click)="startTask(task)"></button>
@@ -174,7 +183,8 @@
         </div>
         <div class="exec-side-acc-body" *ngIf="jobEquipmentsDialogVisible">
           <p-table [value]="selectedPlanningRow.jobEquipments || []"
-            styleClass="p-datatable-sm p-datatable-gridlines">
+            styleClass="p-datatable-sm p-datatable-gridlines"
+            [tableStyle]="{'min-width':'max-content'}">
             <ng-template pTemplate="header">
               <tr>
                 <th>{{ t('label.equipment', 'Equipment') }}</th>
@@ -218,7 +228,8 @@
         </div>
         <div class="exec-side-acc-body" *ngIf="materialIssuesDialogVisible">
           <p-table [value]="selectedPlanningRow.materialIssues || []"
-            styleClass="p-datatable-sm p-datatable-gridlines">
+            styleClass="p-datatable-sm p-datatable-gridlines"
+            [tableStyle]="{'min-width':'max-content'}">
             <ng-template pTemplate="header">
               <tr>
                 <th>{{ t('label.item', 'Item') }}</th>
@@ -260,7 +271,8 @@
         </div>
         <div class="exec-side-acc-body" *ngIf="jobInstructionsDialogVisible">
           <p-table [value]="selectedPlanningRow.jobInstructions || []"
-            styleClass="p-datatable-sm p-datatable-gridlines">
+            styleClass="p-datatable-sm p-datatable-gridlines"
+            [tableStyle]="{'min-width':'max-content'}">
             <ng-template pTemplate="header">
               <tr>
                 <th>{{ t('label.instructionName', 'Instruction Name') }}</th>
@@ -301,7 +313,8 @@
         <div class="exec-side-acc-body" *ngIf="articlesDialogVisible">
           <div class="articles-section-title">{{ t('label.articles', 'Articles') }}</div>
           <p-table [value]="getArticlesList()"
-            styleClass="p-datatable-sm p-datatable-gridlines p-datatable-striped">
+            styleClass="p-datatable-sm p-datatable-gridlines p-datatable-striped"
+            [tableStyle]="{'min-width':'max-content'}">
             <ng-template pTemplate="header">
               <tr>
                 <th>{{ t('label.articleName', 'Article Name') }}</th>
@@ -329,7 +342,8 @@
             {{ t('label.mergedPackingMaterials', 'Merged Packing Materials') }}
           </div>
           <p-table [value]="uniquePackingMaterials"
-            styleClass="p-datatable-sm p-datatable-gridlines p-datatable-striped">
+            styleClass="p-datatable-sm p-datatable-gridlines p-datatable-striped"
+            [tableStyle]="{'min-width':'max-content'}">
             <ng-template pTemplate="header">
               <tr>
                 <th>{{ t('label.item', 'Item') }}</th>
