@@ -6,7 +6,7 @@ import { ButtonModule } from 'primeng/button';
 import { CheckboxModule } from 'primeng/checkbox';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { DialogModule } from 'primeng/dialog';
-import { DropdownModule } from 'primeng/dropdown';
+import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { InputTextModule } from 'primeng/inputtext';
 import { RadioButtonModule } from 'primeng/radiobutton';
 import { InputNumberModule } from 'primeng/inputnumber';
@@ -15,6 +15,7 @@ import { TooltipModule } from 'primeng/tooltip';
 import { UtilityService } from 'src/app/layout/service/utility.service';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { FleetService } from '../../fleet.service';
+import { TRIP_ADVANCE_MASTER_ENDPOINTS } from '@/apiEndPoint';
 import { TripAdvanceService } from '../tripAdvanceService';
 
 type AdvanceGoOn = 'NEXT_TRIP' | 'PREVIOUS_TRIP' | null;
@@ -32,7 +33,7 @@ interface SubAdvanceTypeRow {
 @Component({
   selector: 'app-sub-advance-type-form',
   standalone: true,
-  imports: [CommonModule, DialogModule, DropdownModule, TableModule, ButtonModule, InputTextModule, FormsModule, CheckboxModule, RadioButtonModule, ConfirmDialogModule, InputNumberModule, TooltipModule],
+  imports: [CommonModule, DialogModule, TableModule, ButtonModule, InputTextModule, FormsModule, CheckboxModule, RadioButtonModule, ConfirmDialogModule, InputNumberModule, TooltipModule, LazyDropdownComponent],
   templateUrl: './sub-advance-type-form.component.html',
   styleUrl: './sub-advance-type-form.component.scss'
 })
@@ -53,7 +54,8 @@ export class SubAdvanceTypeFormComponent implements OnDestroy {
   showDeleteDialog = false;
   deleteTarget: SubAdvanceTypeRow | null = null;
   editingSubAdvanceType: SubAdvanceTypeRow | null = null;
-  advanceTypeOptions: any[] = [];
+  selectedAdvanceTypeOption: any = null;
+  readonly TRIP_ADVANCE_MASTER_ENDPOINTS = TRIP_ADVANCE_MASTER_ENDPOINTS;
   selectedSubAdvanceTypes: SubAdvanceTypeRow[] = [];
   private returnUrl = '/masterData/fleet/trip-advance-master';
   model: { advanceTypeId: string; subAdvTypes: SubAdvanceTypeRow[] } = {
@@ -74,49 +76,13 @@ export class SubAdvanceTypeFormComponent implements OnDestroy {
     if (nav?.row?.id) {
       this.model.advanceTypeId = nav.row.id;
       this.isEditMode = true;
+      this.selectedAdvanceTypeOption = {
+        id: nav.row.id,
+        advanceTypeName: nav.row.advanceType?.codeValue || ''
+      };
     }
-    this.loadAdvanceTypeOptions();
   }
-  loadAdvanceTypeOptions(): void {
-    const payload = {
-      page: 1,
-      limit: 25,
-      sortBy: 'createdAt',
-      sortOrder: 'desc',
-      include: { subAdvTypes: true, advanceType: { select: { codeValue: true } } }
-    };
-    this.fleetService.getTripAdvanceMaster(payload).subscribe((response: any) => {
-      this.advanceTypeOptions = (response?.data?.data || []).map((item: any) => ({
-        id: item.id,
-        advanceType: item.advanceType,
-        advanceTypeName: item.advanceType?.codeValue || '',
-        subAdvTypes: item.subAdvTypes || []
-      }));
-      this.loading = false;
-      if (this.model.advanceTypeId) {
-        this.onAdvanceTypeChange();
-      }
-    });
-  }
-  onAdvanceTypeDropdownTypeahead(event: any): void {
-    const searchTerm = event?.filter ?? '';
-    const payload = {
-      page: 1,
-      limit: 25,
-      sortBy: 'createdAt',
-      sortOrder: 'desc',
-      search: searchTerm ? { advanceType: searchTerm } : {},
-      include: { subAdvTypes: true }
-    };
-    this.fleetService.getTripAdvanceMaster(payload).subscribe((response: any) => {
-      this.advanceTypeOptions = (response?.data?.data || []).map((item: any) => ({
-        id: item.id,
-        advanceType: item.advanceType,
-        advanceTypeName: item.advanceType?.codeValue || '',
-        subAdvTypes: item.subAdvTypes || []
-      }));
-    });
-  }
+  
   onAdvanceTypeChange(): void {
     if (!this.model.advanceTypeId) {
       this.selectedSubAdvanceTypes = [];
@@ -209,7 +175,6 @@ export class SubAdvanceTypeFormComponent implements OnDestroy {
     request$.subscribe((response: any) => {
       sub.editing = false;
       this.editingSubAdvanceType = null;
-      this.utilityService.showSuccess(response?.message);
       this.refreshSubAdvanceTypes();
     });
   }
@@ -282,7 +247,7 @@ export class SubAdvanceTypeFormComponent implements OnDestroy {
       previousTripAdvance: !!sub.withoutTripAllow && sub.advanceGoOn === 'PREVIOUS_TRIP',
       nextTripAdv: !!sub.withoutTripAllow && sub.advanceGoOn === 'NEXT_TRIP',
       budgeted: !!sub.budgeted,
-      perDayApproveLimit: sub.perDayApproveLimit ?? null
+      perDayApproveLimit: sub.perDayApproveLimit ?? 0
     };
   }
   ngOnDestroy(): void {

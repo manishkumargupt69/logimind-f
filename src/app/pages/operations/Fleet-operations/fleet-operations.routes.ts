@@ -42,5 +42,9 @@ export const FLEET_OPERATIONS_ROUTES: Routes = [
     {
         path: 'trip-budget-assignment',
         loadComponent: () => import('./trip-budget-assignment/trip-budget-assignment.component').then((r) => r.TripBudgetAssignmentComponent)
+    },
+    {
+        path: 'trip-management',
+        loadComponent: () => import('./trip-management/trip-management.component').then((r) => r.TripManagementComponent)
     }
 ];

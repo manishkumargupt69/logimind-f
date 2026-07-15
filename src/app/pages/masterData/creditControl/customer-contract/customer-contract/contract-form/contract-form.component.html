@@ -34,8 +34,7 @@
             <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly" [filter]="true"
                 [showClear]="!isReadOnly" (onFilter)="onVendorDropdownTypeahead($event)" formControlName="vendorId"
                 [options]="vendors" optionLabel="label" optionValue="value"
-                placeholder="{{ t('placeholder.selectVendor', 'Select Vendor') }}"
-                class="form-dropdown"></p-dropdown>
+                placeholder="{{ t('placeholder.selectVendor', 'Select Vendor') }}" class="form-dropdown"></p-dropdown>
         </div>
 
         <div class="col-span-3 form-field">
@@ -57,8 +56,7 @@
             <label for="customerProjectName" class="form-label">{{ t('label.customerProjectName', 'Customer
                 Project Name') }}<span class="required-mark">*</span></label>
             <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="customerProjectName"
-                type="text"
-                placeholder="{{ t('placeholder.customerProjectName', 'Enter Customer Project Name') }}"
+                type="text" placeholder="{{ t('placeholder.customerProjectName', 'Enter Customer Project Name') }}"
                 class="w-full" />
         </div>
 
@@ -73,8 +71,8 @@
             <label for="rfpDate" class="form-label">{{ t('label.rfpDate', 'RFP Date') }} <span
                     class="required-mark">*</span></label>
             <p-datepicker id="rfpDate" formControlName="rfpDate" [showIcon]="!isReadOnly" dateFormat="dd-M-yy"
-                placeholder="{{ t('placeholder.selectRfpDate', 'Select RFP Date') }}" [appendTo]="'body'"
-                class="w-full" [disabled]="isReadOnly" [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly"
+                placeholder="{{ t('placeholder.selectRfpDate', 'Select RFP Date') }}" [appendTo]="'body'" class="w-full"
+                [disabled]="isReadOnly" [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly"
                 [style]="{'width': '100%'}">
             </p-datepicker>
         </div>
@@ -105,7 +103,8 @@
                 [appendTo]="'body'" class="w-full" [disabled]="isReadOnly" [showOnFocus]="!isReadOnly"
                 [showIcon]="!isReadOnly" [readonlyInput]="isReadOnly" [style]="{'width': '100%'}">
             </p-datepicker>
-            <small class="text-red-500" *ngIf="contractForm.hasError('startDateAfterEndDate') && contractForm.get('contractStartDate')?.value && contractForm.get('contractEndDate')?.value">
+            <small class="text-red-500"
+                *ngIf="contractForm.hasError('startDateAfterEndDate') && contractForm.get('contractStartDate')?.value && contractForm.get('contractEndDate')?.value">
                 {{ t('validation.startDateCannotBeGreaterThanEndDate', 'Start Date cannot be greater than End Date') }}
             </small>
         </div>
@@ -118,7 +117,8 @@
         </div>
 
         <div class="col-span-3 form-field">
-            <label for="arrivalForUnloadingCutOffTime" class="form-label">{{ t('label.arrivalForUnloadingCutOffTime', 'Arrival For Unloading Cut Off Time') }}</label>
+            <label for="arrivalForUnloadingCutOffTime" class="form-label">{{ t('label.arrivalForUnloadingCutOffTime',
+                'Arrival For Unloading Cut Off Time') }}</label>
             <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly"
                 formControlName="arrivalForUnloadingCutOffTime" type="time"
                 placeholder="{{ t('placeholder.enterTime', 'Enter Time') }}" class="w-full" />
@@ -133,7 +133,8 @@
                 placeholder="{{ t('placeholder.selectMinimumChargeUom', 'Select Minimum Charge UOM') }}"></p-dropdown>
         </div>
         <div class="col-span-3 form-field">
-            <label for="minimumCharge" class="form-label">{{ t('label.minimumChargeQty', 'Minimum Charge Qty') }}</label>
+            <label for="minimumCharge" class="form-label">{{ t('label.minimumChargeQty', 'Minimum Charge Qty')
+                }}</label>
             <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="minimumCharge"
                 type="number" placeholder="{{ t('placeholder.minimumChargeQty', 'Enter Minimum Charge Qty') }}"
                 class="w-full" />
@@ -879,48 +880,42 @@
             <div class="form-field col-span-3">
                 <label class="form-label">{{ t('label.slaCategory', 'SLA Category') }} <span
                         class="required-mark">*</span></label>
-                <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly" formControlName="slaCategoryId"
-                    [options]="typeOptions" optionLabel="label" optionValue="value" [filter]="true"
-                    (onFilter)="onSlaCategoryTypeahead($event)"
-                    placeholder="{{ t('placeholder.selectSlaCategory', 'Select SLA Category') }}" class="w-full"></p-dropdown>
+                <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
+                    formControlName="slaCategoryId" [options]="typeOptions" optionLabel="label" optionValue="value"
+                    [filter]="true" (onFilter)="onSlaCategoryTypeahead($event)"
+                    placeholder="{{ t('placeholder.selectSlaCategory', 'Select SLA Category') }}"
+                    class="w-full"></p-dropdown>
             </div>
             <div class="form-field col-span-3">
                 <label class="form-label">{{ t('label.serviceLevel', 'Service Level') }} <span
                         class="required-mark">*</span></label>
                 <p-dropdown [disabled]="isReadOnly || !liabilitiesInputForm.get('slaCategoryId')?.value"
-                    [appendTo]="'body'" [readonly]="isReadOnly"
-                    formControlName="serviceLevelId" [options]="mainClauseCodeOptions" optionLabel="label"
-                    optionValue="value" [filter]="true" (onFilter)="onServiceLevelTypeahead($event)"
+                    [appendTo]="'body'" [readonly]="isReadOnly" formControlName="serviceLevelId"
+                    [options]="mainClauseCodeOptions" optionLabel="label" optionValue="value" [filter]="true"
+                    (onFilter)="onServiceLevelTypeahead($event)"
                     placeholder="{{ t('placeholder.selectServiceLevel', 'Select Service Level') }}"
                     class="w-full"></p-dropdown>
             </div>
             <div class="form-field col-span-3">
-                <label class="form-label">{{ t('label.kpi', 'KPI') }} <span
-                        class="required-mark">*</span></label>
+                <label class="form-label">{{ t('label.kpi', 'KPI') }} <span class="required-mark">*</span></label>
                 <p-dropdown [disabled]="isReadOnly || !liabilitiesInputForm.get('serviceLevelId')?.value"
-                    [appendTo]="'body'" [readonly]="isReadOnly"
-                    formControlName="KPIId" [options]="subClauseCodeOptions" optionLabel="label"
-                    optionValue="value" [filter]="true" (onFilter)="onKpiTypeahead($event)"
-                    placeholder="{{ t('placeholder.selectKpi', 'Select KPI') }}"
-                    class="w-full"></p-dropdown>
+                    [appendTo]="'body'" [readonly]="isReadOnly" formControlName="KPIId" [options]="subClauseCodeOptions"
+                    optionLabel="label" optionValue="value" [filter]="true" (onFilter)="onKpiTypeahead($event)"
+                    placeholder="{{ t('placeholder.selectKpi', 'Select KPI') }}" class="w-full"></p-dropdown>
             </div>
             <div class="form-field col-span-3">
-                <label class="form-label">{{ t('label.period', 'Period') }} <span
-                        class="required-mark">*</span></label>
+                <label class="form-label">{{ t('label.period', 'Period') }} <span class="required-mark">*</span></label>
                 <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
                     formControlName="periodCodeId" [options]="clauseDetailPeriodOptions" optionLabel="label"
                     optionValue="value" [filter]="true" (onFilter)="onPeriodCodeTypeahead($event)"
-                    placeholder="{{ t('placeholder.selectPeriod', 'Select Period') }}"
-                    class="w-full"></p-dropdown>
+                    placeholder="{{ t('placeholder.selectPeriod', 'Select Period') }}" class="w-full"></p-dropdown>
             </div>
             <div class="form-field col-span-3">
-                <label class="form-label">{{ t('label.impact', 'Impact') }} <span
-                        class="required-mark">*</span></label>
+                <label class="form-label">{{ t('label.impact', 'Impact') }} <span class="required-mark">*</span></label>
                 <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
                     formControlName="impactCodeId" [options]="clauseDetailImpactOptions" optionLabel="label"
                     optionValue="value" [filter]="true" (onFilter)="onImpactCodeTypeahead($event)"
-                    placeholder="{{ t('placeholder.selectImpact', 'Select Impact') }}"
-                    class="w-full"></p-dropdown>
+                    placeholder="{{ t('placeholder.selectImpact', 'Select Impact') }}" class="w-full"></p-dropdown>
             </div>
             <div class="form-field col-span-3">
                 <label class="form-label">{{ t('label.applicable', 'Applicable') }}</label>
@@ -935,172 +930,196 @@
                     <span class="required-mark">*</span>
                 </div>
                 <div class="overflow-x-auto w-full">
-                <p-table [value]="currentClauseDetails" styleClass="p-datatable-sm p-datatable-gridlines" [rowHover]="true">
-                    <ng-template pTemplate="header">
-                        <tr>
-                            <th style="white-space:nowrap">{{ t('label.kpiFrom', 'KPI From') }} <span class="required-mark">*</span></th>
-                            <th style="white-space:nowrap">{{ t('label.kpiTo', 'KPI To') }} <span class="required-mark">*</span></th>
-                            <th style="white-space:nowrap;min-width:10rem">{{ t('label.kpiUom', 'KPI UoM') }} <span class="required-mark">*</span></th>
-                            <th style="white-space:nowrap">{{ t('label.kpiPerfFrom', 'KPI Perf From') }} <span class="required-mark">*</span></th>
-                            <th style="white-space:nowrap">{{ t('label.kpiPerfTo', 'KPI Perf To') }} <span class="required-mark">*</span></th>
-                            <th style="white-space:nowrap;min-width:10rem">{{ t('label.chargeType', 'Charge Type') }}</th>
-                            <th style="white-space:nowrap">{{ t('label.chargeValue', 'Charge Value') }}</th>
-                            <th style="white-space:nowrap;min-width:10rem">{{ t('label.chargeBasis', 'Charge Basis') }}</th>
-                            <th style="white-space:nowrap">{{ t('label.actions', 'Actions') }}</th>
-                        </tr>
-                    </ng-template>
-                    <ng-template pTemplate="body" let-row let-j="rowIndex">
-                        <!-- Inline edit row -->
-                        <tr *ngIf="clauseDetailEditIndex === j" [formGroup]="clauseDetailInputForm">
-                            <td>
-                                <input pInputText type="number" formControlName="kpiFrom" min="0" class="w-full p-inputtext-sm" placeholder="0" />
-                            </td>
-                            <td>
-                                <input pInputText type="number" formControlName="kpiTo" min="0" class="w-full p-inputtext-sm" placeholder="0" />
-                                <small class="text-red-500 block" *ngIf="clauseDetailInputForm.hasError('kpiToMustBeGreater')">
-                                    {{ t('validation.kpiToMustBeGreater', 'KPI To must be greater than KPI From') }}
-                                </small>
-                            </td>
-                            <td>
-                                <p-dropdown [appendTo]="'body'" formControlName="kpiUom" [options]="transitUom"
-                                    optionLabel="label" optionValue="value"
-                                    [panelStyle]="{'min-width': '180px'}"
-                                    placeholder="{{ t('placeholder.selectKpiUom', 'Select UoM') }}" class="w-full"></p-dropdown>
-                            </td>
-                            <td>
-                                <input pInputText type="number" formControlName="kpiPerfFrom" min="0" class="w-full p-inputtext-sm" placeholder="0" />
-                            </td>
-                            <td>
-                                <input pInputText type="number" formControlName="kpiPerfTo" min="0" class="w-full p-inputtext-sm" placeholder="0" />
-                            </td>
-                            <td>
-                                <p-dropdown [appendTo]="'body'" formControlName="chargeType" [options]="chargeTypeOption"
-                                    optionLabel="label" optionValue="value"
-                                    [panelStyle]="{'min-width': '180px'}"
-                                    placeholder="{{ t('placeholder.selectChargeType', 'Select Charge Type') }}" class="w-full"></p-dropdown>
-                            </td>
-                            <td>
-                                <input pInputText type="number" formControlName="chargeValue" min="0" class="w-full p-inputtext-sm" placeholder="0" />
-                            </td>
-                            <td>
-                                <p-dropdown [appendTo]="'body'" formControlName="chargeBasis" [options]="chargeBasisOption"
-                                    optionLabel="label" optionValue="value"
-                                    [panelStyle]="{'min-width': '180px'}"
-                                    placeholder="{{ t('placeholder.selectChargeBasis', 'Select Charge Basis') }}" class="w-full"></p-dropdown>
-                            </td>
-                            <td>
-                                <div class="action-btn-group">
-                                    <button pButton type="button" class="action-btn action-btn-blue"
-                                        [disabled]="clauseDetailInputForm.invalid"
-                                        pTooltip="{{ t('tooltip.save', 'Save') }}"
-                                        (click)="updateClauseDetailRow()"><i class="pi pi-check"></i></button>
-                                    <button pButton type="button" class="action-btn action-btn-red"
-                                        pTooltip="{{ t('tooltip.cancel', 'Cancel') }}"
-                                        (click)="cancelClauseDetailEdit()"><i class="pi pi-times"></i></button>
-                                </div>
-                            </td>
-                        </tr>
-                        <!-- View row -->
-                        <tr *ngIf="clauseDetailEditIndex !== j">
-                            <td>{{ row.kpiFrom }}</td>
-                            <td>{{ row.kpiTo }}</td>
-                            <td>{{ getClauseDetailUomLabel(row.kpiUom) }}</td>
-                            <td>{{ row.kpiPerfFrom }}</td>
-                            <td>{{ row.kpiPerfTo }}</td>
-                            <td>{{ getSlaChargeTypeLabel(row.chargeType) }}</td>
-                            <td>{{ row.chargeValue }}</td>
-                            <td>{{ getSlaChargeBasisLabel(row.chargeBasis) }}</td>
-                            <td>
-                                <div class="action-btn-group">
-                                    <button pButton type="button" class="action-btn action-btn-blue"
-                                        [disabled]="clauseDetailEditIndex !== null || isAddingClauseDetailRow"
-                                        pTooltip="{{ t('tooltip.edit', 'Edit') }}"
-                                        (click)="editClauseDetailRow(j)"><i class="pi pi-pencil"></i></button>
-                                    <button pButton type="button" class="action-btn action-btn-red"
-                                        [disabled]="clauseDetailEditIndex !== null || isAddingClauseDetailRow"
-                                        pTooltip="{{ t('tooltip.delete', 'Delete') }}"
-                                        (click)="deleteClauseDetailRow(j)"><i class="pi pi-trash"></i></button>
-                                    <button *ngIf="j === currentClauseDetails.length - 1 && !isReadOnly"
-                                        pButton type="button" class="action-btn action-btn-green"
-                                        [disabled]="clauseDetailEditIndex !== null || isAddingClauseDetailRow"
-                                        pTooltip="{{ t('tooltip.add', 'Add') }}"
-                                        (click)="startAddClauseDetailRow()"><i class="pi pi-plus"></i></button>
-                                </div>
-                            </td>
-                        </tr>
-                    </ng-template>
-                    <!-- Add new row inline (footer) -->
-                    <ng-template pTemplate="footer">
-                        <tr *ngIf="isAddingClauseDetailRow" [formGroup]="clauseDetailInputForm">
-                            <td>
-                                <input pInputText type="number" formControlName="kpiFrom" min="0" class="w-full p-inputtext-sm" placeholder="0" />
-                            </td>
-                            <td>
-                                <input pInputText type="number" formControlName="kpiTo" min="0" class="w-full p-inputtext-sm" placeholder="0" />
-                                <small class="text-red-500 block" *ngIf="clauseDetailInputForm.hasError('kpiToMustBeGreater')">
-                                    {{ t('validation.kpiToMustBeGreater', 'KPI To must be greater than KPI From') }}
-                                </small>
-                            </td>
-                            <td>
-                                <p-dropdown [appendTo]="'body'" formControlName="kpiUom" [options]="transitUom"
-                                    optionLabel="label" optionValue="value"
-                                    [panelStyle]="{'min-width': '180px'}"
-                                    placeholder="{{ t('placeholder.selectKpiUom', 'Select UoM') }}" class="w-full"></p-dropdown>
-                            </td>
-                            <td>
-                                <input pInputText type="number" formControlName="kpiPerfFrom" min="0" class="w-full p-inputtext-sm" placeholder="0" />
-                            </td>
-                            <td>
-                                <input pInputText type="number" formControlName="kpiPerfTo" min="0" class="w-full p-inputtext-sm" placeholder="0" />
-                            </td>
-                            <td>
-                                <p-dropdown [appendTo]="'body'" formControlName="chargeType" [options]="chargeTypeOption"
-                                    optionLabel="label" optionValue="value"
-                                    [panelStyle]="{'min-width': '180px'}"
-                                    placeholder="{{ t('placeholder.selectChargeType', 'Select Charge Type') }}" class="w-full"></p-dropdown>
-                            </td>
-                            <td>
-                                <input pInputText type="number" formControlName="chargeValue" min="0" class="w-full p-inputtext-sm" placeholder="0" />
-                            </td>
-                            <td>
-                                <p-dropdown [appendTo]="'body'" formControlName="chargeBasis" [options]="chargeBasisOption"
-                                    optionLabel="label" optionValue="value"
-                                    [panelStyle]="{'min-width': '180px'}"
-                                    placeholder="{{ t('placeholder.selectChargeBasis', 'Select Charge Basis') }}" class="w-full"></p-dropdown>
-                            </td>
-                            <td>
-                                <div class="action-btn-group">
-                                    <button pButton type="button" class="action-btn action-btn-blue"
-                                        [disabled]="clauseDetailInputForm.invalid"
-                                        pTooltip="{{ t('tooltip.save', 'Save') }}"
-                                        (click)="addClauseDetailRow()"><i class="pi pi-check"></i></button>
-                                    <button pButton type="button" class="action-btn action-btn-red"
-                                        pTooltip="{{ t('tooltip.cancel', 'Cancel') }}"
-                                        (click)="cancelClauseDetailEdit()"><i class="pi pi-times"></i></button>
-                                </div>
-                            </td>
-                        </tr>
-                    </ng-template>
-                    <ng-template pTemplate="emptymessage">
-                        <tr *ngIf="!isAddingClauseDetailRow">
-                            <td colspan="9" class="text-center p-3 text-gray-400">
-                                {{ t('info.noClauseDetails', 'No clause detail rows added yet.') }}
-                            </td>
-                        </tr>
-                    </ng-template>
-                </p-table>
+                    <p-table [value]="currentClauseDetails" styleClass="p-datatable-sm p-datatable-gridlines"
+                        [rowHover]="true">
+                        <ng-template pTemplate="header">
+                            <tr>
+                                <th style="white-space:nowrap">{{ t('label.kpiFrom', 'KPI From') }} <span
+                                        class="required-mark">*</span></th>
+                                <th style="white-space:nowrap">{{ t('label.kpiTo', 'KPI To') }} <span
+                                        class="required-mark">*</span></th>
+                                <th style="white-space:nowrap;min-width:10rem">{{ t('label.kpiUom', 'KPI UoM') }} <span
+                                        class="required-mark">*</span></th>
+                                <th style="white-space:nowrap">{{ t('label.kpiPerfFrom', 'KPI Perf From') }} <span
+                                        class="required-mark">*</span></th>
+                                <th style="white-space:nowrap">{{ t('label.kpiPerfTo', 'KPI Perf To') }} <span
+                                        class="required-mark">*</span></th>
+                                <th style="white-space:nowrap;min-width:10rem">{{ t('label.chargeType', 'Charge Type')
+                                    }}</th>
+                                <th style="white-space:nowrap">{{ t('label.chargeValue', 'Charge Value') }}</th>
+                                <th style="white-space:nowrap;min-width:10rem">{{ t('label.chargeBasis', 'Charge Basis')
+                                    }}</th>
+                                <th style="white-space:nowrap">{{ t('label.actions', 'Actions') }}</th>
+                            </tr>
+                        </ng-template>
+                        <ng-template pTemplate="body" let-row let-j="rowIndex">
+                            <!-- Inline edit row -->
+                            <tr *ngIf="clauseDetailEditIndex === j" [formGroup]="clauseDetailInputForm">
+                                <td>
+                                    <input pInputText type="number" formControlName="kpiFrom" min="0"
+                                        class="w-full p-inputtext-sm" placeholder="0" />
+                                </td>
+                                <td>
+                                    <input pInputText type="number" formControlName="kpiTo" min="0"
+                                        class="w-full p-inputtext-sm" placeholder="0" />
+                                    <small class="text-red-500 block"
+                                        *ngIf="clauseDetailInputForm.hasError('kpiToMustBeGreater')">
+                                        {{ t('validation.kpiToMustBeGreater', 'KPI To must be greater than KPI From') }}
+                                    </small>
+                                </td>
+                                <td>
+                                    <p-dropdown [appendTo]="'body'" formControlName="kpiUom" [options]="transitUom"
+                                        optionLabel="label" optionValue="value" [panelStyle]="{'min-width': '180px'}"
+                                        placeholder="{{ t('placeholder.selectKpiUom', 'Select UoM') }}"
+                                        class="w-full"></p-dropdown>
+                                </td>
+                                <td>
+                                    <input pInputText type="number" formControlName="kpiPerfFrom" min="0"
+                                        class="w-full p-inputtext-sm" placeholder="0" />
+                                </td>
+                                <td>
+                                    <input pInputText type="number" formControlName="kpiPerfTo" min="0"
+                                        class="w-full p-inputtext-sm" placeholder="0" />
+                                </td>
+                                <td>
+                                    <p-dropdown [appendTo]="'body'" formControlName="chargeType"
+                                        [options]="chargeTypeOption" optionLabel="label" optionValue="value"
+                                        [panelStyle]="{'min-width': '180px'}"
+                                        placeholder="{{ t('placeholder.selectChargeType', 'Select Charge Type') }}"
+                                        class="w-full"></p-dropdown>
+                                </td>
+                                <td>
+                                    <input pInputText type="number" formControlName="chargeValue" min="0"
+                                        class="w-full p-inputtext-sm" placeholder="0" />
+                                </td>
+                                <td>
+                                    <p-dropdown [appendTo]="'body'" formControlName="chargeBasis"
+                                        [options]="chargeBasisOption" optionLabel="label" optionValue="value"
+                                        [panelStyle]="{'min-width': '180px'}"
+                                        placeholder="{{ t('placeholder.selectChargeBasis', 'Select Charge Basis') }}"
+                                        class="w-full"></p-dropdown>
+                                </td>
+                                <td>
+                                    <div class="action-btn-group">
+                                        <button pButton type="button" class="action-btn action-btn-blue"
+                                            [disabled]="clauseDetailInputForm.invalid"
+                                            pTooltip="{{ t('tooltip.save', 'Save') }}"
+                                            (click)="updateClauseDetailRow()"><i class="pi pi-check"></i></button>
+                                        <button pButton type="button" class="action-btn action-btn-red"
+                                            pTooltip="{{ t('tooltip.cancel', 'Cancel') }}"
+                                            (click)="cancelClauseDetailEdit()"><i class="pi pi-times"></i></button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <!-- View row -->
+                            <tr *ngIf="clauseDetailEditIndex !== j">
+                                <td>{{ row.kpiFrom }}</td>
+                                <td>{{ row.kpiTo }}</td>
+                                <td>{{ getClauseDetailUomLabel(row.kpiUom) }}</td>
+                                <td>{{ row.kpiPerfFrom }}</td>
+                                <td>{{ row.kpiPerfTo }}</td>
+                                <td>{{ getSlaChargeTypeLabel(row.chargeType) }}</td>
+                                <td>{{ row.chargeValue }}</td>
+                                <td>{{ getSlaChargeBasisLabel(row.chargeBasis) }}</td>
+                                <td>
+                                    <div class="action-btn-group">
+                                        <button pButton type="button" class="action-btn action-btn-blue"
+                                            [disabled]="clauseDetailEditIndex !== null || isAddingClauseDetailRow"
+                                            pTooltip="{{ t('tooltip.edit', 'Edit') }}"
+                                            (click)="editClauseDetailRow(j)"><i class="pi pi-pencil"></i></button>
+                                        <button pButton type="button" class="action-btn action-btn-red"
+                                            [disabled]="clauseDetailEditIndex !== null || isAddingClauseDetailRow"
+                                            pTooltip="{{ t('tooltip.delete', 'Delete') }}"
+                                            (click)="deleteClauseDetailRow(j)"><i class="pi pi-trash"></i></button>
+                                        <button *ngIf="j === currentClauseDetails.length - 1 && !isReadOnly" pButton
+                                            type="button" class="action-btn action-btn-green"
+                                            [disabled]="clauseDetailEditIndex !== null || isAddingClauseDetailRow"
+                                            pTooltip="{{ t('tooltip.add', 'Add') }}"
+                                            (click)="startAddClauseDetailRow()"><i class="pi pi-plus"></i></button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </ng-template>
+                        <!-- Add new row inline (footer) -->
+                        <ng-template pTemplate="footer">
+                            <tr *ngIf="isAddingClauseDetailRow" [formGroup]="clauseDetailInputForm">
+                                <td>
+                                    <input pInputText type="number" formControlName="kpiFrom" min="0"
+                                        class="w-full p-inputtext-sm" placeholder="0" />
+                                </td>
+                                <td>
+                                    <input pInputText type="number" formControlName="kpiTo" min="0"
+                                        class="w-full p-inputtext-sm" placeholder="0" />
+                                    <small class="text-red-500 block"
+                                        *ngIf="clauseDetailInputForm.hasError('kpiToMustBeGreater')">
+                                        {{ t('validation.kpiToMustBeGreater', 'KPI To must be greater than KPI From') }}
+                                    </small>
+                                </td>
+                                <td>
+                                    <p-dropdown [appendTo]="'body'" formControlName="kpiUom" [options]="transitUom"
+                                        optionLabel="label" optionValue="value" [panelStyle]="{'min-width': '180px'}"
+                                        placeholder="{{ t('placeholder.selectKpiUom', 'Select UoM') }}"
+                                        class="w-full"></p-dropdown>
+                                </td>
+                                <td>
+                                    <input pInputText type="number" formControlName="kpiPerfFrom" min="0"
+                                        class="w-full p-inputtext-sm" placeholder="0" />
+                                </td>
+                                <td>
+                                    <input pInputText type="number" formControlName="kpiPerfTo" min="0"
+                                        class="w-full p-inputtext-sm" placeholder="0" />
+                                </td>
+                                <td>
+                                    <p-dropdown [appendTo]="'body'" formControlName="chargeType"
+                                        [options]="chargeTypeOption" optionLabel="label" optionValue="value"
+                                        [panelStyle]="{'min-width': '180px'}"
+                                        placeholder="{{ t('placeholder.selectChargeType', 'Select Charge Type') }}"
+                                        class="w-full"></p-dropdown>
+                                </td>
+                                <td>
+                                    <input pInputText type="number" formControlName="chargeValue" min="0"
+                                        class="w-full p-inputtext-sm" placeholder="0" />
+                                </td>
+                                <td>
+                                    <p-dropdown [appendTo]="'body'" formControlName="chargeBasis"
+                                        [options]="chargeBasisOption" optionLabel="label" optionValue="value"
+                                        [panelStyle]="{'min-width': '180px'}"
+                                        placeholder="{{ t('placeholder.selectChargeBasis', 'Select Charge Basis') }}"
+                                        class="w-full"></p-dropdown>
+                                </td>
+                                <td>
+                                    <div class="action-btn-group">
+                                        <button pButton type="button" class="action-btn action-btn-blue"
+                                            [disabled]="clauseDetailInputForm.invalid"
+                                            pTooltip="{{ t('tooltip.save', 'Save') }}" (click)="addClauseDetailRow()"><i
+                                                class="pi pi-check"></i></button>
+                                        <button pButton type="button" class="action-btn action-btn-red"
+                                            pTooltip="{{ t('tooltip.cancel', 'Cancel') }}"
+                                            (click)="cancelClauseDetailEdit()"><i class="pi pi-times"></i></button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </ng-template>
+                        <ng-template pTemplate="emptymessage">
+                            <tr *ngIf="!isAddingClauseDetailRow">
+                                <td colspan="9" class="text-center p-3 text-gray-400">
+                                    {{ t('info.noClauseDetails', 'No clause detail rows added yet.') }}
+                                </td>
+                            </tr>
+                        </ng-template>
+                    </p-table>
                 </div>
             </div>
             <div class="col-span-12 flex justify-end gap-2">
-                    <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-success"
-                        [disabled]="liabilitiesInputForm.invalid"
-                        (click)="liabilityEditIndex !== null ? updateLiability() : addLiability()">
-                        {{ liabilityEditIndex !== null ? (t('buttons.update', 'Update')) : (t('buttons.add', 'Add')) }}
-                    </button>
-                    <button *ngIf="!isReadOnly && liabilityEditIndex !== null" pButton type="button"
-                        class="p-button p-button-secondary" (click)="cancelLiabilityEdit()">
-                        {{ t('buttons.cancel', 'Cancel') }}
-                    </button>
+                <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-success"
+                    [disabled]="liabilitiesInputForm.invalid"
+                    (click)="liabilityEditIndex !== null ? updateLiability() : addLiability()">
+                    {{ liabilityEditIndex !== null ? (t('buttons.update', 'Update')) : (t('buttons.add', 'Add')) }}
+                </button>
+                <button *ngIf="!isReadOnly && liabilityEditIndex !== null" pButton type="button"
+                    class="p-button p-button-secondary" (click)="cancelLiabilityEdit()">
+                    {{ t('buttons.cancel', 'Cancel') }}
+                </button>
             </div>
         </div>
 
@@ -1539,8 +1558,7 @@
                         <td>{{ c.versionDate | date:'dd-M-yyyy' }}</td>
                         <td>
                             <div class="action-btn-group">
-                                <button pButton type="button"
-                                    pTooltip="{{ t('buttons.viewVersion', 'View Version') }}"
+                                <button pButton type="button" pTooltip="{{ t('buttons.viewVersion', 'View Version') }}"
                                     class="action-btn action-btn-blue" (click)="showContractVersion(i)">
                                     <i class="pi pi-eye"></i>
                                 </button>
@@ -2048,13 +2066,12 @@
     <!-- ---------------------------------------------------------------
          Clause Details View Dialog
     ---------------------------------------------------------------- -->
-    <p-dialog header="{{ t('label.slaDetails', 'SLA Details') }}"
-        [(visible)]="viewClauseDetailsDialogVisible"
-        [modal]="true" [closable]="true" [draggable]="false"
-        [style]="{'width': '80vw', 'max-width': '1100px'}"
+    <p-dialog header="{{ t('label.slaDetails', 'SLA Details') }}" [(visible)]="viewClauseDetailsDialogVisible"
+        [modal]="true" [closable]="true" [draggable]="false" [style]="{'width': '80vw', 'max-width': '1100px'}"
         [contentStyle]="{'padding': '1rem'}">
         <!-- SLA top-level summary -->
-        <div *ngIf="viewLiabilityInfo" class="grid grid-cols-3 gap-3 mb-4 p-3 bg-gray-50 rounded border border-gray-200">
+        <div *ngIf="viewLiabilityInfo"
+            class="grid grid-cols-3 gap-3 mb-4 p-3 bg-gray-50 rounded border border-gray-200">
             <div>
                 <span class="text-xs text-gray-500 block mb-0.5">{{ t('label.slaCategory', 'SLA Category') }}</span>
                 <span class="font-medium text-sm">{{ getSlaCategoryLabel(viewLiabilityInfo.slaCategoryId) }}</span>
@@ -2069,11 +2086,13 @@
             </div>
             <div>
                 <span class="text-xs text-gray-500 block mb-0.5">{{ t('label.period', 'Period') }}</span>
-                <span class="font-medium text-sm">{{ getClauseDetailPeriodLabel(viewLiabilityInfo.periodCodeId) }}</span>
+                <span class="font-medium text-sm">{{ getClauseDetailPeriodLabel(viewLiabilityInfo.periodCodeId)
+                    }}</span>
             </div>
             <div>
                 <span class="text-xs text-gray-500 block mb-0.5">{{ t('label.impact', 'Impact') }}</span>
-                <span class="font-medium text-sm">{{ getClauseDetailImpactLabel(viewLiabilityInfo.impactCodeId) }}</span>
+                <span class="font-medium text-sm">{{ getClauseDetailImpactLabel(viewLiabilityInfo.impactCodeId)
+                    }}</span>
             </div>
             <div>
                 <span class="text-xs text-gray-500 block mb-0.5">{{ t('label.applicable', 'Applicable') }}</span>
@@ -2083,39 +2102,40 @@
         <!-- Clause details table -->
         <div class="font-semibold text-sm text-gray-700 mb-2">{{ t('label.clauseDetails', 'Clause Details') }}</div>
         <div class="overflow-x-auto w-full">
-        <p-table [value]="viewClauseDetailsData" styleClass="p-datatable-sm p-datatable-gridlines" [rowHover]="true">
-            <ng-template pTemplate="header">
-                <tr>
-                    <th style="white-space:nowrap">{{ t('label.kpiFrom', 'KPI From') }}</th>
-                    <th style="white-space:nowrap">{{ t('label.kpiTo', 'KPI To') }}</th>
-                    <th style="white-space:nowrap;min-width:10rem">{{ t('label.kpiUom', 'KPI UoM') }}</th>
-                    <th style="white-space:nowrap">{{ t('label.kpiPerfFrom', 'KPI Perf From') }}</th>
-                    <th style="white-space:nowrap">{{ t('label.kpiPerfTo', 'KPI Perf To') }}</th>
-                    <th style="white-space:nowrap;min-width:10rem">{{ t('label.chargeType', 'Charge Type') }}</th>
-                    <th style="white-space:nowrap">{{ t('label.chargeValue', 'Charge Value') }}</th>
-                    <th style="white-space:nowrap;min-width:10rem">{{ t('label.chargeBasis', 'Charge Basis') }}</th>
-                </tr>
-            </ng-template>
-            <ng-template pTemplate="body" let-row>
-                <tr>
-                    <td>{{ row.kpiFrom }}</td>
-                    <td>{{ row.kpiTo }}</td>
-                    <td>{{ getClauseDetailUomLabel(row.kpiUom) }}</td>
-                    <td>{{ row.kpiPerfFrom }}</td>
-                    <td>{{ row.kpiPerfTo }}</td>
-                    <td>{{ getSlaChargeTypeLabel(row.chargeType) }}</td>
-                    <td>{{ row.chargeValue }}</td>
-                    <td>{{ getSlaChargeBasisLabel(row.chargeBasis) }}</td>
-                </tr>
-            </ng-template>
-            <ng-template pTemplate="emptymessage">
-                <tr>
-                    <td colspan="8" class="text-center p-4 text-gray-400">
-                        {{ t('info.noClauseDetails', 'No clause details found.') }}
-                    </td>
-                </tr>
-            </ng-template>
-        </p-table>
+            <p-table [value]="viewClauseDetailsData" styleClass="p-datatable-sm p-datatable-gridlines"
+                [rowHover]="true">
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th style="white-space:nowrap">{{ t('label.kpiFrom', 'KPI From') }}</th>
+                        <th style="white-space:nowrap">{{ t('label.kpiTo', 'KPI To') }}</th>
+                        <th style="white-space:nowrap;min-width:10rem">{{ t('label.kpiUom', 'KPI UoM') }}</th>
+                        <th style="white-space:nowrap">{{ t('label.kpiPerfFrom', 'KPI Perf From') }}</th>
+                        <th style="white-space:nowrap">{{ t('label.kpiPerfTo', 'KPI Perf To') }}</th>
+                        <th style="white-space:nowrap;min-width:10rem">{{ t('label.chargeType', 'Charge Type') }}</th>
+                        <th style="white-space:nowrap">{{ t('label.chargeValue', 'Charge Value') }}</th>
+                        <th style="white-space:nowrap;min-width:10rem">{{ t('label.chargeBasis', 'Charge Basis') }}</th>
+                    </tr>
+                </ng-template>
+                <ng-template pTemplate="body" let-row>
+                    <tr>
+                        <td>{{ row.kpiFrom }}</td>
+                        <td>{{ row.kpiTo }}</td>
+                        <td>{{ getClauseDetailUomLabel(row.kpiUom) }}</td>
+                        <td>{{ row.kpiPerfFrom }}</td>
+                        <td>{{ row.kpiPerfTo }}</td>
+                        <td>{{ getSlaChargeTypeLabel(row.chargeType) }}</td>
+                        <td>{{ row.chargeValue }}</td>
+                        <td>{{ getSlaChargeBasisLabel(row.chargeBasis) }}</td>
+                    </tr>
+                </ng-template>
+                <ng-template pTemplate="emptymessage">
+                    <tr>
+                        <td colspan="8" class="text-center p-4 text-gray-400">
+                            {{ t('info.noClauseDetails', 'No clause details found.') }}
+                        </td>
+                    </tr>
+                </ng-template>
+            </p-table>
         </div>
     </p-dialog>
 
@@ -2149,6 +2169,3 @@
         </button>
     </div>
 </div>
-
-
-

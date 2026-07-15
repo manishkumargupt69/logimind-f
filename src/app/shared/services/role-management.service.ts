@@ -46,7 +46,13 @@ export class RoleManagementService {
   private userRolesSubject = new BehaviorSubject<{ roleId: string; roleName: string }[]>([]);
   private accessControlSubject = new BehaviorSubject<AccessControl[]>([]);
   private currentRoleSubject = new BehaviorSubject<string>('');
-  private currentRoleObject: any = null; // stores the current defaultRole object
+  private currentRoleObject: any = null; // stores the current role object with display (translated) roleComponent
+  /**
+   * Single source of truth for role permissions.
+   * Always set from the API response (login / role-switch). NEVER overwritten by language switch.
+   * Used by: accessControl, getPermissionsForComponent, applyTranslatedMenu (as permission source).
+   */
+  private _permissionRoleComponent: Component[] = [];
   private lastMenuSyncKey = '';
   private readonly permissionAppliedVersionSignal = signal(0);
   readonly permissionAppliedVersion = computed(() => this.permissionAppliedVersionSignal());
@@ -102,14 +108,36 @@ export class RoleManagementService {
         ? parsed.currentRoleObject
         : null;
 
+      const permissionRoleComponent = Array.isArray(parsed?.permissionRoleComponent)
+        ? (parsed.permissionRoleComponent as Component[])
+        : null;
+
+      // Guard against stale IDB data: if the role stored in IDB differs from the role
+      // currently selected in localStorage, the IDB write from a recent role switch did
+      // not complete before the page reloaded. Discard the IDB data — hydrateFromStoredSession()
+      // already applied the correct state from localStorage.
+      const selectedRoleFromStorage = this.parseSelectedRole();
+      const expectedRoleId = selectedRoleFromStorage?.roleId || '';
+      const idbRoleId = (currentRoleObject as any)?.roleId || '';
+      if (expectedRoleId && idbRoleId && expectedRoleId !== idbRoleId) {
+        return;
+      }
+
+      // Set currentRoleObject before emitting so buildMenu() reads the correct state.
+      if (currentRoleObject) {
+        this.currentRoleObject = currentRoleObject;
+      }
+      // Restore the pure-permission source from IDB only when hydrateFromStoredSession()
+      // could not derive it (i.e. it is still empty). This prevents stale IDB data from
+      // overwriting the correct value already loaded from localStorage.
+      if (permissionRoleComponent !== null && this._permissionRoleComponent.length === 0) {
+        this._permissionRoleComponent = permissionRoleComponent;
+      }
       if (userRoles.length > 0) {
         this.userRolesSubject.next(userRoles);
       }
       if (currentRole) {
         this.currentRoleSubject.next(currentRole);
-      }
-      if (currentRoleObject) {
-        this.currentRoleObject = currentRoleObject;
       }
       if (accessControl.length > 0) {
         this.accessControlSubject.next(accessControl);
@@ -126,19 +154,26 @@ export class RoleManagementService {
   }
 
   private persistPermissionContext(): void {
+    void this.flushPermissionContext().catch((error) => {
+      console.warn('Failed to persist permission context to IndexedDB:', error);
+    });
+  }
+
+  /**
+   * Awaitable version of persistPermissionContext.
+   * Call this before a page reload to ensure IDB is written before the new page loads.
+   */
+  public async flushPermissionContext(): Promise<void> {
     const payload = {
       userRoles: this.userRolesSubject.value || [],
       accessControl: this.accessControlSubject.value || [],
       currentRole: this.currentRoleSubject.value || '',
       currentRoleObject: this.currentRoleObject || null,
+      // Persist pure permissions separately so they survive language-switch overwrites on reload
+      permissionRoleComponent: this._permissionRoleComponent || [],
       updatedAt: Date.now()
     };
-
-    void this.indexedDbStoreService
-      .setMeta(this.permissionContextMetaKey, JSON.stringify(payload))
-      .catch((error) => {
-        console.warn('Failed to persist permission context to IndexedDB:', error);
-      });
+    await this.indexedDbStoreService.setMeta(this.permissionContextMetaKey, JSON.stringify(payload));
   }
 
   private notifyPermissionApplied(): void {
@@ -167,46 +202,33 @@ export class RoleManagementService {
       return;
     }
 
+    // _permissionRoleComponent = authoritative API permissions for this role
+    this._permissionRoleComponent = Array.isArray(resolvedRoleObject.roleComponent)
+      ? resolvedRoleObject.roleComponent
+      : [];
     this.currentRoleObject = resolvedRoleObject;
     this.currentRoleSubject.next(roleName || resolvedRoleObject.roleName || '');
-    this.accessControlSubject.next(this.buildAccessControlMatrix(resolvedRoleObject.roleComponent || []));
+    this.accessControlSubject.next(this.buildAccessControlMatrix(this._permissionRoleComponent));
     this.persistPermissionContext();
     this.notifyPermissionApplied();
   }
 
   private async syncRoleComponentFromMenuCache(languageCode: string, roleId: string): Promise<void> {
     try {
-      const cachedMenu = await this.translationService.getLanguageMenu(languageCode, roleId);
+      if (!roleId) return;
+      // Prefer the role-scoped key to avoid applying another role's menu.
+      // Fall back to the plain language key when the role-scoped key is absent (e.g. older
+      // sessions or scenarios where saveLanguageMenu was called without a roleId).
+      let cachedMenu = await this.translationService.getMenuRoleScoped(languageCode, roleId);
+      if (!Array.isArray(cachedMenu) || cachedMenu.length === 0) {
+        cachedMenu = await this.translationService.getLanguageMenu(languageCode, roleId) as unknown[] | null;
+      }
       if (!Array.isArray(cachedMenu) || cachedMenu.length === 0) {
         return;
       }
-
-      const loginInfo = this.readLoginInfo();
-      const storedRoleObject = this.resolveRoleObjectById(loginInfo, roleId);
-      const permissionSource =
-        (Array.isArray(this.currentRoleObject?.roleComponent) && this.currentRoleObject.roleComponent.length > 0
-          ? this.currentRoleObject.roleComponent
-          : null) ||
-        (Array.isArray(storedRoleObject?.roleComponent) ? storedRoleObject.roleComponent : []);
-
-      const mergedRoleComponent = this.mergeTranslatedMenuWithPermissions(
-        cachedMenu as Component[],
-        permissionSource as Component[]
-      );
-
-      if (!this.currentRoleObject) {
-        this.currentRoleObject = { roleId, roleComponent: mergedRoleComponent };
-      } else {
-        this.currentRoleObject = {
-          ...this.currentRoleObject,
-          roleId: this.currentRoleObject.roleId || roleId,
-          roleComponent: mergedRoleComponent
-        };
-      }
-
-      this.accessControlSubject.next(this.buildAccessControlMatrix(mergedRoleComponent));
-      this.persistPermissionContext();
-      this.notifyPermissionApplied();
+      // fromApi=false: this is a cache restore, merge with _permissionRoleComponent
+      // so local permission truth is preserved over potentially stale cached permissions.
+      this.applyTranslatedMenu(cachedMenu as Component[], false);
     } catch (err) {
       console.warn('Failed to sync role permissions from cached menu:', err);
     }
@@ -342,7 +364,8 @@ export class RoleManagementService {
     if (defaultRoleName && defaultRole) {
       selectedRoleName = defaultRoleName;
       selectedRoleObj = defaultRole;
-      accessControl = this.buildAccessControlMatrix(defaultRole.roleComponent);
+      this._permissionRoleComponent = Array.isArray(defaultRole.roleComponent) ? defaultRole.roleComponent : [];
+      accessControl = this.buildAccessControlMatrix(this._permissionRoleComponent);
 
       localStorage.setItem('selectedRole', JSON.stringify({
         role: defaultRoleName,
@@ -351,6 +374,7 @@ export class RoleManagementService {
     } else if (userRoles.length > 0) {
       const firstRole = userRoles[0];
       selectedRoleName = firstRole.roleName;
+      this._permissionRoleComponent = [];
       accessControl = [];
       localStorage.setItem('selectedRole', JSON.stringify({
         role: firstRole.roleName,
@@ -358,10 +382,11 @@ export class RoleManagementService {
       }));
     }
 
-    // Emit once per subject
+    // Emit once per subject — set currentRoleObject first so buildMenu() reads
+    // the correct state when currentRole$ or accessControl$ subscriptions fire.
+    this.currentRoleObject = selectedRoleObj;
     this.userRolesSubject.next(userRoles);
     this.currentRoleSubject.next(selectedRoleName);
-    this.currentRoleObject = selectedRoleObj;
     this.accessControlSubject.next(accessControl);
     this.persistPermissionContext();
     this.notifyPermissionApplied();
@@ -383,24 +408,16 @@ export class RoleManagementService {
     let newRoleObj: any = this.currentRoleObject;
 
     if (roleObject) {
-      const loginInfo = this.readLoginInfo();
-      const fallbackRoleObject = this.resolveRoleObjectById(loginInfo, roleObject.roleId || '');
-      const fallbackRoleComponent =
-        (Array.isArray(this.currentRoleObject?.roleComponent) && this.currentRoleObject.roleComponent.length > 0
-          ? this.currentRoleObject.roleComponent
-          : null) ||
-        (Array.isArray(fallbackRoleObject?.roleComponent) ? fallbackRoleObject.roleComponent : []);
-
-      const mergedRoleComponent = this.mergeTranslatedMenuWithPermissions(
-        Array.isArray(roleObject.roleComponent) ? roleObject.roleComponent : [],
-        fallbackRoleComponent as Component[]
-      );
+      // Authoritative permissions come directly from the API response — no merging.
+      // Language translation is applied later via applyTranslatedMenu / syncRoleComponentFromMenuCache.
+      const newPermissions = Array.isArray(roleObject.roleComponent) ? roleObject.roleComponent : [];
+      this._permissionRoleComponent = newPermissions;
+      accessControl = this.buildAccessControlMatrix(newPermissions);
 
       newRoleObj = {
         ...roleObject,
-        roleComponent: mergedRoleComponent
+        roleComponent: newPermissions  // initial display = pure permissions; translation applied by effect
       };
-      accessControl = this.buildAccessControlMatrix(mergedRoleComponent);
 
       localStorage.setItem('selectedRole', JSON.stringify({
         role: roleName,
@@ -412,27 +429,33 @@ export class RoleManagementService {
 
       if (fromStored) {
         newRoleObj = fromStored;
-        accessControl = this.buildAccessControlMatrix(fromStored.roleComponent || []);
+        this._permissionRoleComponent = Array.isArray(fromStored.roleComponent) ? fromStored.roleComponent : [];
+        accessControl = this.buildAccessControlMatrix(this._permissionRoleComponent);
         localStorage.setItem('selectedRole', JSON.stringify({
           role: roleName,
           roleId: fromStored.roleId || ''
         }));
       } else if (newRoleObj?.roleName === roleName && Array.isArray(newRoleObj?.roleComponent)) {
-        accessControl = this.buildAccessControlMatrix(newRoleObj.roleComponent);
+        this._permissionRoleComponent = newRoleObj.roleComponent;
+        accessControl = this.buildAccessControlMatrix(this._permissionRoleComponent);
       } else {
         const selectedRole = this.parseSelectedRole();
         const fromSelectedId = this.resolveRoleObjectById(loginInfo, selectedRole?.roleId || '');
         if (fromSelectedId) {
           newRoleObj = fromSelectedId;
-          accessControl = this.buildAccessControlMatrix(fromSelectedId.roleComponent || []);
+          this._permissionRoleComponent = Array.isArray(fromSelectedId.roleComponent) ? fromSelectedId.roleComponent : [];
+          accessControl = this.buildAccessControlMatrix(this._permissionRoleComponent);
         }
       }
     }
 
-    // Emit once per subject
-    this.currentRoleSubject.next(roleName);
+    // Set currentRoleObject before emitting so buildMenu() reads the correct state
+    // when currentRole$ or accessControl$ subscriptions fire.
     this.currentRoleObject = newRoleObj;
-    this.accessControlSubject.next(accessControl.length ? accessControl : this.accessControlSubject.value);
+    this.currentRoleSubject.next(roleName);
+    // Always use the newly computed accessControl (even when empty) so that
+    // an API-returned roleComponent:[] correctly clears all permissions.
+    this.accessControlSubject.next(accessControl);
     this.persistPermissionContext();
     this.notifyPermissionApplied();
   }
@@ -581,15 +604,85 @@ private buildAccessControlMatrix(roleComponent: Component[]): AccessControl[] {
     this.accessControlSubject.next([]);
     this.currentRoleSubject.next('');
     this.currentRoleObject = null;
+    this._permissionRoleComponent = [];
+    this.persistPermissionContext();
+    this.notifyPermissionApplied();
+  }
+
+  /**
+   * Expose pure permissions for external consumers (e.g. topbar fallback menu logic).
+   */
+  public getPermissionRoleComponent(): Component[] {
+    return this._permissionRoleComponent;
+  }
+
+  /**
+   * Immediately resets the sidebar display to base permissions (un-translated) at the
+   * start of a language switch. Removes stale old-language labels from memory so the
+   * user does not see them during the async API fetch.
+   * _permissionRoleComponent is NOT changed — it remains the source of truth.
+   */
+  public clearMenuForLanguageSwitch(): void {
+    if (!this.currentRoleObject) return;
+    const baseMenu = Array.isArray(this._permissionRoleComponent) ? this._permissionRoleComponent : [];
+    this.currentRoleObject = { ...this.currentRoleObject, roleComponent: baseMenu };
+    this.accessControlSubject.next(this.buildAccessControlMatrix(baseMenu));
+    // No persistPermissionContext here — this is a transient display-only reset
+    this.notifyPermissionApplied();
+  }
+
+  /**
+   * Apply a translated menu overlay to the current role's display without
+   * changing permissions. Only active when the role has non-empty permissions.
+   *
+   * Call from: topbar language switch (applyLanguageMenu) and syncRoleComponentFromMenuCache.
+   */
+  /**
+   * Apply a translated menu overlay to the current role's display.
+   *
+   * @param translatedMenu  The menu to apply.
+   * @param fromApi         When true the menu came directly from the language API and already
+   *                        has correct server-side permissions embedded — use it as-is.
+   *                        When false (cache restoration / same-language sync) merge with
+   *                        _permissionRoleComponent so local permission truth is preserved.
+   */
+  public applyTranslatedMenu(translatedMenu: Component[], fromApi = false): void {
+    if (!Array.isArray(translatedMenu) || translatedMenu.length === 0) {
+      return;
+    }
+    if (!this.currentRoleObject) {
+      return;
+    }
+
+    let displayMenu: Component[];
+    if (fromApi) {
+      // Direct API response: the server already determined what this role can see
+      // and embedded permissions in each component. Use the menu as-is.
+      // This also avoids cross-language key-mismatch (translated componentName != English key)
+      // that breaks mergeTranslatedMenuWithPermissions for non-English languages.
+      displayMenu = translatedMenu;
+    } else if (Array.isArray(this._permissionRoleComponent) && this._permissionRoleComponent.length > 0) {
+      // Cache restoration: merge translated labels with the local authoritative permission source.
+      displayMenu = this.mergeTranslatedMenuWithPermissions(translatedMenu, this._permissionRoleComponent);
+    } else {
+      // No local permission source — use the menu as-is (permissions are embedded).
+      displayMenu = translatedMenu;
+    }
+
+    this.currentRoleObject = { ...this.currentRoleObject, roleComponent: displayMenu };
+    this.accessControlSubject.next(this.buildAccessControlMatrix(displayMenu));
     this.persistPermissionContext();
     this.notifyPermissionApplied();
   }
 
   getPermissionsForComponent(moduleName: string, componentName: string): string[] {
-    const hasRoleComponent = Array.isArray(this.currentRoleObject?.roleComponent) && this.currentRoleObject.roleComponent.length > 0;
+    const hasPermissions = Array.isArray(this._permissionRoleComponent) && this._permissionRoleComponent.length > 0;
     const hasAccessControl = Array.isArray(this.accessControlSubject.value) && this.accessControlSubject.value.length > 0;
 
-    if (!hasRoleComponent) {
+    // Re-hydrate only when the service hasn't loaded a role object yet (currentRoleObject === null).
+    // When currentRoleObject is set but _permissionRoleComponent is empty, that means the role
+    // legitimately has no access — do not re-hydrate with stale data.
+    if (!hasPermissions && this.currentRoleObject === null) {
       this.hydrateFromStoredSession();
 
       if (!hasAccessControl) {
@@ -609,16 +702,15 @@ private buildAccessControlMatrix(roleComponent: Component[]): AccessControl[] {
       return [];
     }
 
-    const roleComponent = this.currentRoleObject?.roleComponent;
-    if (Array.isArray(roleComponent) && roleComponent.length > 0) {
-      const fromRoleComponent = this.findComponentPermissionsInHierarchy(
-        roleComponent,
+    // Primary: pure permission source (unaffected by language switch)
+    if (Array.isArray(this._permissionRoleComponent) && this._permissionRoleComponent.length > 0) {
+      const fromPermissions = this.findComponentPermissionsInHierarchy(
+        this._permissionRoleComponent,
         resolvedModuleName,
         resolvedComponentName
       );
-
-      if (fromRoleComponent.length > 0) {
-        return fromRoleComponent;
+      if (fromPermissions.length > 0) {
+        return fromPermissions;
       }
     }
 
@@ -627,14 +719,16 @@ private buildAccessControlMatrix(roleComponent: Component[]): AccessControl[] {
       return fromAccessControl;
     }
 
+    // Last resort: resolve from loginInfo (used when hydration hasn't completed yet)
     const loginInfo = this.readLoginInfo();
     const selectedRole = this.parseSelectedRole();
     const fallbackRoleObject =
       this.resolveRoleObjectById(loginInfo, selectedRole?.roleId || this.currentRoleObject?.roleId || '') ||
       this.resolveRoleObjectByName(loginInfo, this.currentRoleSubject.value || '');
 
-    if (fallbackRoleObject?.roleComponent && Array.isArray(fallbackRoleObject.roleComponent)) {
-      this.currentRoleObject = fallbackRoleObject;
+    if (fallbackRoleObject?.roleComponent && Array.isArray(fallbackRoleObject.roleComponent) && fallbackRoleObject.roleComponent.length > 0) {
+      this._permissionRoleComponent = fallbackRoleObject.roleComponent;
+      this.currentRoleObject = { ...(this.currentRoleObject || {}), ...fallbackRoleObject };
       const rebuiltAccessControl = this.buildAccessControlMatrix(fallbackRoleObject.roleComponent);
       this.accessControlSubject.next(rebuiltAccessControl);
       this.persistPermissionContext();

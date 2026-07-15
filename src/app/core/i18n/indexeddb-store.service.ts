@@ -158,6 +158,20 @@ export class IndexedDbStoreService {
     });
   }
 
+  /** Clears only the menu cache store. Use on role switch to remove stale translated menus. */
+  async clearMenuStore(): Promise<void> {
+    const db = await this.getDb();
+
+    return new Promise<void>((resolve, reject) => {
+      const tx = db.transaction([MENU_STORE], 'readwrite');
+      tx.objectStore(MENU_STORE).clear();
+
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error ?? new Error('Failed to clear menu store'));
+      tx.onabort = () => reject(tx.error ?? new Error('IndexedDB menu store clear was aborted'));
+    });
+  }
+
   async clearAll(): Promise<void> {
     const db = await this.getDb();
 

@@ -1125,7 +1125,7 @@ export class AppTopbar implements OnInit, OnDestroy {
         this.isRoleSwitching = true;
 
         this.auth.switchRole(roleId).subscribe({
-            next: (response: any) => {
+            next: async (response: any) => {
                 this.isRoleSwitching = false;
                 if (response?.status === 'success' && response?.data) {
                     const newRoleData = response.data;
@@ -1150,7 +1150,37 @@ export class AppTopbar implements OnInit, OnDestroy {
                     const loginInfo = this.auth.getLoginInfo();
                     if (loginInfo?.userData) {
                         loginInfo.userData.defaultRole = newRoleData;
+                        // Sync the new roleComponent into the userRole array entry so that
+                        // hydrateFromStoredSession() resolves fresh data on next page load.
+                        if (Array.isArray(loginInfo.userData.userRole)) {
+                            const urIdx = loginInfo.userData.userRole.findIndex(
+                                (ur: any) => ur?.roleId === newRoleData.roleId || ur?.role?.roleId === newRoleData.roleId
+                            );
+                            if (urIdx >= 0) {
+                                loginInfo.userData.userRole[urIdx] = {
+                                    ...loginInfo.userData.userRole[urIdx],
+                                    role: {
+                                        ...(loginInfo.userData.userRole[urIdx].role || {}),
+                                        roleId: newRoleData.roleId,
+                                        roleName: newRoleData.roleName,
+                                        roleComponent: newRoleData.roleComponent
+                                    }
+                                };
+                            }
+                        }
                         localStorage.setItem('loginInfo', JSON.stringify(loginInfo));
+                    }
+                    // Clear all cached language menus so the new role starts with a clean
+                    // menu cache. Stale translations from the old role won't bleed through.
+                    await this.translationService.clearMenuCache();
+                    // Await IDB write before navigating so the new page load reads correct state.
+                    await this.roleManagementService.flushPermissionContext();
+                    // Seed the role-scoped language cache with the new role's component structure
+                    // so that syncRoleComponentFromMenuCache and hydrateLanguageOnLoad find fresh data
+                    // and never fall back to another role's plain-key cache.
+                    if (Array.isArray(newRoleData.roleComponent) && newRoleData.roleComponent.length > 0) {
+                        const langCode = (this.translationService.languageCode() || DEFAULT_LANGUAGE_CODE).trim().toLowerCase();
+                        await this.translationService.saveMenuRoleScoped(langCode, newRoleData.roleId, newRoleData.roleComponent);
                     }
                     if (this.roleDropdown) this.roleDropdown.hide();
                     void this.translationService.clearTableSettingsCache();
@@ -1372,26 +1402,55 @@ export class AppTopbar implements OnInit, OnDestroy {
         const selectedLanguageCode = this.normalizeLanguageCode(this.selectedLanguage?.code) || DEFAULT_LANGUAGE_CODE;
 
         try {
-            // On explicit language switch, reset language-related IndexedDB cache and use fresh API data only.
+            // Persist the new language code to localStorage + signals IMMEDIATELY so that
+            // every API request fired by reactive effects (e.g. master-list loadTableSettings)
+            // carries the correct Language header from this point forward.
+            this.sessionCtx.setLanguage(selectedLanguageCode, false); // local-only, no broadcast yet
+
+            // Reset the in-memory sidebar to base permissions RIGHT NOW so old translated
+            // labels from the previous language do not show during the async fetch.
+            this.roleManagementService.clearMenuForLanguageSwitch();
+
+            // Reset language-related IndexedDB cache (menus + dictionaries + table settings).
             await this.translationService.clearLanguageRelatedCache();
+
+            // Skip the language API call only when this role genuinely has no sidebar
+            // permissions. Check both the pure-permission source AND the live display
+            // roleComponent so that the API is still called when _permissionRoleComponent
+            // was cleared by setUserRoles (loginInfo.userData.defaultRole was null) but
+            // the role already has items in currentRoleObject.roleComponent.
+            const permissionComponent = this.roleManagementService.getPermissionRoleComponent();
+            const currentRoleComponent = this.roleManagementService.getCurrentRoleObject()?.roleComponent;
+            const hasMenuPermissions =
+                (Array.isArray(permissionComponent) && permissionComponent.length > 0) ||
+                (Array.isArray(currentRoleComponent) && currentRoleComponent.length > 0);
+            if (!activeRoleId || !hasMenuPermissions) {
+                this.syncSelectedLanguage(selectedLanguageCode);
+                this.sessionCtx.setLanguage(selectedLanguageCode, true);
+                if (this.roleDropdown) { this.roleDropdown.hide(); }
+                return;
+            }
 
             const { uiLabels, translatedMenu } = await this.fetchLanguageBundleFromApi(selectedLanguageCode);
 
             await this.translationService.applyBackendLanguage(selectedLanguageCode, uiLabels);
 
             if (Array.isArray(translatedMenu) && translatedMenu.length > 0) {
+                // API returned a translated menu — apply it and save to cache.
                 this.applyLanguageMenu(translatedMenu);
                 await this.translationService.saveLanguageMenu(selectedLanguageCode, translatedMenu, activeRoleId);
             } else {
-                const fallbackMenu = this.getFallbackLoginMenuForCurrentRole();
-                if (Array.isArray(fallbackMenu) && fallbackMenu.length > 0) {
-                    this.applyLanguageMenu(fallbackMenu);
-                    await this.translationService.saveLanguageMenu(selectedLanguageCode, fallbackMenu, activeRoleId);
+                // API returned no translated menu. The sidebar was already reset to base
+                // permissions by clearMenuForLanguageSwitch() above — no stale data shown.
+                // Save base permissions to the role-scoped cache for future page loads.
+                const baseMenu = this.getFallbackLoginMenuForCurrentRole();
+                if (Array.isArray(baseMenu) && baseMenu.length > 0) {
+                    await this.translationService.saveLanguageMenu(selectedLanguageCode, baseMenu, activeRoleId);
                 }
             }
 
             this.syncSelectedLanguage(selectedLanguageCode);
-            // Persist language code to localStorage + signals and broadcast to all other tabs.
+            // Broadcast the language change to other tabs.
             this.sessionCtx.setLanguage(selectedLanguageCode, true);
 
             if (this.roleDropdown) {
@@ -1399,6 +1458,16 @@ export class AppTopbar implements OnInit, OnDestroy {
             }
         } catch (err) {
             console.error('Language change failed:', err);
+            // API threw during language switch — re-apply base permissions so the sidebar
+            // is not left blank. IDB was already cleared by clearLanguageRelatedCache above.
+            try {
+                const baseMenu = this.getFallbackLoginMenuForCurrentRole();
+                if (Array.isArray(baseMenu) && baseMenu.length > 0) {
+                    this.applyLanguageMenu(baseMenu);
+                }
+            } catch {
+                // Non-critical — best-effort recovery only.
+            }
         }
     }
 
@@ -1411,7 +1480,22 @@ export class AppTopbar implements OnInit, OnDestroy {
 
         this.syncSelectedLanguage(activeLanguageCode);
 
-        let cachedMenu = await this.translationService.getLanguageMenu(activeLanguageCode, activeRoleId);
+        // Skip language API and cache lookup only when this role genuinely has no sidebar
+        // permissions. Check both the pure-permission source AND the live display
+        // roleComponent so that on-load hydration still runs when _permissionRoleComponent
+        // was cleared by setUserRoles (loginInfo.userData.defaultRole was null) but the
+        // role already has items in currentRoleObject.roleComponent.
+        const permissionComponent = this.roleManagementService.getPermissionRoleComponent();
+        const currentRoleComponent = this.roleManagementService.getCurrentRoleObject()?.roleComponent;
+        const hasMenuPermissions =
+            (Array.isArray(permissionComponent) && permissionComponent.length > 0) ||
+            (Array.isArray(currentRoleComponent) && currentRoleComponent.length > 0);
+        if (!activeRoleId || !hasMenuPermissions) {
+            return;
+        }
+
+        // Use role-scoped-only fetch to prevent getting a different role's menu via plain-key fallback.
+        let cachedMenu = await this.translationService.getMenuRoleScoped(activeLanguageCode, activeRoleId);
         if (Array.isArray(cachedMenu) && cachedMenu.length > 0) {
             this.applyLanguageMenu(cachedMenu);
             return;
@@ -1427,6 +1511,7 @@ export class AppTopbar implements OnInit, OnDestroy {
                 return;
             }
 
+            // API returned no menu — try the full (plain-key-fallback) cache as graceful degradation
             cachedMenu = await this.translationService.getLanguageMenu(activeLanguageCode, activeRoleId);
             if (Array.isArray(cachedMenu) && cachedMenu.length > 0) {
                 this.applyLanguageMenu(cachedMenu);
@@ -1440,6 +1525,21 @@ export class AppTopbar implements OnInit, OnDestroy {
             }
         } catch (err) {
             console.error('Language hydrate on load failed:', err);
+            // API threw — fall back to any IDB cache (plain-key or role-scoped) so the
+            // sidebar is never left blank when valid data exists in IndexedDB.
+            try {
+                const idbFallback = await this.translationService.getLanguageMenu(activeLanguageCode, activeRoleId);
+                if (Array.isArray(idbFallback) && idbFallback.length > 0) {
+                    this.applyLanguageMenu(idbFallback);
+                } else {
+                    const baseMenu = this.getFallbackLoginMenuForCurrentRole();
+                    if (Array.isArray(baseMenu) && baseMenu.length > 0) {
+                        this.applyLanguageMenu(baseMenu);
+                    }
+                }
+            } catch {
+                // Non-critical — best-effort fallback only.
+            }
         }
     }
 
@@ -1486,17 +1586,12 @@ export class AppTopbar implements OnInit, OnDestroy {
     }
 
     private getFallbackLoginMenuForCurrentRole(): any[] | null {
-        const currentRoleObject = this.roleManagementService.getCurrentRoleObject();
-        if (Array.isArray(currentRoleObject?.roleComponent) && currentRoleObject.roleComponent.length > 0) {
-            return currentRoleObject.roleComponent;
+        // Use pure permissions as the fallback so language switch always merges
+        // against the API-sourced access definition, not a potentially stale display.
+        const permissionMenu = this.roleManagementService.getPermissionRoleComponent();
+        if (Array.isArray(permissionMenu) && permissionMenu.length > 0) {
+            return permissionMenu;
         }
-
-        const loginInfo = this.auth.getLoginInfo();
-        const defaultRoleMenu = loginInfo?.userData?.defaultRole?.roleComponent;
-        if (Array.isArray(defaultRoleMenu) && defaultRoleMenu.length > 0) {
-            return defaultRoleMenu;
-        }
-
         return null;
     }
 
@@ -1509,7 +1604,8 @@ export class AppTopbar implements OnInit, OnDestroy {
         this.crossTabLangSub = this.translationService.crossTabLanguageChanged$.subscribe(async (languageCode) => {
             try {
                 const activeRoleId = this.getActiveRoleId();
-                const cachedMenu = await this.translationService.getLanguageMenu(languageCode, activeRoleId);
+                // Use role-scoped-only fetch to prevent applying another role's menu.
+                const cachedMenu = await this.translationService.getMenuRoleScoped(languageCode, activeRoleId);
                 if (Array.isArray(cachedMenu) && cachedMenu.length > 0) {
                     this.applyLanguageMenu(cachedMenu);
                 }
@@ -1521,26 +1617,13 @@ export class AppTopbar implements OnInit, OnDestroy {
     }
 
     private applyLanguageMenu(menu: any[]): void {
-        const loginInfo = this.auth.getLoginInfo();
-        if (!loginInfo?.userData?.defaultRole) {
-            return;
-        }
-
-        const currentRoleObject = this.roleManagementService.getCurrentRoleObject() || loginInfo.userData.defaultRole;
-        const updatedRoleObject = {
-            ...currentRoleObject,
-            roleComponent: menu
-        };
-
-        loginInfo.userData.defaultRole = updatedRoleObject;
-
-        const activeRoleName =
-            this.currentRole ||
-            updatedRoleObject?.roleName ||
-            loginInfo.userData.defaultRoleName ||
-            '';
-
-        this.roleManagementService.switchRole(activeRoleName, updatedRoleObject);
+        // Pass fromApi=true: the language-switch API already embeds correct role permissions,
+        // so use the menu directly without merging against _permissionRoleComponent
+        // (which would fail for non-English languages where componentName keys differ).
+        this.roleManagementService.applyTranslatedMenu(
+            menu as import('@/shared/services/role-management.service').Component[],
+            true
+        );
     }
 
     financialYear() {

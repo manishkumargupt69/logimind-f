@@ -127,25 +127,25 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
   // ── Generic sortable+filterable table column definitions ────────────────
   /** Column definitions for the Transport Rate Chart table (inline-row edit mode). */
   readonly transportColumns: SortableFilterColumn[] = [
-    { key: 'serviceId',           header: this.t('label.service',             'Service'),             minWidth: '11rem' },
-    { key: 'subServiceId',        header: this.t('label.subService',          'Sub Service'),         minWidth: '11rem' },
-    { key: 'materialTypeId',      header: this.t('label.materialType',        'Material Type'),       minWidth: '11rem' },
-    { key: 'vehicleTypeId',       header: this.t('label.vehicleType',         'Vehicle Type'),        minWidth: '11rem' },
-    { key: 'geoType',             header: this.t('label.geoType',             'Geo Type'),            minWidth: '9rem'  },
-    { key: 'fromGeoName',         header: this.t('label.fromGeoName',         'From Geo Name'),       minWidth: '11rem' },
-    { key: 'toGeoName',           header: this.t('label.toGeoName',           'To Geo Name'),         minWidth: '11rem' },
-    { key: 'km',                  header: this.t('label.kms',                 'KMs'),                 minWidth: '7rem',  align: 'right', wrap: false },
-    { key: 'transitUom',          header: this.t('label.transitUom',          'Transit UOM'),         minWidth: '9rem'  },
-    { key: 'transitTime',         header: this.t('label.transitTime',         'Transit Time'),        minWidth: '7rem',  align: 'right', wrap: false },
-    { key: 'startDate',           header: this.t('label.startDate',           'Start Date'),          minWidth: '9rem',  wrap: false },
-    { key: 'endDate',             header: this.t('label.endDate',             'End Date'),            minWidth: '9rem',  wrap: false },
-    { key: 'freightRate',         header: this.t('label.rate',                'Rate'),                minWidth: '7rem',  align: 'right', wrap: false },
-    { key: 'rateBasisCode',       header: this.t('label.rateBasis',           'Rate Basis'),          minWidth: '9rem'  },
-    { key: 'rateBasisUom',        header: this.t('label.rateBasisUom',        'Rate Basis UOM'),      minWidth: '9rem'  },
-    { key: 'baseValue',           header: this.t('label.baseValue',           'Base Value'),          minWidth: '7rem',  align: 'right', wrap: false },
-    { key: 'incrementRate',       header: this.t('label.incrementRate',       'Increment Rate'),      minWidth: '8rem',  align: 'right', wrap: false },
-    { key: 'includingChargeType', header: this.t('label.includingChargeType', 'Services Included'),   minWidth: '13rem' },
-    { key: 'reverse',             header: this.t('label.reverse',             'Reverse'),             minWidth: '7rem' },
+    { key: 'serviceId', header: this.t('label.service', 'Service'), minWidth: '11rem' },
+    { key: 'subServiceId', header: this.t('label.subService', 'Sub Service'), minWidth: '11rem' },
+    { key: 'materialTypeId', header: this.t('label.materialType', 'Material Type'), minWidth: '11rem' },
+    { key: 'vehicleTypeId', header: this.t('label.vehicleType', 'Vehicle Type'), minWidth: '11rem' },
+    { key: 'geoType', header: this.t('label.geoType', 'Geo Type'), minWidth: '9rem' },
+    { key: 'fromGeoName', header: this.t('label.fromGeoName', 'From Geo Name'), minWidth: '11rem' },
+    { key: 'toGeoName', header: this.t('label.toGeoName', 'To Geo Name'), minWidth: '11rem' },
+    { key: 'km', header: this.t('label.kms', 'KMs'), minWidth: '7rem', align: 'right', wrap: false },
+    { key: 'transitUom', header: this.t('label.transitUom', 'Transit UOM'), minWidth: '9rem' },
+    { key: 'transitTime', header: this.t('label.transitTime', 'Transit Time'), minWidth: '7rem', align: 'right', wrap: false },
+    { key: 'startDate', header: this.t('label.startDate', 'Start Date'), minWidth: '9rem', wrap: false },
+    { key: 'endDate', header: this.t('label.endDate', 'End Date'), minWidth: '9rem', wrap: false },
+    { key: 'freightRate', header: this.t('label.rate', 'Rate'), minWidth: '7rem', align: 'right', wrap: false },
+    { key: 'rateBasisCode', header: this.t('label.rateBasis', 'Rate Basis'), minWidth: '9rem' },
+    { key: 'rateBasisUom', header: this.t('label.rateBasisUom', 'Rate Basis UOM'), minWidth: '9rem' },
+    { key: 'baseValue', header: this.t('label.baseValue', 'Base Value'), minWidth: '7rem', align: 'right', wrap: false },
+    { key: 'incrementRate', header: this.t('label.incrementRate', 'Increment Rate'), minWidth: '8rem', align: 'right', wrap: false },
+    { key: 'includingChargeType', header: this.t('label.includingChargeType', 'Services Included'), minWidth: '13rem' },
+    { key: 'reverse', header: this.t('label.reverse', 'Reverse'), minWidth: '7rem' },
   ];
 
   /** Column definitions for the Non-Transport Rate Chart table. */
@@ -163,27 +163,27 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
     { key: 'baseValue', header: this.t('label.baseValue', 'Base Value'), minWidth: '7rem', align: 'right', wrap: false },
     { key: 'incrementRate', header: this.t('label.incrementRate', 'Increment Rate'), minWidth: '8rem', align: 'right', wrap: false },
     { key: 'includingChargeType', header: this.t('label.includingChargeType', 'Including Charge Type'), minWidth: '12rem' },
-    { key: 'reverse',             header: this.t('label.reverse',             'Reverse'),             minWidth: '7rem' },
+    { key: 'reverse', header: this.t('label.reverse', 'Reverse'), minWidth: '7rem' },
   ];
 
   /** Column definitions for the Diesel table (inline-row edit mode). */
   readonly dieselColumns: SortableFilterColumn[] = [
-    { key: 'baseValue',               header: this.t('label.baseValue', 'Base Value'), minWidth: '10rem' },
-    { key: 'baseDate',                header: this.t('label.baseDate', 'Base Date'), minWidth: '11rem' },
+    { key: 'baseValue', header: this.t('label.baseValue', 'Base Value'), minWidth: '10rem' },
+    { key: 'baseDate', header: this.t('label.baseDate', 'Base Date'), minWidth: '11rem' },
     { key: 'fuelPercentageOfFreight', header: this.t('label.fuelPercentageOfFreight', 'Fuel Percentage Of Freight'), minWidth: '14rem' },
-    { key: 'fuelChangePercentage',    header: this.t('label.fuelChangePercentage', 'Fuel Change Percentage'), minWidth: '13rem' },
-    { key: 'fuelCity',                header: this.t('label.fuelCity', 'Fuel City'), minWidth: '12rem' }
+    { key: 'fuelChangePercentage', header: this.t('label.fuelChangePercentage', 'Fuel Change Percentage'), minWidth: '13rem' },
+    { key: 'fuelCity', header: this.t('label.fuelCity', 'Fuel City'), minWidth: '12rem' }
   ];
 
   /** Column definitions for the Exception table (inline-row edit mode). */
   readonly exceptionColumns: SortableFilterColumn[] = [
-    { key: 'zoneTypeId',   header: this.t('label.zoneType', 'Zone Type'), minWidth: '12rem' },
-    { key: 'geoType',      header: this.t('label.geoType', 'Geo Type'), minWidth: '12rem' },
-    { key: 'areaName',     header: this.t('label.areaName', 'Area Name'), minWidth: '14rem' },
+    { key: 'zoneTypeId', header: this.t('label.zoneType', 'Zone Type'), minWidth: '12rem' },
+    { key: 'geoType', header: this.t('label.geoType', 'Geo Type'), minWidth: '12rem' },
+    { key: 'areaName', header: this.t('label.areaName', 'Area Name'), minWidth: '14rem' },
     { key: 'additionDays', header: this.t('label.additionalDays', 'Additional Days'), minWidth: '10rem' },
-    { key: 'chargeType',   header: this.t('label.chargeType', 'Charge Type'), minWidth: '12rem' },
-    { key: 'chargeRate',   header: this.t('label.chargeRate', 'Charge Rate'), minWidth: '10rem' },
-    { key: 'chargeBasis',  header: this.t('label.chargeBasis', 'Charge Basis'), minWidth: '12rem' }
+    { key: 'chargeType', header: this.t('label.chargeType', 'Charge Type'), minWidth: '12rem' },
+    { key: 'chargeRate', header: this.t('label.chargeRate', 'Charge Rate'), minWidth: '10rem' },
+    { key: 'chargeBasis', header: this.t('label.chargeBasis', 'Charge Basis'), minWidth: '12rem' }
   ];
 
   // ── Inline row edit — Transport Rate Charts ─────────────────────────────
@@ -205,8 +205,8 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
    *  Avoids shared option arrays clashing when multiple rows are being edited. */
   private _transportRowOpts = new Map<number, {
     subServiceIdOptions: any[];
-    fromGeoNameOptions:  any[];
-    toGeoNameOptions:    any[];
+    fromGeoNameOptions: any[];
+    toGeoNameOptions: any[];
   }>();
 
   /** Stores row-specific area name options for Exceptions to prevent interference across rows. */
@@ -223,7 +223,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
 
   private _ntRowOpts = new Map<number, {
     subServiceIdOptions: any[];
-    geoNameOptions:  any[];
+    geoNameOptions: any[];
   }>();
 
   private _initNtRowOpts(i: number): void {
@@ -266,26 +266,26 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
   }
 
   // ── ViewChild cell templates (wired in ngAfterViewInit) ─────────────────
-  @ViewChild('trcServiceCol')           trcServiceCol!:           TemplateRef<any>;
-  @ViewChild('trcSubServiceCol')        trcSubServiceCol!:        TemplateRef<any>;
-  @ViewChild('trcMaterialTypeCol')      trcMaterialTypeCol!:      TemplateRef<any>;
-  @ViewChild('trcVehicleTypeCol')       trcVehicleTypeCol!:       TemplateRef<any>;
-  @ViewChild('trcGeoTypeCol')           trcGeoTypeCol!:           TemplateRef<any>;
-  @ViewChild('trcFromGeoNameCol')       trcFromGeoNameCol!:       TemplateRef<any>;
-  @ViewChild('trcToGeoNameCol')         trcToGeoNameCol!:         TemplateRef<any>;
-  @ViewChild('trcKmCol')                trcKmCol!:                TemplateRef<any>;
-  @ViewChild('trcTransitUomCol')        trcTransitUomCol!:        TemplateRef<any>;
-  @ViewChild('trcTransitTimeCol')       trcTransitTimeCol!:       TemplateRef<any>;
-  @ViewChild('trcStartDateCol')         trcStartDateCol!:         TemplateRef<any>;
-  @ViewChild('trcEndDateCol')           trcEndDateCol!:           TemplateRef<any>;
-  @ViewChild('trcFreightRateCol')       trcFreightRateCol!:       TemplateRef<any>;
-  @ViewChild('trcRateBasisCol')         trcRateBasisCol!:         TemplateRef<any>;
-  @ViewChild('trcRateBasisUomCol')      trcRateBasisUomCol!:      TemplateRef<any>;
-  @ViewChild('trcBaseValueCol')         trcBaseValueCol!:         TemplateRef<any>;
-  @ViewChild('trcIncrementRateCol')     trcIncrementRateCol!:     TemplateRef<any>;
-  @ViewChild('trcIncludingChargeCol')   trcIncludingChargeCol!:   TemplateRef<any>;
-  @ViewChild('trcBaseUomCol')           trcBaseUomCol!:           TemplateRef<any>;
-  @ViewChild('trcReverseCol')           trcReverseCol!:           TemplateRef<any>;
+  @ViewChild('trcServiceCol') trcServiceCol!: TemplateRef<any>;
+  @ViewChild('trcSubServiceCol') trcSubServiceCol!: TemplateRef<any>;
+  @ViewChild('trcMaterialTypeCol') trcMaterialTypeCol!: TemplateRef<any>;
+  @ViewChild('trcVehicleTypeCol') trcVehicleTypeCol!: TemplateRef<any>;
+  @ViewChild('trcGeoTypeCol') trcGeoTypeCol!: TemplateRef<any>;
+  @ViewChild('trcFromGeoNameCol') trcFromGeoNameCol!: TemplateRef<any>;
+  @ViewChild('trcToGeoNameCol') trcToGeoNameCol!: TemplateRef<any>;
+  @ViewChild('trcKmCol') trcKmCol!: TemplateRef<any>;
+  @ViewChild('trcTransitUomCol') trcTransitUomCol!: TemplateRef<any>;
+  @ViewChild('trcTransitTimeCol') trcTransitTimeCol!: TemplateRef<any>;
+  @ViewChild('trcStartDateCol') trcStartDateCol!: TemplateRef<any>;
+  @ViewChild('trcEndDateCol') trcEndDateCol!: TemplateRef<any>;
+  @ViewChild('trcFreightRateCol') trcFreightRateCol!: TemplateRef<any>;
+  @ViewChild('trcRateBasisCol') trcRateBasisCol!: TemplateRef<any>;
+  @ViewChild('trcRateBasisUomCol') trcRateBasisUomCol!: TemplateRef<any>;
+  @ViewChild('trcBaseValueCol') trcBaseValueCol!: TemplateRef<any>;
+  @ViewChild('trcIncrementRateCol') trcIncrementRateCol!: TemplateRef<any>;
+  @ViewChild('trcIncludingChargeCol') trcIncludingChargeCol!: TemplateRef<any>;
+  @ViewChild('trcBaseUomCol') trcBaseUomCol!: TemplateRef<any>;
+  @ViewChild('trcReverseCol') trcReverseCol!: TemplateRef<any>;
 
   @ViewChild('ntServiceCol') ntServiceCol!: TemplateRef<any>;
   @ViewChild('ntSubServiceCol') ntSubServiceCol!: TemplateRef<any>;
@@ -302,12 +302,12 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
   @ViewChild('ntIncludingChargeCol') ntIncludingChargeCol!: TemplateRef<any>;
   @ViewChild('ntReverseCol') ntReverseCol!: TemplateRef<any>;
 
-  @ViewChild('dieselBaseValueCell')       dieselBaseValueCell!:       TemplateRef<any>;
-  @ViewChild('dieselBaseDateCell')        dieselBaseDateCell!:        TemplateRef<any>;
-  @ViewChild('dieselFuelPercentCell')     dieselFuelPercentCell!:     TemplateRef<any>;
-  @ViewChild('dieselFuelChangeCell')      dieselFuelChangeCell!:      TemplateRef<any>;
-  @ViewChild('dieselFuelCityCell')        dieselFuelCityCell!:        TemplateRef<any>;
-  @ViewChild('dieselActionCell')          dieselActionCell!:          TemplateRef<any>;
+  @ViewChild('dieselBaseValueCell') dieselBaseValueCell!: TemplateRef<any>;
+  @ViewChild('dieselBaseDateCell') dieselBaseDateCell!: TemplateRef<any>;
+  @ViewChild('dieselFuelPercentCell') dieselFuelPercentCell!: TemplateRef<any>;
+  @ViewChild('dieselFuelChangeCell') dieselFuelChangeCell!: TemplateRef<any>;
+  @ViewChild('dieselFuelCityCell') dieselFuelCityCell!: TemplateRef<any>;
+  @ViewChild('dieselActionCell') dieselActionCell!: TemplateRef<any>;
 
   // Exception templates
   @ViewChild('excZoneTypeCell') excZoneTypeCell!: TemplateRef<any>;
@@ -326,26 +326,26 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
 
   ngAfterViewInit(): void {
     this.transportCellTemplates = {
-      serviceId:           this.trcServiceCol,
-      subServiceId:        this.trcSubServiceCol,
-      materialTypeId:      this.trcMaterialTypeCol,
-      vehicleTypeId:       this.trcVehicleTypeCol,
-      geoType:             this.trcGeoTypeCol,
-      fromGeoName:         this.trcFromGeoNameCol,
-      toGeoName:           this.trcToGeoNameCol,
-      km:                  this.trcKmCol,
-      transitUom:          this.trcTransitUomCol,
-      transitTime:         this.trcTransitTimeCol,
-      startDate:           this.trcStartDateCol,
-      endDate:             this.trcEndDateCol,
-      freightRate:         this.trcFreightRateCol,
-      rateBasisCode:       this.trcRateBasisCol,
-      rateBasisUom:        this.trcRateBasisUomCol,
-      baseValue:           this.trcBaseValueCol,
-      incrementRate:       this.trcIncrementRateCol,
-      baseUom:             this.trcBaseUomCol,
+      serviceId: this.trcServiceCol,
+      subServiceId: this.trcSubServiceCol,
+      materialTypeId: this.trcMaterialTypeCol,
+      vehicleTypeId: this.trcVehicleTypeCol,
+      geoType: this.trcGeoTypeCol,
+      fromGeoName: this.trcFromGeoNameCol,
+      toGeoName: this.trcToGeoNameCol,
+      km: this.trcKmCol,
+      transitUom: this.trcTransitUomCol,
+      transitTime: this.trcTransitTimeCol,
+      startDate: this.trcStartDateCol,
+      endDate: this.trcEndDateCol,
+      freightRate: this.trcFreightRateCol,
+      rateBasisCode: this.trcRateBasisCol,
+      rateBasisUom: this.trcRateBasisUomCol,
+      baseValue: this.trcBaseValueCol,
+      incrementRate: this.trcIncrementRateCol,
+      baseUom: this.trcBaseUomCol,
       includingChargeType: this.trcIncludingChargeCol,
-      reverse:             this.trcReverseCol,
+      reverse: this.trcReverseCol,
     };
     this.ntCellTemplates = {
       serviceId: this.ntServiceCol,
@@ -364,20 +364,20 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
       reverse: this.ntReverseCol
     };
     this.dieselCellTemplates = {
-      baseValue:               this.dieselBaseValueCell,
-      baseDate:                this.dieselBaseDateCell,
+      baseValue: this.dieselBaseValueCell,
+      baseDate: this.dieselBaseDateCell,
       fuelPercentageOfFreight: this.dieselFuelPercentCell,
-      fuelChangePercentage:    this.dieselFuelChangeCell,
-      fuelCity:                this.dieselFuelCityCell
+      fuelChangePercentage: this.dieselFuelChangeCell,
+      fuelCity: this.dieselFuelCityCell
     };
     this.exceptionCellTemplates = {
-      zoneTypeId:   this.excZoneTypeCell,
-      geoType:      this.excGeoTypeCell,
-      areaName:     this.excAreaNameCell,
+      zoneTypeId: this.excZoneTypeCell,
+      geoType: this.excGeoTypeCell,
+      areaName: this.excAreaNameCell,
       additionDays: this.excAdditionalDaysCell,
-      chargeType:   this.excChargeTypeCell,
-      chargeRate:   this.excChargeRateCell,
-      chargeBasis:  this.excChargeBasisCell
+      chargeType: this.excChargeTypeCell,
+      chargeRate: this.excChargeRateCell,
+      chargeBasis: this.excChargeBasisCell
     };
     this.cdr.markForCheck();
   }
@@ -1231,7 +1231,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
           chargeType: et.chargeType || null,
           chargeBasis: et.chargeBasis || null
         }));
-        
+
         // Seed row-specific area name options
         this._initExceptionRowOpts(index);
         const rowAreaOptions = this.areaNameOptions.filter(o => areaNameIds.includes(o.value));
@@ -1356,7 +1356,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
       contractStartDate: ['', Validators.required],
       contractEndDate: ['', Validators.required],
       renewalDate: [null, Validators.required],
-      renewalIncrement: [null],
+      renewalIncrement: [0, [Validators.pattern(/^\d*\.?\d+$/)]],
       flatSlab: [false],
       progressiveSlab: [false],
       loadingCutOffTime: [''],
@@ -1711,7 +1711,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
       this.utilityService.showWarn(this.t('validation.saveOpenRowsFirst', 'Please save or cancel all open table rows before submitting.'));
       return;
     }
-    this.addContract(submitFlag); 
+    this.addContract(submitFlag);
   }
 
   cleanPayload(payload: any): any {
@@ -1986,12 +1986,12 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
           if (type.startsWith('areaName_')) {
             const idx = parseInt(type.split('_')[1], 10);
             if (!isNaN(idx)) {
-               this._initExceptionRowOpts(idx);
-               this._exceptionRowOpts.get(idx)!.areaNameOptions = options;
-               this.cdr.markForCheck();
+              this._initExceptionRowOpts(idx);
+              this._exceptionRowOpts.get(idx)!.areaNameOptions = options;
+              this.cdr.markForCheck();
             }
           } else {
-             this.areaNameOptions = options;
+            this.areaNameOptions = options;
           }
           this.exceptionAreaNameLabelOptions = this.mergeDropdownOptions(this.exceptionAreaNameLabelOptions, options);
         }
@@ -2354,27 +2354,27 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
   /** Create a new blank row at the bottom and immediately enter edit mode. */
   addRateChartRow(): void {
     const contractStart = this.contractForm.get('contractStartDate')?.value;
-    const contractEnd   = this.contractForm.get('contractEndDate')?.value;
+    const contractEnd = this.contractForm.get('contractEndDate')?.value;
     this.rateCharts.push(this.fb.group({
-      materialTypeId:      [null],
-      vehicleTypeId:       [null],
-      geoType:             [null, Validators.required],
-      fromGeoName:         [null, Validators.required],
-      toGeoName:           [null, Validators.required],
-      km:                  [null, [Validators.required, Validators.pattern(/^\d*\.?\d+$/)]],
-      transitTime:         [null, [Validators.required, Validators.pattern(/^\d+$/)]],
-      transitUom:          [null, Validators.required],
-      startDate:           [contractStart || null, Validators.required],
-      endDate:             [contractEnd   || null, Validators.required],
-      freightRate:         [null, [Validators.required, Validators.pattern(/^\d*\.?\d+$/)]],
-      rateBasisCode:       [null, Validators.required],
-      rateBasisUom:        [null],
-      chargeTypeId:        [null],
-      serviceId:           [null, Validators.required],
-      subServiceId:        [null, Validators.required],
-      baseValue:           [null, [Validators.pattern(/^\d*\.?\d+$/)]],
-      incrementRate:       [null, [Validators.pattern(/^\d*\.?\d+$/)]],
-      baseUom:             [null],
+      materialTypeId: [null],
+      vehicleTypeId: [null],
+      geoType: [null, Validators.required],
+      fromGeoName: [null, Validators.required],
+      toGeoName: [null, Validators.required],
+      km: [null, [Validators.required, Validators.pattern(/^\d*\.?\d+$/)]],
+      transitTime: [null, [Validators.required, Validators.pattern(/^\d+$/)]],
+      transitUom: [null, Validators.required],
+      startDate: [contractStart || null, Validators.required],
+      endDate: [contractEnd || null, Validators.required],
+      freightRate: [null, [Validators.required, Validators.pattern(/^\d*\.?\d+$/)]],
+      rateBasisCode: [null, Validators.required],
+      rateBasisUom: [null],
+      chargeTypeId: [null],
+      serviceId: [null, Validators.required],
+      subServiceId: [null, Validators.required],
+      baseValue: [null, [Validators.pattern(/^\d*\.?\d+$/)]],
+      incrementRate: [null, [Validators.pattern(/^\d*\.?\d+$/)]],
+      baseUom: [null],
       includingChargeType: [[], Validators.required],
     }, { validators: this.dateRangeValidator('startDate', 'endDate') }));
     this._updateRateChartsSignal();
@@ -2406,11 +2406,11 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
 
     // Seed geo-name options so the dropdowns show current values immediately.
     slot.fromGeoNameOptions = this.ensureStringOption(slot.fromGeoNameOptions, rc.fromGeoName);
-    slot.toGeoNameOptions   = this.ensureStringOption(slot.toGeoNameOptions,   rc.toGeoName);
+    slot.toGeoNameOptions = this.ensureStringOption(slot.toGeoNameOptions, rc.toGeoName);
 
     const fromName = rc.fromGeoName?.toString().trim();
-    const toName   = rc.toGeoName?.toString().trim();
-    const geoType  = rc.geoType;
+    const toName = rc.toGeoName?.toString().trim();
+    const geoType = rc.geoType;
     if (geoType && (fromName || toName)) {
       const config = this.geoTypeEndpoints[geoType];
       if (config) {
@@ -2418,7 +2418,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
           this.loadGeoNameOptionsByName(geoType, fromName)?.subscribe((res: any) => {
             const opts = this.mapGeoNameOptions(res?.data?.data || [], config);
             slot.fromGeoNameOptions = this.ensureStringOption(opts, fromName);
-            slot.toGeoNameOptions   = [...slot.fromGeoNameOptions];
+            slot.toGeoNameOptions = [...slot.fromGeoNameOptions];
             this.cdr.markForCheck();
           });
         } else {
@@ -2508,10 +2508,10 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
           slot.subServiceIdOptions = (res?.data?.data || []).map((item: any) => ({ label: item.name, value: item.id }));
           // Also pre-fill contract dates if start/end are empty (mirrors onChangeService behaviour).
           const start = this.contractForm.get('contractStartDate')?.value;
-          const end   = this.contractForm.get('contractEndDate')?.value;
-          const row   = this.rateCharts.at(index);
+          const end = this.contractForm.get('contractEndDate')?.value;
+          const row = this.rateCharts.at(index);
           if (start && !row.get('startDate')?.value) row.get('startDate')?.setValue(start);
-          if (end   && !row.get('endDate')?.value)   row.get('endDate')?.setValue(end);
+          if (end && !row.get('endDate')?.value) row.get('endDate')?.setValue(end);
           this.cdr.markForCheck();
         });
     } else {
@@ -2541,7 +2541,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
     this._initRowOpts(index);
     const slot = this._transportRowOpts.get(index)!;
     slot.fromGeoNameOptions = [];
-    slot.toGeoNameOptions   = [];
+    slot.toGeoNameOptions = [];
     this.rateCharts.at(index).patchValue({ fromGeoName: null, toGeoName: null });
     if (selectedGeoType && this.geoTypeEndpoints[selectedGeoType]) {
       const config = this.geoTypeEndpoints[selectedGeoType];
@@ -2549,7 +2549,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
         .subscribe((res: any) => {
           const opts = this.mapGeoNameOptions(res?.data?.data || [], config);
           slot.fromGeoNameOptions = opts;
-          slot.toGeoNameOptions   = [...opts];
+          slot.toGeoNameOptions = [...opts];
           this.cdr.markForCheck();
         });
     } else {
@@ -2710,10 +2710,10 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
         .subscribe((res: any) => {
           slot.subServiceIdOptions = (res?.data?.data || []).map((item: any) => ({ label: item.name, value: item.id }));
           const start = this.contractForm.get('contractStartDate')?.value;
-          const end   = this.contractForm.get('contractEndDate')?.value;
-          const row   = this.ntRateCharts.at(index);
+          const end = this.contractForm.get('contractEndDate')?.value;
+          const row = this.ntRateCharts.at(index);
           if (start && !row.get('startDate')?.value) row.get('startDate')?.setValue(start);
-          if (end   && !row.get('endDate')?.value)   row.get('endDate')?.setValue(end);
+          if (end && !row.get('endDate')?.value) row.get('endDate')?.setValue(end);
           this.cdr.markForCheck();
         });
     } else {
@@ -2934,7 +2934,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
     this._initExceptionRowOpts(index);
     const payload = this.buildExceptionAreaNamePayload(et.zoneTypeId, et.geoType);
     if (payload) this.loadDeliveryZoneOdaOptions(payload, `areaName_${index}`);
-    
+
     this.exceptionEditingSet = new Set([...this.exceptionEditingSet, index]);
     this.cdr.markForCheck();
   }
@@ -2952,8 +2952,8 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
     const currentZoneTypeId = group.get('zoneTypeId')?.value;
     const isDuplicate = this.exception.controls.some((c, i) => i !== index && c.value.zoneTypeId === currentZoneTypeId);
     if (isDuplicate) {
-       this.utilityService.showWarn(`Zone Type already exists. Each Zone Type must be unique.`);
-       return;
+      this.utilityService.showWarn(`Zone Type already exists. Each Zone Type must be unique.`);
+      return;
     }
 
     this.exceptionEditingSet = new Set([...this.exceptionEditingSet].filter(i => i !== index));
@@ -2987,7 +2987,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
       else if (i > deletedIndex) updated.add(i - 1);
     });
     this.exceptionEditingSet = updated;
-    
+
     // Also shift row options map to keep them aligned
     const newRowOpts = new Map<number, { areaNameOptions: any[] }>();
     this._exceptionRowOpts.forEach((val, i) => {

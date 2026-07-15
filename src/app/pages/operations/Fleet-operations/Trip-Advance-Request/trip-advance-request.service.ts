@@ -26,6 +26,9 @@ export class TripAdvanceRequestService {
       filters: {
         vehicleNumber: { equals: vehicleNumber },
         tripNumber: { equals: tripNumber }
+      },
+      include: {
+        budgetMatrix: true
       }
     };
     return this.apiClient.post(BUDGET_ASSIGNMENT_ENDPOINTS.SEARCH, payload);
