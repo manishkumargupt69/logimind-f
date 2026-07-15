@@ -392,12 +392,13 @@ export class HtmlTooltipComponent {
 
   .master-list-toolbar {
     margin-top: 0;
+    padding-bottom: 0.3rem;
     padding-top: 0;
   }
 
   .master-list-footer {
     margin-top: 0;
-    padding-top: 0;
+    padding-top: 0.3rem;
     padding-bottom: 0;
     min-height: 0;
     line-height: 1;
