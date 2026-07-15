@@ -149,19 +149,19 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
 
   /** Column definitions for the Non-Transport Rate Chart table. */
   readonly ntColumns: SortableFilterColumn[] = [
-    { key: 'serviceId', header: this.t('label.service', 'Service'), getValue: (row) => this.getServiceLabel(row.serviceId) },
-    { key: 'subServiceId', header: this.t('label.subService', 'Sub Service'), getValue: (row) => this.getSubServiceLabel(row.subServiceId) },
-    { key: 'materialTypeId', header: this.t('label.materialType', 'Material Type'), getValue: (row) => this.getMaterialTypeLabel(row.materialTypeId) },
-    { key: 'geoType', header: this.t('label.geoType', 'Geo Type'), getValue: (row) => this.getGeoTypeLabel(row.geoType) },
-    { key: 'GeoName', header: this.t('label.geoName', 'Geo Name'), getValue: (row) => this.getGeoNameLabel(row.GeoName), minWidth: '10rem' },
-    { key: 'startDate', header: this.t('label.startDate', 'Start Date'), getValue: (row) => this.formatDisplayDate(row.startDate), wrap: false },
-    { key: 'endDate', header: this.t('label.endDate', 'End Date'), getValue: (row) => this.formatDisplayDate(row.endDate), wrap: false },
-    { key: 'rateBasisCode', header: this.t('label.rateBasis', 'Rate Basis'), getValue: (row) => this.getOptionLabel(row.rateBasisCode, this.rateBasisCodeOptions) },
-    { key: 'rateBasisUom', header: this.t('label.rateBasisUom', 'Rate Basis UOM'), getValue: (row) => this.getOptionLabel(row.rateBasisUom, this.rateBasisUomOptions) },
-    { key: 'freightRate', header: this.t('label.rate', 'Rate'), align: 'right', wrap: false },
-    { key: 'baseValue', header: this.t('label.baseValue', 'Base Value'), align: 'right', wrap: false },
-    { key: 'incrementRate', header: this.t('label.incrementRate', 'Increment Rate'), align: 'right', wrap: false },
-    { key: 'includingChargeType', header: this.t('label.includingChargeType', 'Including Charge Type'), getValue: (row) => this.getIncludingChargeTypeLabel(row.includingChargeType), minWidth: '12rem' },
+    { key: 'serviceId', header: this.t('label.service', 'Service'), minWidth: '11rem' },
+    { key: 'subServiceId', header: this.t('label.subService', 'Sub Service'), minWidth: '11rem' },
+    { key: 'materialTypeId', header: this.t('label.materialType', 'Material Type'), minWidth: '11rem' },
+    { key: 'geoType', header: this.t('label.geoType', 'Geo Type'), minWidth: '9rem' },
+    { key: 'GeoName', header: this.t('label.geoName', 'Geo Name'), minWidth: '11rem' },
+    { key: 'startDate', header: this.t('label.startDate', 'Start Date'), minWidth: '9rem', wrap: false },
+    { key: 'endDate', header: this.t('label.endDate', 'End Date'), minWidth: '9rem', wrap: false },
+    { key: 'rateBasisCode', header: this.t('label.rateBasis', 'Rate Basis'), minWidth: '9rem' },
+    { key: 'rateBasisUom', header: this.t('label.rateBasisUom', 'Rate Basis UOM'), minWidth: '9rem' },
+    { key: 'freightRate', header: this.t('label.rate', 'Rate'), minWidth: '7rem', align: 'right', wrap: false },
+    { key: 'baseValue', header: this.t('label.baseValue', 'Base Value'), minWidth: '7rem', align: 'right', wrap: false },
+    { key: 'incrementRate', header: this.t('label.incrementRate', 'Increment Rate'), minWidth: '8rem', align: 'right', wrap: false },
+    { key: 'includingChargeType', header: this.t('label.includingChargeType', 'Including Charge Type'), minWidth: '12rem' },
   ];
 
   /** Column definitions for the Diesel table (inline-row edit mode). */
@@ -173,13 +173,31 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
     { key: 'fuelCity',                header: this.t('label.fuelCity', 'Fuel City'), minWidth: '12rem' }
   ];
 
+  /** Column definitions for the Exception table (inline-row edit mode). */
+  readonly exceptionColumns: SortableFilterColumn[] = [
+    { key: 'zoneTypeId',   header: this.t('label.zoneType', 'Zone Type'), minWidth: '12rem' },
+    { key: 'geoType',      header: this.t('label.geoType', 'Geo Type'), minWidth: '12rem' },
+    { key: 'areaName',     header: this.t('label.areaName', 'Area Name'), minWidth: '14rem' },
+    { key: 'additionDays', header: this.t('label.additionalDays', 'Additional Days'), minWidth: '10rem' },
+    { key: 'chargeType',   header: this.t('label.chargeType', 'Charge Type'), minWidth: '12rem' },
+    { key: 'chargeRate',   header: this.t('label.chargeRate', 'Charge Rate'), minWidth: '10rem' },
+    { key: 'chargeBasis',  header: this.t('label.chargeBasis', 'Charge Basis'), minWidth: '12rem' }
+  ];
+
   // ── Inline row edit — Transport Rate Charts ─────────────────────────────
   /** Set of row indices currently in edit mode (multiple allowed). */
   transportEditingSet = new Set<number>();
 
+  // ── Inline row edit — Non-Transport Rate Charts ─────────────────────────────
+  /** Set of row indices currently in edit mode (multiple allowed). */
+  ntEditingSet = new Set<number>();
+
   // ── Inline row edit - Diesel ──────────────
   /** Set of row indices currently in edit mode (multiple allowed). */
   dieselEditingSet = new Set<number>();
+
+  /** Tracks which Exception rows are actively being edited. */
+  exceptionEditingSet = new Set<number>();
 
   /** Per-row dropdown option cache. Keyed by FormArray index.
    *  Avoids shared option arrays clashing when multiple rows are being edited. */
@@ -189,10 +207,38 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
     toGeoNameOptions:    any[];
   }>();
 
+  /** Stores row-specific area name options for Exceptions to prevent interference across rows. */
+  private _exceptionRowOpts = new Map<number, {
+    areaNameOptions: any[];
+  }>();
+
   /** Initialise (or reset) per-row option slot. */
   private _initRowOpts(i: number): void {
     if (!this._transportRowOpts.has(i)) {
       this._transportRowOpts.set(i, { subServiceIdOptions: [], fromGeoNameOptions: [], toGeoNameOptions: [] });
+    }
+  }
+
+  private _ntRowOpts = new Map<number, {
+    subServiceIdOptions: any[];
+    geoNameOptions:  any[];
+  }>();
+
+  private _initNtRowOpts(i: number): void {
+    if (!this._ntRowOpts.has(i)) {
+      this._ntRowOpts.set(i, { subServiceIdOptions: [], geoNameOptions: [] });
+    }
+  }
+
+  /** Initialise (or reset) per-row exception option slot. */
+  private _updateExceptionsSignal() {
+    this.exceptionsData.set([...this.exception.controls]);
+    this.cdr.markForCheck();
+  }
+
+  private _initExceptionRowOpts(index: number) {
+    if (!this._exceptionRowOpts.has(index)) {
+      this._exceptionRowOpts.set(index, { areaNameOptions: [] });
     }
   }
 
@@ -207,6 +253,14 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
   /** Retrieve per-row toGeoName options. */
   getRowToGeoOptions(i: number): any[] {
     return this._transportRowOpts.get(i)?.toGeoNameOptions ?? [];
+  }
+  /** Retrieve per-row NT sub-service options. */
+  getNtRowSubServiceOptions(i: number): any[] {
+    return this._ntRowOpts.get(i)?.subServiceIdOptions ?? this.ntSubServiceIdOptions;
+  }
+  /** Retrieve per-row NT geoName options. */
+  getNtRowGeoNameOptions(i: number): any[] {
+    return this._ntRowOpts.get(i)?.geoNameOptions ?? [];
   }
 
   // ── ViewChild cell templates (wired in ngAfterViewInit) ─────────────────
@@ -230,6 +284,20 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
   @ViewChild('trcIncludingChargeCol')   trcIncludingChargeCol!:   TemplateRef<any>;
   @ViewChild('trcBaseUomCol')           trcBaseUomCol!:           TemplateRef<any>;
 
+  @ViewChild('ntServiceCol') ntServiceCol!: TemplateRef<any>;
+  @ViewChild('ntSubServiceCol') ntSubServiceCol!: TemplateRef<any>;
+  @ViewChild('ntMaterialTypeCol') ntMaterialTypeCol!: TemplateRef<any>;
+  @ViewChild('ntGeoTypeCol') ntGeoTypeCol!: TemplateRef<any>;
+  @ViewChild('ntGeoNameCol') ntGeoNameCol!: TemplateRef<any>;
+  @ViewChild('ntStartDateCol') ntStartDateCol!: TemplateRef<any>;
+  @ViewChild('ntEndDateCol') ntEndDateCol!: TemplateRef<any>;
+  @ViewChild('ntRateBasisCol') ntRateBasisCol!: TemplateRef<any>;
+  @ViewChild('ntRateBasisUomCol') ntRateBasisUomCol!: TemplateRef<any>;
+  @ViewChild('ntFreightRateCol') ntFreightRateCol!: TemplateRef<any>;
+  @ViewChild('ntBaseValueCol') ntBaseValueCol!: TemplateRef<any>;
+  @ViewChild('ntIncrementRateCol') ntIncrementRateCol!: TemplateRef<any>;
+  @ViewChild('ntIncludingChargeCol') ntIncludingChargeCol!: TemplateRef<any>;
+
   @ViewChild('dieselBaseValueCell')       dieselBaseValueCell!:       TemplateRef<any>;
   @ViewChild('dieselBaseDateCell')        dieselBaseDateCell!:        TemplateRef<any>;
   @ViewChild('dieselFuelPercentCell')     dieselFuelPercentCell!:     TemplateRef<any>;
@@ -237,9 +305,20 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
   @ViewChild('dieselFuelCityCell')        dieselFuelCityCell!:        TemplateRef<any>;
   @ViewChild('dieselActionCell')          dieselActionCell!:          TemplateRef<any>;
 
+  // Exception templates
+  @ViewChild('excZoneTypeCell') excZoneTypeCell!: TemplateRef<any>;
+  @ViewChild('excGeoTypeCell') excGeoTypeCell!: TemplateRef<any>;
+  @ViewChild('excAreaNameCell') excAreaNameCell!: TemplateRef<any>;
+  @ViewChild('excAdditionalDaysCell') excAdditionalDaysCell!: TemplateRef<any>;
+  @ViewChild('excChargeTypeCell') excChargeTypeCell!: TemplateRef<any>;
+  @ViewChild('excChargeRateCell') excChargeRateCell!: TemplateRef<any>;
+  @ViewChild('excChargeBasisCell') excChargeBasisCell!: TemplateRef<any>;
+
   /** Map wired in ngAfterViewInit — fed into [cellTemplates] on the table. */
   transportCellTemplates: { [key: string]: TemplateRef<any> } = {};
+  ntCellTemplates: { [key: string]: TemplateRef<any> } = {};
   dieselCellTemplates: { [key: string]: TemplateRef<any> } = {};
+  exceptionCellTemplates: { [key: string]: TemplateRef<any> } = {};
 
   ngAfterViewInit(): void {
     this.transportCellTemplates = {
@@ -263,12 +342,36 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
       baseUom:             this.trcBaseUomCol,
       includingChargeType: this.trcIncludingChargeCol,
     };
+    this.ntCellTemplates = {
+      serviceId: this.ntServiceCol,
+      subServiceId: this.ntSubServiceCol,
+      materialTypeId: this.ntMaterialTypeCol,
+      geoType: this.ntGeoTypeCol,
+      GeoName: this.ntGeoNameCol,
+      startDate: this.ntStartDateCol,
+      endDate: this.ntEndDateCol,
+      rateBasisCode: this.ntRateBasisCol,
+      rateBasisUom: this.ntRateBasisUomCol,
+      freightRate: this.ntFreightRateCol,
+      baseValue: this.ntBaseValueCol,
+      incrementRate: this.ntIncrementRateCol,
+      includingChargeType: this.ntIncludingChargeCol
+    };
     this.dieselCellTemplates = {
       baseValue:               this.dieselBaseValueCell,
       baseDate:                this.dieselBaseDateCell,
       fuelPercentageOfFreight: this.dieselFuelPercentCell,
       fuelChangePercentage:    this.dieselFuelChangeCell,
       fuelCity:                this.dieselFuelCityCell
+    };
+    this.exceptionCellTemplates = {
+      zoneTypeId:   this.excZoneTypeCell,
+      geoType:      this.excGeoTypeCell,
+      areaName:     this.excAreaNameCell,
+      additionDays: this.excAdditionalDaysCell,
+      chargeType:   this.excChargeTypeCell,
+      chargeRate:   this.excChargeRateCell,
+      chargeBasis:  this.excChargeBasisCell
     };
     this.cdr.markForCheck();
   }
@@ -285,9 +388,19 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
     return this.diesels.at(index) as FormGroup;
   }
 
+  /** Exception controls - updated explicitly to trigger table CD. */
+  readonly exceptionsData = signal<any[]>([]);
+
+  /** Helper for template type checking in Exception table */
+  getExceptionGroup(index: number): FormGroup {
+    return this.exception.at(index) as FormGroup;
+  }
+
   /** Flat row objects for the non-transport rate chart table. */
-  get ntRateChartsData(): any[] {
-    return (this.ntRateCharts?.controls ?? []).map((c, i) => ({ ...c.value, _idx: i }));
+  readonly ntRateChartsData = signal<any[]>([]);
+
+  private _updateNtRateChartsSignal(): void {
+    this.ntRateChartsData.set([...this.ntRateCharts.controls]);
   }
 
   isSubmitted: boolean = false;
@@ -1090,7 +1203,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
     }
     if (Array.isArray(initialValue.exception)) {
       this.exception.clear();
-      initialValue.exception.forEach((et: any) => {
+      initialValue.exception.forEach((et: any, index: number) => {
         const areaNameIds = this.normalizeExceptionAreaNameIds(et.areaName);
         this.seedExceptionAreaNameOptions(et.areaName);
         this.exception.push(this.fb.group({
@@ -1102,7 +1215,13 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
           chargeType: et.chargeType || null,
           chargeBasis: et.chargeBasis || null
         }));
+        
+        // Seed row-specific area name options
+        this._initExceptionRowOpts(index);
+        const rowAreaOptions = this.areaNameOptions.filter(o => areaNameIds.includes(o.value));
+        this._exceptionRowOpts.get(index)!.areaNameOptions = this.mergeDropdownOptions(this._exceptionRowOpts.get(index)!.areaNameOptions, rowAreaOptions);
       });
+      this._updateExceptionsSignal();
     }
     if (initialValue.attachments && Array.isArray(initialValue.attachments)) {
       this.displayDocumentArray = initialValue.attachments;
@@ -1567,7 +1686,13 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
     return this.http.post<any>(environment.baseUrls.api + config.endpoint, payload);
   }
 
-  onSubmit(submitFlag: boolean = false) { this.addContract(submitFlag); }
+  onSubmit(submitFlag: boolean = false) {
+    if (this.ntEditingSet.size > 0 || this.transportEditingSet.size > 0 || this.exceptionEditingSet.size > 0) {
+      this.utilityService.showWarn(this.t('validation.saveOpenRowsFirst', 'Please save or cancel all open table rows before submitting.'));
+      return;
+    }
+    this.addContract(submitFlag); 
+  }
 
   cleanPayload(payload: any): any {
     return Object.fromEntries(
@@ -1617,6 +1742,19 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
   }
 
   isFormValid(): boolean {
+    if (!this.contractForm.valid) {
+      Object.keys(this.contractForm.controls).forEach(key => {
+        const control = this.contractForm.get(key);
+        if (control?.invalid) {
+          console.log(`[Form Debug] Invalid control: ${key}`, control.errors);
+          if (control instanceof FormArray) {
+            control.controls.forEach((c, idx) => {
+              if (c.invalid) console.log(`[Form Debug] Invalid array ${key} item ${idx}:`, c.errors);
+            });
+          }
+        }
+      });
+    }
     if (!this.contractForm.valid || !this.contractForm.get('standardContract')?.value && (!this.contractForm.get('customerId')?.value && !this.contractForm.get('vendorId')?.value)) {
       return false;
     }
@@ -1800,7 +1938,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
     this.commonFunctionService.postApi(apiEndpoint, payload).subscribe((response: any) => {
       if (response) {
         let options: DropdownOption[] = (response?.data?.data || []).map((item: any) => (
-          type === 'areaName'
+          type === 'areaName' || type.startsWith('areaName_')
             ? {
               label: item?.nameCode || item?.name || 'Normal',
               value: item?.id || 'Normal',
@@ -1812,7 +1950,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
               id: item?.id
             }
         ));
-        if (response?.data?.data?.length === 0 && !(type === 'areaName')) options = [{ label: 'Normal', value: 'Normal' }];
+        if (response?.data?.data?.length === 0 && !(type === 'areaName' || type.startsWith('areaName_'))) options = [{ label: 'Normal', value: 'Normal' }];
         // if (type === 'fromDeliveryZone') {
         //   this.fromDeliveryZoneOptions = options;
         //   this.rateChartInputForm.patchValue({ fromDeliveryZone: options[0]?.label || 'Normal' });
@@ -1824,8 +1962,17 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
         // } else if (type === 'deliveryZone') {
         //   this.deliveryZoneOptions = options;
         // } else
-        if (type === 'areaName') {
-          this.areaNameOptions = options;
+        if (type === 'areaName' || type.startsWith('areaName_')) {
+          if (type.startsWith('areaName_')) {
+            const idx = parseInt(type.split('_')[1], 10);
+            if (!isNaN(idx)) {
+               this._initExceptionRowOpts(idx);
+               this._exceptionRowOpts.get(idx)!.areaNameOptions = options;
+               this.cdr.markForCheck();
+            }
+          } else {
+             this.areaNameOptions = options;
+          }
           this.exceptionAreaNameLabelOptions = this.mergeDropdownOptions(this.exceptionAreaNameLabelOptions, options);
         }
       }
@@ -2425,81 +2572,180 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
   cancelRateChartEdit() { /* no-op — replaced by cancelRateChartRowEdit() */ }
 
   // --- NT Rate Chart Methods ----------------------------------------
-  addNtRateChart() {
-    if (this.ntRateChartInputForm.valid) {
-      const formValue = this.ntRateChartInputForm.value;
-      this.ntRateCharts.push(this.fb.group({
-        materialTypeId: [formValue.materialTypeId], geoType: [formValue.geoType],
-        GeoName: [formValue.GeoName],
-        // deliveryZone: [formValue.deliveryZone],
-        startDate: [formValue.startDate], endDate: [formValue.endDate],
-        freightRate: [formValue.freightRate], rateBasisCode: [formValue.rateBasisCode],
-        rateBasisUom: [formValue.rateBasisUom],
-        chargeTypeId: [formValue.chargeTypeId], serviceId: [formValue.serviceId],
-        subServiceId: [formValue.subServiceId], baseValue: [formValue.baseValue],
-        incrementRate: [formValue.incrementRate], baseUom: [formValue.baseUom],
-        includingChargeType: [formValue.includingChargeType || []],
-      }, { validators: this.dateRangeValidator('startDate', 'endDate') }));
-      this.ntRateChartInputForm.reset(); this.geoNameOptions = []; this.ntSubServiceIdOptions = [];
+  addNtRateChartRow(): void {
+    this.ntRateCharts.push(this.fb.group({
+      materialTypeId: [null],
+      geoType: [null],
+      GeoName: [null],
+      startDate: [null],
+      endDate: [null],
+      freightRate: [null, [Validators.pattern(/^\d*\.?\d+$/)]],
+      rateBasisCode: [null],
+      rateBasisUom: [null],
+      chargeTypeId: [null],
+      serviceId: [null],
+      subServiceId: [null],
+      baseValue: [null, [Validators.pattern(/^\d*\.?\d+$/)]],
+      incrementRate: [null, [Validators.pattern(/^\d*\.?\d+$/)]],
+      baseUom: [null],
+      includingChargeType: [[], Validators.required]
+    }, { validators: this.dateRangeValidator('startDate', 'endDate') }));
+    this._updateNtRateChartsSignal();
+
+    const newIdx = this.ntRateCharts.length - 1;
+    this._initNtRowOpts(newIdx);
+    this.ntEditingSet = new Set([...this.ntEditingSet, newIdx]);
+    this._updateNtRateChartsSignal();
+    this.cdr.markForCheck();
+  }
+
+  saveNtRateChartRow(index: number): void {
+    const group = this.ntRateCharts.at(index) as FormGroup;
+    group.markAllAsTouched();
+    const v = group.value;
+    const freightRateValid = v.freightRate !== null && v.freightRate !== undefined && v.freightRate !== '';
+    if (group.invalid || !v.serviceId || !v.subServiceId || !v.geoType || !v.GeoName || !v.startDate || !v.endDate || !v.rateBasisCode || !freightRateValid) {
+      this.utilityService.showWarn(this.t('validation.pleaseFillAllRequired', 'Please fill all required fields.'));
+      return;
+    }
+    this.ntEditingSet = new Set([...this.ntEditingSet].filter(i => i !== index));
+    this.cdr.markForCheck();
+  }
+
+  editNtRateChartRow(index: number): void {
+    this._initNtRowOpts(index);
+    const rc = this.ntRateCharts.at(index).value;
+    const slot = this._ntRowOpts.get(index)!;
+
+    const geoName = rc.GeoName?.toString().trim();
+    const geoType = rc.geoType;
+    if (geoType && geoName) {
+      const config = this.geoTypeEndpoints[geoType];
+      if (config) {
+        this.loadGeoNameOptionsByName(geoType, geoName)?.subscribe((res: any) => {
+          const opts = this.mapGeoNameOptions(res?.data?.data || [], config);
+          slot.geoNameOptions = this.ensureStringOption(opts, geoName);
+          this.cdr.markForCheck();
+        });
+      }
+    }
+
+    if (rc.serviceId) {
+      const payload = { select: { id: true, name: true }, sortBy: 'name', sortOrder: 'asc', filters: { serviceMasterId: { equals: rc.serviceId } } };
+      this.http.post<any>(environment.baseUrls.api + SUB_SERVICE_ENDPOINTS.GET_ALL, payload)
+        .subscribe((res: any) => {
+          slot.subServiceIdOptions = (res?.data?.data || []).map((item: any) => ({ label: item.name, value: item.id }));
+          this.cdr.markForCheck();
+        });
+    }
+
+    this.ntEditingSet = new Set([...this.ntEditingSet, index]);
+    this.cdr.markForCheck();
+  }
+
+  cancelNtRateChartRowEdit(index: number): void {
+    const group = this.ntRateCharts.at(index) as FormGroup;
+    const isEmpty = !group.get('serviceId')?.value && !group.get('geoType')?.value && !group.get('freightRate')?.value;
+    if (isEmpty) {
+      this.ntRateCharts.removeAt(index);
+      this._updateNtRateChartsSignal();
+      this._rebuildNtEditingSetAfterDelete(index);
+    } else {
+      this.ntEditingSet = new Set([...this.ntEditingSet].filter(i => i !== index));
+    }
+    this.cdr.markForCheck();
+  }
+
+  deleteNtRateChartRow(index: number): void {
+    this.ntRateCharts.removeAt(index);
+    this._updateNtRateChartsSignal();
+    this._rebuildNtEditingSetAfterDelete(index);
+    this.cdr.markForCheck();
+  }
+
+  private _rebuildNtEditingSetAfterDelete(deletedIndex: number): void {
+    const updated = new Set<number>();
+    this.ntEditingSet.forEach(i => {
+      if (i < deletedIndex) updated.add(i);
+      else if (i > deletedIndex) updated.add(i - 1);
+    });
+    this.ntEditingSet = updated;
+    const newMap = new Map<number, { subServiceIdOptions: any[]; geoNameOptions: any[] }>();
+    this._ntRowOpts.forEach((v, k) => {
+      if (k < deletedIndex) newMap.set(k, v);
+      else if (k > deletedIndex) newMap.set(k - 1, v);
+    });
+    this._ntRowOpts = newMap;
+  }
+
+  onNtRowServiceChange(index: number, event: any): void {
+    const serviceId = event?.value;
+    this._initNtRowOpts(index);
+    const slot = this._ntRowOpts.get(index)!;
+    slot.subServiceIdOptions = [];
+    this.ntRateCharts.at(index).get('subServiceId')?.setValue(null);
+    if (serviceId) {
+      const payload = { select: { id: true, name: true }, sortBy: 'name', sortOrder: 'asc', filters: { serviceMasterId: { equals: serviceId } } };
+      this.http.post<any>(environment.baseUrls.api + SUB_SERVICE_ENDPOINTS.GET_ALL, payload)
+        .subscribe((res: any) => {
+          slot.subServiceIdOptions = (res?.data?.data || []).map((item: any) => ({ label: item.name, value: item.id }));
+          const start = this.contractForm.get('contractStartDate')?.value;
+          const end   = this.contractForm.get('contractEndDate')?.value;
+          const row   = this.ntRateCharts.at(index);
+          if (start && !row.get('startDate')?.value) row.get('startDate')?.setValue(start);
+          if (end   && !row.get('endDate')?.value)   row.get('endDate')?.setValue(end);
+          this.cdr.markForCheck();
+        });
+    } else {
+      this.cdr.markForCheck();
     }
   }
 
-  editNtRateChart(index: number) {
-    const rc = this.ntRateCharts.at(index).value;
-    // Edit mode stores geo name as plain string (no IDs). Avoid triggering geoType valueChanges here,
-    // which resets GeoName and loads the full geo list.
-    this.ntRateChartInputForm.patchValue({
-      ...rc,
-      subServiceId: null,
-      startDate: this.convertToDate(rc.startDate),
-      endDate: this.convertToDate(rc.endDate),
-    }, { emitEvent: false });
-    this.ntRateChartEditIndex = index;
-    this.ntEditDialogVisible = true;
-    if (rc.serviceId) {
-      this.ntLoadSubServiceIdOptions(rc.serviceId).then(() => {
-        this.ntRateChartInputForm.patchValue({ subServiceId: rc.subServiceId }); this.cdr.markForCheck();
-      });
-    }
-    // this.deliveryZoneOptions = rc.deliveryZone ? [{ label: rc.deliveryZone, value: rc.deliveryZone }] : [];
-    this.geoType = rc.geoType; this.geoName = rc.GeoName;
+  onNtRowSubServiceTypeahead(index: number, event: { filter: string }): void {
+    const serviceId = this.ntRateCharts.at(index).get('serviceId')?.value;
+    if (!serviceId) return;
+    this._initNtRowOpts(index);
+    this.commonFunctionService.typeaheadDropdown(
+      environment.baseUrls.api + SUB_SERVICE_ENDPOINTS.GET_ALL, event.filter, 'name',
+      { sortBy: 'name', sortOrder: 'asc', filters: { serviceMasterId: { equals: serviceId } } }
+    ).subscribe((res: any) => {
+      this._ntRowOpts.get(index)!.subServiceIdOptions =
+        (res?.data?.data || []).map((item: any) => ({ label: item.name, value: item.id }));
+      this.cdr.markForCheck();
+    });
+  }
 
-    this.geoNameOptions = this.ensureStringOption(this.geoNameOptions, rc.GeoName);
-    this.rateBasisUomOptions = this.ensureStringOption(this.rateBasisUomOptions, rc.rateBasisUom);
-    const geoName = rc.GeoName?.toString().trim();
-    if (rc.geoType && geoName) {
-      this.loadGeoNameOptionsByName(rc.geoType, geoName)?.subscribe((res: any) => {
-        const selectedGeoType = rc.geoType;
-        const config = selectedGeoType && this.geoTypeEndpoints[selectedGeoType] ? this.geoTypeEndpoints[selectedGeoType] : null;
-        if (!config) return;
-        const arr = res?.data?.data || [];
-        const options = this.mapGeoNameOptions(arr, config);
-        this.geoNameOptions = this.ensureStringOption(options, geoName);
-        this.allGeoNames = [...this.geoNameOptions];
+  onNtRowGeoTypeChange(index: number, event: any): void {
+    const geoTypeValue = event?.value;
+    const selectedGeoType = this.geoTypeOptions.find(opt => opt.value === geoTypeValue)?.label;
+    this._initNtRowOpts(index);
+    const slot = this._ntRowOpts.get(index)!;
+    slot.geoNameOptions = [];
+    this.ntRateCharts.at(index).patchValue({ GeoName: null });
+    if (selectedGeoType && this.geoTypeEndpoints[selectedGeoType]) {
+      const config = this.geoTypeEndpoints[selectedGeoType];
+      this.http.post<any>(environment.baseUrls.api + config.endpoint, { ...config.payload, sortBy: config.optionValue, sortOrder: 'asc' })
+        .subscribe((res: any) => {
+          const opts = this.mapGeoNameOptions(res?.data?.data || [], config);
+          slot.geoNameOptions = opts;
+          this.cdr.markForCheck();
+        });
+    } else {
+      this.cdr.markForCheck();
+    }
+  }
+
+  onNtRowGeoNameTypeahead(index: number, event: { filter: string }): void {
+    const geoTypeValue = this.ntRateCharts.at(index).get('geoType')?.value;
+    const selectedGeoType = this.geoTypeOptions.find(opt => opt.value === geoTypeValue)?.label;
+    if (!selectedGeoType || !this.geoTypeEndpoints[selectedGeoType]) return;
+    const config = this.geoTypeEndpoints[selectedGeoType];
+    this._initNtRowOpts(index);
+    this.commonFunctionService.typeaheadDropdown(environment.baseUrls.api + config.endpoint, event.filter, config.optionValue, config.payload)
+      .subscribe((res: any) => {
+        this._ntRowOpts.get(index)!.geoNameOptions = this.mapGeoNameOptions(res?.data?.data || [], config);
         this.cdr.markForCheck();
       });
-    }
-  }
-
-  updateNtRateChart() {
-    if (this.ntRateChartInputForm.valid && this.ntRateChartEditIndex !== null) {
-      this.ntRateCharts.at(this.ntRateChartEditIndex).patchValue(this.ntRateChartInputForm.value);
-      this.ntRateChartInputForm.reset(); this.geoNameOptions = []; this.ntSubServiceIdOptions = [];
-      this.ntRateChartEditIndex = null; this.ntEditDialogVisible = false;
-    }
-  }
-
-  deleteNtRateChart(index: number) {
-    this.ntRateCharts.removeAt(index);
-    if (this.ntRateChartEditIndex === index) {
-      this.ntRateChartInputForm.reset(); this.geoNameOptions = []; this.ntSubServiceIdOptions = [];
-      this.ntRateChartEditIndex = null; this.ntEditDialogVisible = false;
-    }
-  }
-
-  cancelNtRateChartEdit() {
-    this.ntRateChartInputForm.reset(); this.geoNameOptions = []; this.ntSubServiceIdOptions = [];
-    this.ntRateChartEditIndex = null; this.ntEditDialogVisible = false;
   }
 
   // --- Liability Methods --------------------------------------------
@@ -2605,73 +2851,131 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
     this.dieselEditingSet = updated;
   }
 
-  // --- Exception Methods --------------------------------------------
+  // --- Exception Methods (Inline Row Edit) --------------------------
   loadZoneTypes() {
     this.globalService.getQuickCode({ filters: { codeType: 'ZoneType' }, select: { id: true, codeValue: true }, sortBy: 'codeValue', sortOrder: 'asc' })
       .subscribe((res: any) => { this.zoneTypeOptions = (res?.data?.data || []).map((item: any) => ({ label: item.codeValue, value: item.id })); });
   }
-  onExceptionGeoNameDropdownTypeahead(event: { filter: string }) {
-    const geoTypeId = this.exceptionInputForm.get('geoType')?.value;
-    if (!geoTypeId) return;
-    const selectedGeoType = this.geoTypeOptions.find(opt => opt.value === geoTypeId)?.label;
-    if (!selectedGeoType || !this.geoTypeEndpoints[selectedGeoType]) return;
-    const config = this.geoTypeEndpoints[selectedGeoType];
-    this.commonFunctionService.typeaheadDropdown(environment.baseUrls.api + config.endpoint, event.filter, config.optionValue, config.payload)
-      .subscribe((res: any) => {
-        const arr = res?.data?.data || [];
-        this.exceptionGeoNameOptions = arr.map((item: any) => ({ label: config.optionLabel(item), value: item[config.optionValue] }));
-        this.cdr.markForCheck();
-      });
+
+  /** Retrieve per-row area name options */
+  getRowAreaNameOptions(index: number): any[] {
+    return this._exceptionRowOpts.get(index)?.areaNameOptions || [];
   }
-  addExceptionTime() {
-    if (this.exceptionInputForm.valid) {
-      const formValue = this.exceptionInputForm.value;
-      // Check if zoneTypeId already exists
-      const isDuplicate = this.exception.controls.some(
-        c => c.value.zoneTypeId === formValue.zoneTypeId
-      );
-      if (isDuplicate) {
-        this.utilityService.showWarn(`Zone Type is already exists. Each Zone Type must be unique.`);
-        return;
-      }
-      this.exception.push(this.fb.group({
-        zoneTypeId: [formValue.zoneTypeId], geoType: [formValue.geoType],
-        areaName: [formValue.areaName], additionDays: [formValue.additionDays],
-        chargeRate: [formValue.chargeRate], chargeType: [formValue.chargeType],
-        chargeBasis: [formValue.chargeBasis]
-      }));
-      this.exceptionInputForm.reset();
-      this.exceptionGeoNameOptions = [];
-      this.areaNameOptions = [];
-    }
+
+  onRowZoneTypeChange(index: number, event: any) {
+    const group = this.exception.at(index) as FormGroup;
+    group.patchValue({ areaName: [] });
+    this._initExceptionRowOpts(index);
+    this._exceptionRowOpts.get(index)!.areaNameOptions = [];
+    const payload = this.buildExceptionAreaNamePayload(event?.value, group.get('geoType')?.value);
+    if (payload) this.loadDeliveryZoneOdaOptions(payload, `areaName_${index}`);
   }
-  editExceptionTime(index: number) {
-    this.tabularVisibility['exception'] = true;
-    const et = this.exception.at(index).value;
-    this.exceptionInputForm.patchValue(et);
-    this.areaNameOptions = this.mergeDropdownOptions(
-      this.areaNameOptions,
-      this.normalizeExceptionAreaNameIds(et.areaName).map(id => ({ label: this.getExceptionAreaNameLabel([id]), value: id, id }))
+
+  onRowExceptionGeoTypeChange(index: number, event: any) {
+    const group = this.exception.at(index) as FormGroup;
+    group.patchValue({ areaName: [] });
+    this._initExceptionRowOpts(index);
+    this._exceptionRowOpts.get(index)!.areaNameOptions = [];
+    const payload = this.buildExceptionAreaNamePayload(group.get('zoneTypeId')?.value, event?.value);
+    if (payload) this.loadDeliveryZoneOdaOptions(payload, `areaName_${index}`);
+  }
+
+  onRowAreaNameTypeahead(index: number, event: any) {
+    if (event?.filter && event?.filter?.length < 2) return;
+    const group = this.exception.at(index) as FormGroup;
+    const payload = this.buildExceptionAreaNamePayload(
+      group.get('zoneTypeId')?.value,
+      group.get('geoType')?.value,
+      event?.filter
     );
-    this.geoTypeE = et.geoType;
-    this.zoneType = this.zoneTypeOptions.find(opt => opt.value === et.zoneTypeId)?.label;
+    if (payload) this.loadDeliveryZoneOdaOptions(payload, `areaName_${index}`);
+  }
+
+  addExceptionTimeRow() {
+    this.exception.push(this.fb.group({
+      zoneTypeId: [null, Validators.required],
+      geoType: [null, Validators.required],
+      areaName: [[], Validators.required],
+      additionDays: [null, [Validators.required, Validators.min(0)]],
+      chargeRate: [null, [Validators.required, Validators.min(0)]],
+      chargeType: [null, Validators.required],
+      chargeBasis: [null, Validators.required]
+    }));
+    const newIdx = this.exception.length - 1;
+    this.exceptionEditingSet = new Set([...this.exceptionEditingSet, newIdx]);
+    this._initExceptionRowOpts(newIdx);
+    this._updateExceptionsSignal();
+    this.cdr.markForCheck();
+  }
+
+  editExceptionTimeRow(index: number) {
+    const et = this.exception.at(index).value;
+    // Load options for this specific row so it has the current selected items
+    this._initExceptionRowOpts(index);
     const payload = this.buildExceptionAreaNamePayload(et.zoneTypeId, et.geoType);
-    if (payload) this.loadDeliveryZoneOdaOptions(payload, 'areaName');
-    this.exceptionTimeEditIndex = index;
+    if (payload) this.loadDeliveryZoneOdaOptions(payload, `areaName_${index}`);
+    
+    this.exceptionEditingSet = new Set([...this.exceptionEditingSet, index]);
+    this.cdr.markForCheck();
   }
-  updateExceptionTime() {
-    if (this.exceptionInputForm.valid && this.exceptionTimeEditIndex !== null) {
-      this.exception.at(this.exceptionTimeEditIndex).patchValue(this.exceptionInputForm.value);
-      this.exceptionInputForm.reset(); this.exceptionGeoNameOptions = []; this.areaNameOptions = []; this.exceptionTimeEditIndex = null;
+
+  saveExceptionTimeRow(index: number) {
+    const group = this.exception.at(index) as FormGroup;
+    group.markAllAsTouched();
+
+    if (group.invalid) {
+      this.utilityService.showWarn(this.t('validation.pleaseFillAllRequired', 'Please fill all required fields.'));
+      return;
     }
+
+    // Check for duplicate Zone Type (optional, based on manual form logic)
+    const currentZoneTypeId = group.get('zoneTypeId')?.value;
+    const isDuplicate = this.exception.controls.some((c, i) => i !== index && c.value.zoneTypeId === currentZoneTypeId);
+    if (isDuplicate) {
+       this.utilityService.showWarn(`Zone Type already exists. Each Zone Type must be unique.`);
+       return;
+    }
+
+    this.exceptionEditingSet = new Set([...this.exceptionEditingSet].filter(i => i !== index));
+    this.cdr.markForCheck();
   }
-  deleteExceptionTime(index: number) {
+
+  cancelExceptionTimeRowEdit(index: number) {
+    const group = this.exception.at(index) as FormGroup;
+    const isEmpty = !group.get('zoneTypeId')?.value && !group.get('geoType')?.value && (!group.get('areaName')?.value || group.get('areaName')?.value.length === 0);
+    if (isEmpty) {
+      this.exception.removeAt(index);
+      this._updateExceptionsSignal();
+      this._rebuildExceptionEditingSetAfterDelete(index);
+    } else {
+      this.exceptionEditingSet = new Set([...this.exceptionEditingSet].filter(i => i !== index));
+    }
+    this.cdr.markForCheck();
+  }
+
+  deleteExceptionTimeRow(index: number) {
     this.exception.removeAt(index);
-    if (this.exceptionTimeEditIndex === index) {
-      this.exceptionInputForm.reset(); this.exceptionGeoNameOptions = []; this.areaNameOptions = []; this.exceptionTimeEditIndex = null;
-    }
+    this._updateExceptionsSignal();
+    this._rebuildExceptionEditingSetAfterDelete(index);
+    this.cdr.markForCheck();
   }
-  cancelExceptionTimeEdit() { this.exceptionInputForm.reset(); this.exceptionGeoNameOptions = []; this.areaNameOptions = []; this.exceptionTimeEditIndex = null; }
+
+  private _rebuildExceptionEditingSetAfterDelete(deletedIndex: number): void {
+    const updated = new Set<number>();
+    this.exceptionEditingSet.forEach(i => {
+      if (i < deletedIndex) updated.add(i);
+      else if (i > deletedIndex) updated.add(i - 1);
+    });
+    this.exceptionEditingSet = updated;
+    
+    // Also shift row options map to keep them aligned
+    const newRowOpts = new Map<number, { areaNameOptions: any[] }>();
+    this._exceptionRowOpts.forEach((val, i) => {
+      if (i < deletedIndex) newRowOpts.set(i, val);
+      else if (i > deletedIndex) newRowOpts.set(i - 1, val);
+    });
+    this._exceptionRowOpts = newRowOpts;
+  }
 
   // --- Clause Detail Methods ----------------------------------------
   private kpiRangeValidator(): ValidatorFn {
