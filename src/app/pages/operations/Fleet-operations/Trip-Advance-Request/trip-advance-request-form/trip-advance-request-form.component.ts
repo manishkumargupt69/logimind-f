@@ -215,9 +215,13 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy, OnCha
         advanceType: { include: { advanceType: true, subAdvTypes: true } },
         advancePurpose: true,
         hsdSource: true,
+        fuelType: true,
         fuelVendor: true,
+        status: true,
         trip: {
           include: {
+            status: true,
+            hsdSource: true,
             tripSheet: {
               include: {
                 fromLocation: true,
@@ -263,8 +267,7 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy, OnCha
         driverMobile: data.driverMobile || data.trip?.driverMobile || data.trip?.driver?.mobile || data.trip?.driverContact || null,
         driverContact: data.driverMobile || data.trip?.driverContact || data.driver?.mobile,
         driver: data.driver || data.trip?.driver,
-        tripLocation: data.tripLocation || data.trip?.tripLocation,
-        routeName: data.trip?.routeName || (data.tripLoadFrom && data.tripLoadTo ? `${data.tripLoadFrom} - ${data.tripLoadTo}` : data.tripLocation || data.trip?.tripLocation),
+        routeName: data.trip?.routeName || (data.tripLoadFrom && data.tripLoadTo ? `${data.tripLoadFrom} - ${data.tripLoadTo}` : ''),
         fromLocation: data.tripLoadFrom || data.trip?.fromLocation || data.trip?.tripSheet?.fromLocation,
         toLocation: data.tripLoadTo || data.trip?.toLocation || data.trip?.tripSheet?.toLocation,
         tripCategory: data.tripCategory ? { codeValue: data.tripCategory } : data.trip?.tripCategory,
@@ -297,8 +300,10 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy, OnCha
       this.selectedAdvanceTypeOption = null;
     }
 
-    if (data.hsdSourceId && data.hsdSource) {
-      this.selectedHsdSourceOption = { ...data.hsdSource, id: data.hsdSourceId };
+    const hsdSource = data.hsdSource || data.fuelType || data.trip?.hsdSource;
+    const hsdSourceId = data.hsdSourceId || data.fuelTypeId || data.trip?.hsdSourceId;
+    if (hsdSourceId && hsdSource) {
+      this.selectedHsdSourceOption = { ...hsdSource, id: hsdSourceId };
     } else {
       this.selectedHsdSourceOption = null;
     }
@@ -313,7 +318,7 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy, OnCha
     this.tripAdvanceForm.patchValue({
       vehicleId: data.vehicleId || null,
       advanceRequestId: data.advanceTypeId || null,
-      hsdSourceId: data.hsdSourceId || null,
+      hsdSourceId: hsdSourceId || null,
       vendorId: data.fuelVendorId || null,
       hsdLtr: data.hsdLtr || null,
       advancePurposeId: data.advancePurposeId || null,
@@ -335,8 +340,8 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy, OnCha
     if (data.advanceTypeId) {
       this.onAdvanceRequestChange(data.advanceTypeId);
     }
-    if (data.hsdSourceId) {
-      this.onHsdSourceChange(data.hsdSourceId);
+    if (hsdSourceId) {
+      this.onHsdSourceChange(hsdSourceId);
     }
     if (data.vehicleId) {
       if (this.isEditMode || this.isViewMode) {
@@ -441,7 +446,7 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy, OnCha
               tripLoadTo: trip.destination || trip.tripLoadTo || trip.toLocation?.nameCode || trip.toLocation || trip.tripSheet?.toLocation?.nameCode || trip.tripSheet?.toLocation || null,
               lastTrip: trip.lastTrip || trip.tripSheet?.lastTrip || null,
               lastTripNumber: trip.lastTripNumber || trip.tripSheet?.lastTripNumber || null,
-              routeName: trip.routeName || (trip.source && trip.destination ? `${trip.source} - ${trip.destination}` : '') || (trip.tripSheet?.fromLocation && trip.tripSheet?.toLocation ? `${trip.tripSheet.fromLocation.nameCode || trip.tripSheet.fromLocation} - ${trip.tripSheet.toLocation.nameCode || trip.tripSheet.toLocation}` : trip.tripLocation || ''),
+              routeName: trip.routeName || (trip.source && trip.destination ? `${trip.source} - ${trip.destination}` : '') || (trip.tripSheet?.fromLocation && trip.tripSheet?.toLocation ? `${trip.tripSheet.fromLocation.nameCode || trip.tripSheet.fromLocation} - ${trip.tripSheet.toLocation.nameCode || trip.tripSheet.toLocation}` : ''),
               gpsLocation: trip.gpsLocation || trip.vehicle?.gpsLastLocation || null,
               gpsDateTime: trip.gpsDateTime || trip.gpsLocationDateTime || trip.vehicle?.gpsLastLocationTime || null,
               startKm: trip.vehicle?.initialKm || trip.initialKM || trip.tripSheet?.initialKM || trip.tripSheet?.initialKm || trip.tripSheet?.startKm || trip.startKm || trip.initialKm || null,
@@ -737,7 +742,6 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy, OnCha
       tripNumber: this.tripDetails?.tripNumber || this.tripDetails?.tripNo,
       customerId: this.tripDetails?.customerId || null,
       customerName: this.tripDetails?.customerName || null,
-      tripLocation: this.tripDetails?.tripLocation || null,
       tripCategory: this.tripDetails?.tripCategory?.codeValue || this.tripDetails?.tripCategory || null,
       driverId: this.tripDetails?.driverId || null,
       driverCode: this.tripDetails?.driverCode || null,
