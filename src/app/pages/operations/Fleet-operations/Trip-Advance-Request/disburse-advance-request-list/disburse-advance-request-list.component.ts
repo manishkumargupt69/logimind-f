@@ -133,10 +133,11 @@ export class DisburseAdvanceRequestListComponent implements OnInit, OnDestroy {
       sortOrder: this.lastPayload.sortOrder,
       filters: {
         ...(this.lastPayload.filters || {}),
-        OR: [
-          { status: 'Pending' },
-          { status: 'Partially Disbursed' }
-        ]
+        status: {
+          codeValue: {
+            in: ['Submitted', 'Approved', 'Partially Disbursed']
+          }
+        }
       },
       ...extra
     };
