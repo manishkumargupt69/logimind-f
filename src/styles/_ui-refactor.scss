@@ -203,6 +203,11 @@ textarea.p-inputtextarea,
   resize: vertical;
 }
 
+body .p-button.p-button-icon-only {
+    color: var(--topbar-menu-button-text-color) !important;
+    background: var(--topbar-menu-button-bg) !important;
+}
+
 .p-inputtext:hover,
 .p-inputnumber:hover .p-inputnumber-input,
 .p-datepicker:hover .p-datepicker-input,
@@ -289,15 +294,16 @@ body .p-button:active {
 
 .p-button.p-button-icon-only,
 body .p-button.p-button-icon-only {
-  width: 1.95rem;
-  min-width: 1.95rem;
-  padding: 0.25rem !important;
+  width: 35px;
+  min-width: 1rem;
+  padding: 0.3rem 0.5rem 0.3rem 0.5rem !important;
+  color: var(--topbar-menu-button-text-color);
 }
 
 .p-button.p-button-outlined {
-  background: transparent;
+  background: var(--topbar-menu-button-bg);
   border-color: var(--topbar-menu-button-bg);
-  color: var(--topbar-menu-button-bg);
+  color: var(--topbar-menu-button-text-color);
 }
 
 .p-button.p-button-primary,
@@ -603,7 +609,7 @@ body .p-button.p-button-primary.p-disabled {
 .sticky-form-actions .p-button.p-button-outlined {
   background: color-mix(in srgb, var(--topbar-menu-button-bg) 8%, #ffffff 92%) !important;
   border-color: var(--topbar-menu-button-bg) !important;
-  color: var(--topbar-menu-button-bg) !important;
+  color: var(--topbar-menu-button-text-color) !important;
 }
 
 .tabular-input-form,
