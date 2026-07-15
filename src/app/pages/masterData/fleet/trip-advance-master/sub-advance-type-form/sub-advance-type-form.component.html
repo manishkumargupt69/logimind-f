@@ -8,14 +8,12 @@
             </div>
 
             <div style="display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 1rem;">
-                <app-lazy-dropdown [endpoint]="TRIP_ADVANCE_MASTER_ENDPOINTS.GET_ALL"
-                    [payload]="{ page:1, limit:25, sortBy:'createdAt', sortOrder:'desc', include: { subAdvTypes: true, advanceType: { select: { codeValue: true } } } }"
-                    [optionLabel]="'advanceTypeName'" [labelField]="'advanceTypeName'" [optionValue]="'id'"
-                    [selectedOptionData]="selectedAdvanceTypeOption" [value]="model.advanceTypeId"
-                    (valueChange)="model.advanceTypeId = $event; onAdvanceTypeChange()"
-                    [placeholder]="t('placeholder.advanceType', 'Select an advance type')" [showClear]="true"
-                    [disabled]="isEditMode" class="w-full">
-                </app-lazy-dropdown>
+                <p-dropdown [options]="advanceTypeOptions" [(ngModel)]="model.advanceTypeId"
+                optionLabel="advanceTypeName" optionValue="id" [placeholder]="t('placeholder.advanceType', 'Select an advance type')"
+                    (onChange)="onAdvanceTypeChange()" inputId="advanceType" [appendTo]="'body'" [filter]="true"
+                    (onFilter)="onAdvanceTypeDropdownTypeahead($event)" [disabled]="isEditMode"
+                    class="w-full">
+                </p-dropdown>
             </div>
         </div>
     </div>

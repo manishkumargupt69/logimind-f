@@ -30,6 +30,10 @@ export class FleetOperationsService {
     return this.apiClient.post(FLEET_OPERATIONS_ENDPOINTS['GET_ALL'], payload);
   }
 
+  refreshBudget(id: string, data: any): Observable<{ status: string; data: any }> {
+    return this.apiClient.put<{ status: string; data: any }>(`${FLEET_OPERATIONS_ENDPOINTS['REFRESH_BUDGET']}/${id}`, data);
+  }
+
   deleteFleetOperations(ids: string[]): Observable<{ status: string; data: any }> {
     return this.apiClient.delete<{ status: string; data: any }>(FLEET_OPERATIONS_ENDPOINTS['DELETE'], 'api', {
       body: { ids }

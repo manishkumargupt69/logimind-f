@@ -7,6 +7,7 @@ import { ConfirmationService } from 'primeng/api';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { Subject } from 'rxjs';
 import { FleetOperationsService } from '../fleet-operations.service';
+import { UtilityService } from '@/layout/service/utility.service';
 
 @Component({
   selector: 'app-trip-budget-assignment',
@@ -20,6 +21,7 @@ export class TripBudgetAssignmentComponent {
   private fleetOperationsService = inject(FleetOperationsService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
+  private utilityService = inject(UtilityService);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -27,6 +29,7 @@ export class TripBudgetAssignmentComponent {
   showAdd = false;
   showEdit = false;
   showDelete = false;
+  showRefreshBudget = false;
   showView = false;
   moduleName = '';
   componentName = '';
@@ -90,6 +93,8 @@ export class TripBudgetAssignmentComponent {
     this.showAdd = permissions.includes('write');
     this.showEdit = permissions.includes('write');
     this.showDelete = permissions.includes('delete');
+    this.showRefreshBudget = permissions.includes('write');
+
   }
 
   getData(payload: any) {
@@ -109,6 +114,25 @@ export class TripBudgetAssignmentComponent {
       sortOrder: this.lastPayload.sortOrder || 'desc',
       ...extra
     };
+  }
+
+  onRefreshBudget(row: any) {
+    if (!row) {
+      this.utilityService.showWarn('Please select a row to refresh.');
+      return;
+    }
+    const selected = Array.isArray(row) ? row[0] : row;
+    if (!selected?.id) {
+      this.utilityService.showWarn('Invalid record selected.');
+      return;
+    }
+    this.fleetOperationsService.refreshBudget(selected.id,{}).subscribe({
+      next: () => {
+        this.getData(this.lastPayload);
+      },
+      error: (error) => {
+      }
+    });
   }
 
   ngOnDestroy(): void {
