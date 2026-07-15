@@ -295,7 +295,9 @@ body .p-button.p-button-icon-only {
 }
 
 .p-button.p-button-outlined {
-  background: var(--topbar-menu-button-bg);
+  background: transparent;
+  border-color: var(--topbar-menu-button-bg);
+  color: var(--topbar-menu-button-bg);
 }
 
 .p-button.p-button-primary,
@@ -306,13 +308,13 @@ body .p-button.p-button-primary,
   color: var(--topbar-menu-button-text-color) !important;
 }
 
-/* Primary button hover — same unified theme colours as the general rule above. */
+/* Primary button hover — same per-theme hover variables. */
 .p-button.p-button-primary:not(:disabled):hover,
 body .p-button.p-button-primary:not(:disabled):hover,
 .p-buttonset .p-button.p-button-primary:not(:disabled):hover {
-  background: var(--topbar-bg) !important;
-  border-color: var(--topbar-bg) !important;
-  color: var(--topbar-item-text-color) !important;
+  background: var(--topbar-item-hover-bg) !important;
+  border-color: var(--topbar-item-hover-bg) !important;
+  color: var(--topbar-item-hover-text-color) !important;
 }
 
 .p-button.p-button-primary:disabled,
@@ -323,6 +325,37 @@ body .p-button.p-button-primary.p-disabled {
   border-color: color-mix(in srgb, var(--topbar-menu-button-bg) 55%, #ffffff 45%) !important;
   color: var(--topbar-menu-button-text-color) !important;
   opacity: 0.7;
+}
+
+/* Sticky action bar button hover — same per-theme hover variables so the
+   hover is visibly different from the bar’s own topbar-bg background. */
+.dynamic-form-sticky-actions .p-button:not(:disabled):hover,
+.transport-route-form-sticky-actions .p-button:not(:disabled):hover,
+.sticky-form-actions .p-button:not(:disabled):hover,
+.form-actions .p-button:not(:disabled):hover,
+.dynamic-form-sticky-actions button:not(:disabled):hover,
+.transport-route-form-sticky-actions button:not(:disabled):hover,
+.sticky-form-actions button:not(:disabled):hover,
+.form-actions button:not(:disabled):hover {
+  background: var(--topbar-item-hover-bg) !important;
+  background-color: var(--topbar-item-hover-bg) !important;
+  border-color: var(--topbar-item-hover-bg) !important;
+  color: var(--topbar-item-hover-text-color) !important;
+}
+
+.dynamic-form-sticky-actions .p-button:not(:disabled):hover i,
+.dynamic-form-sticky-actions .p-button:not(:disabled):hover .p-button-icon,
+.dynamic-form-sticky-actions .p-button:not(:disabled):hover .p-button-label,
+.transport-route-form-sticky-actions .p-button:not(:disabled):hover i,
+.transport-route-form-sticky-actions .p-button:not(:disabled):hover .p-button-icon,
+.transport-route-form-sticky-actions .p-button:not(:disabled):hover .p-button-label,
+.sticky-form-actions .p-button:not(:disabled):hover i,
+.sticky-form-actions .p-button:not(:disabled):hover .p-button-icon,
+.sticky-form-actions .p-button:not(:disabled):hover .p-button-label,
+.form-actions .p-button:not(:disabled):hover i,
+.form-actions .p-button:not(:disabled):hover .p-button-icon,
+.form-actions .p-button:not(:disabled):hover .p-button-label {
+  color: var(--topbar-item-hover-text-color) !important;
 }
 
 // Do not globally override outlined button colors; let PrimeNG theme handle variants
