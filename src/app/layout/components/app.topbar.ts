@@ -1414,9 +1414,16 @@ export class AppTopbar implements OnInit, OnDestroy {
             // Reset language-related IndexedDB cache (menus + dictionaries + table settings).
             await this.translationService.clearLanguageRelatedCache();
 
-            // Skip the language API call if this role has no sidebar permissions.
-            // The sidebar will remain blank — there is nothing to translate.
-            const hasMenuPermissions = this.roleManagementService.getPermissionRoleComponent().length > 0;
+            // Skip the language API call only when this role genuinely has no sidebar
+            // permissions. Check both the pure-permission source AND the live display
+            // roleComponent so that the API is still called when _permissionRoleComponent
+            // was cleared by setUserRoles (loginInfo.userData.defaultRole was null) but
+            // the role already has items in currentRoleObject.roleComponent.
+            const permissionComponent = this.roleManagementService.getPermissionRoleComponent();
+            const currentRoleComponent = this.roleManagementService.getCurrentRoleObject()?.roleComponent;
+            const hasMenuPermissions =
+                (Array.isArray(permissionComponent) && permissionComponent.length > 0) ||
+                (Array.isArray(currentRoleComponent) && currentRoleComponent.length > 0);
             if (!activeRoleId || !hasMenuPermissions) {
                 this.syncSelectedLanguage(selectedLanguageCode);
                 this.sessionCtx.setLanguage(selectedLanguageCode, true);
@@ -1451,6 +1458,16 @@ export class AppTopbar implements OnInit, OnDestroy {
             }
         } catch (err) {
             console.error('Language change failed:', err);
+            // API threw during language switch — re-apply base permissions so the sidebar
+            // is not left blank. IDB was already cleared by clearLanguageRelatedCache above.
+            try {
+                const baseMenu = this.getFallbackLoginMenuForCurrentRole();
+                if (Array.isArray(baseMenu) && baseMenu.length > 0) {
+                    this.applyLanguageMenu(baseMenu);
+                }
+            } catch {
+                // Non-critical — best-effort recovery only.
+            }
         }
     }
 
@@ -1463,9 +1480,16 @@ export class AppTopbar implements OnInit, OnDestroy {
 
         this.syncSelectedLanguage(activeLanguageCode);
 
-        // Skip language API and cache lookup if this role has no sidebar permissions.
-        // Sidebar stays blank — no API call needed.
-        const hasMenuPermissions = this.roleManagementService.getPermissionRoleComponent().length > 0;
+        // Skip language API and cache lookup only when this role genuinely has no sidebar
+        // permissions. Check both the pure-permission source AND the live display
+        // roleComponent so that on-load hydration still runs when _permissionRoleComponent
+        // was cleared by setUserRoles (loginInfo.userData.defaultRole was null) but the
+        // role already has items in currentRoleObject.roleComponent.
+        const permissionComponent = this.roleManagementService.getPermissionRoleComponent();
+        const currentRoleComponent = this.roleManagementService.getCurrentRoleObject()?.roleComponent;
+        const hasMenuPermissions =
+            (Array.isArray(permissionComponent) && permissionComponent.length > 0) ||
+            (Array.isArray(currentRoleComponent) && currentRoleComponent.length > 0);
         if (!activeRoleId || !hasMenuPermissions) {
             return;
         }
@@ -1501,6 +1525,21 @@ export class AppTopbar implements OnInit, OnDestroy {
             }
         } catch (err) {
             console.error('Language hydrate on load failed:', err);
+            // API threw — fall back to any IDB cache (plain-key or role-scoped) so the
+            // sidebar is never left blank when valid data exists in IndexedDB.
+            try {
+                const idbFallback = await this.translationService.getLanguageMenu(activeLanguageCode, activeRoleId);
+                if (Array.isArray(idbFallback) && idbFallback.length > 0) {
+                    this.applyLanguageMenu(idbFallback);
+                } else {
+                    const baseMenu = this.getFallbackLoginMenuForCurrentRole();
+                    if (Array.isArray(baseMenu) && baseMenu.length > 0) {
+                        this.applyLanguageMenu(baseMenu);
+                    }
+                }
+            } catch {
+                // Non-critical — best-effort fallback only.
+            }
         }
     }
 
