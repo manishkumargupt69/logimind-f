@@ -7,7 +7,7 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
-import { Subject, takeUntil } from 'rxjs';
+import { Subject, takeUntil, map } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 
@@ -86,11 +86,38 @@ export class TripAdvanceRequestListComponent implements OnInit, OnDestroy {
     }
   };
 
+  private mapTripAdvanceRequests(list: any[]): any[] {
+    return list.map((item: any) => {
+      const isFuelTypeDiesel = item.fuelType?.codeValue?.toLowerCase() === 'diesel';
+      let hsdSourceVal = item.hsdSource;
+      let fuelTypeVal = item.fuelType;
+
+      if (item.fuelType && !isFuelTypeDiesel) {
+        hsdSourceVal = item.fuelType;
+        fuelTypeVal = { ...item.fuelType, codeValue: 'Diesel' };
+      }
+
+      return {
+        ...item,
+        hsdSource: hsdSourceVal,
+        fuelType: fuelTypeVal,
+        status: item.status?.codeValue || item.status || ''
+      };
+    });
+  }
+
   exportFn = (payload: any) => {
     const selectedIds = this.lastSelectedRows.map((r: any) => r?.id).filter(Boolean);
     const extraFilters = selectedIds.length > 0 ? { filters: { id: { in: selectedIds } } } : {};
     const finalPayload = this.buildPayload({ ...payload, ...extraFilters });
-    return this.tripAdvanceRequestService.getTripAdvanceRequests(finalPayload);
+    return this.tripAdvanceRequestService.getTripAdvanceRequests(finalPayload).pipe(
+      map((response: any) => {
+        if (response?.data) {
+          response.data.data = this.mapTripAdvanceRequests(response.data.data || []);
+        }
+        return response;
+      })
+    );
   };
 
   onSelectionChange(event: any) {
@@ -131,7 +158,7 @@ export class TripAdvanceRequestListComponent implements OnInit, OnDestroy {
   getData(payload: any) {
     this.tripAdvanceRequestService.getTripAdvanceRequests(this.buildPayload()).subscribe((response) => {
       console.log('--- getTripAdvanceRequests Response ---', response);
-      this.rowData = response?.data?.data || [];
+      this.rowData = this.mapTripAdvanceRequests(response?.data?.data || []);
       this.totalItems = response?.data?.totalRecords || 0;
     });
   }
@@ -152,10 +179,13 @@ export class TripAdvanceRequestListComponent implements OnInit, OnDestroy {
         fuelType: true,
         fuelVendor: true,
         fuelCity: true,
+        status: true,
         vehicle: { select: { gpsLastLocation: true } },
         trip: {
           include: {
-            loadStatus: true
+            loadStatus: true,
+            status: true,
+            hsdSource: true
           }
         }
       },
@@ -171,7 +201,7 @@ export class TripAdvanceRequestListComponent implements OnInit, OnDestroy {
   viewData(row: any) {
     if (!row) {
       this.tripAdvanceRequestService.getTripAdvanceRequests(this.buildPayload()).subscribe((response) => {
-        this.rowData = response?.data?.data || [];
+        this.rowData = this.mapTripAdvanceRequests(response?.data?.data || []);
         this.totalItems = response?.data?.totalRecords || 0;
       });
       return;

@@ -43,12 +43,15 @@
               <div *ngIf="resourceRoleSections.length; else noAssignResourceData" class="assign-resource-container">
                 <div *ngFor="let section of resourceRoleSections; let sectionIndex = index"
                   class="role-resource-section">
-                  <div class="role-resource-header">
+                  <div class="role-resource-header" (click)="toggleRoleSection(sectionIndex)" style="cursor:pointer;">
                     <span>{{ t('label.role', 'Role') }}: {{ section.roleName }}</span>
-                    <span>{{ t('label.resourceQty', 'Quantity') }}: {{ section.qty }}</span>
+                    <span class="flex align-items-center gap-2">
+                      <span>{{ t('label.resourceQty', 'Quantity') }}: {{ section.qty }}</span>
+                      <i [class]="section.collapsed ? 'pi pi-chevron-down' : 'pi pi-chevron-up'"></i>
+                    </span>
                   </div>
 
-                  <p-table [value]="section.assignments"
+                  <p-table *ngIf="!section.collapsed" [value]="section.assignments"
                     styleClass="p-datatable-sm p-datatable-gridlines p-datatable-striped"
                     [tableStyle]="{'min-width':'max-content'}">
                     <ng-template pTemplate="header">
@@ -75,7 +78,8 @@
                             [placeholder]="t('placeholder.selectEmployee', 'Select employee')"
                             [disabled]="false"
                             [showClear]="true"
-                            (valueChange)="onEmployeeSelected(sectionIndex, rowIndex, $event)">
+                            (valueChange)="onEmployeeSelected(sectionIndex, rowIndex, $event)"
+                            (optionSelect)="onEmployeeOptionSelect(sectionIndex, rowIndex, $event)">
                           </app-lazy-dropdown>
                         </td>
                       </tr>

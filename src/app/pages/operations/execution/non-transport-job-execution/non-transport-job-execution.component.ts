@@ -162,6 +162,7 @@ interface ResourceRoleSection {
   qty: number;
   assignments: ResourceAssignmentRow[];
   employeePayload: any;
+  collapsed: boolean;
 }
 
 type TaskOperationType = 'start' | 'end' | 'completeAction';
@@ -346,6 +347,7 @@ export class NonTransportJobExecutionComponent {
             roleId: true,
             baseUom: true,
             remark: true,
+            baseQty: true,
             resourceType: true,
             qty: true,
             role: {
@@ -417,6 +419,8 @@ export class NonTransportJobExecutionComponent {
 
         bookingRequest: {
           select: {
+            totalWeight: true,
+            totalVolume: true,
             articles: {
               select: {
                 articleName: true,
@@ -695,6 +699,10 @@ export class NonTransportJobExecutionComponent {
       return;
     }
     row.employeeId = employeeId || null;
+    if (!employeeId) {
+      row.selectedEmployeeData = null;
+      row.employeeNameCode = '';
+    }
 
     if (employeeId) {
       const isDuplicate = this.resourceRoleSections.some((s, si) =>
@@ -706,6 +714,19 @@ export class NonTransportJobExecutionComponent {
         this.utilityService.showWarn(this.t('errorMessages.duplicateEmployeeInAssignResource', 'Duplicate employee found. Each row must have a different employee.'));
       }
     }
+  }
+
+  onEmployeeOptionSelect(sectionIndex: number, rowIndex: number, option: { id: string; nameCode: string } | null): void {
+    const section = this.resourceRoleSections[sectionIndex];
+    if (!section) {
+      return;
+    }
+    const row = section.assignments[rowIndex];
+    if (!row) {
+      return;
+    }
+    row.selectedEmployeeData = option ? { id: option.id, nameCode: option.nameCode } : null;
+    row.employeeNameCode = option?.nameCode || '';
   }
 
   buildEmployeePayload(roleId: string): any {
@@ -726,8 +747,8 @@ export class NonTransportJobExecutionComponent {
       return false;
     }
 
-    return this.resourceRoleSections.some((section) =>
-      section.assignments.some((assignment) => !!assignment.employeeId)
+    return this.resourceRoleSections.every((section) =>
+      section.assignments.every((assignment) => !!assignment.employeeId)
     );
   }
 
@@ -737,8 +758,11 @@ export class NonTransportJobExecutionComponent {
       return;
     }
 
-    if (!this.canSubmitAssignedResources()) {
-      this.utilityService.showWarn(this.t('errorMessages.completeMandatoryFields', 'Please complete all required fields.'));
+    const allFilled = this.resourceRoleSections.every((section) =>
+      section.assignments.every((assignment) => !!assignment.employeeId)
+    );
+    if (!allFilled) {
+      this.utilityService.showWarn(this.t('errorMessages.allEmployeesMustBeAssigned', 'All employee rows must be filled before submitting.'));
       return;
     }
 
@@ -1045,6 +1069,7 @@ export class NonTransportJobExecutionComponent {
         roleName: resource.role?.nameCode || '-',
         qty: effectiveQty,
         employeePayload,
+        collapsed: false,
         assignments: Array.from({ length: effectiveQty }, (_, idx) =>
           prefilledAssignments[idx] || { employeeId: null, employeeNameCode: '', selectedEmployeeData: null }
         )
@@ -1152,6 +1177,13 @@ export class NonTransportJobExecutionComponent {
     }
     const status = (task.status || '').toLowerCase();
     return status === 'completed' || status === 'complete' || status === 'ended' || status === 'done';
+  }
+
+  toggleRoleSection(sectionIndex: number): void {
+    const section = this.resourceRoleSections[sectionIndex];
+    if (section) {
+      section.collapsed = !section.collapsed;
+    }
   }
 
   isAssignResourceReadOnly(): boolean {
