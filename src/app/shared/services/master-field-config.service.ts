@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { environment } from '../../../environment/environment';
 import { TranslationService } from '@/core/i18n/translation.service';
-import { PRODUCT_MODEL_ENDPOINTS,QUICK_CODE_ENDPOINTS, PROCESS_LEVEL_ENDPOINTS, USER_ENDPOINTS, OEM_PRODUCT_ENDPOINTS, STORE_ENDPOINTS, LOCATION_ENDPOINTS, VEHICLE_ENDPOINTS, VENDOR_ENDPOINTS, ITEM_ENDPOINTS } from '@/apiEndPoint';
+import { PRODUCT_MODEL_ENDPOINTS, QUICK_CODE_ENDPOINTS, PROCESS_LEVEL_ENDPOINTS, USER_ENDPOINTS, OEM_PRODUCT_ENDPOINTS, STORE_ENDPOINTS, LOCATION_ENDPOINTS, VEHICLE_ENDPOINTS, VENDOR_ENDPOINTS, ITEM_ENDPOINTS, DRIVER_MASTER_ENDPOINTS, TRAILER_ENDPOINTS, ACCOUNT_GROUP_ENDPOINTS, ACCOUNT_MASTER_ENDPOINTS } from '@/apiEndPoint';
 
 
 @Injectable({ providedIn: 'root' })
@@ -10383,61 +10383,6 @@ export class MasterFieldConfigService {
                 placeholder: 'Select Vehicle Type'
               },
               {
-                name: 'makeId',
-                label: 'label.make',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'select',
-                  editable: true,
-                  validations: {
-                    required: true
-                  },
-                  errorMessages: {
-                    required: 'Please select an Manufacturer'
-                  }
-                },
-                options: {
-                  type: 'dynamic',
-                  endpoint: 'oem/search-oem',
-                  optionLabel: 'nameCode',
-                  optionValue: 'id',
-                  payload: {
-                    sortBy: 'nameCode',
-                    sortOrder: 'asc'
-                  }
-                },
-                placeholder: 'Select an OEM'
-              },
-              {
-                name: 'modelId',
-                label: 'label.modelNo',
-                colClass: 'col-span-3',
-                linkKey: 'model',
-                config: {
-                  type: 'select',
-                  editable: true,
-                  validations: {
-                    required: true
-                  },
-                  errorMessages: {
-                    required: 'Please select a model number'
-                  }
-                },
-                options: {
-                  type: 'dependent',
-                  parentField: 'makeId',
-                  endpoint: 'productModel/search-productModel',
-                  optionLabel: 'modelName',
-                  optionValue: 'id',
-                  payload: {
-                    sortBy: 'modelName',
-                    sortOrder: 'asc',
-                    select: { emissionStandardId: true, capacityTon: true, tareWeightTon: true, grossWeightTon: true, modelName: true, id: true, makeId: true, totalTyres: true, noOfTyresWithoutStephne: true, noOfStephne: true }
-                  }
-                },
-                placeholder: 'Select a model number'
-              },
-              {
                 name: 'vehicleNumber',
                 label: 'label.vehicleNumber',
                 colClass: 'col-span-3',
@@ -10602,10 +10547,10 @@ export class MasterFieldConfigService {
                     required: 'Please select a base location'
                   }
                 },
-                placeholder: 'Select a base location',
+                placeholder: 'Select a location',
                 options: {
                   type: 'dynamic',
-                  endpoint: 'location/search-location',
+                  endpoint: LOCATION_ENDPOINTS.GET_ALL,
                   payload: {
                     page: 1, limit: 50, sortBy: 'nameCode', sortOrder: 'asc',
                     include: { branchTypes: { select: { type: { select: { codeValue: true } } } } },
@@ -10676,6 +10621,59 @@ export class MasterFieldConfigService {
                 },
                 placeholder: 'e.g. John Doe',
                 transformType: 'firstLetterUpper'
+              },
+              {
+                name: 'currentDriverId',
+                label: 'label.currentDriver',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true
+                },
+                options: {
+                  type: 'dynamic',
+                  endpoint: DRIVER_MASTER_ENDPOINTS.GET_ALL,
+                  payload: {
+                    sortBy: 'nameCode',
+                    sortOrder: 'asc'
+                  },
+                  optionLabel: 'nameCode',
+                  optionValue: 'id'
+                },
+                placeholder: 'Select Current Driver'
+              },
+              {
+                name: 'trailerId',
+                label: 'label.trailer',
+                colClass: 'col-span-3',
+                linkKey: 'trailer',
+                config: {
+                  type: 'select',
+                  editable: true
+                },
+                options: {
+                  type: 'dynamic',
+                  endpoint: TRAILER_ENDPOINTS.GET_ALL,
+                  payload: {
+                    sortBy: 'trailerNumber',
+                    sortOrder: 'asc'
+                  },
+                  optionLabel: 'trailerNumber',
+                  optionValue: 'id'
+                },
+                placeholder: 'Select Trailer'
+              },
+              {
+                name: 'trailerNumber',
+                label: 'label.trailerNumber',
+                linkedTo: 'trailer',
+                linkedField: 'trailerNumber',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'text',
+                  editable: false
+                },
+                placeholder: 'Trailer Number'
               },
               {
                 name: 'capacityRcTon',
@@ -10801,6 +10799,34 @@ export class MasterFieldConfigService {
                 }
               },
               {
+                name: 'noOfTyresWithoutStepney',
+                label: 'label.noOfTyresWithoutStepney',
+                colClass: 'col-span-3',
+                placeholder: 'e.g. 12',
+                linkedTo: 'model',
+                linkedField: 'noOfTyresWithoutStephne',
+                config: {
+                  type: 'number',
+                  editable: false,
+                  validations: { min: 0 },
+                  errorMessages: { min: 'Cannot be negative' }
+                }
+              },
+              {
+                name: 'noOfStepney',
+                label: 'label.noOfStepney',
+                colClass: 'col-span-3',
+                placeholder: 'e.g. 2',
+                linkedTo: 'model',
+                linkedField: 'noOfStephne',
+                config: {
+                  type: 'number',
+                  editable: false,
+                  validations: { min: 0 },
+                  errorMessages: { min: 'Cannot be negative' }
+                }
+              },
+              {
                 name: 'ledgerAccountNumber',
                 label: 'label.ledgerAccountNumber',
                 colClass: 'col-span-3',
@@ -10814,125 +10840,24 @@ export class MasterFieldConfigService {
                 placeholder: 'e.g. 123456789'
               },
               {
-                name: 'yearOfManufacturing',
-                label: 'label.yearOfManufacturing',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'number',
-                  editable: true,
-                  validations: { pattern: '^(19|20)\\d{2}$' },
-                  errorMessages: { pattern: 'Year must be valid (e.g. 2022)' }
-                },
-                placeholder: 'e.g. 2022',
-                specialCase: 'numbers-only'
-              },
-              {
-                name: 'chassisNumber',
-                label: 'label.chassisNumber',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'text',
-                  editable: true,
-                  validations: { required: true },
-                  errorMessages: { required: 'Chassis number is required' }
-                },
-                placeholder: 'Enter Chassis Number',
-                transformType: 'allUppercase',
-                specialCase: 'alpha-numeric'
-              },
-              {
-                name: 'engineNumber',
-                label: 'label.engineNumber',
-                colClass: 'col-span-3',
-                config: { type: 'text', editable: true },
-                placeholder: 'Enter Engine Number',
-                transformType: 'allUppercase',
-                specialCase: 'alpha-numeric'
-              },
-              {
-                name: 'emissionStandardId',
-                label: 'label.emissionStandard',
-                linkedTo: 'model',
-                linkedField: 'emissionStandardId',
+                name: 'accountLedgerId',
+                label: 'label.accountLedger',
                 colClass: 'col-span-3',
                 config: {
                   type: 'select',
-                  editable: true,
-                  validations: { required: true },
-                  errorMessages: { required: 'Emission Standard is required' }
+                  editable: true
                 },
-                placeholder: 'Select Emission Standard',
                 options: {
                   type: 'dynamic',
-                  endpoint: 'quick/search-generalCode',
+                  endpoint: ACCOUNT_MASTER_ENDPOINTS.GET_ALL,
                   payload: {
-                    filters: { codeType: 'EmissionStandard' },
-                    sortBy: 'codeValue',
+                    sortBy: 'accountName',
                     sortOrder: 'asc'
                   },
-                  optionLabel: 'codeValue',
-                  optionValue: 'id'
-                }
-              },
-              {
-                name: 'dealerTypeId',
-                label: 'label.dealerType',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'select',
-                  validations: { required: false }
-                },
-                options: {
-                  type: 'dynamic',
-                  endpoint: 'quick/search-generalCode',
-                  payload: { filters: { codeType: 'DealerType' }, sortBy: 'codeValue', sortOrder: 'asc' },
-                  optionLabel: 'codeValue',
+                  optionLabel: 'accountName',
                   optionValue: 'id'
                 },
-                placeholder: 'Select Claim Status'
-              },
-              {
-                name: 'dealerNameId',
-                label: 'label.dealerName',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'select',
-                  editable: true,
-                  validations: {
-                    required: false
-                  }
-                },
-                options: {
-                  type: 'dynamic',
-                  endpoint: 'vendor/search-vendor',
-                  optionLabel: 'nameCode',
-                  optionValue: 'id',
-                  payload: {
-                    sortBy: 'nameCode',
-                    sortOrder: 'asc',
-                    filters: {
-                      status: { codeValue: 'Approved' },
-                      vendorTypes: {
-                        some: { type: { codeValue: 'Dealer' } }
-                      }
-                    }
-                  }
-                },
-                placeholder: 'Select a dealer',
-              },
-              {
-                name: 'purchaseDate',
-                label: 'label.purchaseDate',
-                colClass: 'col-span-3',
-                config: { type: 'date', editable: true },
-                placeholder: 'Select Date'
-              },
-              {
-                name: 'amcUpto',
-                label: 'label.amcUpto',
-                colClass: 'col-span-3',
-                config: { type: 'date', editable: true },
-                placeholder: 'Select Date'
+                placeholder: 'Select Account Ledger'
               },
               {
                 name: 'initialKm',
@@ -10957,6 +10882,32 @@ export class MasterFieldConfigService {
               {
                 name: 'initialKmDate',
                 label: 'label.initialKmDate',
+                colClass: 'col-span-3',
+                config: { type: 'date', editable: true },
+                placeholder: 'Select Date'
+              },
+              {
+                name: 'totalKilometer',
+                label: 'label.totalKilometer',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'number',
+                  step: 'any',
+                  editable: true,
+                  validations: {
+                    min: 0,
+                    pattern: '^\\d*(\\.\\d+)?$'
+                  },
+                  errorMessages: {
+                    min: 'Total kilometer must be at least 0',
+                    pattern: 'Total kilometer must be a valid number'
+                  }
+                },
+                placeholder: 'Total KM'
+              },
+              {
+                name: 'totalKilometerDate',
+                label: 'label.totalKilometerDate',
                 colClass: 'col-span-3',
                 config: { type: 'date', editable: true },
                 placeholder: 'Select Date'
@@ -11387,9 +11338,102 @@ export class MasterFieldConfigService {
                   editable: true,
                   tabular: {
                     columns: [
-                      { name: 'ownerName', label: 'label.owner', type: 'text' },
-                      { name: 'ownershipStartDate', label: 'label.startDate', type: 'date' },
-                      { name: 'ownershipEndDate', label: 'label.endDate', type: 'date' }
+                      {
+                        name: 'ownerName',
+                        label: 'label.owner',
+                        colClass: 'col-span-3',
+                        type: 'text',
+                        validations: { required: true },
+                        errorMessages: { required: 'Owner name is required' },
+                        placeholder: 'Enter Owner Name',
+                        transformType: 'firstLetterUpper'
+                      },
+                      {
+                        name: 'ownershipStartDate',
+                        label: 'label.startDate',
+                        colClass: 'col-span-3',
+                        type: 'date',
+                        validations: { required: true },
+                        errorMessages: { required: 'Ownership start date is required' },
+                        placeholder: 'Select Start Date'
+                      },
+                      {
+                        name: 'ownershipEndDate',
+                        label: 'label.endDate',
+                        colClass: 'col-span-3',
+                        type: 'date',
+                        validations: { required: false },
+                        placeholder: 'Select End Date (Sale Date)'
+                      },
+                      {
+                        name: 'soldAmount',
+                        label: 'label.soldAmount',
+                        colClass: 'col-span-3',
+                        type: 'number',
+                        config: {
+                          step: 'any'
+                        },
+                        validations: {
+                          min: 0,
+                          pattern: '^\\d*(\\.\\d+)?$'
+                        },
+                        errorMessages: {
+                          min: 'Sold amount cannot be negative',
+                          pattern: 'Sold amount must be a valid number'
+                        },
+                        placeholder: 'Enter Sold Amount'
+                      },
+                      {
+                        name: 'soldParty',
+                        label: 'label.soldParty',
+                        colClass: 'col-span-3',
+                        type: 'text',
+                        placeholder: 'Enter New Owner Name',
+                        transformType: 'firstLetterUpper'
+                      },
+                      {
+                        name: 'soldPartyPhone',
+                        label: 'label.soldPartyPhone',
+                        colClass: 'col-span-3',
+                        type: 'text',
+                        validations: {
+                          pattern: '^[0-9]{10}$'
+                        },
+                        errorMessages: {
+                          pattern: 'Enter a valid 10-digit phone number'
+                        },
+                        placeholder: 'e.g. 9876543210',
+                        specialCase: 'numbers-only'
+                      },
+                      {
+                        name: 'soldPartyAddress',
+                        label: 'label.soldPartyAddress',
+                        colClass: 'col-span-3',
+                        type: 'text',
+                        placeholder: 'Enter Sold Party Address'
+                      },
+                      {
+                        name: 'soldPartyPAN',
+                        label: 'label.soldPartyPAN',
+                        colClass: 'col-span-3',
+                        type: 'text',
+                        validations: {
+                          pattern: '^[A-Z]{5}[0-9]{4}[A-Z]{1}$'
+                        },
+                        errorMessages: {
+                          pattern: 'e.g. ABCDE1234F'
+                        },
+                        transformType: 'allUppercase',
+                        placeholder: 'e.g. ABCDE1234F',
+                        specialCase: 'alpha-numeric'
+                      },
+                      {
+                        name: 'soldRemarks',
+                        label: 'label.soldRemarks',
+                        colClass: 'col-span-3',
+                        type: 'text',
+                        placeholder: 'Enter Remarks'
+                      }
                     ],
                     allowAdd: true,
                     allowEdit: true,
@@ -11431,10 +11475,194 @@ export class MasterFieldConfigService {
                     allowDelete: true
                   }
                 }
+              }
+            ]
+          },
+          {
+            group: "group.manufacturerAndDealerInfo",
+            fields: [
+              {
+                name: 'makeId',
+                label: 'label.make',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: {
+                    required: true
+                  },
+                  errorMessages: {
+                    required: 'Please select an Manufacturer'
+                  }
+                },
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'oem/search-oem',
+                  optionLabel: 'nameCode',
+                  optionValue: 'id',
+                  payload: {
+                    sortBy: 'nameCode',
+                    sortOrder: 'asc'
+                  }
+                },
+                placeholder: 'Select an OEM'
               },
               {
+                name: 'modelId',
+                label: 'label.modelNo',
+                colClass: 'col-span-3',
+                linkKey: 'model',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: {
+                    required: true
+                  },
+                  errorMessages: {
+                    required: 'Please select a model number'
+                  }
+                },
+                options: {
+                  type: 'dependent',
+                  parentField: 'makeId',
+                  endpoint: 'productModel/search-productModel',
+                  optionLabel: 'modelName',
+                  optionValue: 'id',
+                  payload: {
+                    sortBy: 'modelName',
+                    sortOrder: 'asc',
+                    select: { emissionStandardId: true, capacityTon: true, tareWeightTon: true, grossWeightTon: true, modelName: true, id: true, makeId: true, totalTyres: true, noOfTyresWithoutStephne: true, noOfStephne: true }
+                  }
+                },
+                placeholder: 'Select a model number'
+              },
+              {
+                name: 'yearOfManufacturing',
+                label: 'label.yearOfManufacturing',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'number',
+                  editable: true,
+                  validations: { pattern: '^(19|20)\\d{2}$' },
+                  errorMessages: { pattern: 'Year must be valid (e.g. 2022)' }
+                },
+                placeholder: 'e.g. 2022',
+                specialCase: 'numbers-only'
+              },
+              {
+                name: 'chassisNumber',
+                label: 'label.chassisNumber',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'text',
+                  editable: true,
+                  validations: { required: true },
+                  errorMessages: { required: 'Chassis number is required' }
+                },
+                placeholder: 'Enter Chassis Number',
+                transformType: 'allUppercase',
+                specialCase: 'alpha-numeric'
+              },
+              {
+                name: 'engineNumber',
+                label: 'label.engineNumber',
+                colClass: 'col-span-3',
+                config: { type: 'text', editable: true },
+                placeholder: 'Enter Engine Number',
+                transformType: 'allUppercase',
+                specialCase: 'alpha-numeric'
+              },
+              {
+                name: 'emissionStandardId',
+                label: 'label.emissionStandard',
+                linkedTo: 'model',
+                linkedField: 'emissionStandardId',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: { required: true },
+                  errorMessages: { required: 'Emission Standard is required' }
+                },
+                placeholder: 'Select Emission Standard',
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'quick/search-generalCode',
+                  payload: {
+                    filters: { codeType: 'EmissionStandard' },
+                    sortBy: 'codeValue',
+                    sortOrder: 'asc'
+                  },
+                  optionLabel: 'codeValue',
+                  optionValue: 'id'
+                }
+              },
+              {
+                name: 'dealerTypeId',
+                label: 'label.dealerType',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  validations: { required: false }
+                },
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'quick/search-generalCode',
+                  payload: { filters: { codeType: 'DealerType' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                  optionLabel: 'codeValue',
+                  optionValue: 'id'
+                },
+                placeholder: 'Select Claim Status'
+              },
+              {
+                name: 'dealerNameId',
+                label: 'label.dealerName',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: {
+                    required: false
+                  }
+                },
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'vendor/search-vendor',
+                  optionLabel: 'nameCode',
+                  optionValue: 'id',
+                  payload: {
+                    sortBy: 'nameCode',
+                    sortOrder: 'asc',
+                    filters: {
+                      status: { codeValue: 'Approved' },
+                      vendorTypes: {
+                        some: { type: { codeValue: 'Dealer' } }
+                      }
+                    }
+                  }
+                },
+                placeholder: 'Select a dealer',
+              },
+              {
+                name: 'purchaseDate',
+                label: 'label.purchaseDate',
+                colClass: 'col-span-3',
+                config: { type: 'date', editable: true },
+                placeholder: 'Select Date'
+              },
+              {
+                name: 'amcUpto',
+                label: 'label.amcUpto',
+                colClass: 'col-span-3',
+                config: { type: 'date', editable: true },
+                placeholder: 'Select Date'
+              }
+            ]
+          },
+          {
+            fields: [
+              {
                 name: 'documents',
-                label: 'label.documents',
                 colClass: 'col-span-12',
                 config: {
                   type: 'file-upload',
@@ -11448,7 +11676,7 @@ export class MasterFieldConfigService {
                   showDelete: true,
                   viewMode: 'both',
                   documentTypeOptionsConfig: {
-                    apiUrl: environment.baseUrls.api + 'quick/search-generalCode',
+                    apiUrl: environment.baseUrls.api + QUICK_CODE_ENDPOINTS.GET_ALL,
                     payload: { filters: { codeType: 'DocumentType' }, sortBy: 'codeValue', sortOrder: 'asc' },
                     labelField: 'codeValue',
                     valueField: 'id'
@@ -17370,7 +17598,7 @@ export class MasterFieldConfigService {
               },
               {
                 name: 'trailerStatusId',
-                label: 'label.trailerStatus',
+                label: 'label.status',
                 colClass: 'col-span-3',
                 config: {
                   type: 'select',
@@ -17445,7 +17673,7 @@ export class MasterFieldConfigService {
                 },
                 options: {
                   type: 'dynamic',
-                  endpoint: 'shipPoint/search-shipPoint',
+                  endpoint: LOCATION_ENDPOINTS.GET_ALL,
                   payload: {
                     page: 1,
                     limit: 50,
@@ -17612,7 +17840,7 @@ export class MasterFieldConfigService {
               },
               {
                 name: 'horseHistory',
-                label: 'label.horseHistory',
+                label: 'group.horseHistory',
                 colClass: 'col-span-12',
                 config: {
                   type: 'tabular',
@@ -17639,12 +17867,27 @@ export class MasterFieldConfigService {
                         placeholder: 'Select Vehicle'
                       },
                       {
-                        name: 'attachedDate',
-                        label: 'label.attachedDate',
+                        name: 'fromDate',
+                        label: 'label.fromDate',
                         type: 'date',
                         validations: { required: true },
-                        errorMessages: { required: 'Attached date is required' },
-                        placeholder: 'Select Attached Date'
+                        errorMessages: { required: 'From date is required' },
+                        placeholder: 'Select From Date'
+                      },
+                      {
+                        name: 'toDate',
+                        label: 'label.toDate',
+                        type: 'date',
+                        validations: { required: false },
+                        placeholder: 'Select To Date'
+                      },
+                      {
+                        name: 'remarks',
+                        label: 'label.remarks',
+                        type: 'text',
+                        validations: { required: true },
+                        errorMessages: { required: 'Remarks is required' },
+                        placeholder: 'Enter remarks'
                       }
                     ],
                     allowAdd: true,
