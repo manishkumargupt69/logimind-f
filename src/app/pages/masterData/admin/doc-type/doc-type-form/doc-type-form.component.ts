@@ -1,34 +1,29 @@
 import { TranslationService } from '@/core/i18n/translation.service';
-import { Component, OnInit, inject } from '@angular/core';
-import { UtilityService } from 'src/app/layout/service/utility.service';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
-import { ReactiveFormsModule } from '@angular/forms';
+import { Component, inject } from '@angular/core';
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
+import { CommonModule } from '@angular/common';
 import { InputTextModule } from 'primeng/inputtext';
 import { ButtonModule } from 'primeng/button';
-import { DropdownModule } from 'primeng/dropdown';
 import { ChipsModule } from 'primeng/chips';
-import { ConfigService } from '@/pages/master/config/config.service';
-import { CommonModule } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
-import { environment } from 'src/environment/environment';
-import { CommonFunctionService } from 'src/app/shared/services/common-function.service';
 import { CheckboxModule } from 'primeng/checkbox';
-import { GlobalService } from '@/pages/masterData/global/global.service';
+import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { DocTypeService } from '../doc-type.service';
+import { UtilityService } from 'src/app/layout/service/utility.service';
+import { QUICK_CODE_ENDPOINTS } from '@/apiEndPoint';
 
 @Component({
   selector: 'app-doc-type-form',
   standalone: true,
-  providers: [],
   imports: [
     CommonModule,
     ReactiveFormsModule,
     InputTextModule,
     ButtonModule,
-    DropdownModule,
+    LazyDropdownComponent,
     CheckboxModule,
-    ChipsModule],
+    ChipsModule
+  ],
   templateUrl: './doc-type-form.component.html',
   styleUrl: './doc-type-form.component.scss'
 })
@@ -38,24 +33,16 @@ export class DocTypeFormComponent {
   readonly t = this.translationService.translate.bind(this.translationService);
 
   editForm!: FormGroup;
-  docOptions: any[] = [];
+  selectedDocumentTypeOption: any = null;
   addEditType: 'Save' | 'Update' = 'Save';
-  tabularFieldData: { [key: string]: any[] } = {};
   isReadOnly = false;
-  endpoints = {
-    quickCode: 'quick/search-generalCode',
-  };
+  endpoints = { quickCode: QUICK_CODE_ENDPOINTS.GET_ALL };
 
   constructor(
     private fb: FormBuilder,
-    private route: ActivatedRoute,
     private router: Router,
-    private configService: ConfigService,
-    private http: HttpClient,
-    private commonFunctionService: CommonFunctionService,
-    private docTypeService: DocTypeService,
-    private globalService: GlobalService,
-  ) { }
+    private docTypeService: DocTypeService
+  ) {}
 
   ngOnInit(): void {
     this.editForm = this.fb.group({
@@ -67,11 +54,8 @@ export class DocTypeFormComponent {
     const state = window.history.state;
     if (state && state.row) {
       this.addEditType = 'Update';
-      // If editing, fetch detail and patch form
       this.docTypeService.detailDocType(state.row.id, {
-        include: {
-          documentType: { select: { id: true, codeValue: true } }
-        }
+        include: { documentType: { select: { id: true, codeValue: true } } }
       }).subscribe((res: any) => {
         const data = res?.data?.data || {};
         this.editForm.patchValue({
@@ -79,15 +63,21 @@ export class DocTypeFormComponent {
           description: data.description || '',
           category: data.category || []
         });
+        if (data.documentType) {
+          this.selectedDocumentTypeOption = {
+            id: data.documentType.id,
+            codeValue: data.documentType.codeValue
+          };
+        }
       });
     } else {
       this.addEditType = 'Save';
     }
+
     if (state && state.viewOnly) {
       this.isReadOnly = true;
       this.editForm.disable({ emitEvent: false });
     }
-    this.loadDocTypeOptions();
   }
 
   onSubmit() {
@@ -100,7 +90,7 @@ export class DocTypeFormComponent {
     this.router.navigate(['/masterData/admin/doc-type']);
   }
 
-  onUpdateTripsheet() {
+  private onUpdateTripsheet() {
     if (this.editForm.valid) {
       const id = window?.history?.state?.row?.id;
       const data = {
@@ -111,9 +101,7 @@ export class DocTypeFormComponent {
       if (id) {
         this.docTypeService.updateDocType(id, data).subscribe({
           next: (res: any) => {
-            this.utilityService.showSuccess(
-              res?.message
-            );
+            this.utilityService.showSuccess(res?.message);
             this.router.navigate(['/masterData/admin/doc-type']);
           },
           error: (err: any) => {
@@ -123,9 +111,7 @@ export class DocTypeFormComponent {
       } else {
         this.docTypeService.addDocType(data).subscribe({
           next: (res: any) => {
-            this.utilityService.showSuccess(
-              res?.message
-            );
+            this.utilityService.showSuccess(res?.message);
             this.router.navigate(['/masterData/admin/doc-type']);
           },
           error: (err: any) => {
@@ -135,37 +121,4 @@ export class DocTypeFormComponent {
       }
     }
   }
-
-  loadDocTypeOptions() {
-    this.globalService.getQuickCode({
-      filters: { codeType: 'DocumentType' },
-      sortBy: 'codeValue', sortOrder: 'asc'
-    }).subscribe((res: any) => {
-      this.docOptions = (res?.data?.data || []).map((item: any) => ({
-        label: item.codeValue,
-        value: item.id
-      }));
-    });
-  }
-
-  onDocTypeDropdownTypeahead(event: any) {
-    const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrls.api}${this.endpoints.quickCode}`;
-    this.commonFunctionService.typeaheadDropdown(
-      endpoint,
-      searchTerm,
-      'codeValue',
-      { filters: { codeType: 'DocumentType' }, sortBy: 'codeValue', sortOrder: 'asc' }
-    ).subscribe((res: any) => {
-      const arr = res?.data?.data || [];
-      this.docOptions = arr.map((s: any) => ({
-        value: s.id,
-        label: s.codeValue,
-      }));
-    });
-  }
 }
-
-
-
-

@@ -3893,6 +3893,28 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     const { documents, ...payloadRest } = formValueWithDates;
     // Remove keys with empty string, null, undefined, or empty array, and only include visible fields
     const payload = this.cleanDeep(payloadRest, this.isFieldVisible.bind(this));
+
+    // Convert each shipment's totalWeight to TON and totalVolume to CFT in the payload only.
+    // The form array values remain unchanged.
+    if (Array.isArray(payload.shipmentDetails)) {
+      payload.shipmentDetails = payload.shipmentDetails.map((shipment: any) => {
+        const s = { ...shipment };
+        if (s.totalWeight != null) {
+          s.totalWeight = this.roundToDecimals(this.convertWeightToMt(Number(s.totalWeight), s.weightUom), 3);
+        }
+        if (s.totalVolume != null) {
+          s.totalVolume = this.roundToDecimals(this.convertVolumeToCft(Number(s.totalVolume), s.volumeUom), 3);
+        }
+        return s;
+      });
+    }
+    const convertedTotalWeight = Array.isArray(payload.shipmentDetails)
+      ? this.roundToDecimals(payload.shipmentDetails.reduce((sum: number, s: any) => sum + (Number(s.totalWeight) || 0), 0), 3)
+      : 0;
+    const convertedTotalVolume = Array.isArray(payload.shipmentDetails)
+      ? this.roundToDecimals(payload.shipmentDetails.reduce((sum: number, s: any) => sum + (Number(s.totalVolume) || 0), 0), 3)
+      : 0;
+
     payload.bookingJobs = this.bookingJobs.length ? this.bookingJobs : [];
 
     if (this.fromPage === 'CN') {
@@ -3927,13 +3949,13 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
     payload.bookingJobs && payload.bookingJobs.length && payload.bookingJobs.forEach((job: any) => {
       job.totalPackages = this.getTotalGoodsQuantity() || 0;
-      job.totalWeight = this.getTotalWeight() || 0;
-      job.totalVolume = this.getTotalVolume() || 0;
+      job.totalWeight = convertedTotalWeight;
+      job.totalVolume = convertedTotalVolume;
       job.totalDistance = this.getTotalDistance() || 0;
     });
 
-    payload.totalWeight = this.getTotalWeight();
-    payload.totalVolume = this.getTotalVolume();
+    payload.totalWeight = convertedTotalWeight;
+    payload.totalVolume = convertedTotalVolume;
     payload.totalPackages = this.getTotalGoodsQuantity();
     payload.totalDistance = this.getTotalDistance();
 
@@ -4967,6 +4989,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       case 'KILOGRAMS':
         return value / 1000;
       case 'G':
+      case 'GM':
       case 'GRAM':
       case 'GRAMS':
         return value / 1_000_000;

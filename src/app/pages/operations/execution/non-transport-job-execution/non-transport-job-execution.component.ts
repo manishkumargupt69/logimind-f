@@ -10,12 +10,14 @@ import { MenuModule } from 'primeng/menu';
 import { MenuItem } from 'primeng/api';
 import { TabsModule } from 'primeng/tabs';
 import { FormsModule } from '@angular/forms';
-import { SelectModule } from 'primeng/select';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { ConfigService } from '@/pages/master/config/config.service';
 import { BookingService } from '@/pages/booking-request/services/booking.service';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { UtilityService } from '@/layout/service/utility.service';
+import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
+import { EMPLOYEE_ENDPOINTS } from '@/apiEndPoint';
+import { environment } from 'src/environment/environment';
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 
@@ -148,11 +150,10 @@ interface JobInstruction {
 
 interface ResourceAssignmentRow {
   employeeId: string | null;
-  employee?: {
-    id?: string;
-    nameCode?: string;
-  };
-  options?: Array<{ label: string; value: string }>;
+  employeeNameCode?: string;
+  selectedEmployeeData?: { id: string; nameCode: string } | null;
+  /** Raw API field — populated by backend, not used directly in UI */
+  employee?: { id?: string; nameCode?: string };
 }
 
 interface ResourceRoleSection {
@@ -160,6 +161,8 @@ interface ResourceRoleSection {
   roleName: string;
   qty: number;
   assignments: ResourceAssignmentRow[];
+  employeePayload: any;
+  collapsed: boolean;
 }
 
 type TaskOperationType = 'start' | 'end' | 'completeAction';
@@ -177,7 +180,7 @@ type TaskOperationType = 'start' | 'end' | 'completeAction';
     MenuModule,
     TabsModule,
     FormsModule,
-    SelectModule
+    LazyDropdownComponent
   ],
   templateUrl: './non-transport-job-execution.component.html',
   styleUrl: './non-transport-job-execution.component.scss',
@@ -203,7 +206,7 @@ export class NonTransportJobExecutionComponent {
   showView = false;
   showPlanning = false;
   planningDialogVisible = false;
-  activeTab: string = '0';
+  activeTab: string = '5';
   selectedPlanningRow: BookingJobRow | null = null;
   instructionDialogVisible = false;
   actionDialogVisible = false;
@@ -212,11 +215,12 @@ export class NonTransportJobExecutionComponent {
   jobInstructionsDialogVisible = false;
   assignResourceDialogVisible = false;
   articlesDialogVisible = false;
+  rightPanelCollapsed = false;
   selectedInstructionTask: BookingTask | null = null;
   selectedActionTask: BookingTask | null = null;
   selectedActionList: BookingTaskAction[] = [];
   resourceRoleSections: ResourceRoleSection[] = [];
-  roleEmployeeOptions: Record<string, Array<{ id: string; nameCode?: string }>> = {};
+  readonly employeeEndpoint = environment.baseUrls.api + EMPLOYEE_ENDPOINTS.GET_ALL;
   isSubmittingResources = false;
   isCompletingAction = false;
   taskOperationDialogVisible = false;
@@ -299,13 +303,14 @@ export class NonTransportJobExecutionComponent {
         this.jobInstructionsDialogVisible = false;
         this.assignResourceDialogVisible = false;
         this.articlesDialogVisible = false;
+        this.rightPanelCollapsed = false;
         this.selectedInstructionTask = null;
         this.selectedActionTask = null;
         this.selectedActionList = [];
         this.resourceRoleSections = [];
         this.uniquePackingMaterials = this.buildUniquePackingMaterials();
         this.buildRoleWiseResourceSections();
-        this.activeTab = '0';
+        this.activeTab = '5';
         this.isIssueSlipGenerated = false;
         this.planningDialogVisible = true;
       });
@@ -340,6 +345,10 @@ export class NonTransportJobExecutionComponent {
           select: {
             assignments: { select: { employeeId: true, employee: { select: { nameCode: true, id: true } } } },
             roleId: true,
+            baseUom: true,
+            remark: true,
+            baseQty: true,
+            resourceType: true,
             qty: true,
             role: {
               select: {
@@ -410,6 +419,8 @@ export class NonTransportJobExecutionComponent {
 
         bookingRequest: {
           select: {
+            totalWeight: true,
+            totalVolume: true,
             articles: {
               select: {
                 articleName: true,
@@ -502,7 +513,7 @@ export class NonTransportJobExecutionComponent {
 
   closePlanningDialog(): void {
     this.planningDialogVisible = false;
-    this.activeTab = '0';
+    this.activeTab = '5';
     this.selectedPlanningRow = null;
     this.instructionDialogVisible = false;
     this.actionDialogVisible = false;
@@ -511,6 +522,7 @@ export class NonTransportJobExecutionComponent {
     this.jobInstructionsDialogVisible = false;
     this.assignResourceDialogVisible = false;
     this.articlesDialogVisible = false;
+    this.rightPanelCollapsed = false;
     this.selectedInstructionTask = null;
     this.selectedActionTask = null;
     this.selectedActionList = [];
@@ -687,6 +699,10 @@ export class NonTransportJobExecutionComponent {
       return;
     }
     row.employeeId = employeeId || null;
+    if (!employeeId) {
+      row.selectedEmployeeData = null;
+      row.employeeNameCode = '';
+    }
 
     if (employeeId) {
       const isDuplicate = this.resourceRoleSections.some((s, si) =>
@@ -700,108 +716,25 @@ export class NonTransportJobExecutionComponent {
     }
   }
 
-  private loadEmployeesForRole(roleId: string, force = false): void {
-    if (!roleId) {
+  onEmployeeOptionSelect(sectionIndex: number, rowIndex: number, option: { id: string; nameCode: string } | null): void {
+    const section = this.resourceRoleSections[sectionIndex];
+    if (!section) {
       return;
     }
-
-    if (!force && this.roleEmployeeOptions[roleId]?.length) {
+    const row = section.assignments[rowIndex];
+    if (!row) {
       return;
     }
+    row.selectedEmployeeData = option ? { id: option.id, nameCode: option.nameCode } : null;
+    row.employeeNameCode = option?.nameCode || '';
+  }
 
-    const payload = {
+  buildEmployeePayload(roleId: string): any {
+    return {
       filters: { roleId },
       select: { id: true, nameCode: true },
-      limit: 200,
-      page: 1,
       sortBy: 'nameCode',
       sortOrder: 'asc'
-    };
-
-    this.configService.getEmployee(payload).subscribe((response) => {
-      const apiOptions = response?.data?.data || [];
-      this.roleEmployeeOptions[roleId] = this.mergeEmployeeOptions(this.roleEmployeeOptions[roleId], apiOptions);
-
-      this.resourceRoleSections.forEach((section) => {
-        if (section.roleId === roleId) {
-          section.assignments.forEach((assignment) => {
-            const mergedOpts = new Map<string, { label: string; value: string }>();
-            (assignment.options || []).forEach(opt => mergedOpts.set(opt.value, opt));
-            this.roleEmployeeOptions[roleId].forEach(emp => {
-              mergedOpts.set(emp.id, { label: emp.nameCode || emp.id, value: emp.id });
-            });
-            assignment.options = Array.from(mergedOpts.values());
-          });
-        }
-      });
-    });
-  }
-
-  private mergeEmployeeOptions(
-    existing: Array<{ id: string; nameCode?: string }> = [],
-    incoming: Array<{ id: string; nameCode?: string }> = []
-  ): Array<{ id: string; nameCode?: string }> {
-    const merged = new Map<string, { id: string; nameCode?: string }>();
-
-    [...existing, ...incoming].forEach((option) => {
-      const id = option?.id;
-      if (!id) {
-        return;
-      }
-
-      const previous = merged.get(id);
-      if (!previous) {
-        merged.set(id, { id, nameCode: option?.nameCode });
-        return;
-      }
-
-      merged.set(id, {
-        id,
-        nameCode: previous.nameCode || option?.nameCode
-      });
-    });
-
-    return Array.from(merged.values());
-  }
-
-  private extractEmployeeOptionsFromAssignments(assignments: ResourceAssignmentRow[]): {
-    options: Array<{ id: string; nameCode?: string }>;
-    hasMissingEmployeeDetails: boolean;
-  } {
-    const optionsMap = new Map<string, { id: string; nameCode?: string }>();
-    let hasMissingEmployeeDetails = false;
-
-    assignments.forEach((assignment) => {
-      const employeeId = assignment?.employeeId || assignment?.employee?.id || '';
-      if (!employeeId) {
-        return;
-      }
-
-      const employeeName = assignment?.employee?.nameCode || '';
-      if (!employeeName) {
-        hasMissingEmployeeDetails = true;
-      }
-
-      const existing = optionsMap.get(employeeId);
-      if (!existing) {
-        optionsMap.set(employeeId, {
-          id: employeeId,
-          nameCode: employeeName || undefined
-        });
-        return;
-      }
-
-      if (!existing.nameCode && employeeName) {
-        optionsMap.set(employeeId, {
-          id: employeeId,
-          nameCode: employeeName
-        });
-      }
-    });
-
-    return {
-      options: Array.from(optionsMap.values()),
-      hasMissingEmployeeDetails
     };
   }
 
@@ -814,8 +747,8 @@ export class NonTransportJobExecutionComponent {
       return false;
     }
 
-    return this.resourceRoleSections.some((section) =>
-      section.assignments.some((assignment) => !!assignment.employeeId)
+    return this.resourceRoleSections.every((section) =>
+      section.assignments.every((assignment) => !!assignment.employeeId)
     );
   }
 
@@ -825,8 +758,11 @@ export class NonTransportJobExecutionComponent {
       return;
     }
 
-    if (!this.canSubmitAssignedResources()) {
-      this.utilityService.showWarn(this.t('errorMessages.completeMandatoryFields', 'Please complete all required fields.'));
+    const allFilled = this.resourceRoleSections.every((section) =>
+      section.assignments.every((assignment) => !!assignment.employeeId)
+    );
+    if (!allFilled) {
+      this.utilityService.showWarn(this.t('errorMessages.allEmployeesMustBeAssigned', 'All employee rows must be filled before submitting.'));
       return;
     }
 
@@ -1092,7 +1028,6 @@ export class NonTransportJobExecutionComponent {
   private buildRoleWiseResourceSections(): void {
     const resources = this.selectedPlanningRow?.jobResources || [];
     const grouped = new Map<string, ResourceRoleSection>();
-    const rolesToFetchEmployees = new Set<string>();
 
     resources.forEach((resource) => {
       const roleId = resource.roleId || '';
@@ -1101,27 +1036,17 @@ export class NonTransportJobExecutionComponent {
       }
 
       const assignmentData = resource.assignments || [];
-      const assignmentEmployeeData = this.extractEmployeeOptionsFromAssignments(assignmentData);
-      if (assignmentEmployeeData.options.length) {
-        this.roleEmployeeOptions[roleId] = this.mergeEmployeeOptions(
-          this.roleEmployeeOptions[roleId],
-          assignmentEmployeeData.options
-        );
-      }
-
-      if (!assignmentEmployeeData.options.length || assignmentEmployeeData.hasMissingEmployeeDetails) {
-        rolesToFetchEmployees.add(roleId);
-      }
-
       const qty = Number(resource.qty || 0);
       const prefilledAssignments = assignmentData.map((assignment) => {
-        const empId = assignment?.employeeId || null;
-        const empDisplay = assignment?.employee?.nameCode || empId || '';
+        const empId = assignment?.employeeId || assignment?.employee?.id || null;
+        const empName = assignment?.employee?.nameCode || '';
         return {
           employeeId: empId,
-          options: empId ? [{ label: empDisplay, value: empId }] : []
+          employeeNameCode: empName,
+          selectedEmployeeData: empId ? { id: empId, nameCode: empName } : null
         };
       });
+      const employeePayload = this.buildEmployeePayload(roleId);
       const existing = grouped.get(roleId);
       if (existing) {
         existing.qty += qty;
@@ -1132,7 +1057,7 @@ export class NonTransportJobExecutionComponent {
         const requiredLength = Math.max(existing.qty, existing.assignments.length);
         existing.qty = requiredLength;
         existing.assignments = Array.from({ length: requiredLength }, (_, idx) =>
-          existing.assignments[idx] || { employeeId: null, options: [] }
+          existing.assignments[idx] || { employeeId: null, employeeNameCode: '', selectedEmployeeData: null }
         );
         return;
       }
@@ -1143,14 +1068,15 @@ export class NonTransportJobExecutionComponent {
         roleId,
         roleName: resource.role?.nameCode || '-',
         qty: effectiveQty,
+        employeePayload,
+        collapsed: false,
         assignments: Array.from({ length: effectiveQty }, (_, idx) =>
-          prefilledAssignments[idx] || { employeeId: null, options: [] }
+          prefilledAssignments[idx] || { employeeId: null, employeeNameCode: '', selectedEmployeeData: null }
         )
       });
     });
 
     this.resourceRoleSections = Array.from(grouped.values()).filter((section) => section.qty > 0);
-    rolesToFetchEmployees.forEach((roleId) => this.loadEmployeesForRole(roleId, true));
   }
 
   startTask(task: BookingTask): void {
@@ -1253,21 +1179,18 @@ export class NonTransportJobExecutionComponent {
     return status === 'completed' || status === 'complete' || status === 'ended' || status === 'done';
   }
 
+  toggleRoleSection(sectionIndex: number): void {
+    const section = this.resourceRoleSections[sectionIndex];
+    if (section) {
+      section.collapsed = !section.collapsed;
+    }
+  }
+
   isAssignResourceReadOnly(): boolean {
     const resources = this.selectedPlanningRow?.jobResources || [];
     return resources.some((resource) =>
       (resource.assignments || []).some((assignment) => !!assignment.employeeId)
     );
-  }
-
-  getAssignedEmployeeDisplay(roleId: string, employeeId: string | null | undefined): string {
-    if (!employeeId) {
-      return '-';
-    }
-
-    const options = this.roleEmployeeOptions[roleId] || [];
-    const matched = options.find((employee) => employee?.id === employeeId);
-    return matched?.nameCode || employeeId;
   }
 
   isTaskOperationReadOnly(): boolean {
@@ -1378,62 +1301,5 @@ export class NonTransportJobExecutionComponent {
     });
   }
 
-  onEmployeeSearch(sectionIndex: number, rowIndex: number, event: any): void {
-    const searchTerm = (event?.filter || '').trim();
-    const section = this.resourceRoleSections[sectionIndex];
-    if (!section) {
-      return;
-    }
-    const assignment = section.assignments[rowIndex];
-    if (!assignment) {
-      return;
-    }
-
-    const roleId = section.roleId;
-
-    const payload = this.buildTypeaheadPayload(searchTerm, 'nameCode', {
-      filters: { roleId },
-      select: { id: true, nameCode: true },
-      limit: 100,
-      page: 1,
-      sortBy: 'nameCode',
-      sortOrder: 'asc'
-    });
-
-    this.configService.getEmployee(payload).subscribe((response) => {
-      const apiOptions = response?.data?.data || [];
-      const mergedOpts = new Map<string, { label: string; value: string }>();
-
-      if (assignment.employeeId) {
-        const selectedOpt = assignment.options?.find(opt => opt.value === assignment.employeeId);
-        if (selectedOpt) {
-          mergedOpts.set(selectedOpt.value, selectedOpt);
-        }
-      }
-
-      apiOptions.forEach((emp: any) => {
-        mergedOpts.set(emp.id, { label: emp.nameCode || emp.id, value: emp.id });
-      });
-
-      assignment.options = Array.from(mergedOpts.values());
-    });
-  }
-
-  private buildTypeaheadPayload(searchTerm: string, field: string, payload: any): any {
-    if (searchTerm && searchTerm.length > 0 && searchTerm.length < 2) {
-      return payload;
-    }
-
-    if (!searchTerm || searchTerm.length < 2) {
-      return payload;
-    }
-
-    return {
-      ...payload,
-      filters: {
-        ...(payload?.filters || {}),
-        [field]: { contains: searchTerm }
-      }
-    };
-  }
 }
+

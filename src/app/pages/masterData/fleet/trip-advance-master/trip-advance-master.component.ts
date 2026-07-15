@@ -222,11 +222,9 @@ export class TripAdvanceMasterComponent implements OnInit, OnDestroy {
       accept: () => {
         this.fleetService.deleteTripAdvanceMaster(idArray).subscribe({
           next: () => {
-            this.utilityService.showSuccess('Trip advance master(s) deleted successfully.');
             this.getData(this.lastPayload);
           },
-          error: (err) => {
-            this.utilityService.showError(err?.error?.message || 'Error deleting trip advance master(s).');
+          error: () => {
           }
         });
       }

@@ -195,7 +195,7 @@ export class JobMasterEditComponent implements OnInit {
     // UOM response transform: API returns [{options: ['kg','g',...]}], flatten for lazy dropdown
     readonly uomResponseTransform = (res: any): any[] =>
         (res?.data?.data || []).flatMap((item: any) =>
-            (item.options || []).map((option: string) => ({ label: option, value: option }))
+            (item.optionDetails || []).map((option: any) => ({ label: option.aliasName||option.value, value: option.value }))
         );
 
     // Static payloads for lazy dropdowns
