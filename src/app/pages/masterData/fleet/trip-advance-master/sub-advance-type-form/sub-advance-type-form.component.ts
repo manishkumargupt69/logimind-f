@@ -247,7 +247,7 @@ export class SubAdvanceTypeFormComponent implements OnDestroy {
       previousTripAdvance: !!sub.withoutTripAllow && sub.advanceGoOn === 'PREVIOUS_TRIP',
       nextTripAdv: !!sub.withoutTripAllow && sub.advanceGoOn === 'NEXT_TRIP',
       budgeted: !!sub.budgeted,
-      perDayApproveLimit: sub.perDayApproveLimit ?? null
+      perDayApproveLimit: sub.perDayApproveLimit ?? 0
     };
   }
   ngOnDestroy(): void {
