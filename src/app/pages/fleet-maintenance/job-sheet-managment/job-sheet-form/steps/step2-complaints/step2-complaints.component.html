@@ -2,177 +2,154 @@
   <!-- Header + Add Button -->
   <div class="flex justify-between items-center mb-3">
     <h4 class="font-bold text-lg m-0">{{ t('label.driverComplaints', 'Driver Complaints') }}</h4>
-    <button *ngIf="!isReadOnly && !showFormPanel" pButton type="button" icon="pi pi-plus"
+    <button *ngIf="!isReadOnly" pButton type="button" icon="pi pi-plus"
       [label]="t('buttons.addComplaint', 'Add Complaint')" class="p-button p-button-primary p-button-sm"
-      (click)="openAddComplaint()"></button>
+      (click)="addManualComplaint()"></button>
   </div>
-
-  <!-- Expandable Form Panel -->
-  @if(showFormPanel) {
-  <div class="bg-gray-50 border border-gray-200 rounded-lg p-3 mb-3">
-    <div [formGroup]="complaintForm">
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-2 items-end">
-        <!-- Complaint -->
-        <div class="flex flex-col gap-1 p-fluid col-span-12 md:col-span-4 lg:col-span-3">
-          <label for="complaintText" class="font-semibold text-xs text-gray-700">
-            {{ t('label.complaint', 'Complaint') }} <span class="text-red-500">*</span>
-          </label>
-          <input pInputText id="complaintText" formControlName="complaint" class="w-full"
-            [placeholder]="t('placeholder.enterComplaint', 'Enter complaint details')" />
-          <div class="error-message text-red-500 text-xs mt-0.5"
-            *ngIf="complaintForm.get('complaint')?.invalid && complaintForm.get('complaint')?.touched">
-            {{ t('errorMessages.complaintRequired', 'Complaint is required') }}
-          </div>
-        </div>
-        <!-- Date (hidden) -->
-        <div class="flex-col gap-1 p-fluid hidden">
-          <label for="complaintDate" class="font-semibold text-xs text-gray-700">
-            {{ t('label.date', 'Date') }} <span class="text-red-500">*</span>
-          </label>
-          <p-datepicker id="complaintDate" formControlName="complaintDate" dateFormat="dd-M-yy" appendTo="body"
-            [showTime]="true" hourFormat="24" styleClass="w-full"></p-datepicker>
-        </div>
-
-        <!-- Work Group -->
-        <div class="flex flex-col gap-1 p-fluid col-span-12 md:col-span-4 lg:col-span-2">
-          <label for="workGroupId" class="font-semibold text-xs text-gray-700">
-            {{ t('label.workGroup', 'Work Group') }} <span class="text-red-500" *ngIf="complaintForm.get('moveToWorkList')?.value">*</span>
-          </label>
-          <app-lazy-dropdown id="workGroupId" formControlName="workGroupId" [endpoint]="workGroupEndpoint"
-            [payload]="workGroupPayload" [responseTransform]="workGroupResponseTransform"
-            [placeholder]="t('placeholder.selectGroup', 'Select Group')" [appendToBody]="true"
-            [labelField]="'itemWorkSubGroup.codeValue'" [selectedOptionData]="selectedWorkGroupData"
-            (optionSelect)="onLocalWorkGroupChange($event)"></app-lazy-dropdown>
-          <div class="error-message text-red-500 text-xs mt-0.5"
-            *ngIf="complaintForm.get('workGroupId')?.invalid && complaintForm.get('workGroupId')?.touched">
-            {{ t('errorMessages.workGroupRequired', 'Work Group is required') }}
-          </div>
-        </div>
-
-        <!-- Work Item -->
-        <div class="flex flex-col gap-1 p-fluid col-span-12 md:col-span-4 lg:col-span-2">
-          <label for="workItemId" class="font-semibold text-xs text-gray-700">
-            {{ t('label.workItem', 'Work Item') }} <span class="text-red-500" *ngIf="complaintForm.get('moveToWorkList')?.value">*</span>
-          </label>
-          <app-lazy-dropdown id="workItemId" formControlName="workItemId" [endpoint]="workItemEndpoint"
-            [payload]="workItemPayload" [responseTransform]="workItemResponseTransform"
-            [placeholder]="t('placeholder.selectWorkItem', 'Select Item')" [appendToBody]="true"
-            [labelField]="'nameCode'" [selectedOptionData]="selectedWorkItemData" (optionSelect)="onLocalWorkItemChange($event)"
-            [disabled]="!complaintForm.get('workGroupId')?.value"></app-lazy-dropdown>
-          <div class="error-message text-red-500 text-xs mt-0.5"
-            *ngIf="complaintForm.get('workItemId')?.invalid && complaintForm.get('workItemId')?.touched">
-            {{ t('errorMessages.workItemRequired', 'Work Item is required') }}
-          </div>
-        </div>
-
-        <!-- Action / Remarks -->
-        <div class="flex flex-col gap-1 p-fluid col-span-12 md:col-span-4 lg:col-span-2">
-          <label for="actionRemarks" class="font-semibold text-xs text-gray-700">
-            {{ t('label.actionRemarks', 'Action / Remarks') }}
-          </label>
-          <input pInputText id="actionRemarks" formControlName="actionRemarks" class="w-full"
-            [placeholder]="t('placeholder.enterRemarks', 'Enter remarks')" />
-        </div>
-
-        <!-- Move to Work List -->
-        <div class="flex items-center gap-2 mb-2 col-span-12 md:col-span-4 lg:col-span-1">
-          <p-checkbox id="moveToWorkList" formControlName="moveToWorkList" [binary]="true"></p-checkbox>
-          <label for="moveToWorkList" class="font-semibold text-xs cursor-pointer mb-0 text-gray-700 whitespace-nowrap">
-            {{ t('label.moveToWorkList', 'Move to Work List') }}
-          </label>
-        </div>
-
-        <!-- Audio Recording -->
-        <div class="flex flex-col gap-1 p-fluid col-span-12 md:col-span-4 lg:col-span-12 mt-2">
-          <label class="font-semibold text-xs text-gray-700">
-            {{ t('label.audioRecording', 'Audio Recording') }}
-          </label>
-          <div class="flex items-center gap-2">
-            <button *ngIf="!isRecording && !audioUrl" pButton type="button" icon="pi pi-microphone"
-              class="p-button-rounded p-button-outlined p-button-primary p-button-sm"
-              [label]="t('buttons.startRecording', 'Record')" (click)="startRecording()"></button>
-            <button *ngIf="isRecording" pButton type="button" icon="pi pi-stop-circle"
-              class="p-button-rounded p-button-danger p-button-sm"
-              [label]="t('buttons.stopRecording', 'Stop')" (click)="stopRecording()"></button>
-            
-            <audio *ngIf="audioUrl" [src]="audioUrl" controls class="h-8"></audio>
-            
-            <button *ngIf="audioUrl" pButton type="button" icon="pi pi-trash"
-              class="p-button-rounded p-button-text p-button-danger p-button-sm"
-              [pTooltip]="t('buttons.deleteRecording', 'Delete Recording')" (click)="deleteRecording()"></button>
-
-            <span *ngIf="isRecording" class="text-red-500 text-xs font-semibold animate-pulse flex items-center gap-1">
-              <i class="pi pi-circle-fill" style="font-size: 0.5rem"></i> Recording...
-            </span>
-          </div>
-        </div>
-
-        <!-- Buttons -->
-        <div class="flex justify-end gap-1.5 col-span-12 md:col-span-4 lg:col-span-2 mb-0.5">
-          <button pButton type="button" [label]="t('buttons.cancel', 'Cancel')"
-            class="p-button-outlined p-button-secondary p-button-sm" (click)="closeFormPanel()"></button>
-          <button pButton type="button"
-            [label]="editingComplaintIndex !== null ? t('buttons.update', 'Update') : t('buttons.add', 'Add')"
-            [disabled]="complaintForm.invalid || isUploadingAudio || isRecording" class="p-button p-button-primary p-button-sm"
-            [icon]="isUploadingAudio ? 'pi pi-spin pi-spinner' : ''"
-            (click)="saveComplaint()"></button>
-        </div>
-
-      </div>
-    </div>
-  </div>
-  }
-
 
   <!-- Summary Table -->
   <div class="compact-table-container">
-    <p-table [value]="formArray.controls" styleClass="p-datatable-sm p-datatable-gridlines" responsiveLayout="scroll">
-      <ng-template pTemplate="header">
-        <tr>
-          <th style="width: 3rem" class="text-center">#</th>
-          <th style="width: 12rem">{{ t('label.date', 'Date') }}</th>
-          <th style="width: 14rem">{{ t('label.workGroup', 'Work Group') }}</th>
-          <th style="width: 14rem">{{ t('label.workItem', 'Work Item') }}</th>
-          <th>{{ t('label.complaint', 'Complaint') }}</th>
-          <th>{{ t('label.actionRemarks', 'Action / Remarks') }}</th>
-          <th style="width: 14rem" class="text-center">{{ t('label.audio', 'Audio') }}</th>
-          <th style="width: 8rem" class="text-center">{{ t('label.moveToWorkList', 'Move to Work List') }}</th>
-          <th *ngIf="!isReadOnly" style="width: 5.5rem" class="text-center">{{ t('label.action', 'Action') }}</th>
-        </tr>
-      </ng-template>
-      <ng-template pTemplate="body" let-ctrl let-i="rowIndex">
-        <tr>
-          <td class="text-center text-sm">{{ i + 1 }}</td>
-          <td>{{ ctrl.get('complaintDate')?.value | date:'dd-MMM-yyyy HH:mm' }}</td>
-          <td>{{ getWorkGroupName(ctrl.get('workGroupId')?.value, ctrl.get('workGroupName')?.value) }}</td>
-          <td>{{ getWorkItemName(ctrl.get('workItemId')?.value, ctrl.get('workItemName')?.value) }}</td>
-          <td>{{ ctrl.get('complaint')?.value }}</td>
-          <td>{{ ctrl.get('actionRemarks')?.value || '—' }}</td>
-          <td class="text-center">
-            <audio *ngIf="ctrl.get('audioUrl')?.value" [src]="getAudioUrl(ctrl.get('audioUrl')?.value)" controls class="h-8 w-full max-w-[12rem]"></audio>
-            <span *ngIf="!ctrl.get('audioUrl')?.value" class="text-gray-400 text-xs">{{ t('label.noAudio', 'No Audio') }}</span>
-          </td>
-          <td class="text-center">
-            <p-checkbox [ngModel]="ctrl.get('moveToWorkList')?.value" [binary]="true" [disabled]="true"></p-checkbox>
-          </td>
-          <td *ngIf="!isReadOnly" class="text-center">
-            <div class="flex justify-center gap-1">
-              <button pButton type="button" icon="pi pi-pencil" class="p-button-rounded p-button-text p-button-sm"
-                (click)="openEditComplaint(i)"></button>
-              <button pButton type="button" icon="pi pi-trash"
-                class="p-button-rounded p-button-danger p-button-text p-button-sm"
-                (click)="removeComplaint.emit(i)"></button>
-            </div>
-          </td>
-        </tr>
-      </ng-template>
-      <ng-template pTemplate="emptymessage">
-        <tr>
-          <td [attr.colspan]="isReadOnly ? 7 : 8" class="text-center p-4">
-            {{ t('label.noComplaints', 'No complaints added.') }}
-          </td>
-        </tr>
-      </ng-template>
-    </p-table>
+    <app-sortable-filter-table
+      [data]="complaintsTableData()"
+      [columns]="complaintTableColumns"
+      [cellTemplates]="complaintCellTemplates"
+      [actionTemplate]="!isReadOnly ? complaintActions : null"
+      [actionHeader]="t('label.action', 'Action')"
+      [emptyMessage]="t('label.noComplaints', 'No complaints added.')"
+      [frozenActionColumn]="true">
+    </app-sortable-filter-table>
   </div>
+
+  <!-- Custom Column Cell Templates -->
+  <ng-template #lineNoCol let-row let-origIdx="origIdx">
+    <span class="text-sm">{{ origIdx + 1 }}</span>
+  </ng-template>
+
+  <ng-template #workGroupCol let-row>
+    <div [formGroup]="row" class="w-full p-fluid">
+      <app-lazy-dropdown *ngIf="!isReadOnly"
+        formControlName="workGroupId"
+        [endpoint]="workGroupEndpoint" [payload]="workGroupPayload"
+        [responseTransform]="workGroupResponseTransform"
+        [placeholder]="t('placeholder.selectGroup', 'Select Group')"
+        [appendToBody]="true" [labelField]="'itemWorkSubGroup.codeValue'"
+        [selectedOptionData]="{ value: row.get('workGroupId')?.value, label: row.get('workGroupName')?.value }"
+        (optionSelect)="onRowWorkGroupChange($event, row)"
+        [class.ng-invalid]="row.get('workGroupId')?.invalid && row.get('workGroupId')?.touched"
+        [class.ng-dirty]="row.get('workGroupId')?.invalid && row.get('workGroupId')?.touched"></app-lazy-dropdown>
+      <div class="error-message text-red-500 text-xs mt-0.5"
+        *ngIf="!isReadOnly && row.get('workGroupId')?.invalid && row.get('workGroupId')?.touched">
+        {{ t('errorMessages.workGroupRequired', 'Work Group is required') }}
+      </div>
+      <span *ngIf="isReadOnly" class="text-sm">
+        {{ row.get('workGroupName')?.value || '—' }}
+      </span>
+    </div>
+  </ng-template>
+
+  <ng-template #workItemCol let-row>
+    <div [formGroup]="row" class="w-full p-fluid">
+      <app-lazy-dropdown *ngIf="!isReadOnly"
+        formControlName="workItemId"
+        [endpoint]="workItemEndpoint"
+        [payload]="getRowWorkItemPayload(row.get('workGroupId')?.value)"
+        [responseTransform]="workItemResponseTransform"
+        [placeholder]="t('placeholder.selectWorkItem', 'Select Item')"
+        [appendToBody]="true" [labelField]="'nameCode'"
+        [disabled]="!row.get('workGroupId')?.value"
+        [selectedOptionData]="{ value: row.get('workItemId')?.value, label: row.get('workItemName')?.value }"
+        (optionSelect)="onRowWorkItemChange($event, row)"
+        [class.ng-invalid]="row.get('workItemId')?.invalid && row.get('workItemId')?.touched"
+        [class.ng-dirty]="row.get('workItemId')?.invalid && row.get('workItemId')?.touched"></app-lazy-dropdown>
+      <div class="error-message text-red-500 text-xs mt-0.5"
+        *ngIf="!isReadOnly && row.get('workItemId')?.invalid && row.get('workItemId')?.touched">
+        {{ t('errorMessages.workItemRequired', 'Work Item is required') }}
+      </div>
+      <span *ngIf="isReadOnly" class="text-sm">
+        {{ row.get('workItemName')?.value || '—' }}
+      </span>
+    </div>
+  </ng-template>
+
+  <ng-template #complaintCol let-row>
+    <div [formGroup]="row" class="w-full p-fluid">
+      <input *ngIf="!isReadOnly" pInputText formControlName="complaint"
+        [placeholder]="t('placeholder.enterComplaint', 'Enter complaint details')" class="w-full p-inputtext-sm"
+        [class.ng-invalid]="row.get('complaint')?.invalid && row.get('complaint')?.touched"
+        [class.ng-dirty]="row.get('complaint')?.invalid && row.get('complaint')?.touched" />
+      <div class="error-message text-red-500 text-xs mt-0.5"
+        *ngIf="!isReadOnly && row.get('complaint')?.invalid && row.get('complaint')?.touched">
+        {{ t('errorMessages.complaintRequired', 'Complaint is required') }}
+      </div>
+      <span *ngIf="isReadOnly" class="text-sm">
+        {{ row.get('complaint')?.value || '—' }}
+      </span>
+    </div>
+  </ng-template>
+
+  <ng-template #actionRemarksCol let-row>
+    <div [formGroup]="row" class="w-full p-fluid">
+      <input *ngIf="!isReadOnly" pInputText formControlName="actionRemarks"
+        [placeholder]="t('placeholder.enterRemarks', 'Enter remarks')" class="w-full p-inputtext-sm" />
+      <span *ngIf="isReadOnly" class="text-sm">
+        {{ row.get('actionRemarks')?.value || '—' }}
+      </span>
+    </div>
+  </ng-template>
+
+  <ng-template #audioCol let-row let-origIdx="origIdx">
+    <div class="flex justify-center items-center gap-2">
+      <!-- Read only mode -->
+      <ng-container *ngIf="isReadOnly">
+        <audio *ngIf="row.get('audioUrl')?.value" [src]="getAudioUrl(row.get('audioUrl')?.value)" controls class="h-8 w-36"></audio>
+        <span *ngIf="!row.get('audioUrl')?.value" class="text-gray-400 text-xs">{{ t('label.noAudio', 'No Audio') }}</span>
+      </ng-container>
+
+      <!-- Editable mode -->
+      <ng-container *ngIf="!isReadOnly">
+        <!-- If recording this specific row -->
+        <ng-container *ngIf="isRecording && recordingRowIndex === origIdx">
+          <button pButton type="button" icon="pi pi-stop-circle"
+            class="p-button-rounded p-button-danger p-button-sm"
+            [pTooltip]="t('buttons.stopRecording', 'Stop')" (click)="stopRecordingForRow(row)"></button>
+          <span class="text-red-500 text-xs font-semibold animate-pulse flex items-center gap-0.5">
+            <i class="pi pi-circle-fill" style="font-size: 0.4rem"></i> Rec...
+          </span>
+        </ng-container>
+
+        <!-- If not recording and audio URL is not set -->
+        <ng-container *ngIf="(!isRecording || recordingRowIndex !== origIdx) && !row.get('audioUrl')?.value">
+          <button pButton type="button" icon="pi pi-microphone"
+            class="p-button-rounded p-button-outlined p-button-primary p-button-sm"
+            [disabled]="isRecording"
+            [pTooltip]="t('buttons.startRecording', 'Record')" (click)="startRecordingForRow(origIdx)"></button>
+          <span class="text-gray-400 text-xs">{{ t('label.noAudio', 'No Audio') }}</span>
+        </ng-container>
+
+        <!-- If audio URL is set -->
+        <ng-container *ngIf="row.get('audioUrl')?.value">
+          <audio [src]="getAudioUrl(row.get('audioUrl')?.value)" controls class="h-8 w-36"></audio>
+          <button pButton type="button" icon="pi pi-trash"
+            class="p-button-rounded p-button-text p-button-danger p-button-sm"
+            [pTooltip]="t('buttons.deleteRecording', 'Delete Recording')" (click)="deleteRecordingForRow(row)"></button>
+        </ng-container>
+      </ng-container>
+    </div>
+  </ng-template>
+
+  <ng-template #moveToWorkListCol let-row>
+    <div [formGroup]="row" class="flex justify-center items-center">
+      <p-checkbox formControlName="moveToWorkList" [binary]="true" [disabled]="isReadOnly"
+        (onChange)="onRowMoveToWorkListChange(row)"></p-checkbox>
+    </div>
+  </ng-template>
+
+  <ng-template #complaintActions let-row let-origIdx="origIdx">
+    <div class="flex justify-center gap-1">
+      <button pButton type="button" icon="pi pi-trash"
+        class="p-button-rounded p-button-danger p-button-text p-button-sm" (click)="removeComplaint.emit(origIdx)"
+        [disabled]="isReadOnly"></button>
+    </div>
+  </ng-template>
+
 </div>

@@ -25,6 +25,7 @@ import { environment } from 'src/environment/environment';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { DEFAULT_LANGUAGE_CODE } from '@/core/i18n/default-language';
 import { GlobalService } from '@/pages/masterData/global/global.service';
+import { SessionContextService } from '@/core/session/session-context.service';
 
 @Component({
     selector: '[app-topbar]',
@@ -724,6 +725,7 @@ export class AppTopbar implements OnInit, OnDestroy {
     readonly t = this.translationService.translate.bind(this.translationService);
     masterDataService = inject(MasterDataService);
     globalService = inject(GlobalService);
+    private sessionCtx = inject(SessionContextService);
     private cdr = inject(ChangeDetectorRef);
     clientLogoUrl: string = '';
     hasClientLogo: boolean = false;
@@ -1016,13 +1018,8 @@ export class AppTopbar implements OnInit, OnDestroy {
                 if (response?.status === 'success' || response?.data) {
                     const loginData = response.data || response;
 
-                    [
-                        'selectCompanyId', 'selectedCompany',
-                        'selectBranchId', 'selectedBranch',
-                        'selectedRole', 'selectedYear',
-                        'ProfileImage',
-                    ].forEach((k) => localStorage.removeItem(k));
-
+                    // saveLoginInfo() now calls sessionFacade.clear() internally,
+                    // so stale context keys are already removed before fresh data is saved.
                     await this.translationService.clearTableSettingsCache();
 
                     await this.auth.saveLoginInfo(loginData);
@@ -1042,22 +1039,20 @@ export class AppTopbar implements OnInit, OnDestroy {
     }
     // ──────────────────────────────────────────────────────────────────────────
 
-    private persistFinancialYear(yearCode: string) {
-        localStorage.setItem('selectedYear', yearCode || '');
+    private persistFinancialYear(yearCode: string, broadcast = false) {
+        this.sessionCtx.setYear(yearCode || '', broadcast);
     }
 
-    private persistCompanySelection(companyId: string, companyName: string) {
-        localStorage.setItem('selectCompanyId', companyId || '');
-        localStorage.setItem('selectedCompany', companyName || '');
+    private persistCompanySelection(companyId: string, companyName: string, broadcast = false) {
+        this.sessionCtx.setCompany(companyId || '', companyName || '', broadcast);
     }
 
-    private persistBranchSelection(branchId: string, branchCode: string) {
-        localStorage.setItem('selectBranchId', branchId || '');
-        localStorage.setItem('selectedBranch', branchCode || '');
+    private persistBranchSelection(branchId: string, branchCode: string, broadcast = false) {
+        this.sessionCtx.setBranch(branchId || '', branchCode || '', broadcast);
     }
 
-    private persistRoleSelection(roleId: string, roleName: string) {
-        localStorage.setItem('selectedRole', JSON.stringify({ roleId: roleId || '', role: roleName || '' }));
+    private persistRoleSelection(roleId: string, roleName: string, broadcast = false) {
+        this.sessionCtx.setRole(roleId || '', roleName || '', broadcast);
     }
 
     setRolesForSelectedCompany() {
@@ -1087,7 +1082,7 @@ export class AppTopbar implements OnInit, OnDestroy {
     onCompanySelect(c: any) {
         this.selectedCompany = c.company?.name;
         this.selectCompany = c.companyId;
-        this.persistCompanySelection(this.selectCompany || '', this.selectedCompany || '');
+        this.persistCompanySelection(this.selectCompany || '', this.selectedCompany || '', true); // broadcast
         this.resolveCompanyDefaults(c);
         this.setRolesForSelectedCompany();
         setTimeout(() => {
@@ -1130,7 +1125,7 @@ export class AppTopbar implements OnInit, OnDestroy {
         this.isRoleSwitching = true;
 
         this.auth.switchRole(roleId).subscribe({
-            next: (response: any) => {
+            next: async (response: any) => {
                 this.isRoleSwitching = false;
                 if (response?.status === 'success' && response?.data) {
                     const newRoleData = response.data;
@@ -1147,13 +1142,45 @@ export class AppTopbar implements OnInit, OnDestroy {
                         role: roleName,
                         roleId: newRoleData.roleId
                     }));
+                    // Broadcast the confirmed role (with backend-resolved roleId) to all other tabs.
+                    this.sessionCtx.setRole(newRoleData.roleId, roleName, true);
 
                     this.auth.getSelectedRole({ role: roleName, roleId: newRoleData.roleId });
 
                     const loginInfo = this.auth.getLoginInfo();
                     if (loginInfo?.userData) {
                         loginInfo.userData.defaultRole = newRoleData;
+                        // Sync the new roleComponent into the userRole array entry so that
+                        // hydrateFromStoredSession() resolves fresh data on next page load.
+                        if (Array.isArray(loginInfo.userData.userRole)) {
+                            const urIdx = loginInfo.userData.userRole.findIndex(
+                                (ur: any) => ur?.roleId === newRoleData.roleId || ur?.role?.roleId === newRoleData.roleId
+                            );
+                            if (urIdx >= 0) {
+                                loginInfo.userData.userRole[urIdx] = {
+                                    ...loginInfo.userData.userRole[urIdx],
+                                    role: {
+                                        ...(loginInfo.userData.userRole[urIdx].role || {}),
+                                        roleId: newRoleData.roleId,
+                                        roleName: newRoleData.roleName,
+                                        roleComponent: newRoleData.roleComponent
+                                    }
+                                };
+                            }
+                        }
                         localStorage.setItem('loginInfo', JSON.stringify(loginInfo));
+                    }
+                    // Clear all cached language menus so the new role starts with a clean
+                    // menu cache. Stale translations from the old role won't bleed through.
+                    await this.translationService.clearMenuCache();
+                    // Await IDB write before navigating so the new page load reads correct state.
+                    await this.roleManagementService.flushPermissionContext();
+                    // Seed the role-scoped language cache with the new role's component structure
+                    // so that syncRoleComponentFromMenuCache and hydrateLanguageOnLoad find fresh data
+                    // and never fall back to another role's plain-key cache.
+                    if (Array.isArray(newRoleData.roleComponent) && newRoleData.roleComponent.length > 0) {
+                        const langCode = (this.translationService.languageCode() || DEFAULT_LANGUAGE_CODE).trim().toLowerCase();
+                        await this.translationService.saveMenuRoleScoped(langCode, newRoleData.roleId, newRoleData.roleComponent);
                     }
                     if (this.roleDropdown) this.roleDropdown.hide();
                     void this.translationService.clearTableSettingsCache();
@@ -1375,25 +1402,49 @@ export class AppTopbar implements OnInit, OnDestroy {
         const selectedLanguageCode = this.normalizeLanguageCode(this.selectedLanguage?.code) || DEFAULT_LANGUAGE_CODE;
 
         try {
-            // On explicit language switch, reset language-related IndexedDB cache and use fresh API data only.
+            // Persist the new language code to localStorage + signals IMMEDIATELY so that
+            // every API request fired by reactive effects (e.g. master-list loadTableSettings)
+            // carries the correct Language header from this point forward.
+            this.sessionCtx.setLanguage(selectedLanguageCode, false); // local-only, no broadcast yet
+
+            // Reset the in-memory sidebar to base permissions RIGHT NOW so old translated
+            // labels from the previous language do not show during the async fetch.
+            this.roleManagementService.clearMenuForLanguageSwitch();
+
+            // Reset language-related IndexedDB cache (menus + dictionaries + table settings).
             await this.translationService.clearLanguageRelatedCache();
+
+            // Skip the language API call if this role has no sidebar permissions.
+            // The sidebar will remain blank — there is nothing to translate.
+            const hasMenuPermissions = this.roleManagementService.getPermissionRoleComponent().length > 0;
+            if (!activeRoleId || !hasMenuPermissions) {
+                this.syncSelectedLanguage(selectedLanguageCode);
+                this.sessionCtx.setLanguage(selectedLanguageCode, true);
+                if (this.roleDropdown) { this.roleDropdown.hide(); }
+                return;
+            }
 
             const { uiLabels, translatedMenu } = await this.fetchLanguageBundleFromApi(selectedLanguageCode);
 
             await this.translationService.applyBackendLanguage(selectedLanguageCode, uiLabels);
 
             if (Array.isArray(translatedMenu) && translatedMenu.length > 0) {
+                // API returned a translated menu — apply it and save to cache.
                 this.applyLanguageMenu(translatedMenu);
                 await this.translationService.saveLanguageMenu(selectedLanguageCode, translatedMenu, activeRoleId);
             } else {
-                const fallbackMenu = this.getFallbackLoginMenuForCurrentRole();
-                if (Array.isArray(fallbackMenu) && fallbackMenu.length > 0) {
-                    this.applyLanguageMenu(fallbackMenu);
-                    await this.translationService.saveLanguageMenu(selectedLanguageCode, fallbackMenu, activeRoleId);
+                // API returned no translated menu. The sidebar was already reset to base
+                // permissions by clearMenuForLanguageSwitch() above — no stale data shown.
+                // Save base permissions to the role-scoped cache for future page loads.
+                const baseMenu = this.getFallbackLoginMenuForCurrentRole();
+                if (Array.isArray(baseMenu) && baseMenu.length > 0) {
+                    await this.translationService.saveLanguageMenu(selectedLanguageCode, baseMenu, activeRoleId);
                 }
             }
 
             this.syncSelectedLanguage(selectedLanguageCode);
+            // Broadcast the language change to other tabs.
+            this.sessionCtx.setLanguage(selectedLanguageCode, true);
 
             if (this.roleDropdown) {
                 this.roleDropdown.hide();
@@ -1412,7 +1463,15 @@ export class AppTopbar implements OnInit, OnDestroy {
 
         this.syncSelectedLanguage(activeLanguageCode);
 
-        let cachedMenu = await this.translationService.getLanguageMenu(activeLanguageCode, activeRoleId);
+        // Skip language API and cache lookup if this role has no sidebar permissions.
+        // Sidebar stays blank — no API call needed.
+        const hasMenuPermissions = this.roleManagementService.getPermissionRoleComponent().length > 0;
+        if (!activeRoleId || !hasMenuPermissions) {
+            return;
+        }
+
+        // Use role-scoped-only fetch to prevent getting a different role's menu via plain-key fallback.
+        let cachedMenu = await this.translationService.getMenuRoleScoped(activeLanguageCode, activeRoleId);
         if (Array.isArray(cachedMenu) && cachedMenu.length > 0) {
             this.applyLanguageMenu(cachedMenu);
             return;
@@ -1428,6 +1487,7 @@ export class AppTopbar implements OnInit, OnDestroy {
                 return;
             }
 
+            // API returned no menu — try the full (plain-key-fallback) cache as graceful degradation
             cachedMenu = await this.translationService.getLanguageMenu(activeLanguageCode, activeRoleId);
             if (Array.isArray(cachedMenu) && cachedMenu.length > 0) {
                 this.applyLanguageMenu(cachedMenu);
@@ -1487,17 +1547,12 @@ export class AppTopbar implements OnInit, OnDestroy {
     }
 
     private getFallbackLoginMenuForCurrentRole(): any[] | null {
-        const currentRoleObject = this.roleManagementService.getCurrentRoleObject();
-        if (Array.isArray(currentRoleObject?.roleComponent) && currentRoleObject.roleComponent.length > 0) {
-            return currentRoleObject.roleComponent;
+        // Use pure permissions as the fallback so language switch always merges
+        // against the API-sourced access definition, not a potentially stale display.
+        const permissionMenu = this.roleManagementService.getPermissionRoleComponent();
+        if (Array.isArray(permissionMenu) && permissionMenu.length > 0) {
+            return permissionMenu;
         }
-
-        const loginInfo = this.auth.getLoginInfo();
-        const defaultRoleMenu = loginInfo?.userData?.defaultRole?.roleComponent;
-        if (Array.isArray(defaultRoleMenu) && defaultRoleMenu.length > 0) {
-            return defaultRoleMenu;
-        }
-
         return null;
     }
 
@@ -1510,7 +1565,8 @@ export class AppTopbar implements OnInit, OnDestroy {
         this.crossTabLangSub = this.translationService.crossTabLanguageChanged$.subscribe(async (languageCode) => {
             try {
                 const activeRoleId = this.getActiveRoleId();
-                const cachedMenu = await this.translationService.getLanguageMenu(languageCode, activeRoleId);
+                // Use role-scoped-only fetch to prevent applying another role's menu.
+                const cachedMenu = await this.translationService.getMenuRoleScoped(languageCode, activeRoleId);
                 if (Array.isArray(cachedMenu) && cachedMenu.length > 0) {
                     this.applyLanguageMenu(cachedMenu);
                 }
@@ -1522,26 +1578,13 @@ export class AppTopbar implements OnInit, OnDestroy {
     }
 
     private applyLanguageMenu(menu: any[]): void {
-        const loginInfo = this.auth.getLoginInfo();
-        if (!loginInfo?.userData?.defaultRole) {
-            return;
-        }
-
-        const currentRoleObject = this.roleManagementService.getCurrentRoleObject() || loginInfo.userData.defaultRole;
-        const updatedRoleObject = {
-            ...currentRoleObject,
-            roleComponent: menu
-        };
-
-        loginInfo.userData.defaultRole = updatedRoleObject;
-
-        const activeRoleName =
-            this.currentRole ||
-            updatedRoleObject?.roleName ||
-            loginInfo.userData.defaultRoleName ||
-            '';
-
-        this.roleManagementService.switchRole(activeRoleName, updatedRoleObject);
+        // Pass fromApi=true: the language-switch API already embeds correct role permissions,
+        // so use the menu directly without merging against _permissionRoleComponent
+        // (which would fail for non-English languages where componentName keys differ).
+        this.roleManagementService.applyTranslatedMenu(
+            menu as import('@/shared/services/role-management.service').Component[],
+            true
+        );
     }
 
     financialYear() {
@@ -1565,7 +1608,7 @@ export class AppTopbar implements OnInit, OnDestroy {
 
     selectYear(year: any) {
         this.selectedYear = year.code;
-        this.persistFinancialYear(this.selectedYear);
+        this.persistFinancialYear(this.selectedYear, true); // broadcast to all tabs
     }
 
     FetchCompany() {
@@ -1635,8 +1678,7 @@ export class AppTopbar implements OnInit, OnDestroy {
         } else {
             this.selectBranchId = this.branch[0]?.branchId || '';
             this.selectedBranch = this.branch[0]?.branch?.branchCode || '';
-            localStorage.setItem('selectBranchId', this.selectBranchId);
-            localStorage.setItem('selectedBranch', this.selectedBranch);
+            this.sessionCtx.setBranch(this.selectBranchId, this.selectedBranch); // no broadcast (init)
         }
     }
 
@@ -1674,7 +1716,7 @@ export class AppTopbar implements OnInit, OnDestroy {
             const match = this.branch?.find((b: any) => b.branch?.branchCode === branchCode);
             this.selectBranchId = match?.branchId || '';
         }
-        this.persistBranchSelection(this.selectBranchId || '', this.selectedBranch || '');
+        this.persistBranchSelection(this.selectBranchId || '', this.selectedBranch || '', true); // broadcast
         setTimeout(() => {
             this.router.navigate(['/dashboards/analytics']).then(() => {
                 window.location.reload();

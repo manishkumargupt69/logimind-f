@@ -41,7 +41,13 @@
 /* ── Table ─────────────────────────────────────────────────────────────────── */
 .sft-table {
   width: 100%;
-  border-collapse: collapse;
+  /*
+   * IMPORTANT: border-collapse:collapse breaks position:sticky on td/th in Firefox
+   * and causes subtle issues in other browsers too.  Use separate+spacing:0 instead
+   * and simulate collapsed borders manually — visually identical.
+   */
+  border-collapse: separate;
+  border-spacing: 0;
   font-size: 0.8rem;
   background: #fff;
 
@@ -60,16 +66,28 @@
 
   th {
     padding: 0.35rem 0.45rem;
-    border: 1px solid #e5e7eb;
+    /* Simulate collapsed borders: right+bottom only; left only on first cell */
+    border-top: 1px solid #e5e7eb;
+    border-right: 1px solid #e5e7eb;
+    border-bottom: 1px solid #e5e7eb;
+    border-left: none;
     font-weight: 600;
     color: #374151;
     vertical-align: middle;
     white-space: nowrap;
   }
 
+  /* First th in every header row gets the left border */
+  thead tr th:first-child {
+    border-left: 1px solid #e5e7eb;
+  }
+
   td {
     padding: 0.3rem 0.45rem;
-    border: 1px solid #e5e7eb;
+    border-top: none;
+    border-right: 1px solid #e5e7eb;
+    border-bottom: 1px solid #e5e7eb;
+    border-left: none;
     color: #374151;
     vertical-align: middle;
     /* Default: wrap at word boundaries and after commas; never break mid-letter. */
@@ -77,6 +95,11 @@
     word-break: normal;
     overflow-wrap: break-word;
     font-size: 0.8rem;
+  }
+
+  /* First td in every body row gets the left border */
+  tbody tr td:first-child {
+    border-left: 1px solid #e5e7eb;
   }
 
   tbody tr:nth-child(even) { background: #f9fafb; }
@@ -137,6 +160,47 @@
 .sft-th--action, .sft-td--action { text-align: center; white-space: nowrap; }
 /* Opt-out: explicit nowrap on a per-column basis via wrap: false */
 .sft-td--nowrap { white-space: nowrap !important; word-break: normal !important; overflow-wrap: normal !important; }
+
+/* ── Frozen (sticky) action column ───────────────────────────────────────── */
+
+/* Right-frozen action column — sticks to the right edge */
+.sft-th--frozen-right,
+.sft-td--frozen-right {
+  position: sticky;
+  right: 0;
+  z-index: 3;
+  background: #fff;
+}
+
+thead th.sft-th--frozen-right {
+  z-index: 4;
+  background: #f3f4f6;
+}
+
+/* Even-row + hover must explicitly re-paint frozen-right cells */
+.sft-table tbody tr:nth-child(even) td.sft-td--frozen-right {
+  background: #f9fafb;
+}
+.sft-table tbody tr:hover td.sft-td--frozen-right {
+  background: #eff6ff;
+}
+
+/* Shadow cast by right-frozen columns onto scrollable body */
+.sft-th--frozen-right,
+.sft-td--frozen-right {
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -4px;
+    bottom: 0;
+    width: 4px;
+    background: linear-gradient(to left, rgba(0, 0, 0, 0.08), transparent);
+    pointer-events: none;
+  }
+}
+
+
 
 /* ── Empty state ───────────────────────────────────────────────────────────── */
 .sft-empty {
