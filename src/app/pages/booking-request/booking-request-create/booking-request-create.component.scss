@@ -1491,10 +1491,6 @@ p-progressBar {
     border: 1px solid var(--topbar-menu-button-bg);
     margin-left: $spacing-xs;
     margin-right: $spacing-xs;
-
-    &:hover {
-      background: var(--topbar-menu-button-hover-bg);
-    }
   }
 }
 

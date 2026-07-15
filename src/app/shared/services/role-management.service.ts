@@ -216,9 +216,13 @@ export class RoleManagementService {
   private async syncRoleComponentFromMenuCache(languageCode: string, roleId: string): Promise<void> {
     try {
       if (!roleId) return;
-      // Use ONLY the role-scoped cache key — prevents applying a different role's menu
-      // via the plain-key fallback that getLanguageMenu() would use.
-      const cachedMenu = await this.translationService.getMenuRoleScoped(languageCode, roleId);
+      // Prefer the role-scoped key to avoid applying another role's menu.
+      // Fall back to the plain language key when the role-scoped key is absent (e.g. older
+      // sessions or scenarios where saveLanguageMenu was called without a roleId).
+      let cachedMenu = await this.translationService.getMenuRoleScoped(languageCode, roleId);
+      if (!Array.isArray(cachedMenu) || cachedMenu.length === 0) {
+        cachedMenu = await this.translationService.getLanguageMenu(languageCode, roleId) as unknown[] | null;
+      }
       if (!Array.isArray(cachedMenu) || cachedMenu.length === 0) {
         return;
       }
