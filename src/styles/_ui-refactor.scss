@@ -203,6 +203,11 @@ textarea.p-inputtextarea,
   resize: vertical;
 }
 
+body .p-button.p-button-icon-only {
+    color: var(--topbar-menu-button-text-color) !important;
+    background: var(--topbar-menu-button-bg) !important;
+}
+
 .p-inputtext:hover,
 .p-inputnumber:hover .p-inputnumber-input,
 .p-datepicker:hover .p-datepicker-input,
