@@ -260,9 +260,26 @@ body .p-button {
   font-size: 12.5px;
 }
 
-.p-button:hover,
-body .p-button:hover {
+/* ── Unified button hover (all variants, all contexts) ─────────────────────
+   --topbar-bg and --topbar-item-text-color are set per active theme on the
+   root .layout-container and cascade to every child component automatically.
+   Higher-specificity rules below (primary, dialog-cancel) refine as needed. */
+.p-button:not(:disabled):hover,
+body .p-button:not(:disabled):hover {
   transform: translateY(-1px);
+  background: var(--topbar-bg) !important;
+  background-color: var(--topbar-bg) !important;
+  border-color: var(--topbar-bg) !important;
+  color: var(--topbar-item-text-color) !important;
+}
+
+.p-button:not(:disabled):hover .p-button-icon,
+.p-button:not(:disabled):hover .p-button-label,
+.p-button:not(:disabled):hover i,
+body .p-button:not(:disabled):hover .p-button-icon,
+body .p-button:not(:disabled):hover .p-button-label,
+body .p-button:not(:disabled):hover i {
+  color: var(--topbar-item-text-color) !important;
 }
 
 .p-button:active,
@@ -289,12 +306,13 @@ body .p-button.p-button-primary,
   color: var(--topbar-menu-button-text-color) !important;
 }
 
-.p-button.p-button-primary:hover,
-body .p-button.p-button-primary:hover,
-.p-buttonset .p-button.p-button-primary:hover {
-  background: var(--topbar-menu-button-hover-bg) !important;
-  border-color: var(--topbar-menu-button-hover-bg) !important;
-  color: var(--topbar-menu-button-text-color) !important;
+/* Primary button hover — same unified theme colours as the general rule above. */
+.p-button.p-button-primary:not(:disabled):hover,
+body .p-button.p-button-primary:not(:disabled):hover,
+.p-buttonset .p-button.p-button-primary:not(:disabled):hover {
+  background: var(--topbar-bg) !important;
+  border-color: var(--topbar-bg) !important;
+  color: var(--topbar-item-text-color) !important;
 }
 
 .p-button.p-button-primary:disabled,
