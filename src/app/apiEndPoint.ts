@@ -821,6 +821,13 @@ export const APPROVAL_ENDPOINTS = {
     APPROVE: 'approval/approve/',
     REJECT: 'approval/reject/'
 }
+export const TRANSPORT_ROUTE_LEG_ENDPOINTS = {
+    GET_ALL: 'transportRoute/search-transportRoute',
+    GET_DETAIL : 'transportRoute/detail-transportRoute',
+    ADD: 'transportRoute/create-transportRoute',
+    UPDATE: 'transportRoute/update-transportRoute',
+    DELETE: 'transportRoute/delete-transportRoute'
+}
 export const TRIP_ENDPOINTS = {
     GET_ALL: 'trip/search-trip',
     ADD: 'trip/add-trip',
@@ -1282,6 +1289,7 @@ export const FLEET_OPERATIONS_ENDPOINTS = {
     GET_ALL: 'fleetTraffic/search-fleetTraffic',
     ADD: 'fleetTraffic/add-fleetTraffic',
     UPDATE: 'fleetTraffic/update-fleetTraffic',
+    REFRESH_BUDGET: 'tripBudgetAssignment/refresh-budget',
     DELETE: 'fleetTraffic/delete-fleetTraffic',
     GET_DETAIL: 'fleetTraffic/details-fleetTraffic'
 }
