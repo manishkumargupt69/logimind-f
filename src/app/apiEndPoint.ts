@@ -823,7 +823,7 @@ export const APPROVAL_ENDPOINTS = {
 }
 export const TRANSPORT_ROUTE_LEG_ENDPOINTS = {
     GET_ALL: 'transportRoute/search-transportRoute',
-    GET_DETAIL : 'transportRoute/detail-transportRoute',
+    GET_DETAIL: 'transportRoute/detail-transportRoute',
     ADD: 'transportRoute/create-transportRoute',
     UPDATE: 'transportRoute/update-transportRoute',
     DELETE: 'transportRoute/delete-transportRoute'
@@ -1324,4 +1324,13 @@ export const JOB_SHEET_WORK_ITEMS_ENDPOINTS = {
     LIST: `jobSheetWorkItems/list`,
     JOB_SHEETS: `jobSheetWorkItems/jobSheets`,
     ASSIGN_MECHANIC: `jobSheetWorkItems/assign-mechanic`
+}
+
+export const REPAIR_ORDER_MANAGMENT_ENDPOINTS = {
+    GET_ALL: `repairOrder/search-repair-order`,
+    GET_DETAIL: `repairOrder/details-repair-order`,
+    ADD: `repairOrder/add-repair-order`,
+    UPDATE: `repairOrder/update-repair-order`,
+    DELETE: `repairOrder/delete-repair-order`,
+    DISPATCH: `repairOrder/dispatch-repair-order`,
 }

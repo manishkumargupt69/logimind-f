@@ -14,7 +14,8 @@ import {
   LOCATION_ENDPOINTS,
   STORE_ENDPOINTS,
   QUICK_CODE_ENDPOINTS,
-  ITEM_ENDPOINTS
+  ITEM_ENDPOINTS,
+  REPAIR_ORDER_MANAGMENT_ENDPOINTS
 } from '@/apiEndPoint';
 
 import { ButtonModule } from 'primeng/button';
@@ -22,7 +23,7 @@ import { InputTextModule } from 'primeng/inputtext';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { CardModule } from 'primeng/card';
 import { TooltipModule } from 'primeng/tooltip';
-import { DatePicker } from 'primeng/datepicker';
+import { DatePickerModule } from 'primeng/datepicker';
 import { SelectModule } from 'primeng/select';
 import { ConfirmationService } from 'primeng/api';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
@@ -62,6 +63,7 @@ export interface RepairOrderPayload {
     InputNumberModule,
     CardModule,
     TooltipModule,
+    DatePickerModule,
     SelectModule,
     ConfirmDialogModule,
     CheckboxModule,
@@ -97,12 +99,12 @@ export class RepairOrderFormComponent implements OnInit, OnDestroy {
   readonly vendorPayload = {
     sortBy: 'nameCode',
     sortOrder: 'asc',
-    select: { 
-        id: true, 
-        name: true, 
-        nameCode: true, 
-        address1: true, 
-        address2: true 
+    select: {
+      id: true,
+      name: true,
+      nameCode: true,
+      address1: true,
+      address2: true
     },
   };
 
@@ -133,10 +135,10 @@ export class RepairOrderFormComponent implements OnInit, OnDestroy {
   readonly itemPayload = {
     sortBy: 'nameCode',
     sortOrder: 'asc',
-    select: { 
-      id: true, 
-      nameCode: true, 
-      uom: true 
+    select: {
+      id: true,
+      nameCode: true,
+      uom: true
     },
   };
 
@@ -145,6 +147,10 @@ export class RepairOrderFormComponent implements OnInit, OnDestroy {
   vendorName: string = '';
   vendorAddress: string = '';
   selectedLocationOption: any = null;
+
+  selectedStoreOption: any = null;
+  selectedVendorOption: any = null;
+  selectedPurposeOption: any = null;
 
   get storeEndpoint() {
     return STORE_ENDPOINTS.GET_ALL;
@@ -213,13 +219,13 @@ export class RepairOrderFormComponent implements OnInit, OnDestroy {
     });
 
     if (this.isEditMode && this.orderId) {
-       // load detail if needed, currently no endpoint provided for GET Detail
+      this.loadOrderDetails(this.orderId);
     }
 
     const selectedBranchId = localStorage.getItem('selectBranchId');
     if (selectedBranchId && !this.orderForm.get('location_id')?.value) {
       this.orderForm.patchValue({ location_id: selectedBranchId });
-      
+
       const payload = {
         ...this.locationPayload,
         filters: { id: selectedBranchId }
@@ -242,12 +248,14 @@ export class RepairOrderFormComponent implements OnInit, OnDestroy {
 
   initForm(): void {
     this.orderForm = this.fb.group({
+      ro_date: [new Date(), Validators.required],
       location_id: [null, Validators.required],
       store_id: [{ value: null, disabled: true }, Validators.required],
       vendor_id: [null, Validators.required],
       purpose_id: [null, Validators.required],
       is_returnable: [true],
       remarks: [''],
+      totalValue: [null],
       line_items: this.fb.array([])
     });
 
@@ -275,6 +283,106 @@ export class RepairOrderFormComponent implements OnInit, OnDestroy {
         this.lineItemsArray.clear();
         this.syncTableData();
       });
+  }
+
+  loadOrderDetails(id: string): void {
+    const detailsPayload = {
+      "include": {
+        "repairOrderItems": {
+          "select": {
+            "id": true,
+            "item": {
+              "select": {
+                "id": true,
+                "nameCode": true
+              }
+            },
+            "stockStatus": {
+              "select": {
+                "id": true,
+                "codeValue": true
+              }
+            },
+            "stockQuantity": true,
+            "uom": true,
+            "plannedQty": true,
+            "dispatchQty": true,
+            "reason": true,
+            "remark": true
+          }
+        }, "location": {
+          "select": {
+            "id": true,
+            "nameCode": true
+          }
+        },
+        "store": {
+          "select": {
+            "id": true,
+            "storeName": true
+          }
+        },
+        "vendor": {
+          "select": {
+            "id": true,
+            "nameCode": true
+          }
+        },
+        "purpose": true
+      }
+    }
+    const url = `${REPAIR_ORDER_MANAGMENT_ENDPOINTS.GET_DETAIL}/${id}`;
+    this.apiClient.post<any>(url, detailsPayload).pipe(takeUntil(this.destroy$)).subscribe({
+      next: (res) => {
+        let data = res?.data?.data || res?.data || res;
+        if (Array.isArray(data)) data = data[0];
+
+        if (data) {
+          this.selectedLocationOption = data.location;
+          this.selectedStoreOption = data.store;
+          this.selectedVendorOption = data.vendor;
+          this.selectedPurposeOption = data.purpose;
+
+          this.orderForm.patchValue({
+            ro_date: data.roDate ? new Date(data.roDate) : new Date(),
+            location_id: data.locationId || data.location_id,
+            store_id: data.storeId || data.store_id,
+            vendor_id: data.vendorId || data.vendor_id,
+            purpose_id: data.purposeId || data.purpose_id,
+            is_returnable: data.isReturnable ?? data.is_returnable ?? true,
+            remarks: data.remarks || '',
+            totalValue: data.totalValue || null
+          });
+
+          this.vendorName = data.vendorName || '';
+          this.vendorAddress = data.vendorAddress || '';
+          this.selectedVendorCode = data.vendor?.nameCode || '';
+
+          const items = data.repairOrderItems || data.line_items || [];
+          items.forEach((item: any) => {
+            const itemId = item.itemId || item.item?.id || item.item_code;
+            const itemName = item.itemName || item.item?.nameCode || '';
+            const stockStatusId = item.stockStatusId || item.stockStatus?.id || item.stock_status;
+            const stockStatusValue = item.stockStatus?.codeValue || '';
+
+            const rowGroup = this.fb.group({
+              item_code: [itemId, Validators.required],
+              stock_status: [stockStatusId, Validators.required],
+              planned_qty: [item.plannedQty || item.planned_qty, [Validators.required, Validators.min(1)]],
+              reason: [item.reason, Validators.required],
+              line_remarks: [item.remark || item.line_remarks || ''],
+              stockQty: [item.stockQuantity ?? item.stockQty ?? 0],
+              uom: [item.uom],
+              _itemOption: [{ id: itemId, nameCode: itemName }],
+              _stockStatusOption: [{ id: stockStatusId, codeValue: stockStatusValue }]
+            });
+            this.lineItemsArray.push(rowGroup);
+          });
+          this.syncTableData();
+          this.cdr.markForCheck();
+        }
+      }
+    });
   }
 
   addLineItem(): void {
@@ -337,7 +445,7 @@ export class RepairOrderFormComponent implements OnInit, OnDestroy {
             const itemUom = itemOpt?.uom;
             const fallbackUom = typeof itemUom === 'string' ? itemUom : (itemUom?.codeValue || itemUom?.nameCode || 'QTY');
             const currentUom = data.uom || fallbackUom;
-            
+
             rowGroup.patchValue({ stockQty: currentStockQty, uom: currentUom }, { emitEvent: false });
             rowGroup.get('planned_qty')?.setValidators([Validators.required, Validators.min(1), Validators.max(currentStockQty)]);
             rowGroup.get('planned_qty')?.updateValueAndValidity();
@@ -377,7 +485,7 @@ export class RepairOrderFormComponent implements OnInit, OnDestroy {
     this.vendorAddress = [add1, add2].filter(a => a).join(', ');
   }
 
-  save(): void {
+  save(isSubmit: boolean = false): void {
     if (this.orderForm.invalid) {
       this.orderForm.markAllAsTouched();
       this.utilityService.showError(
@@ -386,51 +494,73 @@ export class RepairOrderFormComponent implements OnInit, OnDestroy {
       return;
     }
 
-    if (this.lineItemsArray.length === 0) {
-       this.utilityService.showError(
-        this.t('errorMessages.noLineItems', 'Please add at least one line item.')
-       );
-       return;
-    }
+    const actionText = isSubmit ? 'submit' : 'save';
+    const headerText = isSubmit ? 'Confirm Submit' : 'Confirm Save';
 
     this.confirmationService.confirm({
       message: this.t(
-        'dialogs.confirmSubmitOrder',
-        'Do you really want to submit this repair order?'
+        `dialogs.confirm${isSubmit ? 'Submit' : 'Save'}Order`,
+        `Do you really want to ${actionText} this repair order?`
       ),
-      header: this.t('dialogs.confirmSubmitHeader', 'Confirm Submit'),
+      header: this.t(`dialogs.confirm${isSubmit ? 'Submit' : 'Save'}Header`, headerText),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        this.submitForm();
+        this.submitForm(isSubmit);
       },
     });
   }
 
-  private submitForm(): void {
+  private submitForm(isSubmit: boolean): void {
     const raw = this.orderForm.getRawValue();
-    
-    const payload: RepairOrderPayload = {
-      location_id: raw.location_id,
-      store_id: raw.store_id,
-      vendor_id: raw.vendor_id,
-      vendor_code: this.selectedVendorCode,
-      purpose_id: raw.purpose_id,
-      is_returnable: raw.is_returnable,
+
+    let formattedRoDate = null;
+    if (raw.ro_date) {
+      const d = new Date(raw.ro_date);
+      if (!isNaN(d.getTime())) {
+        formattedRoDate = d.toISOString();
+      }
+    }
+
+    const payload: any = {
+      roDate: formattedRoDate,
+      locationId: raw.location_id,
+      storeId: raw.store_id,
+      vendorId: raw.vendor_id,
+      vendorName: this.vendorName,
+      vendorAddress: this.vendorAddress,
+      purposeId: raw.purpose_id,
+      isReturnable: raw.is_returnable,
       remarks: raw.remarks || '',
-      line_items: raw.line_items.map((item: any) => ({
-        item_code: item.item_code,
-        stock_status: item.stock_status,
-        planned_qty: item.planned_qty,
+      submit: isSubmit,
+      totalValue: raw.totalValue || 0,
+      repairOrderItems: raw.line_items.map((item: any) => ({
+        itemId: item.item_code,
+        itemName: item._itemOption?.nameCode || '',
+        stockStatusId: item.stock_status,
+        stockQuantity: item.stockQty || 0,
+        uom: typeof item.uom === 'string' ? item.uom : (item.uom?.codeValue || item.uom?.nameCode || 'NOS'),
+        plannedQty: item.planned_qty,
         reason: item.reason,
-        line_remarks: item.line_remarks
+        remark: item.line_remarks
       }))
     };
 
-    console.log('Submitting Payload:', payload);
-    // Placeholder for actual API call
-    // this.apiClient.post('your-endpoint', payload).subscribe(...)
-    this.utilityService.showSuccess(this.t('messages.addSuccess', 'Repair order created successfully.'));
-    this.cancel();
+    if (this.isEditMode && this.orderId) {
+      payload.id = this.orderId;
+      this.apiClient.put(`${REPAIR_ORDER_MANAGMENT_ENDPOINTS.UPDATE}/${this.orderId}`, payload).subscribe({
+        next: () => {
+          this.utilityService.showSuccess(this.t('messages.updateSuccess', 'Repair order updated successfully.'));
+          this.cancel();
+        }
+      });
+    } else {
+      this.apiClient.post(REPAIR_ORDER_MANAGMENT_ENDPOINTS.ADD, payload).subscribe({
+        next: () => {
+          this.utilityService.showSuccess(this.t('messages.addSuccess', 'Repair order created successfully.'));
+          this.cancel();
+        }
+      });
+    }
   }
 
   cancel(): void {
