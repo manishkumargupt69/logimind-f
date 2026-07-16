@@ -4,17 +4,35 @@ import { MasterListComponent } from '@/shared/master-list.component';
 import { CommonModule } from '@angular/common';
 import { ApiClientService } from '@/core/api/api-client.service';
 import { REPAIR_ORDER_MANAGMENT_ENDPOINTS } from '@/apiEndPoint';
+import { FormsModule } from '@angular/forms';
+import { primeNgModules } from '@/importPrimeNg';
+import { SerialNoDialogComponent } from '@/shared/components/serial-no-dialog/serialNo-dialog.component';
+import { MessageService } from 'primeng/api';
 
 @Component({
   selector: 'app-repair-order-management',
   standalone: true,
-  imports: [CommonModule, MasterListComponent],
+  imports: [CommonModule, MasterListComponent, FormsModule, primeNgModules, SerialNoDialogComponent],
+  providers: [MessageService],
   templateUrl: './repair-order-management.component.html',
   styleUrl: './repair-order-management.component.scss'
 })
 export class RepairOrderManagementComponent implements OnInit {
   private router = inject(Router);
   private apiClient = inject(ApiClientService);
+  private messageService = inject(MessageService);
+
+  // Dispatch state
+  dispatchModalVisible = false;
+  selectedDispatchRow: any = null;
+  dueDate: Date | null = null;
+  dispatchItems: any[] = [];
+  
+  // Serial dialog state
+  serialDialogVisible = false;
+  currentSerialItemIndex: number = -1;
+  currentSerialQty: number = 0;
+  currentSerials: string[] = [];
 
   ngOnInit() {
     this.onTablePayload(this.lastPayload);
@@ -110,6 +128,132 @@ export class RepairOrderManagementComponent implements OnInit {
         returnUrl: this.router.url,
         initialValue: selected,
         viewOnly: true
+      }
+    });
+  }
+
+  onDispatch(item: any) {
+    if (!item) return;
+    const selected = Array.isArray(item) ? item[0] : item;
+    if (!selected || !selected.id) return;
+    
+    this.selectedDispatchRow = selected;
+    this.dueDate = new Date();
+    
+    // Fetch details to populate dispatchItems
+    const detailsPayload = {
+      include: {
+        repairOrderItems: {
+          select: {
+            id: true,
+            plannedQty: true,
+            item: { select: { id: true, nameCode: true } }
+          }
+        }
+      }
+    };
+    
+    const url = `${REPAIR_ORDER_MANAGMENT_ENDPOINTS.GET_DETAIL}/${selected.id}`;
+    this.apiClient.post<any>(url, detailsPayload).subscribe({
+      next: (res) => {
+        let data = res?.data?.data || res?.data || res;
+        if (Array.isArray(data)) data = data[0];
+        
+        if (data && data.repairOrderItems) {
+          this.dispatchItems = data.repairOrderItems.map((ri: any) => {
+            return {
+              repairOrderItemId: ri.id,
+              itemName: ri.item?.nameCode || '',
+              plannedQty: ri.plannedQty || 0,
+              dispatchQty: 0,
+              remarks: 'Dispatch to vendor',
+              reason: 'Repair Work',
+              serialNo: []
+            };
+          });
+          this.dispatchModalVisible = true;
+        }
+      },
+      error: () => {
+        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to fetch details.' });
+      }
+    });
+  }
+  
+  openSerialDialog(index: number) {
+    const item = this.dispatchItems[index];
+    if (item.dispatchQty <= 0) {
+      this.messageService.add({ severity: 'warn', summary: 'Warning', detail: 'Please enter a dispatch quantity greater than 0 first.' });
+      return;
+    }
+    this.currentSerialItemIndex = index;
+    this.currentSerialQty = item.dispatchQty;
+    this.currentSerials = [...(item.serialNo || [])];
+    this.serialDialogVisible = true;
+  }
+  
+  closeSerialDialog() {
+    this.serialDialogVisible = false;
+  }
+  
+  onSerialSave(serials: string[]) {
+    if (this.currentSerialItemIndex >= 0) {
+      this.dispatchItems[this.currentSerialItemIndex].serialNo = serials;
+    }
+    this.serialDialogVisible = false;
+  }
+
+  submitDispatch() {
+    if (!this.dueDate) {
+      this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Due Date is required.' });
+      return;
+    }
+
+    // Validation
+    for (let item of this.dispatchItems) {
+      if (item.dispatchQty > item.plannedQty) {
+        this.messageService.add({ severity: 'error', summary: 'Error', detail: `Dispatch Qty cannot exceed Planned Qty for item ${item.itemName}.` });
+        return;
+      }
+      if (item.dispatchQty > 0 && item.serialNo.length !== item.dispatchQty) {
+        this.messageService.add({ severity: 'error', summary: 'Error', detail: `Please enter exact ${item.dispatchQty} serial number(s) for item ${item.itemName}.` });
+        return;
+      }
+    }
+
+    const hasDispatchQty = this.dispatchItems.some(i => i.dispatchQty > 0);
+    if (!hasDispatchQty) {
+      this.messageService.add({ severity: 'error', summary: 'Error', detail: 'At least one item must have a dispatch quantity greater than 0.' });
+      return;
+    }
+
+    // Format Date (YYYY-MM-DD)
+    const formattedDate = this.dueDate.toISOString().split('T')[0];
+
+    const payload = {
+      dueDate: formattedDate,
+      items: this.dispatchItems
+        .filter(item => item.dispatchQty > 0)
+        .map(item => ({
+          repairOrderItemId: item.repairOrderItemId,
+          dispatchQty: item.dispatchQty,
+          remarks: item.remarks,
+          reason: item.reason,
+          serialNo: item.serialNo
+        }))
+    };
+
+    const url = `${REPAIR_ORDER_MANAGMENT_ENDPOINTS.DISPATCH}/${this.selectedDispatchRow.id}`;
+    this.apiClient.put<any>(url, payload).subscribe({
+      next: (res) => {
+        if (res?.status === 'success') {
+          this.messageService.add({ severity: 'success', summary: 'Success', detail: 'Dispatch successful.' });
+          this.dispatchModalVisible = false;
+          this.onTablePayload({}); // Refresh list
+        }
+      },
+      error: (err) => {
+        // Error handling is managed by interceptor
       }
     });
   }

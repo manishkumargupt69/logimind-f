@@ -494,20 +494,21 @@ export class RepairOrderFormComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const actionText = isSubmit ? 'submit' : 'save';
-    const headerText = isSubmit ? 'Confirm Submit' : 'Confirm Save';
-
-    this.confirmationService.confirm({
-      message: this.t(
-        `dialogs.confirm${isSubmit ? 'Submit' : 'Save'}Order`,
-        `Do you really want to ${actionText} this repair order?`
-      ),
-      header: this.t(`dialogs.confirm${isSubmit ? 'Submit' : 'Save'}Header`, headerText),
-      icon: 'pi pi-exclamation-triangle',
-      accept: () => {
-        this.submitForm(isSubmit);
-      },
-    });
+    if (isSubmit) {
+      this.confirmationService.confirm({
+        message: this.t(
+          'dialogs.confirmSubmitOrder',
+          'Do you really want to submit this repair order?'
+        ),
+        header: this.t('dialogs.confirmSubmitHeader', 'Confirm Submit'),
+        icon: 'pi pi-exclamation-triangle',
+        accept: () => {
+          this.submitForm(isSubmit);
+        },
+      });
+    } else {
+      this.submitForm(isSubmit);
+    }
   }
 
   private submitForm(isSubmit: boolean): void {
