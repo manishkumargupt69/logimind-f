@@ -60,6 +60,38 @@ export class ImageToTextComponent {
     label: folderName,
     value: folderName
   }));
+  // Naye properties add karo (existing properties ke paas)
+  classifyCategoryOptions: { label: string; value: string }[] = [
+    { label: 'KYC', value: 'KYC' },
+    { label: 'Commercial Article', value: 'Commercial_Article' }
+  ];
+
+  classifySubTypeMap: { [key: string]: { label: string; value: string }[] } = {
+    KYC: [
+      { label: 'Aadhar', value: 'Aadhar' },
+      { label: 'Driving Licence', value: 'Driving_licence' },
+      { label: 'PAN Card', value: 'PAN_CARD' }
+    ],
+    Commercial_Article: [
+      { label: 'Car', value: 'Car' },
+      { label: 'Motorcycle', value: 'Motorcycle' }
+    ]
+  };
+
+  classifySubTypeOptions: { label: string; value: string }[] = [];
+  selectedClassifyCategory: string = '';
+  selectedClassifySubType: string = '';
+
+  get isClassifyDocumentCheck(): boolean {
+    return this.selectedDocType === 'ClassifyDocument';
+  }
+
+  onClassifyCategoryChange(): void {
+    this.selectedClassifySubType = '';
+    this.classifySubTypeOptions = this.selectedClassifyCategory
+      ? (this.classifySubTypeMap[this.selectedClassifyCategory] || [])
+      : [];
+  }
 
   constructor(
     private http: HttpClient,
@@ -89,6 +121,7 @@ export class ImageToTextComponent {
       this.selectedFile &&
       this.selectedDocType &&
       (!this.isDuplicateImageCheck || this.selectedDuplicateFolder) &&
+      (!this.isClassifyDocumentCheck || (this.selectedClassifyCategory && this.selectedClassifySubType)) &&
       !this.isLoading
     );
   }
@@ -96,6 +129,11 @@ export class ImageToTextComponent {
   onDocTypeChange(): void {
     if (!this.isDuplicateImageCheck) {
       this.selectedDuplicateFolder = '';
+    }
+    if (!this.isClassifyDocumentCheck) {
+      this.selectedClassifyCategory = '';
+      this.selectedClassifySubType = '';
+      this.classifySubTypeOptions = [];
     }
   }
 
@@ -112,6 +150,11 @@ export class ImageToTextComponent {
 
     if (this.isDuplicateImageCheck && !this.selectedDuplicateFolder) {
       this.utilityService.showWarn('Please select folder name');
+      return;
+    }
+
+    if (this.isClassifyDocumentCheck && (!this.selectedClassifyCategory || !this.selectedClassifySubType)) {
+      this.utilityService.showWarn('Please select category and sub type');
       return;
     }
 
@@ -132,6 +175,8 @@ export class ImageToTextComponent {
     } else if (this.selectedDocType === 'ClassifyDocument') {
       url = this.classifyDocumentUrl;
       formData.append('file', this.selectedFile);
+      formData.append('document_type', this.selectedClassifyCategory);
+      formData.append('document_sub_type', this.selectedClassifySubType);
     } else if (this.selectedDocType === 'RecognizeLicensePlate') {
       url = this.recognizeLicensePlateUrl;
       formData.append('image', this.selectedFile);
@@ -178,6 +223,9 @@ export class ImageToTextComponent {
     this.ocrResponse = null;
     this.selectedDocType = '';
     this.selectedDuplicateFolder = '';
+    this.selectedClassifyCategory = '';
+    this.selectedClassifySubType = '';
+    this.classifySubTypeOptions = [];
     this.isPdfFile = false;
   }
 

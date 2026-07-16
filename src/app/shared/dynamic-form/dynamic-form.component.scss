@@ -38,9 +38,9 @@
   :host ::ng-deep .p-button:hover,
   .p-button:hover,
   button[pbutton]:hover {
-    background: var(--topbar-menu-button-hover-bg) !important;
-    border-color: var(--topbar-menu-button-hover-bg) !important;
-    color: var(--topbar-menu-button-text-color) !important;
+    background: var(--topbar-item-hover-bg) !important;
+    border-color: var(--topbar-item-hover-bg) !important;
+    color: var(--topbar-item-hover-text-color) !important;
   }
 
   :host ::ng-deep .p-button.p-button-outlined,

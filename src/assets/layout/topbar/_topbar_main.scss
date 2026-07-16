@@ -130,6 +130,7 @@
 
                         &:hover {
                             background-color: var(--topbar-item-hover-bg);
+                            color: var(--topbar-item-hover-text-color, var(--topbar-item-text-color));
                             transition: background-color var(--transition-duration);
                         }
                     }
