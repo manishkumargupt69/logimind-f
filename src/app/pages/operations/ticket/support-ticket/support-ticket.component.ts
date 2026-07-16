@@ -68,6 +68,9 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
   showView = false;
   showHistory = false;
   showHistoryButton = false;
+  historyLoading = false;
+  showHistoryChangesDialog = false;
+  selectedHistoryChanges: { field: string; from: string; to: string }[] = [];
   updateStatus = false;
   moduleName = '';
   componentName = '';
@@ -307,13 +310,93 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
 
   openHistoryDialog(row: any): void {
     const selected = Array.isArray(row) ? row[0] : row;
+    if (!selected?.id) {
+      return;
+    }
+
     this.selectedTicket = selected;
+    this.historyLoading = true;
     this.showHistory = true;
+
+    const payload = {
+      include: {
+        history: {
+          orderBy: { changedAt: 'desc' },
+          include: {
+            changedByUser: { select: { nameCode: true } }
+          }
+        }
+      }
+    };
+
+    this.ticketService.detailSupportTicket(selected.id, payload).subscribe({
+      next: (res: any) => {
+        const data = res?.data;
+        this.selectedTicket = { ...selected, history: data?.history || [] };
+        this.historyLoading = false;
+      },
+      error: () => {
+        this.historyLoading = false;
+      }
+    });
   }
 
+
+  parseHistoryChanges(changes: any): any {
+    try {
+      if (typeof changes === 'string') {
+        return JSON.parse(changes);
+      }
+      return changes || {};
+    } catch (e) {
+      return { action: changes };
+    }
+  }
+
+  openHistoryChangesDialog(changes: any): void {
+    const parsedChanges = this.parseHistoryChanges(changes);
+    this.selectedHistoryChanges = [];
+
+    Object.keys(parsedChanges).forEach((key) => {
+      if (key === 'action' || key === 'ticketNumber') return;
+
+      const change = parsedChanges[key];
+
+      if (typeof change === 'object' && change !== null) {
+        if (change.from !== undefined || change.to !== undefined) {
+          this.selectedHistoryChanges.push({
+            field: this.formatFieldName(key),
+            from: change.from ?? 'N/A',
+            to: change.to ?? 'N/A'
+          });
+        }
+      } else {
+        this.selectedHistoryChanges.push({
+          field: this.formatFieldName(key),
+          from: 'N/A',
+          to: change ?? 'N/A'
+        });
+      }
+    });
+
+    this.showHistoryChangesDialog = true;
+  }
+
+  formatFieldName(fieldName: string): string {
+    return fieldName
+      .replace(/([A-Z])/g, ' $1')
+      .replace(/^./, (str) => str.toUpperCase())
+      .trim();
+  }
+
+  closeHistoryChangesDialog(): void {
+    this.showHistoryChangesDialog = false;
+    this.selectedHistoryChanges = [];
+  }
   closeHistoryDialog(): void {
     this.showHistory = false;
     this.selectedTicket = null;
+    this.historyLoading = false;
   }
 
   openChatDialog(row: any): void {
@@ -341,26 +424,34 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
     this.chatMessages = [];
   }
 
-  parseChanges(changesJson: string): { label: string; from: string; to: string }[] {
+  parseChanges(changes: any): { label: string; from: string; to: string }[] {
     try {
-      const parsed = JSON.parse(changesJson);
+      const parsed = typeof changes === 'string' ? JSON.parse(changes) : (changes || {});
       const labelMap: Record<string, string> = {
         action: 'Action',
         ticketNumber: 'Ticket No.',
         statusId: 'Status',
+        status: 'Status',
         assignedToId: 'Assigned To',
+        assignedTo: 'Assigned To',
         RCA: 'RCA',
         solutionProvide: 'Solution',
         repeat: 'Repeat',
+        typeDetails: 'Details',
       };
 
-      return Object.entries(parsed).map(([key, val]: [string, any]) => ({
-        label: labelMap[key] ?? key,
-        from: val?.from !== undefined ? String(val.from) : '',
-        to: val?.to !== undefined ? String(val.to) : String(val),
-      }));
+      return Object.entries(parsed)
+        .filter(([key]) => key !== 'ticketNumber')
+        .map(([key, val]: [string, any]) => {
+          const isObj = val !== null && typeof val === 'object';
+          return {
+            label: labelMap[key] ?? this.formatFieldName(key),
+            from: isObj && val.from !== undefined ? String(val.from) : '',
+            to: isObj ? String(val.to ?? '') : String(val ?? ''),
+          };
+        });
     } catch {
-      return [{ label: 'Change', from: '', to: changesJson }];
+      return [{ label: 'Change', from: '', to: String(changes) }];
     }
   }
 
