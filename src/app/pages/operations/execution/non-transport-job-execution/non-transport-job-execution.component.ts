@@ -77,6 +77,9 @@ interface BookingJobRow {
   materialIssues?: MaterialIssue[];
   jobInstructions?: JobInstruction[];
   bookingRequest?: BookingRequestData;
+  totalVolume?: number | null;
+  totalWeight?: number | null;
+  totalPackages?: number | null;
   bookingTask?: BookingTask[];
 }
 
@@ -325,7 +328,9 @@ export class NonTransportJobExecutionComponent {
       select: {
         jobName: true,
         id: true,
-
+        totalWeight: true,
+        totalVolume: true,
+        totalPackages: true,
         jobEquipments: {
           select: {
             remark: true,
@@ -700,22 +705,29 @@ export class NonTransportJobExecutionComponent {
     if (!row) {
       return;
     }
-    row.employeeId = employeeId || null;
+
     if (!employeeId) {
+      row.employeeId = null;
       row.selectedEmployeeData = null;
       row.employeeNameCode = '';
+      return;
     }
 
-    if (employeeId) {
-      const isDuplicate = this.resourceRoleSections.some((s, si) =>
-        s.assignments.some((a, ri) =>
-          !!a.employeeId && a.employeeId === employeeId && !(si === sectionIndex && ri === rowIndex)
-        )
-      );
-      if (isDuplicate) {
-        this.utilityService.showWarn(this.t('errorMessages.duplicateEmployeeInAssignResource', 'Duplicate employee found. Each row must have a different employee.'));
-      }
+    const isDuplicate = this.resourceRoleSections.some((s, si) =>
+      s.assignments.some((a, ri) =>
+        !!a.employeeId && a.employeeId === employeeId && !(si === sectionIndex && ri === rowIndex)
+      )
+    );
+
+    if (isDuplicate) {
+      this.utilityService.showWarn(this.t('errorMessages.duplicateEmployeeInAssignResource', 'Duplicate employee found. Each row must have a different employee.'));
+      row.employeeId = null;
+      row.selectedEmployeeData = null;
+      row.employeeNameCode = '';
+      return;
     }
+
+    row.employeeId = employeeId;
   }
 
   onEmployeeOptionSelect(sectionIndex: number, rowIndex: number, option: { id: string; nameCode: string } | null): void {
@@ -725,6 +737,11 @@ export class NonTransportJobExecutionComponent {
     }
     const row = section.assignments[rowIndex];
     if (!row) {
+      return;
+    }
+    // Guard: if the selection was rejected as a duplicate in onEmployeeSelected,
+    // row.employeeId will be null — skip updating selectedEmployeeData.
+    if (option !== null && option?.id !== row.employeeId) {
       return;
     }
     row.selectedEmployeeData = option ? { id: option.id, nameCode: option.nameCode } : null;
@@ -1223,11 +1240,14 @@ export class NonTransportJobExecutionComponent {
   }
 
   private formatDateTimeForApi(dateTime: string): string {
-    const normalized = (dateTime || '').trim().replace('T', ' ');
+    const normalized = (dateTime || '').trim();
     if (!normalized) {
       return '';
     }
-    return normalized.length === 16 ? `${normalized}:00` : normalized;
+    // Ensure seconds are present before parsing (datetime-local gives "YYYY-MM-DDTHH:mm")
+    const withSeconds = normalized.length === 16 ? `${normalized}:00` : normalized;
+    const date = new Date(withSeconds);
+    return isNaN(date.getTime()) ? withSeconds : date.toISOString();
   }
 
   private getCurrentDateTimeLocal(): string {
@@ -1294,7 +1314,7 @@ export class NonTransportJobExecutionComponent {
       sortBy: payload.sortBy || 'createdAt',
       sortOrder: payload.sortOrder || 'desc',
       ...(payload.filters ? { filters: payload.filters } : {}),
-      filters: { jobType: 'NON_TRANSPORT', status: 'Due' }
+      filters: { jobType: 'NON_TRANSPORT', status: { in: ['Due','In_Progress','Completed'] } }
     };
 
     this.bookingService.getAllBookingExecutionPlan(apiPayload).subscribe((response) => {
