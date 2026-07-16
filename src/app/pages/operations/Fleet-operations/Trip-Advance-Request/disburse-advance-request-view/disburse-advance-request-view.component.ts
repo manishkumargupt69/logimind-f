@@ -120,11 +120,16 @@ export class DisburseAdvanceRequestViewComponent implements OnInit {
 
   private loadDisbursements(id: string): void {
     const payload = {
-      filters: { advanceRequestId: { equals: id } }
+      filters: { id: { equals: id } },
+      include: {
+        disburses: true
+      }
     };
-    this.tripAdvanceRequestService.searchDisbursements(id, payload).subscribe({
+    this.tripAdvanceRequestService.getTripAdvanceRequests(payload).subscribe({
       next: (res: any) => {
-        this.disbursements = res?.data?.data || res?.data || [];
+        const data = res?.data?.data || res?.data || [];
+        const record = data[0] || {};
+        this.disbursements = record.disburses || [];
       }
     });
   }
