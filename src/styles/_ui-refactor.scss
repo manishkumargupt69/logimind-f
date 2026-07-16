@@ -367,6 +367,35 @@ body .p-button.p-button-primary.p-disabled {
 // Do not globally override outlined button colors; let PrimeNG theme handle variants
 // (e.g. outlined success/danger). Sticky action bars have their own scoped styling.
 
+/* ── View toggle bars (tab/list/focus/side) — keep the SELECTED (non-outlined) button
+   bg and text colour stable on hover; unselected outlined buttons still get hover. ── */
+
+/* Selected (active) toggle button — thicker border at rest so it stands out. */
+.hub-layout-toggle-bar .p-button:not(.p-button-outlined),
+.view-switch .p-button:not(.p-button-outlined),
+.view-toggle-bar .p-button:not(.p-button-outlined) {
+  border-width: 2px !important;
+}
+
+.hub-layout-toggle-bar .p-button:not(.p-button-outlined):not(:disabled):hover,
+.view-switch .p-button:not(.p-button-outlined):not(:disabled):hover,
+.view-toggle-bar .p-button:not(.p-button-outlined):not(:disabled):hover {
+  background: var(--p-button-primary-background) !important;
+  background-color: var(--p-button-primary-background) !important;
+  border-color: var(--p-button-primary-border-color) !important;
+  border-width: 2px !important;
+  color: var(--p-button-primary-color) !important;
+  transform: none !important;
+}
+.hub-layout-toggle-bar .p-button:not(.p-button-outlined):not(:disabled):hover .p-button-icon,
+.hub-layout-toggle-bar .p-button:not(.p-button-outlined):not(:disabled):hover i,
+.view-switch .p-button:not(.p-button-outlined):not(:disabled):hover .p-button-icon,
+.view-switch .p-button:not(.p-button-outlined):not(:disabled):hover i,
+.view-toggle-bar .p-button:not(.p-button-outlined):not(:disabled):hover .p-button-icon,
+.view-toggle-bar .p-button:not(.p-button-outlined):not(:disabled):hover i {
+  color: var(--p-button-primary-color) !important;
+}
+
 .p-dialog-mask {
   backdrop-filter: none;
 }
