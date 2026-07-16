@@ -700,22 +700,29 @@ export class NonTransportJobExecutionComponent {
     if (!row) {
       return;
     }
-    row.employeeId = employeeId || null;
+
     if (!employeeId) {
+      row.employeeId = null;
       row.selectedEmployeeData = null;
       row.employeeNameCode = '';
+      return;
     }
 
-    if (employeeId) {
-      const isDuplicate = this.resourceRoleSections.some((s, si) =>
-        s.assignments.some((a, ri) =>
-          !!a.employeeId && a.employeeId === employeeId && !(si === sectionIndex && ri === rowIndex)
-        )
-      );
-      if (isDuplicate) {
-        this.utilityService.showWarn(this.t('errorMessages.duplicateEmployeeInAssignResource', 'Duplicate employee found. Each row must have a different employee.'));
-      }
+    const isDuplicate = this.resourceRoleSections.some((s, si) =>
+      s.assignments.some((a, ri) =>
+        !!a.employeeId && a.employeeId === employeeId && !(si === sectionIndex && ri === rowIndex)
+      )
+    );
+
+    if (isDuplicate) {
+      this.utilityService.showWarn(this.t('errorMessages.duplicateEmployeeInAssignResource', 'Duplicate employee found. Each row must have a different employee.'));
+      row.employeeId = null;
+      row.selectedEmployeeData = null;
+      row.employeeNameCode = '';
+      return;
     }
+
+    row.employeeId = employeeId;
   }
 
   onEmployeeOptionSelect(sectionIndex: number, rowIndex: number, option: { id: string; nameCode: string } | null): void {
@@ -725,6 +732,11 @@ export class NonTransportJobExecutionComponent {
     }
     const row = section.assignments[rowIndex];
     if (!row) {
+      return;
+    }
+    // Guard: if the selection was rejected as a duplicate in onEmployeeSelected,
+    // row.employeeId will be null — skip updating selectedEmployeeData.
+    if (option !== null && option?.id !== row.employeeId) {
       return;
     }
     row.selectedEmployeeData = option ? { id: option.id, nameCode: option.nameCode } : null;
