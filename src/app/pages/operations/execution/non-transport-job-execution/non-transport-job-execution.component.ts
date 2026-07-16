@@ -77,6 +77,9 @@ interface BookingJobRow {
   materialIssues?: MaterialIssue[];
   jobInstructions?: JobInstruction[];
   bookingRequest?: BookingRequestData;
+  totalVolume?: number | null;
+  totalWeight?: number | null;
+  totalPackages?: number | null;
   bookingTask?: BookingTask[];
 }
 
@@ -325,7 +328,9 @@ export class NonTransportJobExecutionComponent {
       select: {
         jobName: true,
         id: true,
-
+        totalWeight: true,
+        totalVolume: true,
+        totalPackages: true,
         jobEquipments: {
           select: {
             remark: true,
