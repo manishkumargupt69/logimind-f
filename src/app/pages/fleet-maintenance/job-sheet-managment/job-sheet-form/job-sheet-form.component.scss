@@ -266,8 +266,9 @@ $spacing-xl: 2rem;
     transition: all 0.2s ease !important;
 
     &:hover:not(:disabled) {
-      background: var(--topbar-menu-button-hover-bg, rgba(255, 255, 255, 0.25)) !important;
-      border-color: rgba(255, 255, 255, 0.3) !important;
+      background: var(--topbar-item-hover-bg) !important;
+      border-color: var(--topbar-item-hover-bg) !important;
+      color: var(--topbar-item-hover-text-color) !important;
     }
 
     &:disabled {
