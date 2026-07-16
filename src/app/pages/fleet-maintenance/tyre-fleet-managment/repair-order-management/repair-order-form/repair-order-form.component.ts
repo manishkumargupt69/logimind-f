@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, inject, ChangeDetectionStrategy, ChangeDetectorRef, signal } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, ChangeDetectionStrategy, ChangeDetectorRef, signal, Input } from '@angular/core';
 import { FormBuilder, FormGroup, FormArray, Validators, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { Router, ActivatedRoute } from '@angular/router';
@@ -74,6 +74,10 @@ export interface RepairOrderPayload {
   styleUrl: './repair-order-form.component.scss'
 })
 export class RepairOrderFormComponent implements OnInit, OnDestroy {
+  @Input() editId: string | null = null;
+  @Input() viewOnly = false;
+  @Input() isViewMode = false;
+
   private fb = inject(FormBuilder);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
@@ -87,7 +91,6 @@ export class RepairOrderFormComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
 
   orderForm!: FormGroup;
-  viewOnly = false;
   returnUrl = '/fleet-maintenance/tyre-fleet-managment/repair-order-management';
   isEditMode = false;
   orderId: string | null = null;
@@ -197,6 +200,13 @@ export class RepairOrderFormComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    if (this.editId) {
+      this.isEditMode = true;
+      this.orderId = this.editId;
+    }
+    if (this.isViewMode) {
+      this.viewOnly = true;
+    }
     this.lineItemsTableColumns = [
       { key: 'item_code', header: this.t('label.itemCode', 'Item Code') + ' *', minWidth: '15rem', sortable: false, filterable: false },
       { key: 'stock_status', header: this.t('label.stockStatus', 'Stock Status') + ' *', minWidth: '12rem', sortable: false, filterable: false },
@@ -379,6 +389,9 @@ export class RepairOrderFormComponent implements OnInit, OnDestroy {
             this.lineItemsArray.push(rowGroup);
           });
           this.syncTableData();
+          if (this.viewOnly) {
+            this.orderForm.disable({ emitEvent: false });
+          }
           this.cdr.markForCheck();
         }
       }
