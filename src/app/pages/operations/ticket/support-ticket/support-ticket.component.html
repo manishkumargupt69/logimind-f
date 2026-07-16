@@ -45,9 +45,13 @@
 
 <!-- Show History Dialog -->
 <p-dialog [(visible)]="showHistory" [modal]="true" [closable]="true" [draggable]="true" [resizable]="false"
-  [style]="{width: '1200px'}" header="Ticket History">
+  [style]="{width: '1200px'}" header="Ticket History" (onHide)="closeHistoryDialog()">
 
-  <p-table [value]="selectedTicket?.history" [scrollable]="true" scrollHeight="400px"
+  <div *ngIf="historyLoading" class="text-center p-4">
+    <i class="pi pi-spin pi-spinner" style="font-size: 1.5rem"></i>
+  </div>
+
+  <p-table *ngIf="!historyLoading" [value]="selectedTicket?.history" [scrollable]="true" scrollHeight="400px"
     styleClass="p-datatable-sm p-datatable-gridlines" [rowHover]="true">
 
     <ng-template pTemplate="header">
@@ -63,37 +67,22 @@
 
     <ng-template pTemplate="body" let-record>
       <tr>
-
-        <!-- Changed At -->
         <td>{{ record.changedAt | date: 'dd MMM yyyy, hh:mm a' }}</td>
-
-        <!-- Changed By -->
         <td>{{ record.changedByUser?.nameCode || record.changedByName || '—' }}</td>
-
-        <!-- Status -->
         <td>
           <p-tag *ngIf="record.status; else noStatus" [value]="record.status"
             [severity]="getStatusSeverity(record.status)">
           </p-tag>
           <ng-template #noStatus>—</ng-template>
         </td>
-
-        <!-- Assigned To -->
         <td>{{ record.assignedTo || '—' }}</td>
-
-        <!-- Changes (parsed) -->
+        <!-- Changes column -->
         <td>
-          <div *ngFor="let change of parseChanges(record.changes)" class="change-item">
-            <span class="change-key">{{ change.label }}:</span>
-            <span *ngIf="change.from" class="change-from">{{ change.from }}</span>
-            <span *ngIf="change.from" class="change-arrow"> → </span>
-            <span class="change-to">{{ change.to }}</span>
-          </div>
+          <button pButton type="button" label="View Changes" icon="pi pi-eye" class="p-button-sm"
+            (click)="openHistoryChangesDialog(record.changes)">
+          </button>
         </td>
-
-        <!-- Remarks -->
         <td>{{ record.remarks || '—' }}</td>
-
       </tr>
     </ng-template>
 
@@ -105,6 +94,52 @@
 
   </p-table>
 
+  <!-- History Changes Dialog -->
+  <p-dialog [(visible)]="showHistoryChangesDialog" [modal]="true" [closable]="true" [draggable]="true"
+    [resizable]="false" [style]="{width: '700px'}" header="Change Details" (onHide)="closeHistoryChangesDialog()">
+
+    <div *ngIf="selectedHistoryChanges.length > 0" class="overflow-x-auto">
+      <table class="min-w-full bg-white border border-gray-200">
+        <thead class="bg-gray-100">
+          <tr>
+            <th class="px-4 py-3 text-left text-sm font-semibold border-b">Field</th>
+            <th class="px-4 py-3 text-left text-sm font-semibold border-b">From</th>
+            <th class="px-4 py-3 text-left text-sm font-semibold border-b">To</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let change of selectedHistoryChanges; let i = index"
+            [ngClass]="{'bg-gray-50': i % 2 === 0, 'bg-white': i % 2 !== 0}">
+            <td class="px-4 py-3 text-sm font-medium border-b">
+              {{ change.field }}
+            </td>
+            <td class="px-4 py-3 text-sm border-b">
+              @if (change.field === 'Type Details') {
+              <div [innerHTML]="change.from"></div>
+              } @else {
+              <span class="px-2 py-1 rounded text-xs bg-red-100 text-red-800">
+                {{ change.from }}
+              </span>
+              }
+            </td>
+            <td class="px-4 py-3 text-sm border-b">
+              @if (change.field === 'Type Details') {
+              <div [innerHTML]="change.to"></div>
+              } @else {
+              <span class="px-2 py-1 rounded text-xs bg-green-100 text-green-800">
+                {{ change.to }}
+              </span>
+              }
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div *ngIf="selectedHistoryChanges.length === 0" class="text-center py-8 text-gray-500">
+      No changes to display
+    </div>
+
+  </p-dialog>
 </p-dialog>
 
 <!-- Assign To Dialog -->
