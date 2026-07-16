@@ -48,7 +48,8 @@
           </div>
         </div>
 
-        <div class="propeller-shaft-assembly" [style.left.px]="stepneyColumns().length ? (stepneyColumns().length * 120 + 70) : 80">
+        <div class="propeller-shaft-assembly"
+          [style.left.px]="stepneyColumns().length ? (stepneyColumns().length * 120 + 70) : 80">
           <div class="universal-joint universal-joint-rear">
             <span class="joint-horizontal"></span>
             <span class="joint-vertical"></span>
@@ -267,18 +268,164 @@
 
             <!-- DIFFERENTIAL HOUSING -->
             <div class="differential-housing">
-              <div class="differential-shell">
-                <div class="differential-cover">
-                  <span class="diff-bolt bolt-1"></span>
-                  <span class="diff-bolt bolt-2"></span>
-                  <span class="diff-bolt bolt-3"></span>
-                  <span class="diff-bolt bolt-4"></span>
-                  <span class="diff-bolt bolt-5"></span>
-                  <span class="diff-bolt bolt-6"></span>
-                  <span class="diff-bolt bolt-7"></span>
-                  <span class="diff-bolt bolt-8"></span>
-                  <div class="differential-center">
-                    <span class="center-bearing"></span>
+              <div class="differential">
+                <!-- Triangular Gussets -->
+                <div class="gusset gusset-top-left"></div>
+                <div class="gusset gusset-top-right"></div>
+                <div class="gusset gusset-bottom-left"></div>
+                <div class="gusset gusset-bottom-right"></div>
+                <div class="gusset gusset-left-top"></div>
+                <div class="gusset gusset-left-bottom"></div>
+                <div class="gusset gusset-right-top"></div>
+                <div class="gusset gusset-right-bottom"></div>
+
+                <!-- Structural Webbing -->
+                <div class="web web-left-upper"></div>
+                <div class="web web-left-lower"></div>
+                <div class="web web-right-upper"></div>
+                <div class="web web-right-lower"></div>
+
+                <!-- Raised Cast Ribs -->
+                <div class="cast-rib rib-left"></div>
+                <div class="cast-rib rib-right"></div>
+                <div class="cast-rib rib-top"></div>
+                <div class="cast-rib rib-bottom"></div>
+
+                <!-- Cast Bosses -->
+                <div class="cast-boss boss-top-left">
+                  <span class="boss-hole"></span>
+                </div>
+                <div class="cast-boss boss-top-right">
+                  <span class="boss-hole"></span>
+                </div>
+                <div class="cast-boss boss-bottom-left">
+                  <span class="boss-hole"></span>
+                </div>
+                <div class="cast-boss boss-bottom-right">
+                  <span class="boss-hole"></span>
+                </div>
+
+                <!-- Extra Cast Webs -->
+                <div class="cast-web cast-web-left"></div>
+                <div class="cast-web cast-web-right"></div>
+
+                <!-- Housing Highlights -->
+                <div class="housing-highlight highlight-top"></div>
+                <div class="housing-highlight highlight-bottom"></div>
+
+                <!-- Left Axle Tube -->
+                <div class="diff-axle-tube tube-left">
+                  <div class="tube-transition"></div>
+                  <div class="tube-sleeve sleeve-1"></div>
+                  <div class="tube-sleeve sleeve-2"></div>
+                  <div class="tube-highlight"></div>
+                  <div class="tube-weld weld-inner"></div>
+                  <div class="tube-weld weld-outer"></div>
+                </div>
+
+                <!-- Right Axle Tube -->
+                <div class="diff-axle-tube tube-right">
+                  <div class="tube-transition"></div>
+                  <div class="tube-sleeve sleeve-1"></div>
+                  <div class="tube-sleeve sleeve-2"></div>
+                  <div class="tube-highlight"></div>
+                  <div class="tube-weld weld-inner"></div>
+                  <div class="tube-weld weld-outer"></div>
+                </div>
+
+                <!-- Left Axle Flange -->
+                <div class="axle-flange flange-left">
+                  <div class="flange-face">
+                    <span class="flange-ring"></span>
+                    <span class="flange-cap"></span>
+                    <span class="flange-bolt bolt-a"></span>
+                    <span class="flange-bolt bolt-b"></span>
+                    <span class="flange-bolt bolt-c"></span>
+                    <span class="flange-bolt bolt-d"></span>
+                    <span class="flange-bolt bolt-e"></span>
+                    <span class="flange-bolt bolt-f"></span>
+                  </div>
+                </div>
+
+                <!-- Right Axle Flange -->
+                <div class="axle-flange flange-right">
+                  <div class="flange-face">
+                    <span class="flange-ring"></span>
+                    <span class="flange-cap"></span>
+                    <span class="flange-bolt bolt-a"></span>
+                    <span class="flange-bolt bolt-b"></span>
+                    <span class="flange-bolt bolt-c"></span>
+                    <span class="flange-bolt bolt-d"></span>
+                    <span class="flange-bolt bolt-e"></span>
+                    <span class="flange-bolt bolt-f"></span>
+                  </div>
+                </div>
+
+                <!-- Casting Ears -->
+                <div class="casting-ear ear-top">
+                  <div class="ear-hole"></div>
+                </div>
+                <div class="casting-ear ear-bottom">
+                  <div class="ear-hole"></div>
+                </div>
+                <div class="casting-ear ear-left">
+                  <div class="ear-hole"></div>
+                </div>
+                <div class="casting-ear ear-right">
+                  <div class="ear-hole"></div>
+                </div>
+
+                <!-- Axle Necks -->
+                <div class="housing-neck neck-left"></div>
+                <div class="housing-neck neck-right"></div>
+
+                <!-- Reinforcement Ribs -->
+                <div class="rib rib-left-1"></div>
+                <div class="rib rib-left-2"></div>
+                <div class="rib rib-right-1"></div>
+                <div class="rib rib-right-2"></div>
+
+                <!-- Drain Plug -->
+                <div class="drain-plug"></div>
+
+                <!-- Fill Plug -->
+                <div class="fill-plug"></div>
+
+                <div class="housing">
+                  <div class="housing-rib rib-top"></div>
+                  <div class="housing-rib rib-bottom"></div>
+                  <div class="cover">
+                    <!-- Ambient Occlusion Ring -->
+                    <div class="ao-ring"></div>
+
+                    <!-- Weld Seam -->
+                    <div class="weld-ring"></div>
+
+                    <!-- Metal Wear -->
+                    <div class="wear-ring"></div>
+
+                    <!-- Cast Texture -->
+                    <div class="cast-texture"></div>
+
+                    <div class="cover-ring">
+                      <!-- Machined Ring -->
+                      <div class="machined-ring">
+                        <!-- 12 Bolts -->
+                        <span class="bolt bolt-1"></span>
+                        <span class="bolt bolt-2"></span>
+                        <span class="bolt bolt-3"></span>
+                        <span class="bolt bolt-4"></span>
+                        <span class="bolt bolt-5"></span>
+                        <span class="bolt bolt-6"></span>
+                        <span class="bolt bolt-7"></span>
+                        <span class="bolt bolt-8"></span>
+                        <span class="bolt bolt-9"></span>
+                        <span class="bolt bolt-10"></span>
+                        <span class="bolt bolt-11"></span>
+                        <span class="bolt bolt-12"></span>
+                        <div class="center-cap"></div>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -422,18 +569,164 @@
 
             <!-- FRONT DIFFERENTIAL -->
             <div class="differential-housing">
-              <div class="differential-shell">
-                <div class="differential-cover">
-                  <span class="diff-bolt bolt-1"></span>
-                  <span class="diff-bolt bolt-2"></span>
-                  <span class="diff-bolt bolt-3"></span>
-                  <span class="diff-bolt bolt-4"></span>
-                  <span class="diff-bolt bolt-5"></span>
-                  <span class="diff-bolt bolt-6"></span>
-                  <span class="diff-bolt bolt-7"></span>
-                  <span class="diff-bolt bolt-8"></span>
-                  <div class="differential-center">
-                    <span class="center-bearing"></span>
+              <div class="differential">
+                <!-- Triangular Gussets -->
+                <div class="gusset gusset-top-left"></div>
+                <div class="gusset gusset-top-right"></div>
+                <div class="gusset gusset-bottom-left"></div>
+                <div class="gusset gusset-bottom-right"></div>
+                <div class="gusset gusset-left-top"></div>
+                <div class="gusset gusset-left-bottom"></div>
+                <div class="gusset gusset-right-top"></div>
+                <div class="gusset gusset-right-bottom"></div>
+
+                <!-- Structural Webbing -->
+                <div class="web web-left-upper"></div>
+                <div class="web web-left-lower"></div>
+                <div class="web web-right-upper"></div>
+                <div class="web web-right-lower"></div>
+
+                <!-- Raised Cast Ribs -->
+                <div class="cast-rib rib-left"></div>
+                <div class="cast-rib rib-right"></div>
+                <div class="cast-rib rib-top"></div>
+                <div class="cast-rib rib-bottom"></div>
+
+                <!-- Cast Bosses -->
+                <div class="cast-boss boss-top-left">
+                  <span class="boss-hole"></span>
+                </div>
+                <div class="cast-boss boss-top-right">
+                  <span class="boss-hole"></span>
+                </div>
+                <div class="cast-boss boss-bottom-left">
+                  <span class="boss-hole"></span>
+                </div>
+                <div class="cast-boss boss-bottom-right">
+                  <span class="boss-hole"></span>
+                </div>
+
+                <!-- Extra Cast Webs -->
+                <div class="cast-web cast-web-left"></div>
+                <div class="cast-web cast-web-right"></div>
+
+                <!-- Housing Highlights -->
+                <div class="housing-highlight highlight-top"></div>
+                <div class="housing-highlight highlight-bottom"></div>
+
+                <!-- Left Axle Tube -->
+                <div class="diff-axle-tube tube-left">
+                  <div class="tube-transition"></div>
+                  <div class="tube-sleeve sleeve-1"></div>
+                  <div class="tube-sleeve sleeve-2"></div>
+                  <div class="tube-highlight"></div>
+                  <div class="tube-weld weld-inner"></div>
+                  <div class="tube-weld weld-outer"></div>
+                </div>
+
+                <!-- Right Axle Tube -->
+                <div class="diff-axle-tube tube-right">
+                  <div class="tube-transition"></div>
+                  <div class="tube-sleeve sleeve-1"></div>
+                  <div class="tube-sleeve sleeve-2"></div>
+                  <div class="tube-highlight"></div>
+                  <div class="tube-weld weld-inner"></div>
+                  <div class="tube-weld weld-outer"></div>
+                </div>
+
+                <!-- Left Axle Flange -->
+                <div class="axle-flange flange-left">
+                  <div class="flange-face">
+                    <span class="flange-ring"></span>
+                    <span class="flange-cap"></span>
+                    <span class="flange-bolt bolt-a"></span>
+                    <span class="flange-bolt bolt-b"></span>
+                    <span class="flange-bolt bolt-c"></span>
+                    <span class="flange-bolt bolt-d"></span>
+                    <span class="flange-bolt bolt-e"></span>
+                    <span class="flange-bolt bolt-f"></span>
+                  </div>
+                </div>
+
+                <!-- Right Axle Flange -->
+                <div class="axle-flange flange-right">
+                  <div class="flange-face">
+                    <span class="flange-ring"></span>
+                    <span class="flange-cap"></span>
+                    <span class="flange-bolt bolt-a"></span>
+                    <span class="flange-bolt bolt-b"></span>
+                    <span class="flange-bolt bolt-c"></span>
+                    <span class="flange-bolt bolt-d"></span>
+                    <span class="flange-bolt bolt-e"></span>
+                    <span class="flange-bolt bolt-f"></span>
+                  </div>
+                </div>
+
+                <!-- Casting Ears -->
+                <div class="casting-ear ear-top">
+                  <div class="ear-hole"></div>
+                </div>
+                <div class="casting-ear ear-bottom">
+                  <div class="ear-hole"></div>
+                </div>
+                <div class="casting-ear ear-left">
+                  <div class="ear-hole"></div>
+                </div>
+                <div class="casting-ear ear-right">
+                  <div class="ear-hole"></div>
+                </div>
+
+                <!-- Axle Necks -->
+                <div class="housing-neck neck-left"></div>
+                <div class="housing-neck neck-right"></div>
+
+                <!-- Reinforcement Ribs -->
+                <div class="rib rib-left-1"></div>
+                <div class="rib rib-left-2"></div>
+                <div class="rib rib-right-1"></div>
+                <div class="rib rib-right-2"></div>
+
+                <!-- Drain Plug -->
+                <div class="drain-plug"></div>
+
+                <!-- Fill Plug -->
+                <div class="fill-plug"></div>
+
+                <div class="housing">
+                  <div class="housing-rib rib-top"></div>
+                  <div class="housing-rib rib-bottom"></div>
+                  <div class="cover">
+                    <!-- Ambient Occlusion Ring -->
+                    <div class="ao-ring"></div>
+
+                    <!-- Weld Seam -->
+                    <div class="weld-ring"></div>
+
+                    <!-- Metal Wear -->
+                    <div class="wear-ring"></div>
+
+                    <!-- Cast Texture -->
+                    <div class="cast-texture"></div>
+
+                    <div class="cover-ring">
+                      <!-- Machined Ring -->
+                      <div class="machined-ring">
+                        <!-- 12 Bolts -->
+                        <span class="bolt bolt-1"></span>
+                        <span class="bolt bolt-2"></span>
+                        <span class="bolt bolt-3"></span>
+                        <span class="bolt bolt-4"></span>
+                        <span class="bolt bolt-5"></span>
+                        <span class="bolt bolt-6"></span>
+                        <span class="bolt bolt-7"></span>
+                        <span class="bolt bolt-8"></span>
+                        <span class="bolt bolt-9"></span>
+                        <span class="bolt bolt-10"></span>
+                        <span class="bolt bolt-11"></span>
+                        <span class="bolt bolt-12"></span>
+                        <div class="center-cap"></div>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
