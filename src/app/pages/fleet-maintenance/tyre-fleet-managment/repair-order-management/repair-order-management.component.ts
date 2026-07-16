@@ -27,7 +27,7 @@ export class RepairOrderManagementComponent implements OnInit {
   selectedDispatchRow: any = null;
   dueDate: Date | null = null;
   dispatchItems: any[] = [];
-  
+
   // Serial dialog state
   serialDialogVisible = false;
   currentSerialItemIndex: number = -1;
@@ -40,25 +40,26 @@ export class RepairOrderManagementComponent implements OnInit {
 
   rowData: any[] = [];
   totalItems: number = 0;
-  
+
   // Based on requirement, currently implement add feature only
   showAdd = true;
   showEdit = true;
   showDelete = false;
   showView = true;
-  
+
   lastPayload: any = { page: 1, limit: 10 };
 
-  columnDefs: any[] = [
-    { field: 'roNumber', headerName: 'RO Number', checkboxSelection: true, headerCheckboxSelection: true },
-    { field: 'roDate', headerName: 'RO Date', type: 'date' },
-    { field: 'location.nameCode', headerName: 'Location' },
-    { field: 'store.storeName', headerName: 'Store' },
-    { field: 'vendor.nameCode', headerName: 'Vendor Code' },
-    { field: 'vendorName', headerName: 'Vendor Name' },
-    { field: 'purpose.codeValue', headerName: 'Purpose' },
-    { field: 'status.codeValue', headerName: 'Status' }
-  ];
+  columnDefs: any[] = [];
+  //  [
+  //   { field: 'roNumber', headerName: 'RO Number', checkboxSelection: true, headerCheckboxSelection: true },
+  //   { field: 'roDate', headerName: 'RO Date', type: 'date' },
+  //   { field: 'location.nameCode', headerName: 'Location' },
+  //   { field: 'store.storeName', headerName: 'Store' },
+  //   { field: 'vendor.nameCode', headerName: 'Vendor Code' },
+  //   { field: 'vendorName', headerName: 'Vendor Name' },
+  //   { field: 'purpose.codeValue', headerName: 'Purpose' },
+  //   { field: 'status.codeValue', headerName: 'Status' }
+  // ];
 
   defaultColDef = {
     resizable: true,
@@ -79,11 +80,11 @@ export class RepairOrderManagementComponent implements OnInit {
     const requestPayload = {
       ...this.lastPayload,
       include: {
-          location: { select: { nameCode: true } },
-          store: { select: { storeName: true } },
-          vendor: { select: { nameCode: true } },
-          purpose: { select: { codeValue: true } },
-          status: { select: { codeValue: true } }
+        location: { select: { nameCode: true } },
+        store: { select: { storeName: true } },
+        vendor: { select: { nameCode: true } },
+        purpose: { select: { codeValue: true } },
+        status: { select: { codeValue: true } }
       }
     };
 
@@ -136,10 +137,10 @@ export class RepairOrderManagementComponent implements OnInit {
     if (!item) return;
     const selected = Array.isArray(item) ? item[0] : item;
     if (!selected || !selected.id) return;
-    
+
     this.selectedDispatchRow = selected;
     this.dueDate = new Date();
-    
+
     // Fetch details to populate dispatchItems
     const detailsPayload = {
       include: {
@@ -152,13 +153,13 @@ export class RepairOrderManagementComponent implements OnInit {
         }
       }
     };
-    
+
     const url = `${REPAIR_ORDER_MANAGMENT_ENDPOINTS.GET_DETAIL}/${selected.id}`;
     this.apiClient.post<any>(url, detailsPayload).subscribe({
       next: (res) => {
         let data = res?.data?.data || res?.data || res;
         if (Array.isArray(data)) data = data[0];
-        
+
         if (data && data.repairOrderItems) {
           this.dispatchItems = data.repairOrderItems.map((ri: any) => {
             return {
@@ -179,7 +180,7 @@ export class RepairOrderManagementComponent implements OnInit {
       }
     });
   }
-  
+
   openSerialDialog(index: number) {
     const item = this.dispatchItems[index];
     if (item.dispatchQty <= 0) {
@@ -191,11 +192,11 @@ export class RepairOrderManagementComponent implements OnInit {
     this.currentSerials = [...(item.serialNo || [])];
     this.serialDialogVisible = true;
   }
-  
+
   closeSerialDialog() {
     this.serialDialogVisible = false;
   }
-  
+
   onSerialSave(serials: string[]) {
     if (this.currentSerialItemIndex >= 0) {
       this.dispatchItems[this.currentSerialItemIndex].serialNo = serials;
