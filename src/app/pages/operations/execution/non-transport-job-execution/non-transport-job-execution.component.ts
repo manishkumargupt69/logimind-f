@@ -1235,11 +1235,14 @@ export class NonTransportJobExecutionComponent {
   }
 
   private formatDateTimeForApi(dateTime: string): string {
-    const normalized = (dateTime || '').trim().replace('T', ' ');
+    const normalized = (dateTime || '').trim();
     if (!normalized) {
       return '';
     }
-    return normalized.length === 16 ? `${normalized}:00` : normalized;
+    // Ensure seconds are present before parsing (datetime-local gives "YYYY-MM-DDTHH:mm")
+    const withSeconds = normalized.length === 16 ? `${normalized}:00` : normalized;
+    const date = new Date(withSeconds);
+    return isNaN(date.getTime()) ? withSeconds : date.toISOString();
   }
 
   private getCurrentDateTimeLocal(): string {
@@ -1306,7 +1309,7 @@ export class NonTransportJobExecutionComponent {
       sortBy: payload.sortBy || 'createdAt',
       sortOrder: payload.sortOrder || 'desc',
       ...(payload.filters ? { filters: payload.filters } : {}),
-      filters: { jobType: 'NON_TRANSPORT', status: 'Due' }
+      filters: { jobType: 'NON_TRANSPORT', status: { in: ['Due','In_Progress','Completed'] } }
     };
 
     this.bookingService.getAllBookingExecutionPlan(apiPayload).subscribe((response) => {
