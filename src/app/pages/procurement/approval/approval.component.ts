@@ -24,6 +24,7 @@ import { JobSheetFormService } from '@/pages/fleet-maintenance/job-sheet-managme
 import { OrmFormComponent } from '@/pages/fleet-maintenance/orm/orm-form/orm-form.component';
 import { TripViewDialogComponent } from '@/pages/masterData/fleet/trip/trip-view-dialog/trip-view-dialog.component';
 import { TripAdvanceRequestFormComponent } from '@/pages/operations/Fleet-operations/Trip-Advance-Request/trip-advance-request-form/trip-advance-request-form.component';
+import { TripExpensesFormComponent } from '@/pages/operations/Fleet-operations/trip-expenses/trip-expenses-form/trip-expenses-form.component';
 
 @Component({
   selector: 'app-approval',
@@ -45,6 +46,7 @@ import { TripAdvanceRequestFormComponent } from '@/pages/operations/Fleet-operat
     OrmFormComponent,
     TripViewDialogComponent,
     TripAdvanceRequestFormComponent,
+    TripExpensesFormComponent,
     TableModule],
   templateUrl: './approval.component.html',
   styleUrl: './approval.component.scss',
@@ -173,92 +175,92 @@ export class ApprovalComponent implements OnInit, OnDestroy {
 
   onHyperLinkClicked(row: any) {
     this.selectedHyperlinkRow = structuredClone(row);
-      if (this.selectedHyperlinkRow.id) {
-        this.fromPage = row.documentType?.codeValue || '';
+    if (this.selectedHyperlinkRow.id) {
+      this.fromPage = row.documentType?.codeValue || '';
 
-        let documentId = '';
-        this.masterType = '';
+      let documentId = '';
+      this.masterType = '';
 
-        switch (this.fromPage?.toLowerCase()) {
-          case 'contract':
-            documentId = this.selectedHyperlinkRow.contractId;
-            this.masterType = 'Contract';
-            break;
+      switch (this.fromPage?.toLowerCase()) {
+        case 'contract':
+          documentId = this.selectedHyperlinkRow.contractId;
+          this.masterType = 'Contract';
+          break;
 
-          case 'po':
-            documentId = this.selectedHyperlinkRow.poId;
-            this.masterType = 'po';
-            break;
+        case 'po':
+          documentId = this.selectedHyperlinkRow.poId;
+          this.masterType = 'po';
+          break;
 
-          case 'pr':
-            documentId = this.selectedHyperlinkRow.prId;
-            this.masterType = 'PR';
-            break;
+        case 'pr':
+          documentId = this.selectedHyperlinkRow.prId;
+          this.masterType = 'PR';
+          break;
 
-          case 'rfq':
-            documentId = this.selectedHyperlinkRow.rfqId;
-            this.masterType = 'rfq';
-            break;
+        case 'rfq':
+          documentId = this.selectedHyperlinkRow.rfqId;
+          this.masterType = 'rfq';
+          break;
 
-          case 'vendor':
-            documentId = this.selectedHyperlinkRow.vendorId;
-            this.masterType = 'vendor';
-            break;
+        case 'vendor':
+          documentId = this.selectedHyperlinkRow.vendorId;
+          this.masterType = 'vendor';
+          break;
 
-          case 'gsrn':
-            documentId = this.selectedHyperlinkRow.gsrnId;
-            this.masterType = 'GSRN';
-            break;
+        case 'gsrn':
+          documentId = this.selectedHyperlinkRow.gsrnId;
+          this.masterType = 'GSRN';
+          break;
 
-          case 'orm':
-            documentId = this.selectedHyperlinkRow.ormId;
-            this.masterType = 'orm';
-            break;
+        case 'orm':
+          documentId = this.selectedHyperlinkRow.ormId;
+          this.masterType = 'orm';
+          break;
 
-          case 'trip advance request':
-          case 'trip advance requestst':
-            documentId = this.selectedHyperlinkRow.tripAdvanceRequestId || this.selectedHyperlinkRow.id;
-            this.masterType = 'tripAdvance';
-            break;
+        case 'trip advance request':
+        case 'trip advance requestst':
+          documentId = this.selectedHyperlinkRow.tripAdvanceRequestId || this.selectedHyperlinkRow.id;
+          this.masterType = 'tripAdvance';
+          break;
 
-          case 'trip': {
-            const tripDocId = this.selectedHyperlinkRow.tripId;
-            if (!tripDocId) {
-              return this.utilityService.showInfo(`No valid Trip Id found.`);
-            }
-            this.tripViewId = tripDocId;
-            this.showTripViewDialog = true;
-            return;
+        case 'trip': {
+          const tripDocId = this.selectedHyperlinkRow.tripId;
+          if (!tripDocId) {
+            return this.utilityService.showInfo(`No valid Trip Id found.`);
           }
-
-          case 'trip expense request':
-            documentId = this.selectedHyperlinkRow.tripExpenseId;
-            this.masterType = 'tripExpense';
-            break;
-
-          case 'jobsheet':
-            documentId = this.selectedHyperlinkRow.jobSheetId;
-            // this.masterType = 'jobsheet';
-            break;
-
-          default:
-            documentId = '';
-            this.masterType = '';
+          this.tripViewId = tripDocId;
+          this.showTripViewDialog = true;
+          return;
         }
 
-        this.selectedHyperlinkRow = {
-          ...this.selectedHyperlinkRow,
-          id: documentId || ''
-        };
+        case 'trip expense request':
+          documentId = this.selectedHyperlinkRow.tripExpenseId || this.selectedHyperlinkRow.id;
+          this.masterType = 'tripExpense';
+          break;
 
-        if (!this.selectedHyperlinkRow.id) {
-          return this.utilityService.showInfo(
-            `No valid Document Id found for ${this.fromPage}.`
-          );
-        }
+        case 'jobsheet':
+          documentId = this.selectedHyperlinkRow.jobSheetId;
+          // this.masterType = 'jobsheet';
+          break;
 
-        this.openHyperlinkDialog = true;
+        default:
+          documentId = '';
+          this.masterType = '';
       }
+
+      this.selectedHyperlinkRow = {
+        ...this.selectedHyperlinkRow,
+        id: documentId || ''
+      };
+
+      if (!this.selectedHyperlinkRow.id) {
+        return this.utilityService.showInfo(
+          `No valid Document Id found for ${this.fromPage}.`
+        );
+      }
+
+      this.openHyperlinkDialog = true;
+    }
   }
 
   closeDialog(): void {
