@@ -529,7 +529,9 @@ export const BOOKING_ENDPOINTS = {
     ACTION_COMPLETE: 'bookingJob/action-complete',
     GET_ALL_BOOKINGJOBS: 'bookingJob/search-bookingJob',
     ALLOCATE_BOOKINGJOBS: 'trip/allocateTrip',
-    GET_BOOKINGJOBS_BY_ID: 'bookingJob/details-bookingJob'
+    GET_BOOKINGJOBS_BY_ID: 'bookingJob/details-bookingJob',
+    GENERATE_ISSUE_SLIP: 'bookingJob/generate-issueSlip',
+    SAVE_ISSUE_SLIP: 'bookingJob/save-issueSlip'
 };
 export const CNMANAGEMENT_ENDPOINTS = {
     ADD: 'cnManagement/add-cnManagement',

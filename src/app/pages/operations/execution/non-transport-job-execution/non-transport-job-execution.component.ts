@@ -15,11 +15,13 @@ import { ConfigService } from '@/pages/master/config/config.service';
 import { BookingService } from '@/pages/booking-request/services/booking.service';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { UtilityService } from '@/layout/service/utility.service';
-import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { EMPLOYEE_ENDPOINTS } from '@/apiEndPoint';
 import { environment } from 'src/environment/environment';
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
+import { IssuePackingMaterialExecutionComponent } from './issue-packing-material-execution.component';
+import { CrewAssignmentExecutionComponent } from './crew-assignment-execution.component';
+import { DefaultJobExecutionComponent } from './default-job-execution.component';
 
 interface BookingTaskInstruction {
   id: string;
@@ -170,7 +172,7 @@ interface ResourceRoleSection {
   collapsed: boolean;
 }
 
-type TaskOperationType = 'start' | 'end' | 'completeAction';
+type TaskOperationType = 'start' | 'end' | 'completeAction' | 'jobStart' | 'jobEnd';
 
 @Component({
   selector: 'app-non-transport-job-execution',
@@ -185,7 +187,9 @@ type TaskOperationType = 'start' | 'end' | 'completeAction';
     MenuModule,
     TabsModule,
     FormsModule,
-    LazyDropdownComponent
+    IssuePackingMaterialExecutionComponent,
+    CrewAssignmentExecutionComponent,
+    DefaultJobExecutionComponent
   ],
   templateUrl: './non-transport-job-execution.component.html',
   styleUrl: './non-transport-job-execution.component.scss',
@@ -211,6 +215,9 @@ export class NonTransportJobExecutionComponent {
   showView = false;
   showPlanning = false;
   planningDialogVisible = false;
+  issuePackingMaterialDialogVisible = false;
+  crewAssignmentDialogVisible = false;
+  defaultExecutionDialogVisible = false;
   activeTab: string = '5';
   selectedPlanningRow: BookingJobRow | null = null;
   instructionDialogVisible = false;
@@ -238,8 +245,8 @@ export class NonTransportJobExecutionComponent {
   isIssueSlipGenerated = false;
   isGeneratingIssueSlip = false;
   issueSlipActionItems: MenuItem[] = [];
-  private startingTaskIds = new Set<string>();
-  private endingTaskIds = new Set<string>();
+  startingTaskIds = new Set<string>();
+  endingTaskIds = new Set<string>();
 
   moduleName = '';
   componentName = '';
@@ -317,10 +324,23 @@ export class NonTransportJobExecutionComponent {
         this.buildRoleWiseResourceSections();
         this.activeTab = '5';
         this.isIssueSlipGenerated = false;
-        this.planningDialogVisible = true;
+        this.openExecutionDialogForJobName(this.selectedPlanningRow?.jobName || '');
       });
     }
 
+  }
+
+  private openExecutionDialogForJobName(jobName: string): void {
+    const normalizedJobName = this.normalizeJobName(jobName);
+    this.planningDialogVisible = false;
+    this.issuePackingMaterialDialogVisible = normalizedJobName === 'HHOG-Issue Packing Material';
+    this.crewAssignmentDialogVisible = normalizedJobName === 'HHOG-Packing Crew Assignment'
+      || normalizedJobName === 'HHOG-Delivery Scheduling And Crew Assignment';
+    this.defaultExecutionDialogVisible = !this.issuePackingMaterialDialogVisible && !this.crewAssignmentDialogVisible;
+  }
+
+  private normalizeJobName(jobName: string): string {
+    return (jobName || '').replace(/\s*\([^)]*\)\s*$/, '').trim();
   }
 
   private buildBookingJobDetailPayload(): any {
@@ -328,6 +348,12 @@ export class NonTransportJobExecutionComponent {
       select: {
         jobName: true,
         id: true,
+        jobType: true,
+        jobLocation: true,
+        jobPurpose: true,
+        jobDescription: true,
+        expectedDuration: true,
+        startDate: true,
         totalWeight: true,
         totalVolume: true,
         totalPackages: true,
@@ -458,13 +484,14 @@ export class NonTransportJobExecutionComponent {
             },
             customer: { select: { nameCode: true } },
             bookingBranch:{select: {nameCode: true}},
+            servingBranch:{select: {nameCode: true}},
           } 
         }
       }
     };
   }
 
-  private refreshExecutionDetailsAndKeepPopupState(): void {
+  refreshExecutionDetailsAndKeepPopupState(): void {
     const bookingJobId = this.selectedPlanningRow?.id;
     if (!bookingJobId) {
       return;
@@ -524,6 +551,9 @@ export class NonTransportJobExecutionComponent {
 
   closePlanningDialog(): void {
     this.planningDialogVisible = false;
+    this.issuePackingMaterialDialogVisible = false;
+    this.crewAssignmentDialogVisible = false;
+    this.defaultExecutionDialogVisible = false;
     this.activeTab = '5';
     this.selectedPlanningRow = null;
     this.instructionDialogVisible = false;
@@ -698,6 +728,24 @@ export class NonTransportJobExecutionComponent {
     this.actionDialogVisible = false;
     this.selectedActionTask = null;
     this.selectedActionList = [];
+  }
+
+  startJobExecution(): void {
+    this.taskOperationType = 'jobStart';
+    this.selectedOperationTask = null;
+    this.selectedOperationAction = null;
+    this.operationDateTime = this.getCurrentDateTimeLocal();
+    this.operationRemark = '';
+    this.taskOperationDialogVisible = true;
+  }
+
+  endJobExecution(): void {
+    this.taskOperationType = 'jobEnd';
+    this.selectedOperationTask = null;
+    this.selectedOperationAction = null;
+    this.operationDateTime = this.getCurrentDateTimeLocal();
+    this.operationRemark = '';
+    this.taskOperationDialogVisible = true;
   }
 
   onEmployeeSelected(sectionIndex: number, rowIndex: number, employeeId: string): void {
@@ -881,6 +929,11 @@ export class NonTransportJobExecutionComponent {
 
     if (this.taskOperationType === 'completeAction' && this.selectedOperationAction) {
       this.executeCompleteTaskAction(this.selectedOperationAction, this.operationDateTime, this.operationRemark);
+      return;
+    }
+
+    if (this.taskOperationType === 'jobStart' || this.taskOperationType === 'jobEnd') {
+      this.executeDummyJobOperation();
     }
   }
 
@@ -903,6 +956,12 @@ export class NonTransportJobExecutionComponent {
     if (this.taskOperationType === 'completeAction') {
       return this.t('dialogs.completeAction', 'Complete Action');
     }
+    if (this.taskOperationType === 'jobStart') {
+      return this.t('dialogs.startJob', 'Start Job');
+    }
+    if (this.taskOperationType === 'jobEnd') {
+      return this.t('dialogs.endJob', 'End Job');
+    }
     return this.t('dialogs.taskOperation', 'Task Operation');
   }
 
@@ -917,6 +976,13 @@ export class NonTransportJobExecutionComponent {
       return this.isCompletingAction;
     }
     return false;
+  }
+
+  private executeDummyJobOperation(): void {
+    const messageKey = this.taskOperationType === 'jobStart' ? 'success.jobStarted' : 'success.jobEnded';
+    const fallback = this.taskOperationType === 'jobStart' ? 'Job started successfully.' : 'Job ended successfully.';
+    this.closeTaskOperationDialog();
+    this.utilityService.showSuccess(this.t(messageKey, fallback));
   }
 
   private executeCompleteTaskAction(action: BookingTaskAction, dateTime: string, remark: string): void {
