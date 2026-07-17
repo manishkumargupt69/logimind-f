@@ -151,10 +151,32 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
       sortBy: this.pendingLastPayload.sortBy || 'createdAt',
       sortOrder: this.pendingLastPayload.sortOrder || 'desc',
       include: {
-        jobSheet: { select: { jobSheetNumber: true, locationId: true } },
-        item: { select: { itemCode: true, itemName: true, id: true } },
-        store: { select: { id: true, storeName: true } },
-        itemSubGroup: { select: { id: true } }
+        jobSheet: {
+          select: {
+            jobSheetNumber: true,
+            locationId: true,
+            vehicleNumber: true
+          }
+        },
+        item: {
+          "select": {
+            "itemCode": true,
+            "itemName": true,
+            "id": true
+          }
+        },
+        store: {
+          "select": {
+            "id": true,
+            "storeName": true
+          }
+        },
+        itemSubGroup: {
+          "select": {
+            "id": true,
+            "itemSubGroupName": true
+          }
+        }
       },
       filters: {
         OR: [

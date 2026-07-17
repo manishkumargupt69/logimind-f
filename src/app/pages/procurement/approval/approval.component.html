@@ -165,7 +165,7 @@
   </div>
 
   <div class="dialog-body"
-    *ngIf="fromPage!=='Contract' && fromPage!=='GSRN' && fromPage!=='ORM' && fromPage?.toLowerCase() !== 'jobsheet' && fromPage?.toLowerCase() !== 'trip' && fromPage?.toLowerCase() !== 'trip advance request' && fromPage?.toLowerCase() !== 'trip advance requestst'">
+    *ngIf="fromPage!=='Contract' && fromPage!=='GSRN' && fromPage!=='ORM' && fromPage?.toLowerCase() !== 'jobsheet' && fromPage?.toLowerCase() !== 'repair order' && fromPage?.toLowerCase() !== 'repairorder' && fromPage?.toLowerCase() !== 'trip' && fromPage?.toLowerCase() !== 'trip advance request' && fromPage?.toLowerCase() !== 'trip advance requestst'">
     <app-master-form [selectedData]="selectedHyperlinkRow" [masterType]="masterType" [isReadOnly]="true"
       [fromUrl]="returnUrl">
     </app-master-form>
@@ -182,6 +182,10 @@
   <div class="dialog-body" *ngIf="fromPage?.toLowerCase() === 'jobsheet'">
     <app-job-sheet-form [jobSheetId]="selectedHyperlinkRow.id" [viewOnly]="true"
       [showActions]="false"></app-job-sheet-form>
+  </div>
+
+  <div class="dialog-body" *ngIf="fromPage?.toLowerCase() === 'repair order' || fromPage?.toLowerCase() === 'repairorder'">
+    <app-repair-order-form [editId]="selectedHyperlinkRow.id" [viewOnly]="true" [isViewMode]="true"></app-repair-order-form>
   </div>
 
   <div class="dialog-body"
