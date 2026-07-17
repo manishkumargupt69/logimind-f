@@ -171,6 +171,7 @@ export class TripExpensesComponent implements OnInit, OnDestroy {
           driverName: item.driverName || item.trip?.driverName || '',
           expenseType: item.expenseType?.codeValue || item.expenseType || '',
           status: item.status?.codeValue || item.approvalStatus || '',
+          approvalStatus: item.status?.codeValue || item.approvalStatus || '',
           fleet: item.fleetTrafficName || item.fleet || item.trip?.fleetTraffic || item.trip?.fleetTrafficName || item.trip?.vehicle?.fleetTraffic?.fleetTrafficName || '',
           segment: item.segment || item.trip?.segment?.codeValue || item.trip?.segment || item.trip?.vehicle?.segment?.codeValue || ''
         }));
@@ -188,6 +189,7 @@ export class TripExpensesComponent implements OnInit, OnDestroy {
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
       include: {
         expenseType: true,
+        status: true,
         trip: {
           include: {
             driver: true,

@@ -1978,6 +1978,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "failedToCloseJobSheet": "Failed to close Job Sheet"
     },
     "common": {
+        "success": "Record saved successfully.",
         "refresh": "Refresh",
         "selectAll": "Select All",
         "loading": "Loading active sessions...",
@@ -2081,6 +2082,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "taskEndTriggered": "Task end action triggered.",
         "tripAdvanceUpdated": "Trip Advance Request updated successfully.",
         "tripAdvanceSubmitted": "Trip Advance Request submitted successfully.",
+        "tripExpenseUpdated": "Trip Expense updated successfully.",
+        "tripExpenseSubmitted": "Trip Expense submitted successfully.",
         "loadingDetails": "Loading job sheet details...",
         "noMaterialsRequired": "No materials required for this job sheet.",
         "inspectionSavedSuccessfully": "Inspection saved successfully.",
