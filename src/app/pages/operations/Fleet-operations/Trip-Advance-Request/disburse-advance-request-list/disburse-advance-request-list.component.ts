@@ -58,10 +58,40 @@ export class DisburseAdvanceRequestListComponent implements OnInit, OnDestroy {
   showHsdDownload = false;
   showHsdUpload = false;
 
+  isFuelAdvance = false;
   showDisburseDialog = false;
   isSubmitting = false;
   selectedAdvanceForDisburse: any = null;
   disburseForm!: FormGroup;
+
+  get requestedLtr(): number {
+    if (!this.selectedAdvanceForDisburse) return 0;
+    return this.selectedAdvanceForDisburse.hsdLtr || 0;
+  }
+
+  get disbursedLtr(): number {
+    if (!this.selectedAdvanceForDisburse) return 0;
+    return this.selectedAdvanceForDisburse.givenDiesel || 0;
+  }
+
+  get balanceLtr(): number {
+    if (!this.selectedAdvanceForDisburse) return 0;
+    return this.selectedAdvanceForDisburse.balanceLitre || 0;
+  }
+
+  get requestedAmt(): number {
+    if (!this.selectedAdvanceForDisburse) return 0;
+    return this.selectedAdvanceForDisburse.advanceAmount || 0;
+  }
+
+  get disbursedAmt(): number {
+    if (!this.selectedAdvanceForDisburse) return 0;
+    return this.selectedAdvanceForDisburse.disburseAmount || 0;
+  }
+
+  get balanceAmt(): number {
+    return this.requestedAmt - this.disbursedAmt;
+  }
 
   columnDefs: any[] = [];
 
@@ -95,7 +125,8 @@ export class DisburseAdvanceRequestListComponent implements OnInit, OnDestroy {
     });
 
     this.disburseForm = this.fb.group({
-      disburseAmount: [null, [Validators.required, Validators.min(1)]],
+      disburseAmount: [null],
+      disburseLtr: [null],
       remarks: ['']
     });
 
@@ -173,9 +204,16 @@ export class DisburseAdvanceRequestListComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const advanceRequestId = rows[0].tripAdvanceRequestId || rows[0].advanceRequestId || rows[0].advanceRequest?.id || rows[0].id;
+    const row = rows[0];
+    const advanceRequestId = row.tripAdvanceRequestId || row.advanceRequestId || row.advanceRequest?.id || row.id;
 
-    this.tripAdvanceRequestService.detailTripAdvance(advanceRequestId, { include: {} }).subscribe({
+    this.tripAdvanceRequestService.detailTripAdvance(advanceRequestId, {
+      include: {
+        advanceType: { include: { advanceType: true } },
+        advancePurpose: true,
+        hsdSource: true
+      }
+    }).subscribe({
       next: (res: any) => {
         let latestData = res?.data?.data || res?.data || {};
         if (Array.isArray(latestData)) {
@@ -183,15 +221,56 @@ export class DisburseAdvanceRequestListComponent implements OnInit, OnDestroy {
         }
 
         if (latestData && Object.keys(latestData).length > 0) {
-          this.selectedAdvanceForDisburse = latestData;
-          const requestedAmt = this.selectedAdvanceForDisburse.advanceAmount || 0;
-          const disbursedAmt = this.selectedAdvanceForDisburse.disburseAmount || 0;
-          const balanceAmt = requestedAmt - disbursedAmt;
+          // Fall back to grid row values if the detail API returns 0 or null for calculated fields
+          const givenDiesel = latestData.givenDiesel !== undefined && latestData.givenDiesel !== null && latestData.givenDiesel !== 0
+            ? latestData.givenDiesel 
+            : (row.givenDiesel || 0);
 
-          this.disburseForm.patchValue({
-            disburseAmount: balanceAmt,
-            remarks: ''
-          });
+          const balanceLitre = latestData.balanceLitre !== undefined && latestData.balanceLitre !== null
+            ? latestData.balanceLitre 
+            : (row.balanceLitre !== undefined ? row.balanceLitre : 0);
+
+          const disburseAmount = latestData.disburseAmount !== undefined && latestData.disburseAmount !== null && latestData.disburseAmount !== 0
+            ? latestData.disburseAmount 
+            : (row.disburseAmount || 0);
+
+          const balanceAmount = latestData.balanceAmount !== undefined && latestData.balanceAmount !== null
+            ? latestData.balanceAmount 
+            : (row.balanceAmount !== undefined ? row.balanceAmount : 0);
+
+          this.selectedAdvanceForDisburse = {
+            ...row,
+            ...latestData,
+            givenDiesel,
+            balanceLitre,
+            disburseAmount,
+            balanceAmount
+          };
+
+          const subAdvType = this.selectedAdvanceForDisburse.advancePurpose?.subAdvType || '';
+          this.isFuelAdvance = subAdvType.toUpperCase() === 'HSD';
+
+          this.disburseForm.get('remarks')?.setValue('');
+
+          if (this.isFuelAdvance) {
+            const balanceLtr = this.balanceLtr;
+
+            this.disburseForm.get('disburseLtr')?.setValidators([Validators.required, Validators.min(1)]);
+            this.disburseForm.get('disburseLtr')?.setValue(balanceLtr);
+            this.disburseForm.get('disburseAmount')?.clearValidators();
+            this.disburseForm.get('disburseAmount')?.setValue(null);
+          } else {
+            const balanceAmt = this.balanceAmt;
+
+            this.disburseForm.get('disburseAmount')?.setValidators([Validators.required, Validators.min(1)]);
+            this.disburseForm.get('disburseAmount')?.setValue(balanceAmt);
+            this.disburseForm.get('disburseLtr')?.clearValidators();
+            this.disburseForm.get('disburseLtr')?.setValue(null);
+          }
+
+          this.disburseForm.get('disburseAmount')?.updateValueAndValidity();
+          this.disburseForm.get('disburseLtr')?.updateValueAndValidity();
+
           this.showDisburseDialog = true;
         } else {
           this.utilityService.showError(this.t('errorMessages.recordNotFound', 'Record not found.'));
@@ -206,7 +285,10 @@ export class DisburseAdvanceRequestListComponent implements OnInit, OnDestroy {
   confirmDisburse() {
     if (this.disburseForm.invalid) {
       this.disburseForm.markAllAsTouched();
-      this.utilityService.showWarn(this.t('errorMessages.enterValidDisburseAmount', 'Please enter a valid disburse amount.'));
+      const errorMsg = this.isFuelAdvance
+        ? this.t('errorMessages.enterValidDisburseLiters', 'Please enter a valid disburse litres.')
+        : this.t('errorMessages.enterValidDisburseAmount', 'Please enter a valid disburse amount.');
+      this.utilityService.showWarn(errorMsg);
       return;
     }
     this.isSubmitting = true;
@@ -217,13 +299,18 @@ export class DisburseAdvanceRequestListComponent implements OnInit, OnDestroy {
 
     const formValue = this.disburseForm.getRawValue();
 
-    const payload = {
+    const payload: any = {
       advanceRequestId: this.selectedAdvanceForDisburse.id,
-      disburseAmount: formValue.disburseAmount,
       disburseDate: formattedDate,
-      disburseSource: 'Cash',
+      disburseSource: this.isFuelAdvance ? 'Fuel' : 'Cash',
       remarks: formValue.remarks
     };
+
+    if (this.isFuelAdvance) {
+      payload.disburseLtr = formValue.disburseLtr;
+    } else {
+      payload.disburseAmount = formValue.disburseAmount;
+    }
 
     this.tripAdvanceRequestService.addDisbursement(payload).subscribe({
       next: () => {
@@ -237,6 +324,19 @@ export class DisburseAdvanceRequestListComponent implements OnInit, OnDestroy {
         this.isSubmitting = false;
       }
     });
+  }
+
+  getDisbursementType(): string {
+    if (!this.selectedAdvanceForDisburse) return '';
+
+    const subAdvType = this.selectedAdvanceForDisburse.advancePurpose?.subAdvType ||
+      this.selectedAdvanceForDisburse.advancePurpose?.codeValue || '';
+
+    if (subAdvType.toUpperCase() === 'HSD') {
+      return this.selectedAdvanceForDisburse.hsdSource?.codeValue || 'HSD';
+    }
+
+    return subAdvType || this.selectedAdvanceForDisburse.advanceType?.advanceType?.codeValue || '';
   }
 
   onReject(selectedRow: any) {
