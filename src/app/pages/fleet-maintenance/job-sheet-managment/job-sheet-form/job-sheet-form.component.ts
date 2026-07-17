@@ -365,6 +365,9 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         selected: isDue
       }, { emitEvent: false });
     });
+    
+    // Trigger formArray valueChanges once after all patching is done
+    this.preventiveMaintenances.updateValueAndValidity();
     this.cdr.markForCheck();
   }
 
@@ -2439,6 +2442,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
               }
             }
           });
+          this.preventiveMaintenances.updateValueAndValidity();
           this.cdr.markForCheck();
         }
       },
