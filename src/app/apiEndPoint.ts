@@ -822,11 +822,11 @@ export const APPROVAL_ENDPOINTS = {
     REJECT: 'approval/reject/'
 }
 export const TRANSPORT_ROUTE_LEG_ENDPOINTS = {
-    GET_ALL: 'transportRoute/search-transportRoute',
-    GET_DETAIL: 'transportRoute/detail-transportRoute',
-    ADD: 'transportRoute/create-transportRoute',
-    UPDATE: 'transportRoute/update-transportRoute',
-    DELETE: 'transportRoute/delete-transportRoute'
+    GET_ALL: 'transportRoute/search-transport',
+    GET_DETAIL: 'transportRoute/details-transport',
+    ADD: 'transportRoute/add-transport',
+    UPDATE: 'transportRoute/update-transport',
+    DELETE: 'transportRoute/delete-transport'
 }
 export const TRIP_ENDPOINTS = {
     GET_ALL: 'trip/search-trip',

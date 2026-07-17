@@ -424,16 +424,18 @@ export class NonTransportJobExecutionComponent {
           }
         },
 
-        bookingRequest: {
-          select: {
+        bookingRequest: { 
+          select: { 
             totalWeight: true,
             totalVolume: true,
+            bookingNo: true,
+            consignorAddress:true,
+            instructions: true,
             articles: {
               select: {
                 articleName: true,
                 packingRequired: true,
                 quantity: true,
-
                 article: {
                   select: {
                     packingMaterials: {
@@ -453,8 +455,10 @@ export class NonTransportJobExecutionComponent {
                   }
                 }
               }
-            }
-          }
+            },
+            customer: { select: { nameCode: true } },
+            bookingBranch:{select: {nameCode: true}},
+          } 
         }
       }
     };
