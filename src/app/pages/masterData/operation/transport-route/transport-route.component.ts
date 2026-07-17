@@ -1,4 +1,3 @@
-
 import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
