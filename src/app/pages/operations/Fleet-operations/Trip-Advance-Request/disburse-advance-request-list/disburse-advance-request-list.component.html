@@ -27,29 +27,55 @@
 
         <!-- Details Grid -->
         <div class="grid grid-cols-12 gap-y-2 text-sm bg-gray-50 p-4 rounded-md border border-gray-200">
+            <div class="col-span-5 font-medium text-gray-600">{{ t('label.disbursementType', 'Disbursement Type') }}
+            </div>
+            <div class="col-span-1 text-center">:</div>
+            <div class="col-span-6 font-semibold text-primary">{{ getDisbursementType() }}</div>
+
             <div class="col-span-5 font-medium text-gray-600">{{ t('label.requestNo', 'Request No') }}</div>
             <div class="col-span-1 text-center">:</div>
             <div class="col-span-6 font-semibold">{{ selectedAdvanceForDisburse.advanceRequestNo }}</div>
 
-            <div class="col-span-5 font-medium text-gray-600">{{ t('label.requestedAmt', 'Requested Amt') }}</div>
-            <div class="col-span-1 text-center">:</div>
-            <div class="col-span-6 font-semibold">{{ selectedAdvanceForDisburse.advanceAmount || 0 | currency:'INR' }}
-            </div>
+            <!-- Standard Cash/Challan Details -->
+            <ng-container *ngIf="!isFuelAdvance">
+                <div class="col-span-5 font-medium text-gray-600">{{ t('label.requestedAmt', 'Requested Amt') }}</div>
+                <div class="col-span-1 text-center">:</div>
+                <div class="col-span-6 font-semibold">{{ selectedAdvanceForDisburse.advanceAmount || 0 | currency:'INR'
+                    }}</div>
 
-            <div class="col-span-5 font-medium text-gray-600">{{ t('label.disbursedAmt', 'Disbursed Amt') }}</div>
-            <div class="col-span-1 text-center">:</div>
-            <div class="col-span-6 font-semibold">{{ selectedAdvanceForDisburse.disburseAmount || 0 | currency:'INR' }}
-            </div>
+                <div class="col-span-5 font-medium text-gray-600">{{ t('label.disbursedAmt', 'Disbursed Amt') }}</div>
+                <div class="col-span-1 text-center">:</div>
+                <div class="col-span-6 font-semibold">{{ selectedAdvanceForDisburse.disburseAmount || 0 | currency:'INR'
+                    }}</div>
 
-            <div class="col-span-5 font-medium text-gray-600">{{ t('label.balanceAmt', 'Balance Amt') }}</div>
-            <div class="col-span-1 text-center">:</div>
-            <div class="col-span-6 font-semibold">{{ selectedAdvanceForDisburse.balanceAmount !== undefined ?
-                selectedAdvanceForDisburse.balanceAmount : ((selectedAdvanceForDisburse.advanceAmount || 0) -
-                (selectedAdvanceForDisburse.disburseAmount || 0)) | currency:'INR' }}</div>
+                <div class="col-span-5 font-medium text-gray-600">{{ t('label.balanceAmt', 'Balance Amt') }}</div>
+                <div class="col-span-1 text-center">:</div>
+                <div class="col-span-6 font-semibold">{{ selectedAdvanceForDisburse.balanceAmount !== undefined ?
+                    selectedAdvanceForDisburse.balanceAmount : ((selectedAdvanceForDisburse.advanceAmount || 0) -
+                    (selectedAdvanceForDisburse.disburseAmount || 0)) | currency:'INR' }}</div>
+            </ng-container>
+
+            <!-- Fuel (HSD) Details -->
+            <ng-container *ngIf="isFuelAdvance">
+                <div class="col-span-5 font-medium text-gray-600">{{ t('label.requestedLtr', 'Requested Litres') }}
+                </div>
+                <div class="col-span-1 text-center">:</div>
+                <div class="col-span-6 font-semibold">{{ selectedAdvanceForDisburse.hsdLtr || 0 }} Ltr</div>
+
+                <div class="col-span-5 font-medium text-gray-600">{{ t('label.disbursedLtr', 'Disbursed Litres') }}
+                </div>
+                <div class="col-span-1 text-center">:</div>
+                <div class="col-span-6 font-semibold">{{ selectedAdvanceForDisburse.givenDiesel || 0 }} Ltr</div>
+
+                <div class="col-span-5 font-medium text-gray-600">{{ t('label.balanceLtr', 'Balance Litres') }}</div>
+                <div class="col-span-1 text-center">:</div>
+                <div class="col-span-6 font-semibold">{{ selectedAdvanceForDisburse.balanceLitre || 0 }} Ltr</div>
+            </ng-container>
         </div>
 
         <!-- Input Fields -->
-        <div class="flex flex-col gap-2 mt-2">
+        <!-- Standard Cash/Challan Input -->
+        <div class="flex flex-col gap-2 mt-2" *ngIf="!isFuelAdvance">
             <label class="font-medium text-gray-700">{{ t('label.disburseAmount', 'Disburse Amount') }} <span
                     class="text-red-500">*</span></label>
             <p-inputNumber formControlName="disburseAmount" mode="currency" currency="INR"
@@ -57,10 +83,19 @@
                 styleClass="w-full"></p-inputNumber>
         </div>
 
+        <!-- Fuel (HSD) Input -->
+        <div class="flex flex-col gap-2 mt-2" *ngIf="isFuelAdvance">
+            <label class="font-medium text-gray-700">{{ t('label.disburseLiters', 'Disburse Litres') }} <span
+                    class="text-red-500">*</span></label>
+            <p-inputNumber formControlName="disburseLtr" suffix=" Ltr" [minFractionDigits]="0" [maxFractionDigits]="2"
+                [placeholder]="t('placeholder.enterLiters', 'Enter Litres')" class="w-full"
+                styleClass="w-full"></p-inputNumber>
+        </div>
+
         <div class="flex flex-col gap-2">
             <label class="font-medium text-gray-700">{{ t('label.remarks', 'Remarks') }}</label>
-            <textarea pTextarea formControlName="remarks"
-                [placeholder]="t('placeholder.enterRemarks', 'Enter Remarks')" rows="3" class="w-full"></textarea>
+            <textarea pTextarea formControlName="remarks" [placeholder]="t('placeholder.enterRemarks', 'Enter Remarks')"
+                rows="3" class="w-full"></textarea>
         </div>
     </div>
 
@@ -69,7 +104,7 @@
             <button pButton type="button" [label]="t('buttons.cancel', 'Cancel')" icon="pi pi-times"
                 class="p-button-secondary" (click)="showDisburseDialog = false" [disabled]="isSubmitting"></button>
             <button pButton type="button" [label]="t('buttons.submit', 'Submit')" icon="pi pi-check"
-                class="p-button-primary" (click)="confirmDisburse()" [loading]="isSubmitting"></button>
+                (click)="confirmDisburse()" [loading]="isSubmitting"></button>
         </div>
     </ng-template>
 </p-dialog>

@@ -13,8 +13,8 @@ export class TripExpensesService {
 
     get dropdownEndpoints() {
         return {
-            vehicle: `${this.baseUrl}${VEHICLE_ENDPOINTS.GET_ALL}`,
-            quickCode: `${this.baseUrl}${QUICK_CODE_ENDPOINTS.GET_ALL}`
+            vehicle: `${VEHICLE_ENDPOINTS.GET_ALL}`,
+            quickCode: `${QUICK_CODE_ENDPOINTS.GET_ALL}`
         };
     }
 
