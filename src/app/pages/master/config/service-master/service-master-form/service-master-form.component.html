@@ -68,6 +68,7 @@
 								[optionValue]="'id'"
 								[labelField]="'nameCode'"
 								[(ngModel)]="sub.subServiceNameId"
+								[selectedOptionData]="sub.subServiceNameId ? { id: sub.subServiceNameId, nameCode: sub.name } : null"
 								(optionSelect)="onSubServiceNameOptionSelect(sub, $event)"
 								placeholder="Select Sub Service"
 								[showClear]="true"
