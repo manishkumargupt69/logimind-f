@@ -1,4 +1,3 @@
-
 import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
@@ -9,14 +8,13 @@ import { MasterFormEventsService } from '@/shared/services/master-form-events.se
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { Subject, takeUntil } from 'rxjs';
 import { CommonModule } from '@angular/common';
-import { TransportRouteFormComponent } from './transport-route-form/transport-route-form.component';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { OperationService } from '../operation.service';
 @Component({
   selector: 'app-transport-route',
   standalone: true,
   providers: [ConfirmationService],
-  imports: [MasterListComponent, ConfirmDialogModule, CommonModule, TransportRouteFormComponent],
+  imports: [MasterListComponent, ConfirmDialogModule, CommonModule],
   templateUrl: './transport-route.component.html',
   styleUrl: './transport-route.component.scss',
   encapsulation: ViewEncapsulation.None
@@ -64,7 +62,6 @@ export class TransportRouteComponent implements OnDestroy {
   };
   constructor(private route: ActivatedRoute) { }
   ngOnInit(): void {
-    // First try to get from query params
     this.route.queryParams.subscribe((params: any) => {
       this.moduleName = params && params['moduleName'] ? params['moduleName'] : (sessionStorage.getItem('currentModule') ? sessionStorage.getItem('currentModule')! : '');
       this.componentName = params && params['componentName'] ? params['componentName'] : (sessionStorage.getItem('currentComponent') ? sessionStorage.getItem('currentComponent')! : '');
@@ -113,14 +110,14 @@ export class TransportRouteComponent implements OnDestroy {
     });
   }
 
-  showForm = false;
-  selectedRow: any = null;
-  formMode: 'add' | 'edit' | 'view' = 'add';
-
   addData() {
-    this.formMode = 'add';
-    this.selectedRow = null;
-    this.showForm = true;
+    this.router.navigate(['masterData/operation/service-network-leg/service-network-leg-form'], {
+      state: {
+        initialValue: null,
+        returnUrl: this.router.url,
+        mode: 'add'
+      }
+    });
   }
 
   editData(row: any) {
@@ -133,10 +130,15 @@ export class TransportRouteComponent implements OnDestroy {
       this.utilityService.showWarn('You are not allowed to edit this record.');
       return;
     }
-    this.formMode = 'edit';
-    this.selectedRow = selected;
-    this.showForm = true;
+    this.router.navigate(['masterData/operation/service-network-leg/service-network-leg-form'], {
+      state: {
+        initialValue: selected,
+        returnUrl: this.router.url,
+        mode: 'edit'
+      }
+    });
   }
+
   viewData(row: any) {
     if (!row) {
       this.operationService.getTransportRoute(this.buildPayload()).subscribe(response => {
@@ -150,15 +152,13 @@ export class TransportRouteComponent implements OnDestroy {
       this.utilityService.showWarn('Invalid transport route selected.');
       return;
     }
-    this.formMode = 'view';
-    this.selectedRow = selected;
-    this.showForm = true;
-  }
-
-  onFormClose() {
-    this.showForm = false;
-    this.selectedRow = null;
-    this.getData(this.lastPayload);
+    this.router.navigate(['masterData/operation/service-network-leg/service-network-leg-form'], {
+      state: {
+        initialValue: selected,
+        returnUrl: this.router.url,
+        mode: 'view'
+      }
+    });
   }
 
   confirmDelete(item: string | any | any[]) {
@@ -184,40 +184,6 @@ export class TransportRouteComponent implements OnDestroy {
       }
     });
   }
-
-
-  transformPayload(value: any) {
-    return {
-      name: value && value.name ? value.name : '',  // Route name
-      from: value && value.fromGeoName ? value.fromGeoName : '',  // Starting point (e.g., Delhi)
-      fromGeoType: value && value.fromGeoType ? value.fromGeoType : '', // Added fromGeoType
-      fromGoogleLoc: {
-        latitude: value && value.fromGoogleLocLatitude ? parseFloat(value.fromGoogleLocLatitude) : 0,  // Ensure latitude is a number
-        longitude: value && value.fromGoogleLocLongitude ? parseFloat(value.fromGoogleLocLongitude) : 0  // Ensure longitude is a number
-      },
-      to: value && value.toGeoName ? value.toGeoName : '',  // Destination (e.g., Mumbai)
-      toGeoType: value && value.toGeoType ? value.toGeoType : '', // Added toGeoType
-      toGoogleLoc: {
-        latitude: value && value.toGoogleLocLatitude ? parseFloat(value.toGoogleLocLatitude) : 0,  // Ensure latitude is a number
-        longitude: value && value.toGoogleLocLongitude ? parseFloat(value.toGoogleLocLongitude) : 0  // Ensure longitude is a number
-      },
-      transportMode: value && value.transportModeId ? value.transportModeId : '',  // Mode of transport (e.g., Road)
-      googleKm: value && value.googleKm ? parseFloat(value.googleKm) : 0,  // Google distance, ensure it’s a number
-      routeKm: value && value.routeKm ? parseFloat(value.routeKm) : 0,  // Ensure routeKm is a float, fix this!
-      t_hrs: value && value.t_hrs ? parseInt(value.t_hrs) : 0,  // Travel hours, ensure it’s an integer
-      t_days: value && value.t_days ? parseInt(value.t_days) : 0,  // Travel days, ensure it’s an integer
-      status: value && value.status ? value.status : 'active',  // Status (e.g., active)
-      via: value && value.via ? value.via.map((via: any) => ({
-        from: via && via.from ? via.from : '',
-        to: via && via.to ? via.to : '',
-        kilometers: via && via.kilometers ? parseFloat(via.kilometers) : 0  // Ensure kilometers is a number
-      })) : []  // Array of via points (e.g., from Delhi to Vadodara)
-    };
-  }
-
-
-
-
 
   ngOnDestroy(): void {
     this.destroy$.next();
