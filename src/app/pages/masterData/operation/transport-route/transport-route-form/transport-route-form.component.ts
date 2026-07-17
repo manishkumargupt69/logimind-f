@@ -15,6 +15,7 @@ import { UtilityService } from 'src/app/layout/service/utility.service';
 import { ButtonModule } from 'primeng/button';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { TransportRouteService, TransportRoutePayload } from './transport-route-form-service';
+import { CITY_ENDPOINTS, COUNTRY_ENDPOINTS, SHIP_POINT_ENDPOINTS, STATE_ENDPOINTS } from '@/apiEndPoint';
 
 interface GeoTypeSearchConfig {
   endpoint: string;
@@ -180,16 +181,10 @@ export class TransportRouteFormComponent implements OnInit {
   selectedGeoTypeData: any = null;
   selectedTransportModeData: any = null;
   geoTypeEndpoints: { [key: string]: GeoTypeSearchConfig } = {
-    'State': { endpoint: 'state/search-state', field: 'name' },
-    'City': { endpoint: 'city/search-city', field: 'name' },
-    'District': { endpoint: 'district/search-district', field: 'name' },
-    'Country': { endpoint: 'country/search-country', field: 'name' },
-    'Suburb': { endpoint: 'Suburb/search-Suburb', field: 'name' },
-    'Subzone': { endpoint: 'subzone/search-subZone', field: 'name' },
-    'Zone': { endpoint: 'zone/search-zone', field: 'name' },
-    'Region': { endpoint: 'region/search-region', field: 'name' },
-    'Postalcode': { endpoint: 'postalCode/search-postalCode', field: 'code' },
-    'ShipPoint': { endpoint: 'shipPoint/search-shipPoint', field: 'name' }
+    'State': { endpoint: STATE_ENDPOINTS.GET_ALL, field: 'name' },
+    'City': { endpoint: CITY_ENDPOINTS.GET_ALL, field: 'name' },
+    'Country': { endpoint: COUNTRY_ENDPOINTS.GET_ALL, field: 'name' },
+    'ShipPoint': { endpoint: SHIP_POINT_ENDPOINTS.GET_ALL, field: 'name' }
   };
 
   get geoNameDropdownConfig(): { endpoint: string; field: string; payload: any } | null {
@@ -446,7 +441,6 @@ export class TransportRouteFormComponent implements OnInit {
   }
 
   onCancel() {
-    this.utilityService.showInfo('Action cancelled.');
     this.goBack();
   }
 
