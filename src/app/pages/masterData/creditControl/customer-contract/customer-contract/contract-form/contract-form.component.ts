@@ -1355,7 +1355,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
       categoryId: [null, Validators.required],
       contractStartDate: ['', Validators.required],
       contractEndDate: ['', Validators.required],
-      renewalDate: [null, Validators.required],
+      renewalDate: [null],
       renewalIncrement: [0, [Validators.pattern(/^\d*\.?\d+$/)]],
       flatSlab: [false],
       progressiveSlab: [false],
