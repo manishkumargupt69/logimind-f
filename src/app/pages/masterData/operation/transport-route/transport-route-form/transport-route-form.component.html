@@ -2,7 +2,6 @@
   <div class="card w-full mt-1.5 p-8">
     <div class="flex items-center gap-4 mb-4">
       <div style="position: relative; height: 0; flex: 1;">
-        <!-- Desktop button -->
         <!-- Mobile button -->
         <button *ngIf="isMobile" pButton type="button" icon="pi pi-plus" (click)="openAddRouteDialog()"
           style="position: absolute; top: -32px; right: 0; width: 40px; height: 40px; min-width: 40px; min-height: 40px; border-radius: 8px; background: #2563eb; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; border: none;">
@@ -23,7 +22,8 @@
           optionValue="value" placeholder="Select Geo Type" [appendTo]="'body'" [filter]="true"
           (onFilter)="onGeoTypeDropdownTypeahead($event)" class="w-full" [disabled]="mode === 'view'"
           [ngClass]="{'readonly-dropdown': mode === 'view'}"></p-dropdown>
-        <div *ngIf="form.get('GeoType')?.touched && form.get('GeoType')?.invalid" class="error">Required</div>
+        <!-- fixed: was form.get('GeoType') (capital G) which never matched the real 'geoType' control -->
+        <div *ngIf="form.get('geoType')?.touched && form.get('geoType')?.invalid" class="error">Required</div>
       </div>
       <div class="form-section">
         <label for="fromGeoName">From *</label>
@@ -57,7 +57,6 @@
     </div>
     <!-- Row 1 -->
     <div class="form-grid">
-
       <div class="form-section">
         <label for="fromLatitude">From Latitude</label>
         <p-inputNumber id="fromLatitude" formControlName="fromLatitude" mode="decimal" locale="en-US"
@@ -87,21 +86,17 @@
     </div>
     <!-- Row 2 -->
     <div class="form-grid">
-
-
       <div class="form-section">
         <label for="googleKm">Google Distance (km) *</label>
         <p-inputNumber id="googleKm" formControlName="googleKm" [min]="0" placeholder="Google Km will be auto filled"
           class="w-full" [readonly]="mode === 'view'" [disabled]="mode === 'view'" />
         <div *ngIf="form.get('googleKm')?.touched && form.get('googleKm')?.invalid" class="error">Required</div>
-
       </div>
       <div class="form-section">
         <label for="routeKm">Route Distance (km) *</label>
         <p-inputNumber id="routeKm" formControlName="routeKm" [min]="0" placeholder="Route Km" class="w-full"
           [readonly]="mode === 'view'" [disabled]="mode === 'view'" />
         <div *ngIf="form.get('routeKm')?.touched && form.get('routeKm')?.invalid" class="error">Required</div>
-
         <div *ngIf="form.errors?.['routeDistanceOutOfRange'] && form.get('routeKm')?.touched"
           class="error text-red-600 mt-2">
           Route Distance must be within ±10% of Google Distance.<br>
@@ -115,7 +110,6 @@
           placeholder="Days will be auto filled" class="w-full" [disabled]="mode === 'view'" />
         <div *ngIf="form.errors?.['googleTimeRequired'] && (form.get('t_days')?.touched || form.get('t_hrs')?.touched)"
           class="error">Google Days or Google Hours required</div>
-
       </div>
       <div class="form-section">
         <label for="t_hrs">Google Hours *</label>
@@ -123,7 +117,6 @@
           placeholder="Hours will be auto filled" class="w-full" [disabled]="mode === 'view'" />
         <div *ngIf="form.errors?.['googleTimeRequired'] && (form.get('t_days')?.touched || form.get('t_hrs')?.touched)"
           class="error">Google Days or Google Hours required</div>
-
       </div>
       <div class="form-section">
         <label for="user_days">User Days *</label>
@@ -158,16 +151,9 @@
           Min allowed: {{ minUserTime }} hours
         </div>
       </div>
-
     </div>
-    <!-- Row 3 -->
-    <div class="form-grid">
 
-
-      <div class="form-section"></div>
-    </div>
-    <div class="form-actions">
-    </div>
+    <div class="form-actions"></div>
 
     <!-- Card for adding route segments -->
     <div *ngIf="form.get('fromGeoName')?.value && form.get('toGeoName')?.value && form.get('transportMode')?.value">
