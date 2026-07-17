@@ -44,7 +44,7 @@ export const OPERATION_ROUTES: Routes = [
     {
         path: 'service-network-leg/service-network-leg-form',
         data: { breadcrumb: 'Service Network Leg Form' },
-        loadComponent: () => import('./transport-route/transport-route-form/transport-route-form.component').then((m) => m.TransportRouteFormComponent)
+        loadComponent: () => import('./transport-route/transport-route-form/transport-route-form.component').then((m) => m.TransportRouteFormComponent),
     },
     {
         path: 'country',

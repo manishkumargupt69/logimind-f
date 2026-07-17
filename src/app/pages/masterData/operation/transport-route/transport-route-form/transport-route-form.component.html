@@ -18,19 +18,21 @@
       </div>
       <div class="form-section">
         <label for="geoType">Geo Type *</label>
-        <p-dropdown id="geoType" formControlName="geoType" [options]="geoTypeOptions" optionLabel="label"
-          optionValue="value" placeholder="Select Geo Type" [appendTo]="'body'" [filter]="true"
-          (onFilter)="onGeoTypeDropdownTypeahead($event)" class="w-full" [disabled]="mode === 'view'"
-          [ngClass]="{'readonly-dropdown': mode === 'view'}"></p-dropdown>
-        <!-- fixed: was form.get('GeoType') (capital G) which never matched the real 'geoType' control -->
+        <app-lazy-dropdown id="geoType" formControlName="geoType" endpoint="quick/search-generalCode"
+          [payload]="{ filters: { codeType: 'Geo' } }" optionLabel="codeValue" optionValue="id" labelField="codeValue"
+          [selectedOptionData]="selectedGeoTypeData" placeholder="Select Geo Type" [disabled]="mode === 'view'"
+          (optionSelect)="onGeoTypeSelect($event)"></app-lazy-dropdown>
         <div *ngIf="form.get('geoType')?.touched && form.get('geoType')?.invalid" class="error">Required</div>
       </div>
       <div class="form-section">
         <label for="fromGeoName">From *</label>
-        <p-dropdown id="fromGeoName" formControlName="fromGeoName" [options]="fromGeoNameOptions" optionLabel="label"
-          optionValue="value" placeholder="Select From Geo Name" (onChange)="onFromGeonameChange($event)"
-          [appendTo]="'body'" [filter]="true" (onFilter)="onFromGeoNameDropdownTypeahead($event)" class="w-full"
-          [disabled]="mode === 'view'" [ngClass]="{'readonly-dropdown': mode === 'view'}"></p-dropdown>
+        <app-lazy-dropdown id="fromGeoName" formControlName="fromGeoName"
+          [endpoint]="geoNameDropdownConfig?.endpoint || ''" [payload]="geoNameDropdownConfig?.payload || {}"
+          [optionLabel]="geoNameDropdownConfig?.field || 'label'"
+          [optionValue]="geoNameDropdownConfig?.field || 'value'" [labelField]="geoNameDropdownConfig?.field || ''"
+          [placeholder]="geoNameDropdownConfig ? 'Select From Geo Name' : 'Select a Geo Type first'"
+          [disabled]="!geoNameDropdownConfig || mode === 'view'"
+          (optionSelect)="onFromGeonameChange($event)"></app-lazy-dropdown>
         <div *ngIf="form.get('fromGeoName')?.touched && form.get('fromGeoName')?.invalid" class="error">Required</div>
         <div
           *ngIf="form.errors?.['geoNamesSame'] && (form.get('fromGeoName')?.touched || form.get('toGeoName')?.touched)"
@@ -40,17 +42,24 @@
       </div>
       <div class="form-section">
         <label for="toGeoName">To *</label>
-        <p-dropdown id="toGeoName" formControlName="toGeoName" [options]="toGeoNameOptions" optionLabel="label"
-          optionValue="value" (onChange)="onToGeonameChange($event)" placeholder="Select To Geo Name"
-          [appendTo]="'body'" [filter]="true" (onFilter)="onToGeoNameDropdownTypeahead($event)" class="w-full"
-          [disabled]="mode === 'view'" [ngClass]="{'readonly-dropdown': mode === 'view'}"></p-dropdown>
-        <div *ngIf="form.get('toGeoName')?.touched && form.get('toGeoName')?.invalid" class="error">Required</div>
+
+        <app-lazy-dropdown id="toGeoName" formControlName="toGeoName" [endpoint]="geoNameDropdownConfig?.endpoint || ''"
+          [payload]="geoNameDropdownConfig?.payload || {}" [optionLabel]="geoNameDropdownConfig?.field || 'label'"
+          [optionValue]="geoNameDropdownConfig?.field || 'value'" [labelField]="geoNameDropdownConfig?.field || ''"
+          [placeholder]="geoNameDropdownConfig ? 'Select To Geo Name' : 'Select a Geo Type first'"
+          [disabled]="!geoNameDropdownConfig || mode === 'view'" (optionSelect)="onToGeonameChange($event)">
+        </app-lazy-dropdown>
+
+        <div *ngIf="form.get('toGeoName')?.touched && form.get('toGeoName')?.invalid" class="error">
+          Required
+        </div>
       </div>
       <div class="form-section">
         <label for="transportMode">Transport Mode *</label>
-        <p-dropdown id="transportMode" formControlName="transportMode" [options]="transportModes"
-          placeholder="Select Mode" class="w-full" [disabled]="mode === 'view'"
-          [ngClass]="{'readonly-dropdown': mode === 'view'}" />
+        <app-lazy-dropdown id="transportMode" formControlName="transportMode" endpoint="quick/search-generalCode"
+          [payload]="{ filters: { codeType: 'TransportMode' } }" optionLabel="codeValue" optionValue="id"
+          labelField="codeValue" [selectedOptionData]="selectedTransportModeData" placeholder="Select Mode"
+          [disabled]="mode === 'view'" (optionSelect)="onTransportModeSelect($event)"></app-lazy-dropdown>
         <div *ngIf="form.get('transportMode')?.touched && form.get('transportMode')?.invalid" class="error">Required
         </div>
       </div>
@@ -177,9 +186,10 @@
               </div>
               <div class="form-section" style="flex: 1 1 0; min-width: 0;">
                 <label for="cardTo">To</label>
-                <p-dropdown id="cardTo" formControlName="to" [options]="toGeoNameOptions" optionLabel="label"
-                  optionValue="value" placeholder="Select To Geo Name" [appendTo]="'body'" [filter]="true"
-                  (onFilter)="onToGeoNameDropdownTypeahead($event)" class="w-full"></p-dropdown>
+                <app-lazy-dropdown *ngIf="geoNameDropdownConfig as geoCfg" id="cardTo" formControlName="to"
+                  [endpoint]="geoCfg.endpoint" [payload]="geoCfg.payload" [optionLabel]="geoCfg.field"
+                  [optionValue]="geoCfg.field" [labelField]="geoCfg.field"
+                  placeholder="Select To Geo Name"></app-lazy-dropdown>
                 <div *ngIf="cardForm.get('to')?.touched && cardForm.get('to')?.invalid" class="error">
                   <ng-container *ngIf="cardForm.get('to')?.errors?.['required']">Required</ng-container>
                   <ng-container *ngIf="cardForm.get('to')?.errors?.['duplicate']">Duplicate 'To' value not
