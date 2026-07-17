@@ -51,6 +51,8 @@ export class MechanicWorkScreenComponent implements OnInit {
   rowData: any[] = [];
   columnDefs: ColDef[] = [];
   selectedRow: any = null;
+  totalItems = 0;
+  lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
 
   showStartDialog = false;
   showHoldDialog = false;
@@ -99,10 +101,16 @@ export class MechanicWorkScreenComponent implements OnInit {
   private initializeColumns(): void {
   }
 
+  onTablePayload(payload: any): void {
+    this.lastPayload = { ...this.lastPayload, ...payload };
+    this.selectedRow = null;
+    this.loadJobSheets();
+  }
+
   loadJobSheets(): void {
-    const payload = {
-      page: 1,
-      limit: 100,
+    const payload: any = {
+      page: this.lastPayload.page || 1,
+      limit: this.lastPayload.limit || 10,
       "include": {
         "status": {
           "select": {
@@ -126,9 +134,21 @@ export class MechanicWorkScreenComponent implements OnInit {
       },
     };
 
+    if (this.lastPayload.search) {
+      payload.search = this.lastPayload.search;
+    }
+    if (this.lastPayload.sortBy) {
+      payload.sortBy = this.lastPayload.sortBy;
+      payload.sortOrder = this.lastPayload.sortOrder || 'asc';
+    }
+    if (this.lastPayload.filters) {
+      payload.filters = this.lastPayload.filters;
+    }
+
     this.fleetMaintenanceService.searchJobSheets(payload).subscribe({
       next: (response) => {
         this.rowData = response?.data?.data || [];
+        this.totalItems = response?.data?.totalRecords || response?.data?.total || response?.data?.pagination?.total || response?.totalRecords || 0;
         this.cdr.markForCheck();
       },
       error: () => {
