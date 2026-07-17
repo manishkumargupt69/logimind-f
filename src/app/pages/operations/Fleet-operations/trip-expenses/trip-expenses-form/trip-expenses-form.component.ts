@@ -141,6 +141,7 @@ export class TripExpensesFormComponent implements OnInit, OnDestroy {
                 include: {
                     attachments: true,
                     expenseType: true,
+                    status: true,
                     trip: {
                         include: {
                             driver: true,
@@ -188,7 +189,7 @@ export class TripExpensesFormComponent implements OnInit, OnDestroy {
                 tripId: initialValue.tripId || initialValue.trip?.id || '',
                 vehicleNumber: initialValue.vehicleNumber || initialValue.trip?.vehicleNumber || '',
                 expenseStatus: initialValue.expenseStatus || 'Unsettled',
-                approvalStatus: initialValue.approvalStatus || 'Pending'
+                approvalStatus: initialValue.status?.codeValue || initialValue.approvalStatus || 'Pending'
             },
             { emitEvent: false }
         );
@@ -345,7 +346,7 @@ export class TripExpensesFormComponent implements OnInit, OnDestroy {
         };
     }
 
-    onSubmit(): void {
+    onSubmit(isSubmitAction: boolean = false): void {
         if (this.editForm.invalid) {
             this.editForm.markAllAsTouched();
             return;
@@ -353,6 +354,7 @@ export class TripExpensesFormComponent implements OnInit, OnDestroy {
 
         this.isSubmitting = true;
         const payload = this.buildPayload();
+        payload.submit = isSubmitAction;
 
         const formData = new FormData();
         formData.append('data', JSON.stringify(payload));
@@ -370,7 +372,13 @@ export class TripExpensesFormComponent implements OnInit, OnDestroy {
 
         request$.pipe(takeUntil(this.destroy$)).subscribe({
             next: () => {
-                this.utilityService.showSuccess(this.t('common.success', 'Record saved successfully.'));
+                this.utilityService.showSuccess(
+                    isSubmitAction
+                        ? this.t('info.tripExpenseSubmitted', 'Trip Expense Request submitted successfully.')
+                        : this.isEditMode
+                        ? this.t('info.tripExpenseUpdated', 'Trip Expense Request updated successfully.')
+                        : this.t('common.success', 'Record saved successfully.')
+                );
                 this.router.navigateByUrl(this.returnUrl);
             },
             error: () => {

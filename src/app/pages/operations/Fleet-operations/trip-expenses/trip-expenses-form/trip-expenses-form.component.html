@@ -145,8 +145,10 @@
             icon="pi pi-refresh" class="p-button-primary"></button>
     </div>
     <div class="sticky-actions-right flex gap-2" *ngIf="!isReadOnly">
-        <button pButton type="button" (click)="onSubmit()"
+        <button pButton type="button" (click)="onSubmit(false)"
             [label]="isEditMode ? t('buttons.update', 'Update') : t('buttons.save', 'Save')" icon="pi pi-save"
             class="p-button-primary" [loading]="isSubmitting"></button>
+        <button pButton type="button" (click)="onSubmit(true)" [label]="t('buttons.submit', 'Submit')"
+            icon="pi pi-check-circle" class="p-button-success" [loading]="isSubmitting"></button>
     </div>
 </div>
