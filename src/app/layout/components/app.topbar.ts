@@ -94,8 +94,14 @@ import { SessionContextService } from '@/core/session/session-context.service';
                         </div>
                     </li>
                     <li>
-                        <a pStyleClass="@next" enterFromClass="hidden" enterActiveClass="animate-scalein" leaveToClass="hidden" leaveActiveClass="animate-fadeout" [hideOnOutsideClick]="true" style="width: auto; border-radius: var(--app-radius-md); background-color: var(--topbar-bg);">
-                            <img [src]="hasClientLogo ? clientLogoUrl : profileImageUrl" (error)="onProfileImageError()" alt="avatar" style="width: 100px; height: 36px; object-fit: contain; background-color: var(--topbar-bg);" class="rounded-md cursor-pointer" />
+                        <!-- Client Logo Trigger -->
+                        <a *ngIf="hasClientLogo" pStyleClass="@next" enterFromClass="hidden" enterActiveClass="animate-scalein" leaveToClass="hidden" leaveActiveClass="animate-fadeout" [hideOnOutsideClick]="true" style="width: auto; border-radius: var(--app-radius-md); background-color: var(--topbar-bg); display: flex; align-items: center; justify-content: center;">
+                            <img [src]="clientLogoUrl" (error)="onLogoImageError()" alt="client-logo" style="width: 100px; height: 36px; object-fit: contain; background-color: var(--topbar-bg);" class="rounded-md cursor-pointer" />
+                        </a>
+
+                        <!-- Generic User Icon Trigger (Fallback when no client logo) -->
+                        <a *ngIf="!hasClientLogo" pStyleClass="@next" enterFromClass="hidden" enterActiveClass="animate-scalein" leaveToClass="hidden" leaveActiveClass="animate-fadeout" [hideOnOutsideClick]="true" class="cursor-pointer">
+                            <i class="pi pi-user" style="font-size: 1.5rem;"></i>
                         </a>
 
                         <div class="hidden">
@@ -828,17 +834,32 @@ export class AppTopbar implements OnInit, OnDestroy {
 
             const fetchLogoForPath = (logoPath: string) => {
                 if (!logoPath) {
+                    return;
+                }
 
+                // Check cache first to avoid API call on page refresh
+                const cachedUrl = sessionStorage.getItem('cachedClientLogoUrl');
+                const cachedExpiry = sessionStorage.getItem('cachedClientLogoUrlExpiry');
+                const cachedPath = sessionStorage.getItem('cachedClientLogoPath');
+
+                if (cachedUrl && cachedExpiry && cachedPath === logoPath && Date.now() < Number(cachedExpiry)) {
+                    this.clientLogoUrl = cachedUrl;
+                    this.hasClientLogo = true;
+                    this.cdr.detectChanges();
                     return;
                 }
 
                 this.globalService.getClientLogoSignedUrl(logoPath).subscribe({
                     next: (res: any) => {
-
                         const signedUrl = res?.data?.signedUrl || res?.signedUrl;
                         if (signedUrl) {
                             this.clientLogoUrl = signedUrl;
                             this.hasClientLogo = true;
+
+                            // Cache the signed URL for 15 minutes (900,000 milliseconds)
+                            sessionStorage.setItem('cachedClientLogoUrl', signedUrl);
+                            sessionStorage.setItem('cachedClientLogoUrlExpiry', String(Date.now() + 900000));
+                            sessionStorage.setItem('cachedClientLogoPath', logoPath);
 
                             this.cdr.detectChanges();
                         } else {
@@ -858,52 +879,6 @@ export class AppTopbar implements OnInit, OnDestroy {
 
             if (logoPath) {
                 fetchLogoForPath(logoPath);
-            }
-
-            // Fetch fresh details from the backend client details API to keep it updated
-            if (clientId) {
-
-                this.globalService.getClientByClientId(clientId).subscribe({
-                    next: (detailRes: any) => {
-
-                        const clientList = detailRes?.data?.data || detailRes?.data || [];
-                        const clientDetail = Array.isArray(clientList) ? clientList[0] : clientList;
-                        const freshLogoPath = clientDetail?.logoPath || clientDetail?.logo;
-
-
-                        if (clientDetail && userData) {
-                            // Sync storage with latest details
-                            userData.client = { ...userData.client, ...clientDetail };
-                            userData.logoPath = freshLogoPath;
-                            sessionStorage.setItem('userData', JSON.stringify(userData));
-                            localStorage.setItem('userData', JSON.stringify(userData));
-
-                            const loginInfoStr = localStorage.getItem('loginInfo');
-                            if (loginInfoStr) {
-                                try {
-                                    const loginInfo = JSON.parse(loginInfoStr);
-                                    if (loginInfo.userData) {
-                                        loginInfo.userData.client = { ...loginInfo.userData.client, ...clientDetail };
-                                        loginInfo.userData.logoPath = freshLogoPath;
-                                        localStorage.setItem('loginInfo', JSON.stringify(loginInfo));
-                                    }
-                                } catch (e) { }
-                            }
-                        }
-
-                        // Fetch signed URL if path changed, or if it wasn't loaded previously
-                        if (freshLogoPath && (freshLogoPath !== logoPath || !this.hasClientLogo)) {
-
-                            fetchLogoForPath(freshLogoPath);
-                        }
-                        this.cdr.detectChanges();
-                    },
-                    error: (err) => {
-                        console.error('[ClientLogo] Error fetching client details in topbar:', err);
-                    }
-                });
-            } else {
-                console.warn('[ClientLogo] No clientId found, cannot call client details API.');
             }
         } catch (e) {
             this.hasClientLogo = false;
@@ -1352,6 +1327,11 @@ export class AppTopbar implements OnInit, OnDestroy {
                 this.profileImageUrl = this.defaultProfileImage;
             }
         });
+    }
+
+    onLogoImageError() {
+        this.hasClientLogo = false;
+        this.cdr.detectChanges();
     }
 
     toggleConfigSidebar() {
