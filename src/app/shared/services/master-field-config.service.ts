@@ -3820,80 +3820,80 @@ export class MasterFieldConfigService {
                 },
                 placeholder: 'Select an OEM'
               },
-              {
-                name: 'productId',
-                label: 'label.product',
-                colClass: 'col-span-3',
-                showWhen: { field: 'goodsServiceId', value: 'Goods', matchByLabel: true },
-                config: {
-                  type: 'select',
-                  editable: true,
-                  validations: {
-                    required: true
-                  },
-                  errorMessages: {
-                    required: 'Select a model number'
-                  }
-                },
-                options: {
-                  type: 'dependent',
-                  parentField: { field: 'makeId', mapTo: 'oemId' },
-                  endpoint: OEM_PRODUCT_ENDPOINTS.GET_ALL,
-                  optionLabel: 'label',
-                  optionValue: 'value',
-                  searchPayloadKey: 'product.codeValue',
-                  searchPayloadType: 'array',
-                  payload: {
-                    select: {
-                      productId: true,
-                      product: { select: { codeValue: true, id: true } },
-                      nameCode: true,
-                      id: true
-                    },
-                    filters: { product: { codeValue: { not: 'Tyre' } } },
-                    sortBy: 'product.codeValue',
-                    sortOrder: 'asc'
-                  },
-                  responseTransform: (res: any) => {
-                    const data = res?.data?.data || res?.data || res || [];
-                    return data.map((item: any) => ({
-                      label: item?.product?.codeValue || '',
-                      value: item?.product?.id || ''
-                    }));
-                  }
-                },
-                placeholder: 'Select a model number'
-              },
-              {
-                name: 'modelId',
-                label: 'label.modelNo',
-                colClass: 'col-span-3',
-                showWhen: { field: 'goodsServiceId', value: 'Goods', matchByLabel: true },
-                linkKey: 'model',
-                config: {
-                  type: 'select',
-                  editable: true,
-                  validations: {
-                    required: true
-                  },
-                  errorMessages: {
-                    required: 'Select a model number'
-                  }
-                },
-                options: {
-                  type: 'dependent',
-                  parentField: 'productId',
-                  endpoint: PRODUCT_MODEL_ENDPOINTS.GET_ALL,
-                  optionLabel: 'modelName',
-                  optionValue: 'id',
-                  payload: {
-                    sortBy: 'modelName',
-                    sortOrder: 'asc',
-                    select: { emissionStandardId: true, capacityTon: true, tareWeightTon: true, grossWeightTon: true, modelName: true, id: true, makeId: true, noOfTyresWithoutStephne: true, noOfStephne: true }
-                  }
-                },
-                placeholder: 'Select a model number'
-              },
+              // {
+              //   name: 'productId',
+              //   label: 'label.product',
+              //   colClass: 'col-span-3',
+              //   showWhen: { field: 'goodsServiceId', value: 'Goods', matchByLabel: true },
+              //   config: {
+              //     type: 'select',
+              //     editable: true,
+              //     validations: {
+              //       required: true
+              //     },
+              //     errorMessages: {
+              //       required: 'Select a model number'
+              //     }
+              //   },
+              //   options: {
+              //     type: 'dependent',
+              //     parentField: { field: 'makeId', mapTo: 'oemId' },
+              //     endpoint: OEM_PRODUCT_ENDPOINTS.GET_ALL,
+              //     optionLabel: 'label',
+              //     optionValue: 'value',
+              //     searchPayloadKey: 'product.codeValue',
+              //     searchPayloadType: 'array',
+              //     payload: {
+              //       select: {
+              //         productId: true,
+              //         product: { select: { codeValue: true, id: true } },
+              //         nameCode: true,
+              //         id: true
+              //       },
+              //       filters: { product: { codeValue: { not: 'Tyre' } } },
+              //       sortBy: 'product.codeValue',
+              //       sortOrder: 'asc'
+              //     },
+              //     responseTransform: (res: any) => {
+              //       const data = res?.data?.data || res?.data || res || [];
+              //       return data.map((item: any) => ({
+              //         label: item?.product?.codeValue || '',
+              //         value: item?.product?.id || ''
+              //       }));
+              //     }
+              //   },
+              //   placeholder: 'Select a model number'
+              // },
+              // {
+              //   name: 'modelId',
+              //   label: 'label.modelNo',
+              //   colClass: 'col-span-3',
+              //   showWhen: { field: 'goodsServiceId', value: 'Goods', matchByLabel: true },
+              //   linkKey: 'model',
+              //   config: {
+              //     type: 'select',
+              //     editable: true,
+              //     validations: {
+              //       required: true
+              //     },
+              //     errorMessages: {
+              //       required: 'Select a model number'
+              //     }
+              //   },
+              //   options: {
+              //     type: 'dependent',
+              //     parentField: 'productId',
+              //     endpoint: PRODUCT_MODEL_ENDPOINTS.GET_ALL,
+              //     optionLabel: 'modelName',
+              //     optionValue: 'id',
+              //     payload: {
+              //       sortBy: 'modelName',
+              //       sortOrder: 'asc',
+              //       select: { emissionStandardId: true, capacityTon: true, tareWeightTon: true, grossWeightTon: true, modelName: true, id: true, makeId: true, noOfTyresWithoutStephne: true, noOfStephne: true }
+              //     }
+              //   },
+              //   placeholder: 'Select a model number'
+              // },
               {
                 name: 'partModel',
                 label: 'label.partModel',
@@ -4488,6 +4488,8 @@ export class MasterFieldConfigService {
                   payload: {
                     sortBy: 'hsnSacCode',
                     sortOrder: 'asc',
+                    limit: 25,
+                    page : 1,
                     "select": {
                       "id": true,
                       "hsnSacCode": true,
