@@ -131,9 +131,7 @@ export class ItemComponent implements OnDestroy {
         preferredVendor: { select: { nameCode: true } },
         asset: { select: { codeValue: true } },
         metalType: { select: { codeValue: true } },
-        make: { select: { nameCode: true } },
-        product: { select: { codeValue: true } },
-        model: { select: { modelName: true } }
+        make: { select: { nameCode: true } }
       }
     };
   }
