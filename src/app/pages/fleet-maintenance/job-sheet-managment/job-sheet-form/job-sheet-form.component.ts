@@ -24,6 +24,7 @@ import { Step3OrmComponent } from './steps/step3-orm/step3-orm.component';
 import { Step4PreventiveComponent } from './steps/step4-preventive/step4-preventive.component';
 import { Step6MaterialComponent } from './steps/step6-material/step6-material.component';
 import { Step7DocumentAttachmentComponent } from './steps/step7-document-attachment/step7-document-attachment.component';
+import { Step7MissedPreventiveComponent } from './steps/step7-missed-preventive/step7-missed-preventive.component';
 import { Step8ReviewComponent } from './steps/step8-review/step8-review.component';
 
 import type {
@@ -47,6 +48,7 @@ import type {
     Step4PreventiveComponent,
     Step6MaterialComponent,
     Step7DocumentAttachmentComponent,
+    Step7MissedPreventiveComponent,
     Step8ReviewComponent,
   ],
   providers: [JobSheetFormStore],
@@ -162,7 +164,8 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     { index: 4, label: 'Work List', key: 'step_preventive', icon: 'pi pi-shield' },
     { index: 5, label: 'Material Requirements', key: 'step_material', icon: 'pi pi-box' },
     { index: 6, label: 'Documents', key: 'step_document', icon: 'pi pi-file' },
-    { index: 7, label: 'Review & Submit', key: 'step_review', icon: 'pi pi-check-circle' }
+    { index: 7, label: 'Missed Preventive', key: 'step_missed_preventive', icon: 'pi pi-exclamation-circle' },
+    { index: 8, label: 'Review & Submit', key: 'step_review', icon: 'pi pi-check-circle' }
   ];
 
   private navInfo: any = null;
@@ -316,10 +319,21 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     });
     this.preventiveMaintenances.push(group);
     this.cdr.markForCheck();
+  }
 
-    // Individual fetch is removed because data is loaded in bulk via single API
-
-
+  addMissedPmAndSave(item: any): void {
+    if (this.isReadOnly) return;
+    this.addPmItem(item);
+    
+    // In Angular, we need to defer the save slightly to allow FormArray to update fully
+    setTimeout(() => {
+       // Using bracket notation to bypass private access for saveStep3 if needed,
+       // but since we are in the same class, we can call it directly:
+       (this as any).saveStep3(() => {
+           this.utilityService.showSuccess(this.t('successMessages.pmAdded', 'Preventive Maintenance item added successfully.'));
+           this.cdr.markForCheck();
+       });
+    }, 50);
   }
 
   recalculateAllPmDueStatuses(): void {
@@ -351,6 +365,9 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         selected: isDue
       }, { emitEvent: false });
     });
+    
+    // Trigger formArray valueChanges once after all patching is done
+    this.preventiveMaintenances.updateValueAndValidity();
     this.cdr.markForCheck();
   }
 
@@ -2425,6 +2442,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
               }
             }
           });
+          this.preventiveMaintenances.updateValueAndValidity();
           this.cdr.markForCheck();
         }
       },

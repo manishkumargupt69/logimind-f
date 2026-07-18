@@ -3917,11 +3917,11 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
     payload.bookingJobs = this.bookingJobs.length ? this.bookingJobs : [];
 
-    if (this.fromPage === 'CN') {
-      payload.bookingJobs = payload.bookingJobs.filter((job: any) => job.jobType === 'TRANSPORT');
-      payload.bookingJobs.length && payload.bookingJobs.forEach((job: any, index: number) => job.sequence = index + 1);
-      payload.bookingJobs.length && (payload.bookingJobs[0].status = 'Due');
-    }
+    // if (this.fromPage === 'CN') {
+    //   payload.bookingJobs = payload.bookingJobs.filter((job: any) => job.jobType === 'TRANSPORT');
+    //   payload.bookingJobs.length && payload.bookingJobs.forEach((job: any, index: number) => job.sequence = index + 1);
+    //   payload.bookingJobs.length && (payload.bookingJobs[0].status = 'Due');
+    // }
 
     if (this.fromPage === 'CN' && !this.gcId && this.isCnAddPrefilledFromBooking) {
       delete payload.BookingService;
@@ -3947,10 +3947,23 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       delete payload.gcDate;
     }
 
+    let startDate:any=null;
+    let endDate:any=null;
+    payload.BookingService?.length && payload.BookingService.forEach((service: any) => {
+     if(service.startDate) {
+      startDate = service.startDate;
+     }
+     if(service.endDate) {
+      endDate = service.endDate;
+     }
+    });
+
     payload.bookingJobs && payload.bookingJobs.length && payload.bookingJobs.forEach((job: any) => {
       job.totalPackages = this.getTotalGoodsQuantity() || 0;
       job.totalWeight = convertedTotalWeight;
       job.totalVolume = convertedTotalVolume;
+      job.startDate = startDate;
+      job.endDate = endDate;
       job.totalDistance = this.getTotalDistance() || 0;
     });
 

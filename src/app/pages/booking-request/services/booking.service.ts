@@ -1,8 +1,9 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environment/environment';
 import { BOOKING_ENDPOINTS } from '../../../apiEndPoint';
+import { ApiClientService } from '../../../core/api/api-client.service';
 
 export interface BookingRequest {
   id?: string;
@@ -88,6 +89,7 @@ export interface BookingResponse {
 })
 export class BookingService {
   private baseUrl = environment.baseUrls.api;
+  private apiClient = inject(ApiClientService);
 
   constructor(private http: HttpClient) { }
 
@@ -162,6 +164,14 @@ completeBookingTaskAction(actionId: string, payload:any): Observable<BookingResp
 
   generateIssueSlip(bookingJobId: string, payload: any): Observable<BookingResponse> {
     return this.http.post<BookingResponse>(`${this.baseUrl}${BOOKING_ENDPOINTS.GET_BOOKINGJOBS_BY_ID}/${bookingJobId}`, payload || {});
+  }
+
+  saveIssueSlip(bookingJobId: string, payload: any): Observable<BookingResponse> {
+    return this.apiClient.post<BookingResponse>(`${BOOKING_ENDPOINTS.SAVE_ISSUE_SLIP}/${bookingJobId}`, payload || {});
+  }
+
+  submitIssueSlip(bookingJobId: string, payload: any): Observable<BookingResponse> {
+    return this.apiClient.post<BookingResponse>(`${BOOKING_ENDPOINTS.GENERATE_ISSUE_SLIP}/${bookingJobId}`, payload || {});
   }
 
   // Delete booking

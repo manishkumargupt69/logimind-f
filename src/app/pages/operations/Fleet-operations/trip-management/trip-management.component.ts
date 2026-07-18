@@ -107,7 +107,87 @@ export class TripManagementComponent {
       ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
-      ...extra
+      ...extra,
+      include: {
+        hubLoadings: true,
+        hubReceivings: true,
+        hubScanSessions: true,
+        bookingJobs: true,
+        tripEvents: { select: { eventName: true, eventDate: true } },
+        vehicleInfos: { select: { driverName: true, driverCode: true, vehicleNumber: true } },
+        status: { select: { codeValue: true } },
+        vehicleType: { select: { vehicleType: true, capacity: true } },
+        vendor: { select: { id: true, name: true, code: true } },
+        vehicle: { select: { vehicleNumber: true } },
+        driver: { select: { nameCode: true } },
+        tripHandlers: {
+          include: {
+            bid: {
+              include: { bidSuppliers: { include: { vendor: true, bidSupplierResponses: true } } }
+            },
+            details: {
+              include: {
+                role: { select: { id: true, roleName: true } },
+                handlerInfo: {
+                  select: {
+                    employeeName: true,
+                    empCode: true,
+                    employeeContact: true,
+                    vendorEmployeeId: true,
+                    employeeId: true
+                  }
+                }
+              }
+            }
+          }
+        },
+        tripEquipments: {
+          include: {
+            bid: {
+              include: {
+                bidSuppliers: {
+                  include: { vendor: true, bidSupplierResponses: true }
+                }
+              }
+            },
+            details: {
+              include: {
+                equipment: {
+                  select: { id: true, itemId: true, nameCode: true }
+                },
+                equipmentInfo: {
+                  select: {
+                    operatorName: true,
+                    operatorContact: true,
+                    equipmentSrNo: true
+                  }
+                }
+              }
+            }
+          }
+        },
+        bid: {
+          where: { tripHandler: null, tripEquipment: null },
+          include: {
+            bidSuppliers: {
+              include: { vendor: true, bidSupplierResponses: true }
+            }
+          }
+        },
+        tripSheet: {
+          include: {
+            vehicle: {
+              select: {
+                id: true,
+                vehicleNumber: true
+              }
+            },
+            driver: {
+              select: { id: true, nameCode: true }
+            }
+          }
+        }
+      }
     };
   }
 
