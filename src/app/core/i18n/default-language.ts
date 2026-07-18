@@ -1031,6 +1031,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "employeeCode": "Employee Code",
         "relation": "Relation",
         "name2": "Name 2",
+        "used": "Used",
         "employeeCode2": "Employee Code 2",
         "relation2": "Relation 2",
         "parentSelect": "(Parent Selected)",

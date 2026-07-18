@@ -96,6 +96,10 @@
           </div>
 
           <div *ngIf="currentStep === 7" class="step-panel">
+            <app-step7-missed-preventive (onMoveToWorkList)="addMissedPmAndSave($event)"></app-step7-missed-preventive>
+          </div>
+
+          <div *ngIf="currentStep === 8" class="step-panel">
             <app-step8-review [formGroup]="jobSheetForm" [isReadOnly]="isReadOnly" [ormList]="ormList"
               [vehicleInfo]="store.vehicleInfo" [driverInfo]="store.driverInfo" [lastKm]="store.lastKm"
               [initialValue]="store.initialValue()" [locationOptions]="locationOptions"

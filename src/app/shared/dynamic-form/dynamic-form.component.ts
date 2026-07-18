@@ -1990,7 +1990,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
 
 
     const rawMainFormValue = this.form.getRawValue();
-    this.form.disable();
+    this.form.disable({ emitEvent: false });
 
     // Flatten fields for processing (assumes flattenGroupedFields returns flat array of fields)
     const fieldsToProcess: any[] = this.fields?.[0]?.group
@@ -2319,7 +2319,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     // Re-enable form after short delay
     setTimeout(() => {
       this.isSubmitting = false;
-      this.form.enable();
+      this.form.enable({ emitEvent: false });
       if (this.isSaveAndStay) {
         this.isSaveAndStay = false;
         // Reset is now triggered by the parent only on API success,
@@ -6050,7 +6050,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
   onRoleDialogCancel(): void {
     this.showRoleDialog = false;
     this.isSubmitting = false;
-    this.form?.enable();
+    this.form?.enable({ emitEvent: false });
   }
 
   onRoleDialogHide(): void {

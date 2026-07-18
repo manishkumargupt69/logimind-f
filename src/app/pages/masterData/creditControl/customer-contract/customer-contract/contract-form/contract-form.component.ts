@@ -2,6 +2,7 @@ import { TranslationService } from '@/core/i18n/translation.service';
 import { Component, inject, OnInit, ChangeDetectorRef, Input, signal, computed, ViewChild, TemplateRef, AfterViewInit } from '@angular/core';
 import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
 import { FormBuilder, FormGroup, Validators, FormArray, AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
+import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { FileUploadComponent, FileUploadConfig } from '@/shared/components/file-upload';
@@ -114,6 +115,7 @@ interface NtValidationResult {
     TableModule,
     DialogModule,
     primeNgModules,
+    LazyDropdownComponent,
     TabViewModule,
     SortableFilterTableComponent],
   templateUrl: './contract-form.component.html',
@@ -585,6 +587,43 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
   private commonFunctionService = inject(CommonFunctionService);
   private utilityService = inject(UtilityService);
   private router = inject(Router);
+
+  serviceEndpoints = SERVICE_ENDPOINTS;
+  subServiceEndpoints = SUB_SERVICE_ENDPOINTS;
+  materialEndpoints = MATERIAL_ENDPOINTS;
+  vehicleTypeEndpoints = VEHICLE_TYPE_ENDPOINTS;
+  uomEndpoints = UOM_ENDPOINTS;
+
+  getGeoEndpoint(geoTypeValue: string): string {
+    const selectedGeoType = this.geoTypeOptions.find(opt => opt.value === geoTypeValue)?.label;
+    return selectedGeoType && this.geoTypeEndpoints[selectedGeoType] ? this.geoTypeEndpoints[selectedGeoType].endpoint : '';
+  }
+
+  getGeoPayload(geoTypeValue: string): any {
+    const selectedGeoType = this.geoTypeOptions.find(opt => opt.value === geoTypeValue)?.label;
+    if (selectedGeoType && this.geoTypeEndpoints[selectedGeoType]) {
+      const config = this.geoTypeEndpoints[selectedGeoType];
+      return { ...config.payload, sortBy: config.optionValue, sortOrder: 'asc' };
+    }
+    return {};
+  }
+
+  getGeoOptionValue(geoTypeValue: string): string {
+    const selectedGeoType = this.geoTypeOptions.find(opt => opt.value === geoTypeValue)?.label;
+    return selectedGeoType && this.geoTypeEndpoints[selectedGeoType] ? this.geoTypeEndpoints[selectedGeoType].optionValue : 'name';
+  }
+
+  getGeoResponseTransform(geoTypeValue: string): (res: any) => any[] {
+    const selectedGeoType = this.geoTypeOptions.find(opt => opt.value === geoTypeValue)?.label;
+    return (res: any) => {
+      const config = selectedGeoType ? this.geoTypeEndpoints[selectedGeoType] : null;
+      if (!config) return res?.data?.data || [];
+      return (res?.data?.data || []).map((item: any) => ({
+        ...item,
+        customLabel: config.optionLabel(item)
+      }));
+    };
+  }
 
   geoTypeEndpoints: { [key: string]: { endpoint: string; optionLabel: (item: any) => string; optionValue: string; payload: any } } = {
     'State': {

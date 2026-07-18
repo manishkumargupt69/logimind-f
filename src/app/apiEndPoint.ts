@@ -529,7 +529,9 @@ export const BOOKING_ENDPOINTS = {
     ACTION_COMPLETE: 'bookingJob/action-complete',
     GET_ALL_BOOKINGJOBS: 'bookingJob/search-bookingJob',
     ALLOCATE_BOOKINGJOBS: 'trip/allocateTrip',
-    GET_BOOKINGJOBS_BY_ID: 'bookingJob/details-bookingJob'
+    GET_BOOKINGJOBS_BY_ID: 'bookingJob/details-bookingJob',
+    GENERATE_ISSUE_SLIP: 'bookingJob/generate-issueSlip',
+    SAVE_ISSUE_SLIP: 'bookingJob/save-issueSlip'
 };
 export const CNMANAGEMENT_ENDPOINTS = {
     ADD: 'cnManagement/add-cnManagement',
@@ -823,7 +825,7 @@ export const APPROVAL_ENDPOINTS = {
 }
 export const TRANSPORT_ROUTE_LEG_ENDPOINTS = {
     GET_ALL: 'transportRoute/search-transport',
-    GET_DETAIL : 'transportRoute/details-transport',
+    GET_DETAIL: 'transportRoute/details-transport',
     ADD: 'transportRoute/add-transport',
     UPDATE: 'transportRoute/update-transport',
     DELETE: 'transportRoute/delete-transport'
@@ -1324,4 +1326,13 @@ export const JOB_SHEET_WORK_ITEMS_ENDPOINTS = {
     LIST: `jobSheetWorkItems/list`,
     JOB_SHEETS: `jobSheetWorkItems/jobSheets`,
     ASSIGN_MECHANIC: `jobSheetWorkItems/assign-mechanic`
+}
+
+export const REPAIR_ORDER_MANAGMENT_ENDPOINTS = {
+    GET_ALL: `repairOrder/search-repair-order`,
+    GET_DETAIL: `repairOrder/details-repair-order`,
+    ADD: `repairOrder/add-repair-order`,
+    UPDATE: `repairOrder/update-repair-order`,
+    DELETE: `repairOrder/delete-repair-order`,
+    DISPATCH: `repairOrder/dispatch-repair-order`,
 }

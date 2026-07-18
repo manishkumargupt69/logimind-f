@@ -264,14 +264,14 @@
                         <ng-template #trcServiceCol let-row let-origIdx="origIdx">
                             <div [formGroup]="row" class="trc-cell">
                                 <ng-container *ngIf="transportEditingSet.has(origIdx); else readService">
-                                    <p-dropdown formControlName="serviceId" [appendTo]="'body'"
-                                        [options]="serviceIdOptions" optionLabel="label" optionValue="value"
-                                        [filter]="true" [showClear]="true"
-                                        (onChange)="onRowServiceChange(origIdx, $event)"
-                                        (onFilter)="onServiceDropdownTypeahead($event)"
-                                        [placeholder]="t('placeholder.selectService', 'Service')"
-                                        styleClass="w-full p-inputtext-sm">
-                                    </p-dropdown>
+                                    <app-lazy-dropdown formControlName="serviceId" [appendToBody]="true"
+                                        [endpoint]="serviceEndpoints.GET_ALL"
+                                        [payload]="{ sortBy: 'nameCode', sortOrder: 'asc', select: { serviceCode: true, id: true, nameCode: true } }"
+                                        optionLabel="nameCode" optionValue="id"
+                                        [showClear]="true"
+                                        (optionSelect)="onRowServiceChange(origIdx, {value: $event?.id})"
+                                        [placeholder]="t('placeholder.selectService', 'Service')">
+                                    </app-lazy-dropdown>
                                 </ng-container>
                                 <ng-template #readService>
                                     <span class="trc-read-val">{{ getServiceLabel(row.get('serviceId')?.value) || '—'
@@ -283,14 +283,14 @@
                         <ng-template #trcSubServiceCol let-row let-origIdx="origIdx">
                             <div [formGroup]="row" class="trc-cell">
                                 <ng-container *ngIf="transportEditingSet.has(origIdx); else readSubSvc">
-                                    <p-dropdown formControlName="subServiceId" [appendTo]="'body'"
-                                        [options]="getRowSubServiceOptions(origIdx)" optionLabel="label"
-                                        optionValue="value" [filter]="true" [showClear]="true"
+                                    <app-lazy-dropdown formControlName="subServiceId" [appendToBody]="true"
+                                        [endpoint]="subServiceEndpoints.GET_ALL"
+                                        [payload]="{ sortBy: 'name', sortOrder: 'asc', filters: { serviceMasterId: { equals: row.get('serviceId')?.value } } }"
+                                        optionLabel="name" optionValue="id"
+                                        [showClear]="true"
                                         [disabled]="!row.get('serviceId')?.value"
-                                        (onFilter)="onRowSubServiceTypeahead(origIdx, $event)"
-                                        [placeholder]="t('placeholder.selectSubService', 'Sub Service')"
-                                        styleClass="w-full p-inputtext-sm">
-                                    </p-dropdown>
+                                        [placeholder]="t('placeholder.selectSubService', 'Sub Service')">
+                                    </app-lazy-dropdown>
                                 </ng-container>
                                 <ng-template #readSubSvc>
                                     <span class="trc-read-val">{{ getSubServiceLabel(row.get('subServiceId')?.value) ||
@@ -302,13 +302,13 @@
                         <ng-template #trcMaterialTypeCol let-row let-origIdx="origIdx">
                             <div [formGroup]="row" class="trc-cell">
                                 <ng-container *ngIf="transportEditingSet.has(origIdx); else readMat">
-                                    <p-dropdown formControlName="materialTypeId" [appendTo]="'body'"
-                                        [options]="materialTypes" optionLabel="label" optionValue="value"
-                                        [filter]="true" [showClear]="true"
-                                        (onFilter)="onMaterialTypeDropdownTypeahead($event)"
-                                        [placeholder]="t('placeholder.selectMaterialType', 'Material Type')"
-                                        styleClass="w-full p-inputtext-sm">
-                                    </p-dropdown>
+                                    <app-lazy-dropdown formControlName="materialTypeId" [appendToBody]="true"
+                                        [endpoint]="materialEndpoints.GET_ALL"
+                                        [payload]="{ sortBy: 'nameCode', sortOrder: 'asc' }"
+                                        optionLabel="nameCode" optionValue="id"
+                                        [showClear]="true"
+                                        [placeholder]="t('placeholder.selectMaterialType', 'Material Type')">
+                                    </app-lazy-dropdown>
                                 </ng-container>
                                 <ng-template #readMat>
                                     <span class="trc-read-val">{{ getMaterialTypeLabel(row.get('materialTypeId')?.value)
@@ -320,12 +320,13 @@
                         <ng-template #trcVehicleTypeCol let-row let-origIdx="origIdx">
                             <div [formGroup]="row" class="trc-cell">
                                 <ng-container *ngIf="transportEditingSet.has(origIdx); else readVeh">
-                                    <p-dropdown formControlName="vehicleTypeId" [appendTo]="'body'"
-                                        [options]="vehicleTypes" optionLabel="label" optionValue="value" [filter]="true"
-                                        [showClear]="true" (onFilter)="onVehicleTypeDropdownTypeahead($event)"
-                                        [placeholder]="t('placeholder.selectVehicleType', 'Vehicle Type')"
-                                        styleClass="w-full p-inputtext-sm">
-                                    </p-dropdown>
+                                    <app-lazy-dropdown formControlName="vehicleTypeId" [appendToBody]="true"
+                                        [endpoint]="vehicleTypeEndpoints.GET_ALL"
+                                        [payload]="{ sortBy: 'vehicleType', sortOrder: 'asc' }"
+                                        optionLabel="vehicleType" optionValue="id"
+                                        [showClear]="true"
+                                        [placeholder]="t('placeholder.selectVehicleType', 'Vehicle Type')">
+                                    </app-lazy-dropdown>
                                 </ng-container>
                                 <ng-template #readVeh>
                                     <span class="trc-read-val">{{ getVehicleTypeLabel(row.get('vehicleTypeId')?.value)
@@ -354,14 +355,15 @@
                         <ng-template #trcFromGeoNameCol let-row let-origIdx="origIdx">
                             <div [formGroup]="row" class="trc-cell">
                                 <ng-container *ngIf="transportEditingSet.has(origIdx); else readFromGeo">
-                                    <p-dropdown formControlName="fromGeoName" [appendTo]="'body'"
-                                        [options]="getRowFromGeoOptions(origIdx)" optionLabel="label"
-                                        optionValue="value" [filter]="true" [showClear]="true"
+                                    <app-lazy-dropdown formControlName="fromGeoName" [appendToBody]="true"
+                                        [endpoint]="getGeoEndpoint(row.get('geoType')?.value)"
+                                        [payload]="getGeoPayload(row.get('geoType')?.value)"
+                                        optionLabel="customLabel" [optionValue]="getGeoOptionValue(row.get('geoType')?.value)"
+                                        [responseTransform]="getGeoResponseTransform(row.get('geoType')?.value)"
+                                        [showClear]="true"
                                         [disabled]="!row.get('geoType')?.value"
-                                        (onFilter)="onRowFromGeoTypeahead(origIdx, $event)"
-                                        [placeholder]="t('placeholder.selectFromGeoName', 'From Geo Name')"
-                                        styleClass="w-full p-inputtext-sm">
-                                    </p-dropdown>
+                                        [placeholder]="t('placeholder.selectFromGeoName', 'From Geo Name')">
+                                    </app-lazy-dropdown>
                                 </ng-container>
                                 <ng-template #readFromGeo>
                                     <span class="trc-read-val">{{ row.get('fromGeoName')?.value || '—' }}</span>
@@ -372,13 +374,15 @@
                         <ng-template #trcToGeoNameCol let-row let-origIdx="origIdx">
                             <div [formGroup]="row" class="trc-cell">
                                 <ng-container *ngIf="transportEditingSet.has(origIdx); else readToGeo">
-                                    <p-dropdown formControlName="toGeoName" [appendTo]="'body'"
-                                        [options]="getRowToGeoOptions(origIdx)" optionLabel="label" optionValue="value"
-                                        [filter]="true" [showClear]="true" [disabled]="!row.get('geoType')?.value"
-                                        (onFilter)="onRowToGeoTypeahead(origIdx, $event)"
-                                        [placeholder]="t('placeholder.selectToGeoName', 'To Geo Name')"
-                                        styleClass="w-full p-inputtext-sm">
-                                    </p-dropdown>
+                                    <app-lazy-dropdown formControlName="toGeoName" [appendToBody]="true"
+                                        [endpoint]="getGeoEndpoint(row.get('geoType')?.value)"
+                                        [payload]="getGeoPayload(row.get('geoType')?.value)"
+                                        optionLabel="customLabel" [optionValue]="getGeoOptionValue(row.get('geoType')?.value)"
+                                        [responseTransform]="getGeoResponseTransform(row.get('geoType')?.value)"
+                                        [showClear]="true"
+                                        [disabled]="!row.get('geoType')?.value"
+                                        [placeholder]="t('placeholder.selectToGeoName', 'To Geo Name')">
+                                    </app-lazy-dropdown>
                                 </ng-container>
                                 <ng-template #readToGeo>
                                     <span class="trc-read-val">{{ row.get('toGeoName')?.value || '—' }}</span>
@@ -547,11 +551,10 @@
                         <ng-template #trcReverseCol let-row let-origIdx="origIdx">
                             <div [formGroup]="row" class="trc-cell">
                                 <ng-container *ngIf="transportEditingSet.has(origIdx); else readReverse">
-                                    <p-checkbox formControlName="reverse" binary="true"></p-checkbox>
+                                    <p-checkbox formControlName="reverse" [binary]="true"></p-checkbox>
                                 </ng-container>
                                 <ng-template #readReverse>
-                                    <i class="pi"
-                                        [ngClass]="row.get('reverse')?.value ? 'pi-check text-green-500' : 'pi-times text-red-500'"></i>
+                                    <p-checkbox [ngModel]="row.get('reverse')?.value" [binary]="true" [readonly]="true" [ngModelOptions]="{standalone: true}"></p-checkbox>
                                 </ng-template>
                             </div>
                         </ng-template>
@@ -644,13 +647,14 @@
                         <ng-template #ntServiceCol let-row let-origIdx="origIdx">
                             <div [formGroup]="row" class="trc-cell">
                                 <ng-container *ngIf="ntEditingSet.has(origIdx); else readSvc">
-                                    <p-dropdown formControlName="serviceId" [appendTo]="'body'" [filter]="true"
-                                        [showClear]="true" (onChange)="onNtRowServiceChange(origIdx, $event)"
-                                        (onFilter)="onServiceDropdownTypeahead($event)" [options]="serviceIdOptions"
-                                        optionLabel="label" optionValue="value"
-                                        [placeholder]="t('placeholder.selectService', 'Select Service')"
-                                        styleClass="w-full p-inputtext-sm">
-                                    </p-dropdown>
+                                    <app-lazy-dropdown formControlName="serviceId" [appendToBody]="true"
+                                        [endpoint]="serviceEndpoints.GET_ALL"
+                                        [payload]="{ sortBy: 'nameCode', sortOrder: 'asc', select: { serviceCode: true, id: true, nameCode: true } }"
+                                        optionLabel="nameCode" optionValue="id"
+                                        [showClear]="true"
+                                        (optionSelect)="onNtRowServiceChange(origIdx, {value: $event?.id})"
+                                        [placeholder]="t('placeholder.selectService', 'Select Service')">
+                                    </app-lazy-dropdown>
                                 </ng-container>
                                 <ng-template #readSvc>
                                     <span class="trc-read-val">{{ getServiceLabel(row.get('serviceId')?.value) || '—'
@@ -662,13 +666,14 @@
                         <ng-template #ntSubServiceCol let-row let-origIdx="origIdx">
                             <div [formGroup]="row" class="trc-cell">
                                 <ng-container *ngIf="ntEditingSet.has(origIdx); else readSubSvc">
-                                    <p-dropdown formControlName="subServiceId" [appendTo]="'body'" [filter]="true"
-                                        [showClear]="true" (onFilter)="onNtRowSubServiceTypeahead(origIdx, $event)"
-                                        [options]="getNtRowSubServiceOptions(origIdx)" optionLabel="label"
-                                        optionValue="value"
-                                        [placeholder]="t('placeholder.selectSubService', 'Select Sub Service')"
-                                        styleClass="w-full p-inputtext-sm">
-                                    </p-dropdown>
+                                    <app-lazy-dropdown formControlName="subServiceId" [appendToBody]="true"
+                                        [endpoint]="subServiceEndpoints.GET_ALL"
+                                        [payload]="{ sortBy: 'name', sortOrder: 'asc', filters: { serviceMasterId: { equals: row.get('serviceId')?.value } } }"
+                                        optionLabel="name" optionValue="id"
+                                        [showClear]="true"
+                                        [disabled]="!row.get('serviceId')?.value"
+                                        [placeholder]="t('placeholder.selectSubService', 'Select Sub Service')">
+                                    </app-lazy-dropdown>
                                 </ng-container>
                                 <ng-template #readSubSvc>
                                     <span class="trc-read-val">{{ getSubServiceLabel(row.get('subServiceId')?.value) ||
@@ -680,12 +685,13 @@
                         <ng-template #ntMaterialTypeCol let-row let-origIdx="origIdx">
                             <div [formGroup]="row" class="trc-cell">
                                 <ng-container *ngIf="ntEditingSet.has(origIdx); else readMat">
-                                    <p-dropdown formControlName="materialTypeId" [appendTo]="'body'" [filter]="true"
-                                        [showClear]="true" (onFilter)="onMaterialTypeDropdownTypeahead($event)"
-                                        [options]="materialTypes" optionLabel="label" optionValue="value"
-                                        [placeholder]="t('placeholder.selectMaterialType', 'Select Material Type')"
-                                        styleClass="w-full p-inputtext-sm">
-                                    </p-dropdown>
+                                    <app-lazy-dropdown formControlName="materialTypeId" [appendToBody]="true"
+                                        [endpoint]="materialEndpoints.GET_ALL"
+                                        [payload]="{ sortBy: 'nameCode', sortOrder: 'asc' }"
+                                        optionLabel="nameCode" optionValue="id"
+                                        [showClear]="true"
+                                        [placeholder]="t('placeholder.selectMaterialType', 'Select Material Type')">
+                                    </app-lazy-dropdown>
                                 </ng-container>
                                 <ng-template #readMat>
                                     <span class="trc-read-val">{{ getMaterialTypeLabel(row.get('materialTypeId')?.value)
@@ -714,13 +720,15 @@
                         <ng-template #ntGeoNameCol let-row let-origIdx="origIdx">
                             <div [formGroup]="row" class="trc-cell">
                                 <ng-container *ngIf="ntEditingSet.has(origIdx); else readGeoN">
-                                    <p-dropdown formControlName="GeoName" [appendTo]="'body'" [filter]="true"
-                                        (onFilter)="onNtRowGeoNameTypeahead(origIdx, $event)"
-                                        [options]="getNtRowGeoNameOptions(origIdx)" optionLabel="label"
-                                        optionValue="value"
-                                        [placeholder]="t('placeholder.selectGeoName', 'Select Geo Name')"
-                                        styleClass="w-full p-inputtext-sm">
-                                    </p-dropdown>
+                                    <app-lazy-dropdown formControlName="GeoName" [appendToBody]="true"
+                                        [endpoint]="getGeoEndpoint(row.get('geoType')?.value)"
+                                        [payload]="getGeoPayload(row.get('geoType')?.value)"
+                                        optionLabel="customLabel" [optionValue]="getGeoOptionValue(row.get('geoType')?.value)"
+                                        [responseTransform]="getGeoResponseTransform(row.get('geoType')?.value)"
+                                        [showClear]="true"
+                                        [disabled]="!row.get('geoType')?.value"
+                                        [placeholder]="t('placeholder.selectGeoName', 'Select Geo Name')">
+                                    </app-lazy-dropdown>
                                 </ng-container>
                                 <ng-template #readGeoN>
                                     <span class="trc-read-val">{{ getGeoNameLabel(row.get('GeoName')?.value) || '—'
@@ -849,11 +857,10 @@
                         <ng-template #ntReverseCol let-row let-origIdx="origIdx">
                             <div [formGroup]="row" class="trc-cell">
                                 <ng-container *ngIf="ntEditingSet.has(origIdx); else readReverse">
-                                    <p-checkbox formControlName="reverse" binary="true"></p-checkbox>
+                                    <p-checkbox formControlName="reverse" [binary]="true"></p-checkbox>
                                 </ng-container>
                                 <ng-template #readReverse>
-                                    <i class="pi"
-                                        [ngClass]="row.get('reverse')?.value ? 'pi-check text-green-500' : 'pi-times text-red-500'"></i>
+                                    <p-checkbox [ngModel]="row.get('reverse')?.value" [binary]="true" [readonly]="true" [ngModelOptions]="{standalone: true}"></p-checkbox>
                                 </ng-template>
                             </div>
                         </ng-template>
