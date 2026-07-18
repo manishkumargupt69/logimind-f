@@ -37,7 +37,7 @@ export class JobSheetFormStore {
 
   // ── Wizard signals ────────────────────────────────────────────────────────
   currentStep = signal<number>(1);
-  totalSteps = 7;
+  totalSteps = 8;
 
   isReadOnly = signal<boolean>(false);
   isEditMode = signal<boolean>(false);
