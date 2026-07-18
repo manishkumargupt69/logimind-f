@@ -1204,7 +1204,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "installationEffortHrs": "Installation Effort (hrs)",
         "packingMaterials": "Packing Materials",
         "item": "Item Name",
-        "requiredUom": "Item Required",
+        "requiredUom": "Required UOM",
         "stockedUom": "Stocked UOM",
         "stockedQty": "Stocked Quantity",
         "stockedToRequiredRatio": "Stocked to Required Ratio",
