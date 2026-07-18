@@ -1978,7 +1978,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
           normalizedDetail.ormDetails = normalizedDetail.ormHistory;
         }
         const statusValue = normalizedDetail.status?.codeValue;
-        const isReadOnlyStatus = statusValue === 'Submitted' || statusValue === 'Approved';
+        const isReadOnlyStatus = statusValue === 'Financially Closed';
         if (isReadOnlyStatus) {
           this.viewOnly = true;
           this.store.setReadOnly(true);
