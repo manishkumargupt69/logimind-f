@@ -2566,7 +2566,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         rdd: ['', Validators.required], // RDD (User Enterable, Can't be earlier than EDD)
         riskCoverId: ['', Validators.required], // Risk Cover (Carrier or Customer)
         brStatusId: [''], // Booking Request Status
-        gcStatusId: [''], // GC Status for CN page
+        gcStatusId: [''], // CN Status for CN page
         // Arrays
         BookingService: this.fb.array([]), // Additional Services 
         Charge: this.fb.array([]),
