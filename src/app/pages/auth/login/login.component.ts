@@ -453,6 +453,7 @@ export class Login implements OnInit, OnDestroy {
 
     if (res?.data) {
       sessionStorage.setItem('userData', JSON.stringify(res.data));
+      localStorage.setItem('loginInfo', JSON.stringify(res.data));
     }
 
     const userId = res?.data?.userData?.id;
