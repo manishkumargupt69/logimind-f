@@ -42,15 +42,17 @@ export class MechanicWorkScreenComponent implements OnInit {
   private cdr = inject(ChangeDetectorRef);
   private utilityService = inject(UtilityService);
   private fleetMaintenanceService = inject(FleetMaintenanceService);
-  
+
   readonly translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
 
   readonly tableKey = 'MECHANIC-WORK';
-  
+
   rowData: any[] = [];
   columnDefs: ColDef[] = [];
   selectedRow: any = null;
+  totalItems = 0;
+  lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
 
   showStartDialog = false;
   showHoldDialog = false;
@@ -97,72 +99,56 @@ export class MechanicWorkScreenComponent implements OnInit {
   }
 
   private initializeColumns(): void {
-    this.columnDefs = [
-      { 
-        field: 'jobSheet.jobSheetNumber', 
-        headerName: this.t('label.jobSheetNumber', 'Job Sheet Number'), 
-        sortable: true, 
-        filter: true,
-        checkboxSelection: true,
-        headerCheckboxSelection: true
-      },
-      { 
-        field: 'workSubGroup.description', 
-        headerName: this.t('label.workGroup', 'Work Group'), 
-        sortable: true, 
-        filter: true 
-      },
-      { 
-        field: 'workSubGroup.description', 
-        headerName: this.t('label.workItem', 'Work Item'), 
-        sortable: true, 
-        filter: true 
-      },
-      { 
-        field: 'status.codeValue', 
-        headerName: this.t('label.status', 'Status'), 
-        sortable: true, 
-        filter: true,
-        valueFormatter: (params) => params.value || 'Pending'
-      },
-      { 
-        field: 'startDate', 
-        headerName: this.t('label.startDate', 'Start Date'), 
-        sortable: true, 
-        filter: true, 
-        isDateTime: true 
-      } as any,
-      { 
-        field: 'endDate', 
-        headerName: this.t('label.endDate', 'End Date'), 
-        sortable: true, 
-        filter: true, 
-        isDateTime: true 
-      } as any,
-      { 
-        field: 'consumedQty', 
-        headerName: this.t('label.consumedQty', 'Consumed Quantity'), 
-        sortable: true, 
-        filter: true 
-      },
-      { 
-        field: 'remarks', 
-        headerName: this.t('label.remarks', 'Remarks'), 
-        sortable: true, 
-        filter: true 
-      }
-    ];
+  }
+
+  onTablePayload(payload: any): void {
+    this.lastPayload = { ...this.lastPayload, ...payload };
+    this.selectedRow = null;
+    this.loadJobSheets();
   }
 
   loadJobSheets(): void {
-    const payload = {
-      page: 1,
-      limit: 100
+    const payload: any = {
+      page: this.lastPayload.page || 1,
+      limit: this.lastPayload.limit || 10,
+      "include": {
+        "status": {
+          "select": {
+            "codeValue": true
+          }
+        },
+        "workSubGroup": {
+          "select": {
+            "itemWorkSubGroupName": true,
+            "itemWorkSubGroup": true
+          }
+        },
+        "workItem": {
+          "nameCode": true
+        },
+        "jobSheet": {
+          "vehicleNumber": true,
+          "vehicleInDate": true,
+          "locationName": true
+        }
+      },
     };
+
+    if (this.lastPayload.search) {
+      payload.search = this.lastPayload.search;
+    }
+    if (this.lastPayload.sortBy) {
+      payload.sortBy = this.lastPayload.sortBy;
+      payload.sortOrder = this.lastPayload.sortOrder || 'asc';
+    }
+    if (this.lastPayload.filters) {
+      payload.filters = this.lastPayload.filters;
+    }
 
     this.fleetMaintenanceService.searchJobSheets(payload).subscribe({
       next: (response) => {
         this.rowData = response?.data?.data || [];
+        this.totalItems = response?.data?.totalRecords || response?.data?.total || response?.data?.pagination?.total || response?.totalRecords || 0;
         this.cdr.markForCheck();
       },
       error: () => {
@@ -215,7 +201,7 @@ export class MechanicWorkScreenComponent implements OnInit {
     if (!this.selectedRow || (status !== 'started' && status !== 'resumed')) {
       return;
     }
-    
+
     this.holdForm.reset({ remarks: '' });
     this.showHoldDialog = true;
     this.cdr.markForCheck();
@@ -226,7 +212,7 @@ export class MechanicWorkScreenComponent implements OnInit {
     if (!this.selectedRow || status !== 'onhold') {
       return;
     }
-    
+
     this.resumeForm.reset({ remarks: '' });
     this.showResumeDialog = true;
     this.cdr.markForCheck();
@@ -236,7 +222,7 @@ export class MechanicWorkScreenComponent implements OnInit {
     if (!this.selectedRow) {
       return;
     }
-    
+
     const status = this.getNormalizedStatus(this.selectedRow.status?.codeValue);
     if (status !== 'started' && status !== 'resumed' && status !== 'onhold') {
       this.utilityService.showWarn(this.t('errorMessages.mustBeStartedOrOnHoldToEnd', 'Work item must be in Started or On Hold status to end it.'));
@@ -250,7 +236,7 @@ export class MechanicWorkScreenComponent implements OnInit {
     this.materialsFormArray.clear();
     this.materialsList = [];
     this.isLoadingMaterials = true;
-    
+
     this.showEndDialog = true;
     this.cdr.markForCheck();
 
@@ -305,14 +291,14 @@ export class MechanicWorkScreenComponent implements OnInit {
     if (!date) return '';
     const d = new Date(date);
     const pad = (n: number) => n.toString().padStart(2, '0');
-    
+
     const year = d.getFullYear();
     const month = pad(d.getMonth() + 1);
     const day = pad(d.getDate());
     const hours = pad(d.getHours());
     const minutes = pad(d.getMinutes());
     const seconds = pad(d.getSeconds());
-    
+
     return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
   }
 
