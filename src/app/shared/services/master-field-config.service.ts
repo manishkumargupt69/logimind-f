@@ -1443,7 +1443,8 @@ export class MasterFieldConfigService {
                   optionValue: 'id',
                   payload: {
                     sortBy: 'nameCode',
-                    sortOrder: 'asc'
+                    sortOrder: 'asc',
+                    select: { id: true, nameCode: true, stateCode: true }
                   }
                 }
               },
