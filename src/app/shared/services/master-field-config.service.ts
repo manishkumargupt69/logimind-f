@@ -1443,7 +1443,8 @@ export class MasterFieldConfigService {
                   optionValue: 'id',
                   payload: {
                     sortBy: 'nameCode',
-                    sortOrder: 'asc'
+                    sortOrder: 'asc',
+                    select: { id: true, nameCode: true, stateCode: true }
                   }
                 }
               },
@@ -3526,63 +3527,6 @@ export class MasterFieldConfigService {
                         placeholder: 'Enter required quantity'
                       },
                       {
-                        name: 'stockedUom',
-                        label: 'label.stockedUom',
-                        colClass: 'col-span-3',
-                        type: 'select',
-                        config: {
-                          editable: true,
-                          validations: {
-                            required: true
-                          },
-                          errorMessages: {
-                            required: 'Stocked UOM is required'
-                          }
-                        },
-                        placeholder: 'Select stocked UOM',
-                        options: {
-                          type: 'dynamic',
-                          endpoint: 'uom/search-uom',
-                          payload: {
-                            filters: { type: { codeValue: 'Inventory' } },
-                            sortBy: 'options',
-                            sortOrder: 'asc',
-                            select: {
-                              "id": true,
-                              "typeId": true,
-                              "description": true,
-                              "type": { select: { codeType: true, id: true } },
-                              "options": true,
-                              "optionDetails": true
-                            }
-                          },
-                          optionLabel: 'label',
-                          optionValue: 'value',
-                          responseTransform: (response: any) =>
-                            (response.data?.data?.flatMap((i: any) => i.optionDetails || []) || [])
-                              .map((o: any) => ({
-                                label: o.aliasName || o.value,
-                                value: o.value
-                              })).sort((a: any, b: any) => a.label.localeCompare(b.label))
-                        }
-                      },
-                      {
-                        name: 'stockedQty',
-                        label: 'label.stockedQty',
-                        type: 'number',
-                        validations: { required: true, min: 0 },
-                        errorMessages: { required: 'Stocked quantity is required' },
-                        placeholder: 'Enter stocked quantity'
-                      },
-                      {
-                        name: 'stockedToRequiredRatio',
-                        label: 'label.stockedToRequiredRatio',
-                        type: 'number',
-                        validations: { required: true, min: 0 },
-                        errorMessages: { required: 'Ratio is required' },
-                        placeholder: 'Enter ratio'
-                      },
-                      {
                         name: 'remarks',
                         label: 'label.remarks',
                         type: 'text',
@@ -3853,6 +3797,7 @@ export class MasterFieldConfigService {
                 name: 'makeId',
                 label: 'label.oem',
                 colClass: 'col-span-3',
+                showWhen: { field: 'goodsServiceId', value: 'Goods', matchByLabel: true },
                 config: {
                   type: 'select',
                   editable: true,
@@ -3879,6 +3824,7 @@ export class MasterFieldConfigService {
                 name: 'productId',
                 label: 'label.product',
                 colClass: 'col-span-3',
+                showWhen: { field: 'goodsServiceId', value: 'Goods', matchByLabel: true },
                 config: {
                   type: 'select',
                   editable: true,
@@ -3922,6 +3868,7 @@ export class MasterFieldConfigService {
                 name: 'modelId',
                 label: 'label.modelNo',
                 colClass: 'col-span-3',
+                showWhen: { field: 'goodsServiceId', value: 'Goods', matchByLabel: true },
                 linkKey: 'model',
                 config: {
                   type: 'select',

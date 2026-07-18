@@ -24,6 +24,7 @@ import { JobSheetFormService } from '@/pages/fleet-maintenance/job-sheet-managme
 import { OrmFormComponent } from '@/pages/fleet-maintenance/orm/orm-form/orm-form.component';
 import { TripViewDialogComponent } from '@/pages/masterData/fleet/trip/trip-view-dialog/trip-view-dialog.component';
 import { TripAdvanceRequestFormComponent } from '@/pages/operations/Fleet-operations/Trip-Advance-Request/trip-advance-request-form/trip-advance-request-form.component';
+import { RepairOrderFormComponent } from '@/pages/fleet-maintenance/tyre-fleet-managment/repair-order-management/repair-order-form/repair-order-form.component';
 import { TripExpensesFormComponent } from '@/pages/operations/Fleet-operations/trip-expenses/trip-expenses-form/trip-expenses-form.component';
 
 @Component({
@@ -46,6 +47,7 @@ import { TripExpensesFormComponent } from '@/pages/operations/Fleet-operations/t
     OrmFormComponent,
     TripViewDialogComponent,
     TripAdvanceRequestFormComponent,
+    RepairOrderFormComponent,
     TripExpensesFormComponent,
     TableModule],
   templateUrl: './approval.component.html',
@@ -241,6 +243,12 @@ export class ApprovalComponent implements OnInit, OnDestroy {
         case 'jobsheet':
           documentId = this.selectedHyperlinkRow.jobSheetId;
           // this.masterType = 'jobsheet';
+          break;
+
+        case 'repair order':
+        case 'repairorder':
+          documentId = this.selectedHyperlinkRow.repairOrderId || this.selectedHyperlinkRow.id;
+          this.masterType = 'repairOrder';
           break;
 
         default:
