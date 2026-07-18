@@ -107,7 +107,26 @@ export class TripManagementComponent {
       ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
-      ...extra
+      ...extra,
+      include: {
+        route: true,
+        branch: { select: { nameCode: true } },
+        status: { select: { codeValue: true } },
+        vehicleType: { select: { vehicleType: true } },
+        driver: { select: { nameCode: true } },
+        vehicle: { select: { vehicleNumber: true } },
+        tripSheet: { select: { tripSheetNumber: true } },
+        selectedBidSupplier: true,
+        advanceBudgetMatrix: true,
+        tripEquipments: true,
+        cnTrackings: true,
+        hubLoadings: true,
+        hubReceivings: true,
+        hubScanSessions: true,
+        tripHandlers: true,
+        vehicleInfos: true,
+        tripEvents: true
+      }
     };
   }
 
