@@ -104,20 +104,36 @@ export class InputTransformDirective implements OnInit, OnDestroy {
       });
 
       const newValue = prefix + transformedSuffix;
+      // Read cursor position before overwriting input.value (which resets it)
+      const cursorPos = input.selectionStart;
+      const lengthDiff = newValue.length - value.length;
       input.value = newValue;
       this.updateFormControl(newValue);
 
       setTimeout(() => {
-        input.setSelectionRange(newValue.length, newValue.length);
+        // Restore cursor within the editable suffix area, not always at end
+        const pos = cursorPos !== null
+          ? Math.max(readonlyLength, Math.min(cursorPos + lengthDiff, newValue.length))
+          : newValue.length;
+        input.setSelectionRange(pos, pos);
       });
     } else {
+      // Read cursor position before overwriting input.value (which resets it)
+      const cursorPos = input.selectionStart;
+
       const transformedValue = this.applyTransform(value, {
         type: this.transformType,
         specialCase: this.specialCase
       });
 
       if (transformedValue !== value) {
+        const lengthDiff = transformedValue.length - value.length;
         input.value = transformedValue;
+        // Restore cursor at the correct position after transform
+        const newPos = cursorPos !== null
+          ? Math.max(0, Math.min(cursorPos + lengthDiff, transformedValue.length))
+          : transformedValue.length;
+        input.setSelectionRange(newPos, newPos);
       }
 
       this.updateFormControl(input.value);

@@ -470,10 +470,16 @@ export class NonTransportJobExecutionComponent {
                         requiredQty: true,
                         stockedUom: true,
                         stockedQty: true,
+                        itemId: true,
+                        articleMasterId: true,
 
                         item: {
                           select: {
-                            nameCode: true
+                            nameCode: true,
+                            itemName: true,
+                            uom: true,
+                            id: true,
+                            itemCode: true,
                           }
                         }
                       }
