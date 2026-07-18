@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, OnDestroy } from '@angular/core';
+import { Component, OnInit, inject, OnDestroy, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
@@ -24,7 +24,7 @@ import { environment } from 'src/environment/environment';
     imports: [CommonModule, ReactiveFormsModule, LazyDropdownComponent, InputTextModule, InputNumberModule, ButtonModule, TextareaModule, CalendarModule, DialogModule, FileUploadComponent],
     templateUrl: './trip-expenses-form.component.html'
 })
-export class TripExpensesFormComponent implements OnInit, OnDestroy {
+export class TripExpensesFormComponent implements OnInit, OnDestroy, OnChanges {
     private fb = inject(FormBuilder);
     private utilityService = inject(UtilityService);
     private fleetOperationsService = inject(FleetOperationsService);
@@ -39,6 +39,8 @@ export class TripExpensesFormComponent implements OnInit, OnDestroy {
     tripDetails: any = null;
     isSubmitting = false;
     addEditType: 'Save' | 'Update' = 'Save';
+    @Input() editId: string | null = null;
+    @Input() isViewMode = false;
     isReadOnly = false;
     isEditMode = false;
     expenseId: string | null = null;
@@ -97,13 +99,13 @@ export class TripExpensesFormComponent implements OnInit, OnDestroy {
         const queryParams = this.route.snapshot.queryParams;
         this.returnUrl = queryParams['returnUrl'] || this.returnUrl || '/operations/fleet-operations/trip-expenses';
 
-        const rowId = state?.row?.id || this.expenseId;
-        const isViewOnly = state?.viewOnly || this.isReadOnly;
+        const rowId = state?.row?.id || this.expenseId || this.editId;
+        const isViewOnly = state?.viewOnly || this.isReadOnly || this.isViewMode;
 
         if (rowId) {
-            this.isEditMode = true;
+            this.isEditMode = !isViewOnly;
             this.expenseId = rowId;
-            this.addEditType = 'Update';
+            this.addEditType = isViewOnly ? 'Save' : 'Update';
             this.getTripExpenseDetails(rowId);
         } else {
             this.addEditType = 'Save';
@@ -112,6 +114,34 @@ export class TripExpensesFormComponent implements OnInit, OnDestroy {
         if (isViewOnly) {
             this.isReadOnly = true;
             this.editForm.disable({ emitEvent: false });
+        }
+    }
+
+    ngOnChanges(changes: SimpleChanges): void {
+        if (changes['isViewMode'] && !changes['isViewMode'].firstChange) {
+            this.isViewMode = changes['isViewMode'].currentValue;
+            this.isReadOnly = this.isViewMode;
+            this.isEditMode = !this.isViewMode;
+            if (this.isReadOnly && this.editForm) {
+                this.editForm.disable({ emitEvent: false });
+            } else if (!this.isReadOnly && this.editForm) {
+                this.editForm.enable({ emitEvent: false });
+            }
+        }
+
+        if (changes['editId'] && !changes['editId'].firstChange) {
+            const newId = changes['editId'].currentValue;
+            this.editId = newId;
+            this.expenseId = newId;
+            this.isReadOnly = this.isViewMode;
+            this.isEditMode = !this.isViewMode;
+            if (newId) {
+                this.getTripExpenseDetails(newId);
+            } else {
+                if (this.editForm) {
+                    this.editForm.reset();
+                }
+            }
         }
     }
 
@@ -185,7 +215,7 @@ export class TripExpensesFormComponent implements OnInit, OnDestroy {
                 expenseTypeId: initialValue.expenseTypeId,
                 expenseDate: initialValue.expenseDate ? new Date(initialValue.expenseDate) : null,
                 expenseAmount: initialValue.expenseAmount,
-                remarks: initialValue.remarks || '',
+                remarks: initialValue.remarks || initialValue.remark || '',
                 tripId: initialValue.tripId || initialValue.trip?.id || '',
                 vehicleNumber: initialValue.vehicleNumber || initialValue.trip?.vehicleNumber || '',
                 expenseStatus: initialValue.expenseStatus || 'Unsettled',
@@ -342,7 +372,9 @@ export class TripExpensesFormComponent implements OnInit, OnDestroy {
     buildPayload() {
         const formValue = this.editForm.getRawValue();
         return {
-            ...formValue
+            ...formValue,
+            remark: formValue.remarks || '',
+            remarks: formValue.remarks || ''
         };
     }
 
@@ -355,6 +387,7 @@ export class TripExpensesFormComponent implements OnInit, OnDestroy {
         this.isSubmitting = true;
         const payload = this.buildPayload();
         payload.submit = isSubmitAction;
+        console.log('@@@ Submitting payload:', payload);
 
         const formData = new FormData();
         formData.append('data', JSON.stringify(payload));
@@ -376,8 +409,8 @@ export class TripExpensesFormComponent implements OnInit, OnDestroy {
                     isSubmitAction
                         ? this.t('info.tripExpenseSubmitted', 'Trip Expense Request submitted successfully.')
                         : this.isEditMode
-                        ? this.t('info.tripExpenseUpdated', 'Trip Expense Request updated successfully.')
-                        : this.t('common.success', 'Record saved successfully.')
+                            ? this.t('info.tripExpenseUpdated', 'Trip Expense Request updated successfully.')
+                            : this.t('common.success', 'Record saved successfully.')
                 );
                 this.router.navigateByUrl(this.returnUrl);
             },

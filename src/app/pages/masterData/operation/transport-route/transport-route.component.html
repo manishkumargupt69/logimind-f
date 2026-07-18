@@ -1,37 +1,28 @@
 <p-confirmDialog></p-confirmDialog>
 
-<ng-container *ngIf="!showForm">
-  <app-master-list
-    [tableKey]="'TRANSPORT-ROUTE'"
-    [rowData]="rowData"
-    [columnDefs]="columnDefs"
-    [defaultColDef]="defaultColDef"
-    [gridOptions]="gridOptions"
-    [totalItems]="totalItems"
-    [page]="lastPayload.page"
-    [limit]="lastPayload.limit"
-    (add)="addData()"
-    (edit)="editData($event)"
-    (delete)="confirmDelete($event)"
-    (view)="viewData($event)"
-    [showActionToolbar]="true"
-    [showGlobalSearch]="true"
-    [showExportButtons]="true"
-    [showPagination]="true"
-    [exportFn]="exportFn"
-    (payloadChange)="onTablePayload($event)"
-    [showAdd]="showAdd"
-    [showEdit]="showEdit"
-    [showDelete]="showDelete"
-    [showView]="showView"
-    [moduleName]="moduleName"
-    [componentName]="componentName">
-  </app-master-list>
-</ng-container>
-<ng-container *ngIf="showForm">
-  <app-transport-route-form
-    [model]="selectedRow"
-    [mode]="formMode"
-    (close)="onFormClose()"
-  ></app-transport-route-form>
-</ng-container>
+<app-master-list
+  [tableKey]="'TRANSPORT-ROUTE'"
+  [rowData]="rowData"
+  [columnDefs]="columnDefs"
+  [defaultColDef]="defaultColDef"
+  [gridOptions]="gridOptions"
+  [totalItems]="totalItems"
+  [page]="lastPayload.page"
+  [limit]="lastPayload.limit"
+  (add)="addData()"
+  (edit)="editData($event)"
+  (delete)="confirmDelete($event)"
+  (view)="viewData($event)"
+  [showActionToolbar]="true"
+  [showGlobalSearch]="true"
+  [showExportButtons]="true"
+  [showPagination]="true"
+  [exportFn]="exportFn"
+  (payloadChange)="onTablePayload($event)"
+  [showAdd]="showAdd"
+  [showEdit]="showEdit"
+  [showDelete]="showDelete"
+  [showView]="showView"
+  [moduleName]="moduleName"
+  [componentName]="componentName">
+</app-master-list>

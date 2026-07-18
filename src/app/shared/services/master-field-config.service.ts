@@ -3853,6 +3853,7 @@ export class MasterFieldConfigService {
                 name: 'makeId',
                 label: 'label.oem',
                 colClass: 'col-span-3',
+                showWhen: { field: 'goodsServiceId', value: 'Goods', matchByLabel: true },
                 config: {
                   type: 'select',
                   editable: true,
@@ -3879,6 +3880,7 @@ export class MasterFieldConfigService {
                 name: 'productId',
                 label: 'label.product',
                 colClass: 'col-span-3',
+                showWhen: { field: 'goodsServiceId', value: 'Goods', matchByLabel: true },
                 config: {
                   type: 'select',
                   editable: true,
@@ -3922,6 +3924,7 @@ export class MasterFieldConfigService {
                 name: 'modelId',
                 label: 'label.modelNo',
                 colClass: 'col-span-3',
+                showWhen: { field: 'goodsServiceId', value: 'Goods', matchByLabel: true },
                 linkKey: 'model',
                 config: {
                   type: 'select',
