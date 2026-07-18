@@ -24,6 +24,8 @@ interface TyreDetail {
   id?: string;
   tyreNumber?: string;
   wheelPositionId?: string | null;
+  currentKms?: number | null;
+  currentDepth?: number | null;
   wheelPosition?: { id?: string; codeValue?: string } | null;
   status?: { codeValue?: string } | null;
   stockStatus?: { codeValue?: string } | null;
@@ -372,7 +374,6 @@ export class TyreManagementComponent {
       include: {
         currentTyres: {
           include: {
-            tyreItem: { select: { id: true, tyreNumber: true, make: true, model: true, size: true } },
             wheelPosition: { select: { id: true, codeValue: true } },
             status: { select: { id: true, codeValue: true } },
             stockStatus: { select: { id: true, codeValue: true } },
@@ -532,7 +533,11 @@ export class TyreManagementComponent {
   private openReceiptDialog(tyre: TyreDetail, positionLabel: string): void {
     this.selectedTyreForReceipt.set(tyre);
     this.selectedTyrePositionLabel.set(positionLabel);
-    this.receiptForm.reset({ receiptDate: new Date(), vehicleCurrentKm: null, currentDepth: null });
+    this.receiptForm.reset({
+      receiptDate: new Date(),
+      vehicleCurrentKm: (tyre.currentKms as number | null) ?? null,
+      currentDepth: (tyre.currentDepth as number | null) ?? null
+    });
     this.receiptDialogVisible.set(true);
   }
 
