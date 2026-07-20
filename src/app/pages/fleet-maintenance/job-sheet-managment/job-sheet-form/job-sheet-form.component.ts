@@ -1420,10 +1420,9 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       };
 
       if (!this.store.lastKm) {
-        this.store.lastKm = sheet.lastKm ?? sheet.currentKm ?? vehicle.initialKilometer ?? vehicle.initialKm ?? 0;
+        this.store.lastKm = sheet.lastKm ?? sheet.currentKm ?? 0;
       }
       this.store.updateCurrentKmValidators();
-      const initialKm = vehicle.initialKm ?? vehicle.initialKilometer ?? 0;
       const vehicleId = vehicle.id || sheet.vehicleId || sheet.id || sheet.value;
       this.fetchLastKmFromPreviousClosedJobSheet(vehicleId, 0, true);
       this.cdr.markForCheck();
@@ -1452,9 +1451,8 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
             this.store.tripSheetNumber = tripSheet.tripSheetNumber || '';
             this.store.tripSheetStatus = tripSheet.status?.codeValue || '';
 
-            const initialKm = vehicle.initialKm ?? vehicle.initialKilometer ?? 0;
             const vehicleId = vehicle.id || sheet.vehicle?.id || sheet.vehicleId || sheet.id || sheet.value;
-            this.fetchLastKmFromPreviousClosedJobSheet(vehicleId, initialKm);
+            this.fetchLastKmFromPreviousClosedJobSheet(vehicleId, 0);
 
             this.jobSheetForm.patchValue({
               basic_info: {
@@ -1490,9 +1488,8 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
             this.store.tripSheetNumber = '';
             this.store.tripSheetStatus = '';
 
-            const initialKm = vehicle.initialKm ?? vehicle.initialKilometer ?? 0;
             const vehicleId = vehicle.id || sheet.vehicleId || sheet.id || sheet.value;
-            this.fetchLastKmFromPreviousClosedJobSheet(vehicleId, initialKm);
+            this.fetchLastKmFromPreviousClosedJobSheet(vehicleId, 0);
 
             this.jobSheetForm.patchValue({
               basic_info: {
@@ -1533,9 +1530,8 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
           this.store.tripSheetNumber = '';
           this.store.tripSheetStatus = '';
 
-          const initialKm = vehicle.initialKm ?? vehicle.initialKilometer ?? 0;
           const vehicleId = vehicle.id || sheet.vehicleId || sheet.id || sheet.value;
-          this.fetchLastKmFromPreviousClosedJobSheet(vehicleId, initialKm);
+          this.fetchLastKmFromPreviousClosedJobSheet(vehicleId, 0);
 
           this.jobSheetForm.patchValue({
             basic_info: {
@@ -1673,14 +1669,14 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
   // ── Private helpers ───────────────────────────────────────────────────────
 
-  private fetchLastKmFromPreviousClosedJobSheet(vehicleId: string, initialKm: number, isProgrammatic: boolean = false): void {
+  private fetchLastKmFromPreviousClosedJobSheet(vehicleId: string, fallbackKm: number = 0, isProgrammatic: boolean = false): void {
     if (this.isReadOnly) return;
     if (isProgrammatic && this.lastJobSheetNoFetched) {
       return;
     }
     this.lastJobSheetNoFetched = true;
     if (!vehicleId) {
-      this.store.lastKm = initialKm;
+      this.store.lastKm = 0;
       this.store.prevJobSheetCompletionDate = null;
       this.store.updateCurrentKmValidators();
       this.cdr.markForCheck();
@@ -1692,7 +1688,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         if (data && data.length > 0) {
           const prevJobSheet = data[0];
           if ((!this.isEditMode && !this.viewOnly) || !isProgrammatic || !this.store.lastKm) {
-            this.store.lastKm = prevJobSheet.kmReading ?? initialKm;
+            this.store.lastKm = prevJobSheet.kmReading ?? 0;
           }
           this.store.prevJobSheetCompletionDate = prevJobSheet.currentDate || prevJobSheet.actualCompletionDate || null;
           const lastJobSheetNoVal = prevJobSheet.jobSheet?.jobSheetNumber || null;
@@ -1703,7 +1699,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
           });
         } else {
           if ((!this.isEditMode && !this.viewOnly) || !isProgrammatic || !this.store.lastKm) {
-            this.store.lastKm = initialKm;
+            this.store.lastKm = 0;
           }
           this.store.prevJobSheetCompletionDate = null;
           this.jobSheetForm.patchValue({
@@ -1718,7 +1714,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       error: (err) => {
         console.error('Error fetching previous closed job sheet:', err);
         if (!this.isEditMode && !this.viewOnly || !this.store.lastKm) {
-          this.store.lastKm = initialKm;
+          this.store.lastKm = 0;
         }
         this.store.prevJobSheetCompletionDate = null;
         this.jobSheetForm.patchValue({
@@ -1776,13 +1772,13 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
     if (detail.type) {
       this.selectedTypeOption = {
-        label: detail.type.codeValue || detail.type.nameCode || 'Selected Type',
+        label: detail?.type?.codeValue || detail.type.nameCode || 'Selected Type',
         value: detail.typeId
       };
       this.jobSheetTypeOptions = [this.selectedTypeOption];
     } else if (detail.typeId) {
       this.selectedTypeOption = {
-        label: 'Selected Type',
+        label: detail?.type?.codeValue || 'Selected Type',
         value: detail.typeId
       };
       this.jobSheetTypeOptions = [this.selectedTypeOption];
@@ -1924,7 +1920,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         licenseNumber: driver.licenseNumber || driver.licenceNumber || detail.licenseNumber || '',
         licenseValidTill: driver.licenseValidTill || driver.licenceValidTill || detail.licenseValidTill || ''
       };
-      this.store.lastKm = detail.prevKmReading ?? detail.lastKm ?? vehicle.initialKilometer ?? vehicle.initialKm ?? 0;
+      this.store.lastKm = detail.prevKmReading ?? detail.lastKm ?? 0;
       this.store.updateCurrentKmValidators();
       this.jobSheetForm.patchValue({
         basic_info: {
@@ -1973,6 +1969,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     } else {
       this.mechanics.clear();
     }
+    this.cdr.markForCheck();
     this.checkMissingSkillGroups();
 
     // Store load is now handled by app-lazy-dropdown automatically based on locationId
