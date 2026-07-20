@@ -277,17 +277,17 @@
   <p-table
     [value]="selectedArticleForDetail?.article?.packingMaterials || []"
     styleClass="p-datatable-sm p-datatable-gridlines p-datatable-striped"
-    [tableStyle]="{'min-width':'max-content'}">
+    [tableStyle]="{'table-layout':'fixed','width':'100%'}">
     <ng-template pTemplate="header">
       <tr>
-        <th>{{ t('label.item', 'Item') }}</th>
-        <th>{{ t('label.requiredUom', 'Required UOM') }}</th>
-        <th>{{ t('label.requiredQty', 'Required Qty') }}</th>
+        <th style="width: 55%;">{{ t('label.item', 'Item') }}</th>
+        <th style="width: 25%;">{{ t('label.requiredUom', 'Required UOM') }}</th>
+        <th style="width: 20%;">{{ t('label.requiredQty', 'Required Qty') }}</th>
       </tr>
     </ng-template>
     <ng-template pTemplate="body" let-pm>
       <tr>
-        <td>{{ pm?.item?.nameCode || '-' }}</td>
+        <td style="white-space: normal; word-break: break-word;">{{ pm?.item?.nameCode || '-' }}</td>
         <td>{{ pm?.requiredUom || '-' }}</td>
         <td>{{ pm?.requiredQty ?? '-' }}</td>
       </tr>
@@ -323,16 +323,16 @@
 
   <p-table [value]="pmSourceRows"
     styleClass="p-datatable-sm p-datatable-gridlines p-datatable-striped"
-    [tableStyle]="{'min-width':'max-content'}">
+    [tableStyle]="{'table-layout':'fixed','width':'100%'}">
     <ng-template pTemplate="header">
       <tr>
-        <th>{{ t('label.articleName', 'Article Name') }}</th>
-        <th>{{ t('label.requiredQty', 'Required Qty') }}</th>
+        <th style="width: 75%;">{{ t('label.articleName', 'Article Name') }}</th>
+        <th style="width: 25%;">{{ t('label.requiredQty', 'Required Qty') }}</th>
       </tr>
     </ng-template>
     <ng-template pTemplate="body" let-row>
       <tr>
-        <td>{{ row.articleName }}</td>
+        <td style="white-space: normal; word-break: break-word;">{{ row.articleName }}</td>
         <td>{{ row.requiredQty }}</td>
       </tr>
     </ng-template>

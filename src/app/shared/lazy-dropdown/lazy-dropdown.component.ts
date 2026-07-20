@@ -421,7 +421,11 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
     this.isLoading = true;
     this.cdr.markForCheck();
     const activeRequestVersion = this.requestVersion;
-    const searchFilter = searchTerm ? this.buildContainsFilter(this.labelField, searchTerm) : {};
+    // Use explicit labelField first; fall back to payload.sortBy (the primary display field)
+    // so the typed search value is always forwarded to the API even when labelField is not set.
+    const searchField = this.labelField ||
+      (typeof this.payload?.sortBy === 'string' ? this.payload.sortBy : '');
+    const searchFilter = searchTerm ? this.buildContainsFilter(searchField, searchTerm) : {};
     const filters = this.deepMerge(this.payload?.filters || {}, searchFilter);
 
     if (!this.payload?.include && !this.payload?.select) {
