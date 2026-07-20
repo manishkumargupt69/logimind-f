@@ -69,6 +69,7 @@ export interface BookingJobRow {
 }
 
 export interface BookingRequestData {
+  id?: string;
   totalWeight?: number | null;
   totalVolume?: number | null;
   bookingNo?: string;
@@ -76,8 +77,8 @@ export interface BookingRequestData {
   instructions?: BookingInstruction[];
   articles?: BookingArticle[];
   customer?: { nameCode?: string };
-  bookingBranch?: { nameCode?: string };
-  servingBranch?: { nameCode?: string };
+  bookingBranch?: { id?: string; nameCode?: string };
+  servingBranch?: { id?: string; nameCode?: string };
 }
 
 export interface BookingInstruction {
@@ -101,8 +102,23 @@ export interface PackingMaterial {
   stockedUom?: string;
   stockedQty?: number;
   item?: {
+    id?: string;
     nameCode?: string;
+    itemCode?: string;
+    itemName?: string;
+    uom?: { id?: string; codeValue?: string } | string;
   };
+}
+
+export interface EditablePackingMaterialRow {
+  itemId: string | null;
+  itemCode: string;
+  itemName: string;
+  itemNameCode: string;
+  uom: string;
+  requiredQty: number;
+  allocatedQty: number;
+  selectedItemOption?: { label: string; value: string; fullData?: any } | null;
 }
 
 export interface UniquePackingMaterial {

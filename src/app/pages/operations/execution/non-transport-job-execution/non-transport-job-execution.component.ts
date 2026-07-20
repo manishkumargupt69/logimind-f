@@ -489,7 +489,7 @@ export class NonTransportJobExecutionComponent {
               }
             },
             customer: { select: { nameCode: true, id: true} },
-            bookingBranch:{select: {nameCode: true, id: true}},
+            bookingBranch:{select: {nameCode: true, id: true, Store:{select:{storeName: true, id: true }}}},
             servingBranch:{select: {nameCode: true, id: true}},
           } 
         }
