@@ -51,7 +51,7 @@ export class IssuePackingMaterialExecutionComponent implements OnChanges {
   activeTab = '0';
   isGeneratingIssueSlip = false;
   isSavingIssueSlip = false;
-  isLoadingStock = false;
+  loadingStockIndex: number | null = null;
   existingIssueSlipId: string | null = null;
 
   // Issue location (editable)
@@ -100,7 +100,7 @@ export class IssuePackingMaterialExecutionComponent implements OnChanges {
       nameCode: true,
       itemName: true,
       itemCode: true,
-      uom: true,
+      uom: true
     }
   };
   readonly itemResponseTransform = (res: any): any[] => {
@@ -250,7 +250,6 @@ export class IssuePackingMaterialExecutionComponent implements OnChanges {
   onStoreSelect(event: any): void {
     this.storeId = event?.value ?? null;
     this.storeOptionData = event;
-    this.fetchAllStockQty();
   }
 
   onStoreValueChange(value: string | null): void {
@@ -279,6 +278,7 @@ export class IssuePackingMaterialExecutionComponent implements OnChanges {
     const row = this.editablePackingMaterials[index];
     if (!row?.itemId || !this.issueLocationId || !this.storeId) return;
 
+    this.loadingStockIndex = index;
     const payload = {
       filters: {
         stockStatus: { codeType: 'StockStatus', codeValue: 'Fresh' },
@@ -295,6 +295,10 @@ export class IssuePackingMaterialExecutionComponent implements OnChanges {
         this.editablePackingMaterials = this.editablePackingMaterials.map((r, i) =>
           i === index ? { ...r, stockedQty } : r
         );
+        this.loadingStockIndex = null;
+      },
+      error: () => {
+        this.loadingStockIndex = null;
       }
     });
   }
@@ -338,8 +342,6 @@ export class IssuePackingMaterialExecutionComponent implements OnChanges {
     this.editablePackingMaterials = this.editablePackingMaterials.map((r, i) =>
       i === index ? row : r
     );
-    // Fetch stock qty for this row after item is set
-    this.fetchStockQtyForRow(index);
   }
 
   onItemValueChange(index: number, value: string | null): void {

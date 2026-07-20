@@ -495,6 +495,12 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
     this.cdr.markForCheck();
   }
 
+  onValueWheel(event: WheelEvent, el: HTMLElement): void {
+    if (el.scrollWidth > el.clientWidth) {
+      el.scrollLeft += event.deltaY;
+    }
+  }
+
   clearSelection(event: Event): void {
     event.stopPropagation();
     this.selectedOption = null;
