@@ -457,6 +457,7 @@ export class NonTransportJobExecutionComponent {
             bookingNo: true,
             consignorAddress:true,
             instructions: true,
+            id: true,
             articles: {
               select: {
                 articleName: true,

@@ -387,20 +387,72 @@ export class IssuePackingMaterialExecutionComponent implements OnChanges {
   }
 
   get hasValidRows(): boolean {
-    return this.editablePackingMaterials.some((r) => !!r.itemId);
+    return (
+      !!this.issueLocationId &&
+      !!this.storeId &&
+      this.editablePackingMaterials.length > 0 &&
+      this.editablePackingMaterials.every(
+        (r) =>
+          !!r.itemId &&
+          r.allocatedQty !== null &&
+          r.allocatedQty !== undefined &&
+          Number(r.allocatedQty) > 0
+      )
+    );
+  }
+
+  private validate(): boolean {
+    if (!this.selectedPlanningRow?.bookingRequest?.id) {
+      this.utilityService.showWarn(this.t('errorMessages.noDataFound', 'No data found'));
+      return false;
+    }
+    if (!this.issueLocationId) {
+      this.utilityService.showWarn(
+        this.t('validation.issueLocationRequired', 'Please select Issue Location')
+      );
+      return false;
+    }
+    if (!this.storeId) {
+      this.utilityService.showWarn(
+        this.t('validation.storeRequired', 'Please select Store')
+      );
+      return false;
+    }
+    if (!this.editablePackingMaterials.length) {
+      this.utilityService.showWarn(
+        this.t('validation.packingMaterialRequired', 'Packing material list must have at least one row')
+      );
+      return false;
+    }
+    const hasEmptyItem = this.editablePackingMaterials.some((r) => !r.itemId);
+    if (hasEmptyItem) {
+      this.utilityService.showWarn(
+        this.t('validation.itemRequiredForRow', 'Please select item for all packing material rows')
+      );
+      return false;
+    }
+    const hasInvalidQty = this.editablePackingMaterials.some(
+      (r) => r.allocatedQty === null || r.allocatedQty === undefined || Number(r.allocatedQty) <= 0
+    );
+    if (hasInvalidQty) {
+      this.utilityService.showWarn(
+        this.t('validation.actualQtyRequiredForRow', 'Each packing material row must have actual quantity greater than 0')
+      );
+      return false;
+    }
+    return true;
   }
 
   private buildPayload(submit: boolean): object {
     return {
       bookingRequestId: this.selectedPlanningRow?.bookingRequest?.id ?? '',
       issueLocationId: this.issueLocationId ?? '',
+      issueStoreId: this.storeId ?? '',
       submit,
       details: this.editablePackingMaterials
         .filter((r) => !!r.itemId)
         .map((r) => ({
           itemId: r.itemId,
-          itemCode: r.itemCode,
-          itemName: r.itemName,
           requiredQty: r.requiredQty,
           allocatedQty: r.allocatedQty,
           uom: r.uom
@@ -409,8 +461,7 @@ export class IssuePackingMaterialExecutionComponent implements OnChanges {
   }
 
   saveIssueSlip(): void {
-    if (!this.selectedPlanningRow?.bookingRequest?.id) {
-      this.utilityService.showWarn(this.t('errorMessages.noDataFound', 'No data found'));
+    if (!this.validate()) {
       return;
     }
 
@@ -439,8 +490,7 @@ export class IssuePackingMaterialExecutionComponent implements OnChanges {
   }
 
   generateIssueSlip(): void {
-    if (!this.selectedPlanningRow?.bookingRequest?.id) {
-      this.utilityService.showWarn(this.t('errorMessages.noDataFound', 'No data found'));
+    if (!this.validate()) {
       return;
     }
 
