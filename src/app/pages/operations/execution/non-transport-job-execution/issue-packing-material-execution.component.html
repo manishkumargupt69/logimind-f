@@ -48,41 +48,38 @@
         <span>{{ t('label.packingInstructions', 'Packing Instructions') }}</span>
         <strong>{{ getInstructions() }}</strong>
       </div>
-      <!-- Issue Location + Store on same row -->
-      <div class="exec-summary-field" style="grid-column: 1 / -1;">
-        <div class="flex gap-3 align-items-end">
-          <div style="flex: 1; min-width: 0; max-width: 240px;">
-            <span class="block mb-1" style="color:#64748b;font-size:0.6875rem;font-weight:600;">{{ t('label.issueLocation', 'Issue Location') }}</span>
-            <app-lazy-dropdown
-              [endpoint]="locationEndpoint"
-              [payload]="locationPayload"
-              [responseTransform]="locationResponseTransform"
-              [value]="issueLocationId"
-              [selectedOptionData]="issueLocationOptionData"
-              [placeholder]="t('placeholder.selectIssueLocation', 'Select Issue Location')"
-              [appendToBody]="true"
-              [showClear]="true"
-              (optionSelect)="onIssueLocationSelect($event)"
-              (valueChange)="onIssueLocationValueChange($event)">
-            </app-lazy-dropdown>
-          </div>
-          <div style="flex: 1; min-width: 0; max-width: 240px;">
-            <span class="block mb-1" style="color:#64748b;font-size:0.6875rem;font-weight:600;">{{ t('label.store', 'Store') }}</span>
-            <app-lazy-dropdown
-              [endpoint]="storeEndpoint"
-              [payload]="storePayload"
-              [responseTransform]="storeResponseTransform"
-              [value]="storeId"
-              [selectedOptionData]="storeOptionData"
-              [placeholder]="t('placeholder.selectStore', 'Select Store')"
-              [appendToBody]="true"
-              [showClear]="true"
-              [disabled]="!issueLocationId"
-              (optionSelect)="onStoreSelect($event)"
-              (valueChange)="onStoreValueChange($event)">
-            </app-lazy-dropdown>
-          </div>
-        </div>
+      <!-- Issue Location -->
+      <div class="exec-summary-field">
+        <span>{{ t('label.issueLocation', 'Issue Location') }}</span>
+        <app-lazy-dropdown
+          [endpoint]="locationEndpoint"
+          [payload]="locationPayload"
+          [responseTransform]="locationResponseTransform"
+          [value]="issueLocationId"
+          [selectedOptionData]="issueLocationOptionData"
+          [placeholder]="t('placeholder.selectIssueLocation', 'Select Issue Location')"
+          [appendToBody]="true"
+          [showClear]="true"
+          (optionSelect)="onIssueLocationSelect($event)"
+          (valueChange)="onIssueLocationValueChange($event)">
+        </app-lazy-dropdown>
+      </div>
+      <!-- Store -->
+      <div class="exec-summary-field">
+        <span>{{ t('label.store', 'Store') }}</span>
+        <app-lazy-dropdown
+          [endpoint]="storeEndpoint"
+          [payload]="storePayload"
+          [responseTransform]="storeResponseTransform"
+          [value]="storeId"
+          [selectedOptionData]="storeOptionData"
+          [placeholder]="t('placeholder.selectStore', 'Select Store')"
+          [appendToBody]="true"
+          [showClear]="true"
+          [disabled]="!issueLocationId"
+          (optionSelect)="onStoreSelect($event)"
+          (valueChange)="onStoreValueChange($event)">
+        </app-lazy-dropdown>
       </div>
     </div>
 
