@@ -457,6 +457,7 @@ export class NonTransportJobExecutionComponent {
             bookingNo: true,
             consignorAddress:true,
             instructions: true,
+            id: true,
             articles: {
               select: {
                 articleName: true,
@@ -488,9 +489,9 @@ export class NonTransportJobExecutionComponent {
                 }
               }
             },
-            customer: { select: { nameCode: true } },
-            bookingBranch:{select: {nameCode: true}},
-            servingBranch:{select: {nameCode: true}},
+            customer: { select: { nameCode: true, id: true} },
+            bookingBranch:{select: {nameCode: true, id: true, Store:{select:{storeName: true, id: true }}}},
+            servingBranch:{select: {nameCode: true, id: true}},
           } 
         }
       }

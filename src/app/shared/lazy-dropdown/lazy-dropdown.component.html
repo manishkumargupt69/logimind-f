@@ -8,7 +8,8 @@
     [class.open]="isOpen"
     (click)="toggleDropdown()">
 
-    <span class="lazy-dropdown-value" [class.placeholder]="!selectedOption">
+    <span #valueRef class="lazy-dropdown-value" [class.placeholder]="!selectedOption"
+      (wheel)="onValueWheel($event, valueRef)">
       {{ selectedOption ? getSelectedLabel() : placeholder }}
     </span>
 

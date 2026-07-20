@@ -11,6 +11,8 @@ export interface JobSheetVehicleInfo {
   vehicleType?: string;
   model?: string;
   initialKm?: number;
+  purchaseDate?: string;
+  registrationDate?: string;
   make?: string;
   totalTyres?: number;
 }
@@ -133,6 +135,8 @@ export interface PreventiveMaintenanceItem {
   uniqueId?: string;
   audioUrl?: string | null;
   audioBlob?: Blob | null;
+  isPreventive?: boolean;
+  isRemoved?: boolean;
   // Display-only (not sent to API)
   workGroupName?: string;
   workItemName?: string;

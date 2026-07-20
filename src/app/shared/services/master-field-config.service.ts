@@ -14943,7 +14943,14 @@ export class MasterFieldConfigService {
                     sortBy: 'nameCode',
                     sortOrder: 'asc',
                     include: { status: { select: { codeValue: true } } },
-                    filters: { 'status': { 'codeValue': 'Approved' } }
+                    filters: {
+                          vendorTypes: {
+                            some: { type: { codeValue: 'Fuel' } }
+                          },
+                          status: {
+                            codeValue: 'Approved'
+                          }
+                    }
                   },
                   optionLabel: 'nameCode',
                   optionValue: 'id'

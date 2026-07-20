@@ -138,6 +138,7 @@ export class JobSheetFormService {
             codeValue: true
           }
         },
+        store: { select: { id: true, storeName: true } },
         type: { select: { codeValue: true } },
         driverComplaints: {
           include: {
@@ -299,6 +300,8 @@ export class JobSheetFormService {
         vehicleNumber: true,
         ownershipType: true,
         initialKm: true,
+        purchaseDate: true,
+        registrationDate: true,
         modelId: true,
         makeId: true,
         vehicleStatus: {
@@ -329,6 +332,26 @@ export class JobSheetFormService {
     if (search) {
       payload.filters.vehicleNumber = { contains: search };
     }
+    return this.apiClient.post<any>(VEHICLE_ENDPOINTS.GET_ALL, payload);
+  }
+
+  searchVehicleDetails(vehicleNumber: string): Observable<any> {
+    const payload: any = {
+      page: 1,
+      limit: 10,
+      sortBy: 'createdAt',
+      sortOrder: 'desc',
+      select: {
+        purchaseDate: true,
+        initialKm: true,
+        vehicleNumber: true
+      },
+      filters: {
+        vehicleNumber: {
+          contains: vehicleNumber
+        }
+      }
+    };
     return this.apiClient.post<any>(VEHICLE_ENDPOINTS.GET_ALL, payload);
   }
 
