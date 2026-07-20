@@ -102,6 +102,15 @@
               </span>
             </div>
 
+            <!-- Maintenance Supervisor -->
+            <div class="flex flex-col">
+              <span class="font-semibold text-gray-500 uppercase tracking-wide" style="font-size:10px">{{
+                t('label.maintenanceSupervisor', 'Maint. Supervisor') }}</span>
+              <span class="text-gray-800 font-medium truncate" [title]="orm.maintenanceSupervisorName || (orm.maintenanceSupervisor?.nameCode || orm.maintenanceSupervisor?.name)">
+                {{ orm.maintenanceSupervisorName || (orm.maintenanceSupervisor?.nameCode || orm.maintenanceSupervisor?.name) || '—' }}
+              </span>
+            </div>
+
             <!-- Driver Comments -->
             <div class="flex flex-col col-span-2 md:col-span-2 lg:col-span-2" *ngIf="orm.driverComments">
               <span class="font-semibold text-gray-500 uppercase tracking-wide" style="font-size:10px">{{

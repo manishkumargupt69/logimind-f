@@ -51,6 +51,7 @@ export class JobSheetFormStore {
   vehicleTypeName = '';
   modelId: string | null = null;
   vehicleInfo: any = null;
+  vehicleInfoFetched = false;
   driverInfo: any = null;
   tripSheetNumber = '';
   tripSheetStatus = '';
@@ -98,9 +99,18 @@ export class JobSheetFormStore {
       lastJobDate = lastWork.currentDate || lastWork.createdAt || null;
     }
 
+    const fallbackKm = (lastJobKmRun !== null && lastJobKmRun !== undefined)
+      ? Number(lastJobKmRun)
+      : (this.vehicleInfo?.initialKm ?? 0);
+
+    const fallbackDate = lastJobDate
+      || this.vehicleInfo?.purchaseDate
+      || this.vehicleInfo?.registrationDate
+      || null;
+
     const res = this.calculateDueStatusWithValues({
-      lastJobKmRun: lastJobKmRun ?? 0,
-      lastJobDate: lastJobDate || this.vehicleInfo?.registrationDate || null,
+      lastJobKmRun: fallbackKm,
+      lastJobDate: fallbackDate,
       everyRunKm: everyRunKm ?? 0,
       periodDays: periodDays ?? 0,
       currentKm: this.currentKm
@@ -113,7 +123,7 @@ export class JobSheetFormStore {
     return {
       lastJobKmRun,
       lastJobDate,
-      dueKm: lastJobKmRun && everyRunKm ? (lastJobKmRun + everyRunKm) : null,
+      dueKm: fallbackKm && everyRunKm ? (fallbackKm + everyRunKm) : null,
       dueDate: res.dueDate || null,
       overdueKm: overdueKmVal,
       overdueDays: overdueDaysVal,
@@ -476,6 +486,7 @@ export class JobSheetFormStore {
 
   get selectedPreventiveMaintenances(): any[] {
     return (this.preventiveMaintenances?.controls || [])
-      .map(ctrl => ctrl.value);
+      .map(ctrl => ctrl.value)
+      .filter(val => !val.isRemoved);
   }
 }

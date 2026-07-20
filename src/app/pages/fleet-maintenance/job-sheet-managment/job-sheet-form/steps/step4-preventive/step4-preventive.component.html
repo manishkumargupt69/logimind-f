@@ -158,6 +158,12 @@
     </span>
   </ng-template>
 
+  <ng-template #isPreventiveCol let-row>
+    <span class="text-sm">
+      {{ row.get('isPreventive')?.value ? t('label.yes', 'Yes') : t('label.no', 'No') }}
+    </span>
+  </ng-template>
+
   <ng-template #mandatoryCol let-row>
     <span class="text-sm">
       {{ row.get('mandatory')?.value ? t('label.yes', 'Yes') : t('label.no', 'No') }}
