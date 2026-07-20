@@ -850,7 +850,7 @@ export class HubReceiptComponent implements OnInit, OnDestroy {
           id: (d?.id || `${gcId || gcNumber}-${d?.ghuid || packageNumber}` || '') as string,
           transactionId: (d?.id || '') as string,
           gcId: gcId || '',
-          docType: 'GC',
+          docType: 'CN',
           docNumber: gcNumber || '',
           gcNumber: gcNumber || '',
           packageNumber: packageNumber || '',

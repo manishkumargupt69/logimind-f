@@ -102,7 +102,7 @@ export class MasterFormComponent implements OnInit {
           'language', 'financialYear', 'activityMaster', 'processLevel', 'roleBasedDataSecurity', 'oda', 'systemLevel', 'job', 'access-management', 'accessManagement',
           'transport-route', 'service-network', 'branch', 'ship-point', 'driver', 'carrier', 'schedule', 'api', 'problem-type', 'product-model', 'ledgerConfig',
           'customer', 'vendor', 'billing-party', 'ghu', 'quick-code', 'prefix', 'vehicle-type', 'vehicle', 'instruction', 'employee', 'happay-master',
-          'itemGroup', 'itemSubGroup', 'department', 'stockTrasnfer', 'defaultComponent', 'PR', 'rfq', 'stock transfer', 'trailer', 'tyre-item','tyre',
+          'itemGroup', 'itemSubGroup', 'department', 'stockTrasnfer', 'defaultComponent', 'PR', 'rfq', 'stock transfer', 'trailer', 'tyre-item', 'tyre',
           'account-head', 'account-group', 'account-sub-group', 'account', 'store', 'workEngine', 'baytransfer', 'onHand', 'po', 'trip', 'codeType', 'tripAdvanceBudgetMatrix', 'dailyFuelRate', "skill", "mechanic", "work-item-skill-mapping", "preventive-schedule", "orm", "item-work-group", "sla-master", "tripExpense"].includes(segment)
       );
 
@@ -868,13 +868,11 @@ export class MasterFormComponent implements OnInit {
     this.isSubmitting = true;
     this.masterApiService.addMaster(this.master, value).subscribe({
       next: (res: any) => {
-        this.utilityService.showSuccess(res?.message || 'Data saved successfully');
         this.isSubmitting = false;
         this.dynamicFormRef?.onReset();
         this.cdr.markForCheck();
       },
       error: (err: any) => {
-        // this.utilityService.showError(err?.error?.message || 'Error saving data');
         this.isSubmitting = false;
         this.cdr.markForCheck();
       }
@@ -893,11 +891,9 @@ export class MasterFormComponent implements OnInit {
       // Update existing record
       this.masterApiService.updateMaster(this.master, id, value).subscribe({
         next: (res: any) => {
-          this.utilityService.showSuccess(res?.message || 'Data updated successfully');
           this.router.navigate([this.getMasterListRoute()]);
         },
         error: (err) => {
-          // this.utilityService.showError(err.error?.message || 'Error updating data');
           this.isSubmitting = false;
           this.cdr.markForCheck();
         }
@@ -906,11 +902,9 @@ export class MasterFormComponent implements OnInit {
       // Add new record
       this.masterApiService.addMaster(this.master, value).subscribe({
         next: (res: any) => {
-          this.utilityService.showSuccess(res?.message || 'Data created successfully');
           this.router.navigate([this.getMasterListRoute()]);
         },
         error: (err) => {
-          // this.utilityService.showError(err.error?.message || 'Error creating data');
           this.isSubmitting = false;
           this.cdr.markForCheck();
         }
@@ -924,11 +918,9 @@ export class MasterFormComponent implements OnInit {
       this.isSubmitting = true;
       this.masterApiService.addMaster(this.master, value).subscribe({
         next: (res: any) => {
-          this.utilityService.showSuccess(res?.message || 'Data submitted successfully');
           this.router.navigate([this.getMasterListRoute()]);
         },
         error: (err) => {
-          // this.utilityService.showError(err.error?.message || 'Error creating data');
           this.isSubmitting = false;
           this.cdr.markForCheck();
         }
@@ -938,11 +930,9 @@ export class MasterFormComponent implements OnInit {
       this.isSubmitting = true;
       this.masterApiService.updateMaster(this.master, this.initialValue?.id, value).subscribe({
         next: (res: any) => {
-          this.utilityService.showSuccess(res?.message || 'Data submitted successfully');
           this.router.navigate([this.getMasterListRoute()]);
         },
         error: (err) => {
-          // this.utilityService.showError(err.error?.message || 'Error creating data');
           this.isSubmitting = false;
           this.cdr.markForCheck();
         }

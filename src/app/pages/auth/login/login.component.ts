@@ -456,44 +456,26 @@ export class Login implements OnInit, OnDestroy {
       localStorage.setItem('loginInfo', JSON.stringify(res.data));
     }
 
-    const userId = res?.data?.userData?.id;
     const clientId = res?.data?.userData?.clientId;
 
-    if (userId) {
-      this.authService.getUserDetail(userId, { include: { client: true } }).subscribe({
-        next: (detailRes: any) => {
-          const userDetail = detailRes?.data?.data || detailRes?.data || detailRes;
-          if (userDetail) {
-            res.data.userData = { ...res.data.userData, ...userDetail };
+    if (clientId) {
+      this.authService.getClientByClientId(clientId).subscribe({
+        next: async (clientRes: any) => {
+          const clientList = clientRes?.data?.data || clientRes?.data || [];
+          const clientDetail = Array.isArray(clientList) ? clientList[0] : clientList;
+          if (clientDetail) {
+            res.data.userData.client = clientDetail;
+            res.data.userData.logoPath = clientDetail?.logoPath || clientDetail?.logo;
           }
-          
-          if (clientId) {
-            this.authService.getClientByClientId(clientId).subscribe({
-              next: async (clientRes: any) => {
-                const clientList = clientRes?.data?.data || clientRes?.data || [];
-                const clientDetail = Array.isArray(clientList) ? clientList[0] : clientList;
-                if (clientDetail) {
-                  res.data.userData.client = clientDetail;
-                  res.data.userData.logoPath = clientDetail?.logoPath || clientDetail?.logo;
-                }
-                await proceedWithLogin(res.data);
-              },
-              error: async (err) => {
-                console.error('Failed to load client details during login:', err);
-                await proceedWithLogin(res.data);
-              }
-            });
-          } else {
-            void proceedWithLogin(res.data);
-          }
+          await proceedWithLogin(res.data);
         },
         error: async (err) => {
-          console.error('Failed to load full user details during login:', err);
-          await proceedWithLogin(res?.data);
+          console.error('Failed to load client details during login:', err);
+          await proceedWithLogin(res.data);
         }
       });
     } else {
-      await proceedWithLogin(res?.data);
+      await proceedWithLogin(res.data);
     }
   }
 
