@@ -91,6 +91,7 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
   @ViewChild('workItemCol', { static: false }) workItemCol!: TemplateRef<any>;
   @ViewChild('overdueKmCol', { static: false }) overdueKmCol!: TemplateRef<any>;
   @ViewChild('overdueDaysCol', { static: false }) overdueDaysCol!: TemplateRef<any>;
+  @ViewChild('isPreventiveCol', { static: false }) isPreventiveCol!: TemplateRef<any>;
   @ViewChild('mandatoryCol', { static: false }) mandatoryCol!: TemplateRef<any>;
   @ViewChild('mechanicsCol', { static: false }) mechanicsCol!: TemplateRef<any>;
   @ViewChild('remarksCol', { static: false }) remarksCol!: TemplateRef<any>;
@@ -104,6 +105,8 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
     { key: 'workItemName', header: this.t('label.workItem', 'Work Item'), minWidth: '14rem' },
     { key: 'overdueKm', header: this.t('label.overdueKm', 'Overdue KM'), minWidth: '9rem', align: 'center' },
     { key: 'overdueDays', header: this.t('label.overdueDays', 'Overdue Days'), minWidth: '9rem', align: 'center' },
+    { key: 'isPreventive', header: this.t('label.isPreventive', 'Is Preventive'), minWidth: '8rem', align: 'center' },
+
     { key: 'remarks', header: this.t('label.remarks', 'Remarks'), minWidth: '14rem' },
     { key: 'mechanics', header: this.t('label.mechanics', 'Mechanics'), minWidth: '12rem', align: 'center', sortable: false, filterable: false },
     { key: 'mandatory', header: this.t('label.mandatory', 'Mandatory'), minWidth: '6rem', align: 'center' },
@@ -118,6 +121,7 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
       workItemName: this.workItemCol,
       overdueKm: this.overdueKmCol,
       overdueDays: this.overdueDaysCol,
+      isPreventive: this.isPreventiveCol,
       mandatory: this.mandatoryCol,
       mechanics: this.mechanicsCol,
       remarks: this.remarksCol,
@@ -200,6 +204,25 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
   ngOnInit(): void {
     this.syncDriverComplaintsToWorkList();
     this._refreshPmTableData();
+
+    if (this.store.vehicleNumber && (this.store.vehicleInfo?.initialKm === undefined || this.store.vehicleInfo?.purchaseDate === undefined)) {
+      this.facade.searchVehicleDetails(this.store.vehicleNumber).subscribe((details) => {
+        if (details) {
+          this.store.vehicleInfo = {
+            ...(this.store.vehicleInfo || {}),
+            initialKm: details.initialKm !== null ? details.initialKm : (this.store.vehicleInfo?.initialKm ?? null),
+            purchaseDate: details.purchaseDate || this.store.vehicleInfo?.purchaseDate || null
+          };
+          this.formArray.controls.forEach((ctrl) => {
+            if (ctrl instanceof FormGroup) {
+              this.recalculatePmDueStatusForRow(ctrl);
+            }
+          });
+          this.cdr.markForCheck();
+        }
+      });
+    }
+
     // Subscribe once — every FormArray mutation triggers a fresh array spread
     this.formArray.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -589,9 +612,25 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
     const everyRunKm = row.get('everyRunKm')?.value;
     const periodDays = row.get('periodDays')?.value;
 
+    const fallbackKm = (lastJobKmRunVal !== null && lastJobKmRunVal !== undefined)
+      ? Number(lastJobKmRunVal)
+      : (this.store.vehicleInfo?.initialKm ?? 0);
+
+    const fallbackDate = lastJobDateVal
+      || this.store.vehicleInfo?.purchaseDate
+      || this.store.vehicleInfo?.registrationDate
+      || null;
+
+    console.log({
+      lastJobKmRun: fallbackKm,
+      lastJobDate: fallbackDate,
+      everyRunKm: everyRunKm,
+      periodDays: periodDays,
+      currentKm: this.store.currentKm
+    })
     const res = this.store.calculateDueStatusWithValues({
-      lastJobKmRun: lastJobKmRunVal !== null ? lastJobKmRunVal : 0,
-      lastJobDate: lastJobDateVal || this.store.vehicleInfo?.registrationDate || null,
+      lastJobKmRun: fallbackKm,
+      lastJobDate: fallbackDate,
       everyRunKm: everyRunKm,
       periodDays: periodDays,
       currentKm: this.store.currentKm
@@ -605,7 +644,7 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
       overdueKm: overdueKmVal,
       overdueDays: overdueDaysVal,
       dueDate: res.dueDate || null,
-      dueKm: everyRunKm ? ((lastJobKmRunVal !== null ? lastJobKmRunVal : 0) + everyRunKm) : null,
+      dueKm: everyRunKm ? (fallbackKm + everyRunKm) : null,
       selected: isDue
     }, { emitEvent: false });
     this.cdr.markForCheck();

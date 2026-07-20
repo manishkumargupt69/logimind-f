@@ -11,6 +11,8 @@ export interface JobSheetVehicleInfo {
   vehicleType?: string;
   model?: string;
   initialKm?: number;
+  purchaseDate?: string;
+  registrationDate?: string;
   make?: string;
   totalTyres?: number;
 }

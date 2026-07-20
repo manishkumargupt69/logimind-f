@@ -359,9 +359,18 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       const everyRunKm = ctrl.get('everyRunKm')?.value;
       const periodDays = ctrl.get('periodDays')?.value;
 
+      const fallbackKm = (lastJobKmRunVal !== null && lastJobKmRunVal !== undefined)
+        ? Number(lastJobKmRunVal)
+        : (this.store.vehicleInfo?.initialKm ?? 0);
+
+      const fallbackDate = lastJobDateVal
+        || this.store.vehicleInfo?.purchaseDate
+        || this.store.vehicleInfo?.registrationDate
+        || null;
+
       const res = this.store.calculateDueStatusWithValues({
-        lastJobKmRun: lastJobKmRunVal !== null ? lastJobKmRunVal : 0,
-        lastJobDate: lastJobDateVal || this.store.vehicleInfo?.registrationDate || null,
+        lastJobKmRun: fallbackKm,
+        lastJobDate: fallbackDate,
         everyRunKm: everyRunKm,
         periodDays: periodDays,
         currentKm: this.store.currentKm
@@ -375,7 +384,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         overdueKm: overdueKmVal,
         overdueDays: overdueDaysVal,
         dueDate: res.dueDate || null,
-        dueKm: everyRunKm ? ((lastJobKmRunVal !== null ? lastJobKmRunVal : 0) + everyRunKm) : null,
+        dueKm: everyRunKm ? (fallbackKm + everyRunKm) : null,
         selected: isDue
       }, { emitEvent: false });
     });
@@ -1396,8 +1405,11 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       this.store.vehicleInfo = {
         totalTyres: vehicle.totalTyres ?? vehicle.noOfTyres ?? vehicle.numberOfTyres ?? null,
         model: vehicle.model?.modelName || vehicle.modelNumber || (typeof vehicle.model === 'string' ? vehicle.model : '') || vehicle.vehicleModel || '',
-        registrationDate: vehicle.registrationDate || null
+        registrationDate: vehicle.registrationDate || null,
+        initialKm: (vehicle.initialKm !== undefined && vehicle.initialKm !== null) ? Number(vehicle.initialKm) : (vehicle.initialKilometer ?? null),
+        purchaseDate: vehicle.purchaseDate || null
       };
+      this.fetchVehicleApiDetails();
 
       const driver = sheet.driver || {};
       this.store.driverInfo = {
@@ -1423,8 +1435,11 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
             this.store.vehicleInfo = {
               totalTyres: vehicle.totalTyres ?? vehicle.noOfTyres ?? vehicle.numberOfTyres ?? null,
               model: vehicle.model?.modelName || vehicle.modelNumber || (typeof vehicle.model === 'string' ? vehicle.model : '') || vehicle.vehicleModel || '',
-              registrationDate: vehicle.registrationDate || null
+              registrationDate: vehicle.registrationDate || null,
+              initialKm: (vehicle.initialKm !== undefined && vehicle.initialKm !== null) ? Number(vehicle.initialKm) : (vehicle.initialKilometer ?? null),
+              purchaseDate: vehicle.purchaseDate || null
             };
+            this.fetchVehicleApiDetails();
 
             const driver = tripSheet.driver || {};
             this.store.driverInfo = {
@@ -1459,8 +1474,11 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
             this.store.vehicleInfo = {
               totalTyres: vehicle.totalTyres ?? vehicle.noOfTyres ?? vehicle.numberOfTyres ?? null,
               model: vehicle.model?.modelName || vehicle.modelNumber || (typeof vehicle.model === 'string' ? vehicle.model : '') || vehicle.vehicleModel || '',
-              registrationDate: vehicle.registrationDate || null
+              registrationDate: vehicle.registrationDate || null,
+              initialKm: (vehicle.initialKm !== undefined && vehicle.initialKm !== null) ? Number(vehicle.initialKm) : (vehicle.initialKilometer ?? null),
+              purchaseDate: vehicle.purchaseDate || null
             };
+            this.fetchVehicleApiDetails();
 
             this.store.driverInfo = {
               driverCode: '',
@@ -1499,8 +1517,11 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
           this.store.vehicleInfo = {
             totalTyres: vehicle.totalTyres ?? vehicle.noOfTyres ?? vehicle.numberOfTyres ?? null,
             model: vehicle.model?.modelName || vehicle.modelNumber || (typeof vehicle.model === 'string' ? vehicle.model : '') || vehicle.vehicleModel || '',
-            registrationDate: vehicle.registrationDate || null
+            registrationDate: vehicle.registrationDate || null,
+            initialKm: (vehicle.initialKm !== undefined && vehicle.initialKm !== null) ? Number(vehicle.initialKm) : (vehicle.initialKilometer ?? null),
+            purchaseDate: vehicle.purchaseDate || null
           };
+          this.fetchVehicleApiDetails();
 
           this.store.driverInfo = {
             driverCode: '',
@@ -1575,6 +1596,22 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     if (vehicleInDate) {
       this.fetchVehicleDailyKilometerWithDate(vehicleInDate);
     }
+  }
+
+  fetchVehicleApiDetails(): void {
+    if (!this.store.vehicleNumber) return;
+    this.facade.searchVehicleDetails(this.store.vehicleNumber).subscribe({
+      next: (details) => {
+        if (details) {
+          this.store.vehicleInfo = {
+            ...(this.store.vehicleInfo || {}),
+            initialKm: details.initialKm !== null ? details.initialKm : (this.store.vehicleInfo?.initialKm ?? null),
+            purchaseDate: details.purchaseDate || this.store.vehicleInfo?.purchaseDate || null
+          };
+          this.recalculateAllPmDueStatuses();
+        }
+      }
+    });
   }
 
   fetchVehicleDailyKilometerWithDate(dateVal: Date | string): void {
@@ -1873,9 +1910,12 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       this.store.vehicleInfo = {
         totalTyres: vehicle.totalTyres ?? vehicle.noOfTyres ?? vehicle.numberOfTyres ?? detail.totalTyres ?? null,
         model: vehicle.model?.modelName || vehicle.modelNumber || (typeof vehicle.model === 'string' ? vehicle.model : '') || vehicle.vehicleModel || detail.modelName || detail.vehicleModel || '',
-        registrationDate: vehicle.registrationDate || null
+        registrationDate: vehicle.registrationDate || null,
+        initialKm: (vehicle.initialKm !== undefined && vehicle.initialKm !== null) ? Number(vehicle.initialKm) : (vehicle.initialKilometer ?? null),
+        purchaseDate: vehicle.purchaseDate || null
       };
       this.store.vehicleNumber = vehicle.vehicleNumber || detail.vehicleNumber || '';
+      this.fetchVehicleApiDetails();
       this.store.vehicleTypeName = vehicle.vehicleType?.vehicleType || detail.vehicleType?.vehicleType || '';
       this.store.modelId = vehicle.modelId || vehicle.model?.id || detail.modelId || null;
       this.store.driverInfo = {
@@ -2426,9 +2466,18 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
               const lastJobDateVal = lastWork ? (lastWork.currentDate || lastWork.createdAt || null) : null;
               const lastJobSheetNumberVal = lastWork ? (lastWork.jobSheet?.jobSheetNumber || lastWork.jobSheetId || null) : null;
 
+              const fallbackKm = (lastJobKmRunVal !== null && lastJobKmRunVal !== undefined)
+                ? Number(lastJobKmRunVal)
+                : (this.store.vehicleInfo?.initialKm ?? 0);
+
+              const fallbackDate = lastJobDateVal
+                || this.store.vehicleInfo?.purchaseDate
+                || this.store.vehicleInfo?.registrationDate
+                || null;
+
               const res = this.store.calculateDueStatusWithValues({
-                lastJobKmRun: lastJobKmRunVal !== null ? lastJobKmRunVal : 0,
-                lastJobDate: lastJobDateVal || this.store.vehicleInfo?.registrationDate || null,
+                lastJobKmRun: fallbackKm,
+                lastJobDate: fallbackDate,
                 everyRunKm: item.everyRunKm,
                 periodDays: item.periodDays,
                 currentKm: this.store.currentKm
@@ -2440,7 +2489,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
               item.lastJobKmRun = lastJobKmRunVal;
               item.lastJobDate = lastJobDateVal;
               item.lastJobSheetNumber = lastJobSheetNumberVal;
-              item.dueKm = item.everyRunKm ? ((lastJobKmRunVal !== null ? lastJobKmRunVal : 0) + item.everyRunKm) : null;
+              item.dueKm = item.everyRunKm ? (fallbackKm + item.everyRunKm) : null;
               item.dueDate = res.dueDate || null;
               item.overdueKm = overdueKmVal;
               item.overdueDays = overdueDaysVal;
