@@ -107,7 +107,7 @@
                 <th>{{ t('label.articleName', 'Article Name') }}</th>
                 <th>{{ t('label.quantity', 'Quantity') }}</th>
                 <th>{{ t('label.packingRequired', 'Packing Required') }}</th>
-                <th style="width: 80px; text-align: center;">{{ t('label.actions', 'Actions') }}</th>
+                <th style="width: 80px; text-align: center;">{{ t('label.packingMaterials', 'Packing Materials') }}</th>
               </tr>
             </ng-template>
             <ng-template pTemplate="body" let-article>
@@ -152,9 +152,9 @@
                 <th style="width: 90px;">{{ t('label.requiredUom', 'Required UOM') }}</th>
                 <th style="width: 100px;">{{ t('label.requiredQty', 'Required Qty') }}</th>
                 <th style="width: 120px;">{{ t('label.actualQty', 'Actual Qty') }}</th>
-                <th pFrozenColumn [frozen]="true" alignFrozen="right" style="width: 48px; text-align: center;">{{ t('label.fetch', 'Fetch') }}</th>
+                <th pFrozenColumn [frozen]="true" alignFrozen="right" style="width: 48px; text-align: center;">{{ t('label.fetchStock', 'Fetch Stock') }}</th>
                 <th pFrozenColumn [frozen]="true" alignFrozen="right" style="width: 80px; text-align: center;">{{ t('label.stockedQty', 'Stock Qty') }}</th>
-                <th pFrozenColumn [frozen]="true" alignFrozen="right" style="width: 48px; text-align: center;">{{ t('label.source', 'Source') }}</th>
+                <th pFrozenColumn [frozen]="true" alignFrozen="right" style="width: 48px; text-align: center;">{{ t('label.article', 'Article') }}</th>
                 <th pFrozenColumn [frozen]="true" alignFrozen="right" style="width: 48px; text-align: center;">{{ t('label.actions', 'Actions') }}</th>
               </tr>
             </ng-template>
@@ -283,7 +283,6 @@
         <th>{{ t('label.item', 'Item') }}</th>
         <th>{{ t('label.requiredUom', 'Required UOM') }}</th>
         <th>{{ t('label.requiredQty', 'Required Qty') }}</th>
-        <th>{{ t('label.stockedQty', 'Stocked Qty') }}</th>
       </tr>
     </ng-template>
     <ng-template pTemplate="body" let-pm>
@@ -291,7 +290,6 @@
         <td>{{ pm?.item?.nameCode || '-' }}</td>
         <td>{{ pm?.requiredUom || '-' }}</td>
         <td>{{ pm?.requiredQty ?? '-' }}</td>
-        <td>{{ pm?.stockedQty ?? '-' }}</td>
       </tr>
     </ng-template>
     <ng-template pTemplate="emptymessage">
