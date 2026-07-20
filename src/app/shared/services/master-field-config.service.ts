@@ -10582,59 +10582,6 @@ export class MasterFieldConfigService {
                 transformType: 'firstLetterUpper'
               },
               {
-                name: 'currentDriverId',
-                label: 'label.currentDriver',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'select',
-                  editable: true
-                },
-                options: {
-                  type: 'dynamic',
-                  endpoint: DRIVER_MASTER_ENDPOINTS.GET_ALL,
-                  payload: {
-                    sortBy: 'nameCode',
-                    sortOrder: 'asc'
-                  },
-                  optionLabel: 'nameCode',
-                  optionValue: 'id'
-                },
-                placeholder: 'Select Current Driver'
-              },
-              {
-                name: 'trailerId',
-                label: 'label.trailer',
-                colClass: 'col-span-3',
-                linkKey: 'trailer',
-                config: {
-                  type: 'select',
-                  editable: true
-                },
-                options: {
-                  type: 'dynamic',
-                  endpoint: TRAILER_ENDPOINTS.GET_ALL,
-                  payload: {
-                    sortBy: 'trailerNumber',
-                    sortOrder: 'asc'
-                  },
-                  optionLabel: 'trailerNumber',
-                  optionValue: 'id'
-                },
-                placeholder: 'Select Trailer'
-              },
-              {
-                name: 'trailerNumber',
-                label: 'label.trailerNumber',
-                linkedTo: 'trailer',
-                linkedField: 'trailerNumber',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'text',
-                  editable: false
-                },
-                placeholder: 'Trailer Number'
-              },
-              {
                 name: 'capacityRcTon',
                 label: 'label.capacity',
                 colClass: 'col-span-3',
@@ -10786,39 +10733,6 @@ export class MasterFieldConfigService {
                 }
               },
               {
-                name: 'ledgerAccountNumber',
-                label: 'label.ledgerAccountNumber',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'text',
-                  editable: true,
-                  validations: { required: true },
-                  errorMessages: { required: 'Ledger account number is required' }
-                },
-                specialCase: '',
-                placeholder: 'e.g. 123456789'
-              },
-              {
-                name: 'accountLedgerId',
-                label: 'label.accountLedger',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'select',
-                  editable: true
-                },
-                options: {
-                  type: 'dynamic',
-                  endpoint: ACCOUNT_MASTER_ENDPOINTS.GET_ALL,
-                  payload: {
-                    sortBy: 'accountName',
-                    sortOrder: 'asc'
-                  },
-                  optionLabel: 'accountName',
-                  optionValue: 'id'
-                },
-                placeholder: 'Select Account Ledger'
-              },
-              {
                 name: 'initialKm',
                 label: 'label.initialKM',
                 colClass: 'col-span-3',
@@ -10828,11 +10742,13 @@ export class MasterFieldConfigService {
                   editable: true,
                   validations: {
                     min: 0,
-                    pattern: '^\\d*(\\.\\d+)?$'
+                    pattern: '^\\d*(\\.\\d+)?$',
+                    required: true
                   },
                   errorMessages: {
                     min: 'Initial kilometer must be at least 0',
-                    pattern: 'Initial kilometer must be a valid number'
+                    pattern: 'Initial kilometer must be a valid number',
+                    required: 'Initial kilometer is required'
                   }
                 },
                 placeholder: 'Initial KM',
@@ -10842,33 +10758,7 @@ export class MasterFieldConfigService {
                 name: 'initialKmDate',
                 label: 'label.initialKmDate',
                 colClass: 'col-span-3',
-                config: { type: 'date', editable: true },
-                placeholder: 'Select Date'
-              },
-              {
-                name: 'totalKilometer',
-                label: 'label.totalKilometer',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'number',
-                  step: 'any',
-                  editable: true,
-                  validations: {
-                    min: 0,
-                    pattern: '^\\d*(\\.\\d+)?$'
-                  },
-                  errorMessages: {
-                    min: 'Total kilometer must be at least 0',
-                    pattern: 'Total kilometer must be a valid number'
-                  }
-                },
-                placeholder: 'Total KM'
-              },
-              {
-                name: 'totalKilometerDate',
-                label: 'label.totalKilometerDate',
-                colClass: 'col-span-3',
-                config: { type: 'date', editable: true },
+                config: { type: 'date', editable: true, validations: { required: true }, errorMessages: { required: 'Initial kilometer date is required' } },
                 placeholder: 'Select Date'
               },
               {
