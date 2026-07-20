@@ -488,9 +488,9 @@ export class NonTransportJobExecutionComponent {
                 }
               }
             },
-            customer: { select: { nameCode: true } },
-            bookingBranch:{select: {nameCode: true}},
-            servingBranch:{select: {nameCode: true}},
+            customer: { select: { nameCode: true, id: true} },
+            bookingBranch:{select: {nameCode: true, id: true}},
+            servingBranch:{select: {nameCode: true, id: true}},
           } 
         }
       }

@@ -88,18 +88,16 @@
         <tr>
           <th>{{ t('label.item', 'Item') }}</th>
           <th>{{ t('label.requiredUom', 'Required UOM') }}</th>
-          <th>{{ t('label.requiredQty', 'Required Qty') }}</th>
-          <th>{{ t('label.stockedUom', 'Stocked UOM') }}</th>
           <th>{{ t('label.stockedQty', 'Stocked Qty') }}</th>
+          <th>{{ t('label.requiredQty', 'Required Qty') }}</th>
         </tr>
       </ng-template>
       <ng-template pTemplate="body" let-row>
         <tr>
           <td>{{ row.itemNameCode }}</td>
           <td>{{ row.requiredUom }}</td>
-          <td>{{ row.requiredQty }}</td>
-          <td>{{ row.stockedUom }}</td>
           <td>{{ row.stockedQty }}</td>
+          <td>{{ row.requiredQty }}</td>
         </tr>
       </ng-template>
       <ng-template pTemplate="emptymessage">
