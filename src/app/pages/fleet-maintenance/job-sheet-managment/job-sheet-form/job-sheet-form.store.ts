@@ -51,6 +51,7 @@ export class JobSheetFormStore {
   vehicleTypeName = '';
   modelId: string | null = null;
   vehicleInfo: any = null;
+  vehicleInfoFetched = false;
   driverInfo: any = null;
   tripSheetNumber = '';
   tripSheetStatus = '';

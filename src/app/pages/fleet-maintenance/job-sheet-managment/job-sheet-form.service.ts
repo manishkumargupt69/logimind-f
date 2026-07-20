@@ -138,6 +138,7 @@ export class JobSheetFormService {
             codeValue: true
           }
         },
+        store: { select: { id: true, storeName: true } },
         type: { select: { codeValue: true } },
         driverComplaints: {
           include: {

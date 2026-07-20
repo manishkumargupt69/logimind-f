@@ -205,7 +205,11 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
     this.syncDriverComplaintsToWorkList();
     this._refreshPmTableData();
 
-    if (this.store.vehicleNumber && (this.store.vehicleInfo?.initialKm === undefined || this.store.vehicleInfo?.purchaseDate === undefined)) {
+    // Fetch vehicle initialKm & purchaseDate exactly once when step 4 is activated.
+    // vehicleInfoFetched is reset to false whenever the user selects a different vehicle,
+    // so this will fire once per vehicle selection.
+    if (this.store.vehicleNumber && !this.store.vehicleInfoFetched) {
+      this.store.vehicleInfoFetched = true;
       this.facade.searchVehicleDetails(this.store.vehicleNumber).subscribe((details) => {
         if (details) {
           this.store.vehicleInfo = {

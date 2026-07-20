@@ -1389,6 +1389,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
     this.selectedVehicleOption = sheet;
     this.store.vehicleNumber = newVehicleNumber;
+    this.store.vehicleInfoFetched = false; // reset so fetch fires once for the new vehicle
     this.store.vehicleTypeName = sheet.vehicle?.vehicleType?.vehicleType || sheet.vehicleType?.vehicleType || sheet.vehicleType || '';
     this.store.modelId = sheet.vehicle?.modelId || sheet.vehicle?.model?.id || sheet.modelId || null;
 
@@ -1409,7 +1410,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         initialKm: (vehicle.initialKm !== undefined && vehicle.initialKm !== null) ? Number(vehicle.initialKm) : (vehicle.initialKilometer ?? null),
         purchaseDate: vehicle.purchaseDate || null
       };
-      this.fetchVehicleApiDetails();
+
 
       const driver = sheet.driver || {};
       this.store.driverInfo = {
@@ -1438,7 +1439,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
               initialKm: (vehicle.initialKm !== undefined && vehicle.initialKm !== null) ? Number(vehicle.initialKm) : (vehicle.initialKilometer ?? null),
               purchaseDate: vehicle.purchaseDate || null
             };
-            this.fetchVehicleApiDetails();
+
 
             const driver = tripSheet.driver || {};
             this.store.driverInfo = {
@@ -1476,7 +1477,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
               initialKm: (vehicle.initialKm !== undefined && vehicle.initialKm !== null) ? Number(vehicle.initialKm) : (vehicle.initialKilometer ?? null),
               purchaseDate: vehicle.purchaseDate || null
             };
-            this.fetchVehicleApiDetails();
+
 
             this.store.driverInfo = {
               driverCode: '',
@@ -1518,7 +1519,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
             initialKm: (vehicle.initialKm !== undefined && vehicle.initialKm !== null) ? Number(vehicle.initialKm) : (vehicle.initialKilometer ?? null),
             purchaseDate: vehicle.purchaseDate || null
           };
-          this.fetchVehicleApiDetails();
+
 
           this.store.driverInfo = {
             driverCode: '',
@@ -1594,21 +1595,6 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     }
   }
 
-  fetchVehicleApiDetails(): void {
-    if (!this.store.vehicleNumber) return;
-    this.facade.searchVehicleDetails(this.store.vehicleNumber).subscribe({
-      next: (details) => {
-        if (details) {
-          this.store.vehicleInfo = {
-            ...(this.store.vehicleInfo || {}),
-            initialKm: details.initialKm !== null ? details.initialKm : (this.store.vehicleInfo?.initialKm ?? null),
-            purchaseDate: details.purchaseDate || this.store.vehicleInfo?.purchaseDate || null
-          };
-          this.recalculateAllPmDueStatuses();
-        }
-      }
-    });
-  }
 
   fetchVehicleDailyKilometerWithDate(dateVal: Date | string): void {
     if (this.isReadOnly) return;
@@ -1772,15 +1758,24 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
     if (detail.type) {
       this.selectedTypeOption = {
-        label: detail?.type?.codeValue || detail.type.nameCode || 'Selected Type',
+        label: detail?.type?.codeValue || 'Selected Type',
         value: detail.typeId
       };
+      console.log("selected TypeOption changed if", {
+        label: detail?.type?.codeValue || 'Selected Type',
+        value: detail.typeId
+      })
+
       this.jobSheetTypeOptions = [this.selectedTypeOption];
     } else if (detail.typeId) {
       this.selectedTypeOption = {
         label: detail?.type?.codeValue || 'Selected Type',
         value: detail.typeId
       };
+      console.log("selected TypeOption changed else if", {
+        label: detail?.type?.codeValue || 'Selected Type',
+        value: detail.typeId
+      })
       this.jobSheetTypeOptions = [this.selectedTypeOption];
     }
 
@@ -1911,7 +1906,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         purchaseDate: vehicle.purchaseDate || null
       };
       this.store.vehicleNumber = vehicle.vehicleNumber || detail.vehicleNumber || '';
-      this.fetchVehicleApiDetails();
+      this.store.vehicleInfoFetched = false; // reset so step4 fetches initialKm/purchaseDate once
       this.store.vehicleTypeName = vehicle.vehicleType?.vehicleType || detail.vehicleType?.vehicleType || '';
       this.store.modelId = vehicle.modelId || vehicle.model?.id || detail.modelId || null;
       this.store.driverInfo = {
@@ -2035,12 +2030,12 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       this.store.isReadOnly.set(this.viewOnly);
       this.store.isEditMode.set(this.store.initialValue() && Object.keys(this.store.initialValue()).length > 0);
 
-      if (this.isEditMode) {
+      const id = this.store.initialValue()?.id || routeId || queryId;
+      if (id) {
+        this.loadDetail(id);
+      } else if (this.isEditMode) {
         this.patchJobSheetForm(this.store.initialValue());
       }
-
-      const id = this.store.initialValue()?.id || routeId || queryId;
-      if (id) this.loadDetail(id);
     } else {
       this.returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/fleet-maintenance/job-sheet';
       const urlSegments = this.router.url.split('/');
@@ -2226,6 +2221,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
   onJobSheetTypeSelect(option: any): void {
     this.selectedTypeOption = option;
+    console.log("selected TypeOption changed ", option)
     if (option) {
       const exists = this.jobSheetTypeOptions.some(o => o.value === option.value);
       if (!exists) {
