@@ -1158,6 +1158,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       remarks: orm.remarks || null,
       fleetSupervisorRemarks: orm.fleetSupervisorRemarks || null,
       maintenanceSupervisorRemarks: orm.maintenanceSupervisorRemarks || null,
+      maintenanceSupervisorName: orm.maintenanceSupervisorName || orm.maintenanceSupervisor?.nameCode || orm.maintenanceSupervisor?.name || null,
       verificationDate: formatToISODate(orm.verificationDate),
       verifiedBy: orm.verifiedBy || null,
       verificationRemarks: orm.verificationRemarks || null,
@@ -1170,7 +1171,16 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       const natureVal = orm.ormNature?.codeValue || orm.ormNature || null;
       const statusVal = orm.status?.codeValue || orm.ormStatus?.codeValue || orm.ormStatus || orm.status || null;
       const reqAmt = orm.approxAmount !== undefined ? orm.approxAmount : orm.requestedAmount;
-      return { ...orm, ormType: typeVal, ormNature: natureVal, ormStatus: statusVal, requestedAmount: reqAmt, approxAmount: reqAmt };
+      const maintSupName = orm.maintenanceSupervisorName || orm.maintenanceSupervisor?.nameCode || orm.maintenanceSupervisor?.name || null;
+      return {
+        ...orm,
+        ormType: typeVal,
+        ormNature: natureVal,
+        ormStatus: statusVal,
+        requestedAmount: reqAmt,
+        approxAmount: reqAmt,
+        maintenanceSupervisorName: maintSupName
+      };
     });
   }
 

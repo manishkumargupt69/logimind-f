@@ -422,7 +422,7 @@ export class JobSheetFacadeService {
 
     if (prevCompletionDate) {
       filters.ormDate = {
-        gte: prevCompletionDate,
+        gte: formatToISODate(prevCompletionDate),
         lte: presentDay
       };
     } else {
@@ -479,6 +479,12 @@ export class JobSheetFacadeService {
                 codeValue: true
               }
             }
+          }
+        },
+        maintenanceSupervisor: {
+          select: {
+            nameCode: true,
+            name: true
           }
         }
       }
