@@ -224,7 +224,8 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
   }
 
   private _refreshPmTableData(): void {
-    this.pmTableData.set([...this.formArray.controls]);
+    const activeControls = (this.formArray?.controls || []).filter(ctrl => !ctrl.get('isRemoved')?.value);
+    this.pmTableData.set(activeControls);
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -292,7 +293,7 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
       if (!workItemId) return;
 
       const exists = this.formArray.controls.some(
-        pmCtrl => pmCtrl.get('workItemId')?.value === workItemId
+        pmCtrl => !pmCtrl.get('isRemoved')?.value && pmCtrl.get('workItemId')?.value === workItemId
       );
 
       if (!exists) {
@@ -322,6 +323,8 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
           lineNo: [this.formArray.length + 1],
           selected: [false],
           additional: [true],
+          isPreventive: [false],
+          isRemoved: [false],
           scheduleDetailId: [sched?.id || null],
           workGroupId: [workGroupId, Validators.required],
           workItemId: [workItemId, Validators.required],
@@ -494,6 +497,8 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
       lineNo: [this.formArray.length + 1],
       selected: [true],
       additional: [true],
+      isPreventive: [false],
+      isRemoved: [false],
       scheduleDetailId: [null as string | null],
       workGroupId: [null as string | null, Validators.required],
       workItemId: [null as string | null, Validators.required],
@@ -546,7 +551,7 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
     const workItemId = option?.value;
     if (workItemId) {
       const isDuplicate = this.formArray.controls.some((ctrl) => {
-        return ctrl !== row && ctrl.get('workItemId')?.value === workItemId;
+        return ctrl !== row && !ctrl.get('isRemoved')?.value && ctrl.get('workItemId')?.value === workItemId;
       });
       if (isDuplicate) {
         this.utilityService.showWarn(this.t('errorMessages.duplicateWorkItem', 'This work item is already in the list.'));

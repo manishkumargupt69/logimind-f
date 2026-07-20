@@ -133,6 +133,8 @@ export interface PreventiveMaintenanceItem {
   uniqueId?: string;
   audioUrl?: string | null;
   audioBlob?: Blob | null;
+  isPreventive?: boolean;
+  isRemoved?: boolean;
   // Display-only (not sent to API)
   workGroupName?: string;
   workItemName?: string;

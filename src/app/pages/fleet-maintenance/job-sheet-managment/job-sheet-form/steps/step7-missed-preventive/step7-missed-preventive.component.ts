@@ -59,9 +59,9 @@ export class Step7MissedPreventiveComponent implements OnInit, AfterViewInit {
     const vehicleInfo = this.store.vehicleInfo;
     const modelName = vehicleInfo?.model || '';
     if (!modelName) {
-       this.missedItems = [];
-       this.cdr.markForCheck();
-       return;
+      this.missedItems = [];
+      this.cdr.markForCheck();
+      return;
     }
 
     this.loading = true;
@@ -79,80 +79,89 @@ export class Step7MissedPreventiveComponent implements OnInit, AfterViewInit {
 
         const selectedWorkItemIds = new Set<string>();
         this.store.preventiveMaintenances.controls.forEach(ctrl => {
-           const wId = ctrl.get('workItemId')?.value;
-           if (wId) {
-             selectedWorkItemIds.add(wId);
-           }
+          const wId = ctrl.get('workItemId')?.value;
+          if (wId) {
+            selectedWorkItemIds.add(wId);
+          }
         });
 
         const missingDetails = allItems.filter(d => {
-           const wId = d.workItem?.id;
-           return wId && !selectedWorkItemIds.has(wId);
+          const wId = d.workItem?.id;
+          return wId && !selectedWorkItemIds.has(wId);
         });
 
         if (missingDetails.length === 0) {
-           this.missedItems = [];
-           this.loading = false;
-           this.cdr.markForCheck();
-           return;
+          this.missedItems = [];
+          this.loading = false;
+          this.cdr.markForCheck();
+          return;
         }
 
         const missingWorkItemIds = missingDetails.map(d => d.workItem?.id).filter(id => !!id);
         const vehicleNumber = this.store.vehicleNumber;
 
         if (missingWorkItemIds.length > 0 && vehicleNumber) {
-           this.facade.getPreviousWorkDone(missingWorkItemIds, vehicleNumber, missingWorkItemIds.length).subscribe({
-             next: (resData) => {
-               const latestWorkMap = new Map<string, any>();
-               (resData || []).forEach((work: any) => {
-                  const wId = work.workItem?.id || work.workItemId;
-                  if (wId && !latestWorkMap.has(wId)) {
-                     latestWorkMap.set(wId, work);
-                  }
-               });
+          this.facade.getPreviousWorkDone(missingWorkItemIds, vehicleNumber, missingWorkItemIds.length).subscribe({
+            next: (resData) => {
+              const latestWorkMap = new Map<string, any>();
+              (resData || []).forEach((work: any) => {
+                const wId = work.workItem?.id || work.workItemId;
+                if (wId && !latestWorkMap.has(wId)) {
+                  latestWorkMap.set(wId, work);
+                }
+              });
 
-               this.missedItems = missingDetails.map(detail => {
-                  const wId = detail.workItem?.id;
-                  const lastWork = latestWorkMap.get(wId);
-                  const lastJobKmRunVal = lastWork ? (lastWork.kmReading ?? null) : null;
-                  const lastJobDateVal = lastWork ? (lastWork.currentDate || lastWork.createdAt || null) : null;
+              this.missedItems = missingDetails.map(detail => {
+                const wId = detail.workItem?.id;
+                const lastWork = latestWorkMap.get(wId);
+                const lastJobKmRunVal = lastWork ? (lastWork.kmReading ?? null) : null;
+                const lastJobDateVal = lastWork ? (lastWork.currentDate || lastWork.createdAt || null) : null;
 
-                  const res = this.store.calculateDueStatusWithValues({
-                    lastJobKmRun: lastJobKmRunVal !== null ? lastJobKmRunVal : 0,
-                    lastJobDate: lastJobDateVal || this.store.vehicleInfo?.registrationDate || null,
-                    everyRunKm: detail.everyRunKm,
-                    periodDays: detail.periodDays,
-                    currentKm: this.store.currentKm
-                  });
+                console.log({
+                  lastJobKmRun: lastJobKmRunVal !== null ? lastJobKmRunVal : 0,
+                  lastJobDate: lastJobDateVal || this.store.vehicleInfo?.registrationDate || null,
+                  everyRunKm: detail.everyRunKm,
+                  periodDays: detail.periodDays,
+                  currentKm: this.store.currentKm
+                })
+                const res = this.store.calculateDueStatusWithValues({
+                  lastJobKmRun: lastJobKmRunVal !== null ? lastJobKmRunVal : 0,
+                  lastJobDate: lastJobDateVal || this.store.vehicleInfo?.registrationDate || null,
+                  everyRunKm: detail.everyRunKm,
+                  periodDays: detail.periodDays,
+                  currentKm: this.store.currentKm
+                });
 
-                  return {
-                     scheduleDetailId: detail.id || null,
-                     workGroupId: detail.workGroup?.id || null,
-                     workItemId: wId,
-                     everyRunKm: detail.everyRunKm,
-                     periodDays: detail.periodDays,
-                     workGroupName: detail.workGroup?.itemWorkSubGroup?.codeValue || '',
-                     workItemName: detail.workItem?.nameCode || detail.workItem?.itemName || '',
-                     mandatory: detail.mandatory || false,
-                     overdueKm: res.overDueKm !== undefined ? res.overDueKm : null,
-                     overdueDays: res.overDueDays !== undefined ? res.overDueDays : null,
-                     dueDate: res.dueDate || null,
-                     lastJobKmRun: lastJobKmRunVal !== null ? lastJobKmRunVal : null,
-                     lastJobDate: lastJobDateVal || null,
-                     selected: true,
-                     additional: false
-                  };
-               });
+                return {
+                  scheduleDetailId: detail.id || null,
+                  workGroupId: detail.workGroup?.id || null,
+                  workItemId: wId,
+                  everyRunKm: detail.everyRunKm,
+                  periodDays: detail.periodDays,
+                  workGroupName: detail.workGroup?.itemWorkSubGroup?.codeValue || '',
+                  workItemName: detail.workItem?.nameCode || detail.workItem?.itemName || '',
+                  mandatory: detail.mandatory || false,
+                  overdueKm: res.overDueKm !== undefined ? res.overDueKm : null,
+                  overdueDays: res.overDueDays !== undefined ? res.overDueDays : null,
+                  dueDate: res.dueDate || null,
+                  lastJobKmRun: lastJobKmRunVal !== null ? lastJobKmRunVal : null,
+                  lastJobDate: lastJobDateVal || null,
+                  selected: true,
+                  additional: false,
+                  isPreventive: true,
+                  isRemoved: false
+                };
+              });
 
-               this.loading = false;
-               this.cdr.markForCheck();
-             },
-             error: () => {
-               this.setFallbackMissingItems(missingDetails);
-             }
-           });
+              this.loading = false;
+              this.cdr.markForCheck();
+            },
+            error: () => {
+              this.setFallbackMissingItems(missingDetails);
+            }
+          });
         } else {
-           this.setFallbackMissingItems(missingDetails);
+          this.setFallbackMissingItems(missingDetails);
         }
 
       },
@@ -165,25 +174,27 @@ export class Step7MissedPreventiveComponent implements OnInit, AfterViewInit {
   }
 
   private setFallbackMissingItems(missingDetails: any[]) {
-      this.missedItems = missingDetails.map(detail => ({
-          scheduleDetailId: detail.id || null,
-          workGroupId: detail.workGroup?.id || null,
-          workItemId: detail.workItem?.id,
-          everyRunKm: detail.everyRunKm,
-          periodDays: detail.periodDays,
-          workGroupName: detail.workGroup?.itemWorkSubGroup?.codeValue || '',
-          workItemName: detail.workItem?.nameCode || detail.workItem?.itemName || '',
-          mandatory: detail.mandatory || false,
-          overdueKm: null,
-          overdueDays: null,
-          dueDate: null,
-          lastJobKmRun: null,
-          lastJobDate: null,
-          selected: true,
-          additional: false
-      }));
-      this.loading = false;
-      this.cdr.markForCheck();
+    this.missedItems = missingDetails.map(detail => ({
+      scheduleDetailId: detail.id || null,
+      workGroupId: detail.workGroup?.id || null,
+      workItemId: detail.workItem?.id,
+      everyRunKm: detail.everyRunKm,
+      periodDays: detail.periodDays,
+      workGroupName: detail.workGroup?.itemWorkSubGroup?.codeValue || '',
+      workItemName: detail.workItem?.nameCode || detail.workItem?.itemName || '',
+      mandatory: detail.mandatory || false,
+      overdueKm: null,
+      overdueDays: null,
+      dueDate: null,
+      lastJobKmRun: null,
+      lastJobDate: null,
+      selected: true,
+      additional: false,
+      isPreventive: true,
+      isRemoved: false
+    }));
+    this.loading = false;
+    this.cdr.markForCheck();
   }
 
   moveToWorkList(item: any) {

@@ -395,6 +395,8 @@ export class JobSheetFacadeService {
       lineNo: idx + 1,
       selected: item.selected,
       additional: item.additional,
+      isPreventive: item.isPreventive ?? false,
+      isRemoved: item.isRemoved ?? false,
       scheduleDetailId: item.scheduleDetailId,
       workGroupId: item.workGroupId,
       workItemId: item.workItemId,
