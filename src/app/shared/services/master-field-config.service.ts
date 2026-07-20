@@ -2877,6 +2877,16 @@ export class MasterFieldConfigService {
                   editable: true
                 }
               },
+              {
+                name: 'bulkUpload',
+                label: 'label.bulkUpload',
+                colClass: 'col-span-1',
+                config: {
+                  type: 'checkbox',
+                  editable: true,
+                  defaultValue: false
+                }
+              },
             ]
           },
 
@@ -4489,7 +4499,7 @@ export class MasterFieldConfigService {
                     sortBy: 'hsnSacCode',
                     sortOrder: 'asc',
                     limit: 25,
-                    page : 1,
+                    page: 1,
                     "select": {
                       "id": true,
                       "hsnSacCode": true,

@@ -49,7 +49,8 @@ export class BulkFileUploadComponent {
   get modulePayload(): any {
     return {
       filters: {
-        componentType: { equals: 'Module' }
+        componentType: { equals: 'Module' },
+        bulkUpload: true
       },
       sortBy: 'componentName',
       sortOrder: 'asc'
@@ -60,7 +61,8 @@ export class BulkFileUploadComponent {
     return {
       filters: {
         componentType: { equals: 'Sub-Module' },
-        moduleName: { equals: this.selectedModuleName }
+        moduleName: { equals: this.selectedModuleName },
+        bulkUpload: true
       },
       sortBy: 'componentName',
       sortOrder: 'asc'
@@ -71,7 +73,8 @@ export class BulkFileUploadComponent {
     return {
       filters: {
         componentType: { equals: 'Component' },
-        moduleName: { equals: this.selectedSubModuleName }
+        moduleName: { equals: this.selectedSubModuleName },
+        bulkUpload: true
       },
       sortBy: 'componentName',
       sortOrder: 'asc'
@@ -82,7 +85,8 @@ export class BulkFileUploadComponent {
     return {
       filters: {
         componentType: { equals: 'Sub-Component' },
-        componentName: { equals: this.selectedComponentName }
+        componentName: { equals: this.selectedComponentName },
+        bulkUpload: true
       },
       sortBy: 'componentName',
       sortOrder: 'asc'
@@ -240,17 +244,17 @@ export class BulkFileUploadComponent {
         this.uploadedFiles = [];
         const tempId = res?.error;
         if (!tempId) {
-        this.router.navigate(['/upload/bulk-upload']);
+          this.router.navigate(['/upload/bulk-upload']);
         }
       },
       error: (err: any) => {
         this.isUploading = false;
-        this.utilityService.showExcelErrors(err?.error?.errors,'Upload Errors', err?.error?.message || 'Upload failed');
+        this.utilityService.showExcelErrors(err?.error?.errors, 'Upload Errors', err?.error?.message || 'Upload failed');
       }
     });
   }
 
-  onCancel(){
+  onCancel() {
     this.router.navigate(['/upload/bulk-upload']);
   }
 
