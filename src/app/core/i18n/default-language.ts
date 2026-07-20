@@ -325,6 +325,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
     },
     "group": {
         "tyres": "Tyres",
+        "configurationParameters": "Configuration Parameters",
         "manufacturerAndDealerInfo": "Manufacturer And Dealer Info",
         "horseHistory": "Horse History",
         "statusInformation": "Status Information",
@@ -1204,6 +1205,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "installationEffortHrs": "Installation Effort (hrs)",
         "packingMaterials": "Packing Materials",
         "item": "Item Name",
+        "bulkUpload": "Bulk Upload",
         "requiredUom": "Required UOM",
         "stockedUom": "Stocked UOM",
         "stockedQty": "Stocked Quantity",
