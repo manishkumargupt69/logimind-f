@@ -118,6 +118,7 @@ export interface EditablePackingMaterialRow {
   uom: string;
   requiredQty: number;
   allocatedQty: number;
+  stockedQty: number;
   selectedItemOption?: { label: string; value: string; fullData?: any } | null;
 }
 

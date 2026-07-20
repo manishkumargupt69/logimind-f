@@ -10,8 +10,9 @@ import { TooltipModule } from 'primeng/tooltip';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { UtilityService } from '@/layout/service/utility.service';
 import { BookingService } from '@/pages/booking-request/services/booking.service';
+import { InventoryService } from '@/pages/masterData/inventory/inventory.service';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
-import { ITEM_ENDPOINTS, LOCATION_ENDPOINTS } from '@/apiEndPoint';
+import { ITEM_ENDPOINTS, LOCATION_ENDPOINTS, STORE_ENDPOINTS } from '@/apiEndPoint';
 import {
   BookingArticle,
   BookingJobRow,
@@ -37,6 +38,7 @@ import {
 })
 export class IssuePackingMaterialExecutionComponent implements OnChanges {
   private bookingService = inject(BookingService);
+  private inventoryService = inject(InventoryService);
   private utilityService = inject(UtilityService);
   readonly translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
@@ -49,6 +51,7 @@ export class IssuePackingMaterialExecutionComponent implements OnChanges {
   activeTab = '0';
   isGeneratingIssueSlip = false;
   isSavingIssueSlip = false;
+  isLoadingStock = false;
   existingIssueSlipId: string | null = null;
 
   // Issue location (editable)
@@ -68,6 +71,20 @@ export class IssuePackingMaterialExecutionComponent implements OnChanges {
       label: loc.nameCode || '',
       value: loc.id,
       fullData: loc
+    }));
+  };
+
+  // Store (filtered by issueLocationId)
+  storeId: string | null = null;
+  storeOptionData: any = null;
+  readonly storeEndpoint = STORE_ENDPOINTS.GET_ALL;
+  storePayload: any = { page: 1, limit: 100, sortBy: 'storeName', sortOrder: 'asc', select: { id: true, storeName: true } };
+  readonly storeResponseTransform = (res: any): any[] => {
+    const data = res?.data?.data || [];
+    return data.map((s: any) => ({
+      label: s.storeName || '',
+      value: s.id,
+      fullData: s
     }));
   };
 
@@ -124,6 +141,9 @@ export class IssuePackingMaterialExecutionComponent implements OnChanges {
     this.issueLocationOptionData = servingBranch?.id
       ? { label: servingBranch.nameCode || '', value: servingBranch.id }
       : null;
+    this.storeId = null;
+    this.storeOptionData = null;
+    this.updateStorePayload();
 
     this.editablePackingMaterials = this.buildEditableRows();
     this.existingIssueSlipId = null;
@@ -160,6 +180,7 @@ export class IssuePackingMaterialExecutionComponent implements OnChanges {
             uom,
             requiredQty,
             allocatedQty: requiredQty,
+            stockedQty: 0,
             selectedItemOption: itemId ? { label: itemNameCode, value: itemId } : null
           });
         }
@@ -196,13 +217,86 @@ export class IssuePackingMaterialExecutionComponent implements OnChanges {
   onIssueLocationSelect(event: any): void {
     this.issueLocationId = event?.value ?? null;
     this.issueLocationOptionData = event;
+    // Reset store when location changes
+    this.storeId = null;
+    this.storeOptionData = null;
+    this.updateStorePayload();
+    // Clear stocked qty since store is now unset
+    this.clearAllStockedQty();
   }
 
   onIssueLocationValueChange(value: string | null): void {
     this.issueLocationId = value;
     if (!value) {
       this.issueLocationOptionData = null;
+      this.storeId = null;
+      this.storeOptionData = null;
+      this.updateStorePayload();
+      this.clearAllStockedQty();
     }
+  }
+
+  private updateStorePayload(): void {
+    this.storePayload = {
+      page: 1,
+      limit: 100,
+      sortBy: 'storeName',
+      sortOrder: 'asc',
+      select: { id: true, storeName: true },
+      ...(this.issueLocationId ? { filters: { locationId: this.issueLocationId } } : {})
+    };
+  }
+
+  onStoreSelect(event: any): void {
+    this.storeId = event?.value ?? null;
+    this.storeOptionData = event;
+    this.fetchAllStockQty();
+  }
+
+  onStoreValueChange(value: string | null): void {
+    this.storeId = value;
+    if (!value) {
+      this.storeOptionData = null;
+      this.clearAllStockedQty();
+    }
+  }
+
+  private clearAllStockedQty(): void {
+    this.editablePackingMaterials = this.editablePackingMaterials.map((r) => ({
+      ...r,
+      stockedQty: 0
+    }));
+  }
+
+  fetchAllStockQty(): void {
+    if (!this.issueLocationId || !this.storeId) return;
+    this.editablePackingMaterials.forEach((_, i) => {
+      this.fetchStockQtyForRow(i);
+    });
+  }
+
+  fetchStockQtyForRow(index: number): void {
+    const row = this.editablePackingMaterials[index];
+    if (!row?.itemId || !this.issueLocationId || !this.storeId) return;
+
+    const payload = {
+      filters: {
+        stockStatus: { codeType: 'StockStatus', codeValue: 'Fresh' },
+        locationId: this.issueLocationId,
+        storeId: this.storeId,
+        itemId: row.itemId,
+        inventoryStatus: { codeType: 'InventoryStatus', codeValue: 'Available' }
+      }
+    };
+
+    this.inventoryService.getOnHandInventoryList(payload).subscribe({
+      next: (res: any) => {
+        const stockedQty = res?.data?.data?.[0]?.stockQty ?? 0;
+        this.editablePackingMaterials = this.editablePackingMaterials.map((r, i) =>
+          i === index ? { ...r, stockedQty } : r
+        );
+      }
+    });
   }
 
   addPackingMaterialRow(): void {
@@ -216,6 +310,7 @@ export class IssuePackingMaterialExecutionComponent implements OnChanges {
         uom: '',
         requiredQty: 0,
         allocatedQty: 0,
+        stockedQty: 0,
         selectedItemOption: null
       }
     ];
@@ -233,6 +328,7 @@ export class IssuePackingMaterialExecutionComponent implements OnChanges {
     row.itemName = item?.itemName ?? item?.nameCode ?? '';
     row.itemNameCode = item?.nameCode ?? '';
     row.selectedItemOption = event;
+    row.stockedQty = 0;
     if (item?.uom) {
       row.uom =
         typeof item.uom === 'object'
@@ -242,6 +338,8 @@ export class IssuePackingMaterialExecutionComponent implements OnChanges {
     this.editablePackingMaterials = this.editablePackingMaterials.map((r, i) =>
       i === index ? row : r
     );
+    // Fetch stock qty for this row after item is set
+    this.fetchStockQtyForRow(index);
   }
 
   onItemValueChange(index: number, value: string | null): void {
@@ -252,6 +350,7 @@ export class IssuePackingMaterialExecutionComponent implements OnChanges {
       row.itemName = '';
       row.itemNameCode = '';
       row.uom = '';
+      row.stockedQty = 0;
       row.selectedItemOption = null;
       this.editablePackingMaterials = this.editablePackingMaterials.map((r, i) =>
         i === index ? row : r

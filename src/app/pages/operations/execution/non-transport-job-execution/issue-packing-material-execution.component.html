@@ -64,6 +64,23 @@
           (valueChange)="onIssueLocationValueChange($event)">
         </app-lazy-dropdown>
       </div>
+      <!-- Store (filtered by selected location) -->
+      <div class="exec-summary-field exec-summary-field--wide">
+        <span>{{ t('label.store', 'Store') }}</span>
+        <app-lazy-dropdown
+          [endpoint]="storeEndpoint"
+          [payload]="storePayload"
+          [responseTransform]="storeResponseTransform"
+          [value]="storeId"
+          [selectedOptionData]="storeOptionData"
+          [placeholder]="t('placeholder.selectStore', 'Select Store')"
+          [appendToBody]="true"
+          [showClear]="true"
+          [disabled]="!issueLocationId"
+          (optionSelect)="onStoreSelect($event)"
+          (valueChange)="onStoreValueChange($event)">
+        </app-lazy-dropdown>
+      </div>
     </div>
 
     <!-- Tabs: Articles | Packing Materials -->
@@ -132,6 +149,7 @@
                 <th style="min-width: 200px;">{{ t('label.item', 'Item') }}</th>
                 <th style="min-width: 100px;">{{ t('label.requiredUom', 'Required UOM') }}</th>
                 <th style="min-width: 110px;">{{ t('label.requiredQty', 'Required Qty') }}</th>
+                <th style="min-width: 110px;">{{ t('label.stockedQty', 'Stock Qty') }}</th>
                 <th style="min-width: 130px;">{{ t('label.actualQty', 'Actual Qty') }}</th>
                 <th style="width: 80px; text-align: center;">{{ t('label.source', 'Source') }}</th>
                 <th style="width: 60px; text-align: center;">{{ t('label.actions', 'Actions') }}</th>
@@ -161,6 +179,10 @@
                 <!-- Required Qty (read-only) -->
                 <td>
                   <span>{{ editablePackingMaterials[i].requiredQty }}</span>
+                </td>
+                <!-- Stock Qty (read-only, from inventory API) -->
+                <td>
+                  <span>{{ editablePackingMaterials[i].stockedQty }}</span>
                 </td>
                 <!-- Actual Qty (editable, prefilled from required qty) -->
                 <td>
@@ -194,7 +216,7 @@
             </ng-template>
             <ng-template pTemplate="emptymessage">
               <tr>
-                <td colspan="6" class="empty-nested-table">{{ t('common.noDataFound', 'No data found') }}</td>
+                <td colspan="7" class="empty-nested-table">{{ t('common.noDataFound', 'No data found') }}</td>
               </tr>
             </ng-template>
           </p-table>
