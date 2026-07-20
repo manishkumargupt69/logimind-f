@@ -325,6 +325,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
     },
     "group": {
         "tyres": "Tyres",
+        "configurationParameters": "Configuration Parameters",
         "manufacturerAndDealerInfo": "Manufacturer And Dealer Info",
         "horseHistory": "Horse History",
         "statusInformation": "Status Information",
