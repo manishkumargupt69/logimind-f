@@ -29,9 +29,10 @@
   min-width: 0;
   font-size: 0.875rem;
   color: #111827;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-x: auto;
   white-space: nowrap;
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
   &.placeholder { color: #9ca3af; }
 }
 
@@ -110,9 +111,9 @@
   font-size: 0.875rem;
   cursor: pointer;
   color: #111827;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
+  word-break: break-word;
+  line-height: 1.4;
 
   &:hover { background: #f3f4f6; }
   &.selected { background: #ede9fe; color: #6366f1; font-weight: 500; }

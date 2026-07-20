@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environment/environment';
-import { BOOKING_ENDPOINTS } from '../../../apiEndPoint';
+import { BOOKING_ENDPOINTS, PACKING_MATERIAL_ISSUE_ENDPOINTS } from '../../../apiEndPoint';
 import { ApiClientService } from '../../../core/api/api-client.service';
 
 export interface BookingRequest {
@@ -172,6 +172,14 @@ completeBookingTaskAction(actionId: string, payload:any): Observable<BookingResp
 
   submitIssueSlip(bookingJobId: string, payload: any): Observable<BookingResponse> {
     return this.apiClient.post<BookingResponse>(`${BOOKING_ENDPOINTS.GENERATE_ISSUE_SLIP}/${bookingJobId}`, payload || {});
+  }
+
+  addPackingMaterialIssue(payload: any): Observable<BookingResponse> {
+    return this.apiClient.post<BookingResponse>(PACKING_MATERIAL_ISSUE_ENDPOINTS.ADD, payload);
+  }
+
+  updatePackingMaterialIssue(id: string, payload: any): Observable<BookingResponse> {
+    return this.apiClient.put<BookingResponse>(`${PACKING_MATERIAL_ISSUE_ENDPOINTS.UPDATE}/${id}`, payload);
   }
 
   // Delete booking

@@ -248,6 +248,24 @@ export class JobSheetFacadeService {
     );
   }
 
+  searchVehicleDetails(vehicleNumber: string): Observable<{ initialKm: number | null; purchaseDate: string | null } | null> {
+    if (!vehicleNumber) return of(null);
+    return this.jobSheetService.searchVehicleDetails(vehicleNumber).pipe(
+      map(res => {
+        const list = res?.data?.data || res?.data || [];
+        const found = Array.isArray(list) ? (list.find((v: any) => v.vehicleNumber === vehicleNumber) || list[0]) : null;
+        if (found) {
+          return {
+            initialKm: (found.initialKm !== undefined && found.initialKm !== null) ? Number(found.initialKm) : null,
+            purchaseDate: found.purchaseDate || null
+          };
+        }
+        return null;
+      }),
+      catchError(() => of(null))
+    );
+  }
+
   getLastTripSheetForVehicle(vehicleNumber: string): Observable<any> {
     return this.jobSheetService.getLastTripSheetForVehicle(vehicleNumber).pipe(
       map(res => {
@@ -395,6 +413,8 @@ export class JobSheetFacadeService {
       lineNo: idx + 1,
       selected: item.selected,
       additional: item.additional,
+      isPreventive: item.isPreventive ?? false,
+      isRemoved: item.isRemoved ?? false,
       scheduleDetailId: item.scheduleDetailId,
       workGroupId: item.workGroupId,
       workItemId: item.workItemId,
@@ -422,7 +442,7 @@ export class JobSheetFacadeService {
 
     if (prevCompletionDate) {
       filters.ormDate = {
-        gte: prevCompletionDate,
+        gte: formatToISODate(prevCompletionDate),
         lte: presentDay
       };
     } else {
@@ -479,6 +499,12 @@ export class JobSheetFacadeService {
                 codeValue: true
               }
             }
+          }
+        },
+        maintenanceSupervisor: {
+          select: {
+            nameCode: true,
+            name: true
           }
         }
       }
