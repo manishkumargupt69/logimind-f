@@ -363,7 +363,7 @@ export class FreightConsolidateComponent implements OnInit, OnDestroy {
       destination,
       details: this.scannedItems.map(i => ({
         docNumber: (i.packageNumber || i.ghuSrNo || i.gcNumber || i.docNumber || '').toString(),
-        inputType: i.packageNumber ? 'GHU' : 'GC',
+        inputType: i.packageNumber ? 'GHU' : 'CN',
         weight: Number(i.totalWeight ?? 0),
         volume: Number(i.totalVolume ?? 0),
         origin: branchId,
