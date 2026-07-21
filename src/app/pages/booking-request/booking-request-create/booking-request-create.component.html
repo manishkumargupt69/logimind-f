@@ -1832,15 +1832,20 @@
     [modal]="true"
     [closable]="true"
     [header]="t('dialogs.validationErrors', 'Validation Errors')"
-    [style]="{width: '400px'}">
-    <ul class="m-0 pl-4" style="list-style: disc;">
-      <li *ngFor="let err of getValidationErrors()" class="text-sm py-1 font-semibold">
-        {{ err.field }}
-      </li>
-      <li *ngIf="getValidationErrors().length === 0" class="text-sm text-green-600">
-        {{ t('info.noVisibleErrors', 'No visible field errors found.') }}
-      </li>
-    </ul>
+    [style]="{width: '440px'}">
+    <div style="max-height: 60vh; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; gap: 0.4rem;">
+      <ng-container *ngFor="let err of getValidationErrors()">
+        <div style="display:flex; align-items:center; gap:0.5rem; padding:0.4rem 0.65rem; border-radius:6px; background:#fff5f5; border:1px solid #fecaca;">
+          <i class="pi pi-times-circle" style="color:#dc2626; font-size:0.75rem; flex-shrink:0;"></i>
+          <span style="font-size:0.82rem; color:#dc2626; font-weight:500;">{{ err.message }}</span>
+        </div>
+      </ng-container>
+      <div *ngIf="getValidationErrors().length === 0"
+        style="display:flex; align-items:center; gap:0.5rem; padding:0.4rem 0.65rem; border-radius:6px; background:#f0fdf4; border:1px solid #bbf7d0;">
+        <i class="pi pi-check-circle" style="color:#16a34a; font-size:0.75rem;"></i>
+        <span style="font-size:0.82rem; color:#15803d; font-weight:500;">{{ t('info.noVisibleErrors', 'No visible field errors found.') }}</span>
+      </div>
+    </div>
     <ng-template pTemplate="footer">
       <button pButton type="button" [label]="t('buttons.close', 'Close')" icon="pi pi-times"
         class="p-button p-button-secondary" (click)="showValidationErrorsDialog = false"></button>
