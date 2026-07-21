@@ -27,8 +27,34 @@ export class TripAdvanceRequestService {
         vehicleNumber: { equals: vehicleNumber },
         tripNumber: { equals: tripNumber }
       },
-      include: {
-        budgetMatrix: true
+      select: {
+        id: true,
+        vehicleNumber: true,
+        tripNumber: true,
+        budgetAmount: true,
+        budgetedCash: true,
+        budgetedHSDAmount: true,
+        budgetedDiesel: true,
+        budgetedHSD: true,
+        budgetedDieselLtr: true,
+        budgetedHSDLtr: true,
+        otherCashAdvance: true,
+        other: true,
+        advDisbursedAmount: true,
+        alreadyGivenAdvance: true,
+        advanceGivenCash: true,
+        advHSDDisbursedAmount: true,
+        alreadyGivenFuel: true,
+        fuelGiven: true,
+        advHSDDisbursed: true,
+        alreadyGivenFuelLtr: true,
+        alreadyGivenOther: true,
+        otherGivenCash: true,
+        otherCashGiven: true,
+        advReqAmount: true,
+        advReqHSD: true,
+        advReqHSDAmount: true,
+        advReqOther: true
       }
     };
     return this.apiClient.post(BUDGET_ASSIGNMENT_ENDPOINTS.SEARCH, payload);
@@ -121,6 +147,10 @@ export class TripAdvanceRequestService {
 
   uploadHsdExcel(formData: FormData): Observable<any> {
     return this.apiClient.post(TRIP_ADVANCE_DISBURSE_ENDPOINTS.HSD_UPLOAD, formData);
+  }
+
+  cancelTripAdvanceRequest(id: string, payload: any = {}): Observable<any> {
+    return this.apiClient.put(`${TRIP_ADVANCE_REQUEST_ENDPOINTS.CANCEL}/${id}`, payload);
   }
 
   triggerFileDownload(relativeUrl: string): void {
