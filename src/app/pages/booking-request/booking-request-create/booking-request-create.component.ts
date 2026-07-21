@@ -2561,7 +2561,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         servingBranchId: ['', Validators.required],
         // pickupBranchId: [''],
         deliveryBranchId: ['', Validators.required], //
-        vehicleTypeId: ['', Validators.required],
+        vehicleTypeId: [''],
         bookingBranchId: ['', Validators.required], // Will be updated by updateBookingLocation 
         rdd: ['', Validators.required], // RDD (User Enterable, Can't be earlier than EDD)
         riskCoverId: ['', Validators.required], // Risk Cover (Carrier or Customer)
