@@ -200,6 +200,28 @@ export class BulkUploadComponent implements OnDestroy {
     });
   }
 
+  onHyperLinkClicked(row: any) {
+    const selected = Array.isArray(row) ? row[0] : row;
+    const tempId = selected?.tempRow?.id || selected?.id;
+    if (tempId) {
+      this.uploadService.downloadUploadFile(tempId).subscribe({
+        next: (response: any) => {
+          const downloadUrl = response?.data?.downloadUrl || response?.downloadUrl || response?.data;
+          if (downloadUrl) {
+            const baseUrl = environment.baseUrls.api.replace(/\/$/, '');
+            const fileUrl = baseUrl + (downloadUrl.startsWith('/') ? downloadUrl : '/' + downloadUrl);
+            window.open(fileUrl, '_blank');
+          } else {
+            this.utilityService.showWarn('Download URL not found in response.');
+          }
+        },
+        error: (err: any) => {
+          this.utilityService.showError(err?.error?.message || 'Failed to download file.');
+        }
+      });
+    }
+  }
+
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();

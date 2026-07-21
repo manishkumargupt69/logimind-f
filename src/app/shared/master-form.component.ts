@@ -25,6 +25,8 @@ import { DRIVER_COUNSELLING_ENDPOINTS, DRIVER_MASTER_ENDPOINTS } from '@/apiEndP
       [returnUrl]="returnUrl"
       [master]="master"
       [isAddMode]="isAddMode"
+      [isEditMode]="!isAddMode && !viewOnly"
+      [isViewMode]="viewOnly"
       [showSubmitButton]="showSubmitButton"
       [viewOnly]="viewOnly"
       (formSubmit)="formSubmit($event)"

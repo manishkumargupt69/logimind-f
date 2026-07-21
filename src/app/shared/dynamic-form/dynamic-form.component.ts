@@ -2604,6 +2604,21 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     });
   }
 
+  isGroupVisible(group: any): boolean {
+    if (!group) return true;
+
+    if (group?.hideInAddMode && this.isAddMode) return false;
+    if (group?.hideInEditMode && this.isEditMode) return false;
+    if (group?.hideInViewMode && this.isViewMode) return false;
+    if (group?.hidden) return false;
+
+    if (group?.showWhen && this.form) {
+      return this.evaluateShowWhen(group.showWhen, this.form.getRawValue());
+    }
+
+    return true;
+  }
+
   updateDynamicValidators() {
     if (!this.form) return;
 
