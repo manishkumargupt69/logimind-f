@@ -3202,18 +3202,14 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       });
 
       const initialParentValue = parentControl.value;
-      const currentChildValue = this.form.get(field.name)?.value;
       if (initialParentValue) {
-        // Only load dependent options if we don't already have them
+        // Only load dependent options if we don't already have them.
+        // Pass null for childValue: the form control already holds the correct value
+        // from buildForm()/initialValue. Passing the child value here would cause
+        // loadDependentOptions to blank it when the API response doesn't contain a
+        // match (e.g. city blanked in edit mode because the stateId options re-trigger).
         if (!this.fieldOptions[field.name] || this.fieldOptions[field.name].length === 0) {
-          this.loadDependentOptions(field, initialParentValue, currentChildValue);
-        }
-      }
-
-      if (initialParentValue && currentChildValue) {
-        // Only load dependent options if we don't already have them
-        if (!this.fieldOptions[field.name] || this.fieldOptions[field.name].length === 0) {
-          this.loadDependentOptions(field, initialParentValue, currentChildValue);
+          this.loadDependentOptions(field, initialParentValue, null);
         }
       }
     }
