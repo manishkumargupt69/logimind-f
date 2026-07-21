@@ -4307,8 +4307,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   }
 
   /** Returns list of visible invalid required fields for the validation error popup */
-  getValidationErrors(): { field: string; message: string }[] {
-    const errors: { field: string; message: string }[] = [];
+  getValidationErrors(): { field: string; errorType: string; message: string }[] {
+    const errors: { field: string; errorType: string; message: string }[] = [];
     const fieldLabels: Record<string, string> = {
       customerPRRef: this.t('label.customerRef', 'Customer Ref#'),
       brDateTime: this.t('label.bookingRequestDate', 'Booking Request Date'),
@@ -4335,13 +4335,31 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     const controls = this.bookingForm.controls;
     for (const key of Object.keys(controls)) {
       const control = controls[key];
-      if (control.invalid && control.errors?.['required']) {
-        if (!this.isFieldVisible(key)) continue;
-        const label = fieldLabels[key] ?? key;
-        errors.push({
-          field: label,
-          message: this.t('errorMessages.fieldRequired', `${label} is required`)
-        });
+      if (!control.invalid || !control.errors) continue;
+      if (!this.isFieldVisible(key)) continue;
+      const label = fieldLabels[key] ?? key;
+      const errs = control.errors;
+
+      if (errs['required']) {
+        errors.push({ field: label, errorType: 'Required', message: `${label} is required` });
+      }
+      if (errs['maxlength']) {
+        errors.push({ field: label, errorType: 'Max Length', message: `${label} must be at most ${errs['maxlength'].requiredLength} characters` });
+      }
+      if (errs['minlength']) {
+        errors.push({ field: label, errorType: 'Min Length', message: `${label} must be at least ${errs['minlength'].requiredLength} characters` });
+      }
+      if (errs['min']) {
+        errors.push({ field: label, errorType: 'Min Value', message: `${label} must be at least ${errs['min'].min}` });
+      }
+      if (errs['max']) {
+        errors.push({ field: label, errorType: 'Max Value', message: `${label} must be at most ${errs['max'].max}` });
+      }
+      if (errs['pattern']) {
+        errors.push({ field: label, errorType: 'Pattern', message: `${label} has an invalid format` });
+      }
+      if (errs['email']) {
+        errors.push({ field: label, errorType: 'Email', message: `${label} must be a valid email address` });
       }
     }
     return errors;
