@@ -1028,6 +1028,11 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     setTimeout(() => this.setupPODetailsGSTCalculation(), 500);
     this.loadDynamicOptions();
     this.setupDependentFields();
+    // Deferred retry: MobileCountryInputComponent fetches countries asynchronously and sets
+    // countryId with { emitEvent: false }, so valueChanges never fires. After ~600 ms the
+    // country API has usually resolved; we re-check every dependent field whose parent now
+    // has a value but whose options are still empty and load them.
+    setTimeout(() => this.retriggerDependentOptionsForPrefill(), 600);
     this.loadGetFields();
     this.setupSyncFields();
     this.setupGeoAutoFill();
@@ -1152,6 +1157,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       setTimeout(() => this.setupPODetailsGSTCalculation(), 500);
       this.loadDynamicOptions();
       this.setupDependentFields();
+      setTimeout(() => this.retriggerDependentOptionsForPrefill(), 600);
       this.loadGetFields();
       this.setupGeoAutoFill();
       this.setupSyncFields();
@@ -3128,6 +3134,44 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
 
     // Setup bidirectional field synchronization for fields with the same syncKey
     this.setupBidirectionalFieldSync(fieldsToProcess);
+  }
+
+  /**
+   * Re-triggers dependent option loading for all main-form dependent fields whose parent
+   * control has a value but whose options have not been populated yet.
+   *
+   * This is needed because MobileCountryInputComponent resolves countries asynchronously
+   * and updates countryId via setValue(..., { emitEvent: false }), which bypasses the
+   * valueChanges subscription set up in setupDependentField. The setTimeout in ngOnInit /
+   * ngOnChanges ensures this runs after the async country fetch has completed.
+   */
+  private retriggerDependentOptionsForPrefill(): void {
+    if (!this.form || !this.fields) return;
+    // In edit mode dependent options are already loaded by setupDependentField from initialValue;
+    // running the retrigger there causes unwanted side-effects on the nested chain.
+    if (!this.isAddMode) return;
+
+    const fieldsToProcess: any[] = this.fields[0]?.group
+      ? this.flattenGroupedFields(this.fields, true)
+      : this.fields;
+
+    fieldsToProcess.forEach(field => {
+      if (field.options?.type !== 'dependent' || !field.options?.parentField) return;
+
+      const parentFieldName = typeof field.options.parentField === 'object' && field.options.parentField !== null
+        ? field.options.parentField.field
+        : field.options.parentField;
+
+      const parentControl = this.form.get(parentFieldName);
+      const parentValue = parentControl?.value;
+
+      if (parentValue && (!this.fieldOptions[field.name] || this.fieldOptions[field.name].length === 0)) {
+        // Pass null for childValue so loadDependentOptions only populates the options list
+        // without trying to match and potentially blank a prefilled value that is already
+        // correctly set by buildForm() from initialValue (e.g. city, pincode in edit mode).
+        this.loadDependentOptions(field, parentValue, null);
+      }
+    });
   }
 
   /**
