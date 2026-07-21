@@ -1280,7 +1280,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "name": "Name",
         "description": "Description",
         "type": "Type",
-        "category": "Pay Category",
+        "category": "Category",
         "actions": "Actions",
         "standardContract": "Standard Contract",
         "customer": "Customer",
