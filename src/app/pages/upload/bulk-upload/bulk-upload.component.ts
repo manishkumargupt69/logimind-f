@@ -36,6 +36,7 @@ export class BulkUploadComponent implements OnDestroy {
   private commonfunctionservice = inject(CommonFunctionService);
   readonly translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
+  private originalWindowOpen = window.open.bind(window);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -108,6 +109,15 @@ export class BulkUploadComponent implements OnDestroy {
 
     this.getData(this.lastPayload);
     this.setToolbarPermissions();
+    // to prevent opening file download in new window
+    window.open = ((url?: string | URL, target?: string, features?: string): Window | null => {
+      const urlStr = typeof url === 'string' ? url : url?.toString() || '';
+      const looksLikeFileName = /\.(xlsx?|csv|pdf|docx?|zip|png|jpe?g|txt|json)$/i.test(urlStr);
+      if (looksLikeFileName) {
+        return null;
+      }
+      return this.originalWindowOpen(url as any, target, features);
+    }) as typeof window.open;
   }
 
   onTablePayload(payload: any) {
@@ -202,27 +212,38 @@ export class BulkUploadComponent implements OnDestroy {
 
   onHyperLinkClicked(row: any) {
     const selected = Array.isArray(row) ? row[0] : row;
-    const tempId = selected?.tempRow?.id || selected?.id;
-    if (tempId) {
-      this.uploadService.downloadUploadFile(tempId).subscribe({
-        next: (response: any) => {
-          const downloadUrl = response?.data?.downloadUrl || response?.downloadUrl || response?.data;
-          if (downloadUrl) {
-            const baseUrl = environment.baseUrls.api.replace(/\/$/, '');
-            const fileUrl = baseUrl + (downloadUrl.startsWith('/') ? downloadUrl : '/' + downloadUrl);
-            window.open(fileUrl, '_blank');
-          } else {
-            this.utilityService.showWarn('Download URL not found in response.');
-          }
-        },
-        error: (err: any) => {
-          this.utilityService.showError(err?.error?.message || 'Failed to download file.');
-        }
-      });
+    const tempId = selected?.id;
+
+    if (!tempId) {
+      this.utilityService.showWarn('File not found.');
+      return;
     }
+
+    this.uploadService.downloadUploadFile(tempId).subscribe({
+      next: (response: any) => {
+        const responseUrl = response?.data?.signedUrl;
+
+        if (!responseUrl) {
+          this.utilityService.showError('Download failed: No file URL received');
+          return;
+        }
+
+        const link = document.createElement('a');
+        link.href = responseUrl;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        this.utilityService.showSuccess('File downloaded successfully');
+      },
+      error: () => {
+        this.utilityService.showError('Failed to download file');
+      }
+    });
   }
 
   ngOnDestroy(): void {
+    window.open = this.originalWindowOpen;
     this.destroy$.next();
     this.destroy$.complete();
   }
