@@ -115,7 +115,7 @@ export class HtmlTooltipComponent {
       (upsert)="upsert.emit(selectedRow)"
 
       [button1Show]="(tableKey === 'BR-EXECUTION-PLAN'||tableKey==='ON-HAND-INVENTORY' || tableKey === 'CONSIGNMENT-NOTE' || tableKey==='QUESTIONARY-CONFIG'||tableKey === 'TRIP'||tableKey === 'PROCESS'||tableKey === 'VEHICLE_EVENT' || tableKey === 'TRIP' || tableKey === 'API-MODULE' || tableKey === 'FIXED-ASSET'
-      ||tableKey === 'CLIENT' || tableKey === 'UOM' || tableKey === 'AUTO-MAIL' || tableKey === 'BULK-UPLOAD' || tableKey === 'TRIP-ADVANCE-MASTER' || tableKey === 'ITEM_GROUP' || tableKey === 'MATERIAL-AGAINST-JS' || tableKey === 'MATERIAL-AGAINST-JS-PENDING' || tableKey === 'OEM' || tableKey === 'TRIP-BUDGET-ASSIGNMENT'
+      ||tableKey === 'CLIENT' || tableKey === 'UOM' || tableKey === 'AUTO-MAIL' || tableKey === 'BULK-UPLOAD' || tableKey === 'TRIP-ADVANCE-MASTER' || tableKey === 'TRIP-ADVANCE-REQUEST' || tableKey === 'ITEM_GROUP' || tableKey === 'MATERIAL-AGAINST-JS' || tableKey === 'MATERIAL-AGAINST-JS-PENDING' || tableKey === 'OEM' || tableKey === 'TRIP-BUDGET-ASSIGNMENT'
       ||tableKey === 'EMPTY-TRIP' ||tableKey === 'SUPPORT-TICKET'||tableKey === 'BIDDING_LIST'|| tableKey === 'USER' || tableKey === 'STATUS'||tableKey === 'QUICK-CODE'||tableKey === 'ACCESS-MANAGEMENT'||tableKey === 'VENDOR'||tableKey === 'CITY'|| tableKey === 'MODULE' || tableKey === 'POSTAL-CODE' || tableKey === 'SUBURB' || tableKey === 'ITEM-WORK-GROUP' || tableKey === 'TRIP-ADVANCE-DISBURSE' || tableKey === 'MECHANIC-WORK' || tableKey === 'VEHICLE' || tableKey === 'JOB-SHEET' || tableKey === 'TYRE-FLEET-ORDER-BILL')  && button1Show"
       [button1Label]="button1Label"
       [button1Icon]="button1Icon"
@@ -1113,6 +1113,7 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
         isDateTime: match?.isDateTime ?? false,
         isHyperLink: match?.isHyperLink ?? false,
         isHtml: match?.isHtml ?? false,
+        isEditable: match?.isEditable ?? (colDef as any)?.editable ?? false,
       };
     });
   }
@@ -1198,7 +1199,8 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
       rowHeight: 28,
       headerHeight: 22,
       tooltipShowDelay: this.tooltipShowDelay,
-      tooltipHideDelay: 0,
+      tooltipHideDelay: 2147483647,
+      tooltipInteraction: true,
       popupParent: document.body,
       alwaysMultiSort: this.gridOptions?.alwaysMultiSort ?? true,
       suppressMultiSort: this.gridOptions?.suppressMultiSort ?? false,
@@ -1498,6 +1500,7 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
         nestedHeaders: previousSetting?.nestedHeaders ?? (col as any)?.['nestedHeaders'] ?? [],
         isDate: previousSetting?.isDate ?? (col as any)?.['isDate'] ?? false,
         isDateTime: previousSetting?.isDateTime ?? (col as any)?.['isDateTime'] ?? false,
+        isEditable: previousSetting?.isEditable ?? (col as any)?.['editable'] ?? false,
       };
     });
 
@@ -1589,7 +1592,8 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
         isDate: (colDef as any)?.['isDate'] ?? prevSetting?.isDate ?? false,
         isDateTime: (colDef as any)?.['isDateTime'] ?? prevSetting?.isDateTime ?? false,
         isHyperLink: (colDef as any)?.['isHyperLink'] ?? prevSetting?.isHyperLink ?? false,
-        isHtml: (colDef as any)?.['isHtml'] ?? prevSetting?.isHtml ?? false
+        isHtml: (colDef as any)?.['isHtml'] ?? prevSetting?.isHtml ?? false,
+        isEditable: (colDef as any)?.['editable'] ?? prevSetting?.isEditable ?? false
       };
     });
 
@@ -1846,6 +1850,7 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
         nestedHeaders: s.nestedHeaders ?? [],
         isDate: s.isDate ?? false,
         isDateTime: s.isDateTime ?? false,
+        isEditable: s.isEditable ?? false,
         filterType: s.filterType,
         filterValues: s.filterValues
       }));
@@ -1902,7 +1907,7 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
           ...(filter !== undefined ? { filter } : {}),
           ...(filterComponent ? { filter: filterComponent } : {}),
           ...(filterParams ? { filterParams } : {}),
-          editable: false,
+          editable: setting.isEditable ?? false,
           width: setting.width ?? 250,
           minWidth,
           resizable: true,

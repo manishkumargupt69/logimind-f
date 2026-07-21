@@ -1028,6 +1028,11 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     setTimeout(() => this.setupPODetailsGSTCalculation(), 500);
     this.loadDynamicOptions();
     this.setupDependentFields();
+    // Deferred retry: MobileCountryInputComponent fetches countries asynchronously and sets
+    // countryId with { emitEvent: false }, so valueChanges never fires. After ~600 ms the
+    // country API has usually resolved; we re-check every dependent field whose parent now
+    // has a value but whose options are still empty and load them.
+    setTimeout(() => this.retriggerDependentOptionsForPrefill(), 600);
     this.loadGetFields();
     this.setupSyncFields();
     this.setupGeoAutoFill();
@@ -1152,6 +1157,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       setTimeout(() => this.setupPODetailsGSTCalculation(), 500);
       this.loadDynamicOptions();
       this.setupDependentFields();
+      setTimeout(() => this.retriggerDependentOptionsForPrefill(), 600);
       this.loadGetFields();
       this.setupGeoAutoFill();
       this.setupSyncFields();
@@ -2983,8 +2989,9 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
         field.options
       ) {
         if (field.options.type !== 'dependent') {
-          // Only load options if we don't already have them
-          if (!this.fieldOptions[field.name] || this.fieldOptions[field.name].length === 0) {
+          // Only load options if we don't already have them and no in-flight request
+          if ((!this.fieldOptions[field.name] || this.fieldOptions[field.name].length === 0) && !this.fieldOptionsLoading[field.name]) {
+            this.fieldOptionsLoading[field.name] = true;
             let data = {
               field: field,
               rowData: this.initialValue
@@ -2992,6 +2999,8 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
             this.dynamicOptionsService.getOptions(field.options, data).subscribe(options => {
               this.fieldOptions[field.name] = options;
               this.initialFieldOptions[field.name] = options;
+              this.fieldOptionsLoaded[field.name] = true;
+              this.fieldOptionsLoading[field.name] = false;
 
               if (field.options?.autoSelectFirst && options.length > 0) {
                 const valueKey = field.options?.optionValue || 'id';
@@ -3146,6 +3155,44 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   /**
+   * Re-triggers dependent option loading for all main-form dependent fields whose parent
+   * control has a value but whose options have not been populated yet.
+   *
+   * This is needed because MobileCountryInputComponent resolves countries asynchronously
+   * and updates countryId via setValue(..., { emitEvent: false }), which bypasses the
+   * valueChanges subscription set up in setupDependentField. The setTimeout in ngOnInit /
+   * ngOnChanges ensures this runs after the async country fetch has completed.
+   */
+  private retriggerDependentOptionsForPrefill(): void {
+    if (!this.form || !this.fields) return;
+    // In edit mode dependent options are already loaded by setupDependentField from initialValue;
+    // running the retrigger there causes unwanted side-effects on the nested chain.
+    if (!this.isAddMode) return;
+
+    const fieldsToProcess: any[] = this.fields[0]?.group
+      ? this.flattenGroupedFields(this.fields, true)
+      : this.fields;
+
+    fieldsToProcess.forEach(field => {
+      if (field.options?.type !== 'dependent' || !field.options?.parentField) return;
+
+      const parentFieldName = typeof field.options.parentField === 'object' && field.options.parentField !== null
+        ? field.options.parentField.field
+        : field.options.parentField;
+
+      const parentControl = this.form.get(parentFieldName);
+      const parentValue = parentControl?.value;
+
+      if (parentValue && !this.fieldOptions[field.name]?.length && !this.fieldOptionsLoading[field.name]) {
+        // Pass null for childValue so loadDependentOptions only populates the options list
+        // without trying to match and potentially blank a prefilled value that is already
+        // correctly set by buildForm() from initialValue (e.g. city, pincode in edit mode).
+        this.loadDependentOptions(field, parentValue, null);
+      }
+    });
+  }
+
+  /**
    * Setup dependent field for main form fields
    */
   private setupDependentField(field: any) {
@@ -3173,18 +3220,16 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       });
 
       const initialParentValue = parentControl.value;
-      const currentChildValue = this.form.get(field.name)?.value;
       if (initialParentValue) {
-        // Only load dependent options if we don't already have them
-        if (!this.fieldOptions[field.name] || this.fieldOptions[field.name].length === 0) {
-          this.loadDependentOptions(field, initialParentValue, currentChildValue);
-        }
-      }
-
-      if (initialParentValue && currentChildValue) {
-        // Only load dependent options if we don't already have them
-        if (!this.fieldOptions[field.name] || this.fieldOptions[field.name].length === 0) {
-          this.loadDependentOptions(field, initialParentValue, currentChildValue);
+        // Only load dependent options if we don't already have them and no in-flight request.
+        // childValue is passed as null so loadDependentOptions never blanks a pre-filled
+        // control when the API response doesn't contain a match.
+        // selectedChildValue is forwarded to the service so it can be included as an
+        // additional filter in the API request — ensuring the backend returns the
+        // currently-selected option (same pattern as getOptions for non-dependent fields).
+        if ((!this.fieldOptions[field.name]?.length) && !this.fieldOptionsLoading[field.name]) {
+          const currentChildValue = this.form.get(field.name)?.value || undefined;
+          this.loadDependentOptions(field, initialParentValue, null, '', true, currentChildValue);
         }
       }
     }
@@ -3370,7 +3415,11 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
 
   removeLastId = (str: string) => str.replace(/Id$/, '');
 
-  loadDependentOptions(field: any, parentValue: string, childValue?: any, fieldName?: string, getOtherField: boolean = true) {
+  loadDependentOptions(field: any, parentValue: string, childValue?: any, fieldName?: string, getOtherField: boolean = true, selectedChildValue?: any) {
+    // Resolve the target key early so we can guard against in-flight duplicate calls.
+    const earlyTargetKey = fieldName || field?.name;
+    if (earlyTargetKey && this.fieldOptionsLoading[earlyTargetKey]) return;
+    if (earlyTargetKey) this.fieldOptionsLoading[earlyTargetKey] = true;
 
     let filterValue = '';
     let payloadKey = 'codeType';
@@ -3432,13 +3481,14 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
         field.options,
         filterValue,
         payloadKey,
-        parentValue
+        parentValue,
+        selectedChildValue
       ).subscribe(options => {
         // Use provided fieldName for tabular fields, otherwise use field.name
         const targetFieldName = fieldName || field.name;
         this.fieldOptions[targetFieldName] = options;
-
-        // Update the field's optionLabel and optionValue to match the dynamic endpoint configuration
+        this.fieldOptionsLoaded[targetFieldName] = true;
+        this.fieldOptionsLoading[targetFieldName] = false;
         if (field.options?.dynamicEndpoints && parentValue) {
           const dynamicConfig = field.options.dynamicEndpoints[parentValue];
           if (dynamicConfig) {
@@ -3479,13 +3529,13 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       });
     } else {
       // Use existing method for regular dependent options
-      this.dynamicOptionsService.getDependentOptions(field.options, filterValue, payloadKey)
+      this.dynamicOptionsService.getDependentOptions(field.options, filterValue, payloadKey, selectedChildValue)
         .subscribe(options => {
           // Use provided fieldName for tabular fields, otherwise use field.name
           const targetFieldName = fieldName || field.name;
           this.fieldOptions[targetFieldName] = options;
-
-          // For tabular fields, we don't need to set form control values
+          this.fieldOptionsLoaded[targetFieldName] = true;
+          this.fieldOptionsLoading[targetFieldName] = false;
           if (!fieldName) {
             const control = this.form.get(field?.name);
             if (control && childValue) {

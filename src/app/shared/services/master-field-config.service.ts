@@ -147,7 +147,6 @@ export class MasterFieldConfigService {
                   }
                 },
                 placeholder: 'e.g. Asia/Kolkata',
-                specialCase: '/-.:()+_'
               }
             ]
           }
@@ -1314,7 +1313,6 @@ export class MasterFieldConfigService {
                     required: 'Client name is required',
                   }
                 },
-                specialCase: '.,:;<>{}[]\|`~!@#$%^&*()_-+=\/',
                 transformType: 'firstLetterUpper',
                 placeholder: 'Name',
               },
@@ -1333,7 +1331,6 @@ export class MasterFieldConfigService {
                 },
                 transformType: 'firstLetterUpper',
                 placeholder: 'Display Name',
-                specialCase: '.,:;<>{}[]\|`~!@#$%^&*()_-+=\/'
               },
               {
                 name: 'mobile',
@@ -1419,7 +1416,6 @@ export class MasterFieldConfigService {
                   editable: true
                 },
                 placeholder: 'e.g. 12 Main St, Apt 4C',
-                specialCase: "-./#&,.,:;<>{}[]\|`~!@#$%^&*()_-+=\/ ()'"
               },
               {
                 name: 'stateId',
@@ -1853,7 +1849,6 @@ export class MasterFieldConfigService {
                           }
                         },
                         placeholder: 'e.g. 123 Main St, Apt 4B',
-                        specialCase: "-./#&, ()'"
                       },
                       {
                         name: 'address2',
@@ -1864,7 +1859,6 @@ export class MasterFieldConfigService {
                           editable: true
                         },
                         placeholder: 'e.g. 12 Main St, Apt 4C',
-                        specialCase: "-./#&, ()'"
                       },
                       {
                         name: 'stateId',
@@ -2036,7 +2030,6 @@ export class MasterFieldConfigService {
                   }
                 },
                 placeholder: 'e.g. 2029-30',
-                specialCase: '-'
               },
               {
                 name: 'label',
@@ -2055,7 +2048,6 @@ export class MasterFieldConfigService {
                   }
                 },
                 placeholder: 'e.g. FY 2029-30',
-                specialCase: '-'
               },
               {
                 name: 'startDate',
@@ -2784,7 +2776,6 @@ export class MasterFieldConfigService {
                 },
                 showWhen: { field: 'componentType', value: ['Sub-Component', 'Component', 'Sub-Module'] }, // <-- Only show for these
                 placeholder: 'Router Path',
-                specialCase: '/-'
               },
               {
                 name: 'icon',
@@ -2802,7 +2793,6 @@ export class MasterFieldConfigService {
                   }
                 },
                 placeholder: 'Icon Class',
-                specialCase: '-'
               },
               {
                 name: 'description',
@@ -2865,7 +2855,6 @@ export class MasterFieldConfigService {
                 },
                 placeholder: 'Mobile Icon Class',
                 showWhen: { field: 'mobile', value: true },
-                specialCase: '-'
               },
               {
                 name: 'web',
@@ -3146,7 +3135,6 @@ export class MasterFieldConfigService {
                 },
                 placeholder: 'Enter Description',
                 transformType: 'capitalizeWithNumbers',
-                specialCase: "-./#&, ()'"
               },
             ]
           },
@@ -3723,7 +3711,6 @@ export class MasterFieldConfigService {
                   }
                 },
                 transformType: 'allUppercase',
-                specialCase: '- '
               },
               {
                 name: 'itemName',
@@ -3743,7 +3730,6 @@ export class MasterFieldConfigService {
                   }
                 },
                 transformType: 'capitalizeWithNumbers',
-                specialCase: '-() '
               },
               {
                 name: 'description',
@@ -3916,8 +3902,7 @@ export class MasterFieldConfigService {
                     required: false,
                   }
                 },
-                transformType: 'allUppercase',
-                specialCase: '- '
+                transformType: 'allUppercase'
               },
 
               {
@@ -4695,8 +4680,7 @@ export class MasterFieldConfigService {
                     pattern: 'Default location must contain only uppercase letters, numbers, and hyphens'
                   }
                 },
-                transformType: 'firstLetterUpper',
-                specialCase: '-'
+                transformType: 'firstLetterUpper'
               },
               {
                 name: 'safetyStock',
@@ -4919,7 +4903,6 @@ export class MasterFieldConfigService {
                   }
                 },
                 tranzsformType: 'capitalizeWithNumbers',
-                specialCase: '- '
               },
               {
                 name: 'depreciationMethodId',
@@ -5857,15 +5840,12 @@ export class MasterFieldConfigService {
                   editable: true,
                   validations: {
                     required: true,
-                    pattern: '^[a-zA-Z0-9\\s,\'\\-\\./#()&]+$'
                   },
                   errorMessages: {
                     required: 'Address is required',
-                    pattern: 'Address must be 5-100 characters and contain valid characters only'
                   }
                 },
                 placeholder: 'e.g. 123 Main St, Apt 4B',
-                specialCase: "-./#&, ()'",
               },
               {
                 name: 'branchAddress2',
@@ -5875,14 +5855,11 @@ export class MasterFieldConfigService {
                   type: 'text',
                   editable: true,
                   validations: {
-                    pattern: '^[a-zA-Z0-9\\s,\'\\-\\./#()&]+$'
                   },
                   errorMessages: {
-                    pattern: 'Address can only contain letters, numbers, spaces, and common punctuation'
                   }
                 },
                 placeholder: 'e.g. 12 Main St, Apt 4C',
-                specialCase: "-./#&, ()'"
               },
               {
                 name: 'stateId',
@@ -6354,15 +6331,12 @@ export class MasterFieldConfigService {
                   editable: true,
                   validations: {
                     required: true,
-                    pattern: '^[a-zA-Z0-9\\s,.\'#\\-\\/]{5,100}$'
                   },
                   errorMessages: {
                     required: 'Address is required',
-                    pattern: 'Address must be 5-100 characters and contain valid characters only'
                   }
                 },
                 placeholder: 'e.g. 123 Main St, Apt 4B',
-                specialCase: "-./#&, ()'"
               },
               {
                 name: 'address2',
@@ -6372,14 +6346,9 @@ export class MasterFieldConfigService {
                   type: 'text',
                   editable: true,
                   validations: {
-                    pattern: '^[a-zA-Z0-9\\s,\'\\-\\./#()&]+$'
-                  },
-                  errorMessages: {
-                    pattern: 'Address can only contain letters, numbers, spaces, and common punctuation'
                   }
                 },
                 placeholder: 'e.g. 12 Main St, Apt 4C',
-                specialCase: "-./#&, ()'"
               },
               {
                 name: 'locationName',
@@ -6558,8 +6527,7 @@ export class MasterFieldConfigService {
                   editable: false,
                 },
                 placeholder: 'Google Maps URL',
-                readOnly: true,
-                specialCase: `./-',;:`
+                readOnly: true
               }
 
             ]
@@ -6666,7 +6634,6 @@ export class MasterFieldConfigService {
                 },
                 transformType: 'firstLetterUpper',
                 placeholder: 'e.g. CODE-101',
-                specialCase: '-',
                 showWhen: { field: 'autoCodeGenerated', value: false }
               },
               {
@@ -6935,7 +6902,6 @@ export class MasterFieldConfigService {
                   }
                 },
                 placeholder: 'https://www.abclogistics.com',
-                specialCase: './,:'
               },
               {
                 name: 'clientVendorCode',
@@ -6946,14 +6912,12 @@ export class MasterFieldConfigService {
                   editable: true,
                   validations: {
                     required: false,
-                    pattern: '^[A-Za-z0-9\\s\\-_\\./]+$' // allow alphanumeric, dash, underscore
                   },
                   errorMessages: {
                     pattern: 'Client Vendor Code can only contain letters, numbers, dash or underscore'
                   }
                 },
                 placeholder: 'Enter Client Vendor Code',
-                specialCase: `.-_/`,
 
               },
               {
@@ -7112,16 +7076,13 @@ export class MasterFieldConfigService {
                   type: 'text',
                   editable: true,
                   validations: {
-                    required: true,
-                    pattern: '^[a-zA-Z0-9\\s,.\'#\\-\\/]{5,100}$'
+                    required: true
                   },
                   errorMessages: {
-                    required: 'Address is required',
-                    pattern: 'Address must be 5-100 characters and contain valid characters only'
+                    required: 'Address is required'
                   }
                 },
-                placeholder: 'e.g. 123 Main St, Apt 4B',
-                specialCase: "-./#&, ()'"
+                placeholder: 'e.g. 123 Main St, Apt 4B'
               },
               {
                 name: 'address2',
@@ -7129,16 +7090,9 @@ export class MasterFieldConfigService {
                 colClass: 'col-span-3',
                 config: {
                   type: 'text',
-                  editable: true,
-                  validations: {
-                    pattern: '^[a-zA-Z0-9\\s,\'\\-\\./#()&]+$'
-                  },
-                  errorMessages: {
-                    pattern: 'Address can only contain letters, numbers, spaces, and common punctuation'
-                  }
+                  editable: true
                 },
-                placeholder: 'e.g. 12 Main St, Apt 4C',
-                specialCase: "-./#&, ()'"
+                placeholder: 'e.g. 12 Main St, Apt 4C'
               },
               {
                 name: 'countryId',
@@ -7381,15 +7335,12 @@ export class MasterFieldConfigService {
                           editable: true,
                           validations: {
                             required: true,
-                            pattern: '^[a-zA-Z0-9\\s,.\'#\\-\\/]{5,100}$'
                           },
                           errorMessages: {
                             required: 'Address is required',
-                            pattern: 'Address must be 5-100 characters and contain valid characters only'
                           }
                         },
                         placeholder: 'e.g. 123 Main St, Apt 4B',
-                        specialCase: "-./#&, ()'"
                       },
                       {
                         name: 'address2',
@@ -7398,16 +7349,9 @@ export class MasterFieldConfigService {
                         type: 'text',
                         config: {
 
-                          editable: true,
-                          validations: {
-                            pattern: '^[a-zA-Z0-9\\s,\'\\-\\./#()&]+$'
-                          },
-                          errorMessages: {
-                            pattern: 'Address can only contain letters, numbers, spaces, and common punctuation'
-                          }
+                          editable: true
                         },
-                        placeholder: 'e.g. 12 Main St, Apt 4C',
-                        specialCase: "-./#&, ()'"
+                        placeholder: 'e.g. 12 Main St, Apt 4C'
                       },
                       {
                         name: 'stateId',
@@ -7520,16 +7464,13 @@ export class MasterFieldConfigService {
 
                           editable: true,
                           validations: {
-                            required: true,
-                            pattern: '^[a-zA-Z0-9\\s,.\'#\\-\\/]{5,100}$'
+                            required: true
                           },
                           errorMessages: {
-                            required: 'Address is required',
-                            pattern: 'Address must be 5-100 characters and contain valid characters only'
+                            required: 'Address is required'
                           }
                         },
-                        placeholder: 'e.g. 123 Main St, Apt 4B',
-                        specialCase: "-./#&, ()'"
+                        placeholder: 'e.g. 123 Main St, Apt 4B'
                       },
                       {
                         name: 'address2',
@@ -7537,17 +7478,9 @@ export class MasterFieldConfigService {
                         colClass: 'col-span-3',
                         type: 'text',
                         config: {
-
                           editable: true,
-                          validations: {
-                            pattern: '^[a-zA-Z0-9\\s,\'\\-\\./#()&]+$'
-                          },
-                          errorMessages: {
-                            pattern: 'Address can only contain letters, numbers, spaces, and common punctuation'
-                          }
                         },
                         placeholder: 'e.g. 12 Main St, Apt 4C',
-                        specialCase: "-./#&, ()'"
                       },
                       {
                         name: 'countryId',
@@ -7849,7 +7782,6 @@ export class MasterFieldConfigService {
                 },
                 transformType: 'allUppercase',
                 placeholder: 'e.g. CODE-101',
-                specialCase: '-',
                 showWhen: { field: 'autoCodeGenerated', value: false }
               },
               {
@@ -7938,13 +7870,11 @@ export class MasterFieldConfigService {
                   validations: {
                     required: true,
                     email: true,
-                    pattern: '^(?![.])[a-zA-Z0-9._%+-]+(?<![.])@[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+)*\\.[a-zA-Z]{2,}$'
 
                   },
                   errorMessages: {
                     required: 'Email address is required',
                     email: 'Please enter a valid email address',
-                    pattern: 'Please enter a valid email address format'
                   }
                 },
                 placeholder: 'e.g. user@example.com'
@@ -8053,15 +7983,12 @@ export class MasterFieldConfigService {
                   editable: true,
                   validations: {
                     required: true,
-                    pattern: '^[a-zA-Z0-9\\s,\'\\-\\./#()&]+$'
                   },
                   errorMessages: {
-                    required: 'Address 1 is required',
-                    pattern: 'Address can only contain letters, numbers, spaces, and common punctuation'
+                    required: 'Address 1 is required'
                   }
                 },
-                placeholder: 'e.g. 12 Main St, Apt 4C',
-                specialCase: "./-',;:"
+                placeholder: 'e.g. 12 Main St, Apt 4C'
               },
               {
                 name: 'address2',
@@ -8070,15 +7997,8 @@ export class MasterFieldConfigService {
                 config: {
                   type: 'text',
                   editable: true,
-                  validations: {
-                    pattern: '^[a-zA-Z0-9\\s,\'\\-\\./#()&]+$'
-                  },
-                  errorMessages: {
-                    pattern: 'Address can only contain letters, numbers, spaces, and common punctuation'
-                  }
                 },
-                placeholder: 'e.g. 12 Main St, Apt 4C',
-                specialCase: "./-',;:"
+                placeholder: 'e.g. 12 Main St, Apt 4C'
               },
               {
                 name: 'countryId',
@@ -8650,15 +8570,8 @@ export class MasterFieldConfigService {
                 config: {
                   type: 'text',
                   editable: true,
-                  validations: {
-                    pattern: '^[a-zA-Z0-9\\s,\'\\-\\./#()&]+$'
-                  },
-                  errorMessages: {
-                    pattern: 'Address can only contain letters, numbers, spaces, and common punctuation'
-                  }
                 },
                 placeholder: 'e.g. 12 Main St, Apt 4C',
-                specialCase: `./-',;:`,
                 transformType: 'Capitalize'
               },
               {
@@ -8804,7 +8717,6 @@ export class MasterFieldConfigService {
                 },
                 placeholder: 'Google Maps URL',
                 readOnly: true,
-                specialCase: `./-',;:`
               }
             ]
           },
@@ -8887,16 +8799,13 @@ export class MasterFieldConfigService {
                   editable: true,
                   validations: {
                     required: true,
-                    pattern: '^[a-zA-Z0-9\\s,\'\\-\\./#()&]+$'
                   },
                   errorMessages: {
                     required: 'Payment term name is required',
-                    pattern: 'Name can only contain letters, numbers, spaces, commas, and hyphens'
                   }
                 },
                 placeholder: 'Enter Payment Term Name',
                 transformType: 'firstLetterUpper',
-                specialCase: "-./#&, ()'"
               },
               {
                 name: 'days',
@@ -8932,7 +8841,6 @@ export class MasterFieldConfigService {
                 },
                 placeholder: 'Enter Description',
                 transformType: 'firstLetterUpper',
-                specialCase: "-./#&, %()'"
               },
             ]
           }
@@ -8952,11 +8860,9 @@ export class MasterFieldConfigService {
                   editable: true,
                   validations: {
                     required: true,
-                    pattern: '^[A-Za-z0-9\\s]+$'
                   },
                   errorMessages: {
                     required: 'Material name is required',
-                    pattern: 'Only letters, numbers, and spaces allowed'
                   }
                 },
                 placeholder: 'e.g. Gold Sheet',
@@ -9296,8 +9202,7 @@ export class MasterFieldConfigService {
                   }
                 },
                 transformType: 'allUppercase',
-                placeholder: 'e.g. BR101',
-                specialCase: '-./?,.<,>_";:\|]'
+                placeholder: 'e.g. BR101'
               },
               {
                 name: 'suffix',
@@ -9308,8 +9213,7 @@ export class MasterFieldConfigService {
                   editable: true
                 },
                 transformType: 'allUppercase',
-                placeholder: 'e.g. CB',
-                specialCase: '-./?,.<,>_";:\|]'
+                placeholder: 'e.g. CB'
               },
               {
                 name: 'startNumber',
@@ -9399,17 +9303,14 @@ export class MasterFieldConfigService {
                   type: 'text',
                   editable: true,
                   validations: {
-                    required: true,
-                    pattern: '^[A-Za-z0-9\\s,\'\\-\\./#()&]+$'
+                    required: true
                   },
                   errorMessages: {
-                    required: 'Billing party name is required',
-                    pattern: 'Only valid characters are allowed'
+                    required: 'Billing party name is required'
                   }
                 },
                 placeholder: 'e.g. Ashish Logistics Pvt Ltd',
-                specialCase: "-./#&, ()'",
-                transformType: 'firstLetterUpper',
+                transformType: 'firstLetterUpper'
               },
               {
                 name: 'customerId',
@@ -9434,7 +9335,7 @@ export class MasterFieldConfigService {
                     sortOrder: 'asc',
                     page: 1, limit: 500,
                     select: {
-                      id: true, nameCode: true, categoryId: true,
+                      id: true, nameCode: true, categoryId: true, code: true,
                       category: { select: { codeValue: true } }
                     }
                   },
@@ -9443,6 +9344,22 @@ export class MasterFieldConfigService {
                 },
                 placeholder: 'Select Customer '
               },
+              {
+                name: 'customerCode',
+                label: 'label.customerCode',
+                linkedTo: 'customer',
+                linkedField: 'code',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'text',
+                  editable: false,
+                  validations: {
+                    required: true,
+                  },
+                },
+                placeholder: 'e.g. CUST-001',
+              },
+
               {
                 name: 'customerCategory',
                 label: 'label.customerCategory',
@@ -9595,7 +9512,6 @@ export class MasterFieldConfigService {
                 colClass: 'col-span-6',
                 config: { type: 'text', editable: true },
                 placeholder: 'e.g. Near Logistic Hub',
-                specialCase: "-./#&, ()'"
               },
               {
                 name: 'countryId',
@@ -9858,17 +9774,14 @@ export class MasterFieldConfigService {
                   type: 'text',
                   editable: true,
                   validations: {
-                    required: false,
-                    pattern: '^[A-Z0-9\\-]+$'
+                    required: false
                   },
                   errorMessages: {
-                    required: 'Credit note series is required',
-                    pattern: 'Credit note series must contain only uppercase letters, numbers, and hyphens'
+                    required: 'Credit note series is required'
                   }
                 },
                 transformType: 'allUppercase',
                 placeholder: 'Enter Credit Note Series',
-                specialCase: '-'
               },
               {
                 name: 'debitNoteSeries',
@@ -9878,17 +9791,14 @@ export class MasterFieldConfigService {
                   type: 'text',
                   editable: true,
                   validations: {
-                    required: false,
-                    pattern: '^[A-Z0-9\\-]+$'
+                    required: false
                   },
                   errorMessages: {
-                    required: 'Debit note series is required',
-                    pattern: 'Debit note series must contain only uppercase letters, numbers, and hyphens'
+                    required: 'Debit note series is required'
                   }
                 },
                 transformType: 'allUppercase',
-                placeholder: 'Enter Debit Note Series',
-                specialCase: '-'
+                placeholder: 'Enter Debit Note Series'
               },
               {
                 name: 'crdrFormat',
@@ -10132,7 +10042,6 @@ export class MasterFieldConfigService {
                 },
                 transformType: 'capitalWithNumbers',
                 placeholder: 'placeholder.enterVehicleType',
-                specialCase: '- ._/'
               },
               {
                 name: 'vehicleCategoryId',
@@ -10952,14 +10861,12 @@ export class MasterFieldConfigService {
                         name: 'policyNumber',
                         label: 'label.policyNumber',
                         type: 'text',
-                        validations: { required: true, pattern: '^[A-Za-z0-9-]{5,30}$' },
+                        validations: { required: true },
                         errorMessages: {
-                          required: 'Policy number is required',
-                          pattern: 'Policy number must be 5–30 characters (letters, numbers, - allowed)'
+                          required: 'Policy number is required'
                         },
                         placeholder: 'e.g. POL12345',
-                        transformType: 'allUppercase',
-                        specialCase: '-'
+                        transformType: 'allUppercase'
                       },
                       {
                         name: 'validFrom',
@@ -12759,7 +12666,6 @@ export class MasterFieldConfigService {
                 },
                 transformType: 'allUppercase',
                 placeholder: 'code',
-                specialCase: '-'
               },
               {
                 name: 'groupName',
@@ -13124,15 +13030,12 @@ export class MasterFieldConfigService {
                   editable: true,
                   validations: {
                     required: true,
-                    pattern: '^[A-Za-z0-9\\s\\-,]+$'
                   },
                   errorMessages: {
-                    required: 'Store name is required',
-                    pattern: 'Store name can only contain letters, spaces, hyphens, commas'
+                    required: 'Store name is required'
                   }
                 },
-                placeholder: 'Enter Store Name',
-                specialCase: ',/-_'
+                placeholder: 'Enter Store Name'
               },
               {
                 name: 'locationId',
@@ -13456,12 +13359,11 @@ export class MasterFieldConfigService {
                 config: {
                   type: 'text',
                   editable: true,
-                  validations: { required: true, pattern: '^[A-Za-z0-9\\s\\-,/\.#]+$' },
+                  validations: { required: true },
                   errorMessages: {
                     required: 'Vendor address is required',
                   }
                 },
-                specialCase: ',.-#/\\ ',
                 transformType: 'capitalizeWithNumbers',
                 linkedTo: 'vendor',
                 linkedField: 'address1',
@@ -13586,10 +13488,8 @@ export class MasterFieldConfigService {
                 },
                 placeholder: 'Amount Will be auto-calculated',
                 validations: {
-                  required: false,
-                  pattern: '^[0-9]+(\\.[0-9]{1,2})?$',
-                },
-                specialCase: '.'
+                  required: false
+                }
               },
               {
                 name: 'paymentModeId',
@@ -14193,8 +14093,7 @@ export class MasterFieldConfigService {
                   }
                 },
                 placeholder: 'Enter trip number',
-                transformType: 'allUppercase',
-                specialCase: '-'
+                transformType: 'allUppercase'
               },
               {
                 name: 'fromBranchId',
@@ -14686,8 +14585,7 @@ export class MasterFieldConfigService {
                   errorMessages: {
                   }
                 },
-                placeholder: 'Enter Description',
-                specialCase: './-_'
+                placeholder: 'Enter Description'
               }
             ]
           }
@@ -14726,7 +14624,6 @@ export class MasterFieldConfigService {
                 },
                 transformType: 'allUppercase',
                 placeholder: 'e.g. CODE-101',
-                specialCase: '-',
                 showWhen: { field: 'autoCodeGenerated', value: false }
               },
               {
@@ -14737,16 +14634,13 @@ export class MasterFieldConfigService {
                   type: 'text',
                   editable: true,
                   validations: {
-                    required: true,
-                    pattern: '^[A-Za-z0-9\\s\\-_\\./]+$'
+                    required: true
                   },
                   errorMessages: {
-                    required: 'First name is required',
-                    pattern: 'First name can only contain letters, spaces, hyphens, underscores, and dots'
+                    required: 'First name is required'
                   }
                 },
                 placeholder: 'Enter First Name',
-                specialCase: './-_',
                 transformType: 'firstLetterUpper'
               },
               {
@@ -14756,16 +14650,8 @@ export class MasterFieldConfigService {
                 config: {
                   type: 'text',
                   editable: true,
-                  validations: {
-                    required: false,
-                    pattern: '^[A-Za-z0-9\\s\\-_\\./]+$'
-                  },
-                  errorMessages: {
-                    pattern: 'Middle name can only contain letters, spaces, hyphens, underscores, and dots'
-                  }
                 },
                 placeholder: 'Enter Middle Name',
-                specialCase: './-_',
                 transformType: 'firstLetterUpper'
               },
               {
@@ -14777,15 +14663,12 @@ export class MasterFieldConfigService {
                   editable: true,
                   validations: {
                     required: true,
-                    pattern: '^[A-Za-z0-9\\s\\-_\\./]+$'
                   },
                   errorMessages: {
                     required: 'Last name is required',
-                    pattern: 'Last name can only contain letters, spaces, hyphens, underscores, and dots'
                   }
                 },
                 placeholder: 'Enter Last Name',
-                specialCase: './-_',
                 transformType: 'firstLetterUpper'
               },
               {
@@ -14818,12 +14701,10 @@ export class MasterFieldConfigService {
                   validations: {
                     required: true,
                     email: true,
-                    pattern: '^(?![.])[a-zA-Z0-9._%+-]+(?<![.])@[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+)*\\.[a-zA-Z]{2,}$'
                   },
                   errorMessages: {
                     required: 'Email address is required',
                     email: 'Please enter a valid email address',
-                    pattern: 'Please enter a valid email address format'
                   }
                 },
                 placeholder: 'e.g. example@email.com',
@@ -15415,7 +15296,6 @@ export class MasterFieldConfigService {
                   errorMessages: {
                   }
                 },
-                specialCase: ".,-",
                 transformType: 'firstLetterUpper'
               },
             ]
@@ -15494,8 +15374,7 @@ export class MasterFieldConfigService {
                   }
                 },
                 placeholder: 'Enter Contact Person Name',
-                transformType: 'capitalizeWithNumbers',
-                specialCase: './-_'
+                transformType: 'capitalizeWithNumbers'
               },
               {
                 name: 'phone',
@@ -15550,8 +15429,7 @@ export class MasterFieldConfigService {
                     pattern: 'Address can only contain letters, numbers, spaces, and common punctuation'
                   }
                 },
-                placeholder: "e.g. 123 Main St, Apt 4B",
-                specialCase: "-./#&, ()'"
+                placeholder: "e.g. 123 Main St, Apt 4B"
               }
             ]
           }
@@ -15724,8 +15602,7 @@ export class MasterFieldConfigService {
                   }
                 },
                 placeholder: 'Enter Remarks',
-                transformType: 'capitalizeWithNumbers',
-                specialCase: ".,-'/()&"
+                transformType: 'capitalizeWithNumbers'
               }
             ]
           },
@@ -16012,7 +15889,6 @@ export class MasterFieldConfigService {
                     required: 'Application name is required'
                   }
                 },
-                specialCase: '.,;-_/:"()',
                 transformType: 'capitalizeWithNumbers',
                 placeholder: 'Enter Application Name'
               },
@@ -16032,7 +15908,6 @@ export class MasterFieldConfigService {
                 },
                 transformType: 'lowercase',
                 placeholder: 'e.g. https://dev.tms.com',
-                specialCase: ':/.-'
               },
               {
                 name: 'applicationStagingURL',
@@ -16050,7 +15925,6 @@ export class MasterFieldConfigService {
                 },
                 transformType: 'lowercase',
                 placeholder: 'e.g. https://staging.tms.com',
-                specialCase: ':/.-'
               },
               {
                 name: 'applicationProdURL',
@@ -16067,8 +15941,7 @@ export class MasterFieldConfigService {
                   }
                 },
                 transformType: 'lowercase',
-                placeholder: 'e.g. https://tms.com',
-                specialCase: ':/.-'
+                placeholder: 'e.g. https://tms.com'
               },
               {
                 name: 'supportHeadId',
@@ -16137,8 +16010,7 @@ export class MasterFieldConfigService {
                   }
                 },
                 transformType: 'capitalizeWithNumbers',
-                placeholder: 'e.g. React',
-                specialCase: '-._:"'
+                placeholder: 'e.g. React'
               },
               {
                 name: 'technologyBackEnd',
@@ -16155,8 +16027,7 @@ export class MasterFieldConfigService {
                   }
                 },
                 transformType: 'capitalizeWithNumbers',
-                placeholder: 'e.g. Node.js',
-                specialCase: '-/_:".'
+                placeholder: 'e.g. Node.js'
               },
               {
                 name: 'technologyDatabase',
@@ -16170,8 +16041,7 @@ export class MasterFieldConfigService {
                   }
                 },
                 transformType: 'capitalizeWithNumbers',
-                placeholder: 'e.g. PostgreSQL',
-                specialCase: '-.'
+                placeholder: 'e.g. PostgreSQL'
               },
               {
                 name: 'contactPerson',
@@ -16185,7 +16055,6 @@ export class MasterFieldConfigService {
                   }
                 },
                 transformType: 'capitalizeWithNumbers',
-                specialCase: '-_/ .',
                 placeholder: 'e.g. Ashish Kumar'
               }
             ]
@@ -16453,8 +16322,7 @@ export class MasterFieldConfigService {
                   }
                 },
                 transformType: 'capitalizeWithNumbers',
-                placeholder: 'e.g. Urgent tickets only',
-                specialCase: "-.,'/()"
+                placeholder: 'placeholder.enterRemarkOptional',
               }
             ]
           }
@@ -16561,8 +16429,7 @@ export class MasterFieldConfigService {
                   }
                 },
                 transformType: 'capitalizeWithNumbers',
-                placeholder: 'placeholder.selectCategory',
-                specialCase: '- /.:\|#$%"&'
+                placeholder: 'placeholder.selectCategory'
               },
               {
                 name: 'moduleCode',
@@ -16573,8 +16440,7 @@ export class MasterFieldConfigService {
                   editable: true,
                 },
                 transformType: 'allUppercase',
-                placeholder: 'e.g. TRACKING_API',
-                specialCase: '!@#$%^&*()_+-={}[]|\:;"< > , . ? / ~ `'
+                placeholder: 'e.g. TRACKING_API'
               },
               {
                 name: 'description',
@@ -16587,8 +16453,7 @@ export class MasterFieldConfigService {
                   }
                 },
                 transformType: 'capitalizeWithNumbers',
-                placeholder: 'placeholder.description',
-                specialCase: '- /.:\|#$%"&'
+                placeholder: 'placeholder.description'
               },
               {
                 name: 'baseUrl',
@@ -16602,8 +16467,7 @@ export class MasterFieldConfigService {
                   }
                 },
                 transformType: 'lowercase',
-                placeholder: 'https://dev.tms.com',
-                specialCase: '!@#$%^&*()_+-={}[]|\:;"< > , . ? / ~ `'
+                placeholder: 'https://dev.tms.com'
               },
               {
                 name: 'displayOrder',
@@ -16667,8 +16531,7 @@ export class MasterFieldConfigService {
                             required: true
                           }
                         },
-                        placeholder: 'Enter API Name',
-                        specialCase: '!@#$%^&*()_+-={}[]|\:;"< > , . ? / ~ `'
+                        placeholder: 'Enter API Name'
                       },
                       {
                         name: 'apiCode',
@@ -16682,8 +16545,7 @@ export class MasterFieldConfigService {
                           }
                         },
                         transformType: 'allUppercase',
-                        placeholder: 'e.g. TRACKING_FETCH',
-                        specialCase: '!@#$%^&*()_+-={}[]|\:;"< > , . ? / ~ `'
+                        placeholder: 'e.g. TRACKING_FETCH'
                       },
                       {
                         name: 'path',
@@ -16696,8 +16558,7 @@ export class MasterFieldConfigService {
                             required: true
                           }
                         },
-                        placeholder: 'e.g. /ticket/add-ticket',
-                        specialCase: '!@#$%^&*()_+-={}[]|\:;"< > , . ? / ~ `'
+                        placeholder: 'e.g. /ticket/add-ticket'
                       },
                       {
                         name: 'fullUrl',
@@ -16710,8 +16571,7 @@ export class MasterFieldConfigService {
                             required: false
                           }
                         },
-                        placeholder: 'Auto-generated full URL',
-                        specialCase: '!@#$%^&*()_+-={}[]|\:;"< > , . ? / ~ `'
+                        placeholder: 'Auto-generated full URL'
                       },
                       {
                         name: 'method',
@@ -16793,8 +16653,7 @@ export class MasterFieldConfigService {
                         config: {
                           editable: true,
                         },
-                        placeholder: 'Enter Handler Key',
-                        specialCase: '!@#$%^&*()_+-={}[]|\:;"< > , . ? / ~ `'
+                        placeholder: 'Enter Handler Key'
                       },
                       {
                         name: 'authType',
@@ -16875,8 +16734,7 @@ export class MasterFieldConfigService {
                         config: {
                           editable: true,
                         },
-                        placeholder: 'Enter Description',
-                        specialCase: '!@#$%^&*()_+-={}[]|\:;"< > , . ? / ~ `'
+                        placeholder: 'Enter Description'
                       },
                       {
                         name: 'isSchedulable',
@@ -17014,7 +16872,6 @@ export class MasterFieldConfigService {
                   }
                 },
                 transformType: 'capitalizeWithNumbers',
-                specialCase: '.,;-_/:"()',
                 placeholder: 'Problem Type'
               },
               {
@@ -17032,7 +16889,6 @@ export class MasterFieldConfigService {
                   }
                 },
                 transformType: 'capitalizeWithNumbers',
-                specialCase: '.,;-_/:"()',
                 placeholder: 'Problem Details'
               },
               {
@@ -17050,8 +16906,7 @@ export class MasterFieldConfigService {
                   }
                 },
                 transformType: 'capitalizeWithNumbers',
-                placeholder: 'Summary',
-                specialCase: '.,;-_/:"()'
+                placeholder: 'Summary'
               }
             ]
           }
@@ -17214,7 +17069,6 @@ export class MasterFieldConfigService {
                 },
                 placeholder: 'Transaction',
                 transformType: 'capitalizeWithNumbers',
-                specialCase: '.,;-_/:"()'
               },
               {
                 name: 'trxAction',
@@ -17231,8 +17085,7 @@ export class MasterFieldConfigService {
                   }
                 },
                 placeholder: 'Transaction Action',
-                transformType: 'capitalizeWithNumbers',
-                specialCase: '.,;-_/:"()'
+                transformType: 'capitalizeWithNumbers'
               },
               {
                 name: 'description',
@@ -17246,8 +17099,7 @@ export class MasterFieldConfigService {
                   }
                 },
                 placeholder: 'Description',
-                transformType: 'capitalizeWithNumbers',
-                specialCase: '.,;-_/:"()'
+                transformType: 'capitalizeWithNumbers'
               },
               {
                 name: 'creditAccountName',
@@ -17261,8 +17113,7 @@ export class MasterFieldConfigService {
                   }
                 },
                 placeholder: 'Credit Account Name',
-                transformType: 'capitalizeWithNumbers',
-                specialCase: '.,;-_/:"()'
+                transformType: 'capitalizeWithNumbers'
               },
               {
                 name: 'creditAccountId',
@@ -17299,8 +17150,7 @@ export class MasterFieldConfigService {
                   }
                 },
                 placeholder: 'Credit Account Description',
-                transformType: 'capitalizeWithNumbers',
-                specialCase: '.,; -_/:"()'
+                transformType: 'capitalizeWithNumbers'
               },
               {
                 name: 'debitAccountName',
@@ -17314,8 +17164,7 @@ export class MasterFieldConfigService {
                   }
                 },
                 placeholder: 'Debit Account Name',
-                transformType: 'capitalizeWithNumbers',
-                specialCase: '.,;-_/ :"()'
+                transformType: 'capitalizeWithNumbers'
               },
               {
                 name: 'debitAccountId',
@@ -17356,8 +17205,7 @@ export class MasterFieldConfigService {
                   }
                 },
                 placeholder: 'Debit Account Description',
-                transformType: 'capitalizeWithNumbers',
-                specialCase: '.,;-_/:"()'
+                transformType: 'capitalizeWithNumbers'
               },
               {
                 name: 'narration',
@@ -17371,8 +17219,7 @@ export class MasterFieldConfigService {
                   }
                 },
                 placeholder: 'Narration',
-                transformType: 'capitalizeWithNumbers',
-                specialCase: '.,;-_ <>?\|[!@#$%^&*]]{}/:"()'
+                transformType: 'capitalizeWithNumbers'
               },
               {
                 name: 'validation',
@@ -17386,8 +17233,7 @@ export class MasterFieldConfigService {
                   }
                 },
                 placeholder: 'Validation',
-                transformType: 'capitalizeWithNumbers',
-                specialCase: '.,;-_ <>?\|[!@#$%^&*]]{}/:"()'
+                transformType: 'capitalizeWithNumbers'
               },
               {
                 name: 'valuationrule',
@@ -17401,8 +17247,7 @@ export class MasterFieldConfigService {
                   }
                 },
                 placeholder: 'Valuation Rule',
-                transformType: 'capitalizeWithNumbers',
-                specialCase: '.,;-_ <>?\|[!@#$%^&*]]{}/:"()'
+                transformType: 'capitalizeWithNumbers'
               },
               {
                 name: 'remarks',
@@ -17416,8 +17261,7 @@ export class MasterFieldConfigService {
                   }
                 },
                 placeholder: 'Remarks',
-                transformType: 'capitalizeWithNumbers',
-                specialCase: '.,;-_ <>?\|[!@#$%^&*]]{}/:"()'
+                transformType: 'capitalizeWithNumbers'
               }
 
             ]
@@ -17556,8 +17400,7 @@ export class MasterFieldConfigService {
                   }
                 },
                 placeholder: 'Enter user uom',
-                transformType: 'allUppercase',
-                specialCase: '!@#$%^&*()_+-={}[]|\:;"< > , . ? / ~ `'
+                transformType: 'allUppercase'
               },
               {
                 name: 'capacity',
@@ -21136,8 +20979,7 @@ export class MasterFieldConfigService {
                     required: false,
                   }
                 },
-                transformType: 'allUppercase',
-                specialCase: '- '
+                transformType: 'allUppercase'
               },
               {
                 name: 'weightuom',
@@ -21909,8 +21751,7 @@ export class MasterFieldConfigService {
                     pattern: 'Default location must contain only uppercase letters, numbers, and hyphens'
                   }
                 },
-                transformType: 'firstLetterUpper',
-                specialCase: '-'
+                transformType: 'firstLetterUpper'
               },
               {
                 name: 'safetyStock',
@@ -22132,8 +21973,7 @@ export class MasterFieldConfigService {
                     pattern: 'Asset Id can only contain Capital letters, numbers, hyphens like AST-111'
                   }
                 },
-                tranzsformType: 'capitalizeWithNumbers',
-                specialCase: '- '
+                tranzsformType: 'capitalizeWithNumbers'
               },
               {
                 name: 'depreciationMethodId',

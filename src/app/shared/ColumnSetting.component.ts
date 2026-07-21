@@ -24,6 +24,7 @@ export interface ColumnSetting {
   nestedHeaders?: { field: string; headerName: string }[];
   isDate?: boolean;
   isDateTime?: boolean;
+  isEditable?: boolean;
 }
 
 @Component({

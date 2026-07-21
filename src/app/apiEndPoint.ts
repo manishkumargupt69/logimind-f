@@ -1271,7 +1271,8 @@ export const TRIP_ADVANCE_REQUEST_ENDPOINTS = {
     GET_DETAIL: `tripAdvanceRequest/details-tripAdvanceRequest`,
     UPDATE_STATUS: `tripAdvanceRequest/update-status`,
     PROCESS_DISBURSEMENT: `tripAdvanceRequest/process-disbursement`,
-    UNSETTLED_ADVANCE: `tripAdvanceRequest/unsettled-advance`
+    UNSETTLED_ADVANCE: `tripAdvanceRequest/unsettled-advance`,
+    CANCEL: `tripAdvanceRequest/cancel-tripAdvanceRequest`
 };
 export const BUDGET_ASSIGNMENT_ENDPOINTS = {
     GET_BY_VEHICLE: `budgetAssignment/get-by-vehicle`,
