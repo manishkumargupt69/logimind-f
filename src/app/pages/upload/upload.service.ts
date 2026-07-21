@@ -47,4 +47,10 @@ export class UploadService {
         );
     }
 
+    downloadUploadFile(tempId: string): Observable<any> {
+        return this.apiClient.get<any>(
+            `${BULK_UPLOAD_ENDPOINTS['DOWNLOAD_UPLOAD_FILE']}/${tempId}`
+        );
+    }
+
 }

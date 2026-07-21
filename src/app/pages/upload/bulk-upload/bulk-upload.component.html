@@ -27,5 +27,6 @@
   [button1Tooltip]="t('tooltips.validRecords', 'Valid Records')"
   (selectionChange)="onSelectionChange($event)"
   [button1Enable]="isButton1Enabled"
-  (button1Function)="openValidRecordForm($event)"></app-master-list>
+  (button1Function)="openValidRecordForm($event)"
+  (hyperLinkClicked)="onHyperLinkClicked($event)"></app-master-list>
 <p-confirmDialog></p-confirmDialog>
