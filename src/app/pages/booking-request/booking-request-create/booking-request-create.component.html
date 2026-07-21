@@ -168,19 +168,30 @@
                 </div>
               </div>
 
+              <div class="form-field" *ngIf="isFieldVisible('billingPartyId')">
+                <label for="billingPartyId">
+                  {{ t('label.billingParty', 'Billing Party') }} <span class="required" *ngIf="isFieldRequired('billingPartyId')">*</span>
+                </label>
+                <p-dropdown id="billingPartyId" [appendTo]="'body'" [options]="billingPartyOptions"
+                  [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="billingPartyId"
+                  [placeholder]="t('placeholder.selectBillingParty', 'Select Billing Party')" class="w-full"
+                  [showClear]="!isReadOnly" optionLabel="label" optionValue="value" [filter]="true"
+                  (onFilter)="onBillingPartyTypeahead($event)"></p-dropdown>
+                <div class="error-message"
+                  *ngIf="bookingForm.get('billingPartyId')?.invalid && bookingForm.get('billingPartyId')?.touched">
+                  {{ t('errorMessages.billingPartyRequired', 'Billing Party is required') }}
+                </div>
+              </div>
 
               <div class="form-field" *ngIf="isFieldVisible('consignorId')">
-                <label for="consignorId">
+                <label for="consignorId" style="display: flex; align-items: center; gap: 0.35rem;">
                   {{ t('label.consignor', 'Consignor Name') }} <span class="required" *ngIf="isFieldRequired('consignorId')">*</span>
-                  <button *ngIf="showConsignorConsigneeAddButton && !isReadOnly" pButton type="button"
-                    icon="pi pi-user-plus" class="p-button-rounded p-button-primary" style="
-                          width: 20px;
-                          height: 20px;
-                          padding: 0;
-                          align-items: center;
-                          justify-content: center;
-                        " (click)="openAddConsignorConsigneePopup('consignor')">
-                  </button>
+                  <i *ngIf="showConsignorConsigneeAddButton && !isReadOnly"
+                    class="pi pi-user-plus cursor-pointer"
+                    style="font-size: 0.9rem; color: var(--primary-color); font-weight: 700;"
+                    [pTooltip]="t('tooltip.addConsignor', 'Add Consignor')"
+                    tooltipPosition="top"
+                    (click)="openAddConsignorConsigneePopup('consignor')"></i>
                 </label>
                 <p-dropdown id="consignorId" [options]="consignorOptions" formControlName="consignorId"
                   [placeholder]="t('placeholder.selectConsignor', 'Select Consignor')" [appendTo]="'body'" [baseZIndex]="2000" [disabled]="isReadOnly"
@@ -208,17 +219,14 @@
 
 
               <div class="form-field" *ngIf="isFieldVisible('consigneeId')">
-                <label for="consigneeId">
+                <label for="consigneeId" style="display: flex; align-items: center; gap: 0.35rem;">
                   {{ t('label.consignee', 'Consignee Name') }} <span class="required" *ngIf="isFieldRequired('consigneeId')">*</span>
-                  <button *ngIf="showConsignorConsigneeAddButton && !isReadOnly" pButton type="button"
-                    [disabled]="isReadOnly" icon="pi pi-user-plus" class="p-button-rounded p-button-primary" style="
-                          width: 20px;
-                          height: 20px;
-                          padding: 0;
-                          align-items: center;
-                          justify-content: center;
-                        " (click)="openAddConsignorConsigneePopup('consignee')">
-                  </button>
+                  <i *ngIf="showConsignorConsigneeAddButton && !isReadOnly"
+                    class="pi pi-user-plus cursor-pointer"
+                    style="font-size: 0.9rem; color: var(--primary-color); font-weight: 700;"
+                    [pTooltip]="t('tooltip.addConsignee', 'Add Consignee')"
+                    tooltipPosition="top"
+                    (click)="openAddConsignorConsigneePopup('consignee')"></i>
                 </label>
                 <p-dropdown id="consigneeId" [options]="consigneeOptions" formControlName="consigneeId"
                   [placeholder]="t('placeholder.selectConsignee', 'Select Consignee')" [appendTo]="'body'" [disabled]="isReadOnly" [readonly]="isReadOnly"
@@ -261,7 +269,7 @@
 
               <div class="form-field" *ngIf="isFieldVisible('loadWeight')">
                 <label>
-                  {{ t('label.loadWeight', 'Load Weight') }}<span class="required" *ngIf="isFieldRequired('loadWeight')"></span>
+                  {{ t('label.loadWeight', 'Load Weight') }}<span class="required" *ngIf="isFieldRequired('loadWeight')">*</span>
                 </label>
                 <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly" type="number"
                   formControlName="loadWeight" [placeholder]="t('placeholder.enterLoadWeight', 'Enter Load Weight')" class="w-full" />
@@ -320,7 +328,7 @@
 
               <div class="form-field" *ngIf="isFieldVisible('riskCoverAmount')">
                 <label>
-                  {{ t('label.riskCoverAmount', 'Risk cover amount') }} <span class="required" *ngIf="isFieldRequired('riskCoverAmount')"></span>
+                  {{ t('label.riskCoverAmount', 'Risk cover amount') }} <span class="required" *ngIf="isFieldRequired('riskCoverAmount')">*</span>
                 </label>
                 <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly" type="number"
                   formControlName="riskCoverAmount" [placeholder]="t('placeholder.enterRiskCoverAmount', 'Enter Risk cover amount')" class="w-full" />
@@ -1814,7 +1822,13 @@
         (click)="onSubmit()"></button>
     </div>
 
-    <div class="flex gap-2 justify-end flex-grow">
+    <div class="flex gap-2 justify-end flex-grow" style="align-items: center;">
+      <i *ngIf="bookingForm.invalid && !isReadOnly"
+        class="pi pi-info-circle cursor-pointer"
+        [pTooltip]="t('buttons.showErrors', 'Show Errors')" tooltipPosition="top"
+        style="font-size: 1.1rem; color: #dc2626; line-height: 1; display: block; align-self: center;"
+        (click)="showValidationErrorsDialog = true"></i>
+
       <button pButton type="button" [label]="t('buttons.back', 'Previous')" icon="pi pi-chevron-left" class="p-button p-button-primary"
         (click)="previousStep()" [disabled]="currentStep === 1"></button>
 
@@ -1825,6 +1839,32 @@
 
   <p-confirmDialog [header]="t('dialogs.confirmation', 'Confirm Action')" icon="pi pi-exclamation-triangle" [acceptLabel]="t('buttons.yes', 'Yes')"
     [rejectLabel]="t('buttons.no', 'No')"></p-confirmDialog>
+
+  <!-- Validation Errors Dialog -->
+  <p-dialog
+    [(visible)]="showValidationErrorsDialog"
+    [modal]="true"
+    [closable]="true"
+    [header]="t('dialogs.validationErrors', 'Validation Errors')"
+    [style]="{width: '440px'}">
+    <div style="max-height: 60vh; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; gap: 0.4rem;">
+      <ng-container *ngFor="let err of getValidationErrors()">
+        <div style="display:flex; align-items:center; gap:0.5rem; padding:0.4rem 0.65rem; border-radius:6px; background:#fff5f5; border:1px solid #fecaca;">
+          <i class="pi pi-times-circle" style="color:#dc2626; font-size:0.75rem; flex-shrink:0;"></i>
+          <span style="font-size:0.82rem; color:#dc2626; font-weight:500;">{{ err.message }}</span>
+        </div>
+      </ng-container>
+      <div *ngIf="getValidationErrors().length === 0"
+        style="display:flex; align-items:center; gap:0.5rem; padding:0.4rem 0.65rem; border-radius:6px; background:#f0fdf4; border:1px solid #bbf7d0;">
+        <i class="pi pi-check-circle" style="color:#16a34a; font-size:0.75rem;"></i>
+        <span style="font-size:0.82rem; color:#15803d; font-weight:500;">{{ t('info.noVisibleErrors', 'No visible field errors found.') }}</span>
+      </div>
+    </div>
+    <ng-template pTemplate="footer">
+      <button pButton type="button" [label]="t('buttons.close', 'Close')" icon="pi pi-times"
+        class="p-button p-button-secondary" (click)="showValidationErrorsDialog = false"></button>
+    </ng-template>
+  </p-dialog>
 
   <p-dialog [header]="t('dialogs.addForm', 'Add Form')" *ngIf="showAddConsignorConsigneeDialog" [(visible)]="showAddConsignorConsigneeDialog"
     [modal]="true" [closable]="true" [style]="{width: '1200px', height: 'auto' }">
