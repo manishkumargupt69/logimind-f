@@ -163,16 +163,26 @@ export class DynamicOptionsService {
         };
       }
     }
-    // Include the currently-selected child value inside filters.id so the backend
-    // can ensure that item is returned alongside the parent-filtered results.
-    // Only send when optionValue resolves to 'id' (numeric/uuid PKs); skip for
-    // string-based option values like 'code', 'codeValue', 'name', etc.
+    // Include the currently-selected child value so the backend ensures that item is
+    // returned alongside the parent-filtered results (edit-mode prefill).
+    // Only applies when optionValue resolves to 'id'.
     const optionValueKey = fieldOptions.optionValue || 'id';
     if (selectedChildValue != null && selectedChildValue !== '' && optionValueKey === 'id') {
-      requestPayload.filters = {
-        ...requestPayload.filters,
-        id: selectedChildValue
-      };
+      if (fieldOptions.searchPayloadKey && fieldOptions.isSearchPayloadkeyArray) {
+        // For array-relation fields (e.g. searchPayloadKey:'area.code', isSearchPayloadkeyArray:true)
+        // replace the last path segment with 'id' and build the nested some-filter.
+        // 'area.code' → replace last → 'area.id' → { area: { some: { id: selectedChildValue } } }
+        const keyParts: string[] = fieldOptions.searchPayloadKey.split('.');
+        keyParts[keyParts.length - 1] = 'id';
+        const innerFilter = keyParts
+          .slice(1)
+          .reduceRight((acc: any, key: string) => ({ [key]: acc }), selectedChildValue as any);
+        const arrayFilter = { [keyParts[0]]: { some: innerFilter } };
+        requestPayload.filters = { ...requestPayload.filters, ...arrayFilter };
+      } else {
+        // Standard flat id filter
+        requestPayload.filters = { ...requestPayload.filters, id: selectedChildValue };
+      }
     }
     return this.http.post(`${this.baseUrl}${endpoint}`, requestPayload).pipe(
       map((res: any) => {
