@@ -173,6 +173,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "articleExcelPreview": "Article List - Excel Import Preview",
         "loadingTab": "Loading {tabName}...",
         "addForm": "Add Form",
+        "validationErrors": "Validation Errors",
         "assignAsset": "Assign Asset",
         "submitWorkflowConfirmation": "Are you sure you want to create data? After submit this workflow will be created.",
         "jobExecutionDetails": "Job Execution Details",
@@ -288,6 +289,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "next": "Next",
         "validate": "Validate",
         "addAdditionalService": "Add Additional Service",
+        "showErrors": "Show Errors",
         "downloadSample": "Download Sample",
         "uploadExcel": "Upload Excel",
         "downloadExcel": "Download Excel",
@@ -1280,7 +1282,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "name": "Name",
         "description": "Description",
         "type": "Type",
-        "category": "Pay Category",
+        "category": "Category",
         "actions": "Actions",
         "standardContract": "Standard Contract",
         "customer": "Customer",
@@ -1982,7 +1984,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "failedToSubmitJobSheet": "Failed to submit Job Sheet",
         "jobSheetNotFound": "Job Sheet ID not found.",
         "consumedQtyNonNegative": "Consumed quantity must be greater than or equal to 0",
-        "failedToCloseJobSheet": "Failed to close Job Sheet"
+        "failedToCloseJobSheet": "Failed to close Job Sheet",
+        "isRequired": "is required",
+        "serviceNetworkRequired": "Service Network is required. Please select a valid service and sub-service combination."
     },
     "common": {
         "success": "Record saved successfully.",
@@ -2110,7 +2114,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "uploadSuccess": "Excel uploaded and processed successfully.",
         "loadingPreview": "Loading preview...",
         "noPreviewAvailable": "No preview available.",
-        "jobSheetClosedOperationally": "Job Sheet operationally closed successfully."
+        "jobSheetClosedOperationally": "Job Sheet operationally closed successfully.",
+        "validationErrorsHint": "Please fix the following errors before saving or submitting:",
+        "noVisibleErrors": "No visible field errors found."
     },
     "meta": {
         "lang": "en",
