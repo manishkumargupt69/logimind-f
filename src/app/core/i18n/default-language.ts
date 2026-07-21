@@ -1702,6 +1702,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "hsdLtr": "HSD Ltr",
         "advancePurpose": "Advance Purpose",
         "tripAdvanceAmount": "Trip Advance Amount",
+        "advRequest": "Adv Request",
+        "cancelRequest": "Cancel Request",
         "preventiveMaintenance": "Work List",
         "loadingSchedule": "Loading preventive schedule...",
         "pmScheduleInfo": "Pre-filled from schedule. Select items to include. Mandatory items are auto-selected.",
