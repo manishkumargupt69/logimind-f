@@ -42,6 +42,7 @@ export const BOOKING_FORM_VISIBILITY_CONFIG: FieldVisibilityConfig[] = [
   { key: 'riskCoverId', visible: true },
   { key: 'brStatusId', visible: true },
   { key: 'customerContractId', visible: true },
+  { key: 'billingPartyId', visible: true },
   { key: 'transportServiceTypeId', visible: true },
   { key: 'transportSubService', visible: true },
   { key: 'bookingBranchId', visible: true },

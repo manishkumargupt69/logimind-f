@@ -533,6 +533,10 @@ export const BOOKING_ENDPOINTS = {
     GENERATE_ISSUE_SLIP: 'bookingJob/generate-issueSlip',
     SAVE_ISSUE_SLIP: 'bookingJob/save-issueSlip'
 };
+export const PACKING_MATERIAL_ISSUE_ENDPOINTS = {
+    ADD: 'packingMaterialIssueagainstjob/add-packing-material-issue',
+    UPDATE: 'packingMaterialIssueagainstjob/update-packing-material-issue',
+};
 export const CNMANAGEMENT_ENDPOINTS = {
     ADD: 'cnManagement/add-cnManagement',
     GET_ALL: 'cnManagement/search-cnManagement',

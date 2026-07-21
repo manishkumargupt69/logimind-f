@@ -203,7 +203,10 @@ export class MobileCountryInputComponent {
 
   private syncSelectedCountry(countryValue: string | null): void {
     const companyCountry = this.getSelectedCompanyCountry();
-    const matchedCountry = companyCountry
+    // Use company country only as a default when no explicit country value is provided.
+    // If the user (or a form binding) has already set a country, honour that selection
+    // instead of overriding it with the company country every time valueChanges fires.
+    const matchedCountry = (!countryValue && companyCountry)
       ? this.findCountryByCompanyCountry(companyCountry)
       : this.findCountry(countryValue);
 

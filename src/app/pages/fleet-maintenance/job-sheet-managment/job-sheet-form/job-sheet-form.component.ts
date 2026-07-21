@@ -233,10 +233,17 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
   addPmItem(item?: any): void {
     if (item?.workItemId) {
-      const exists = this.preventiveMaintenances.controls.some(
+      const existingCtrl = this.preventiveMaintenances.controls.find(
         ctrl => ctrl.get('workItemId')?.value === item.workItemId
       );
-      if (exists) return;
+      if (existingCtrl) {
+        if (existingCtrl.get('isRemoved')?.value) {
+          existingCtrl.patchValue({ isRemoved: false, selected: true });
+          this.cdr.markForCheck();
+          return;
+        }
+        return;
+      }
     }
 
     const workGroupName = item?.workGroupName || item?.workGroup?.itemWorkSubGroup?.codeValue || item?.workGroup?.description || '';
@@ -244,6 +251,11 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
     const workItemId = item?.workItemId;
     const sched = workItemId ? this.store.findScheduleDetail(workItemId) : null;
+
+    const isPreventive = item?.isPreventive !== undefined && item?.isPreventive !== null
+      ? item.isPreventive
+      : (item?.scheduleDetailId || sched?.id ? true : false);
+    const isRemoved = item?.isRemoved ?? false;
 
     const everyRunKm = item?.everyRunKm !== undefined && item?.everyRunKm !== null
       ? item.everyRunKm
@@ -297,6 +309,8 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       lineNo: [item?.lineNo || (this.preventiveMaintenances.length + 1)],
       selected: [initialDueStatus.isDue],
       additional: [item?.additional ?? false],
+      isPreventive: [isPreventive],
+      isRemoved: [isRemoved],
       scheduleDetailId: [item?.scheduleDetailId || sched?.id || null],
       workGroupId: [item?.workGroupId || null, Validators.required],
       workItemId: [workItemId || null, Validators.required],
@@ -324,15 +338,15 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
   addMissedPmAndSave(item: any): void {
     if (this.isReadOnly) return;
     this.addPmItem(item);
-    
+
     // In Angular, we need to defer the save slightly to allow FormArray to update fully
     setTimeout(() => {
-       // Using bracket notation to bypass private access for saveStep3 if needed,
-       // but since we are in the same class, we can call it directly:
-       (this as any).saveStep3(() => {
-           this.utilityService.showSuccess(this.t('successMessages.pmAdded', 'Preventive Maintenance item added successfully.'));
-           this.cdr.markForCheck();
-       });
+      // Using bracket notation to bypass private access for saveStep3 if needed,
+      // but since we are in the same class, we can call it directly:
+      (this as any).saveStep3(() => {
+        this.utilityService.showSuccess(this.t('successMessages.pmAdded', 'Preventive Maintenance item added successfully.'));
+        this.cdr.markForCheck();
+      });
     }, 50);
   }
 
@@ -345,9 +359,18 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       const everyRunKm = ctrl.get('everyRunKm')?.value;
       const periodDays = ctrl.get('periodDays')?.value;
 
+      const fallbackKm = (lastJobKmRunVal !== null && lastJobKmRunVal !== undefined)
+        ? Number(lastJobKmRunVal)
+        : (this.store.vehicleInfo?.initialKm ?? 0);
+
+      const fallbackDate = lastJobDateVal
+        || this.store.vehicleInfo?.purchaseDate
+        || this.store.vehicleInfo?.registrationDate
+        || null;
+
       const res = this.store.calculateDueStatusWithValues({
-        lastJobKmRun: lastJobKmRunVal !== null ? lastJobKmRunVal : 0,
-        lastJobDate: lastJobDateVal || this.store.vehicleInfo?.registrationDate || null,
+        lastJobKmRun: fallbackKm,
+        lastJobDate: fallbackDate,
         everyRunKm: everyRunKm,
         periodDays: periodDays,
         currentKm: this.store.currentKm
@@ -361,11 +384,11 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         overdueKm: overdueKmVal,
         overdueDays: overdueDaysVal,
         dueDate: res.dueDate || null,
-        dueKm: everyRunKm ? ((lastJobKmRunVal !== null ? lastJobKmRunVal : 0) + everyRunKm) : null,
+        dueKm: everyRunKm ? (fallbackKm + everyRunKm) : null,
         selected: isDue
       }, { emitEvent: false });
     });
-    
+
     // Trigger formArray valueChanges once after all patching is done
     this.preventiveMaintenances.updateValueAndValidity();
     this.cdr.markForCheck();
@@ -373,13 +396,34 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
   removePmItem(index: number): void {
     if (this.isReadOnly) return;
-    const pmCtrl = this.preventiveMaintenances.at(index);
+
+    const activeControls = this.preventiveMaintenances.controls.filter(
+      (ctrl) => !ctrl.get('isRemoved')?.value
+    );
+
+    const pmCtrl = (activeControls[index] as FormGroup) || (this.preventiveMaintenances.at(index) as FormGroup);
+    if (!pmCtrl) return;
+
+    const isPreventive = pmCtrl.get('isPreventive')?.value === true;
     const workItemId = pmCtrl.get('workItemId')?.value;
 
-    this.preventiveMaintenances.removeAt(index);
-    this.preventiveMaintenances.controls.forEach((ctrl, idx) => {
-      ctrl.get('lineNo')?.setValue(idx + 1);
+    if (isPreventive) {
+      pmCtrl.patchValue({ isRemoved: true });
+    } else {
+      const actualIdx = this.preventiveMaintenances.controls.indexOf(pmCtrl);
+      if (actualIdx !== -1) {
+        this.preventiveMaintenances.removeAt(actualIdx);
+      }
+    }
+
+    let activeLineNo = 1;
+    this.preventiveMaintenances.controls.forEach((ctrl) => {
+      if (!ctrl.get('isRemoved')?.value) {
+        ctrl.get('lineNo')?.setValue(activeLineNo++);
+      }
     });
+
+    this.preventiveMaintenances.updateValueAndValidity();
 
     if (workItemId) {
       const complaintCtrl = this.driverComplaints.controls.find(
@@ -540,7 +584,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
     const isDuplicate = this.preventiveMaintenances.controls.some((ctrl, idx) => {
       if (this.editingPmIndex !== null && idx === this.editingPmIndex) return false;
-      return ctrl.get('workItemId')?.value === formVal.workItemId;
+      return !ctrl.get('isRemoved')?.value && ctrl.get('workItemId')?.value === formVal.workItemId;
     });
 
     if (isDuplicate) {
@@ -567,6 +611,8 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       const pmData: PreventiveMaintenanceItem = {
         selected: true,
         additional: true,
+        isPreventive: false,
+        isRemoved: false,
         workGroupId: formVal.workGroupId,
         workGroupName: workGroupName,
         workItemId: formVal.workItemId,
@@ -1158,6 +1204,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       remarks: orm.remarks || null,
       fleetSupervisorRemarks: orm.fleetSupervisorRemarks || null,
       maintenanceSupervisorRemarks: orm.maintenanceSupervisorRemarks || null,
+      maintenanceSupervisorName: orm.maintenanceSupervisorName || orm.maintenanceSupervisor?.nameCode || orm.maintenanceSupervisor?.name || null,
       verificationDate: formatToISODate(orm.verificationDate),
       verifiedBy: orm.verifiedBy || null,
       verificationRemarks: orm.verificationRemarks || null,
@@ -1170,7 +1217,16 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       const natureVal = orm.ormNature?.codeValue || orm.ormNature || null;
       const statusVal = orm.status?.codeValue || orm.ormStatus?.codeValue || orm.ormStatus || orm.status || null;
       const reqAmt = orm.approxAmount !== undefined ? orm.approxAmount : orm.requestedAmount;
-      return { ...orm, ormType: typeVal, ormNature: natureVal, ormStatus: statusVal, requestedAmount: reqAmt, approxAmount: reqAmt };
+      const maintSupName = orm.maintenanceSupervisorName || orm.maintenanceSupervisor?.nameCode || orm.maintenanceSupervisor?.name || null;
+      return {
+        ...orm,
+        ormType: typeVal,
+        ormNature: natureVal,
+        ormStatus: statusVal,
+        requestedAmount: reqAmt,
+        approxAmount: reqAmt,
+        maintenanceSupervisorName: maintSupName
+      };
     });
   }
 
@@ -1333,6 +1389,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
     this.selectedVehicleOption = sheet;
     this.store.vehicleNumber = newVehicleNumber;
+    this.store.vehicleInfoFetched = false; // reset so fetch fires once for the new vehicle
     this.store.vehicleTypeName = sheet.vehicle?.vehicleType?.vehicleType || sheet.vehicleType?.vehicleType || sheet.vehicleType || '';
     this.store.modelId = sheet.vehicle?.modelId || sheet.vehicle?.model?.id || sheet.modelId || null;
 
@@ -1349,8 +1406,11 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       this.store.vehicleInfo = {
         totalTyres: vehicle.totalTyres ?? vehicle.noOfTyres ?? vehicle.numberOfTyres ?? null,
         model: vehicle.model?.modelName || vehicle.modelNumber || (typeof vehicle.model === 'string' ? vehicle.model : '') || vehicle.vehicleModel || '',
-        registrationDate: vehicle.registrationDate || null
+        registrationDate: vehicle.registrationDate || null,
+        initialKm: (vehicle.initialKm !== undefined && vehicle.initialKm !== null) ? Number(vehicle.initialKm) : (vehicle.initialKilometer ?? null),
+        purchaseDate: vehicle.purchaseDate || null
       };
+
 
       const driver = sheet.driver || {};
       this.store.driverInfo = {
@@ -1361,12 +1421,11 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       };
 
       if (!this.store.lastKm) {
-        this.store.lastKm = sheet.lastKm ?? sheet.currentKm ?? vehicle.initialKilometer ?? vehicle.initialKm ?? 0;
+        this.store.lastKm = sheet.lastKm ?? sheet.currentKm ?? 0;
       }
       this.store.updateCurrentKmValidators();
-      const initialKm = vehicle.initialKm ?? vehicle.initialKilometer ?? 0;
       const vehicleId = vehicle.id || sheet.vehicleId || sheet.id || sheet.value;
-      this.fetchLastKmFromPreviousClosedJobSheet(vehicleId, initialKm, true);
+      this.fetchLastKmFromPreviousClosedJobSheet(vehicleId, 0, true);
       this.cdr.markForCheck();
     } else {
       this.facade.getLastTripSheetForVehicle(this.store.vehicleNumber).subscribe({
@@ -1376,8 +1435,11 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
             this.store.vehicleInfo = {
               totalTyres: vehicle.totalTyres ?? vehicle.noOfTyres ?? vehicle.numberOfTyres ?? null,
               model: vehicle.model?.modelName || vehicle.modelNumber || (typeof vehicle.model === 'string' ? vehicle.model : '') || vehicle.vehicleModel || '',
-              registrationDate: vehicle.registrationDate || null
+              registrationDate: vehicle.registrationDate || null,
+              initialKm: (vehicle.initialKm !== undefined && vehicle.initialKm !== null) ? Number(vehicle.initialKm) : (vehicle.initialKilometer ?? null),
+              purchaseDate: vehicle.purchaseDate || null
             };
+
 
             const driver = tripSheet.driver || {};
             this.store.driverInfo = {
@@ -1390,9 +1452,8 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
             this.store.tripSheetNumber = tripSheet.tripSheetNumber || '';
             this.store.tripSheetStatus = tripSheet.status?.codeValue || '';
 
-            const initialKm = vehicle.initialKm ?? vehicle.initialKilometer ?? 0;
             const vehicleId = vehicle.id || sheet.vehicle?.id || sheet.vehicleId || sheet.id || sheet.value;
-            this.fetchLastKmFromPreviousClosedJobSheet(vehicleId, initialKm);
+            this.fetchLastKmFromPreviousClosedJobSheet(vehicleId, 0);
 
             this.jobSheetForm.patchValue({
               basic_info: {
@@ -1412,8 +1473,11 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
             this.store.vehicleInfo = {
               totalTyres: vehicle.totalTyres ?? vehicle.noOfTyres ?? vehicle.numberOfTyres ?? null,
               model: vehicle.model?.modelName || vehicle.modelNumber || (typeof vehicle.model === 'string' ? vehicle.model : '') || vehicle.vehicleModel || '',
-              registrationDate: vehicle.registrationDate || null
+              registrationDate: vehicle.registrationDate || null,
+              initialKm: (vehicle.initialKm !== undefined && vehicle.initialKm !== null) ? Number(vehicle.initialKm) : (vehicle.initialKilometer ?? null),
+              purchaseDate: vehicle.purchaseDate || null
             };
+
 
             this.store.driverInfo = {
               driverCode: '',
@@ -1425,9 +1489,8 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
             this.store.tripSheetNumber = '';
             this.store.tripSheetStatus = '';
 
-            const initialKm = vehicle.initialKm ?? vehicle.initialKilometer ?? 0;
             const vehicleId = vehicle.id || sheet.vehicleId || sheet.id || sheet.value;
-            this.fetchLastKmFromPreviousClosedJobSheet(vehicleId, initialKm);
+            this.fetchLastKmFromPreviousClosedJobSheet(vehicleId, 0);
 
             this.jobSheetForm.patchValue({
               basic_info: {
@@ -1452,8 +1515,11 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
           this.store.vehicleInfo = {
             totalTyres: vehicle.totalTyres ?? vehicle.noOfTyres ?? vehicle.numberOfTyres ?? null,
             model: vehicle.model?.modelName || vehicle.modelNumber || (typeof vehicle.model === 'string' ? vehicle.model : '') || vehicle.vehicleModel || '',
-            registrationDate: vehicle.registrationDate || null
+            registrationDate: vehicle.registrationDate || null,
+            initialKm: (vehicle.initialKm !== undefined && vehicle.initialKm !== null) ? Number(vehicle.initialKm) : (vehicle.initialKilometer ?? null),
+            purchaseDate: vehicle.purchaseDate || null
           };
+
 
           this.store.driverInfo = {
             driverCode: '',
@@ -1465,9 +1531,8 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
           this.store.tripSheetNumber = '';
           this.store.tripSheetStatus = '';
 
-          const initialKm = vehicle.initialKm ?? vehicle.initialKilometer ?? 0;
           const vehicleId = vehicle.id || sheet.vehicleId || sheet.id || sheet.value;
-          this.fetchLastKmFromPreviousClosedJobSheet(vehicleId, initialKm);
+          this.fetchLastKmFromPreviousClosedJobSheet(vehicleId, 0);
 
           this.jobSheetForm.patchValue({
             basic_info: {
@@ -1530,6 +1595,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     }
   }
 
+
   fetchVehicleDailyKilometerWithDate(dateVal: Date | string): void {
     if (this.isReadOnly) return;
     const vehicleNumber = this.store.vehicleNumber;
@@ -1589,14 +1655,14 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
   // ── Private helpers ───────────────────────────────────────────────────────
 
-  private fetchLastKmFromPreviousClosedJobSheet(vehicleId: string, initialKm: number, isProgrammatic: boolean = false): void {
+  private fetchLastKmFromPreviousClosedJobSheet(vehicleId: string, fallbackKm: number = 0, isProgrammatic: boolean = false): void {
     if (this.isReadOnly) return;
     if (isProgrammatic && this.lastJobSheetNoFetched) {
       return;
     }
     this.lastJobSheetNoFetched = true;
     if (!vehicleId) {
-      this.store.lastKm = initialKm;
+      this.store.lastKm = 0;
       this.store.prevJobSheetCompletionDate = null;
       this.store.updateCurrentKmValidators();
       this.cdr.markForCheck();
@@ -1608,7 +1674,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         if (data && data.length > 0) {
           const prevJobSheet = data[0];
           if ((!this.isEditMode && !this.viewOnly) || !isProgrammatic || !this.store.lastKm) {
-            this.store.lastKm = prevJobSheet.kmReading ?? initialKm;
+            this.store.lastKm = prevJobSheet.kmReading ?? 0;
           }
           this.store.prevJobSheetCompletionDate = prevJobSheet.currentDate || prevJobSheet.actualCompletionDate || null;
           const lastJobSheetNoVal = prevJobSheet.jobSheet?.jobSheetNumber || null;
@@ -1619,7 +1685,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
           });
         } else {
           if ((!this.isEditMode && !this.viewOnly) || !isProgrammatic || !this.store.lastKm) {
-            this.store.lastKm = initialKm;
+            this.store.lastKm = 0;
           }
           this.store.prevJobSheetCompletionDate = null;
           this.jobSheetForm.patchValue({
@@ -1634,7 +1700,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       error: (err) => {
         console.error('Error fetching previous closed job sheet:', err);
         if (!this.isEditMode && !this.viewOnly || !this.store.lastKm) {
-          this.store.lastKm = initialKm;
+          this.store.lastKm = 0;
         }
         this.store.prevJobSheetCompletionDate = null;
         this.jobSheetForm.patchValue({
@@ -1692,15 +1758,24 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
     if (detail.type) {
       this.selectedTypeOption = {
-        label: detail.type.codeValue || detail.type.nameCode || 'Selected Type',
+        label: detail?.type?.codeValue || 'Selected Type',
         value: detail.typeId
       };
+      console.log("selected TypeOption changed if", {
+        label: detail?.type?.codeValue || 'Selected Type',
+        value: detail.typeId
+      })
+
       this.jobSheetTypeOptions = [this.selectedTypeOption];
     } else if (detail.typeId) {
       this.selectedTypeOption = {
-        label: 'Selected Type',
+        label: detail?.type?.codeValue || 'Selected Type',
         value: detail.typeId
       };
+      console.log("selected TypeOption changed else if", {
+        label: detail?.type?.codeValue || 'Selected Type',
+        value: detail.typeId
+      })
       this.jobSheetTypeOptions = [this.selectedTypeOption];
     }
 
@@ -1826,9 +1901,12 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       this.store.vehicleInfo = {
         totalTyres: vehicle.totalTyres ?? vehicle.noOfTyres ?? vehicle.numberOfTyres ?? detail.totalTyres ?? null,
         model: vehicle.model?.modelName || vehicle.modelNumber || (typeof vehicle.model === 'string' ? vehicle.model : '') || vehicle.vehicleModel || detail.modelName || detail.vehicleModel || '',
-        registrationDate: vehicle.registrationDate || null
+        registrationDate: vehicle.registrationDate || null,
+        initialKm: (vehicle.initialKm !== undefined && vehicle.initialKm !== null) ? Number(vehicle.initialKm) : (vehicle.initialKilometer ?? null),
+        purchaseDate: vehicle.purchaseDate || null
       };
       this.store.vehicleNumber = vehicle.vehicleNumber || detail.vehicleNumber || '';
+      this.store.vehicleInfoFetched = false; // reset so step4 fetches initialKm/purchaseDate once
       this.store.vehicleTypeName = vehicle.vehicleType?.vehicleType || detail.vehicleType?.vehicleType || '';
       this.store.modelId = vehicle.modelId || vehicle.model?.id || detail.modelId || null;
       this.store.driverInfo = {
@@ -1837,7 +1915,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         licenseNumber: driver.licenseNumber || driver.licenceNumber || detail.licenseNumber || '',
         licenseValidTill: driver.licenseValidTill || driver.licenceValidTill || detail.licenseValidTill || ''
       };
-      this.store.lastKm = detail.prevKmReading ?? detail.lastKm ?? vehicle.initialKilometer ?? vehicle.initialKm ?? 0;
+      this.store.lastKm = detail.prevKmReading ?? detail.lastKm ?? 0;
       this.store.updateCurrentKmValidators();
       this.jobSheetForm.patchValue({
         basic_info: {
@@ -1886,6 +1964,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     } else {
       this.mechanics.clear();
     }
+    this.cdr.markForCheck();
     this.checkMissingSkillGroups();
 
     // Store load is now handled by app-lazy-dropdown automatically based on locationId
@@ -1951,12 +2030,12 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       this.store.isReadOnly.set(this.viewOnly);
       this.store.isEditMode.set(this.store.initialValue() && Object.keys(this.store.initialValue()).length > 0);
 
-      if (this.isEditMode) {
+      const id = this.store.initialValue()?.id || routeId || queryId;
+      if (id) {
+        this.loadDetail(id);
+      } else if (this.isEditMode) {
         this.patchJobSheetForm(this.store.initialValue());
       }
-
-      const id = this.store.initialValue()?.id || routeId || queryId;
-      if (id) this.loadDetail(id);
     } else {
       this.returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/fleet-maintenance/job-sheet';
       const urlSegments = this.router.url.split('/');
@@ -2142,6 +2221,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
   onJobSheetTypeSelect(option: any): void {
     this.selectedTypeOption = option;
+    console.log("selected TypeOption changed ", option)
     if (option) {
       const exists = this.jobSheetTypeOptions.some(o => o.value === option.value);
       if (!exists) {
@@ -2356,6 +2436,8 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
               items.push({
                 selected: undefined, // let it calculate automatically
                 additional: false,
+                isPreventive: true,
+                isRemoved: false,
                 scheduleDetailId: detail.id || null,
                 workGroupId,
                 workItemId,
@@ -2370,6 +2452,50 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
           });
 
           const workItemIds = items.map(item => item.workItemId).filter(id => !!id);
+          const processAndAddItems = (latestWorkMap?: Map<string, any>) => {
+            items.forEach(item => {
+              const lastWork = latestWorkMap?.get(item.workItemId);
+              const lastJobKmRunVal = lastWork ? (lastWork.kmReading ?? null) : null;
+              const lastJobDateVal = lastWork ? (lastWork.currentDate || lastWork.createdAt || null) : null;
+              const lastJobSheetNumberVal = lastWork ? (lastWork.jobSheet?.jobSheetNumber || lastWork.jobSheetId || null) : null;
+
+              const fallbackKm = (lastJobKmRunVal !== null && lastJobKmRunVal !== undefined)
+                ? Number(lastJobKmRunVal)
+                : (this.store.vehicleInfo?.initialKm ?? 0);
+
+              const fallbackDate = lastJobDateVal
+                || this.store.vehicleInfo?.purchaseDate
+                || this.store.vehicleInfo?.registrationDate
+                || null;
+
+              const res = this.store.calculateDueStatusWithValues({
+                lastJobKmRun: fallbackKm,
+                lastJobDate: fallbackDate,
+                everyRunKm: item.everyRunKm,
+                periodDays: item.periodDays,
+                currentKm: this.store.currentKm
+              });
+              const overdueKmVal = res.overDueKm !== undefined ? res.overDueKm : null;
+              const overdueDaysVal = res.overDueDays !== undefined ? res.overDueDays : null;
+              const isDue = (overdueKmVal !== null && overdueKmVal > 0) || (overdueDaysVal !== null && overdueDaysVal > 0);
+
+              item.lastJobKmRun = lastJobKmRunVal;
+              item.lastJobDate = lastJobDateVal;
+              item.lastJobSheetNumber = lastJobSheetNumberVal;
+              item.dueKm = item.everyRunKm ? (fallbackKm + item.everyRunKm) : null;
+              item.dueDate = res.dueDate || null;
+              item.overdueKm = overdueKmVal;
+              item.overdueDays = overdueDaysVal;
+              item.selected = isDue;
+            });
+
+            // Auto-populate ONLY items that are overdue (overdueKm > 0 OR overdueDays > 0)
+            items
+              .filter(item => (item.overdueKm !== null && item.overdueKm > 0) || (item.overdueDays !== null && item.overdueDays > 0))
+              .forEach(item => this.addPmItem(item));
+            this.cdr.markForCheck();
+          };
+
           if (workItemIds.length > 0 && this.store.vehicleNumber) {
             this.facade.getPreviousWorkDone(workItemIds, this.store.vehicleNumber, workItemIds.length).subscribe({
               next: (resData) => {
@@ -2380,45 +2506,14 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
                     latestWorkMap.set(wId, work);
                   }
                 });
-
-                items.forEach(item => {
-                  const lastWork = latestWorkMap.get(item.workItemId);
-                  const lastJobKmRunVal = lastWork ? (lastWork.kmReading ?? null) : null;
-                  const lastJobDateVal = lastWork ? (lastWork.currentDate || lastWork.createdAt || null) : null;
-                  const lastJobSheetNumberVal = lastWork ? (lastWork.jobSheet?.jobSheetNumber || lastWork.jobSheetId || null) : null;
-
-                  const res = this.store.calculateDueStatusWithValues({
-                    lastJobKmRun: lastJobKmRunVal !== null ? lastJobKmRunVal : 0,
-                    lastJobDate: lastJobDateVal || this.store.vehicleInfo?.registrationDate || null,
-                    everyRunKm: item.everyRunKm,
-                    periodDays: item.periodDays,
-                    currentKm: this.store.currentKm
-                  });
-                  const overdueKmVal = res.overDueKm !== undefined ? res.overDueKm : null;
-                  const overdueDaysVal = res.overDueDays !== undefined ? res.overDueDays : null;
-                  const isDue = (overdueKmVal !== null && overdueKmVal > 0) || (overdueDaysVal !== null && overdueDaysVal > 0);
-
-                  item.lastJobKmRun = lastJobKmRunVal;
-                  item.lastJobDate = lastJobDateVal;
-                  item.lastJobSheetNumber = lastJobSheetNumberVal;
-                  item.dueKm = item.everyRunKm ? ((lastJobKmRunVal !== null ? lastJobKmRunVal : 0) + item.everyRunKm) : null;
-                  item.dueDate = res.dueDate || null;
-                  item.overdueKm = overdueKmVal;
-                  item.overdueDays = overdueDaysVal;
-                  item.selected = isDue;
-                });
-
-                items.forEach(item => this.addPmItem(item));
-                this.cdr.markForCheck();
+                processAndAddItems(latestWorkMap);
               },
               error: () => {
-                items.forEach(item => this.addPmItem(item));
-                this.cdr.markForCheck();
+                processAndAddItems();
               }
             });
           } else {
-            items.forEach(item => this.addPmItem(item));
-            this.cdr.markForCheck();
+            processAndAddItems();
           }
         } else {
           // If we have PM items loaded from backend, update their schedule detail properties (like mandatory)
