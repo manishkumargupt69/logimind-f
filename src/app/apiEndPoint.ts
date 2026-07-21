@@ -1038,7 +1038,8 @@ export const BULK_UPLOAD_ENDPOINTS = {
     UPLOAD_DATA: `bulkUpload/process-batch`,
     GET_ALL: `bulkUpload/search-bulkUpload`,
     UPDATE_TEMP_DATA: `bulkUpload/temp/update-and-process-rows`,
-    DELETE_TEMP_DATA: `bulkUpload/temp/rows`
+    DELETE_TEMP_DATA: `bulkUpload/temp/rows`,
+    DOWNLOAD_UPLOAD_FILE: `bulkUpload/download/file`
 }
 export const STATUS_MANAGEMENT_ENDPOINTS = {
     ADD: `statusHandler/add-status-handler`,
