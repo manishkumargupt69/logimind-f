@@ -9434,7 +9434,7 @@ export class MasterFieldConfigService {
                     sortOrder: 'asc',
                     page: 1, limit: 500,
                     select: {
-                      id: true, nameCode: true, categoryId: true,
+                      id: true, nameCode: true, categoryId: true, code: true,
                       category: { select: { codeValue: true } }
                     }
                   },
@@ -9443,6 +9443,22 @@ export class MasterFieldConfigService {
                 },
                 placeholder: 'Select Customer '
               },
+              {
+                name: 'customerCode',
+                label: 'label.customerCode',
+                linkedTo: 'customer',
+                linkedField: 'code',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'text',
+                  editable: false,
+                  validations: {
+                    required: true,
+                  },
+                },
+                placeholder: 'e.g. CUST-001',
+              },
+
               {
                 name: 'customerCategory',
                 label: 'label.customerCategory',
