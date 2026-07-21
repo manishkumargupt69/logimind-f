@@ -2534,9 +2534,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
         bookingRequestId: [''], // CN add-only: selected booking to prefill from
         gcTypeId: [null], // CN Type for CN page
-        gcDate: [new Date(),],// for CN page
-        customerPRRef: ['',], // Should be Unique for same customer
-        brDateTime: [new Date(),], // Default System Date
+        gcDate: [new Date(), this.fromPage === 'CN' ? Validators.required : []],// for CN page
+        customerPRRef: ['', this.fromPage === 'BR' ? Validators.required : []], // Should be Unique for same customer
+        brDateTime: [new Date(), this.fromPage === 'BR' ? Validators.required : []], // Default System Date
         loadWeightUom: [''],
         loadWeight: [0],
         riskCoverAmount: ['',], // Risk Cover Amount,
@@ -4311,8 +4311,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     const errors: { field: string; message: string }[] = [];
     const fieldLabels: Record<string, string> = {
       customerPRRef: this.t('label.customerRef', 'Customer Ref#'),
-      brDateTime: this.t('label.brDateTime', 'Booking Date Time'),
-      gcDate: this.t('label.gcDate', 'GC Date'),
+      brDateTime: this.t('label.bookingRequestDate', 'Booking Request Date'),
+      gcDate: this.t('label.cnDate', 'CN Date'),
       gcTypeId: this.t('label.gcType', 'GC Type'),
       customerId: this.t('label.customer', 'Customer'),
       transportServiceTypeId: this.t('label.transportServiceType', 'Transport Service Type'),

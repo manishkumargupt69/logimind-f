@@ -255,7 +255,7 @@
 
               <div class="form-field" *ngIf="isFieldVisible('loadWeight')">
                 <label>
-                  {{ t('label.loadWeight', 'Load Weight') }}<span class="required" *ngIf="isFieldRequired('loadWeight')"></span>
+                  {{ t('label.loadWeight', 'Load Weight') }}<span class="required" *ngIf="isFieldRequired('loadWeight')">*</span>
                 </label>
                 <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly" type="number"
                   formControlName="loadWeight" [placeholder]="t('placeholder.enterLoadWeight', 'Enter Load Weight')" class="w-full" />
@@ -314,7 +314,7 @@
 
               <div class="form-field" *ngIf="isFieldVisible('riskCoverAmount')">
                 <label>
-                  {{ t('label.riskCoverAmount', 'Risk cover amount') }} <span class="required" *ngIf="isFieldRequired('riskCoverAmount')"></span>
+                  {{ t('label.riskCoverAmount', 'Risk cover amount') }} <span class="required" *ngIf="isFieldRequired('riskCoverAmount')">*</span>
                 </label>
                 <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly" type="number"
                   formControlName="riskCoverAmount" [placeholder]="t('placeholder.enterRiskCoverAmount', 'Enter Risk cover amount')" class="w-full" />
