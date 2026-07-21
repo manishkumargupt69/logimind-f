@@ -68,12 +68,14 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
     suppressFilterSync: true
   };
 
-  gridOptions = {
+  gridOptions: any = {
     rowSelection: {
       mode: 'multiRow',
       checkboxes: true,
       headerCheckbox: true
-    }
+    },
+    onCellValueChanged: (event: any) => this.onCellValueChanged(event),
+    stopEditingWhenCellsLoseFocus: true,
   };
 
   // --- Material Pending Tab State ---
@@ -110,6 +112,11 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
   selectedMaterialForReturn: any = null;
   returnedQty: number | null = null;
   returnRemarks: string = '';
+
+  // Inline Edit Remarks State
+  showInlineRemarksDialog = false;
+  inlineRemarks = '';
+  inlinePendingPayload: any = null;
 
   // Toolbar permissions (shared layout)
   showAdd = false;
@@ -151,6 +158,11 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
       sortBy: this.pendingLastPayload.sortBy || 'createdAt',
       sortOrder: this.pendingLastPayload.sortOrder || 'desc',
       include: {
+        "status": {
+          "select": {
+            "codeValue": true
+          }
+        },
         jobSheet: {
           select: {
             jobSheetNumber: true,
@@ -179,17 +191,9 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
         }
       },
       filters: {
-        OR: [
-          {
-            isIssued: false
-          },
-          {
-            isIssued: true,
-            balanceQty: {
-              gt: 0
-            }
-          }
-        ]
+        status: {
+          codeValue: { in: ["Pending", "Partially Issued"] }
+        }
       },
       ...extra,
       ...(this.pendingLastPayload.filters ? { filters: this.pendingLastPayload.filters } : {})
@@ -204,13 +208,20 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
       sortBy: this.completeLastPayload.sortBy || 'createdAt',
       sortOrder: this.completeLastPayload.sortOrder || 'desc',
       include: {
+        "status": {
+          "select": {
+            "codeValue": true
+          }
+        },
         jobSheet: { select: { jobSheetNumber: true, locationId: true } },
         item: { select: { itemCode: true, itemName: true, id: true } },
         store: { select: { id: true, storeName: true } },
         itemSubGroup: { select: { id: true } }
       },
       filters: {
-        balanceQty: 0
+        status: {
+          codeValue: "Completed"
+        }
       },
       ...extra,
       ...(this.completeLastPayload.filters ? { filters: this.completeLastPayload.filters } : {})
@@ -225,13 +236,20 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
       sortBy: this.returnLastPayload.sortBy || 'createdAt',
       sortOrder: this.returnLastPayload.sortOrder || 'desc',
       include: {
+        "status": {
+          "select": {
+            "codeValue": true
+          }
+        },
         jobSheet: { select: { jobSheetNumber: true, locationId: true } },
         item: { select: { itemCode: true, itemName: true, id: true } },
         store: { select: { id: true, storeName: true } },
         itemSubGroup: { select: { id: true } }
       },
       filters: {
-        isReturned: true
+        status: {
+          codeValue: "Returned"
+        }
       },
       ...extra,
       ...(this.returnLastPayload.filters ? { filters: this.returnLastPayload.filters } : {})
@@ -469,6 +487,121 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
       error: (err) => {
         this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToIssueMaterial', 'Failed to issue material.'));
         this.isSubmitting = false;
+      }
+    });
+  }
+
+  // --- Inline Edit Handler ---
+  onCellValueChanged(event: any) {
+    if (event.oldValue === event.newValue) return;
+
+    const field = event.colDef.field;
+    const row = event.data;
+    const newValue = parseFloat(event.newValue);
+
+    if (isNaN(newValue) || newValue < 0) {
+      event.data[field] = event.oldValue;
+      if (event.api) event.api.applyTransaction({ update: [event.data] });
+      this.utilityService.showWarn(this.t('errorMessages.enterValidQty', 'Please enter a valid positive number.'));
+      return;
+    }
+
+    if (field === 'issueQty' || field === 'issuedQty') {
+      const approvedQty = row.approvedQty ?? 0;
+      const oldIssuedQty = parseFloat(event.oldValue) || 0;
+      const deltaQty = newValue - oldIssuedQty;
+
+      // 0. newValue >= issuedQty check
+      if (newValue < oldIssuedQty) {
+        event.data[field] = event.oldValue;
+        if (event.api) event.api.applyTransaction({ update: [event.data] });
+        this.utilityService.showError(this.t('errorMessages.issueCannotBeLessThanAlreadyIssued', 'New issued quantity cannot be less than the already issued quantity.'));
+        return;
+      }
+
+      // Logic according to user request:
+      // 1. newValue > approvedQty => error toast & revert
+      if (newValue > approvedQty) {
+        event.data[field] = event.oldValue;
+        if (event.api) {
+          event.api.applyTransaction({ update: [event.data] });
+        }
+        this.utilityService.showError(this.t('errorMessages.issueExceedsApproved', 'Issue quantity cannot be greater than approved quantity.'));
+        return;
+      }
+
+      // 2. newValue < approvedQty => open remarks modal
+      if (newValue < approvedQty) {
+        this.inlinePendingPayload = {
+          node: event.node,
+          api: event.api,
+          field: field,
+          oldValue: event.oldValue,
+          row: row,
+          newValue: newValue,
+          deltaQty: deltaQty
+        };
+        this.inlineRemarks = '';
+        this.showInlineRemarksDialog = true;
+        return;
+      }
+
+      // 3. newValue == approvedQty => call API with blank remarks
+      if (newValue === approvedQty) {
+        this.executeInlineIssue(row.id, deltaQty, '', event.node, field, event.oldValue, event.api);
+      }
+    } else {
+      // Revert edits on unsupported fields
+      event.data[field] = event.oldValue;
+      if (event.api) event.api.applyTransaction({ update: [event.data] });
+      this.utilityService.showWarn('Inline editing is currently only supported for Issue Quantity.');
+    }
+  }
+
+  confirmInlineRemarks() {
+    if (!this.inlineRemarks || this.inlineRemarks.trim() === '') {
+      this.utilityService.showWarn(this.t('errorMessages.remarksRequired', 'Remarks are required when issuing less than approved quantity.'));
+      return;
+    }
+    const payload = this.inlinePendingPayload;
+    this.showInlineRemarksDialog = false;
+    this.executeInlineIssue(payload.row.id, payload.deltaQty, this.inlineRemarks, payload.node, payload.field, payload.oldValue, payload.api);
+    this.inlinePendingPayload = null;
+  }
+
+  cancelInlineRemarks() {
+    const payload = this.inlinePendingPayload;
+    if (payload) {
+      payload.row[payload.field] = payload.oldValue;
+      const api = payload.api || payload.node?.api || payload.node?.gridApi;
+      if (api) api.applyTransaction({ update: [payload.row] });
+    }
+    this.showInlineRemarksDialog = false;
+    this.inlinePendingPayload = null;
+  }
+
+  executeInlineIssue(id: string, issueQty: number, remarks: string, node: any, field: string, oldValue: any, gridApi?: any) {
+    const apiPayload = {
+      materialAgainstJsId: id,
+      issueQty: issueQty,
+      remarks: remarks
+    };
+
+    this.materialAgainstJobsheetService.issueMaterial(apiPayload).subscribe({
+      next: () => {
+        this.utilityService.showSuccess(this.t('successMessages.materialIssued', 'Material issued successfully.'));
+        if (this.activeTabIndex === 0) this.getPendingData(this.pendingLastPayload);
+      },
+      error: (err) => {
+        const rowData = node?.data || node;
+        if (rowData && field) {
+          rowData[field] = oldValue;
+        }
+        const api = gridApi || node?.api || node?.gridApi;
+        if (api && rowData) {
+          api.applyTransaction({ update: [rowData] });
+        }
+        this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToIssueMaterial', 'Failed to issue material.'));
       }
     });
   }

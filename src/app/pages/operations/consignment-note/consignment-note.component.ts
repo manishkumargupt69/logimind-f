@@ -97,6 +97,11 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
             nameCode: true
           }
         },
+        "billingParty": {
+          "select": {
+            "nameCode": true
+          }
+        },
         shipmentDetails: {
           select: {
             ghuName: true, ghuDescription: true, quantity: true, goodsValue: true, weight: true

@@ -125,7 +125,7 @@ export class DynamicOptionsService {
     return obj;
   }
 
-  getDependentOptions(fieldOptions: any, filterValue: string, payloadKey: string): Observable<any[]> {
+  getDependentOptions(fieldOptions: any, filterValue: string, payloadKey: string, selectedChildValue?: any): Observable<any[]> {
     fieldOptions = this.prepareConfig(fieldOptions);
     if (!fieldOptions || !filterValue) return of([]);
 
@@ -163,6 +163,27 @@ export class DynamicOptionsService {
         };
       }
     }
+    // Include the currently-selected child value so the backend ensures that item is
+    // returned alongside the parent-filtered results (edit-mode prefill).
+    // Only applies when optionValue resolves to 'id'.
+    const optionValueKey = fieldOptions.optionValue || 'id';
+    if (selectedChildValue != null && selectedChildValue !== '' && optionValueKey === 'id') {
+      if (fieldOptions.searchPayloadKey && fieldOptions.isSearchPayloadkeyArray) {
+        // For array-relation fields (e.g. searchPayloadKey:'area.code', isSearchPayloadkeyArray:true)
+        // replace the last path segment with 'id' and build the nested some-filter.
+        // 'area.code' → replace last → 'area.id' → { area: { some: { id: selectedChildValue } } }
+        const keyParts: string[] = fieldOptions.searchPayloadKey.split('.');
+        keyParts[keyParts.length - 1] = 'id';
+        const innerFilter = keyParts
+          .slice(1)
+          .reduceRight((acc: any, key: string) => ({ [key]: acc }), selectedChildValue as any);
+        const arrayFilter = { [keyParts[0]]: { some: innerFilter } };
+        requestPayload.filters = { ...requestPayload.filters, ...arrayFilter };
+      } else {
+        // Standard flat id filter
+        requestPayload.filters = { ...requestPayload.filters, id: selectedChildValue };
+      }
+    }
     return this.http.post(`${this.baseUrl}${endpoint}`, requestPayload).pipe(
       map((res: any) => {
         if (responseTransform && typeof responseTransform === 'function') {
@@ -182,20 +203,20 @@ export class DynamicOptionsService {
    * NEW METHOD: Handle dependent options with dynamic endpoints
    * This method is separate from the existing getDependentOptions to avoid breaking existing functionality
    */
-  getDependentOptionsWithDynamicEndpoints(fieldOptions: any, filterValue: string, payloadKey: string, parentFieldValue?: string,): Observable<any[]> {
+  getDependentOptionsWithDynamicEndpoints(fieldOptions: any, filterValue: string, payloadKey: string, parentFieldValue?: string, selectedChildValue?: any): Observable<any[]> {
     if (!fieldOptions || !filterValue) return of([]);
 
     // Check if this field has dynamic endpoints configuration
     if (fieldOptions.dynamicEndpoints && parentFieldValue) {
       // Validate dynamic endpoints configuration
       if (!this.isValidDynamicEndpointsConfig(fieldOptions.dynamicEndpoints)) {
-        return this.getDependentOptions(fieldOptions, filterValue, payloadKey);
+        return this.getDependentOptions(fieldOptions, filterValue, payloadKey, selectedChildValue);
       }
       return this.fetchDynamicEndpointOptions(fieldOptions, filterValue, payloadKey, parentFieldValue);
     }
 
     // Fall back to regular dependent options logic if no dynamicEndpoints or parentFieldValue
-    return this.getDependentOptions(fieldOptions, filterValue, payloadKey);
+    return this.getDependentOptions(fieldOptions, filterValue, payloadKey, selectedChildValue);
   }
 
   /**

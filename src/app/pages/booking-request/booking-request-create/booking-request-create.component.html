@@ -168,6 +168,20 @@
                 </div>
               </div>
 
+              <div class="form-field" *ngIf="isFieldVisible('billingPartyId')">
+                <label for="billingPartyId">
+                  {{ t('label.billingParty', 'Billing Party') }} <span class="required" *ngIf="isFieldRequired('billingPartyId')">*</span>
+                </label>
+                <p-dropdown id="billingPartyId" [appendTo]="'body'" [options]="billingPartyOptions"
+                  [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="billingPartyId"
+                  [placeholder]="t('placeholder.selectBillingParty', 'Select Billing Party')" class="w-full"
+                  [showClear]="!isReadOnly" optionLabel="label" optionValue="value" [filter]="true"
+                  (onFilter)="onBillingPartyTypeahead($event)"></p-dropdown>
+                <div class="error-message"
+                  *ngIf="bookingForm.get('billingPartyId')?.invalid && bookingForm.get('billingPartyId')?.touched">
+                  {{ t('errorMessages.billingPartyRequired', 'Billing Party is required') }}
+                </div>
+              </div>
 
               <div class="form-field" *ngIf="isFieldVisible('consignorId')">
                 <label for="consignorId" style="display: flex; align-items: center; gap: 0.35rem;">

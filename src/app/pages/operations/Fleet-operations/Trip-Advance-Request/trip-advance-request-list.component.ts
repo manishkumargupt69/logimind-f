@@ -1,21 +1,22 @@
 import { TripAdvanceRequestService } from './trip-advance-request.service';
-import { Component, ViewEncapsulation, inject, OnInit, OnDestroy } from '@angular/core';
+import { Component, inject, OnInit, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '@/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
-import { ConfirmDialogModule } from 'primeng/confirmdialog';
-import { ConfirmationService } from 'primeng/api';
-import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
-import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { Subject, takeUntil, map } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { TranslationService } from '@/core/i18n/translation.service';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { DialogModule } from 'primeng/dialog';
+import { TextareaModule } from 'primeng/textarea';
+import { ButtonModule } from 'primeng/button';
 
 @Component({
   selector: 'app-trip-advance-request-list',
   standalone: true,
-  providers: [ConfirmationService],
-  imports: [MasterListComponent, ConfirmDialogModule],
+  imports: [CommonModule, FormsModule, MasterListComponent, DialogModule, TextareaModule, ButtonModule],
   templateUrl: './trip-advance-request-list.component.html'
 })
 export class TripAdvanceRequestListComponent implements OnInit, OnDestroy {
@@ -25,6 +26,8 @@ export class TripAdvanceRequestListComponent implements OnInit, OnDestroy {
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
   private commonfunctionservice = inject(CommonFunctionService);
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -34,6 +37,14 @@ export class TripAdvanceRequestListComponent implements OnInit, OnDestroy {
   showEdit = false;
   showDelete = false;
   showView = false;
+  showCancel = true;
+
+  showCancelDialog = false;
+  cancelRemarks = '';
+  cancelRemarksSubmitted = false;
+  isCancelling = false;
+  selectedCancelRecordId: string | null = null;
+
   moduleName = '';
   componentName = '';
 
@@ -157,7 +168,6 @@ export class TripAdvanceRequestListComponent implements OnInit, OnDestroy {
 
   getData(payload: any) {
     this.tripAdvanceRequestService.getTripAdvanceRequests(this.buildPayload()).subscribe((response) => {
-      console.log('--- getTripAdvanceRequests Response ---', response);
       this.rowData = this.mapTripAdvanceRequests(response?.data?.data || []);
       this.totalItems = response?.data?.totalRecords || 0;
     });
@@ -225,6 +235,46 @@ export class TripAdvanceRequestListComponent implements OnInit, OnDestroy {
     this.router.navigate(['/operations/fleet-operations/trip-advance-request/form'], {
       state: { row: selected }
     });
+  }
+
+  onCancelRequest(rowOrRows?: any) {
+    const selected = (Array.isArray(rowOrRows) ? rowOrRows[0] : rowOrRows) || this.lastSelectedRows[0];
+    if (!selected?.id) {
+      this.utilityService.showWarn(this.t('errorMessages.selectRequestToCancel', 'Please select a trip advance request to cancel.'));
+      return;
+    }
+
+    this.selectedCancelRecordId = selected.id;
+    this.cancelRemarks = '';
+    this.cancelRemarksSubmitted = false;
+    this.showCancelDialog = true;
+  }
+
+  confirmCancelRequest() {
+    if (!this.cancelRemarks?.trim()) {
+      this.cancelRemarksSubmitted = true;
+      this.utilityService.showWarn(this.t('errorMessages.remarksRequired', 'Remarks are required for cancellation.'));
+      return;
+    }
+
+    if (!this.selectedCancelRecordId) return;
+
+    this.isCancelling = true;
+    const remarkVal = this.cancelRemarks.trim();
+    this.tripAdvanceRequestService.cancelTripAdvanceRequest(this.selectedCancelRecordId, { remark: remarkVal, remarks: remarkVal })
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: () => {
+          this.utilityService.showSuccess(this.t('messages.requestCancelledSuccess', 'Trip request cancelled successfully.'));
+          this.isCancelling = false;
+          this.showCancelDialog = false;
+          this.getData(this.lastPayload);
+        },
+        error: (err: any) => {
+          this.utilityService.showError(err?.error?.message || this.t('errorMessages.cancelFailed', 'Failed to cancel trip request.'));
+          this.isCancelling = false;
+        }
+      });
   }
 
   ngOnDestroy(): void {
