@@ -193,6 +193,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   viewSerialsData: string[] = [];
   viewSerialsQty = 0;
   brStatus: string | null = null;
+  showValidationErrorsDialog = false;
 
   formControlOptionMap: Record<string, string> = {
     // --- Step 1: Basic Information & Services ---
@@ -257,6 +258,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.commonFunctionService.postApi(endpoint, payload).subscribe({
       next: (response: any) => {
         this.formConfigs = response?.data?.data || [];
+        this.updateVehicleTypeIdValidator();
       },
       error: () => { this.formConfigs = []; }
     });
@@ -1758,10 +1760,11 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       // CN add-only: preload booking list for selector
       // Ensure form is properly initialized
       if (this.bookingForm) {
-        // Subscribe to form value changes to trigger visibility updates
-        this.bookingForm.valueChanges.subscribe(() => {
-          // No-op: triggers change detection for *ngIf
+        // Subscribe to form value changes to trigger visibility updates and conditional validators
+        this.bookingForm.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(() => {
+          this.updateVehicleTypeIdValidator();
         });
+        this.updateVehicleTypeIdValidator();
       }
     }, 10);
   }
@@ -2561,7 +2564,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         servingBranchId: ['', Validators.required],
         // pickupBranchId: [''],
         deliveryBranchId: ['', Validators.required], //
-        vehicleTypeId: ['', Validators.required],
+        vehicleTypeId: [''],
         bookingBranchId: ['', Validators.required], // Will be updated by updateBookingLocation 
         rdd: ['', Validators.required], // RDD (User Enterable, Can't be earlier than EDD)
         riskCoverId: ['', Validators.required], // Risk Cover (Carrier or Customer)
@@ -4284,6 +4287,64 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   // Helper method to check if a temp form field is required - Refactored to use common function
   isTempFieldRequired(formGroup: FormGroup, fieldName: string): boolean {
     return this.isFieldRequiredGeneric(formGroup, fieldName);
+  }
+
+  /** Sets or clears Required validator on vehicleTypeId based on its current UI visibility */
+  updateVehicleTypeIdValidator(): void {
+    const control = this.bookingForm?.get('vehicleTypeId');
+    if (!control) return;
+    if (this.isFieldVisible('vehicleTypeId')) {
+      if (!control.hasValidator(Validators.required)) {
+        control.setValidators([Validators.required]);
+        control.updateValueAndValidity({ emitEvent: false });
+      }
+    } else {
+      if (control.hasValidator(Validators.required)) {
+        control.clearValidators();
+        control.updateValueAndValidity({ emitEvent: false });
+      }
+    }
+  }
+
+  /** Returns list of visible invalid required fields for the validation error popup */
+  getValidationErrors(): { field: string; message: string }[] {
+    const errors: { field: string; message: string }[] = [];
+    const fieldLabels: Record<string, string> = {
+      customerPRRef: this.t('label.customerRef', 'Customer Ref#'),
+      brDateTime: this.t('label.brDateTime', 'Booking Date Time'),
+      gcDate: this.t('label.gcDate', 'GC Date'),
+      gcTypeId: this.t('label.gcType', 'GC Type'),
+      customerId: this.t('label.customer', 'Customer'),
+      transportServiceTypeId: this.t('label.transportServiceType', 'Transport Service Type'),
+      transportSubService: this.t('label.transportSubService', 'Transport Sub Service'),
+      consignorId: this.t('label.consignor', 'Consignor'),
+      consigneeId: this.t('label.consignee', 'Consignee'),
+      customerContractId: this.t('label.customerContract', 'Customer Contract'),
+      edd: this.t('label.edd', 'EDD'),
+      rdd: this.t('label.rdd', 'RDD'),
+      riskCoverId: this.t('label.riskCover', 'Risk Cover'),
+      servingBranchId: this.t('label.servingBranch', 'Serving Branch'),
+      deliveryBranchId: this.t('label.deliveryBranch', 'Delivery Branch'),
+      bookingBranchId: this.t('label.bookingBranch', 'Booking Branch'),
+      vehicleTypeId: this.t('label.vehicleType', 'Vehicle Type'),
+      pickupDateTime: this.t('label.pickupDateTime', 'Pickup Date Time'),
+      loadWeight: this.t('label.loadWeight', 'Load Weight'),
+      loadWeightUom: this.t('label.loadWeightUom', 'Load Weight UOM'),
+    };
+
+    const controls = this.bookingForm.controls;
+    for (const key of Object.keys(controls)) {
+      const control = controls[key];
+      if (control.invalid && control.errors?.['required']) {
+        if (!this.isFieldVisible(key)) continue;
+        const label = fieldLabels[key] ?? key;
+        errors.push({
+          field: label,
+          message: this.t('errorMessages.fieldRequired', `${label} is required`)
+        });
+      }
+    }
+    return errors;
   }
 
   private scrollToTop(): void {
