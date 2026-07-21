@@ -1832,12 +1832,27 @@
     [modal]="true"
     [closable]="true"
     [header]="t('dialogs.validationErrors', 'Validation Errors')"
-    [style]="{width: '400px'}">
-    <ul class="m-0 pl-4" style="list-style: disc;">
-      <li *ngFor="let err of getValidationErrors()" class="text-sm py-1 font-semibold">
-        {{ err.field }}
+    [style]="{width: '440px'}">
+    <ul class="m-0 p-0" style="list-style: none;">
+      <li *ngFor="let err of getValidationErrors()"
+        class="flex align-items-center gap-2 py-2 border-bottom-1 surface-border">
+        <span style="
+          display: inline-block;
+          background: #dc2626;
+          color: #fff;
+          font-size: 0.65rem;
+          font-weight: 700;
+          padding: 0.15rem 0.45rem;
+          border-radius: 999px;
+          white-space: nowrap;
+          min-width: 4.5rem;
+          text-align: center;
+          text-transform: uppercase;
+          letter-spacing: 0.03em;">{{ err.errorType }}</span>
+        <span class="text-sm font-semibold">{{ err.field }}</span>
+        <span class="text-sm text-color-secondary">— {{ err.message }}</span>
       </li>
-      <li *ngIf="getValidationErrors().length === 0" class="text-sm text-green-600">
+      <li *ngIf="getValidationErrors().length === 0" class="text-sm text-green-600 py-2">
         {{ t('info.noVisibleErrors', 'No visible field errors found.') }}
       </li>
     </ul>
