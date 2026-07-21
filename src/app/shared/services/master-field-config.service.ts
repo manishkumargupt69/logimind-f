@@ -10582,93 +10582,6 @@ export class MasterFieldConfigService {
                 transformType: 'firstLetterUpper'
               },
               {
-                name: 'capacityRcTon',
-                label: 'label.capacity',
-                colClass: 'col-span-3',
-                linkedTo: 'model',
-                linkedField: 'capacityTon',
-                config: {
-                  type: 'number',
-                  step: 'any',
-                  editable: true,
-                  validations: {
-                    required: true,
-                    min: 0,
-                    pattern: '^\\d*(\\.\\d+)?$'
-                  },
-                  errorMessages: {
-                    required: 'Capacity is required',
-                    min: 'Capacity cannot be negative',
-                  }
-                },
-                placeholder: 'eg- 12.5'
-              },
-              {
-                name: 'tareWeightTon',
-                label: 'label.tareWeight',
-                colClass: 'col-span-3',
-                linkedTo: 'model',
-                linkedField: 'tareWeightTon',
-                placeholder: 'e.g. 5',
-                config: {
-                  type: 'number',
-                  step: 'any',
-                  editable: true,
-                  validations: {
-                    required: true,
-                    min: 0,
-                    pattern: '^\\d*(\\.\\d+)?$'
-                  },
-                  errorMessages: {
-                    required: 'Tare weight is required',
-                    min: 'Tare weight cannot be negative',
-                    pattern: 'Tare weight must be a valid number'
-                  }
-                }
-              },
-              {
-                name: 'goodsWeightAllowedTon',
-                label: 'label.goodsWeightAllowed',
-                colClass: 'col-span-3',
-                placeholder: 'e.g. 15',
-                config: {
-                  type: 'number',
-                  step: 'any',
-                  editable: true,
-                  validations: {
-                    required: true,
-                    min: 0,
-                    pattern: '^\\d*(\\.\\d+)?$'
-                  },
-                  errorMessages: {
-                    required: 'Goods weight allowed is required',
-                    min: 'Goods weight allowed cannot be negative',
-                    pattern: 'Goods weight allowed must be a valid number'
-                  }
-                }
-              },
-              {
-                name: 'grossWeightAllowedTon',
-                label: 'label.grossWeightAllowed',
-                colClass: 'col-span-3',
-                placeholder: 'e.g. 20',
-                config: {
-                  type: 'number',
-                  editable: false,
-                  step: 'any',
-                  validations: {
-                    min: 0,
-                    required: true,
-                    pattern: '^\\d*(\\.\\d+)?$'
-                  },
-                  errorMessages: {
-                    required: 'Gross weight allowed is required',
-                    min: 'Gross weight allowed cannot be negative',
-                    pattern: 'Gross weight allowed must be a valid number'
-                  }
-                }
-              },
-              {
                 name: 'dimensions',
                 label: 'label.dimensions',
                 colClass: 'col-span-3',
@@ -10685,51 +10598,6 @@ export class MasterFieldConfigService {
                     min: 'Dimensions cannot be negative',
                     pattern: 'Dimensions must be a valid number'
                   }
-                }
-              },
-              {
-                name: 'totalTyres',
-                label: 'label.totalTyres',
-                colClass: 'col-span-3',
-                placeholder: 'e.g. 16',
-                linkedTo: 'model',
-                linkedField: 'totalTyres',
-                config: {
-                  type: 'number', editable: false,
-                  validations: {
-                    min: 0
-                  },
-                  errorMessages: {
-                    min: 'Total tyres cannot be negative'
-                  }
-                }
-              },
-              {
-                name: 'noOfTyresWithoutStepney',
-                label: 'label.noOfTyresWithoutStepney',
-                colClass: 'col-span-3',
-                placeholder: 'e.g. 12',
-                linkedTo: 'model',
-                linkedField: 'noOfTyresWithoutStephne',
-                config: {
-                  type: 'number',
-                  editable: false,
-                  validations: { min: 0 },
-                  errorMessages: { min: 'Cannot be negative' }
-                }
-              },
-              {
-                name: 'noOfStepney',
-                label: 'label.noOfStepney',
-                colClass: 'col-span-3',
-                placeholder: 'e.g. 2',
-                linkedTo: 'model',
-                linkedField: 'noOfStephne',
-                config: {
-                  type: 'number',
-                  editable: false,
-                  validations: { min: 0 },
-                  errorMessages: { min: 'Cannot be negative' }
                 }
               },
               {
@@ -11328,7 +11196,168 @@ export class MasterFieldConfigService {
             ]
           },
           {
+            group: 'group.statusTrackingInfo',
+            hideInAddMode: true,
+            hideInEditMode: true,
+            fields: [
+              {
+                name: 'totalKilometer',
+                label: 'label.totalKilometer',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'number',
+                  step: 'any',
+                  editable: true,
+                  hideInAddMode: true,
+                  hideInEditMode: true,
+                  validations: {
+                    min: 0,
+                    pattern: '^\\d*(\\.\\d+)?$'
+                  },
+                  errorMessages: {
+                    min: 'Total kilometer must be at least 0',
+                    pattern: 'Total kilometer must be a valid number'
+                  }
+                },
+                placeholder: 'Total KM'
+              },
+              {
+                name: 'totalKilometerDate',
+                label: 'label.totalKilometerDate',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'date',
+                  editable: true,
+                  hideInAddMode: true,
+                  hideInEditMode: true
+                },
+                placeholder: 'Select Date'
+              },
+              {
+                name: 'gpsLastLocation',
+                label: 'label.gpsLastLocation',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'text',
+                  editable: false,
+                  hideInAddMode: true,
+                  hideInEditMode: true
+                },
+                placeholder: 'GPS Last Location'
+              },
+              {
+                name: 'gpsLastLocationTime',
+                label: 'label.gpsLastLocationTime',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'text',
+                  editable: false,
+                  hideInAddMode: true,
+                  hideInEditMode: true
+                },
+                placeholder: 'GPS Last Location Time'
+              },
+              {
+                name: 'vehicleStatusId',
+                label: 'label.status',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: false,
+                  hideInAddMode: true,
+                  hideInEditMode: true
+                },
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'quick/search-generalCode',
+                  payload: {
+                    filters: { codeType: 'VehicleStatus' },
+                    sortBy: 'codeValue',
+                    sortOrder: 'asc'
+                  },
+                  optionLabel: 'codeValue',
+                  optionValue: 'id'
+                },
+                placeholder: 'Vehicle Status'
+              },
+              {
+                name: 'currentDriverName',
+                label: 'label.currentDriverName',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'text',
+                  editable: false,
+                  hideInAddMode: true,
+                  hideInEditMode: true
+                },
+                placeholder: 'Current Driver Name'
+              },
+              {
+                name: 'currentDriverCode',
+                label: 'label.currentDriverCode',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'text',
+                  editable: false,
+                  hideInAddMode: true,
+                  hideInEditMode: true
+                },
+                placeholder: 'Current Driver Code'
+              },
+              {
+                name: 'currentDriverMobile',
+                label: 'label.currentDriverMobile',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'text',
+                  editable: false,
+                  hideInAddMode: true,
+                  hideInEditMode: true
+                },
+                placeholder: 'Current Driver Mobile'
+              },
+              {
+                name: 'trailerId',
+                label: 'label.trailer',
+                colClass: 'col-span-3',
+                linkKey: 'trailer',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  hideInAddMode: true,
+                  hideInEditMode: true
+                },
+                options: {
+                  type: 'dynamic',
+                  endpoint: TRAILER_ENDPOINTS.GET_ALL,
+                  payload: {
+                    sortBy: 'trailerNumber',
+                    sortOrder: 'asc'
+                  },
+                  optionLabel: 'trailerNumber',
+                  optionValue: 'id'
+                },
+                placeholder: 'Select Trailer'
+              },
+              {
+                name: 'trailerNumber',
+                label: 'label.trailerNumber',
+                linkedTo: 'trailer',
+                linkedField: 'trailerNumber',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'text',
+                  editable: false,
+                  hideInAddMode: true,
+                  hideInEditMode: true
+                },
+                placeholder: 'Trailer Number'
+              }
+            ]
+          },
+          {
             group: "group.manufacturerAndDealerInfo",
+            hideInViewMode: true,
             fields: [
               {
                 name: 'makeId',
@@ -11384,6 +11413,138 @@ export class MasterFieldConfigService {
                   }
                 },
                 placeholder: 'Select a model number'
+              },
+              {
+                name: 'noOfTyresWithoutStepney',
+                label: 'label.noOfTyresWithoutStepney',
+                colClass: 'col-span-3',
+                placeholder: 'e.g. 12',
+                linkedTo: 'model',
+                linkedField: 'noOfTyresWithoutStephne',
+                config: {
+                  type: 'number',
+                  editable: false,
+                  validations: { min: 0 },
+                  errorMessages: { min: 'Cannot be negative' }
+                }
+              },
+              {
+                name: 'noOfStepney',
+                label: 'label.noOfStepney',
+                colClass: 'col-span-3',
+                placeholder: 'e.g. 2',
+                linkedTo: 'model',
+                linkedField: 'noOfStephne',
+                config: {
+                  type: 'number',
+                  editable: false,
+                  validations: { min: 0 },
+                  errorMessages: { min: 'Cannot be negative' }
+                }
+              },
+              {
+                name: 'totalTyres',
+                label: 'label.totalTyres',
+                colClass: 'col-span-3',
+                placeholder: 'e.g. 16',
+                linkedTo: 'model',
+                linkedField: 'totalTyres',
+                config: {
+                  type: 'number', editable: false,
+                  validations: {
+                    min: 0
+                  },
+                  errorMessages: {
+                    min: 'Total tyres cannot be negative'
+                  }
+                }
+              },
+              {
+                name: 'capacityRcTon',
+                label: 'label.capacity',
+                colClass: 'col-span-3',
+                linkedTo: 'model',
+                linkedField: 'capacityTon',
+                config: {
+                  type: 'number',
+                  step: 'any',
+                  editable: true,
+                  validations: {
+                    required: true,
+                    min: 0,
+                    pattern: '^\\d*(\\.\\d+)?$'
+                  },
+                  errorMessages: {
+                    required: 'Capacity is required',
+                    min: 'Capacity cannot be negative',
+                  }
+                },
+                placeholder: 'eg- 12.5'
+              },
+              {
+                name: 'tareWeightTon',
+                label: 'label.tareWeight',
+                colClass: 'col-span-3',
+                linkedTo: 'model',
+                linkedField: 'tareWeightTon',
+                placeholder: 'e.g. 5',
+                config: {
+                  type: 'number',
+                  step: 'any',
+                  editable: true,
+                  validations: {
+                    required: true,
+                    min: 0,
+                    pattern: '^\\d*(\\.\\d+)?$'
+                  },
+                  errorMessages: {
+                    required: 'Tare weight is required',
+                    min: 'Tare weight cannot be negative',
+                    pattern: 'Tare weight must be a valid number'
+                  }
+                }
+              },
+              {
+                name: 'goodsWeightAllowedTon',
+                label: 'label.goodsWeightAllowed',
+                colClass: 'col-span-3',
+                placeholder: 'e.g. 15',
+                config: {
+                  type: 'number',
+                  step: 'any',
+                  editable: true,
+                  validations: {
+                    required: true,
+                    min: 0,
+                    pattern: '^\\d*(\\.\\d+)?$'
+                  },
+                  errorMessages: {
+                    required: 'Goods weight allowed is required',
+                    min: 'Goods weight allowed cannot be negative',
+                    pattern: 'Goods weight allowed must be a valid number'
+                  }
+                }
+              },
+              {
+                name: 'grossWeightAllowedTon',
+                label: 'label.grossWeightAllowed',
+                colClass: 'col-span-3',
+                placeholder: 'e.g. 20',
+                config: {
+                  type: 'number',
+                  editable: false,
+                  step: 'any',
+                  validations: {
+                    min: 0,
+                    required: true,
+                    pattern: '^\\d*(\\.\\d+)?$'
+                  },
+                  errorMessages: {
+                    required: 'Gross weight allowed is required',
+                    min: 'Gross weight allowed cannot be negative',
+                    pattern: 'Gross weight allowed must be a valid number'
+                  }
+                }
               },
               {
                 name: 'yearOfManufacturing',
