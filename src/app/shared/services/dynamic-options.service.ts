@@ -125,7 +125,7 @@ export class DynamicOptionsService {
     return obj;
   }
 
-  getDependentOptions(fieldOptions: any, filterValue: string, payloadKey: string): Observable<any[]> {
+  getDependentOptions(fieldOptions: any, filterValue: string, payloadKey: string, selectedChildValue?: any): Observable<any[]> {
     fieldOptions = this.prepareConfig(fieldOptions);
     if (!fieldOptions || !filterValue) return of([]);
 
@@ -163,6 +163,17 @@ export class DynamicOptionsService {
         };
       }
     }
+    // Include the currently-selected child value inside filters.id so the backend
+    // can ensure that item is returned alongside the parent-filtered results.
+    // Only send when optionValue resolves to 'id' (numeric/uuid PKs); skip for
+    // string-based option values like 'code', 'codeValue', 'name', etc.
+    const optionValueKey = fieldOptions.optionValue || 'id';
+    if (selectedChildValue != null && selectedChildValue !== '' && optionValueKey === 'id') {
+      requestPayload.filters = {
+        ...requestPayload.filters,
+        id: selectedChildValue
+      };
+    }
     return this.http.post(`${this.baseUrl}${endpoint}`, requestPayload).pipe(
       map((res: any) => {
         if (responseTransform && typeof responseTransform === 'function') {
@@ -182,20 +193,20 @@ export class DynamicOptionsService {
    * NEW METHOD: Handle dependent options with dynamic endpoints
    * This method is separate from the existing getDependentOptions to avoid breaking existing functionality
    */
-  getDependentOptionsWithDynamicEndpoints(fieldOptions: any, filterValue: string, payloadKey: string, parentFieldValue?: string,): Observable<any[]> {
+  getDependentOptionsWithDynamicEndpoints(fieldOptions: any, filterValue: string, payloadKey: string, parentFieldValue?: string, selectedChildValue?: any): Observable<any[]> {
     if (!fieldOptions || !filterValue) return of([]);
 
     // Check if this field has dynamic endpoints configuration
     if (fieldOptions.dynamicEndpoints && parentFieldValue) {
       // Validate dynamic endpoints configuration
       if (!this.isValidDynamicEndpointsConfig(fieldOptions.dynamicEndpoints)) {
-        return this.getDependentOptions(fieldOptions, filterValue, payloadKey);
+        return this.getDependentOptions(fieldOptions, filterValue, payloadKey, selectedChildValue);
       }
       return this.fetchDynamicEndpointOptions(fieldOptions, filterValue, payloadKey, parentFieldValue);
     }
 
     // Fall back to regular dependent options logic if no dynamicEndpoints or parentFieldValue
-    return this.getDependentOptions(fieldOptions, filterValue, payloadKey);
+    return this.getDependentOptions(fieldOptions, filterValue, payloadKey, selectedChildValue);
   }
 
   /**
