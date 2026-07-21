@@ -55,18 +55,15 @@
     <div class="grid grid-cols-12 gap-y-2 text-sm bg-gray-50 p-4 rounded-md border border-gray-200 text-gray-800">
       <div class="col-span-5 font-medium text-gray-600">{{ t('label.jobSheetNumber', 'Job Sheet No') }}</div>
       <div class="col-span-1 text-center">:</div>
-      <div class="col-span-6 font-semibold">{{ selectedMaterialForIssue.jobSheet?.jobSheetNumber ||
-        selectedMaterialForIssue.jobSheetNumber || '' }}</div>
+      <div class="col-span-6 font-semibold">{{ selectedMaterialForIssue.jobSheet?.jobSheetNumber || selectedMaterialForIssue.jobSheetNumber || '' }}</div>
 
       <div class="col-span-5 font-medium text-gray-600">{{ t('label.itemCode', 'Item Code') }}</div>
       <div class="col-span-1 text-center">:</div>
-      <div class="col-span-6 font-semibold">{{ selectedMaterialForIssue.item?.itemCode ||
-        selectedMaterialForIssue.itemCode || '' }}</div>
+      <div class="col-span-6 font-semibold">{{ selectedMaterialForIssue.item?.itemCode || selectedMaterialForIssue.itemCode || '' }}</div>
 
       <div class="col-span-5 font-medium text-gray-600">{{ t('label.itemName', 'Item Name') }}</div>
       <div class="col-span-1 text-center">:</div>
-      <div class="col-span-6 font-semibold">{{ selectedMaterialForIssue.item?.itemName ||
-        selectedMaterialForIssue.itemName || '' }}</div>
+      <div class="col-span-6 font-semibold">{{ selectedMaterialForIssue.item?.itemName || selectedMaterialForIssue.itemName || '' }}</div>
 
       <div class="col-span-5 font-medium text-gray-600">{{ t('label.approvedQty', 'Approved Qty') }}</div>
       <div class="col-span-1 text-center">:</div>
@@ -78,8 +75,7 @@
 
       <div class="col-span-5 font-medium text-gray-600">{{ t('label.pendingQty', 'Pending Qty') }}</div>
       <div class="col-span-1 text-center">:</div>
-      <div class="col-span-6 font-semibold">{{ selectedMaterialForIssue.pendingQty ??
-        ((selectedMaterialForIssue.approvedQty || 0) - (selectedMaterialForIssue.issuedQty || 0)) }}</div>
+      <div class="col-span-6 font-semibold">{{ selectedMaterialForIssue.pendingQty ?? ((selectedMaterialForIssue.approvedQty || 0) - (selectedMaterialForIssue.issuedQty || 0)) }}</div>
 
       <div class="col-span-5 font-medium text-gray-600">{{ t('label.stockQuantity', 'Stock Quantity') }}</div>
       <div class="col-span-1 text-center">:</div>
@@ -125,18 +121,15 @@
     <div class="grid grid-cols-12 gap-y-2 text-sm bg-gray-50 p-4 rounded-md border border-gray-200 text-gray-800">
       <div class="col-span-5 font-medium text-gray-600">{{ t('label.jobSheetNumber', 'Job Sheet No') }}</div>
       <div class="col-span-1 text-center">:</div>
-      <div class="col-span-6 font-semibold">{{ selectedMaterialForReturn.jobSheet?.jobSheetNumber ||
-        selectedMaterialForReturn.jobSheetNumber || '' }}</div>
+      <div class="col-span-6 font-semibold">{{ selectedMaterialForReturn.jobSheet?.jobSheetNumber || selectedMaterialForReturn.jobSheetNumber || '' }}</div>
 
       <div class="col-span-5 font-medium text-gray-600">{{ t('label.itemCode', 'Item Code') }}</div>
       <div class="col-span-1 text-center">:</div>
-      <div class="col-span-6 font-semibold">{{ selectedMaterialForReturn.item?.itemCode ||
-        selectedMaterialForReturn.itemCode || '' }}</div>
+      <div class="col-span-6 font-semibold">{{ selectedMaterialForReturn.item?.itemCode || selectedMaterialForReturn.itemCode || '' }}</div>
 
       <div class="col-span-5 font-medium text-gray-600">{{ t('label.itemName', 'Item Name') }}</div>
       <div class="col-span-1 text-center">:</div>
-      <div class="col-span-6 font-semibold">{{ selectedMaterialForReturn.item?.itemName ||
-        selectedMaterialForReturn.itemName || '' }}</div>
+      <div class="col-span-6 font-semibold">{{ selectedMaterialForReturn.item?.itemName || selectedMaterialForReturn.itemName || '' }}</div>
 
       <div class="col-span-5 font-medium text-gray-600">{{ t('label.issuedQty', 'Issued Qty') }}</div>
       <div class="col-span-1 text-center">:</div>
@@ -174,6 +167,27 @@
         class="p-button-secondary" (click)="showReturnDialog = false" [disabled]="isSubmittingReturn"></button>
       <button pButton type="button" [label]="t('buttons.submit', 'Submit')" icon="pi pi-check" class="p-button-primary"
         (click)="confirmReturn()" [loading]="isSubmittingReturn"></button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<!-- Inline Remarks Dialog -->
+<p-dialog [(visible)]="showInlineRemarksDialog" [header]="t('dialogs.inlineRemarks', 'Provide Remarks')" [modal]="true"
+  [style]="{width: '400px'}" (onHide)="cancelInlineRemarks()">
+  <div class="flex flex-col gap-4 py-2">
+    <div class="flex flex-col gap-2">
+      <label class="font-medium text-gray-700">{{ t('label.remarks', 'Remarks') }} <span class="text-red-500">*</span></label>
+      <textarea pTextarea [(ngModel)]="inlineRemarks" [placeholder]="t('placeholder.enterRemarks', 'Enter reason for issuing less than approved qty...')"
+        rows="4" class="w-full"></textarea>
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end gap-2">
+      <button pButton type="button" [label]="t('buttons.cancel', 'Cancel')" icon="pi pi-times"
+        class="p-button-secondary" (click)="cancelInlineRemarks()"></button>
+      <button pButton type="button" [label]="t('buttons.submit', 'Submit')" icon="pi pi-check" class="p-button-primary"
+        (click)="confirmInlineRemarks()"></button>
     </div>
   </ng-template>
 </p-dialog>

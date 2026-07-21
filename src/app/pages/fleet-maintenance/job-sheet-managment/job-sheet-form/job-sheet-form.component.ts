@@ -1820,11 +1820,11 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       };
       this.tyreSupervisorOptions = [this.selectedTyreSupervisorOption];
     } else if (detail.tyreSupervisorId) {
-      this.selectedTyreSupervisorOption = {
-        label: 'Selected Tyre Supervisor',
-        value: detail.tyreSupervisorId
-      };
-      this.tyreSupervisorOptions = [this.selectedTyreSupervisorOption];
+      // this.selectedTyreSupervisorOption = {
+      //   label: 'Selected Tyre Supervisor',
+      //   value: detail.tyreSupervisorId
+      // };
+      // this.tyreSupervisorOptions = [this.selectedTyreSupervisorOption];
     }
 
     if (detail.workshopVendor || detail.workshop) {
