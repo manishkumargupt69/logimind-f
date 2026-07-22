@@ -8,6 +8,7 @@ import { FormsModule } from '@angular/forms';
 import { primeNgModules } from '@/importPrimeNg';
 import { SerialNoDialogComponent } from '@/shared/components/serial-no-dialog/serialNo-dialog.component';
 import { MessageService } from 'primeng/api';
+import { ApprovalHistoryConfig } from '@/shared/services/approval-history.service';
 
 @Component({
   selector: 'app-repair-order-management',
@@ -48,6 +49,11 @@ export class RepairOrderManagementComponent implements OnInit {
   showView = true;
 
   lastPayload: any = { page: 1, limit: 10 };
+  readonly approvalHistoryConfig: ApprovalHistoryConfig = {
+    endpoint: `${REPAIR_ORDER_MANAGMENT_ENDPOINTS.GET_DETAIL}/:id`,
+    payload: { select: { approvals: true } },
+    idResolver: (row: any) => row?.id,
+  };
 
   columnDefs: any[] = [];
   //  [
