@@ -65,10 +65,21 @@
                 <label for="customerId">
                   {{ t('label.customerName', 'Customer Name') }} <span class="required" *ngIf="isFieldRequired('customerId')">*</span>
                 </label>
-                <p-dropdown id="customerId" [appendTo]="'body'" [options]="customerOptions" formControlName="customerId"
-                  [placeholder]="t('placeholder.selectCustomerName', 'Select Customer Name')" [disabled]="isReadOnly || isBrCnAddCnPopup" [readonly]="isReadOnly || isBrCnAddCnPopup" class="w-full"
-                  (onChange)="onCustomerChange($event)" optionLabel="label" optionValue="value" [filter]="true"
-                  (onFilter)="onCustomerDropdownTypeahead($event)"></p-dropdown>
+                <app-lazy-dropdown
+                  id="customerId"
+                  formControlName="customerId"
+                  [endpoint]="customerLazyEndpoint"
+                  [payload]="customerLazyPayload"
+                  [optionLabel]="'nameCode'"
+                  [optionValue]="'id'"
+                  [labelField]="'nameCode'"
+                  [selectedOptionData]="selectedCustomerOption"
+                  [disabled]="isReadOnly || isBrCnAddCnPopup"
+                  [showClear]="true"
+                  [placeholder]="t('placeholder.selectCustomerName', 'Select Customer Name')"
+                  (optionSelect)="onCustomerOptionSelect($event)"
+                  class="w-full">
+                </app-lazy-dropdown>
                 <div class="error-message"
                   *ngIf="bookingForm.get('customerId')?.invalid && bookingForm.get('customerId')?.touched">
                   {{ t('errorMessages.customerNameRequired', 'Customer Name is required') }}
@@ -91,9 +102,21 @@
                 <label for="gcTypeId">
                   {{ t('label.cnType', 'CN Type') }} <span class="required">*</span>
                 </label>
-                <p-dropdown id="gcTypeId" [options]="gcTypeOptions" [appendTo]="'body'" formControlName="gcTypeId"
-                  [placeholder]="t('placeholder.selectCnType', 'Select CN Type (Commercial, HHG)')" class="w-full" optionLabel="label" optionValue="value"
-                  [filter]="true" [disabled]="isReadOnly" [readonly]="isReadOnly" required (onFilter)="onGcTypeTypeahead($event)"></p-dropdown>
+                <app-lazy-dropdown
+                  id="gcTypeId"
+                  formControlName="gcTypeId"
+                  [endpoint]="gcTypeLazyEndpoint"
+                  [payload]="gcTypeLazyPayload"
+                  [optionLabel]="'codeValue'"
+                  [optionValue]="'id'"
+                  [labelField]="'codeValue'"
+                  [selectedOptionData]="selectedGcTypeOption"
+                  [disabled]="isReadOnly"
+                  [showClear]="true"
+                  [placeholder]="t('placeholder.selectCnType', 'Select CN Type (Commercial, HHG)')"
+                  (optionSelect)="onGcTypeOptionSelect($event)"
+                  class="w-full">
+                </app-lazy-dropdown>
                 <div class="error-message"
                   *ngIf="bookingForm.get('gcTypeId')?.invalid && bookingForm.get('gcTypeId')?.touched">
                   {{ t('errorMessages.cnTypeRequired', 'CN Type is required') }}
@@ -144,10 +167,21 @@
                 <label for="customerId">
                   {{ t('label.customerName', 'Customer Name') }} <span class="required" *ngIf="isFieldRequired('customerId')">*</span>
                 </label>
-                <p-dropdown id="customerId" [appendTo]="'body'" [options]="customerOptions" formControlName="customerId"
-                  [placeholder]="t('placeholder.selectCustomerName', 'Select Customer Name')" [disabled]="isReadOnly" [readonly]="isReadOnly" class="w-full"
-                  (onChange)="onCustomerChange($event)" optionLabel="label" optionValue="value" [filter]="true"
-                  (onFilter)="onCustomerDropdownTypeahead($event)"></p-dropdown>
+                <app-lazy-dropdown
+                  id="customerId"
+                  formControlName="customerId"
+                  [endpoint]="customerLazyEndpoint"
+                  [payload]="customerLazyPayload"
+                  [optionLabel]="'nameCode'"
+                  [optionValue]="'id'"
+                  [labelField]="'nameCode'"
+                  [selectedOptionData]="selectedCustomerOption"
+                  [disabled]="isReadOnly"
+                  [showClear]="true"
+                  [placeholder]="t('placeholder.selectCustomerName', 'Select Customer Name')"
+                  (optionSelect)="onCustomerOptionSelect($event)"
+                  class="w-full">
+                </app-lazy-dropdown>
                 <div class="error-message"
                   *ngIf="bookingForm.get('customerId')?.invalid && bookingForm.get('customerId')?.touched">
                   {{ t('errorMessages.customerNameRequired', 'Customer Name is required') }}
@@ -172,11 +206,21 @@
                 <label for="billingPartyId">
                   {{ t('label.billingParty', 'Billing Party') }} <span class="required" *ngIf="isFieldRequired('billingPartyId')">*</span>
                 </label>
-                <p-dropdown id="billingPartyId" [appendTo]="'body'" [options]="billingPartyOptions"
-                  [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="billingPartyId"
-                  [placeholder]="t('placeholder.selectBillingParty', 'Select Billing Party')" class="w-full"
-                  [showClear]="!isReadOnly" optionLabel="label" optionValue="value" [filter]="true"
-                  (onFilter)="onBillingPartyTypeahead($event)"></p-dropdown>
+                <app-lazy-dropdown
+                  id="billingPartyId"
+                  formControlName="billingPartyId"
+                  [endpoint]="billingPartyLazyEndpoint"
+                  [payload]="billingPartyLazyPayload"
+                  [optionLabel]="'nameCode'"
+                  [optionValue]="'id'"
+                  [labelField]="'nameCode'"
+                  [selectedOptionData]="selectedBillingPartyOption"
+                  [disabled]="isReadOnly"
+                  [showClear]="!isReadOnly"
+                  [placeholder]="t('placeholder.selectBillingParty', 'Select Billing Party')"
+                  (optionSelect)="onBillingPartyOptionSelect($event)"
+                  class="w-full">
+                </app-lazy-dropdown>
                 <div class="error-message"
                   *ngIf="bookingForm.get('billingPartyId')?.invalid && bookingForm.get('billingPartyId')?.touched">
                   {{ t('errorMessages.billingPartyRequired', 'Billing Party is required') }}
@@ -193,12 +237,21 @@
                     tooltipPosition="top"
                     (click)="openAddConsignorConsigneePopup('consignor')"></i>
                 </label>
-                <p-dropdown id="consignorId" [options]="consignorOptions" formControlName="consignorId"
-                  [placeholder]="t('placeholder.selectConsignor', 'Select Consignor')" [appendTo]="'body'" [baseZIndex]="2000" [disabled]="isReadOnly"
-                  [readonly]="isReadOnly" [showClear]="!isReadOnly" class="w-full"
-                  (onChange)="onConsignorChange($event)" optionLabel="label" optionValue="value" [filter]="true"
-                  (onFilter)="onConsignorDropdownTypeahead($event, 'consignor')">
-                </p-dropdown>
+                <app-lazy-dropdown
+                  id="consignorId"
+                  formControlName="consignorId"
+                  [endpoint]="consignorConigneeLazyEndpoint"
+                  [payload]="consignorLazyPayload"
+                  [optionLabel]="'nameCode'"
+                  [optionValue]="'id'"
+                  [labelField]="'nameCode'"
+                  [selectedOptionData]="selectedConsignorOption"
+                  [disabled]="isReadOnly"
+                  [showClear]="!isReadOnly"
+                  [placeholder]="t('placeholder.selectConsignor', 'Select Consignor')"
+                  (optionSelect)="onConsignorOptionSelect($event)"
+                  class="w-full">
+                </app-lazy-dropdown>
                 <div class="error-message"
                   *ngIf="bookingForm.get('consignorId')?.invalid && bookingForm.get('consignorId')?.touched">
                   {{ t('errorMessages.consignorRequired', 'Consignor Name is required') }}
@@ -228,11 +281,21 @@
                     tooltipPosition="top"
                     (click)="openAddConsignorConsigneePopup('consignee')"></i>
                 </label>
-                <p-dropdown id="consigneeId" [options]="consigneeOptions" formControlName="consigneeId"
-                  [placeholder]="t('placeholder.selectConsignee', 'Select Consignee')" [appendTo]="'body'" [disabled]="isReadOnly" [readonly]="isReadOnly"
-                  [showClear]="!isReadOnly" class="w-full" (onChange)="onConsigneeChange($event)" optionLabel="label"
-                  optionValue="value" [filter]="true" (onFilter)="onConsigneeDropdownTypeahead($event, 'consignee')">
-                </p-dropdown>
+                <app-lazy-dropdown
+                  id="consigneeId"
+                  formControlName="consigneeId"
+                  [endpoint]="consignorConigneeLazyEndpoint"
+                  [payload]="consigneeLazyPayload"
+                  [optionLabel]="'nameCode'"
+                  [optionValue]="'id'"
+                  [labelField]="'nameCode'"
+                  [selectedOptionData]="selectedConsigneeOption"
+                  [disabled]="isReadOnly"
+                  [showClear]="!isReadOnly"
+                  [placeholder]="t('placeholder.selectConsignee', 'Select Consignee')"
+                  (optionSelect)="onConsigneeOptionSelect($event)"
+                  class="w-full">
+                </app-lazy-dropdown>
                 <div class="error-message"
                   *ngIf="bookingForm.get('consigneeId')?.invalid && bookingForm.get('consigneeId')?.touched">
                   {{ t('errorMessages.consigneeRequired', 'Consignee Name is required') }}
@@ -285,11 +348,21 @@
                 <label for="transportServiceTypeId">
                   {{ t('label.service', 'Service') }} <span class="required" *ngIf="isFieldRequired('transportServiceTypeId')">*</span>
                 </label>
-                <p-dropdown id="transportServiceTypeId" [options]="transportServiceTypeOptions"
-                  formControlName="transportServiceTypeId" [appendTo]="'body'" [disabled]="isReadOnly"
-                  [readonly]="isReadOnly" [placeholder]="t('placeholder.selectServiceType', 'Select Service (FTL, PTL etc.)')" class="w-full"
-                  optionLabel="label" (onChange)="onServiceChange($event);" optionValue="value" [filter]="'true'"
-                  (onFilter)="onTransportServiceTypeTypeahead($event)"></p-dropdown>
+                <app-lazy-dropdown
+                  id="transportServiceTypeId"
+                  formControlName="transportServiceTypeId"
+                  [endpoint]="transportServiceLazyEndpoint"
+                  [payload]="transportServiceLazyPayload"
+                  [optionLabel]="'nameCode'"
+                  [optionValue]="'id'"
+                  [labelField]="'nameCode'"
+                  [selectedOptionData]="selectedTransportServiceOption"
+                  [disabled]="isReadOnly"
+                  [showClear]="!isReadOnly"
+                  [placeholder]="t('placeholder.selectServiceType', 'Select Service (FTL, PTL etc.)')"
+                  (optionSelect)="onTransportServiceOptionSelect($event)"
+                  class="w-full">
+                </app-lazy-dropdown>
                 <div class="error-message"
                   *ngIf="bookingForm.get('transportServiceTypeId')?.invalid && bookingForm.get('transportServiceTypeId')?.touched">
                   {{ t('errorMessages.serviceRequired', 'Service is required') }}
@@ -315,10 +388,21 @@
                 <label for="riskCoverId">
                   {{ t('label.riskCover', 'Risk Cover') }} <span class="required" *ngIf="isFieldRequired('riskCoverId')">*</span>
                 </label>
-                <p-dropdown id="riskCoverId" [options]="riskCoverOptions" formControlName="riskCoverId"
-                  [placeholder]="t('placeholder.selectRiskCover', 'Select Risk Cover (Carrier or Customer)')" class="w-full" optionLabel="label"
-                  [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly" optionValue="value"
-                  [filter]="'true'" (onFilter)="onRiskCoverTypeahead($event)"></p-dropdown>
+                <app-lazy-dropdown
+                  id="riskCoverId"
+                  formControlName="riskCoverId"
+                  [endpoint]="riskCoverLazyEndpoint"
+                  [payload]="riskCoverLazyPayload"
+                  [optionLabel]="'codeValue'"
+                  [optionValue]="'id'"
+                  [labelField]="'codeValue'"
+                  [selectedOptionData]="selectedRiskCoverOption"
+                  [disabled]="isReadOnly"
+                  [showClear]="!isReadOnly"
+                  [placeholder]="t('placeholder.selectRiskCover', 'Select Risk Cover (Carrier or Customer)')"
+                  (optionSelect)="onRiskCoverOptionSelect($event)"
+                  class="w-full">
+                </app-lazy-dropdown>
                 <div class="error-message"
                   *ngIf="bookingForm.get('riskCoverId')?.invalid && bookingForm.get('riskCoverId')?.touched">
                   {{ t('errorMessages.riskCoverRequired', 'Risk Cover is required') }}
@@ -427,10 +511,21 @@
                 <label for="vehicleTypeId">
                   {{ t('label.vehicleType', 'Vehicle Type') }} <span class="required" *ngIf="isFieldRequired('vehicleTypeId')">*</span>
                 </label>
-                <p-dropdown id="vehicleTypeId" [appendTo]="'body'" [options]="vehicleTypeOptions"
-                  formControlName="vehicleTypeId" [placeholder]="t('placeholder.selectVehicleType', 'Select Vehicle Type')"
-                  [disabled]="isReadOnly" [readonly]="isReadOnly" class="w-full" optionLabel="label" optionValue="value"
-                  [filter]="true" (onFilter)="onVehicleTypeDropdownTypeahead($event)"></p-dropdown>
+                <app-lazy-dropdown
+                  id="vehicleTypeId"
+                  formControlName="vehicleTypeId"
+                  [endpoint]="vehicleTypeLazyEndpoint"
+                  [payload]="vehicleTypeLazyPayload"
+                  [optionLabel]="'vehicleType'"
+                  [optionValue]="'id'"
+                  [labelField]="'vehicleType'"
+                  [selectedOptionData]="selectedVehicleTypeOption"
+                  [disabled]="isReadOnly"
+                  [showClear]="!isReadOnly"
+                  [placeholder]="t('placeholder.selectVehicleType', 'Select Vehicle Type')"
+                  (optionSelect)="onVehicleTypeOptionSelect($event)"
+                  class="w-full">
+                </app-lazy-dropdown>
                 <div class="error-message"
                   *ngIf="bookingForm.get('vehicleTypeId')?.invalid && bookingForm.get('vehicleTypeId')?.touched">
                   {{ t('errorMessages.vehicleTypeRequired', 'Vehicle Type is required') }}
@@ -663,10 +758,18 @@
                         {{ t('label.articleCategory', 'Article Category') }} <span class="required"
                           *ngIf="isTempFieldRequired(tempArticleForm, 'articleCategoryId')">*</span>
                       </label>
-                      <p-dropdown [options]="articleCategoryOptions" [appendTo]="'body'"
-                        formControlName="articleCategoryId" [placeholder]="t('placeholder.selectArticleCategory', 'Select Article Category')" class="w-full"
-                        optionLabel="label" optionValue="value" (onChange)="onArticleCategorySelect($event)"
-                        [filter]="true" (onFilter)="onArticleCategoryChange($event)"></p-dropdown>
+                      <app-lazy-dropdown
+                        formControlName="articleCategoryId"
+                        [endpoint]="articleCategoryLazyEndpoint"
+                        [payload]="articleCategoryLazyPayload"
+                        [optionLabel]="'codeValue'"
+                        [optionValue]="'id'"
+                        [labelField]="'codeValue'"
+                        [selectedOptionData]="selectedArticleCategoryOption"
+                        [placeholder]="t('placeholder.selectArticleCategory', 'Select Article Category')"
+                        (optionSelect)="onArticleCategoryOptionSelect($event)"
+                        class="w-full">
+                      </app-lazy-dropdown>
                     </div>
 
                     <div class="form-field" *ngIf="isFieldVisible('articleId')">
@@ -674,10 +777,18 @@
                         {{ t('label.articleName', 'Article Name') }} <span class="required"
                           *ngIf="isTempFieldRequired(tempArticleForm, 'articleId')">*</span>
                       </label>
-                      <p-dropdown [options]="articleTypeOptions" [appendTo]="'body'" formControlName="articleId"
-                        [placeholder]="t('placeholder.selectArticle', 'Select Article')" class="w-full" optionLabel="label" optionValue="value"
-                        (onChange)="onArticleSelect($event)" [filter]="true"
-                        (onFilter)="onArticleChange($event)"></p-dropdown>
+                      <app-lazy-dropdown
+                        formControlName="articleId"
+                        [endpoint]="articleLazyEndpoint"
+                        [payload]="articleLazyDynamicPayload"
+                        [optionLabel]="'articleName'"
+                        [optionValue]="'id'"
+                        [labelField]="'articleName'"
+                        [selectedOptionData]="selectedArticleOption"
+                        [placeholder]="t('placeholder.selectArticle', 'Select Article')"
+                        (optionSelect)="onArticleOptionSelect($event)"
+                        class="w-full">
+                      </app-lazy-dropdown>
                     </div>
 
                     <div class="form-field" *ngIf="isFieldVisible('articleLocationId')">
@@ -685,10 +796,18 @@
                         {{ t('label.articleLocation', 'Article Location') }} <span class="required"
                           *ngIf="isTempFieldRequired(tempArticleForm, 'articleLocationId')">*</span>
                       </label>
-                      <p-dropdown [options]="articleLocationOptions" [appendTo]="'body'"
-                        formControlName="articleLocationId" [placeholder]="t('placeholder.selectArticleLocation', 'Select Article Location')" class="w-full"
-                        optionLabel="label" optionValue="value" [filter]="true"
-                        (onFilter)="onArticleLocationChange($event)"></p-dropdown>
+                      <app-lazy-dropdown
+                        formControlName="articleLocationId"
+                        [endpoint]="articleLocationLazyEndpoint"
+                        [payload]="articleLocationLazyPayload"
+                        [optionLabel]="'codeValue'"
+                        [optionValue]="'id'"
+                        [labelField]="'codeValue'"
+                        [selectedOptionData]="selectedArticleLocationOption"
+                        [placeholder]="t('placeholder.selectArticleLocation', 'Select Article Location')"
+                        (optionSelect)="onArticleLocationOptionSelect($event)"
+                        class="w-full">
+                      </app-lazy-dropdown>
                     </div>
 
                     <div class="form-field" *ngIf="isFieldVisible('quantity')">
@@ -796,9 +915,18 @@
                         {{ t('label.ghuNameCode', 'GHU Name/Code') }} <span class="required"
                           *ngIf="isTempFieldRequired(tempShipmentForm, 'ghuid')">*</span>
                       </label>
-                      <p-dropdown [options]="ghuOptions" [appendTo]="'body'" formControlName="ghuid"
-                        [placeholder]="t('placeholder.selectGhu', 'Select GHU')" (onChange)="onGHUChange($event)" class="w-full" optionLabel="label"
-                        optionValue="value" [filter]="'true'" (onFilter)="onGHUTypeahead($event)"></p-dropdown>
+                      <app-lazy-dropdown
+                        formControlName="ghuid"
+                        [endpoint]="ghuLazyEndpoint"
+                        [payload]="ghuLazyPayload"
+                        [optionLabel]="'nameCode'"
+                        [optionValue]="'id'"
+                        [labelField]="'nameCode'"
+                        [selectedOptionData]="selectedGhuOption"
+                        [placeholder]="t('placeholder.selectGhu', 'Select GHU')"
+                        (optionSelect)="onGhuOptionSelect($event)"
+                        class="w-full">
+                      </app-lazy-dropdown>
                     </div>
 
                     <div class="form-field" *ngIf="isFieldVisible('ghuDescription')">
@@ -949,10 +1077,18 @@
                         {{ t('label.contains', 'Contains') }} <span class="required"
                           *ngIf="isTempFieldRequired(tempShipmentForm, 'materialId')">*</span>
                       </label>
-                      <p-dropdown [options]="containsOptions" [appendTo]="'body'" formControlName="materialId"
-                        [placeholder]="t('placeholder.selectContains', 'Select Contains')" class="w-full" (onChange)="onContainsChange($event)"
-                        optionLabel="label" optionValue="value" filter="'true'"
-                        (onFilter)="onMaterialMasterDropdownTypeahead($event)"></p-dropdown>
+                      <app-lazy-dropdown
+                        formControlName="materialId"
+                        [endpoint]="materialLazyEndpoint"
+                        [payload]="materialLazyPayload"
+                        [optionLabel]="'nameCode'"
+                        [optionValue]="'id'"
+                        [labelField]="'nameCode'"
+                        [selectedOptionData]="selectedMaterialOption"
+                        [placeholder]="t('placeholder.selectContains', 'Select Contains')"
+                        (optionSelect)="onMaterialOptionSelect($event)"
+                        class="w-full">
+                      </app-lazy-dropdown>
                     </div>
 
                     <div class="form-field" *ngIf="isFieldVisible('goodsValue')">
@@ -1047,7 +1183,7 @@
                         (onClose)="closeViewSerialsDialog()">
                       </app-serial-no-dialog>
                       </td>
-                      <td>{{ getContainsLabel(shipment?.materialId) }}</td>
+                      <td>{{ shipment?.material?.nameCode  || getContainsLabel(shipment?.materialId) }}</td>
                       <td>{{ shipment?.goodsValue | number:'1.2-2' }}</td>
                       <td>{{ shipment?.hsnCode }}</td>
                       <td>{{ getHazardousLabel(shipment?.isHazardous) }}</td>
@@ -1088,10 +1224,18 @@
                         {{ t('label.chargeType', 'Charge Type') }} <span class="required"
                           *ngIf="isTempFieldRequired(tempChargeForm, 'chargeTypeId')">*</span>
                       </label>
-                      <p-dropdown [options]="chargeTypeOptions" [appendTo]="'body'" formControlName="chargeTypeId"
-                        [placeholder]="t('placeholder.selectChargeType', 'Select Charge Type')" class="w-full" optionLabel="label" optionValue="value"
-                        [filter]="true" (onChange)="onChargeTypeChange($event)"
-                        (onFilter)="onChargeTypeTypeahead($event)"></p-dropdown>
+                      <app-lazy-dropdown
+                        formControlName="chargeTypeId"
+                        [endpoint]="chargeTypeLazyEndpoint"
+                        [payload]="chargeTypeLazyPayload"
+                        [optionLabel]="'nameCode'"
+                        [optionValue]="'id'"
+                        [labelField]="'nameCode'"
+                        [selectedOptionData]="selectedChargeTypeOption"
+                        [placeholder]="t('placeholder.selectChargeType', 'Select Charge Type')"
+                        (optionSelect)="onChargeTypeOptionSelect($event)"
+                        class="w-full">
+                      </app-lazy-dropdown>
                     </div>
 
                     <div class="form-field" *ngIf="isFieldVisible('chargeRate')">
@@ -1279,10 +1423,19 @@
                         {{ t('label.instructionType', 'Instruction Type') }} <span class="required"
                           *ngIf="isTempFieldRequired(tempInstructionForm, 'instructionType')">*</span>
                       </label>
-                      <p-dropdown [options]="instructionOptions" [appendTo]="'body'" formControlName="instructionType"
-                        [placeholder]="t('placeholder.selectInstructionType', 'Select Instruction Type')" [filter]="true"
-                        (onChange)="onInstructionTypeChange($event)" (onFilter)="onInstructionTypeahead($event)"
-                        class="w-full" optionLabel="label" optionValue="label" [showClear]="!isReadOnly"></p-dropdown>
+                      <app-lazy-dropdown
+                        formControlName="instructionType"
+                        [endpoint]="instructionTypeLazyEndpoint"
+                        [payload]="instructionTypeLazyPayload"
+                        [optionLabel]="'codeValue'"
+                        [optionValue]="'codeValue'"
+                        [labelField]="'codeValue'"
+                        [selectedOptionData]="selectedInstructionTypeOption"
+                        [showClear]="!isReadOnly"
+                        [placeholder]="t('placeholder.selectInstructionType', 'Select Instruction Type')"
+                        (optionSelect)="onInstructionTypeOptionSelect($event)"
+                        class="w-full">
+                      </app-lazy-dropdown>
                     </div>
 
                     <div class="form-field" *ngIf="isFieldVisible('instructionName')">
@@ -1290,10 +1443,20 @@
                         {{ t('label.instructionName', 'Instruction Name') }} <span class="required"
                           *ngIf="isTempFieldRequired(tempInstructionForm, 'instructionName')">*</span>
                       </label>
-                      <p-dropdown [options]="instructionNameOptions" [appendTo]="'body'"
-                        formControlName="instructionName" [placeholder]="t('placeholder.selectInstructions', 'Select Instructions')" [filter]="true"
-                        (onChange)="onInstructionNameChange($event)" (onFilter)="onInstructionnameTypeahead($event)"
-                        class="w-full" optionLabel="label" optionValue="label" [showClear]="!isReadOnly"></p-dropdown>
+                      <app-lazy-dropdown
+                        formControlName="instructionName"
+                        [endpoint]="instructionNameLazyEndpoint"
+                        [payload]="instructionNameLazyPayload"
+                        [optionLabel]="'name'"
+                        [optionValue]="'name'"
+                        [labelField]="'name'"
+                        [selectedOptionData]="selectedInstructionNameOption"
+                        [disabled]="isReadOnly"
+                        [showClear]="!isReadOnly"
+                        [placeholder]="t('placeholder.selectInstructions', 'Select Instructions')"
+                        (optionSelect)="onInstructionNameOptionSelect($event)"
+                        class="w-full">
+                      </app-lazy-dropdown>
                     </div>
 
                     <div class="form-field full-width" *ngIf="isFieldVisible('description')">
@@ -1609,14 +1772,14 @@
                         </div>
                         <div class="preview-row" *ngFor="let shipment of shipmentDetailsArray.controls; let i = index"
                           [class.even]="i % 2 === 0">
-                          <span>{{ getGHULabel(shipment.get('ghuid')?.value) }}</span>
+                          <span>{{ shipment.get('ghuName')?.value || getGHULabel(shipment.get('ghuid')?.value) }}</span>
                           <span>{{ shipment.get('ghuDescription')?.value }}</span>
                           <span>{{ shipment.get('quantity')?.value }}</span>
                           <span>{{ shipment.get('weight')?.value }} kg</span>
                           <span>{{ shipment.get('dimensions')?.value }}</span>
                           <span>{{ shipment.get('totalVolume')?.value | number:'1.2-2' }} cft</span>
                           <span>{{ shipment.get('serialNo')?.value }}</span>
-                          <span>{{ getContainsLabel(shipment.get('materialId')?.value) }}</span>
+                          <span>{{ shipment.get('material')?.value?.nameCode || getContainsLabel(shipment.get('materialId')?.value) }}</span>
                           <span>{{ shipment.get('goodsValue')?.value | currency:'INR' }}</span>
                           <span>{{ shipment.get('hsnCode')?.value }}</span>
                           <span>{{ getHazardousLabel(shipment.get('isHazardous')?.value) }}</span>
