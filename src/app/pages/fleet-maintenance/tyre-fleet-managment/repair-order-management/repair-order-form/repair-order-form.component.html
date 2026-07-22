@@ -11,6 +11,21 @@
 
       <div class="grid grid-cols-12 gap-4 p-2">
         
+        <!-- RO Number (Row 1) -->
+        <div class="col-span-12 md:col-span-3 field">
+          <label class="form-field-label" for="ro_number">
+            {{ t('label.roNumber', 'RO Number') }}
+          </label>
+          <input 
+            pInputText 
+            id="ro_number" 
+            formControlName="ro_number" 
+            class="w-full" 
+            [readonly]="true"
+            [placeholder]="t('placeholder.systemGenerated', 'System Generated')"
+          />
+        </div>
+
         <!-- RO Date (Row 1) -->
         <div class="col-span-12 md:col-span-3 field">
           <label class="form-field-label" for="ro_date">
@@ -69,7 +84,7 @@
           </app-lazy-dropdown>
         </div>
 
-        <!-- Vendor (Row 1) -->
+        <!-- Vendor (Row 2) -->
         <div class="col-span-12 md:col-span-3 field">
           <label class="form-field-label" for="vendor_id">
             {{ t('label.vendor', 'Vendor') }} <span class="text-red-500">*</span>
@@ -90,7 +105,7 @@
         </div>
 
         <!-- Vendor Name (Row 2) -->
-        <div class="col-span-12 md:col-span-4 field">
+        <div class="col-span-12 md:col-span-3 field">
           <label class="form-field-label">
             {{ t('label.vendorName', 'Vendor Name') }}
           </label>
@@ -98,7 +113,7 @@
         </div>
 
         <!-- Vendor Address (Row 2) -->
-        <div class="col-span-12 md:col-span-4 field">
+        <div class="col-span-12 md:col-span-3 field">
           <label class="form-field-label">
             {{ t('label.vendorAddress', 'Vendor Address') }}
           </label>
@@ -106,7 +121,7 @@
         </div>
 
         <!-- Purpose (Row 2) -->
-        <div class="col-span-12 md:col-span-4 field">
+        <div class="col-span-12 md:col-span-3 field">
           <label class="form-field-label" for="purpose_id">
             {{ t('label.purpose', 'Purpose') }} <span class="text-red-500">*</span>
           </label>
@@ -125,7 +140,7 @@
         </div>
 
         <!-- Total Amount (Row 3) -->
-        <div class="col-span-12 md:col-span-4 field">
+        <div class="col-span-12 md:col-span-3 field">
           <label class="form-field-label" for="totalValue">
             {{ t('label.totalAmount', 'Total Amount') }}
           </label>
@@ -140,7 +155,7 @@
         </div>
 
         <!-- Remarks (Row 3) -->
-        <div class="col-span-12 md:col-span-4 field">
+        <div class="col-span-12 md:col-span-3 field">
           <label class="form-field-label" for="remarks">
             {{ t('label.remarks', 'Remarks') }}
           </label>
@@ -152,8 +167,8 @@
             [placeholder]="t('placeholder.enterRemarks', 'Enter remarks')">
         </div>
 
-        <!-- Is Returnable (Row 2) -->
-        <div class="col-span-12 md:col-span-4 field flex items-center" style="margin-top: 1.5rem;">
+        <!-- Is Returnable (Row 3) -->
+        <div class="col-span-12 md:col-span-3 field flex items-center" style="margin-top: 1.5rem;">
           <p-checkbox 
             inputId="is_returnable" 
             formControlName="is_returnable" 
