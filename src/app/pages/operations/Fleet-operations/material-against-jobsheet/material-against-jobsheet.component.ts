@@ -496,7 +496,6 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
     if (event.oldValue === event.newValue) return;
 
     const field = event.colDef.field;
-    const row = event.data;
     const newValue = parseFloat(event.newValue);
 
     if (isNaN(newValue) || newValue < 0) {
@@ -506,56 +505,89 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
       return;
     }
 
-    if (field === 'issueQty' || field === 'issuedQty') {
-      const approvedQty = row.approvedQty ?? 0;
-      const oldIssuedQty = parseFloat(event.oldValue) || 0;
-      const deltaQty = newValue - oldIssuedQty;
-
-      // 0. newValue >= issuedQty check
-      if (newValue < oldIssuedQty) {
-        event.data[field] = event.oldValue;
-        if (event.api) event.api.applyTransaction({ update: [event.data] });
-        this.utilityService.showError(this.t('errorMessages.issueCannotBeLessThanAlreadyIssued', 'New issued quantity cannot be less than the already issued quantity.'));
-        return;
-      }
-
-      // Logic according to user request:
-      // 1. newValue > approvedQty => error toast & revert
-      if (newValue > approvedQty) {
-        event.data[field] = event.oldValue;
-        if (event.api) {
-          event.api.applyTransaction({ update: [event.data] });
-        }
-        this.utilityService.showError(this.t('errorMessages.issueExceedsApproved', 'Issue quantity cannot be greater than approved quantity.'));
-        return;
-      }
-
-      // 2. newValue < approvedQty => open remarks modal
-      if (newValue < approvedQty) {
-        this.inlinePendingPayload = {
-          node: event.node,
-          api: event.api,
-          field: field,
-          oldValue: event.oldValue,
-          row: row,
-          newValue: newValue,
-          deltaQty: deltaQty
-        };
-        this.inlineRemarks = '';
-        this.showInlineRemarksDialog = true;
-        return;
-      }
-
-      // 3. newValue == approvedQty => call API with blank remarks
-      if (newValue === approvedQty) {
-        this.executeInlineIssue(row.id, deltaQty, '', event.node, field, event.oldValue, event.api);
-      }
+    if (field === 'issuedQty') {
+      this.handleIssueQtyChange(event, newValue);
+    } else if (field === 'returnedQty') {
+      this.handleReturnedQtyChange(event, newValue);
     } else {
       // Revert edits on unsupported fields
       event.data[field] = event.oldValue;
       if (event.api) event.api.applyTransaction({ update: [event.data] });
-      this.utilityService.showWarn('Inline editing is currently only supported for Issue Quantity.');
+      this.utilityService.showWarn(this.t('warnMessages.unsupportedInlineEdit', 'Inline editing is currently only supported for Issue Quantity and Return Quantity.'));
     }
+  }
+
+  handleIssueQtyChange(event: any, newValue: number) {
+    const field = event.colDef.field;
+    const row = event.data;
+    const approvedQty = row.approvedQty ?? 0;
+    const oldIssuedQty = parseFloat(event.oldValue) || 0;
+    const deltaQty = newValue - oldIssuedQty;
+
+    // 0. newValue >= issuedQty check
+    if (newValue < oldIssuedQty) {
+      event.data[field] = event.oldValue;
+      if (event.api) event.api.applyTransaction({ update: [event.data] });
+      this.utilityService.showError(this.t('errorMessages.issueCannotBeLessThanAlreadyIssued', 'New issued quantity cannot be less than the already issued quantity.'));
+      return;
+    }
+
+    // 1. newValue > approvedQty => error toast & revert
+    if (newValue > approvedQty) {
+      event.data[field] = event.oldValue;
+      if (event.api) {
+        event.api.applyTransaction({ update: [event.data] });
+      }
+      this.utilityService.showError(this.t('errorMessages.issueExceedsApproved', 'Issue quantity cannot be greater than approved quantity.'));
+      return;
+    }
+
+    // 2. newValue < approvedQty => open remarks modal
+    if (newValue < approvedQty) {
+      this.inlinePendingPayload = {
+        type: 'issue',
+        node: event.node,
+        api: event.api,
+        field: field,
+        oldValue: event.oldValue,
+        row: row,
+        newValue: newValue,
+        deltaQty: deltaQty
+      };
+      this.inlineRemarks = '';
+      this.showInlineRemarksDialog = true;
+      return;
+    }
+
+    // 3. newValue == approvedQty => call API with blank remarks
+    if (newValue === approvedQty) {
+      this.executeInlineIssue(row.id, deltaQty, '', event.node, field, event.oldValue, event.api);
+    }
+  }
+
+  handleReturnedQtyChange(event: any, newValue: number) {
+    const field = event.colDef.field;
+    const row = event.data;
+    const oldVal = parseFloat(event.oldValue) || 0;
+
+    const maxToBeReturned = row.toBeReturnedQty ?? ((row.issuedQty ?? 0) - (row.consumedQty ?? 0));
+    const maxAllowed = maxToBeReturned > 0 ? maxToBeReturned : (oldVal > 0 ? oldVal : (row.issuedQty ?? 0));
+
+    if (newValue <= 0) {
+      event.data[field] = event.oldValue;
+      if (event.api) event.api.applyTransaction({ update: [event.data] });
+      this.utilityService.showWarn(this.t('errorMessages.enterValidReturnedQty', 'Please enter a valid returned quantity.'));
+      return;
+    }
+
+    if (maxAllowed > 0 && newValue > maxAllowed) {
+      event.data[field] = event.oldValue;
+      if (event.api) event.api.applyTransaction({ update: [event.data] });
+      this.utilityService.showError(this.t('errorMessages.returnedQtyExceedsToBeReturned', 'Returned quantity cannot exceed to-be-returned quantity.'));
+      return;
+    }
+
+    this.executeInlineReturn(row.id, newValue, '', event.node, field, event.oldValue, event.api);
   }
 
   confirmInlineRemarks() {
@@ -565,7 +597,11 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
     }
     const payload = this.inlinePendingPayload;
     this.showInlineRemarksDialog = false;
-    this.executeInlineIssue(payload.row.id, payload.deltaQty, this.inlineRemarks, payload.node, payload.field, payload.oldValue, payload.api);
+    if (payload?.type === 'return') {
+      this.executeInlineReturn(payload.row.id, payload.newValue, this.inlineRemarks, payload.node, payload.field, payload.oldValue, payload.api);
+    } else {
+      this.executeInlineIssue(payload.row.id, payload.deltaQty, this.inlineRemarks, payload.node, payload.field, payload.oldValue, payload.api);
+    }
     this.inlinePendingPayload = null;
   }
 
@@ -602,6 +638,38 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
           api.applyTransaction({ update: [rowData] });
         }
         this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToIssueMaterial', 'Failed to issue material.'));
+      }
+    });
+  }
+
+  executeInlineReturn(id: string, returnedQty: number, remarks: string, node: any, field: string, oldValue: any, gridApi?: any) {
+    const apiPayload = {
+      materialAgainstJsId: id,
+      returnedQty: returnedQty,
+      remarks: remarks
+    };
+
+    this.materialAgainstJobsheetService.returnMaterial(apiPayload).subscribe({
+      next: () => {
+        this.utilityService.showSuccess(this.t('successMessages.materialReturned', 'Material returned successfully.'));
+        if (this.activeTabIndex === 2) {
+          this.getReturnData(this.returnLastPayload);
+        } else if (this.activeTabIndex === 1) {
+          this.getCompleteData(this.completeLastPayload);
+        } else {
+          this.getPendingData(this.pendingLastPayload);
+        }
+      },
+      error: (err) => {
+        const rowData = node?.data || node;
+        if (rowData && field) {
+          rowData[field] = oldValue;
+        }
+        const api = gridApi || node?.api || node?.gridApi;
+        if (api && rowData) {
+          api.applyTransaction({ update: [rowData] });
+        }
+        this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToReturnMaterial', 'Failed to return material.'));
       }
     });
   }
