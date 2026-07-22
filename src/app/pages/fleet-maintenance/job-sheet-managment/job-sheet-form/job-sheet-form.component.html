@@ -6,6 +6,21 @@
         (stepChange)="onStepChange($event)">
       </app-stepper>
 
+      <!-- Common Summary Header Section -->
+      <app-job-sheet-summary-header
+        [location]="locationHeaderName"
+        [jobSheetType]="jobSheetTypeHeaderName"
+        [store]="storeHeaderName"
+        [vehicleNumber]="vehicleNumberHeader"
+        [currentKm]="store.currentKm"
+        [kmRun]="store.kmRun"
+        [driverName]="driverNameHeader"
+        [tripSheetNumber]="tripSheetNumberHeader"
+        [tripSheetStatus]="tripSheetStatusHeader"
+        [supervisor]="supervisorHeaderName"
+        [tyreSupervisor]="tyreSupervisorHeaderName">
+      </app-job-sheet-summary-header>
+
       <div class="step-content">
         <form [formGroup]="jobSheetForm" (ngSubmit)="onSubmit()">
 
