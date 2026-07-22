@@ -90,13 +90,13 @@
 
                 <!-- Conditional HSD Fields -->
                 <div class="grid grid-cols-12 gap-4 bg-slate-50/50 p-3 rounded-lg border border-slate-200/60"
-                    *ngIf="isHSDSelected">
+                    *ngIf="isFuelTypeSelected">
                     <div class="col-span-12 md:col-span-4">
                         <label class="block mb-1.5 text-xs font-bold text-slate-700 uppercase tracking-wider">{{
-                            t('label.hsdSource', 'HSD Source') }} <span class="text-red-500">*</span></label>
+                            t('label.hsdSource', 'Fuel Source') }} <span class="text-red-500">*</span></label>
                         <app-lazy-dropdown [endpoint]="endpoints.quickCode" [payload]="hsdSourcePayload"
                             optionLabel="codeValue" optionValue="id" labelField="codeValue"
-                            [placeholder]="t('placeholder.selectHsdSource', 'Select HSD Source')"
+                            [placeholder]="t('placeholder.selectHsdSource', 'Select Fuel Source')"
                             [value]="tripAdvanceForm.get('hsdSourceId')?.value"
                             [selectedOptionData]="selectedHsdSourceOption" [disabled]="isViewMode"
                             (valueChange)="tripAdvanceForm.get('hsdSourceId')?.setValue($event); tripAdvanceForm.get('hsdSourceId')?.markAsTouched()"
@@ -127,7 +127,7 @@
 
                     <div class="col-span-12 md:col-span-4">
                         <label class="block mb-1.5 text-xs font-bold text-slate-700 uppercase tracking-wider">{{
-                            t('label.hsdLtr', 'HSD Ltr') }} <span class="text-red-500">*</span></label>
+                            t('label.hsdLtr', 'Fuel Ltr') }} <span class="text-red-500">*</span></label>
                         <p-inputNumber formControlName="hsdLtr" [placeholder]="t('placeholder.enterLtr', 'Enter Ltr')"
                             styleClass="w-full" [readonly]="isViewMode"></p-inputNumber>
                         <small class="text-red-500 block mt-1 text-[10px]"

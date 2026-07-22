@@ -61,8 +61,8 @@ export class TranslationService {
   private readonly langSyncChannel: BroadcastChannel | null =
     typeof globalThis !== 'undefined' && 'BroadcastChannel' in globalThis
       ? (() => {
-          try { return new BroadcastChannel('tms.language.sync.v1'); } catch { return null; }
-        })()
+        try { return new BroadcastChannel('tms.language.sync.v1'); } catch { return null; }
+      })()
       : null;
 
   readonly languageCode = computed(() => this.appStateStore.languageCodeSignal());
