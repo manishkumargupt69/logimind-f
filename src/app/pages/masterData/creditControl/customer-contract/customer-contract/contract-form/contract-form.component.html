@@ -269,7 +269,8 @@
                                         [payload]="{ sortBy: 'nameCode', sortOrder: 'asc', select: { serviceCode: true, id: true, nameCode: true } }"
                                         optionLabel="nameCode" optionValue="id"
                                         [showClear]="true"
-                                        (optionSelect)="onRowServiceChange(origIdx, {value: $event?.id})"
+                                        [selectedOptionData]="row.get('serviceId')?.value ? { id: row.get('serviceId')?.value, nameCode: getServiceLabel(row.get('serviceId')?.value) } : null"
+                                        (optionSelect)="onRowServiceChange(origIdx, $event)"
                                         [placeholder]="t('placeholder.selectService', 'Service')">
                                     </app-lazy-dropdown>
                                 </ng-container>
@@ -289,6 +290,8 @@
                                         optionLabel="name" optionValue="id"
                                         [showClear]="true"
                                         [disabled]="!row.get('serviceId')?.value"
+                                        [selectedOptionData]="row.get('subServiceId')?.value ? { id: row.get('subServiceId')?.value, name: getSubServiceLabel(row.get('subServiceId')?.value) } : null"
+                                        (optionSelect)="onRowSubServiceSelect($event)"
                                         [placeholder]="t('placeholder.selectSubService', 'Sub Service')">
                                     </app-lazy-dropdown>
                                 </ng-container>
@@ -307,6 +310,8 @@
                                         [payload]="{ sortBy: 'nameCode', sortOrder: 'asc' }"
                                         optionLabel="nameCode" optionValue="id"
                                         [showClear]="true"
+                                        [selectedOptionData]="row.get('materialTypeId')?.value ? { id: row.get('materialTypeId')?.value, nameCode: getMaterialTypeLabel(row.get('materialTypeId')?.value) } : null"
+                                        (optionSelect)="onRowMaterialTypeSelect($event)"
                                         [placeholder]="t('placeholder.selectMaterialType', 'Material Type')">
                                     </app-lazy-dropdown>
                                 </ng-container>
@@ -325,6 +330,8 @@
                                         [payload]="{ sortBy: 'vehicleType', sortOrder: 'asc' }"
                                         optionLabel="vehicleType" optionValue="id"
                                         [showClear]="true"
+                                        [selectedOptionData]="row.get('vehicleTypeId')?.value ? { id: row.get('vehicleTypeId')?.value, vehicleType: getVehicleTypeLabel(row.get('vehicleTypeId')?.value) } : null"
+                                        (optionSelect)="onRowVehicleTypeSelect($event)"
                                         [placeholder]="t('placeholder.selectVehicleType', 'Vehicle Type')">
                                     </app-lazy-dropdown>
                                 </ng-container>
@@ -362,6 +369,7 @@
                                         [responseTransform]="getGeoResponseTransform(row.get('geoType')?.value)"
                                         [showClear]="true"
                                         [disabled]="!row.get('geoType')?.value"
+                                        [selectedOptionData]="getFromGeoSelectedOptionData(row)"
                                         [placeholder]="t('placeholder.selectFromGeoName', 'From Geo Name')">
                                     </app-lazy-dropdown>
                                 </ng-container>
@@ -381,6 +389,7 @@
                                         [responseTransform]="getGeoResponseTransform(row.get('geoType')?.value)"
                                         [showClear]="true"
                                         [disabled]="!row.get('geoType')?.value"
+                                        [selectedOptionData]="getToGeoSelectedOptionData(row)"
                                         [placeholder]="t('placeholder.selectToGeoName', 'To Geo Name')">
                                     </app-lazy-dropdown>
                                 </ng-container>
@@ -652,7 +661,8 @@
                                         [payload]="{ sortBy: 'nameCode', sortOrder: 'asc', select: { serviceCode: true, id: true, nameCode: true } }"
                                         optionLabel="nameCode" optionValue="id"
                                         [showClear]="true"
-                                        (optionSelect)="onNtRowServiceChange(origIdx, {value: $event?.id})"
+                                        [selectedOptionData]="row.get('serviceId')?.value ? { id: row.get('serviceId')?.value, nameCode: getServiceLabel(row.get('serviceId')?.value) } : null"
+                                        (optionSelect)="onNtRowServiceChange(origIdx, $event)"
                                         [placeholder]="t('placeholder.selectService', 'Select Service')">
                                     </app-lazy-dropdown>
                                 </ng-container>
@@ -672,6 +682,8 @@
                                         optionLabel="name" optionValue="id"
                                         [showClear]="true"
                                         [disabled]="!row.get('serviceId')?.value"
+                                        [selectedOptionData]="row.get('subServiceId')?.value ? { id: row.get('subServiceId')?.value, name: getSubServiceLabel(row.get('subServiceId')?.value) } : null"
+                                        (optionSelect)="onRowSubServiceSelect($event)"
                                         [placeholder]="t('placeholder.selectSubService', 'Select Sub Service')">
                                     </app-lazy-dropdown>
                                 </ng-container>
@@ -690,6 +702,8 @@
                                         [payload]="{ sortBy: 'nameCode', sortOrder: 'asc' }"
                                         optionLabel="nameCode" optionValue="id"
                                         [showClear]="true"
+                                        [selectedOptionData]="row.get('materialTypeId')?.value ? { id: row.get('materialTypeId')?.value, nameCode: getMaterialTypeLabel(row.get('materialTypeId')?.value) } : null"
+                                        (optionSelect)="onRowMaterialTypeSelect($event)"
                                         [placeholder]="t('placeholder.selectMaterialType', 'Select Material Type')">
                                     </app-lazy-dropdown>
                                 </ng-container>
@@ -727,6 +741,7 @@
                                         [responseTransform]="getGeoResponseTransform(row.get('geoType')?.value)"
                                         [showClear]="true"
                                         [disabled]="!row.get('geoType')?.value"
+                                        [selectedOptionData]="getNtGeoSelectedOptionData(row)"
                                         [placeholder]="t('placeholder.selectGeoName', 'Select Geo Name')">
                                     </app-lazy-dropdown>
                                 </ng-container>
