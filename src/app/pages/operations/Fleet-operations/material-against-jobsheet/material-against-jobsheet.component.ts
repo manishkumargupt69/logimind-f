@@ -150,17 +150,29 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
     this.showDelete = permissions.includes('delete');
   }
 
-  buildPendingPayload(extra = {}) {
+  buildPendingPayload(extra: any = {}) {
+    const lastFilters = this.pendingLastPayload.filters || {};
+    const extraFilters = extra?.filters || {};
+    const mergedFilters = {
+      ...lastFilters,
+      ...extraFilters,
+      status: {
+        codeValue: { in: ['Pending', 'Partially Issued'] }
+      }
+    };
+
+    const searchValue = extra?.search !== undefined ? extra.search : (this.pendingLastPayload.search || '');
+
     return {
-      page: this.pendingLastPayload.page,
-      limit: this.pendingLastPayload.limit,
-      ...(this.pendingLastPayload.search ? { search: { name: this.pendingLastPayload.search } } : {}),
-      sortBy: this.pendingLastPayload.sortBy || 'createdAt',
-      sortOrder: this.pendingLastPayload.sortOrder || 'desc',
+      page: extra?.page || this.pendingLastPayload.page || 1,
+      limit: extra?.limit || this.pendingLastPayload.limit || 25,
+      ...(searchValue ? { search: { name: searchValue } } : {}),
+      sortBy: extra?.sortBy || this.pendingLastPayload.sortBy || 'createdAt',
+      sortOrder: extra?.sortOrder || this.pendingLastPayload.sortOrder || 'desc',
       include: {
-        "status": {
-          "select": {
-            "codeValue": true
+        status: {
+          select: {
+            codeValue: true
           }
         },
         jobSheet: {
@@ -171,96 +183,120 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
           }
         },
         item: {
-          "select": {
-            "itemCode": true,
-            "itemName": true,
-            "id": true
+          select: {
+            itemCode: true,
+            itemName: true,
+            id: true
           }
         },
         store: {
-          "select": {
-            "id": true,
-            "storeName": true
+          select: {
+            id: true,
+            storeName: true
           }
         },
         itemSubGroup: {
-          "select": {
-            "id": true,
-            "itemSubGroupName": true
+          select: {
+            id: true,
+            itemSubGroupName: true
           }
         }
       },
-      filters: {
-        status: {
-          codeValue: { in: ["Pending", "Partially Issued"] }
-        }
-      },
       ...extra,
-      ...(this.pendingLastPayload.filters ? { filters: this.pendingLastPayload.filters } : {})
+      filters: mergedFilters
     };
   }
 
-  buildCompletePayload(extra = {}) {
+  buildCompletePayload(extra: any = {}) {
+    const lastFilters = this.completeLastPayload.filters || {};
+    const extraFilters = extra?.filters || {};
+    const mergedFilters = {
+      ...lastFilters,
+      ...extraFilters,
+      status: {
+        codeValue: 'Completed'
+      }
+    };
+
+    const searchValue = extra?.search !== undefined ? extra.search : (this.completeLastPayload.search || '');
+
     return {
-      page: this.completeLastPayload.page,
-      limit: this.completeLastPayload.limit,
-      ...(this.completeLastPayload.search ? { search: { name: this.completeLastPayload.search } } : {}),
-      sortBy: this.completeLastPayload.sortBy || 'createdAt',
-      sortOrder: this.completeLastPayload.sortOrder || 'desc',
+      page: extra?.page || this.completeLastPayload.page || 1,
+      limit: extra?.limit || this.completeLastPayload.limit || 25,
+      ...(searchValue ? { search: { name: searchValue } } : {}),
+      sortBy: extra?.sortBy || this.completeLastPayload.sortBy || 'createdAt',
+      sortOrder: extra?.sortOrder || this.completeLastPayload.sortOrder || 'desc',
       include: {
-        "status": {
-          "select": {
-            "codeValue": true
+        status: {
+          select: {
+            codeValue: true
           }
         },
         jobSheet: { select: { jobSheetNumber: true, locationId: true } },
         item: { select: { itemCode: true, itemName: true, id: true } },
         store: { select: { id: true, storeName: true } },
-        itemSubGroup: { select: { id: true } }
-      },
-      filters: {
-        status: {
-          codeValue: "Completed"
+        itemSubGroup: {
+          select: {
+            id: true,
+            itemSubGroupName: true
+
+          }
         }
       },
       ...extra,
-      ...(this.completeLastPayload.filters ? { filters: this.completeLastPayload.filters } : {})
+      filters: mergedFilters
     };
   }
 
-  buildReturnPayload(extra = {}) {
+  buildReturnPayload(extra: any = {}) {
+    const lastFilters = this.returnLastPayload.filters || {};
+    const extraFilters = extra?.filters || {};
+    const mergedFilters = {
+      ...lastFilters,
+      ...extraFilters,
+      status: {
+        codeValue: 'Returned'
+      }
+    };
+
+    const searchValue = extra?.search !== undefined ? extra.search : (this.returnLastPayload.search || '');
+
     return {
-      page: this.returnLastPayload.page,
-      limit: this.returnLastPayload.limit,
-      ...(this.returnLastPayload.search ? { search: { name: this.returnLastPayload.search } } : {}),
-      sortBy: this.returnLastPayload.sortBy || 'createdAt',
-      sortOrder: this.returnLastPayload.sortOrder || 'desc',
+      page: extra?.page || this.returnLastPayload.page || 1,
+      limit: extra?.limit || this.returnLastPayload.limit || 25,
+      ...(searchValue ? { search: { name: searchValue } } : {}),
+      sortBy: extra?.sortBy || this.returnLastPayload.sortBy || 'createdAt',
+      sortOrder: extra?.sortOrder || this.returnLastPayload.sortOrder || 'desc',
       include: {
-        "status": {
-          "select": {
-            "codeValue": true
+        status: {
+          select: {
+            codeValue: true
           }
         },
         jobSheet: { select: { jobSheetNumber: true, locationId: true } },
         item: { select: { itemCode: true, itemName: true, id: true } },
         store: { select: { id: true, storeName: true } },
-        itemSubGroup: { select: { id: true } }
-      },
-      filters: {
-        status: {
-          codeValue: "Returned"
+        itemSubGroup: {
+          select: {
+            id: true,
+            itemSubGroupName: true
+
+          }
         }
       },
       ...extra,
-      ...(this.returnLastPayload.filters ? { filters: this.returnLastPayload.filters } : {})
+      filters: mergedFilters
     };
   }
 
-  getPendingData(payload: any) {
+  getPendingData(payload?: any) {
+    if (payload) {
+      this.pendingLastPayload = { ...this.pendingLastPayload, ...payload };
+    }
     this.materialAgainstJobsheetService.getMaterialAgainstJobsheetList(this.buildPendingPayload()).subscribe({
       next: (response) => {
-        this.pendingRowData = response?.data?.data || [];
-        this.pendingTotalItems = response?.data?.totalRecords || 0;
+        this.pendingRowData = response?.data?.data || response?.data || [];
+        this.pendingTotalItems = response?.data?.totalRecords ?? response?.data?.totalCount ?? response?.data?.total ?? 0;
         this.pendingLastSelectedRows = [];
       },
       error: (err) => {
@@ -269,11 +305,14 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
     });
   }
 
-  getCompleteData(payload: any) {
+  getCompleteData(payload?: any) {
+    if (payload) {
+      this.completeLastPayload = { ...this.completeLastPayload, ...payload };
+    }
     this.materialAgainstJobsheetService.getMaterialAgainstJobsheetList(this.buildCompletePayload()).subscribe({
       next: (response) => {
-        this.completeRowData = response?.data?.data || [];
-        this.completeTotalItems = response?.data?.totalRecords || 0;
+        this.completeRowData = response?.data?.data || response?.data || [];
+        this.completeTotalItems = response?.data?.totalRecords ?? response?.data?.totalCount ?? response?.data?.total ?? 0;
         this.completeLastSelectedRows = [];
       },
       error: (err) => {
@@ -282,11 +321,14 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
     });
   }
 
-  getReturnData(payload: any) {
+  getReturnData(payload?: any) {
+    if (payload) {
+      this.returnLastPayload = { ...this.returnLastPayload, ...payload };
+    }
     this.materialAgainstJobsheetService.getMaterialAgainstJobsheetList(this.buildReturnPayload()).subscribe({
       next: (response) => {
-        this.returnRowData = response?.data?.data || [];
-        this.returnTotalItems = response?.data?.totalRecords || 0;
+        this.returnRowData = response?.data?.data || response?.data || [];
+        this.returnTotalItems = response?.data?.totalRecords ?? response?.data?.totalCount ?? response?.data?.total ?? 0;
         this.returnLastSelectedRows = [];
       },
       error: (err) => {
@@ -297,18 +339,15 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
 
   // --- Table Payload Handlers ---
   onPendingTablePayload(payload: any) {
-    this.pendingLastPayload = { ...this.pendingLastPayload, ...payload };
-    this.getPendingData(this.pendingLastPayload);
+    this.getPendingData(payload);
   }
 
   onCompleteTablePayload(payload: any) {
-    this.completeLastPayload = { ...this.completeLastPayload, ...payload };
-    this.getCompleteData(this.completeLastPayload);
+    this.getCompleteData(payload);
   }
 
   onReturnTablePayload(payload: any) {
-    this.returnLastPayload = { ...this.returnLastPayload, ...payload };
-    this.getReturnData(this.returnLastPayload);
+    this.getReturnData(payload);
   }
 
   // --- Export Functions ---
