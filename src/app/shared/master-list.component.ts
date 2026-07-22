@@ -1113,6 +1113,7 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
         isDateTime: match?.isDateTime ?? false,
         isHyperLink: match?.isHyperLink ?? false,
         isHtml: match?.isHtml ?? false,
+        isEditable: match?.isEditable ?? (colDef as any)?.editable ?? false,
       };
     });
   }
@@ -1198,7 +1199,8 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
       rowHeight: 28,
       headerHeight: 22,
       tooltipShowDelay: this.tooltipShowDelay,
-      tooltipHideDelay: 0,
+      tooltipHideDelay: 2147483647,
+      tooltipInteraction: true,
       popupParent: document.body,
       alwaysMultiSort: this.gridOptions?.alwaysMultiSort ?? true,
       suppressMultiSort: this.gridOptions?.suppressMultiSort ?? false,
@@ -1498,6 +1500,7 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
         nestedHeaders: previousSetting?.nestedHeaders ?? (col as any)?.['nestedHeaders'] ?? [],
         isDate: previousSetting?.isDate ?? (col as any)?.['isDate'] ?? false,
         isDateTime: previousSetting?.isDateTime ?? (col as any)?.['isDateTime'] ?? false,
+        isEditable: previousSetting?.isEditable ?? (col as any)?.['editable'] ?? false,
       };
     });
 
@@ -1589,7 +1592,8 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
         isDate: (colDef as any)?.['isDate'] ?? prevSetting?.isDate ?? false,
         isDateTime: (colDef as any)?.['isDateTime'] ?? prevSetting?.isDateTime ?? false,
         isHyperLink: (colDef as any)?.['isHyperLink'] ?? prevSetting?.isHyperLink ?? false,
-        isHtml: (colDef as any)?.['isHtml'] ?? prevSetting?.isHtml ?? false
+        isHtml: (colDef as any)?.['isHtml'] ?? prevSetting?.isHtml ?? false,
+        isEditable: (colDef as any)?.['editable'] ?? prevSetting?.isEditable ?? false
       };
     });
 
@@ -1846,6 +1850,7 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
         nestedHeaders: s.nestedHeaders ?? [],
         isDate: s.isDate ?? false,
         isDateTime: s.isDateTime ?? false,
+        isEditable: s.isEditable ?? false,
         filterType: s.filterType,
         filterValues: s.filterValues
       }));
@@ -1902,7 +1907,7 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
           ...(filter !== undefined ? { filter } : {}),
           ...(filterComponent ? { filter: filterComponent } : {}),
           ...(filterParams ? { filterParams } : {}),
-          editable: false,
+          editable: setting.isEditable ?? false,
           width: setting.width ?? 250,
           minWidth,
           resizable: true,
