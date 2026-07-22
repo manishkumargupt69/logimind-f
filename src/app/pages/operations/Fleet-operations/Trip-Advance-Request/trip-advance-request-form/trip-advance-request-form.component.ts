@@ -56,7 +56,7 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy, OnCha
   tripDetails: any = null;
   budgetDetails: any = { ...DEFAULT_BUDGET_DETAILS };
   showDetails = true;
-  isHSDSelected = false;
+  isFuelTypeSelected = false;
   isSubmitting = false;
   isEditMode = false;
   showNoTripDialog = false;
@@ -136,7 +136,7 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy, OnCha
   private getEditViewRequestedMetric(type: 'adv' | 'fuelLtr' | 'fuelAmt' | 'other'): number {
     const advTypeStr = (this.selectedAdvanceTypeOption?.codeValue || '').toUpperCase();
     const hsdLtrVal = this.tripAdvanceForm?.get('hsdLtr')?.value || this.budgetDetails?.requestedFuelLtr || 0;
-    const isFuel = this.isHSDSelected || advTypeStr.includes('FUEL') || advTypeStr.includes('HSD') || hsdLtrVal > 0;
+    const isFuel = this.isFuelTypeSelected || advTypeStr.includes('FUEL') || advTypeStr.includes('HSD') || hsdLtrVal > 0;
     const isOther = advTypeStr.includes('OTHER') || (!isFuel && (this.budgetDetails?.requestedOther > 0 || this.budgetDetails?.other > 0));
     const isRouteAdv = !isFuel && !isOther;
 
@@ -377,20 +377,21 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy, OnCha
       ctrl?.setValue(null);
       ctrl?.markAsUntouched();
     }
-    this.onAdvancePurposeChange(ctrl?.value);
+    this.updateFuelFieldsVisibility();
   }
 
-  onAdvancePurposeChange(purposeId: any): void {
-    const selectedSub = this.subAdvanceTypes.find(sub => sub.id === purposeId);
-    const label = selectedSub?.subAdvType?.toUpperCase() || '';
+  updateFuelFieldsVisibility(): void {
+    const advTypeStr = (this.selectedAdvanceTypeOption?.codeValue || '').toUpperCase();
+    const isFuel = advTypeStr === 'FUEL';
+
+    this.isFuelTypeSelected = isFuel;
 
     const hsdSourceCtrl = this.tripAdvanceForm.get('hsdSourceId');
     const vendorCtrl = this.tripAdvanceForm.get('vendorId');
     const hsdLtrCtrl = this.tripAdvanceForm.get('hsdLtr');
     const amtCtrl = this.tripAdvanceForm.get('advanceAmount');
 
-    if (label === 'HSD') {
-      this.isHSDSelected = true;
+    if (isFuel) {
       hsdSourceCtrl?.setValidators(Validators.required);
       vendorCtrl?.setValidators(Validators.required);
       hsdLtrCtrl?.setValidators([Validators.required, Validators.min(1)]);
@@ -399,7 +400,6 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy, OnCha
         if (!hsdSourceCtrl?.value) vendorCtrl?.disable();
       }
     } else {
-      this.isHSDSelected = false;
       hsdSourceCtrl?.clearValidators();
       vendorCtrl?.clearValidators();
       hsdLtrCtrl?.clearValidators();
@@ -407,7 +407,7 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy, OnCha
         amtCtrl?.enable();
         vendorCtrl?.enable();
       }
-      if (this.tripAdvanceForm.get('advancePurposeId')?.dirty) {
+      if (this.tripAdvanceForm.get('advanceRequestId')?.dirty) {
         this.tripAdvanceForm.patchValue({ hsdSourceId: null, vendorId: null, hsdLtr: null });
       }
     }
@@ -416,6 +416,10 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy, OnCha
     vendorCtrl?.updateValueAndValidity();
     hsdLtrCtrl?.updateValueAndValidity();
     amtCtrl?.updateValueAndValidity();
+  }
+
+  onAdvancePurposeChange(purposeId: any): void {
+    // Kept for consistency if other purpose-specific logic is needed in the future
   }
 
   onHsdSourceSelect(option: any): void {
@@ -464,7 +468,7 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy, OnCha
     });
     this.tripDetails = null;
     this.budgetDetails = { ...DEFAULT_BUDGET_DETAILS };
-    this.isHSDSelected = false;
+    this.isFuelTypeSelected = false;
     this.subAdvanceTypes = [];
     this.selectedVehicleOption = null;
     this.selectedAdvanceTypeOption = null;
