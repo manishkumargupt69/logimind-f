@@ -625,6 +625,28 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
     };
   }
 
+  getFromGeoSelectedOptionData(row: any): any {
+    const val = row?.get('fromGeoName')?.value;
+    if (!val) return null;
+    const propName = this.getGeoOptionValue(row?.get('geoType')?.value);
+    return { [propName]: val, customLabel: val };
+  }
+
+  getToGeoSelectedOptionData(row: any): any {
+    const val = row?.get('toGeoName')?.value;
+    if (!val) return null;
+    const propName = this.getGeoOptionValue(row?.get('geoType')?.value);
+    return { [propName]: val, customLabel: val };
+  }
+
+  getNtGeoSelectedOptionData(row: any): any {
+    const val = row?.get('GeoName')?.value;
+    if (!val) return null;
+    const propName = this.getGeoOptionValue(row?.get('geoType')?.value);
+    const label = this.getGeoNameLabel(val) || val;
+    return { [propName]: val, customLabel: label };
+  }
+
   geoTypeEndpoints: { [key: string]: { endpoint: string; optionLabel: (item: any) => string; optionValue: string; payload: any } } = {
     'State': {
       endpoint: 'state/search-state',
@@ -1095,6 +1117,12 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
         if (rc.subServiceId && rc.subService?.name && !this.allSubServices.some((o: any) => o.value === rc.subServiceId)) {
           this.allSubServices = [{ label: rc.subService.name, value: rc.subServiceId }, ...this.allSubServices];
         }
+        if (rc.materialTypeId && rc.materialType?.nameCode && !this.materialTypes.some((o: any) => o.value === rc.materialTypeId)) {
+          this.materialTypes = [{ label: rc.materialType.nameCode, value: rc.materialTypeId }, ...this.materialTypes];
+        }
+        if (rc.vehicleTypeId && rc.vehicleType?.vehicleType && !this.vehicleTypes.some((o: any) => o.value === rc.vehicleTypeId)) {
+          this.vehicleTypes = [{ label: rc.vehicleType.vehicleType, value: rc.vehicleTypeId }, ...this.vehicleTypes];
+        }
         // Seed chargeTypeOptions for the includingChargeType multi-select labels.
         if (Array.isArray(rc.includingChargeType)) {
           rc.includingChargeType.forEach((item: any) => {
@@ -1142,6 +1170,9 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
         }
         if (rc.subServiceId && rc.subService?.name && !this.allSubServices.some((o: any) => o.value === rc.subServiceId)) {
           this.allSubServices = [{ label: rc.subService.name, value: rc.subServiceId }, ...this.allSubServices];
+        }
+        if (rc.materialTypeId && rc.materialType?.nameCode && !this.materialTypes.some((o: any) => o.value === rc.materialTypeId)) {
+          this.materialTypes = [{ label: rc.materialType.nameCode, value: rc.materialTypeId }, ...this.materialTypes];
         }
         // Seed chargeTypeOptions for the includingChargeType multi-select labels.
         if (Array.isArray(rc.includingChargeType)) {
@@ -2535,7 +2566,11 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
 
   /** Called when a row's Service dropdown changes. Loads sub-services for that row. */
   onRowServiceChange(index: number, event: any): void {
-    const serviceId = event?.value;
+    const serviceId = event?.id ?? event?.value;
+    const label = event?.nameCode ?? event?.name ?? event?.label;
+    if (serviceId && label && !this.serviceIdOptions.some((o: any) => o.value === serviceId)) {
+      this.serviceIdOptions = [{ label, value: serviceId }, ...this.serviceIdOptions];
+    }
     this._initRowOpts(index);
     const slot = this._transportRowOpts.get(index)!;
     slot.subServiceIdOptions = [];
@@ -2555,6 +2590,30 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
         });
     } else {
       this.cdr.markForCheck();
+    }
+  }
+
+  onRowSubServiceSelect(event: any): void {
+    const id = event?.id ?? event?.value;
+    const label = event?.name ?? event?.label;
+    if (id && label && !this.allSubServices.some((o: any) => o.value === id)) {
+      this.allSubServices = [{ label, value: id }, ...this.allSubServices];
+    }
+  }
+
+  onRowMaterialTypeSelect(event: any): void {
+    const id = event?.id ?? event?.value;
+    const label = event?.nameCode ?? event?.label;
+    if (id && label && !this.materialTypes.some((o: any) => o.value === id)) {
+      this.materialTypes = [{ label, value: id }, ...this.materialTypes];
+    }
+  }
+
+  onRowVehicleTypeSelect(event: any): void {
+    const id = event?.id ?? event?.value;
+    const label = event?.vehicleType ?? event?.label;
+    if (id && label && !this.vehicleTypes.some((o: any) => o.value === id)) {
+      this.vehicleTypes = [{ label, value: id }, ...this.vehicleTypes];
     }
   }
 
@@ -2738,7 +2797,11 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
   }
 
   onNtRowServiceChange(index: number, event: any): void {
-    const serviceId = event?.value;
+    const serviceId = event?.id ?? event?.value;
+    const label = event?.nameCode ?? event?.name ?? event?.label;
+    if (serviceId && label && !this.serviceIdOptions.some((o: any) => o.value === serviceId)) {
+      this.serviceIdOptions = [{ label, value: serviceId }, ...this.serviceIdOptions];
+    }
     this._initNtRowOpts(index);
     const slot = this._ntRowOpts.get(index)!;
     slot.subServiceIdOptions = [];
