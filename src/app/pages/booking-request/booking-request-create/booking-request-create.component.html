@@ -319,7 +319,7 @@
                 <label for="loadWeightUom">
                   {{ t('label.loadWeightUom', 'Load Weight UOM') }} <span class="required" *ngIf="isFieldRequired('loadWeightUom')">*</span>
                 </label>
-                <p-dropdown id="loadWeightUom" [appendTo]="'body'" [options]="loadUomOptions"
+                <p-dropdown id="loadWeightUom" [appendTo]="'body'" [options]="loadUomOptions()"
                   formControlName="loadWeightUom" [placeholder]="t('placeholder.selectLoadUom', 'Select Load UOM')" [disabled]="isReadOnly"
                   [readonly]="isReadOnly" class="w-full" optionLabel="label" optionValue="value"
                   [filter]="true"></p-dropdown>
@@ -438,7 +438,7 @@
                 </label>
                 <p-datepicker id="pickupDateTime" formControlName="pickupDateTime" dateFormat="dd-M-yy"
                   [placeholder]="t('placeholder.pickupDate', 'PickUp Date')" [disabled]="isReadOnly" [showOnFocus]="!isReadOnly"
-                  [readonlyInput]="isReadOnly" appendTo="body" [showIcon]="!isReadOnly" class="w-full"
+                  [readonlyInput]="isReadOnly" appendTo="body" [showIcon]="!isReadOnly" class="w-full" (onSelect)="onPickupDateSelect($event)"
                   [minDate]="(isEditMode || isCnAddPrefilledFromBooking) ? null : today" [style]="{'width':'100%'}"></p-datepicker>
                 <div class="error-message"
                   *ngIf="bookingForm.get('pickupDateTime')?.invalid && bookingForm.get('pickupDateTime')?.touched">
@@ -449,9 +449,9 @@
                 <label for="edd">
                   {{ t('label.edd', 'EDD (Expected Delivery Date)') }}<span class="required" *ngIf="isFieldRequired('edd')">*</span>
                 </label>
-                <p-datepicker id="edd" formControlName="edd" dateFormat="dd-M-yy" (onSelect)="getRDDMinDate($event)"
-                  [disabled]="isReadOnly" appendTo="body" [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly"
-                  [showIcon]="!isReadOnly" [minDate]="(isEditMode || isCnAddPrefilledFromBooking) ? null : today" [placeholder]="t('placeholder.systemCalculated', 'System Calculated')"
+                <p-datepicker id="edd" formControlName="edd" dateFormat="dd-M-yy"
+                  [disabled]="true" appendTo="body" [showOnFocus]="false" [readonlyInput]="true"
+                  [showIcon]="false" [minDate]="(isEditMode || isCnAddPrefilledFromBooking) ? null : today" [placeholder]="t('placeholder.systemCalculated', 'System Calculated')"
                   class="w-full" [style]="{'width':'100%'}"></p-datepicker>
               </div>
 
@@ -644,7 +644,7 @@
                       </td>
 
                       <td class="px-2 py-2 border-r border-gray-200">
-                        <p-dropdown [options]="BookingServiceOptions" formControlName="serviceId" optionLabel="label"
+                        <p-dropdown [options]="BookingServiceOptions()" formControlName="serviceId" optionLabel="label"
                           optionValue="value" [readonly]="isReadOnly || disableServiceRow(idx)"
                           [disabled]="isReadOnly || disableServiceRow(idx)" [placeholder]="t('placeholder.selectService', 'Select Service')"
                           [appendTo]="'body'" [style]="{ width: '100%' }" [filter]="true"
@@ -951,7 +951,7 @@
                         {{ t('label.weightUom', 'Weight UOM') }} <span class="required"
                           *ngIf="isTempFieldRequired(tempShipmentForm, 'weightUom')">*</span>
                       </label>
-                      <p-dropdown [options]="loadUomOptions" [appendTo]="'body'" formControlName="weightUom"
+                      <p-dropdown [options]="loadUomOptions()" [appendTo]="'body'" formControlName="weightUom"
                         [placeholder]="t('placeholder.selectWeightUom', 'Select Weight UOM')" class="w-full"
                         optionLabel="label" optionValue="value" [filter]="true" (onFilter)="onUOMTypeahead($event)">
                       </p-dropdown>
@@ -980,7 +980,7 @@
                         {{ t('label.volumeUom', 'Volume UOM') }} <span class="required"
                           *ngIf="isTempFieldRequired(tempShipmentForm, 'volumeUom')">*</span>
                       </label>
-                      <p-dropdown [options]="volumeUomOptions" [appendTo]="'body'" formControlName="volumeUom"
+                      <p-dropdown [options]="volumeUomOptions()" [appendTo]="'body'" formControlName="volumeUom"
                         [placeholder]="t('placeholder.selectVolumeUom', 'Select Volume UOM')" class="w-full"
                         optionLabel="label" optionValue="value" [filter]="true" (onFilter)="onVolumeUOMTypeahead($event)">
                       </p-dropdown>
@@ -1113,7 +1113,7 @@
                         Hazardous <span class="required"
                           *ngIf="isTempFieldRequired(tempShipmentForm, 'isHazardous')">*</span>
                       </label>
-                      <p-dropdown [options]="hazardousOptions" [appendTo]="'body'" formControlName="isHazardous"
+                      <p-dropdown [options]="hazardousOptions()" [appendTo]="'body'" formControlName="isHazardous"
                         [placeholder]="t('placeholder.selectYesNo', 'Select Y/N')" class="w-full" optionLabel="label" optionValue="value"
                         [showClear]="!isReadOnly"></p-dropdown>
                     </div>
@@ -1155,10 +1155,10 @@
                       <td>{{ shipment?.ghuName }}</td>
                       <td>{{ shipment?.ghuDescription }}</td>
                       <td>{{ shipment?.quantity }}</td>
-                      <td>{{ getLabel(shipment?.weightUom, loadUomOptions) }}</td>
+                      <td>{{ loadUomLabelMap().get(shipment?.weightUom) ?? shipment?.weightUom }}</td>
                       <td>{{ shipment?.weight | number:'1.2-2' }}</td>
                       <td>{{ shipment?.totalWeight | number:'1.2-2' }}</td>
-                      <td>{{ getLabel(shipment?.volumeUom, volumeUomOptions) }}</td>
+                      <td>{{ volumeUomLabelMap().get(shipment?.volumeUom) ?? shipment?.volumeUom }}</td>
                       <td>{{ shipment?.dimensions }}</td>
                       <td>{{ shipment?.totalVolume | number:'1.2-2' }}</td>
                       <td>
@@ -1183,10 +1183,10 @@
                         (onClose)="closeViewSerialsDialog()">
                       </app-serial-no-dialog>
                       </td>
-                      <td>{{ shipment?.material?.nameCode  || getContainsLabel(shipment?.materialId) }}</td>
+                      <td>{{ shipment?.material?.nameCode || containsLabelMap().get(shipment?.materialId) || shipment?.materialId }}</td>
                       <td>{{ shipment?.goodsValue | number:'1.2-2' }}</td>
                       <td>{{ shipment?.hsnCode }}</td>
-                      <td>{{ getHazardousLabel(shipment?.isHazardous) }}</td>
+                      <td>{{ hazardousLabelMap().get(shipment?.isHazardous) ?? '-' }}</td>
                       <td>
                         <button pButton *ngIf="!isReadOnly" type="button" icon="pi pi-pencil"
                           class="p-button-rounded p-button-info p-button-text" (click)="editShipmentDetail(i)"></button>
@@ -1252,7 +1252,7 @@
                         {{ t('label.chargeable', 'Chargeable') }} <span class="required"
                           *ngIf="isTempFieldRequired(tempChargeForm, 'chargeable')">*</span>
                       </label>
-                      <p-dropdown id="chargeable" [appendTo]="'body'" [options]="hazardousOptions"
+                      <p-dropdown id="chargeable" [appendTo]="'body'" [options]="hazardousOptions()"
                         formControlName="chargeable" [placeholder]="t('placeholder.selectChargeable', 'Select Chargeable')" class="w-full" optionLabel="label"
                         optionValue="value" [showClear]="!isReadOnly"></p-dropdown>
                     </div>
@@ -1262,7 +1262,7 @@
                         {{ t('label.rateBasis', 'Rate Basis') }} <span class="required"
                           *ngIf="isTempFieldRequired(tempChargeForm, 'rateBasisCode')">*</span>
                       </label>
-                      <p-dropdown [options]="rateBasisCodeIdOptions" [appendTo]="'body'"
+                      <p-dropdown [options]="rateBasisCodeIdOptions()" [appendTo]="'body'"
                         formControlName="rateBasisCode" [placeholder]="t('placeholder.selectRateBasis', 'Select Rate Basis')" class="w-full"
                         optionLabel="label" optionValue="value" [filter]="true"
                         (onFilter)="onRateBasisCodeTypeahead($event)"></p-dropdown>
@@ -1272,7 +1272,7 @@
                       <label>
                         {{ t('label.includingChargeType', 'Services Included') }}
                       </label>
-                      <p-multiSelect [options]="chargeTypeOptions" [appendTo]="'body'" formControlName="includingCharge"
+                      <p-multiSelect [options]="chargeTypeOptions()" [appendTo]="'body'" formControlName="includingCharge"
                         [placeholder]="t('placeholder.selectIncludingChargeType', 'Select Included Services')" class="w-full"
                         optionLabel="label" optionValue="value" display="chip" [filter]="true"
                         (onFilter)="onChargeTypeTypeahead($event)"></p-multiSelect>
@@ -1347,8 +1347,8 @@
                       <td>{{ charge.get('chargeRate')?.value | number:'1.2-2' | maskValue:!canViewData.chargeRate }}
                       </td>
                       <td>{{ charge.get('chargeable')?.value ? "Yes":"No" }}</td>
-                      <td>{{ getLabel(charge.get('rateBasisCode')?.value, rateBasisCodeIdOptions) }}</td>
-                      <td>{{ getIncludingChargeTypeLabel(charge.get('includingCharge')?.value) }}</td>
+                      <td>{{ rateBasisLabelMap().get(charge.get('rateBasisCode')?.value) ?? charge.get('rateBasisCode')?.value }}</td>
+                      <td>{{ charge.get('includingChargeLabel')?.value || getIncludingChargeTypeLabel(charge.get('includingCharge')?.value) }}</td>
                       <td>{{ charge.get('chargeValue')?.value | number:'1.2-2' | maskValue:!canViewData.chargeValue }}
                       </td>
                       <td>{{ charge.get('taxRate')?.value | number:'1.2-2' }}%</td>
@@ -1714,8 +1714,7 @@
                     </div>
                     <div class="summary-item">
                       <span class="label">{{ t('label.transportServiceType', 'Transport Service Type') }}:</span>
-                      <span class="value">{{
-                        getTransportServiceTypeLabel(bookingForm.get('transportServiceTypeId')?.value) }}</span>
+                      <span class="value">{{ bookingServiceLabelMap().get(bookingForm.get('transportServiceTypeId')?.value) ?? getTransportServiceTypeLabel(bookingForm.get('transportServiceTypeId')?.value) }}</span>
                     </div>
                     <div class="summary-item">
                       <span class="label">{{ t('label.origin', 'Origin') }}:</span>
@@ -1772,17 +1771,17 @@
                         </div>
                         <div class="preview-row" *ngFor="let shipment of shipmentDetailsArray.controls; let i = index"
                           [class.even]="i % 2 === 0">
-                          <span>{{ shipment.get('ghuName')?.value || getGHULabel(shipment.get('ghuid')?.value) }}</span>
+                          <span>{{ shipment.get('ghuName')?.value || ghuLabelMap().get(shipment.get('ghuid')?.value) }}</span>
                           <span>{{ shipment.get('ghuDescription')?.value }}</span>
                           <span>{{ shipment.get('quantity')?.value }}</span>
                           <span>{{ shipment.get('weight')?.value }} kg</span>
                           <span>{{ shipment.get('dimensions')?.value }}</span>
                           <span>{{ shipment.get('totalVolume')?.value | number:'1.2-2' }} cft</span>
                           <span>{{ shipment.get('serialNo')?.value }}</span>
-                          <span>{{ shipment.get('material')?.value?.nameCode || getContainsLabel(shipment.get('materialId')?.value) }}</span>
+                          <span>{{ shipment.get('material')?.value?.nameCode || containsLabelMap().get(shipment.get('materialId')?.value) || shipment.get('materialId')?.value }}</span>
                           <span>{{ shipment.get('goodsValue')?.value | currency:'INR' }}</span>
                           <span>{{ shipment.get('hsnCode')?.value }}</span>
-                          <span>{{ getHazardousLabel(shipment.get('isHazardous')?.value) }}</span>
+                          <span>{{ hazardousLabelMap().get(shipment.get('isHazardous')?.value) ?? '-' }}</span>
                         </div>
                       </div>
                     </div>
@@ -1821,7 +1820,7 @@
                         </div>
                         <div class="preview-row" *ngFor="let charge of ChargeArray.controls; let i = index"
                           [class.even]="i % 2 === 0">
-                          <span>{{ getChargeTypeLabel(charge.get('chargeTypeId')?.value) }}</span>
+                          <span>{{ chargeTypeLabelMap().get(charge.get('chargeTypeId')?.value) ?? getChargeTypeLabel(charge.get('chargeTypeId')?.value) }}</span>
                           <span>{{ charge.get('chargeRate')?.value }}</span>
                           <span>{{ charge.get('chargeValue')?.value | currency:'INR' }}</span>
                         </div>
@@ -1986,7 +1985,7 @@
     </div>
 
     <div class="flex gap-2 justify-end flex-grow" style="align-items: center;">
-      <i *ngIf="bookingForm.invalid && !isReadOnly"
+      <i *ngIf="(bookingForm.invalid || !transportServiceNetwork?.id) && !isReadOnly"
         class="pi pi-info-circle cursor-pointer"
         [pTooltip]="t('buttons.showErrors', 'Show Errors')" tooltipPosition="top"
         style="font-size: 1.1rem; color: #dc2626; line-height: 1; display: block; align-self: center;"

@@ -1,5 +1,5 @@
 import { TranslationService } from '@/core/i18n/translation.service';
-import { Component, inject, OnInit, ChangeDetectorRef, Input, signal, computed, ViewChild, TemplateRef, AfterViewInit } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectorRef, Input, signal, computed, ViewChild, TemplateRef, AfterViewInit, OnDestroy } from '@angular/core';
 import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
 import { FormBuilder, FormGroup, Validators, FormArray, AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
@@ -12,6 +12,8 @@ import { environment } from 'src/environment/environment';
 import { Router } from '@angular/router';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { UtilityService } from 'src/app/layout/service/utility.service';
+import { Subject } from 'rxjs';
+import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 
 import { CardModule } from 'primeng/card';
 import { ButtonModule } from 'primeng/button';
@@ -122,9 +124,17 @@ interface NtValidationResult {
   styleUrls: ['./contract-form.component.scss']
 })
 
-export class ContractFormComponent implements OnInit, AfterViewInit {
+export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
+
+  private chargeTypeSearch$ = new Subject<string>();
+  chargeTypePage = 1;
+  chargeTypeLimit = 20;
+  chargeTypeHasMore = true;
+  chargeTypeLoading = false;
+  currentChargeTypeQuery = '';
+  private boundChargeTypeScrollHandler: ((e: Event) => void) | null = null;
 
   // ── Generic sortable+filterable table column definitions ────────────────
   /** Column definitions for the Transport Rate Chart table (inline-row edit mode). */
@@ -326,7 +336,18 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
   dieselCellTemplates: { [key: string]: TemplateRef<any> } = {};
   exceptionCellTemplates: { [key: string]: TemplateRef<any> } = {};
 
-  ngAfterViewInit(): void {
+  onTabChange(event: { originalEvent?: Event; index: number }): void {
+    if (event.index === 1) {
+      this._updateNtCellTemplates();
+      this._updateNtRateChartsSignal();
+    } else if (event.index === 0) {
+      this._updateTransportCellTemplates();
+      this.rateChartsData.set([...this.rateCharts.controls]);
+    }
+    this.cdr.markForCheck();
+  }
+
+  private _updateTransportCellTemplates(): void {
     this.transportCellTemplates = {
       serviceId: this.trcServiceCol,
       subServiceId: this.trcSubServiceCol,
@@ -349,6 +370,9 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
       includingChargeType: this.trcIncludingChargeCol,
       reverse: this.trcReverseCol,
     };
+  }
+
+  private _updateNtCellTemplates(): void {
     this.ntCellTemplates = {
       serviceId: this.ntServiceCol,
       subServiceId: this.ntSubServiceCol,
@@ -365,6 +389,11 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
       includingChargeType: this.ntIncludingChargeCol,
       reverse: this.ntReverseCol
     };
+  }
+
+  ngAfterViewInit(): void {
+    this._updateTransportCellTemplates();
+    this._updateNtCellTemplates();
     this.dieselCellTemplates = {
       baseValue: this.dieselBaseValueCell,
       baseDate: this.dieselBaseDateCell,
@@ -882,6 +911,15 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
   }
 
   ngOnInit(): void {
+    this.chargeTypeSearch$
+      .pipe(
+        debounceTime(300),
+        distinctUntilChanged()
+      )
+      .subscribe(query => {
+        this.loadChargeTypes(query);
+      });
+
     this.loadSlaCode();
     this.setupSlaChangeListeners();
     this.loadDieselUom();
@@ -1163,6 +1201,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
     }
     if (Array.isArray(initialValue.ntRateCharts)) {
       this.ntRateCharts.clear();
+      this._updateNtRateChartsSignal();
       initialValue.ntRateCharts.forEach((rc: any) => {
         // Seed service/subService labels for the non-transport table.
         if (rc.serviceId && rc.service?.nameCode && !this.serviceIdOptions.some((o: any) => o.value === rc.serviceId)) {
@@ -1203,7 +1242,9 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
           includingChargeType: [includingChargeTypeIds],
           reverse: [rc.reverse || false],
         }, { validators: this.dateRangeValidator('startDate', 'endDate') }));
+        this._updateNtRateChartsSignal();
       });
+      this._updateNtRateChartsSignal();
     }
     if (Array.isArray(initialValue.liabilities)) {
       this.liabilities.clear();
@@ -1453,6 +1494,8 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
     this.documents = this.contractForm.get('documents') as FormArray;
     this.diesels = this.contractForm.get('fuelSurcharge') as FormArray;
     this.exception = this.contractForm.get('exception') as FormArray;
+    this._updateRateChartsSignal();
+    this._updateNtRateChartsSignal();
   }
 
   onChangeNtService(event: any) {
@@ -2324,9 +2367,141 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
     });
   }
 
-  loadChargeTypes() {
-    this.inventoryService.getItem({ filters: { 'itemType': { 'codeValue': 'Service' } }, select: { id: true, nameCode: true }, sortBy: 'nameCode', sortOrder: 'asc' })
-      .subscribe((res: any) => { this.chargeTypeOptions = (res?.data?.data || []).map((item: any) => ({ label: item.nameCode, value: item.id })); });
+  private _getCurrentlySelectedChargeTypeIds(): Set<string> {
+    const selected = new Set<string>();
+    const collect = (val: any) => {
+      if (!val) return;
+      if (Array.isArray(val)) {
+        val.forEach(v => { if (v != null) selected.add(String(v)); });
+      } else if (typeof val === 'string' || typeof val === 'number') {
+        selected.add(String(val));
+      }
+    };
+
+    (this.rateCharts?.controls || []).forEach(ctrl => collect(ctrl.get('includingChargeType')?.value));
+    (this.ntRateCharts?.controls || []).forEach(ctrl => collect(ctrl.get('includingChargeType')?.value));
+    collect(this.rateChartInputForm?.get('includingChargeType')?.value);
+    collect(this.ntRateChartInputForm?.get('includingChargeType')?.value);
+
+    return selected;
+  }
+
+  loadChargeTypes(filterQuery?: string, isNextPage: boolean = false): void {
+    if (isNextPage) {
+      if (this.chargeTypeLoading || !this.chargeTypeHasMore) return;
+    } else {
+      this.chargeTypePage = 1;
+      this.chargeTypeHasMore = true;
+      this.currentChargeTypeQuery = filterQuery || '';
+    }
+
+    this.chargeTypeLoading = true;
+
+    const filters: any = {
+      goodsService: {
+        codeValue: 'Services'
+      }
+    };
+
+    if (this.currentChargeTypeQuery && this.currentChargeTypeQuery.trim()) {
+      filters.nameCode = { contains: this.currentChargeTypeQuery.trim() };
+    }
+
+    this.inventoryService.getItem({
+      page: this.chargeTypePage,
+      limit: this.chargeTypeLimit,
+      filters,
+      select: { id: true, nameCode: true },
+      sortBy: 'nameCode',
+      sortOrder: 'asc'
+    }).subscribe({
+      next: (res: any) => {
+        const data = res?.data?.data || [];
+        const totalRecords = res?.data?.totalRecords !== undefined ? res.data.totalRecords : data.length;
+
+        const fetchedOptions = data.map((item: any) => ({
+          label: item.nameCode,
+          value: item.id
+        }));
+
+        const existingOptionsMap = new Map<string, any>();
+
+        if (isNextPage) {
+          (this.chargeTypeOptions || []).forEach((opt: any) => {
+            if (opt && opt.value != null) existingOptionsMap.set(String(opt.value), opt);
+          });
+        } else {
+          const selectedIds = this._getCurrentlySelectedChargeTypeIds();
+          (this.chargeTypeOptions || []).forEach((opt: any) => {
+            if (opt && opt.value != null && selectedIds.has(String(opt.value))) {
+              existingOptionsMap.set(String(opt.value), opt);
+            }
+          });
+        }
+
+        fetchedOptions.forEach((opt: any) => {
+          if (opt && opt.value != null) {
+            existingOptionsMap.set(String(opt.value), opt);
+          }
+        });
+
+        this.chargeTypeOptions = Array.from(existingOptionsMap.values());
+
+        const loadedTotal = (this.chargeTypePage - 1) * this.chargeTypeLimit + data.length;
+        this.chargeTypeHasMore = loadedTotal < totalRecords && data.length > 0;
+        if (data.length > 0) {
+          this.chargeTypePage++;
+        }
+
+        this.chargeTypeLoading = false;
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.chargeTypeLoading = false;
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  onChargeTypeFilter(event: any): void {
+    const query = typeof event === 'string' ? event : (event?.filter ?? event?.query ?? '');
+    this.chargeTypeSearch$.next(query);
+  }
+
+  onChargeTypePanelShow(event?: any): void {
+    setTimeout(() => {
+      const wrapper = document.querySelector(
+        '.p-multiselect-items-wrapper, .p-multiselect-list-container, .p-select-list-container'
+      );
+      if (wrapper) {
+        if (this.boundChargeTypeScrollHandler) {
+          wrapper.removeEventListener('scroll', this.boundChargeTypeScrollHandler);
+        }
+
+        this.boundChargeTypeScrollHandler = (e: Event) => {
+          const target = e.target as HTMLElement;
+          if (!target) return;
+          const atBottom = target.scrollHeight - target.scrollTop <= target.clientHeight + 35;
+          if (atBottom && !this.chargeTypeLoading && this.chargeTypeHasMore) {
+            this.loadChargeTypes(this.currentChargeTypeQuery, true);
+          }
+        };
+
+        wrapper.addEventListener('scroll', this.boundChargeTypeScrollHandler);
+      }
+    }, 50);
+  }
+
+  ngOnDestroy(): void {
+    this.chargeTypeSearch$.complete();
+    if (this.boundChargeTypeScrollHandler) {
+      const wrapper = document.querySelector(
+        '.p-multiselect-items-wrapper, .p-multiselect-list-container, .p-select-list-container'
+      );
+      if (wrapper) {
+        wrapper.removeEventListener('scroll', this.boundChargeTypeScrollHandler);
+      }
+    }
   }
   loadServiceOptions() {
     this.configService.getService({ select: { id: true, nameCode: true }, sortBy: 'nameCode', sortOrder: 'asc' })
@@ -3235,7 +3410,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
   onReset(): void {
     this.contractForm.reset(); this.rateChartInputForm.reset(); this.liabilitiesInputForm.reset();
     this.dieselInputForm.reset(); this.exceptionInputForm.reset(); this.clauseDetailInputForm.reset();
-    this.rateCharts.clear(); this._updateRateChartsSignal(); this.ntRateChartInputForm.reset(); this.ntRateCharts.clear();
+    this.rateCharts.clear(); this._updateRateChartsSignal(); this.ntRateChartInputForm.reset(); this.ntRateCharts.clear(); this._updateNtRateChartsSignal();
     this.liabilities.clear(); this.diesels.clear(); this._updateDieselsSignal(); this.exception.clear();
     this.uploadedFiles = []; this.displayDocumentArray = [];
     this.rateChartEditIndex = null; this.liabilityEditIndex = null;
@@ -4383,6 +4558,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit {
         reverse: [r.mapped.reverse || false],
       }, { validators: this.dateRangeValidator('startDate', 'endDate') }));
     });
+    this._updateNtRateChartsSignal();
     this.ntExcelDialogVisible = false;
     this.ntExcelRows = [];
     this.ntValidated = false;

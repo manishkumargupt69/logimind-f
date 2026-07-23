@@ -1,7 +1,7 @@
 import { TranslationService } from '@/core/i18n/translation.service';
 
 
-import { Component, OnInit, OnDestroy, inject, Input, Output, EventEmitter, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, Input, Output, EventEmitter, ChangeDetectorRef, signal, computed } from '@angular/core';
 import { FormBuilder, FormGroup, FormArray, Validators, FormControl } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ConfirmationService, MessageService } from 'primeng/api';
@@ -176,8 +176,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   selectedServiceId: string | null = null;
   selectedSubServiceId: any[] = [];
   bookingJobs: any[] = [];
-  loadUomOptions: any[] = [];
-  volumeUomOptions: Array<{ label: string; value: string }> = [];
+  loadUomOptions = signal<any[]>([]);
+  volumeUomOptions = signal<Array<{ label: string; value: string }>>([]); 
   isBookingSubmitted: boolean = false;
   isReadOnly: boolean = false;
   consignorId: string | null = null;
@@ -197,6 +197,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   viewSerialsQty = 0;
   brStatus: string | null = null;
   showValidationErrorsDialog = false;
+  hoursToAdd: number | null = null;
 
   formControlOptionMap: Record<string, string> = {
     // --- Step 1: Basic Information & Services ---
@@ -580,19 +581,19 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   selectedBranch: string = '';
 
   packingTypeOptions: any[] = [];
-  instructionOptions: any[] = [];
+  instructionOptions = signal<any[]>([]);
   instructionNameOptions: any[] = [];
-  chargeTypeOptions: any[] = [];
+  chargeTypeOptions = signal<any[]>([]);
   articleCategoryOptions: any[] = [];
   articleLocationOptions: any[] = [];
   articleTypeOptions: any[] = [];
   customerOptions: any[] = [];
   transportSubServiceIdOptions: any[] = [];
   selectedTransportServiceTypeId: string | null = null;
-  BookingServiceOptions: any[] = [];
-  ghuOptions: any[] = [];
-  rateBasisCodeIdOptions: any[] = [];
-  hazardousOptions: any[] = [];
+  BookingServiceOptions = signal<any[]>([]);
+  ghuOptions = signal<any[]>([]);
+  rateBasisCodeIdOptions = signal<any[]>([]);
+  hazardousOptions = signal<any[]>([]);
   consignorOptions: any[] = [];
   consigneeOptions: any[] = [];
   customerContractOptions: any[] = [];
@@ -606,8 +607,23 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     labelField: 'codeValue',
     valueField: 'id'
   };
-  containsOptions: any[] = [];
+  containsOptions = signal<any[]>([]);
   selectedCategoryId: any = '';
+
+  // Computed label lookup maps (O(1) Map lookups for fast template display)
+  chargeTypeLabelMap = computed(() => new Map<string, string>(this.chargeTypeOptions().map((o: any) => [String(o.value), o.label as string])));
+  rateBasisLabelMap = computed(() => new Map<string, string>(this.rateBasisCodeIdOptions().map((o: any) => [String(o.value), o.label as string])));
+  loadUomLabelMap = computed(() => new Map<string, string>(this.loadUomOptions().map((o: any) => [String(o.value), o.label as string])));
+  volumeUomLabelMap = computed(() => new Map<string, string>(this.volumeUomOptions().map((o: any) => [String(o.value), o.label as string])));
+  hazardousLabelMap = computed(() => {
+    const m = new Map<any, string>();
+    this.hazardousOptions().forEach((o: any) => { m.set(o.value, o.label); m.set(String(o.value), o.label); });
+    return m;
+  });
+  containsLabelMap = computed(() => new Map<string, string>(this.containsOptions().map((o: any) => [String(o.value), o.label as string])));
+  instructionLabelMap = computed(() => new Map<string, string>(this.instructionOptions().map((o: any) => [String(o.value), o.label as string])));
+  ghuLabelMap = computed(() => new Map<string, string>(this.ghuOptions().map((o: any) => [String(o.value), o.label as string])));
+  bookingServiceLabelMap = computed(() => new Map<string, string>(this.BookingServiceOptions().map((o: any) => [String(o.value), o.label as string])));
   contractRateChartList: any[] = [];
   ntContractRateChartList: any[] = [];
   consignorCity = '';
@@ -634,21 +650,21 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   selectedInstructionNameOption: any = null;
 
   // ── Lazy-dropdown: computed endpoint getters ──
-  get customerLazyEndpoint(): string { return environment.baseUrls.api + this.endpoints.customer; }
-  get gcTypeLazyEndpoint(): string { return environment.baseUrls.api + this.endpoints.quickCode; }
-  get consignorConigneeLazyEndpoint(): string { return environment.baseUrls.api + this.endpoints.getShippoints; }
-  get billingPartyLazyEndpoint(): string { return environment.baseUrls.api + this.endpoints.billingParty; }
-  get transportServiceLazyEndpoint(): string { return environment.baseUrls.api + this.endpoints.service; }
-  get vehicleTypeLazyEndpoint(): string { return environment.baseUrls.api + this.endpoints.vehicleType; }
-  get riskCoverLazyEndpoint(): string { return environment.baseUrls.api + this.endpoints.quickCode; }
-  get ghuLazyEndpoint(): string { return environment.baseUrls.api + this.endpoints.ghu; }
-  get materialLazyEndpoint(): string { return environment.baseUrls.api + this.endpoints.material; }
-  get articleCategoryLazyEndpoint(): string { return environment.baseUrls.api + this.endpoints.quickCode; }
-  get articleLazyEndpoint(): string { return environment.baseUrls.api + this.endpoints.article; }
-  get articleLocationLazyEndpoint(): string { return environment.baseUrls.api + this.endpoints.quickCode; }
-  get chargeTypeLazyEndpoint(): string { return environment.baseUrls.api + this.endpoints.item; }
-  get instructionTypeLazyEndpoint(): string { return environment.baseUrls.api + this.endpoints.quickCode; }
-  get instructionNameLazyEndpoint(): string { return environment.baseUrls.api + this.endpoints.fetchInstructions; }
+  get customerLazyEndpoint(): any {return this.endpoints.customer; }
+  get gcTypeLazyEndpoint(): any { return this.endpoints.quickCode; }
+  get consignorConigneeLazyEndpoint(): any { return this.endpoints.getShippoints; }
+  get billingPartyLazyEndpoint(): any { return this.endpoints.billingParty; }
+  get transportServiceLazyEndpoint(): any { return this.endpoints.service; }
+  get vehicleTypeLazyEndpoint(): any { return this.endpoints.vehicleType; }
+  get riskCoverLazyEndpoint(): any { return this.endpoints.quickCode; }
+  get ghuLazyEndpoint(): any { return this.endpoints.ghu; }
+  get materialLazyEndpoint(): any { return this.endpoints.material; }
+  get articleCategoryLazyEndpoint(): any { return this.endpoints.quickCode; }
+  get articleLazyEndpoint(): any { return this.endpoints.article; }
+  get articleLocationLazyEndpoint(): any { return this.endpoints.quickCode; }
+  get chargeTypeLazyEndpoint(): any { return this.endpoints.item; }
+  get instructionTypeLazyEndpoint(): any { return this.endpoints.quickCode; }
+  get instructionNameLazyEndpoint(): any { return this.endpoints.fetchInstructions; }
 
   // ── Lazy-dropdown: static payload objects ──
   readonly gcTypeLazyPayload = { sortBy: 'codeValue', sortOrder: 'asc', filters: { codeType: 'CNType' } };
@@ -1544,14 +1560,14 @@ readonly servicePayload = {
 
     this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'options', payload)
       .subscribe((response: any) => {
-        this.loadUomOptions = (response?.data?.data || []).flatMap((i: any) =>
+        this.loadUomOptions.set((response?.data?.data || []).flatMap((i: any) =>
           (i.optionDetails || []).map((o: any) => ({
             label: o.aliasName || o.value,
             value: o.value
           }))
-        );
+        ));
       }, (error: any) => {
-        this.loadUomOptions = [];
+        this.loadUomOptions.set([]);
       });
   }
 
@@ -1573,14 +1589,14 @@ readonly servicePayload = {
 
     this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'options', payload)
       .subscribe((response: any) => {
-        this.volumeUomOptions = (response?.data?.data || []).flatMap((i: any) =>
+        this.volumeUomOptions.set((response?.data?.data || []).flatMap((i: any) =>
           (i.optionDetails || []).map((o: any) => ({
             label: o.aliasName || o.value,
             value: o.value
           }))
-        );
+        ));
       }, () => {
-        this.volumeUomOptions = [];
+        this.volumeUomOptions.set([]);
       });
   }
 
@@ -1604,6 +1620,7 @@ readonly servicePayload = {
       rateBasisName: [''],
       includingCharge: [[]],
       includingChargeDetails: [[]],
+      includingChargeLabel: [''],
       chargeValue: [null, [Validators.required, Validators.min(1)]],
       taxRate: [null, [Validators.required]],
       taxValue: [null, [Validators.required, Validators.min(0)]],
@@ -1709,7 +1726,7 @@ readonly servicePayload = {
         case 'consigneeId':
           return this.getLabelFromOptions(value, this.consigneeOptions);
         case 'loadWeightUom':
-          return this.getLabelFromOptions(value, this.loadUomOptions);
+          return this.getLabelFromOptions(value, this.loadUomOptions());
         case 'riskCoverId':
           return this.getLabelFromOptions(value, this.riskCoverOptions);
         case 'brStatusId':
@@ -1729,23 +1746,23 @@ readonly servicePayload = {
         case 'vehicleTypeId':
           return this.getLabelFromOptions(value, this.vehicleTypeOptions);
         case 'ghuid':
-          return this.getLabelFromOptions(value, this.ghuOptions);
+          return this.getLabelFromOptions(value, this.ghuOptions());
         case 'materialId':
           return this.getLabelFromOptions(value, this.materialMasterOptions);
         case 'rateBasisCode':
-          return this.getLabelFromOptions(value, this.rateBasisCodeIdOptions);
+          return this.getLabelFromOptions(value, this.rateBasisCodeIdOptions());
         case 'chargeTypeId':
-          return this.getLabelFromOptions(value, this.chargeTypeOptions);
+          return this.getLabelFromOptions(value, this.chargeTypeOptions());
         case 'instructionType':
-          return this.getLabelFromOptions(value, this.instructionOptions);
+          return this.getLabelFromOptions(value, this.instructionOptions());
         case 'instructionName':
           return this.getLabelFromOptions(value, this.instructionNameOptions);
         case 'isHazardous':
-          return this.getLabelFromOptions(value, this.hazardousOptions);
+          return this.getLabelFromOptions(value, this.hazardousOptions());
         case 'documentType':
           return this.getLabelFromOptions(value, this.documentTypeOptions);
         case 'contains':
-          return this.getLabelFromOptions(value, this.containsOptions);
+          return this.getLabelFromOptions(value, this.containsOptions());
         default:
           return value;
       }
@@ -2295,10 +2312,10 @@ readonly servicePayload = {
         const dropdownFields = [
           { key: 'transportServiceTypeId', options: this.transportServiceTypeOptions },
           { key: 'transportSubService', options: this.transportSubServiceIdOptions },
-          { key: 'BookingService', options: this.BookingServiceOptions },
+          { key: 'BookingService', options: this.BookingServiceOptions() },
           { key: 'gcTypeId', options: this.gcTypeOptions },
-          { key: 'riskCoverId', options: this.loadUomOptions },
-          { key: 'loadWeightUom', options: this.containsOptions },
+          { key: 'riskCoverId', options: this.loadUomOptions() },
+          { key: 'loadWeightUom', options: this.containsOptions() },
           { key: 'brStatusId', options: this.bookingStatusOptions },
           { key: 'customerContractId', options: this.customerContractOptions },
           { key: 'customerId', options: this.customerOptions },
@@ -2403,6 +2420,15 @@ readonly servicePayload = {
             rateBasisCode: [item.rateBasisCode],
             rateBasisName: [item.rateBasisCode],
             includingCharge: [includingChargeIds],
+            includingChargeList: [item?.includingCharge || []],
+            includingChargeLabel: [
+                item?.includingCharge?.length
+                  ? item.includingCharge
+                      .map((c: any) => c?.chargeType?.nameCode || c?.chargeType?.codeValue || c?.chargeTypeId)
+                      .filter(Boolean)
+                      .join(', ') || null
+                  : null
+              ],
             chargeValue: [item.chargeValue],
             taxRate: [item.taxRate],
             taxValue: [item.taxValue],
@@ -2927,12 +2953,12 @@ readonly servicePayload = {
     }
     this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'codeValue', payload)
       .subscribe((response: any) => {
-        this.instructionOptions = (response?.data?.data || []).map((item: any) => ({
+        this.instructionOptions.set((response?.data?.data || []).map((item: any) => ({
           label: item.codeValue || 'Unknown',
           value: item.id
-        }));
+        })));
       }, (error: any) => {
-        this.instructionOptions = [];
+        this.instructionOptions.set([]);
       });
   }
 
@@ -3066,10 +3092,10 @@ readonly servicePayload = {
     ];
 
     // Hazardous options
-    this.hazardousOptions = [
+    this.hazardousOptions.set([
       { label: 'Yes', value: true },
       { label: 'No', value: false }
-    ];
+    ]);
 
     // Document Type Options (now loaded dynamically via API config)
     // this.documentTypeOptions and this.documentTypeOptionsConfig are set in the property initializer above
@@ -3141,7 +3167,7 @@ readonly servicePayload = {
 
   onChargeTypeChange(event: any): void {
     const selectedChargeTypeId = event.value;
-    const selectedChargeType = this.chargeTypeOptions.find(opt => opt.value === selectedChargeTypeId);
+    const selectedChargeType = this.chargeTypeOptions().find((opt: any) => opt.value === selectedChargeTypeId);
 
     if (selectedChargeType && selectedChargeType.data) {
       const gstRate = selectedChargeType.data?.hsnSacCode?.gstRate || 0;
@@ -3216,10 +3242,10 @@ readonly servicePayload = {
     }
 
     const selectedValue = this.tempChargeForm.get('chargeTypeId')?.value;
-    const selectedOption = this.chargeTypeOptions.find(option => option.value === selectedValue);
+    const selectedOption = this.chargeTypeOptions().find((option: any) => option.value === selectedValue);
 
     const rateBasisSelected = this.tempChargeForm.get('rateBasisCode')?.value;
-    const rateBasisOption = this.rateBasisCodeIdOptions.find(option => option.value === rateBasisSelected);
+    const rateBasisOption = this.rateBasisCodeIdOptions().find((option: any) => option.value === rateBasisSelected);
 
     if (rateBasisOption && rateBasisOption.label) {
       this.tempChargeForm.patchValue({
@@ -3503,6 +3529,7 @@ readonly servicePayload = {
       this.selectedMaterialOption = null; // no materialName stored; will load on open
       // const matOpt = this.containsOptions.find((o: any) => o.value === values.materialId);
       // if (matOpt?.data) this.selectedMaterialOption = matOpt.data;
+      this.containsOptions.set([{...values?.material}]);
       this.selectedMaterialOption=values?.material||{};
       this.currentGhuSerials = Array.isArray(values.serialNo)
         ? values.serialNo.map((s: any) => typeof s === 'object' ? s.serialNo : s).filter(Boolean)
@@ -3528,7 +3555,7 @@ readonly servicePayload = {
       return;
     }
     const qty = this.tempShipmentForm.get('quantity')?.value || 0;
-    const selectedGhu = this.ghuOptions.find(opt => opt.value === this.tempShipmentForm.get('ghuid')?.value);
+    const selectedGhu = this.ghuOptions().find((opt: any) => opt.value === this.tempShipmentForm.get('ghuid')?.value);
     const requiresSerial = selectedGhu?.data?.ghuCode?.serialNumber;
 
     if (requiresSerial && this.currentGhuSerials.length > 0 && this.currentGhuSerials.length !== qty) {
@@ -3538,7 +3565,7 @@ readonly servicePayload = {
       return;
     }
     const selectedValue = this.tempShipmentForm.get('ghuid')?.value;
-    const selectedOption = this.ghuOptions.find(option => option.value === selectedValue);
+    const selectedOption = this.ghuOptions().find((option: any) => option.value === selectedValue);
     if (selectedOption?.label) {
       this.tempShipmentForm.patchValue({ ghuName: selectedOption.label });
     }
@@ -3755,20 +3782,20 @@ readonly servicePayload = {
 
 
   getMaterialMasterLabel(value: string): string {
-    return this.getLabelFromOptions(value, this.containsOptions);
+    return this.containsLabelMap().get(String(value)) ?? this.getLabelFromOptions(value, this.containsOptions());
   }
 
 
   getContainsLabel(value: string): string {
 
-    const materialOption = this.containsOptions?.find(opt => opt.value === value);
-    if (materialOption) return materialOption?.label;
+    const materialOption = this.containsLabelMap().get(String(value));
+    if (materialOption) return materialOption;
 
     return value;
   }
 
   getGHULabel(value: string): string {
-    return this.getLabelFromOptions(value, this.ghuOptions);
+    return this.ghuLabelMap().get(String(value)) ?? this.getLabelFromOptions(value, this.ghuOptions());
   }
 
   getPackingTypeLabel(value: string): string {
@@ -3780,28 +3807,26 @@ readonly servicePayload = {
   }
 
   getUOMIdLabel(value: string): string {
-    return this.getLabelFromOptions(value, this.rateBasisCodeIdOptions);
+    return this.rateBasisLabelMap().get(String(value)) ?? this.getLabelFromOptions(value, this.rateBasisCodeIdOptions());
   }
 
-  getHazardousLabel(value: string): string {
-    return this.getLabelFromOptions(value, this.hazardousOptions);
+  getHazardousLabel(value: any): string {
+    return this.hazardousLabelMap().get(value) ?? this.hazardousLabelMap().get(String(value)) ?? this.getLabelFromOptions(value, this.hazardousOptions());
   }
 
   getInstructionTypeLabel(value: any): string {
-    // If value is an object (old data), try to extract codeValue
     if (value && typeof value === 'object' && value.codeValue) {
-      return this.getLabelFromOptions(value.codeValue, this.instructionOptions);
+      return this.instructionLabelMap().get(String(value.codeValue)) ?? this.getLabelFromOptions(value.codeValue, this.instructionOptions());
     }
-    // Otherwise, treat as string
-    return this.getLabelFromOptions(value, this.instructionOptions);
+    return this.instructionLabelMap().get(String(value)) ?? this.getLabelFromOptions(value, this.instructionOptions());
   }
 
   getTransportServiceTypeLabel(value: string): string {
-    return this.getLabelFromOptions(value, this.BookingServiceOptions);
+    return this.bookingServiceLabelMap().get(String(value)) ?? this.getLabelFromOptions(value, this.BookingServiceOptions());
   }
 
   getChargeTypeLabel(chargeTypeId: string): string {
-    return this.getLabelFromOptions(chargeTypeId, this.chargeTypeOptions);
+    return this.chargeTypeLabelMap().get(String(chargeTypeId)) ?? this.getLabelFromOptions(chargeTypeId, this.chargeTypeOptions());
   }
 
   getArticleTypeLabel(articleId: string): string {
@@ -4534,6 +4559,16 @@ readonly servicePayload = {
         errors.push({ field: label, errorType: 'Email', message: `${label} must be a valid email address` });
       }
     }
+
+    // Check service network separately (not a form control)
+    if (!this.transportServiceNetwork?.id) {
+      errors.push({
+        field: this.t('label.serviceNetwork', 'Service Network'),
+        errorType: 'Required',
+        message: this.t('errorMessages.serviceNetworkRequired', 'Service Network is required. Please select a valid service and sub-service combination.')
+      });
+    }
+
     return errors;
   }
 
@@ -4850,16 +4885,32 @@ readonly servicePayload = {
     });
   }
 
+  onPickupDateSelect(event: any): void {
+    this.patchEDDFromPickupDateTime();
+  }
+
+  patchEDDFromPickupDateTime(): void {
+    const pickupDateTime = this.bookingForm.get('pickupDateTime')?.value;
+    if (pickupDateTime && this.hoursToAdd) {
+      const eddDate = new Date(pickupDateTime);
+      eddDate.setHours(eddDate.getHours() + this.hoursToAdd);
+      this.bookingForm.get('edd')?.setValue(eddDate);
+    }
+  }
+
 
   prepareAllServicesSelection(dontRebuild?: boolean): void {
     const network = this.transportServiceNetwork?.network;
     const jobs: any[] = this.transportServiceNetwork?.subServiceType?.JobMaster || [];
+
+    this.hoursToAdd = network?.length && (network.length * 24 + (network?.reduce((sum: number, leg: any) => sum + (leg?.transitTime || 0), 0) || 0));
 
     if (!dontRebuild) {
       this.resetLegMaster(this.serviceJobsData);
       if (this.bookingJobs && Array.isArray(this.bookingJobs) && this.bookingJobs.length) {
         this.bookingJobs.splice(0, this.bookingJobs.length, ...this.bookingJobs.filter(x => x?.jobType !== 'TRANSPORT'));
       }
+      this.patchEDDFromPickupDateTime();
     }
 
     if (!this.transportServiceNetwork?.id || !network?.length) return;
@@ -5385,7 +5436,6 @@ readonly servicePayload = {
           ? charge.includingCharge.filter((id: any) => typeof id === 'string' && id.trim().length > 0)
           : [];
         const includingChargeDetails = Array.isArray(charge.includingChargeDetails) ? charge.includingChargeDetails : [];
-
         this.editingChargeIndex = -1;
 
         this.tempChargeForm.patchValue({
@@ -5397,6 +5447,14 @@ readonly servicePayload = {
           rateBasisName: charge.rateBasisUom || charge.rateBasisCode || '',
           includingCharge,
           includingChargeDetails,
+          includingChargeLabel:[
+                charge?.includingChargeDetails?.length
+                  ? charge.includingChargeDetails
+                      .map((c: any) => c?.chargeTypeName || c?.chargeType?.codeValue || c?.chargeTypeId)
+                      .filter(Boolean)
+                      .join(', ') || null
+                  : null
+              ],
           chargeValue,
           isAutoPopulated: true,
           taxRate,
@@ -5436,10 +5494,10 @@ readonly servicePayload = {
     }
 
     const selectedValue = this.tempChargeForm.get('chargeTypeId')?.value;
-    const selectedOption = this.chargeTypeOptions.find(option => option.value === selectedValue);
+    const selectedOption = this.chargeTypeOptions().find((option: any) => option.value === selectedValue);
 
     const rateBasisSelected = this.tempChargeForm.get('rateBasisCode')?.value;
-    const rateBasisOption = this.rateBasisCodeIdOptions.find(option => option.value === rateBasisSelected);
+    const rateBasisOption = this.rateBasisCodeIdOptions().find((option: any) => option.value === rateBasisSelected);
 
     if (rateBasisOption && rateBasisOption.label) {
       this.tempChargeForm.patchValue({
@@ -5594,13 +5652,13 @@ readonly servicePayload = {
     }
     this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, '', payload)
       .subscribe((response: any) => {
-        this.ghuOptions = (response?.data?.data || []).map((item: any) => ({
+        this.ghuOptions.set((response?.data?.data || []).map((item: any) => ({
           label: item.nameCode,
           value: item.id,
           data: item
-        }));
+        })));
       }, (error: any) => {
-        this.ghuOptions = [];
+        this.ghuOptions.set([]);
       });
   }
 
@@ -5735,13 +5793,13 @@ readonly servicePayload = {
     }
     this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'nameCode', payload)
       .subscribe((response: any) => {
-        this.chargeTypeOptions = (response?.data?.data || []).map((item: any) => ({
+        this.chargeTypeOptions.set((response?.data?.data || []).map((item: any) => ({
           label: item.nameCode || item.name || 'Unknown',
           value: item.id,
           data: item
-        }));
+        })));
       }, (error: any) => {
-        this.chargeTypeOptions = [];
+        this.chargeTypeOptions.set([]);
       });
   }
   // Typeahead handler and loader for UOM
@@ -5763,14 +5821,14 @@ readonly servicePayload = {
     }
     this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'label', payload)
       .subscribe((response: any) => {
-        this.rateBasisCodeIdOptions = (response?.data?.data || []).flatMap((i: any) =>
+        this.rateBasisCodeIdOptions.set((response?.data?.data || []).flatMap((i: any) =>
           (i.optionDetails || []).map((o: any) => ({
             label: o.aliasName || o.value,
             value: o.value
           }))
-        );
+        ));
       }, (error: any) => {
-        this.rateBasisCodeIdOptions = [];
+        this.rateBasisCodeIdOptions.set([]);
       });
   }
 
@@ -5795,11 +5853,11 @@ readonly servicePayload = {
       .subscribe((response: any) => {
         this.serviceJobsData = response?.data?.data || [];
         // Do NOT assign to transportServiceTypeOptions here anymore
-        this.BookingServiceOptions = (response?.data?.data || []).map((item: any) => ({
+        this.BookingServiceOptions.set((response?.data?.data || []).map((item: any) => ({
           label: `${this.getFieldValue(item, 'serviceName.nameCode')} - ${this.getFieldValue(item, 'serviceCode')}`,
           value: this.getFieldValue(item, 'id'),
           data: item
-        }));
+        })));
       }, (error: any) => {
         // Do nothing for transportServiceTypeOptions here
       });
@@ -5857,13 +5915,13 @@ readonly servicePayload = {
     };
     this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'materialName', payload)
       .subscribe((response: any) => {
-        this.containsOptions = (response?.data?.data || []).map((item: any) => ({
+        this.containsOptions.set((response?.data?.data || []).map((item: any) => ({
           label: item.nameCode,
           value: item.id,
           data: item
-        }));
+        })));
       }, (error: any) => {
-        this.containsOptions = [];
+        this.containsOptions.set([]);
       });
   }
 
@@ -5874,16 +5932,16 @@ readonly servicePayload = {
       this.serviceJobsData = response?.data?.data || [];
       this.serviceJobsData.forEach((service: any) => service?.SubService?.forEach((sub: any) => sub?.JobMaster?.sort((a: any, b: any) => a.sequence - b.sequence)));
       // Map for additional services dropdown - using the correct field structure
-      this.BookingServiceOptions = this.serviceJobsData?.map((item: any) => ({
+      this.BookingServiceOptions.set(this.serviceJobsData?.map((item: any) => ({
         label: `${this.getFieldValue(item, 'serviceName.nameCode')} - ${this.getFieldValue(item, 'serviceCode')}`,
         value: this.getFieldValue(item, 'id'),
-        data: item // Store full item data
-      }));
+        data: item
+      })));
     });
   }
 
   onGHUChange(event: any): void {
-    const selectedOption = this.ghuOptions.find(opt => opt.value === event.value);
+    const selectedOption = this.ghuOptions().find((opt: any) => opt.value === event.value);
     if (selectedOption && selectedOption?.label) {
       this.currentGhuSerials = [];
       this.tempShipmentForm.patchValue({
@@ -5952,10 +6010,10 @@ readonly servicePayload = {
   // Handle contains selection and auto-populate instructions
   onContainsChange(event: any): void {
     // Check if containsOptions is loaded
-    if (!this.containsOptions || this.containsOptions.length === 0) {
+    if (!this.containsOptions || this.containsOptions().length === 0) {
       return;
     }
-    const selectedOption = this.containsOptions.find(opt => opt.value === event.value);
+    const selectedOption = this.containsOptions().find((opt: any) => opt.value === event.value);
     if (selectedOption && selectedOption.data) {
 
       this.tempShipmentForm.patchValue({
@@ -6035,9 +6093,9 @@ readonly servicePayload = {
       this.getDefaultContract = true;
       this.loadContractOptionsByCustomer(selectedOption.value);
       this.bookingForm.get('billingPartyId')?.reset();
-      this.loadBillingPartyOptions(selectedOption.value);
-      this.loadConsignorConsigneeOptions('', 'consignor');
-      this.loadConsignorConsigneeOptions('', 'consignee');
+      // this.loadBillingPartyOptions(selectedOption.value);
+      // this.loadConsignorConsigneeOptions('', 'consignor');
+      // this.loadConsignorConsigneeOptions('', 'consignee');
 
       this.addChargetable();
     }
@@ -6048,6 +6106,14 @@ readonly servicePayload = {
 
   onCustomerOptionSelect(item: any): void {
     if (!item) return;
+    this.bookingForm.controls['consignorId'].reset();
+    this.bookingForm.controls['consignorAddress'].reset();
+    this.bookingForm.controls['consigneeId'].reset();
+    this.bookingForm.controls['consigneeAddress'].reset();
+    this.selectedConsigneeOption = null;
+    this.selectedConsignorOption = null;
+    this.onConsignorChange({ value: null });
+    this.onConsigneeChange({ value: null });
     this.selectedCustomerOption = item;
     // Update local option cache so existing logic that does customerOptions.find() still works
     const optObj = { label: item.nameCode, value: item.id, data: item };
@@ -6067,7 +6133,10 @@ readonly servicePayload = {
   }
 
   onConsignorOptionSelect(item: any): void {
-    if (!item) return;
+    if (!item) {
+      this.onConsignorChange({ value: null });
+      return;
+    }
     this.selectedConsignorOption = item;
     const optObj = { label: item.nameCode || item.contactPerson || '', value: item.id, data: item };
     const idx = this.consignorOptions.findIndex(o => o.value === item.id);
@@ -6076,7 +6145,10 @@ readonly servicePayload = {
   }
 
   onConsigneeOptionSelect(item: any): void {
-    if (!item) return;
+    if (!item) {
+      this.onConsigneeChange({ value: null });
+      return;
+    }
     this.selectedConsigneeOption = item;
     const optObj = { label: item.nameCode || item.contactPerson || '', value: item.id, data: item };
     const idx = this.consigneeOptions.findIndex(o => o.value === item.id);
@@ -6121,8 +6193,11 @@ readonly servicePayload = {
     if (!item) return;
     this.selectedGhuOption = item;
     const optObj = { label: item.nameCode, value: item.id, data: item };
-    const idx = this.ghuOptions.findIndex(o => o.value === item.id);
-    if (idx === -1) this.ghuOptions.push(optObj); else this.ghuOptions[idx] = optObj;
+    this.ghuOptions.update(opts => {
+      const idx = opts.findIndex((o: any) => o.value === item.id);
+      if (idx === -1) return [...opts, optObj];
+      const updated = [...opts]; updated[idx] = optObj; return updated;
+    });
     this.onGHUChange({ value: item.id });
   }
 
@@ -6130,8 +6205,11 @@ readonly servicePayload = {
     if (!item) return;
     this.selectedMaterialOption = item;
     const optObj = { label: item.nameCode, value: item.id, data: item };
-    const idx = this.containsOptions.findIndex(o => o.value === item.id);
-    if (idx === -1) this.containsOptions.push(optObj); else this.containsOptions[idx] = optObj;
+    this.containsOptions.update(opts => {
+      const idx = opts.findIndex((o: any) => o.value === item.id);
+      if (idx === -1) return [...opts, optObj];
+      const updated = [...opts]; updated[idx] = optObj; return updated;
+    });
     this.onContainsChange({ value: item.id });
   }
 
@@ -6168,8 +6246,11 @@ readonly servicePayload = {
     if (!item) return;
     this.selectedChargeTypeOption = item;
     const optObj = { label: item.nameCode || item.name || '', value: item.id, data: item };
-    const idx = this.chargeTypeOptions.findIndex(o => o.value === item.id);
-    if (idx === -1) this.chargeTypeOptions.push(optObj); else this.chargeTypeOptions[idx] = optObj;
+    this.chargeTypeOptions.update(opts => {
+      const idx = opts.findIndex((o: any) => o.value === item.id);
+      if (idx === -1) return [...opts, optObj];
+      const updated = [...opts]; updated[idx] = optObj; return updated;
+    });
     this.onChargeTypeChange({ value: item.id });
   }
 
@@ -6177,8 +6258,11 @@ readonly servicePayload = {
     if (!item) return;
     this.selectedInstructionTypeOption = item;
     const optObj = { label: item.codeValue || '', value: item.id };
-    const idx = this.instructionOptions.findIndex(o => o.value === item.id);
-    if (idx === -1) this.instructionOptions.push(optObj); else this.instructionOptions[idx] = optObj;
+    this.instructionOptions.update(opts => {
+      const idx = opts.findIndex((o: any) => o.value === item.id);
+      if (idx === -1) return [...opts, optObj];
+      const updated = [...opts]; updated[idx] = optObj; return updated;
+    });
     this.onInstructionTypeChange({ value: item.id });
   }
 
@@ -6186,7 +6270,7 @@ readonly servicePayload = {
   onBookingServiceChange(event: any): void {
     if (event.value && event.value.length > 0) {
       this.selectedBookingService = event?.value.map((id: string) => {
-        const option = this.BookingServiceOptions.find(opt => opt.value === id);
+        const option = this.BookingServiceOptions().find((opt: any) => opt.value === id);
         return option || { value: id, label: id };
       });
     } else {
@@ -6520,11 +6604,12 @@ readonly servicePayload = {
 
   getIncludingChargeTypeLabel(ids: any): string {
     if (!Array.isArray(ids) || ids.length === 0) return '-';
+    const map = this.chargeTypeLabelMap();
     const normalizedIds = ids
       .map((v: any) => (typeof v === 'string' ? v : (v?.chargeTypeId ?? v?.chargeType?.id)))
       .filter((id: any) => typeof id === 'string' && id.trim().length > 0);
     const labels = normalizedIds
-      .map((id: string) => this.getLabelFromOptions(id, this.chargeTypeOptions))
+      .map((id: string) => map.get(id) ?? this.getLabelFromOptions(id, this.chargeTypeOptions()))
       .filter((v: any) => !!v);
     return labels.length ? labels.join(', ') : '-';
   }
@@ -6647,11 +6732,6 @@ readonly servicePayload = {
         targetArray.length = 0; // Clear existing options
         const mappedOptions = mappingFunction(response);
         targetArray.push(...mappedOptions);
-
-        // Update contains options if this is for article or material master
-        if (targetArray === this.containsOptions) {
-          this.containsOptions = [...targetArray];
-        }
       },
       error: (error: any) => {
         console.error(errorMessage, error);
@@ -6937,7 +7017,7 @@ readonly servicePayload = {
    * @returns The label or the original value if not found
    */
   getLabelFromOptions(value: string, optionsArray: any[], labelField: string = 'label'): string {
-    const option = optionsArray.find(opt => opt.value === value);
+    const option = optionsArray.find(opt => (opt.value || opt.id) === value);
     return option ? option[labelField] : value;
   }
 
