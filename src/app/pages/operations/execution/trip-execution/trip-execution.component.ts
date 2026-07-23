@@ -22,7 +22,7 @@ import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import { finalize } from 'rxjs';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { FileUploadComponent, FileUploadConfig, UploadedFile } from '@/shared/components/file-upload';
-import { EVENT_ENDPOINTS } from '@/apiEndPoint';
+import { EVENT_ENDPOINTS, TRIP_ENDPOINTS } from '@/apiEndPoint';
 import { FleetService } from '@/pages/masterData/fleet/fleet.service';
 import { ExecutionService } from '../execution.service';
 import { TripService } from '@/pages/masterData/fleet/trip/trip.service';
@@ -320,6 +320,10 @@ export class TripExecutionComponent implements OnInit {
     }
   };
 
+  printConfig = {
+    endPoint: TRIP_ENDPOINTS.GET_DETAIL,
+    print: true
+  }
   exportFn = (payload: any) => {
     return this.executionService.getTrip(this.buildPayload(payload));
   };
@@ -1650,7 +1654,7 @@ export class TripExecutionComponent implements OnInit {
       ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
-      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),      ...extra,
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}), ...extra,
       filters: {
         status: { codeValue: { in: ['Started', 'Released'] } },
         isCancelled: false

@@ -41,7 +41,10 @@ export class OrmComponent implements OnInit {
   };
 
   columnDefs: (ColDef & { isDate?: boolean; isDateTime?: boolean })[] = []
-
+  printConfig = {
+    endPoint: ORM_FLEET_MAINTENANCE.GET_DETAIL,
+    print: true
+  }
   ngOnInit(): void {
     this.getData(this.lastPayload);
   }

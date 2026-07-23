@@ -634,21 +634,21 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   selectedInstructionNameOption: any = null;
 
   // ── Lazy-dropdown: computed endpoint getters ──
-  get customerLazyEndpoint(): string { return environment.baseUrls.api + this.endpoints.customer; }
-  get gcTypeLazyEndpoint(): string { return environment.baseUrls.api + this.endpoints.quickCode; }
-  get consignorConigneeLazyEndpoint(): string { return environment.baseUrls.api + this.endpoints.getShippoints; }
-  get billingPartyLazyEndpoint(): string { return environment.baseUrls.api + this.endpoints.billingParty; }
-  get transportServiceLazyEndpoint(): string { return environment.baseUrls.api + this.endpoints.service; }
-  get vehicleTypeLazyEndpoint(): string { return environment.baseUrls.api + this.endpoints.vehicleType; }
-  get riskCoverLazyEndpoint(): string { return environment.baseUrls.api + this.endpoints.quickCode; }
-  get ghuLazyEndpoint(): string { return environment.baseUrls.api + this.endpoints.ghu; }
-  get materialLazyEndpoint(): string { return environment.baseUrls.api + this.endpoints.material; }
-  get articleCategoryLazyEndpoint(): string { return environment.baseUrls.api + this.endpoints.quickCode; }
-  get articleLazyEndpoint(): string { return environment.baseUrls.api + this.endpoints.article; }
-  get articleLocationLazyEndpoint(): string { return environment.baseUrls.api + this.endpoints.quickCode; }
-  get chargeTypeLazyEndpoint(): string { return environment.baseUrls.api + this.endpoints.item; }
-  get instructionTypeLazyEndpoint(): string { return environment.baseUrls.api + this.endpoints.quickCode; }
-  get instructionNameLazyEndpoint(): string { return environment.baseUrls.api + this.endpoints.fetchInstructions; }
+  get customerLazyEndpoint(): any {return this.endpoints.customer; }
+  get gcTypeLazyEndpoint(): any { return this.endpoints.quickCode; }
+  get consignorConigneeLazyEndpoint(): any { return this.endpoints.getShippoints; }
+  get billingPartyLazyEndpoint(): any { return this.endpoints.billingParty; }
+  get transportServiceLazyEndpoint(): any { return this.endpoints.service; }
+  get vehicleTypeLazyEndpoint(): any { return this.endpoints.vehicleType; }
+  get riskCoverLazyEndpoint(): any { return this.endpoints.quickCode; }
+  get ghuLazyEndpoint(): any { return this.endpoints.ghu; }
+  get materialLazyEndpoint(): any { return this.endpoints.material; }
+  get articleCategoryLazyEndpoint(): any { return this.endpoints.quickCode; }
+  get articleLazyEndpoint(): any { return this.endpoints.article; }
+  get articleLocationLazyEndpoint(): any { return this.endpoints.quickCode; }
+  get chargeTypeLazyEndpoint(): any { return this.endpoints.item; }
+  get instructionTypeLazyEndpoint(): any { return this.endpoints.quickCode; }
+  get instructionNameLazyEndpoint(): any { return this.endpoints.fetchInstructions; }
 
   // ── Lazy-dropdown: static payload objects ──
   readonly gcTypeLazyPayload = { sortBy: 'codeValue', sortOrder: 'asc', filters: { codeType: 'CNType' } };
@@ -2403,6 +2403,15 @@ readonly servicePayload = {
             rateBasisCode: [item.rateBasisCode],
             rateBasisName: [item.rateBasisCode],
             includingCharge: [includingChargeIds],
+            includingChargeList: [item?.includingCharge || []],
+            includingChargeLabel: [
+                item?.includingCharge?.length
+                  ? item.includingCharge
+                      .map((c: any) => c?.chargeType?.nameCode || c?.chargeType?.codeValue || c?.chargeTypeId)
+                      .filter(Boolean)
+                      .join(', ') || null
+                  : null
+              ],
             chargeValue: [item.chargeValue],
             taxRate: [item.taxRate],
             taxValue: [item.taxValue],
@@ -6938,7 +6947,7 @@ readonly servicePayload = {
    * @returns The label or the original value if not found
    */
   getLabelFromOptions(value: string, optionsArray: any[], labelField: string = 'label'): string {
-    const option = optionsArray.find(opt => opt.value === value);
+    const option = optionsArray.find(opt => (opt.value || opt.id) === value);
     return option ? option[labelField] : value;
   }
 
