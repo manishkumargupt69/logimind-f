@@ -32,19 +32,18 @@
       <ng-template pTemplate="header">
         <tr>
           <th *ngFor="let col of tableColumns" [pSortableColumn]="col.field" style="min-width: 90px">
-            <div class="flex justify-between items-center w-full gap-1">
-              <span class="flex items-center gap-1">
-                {{ col.header }}
-                <p-sortIcon [field]="col.field"></p-sortIcon>
-              </span>
-              <p-columnFilter type="text" [field]="col.field" matchMode="contains" [showMenu]="true" display="menu">
+            <div class="th-inline">
+              <span class="th-label">{{ col.header }}</span>
+              <p-sortIcon [field]="col.field" class="th-sort-icon"></p-sortIcon>
+              <p-columnFilter type="text" [field]="col.field" matchMode="contains" [showMenu]="true" display="menu"
+                class="th-filter-icon">
               </p-columnFilter>
             </div>
           </th>
 
           <th pFrozenColumn [frozen]="true" alignFrozen="right" style="min-width: 90px; max-width: 90px">
-            <div class="flex justify-between items-center w-full gap-1">
-              <span>Error Message</span>
+            <div class="th-inline">
+              <span class="th-label">Error Message</span>
             </div>
           </th>
 
@@ -70,8 +69,8 @@
                   {{ row.errorMessage }}
                 </span> -->
                 <button pButton type="button" label="View" icon="pi pi-eye" tooltipStyleClass="error-tooltip"
-                  class="p-button-sm p-button-danger p-button-outlined flex-shrink-0" [pTooltip]="row.errorMessage"
-                  tooltipPosition="left" (click)="openErrorDialog(i, false)">
+                  class="p-button p-button-text" [pTooltip]="row.errorMessage" tooltipPosition="left"
+                  (click)="openErrorDialog(i, false)">
                 </button>
               </div>
             </ng-container>
@@ -84,10 +83,10 @@
           <td pFrozenColumn [frozen]="true" alignFrozen="right" style="min-width: 80px"
             [ngClass]="{'bg-red-50': row.errorMessage}">
             <ng-container *ngIf="row.errorMessage">
-              <button pButton type="button" icon="pi pi-pencil" class="p-button-sm p-button-info p-button-outlined mr-1"
+              <button pButton type="button" icon="pi pi-pencil" class="p-button p-button-info p-button-text mr-1"
                 (click)="openErrorDialog(i, true)">
               </button>
-              <button pButton type="button" icon="pi pi-trash" class="p-button-sm p-button-danger p-button-outlined"
+              <button pButton type="button" icon="pi pi-trash" class="p-button p-button-danger p-button-text"
                 (click)="onDelete(i)">
               </button>
             </ng-container>
