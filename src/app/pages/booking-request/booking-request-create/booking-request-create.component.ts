@@ -1604,6 +1604,7 @@ readonly servicePayload = {
       rateBasisName: [''],
       includingCharge: [[]],
       includingChargeDetails: [[]],
+      includingChargeLabel: [''],
       chargeValue: [null, [Validators.required, Validators.min(1)]],
       taxRate: [null, [Validators.required]],
       taxValue: [null, [Validators.required, Validators.min(0)]],
@@ -5395,7 +5396,6 @@ readonly servicePayload = {
           ? charge.includingCharge.filter((id: any) => typeof id === 'string' && id.trim().length > 0)
           : [];
         const includingChargeDetails = Array.isArray(charge.includingChargeDetails) ? charge.includingChargeDetails : [];
-
         this.editingChargeIndex = -1;
 
         this.tempChargeForm.patchValue({
@@ -5407,6 +5407,14 @@ readonly servicePayload = {
           rateBasisName: charge.rateBasisUom || charge.rateBasisCode || '',
           includingCharge,
           includingChargeDetails,
+          includingChargeLabel:[
+                charge?.includingChargeDetails?.length
+                  ? charge.includingChargeDetails
+                      .map((c: any) => c?.chargeTypeName || c?.chargeType?.codeValue || c?.chargeTypeId)
+                      .filter(Boolean)
+                      .join(', ') || null
+                  : null
+              ],
           chargeValue,
           isAutoPopulated: true,
           taxRate,
