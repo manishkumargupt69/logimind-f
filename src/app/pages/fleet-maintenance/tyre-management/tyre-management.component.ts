@@ -7,11 +7,12 @@ import { CalendarModule } from 'primeng/calendar';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { ButtonModule } from 'primeng/button';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
-import { TYRE_MASTER_ENDPOINTS, VEHICLE_ENDPOINTS, QUICK_CODE_ENDPOINTS } from '@/apiEndPoint';
+import { TYRE_MASTER_ENDPOINTS, VEHICLE_ENDPOINTS, QUICK_CODE_ENDPOINTS, LOCATION_ENDPOINTS, STORE_ENDPOINTS } from '@/apiEndPoint';
 import { FleetService } from '@/pages/masterData/fleet/fleet.service';
 import { FleetMaintenanceService } from '@/pages/fleet-maintenance/fleet-maintenance.service';
 import { DatePicker } from 'primeng/datepicker';
 import { ApiClientService } from '@/core/api/api-client.service';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 
 interface VehicleOption {
@@ -37,6 +38,7 @@ interface VehicleDetail {
   vehicleNumber?: string;
   totalTyres?: number | null;
   controllingLocationId?: string | null;
+  controllingLocation?: { nameCode?: string | null } | null;
   currentTyres?: TyreDetail[];
   [key: string]: unknown;
 }
@@ -63,6 +65,8 @@ interface StockTyreOption {
   tyreNumber?: string;
   currentKms?: number | null;
   currentDepth?: number | null;
+  currentLocationId?: string | null;
+  currentStoreId?: string | null;
 }
 
 interface WheelPositionOption {
@@ -163,6 +167,8 @@ const SLOT_ORDER: Record<PositionSlot, number> = { single: 0, outer: 1, inner: 2
 
 export class TyreManagementComponent {
   private readonly fleetService = inject(FleetService);
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
   readonly vehicleEndpoint = VEHICLE_ENDPOINTS.GET_ALL;
   readonly vehiclePayload = {
@@ -187,7 +193,9 @@ export class TyreManagementComponent {
   readonly receiptForm = this.fb.group({
     receiptDate: this.fb.control<Date | null>(null, Validators.required),
     vehicleCurrentKm: this.fb.control<number | null>(null, [Validators.required, Validators.min(0)]),
-    currentDepth: this.fb.control<number | null>(null, [Validators.required, Validators.min(0)])
+    currentDepth: this.fb.control<number | null>(null, [Validators.required, Validators.min(0)]),
+    locationId: this.fb.control<string | null>(null, Validators.required),
+    storeId: this.fb.control<string | null>(null, Validators.required)
   });
 
   private readonly apiClient = inject(ApiClientService);
@@ -197,7 +205,7 @@ export class TyreManagementComponent {
     sortBy: 'tyreNumber',
     sortOrder: 'asc',
     filters: { status: { codeValue: 'Stock' } },
-    select: { id: true, tyreNumber: true, size: true, currentKms: true, currentDepth: true }
+    select: { id: true, tyreNumber: true, size: true, currentKms: true, currentDepth: true, currentLocationId: true, currentStoreId: true }
   };
 
   readonly wheelPositionEndpoint = QUICK_CODE_ENDPOINTS.GET_ALL;
@@ -216,11 +224,53 @@ export class TyreManagementComponent {
   readonly issueForm = this.fb.group({
     issueDate: this.fb.control<Date | null>(null, Validators.required),
     vehicleCurrentKm: this.fb.control<number | null>(null, [Validators.required, Validators.min(0)]),
-    issueNsd: this.fb.control<number | null>(null, [Validators.required, Validators.min(0)])
+    issueNsd: this.fb.control<number | null>(null, [Validators.required, Validators.min(0)]),
+    locationId: this.fb.control<string | null>(null, Validators.required),
+    storeId: this.fb.control<string | null>(null, Validators.required)
   });
+
+  readonly locationEndpoint = LOCATION_ENDPOINTS.GET_ALL;
+  readonly locationPayload = {
+    sortBy: 'nameCode',
+    sortOrder: 'asc',
+    select: { id: true, nameCode: true }
+  };
+
+  readonly storeEndpoint = STORE_ENDPOINTS.GET_ALL;
+  readonly receiptStorePayload = signal<any>({
+    sortBy: 'storeName',
+    sortOrder: 'asc',
+    filters: {}
+  });
+  readonly issueStorePayload = signal<any>({
+    sortBy: 'storeName',
+    sortOrder: 'asc',
+    filters: {}
+  });
+
+  readonly receiptLocationOption = signal<{ id: string; nameCode?: string | null } | null>(null);
+  readonly issueLocationOption = signal<{ id: string; nameCode?: string | null } | null>(null);
 
   constructor() {
     this.loadWheelPositionOptions();
+
+    this.receiptForm.get('locationId')?.valueChanges.subscribe(locId => {
+      this.receiptStorePayload.set({
+        sortBy: 'storeName',
+        sortOrder: 'asc',
+        filters: locId ? { locationId: locId } : {}
+      });
+      this.receiptForm.get('storeId')?.setValue(null, { emitEvent: false });
+    });
+
+    this.issueForm.get('locationId')?.valueChanges.subscribe(locId => {
+      this.issueStorePayload.set({
+        sortBy: 'storeName',
+        sortOrder: 'asc',
+        filters: locId ? { locationId: locId } : {}
+      });
+      this.issueForm.get('storeId')?.setValue(null, { emitEvent: false });
+    });
   }
 
   /** Front axle rendered separately (attached to cab), so exclude it from the main axle loop. */
@@ -372,6 +422,7 @@ export class TyreManagementComponent {
 
     const payload = {
       include: {
+        controllingLocation: { select: { id: true, nameCode: true } },
         currentTyres: {
           include: {
             wheelPosition: { select: { id: true, codeValue: true } },
@@ -446,19 +497,17 @@ export class TyreManagementComponent {
 
     const tyre = this.selectedTyreForReceipt();
     const vehicleId = this.selectedVehicleId();
-    const locationId = this.vehicleDetail()?.controllingLocationId;
+    const { receiptDate, vehicleCurrentKm, currentDepth, locationId, storeId } = this.receiptForm.getRawValue();
 
-    if (!tyre?.id || !vehicleId || !locationId) {
-      // TODO: wire up your toast/error service here
+    if (!tyre?.id || !vehicleId || !locationId || !storeId) {
       return;
     }
-
-    const { receiptDate, vehicleCurrentKm, currentDepth } = this.receiptForm.getRawValue();
 
     const payload = {
       tyreId: tyre.id,
       vehicleId,
       locationId,
+      storeId,
       receiptDate: this.formatDateForApi(receiptDate as Date),
       vehicleCurrentKm,
       currentDepth
@@ -533,10 +582,19 @@ export class TyreManagementComponent {
   private openReceiptDialog(tyre: TyreDetail, positionLabel: string): void {
     this.selectedTyreForReceipt.set(tyre);
     this.selectedTyrePositionLabel.set(positionLabel);
+
+    const detail = this.vehicleDetail();
+    const locationId = detail?.controllingLocationId ?? null;
+    this.receiptLocationOption.set(
+      locationId ? { id: locationId, nameCode: detail?.controllingLocation?.nameCode ?? null } : null
+    );
+
     this.receiptForm.reset({
       receiptDate: new Date(),
       vehicleCurrentKm: (tyre.currentKms as number | null) ?? null,
-      currentDepth: (tyre.currentDepth as number | null) ?? null
+      currentDepth: (tyre.currentDepth as number | null) ?? null,
+      locationId,
+      storeId: null
     });
     this.receiptDialogVisible.set(true);
   }
@@ -547,7 +605,20 @@ export class TyreManagementComponent {
     this.selectedWheelPositionId.set(this.resolveWheelPositionId(positionLabel));
     this.selectedTyreForIssue.set(null);
     this.selectedTyreIdForIssue.set(null);
-    this.issueForm.reset({ issueDate: new Date(), vehicleCurrentKm: null, issueNsd: null });
+
+    const detail = this.vehicleDetail();
+    const locationId = detail?.controllingLocationId ?? null;
+    this.issueLocationOption.set(
+      locationId ? { id: locationId, nameCode: detail?.controllingLocation?.nameCode ?? null } : null
+    );
+
+    this.issueForm.reset({
+      issueDate: new Date(),
+      vehicleCurrentKm: null,
+      issueNsd: null,
+      locationId,
+      storeId: null
+    });
     this.issueDialogVisible.set(true);
   }
 
@@ -558,7 +629,20 @@ export class TyreManagementComponent {
     this.selectedWheelPositionOption.set(null);
     this.selectedTyreForIssue.set(null);
     this.selectedTyreIdForIssue.set(null);
-    this.issueForm.reset({ issueDate: new Date(), vehicleCurrentKm: null, issueNsd: null });
+
+    const detail = this.vehicleDetail();
+    const locationId = detail?.controllingLocationId ?? null;
+    this.issueLocationOption.set(
+      locationId ? { id: locationId, nameCode: detail?.controllingLocation?.nameCode ?? null } : null
+    );
+
+    this.issueForm.reset({
+      issueDate: new Date(),
+      vehicleCurrentKm: null,
+      issueNsd: null,
+      locationId,
+      storeId: null
+    });
     this.issueDialogVisible.set(true);
   }
 
@@ -568,8 +652,12 @@ export class TyreManagementComponent {
 
     this.issueForm.patchValue({
       vehicleCurrentKm: option?.currentKms ?? null,
-      issueNsd: option?.currentDepth ?? null
-    }, { emitEvent: false });
+      issueNsd: option?.currentDepth ?? null,
+      locationId: option?.currentLocationId ?? this.vehicleDetail()?.controllingLocationId ?? null
+    });
+    this.issueForm.patchValue({
+      storeId: option?.currentStoreId ?? null
+    });
   }
 
   onIssueWheelPositionSelect(option: WheelPositionOption | null): void {
@@ -581,6 +669,14 @@ export class TyreManagementComponent {
     this.issueDialogVisible.set(false);
   }
 
+  onReceiptLocationSelect(option: { id: string; nameCode?: string | null } | null): void {
+    this.receiptLocationOption.set(option);
+  }
+
+  onIssueLocationSelect(option: { id: string; nameCode?: string | null } | null): void {
+    this.issueLocationOption.set(option);
+  }
+
   submitIssue(): void {
     if (this.issueForm.invalid || !this.selectedTyreIdForIssue() || !this.selectedWheelPositionId()) {
       this.issueForm.markAllAsTouched();
@@ -588,15 +684,14 @@ export class TyreManagementComponent {
     }
 
     const vehicleId = this.selectedVehicleId();
-    const locationId = this.vehicleDetail()?.controllingLocationId;
     const tyreId = this.selectedTyreIdForIssue();
     const wheelPositionId = this.selectedWheelPositionId();
+    const { issueDate, vehicleCurrentKm, issueNsd, locationId, storeId } = this.issueForm.getRawValue();
 
-    if (!vehicleId || !locationId || !tyreId || !wheelPositionId) {
+    if (!vehicleId || !locationId || !storeId || !tyreId || !wheelPositionId) {
       return;
     }
 
-    const { issueDate, vehicleCurrentKm, issueNsd } = this.issueForm.getRawValue();
     const positionLabel = this.issueMode() === 'position'
       ? this.selectedPositionLabelForIssue()
       : (this.selectedWheelPositionOption()?.codeValue ?? '');
@@ -605,6 +700,7 @@ export class TyreManagementComponent {
       tyreId,
       vehicleId,
       locationId,
+      storeId,
       wheelPositionId,
       stepney: this.normalize(positionLabel).startsWith('STEPNEY'),
       issueDate: this.formatDateForApi(issueDate as Date),

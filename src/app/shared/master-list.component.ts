@@ -1499,6 +1499,7 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
         isHyperLink: previousSetting?.isHyperLink ?? (col as any)?.['isHyperLink'] ?? false,
         nestedHeaders: previousSetting?.nestedHeaders ?? (col as any)?.['nestedHeaders'] ?? [],
         isDate: previousSetting?.isDate ?? (col as any)?.['isDate'] ?? false,
+        isHtml: previousSetting?.isHtml ?? (col as any)?.['isHtml'] ?? false,
         isDateTime: previousSetting?.isDateTime ?? (col as any)?.['isDateTime'] ?? false,
         isEditable: previousSetting?.isEditable ?? (col as any)?.['editable'] ?? false,
       };
