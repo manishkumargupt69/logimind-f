@@ -6079,6 +6079,8 @@ readonly servicePayload = {
 
   onCustomerOptionSelect(item: any): void {
     if (!item) return;
+    this.bookingForm.controls['consignorId'].setValue(null);
+    this.bookingForm.controls['consigneeId'].setValue(null);
     this.selectedCustomerOption = item;
     // Update local option cache so existing logic that does customerOptions.find() still works
     const optObj = { label: item.nameCode, value: item.id, data: item };
