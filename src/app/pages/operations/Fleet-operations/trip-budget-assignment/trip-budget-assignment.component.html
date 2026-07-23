@@ -25,5 +25,97 @@
   [button1Icon]="'pi pi-refresh'"
   [button1Tooltip]="'Refresh Budget'"
   (button1Function)="onRefreshBudget($event)"
+  (hyperLinkClicked)="onHyperLinkClicked($event)"
 ></app-master-list>
 <p-confirmDialog></p-confirmDialog>
+
+<p-dialog [(visible)]="showHistoryDialog" [header]="historyTitle" [modal]="true" [style]="{width: '75vw'}" [breakpoints]="{ '960px': '90vw' }">
+    @if (isHistoryLoading) {
+        <div class="flex justify-center items-center p-8 gap-3" style="display: flex; justify-content: center; align-items: center; padding: 2rem; gap: 0.75rem;">
+            <i class="pi pi-spin pi-spinner text-3xl text-blue-500" style="font-size: 2rem; color: #3b82f6;"></i>
+            <span class="text-gray-600 font-medium" style="color: #4b5563; font-weight: 500;">{{ t('info.loadingHistory', 'Loading history...') }}</span>
+        </div>
+    } @else {
+        @if (isDisbursementField(currentClickedField)) {
+            <p-table [value]="historyData" styleClass="p-datatable-gridlines p-datatable-sm" [rows]="10" [paginator]="historyData.length > 10">
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th>{{ t('label.tripNumber', 'Trip Number') }}</th>
+                        <th>{{ t('label.advanceRequestNo', 'Advance Request No') }}</th>
+                        <th>{{ t('label.driverName', 'Driver Name') }}</th>
+                        <th>{{ t('label.disburseDate', 'Disburse Date') }}</th>
+                        @if (isLitersField(currentClickedField)) {
+                            <th>{{ t('label.disburseLiters', 'Disburse Liters') }}</th>
+                        } @else {
+                            <th>{{ t('label.disburseAmount', 'Disburse Amount') }}</th>
+                        }
+                        <th>{{ t('label.disburseSource', 'Disburse Source') }}</th>
+                        <th>{{ t('label.remarks', 'Remarks') }}</th>
+                    </tr>
+                </ng-template>
+                <ng-template pTemplate="body" let-item>
+                    <tr>
+                        <td>{{ item.tripNumber }}</td>
+                        <td>{{ item.advanceRequestNo }}</td>
+                        <td>{{ item.driverName }}</td>
+                        <td>{{ item.disburseDate | date:'medium' }}</td>
+                        @if (isLitersField(currentClickedField)) {
+                            <td>{{ item.disburseLtr != null ? item.disburseLtr + ' Ltr' : '' }}</td>
+                        } @else {
+                            <td>{{ item.disburseAmount | currency:'INR' }}</td>
+                        }
+                        <td>{{ item.disburseSource }}</td>
+                        <td>{{ item.remarks }}</td>
+                    </tr>
+                </ng-template>
+                <ng-template pTemplate="emptymessage">
+                    <tr>
+                        <td colspan="7" class="text-center p-4 text-gray-500" style="text-align: center; padding: 1rem; color: #6b7280;">
+                            {{ t('info.noDisbursementsFound', 'No disbursements found.') }}
+                        </td>
+                    </tr>
+                </ng-template>
+            </p-table>
+        } @else {
+            <p-table [value]="historyData" styleClass="p-datatable-gridlines p-datatable-sm" [rows]="10" [paginator]="historyData.length > 10">
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th>{{ t('label.tripNumber', 'Trip Number') }}</th>
+                        <th>{{ t('label.advanceRequestNo', 'Advance Request No') }}</th>
+                        <th>{{ t('label.driverName', 'Driver Name') }}</th>
+                        @if (isLitersField(currentClickedField)) {
+                            <th>{{ t('label.requestedLiters', 'Requested Liters') }}</th>
+                        } @else {
+                            <th>{{ t('label.amount', 'Amount') }}</th>
+                        }
+                        <th>{{ t('label.advancePurpose', 'Advance Purpose') }}</th>
+                        <th>{{ t('label.requestDate', 'Request Date') }}</th>
+                        <th>{{ t('label.remarks', 'Remarks') }}</th>
+                    </tr>
+                </ng-template>
+                <ng-template pTemplate="body" let-item>
+                    <tr>
+                        <td>{{ item.tripNumber }}</td>
+                        <td>{{ item.advanceRequestNo }}</td>
+                        <td>{{ item.driverName }}</td>
+                        @if (isLitersField(currentClickedField)) {
+                            <td>{{ item.hsdLtr != null ? item.hsdLtr + ' Ltr' : '' }}</td>
+                        } @else {
+                            <td>{{ item.advanceAmount | currency:'INR' }}</td>
+                        }
+                        <td>{{ getPurposeName(item) }}</td>
+                        <td>{{ item.createdAt | date:'medium' }}</td>
+                        <td>{{ item.remarks }}</td>
+                    </tr>
+                </ng-template>
+                <ng-template pTemplate="emptymessage">
+                    <tr>
+                        <td colspan="7" class="text-center p-4 text-gray-500" style="text-align: center; padding: 1rem; color: #6b7280;">
+                            {{ t('info.noRequestsFound', 'No requests found.') }}
+                        </td>
+                    </tr>
+                </ng-template>
+            </p-table>
+        }
+    }
+</p-dialog>
