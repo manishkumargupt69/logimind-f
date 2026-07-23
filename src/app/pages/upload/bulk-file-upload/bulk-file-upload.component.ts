@@ -85,7 +85,7 @@ export class BulkFileUploadComponent {
     return {
       filters: {
         componentType: { equals: 'Sub-Component' },
-        componentName: { equals: this.selectedComponentName },
+        moduleName: { equals: this.selectedComponentName },
         bulkUpload: true
       },
       sortBy: 'componentName',
