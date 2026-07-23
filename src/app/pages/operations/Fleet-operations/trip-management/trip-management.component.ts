@@ -7,6 +7,7 @@ import { ConfirmationService } from 'primeng/api';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { Subject } from 'rxjs';
 import { ExecutionService } from '../../execution/execution.service';
+import { TRIP_ENDPOINTS } from '@/apiEndPoint';
 
 @Component({
   selector: 'app-trip-management',
@@ -49,6 +50,11 @@ export class TripManagementComponent {
       headerCheckbox: true
     }
   };
+
+  printConfig = {
+    endPoint: TRIP_ENDPOINTS.GET_DETAIL,
+    print: true
+  }
 
   exportFn = (payload: any) => {
     const finalPayload = this.buildPayload(payload);

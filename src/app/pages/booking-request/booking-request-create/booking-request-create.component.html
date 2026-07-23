@@ -1348,7 +1348,7 @@
                       </td>
                       <td>{{ charge.get('chargeable')?.value ? "Yes":"No" }}</td>
                       <td>{{ getLabel(charge.get('rateBasisCode')?.value, rateBasisCodeIdOptions) }}</td>
-                      <td>{{ getIncludingChargeTypeLabel(charge.get('includingCharge')?.value) }}</td>
+                      <td>{{ charge.get('includingChargeLabel')?.value || getIncludingChargeTypeLabel(charge.get('includingCharge')?.value) }}</td>
                       <td>{{ charge.get('chargeValue')?.value | number:'1.2-2' | maskValue:!canViewData.chargeValue }}
                       </td>
                       <td>{{ charge.get('taxRate')?.value | number:'1.2-2' }}%</td>
