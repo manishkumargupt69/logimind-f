@@ -197,6 +197,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   viewSerialsQty = 0;
   brStatus: string | null = null;
   showValidationErrorsDialog = false;
+  hoursToAdd: number | null = null;
 
   formControlOptionMap: Record<string, string> = {
     // --- Step 1: Basic Information & Services ---
@@ -4558,6 +4559,16 @@ readonly servicePayload = {
         errors.push({ field: label, errorType: 'Email', message: `${label} must be a valid email address` });
       }
     }
+
+    // Check service network separately (not a form control)
+    if (!this.transportServiceNetwork?.id) {
+      errors.push({
+        field: this.t('label.serviceNetwork', 'Service Network'),
+        errorType: 'Required',
+        message: this.t('errorMessages.serviceNetworkRequired', 'Service Network is required. Please select a valid service and sub-service combination.')
+      });
+    }
+
     return errors;
   }
 
@@ -4874,16 +4885,32 @@ readonly servicePayload = {
     });
   }
 
+  onPickupDateSelect(event: any): void {
+    this.patchEDDFromPickupDateTime();
+  }
+
+  patchEDDFromPickupDateTime(): void {
+    const pickupDateTime = this.bookingForm.get('pickupDateTime')?.value;
+    if (pickupDateTime && this.hoursToAdd) {
+      const eddDate = new Date(pickupDateTime);
+      eddDate.setHours(eddDate.getHours() + this.hoursToAdd);
+      this.bookingForm.get('edd')?.setValue(eddDate);
+    }
+  }
+
 
   prepareAllServicesSelection(dontRebuild?: boolean): void {
     const network = this.transportServiceNetwork?.network;
     const jobs: any[] = this.transportServiceNetwork?.subServiceType?.JobMaster || [];
+
+    this.hoursToAdd = network?.length && (network.length * 24 + (network?.reduce((sum: number, leg: any) => sum + (leg?.transitTime || 0), 0) || 0));
 
     if (!dontRebuild) {
       this.resetLegMaster(this.serviceJobsData);
       if (this.bookingJobs && Array.isArray(this.bookingJobs) && this.bookingJobs.length) {
         this.bookingJobs.splice(0, this.bookingJobs.length, ...this.bookingJobs.filter(x => x?.jobType !== 'TRANSPORT'));
       }
+      this.patchEDDFromPickupDateTime();
     }
 
     if (!this.transportServiceNetwork?.id || !network?.length) return;
@@ -6066,9 +6093,9 @@ readonly servicePayload = {
       this.getDefaultContract = true;
       this.loadContractOptionsByCustomer(selectedOption.value);
       this.bookingForm.get('billingPartyId')?.reset();
-      this.loadBillingPartyOptions(selectedOption.value);
-      this.loadConsignorConsigneeOptions('', 'consignor');
-      this.loadConsignorConsigneeOptions('', 'consignee');
+      // this.loadBillingPartyOptions(selectedOption.value);
+      // this.loadConsignorConsigneeOptions('', 'consignor');
+      // this.loadConsignorConsigneeOptions('', 'consignee');
 
       this.addChargetable();
     }
@@ -6079,6 +6106,14 @@ readonly servicePayload = {
 
   onCustomerOptionSelect(item: any): void {
     if (!item) return;
+    this.bookingForm.controls['consignorId'].reset();
+    this.bookingForm.controls['consignorAddress'].reset();
+    this.bookingForm.controls['consigneeId'].reset();
+    this.bookingForm.controls['consigneeAddress'].reset();
+    this.selectedConsigneeOption = null;
+    this.selectedConsignorOption = null;
+    this.onConsignorChange({ value: null });
+    this.onConsigneeChange({ value: null });
     this.selectedCustomerOption = item;
     // Update local option cache so existing logic that does customerOptions.find() still works
     const optObj = { label: item.nameCode, value: item.id, data: item };
@@ -6098,7 +6133,10 @@ readonly servicePayload = {
   }
 
   onConsignorOptionSelect(item: any): void {
-    if (!item) return;
+    if (!item) {
+      this.onConsignorChange({ value: null });
+      return;
+    }
     this.selectedConsignorOption = item;
     const optObj = { label: item.nameCode || item.contactPerson || '', value: item.id, data: item };
     const idx = this.consignorOptions.findIndex(o => o.value === item.id);
@@ -6107,7 +6145,10 @@ readonly servicePayload = {
   }
 
   onConsigneeOptionSelect(item: any): void {
-    if (!item) return;
+    if (!item) {
+      this.onConsigneeChange({ value: null });
+      return;
+    }
     this.selectedConsigneeOption = item;
     const optObj = { label: item.nameCode || item.contactPerson || '', value: item.id, data: item };
     const idx = this.consigneeOptions.findIndex(o => o.value === item.id);
