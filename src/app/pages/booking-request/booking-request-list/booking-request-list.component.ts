@@ -134,6 +134,11 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
             "nameCode": true
           }
         },
+        "billingParty": {
+          "select": {
+            "nameCode": true
+          }
+        },
         serviceNetwork: { select: { name: true } },
         vehicleType: { select: { vehicleType: true } },
         "shipmentDetails": {

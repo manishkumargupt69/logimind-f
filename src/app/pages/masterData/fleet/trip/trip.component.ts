@@ -41,7 +41,8 @@ import {
   VENDOR_PORTAL_ENDPOINTS,
   FORM_CONFIG_ENDPOINTS,
   INSPECTION_FORM_ENDPOINTS,
-  LOCATION_ENDPOINTS
+  LOCATION_ENDPOINTS,
+  TRIP_ENDPOINTS
 } from '../../../../apiEndPoint';
 import { FormConfigRenderComponent, InspectionFormSubmitEvent } from '../../../master/config/form-config/form-config-render.component';
 import { DynamicFormConfig } from '../../../master/config/form-config/form-config.model';
@@ -79,6 +80,11 @@ export class TripComponent implements OnInit, OnDestroy {
   equipmentEndpoint = ITEM_ENDPOINTS.GET_ALL;
   handlerEndpoint = EMPLOYEE_ENDPOINTS.GET_ALL;
   equipmentSerialEndpoint = ON_HAND_INVENTORY_ENDPOINTS.GET_ALL;
+
+  printConfig = {
+    endPoint: TRIP_ENDPOINTS.GET_DETAIL,
+    print: true
+  }
 
   get roleDropdownPayload(): any {
     return {
@@ -1523,7 +1529,7 @@ export class TripComponent implements OnInit, OnDestroy {
       ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
-      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),      ...extra,
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}), ...extra,
       filters: {
         status: { codeValue: { in: ['Created', 'Quotation Received'] } },
         isCancelled: iscancelled,

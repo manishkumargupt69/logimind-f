@@ -138,6 +138,8 @@ export class JobSheetFormService {
             codeValue: true
           }
         },
+        tyreSupervisor: true,
+        supervisor: true,
         store: { select: { id: true, storeName: true } },
         type: { select: { codeValue: true } },
         driverComplaints: {

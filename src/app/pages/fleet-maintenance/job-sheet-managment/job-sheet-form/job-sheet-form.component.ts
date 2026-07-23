@@ -26,6 +26,7 @@ import { Step6MaterialComponent } from './steps/step6-material/step6-material.co
 import { Step7DocumentAttachmentComponent } from './steps/step7-document-attachment/step7-document-attachment.component';
 import { Step7MissedPreventiveComponent } from './steps/step7-missed-preventive/step7-missed-preventive.component';
 import { Step8ReviewComponent } from './steps/step8-review/step8-review.component';
+import { JobSheetSummaryHeaderComponent } from './job-sheet-summary-header/job-sheet-summary-header.component';
 
 import type {
   StepConfig, DropdownOption,
@@ -50,6 +51,7 @@ import type {
     Step7DocumentAttachmentComponent,
     Step7MissedPreventiveComponent,
     Step8ReviewComponent,
+    JobSheetSummaryHeaderComponent,
   ],
   providers: [JobSheetFormStore],
   templateUrl: './job-sheet-form.component.html',
@@ -185,6 +187,103 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
   get materials(): FormArray { return this.store.materials; }
   get selectedPreventiveMaintenances(): any[] { return this.store.selectedPreventiveMaintenances; }
 
+  // ── Header Summary Getters ────────────────────────────────────────────────
+  get locationHeaderName(): string {
+    const id = this.jobSheetForm?.get('basic_info.locationId')?.value;
+    if (!id) return '-';
+    const opt: any = this.locationOptions?.find((o: any) => o.value === id);
+    if (opt) return opt.label || opt.nameCode || '-';
+    if (this.selectedLocationOption && (this.selectedLocationOption.value === id || this.selectedLocationOption.id === id)) {
+      return this.selectedLocationOption.label || this.selectedLocationOption.nameCode || '-';
+    }
+    const initVal = this.initialValue;
+    return initVal?.locationName || initVal?.location?.nameCode || initVal?.location?.name || '-';
+  }
+
+  get jobSheetTypeHeaderName(): string {
+    const id = this.jobSheetForm?.get('basic_info.typeId')?.value;
+    if (!id) return '-';
+    const opt: any = this.jobSheetTypeOptions?.find((o: any) => o.value === id);
+    if (opt) return opt.label || opt.codeValue || '-';
+    if (this.selectedTypeOption && (this.selectedTypeOption.value === id || this.selectedTypeOption.id === id)) {
+      return this.selectedTypeOption.label || this.selectedTypeOption.codeValue || '-';
+    }
+    const initVal = this.initialValue;
+    return initVal?.typeName || initVal?.jobSheetType?.codeValue || initVal?.type?.codeValue || '-';
+  }
+
+  get storeHeaderName(): string {
+    const id = this.jobSheetForm?.get('basic_info.storeId')?.value;
+    if (!id) return '-';
+    const opt: any = this.storeOptions?.find((o: any) => o.value === id);
+    if (opt) return opt.label || opt.storeName || '-';
+    if (this.selectedStoreOption && (this.selectedStoreOption.value === id || this.selectedStoreOption.id === id)) {
+      return this.selectedStoreOption.label || this.selectedStoreOption.storeName || '-';
+    }
+    const initVal = this.initialValue;
+    return initVal?.storeName || initVal?.store?.storeName || '-';
+  }
+
+  get vehicleNumberHeader(): string {
+    if (this.store.vehicleNumber) return this.store.vehicleNumber;
+    const id = this.jobSheetForm?.get('basic_info.vehicleId')?.value;
+    if (id && this.vehicleOptions?.length) {
+      const opt = this.vehicleOptions.find((o: any) => o.value === id);
+      if (opt?.label) return opt.label;
+      if (opt?.vehicle?.vehicleNumber) return opt.vehicle.vehicleNumber;
+    }
+    const initVal = this.initialValue;
+    return initVal?.vehicleNumber || initVal?.vehicle?.vehicleNumber || '-';
+  }
+
+  get driverNameHeader(): string {
+    if (this.store.driverInfo?.driverName) return this.store.driverInfo.driverName;
+    const driverNameForm = this.jobSheetForm?.get('basic_info.driverName')?.value;
+    if (driverNameForm) return driverNameForm;
+    const initVal = this.initialValue;
+    return initVal?.driverName || initVal?.driver?.name || '-';
+  }
+
+  get tripSheetNumberHeader(): string {
+    if (this.store.tripSheetNumber) return this.store.tripSheetNumber;
+    const formVal = this.jobSheetForm?.get('basic_info.tripSheetNumber')?.value;
+    if (formVal) return formVal;
+    const initVal = this.initialValue;
+    return initVal?.tripSheetNumber || initVal?.tripSheet?.tripSheetNumber || '-';
+  }
+
+  get tripSheetStatusHeader(): string {
+    if (this.store.tripSheetStatus) return this.store.tripSheetStatus;
+    const formVal = this.jobSheetForm?.get('basic_info.tripSheetStatus')?.value;
+    if (formVal) return formVal;
+    const initVal = this.initialValue;
+    return initVal?.tripSheetStatus || initVal?.tripSheet?.status || '-';
+  }
+
+  get supervisorHeaderName(): string {
+    const id = this.jobSheetForm?.get('basic_info.supervisorId')?.value;
+    if (!id) return '-';
+    const opt = this.supervisorOptions?.find((o: any) => o.value === id);
+    if (opt) return opt.label || opt.name || '-';
+    if (this.selectedSupervisorOption && (this.selectedSupervisorOption.value === id || this.selectedSupervisorOption.id === id)) {
+      return this.selectedSupervisorOption.label || this.selectedSupervisorOption.name || '-';
+    }
+    const initVal = this.initialValue;
+    return initVal?.supervisorName || initVal?.supervisor?.name || '-';
+  }
+
+  get tyreSupervisorHeaderName(): string {
+    const id = this.jobSheetForm?.get('basic_info.tyreSupervisorId')?.value;
+    if (!id) return '-';
+    const opt = this.tyreSupervisorOptions?.find((o: any) => o.value === id);
+    if (opt) return opt.label || opt.name || '-';
+    if (this.selectedTyreSupervisorOption && (this.selectedTyreSupervisorOption.value === id || this.selectedTyreSupervisorOption.id === id)) {
+      return this.selectedTyreSupervisorOption.label || this.selectedTyreSupervisorOption.name || '-';
+    }
+    const initVal = this.initialValue;
+    return initVal?.tyreSupervisorName || initVal?.tyreSupervisor?.name || '-';
+  }
+
   constructor() {
     const nav: any = this.router.getCurrentNavigation();
     if (nav?.extras?.info) {
@@ -195,6 +294,9 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
   ngOnInit(): void {
     this.store.initForm();
     this.resolveNavigationState();
+    this.jobSheetForm.get('basic_info')?.valueChanges.subscribe(() => {
+      this.cdr.markForCheck();
+    });
     if (!this.isReadOnly) {
       this.facade.getHubSupervisorRole().subscribe(role => {
         this.hubSupervisorRoleName = role;
@@ -1820,11 +1922,11 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       };
       this.tyreSupervisorOptions = [this.selectedTyreSupervisorOption];
     } else if (detail.tyreSupervisorId) {
-      this.selectedTyreSupervisorOption = {
-        label: 'Selected Tyre Supervisor',
-        value: detail.tyreSupervisorId
-      };
-      this.tyreSupervisorOptions = [this.selectedTyreSupervisorOption];
+      // this.selectedTyreSupervisorOption = {
+      //   label: 'Selected Tyre Supervisor',
+      //   value: detail.tyreSupervisorId
+      // };
+      // this.tyreSupervisorOptions = [this.selectedTyreSupervisorOption];
     }
 
     if (detail.workshopVendor || detail.workshop) {
@@ -1915,6 +2017,8 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         licenseNumber: driver.licenseNumber || driver.licenceNumber || detail.licenseNumber || '',
         licenseValidTill: driver.licenseValidTill || driver.licenceValidTill || detail.licenseValidTill || ''
       };
+      this.store.tripSheetNumber = detail.tripSheetNumber || '';
+      this.store.tripSheetStatus = detail.tripSheetStatus || '';
       this.store.lastKm = detail.prevKmReading ?? detail.lastKm ?? 0;
       this.store.updateCurrentKmValidators();
       this.jobSheetForm.patchValue({
