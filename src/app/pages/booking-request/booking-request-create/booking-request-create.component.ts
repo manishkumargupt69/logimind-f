@@ -3503,6 +3503,7 @@ readonly servicePayload = {
       this.selectedMaterialOption = null; // no materialName stored; will load on open
       // const matOpt = this.containsOptions.find((o: any) => o.value === values.materialId);
       // if (matOpt?.data) this.selectedMaterialOption = matOpt.data;
+      this.containsOptions = [{...values?.material}];
       this.selectedMaterialOption=values?.material||{};
       this.currentGhuSerials = Array.isArray(values.serialNo)
         ? values.serialNo.map((s: any) => typeof s === 'object' ? s.serialNo : s).filter(Boolean)
