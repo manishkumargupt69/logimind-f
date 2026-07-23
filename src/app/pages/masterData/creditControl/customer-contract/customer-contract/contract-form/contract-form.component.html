@@ -178,7 +178,7 @@
     ---------------------------------------------------------------- -->
     <ng-container>
         <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden mt-6">
-            <p-tabView>
+            <p-tabView (onChange)="onTabChange($event)">
 
                 <!-- -- Transport Rate Charts Tab ------------------------ -->
                 <p-tabPanel header="{{ t('group.transportRateCharts', 'Transport Rate Charts') }}">
@@ -186,11 +186,7 @@
 
                         <div class="tabular-section-header">
                             <div class="tabular-section-header__toggle" (click)="toggleTabularVisibility('rateCharts')">
-                                <i class="pi"
-                                    [ngClass]="tabularVisibility['rateCharts'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
                                 <span>{{ t('group.transportRateCharts', 'Transport Rate Charts') }}</span>
-                                <i class="pi"
-                                    [ngClass]="tabularVisibility['rateCharts'] ? 'pi-eye-slash' : 'pi-eye'"></i>
                             </div>
                             <div *ngIf="!isReadOnly" class="tabular-section-header__actions">
                                 <span *ngIf="rateCharts.length > 0" class="excel-upload-bar__count">
@@ -545,6 +541,7 @@
                                 <ng-container *ngIf="transportEditingSet.has(origIdx); else readICT">
                                     <p-multi-select formControlName="includingChargeType" [appendTo]="'body'"
                                         [options]="chargeTypeOptions" optionLabel="label" optionValue="value"
+                                        [filter]="true" (onFilter)="onChargeTypeFilter($event)" (onPanelShow)="onChargeTypePanelShow($event)"
                                         [placeholder]="t('placeholder.selectIncludingChargeType', 'Services Included')"
                                         styleClass="w-full p-inputtext-sm">
                                     </p-multi-select>
@@ -559,11 +556,11 @@
 
                         <ng-template #trcReverseCol let-row let-origIdx="origIdx">
                             <div [formGroup]="row" class="trc-cell">
-                                <ng-container *ngIf="transportEditingSet.has(origIdx); else readReverse">
+                                <ng-container *ngIf="transportEditingSet.has(origIdx); else readTrcReverse">
                                     <p-checkbox formControlName="reverse" [binary]="true"></p-checkbox>
                                 </ng-container>
-                                <ng-template #readReverse>
-                                    <p-checkbox [ngModel]="row.get('reverse')?.value" [binary]="true" [readonly]="true" [ngModelOptions]="{standalone: true}"></p-checkbox>
+                                <ng-template #readTrcReverse>
+                                    <p-checkbox [ngModel]="row.get('reverse')?.value" [binary]="true" [disabled]="true" [ngModelOptions]="{standalone: true}"></p-checkbox>
                                 </ng-template>
                             </div>
                         </ng-template>
@@ -577,19 +574,11 @@
                     <div class="tabular-field-container">
 
                         <div class="tabular-section-header">
-                            <div class="tabular-section-header__toggle"
-                                (click)="toggleTabularVisibility('ntRateCharts')">
-                                <i class="pi"
-                                    [ngClass]="tabularVisibility['ntRateCharts'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+                            <div class="tabular-section-header__title">
                                 <span>{{ t('group.nonTransportRateCharts', 'Non-Transport Rate Charts')
                                     }}</span>
-                                <i class="pi"
-                                    [ngClass]="tabularVisibility['ntRateCharts'] ? 'pi-eye-slash' : 'pi-eye'"></i>
                             </div>
                             <div *ngIf="!isReadOnly" class="tabular-section-header__actions">
-                                <span *ngIf="ntRateCharts.length > 0" class="excel-upload-bar__count">
-                                    {{ ntRateCharts.length }} record(s)
-                                </span>
                                 <button type="button" class="excel-upload-bar__btn-sample"
                                     pTooltip="Download sample Excel with instructions" (click)="downloadNtSample()">
                                     <i class="pi pi-download"></i> Download Sample
@@ -604,7 +593,7 @@
                         </div>
 
                         <!-- ── "Add" button in header ─────────────────── -->
-                        <div *ngIf="!isReadOnly && tabularVisibility['ntRateCharts']"
+                        <div *ngIf="!isReadOnly"
                             class="tabular-section-header__actions" style="margin-top:.5rem; margin-bottom:.5rem">
                             <button type="button" pButton class="p-button p-button-primary p-button-sm"
                                 icon="pi pi-plus" [label]="t('buttons.add', 'Add')" (click)="addNtRateChartRow()">
@@ -644,7 +633,7 @@
                             </div>
                         </ng-template>
 
-                        <div *ngIf="tabularVisibility['ntRateCharts']" class="tabular-table-container mt-4">
+                        <div class="tabular-table-container mt-4">
                             <app-sortable-filter-table [data]="ntRateChartsData()" [columns]="ntColumns"
                                 [cellTemplates]="ntCellTemplates" [actionTemplate]="ntRowActions"
                                 [actionHeader]="t('label.actions', 'Actions')" [frozenActionColumn]="true"
@@ -754,13 +743,13 @@
 
                         <ng-template #ntStartDateCol let-row let-origIdx="origIdx">
                             <div [formGroup]="row" class="trc-cell">
-                                <ng-container *ngIf="ntEditingSet.has(origIdx); else readSD">
+                                <ng-container *ngIf="ntEditingSet.has(origIdx); else readNtSD">
                                     <p-datepicker formControlName="startDate" dateFormat="dd-M-yy" [appendTo]="'body'"
                                         [showIcon]="true" [dataType]="'date'" [style]="{'width':'100%'}"
                                         [placeholder]="t('placeholder.selectStartDate', 'Start Date')">
                                     </p-datepicker>
                                 </ng-container>
-                                <ng-template #readSD>
+                                <ng-template #readNtSD>
                                     <span class="trc-read-val">{{ formatDisplayDate(row.get('startDate')?.value) || '—'
                                         }}</span>
                                 </ng-template>
@@ -769,13 +758,13 @@
 
                         <ng-template #ntEndDateCol let-row let-origIdx="origIdx">
                             <div [formGroup]="row" class="trc-cell">
-                                <ng-container *ngIf="ntEditingSet.has(origIdx); else readED">
+                                <ng-container *ngIf="ntEditingSet.has(origIdx); else readNtED">
                                     <p-datepicker formControlName="endDate" dateFormat="dd-M-yy" [appendTo]="'body'"
                                         [showIcon]="true" [dataType]="'date'" [style]="{'width':'100%'}"
                                         [placeholder]="t('placeholder.selectEndDate', 'End Date')">
                                     </p-datepicker>
                                 </ng-container>
-                                <ng-template #readED>
+                                <ng-template #readNtED>
                                     <span class="trc-read-val">{{ formatDisplayDate(row.get('endDate')?.value) || '—'
                                         }}</span>
                                 </ng-template>
@@ -784,14 +773,14 @@
 
                         <ng-template #ntRateBasisCol let-row let-origIdx="origIdx">
                             <div [formGroup]="row" class="trc-cell">
-                                <ng-container *ngIf="ntEditingSet.has(origIdx); else readRB">
+                                <ng-container *ngIf="ntEditingSet.has(origIdx); else readNtRB">
                                     <p-dropdown formControlName="rateBasisCode" [appendTo]="'body'"
                                         [options]="rateBasisCodeOptions" optionLabel="label" optionValue="value"
                                         [placeholder]="t('placeholder.selectRateBasis', 'Rate Basis')"
                                         styleClass="w-full p-inputtext-sm">
                                     </p-dropdown>
                                 </ng-container>
-                                <ng-template #readRB>
+                                <ng-template #readNtRB>
                                     <span class="trc-read-val">{{ getOptionLabel(row.get('rateBasisCode')?.value,
                                         rateBasisCodeOptions) || '—' }}</span>
                                 </ng-template>
@@ -800,7 +789,7 @@
 
                         <ng-template #ntRateBasisUomCol let-row let-origIdx="origIdx">
                             <div [formGroup]="row" class="trc-cell">
-                                <ng-container *ngIf="ntEditingSet.has(origIdx); else readRBUom">
+                                <ng-container *ngIf="ntEditingSet.has(origIdx); else readNtRBUom">
                                     <p-dropdown formControlName="rateBasisUom" [appendTo]="'body'"
                                         [options]="rateBasisUomOptions" optionLabel="label" optionValue="value"
                                         [filter]="true" [showClear]="true" (onFilter)="onRateBasisUomTypeahead($event)"
@@ -808,7 +797,7 @@
                                         styleClass="w-full p-inputtext-sm">
                                     </p-dropdown>
                                 </ng-container>
-                                <ng-template #readRBUom>
+                                <ng-template #readNtRBUom>
                                     <span class="trc-read-val">{{ getOptionLabel(row.get('rateBasisUom')?.value,
                                         rateBasisUomOptions) || '—' }}</span>
                                 </ng-template>
@@ -817,11 +806,11 @@
 
                         <ng-template #ntFreightRateCol let-row let-origIdx="origIdx">
                             <div [formGroup]="row" class="trc-cell">
-                                <ng-container *ngIf="ntEditingSet.has(origIdx); else readRate">
+                                <ng-container *ngIf="ntEditingSet.has(origIdx); else readNtRate">
                                     <input pInputText formControlName="freightRate" type="number" step="0.01" min="0"
                                         class="trc-input" [placeholder]="t('placeholder.rate', 'Rate')" />
                                 </ng-container>
-                                <ng-template #readRate>
+                                <ng-template #readNtRate>
                                     <span class="trc-read-val">{{ row.get('freightRate')?.value ?? '—' }}</span>
                                 </ng-template>
                             </div>
@@ -829,11 +818,11 @@
 
                         <ng-template #ntBaseValueCol let-row let-origIdx="origIdx">
                             <div [formGroup]="row" class="trc-cell">
-                                <ng-container *ngIf="ntEditingSet.has(origIdx); else readBV">
+                                <ng-container *ngIf="ntEditingSet.has(origIdx); else readNtBV">
                                     <input pInputText formControlName="baseValue" type="number" step="0.01" min="0"
                                         class="trc-input" [placeholder]="t('placeholder.baseValue', 'Base Value')" />
                                 </ng-container>
-                                <ng-template #readBV>
+                                <ng-template #readNtBV>
                                     <span class="trc-read-val">{{ row.get('baseValue')?.value ?? '—' }}</span>
                                 </ng-template>
                             </div>
@@ -841,12 +830,12 @@
 
                         <ng-template #ntIncrementRateCol let-row let-origIdx="origIdx">
                             <div [formGroup]="row" class="trc-cell">
-                                <ng-container *ngIf="ntEditingSet.has(origIdx); else readIR">
+                                <ng-container *ngIf="ntEditingSet.has(origIdx); else readNtIR">
                                     <input pInputText formControlName="incrementRate" type="number" step="0.01" min="0"
                                         class="trc-input"
                                         [placeholder]="t('placeholder.incrementRate', 'Increment Rate')" />
                                 </ng-container>
-                                <ng-template #readIR>
+                                <ng-template #readNtIR>
                                     <span class="trc-read-val">{{ row.get('incrementRate')?.value ?? '—' }}</span>
                                 </ng-template>
                             </div>
@@ -854,14 +843,15 @@
 
                         <ng-template #ntIncludingChargeCol let-row let-origIdx="origIdx">
                             <div [formGroup]="row" class="trc-cell">
-                                <ng-container *ngIf="ntEditingSet.has(origIdx); else readIC">
+                                <ng-container *ngIf="ntEditingSet.has(origIdx); else readNtIC">
                                     <p-multi-select formControlName="includingChargeType" [appendTo]="'body'"
                                         [options]="chargeTypeOptions" optionLabel="label" optionValue="value"
+                                        [filter]="true" (onFilter)="onChargeTypeFilter($event)" (onPanelShow)="onChargeTypePanelShow($event)"
                                         [placeholder]="t('placeholder.selectIncludingChargeType', 'Including Charge Type')"
                                         styleClass="w-full p-inputtext-sm">
                                     </p-multi-select>
                                 </ng-container>
-                                <ng-template #readIC>
+                                <ng-template #readNtIC>
                                     <span class="trc-read-val">{{
                                         getIncludingChargeTypeLabel(row.get('includingChargeType')?.value) || '—'
                                         }}</span>
@@ -871,11 +861,11 @@
 
                         <ng-template #ntReverseCol let-row let-origIdx="origIdx">
                             <div [formGroup]="row" class="trc-cell">
-                                <ng-container *ngIf="ntEditingSet.has(origIdx); else readReverse">
+                                <ng-container *ngIf="ntEditingSet.has(origIdx); else readNtReverse">
                                     <p-checkbox formControlName="reverse" [binary]="true"></p-checkbox>
                                 </ng-container>
-                                <ng-template #readReverse>
-                                    <p-checkbox [ngModel]="row.get('reverse')?.value" [binary]="true" [readonly]="true" [ngModelOptions]="{standalone: true}"></p-checkbox>
+                                <ng-template #readNtReverse>
+                                    <p-checkbox [ngModel]="row.get('reverse')?.value" [binary]="true" [disabled]="true" [ngModelOptions]="{standalone: true}"></p-checkbox>
                                 </ng-template>
                             </div>
                         </ng-template>
