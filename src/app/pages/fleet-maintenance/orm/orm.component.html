@@ -1,7 +1,7 @@
 <app-master-list [tableKey]="tableKey" [rowData]="rowData" [columnDefs]="columnDefs" [totalItems]="totalItems"
   [page]="lastPayload.page" [limit]="lastPayload.limit" (payloadChange)="onTablePayload($event)" (add)="onAddAction()"
   (edit)="onEditAction($event)" (view)="onViewAction($event)" (delete)="onDeleteAction($event)"
-  [approvalHistoryConfig]="approvalHistoryConfig">
+  [printConfig]="printConfig" [approvalHistoryConfig]="approvalHistoryConfig">
 </app-master-list>
 
 <p-confirmDialog></p-confirmDialog>

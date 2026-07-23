@@ -1,78 +1,33 @@
 <p-confirmDialog></p-confirmDialog>
 
-<app-master-list
-  [tableKey]="'TRIP'"
-  [rowData]="rowData"
-  [columnDefs]="columnDefs"
-  [defaultColDef]="defaultColDef"
-  [gridOptions]="gridOptions"
-  [totalItems]="totalItems"
-  [page]="lastPayload.page"
-  [limit]="lastPayload.limit"
-  [showActionToolbar]="true"
-  [showGlobalSearch]="true"
-  [showExportButtons]="true"
-  [showPagination]="true"
-  [exportFn]="exportFn"
-  (payloadChange)="onTablePayload($event)"
-  [showAdd]="false"
-  [showEdit]="false"
-  [showDelete]="false"
-  [showView]="false"
-  [moduleName]="moduleName"
-  [componentName]="componentName"
-
-  [button1Show]="showTripEvent"
-  [button1Label]="t('buttons.tripEvent', 'Trip Event')"
-  [button1Icon]="'pi pi-calendar'"
-  [button1Tooltip]="t('tooltips.tripEvent', 'Trip Event')"
-  (button1Function)="openTripEventDialog($event)"
-
-  [button2Show]="showTripExecution"
-  [button2Label]="t('buttons.tripExecution', 'Execution')"
-  [button2Icon]="'pi pi-send'"
-  [button2Tooltip]="t('tooltips.tripExecution', 'Execution')"
-  (button2Function)="openTripExecutionDialog($event)"
-
-  [button6Show]="showCancelTrip"
-  [button6Label]="t('buttons.cancel', 'Cancel')"
-  [button6Icon]="'pi pi-times'"
+<app-master-list [tableKey]="'TRIP'" [rowData]="rowData" [printConfig]="printConfig" [columnDefs]="columnDefs"
+  [defaultColDef]="defaultColDef" [gridOptions]="gridOptions" [totalItems]="totalItems" [page]="lastPayload.page"
+  [limit]="lastPayload.limit" [showActionToolbar]="true" [showGlobalSearch]="true" [showExportButtons]="true"
+  [showPagination]="true" [exportFn]="exportFn" (payloadChange)="onTablePayload($event)" [showAdd]="false"
+  [showEdit]="false" [showDelete]="false" [showView]="false" [moduleName]="moduleName" [componentName]="componentName"
+  [button1Show]="showTripEvent" [button1Label]="t('buttons.tripEvent', 'Trip Event')" [button1Icon]="'pi pi-calendar'"
+  [button1Tooltip]="t('tooltips.tripEvent', 'Trip Event')" (button1Function)="openTripEventDialog($event)"
+  [button2Show]="showTripExecution" [button2Label]="t('buttons.tripExecution', 'Execution')"
+  [button2Icon]="'pi pi-send'" [button2Tooltip]="t('tooltips.tripExecution', 'Execution')"
+  (button2Function)="openTripExecutionDialog($event)" [button6Show]="showCancelTrip"
+  [button6Label]="t('buttons.cancel', 'Cancel')" [button6Icon]="'pi pi-times'"
   [button6Tooltip]="t('tooltips.cancelSelectedTrip', 'Cancel selected trip')"
-  (button6Function)="openCancelTripDialog($event)"
-  [button7Show]="showStartTrip"
-  [button7Label]="t('buttons.start', 'Start')"
-  [button7Icon]="'pi pi-play'"
+  (button6Function)="openCancelTripDialog($event)" [button7Show]="showStartTrip"
+  [button7Label]="t('buttons.start', 'Start')" [button7Icon]="'pi pi-play'"
   [button7Tooltip]="t('tooltips.startSelectedTrip', 'Start selected trip')"
-  (button7Function)="openStartTripDialog($event)"
-  [button8Show]="showEndTrip"
-  [button8Label]="t('buttons.end', 'End')"
-  [button8Icon]="'pi pi-stop'"
-  [button8Tooltip]="t('tooltips.endSelectedTrip', 'End selected trip')"
-  (button8Function)="openEndTripDialog($event)"
-  [button9Show]="showCancelTripFilter"
-  [button9Enable]="true"
-  [button9Label]="t('buttons.viewCancelled', 'View Cancelled')"
-  [button9Icon]="'pi pi-eye'"
+  (button7Function)="openStartTripDialog($event)" [button8Show]="showEndTrip" [button8Label]="t('buttons.end', 'End')"
+  [button8Icon]="'pi pi-stop'" [button8Tooltip]="t('tooltips.endSelectedTrip', 'End selected trip')"
+  (button8Function)="openEndTripDialog($event)" [button9Show]="showCancelTripFilter" [button9Enable]="true"
+  [button9Label]="t('buttons.viewCancelled', 'View Cancelled')" [button9Icon]="'pi pi-eye'"
   [button9Tooltip]="t('tooltips.viewCancelledTrips', 'View cancelled trips')"
   (button9Function)="viewCancelledTrips($event)">
 </app-master-list>
 
-<p-dialog
-  [visible]="showTripExecutionDialog()"
-  [modal]="true"
-  [closable]="true"
-  [draggable]="true"
-  [resizable]="true"
-  [style]="{ width: '85vw' }"
-  [header]="tripExecutionDialogHeader"
-  (visibleChange)="onTripExecutionDialogVisibleChange($event)"
-  (onHide)="closeTripExecutionDialog()">
+<p-dialog [visible]="showTripExecutionDialog()" [modal]="true" [closable]="true" [draggable]="true" [resizable]="true"
+  [style]="{ width: '85vw' }" [header]="tripExecutionDialogHeader"
+  (visibleChange)="onTripExecutionDialogVisibleChange($event)" (onHide)="closeTripExecutionDialog()">
 
-  <p-table
-    [value]="routeSegments"
-    [scrollable]="true"
-    scrollHeight="520px"
-    >
+  <p-table [value]="routeSegments" [scrollable]="true" scrollHeight="520px">
     <ng-template pTemplate="header">
       <tr>
         <th>{{ t('label.sequence', 'SL. No.') }}</th>
@@ -93,34 +48,22 @@
         <td>{{ getConsignmentList(segment.unloadCns) }}</td>
         <td class="text-center">
           <div class="flex justify-center gap-2">
-            <p-button
-              size="small"
-              icon="pi pi-map-marker"
-              [label]="t('buttons.arrive', 'Arrive')"
+            <p-button size="small" icon="pi pi-map-marker" [label]="t('buttons.arrive', 'Arrive')"
               [disabled]="!isSegmentActionEnabled(segment, 'ARRIVE', rowIndex)"
               [pTooltip]="!isSegmentActionEnabled(segment, 'ARRIVE', rowIndex) ? t('errorMessages.previousDepartureRequiredFirst', 'Previous stop must depart first') : ''"
               (onClick)="openTripExecutionActionDialog(segment, 'ARRIVE')">
             </p-button>
-            <p-button
-              size="small"
-              icon="pi pi-upload"
-              [label]="t('buttons.load', 'Load')"
+            <p-button size="small" icon="pi pi-upload" [label]="t('buttons.load', 'Load')"
               [disabled]="!isSegmentActionEnabled(segment, 'LOAD')"
               [pTooltip]="!segment.vehicleArrivedAt ? (t('errorMessages.arriveRequiredFirst', 'Arrive required first')) : ''"
               (onClick)="openTripExecutionActionDialog(segment, 'LOAD')">
             </p-button>
-            <p-button
-              size="small"
-              icon="pi pi-download"
-              [label]="t('buttons.unload', 'Unload')"
+            <p-button size="small" icon="pi pi-download" [label]="t('buttons.unload', 'Unload')"
               [disabled]="!isSegmentActionEnabled(segment, 'UNLOAD')"
               [pTooltip]="!segment.vehicleArrivedAt ? (t('errorMessages.arriveRequiredFirst', 'Arrive required first')) : ''"
               (onClick)="openTripExecutionActionDialog(segment, 'UNLOAD')">
             </p-button>
-            <p-button
-              size="small"
-              icon="pi pi-send"
-              [label]="t('buttons.departure', 'Departure')"
+            <p-button size="small" icon="pi pi-send" [label]="t('buttons.departure', 'Departure')"
               [disabled]="!isSegmentActionEnabled(segment, 'DEPARTURE')"
               [pTooltip]="!segment.vehicleArrivedAt ? (t('errorMessages.arriveRequiredFirst', 'Arrive required first')) : ''"
               [style.visibility]="rowIndex < routeSegments.length - 1 ? 'visible' : 'hidden'"
@@ -142,15 +85,10 @@
   </p-table>
 </p-dialog>
 
-<p-dialog
-  [visible]="showTripExecutionActionDialog()"
-  [modal]="true"
-  [closable]="!loading()"
-  [draggable]="false"
+<p-dialog [visible]="showTripExecutionActionDialog()" [modal]="true" [closable]="!loading()" [draggable]="false"
   [resizable]="false"
   [style]="currentActionConfig?.sourceKey ? { width: '95vw', maxWidth: '1200px' } : { width: '560px' }"
-  [header]="tripExecutionActionDialogHeader"
-  (visibleChange)="onTripExecutionActionDialogVisibleChange($event)"
+  [header]="tripExecutionActionDialogHeader" (visibleChange)="onTripExecutionActionDialogVisibleChange($event)"
   (onHide)="closeTripExecutionActionDialog()">
 
   <form [formGroup]="tripExecutionActionForm" class="p-2" *ngIf="currentActionConfig as config">
@@ -159,16 +97,9 @@
         <label for="eventDateTime" class="form-label">
           {{ t('label.date', 'Date') }} <span class="text-red-500">*</span>
         </label>
-        <p-datepicker
-          id="eventDateTime"
-          appendTo="body"
-          formControlName="eventDateTime"
-          [showTime]="true"
-          [showIcon]="true"
-          dateFormat="dd-M-yy"
-          [maxDate]="maxDate"
-          [placeholder]="t('placeholder.selectDateTime', 'Select date time')"
-          class="w-full"
+        <p-datepicker id="eventDateTime" appendTo="body" formControlName="eventDateTime" [showTime]="true"
+          [showIcon]="true" dateFormat="dd-M-yy" [maxDate]="maxDate"
+          [placeholder]="t('placeholder.selectDateTime', 'Select date time')" class="w-full"
           [style]="{ width: '100%' }">
         </p-datepicker>
         <small class="text-orange-500" *ngIf="tripExecutionActionForm.controls.eventDateTime.disabled">
@@ -180,25 +111,17 @@
         <label for="executionRemarks" class="form-label">
           {{ t('label.remarks', 'Remarks') }}
         </label>
-        <textarea
-          id="executionRemarks"
-          pTextarea
-          formControlName="remarks"
-          rows="2"
-          [placeholder]="t('placeholder.enterRemarks', 'Enter Remarks')"
-          class="w-full">
+        <textarea id="executionRemarks" pTextarea formControlName="remarks" rows="2"
+          [placeholder]="t('placeholder.enterRemarks', 'Enter Remarks')" class="w-full">
         </textarea>
       </div>
     </div>
 
     <ng-template #cnActionForm>
       <div formArrayName="items">
-        <p-table
-          [value]="executionItems.controls"
-          [scrollable]="true"
-          scrollHeight="360px"
+        <p-table [value]="executionItems.controls" [scrollable]="true" scrollHeight="360px"
           [tableStyle]="{ 'min-width': '820px' }">
-          
+
 
           <ng-template pTemplate="header">
             <tr>
@@ -219,15 +142,9 @@
                 <input pInputText formControlName="cnNumber" class="w-full" readonly />
               </td>
               <td>
-                <p-datepicker
-                  appendTo="body"
-                  [formControlName]="config.dateControlName"
-                  [showTime]="true"
-                  [showIcon]="true"
-                  dateFormat="dd-M-yy"
-                  [maxDate]="maxDate"
-                  [placeholder]="t('placeholder.selectDateTime', 'Select date time')"
-                  class="w-full"
+                <p-datepicker appendTo="body" [formControlName]="config.dateControlName" [showTime]="true"
+                  [showIcon]="true" dateFormat="dd-M-yy" [maxDate]="maxDate"
+                  [placeholder]="t('placeholder.selectDateTime', 'Select date time')" class="w-full"
                   [style]="{ width: '100%' }">
                 </p-datepicker>
               </td>
@@ -237,18 +154,15 @@
                 </span>
               </td>
               <td>
-                <p-inputNumber
-                  [formControlName]="config.qtyControlName || 'loadQty'"
-                  [min]="0"
-                  mode="decimal"
-                  [useGrouping]="false"
-                  [placeholder]="t('placeholder.enterQuantity', 'Enter Quantity')"
+                <p-inputNumber [formControlName]="config.qtyControlName || 'loadQty'" [min]="0" mode="decimal"
+                  [useGrouping]="false" [placeholder]="t('placeholder.enterQuantity', 'Enter Quantity')"
                   styleClass="w-full">
                 </p-inputNumber>
                 <small class="text-red-500 block mt-1"
                   *ngIf="currentAction() === 'UNLOAD' && executionItems.at(rowIndex).controls.unloadQty.touched && executionItems.at(rowIndex).controls.unloadQty.errors?.['max']">
                   {{ t('errorMessages.unloadQtyExceedsLoadQty', 'Cannot exceed loaded qty') }}
-                  ({{ t('label.max', 'Max') }}: {{ getLoadedQtyForCn(executionItems.at(rowIndex).controls.cnNumber.value) }})
+                  ({{ t('label.max', 'Max') }}: {{
+                  getLoadedQtyForCn(executionItems.at(rowIndex).controls.cnNumber.value) }})
                 </small>
                 <small class="text-red-500 block mt-1"
                   *ngIf="currentAction() === 'UNLOAD' && executionItems.at(rowIndex).controls.unloadQty.touched && executionItems.at(rowIndex).controls.unloadQty.errors?.['min']">
@@ -256,17 +170,12 @@
                 </small>
               </td>
               <td>
-                <textarea
-                  pTextarea
-                  formControlName="remarks"
-                  rows="2"
-                  [placeholder]="t('placeholder.enterRemarks', 'Enter Remarks')"
-                  class="w-full">
+                <textarea pTextarea formControlName="remarks" rows="2"
+                  [placeholder]="t('placeholder.enterRemarks', 'Enter Remarks')" class="w-full">
                 </textarea>
               </td>
               <td>
-                <span
-                  class="px-2 py-1 rounded-full text-xs font-medium"
+                <span class="px-2 py-1 rounded-full text-xs font-medium"
                   [ngClass]="isExecutionRowSaved(rowIndex) ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-800'">
                   {{ getExecutionRowSubmitStatusLabel(rowIndex) }}
                 </span>
@@ -280,14 +189,11 @@
               <td *ngIf="currentAction() === 'UNLOAD'">
                 <div class="flex flex-col gap-1">
                   <div class="flex items-center gap-2">
-                    <p-button
-                      size="small"
-                      icon="pi pi-upload"
-                      [label]="t('buttons.upload', 'Upload')"
-                      [disabled]="executionItems.at(rowIndex).disabled"
-                      (onClick)="openPodUploadDialog(rowIndex)">
+                    <p-button size="small" icon="pi pi-upload" [label]="t('buttons.upload', 'Upload')"
+                      [disabled]="executionItems.at(rowIndex).disabled" (onClick)="openPodUploadDialog(rowIndex)">
                     </p-button>
-                    <span class="text-xs text-gray-500">{{ getPodFileCount(executionItems.at(rowIndex).controls.cnNumber.value) }}</span>
+                    <span class="text-xs text-gray-500">{{
+                      getPodFileCount(executionItems.at(rowIndex).controls.cnNumber.value) }}</span>
                   </div>
                   <small class="text-red-500"
                     *ngIf="isPodMissingForCn(executionItems.at(rowIndex).controls.cnNumber.value)">
@@ -304,17 +210,10 @@
 
   <ng-template pTemplate="footer">
     <div class="flex justify-end gap-2">
-      <p-button
-        [label]="t('buttons.cancel', 'Cancel')"
-        icon="pi pi-times"
-        styleClass="p-button-text"
-        [disabled]="loading()"
-        (onClick)="closeTripExecutionActionDialog()">
+      <p-button [label]="t('buttons.cancel', 'Cancel')" icon="pi pi-times" styleClass="p-button-text"
+        [disabled]="loading()" (onClick)="closeTripExecutionActionDialog()">
       </p-button>
-      <p-button
-        *ngIf="!isTripExecutionActionReadOnly"
-        [label]="t('buttons.submit', 'Submit')"
-        icon="pi pi-check"
+      <p-button *ngIf="!isTripExecutionActionReadOnly" [label]="t('buttons.submit', 'Submit')" icon="pi pi-check"
         [loading]="loading()"
         [disabled]="(tripExecutionActionForm.invalid && !tripExecutionActionForm.disabled) || loading()"
         (onClick)="submitTripExecutionAction()">
@@ -323,48 +222,27 @@
   </ng-template>
 </p-dialog>
 
-<p-dialog
-  [visible]="showPodUploadDialog()"
-  [modal]="true"
-  [closable]="true"
-  [draggable]="false"
-  [resizable]="false"
-  [style]="{ width: '90vw', maxWidth: '1200px', height: '90vh' }"
-  [header]="podUploadDialogHeader"
-  (visibleChange)="onPodUploadDialogVisibleChange($event)"
-  (onHide)="closePodUploadDialog()">
+<p-dialog [visible]="showPodUploadDialog()" [modal]="true" [closable]="true" [draggable]="false" [resizable]="false"
+  [style]="{ width: '90vw', maxWidth: '1200px', height: '90vh' }" [header]="podUploadDialogHeader"
+  (visibleChange)="onPodUploadDialogVisibleChange($event)" (onHide)="closePodUploadDialog()">
 
-  <app-file-upload
-    [config]="podFileUploadConfig"
-    [docType]="podDocType"
-    [existingFiles]="getCurrentPodFiles()"
-    [isReadOnly]="isTripExecutionActionReadOnly"
-    (filesChange)="onPodFilesChange($event)"
-    (filePreview)="onPodFilePreview($event)"
-    (fileDownload)="onPodFileDownload($event)"
+  <app-file-upload [config]="podFileUploadConfig" [docType]="podDocType" [existingFiles]="getCurrentPodFiles()"
+    [isReadOnly]="isTripExecutionActionReadOnly" (filesChange)="onPodFilesChange($event)"
+    (filePreview)="onPodFilePreview($event)" (fileDownload)="onPodFileDownload($event)"
     (fileDelete)="onPodFileDelete($event)">
   </app-file-upload>
 
   <ng-template pTemplate="footer">
     <div class="flex justify-end gap-2">
-      <p-button
-        [label]="t('buttons.close', 'Close')"
-        icon="pi pi-times"
-        styleClass="p-button-text"
+      <p-button [label]="t('buttons.close', 'Close')" icon="pi pi-times" styleClass="p-button-text"
         (onClick)="closePodUploadDialog()">
       </p-button>
     </div>
   </ng-template>
 </p-dialog>
 
-<p-dialog 
-  [(visible)]="showTripEventDialog" 
-  [modal]="true" 
-  [closable]="true"
-  [draggable]="false"
-  [resizable]="false"
-  [style]="{width: '500px'}"
-  [header]="t('dialogs.tripEvent', 'Trip Event')">
+<p-dialog [(visible)]="showTripEventDialog" [modal]="true" [closable]="true" [draggable]="false" [resizable]="false"
+  [style]="{width: '500px'}" [header]="t('dialogs.tripEvent', 'Trip Event')">
 
   <form [formGroup]="tripEventForm">
     <div class="flex flex-col gap-4 p-4">
@@ -374,17 +252,13 @@
         <label for="eventName" class="form-label">
           {{ t('label.eventName', 'Event Name') }} <span style="color: rgb(5, 4, 4)">*</span>
         </label>
-        <app-lazy-dropdown
-          [endpoint]="eventEndpoint"
-          [payload]="eventPayload"
-          [optionLabel]="'nameCode'"
-          [optionValue]="'id'"
-          [labelField]="'nameCode'"
-          [value]="tripEventForm.get('eventName')?.value"
+        <app-lazy-dropdown [endpoint]="eventEndpoint" [payload]="eventPayload" [optionLabel]="'nameCode'"
+          [optionValue]="'id'" [labelField]="'nameCode'" [value]="tripEventForm.get('eventName')?.value"
           [placeholder]="t('placeholder.selectEventName', 'Select event name')"
           (valueChange)="tripEventForm.get('eventName')?.setValue($event)">
         </app-lazy-dropdown>
-        <small class="text-red-500" *ngIf="tripEventForm.get('eventName')?.invalid && tripEventForm.get('eventName')?.touched">
+        <small class="text-red-500"
+          *ngIf="tripEventForm.get('eventName')?.invalid && tripEventForm.get('eventName')?.touched">
           {{ t('errorMessages.eventNameRequired', 'Event name is required') }}
         </small>
       </div>
@@ -403,12 +277,8 @@
         <label for="remark" class="form-label">
           {{ t('label.remarks', 'Remark') }}
         </label>
-        <input
-          pInputText
-          type="text" 
-          formControlName="remark" 
-          [placeholder]="t('placeholder.enterRemarks', 'Enter Remarks')"
-          class="w-full border rounded-md" />
+        <input pInputText type="text" formControlName="remark"
+          [placeholder]="t('placeholder.enterRemarks', 'Enter Remarks')" class="w-full border rounded-md" />
       </div>
 
     </div>
@@ -416,16 +286,10 @@
 
   <ng-template pTemplate="footer">
     <div class="flex justify-end gap-2">
-      <p-button 
-        [label]="t('buttons.cancel', 'Cancel')" 
-        icon="pi pi-times" 
-        (onClick)="closeTripEventDialog()" 
+      <p-button [label]="t('buttons.cancel', 'Cancel')" icon="pi pi-times" (onClick)="closeTripEventDialog()"
         styleClass="p-button-text">
       </p-button>
-      <p-button 
-        [label]="t('buttons.submit', 'Submit')" 
-        icon="pi pi-check" 
-        (onClick)="submitTripEvent()" 
+      <p-button [label]="t('buttons.submit', 'Submit')" icon="pi pi-check" (onClick)="submitTripEvent()"
         [disabled]="tripEventForm.invalid">
       </p-button>
     </div>
@@ -433,152 +297,83 @@
 
 </p-dialog>
 
-<p-dialog
-  [(visible)]="showStartTripDialog"
-  [modal]="true"
-  [header]="t('dialogs.startTrip', 'Start Trip')"
-  [style]="{ width: '440px' }"
-  (onHide)="closeStartTripDialog()">
+<p-dialog [(visible)]="showStartTripDialog" [modal]="true" [header]="t('dialogs.startTrip', 'Start Trip')"
+  [style]="{ width: '440px' }" (onHide)="closeStartTripDialog()">
 
   <form [formGroup]="startTripForm" class="flex flex-col gap-3 p-2">
     <div class="form-field">
       <label class="form-label">{{ t('label.startDate', 'Start Date') }} <span class="text-red-500">*</span></label>
-      <p-calendar
-        formControlName="startDate"
-        [showTime]="true"
-        [showIcon]="true"
-        [appendTo]="'body'"
-        [placeholder]="t('placeholder.selectStartDate', 'Select Start Date')"
-        styleClass="w-full">
+      <p-calendar formControlName="startDate" [showTime]="true" [showIcon]="true" [appendTo]="'body'"
+        [placeholder]="t('placeholder.selectStartDate', 'Select Start Date')" styleClass="w-full">
       </p-calendar>
     </div>
 
     <div class="form-field">
       <label class="form-label">{{ t('label.remarks', 'Remark') }}</label>
-      <textarea
-        pInputText
-        formControlName="remark"
-        rows="3"
-        [placeholder]="t('placeholder.enterRemarkOptional', 'Enter remark (optional)')"
-        class="w-full">
+      <textarea pInputText formControlName="remark" rows="3"
+        [placeholder]="t('placeholder.enterRemarkOptional', 'Enter remark (optional)')" class="w-full">
       </textarea>
     </div>
   </form>
 
   <ng-template pTemplate="footer">
-    <button
-      pButton
-      type="button"
-      [label]="t('buttons.no', 'No')"
-      icon="pi pi-times"
-      class="p-button-secondary"
+    <button pButton type="button" [label]="t('buttons.no', 'No')" icon="pi pi-times" class="p-button-secondary"
       (click)="closeStartTripDialog()">
     </button>
-    <button
-      pButton
-      type="button"
-      [label]="t('buttons.yes', 'Yes')"
-      icon="pi pi-check"
-      class="p-button-primary"
-      [loading]="isStartingTrip"
-      (click)="confirmStartTrip()">
+    <button pButton type="button" [label]="t('buttons.yes', 'Yes')" icon="pi pi-check" class="p-button-primary"
+      [loading]="isStartingTrip" (click)="confirmStartTrip()">
     </button>
   </ng-template>
 </p-dialog>
 
-<p-dialog
-  [(visible)]="showEndTripDialog"
-  [modal]="true"
-  [header]="t('dialogs.endTrip', 'End Trip')"
-  [style]="{ width: '440px' }"
-  (onHide)="closeEndTripDialog()">
+<p-dialog [(visible)]="showEndTripDialog" [modal]="true" [header]="t('dialogs.endTrip', 'End Trip')"
+  [style]="{ width: '440px' }" (onHide)="closeEndTripDialog()">
 
   <form [formGroup]="endTripForm" class="flex flex-col gap-3 p-2">
     <div class="form-field">
       <label class="form-label">{{ t('label.endDate', 'End Date') }} <span class="text-red-500">*</span></label>
-      <p-calendar
-        formControlName="endDate"
-        [showTime]="true"
-        [showIcon]="true"
-        [appendTo]="'body'"
-        [placeholder]="t('placeholder.selectEndDate', 'Select End Date')"
-        styleClass="w-full">
+      <p-calendar formControlName="endDate" [showTime]="true" [showIcon]="true" [appendTo]="'body'"
+        [placeholder]="t('placeholder.selectEndDate', 'Select End Date')" styleClass="w-full">
       </p-calendar>
     </div>
 
     <div class="form-field">
       <label class="form-label">{{ t('label.remarks', 'Remark') }}</label>
-      <textarea
-        pInputText
-        formControlName="remark"
-        rows="3"
-        [placeholder]="t('placeholder.enterRemarkOptional', 'Enter remark (optional)')"
-        class="w-full">
+      <textarea pInputText formControlName="remark" rows="3"
+        [placeholder]="t('placeholder.enterRemarkOptional', 'Enter remark (optional)')" class="w-full">
       </textarea>
     </div>
   </form>
 
   <ng-template pTemplate="footer">
-    <button
-      pButton
-      type="button"
-      [label]="t('buttons.no', 'No')"
-      icon="pi pi-times"
-      class="p-button-secondary"
+    <button pButton type="button" [label]="t('buttons.no', 'No')" icon="pi pi-times" class="p-button-secondary"
       (click)="closeEndTripDialog()">
     </button>
-    <button
-      pButton
-      type="button"
-      [label]="t('buttons.yes', 'Yes')"
-      icon="pi pi-check"
-      class="p-button-primary"
-      [loading]="isEndingTrip"
-      (click)="confirmEndTrip()">
+    <button pButton type="button" [label]="t('buttons.yes', 'Yes')" icon="pi pi-check" class="p-button-primary"
+      [loading]="isEndingTrip" (click)="confirmEndTrip()">
     </button>
   </ng-template>
 </p-dialog>
 
-<p-dialog
-  [visible]="showCancelTripDialog"
-  [modal]="true"
-  [closable]="!isCancellingTrip"
-  [header]="t('dialogs.cancelTrip', 'Cancel Trip')"
-  [style]="{ width: '420px' }"
-  (visibleChange)="onCancelTripDialogVisibleChange($event)"
-  (onHide)="closeCancelTripDialog()">
+<p-dialog [visible]="showCancelTripDialog" [modal]="true" [closable]="!isCancellingTrip"
+  [header]="t('dialogs.cancelTrip', 'Cancel Trip')" [style]="{ width: '420px' }"
+  (visibleChange)="onCancelTripDialogVisibleChange($event)" (onHide)="closeCancelTripDialog()">
 
   <form [formGroup]="cancelTripForm" class="flex flex-col gap-3 p-2">
     <div class="form-field">
       <label class="form-label">{{ t('label.reason', 'Reason') }} <span class="text-red-500">*</span></label>
-      <textarea
-        pInputText
-        formControlName="reason"
-        rows="3"
-        [placeholder]="t('placeholder.enterReason', 'Enter reason for cancellation')"
-        class="w-full">
+      <textarea pInputText formControlName="reason" rows="3"
+        [placeholder]="t('placeholder.enterReason', 'Enter reason for cancellation')" class="w-full">
       </textarea>
     </div>
   </form>
 
   <ng-template pTemplate="footer">
-    <button
-      pButton
-      type="button"
-      [label]="t('buttons.no', 'No')"
-      icon="pi pi-times"
-      class="p-button-secondary"
+    <button pButton type="button" [label]="t('buttons.no', 'No')" icon="pi pi-times" class="p-button-secondary"
       (click)="closeCancelTripDialog()">
     </button>
-    <button
-      pButton
-      type="button"
-      [label]="t('buttons.yes', 'Yes')"
-      icon="pi pi-check"
-      class="p-button-primary"
-      [loading]="isCancellingTrip"
-      (click)="confirmCancelTrip()">
+    <button pButton type="button" [label]="t('buttons.yes', 'Yes')" icon="pi pi-check" class="p-button-primary"
+      [loading]="isCancellingTrip" (click)="confirmCancelTrip()">
     </button>
   </ng-template>
 </p-dialog>
-
