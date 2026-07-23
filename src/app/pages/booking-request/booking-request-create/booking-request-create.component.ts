@@ -4891,7 +4891,7 @@ readonly servicePayload = {
 
   patchEDDFromPickupDateTime(): void {
     const pickupDateTime = this.bookingForm.get('pickupDateTime')?.value;
-    if (pickupDateTime && this.hoursToAdd) {7
+    if (pickupDateTime && this.hoursToAdd) {
       const eddDate = new Date(pickupDateTime);
       eddDate.setHours(eddDate.getHours() + this.hoursToAdd);
       this.bookingForm.get('edd')?.setValue(eddDate);
