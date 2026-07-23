@@ -4558,6 +4558,16 @@ readonly servicePayload = {
         errors.push({ field: label, errorType: 'Email', message: `${label} must be a valid email address` });
       }
     }
+
+    // Check service network separately (not a form control)
+    if (!this.transportServiceNetwork?.id) {
+      errors.push({
+        field: this.t('label.serviceNetwork', 'Service Network'),
+        errorType: 'Required',
+        message: this.t('errorMessages.serviceNetworkRequired', 'Service Network is required. Please select a valid service and sub-service combination.')
+      });
+    }
+
     return errors;
   }
 

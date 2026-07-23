@@ -1985,7 +1985,7 @@
     </div>
 
     <div class="flex gap-2 justify-end flex-grow" style="align-items: center;">
-      <i *ngIf="bookingForm.invalid && !isReadOnly"
+      <i *ngIf="(bookingForm.invalid || !transportServiceNetwork?.id) && !isReadOnly"
         class="pi pi-info-circle cursor-pointer"
         [pTooltip]="t('buttons.showErrors', 'Show Errors')" tooltipPosition="top"
         style="font-size: 1.1rem; color: #dc2626; line-height: 1; display: block; align-self: center;"
