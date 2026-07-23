@@ -258,6 +258,7 @@ export class RepairOrderFormComponent implements OnInit, OnDestroy {
 
   initForm(): void {
     this.orderForm = this.fb.group({
+      ro_number: [{ value: '', disabled: true }],
       ro_date: [new Date(), Validators.required],
       location_id: [null, Validators.required],
       store_id: [{ value: null, disabled: true }, Validators.required],
@@ -354,6 +355,7 @@ export class RepairOrderFormComponent implements OnInit, OnDestroy {
           this.selectedPurposeOption = data.purpose;
 
           this.orderForm.patchValue({
+            ro_number: data.roNumber || data.ro_number || '',
             ro_date: data.roDate ? new Date(data.roDate) : new Date(),
             location_id: data.locationId || data.location_id,
             store_id: data.storeId || data.store_id,

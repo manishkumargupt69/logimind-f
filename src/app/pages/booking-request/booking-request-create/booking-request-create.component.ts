@@ -49,6 +49,7 @@ import { CN_MANAGEMENT_FORM_VISIBILITY_CONFIG } from '../../operations/cn-manage
 import { cnManagementService } from '../../operations/cn-management/services/cn-managementService';
 import { SerialNoDialogComponent } from '@/shared/components/serial-no-dialog/serialNo-dialog.component';
 import { OperationService } from '@/pages/masterData/operation/operation.service';
+import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 interface StepItem {
   label: string;
   command: () => void;
@@ -134,6 +135,7 @@ export interface ArticleExcelRow {
     TableModule,
     DialogModule,
     SerialNoDialogComponent,
+    LazyDropdownComponent,
     primeNgModules],
   providers: [
     ConfirmationService,
@@ -613,6 +615,156 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   showConsignorConsigneeAddButton: boolean = false;
   getDefaultContract = true;
 
+  // ── Lazy-dropdown: selectedOptionData seeds (for edit-mode pre-fill) ──
+  selectedCustomerOption: any = null;
+  selectedGcTypeOption: any = null;
+  selectedConsignorOption: any = null;
+  selectedConsigneeOption: any = null;
+  selectedBillingPartyOption: any = null;
+  selectedTransportServiceOption: any = null;
+  selectedVehicleTypeOption: any = null;
+  selectedRiskCoverOption: any = null;
+  selectedGhuOption: any = null;
+  selectedMaterialOption: any = null;
+  selectedArticleCategoryOption: any = null;
+  selectedArticleOption: any = null;
+  selectedArticleLocationOption: any = null;
+  selectedChargeTypeOption: any = null;
+  selectedInstructionTypeOption: any = null;
+  selectedInstructionNameOption: any = null;
+
+  // ── Lazy-dropdown: computed endpoint getters ──
+  get customerLazyEndpoint(): string { return environment.baseUrls.api + this.endpoints.customer; }
+  get gcTypeLazyEndpoint(): string { return environment.baseUrls.api + this.endpoints.quickCode; }
+  get consignorConigneeLazyEndpoint(): string { return environment.baseUrls.api + this.endpoints.getShippoints; }
+  get billingPartyLazyEndpoint(): string { return environment.baseUrls.api + this.endpoints.billingParty; }
+  get transportServiceLazyEndpoint(): string { return environment.baseUrls.api + this.endpoints.service; }
+  get vehicleTypeLazyEndpoint(): string { return environment.baseUrls.api + this.endpoints.vehicleType; }
+  get riskCoverLazyEndpoint(): string { return environment.baseUrls.api + this.endpoints.quickCode; }
+  get ghuLazyEndpoint(): string { return environment.baseUrls.api + this.endpoints.ghu; }
+  get materialLazyEndpoint(): string { return environment.baseUrls.api + this.endpoints.material; }
+  get articleCategoryLazyEndpoint(): string { return environment.baseUrls.api + this.endpoints.quickCode; }
+  get articleLazyEndpoint(): string { return environment.baseUrls.api + this.endpoints.article; }
+  get articleLocationLazyEndpoint(): string { return environment.baseUrls.api + this.endpoints.quickCode; }
+  get chargeTypeLazyEndpoint(): string { return environment.baseUrls.api + this.endpoints.item; }
+  get instructionTypeLazyEndpoint(): string { return environment.baseUrls.api + this.endpoints.quickCode; }
+  get instructionNameLazyEndpoint(): string { return environment.baseUrls.api + this.endpoints.fetchInstructions; }
+
+  // ── Lazy-dropdown: static payload objects ──
+  readonly gcTypeLazyPayload = { sortBy: 'codeValue', sortOrder: 'asc', filters: { codeType: 'CNType' } };
+  readonly riskCoverLazyPayload = { sortBy: 'codeValue', sortOrder: 'asc', filters: { codeType: 'RiskCover' } };
+  readonly instructionTypeLazyPayload = { sortBy: 'codeValue', sortOrder: 'asc', filters: { codeType: 'InstructionType' }, select: { id: true, codeValue: true } };
+  readonly articleCategoryLazyPayload = { sortBy: 'codeValue', sortOrder: 'asc', filters: { codeType: 'ArticleCategory' } };
+  readonly articleLocationLazyPayload = { sortBy: 'codeValue', sortOrder: 'asc', filters: { codeType: 'ArticleLocation' } };
+  readonly customerLazyPayload = { page: 1, limit: 50, sortBy: 'nameCode', sortOrder: 'asc', include: { country: { select: { id: true, name: true, code: true } } } };
+  readonly vehicleTypeLazyPayload = { page: 1, limit: 50, sortBy: 'vehicleType', sortOrder: 'asc' };
+  readonly ghuLazyPayload = { page: 1, limit: 100, sortBy: 'nameCode', sortOrder: 'asc', include: { ghuCode: { select: { itemName: true, serialNumber: true } } } };
+  readonly chargeTypeLazyPayload = { sortBy: 'nameCode', sortOrder: 'asc', filters: { goodsService: { codeValue: 'Services' } }, include: { hsnSacCode: { select: { gstRate: true, hsnSacCode: true } } } };
+  readonly articleLazyPayload = { sortBy: 'nameCode', sortOrder: 'asc' };
+  readonly transportServiceLazyPayload = { page: 1, limit: 50, sortBy: 'nameCode', sortOrder: 'asc' };
+  readonly materialLazyPayload = { page: 1, limit: 50, sortBy: 'nameCode', sortOrder: 'asc', select: { materialCode: true, materialName: true, nameCode: true, id: true, hsnCode: true, remarks: true, Instruction: { select: { instruction: { select: { name: true, code: true, description: true, instructionType: { select: { codeValue: true } } } } } } } };
+
+  // ── Lazy-dropdown: dynamic payload getters (depend on form values) ──
+  get articleLazyDynamicPayload(): any {
+    return {
+      sortBy: 'articleName', sortOrder: 'asc',
+      ...(this.selectedCategoryId ? { filters: { articleCategoryId: this.selectedCategoryId } } : {})
+    };
+  }
+
+  get instructionNameLazyPayload(): any {
+    const name = this.selectedInstructionTypeOption?.codeValue;
+    return {
+      sortBy: 'name',
+      sortOrder: 'asc',
+      filters: { instructionType: { codeValue: name ?? 'none' } }
+    };
+  }
+  get consignorLazyPayload(): any {
+    const customerId = this.bookingForm?.get('customerId')?.value;
+    return {
+      sortBy: 'nameCode', sortOrder: 'asc',
+      filters: { type: { codeValue: 'Consignor-Consignee' }, ...(customerId ? { customerId } : {}) },
+      include: {
+        state: { select: { name: true } },
+        city: { select: { name: true, clientWiseCity: { select: { pickupBranch: { select: { nameCode: true, id: true } }, deliveryBranch: { select: { nameCode: true, id: true } } } } } },
+        postalCode: { select: { code: true } },
+        type: { select: { codeValue: true } }
+      }
+    };
+  }
+  get consigneeLazyPayload(): any { return this.consignorLazyPayload; }
+
+  get billingPartyLazyPayload(): any {
+    const customerId = this.bookingForm?.get('customerId')?.value;
+    return {
+      page: 1, limit: 100, sortBy: 'nameCode', sortOrder: 'asc',
+      ...(customerId ? { filters: { customerId } } : {}),
+      select: { nameCode: true, id: true, name: true }
+    };
+  }
+
+
+readonly servicePayload = {
+      page: 1,
+      limit: 50,
+      sortBy: 'nameCode',
+      sortOrder: 'asc',
+      select: {
+        id: true,
+        serviceCode: true,
+        description: true,
+        serviceName: {
+          select: {
+            nameCode: true,
+            id: true
+          }
+        },
+        SubService: {
+          select: {
+            id: true,
+            name: true,
+            description: true,
+
+            JobMaster: {
+              select: {
+                instructions: true,
+                descriptions: true,
+                jobLocation: true,
+                jobType: true,
+                mandatory: true,
+                sequence: true,
+                id: true,
+                TaskMaster: {
+                  select: {
+                    id: true,
+                    name: true,
+                    sequence: true,
+                    mandatory: true,
+                    repeat: true,
+                    multiUser: true,
+                    taskActions: true,
+                    taskInstructions: true
+                  },
+                  orderBy: { name: 'asc' }
+                },
+                jobName: {
+                  select: {
+                    id: true,
+                    jobCode: true,
+                    sequence: true,
+                    jobLocation: true,
+                    nameCode: true
+                  }
+                }
+              }
+            }
+          },
+          orderBy: { name: 'asc' }
+        }
+      }
+    }
+
 
   // Additional Services Reorder
   selectedBookingService: any[] = [];
@@ -707,9 +859,11 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
           }
           if (this.consignorConsigneeType === 'consignor') {
             this.consignorOptions.push(optionObj);
+            this.selectedConsignorOption = data;
             this.onConsignorChange({ value: optionObj?.value });
           } else if (this.consignorConsigneeType === 'consignee') {
             this.consigneeOptions.push(optionObj);
+            this.selectedConsigneeOption = data;
             this.onConsigneeChange({ value: optionObj?.value });
           }
         },
@@ -1676,7 +1830,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     // Check for edit mode from query parameters
     this.loadFormConfig();
     this.loadRoleBasedSecuTypeOptions();
-    this.loadInstructionTypeOptions();
+    // this.loadInstructionTypeOptions();
     this.loadWeightUomOptions();
     this.loadVolumeUomOptions();
     this.route.queryParams.subscribe(params => {
@@ -1839,6 +1993,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
             "hsnCode": true,
             "dimensions": true,
             "isHazardous": true,
+            "material": {select:{id: true, materialName: true, nameCode:true}},
             "materialId": true,
             "bookingRequestId": true,
             "gcId": true,
@@ -1866,8 +2021,22 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
             },
           }
         },
+        riskCover: { select: {clientWiseGeneralCode:true, codeValue: true, id: true } },
         customerContract: { include: { rateCharts: true, ntRateCharts: true } },
-        billingParty: { select: { id: true, name: true } },
+        transportServiceType:{
+          select:{
+            id: true,
+            serviceCode: true,
+            description: true,
+            serviceName: {
+              select: {
+                id: true,
+                nameCode: true,
+              },
+            }
+          }
+        },
+        billingParty: { select: { id: true, name: true , nameCode:true, customerCode:true} },
         consignor: {
           include: {
             city: {
@@ -1969,9 +2138,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         this.transportServiceNetwork.id = mockBookingData?.serviceNetworkId || null;
         this.consignorId = consignorId || null;
         this.consigneeId = consigneeId || null;
-        if (vehicleTypeId) {
-          this.ensureVehicleTypeOptionLoaded(vehicleTypeId);
-        }
 
         // mockBookingData?.bookingJobs?.sort((a: any, b: any) => (a?.sequence || 0) - (b?.sequence || 0));
 
@@ -2000,6 +2166,27 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
         if (mockBookingData.customer.id) {
           this.customerOptions = [{ label: mockBookingData.customer.nameCode, value: mockBookingData.customer.id, data: mockBookingData.customer }];
+        }
+        // Set lazy-dropdown selectedOptionData for edit-mode pre-fill
+        this.selectedCustomerOption = mockBookingData.customer || null;
+        this.selectedConsignorOption = mockBookingData.consignor || null;
+        this.selectedConsigneeOption = mockBookingData.consignee || null;
+        this.selectedBillingPartyOption = mockBookingData.billingParty || null;
+        this.selectedVehicleTypeOption = mockBookingData.vehicleType || null;
+        if (this.fromPage === 'CN' && mockBookingData.gcType) {
+          this.selectedGcTypeOption = mockBookingData.gcType;
+        }
+        // Try to find riskCover/transportService from pre-loaded options (best-effort)
+        if (mockBookingData.riskCoverId) {
+          this.riskCoverOptions = [{ label: mockBookingData.riskCover?.codeValue, value: mockBookingData.riskCover?.id, data: mockBookingData.riskCover }];
+          const rcOpt = this.riskCoverOptions.find((o: any) => o.value === mockBookingData.riskCoverId);
+          if (rcOpt) this.selectedRiskCoverOption = { id: rcOpt.value, codeValue: rcOpt.label };
+        }
+        if (mockBookingData.transportServiceTypeId) {
+          this.selectedTransportServiceOption={
+            nameCode: mockBookingData?.transportServiceType?.serviceName?.nameCode,
+            id: mockBookingData.transportServiceType.id,
+          }
         }
 
         if (this.isViewMode) {
@@ -2080,7 +2267,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
           if (mockBookingData?.billingPartyId && mockBookingData?.billingParty) {
             this.billingPartyOptions = [{ label: mockBookingData.billingParty.nameCode || mockBookingData.billingParty.name, value: mockBookingData.billingParty.id, data: mockBookingData.billingParty }];
           }
-          this.loadBillingPartyOptions(customerId);
+          // this.loadBillingPartyOptions(customerId);
         }
 
         if (consignorId) {
@@ -2271,6 +2458,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
             dimensions: [item.dimensions],
             totalVolume: [item.totalVolume],
             materialId: [item.materialId],
+            material: [item.material],
             goodsValue: [item.goodsValue],
             hsnCode: [item.hsnCode],
             isHazardous: [item.isHazardous],
@@ -2750,52 +2938,21 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   onInstructionTypeChange(event: any) {
     this.instructionNameOptions = [];
-    this.loadInstructionNameTypeOptions('');
+    this.selectedInstructionNameOption = null;
+    // Clear the instruction name form value so the dropdown shows blank
+    this.tempInstructionForm.patchValue({ instructionName: '', description: '' }, { emitEvent: false });
+    // instructionName lazy-dropdown reloads automatically via instructionNameLazyPayload change
   }
 
-  onInstructionNameChange(event: any) {
-    this.tempInstructionForm.patchValue({ description: event.value });
+  onInstructionNameOptionSelect(item: any): void {
+    if (!item) return;
+    this.selectedInstructionNameOption = item;
+    // Patch description with instruction name (existing behavior)
+    this.tempInstructionForm.patchValue({ description: item.name || '' }, { emitEvent: false });
   }
 
   onInstructionnameTypeahead(event: any): void {
-    this.loadInstructionNameTypeOptions(event?.filter ?? '');
-  }
-  loadInstructionNameTypeOptions(searchTerm: string = ''): void {
-    const instructionType = this.tempInstructionForm.get('instructionType')?.value;
-
-    if (!instructionType) {
-      this.instructionNameOptions = [];
-      return;
-    }
-
-    const selectedInstructionTypeid = this.instructionOptions.filter(item => item.label === instructionType)[0]?.value;
-
-    if (!selectedInstructionTypeid) {
-      this.instructionNameOptions = [];
-      return;
-    }
-
-    const endpoint = environment.baseUrls.api + this.endpoints.fetchInstructions; // Set this in your endpoints
-    const payload: any = {
-      sortBy: 'name',
-      sortOrder: 'asc',
-      filters: { instructionTypeId: selectedInstructionTypeid }
-    };
-    if (searchTerm) {
-      payload.filters = { ...payload.filters, nameCode: { contains: searchTerm } };
-    }
-    if (payload.filter) {
-      delete payload.filter;
-    }
-    this.commonFunctionService.postApi(endpoint, payload)
-      .subscribe((response: any) => {
-        this.instructionNameOptions = (response?.data?.data || []).map((item: any) => ({
-          label: item.name || 'Unknown',
-          value: item.id
-        }));
-      }, (error: any) => {
-        this.instructionNameOptions = [];
-      });
+    // No-op: lazy-dropdown handles typeahead internally
   }
 
 
@@ -2881,31 +3038,16 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   }
 
   private initializeOptions(): void {
-    // Transport service type options
-
-
-    // Sub service type options
-
-
-    // Customer options will be loaded from API
-    this.loadGcTypeOptions();
-    this.loadShipPointType();
-    this.loadCustomerOptions();
-    this.loadVehicleTypeOptions();
-    this.loadServiceTypeOptions();
-    this.loadTransportServiceTypeOptions();
     this.loadChargeTypeOptions();
-    this.loadArticleTypeOptions();
-    this.loadArticleCategoryOptions();
-    this.loadArticleLocationOptions();
-    this.loadUOMIdOptions();
-    this.loadRiskCoverOptions();
-    // this.loadBookingStatusOptions();
-    // this.loadConsignorConsigneeOptions();
-    this.loadGHUOptions();
-    this.loadServiveTypeOptions();
-    this.loadMaterialMasterOptions();
-    // this.loadConsignorConsigneeOptions();
+    // Lazy-dropdown fields (customer, gcType, billingParty, consignor, consignee,
+    // transportService, riskCover, vehicleType, articleCategory, article,
+    // articleLocation, ghu, material, chargeType) no longer need page-load API calls
+    // — they fetch on demand when the dropdown is opened.
+
+    this.loadShipPointType(); // needed for add-consignor/consignee popup
+    this.loadServiceTypeOptions(); // booking service table (not lazy dropdown)
+    // this.loadServiveTypeOptions(); // booking service table (not lazy dropdown)
+    this.loadUOMIdOptions(); // weight/volume UOM — still p-dropdown
     // Initialize contract options with "Select Customer First" message
     this.customerContractOptions = [
       { label: 'Select Customer First', value: '', disabled: true }
@@ -3028,17 +3170,17 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       this.tempChargeForm.get(key)?.markAsUntouched();
       this.tempChargeForm.get(key)?.setErrors(null);
     });
-    // Show the add charge form (UI logic)
-    // Do not validate here; validation will be checked on save
-    // If you use a dialog, open it here
+    this.selectedChargeTypeOption = null;
     this.addChargeCalculationListeners();
   }
 
   editCharge(index: number): void {
-    // let selectedArticle=this.ChargeArray.at(index);
-    // this.articleTypeOptions=[{label:selectedArticle.get('articleName')?.value,value:selectedArticle.get('articleId')?.value}]
     this.editArrayItemGeneric(this.ChargeArray, this.tempChargeForm, index, 'Charge');
     this.editingChargeIndex = index;
+    const charge = this.ChargeArray.at(index);
+    this.selectedChargeTypeOption = charge.get('chargeTypeId')?.value
+      ? { id: charge.get('chargeTypeId')?.value, nameCode: charge.get('chargeName')?.value }
+      : null;
     this.addChargeCalculationListeners();
   }
 
@@ -3124,9 +3266,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       this.tempArticleForm.get(key)?.markAsUntouched();
       this.tempArticleForm.get(key)?.setErrors(null);
     });
-    // Show the add charge form (UI logic)
-    // Do not validate here; validation will be checked on save
-    // If you use a dialog, open it here
+    this.selectedArticleCategoryOption = null;
+    this.selectedArticleOption = null;
+    this.selectedArticleLocationOption = null;
+    this.selectedCategoryId = '';
   }
 
   editArticle(index: number): void {
@@ -3136,6 +3279,16 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.articleLocationOptions = [{ label: selectedArticle.get('locationName')?.value, value: selectedArticle.get('articleLocationId')?.value }];
     this.editArrayItemGeneric(this.ArticleArray, this.tempArticleForm, index, 'Article');
     this.editingArticleIndex = index;
+    this.selectedCategoryId = selectedArticle.get('articleCategoryId')?.value || '';
+    this.selectedArticleCategoryOption = selectedArticle.get('articleCategoryId')?.value
+      ? { id: selectedArticle.get('articleCategoryId')?.value, codeValue: selectedArticle.get('categoryName')?.value }
+      : null;
+    this.selectedArticleOption = selectedArticle.get('articleId')?.value
+      ? { id: selectedArticle.get('articleId')?.value, articleName: selectedArticle.get('articleName')?.value }
+      : null;
+    this.selectedArticleLocationOption = selectedArticle.get('articleLocationId')?.value
+      ? { id: selectedArticle.get('articleLocationId')?.value, codeValue: selectedArticle.get('locationName')?.value }
+      : null;
   }
 
   saveArticle(): void {
@@ -3208,6 +3361,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       this.tempInstructionForm.get(key)?.markAsUntouched();
       this.tempInstructionForm.get(key)?.setErrors(null);
     });
+    this.selectedInstructionTypeOption = null;
+    this.selectedInstructionNameOption = null;
     // Dynamically set required validators for manual instructions
     this.setInstructionValidators();
   }
@@ -3224,9 +3379,14 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     }
     this.editArrayItemGeneric(this.instructionsArray, this.tempInstructionForm, index, 'Instruction');
     this.editingInstructionIndex = index;
+    // Seed lazy-dropdown display from stored label (no API needed)
+    const instrType = instruction.get('instructionType')?.value;
+    this.selectedInstructionTypeOption = instrType ? { codeValue: instrType } : null;
+    // Seed instruction name lazy-dropdown display from stored label (no API needed)
+    const instrName = instruction.get('instructionName')?.value;
+    this.selectedInstructionNameOption = instrName ? { name: instrName } : null;
     // Dynamically set required validators for manual instructions
     this.setInstructionValidators();
-    this.loadInstructionNameTypeOptions();
   }
 
   saveInstruction(): void {
@@ -3303,6 +3463,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       this.tempShipmentForm.get(key)?.markAsUntouched();
       this.tempShipmentForm.get(key)?.setErrors(null);
     });
+    this.selectedGhuOption = null;
+    this.selectedMaterialOption = null;
     // Reset local dimensions object
     this.dimensions = { length: 1, width: 1, height: 1 };
     // Ensure default 1x1x1 is captured even if user doesn't type into L/W/H inputs
@@ -3336,6 +3498,13 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         serials: [[]]
       });
       this.editingShipmentIndex = index;
+      // Set lazy-dropdown seeds for GHU and material edit-mode display
+      this.selectedGhuOption = values.ghuid ? { id: values.ghuid, nameCode: values.ghuName } : null;
+      this.selectedMaterialOption = null; // no materialName stored; will load on open
+      // const matOpt = this.containsOptions.find((o: any) => o.value === values.materialId);
+      // if (matOpt?.data) this.selectedMaterialOption = matOpt.data;
+      this.containsOptions = [{...values?.material}];
+      this.selectedMaterialOption=values?.material||{};
       this.currentGhuSerials = Array.isArray(values.serialNo)
         ? values.serialNo.map((s: any) => typeof s === 'object' ? s.serialNo : s).filter(Boolean)
         : [];
@@ -3629,7 +3798,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   }
 
   getTransportServiceTypeLabel(value: string): string {
-    return this.getLabelFromOptions(value, this.transportServiceTypeOptions);
+    return this.getLabelFromOptions(value, this.BookingServiceOptions);
   }
 
   getChargeTypeLabel(chargeTypeId: string): string {
@@ -3908,25 +4077,17 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     // Remove keys with empty string, null, undefined, or empty array, and only include visible fields
     const payload = this.cleanDeep(payloadRest, this.isFieldVisible.bind(this));
 
-    // Convert each shipment's totalWeight to TON and totalVolume to CFT in the payload only.
-    // The form array values remain unchanged.
-    if (Array.isArray(payload.shipmentDetails)) {
-      payload.shipmentDetails = payload.shipmentDetails.map((shipment: any) => {
-        const s = { ...shipment };
-        if (s.totalWeight != null) {
-          s.totalWeight = this.roundToDecimals(this.convertWeightToMt(Number(s.totalWeight), s.weightUom), 3);
-        }
-        if (s.totalVolume != null) {
-          s.totalVolume = this.roundToDecimals(this.convertVolumeToCft(Number(s.totalVolume), s.volumeUom), 3);
-        }
-        return s;
-      });
-    }
+    // Shipment rows are saved as-is (no per-row unit conversion).
+    // Conversion to MT/CFT is done only for root-level totals and bookingJobs.
     const convertedTotalWeight = Array.isArray(payload.shipmentDetails)
-      ? this.roundToDecimals(payload.shipmentDetails.reduce((sum: number, s: any) => sum + (Number(s.totalWeight) || 0), 0), 3)
+      ? this.roundToDecimals(
+          payload.shipmentDetails.reduce((sum: number, s: any) =>
+            sum + this.convertWeightToMt(Number(s.totalWeight) || 0, s.weightUom), 0), 3)
       : 0;
     const convertedTotalVolume = Array.isArray(payload.shipmentDetails)
-      ? this.roundToDecimals(payload.shipmentDetails.reduce((sum: number, s: any) => sum + (Number(s.totalVolume) || 0), 0), 3)
+      ? this.roundToDecimals(
+          payload.shipmentDetails.reduce((sum: number, s: any) =>
+            sum + this.convertVolumeToCft(Number(s.totalVolume) || 0, s.volumeUom), 0), 3)
       : 0;
 
     payload.bookingJobs = this.bookingJobs.length ? this.bookingJobs : [];
@@ -5621,70 +5782,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   // Centralized function for loading service type options (typeahead or initial)
   private loadServiceTypeOptions(searchTerm: string = ''): void {
     const endpoint = environment.baseUrls.api + this.endpoints.service;
-    const payload: any = {
-      page: 1,
-      limit: 50,
-      sortBy: 'nameCode',
-      sortOrder: 'asc',
-
-      select: {
-        id: true,
-        serviceCode: true,
-        description: true,
-
-        serviceName: {
-          select: {
-            nameCode: true,
-            id: true
-          }
-        },
-
-        SubService: {
-          select: {
-            id: true,
-            name: true,
-            description: true,
-
-            JobMaster: {
-              select: {
-                instructions: true,
-                descriptions: true,
-                jobLocation: true,
-                jobType: true,
-                sequence: true,
-                mandatory: true,
-                id: true,
-                TaskMaster: {
-                  select: {
-                    id: true,
-                    name: true,
-                    sequence: true,
-                    mandatory: true,
-                    repeat: true,
-                    multiUser: true,
-                    taskActions: true,
-                    taskInstructions: true
-                  },
-                  orderBy: { name: 'asc' }
-                },
-
-                // ✅ FIXED
-                jobName: {
-                  select: {
-                    id: true,
-                    jobCode: true,
-                    sequence: true,
-                    jobLocation: true,
-                    nameCode: true
-                  }
-                }
-              }
-            }
-          },
-          orderBy: { name: 'asc' }
-        }
-      }
-    };
+    const payload: any = { ...this.servicePayload };
     // Only add 'filters' if searchTerm is present
     // payload.filters={transport:false};
     if (searchTerm) {
@@ -5771,70 +5869,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   }
 
   loadServiveTypeOptions(): void {
-    const payload = {
-      page: 1,
-      limit: 50,
-      sortBy: 'nameCode',
-      sortOrder: 'asc',
-
-      select: {
-        id: true,
-        serviceCode: true,
-        description: true,
-
-        serviceName: {
-          select: {
-            nameCode: true,
-            id: true
-          }
-        },
-
-        SubService: {
-          select: {
-            id: true,
-            name: true,
-            description: true,
-
-            JobMaster: {
-              select: {
-                instructions: true,
-                descriptions: true,
-                jobLocation: true,
-                jobType: true,
-                mandatory: true,
-                sequence: true,
-                id: true,
-                TaskMaster: {
-                  select: {
-                    id: true,
-                    name: true,
-                    sequence: true,
-                    mandatory: true,
-                    repeat: true,
-                    multiUser: true,
-                    taskActions: true,
-                    taskInstructions: true
-                  },
-                  orderBy: { name: 'asc' }
-                },
-
-                // ✅ FIX HERE
-                jobName: {
-                  select: {
-                    id: true,
-                    jobCode: true,
-                    sequence: true,
-                    jobLocation: true,
-                    nameCode: true
-                  }
-                }
-              }
-            }
-          },
-          orderBy: { name: 'asc' }
-        }
-      }
-    };
+    const payload = { ...this.servicePayload };
     this.masterDataService.getServiceType(payload).subscribe((response: any) => {
       // Store full service data for service jobs component
       this.serviceJobsData = response?.data?.data || [];
@@ -6009,7 +6044,146 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     }
   }
 
-  // Additional Services Reorder Methods
+  // ── Lazy-dropdown optionSelect handlers ──
+  // These receive the raw API item object (not the PrimeNG {value} wrapper).
+
+  onCustomerOptionSelect(item: any): void {
+    if (!item) return;
+    this.selectedCustomerOption = item;
+    // Update local option cache so existing logic that does customerOptions.find() still works
+    const optObj = { label: item.nameCode, value: item.id, data: item };
+    const idx = this.customerOptions.findIndex(o => o.value === item.id);
+    if (idx === -1) this.customerOptions.push(optObj);
+    else this.customerOptions[idx] = optObj;
+    // Run full customer-change side-effects
+    this.onCustomerChange({ value: item.id });
+  }
+
+  onGcTypeOptionSelect(item: any): void {
+    if (!item) return;
+    this.selectedGcTypeOption = item;
+    const optObj = { label: item.codeValue, value: item.id };
+    const idx = this.gcTypeOptions.findIndex(o => o.value === item.id);
+    if (idx === -1) this.gcTypeOptions.push(optObj); else this.gcTypeOptions[idx] = optObj;
+  }
+
+  onConsignorOptionSelect(item: any): void {
+    if (!item) return;
+    this.selectedConsignorOption = item;
+    const optObj = { label: item.nameCode || item.contactPerson || '', value: item.id, data: item };
+    const idx = this.consignorOptions.findIndex(o => o.value === item.id);
+    if (idx === -1) this.consignorOptions.push(optObj); else this.consignorOptions[idx] = optObj;
+    this.onConsignorChange({ value: item.id });
+  }
+
+  onConsigneeOptionSelect(item: any): void {
+    if (!item) return;
+    this.selectedConsigneeOption = item;
+    const optObj = { label: item.nameCode || item.contactPerson || '', value: item.id, data: item };
+    const idx = this.consigneeOptions.findIndex(o => o.value === item.id);
+    if (idx === -1) this.consigneeOptions.push(optObj); else this.consigneeOptions[idx] = optObj;
+    this.onConsigneeChange({ value: item.id });
+  }
+
+  onBillingPartyOptionSelect(item: any): void {
+    if (!item) return;
+    this.selectedBillingPartyOption = item;
+    const optObj = { label: item.nameCode || item.name || '', value: item.id, data: item };
+    const idx = this.billingPartyOptions.findIndex(o => o.value === item.id);
+    if (idx === -1) this.billingPartyOptions.push(optObj); else this.billingPartyOptions[idx] = optObj;
+  }
+
+  onTransportServiceOptionSelect(item: any): void {
+    if (!item) return;
+    this.selectedTransportServiceOption = item;
+    const optObj = { label: item.nameCode, value: item.id, data: item };
+    const idx = this.transportServiceTypeOptions.findIndex(o => o.value === item.id);
+    if (idx === -1) this.transportServiceTypeOptions.push(optObj); else this.transportServiceTypeOptions[idx] = optObj;
+    this.onServiceChange({ value: item.id });
+  }
+
+  onVehicleTypeOptionSelect(item: any): void {
+    if (!item) return;
+    this.selectedVehicleTypeOption = item;
+    const optObj = { label: item.vehicleType, value: item.id, data: item };
+    const idx = this.vehicleTypeOptions.findIndex(o => o.value === item.id);
+    if (idx === -1) this.vehicleTypeOptions.push(optObj); else this.vehicleTypeOptions[idx] = optObj;
+  }
+
+  onRiskCoverOptionSelect(item: any): void {
+    if (!item) return;
+    this.selectedRiskCoverOption = item;
+    const optObj = { label: item.codeValue, value: item.id };
+    const idx = this.riskCoverOptions.findIndex(o => o.value === item.id);
+    if (idx === -1) this.riskCoverOptions.push(optObj); else this.riskCoverOptions[idx] = optObj;
+  }
+
+  onGhuOptionSelect(item: any): void {
+    if (!item) return;
+    this.selectedGhuOption = item;
+    const optObj = { label: item.nameCode, value: item.id, data: item };
+    const idx = this.ghuOptions.findIndex(o => o.value === item.id);
+    if (idx === -1) this.ghuOptions.push(optObj); else this.ghuOptions[idx] = optObj;
+    this.onGHUChange({ value: item.id });
+  }
+
+  onMaterialOptionSelect(item: any): void {
+    if (!item) return;
+    this.selectedMaterialOption = item;
+    const optObj = { label: item.nameCode, value: item.id, data: item };
+    const idx = this.containsOptions.findIndex(o => o.value === item.id);
+    if (idx === -1) this.containsOptions.push(optObj); else this.containsOptions[idx] = optObj;
+    this.onContainsChange({ value: item.id });
+  }
+
+  onArticleCategoryOptionSelect(item: any): void {
+    if (!item) return;
+    this.selectedArticleCategoryOption = item;
+    const optObj = { label: item.codeValue || item.name || '', value: item.id };
+    const idx = this.articleCategoryOptions.findIndex(o => o.value === item.id);
+    if (idx === -1) this.articleCategoryOptions.push(optObj); else this.articleCategoryOptions[idx] = optObj;
+    this.articleTypeOptions=[];
+    this.selectedArticleCategoryOption={};
+    this.tempArticleForm.controls['articleId'].reset();
+    this.onArticleCategorySelect({ value: item.id });
+  }
+
+  onArticleOptionSelect(item: any): void {
+    if (!item) return;
+    this.selectedArticleOption = item;
+    const optObj = { label: item.articleName || item.name || '', value: item.id, articleLocationId: item.articleLocationId };
+    const idx = this.articleTypeOptions.findIndex(o => o.value === item.id);
+    if (idx === -1) this.articleTypeOptions.push(optObj); else this.articleTypeOptions[idx] = optObj;
+    this.onArticleSelect({ value: item.id });
+  }
+
+  onArticleLocationOptionSelect(item: any): void {
+    if (!item) return;
+    this.selectedArticleLocationOption = item;
+    const optObj = { label: item.codeValue || item.name || '', value: item.id };
+    const idx = this.articleLocationOptions.findIndex(o => o.value === item.id);
+    if (idx === -1) this.articleLocationOptions.push(optObj); else this.articleLocationOptions[idx] = optObj;
+  }
+
+  onChargeTypeOptionSelect(item: any): void {
+    if (!item) return;
+    this.selectedChargeTypeOption = item;
+    const optObj = { label: item.nameCode || item.name || '', value: item.id, data: item };
+    const idx = this.chargeTypeOptions.findIndex(o => o.value === item.id);
+    if (idx === -1) this.chargeTypeOptions.push(optObj); else this.chargeTypeOptions[idx] = optObj;
+    this.onChargeTypeChange({ value: item.id });
+  }
+
+  onInstructionTypeOptionSelect(item: any): void {
+    if (!item) return;
+    this.selectedInstructionTypeOption = item;
+    const optObj = { label: item.codeValue || '', value: item.id };
+    const idx = this.instructionOptions.findIndex(o => o.value === item.id);
+    if (idx === -1) this.instructionOptions.push(optObj); else this.instructionOptions[idx] = optObj;
+    this.onInstructionTypeChange({ value: item.id });
+  }
+
+
   onBookingServiceChange(event: any): void {
     if (event.value && event.value.length > 0) {
       this.selectedBookingService = event?.value.map((id: string) => {

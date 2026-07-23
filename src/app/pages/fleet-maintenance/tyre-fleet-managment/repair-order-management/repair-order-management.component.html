@@ -21,11 +21,12 @@
   [showDelete]="showDelete"
   [showView]="showView"
   moduleName="fleet-maintenance"
+  [approvalHistoryConfig]="approvalHistoryConfig"
   componentName="repair-order-management">
 </app-master-list>
 
 <p-dialog header="Dispatch Repair Order" [(visible)]="dispatchModalVisible" [modal]="true" [style]="{width: '70vw', minHeight: '500px'}" [maximizable]="true" [baseZIndex]="10000" [draggable]="false" [resizable]="false">
-  
+
   <div class="p-fluid grid formgrid mt-3 mb-4">
     <div class="field col-12 md:col-4">
       <label for="dueDate">Due Date <span class="text-danger">*</span></label>
