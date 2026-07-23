@@ -371,7 +371,7 @@ export class TransportRouteFormComponent implements OnInit {
   };
 
   goBack(): void {
-    const returnUrl = this.returnUrl || 'masterData/operation/service-network-leg';
+    const returnUrl = 'masterData/operation/service-network-leg';
     this.router.navigate([returnUrl]);
   }
 
