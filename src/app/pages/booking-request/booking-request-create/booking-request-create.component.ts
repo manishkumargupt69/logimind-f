@@ -6079,6 +6079,14 @@ readonly servicePayload = {
 
   onCustomerOptionSelect(item: any): void {
     if (!item) return;
+    this.bookingForm.controls['consignorId'].reset();
+    this.bookingForm.controls['consignorAddress'].reset();
+    this.bookingForm.controls['consigneeId'].reset();
+    this.bookingForm.controls['consigneeAddress'].reset();
+    this.selectedConsigneeOption = null;
+    this.selectedConsignorOption = null;
+    this.onConsignorChange({ value: null });
+    this.onConsigneeChange({ value: null });
     this.selectedCustomerOption = item;
     // Update local option cache so existing logic that does customerOptions.find() still works
     const optObj = { label: item.nameCode, value: item.id, data: item };
@@ -6098,7 +6106,10 @@ readonly servicePayload = {
   }
 
   onConsignorOptionSelect(item: any): void {
-    if (!item) return;
+    if (!item) {
+      this.onConsignorChange({ value: null });
+      return;
+    }
     this.selectedConsignorOption = item;
     const optObj = { label: item.nameCode || item.contactPerson || '', value: item.id, data: item };
     const idx = this.consignorOptions.findIndex(o => o.value === item.id);
@@ -6107,7 +6118,10 @@ readonly servicePayload = {
   }
 
   onConsigneeOptionSelect(item: any): void {
-    if (!item) return;
+    if (!item) {
+      this.onConsigneeChange({ value: null });
+      return;
+    }
     this.selectedConsigneeOption = item;
     const optObj = { label: item.nameCode || item.contactPerson || '', value: item.id, data: item };
     const idx = this.consigneeOptions.findIndex(o => o.value === item.id);
