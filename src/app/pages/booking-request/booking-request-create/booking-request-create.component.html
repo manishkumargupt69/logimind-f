@@ -438,7 +438,7 @@
                 </label>
                 <p-datepicker id="pickupDateTime" formControlName="pickupDateTime" dateFormat="dd-M-yy"
                   [placeholder]="t('placeholder.pickupDate', 'PickUp Date')" [disabled]="isReadOnly" [showOnFocus]="!isReadOnly"
-                  [readonlyInput]="isReadOnly" appendTo="body" [showIcon]="!isReadOnly" class="w-full"
+                  [readonlyInput]="isReadOnly" appendTo="body" [showIcon]="!isReadOnly" class="w-full" (onSelect)="onPickupDateSelect($event)"
                   [minDate]="(isEditMode || isCnAddPrefilledFromBooking) ? null : today" [style]="{'width':'100%'}"></p-datepicker>
                 <div class="error-message"
                   *ngIf="bookingForm.get('pickupDateTime')?.invalid && bookingForm.get('pickupDateTime')?.touched">
@@ -449,9 +449,9 @@
                 <label for="edd">
                   {{ t('label.edd', 'EDD (Expected Delivery Date)') }}<span class="required" *ngIf="isFieldRequired('edd')">*</span>
                 </label>
-                <p-datepicker id="edd" formControlName="edd" dateFormat="dd-M-yy" (onSelect)="getRDDMinDate($event)"
-                  [disabled]="isReadOnly" appendTo="body" [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly"
-                  [showIcon]="!isReadOnly" [minDate]="(isEditMode || isCnAddPrefilledFromBooking) ? null : today" [placeholder]="t('placeholder.systemCalculated', 'System Calculated')"
+                <p-datepicker id="edd" formControlName="edd" dateFormat="dd-M-yy"
+                  [disabled]="true" appendTo="body" [showOnFocus]="false" [readonlyInput]="true"
+                  [showIcon]="false" [minDate]="(isEditMode || isCnAddPrefilledFromBooking) ? null : today" [placeholder]="t('placeholder.systemCalculated', 'System Calculated')"
                   class="w-full" [style]="{'width':'100%'}"></p-datepicker>
               </div>
 
@@ -1985,7 +1985,7 @@
     </div>
 
     <div class="flex gap-2 justify-end flex-grow" style="align-items: center;">
-      <i *ngIf="bookingForm.invalid && !isReadOnly"
+      <i *ngIf="(bookingForm.invalid || !transportServiceNetwork?.id) && !isReadOnly"
         class="pi pi-info-circle cursor-pointer"
         [pTooltip]="t('buttons.showErrors', 'Show Errors')" tooltipPosition="top"
         style="font-size: 1.1rem; color: #dc2626; line-height: 1; display: block; align-self: center;"
