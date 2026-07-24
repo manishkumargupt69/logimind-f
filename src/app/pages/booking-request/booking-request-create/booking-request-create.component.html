@@ -321,7 +321,7 @@
                 </label>
                 <p-dropdown id="loadWeightUom" [appendTo]="'body'" [options]="loadUomOptions()"
                   formControlName="loadWeightUom" [placeholder]="t('placeholder.selectLoadUom', 'Select Load UOM')" [disabled]="isReadOnly"
-                  [readonly]="isReadOnly" class="w-full" optionLabel="label" optionValue="value"
+                  [readonly]="isReadOnly" (onChange)="onLoadWeightUomChange($event)" class="w-full" optionLabel="label" optionValue="value"
                   [filter]="true"></p-dropdown>
                 <div class="error-message"
                   *ngIf="bookingForm.get('loadWeightUom')?.invalid && bookingForm.get('loadWeightUom')?.touched">
@@ -335,7 +335,7 @@
                   {{ t('label.loadWeight', 'Load Weight') }}<span class="required" *ngIf="isFieldRequired('loadWeight')">*</span>
                 </label>
                 <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly" type="number"
-                  formControlName="loadWeight" [placeholder]="t('placeholder.enterLoadWeight', 'Enter Load Weight')" class="w-full" />
+                  formControlName="loadWeight" (blur)="onLoadWeightUomChange($event)" [placeholder]="t('placeholder.enterLoadWeight', 'Enter Load Weight')" class="w-full" />
                 <div class="error-message"
                   *ngIf="isFieldRequired('loadWeight') && bookingForm.get('loadWeight')?.invalid && bookingForm.get('loadWeight')?.touched">
                   {{ t('errorMessages.loadWeightRequired', 'Load Weight is required') }}

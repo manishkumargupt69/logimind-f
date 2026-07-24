@@ -5357,6 +5357,10 @@ readonly servicePayload = {
     }
   }
 
+  onLoadWeightUomChange(event: any): void {
+    this.addChargetable();
+  }
+
   async addChargetable() {
     const serviceId = this.selectedServiceId;
     const serviceSubServiceIds = this.bookingServiceArray.value.map((item: any) => ({
@@ -5371,7 +5375,6 @@ readonly servicePayload = {
     // If goods are cleared, remove auto-populated charges and stop.
     if ((this.shipmentDetailsArray?.length ?? 0) === 0) {
       this.deleteAutoPopulatedCharges();
-      return;
     }
 
     if (!serviceId || !serviceSubServiceIds.length || !customer || !fromCity || !toCity || !bookingDate) {
@@ -5385,11 +5388,24 @@ readonly servicePayload = {
     const weightUom = 'TON';
     const volumeUom = 'CFT';
     const distanceUom = 'KM';
+    const materialIds = shipmentRows.map(item => item.materialId);
+    const vehicleTypeId = this.bookingForm.get('vehicleTypeId')?.value;
 
-    const totalWeightMt = shipmentRows.reduce((sum, row) => {
+    let totalWeightMt = shipmentRows.reduce((sum, row) => {
       const rowTotalWeight = Number(row?.totalWeight ?? 0);
       return sum + this.convertWeightToMt(rowTotalWeight, row?.weightUom);
     }, 0);
+    const loadWeight = this.bookingForm.get('loadWeight')?.value;
+    const LoadweightUom = this.bookingForm.get('loadWeightUom')?.value;
+
+    if (!totalWeightMt && loadWeight && LoadweightUom && this.shipmentDetailsArray?.length === 0) { 
+      totalWeightMt = this.convertWeightToMt(loadWeight, LoadweightUom);
+    }
+
+    if(!totalWeightMt && !loadWeight) {
+      // this.showErrorMessage('Total weight or Volume is required to fetch rates.');
+      return;
+    }
 
     const totalVolumeCft = shipmentRows.reduce((sum, row) => {
       const rowTotalVolume = Number(row?.totalVolume ?? 0);
@@ -5409,6 +5425,13 @@ readonly servicePayload = {
       distance: this.getTotalDistance() || 0,
       distanceUom
     };
+
+    if(materialIds.length) {
+      payload.materialIds = materialIds;
+    }
+    if(vehicleTypeId) {
+      payload.vehicleTypeId = vehicleTypeId;
+    }
     await this.commonFunctionService.postApi(endpoint, payload)
       .subscribe((response: any) => {
         this.processCharges(response?.data || []);
@@ -6179,6 +6202,12 @@ readonly servicePayload = {
     const optObj = { label: item.vehicleType, value: item.id, data: item };
     const idx = this.vehicleTypeOptions.findIndex(o => o.value === item.id);
     if (idx === -1) this.vehicleTypeOptions.push(optObj); else this.vehicleTypeOptions[idx] = optObj;
+    this.addChargetable();
+  }
+
+
+  onVehicleTypeChange(event: any): void {
+    this.addChargetable();
   }
 
   onRiskCoverOptionSelect(item: any): void {
