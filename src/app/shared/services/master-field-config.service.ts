@@ -14876,12 +14876,12 @@ export class MasterFieldConfigService {
                     sortOrder: 'asc',
                     include: { status: { select: { codeValue: true } } },
                     filters: {
-                          vendorTypes: {
-                            some: { type: { codeValue: 'Fuel' } }
-                          },
-                          status: {
-                            codeValue: 'Approved'
-                          }
+                      vendorTypes: {
+                        some: { type: { codeValue: 'Fuel' } }
+                      },
+                      status: {
+                        codeValue: 'Approved'
+                      }
                     }
                   },
                   optionLabel: 'nameCode',
@@ -20809,6 +20809,7 @@ export class MasterFieldConfigService {
                     sortBy: 'nameCode',
                     sortOrder: 'asc',
                     select: { nameCode: true, id: true },
+                    filters: { oemProducts: { some: { product: { codeValue: { equals: 'Tyre' } } } } }
                   }
                 },
                 placeholder: 'Select an OEM'
@@ -20828,31 +20829,19 @@ export class MasterFieldConfigService {
                   }
                 },
                 options: {
-                  type: 'dependent',
-                  parentField: { field: 'makeId', mapTo: 'oemId' },
-                  endpoint: OEM_PRODUCT_ENDPOINTS.GET_ALL,
-                  optionLabel: 'label',
-                  optionValue: 'value',
-                  searchPayloadKey: 'product.codeValue',
-                  searchPayloadType: 'array',
+                  type: 'dynamic',
+                  endpoint: QUICK_CODE_ENDPOINTS.GET_ALL,
+                  autoSelectFirst: true,
+                  optionLabel: 'codeValue',
+                  optionValue: 'id',
                   payload: {
-                    select: {
-                      productId: true,
-                      product: { select: { codeValue: true, id: true } },
-                      nameCode: true,
-                      id: true
+                    filters: {
+                      codeType: 'OEMProduct',
+                      codeValue: 'Tyre'
                     },
-                    filters: { product: { codeValue: 'Tyre' } },
-                    sortBy: 'product.codeValue',
+                    sortBy: 'codeValue',
                     sortOrder: 'asc'
                   },
-                  responseTransform: (res: any) => {
-                    const data = res?.data?.data || res?.data || res || [];
-                    return data.map((item: any) => ({
-                      label: item?.product?.codeValue || '',
-                      value: item?.product?.id || ''
-                    }));
-                  }
                 },
                 placeholder: 'Select a model number'
               },
@@ -20873,13 +20862,16 @@ export class MasterFieldConfigService {
                 },
                 options: {
                   type: 'dependent',
-                  parentField: 'productId',
+                  parentField: 'makeId',
                   endpoint: PRODUCT_MODEL_ENDPOINTS.GET_ALL,
                   optionLabel: 'modelName',
                   optionValue: 'id',
                   payload: {
                     sortBy: 'modelName',
                     sortOrder: 'asc',
+                    filters: {
+                      product: { codeValue: 'Tyre' }
+                    },
                     select: { emissionStandardId: true, capacityTon: true, tareWeightTon: true, grossWeightTon: true, modelName: true, id: true, makeId: true, noOfTyresWithoutStephne: true, noOfStephne: true, size: true }
                   }
                 },
