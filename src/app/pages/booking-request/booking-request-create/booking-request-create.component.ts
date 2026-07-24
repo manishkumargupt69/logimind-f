@@ -255,8 +255,12 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   loadFormConfig(): void {
     const endpoint = environment.baseUrls.api + this.endpoints.fetchFormConfig;
+    let formName = 'BookingForm';
+    if(this.fromPage === 'CN') {
+      formName = 'CN_Form';
+    }
     const payload = {
-      filters: { formName: 'BookingForm' },
+      filters: { formName: formName },
       page: 1,
       limit: 100
     };
@@ -1847,7 +1851,6 @@ readonly servicePayload = {
 
   ngOnInit(): void {
     // Check for edit mode from query parameters
-    this.loadFormConfig();
     this.loadRoleBasedSecuTypeOptions();
     // this.loadInstructionTypeOptions();
     this.loadWeightUomOptions();
@@ -1903,6 +1906,7 @@ readonly servicePayload = {
 
     // Initialize form first
     this.initializeForm();
+    this.loadFormConfig();
     this.updateBookingRequestValidators();
     // Listen for changes to transportServiceTypeId to trigger sub service loading
     this.bookingForm.get('transportServiceTypeId')?.valueChanges.subscribe((val) => {

@@ -67,7 +67,8 @@ export class ConfigFormComponent implements OnInit {
   // ── Static option lists ──────────────────────────────────────────────────
   formNameOptions = [
     { label: 'BookingForm', value: 'BookingForm' },
-    { label: 'GHUForm',     value: 'GHUForm'     },
+    { label: 'CN_Form', value: 'CN_Form' },
+    { label: 'GHUForm',     value: 'GHUForm'},
   ];
 
   /** Shown as a top-level dropdown — only one type at a time */
