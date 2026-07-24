@@ -79,6 +79,7 @@ export const BOOKING_FORM_VISIBILITY_CONFIG: FieldVisibilityConfig[] = [
   { key: 'materialId', visible: true },
   { key: 'goodsValue', visible: true, computable: true },
   { key: 'hsnCode', visible: true },
+  { key: 'materialGroup', visible: true },
   { key: 'isHazardous', visible: true },
 
   // Step 4: Charges (tempChargeForm)

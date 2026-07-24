@@ -678,7 +678,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   readonly chargeTypeLazyPayload = { sortBy: 'nameCode', sortOrder: 'asc', filters: { goodsService: { codeValue: 'Services' } }, include: { hsnSacCode: { select: { gstRate: true, hsnSacCode: true } } } };
   readonly articleLazyPayload = { sortBy: 'nameCode', sortOrder: 'asc' };
   readonly transportServiceLazyPayload = { page: 1, limit: 50, sortBy: 'nameCode', sortOrder: 'asc' };
-  readonly materialLazyPayload = { page: 1, limit: 50, sortBy: 'nameCode', sortOrder: 'asc', select: { materialCode: true, materialName: true, nameCode: true, id: true, hsnCode: true, remarks: true, Instruction: { select: { instruction: { select: { name: true, code: true, description: true, instructionType: { select: { codeValue: true } } } } } } } };
+  readonly materialLazyPayload = { page: 1, limit: 50, sortBy: 'nameCode', sortOrder: 'asc', select: { materialCode: true, materialGroup:{select:{codeValue:true}}, materialName: true, nameCode: true, id: true, hsnCode: true, remarks: true, Instruction: { select: { instruction: { select: { name: true, code: true, description: true, instructionType: { select: { codeValue: true } } } } } } } };
 
   // ── Lazy-dropdown: dynamic payload getters (depend on form values) ──
   get articleLazyDynamicPayload(): any {
@@ -1656,6 +1656,7 @@ readonly servicePayload = {
       materialId: ['', [Validators.required]],
       goodsValue: [''],
       hsnCode: [''],
+      materialGroup: [''],
       isHazardous: [null, [Validators.required]]
     });
 
@@ -2008,6 +2009,7 @@ readonly servicePayload = {
             "volumeUom": true,
             "goodsValue": true,
             "hsnCode": true,
+            "materialGroup": true,
             "dimensions": true,
             "isHazardous": true,
             "material": {select:{id: true, materialName: true, nameCode:true}},
@@ -2487,6 +2489,7 @@ readonly servicePayload = {
             material: [item.material],
             goodsValue: [item.goodsValue],
             hsnCode: [item.hsnCode],
+            materialGroup: [item.materialGroup],
             isHazardous: [item.isHazardous],
             serials: [item.serials || []]
           }));
@@ -3480,7 +3483,7 @@ readonly servicePayload = {
     const defaultValues = {
       ghuid: '', ghuDescription: '', ghuCode: '', ghuName: '', serialNo: '', quantity: 1, weight: null, totalWeight: 1,
       weightUom: '', volumeUom: '', dimensions: '', totalVolume: 1, materialId: '', goodsValue: null,
-      hsnCode: '', isHazardous: false
+      hsnCode: '', materialGroup: '', isHazardous: false
     };
     this.addArrayItemGeneric(this.tempShipmentForm, this.editingShipmentIndex, defaultValues, 'Shipment');
     this.editingShipmentIndex = -1;
@@ -3520,6 +3523,7 @@ readonly servicePayload = {
         materialId: values.materialId ?? '',
         goodsValue: values.goodsValue ?? null,
         hsnCode: values.hsnCode ?? '',
+        materialGroup: values.materialGroup ?? '',
         isHazardous: values.isHazardous ?? false,
         serials: [[]]
       });
@@ -5388,7 +5392,7 @@ readonly servicePayload = {
     const weightUom = 'TON';
     const volumeUom = 'CFT';
     const distanceUom = 'KM';
-    const materialIds = shipmentRows.map(item => item.materialId);
+    const materialGroup = shipmentRows.map(item => item.materialGroup).filter(Boolean);
     const vehicleTypeId = this.bookingForm.get('vehicleTypeId')?.value;
 
     let totalWeightMt = shipmentRows.reduce((sum, row) => {
@@ -5426,8 +5430,8 @@ readonly servicePayload = {
       distanceUom
     };
 
-    if(materialIds.length) {
-      payload.materialIds = materialIds;
+    if(materialGroup?.length) {
+      payload.materialGroups = materialGroup;
     }
     if(vehicleTypeId) {
       payload.vehicleTypeId = vehicleTypeId;
@@ -5513,6 +5517,8 @@ readonly servicePayload = {
     // Check for duplicate by all required fields
     const requiredFields = ['chargeTypeId'];
     if (this.isDuplicateEntry(this.ChargeArray, requiredFields, this.tempChargeForm.value, this.editingChargeIndex)) {
+      this.tempChargeForm.reset();
+      this.editingChargeIndex = null;
       return;
     }
 
@@ -6041,6 +6047,7 @@ readonly servicePayload = {
 
       this.tempShipmentForm.patchValue({
         hsnCode: selectedOption.data?.hsnCode?.hsnSacCode || '',
+        materialGroup: selectedOption.data?.materialGroup?.codeValue || '',
       });
       // Clear existing auto-populated instructions first
       this.clearAutoPopulatedInstructions();
