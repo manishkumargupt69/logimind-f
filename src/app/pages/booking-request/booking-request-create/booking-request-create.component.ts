@@ -1621,6 +1621,7 @@ readonly servicePayload = {
       includingCharge: [[]],
       includingChargeDetails: [[]],
       includingChargeLabel: [''],
+      materialGroup: [''],
       chargeValue: [null, [Validators.required, Validators.min(1)]],
       taxRate: [null, [Validators.required]],
       taxValue: [null, [Validators.required, Validators.min(0)]],
@@ -2047,6 +2048,7 @@ readonly servicePayload = {
             id: true,
             serviceCode: true,
             description: true,
+            nameCode: true,
             serviceName: {
               select: {
                 id: true,
@@ -2202,10 +2204,11 @@ readonly servicePayload = {
           if (rcOpt) this.selectedRiskCoverOption = { id: rcOpt.value, codeValue: rcOpt.label };
         }
         if (mockBookingData.transportServiceTypeId) {
-          this.selectedTransportServiceOption={
-            nameCode: mockBookingData?.transportServiceType?.serviceName?.nameCode,
+          this.transportServiceTypeOptions = [{ label: mockBookingData?.transportServiceType?.nameCode, value: mockBookingData.transportServiceType.id, data: mockBookingData.transportServiceType }];
+          this.selectedTransportServiceOption = {
+            nameCode: mockBookingData?.transportServiceType?.nameCode,
             id: mockBookingData.transportServiceType.id,
-          }
+          };
         }
 
         if (this.isViewMode) {
@@ -2423,6 +2426,7 @@ readonly servicePayload = {
             rateBasisName: [item.rateBasisCode],
             includingCharge: [includingChargeIds],
             includingChargeList: [item?.includingCharge || []],
+            materialGroup: [item.materialGroup],
             includingChargeLabel: [
                 item?.includingCharge?.length
                   ? item.includingCharge
@@ -5458,6 +5462,7 @@ readonly servicePayload = {
         const taxRate = Number(charge.taxRate ?? 0);
         const taxValue = Number(charge.taxValue ?? ((chargeValue * taxRate) / 100));
         const totalAmount = Number(charge.totalAmount ?? (chargeValue + taxValue));
+        const materialGroup = charge.materialGroup || '';
 
         const includingCharge = Array.isArray(charge.includingCharge)
           ? charge.includingCharge.filter((id: any) => typeof id === 'string' && id.trim().length > 0)
@@ -5487,6 +5492,7 @@ readonly servicePayload = {
           taxRate,
           taxValue: Number.isFinite(taxValue) ? taxValue : 0,
           totalAmount: Number.isFinite(totalAmount) ? totalAmount : 0,
+          materialGroup,
           subServiceId: charge.subServiceId
         });
         this.autoSaveCharge();
@@ -5515,7 +5521,7 @@ readonly servicePayload = {
       return;
     }
     // Check for duplicate by all required fields
-    const requiredFields = ['chargeTypeId'];
+    const requiredFields = ['chargeTypeId','materialGroup'];
     if (this.isDuplicateEntry(this.ChargeArray, requiredFields, this.tempChargeForm.value, this.editingChargeIndex)) {
       this.tempChargeForm.reset();
       this.editingChargeIndex = null;

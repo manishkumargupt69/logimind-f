@@ -1340,6 +1340,7 @@
                   <ng-template pTemplate="header">
                     <tr>
                       <th>{{ t('label.chargeType', 'Charge Type') }}</th>
+                      <th>{{ t('label.materialGroup', 'Material Group') }}</th>
                       <th>{{ t('label.chargeRate', 'Charge Rate') }}</th>
                       <th>{{ t('label.chargeable', 'Chargeable') }}</th>
                       <th>{{ t('label.rateBasis', 'Rate Basis') }}</th>
@@ -1354,6 +1355,7 @@
                   <ng-template pTemplate="body" let-charge let-i="rowIndex">
                     <tr [class.auto-populated]="charge.get('isAutoPopulated')?.value">
                       <td>{{ charge.get('chargeName')?.value }}</td>
+                      <td>{{ charge.get('materialGroup')?.value }}</td>
                       <td>{{ charge.get('chargeRate')?.value | number:'1.2-2' | maskValue:!canViewData.chargeRate }}
                       </td>
                       <td>{{ charge.get('chargeable')?.value ? "Yes":"No" }}</td>
