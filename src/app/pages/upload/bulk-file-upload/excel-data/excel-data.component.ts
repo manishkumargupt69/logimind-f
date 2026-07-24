@@ -66,7 +66,10 @@ export class ExcelDataComponent implements OnInit {
   parseTableData(rawData: any[]): void {
     if (!rawData.length) return;
 
-    this.tableColumns = Object.keys(rawData[0].data).map(key => ({
+    const allKeys = Object.keys(rawData[0].data);
+    const filteredKeys = allKeys.filter(key => !key.endsWith('Id'));
+
+    this.tableColumns = filteredKeys.map(key => ({
       field: key,
       header: key
     }));
@@ -76,11 +79,17 @@ export class ExcelDataComponent implements OnInit {
       'errorMessage'
     ];
 
-    const allRows = rawData.map(item => ({
-      ...item.data,
-      errorMessage: item.errorMessage,
-      rowIndex: item.rowIndex
-    }));
+    const allRows = rawData.map(item => {
+      const filteredData: any = {};
+      filteredKeys.forEach(key => {
+        filteredData[key] = item.data[key];
+      });
+      return {
+        ...filteredData,
+        errorMessage: item.errorMessage,
+        rowIndex: item.rowIndex
+      };
+    });
 
     // error rows first, then valid
     this.tableData = [

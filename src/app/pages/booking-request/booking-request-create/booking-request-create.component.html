@@ -321,7 +321,7 @@
                 </label>
                 <p-dropdown id="loadWeightUom" [appendTo]="'body'" [options]="loadUomOptions()"
                   formControlName="loadWeightUom" [placeholder]="t('placeholder.selectLoadUom', 'Select Load UOM')" [disabled]="isReadOnly"
-                  [readonly]="isReadOnly" class="w-full" optionLabel="label" optionValue="value"
+                  [readonly]="isReadOnly" (onChange)="onLoadWeightUomChange($event)" class="w-full" optionLabel="label" optionValue="value"
                   [filter]="true"></p-dropdown>
                 <div class="error-message"
                   *ngIf="bookingForm.get('loadWeightUom')?.invalid && bookingForm.get('loadWeightUom')?.touched">
@@ -335,7 +335,7 @@
                   {{ t('label.loadWeight', 'Load Weight') }}<span class="required" *ngIf="isFieldRequired('loadWeight')">*</span>
                 </label>
                 <input pInputText [disabled]="isReadOnly" [readonly]="isReadOnly" type="number"
-                  formControlName="loadWeight" [placeholder]="t('placeholder.enterLoadWeight', 'Enter Load Weight')" class="w-full" />
+                  formControlName="loadWeight" (blur)="onLoadWeightUomChange($event)" [placeholder]="t('placeholder.enterLoadWeight', 'Enter Load Weight')" class="w-full" />
                 <div class="error-message"
                   *ngIf="isFieldRequired('loadWeight') && bookingForm.get('loadWeight')?.invalid && bookingForm.get('loadWeight')?.touched">
                   {{ t('errorMessages.loadWeightRequired', 'Load Weight is required') }}
@@ -1100,6 +1100,15 @@
                         class="w-full" step="0.001" (input)="limitDecimalPlaces($event, 3)" />
                     </div>
 
+
+                    <div class="form-field" *ngIf="isFieldVisible('materialGroup')">
+                      <label>
+                        {{ t('label.materialGroup', 'Material Group') }}
+                      </label>
+                      <input pInputText [disabled]="true" [readonly]="true" formControlName="materialGroup" [placeholder]="t('placeholder.enterMaterialGroupOptional', 'Enter Material Group (Optional)')"
+                        class="w-full" />
+                    </div>
+
                     <div class="form-field" *ngIf="isFieldVisible('hsnCode')">
                       <label>
                         HSN Code
@@ -1143,6 +1152,7 @@
                       <th>{{ t('label.qxlwxh', 'QxLxWxH') }}</th>
                       <th>{{ t('label.totalVolume', 'Total Volume') }}</th>
                       <th>{{ t('label.ghuSerialNo', 'GHU S.No.') }}</th>
+                      <th>{{ t('label.materialGroup', 'Material Group') }}</th>
                       <th>{{ t('label.contains', 'Contains') }}</th>
                       <th>{{ t('label.goodsValue', 'Goods Value') }}</th>
                       <th>{{ t('label.hsnCode', 'HSN Code') }}</th>
@@ -1183,6 +1193,7 @@
                         (onClose)="closeViewSerialsDialog()">
                       </app-serial-no-dialog>
                       </td>
+                      <td>{{ shipment?.materialGroup }}</td>
                       <td>{{ shipment?.material?.nameCode || containsLabelMap().get(shipment?.materialId) || shipment?.materialId }}</td>
                       <td>{{ shipment?.goodsValue | number:'1.2-2' }}</td>
                       <td>{{ shipment?.hsnCode }}</td>
@@ -1212,7 +1223,6 @@
                 <button pButton type="button" *ngIf="!isReadOnly" [label]="t('buttons.addCharge', 'Add Charge')" icon="pi pi-plus"
                   class="p-button-success" (click)="addCharge()"></button>
               </div>
-
 
               <!-- Charge Form for Adding/Editing -->
               <div *ngIf="editingChargeIndex !== null" class="charge-form">
@@ -1330,6 +1340,7 @@
                   <ng-template pTemplate="header">
                     <tr>
                       <th>{{ t('label.chargeType', 'Charge Type') }}</th>
+                      <th>{{ t('label.materialGroup', 'Material Group') }}</th>
                       <th>{{ t('label.chargeRate', 'Charge Rate') }}</th>
                       <th>{{ t('label.chargeable', 'Chargeable') }}</th>
                       <th>{{ t('label.rateBasis', 'Rate Basis') }}</th>
@@ -1344,6 +1355,7 @@
                   <ng-template pTemplate="body" let-charge let-i="rowIndex">
                     <tr [class.auto-populated]="charge.get('isAutoPopulated')?.value">
                       <td>{{ charge.get('chargeName')?.value }}</td>
+                      <td>{{ charge.get('materialGroup')?.value }}</td>
                       <td>{{ charge.get('chargeRate')?.value | number:'1.2-2' | maskValue:!canViewData.chargeRate }}
                       </td>
                       <td>{{ charge.get('chargeable')?.value ? "Yes":"No" }}</td>
@@ -1764,6 +1776,7 @@
                           <span>{{ t('label.qxlwxh', 'QxLxWxH') }}</span>
                           <span>{{ t('label.totalVolume', 'Total Volume') }}</span>
                           <span>{{ t('label.ghuSerialNo', 'GHU S.No.') }}</span>
+                          <span>{{ t('label.materialGroup', 'Material Group') }}</span>
                           <span>{{ t('label.contains', 'Contains') }}</span>
                           <span>{{ t('label.goodsValue', 'Goods Value') }}</span>
                           <span>{{ t('label.hsnCode', 'HSN Code') }}</span>
@@ -1778,6 +1791,7 @@
                           <span>{{ shipment.get('dimensions')?.value }}</span>
                           <span>{{ shipment.get('totalVolume')?.value | number:'1.2-2' }} cft</span>
                           <span>{{ shipment.get('serialNo')?.value }}</span>
+                          <span>{{ shipment.get('materialGroup')?.value }}</span>
                           <span>{{ shipment.get('material')?.value?.nameCode || containsLabelMap().get(shipment.get('materialId')?.value) || shipment.get('materialId')?.value }}</span>
                           <span>{{ shipment.get('goodsValue')?.value | currency:'INR' }}</span>
                           <span>{{ shipment.get('hsnCode')?.value }}</span>

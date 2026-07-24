@@ -11,6 +11,7 @@ import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
 import { Router } from '@angular/router';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { ApiClientService } from '@/core/api/api-client.service';
 import { UtilityService } from 'src/app/layout/service/utility.service';
 import { Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
@@ -34,7 +35,7 @@ import { TableModule } from 'primeng/table';
 import { primeNgModules } from '@/importPrimeNg';
 import { TabViewModule } from 'primeng/tabview';
 import { GlobalService } from '@/pages/masterData/global/global.service';
-import { CITY_ENDPOINTS, CUSTOMER_ENDPOINTS, MATERIAL_ENDPOINTS, SERVICE_ENDPOINTS, SUB_SERVICE_ENDPOINTS, UOM_ENDPOINTS, VEHICLE_TYPE_ENDPOINTS, VENDOR_ENDPOINTS } from '@/apiEndPoint';
+import { CITY_ENDPOINTS, CUSTOMER_ENDPOINTS, MATERIAL_ENDPOINTS, QUICK_CODE_ENDPOINTS, SERVICE_ENDPOINTS, SUB_SERVICE_ENDPOINTS, UOM_ENDPOINTS, VEHICLE_TYPE_ENDPOINTS, VENDOR_ENDPOINTS } from '@/apiEndPoint';
 import * as ExcelJS from 'exceljs';
 
 import { CreditControlService } from '@/pages/masterData/creditControl/credit-control.service';
@@ -63,7 +64,7 @@ interface TransportValidationResult {
   _rowIndex: number;
   service?: string; serviceId?: string | null;
   subService?: string; subServiceId?: string | null;
-  materialType?: string; materialTypeId?: string | null;
+  materialGroup?: string | null; materialGroupId?: string | null;
   vehicleType?: string; vehicleTypeId?: string | null;
   geoType?: string;             // no geoTypeId in response  geoType is used as-is
   fromGeoName?: string; fromGeoNameId?: string | null;
@@ -81,7 +82,7 @@ interface NtValidationResult {
   _rowIndex: number;
   service?: string; serviceId?: string | null;
   subService?: string; subServiceId?: string | null;
-  materialType?: string; materialTypeId?: string | null;
+  materialGroup?: string | null; materialGroupId?: string | null;
   geoType?: string;             // no geoTypeId in response  geoType is used as-is
   GeoName?: string; GeoNameId?: string | null;
   deliveryZone?: string;        // auto-resolved by backend  returned as string, no ID
@@ -141,7 +142,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly transportColumns: SortableFilterColumn[] = [
     { key: 'serviceId', header: this.t('label.service', 'Service'), minWidth: '11rem' },
     { key: 'subServiceId', header: this.t('label.subService', 'Sub Service'), minWidth: '11rem' },
-    { key: 'materialTypeId', header: this.t('label.materialType', 'Material Type'), minWidth: '11rem' },
+    { key: 'materialGroup', header: this.t('label.materialGroup', 'Material Group'), minWidth: '11rem' },
     { key: 'vehicleTypeId', header: this.t('label.vehicleType', 'Vehicle Type'), minWidth: '11rem' },
     { key: 'geoType', header: this.t('label.geoType', 'Geo Type'), minWidth: '9rem' },
     { key: 'fromGeoName', header: this.t('label.fromGeoName', 'From Geo Name'), minWidth: '11rem' },
@@ -164,7 +165,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly ntColumns: SortableFilterColumn[] = [
     { key: 'serviceId', header: this.t('label.service', 'Service'), minWidth: '11rem' },
     { key: 'subServiceId', header: this.t('label.subService', 'Sub Service'), minWidth: '11rem' },
-    { key: 'materialTypeId', header: this.t('label.materialType', 'Material Type'), minWidth: '11rem' },
+    { key: 'materialGroup', header: this.t('label.materialGroup', 'Material Group'), minWidth: '11rem' },
     { key: 'geoType', header: this.t('label.geoType', 'Geo Type'), minWidth: '9rem' },
     { key: 'GeoName', header: this.t('label.geoName', 'Geo Name'), minWidth: '11rem' },
     { key: 'startDate', header: this.t('label.startDate', 'Start Date'), minWidth: '9rem', wrap: false },
@@ -280,7 +281,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
   // ── ViewChild cell templates (wired in ngAfterViewInit) ─────────────────
   @ViewChild('trcServiceCol') trcServiceCol!: TemplateRef<any>;
   @ViewChild('trcSubServiceCol') trcSubServiceCol!: TemplateRef<any>;
-  @ViewChild('trcMaterialTypeCol') trcMaterialTypeCol!: TemplateRef<any>;
+  @ViewChild('trcMaterialGroupCol') trcMaterialGroupCol!: TemplateRef<any>;
   @ViewChild('trcVehicleTypeCol') trcVehicleTypeCol!: TemplateRef<any>;
   @ViewChild('trcGeoTypeCol') trcGeoTypeCol!: TemplateRef<any>;
   @ViewChild('trcFromGeoNameCol') trcFromGeoNameCol!: TemplateRef<any>;
@@ -301,7 +302,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
 
   @ViewChild('ntServiceCol') ntServiceCol!: TemplateRef<any>;
   @ViewChild('ntSubServiceCol') ntSubServiceCol!: TemplateRef<any>;
-  @ViewChild('ntMaterialTypeCol') ntMaterialTypeCol!: TemplateRef<any>;
+  @ViewChild('ntMaterialGroupCol') ntMaterialGroupCol!: TemplateRef<any>;
   @ViewChild('ntGeoTypeCol') ntGeoTypeCol!: TemplateRef<any>;
   @ViewChild('ntGeoNameCol') ntGeoNameCol!: TemplateRef<any>;
   @ViewChild('ntStartDateCol') ntStartDateCol!: TemplateRef<any>;
@@ -351,7 +352,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
     this.transportCellTemplates = {
       serviceId: this.trcServiceCol,
       subServiceId: this.trcSubServiceCol,
-      materialTypeId: this.trcMaterialTypeCol,
+      materialGroup: this.trcMaterialGroupCol,
       vehicleTypeId: this.trcVehicleTypeCol,
       geoType: this.trcGeoTypeCol,
       fromGeoName: this.trcFromGeoNameCol,
@@ -376,7 +377,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
     this.ntCellTemplates = {
       serviceId: this.ntServiceCol,
       subServiceId: this.ntSubServiceCol,
-      materialTypeId: this.ntMaterialTypeCol,
+      materialGroup: this.ntMaterialGroupCol,
       geoType: this.ntGeoTypeCol,
       GeoName: this.ntGeoNameCol,
       startDate: this.ntStartDateCol,
@@ -458,7 +459,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly _geoTypeOptions = signal<{ label: string; value: string }[]>([]);
   private readonly _zoneTypeOptions = signal<any[]>([]);
   private readonly _transitUom = signal<any[]>([]);
-  private readonly _materialTypes = signal<any[]>([]);
+  private readonly _materialGroups = signal<any[]>([]);
   private readonly _dieselCityOptions = signal<any[]>([]);
   private readonly _vehicleTypes = signal<any[]>([]);
   private readonly _typeOptions = signal<any[]>([]);
@@ -478,7 +479,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly _geoTypeMap = computed(() => this.buildLabelMap(this._geoTypeOptions()));
   private readonly _zoneTypeMap = computed(() => this.buildLabelMap(this._zoneTypeOptions()));
   private readonly _transitUomMap = computed(() => this.buildLabelMap(this._transitUom()));
-  private readonly _materialTypeMap = computed(() => this.buildLabelMap(this._materialTypes()));
+  private readonly _materialGroupMap = computed(() => this.buildLabelMap(this._materialGroups()));
   private readonly _dieselCityMap = computed(() => this.buildLabelMap(this._dieselCityOptions()));
   private readonly _vehicleTypeMap = computed(() => this.buildLabelMap(this._vehicleTypes()));
   private readonly _typeOptsMap = computed(() => this.buildLabelMap(this._typeOptions()));
@@ -501,8 +502,8 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
   set zoneTypeOptions(v: any[]) { this._zoneTypeOptions.set(v ?? []); }
   get transitUom(): any[] { return this._transitUom(); }
   set transitUom(v: any[]) { this._transitUom.set(v ?? []); }
-  get materialTypes(): any[] { return this._materialTypes(); }
-  set materialTypes(v: any[]) { this._materialTypes.set(v ?? []); }
+  get materialGroups(): any[] { return this._materialGroups(); }
+  set materialGroups(v: any[]) { this._materialGroups.set(v ?? []); }
   get dieselCityOptions(): any[] { return this._dieselCityOptions(); }
   set dieselCityOptions(v: any[]) { this._dieselCityOptions.set(v ?? []); }
   get vehicleTypes(): any[] { return this._vehicleTypes(); }
@@ -614,12 +615,14 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
 
   @Input() selectedData: any = null;
   private commonFunctionService = inject(CommonFunctionService);
+  private apiClient = inject(ApiClientService);
   private utilityService = inject(UtilityService);
   private router = inject(Router);
 
   serviceEndpoints = SERVICE_ENDPOINTS;
   subServiceEndpoints = SUB_SERVICE_ENDPOINTS;
   materialEndpoints = MATERIAL_ENDPOINTS;
+  quickCodeEndpoints = QUICK_CODE_ENDPOINTS;
   vehicleTypeEndpoints = VEHICLE_TYPE_ENDPOINTS;
   uomEndpoints = UOM_ENDPOINTS;
 
@@ -747,12 +750,12 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
   get transportCanImport(): boolean {
     return this.transportValidated &&
       this.transportExcelRows.length > 0 &&
-      this.transportExcelRows.every(r => r.errors.length === 0 && r.serverErrors.length === 0);
+      this.transportExcelRows.every(r => r.errors.length === 0 && r.serverErrors.length === 0 && r.serverValid);
   }
   get ntCanImport(): boolean {
     return this.ntValidated &&
       this.ntExcelRows.length > 0 &&
-      this.ntExcelRows.every(r => r.errors.length === 0 && r.serverErrors.length === 0);
+      this.ntExcelRows.every(r => r.errors.length === 0 && r.serverErrors.length === 0 && r.serverValid);
   }
   get ntSelectedCount(): number { return this.ntExcelRows.filter(r => r.isValid && r.selected).length; }
 
@@ -771,7 +774,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
   ) {
     this.contractForm = this.fb.group({});
     this.rateChartInputForm = this.fb.group({
-      materialTypeId: [null],
+      materialGroup: [null],
       vehicleTypeId: [null],
       geoType: [null, Validators.required],
       fromGeoName: [null, Validators.required],
@@ -798,7 +801,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
       validators: this.dateRangeValidator('startDate', 'endDate')
     });
     this.ntRateChartInputForm = this.fb.group({
-      materialTypeId: [null],
+      materialGroup: [null],
       geoType: [null, Validators.required],
       GeoName: [null, Validators.required],
       // deliveryZone: [null, Validators.required],
@@ -933,7 +936,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
     this.startAddClauseDetailRow();
     this.loadCategories();
     this.loadCityOptions();
-    this.loadMaterialType();
+    this.loadMaterialGroups();
     this.loadVehicleType();
     this.geoTypeChangeListener();
     this.ntGeoTypeChangeListener();
@@ -1032,7 +1035,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
         rateCharts: {
           select: {
             id: true,
-            materialTypeId: true,
+            materialGroup: true,
             vehicleTypeId: true,
             geoType: true,
             fromGeoName: true,
@@ -1062,7 +1065,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
         ntRateCharts: {
           select: {
             id: true,
-            materialTypeId: true,
+            materialGroup: true,
             geoType: true,
             GeoName: true,
             startDate: true,
@@ -1155,8 +1158,8 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
         if (rc.subServiceId && rc.subService?.name && !this.allSubServices.some((o: any) => o.value === rc.subServiceId)) {
           this.allSubServices = [{ label: rc.subService.name, value: rc.subServiceId }, ...this.allSubServices];
         }
-        if (rc.materialTypeId && rc.materialType?.nameCode && !this.materialTypes.some((o: any) => o.value === rc.materialTypeId)) {
-          this.materialTypes = [{ label: rc.materialType.nameCode, value: rc.materialTypeId }, ...this.materialTypes];
+        if (rc.materialGroup && !this.materialGroups.some((o: any) => o.value === rc.materialGroup)) {
+          this.materialGroups = [{ label: rc.materialGroup, value: rc.materialGroup }, ...this.materialGroups];
         }
         if (rc.vehicleTypeId && rc.vehicleType?.vehicleType && !this.vehicleTypes.some((o: any) => o.value === rc.vehicleTypeId)) {
           this.vehicleTypes = [{ label: rc.vehicleType.vehicleType, value: rc.vehicleTypeId }, ...this.vehicleTypes];
@@ -1172,7 +1175,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
         const includingChargeTypeIds = Array.isArray(rc.includingChargeType)
           ? rc.includingChargeType.map((item: any) => item.chargeType?.id).filter(Boolean) : [];
         this.rateCharts.push(this.fb.group({
-          materialTypeId: [rc.materialTypeId || null],
+          materialGroup: [rc.materialGroup || null],
           vehicleTypeId: [rc.vehicleTypeId || null],
           geoType: [rc.geoType || null],
           fromGeoName: [rc.fromGeoName || null],
@@ -1210,8 +1213,8 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
         if (rc.subServiceId && rc.subService?.name && !this.allSubServices.some((o: any) => o.value === rc.subServiceId)) {
           this.allSubServices = [{ label: rc.subService.name, value: rc.subServiceId }, ...this.allSubServices];
         }
-        if (rc.materialTypeId && rc.materialType?.nameCode && !this.materialTypes.some((o: any) => o.value === rc.materialTypeId)) {
-          this.materialTypes = [{ label: rc.materialType.nameCode, value: rc.materialTypeId }, ...this.materialTypes];
+        if (rc.materialGroup && !this.materialGroups.some((o: any) => o.value === rc.materialGroup)) {
+          this.materialGroups = [{ label: rc.materialGroup, value: rc.materialGroup }, ...this.materialGroups];
         }
         // Seed chargeTypeOptions for the includingChargeType multi-select labels.
         if (Array.isArray(rc.includingChargeType)) {
@@ -1224,7 +1227,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
         const includingChargeTypeIds = Array.isArray(rc.includingChargeType)
           ? rc.includingChargeType.map((item: any) => item.chargeType?.id).filter(Boolean) : [];
         this.ntRateCharts.push(this.fb.group({
-          materialTypeId: [rc.materialTypeId || null],
+          materialGroup: [rc.materialGroup || null],
           geoType: [rc.geoType || null],
           GeoName: [rc.GeoName || null],
           // deliveryZone: [rc.deliveryZone || null],
@@ -1644,15 +1647,13 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
-  onMaterialTypeDropdownTypeahead(event: { filter: string }) {
-    this.commonFunctionService.typeaheadDropdown(
-      environment.baseUrls.api + MATERIAL_ENDPOINTS.GET_ALL,
-      event.filter,
-      'nameCode',
-      { sortBy: 'nameCode', sortOrder: 'asc' }
-    ).subscribe((res: any) => {
-      const arr = res?.data?.data || [];
-      this.materialTypes = arr.map((item: any) => ({ label: item.nameCode, value: item.id }));
+  onMaterialGroupDropdownTypeahead(event: { filter: string }) {
+    this.apiClient.post<any>(QUICK_CODE_ENDPOINTS.GET_ALL, {
+      page: 1, limit: 100, sortBy: 'createdAt', sortOrder: 'desc',
+      filters: { codeType: 'materialGroup' }
+    }).subscribe((res: any) => {
+      const items = res?.data?.data || res?.data || [];
+      this.materialGroups = items.map((item: any) => ({ label: item.codeValue, value: item.codeValue }));
       this.cdr.markForCheck();
     });
   }
@@ -1853,6 +1854,18 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
       return obj;
     };
     let payload = convertDates(this.cleanPayload(formDataWithoutDocs));
+    if (Array.isArray(payload.rateCharts)) {
+      payload.rateCharts = payload.rateCharts.map((rc: any) => ({
+        ...rc,
+        materialGroup: typeof rc.materialGroup === 'object' ? (rc.materialGroup?.codeValue ?? null) : (rc.materialGroup || null)
+      }));
+    }
+    if (Array.isArray(payload.ntRateCharts)) {
+      payload.ntRateCharts = payload.ntRateCharts.map((rc: any) => ({
+        ...rc,
+        materialGroup: typeof rc.materialGroup === 'object' ? (rc.materialGroup?.codeValue ?? null) : (rc.materialGroup || null)
+      }));
+    }
     if (submitFlag) payload = { ...payload, submit: true };
     if (payload.type === 'BUY') payload.customerId = null;
     else if (payload.type === 'SELL') payload.vendorId = null;
@@ -1982,9 +1995,14 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
     })
       .subscribe((res: any) => { this.vendors = (res?.data?.data || []).map((item: any) => ({ label: item.nameCode, value: item.id })); });
   }
-  loadMaterialType() {
-    this.configService.getMaterials({ select: { id: true, nameCode: true }, sortBy: 'nameCode', sortOrder: 'asc' })
-      .subscribe((res: any) => { this.materialTypes = (res?.data?.data || []).map((item: any) => ({ label: item.nameCode, value: item.id })); });
+  loadMaterialGroups() {
+    this.apiClient.post<any>(QUICK_CODE_ENDPOINTS.GET_ALL, {
+      page: 1, limit: 100, sortBy: 'createdAt', sortOrder: 'desc',
+      filters: { codeType: 'materialGroup' }
+    }).subscribe((res: any) => {
+      const items = res?.data?.data || res?.data || [];
+      this.materialGroups = items.map((item: any) => ({ label: item.codeValue, value: item.codeValue }));
+    });
   }
   loadVehicleType() {
     this.fleetService.getVehicleType({ select: { id: true, vehicleType: true }, sortBy: 'vehicleType', sortOrder: 'asc' })
@@ -2601,7 +2619,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
     const contractStart = this.contractForm.get('contractStartDate')?.value;
     const contractEnd = this.contractForm.get('contractEndDate')?.value;
     this.rateCharts.push(this.fb.group({
-      materialTypeId: [null],
+      materialGroup: [null],
       vehicleTypeId: [null],
       geoType: [null, Validators.required],
       fromGeoName: [null, Validators.required],
@@ -2776,11 +2794,13 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
-  onRowMaterialTypeSelect(event: any): void {
-    const id = event?.id ?? event?.value;
-    const label = event?.nameCode ?? event?.label;
-    if (id && label && !this.materialTypes.some((o: any) => o.value === id)) {
-      this.materialTypes = [{ label, value: id }, ...this.materialTypes];
+  onRowMaterialGroupSelect(event: any, row?: FormGroup): void {
+    const val = typeof event === 'object' ? (event?.codeValue ?? event?.value ?? event?.label) : event;
+    if (val && !this.materialGroups.some((o: any) => o.value === val)) {
+      this.materialGroups = [{ label: val, value: val }, ...this.materialGroups];
+    }
+    if (row && val) {
+      row.get('materialGroup')?.setValue(val);
     }
   }
 
@@ -2867,7 +2887,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
   // --- NT Rate Chart Methods ----------------------------------------
   addNtRateChartRow(): void {
     this.ntRateCharts.push(this.fb.group({
-      materialTypeId: [null],
+      materialGroup: [null],
       geoType: [null],
       GeoName: [null],
       startDate: [null],
@@ -3424,7 +3444,11 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
   }
   onCancel(): void { this.router.navigate(['/masterData/creditControl/customer-contract']); }
 
-  getMaterialLabel(id: number): string { return this._materialTypeMap().get(String(id)) ?? String(id); }
+  getMaterialLabel(val: any): string {
+    if (!val) return '—';
+    if (typeof val === 'object') return val.codeValue ?? val.label ?? val.nameCode ?? '—';
+    return String(val);
+  }
   getGeoLabel(id: string): string { return this._geoTypeMap().get(String(id)) ?? String(id); }
   getVehicleLabel(id: number): string { return this._vehicleTypeMap().get(String(id)) ?? String(id); }
   getChargeTypeLabel(id: number): string { return this._chargeTypeMap().get(String(id)) ?? ''; }
@@ -3441,7 +3465,11 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
   getSubServiceLabel(id: number): string {
     return this._allSubServMap().get(String(id)) ?? (id ? String(id) : 'Unknown');
   }
-  getMaterialTypeLabel(id: number): string { return this._materialTypeMap().get(String(id)) ?? String(id); }
+  getMaterialTypeLabel(val: any): string {
+    if (!val) return '—';
+    if (typeof val === 'object') return val.codeValue ?? val.label ?? val.nameCode ?? '—';
+    return String(val);
+  }
   getVehicleTypeLabel(id: number): string { return this._vehicleTypeMap().get(String(id)) ?? String(id); }
   getGeoTypeLabel(id: string): string { return this._geoTypeMap().get(String(id)) ?? String(id); }
   getFromGeoNameLabel(val: string): string { return this.getLabel(this.fromGeoNameOptions, val); }
@@ -3539,7 +3567,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
     // Transport Rate Chart Sheet
     const transportSheet = workbook.addWorksheet('Transport Rate Chart');
     const transportHeaders = [
-      'Service*', 'Sub Service*', 'Material Type', 'Vehicle Type', 'Geo Type*',
+      'Service*', 'Sub Service*', 'Material Group', 'Vehicle Type', 'Geo Type*',
       'From Geo Name*', 'To Geo Name*', 'KM*', 'Transit UOM*', 'Transit Time*',
       'Start Date* (YYYY-MM-DD)', 'End Date* (YYYY-MM-DD)', 'Rate*',
       'Rate Basis*', 'Rate Basis UOM', 'Base Value', 'Increment Rate', 'Including Charge Type (comma separated)'
@@ -3550,7 +3578,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
     const sampleRow = [
       this.getFirstSampleOptionLabel(this.serviceIdOptions),
       this.getFirstSampleOptionLabel(this.subServiceLov),
-      this.getFirstSampleOptionLabel(this.materialTypes),
+      this.getFirstSampleOptionLabel(this.materialGroups),
       this.getFirstSampleOptionLabel(this.vehicleTypes),
       this.getFirstSampleOptionLabel(this.geoTypeOptions),
       'New Delhi',
@@ -3586,7 +3614,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
       ['Column', 'Description'],
       ['Service*', 'Required. Must match an existing Service name exactly.'],
       ['Sub Service*', 'Required. Must match an existing Sub Service name exactly.'],
-      ['Material Type', 'Optional. Must match an existing Material Type name.'],
+      ['Material Group', 'Optional. Must match an existing Material Group name.'],
       ['Vehicle Type', 'Optional. Must match an existing Vehicle Type.'],
       ['Geo Type*', 'Required. E.g. City, State, Country, ShipPoint.'],
       ['From Geo Name*', 'Required. Name of the origin location.'],
@@ -3619,13 +3647,13 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
     // LOV Sheet
     const lovSheet = workbook.addWorksheet('LOV');
     const lovHeaders = [
-      'Service', 'Sub Service', 'Material Type', 'Vehicle Type', 'Geo Type', 'Transit UOM', 'Rate Basis', 'Rate Basis UOM', 'Including Charge Type'
+      'Service', 'Sub Service', 'Material Group', 'Vehicle Type', 'Geo Type', 'Transit UOM', 'Rate Basis', 'Rate Basis UOM', 'Including Charge Type'
     ];
     lovSheet.addRow(lovHeaders);
     const maxLen = Math.max(
       this.serviceIdOptions.length,
       this.subServiceLov.length,
-      this.materialTypes.length,
+      this.materialGroups.length,
       this.vehicleTypes.length,
       this.geoTypeOptions.length,
       this.transitUom.length,
@@ -3636,7 +3664,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
       lovSheet.addRow([
         this.sanitizeSampleLovLabel(this.serviceIdOptions[i]?.label || ''),
         this.sanitizeSampleLovLabel(this.subServiceLov[i]?.label || ''),
-        this.sanitizeSampleLovLabel(this.materialTypes[i]?.label || ''),
+        this.sanitizeSampleLovLabel(this.materialGroups[i]?.label || ''),
         this.sanitizeSampleLovLabel(this.vehicleTypes[i]?.label || ''),
         this.sanitizeSampleLovLabel(this.geoTypeOptions[i]?.label || ''),
         this.sanitizeSampleLovLabel(this.transitUom[i]?.label || ''),
@@ -3673,7 +3701,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
     // NT Rate Chart Sheet
     const ntSheet = workbook.addWorksheet('NT Rate Chart');
     const ntHeaders = [
-      'Service*', 'Sub Service*', 'Material Type',
+      'Service*', 'Sub Service*', 'Material Group',
       'Geo Type*', 'Geo Name*',
       'Start Date* (YYYY-MM-DD)', 'End Date* (YYYY-MM-DD)',
       'Rate*', 'Rate Basis*', 'Rate Basis UOM',
@@ -3684,7 +3712,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
     const sampleRow = [
       this.getFirstSampleOptionLabel(this.serviceIdOptions),
       this.getFirstSampleOptionLabel(this.subServiceLov),
-      this.getFirstSampleOptionLabel(this.materialTypes),
+      this.getFirstSampleOptionLabel(this.materialGroups),
       this.getFirstSampleOptionLabel(this.geoTypeOptions),
       'New Delhi',
       '2025-01-01', '2025-12-31',
@@ -3714,7 +3742,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
       ['Column', 'Description'],
       ['Service*', 'Required. Must match an existing Service name exactly.'],
       ['Sub Service*', 'Required. Must match an existing Sub Service name exactly.'],
-      ['Material Type', 'Optional. Must match an existing Material Type name.'],
+      ['Material Group', 'Optional. Must match an existing Material Group name.'],
       ['Geo Type*', 'Required. E.g. City, State, Country, ShipPoint.'],
       ['Geo Name*', 'Required. Name of the location.'],
       ['Start Date* (YYYY-MM-DD)', 'Required. Format: YYYY-MM-DD'],
@@ -3746,7 +3774,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
     const lovHeaders = [
       'Service',
       'Sub Service',
-      'Material Type',
+      'Material Group',
       'Geo Type',
       'Rate Basis',
       'Rate Basis UOM',
@@ -3756,6 +3784,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
     const maxLen = Math.max(
       this.serviceIdOptions.length,
       this.subServiceLov.length,
+      this.materialGroups.length,
       this.geoTypeOptions.length,
       this.chargeTypeOptions.length,
       this.rateBasisCodeOptions.length
@@ -3764,7 +3793,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
       lovSheet.addRow([
         this.sanitizeSampleLovLabel(this.serviceIdOptions[i]?.label || ''),
         this.sanitizeSampleLovLabel(this.subServiceLov[i]?.label || ''),
-        this.sanitizeSampleLovLabel(this.materialTypes[i]?.label || ''),
+        this.sanitizeSampleLovLabel(this.materialGroups[i]?.label || ''),
         this.sanitizeSampleLovLabel(this.geoTypeOptions[i]?.label || ''),
         this.sanitizeSampleLovLabel(this.rateBasisCodeOptions[i]?.label || ''),
         this.sanitizeSampleLovLabel(this.rateBasisUomOptions[i]?.label || ''),
@@ -3987,7 +4016,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
       mapped: {
         service: row['Service']?.toString().trim() || null,
         subService: row['Sub Service']?.toString().trim() || null,
-        materialType: row['Material Type']?.toString().trim() || null,
+        materialGroup: (row['Material Group'] ?? row['Material Type'])?.toString().trim() || null,
         vehicleType: row['Vehicle Type']?.toString().trim() || null,
         geoType: row['Geo Type']?.toString().trim() || null,
         fromGeoName: row['From Geo Name']?.toString().trim() || null,
@@ -4049,7 +4078,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
       mapped: {
         service: row['Service']?.toString().trim() || null,
         subService: row['Sub Service']?.toString().trim() || null,
-        materialType: row['Material Type']?.toString().trim() || null,
+        materialGroup: (row['Material Group'] ?? row['Material Type'])?.toString().trim() || null,
         geoType: row['Geo Type']?.toString().trim() || null,
         GeoName: row['Geo Name']?.toString().trim() || null,
         startDate: startDateStr,
@@ -4104,7 +4133,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
     // Always reset resolved IDs before applying a fresh API response.
     row.mapped.serviceId = null;
     row.mapped.subServiceId = null;
-    row.mapped.materialTypeId = null;
+    row.mapped.materialGroupId = null;
     row.mapped.vehicleTypeId = null;
     row.mapped.chargeTypeId = null;
     row.mapped.includingChargeTypeIds = [];
@@ -4121,10 +4150,16 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
       else errs.push(`Sub Service "${row.mapped.subService}" not found`);
     }
 
-    // Material Type ? ID (optional)
-    if (row.mapped.materialType) {
-      if (result.materialTypeId) row.mapped.materialTypeId = result.materialTypeId;
-      else errs.push(`Material Type "${row.mapped.materialType}" not found`);
+    // Material Group -> ID / Value (optional)
+    if (row.mapped.materialGroup) {
+      if (result.materialGroupId) {
+        row.mapped.materialGroupId = result.materialGroupId;
+        row.mapped.materialGroup = result.materialGroup || row.mapped.materialGroup;
+      } else if (result.materialGroup) {
+        row.mapped.materialGroup = result.materialGroup;
+      } else {
+        errs.push(`Material Group "${row.mapped.materialGroup}" not found`);
+      }
     }
 
     // Vehicle Type ? ID (optional)
@@ -4226,7 +4261,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
     // Always reset resolved IDs before applying a fresh API response.
     row.mapped.serviceId = null;
     row.mapped.subServiceId = null;
-    row.mapped.materialTypeId = null;
+    row.mapped.materialGroupId = null;
     row.mapped.chargeTypeId = null;
     row.mapped.includingChargeTypeIds = [];
 
@@ -4242,10 +4277,16 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
       else errs.push(`Sub Service "${row.mapped.subService}" not found`);
     }
 
-    // Material Type ? ID (optional)
-    if (row.mapped.materialType) {
-      if (result.materialTypeId) row.mapped.materialTypeId = result.materialTypeId;
-      else errs.push(`Material Type "${row.mapped.materialType}" not found`);
+    // Material Group -> ID / Value (optional)
+    if (row.mapped.materialGroup) {
+      if (result.materialGroupId) {
+        row.mapped.materialGroupId = result.materialGroupId;
+        row.mapped.materialGroup = result.materialGroup || row.mapped.materialGroup;
+      } else if (result.materialGroup) {
+        row.mapped.materialGroup = result.materialGroup;
+      } else {
+        errs.push(`Material Group "${row.mapped.materialGroup}" not found`);
+      }
     }
 
     // Charge Type ? ID (optional)
@@ -4335,7 +4376,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
       _rowIndex: idx,
       service: r.mapped.service,
       subService: r.mapped.subService,
-      materialType: r.mapped.materialType,
+      materialGroup: r.mapped.materialGroup,
       vehicleType: r.mapped.vehicleType,
       geoType: r.mapped.geoType,
       fromGeoName: r.mapped.fromGeoName,
@@ -4394,10 +4435,19 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
           this.transportValidated = true;
           this.cdr.markForCheck();
         },
-        error: () => {
+        error: (err: any) => {
           this.transportValidating = false;
-          selectedRows.forEach(r => { r.validated = true; r.serverValid = true; r.editing = false; });
-          this.transportValidated = true;
+          const errMsg = err?.error?.message || 'Server validation failed. Please check your data or try again.';
+          selectedRows.forEach(r => {
+            r.validated = true;
+            r.serverValid = false;
+            r.editing = true;
+            r.selected = false;
+            if (!r.serverErrors.includes(errMsg)) {
+              r.serverErrors.push(errMsg);
+            }
+          });
+          this.transportValidated = false;
           this.cdr.markForCheck();
         }
       });
@@ -4412,7 +4462,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
         // IDs resolved by API
         serviceId: [r.mapped.serviceId ?? null],
         subServiceId: [r.mapped.subServiceId ?? null],
-        materialTypeId: [r.mapped.materialTypeId ?? null],
+        materialGroup: [r.mapped.materialGroup ?? null],
         vehicleTypeId: [r.mapped.vehicleTypeId ?? null],
         chargeTypeId: [r.mapped.chargeTypeId ?? null],
         // Strings used as-is (table dropdowns bind by label/value=string)
@@ -4464,7 +4514,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
       _rowIndex: idx,
       service: r.mapped.service,
       subService: r.mapped.subService,
-      materialType: r.mapped.materialType,
+      materialGroup: r.mapped.materialGroup,
       geoType: r.mapped.geoType,
       GeoName: r.mapped.GeoName,
       rateBasis: r.mapped.rateBasisCode,
@@ -4519,10 +4569,19 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
           this.ntValidated = true;
           this.cdr.markForCheck();
         },
-        error: () => {
+        error: (err: any) => {
           this.ntValidating = false;
-          selectedRows.forEach(r => { r.validated = true; r.serverValid = true; r.editing = false; });
-          this.ntValidated = true;
+          const errMsg = err?.error?.message || 'Server validation failed. Please check your data or try again.';
+          selectedRows.forEach(r => {
+            r.validated = true;
+            r.serverValid = false;
+            r.editing = true;
+            r.selected = false;
+            if (!r.serverErrors.includes(errMsg)) {
+              r.serverErrors.push(errMsg);
+            }
+          });
+          this.ntValidated = false;
           this.cdr.markForCheck();
         }
       });
@@ -4537,7 +4596,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
         // IDs resolved by API
         serviceId: [r.mapped.serviceId ?? null],
         subServiceId: [r.mapped.subServiceId ?? null],
-        materialTypeId: [r.mapped.materialTypeId ?? null],
+        materialGroup: [r.mapped.materialGroup ?? null],
         chargeTypeId: [r.mapped.chargeTypeId ?? null],
         // Strings used as-is (table dropdowns bind by label/value=string)
         geoType: [r.mapped.geoType ?? null],  // e.g. "City"
@@ -4652,7 +4711,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
       _rowIndex: 0,
       service: row.mapped.service,
       subService: row.mapped.subService,
-      materialType: row.mapped.materialType,
+      materialGroup: row.mapped.materialGroup,
       vehicleType: row.mapped.vehicleType,
       geoType: row.mapped.geoType,
       fromGeoName: row.mapped.fromGeoName,
@@ -4701,9 +4760,17 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
           );
           this.cdr.markForCheck();
         },
-        error: () => {
+        error: (err: any) => {
           this.rowValidating[index] = false;
-          row.validated = true; row.serverValid = true; row.isValid = true; row.selected = true; row.editing = false;
+          const errMsg = err?.error?.message || 'Server validation failed. Please check your data or try again.';
+          row.validated = true;
+          row.serverValid = false;
+          row.editing = true;
+          row.selected = false;
+          if (!row.serverErrors.includes(errMsg)) {
+            row.serverErrors.push(errMsg);
+          }
+          this.transportValidated = false;
           this.cdr.markForCheck();
         }
       });
@@ -4721,7 +4788,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
       _rowIndex: 0,
       service: row.mapped.service,
       subService: row.mapped.subService,
-      materialType: row.mapped.materialType,
+      materialGroup: row.mapped.materialGroup,
       geoType: row.mapped.geoType,
       GeoName: row.mapped.GeoName,
       rateBasis: row.mapped.rateBasisCode,
@@ -4766,9 +4833,17 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
           );
           this.cdr.markForCheck();
         },
-        error: () => {
+        error: (err: any) => {
           this.rowValidating[index] = false;
-          row.validated = true; row.serverValid = true; row.isValid = true; row.selected = true; row.editing = false;
+          const errMsg = err?.error?.message || 'Server validation failed. Please check your data or try again.';
+          row.validated = true;
+          row.serverValid = false;
+          row.editing = true;
+          row.selected = false;
+          if (!row.serverErrors.includes(errMsg)) {
+            row.serverErrors.push(errMsg);
+          }
+          this.ntValidated = false;
           this.cdr.markForCheck();
         }
       });
