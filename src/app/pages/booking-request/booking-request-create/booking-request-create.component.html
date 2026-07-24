@@ -1100,6 +1100,15 @@
                         class="w-full" step="0.001" (input)="limitDecimalPlaces($event, 3)" />
                     </div>
 
+
+                    <div class="form-field" *ngIf="isFieldVisible('materialGroup')">
+                      <label>
+                        {{ t('label.materialGroup', 'Material Group') }}
+                      </label>
+                      <input pInputText [disabled]="true" [readonly]="true" formControlName="materialGroup" [placeholder]="t('placeholder.enterMaterialGroupOptional', 'Enter Material Group (Optional)')"
+                        class="w-full" />
+                    </div>
+
                     <div class="form-field" *ngIf="isFieldVisible('hsnCode')">
                       <label>
                         HSN Code
@@ -1143,6 +1152,7 @@
                       <th>{{ t('label.qxlwxh', 'QxLxWxH') }}</th>
                       <th>{{ t('label.totalVolume', 'Total Volume') }}</th>
                       <th>{{ t('label.ghuSerialNo', 'GHU S.No.') }}</th>
+                      <th>{{ t('label.materialGroup', 'Material Group') }}</th>
                       <th>{{ t('label.contains', 'Contains') }}</th>
                       <th>{{ t('label.goodsValue', 'Goods Value') }}</th>
                       <th>{{ t('label.hsnCode', 'HSN Code') }}</th>
@@ -1183,6 +1193,7 @@
                         (onClose)="closeViewSerialsDialog()">
                       </app-serial-no-dialog>
                       </td>
+                      <td>{{ shipment?.materialGroup }}</td>
                       <td>{{ shipment?.material?.nameCode || containsLabelMap().get(shipment?.materialId) || shipment?.materialId }}</td>
                       <td>{{ shipment?.goodsValue | number:'1.2-2' }}</td>
                       <td>{{ shipment?.hsnCode }}</td>
@@ -1212,7 +1223,6 @@
                 <button pButton type="button" *ngIf="!isReadOnly" [label]="t('buttons.addCharge', 'Add Charge')" icon="pi pi-plus"
                   class="p-button-success" (click)="addCharge()"></button>
               </div>
-
 
               <!-- Charge Form for Adding/Editing -->
               <div *ngIf="editingChargeIndex !== null" class="charge-form">
@@ -1764,6 +1774,7 @@
                           <span>{{ t('label.qxlwxh', 'QxLxWxH') }}</span>
                           <span>{{ t('label.totalVolume', 'Total Volume') }}</span>
                           <span>{{ t('label.ghuSerialNo', 'GHU S.No.') }}</span>
+                          <span>{{ t('label.materialGroup', 'Material Group') }}</span>
                           <span>{{ t('label.contains', 'Contains') }}</span>
                           <span>{{ t('label.goodsValue', 'Goods Value') }}</span>
                           <span>{{ t('label.hsnCode', 'HSN Code') }}</span>
@@ -1778,6 +1789,7 @@
                           <span>{{ shipment.get('dimensions')?.value }}</span>
                           <span>{{ shipment.get('totalVolume')?.value | number:'1.2-2' }} cft</span>
                           <span>{{ shipment.get('serialNo')?.value }}</span>
+                          <span>{{ shipment.get('materialGroup')?.value }}</span>
                           <span>{{ shipment.get('material')?.value?.nameCode || containsLabelMap().get(shipment.get('materialId')?.value) || shipment.get('materialId')?.value }}</span>
                           <span>{{ shipment.get('goodsValue')?.value | currency:'INR' }}</span>
                           <span>{{ shipment.get('hsnCode')?.value }}</span>

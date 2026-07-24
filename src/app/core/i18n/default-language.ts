@@ -384,6 +384,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
     },
     "placeholder": {
         "autofilledFromNearestCity": "Auto-filled from Nearest City",
+        "enterMaterialGroupOptional": "Enter Material Group (Optional)",
         "itemType": "Select Item Type",
         "enterCode": "Enter Code",
         "selectVehicleCategory": "Select Vehicle Category",
