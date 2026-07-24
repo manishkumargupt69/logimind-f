@@ -28,6 +28,11 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
   @Input() optionValue: string = 'value';
   @Input() placeholder: string = 'Select';
   @Input() disabled: boolean = false;
+  /**
+   * Readonly mode: value is displayed, panel cannot be opened, clear button is hidden.
+   * Unlike disabled, the form control value IS still included in form submission.
+   */
+  @Input() readonly: boolean = false;
   @Input() value: any = null;
   @Input() labelField: string = '';
   @Input() selectedOptionData: any = null;
@@ -325,7 +330,7 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
   }
 
   toggleDropdown(): void {
-    if (this.disabled) return;
+    if (this.disabled || this.readonly) return;
     this.isOpen = !this.isOpen;
     if (this.isOpen) {
       if (this.appendToBody && this.triggerRef) {

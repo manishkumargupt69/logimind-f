@@ -203,9 +203,9 @@ textarea.p-inputtextarea,
   resize: vertical;
 }
 
-body .p-button.p-button-icon-only {
-    color: var(--topbar-menu-button-text-color) !important;
-    background: var(--topbar-menu-button-bg) !important;
+body .p-button.p-button-icon-only.p-columnFilter {
+  color: var(--topbar-menu-button-text-color) !important;
+  background: var(--topbar-menu-button-bg) !important;
 }
 
 .p-inputtext:hover,
@@ -387,6 +387,7 @@ body .p-button.p-button-primary.p-disabled {
   color: var(--p-button-primary-color) !important;
   transform: none !important;
 }
+
 .hub-layout-toggle-bar .p-button:not(.p-button-outlined):not(:disabled):hover .p-button-icon,
 .hub-layout-toggle-bar .p-button:not(.p-button-outlined):not(:disabled):hover i,
 .view-switch .p-button:not(.p-button-outlined):not(:disabled):hover .p-button-icon,
