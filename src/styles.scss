@@ -39,8 +39,14 @@
     border-radius: 0 !important;
     box-shadow: none !important;
 
-    .p-listbox-list-wrapper { max-height: 200px; }
-    .p-listbox-option { font-size: 0.8125rem; padding: 0.35rem 0.6rem; }
+    .p-listbox-list-wrapper {
+      max-height: 200px;
+    }
+
+    .p-listbox-option {
+      font-size: 0.8125rem;
+      padding: 0.35rem 0.6rem;
+    }
   }
 
   .rc-filter-popup-footer {
@@ -70,11 +76,19 @@
       border-radius: 4px;
       white-space: nowrap;
 
-      &:hover { background: #fef2f2; }
-      &:disabled { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
+      &:hover {
+        background: #fef2f2;
+      }
+
+      &:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+        pointer-events: none;
+      }
     }
   }
 }
+
 /* ──────────────────────────────────────────────────────────────────── */
 
 .error-text {
@@ -711,6 +725,12 @@ table td {
 
 .layout-sidebar {
   top: 3.4rem;
+  z-index: 1101 !important;
+}
+
+.p-multiselect-panel,
+.p-dropdown-panel {
+  max-width: 90vw !important;
 }
 
 .max-w-8xl {
@@ -1049,11 +1069,11 @@ table {
 }
 
 .p-dialog-mask {
-  z-index: 1000 !important;
+  z-index: 11000 !important;
 }
 
 .p-dialog {
-  z-index: 1001 !important;
+  z-index: 11002 !important;
 }
 
 th,

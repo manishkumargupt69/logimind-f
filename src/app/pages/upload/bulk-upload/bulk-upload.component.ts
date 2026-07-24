@@ -10,8 +10,6 @@ import { MasterFieldConfigService } from '@/shared/services/master-field-config.
 import { Subject, takeUntil } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
-import * as XLSX from 'xlsx';
-import { environment } from 'src/environment/environment';
 import { UploadService } from '../upload.service';
 
 @Component({
@@ -170,39 +168,35 @@ export class BulkUploadComponent implements OnDestroy {
 
   openValidRecordForm(row: any) {
     const selected = Array.isArray(row) ? row[0] : row;
-    const tempId = selected?.tempRow?.id || selected?.id;
+    const tempId = selected?.tempRow?.id;
 
-    this.uploadService.downloadTempFile(tempId).subscribe({
+    if (!tempId) {
+      this.utilityService.showWarn('Temp record not found.');
+      return;
+    }
+
+    const payload = {
+      filters: { tempRow: { id: tempId } },
+      select: {
+        status: { select: { codeValue: true } },
+        tempRow: { select: { id: true, rawData: true } }
+      }
+    };
+
+    this.uploadService.getBulkUpload(payload).subscribe({
       next: (response: any) => {
-        const downloadUrl = response?.data?.downloadUrl;
-        const baseUrl = environment.baseUrls.api.replace(/\/$/, '');
-        const fileUrl = baseUrl + (downloadUrl.startsWith('/') ? downloadUrl : '/' + downloadUrl);
+        const record = response?.data?.data?.[0];
+        const rawData = record?.tempRow?.rawData || [];
 
-        fetch(fileUrl)
-          .then(res => res.arrayBuffer())
-          .then(buffer => {
-            const workbook = XLSX.read(buffer, { type: 'array' });
-            const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
-            const jsonData: any[] = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
-
-            const rawData = jsonData.map((row: any, index: number) => {
-              const { Error, ...rest } = row;
-              return {
-                data: rest,
-                errorMessage: Error || null,
-                rowIndex: index + 2
-              };
-            });
-
-            this.router.navigate(['/upload/bulk-file-upload/excel-data'], {
-              state: {
-                rawData, tempId,
-                totalRecords: selected?.totalRecords || 0,
-                successCount: selected?.successCount || 0,
-                errorCount: selected?.errorCount || 0
-              }
-            });
-          });
+        this.router.navigate(['/upload/bulk-file-upload/excel-data'], {
+          state: {
+            rawData,
+            tempId,
+            totalRecords: record?.totalRecords || 0,
+            successCount: record?.successCount || 0,
+            errorCount: record?.errorCount || 0
+          }
+        });
       },
       error: (err: any) => {
         this.utilityService.showError(err?.error?.message || 'Failed');

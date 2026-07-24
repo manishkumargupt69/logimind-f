@@ -255,8 +255,12 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   loadFormConfig(): void {
     const endpoint = environment.baseUrls.api + this.endpoints.fetchFormConfig;
+    let formName = 'BookingForm';
+    if(this.fromPage === 'CN') {
+      formName = 'CN_Form';
+    }
     const payload = {
-      filters: { formName: 'BookingForm' },
+      filters: { formName: formName },
       page: 1,
       limit: 100
     };
@@ -678,7 +682,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   readonly chargeTypeLazyPayload = { sortBy: 'nameCode', sortOrder: 'asc', filters: { goodsService: { codeValue: 'Services' } }, include: { hsnSacCode: { select: { gstRate: true, hsnSacCode: true } } } };
   readonly articleLazyPayload = { sortBy: 'nameCode', sortOrder: 'asc' };
   readonly transportServiceLazyPayload = { page: 1, limit: 50, sortBy: 'nameCode', sortOrder: 'asc' };
-  readonly materialLazyPayload = { page: 1, limit: 50, sortBy: 'nameCode', sortOrder: 'asc', select: { materialCode: true, materialName: true, nameCode: true, id: true, hsnCode: true, remarks: true, Instruction: { select: { instruction: { select: { name: true, code: true, description: true, instructionType: { select: { codeValue: true } } } } } } } };
+  readonly materialLazyPayload = { page: 1, limit: 50, sortBy: 'nameCode', sortOrder: 'asc', select: { materialCode: true, materialGroup:{select:{codeValue:true}}, materialName: true, nameCode: true, id: true, hsnCode: true, remarks: true, Instruction: { select: { instruction: { select: { name: true, code: true, description: true, instructionType: { select: { codeValue: true } } } } } } } };
 
   // ── Lazy-dropdown: dynamic payload getters (depend on form values) ──
   get articleLazyDynamicPayload(): any {
@@ -1621,6 +1625,7 @@ readonly servicePayload = {
       includingCharge: [[]],
       includingChargeDetails: [[]],
       includingChargeLabel: [''],
+      materialGroup: [''],
       chargeValue: [null, [Validators.required, Validators.min(1)]],
       taxRate: [null, [Validators.required]],
       taxValue: [null, [Validators.required, Validators.min(0)]],
@@ -1656,6 +1661,7 @@ readonly servicePayload = {
       materialId: ['', [Validators.required]],
       goodsValue: [''],
       hsnCode: [''],
+      materialGroup: [''],
       isHazardous: [null, [Validators.required]]
     });
 
@@ -1845,7 +1851,6 @@ readonly servicePayload = {
 
   ngOnInit(): void {
     // Check for edit mode from query parameters
-    this.loadFormConfig();
     this.loadRoleBasedSecuTypeOptions();
     // this.loadInstructionTypeOptions();
     this.loadWeightUomOptions();
@@ -1901,6 +1906,7 @@ readonly servicePayload = {
 
     // Initialize form first
     this.initializeForm();
+    this.loadFormConfig();
     this.updateBookingRequestValidators();
     // Listen for changes to transportServiceTypeId to trigger sub service loading
     this.bookingForm.get('transportServiceTypeId')?.valueChanges.subscribe((val) => {
@@ -2008,6 +2014,7 @@ readonly servicePayload = {
             "volumeUom": true,
             "goodsValue": true,
             "hsnCode": true,
+            "materialGroup": true,
             "dimensions": true,
             "isHazardous": true,
             "material": {select:{id: true, materialName: true, nameCode:true}},
@@ -2045,6 +2052,7 @@ readonly servicePayload = {
             id: true,
             serviceCode: true,
             description: true,
+            nameCode: true,
             serviceName: {
               select: {
                 id: true,
@@ -2200,10 +2208,11 @@ readonly servicePayload = {
           if (rcOpt) this.selectedRiskCoverOption = { id: rcOpt.value, codeValue: rcOpt.label };
         }
         if (mockBookingData.transportServiceTypeId) {
-          this.selectedTransportServiceOption={
-            nameCode: mockBookingData?.transportServiceType?.serviceName?.nameCode,
+          this.transportServiceTypeOptions = [{ label: mockBookingData?.transportServiceType?.nameCode, value: mockBookingData.transportServiceType.id, data: mockBookingData.transportServiceType }];
+          this.selectedTransportServiceOption = {
+            nameCode: mockBookingData?.transportServiceType?.nameCode,
             id: mockBookingData.transportServiceType.id,
-          }
+          };
         }
 
         if (this.isViewMode) {
@@ -2421,6 +2430,7 @@ readonly servicePayload = {
             rateBasisName: [item.rateBasisCode],
             includingCharge: [includingChargeIds],
             includingChargeList: [item?.includingCharge || []],
+            materialGroup: [item.materialGroup],
             includingChargeLabel: [
                 item?.includingCharge?.length
                   ? item.includingCharge
@@ -2487,6 +2497,7 @@ readonly servicePayload = {
             material: [item.material],
             goodsValue: [item.goodsValue],
             hsnCode: [item.hsnCode],
+            materialGroup: [item.materialGroup],
             isHazardous: [item.isHazardous],
             serials: [item.serials || []]
           }));
@@ -3480,7 +3491,7 @@ readonly servicePayload = {
     const defaultValues = {
       ghuid: '', ghuDescription: '', ghuCode: '', ghuName: '', serialNo: '', quantity: 1, weight: null, totalWeight: 1,
       weightUom: '', volumeUom: '', dimensions: '', totalVolume: 1, materialId: '', goodsValue: null,
-      hsnCode: '', isHazardous: false
+      hsnCode: '', materialGroup: '', isHazardous: false
     };
     this.addArrayItemGeneric(this.tempShipmentForm, this.editingShipmentIndex, defaultValues, 'Shipment');
     this.editingShipmentIndex = -1;
@@ -3520,6 +3531,7 @@ readonly servicePayload = {
         materialId: values.materialId ?? '',
         goodsValue: values.goodsValue ?? null,
         hsnCode: values.hsnCode ?? '',
+        materialGroup: values.materialGroup ?? '',
         isHazardous: values.isHazardous ?? false,
         serials: [[]]
       });
@@ -5357,6 +5369,10 @@ readonly servicePayload = {
     }
   }
 
+  onLoadWeightUomChange(event: any): void {
+    this.addChargetable();
+  }
+
   async addChargetable() {
     const serviceId = this.selectedServiceId;
     const serviceSubServiceIds = this.bookingServiceArray.value.map((item: any) => ({
@@ -5371,7 +5387,6 @@ readonly servicePayload = {
     // If goods are cleared, remove auto-populated charges and stop.
     if ((this.shipmentDetailsArray?.length ?? 0) === 0) {
       this.deleteAutoPopulatedCharges();
-      return;
     }
 
     if (!serviceId || !serviceSubServiceIds.length || !customer || !fromCity || !toCity || !bookingDate) {
@@ -5385,11 +5400,24 @@ readonly servicePayload = {
     const weightUom = 'TON';
     const volumeUom = 'CFT';
     const distanceUom = 'KM';
+    const materialGroup = shipmentRows.map(item => item.materialGroup).filter(Boolean);
+    const vehicleTypeId = this.bookingForm.get('vehicleTypeId')?.value;
 
-    const totalWeightMt = shipmentRows.reduce((sum, row) => {
+    let totalWeightMt = shipmentRows.reduce((sum, row) => {
       const rowTotalWeight = Number(row?.totalWeight ?? 0);
       return sum + this.convertWeightToMt(rowTotalWeight, row?.weightUom);
     }, 0);
+    const loadWeight = this.bookingForm.get('loadWeight')?.value;
+    const LoadweightUom = this.bookingForm.get('loadWeightUom')?.value;
+
+    if (!totalWeightMt && loadWeight && LoadweightUom && this.shipmentDetailsArray?.length === 0) { 
+      totalWeightMt = this.convertWeightToMt(loadWeight, LoadweightUom);
+    }
+
+    if(!totalWeightMt && !loadWeight) {
+      // this.showErrorMessage('Total weight or Volume is required to fetch rates.');
+      return;
+    }
 
     const totalVolumeCft = shipmentRows.reduce((sum, row) => {
       const rowTotalVolume = Number(row?.totalVolume ?? 0);
@@ -5409,6 +5437,13 @@ readonly servicePayload = {
       distance: this.getTotalDistance() || 0,
       distanceUom
     };
+
+    if(materialGroup?.length) {
+      payload.materialGroups = materialGroup;
+    }
+    if(vehicleTypeId) {
+      payload.vehicleTypeId = vehicleTypeId;
+    }
     await this.commonFunctionService.postApi(endpoint, payload)
       .subscribe((response: any) => {
         this.processCharges(response?.data || []);
@@ -5431,6 +5466,7 @@ readonly servicePayload = {
         const taxRate = Number(charge.taxRate ?? 0);
         const taxValue = Number(charge.taxValue ?? ((chargeValue * taxRate) / 100));
         const totalAmount = Number(charge.totalAmount ?? (chargeValue + taxValue));
+        const materialGroup = charge.materialGroup || '';
 
         const includingCharge = Array.isArray(charge.includingCharge)
           ? charge.includingCharge.filter((id: any) => typeof id === 'string' && id.trim().length > 0)
@@ -5460,6 +5496,7 @@ readonly servicePayload = {
           taxRate,
           taxValue: Number.isFinite(taxValue) ? taxValue : 0,
           totalAmount: Number.isFinite(totalAmount) ? totalAmount : 0,
+          materialGroup,
           subServiceId: charge.subServiceId
         });
         this.autoSaveCharge();
@@ -5488,8 +5525,10 @@ readonly servicePayload = {
       return;
     }
     // Check for duplicate by all required fields
-    const requiredFields = ['chargeTypeId'];
+    const requiredFields = ['chargeTypeId','materialGroup'];
     if (this.isDuplicateEntry(this.ChargeArray, requiredFields, this.tempChargeForm.value, this.editingChargeIndex)) {
+      this.tempChargeForm.reset();
+      this.editingChargeIndex = null;
       return;
     }
 
@@ -6018,6 +6057,7 @@ readonly servicePayload = {
 
       this.tempShipmentForm.patchValue({
         hsnCode: selectedOption.data?.hsnCode?.hsnSacCode || '',
+        materialGroup: selectedOption.data?.materialGroup?.codeValue || '',
       });
       // Clear existing auto-populated instructions first
       this.clearAutoPopulatedInstructions();
@@ -6179,6 +6219,12 @@ readonly servicePayload = {
     const optObj = { label: item.vehicleType, value: item.id, data: item };
     const idx = this.vehicleTypeOptions.findIndex(o => o.value === item.id);
     if (idx === -1) this.vehicleTypeOptions.push(optObj); else this.vehicleTypeOptions[idx] = optObj;
+    this.addChargetable();
+  }
+
+
+  onVehicleTypeChange(event: any): void {
+    this.addChargetable();
   }
 
   onRiskCoverOptionSelect(item: any): void {

@@ -145,13 +145,9 @@ export class BulkFileUploadComponent {
     this.uploadService.sampleDownload(payload).subscribe({
       next: (res: any) => {
         const responseUrl = res?.data?.fileUrl;
-
         if (responseUrl) {
           const baseUrl = environment.baseUrls.api.replace(/\/$/, '');
-          const fileUrl = baseUrl +
-            (responseUrl.startsWith('/')
-              ? responseUrl
-              : '/' + responseUrl);
+          const fileUrl = baseUrl + (responseUrl.startsWith('/') ? responseUrl : '/' + responseUrl);
           const link = document.createElement('a');
           link.href = fileUrl;
           link.download = '';
@@ -165,6 +161,10 @@ export class BulkFileUploadComponent {
         }
         this.isDownloading = false;
       },
+      error: (err: any) => {
+        this.isDownloading = false;
+        this.utilityService.showError(err?.error?.message || 'Sample download failed');
+      }
     });
   }
 

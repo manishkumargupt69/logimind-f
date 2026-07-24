@@ -7,20 +7,23 @@
       </app-stepper>
 
       <!-- Common Summary Header Section -->
-      <app-job-sheet-summary-header
-        [location]="locationHeaderName"
-        [jobSheetType]="jobSheetTypeHeaderName"
-        [store]="storeHeaderName"
-        [vehicleNumber]="vehicleNumberHeader"
-        [currentKm]="store.currentKm"
-        [kmRun]="store.kmRun"
-        [driverName]="driverNameHeader"
-        [tripSheetNumber]="tripSheetNumberHeader"
-        [tripSheetStatus]="tripSheetStatusHeader"
-        [supervisor]="supervisorHeaderName"
-        [tyreSupervisor]="tyreSupervisorHeaderName">
-      </app-job-sheet-summary-header>
-
+      @if(currentStep !== 8) {
+        <app-job-sheet-summary-header
+          [jobSheetNumber]="jobSheetNumberHeader"
+          [jobSheetStatus]="jobSheetStatusHeader"
+          [location]="locationHeaderName"
+          [jobSheetType]="jobSheetTypeHeaderName"
+          [store]="storeHeaderName"
+          [vehicleNumber]="vehicleNumberHeader"
+          [currentKm]="store.currentKm"
+          [kmRun]="store.kmRun"
+          [driverName]="driverNameHeader"
+          [tripSheetNumber]="tripSheetNumberHeader"
+          [tripSheetStatus]="tripSheetStatusHeader"
+          [supervisor]="supervisorHeaderName"
+          [tyreSupervisor]="tyreSupervisorHeaderName">
+        </app-job-sheet-summary-header>
+      }
       <div class="step-content">
         <form [formGroup]="jobSheetForm" (ngSubmit)="onSubmit()">
 
@@ -117,6 +120,7 @@
           <div *ngIf="currentStep === 8" class="step-panel">
             <app-step8-review [formGroup]="jobSheetForm" [isReadOnly]="isReadOnly" [ormList]="ormList"
               [vehicleInfo]="store.vehicleInfo" [driverInfo]="store.driverInfo" [lastKm]="store.lastKm"
+              [prevJobSheetCompletionDate]="store.prevJobSheetCompletionDate"
               [initialValue]="store.initialValue()" [locationOptions]="locationOptions"
               [jobSheetTypeOptions]="jobSheetTypeOptions" [vehicleOptions]="vehicleOptions"
               [workshopOptions]="workshopOptions" [supervisorOptions]="supervisorOptions"
