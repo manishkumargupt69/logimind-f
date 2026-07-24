@@ -10,6 +10,11 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { JobSheetFacadeService } from '../../job-sheet-facade.service';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 
+import { ApiClientService } from '@/core/api/api-client.service';
+import { FleetService } from '@/pages/masterData/fleet/fleet.service';
+import { Router } from '@angular/router';
+import { catchError, of } from 'rxjs';
+
 @Component({
   selector: 'app-step8-review',
   standalone: true,
@@ -23,8 +28,15 @@ export class Step8ReviewComponent implements OnInit {
   private facade = inject(JobSheetFacadeService);
   private cdr = inject(ChangeDetectorRef);
   private sanitizer = inject(DomSanitizer);
+  private fleetService = inject(FleetService);
+  private apiClient = inject(ApiClientService);
+  private router = inject(Router);
 
   private safeUrlCache = new Map<string, SafeResourceUrl>();
+
+  counsellingDialogVisible = false;
+  counsellingLoading = false;
+  counsellingList: any[] = [];
 
   @Input() formGroup: FormGroup | null = null;
   @Input() isReadOnly = false;
@@ -32,6 +44,7 @@ export class Step8ReviewComponent implements OnInit {
   @Input() vehicleInfo: any = null;
   @Input() driverInfo: any = null;
   @Input() lastKm = 0;
+  @Input() prevJobSheetCompletionDate: string | null = null;
   @Input() initialValue: any = null;
 
   @Input() locationOptions: any[] = [];
@@ -223,5 +236,108 @@ export class Step8ReviewComponent implements OnInit {
 
   getAudioUrl(url: string): SafeResourceUrl | null {
     return url ? this.getSafeUrl(url) : null;
+  }
+
+  onViewCounselling(): void {
+    this.counsellingDialogVisible = true;
+    this.loadDriverCounselling();
+  }
+
+  loadDriverCounselling(): void {
+    this.counsellingLoading = true;
+    const vehicleNo = this.vehicleNumberName && this.vehicleNumberName !== '-' ? this.vehicleNumberName : '';
+    const rawVehicleId = this.basicInfo?.vehicleId;
+    const vehicleId = (rawVehicleId && typeof rawVehicleId === 'object' ? rawVehicleId.value : rawVehicleId) ||
+                      this.vehicleInfo?.id ||
+                      (typeof this.initialValue?.vehicle === 'object' ? this.initialValue?.vehicle?.id : null) ||
+                      this.initialValue?.vehicleId;
+
+    const workItemsPayload: any = {
+      page: 1,
+      limit: 1,
+      sortBy: 'currentDate',
+      sortOrder: 'desc',
+      select: {
+        jobSheetId: true,
+        jobSheet: {
+          select: {
+            jobSheetNumber: true
+          }
+        },
+        kmReading: true,
+        currentDate: true
+      },
+      filters: vehicleId ? { vehicleId } : (vehicleNo ? { vehicleNumber: vehicleNo } : {})
+    };
+
+    this.apiClient.post('jobSheet/search-work-items', workItemsPayload).pipe(
+      catchError(() => of(null))
+    ).subscribe((res: any) => {
+      const workItemData = res?.data?.data?.[0] || res?.data?.[0];
+      const lastJobSheetDate = workItemData?.currentDate ||
+                               workItemData?.jobSheet?.currentDate ||
+                               workItemData?.createdAt ||
+                               this.prevJobSheetCompletionDate ||
+                               this.initialValue?.prevJobSheetCompletionDate ||
+                               this.basicInfo?.vehicleInDate;
+
+      const dateFilter: any = {
+        lte: new Date().toISOString()
+      };
+
+      if (lastJobSheetDate) {
+        dateFilter.gte = new Date(lastJobSheetDate).toISOString();
+      }
+
+      const counsellingPayload: any = {
+        page: 1,
+        limit: 50,
+        sortBy: 'createdAt',
+        sortOrder: 'desc',
+        select: {
+          id: true,
+          counceillingDate: true,
+          docNumber: true,
+          fleetName: true,
+          segmentName: true,
+          fleetSupervisorName: true,
+          fleetSupervisorRemarks: true,
+          docType: {
+            select: {
+              codeValue: true
+            }
+          },
+          driver: {
+            select: {
+              nameCode: true
+            }
+          }
+        },
+        filters: {
+          counceillingDate: dateFilter,
+          vehicle: {
+            vehicleNumber: vehicleNo
+          }
+        }
+      };
+
+      this.fleetService.getDriverCounselling(counsellingPayload).subscribe({
+        next: (counsellingRes: any) => {
+          this.counsellingList = counsellingRes?.data?.data || counsellingRes?.data || [];
+          this.counsellingLoading = false;
+          this.cdr.markForCheck();
+        },
+        error: () => {
+          this.counsellingList = [];
+          this.counsellingLoading = false;
+          this.cdr.markForCheck();
+        }
+      });
+    });
+  }
+
+  navigateToCounsellingMaster(): void {
+    this.counsellingDialogVisible = false;
+    this.router.navigate(['/masterData/fleet/driverCounselling']);
   }
 }
