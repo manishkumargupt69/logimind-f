@@ -15,6 +15,8 @@ export class JobSheetSummaryHeaderComponent {
   readonly translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
 
+  @Input() jobSheetNumber: string = '-';
+  @Input() jobSheetStatus: string = '-';
   @Input() location: string = '-';
   @Input() jobSheetType: string = '-';
   @Input() store: string = '-';
