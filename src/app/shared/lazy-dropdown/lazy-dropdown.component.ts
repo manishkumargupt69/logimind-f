@@ -426,6 +426,10 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
 
     this.isLoading = true;
     this.cdr.markForCheck();
+    if(searchTerm){
+      this.allLoadedOptions = [];
+      this.options = [];
+    } 
     const activeRequestVersion = this.requestVersion;
     // Use explicit labelField first; fall back to payload.sortBy (the primary display field)
     // so the typed search value is always forwarded to the API even when labelField is not set.
