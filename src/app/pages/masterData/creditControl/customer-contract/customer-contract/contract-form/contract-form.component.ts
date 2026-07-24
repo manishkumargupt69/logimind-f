@@ -64,7 +64,7 @@ interface TransportValidationResult {
   _rowIndex: number;
   service?: string; serviceId?: string | null;
   subService?: string; subServiceId?: string | null;
-  materialGroup?: string | null;
+  materialGroup?: string | null; materialGroupId?: string | null;
   vehicleType?: string; vehicleTypeId?: string | null;
   geoType?: string;             // no geoTypeId in response  geoType is used as-is
   fromGeoName?: string; fromGeoNameId?: string | null;
@@ -82,7 +82,7 @@ interface NtValidationResult {
   _rowIndex: number;
   service?: string; serviceId?: string | null;
   subService?: string; subServiceId?: string | null;
-  materialGroup?: string | null;
+  materialGroup?: string | null; materialGroupId?: string | null;
   geoType?: string;             // no geoTypeId in response  geoType is used as-is
   GeoName?: string; GeoNameId?: string | null;
   deliveryZone?: string;        // auto-resolved by backend  returned as string, no ID
@@ -750,12 +750,12 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
   get transportCanImport(): boolean {
     return this.transportValidated &&
       this.transportExcelRows.length > 0 &&
-      this.transportExcelRows.every(r => r.errors.length === 0 && r.serverErrors.length === 0);
+      this.transportExcelRows.every(r => r.errors.length === 0 && r.serverErrors.length === 0 && r.serverValid);
   }
   get ntCanImport(): boolean {
     return this.ntValidated &&
       this.ntExcelRows.length > 0 &&
-      this.ntExcelRows.every(r => r.errors.length === 0 && r.serverErrors.length === 0);
+      this.ntExcelRows.every(r => r.errors.length === 0 && r.serverErrors.length === 0 && r.serverValid);
   }
   get ntSelectedCount(): number { return this.ntExcelRows.filter(r => r.isValid && r.selected).length; }
 
@@ -4133,6 +4133,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
     // Always reset resolved IDs before applying a fresh API response.
     row.mapped.serviceId = null;
     row.mapped.subServiceId = null;
+    row.mapped.materialGroupId = null;
     row.mapped.vehicleTypeId = null;
     row.mapped.chargeTypeId = null;
     row.mapped.includingChargeTypeIds = [];
@@ -4149,9 +4150,16 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
       else errs.push(`Sub Service "${row.mapped.subService}" not found`);
     }
 
-    // Material Group (plain string label)
+    // Material Group -> ID / Value (optional)
     if (row.mapped.materialGroup) {
-      row.mapped.materialGroup = result.materialGroup || row.mapped.materialGroup;
+      if (result.materialGroupId) {
+        row.mapped.materialGroupId = result.materialGroupId;
+        row.mapped.materialGroup = result.materialGroup || row.mapped.materialGroup;
+      } else if (result.materialGroup) {
+        row.mapped.materialGroup = result.materialGroup;
+      } else {
+        errs.push(`Material Group "${row.mapped.materialGroup}" not found`);
+      }
     }
 
     // Vehicle Type ? ID (optional)
@@ -4253,6 +4261,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
     // Always reset resolved IDs before applying a fresh API response.
     row.mapped.serviceId = null;
     row.mapped.subServiceId = null;
+    row.mapped.materialGroupId = null;
     row.mapped.chargeTypeId = null;
     row.mapped.includingChargeTypeIds = [];
 
@@ -4268,9 +4277,16 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
       else errs.push(`Sub Service "${row.mapped.subService}" not found`);
     }
 
-    // Material Group (plain string label)
+    // Material Group -> ID / Value (optional)
     if (row.mapped.materialGroup) {
-      row.mapped.materialGroup = result.materialGroup || row.mapped.materialGroup;
+      if (result.materialGroupId) {
+        row.mapped.materialGroupId = result.materialGroupId;
+        row.mapped.materialGroup = result.materialGroup || row.mapped.materialGroup;
+      } else if (result.materialGroup) {
+        row.mapped.materialGroup = result.materialGroup;
+      } else {
+        errs.push(`Material Group "${row.mapped.materialGroup}" not found`);
+      }
     }
 
     // Charge Type ? ID (optional)
@@ -4419,10 +4435,19 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
           this.transportValidated = true;
           this.cdr.markForCheck();
         },
-        error: () => {
+        error: (err: any) => {
           this.transportValidating = false;
-          selectedRows.forEach(r => { r.validated = true; r.serverValid = true; r.editing = false; });
-          this.transportValidated = true;
+          const errMsg = err?.error?.message || 'Server validation failed. Please check your data or try again.';
+          selectedRows.forEach(r => {
+            r.validated = true;
+            r.serverValid = false;
+            r.editing = true;
+            r.selected = false;
+            if (!r.serverErrors.includes(errMsg)) {
+              r.serverErrors.push(errMsg);
+            }
+          });
+          this.transportValidated = false;
           this.cdr.markForCheck();
         }
       });
@@ -4544,10 +4569,19 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
           this.ntValidated = true;
           this.cdr.markForCheck();
         },
-        error: () => {
+        error: (err: any) => {
           this.ntValidating = false;
-          selectedRows.forEach(r => { r.validated = true; r.serverValid = true; r.editing = false; });
-          this.ntValidated = true;
+          const errMsg = err?.error?.message || 'Server validation failed. Please check your data or try again.';
+          selectedRows.forEach(r => {
+            r.validated = true;
+            r.serverValid = false;
+            r.editing = true;
+            r.selected = false;
+            if (!r.serverErrors.includes(errMsg)) {
+              r.serverErrors.push(errMsg);
+            }
+          });
+          this.ntValidated = false;
           this.cdr.markForCheck();
         }
       });
@@ -4726,9 +4760,17 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
           );
           this.cdr.markForCheck();
         },
-        error: () => {
+        error: (err: any) => {
           this.rowValidating[index] = false;
-          row.validated = true; row.serverValid = true; row.isValid = true; row.selected = true; row.editing = false;
+          const errMsg = err?.error?.message || 'Server validation failed. Please check your data or try again.';
+          row.validated = true;
+          row.serverValid = false;
+          row.editing = true;
+          row.selected = false;
+          if (!row.serverErrors.includes(errMsg)) {
+            row.serverErrors.push(errMsg);
+          }
+          this.transportValidated = false;
           this.cdr.markForCheck();
         }
       });
@@ -4791,9 +4833,17 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
           );
           this.cdr.markForCheck();
         },
-        error: () => {
+        error: (err: any) => {
           this.rowValidating[index] = false;
-          row.validated = true; row.serverValid = true; row.isValid = true; row.selected = true; row.editing = false;
+          const errMsg = err?.error?.message || 'Server validation failed. Please check your data or try again.';
+          row.validated = true;
+          row.serverValid = false;
+          row.editing = true;
+          row.selected = false;
+          if (!row.serverErrors.includes(errMsg)) {
+            row.serverErrors.push(errMsg);
+          }
+          this.ntValidated = false;
           this.cdr.markForCheck();
         }
       });
