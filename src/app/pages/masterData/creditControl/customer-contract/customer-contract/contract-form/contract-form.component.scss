@@ -8,16 +8,26 @@ button[disabled],
 /* ── Inline row-edit table cells (Transport Rate Charts) ──────── */
 .trc-cell {
   width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
   ::ng-deep .p-dropdown,
   ::ng-deep .p-multiselect,
   ::ng-deep p-datepicker {
     width: 100%;
+    max-width: 100%;
     font-size: 0.78rem;
+    box-sizing: border-box;
   }
   ::ng-deep .p-dropdown .p-dropdown-label,
   ::ng-deep .p-multiselect .p-multiselect-label {
     font-size: 0.78rem;
     padding: 0.2rem 0.4rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+    display: block;
   }
 }
 

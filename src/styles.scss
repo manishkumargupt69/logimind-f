@@ -711,6 +711,12 @@ table td {
 
 .layout-sidebar {
   top: 3.4rem;
+  z-index: 1101 !important;
+}
+
+.p-multiselect-panel,
+.p-dropdown-panel {
+  max-width: 90vw !important;
 }
 
 .max-w-8xl {
