@@ -84,7 +84,7 @@
               [class.sft-td--nowrap]="col.wrap === false">
             <ng-container *ngIf="cellTemplates && cellTemplates[col.key]; else defaultCell">
               <ng-container
-                *ngTemplateOutlet="cellTemplates[col.key]; context: { $implicit: pr.row, origIdx: pr.originalIndex, displayValue: pr.displayValues[ci] }">
+                *ngTemplateOutlet="cellTemplates[col.key]; context: { $implicit: pr.row, origIdx: pr.originalIndex, displayValue: pr.displayValues[ci], col: col, key: col.key }">
               </ng-container>
             </ng-container>
             <ng-template #defaultCell>

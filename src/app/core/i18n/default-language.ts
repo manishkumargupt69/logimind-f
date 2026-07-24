@@ -380,10 +380,15 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "tripTracking": "Trip Tracking",
         "orderTracking": "Order Tracking",
         "customerGoodsTracking": "Customer Goods Tracking",
-        "ormDetails": "ORM Details"
+        "ormDetails": "ORM Details",
+        "jobSheetInformation": "Job Sheet Information",
+        "locationStoreInfo": "Location & Store",
+        "vehicleTripInformation": "Vehicle & Trip Information",
+        "supervisorInformation": "Supervisor Information"
     },
     "placeholder": {
         "autofilledFromNearestCity": "Auto-filled from Nearest City",
+        "enterMaterialGroupOptional": "Enter Material Group (Optional)",
         "itemType": "Select Item Type",
         "enterCode": "Enter Code",
         "selectVehicleCategory": "Select Vehicle Category",
@@ -1739,7 +1744,10 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "userCardKitId": "User Card Kit ID",
         "vehicleDriverAssignment": "Vehicle & Driver Assignment",
         "jobSheetNumber": "Job Sheet Number",
-        "mechanic": "Mechanic"
+        "mechanic": "Mechanic",
+        "kmRan": "KM Ran",
+        "tripSheetNumber": "Trip Sheet No.",
+        "tyreSupervisor": "Tyre Supervisor"
     },
     "errorMessages": {
         "formInvalid": "Please fill all required fields correctly.",
