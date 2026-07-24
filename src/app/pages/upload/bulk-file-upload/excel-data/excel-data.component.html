@@ -41,6 +41,12 @@
             </div>
           </th>
 
+          <th pFrozenColumn [frozen]="true" alignFrozen="right" style="min-width: 80px; max-width: 90px">
+            <div class="th-inline">
+              <span class="th-label">Status</span>
+            </div>
+          </th>
+
           <th pFrozenColumn [frozen]="true" alignFrozen="right" style="min-width: 90px; max-width: 90px">
             <div class="th-inline">
               <span class="th-label">Error Message</span>
@@ -59,7 +65,18 @@
           <td *ngFor="let col of tableColumns" style="min-width: 90px" [title]="row[col.field] ?? ''">
             {{ row[col.field] ?? '-' }}
           </td>
-
+          <!-- status of each row -->
+          <td pFrozenColumn [frozen]="true" alignFrozen="right" style="min-width: 80px; max-width: 90px"
+            [ngClass]="{'bg-red-50': row.errorMessage}">
+            <span *ngIf="row.errorMessage; else successStatus" class="status-badge text-red-600 bg-red-100">
+              Failed
+            </span>
+            <ng-template #successStatus>
+              <span class="status-badge text-green-600 bg-green-100">
+                Success
+              </span>
+            </ng-template>
+          </td>
           <!-- Error Message column — View button only for error rows -->
           <td pFrozenColumn [frozen]="true" alignFrozen="right" style="min-width: 90px; max-width: 90px"
             [ngClass]="{'bg-red-50': row.errorMessage}">
@@ -97,7 +114,7 @@
 
       <ng-template pTemplate="emptymessage">
         <tr>
-          <td [attr.colspan]="tableColumns.length + 2" class="text-center p-4">
+          <td [attr.colspan]="tableColumns.length + 3" class="text-center p-4">
             No data found
           </td>
         </tr>
@@ -153,7 +170,7 @@
           </button>
         </ng-container>
         <ng-container *ngIf="isDialogEditing">
-          <button pButton type="button" icon="pi pi-check" label="Save"
+          <button pButton type="button" icon="pi pi-check" label="Save & Proceed"
             class="p-button-sm p-button-success p-button-outlined" [disabled]="isDialogSaving" (click)="onDialogSave()">
           </button>
           <button pButton type="button" icon="pi pi-times" label="Cancel"

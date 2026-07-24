@@ -1,6 +1,6 @@
 import { CustomDropdownFilterComponent } from './filters/custom-dropdown-filter.component';
 import { TmsDatePipe } from '@/shared/pipe/tms-date.pipe';
-import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges, ChangeDetectorRef, effect, inject, OnDestroy } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges, ChangeDetectorRef, effect, inject, OnDestroy, ViewChild, TemplateRef } from '@angular/core';
 import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { NavigationDataService } from '@/shared/services/navigation-data.service';
@@ -31,6 +31,7 @@ import { PrintPreviewService, PrintConfig } from '@/shared/services/print-previe
 import { PrintPreviewModalComponent } from '@/shared/print-preview-modal/print-preview-modal.component';
 import { ApprovalHistoryModalComponent } from '@/shared/components/approval-history-modal/approval-history-modal.component';
 import { ApprovalHistoryConfig } from '@/shared/services/approval-history.service';
+import { SortableFilterTableComponent, SortableFilterColumn } from './components/sortable-filter-table/sortable-filter-table.component';
 ModuleRegistry.registerModules([AllCommunityModule]);
 
 @Component({
@@ -63,6 +64,7 @@ export class HtmlTooltipComponent {
     primeNgModules,
     PrintPreviewModalComponent,
     ApprovalHistoryModalComponent,
+    SortableFilterTableComponent,
   ],
   template: `
 <div class="master-list-shell">
@@ -305,18 +307,24 @@ export class HtmlTooltipComponent {
       (filterChanged)="onFilterChanged($event)"
     ></ag-grid-angular>
 
-    <p-dialog header="Details" [(visible)]="showNestedDialog" [modal]="true" [style]="{width: '800px'}" [maximizable]= "true" [resizable]="true">
-    <ag-grid-angular
-    style="width: 100%; height: 400px;"
-    [rowData]="nestedRowData"
-    [gridOptions]="gridOptions"
-    [columnDefs]="nestedColumnDefs"
-    [defaultColDef]="{ resizable: true, sortable: false, filter: true, headerClass: 'ag-center-header',}"
-    [ngClass]="theme.className"
-    [ngStyle]="theme.style"
-    ></ag-grid-angular>
+    <p-dialog [header]="t('label.details', 'Details')" [(visible)]="showNestedDialog" [modal]="true" [style]="{width: '90dvw'}" [maximizable]="true" [resizable]="true">
+      <app-sortable-filter-table
+        [data]="nestedRowData"
+        [columns]="nestedColumns"
+        [cellTemplates]="nestedCellTemplates"
+        [rowsVisible]="10">
+      </app-sortable-filter-table>
     </p-dialog>
-    <p-dialog header="Preview" [(visible)]="showHtmlDialog" [modal]="true" [style]="{width: '800px', maxHeight: '80vh'}" [maximizable]="true" [resizable]="true">
+
+    <ng-template #nestedButtonTemplate let-row let-key="key">
+      <button
+        type="button"
+        style="padding: 4px 10px; margin: 2px 0; background-color: rgb(133, 165, 197); color: #ffffff; border: 1px solid #ccc; border-radius: 4px; font-size: 12px; line-height: 1; cursor: pointer;"
+        (click)="onNestedButtonClick(row, key)">
+        {{ getNestedButtonLabel(key) }}
+      </button>
+    </ng-template>
+    <p-dialog header="Preview" [(visible)]="showHtmlDialog" [modal]="true" [style]="{width: '90dvw', maxHeight: '80vh'}" [maximizable]="true" [resizable]="true">
       <div [innerHTML]="htmlDialogContent" style="padding: 0.5rem; overflow: auto;"></div>
     </p-dialog>
   </div>
@@ -1000,7 +1008,10 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
   settingOwnerId: string = '';
   showNestedDialog = false;
   nestedRowData: any[] = [];
-  nestedColumnDefs: ColDef[] = [];
+  nestedColumns: SortableFilterColumn[] = [];
+  nestedCellTemplates: { [key: string]: TemplateRef<any> } = {};
+  nestedButtonConfigs: { [key: string]: any } = {};
+  @ViewChild('nestedButtonTemplate', { static: true }) nestedButtonTemplate!: TemplateRef<any>;
   showHtmlDialog = false;
   htmlDialogContent = '';
 
@@ -2019,60 +2030,78 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
 
+  private resolveNestedValue(row: any, field: string): string {
+    if (!row || !field) return '';
+    if (Object.prototype.hasOwnProperty.call(row, field)) {
+      const val = row[field];
+      return val != null ? String(val) : '';
+    }
+    const parts = field.split('.');
+    let val = row;
+    for (const part of parts) {
+      if (val == null) return '';
+      val = val[part];
+    }
+    return val != null ? String(val) : '';
+  }
+
+  onNestedButtonClick(row: any, field: string): void {
+    const config = this.nestedButtonConfigs[field];
+    if (!config) return;
+    const router = config.router || this.router;
+    if (!router) return;
+
+    if (config.passRowData) {
+      this.navigationDataService.setData(row);
+    }
+    router.navigate([config.path], {
+      queryParams: {
+        mode: 'edit',
+        returnUrl: router.url
+      }
+    });
+  }
+
+  getNestedButtonLabel(field: string): string {
+    return this.nestedButtonConfigs[field]?.buttonLabel || 'Add';
+  }
+
   openNestedDialog(nestedData: any[], parentColDef?: any) {
     if (!Array.isArray(nestedData)) {
       return;
     }
     this.nestedRowData = nestedData;
+    this.nestedCellTemplates = {};
+    this.nestedButtonConfigs = {};
 
     if (parentColDef?.nestedHeaders && Array.isArray(parentColDef.nestedHeaders)) {
       const router = parentColDef.router;
-      this.nestedColumnDefs = parentColDef.nestedHeaders.map((nh: any) => {
+      this.nestedColumns = parentColDef.nestedHeaders.map((nh: any) => {
+        const fieldKey = nh.field;
         if (nh.button === true && nh.path) {
-          return {
-            field: nh.field,
-            headerName: nh.headerName || nh.field,
-            width: 150,
-            cellRenderer: (params: any) => {
-              return `<button style="padding: 4px 10px; margin: 4px 0; background-color:rgb(133, 165, 197); border: 1px solid #ccc; border-radius: 4px; font-size: 12px; line-height: 1; cursor: pointer;">${nh.buttonLabel || 'Add'}</button>`;
-            },
-            onCellClicked: (params: any) => {
-              if (!router) {
-                return;
-              }
-              if (nh.passRowData) {
-                this.navigationDataService.setData(params.data);
-                router.navigate([nh.path], {
-                  queryParams: {
-                    mode: 'edit',
-                    returnUrl: router.url
-                  }
-                });
-              } else {
-                router.navigate([nh.path], {
-                  queryParams: {
-                    mode: 'edit',
-                    returnUrl: router.url
-                  }
-                });
-              }
-            }
-          };
+          this.nestedButtonConfigs[fieldKey] = { ...nh, router };
+          if (this.nestedButtonTemplate) {
+            this.nestedCellTemplates[fieldKey] = this.nestedButtonTemplate;
+          }
         }
         return {
-          field: nh.field,
-          headerName: nh.headerName || nh.field,
-          width: 150,
+          key: fieldKey,
+          header: nh.headerName || fieldKey,
+          sortable: true,
+          filterable: true,
+          getValue: (row: any) => this.resolveNestedValue(row, fieldKey)
         };
       });
-    }
-    else if (nestedData.length > 0) {
-      this.nestedColumnDefs = Object.keys(nestedData[0]).map(key => ({
-        field: key,
-        headerName: key.charAt(0).toUpperCase() + key.slice(1),
+    } else if (nestedData.length > 0) {
+      this.nestedColumns = Object.keys(nestedData[0]).map(key => ({
+        key: key,
+        header: key.charAt(0).toUpperCase() + key.slice(1),
+        sortable: true,
+        filterable: true,
+        getValue: (row: any) => this.resolveNestedValue(row, key)
       }));
     } else {
-      this.nestedColumnDefs = [];
+      this.nestedColumns = [];
     }
 
     this.showNestedDialog = true;
