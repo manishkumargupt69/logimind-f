@@ -315,8 +315,10 @@ export class ConfigFormComponent implements OnInit {
       this.messageService.add({ severity: 'success', summary: 'Success', detail });
       this.router.navigate([this.returnUrl]);
     };
-    const onError = () =>
-      this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to save configuration.' });
+    
+    const onError = () =>{
+      // this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to save configuration.' });
+    }
 
     if (editConfig?.id) {
       this.masterDataService.updateConfigFormList(payload, editConfig.id)
