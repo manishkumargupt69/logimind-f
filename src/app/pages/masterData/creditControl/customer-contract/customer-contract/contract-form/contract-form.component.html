@@ -543,6 +543,8 @@
                                         [options]="chargeTypeOptions" optionLabel="label" optionValue="value"
                                         [filter]="true" (onFilter)="onChargeTypeFilter($event)" (onPanelShow)="onChargeTypePanelShow($event)"
                                         [placeholder]="t('placeholder.selectIncludingChargeType', 'Services Included')"
+                                        [maxSelectedLabels]="1"
+                                        [selectedItemsLabel]="'{0} selected'"
                                         styleClass="w-full p-inputtext-sm">
                                     </p-multi-select>
                                 </ng-container>
@@ -848,6 +850,8 @@
                                         [options]="chargeTypeOptions" optionLabel="label" optionValue="value"
                                         [filter]="true" (onFilter)="onChargeTypeFilter($event)" (onPanelShow)="onChargeTypePanelShow($event)"
                                         [placeholder]="t('placeholder.selectIncludingChargeType', 'Including Charge Type')"
+                                        [maxSelectedLabels]="1"
+                                        [selectedItemsLabel]="'{0} selected'"
                                         styleClass="w-full p-inputtext-sm">
                                     </p-multi-select>
                                 </ng-container>
