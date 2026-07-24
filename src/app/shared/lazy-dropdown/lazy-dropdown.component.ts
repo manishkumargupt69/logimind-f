@@ -38,6 +38,7 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
   @Input() selectedOptionData: any = null;
   @Output() valueChange = new EventEmitter<any>();
   @Output() optionSelect = new EventEmitter<any>();
+  @Output() onChange = new EventEmitter<any>();
   @Input() responseTransform?: (res: any) => any[];
   @Input() appendToBody: boolean = true;
   @Input() showClear: boolean = true;
@@ -498,6 +499,7 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
     this.onChangeCallback(this.value);
     this.onTouchedCallback();
     this.optionSelect.emit(option);
+    this.onChange.emit(option);
 
     this.isOpen = false;
     this.searchText = '';
@@ -519,6 +521,7 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
     this.onChangeCallback(null);
     this.onTouchedCallback();
     this.optionSelect.emit(null);
+    this.onChange.emit(null);
     this.cdr.markForCheck();
   }
 

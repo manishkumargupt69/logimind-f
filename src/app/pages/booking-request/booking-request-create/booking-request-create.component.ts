@@ -5389,6 +5389,7 @@ readonly servicePayload = {
     const volumeUom = 'CFT';
     const distanceUom = 'KM';
     const materialIds = shipmentRows.map(item => item.materialId);
+    const vehicleTypeId = this.bookingForm.get('vehicleTypeId')?.value;
 
     let totalWeightMt = shipmentRows.reduce((sum, row) => {
       const rowTotalWeight = Number(row?.totalWeight ?? 0);
@@ -5427,6 +5428,9 @@ readonly servicePayload = {
 
     if(materialIds.length) {
       payload.materialIds = materialIds;
+    }
+    if(vehicleTypeId) {
+      payload.vehicleTypeId = vehicleTypeId;
     }
     await this.commonFunctionService.postApi(endpoint, payload)
       .subscribe((response: any) => {
@@ -6198,6 +6202,12 @@ readonly servicePayload = {
     const optObj = { label: item.vehicleType, value: item.id, data: item };
     const idx = this.vehicleTypeOptions.findIndex(o => o.value === item.id);
     if (idx === -1) this.vehicleTypeOptions.push(optObj); else this.vehicleTypeOptions[idx] = optObj;
+    this.addChargetable();
+  }
+
+
+  onVehicleTypeChange(event: any): void {
+    this.addChargetable();
   }
 
   onRiskCoverOptionSelect(item: any): void {
