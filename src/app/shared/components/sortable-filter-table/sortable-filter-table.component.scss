@@ -52,7 +52,7 @@
   background: #fff;
 
   thead tr {
-    background: #f3f4f6;
+    background: var(--topbar-bg, #1565C0);
   }
 
   /* Sticky header — stays fixed while body rows scroll underneath */
@@ -60,26 +60,28 @@
     position: sticky;
     top: 0;
     z-index: 2;
-    background: #f3f4f6; /* must be opaque so scrolling rows don't bleed through */
-    box-shadow: 0 1px 0 #e5e7eb; /* keeps the bottom border visible when stuck */
+    background-color: var(--topbar-bg, #1565C0) !important; /* must be opaque so scrolling rows don't bleed through */
+    color: var(--topbar-item-text-color, #ffffff) !important;
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.12); /* keeps the bottom border visible when stuck */
   }
 
   th {
     padding: 0.35rem 0.45rem;
     /* Simulate collapsed borders: right+bottom only; left only on first cell */
-    border-top: 1px solid #e5e7eb;
-    border-right: 1px solid #e5e7eb;
-    border-bottom: 1px solid #e5e7eb;
+    border-top: 1px solid rgba(0, 0, 0, 0.12);
+    border-right: 1px solid rgba(0, 0, 0, 0.12);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.12);
     border-left: none;
     font-weight: 600;
-    color: #374151;
+    background-color: var(--topbar-bg, #1565C0) !important;
+    color: var(--topbar-item-text-color, #ffffff) !important;
     vertical-align: middle;
     white-space: nowrap;
   }
 
   /* First th in every header row gets the left border */
   thead tr th:first-child {
-    border-left: 1px solid #e5e7eb;
+    border-left: 1px solid rgba(0, 0, 0, 0.12);
   }
 
   td {
@@ -141,7 +143,7 @@
 
   i {
     font-size: 0.72rem;
-    color: var(--topbar-item-text-color, #334155);
+    color: var(--topbar-item-text-color, #ffffff);
     pointer-events: none;
   }
 
@@ -152,7 +154,7 @@
 
 /* Sort icon states — same color regardless of sort direction */
 .sft-icon--neutral,
-.sft-icon--active { color: var(--topbar-item-text-color, #334155) !important; }
+.sft-icon--active { color: var(--topbar-item-text-color, #ffffff) !important; }
 
 /* ── Alignment ─────────────────────────────────────────────────────────────── */
 .sft-th--center, .sft-td--center { text-align: center; }
@@ -174,7 +176,8 @@
 
 thead th.sft-th--frozen-right {
   z-index: 4;
-  background: #f3f4f6;
+  background-color: var(--topbar-bg, #1565C0) !important;
+  color: var(--topbar-item-text-color, #ffffff) !important;
 }
 
 /* Even-row + hover must explicitly re-paint frozen-right cells */
