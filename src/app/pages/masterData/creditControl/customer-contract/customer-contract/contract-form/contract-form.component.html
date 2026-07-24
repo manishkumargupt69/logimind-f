@@ -298,22 +298,21 @@
                             </div>
                         </ng-template>
 
-                        <ng-template #trcMaterialTypeCol let-row let-origIdx="origIdx">
+                        <ng-template #trcMaterialGroupCol let-row let-origIdx="origIdx">
                             <div [formGroup]="row" class="trc-cell">
                                 <ng-container *ngIf="transportEditingSet.has(origIdx); else readMat">
-                                    <app-lazy-dropdown formControlName="materialTypeId" [appendToBody]="true"
-                                        [endpoint]="materialEndpoints.GET_ALL"
-                                        [payload]="{ sortBy: 'nameCode', sortOrder: 'asc' }"
-                                        optionLabel="nameCode" optionValue="id"
+                                    <app-lazy-dropdown formControlName="materialGroup" [appendToBody]="true"
+                                        [endpoint]="quickCodeEndpoints.GET_ALL"
+                                        [payload]="{ filters: { codeType: 'materialGroup' } }"
+                                        optionLabel="codeValue" optionValue="codeValue"
                                         [showClear]="true"
-                                        [selectedOptionData]="row.get('materialTypeId')?.value ? { id: row.get('materialTypeId')?.value, nameCode: getMaterialTypeLabel(row.get('materialTypeId')?.value) } : null"
-                                        (optionSelect)="onRowMaterialTypeSelect($event)"
-                                        [placeholder]="t('placeholder.selectMaterialType', 'Material Type')">
+                                        [selectedOptionData]="row.get('materialGroup')?.value ? { codeValue: getMaterialTypeLabel(row.get('materialGroup')?.value) } : null"
+                                        (optionSelect)="onRowMaterialGroupSelect($event, row)"
+                                        [placeholder]="t('placeholder.selectMaterialGroup', 'Material Group')">
                                     </app-lazy-dropdown>
                                 </ng-container>
                                 <ng-template #readMat>
-                                    <span class="trc-read-val">{{ getMaterialTypeLabel(row.get('materialTypeId')?.value)
-                                        || '—' }}</span>
+                                    <span class="trc-read-val">{{ getMaterialTypeLabel(row.get('materialGroup')?.value) }}</span>
                                 </ng-template>
                             </div>
                         </ng-template>
@@ -685,22 +684,21 @@
                             </div>
                         </ng-template>
 
-                        <ng-template #ntMaterialTypeCol let-row let-origIdx="origIdx">
+                        <ng-template #ntMaterialGroupCol let-row let-origIdx="origIdx">
                             <div [formGroup]="row" class="trc-cell">
                                 <ng-container *ngIf="ntEditingSet.has(origIdx); else readMat">
-                                    <app-lazy-dropdown formControlName="materialTypeId" [appendToBody]="true"
-                                        [endpoint]="materialEndpoints.GET_ALL"
-                                        [payload]="{ sortBy: 'nameCode', sortOrder: 'asc' }"
-                                        optionLabel="nameCode" optionValue="id"
+                                    <app-lazy-dropdown formControlName="materialGroup" [appendToBody]="true"
+                                        [endpoint]="quickCodeEndpoints.GET_ALL"
+                                        [payload]="{ filters: { codeType: 'materialGroup' } }"
+                                        optionLabel="codeValue" optionValue="codeValue"
                                         [showClear]="true"
-                                        [selectedOptionData]="row.get('materialTypeId')?.value ? { id: row.get('materialTypeId')?.value, nameCode: getMaterialTypeLabel(row.get('materialTypeId')?.value) } : null"
-                                        (optionSelect)="onRowMaterialTypeSelect($event)"
-                                        [placeholder]="t('placeholder.selectMaterialType', 'Select Material Type')">
+                                        [selectedOptionData]="row.get('materialGroup')?.value ? { codeValue: getMaterialTypeLabel(row.get('materialGroup')?.value) } : null"
+                                        (optionSelect)="onRowMaterialGroupSelect($event, row)"
+                                        [placeholder]="t('placeholder.selectMaterialGroup', 'Select Material Group')">
                                     </app-lazy-dropdown>
                                 </ng-container>
                                 <ng-template #readMat>
-                                    <span class="trc-read-val">{{ getMaterialTypeLabel(row.get('materialTypeId')?.value)
-                                        || '—' }}</span>
+                                    <span class="trc-read-val">{{ getMaterialTypeLabel(row.get('materialGroup')?.value) }}</span>
                                 </ng-template>
                             </div>
                         </ng-template>
@@ -1688,10 +1686,10 @@
                         </td>
                         <td class="excel-td">
                             <input *ngIf="hasRowError(row)" class="excel-inline-input"
-                                [(ngModel)]="row.mapped.materialType" [ngModelOptions]="{standalone:true}"
-                                placeholder="Material Type (optional)"
+                                [(ngModel)]="row.mapped.materialGroup" [ngModelOptions]="{standalone:true}"
+                                placeholder="Material Group (optional)"
                                 (ngModelChange)="onTransportRowFieldChange(row)" />
-                            <span *ngIf="!hasRowError(row)">{{ row.mapped.materialType || '-' }}</span>
+                            <span *ngIf="!hasRowError(row)">{{ row.mapped.materialGroup || '-' }}</span>
                         </td>
                         <td class="excel-td">
                             <input *ngIf="hasRowError(row)" class="excel-inline-input"
@@ -1953,9 +1951,9 @@
                         </td>
                         <td class="excel-td">
                             <input *ngIf="hasRowError(row)" class="excel-inline-input"
-                                [(ngModel)]="row.mapped.materialType" [ngModelOptions]="{standalone:true}"
-                                placeholder="Material Type (optional)" (ngModelChange)="onNtRowFieldChange(row)" />
-                            <span *ngIf="!hasRowError(row)">{{ row.mapped.materialType || '-' }}</span>
+                                [(ngModel)]="row.mapped.materialGroup" [ngModelOptions]="{standalone:true}"
+                                placeholder="Material Group (optional)" (ngModelChange)="onNtRowFieldChange(row)" />
+                            <span *ngIf="!hasRowError(row)">{{ row.mapped.materialGroup || '-' }}</span>
                         </td>
                         <td class="excel-td">
                             <input *ngIf="hasRowError(row)" class="excel-inline-input" [(ngModel)]="row.mapped.geoType"
