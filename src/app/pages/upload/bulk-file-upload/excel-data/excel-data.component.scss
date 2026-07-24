@@ -134,3 +134,56 @@
     align-items: center;
     justify-content: center;
 }
+
+// Force consistent row height regardless of cell content (badges etc.)
+:host ::ng-deep .p-datatable-tbody>tr>td {
+    height: 28px !important;
+    box-sizing: border-box;
+    vertical-align: middle;
+}
+
+// Status badge — tight, matches row height, no extra vertical space
+:host ::ng-deep .status-badge {
+    display: inline-block;
+    line-height: 1;
+    padding: 0.2rem 0.5rem;
+    font-size: 0.7rem;
+    font-weight: 600;
+    border-radius: 4px;
+    vertical-align: middle;
+}
+
+// Force consistent row height regardless of cell content (badges, buttons, etc.)
+:host ::ng-deep .p-datatable-tbody>tr>td {
+    height: 28px !important;
+    max-height: 28px !important;
+    padding: 0.2rem 0.4rem !important;
+    box-sizing: border-box;
+    vertical-align: middle;
+    overflow: hidden;
+}
+
+// Wrapper div inside Error Message cell — no extra height
+:host ::ng-deep .p-datatable-tbody td .flex.items-center.gap-2 {
+    height: 100%;
+    align-items: center;
+    line-height: 1;
+}
+
+// Compact the View / Edit / Delete buttons so they don't stretch row height
+:host ::ng-deep .p-datatable-tbody .p-button {
+    padding: 0.15rem 0.4rem !important;
+    height: 22px !important;
+    line-height: 1 !important;
+    font-size: 0.7rem !important;
+}
+
+:host ::ng-deep .p-datatable-tbody .p-button .p-button-icon {
+    font-size: 0.7rem !important;
+}
+
+:host ::ng-deep .p-datatable-tbody .p-button-rounded {
+    width: 22px !important;
+    height: 22px !important;
+    padding: 0 !important;
+}
