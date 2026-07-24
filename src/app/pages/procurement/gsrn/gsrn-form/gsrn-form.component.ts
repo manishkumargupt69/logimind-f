@@ -360,7 +360,8 @@ export class GsrnFormComponent {
       sortBy: 'nameCode',
       sortOrder: 'asc',
       include: {
-        oem: { select: { nameCode: true } }
+        oem: { select: { nameCode: true } },
+        make: { select: { nameCode: true } }
       }
     };
     if (itemSubGroupId) {
@@ -503,12 +504,13 @@ export class GsrnFormComponent {
       endpoint,
       searchTerm,
       'nameCode',
-      { sortBy: 'nameCode', sortOrder: 'asc', filters: { itemSubGroupId: this.gsrnDetailsInputForm.get('itemSubGroupId')?.value } }
+      { sortBy: 'nameCode', sortOrder: 'asc', filters: { itemSubGroupId: this.gsrnDetailsInputForm.get('itemSubGroupId')?.value }, include: { oem: { select: { nameCode: true } }, make: { select: { nameCode: true } } } }
     ).subscribe((res: any) => {
       const arr = res?.data?.data || [];
       this.itemOptions = arr.map((s: any) => ({
         value: s.id,
         label: s.nameCode,
+        fullData: s
       }));
     });
   }
@@ -839,7 +841,7 @@ export class GsrnFormComponent {
       this.gsrnDetailsInputForm.patchValue({
         itemCode: data.itemCode ?? '',
         itemDescription: data.description ?? '',
-        make: data.oem?.nameCode ?? '',
+        make: data.oem?.nameCode ?? data.make?.nameCode ?? '',
         poUom: data.uom ?? '',
         gsrnUom: data.uom ?? '',
       });
