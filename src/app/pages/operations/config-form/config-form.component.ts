@@ -67,7 +67,8 @@ export class ConfigFormComponent implements OnInit {
   // ── Static option lists ──────────────────────────────────────────────────
   formNameOptions = [
     { label: 'BookingForm', value: 'BookingForm' },
-    { label: 'GHUForm',     value: 'GHUForm'     },
+    { label: 'CN_Form', value: 'CN_Form' },
+    { label: 'GHUForm',     value: 'GHUForm'},
   ];
 
   /** Shown as a top-level dropdown — only one type at a time */
@@ -315,8 +316,10 @@ export class ConfigFormComponent implements OnInit {
       this.messageService.add({ severity: 'success', summary: 'Success', detail });
       this.router.navigate([this.returnUrl]);
     };
-    const onError = () =>
-      this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to save configuration.' });
+    
+    const onError = () =>{
+      // this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to save configuration.' });
+    }
 
     if (editConfig?.id) {
       this.masterDataService.updateConfigFormList(payload, editConfig.id)
