@@ -255,9 +255,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   loadFormConfig(): void {
     const endpoint = environment.baseUrls.api + this.endpoints.fetchFormConfig;
-    let formName = 'BookingForm';
+    let formName:any = 'BookingForm';
     if(this.fromPage === 'CN') {
-      formName = 'CN_Form';
+      formName = { in: ['CN_Form','BookingForm'] };
     }
     const payload = {
       filters: { formName: formName },
@@ -266,7 +266,13 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     };
     this.commonFunctionService.postApi(endpoint, payload).subscribe({
       next: (response: any) => {
-        this.formConfigs = response?.data?.data || [];
+        const configs = response?.data?.data || [];
+        const brFormConfigs = configs.filter((config: any) => config.formName === 'BookingForm');
+        const cnFormConfigs = configs.filter((config: any) => config.formName === 'CN_Form');
+        this.formConfigs = brFormConfigs;
+        if(this.fromPage === 'CN' && cnFormConfigs.length > 0) {
+          this.formConfigs= cnFormConfigs;
+        }
         this.updateVehicleTypeIdValidator();
       },
       error: () => { this.formConfigs = []; }
