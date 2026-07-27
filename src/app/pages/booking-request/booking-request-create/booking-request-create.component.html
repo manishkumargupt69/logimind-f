@@ -359,6 +359,7 @@
                   [selectedOptionData]="selectedTransportServiceOption"
                   [disabled]="isReadOnly"
                   [showClear]="!isReadOnly"
+                  (onResponse)="onTransportServiceResponse($event)"
                   [placeholder]="t('placeholder.selectServiceType', 'Select Service (FTL, PTL etc.)')"
                   (optionSelect)="onTransportServiceOptionSelect($event)"
                   class="w-full">
