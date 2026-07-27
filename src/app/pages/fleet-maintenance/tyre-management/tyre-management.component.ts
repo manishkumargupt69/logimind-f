@@ -7,13 +7,14 @@ import { CalendarModule } from 'primeng/calendar';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { ButtonModule } from 'primeng/button';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
-import { TYRE_MASTER_ENDPOINTS, VEHICLE_ENDPOINTS, QUICK_CODE_ENDPOINTS, LOCATION_ENDPOINTS, STORE_ENDPOINTS } from '@/apiEndPoint';
+import { TYRE_MASTER_ENDPOINTS, VEHICLE_ENDPOINTS, QUICK_CODE_ENDPOINTS, LOCATION_ENDPOINTS, STORE_ENDPOINTS, ON_HAND_INVENTORY_ENDPOINTS } from '@/apiEndPoint';
 import { FleetService } from '@/pages/masterData/fleet/fleet.service';
 import { FleetMaintenanceService } from '@/pages/fleet-maintenance/fleet-maintenance.service';
 import { DatePicker } from 'primeng/datepicker';
 import { ApiClientService } from '@/core/api/api-client.service';
 import { TranslationService } from '@/core/i18n/translation.service';
-
+import { FormsModule } from '@angular/forms';
+import { UtilityService } from '@/layout/service/utility.service';
 
 interface VehicleOption {
   id: string;
@@ -84,8 +85,7 @@ const TYRE_STATUS_META: Record<string, TyreStatusMeta> = {
 };
 
 const OTHER_STATUS_META: TyreStatusMeta = { cssClass: 'status-other', label: 'Other', legendColor: '#fde68a' };
-const EMPTY_STATUS_META: TyreStatusMeta = { cssClass: 'status-empty', label: 'Empty', legendColor: '#94a3b8' };
-
+const EMPTY_STATUS_META: TyreStatusMeta = { cssClass: 'status-empty', label: 'Empty', legendColor: '#f87171' };
 type PositionSlot = 'single' | 'outer' | 'inner';
 type PositionSide = 'left' | 'right';
 
@@ -159,7 +159,7 @@ const SLOT_ORDER: Record<PositionSlot, number> = { single: 0, outer: 1, inner: 2
 @Component({
   selector: 'app-tyre-management',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, DatePicker, LazyDropdownComponent, DialogModule, CalendarModule, InputNumberModule, ButtonModule],
+  imports: [CommonModule, ReactiveFormsModule, DatePicker, FormsModule, LazyDropdownComponent, DialogModule, CalendarModule, InputNumberModule, ButtonModule],
   templateUrl: './tyre-management.component.html',
   styleUrl: './tyre-management.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -193,9 +193,12 @@ export class TyreManagementComponent {
   readonly receiptForm = this.fb.group({
     receiptDate: this.fb.control<Date | null>(null, Validators.required),
     vehicleCurrentKm: this.fb.control<number | null>(null, [Validators.required, Validators.min(0)]),
-    currentDepth: this.fb.control<number | null>(null, [Validators.required, Validators.min(0)]),
-    locationId: this.fb.control<string | null>(null, Validators.required),
-    storeId: this.fb.control<string | null>(null, Validators.required)
+    currentDepth: this.fb.control<number | null>(null, [Validators.required, Validators.min(0)])
+  });
+
+  readonly issueForm = this.fb.group({
+    vehicleCurrentKm: this.fb.control<number | null>(null, [Validators.required, Validators.min(0)]),
+    issueNsd: this.fb.control<number | null>(null, [Validators.required, Validators.min(0)])
   });
 
   private readonly apiClient = inject(ApiClientService);
@@ -225,14 +228,6 @@ export class TyreManagementComponent {
   readonly selectedTyreIdForIssue = signal<string | null>(null);
   readonly submittingIssue = signal(false);
 
-  readonly issueForm = this.fb.group({
-    issueDate: this.fb.control<Date | null>(null, Validators.required),
-    vehicleCurrentKm: this.fb.control<number | null>(null, [Validators.required, Validators.min(0)]),
-    issueNsd: this.fb.control<number | null>(null, [Validators.required, Validators.min(0)]),
-    locationId: this.fb.control<string | null>(null, Validators.required),
-    storeId: this.fb.control<string | null>(null, Validators.required)
-  });
-
   readonly locationEndpoint = LOCATION_ENDPOINTS.GET_ALL;
   readonly locationPayload = {
     sortBy: 'nameCode',
@@ -240,37 +235,72 @@ export class TyreManagementComponent {
     select: { id: true, nameCode: true }
   };
 
-  readonly storeEndpoint = STORE_ENDPOINTS.GET_ALL;
-  readonly receiptStorePayload = signal<any>({
-    sortBy: 'storeName',
-    sortOrder: 'asc',
-    filters: {}
-  });
-  readonly issueStorePayload = signal<any>({
-    sortBy: 'storeName',
-    sortOrder: 'asc',
-    filters: {}
-  });
+  private readonly utilityService = inject(UtilityService);
 
-  readonly receiptLocationOption = signal<{ id: string; nameCode?: string | null } | null>(null);
-  readonly issueLocationOption = signal<{ id: string; nameCode?: string | null } | null>(null);
-  readonly receiptStoreOption = signal<{ id: string; storeName?: string | null } | null>(null);
-  readonly issueStoreOption = signal<{ id: string; storeName?: string | null } | null>(null);
+  readonly commonLocationOption = signal<{ id: string; nameCode?: string | null } | null>(this.getInitialBranchOption());
+  readonly commonLocationId = computed(() => this.commonLocationOption()?.id ?? null);
+  readonly commonStoreOption = signal<{ id: string; storeName?: string | null } | null>(null);
+  readonly commonStoreId = computed(() => this.commonStoreOption()?.id ?? null);
+  readonly commonStorePayload = computed(() => ({
+    sortBy: 'storeName', sortOrder: 'asc',
+    filters: this.commonLocationId() ? { locationId: this.commonLocationId() } : {}
+  }));
+  readonly commonIssueDate = signal<Date>(new Date(Date.now()));
+
+  private getInitialBranchOption(): { id: string; nameCode?: string | null } | null {
+    const id = localStorage.getItem('selectBranchId');
+    const name = localStorage.getItem('selectedBranch');
+    return id ? { id, nameCode: name ?? undefined } : null;
+  }
+
+  onCommonLocationSelect(option: { id: string; nameCode?: string | null } | null): void {
+    this.commonLocationOption.set(option);
+    this.commonStoreOption.set(null);
+  }
+
+  onCommonStoreSelect(option: { id: string; storeName?: string | null } | null): void {
+    this.commonStoreOption.set(option);
+  }
+
+  readonly storeEndpoint = STORE_ENDPOINTS.GET_ALL;
+  readonly onHandInventoryEndpoint = ON_HAND_INVENTORY_ENDPOINTS.GET_ALL;
+  readonly onHandInventoryPayload = computed(() => ({
+    filters: {
+      locationId: { equals: this.commonLocationId() },
+      storeId: { equals: this.commonStoreId() },
+      itemGroup: { itemGroupName: { equals: 'Fleet Maintenance' } },
+      itemSubGroup: { itemSubGroupName: { equals: 'Tyre' } }
+    },
+    select: {
+      id: true,
+      onHandInventorySerial: {
+        select: { id: true, serialNo: true }
+      }
+    }
+  }));
+
+  onHandSerialTransform = (response: unknown): { id: string; serialNo: string }[] => {
+    const record = this.asRecord(response);
+    const data = this.asRecord(record['data']);
+    const list = (data['data'] ?? record['data'] ?? response) as any[];
+    if (!Array.isArray(list)) {
+      return [];
+    }
+    return list
+      .flatMap((inv) =>
+        (inv.onHandInventorySerial ?? []).map((serial: any) => ({
+          id: serial.id,
+          serialNo: serial.serialNo
+        }))
+      )
+      .sort((a, b) => (a.serialNo ?? '').localeCompare(b.serialNo ?? '', undefined, { numeric: true }));
+  };
+
+  readonly selectedOnHandSerialId = signal<string | null>(null);
+  readonly selectedOnHandSerialOption = signal<{ id: string; serialNo: string } | null>(null);
 
   constructor() {
     this.loadWheelPositionOptions();
-
-    this.receiptForm.get('locationId')?.valueChanges.subscribe(locId => {
-      this.receiptStorePayload.set({ sortBy: 'storeName', sortOrder: 'asc', filters: locId ? { locationId: locId } : {} });
-      this.receiptForm.get('storeId')?.setValue(null, { emitEvent: false });
-      this.receiptStoreOption.set(null);
-    });
-
-    this.issueForm.get('locationId')?.valueChanges.subscribe(locId => {
-      this.issueStorePayload.set({ sortBy: 'storeName', sortOrder: 'asc', filters: locId ? { locationId: locId } : {} });
-      this.issueForm.get('storeId')?.setValue(null, { emitEvent: false });
-      this.issueStoreOption.set(null);
-    });
   }
 
   /** Front axle rendered separately (attached to cab), so exclude it from the main axle loop. */
@@ -410,10 +440,7 @@ export class TyreManagementComponent {
     this.selectedVehicleId.set(option?.id ?? null);
     this.vehicleDetail.set(null);
 
-    if (!option?.id) {
-      return;
-    }
-
+    if (!option?.id) return;
     this.loadVehicleDetail(option.id);
   }
 
@@ -497,20 +524,18 @@ export class TyreManagementComponent {
 
     const tyre = this.selectedTyreForReceipt();
     const vehicleId = this.selectedVehicleId();
-    const { receiptDate, vehicleCurrentKm, currentDepth, locationId, storeId } = this.receiptForm.getRawValue();
+    const locationId = this.commonLocationId();
+    const storeId = this.commonStoreId();
+    const { receiptDate, vehicleCurrentKm, currentDepth } = this.receiptForm.getRawValue();
 
     if (!tyre?.id || !vehicleId || !locationId || !storeId) {
       return;
     }
 
     const payload = {
-      tyreId: tyre.id,
-      vehicleId,
-      locationId,
-      storeId,
+      tyreId: tyre.id, vehicleId, locationId, storeId,
       receiptDate: this.formatDateForApi(receiptDate as Date),
-      vehicleCurrentKm,
-      currentDepth
+      vehicleCurrentKm, currentDepth
     };
 
     this.submittingReceipt.set(true);
@@ -580,91 +605,84 @@ export class TyreManagementComponent {
   }
 
   private openReceiptDialog(tyre: TyreDetail, positionLabel: string): void {
+    if (!this.commonLocationId() || !this.commonStoreId()) {
+      this.utilityService.showWarn('Please select Location and Store first');
+      return;
+    }
     this.selectedTyreForReceipt.set(tyre);
     this.selectedTyrePositionLabel.set(positionLabel);
-
-    const detail = this.vehicleDetail();
-    const locationId = detail?.controllingLocationId ?? null;
-    this.receiptLocationOption.set(
-      locationId ? { id: locationId, nameCode: detail?.controllingLocation?.nameCode ?? null } : null
-    );
-    this.receiptStoreOption.set(null);
 
     this.receiptForm.reset({
       receiptDate: new Date(),
       vehicleCurrentKm: (tyre.currentKms as number | null) ?? null,
-      currentDepth: (tyre.currentDepth as number | null) ?? null,
-      locationId,
-      storeId: null
+      currentDepth: (tyre.currentDepth as number | null) ?? null
     });
     this.receiptDialogVisible.set(true);
   }
 
   openIssueDialogForPosition(positionLabel: string): void {
+    if (!this.commonLocationId() || !this.commonStoreId() || !this.commonIssueDate()) {
+      this.utilityService.showWarn('Please select Location, Store and Issue Date first');
+      return;
+    }
     this.issueMode.set('position');
     this.selectedPositionLabelForIssue.set(positionLabel);
     this.selectedWheelPositionId.set(this.resolveWheelPositionId(positionLabel));
     this.selectedTyreForIssue.set(null);
     this.selectedTyreIdForIssue.set(null);
+    this.selectedOnHandSerialOption.set(null);
+    this.selectedOnHandSerialId.set(null);
 
-    const detail = this.vehicleDetail();
-    const locationId = detail?.controllingLocationId ?? null;
-    this.issueLocationOption.set(
-      locationId ? { id: locationId, nameCode: detail?.controllingLocation?.nameCode ?? null } : null
-    );
-
-    this.issueForm.reset({
-      issueDate: new Date(),
-      vehicleCurrentKm: null,
-      issueNsd: null,
-      locationId,
-      storeId: null
-    });
+    this.issueForm.reset({ vehicleCurrentKm: null, issueNsd: null });
     this.issueDialogVisible.set(true);
   }
 
   openGeneralIssueDialog(): void {
+    if (!this.commonLocationId() || !this.commonStoreId() || !this.commonIssueDate()) {
+      this.utilityService.showWarn('Please select Location, Store and Issue Date first');
+      return;
+    }
     this.issueMode.set('general');
     this.selectedPositionLabelForIssue.set('');
     this.selectedWheelPositionId.set(null);
     this.selectedWheelPositionOption.set(null);
     this.selectedTyreForIssue.set(null);
     this.selectedTyreIdForIssue.set(null);
+    this.selectedOnHandSerialOption.set(null);
+    this.selectedOnHandSerialId.set(null);
 
-    const detail = this.vehicleDetail();
-    const locationId = detail?.controllingLocationId ?? null;
-    this.issueLocationOption.set(
-      locationId ? { id: locationId, nameCode: detail?.controllingLocation?.nameCode ?? null } : null
-    );
-
-    this.issueForm.reset({
-      issueDate: new Date(),
-      vehicleCurrentKm: null,
-      issueNsd: null,
-      locationId,
-      storeId: null
-    });
+    this.issueForm.reset({ vehicleCurrentKm: null, issueNsd: null });
     this.issueDialogVisible.set(true);
   }
 
-  onIssueTyreSelect(option: StockTyreOption | null): void {
-    this.selectedTyreForIssue.set(option);
-    this.selectedTyreIdForIssue.set(option?.id ?? null);
+  onIssueTyreSelect(option: { id: string; serialNo: string } | null): void {
+    this.selectedOnHandSerialOption.set(option);
+    this.selectedOnHandSerialId.set(option?.id ?? null);
+    this.selectedTyreForIssue.set(null);
+    this.selectedTyreIdForIssue.set(null);
 
-    this.issueForm.patchValue({
-      vehicleCurrentKm: option?.currentKms ?? null,
-      issueNsd: option?.currentDepth ?? null,
-      locationId: option?.currentLocationId ?? this.vehicleDetail()?.controllingLocationId ?? null
-    });
-    this.issueForm.patchValue({
-      storeId: option?.currentStoreId ?? null
-    });
+    if (!option?.serialNo) {
+      return;
+    }
 
-    this.issueStoreOption.set(
-      option?.currentStoreId
-        ? { id: option.currentStoreId, storeName: option.currentStore?.storeName ?? null }
-        : null
-    );
+    const payload = { ...this.tyreMasterPayload, filters: { tyreNumber: { equals: option.serialNo } } };
+
+    this.apiClient.post<any>(this.tyreMasterEndpoint, payload).subscribe({
+      next: (response: unknown) => {
+        const list = this.extractData<StockTyreOption[]>(response) ?? [];
+        const tyre = Array.isArray(list) ? list[0] : null;
+        if (!tyre) return;
+
+        this.selectedTyreForIssue.set(tyre);
+        this.selectedTyreIdForIssue.set(tyre.id ?? null);
+
+        this.issueForm.patchValue({
+          vehicleCurrentKm: tyre.currentKms ?? null,
+          issueNsd: tyre.currentDepth ?? null
+        });
+      },
+      error: () => { }
+    });
   }
 
   onIssueWheelPositionSelect(option: WheelPositionOption | null): void {
@@ -676,22 +694,6 @@ export class TyreManagementComponent {
     this.issueDialogVisible.set(false);
   }
 
-  onReceiptLocationSelect(option: { id: string; nameCode?: string | null } | null): void {
-    this.receiptLocationOption.set(option);
-  }
-
-  onIssueLocationSelect(option: { id: string; nameCode?: string | null } | null): void {
-    this.issueLocationOption.set(option);
-  }
-
-  onReceiptStoreSelect(option: { id: string; storeName?: string | null } | null): void {
-    this.receiptStoreOption.set(option);
-  }
-
-  onIssueStoreSelect(option: { id: string; storeName?: string | null } | null): void {
-    this.issueStoreOption.set(option);
-  }
-
   submitIssue(): void {
     if (this.issueForm.invalid || !this.selectedTyreIdForIssue() || !this.selectedWheelPositionId()) {
       this.issueForm.markAllAsTouched();
@@ -701,9 +703,12 @@ export class TyreManagementComponent {
     const vehicleId = this.selectedVehicleId();
     const tyreId = this.selectedTyreIdForIssue();
     const wheelPositionId = this.selectedWheelPositionId();
-    const { issueDate, vehicleCurrentKm, issueNsd, locationId, storeId } = this.issueForm.getRawValue();
+    const locationId = this.commonLocationId();
+    const storeId = this.commonStoreId();
+    const issueDate = this.commonIssueDate();
+    const { vehicleCurrentKm, issueNsd } = this.issueForm.getRawValue();
 
-    if (!vehicleId || !locationId || !storeId || !tyreId || !wheelPositionId) {
+    if (!vehicleId || !locationId || !storeId || !tyreId || !wheelPositionId || !issueDate) {
       return;
     }
 
@@ -712,15 +717,10 @@ export class TyreManagementComponent {
       : (this.selectedWheelPositionOption()?.codeValue ?? '');
 
     const payload = {
-      tyreId,
-      vehicleId,
-      locationId,
-      storeId,
-      wheelPositionId,
+      tyreId, vehicleId, locationId, storeId, wheelPositionId,
       stepney: this.normalize(positionLabel).startsWith('STEPNEY'),
-      issueDate: this.formatDateForApi(issueDate as Date),
-      vehicleCurrentKm,
-      issueNsd
+      issueDate: this.formatDateForApi(issueDate),
+      vehicleCurrentKm, issueNsd
     };
 
     this.submittingIssue.set(true);
