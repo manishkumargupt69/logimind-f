@@ -255,9 +255,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   loadFormConfig(): void {
     const endpoint = environment.baseUrls.api + this.endpoints.fetchFormConfig;
-    let formName = 'BookingForm';
+    let formName:any = 'BookingForm';
     if(this.fromPage === 'CN') {
-      formName = 'CN_Form';
+      formName = { in: ['CN_Form','BookingForm'] };
     }
     const payload = {
       filters: { formName: formName },
@@ -266,7 +266,13 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     };
     this.commonFunctionService.postApi(endpoint, payload).subscribe({
       next: (response: any) => {
-        this.formConfigs = response?.data?.data || [];
+        const configs = response?.data?.data || [];
+        const brFormConfigs = configs.filter((config: any) => config.formName === 'BookingForm');
+        const cnFormConfigs = configs.filter((config: any) => config.formName === 'CN_Form');
+        this.formConfigs = brFormConfigs;
+        if(this.fromPage === 'CN' && cnFormConfigs.length > 0) {
+          this.formConfigs= cnFormConfigs;
+        }
         this.updateVehicleTypeIdValidator();
       },
       error: () => { this.formConfigs = []; }
@@ -318,7 +324,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     if (this.formControlOptionMap[fieldKey]) {
       formValue = this.getDisplayValue(fieldKey) || this.bookingForm?.get(fieldKey)?.value;
     } else {
-      formValue = this.bookingForm?.get(fieldKey)?.value;
+      formValue = this.bookingForm?.get(fieldKey)?.value+'';
     }
 
     const op = (condition.operator || 'EQUALS').toUpperCase();
@@ -334,7 +340,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         if (Array.isArray(condition.value)) {
           return condition.value.includes(formValue);
         }
-        return formValue === condition.value;
+        return formValue == condition.value;
       case 'IN':
         if (Array.isArray(formValue) && Array.isArray(condition.value)) {
           return formValue.some(v => condition.value.includes(v));
@@ -354,7 +360,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         if (Array.isArray(condition.value)) {
           return !condition.value.includes(formValue);
         }
-        return formValue !== condition.value;
+        return formValue != condition.value;
 
       case 'NOT_IN':
         if (Array.isArray(formValue) && Array.isArray(condition.value)) {
@@ -614,6 +620,67 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   containsOptions = signal<any[]>([]);
   selectedCategoryId: any = '';
 
+  readonly servicePayload = {
+      page: 1,
+      limit: 50,
+      sortBy: 'nameCode',
+      sortOrder: 'asc',
+      select: {
+        id: true,
+        serviceCode: true,
+        nameCode: true,
+        description: true,
+        serviceName: {
+          select: {
+            nameCode: true,
+            id: true
+          }
+        },
+        SubService: {
+          select: {
+            id: true,
+            name: true,
+            description: true,
+
+            JobMaster: {
+              select: {
+                instructions: true,
+                descriptions: true,
+                jobLocation: true,
+                jobType: true,
+                mandatory: true,
+                sequence: true,
+                id: true,
+                TaskMaster: {
+                  select: {
+                    id: true,
+                    name: true,
+                    sequence: true,
+                    mandatory: true,
+                    repeat: true,
+                    multiUser: true,
+                    taskActions: true,
+                    taskInstructions: true
+                  },
+                  orderBy: { name: 'asc' }
+                },
+                jobName: {
+                  select: {
+                    id: true,
+                    jobCode: true,
+                    sequence: true,
+                    jobLocation: true,
+                    nameCode: true
+                  }
+                }
+              }
+            }
+          },
+          orderBy: { name: 'asc' }
+        }
+      }
+    };
+
   // Computed label lookup maps (O(1) Map lookups for fast template display)
   chargeTypeLabelMap = computed(() => new Map<string, string>(this.chargeTypeOptions().map((o: any) => [String(o.value), o.label as string])));
   rateBasisLabelMap = computed(() => new Map<string, string>(this.rateBasisCodeIdOptions().map((o: any) => [String(o.value), o.label as string])));
@@ -681,7 +748,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   readonly ghuLazyPayload = { page: 1, limit: 100, sortBy: 'nameCode', sortOrder: 'asc', include: { ghuCode: { select: { itemName: true, serialNumber: true } } } };
   readonly chargeTypeLazyPayload = { sortBy: 'nameCode', sortOrder: 'asc', filters: { goodsService: { codeValue: 'Services' } }, include: { hsnSacCode: { select: { gstRate: true, hsnSacCode: true } } } };
   readonly articleLazyPayload = { sortBy: 'nameCode', sortOrder: 'asc' };
-  readonly transportServiceLazyPayload = { page: 1, limit: 50, sortBy: 'nameCode', sortOrder: 'asc' };
+  readonly transportServiceLazyPayload = {...this.servicePayload };
   readonly materialLazyPayload = { page: 1, limit: 50, sortBy: 'nameCode', sortOrder: 'asc', select: { materialCode: true, materialGroup:{select:{codeValue:true}}, materialName: true, nameCode: true, id: true, hsnCode: true, remarks: true, Instruction: { select: { instruction: { select: { name: true, code: true, description: true, instructionType: { select: { codeValue: true } } } } } } } };
 
   // ── Lazy-dropdown: dynamic payload getters (depend on form values) ──
@@ -723,67 +790,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       select: { nameCode: true, id: true, name: true }
     };
   }
-
-
-readonly servicePayload = {
-      page: 1,
-      limit: 50,
-      sortBy: 'nameCode',
-      sortOrder: 'asc',
-      select: {
-        id: true,
-        serviceCode: true,
-        description: true,
-        serviceName: {
-          select: {
-            nameCode: true,
-            id: true
-          }
-        },
-        SubService: {
-          select: {
-            id: true,
-            name: true,
-            description: true,
-
-            JobMaster: {
-              select: {
-                instructions: true,
-                descriptions: true,
-                jobLocation: true,
-                jobType: true,
-                mandatory: true,
-                sequence: true,
-                id: true,
-                TaskMaster: {
-                  select: {
-                    id: true,
-                    name: true,
-                    sequence: true,
-                    mandatory: true,
-                    repeat: true,
-                    multiUser: true,
-                    taskActions: true,
-                    taskInstructions: true
-                  },
-                  orderBy: { name: 'asc' }
-                },
-                jobName: {
-                  select: {
-                    id: true,
-                    jobCode: true,
-                    sequence: true,
-                    jobLocation: true,
-                    nameCode: true
-                  }
-                }
-              }
-            }
-          },
-          orderBy: { name: 'asc' }
-        }
-      }
-    }
 
 
   // Additional Services Reorder
@@ -3194,8 +3200,9 @@ readonly servicePayload = {
 
     const includingChargeTypes = this.tempChargeForm.get('includingCharge')?.value;
     if (selectedChargeTypeId && Array.isArray(includingChargeTypes) && includingChargeTypes.includes(selectedChargeTypeId)) {
-      const filtered = includingChargeTypes.filter((id: any) => id !== selectedChargeTypeId);
-      this.tempChargeForm.patchValue({ includingCharge: filtered });
+      this.showErrorMessage(this.t('info.chargeAlreadySelected', 'The same option cannot be selected in both Charge Type and Services Included.'));
+      this.tempChargeForm.patchValue({ chargeTypeId: '' });
+      this.selectedChargeTypeOption = null;
     }
   }
   // Charge management - Refactored to use common functions
@@ -3243,6 +3250,12 @@ readonly servicePayload = {
     }
     if (this.tempChargeForm.invalid) {
       this.showErrorMessage('Please fill all required charge fields before saving.');
+      return;
+    }
+    const chargeTypeIdVal = this.tempChargeForm.get('chargeTypeId')?.value;
+    const includingChargeVal = this.tempChargeForm.get('includingCharge')?.value;
+    if (chargeTypeIdVal && Array.isArray(includingChargeVal) && includingChargeVal.includes(chargeTypeIdVal)) {
+      this.showErrorMessage(this.t('info.chargeAlreadySelected', 'The same option cannot be selected in both Charge Type and Services Included.'));
       return;
     }
     // Check for duplicate by all required fields
@@ -5370,7 +5383,7 @@ readonly servicePayload = {
   }
 
   onLoadWeightUomChange(event: any): void {
-    this.addChargetable();
+    if(!this.shipmentDetailsArray?.length ) this.addChargetable();
   }
 
   async addChargetable() {
@@ -5522,6 +5535,12 @@ readonly servicePayload = {
       return;
     }
     if (this.tempChargeForm.invalid) {
+      return;
+    }
+    const chargeTypeIdVal = this.tempChargeForm.get('chargeTypeId')?.value;
+    const includingChargeVal = this.tempChargeForm.get('includingCharge')?.value;
+    if (chargeTypeIdVal && Array.isArray(includingChargeVal) && includingChargeVal.includes(chargeTypeIdVal)) {
+      this.showErrorMessage(this.t('info.chargeAlreadySelected', 'The same option cannot be selected in both Charge Type and Services Included.'));
       return;
     }
     // Check for duplicate by all required fields
@@ -5875,6 +5894,66 @@ readonly servicePayload = {
     this.loadServiceTypeOptions(event?.filter ?? '');
   }
 
+  onTransportServiceResponse(response: any): void {
+    const newServiceJobs = response || [];
+
+    // Create lookup from response (normalize id to string)
+    const responseMap = new Map<string, any>();
+
+    newServiceJobs.forEach((item: any) => {
+      responseMap.set(String(this.getFieldValue(item, 'id')), item);
+    });
+
+    // Replace existing objects completely
+    this.serviceJobsData = this.serviceJobsData.map((item: any) => {
+      const id = String(this.getFieldValue(item, 'id'));
+      return responseMap.has(id) ? responseMap.get(id) : item;
+    });
+
+    // Add new items that were not present
+    const existingIds = new Set(
+      this.serviceJobsData.map((x: any) => String(this.getFieldValue(x, 'id')))
+    );
+
+    newServiceJobs.forEach((item: any) => {
+      const id = String(this.getFieldValue(item, 'id'));
+      if (!existingIds.has(id)) {
+        this.serviceJobsData.push(item);
+      }
+    });
+
+    // Build latest BookingServiceOptions from updated serviceJobsData
+    const updatedOptions = this.serviceJobsData.map((item: any) => ({
+      label: `${this.getFieldValue(item, 'serviceName.nameCode')} - ${this.getFieldValue(item, 'serviceCode')}`,
+      value: this.getFieldValue(item, 'id'),
+      data: item
+    }));
+
+    // Replace BookingServiceOptions completely
+    this.BookingServiceOptions.set(updatedOptions);
+
+    // Clear and rebuild jobCache
+    this.jobCache.clear();
+    this.serviceJobsData.forEach((service: any) => {
+      const serviceId = service.id;
+      if (serviceId && Array.isArray(service.SubService)) {
+        service.SubService.forEach((subService: any) => {
+          const subServiceId = subService.id;
+          if (subServiceId && Array.isArray(subService.JobMaster)) {
+            subService.JobMaster.sort((a: any, b: any) => a.sequence - b.sequence);
+            const jobOptions = subService.JobMaster.map((job: any) => ({
+              label: job?.jobName?.nameCode || job?.jobName?.jobCode || job?.jobName?.descriptions || '—',
+              value: job?.id,
+              data: job
+            }));
+            const cacheKey = `${serviceId}-${subServiceId}`;
+            this.jobCache.set(cacheKey, jobOptions);
+          }
+        });
+      }
+    });
+  }
+
   // Centralized function for loading service type options (typeahead or initial)
   private loadServiceTypeOptions(searchTerm: string = ''): void {
     const endpoint = environment.baseUrls.api + this.endpoints.service;
@@ -5891,7 +5970,6 @@ readonly servicePayload = {
     this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'serviceName.nameCode', payload)
       .subscribe((response: any) => {
         this.serviceJobsData = response?.data?.data || [];
-        // Do NOT assign to transportServiceTypeOptions here anymore
         this.BookingServiceOptions.set((response?.data?.data || []).map((item: any) => ({
           label: `${this.getFieldValue(item, 'serviceName.nameCode')} - ${this.getFieldValue(item, 'serviceCode')}`,
           value: this.getFieldValue(item, 'id'),
@@ -6642,8 +6720,28 @@ readonly servicePayload = {
     this.tempChargeForm.get('includingCharge')?.valueChanges.pipe(takeUntil(this.chargeCalculationDestroy$)).subscribe(includingChargeTypes => {
       const chargeTypeId = this.tempChargeForm.get('chargeTypeId')?.value;
       if (chargeTypeId && Array.isArray(includingChargeTypes) && includingChargeTypes.includes(chargeTypeId)) {
+        this.messageService.add({
+          severity: 'error',
+          summary: this.t('common.error', 'Validation Error'),
+          detail: this.t('info.chargeAlreadySelected', 'The same option cannot be selected in both Charge Type and Services Included.'),
+        });
         const filtered = includingChargeTypes.filter((id: any) => id !== chargeTypeId);
-        this.tempChargeForm.patchValue({ includingCharge: filtered }, { emitEvent: false });
+        this.tempChargeForm.patchValue({ includingCharge: [...filtered] });
+        this.cdr.detectChanges();
+      }
+    });
+
+    this.tempChargeForm.get('chargeTypeId')?.valueChanges.pipe(takeUntil(this.chargeCalculationDestroy$)).subscribe(chargeTypeId => {
+      const includingCharge = this.tempChargeForm.get('includingCharge')?.value;
+      if (chargeTypeId && Array.isArray(includingCharge) && includingCharge.includes(chargeTypeId)) {
+        this.messageService.add({
+          severity: 'error',
+          summary: this.t('common.error', 'Validation Error'),
+          detail: this.t('info.chargeAlreadySelected', 'The same option cannot be selected in both Charge Type and Services Included.'),
+        });
+        this.tempChargeForm.patchValue({ chargeTypeId: '' });
+        this.selectedChargeTypeOption = null;
+        this.cdr.detectChanges();
       }
     });
   }

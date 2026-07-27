@@ -5,7 +5,7 @@
 .tyre-page {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 1px;
 }
 
 .tyre-toolbar {
@@ -13,6 +13,19 @@
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
+}
+
+.vehicle-row {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+
+    .vehicle-field {
+        flex: 1 1 240px;
+        min-width: 200px;
+    }
 }
 
 .vehicle-field {
@@ -479,7 +492,7 @@
 
 .status-empty .tyre {
     background: transparent;
-    border: 1.5px dashed #cbd5e1;
+    border: 1.5px dashed #f87171;
     box-shadow: none;
 }
 
@@ -489,13 +502,13 @@
 }
 
 .status-empty .tyre-info {
-    border: 1.5px dashed #64748b;
+    border: 1.5px dashed #f87171;
     background: rgba(30, 41, 59, 0.9);
     box-shadow: none;
 }
 
 .status-empty .tyre-code {
-    color: #94a3b8;
+    color: #f87171;
     font-size: 8px;
 }
 
@@ -656,7 +669,7 @@
 
 .truck-diagram-inner {
     align-items: center;
-    min-height: 520px;
+    min-height: 360px;
     padding: 16px 20px;
     position: relative;
     display: flex;
@@ -668,7 +681,7 @@
 
 .axle-section {
     flex: 0 0 120px;
-    min-height: 520px;
+    min-height: 360px;
     padding: 18px 4px;
     position: relative;
     z-index: 5;
@@ -679,7 +692,7 @@
 }
 
 .axle-diagram-section {
-    min-height: 520px;
+    min-height: 360px;
 }
 
 /* ============================================================
@@ -2494,7 +2507,7 @@ DIFFERENTIAL
     align-items: center;
     justify-content: center;
     flex: 0 0 120px;
-    min-height: 520px;
+    min-height: 360px;
     padding: 0;
     position: relative;
     width: 120px;
@@ -2525,7 +2538,7 @@ DIFFERENTIAL
 
 .stepney-section {
     flex: 0 0 auto;
-    min-height: 520px;
+    min-height: 360px;
     background: rgba(59, 130, 246, 0.04);
     border-left: 1.5px dashed rgba(59, 130, 246, 0.35);
     border-right: 1.5px dashed rgba(59, 130, 246, 0.35);
