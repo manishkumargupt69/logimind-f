@@ -67,6 +67,7 @@ interface StockTyreOption {
   currentDepth?: number | null;
   currentLocationId?: string | null;
   currentStoreId?: string | null;
+  currentStore?: { id?: string; storeName?: string } | null;
 }
 
 interface WheelPositionOption {
@@ -93,7 +94,6 @@ interface PositionDefinition {
   axle: number;
   side: PositionSide;
   slot: PositionSlot;
-  /** Matched DIRECTLY against tyre.wheelPosition.codeValue (normalized) — no aliases. */
   label: string;
 }
 
@@ -205,7 +205,11 @@ export class TyreManagementComponent {
     sortBy: 'tyreNumber',
     sortOrder: 'asc',
     filters: { status: { codeValue: 'Stock' } },
-    select: { id: true, tyreNumber: true, size: true, currentKms: true, currentDepth: true, currentLocationId: true, currentStoreId: true }
+    select: {
+      id: true, tyreNumber: true, size: true, currentKms: true, currentDepth: true,
+      currentLocationId: true, currentStoreId: true,
+      currentStore: { select: { id: true, storeName: true } }
+    }
   };
 
   readonly wheelPositionEndpoint = QUICK_CODE_ENDPOINTS.GET_ALL;
@@ -250,26 +254,22 @@ export class TyreManagementComponent {
 
   readonly receiptLocationOption = signal<{ id: string; nameCode?: string | null } | null>(null);
   readonly issueLocationOption = signal<{ id: string; nameCode?: string | null } | null>(null);
+  readonly receiptStoreOption = signal<{ id: string; storeName?: string | null } | null>(null);
+  readonly issueStoreOption = signal<{ id: string; storeName?: string | null } | null>(null);
 
   constructor() {
     this.loadWheelPositionOptions();
 
     this.receiptForm.get('locationId')?.valueChanges.subscribe(locId => {
-      this.receiptStorePayload.set({
-        sortBy: 'storeName',
-        sortOrder: 'asc',
-        filters: locId ? { locationId: locId } : {}
-      });
+      this.receiptStorePayload.set({ sortBy: 'storeName', sortOrder: 'asc', filters: locId ? { locationId: locId } : {} });
       this.receiptForm.get('storeId')?.setValue(null, { emitEvent: false });
+      this.receiptStoreOption.set(null);
     });
 
     this.issueForm.get('locationId')?.valueChanges.subscribe(locId => {
-      this.issueStorePayload.set({
-        sortBy: 'storeName',
-        sortOrder: 'asc',
-        filters: locId ? { locationId: locId } : {}
-      });
+      this.issueStorePayload.set({ sortBy: 'storeName', sortOrder: 'asc', filters: locId ? { locationId: locId } : {} });
       this.issueForm.get('storeId')?.setValue(null, { emitEvent: false });
+      this.issueStoreOption.set(null);
     });
   }
 
@@ -588,6 +588,7 @@ export class TyreManagementComponent {
     this.receiptLocationOption.set(
       locationId ? { id: locationId, nameCode: detail?.controllingLocation?.nameCode ?? null } : null
     );
+    this.receiptStoreOption.set(null);
 
     this.receiptForm.reset({
       receiptDate: new Date(),
@@ -658,6 +659,12 @@ export class TyreManagementComponent {
     this.issueForm.patchValue({
       storeId: option?.currentStoreId ?? null
     });
+
+    this.issueStoreOption.set(
+      option?.currentStoreId
+        ? { id: option.currentStoreId, storeName: option.currentStore?.storeName ?? null }
+        : null
+    );
   }
 
   onIssueWheelPositionSelect(option: WheelPositionOption | null): void {
@@ -675,6 +682,14 @@ export class TyreManagementComponent {
 
   onIssueLocationSelect(option: { id: string; nameCode?: string | null } | null): void {
     this.issueLocationOption.set(option);
+  }
+
+  onReceiptStoreSelect(option: { id: string; storeName?: string | null } | null): void {
+    this.receiptStoreOption.set(option);
+  }
+
+  onIssueStoreSelect(option: { id: string; storeName?: string | null } | null): void {
+    this.issueStoreOption.set(option);
   }
 
   submitIssue(): void {
