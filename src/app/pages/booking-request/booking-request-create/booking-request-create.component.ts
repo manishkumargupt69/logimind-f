@@ -5370,7 +5370,7 @@ readonly servicePayload = {
   }
 
   onLoadWeightUomChange(event: any): void {
-    this.addChargetable();
+    if(!this.shipmentDetailsArray?.length ) this.addChargetable();
   }
 
   async addChargetable() {
