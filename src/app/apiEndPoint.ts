@@ -1226,7 +1226,8 @@ export const MASTER_PREVENTIVE = {
     GET_DETAIL: `pmScheduleHeader/details-pmScheduleHeader`,
     ADD: `pmScheduleHeader/add-pmScheduleHeader`,
     UPDATE: `pmScheduleHeader/update-pmScheduleHeader`,
-    DELETE: `pmScheduleHeader/delete-pmScheduleHeader`
+    DELETE: `pmScheduleHeader/delete-pmScheduleHeader`,
+    COPY: `pmScheduleHeader/copy-pmScheduleHeader`
 }
 export const ORM_FLEET_MAINTENANCE = {
     GET_ALL: `onRoadMaintenance/search-onRoadMaintenance`,
