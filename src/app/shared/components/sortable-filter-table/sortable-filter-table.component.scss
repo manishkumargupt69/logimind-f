@@ -30,6 +30,37 @@
   }
 }
 
+:host ::ng-deep .sft-download-btn.p-button {
+  background: var(--topbar-menu-button-bg);
+  border: 1px solid var(--topbar-menu-button-bg);
+  color: var(--topbar-menu-button-text-color);
+  font-size: 12px;
+  font-weight: 500;
+  min-width: 2rem;
+  height: 1.95rem;
+  border-radius: 6px;
+  padding: 0.2rem 0.6rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+
+  &:enabled:hover {
+    background: var(--topbar-menu-button-hover-bg);
+    border-color: var(--topbar-menu-button-hover-bg);
+    color: var(--topbar-menu-button-text-color);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+  }
+
+  .p-button-icon {
+    font-size: 0.85rem;
+  }
+}
+
 /* ── Scroll container ────────────────────────────────────────────────────── */
 .sft-scroll {
   width: 100%;

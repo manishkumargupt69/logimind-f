@@ -312,7 +312,8 @@ export class HtmlTooltipComponent {
         [data]="nestedRowData"
         [columns]="nestedColumns"
         [cellTemplates]="nestedCellTemplates"
-        [rowsVisible]="10">
+        [rowsVisible]="20"
+        [download]="true">
       </app-sortable-filter-table>
     </p-dialog>
 
