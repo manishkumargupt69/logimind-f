@@ -1006,7 +1006,7 @@ export class MasterFormComponent implements OnInit {
       'store': '/masterData/inventory/store',
       'workEngine': '/master/config/master-configs',
       'baytransfer': '/master/org/bayMaster',
-      'onHand': '/masterData/inventory/onhand-inventory',
+      'onHand': '/masterData/inventory/onhand',
       'po': '/procurement/po',
       'trip': '/master/org/trip',
       'codeType': '/masterData/global/quick-code',

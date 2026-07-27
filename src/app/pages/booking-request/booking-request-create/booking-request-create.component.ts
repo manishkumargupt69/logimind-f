@@ -255,9 +255,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   loadFormConfig(): void {
     const endpoint = environment.baseUrls.api + this.endpoints.fetchFormConfig;
-    let formName = 'BookingForm';
+    let formName:any = 'BookingForm';
     if(this.fromPage === 'CN') {
-      formName = 'CN_Form';
+      formName = { in: ['CN_Form','BookingForm'] };
     }
     const payload = {
       filters: { formName: formName },
@@ -266,7 +266,13 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     };
     this.commonFunctionService.postApi(endpoint, payload).subscribe({
       next: (response: any) => {
-        this.formConfigs = response?.data?.data || [];
+        const configs = response?.data?.data || [];
+        const brFormConfigs = configs.filter((config: any) => config.formName === 'BookingForm');
+        const cnFormConfigs = configs.filter((config: any) => config.formName === 'CN_Form');
+        this.formConfigs = brFormConfigs;
+        if(this.fromPage === 'CN' && cnFormConfigs.length > 0) {
+          this.formConfigs= cnFormConfigs;
+        }
         this.updateVehicleTypeIdValidator();
       },
       error: () => { this.formConfigs = []; }
@@ -318,7 +324,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     if (this.formControlOptionMap[fieldKey]) {
       formValue = this.getDisplayValue(fieldKey) || this.bookingForm?.get(fieldKey)?.value;
     } else {
-      formValue = this.bookingForm?.get(fieldKey)?.value;
+      formValue = this.bookingForm?.get(fieldKey)?.value+'';
     }
 
     const op = (condition.operator || 'EQUALS').toUpperCase();
@@ -334,7 +340,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         if (Array.isArray(condition.value)) {
           return condition.value.includes(formValue);
         }
-        return formValue === condition.value;
+        return formValue == condition.value;
       case 'IN':
         if (Array.isArray(formValue) && Array.isArray(condition.value)) {
           return formValue.some(v => condition.value.includes(v));
@@ -354,7 +360,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         if (Array.isArray(condition.value)) {
           return !condition.value.includes(formValue);
         }
-        return formValue !== condition.value;
+        return formValue != condition.value;
 
       case 'NOT_IN':
         if (Array.isArray(formValue) && Array.isArray(condition.value)) {
@@ -5370,7 +5376,7 @@ readonly servicePayload = {
   }
 
   onLoadWeightUomChange(event: any): void {
-    this.addChargetable();
+    if(!this.shipmentDetailsArray?.length ) this.addChargetable();
   }
 
   async addChargetable() {
