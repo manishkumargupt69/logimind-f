@@ -157,6 +157,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
     { key: 'rateBasisUom', header: this.t('label.rateBasisUom', 'Rate Basis UOM'), minWidth: '9rem' },
     { key: 'baseValue', header: this.t('label.baseValue', 'Base Value'), minWidth: '7rem', align: 'right', wrap: false },
     { key: 'incrementRate', header: this.t('label.incrementRate', 'Increment Rate'), minWidth: '8rem', align: 'right', wrap: false },
+    { key: 'chargeTypeId', header: this.t('label.chargeType', 'Charge Type'), minWidth: '12rem' },
     { key: 'includingChargeType', header: this.t('label.includingChargeType', 'Services Included'), minWidth: '13rem' },
     { key: 'reverse', header: this.t('label.reverse', 'Reverse'), minWidth: '7rem' },
   ];
@@ -175,6 +176,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
     { key: 'freightRate', header: this.t('label.rate', 'Rate'), minWidth: '7rem', align: 'right', wrap: false },
     { key: 'baseValue', header: this.t('label.baseValue', 'Base Value'), minWidth: '7rem', align: 'right', wrap: false },
     { key: 'incrementRate', header: this.t('label.incrementRate', 'Increment Rate'), minWidth: '8rem', align: 'right', wrap: false },
+    { key: 'chargeTypeId', header: this.t('label.chargeType', 'Charge Type'), minWidth: '12rem' },
     { key: 'includingChargeType', header: this.t('label.includingChargeType', 'Including Charge Type'), minWidth: '12rem' },
     { key: 'reverse', header: this.t('label.reverse', 'Reverse'), minWidth: '7rem' },
   ];
@@ -296,6 +298,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('trcRateBasisUomCol') trcRateBasisUomCol!: TemplateRef<any>;
   @ViewChild('trcBaseValueCol') trcBaseValueCol!: TemplateRef<any>;
   @ViewChild('trcIncrementRateCol') trcIncrementRateCol!: TemplateRef<any>;
+  @ViewChild('trcChargeTypeCol') trcChargeTypeCol!: TemplateRef<any>;
   @ViewChild('trcIncludingChargeCol') trcIncludingChargeCol!: TemplateRef<any>;
   @ViewChild('trcBaseUomCol') trcBaseUomCol!: TemplateRef<any>;
   @ViewChild('trcReverseCol') trcReverseCol!: TemplateRef<any>;
@@ -312,6 +315,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('ntFreightRateCol') ntFreightRateCol!: TemplateRef<any>;
   @ViewChild('ntBaseValueCol') ntBaseValueCol!: TemplateRef<any>;
   @ViewChild('ntIncrementRateCol') ntIncrementRateCol!: TemplateRef<any>;
+  @ViewChild('ntChargeTypeCol') ntChargeTypeCol!: TemplateRef<any>;
   @ViewChild('ntIncludingChargeCol') ntIncludingChargeCol!: TemplateRef<any>;
   @ViewChild('ntReverseCol') ntReverseCol!: TemplateRef<any>;
 
@@ -367,6 +371,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
       rateBasisUom: this.trcRateBasisUomCol,
       baseValue: this.trcBaseValueCol,
       incrementRate: this.trcIncrementRateCol,
+      chargeTypeId: this.trcChargeTypeCol,
       baseUom: this.trcBaseUomCol,
       includingChargeType: this.trcIncludingChargeCol,
       reverse: this.trcReverseCol,
@@ -387,6 +392,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
       freightRate: this.ntFreightRateCol,
       baseValue: this.ntBaseValueCol,
       incrementRate: this.ntIncrementRateCol,
+      chargeTypeId: this.ntChargeTypeCol,
       includingChargeType: this.ntIncludingChargeCol,
       reverse: this.ntReverseCol
     };
@@ -594,8 +600,8 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
     { label: 'SELL', value: 'SELL' }
   ];
   tabularVisibility: { [key: string]: boolean } = {
-    rateCharts: false,
-    ntRateCharts: false,
+    rateCharts: true,
+    ntRateCharts: true,
     liabilities: false,
     diesels: false,
     exception: false,
@@ -1049,6 +1055,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
             rateBasisCode: true,
             rateBasisUom: true,
             chargeTypeId: true,
+            chargeType: { select: { id: true, nameCode: true } },
             serviceId: true,
             subServiceId: true,
             baseValue: true,
@@ -1074,6 +1081,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
             rateBasisCode: true,
             rateBasisUom: true,
             chargeTypeId: true,
+            chargeType: { select: { id: true, nameCode: true } },
             serviceId: true,
             subServiceId: true,
             baseValue: true,
@@ -1164,6 +1172,10 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
         if (rc.vehicleTypeId && rc.vehicleType?.vehicleType && !this.vehicleTypes.some((o: any) => o.value === rc.vehicleTypeId)) {
           this.vehicleTypes = [{ label: rc.vehicleType.vehicleType, value: rc.vehicleTypeId }, ...this.vehicleTypes];
         }
+        // Seed chargeTypeId label for single-select dropdown/display
+        if (rc.chargeTypeId && rc.chargeType?.nameCode && !this.chargeTypeOptions.some((o: any) => o.value === rc.chargeTypeId)) {
+          this.chargeTypeOptions = [{ label: rc.chargeType.nameCode, value: rc.chargeTypeId }, ...this.chargeTypeOptions];
+        }
         // Seed chargeTypeOptions for the includingChargeType multi-select labels.
         if (Array.isArray(rc.includingChargeType)) {
           rc.includingChargeType.forEach((item: any) => {
@@ -1174,7 +1186,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
         }
         const includingChargeTypeIds = Array.isArray(rc.includingChargeType)
           ? rc.includingChargeType.map((item: any) => item.chargeType?.id).filter(Boolean) : [];
-        this.rateCharts.push(this.fb.group({
+        const group = this.fb.group({
           materialGroup: [rc.materialGroup || null],
           vehicleTypeId: [rc.vehicleTypeId || null],
           geoType: [rc.geoType || null],
@@ -1198,7 +1210,9 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
           baseUom: [rc.baseUom || null],
           includingChargeType: [includingChargeTypeIds],
           reverse: [rc.reverse || false],
-        }, { validators: this.dateRangeValidator('startDate', 'endDate') }));
+        }, { validators: this.dateRangeValidator('startDate', 'endDate') });
+        this.bindRowChargeTypeValidation(group);
+        this.rateCharts.push(group);
         this._updateRateChartsSignal();
       });
     }
@@ -1216,6 +1230,10 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
         if (rc.materialGroup && !this.materialGroups.some((o: any) => o.value === rc.materialGroup)) {
           this.materialGroups = [{ label: rc.materialGroup, value: rc.materialGroup }, ...this.materialGroups];
         }
+        // Seed chargeTypeId label for single-select dropdown/display
+        if (rc.chargeTypeId && rc.chargeType?.nameCode && !this.chargeTypeOptions.some((o: any) => o.value === rc.chargeTypeId)) {
+          this.chargeTypeOptions = [{ label: rc.chargeType.nameCode, value: rc.chargeTypeId }, ...this.chargeTypeOptions];
+        }
         // Seed chargeTypeOptions for the includingChargeType multi-select labels.
         if (Array.isArray(rc.includingChargeType)) {
           rc.includingChargeType.forEach((item: any) => {
@@ -1226,7 +1244,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
         }
         const includingChargeTypeIds = Array.isArray(rc.includingChargeType)
           ? rc.includingChargeType.map((item: any) => item.chargeType?.id).filter(Boolean) : [];
-        this.ntRateCharts.push(this.fb.group({
+        const group = this.fb.group({
           materialGroup: [rc.materialGroup || null],
           geoType: [rc.geoType || null],
           GeoName: [rc.GeoName || null],
@@ -1244,8 +1262,9 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
           baseUom: [rc.baseUom || null],
           includingChargeType: [includingChargeTypeIds],
           reverse: [rc.reverse || false],
-        }, { validators: this.dateRangeValidator('startDate', 'endDate') }));
-        this._updateNtRateChartsSignal();
+        }, { validators: this.dateRangeValidator('startDate', 'endDate') });
+        this.bindRowChargeTypeValidation(group);
+        this.ntRateCharts.push(group);
       });
       this._updateNtRateChartsSignal();
     }
@@ -2396,9 +2415,17 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
       }
     };
 
-    (this.rateCharts?.controls || []).forEach(ctrl => collect(ctrl.get('includingChargeType')?.value));
-    (this.ntRateCharts?.controls || []).forEach(ctrl => collect(ctrl.get('includingChargeType')?.value));
+    (this.rateCharts?.controls || []).forEach(ctrl => {
+      collect(ctrl.get('chargeTypeId')?.value);
+      collect(ctrl.get('includingChargeType')?.value);
+    });
+    (this.ntRateCharts?.controls || []).forEach(ctrl => {
+      collect(ctrl.get('chargeTypeId')?.value);
+      collect(ctrl.get('includingChargeType')?.value);
+    });
+    collect(this.rateChartInputForm?.get('chargeTypeId')?.value);
     collect(this.rateChartInputForm?.get('includingChargeType')?.value);
+    collect(this.ntRateChartInputForm?.get('chargeTypeId')?.value);
     collect(this.ntRateChartInputForm?.get('includingChargeType')?.value);
 
     return selected;
@@ -2488,26 +2515,35 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
 
   onChargeTypePanelShow(event?: any): void {
     setTimeout(() => {
-      const wrapper = document.querySelector(
-        '.p-multiselect-items-wrapper, .p-multiselect-list-container, .p-select-list-container'
-      );
-      if (wrapper) {
-        if (this.boundChargeTypeScrollHandler) {
-          wrapper.removeEventListener('scroll', this.boundChargeTypeScrollHandler);
+      const listSelectors = [
+        '.p-dropdown-items-wrapper',
+        '.p-multiselect-items-wrapper',
+        '.p-select-list-container',
+        '.p-dropdown-list-container',
+        '.p-multiselect-list-container'
+      ];
+      const wrappers = document.querySelectorAll(listSelectors.join(', '));
+      wrappers.forEach((wrapper: Element) => {
+        const el = wrapper as HTMLElement;
+        if (!el) return;
+
+        if ((el as any)._chargeTypeScrollHandler) {
+          el.removeEventListener('scroll', (el as any)._chargeTypeScrollHandler);
         }
 
-        this.boundChargeTypeScrollHandler = (e: Event) => {
+        const handler = (e: Event) => {
           const target = e.target as HTMLElement;
           if (!target) return;
-          const atBottom = target.scrollHeight - target.scrollTop <= target.clientHeight + 35;
+          const atBottom = target.scrollHeight - target.scrollTop <= target.clientHeight + 50;
           if (atBottom && !this.chargeTypeLoading && this.chargeTypeHasMore) {
             this.loadChargeTypes(this.currentChargeTypeQuery, true);
           }
         };
 
-        wrapper.addEventListener('scroll', this.boundChargeTypeScrollHandler);
-      }
-    }, 50);
+        (el as any)._chargeTypeScrollHandler = handler;
+        el.addEventListener('scroll', handler);
+      });
+    }, 100);
   }
 
   ngOnDestroy(): void {
@@ -2564,47 +2600,66 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
+  bindRowChargeTypeValidation(group: FormGroup): void {
+    if ((group as any)._chargeTypeSubBound) return;
+    (group as any)._chargeTypeSubBound = true;
+
+    group.get('chargeTypeId')?.valueChanges.subscribe(chargeTypeId => {
+      if (chargeTypeId) {
+        const includingChargeTypes = group.get('includingChargeType')?.value || [];
+        if (Array.isArray(includingChargeTypes) && includingChargeTypes.includes(chargeTypeId)) {
+          const filtered = includingChargeTypes.filter((id: any) => String(id) !== String(chargeTypeId));
+          group.patchValue({ includingChargeType: filtered });
+          this.utilityService.showWarn(
+            this.t('validation.chargeTypeExcludedFromServicesIncluded', 'Selected Charge Type cannot be included in Services Included.')
+          );
+        }
+      }
+    });
+
+    group.get('includingChargeType')?.valueChanges.subscribe(includingChargeTypes => {
+      const chargeTypeId = group.get('chargeTypeId')?.value;
+      if (chargeTypeId && Array.isArray(includingChargeTypes) && includingChargeTypes.includes(chargeTypeId)) {
+        const filtered = includingChargeTypes.filter((id: any) => String(id) !== String(chargeTypeId));
+        group.patchValue({ includingChargeType: filtered });
+        this.utilityService.showWarn(
+          this.t('validation.serviceIncludedCannotBeChargeType', 'Services Included cannot contain the same charge type as selected in Charge Type.')
+        );
+      }
+    });
+  }
+
+  getChargeTypeOptionsForTrcRow(row: AbstractControl | FormGroup): any[] {
+    const chargeTypeId = row.get('chargeTypeId')?.value;
+    const includingChargeType = row.get('includingChargeType')?.value;
+    const incSet = Array.isArray(includingChargeType)
+      ? new Set(includingChargeType.map((id: any) => String(id)))
+      : new Set<string>();
+
+    return (this.chargeTypeOptions || []).filter((opt: any) => {
+      if (opt && opt.value != null && chargeTypeId != null && String(opt.value) === String(chargeTypeId)) {
+        return true;
+      }
+      return opt && opt.value != null && !incSet.has(String(opt.value));
+    });
+  }
+
+  getIncludingChargeTypeOptionsForTrcRow(row: AbstractControl | FormGroup): any[] {
+    const chargeTypeId = row.get('chargeTypeId')?.value;
+    if (!chargeTypeId) {
+      return this.chargeTypeOptions || [];
+    }
+    const chargeTypeIdStr = String(chargeTypeId);
+    return (this.chargeTypeOptions || []).filter((opt: any) => opt && opt.value != null && String(opt.value) !== chargeTypeIdStr);
+  }
+
   private setupChargeTypeValidation(): void {
-    this.rateChartInputForm.get('chargeTypeId')?.valueChanges.subscribe(chargeTypeId => {
-      if (chargeTypeId) {
-        const includingChargeTypes = this.rateChartInputForm.get('includingChargeType')?.value || [];
-        if (includingChargeTypes.includes(chargeTypeId)) {
-          this.utilityService.showWarn('Charge Type cannot be same as Including Charge Type');
-          setTimeout(() => { this.rateChartInputForm.patchValue({ chargeTypeId: null }); this.cdr.detectChanges(); }, 0);
-        }
-      }
-    });
-    this.rateChartInputForm.get('includingChargeType')?.valueChanges.subscribe(includingChargeTypes => {
-      const chargeTypeId = this.rateChartInputForm.get('chargeTypeId')?.value;
-      if (chargeTypeId && Array.isArray(includingChargeTypes) && includingChargeTypes.includes(chargeTypeId)) {
-        this.utilityService.showWarn('Including Charge Type cannot contain the same value as Charge Type');
-        setTimeout(() => {
-          const filtered = includingChargeTypes.filter((id: any) => id !== chargeTypeId);
-          this.rateChartInputForm.patchValue({ includingChargeType: filtered });
-          this.cdr.detectChanges();
-        }, 0);
-      }
-    });
-    this.ntRateChartInputForm.get('chargeTypeId')?.valueChanges.subscribe(chargeTypeId => {
-      if (chargeTypeId) {
-        const includingChargeTypes = this.ntRateChartInputForm.get('includingChargeType')?.value || [];
-        if (includingChargeTypes.includes(chargeTypeId)) {
-          this.utilityService.showWarn('Charge Type cannot be same as Including Charge Type');
-          setTimeout(() => { this.ntRateChartInputForm.patchValue({ chargeTypeId: null }); this.cdr.detectChanges(); }, 0);
-        }
-      }
-    });
-    this.ntRateChartInputForm.get('includingChargeType')?.valueChanges.subscribe(includingChargeTypes => {
-      const chargeTypeId = this.ntRateChartInputForm.get('chargeTypeId')?.value;
-      if (chargeTypeId && Array.isArray(includingChargeTypes) && includingChargeTypes.includes(chargeTypeId)) {
-        this.utilityService.showWarn('Including Charge Type cannot contain the same value as Charge Type');
-        setTimeout(() => {
-          const filtered = includingChargeTypes.filter((id: any) => id !== chargeTypeId);
-          this.ntRateChartInputForm.patchValue({ includingChargeType: filtered });
-          this.cdr.detectChanges();
-        }, 0);
-      }
-    });
+    if (this.rateChartInputForm) {
+      this.bindRowChargeTypeValidation(this.rateChartInputForm);
+    }
+    if (this.ntRateChartInputForm) {
+      this.bindRowChargeTypeValidation(this.ntRateChartInputForm);
+    }
   }
 
   loadAllSubServices() {
@@ -2618,7 +2673,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
   addRateChartRow(): void {
     const contractStart = this.contractForm.get('contractStartDate')?.value;
     const contractEnd = this.contractForm.get('contractEndDate')?.value;
-    this.rateCharts.push(this.fb.group({
+    const group = this.fb.group({
       materialGroup: [null],
       vehicleTypeId: [null],
       geoType: [null, Validators.required],
@@ -2639,13 +2694,132 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
       incrementRate: [null, [Validators.pattern(/^\d*\.?\d+$/)]],
       baseUom: [null],
       includingChargeType: [[], Validators.required],
-    }, { validators: this.dateRangeValidator('startDate', 'endDate') }));
+    }, { validators: this.dateRangeValidator('startDate', 'endDate') });
+    this.bindRowChargeTypeValidation(group);
+    this.rateCharts.push(group);
     this._updateRateChartsSignal();
 
     const newIdx = this.rateCharts.length - 1;
     this._initRowOpts(newIdx);
     this.transportEditingSet = new Set([...this.transportEditingSet, newIdx]);
     this._updateRateChartsSignal();
+    this.cdr.markForCheck();
+  }
+
+  /** Add a new Transport Rate Chart row using the values filled in the top collapsable form. */
+  addRateChartFromTopForm(): void {
+    this.rateChartInputForm.markAllAsTouched();
+    if (this.rateChartInputForm.invalid) {
+      this.utilityService.showWarn(this.t('validation.pleaseFillAllRequired', 'Please fill all required fields in the form.'));
+      return;
+    }
+    const val = this.rateChartInputForm.value;
+    const group = this.fb.group({
+      materialGroup: [val.materialGroup || null],
+      vehicleTypeId: [val.vehicleTypeId || null],
+      geoType: [val.geoType || null, Validators.required],
+      fromGeoName: [val.fromGeoName || null, Validators.required],
+      toGeoName: [val.toGeoName || null, Validators.required],
+      km: [val.km ?? null, [Validators.required, Validators.pattern(/^\d*\.?\d+$/)]],
+      transitTime: [val.transitTime ?? null, [Validators.required, Validators.pattern(/^\d+$/)]],
+      transitUom: [val.transitUom || null, Validators.required],
+      startDate: [val.startDate || null, Validators.required],
+      endDate: [val.endDate || null, Validators.required],
+      freightRate: [val.freightRate ?? null, [Validators.required, Validators.pattern(/^\d*\.?\d+$/)]],
+      rateBasisCode: [val.rateBasisCode || null, Validators.required],
+      rateBasisUom: [val.rateBasisUom || null],
+      chargeTypeId: [val.chargeTypeId || null],
+      serviceId: [val.serviceId || null, Validators.required],
+      subServiceId: [val.subServiceId || null, Validators.required],
+      baseValue: [val.baseValue ?? null, [Validators.pattern(/^\d*\.?\d+$/)]],
+      incrementRate: [val.incrementRate ?? null, [Validators.pattern(/^\d*\.?\d+$/)]],
+      baseUom: [val.baseUom || null],
+      includingChargeType: [val.includingChargeType || [], Validators.required],
+      reverse: [val.reverse || false]
+    }, { validators: this.dateRangeValidator('startDate', 'endDate') });
+
+    this.bindRowChargeTypeValidation(group);
+    this.rateCharts.push(group);
+    this._updateRateChartsSignal();
+
+    const contractStart = this.contractForm.get('contractStartDate')?.value;
+    const contractEnd = this.contractForm.get('contractEndDate')?.value;
+    this.rateChartInputForm.reset({
+      startDate: contractStart || '',
+      endDate: contractEnd || '',
+      reverse: false,
+      includingChargeType: []
+    });
+    this.utilityService.showSuccess(this.t('info.rateChartAdded', 'Transport Rate Chart added successfully.'));
+    this.cdr.markForCheck();
+  }
+
+  /** Add a new Non-Transport Rate Chart row using the values filled in the top collapsable form. */
+  addNtRateChartFromTopForm(): void {
+    this.ntRateChartInputForm.markAllAsTouched();
+    if (this.ntRateChartInputForm.invalid) {
+      this.utilityService.showWarn(this.t('validation.pleaseFillAllRequired', 'Please fill all required fields in the form.'));
+      return;
+    }
+    const val = this.ntRateChartInputForm.value;
+    const group = this.fb.group({
+      materialGroup: [val.materialGroup || null],
+      geoType: [val.geoType || null, Validators.required],
+      GeoName: [val.GeoName || null, Validators.required],
+      startDate: [val.startDate || null, Validators.required],
+      endDate: [val.endDate || null, Validators.required],
+      freightRate: [val.freightRate ?? null, [Validators.required, Validators.pattern(/^\d*\.?\d+$/)]],
+      rateBasisCode: [val.rateBasisCode || null, Validators.required],
+      rateBasisUom: [val.rateBasisUom || null],
+      chargeTypeId: [val.chargeTypeId || null],
+      serviceId: [val.serviceId || null, Validators.required],
+      subServiceId: [val.subServiceId || null, Validators.required],
+      baseValue: [val.baseValue ?? null, [Validators.pattern(/^\d*\.?\d+$/)]],
+      incrementRate: [val.incrementRate ?? null, [Validators.pattern(/^\d*\.?\d+$/)]],
+      baseUom: [val.baseUom || null],
+      includingChargeType: [val.includingChargeType || []],
+      reverse: [val.reverse || false]
+    }, { validators: this.dateRangeValidator('startDate', 'endDate') });
+
+    this.bindRowChargeTypeValidation(group);
+    this.ntRateCharts.push(group);
+    this._updateNtRateChartsSignal();
+
+    const contractStart = this.contractForm.get('contractStartDate')?.value;
+    const contractEnd = this.contractForm.get('contractEndDate')?.value;
+    this.ntRateChartInputForm.reset({
+      startDate: contractStart || '',
+      endDate: contractEnd || '',
+      reverse: false,
+      includingChargeType: []
+    });
+    this.utilityService.showSuccess(this.t('info.ntRateChartAdded', 'Non-Transport Rate Chart added successfully.'));
+    this.cdr.markForCheck();
+  }
+
+  /** Reset/Cancel the top Transport Rate Chart input form. */
+  cancelRateChartTopForm(): void {
+    const contractStart = this.contractForm.get('contractStartDate')?.value;
+    const contractEnd = this.contractForm.get('contractEndDate')?.value;
+    this.rateChartInputForm.reset({
+      startDate: contractStart || '',
+      endDate: contractEnd || '',
+      reverse: false,
+      includingChargeType: []
+    });
+    this.cdr.markForCheck();
+  }
+
+  /** Reset/Cancel the top Non-Transport Rate Chart input form. */
+  cancelNtRateChartTopForm(): void {
+    const contractStart = this.contractForm.get('contractStartDate')?.value;
+    const contractEnd = this.contractForm.get('contractEndDate')?.value;
+    this.ntRateChartInputForm.reset({
+      startDate: contractStart || '',
+      endDate: contractEnd || '',
+      reverse: false,
+      includingChargeType: []
+    });
     this.cdr.markForCheck();
   }
 
@@ -2886,7 +3060,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
 
   // --- NT Rate Chart Methods ----------------------------------------
   addNtRateChartRow(): void {
-    this.ntRateCharts.push(this.fb.group({
+    const group = this.fb.group({
       materialGroup: [null],
       geoType: [null],
       GeoName: [null],
@@ -2902,7 +3076,9 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
       incrementRate: [null, [Validators.pattern(/^\d*\.?\d+$/)]],
       baseUom: [null],
       includingChargeType: [[], Validators.required]
-    }, { validators: this.dateRangeValidator('startDate', 'endDate') }));
+    }, { validators: this.dateRangeValidator('startDate', 'endDate') });
+    this.bindRowChargeTypeValidation(group);
+    this.ntRateCharts.push(group);
     this._updateNtRateChartsSignal();
 
     const newIdx = this.ntRateCharts.length - 1;
@@ -3570,7 +3746,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
       'Service*', 'Sub Service*', 'Material Group', 'Vehicle Type', 'Geo Type*',
       'From Geo Name*', 'To Geo Name*', 'KM*', 'Transit UOM*', 'Transit Time*',
       'Start Date* (YYYY-MM-DD)', 'End Date* (YYYY-MM-DD)', 'Rate*',
-      'Rate Basis*', 'Rate Basis UOM', 'Base Value', 'Increment Rate', 'Including Charge Type (comma separated)'
+      'Rate Basis*', 'Rate Basis UOM', 'Base Value', 'Increment Rate', 'Charge Type', 'Including Charge Type (comma separated)'
     ];
     transportSheet.addRow(transportHeaders);
 
@@ -3593,6 +3769,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
       this.getFirstSampleOptionLabel(this.rateBasisUomOptions),
       1000,
       100,
+      this.getFirstSampleOptionLabel(this.chargeTypeOptions),
       this.getJoinedSampleOptionLabels(this.chargeTypeOptions, 2)
     ];
     transportSheet.addRow(sampleRow);
@@ -3629,6 +3806,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
       ['Rate Basis UOM', 'Optional. Must match an existing UOM option.'],
       ['Base Value', 'Optional. Numeric base value.'],
       ['Increment Rate', 'Optional. Numeric increment rate.'],
+      ['Charge Type', 'Optional. Single-select charge type. Cannot also be selected in Services Included.'],
       ['Including Charge Type (comma separated)', 'Optional. Comma-separated charge type names.']
     ];
     instructionsSheet.addRows(instructionsData);
@@ -3647,7 +3825,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
     // LOV Sheet
     const lovSheet = workbook.addWorksheet('LOV');
     const lovHeaders = [
-      'Service', 'Sub Service', 'Material Group', 'Vehicle Type', 'Geo Type', 'Transit UOM', 'Rate Basis', 'Rate Basis UOM', 'Including Charge Type'
+      'Service', 'Sub Service', 'Material Group', 'Vehicle Type', 'Geo Type', 'Transit UOM', 'Rate Basis', 'Rate Basis UOM', 'Charge Type', 'Including Charge Type'
     ];
     lovSheet.addRow(lovHeaders);
     const maxLen = Math.max(
@@ -3670,6 +3848,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
         this.sanitizeSampleLovLabel(this.transitUom[i]?.label || ''),
         this.sanitizeSampleLovLabel(this.rateBasisCodeOptions[i]?.label || ''),
         this.sanitizeSampleLovLabel(this.rateBasisUomOptions[i]?.label || ''),
+        this.sanitizeSampleLovLabel(this.chargeTypeOptions[i]?.label || ''),
         this.sanitizeSampleLovLabel(this.chargeTypeOptions[i]?.label || '')
       ]);
     }
@@ -3706,6 +3885,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
       'Start Date* (YYYY-MM-DD)', 'End Date* (YYYY-MM-DD)',
       'Rate*', 'Rate Basis*', 'Rate Basis UOM',
       'Base Value', 'Increment Rate',
+      'Charge Type',
       'Including Charge Type (comma separated)'
     ];
     ntSheet.addRow(ntHeaders);
@@ -3720,6 +3900,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
       this.getFirstSampleOptionLabel(this.rateBasisCodeOptions),
       this.getFirstSampleOptionLabel(this.rateBasisUomOptions),
       100, 10,
+      this.getFirstSampleOptionLabel(this.chargeTypeOptions),
       this.getJoinedSampleOptionLabels(this.chargeTypeOptions, 2)
     ];
     ntSheet.addRow(sampleRow);
@@ -3752,6 +3933,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
       ['Rate Basis UOM', 'Optional. Must match an existing UOM option.'],
       ['Base Value', 'Optional. Numeric base value.'],
       ['Increment Rate', 'Optional. Numeric increment rate.'],
+      ['Charge Type', 'Optional. Single-select charge type. Cannot also be selected in Services Included.'],
       ['Including Charge Type (comma separated)', 'Optional. Comma-separated charge type names.']
     ];
     instructionsSheet.addRows(instructionsData);
@@ -3778,6 +3960,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
       'Geo Type',
       'Rate Basis',
       'Rate Basis UOM',
+      'Charge Type',
       'Including Charge Type'
     ];
     lovSheet.addRow(lovHeaders);
@@ -3797,6 +3980,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
         this.sanitizeSampleLovLabel(this.geoTypeOptions[i]?.label || ''),
         this.sanitizeSampleLovLabel(this.rateBasisCodeOptions[i]?.label || ''),
         this.sanitizeSampleLovLabel(this.rateBasisUomOptions[i]?.label || ''),
+        this.sanitizeSampleLovLabel(this.chargeTypeOptions[i]?.label || ''),
         this.sanitizeSampleLovLabel(this.chargeTypeOptions[i]?.label || '')
       ]);
     }
@@ -4032,6 +4216,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
         baseValue: (row['Base Value'] === '' || row['Base Value'] === undefined || row['Base Value'] === null || isNaN(baseValue)) ? null : baseValue,
         incrementRate: (row['Increment Rate'] === '' || row['Increment Rate'] === undefined || row['Increment Rate'] === null || isNaN(incrementRate)) ? null : incrementRate,
         incrementBase: row['Increment Base']?.toString().trim() || null,
+        chargeType: (row['Charge Type'] ?? row['ChargeTypeId'] ?? row['ChargeType '])?.toString().trim() || null,
         includingChargeType: row['Including Charge Type']?.toString().trim() || null,
       }
     };
@@ -4089,6 +4274,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
         baseValue: (row['Base Value'] === '' || row['Base Value'] === undefined || row['Base Value'] === null || isNaN(baseValue)) ? null : baseValue,
         incrementRate: (row['Increment Rate'] === '' || row['Increment Rate'] === undefined || row['Increment Rate'] === null || isNaN(incrementRate)) ? null : incrementRate,
         incrementBase: row['Increment Base']?.toString().trim() || null,
+        chargeType: (row['Charge Type'] ?? row['ChargeTypeId'] ?? row['ChargeType '])?.toString().trim() || null,
         includingChargeType: row['Including Charge Type']?.toString().trim() || null,
       }
     };
@@ -4239,6 +4425,14 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
       }
     }
 
+    // Mutual exclusion check between Charge Type and Including Charge Type
+    if (row.mapped.chargeType && row.mapped.includingChargeType) {
+      const incList = this.normalizeIncludingChargeTypeInput(row.mapped.includingChargeType);
+      if (incList.map(s => s.toLowerCase()).includes(row.mapped.chargeType.toLowerCase())) {
+        errs.push(`Charge Type "${row.mapped.chargeType}" cannot also be selected in Services Included.`);
+      }
+    }
+
     if (errs.length) {
       row.serverErrors = errs;
       row.serverValid = false;
@@ -4384,6 +4578,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
       transitUom: r.mapped.transitUom,
       rateBasis: r.mapped.rateBasisCode,
       rateBasisUom: r.mapped.rateBasisUom,
+      chargeType: r.mapped.chargeType,
       includingChargeType: this.normalizeIncludingChargeTypeInput(r.mapped.includingChargeType),
     }));
 
@@ -4519,6 +4714,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
       GeoName: r.mapped.GeoName,
       rateBasis: r.mapped.rateBasisCode,
       rateBasisUom: r.mapped.rateBasisUom,
+      chargeType: r.mapped.chargeType,
       includingChargeType: this.normalizeIncludingChargeTypeInput(r.mapped.includingChargeType),
     }));
 
