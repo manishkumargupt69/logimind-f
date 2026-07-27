@@ -318,7 +318,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     if (this.formControlOptionMap[fieldKey]) {
       formValue = this.getDisplayValue(fieldKey) || this.bookingForm?.get(fieldKey)?.value;
     } else {
-      formValue = this.bookingForm?.get(fieldKey)?.value;
+      formValue = this.bookingForm?.get(fieldKey)?.value+'';
     }
 
     const op = (condition.operator || 'EQUALS').toUpperCase();
@@ -334,7 +334,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         if (Array.isArray(condition.value)) {
           return condition.value.includes(formValue);
         }
-        return formValue === condition.value;
+        return formValue == condition.value;
       case 'IN':
         if (Array.isArray(formValue) && Array.isArray(condition.value)) {
           return formValue.some(v => condition.value.includes(v));
@@ -354,7 +354,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         if (Array.isArray(condition.value)) {
           return !condition.value.includes(formValue);
         }
-        return formValue !== condition.value;
+        return formValue != condition.value;
 
       case 'NOT_IN':
         if (Array.isArray(formValue) && Array.isArray(condition.value)) {
@@ -5370,7 +5370,7 @@ readonly servicePayload = {
   }
 
   onLoadWeightUomChange(event: any): void {
-    this.addChargetable();
+    if(!this.shipmentDetailsArray?.length ) this.addChargetable();
   }
 
   async addChargetable() {
