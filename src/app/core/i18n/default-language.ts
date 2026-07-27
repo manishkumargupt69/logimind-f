@@ -683,7 +683,11 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
     },
     "label": {
         "skillSets": "Skill Sets",
+        "saleable": "Saleable",
+        "usable": "Usable",
         "trailerNumber": "Trailer Number",
+        "availableForAllocation": "Available for Allocation",
+        "availableForDispatch": "Available For Dispatch",
         "totalKilometer": "Total KM",
         "totalKilometerDate": "Total KM Date",
         "currentDriverName": "Current Driver Name",

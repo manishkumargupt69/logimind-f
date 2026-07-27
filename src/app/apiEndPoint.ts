@@ -737,6 +737,20 @@ export const INVENTORY_TRANSACTION_ENDPOINTS = {
     DELETE: 'inventoryTransaction/delete-inventoryTransaction',
     GET_DETAIL: 'inventoryTransaction/details-inventoryTransaction'
 };
+export const INVENTORY_STATUS_ENDPOINTS = {
+    GET_ALL: 'inventoryStatus/search-inventoryStatus',
+    ADD: 'inventoryStatus/add-inventoryStatus',
+    UPDATE: 'inventoryStatus/update-inventoryStatus',
+    DELETE: 'inventoryStatus/delete-inventoryStatus',
+    GET_DETAIL: 'inventoryStatus/details-inventoryStatus'
+}
+export const STOCK_STATUS_ENDPOINTS = {
+    GET_ALL: 'stockStatus/search-stockStatus',
+    ADD: 'stockStatus/add-stockStatus',
+    UPDATE: 'stockStatus/update-stockStatus',
+    DELETE: 'stockStatus/delete-stockStatus',
+    GET_DETAIL: 'stockStatus/details-stockStatus'
+}
 export const ON_HAND_INVENTORY_ENDPOINTS = {
     GET_ALL: 'onHandInventory/search-OnHandInventory',
     ADD: 'onHandInventory/add-OnHandInventory',
