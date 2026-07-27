@@ -67,7 +67,7 @@ export class SortableFilterTableComponent implements OnChanges, OnInit, AfterVie
 
   @Input({ required: true }) data: any[] = [];
   @Input({ required: true }) columns: SortableFilterColumn[] = [];
-  @Input() actionTemplate: TemplateRef<{ $implicit: any; origIdx: number }> | null = null;
+  @Input() actionTemplate: TemplateRef<{ $implicit: any; origIdx: number; isLast?: boolean; isFirst?: boolean; rowIndex?: number }> | null = null;
   @Input() actionHeader: string = '';
   @Input() cellTemplates: { [key: string]: TemplateRef<any> } = {};
   @Input() emptyMessage: string = '';

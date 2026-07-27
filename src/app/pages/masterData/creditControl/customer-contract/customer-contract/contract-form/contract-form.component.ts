@@ -4216,7 +4216,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
         baseValue: (row['Base Value'] === '' || row['Base Value'] === undefined || row['Base Value'] === null || isNaN(baseValue)) ? null : baseValue,
         incrementRate: (row['Increment Rate'] === '' || row['Increment Rate'] === undefined || row['Increment Rate'] === null || isNaN(incrementRate)) ? null : incrementRate,
         incrementBase: row['Increment Base']?.toString().trim() || null,
-        chargeType: (row['Charge Type'] ?? row['ChargeTypeId'] ?? row['ChargeType '])?.toString().trim() || null,
+        chargeType: row['Charge Type']?.toString().trim() || null,
         includingChargeType: row['Including Charge Type']?.toString().trim() || null,
       }
     };
@@ -4915,6 +4915,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
       transitUom: row.mapped.transitUom,
       rateBasis: row.mapped.rateBasisCode,
       rateBasisUom: row.mapped.rateBasisUom,
+      chargeType: row.mapped.chargeType,
       includingChargeType: this.normalizeIncludingChargeTypeInput(row.mapped.includingChargeType),
     }];
 
