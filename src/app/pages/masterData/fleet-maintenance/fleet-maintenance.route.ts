@@ -32,7 +32,7 @@ export const FLEET_MAINTENANCE_ROUTES: Routes = [
     {
         path: 'preventive-schedule/preventive-schedule-form',
         data: { breadcrumb: 'Preventive Schedule Form' },
-        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
+        loadComponent: () => import('./preventive-schedule/preventive-schedule-form.component').then((m) => m.PreventiveScheduleFormComponent),
         canActivate: [FormAccessGuard]
     },
     {

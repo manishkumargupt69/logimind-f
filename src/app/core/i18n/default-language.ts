@@ -140,6 +140,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "downloadHtml": "Download as HTML file"
     },
     "dialogs": {
+        "copyPreventiveSchedule": "Copy Preventive Schedule",
         "confirmDeleteOrderBills": "Are you sure you want to delete the selected order bill(s)?",
         "confirmSendToVendor": "Do you really want to send this tyre order to vendor?",
         "confirmSendToVendorHeader": "Confirm Send to Vendor",
@@ -228,6 +229,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "materialReturn": "Material Return"
     },
     "buttons": {
+        "copy": "Copy",
         "addOrderBill": "Add Order Bill",
         "closeOrder": "Close Order",
         "sendToVendor": "Send to Vendor",
@@ -688,7 +690,11 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
     },
     "label": {
         "skillSets": "Skill Sets",
+        "saleable": "Saleable",
+        "usable": "Usable",
         "trailerNumber": "Trailer Number",
+        "availableForAllocation": "Available for Allocation",
+        "availableForDispatch": "Available For Dispatch",
         "totalKilometer": "Total KM",
         "totalKilometerDate": "Total KM Date",
         "currentDriverName": "Current Driver Name",

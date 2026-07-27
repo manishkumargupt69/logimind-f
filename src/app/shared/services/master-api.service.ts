@@ -105,7 +105,9 @@ import {
   CUSTOMER_GROUP_ENDPOINTS,
   PRODUCT_MODEL_ENDPOINTS,
   SLA_MASTER_ENDPOINTS,
-  TYRE_MASTER_ENDPOINTS
+  TYRE_MASTER_ENDPOINTS,
+  INVENTORY_STATUS_ENDPOINTS,
+  STOCK_STATUS_ENDPOINTS
 } from '../../apiEndPoint';
 
 @Injectable({
@@ -223,7 +225,9 @@ export class MasterApiService {
       'customerGroup': CUSTOMER_GROUP_ENDPOINTS,
       'tyre-item': ITEM_ENDPOINTS,
       'slaMaster': SLA_MASTER_ENDPOINTS,
-      'tyre': TYRE_MASTER_ENDPOINTS
+      'tyre': TYRE_MASTER_ENDPOINTS,
+      'inventory-status': INVENTORY_STATUS_ENDPOINTS,
+      'stock-status': STOCK_STATUS_ENDPOINTS
     };
 
     return endpointMap[master] || null;
