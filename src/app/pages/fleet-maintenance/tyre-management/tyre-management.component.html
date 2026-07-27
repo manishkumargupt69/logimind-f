@@ -8,8 +8,27 @@
         [selectedOptionData]="selectedVehicle()" (optionSelect)="onVehicleSelect($event)">
       </app-lazy-dropdown>
     </div>
+    <div class="vehicle-field">
+      <label class="block mb-2 font-medium">Location</label>
+      <app-lazy-dropdown [endpoint]="locationEndpoint" [payload]="locationPayload" optionLabel="nameCode"
+        optionValue="id" labelField="nameCode" placeholder="Select Location" [value]="commonLocationId()"
+        [selectedOptionData]="commonLocationOption()" (optionSelect)="onCommonLocationSelect($event)">
+      </app-lazy-dropdown>
+    </div>
+    <div class="vehicle-field">
+      <label class="block mb-2 font-medium">Store</label>
+      <app-lazy-dropdown [endpoint]="storeEndpoint" [payload]="commonStorePayload()" optionLabel="storeName"
+        optionValue="id" labelField="storeName" placeholder="Select Store" [value]="commonStoreId()"
+        [selectedOptionData]="commonStoreOption()" (optionSelect)="onCommonStoreSelect($event)">
+      </app-lazy-dropdown>
+    </div>
+    <div class="vehicle-field">
+      <label class="block mb-2 font-medium">Issue Date</label>
+      <p-datepicker [ngModel]="commonIssueDate()" (ngModelChange)="commonIssueDate.set($event)" dateFormat="dd-M-yy"
+        appendTo="body" [showIcon]="true" [showTime]="true" hourFormat="24">
+      </p-datepicker>
+    </div>
   </div>
-
   <div class="truck-panel">
     <div class="truck-panel-header">
       @if (selectedVehicleId()) {
@@ -798,7 +817,7 @@
         </div>
 
         <div class="field">
-          <label>Vehicle Current KM</label>
+          <label>Current KM</label>
           <p-inputNumber formControlName="vehicleCurrentKm" [min]="0" [readonly]="true"
             placeholder="e.g. 95000"></p-inputNumber>
         </div>
@@ -807,23 +826,6 @@
           <label>Current Depth (mm)</label>
           <p-inputNumber formControlName="currentDepth" [min]="0" [maxFractionDigits]="2" [readonly]="true"
             placeholder="e.g. 8.5"></p-inputNumber>
-        </div>
-
-        <div class="field">
-          <label>{{ t('label.location', 'Location') }}</label>
-          <app-lazy-dropdown [endpoint]="locationEndpoint" [payload]="locationPayload" optionLabel="nameCode"
-            optionValue="id" labelField="nameCode" [placeholder]="t('placeholder.selectLocation', 'Select Location')"
-            formControlName="locationId" [selectedOptionData]="receiptLocationOption()"
-            (optionSelect)="onReceiptLocationSelect($event)">
-          </app-lazy-dropdown>
-        </div>
-
-        <div class="field">
-          <label>{{ t('label.store', 'Store') }}</label>
-          <app-lazy-dropdown [endpoint]="storeEndpoint" [payload]="receiptStorePayload()" optionLabel="storeName"
-            optionValue="id" labelField="storeName" [placeholder]="t('placeholder.selectStore', 'Select Store')"
-            formControlName="storeId">
-          </app-lazy-dropdown>
         </div>
       </form>
       }
@@ -850,9 +852,10 @@
       <form [formGroup]="issueForm" class="receipt-form">
         <div class="field">
           <label>Tyre (Stock)</label>
-          <app-lazy-dropdown [endpoint]="tyreMasterEndpoint" [payload]="tyreMasterPayload" optionLabel="tyreNumber"
-            optionValue="id" labelField="tyreNumber" placeholder="Select Stock Tyre" [value]="selectedTyreIdForIssue()"
-            [selectedOptionData]="selectedTyreForIssue()" (optionSelect)="onIssueTyreSelect($event)">
+          <app-lazy-dropdown [endpoint]="onHandInventoryEndpoint" [payload]="onHandInventoryPayload()"
+            [responseTransform]="onHandSerialTransform" optionLabel="serialNo" optionValue="id" labelField="serialNo"
+            placeholder="Select Tyre Serial" [value]="selectedOnHandSerialId()"
+            [selectedOptionData]="selectedOnHandSerialOption()" (optionSelect)="onIssueTyreSelect($event)">
           </app-lazy-dropdown>
         </div>
 
@@ -868,13 +871,7 @@
         }
 
         <div class="field">
-          <label>Issue Date & Time</label>
-          <p-datepicker formControlName="issueDate" dateFormat="dd-M-yy" appendTo="body" [showIcon]="true"
-            [showTime]="true" hourFormat="24" styleClass="w-full" [style]="{ 'width': '100%' }"></p-datepicker>
-        </div>
-
-        <div class="field">
-          <label>Vehicle Current KM</label>
+          <label>Current KM</label>
           <p-inputNumber formControlName="vehicleCurrentKm" [min]="0" [readonly]="true"
             placeholder="e.g. 75000"></p-inputNumber>
         </div>
@@ -883,23 +880,6 @@
           <label>Issue NSD (mm)</label>
           <p-inputNumber formControlName="issueNsd" [min]="0" [maxFractionDigits]="2" [readonly]="true"
             placeholder="e.g. 16.5"></p-inputNumber>
-        </div>
-
-        <div class="field">
-          <label>{{ t('label.location', 'Location') }}</label>
-          <app-lazy-dropdown [endpoint]="locationEndpoint" [payload]="locationPayload" optionLabel="nameCode"
-            optionValue="id" labelField="nameCode" [placeholder]="t('placeholder.selectLocation', 'Select Location')"
-            formControlName="locationId" [selectedOptionData]="issueLocationOption()"
-            (optionSelect)="onIssueLocationSelect($event)">
-          </app-lazy-dropdown>
-        </div>
-
-        <div class="field">
-          <label>{{ t('label.store', 'Store') }}</label>
-          <app-lazy-dropdown [endpoint]="storeEndpoint" [payload]="issueStorePayload()" optionLabel="storeName"
-            optionValue="id" labelField="storeName" [placeholder]="t('placeholder.selectStore', 'Select Store')"
-            formControlName="storeId">
-          </app-lazy-dropdown>
         </div>
       </form>
 

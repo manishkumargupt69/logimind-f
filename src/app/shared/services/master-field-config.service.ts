@@ -22093,7 +22093,7 @@ export class MasterFieldConfigService {
                 colClass: 'col-span-3',
                 config: {
                   type: 'text',
-                  editable: true,
+                  editable: false,
                   validations: { required: true },
                   errorMessages: { required: 'Tyre Number is required' }
                 },
@@ -22106,7 +22106,7 @@ export class MasterFieldConfigService {
                 colClass: 'col-span-3',
                 config: {
                   type: 'select',
-                  editable: true,
+                  editable: false,
                   validations: { required: true },
                   errorMessages: { required: 'Tyre Item is required' }
                 },
@@ -22185,7 +22185,7 @@ export class MasterFieldConfigService {
                 colClass: 'col-span-3',
                 config: {
                   type: 'date',
-                  editable: true
+                  editable: false
                 },
                 placeholder: 'Select Purchase Date'
               },
@@ -22195,7 +22195,7 @@ export class MasterFieldConfigService {
                 colClass: 'col-span-3',
                 config: {
                   type: 'text',
-                  editable: true
+                  editable: false
                 },
                 placeholder: 'Enter Purchase Bill No.'
               },
@@ -22205,7 +22205,7 @@ export class MasterFieldConfigService {
                 colClass: 'col-span-3',
                 config: {
                   type: 'number',
-                  editable: true
+                  editable: false
                 },
                 placeholder: 'Enter Purchase Cost'
               },
@@ -22215,7 +22215,7 @@ export class MasterFieldConfigService {
                 colClass: 'col-span-3',
                 config: {
                   type: 'number',
-                  editable: true
+                  editable: false
                 },
                 placeholder: 'Enter Current Cost'
               },
@@ -22225,7 +22225,7 @@ export class MasterFieldConfigService {
                 colClass: 'col-span-3',
                 config: {
                   type: 'select',
-                  editable: true
+                  editable: false
                 },
                 options: {
                   type: 'dynamic',
@@ -22260,7 +22260,7 @@ export class MasterFieldConfigService {
                 colClass: 'col-span-3',
                 config: {
                   type: 'select',
-                  editable: true
+                  editable: false
                 },
                 options: {
                   type: 'dynamic',
@@ -22281,7 +22281,7 @@ export class MasterFieldConfigService {
                 colClass: 'col-span-3',
                 config: {
                   type: 'select',
-                  editable: true
+                  editable: false
                 },
                 options: {
                   type: 'dynamic',
@@ -22302,7 +22302,7 @@ export class MasterFieldConfigService {
                 colClass: 'col-span-3',
                 config: {
                   type: 'number',
-                  editable: true
+                  editable: false
                 },
                 placeholder: 'Total Kms'
               },
@@ -22312,7 +22312,7 @@ export class MasterFieldConfigService {
                 colClass: 'col-span-3',
                 config: {
                   type: 'number',
-                  editable: true
+                  editable: false
                 },
                 placeholder: 'Enter Current Kms'
               },
@@ -22332,7 +22332,7 @@ export class MasterFieldConfigService {
                 colClass: 'col-span-3',
                 config: {
                   type: 'number',
-                  editable: true
+                  editable: false
                 },
                 placeholder: 'Enter Initial Km'
               },
@@ -22342,7 +22342,7 @@ export class MasterFieldConfigService {
                 colClass: 'col-span-3',
                 config: {
                   type: 'number',
-                  editable: true
+                  editable: false
                 },
                 placeholder: 'Life (%)'
               }
@@ -22357,7 +22357,7 @@ export class MasterFieldConfigService {
                 colClass: 'col-span-3',
                 config: {
                   type: 'select',
-                  editable: true
+                  editable: false
                 },
                 options: {
                   type: 'dynamic',
@@ -22377,7 +22377,7 @@ export class MasterFieldConfigService {
                 colClass: 'col-span-3',
                 config: {
                   type: 'select',
-                  editable: true
+                  editable: false
                 },
                 options: {
                   type: 'dynamic',
@@ -22397,7 +22397,7 @@ export class MasterFieldConfigService {
                 colClass: 'col-span-3',
                 config: {
                   type: 'select',
-                  editable: true
+                  editable: false
                 },
                 options: {
                   type: 'dynamic',
@@ -22417,7 +22417,7 @@ export class MasterFieldConfigService {
                 colClass: 'col-span-3',
                 config: {
                   type: 'select',
-                  editable: true
+                  editable: false
                 },
                 options: {
                   type: 'dynamic',
