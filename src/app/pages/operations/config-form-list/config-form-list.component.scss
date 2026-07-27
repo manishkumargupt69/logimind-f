@@ -215,7 +215,13 @@
 .c-vis   { width: 80px;  }
 .c-logic { width: 66px;  }
 .c-conds { width: 130px; }
-.c-act   { width: 50px; text-align: center; }
+.c-act   { width: 90px !important; min-width: 90px !important; text-align: center; }
+.c-act-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+}
 
 // ── Row states ────────────────────────────────────────────────────────────────
 .cfl-row {
