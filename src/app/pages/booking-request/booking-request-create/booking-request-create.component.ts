@@ -5931,6 +5931,27 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
     // Replace BookingServiceOptions completely
     this.BookingServiceOptions.set(updatedOptions);
+
+    // Clear and rebuild jobCache
+    this.jobCache.clear();
+    this.serviceJobsData.forEach((service: any) => {
+      const serviceId = service.id;
+      if (serviceId && Array.isArray(service.SubService)) {
+        service.SubService.forEach((subService: any) => {
+          const subServiceId = subService.id;
+          if (subServiceId && Array.isArray(subService.JobMaster)) {
+            subService.JobMaster.sort((a: any, b: any) => a.sequence - b.sequence);
+            const jobOptions = subService.JobMaster.map((job: any) => ({
+              label: job?.jobName?.nameCode || job?.jobName?.jobCode || job?.jobName?.descriptions || '—',
+              value: job?.id,
+              data: job
+            }));
+            const cacheKey = `${serviceId}-${subServiceId}`;
+            this.jobCache.set(cacheKey, jobOptions);
+          }
+        });
+      }
+    });
   }
 
   // Centralized function for loading service type options (typeahead or initial)
