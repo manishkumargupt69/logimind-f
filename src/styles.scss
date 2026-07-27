@@ -725,7 +725,7 @@ table td {
 
 .layout-sidebar {
   top: 3.4rem;
-  z-index: 1101 !important;
+  // z-index: 1101 !important;
 }
 
 .p-multiselect-panel,
@@ -767,30 +767,9 @@ table td {
   border-radius: 8px !important;
 }
 
-// i have added these classes to increase teh z index to amke dropdown appear above the dilouge
-.p-overlay,
-.p-component-overlay,
-.p-connected-overlay,
-.p-dropdown-panel,
-.p-select-panel,
-.p-select-overlay,
-.p-multiselect-panel,
-.p-datepicker,
-.p-overlaypanel,
-.p-popover,
-.p-autocomplete-panel,
-.p-cascadeselect-panel,
-.p-treeselect-panel,
-.p-tieredmenu,
-.p-menu,
-.p-contextmenu,
-.lazy-dropdown-panel {
-  z-index: 20000 !important;
+.p-dropdown-panel {
+  z-index: 9999 !important;
   max-width: calc(100vw - 1rem);
-}
-
-.p-dropdown-panel,
-.p-select-panel {
   overflow-x: hidden;
 }
 
@@ -1090,11 +1069,11 @@ table {
 }
 
 .p-dialog-mask {
-  z-index: 11000 !important;
+  z-index: 1000 !important;
 }
 
 .p-dialog {
-  z-index: 11002 !important;
+  z-index: 1001 !important;
 }
 
 th,
