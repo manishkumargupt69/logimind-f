@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { environment } from '../../../environment/environment';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { PRODUCT_MODEL_ENDPOINTS, QUICK_CODE_ENDPOINTS, PROCESS_LEVEL_ENDPOINTS, USER_ENDPOINTS, OEM_PRODUCT_ENDPOINTS, STORE_ENDPOINTS, LOCATION_ENDPOINTS, VEHICLE_ENDPOINTS, VENDOR_ENDPOINTS, ITEM_ENDPOINTS, DRIVER_MASTER_ENDPOINTS, TRAILER_ENDPOINTS, ACCOUNT_GROUP_ENDPOINTS, ACCOUNT_MASTER_ENDPOINTS } from '@/apiEndPoint';
+import { group } from '@angular/animations';
 
 
 @Injectable({ providedIn: 'root' })
@@ -22093,7 +22094,7 @@ export class MasterFieldConfigService {
                 colClass: 'col-span-3',
                 config: {
                   type: 'text',
-                  editable: true,
+                  editable: false,
                   validations: { required: true },
                   errorMessages: { required: 'Tyre Number is required' }
                 },
@@ -22106,7 +22107,7 @@ export class MasterFieldConfigService {
                 colClass: 'col-span-3',
                 config: {
                   type: 'select',
-                  editable: true,
+                  editable: false,
                   validations: { required: true },
                   errorMessages: { required: 'Tyre Item is required' }
                 },
@@ -22185,7 +22186,7 @@ export class MasterFieldConfigService {
                 colClass: 'col-span-3',
                 config: {
                   type: 'date',
-                  editable: true
+                  editable: false
                 },
                 placeholder: 'Select Purchase Date'
               },
@@ -22195,7 +22196,7 @@ export class MasterFieldConfigService {
                 colClass: 'col-span-3',
                 config: {
                   type: 'text',
-                  editable: true
+                  editable: false
                 },
                 placeholder: 'Enter Purchase Bill No.'
               },
@@ -22205,7 +22206,7 @@ export class MasterFieldConfigService {
                 colClass: 'col-span-3',
                 config: {
                   type: 'number',
-                  editable: true
+                  editable: false
                 },
                 placeholder: 'Enter Purchase Cost'
               },
@@ -22215,7 +22216,7 @@ export class MasterFieldConfigService {
                 colClass: 'col-span-3',
                 config: {
                   type: 'number',
-                  editable: true
+                  editable: false
                 },
                 placeholder: 'Enter Current Cost'
               },
@@ -22225,7 +22226,7 @@ export class MasterFieldConfigService {
                 colClass: 'col-span-3',
                 config: {
                   type: 'select',
-                  editable: true
+                  editable: false
                 },
                 options: {
                   type: 'dynamic',
@@ -22260,7 +22261,7 @@ export class MasterFieldConfigService {
                 colClass: 'col-span-3',
                 config: {
                   type: 'select',
-                  editable: true
+                  editable: false
                 },
                 options: {
                   type: 'dynamic',
@@ -22281,7 +22282,7 @@ export class MasterFieldConfigService {
                 colClass: 'col-span-3',
                 config: {
                   type: 'select',
-                  editable: true
+                  editable: false
                 },
                 options: {
                   type: 'dynamic',
@@ -22302,7 +22303,7 @@ export class MasterFieldConfigService {
                 colClass: 'col-span-3',
                 config: {
                   type: 'number',
-                  editable: true
+                  editable: false
                 },
                 placeholder: 'Total Kms'
               },
@@ -22312,7 +22313,7 @@ export class MasterFieldConfigService {
                 colClass: 'col-span-3',
                 config: {
                   type: 'number',
-                  editable: true
+                  editable: false
                 },
                 placeholder: 'Enter Current Kms'
               },
@@ -22332,7 +22333,7 @@ export class MasterFieldConfigService {
                 colClass: 'col-span-3',
                 config: {
                   type: 'number',
-                  editable: true
+                  editable: false
                 },
                 placeholder: 'Enter Initial Km'
               },
@@ -22342,7 +22343,7 @@ export class MasterFieldConfigService {
                 colClass: 'col-span-3',
                 config: {
                   type: 'number',
-                  editable: true
+                  editable: false
                 },
                 placeholder: 'Life (%)'
               }
@@ -22357,7 +22358,7 @@ export class MasterFieldConfigService {
                 colClass: 'col-span-3',
                 config: {
                   type: 'select',
-                  editable: true
+                  editable: false
                 },
                 options: {
                   type: 'dynamic',
@@ -22377,7 +22378,7 @@ export class MasterFieldConfigService {
                 colClass: 'col-span-3',
                 config: {
                   type: 'select',
-                  editable: true
+                  editable: false
                 },
                 options: {
                   type: 'dynamic',
@@ -22397,7 +22398,7 @@ export class MasterFieldConfigService {
                 colClass: 'col-span-3',
                 config: {
                   type: 'select',
-                  editable: true
+                  editable: false
                 },
                 options: {
                   type: 'dynamic',
@@ -22417,7 +22418,7 @@ export class MasterFieldConfigService {
                 colClass: 'col-span-3',
                 config: {
                   type: 'select',
-                  editable: true
+                  editable: false
                 },
                 options: {
                   type: 'dynamic',
@@ -22466,6 +22467,166 @@ export class MasterFieldConfigService {
             ]
           }
         ];
+      }
+      case 'inventory-status': {
+        return [
+          {
+            group: 'group.basicInformation',
+            fields: [
+              {
+                name: 'code',
+                label: 'label.code',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'text',
+                  editable: true,
+                  validations: {
+                    required: true,
+                  },
+                  errorMessages: {
+                    required: 'Code is required',
+                  }
+                },
+                transformType: 'allUppercase',
+                placeholder: 'placeholder.enterCode'
+              },
+              {
+                name: 'status',
+                label: 'label.status',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'text',
+                  editable: true,
+                  validations: {
+                    required: true,
+                  },
+                  errorMessages: {
+                    required: 'Status is required',
+                  }
+                },
+                transformType: 'firstLetterUpper',
+                placeholder: 'placeholder.enterStatus'
+              },
+              {
+                name: 'description',
+                label: 'label.description',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'text',
+                  editable: true,
+                  validations: {
+                    required: true,
+                  },
+                  errorMessages: {
+                    required: 'Description is required',
+                  }
+                },
+                transformType: 'firstLetterUpper',
+                placeholder: 'placeholder.description'
+              },
+              {
+                name: 'saleable',
+                label: 'label.saleable',
+                colClass: 'col-span-1',
+                config: {
+                  type: 'checkbox',
+                  editable: true,
+                  defaultValue: false
+                }
+              },
+              {
+                name: 'usable',
+                label: 'label.usable',
+                colClass: 'col-span-1',
+                config: {
+                  type: 'checkbox',
+                  editable: true,
+                  defaultValue: false
+                }
+              },
+            ]
+          }
+        ]
+      }
+      case 'stock-status': {
+        return [
+          {
+            group: 'group.basicInformation',
+            fields: [
+              {
+                name: 'code',
+                label: 'label.code',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'text',
+                  editable: true,
+                  validations: {
+                    required: true,
+                  },
+                  errorMessages: {
+                    required: 'Code is required',
+                  }
+                },
+                transformType: 'allUppercase',
+                placeholder: 'placeholder.enterCode'
+              },
+              {
+                name: 'status',
+                label: 'label.status',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'text',
+                  editable: true,
+                  validations: {
+                    required: true,
+                  },
+                  errorMessages: {
+                    required: 'Status is required',
+                  }
+                },
+                transformType: 'firstLetterUpper',
+                placeholder: 'placeholder.enterStatus'
+              },
+              {
+                name: 'description',
+                label: 'label.description',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'text',
+                  editable: true,
+                  validations: {
+                    required: true,
+                  },
+                  errorMessages: {
+                    required: 'Description is required',
+                  }
+                },
+                transformType: 'firstLetterUpper',
+                placeholder: 'placeholder.description'
+              },
+              {
+                name: 'availableForAllocation',
+                label: 'label.availableForAllocation',
+                colClass: 'col-span-1',
+                config: {
+                  type: 'checkbox',
+                  editable: true,
+                  defaultValue: false
+                }
+              },
+              {
+                name: 'availableForDispatch',
+                label: 'label.availableForDispatch',
+                colClass: 'col-span-1',
+                config: {
+                  type: 'checkbox',
+                  editable: true,
+                  defaultValue: false
+                }
+              },
+            ]
+          }
+        ]
       }
 
       default: return [];

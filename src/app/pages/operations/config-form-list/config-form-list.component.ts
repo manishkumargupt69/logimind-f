@@ -1,9 +1,14 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { ButtonModule } from 'primeng/button';
 import { TooltipModule } from 'primeng/tooltip';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { ToastModule } from 'primeng/toast';
+import { TabViewModule } from 'primeng/tabview';
+import { ConfirmationService, MessageService } from 'primeng/api';
+import { TranslationService } from '@/core/i18n/translation.service';
 import { ActionToolbarComponent } from '@/shared/action-toolbar.component';
 import { GlobalSearchComponent } from '@/shared/global-search.component';
 import { MasterDataService } from '@/pages/booking-request/services/master-data.service';
@@ -23,7 +28,11 @@ import { FORM_TAB_LABELS } from '../config-form/config-form.component';
     TooltipModule,
     ActionToolbarComponent,
     GlobalSearchComponent,
+    ConfirmDialogModule,
+    ToastModule,
+    TabViewModule,
   ],
+  providers: [ConfirmationService, MessageService],
 })
 export class ConfigFormListComponent implements OnInit {
 
@@ -33,9 +42,14 @@ export class ConfigFormListComponent implements OnInit {
   /** Index is prefixed: 'f-{i}' for field rows, 't-{i}' for tab rows */
   expandedKey: string | null   = null;
 
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
+
   constructor(
     private masterDataService: MasterDataService,
     private router:            Router,
+    private confirmationService: ConfirmationService,
+    private messageService:    MessageService,
   ) {}
 
   ngOnInit(): void { this.fetchConfigList(); }
@@ -92,6 +106,39 @@ export class ConfigFormListComponent implements OnInit {
     const selected = Array.isArray(row) ? row[0] : row;
     this.router.navigate(['/operations/config-form'], {
       state: { initialConfig: selected, returnUrl: this.router.url },
+    });
+  }
+
+  deleteConfig(cfg: any): void {
+    if (!cfg || !cfg.id) return;
+    this.confirmationService.confirm({
+      message: this.t('dialogs.confirmDeleteFormConfig', 'Are you sure you want to delete this configuration rule?'),
+      header: this.t('dialogs.confirmDeleteHeader', 'Confirm Deletion'),
+      icon: 'pi pi-exclamation-triangle',
+      acceptButtonProps: { severity: 'danger', label: this.t('buttons.delete', 'Delete') },
+      rejectButtonProps: { severity: 'secondary', label: this.t('buttons.cancel', 'Cancel') },
+      accept: () => {
+        this.masterDataService.deleteConfigFormList(cfg.id).subscribe({
+          next: () => {
+            this.messageService.add({
+              severity: 'success',
+              summary: this.t('common.success', 'Success'),
+              detail: this.t('info.configDeleted', 'Configuration deleted successfully'),
+            });
+            this.fetchConfigList();
+            if (this.selectedConfig === cfg) {
+              this.selectedConfig = null;
+            }
+          },
+          error: (err: any) => {
+            this.messageService.add({
+              severity: 'error',
+              summary: this.t('common.error', 'Error'),
+              detail: err?.error?.message || this.t('info.configDeleteFailed', 'Failed to delete configuration'),
+            });
+          },
+        });
+      },
     });
   }
 

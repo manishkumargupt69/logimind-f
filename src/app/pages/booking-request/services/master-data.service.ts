@@ -165,5 +165,8 @@ export class MasterDataService {
   updateConfigFormList(payload: any ,id:string): Observable<any> {
     return this.http.put(`${environment.baseUrls.api}${DYNAMIC_FORM_CONFIG_ENDPOINTS['UPDATE']}/${id}`, payload);
   }
+  deleteConfigFormList(id: string): Observable<any> {
+    return this.http.delete(`${environment.baseUrls.api}${DYNAMIC_FORM_CONFIG_ENDPOINTS['DELETE']}/${id}`, { body: {} });
+  }
 
 }
