@@ -822,7 +822,8 @@
           <label>{{ t('label.store', 'Store') }}</label>
           <app-lazy-dropdown [endpoint]="storeEndpoint" [payload]="receiptStorePayload()" optionLabel="storeName"
             optionValue="id" labelField="storeName" [placeholder]="t('placeholder.selectStore', 'Select Store')"
-            formControlName="storeId">
+            formControlName="storeId" [selectedOptionData]="receiptStoreOption()"
+            (optionSelect)="onReceiptStoreSelect($event)">
           </app-lazy-dropdown>
         </div>
       </form>
@@ -898,7 +899,8 @@
           <label>{{ t('label.store', 'Store') }}</label>
           <app-lazy-dropdown [endpoint]="storeEndpoint" [payload]="issueStorePayload()" optionLabel="storeName"
             optionValue="id" labelField="storeName" [placeholder]="t('placeholder.selectStore', 'Select Store')"
-            formControlName="storeId">
+            formControlName="storeId" [selectedOptionData]="issueStoreOption()"
+            (optionSelect)="onIssueStoreSelect($event)">
           </app-lazy-dropdown>
         </div>
       </form>
