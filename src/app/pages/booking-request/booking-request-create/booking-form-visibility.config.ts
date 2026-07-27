@@ -56,6 +56,7 @@ export const BOOKING_FORM_VISIBILITY_CONFIG: FieldVisibilityConfig[] = [
   { key: 'consignorId', visible: true },
   { key: 'consigneeAddress', visible: true },
   { key: 'consignorAddress', visible: true },
+  { key: 'vehicleTypeId', visible: true },
 
   // Step 2: Article List
   { key: 'articleCategoryId', visible: true },
