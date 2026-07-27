@@ -4,6 +4,13 @@ import { Component, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ConfirmationService } from 'primeng/api';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { DialogModule } from 'primeng/dialog';
+import { ButtonModule } from 'primeng/button';
+import { CommonModule } from '@angular/common';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
+import { PRODUCT_MODEL_ENDPOINTS } from '@/apiEndPoint';
+import { TranslationService } from '@/core/i18n/translation.service';
 import { FleetMaintenanceService } from '../fleet-maintenance.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { forkJoin, Subject, takeUntil } from 'rxjs';
@@ -11,7 +18,16 @@ import { CommonFunctionService } from '@/shared/services/common-function.service
 
 @Component({
   selector: 'app-preventive-schedule',
-  imports: [MasterListComponent, ConfirmDialogModule],
+  standalone: true,
+  imports: [
+    CommonModule,
+    MasterListComponent,
+    ConfirmDialogModule,
+    DialogModule,
+    ButtonModule,
+    ReactiveFormsModule,
+    LazyDropdownComponent
+  ],
   providers: [ConfirmationService],
   templateUrl: './preventive-schedule.component.html',
   styleUrl: './preventive-schedule.component.scss'
@@ -25,7 +41,9 @@ export class PreventiveScheduleComponent {
   private destroy$ = new Subject<void>();
   private commonfunctionservice = inject(CommonFunctionService);
   private route = inject(ActivatedRoute);
-
+  private fb = inject(FormBuilder);
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -42,6 +60,24 @@ export class PreventiveScheduleComponent {
 
   columnDefs: any[] = [];
 
+  // Row selection & Copy Dialog State
+  selectedRow: any = null;
+  isSingleRowSelected = false;
+
+  showCopyDialog = false;
+  isCopying = false;
+  copyForm!: FormGroup;
+
+  makeEndpoint = 'oem/search-oem';
+  makePayload = {
+    sortBy: 'nameCode',
+    sortOrder: 'asc',
+    select: { id: true, nameCode: true }
+  };
+  modelEndpoint = PRODUCT_MODEL_ENDPOINTS.GET_ALL;
+
+  selectedCopyMakeOption: any = null;
+  selectedCopyModelOption: any = null;
 
   defaultColDef = {
     resizable: true,
@@ -112,6 +148,12 @@ export class PreventiveScheduleComponent {
 
   ngOnInit() {
     console.log('Initializing PreventiveScheduleComponent with moduleName:', this.moduleName, 'and componentName:', this.componentName);
+
+    this.copyForm = this.fb.group({
+      makeId: [null, Validators.required],
+      modelId: [null, Validators.required]
+    });
+
     // 1. Parse route params for permission check
     this.route.queryParams.pipe(takeUntil(this.destroy$)).subscribe((params: any) => {
       if (params['moduleName'] && params['componentName']) {
@@ -155,8 +197,94 @@ export class PreventiveScheduleComponent {
     this.getData(this.lastPayload);
   }
 
-  async addData() {
+  onSelectionChange(selected: any) {
+    if (Array.isArray(selected)) {
+      this.isSingleRowSelected = selected.length === 1;
+      this.selectedRow = selected.length === 1 ? selected[0] : null;
+    } else {
+      this.isSingleRowSelected = !!selected;
+      this.selectedRow = selected || null;
+    }
+  }
 
+  getCopyModelPayload(): any {
+    const makeId = this.copyForm?.get('makeId')?.value;
+    return {
+      sortBy: 'modelName',
+      sortOrder: 'asc',
+      select: { id: true, makeId: true, modelName: true },
+      filters: makeId ? { makeId } : {}
+    };
+  }
+
+  openCopyDialog(row?: any) {
+    const targetRow = row || this.selectedRow;
+    if (!targetRow || (Array.isArray(targetRow) && targetRow.length !== 1)) {
+      this.utilityService.showWarn(this.t('errorMessages.selectOneRowToCopy', 'Please select a single row to copy.'));
+      return;
+    }
+    const singleRow = Array.isArray(targetRow) ? targetRow[0] : targetRow;
+    this.selectedRow = singleRow;
+
+    this.copyForm.reset();
+    this.selectedCopyMakeOption = null;
+    this.selectedCopyModelOption = null;
+    this.showCopyDialog = true;
+  }
+
+  closeCopyDialog() {
+    this.showCopyDialog = false;
+    this.copyForm.reset();
+    this.selectedCopyMakeOption = null;
+    this.selectedCopyModelOption = null;
+  }
+
+  onCopyMakeChange(option: any) {
+    const makeId = option ? option.id : null;
+    this.selectedCopyMakeOption = option;
+    this.copyForm.patchValue({ makeId, modelId: null });
+    this.selectedCopyModelOption = null;
+  }
+
+  onCopyModelChange(option: any) {
+    const modelId = option ? option.id : null;
+    this.selectedCopyModelOption = option;
+    this.copyForm.patchValue({ modelId });
+  }
+
+  submitCopy() {
+    if (this.copyForm.invalid) {
+      this.copyForm.markAllAsTouched();
+      this.utilityService.showWarn(this.t('errorMessages.fillRequiredFields', 'Please fill all required fields.'));
+      return;
+    }
+
+    const scheduleId = this.selectedRow?.id;
+    if (!scheduleId) {
+      this.utilityService.showWarn(this.t('errorMessages.noRecordSelected', 'No record selected.'));
+      return;
+    }
+
+    this.isCopying = true;
+    const payload = {
+      makeId: this.copyForm.value.makeId,
+      modelId: this.copyForm.value.modelId
+    };
+
+    this.config_Service.copyPreventiveSchedule(scheduleId, payload).subscribe({
+      next: () => {
+        // this.utilityService.showSuccess(this.t('info.preventiveScheduleCopiedSuccess', 'Preventive Schedule copied successfully.'));
+        this.isCopying = false;
+        this.closeCopyDialog();
+        this.getData(this.lastPayload);
+      },
+      error: () => {
+        this.isCopying = false;
+      }
+    });
+  }
+
+  async addData() {
     this.router.navigate(['/masterData/fleet-maintenance/preventive-schedule/preventive-schedule-form'], {
       info: {
         master: 'preventive-schedule',
@@ -229,3 +357,4 @@ export class PreventiveScheduleComponent {
     this.destroy$.complete();
   }
 }
+

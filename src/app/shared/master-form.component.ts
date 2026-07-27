@@ -1038,7 +1038,9 @@ export class MasterFormComponent implements OnInit {
       'ledgerConfig': '/masterData/finance/ledger-config',
       'happay-master': '/masterData/fleet/happay-master',
       'tyre-item': '/masterData/fleet-maintenance/tyre-item',
-      'tyre': '/masterData/fleet-maintenance/tyre-master'
+      'tyre': '/masterData/fleet-maintenance/tyre-master',
+      'inventory-status': '/masterData/global/inventory-status',
+      'stock-status': '/masterData/global/stock-status'
     };
 
     return masterRouteMap[this.master] || this.returnUrl;
