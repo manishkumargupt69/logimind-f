@@ -4990,6 +4990,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
       GeoName: row.mapped.GeoName,
       rateBasis: row.mapped.rateBasisCode,
       rateBasisUom: row.mapped.rateBasisUom,
+      chargeType: row.mapped.chargeType,
       includingChargeType: this.normalizeIncludingChargeTypeInput(row.mapped.includingChargeType),
     }];
 
