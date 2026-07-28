@@ -17965,7 +17965,7 @@ export class MasterFieldConfigService {
                 linkedTo: 'vehicle',
                 linkedField: 'gpsLastLocationTime',
                 config: {
-                  type: 'text',
+                  type: 'dateTime',
                   editable: false,
                   validations: { required: false },
                   errorMessages: {}
