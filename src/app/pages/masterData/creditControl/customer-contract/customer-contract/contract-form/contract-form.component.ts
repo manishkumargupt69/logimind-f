@@ -4194,6 +4194,15 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
 
     if (startDate && endDate && startDate > endDate) errors.push('Start Date cannot be greater than End Date');
 
+    const chargeTypeStr = (row['Charge Type'] ?? row['ChargeTypeId'] ?? row['ChargeType'] ?? row['Charge Type Name'] ?? row['ChargeType '])?.toString().trim() || null;
+    const includingChargeTypeStr = row['Including Charge Type']?.toString().trim() || null;
+    if (chargeTypeStr && includingChargeTypeStr) {
+      const incList = this.normalizeIncludingChargeTypeInput(includingChargeTypeStr);
+      if (incList.map(s => s.toLowerCase()).includes(chargeTypeStr.toLowerCase())) {
+        errors.push(`Charge Type "${chargeTypeStr}" cannot also be selected in Services Included.`);
+      }
+    }
+
     return {
       raw: row, errors, serverErrors: [], isValid: errors.length === 0,
       serverValid: false, validated: false, selected: errors.length === 0, editing: false,
@@ -4216,8 +4225,8 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
         baseValue: (row['Base Value'] === '' || row['Base Value'] === undefined || row['Base Value'] === null || isNaN(baseValue)) ? null : baseValue,
         incrementRate: (row['Increment Rate'] === '' || row['Increment Rate'] === undefined || row['Increment Rate'] === null || isNaN(incrementRate)) ? null : incrementRate,
         incrementBase: row['Increment Base']?.toString().trim() || null,
-        chargeType: row['Charge Type']?.toString().trim() || null,
-        includingChargeType: row['Including Charge Type']?.toString().trim() || null,
+        chargeType: chargeTypeStr,
+        includingChargeType: includingChargeTypeStr,
       }
     };
   }
@@ -4257,6 +4266,16 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
 
     if (startDate && endDate && startDate > endDate) errors.push('Start Date cannot be greater than End Date');
 
+    // here am checking for all the headers
+    const ntChargeTypeStr = (row['Charge Type'] ?? row['ChargeTypeId'] ?? row['ChargeType '])?.toString().trim() || null;
+    const ntIncludingChargeTypeStr = row['Including Charge Type']?.toString().trim() || null;
+    if (ntChargeTypeStr && ntIncludingChargeTypeStr) {
+      const incList = this.normalizeIncludingChargeTypeInput(ntIncludingChargeTypeStr);
+      if (incList.map(s => s.toLowerCase()).includes(ntChargeTypeStr.toLowerCase())) {
+        errors.push(`Charge Type "${ntChargeTypeStr}" cannot also be selected in Services Included.`);
+      }
+    }
+
     return {
       raw: row, errors, serverErrors: [], isValid: errors.length === 0,
       serverValid: false, validated: false, selected: errors.length === 0, editing: false,
@@ -4274,8 +4293,8 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
         baseValue: (row['Base Value'] === '' || row['Base Value'] === undefined || row['Base Value'] === null || isNaN(baseValue)) ? null : baseValue,
         incrementRate: (row['Increment Rate'] === '' || row['Increment Rate'] === undefined || row['Increment Rate'] === null || isNaN(incrementRate)) ? null : incrementRate,
         incrementBase: row['Increment Base']?.toString().trim() || null,
-        chargeType: (row['Charge Type'] ?? row['ChargeTypeId'] ?? row['ChargeType '])?.toString().trim() || null,
-        includingChargeType: row['Including Charge Type']?.toString().trim() || null,
+        chargeType: ntChargeTypeStr,
+        includingChargeType: ntIncludingChargeTypeStr,
       }
     };
   }
@@ -4535,6 +4554,14 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
         }
       } else if (inputNames.length > 0) {
         errs.push(`One or more Including Charge Types not found`);
+      }
+    }
+
+    // Mutual exclusion check between Charge Type and Including Charge Type
+    if (row.mapped.chargeType && row.mapped.includingChargeType) {
+      const incList = this.normalizeIncludingChargeTypeInput(row.mapped.includingChargeType);
+      if (incList.map(s => s.toLowerCase()).includes(row.mapped.chargeType.toLowerCase())) {
+        errs.push(`Charge Type "${row.mapped.chargeType}" cannot also be selected in Services Included.`);
       }
     }
 
@@ -4857,6 +4884,15 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
     if (m.freightRate === null || m.freightRate === undefined || isNaN(Number(m.freightRate))) errs.push('Rate must be a non-negative number');
     if (m.baseValue !== null && m.baseValue !== undefined && m.baseValue !== '' && isNaN(Number(m.baseValue))) errs.push('Base Value must be a non-negative number');
     if (m.incrementRate !== null && m.incrementRate !== undefined && m.incrementRate !== '' && isNaN(Number(m.incrementRate))) errs.push('Increment Rate must be a non-negative number');
+
+    // Offline mutual exclusion check between Charge Type and Services Included
+    if (m.chargeType && m.includingChargeType) {
+      const incList = this.normalizeIncludingChargeTypeInput(m.includingChargeType);
+      if (incList.map(s => s.toLowerCase()).includes(m.chargeType.toLowerCase())) {
+        errs.push(`Charge Type "${m.chargeType}" cannot also be selected in Services Included.`);
+      }
+    }
+
     row.errors = errs;
     row.isValid = errs.length === 0;
     // Keep row in editing mode  do NOT clear serverErrors or flip editing off.
@@ -4880,6 +4916,15 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
     if (m.freightRate === null || m.freightRate === undefined || isNaN(Number(m.freightRate))) errs.push('Rate must be a non-negative number');
     if (m.baseValue !== null && m.baseValue !== undefined && m.baseValue !== '' && isNaN(Number(m.baseValue))) errs.push('Base Value must be a non-negative number');
     if (m.incrementRate !== null && m.incrementRate !== undefined && m.incrementRate !== '' && isNaN(Number(m.incrementRate))) errs.push('Increment Rate must be a non-negative number');
+
+    // Offline mutual exclusion check between Charge Type and Services Included
+    if (m.chargeType && m.includingChargeType) {
+      const incList = this.normalizeIncludingChargeTypeInput(m.includingChargeType);
+      if (incList.map(s => s.toLowerCase()).includes(m.chargeType.toLowerCase())) {
+        errs.push(`Charge Type "${m.chargeType}" cannot also be selected in Services Included.`);
+      }
+    }
+
     row.errors = errs;
     row.isValid = errs.length === 0;
     // Keep row in editing mode  do NOT clear serverErrors or flip editing off.
@@ -4892,6 +4937,16 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
     this.cdr.markForCheck();
   }
 
+  private checkChargeTypeMutualExclusion(row: ExcelRow): string | null {
+    if (row.mapped.chargeType && row.mapped.includingChargeType) {
+      const incList = this.normalizeIncludingChargeTypeInput(row.mapped.includingChargeType);
+      if (incList.map(s => s.toLowerCase()).includes(row.mapped.chargeType.toLowerCase())) {
+        return `Charge Type "${row.mapped.chargeType}" cannot also be selected in Services Included.`;
+      }
+    }
+    return null;
+  }
+
   // --- Row-level validate -------------------------------------------
   rowValidating: { [index: number]: boolean } = {};
 
@@ -4901,6 +4956,20 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
     this.rowValidating[index] = true;
     row.serverErrors = [];
     row.validated = false;
+
+    // Offline check before API call
+    const mutualExclusionErr = this.checkChargeTypeMutualExclusion(row);
+    if (mutualExclusionErr) {
+      this.rowValidating[index] = false;
+      row.serverErrors = [mutualExclusionErr];
+      row.serverValid = false;
+      row.editing = true;
+      row.selected = false;
+      row.validated = true;
+      this.transportValidated = false;
+      this.cdr.markForCheck();
+      return;
+    }
 
     // Send only dropdown single-select + multi-select fields for validation.
     const payload = [{
@@ -4979,6 +5048,20 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
     this.rowValidating[index] = true;
     row.serverErrors = [];
     row.validated = false;
+
+    // Offline check before API call
+    const mutualExclusionErr = this.checkChargeTypeMutualExclusion(row);
+    if (mutualExclusionErr) {
+      this.rowValidating[index] = false;
+      row.serverErrors = [mutualExclusionErr];
+      row.serverValid = false;
+      row.editing = true;
+      row.selected = false;
+      row.validated = true;
+      this.ntValidated = false;
+      this.cdr.markForCheck();
+      return;
+    }
 
     // Send only dropdown single-select + multi-select fields for validation.
     const payload = [{
