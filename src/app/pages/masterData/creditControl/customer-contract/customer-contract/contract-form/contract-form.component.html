@@ -333,9 +333,14 @@
 
                             <div class="form-field col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3">
                                 <label class="form-label">{{ t('label.rateBasisUom', 'Rate Basis UOM') }}</label>
-                                <p-dropdown formControlName="rateBasisUom" [appendTo]="'body'" [options]="transitUom"
-                                    optionLabel="label" optionValue="value" [placeholder]="t('placeholder.selectRateBasisUom', 'Select UOM')" class="w-full">
-                                </p-dropdown>
+                                <app-lazy-dropdown formControlName="rateBasisUom" [appendToBody]="true"
+                                    [endpoint]="uomEndpoints.GET_ALL"
+                                    [payload]="uomLazyPayload"
+                                    optionLabel="label" optionValue="value"
+                                    [responseTransform]="uomResponseTransform"
+                                    [showClear]="true"
+                                    [placeholder]="t('placeholder.selectRateBasisUom', 'Select UOM')">
+                                </app-lazy-dropdown>
                             </div>
                             <div class="form-field col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3">
                                 <label class="form-label">{{ t('label.baseValue', 'Base Value') }}</label>
@@ -621,16 +626,18 @@
                         <ng-template #trcRateBasisUomCol let-row let-origIdx="origIdx">
                             <div [formGroup]="row" class="trc-cell">
                                 <ng-container *ngIf="transportEditingSet.has(origIdx); else readRBUom">
-                                    <p-dropdown formControlName="rateBasisUom" [appendTo]="'body'"
-                                        [options]="rateBasisUomOptions" optionLabel="label" optionValue="value"
-                                        [filter]="true" [showClear]="true" (onFilter)="onRateBasisUomTypeahead($event)"
-                                        [placeholder]="t('placeholder.selectRateBasisUom', 'Rate Basis UOM')"
-                                        styleClass="w-full p-inputtext-sm">
-                                    </p-dropdown>
+                                    <app-lazy-dropdown formControlName="rateBasisUom" [appendToBody]="true"
+                                        [endpoint]="uomEndpoints.GET_ALL"
+                                        [payload]="uomLazyPayload"
+                                        optionLabel="label" optionValue="value"
+                                        [responseTransform]="uomResponseTransform"
+                                        [showClear]="true"
+                                        [selectedOptionData]="row.get('rateBasisUom')?.value ? { value: row.get('rateBasisUom')?.value, label: row.get('rateBasisUom')?.value } : null"
+                                        [placeholder]="t('placeholder.selectRateBasisUom', 'Rate Basis UOM')">
+                                    </app-lazy-dropdown>
                                 </ng-container>
                                 <ng-template #readRBUom>
-                                    <span class="trc-read-val">{{ getOptionLabel(row.get('rateBasisUom')?.value,
-                                        rateBasisUomOptions) || '—' }}</span>
+                                    <span class="trc-read-val">{{ row.get('rateBasisUom')?.value || '—' }}</span>
                                 </ng-template>
                             </div>
                         </ng-template>
@@ -829,9 +836,14 @@
 
                             <div class="form-field col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3">
                                 <label class="form-label">{{ t('label.rateBasisUom', 'Rate Basis UOM') }}</label>
-                                <p-dropdown formControlName="rateBasisUom" [appendTo]="'body'" [options]="transitUom"
-                                    optionLabel="label" optionValue="value" [placeholder]="t('placeholder.selectRateBasisUom', 'Select UOM')" class="w-full">
-                                </p-dropdown>
+                                <app-lazy-dropdown formControlName="rateBasisUom" [appendToBody]="true"
+                                    [endpoint]="uomEndpoints.GET_ALL"
+                                    [payload]="uomLazyPayload"
+                                    optionLabel="label" optionValue="value"
+                                    [responseTransform]="uomResponseTransform"
+                                    [showClear]="true"
+                                    [placeholder]="t('placeholder.selectRateBasisUom', 'Select UOM')">
+                                </app-lazy-dropdown>
                             </div>
                             <div class="form-field col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3">
                                 <label class="form-label">{{ t('label.rate', 'Rate') }} <span class="required-mark">*</span></label>
@@ -1028,16 +1040,18 @@
                         <ng-template #ntRateBasisUomCol let-row let-origIdx="origIdx">
                             <div [formGroup]="row" class="trc-cell">
                                 <ng-container *ngIf="ntEditingSet.has(origIdx); else readNtRBUom">
-                                    <p-dropdown formControlName="rateBasisUom" [appendTo]="'body'"
-                                        [options]="rateBasisUomOptions" optionLabel="label" optionValue="value"
-                                        [filter]="true" [showClear]="true" (onFilter)="onRateBasisUomTypeahead($event)"
-                                        [placeholder]="t('placeholder.selectRateBasisUom', 'Rate Basis UOM')"
-                                        styleClass="w-full p-inputtext-sm">
-                                    </p-dropdown>
+                                    <app-lazy-dropdown formControlName="rateBasisUom" [appendToBody]="true"
+                                        [endpoint]="uomEndpoints.GET_ALL"
+                                        [payload]="uomLazyPayload"
+                                        optionLabel="label" optionValue="value"
+                                        [responseTransform]="uomResponseTransform"
+                                        [showClear]="true"
+                                        [selectedOptionData]="row.get('rateBasisUom')?.value ? { value: row.get('rateBasisUom')?.value, label: row.get('rateBasisUom')?.value } : null"
+                                        [placeholder]="t('placeholder.selectRateBasisUom', 'Rate Basis UOM')">
+                                    </app-lazy-dropdown>
                                 </ng-container>
                                 <ng-template #readNtRBUom>
-                                    <span class="trc-read-val">{{ getOptionLabel(row.get('rateBasisUom')?.value,
-                                        rateBasisUomOptions) || '—' }}</span>
+                                    <span class="trc-read-val">{{ row.get('rateBasisUom')?.value || '—' }}</span>
                                 </ng-template>
                             </div>
                         </ng-template>
