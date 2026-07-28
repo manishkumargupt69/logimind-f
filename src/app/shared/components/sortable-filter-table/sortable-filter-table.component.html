@@ -2,10 +2,11 @@
 
   <!-- ── Toolbar: excel export & clear all filters / sorts (top-right) ──────────── -->
   <div class="sft-toolbar" *ngIf="download || hasActiveFilters || hasActiveSort">
-    <button *ngIf="download && processedData.length"
+    <button *ngIf="download"
       type="button" pButton
       icon="pi pi-file-excel"
       class="p-button-sm sft-download-btn"
+      [disabled]="!processedData.length"
       [pTooltip]="t('tooltips.exportExcel', 'Export to Excel')"
       tooltipPosition="top"
       (click)="exportToExcel()">

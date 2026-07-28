@@ -389,7 +389,8 @@
                             <app-sortable-filter-table [data]="rateChartsData()" [columns]="transportColumns"
                                 [cellTemplates]="transportCellTemplates" [actionTemplate]="transportRowActions"
                                 [actionHeader]="t('label.actions', 'Actions')" [frozenActionColumn]="true"
-                                [emptyMessage]="t('label.noDataFound', 'No rate charts added yet.')">
+                                [emptyMessage]="t('label.noDataFound', 'No rate charts added yet.')"
+                                [download]="true" [exportFileName]="'transport-rate-charts'">
                             </app-sortable-filter-table>
                         </div>
 
@@ -904,7 +905,8 @@
                             <app-sortable-filter-table [data]="ntRateChartsData()" [columns]="ntColumns"
                                 [cellTemplates]="ntCellTemplates" [actionTemplate]="ntRowActions"
                                 [actionHeader]="t('label.actions', 'Actions')" [frozenActionColumn]="true"
-                                [emptyMessage]="t('label.noDataFound', 'No rate charts added yet.')">
+                                [emptyMessage]="t('label.noDataFound', 'No rate charts added yet.')"
+                                [download]="true" [exportFileName]="'non-transport-rate-charts'">
                             </app-sortable-filter-table>
                         </div>
 
@@ -1495,7 +1497,8 @@
             <div class="tabular-table-container mt-2">
                 <app-sortable-filter-table [data]="dieselsData()" [columns]="dieselColumns"
                     [cellTemplates]="dieselCellTemplates" [actionTemplate]="dieselActionCell"
-                    [actionHeader]="t('label.action', 'Action')" [frozenActionColumn]="true">
+                    [actionHeader]="t('label.action', 'Action')" [frozenActionColumn]="true"
+                    [download]="true" [exportFileName]="'diesel-escalation'">
                 </app-sortable-filter-table>
             </div>
         </div>
@@ -1745,7 +1748,8 @@
             <div class="tabular-table-container">
                 <app-sortable-filter-table tableKey="EXCEPTION" [data]="exceptionsData()" [columns]="exceptionColumns"
                     [cellTemplates]="exceptionCellTemplates" [actionTemplate]="excActionCell"
-                    [actionHeader]="t('label.action', 'Action')" [frozenActionColumn]="true">
+                    [actionHeader]="t('label.action', 'Action')" [frozenActionColumn]="true"
+                    [download]="true" [exportFileName]="'exception-time'">
                 </app-sortable-filter-table>
             </div>
         </div>
