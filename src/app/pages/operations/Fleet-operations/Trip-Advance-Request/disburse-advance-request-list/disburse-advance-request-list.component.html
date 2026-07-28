@@ -36,6 +36,10 @@
             <div class="col-span-1 text-center">:</div>
             <div class="col-span-6 font-semibold">{{ selectedAdvanceForDisburse.advanceRequestNo }}</div>
 
+            <div class="col-span-5 font-medium text-gray-600">{{ t('label.status', 'Status') }}</div>
+            <div class="col-span-1 text-center">:</div>
+            <div class="col-span-6 font-semibold">{{ selectedAdvanceForDisburse.status?.codeValue || selectedAdvanceForDisburse.status || '' }}</div>
+
             <!-- Standard Cash/Challan Details -->
             <ng-container *ngIf="!isFuelAdvance">
                 <div class="col-span-5 font-medium text-gray-600">{{ t('label.requestedAmt', 'Requested Amt') }}</div>

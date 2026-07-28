@@ -140,6 +140,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "downloadHtml": "Download as HTML file"
     },
     "dialogs": {
+        "confirmRejectRequest": "Are you sure you want to reject the selected request(s)?",
         "copyPreventiveSchedule": "Copy Preventive Schedule",
         "confirmDeleteOrderBills": "Are you sure you want to delete the selected order bill(s)?",
         "confirmSendToVendor": "Do you really want to send this tyre order to vendor?",
