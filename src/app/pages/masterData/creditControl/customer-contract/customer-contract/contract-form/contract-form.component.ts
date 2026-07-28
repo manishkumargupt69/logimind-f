@@ -140,65 +140,65 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
   // ── Generic sortable+filterable table column definitions ────────────────
   /** Column definitions for the Transport Rate Chart table (inline-row edit mode). */
   readonly transportColumns: SortableFilterColumn[] = [
-    { key: 'serviceId', header: this.t('label.service', 'Service'), minWidth: '11rem' },
-    { key: 'subServiceId', header: this.t('label.subService', 'Sub Service'), minWidth: '11rem' },
-    { key: 'materialGroup', header: this.t('label.materialGroup', 'Material Group'), minWidth: '11rem' },
-    { key: 'vehicleTypeId', header: this.t('label.vehicleType', 'Vehicle Type'), minWidth: '11rem' },
-    { key: 'geoType', header: this.t('label.geoType', 'Geo Type'), minWidth: '9rem' },
-    { key: 'fromGeoName', header: this.t('label.fromGeoName', 'From Geo Name'), minWidth: '11rem' },
-    { key: 'toGeoName', header: this.t('label.toGeoName', 'To Geo Name'), minWidth: '11rem' },
-    { key: 'km', header: this.t('label.kms', 'KMs'), minWidth: '7rem', align: 'right', wrap: false },
-    { key: 'transitUom', header: this.t('label.transitUom', 'Transit UOM'), minWidth: '9rem' },
-    { key: 'transitTime', header: this.t('label.transitTime', 'Transit Time'), minWidth: '7rem', align: 'right', wrap: false },
-    { key: 'startDate', header: this.t('label.startDate', 'Start Date'), minWidth: '9rem', wrap: false },
-    { key: 'endDate', header: this.t('label.endDate', 'End Date'), minWidth: '9rem', wrap: false },
-    { key: 'freightRate', header: this.t('label.rate', 'Rate'), minWidth: '7rem', align: 'right', wrap: false },
-    { key: 'rateBasisCode', header: this.t('label.rateBasis', 'Rate Basis'), minWidth: '9rem' },
-    { key: 'rateBasisUom', header: this.t('label.rateBasisUom', 'Rate Basis UOM'), minWidth: '9rem' },
-    { key: 'baseValue', header: this.t('label.baseValue', 'Base Value'), minWidth: '7rem', align: 'right', wrap: false },
-    { key: 'incrementRate', header: this.t('label.incrementRate', 'Increment Rate'), minWidth: '8rem', align: 'right', wrap: false },
-    { key: 'chargeTypeId', header: this.t('label.chargeType', 'Charge Type'), minWidth: '12rem' },
-    { key: 'includingChargeType', header: this.t('label.includingChargeType', 'Services Included'), minWidth: '13rem' },
-    { key: 'reverse', header: this.t('label.reverse', 'Reverse'), minWidth: '7rem' },
+    { key: 'serviceId', header: this.t('label.service', 'Service'), minWidth: '11rem', getValue: (row) => this.getServiceLabel(row.get?.('serviceId')?.value ?? row?.serviceId) || '—' },
+    { key: 'subServiceId', header: this.t('label.subService', 'Sub Service'), minWidth: '11rem', getValue: (row) => this.getSubServiceLabel(row.get?.('subServiceId')?.value ?? row?.subServiceId) || '—' },
+    { key: 'materialGroup', header: this.t('label.materialGroup', 'Material Group'), minWidth: '11rem', getValue: (row) => this.getMaterialTypeLabel(row.get?.('materialGroup')?.value ?? row?.materialGroup) || '—' },
+    { key: 'vehicleTypeId', header: this.t('label.vehicleType', 'Vehicle Type'), minWidth: '11rem', getValue: (row) => this.getVehicleTypeLabel(row.get?.('vehicleTypeId')?.value ?? row?.vehicleTypeId) || '—' },
+    { key: 'geoType', header: this.t('label.geoType', 'Geo Type'), minWidth: '9rem', getValue: (row) => this.getGeoTypeLabel(row.get?.('geoType')?.value ?? row?.geoType) || '—' },
+    { key: 'fromGeoName', header: this.t('label.fromGeoName', 'From Geo Name'), minWidth: '11rem', getValue: (row) => (row.get?.('fromGeoName')?.value ?? row?.fromGeoName) || '—' },
+    { key: 'toGeoName', header: this.t('label.toGeoName', 'To Geo Name'), minWidth: '11rem', getValue: (row) => (row.get?.('toGeoName')?.value ?? row?.toGeoName) || '—' },
+    { key: 'km', header: this.t('label.kms', 'KMs'), minWidth: '7rem', align: 'right', wrap: false, getValue: (row) => (row.get?.('km')?.value ?? row?.km ?? '—') },
+    { key: 'transitUom', header: this.t('label.transitUom', 'Transit UOM'), minWidth: '9rem', getValue: (row) => this.getOptionLabel(row.get?.('transitUom')?.value ?? row?.transitUom, this.transitUom) || '—' },
+    { key: 'transitTime', header: this.t('label.transitTime', 'Transit Time'), minWidth: '7rem', align: 'right', wrap: false, getValue: (row) => (row.get?.('transitTime')?.value ?? row?.transitTime ?? '—') },
+    { key: 'startDate', header: this.t('label.startDate', 'Start Date'), minWidth: '9rem', wrap: false, getValue: (row) => this.formatDisplayDate(row.get?.('startDate')?.value ?? row?.startDate) || '—' },
+    { key: 'endDate', header: this.t('label.endDate', 'End Date'), minWidth: '9rem', wrap: false, getValue: (row) => this.formatDisplayDate(row.get?.('endDate')?.value ?? row?.endDate) || '—' },
+    { key: 'freightRate', header: this.t('label.rate', 'Rate'), minWidth: '7rem', align: 'right', wrap: false, getValue: (row) => (row.get?.('freightRate')?.value ?? row?.freightRate ?? '—') },
+    { key: 'rateBasisCode', header: this.t('label.rateBasis', 'Rate Basis'), minWidth: '9rem', getValue: (row) => this.getOptionLabel(row.get?.('rateBasisCode')?.value ?? row?.rateBasisCode, this.rateBasisCodeOptions) || '—' },
+    { key: 'rateBasisUom', header: this.t('label.rateBasisUom', 'Rate Basis UOM'), minWidth: '9rem', getValue: (row) => this.getOptionLabel(row.get?.('rateBasisUom')?.value ?? row?.rateBasisUom, this.rateBasisUomOptions) || '—' },
+    { key: 'baseValue', header: this.t('label.baseValue', 'Base Value'), minWidth: '7rem', align: 'right', wrap: false, getValue: (row) => (row.get?.('baseValue')?.value ?? row?.baseValue ?? '—') },
+    { key: 'incrementRate', header: this.t('label.incrementRate', 'Increment Rate'), minWidth: '8rem', align: 'right', wrap: false, getValue: (row) => (row.get?.('incrementRate')?.value ?? row?.incrementRate ?? '—') },
+    { key: 'chargeTypeId', header: this.t('label.chargeType', 'Charge Type'), minWidth: '12rem', getValue: (row) => this.getChargeTypeLabel(row.get?.('chargeTypeId')?.value ?? row?.chargeTypeId) || '—' },
+    { key: 'includingChargeType', header: this.t('label.includingChargeType', 'Services Included'), minWidth: '13rem', getValue: (row) => this.getIncludingChargeTypeLabel(row.get?.('includingChargeType')?.value ?? row?.includingChargeType) || '—' },
+    { key: 'reverse', header: this.t('label.reverse', 'Reverse'), minWidth: '7rem', getValue: (row) => (row.get?.('reverse')?.value ?? row?.reverse) ? 'Yes' : 'No' },
   ];
 
   /** Column definitions for the Non-Transport Rate Chart table. */
   readonly ntColumns: SortableFilterColumn[] = [
-    { key: 'serviceId', header: this.t('label.service', 'Service'), minWidth: '11rem' },
-    { key: 'subServiceId', header: this.t('label.subService', 'Sub Service'), minWidth: '11rem' },
-    { key: 'materialGroup', header: this.t('label.materialGroup', 'Material Group'), minWidth: '11rem' },
-    { key: 'geoType', header: this.t('label.geoType', 'Geo Type'), minWidth: '9rem' },
-    { key: 'GeoName', header: this.t('label.geoName', 'Geo Name'), minWidth: '11rem' },
-    { key: 'startDate', header: this.t('label.startDate', 'Start Date'), minWidth: '9rem', wrap: false },
-    { key: 'endDate', header: this.t('label.endDate', 'End Date'), minWidth: '9rem', wrap: false },
-    { key: 'rateBasisCode', header: this.t('label.rateBasis', 'Rate Basis'), minWidth: '9rem' },
-    { key: 'rateBasisUom', header: this.t('label.rateBasisUom', 'Rate Basis UOM'), minWidth: '9rem' },
-    { key: 'freightRate', header: this.t('label.rate', 'Rate'), minWidth: '7rem', align: 'right', wrap: false },
-    { key: 'baseValue', header: this.t('label.baseValue', 'Base Value'), minWidth: '7rem', align: 'right', wrap: false },
-    { key: 'incrementRate', header: this.t('label.incrementRate', 'Increment Rate'), minWidth: '8rem', align: 'right', wrap: false },
-    { key: 'chargeTypeId', header: this.t('label.chargeType', 'Charge Type'), minWidth: '12rem' },
-    { key: 'includingChargeType', header: this.t('label.includingChargeType', 'Including Charge Type'), minWidth: '12rem' },
-    { key: 'reverse', header: this.t('label.reverse', 'Reverse'), minWidth: '7rem' },
+    { key: 'serviceId', header: this.t('label.service', 'Service'), minWidth: '11rem', getValue: (row) => this.getServiceLabel(row.get?.('serviceId')?.value ?? row?.serviceId) || '—' },
+    { key: 'subServiceId', header: this.t('label.subService', 'Sub Service'), minWidth: '11rem', getValue: (row) => this.getSubServiceLabel(row.get?.('subServiceId')?.value ?? row?.subServiceId) || '—' },
+    { key: 'materialGroup', header: this.t('label.materialGroup', 'Material Group'), minWidth: '11rem', getValue: (row) => this.getMaterialTypeLabel(row.get?.('materialGroup')?.value ?? row?.materialGroup) || '—' },
+    { key: 'geoType', header: this.t('label.geoType', 'Geo Type'), minWidth: '9rem', getValue: (row) => this.getGeoTypeLabel(row.get?.('geoType')?.value ?? row?.geoType) || '—' },
+    { key: 'GeoName', header: this.t('label.geoName', 'Geo Name'), minWidth: '11rem', getValue: (row) => (row.get?.('GeoName')?.value ?? row?.GeoName) || '—' },
+    { key: 'startDate', header: this.t('label.startDate', 'Start Date'), minWidth: '9rem', wrap: false, getValue: (row) => this.formatDisplayDate(row.get?.('startDate')?.value ?? row?.startDate) || '—' },
+    { key: 'endDate', header: this.t('label.endDate', 'End Date'), minWidth: '9rem', wrap: false, getValue: (row) => this.formatDisplayDate(row.get?.('endDate')?.value ?? row?.endDate) || '—' },
+    { key: 'rateBasisCode', header: this.t('label.rateBasis', 'Rate Basis'), minWidth: '9rem', getValue: (row) => this.getOptionLabel(row.get?.('rateBasisCode')?.value ?? row?.rateBasisCode, this.rateBasisCodeOptions) || '—' },
+    { key: 'rateBasisUom', header: this.t('label.rateBasisUom', 'Rate Basis UOM'), minWidth: '9rem', getValue: (row) => this.getOptionLabel(row.get?.('rateBasisUom')?.value ?? row?.rateBasisUom, this.rateBasisUomOptions) || '—' },
+    { key: 'freightRate', header: this.t('label.rate', 'Rate'), minWidth: '7rem', align: 'right', wrap: false, getValue: (row) => (row.get?.('freightRate')?.value ?? row?.freightRate ?? '—') },
+    { key: 'baseValue', header: this.t('label.baseValue', 'Base Value'), minWidth: '7rem', align: 'right', wrap: false, getValue: (row) => (row.get?.('baseValue')?.value ?? row?.baseValue ?? '—') },
+    { key: 'incrementRate', header: this.t('label.incrementRate', 'Increment Rate'), minWidth: '8rem', align: 'right', wrap: false, getValue: (row) => (row.get?.('incrementRate')?.value ?? row?.incrementRate ?? '—') },
+    { key: 'chargeTypeId', header: this.t('label.chargeType', 'Charge Type'), minWidth: '12rem', getValue: (row) => this.getChargeTypeLabel(row.get?.('chargeTypeId')?.value ?? row?.chargeTypeId) || '—' },
+    { key: 'includingChargeType', header: this.t('label.includingChargeType', 'Including Charge Type'), minWidth: '12rem', getValue: (row) => this.getIncludingChargeTypeLabel(row.get?.('includingChargeType')?.value ?? row?.includingChargeType) || '—' },
+    { key: 'reverse', header: this.t('label.reverse', 'Reverse'), minWidth: '7rem', getValue: (row) => (row.get?.('reverse')?.value ?? row?.reverse) ? 'Yes' : 'No' },
   ];
 
   /** Column definitions for the Diesel table (inline-row edit mode). */
   readonly dieselColumns: SortableFilterColumn[] = [
-    { key: 'baseValue', header: this.t('label.baseValue', 'Base Value'), minWidth: '10rem' },
-    { key: 'baseDate', header: this.t('label.baseDate', 'Base Date'), minWidth: '11rem' },
-    { key: 'fuelPercentageOfFreight', header: this.t('label.fuelPercentageOfFreight', 'Fuel Percentage Of Freight'), minWidth: '14rem' },
-    { key: 'fuelChangePercentage', header: this.t('label.fuelChangePercentage', 'Fuel Change Percentage'), minWidth: '13rem' },
-    { key: 'fuelCity', header: this.t('label.fuelCity', 'Fuel City'), minWidth: '12rem' }
+    { key: 'baseValue', header: this.t('label.baseValue', 'Base Value'), minWidth: '10rem', getValue: (row) => (row.get?.('baseValue')?.value ?? row?.baseValue ?? '—') },
+    { key: 'baseDate', header: this.t('label.baseDate', 'Base Date'), minWidth: '11rem', getValue: (row) => this.formatDisplayDate(row.get?.('baseDate')?.value ?? row?.baseDate) || '—' },
+    { key: 'fuelPercentageOfFreight', header: this.t('label.fuelPercentageOfFreight', 'Fuel Percentage Of Freight'), minWidth: '14rem', getValue: (row) => (row.get?.('fuelPercentageOfFreight')?.value ?? row?.fuelPercentageOfFreight ?? '—') },
+    { key: 'fuelChangePercentage', header: this.t('label.fuelChangePercentage', 'Fuel Change Percentage'), minWidth: '13rem', getValue: (row) => (row.get?.('fuelChangePercentage')?.value ?? row?.fuelChangePercentage ?? '—') },
+    { key: 'fuelCity', header: this.t('label.fuelCity', 'Fuel City'), minWidth: '12rem', getValue: (row) => this.getFuelCityLabel(row.get?.('fuelCity')?.value ?? row?.fuelCity) || '—' }
   ];
 
   /** Column definitions for the Exception table (inline-row edit mode). */
   readonly exceptionColumns: SortableFilterColumn[] = [
-    { key: 'zoneTypeId', header: this.t('label.zoneType', 'Zone Type'), minWidth: '12rem' },
-    { key: 'geoType', header: this.t('label.geoType', 'Geo Type'), minWidth: '12rem' },
-    { key: 'areaName', header: this.t('label.areaName', 'Area Name'), minWidth: '14rem' },
-    { key: 'additionDays', header: this.t('label.additionalDays', 'Additional Days'), minWidth: '10rem' },
-    { key: 'chargeType', header: this.t('label.chargeType', 'Charge Type'), minWidth: '12rem' },
-    { key: 'chargeRate', header: this.t('label.chargeRate', 'Charge Rate'), minWidth: '10rem' },
-    { key: 'chargeBasis', header: this.t('label.chargeBasis', 'Charge Basis'), minWidth: '12rem' }
+    { key: 'zoneTypeId', header: this.t('label.zoneType', 'Zone Type'), minWidth: '12rem', getValue: (row) => this.getZoneTypeLabel(row.get?.('zoneTypeId')?.value ?? row?.zoneTypeId) || '—' },
+    { key: 'geoType', header: this.t('label.geoType', 'Geo Type'), minWidth: '12rem', getValue: (row) => this.getExceptionGeoTypeLabel(row.get?.('geoType')?.value ?? row?.geoType) || '—' },
+    { key: 'areaName', header: this.t('label.areaName', 'Area Name'), minWidth: '14rem', getValue: (row) => this.getExceptionAreaNameLabel(row.get?.('areaName')?.value ?? row?.areaName) || '—' },
+    { key: 'additionDays', header: this.t('label.additionalDays', 'Additional Days'), minWidth: '10rem', getValue: (row) => (row.get?.('additionDays')?.value ?? row?.additionDays ?? '—') },
+    { key: 'chargeType', header: this.t('label.chargeType', 'Charge Type'), minWidth: '12rem', getValue: (row) => this.getSlaChargeTypeLabel(row.get?.('chargeType')?.value ?? row?.chargeType) || '—' },
+    { key: 'chargeRate', header: this.t('label.chargeRate', 'Charge Rate'), minWidth: '10rem', getValue: (row) => (row.get?.('chargeRate')?.value ?? row?.chargeRate ?? '—') },
+    { key: 'chargeBasis', header: this.t('label.chargeBasis', 'Charge Basis'), minWidth: '12rem', getValue: (row) => this.getSlaChargeBasisLabel(row.get?.('chargeBasis')?.value ?? row?.chargeBasis) || '—' }
   ];
 
   // ── Inline row edit — Transport Rate Charts ─────────────────────────────
@@ -600,8 +600,8 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
     { label: 'SELL', value: 'SELL' }
   ];
   tabularVisibility: { [key: string]: boolean } = {
-    rateCharts: true,
-    ntRateCharts: true,
+    rateCharts: false,
+    ntRateCharts: false,
     liabilities: false,
     diesels: false,
     exception: false,

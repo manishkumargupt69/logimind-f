@@ -3,12 +3,14 @@ import { TmsDatePipe } from '@/shared/pipe/tms-date.pipe';
 import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges, ChangeDetectorRef, effect, inject, OnDestroy, ViewChild, TemplateRef } from '@angular/core';
 import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
+import { FormsModule } from '@angular/forms';
 import { NavigationDataService } from '@/shared/services/navigation-data.service';
 import { ListStateService } from '@/shared/services/list-state.service';
 import { ActionToolbarComponent } from './action-toolbar.component';
 import { GlobalSearchComponent } from './global-search.component';
 import { PaginationComponent } from './pagination/pagination.component';
-import { AgGridModule } from 'ag-grid-angular';
+import { AgGridModule, type ICellEditorAngularComp } from 'ag-grid-angular';
+import { DatePickerModule } from 'primeng/datepicker';
 import { themeQuartz } from 'ag-grid-community';
 import type { GridApi, ColDef, ColumnState, ICellEditorComp, ICellEditorParams } from 'ag-grid-community';
 import { CommonModule, NgIf } from '@angular/common';
@@ -64,84 +66,67 @@ export interface MasterListEditConfig {
   onError?: (error: any, event: CellEditEvent) => void;
 }
 
-export class DateCellEditor implements ICellEditorComp {
-  private input!: HTMLInputElement;
-  private initialValue: any;
-  private isDateTime: boolean = false;
+@Component({
+  selector: 'app-date-cell-editor',
+  standalone: true,
+  imports: [CommonModule, FormsModule, DatePickerModule],
+  template: `
+    <div class="w-full h-full flex items-center bg-white dark:bg-gray-800 p-0 overflow-visible">
+      <p-datepicker
+        [(ngModel)]="dateValue"
+        [showTime]="isDateTime"
+        [hourFormat]="'24'"
+        [dateFormat]="isDateTime ? 'dd-M-yy HH:mm' : 'dd-M-yy'"
+        [appendTo]="'body'"
+        [showIcon]="true"
+        [style]="{ width: '100%', height: '100%' }"
+        [inputStyle]="{ width: '100%', height: '100%', padding: '2px 6px', fontSize: '12px', border: '1px solid #3b82f6', borderRadius: '4px' }"
+      ></p-datepicker>
+    </div>
+  `
+})
+export class DateCellEditor implements ICellEditorAngularComp {
+  params: any;
+  dateValue: Date | null = null;
+  initialValue: any;
+  isDateTime: boolean = false;
 
-  init(params: ICellEditorParams & { isDateTime?: boolean; isDate?: boolean }) {
-    this.input = document.createElement('input');
+  agInit(params: ICellEditorParams & { isDateTime?: boolean; isDate?: boolean }): void {
+    this.params = params;
     this.initialValue = params.value;
     this.isDateTime = !!params.isDateTime;
-    this.input.type = this.isDateTime ? 'datetime-local' : 'date';
-    this.input.className = 'ag-input-field-input ag-text-field-input w-full h-full px-2 text-xs border border-blue-500 rounded bg-white dark:bg-gray-800 dark:text-white';
-    this.input.style.width = '100%';
-    this.input.style.height = '100%';
-    this.input.style.boxSizing = 'border-box';
-
-    const rawVal = params.value;
-    if (rawVal) {
-      const dateObj = new Date(rawVal);
-      if (!isNaN(dateObj.getTime())) {
-        const pad = (n: number) => n.toString().padStart(2, '0');
-        const yyyy = dateObj.getFullYear();
-        const mm = pad(dateObj.getMonth() + 1);
-        const dd = pad(dateObj.getDate());
-
-        if (this.isDateTime) {
-          const hh = pad(dateObj.getHours());
-          const min = pad(dateObj.getMinutes());
-          this.input.value = `${yyyy}-${mm}-${dd}T${hh}:${min}`;
-        } else {
-          this.input.value = `${yyyy}-${mm}-${dd}`;
-        }
-      } else {
-        this.input.value = String(rawVal);
+    if (params.value) {
+      const d = new Date(params.value);
+      if (!isNaN(d.getTime())) {
+        this.dateValue = d;
       }
     }
   }
 
-  getGui(): HTMLElement {
-    return this.input;
-  }
-
   getValue(): any {
-    const val = this.input.value;
-    if (!val) return null;
-    const dateObj = new Date(val);
-    if (!isNaN(dateObj.getTime())) {
+    if (!this.dateValue) return null;
+    if (this.dateValue instanceof Date && !isNaN(this.dateValue.getTime())) {
       if (this.initialValue) {
         const initObj = new Date(this.initialValue);
         if (!isNaN(initObj.getTime())) {
           if (this.isDateTime) {
-            if (Math.floor(initObj.getTime() / 60000) === Math.floor(dateObj.getTime() / 60000)) {
+            if (Math.floor(initObj.getTime() / 60000) === Math.floor(this.dateValue.getTime() / 60000)) {
               return this.initialValue;
             }
           } else {
             if (
-              initObj.getFullYear() === dateObj.getFullYear() &&
-              initObj.getMonth() === dateObj.getMonth() &&
-              initObj.getDate() === dateObj.getDate()
+              initObj.getFullYear() === this.dateValue.getFullYear() &&
+              initObj.getMonth() === this.dateValue.getMonth() &&
+              initObj.getDate() === this.dateValue.getDate()
             ) {
               return this.initialValue;
             }
           }
         }
       }
-      return dateObj.toISOString();
+      return this.dateValue.toISOString();
     }
-    return val;
-  }
-
-  afterGuiAttached(): void {
-    this.input.focus();
-    if (typeof this.input.showPicker === 'function') {
-      try {
-        this.input.showPicker();
-      } catch {
-        // Ignored if browser security policy prevents sync showPicker
-      }
-    }
+    return this.dateValue;
   }
 }
 

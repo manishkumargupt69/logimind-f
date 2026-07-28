@@ -1,7 +1,7 @@
 import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { Subject } from 'rxjs';
+import { Subject, forkJoin } from 'rxjs';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
 import { DialogModule } from 'primeng/dialog';
@@ -145,9 +145,18 @@ export class DisburseAdvanceRequestListComponent implements OnInit, OnDestroy {
     this.showHsdUpload = permissions.includes('write');
   }
 
+  private mapTripAdvanceRequests(list: any[]): any[] {
+    return list.map((item: any) => {
+      return {
+        ...item,
+        status: item.status?.codeValue || item.status || ''
+      };
+    });
+  }
+
   getData(payload: any) {
     this.tripAdvanceRequestService.getTripAdvanceRequests(this.buildPayload()).subscribe(response => {
-      this.rowData = response?.data?.data || [];
+      this.rowData = this.mapTripAdvanceRequests(response?.data?.data || []);
       this.totalItems = response?.data?.totalRecords || 0;
       this.lastSelectedRows = []; // reset selections
     });
@@ -160,8 +169,8 @@ export class DisburseAdvanceRequestListComponent implements OnInit, OnDestroy {
       ...(this.lastPayload.search
         ? { search: { name: this.lastPayload.search } }
         : {}),
-      sortBy: this.lastPayload.sortBy,
-      sortOrder: this.lastPayload.sortOrder,
+      sortBy: this.lastPayload.sortBy || 'createdAt',
+      sortOrder: this.lastPayload.sortOrder || 'desc',
       filters: {
         ...(this.lastPayload.filters || {}),
         status: {
@@ -169,6 +178,9 @@ export class DisburseAdvanceRequestListComponent implements OnInit, OnDestroy {
             in: ['Submitted', 'Approved', 'Partially Disbursed']
           }
         }
+      },
+      include: {
+        status: true
       },
       ...extra
     };
@@ -211,7 +223,8 @@ export class DisburseAdvanceRequestListComponent implements OnInit, OnDestroy {
       include: {
         advanceType: { include: { advanceType: true } },
         advancePurpose: true,
-        hsdSource: true
+        hsdSource: true,
+        status: true
       }
     }).subscribe({
       next: (res: any) => {
@@ -342,13 +355,26 @@ export class DisburseAdvanceRequestListComponent implements OnInit, OnDestroy {
   onReject(selectedRow: any) {
     if (!selectedRow || (Array.isArray(selectedRow) && selectedRow.length === 0)) return;
     const rows = Array.isArray(selectedRow) ? selectedRow : [selectedRow];
-    const ids = rows.map(r => r.tripAdvanceRequestId || r.advanceRequestId || r.advanceRequest?.id || r.id);
-    this.tripAdvanceRequestService.updateAdvanceRequestStatus({ ids, status: 'Rejected' }).subscribe({
-      next: () => {
-        this.utilityService.showSuccess(this.t('info.statusUpdated', 'Status updated successfully.'));
-        this.getData(this.lastPayload);
-      },
-      error: () => this.utilityService.showError(this.t('errorMessages.failedToUpdateStatus', 'Failed to update status.'))
+    const ids = rows.map(r => r.tripAdvanceRequestId || r.advanceRequestId || r.advanceRequest?.id || r.id).filter(id => !!id);
+
+    if (ids.length === 0) return;
+
+    this.confirmationService.confirm({
+      message: this.t('dialogs.confirmRejectRequest', 'Are you sure you want to reject the selected request(s)?'),
+      header: this.t('dialogs.confirmation', 'Confirmation'),
+      icon: 'pi pi-exclamation-triangle',
+      accept: () => {
+        const calls = ids.map(id => this.tripAdvanceRequestService.cancelTripAdvanceRequest(id, { remark: 'Rejected', remarks: 'Rejected' }));
+        forkJoin(calls).subscribe({
+          next: () => {
+            this.utilityService.showSuccess(this.t('info.statusUpdated', 'Status updated successfully.'));
+            this.getData(this.lastPayload);
+          },
+          error: (err: any) => {
+            this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToUpdateStatus', 'Failed to update status.'));
+          }
+        });
+      }
     });
   }
 
