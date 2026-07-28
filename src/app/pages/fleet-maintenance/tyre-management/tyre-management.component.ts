@@ -37,7 +37,8 @@ interface TyreDetail {
 interface VehicleDetail {
   id?: string;
   vehicleNumber?: string;
-  totalTyres?: number | null;
+  noOfTyresWithoutStepney?: number | null;
+  noOfStepney?: number | null;
   controllingLocationId?: string | null;
   controllingLocation?: { nameCode?: string | null } | null;
   currentTyres?: TyreDetail[];
@@ -192,13 +193,13 @@ export class TyreManagementComponent {
 
   readonly receiptForm = this.fb.group({
     receiptDate: this.fb.control<Date | null>(null, Validators.required),
-    vehicleCurrentKm: this.fb.control<number | null>(null, [Validators.required, Validators.min(0)]),
-    currentDepth: this.fb.control<number | null>(null, [Validators.required, Validators.min(0)])
+    vehicleCurrentKm: this.fb.control<number | null>(null, [Validators.required]),
+    currentDepth: this.fb.control<number | null>(null, [Validators.required])
   });
 
   readonly issueForm = this.fb.group({
-    vehicleCurrentKm: this.fb.control<number | null>(null, [Validators.required, Validators.min(0)]),
-    issueNsd: this.fb.control<number | null>(null, [Validators.required, Validators.min(0)])
+    vehicleCurrentKm: this.fb.control<number | null>(null, [Validators.required]),
+    issueNsd: this.fb.control<number | null>(null, [Validators.required])
   });
 
   private readonly apiClient = inject(ApiClientService);
@@ -328,28 +329,22 @@ export class TyreManagementComponent {
   readonly stepneyColumns = computed<StepneyColumn[]>(() => {
     const detail = this.vehicleDetail();
     const currentTyres = detail?.currentTyres ?? [];
-    const target = this.normalize(STEPNEY_LABEL);
-    const stepneyTyres = currentTyres.filter((tyre) => this.normalize(tyre.wheelPosition?.codeValue ?? '') === target);
+    const stepneyCount = detail?.noOfStepney ?? 0;
 
-    if (!stepneyTyres.length) {
-      return [{
-        left: {
-          label: STEPNEY_LABEL,
-          axle: 0,
-          side: 'left',
-          slot: 'single',
-          tyre: null,
-          statusMeta: EMPTY_STATUS_META
-        },
-        right: null
-      }];
+    if (stepneyCount <= 0) {
+      return [];
     }
 
-    const views: StepneyView[] = stepneyTyres.map((tyre, index) => ({
-      label: stepneyTyres.length > 1 ? `${STEPNEY_LABEL} ${index + 1}` : STEPNEY_LABEL,
-      tyre,
-      statusMeta: this.statusMetaFor(tyre)
-    }));
+    const target = this.normalize(STEPNEY_LABEL);
+    const stepneyTyres = currentTyres.filter((tyre) => this.normalize(tyre.wheelPosition?.codeValue ?? '') === target);
+    const views: StepneyView[] = Array.from({ length: stepneyCount }, (_, index) => {
+      const tyre = stepneyTyres[index] ?? null;
+      return {
+        label: stepneyCount > 1 ? `${STEPNEY_LABEL} ${index + 1}` : STEPNEY_LABEL,
+        tyre,
+        statusMeta: this.statusMetaFor(tyre)
+      };
+    });
 
     const columns: StepneyColumn[] = [];
     for (let i = 0; i < views.length; i += 2) {
@@ -365,6 +360,7 @@ export class TyreManagementComponent {
     OTHER_STATUS_META,
     EMPTY_STATUS_META
   ];
+
   readonly axleGroups = computed<AxleGroup[]>(() => {
     const detail = this.vehicleDetail();
     if (!detail) {
@@ -372,8 +368,8 @@ export class TyreManagementComponent {
     }
 
     const tyres = detail.currentTyres ?? [];
-    const totalTyres = detail.totalTyres ?? 0;
-    const activeDefinitions = POSITION_DEFINITIONS.filter((d) => d.sequence <= totalTyres);
+    const mainTyreCount = detail.noOfTyresWithoutStepney ?? 0;
+    const activeDefinitions = POSITION_DEFINITIONS.filter((d) => d.sequence <= mainTyreCount);
 
     const bySlot = new Map<string, { axle: number; slot: PositionSlot; left?: TyrePositionView; right?: TyrePositionView }>();
 
@@ -388,13 +384,14 @@ export class TyreManagementComponent {
       }
       bySlot.set(key, entry);
     });
+
     bySlot.forEach((entry) => {
       if (!entry.left) {
-        const def = POSITION_DEFINITIONS.find((d) => d.axle === entry.axle && d.slot === entry.slot && d.side === 'left');
+        const def = activeDefinitions.find((d) => d.axle === entry.axle && d.slot === entry.slot && d.side === 'left');
         if (def) entry.left = this.buildView(def, tyres);
       }
       if (!entry.right) {
-        const def = POSITION_DEFINITIONS.find((d) => d.axle === entry.axle && d.slot === entry.slot && d.side === 'right');
+        const def = activeDefinitions.find((d) => d.axle === entry.axle && d.slot === entry.slot && d.side === 'right');
         if (def) entry.right = this.buildView(def, tyres);
       }
     });
@@ -402,7 +399,7 @@ export class TyreManagementComponent {
     const axleMap = new Map<number, AxleColumn[]>();
     bySlot.forEach((entry) => {
       if (!entry.left || !entry.right) {
-        return; // safety net — practically won't trigger now
+        return;
       }
       const columns = axleMap.get(entry.axle) ?? [];
       columns.push({ slot: entry.slot, left: entry.left, right: entry.right });
