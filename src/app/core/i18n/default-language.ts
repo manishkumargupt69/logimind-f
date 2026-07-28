@@ -700,6 +700,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "gpsLocation": "GPS Location",
         "gpsLocationTime": "GPS Location Time",
         "totalKilometer": "Total KM",
+        "counceillingDate": "Councelling Date",
         "totalKilometerDate": "Total KM Date",
         "currentDriverName": "Current Driver Name",
         "currentDriverCode": "Current Driver Code",
