@@ -600,8 +600,8 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
     { label: 'SELL', value: 'SELL' }
   ];
   tabularVisibility: { [key: string]: boolean } = {
-    rateCharts: true,
-    ntRateCharts: true,
+    rateCharts: false,
+    ntRateCharts: false,
     liabilities: false,
     diesels: false,
     exception: false,
