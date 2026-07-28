@@ -39,6 +39,7 @@ export class TripAdvanceRequestService {
         budgetedDieselLtr: true,
         budgetedHSDLtr: true,
         otherCashAdvance: true,
+        otherBudgetedCash: true,
         other: true,
         advDisbursedAmount: true,
         alreadyGivenAdvance: true,
@@ -49,12 +50,14 @@ export class TripAdvanceRequestService {
         advHSDDisbursed: true,
         alreadyGivenFuelLtr: true,
         alreadyGivenOther: true,
+        advOtherDisbursedAmount: true,
         otherGivenCash: true,
         otherCashGiven: true,
         advReqAmount: true,
         advReqHSD: true,
         advReqHSDAmount: true,
-        advReqOther: true
+        advReqOther: true,
+        advReqOtherAmount: true
       }
     };
     return this.apiClient.post(BUDGET_ASSIGNMENT_ENDPOINTS.SEARCH, payload);
