@@ -21423,15 +21423,19 @@ export class MasterFieldConfigService {
                 colClass: 'col-span-3',
                 config: {
                   type: 'select',
-                  editable: true,
+                  editable: false,
                   validations: { required: false }
                 },
                 placeholder: 'Select Inward Unit',
                 options: {
                   type: 'dynamic',
                   endpoint: 'uom/search-uom',
+                  autoSelectFirst: true,
                   payload: {
-                    filters: { type: { codeValue: 'Inventory' } },
+                    filters: {
+                      type: { codeValue: 'Inventory' },
+                      options: { in: ['Each'] }
+                    },
                     select: {
                       id: true,
                       typeId: true,
@@ -21459,15 +21463,19 @@ export class MasterFieldConfigService {
                 colClass: 'col-span-3',
                 config: {
                   type: 'select',
-                  editable: true,
+                  editable: false,
                   validations: { required: false }
                 },
                 placeholder: 'Select Outward Unit',
                 options: {
                   type: 'dynamic',
                   endpoint: 'uom/search-uom',
+                  autoSelectFirst: true,
                   payload: {
-                    filters: { type: { codeValue: 'Inventory' } },
+                    filters: {
+                      type: { codeValue: 'Inventory' },
+                      options: { in: ['Each'] }
+                    },
                     select: {
                       id: true,
                       typeId: true,
