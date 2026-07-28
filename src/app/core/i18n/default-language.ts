@@ -685,6 +685,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "skillSets": "Skill Sets",
         "saleable": "Saleable",
         "usable": "Usable",
+        "usedIn": "Used In",
         "trailerNumber": "Trailer Number",
         "availableForAllocation": "Available for Allocation",
         "availableForDispatch": "Available For Dispatch",

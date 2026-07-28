@@ -3137,6 +3137,29 @@ export class MasterFieldConfigService {
                 placeholder: 'Enter Description',
                 transformType: 'capitalizeWithNumbers',
               },
+              {
+                name: 'usedInId',
+                label: 'label.usedIn',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: {
+                    required: true,
+                  },
+                  errorMessages: {
+                    required: 'Used In is required'
+                  }
+                },
+                placeholder: 'Select Used In',
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'quick/search-generalCode',
+                  payload: { filters: { codeType: 'ArticleUsedIn' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                  optionLabel: 'codeValue',
+                  optionValue: 'id'
+                }
+              },
             ]
           },
           {
