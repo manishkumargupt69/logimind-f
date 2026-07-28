@@ -53,9 +53,8 @@ export interface ColumnSetting {
         >
           <button
             pButton
-            type="button"
             icon="pi pi-bars"
-            class="p-button-text p-button-sm column-settings-drag-handle"
+            class="column-settings-drag-handle"
             cdkDragHandle
           ></button>
           <p-checkbox [(ngModel)]="col.visible" [binary]="true"></p-checkbox>

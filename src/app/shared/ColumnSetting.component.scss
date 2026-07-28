@@ -12,12 +12,33 @@
     min-height: 2.3rem;
 }
 
-.column-settings-drag-handle {
-    cursor: grab;
-    width: 1.8rem;
-    min-width: 1.8rem;
-    padding: 0;
-    color: var(--text-color-secondary);
+:host ::ng-deep .column-settings-drag-handle.p-button,
+:host ::ng-deep .column-settings-drag-handle.p-button:hover,
+:host ::ng-deep .column-settings-drag-handle.p-button:focus,
+:host ::ng-deep .column-settings-drag-handle.p-button:focus-visible,
+:host ::ng-deep .column-settings-drag-handle.p-button:active,
+:host ::ng-deep .column-settings-drag-handle.p-button:enabled:hover,
+:host ::ng-deep .column-settings-drag-handle.p-button:enabled:active {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  cursor: grab !important;
+  width: 1.8rem;
+  min-width: 1.8rem;
+  padding: 0 !important;
+}
+
+:host ::ng-deep .column-settings-drag-handle .pi,
+:host ::ng-deep .column-settings-drag-handle:hover .pi {
+  color: var(--text-color-secondary) !important;
+  opacity: 1 !important;
+  visibility: visible !important;
 }
 
 .column-settings-field {
