@@ -1381,6 +1381,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "longitude": "Longitude",
         "ormLat": "ORM Latitude",
         "ormLng": "ORM Longitude",
+        "specifications": "Specifications",
         "zone": "Zone",
         "consigneeType": "Consignee Type",
         "dealerName": "Dealer Name",
