@@ -3704,11 +3704,9 @@ export class MasterFieldConfigService {
                   editable: true,
                   validations: {
                     required: true,
-                    pattern: '^[A-Z0-9-]+$'
                   },
                   errorMessages: {
                     required: 'Item code is required',
-                    pattern: 'Item code must contain only uppercase letters , Hyphens  and numbers'
                   }
                 },
                 transformType: 'allUppercase',
@@ -21126,25 +21124,13 @@ export class MasterFieldConfigService {
                 placeholder: 'Select Ledger Account'
               },
               {
-                name: 'ghu',
-                label: 'label.ghu',
-                colClass: 'col-span-1',
-                config: {
-                  type: 'checkbox',
-                  editable: true,
-                  validations: {
-                    required: false
-                  }
-                }
-              },
-              {
                 name: 'serialNumber',
                 label: 'label.serialNo',
                 colClass: 'col-span-1',
+                defaultValue: true,
                 config: {
                   type: 'checkbox',
-                  editable: true,
-                  defaultValue: false,
+                  editable: false,
                   validations: {
                     required: false
                   }
