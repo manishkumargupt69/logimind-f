@@ -10,7 +10,7 @@ import { GlobalSearchComponent } from './global-search.component';
 import { PaginationComponent } from './pagination/pagination.component';
 import { AgGridModule } from 'ag-grid-angular';
 import { themeQuartz } from 'ag-grid-community';
-import type { GridApi, ColDef, ColumnState } from 'ag-grid-community';
+import type { GridApi, ColDef, ColumnState, ICellEditorComp, ICellEditorParams } from 'ag-grid-community';
 import { CommonModule, NgIf } from '@angular/common';
 import { ExportButtonsComponent } from './export-button.component';
 import { ColumnSettingsComponent, ColumnSetting } from './ColumnSetting.component';
@@ -62,6 +62,87 @@ export interface MasterListEditConfig {
   onSuccess?: (response: any, event: CellEditEvent) => void;
   /** Optional callback on API call error */
   onError?: (error: any, event: CellEditEvent) => void;
+}
+
+export class DateCellEditor implements ICellEditorComp {
+  private input!: HTMLInputElement;
+  private initialValue: any;
+  private isDateTime: boolean = false;
+
+  init(params: ICellEditorParams & { isDateTime?: boolean; isDate?: boolean }) {
+    this.input = document.createElement('input');
+    this.initialValue = params.value;
+    this.isDateTime = !!params.isDateTime;
+    this.input.type = this.isDateTime ? 'datetime-local' : 'date';
+    this.input.className = 'ag-input-field-input ag-text-field-input w-full h-full px-2 text-xs border border-blue-500 rounded bg-white dark:bg-gray-800 dark:text-white';
+    this.input.style.width = '100%';
+    this.input.style.height = '100%';
+    this.input.style.boxSizing = 'border-box';
+
+    const rawVal = params.value;
+    if (rawVal) {
+      const dateObj = new Date(rawVal);
+      if (!isNaN(dateObj.getTime())) {
+        const pad = (n: number) => n.toString().padStart(2, '0');
+        const yyyy = dateObj.getFullYear();
+        const mm = pad(dateObj.getMonth() + 1);
+        const dd = pad(dateObj.getDate());
+
+        if (this.isDateTime) {
+          const hh = pad(dateObj.getHours());
+          const min = pad(dateObj.getMinutes());
+          this.input.value = `${yyyy}-${mm}-${dd}T${hh}:${min}`;
+        } else {
+          this.input.value = `${yyyy}-${mm}-${dd}`;
+        }
+      } else {
+        this.input.value = String(rawVal);
+      }
+    }
+  }
+
+  getGui(): HTMLElement {
+    return this.input;
+  }
+
+  getValue(): any {
+    const val = this.input.value;
+    if (!val) return null;
+    const dateObj = new Date(val);
+    if (!isNaN(dateObj.getTime())) {
+      if (this.initialValue) {
+        const initObj = new Date(this.initialValue);
+        if (!isNaN(initObj.getTime())) {
+          if (this.isDateTime) {
+            if (Math.floor(initObj.getTime() / 60000) === Math.floor(dateObj.getTime() / 60000)) {
+              return this.initialValue;
+            }
+          } else {
+            if (
+              initObj.getFullYear() === dateObj.getFullYear() &&
+              initObj.getMonth() === dateObj.getMonth() &&
+              initObj.getDate() === dateObj.getDate()
+            ) {
+              return this.initialValue;
+            }
+          }
+        }
+      }
+      return dateObj.toISOString();
+    }
+    return val;
+  }
+
+  afterGuiAttached(): void {
+    this.input.focus();
+    if (typeof this.input.showPicker === 'function') {
+      try {
+        this.input.showPicker();
+      } catch {
+        // Ignored if browser security policy prevents sync showPicker
+      }
+    }
+  }
 }
 
 @Component({
@@ -1259,6 +1340,7 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
         ...(this.gridOptions?.components || {}),
         sortAlwaysHeader: SortAlwaysHeaderComponent,
         htmlTooltip: HtmlTooltipComponent,
+        dateCellEditor: DateCellEditor,
       },
     };
 
@@ -1527,6 +1609,29 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
     return `${nodeId}:${field}`;
   }
 
+  private areDatesEqual(val1: any, val2: any, isDateTime: boolean): boolean {
+    if (val1 === val2) return true;
+    if (!val1 && !val2) return true;
+    if (!val1 || !val2) return false;
+
+    const d1 = new Date(val1);
+    const d2 = new Date(val2);
+
+    if (isNaN(d1.getTime()) || isNaN(d2.getTime())) {
+      return String(val1).trim() === String(val2).trim();
+    }
+
+    if (isDateTime) {
+      return Math.floor(d1.getTime() / 60000) === Math.floor(d2.getTime() / 60000);
+    } else {
+      return (
+        d1.getFullYear() === d2.getFullYear() &&
+        d1.getMonth() === d2.getMonth() &&
+        d1.getDate() === d2.getDate()
+      );
+    }
+  }
+
   async onCellValueChanged(event: any): Promise<void> {
     const cellKey = this.getCellKey(event);
     if (this.revertingCells.has(cellKey)) {
@@ -1546,6 +1651,16 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
       String(oldValue ?? '').trim() === String(newValue ?? '').trim()
     ) {
       return;
+    }
+
+    const colDefAny = event.colDef as any;
+    const isDateCol = colDefAny?.isDate || (field ? this.columnSettings.find(s => s.field === field)?.isDate : false);
+    const isDateTimeCol = colDefAny?.isDateTime || (field ? this.columnSettings.find(s => s.field === field)?.isDateTime : false);
+
+    if (isDateCol || isDateTimeCol) {
+      if (this.areDatesEqual(oldValue, newValue, !!isDateTimeCol)) {
+        return;
+      }
     }
 
     const editEvent: CellEditEvent = {
@@ -1743,6 +1858,14 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
           ...col,
           headerName: setting.headerName || col.headerName,
           hide: !setting.visible,
+          editable: setting.isEditable ?? false,
+          ...(setting.isEditable && (setting.isDate || setting.isDateTime) ? {
+            cellEditor: 'dateCellEditor',
+            cellEditorParams: {
+              isDateTime: !!setting.isDateTime,
+              isDate: !!setting.isDate
+            }
+          } : {}),
           isNested: setting.isNested ?? (col as any)['isNested'],
           isHyperLink: setting.isHyperLink ?? false,
           isHtml: setting?.isHtml ?? false,
@@ -2033,24 +2156,27 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
         return fallback || localizedHeader || field;
       };
 
-      this.columnSettings = settingForCurrentTable.settings.map((s: any) => ({
-        field: s.field,
-        headerName: resolveHeaderName(s.field, s.headerName),
-        visible: s.hide === false,
-        order: s.order ?? null,
-        width: s.width ?? null,
-        sortable: s.sortable ?? true,
-        filter: s.filter ?? true,
-        isNested: s.isNested ?? false,
-        isHyperLink: s.isHyperLink ?? false,
-        isHtml: s.isHtml ?? false,
-        nestedHeaders: s.nestedHeaders ?? [],
-        isDate: s.isDate ?? false,
-        isDateTime: s.isDateTime ?? false,
-        isEditable: s.isEditable ?? false,
-        filterType: s.filterType,
-        filterValues: s.filterValues
-      }));
+      this.columnSettings = settingForCurrentTable.settings.map((s: any) => {
+        const colDef = currentColumnDefs.find((col) => col.field === s.field);
+        return {
+          field: s.field,
+          headerName: resolveHeaderName(s.field, s.headerName),
+          visible: s.hide === false,
+          order: s.order ?? null,
+          width: s.width ?? null,
+          sortable: s.sortable ?? true,
+          filter: s.filter ?? true,
+          isNested: s.isNested ?? (colDef as any)?.['isNested'] ?? false,
+          isHyperLink: s.isHyperLink ?? (colDef as any)?.['isHyperLink'] ?? false,
+          isHtml: s.isHtml ?? (colDef as any)?.['isHtml'] ?? false,
+          nestedHeaders: s.nestedHeaders ?? (colDef as any)?.['nestedHeaders'] ?? [],
+          isDate: s.isDate ?? (colDef as any)?.['isDate'] ?? false,
+          isDateTime: s.isDateTime ?? (colDef as any)?.['isDateTime'] ?? false,
+          isEditable: s.isEditable ?? (colDef as any)?.['editable'] ?? (colDef as any)?.['isEditable'] ?? false,
+          filterType: s.filterType,
+          filterValues: s.filterValues
+        };
+      });
 
       this.columnDefs = this.columnSettings.map((setting, index) => {
         const isFirstColumn = index === 0;
@@ -2105,6 +2231,14 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
           ...(filterComponent ? { filter: filterComponent } : {}),
           ...(filterParams ? { filterParams } : {}),
           editable: setting.isEditable ?? false,
+          ...(setting.isEditable && (setting.isDate || setting.isDateTime) ? {
+            cellEditor: 'dateCellEditor',
+            cellEditorParams: {
+              isDateTime: !!setting.isDateTime,
+              isDate: !!setting.isDate
+            }
+          } : {}),
+          ...(valueFormatter ? { valueFormatter } : {}),
           width: setting.width ?? 250,
           minWidth,
           resizable: true,
