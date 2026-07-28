@@ -123,7 +123,7 @@ export class InventoryStatusComponent implements OnDestroy {
   }
 
   async addData() {
-    this.router.navigate(['/masterData/global/inventory-status/inventory-status-form'], {
+    this.router.navigate(['/masterData/global/inventory-status/inventory-form'], {
       info: {
         master: 'inventory-status',
         initialValue: {},

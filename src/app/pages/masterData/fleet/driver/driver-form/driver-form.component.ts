@@ -27,7 +27,7 @@ interface DriverField {
   labelFallback: string;
   placeholderKey?: string;
   placeholderFallback?: string;
-  type: 'text' | 'email' | 'date' | 'checkbox' | 'textarea' | 'lazy' | 'static-select';
+  type: 'text' | 'email' | 'date' | 'number' | 'checkbox' | 'textarea' | 'lazy' | 'static-select';
   options?: { label: string; value: string }[]; required?: boolean;
   colClass?: string;
   endpoint?: string;
@@ -39,6 +39,7 @@ interface DriverField {
   selectedKey?: string;
   uppercase?: boolean;
   numbersOnly?: boolean;
+  floatOnly?: boolean;
   maxLength?: number;
   visibleWhen?: () => boolean;
   responseTransform?: (res: any) => any[];
@@ -183,7 +184,8 @@ export class DriverFormComponent {
         { control: 'email', labelKey: 'label.email', labelFallback: 'Email', placeholderKey: 'placeholder.email', placeholderFallback: 'e.g. example@email.com', type: 'email' },
         { control: 'alternateContact1', labelKey: 'label.alternateContact1', labelFallback: 'Alternate Contact 1', placeholderKey: 'placeholder.alternateContact', placeholderFallback: 'Enter alternate contact', type: 'text', numbersOnly: true, maxLength: 10 },
         { control: 'alternateContact2', labelKey: 'label.alternateContact2', labelFallback: 'Alternate Contact 2', placeholderKey: 'placeholder.alternateContact', placeholderFallback: 'Enter alternate contact', type: 'text', numbersOnly: true, maxLength: 10 },
-        { control: 'assignedVehicleId', labelKey: 'label.assignedVehicle', labelFallback: 'Assigned Vehicle', placeholderKey: 'placeholder.assignedVehicle', placeholderFallback: 'Select Vehicle', type: 'lazy', required: true, endpoint: this.vehicleEndpoint, payload: { sortBy: 'vehicleNumber', sortOrder: 'asc', select: { vehicleNumber: true, id: true } }, optionLabel: 'vehicleNumber', optionValue: 'id', labelField: 'vehicleNumber', selectedKey: 'vehicleMaster' }
+        { control: 'assignedVehicleId', labelKey: 'label.assignedVehicle', labelFallback: 'Assigned Vehicle', placeholderKey: 'placeholder.assignedVehicle', placeholderFallback: 'Select Vehicle', type: 'lazy', required: true, endpoint: this.vehicleEndpoint, payload: { sortBy: 'vehicleNumber', sortOrder: 'asc', select: { vehicleNumber: true, id: true } }, optionLabel: 'vehicleNumber', optionValue: 'id', labelField: 'vehicleNumber', selectedKey: 'vehicleMaster' },
+        { control: 'openingBalance', labelKey: 'label.openingBalance', labelFallback: 'Opening Balance', placeholderKey: 'placeholder.openingBalance', placeholderFallback: 'Enter Opening Balance', type: 'number', floatOnly: true }
       ]
     },
     {
@@ -271,6 +273,7 @@ export class DriverFormComponent {
       tempCityId: [null],
       tempPincodeId: [null],
       guarantorName: [''],
+      openingBalance: [0],
       guarantorContact: ['', Validators.pattern(/^[6-9]\d{9}$/)],
       guarantorAddress: [''],
       assignedVehicleId: [null, Validators.required]
@@ -433,7 +436,13 @@ export class DriverFormComponent {
 
   onTextInput(field: DriverField, event: Event): void {
     const input = event.target as HTMLInputElement;
-    let value = input.value;
+    let value:any = input.value;
+
+    if (field.floatOnly) {
+      value = value.replace(/[^0-9.]/g, '');
+      const parts = value.split('.');
+      if (parts.length > 2) value = parts[0] + '.' + parts.slice(1).join('');
+    }
 
     if (field.numbersOnly) {
       value = value.replace(/\D/g, '');
@@ -448,10 +457,12 @@ export class DriverFormComponent {
     }
 
     if (input.value !== value) {
+      const selectionStart = input.selectionStart ?? input.value.length;
+      const diff = value.length - input.value.length;
       input.value = value;
+      input.setSelectionRange(selectionStart + diff, selectionStart + diff);
+      this.driverForm.get(field.control)?.setValue(value, { emitEvent: false });
     }
-
-    this.driverForm.get(field.control)?.setValue(value, { emitEvent: false });
   }
 
   isFieldVisible(field: DriverField): boolean {
@@ -526,10 +537,25 @@ export class DriverFormComponent {
     });
   }
 
+  private get floatOnlyControls(): string[] {
+    return this.sections.flatMap(s => s.fields)
+      .filter(f => f.floatOnly)
+      .map(f => f.control);
+  }
+
   private cleanPayload(payload: Record<string, unknown>): Record<string, unknown> {
     const cleaned = Object.fromEntries(
       Object.entries(payload).filter(([, value]) => value !== null && value !== '' && value !== undefined)
     );
+
+    // Convert floatOnly fields to numbers in the payload
+    for (const key of this.floatOnlyControls) {
+      if (cleaned[key] !== undefined) {
+        const parsed = parseFloat(cleaned[key] as string);
+        if (!isNaN(parsed)) cleaned[key] = parsed;
+        else delete cleaned[key];
+      }
+    }
 
     if (cleaned['autoCodeGenerated']) {
       delete cleaned['code'];

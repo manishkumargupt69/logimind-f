@@ -520,7 +520,49 @@ export class MasterFieldConfigService {
                 },
                 placeholder: 'Name',
                 transformType: 'firstLetterUpper'
-              }
+              },
+              {
+                name: 'longitude',
+                label: 'label.longitude',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'number',
+                  step: 'any',
+                  editable: true,
+                  validations: {
+                    required: true,
+                    min: 0,
+                    pattern: '^\\d*(\\.\\d+)?$'
+                  },
+                  errorMessages: {
+                    required: 'Longitude is required',
+                    min: 'Longitude must be at least 0',
+                    pattern: 'Longitude must be a valid number'
+                  }
+                },
+                placeholder: 'Enter longitude'
+              },
+              {
+                name: 'latitude',
+                label: 'label.latitude',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'number',
+                  step: 'any',
+                  editable: true,
+                  validations: {
+                    required: true,
+                    min: 0,
+                    pattern: '^\\d*(\\.\\d+)?$'
+                  },
+                  errorMessages: {
+                    required: 'Latitude is required',
+                    min: 'Latitude must be at least 0',
+                    pattern: 'Latitude must be a valid number'
+                  }
+                },
+                placeholder: 'Enter latitude'
+              },
             ]
           }
         ]
@@ -3136,6 +3178,29 @@ export class MasterFieldConfigService {
                 },
                 placeholder: 'Enter Description',
                 transformType: 'capitalizeWithNumbers',
+              },
+              {
+                name: 'usedInId',
+                label: 'label.usedIn',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: {
+                    required: true,
+                  },
+                  errorMessages: {
+                    required: 'Used In is required'
+                  }
+                },
+                placeholder: 'Select Used In',
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'quick/search-generalCode',
+                  payload: { filters: { codeType: 'ArticleUsedIn' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                  optionLabel: 'codeValue',
+                  optionValue: 'id'
+                }
               },
             ]
           },
@@ -17779,6 +17844,7 @@ export class MasterFieldConfigService {
               {
                 name: 'driverId',
                 label: 'label.driver',
+                linkKey: 'driver',
                 colClass: 'col-span-3',
                 config: {
                   type: 'select',
@@ -17789,11 +17855,29 @@ export class MasterFieldConfigService {
                 options: {
                   type: 'dynamic',
                   endpoint: 'driverMaster/search-driverMaster',
-                  payload: { sortBy: 'nameCode', sortOrder: 'asc' },
+                  payload: { 
+                    sortBy: 'nameCode', sortOrder: 'asc',
+                    select:{openingBalance:true, id:true, nameCode:true}
+                   },
                   optionLabel: 'nameCode',
                   optionValue: 'id'
                 },
                 placeholder: 'Select Driver'
+              },
+              {
+                name: 'driverLedgerBalance',
+                label: 'label.driverLedgerBalance',
+                linkedTo: 'driver',
+                linkedField: 'openingBalance',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'number',
+                  step: 'any',
+                  editable: false,
+                  validations: { required: false },
+                  errorMessages: {}
+                },
+                placeholder: 'e.g. 5000.00'
               },
               {
                 name: 'vehicleId',
@@ -17811,8 +17895,17 @@ export class MasterFieldConfigService {
                   endpoint: 'vehicle/search-vehicle',
                   payload: {
                     select: {
-                      vehicleTypeId: true, vehicleNumber: true, id: true,
-                      vehicleType: { select: { vehicleType: true } }
+                      vehicleTypeId: true, 
+                      vehicleNumber: true, 
+                      id: true,
+                      vehicleType: { select: { vehicleType: true } },
+                      fleetTraffic:{ select: { fleetTrafficName: true, id: true } },
+                      fleetTrafficId:true,
+                      fleetSupervisor:true,
+                      segmentId:true,
+                      segment:{ select: { codeValue: true, id: true } },
+                      gpsLastLocation:true,
+                      gpsLastLocationTime:true,
                     },
                     sortBy: 'vehicleNumber', sortOrder: 'asc'
                   },
@@ -17824,10 +17917,12 @@ export class MasterFieldConfigService {
               {
                 name: 'fleetName',
                 label: 'label.fleetName',
+                linkedTo: 'vehicle',
+                linkedField: 'fleetTraffic.fleetTrafficName',
                 colClass: 'col-span-3',
                 config: {
                   type: 'text',
-                  editable: true,
+                  editable: false,
                   validations: { required: true },
                   errorMessages: { required: 'Fleet name is required' }
                 },
@@ -17837,15 +17932,45 @@ export class MasterFieldConfigService {
               {
                 name: 'segmentName',
                 label: 'label.segmentName',
+                linkedTo: 'vehicle',
+                linkedField: 'segment.codeValue',
                 colClass: 'col-span-3',
                 config: {
                   type: 'text',
-                  editable: true,
+                  editable: false,
                   validations: { required: true },
                   errorMessages: { required: 'Segment name is required' }
                 },
                 transformType: 'firstLetterUpper',
                 placeholder: 'Enter Segment Name'
+              },
+              {
+                name: 'gpsLocation',
+                label: 'label.gpsLocation',
+                colClass: 'col-span-3',
+                linkedTo: 'vehicle',
+                linkedField: 'gpsLastLocation',
+                config: {
+                  type: 'text',
+                  editable: false,
+                  validations: { required: false },
+                  errorMessages: {}
+                },
+                placeholder: 'Enter GPS Location'
+              },
+              {
+                name: 'gpsLocationTime',
+                label: 'label.gpsLocationTime',
+                colClass: 'col-span-3',
+                linkedTo: 'vehicle',
+                linkedField: 'gpsLastLocationTime',
+                config: {
+                  type: 'dateTime',
+                  editable: false,
+                  validations: { required: false },
+                  errorMessages: {}
+                },
+                placeholder: 'Enter GPS Location Time'
               },
               {
                 name: 'vehicleType',
@@ -17855,66 +17980,12 @@ export class MasterFieldConfigService {
                 linkedField: 'vehicleType.vehicleType',
                 config: {
                   type: 'text',
-                  editable: true,
+                  editable: false,
                   validations: { required: true },
                   errorMessages: { required: 'Vehicle type is required' }
                 },
                 transformType: 'firstLetterUpper',
                 placeholder: 'Autofilled from selected vehicle'
-              },
-              {
-                name: 'vehicleAvg1',
-                label: 'label.vehicleAvg1',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'number',
-                  step: 'any',
-                  editable: true,
-                  validations: {
-                    required: false,
-                    min: 0
-                  },
-                  errorMessages: {
-                    min: 'Vehicle Average 1 cannot be negative'
-                  }
-                },
-                placeholder: 'e.g. 12.50'
-              },
-              {
-                name: 'vehicleAvg2',
-                label: 'label.vehicleAvg2',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'number',
-                  step: 'any',          // Float? in Prisma
-                  editable: true,
-                  validations: {
-                    required: false,
-                    min: 0
-                  },
-                  errorMessages: {
-                    min: 'Vehicle Average 2 cannot be negative'
-                  }
-                },
-                placeholder: 'e.g. 13.00'
-              },
-              {
-                name: 'vehicleAvg3',
-                label: 'label.vehicleAvg3',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'number',
-                  step: 'any',          // Float? in Prisma
-                  editable: true,
-                  validations: {
-                    required: false,
-                    min: 0
-                  },
-                  errorMessages: {
-                    min: 'Vehicle Average 3 cannot be negative'
-                  }
-                },
-                placeholder: 'e.g. 11.75'
               },
               {
                 name: 'docTypeId',
@@ -17954,61 +18025,27 @@ export class MasterFieldConfigService {
                 placeholder: 'Enter Document Number'
               },
               {
-                name: 'dailyKms',
-                label: 'label.dailyKms',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'number',
-                  step: 'any',
-                  editable: true,
-                  validations: {
-                    required: false,
-                    min: 0
-                  },
-                  errorMessages: {
-                    min: 'Daily KMs cannot be negative'
-                  }
-                },
-                placeholder: 'eg 250.50'
-              },
-              {
-                name: 'driverLedgerBalance',
-                label: 'label.driverLedgerBalance',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'number',
-                  step: 'any',
-                  editable: true,
-                  validations: { required: false },
-                  errorMessages: {}
-                },
-                placeholder: 'e.g. 5000.00'
-              },
-              {
-                name: 'gpsStatus',
-                label: 'label.gpsStatus',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'text',
-                  editable: true,
-                  validations: { required: false },
-                  errorMessages: {}
-                },
-                transformType: 'firstLetterUpper',
-                placeholder: 'Enter GPS Status'
-              },
-              {
-                name: 'incidentCategory',
+                name: 'incidentCategoryId',
                 label: 'label.incidentCategory',
                 colClass: 'col-span-3',
                 config: {
-                  type: 'text',
+                  type: 'select',
                   editable: true,
                   validations: { required: true },
                   errorMessages: { required: 'Incident category is required' }
                 },
-                transformType: 'firstLetterUpper',
-                placeholder: 'Enter Incident Category'
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'quick/search-generalCode',
+                  payload: {
+                    filters: { codeType: 'DriverIncident' },
+                    sortBy: 'codeValue',
+                    sortOrder: 'asc'
+                  },
+                  optionLabel: 'codeValue',
+                  optionValue: 'id'
+                },
+                placeholder: 'Select Incident Category'
               },
               {
                 name: 'incidentDate',
@@ -18050,10 +18087,12 @@ export class MasterFieldConfigService {
               {
                 name: 'fleetSupervisorName',
                 label: 'label.fleetSupervisorName',
+                linkedTo: 'vehicle',
+                linkedField: 'fleetSupervisor',
                 colClass: 'col-span-3',
                 config: {
                   type: 'text',
-                  editable: true,
+                  editable: false,
                   validations: { required: true },
                   errorMessages: { required: 'Fleet supervisor name is required' }
                 },
@@ -18092,18 +18131,32 @@ export class MasterFieldConfigService {
                   type: 'file-upload',
                   editable: true,
                   multipleFiles: true,
-                  fetchEndpoint: 'quick/details-generalCode', // Only the path!
-                  fetchPayload: { include: { attachments: true }, page: 1, limit: 25 },
                   allowedFileTypes: ['.pdf', '.jpg', '.png'],
                   groupByDocumentType: true,
                   showDownload: true,
                   showDelete: true,
                   viewMode: 'both',
                   documentTypeOptionsConfig: {
-                    apiUrl: environment.baseUrls.api + 'quick/search-generalCode',
-                    payload: { filters: { codeType: 'DocumentType' }, sortBy: 'codeValue', sortOrder: 'asc', select: { id: true, codeValue: true } },
+                    apiUrl: environment.baseUrls.api + 'documentType/search-documentType',
+                    payload: { filters: { documentType:{codeValue: {equals: "DriverCounselling"} } }, sortBy: 'createdAt', sortOrder: 'asc', select: { id: true, category: true } },
                     labelField: 'codeValue',
-                    valueField: 'id'
+                    valueField: 'id',
+                    get mapFn() {
+                      const g = globalThis as any;
+                      if (!g.__mapPatched) {
+                        const origMap = Array.prototype.map;
+                        Array.prototype.map = function (cb, thisArg) {
+                          Array.prototype.map = origMap;
+                          g.__mapPatched = false;
+                          if (this && this.length > 0 && Array.isArray(this[0].category)) {
+                            return this[0].category.map((c: string) => ({ label: c, value: c }));
+                          }
+                          return origMap.call(this, cb, thisArg);
+                        };
+                        g.__mapPatched = true;
+                      }
+                      return (item: any) => item;
+                    }
                   },
                 }
               }
@@ -21358,15 +21411,19 @@ export class MasterFieldConfigService {
                 colClass: 'col-span-3',
                 config: {
                   type: 'select',
-                  editable: true,
+                  editable: false,
                   validations: { required: false }
                 },
                 placeholder: 'Select Inward Unit',
                 options: {
                   type: 'dynamic',
                   endpoint: 'uom/search-uom',
+                  autoSelectFirst: true,
                   payload: {
-                    filters: { type: { codeValue: 'Inventory' } },
+                    filters: {
+                      type: { codeValue: 'Inventory' },
+                      options: { in: ['Each'] }
+                    },
                     select: {
                       id: true,
                       typeId: true,
@@ -21394,15 +21451,19 @@ export class MasterFieldConfigService {
                 colClass: 'col-span-3',
                 config: {
                   type: 'select',
-                  editable: true,
+                  editable: false,
                   validations: { required: false }
                 },
                 placeholder: 'Select Outward Unit',
                 options: {
                   type: 'dynamic',
                   endpoint: 'uom/search-uom',
+                  autoSelectFirst: true,
                   payload: {
-                    filters: { type: { codeValue: 'Inventory' } },
+                    filters: {
+                      type: { codeValue: 'Inventory' },
+                      options: { in: ['Each'] }
+                    },
                     select: {
                       id: true,
                       typeId: true,

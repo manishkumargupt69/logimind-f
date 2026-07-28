@@ -76,7 +76,8 @@ export class DriverCounsellingComponent implements OnDestroy {
       include: {
         vehicle: { select: { vehicleNumber: true } },
         docType: { select: { codeValue: true } },
-        driver: { select: { nameCode: true } }
+        driver: { select: { nameCode: true, code: true} },
+        incidentCategory: { select: { codeValue: true } },
       }
     };
   }

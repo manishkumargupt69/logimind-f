@@ -632,6 +632,36 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
   vehicleTypeEndpoints = VEHICLE_TYPE_ENDPOINTS;
   uomEndpoints = UOM_ENDPOINTS;
 
+  uomLazyPayload = {
+    select: {
+      id: true,
+      typeId: true,
+      description: true,
+      type: { select: { codeType: true, id: true } },
+      options: true,
+      optionDetails: true
+    },
+    sortBy: 'options',
+    sortOrder: 'asc'
+  };
+
+  readonly uomResponseTransform = (res: any): any[] => {
+    const items = res?.data?.data || res?.data || [];
+    const optionsMap = new Map<string, { label: string; value: string }>();
+    for (const i of items) {
+      const details = i.optionDetails || [];
+      for (const o of details) {
+        if (o && o.value) {
+          const label = o.aliasName || o.value;
+          if (!optionsMap.has(o.value)) {
+            optionsMap.set(o.value, { label, value: o.value });
+          }
+        }
+      }
+    }
+    return Array.from(optionsMap.values()).sort((a, b) => a.label.localeCompare(b.label));
+  };
+
   getGeoEndpoint(geoTypeValue: string): string {
     const selectedGeoType = this.geoTypeOptions.find(opt => opt.value === geoTypeValue)?.label;
     return selectedGeoType && this.geoTypeEndpoints[selectedGeoType] ? this.geoTypeEndpoints[selectedGeoType].endpoint : '';
