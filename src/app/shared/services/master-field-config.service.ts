@@ -520,7 +520,49 @@ export class MasterFieldConfigService {
                 },
                 placeholder: 'Name',
                 transformType: 'firstLetterUpper'
-              }
+              },
+              {
+                name: 'longitude',
+                label: 'label.longitude',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'number',
+                  step: 'any',
+                  editable: true,
+                  validations: {
+                    required: true,
+                    min: 0,
+                    pattern: '^\\d*(\\.\\d+)?$'
+                  },
+                  errorMessages: {
+                    required: 'Longitude is required',
+                    min: 'Longitude must be at least 0',
+                    pattern: 'Longitude must be a valid number'
+                  }
+                },
+                placeholder: 'Enter longitude'
+              },
+              {
+                name: 'latitude',
+                label: 'label.latitude',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'number',
+                  step: 'any',
+                  editable: true,
+                  validations: {
+                    required: true,
+                    min: 0,
+                    pattern: '^\\d*(\\.\\d+)?$'
+                  },
+                  errorMessages: {
+                    required: 'Latitude is required',
+                    min: 'Latitude must be at least 0',
+                    pattern: 'Latitude must be a valid number'
+                  }
+                },
+                placeholder: 'Enter latitude'
+              },
             ]
           }
         ]
@@ -3136,6 +3178,29 @@ export class MasterFieldConfigService {
                 },
                 placeholder: 'Enter Description',
                 transformType: 'capitalizeWithNumbers',
+              },
+              {
+                name: 'usedInId',
+                label: 'label.usedIn',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: {
+                    required: true,
+                  },
+                  errorMessages: {
+                    required: 'Used In is required'
+                  }
+                },
+                placeholder: 'Select Used In',
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'quick/search-generalCode',
+                  payload: { filters: { codeType: 'ArticleUsedIn' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                  optionLabel: 'codeValue',
+                  optionValue: 'id'
+                }
               },
             ]
           },
