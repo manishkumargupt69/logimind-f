@@ -1309,9 +1309,9 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     });
 
     this.subscriptions.push(sub);
-
-    // Initial update if fields have values
-    updateTyreItemFields();
+    if (!itemCodeCtrl.value && !itemNameCtrl.value) {
+      updateTyreItemFields();
+    }
   }
 
   private setupShipPointNameAutoFill() {
@@ -1766,7 +1766,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       if (!field?.name || typeof field !== 'object') continue;
 
       // Patch minDate for date fields ONLY if config.minDate is exactly new Date()
-      if (field?.config?.type === 'date') {
+      if (field?.config?.type === 'date' || field?.config?.type === 'dateTime') {
         if (field.config.minDate instanceof Date && field.config.minDate.toDateString() === new Date().toDateString()) {
           const initialDate = this.initialValue?.[field.name];
           if (initialDate) {
@@ -1887,7 +1887,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     for (const field of fieldsToProcess) {
       const ctrl = this.form.get(field.name);
       const val = ctrl?.value;
-      if (field.config?.type === 'date') {
+      if (field.config?.type === 'date' || field.config?.type === 'dateTime') {
         if (val && (typeof val === 'string' || typeof val === 'number')) {
           const parsed = new Date(val);
           if (!isNaN(parsed.getTime())) {
@@ -2044,7 +2044,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
         } else if (isNumericTextWithCommas) {
           const numeric = Number(String(value).replace(/,/g, ''));
           acc[key] = isNaN(numeric) ? null : numeric;
-        } else if (fieldType === 'date' || (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}/.test(value))) {
+        } else if (fieldType === 'date' || fieldType === 'dateTime' || (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}/.test(value))) {
           // Ensure dates are in ISO format
           try {
             if (value instanceof Date) {
@@ -4704,7 +4704,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
 
     // Convert date string to Date object for date columns
     columns.forEach((col: any) => {
-      if (col.type === 'date' && patchedItem[col.name]) {
+      if ((col.type === 'date' || col.type === 'dateTime') && patchedItem[col.name]) {
         const val = patchedItem[col.name];
         if (typeof val === 'string' || typeof val === 'number') {
           const parsed = new Date(val);
@@ -5955,7 +5955,10 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       columns.forEach((col: any) => {
         if (col.linkedTo === linkKey && col.linkedField) {
           const control = this.tabularForms[fieldName]?.get(col.name);
-          const value = getValueByPath(selectedObject, col.linkedField);
+          let value = getValueByPath(selectedObject, col.linkedField);
+          if((col.config.type==='dateTime' || col.config.type==='date') && value){
+            value = new Date(value);
+          }
           if (control && value !== undefined) {
             control.setValue(value, { emitEvent: false });
           }
@@ -5973,7 +5976,10 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       flatFields.forEach((field: any) => {
         if (field.linkedTo === linkKey && field.linkedField) {
           const control = this.form.get(field.name);
-          const value = getValueByPath(selectedObject, field.linkedField);
+          let value = getValueByPath(selectedObject, field.linkedField);
+          if((field.config.type==='dateTime' || field.config.type==='date') && value){
+            value = new Date(value);
+          }
           if (control && value !== undefined) {
             control.setValue(value, { emitEvent: false });
           }

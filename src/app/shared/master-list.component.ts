@@ -10,7 +10,7 @@ import { GlobalSearchComponent } from './global-search.component';
 import { PaginationComponent } from './pagination/pagination.component';
 import { AgGridModule } from 'ag-grid-angular';
 import { themeQuartz } from 'ag-grid-community';
-import type { GridApi, ColDef, ColumnState } from 'ag-grid-community';
+import type { GridApi, ColDef, ColumnState, ICellEditorComp, ICellEditorParams } from 'ag-grid-community';
 import { CommonModule, NgIf } from '@angular/common';
 import { ExportButtonsComponent } from './export-button.component';
 import { ColumnSettingsComponent, ColumnSetting } from './ColumnSetting.component';
@@ -23,7 +23,9 @@ import { SortAlwaysHeaderComponent } from './sortingIcons.components';
 
 import type { RowSelectionOptions } from 'ag-grid-community';
 import { ModuleRegistry, AllCommunityModule } from 'ag-grid-community';
-import { Observable } from 'rxjs';
+import { Observable, isObservable, firstValueFrom } from 'rxjs';
+import { ApiClientService } from '@/core/api/api-client.service';
+import { UtilityService } from '@/layout/service/utility.service';
 import { DialogModule } from 'primeng/dialog';
 import { primeNgModules } from "@/importPrimeNg";
 import { ConfigService } from '@/pages/master/config/config.service';
@@ -33,6 +35,115 @@ import { ApprovalHistoryModalComponent } from '@/shared/components/approval-hist
 import { ApprovalHistoryConfig } from '@/shared/services/approval-history.service';
 import { SortableFilterTableComponent, SortableFilterColumn } from './components/sortable-filter-table/sortable-filter-table.component';
 ModuleRegistry.registerModules([AllCommunityModule]);
+
+export interface CellEditEvent {
+  row: any;
+  field: string;
+  newValue: any;
+  oldValue: any;
+  colDef: ColDef;
+  gridApi: GridApi;
+  node: any;
+  event: any;
+}
+
+export interface MasterListEditConfig {
+  /** API endpoint to call on cell edit. Can be a static string URL or a function returning URL based on (row, field, newValue) */
+  apiEndpoint?: string | ((row: any, field: string, newValue: any) => string);
+  /** HTTP Method to use for API call. Defaults to 'PUT' */
+  httpMethod?: 'PUT' | 'PATCH' | 'POST';
+  /** Custom payload mapper. Defaults to sending { id: row.id, [field]: newValue } */
+  payloadMapper?: (row: any, field: string, newValue: any, oldValue: any) => any;
+  /** Optional callback executed before edit/API call. Returning false (or resolving false) cancels update & reverts cell value */
+  beforeEdit?: (event: CellEditEvent) => boolean | Promise<boolean> | Observable<boolean>;
+  /** Alias callback for beforeEdit */
+  callback?: (event: CellEditEvent) => boolean | Promise<boolean> | Observable<boolean>;
+  /** Optional callback on API call success */
+  onSuccess?: (response: any, event: CellEditEvent) => void;
+  /** Optional callback on API call error */
+  onError?: (error: any, event: CellEditEvent) => void;
+}
+
+export class DateCellEditor implements ICellEditorComp {
+  private input!: HTMLInputElement;
+  private initialValue: any;
+  private isDateTime: boolean = false;
+
+  init(params: ICellEditorParams & { isDateTime?: boolean; isDate?: boolean }) {
+    this.input = document.createElement('input');
+    this.initialValue = params.value;
+    this.isDateTime = !!params.isDateTime;
+    this.input.type = this.isDateTime ? 'datetime-local' : 'date';
+    this.input.className = 'ag-input-field-input ag-text-field-input w-full h-full px-2 text-xs border border-blue-500 rounded bg-white dark:bg-gray-800 dark:text-white';
+    this.input.style.width = '100%';
+    this.input.style.height = '100%';
+    this.input.style.boxSizing = 'border-box';
+
+    const rawVal = params.value;
+    if (rawVal) {
+      const dateObj = new Date(rawVal);
+      if (!isNaN(dateObj.getTime())) {
+        const pad = (n: number) => n.toString().padStart(2, '0');
+        const yyyy = dateObj.getFullYear();
+        const mm = pad(dateObj.getMonth() + 1);
+        const dd = pad(dateObj.getDate());
+
+        if (this.isDateTime) {
+          const hh = pad(dateObj.getHours());
+          const min = pad(dateObj.getMinutes());
+          this.input.value = `${yyyy}-${mm}-${dd}T${hh}:${min}`;
+        } else {
+          this.input.value = `${yyyy}-${mm}-${dd}`;
+        }
+      } else {
+        this.input.value = String(rawVal);
+      }
+    }
+  }
+
+  getGui(): HTMLElement {
+    return this.input;
+  }
+
+  getValue(): any {
+    const val = this.input.value;
+    if (!val) return null;
+    const dateObj = new Date(val);
+    if (!isNaN(dateObj.getTime())) {
+      if (this.initialValue) {
+        const initObj = new Date(this.initialValue);
+        if (!isNaN(initObj.getTime())) {
+          if (this.isDateTime) {
+            if (Math.floor(initObj.getTime() / 60000) === Math.floor(dateObj.getTime() / 60000)) {
+              return this.initialValue;
+            }
+          } else {
+            if (
+              initObj.getFullYear() === dateObj.getFullYear() &&
+              initObj.getMonth() === dateObj.getMonth() &&
+              initObj.getDate() === dateObj.getDate()
+            ) {
+              return this.initialValue;
+            }
+          }
+        }
+      }
+      return dateObj.toISOString();
+    }
+    return val;
+  }
+
+  afterGuiAttached(): void {
+    this.input.focus();
+    if (typeof this.input.showPicker === 'function') {
+      try {
+        this.input.showPicker();
+      } catch {
+        // Ignored if browser security policy prevents sync showPicker
+      }
+    }
+  }
+}
 
 @Component({
   selector: 'app-html-tooltip',
@@ -305,6 +416,7 @@ export class HtmlTooltipComponent {
       (sortChanged)="onSortChanged($event)"
       (gridReady)="onGridReady($event)"
       (filterChanged)="onFilterChanged($event)"
+      (cellValueChanged)="onCellValueChanged($event)"
     ></ag-grid-angular>
 
     <p-dialog [header]="t('label.details', 'Details')" [(visible)]="showNestedDialog" [modal]="true" [style]="{width: '90dvw'}" [maximizable]="true" [resizable]="true">
@@ -962,6 +1074,11 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
   @Output() addRfq = new EventEmitter<void>();
   @Output() addPo = new EventEmitter<void>();
   @Output() retry = new EventEmitter<void>();
+  @Output() cellValueChanged = new EventEmitter<CellEditEvent>();
+  @Input() editConfig?: MasterListEditConfig;
+
+  private apiClientService = inject(ApiClientService);
+  private utilityService = inject(UtilityService);
 
   searchString: string = '';
   selectedRow: any = null;
@@ -1223,6 +1340,7 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
         ...(this.gridOptions?.components || {}),
         sortAlwaysHeader: SortAlwaysHeaderComponent,
         htmlTooltip: HtmlTooltipComponent,
+        dateCellEditor: DateCellEditor,
       },
     };
 
@@ -1483,6 +1601,187 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
     this.emitPayload(filterModel);
   }
 
+  private revertingCells = new Set<string>();
+
+  private getCellKey(event: any): string {
+    const nodeId = event?.node?.id ?? event?.node?.rowIndex ?? 'row';
+    const field = event?.colDef?.field ?? 'field';
+    return `${nodeId}:${field}`;
+  }
+
+  private areDatesEqual(val1: any, val2: any, isDateTime: boolean): boolean {
+    if (val1 === val2) return true;
+    if (!val1 && !val2) return true;
+    if (!val1 || !val2) return false;
+
+    const d1 = new Date(val1);
+    const d2 = new Date(val2);
+
+    if (isNaN(d1.getTime()) || isNaN(d2.getTime())) {
+      return String(val1).trim() === String(val2).trim();
+    }
+
+    if (isDateTime) {
+      return Math.floor(d1.getTime() / 60000) === Math.floor(d2.getTime() / 60000);
+    } else {
+      return (
+        d1.getFullYear() === d2.getFullYear() &&
+        d1.getMonth() === d2.getMonth() &&
+        d1.getDate() === d2.getDate()
+      );
+    }
+  }
+
+  async onCellValueChanged(event: any): Promise<void> {
+    const cellKey = this.getCellKey(event);
+    if (this.revertingCells.has(cellKey)) {
+      return;
+    }
+
+    const field = event.colDef?.field;
+    const oldValue = event.oldValue;
+    const newValue = event.newValue;
+
+    // #edit condition 1: No API or callback will be called if previous == current value (no change)
+    if (
+      oldValue === newValue ||
+      (oldValue == null && newValue == null) ||
+      (oldValue == null && newValue === '') ||
+      (oldValue === '' && newValue == null) ||
+      String(oldValue ?? '').trim() === String(newValue ?? '').trim()
+    ) {
+      return;
+    }
+
+    const colDefAny = event.colDef as any;
+    const isDateCol = colDefAny?.isDate || (field ? this.columnSettings.find(s => s.field === field)?.isDate : false);
+    const isDateTimeCol = colDefAny?.isDateTime || (field ? this.columnSettings.find(s => s.field === field)?.isDateTime : false);
+
+    if (isDateCol || isDateTimeCol) {
+      if (this.areDatesEqual(oldValue, newValue, !!isDateTimeCol)) {
+        return;
+      }
+    }
+
+    const editEvent: CellEditEvent = {
+      row: event.data,
+      field: field || '',
+      newValue: newValue,
+      oldValue: oldValue,
+      colDef: event.colDef,
+      gridApi: event.api,
+      node: event.node,
+      event: event
+    };
+
+    this.cellValueChanged.emit(editEvent);
+
+    // Call existing user gridOptions callback if present to maintain full backward compatibility
+    if (this.gridOptions?.onCellValueChanged && typeof this.gridOptions.onCellValueChanged === 'function') {
+      if (this.gridOptions.onCellValueChanged !== this.onCellValueChanged) {
+        this.gridOptions.onCellValueChanged(event);
+      }
+    }
+
+    const config = this.editConfig;
+    if (!config) {
+      return;
+    }
+
+    // Process beforeEdit / callback if provided by caller
+    const callbackFn = config.beforeEdit || config.callback;
+    if (callbackFn) {
+      try {
+        let callbackResult = callbackFn(editEvent);
+        if (isObservable(callbackResult)) {
+          callbackResult = await firstValueFrom(callbackResult);
+        } else if (callbackResult && typeof (callbackResult as any).then === 'function') {
+          callbackResult = await callbackResult;
+        }
+
+        if (callbackResult === false) {
+          this.revertCellValue(event, oldValue);
+          return;
+        }
+      } catch (err) {
+        console.error('[MasterList] Error in cell edit callback:', err);
+        this.revertCellValue(event, oldValue);
+        return;
+      }
+    }
+
+    // Call PUT (or specified method) endpoint if configured
+    if (config.apiEndpoint) {
+      let endpoint: string;
+      const rowId = event.data?.id || event.data?._id;
+
+      if (typeof config.apiEndpoint === 'function') {
+        endpoint = config.apiEndpoint(event.data, field, newValue);
+      } else {
+        endpoint = config.apiEndpoint;
+        if (rowId) {
+          if (endpoint.includes('/:id')) {
+            endpoint = endpoint.replace('/:id', `/${rowId}`);
+          } else if (!endpoint.endsWith(`/${rowId}`)) {
+            endpoint = endpoint.endsWith('/') ? `${endpoint}${rowId}` : `${endpoint}/${rowId}`;
+          }
+        }
+      }
+
+      const payload = config.payloadMapper
+        ? config.payloadMapper(event.data, field, newValue, oldValue)
+        : { [field]: newValue };
+
+      const method = (config.httpMethod || 'PUT').toUpperCase();
+
+      let request$: Observable<any>;
+      if (method === 'PATCH') {
+        request$ = this.apiClientService.patch(endpoint, payload);
+      } else if (method === 'POST') {
+        request$ = this.apiClientService.post(endpoint, payload);
+      } else {
+        request$ = this.apiClientService.put(endpoint, payload);
+      }
+
+      request$.subscribe({
+        next: (res: any) => {
+          if (config.onSuccess) {
+            config.onSuccess(res, editEvent);
+          } else {
+            this.utilityService.showSuccess(this.t('successMessages.updatedSuccessfully', 'Updated successfully'));
+          }
+        },
+        error: (err: any) => {
+          this.revertCellValue(event, oldValue);
+          if (config.onError) {
+            config.onError(err, editEvent);
+          } else {
+            this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToUpdate', 'Failed to update value'));
+          }
+        }
+      });
+    }
+  }
+
+  private revertCellValue(event: any, oldValue: any): void {
+    const field = event.colDef?.field;
+    if (!field || !event.node) return;
+
+    const cellKey = this.getCellKey(event);
+    this.revertingCells.add(cellKey);
+
+    try {
+      event.node.setDataValue(field, oldValue);
+      if (event.api) {
+        event.api.refreshCells({ rowNodes: [event.node], columns: [field], force: true });
+      }
+    } finally {
+      setTimeout(() => {
+        this.revertingCells.delete(cellKey);
+      }, 0);
+    }
+  }
+
   onExportLimitChange(limit: number | 'all') {
     this.limit = limit === 'all' ? this.totalItems : limit;
     this.page = 1;
@@ -1559,6 +1858,14 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
           ...col,
           headerName: setting.headerName || col.headerName,
           hide: !setting.visible,
+          editable: setting.isEditable ?? false,
+          ...(setting.isEditable && (setting.isDate || setting.isDateTime) ? {
+            cellEditor: 'dateCellEditor',
+            cellEditorParams: {
+              isDateTime: !!setting.isDateTime,
+              isDate: !!setting.isDate
+            }
+          } : {}),
           isNested: setting.isNested ?? (col as any)['isNested'],
           isHyperLink: setting.isHyperLink ?? false,
           isHtml: setting?.isHtml ?? false,
@@ -1849,24 +2156,27 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
         return fallback || localizedHeader || field;
       };
 
-      this.columnSettings = settingForCurrentTable.settings.map((s: any) => ({
-        field: s.field,
-        headerName: resolveHeaderName(s.field, s.headerName),
-        visible: s.hide === false,
-        order: s.order ?? null,
-        width: s.width ?? null,
-        sortable: s.sortable ?? true,
-        filter: s.filter ?? true,
-        isNested: s.isNested ?? false,
-        isHyperLink: s.isHyperLink ?? false,
-        isHtml: s.isHtml ?? false,
-        nestedHeaders: s.nestedHeaders ?? [],
-        isDate: s.isDate ?? false,
-        isDateTime: s.isDateTime ?? false,
-        isEditable: s.isEditable ?? false,
-        filterType: s.filterType,
-        filterValues: s.filterValues
-      }));
+      this.columnSettings = settingForCurrentTable.settings.map((s: any) => {
+        const colDef = currentColumnDefs.find((col) => col.field === s.field);
+        return {
+          field: s.field,
+          headerName: resolveHeaderName(s.field, s.headerName),
+          visible: s.hide === false,
+          order: s.order ?? null,
+          width: s.width ?? null,
+          sortable: s.sortable ?? true,
+          filter: s.filter ?? true,
+          isNested: s.isNested ?? (colDef as any)?.['isNested'] ?? false,
+          isHyperLink: s.isHyperLink ?? (colDef as any)?.['isHyperLink'] ?? false,
+          isHtml: s.isHtml ?? (colDef as any)?.['isHtml'] ?? false,
+          nestedHeaders: s.nestedHeaders ?? (colDef as any)?.['nestedHeaders'] ?? [],
+          isDate: s.isDate ?? (colDef as any)?.['isDate'] ?? false,
+          isDateTime: s.isDateTime ?? (colDef as any)?.['isDateTime'] ?? false,
+          isEditable: s.isEditable ?? (colDef as any)?.['editable'] ?? (colDef as any)?.['isEditable'] ?? false,
+          filterType: s.filterType,
+          filterValues: s.filterValues
+        };
+      });
 
       this.columnDefs = this.columnSettings.map((setting, index) => {
         const isFirstColumn = index === 0;
@@ -1921,6 +2231,14 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
           ...(filterComponent ? { filter: filterComponent } : {}),
           ...(filterParams ? { filterParams } : {}),
           editable: setting.isEditable ?? false,
+          ...(setting.isEditable && (setting.isDate || setting.isDateTime) ? {
+            cellEditor: 'dateCellEditor',
+            cellEditorParams: {
+              isDateTime: !!setting.isDateTime,
+              isDate: !!setting.isDate
+            }
+          } : {}),
+          ...(valueFormatter ? { valueFormatter } : {}),
           width: setting.width ?? 250,
           minWidth,
           resizable: true,
