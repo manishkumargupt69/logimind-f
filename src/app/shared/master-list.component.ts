@@ -23,7 +23,9 @@ import { SortAlwaysHeaderComponent } from './sortingIcons.components';
 
 import type { RowSelectionOptions } from 'ag-grid-community';
 import { ModuleRegistry, AllCommunityModule } from 'ag-grid-community';
-import { Observable } from 'rxjs';
+import { Observable, isObservable, firstValueFrom } from 'rxjs';
+import { ApiClientService } from '@/core/api/api-client.service';
+import { UtilityService } from '@/layout/service/utility.service';
 import { DialogModule } from 'primeng/dialog';
 import { primeNgModules } from "@/importPrimeNg";
 import { ConfigService } from '@/pages/master/config/config.service';
@@ -33,6 +35,34 @@ import { ApprovalHistoryModalComponent } from '@/shared/components/approval-hist
 import { ApprovalHistoryConfig } from '@/shared/services/approval-history.service';
 import { SortableFilterTableComponent, SortableFilterColumn } from './components/sortable-filter-table/sortable-filter-table.component';
 ModuleRegistry.registerModules([AllCommunityModule]);
+
+export interface CellEditEvent {
+  row: any;
+  field: string;
+  newValue: any;
+  oldValue: any;
+  colDef: ColDef;
+  gridApi: GridApi;
+  node: any;
+  event: any;
+}
+
+export interface MasterListEditConfig {
+  /** API endpoint to call on cell edit. Can be a static string URL or a function returning URL based on (row, field, newValue) */
+  apiEndpoint?: string | ((row: any, field: string, newValue: any) => string);
+  /** HTTP Method to use for API call. Defaults to 'PUT' */
+  httpMethod?: 'PUT' | 'PATCH' | 'POST';
+  /** Custom payload mapper. Defaults to sending { id: row.id, [field]: newValue } */
+  payloadMapper?: (row: any, field: string, newValue: any, oldValue: any) => any;
+  /** Optional callback executed before edit/API call. Returning false (or resolving false) cancels update & reverts cell value */
+  beforeEdit?: (event: CellEditEvent) => boolean | Promise<boolean> | Observable<boolean>;
+  /** Alias callback for beforeEdit */
+  callback?: (event: CellEditEvent) => boolean | Promise<boolean> | Observable<boolean>;
+  /** Optional callback on API call success */
+  onSuccess?: (response: any, event: CellEditEvent) => void;
+  /** Optional callback on API call error */
+  onError?: (error: any, event: CellEditEvent) => void;
+}
 
 @Component({
   selector: 'app-html-tooltip',
@@ -305,6 +335,7 @@ export class HtmlTooltipComponent {
       (sortChanged)="onSortChanged($event)"
       (gridReady)="onGridReady($event)"
       (filterChanged)="onFilterChanged($event)"
+      (cellValueChanged)="onCellValueChanged($event)"
     ></ag-grid-angular>
 
     <p-dialog [header]="t('label.details', 'Details')" [(visible)]="showNestedDialog" [modal]="true" [style]="{width: '90dvw'}" [maximizable]="true" [resizable]="true">
@@ -962,6 +993,11 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
   @Output() addRfq = new EventEmitter<void>();
   @Output() addPo = new EventEmitter<void>();
   @Output() retry = new EventEmitter<void>();
+  @Output() cellValueChanged = new EventEmitter<CellEditEvent>();
+  @Input() editConfig?: MasterListEditConfig;
+
+  private apiClientService = inject(ApiClientService);
+  private utilityService = inject(UtilityService);
 
   searchString: string = '';
   selectedRow: any = null;
@@ -1481,6 +1517,154 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
     this.lastFilterModel = filterModel;
     this.page = 1;
     this.emitPayload(filterModel);
+  }
+
+  private revertingCells = new Set<string>();
+
+  private getCellKey(event: any): string {
+    const nodeId = event?.node?.id ?? event?.node?.rowIndex ?? 'row';
+    const field = event?.colDef?.field ?? 'field';
+    return `${nodeId}:${field}`;
+  }
+
+  async onCellValueChanged(event: any): Promise<void> {
+    const cellKey = this.getCellKey(event);
+    if (this.revertingCells.has(cellKey)) {
+      return;
+    }
+
+    const field = event.colDef?.field;
+    const oldValue = event.oldValue;
+    const newValue = event.newValue;
+
+    // #edit condition 1: No API or callback will be called if previous == current value (no change)
+    if (
+      oldValue === newValue ||
+      (oldValue == null && newValue == null) ||
+      (oldValue == null && newValue === '') ||
+      (oldValue === '' && newValue == null) ||
+      String(oldValue ?? '').trim() === String(newValue ?? '').trim()
+    ) {
+      return;
+    }
+
+    const editEvent: CellEditEvent = {
+      row: event.data,
+      field: field || '',
+      newValue: newValue,
+      oldValue: oldValue,
+      colDef: event.colDef,
+      gridApi: event.api,
+      node: event.node,
+      event: event
+    };
+
+    this.cellValueChanged.emit(editEvent);
+
+    // Call existing user gridOptions callback if present to maintain full backward compatibility
+    if (this.gridOptions?.onCellValueChanged && typeof this.gridOptions.onCellValueChanged === 'function') {
+      if (this.gridOptions.onCellValueChanged !== this.onCellValueChanged) {
+        this.gridOptions.onCellValueChanged(event);
+      }
+    }
+
+    const config = this.editConfig;
+    if (!config) {
+      return;
+    }
+
+    // Process beforeEdit / callback if provided by caller
+    const callbackFn = config.beforeEdit || config.callback;
+    if (callbackFn) {
+      try {
+        let callbackResult = callbackFn(editEvent);
+        if (isObservable(callbackResult)) {
+          callbackResult = await firstValueFrom(callbackResult);
+        } else if (callbackResult && typeof (callbackResult as any).then === 'function') {
+          callbackResult = await callbackResult;
+        }
+
+        if (callbackResult === false) {
+          this.revertCellValue(event, oldValue);
+          return;
+        }
+      } catch (err) {
+        console.error('[MasterList] Error in cell edit callback:', err);
+        this.revertCellValue(event, oldValue);
+        return;
+      }
+    }
+
+    // Call PUT (or specified method) endpoint if configured
+    if (config.apiEndpoint) {
+      let endpoint: string;
+      const rowId = event.data?.id || event.data?._id;
+
+      if (typeof config.apiEndpoint === 'function') {
+        endpoint = config.apiEndpoint(event.data, field, newValue);
+      } else {
+        endpoint = config.apiEndpoint;
+        if (rowId) {
+          if (endpoint.includes('/:id')) {
+            endpoint = endpoint.replace('/:id', `/${rowId}`);
+          } else if (!endpoint.endsWith(`/${rowId}`)) {
+            endpoint = endpoint.endsWith('/') ? `${endpoint}${rowId}` : `${endpoint}/${rowId}`;
+          }
+        }
+      }
+
+      const payload = config.payloadMapper
+        ? config.payloadMapper(event.data, field, newValue, oldValue)
+        : { [field]: newValue };
+
+      const method = (config.httpMethod || 'PUT').toUpperCase();
+
+      let request$: Observable<any>;
+      if (method === 'PATCH') {
+        request$ = this.apiClientService.patch(endpoint, payload);
+      } else if (method === 'POST') {
+        request$ = this.apiClientService.post(endpoint, payload);
+      } else {
+        request$ = this.apiClientService.put(endpoint, payload);
+      }
+
+      request$.subscribe({
+        next: (res: any) => {
+          if (config.onSuccess) {
+            config.onSuccess(res, editEvent);
+          } else {
+            this.utilityService.showSuccess(this.t('successMessages.updatedSuccessfully', 'Updated successfully'));
+          }
+        },
+        error: (err: any) => {
+          this.revertCellValue(event, oldValue);
+          if (config.onError) {
+            config.onError(err, editEvent);
+          } else {
+            this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToUpdate', 'Failed to update value'));
+          }
+        }
+      });
+    }
+  }
+
+  private revertCellValue(event: any, oldValue: any): void {
+    const field = event.colDef?.field;
+    if (!field || !event.node) return;
+
+    const cellKey = this.getCellKey(event);
+    this.revertingCells.add(cellKey);
+
+    try {
+      event.node.setDataValue(field, oldValue);
+      if (event.api) {
+        event.api.refreshCells({ rowNodes: [event.node], columns: [field], force: true });
+      }
+    } finally {
+      setTimeout(() => {
+        this.revertingCells.delete(cellKey);
+      }, 0);
+    }
   }
 
   onExportLimitChange(limit: number | 'all') {

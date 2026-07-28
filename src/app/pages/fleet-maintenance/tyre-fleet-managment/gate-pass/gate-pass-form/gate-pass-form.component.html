@@ -1,0 +1,476 @@
+<p-toast></p-toast>
+<div class="repair-order-form-container">
+  <form [formGroup]="gatePassForm" class="w-full">
+    
+    <!-- ══════════════════════════════════════════════════════════════════
+         SECTION 1 – GATE PASS HEADER INFORMATION
+    ══════════════════════════════════════════════════════════════════ -->
+    <p-panel [toggleable]="false" styleClass="mb-4 form-section">
+      <ng-template pTemplate="header">
+        <span class="font-semibold text-base">{{ t('group.basicInformation', 'Basic Information') }}</span>
+      </ng-template>
+
+      <div class="grid grid-cols-12 gap-4 p-2">
+        
+        <!-- GP Number (GP#) -->
+        <div class="col-span-12 md:col-span-3 field">
+          <label class="form-field-label" for="gp_number">
+            {{ t('label.gpNumber', 'GP Number (GP#)') }}
+          </label>
+          <input 
+            pInputText 
+            id="gp_number" 
+            formControlName="gp_number" 
+            class="w-full" 
+            [readonly]="true"
+            [placeholder]="t('placeholder.systemGenerated', 'System Generated')"
+          />
+        </div>
+
+        <!-- GP Date & Time -->
+        <div class="col-span-12 md:col-span-3 field">
+          <label class="form-field-label" for="gp_date">
+            {{ t('label.gpDate', 'GP Date & Time') }} <span class="text-red-500">*</span>
+          </label>
+          <p-datepicker 
+            inputId="gp_date" 
+            formControlName="gp_date" 
+            [showIcon]="true" 
+            [showTime]="true"
+            dateFormat="dd-mm-yy"
+            class="full-width"
+            styleClass="full-width"
+            [style]="{ width: '100%' }"
+            [disabled]="viewOnly"
+            [placeholder]="t('placeholder.selectDate', 'Select Date')">
+          </p-datepicker>
+        </div>
+
+        <!-- Order Type -->
+        <div class="col-span-12 md:col-span-3 field">
+          <label class="form-field-label" for="order_type">
+            {{ t('label.orderType', 'Order Type') }} <span class="text-red-500">*</span>
+          </label>
+          <app-lazy-dropdown 
+            id="order_type"
+            [endpoint]="orderTypeEndpoint" 
+            [payload]="orderTypePayload" 
+            [optionLabel]="'codeValue'"
+            [optionValue]="'id'"
+            [labelField]="'codeValue'"
+            [selectedOptionData]="selectedOrderTypeOption"
+            formControlName="order_type"
+            (optionSelect)="onOrderTypeSelect($event)"
+            [placeholder]="'Select Order Type'"
+            [disabled]="viewOnly"
+            class="full-width">
+          </app-lazy-dropdown>
+        </div>
+
+        <!-- Order Number (RO#) -->
+        <div class="col-span-12 md:col-span-3 field" *ngIf="isRepairOrderType">
+          <label class="form-field-label" for="order_number">
+            {{ t('label.orderNumber', 'Order Number (RO#)') }}
+          </label>
+          <app-lazy-dropdown 
+            id="order_number"
+            [endpoint]="repairOrderEndpoint" 
+            [payload]="repairOrderPayload" 
+            [optionLabel]="'roNumber'"
+            [optionValue]="'id'"
+            [labelField]="'roNumber'"
+            [selectedOptionData]="selectedOrderOption"
+            formControlName="order_number"
+            (optionSelect)="onOrderSelect($event)"
+            [placeholder]="'Select Order Number'"
+            [disabled]="viewOnly"
+            class="full-width">
+          </app-lazy-dropdown>
+        </div>
+
+        <div class="col-span-12 md:col-span-3 field" *ngIf="!isRepairOrderType">
+          <label class="form-field-label" for="order_number">
+            {{ t('label.orderNumber', 'Order Number') }}
+          </label>
+          <input 
+            pInputText 
+            id="order_number" 
+            formControlName="order_number" 
+            class="w-full" 
+            [readonly]="viewOnly"
+            [placeholder]="'Enter Order Number'"
+          />
+        </div>
+
+        <!-- Is Returnable? -->
+        <div class="col-span-12 md:col-span-3 field">
+          <label class="form-field-label" for="is_returnable">
+            {{ t('label.isReturnable', 'Is Returnable') }}
+          </label>
+          <p-select
+            id="is_returnable"
+            formControlName="is_returnable"
+            [options]="returnableOptions"
+            optionLabel="label"
+            optionValue="value"
+            placeholder="Select Returnable"
+            styleClass="w-full"
+            [disabled]="viewOnly">
+          </p-select>
+        </div>
+
+        <!-- Purpose -->
+        <div class="col-span-12 md:col-span-3 field">
+          <label class="form-field-label" for="purpose_id">
+            {{ t('label.purpose', 'Purpose') }} <span class="text-red-500">*</span>
+          </label>
+          <app-lazy-dropdown 
+            id="purpose_id"
+            [endpoint]="purposeEndpoint" 
+            [payload]="purposePayload" 
+            [optionLabel]="'codeValue'"
+            [optionValue]="'id'"
+            [labelField]="'codeValue'"
+            [selectedOptionData]="selectedPurposeOption"
+            formControlName="purpose_id"
+            [placeholder]="t('placeholder.selectPurpose', 'Select Purpose')"
+            [disabled]="viewOnly"
+            class="full-width">
+          </app-lazy-dropdown>
+        </div>
+
+        <!-- From Location -->
+        <div class="col-span-12 md:col-span-3 field">
+          <label class="form-field-label" for="location_id">
+            {{ t('label.location', 'From Location') }} <span class="text-red-500">*</span>
+          </label>
+          <app-lazy-dropdown 
+            id="location_id"
+            [endpoint]="locationEndpoint" 
+            [payload]="locationPayload" 
+            [optionLabel]="'nameCode'"
+            [optionValue]="'id'"
+            [labelField]="'nameCode'"
+            [selectedOptionData]="selectedLocationOption"
+            formControlName="location_id"
+            [placeholder]="t('placeholder.selectLocation', 'Select Location')"
+            [disabled]="viewOnly"
+            class="full-width">
+          </app-lazy-dropdown>
+        </div>
+
+        <!-- Store -->
+        <div class="col-span-12 md:col-span-3 field">
+          <label class="form-field-label" for="store_id">
+            {{ t('label.store', 'Store') }} <span class="text-red-500">*</span>
+          </label>
+          <app-lazy-dropdown 
+            id="store_id"
+            [endpoint]="storeEndpoint" 
+            [payload]="storePayload" 
+            [optionLabel]="'storeName'"
+            [optionValue]="'id'"
+            [labelField]="'storeName'"
+            [selectedOptionData]="selectedStoreOption"
+            formControlName="store_id"
+            [placeholder]="t('placeholder.selectStore', 'Select Store')"
+            [disabled]="viewOnly || !gatePassForm.get('location_id')?.value"
+            class="full-width">
+          </app-lazy-dropdown>
+        </div>
+
+        <!-- Vendor Code / Name -->
+        <div class="col-span-12 md:col-span-3 field">
+          <label class="form-field-label" for="vendor_id">
+            {{ t('label.vendor', 'Vendor Code / Name') }}
+          </label>
+          <app-lazy-dropdown 
+            id="vendor_id"
+            [endpoint]="vendorEndpoint" 
+            [payload]="vendorPayload" 
+            [optionLabel]="'nameCode'"
+            [optionValue]="'id'"
+            [labelField]="'nameCode'"
+            [selectedOptionData]="selectedVendorOption"
+            formControlName="vendor_id"
+            (optionSelect)="onVendorSelect($event)"
+            [placeholder]="t('placeholder.selectVendor', 'Select Vendor')"
+            [disabled]="viewOnly"
+            class="full-width">
+          </app-lazy-dropdown>
+        </div>
+
+        <!-- Vendor Address -->
+        <div class="col-span-12 md:col-span-3 field">
+          <label class="form-field-label">
+            {{ t('label.vendorAddress', 'Vendor Address') }}
+          </label>
+          <input pInputText [value]="vendorAddress" class="w-full bg-gray-100 cursor-not-allowed" [readonly]="true" [disabled]="true" [placeholder]="t('label.vendorAddress', 'Vendor Address')"/>
+        </div>
+
+        <!-- Dispatch / Due Date -->
+        <div class="col-span-12 md:col-span-3 field">
+          <label class="form-field-label" for="dispatch_date">
+            {{ t('label.dispatchDate', 'Dispatch / Due Date') }} <span class="text-red-500">*</span>
+          </label>
+          <p-datepicker 
+            inputId="dispatch_date" 
+            formControlName="dispatch_date" 
+            [showIcon]="true" 
+            dateFormat="dd-mm-yy"
+            class="full-width"
+            styleClass="full-width"
+            [style]="{ width: '100%' }"
+            [disabled]="viewOnly"
+            [placeholder]="t('placeholder.selectDate', 'Select Date')">
+          </p-datepicker>
+        </div>
+
+        <!-- Transporter / Driver -->
+        <div class="col-span-12 md:col-span-3 field">
+          <label class="form-field-label" for="transporter">
+            {{ t('label.transporter', 'Transporter / Driver') }}
+          </label>
+          <input 
+            pInputText 
+            id="transporter" 
+            formControlName="transporter" 
+            class="w-full" 
+            [readonly]="viewOnly"
+            [placeholder]="'Driver or Logistics Info'"
+          />
+        </div>
+
+        <!-- Vehicle Number -->
+        <div class="col-span-12 md:col-span-3 field">
+          <label class="form-field-label" for="vehicle_number">
+            {{ t('label.vehicleNumber', 'Vehicle Number') }}
+          </label>
+          <input 
+            pInputText 
+            id="vehicle_number" 
+            formControlName="vehicle_number" 
+            class="w-full" 
+            [readonly]="viewOnly"
+            [placeholder]="'e.g. HR-26-AB-1234'"
+          />
+        </div>
+
+        <!-- Status -->
+        <div class="col-span-12 md:col-span-3 field">
+          <label class="form-field-label" for="status">
+            {{ t('label.status', 'Status') }}
+          </label>
+          <input 
+            pInputText 
+            id="status" 
+            formControlName="status" 
+            class="w-full bg-gray-100 cursor-not-allowed font-medium" 
+            [readonly]="true"
+            [disabled]="true"
+            [placeholder]="'Draft'"
+          />
+        </div>
+
+        <!-- Remarks -->
+        <div class="col-span-12 md:col-span-6 field">
+          <label class="form-field-label" for="remarks">
+            {{ t('label.remarks', 'Remarks') }}
+          </label>
+          <input 
+            pInputText 
+            id="remarks" 
+            formControlName="remarks" 
+            class="w-full" 
+            [readonly]="viewOnly"
+            [placeholder]="'Enter Remarks'"
+          />
+        </div>
+
+      </div>
+    </p-panel>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         SECTION 2 – GENERIC LINE ITEMS TABLE
+    ══════════════════════════════════════════════════════════════════ -->
+    <p-panel [toggleable]="true" [collapsed]="false" styleClass="mb-20 form-section">
+      <ng-template pTemplate="header">
+        <div class="flex align-items-center gap-2 w-full">
+          <span class="font-semibold text-base">{{ t('label.lineItems', 'Line Items') }}</span>
+          <button
+            *ngIf="!viewOnly"
+            type="button"
+            pButton
+            icon="pi pi-plus"
+            [label]="t('buttons.add', 'Add Item')"
+            class="p-button-sm ml-auto mr-3 p-button-primary"
+            (click)="addLineItem()"
+          ></button>
+        </div>
+      </ng-template>
+
+      <div class="p-2">
+        <div class="parts-table-wrapper">
+          <app-sortable-filter-table
+            [columns]="lineItemsTableColumns"
+            [data]="lineItemsTableData"
+            [cellTemplates]="{
+              item_code: itemCodeTpl,
+              stock_status: stockStatusTpl,
+              uom: uomTpl,
+              stockQty: stockQtyTpl,
+              dispatchQty: dispatchQtyTpl,
+              unitRate: unitRateTpl,
+              totalAmount: totalAmountTpl,
+              remarks: remarksTpl
+            }"
+            [actionTemplate]="!viewOnly ? actionTpl : null"
+            [actionHeader]="t('label.action', 'Action')"
+            [emptyMessage]="t('messages.noLineItemsAdded', 'No line items added yet.')"
+            [frozenActionColumn]="true"
+          >
+          </app-sortable-filter-table>
+
+          <ng-template #itemCodeTpl let-ctrl>
+            <div [formGroup]="$any(ctrl)">
+              <app-lazy-dropdown 
+                [endpoint]="itemEndpoint" 
+                [payload]="itemPayload" 
+                [optionLabel]="'nameCode'"
+                [optionValue]="'id'"
+                [labelField]="'nameCode'"
+                [selectedOptionData]="ctrl.get('_itemOption')?.value"
+                formControlName="item_code"
+                (optionSelect)="ctrl.get('_itemOption')?.setValue($event)"
+                [placeholder]="t('placeholder.selectItem', 'Select Item')"
+                [disabled]="viewOnly"
+                appendTo="body"
+                class="full-width">
+              </app-lazy-dropdown>
+            </div>
+          </ng-template>
+
+          <ng-template #stockStatusTpl let-ctrl>
+            <div [formGroup]="$any(ctrl)">
+              <app-lazy-dropdown 
+                [endpoint]="stockStatusEndpoint" 
+                [payload]="stockStatusPayload" 
+                [optionLabel]="'codeValue'"
+                [optionValue]="'id'"
+                [labelField]="'codeValue'"
+                [selectedOptionData]="ctrl.get('_stockStatusOption')?.value"
+                formControlName="stock_status"
+                (optionSelect)="ctrl.get('_stockStatusOption')?.setValue($event)"
+                [placeholder]="t('placeholder.stockStatus', 'Stock Status')"
+                [disabled]="viewOnly"
+                appendTo="body"
+                class="full-width">
+              </app-lazy-dropdown>
+            </div>
+          </ng-template>
+
+          <ng-template #uomTpl let-ctrl>
+            <input pInputText [value]="ctrl.get('uom')?.value || 'PCS'" class="w-full bg-gray-100 cursor-not-allowed" [readonly]="true" [disabled]="true" placeholder="UOM"/>
+          </ng-template>
+
+          <ng-template #stockQtyTpl let-ctrl>
+            <input pInputText [value]="ctrl.get('stockQty')?.value || 0" class="w-full bg-gray-100 cursor-not-allowed" [readonly]="true" [disabled]="true" placeholder="0"/>
+          </ng-template>
+
+          <ng-template #dispatchQtyTpl let-ctrl>
+            <div [formGroup]="$any(ctrl)">
+              <p-inputNumber 
+                formControlName="dispatchQty" 
+                [min]="1"
+                class="w-full"
+                (ngModelChange)="calculateRowTotal(ctrl)"
+                [placeholder]="t('placeholder.qty', 'Qty')"
+                [disabled]="viewOnly">
+              </p-inputNumber>
+            </div>
+          </ng-template>
+
+          <ng-template #unitRateTpl let-ctrl>
+            <div [formGroup]="$any(ctrl)">
+              <p-inputNumber 
+                formControlName="unitRate" 
+                [min]="0"
+                [minFractionDigits]="2"
+                [maxFractionDigits]="2"
+                class="w-full"
+                (ngModelChange)="calculateRowTotal(ctrl)"
+                placeholder="Rate"
+                [disabled]="viewOnly">
+              </p-inputNumber>
+            </div>
+          </ng-template>
+
+          <ng-template #totalAmountTpl let-ctrl>
+            <input pInputText [value]="(ctrl.get('totalAmount')?.value || 0) | number:'1.2-2'" class="w-full bg-gray-100 font-semibold text-right cursor-not-allowed" [readonly]="true" [disabled]="true" placeholder="0.00"/>
+          </ng-template>
+
+          <ng-template #remarksTpl let-ctrl>
+            <div [formGroup]="$any(ctrl)">
+              <input pInputText formControlName="remarks" class="w-full" placeholder="Remarks" [readonly]="viewOnly"/>
+            </div>
+          </ng-template>
+
+          <ng-template #actionTpl let-ctrl let-i="origIdx">
+            <button 
+              type="button" 
+              pButton 
+              icon="pi pi-trash" 
+              class="p-button-rounded p-button-danger p-button-text" 
+              [pTooltip]="t('tooltips.remove', 'Remove')" 
+              (click)="removeLineItem(i)">
+            </button>
+          </ng-template>
+        </div>
+
+        <!-- Table Summary / Footer totals -->
+        <div class="flex justify-between items-center bg-gray-50 p-3 rounded mt-3 border font-semibold text-sm">
+          <div>Total Dispatch Qty: <span class="text-primary font-bold">{{ getTotalQuantity() }}</span></div>
+          <div>Total Gate Pass Value: <span class="text-primary font-bold">{{ getTotalGatePassValue() | currency:'INR':'symbol':'1.2-2' }}</span></div>
+        </div>
+      </div>
+    </p-panel>
+  </form>
+
+  <!-- ══════════════════════════════════════════════════════════════════
+       STICKY ACTION BAR
+  ══════════════════════════════════════════════════════════════════ -->
+  <div *ngIf="!viewOnly" class="dynamic-form-sticky-actions transport-route-form-sticky-actions split-actions mt-8 flex justify-between items-center gap-4">
+    <div class="sticky-actions-left flex gap-2 flex-grow justify-start">
+      <button
+        type="button"
+        pButton
+        [label]="t('buttons.cancel', 'Cancel')"
+        icon="pi pi-times"
+        class="p-button"
+        severity="secondary"
+        (click)="cancel()"
+      ></button>
+    </div>
+
+    <div class="sticky-actions-right flex gap-2 justify-end">
+      <button
+        type="button"
+        pButton
+        [label]="isEditMode ? t('buttons.update', 'Update') : t('buttons.save', 'Save Draft')"
+        icon="pi pi-save"
+        class="p-button p-button-outlined"
+        (click)="save(false)"
+      ></button>
+      <button
+        type="button"
+        pButton
+        [label]="isEditMode ? t('buttons.updateAndSubmit', 'Update & Submit') : t('buttons.saveAndSubmit', 'Save & Dispatch')"
+        icon="pi pi-check"
+        class="p-button p-button-primary"
+        (click)="save(true)"
+      ></button>
+    </div>
+  </div>
+</div>
+
+<p-confirmDialog></p-confirmDialog>
