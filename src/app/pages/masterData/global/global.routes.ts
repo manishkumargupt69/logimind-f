@@ -108,5 +108,26 @@ export const GLOBAL_ROUTES: Routes = [
     loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
     canActivate: [FormAccessGuard]
   },
-
+  {
+    path: 'stock-status',
+    data: { breadcrumb: 'Stock Status' },
+    loadComponent: () => import('./stock-status/stock-status.component').then((m) => m.StockStatusComponent)
+  },
+  {
+    path: 'stock-status/stock-form',
+    data: { breadcrumb: 'Stock Status Form' },
+    loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
+    canActivate: [FormAccessGuard]
+  },
+  {
+    path: 'inventory-status',
+    data: { breadcrumb: 'Inventory Status' },
+    loadComponent: () => import('./inventory-status/inventory-status.component').then((m) => m.InventoryStatusComponent)
+  },
+  {
+    path: 'inventory-status/inventory-form',
+    data: { breadcrumb: 'Inventory Status Form' },
+    loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
+    canActivate: [FormAccessGuard]
+  }
 ];

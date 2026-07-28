@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { environment } from '../../../environment/environment';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { PRODUCT_MODEL_ENDPOINTS, QUICK_CODE_ENDPOINTS, PROCESS_LEVEL_ENDPOINTS, USER_ENDPOINTS, OEM_PRODUCT_ENDPOINTS, STORE_ENDPOINTS, LOCATION_ENDPOINTS, VEHICLE_ENDPOINTS, VENDOR_ENDPOINTS, ITEM_ENDPOINTS, DRIVER_MASTER_ENDPOINTS, TRAILER_ENDPOINTS, ACCOUNT_GROUP_ENDPOINTS, ACCOUNT_MASTER_ENDPOINTS } from '@/apiEndPoint';
+import { group } from '@angular/animations';
 
 
 @Injectable({ providedIn: 'root' })
@@ -519,7 +520,49 @@ export class MasterFieldConfigService {
                 },
                 placeholder: 'Name',
                 transformType: 'firstLetterUpper'
-              }
+              },
+              {
+                name: 'longitude',
+                label: 'label.longitude',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'number',
+                  step: 'any',
+                  editable: true,
+                  validations: {
+                    required: true,
+                    min: 0,
+                    pattern: '^\\d*(\\.\\d+)?$'
+                  },
+                  errorMessages: {
+                    required: 'Longitude is required',
+                    min: 'Longitude must be at least 0',
+                    pattern: 'Longitude must be a valid number'
+                  }
+                },
+                placeholder: 'Enter longitude'
+              },
+              {
+                name: 'latitude',
+                label: 'label.latitude',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'number',
+                  step: 'any',
+                  editable: true,
+                  validations: {
+                    required: true,
+                    min: 0,
+                    pattern: '^\\d*(\\.\\d+)?$'
+                  },
+                  errorMessages: {
+                    required: 'Latitude is required',
+                    min: 'Latitude must be at least 0',
+                    pattern: 'Latitude must be a valid number'
+                  }
+                },
+                placeholder: 'Enter latitude'
+              },
             ]
           }
         ]
@@ -3136,6 +3179,29 @@ export class MasterFieldConfigService {
                 placeholder: 'Enter Description',
                 transformType: 'capitalizeWithNumbers',
               },
+              {
+                name: 'usedInId',
+                label: 'label.usedIn',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: {
+                    required: true,
+                  },
+                  errorMessages: {
+                    required: 'Used In is required'
+                  }
+                },
+                placeholder: 'Select Used In',
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'quick/search-generalCode',
+                  payload: { filters: { codeType: 'ArticleUsedIn' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                  optionLabel: 'codeValue',
+                  optionValue: 'id'
+                }
+              },
             ]
           },
           {
@@ -3703,11 +3769,9 @@ export class MasterFieldConfigService {
                   editable: true,
                   validations: {
                     required: true,
-                    pattern: '^[A-Z0-9-]+$'
                   },
                   errorMessages: {
                     required: 'Item code is required',
-                    pattern: 'Item code must contain only uppercase letters , Hyphens  and numbers'
                   }
                 },
                 transformType: 'allUppercase',
@@ -21113,25 +21177,13 @@ export class MasterFieldConfigService {
                 placeholder: 'Select Ledger Account'
               },
               {
-                name: 'ghu',
-                label: 'label.ghu',
-                colClass: 'col-span-1',
-                config: {
-                  type: 'checkbox',
-                  editable: true,
-                  validations: {
-                    required: false
-                  }
-                }
-              },
-              {
                 name: 'serialNumber',
                 label: 'label.serialNo',
                 colClass: 'col-span-1',
+                defaultValue: true,
                 config: {
                   type: 'checkbox',
-                  editable: true,
-                  defaultValue: false,
+                  editable: false,
                   validations: {
                     required: false
                   }
@@ -22454,6 +22506,166 @@ export class MasterFieldConfigService {
             ]
           }
         ];
+      }
+      case 'inventory-status': {
+        return [
+          {
+            group: 'group.basicInformation',
+            fields: [
+              {
+                name: 'code',
+                label: 'label.code',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'text',
+                  editable: true,
+                  validations: {
+                    required: true,
+                  },
+                  errorMessages: {
+                    required: 'Code is required',
+                  }
+                },
+                transformType: 'allUppercase',
+                placeholder: 'placeholder.enterCode'
+              },
+              {
+                name: 'status',
+                label: 'label.status',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'text',
+                  editable: true,
+                  validations: {
+                    required: true,
+                  },
+                  errorMessages: {
+                    required: 'Status is required',
+                  }
+                },
+                transformType: 'firstLetterUpper',
+                placeholder: 'placeholder.enterStatus'
+              },
+              {
+                name: 'description',
+                label: 'label.description',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'text',
+                  editable: true,
+                  validations: {
+                    required: true,
+                  },
+                  errorMessages: {
+                    required: 'Description is required',
+                  }
+                },
+                transformType: 'firstLetterUpper',
+                placeholder: 'placeholder.description'
+              },
+              {
+                name: 'saleable',
+                label: 'label.saleable',
+                colClass: 'col-span-1',
+                config: {
+                  type: 'checkbox',
+                  editable: true,
+                  defaultValue: false
+                }
+              },
+              {
+                name: 'usable',
+                label: 'label.usable',
+                colClass: 'col-span-1',
+                config: {
+                  type: 'checkbox',
+                  editable: true,
+                  defaultValue: false
+                }
+              },
+            ]
+          }
+        ]
+      }
+      case 'stock-status': {
+        return [
+          {
+            group: 'group.basicInformation',
+            fields: [
+              {
+                name: 'code',
+                label: 'label.code',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'text',
+                  editable: true,
+                  validations: {
+                    required: true,
+                  },
+                  errorMessages: {
+                    required: 'Code is required',
+                  }
+                },
+                transformType: 'allUppercase',
+                placeholder: 'placeholder.enterCode'
+              },
+              {
+                name: 'status',
+                label: 'label.status',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'text',
+                  editable: true,
+                  validations: {
+                    required: true,
+                  },
+                  errorMessages: {
+                    required: 'Status is required',
+                  }
+                },
+                transformType: 'firstLetterUpper',
+                placeholder: 'placeholder.enterStatus'
+              },
+              {
+                name: 'description',
+                label: 'label.description',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'text',
+                  editable: true,
+                  validations: {
+                    required: true,
+                  },
+                  errorMessages: {
+                    required: 'Description is required',
+                  }
+                },
+                transformType: 'firstLetterUpper',
+                placeholder: 'placeholder.description'
+              },
+              {
+                name: 'availableForAllocation',
+                label: 'label.availableForAllocation',
+                colClass: 'col-span-1',
+                config: {
+                  type: 'checkbox',
+                  editable: true,
+                  defaultValue: false
+                }
+              },
+              {
+                name: 'availableForDispatch',
+                label: 'label.availableForDispatch',
+                colClass: 'col-span-1',
+                config: {
+                  type: 'checkbox',
+                  editable: true,
+                  defaultValue: false
+                }
+              },
+            ]
+          }
+        ]
       }
 
       default: return [];

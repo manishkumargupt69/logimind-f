@@ -11,7 +11,9 @@ import {
   DEPARTMENT_ENDPOINTS,
   COMPONENT_ENDPOINTS,
   DEFAULT_COMPONENT_ENDPOINTS,
-  SLA_MASTER_ENDPOINTS
+  SLA_MASTER_ENDPOINTS,
+  STOCK_STATUS_ENDPOINTS,
+  INVENTORY_STATUS_ENDPOINTS
 } from '@/apiEndPoint';
 import { HttpHeaders } from '@angular/common/http';
 
@@ -155,5 +157,23 @@ export class GlobalService {
 
   deleteRoleComponent(ids: string[]): Observable<any> {
     return this.apiClient.delete(ROLE_COMPONENT_ENDPOINTS.DELETE, 'api', { body: { ids } });
+  }
+
+  // stock status   
+  getStockStatus(payload: any): Observable<any> {
+    return this.apiClient.post(STOCK_STATUS_ENDPOINTS.GET_ALL, payload);
+  }
+
+  deleteStockStatus(ids: string[]): Observable<any> {
+    return this.apiClient.delete(STOCK_STATUS_ENDPOINTS.DELETE, 'api', { body: { ids } });
+  }
+
+  // inv status
+  getInventoryStatus(payload: any): Observable<any> {
+    return this.apiClient.post(INVENTORY_STATUS_ENDPOINTS.GET_ALL, payload);
+  }
+
+  deleteInventoryStatus(ids: string[]): Observable<any> {
+    return this.apiClient.delete(INVENTORY_STATUS_ENDPOINTS.DELETE, 'api', { body: { ids } });
   }
 }

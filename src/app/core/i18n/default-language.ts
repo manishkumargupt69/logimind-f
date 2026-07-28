@@ -691,7 +691,12 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
     },
     "label": {
         "skillSets": "Skill Sets",
+        "saleable": "Saleable",
+        "usable": "Usable",
+        "usedIn": "Used In",
         "trailerNumber": "Trailer Number",
+        "availableForAllocation": "Available for Allocation",
+        "availableForDispatch": "Available For Dispatch",
         "gpsLocation": "GPS Location",
         "gpsLocationTime": "GPS Location Time",
         "totalKilometer": "Total KM",

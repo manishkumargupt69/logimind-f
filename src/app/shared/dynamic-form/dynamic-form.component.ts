@@ -1309,9 +1309,9 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     });
 
     this.subscriptions.push(sub);
-
-    // Initial update if fields have values
-    updateTyreItemFields();
+    if (!itemCodeCtrl.value && !itemNameCtrl.value) {
+      updateTyreItemFields();
+    }
   }
 
   private setupShipPointNameAutoFill() {
