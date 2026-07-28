@@ -1,0 +1,23 @@
+<p-toast></p-toast>
+<app-master-list
+  [tableKey]="'GATE-PASS'"
+  [rowData]="rowData"
+  [defaultColDef]="defaultColDef"
+  [gridOptions]="gridOptions"
+  [totalItems]="totalItems"
+  [page]="lastPayload.page"
+  [limit]="lastPayload.limit"
+  (add)="addData()"
+  (edit)="editData($event)"
+  (view)="viewData($event)"
+  [showActionToolbar]="true"
+  [showGlobalSearch]="true"
+  [showPagination]="true"
+  (payloadChange)="onTablePayload($event)"
+  [showAdd]="showAdd"
+  [showEdit]="showEdit"
+  [showDelete]="showDelete"
+  [showView]="showView"
+  moduleName="fleet-maintenance"
+  componentName="gate-pass">
+</app-master-list>

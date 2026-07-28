@@ -82,6 +82,9 @@ export class FleetMaintenanceService {
   deletePreventiveSchedule(id: string) {
     return this.http.delete<any>(`${environment.baseUrls.api}${MASTER_PREVENTIVE.DELETE}/${id}`);
   }
+  copyPreventiveSchedule(id: string, data: { makeId: string; modelId: string }): Observable<any> {
+    return this.http.put<any>(`${environment.baseUrls.api}${MASTER_PREVENTIVE.COPY}/${id}`, data);
+  }
   // item work group 
   getAllItemWorkGroup(payload: any = {}) {
     return this.http.post<any>(`${environment.baseUrls.api}${ITEM_WORK_GROUP.GET_ALL}`, payload);

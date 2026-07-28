@@ -140,6 +140,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "downloadHtml": "Download as HTML file"
     },
     "dialogs": {
+        "copyPreventiveSchedule": "Copy Preventive Schedule",
         "confirmDeleteOrderBills": "Are you sure you want to delete the selected order bill(s)?",
         "confirmSendToVendor": "Do you really want to send this tyre order to vendor?",
         "confirmSendToVendorHeader": "Confirm Send to Vendor",
@@ -228,6 +229,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "materialReturn": "Material Return"
     },
     "buttons": {
+        "copy": "Copy",
         "addOrderBill": "Add Order Bill",
         "closeOrder": "Close Order",
         "sendToVendor": "Send to Vendor",
@@ -380,12 +382,18 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "tripTracking": "Trip Tracking",
         "orderTracking": "Order Tracking",
         "customerGoodsTracking": "Customer Goods Tracking",
-        "ormDetails": "ORM Details"
+        "ormDetails": "ORM Details",
+        "jobSheetInformation": "Job Sheet Information",
+        "locationStoreInfo": "Location & Store",
+        "vehicleTripInformation": "Vehicle & Trip Information",
+        "supervisorInformation": "Supervisor Information"
     },
     "placeholder": {
         "autofilledFromNearestCity": "Auto-filled from Nearest City",
+        "enterMaterialGroupOptional": "Enter Material Group (Optional)",
         "itemType": "Select Item Type",
         "enterCode": "Enter Code",
+        "openingBalance": "Enter Opening Balance",
         "selectVehicleCategory": "Select Vehicle Category",
         "enterVehicleType": "Enter Vehicle Type",
         "selectBodyType": "Select Body Type",
@@ -689,7 +697,10 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "trailerNumber": "Trailer Number",
         "availableForAllocation": "Available for Allocation",
         "availableForDispatch": "Available For Dispatch",
+        "gpsLocation": "GPS Location",
+        "gpsLocationTime": "GPS Location Time",
         "totalKilometer": "Total KM",
+        "counceillingDate": "Councelling Date",
         "totalKilometerDate": "Total KM Date",
         "currentDriverName": "Current Driver Name",
         "currentDriverCode": "Current Driver Code",
@@ -820,6 +831,10 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "receivedBy": "Received by",
         "delivered": "Delivered",
         "orderType": "Order Type",
+        "gpNumber": "GP Number",
+        "gpDate": "GP Date & Time",
+        "isReturnable": "Is Returnable",
+        "transporter": "Transporter / Driver",
         "launchType": "Launch Type",
         "entity": "Entity",
         "sendVia": "Send Via",
@@ -1040,6 +1055,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "modelName": "Model Name",
         "alternateContact1": "Alternate Contact 1",
         "alternateContact2": "Alternate Contact 2",
+        "openingBalance": "Opening Balance",
         "licenseNumber": "License Number",
         "licenseVerified": "License Verified",
         "licenseType": "License Type",
@@ -1745,7 +1761,10 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "userCardKitId": "User Card Kit ID",
         "vehicleDriverAssignment": "Vehicle & Driver Assignment",
         "jobSheetNumber": "Job Sheet Number",
-        "mechanic": "Mechanic"
+        "mechanic": "Mechanic",
+        "kmRan": "KM Ran",
+        "tripSheetNumber": "Trip Sheet No.",
+        "tyreSupervisor": "Tyre Supervisor"
     },
     "errorMessages": {
         "formInvalid": "Please fill all required fields correctly.",

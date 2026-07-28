@@ -67,12 +67,15 @@ export class SortableFilterTableComponent implements OnChanges, OnInit, AfterVie
 
   @Input({ required: true }) data: any[] = [];
   @Input({ required: true }) columns: SortableFilterColumn[] = [];
-  @Input() actionTemplate: TemplateRef<{ $implicit: any; origIdx: number }> | null = null;
+  @Input() actionTemplate: TemplateRef<{ $implicit: any; origIdx: number; isLast?: boolean; isFirst?: boolean; rowIndex?: number }> | null = null;
   @Input() actionHeader: string = '';
   @Input() cellTemplates: { [key: string]: TemplateRef<any> } = {};
   @Input() emptyMessage: string = '';
   /** Rows visible before scroll kicks in. Default: 10. All data is always rendered. */
   @Input() rowsVisible = 10;
+  /** Controls visibility of Excel download button. Default: false. Set [download]="true" to enable. */
+  @Input() download = false;
+  @Input() exportFileName = 'export-data';
 
   /**
    * When true, the action column (rightmost) is pinned to the right edge
@@ -304,5 +307,51 @@ export class SortableFilterTableComponent implements OnChanges, OnInit, AfterVie
 
   getEmptyColspan(): number {
     return (this.columns?.length ?? 0) + (this.actionTemplate ? 1 : 0);
+  }
+
+  async exportToExcel(): Promise<void> {
+    const rows = this.processedData;
+    if (!rows || rows.length === 0) return;
+
+    const ExcelJS = await import('exceljs');
+    const workbook = new ExcelJS.Workbook();
+    const worksheet = workbook.addWorksheet('Data');
+
+    const headers = this.columns.map(c => c.header);
+    const headerRow = worksheet.addRow(headers);
+
+    headerRow.eachCell((cell) => {
+      cell.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+      cell.fill = {
+        type: 'pattern',
+        pattern: 'solid',
+        fgColor: { argb: 'FF1565C0' }
+      };
+    });
+
+    rows.forEach(pr => {
+      worksheet.addRow(pr.displayValues);
+    });
+
+    this.columns.forEach((col, idx) => {
+      const maxLen = Math.max(
+        (col.header || '').length,
+        ...rows.map(pr => (pr.displayValues[idx] || '').length)
+      );
+      worksheet.getColumn(idx + 1).width = Math.min(Math.max(maxLen + 4, 12), 40);
+    });
+
+    const buffer = await workbook.xlsx.writeBuffer();
+    const blob = new Blob([buffer], {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `${this.exportFileName || 'export-data'}.xlsx`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   }
 }

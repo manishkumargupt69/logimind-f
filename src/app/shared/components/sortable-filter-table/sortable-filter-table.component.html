@@ -1,7 +1,15 @@
 <div class="sft-container">
 
-  <!-- ── Toolbar: clear all filters / sorts (icon-only, top-right) ──────────── -->
-  <div class="sft-toolbar" *ngIf="hasActiveFilters || hasActiveSort">
+  <!-- ── Toolbar: excel export & clear all filters / sorts (top-right) ──────────── -->
+  <div class="sft-toolbar" *ngIf="download || hasActiveFilters || hasActiveSort">
+    <button *ngIf="download && processedData.length"
+      type="button" pButton
+      icon="pi pi-file-excel"
+      class="p-button-sm sft-download-btn"
+      [pTooltip]="t('tooltips.exportExcel', 'Export to Excel')"
+      tooltipPosition="top"
+      (click)="exportToExcel()">
+    </button>
     <button *ngIf="hasActiveFilters"
       type="button" pButton
       icon="pi pi-filter-slash"
@@ -27,9 +35,9 @@
       <thead>
         <tr>
           <th *ngFor="let col of columns"
-              [style.min-width]="col.minWidth"
-              [class.sft-th--center]="col.align === 'center'"
-              [class.sft-th--right]="col.align === 'right'">
+            [style.min-width]="col.minWidth"
+            [class.sft-th--center]="col.align === 'center'"
+            [class.sft-th--right]="col.align === 'right'">
 
             <!-- Label + sort icon + filter icon — all in one flex row -->
             <div class="sft-th-inner">
@@ -68,8 +76,8 @@
 
           <!-- Actions column header -->
           <th *ngIf="actionTemplate"
-              [class.sft-th--action]="true"
-              [class.sft-th--frozen-right]="frozenActionColumn">
+            [class.sft-th--action]="true"
+            [class.sft-th--frozen-right]="frozenActionColumn">
             {{ actionHeader || t('label.actions', 'Actions') }}
           </th>
         </tr>
@@ -77,14 +85,14 @@
 
       <tbody>
         <!-- All data rows (filter/sort run on full dataset via processedData) -->
-        <tr *ngFor="let pr of processedData; trackBy: trackByOrigIdx">
+        <tr *ngFor="let pr of processedData; let ri = index; let isLast = last; let isFirst = first; trackBy: trackByOrigIdx">
           <td *ngFor="let col of columns; let ci = index"
-              [class.sft-td--center]="col.align === 'center'"
-              [class.sft-td--right]="col.align === 'right'"
-              [class.sft-td--nowrap]="col.wrap === false">
+            [class.sft-td--center]="col.align === 'center'"
+            [class.sft-td--right]="col.align === 'right'"
+            [class.sft-td--nowrap]="col.wrap === false">
             <ng-container *ngIf="cellTemplates && cellTemplates[col.key]; else defaultCell">
               <ng-container
-                *ngTemplateOutlet="cellTemplates[col.key]; context: { $implicit: pr.row, origIdx: pr.originalIndex, displayValue: pr.displayValues[ci] }">
+                *ngTemplateOutlet="cellTemplates[col.key]; context: { $implicit: pr.row, origIdx: pr.originalIndex, displayValue: pr.displayValues[ci], col: col, key: col.key, isLast: isLast, isFirst: isFirst, rowIndex: ri }">
               </ng-container>
             </ng-container>
             <ng-template #defaultCell>
@@ -92,10 +100,10 @@
             </ng-template>
           </td>
           <td *ngIf="actionTemplate"
-              [class.sft-td--action]="true"
-              [class.sft-td--frozen-right]="frozenActionColumn">
+            [class.sft-td--action]="true"
+            [class.sft-td--frozen-right]="frozenActionColumn">
             <ng-container
-              *ngTemplateOutlet="actionTemplate; context: { $implicit: pr.row, origIdx: pr.originalIndex }">
+              *ngTemplateOutlet="actionTemplate; context: { $implicit: pr.row, origIdx: pr.originalIndex, isLast: isLast, isFirst: isFirst, rowIndex: ri }">
             </ng-container>
           </td>
         </tr>

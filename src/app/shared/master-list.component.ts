@@ -1,6 +1,6 @@
 import { CustomDropdownFilterComponent } from './filters/custom-dropdown-filter.component';
 import { TmsDatePipe } from '@/shared/pipe/tms-date.pipe';
-import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges, ChangeDetectorRef, effect, inject, OnDestroy } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges, ChangeDetectorRef, effect, inject, OnDestroy, ViewChild, TemplateRef } from '@angular/core';
 import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { NavigationDataService } from '@/shared/services/navigation-data.service';
@@ -23,7 +23,9 @@ import { SortAlwaysHeaderComponent } from './sortingIcons.components';
 
 import type { RowSelectionOptions } from 'ag-grid-community';
 import { ModuleRegistry, AllCommunityModule } from 'ag-grid-community';
-import { Observable } from 'rxjs';
+import { Observable, isObservable, firstValueFrom } from 'rxjs';
+import { ApiClientService } from '@/core/api/api-client.service';
+import { UtilityService } from '@/layout/service/utility.service';
 import { DialogModule } from 'primeng/dialog';
 import { primeNgModules } from "@/importPrimeNg";
 import { ConfigService } from '@/pages/master/config/config.service';
@@ -31,7 +33,36 @@ import { PrintPreviewService, PrintConfig } from '@/shared/services/print-previe
 import { PrintPreviewModalComponent } from '@/shared/print-preview-modal/print-preview-modal.component';
 import { ApprovalHistoryModalComponent } from '@/shared/components/approval-history-modal/approval-history-modal.component';
 import { ApprovalHistoryConfig } from '@/shared/services/approval-history.service';
+import { SortableFilterTableComponent, SortableFilterColumn } from './components/sortable-filter-table/sortable-filter-table.component';
 ModuleRegistry.registerModules([AllCommunityModule]);
+
+export interface CellEditEvent {
+  row: any;
+  field: string;
+  newValue: any;
+  oldValue: any;
+  colDef: ColDef;
+  gridApi: GridApi;
+  node: any;
+  event: any;
+}
+
+export interface MasterListEditConfig {
+  /** API endpoint to call on cell edit. Can be a static string URL or a function returning URL based on (row, field, newValue) */
+  apiEndpoint?: string | ((row: any, field: string, newValue: any) => string);
+  /** HTTP Method to use for API call. Defaults to 'PUT' */
+  httpMethod?: 'PUT' | 'PATCH' | 'POST';
+  /** Custom payload mapper. Defaults to sending { id: row.id, [field]: newValue } */
+  payloadMapper?: (row: any, field: string, newValue: any, oldValue: any) => any;
+  /** Optional callback executed before edit/API call. Returning false (or resolving false) cancels update & reverts cell value */
+  beforeEdit?: (event: CellEditEvent) => boolean | Promise<boolean> | Observable<boolean>;
+  /** Alias callback for beforeEdit */
+  callback?: (event: CellEditEvent) => boolean | Promise<boolean> | Observable<boolean>;
+  /** Optional callback on API call success */
+  onSuccess?: (response: any, event: CellEditEvent) => void;
+  /** Optional callback on API call error */
+  onError?: (error: any, event: CellEditEvent) => void;
+}
 
 @Component({
   selector: 'app-html-tooltip',
@@ -63,6 +94,7 @@ export class HtmlTooltipComponent {
     primeNgModules,
     PrintPreviewModalComponent,
     ApprovalHistoryModalComponent,
+    SortableFilterTableComponent,
   ],
   template: `
 <div class="master-list-shell">
@@ -116,7 +148,7 @@ export class HtmlTooltipComponent {
 
       [button1Show]="(tableKey === 'BR-EXECUTION-PLAN'||tableKey==='ON-HAND-INVENTORY' || tableKey === 'CONSIGNMENT-NOTE' || tableKey==='QUESTIONARY-CONFIG'||tableKey === 'TRIP'||tableKey === 'PROCESS'||tableKey === 'VEHICLE_EVENT' || tableKey === 'TRIP' || tableKey === 'API-MODULE' || tableKey === 'FIXED-ASSET'
       ||tableKey === 'CLIENT' || tableKey === 'UOM' || tableKey === 'AUTO-MAIL' || tableKey === 'BULK-UPLOAD' || tableKey === 'TRIP-ADVANCE-MASTER' || tableKey === 'TRIP-ADVANCE-REQUEST' || tableKey === 'ITEM_GROUP' || tableKey === 'MATERIAL-AGAINST-JS' || tableKey === 'MATERIAL-AGAINST-JS-PENDING' || tableKey === 'OEM' || tableKey === 'TRIP-BUDGET-ASSIGNMENT'
-      ||tableKey === 'EMPTY-TRIP' ||tableKey === 'SUPPORT-TICKET'||tableKey === 'BIDDING_LIST'|| tableKey === 'USER' || tableKey === 'STATUS'||tableKey === 'QUICK-CODE'||tableKey === 'ACCESS-MANAGEMENT'||tableKey === 'VENDOR'||tableKey === 'CITY'|| tableKey === 'MODULE' || tableKey === 'POSTAL-CODE' || tableKey === 'SUBURB' || tableKey === 'ITEM-WORK-GROUP' || tableKey === 'TRIP-ADVANCE-DISBURSE' || tableKey === 'MECHANIC-WORK' || tableKey === 'VEHICLE' || tableKey === 'JOB-SHEET' || tableKey === 'TYRE-FLEET-ORDER-BILL')  && button1Show"
+      ||tableKey === 'EMPTY-TRIP' ||tableKey === 'SUPPORT-TICKET'||tableKey === 'BIDDING_LIST'|| tableKey === 'USER' || tableKey === 'STATUS'||tableKey === 'QUICK-CODE'||tableKey === 'ACCESS-MANAGEMENT'||tableKey === 'VENDOR'||tableKey === 'CITY'|| tableKey === 'MODULE' || tableKey === 'POSTAL-CODE' || tableKey === 'SUBURB' || tableKey === 'ITEM-WORK-GROUP' || tableKey === 'TRIP-ADVANCE-DISBURSE' || tableKey === 'MECHANIC-WORK' || tableKey === 'VEHICLE' || tableKey === 'JOB-SHEET' || tableKey === 'TYRE-FLEET-ORDER-BILL' || tableKey === 'PM-SCHEDULE-MASTER')  && button1Show"
       [button1Label]="button1Label"
       [button1Icon]="button1Icon"
       [button1Tooltip]="button1Tooltip"
@@ -303,20 +335,28 @@ export class HtmlTooltipComponent {
       (sortChanged)="onSortChanged($event)"
       (gridReady)="onGridReady($event)"
       (filterChanged)="onFilterChanged($event)"
+      (cellValueChanged)="onCellValueChanged($event)"
     ></ag-grid-angular>
 
-    <p-dialog header="Details" [(visible)]="showNestedDialog" [modal]="true" [style]="{width: '800px'}" [maximizable]= "true" [resizable]="true">
-    <ag-grid-angular
-    style="width: 100%; height: 400px;"
-    [rowData]="nestedRowData"
-    [gridOptions]="gridOptions"
-    [columnDefs]="nestedColumnDefs"
-    [defaultColDef]="{ resizable: true, sortable: false, filter: true, headerClass: 'ag-center-header',}"
-    [ngClass]="theme.className"
-    [ngStyle]="theme.style"
-    ></ag-grid-angular>
+    <p-dialog [header]="t('label.details', 'Details')" [(visible)]="showNestedDialog" [modal]="true" [style]="{width: '90dvw'}" [maximizable]="true" [resizable]="true">
+      <app-sortable-filter-table
+        [data]="nestedRowData"
+        [columns]="nestedColumns"
+        [cellTemplates]="nestedCellTemplates"
+        [rowsVisible]="20"
+        [download]="true">
+      </app-sortable-filter-table>
     </p-dialog>
-    <p-dialog header="Preview" [(visible)]="showHtmlDialog" [modal]="true" [style]="{width: '800px', maxHeight: '80vh'}" [maximizable]="true" [resizable]="true">
+
+    <ng-template #nestedButtonTemplate let-row let-key="key">
+      <button
+        type="button"
+        style="padding: 4px 10px; margin: 2px 0; background-color: rgb(133, 165, 197); color: #ffffff; border: 1px solid #ccc; border-radius: 4px; font-size: 12px; line-height: 1; cursor: pointer;"
+        (click)="onNestedButtonClick(row, key)">
+        {{ getNestedButtonLabel(key) }}
+      </button>
+    </ng-template>
+    <p-dialog header="Preview" [(visible)]="showHtmlDialog" [modal]="true" [style]="{width: '90dvw', maxHeight: '80vh'}" [maximizable]="true" [resizable]="true">
       <div [innerHTML]="htmlDialogContent" style="padding: 0.5rem; overflow: auto;"></div>
     </p-dialog>
   </div>
@@ -953,6 +993,11 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
   @Output() addRfq = new EventEmitter<void>();
   @Output() addPo = new EventEmitter<void>();
   @Output() retry = new EventEmitter<void>();
+  @Output() cellValueChanged = new EventEmitter<CellEditEvent>();
+  @Input() editConfig?: MasterListEditConfig;
+
+  private apiClientService = inject(ApiClientService);
+  private utilityService = inject(UtilityService);
 
   searchString: string = '';
   selectedRow: any = null;
@@ -1000,7 +1045,10 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
   settingOwnerId: string = '';
   showNestedDialog = false;
   nestedRowData: any[] = [];
-  nestedColumnDefs: ColDef[] = [];
+  nestedColumns: SortableFilterColumn[] = [];
+  nestedCellTemplates: { [key: string]: TemplateRef<any> } = {};
+  nestedButtonConfigs: { [key: string]: any } = {};
+  @ViewChild('nestedButtonTemplate', { static: true }) nestedButtonTemplate!: TemplateRef<any>;
   showHtmlDialog = false;
   htmlDialogContent = '';
 
@@ -1469,6 +1517,154 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
     this.lastFilterModel = filterModel;
     this.page = 1;
     this.emitPayload(filterModel);
+  }
+
+  private revertingCells = new Set<string>();
+
+  private getCellKey(event: any): string {
+    const nodeId = event?.node?.id ?? event?.node?.rowIndex ?? 'row';
+    const field = event?.colDef?.field ?? 'field';
+    return `${nodeId}:${field}`;
+  }
+
+  async onCellValueChanged(event: any): Promise<void> {
+    const cellKey = this.getCellKey(event);
+    if (this.revertingCells.has(cellKey)) {
+      return;
+    }
+
+    const field = event.colDef?.field;
+    const oldValue = event.oldValue;
+    const newValue = event.newValue;
+
+    // #edit condition 1: No API or callback will be called if previous == current value (no change)
+    if (
+      oldValue === newValue ||
+      (oldValue == null && newValue == null) ||
+      (oldValue == null && newValue === '') ||
+      (oldValue === '' && newValue == null) ||
+      String(oldValue ?? '').trim() === String(newValue ?? '').trim()
+    ) {
+      return;
+    }
+
+    const editEvent: CellEditEvent = {
+      row: event.data,
+      field: field || '',
+      newValue: newValue,
+      oldValue: oldValue,
+      colDef: event.colDef,
+      gridApi: event.api,
+      node: event.node,
+      event: event
+    };
+
+    this.cellValueChanged.emit(editEvent);
+
+    // Call existing user gridOptions callback if present to maintain full backward compatibility
+    if (this.gridOptions?.onCellValueChanged && typeof this.gridOptions.onCellValueChanged === 'function') {
+      if (this.gridOptions.onCellValueChanged !== this.onCellValueChanged) {
+        this.gridOptions.onCellValueChanged(event);
+      }
+    }
+
+    const config = this.editConfig;
+    if (!config) {
+      return;
+    }
+
+    // Process beforeEdit / callback if provided by caller
+    const callbackFn = config.beforeEdit || config.callback;
+    if (callbackFn) {
+      try {
+        let callbackResult = callbackFn(editEvent);
+        if (isObservable(callbackResult)) {
+          callbackResult = await firstValueFrom(callbackResult);
+        } else if (callbackResult && typeof (callbackResult as any).then === 'function') {
+          callbackResult = await callbackResult;
+        }
+
+        if (callbackResult === false) {
+          this.revertCellValue(event, oldValue);
+          return;
+        }
+      } catch (err) {
+        console.error('[MasterList] Error in cell edit callback:', err);
+        this.revertCellValue(event, oldValue);
+        return;
+      }
+    }
+
+    // Call PUT (or specified method) endpoint if configured
+    if (config.apiEndpoint) {
+      let endpoint: string;
+      const rowId = event.data?.id || event.data?._id;
+
+      if (typeof config.apiEndpoint === 'function') {
+        endpoint = config.apiEndpoint(event.data, field, newValue);
+      } else {
+        endpoint = config.apiEndpoint;
+        if (rowId) {
+          if (endpoint.includes('/:id')) {
+            endpoint = endpoint.replace('/:id', `/${rowId}`);
+          } else if (!endpoint.endsWith(`/${rowId}`)) {
+            endpoint = endpoint.endsWith('/') ? `${endpoint}${rowId}` : `${endpoint}/${rowId}`;
+          }
+        }
+      }
+
+      const payload = config.payloadMapper
+        ? config.payloadMapper(event.data, field, newValue, oldValue)
+        : { [field]: newValue };
+
+      const method = (config.httpMethod || 'PUT').toUpperCase();
+
+      let request$: Observable<any>;
+      if (method === 'PATCH') {
+        request$ = this.apiClientService.patch(endpoint, payload);
+      } else if (method === 'POST') {
+        request$ = this.apiClientService.post(endpoint, payload);
+      } else {
+        request$ = this.apiClientService.put(endpoint, payload);
+      }
+
+      request$.subscribe({
+        next: (res: any) => {
+          if (config.onSuccess) {
+            config.onSuccess(res, editEvent);
+          } else {
+            this.utilityService.showSuccess(this.t('successMessages.updatedSuccessfully', 'Updated successfully'));
+          }
+        },
+        error: (err: any) => {
+          this.revertCellValue(event, oldValue);
+          if (config.onError) {
+            config.onError(err, editEvent);
+          } else {
+            this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToUpdate', 'Failed to update value'));
+          }
+        }
+      });
+    }
+  }
+
+  private revertCellValue(event: any, oldValue: any): void {
+    const field = event.colDef?.field;
+    if (!field || !event.node) return;
+
+    const cellKey = this.getCellKey(event);
+    this.revertingCells.add(cellKey);
+
+    try {
+      event.node.setDataValue(field, oldValue);
+      if (event.api) {
+        event.api.refreshCells({ rowNodes: [event.node], columns: [field], force: true });
+      }
+    } finally {
+      setTimeout(() => {
+        this.revertingCells.delete(cellKey);
+      }, 0);
+    }
   }
 
   onExportLimitChange(limit: number | 'all') {
@@ -2019,60 +2215,78 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
 
+  private resolveNestedValue(row: any, field: string): string {
+    if (!row || !field) return '';
+    if (Object.prototype.hasOwnProperty.call(row, field)) {
+      const val = row[field];
+      return val != null ? String(val) : '';
+    }
+    const parts = field.split('.');
+    let val = row;
+    for (const part of parts) {
+      if (val == null) return '';
+      val = val[part];
+    }
+    return val != null ? String(val) : '';
+  }
+
+  onNestedButtonClick(row: any, field: string): void {
+    const config = this.nestedButtonConfigs[field];
+    if (!config) return;
+    const router = config.router || this.router;
+    if (!router) return;
+
+    if (config.passRowData) {
+      this.navigationDataService.setData(row);
+    }
+    router.navigate([config.path], {
+      queryParams: {
+        mode: 'edit',
+        returnUrl: router.url
+      }
+    });
+  }
+
+  getNestedButtonLabel(field: string): string {
+    return this.nestedButtonConfigs[field]?.buttonLabel || 'Add';
+  }
+
   openNestedDialog(nestedData: any[], parentColDef?: any) {
     if (!Array.isArray(nestedData)) {
       return;
     }
     this.nestedRowData = nestedData;
+    this.nestedCellTemplates = {};
+    this.nestedButtonConfigs = {};
 
     if (parentColDef?.nestedHeaders && Array.isArray(parentColDef.nestedHeaders)) {
       const router = parentColDef.router;
-      this.nestedColumnDefs = parentColDef.nestedHeaders.map((nh: any) => {
+      this.nestedColumns = parentColDef.nestedHeaders.map((nh: any) => {
+        const fieldKey = nh.field;
         if (nh.button === true && nh.path) {
-          return {
-            field: nh.field,
-            headerName: nh.headerName || nh.field,
-            width: 150,
-            cellRenderer: (params: any) => {
-              return `<button style="padding: 4px 10px; margin: 4px 0; background-color:rgb(133, 165, 197); border: 1px solid #ccc; border-radius: 4px; font-size: 12px; line-height: 1; cursor: pointer;">${nh.buttonLabel || 'Add'}</button>`;
-            },
-            onCellClicked: (params: any) => {
-              if (!router) {
-                return;
-              }
-              if (nh.passRowData) {
-                this.navigationDataService.setData(params.data);
-                router.navigate([nh.path], {
-                  queryParams: {
-                    mode: 'edit',
-                    returnUrl: router.url
-                  }
-                });
-              } else {
-                router.navigate([nh.path], {
-                  queryParams: {
-                    mode: 'edit',
-                    returnUrl: router.url
-                  }
-                });
-              }
-            }
-          };
+          this.nestedButtonConfigs[fieldKey] = { ...nh, router };
+          if (this.nestedButtonTemplate) {
+            this.nestedCellTemplates[fieldKey] = this.nestedButtonTemplate;
+          }
         }
         return {
-          field: nh.field,
-          headerName: nh.headerName || nh.field,
-          width: 150,
+          key: fieldKey,
+          header: nh.headerName || fieldKey,
+          sortable: true,
+          filterable: true,
+          getValue: (row: any) => this.resolveNestedValue(row, fieldKey)
         };
       });
-    }
-    else if (nestedData.length > 0) {
-      this.nestedColumnDefs = Object.keys(nestedData[0]).map(key => ({
-        field: key,
-        headerName: key.charAt(0).toUpperCase() + key.slice(1),
+    } else if (nestedData.length > 0) {
+      this.nestedColumns = Object.keys(nestedData[0]).map(key => ({
+        key: key,
+        header: key.charAt(0).toUpperCase() + key.slice(1),
+        sortable: true,
+        filterable: true,
+        getValue: (row: any) => this.resolveNestedValue(row, key)
       }));
     } else {
-      this.nestedColumnDefs = [];
+      this.nestedColumns = [];
     }
 
     this.showNestedDialog = true;

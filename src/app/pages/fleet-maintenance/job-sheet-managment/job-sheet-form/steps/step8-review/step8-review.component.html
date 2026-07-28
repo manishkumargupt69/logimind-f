@@ -7,132 +7,168 @@
 <div class="flex flex-col gap-4">
   <!-- Basic Info -->
   <p-panel [header]="t('label.basicInfo', 'Basic Information')" [toggleable]="true">
-    <div class="flex flex-col gap-6">
-      <!-- Subsection 1: Vehicle & Driver Info -->
-      <div>
-        <h5 class="text-primary font-bold border-b pb-2 mb-3 flex items-center gap-2 m-0">
-          <i class="pi pi-truck text-lg"></i>
-          {{ t('group.vehicleDriverInfo', 'Vehicle & Driver Information') }}
-        </h5>
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div class="flex flex-col gap-1">
-            <span class="text-xs text-gray-500 font-semibold">{{ t('label.vehicle', 'Vehicle') }}</span>
-            <span class="font-medium text-gray-800">{{ vehicleNumberName }}</span>
+    <div class="flex flex-col gap-3">
+      <!-- Top Row: Vehicle Info & Separate Driver Info -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <!-- Vehicle Information -->
+        <div class="bg-surface-50 dark:bg-surface-900 border border-surface-200 dark:border-surface-700 rounded-lg p-3">
+          <div class="flex items-center gap-2 mb-2 pb-1.5 border-b border-surface-200 dark:border-surface-700">
+            <i class="pi pi-truck text-primary text-base"></i>
+            <span class="font-bold text-sm text-surface-900 dark:text-surface-0">
+              {{ t('group.vehicleInfo', 'Vehicle Information') }}
+            </span>
           </div>
-          <div class="flex flex-col gap-1">
-            <span class="text-xs text-gray-500 font-semibold">{{ t('label.vehicleModel', 'Model') }}</span>
-            <span class="font-medium text-gray-800">{{ vehicleInfo?.model || basicInfo.modelName || '-' }}</span>
+          <div class="grid grid-cols-3 gap-2 text-xs">
+            <div class="flex flex-col">
+              <span class="text-gray-500 font-medium">{{ t('label.vehicle', 'Vehicle') }}</span>
+              <span class="font-semibold text-gray-800 dark:text-gray-200 truncate" [title]="vehicleNumberName">{{ vehicleNumberName }}</span>
+            </div>
+            <div class="flex flex-col">
+              <span class="text-gray-500 font-medium">{{ t('label.vehicleModel', 'Model') }}</span>
+              <span class="font-semibold text-gray-800 dark:text-gray-200 truncate">{{ vehicleInfo?.model || basicInfo.modelName || '-' }}</span>
+            </div>
+            <div class="flex flex-col">
+              <span class="text-gray-500 font-medium">{{ t('label.totalTyres', 'Number of Tyres') }}</span>
+              <span class="font-semibold text-gray-800 dark:text-gray-200">{{ vehicleInfo?.totalTyres || basicInfo.totalTyres || '-' }}</span>
+            </div>
           </div>
-          <div class="flex flex-col gap-1">
-            <span class="text-xs text-gray-500 font-semibold">{{ t('label.totalTyres', 'Number of Tyres') }}</span>
-            <span class="font-medium text-gray-800">{{ vehicleInfo?.totalTyres || basicInfo.totalTyres || '-' }}</span>
-          </div>
-          <div class="flex flex-col gap-1">
-            <span class="text-xs text-gray-500 font-semibold">{{ t('label.driverName', 'Driver Name') }}</span>
-            <span class="font-medium text-gray-800">{{ driverInfo?.driverName || basicInfo.driverName || '-' }}</span>
-          </div>
+        </div>
 
-          <div class="flex flex-col gap-1">
-            <span class="text-xs text-gray-500 font-semibold">{{ t('label.driverLicense', 'Driver Licence') }}</span>
-            <span class="font-medium text-gray-800">{{ driverInfo?.licenseNumber || basicInfo.licenseNumber || '-' }}</span>
+        <!-- Driver Information (Separated with View Counselling button) -->
+        <div class="bg-surface-50 dark:bg-surface-900 border border-surface-200 dark:border-surface-700 rounded-lg p-3">
+          <div class="flex items-center justify-between gap-2 mb-2 pb-1.5 border-b border-surface-200 dark:border-surface-700">
+            <div class="flex items-center gap-2">
+              <i class="pi pi-user text-primary text-base"></i>
+              <span class="font-bold text-sm text-surface-900 dark:text-surface-0">
+                {{ t('group.driverInfo', 'Driver Information') }}
+              </span>
+            </div>
+            <p-button 
+              [label]="t('buttons.viewCounselling', 'View Counselling')" 
+              icon="pi pi-comments" 
+              severity="info" 
+              size="small" 
+              [outlined]="true"
+              styleClass="p-button-xs py-0.5 px-2 text-xs"
+              (onClick)="onViewCounselling()">
+            </p-button>
           </div>
-          <div class="flex flex-col gap-1">
-            <span class="text-xs text-gray-500 font-semibold">{{ t('label.driverLicExpiry', 'Driver Lic. Expiry') }}</span>
-            <span class="font-medium text-gray-800">{{ ((driverInfo?.licenseValidTill || basicInfo.licenseValidTill) | date:'dd-MMM-yyyy') || '-' }}</span>
+          <div class="grid grid-cols-3 gap-2 text-xs">
+            <div class="flex flex-col">
+              <span class="text-gray-500 font-medium">{{ t('label.driverName', 'Driver Name') }}</span>
+              <span class="font-semibold text-gray-800 dark:text-gray-200 truncate" [title]="driverInfo?.driverName || basicInfo.driverName">{{ driverInfo?.driverName || basicInfo.driverName || '-' }}</span>
+            </div>
+            <div class="flex flex-col">
+              <span class="text-gray-500 font-medium">{{ t('label.driverLicense', 'Driver Licence') }}</span>
+              <span class="font-semibold text-gray-800 dark:text-gray-200 truncate">{{ driverInfo?.licenseNumber || basicInfo.licenseNumber || '-' }}</span>
+            </div>
+            <div class="flex flex-col">
+              <span class="text-gray-500 font-medium">{{ t('label.driverLicExpiry', 'Driver Lic. Expiry') }}</span>
+              <span class="font-semibold text-gray-800 dark:text-gray-200">{{ ((driverInfo?.licenseValidTill || basicInfo.licenseValidTill) | date:'dd-MMM-yyyy') || '-' }}</span>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- Subsection 2: Job Details -->
-      <div>
-        <h5 class="text-primary font-bold border-b pb-2 mb-3 flex items-center gap-2 m-0">
-          <i class="pi pi-cog text-lg"></i>
-          {{ t('group.jobDetails', 'Job Details') }}
-        </h5>
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div class="flex flex-col gap-1">
-            <span class="text-xs text-gray-500 font-semibold">{{ t('label.jobSheetNumber', 'Job Sheet No.') }}</span>
-            <span class="font-medium text-gray-800">{{ basicInfo.jobSheetNumber || '-' }}</span>
+      <!-- Job Details -->
+      <div class="bg-surface-50 dark:bg-surface-900 border border-surface-200 dark:border-surface-700 rounded-lg p-3">
+        <div class="flex items-center gap-2 mb-2 pb-1.5 border-b border-surface-200 dark:border-surface-700">
+          <i class="pi pi-cog text-primary text-base"></i>
+          <span class="font-bold text-sm text-surface-900 dark:text-surface-0">
+            {{ t('group.jobDetails', 'Job Details') }}
+          </span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-2.5 text-xs">
+          <div class="flex flex-col">
+            <span class="text-gray-500 font-medium">{{ t('label.jobSheetNumber', 'Job Sheet No.') }}</span>
+            <span class="font-semibold text-gray-800 dark:text-gray-200 truncate">{{ basicInfo.jobSheetNumber || '-' }}</span>
           </div>
-          <div class="flex flex-col gap-1">
-            <span class="text-xs text-gray-500 font-semibold">{{ t('label.lastJobSheetNo', 'Last Job Sheet No.') }}</span>
-            <span class="font-medium text-gray-800">{{ basicInfo.lastJobSheetNo || '-' }}</span>
+          <div class="flex flex-col">
+            <span class="text-gray-500 font-medium">{{ t('label.lastJobSheetNo', 'Last Job Sheet No.') }}</span>
+            <span class="font-semibold text-gray-800 dark:text-gray-200 truncate">{{ basicInfo.lastJobSheetNo || '-' }}</span>
           </div>
-          <div class="flex flex-col gap-1">
-            <span class="text-xs text-gray-500 font-semibold">{{ t('label.jobSheetType', 'Job Sheet Type') }}</span>
-            <span class="font-medium text-gray-800">{{ jobSheetTypeName }}</span>
+          <div class="flex flex-col">
+            <span class="text-gray-500 font-medium">{{ t('label.jobSheetType', 'Job Sheet Type') }}</span>
+            <span class="font-semibold text-gray-800 dark:text-gray-200 truncate">{{ jobSheetTypeName }}</span>
           </div>
-          <div class="flex flex-col gap-1">
-            <span class="text-xs text-gray-500 font-semibold">{{ t('label.location', 'Branch / Location') }}</span>
-            <span class="font-medium text-gray-800">{{ locationName }}</span>
+          <div class="flex flex-col">
+            <span class="text-gray-500 font-medium">{{ t('label.location', 'Branch / Location') }}</span>
+            <span class="font-semibold text-gray-800 dark:text-gray-200 truncate">{{ locationName }}</span>
           </div>
-          <div class="flex flex-col gap-1">
-            <span class="text-xs text-gray-500 font-semibold">{{ t('label.selectStore', 'Select Store') }}</span>
-            <span class="font-medium text-gray-800">{{ storeName }}</span>
+          <div class="flex flex-col">
+            <span class="text-gray-500 font-medium">{{ t('label.selectStore', 'Select Store') }}</span>
+            <span class="font-semibold text-gray-800 dark:text-gray-200 truncate">{{ storeName }}</span>
           </div>
-          <div class="flex flex-col gap-1">
-            <span class="text-xs text-gray-500 font-semibold">{{ t('label.workshopType', 'Workshop Type') }}</span>
-            <span class="font-medium text-gray-800">{{ basicInfo.workshopType || '-' }}</span>
+          <div class="flex flex-col">
+            <span class="text-gray-500 font-medium">{{ t('label.workshopType', 'Workshop Type') }}</span>
+            <span class="font-semibold text-gray-800 dark:text-gray-200 truncate">{{ basicInfo.workshopType || '-' }}</span>
           </div>
-          <div class="flex flex-col gap-1" *ngIf="basicInfo.workshopType === 'OUTSIDE'">
-            <span class="text-xs text-gray-500 font-semibold">{{ t('label.workshop', 'Workshop') }}</span>
-            <span class="font-medium text-gray-800">{{ workshopName }}</span>
+          <div class="flex flex-col" *ngIf="basicInfo.workshopType === 'OUTSIDE'">
+            <span class="text-gray-500 font-medium">{{ t('label.workshop', 'Workshop') }}</span>
+            <span class="font-semibold text-gray-800 dark:text-gray-200 truncate">{{ workshopName }}</span>
           </div>
         </div>
       </div>
 
-      <!-- Subsection 3: KM Readings & Key Dates -->
-      <div>
-        <h5 class="text-primary font-bold border-b pb-2 mb-3 flex items-center gap-2 m-0">
-          <i class="pi pi-calculator text-lg"></i>
-          {{ t('group.kmAndDates', 'KM Readings & Key Dates') }}
-        </h5>
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div class="flex flex-col gap-1">
-            <span class="text-xs text-gray-500 font-semibold">{{ t('label.previousKmReading', 'Previous KM Reading') }}</span>
-            <span class="font-medium text-gray-800">{{ lastKm }}</span>
+      <!-- Bottom Row: KM & Key Dates + Personnel & Remarks -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <!-- KM Readings & Key Dates -->
+        <div class="bg-surface-50 dark:bg-surface-900 border border-surface-200 dark:border-surface-700 rounded-lg p-3">
+          <div class="flex items-center gap-2 mb-2 pb-1.5 border-b border-surface-200 dark:border-surface-700">
+            <i class="pi pi-calculator text-primary text-base"></i>
+            <span class="font-bold text-sm text-surface-900 dark:text-surface-0">
+              {{ t('group.kmAndDates', 'KM Readings & Key Dates') }}
+            </span>
           </div>
-          <div class="flex flex-col gap-1">
-            <span class="text-xs text-gray-500 font-semibold">{{ t('label.currentKm', 'Current KM') }}</span>
-            <span class="font-medium text-gray-800">{{ basicInfo.kmReading || '-' }}</span>
-          </div>
-          <div class="flex flex-col gap-1">
-            <span class="text-xs text-gray-500 font-semibold">{{ t('label.addKmRun', 'Add KM Run') }}</span>
-            <span class="font-medium text-gray-800">{{ basicInfo.addKmRun || '-' }}</span>
-          </div>
-          <div class="flex flex-col gap-1">
-            <span class="text-xs text-gray-500 font-semibold">{{ t('label.kmRun', 'Km Run') }}</span>
-            <span class="font-medium text-gray-800">{{ kmRun }}</span>
-          </div>
-          <div class="flex flex-col gap-1">
-            <span class="text-xs text-gray-500 font-semibold">{{ t('label.vehicleInDate', 'Vehicle In Date') }}</span>
-            <span class="font-medium text-gray-800">{{ (basicInfo.vehicleInDate | date:'dd-MMM-yyyy') || '-' }}</span>
-          </div>
-          <div class="flex flex-col gap-1">
-            <span class="text-xs text-gray-500 font-semibold">{{ t('label.expectedCompletionDate', 'Expected Completion Date') }}</span>
-            <span class="font-medium text-gray-800">{{ (basicInfo.expectedCompletionDate | date:'dd-MMM-yyyy') || '-' }}</span>
+          <div class="grid grid-cols-3 gap-2 text-xs">
+            <div class="flex flex-col">
+              <span class="text-gray-500 font-medium">{{ t('label.previousKmReading', 'Previous KM') }}</span>
+              <span class="font-semibold text-gray-800 dark:text-gray-200">{{ lastKm }}</span>
+            </div>
+            <div class="flex flex-col">
+              <span class="text-gray-500 font-medium">{{ t('label.currentKm', 'Current KM') }}</span>
+              <span class="font-semibold text-gray-800 dark:text-gray-200">{{ basicInfo.kmReading || '-' }}</span>
+            </div>
+            <div class="flex flex-col">
+              <span class="text-gray-500 font-medium">{{ t('label.addKmRun', 'Add KM Run') }}</span>
+              <span class="font-semibold text-gray-800 dark:text-gray-200">{{ basicInfo.addKmRun || '-' }}</span>
+            </div>
+            <div class="flex flex-col">
+              <span class="text-gray-500 font-medium">{{ t('label.kmRun', 'Km Run') }}</span>
+              <span class="font-semibold text-gray-800 dark:text-gray-200">{{ kmRun }}</span>
+            </div>
+            <div class="flex flex-col">
+              <span class="text-gray-500 font-medium">{{ t('label.vehicleInDate', 'Vehicle In Date') }}</span>
+              <span class="font-semibold text-gray-800 dark:text-gray-200">{{ (basicInfo.vehicleInDate | date:'dd-MMM-yyyy') || '-' }}</span>
+            </div>
+            <div class="flex flex-col">
+              <span class="text-gray-500 font-medium">{{ t('label.expectedCompletionDate', 'Expected Completion') }}</span>
+              <span class="font-semibold text-gray-800 dark:text-gray-200">{{ (basicInfo.expectedCompletionDate | date:'dd-MMM-yyyy') || '-' }}</span>
+            </div>
           </div>
         </div>
-      </div>
 
-      <!-- Subsection 4: Personnel & Remarks -->
-      <div>
-        <h5 class="text-primary font-bold border-b pb-2 mb-3 flex items-center gap-2 m-0">
-          <i class="pi pi-users text-lg"></i>
-          {{ t('group.personnelAndRemarks', 'Personnel & Remarks') }}
-        </h5>
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div class="flex flex-col gap-1">
-            <span class="text-xs text-gray-500 font-semibold">{{ t('label.supervisor', 'Supervisor') }}</span>
-            <span class="font-medium text-gray-800">{{ supervisorName }}</span>
+        <!-- Personnel & Remarks -->
+        <div class="bg-surface-50 dark:bg-surface-900 border border-surface-200 dark:border-surface-700 rounded-lg p-3">
+          <div class="flex items-center gap-2 mb-2 pb-1.5 border-b border-surface-200 dark:border-surface-700">
+            <i class="pi pi-users text-primary text-base"></i>
+            <span class="font-bold text-sm text-surface-900 dark:text-surface-0">
+              {{ t('group.personnelAndRemarks', 'Personnel & Remarks') }}
+            </span>
           </div>
-          <div class="flex flex-col gap-1">
-            <span class="text-xs text-gray-500 font-semibold">{{ t('label.tyreSupervisor', 'Tyre Supervisor') }}</span>
-            <span class="font-medium text-gray-800">{{ tyreSupervisorName }}</span>
-          </div>
-          <div class="flex flex-col gap-1 md:col-span-2 lg:col-span-2">
-            <span class="text-xs text-gray-500 font-semibold">{{ t('label.remarks', 'Remarks') }}</span>
-            <span class="font-medium text-gray-800 whitespace-pre-line">{{ basicInfo.remarks || '-' }}</span>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="flex flex-col">
+              <span class="text-gray-500 font-medium">{{ t('label.supervisor', 'Supervisor') }}</span>
+              <span class="font-semibold text-gray-800 dark:text-gray-200 truncate">{{ supervisorName }}</span>
+            </div>
+            <div class="flex flex-col">
+              <span class="text-gray-500 font-medium">{{ t('label.tyreSupervisor', 'Tyre Supervisor') }}</span>
+              <span class="font-semibold text-gray-800 dark:text-gray-200 truncate">{{ tyreSupervisorName }}</span>
+            </div>
+            <div class="flex flex-col col-span-2">
+              <span class="text-gray-500 font-medium">{{ t('label.remarks', 'Remarks') }}</span>
+              <span class="font-semibold text-gray-800 dark:text-gray-200 whitespace-pre-line truncate">{{ basicInfo.remarks || '-' }}</span>
+            </div>
           </div>
         </div>
       </div>
@@ -259,3 +295,77 @@
     </p-table>
   </p-panel>
 </div>
+
+<!-- Driver Counselling Dialog -->
+<p-dialog 
+  [header]="t('label.driverCounselling', 'Driver Counselling History')" 
+  [(visible)]="counsellingDialogVisible" 
+  [modal]="true" 
+  [style]="{ width: '75vw' }" 
+  [breakpoints]="{ '960px': '85vw', '640px': '95vw' }"
+  [draggable]="false" 
+  [resizable]="false">
+  
+  <div class="py-2">
+    <p-table 
+      [value]="counsellingList" 
+      [loading]="counsellingLoading" 
+      styleClass="p-datatable-sm" 
+      [rowHover]="true"
+      [paginator]="true"
+      [rows]="5"
+      [rowsPerPageOptions]="[5, 10, 20]">
+      <ng-template pTemplate="header">
+        <tr>
+          <th>{{ t('label.date', 'Date') }}</th>
+          <th>{{ t('label.docNumber', 'Doc No.') }}</th>
+          <th>{{ t('label.counsellingType', 'Counselling Type') }}</th>
+          <th>{{ t('label.driver', 'Driver') }}</th>
+          <th>{{ t('label.fleetName', 'Fleet Name') }}</th>
+          <th>{{ t('label.segmentName', 'Segment Name') }}</th>
+          <th>{{ t('label.fleetSupervisor', 'Supervisor Name') }}</th>
+          <th>{{ t('label.remarks', 'Remarks') }}</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-item>
+        <tr>
+          <td>{{ (item.counceillingDate || item.counsellingDate || item.date || item.createdAt | date:'dd-MMM-yyyy') || '-' }}</td>
+          <td>{{ item.docNumber || '-' }}</td>
+          <td>{{ item.docType?.codeValue || item.counsellingType || item.type || '-' }}</td>
+          <td>{{ item.driver?.nameCode || item.driverName || driverInfo?.driverName || '-' }}</td>
+          <td>{{ item.fleetName || '-' }}</td>
+          <td>{{ item.segmentName || '-' }}</td>
+          <td>{{ item.fleetSupervisorName || '-' }}</td>
+          <td>{{ item.fleetSupervisorRemarks || item.remarks || '-' }}</td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="8" class="text-center p-4 text-gray-500">
+            {{ t('label.noCounsellingRecords', 'No counselling records found for this driver.') }}
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="flex justify-between items-center w-full">
+      <p-button 
+        [label]="t('buttons.openFullMaster', 'Open Counselling Master')" 
+        icon="pi pi-external-link" 
+        severity="secondary" 
+        [outlined]="true" 
+        size="small"
+        (onClick)="navigateToCounsellingMaster()">
+      </p-button>
+      <p-button 
+        [label]="t('buttons.close', 'Close')" 
+        icon="pi pi-times" 
+        severity="primary" 
+        size="small"
+        (onClick)="counsellingDialogVisible = false">
+      </p-button>
+    </div>
+  </ng-template>
+</p-dialog>

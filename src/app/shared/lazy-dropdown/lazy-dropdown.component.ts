@@ -38,6 +38,8 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
   @Input() selectedOptionData: any = null;
   @Output() valueChange = new EventEmitter<any>();
   @Output() optionSelect = new EventEmitter<any>();
+  @Output() onChange = new EventEmitter<any>();
+  @Output() onResponse = new EventEmitter<any>();
   @Input() responseTransform?: (res: any) => any[];
   @Input() appendToBody: boolean = true;
   @Input() showClear: boolean = true;
@@ -186,16 +188,18 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
 
   /** Merge new items into allLoadedOptions without duplicates (keyed by optionValue). */
   private mergeIntoAll(newItems: any[]): void {
-    const seen = new Set(
-      this.allLoadedOptions.map(o => String(this.getValueByPath(o, this.optionValue)))
-    );
-    for (const item of newItems) {
-      const val = String(this.getValueByPath(item, this.optionValue));
-      if (!seen.has(val)) {
-        seen.add(val);
-        this.allLoadedOptions.push(item);
+      const map = new Map<string, any>();
+      // Add existing items first
+      for (const item of this.allLoadedOptions) {
+        const key = String(this.getValueByPath(item, this.optionValue));
+        map.set(key, item);
       }
-    }
+      // Add/replace with new items
+      for (const item of newItems) {
+        const key = String(this.getValueByPath(item, this.optionValue));
+        map.set(key, item); // Replaces existing item if key already exists
+      }
+      this.allLoadedOptions = Array.from(map.values());
   }
 
   /** Filter allLoadedOptions by the current searchText and update options (instant, no API call). */
@@ -425,6 +429,10 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
 
     this.isLoading = true;
     this.cdr.markForCheck();
+    if(searchTerm){
+      this.allLoadedOptions = [];
+      this.options = [];
+    } 
     const activeRequestVersion = this.requestVersion;
     // Use explicit labelField first; fall back to payload.sortBy (the primary display field)
     // so the typed search value is always forwarded to the API even when labelField is not set.
@@ -455,6 +463,7 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
 
         // Merge new backend results into the full cache (de-duped)
         this.mergeIntoAll(data);
+        this.onResponse.emit(data);
         this.currentSearchFetchedCount += data.length;
         // hasMore tracks whether the backend has more pages for the current search
         this.hasMore = this.currentSearchFetchedCount < this.totalRecords;
@@ -498,6 +507,7 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
     this.onChangeCallback(this.value);
     this.onTouchedCallback();
     this.optionSelect.emit(option);
+    this.onChange.emit(option);
 
     this.isOpen = false;
     this.searchText = '';
@@ -519,6 +529,7 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
     this.onChangeCallback(null);
     this.onTouchedCallback();
     this.optionSelect.emit(null);
+    this.onChange.emit(null);
     this.cdr.markForCheck();
   }
 

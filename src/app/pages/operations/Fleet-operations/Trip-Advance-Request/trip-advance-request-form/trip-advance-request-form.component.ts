@@ -112,47 +112,38 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy, OnCha
   }
 
   get requestedAdvance(): number {
-    if (this.isEditMode || this.isViewMode) return this.getEditViewRequestedMetric('adv');
-    const val = this.tripAdvanceForm?.get('advanceAmount')?.value;
-    return (val !== null && val !== undefined && val !== '') ? val : (this.budgetDetails?.requestedAdvance || 0);
+    return this.getEditViewRequestedMetric('adv');
   }
 
   get requestedFuelLtr(): number {
-    if (this.isEditMode || this.isViewMode) return this.getEditViewRequestedMetric('fuelLtr');
-    const val = this.tripAdvanceForm?.get('hsdLtr')?.value;
-    return (val !== null && val !== undefined && val !== '') ? val : (this.budgetDetails?.requestedFuelLtr || 0);
+    return this.getEditViewRequestedMetric('fuelLtr');
   }
 
   get requestedFuelAmt(): number {
-    if (this.isEditMode || this.isViewMode) return this.getEditViewRequestedMetric('fuelAmt');
-    return this.budgetDetails?.requestedFuelAmt || 0;
+    return this.getEditViewRequestedMetric('fuelAmt');
   }
 
   get requestedOther(): number {
-    if (this.isEditMode || this.isViewMode) return this.getEditViewRequestedMetric('other');
-    return this.budgetDetails?.requestedOther || 0;
+    return this.getEditViewRequestedMetric('other');
   }
 
   private getEditViewRequestedMetric(type: 'adv' | 'fuelLtr' | 'fuelAmt' | 'other'): number {
     const advTypeStr = (this.selectedAdvanceTypeOption?.codeValue || '').toUpperCase();
-    const hsdLtrVal = this.tripAdvanceForm?.get('hsdLtr')?.value || this.budgetDetails?.requestedFuelLtr || 0;
-    const isFuel = this.isFuelTypeSelected || advTypeStr.includes('FUEL') || advTypeStr.includes('HSD') || hsdLtrVal > 0;
-    const isOther = advTypeStr.includes('OTHER') || (!isFuel && (this.budgetDetails?.requestedOther > 0 || this.budgetDetails?.other > 0));
-    const isRouteAdv = !isFuel && !isOther;
+    const isFuel = this.isFuelTypeSelected || advTypeStr.includes('FUEL') || advTypeStr.includes('HSD');
+    const isOther = advTypeStr.includes('OTHER');
+    const isRouteAdv = !isFuel && !isOther && advTypeStr !== '';
 
     if (type === 'adv') {
-      return isRouteAdv ? (this.tripAdvanceForm?.get('advanceAmount')?.value || this.budgetDetails?.requestedAdvance || 0) : 0;
+      return isRouteAdv ? (this.tripAdvanceForm?.get('advanceAmount')?.value || this.budgetDetails?.requestedAdvance || 0) : (this.budgetDetails?.requestedAdvance || 0);
     }
     if (type === 'fuelLtr') {
-      return isFuel ? (this.tripAdvanceForm?.get('hsdLtr')?.value || this.budgetDetails?.requestedFuelLtr || 0) : 0;
+      return isFuel ? (this.tripAdvanceForm?.get('hsdLtr')?.value || this.budgetDetails?.requestedFuelLtr || 0) : (this.budgetDetails?.requestedFuelLtr || 0);
     }
     if (type === 'fuelAmt') {
-      if (!isFuel) return 0;
-      const val = Math.abs(this.tripAdvanceForm?.get('advanceAmount')?.value || this.budgetDetails?.requestedFuelAmt || this.budgetDetails?.requestedAdvance || 0);
-      return val;
+      return isFuel ? (Math.abs(this.tripAdvanceForm?.get('advanceAmount')?.value || this.budgetDetails?.requestedFuelAmt || this.budgetDetails?.requestedAdvance || 0)) : (this.budgetDetails?.requestedFuelAmt || 0);
     }
     if (type === 'other') {
-      return isOther ? (this.tripAdvanceForm?.get('advanceAmount')?.value || this.budgetDetails?.requestedOther || this.budgetDetails?.requestedAdvance || 0) : 0;
+      return isOther ? (this.tripAdvanceForm?.get('advanceAmount')?.value || this.budgetDetails?.requestedOther || this.budgetDetails?.requestedAdvance || 0) : (this.budgetDetails?.requestedOther || 0);
     }
     return 0;
   }
@@ -271,28 +262,13 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy, OnCha
     if (hsdSourceId) this.onHsdSourceChange(hsdSourceId);
 
     if (data.vehicleId) {
-      this.onVehicleChange(data.vehicleId);
       if (this.isEditMode || this.isViewMode) {
-        this.budgetDetails = {
-          ...this.budgetDetails,
-          advance: data.budgetedCash || this.budgetDetails.advance,
-          fuel: data.budgetedDiesel || this.budgetDetails.fuel,
-          fuelLtr: data.budgetedDieselLtr || data.budgetedHSDLtr || this.budgetDetails.fuelLtr,
-          other: data.otherCashAdvance || this.budgetDetails.other,
-          requestedAdvance: data.advReqAmount !== undefined ? data.advReqAmount : (data.advanceAmount || this.budgetDetails.requestedAdvance),
-          requestedFuelLtr: data.advReqHSD !== undefined ? data.advReqHSD : (data.hsdLtr || this.budgetDetails.requestedFuelLtr),
-          requestedFuelAmt: data.advReqHSDAmount !== undefined ? data.advReqHSDAmount : (data.fuelAmount || this.budgetDetails.requestedFuelAmt),
-          requestedOther: data.advReqOther !== undefined ? data.advReqOther : (data.otherAmount || this.budgetDetails.requestedOther),
-          alreadyGivenAdvance: data.advDisbursedAmount || data.advanceGivenCash || this.budgetDetails.alreadyGivenAdvance,
-          alreadyGivenFuel: data.advHSDDisbursedAmount || data.advHSDDisbursed || this.budgetDetails.alreadyGivenFuel,
-          alreadyGivenFuelLtr: data.advHSDDisbursed || data.advHSDLtrDisbursed || data.givenDieselLtr || this.budgetDetails.alreadyGivenFuelLtr,
-          alreadyGivenOther: data.otherGivenCash || data.otherCashGiven || data.alreadyGivenOther || this.budgetDetails.alreadyGivenOther,
-          unsettledAdvance: data.unsettledCash || data.unsettledAdvance || this.budgetDetails.unsettledAdvance,
-          unsettledFuel: data.unsettledDiesel || data.unsettledFuel || this.budgetDetails.unsettledFuel,
-          unsettledFuelLtr: data.unsettledDieselLtr || data.unsettledFuelLtr || this.budgetDetails.unsettledFuelLtr,
-          unsettledOther: data.unsettledOtherCash || data.unsettledOther || this.budgetDetails.unsettledOther,
-          unsettledAmount: (data.unsettledCash || this.budgetDetails.unsettledAdvance) + (data.unsettledDiesel || this.budgetDetails.unsettledFuel) + (data.unsettledOtherCash || this.budgetDetails.unsettledOther)
-        };
+        const vNum = data.vehicleNumber || data.vehicle?.vehicleNumber || data.trip?.vehicleNumber || data.trip?.vehicle?.vehicleNumber || 'N/A';
+        const tNum = data.tripNumber || data.tripNo || data.trip?.tripNumber || data.trip?.tripNo || 'N/A';
+        const tripId = data.tripId || data.trip?.id;
+        this.fetchFinancialDetails(vNum, tNum, tripId);
+      } else {
+        this.onVehicleChange(data.vehicleId);
       }
     }
 
@@ -334,16 +310,8 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy, OnCha
 
               const vNum = trip.vehicleNumber || trip.vehicle?.vehicleNumber || 'N/A';
               const tNum = trip.tripNumber || trip.tripNo || 'N/A';
-              const budget$ = this.tripAdvanceRequestService.getBudgetAssignment(vNum, tNum).pipe(catchError(() => of(null)));
-              const unsettled$ = this.tripAdvanceRequestService.getUnsettledAdvance(vNum).pipe(catchError(() => of(null)));
-
-              forkJoin({ budget: budget$, unsettled: unsettled$ })
-                .pipe(takeUntil(this.destroy$))
-                .subscribe({
-                  next: (res: any) => {
-                    this.budgetDetails = this.extractBudgetAndUnsettled(res.budget, res.unsettled);
-                  }
-                });
+              const tripId = trip.id;
+              this.fetchFinancialDetails(vNum, tNum, tripId);
             } else {
               if ('endDate' in filters) {
                 fetchAllData({});
@@ -574,44 +542,97 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy, OnCha
     };
   }
 
-  private extractBudgetAndUnsettled(budgetRes: any, unsettledRes: any): any {
+  private fetchFinancialDetails(vNum: string, tNum: string, tripId: string): void {
+    const budget$ = this.tripAdvanceRequestService.getBudgetAssignment(vNum, tNum).pipe(catchError(() => of(null)));
+    const unsettled$ = this.tripAdvanceRequestService.getUnsettledAdvance(vNum).pipe(catchError(() => of(null)));
+    const requests$ = tripId
+      ? this.tripAdvanceRequestService.getTripAdvanceRequests({
+        filters: { tripId: { equals: tripId } },
+        include: { advanceType: { include: { advanceType: true } }, status: true }
+      }).pipe(catchError(() => of(null)))
+      : of(null);
+
+    forkJoin({ budget: budget$, unsettled: unsettled$, requests: requests$ })
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (res: any) => {
+          this.budgetDetails = this.extractBudgetAndUnsettled(res.budget, res.unsettled, res.requests);
+        }
+      });
+  }
+
+  private extractBudgetAndUnsettled(budgetRes: any, unsettledRes: any, requestsRes?: any): any {
     let b = budgetRes?.data?.data || budgetRes?.data || budgetRes || {};
     if (Array.isArray(b)) b = b[0] || {};
 
     let u = unsettledRes?.data || unsettledRes || {};
     if (Array.isArray(u)) u = u[0] || {};
 
+    let reqs = requestsRes?.data?.data || requestsRes?.data || requestsRes || [];
+    if (!Array.isArray(reqs)) reqs = [];
+
     const advance = b.budgetAmount || b.advance || b.budgetedCash || 0;
     const fuel = b.budgetedHSDAmount || b.fuel || b.budgetedDiesel || 0;
     const fuelLtr = b.budgetedHSD || b.budgetedHSDLtr || b.budgetedDieselLtr || b.budgetedHsdLtr || 0;
-    const other = b.otherCashAdvance || b.other || 0;
+    const other = b.otherBudgetedCash || b.otherCashAdvance || b.other || 0;
 
     const alreadyGivenAdvance = b.advDisbursedAmount || b.alreadyGivenAdvance || b.advanceGivenCash || 0;
     const alreadyGivenFuel = b.advHSDDisbursedAmount || b.alreadyGivenFuel || b.fuelGiven || 0;
     const alreadyGivenFuelLtr = b.advHSDDisbursed || b.alreadyGivenFuelLtr || b.advHSDLtrDisbursed || b.givenDieselLtr || 0;
-    const alreadyGivenOther = b.alreadyGivenOther || b.otherGivenCash || b.otherCashGiven || 0;
+    const alreadyGivenOther = b.advOtherDisbursedAmount || b.alreadyGivenOther || b.otherGivenCash || b.otherCashGiven || 0;
 
-    const unsettledAdvance = u.unsettledCash || u.unsettledAdvance || u.budgetAmount || u.advReqAmount || u.advance || 0;
-    const unsettledFuel = u.unsettledDiesel || u.unsettledFuel || u.budgetedHSDAmount || u.advReqHSDAmount || u.fuel || 0;
-    const unsettledFuelLtr = u.unsettledDieselLtr || u.unsettledFuelLtr || u.unsettledHsdLtr || u.budgetedHSD || 0;
-    const unsettledOther = u.unsettledOther || u.unsettledOtherCash || u.other || 0;
+    const unsettledAdvance = u.advReqAmount || u.unsettledCash || u.unsettledAdvance || 0;
+    const unsettledFuel = u.advReqHSDAmount || u.unsettledDiesel || u.unsettledFuel || 0;
+    const unsettledFuelLtr = u.advReqHSD || u.unsettledDieselLtr || u.unsettledFuelLtr || 0;
+    const unsettledOther = u.advReqOtherAmount || u.unsettledOther || u.unsettledOtherCash || 0;
 
-    const requestedAdvance = b.advReqAmount || u.advReqAmount || 0;
-    const requestedFuelLtr = b.advReqHSD || u.advReqHSD || 0;
-    const requestedFuelAmt = b.advReqHSDAmount || u.advReqHSDAmount || 0;
-    const requestedOther = b.advReqOther || u.advReqOther || 0;
+    let requestedAdvance = 0;
+    let requestedFuelLtr = 0;
+    let requestedFuelAmt = 0;
+    let requestedOther = 0;
+
+    if (reqs.length > 0) {
+      reqs.forEach((req: any) => {
+        const statusStr = (req.status?.codeValue || req.status || '').toUpperCase();
+        if (statusStr === 'REJECTED' || statusStr === 'CANCELLED') {
+          return;
+        }
+
+        const advTypeStr = (req.advanceType?.advanceType?.codeValue || req.advanceType?.codeValue || '').toUpperCase();
+        const hsdLtrVal = req.hsdLtr || 0;
+        const isFuel = advTypeStr.includes('FUEL') || advTypeStr.includes('HSD') || hsdLtrVal > 0;
+        const isOther = advTypeStr.includes('OTHER');
+        const isRouteAdv = !isFuel && !isOther;
+
+        if (isRouteAdv) {
+          requestedAdvance += req.advanceAmount || 0;
+        } else if (isFuel) {
+          requestedFuelLtr += hsdLtrVal;
+          requestedFuelAmt += req.advanceAmount || 0;
+        } else if (isOther) {
+          requestedOther += req.advanceAmount || 0;
+        }
+      });
+    } else {
+      requestedAdvance = b.advReqAmount || 0;
+      requestedFuelLtr = b.advReqHSD || 0;
+      requestedFuelAmt = b.advReqHSDAmount || 0;
+      requestedOther = b.advReqOtherAmount || b.advReqOther || 0;
+    }
 
     return {
       advance, fuel, fuelLtr, other,
       requestedAdvance, requestedFuelLtr, requestedFuelAmt, requestedOther,
       alreadyGivenAdvance, alreadyGivenFuel, alreadyGivenFuelLtr, alreadyGivenOther,
       unsettledAdvance, unsettledFuel, unsettledFuelLtr, unsettledOther,
-      unsettledAmount: unsettledAdvance + unsettledFuel + unsettledOther
+      unsettledAmount: u.unsettledAmount || unsettledAdvance
     };
   }
 
   private buildSubmitPayload(formVal: any, isSubmitAction: boolean): any {
     const vNumber = this.tripDetails?.vehicleNumber || this.tripDetails?.vehicle?.vehicleNumber || 'N/A';
+    const advTypeStr = (this.selectedAdvanceTypeOption?.codeValue || '').toUpperCase();
+    const isOther = advTypeStr.includes('OTHER');
     return {
       vehicleNumber: vNumber,
       vehicleId: formVal.vehicleId,
@@ -646,7 +667,7 @@ export class TripAdvanceRequestFormComponent implements OnInit, OnDestroy, OnCha
       advDisbursedAmount: this.budgetDetails?.alreadyGivenAdvance || 0,
       advHSDDisbursed: this.budgetDetails?.alreadyGivenFuelLtr || 0,
       advHSDDisbursedAmount: this.budgetDetails?.alreadyGivenFuel || 0,
-      otherCashAdvance: this.budgetDetails?.other || 0,
+      otherCashAdvance: isOther ? (formVal.advanceAmount || 0) : (this.budgetDetails?.other || 0),
       otherGivenCash: this.budgetDetails?.alreadyGivenOther || 0,
       unsettledCash: this.budgetDetails?.unsettledAdvance || 0,
       unsettledDiesel: this.budgetDetails?.unsettledFuel || 0,

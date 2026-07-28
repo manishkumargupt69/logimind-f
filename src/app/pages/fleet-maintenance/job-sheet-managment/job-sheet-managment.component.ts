@@ -1,4 +1,4 @@
-import { MasterListComponent } from '@/shared/master-list.component';
+import { MasterListComponent, MasterListEditConfig } from '@/shared/master-list.component';
 import { Component, inject, OnInit } from '@angular/core';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -38,6 +38,11 @@ export class JobSheetManagmentComponent implements OnInit {
   }
 
   readonly tableKey = 'JOB-SHEET';
+
+  readonly editConfig: MasterListEditConfig = {
+    apiEndpoint: JOB_SHEET_MANAGMENT_ENDPOINTS.UPDATE,
+    httpMethod: 'PUT'
+  };
 
   readonly approvalHistoryConfig: ApprovalHistoryConfig = {
     endpoint: `${JOB_SHEET_MANAGMENT_ENDPOINTS.GET_DETAIL}/:id`,
