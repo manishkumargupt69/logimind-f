@@ -66,6 +66,30 @@ export const FLEET_MAINTENANCE_ROUTES: Routes = [
                 path: 'tyre-jobsheet',
                 data: { breadcrumb: 'Tyre Job Sheet' },
                 loadComponent: () => import('./tyre-jobsheet/tyre-jobsheet.component').then(m => m.TyreJobsheetComponent)
+            },
+            {
+                path: 'gate-pass',
+                pathMatch: 'full',
+                data: { breadcrumb: 'Gate Pass' },
+                loadComponent: () => import('@/pages/fleet-maintenance/tyre-fleet-managment/gate-pass/gate-pass.component').then(m => m.GatePassComponent)
+            },
+            {
+                path: 'gate-pass/form',
+                pathMatch: 'full',
+                data: { breadcrumb: 'Gate Pass Form' },
+                loadComponent: () => import('@/pages/fleet-maintenance/tyre-fleet-managment/gate-pass/gate-pass-form/gate-pass-form.component').then(m => m.GatePassFormComponent)
+            },
+            {
+                path: 'tyre-fleet-managment/gate-pass',
+                pathMatch: 'full',
+                data: { breadcrumb: 'Gate Pass' },
+                loadComponent: () => import('@/pages/fleet-maintenance/tyre-fleet-managment/gate-pass/gate-pass.component').then(m => m.GatePassComponent)
+            },
+            {
+                path: 'tyre-fleet-managment/gate-pass/form',
+                pathMatch: 'full',
+                data: { breadcrumb: 'Gate Pass Form' },
+                loadComponent: () => import('@/pages/fleet-maintenance/tyre-fleet-managment/gate-pass/gate-pass-form/gate-pass-form.component').then(m => m.GatePassFormComponent)
             }
         ]
     }
