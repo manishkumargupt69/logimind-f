@@ -6306,7 +6306,7 @@ export class MasterFieldConfigService {
                 name: 'additionalName',
                 label: 'label.name',
                 colClass: 'col-span-3',
-                showWhen: { noneOf: [{ field: 'typeId', value: 'Consignor-Consignee', matchByLabel: true }, { field: 'typeId', value: '' }] },
+                showWhen: { noneOf: [{ field: 'typeId', value: 'Consignor-Consignee', matchByLabel: true }, { field: 'typeId', value: null }] },
                 config: {
                   type: 'text',
                   editable: true,
