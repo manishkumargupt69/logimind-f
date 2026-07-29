@@ -2776,7 +2776,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         bookingRequestId: [''], // CN add-only: selected booking to prefill from
         gcTypeId: [null], // CN Type for CN page
         gcDate: [new Date(), this.fromPage === 'CN' ? Validators.required : []],// for CN page
-        customerPRRef: ['', this.fromPage === 'BR' ? Validators.required : []], // Should be Unique for same customer
+        customerPRRef: [''], // Should be Unique for same customer
         brDateTime: [new Date(), this.fromPage === 'BR' ? Validators.required : []], // Default System Date
         loadWeightUom: [''],
         loadWeight: [0],
