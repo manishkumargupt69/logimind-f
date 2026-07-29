@@ -206,6 +206,7 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
   private applyClientFilter(): void {
     if (!this.searchText) {
       this.options = [...this.allLoadedOptions];
+      this.onResponse.emit(this.options);
       return;
     }
     const lower = this.searchText.toLowerCase();
@@ -213,6 +214,7 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
       const label = String(this.getValueByPath(opt, this.optionLabel) ?? '').toLowerCase();
       return label.includes(lower);
     });
+    this.onResponse.emit(this.options);
   }
 
   /**
@@ -463,7 +465,6 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
 
         // Merge new backend results into the full cache (de-duped)
         this.mergeIntoAll(data);
-        this.onResponse.emit(data);
         this.currentSearchFetchedCount += data.length;
         // hasMore tracks whether the backend has more pages for the current search
         this.hasMore = this.currentSearchFetchedCount < this.totalRecords;
