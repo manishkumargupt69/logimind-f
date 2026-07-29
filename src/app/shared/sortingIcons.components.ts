@@ -9,12 +9,16 @@ import { CommonModule } from '@angular/common';
   imports: [CommonModule],
   template: `
     <div class="custom-header">
-      <div class="header-left" (click)="onSortRequested()" title="Click to sort">
-        <span class="header-text">{{ params.displayName }}</span>
+      <div class="header-left" (click)="onSortRequested()" [title]="'Click to sort ' + (params.displayName || '')">
+        <span class="header-text" [class.header-text--filtered]="isFilterActive">{{ params.displayName }}</span>
         <i [ngClass]="sortIcon" class="sort-icon"></i>
       </div>
-      <div *ngIf="isFilterEnabled()" class="header-right" (click)="onMenuClicked($event)" title="Filter">
-        <i class="pi pi-filter filter-icon"></i>
+      <div
+        *ngIf="isFilterEnabled()"
+        class="header-right"
+        (click)="onMenuClicked($event)"
+        [title]="isFilterActive ? 'Filter active on ' + (params.displayName || '') + ' (Click to modify/clear)' : 'Filter ' + (params.displayName || '')">
+        <i [ngClass]="isFilterActive ? 'pi pi-filter-fill filter-icon filter-icon--active' : 'pi pi-filter filter-icon'"></i>
       </div>
     </div>
   `,
@@ -49,6 +53,11 @@ import { CommonModule } from '@angular/common';
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      transition: font-weight 0.2s ease;
+    }
+
+    .header-text--filtered {
+      font-weight: 700 !important;
     }
 
     .sort-icon {
@@ -66,34 +75,59 @@ import { CommonModule } from '@angular/common';
       cursor: pointer !important;
       width: 24px !important;
       min-width: 24px !important;
+      height: 24px !important;
       margin-left: auto !important; /* force right edge */
       user-select: none !important;
       flex-shrink: 0 !important;
     }
 
     .filter-icon {
-      font-size: 0.8em !important;
+      font-size: 0.85em !important;
       color: var(--topbar-item-text-color) !important;
+      transition: color 0.2s ease;
+    }
+
+    .filter-icon--active {
+      color: #ef4444 !important;
     }
   `]
 })
 export class SortAlwaysHeaderComponent implements IHeaderAngularComp {
   params!: IHeaderParams;
   sortIcon = 'pi pi-sort-alt';
+  isFilterActive = false;
+
+  private filterListener: (() => void) | null = null;
+  private sortListener: (() => void) | null = null;
 
   agInit(params: IHeaderParams): void {
     this.params = params;
     this.updateSortIcon();
+    this.updateFilterState();
 
-    this.params.column.addEventListener('sortChanged', () => {
-      this.updateSortIcon();
-    });
+    this.sortListener = () => this.updateSortIcon();
+    this.filterListener = () => this.updateFilterState();
+
+    this.params.column.addEventListener('sortChanged', this.sortListener);
+    this.params.column.addEventListener('filterChanged', this.filterListener);
   }
 
   refresh(params: IHeaderParams): boolean {
     this.params = params;
     this.updateSortIcon();
+    this.updateFilterState();
     return true;
+  }
+
+  destroy(): void {
+    if (this.params?.column) {
+      if (this.sortListener) {
+        this.params.column.removeEventListener('sortChanged', this.sortListener);
+      }
+      if (this.filterListener) {
+        this.params.column.removeEventListener('filterChanged', this.filterListener);
+      }
+    }
   }
 
   updateSortIcon() {
@@ -104,6 +138,12 @@ export class SortAlwaysHeaderComponent implements IHeaderAngularComp {
       this.sortIcon = 'pi pi-sort-amount-down';
     } else {
       this.sortIcon = 'pi pi-sort-alt';
+    }
+  }
+
+  updateFilterState() {
+    if (this.params?.column) {
+      this.isFilterActive = this.params.column.isFilterActive();
     }
   }
 
