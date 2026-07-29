@@ -64,14 +64,14 @@
         </div>
 
         <div class="form-field col-span-3"
-            *ngIf="gsrnForm.get('gsrnBasisId')?.value === 'a18f2ebf-1da1-4947-bc39-7f9172dafdd0'">
+            *ngIf="getGsrnBasisLabel(gsrnForm.get('gsrnBasisId')?.value) === 'DeliveryChallan'">
             <label for="deliveryChallan" class="form-label">Delivery Challan</label>
             <input id="deliveryChallan" type="text" pInputText formControlName="deliveryChallan"
                 placeholder="Enter Delivery Challan" [readonly]="isReadOnly" class="w-full" />
         </div>
 
         <div class="form-field col-span-3"
-            *ngIf="gsrnForm.get('gsrnBasisId')?.value === 'a18f2ebf-1da1-4947-bc39-7f9172dafdd0'">
+            *ngIf="getGsrnBasisLabel(gsrnForm.get('gsrnBasisId')?.value) === 'DeliveryChallan'">
             <label for="deliveryChallanDate" class="form-label"> Delivery Challan Date</label>
             <p-datepicker id="deliveryChallanDate" appendTo="body" formControlName="deliveryChallanDate" dateFormat="dd-M-yy"
                 placeholder="Select Delivery Challan Date" class="w-full" [disabled]="isReadOnly"
@@ -82,13 +82,13 @@
         </div>
 
         <div class="form-field col-span-3"
-            *ngIf="gsrnForm.get('gsrnBasisId')?.value === '13838246-be16-4693-9497-73503fac8bcf'">
+            *ngIf="getGsrnBasisLabel(gsrnForm.get('gsrnBasisId')?.value) === 'Invoice'">
             <label for="invoice" class="form-label">Invoice</label>
             <input id="invoice" type="text" pInputText formControlName="invoice" placeholder="Enter Invoice"
                 [readonly]="isReadOnly" class="w-full" />
         </div>
         <div class="form-field col-span-3"
-            *ngIf="gsrnForm.get('gsrnBasisId')?.value === '13838246-be16-4693-9497-73503fac8bcf'">
+            *ngIf="getGsrnBasisLabel(gsrnForm.get('gsrnBasisId')?.value) === 'Invoice'">
             <label for="invoiceDate" class="form-label"> Invoice Date</label>
             <p-datepicker id="invoiceDate" appendTo="body" formControlName="invoiceDate" dateFormat="dd-M-yy"
                 placeholder="Select Invoice Date" class="w-full" [disabled]="isReadOnly" [showIcon]="!isReadOnly"
@@ -180,7 +180,7 @@
             </div>
             <div class="form-field col-span-3">
                 <label for="invStatusId" class="form-label">Inventory Status <span style="color: black">*</span></label>
-                <p-dropdown [disabled]="true" [readonly]="true" formControlName="invStatusId"
+                <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="invStatusId"
                     [options]="inventoryOptions" optionLabel="label" optionValue="value"
                     placeholder="Select Stock Status" class="w-full"
                     (filter)="onInventoryStatusDropdownTypeahead($event)" [showClear]="false"></p-dropdown>
@@ -321,7 +321,7 @@
                     </td>
                     <td>
                         <p-dropdown formControlName="invStatusId" [options]="inventoryOptions" optionLabel="label"
-                            optionValue="value" class="w-full" appendTo="body" [disabled]="true" [readonly]="true"
+                            optionValue="value" class="w-full" appendTo="body" [disabled]="isReadOnly" [readonly]="isReadOnly"
                             placeholder="select Inventory"></p-dropdown>
                     </td>
                     <td><input formControlName="remarks" class="tableInput" /></td>
