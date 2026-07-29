@@ -972,7 +972,7 @@ export class GsrnFormComponent {
           include: {
             item: { select: { nameCode: true, serialNumber: true } },
             itemSubGroup: { select: { nameCode: true } },
-            itemStatus: { select: { codeValue: true } },
+            itemStatus: { select: { status: true, code:true,id:true } },
             gsrnSerial: true
           }
         },
