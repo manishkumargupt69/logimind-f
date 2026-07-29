@@ -1314,10 +1314,37 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
 
+
+  clearFormControls(form: FormGroup, keys: string[]): void {
+    keys.forEach(key => {
+      const control = form.get(key);
+
+      if (!control) return;
+
+      if (control instanceof FormArray) {
+        control.clear(); // Makes it []
+      } else if (control instanceof FormControl) {
+        control.setValue(null);
+      } else if (control instanceof FormGroup) {
+        // Optional: reset all controls inside nested FormGroup
+        Object.keys(control.controls).forEach(childKey => {
+          const childControl = control.get(childKey);
+          if (childControl instanceof FormControl) {
+            childControl.setValue(null);
+          } else if (childControl instanceof FormArray) {
+            childControl.clear();
+          }
+        });
+      }
+    });
+  }
+
   private setupShipPointNameAutoFill() {
     if (this.master !== 'ship-point' || !this.form) return;
     // Unsubscribe previous if any
     if (this._shipPointNameAutoFillSub) this._shipPointNameAutoFillSub.unsubscribe();
+
+    this.clearFormControls(this.form, ['additionalName','dealerName']);
 
     const dealerNameCtrl = this.form.get('dealerName');
     const additionalNameCtrl = this.form.get('additionalName');
@@ -2658,6 +2685,14 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
         }
         else {
           control.enable({ emitEvent: false });
+        }
+
+        // Repatch initial value in edit mode when field with showWhen becomes visible
+        if (field.showWhen && this.isEditMode && this.initialValue && this.initialValue[field.name] !== undefined) {
+          const patchVal = this.initialValue[field.name];
+          if ((control.value === null || control.value === undefined || control.value === '') && patchVal !== null && patchVal !== undefined) {
+            control.setValue(patchVal, { emitEvent: false });
+          }
         }
       } else {
         control.clearValidators();

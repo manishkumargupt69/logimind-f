@@ -141,7 +141,7 @@
                 <label for="customerPRRef">
                   {{ t('label.customerRef', 'Customer Ref#') }} <span class="required" *ngIf="isFieldRequired('customerPRRef')">*</span>
                 </label>
-                <input pInputText id="customerPRRef" [disabled]="isReadOnly" [readonly]="isReadOnly" required
+                <input pInputText id="customerPRRef" [disabled]="isReadOnly" [readonly]="isReadOnly"
                   formControlName="customerPRRef" [placeholder]="t('placeholder.enterCustomerReference', 'Enter Customer Reference')" class="w-full" />
                 <div class="error-message"
                   *ngIf="bookingForm.get('customerPRRef')?.invalid && bookingForm.get('customerPRRef')?.touched">
