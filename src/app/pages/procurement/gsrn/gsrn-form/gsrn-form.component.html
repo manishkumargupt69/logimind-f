@@ -180,7 +180,7 @@
             </div>
             <div class="form-field col-span-3">
                 <label for="invStatusId" class="form-label">Inventory Status <span style="color: black">*</span></label>
-                <p-dropdown [disabled]="true" [readonly]="true" formControlName="invStatusId"
+                <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="invStatusId"
                     [options]="inventoryOptions" optionLabel="label" optionValue="value"
                     placeholder="Select Stock Status" class="w-full"
                     (filter)="onInventoryStatusDropdownTypeahead($event)" [showClear]="false"></p-dropdown>
@@ -321,7 +321,7 @@
                     </td>
                     <td>
                         <p-dropdown formControlName="invStatusId" [options]="inventoryOptions" optionLabel="label"
-                            optionValue="value" class="w-full" appendTo="body" [disabled]="true" [readonly]="true"
+                            optionValue="value" class="w-full" appendTo="body" [disabled]="isReadOnly" [readonly]="isReadOnly"
                             placeholder="select Inventory"></p-dropdown>
                     </td>
                     <td><input formControlName="remarks" class="tableInput" /></td>
