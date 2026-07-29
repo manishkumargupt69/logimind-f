@@ -314,11 +314,19 @@
                             </div>
                             <div class="form-field col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3">
                                 <label class="form-label">{{ t('label.startDate', 'Start Date') }} <span class="required-mark">*</span></label>
-                                <input pInputText type="date" formControlName="startDate" class="w-full p-inputtext-sm" />
+                                <p-datepicker formControlName="startDate" dateFormat="dd-M-yy" [appendTo]="'body'"
+                                    class="w-full" [showIcon]="!isReadOnly" [disabled]="isReadOnly"
+                                    [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly" [style]="{'width': '100%'}"
+                                    placeholder="{{ t('placeholder.selectStartDate', 'Select Start Date') }}">
+                                </p-datepicker>
                             </div>
                             <div class="form-field col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3">
                                 <label class="form-label">{{ t('label.endDate', 'End Date') }} <span class="required-mark">*</span></label>
-                                <input pInputText type="date" formControlName="endDate" class="w-full p-inputtext-sm" />
+                                <p-datepicker formControlName="endDate" dateFormat="dd-M-yy" [appendTo]="'body'"
+                                    class="w-full" [showIcon]="!isReadOnly" [disabled]="isReadOnly"
+                                    [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly" [style]="{'width': '100%'}"
+                                    placeholder="{{ t('placeholder.selectEndDate', 'Select End Date') }}">
+                                </p-datepicker>
                             </div>
                             <div class="form-field col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3">
                                 <label class="form-label">{{ t('label.rate', 'Rate') }} <span class="required-mark">*</span></label>
@@ -371,7 +379,7 @@
                             </div>
 
                             <div class="col-span-12 flex justify-end gap-2 items-center border-t border-gray-200 pt-3 mt-2 pb-1">
-                                <button pButton type="button" class="p-button-secondary p-button-outlined p-button-sm" icon="pi pi-times" [label]="t('buttons.cancel', 'Cancel')" (click)="cancelRateChartTopForm()"></button>
+                                <button pButton type="button" class="p-button-secondary p-button-outlined p-button-sm" icon="pi pi-refresh" [label]="t('buttons.clear', 'Clear')" (click)="cancelRateChartTopForm()"></button>
                                 <button pButton type="button" class="p-button-primary p-button-sm" icon="pi pi-plus" [label]="t('buttons.add', 'Add')" (click)="addRateChartFromTopForm()"></button>
                             </div>
                         </div>
@@ -381,7 +389,8 @@
                             <app-sortable-filter-table [data]="rateChartsData()" [columns]="transportColumns"
                                 [cellTemplates]="transportCellTemplates" [actionTemplate]="transportRowActions"
                                 [actionHeader]="t('label.actions', 'Actions')" [frozenActionColumn]="true"
-                                [emptyMessage]="t('label.noDataFound', 'No rate charts added yet.')">
+                                [emptyMessage]="t('label.noDataFound', 'No rate charts added yet.')"
+                                [download]="true" [exportFileName]="'transport-rate-charts'">
                             </app-sortable-filter-table>
                         </div>
 
@@ -821,11 +830,19 @@
                             </div>
                             <div class="form-field col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3">
                                 <label class="form-label">{{ t('label.startDate', 'Start Date') }} <span class="required-mark">*</span></label>
-                                <input pInputText type="date" formControlName="startDate" class="w-full p-inputtext-sm" />
+                                <p-datepicker formControlName="startDate" dateFormat="dd-M-yy" [appendTo]="'body'"
+                                    class="w-full" [showIcon]="!isReadOnly" [disabled]="isReadOnly"
+                                    [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly" [style]="{'width': '100%'}"
+                                    placeholder="{{ t('placeholder.selectStartDate', 'Select Start Date') }}">
+                                </p-datepicker>
                             </div>
                             <div class="form-field col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3">
                                 <label class="form-label">{{ t('label.endDate', 'End Date') }} <span class="required-mark">*</span></label>
-                                <input pInputText type="date" formControlName="endDate" class="w-full p-inputtext-sm" />
+                                <p-datepicker formControlName="endDate" dateFormat="dd-M-yy" [appendTo]="'body'"
+                                    class="w-full" [showIcon]="!isReadOnly" [disabled]="isReadOnly"
+                                    [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly" [style]="{'width': '100%'}"
+                                    placeholder="{{ t('placeholder.selectEndDate', 'Select End Date') }}">
+                                </p-datepicker>
                             </div>
                             <div class="form-field col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3">
                                 <label class="form-label">{{ t('label.rateBasis', 'Rate Basis') }} <span class="required-mark">*</span></label>
@@ -878,7 +895,7 @@
                             </div>
 
                             <div class="col-span-12 flex justify-end gap-2 items-center border-t border-gray-200 pt-3 mt-2 pb-1">
-                                <button pButton type="button" class="p-button-secondary p-button-outlined p-button-sm" icon="pi pi-times" [label]="t('buttons.cancel', 'Cancel')" (click)="cancelNtRateChartTopForm()"></button>
+                                <button pButton type="button" class="p-button-secondary p-button-outlined p-button-sm" icon="pi pi-refresh" [label]="t('buttons.clear', 'Clear')" (click)="cancelNtRateChartTopForm()"></button>
                                 <button pButton type="button" class="p-button-primary p-button-sm" icon="pi pi-plus" [label]="t('buttons.add', 'Add')" (click)="addNtRateChartFromTopForm()"></button>
                             </div>
                         </div>
@@ -888,7 +905,8 @@
                             <app-sortable-filter-table [data]="ntRateChartsData()" [columns]="ntColumns"
                                 [cellTemplates]="ntCellTemplates" [actionTemplate]="ntRowActions"
                                 [actionHeader]="t('label.actions', 'Actions')" [frozenActionColumn]="true"
-                                [emptyMessage]="t('label.noDataFound', 'No rate charts added yet.')">
+                                [emptyMessage]="t('label.noDataFound', 'No rate charts added yet.')"
+                                [download]="true" [exportFileName]="'non-transport-rate-charts'">
                             </app-sortable-filter-table>
                         </div>
 
@@ -1479,7 +1497,8 @@
             <div class="tabular-table-container mt-2">
                 <app-sortable-filter-table [data]="dieselsData()" [columns]="dieselColumns"
                     [cellTemplates]="dieselCellTemplates" [actionTemplate]="dieselActionCell"
-                    [actionHeader]="t('label.action', 'Action')" [frozenActionColumn]="true">
+                    [actionHeader]="t('label.action', 'Action')" [frozenActionColumn]="true"
+                    [download]="true" [exportFileName]="'diesel-escalation'">
                 </app-sortable-filter-table>
             </div>
         </div>
@@ -1729,7 +1748,8 @@
             <div class="tabular-table-container">
                 <app-sortable-filter-table tableKey="EXCEPTION" [data]="exceptionsData()" [columns]="exceptionColumns"
                     [cellTemplates]="exceptionCellTemplates" [actionTemplate]="excActionCell"
-                    [actionHeader]="t('label.action', 'Action')" [frozenActionColumn]="true">
+                    [actionHeader]="t('label.action', 'Action')" [frozenActionColumn]="true"
+                    [download]="true" [exportFileName]="'exception-time'">
                 </app-sortable-filter-table>
             </div>
         </div>
@@ -2018,15 +2038,17 @@
                             <span *ngIf="!hasRowError(row)">{{ row.mapped.transitTime }}</span>
                         </td>
                         <td class="excel-td">
-                            <input *ngIf="hasRowError(row)" class="excel-inline-input" type="date"
+                            <p-datepicker *ngIf="hasRowError(row)" dateFormat="dd-M-yy" [appendTo]="'body'"
                                 [(ngModel)]="row.mapped.startDate" [ngModelOptions]="{standalone:true}"
-                                (ngModelChange)="onTransportRowFieldChange(row)" />
+                                (ngModelChange)="onTransportRowFieldChange(row)" [style]="{'width':'100%'}">
+                            </p-datepicker>
                             <span *ngIf="!hasRowError(row)">{{ row.mapped.startDate | date:'dd-MMM-yyyy' }}</span>
                         </td>
                         <td class="excel-td">
-                            <input *ngIf="hasRowError(row)" class="excel-inline-input" type="date"
+                            <p-datepicker *ngIf="hasRowError(row)" dateFormat="dd-M-yy" [appendTo]="'body'"
                                 [(ngModel)]="row.mapped.endDate" [ngModelOptions]="{standalone:true}"
-                                (ngModelChange)="onTransportRowFieldChange(row)" />
+                                (ngModelChange)="onTransportRowFieldChange(row)" [style]="{'width':'100%'}">
+                            </p-datepicker>
                             <span *ngIf="!hasRowError(row)">{{ row.mapped.endDate | date:'dd-MMM-yyyy' }}</span>
                         </td>
                         <td class="excel-td">
@@ -2249,15 +2271,17 @@
                             <span>{{ row.mapped.deliveryZone || '-' }}</span>
                         </td> -->
                         <td class="excel-td">
-                            <input *ngIf="hasRowError(row)" class="excel-inline-input" type="date"
+                            <p-datepicker *ngIf="hasRowError(row)" dateFormat="dd-M-yy" [appendTo]="'body'"
                                 [(ngModel)]="row.mapped.startDate" [ngModelOptions]="{standalone:true}"
-                                (ngModelChange)="onNtRowFieldChange(row)" />
+                                (ngModelChange)="onNtRowFieldChange(row)" [style]="{'width':'100%'}">
+                            </p-datepicker>
                             <span *ngIf="!hasRowError(row)">{{ row.mapped.startDate | date:'dd-MMM-yyyy' }}</span>
                         </td>
                         <td class="excel-td">
-                            <input *ngIf="hasRowError(row)" class="excel-inline-input" type="date"
+                            <p-datepicker *ngIf="hasRowError(row)" dateFormat="dd-M-yy" [appendTo]="'body'"
                                 [(ngModel)]="row.mapped.endDate" [ngModelOptions]="{standalone:true}"
-                                (ngModelChange)="onNtRowFieldChange(row)" />
+                                (ngModelChange)="onNtRowFieldChange(row)" [style]="{'width':'100%'}">
+                            </p-datepicker>
                             <span *ngIf="!hasRowError(row)">{{ row.mapped.endDate | date:'dd-MMM-yyyy' }}</span>
                         </td>
                         <td class="excel-td">

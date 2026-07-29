@@ -359,7 +359,9 @@ export const ITEM_ENDPOINTS = {
     GET_ALL: `item/search-item`,
     UPDATE: `item/update-item`,
     DELETE: `item/delete-item`,
-    GET_DETAIL: `item/details-item`
+    GET_DETAIL: `item/details-item`,
+    GET_INVENTORY_STATUS: `inventoryStatus/search-inventoryStatus`,
+    GET_STOCK_STATUS: `stockStatus/search-stockStatus`,
 };
 
 export const OEM_ENDPOINTS = {

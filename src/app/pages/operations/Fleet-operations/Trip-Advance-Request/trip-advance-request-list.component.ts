@@ -12,6 +12,8 @@ import { FormsModule } from '@angular/forms';
 import { DialogModule } from 'primeng/dialog';
 import { TextareaModule } from 'primeng/textarea';
 import { ButtonModule } from 'primeng/button';
+import { TRIP_ADVANCE_REQUEST_ENDPOINTS } from '@/apiEndPoint';
+import { ApprovalHistoryConfig } from '@/shared/services/approval-history.service';
 
 @Component({
   selector: 'app-trip-advance-request-list',
@@ -28,6 +30,12 @@ export class TripAdvanceRequestListComponent implements OnInit, OnDestroy {
   private commonfunctionservice = inject(CommonFunctionService);
   readonly translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
+
+  readonly approvalHistoryConfig: ApprovalHistoryConfig = {
+    endpoint: `${TRIP_ADVANCE_REQUEST_ENDPOINTS.GET_DETAIL}/:id`,
+    payload: { select: { approvals: true } },
+    idResolver: (row: any) => row?.id,
+  };
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -60,6 +68,8 @@ export class TripAdvanceRequestListComponent implements OnInit, OnDestroy {
       valueGetter: (params: any) => params.data?.trip?.loadStatus?.codeValue || params.data?.trip?.loadStatus || ''
     },
     { field: 'driverName', headerName: 'Driver Name', flex: 1, minWidth: 150 },
+    { field: 'driverCode', headerName: this.t('label.driverCode', 'Driver Code'), flex: 1, minWidth: 150 },
+    { field: 'fleetTrafficName', headerName: this.t('label.fleetTraffic', 'Fleet Traffic'), flex: 1, minWidth: 150 },
     { field: 'advanceAmount', headerName: 'Amount', flex: 1, minWidth: 120 },
     {
       field: 'fuelCity.name',
@@ -108,8 +118,22 @@ export class TripAdvanceRequestListComponent implements OnInit, OnDestroy {
         fuelTypeVal = { ...item.fuelType, codeValue: 'Diesel' };
       }
 
+      let driverCodeFallback = item.driverCode || item.trip?.driverCode || item.trip?.driver?.codeValue || item.trip?.driver?.driverCode || item.trip?.driver?.code || '';
+      if (!driverCodeFallback) {
+        const nameCode = item.trip?.driver?.nameCode || item.driver?.nameCode || '';
+        if (nameCode) {
+          const match = nameCode.match(/\(([^)]+)\)/);
+          if (match) {
+            driverCodeFallback = match[1];
+          }
+        }
+      }
+      const fleetTrafficNameFallback = item.fleetTrafficName || item.trip?.fleetTrafficName || item.trip?.fleetTraffic?.fleetTrafficName || item.vehicle?.fleetTraffic?.fleetTrafficName || '';
+
       return {
         ...item,
+        driverCode: driverCodeFallback,
+        fleetTrafficName: fleetTrafficNameFallback,
         hsdSource: hsdSourceVal,
         fuelType: fuelTypeVal,
         status: item.status?.codeValue || item.status || ''
@@ -190,12 +214,30 @@ export class TripAdvanceRequestListComponent implements OnInit, OnDestroy {
         fuelVendor: true,
         fuelCity: true,
         status: true,
-        vehicle: { select: { gpsLastLocation: true } },
+        vehicle: {
+          select: {
+            gpsLastLocation: true,
+            fleetTraffic: {
+              select: {
+                fleetTrafficName: true
+              }
+            }
+          }
+        },
         trip: {
           include: {
             loadStatus: true,
             status: true,
-            hsdSource: true
+            hsdSource: true,
+            driver: {
+              select: {
+                id: true,
+                name: true,
+                nameCode: true,
+                mobile: true,
+                codeValue: true
+              }
+            }
           }
         }
       },
