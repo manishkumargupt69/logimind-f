@@ -184,9 +184,9 @@ export class GsrnFormComponent {
     if (this.isEditMode && initialValue?.id) {
       this.fetchAndPatchGsrn(initialValue.id);
     }
-    if (this.selectedData.id) {
+    if (this.selectedData?.id) {
       this.isReadOnly = true;
-      this.fetchAndPatchGsrn(this.selectedData.gsrnId);
+      this.fetchAndPatchGsrn(this.selectedData?.gsrnId);
     }
   }
   private fb = inject(FormBuilder);
@@ -1043,6 +1043,11 @@ export class GsrnFormComponent {
   getInventoryStatusLabel(id: number): string {
     const status = this.inventoryOptions.find(m => m.value === id);
     return status ? (status.label) : id?.toString() || '';
+  }
+
+  getGsrnBasisLabel(id: number): string {
+    const basis = this.gsrnBasisOptions.find(m => m.value === id);
+    return basis ? (basis.label) : id?.toString() || '';
   }
   get isSaveDisabled(): boolean {
     if (!this.gsrnForm?.valid) return true;

@@ -64,14 +64,14 @@
         </div>
 
         <div class="form-field col-span-3"
-            *ngIf="gsrnForm.get('gsrnBasisId')?.value === 'a18f2ebf-1da1-4947-bc39-7f9172dafdd0'">
+            *ngIf="getGsrnBasisLabel(gsrnForm.get('gsrnBasisId')?.value) === 'DeliveryChallan'">
             <label for="deliveryChallan" class="form-label">Delivery Challan</label>
             <input id="deliveryChallan" type="text" pInputText formControlName="deliveryChallan"
                 placeholder="Enter Delivery Challan" [readonly]="isReadOnly" class="w-full" />
         </div>
 
         <div class="form-field col-span-3"
-            *ngIf="gsrnForm.get('gsrnBasisId')?.value === 'a18f2ebf-1da1-4947-bc39-7f9172dafdd0'">
+            *ngIf="getGsrnBasisLabel(gsrnForm.get('gsrnBasisId')?.value) === 'DeliveryChallan'">
             <label for="deliveryChallanDate" class="form-label"> Delivery Challan Date</label>
             <p-datepicker id="deliveryChallanDate" appendTo="body" formControlName="deliveryChallanDate" dateFormat="dd-M-yy"
                 placeholder="Select Delivery Challan Date" class="w-full" [disabled]="isReadOnly"
@@ -82,13 +82,13 @@
         </div>
 
         <div class="form-field col-span-3"
-            *ngIf="gsrnForm.get('gsrnBasisId')?.value === '13838246-be16-4693-9497-73503fac8bcf'">
+            *ngIf="getGsrnBasisLabel(gsrnForm.get('gsrnBasisId')?.value) === 'Invoice'">
             <label for="invoice" class="form-label">Invoice</label>
             <input id="invoice" type="text" pInputText formControlName="invoice" placeholder="Enter Invoice"
                 [readonly]="isReadOnly" class="w-full" />
         </div>
         <div class="form-field col-span-3"
-            *ngIf="gsrnForm.get('gsrnBasisId')?.value === '13838246-be16-4693-9497-73503fac8bcf'">
+            *ngIf="getGsrnBasisLabel(gsrnForm.get('gsrnBasisId')?.value) === 'Invoice'">
             <label for="invoiceDate" class="form-label"> Invoice Date</label>
             <p-datepicker id="invoiceDate" appendTo="body" formControlName="invoiceDate" dateFormat="dd-M-yy"
                 placeholder="Select Invoice Date" class="w-full" [disabled]="isReadOnly" [showIcon]="!isReadOnly"
