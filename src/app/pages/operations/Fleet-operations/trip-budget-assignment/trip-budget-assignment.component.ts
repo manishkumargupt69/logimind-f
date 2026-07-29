@@ -12,18 +12,21 @@ import { DialogModule } from 'primeng/dialog';
 import { TableModule } from 'primeng/table';
 import { TripAdvanceRequestService } from '../Trip-Advance-Request/trip-advance-request.service';
 import { TranslationService } from '@/core/i18n/translation.service';
+import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
+import { TmsDatePipe } from '@/shared/pipe/tms-date.pipe';
 
 @Component({
   selector: 'app-trip-budget-assignment',
   standalone: true,
   providers: [ConfirmationService],
-  imports: [MasterListComponent, ConfirmDialogModule, CommonModule, DialogModule, TableModule],
+  imports: [MasterListComponent, ConfirmDialogModule, CommonModule, DialogModule, TableModule, SortableFilterTableComponent],
   templateUrl: './trip-budget-assignment.component.html',
   styleUrl: './trip-budget-assignment.component.scss'
 })
 export class TripBudgetAssignmentComponent {
   private fleetOperationsService = inject(FleetOperationsService);
   private roleManagementService = inject(RoleManagementService);
+  private readonly tmsDatePipe = inject(TmsDatePipe);
   private destroy$ = new Subject<void>();
   private utilityService = inject(UtilityService);
   private tripAdvanceRequestService = inject(TripAdvanceRequestService);
@@ -36,8 +39,14 @@ export class TripBudgetAssignmentComponent {
   showHistoryDialog = false;
   historyTitle = '';
   historyData: any[] = [];
+  historyColumns: SortableFilterColumn[] = [];
   isHistoryLoading = false;
   currentClickedField = '';
+
+  formatCurrency(value: any): string {
+    if (value == null || isNaN(Number(value))) return '';
+    return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(Number(value));
+  }
 
   hyperlinkFields = [
     'advReqHSD',
@@ -130,7 +139,13 @@ export class TripBudgetAssignmentComponent {
   getData(payload: any) {
     const apiPayload = this.buildPayload();
     this.fleetOperationsService.getTripBudgetAssignment(apiPayload).subscribe((response: any) => {
-      this.rowData = response?.data?.data || [];
+      const data = response?.data?.data || [];
+      this.rowData = data.map((item: any) => ({
+        ...item,
+        advOtherRequestAmount: item.advReqOtherAmount ?? item.advReqOther ?? item.advOtherRequestAmount,
+        advOtherDisbursedAmount: item.advOtherDisbursedAmount ?? item.advDisbursedOtherAmount ?? item.otherDisbursedAmount,
+        advOtherUnsettledAmount: item.advOtherUnsettledAmount ?? item.advUnsettledOtherAmount ?? item.otherUnsettledAmount
+      }));
       this.totalItems = response?.data?.totalRecords || 0;
     });
   }
@@ -168,6 +183,7 @@ export class TripBudgetAssignmentComponent {
   onHyperLinkClicked(row: any) {
     const selected = Array.isArray(row) ? row[0] : row;
     const vehicleNumber = selected?.vehicleNumber;
+    const tripNumber = selected?.tripNumber || selected?.trip?.tripNumber || selected?.tripNo || selected?.trip?.tripNo;
 
     if (!vehicleNumber) {
       this.utilityService.showWarn(this.t('info.vehicleNumberNotFound', 'Vehicle number not found.'));
@@ -182,20 +198,149 @@ export class TripBudgetAssignmentComponent {
     }
 
     this.currentClickedField = clickedField;
-    this.historyTitle = `${this.t('label.historyForVehicle', 'History for Vehicle')}: ${vehicleNumber} (${this.getFieldName(clickedField)})`;
+    const tripTitleSuffix = tripNumber ? ` | ${this.t('label.tripNumber', 'Trip')}: ${tripNumber}` : '';
+    this.historyTitle = `${this.t('label.historyForVehicle', 'History for Vehicle')}: ${vehicleNumber}${tripTitleSuffix} (${this.getFieldName(clickedField)})`;
+
+    const isDisb = this.isDisbursementField(clickedField);
+    const isLit = this.isLitersField(clickedField);
+
+    if (isDisb) {
+      this.historyColumns = [
+        { key: 'tripNumber', header: this.t('label.tripNumber', 'Trip Number'), sortable: true, filterable: true },
+        { key: 'advanceRequestNo', header: this.t('label.advanceRequestNo', 'Advance Request No'), sortable: true, filterable: true },
+        { key: 'driverName', header: this.t('label.driverName', 'Driver Name'), sortable: true, filterable: true },
+        {
+          key: 'disburseDate',
+          header: this.t('label.disburseDate', 'Disburse Date'),
+          sortable: true,
+          filterable: true,
+          getValue: (r: any) => this.tmsDatePipe.transform(r.disburseDate, 'datetime')
+        },
+        isLit ? {
+          key: 'disburseLitre',
+          header: this.t('label.disburseLiters', 'Disburse Liters'),
+          sortable: true,
+          filterable: true,
+          align: 'right',
+          getValue: (r: any) => r.disburseLitre != null ? `${r.disburseLitre} Ltr` : ''
+        } : {
+          key: 'disburseAmount',
+          header: this.t('label.disburseAmount', 'Disburse Amount'),
+          sortable: true,
+          filterable: true,
+          align: 'right',
+          getValue: (r: any) => this.formatCurrency(r.disburseAmount)
+        },
+        { key: 'disburseSource', header: this.t('label.disburseSource', 'Disburse Source'), sortable: true, filterable: true },
+        { key: 'remarks', header: this.t('label.remarks', 'Remarks'), sortable: false, filterable: true, wrap: true }
+      ];
+    } else {
+      this.historyColumns = [
+        { key: 'tripNumber', header: this.t('label.tripNumber', 'Trip Number'), sortable: true, filterable: true },
+        { key: 'advanceRequestNo', header: this.t('label.advanceRequestNo', 'Advance Request No'), sortable: true, filterable: true },
+        { key: 'driverName', header: this.t('label.driverName', 'Driver Name'), sortable: true, filterable: true },
+        isLit ? {
+          key: 'hsdLtr',
+          header: this.t('label.requestedLiters', 'Requested Liters'),
+          sortable: true,
+          filterable: true,
+          align: 'right',
+          getValue: (r: any) => r.hsdLtr != null ? `${r.hsdLtr} Ltr` : ''
+        } : {
+          key: 'advanceAmount',
+          header: this.t('label.amount', 'Amount'),
+          sortable: true,
+          filterable: true,
+          align: 'right',
+          getValue: (r: any) => this.formatCurrency(r.advanceAmount)
+        },
+        {
+          key: 'advancePurpose',
+          header: this.t('label.advancePurpose', 'Advance Purpose'),
+          sortable: true,
+          filterable: true,
+          getValue: (r: any) => this.getPurposeName(r)
+        },
+        {
+          key: 'createdAt',
+          header: this.t('label.requestDate', 'Request Date'),
+          sortable: true,
+          filterable: true,
+          getValue: (r: any) => this.tmsDatePipe.transform(r.createdAt, 'datetime')
+        },
+        { key: 'remarks', header: this.t('label.remarks', 'Remarks'), sortable: false, filterable: true, wrap: true }
+      ];
+    }
+
     this.showHistoryDialog = true;
     this.isHistoryLoading = true;
     this.historyData = [];
 
     const payload = {
       filters: {
-        vehicleNumber: { equals: vehicleNumber }
+        vehicleNumber: { equals: vehicleNumber },
+        ...(tripNumber ? { tripNumber: { equals: tripNumber } } : {})
       },
-      include: {
-        disburses: true,
-        advancePurpose: { include: { advanceType: true } },
-        advanceType: { include: { advanceType: true, subAdvTypes: true } },
-        status: true
+      select: {
+        id: true,
+        advanceRequestNo: true,
+        tripNumber: true,
+        driverName: true,
+        hsdLtr: true,
+        advanceAmount: true,
+        remarks: true,
+        createdAt: true,
+        givenDiesel: true,
+        givenLitre: true,
+        advanceGivenCash: true,
+        hsdRatePerLitre: true,
+        hsdSourceId: true,
+        fuelTypeId: true,
+        disburses: {
+          select: {
+            id: true,
+            disburseAmount: true,
+            disburseLtr: true,
+            disburseLitre: true,
+            disburseDate: true,
+            disburseSource: true,
+            remarks: true,
+            disburseBy: true,
+            createdAt: true
+          }
+        },
+        advancePurpose: {
+          select: {
+            id: true,
+            subAdvType: true,
+            name: true,
+            codeValue: true,
+            advanceType: {
+              select: {
+                id: true,
+                codeValue: true
+              }
+            }
+          }
+        },
+        advanceType: {
+          select: {
+            id: true,
+            codeValue: true,
+            advanceType: {
+              select: {
+                id: true,
+                codeValue: true
+              }
+            }
+          }
+        },
+        status: {
+          select: {
+            id: true,
+            codeValue: true
+          }
+        }
       },
       sortBy: 'createdAt',
       sortOrder: 'desc'
@@ -229,14 +374,14 @@ export class TripBudgetAssignmentComponent {
           list.forEach((req: any) => {
             if (req.disburses && Array.isArray(req.disburses)) {
               req.disburses.forEach((disb: any) => {
-                const disburseLtrVal = disb.givenLitre ?? disb.givenLitres ?? disb.givenDiesel ?? disb.disburseLtr ?? req.givenDiesel ?? req.givenLitre;
-                const isFuelDisb = disb.disburseSource?.toLowerCase() === 'fuel' || disburseLtrVal != null;
-                const isCashDisb = disb.disburseSource?.toLowerCase() === 'cash' || (!isFuelDisb && disb.disburseAmount != null);
+                const disburseLtrVal = disb.givenLitre ?? disb.givenLitres ?? disb.givenDiesel ?? disb.disburseLtr ?? disb.disburseLitre ?? req.givenDiesel ?? req.givenLitre;
+                const isFuelDisb = isFuelCol && (disb.disburseSource?.toLowerCase() === 'fuel' || disburseLtrVal != null);
+                const isCashDisb = isCashCol && (disb.disburseSource?.toLowerCase() === 'cash' || (!isFuelDisb && disb.disburseAmount != null));
 
                 if (isFuelCol && isFuelDisb) {
                   disbList.push({
                     ...disb,
-                    disburseLtr: disb.givenLitre ?? disburseLtrVal,
+                    disburseLitre: disb.disburseLitre ?? disburseLtrVal,
                     advanceRequestNo: req.advanceRequestNo,
                     tripNumber: req.tripNumber,
                     driverName: req.driverName
@@ -252,7 +397,7 @@ export class TripBudgetAssignmentComponent {
                 } else if (!isFuelCol && !isCashCol) {
                   disbList.push({
                     ...disb,
-                    disburseLtr: disb.givenLitre ?? disburseLtrVal,
+                    disburseLitre: disb.disburseLitre ?? disburseLtrVal,
                     disburseAmount: disb.advanceGivenCash ?? disb.disburseAmount ?? req.advanceGivenCash,
                     advanceRequestNo: req.advanceRequestNo,
                     tripNumber: req.tripNumber,
