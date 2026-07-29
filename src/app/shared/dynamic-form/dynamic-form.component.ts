@@ -2686,6 +2686,14 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
         else {
           control.enable({ emitEvent: false });
         }
+
+        // Repatch initial value in edit mode when field with showWhen becomes visible
+        if (field.showWhen && this.isEditMode && this.initialValue && this.initialValue[field.name] !== undefined) {
+          const patchVal = this.initialValue[field.name];
+          if ((control.value === null || control.value === undefined || control.value === '') && patchVal !== null && patchVal !== undefined) {
+            control.setValue(patchVal, { emitEvent: false });
+          }
+        }
       } else {
         control.clearValidators();
         control.setValue(null, { emitEvent: false });
