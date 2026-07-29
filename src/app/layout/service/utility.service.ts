@@ -40,6 +40,7 @@ export class UtilityService {
   }
 
   private showToast(severity: ToastSeverity, message: string, summary?: string, life: number = this.defaultLife): void {
+    this.messageService.clear();
     this.messageService.add({
       severity,
       summary: summary || this.defaultSummary[severity],
