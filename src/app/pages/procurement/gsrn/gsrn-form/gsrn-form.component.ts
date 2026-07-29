@@ -319,8 +319,9 @@ export class GsrnFormComponent {
     this.inventoryService.getStockStatus({
       page: 1,
       limit: 25,
-      sortBy: 'createdAt',
-      sortOrder: 'desc'
+      sortBy: 'status',
+      sortOrder: 'asc',
+      select: { code: true, status: true, id: true }
     }).subscribe((res: any) => {
       this.itemStatusOptions = (res?.data?.data || []).map((item: any) => ({
         label: item.status,
@@ -410,8 +411,9 @@ export class GsrnFormComponent {
     this.inventoryService.getInventoryStatus({
       page: 1,
       limit: 25,
-      sortBy: 'createdAt',
-      sortOrder: 'desc'
+      sortBy: 'status',
+      sortOrder: 'asc',
+      select: { code: true, status: true, id: true }
     }).subscribe((res: any) => {
       this.inventoryOptions = (res?.data?.data || []).map((item: any) => ({
         label: item.status,
@@ -436,8 +438,9 @@ export class GsrnFormComponent {
     const params: any = {
       page: 1,
       limit: 25,
-      sortBy: 'createdAt',
-      sortOrder: 'desc'
+      sortBy: 'status',
+      sortOrder: 'asc',
+      select: { code: true, status: true, id: true }
     };
     if (searchTerm) {
       params.filters = { status: { contains: searchTerm } };
@@ -492,8 +495,9 @@ export class GsrnFormComponent {
     const params: any = {
       page: 1,
       limit: 25,
-      sortBy: 'createdAt',
-      sortOrder: 'desc'
+      sortBy: 'status',
+      sortOrder: 'asc',
+      select: { code: true, status: true, id: true }
     };
     if (searchTerm) {
       params.filters = { status: { contains: searchTerm } };
