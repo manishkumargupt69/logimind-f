@@ -316,12 +316,14 @@ export class GsrnFormComponent {
   }
 
   loadItemStatusOptions() {
-    this.quickService.getQuickCode({
-      filters: { codeType: 'StockStatus' },
-      sortBy: 'codeValue', sortOrder: 'asc'
+    this.inventoryService.getStockStatus({
+      page: 1,
+      limit: 25,
+      sortBy: 'createdAt',
+      sortOrder: 'desc'
     }).subscribe((res: any) => {
       this.itemStatusOptions = (res?.data?.data || []).map((item: any) => ({
-        label: item.codeValue,
+        label: item.status,
         value: item.id
       }));
     });
@@ -405,13 +407,14 @@ export class GsrnFormComponent {
   }
 
   loadInventoryStatusOptions() {
-    this.quickService.getQuickCode({
-      filters: { codeType: 'InventoryStatus' },
-      sortBy: 'codeValue',
-      sortOrder: 'asc'
+    this.inventoryService.getInventoryStatus({
+      page: 1,
+      limit: 25,
+      sortBy: 'createdAt',
+      sortOrder: 'desc'
     }).subscribe((res: any) => {
       this.inventoryOptions = (res?.data?.data || []).map((item: any) => ({
-        label: item.codeValue,
+        label: item.status,
         value: item.id
       }));
 
@@ -430,17 +433,20 @@ export class GsrnFormComponent {
 
   onInventoryStatusDropdownTypeahead(event: any) {
     const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrls.api}${this.endpoints.quickCode}`;
-    this.commonFunctionService.typeaheadDropdown(
-      endpoint,
-      searchTerm,
-      'codeValue',
-      { filters: { codeType: 'invStatusId' }, sortBy: 'codeValue', sortOrder: 'asc' }
-    ).subscribe((res: any) => {
+    const params: any = {
+      page: 1,
+      limit: 25,
+      sortBy: 'createdAt',
+      sortOrder: 'desc'
+    };
+    if (searchTerm) {
+      params.filters = { status: { contains: searchTerm } };
+    }
+    this.inventoryService.getInventoryStatus(params).subscribe((res: any) => {
       const arr = res?.data?.data || [];
-      this.tabularFieldData['invStatusOptions'] = arr.map((s: any) => ({
+      this.inventoryOptions = arr.map((s: any) => ({
         value: s.id,
-        label: s.codeValue,
+        label: s.status,
       }));
     });
   }
@@ -483,17 +489,20 @@ export class GsrnFormComponent {
   }
   onItemStatusDropdownTypeahead(event: any) {
     const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrls.api}${this.endpoints.quickCode}`;
-    this.commonFunctionService.typeaheadDropdown(
-      endpoint,
-      searchTerm,
-      'codeValue',
-      { filters: { codeType: 'StockStatus' }, sortBy: 'codeValue', sortOrder: 'asc' }
-    ).subscribe((res: any) => {
+    const params: any = {
+      page: 1,
+      limit: 25,
+      sortBy: 'createdAt',
+      sortOrder: 'desc'
+    };
+    if (searchTerm) {
+      params.filters = { status: { contains: searchTerm } };
+    }
+    this.inventoryService.getStockStatus(params).subscribe((res: any) => {
       const arr = res?.data?.data || [];
       this.itemStatusOptions = arr.map((s: any) => ({
         value: s.id,
-        label: s.codeValue,
+        label: s.status,
       }));
     });
   }
@@ -616,7 +625,7 @@ export class GsrnFormComponent {
   // Helper method to cache the Available inventory status ID
   private setAvailableInventoryStatusId() {
     const availableOption = this.inventoryOptions.find(
-      opt => opt.label?.toLowerCase() === 'available'
+      opt => opt.label?.toLowerCase() === 'new'
     );
     if (availableOption) {
       this.availableInventoryStatusId = availableOption.value;
@@ -628,7 +637,7 @@ export class GsrnFormComponent {
       return this.availableInventoryStatusId;
     }
     const availableOption = this.inventoryOptions.find(
-      opt => opt.label?.toLowerCase() === 'available'
+      opt => opt.label?.toLowerCase() === 'new'
     );
     if (availableOption) {
       this.availableInventoryStatusId = availableOption.value;
