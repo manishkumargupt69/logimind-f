@@ -71,6 +71,7 @@ export class GsrnFormComponent {
   @Input() selectedData: any = null;
   // Available inventory status ID
   private availableInventoryStatusId: number | null = null;
+  private availableStockStatusId: number | null = null;
 
   ngOnInit(): void {
     this.gsrnForm = this.fb.group({
@@ -184,9 +185,9 @@ export class GsrnFormComponent {
     if (this.isEditMode && initialValue?.id) {
       this.fetchAndPatchGsrn(initialValue.id);
     }
-    if (this.selectedData.id) {
+    if (this.selectedData?.id) {
       this.isReadOnly = true;
-      this.fetchAndPatchGsrn(this.selectedData.gsrnId);
+      this.fetchAndPatchGsrn(this.selectedData?.gsrnId);
     }
   }
   private fb = inject(FormBuilder);
@@ -316,14 +317,28 @@ export class GsrnFormComponent {
   }
 
   loadItemStatusOptions() {
-    this.quickService.getQuickCode({
-      filters: { codeType: 'StockStatus' },
-      sortBy: 'codeValue', sortOrder: 'asc'
+    this.inventoryService.getStockStatus({
+      page: 1,
+      limit: 25,
+      sortBy: 'status',
+      sortOrder: 'asc',
+      select: { code: true, status: true, id: true }
     }).subscribe((res: any) => {
       this.itemStatusOptions = (res?.data?.data || []).map((item: any) => ({
-        label: item.codeValue,
+        label: item.status,
         value: item.id
       }));
+
+      // Set Available ID after loading options
+      this.setAvailableStockStatusId();
+
+      // Set default value in gsrnDetailsInputForm if not already set
+      if (!this.gsrnDetailsInputForm.get('itemStatusId')?.value) {
+        const availableStockId = this.getAvailableStockStatusId();
+        if (availableStockId) {
+          this.gsrnDetailsInputForm.patchValue({ itemStatusId: availableStockId });
+        }
+      }
     });
   }
 
@@ -405,13 +420,15 @@ export class GsrnFormComponent {
   }
 
   loadInventoryStatusOptions() {
-    this.quickService.getQuickCode({
-      filters: { codeType: 'InventoryStatus' },
-      sortBy: 'codeValue',
-      sortOrder: 'asc'
+    this.inventoryService.getInventoryStatus({
+      page: 1,
+      limit: 25,
+      sortBy: 'status',
+      sortOrder: 'asc',
+      select: { code: true, status: true, id: true }
     }).subscribe((res: any) => {
       this.inventoryOptions = (res?.data?.data || []).map((item: any) => ({
-        label: item.codeValue,
+        label: item.status,
         value: item.id
       }));
 
@@ -430,17 +447,21 @@ export class GsrnFormComponent {
 
   onInventoryStatusDropdownTypeahead(event: any) {
     const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrls.api}${this.endpoints.quickCode}`;
-    this.commonFunctionService.typeaheadDropdown(
-      endpoint,
-      searchTerm,
-      'codeValue',
-      { filters: { codeType: 'invStatusId' }, sortBy: 'codeValue', sortOrder: 'asc' }
-    ).subscribe((res: any) => {
+    const params: any = {
+      page: 1,
+      limit: 25,
+      sortBy: 'status',
+      sortOrder: 'asc',
+      select: { code: true, status: true, id: true }
+    };
+    if (searchTerm) {
+      params.filters = { status: { contains: searchTerm } };
+    }
+    this.inventoryService.getInventoryStatus(params).subscribe((res: any) => {
       const arr = res?.data?.data || [];
-      this.tabularFieldData['invStatusOptions'] = arr.map((s: any) => ({
+      this.inventoryOptions = arr.map((s: any) => ({
         value: s.id,
-        label: s.codeValue,
+        label: s.status,
       }));
     });
   }
@@ -483,17 +504,21 @@ export class GsrnFormComponent {
   }
   onItemStatusDropdownTypeahead(event: any) {
     const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrls.api}${this.endpoints.quickCode}`;
-    this.commonFunctionService.typeaheadDropdown(
-      endpoint,
-      searchTerm,
-      'codeValue',
-      { filters: { codeType: 'StockStatus' }, sortBy: 'codeValue', sortOrder: 'asc' }
-    ).subscribe((res: any) => {
+    const params: any = {
+      page: 1,
+      limit: 25,
+      sortBy: 'status',
+      sortOrder: 'asc',
+      select: { code: true, status: true, id: true }
+    };
+    if (searchTerm) {
+      params.filters = { status: { contains: searchTerm } };
+    }
+    this.inventoryService.getStockStatus(params).subscribe((res: any) => {
       const arr = res?.data?.data || [];
       this.itemStatusOptions = arr.map((s: any) => ({
         value: s.id,
-        label: s.codeValue,
+        label: s.status,
       }));
     });
   }
@@ -613,10 +638,11 @@ export class GsrnFormComponent {
     ctrl.get('amount')?.setValue(gsrnQty * gsrnRate, { emitEvent: false });
   }
 
+
   // Helper method to cache the Available inventory status ID
   private setAvailableInventoryStatusId() {
     const availableOption = this.inventoryOptions.find(
-      opt => opt.label?.toLowerCase() === 'available'
+      opt => opt.label?.toLowerCase() === 'new'
     );
     if (availableOption) {
       this.availableInventoryStatusId = availableOption.value;
@@ -628,7 +654,7 @@ export class GsrnFormComponent {
       return this.availableInventoryStatusId;
     }
     const availableOption = this.inventoryOptions.find(
-      opt => opt.label?.toLowerCase() === 'available'
+      opt => opt.label?.toLowerCase() === 'new'
     );
     if (availableOption) {
       this.availableInventoryStatusId = availableOption.value;
@@ -637,9 +663,35 @@ export class GsrnFormComponent {
     return null;
   }
 
+  // Helper method to cache the Available stock status ID
+  private setAvailableStockStatusId() {
+    const availableOption = this.itemStatusOptions.find(
+      opt => opt.label?.toLowerCase() === 'available'
+    );
+    if (availableOption) {
+      this.availableStockStatusId = availableOption.value;
+    }
+  }
+  // Helper method to get Available stock status ID
+  private getAvailableStockStatusId(): number | null {
+    if (this.availableStockStatusId !== null) {
+      return this.availableStockStatusId;
+    }
+    const availableOption = this.itemStatusOptions.find(
+      opt => opt.label?.toLowerCase() === 'available'
+    );
+    if (availableOption) {
+      this.availableStockStatusId = availableOption.value;
+      return availableOption.value;
+    }
+    return null;
+  }
+
   private createPoDetailFormGroup(row: any, gsrnRow: any = {}): FormGroup {
     const availableId = this.getAvailableInventoryStatusId();
+    const availableStockId = this.getAvailableStockStatusId();
     const invStatusId = gsrnRow.invStatusId ?? availableId;
+    const itemStatusId = gsrnRow.itemStatusId ?? availableStockId;
     let itemLabel = '';
     if (row.item && row.item.nameCode) {
       itemLabel = row.item.nameCode;
@@ -664,7 +716,7 @@ export class GsrnFormComponent {
       gsrnUom: [{ value: row.Uom, disabled: true }],
       gsrnRate: [gsrnRow.gsrnRate ?? row.unitRate, [Validators.required, Validators.min(0)]],
       gsrnQty: [{ value: gsrnRow?.gsrnQty ?? row?.balanceQuantity, disabled: false }],
-      itemStatusId: [gsrnRow.itemStatusId ?? null, Validators.required],
+      itemStatusId: [itemStatusId, Validators.required],
       invStatusId: [invStatusId, Validators.required],
       remarks: [gsrnRow.remarks ?? ''],
       serialNo: [serialArray]
@@ -769,7 +821,9 @@ export class GsrnFormComponent {
   // Helper to create a GSRN detail FormGroup
   private createGsrnDetailFormGroup(row: any, idx?: number): FormGroup {
     const availableId = this.getAvailableInventoryStatusId();
+    const availableStockId = this.getAvailableStockStatusId();
     const invStatusId = row.invStatusId ?? availableId;
+    const itemStatusId = row.itemStatusId ?? availableStockId;
     // Always set the full item object from itemOptions if possible
     let itemObj = row.item;
     if (!itemObj && row.itemId) {
@@ -798,7 +852,7 @@ export class GsrnFormComponent {
       gsrnUom: row.gsrnUom ?? '',
       gsrnRate: row.gsrnRate ?? 0,
       amount: row.amount ?? 0,
-      itemStatusId: row.itemStatusId ?? null,
+      itemStatusId: itemStatusId,
       invStatusId: invStatusId,
       remarks: row.remarks ?? '',
       serialNo: [serialArray]
@@ -818,6 +872,10 @@ export class GsrnFormComponent {
       const availableId = this.getAvailableInventoryStatusId();
       if (availableId) {
         this.gsrnDetailsInputForm.patchValue({ invStatusId: availableId });
+      }
+      const availableStockId = this.getAvailableStockStatusId();
+      if (availableStockId) {
+        this.gsrnDetailsInputForm.patchValue({ itemStatusId: availableStockId });
       }
 
       this.updateSrNoForGSRNDetails();
@@ -959,7 +1017,7 @@ export class GsrnFormComponent {
           include: {
             item: { select: { nameCode: true, serialNumber: true } },
             itemSubGroup: { select: { nameCode: true } },
-            itemStatus: { select: { codeValue: true } },
+            itemStatus: { select: { status: true, code:true,id:true } },
             gsrnSerial: true
           }
         },
@@ -1043,6 +1101,11 @@ export class GsrnFormComponent {
   getInventoryStatusLabel(id: number): string {
     const status = this.inventoryOptions.find(m => m.value === id);
     return status ? (status.label) : id?.toString() || '';
+  }
+
+  getGsrnBasisLabel(id: number): string {
+    const basis = this.gsrnBasisOptions.find(m => m.value === id);
+    return basis ? (basis.label) : id?.toString() || '';
   }
   get isSaveDisabled(): boolean {
     if (!this.gsrnForm?.valid) return true;
