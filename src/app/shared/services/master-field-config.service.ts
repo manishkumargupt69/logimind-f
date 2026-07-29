@@ -530,7 +530,7 @@ export class MasterFieldConfigService {
                   step: 'any',
                   editable: true,
                   validations: {
-                    required: true,
+                    required: false,
                     min: 0,
                     pattern: '^\\d*(\\.\\d+)?$'
                   },
@@ -551,7 +551,7 @@ export class MasterFieldConfigService {
                   step: 'any',
                   editable: true,
                   validations: {
-                    required: true,
+                    required: false,
                     min: 0,
                     pattern: '^\\d*(\\.\\d+)?$'
                   },
