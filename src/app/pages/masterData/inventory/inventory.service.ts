@@ -30,7 +30,14 @@ export class InventoryService {
     return this.apiClient.delete(GHU_ENDPOINTS.DELETE, 'api', { body: { ids } });
   }
 
-  // Item
+  getInventoryStatus(payload: any): Observable<any> {
+    return this.apiClient.post(ITEM_ENDPOINTS.GET_INVENTORY_STATUS, payload);
+  }
+
+  getStockStatus(payload: any): Observable<any> {
+    return this.apiClient.post(ITEM_ENDPOINTS.GET_STOCK_STATUS, payload);
+  }
+
   getItem(payload: any): Observable<any> {
     return this.apiClient.post(ITEM_ENDPOINTS.GET_ALL, payload);
   }
