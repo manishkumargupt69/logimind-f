@@ -90,7 +90,7 @@ export class DisburseAdvanceRequestViewComponent implements OnInit {
       driverName: reqData.driverName || reqData.driver?.name || '',
       advanceAmount: reqData.advanceAmount || null,
       advancePurpose: purposeName,
-      status: reqData.status || '',
+      status: reqData.status?.codeValue || reqData.status || '',
       remarks: reqData.remarks || ''
     });
   }
@@ -102,7 +102,8 @@ export class DisburseAdvanceRequestViewComponent implements OnInit {
         advancePurpose: { include: { advanceType: true } },
         advanceType: { include: { subAdvTypes: true } },
         hsdSource: true,
-        fuelVendor: true
+        fuelVendor: true,
+        status: true
       }
     };
     this.tripAdvanceRequestService.detailTripAdvance(id, payload).subscribe({

@@ -134,9 +134,9 @@ export class GsrnComponent {
         gsrnDetails: {
           include: {
             item: { select: { nameCode: true } },
-            itemStatus: { select: { codeValue: true } },
+            itemStatus: { select: { status: true, id:true, code:true } },
             itemSubGroup: { select: { nameCode: true } },
-            invStatus: { select: { codeValue: true } },
+            invStatus: { select: { status: true, id:true, code:true } },
           }
         },
         vendor: { select: { nameCode: true } },

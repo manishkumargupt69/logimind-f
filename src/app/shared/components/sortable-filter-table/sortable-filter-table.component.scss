@@ -90,7 +90,7 @@
   thead th {
     position: sticky;
     top: 0;
-    z-index: 2;
+    z-index: 20;
     background-color: var(--topbar-bg, #1565C0) !important; /* must be opaque so scrolling rows don't bleed through */
     color: var(--topbar-item-text-color, #ffffff) !important;
     box-shadow: 0 1px 0 rgba(0, 0, 0, 0.12); /* keeps the bottom border visible when stuck */
@@ -201,12 +201,12 @@
 .sft-td--frozen-right {
   position: sticky;
   right: 0;
-  z-index: 3;
+  z-index: 10;
   background: #fff;
 }
 
 thead th.sft-th--frozen-right {
-  z-index: 4;
+  z-index: 30;
   background-color: var(--topbar-bg, #1565C0) !important;
   color: var(--topbar-item-text-color, #ffffff) !important;
 }
