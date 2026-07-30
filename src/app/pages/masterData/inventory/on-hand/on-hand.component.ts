@@ -129,30 +129,30 @@ export class OnHandComponent implements OnDestroy {
       ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
       sortBy: this.lastPayload.sortBy || 'locationId',
       sortOrder: this.lastPayload.sortOrder || 'desc',
-      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),      ...extra,
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}), ...extra,
       include: {
         itemGroup: { select: { nameCode: true } },
         store: { select: { storeName: true } },
         itemSubGroup: { select: { nameCode: true } },
         location: { select: { nameCode: true } },
-        stockStatus: { select: { codeValue: true } },
+        stockStatus: { select: { nameCode: true } },
         item: { select: { nameCode: true } },
-        inventoryStatus: { select: { codeValue: true } },
+        inventoryStatus: { select: { nameCode: true } },
         onHandInventorySerial: {
           include: {
             item: { select: { nameCode: true } },
             location: { select: { nameCode: true } },
-            inventoryStatus: { select: { codeValue: true } },
-            stockStatus: { select: { codeValue: true } },
+            inventoryStatus: { select: { nameCode: true } },
+            stockStatus: { select: { nameCode: true } },
             store: { select: { storeName: true } }
           }
         },
         onHandInventoryLot: {
           include: {
             location: { select: { nameCode: true } },
-            stockStatus: { select: { codeValue: true } },
+            stockStatus: { select: { nameCode: true } },
             item: { select: { nameCode: true } },
-            inventoryStatus: { select: { codeValue: true } }
+            inventoryStatus: { select: { nameCode: true } }
           }
         }
       }
