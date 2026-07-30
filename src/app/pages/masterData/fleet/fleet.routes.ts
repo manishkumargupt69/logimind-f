@@ -190,6 +190,11 @@ export const FLEET_ROUTES: Routes = [
     // canActivate: [FormAccessGuard]
   },
   {
+    path: 'tripsheet/:tripsheetId',
+    data: { breadcrumb: 'Trip Settlement' },
+    loadComponent: () => import('./tripsheet/trip-settement/trip-settement.component').then((m) => m.TripSettementComponent)
+  },
+  {
     path: 'happay-master',
     data: { breadcrumb: 'Happay Master' },
     loadComponent: () => import('./happay-master/happay-master.component').then(m => m.HappayMasterComponent)
