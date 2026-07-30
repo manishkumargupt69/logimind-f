@@ -306,7 +306,7 @@ export class StockTransferFormComponent implements OnInit {
     fetchAndPatchStockTransfer(id: string): void {
         // Set internalStockSerial to false if isDispatch or isReceive is true
         const linesInclude: any = {
-            "stockStatus": { "select": { "codeValue": true } },
+            "stockStatus": { "select": { "nameCode": true } },
             "item": { "select": { "itemName": true, "serialNumber": true, id: true } },
             internalStockSerial: !(this.isDispatch || this.isReceive)
         };
