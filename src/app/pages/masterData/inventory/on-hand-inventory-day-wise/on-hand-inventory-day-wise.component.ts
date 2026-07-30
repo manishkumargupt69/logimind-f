@@ -69,10 +69,10 @@ export class OnHandInventoryDayWiseComponent {
         location: {
           select: { nameCode: true }
         },
-        inventoryStatus: { select: { codeValue: true } },
+        inventoryStatus: { select: { nameCode: true } },
         store: { select: { storeName: true } },
         itemGroup: { select: { nameCode: true } },
-        stockStatus: { select: { codeValue: true } },
+        stockStatus: { select: { nameCode: true } },
         item: { select: { nameCode: true } },
         itemSubGroup: { select: { nameCode: true } }
       }
