@@ -695,20 +695,13 @@ export class TransportJobPlanningComponent implements OnInit {
     };
   }
 
-  onVehicleTypeChange(event: any) {
-    const selectedId = event?.value;
-    this.selectedVehicleType = this.vehicleTypeOptions.find(v => v.value === selectedId) || {};
-  }
-
   onOwnershipTypeChange(event: any): void {
     const selectedOption = this.ownershipOptions.find((o) => o.value === event?.value);
     this.vehicleOwnershipType = selectedOption?.label || '';
+    this.selectedOwnershipOption = selectedOption ? { id: selectedOption.value, codeValue: selectedOption.label } : null;
     this.vehicleOptions = [];
     this.driverOptions = [];
     this.hubLoadingForm.patchValue({ vehicleId: null, driverId: null, settlementId: null });
-    if (this.vehicleOwnershipType) {
-      this.loadVehicle();
-    }
   }
 
   onOwnershipTypeFilter(event: any): void {
@@ -750,89 +743,32 @@ export class TransportJobPlanningComponent implements OnInit {
     );
   }
 
-  onVehicleFilter(event: any): void {
-    this.loadVehicle(event?.filter ?? '');
+
+  onVehicleTypeResponse(response: any): void {
+   this.vehicleTypeOptions=response.map((item:any) => ({
+      ...item,
+      data: structuredClone(item)
+    }));
   }
 
-  private loadVehicle(searchTerm: string = ''): void {
-    if (this.vehicleOwnershipType !== 'Own') {
-      this.loadVehicleMaster(searchTerm);
-      return;
-    }
-    const endpoint = environment.baseUrls.api + TRIPSHEET_ENDPOINTS.GET_ALL;
-    const payload: any = {
-      page: 1,
-      limit: 25,
-      sortBy: 'vehicle.vehicleNumber',
-      sortOrder: 'asc',
-      filters: { vehicle: { ownershipType: 'Own' }, status: { codeValue: 'Created' } },
-      include: {
-        vehicle: { select: { vehicleNumber: true } },
-        driver: { select: { nameCode: true } },
-        status: { select: { codeValue: true } },
-        branch: { select: { nameCode: true } }
-      }
-    };
-    if (searchTerm && searchTerm.length < 2) return;
-    if (searchTerm) {
-      payload.filters = { ...payload.filters, vehicle: { vehicleNumber: { contains: searchTerm } } };
-    }
-    this.commonFunctionService.searchDropdown(endpoint, payload).subscribe(
-      (response: any) => {
-        this.vehicleOptions = this.dedupeOptions((response?.data?.data || []).map((item: any) => ({
-          label: item?.vehicle?.vehicleNumber,
-          value: item.vehicleId,
-          data: item
-        })));
-        const matchedVehicle = this.reconcileControlValueWithOptions('vehicleId', this.vehicleOptions);
-        if (matchedVehicle) {
-          this.selectedVehicleOption = matchedVehicle.data || matchedVehicle;
-        }
-        this.ensurePrefillSelectionsInOptions();
-      },
-      () => { this.vehicleOptions = []; }
-    );
+  onVehicleResponse(response: any): void {
+    this.vehicleOptions=response.map((item:any) => ({
+      ...item,
+      data: structuredClone(item)
+    }));;
   }
 
-  private loadVehicleMaster(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrls.api + VEHICLE_ENDPOINTS.GET_ALL;
-    const payload: any = {
-      page: 1,
-      limit: 25,
-      sortBy: 'vehicleNumber',
-      sortOrder: 'asc',
-      include: {
-        drivers: { select: { id: true, nameCode: true } }
-      },
-      filters: {
-        ownershipType: this.vehicleOwnershipType
-      }
-    };
-    if (searchTerm && searchTerm.length < 2) return;
-    if (searchTerm) {
-      payload.filters = { ...payload.filters, vehicleNumber: { contains: searchTerm } };
-    }
-    this.commonFunctionService.searchDropdown(endpoint, payload).subscribe(
-      (response: any) => {
-        this.vehicleOptions = this.dedupeOptions((response?.data?.data || []).map((item: any) => ({
-          label: item?.vehicleNumber,
-          value: item?.id,
-          data: item
-        })));
-        const matchedVehicle = this.reconcileControlValueWithOptions('vehicleId', this.vehicleOptions);
-        if (matchedVehicle) {
-          this.selectedVehicleOption = matchedVehicle.data || matchedVehicle;
-        }
-        this.ensurePrefillSelectionsInOptions();
-      },
-      () => { this.vehicleOptions = []; }
-    );
+  onVehicleTypeChange(event: any) {
+    const selectedId = event?.value;
+    this.selectedVehicleType = this.vehicleTypeOptions.find(v => v.id === selectedId) || {};
+    this.selectedVehicleTypeOption = structuredClone({ id: this.selectedVehicleType.id, vehicleType: this.selectedVehicleType.vehicleType });
   }
 
   onVehicleChange(event: any): void {
     this.hubLoadingForm.get('driverId')?.reset();
-    const selectedVehicle = this.vehicleOptions.find((o) => o.value === event?.value)?.data;
+    const selectedVehicle = this.vehicleOptions.find((o) => o.vehicleId === event?.value)?.data;
     this.applyVehicleSelection(selectedVehicle);
+    this.selectedVehicleOption = selectedVehicle || null;
   }
 
   onVehicleOptionSelect(option: any): void {
@@ -1112,6 +1048,7 @@ export class TransportJobPlanningComponent implements OnInit {
       } else {
         optionObj[optLabel] = vehicleLabel;
       }
+      optionObj.vehicle.id = vehicleValue;
       this.selectedVehicleOption = optionObj;
     } else {
       this.selectedVehicleOption = null;
@@ -1158,10 +1095,6 @@ export class TransportJobPlanningComponent implements OnInit {
       }
     } else {
       this.prefillSavedRoutePlan(tripData);
-    }
-
-    if (this.vehicleOwnershipType) {
-      this.loadVehicle();
     }
   }
 
@@ -1407,7 +1340,14 @@ export class TransportJobPlanningComponent implements OnInit {
     }
     const matchedVehicle = this.reconcileControlValueWithOptions('vehicleId', this.vehicleOptions);
     if (matchedVehicle) {
-      this.selectedVehicleOption = matchedVehicle.data || matchedVehicle;
+      const vehicleData = matchedVehicle.data || matchedVehicle;
+      this.selectedVehicleOption = vehicleData && {
+          "vehicleId": vehicleData.value || vehicleData?.id || null,
+          "vehicle": {
+              "vehicleNumber": vehicleData.label || vehicleData?.vehicleNumber || null,
+              "id": vehicleData.value || vehicleData?.id || null
+          }
+      }
     }
     const matchedDriver = this.reconcileControlValueWithOptions('driverId', this.driverOptions);
     if (matchedDriver) {
@@ -1417,7 +1357,6 @@ export class TransportJobPlanningComponent implements OnInit {
 
 
   initializeOptions(): void {
-    this.loadvehicleType();
     this.loadownershipType();
     this.loadBranchOptions();
     this.loadJobName();
@@ -3004,42 +2943,6 @@ export class TransportJobPlanningComponent implements OnInit {
       });
   }
 
-  onVehicleTypeFilter(event: any): void {
-    this.loadvehicleType(event?.filter ?? '');
-  }
-
-  private loadvehicleType(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrls.api + VEHICLE_TYPE_ENDPOINTS.GET_ALL;
-    const payload: any = {
-      page: 1,
-      limit: 25,
-      sortBy: 'vehicleType',
-      sortOrder: 'asc',
-    };
-    if (searchTerm && searchTerm?.length < 2) {
-      return;
-    }
-    if (searchTerm) {
-      payload.filters = { vehicleType: { contains: searchTerm } };
-    }
-    if (payload.filter) {
-      delete payload.filter;
-    }
-    this.commonFunctionService.searchDropdown(endpoint, payload)
-      .subscribe((response: any) => {
-        this.vehicleTypeOptions = this.dedupeOptions((response?.data?.data || []).map((item: any) => ({
-          label: item.vehicleType,
-          value: item.id,
-          data: item
-        })));
-        this.reconcileControlValueWithOptions('vehicleType', this.vehicleTypeOptions);
-        const selectedTypeId = this.hubLoadingForm.get('vehicleType')?.value;
-        this.selectedVehicleType = this.vehicleTypeOptions.find((v) => v.value === selectedTypeId) || this.selectedVehicleType;
-      }, (error: any) => {
-        console.error('Error loading vehicle types:', error);
-        this.vehicleTypeOptions = [];
-      });
-  }
 
   cleanObject(obj: any): any {
     return Object.fromEntries(

@@ -86,14 +86,14 @@ export class InventoryTransactionComponent implements OnDestroy {
         TransactionDetail: {
           include: {
             stockStatus: {
-              select: { codeValue: true }
+              select: { nameCode: true }
             },
             itemSubGroup: { select: { nameCode: true } },
             item: {
               select: { nameCode: true }
             },
             inventoryStatus: {
-              select: { codeValue: true }
+              select: { nameCode: true }
             }
           }
         },

@@ -19,7 +19,7 @@
             <p-dropdown formControlName="vendorId" [options]="vendorOptions"
                 [readonly]="isReadOnly || isAutoFilled['vendorId']" optionLabel="label" optionValue="value"
                 placeholder="Select Vendor" class="form-dropdown col-span-3"
-                (onFilter)="onVendorDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
+                (onFilter)="onVendorDropdownTypeahead($event)" filter="true" [showClear]="!(isReadOnly || isAutoFilled['vendorId'])"></p-dropdown>
         </div>
 
         <div class="form-field col-span-3">
@@ -27,7 +27,7 @@
             <p-dropdown formControlName="itemGroupId" [options]="itemGroupOptions"
                 [readonly]="isReadOnly || isAutoFilled['itemGroupId']" optionLabel="label" optionValue="value"
                 placeholder="Select Item Group" class="form-dropdown col-span-3"
-                (onFilter)="onItemGroupDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
+                (onFilter)="onItemGroupDropdownTypeahead($event)" filter="true" [showClear]="!(isReadOnly || isAutoFilled['itemGroupId'])"></p-dropdown>
         </div>
 
         <div class="form-field col-span-3">
@@ -35,7 +35,7 @@
             <p-dropdown formControlName="branchId" [options]="branchOptions"
                 [readonly]="isReadOnly || isAutoFilled['branchId']" optionLabel="label" optionValue="value"
                 placeholder="Select Branch" class="form-dropdown col-span-3"
-                (onFilter)="onBranchDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
+                (onFilter)="onBranchDropdownTypeahead($event)" filter="true" [showClear]="!(isReadOnly || isAutoFilled['branchId'])"></p-dropdown>
         </div>
 
         <div class="form-field col-span-3">
@@ -43,7 +43,7 @@
             <p-dropdown formControlName="storeId" [options]="storeOptions"
                 [readonly]="isReadOnly || isAutoFilled['storeId']" optionLabel="label" optionValue="value"
                 placeholder="Select Store" class="form-dropdown col-span-3"
-                (onFilter)="onStoreDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
+                (onFilter)="onStoreDropdownTypeahead($event)" filter="true" [showClear]="!(isReadOnly || isAutoFilled['storeId'])"></p-dropdown>
         </div>
 
         <div class="form-field col-span-3">
@@ -312,7 +312,7 @@
                     <td>{{detail.get('receivedQty')?.value }}</td>
                     <td>{{ detail.get('balanceQty')?.value }}</td>
                     <td>{{ detail.get('gsrnUom')?.value }}</td>
-                    <td><input type="number" formControlName="gsrnRate" class="tableInput" /></td>
+                    <td><input type="number" [readonly]="gsrnForm.get('isPo')?.value === true" formControlName="gsrnRate" class="tableInput" /></td>
                     <td><input formControlName="gsrnQty" class="tableInput" type="number" /></td>
                     <td>{{ detail.get('amount')?.value }}</td>
                     <td>
