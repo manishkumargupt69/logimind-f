@@ -2475,7 +2475,8 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
     const filters: any = {
       goodsService: {
         codeValue: 'Services'
-      }
+      },
+      itemType: { codeValue: 'Service' }
     };
 
     if (this.currentChargeTypeQuery && this.currentChargeTypeQuery.trim()) {
