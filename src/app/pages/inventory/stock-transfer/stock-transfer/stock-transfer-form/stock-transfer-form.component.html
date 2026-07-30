@@ -117,6 +117,13 @@
           [showClear]="true"></p-dropdown>
       </div>
       <div class="form-field col-span-3">
+        <label for="inventoryStatusId" class="form-label">{{ t('label.inventoryStatus', 'Inventory Status') }} <span style="color: black">*</span></label>
+        <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="inventoryStatusId"
+          [options]="inventoryOptions" optionLabel="label" optionValue="value" [placeholder]="t('placeholder.selectInventoryStatus', 'Select Inventory Status')"
+          class="w-full" (onFilter)="onInventoryStatusDropdownTypeahead($event)" filter="true"
+          [showClear]="true"></p-dropdown>
+      </div>
+      <div class="form-field col-span-3">
         <label for="availableQty" class="form-label">{{ t('label.availableQty', 'Available Qty') }} <span style="color: black">*</span></label>
         <input id="availableQty" type="number" readonly pInputText formControlName="availableQty"
           [placeholder]="t('placeholder.enterAvailableQty', 'Enter Available Qty')" class="w-full" />
@@ -150,6 +157,7 @@
             <th>{{ t('label.item', 'Item') }}</th>
             <th>{{ t('label.uom', 'UOM') }}</th>
             <th>{{ t('label.stockStatus', 'Stock Status') }}</th>
+            <th>{{ t('label.inventoryStatus', 'Inventory Status') }}</th>
             <th>{{ t('label.availableQty', 'Available Qty') }}</th>
             <th>{{ t('label.requestQty', 'Request Qty') }}</th>
             <th *ngIf="isDispatch || isReceive">{{ t('label.dispatchQty', 'Dispatch Qty') }}</th>
@@ -165,6 +173,7 @@
             <td>{{ detail.value.itemLabel || getItemLabel(detail.value.itemId) }}</td>
             <td>{{ detail.value.uom }}</td>
             <td>{{ getItemStatusLabel(detail.value.stockStatusId) }}</td>
+            <td>{{ detail?.value?.inventoryStatus?.nameCode || getInventoryStatusLabel(detail.value.inventoryStatusId) }}</td>
             <td>{{ detail.value.availableQty }}</td>
             <td>{{ detail.value.requestedQty }}</td>
             <td *ngIf="isDispatch || isReceive"><input formControlName="dispatchedQty" class="tableInput" type="number"
