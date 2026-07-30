@@ -124,7 +124,7 @@ export class StockTransferFormComponent implements OnInit {
         if (info?.viewOnly) {
             this.isReadOnly = true;
         }
-        this.pageFrom = info?.mode||'stockTransfer';
+        this.pageFrom = info?.mode || 'stockTransfer';
         if (info?.mode === 'dispatch') { this.isDispatch = true; }
         if (info?.mode === 'receive') { this.isReceive = true; }
         if (this.isDispatch) {
@@ -292,8 +292,7 @@ export class StockTransferFormComponent implements OnInit {
                 stockStatusId: this.stockTransferDetailsForm.get('stockStatusId')?.value,
                 locationId: this.stockTransferForm.get('fromLocationId')?.value,
                 storeId: this.stockTransferForm.get('fromStoreId')?.value,
-                itemId: this.stockTransferDetailsForm.get('itemId')?.value,
-                inventoryStatus: { codeType: 'InventoryStatus', codeValue: 'Available' }
+                itemId: this.stockTransferDetailsForm.get('itemId')?.value
             }
         };
 
@@ -311,7 +310,7 @@ export class StockTransferFormComponent implements OnInit {
             "item": { "select": { "itemName": true, "serialNumber": true, id: true } },
             internalStockSerial: !(this.isDispatch || this.isReceive)
         };
-        const functionToCall:any={
+        const functionToCall: any = {
             'dispatch': this.stockService.detailDispatchStockTransfer.bind(this.stockService),
             'receive': this.stockService.detailReceiveStockTransfer.bind(this.stockService)
         }
@@ -369,12 +368,11 @@ export class StockTransferFormComponent implements OnInit {
         });
     }
     loadItemStatusOptions() {
-        this.quickService.getQuickCode({
-            filters: { codeType: 'StockStatus' },
-            sortBy: 'codeValue', sortOrder: 'asc'
+        this.quickService.getStockStatus({
+            sortBy: 'nameCode', sortOrder: 'asc'
         }).subscribe((res: any) => {
             this.itemStatusOptions = (res?.data?.data || []).map((item: any) => ({
-                label: item.codeValue,
+                label: item.nameCode,
                 value: item.id
             }));
         });
