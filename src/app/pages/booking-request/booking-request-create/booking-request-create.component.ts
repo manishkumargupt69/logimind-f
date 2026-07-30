@@ -5043,7 +5043,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
     // ================= APPLY TO SERVICE STRUCTURE =================
     this.serviceJobsData.forEach(service => {
-      service.SubService.forEach((sub: any) => {
+      service?.SubService?.forEach((sub: any) => {
         const match =
           this.selectedSubServiceId.includes(sub.id) &&
           this.transportServiceNetwork.subServiceId === sub.id &&
