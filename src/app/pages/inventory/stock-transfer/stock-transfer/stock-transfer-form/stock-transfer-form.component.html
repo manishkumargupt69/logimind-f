@@ -152,9 +152,9 @@
             <th>{{ t('label.stockStatus', 'Stock Status') }}</th>
             <th>{{ t('label.availableQty', 'Available Qty') }}</th>
             <th>{{ t('label.requestQty', 'Request Qty') }}</th>
-            <th>{{ t('label.serialNo', 'Serial No') }}</th>
             <th *ngIf="isDispatch || isReceive">{{ t('label.dispatchQty', 'Dispatch Qty') }}</th>
             <th *ngIf="isReceive">{{ t('label.receiveQty', 'Receive Qty') }}</th>
+            <th>{{ t('label.serialNo', 'Serial No') }}</th>
             <th *ngIf="!isDispatch && !isReceive">{{ t('label.actions', 'Actions') }}</th>
           </tr>
         </ng-template>
@@ -167,6 +167,9 @@
             <td>{{ getItemStatusLabel(detail.value.stockStatusId) }}</td>
             <td>{{ detail.value.availableQty }}</td>
             <td>{{ detail.value.requestedQty }}</td>
+            <td *ngIf="isDispatch || isReceive"><input formControlName="dispatchedQty" class="tableInput" type="number"
+                [readonly]="isReadOnly || isReceive" /></td>
+            <td *ngIf="isReceive"><input formControlName="receivedQty" class="tableInput" type="number" /></td>
             <td>
               <ng-container *ngIf="isSerialRequired(detail)">
                 <button pButton type="button" class="p-button p-button-sm p-button-info" (click)="openSerialDialog(i)"
@@ -186,9 +189,6 @@
                 </div>
               </ng-container>
             </td>
-            <td *ngIf="isDispatch || isReceive"><input formControlName="dispatchedQty" class="tableInput" type="number"
-                [readonly]="isReadOnly || isReceive" /></td>
-            <td *ngIf="isReceive"><input formControlName="receivedQty" class="tableInput" type="number" /></td>
             <td>
               <div *ngIf="!isReadOnly" class="action-btn-group">
                 <button pButton *ngIf="!isDispatch && !isReceive" type="button" class="action-btn action-btn-blue"
