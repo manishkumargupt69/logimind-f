@@ -203,10 +203,12 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
   }
 
   /** Filter allLoadedOptions by the current searchText and update options (instant, no API call). */
-  private applyClientFilter(): void {
+  private applyClientFilter(emit: boolean = false): void {
     if (!this.searchText) {
       this.options = [...this.allLoadedOptions];
-      this.onResponse.emit(this.options);
+      if (emit) {
+        this.onResponse.emit(this.options);
+      }
       return;
     }
     const lower = this.searchText.toLowerCase();
@@ -214,7 +216,9 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
       const label = String(this.getValueByPath(opt, this.optionLabel) ?? '').toLowerCase();
       return label.includes(lower);
     });
-    this.onResponse.emit(this.options);
+    if (emit) {
+      this.onResponse.emit(this.options);
+    }
   }
 
   /**
@@ -472,7 +476,7 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
         this.isLoading = false;
 
         // Re-apply client filter so options reflects the freshly merged cache
-        this.applyClientFilter();
+        this.applyClientFilter(true);
 
         if (this.value) {
           this.setSelectedFromValue();
