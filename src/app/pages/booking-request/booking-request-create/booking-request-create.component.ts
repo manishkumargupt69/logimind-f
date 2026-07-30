@@ -746,7 +746,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   readonly customerLazyPayload = { page: 1, limit: 50, sortBy: 'nameCode', sortOrder: 'asc', include: { country: { select: { id: true, name: true, code: true } } } };
   readonly vehicleTypeLazyPayload = { page: 1, limit: 50, sortBy: 'vehicleType', sortOrder: 'asc' };
   readonly ghuLazyPayload = { page: 1, limit: 100, sortBy: 'nameCode', sortOrder: 'asc', include: { ghuCode: { select: { itemName: true, serialNumber: true } } } };
-  readonly chargeTypeLazyPayload = { sortBy: 'nameCode', sortOrder: 'asc', filters: { goodsService: { codeValue: 'Services' } }, include: { hsnSacCode: { select: { gstRate: true, hsnSacCode: true } } } };
+  readonly chargeTypeLazyPayload = { sortBy: 'nameCode', sortOrder: 'asc', filters: { goodsService: { codeValue: 'Services' }, itemType: { codeValue: 'Service' } }, include: { hsnSacCode: { select: { gstRate: true, hsnSacCode: true } } } };
   readonly articleLazyPayload = { sortBy: 'nameCode', sortOrder: 'asc' };
   readonly transportServiceLazyPayload = {...this.servicePayload };
   readonly materialLazyPayload = { page: 1, limit: 50, sortBy: 'nameCode', sortOrder: 'asc', select: { materialCode: true, materialGroup:{select:{codeValue:true}}, materialName: true, nameCode: true, id: true, hsnCode: true, remarks: true, Instruction: { select: { instruction: { select: { name: true, code: true, description: true, instructionType: { select: { codeValue: true } } } } } } } };
@@ -5043,7 +5043,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
     // ================= APPLY TO SERVICE STRUCTURE =================
     this.serviceJobsData.forEach(service => {
-      service.SubService.forEach((sub: any) => {
+      service?.SubService?.forEach((sub: any) => {
         const match =
           this.selectedSubServiceId.includes(sub.id) &&
           this.transportServiceNetwork.subServiceId === sub.id &&
@@ -5838,7 +5838,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     const payload: any = {
       sortBy: 'nameCode',
       sortOrder: 'asc',
-      filters: { 'goodsService': { 'codeValue': 'Services' } },
+      filters: { 'goodsService': { 'codeValue': 'Services' }, itemType: { codeValue: 'Service' } },
       include: {
         hsnSacCode: { select: { gstRate: true, hsnSacCode: true } }
       }
