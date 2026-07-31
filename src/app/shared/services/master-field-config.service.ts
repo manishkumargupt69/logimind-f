@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { environment } from '../../../environment/environment';
 import { TranslationService } from '@/core/i18n/translation.service';
-import { PRODUCT_MODEL_ENDPOINTS, QUICK_CODE_ENDPOINTS, PROCESS_LEVEL_ENDPOINTS, USER_ENDPOINTS, OEM_PRODUCT_ENDPOINTS, STORE_ENDPOINTS, LOCATION_ENDPOINTS, VEHICLE_ENDPOINTS, VENDOR_ENDPOINTS, ITEM_ENDPOINTS, DRIVER_MASTER_ENDPOINTS, TRAILER_ENDPOINTS, ACCOUNT_GROUP_ENDPOINTS, ACCOUNT_MASTER_ENDPOINTS } from '@/apiEndPoint';
+import { PRODUCT_MODEL_ENDPOINTS, QUICK_CODE_ENDPOINTS, PROCESS_LEVEL_ENDPOINTS, USER_ENDPOINTS, OEM_PRODUCT_ENDPOINTS, STORE_ENDPOINTS, LOCATION_ENDPOINTS, VEHICLE_ENDPOINTS, VENDOR_ENDPOINTS, ITEM_ENDPOINTS, DRIVER_MASTER_ENDPOINTS, TRAILER_ENDPOINTS, ACCOUNT_GROUP_ENDPOINTS, ACCOUNT_MASTER_ENDPOINTS, STOCK_STATUS_ENDPOINTS } from '@/apiEndPoint';
 import { group } from '@angular/animations';
 
 
@@ -17855,10 +17855,10 @@ export class MasterFieldConfigService {
                 options: {
                   type: 'dynamic',
                   endpoint: 'driverMaster/search-driverMaster',
-                  payload: { 
+                  payload: {
                     sortBy: 'nameCode', sortOrder: 'asc',
-                    select:{openingBalance:true, id:true, nameCode:true}
-                   },
+                    select: { openingBalance: true, id: true, nameCode: true }
+                  },
                   optionLabel: 'nameCode',
                   optionValue: 'id'
                 },
@@ -17895,17 +17895,17 @@ export class MasterFieldConfigService {
                   endpoint: 'vehicle/search-vehicle',
                   payload: {
                     select: {
-                      vehicleTypeId: true, 
-                      vehicleNumber: true, 
+                      vehicleTypeId: true,
+                      vehicleNumber: true,
                       id: true,
                       vehicleType: { select: { vehicleType: true } },
-                      fleetTraffic:{ select: { fleetTrafficName: true, id: true } },
-                      fleetTrafficId:true,
-                      fleetSupervisor:true,
-                      segmentId:true,
-                      segment:{ select: { codeValue: true, id: true } },
-                      gpsLastLocation:true,
-                      gpsLastLocationTime:true,
+                      fleetTraffic: { select: { fleetTrafficName: true, id: true } },
+                      fleetTrafficId: true,
+                      fleetSupervisor: true,
+                      segmentId: true,
+                      segment: { select: { codeValue: true, id: true } },
+                      gpsLastLocation: true,
+                      gpsLastLocationTime: true,
                     },
                     sortBy: 'vehicleNumber', sortOrder: 'asc'
                   },
@@ -18138,7 +18138,7 @@ export class MasterFieldConfigService {
                   viewMode: 'both',
                   documentTypeOptionsConfig: {
                     apiUrl: environment.baseUrls.api + 'documentType/search-documentType',
-                    payload: { filters: { documentType:{codeValue: {equals: "DriverCounselling"} } }, sortBy: 'createdAt', sortOrder: 'asc', select: { id: true, category: true } },
+                    payload: { filters: { documentType: { codeValue: { equals: "DriverCounselling" } } }, sortBy: 'createdAt', sortOrder: 'asc', select: { id: true, category: true } },
                     labelField: 'codeValue',
                     valueField: 'id',
                     get mapFn() {
@@ -22333,13 +22333,12 @@ export class MasterFieldConfigService {
                 },
                 options: {
                   type: 'dynamic',
-                  endpoint: QUICK_CODE_ENDPOINTS.GET_ALL,
+                  endpoint: STOCK_STATUS_ENDPOINTS.GET_ALL,
                   payload: {
-                    filters: { codeType: 'StockStatus' },
-                    sortBy: 'codeValue',
+                    sortBy: 'nameCode',
                     sortOrder: 'asc'
                   },
-                  optionLabel: 'codeValue',
+                  optionLabel: 'nameCode',
                   optionValue: 'id'
                 },
                 placeholder: 'Select Stock Status'
