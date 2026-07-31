@@ -81,7 +81,7 @@ export class IstnDispatchComponent {
         itemGroup: { select: { nameCode: true } },
         lines: {
           include: {
-            stockStatus: { select: { codeValue: true } },
+            stockStatus: { select: { nameCode: true } },
             inventoryStatus: { select: { nameCode: true } },
             item: { select: { nameCode: true } },
             itemSubGroup: { select: { nameCode: true } }
