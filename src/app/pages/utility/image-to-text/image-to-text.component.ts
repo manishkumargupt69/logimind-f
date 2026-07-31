@@ -60,21 +60,39 @@ export class ImageToTextComponent {
     label: folderName,
     value: folderName
   }));
-  // Naye properties add karo (existing properties ke paas)
+
   classifyCategoryOptions: { label: string; value: string }[] = [
     { label: 'KYC', value: 'KYC' },
-    { label: 'Commercial Article', value: 'Commercial_Article' }
+    { label: 'Commercial Article', value: 'Commercial_Article' },
+    { label: 'Household Article', value: 'Household_Article' }
   ];
 
   classifySubTypeMap: { [key: string]: { label: string; value: string }[] } = {
     KYC: [
       { label: 'Aadhar', value: 'Aadhar' },
       { label: 'Driving Licence', value: 'Driving_licence' },
-      { label: 'PAN Card', value: 'PAN_CARD' }
+      { label: 'PAN Card', value: 'PAN_CARD' },
+      { label: 'Passport', value: 'Passport' },
+      { label: 'Voter ID', value: 'Voter_ID' }
     ],
     Commercial_Article: [
       { label: 'Car', value: 'Car' },
-      { label: 'Motorcycle', value: 'Motorcycle' }
+      { label: 'Two Wheeler', value: 'Two_Wheeler' }
+    ],
+    Household_Article: [
+      { label: 'LED TV', value: 'LED TV' },
+      { label: 'MONITOR/CPU', value: 'MONITOR/CPU' },
+      { label: 'ALMIRAH', value: 'ALMIRAH' },
+      { label: 'BED BOX/DIWAN', value: 'BED BOX/DIWAN' },
+      { label: 'SOFA', value: 'SOFA' },
+      { label: 'FRIDGE', value: 'FRIDGE' },
+      { label: 'CENTRE TABLE', value: 'CENTRE TABLE' },
+      { label: 'DINING TABLE/CHAIRS', value: 'DINING TABLE/CHAIRS' },
+      { label: 'STUDY TABLE', value: 'STUDY TABLE' },
+      { label: 'COOLER', value: 'COOLER' },
+      { label: 'WASHING MACHINE', value: 'WASHING MACHINE' },
+      { label: 'A.C.', value: 'A.C.' },
+      { label: 'SHOE RACK', value: 'SHOE RACK' }
     ]
   };
 
