@@ -17,113 +17,115 @@
         <span class="text-xs font-medium text-red-700">Errors:</span>
         <span class="text-sm font-bold text-red-800">{{ errorCount }}</span>
       </div>
-      <button pButton type="button" label="Clear Filters" icon="pi pi-filter-slash"
-        class="p-button-outlined p-button-secondary p-button-sm ml-2" (click)="dt.clear()">
+      <button *ngIf="hasActiveFilters" pButton type="button" label="Clear Filters" icon="pi pi-filter-slash"
+        class="p-button-outlined p-button-secondary p-button-sm ml-2" (click)="clearAllFilters()">
+      </button>
+      <button *ngIf="hasActiveSort" pButton type="button" icon="pi pi-sort-alt" pTooltip="Clear all sorts"
+        class="p-button-outlined p-button-secondary p-button-sm" (click)="clearAllSorts()">
       </button>
     </div>
   </div>
 
   <div class="flex-grow flex-shrink min-h-0 w-full overflow-hidden">
-    <p-table #dt [value]="tableData" [columns]="tableColumns" [paginator]="true" [rows]="10"
-      [rowsPerPageOptions]="[10, 25, 50, 100]" styleClass="p-datatable-gridlines p-datatable-sm" [scrollable]="true"
-      scrollHeight="flex" scrollDirection="both" [resizableColumns]="true" columnResizeMode="expand"
-      [globalFilterFields]="globalFilterFields" dataKey="rowIndex">
+    <p-table [value]="processedTableData" [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10, 25, 50, 100]"
+      styleClass="p-datatable-gridlines p-datatable-sm" [scrollable]="true" scrollHeight="flex" scrollDirection="both"
+      [resizableColumns]="true" columnResizeMode="expand" dataKey="rowIndex">
 
       <ng-template pTemplate="header">
         <tr>
-          <th *ngFor="let col of tableColumns" [pSortableColumn]="col.field" style="min-width: 90px">
+          <th *ngFor="let col of tableColumns" style="min-width: 90px">
             <div class="th-inline">
-              <span class="th-label">{{ col.header }}</span>
-              <p-sortIcon [field]="col.field" class="th-sort-icon"></p-sortIcon>
-              <p-columnFilter type="text" [field]="col.field" matchMode="contains" [showMenu]="true" display="menu"
-                class="th-filter-icon">
-              </p-columnFilter>
+              <span class="th-label" (click)="toggleSort(col.field, $event)" style="cursor:pointer">
+                {{ col.header }}
+              </span>
+              <button type="button" class="th-icon-btn" (click)="toggleSort(col.field, $event)">
+                <i [ngClass]="getSortIconClass(col.field)"></i>
+              </button>
+              <button type="button" class="th-icon-btn" [class.th-icon-btn--active]="isFiltered(col.field)"
+                (click)="onFilterIconClick(col.field, $event)">
+                <i [ngClass]="isFiltered(col.field) ? 'pi pi-filter' : 'pi pi-filter-slash'"></i>
+              </button>
             </div>
           </th>
 
           <th pFrozenColumn [frozen]="true" alignFrozen="right" style="min-width: 80px; max-width: 90px">
-            <div class="th-inline">
-              <span class="th-label">Status</span>
-            </div>
+            <div class="th-inline"><span class="th-label">Status</span></div>
           </th>
-
           <th pFrozenColumn [frozen]="true" alignFrozen="right" style="min-width: 90px; max-width: 90px">
-            <div class="th-inline">
-              <span class="th-label">Error Message</span>
-            </div>
+            <div class="th-inline"><span class="th-label">Error Message</span></div>
           </th>
-
           <th pFrozenColumn [frozen]="true" alignFrozen="right" style="min-width: 80px">
             Actions
           </th>
         </tr>
       </ng-template>
 
-      <ng-template pTemplate="body" let-row let-i="rowIndex">
+      <ng-template pTemplate="body" let-row>
         <tr [ngClass]="{'bg-red-50': row.errorMessage}">
-
           <td *ngFor="let col of tableColumns" style="min-width: 90px" [title]="row[col.field] ?? ''">
             {{ row[col.field] ?? '-' }}
           </td>
-          <!-- status of each row -->
+
           <td pFrozenColumn [frozen]="true" alignFrozen="right" style="min-width: 80px; max-width: 90px"
             [ngClass]="{'bg-red-50': row.errorMessage}">
-            <span *ngIf="row.errorMessage; else successStatus" class="status-badge text-red-600 bg-red-100">
-              Failed
-            </span>
-            <ng-template #successStatus>
-              <span class="status-badge text-green-600 bg-green-100">
-                Success
-              </span>
-            </ng-template>
+            <span *ngIf="row.errorMessage; else successStatus"
+              class="status-badge text-red-600 bg-red-100">Failed</span>
+            <ng-template #successStatus><span
+                class="status-badge text-green-600 bg-green-100">Success</span></ng-template>
           </td>
-          <!-- Error Message column — View button only for error rows -->
+
           <td pFrozenColumn [frozen]="true" alignFrozen="right" style="min-width: 90px; max-width: 90px"
             [ngClass]="{'bg-red-50': row.errorMessage}">
             <ng-container *ngIf="row.errorMessage; else noError">
-              <div class="flex items-center gap-2">
-                <!-- <span class="truncate text-red-600 text-xs flex-1" style="max-width: 110px" [title]="row.errorMessage">
-                  {{ row.errorMessage }}
-                </span> -->
-                <button pButton type="button" label="View" icon="pi pi-eye" tooltipStyleClass="error-tooltip"
-                  class="p-button p-button-text" [pTooltip]="row.errorMessage" tooltipPosition="left"
-                  (click)="openErrorDialog(i, false)">
-                </button>
-              </div>
+              <button pButton type="button" label="View" icon="pi pi-eye" tooltipStyleClass="error-tooltip"
+                class="p-button p-button-text" [pTooltip]="row.errorMessage" tooltipPosition="left"
+                (click)="openErrorDialog(row, false)">
+              </button>
             </ng-container>
-            <ng-template #noError>
-              <span class="text-gray-400 text-xs">-</span>
-            </ng-template>
+            <ng-template #noError><span class="text-gray-400 text-xs">-</span></ng-template>
           </td>
 
-          <!-- Actions column — edit/delete only for error rows, nothing for valid rows -->
           <td pFrozenColumn [frozen]="true" alignFrozen="right" style="min-width: 80px"
             [ngClass]="{'bg-red-50': row.errorMessage}">
             <ng-container *ngIf="row.errorMessage">
               <button pButton type="button" icon="pi pi-pencil" class="p-button p-button-info p-button-text mr-1"
-                (click)="openErrorDialog(i, true)">
+                (click)="openErrorDialog(row, true)">
               </button>
               <button pButton type="button" icon="pi pi-trash" class="p-button p-button-danger p-button-text"
-                (click)="onDelete(i)">
+                (click)="onDelete(row)">
               </button>
             </ng-container>
           </td>
-
         </tr>
       </ng-template>
 
       <ng-template pTemplate="emptymessage">
         <tr>
-          <td [attr.colspan]="tableColumns.length + 3" class="text-center p-4">
-            No data found
-          </td>
+          <td [attr.colspan]="tableColumns.length + 3" class="text-center p-4">No data found</td>
         </tr>
       </ng-template>
-
     </p-table>
   </div>
 </div>
 
+<!-- NEW: filter popover -->
+<p-popover #filterPopover appendTo="body">
+  <div class="ed-filter-popup">
+    <div class="ed-filter-popup__title">
+      <i class="pi pi-filter"></i> {{ getActiveColHeader() }}
+    </div>
+    <input type="text" class="ed-popup-input" pInputText [ngModel]="getPendingFilterValue(activeFilterCol)"
+      (ngModelChange)="onFilterTyped(activeFilterCol, $event)" placeholder="Type to filter..." />
+    <button pButton type="button" icon="pi pi-filter-slash" label="Clear"
+      class="p-button-text p-button-sm p-button-danger" [disabled]="!getPendingFilterValue(activeFilterCol)"
+      (click)="clearFilter(activeFilterCol)">
+    </button>
+  </div>
+</p-popover>
+
+<!-- Error Detail Dialog — YE BILKUL SAME rehta hai (koi change nahi), sirf itna dhyan rakhna:
+     currentErrorIndex / errorRows[] wali logic already row.rowIndex use karti hai to
+     usme koi change ki zaroorat nahi -->
 <!-- ═══════════════════════════════════════════
      Error Detail Dialog  (vertical layout)
 ════════════════════════════════════════════ -->
