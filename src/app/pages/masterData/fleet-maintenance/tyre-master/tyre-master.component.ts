@@ -76,7 +76,8 @@ export class TyreMasterComponent {
         currentVehicle: { select: { vehicleNumber: true } },
         currentLocation: { select: { nameCode: true } },
         currentStore: { select: { storeName: true } },
-        wheelPosition: { select: { codeValue: true } }
+        wheelPosition: { select: { codeValue: true } },
+        inventoryStatus: { select: { nameCode: true } }
       }
     };
   }
