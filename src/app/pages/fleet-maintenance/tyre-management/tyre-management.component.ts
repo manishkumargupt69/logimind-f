@@ -30,15 +30,14 @@ interface TyreDetail {
   currentDepth?: number | null;
   wheelPosition?: { id?: string; codeValue?: string } | null;
   status?: { codeValue?: string } | null;
-  stockStatus?: { codeValue?: string } | null;
+  stockStatus?: { status?: string } | null;
   [key: string]: unknown;
 }
 
 interface VehicleDetail {
   id?: string;
   vehicleNumber?: string;
-  noOfTyresWithoutStepney?: number | null;
-  noOfStepney?: number | null;
+  totalTyres?: number | null;
   controllingLocationId?: string | null;
   controllingLocation?: { nameCode?: string | null } | null;
   currentTyres?: TyreDetail[];
@@ -80,7 +79,7 @@ interface WheelPositionOption {
 const STEPNEY_LABEL = 'Stepney';
 const TYRE_STATUS_META: Record<string, TyreStatusMeta> = {
   SCRAPPED: { cssClass: 'status-scrapped', label: 'Scrapped', legendColor: '#fca5a5' },
-  ISSUEDTOVEHICLE: { cssClass: 'status-issued', label: 'Issued To Vehicle', legendColor: '#86efac' },
+  ISSUED: { cssClass: 'status-issued', label: 'Issued', legendColor: '#86efac' },
   STOCK: { cssClass: 'status-stock', label: 'Stock', legendColor: '#93c5fd' },
   AVAILABLE: { cssClass: 'status-stock', label: 'Stock', legendColor: '#93c5fd' }
 };
@@ -193,13 +192,13 @@ export class TyreManagementComponent {
 
   readonly receiptForm = this.fb.group({
     receiptDate: this.fb.control<Date | null>(null, Validators.required),
-    vehicleCurrentKm: this.fb.control<number | null>(null, [Validators.required]),
-    currentDepth: this.fb.control<number | null>(null, [Validators.required])
+    vehicleCurrentKm: this.fb.control<number | null>(null),
+    currentDepth: this.fb.control<number | null>(null)
   });
 
   readonly issueForm = this.fb.group({
-    vehicleCurrentKm: this.fb.control<number | null>(null, [Validators.required]),
-    issueNsd: this.fb.control<number | null>(null, [Validators.required])
+    vehicleCurrentKm: this.fb.control<number | null>(null),
+    issueNsd: this.fb.control<number | null>(null)
   });
 
   private readonly apiClient = inject(ApiClientService);
@@ -329,22 +328,28 @@ export class TyreManagementComponent {
   readonly stepneyColumns = computed<StepneyColumn[]>(() => {
     const detail = this.vehicleDetail();
     const currentTyres = detail?.currentTyres ?? [];
-    const stepneyCount = detail?.noOfStepney ?? 0;
-
-    if (stepneyCount <= 0) {
-      return [];
-    }
-
     const target = this.normalize(STEPNEY_LABEL);
     const stepneyTyres = currentTyres.filter((tyre) => this.normalize(tyre.wheelPosition?.codeValue ?? '') === target);
-    const views: StepneyView[] = Array.from({ length: stepneyCount }, (_, index) => {
-      const tyre = stepneyTyres[index] ?? null;
-      return {
-        label: stepneyCount > 1 ? `${STEPNEY_LABEL} ${index + 1}` : STEPNEY_LABEL,
-        tyre,
-        statusMeta: this.statusMetaFor(tyre)
-      };
-    });
+
+    if (!stepneyTyres.length) {
+      return [{
+        left: {
+          label: STEPNEY_LABEL,
+          axle: 0,
+          side: 'left',
+          slot: 'single',
+          tyre: null,
+          statusMeta: EMPTY_STATUS_META
+        },
+        right: null
+      }];
+    }
+
+    const views: StepneyView[] = stepneyTyres.map((tyre, index) => ({
+      label: stepneyTyres.length > 1 ? `${STEPNEY_LABEL} ${index + 1}` : STEPNEY_LABEL,
+      tyre,
+      statusMeta: this.statusMetaFor(tyre)
+    }));
 
     const columns: StepneyColumn[] = [];
     for (let i = 0; i < views.length; i += 2) {
@@ -360,7 +365,6 @@ export class TyreManagementComponent {
     OTHER_STATUS_META,
     EMPTY_STATUS_META
   ];
-
   readonly axleGroups = computed<AxleGroup[]>(() => {
     const detail = this.vehicleDetail();
     if (!detail) {
@@ -368,8 +372,8 @@ export class TyreManagementComponent {
     }
 
     const tyres = detail.currentTyres ?? [];
-    const mainTyreCount = detail.noOfTyresWithoutStepney ?? 0;
-    const activeDefinitions = POSITION_DEFINITIONS.filter((d) => d.sequence <= mainTyreCount);
+    const totalTyres = detail.totalTyres ?? 0;
+    const activeDefinitions = POSITION_DEFINITIONS.filter((d) => d.sequence <= totalTyres);
 
     const bySlot = new Map<string, { axle: number; slot: PositionSlot; left?: TyrePositionView; right?: TyrePositionView }>();
 
@@ -384,14 +388,13 @@ export class TyreManagementComponent {
       }
       bySlot.set(key, entry);
     });
-
     bySlot.forEach((entry) => {
       if (!entry.left) {
-        const def = activeDefinitions.find((d) => d.axle === entry.axle && d.slot === entry.slot && d.side === 'left');
+        const def = POSITION_DEFINITIONS.find((d) => d.axle === entry.axle && d.slot === entry.slot && d.side === 'left');
         if (def) entry.left = this.buildView(def, tyres);
       }
       if (!entry.right) {
-        const def = activeDefinitions.find((d) => d.axle === entry.axle && d.slot === entry.slot && d.side === 'right');
+        const def = POSITION_DEFINITIONS.find((d) => d.axle === entry.axle && d.slot === entry.slot && d.side === 'right');
         if (def) entry.right = this.buildView(def, tyres);
       }
     });
@@ -451,7 +454,7 @@ export class TyreManagementComponent {
           include: {
             wheelPosition: { select: { id: true, codeValue: true } },
             status: { select: { id: true, codeValue: true } },
-            stockStatus: { select: { id: true, codeValue: true } },
+            stockStatus: { select: { id: true, nameCode: true, status: true } },
             oemVehicle: { select: { id: true, vehicleNumber: true } },
             currentVehicle: { select: { id: true, vehicleNumber: true } }
           }
@@ -485,7 +488,7 @@ export class TyreManagementComponent {
     if (!tyre) {
       return EMPTY_STATUS_META;
     }
-    const code = this.normalize(tyre.status?.codeValue ?? tyre.stockStatus?.codeValue ?? '');
+    const code = this.normalize(tyre.status?.codeValue ?? tyre.stockStatus?.status ?? '');
     return TYRE_STATUS_META[code] ?? OTHER_STATUS_META;
   }
   private normalize(value: string): string {
@@ -503,9 +506,8 @@ export class TyreManagementComponent {
     if (!tyre) {
       return false;
     }
-    const statusCode = this.normalize(tyre.status?.codeValue ?? '');
-    const stockStatusCode = this.normalize(tyre.stockStatus?.codeValue ?? '');
-    return statusCode === 'ISSUEDTOVEHICLE' || stockStatusCode === 'ISSUEDTOVEHICLE';
+    const stockStatusCode = this.normalize(tyre.stockStatus?.status ?? '');
+    return stockStatusCode === 'ISSUED';
   }
 
   closeReceiptDialog(): void {
