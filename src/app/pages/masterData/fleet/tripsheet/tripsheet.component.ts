@@ -174,6 +174,29 @@ export class TripsheetComponent {
     });
   }
 
+  tripsheetSettlement(row?: any) {
+    if (!row) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.selectTripsheetForSettlement', 'Please select a tripsheet for settlement.')
+      );
+      return;
+    }
+    const selected = Array.isArray(row) ? row[0] : row;
+    const tripsheetId = selected?.id || selected?.tripsheetId || selected?.tripsheetNo;
+    if (!tripsheetId) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.selectTripsheetForSettlement', 'Please select a tripsheet for settlement.')
+      );
+      return;
+    }
+    this.router.navigate(['/masterData/fleet/tripsheet', tripsheetId], {
+      state: {
+        row: selected,
+        returnUrl: this.router.url
+      }
+    });
+  }
+
   confirmDelete(item: string | any | any[]) {
     const idArray = Array.isArray(item)
       ? item.map((row: any) => row.id || row).filter((id: any) => !!id)

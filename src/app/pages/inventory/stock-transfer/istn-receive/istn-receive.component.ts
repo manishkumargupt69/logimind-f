@@ -132,6 +132,7 @@ export class IstnReceiveComponent implements OnDestroy {
         lines: {
           include: {
             stockStatus: { select: { codeValue: true } },
+            inventoryStatus: { select: { nameCode: true } },
             item: { select: { itemName: true, nameCode: true, serialNumber: true } },
             itemSubGroup: { select: { nameCode: true } },
             internalStockSerial: true
