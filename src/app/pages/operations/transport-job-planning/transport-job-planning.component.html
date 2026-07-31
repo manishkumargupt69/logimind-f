@@ -6,7 +6,7 @@
       <!-- Collapsed State Header -->
       <div *ngIf="planningParamsCollapsed" class="flex items-center justify-between px-2 py-1">
         <button pButton type="button" [pTooltip]="t('buttons.expand', 'Expand')" icon="pi pi-angle-down"
-          class="p-button-sm p-button-outlined p-button-secondary" (click)="planningParamsCollapsed = false"></button>
+          class="p-button-sm p-button-outlined p-button-secondary" (click)="planningParamsCollapsed = false">Show Filters</button>
       </div>
 
       <!-- Expanded State Inputs and Inline Toggle -->
@@ -87,7 +87,7 @@
           <app-lazy-dropdown [endpoint]="vehicleDropdownEndpoint" [payload]="vehicleDropdownPayload"
             [optionLabel]="vehicleDropdownOptionLabel" [optionValue]="vehicleDropdownOptionValue"
             [labelField]="vehicleDropdownLabelField" [value]="hubLoadingForm.get('vehicleId')?.value"
-            [selectedOptionData]="selectedVehicleOption"
+            [selectedOptionData]="selectedVehicleOption" (onResponse)="onVehicleResponse($event)"
             [placeholder]="t('placeholder.selectVehicle', 'Select Vehicle')"
             (optionSelect)="onVehicleOptionSelect($event)"
             (valueChange)="hubLoadingForm.get('vehicleId')?.setValue($event); onVehicleChange({ value: $event })">
@@ -106,7 +106,7 @@
         <div *ngIf="hubLoadingForm.get('mode')?.value==='Road'" class="form-field">
           <label for="vehicleType">{{ t('label.vehicleType', 'Vehicle Type') }}<span class="required">*</span></label>
           <app-lazy-dropdown [endpoint]="vehicleTypeEndpoint" [payload]="vehicleTypePayload"
-            [optionLabel]="'vehicleType'" [optionValue]="'id'" [labelField]="'vehicleType'"
+            [optionLabel]="'vehicleType'" [optionValue]="'id'" [labelField]="'vehicleType'" (onResponse)="onVehicleTypeResponse($event)"
             [value]="hubLoadingForm.get('vehicleType')?.value" [selectedOptionData]="selectedVehicleTypeOption"
             [placeholder]="t('placeholder.selectVehicleType', 'Select Vehicle Type')" [disabled]="!selectedMode"
             (valueChange)="hubLoadingForm.get('vehicleType')?.setValue($event); onVehicleTypeChange({ value: $event })">

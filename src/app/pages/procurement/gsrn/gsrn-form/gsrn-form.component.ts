@@ -322,10 +322,10 @@ export class GsrnFormComponent {
       limit: 25,
       sortBy: 'status',
       sortOrder: 'asc',
-      select: { code: true, status: true, id: true }
+      select: { code: true, status: true, id: true, nameCode: true }
     }).subscribe((res: any) => {
       this.itemStatusOptions = (res?.data?.data || []).map((item: any) => ({
-        label: item.status,
+        label: item.nameCode,
         value: item.id
       }));
 
@@ -425,10 +425,10 @@ export class GsrnFormComponent {
       limit: 25,
       sortBy: 'status',
       sortOrder: 'asc',
-      select: { code: true, status: true, id: true }
+      select: { code: true, status: true, id: true, nameCode: true }
     }).subscribe((res: any) => {
       this.inventoryOptions = (res?.data?.data || []).map((item: any) => ({
-        label: item.status,
+        label: item.nameCode,
         value: item.id
       }));
 
@@ -452,16 +452,16 @@ export class GsrnFormComponent {
       limit: 25,
       sortBy: 'status',
       sortOrder: 'asc',
-      select: { code: true, status: true, id: true }
+      select: { code: true, status: true, id: true, nameCode: true }
     };
     if (searchTerm) {
-      params.filters = { status: { contains: searchTerm } };
+      params.filters = { nameCode: { contains: searchTerm } };
     }
     this.inventoryService.getInventoryStatus(params).subscribe((res: any) => {
       const arr = res?.data?.data || [];
       this.inventoryOptions = arr.map((s: any) => ({
         value: s.id,
-        label: s.status,
+        label: s.nameCode,
       }));
     });
   }
@@ -509,16 +509,16 @@ export class GsrnFormComponent {
       limit: 25,
       sortBy: 'status',
       sortOrder: 'asc',
-      select: { code: true, status: true, id: true }
+      select: { code: true, status: true, id: true, nameCode: true }
     };
     if (searchTerm) {
-      params.filters = { status: { contains: searchTerm } };
+      params.filters = { nameCode: { contains: searchTerm } };
     }
     this.inventoryService.getStockStatus(params).subscribe((res: any) => {
       const arr = res?.data?.data || [];
       this.itemStatusOptions = arr.map((s: any) => ({
         value: s.id,
-        label: s.status,
+        label: s.nameCode,
       }));
     });
   }
@@ -642,7 +642,7 @@ export class GsrnFormComponent {
   // Helper method to cache the Available inventory status ID
   private setAvailableInventoryStatusId() {
     const availableOption = this.inventoryOptions.find(
-      opt => opt.label?.toLowerCase() === 'new'
+      opt => opt.label?.toLowerCase() === 'new (new)'
     );
     if (availableOption) {
       this.availableInventoryStatusId = availableOption.value;
@@ -654,7 +654,7 @@ export class GsrnFormComponent {
       return this.availableInventoryStatusId;
     }
     const availableOption = this.inventoryOptions.find(
-      opt => opt.label?.toLowerCase() === 'new'
+      opt => opt.label?.toLowerCase() === 'new (new)'
     );
     if (availableOption) {
       this.availableInventoryStatusId = availableOption.value;
@@ -666,7 +666,7 @@ export class GsrnFormComponent {
   // Helper method to cache the Available stock status ID
   private setAvailableStockStatusId() {
     const availableOption = this.itemStatusOptions.find(
-      opt => opt.label?.toLowerCase() === 'available'
+      opt => opt.label?.toLowerCase() === 'available (avl)'
     );
     if (availableOption) {
       this.availableStockStatusId = availableOption.value;
@@ -678,7 +678,7 @@ export class GsrnFormComponent {
       return this.availableStockStatusId;
     }
     const availableOption = this.itemStatusOptions.find(
-      opt => opt.label?.toLowerCase() === 'available'
+      opt => opt.label?.toLowerCase() === 'available (avl)'
     );
     if (availableOption) {
       this.availableStockStatusId = availableOption.value;
@@ -1017,7 +1017,7 @@ export class GsrnFormComponent {
           include: {
             item: { select: { nameCode: true, serialNumber: true } },
             itemSubGroup: { select: { nameCode: true } },
-            itemStatus: { select: { status: true, code:true,id:true } },
+            itemStatus: { select: { status: true, code:true,id:true, nameCode: true } },
             gsrnSerial: true
           }
         },
