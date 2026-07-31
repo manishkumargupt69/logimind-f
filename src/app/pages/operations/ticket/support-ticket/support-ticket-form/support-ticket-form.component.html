@@ -124,7 +124,7 @@
 
       <!-- Application ID -->
       <div class="form-field col-span-3">
-        <label for="applicationId" class="form-label">Application</label>
+        <label for="applicationId" class="form-label">Application <span style="color: black">*</span></label>
         <app-lazy-dropdown [endpoint]="applicationEndpoint"
           [payload]="{ sortBy: 'applicationName', sortOrder: 'asc', select: { applicationName: true, id: true } }"
           [optionLabel]="'applicationName'" [optionValue]="'id'" [labelField]="'applicationName'"
@@ -318,23 +318,23 @@
                 {{ change.field }}
               </td>
               <td class="px-4 py-3 text-sm border-b">
-                  @if (change.field === 'Type Details') {
-                    <div [innerHTML]="change.from"></div>
-                  } @else {
-                    <span class="px-2 py-1 rounded text-xs bg-red-100 text-red-800">
-                      {{ change.from }} 
-                    </span>
-                  }
+                @if (change.field === 'Type Details') {
+                <div [innerHTML]="change.from"></div>
+                } @else {
+                <span class="px-2 py-1 rounded text-xs bg-red-100 text-red-800">
+                  {{ change.from }}
+                </span>
+                }
               </td>
               <td class="px-4 py-3 text-sm border-b">
-                
-                  @if (change.field === 'Type Details') {
-                    <div [innerHTML]="change.to"></div>
-                  } @else {
-                    <span class="px-2 py-1 rounded text-xs bg-green-100 text-green-800">
-                      {{ change.to }} 
-                    </span>
-                  }
+
+                @if (change.field === 'Type Details') {
+                <div [innerHTML]="change.to"></div>
+                } @else {
+                <span class="px-2 py-1 rounded text-xs bg-green-100 text-green-800">
+                  {{ change.to }}
+                </span>
+                }
               </td>
             </tr>
           </tbody>
