@@ -70,7 +70,7 @@ export class TyreMasterComponent {
         tyreItem: { select: { nameCode: true } },
         tyreType: { select: { codeValue: true } },
         status: { select: { codeValue: true } },
-        stockStatus: { select: { codeValue: true } },
+        stockStatus: { select: { nameCode: true } },
         vendor: { select: { nameCode: true } },
         oemVehicle: { select: { vehicleNumber: true } },
         currentVehicle: { select: { vehicleNumber: true } },
