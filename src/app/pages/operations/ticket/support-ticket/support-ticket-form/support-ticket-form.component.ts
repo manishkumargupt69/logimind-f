@@ -123,7 +123,7 @@ export class SupportTicketFormComponent implements OnInit {
       reportedById: [null, Validators.required],
       appEnvironmentId: [''],
       appUrl: [''],
-      applicationId: [''],
+      applicationId: ['', Validators.required],
       type: ['', Validators.required],
       typeSummary: ['', Validators.required],
       typeDetails: ['', Validators.required],

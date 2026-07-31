@@ -121,7 +121,7 @@ export class AlreadyReceivedComponent {
         status: { select: { codeValue: true } },
         lines: {
           include: {
-            stockStatus: { select: { codeValue: true } },
+            stockStatus: { select: { nameCode: true } },
             item: { select: { itemName: true, nameCode: true, serialNumber: true } },
             itemSubGroup: { select: { nameCode: true } },
             internalStockSerial: true
