@@ -808,7 +808,7 @@ export class JobSheetFormService {
         uom: true,
         stockStatus: {
           select: {
-            codeValue: true
+            nameCode: true
           }
         }
       },
