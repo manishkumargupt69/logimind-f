@@ -10685,69 +10685,23 @@ export class MasterFieldConfigService {
                         placeholder: 'Select Tyre Item'
                       },
                       {
-                        name: 'make',
-                        label: 'label.make',
-                        linkedTo: 'item',
-                        linkedField: 'oem.name',
-                        type: 'text',
-                        placeholder: 'Enter Make'
-                      },
-                      {
-                        name: 'model',
-                        label: 'label.model',
-                        type: 'text',
-                        placeholder: 'Enter Model'
-                      },
-                      {
-                        name: 'size',
-                        label: 'label.size',
-                        type: 'text',
-                        placeholder: 'Enter Size'
-                      },
-                      {
-                        name: 'purchaseDate',
-                        label: 'label.purchaseDate',
-                        type: 'date',
-                        placeholder: 'Select Purchase Date'
-                      },
-                      {
-                        name: 'purchaseBillNo',
-                        label: 'label.purchaseBillNo',
-                        type: 'text',
-                        placeholder: 'Enter Purchase Bill No.'
-                      },
-                      {
-                        name: 'purchaseCost',
-                        label: 'label.purchaseCost',
-                        type: 'number',
-                        placeholder: 'Enter Purchase Cost'
-                      },
-                      {
                         name: 'currentCost',
                         label: 'label.currentCost',
                         type: 'number',
-                        placeholder: 'Enter Current Cost'
-                      },
-                      {
-                        name: 'vendorId',
-                        label: 'label.vendor',
-                        type: 'select',
-                        options: {
-                          type: 'dynamic',
-                          endpoint: 'vendor/search-vendor',
-                          payload: {
-                            sortBy: 'nameCode',
-                            sortOrder: 'asc'
-                          },
-                          optionLabel: 'nameCode',
-                          optionValue: 'id'
+                        validations: { required: true },
+                        errorMessages: {
+                          required: 'Current Cost is required'
                         },
-                        placeholder: 'Select Vendor'
+                        placeholder: 'Enter Current Cost'
                       },
                       {
                         name: 'wheelPositionId',
                         label: 'label.tyrePosition',
                         type: 'select',
+                        validations: { required: true },
+                        errorMessages: {
+                          required: 'Tyre Position is required'
+                        },
                         options: {
                           type: 'dynamic',
                           endpoint: 'quick/search-generalCode',
