@@ -55,6 +55,9 @@ export class StockTransferFormComponent implements OnInit {
     itemSubGroupOptions: any[] = [];
     itemOptions: any[] = [];
     itemStatusOptions: any[] = [];
+    inventoryOptions: any[] = [];
+    private availableInventoryStatusId: number | null = null;
+    private availableStockStatusId: number | null = null;
     isEditMode: boolean = false;
     DetailsEditIndex: number | null = null;
     serialQty: number = 0;
@@ -111,6 +114,7 @@ export class StockTransferFormComponent implements OnInit {
             itemId: ['', Validators.required],
             uom: [''],
             stockStatusId: ['', Validators.required],
+            inventoryStatusId: ['', Validators.required],
             availableQty: ['', Validators.required],
             requestedQty: [0, Validators.required],
             dispatchedQty: [0],
@@ -155,7 +159,7 @@ export class StockTransferFormComponent implements OnInit {
             if (itemGroupId) {
                 this.loadItemSubGroupOptions(itemGroupId);
                 this.stockTransferForm.get('itemSubGroupId')?.setValue(null);
-                this.stockTransferDetailsForm.reset();
+                this.resetDetailsForm();
                 this.lines.clear();
             } else {
                 this.itemSubGroupOptions = [];
@@ -172,17 +176,20 @@ export class StockTransferFormComponent implements OnInit {
             }
         });
         this.loadItemStatusOptions();
+        this.loadInventoryStatusOptions();
         this.stockTransferDetailsForm.get('itemId')?.valueChanges.subscribe((value) => this.patchValuefromItemSelection(value));
         const triggerAvailableQty = () => {
             const statusId = this.stockTransferDetailsForm.get('stockStatusId')?.value;
+            const inventoryStatusId = this.stockTransferDetailsForm.get('inventoryStatusId')?.value;
             const itemId = this.stockTransferDetailsForm.get('itemId')?.value;
             const locationId = this.stockTransferForm.get('fromLocationId')?.value;
             const storeId = this.stockTransferForm.get('fromStoreId')?.value;
-            if (statusId && itemId && locationId && storeId) {
+            if (statusId && inventoryStatusId && itemId && locationId && storeId) {
                 this.patchAvailableQty();
             }
         };
         this.stockTransferDetailsForm.get('stockStatusId')!.valueChanges.subscribe(triggerAvailableQty);
+        this.stockTransferDetailsForm.get('inventoryStatusId')!.valueChanges.subscribe(triggerAvailableQty);
         this.stockTransferDetailsForm.get('itemId')!.valueChanges.subscribe(triggerAvailableQty);
         this.stockTransferForm.get('fromLocationId')!.valueChanges.subscribe(triggerAvailableQty);
         this.stockTransferForm.get('fromStoreId')!.valueChanges.subscribe(triggerAvailableQty);
@@ -258,10 +265,12 @@ export class StockTransferFormComponent implements OnInit {
                 const row = this.lines.at(i);
                 const itemId = row.get('itemId')?.value;
                 const stockStatusId = row.get('stockStatusId')?.value;
-                if (itemId && stockStatusId) {
+                const inventoryStatusId = row.get('inventoryStatusId')?.value;
+                if (itemId && stockStatusId && inventoryStatusId) {
                     const payload: any = {
                         filters: {
                             stockStatusId: stockStatusId,
+                            inventoryStatusId: inventoryStatusId,
                             locationId: locationId,
                             storeId: this.stockTransferForm.get('fromStoreId')?.value,
                             itemId: itemId,
@@ -290,6 +299,7 @@ export class StockTransferFormComponent implements OnInit {
         const payload: any = {
             filters: {
                 stockStatusId: this.stockTransferDetailsForm.get('stockStatusId')?.value,
+                inventoryStatusId: this.stockTransferDetailsForm.get('inventoryStatusId')?.value,
                 locationId: this.stockTransferForm.get('fromLocationId')?.value,
                 storeId: this.stockTransferForm.get('fromStoreId')?.value,
                 itemId: this.stockTransferDetailsForm.get('itemId')?.value
@@ -307,6 +317,7 @@ export class StockTransferFormComponent implements OnInit {
         // Set internalStockSerial to false if isDispatch or isReceive is true
         const linesInclude: any = {
             "stockStatus": { "select": { "nameCode": true } },
+            "inventoryStatus": { "select": { "status": true, "code": true, "id": true, "nameCode": true } },
             "item": { "select": { "itemName": true, "serialNumber": true, id: true } },
             internalStockSerial: !(this.isDispatch || this.isReceive)
         };
@@ -375,6 +386,17 @@ export class StockTransferFormComponent implements OnInit {
                 label: item.nameCode,
                 value: item.id
             }));
+
+            // Set Available ID after loading options
+            this.setAvailableStockStatusId();
+
+            // Set default value in stockTransferDetailsForm if not already set
+            if (!this.stockTransferDetailsForm.get('stockStatusId')?.value) {
+                const availableStockId = this.getAvailableStockStatusId();
+                if (availableStockId) {
+                    this.stockTransferDetailsForm.patchValue({ stockStatusId: availableStockId });
+                }
+            }
         });
     }
 
@@ -545,6 +567,106 @@ export class StockTransferFormComponent implements OnInit {
             }));
         });
     }
+    loadInventoryStatusOptions() {
+        this.inventoryService.getInventoryStatus({
+            page: 1,
+            limit: 25,
+            sortBy: 'status',
+            sortOrder: 'asc',
+            select: { code: true, status: true, id: true, nameCode: true }
+        }).subscribe((res: any) => {
+            this.inventoryOptions = (res?.data?.data || []).map((item: any) => ({
+                label: item.nameCode,
+                value: item.id
+            }));
+
+            // Set Available ID after loading options
+            this.setAvailableInventoryStatusId();
+
+            // Set default value in stockTransferDetailsForm if not already set
+            if (!this.stockTransferDetailsForm.get('inventoryStatusId')?.value) {
+                const availableId = this.getAvailableInventoryStatusId();
+                if (availableId) {
+                    this.stockTransferDetailsForm.patchValue({ inventoryStatusId: availableId });
+                }
+            }
+        });
+    }
+
+    onInventoryStatusDropdownTypeahead(event: any) {
+        const searchTerm = event?.filter ?? '';
+        const params: any = {
+            page: 1,
+            limit: 25,
+            sortBy: 'status',
+            sortOrder: 'asc',
+            select: { code: true, status: true, id: true, nameCode: true }
+        };
+        if (searchTerm) {
+            params.filters = { nameCode: { contains: searchTerm } };
+        }
+        this.inventoryService.getInventoryStatus(params).subscribe((res: any) => {
+            const arr = res?.data?.data || [];
+            this.inventoryOptions = arr.map((s: any) => ({
+                value: s.id,
+                label: s.nameCode,
+            }));
+        });
+    }
+
+    private setAvailableInventoryStatusId() {
+        const availableOption = this.inventoryOptions.find(
+            opt => opt.label?.toLowerCase() === 'new (new)'
+        );
+        if (availableOption) {
+            this.availableInventoryStatusId = availableOption.value;
+        }
+    }
+
+    private getAvailableInventoryStatusId(): number | null {
+        if (this.availableInventoryStatusId !== null) {
+            return this.availableInventoryStatusId;
+        }
+        const availableOption = this.inventoryOptions.find(
+            opt => opt.label?.toLowerCase() === 'new (new)'
+        );
+        if (availableOption) {
+            this.availableInventoryStatusId = availableOption.value;
+            return availableOption.value;
+        }
+        return null;
+    }
+
+    // Helper method to cache the Available stock status ID
+    private setAvailableStockStatusId() {
+        const availableOption = this.itemStatusOptions.find(
+            opt => opt.label?.toLowerCase() === 'available (avl)'
+        );
+        if (availableOption) {
+            this.availableStockStatusId = availableOption.value;
+        }
+    }
+
+    // Helper method to get Available stock status ID
+    private getAvailableStockStatusId(): number | null {
+        if (this.availableStockStatusId !== null) {
+            return this.availableStockStatusId;
+        }
+        const availableOption = this.itemStatusOptions.find(
+            opt => opt.label?.toLowerCase() === 'available (avl)'
+        );
+        if (availableOption) {
+            this.availableStockStatusId = availableOption.value;
+            return availableOption.value;
+        }
+        return null;
+    }
+
+    getInventoryStatusLabel(id: number | string): string {
+        const status = this.inventoryOptions.find((m: any) => m.value === id);
+        return status ? status.label : id?.toString() || '';
+    }
+
     onItemStatusDropdownTypeahead(event: any) {
         const searchTerm = event?.filter ?? '';
         const endpoint = `${environment.baseUrls.api}${this.endpoints.quickCode}`;
@@ -592,7 +714,8 @@ export class StockTransferFormComponent implements OnInit {
             itemSubGroupId: detail.itemSubGroupId ?? '',
             itemId: detail.itemId ?? '',
             uom: detail.uom ?? '',
-            stockStatusId: detail.stockStatusId ?? '',
+            stockStatusId: detail.stockStatusId ?? (detail.stockStatus?.id ?? this.getAvailableStockStatusId() ?? ''),
+            inventoryStatusId: detail.inventoryStatusId ?? (detail.inventoryStatus?.id ?? this.getAvailableInventoryStatusId() ?? ''),
             availableQty: detail.availableQty ?? '',
             requestedQty: detail.requestedQty ?? '',
             serialNo: [serialArray]
@@ -629,20 +752,20 @@ export class StockTransferFormComponent implements OnInit {
                 itemLabel = formValue.itemLabel;
             }
             this.lines.at(this.DetailsEditIndex).patchValue({ ...formValue, itemLabel });
-            this.stockTransferDetailsForm.reset();
+            this.resetDetailsForm();
             this.DetailsEditIndex = null;
             this.updateSrNoForStockTransferDetails();
         }
     }
     cancelStockTransferDetailEdit() {
-        this.stockTransferDetailsForm.reset();
+        this.resetDetailsForm();
         this.DetailsEditIndex = null;
     }
 
     deleteStockTransferDetail(index: number) {
         this.lines.removeAt(index);
         if (this.DetailsEditIndex === index) {
-            this.stockTransferDetailsForm.reset();
+            this.resetDetailsForm();
             this.DetailsEditIndex = null;
         }
         this.updateSrNoForStockTransferDetails();
@@ -661,8 +784,25 @@ export class StockTransferFormComponent implements OnInit {
                 return;
             }
             this.lines.push(this.createStockTransferDetailFormGroup(this.stockTransferDetailsForm.value));
-            this.stockTransferDetailsForm.reset();
+            this.resetDetailsForm();
             this.updateSrNoForStockTransferDetails();
+        }
+    }
+
+    private resetDetailsForm() {
+        const currentStockStatusId = this.stockTransferDetailsForm?.get('stockStatusId')?.value;
+        const currentInventoryStatusId = this.stockTransferDetailsForm?.get('inventoryStatusId')?.value;
+
+        this.stockTransferDetailsForm.reset();
+
+        const stockStatusToSet = currentStockStatusId || this.getAvailableStockStatusId();
+        if (stockStatusToSet) {
+            this.stockTransferDetailsForm.patchValue({ stockStatusId: stockStatusToSet });
+        }
+
+        const inventoryStatusToSet = currentInventoryStatusId || this.getAvailableInventoryStatusId();
+        if (inventoryStatusToSet) {
+            this.stockTransferDetailsForm.patchValue({ inventoryStatusId: inventoryStatusToSet });
         }
     }
 
@@ -688,7 +828,8 @@ export class StockTransferFormComponent implements OnInit {
             itemLabel: itemLabel,
             serialNumber: serialNumber,
             uom: row.uom ?? '',
-            stockStatusId: row.stockStatusId ?? null,
+            stockStatusId: row.stockStatusId ?? row.stockStatus?.id ?? this.getAvailableStockStatusId() ?? null,
+            inventoryStatusId: row.inventoryStatusId ?? row.inventoryStatus?.id ?? this.getAvailableInventoryStatusId() ?? null,
             availableQty: row.availableQty ?? null,
             requestedQty: row.requestedQty ?? null,
             dispatchedQty: row.dispatchedQty ?? null,
@@ -741,7 +882,7 @@ export class StockTransferFormComponent implements OnInit {
 
     onReset(): void {
         this.lines.clear();
-        this.stockTransferDetailsForm.reset();
+        this.resetDetailsForm();
         this.stockTransferForm.reset();
     }
 
