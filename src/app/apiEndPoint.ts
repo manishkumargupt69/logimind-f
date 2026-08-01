@@ -566,7 +566,7 @@ export const TRACKING_ENDPOINTS = {
     GET_ALL: 'tracking/live'
 };
 export const KILOMETER_ENDPOINTS = {
-    GET_KILOMETERS: '/public/getKilometer'
+    GET_KILOMETERS: 'public/getKilometer'
 };
 export const SERVICE_TYPE_ENDPOINTS = {
     ADD: `service/add-service`,
