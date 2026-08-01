@@ -48,4 +48,46 @@
   p-datepicker.full-width input {
     width: 100% !important;
   }
+
+  /* Allow line items table to scroll horizontally so each field column is properly visible */
+  app-sortable-filter-table {
+    .sft-scroll {
+      overflow-x: auto !important;
+    }
+
+    .sft-table {
+      width: max-content !important;
+      min-width: 100% !important;
+      table-layout: auto !important;
+    }
+
+    th {
+      white-space: nowrap !important;
+      overflow: visible !important;
+    }
+
+    th:nth-child(1),
+    td:nth-child(1) {
+      min-width: 18rem !important;
+      max-width: 22rem !important;
+    }
+
+    th:nth-child(2),
+    td:nth-child(2) {
+      min-width: 14rem !important;
+      max-width: 16rem !important;
+    }
+
+    th:nth-child(3),
+    td:nth-child(3) {
+      min-width: 10rem !important;
+    }
+
+    .lazy-dropdown-wrapper,
+    .lazy-dropdown-trigger {
+      width: 100% !important;
+      max-width: 100% !important;
+      box-sizing: border-box;
+    }
+  }
 }
