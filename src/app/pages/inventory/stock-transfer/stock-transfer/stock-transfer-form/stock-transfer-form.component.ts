@@ -1025,7 +1025,7 @@ export class StockTransferFormComponent implements OnInit {
         }
         this.stockService.dispatchStockTransfer(id, payload).subscribe({
             next: (res: any) => {
-                this.utilityService.showError(res?.message);
+                this.utilityService.showSuccess(res?.message);
                 this.isDispatchSubmitDialogVisible = false;
                 this.router.navigate(['/inventory/stock-transfer/dispatch-stn']);
             },
@@ -1062,12 +1062,12 @@ export class StockTransferFormComponent implements OnInit {
         }
         this.stockService.receiveStockTransfer(id, payload).subscribe({
             next: (res: any) => {
-                this.utilityService.showError(res?.message);
+                this.utilityService.showSuccess(res?.message);
                 this.isReceiveSubmitDialogVisible = false;
                 this.router.navigate(['/inventory/stock-transfer/receive-stn']);
             },
             error: (err: any) => {
-                this.utilityService.showError(err?.message); ``
+                this.utilityService.showError(err?.message);
             }
         });
     }

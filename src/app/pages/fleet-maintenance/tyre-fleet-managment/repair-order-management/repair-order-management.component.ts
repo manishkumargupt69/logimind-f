@@ -7,13 +7,14 @@ import { REPAIR_ORDER_MANAGMENT_ENDPOINTS } from '@/apiEndPoint';
 import { FormsModule } from '@angular/forms';
 import { primeNgModules } from '@/importPrimeNg';
 import { SerialNoDialogComponent } from '@/shared/components/serial-no-dialog/serialNo-dialog.component';
+import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
 import { MessageService } from 'primeng/api';
 import { ApprovalHistoryConfig } from '@/shared/services/approval-history.service';
 
 @Component({
   selector: 'app-repair-order-management',
   standalone: true,
-  imports: [CommonModule, MasterListComponent, FormsModule, primeNgModules, SerialNoDialogComponent],
+  imports: [CommonModule, MasterListComponent, FormsModule, primeNgModules, SerialNoDialogComponent, SortableFilterTableComponent],
   providers: [MessageService],
   templateUrl: './repair-order-management.component.html',
   styleUrl: './repair-order-management.component.scss'
@@ -28,6 +29,14 @@ export class RepairOrderManagementComponent implements OnInit {
   selectedDispatchRow: any = null;
   dueDate: Date | null = null;
   dispatchItems: any[] = [];
+  dispatchTableColumns: SortableFilterColumn[] = [
+    { key: 'itemName', header: 'Item', minWidth: '12rem', sortable: false, filterable: false },
+    { key: 'plannedQty', header: 'Planned Qty', minWidth: '8rem', align: 'center', sortable: false, filterable: false },
+    { key: 'dispatchQty', header: 'Dispatch Qty', minWidth: '10rem', sortable: false, filterable: false },
+    { key: 'remarks', header: 'Remarks', minWidth: '12rem', sortable: false, filterable: false },
+    { key: 'reason', header: 'Reason', minWidth: '12rem', sortable: false, filterable: false },
+    { key: 'serialNo', header: 'Serial No', minWidth: '10rem', align: 'center', sortable: false, filterable: false }
+  ];
 
   // Serial dialog state
   serialDialogVisible = false;

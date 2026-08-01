@@ -34,39 +34,49 @@
     </div>
   </div>
 
-  <p-table [value]="dispatchItems" styleClass="p-datatable-sm p-datatable-gridlines" [scrollable]="true" scrollHeight="400px">
-    <ng-template pTemplate="header">
-      <tr>
-        <th>Item</th>
-        <th style="width: 100px;">Planned Qty</th>
-        <th style="width: 120px;">Dispatch Qty</th>
-        <th>Remarks</th>
-        <th>Reason</th>
-        <th style="width: 150px;">Serial No</th>
-      </tr>
-    </ng-template>
-    <ng-template pTemplate="body" let-item let-i="rowIndex">
-      <tr>
-        <td>{{ item.itemName }}</td>
-        <td class="text-center">{{ item.plannedQty }}</td>
-        <td>
-          <p-inputNumber [(ngModel)]="item.dispatchQty" [min]="0" [max]="item.plannedQty" styleClass="w-full"></p-inputNumber>
-        </td>
-        <td>
-          <input type="text" pInputText [(ngModel)]="item.remarks" class="w-full" />
-        </td>
-        <td>
-          <input type="text" pInputText [(ngModel)]="item.reason" class="w-full" />
-        </td>
-        <td class="text-center">
-          <button pButton type="button" icon="pi pi-list" label="Serial No" class="p-button-sm p-button-outlined" (click)="openSerialDialog(i)"></button>
-          <div *ngIf="item.serialNo?.length > 0" class="text-xs mt-1 text-green-600">
-            {{ item.serialNo.length }} added
-          </div>
-        </td>
-      </tr>
-    </ng-template>
-  </p-table>
+  <app-sortable-filter-table
+    [columns]="dispatchTableColumns"
+    [data]="dispatchItems"
+    [cellTemplates]="{
+      itemName: itemNameTpl,
+      plannedQty: plannedQtyTpl,
+      dispatchQty: dispatchQtyTpl,
+      remarks: remarksTpl,
+      reason: reasonTpl,
+      serialNo: serialNoTpl
+    }"
+    [emptyMessage]="'No dispatch items available.'"
+  >
+  </app-sortable-filter-table>
+
+  <ng-template #itemNameTpl let-item>
+    {{ item.itemName }}
+  </ng-template>
+
+  <ng-template #plannedQtyTpl let-item>
+    <div class="text-center">{{ item.plannedQty }}</div>
+  </ng-template>
+
+  <ng-template #dispatchQtyTpl let-item>
+    <p-inputNumber [(ngModel)]="item.dispatchQty" [min]="0" [max]="item.plannedQty" styleClass="w-full"></p-inputNumber>
+  </ng-template>
+
+  <ng-template #remarksTpl let-item>
+    <input type="text" pInputText [(ngModel)]="item.remarks" class="w-full" />
+  </ng-template>
+
+  <ng-template #reasonTpl let-item>
+    <input type="text" pInputText [(ngModel)]="item.reason" class="w-full" />
+  </ng-template>
+
+  <ng-template #serialNoTpl let-item let-i="rowIndex">
+    <div class="text-center">
+      <button pButton type="button" icon="pi pi-list" label="Serial No" class="p-button-sm p-button-outlined" (click)="openSerialDialog(i)"></button>
+      <div *ngIf="item.serialNo?.length > 0" class="text-xs mt-1 text-green-600">
+        {{ item.serialNo.length }} added
+      </div>
+    </div>
+  </ng-template>
 
   <ng-template pTemplate="footer">
     <button pButton type="button" label="Cancel" icon="pi pi-times" class="p-button-text" (click)="dispatchModalVisible = false"></button>
