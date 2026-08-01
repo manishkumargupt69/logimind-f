@@ -15,7 +15,8 @@ import {
   STORE_ENDPOINTS,
   QUICK_CODE_ENDPOINTS,
   ITEM_ENDPOINTS,
-  REPAIR_ORDER_MANAGMENT_ENDPOINTS
+  REPAIR_ORDER_MANAGMENT_ENDPOINTS,
+  STOCK_STATUS_ENDPOINTS
 } from '@/apiEndPoint';
 
 import { ButtonModule } from 'primeng/button';
@@ -126,12 +127,11 @@ export class RepairOrderFormComponent implements OnInit, OnDestroy {
     filters: { codeType: "RepairOrderPurpose" }
   };
 
-  readonly stockStatusEndpoint = QUICK_CODE_ENDPOINTS.GET_ALL;
+  readonly stockStatusEndpoint = STOCK_STATUS_ENDPOINTS.GET_ALL;
   readonly stockStatusPayload = {
-    sortBy: 'codeValue',
+    sortBy: 'nameCode',
     sortOrder: 'asc',
-    select: { id: true, codeValue: true },
-    filters: { codeType: "StockStatus" }
+    select: { id: true, nameCode: true, status: true, code: true }
   };
 
   readonly itemEndpoint = ITEM_ENDPOINTS.GET_ALL;
@@ -210,7 +210,7 @@ export class RepairOrderFormComponent implements OnInit, OnDestroy {
     this.lineItemsTableColumns = [
       { key: 'item_code', header: this.t('label.itemCode', 'Item Code') + ' *', minWidth: '15rem', sortable: false, filterable: false },
       { key: 'stock_status', header: this.t('label.stockStatus', 'Stock Status') + ' *', minWidth: '12rem', sortable: false, filterable: false },
-      { key: 'stockQty', header: this.t('label.stockQty', 'Stock Qty'), minWidth: '8rem', sortable: false, filterable: false },
+      { key: 'stockQty', header: this.t('label.stockQty', 'Stock Qty'), minWidth: '10rem', sortable: false, filterable: false },
       { key: 'uom', header: this.t('label.uom', 'UOM'), minWidth: '8rem', sortable: false, filterable: false },
       { key: 'planned_qty', header: this.t('label.plannedQty', 'Planned Qty') + ' *', minWidth: '10rem', sortable: false, filterable: false },
       { key: 'reason', header: this.t('label.reason', 'Reason') + ' *', minWidth: '12rem', sortable: false, filterable: false },
@@ -311,7 +311,7 @@ export class RepairOrderFormComponent implements OnInit, OnDestroy {
             "stockStatus": {
               "select": {
                 "id": true,
-                "codeValue": true
+                "nameCode": true
               }
             },
             "stockQuantity": true,
@@ -375,7 +375,7 @@ export class RepairOrderFormComponent implements OnInit, OnDestroy {
             const itemId = item.itemId || item.item?.id || item.item_code;
             const itemName = item.itemName || item.item?.nameCode || '';
             const stockStatusId = item.stockStatusId || item.stockStatus?.id || item.stock_status;
-            const stockStatusValue = item.stockStatus?.codeValue || '';
+            const stockStatusValue = item.stockStatus?.nameCode || item.stockStatus?.codeValue || '';
 
             const rowGroup = this.fb.group({
               item_code: [itemId, Validators.required],
@@ -386,7 +386,7 @@ export class RepairOrderFormComponent implements OnInit, OnDestroy {
               stockQty: [item.stockQuantity ?? item.stockQty ?? 0],
               uom: [item.uom],
               _itemOption: [{ id: itemId, nameCode: itemName }],
-              _stockStatusOption: [{ id: stockStatusId, codeValue: stockStatusValue }]
+              _stockStatusOption: [{ id: stockStatusId, nameCode: stockStatusValue, codeValue: stockStatusValue }]
             });
             this.lineItemsArray.push(rowGroup);
           });
@@ -429,7 +429,7 @@ export class RepairOrderFormComponent implements OnInit, OnDestroy {
     const stockStatusOption = rowGroup.get('_stockStatusOption')?.value;
 
     if (itemCode && stockStatusId && locationId && storeId && stockStatusOption) {
-      const statusValue = stockStatusOption.codeValue || '';
+      const statusValue = stockStatusOption.nameCode || stockStatusOption.codeValue || '';
 
       const payload = {
         page: 1,
@@ -441,13 +441,13 @@ export class RepairOrderFormComponent implements OnInit, OnDestroy {
           itemGroup: { select: { nameCode: true } },
           store: { select: { storeName: true } },
           location: { select: { nameCode: true } },
-          stockStatus: { select: { codeValue: true } }
+          stockStatus: { select: { nameCode: true } }
         },
         filters: {
           locationId: locationId,
           storeId: storeId,
           itemId: itemCode,
-          stockStatus: { codeValue: statusValue }
+          ...(stockStatusId ? { stockStatusId } : { stockStatus: { nameCode: statusValue } })
         }
       };
 
