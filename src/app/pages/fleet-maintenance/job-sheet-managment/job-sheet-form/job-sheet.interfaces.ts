@@ -85,6 +85,8 @@ export interface MaterialItemRow {
   itemSubGroupName?: string;
   itemCode: string;
   itemName?: string;
+  stockStatusId?: string;
+  stockStatusName?: string;
   availableQty: number;
   requiredQty: number;
   issuedQty?: number;

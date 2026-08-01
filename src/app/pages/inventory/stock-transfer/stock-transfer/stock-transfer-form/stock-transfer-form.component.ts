@@ -314,12 +314,10 @@ export class StockTransferFormComponent implements OnInit {
 
 
     fetchAndPatchStockTransfer(id: string): void {
-        // Set internalStockSerial to false if isDispatch or isReceive is true
         const linesInclude: any = {
             "stockStatus": { "select": { "nameCode": true } },
             "inventoryStatus": { "select": { "status": true, "code": true, "id": true, "nameCode": true } },
             "item": { "select": { "itemName": true, "serialNumber": true, id: true } },
-            internalStockSerial: !(this.isDispatch || this.isReceive)
         };
         const functionToCall: any = {
             'dispatch': this.stockService.detailDispatchStockTransfer.bind(this.stockService),
@@ -328,6 +326,7 @@ export class StockTransferFormComponent implements OnInit {
         const serviceFunction = functionToCall[this.pageFrom] || this.stockService.detailStockTransfer.bind(this.stockService);
         serviceFunction(id, {
             include: {
+                internalStockSerial: true,
                 "fromLocation": { "select": { "branchName": true } },
                 "toLocation": { "select": { "branchName": true } },
                 "status": { "select": { "codeValue": true } },
@@ -370,6 +369,11 @@ export class StockTransferFormComponent implements OnInit {
                 // Patch lines (details) directly using createStockTransferDetailFormGroup
                 this.lines.clear();
                 (data.lines || []).forEach((row: any, idx: number) => {
+                    if ((!row.internalStockSerial || row.internalStockSerial.length === 0) && Array.isArray(data.internalStockSerial)) {
+                        row.internalStockSerial = data.internalStockSerial.filter((s: any) =>
+                            (s.internalStockLineId && s.internalStockLineId === row.id) || (s.itemId && s.itemId === row.itemId)
+                        );
+                    }
                     this.lines.push(this.createStockTransferDetailFormGroup(row, idx));
                 });
             },
@@ -820,7 +824,8 @@ export class StockTransferFormComponent implements OnInit {
             itemLabel = row.item.nameCode || row.item.itemName;
             serialNumber = row.item.serialNumber || false; // Add this from edit mode
         }
-        const serialArray = Array.isArray(row.internalStockSerial) ? row.internalStockSerial.map((s: any) => s.serialNo) : [];
+        const serialArray = Array.isArray(row.internalStockSerial) ? row.internalStockSerial.map((s: any) => typeof s === 'object' ? s.serialNo : s) : (Array.isArray(row.serialNo) ? row.serialNo : []);
+        const dispatchedSerialArray = Array.isArray(row.internalStockSerial) ? row.internalStockSerial.map((s: any) => typeof s === 'object' ? s.serialNo : s) : (Array.isArray(row.dispatchedSerialNo) ? row.dispatchedSerialNo : []);
         return this.fb.group({
             srNo: idx !== undefined ? idx + 1 : row.srNo ?? '',
             itemSubGroupId: row.itemSubGroupId ?? null,
@@ -834,7 +839,9 @@ export class StockTransferFormComponent implements OnInit {
             requestedQty: row.requestedQty ?? null,
             dispatchedQty: row.dispatchedQty ?? null,
             receivedQty: row.receivedQty ?? null,
-            serialNo: [serialArray]
+            serialNo: [serialArray],
+            dispatchedSerialNo: [dispatchedSerialArray],
+            internalStockSerial: [row.internalStockSerial || []]
         });
     }
 
@@ -991,6 +998,9 @@ export class StockTransferFormComponent implements OnInit {
 
     isDispatchSubmitDialogVisible = false;
     isReceiveSubmitDialogVisible = false;
+    isReceiveSerialMismatchDialogVisible = false;
+    mismatchedSerialsList: Array<{ itemLabel: string; serials: string[]; dispatchedSerials: string[] }> = [];
+
     onDispatchStockTransfer(isSubmit: boolean = false) {
         const info = (window as any).history.state?.info;
         const originalLines = info?.initialValue?.lines || []; // it contains the data from the selectedRow in stock transfer list
@@ -1035,7 +1045,24 @@ export class StockTransferFormComponent implements OnInit {
         });
     }
 
-    onReceiveStockTransfer(isSubmit: boolean = false) {
+    getMismatchedSerialsForLine(line: any): string[] {
+        if (!this.isReceive) return [];
+        const val = line?.value || line;
+        if (!val) return [];
+        const enteredSerials: string[] = Array.isArray(val.serialNo) ? val.serialNo.map((s: any) => String(s).trim()) : [];
+        if (enteredSerials.length === 0) return [];
+
+        let dispatchedSerials: string[] = [];
+        if (Array.isArray(val.dispatchedSerialNo) && val.dispatchedSerialNo.length > 0) {
+            dispatchedSerials = val.dispatchedSerialNo.map((s: any) => String(typeof s === 'object' ? s.serialNo : s).trim());
+        } else if (Array.isArray(val.internalStockSerial) && val.internalStockSerial.length > 0) {
+            dispatchedSerials = val.internalStockSerial.map((s: any) => String(typeof s === 'object' ? s.serialNo : s).trim());
+        }
+
+        return enteredSerials.filter(s => s && !dispatchedSerials.includes(s));
+    }
+
+    onReceiveStockTransfer(isSubmit: boolean = false, skipMismatchCheck: boolean = false) {
         const info = (window as any).history.state?.info;
         const originalLines = info?.initialValue?.lines || [];
         const uiLines = this.lines.value;
@@ -1047,11 +1074,53 @@ export class StockTransferFormComponent implements OnInit {
                 return;
             }
         }
-        const cleanedLines = originalLines.map((line: any) => {
-            const { item, stockStatus, itemSubGroup, internalStockSerial, ...rest } = line;
-            const match = uiLines.find((uiLine: any) => uiLine.itemId === rest.itemId && uiLine.stockStatusId === rest.stockStatusId);
-            return match ? { ...rest, receivedQty: match.receivedQty, serialNo: Array.isArray(match.serialNo) ? match.serialNo : [] } : rest;
-        });
+
+        if (!skipMismatchCheck) {
+            const mismatches: Array<{ itemLabel: string; serials: string[]; dispatchedSerials: string[] }> = [];
+            for (let i = 0; i < this.lines.length; i++) {
+                const row = this.lines.at(i).value;
+                const notInDispatch = this.getMismatchedSerialsForLine(this.lines.at(i));
+                if (notInDispatch.length > 0) {
+                    let dispatchedSerials: string[] = [];
+                    if (Array.isArray(row.dispatchedSerialNo) && row.dispatchedSerialNo.length > 0) {
+                        dispatchedSerials = row.dispatchedSerialNo.map((s: any) => String(typeof s === 'object' ? s.serialNo : s).trim());
+                    } else if (Array.isArray(row.internalStockSerial) && row.internalStockSerial.length > 0) {
+                        dispatchedSerials = row.internalStockSerial.map((s: any) => String(typeof s === 'object' ? s.serialNo : s).trim());
+                    }
+                    const itemLabel = row.itemLabel || this.getItemLabel(row.itemId) || `Item #${i + 1}`;
+                    mismatches.push({
+                        itemLabel,
+                        serials: notInDispatch,
+                        dispatchedSerials
+                    });
+                }
+            }
+            if (mismatches.length > 0) {
+                this.mismatchedSerialsList = mismatches;
+                this.isReceiveSerialMismatchDialogVisible = true;
+                return;
+            }
+        }
+
+        this.isReceiveSerialMismatchDialogVisible = false;
+
+        let cleanedLines: any[] = [];
+        if (originalLines && originalLines.length > 0) {
+            cleanedLines = originalLines.map((line: any) => {
+                const { item, stockStatus, itemSubGroup, internalStockSerial, ...rest } = line;
+                const match = uiLines.find((uiLine: any) => uiLine.itemId === rest.itemId && uiLine.stockStatusId === rest.stockStatusId);
+                return match ? { ...rest, receivedQty: match.receivedQty, serialNo: Array.isArray(match.serialNo) ? match.serialNo : [] } : rest;
+            });
+        } else {
+            cleanedLines = uiLines.map((line: any) => {
+                const { item, stockStatus, itemSubGroup, internalStockSerial, itemLabel, serialNumber, dispatchedSerialNo, ...rest } = line;
+                return {
+                    ...rest,
+                    serialNo: Array.isArray(rest.serialNo) ? rest.serialNo : []
+                };
+            });
+        }
+
         const payload: any = {
             receiveDate: this.formatDateToISO(this.receiveDate ?? new Date()),
             lines: cleanedLines
@@ -1070,6 +1139,10 @@ export class StockTransferFormComponent implements OnInit {
                 this.utilityService.showError(err?.message);
             }
         });
+    }
+
+    confirmReceiveWithMismatch(): void {
+        this.onReceiveStockTransfer(false, true);
     }
 
     isSerialRequired(row: any): boolean {

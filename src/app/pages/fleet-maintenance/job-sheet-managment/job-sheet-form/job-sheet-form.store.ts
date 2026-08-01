@@ -258,6 +258,8 @@ export class JobSheetFormStore {
       itemSubGroupId: [{ value: null, disabled: true }, Validators.required],
       itemCode: [{ value: null, disabled: true }, Validators.required],
       itemName: [''],
+      stockStatusId: [{ value: null, disabled: true }, Validators.required],
+      stockStatusName: [''],
       make: [{ value: '', disabled: true }],
       model: [{ value: '', disabled: true }],
       availableQty: [{ value: null, disabled: true }],

@@ -323,6 +323,15 @@ body .p-button.p-button-primary:not(:disabled):hover,
   color: var(--topbar-item-hover-text-color) !important;
 }
 
+.p-button.p-button-primary:not(:disabled):hover .p-button-icon,
+.p-button.p-button-primary:not(:disabled):hover .p-button-label,
+.p-button.p-button-primary:not(:disabled):hover i,
+body .p-button.p-button-primary:not(:disabled):hover .p-button-icon,
+body .p-button.p-button-primary:not(:disabled):hover .p-button-label,
+body .p-button.p-button-primary:not(:disabled):hover i {
+  color: var(--topbar-item-hover-text-color) !important;
+}
+
 .p-button.p-button-primary:disabled,
 body .p-button.p-button-primary:disabled,
 .p-button.p-button-primary.p-disabled,
