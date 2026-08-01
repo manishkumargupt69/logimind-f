@@ -194,6 +194,14 @@ export class FleetService {
   deleteTripsheet(ids: string[]): Observable<any> {
     return this.apiClient.delete(TRIPSHEET_ENDPOINTS.DELETE, 'api', { body: { ids } });
   }
+
+  operationalClose(id: string, payload: any = {}): Observable<any> {
+    return this.apiClient.put<any>(`${TRIPSHEET_ENDPOINTS.OPERATIONAL_CLOSE}/${id}`, payload);
+  }
+
+  financialClose(id: string, payload: any = {}): Observable<any> {
+    return this.apiClient.put<any>(`${TRIPSHEET_ENDPOINTS.FINANCIAL_CLOSE}/${id}`, payload);
+  }
   // Happay Master
   searchHappayMaster(payload: any): Observable<any> {
     return this.apiClient.post(HAPPAY_MASTER_ENDPOINTS.SEARCH, payload);
