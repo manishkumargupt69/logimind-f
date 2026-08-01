@@ -237,6 +237,60 @@ export class TripsheetComponent {
     });
   }
 
+  operationalClose(row?: any) {
+    if (!row) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.selectTripsheetForOperationalClose', 'Please select a tripsheet to operationally close.')
+      );
+      return;
+    }
+    const selected = Array.isArray(row) ? row[0] : row;
+    const tripsheetId = selected?.id;
+    if (!tripsheetId) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.selectTripsheetForOperationalClose', 'Please select a tripsheet to operationally close.')
+      );
+      return;
+    }
+
+    this.fleetService.operationalClose(tripsheetId).subscribe({
+      next: (res: any) => {
+        this.utilityService.showSuccess(res?.message || this.t('info.operationalCloseSuccess', 'Tripsheet operationally closed successfully.'));
+        this.getData(this.lastPayload);
+      },
+      error: (err: any) => {
+        this.utilityService.showError(err?.error?.message || err?.message || this.t('errorMessages.operationalCloseFailed', 'Failed to operationally close tripsheet.'));
+      }
+    });
+  }
+
+  financialClose(row?: any) {
+    if (!row) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.selectTripsheetForFinancialClose', 'Please select a tripsheet to financially close.')
+      );
+      return;
+    }
+    const selected = Array.isArray(row) ? row[0] : row;
+    const tripsheetId = selected?.id;
+    if (!tripsheetId) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.selectTripsheetForFinancialClose', 'Please select a tripsheet to financially close.')
+      );
+      return;
+    }
+
+    this.fleetService.financialClose(tripsheetId).subscribe({
+      next: (res: any) => {
+        this.utilityService.showSuccess(res?.message || this.t('info.financialCloseSuccess', 'Tripsheet financially closed successfully.'));
+        this.getData(this.lastPayload);
+      },
+      error: (err: any) => {
+        this.utilityService.showError(err?.error?.message || err?.message || this.t('errorMessages.financialCloseFailed', 'Failed to financially close tripsheet.'));
+      }
+    });
+  }
+
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();

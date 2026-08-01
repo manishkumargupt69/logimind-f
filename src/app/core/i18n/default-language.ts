@@ -99,6 +99,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "documentStatus": "Document Status",
         "subModuleForm": "Sub Module Form",
         "tripsheetSettlement": "Tripsheet Settlement",
+        "operationalClose": "Operational Close",
+        "financialClose": "Financial Close",
         "subEventForm": "Sub Event Form",
         "productForm": "Product Form",
         "deleteThisLeg": "Delete this Leg",
@@ -255,6 +257,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "print": "Print",
         "addCodeType": "Add CodeType",
         "tripsheetSettlement": "Tripsheet Settlement",
+        "operationalClose": "Operational Close",
+        "financialClose": "Financial Close",
         "submit": "Submit",
         "reset": "Reset",
         "close": "Close",
@@ -2081,7 +2085,11 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "consumedQtyNonNegative": "Consumed quantity must be greater than or equal to 0",
         "failedToCloseJobSheet": "Failed to close Job Sheet",
         "isRequired": "is required",
-        "serviceNetworkRequired": "Service Network is required. Please select a valid service and sub-service combination."
+        "serviceNetworkRequired": "Service Network is required. Please select a valid service and sub-service combination.",
+        "selectTripsheetForOperationalClose": "Please select a tripsheet to operationally close.",
+        "selectTripsheetForFinancialClose": "Please select a tripsheet to financially close.",
+        "operationalCloseFailed": "Failed to operationally close tripsheet.",
+        "financialCloseFailed": "Failed to financially close tripsheet."
     },
     "common": {
         "success": "Record saved successfully.",
@@ -2211,7 +2219,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "noPreviewAvailable": "No preview available.",
         "jobSheetClosedOperationally": "Job Sheet operationally closed successfully.",
         "validationErrorsHint": "Please fix the following errors before saving or submitting:",
-        "noVisibleErrors": "No visible field errors found."
+        "noVisibleErrors": "No visible field errors found.",
+        "operationalCloseSuccess": "Tripsheet operationally closed successfully.",
+        "financialCloseSuccess": "Tripsheet financially closed successfully."
     },
     "meta": {
         "lang": "en",
