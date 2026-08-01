@@ -221,7 +221,7 @@
           </app-sortable-filter-table>
 
           <ng-template #itemCodeTpl let-ctrl>
-            <div [formGroup]="$any(ctrl)">
+            <div [formGroup]="$any(ctrl)" class="w-full min-w-[15rem] max-w-[22rem]">
               <app-lazy-dropdown 
                 [endpoint]="itemEndpoint" 
                 [payload]="itemPayload" 
@@ -240,13 +240,13 @@
           </ng-template>
 
           <ng-template #stockStatusTpl let-ctrl>
-            <div [formGroup]="$any(ctrl)">
+            <div [formGroup]="$any(ctrl)" class="w-full min-w-[12rem] max-w-[16rem]">
               <app-lazy-dropdown 
                 [endpoint]="stockStatusEndpoint" 
                 [payload]="stockStatusPayload" 
-                [optionLabel]="'codeValue'"
+                [optionLabel]="'nameCode'"
                 [optionValue]="'id'"
-                [labelField]="'codeValue'"
+                [labelField]="'nameCode'"
                 [selectedOptionData]="ctrl.get('_stockStatusOption')?.value"
                 formControlName="stock_status"
                 (optionSelect)="ctrl.get('_stockStatusOption')?.setValue($event)"
