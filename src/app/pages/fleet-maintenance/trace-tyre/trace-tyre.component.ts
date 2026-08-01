@@ -51,7 +51,7 @@ export class TraceTyreComponent {
             issueLocation: { select: { nameCode: true } },
             receiptLocation: { select: { nameCode: true } },
             tyrePosition: { select: { codeValue: true } },
-            stockStatus: { select: { codeValue: true } },
+            stockStatus: { select: { nameCode: true } },
             vendor: { select: { nameCode: true } }
           }
         }
