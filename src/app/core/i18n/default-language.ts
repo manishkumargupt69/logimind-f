@@ -201,7 +201,11 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "resumeWork": "Resume Work Item",
         "workItemHistory": "Work Item History",
         "excelUploadErrors": "Upload Errors",
-        "operationallyCloseJobSheet": "Operationally Close Job Sheet"
+        "operationallyCloseJobSheet": "Operationally Close Job Sheet",
+        "serialMismatchWarning": "Serial Number Discrepancy Warning",
+        "serialsNotInDispatchListTitle": "Serial numbers entered are not in the dispatch list",
+        "serialsNotInDispatchListDesc": "The following serial number(s) entered do not match the serial numbers originally dispatched for this STN:",
+        "confirmReceiveAnyway": "Are you sure you want to continue receiving with these serial numbers?"
     },
     "tabs": {
         "access": "Access",
@@ -233,6 +237,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "materialReturn": "Material Return"
     },
     "buttons": {
+        "continueReceive": "Continue & Receive",
         "copy": "Copy",
         "addOrderBill": "Add Order Bill",
         "closeOrder": "Close Order",
@@ -477,6 +482,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "selectItem": "Select Item",
         "enterUom": "Enter UOM",
         "selectStockStatus": "Select Stock Status",
+        "inventoryStatus": "Select Inventory Status",
+        "selectInventoryStatus": "Select Inventory Status",
         "enterAvailableQty": "Enter Available Qty",
         "enterRequestQty": "Enter Request Qty",
         "selectVendor": "Select Vendor",

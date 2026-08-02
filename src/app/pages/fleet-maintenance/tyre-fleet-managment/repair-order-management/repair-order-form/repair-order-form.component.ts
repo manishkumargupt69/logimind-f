@@ -16,7 +16,8 @@ import {
   QUICK_CODE_ENDPOINTS,
   ITEM_ENDPOINTS,
   REPAIR_ORDER_MANAGMENT_ENDPOINTS,
-  STOCK_STATUS_ENDPOINTS
+  STOCK_STATUS_ENDPOINTS,
+  INVENTORY_STATUS_ENDPOINTS
 } from '@/apiEndPoint';
 
 import { ButtonModule } from 'primeng/button';
@@ -43,6 +44,7 @@ export interface RepairOrderPayload {
   line_items: Array<{
     item_code: string;
     stock_status: string;
+    inventory_status_id: string;
     planned_qty: number;
     reason: string;
     line_remarks: string;
@@ -134,6 +136,13 @@ export class RepairOrderFormComponent implements OnInit, OnDestroy {
     select: { id: true, nameCode: true, status: true, code: true }
   };
 
+  readonly inventoryStatusEndpoint = INVENTORY_STATUS_ENDPOINTS.GET_ALL;
+  readonly inventoryStatusPayload = {
+    sortBy: 'nameCode',
+    sortOrder: 'asc',
+    select: { id: true, nameCode: true, usable: true }
+  };
+
   readonly itemEndpoint = ITEM_ENDPOINTS.GET_ALL;
   readonly itemPayload = {
     sortBy: 'nameCode',
@@ -210,6 +219,7 @@ export class RepairOrderFormComponent implements OnInit, OnDestroy {
     this.lineItemsTableColumns = [
       { key: 'item_code', header: this.t('label.itemCode', 'Item Code') + ' *', minWidth: '15rem', sortable: false, filterable: false },
       { key: 'stock_status', header: this.t('label.stockStatus', 'Stock Status') + ' *', minWidth: '12rem', sortable: false, filterable: false },
+      { key: 'inventory_status_id', header: this.t('label.inventoryStatus', 'Inventory Status') + ' *', minWidth: '12rem', sortable: false, filterable: false },
       { key: 'stockQty', header: this.t('label.stockQty', 'Stock Qty'), minWidth: '10rem', sortable: false, filterable: false },
       { key: 'uom', header: this.t('label.uom', 'UOM'), minWidth: '8rem', sortable: false, filterable: false },
       { key: 'planned_qty', header: this.t('label.plannedQty', 'Planned Qty') + ' *', minWidth: '10rem', sortable: false, filterable: false },
@@ -314,6 +324,12 @@ export class RepairOrderFormComponent implements OnInit, OnDestroy {
                 "nameCode": true
               }
             },
+            "inventoryStatus": {
+              "select": {
+                "id": true,
+                "nameCode": true
+              }
+            },
             "stockQuantity": true,
             "uom": true,
             "plannedQty": true,
@@ -376,18 +392,27 @@ export class RepairOrderFormComponent implements OnInit, OnDestroy {
             const itemName = item.itemName || item.item?.nameCode || '';
             const stockStatusId = item.stockStatusId || item.stockStatus?.id || item.stock_status;
             const stockStatusValue = item.stockStatus?.nameCode || item.stockStatus?.codeValue || '';
+            const inventoryStatusId = item.inventoryStatusId || item.inventoryStatus?.id || item.inventory_status_id || null;
+            const inventoryStatusValue = item.inventoryStatus?.nameCode || item.inventoryStatus?.codeValue || '';
 
             const rowGroup = this.fb.group({
               item_code: [itemId, Validators.required],
               stock_status: [stockStatusId, Validators.required],
+              inventory_status_id: [inventoryStatusId, Validators.required],
               planned_qty: [item.plannedQty || item.planned_qty, [Validators.required, Validators.min(1)]],
               reason: [item.reason, Validators.required],
               line_remarks: [item.remark || item.line_remarks || ''],
               stockQty: [item.stockQuantity ?? item.stockQty ?? 0],
               uom: [item.uom],
               _itemOption: [{ id: itemId, nameCode: itemName }],
-              _stockStatusOption: [{ id: stockStatusId, nameCode: stockStatusValue, codeValue: stockStatusValue }]
+              _stockStatusOption: [{ id: stockStatusId, nameCode: stockStatusValue, codeValue: stockStatusValue }],
+              _inventoryStatusOption: [{ id: inventoryStatusId, nameCode: inventoryStatusValue }]
             });
+
+            rowGroup.get('_itemOption')?.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(() => this.checkRowInventory(rowGroup));
+            rowGroup.get('_stockStatusOption')?.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(() => this.checkRowInventory(rowGroup));
+            rowGroup.get('_inventoryStatusOption')?.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(() => this.checkRowInventory(rowGroup));
+
             this.lineItemsArray.push(rowGroup);
           });
           this.syncTableData();
@@ -404,17 +429,20 @@ export class RepairOrderFormComponent implements OnInit, OnDestroy {
     const rowGroup = this.fb.group({
       item_code: [null, Validators.required],
       stock_status: [null, Validators.required],
+      inventory_status_id: [null, Validators.required],
       planned_qty: [null, [Validators.required, Validators.min(1)]],
       reason: [null, Validators.required],
       line_remarks: [''],
       stockQty: [null],
       uom: [null],
       _itemOption: [null],
-      _stockStatusOption: [null]
+      _stockStatusOption: [null],
+      _inventoryStatusOption: [null]
     });
 
     rowGroup.get('_itemOption')?.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(() => this.checkRowInventory(rowGroup));
     rowGroup.get('_stockStatusOption')?.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(() => this.checkRowInventory(rowGroup));
+    rowGroup.get('_inventoryStatusOption')?.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(() => this.checkRowInventory(rowGroup));
 
     this.lineItemsArray.push(rowGroup);
     this.syncTableData();
@@ -424,12 +452,15 @@ export class RepairOrderFormComponent implements OnInit, OnDestroy {
   checkRowInventory(rowGroup: FormGroup): void {
     const itemCode = rowGroup.get('item_code')?.value;
     const stockStatusId = rowGroup.get('stock_status')?.value;
+    const inventoryStatusId = rowGroup.get('inventory_status_id')?.value;
     const locationId = this.orderForm.get('location_id')?.value;
     const storeId = this.orderForm.get('store_id')?.value;
     const stockStatusOption = rowGroup.get('_stockStatusOption')?.value;
+    const inventoryStatusOption = rowGroup.get('_inventoryStatusOption')?.value;
 
-    if (itemCode && stockStatusId && locationId && storeId && stockStatusOption) {
+    if (itemCode && stockStatusId && inventoryStatusId && locationId && storeId && stockStatusOption && inventoryStatusOption) {
       const statusValue = stockStatusOption.nameCode || stockStatusOption.codeValue || '';
+      const invStatusValue = inventoryStatusOption.nameCode || inventoryStatusOption.codeValue || '';
 
       const payload = {
         page: 1,
@@ -441,13 +472,15 @@ export class RepairOrderFormComponent implements OnInit, OnDestroy {
           itemGroup: { select: { nameCode: true } },
           store: { select: { storeName: true } },
           location: { select: { nameCode: true } },
-          stockStatus: { select: { nameCode: true } }
+          stockStatus: { select: { nameCode: true } },
+          inventoryStatus: { select: { nameCode: true } }
         },
         filters: {
           locationId: locationId,
           storeId: storeId,
           itemId: itemCode,
-          ...(stockStatusId ? { stockStatusId } : { stockStatus: { nameCode: statusValue } })
+          ...(stockStatusId ? { stockStatusId } : { stockStatus: { nameCode: statusValue } }),
+          ...(inventoryStatusId ? { inventoryStatusId } : { inventoryStatus: { nameCode: invStatusValue } })
         }
       };
 
@@ -553,6 +586,7 @@ export class RepairOrderFormComponent implements OnInit, OnDestroy {
         itemId: item.item_code,
         itemName: item._itemOption?.nameCode || '',
         stockStatusId: item.stock_status,
+        inventoryStatusId: item.inventory_status_id,
         stockQuantity: item.stockQty || 0,
         uom: typeof item.uom === 'string' ? item.uom : (item.uom?.codeValue || item.uom?.nameCode || 'NOS'),
         plannedQty: item.planned_qty,

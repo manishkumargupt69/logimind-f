@@ -191,7 +191,7 @@ export class JobSheetFormService {
           orderBy: { lineNo: "asc" },
         },
         materialRequirements: {
-          include: { itemGroup: true, itemSubGroup: true, item: true },
+          include: { itemGroup: true, itemSubGroup: true, item: true, stockStatus: true },
           orderBy: { lineNo: "asc" },
         },
         mechanics: { include: { workSubGroup: true } },
@@ -783,12 +783,13 @@ export class JobSheetFormService {
     return this.apiClient.post<any>(ITEM_ENDPOINTS.GET_ALL, payload);
   }
 
-  getOnHandQty(locationId: string, storeId: string, itemId: string, itemSubGroupId?: string): Observable<any> {
+  getOnHandQty(locationId: string, storeId: string, itemId: string, itemSubGroupId?: string, stockStatusId?: string): Observable<any> {
     const filters: any = {};
     if (locationId) filters.locationId = locationId;
     if (storeId) filters.storeId = storeId;
     if (itemId) filters.itemId = itemId;
     if (itemSubGroupId) filters.itemSubGroupId = itemSubGroupId;
+    if (stockStatusId) filters.stockStatusId = stockStatusId;
 
     return this.apiClient.post<any>(ON_HAND_INVENTORY_ENDPOINTS.GET_ALL, {
       page: 1,
