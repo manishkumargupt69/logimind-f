@@ -141,3 +141,14 @@
     transform: translateY(0);
   }
 }
+
+.support-ticket-grid-shell {
+  height: calc(100dvh - 10.5rem);
+  overflow: hidden;
+}
+
+@media (max-width: 1024px) {
+  .support-ticket-grid-shell {
+    height: calc(100dvh - 11.5rem);
+  }
+}
