@@ -99,6 +99,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "documentStatus": "Document Status",
         "subModuleForm": "Sub Module Form",
         "tripsheetSettlement": "Tripsheet Settlement",
+        "operationalClose": "Operational Close",
+        "financialClose": "Financial Close",
         "subEventForm": "Sub Event Form",
         "productForm": "Product Form",
         "deleteThisLeg": "Delete this Leg",
@@ -199,7 +201,11 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "resumeWork": "Resume Work Item",
         "workItemHistory": "Work Item History",
         "excelUploadErrors": "Upload Errors",
-        "operationallyCloseJobSheet": "Operationally Close Job Sheet"
+        "operationallyCloseJobSheet": "Operationally Close Job Sheet",
+        "serialMismatchWarning": "Serial Number Discrepancy Warning",
+        "serialsNotInDispatchListTitle": "Serial numbers entered are not in the dispatch list",
+        "serialsNotInDispatchListDesc": "The following serial number(s) entered do not match the serial numbers originally dispatched for this STN:",
+        "confirmReceiveAnyway": "Are you sure you want to continue receiving with these serial numbers?"
     },
     "tabs": {
         "access": "Access",
@@ -231,6 +237,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "materialReturn": "Material Return"
     },
     "buttons": {
+        "continueReceive": "Continue & Receive",
         "copy": "Copy",
         "addOrderBill": "Add Order Bill",
         "closeOrder": "Close Order",
@@ -255,6 +262,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "print": "Print",
         "addCodeType": "Add CodeType",
         "tripsheetSettlement": "Tripsheet Settlement",
+        "operationalClose": "Operational Close",
+        "financialClose": "Financial Close",
         "submit": "Submit",
         "reset": "Reset",
         "close": "Close",
@@ -473,6 +482,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "selectItem": "Select Item",
         "enterUom": "Enter UOM",
         "selectStockStatus": "Select Stock Status",
+        "inventoryStatus": "Select Inventory Status",
+        "selectInventoryStatus": "Select Inventory Status",
         "enterAvailableQty": "Enter Available Qty",
         "enterRequestQty": "Enter Request Qty",
         "selectVendor": "Select Vendor",
@@ -2081,7 +2092,11 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "consumedQtyNonNegative": "Consumed quantity must be greater than or equal to 0",
         "failedToCloseJobSheet": "Failed to close Job Sheet",
         "isRequired": "is required",
-        "serviceNetworkRequired": "Service Network is required. Please select a valid service and sub-service combination."
+        "serviceNetworkRequired": "Service Network is required. Please select a valid service and sub-service combination.",
+        "selectTripsheetForOperationalClose": "Please select a tripsheet to operationally close.",
+        "selectTripsheetForFinancialClose": "Please select a tripsheet to financially close.",
+        "operationalCloseFailed": "Failed to operationally close tripsheet.",
+        "financialCloseFailed": "Failed to financially close tripsheet."
     },
     "common": {
         "success": "Record saved successfully.",
@@ -2211,7 +2226,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "noPreviewAvailable": "No preview available.",
         "jobSheetClosedOperationally": "Job Sheet operationally closed successfully.",
         "validationErrorsHint": "Please fix the following errors before saving or submitting:",
-        "noVisibleErrors": "No visible field errors found."
+        "noVisibleErrors": "No visible field errors found.",
+        "operationalCloseSuccess": "Tripsheet operationally closed successfully.",
+        "financialCloseSuccess": "Tripsheet financially closed successfully."
     },
     "meta": {
         "lang": "en",
