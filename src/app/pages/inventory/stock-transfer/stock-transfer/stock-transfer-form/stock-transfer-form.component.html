@@ -194,7 +194,11 @@
                   </span>
                   <span
                     *ngIf="detail.value.serialNo.length !== (isDispatch ? detail.value.dispatchedQty : (isReceive ? detail.value.receivedQty : detail.value.requestedQty))"
-                    class="text-red-500 ml-1">Count mismatch</span>
+                    class="text-red-500 ml-1 font-semibold">Count mismatch</span>
+                  <span *ngIf="isReceive && getMismatchedSerialsForLine(detail).length > 0"
+                    class="text-amber-600 font-semibold block text-xs mt-1">
+                    <i class="pi pi-exclamation-triangle mr-0.5"></i>{{ t('label.serialNotInDispatchList', 'Serial not in dispatch list') }}
+                  </span>
                 </div>
               </ng-container>
             </td>
@@ -255,6 +259,48 @@
     <div class="flex justify-end gap-4 mt-6">
       <button pButton type="button" [label]="t('buttons.no', 'No')" class="p-button-primary" (click)="onSubmitDialogNo()"></button>
       <button pButton type="button" [label]="t('buttons.yes', 'Yes')" class="p-button-primary" (click)="onSubmitStockTransfer(true)"></button>
+    </div>
+  </p-dialog>
+
+  <p-dialog [header]="t('dialogs.serialMismatchWarning', 'Serial Number Discrepancy Warning')" [(visible)]="isReceiveSerialMismatchDialogVisible"
+    [modal]="true" [closable]="true" [style]="{width: '520px'}">
+    <div class="flex flex-col gap-4 p-2">
+      <div class="flex items-start gap-3 p-3 bg-amber-50 rounded-lg border border-amber-200">
+        <i class="pi pi-exclamation-triangle text-amber-600 text-2xl mt-0.5"></i>
+        <div>
+          <h4 class="font-semibold text-amber-900 m-0">
+            {{ t('dialogs.serialsNotInDispatchListTitle', 'Serial numbers entered are not in the dispatch list') }}
+          </h4>
+          <p class="text-sm text-amber-700 m-0 mt-1">
+            {{ t('dialogs.serialsNotInDispatchListDesc', 'The following serial number(s) entered do not match the serial numbers originally dispatched for this STN:') }}
+          </p>
+        </div>
+      </div>
+
+      <div class="max-h-60 overflow-y-auto space-y-3">
+        <div *ngFor="let item of mismatchedSerialsList" class="p-3 bg-gray-50 rounded-md border border-gray-200">
+          <div class="font-medium text-gray-800 text-sm mb-1">
+            <i class="pi pi-box mr-1 text-primary"></i> {{ item.itemLabel }}
+          </div>
+          <div class="text-xs text-red-600 font-semibold mb-1">
+            {{ t('label.mismatchedSerials', 'Entered Serial(s) not in dispatch list:') }}
+          </div>
+          <div class="flex flex-wrap gap-1 mb-2">
+            <span *ngFor="let s of item.serials" class="px-2 py-0.5 bg-red-100 text-red-800 rounded text-xs font-mono font-bold border border-red-300">
+              {{ s }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <p class="text-sm font-semibold text-gray-700 m-0">
+        {{ t('dialogs.confirmReceiveAnyway', 'Are you sure you want to continue receiving with these serial numbers?') }}
+      </p>
+    </div>
+
+    <div class="flex justify-end gap-3 mt-4">
+      <button pButton type="button" [label]="t('buttons.cancel', 'Cancel')" class="p-button-secondary" (click)="isReceiveSerialMismatchDialogVisible = false"></button>
+      <button pButton type="button" [label]="t('buttons.continueReceive', 'Continue & Receive')" class="p-button-warning" (click)="confirmReceiveWithMismatch()"></button>
     </div>
   </p-dialog>
 

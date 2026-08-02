@@ -892,12 +892,14 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     this.editingMaterialIndex = null;
     this.store.materialForm.reset({
       itemGroupId: null, itemSubGroupId: null, itemCode: null,
+      stockStatusId: null, stockStatusName: '',
       itemName: '', make: '', model: '', availableQty: 0,
       requiredQty: 1, issuedQty: 0, consumedQty: 0, pendingQty: 0,
       uomId: null, uomName: '', remarks: '', approvalStatus: 'DRAFT'
     });
     this.store.materialForm.get('itemSubGroupId')?.disable();
     this.store.materialForm.get('itemCode')?.disable();
+    this.store.materialForm.get('stockStatusId')?.disable();
     this.materialItemSubGroupOptions = [];
     this.materialItemOptions = [];
     this.showMaterialFormPanel = true;
@@ -911,6 +913,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
     const igId = ctrl.get('itemGroupId')?.value;
     const isgId = ctrl.get('itemSubGroupId')?.value;
+    const itemCode = ctrl.get('itemCode')?.value;
 
     if (igId) {
       this.store.materialForm.get('itemSubGroupId')?.enable();
@@ -924,12 +927,20 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       this.store.materialForm.get('itemCode')?.disable();
     }
 
+    if (itemCode) {
+      this.store.materialForm.get('stockStatusId')?.enable();
+    } else {
+      this.store.materialForm.get('stockStatusId')?.disable();
+    }
+
     this.store.materialForm.patchValue({
       workItemId: ctrl.get('workItemId')?.value || null,
       itemGroupId: ctrl.get('itemGroupId')?.value,
       itemSubGroupId: ctrl.get('itemSubGroupId')?.value,
       itemCode: ctrl.get('itemCode')?.value,
       itemName: ctrl.get('itemName')?.value,
+      stockStatusId: ctrl.get('stockStatusId')?.value || null,
+      stockStatusName: ctrl.get('stockStatusName')?.value || '',
       make: ctrl.get('make')?.value,
       model: ctrl.get('model')?.value,
       availableQty: ctrl.get('availableQty')?.value,
@@ -976,22 +987,47 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
 
 
+  fetchMaterialOnHandQty(): void {
+    const itemId = this.store.materialForm.get('itemCode')?.value;
+    const itemSubGroupId = this.store.materialForm.get('itemSubGroupId')?.value;
+    const stockStatusId = this.store.materialForm.get('stockStatusId')?.value;
+    const storeId = this.jobSheetForm.get('basic_info.storeId')?.value;
+    const locationId = this.jobSheetForm.get('basic_info.locationId')?.value;
+
+    if (locationId && storeId && itemId && stockStatusId) {
+      this.facade.getOnHandQty(locationId, storeId, itemId, itemSubGroupId, stockStatusId).subscribe({
+        next: (res) => {
+          const dataArray = res?.data?.data || res?.data || res || [];
+          const qty = dataArray[0]?.stockQty ?? dataArray[0]?.availableQty ?? 0;
+          this.store.materialForm.patchValue({ availableQty: qty });
+          this.cdr.markForCheck();
+        }
+      });
+    } else {
+      this.store.materialForm.patchValue({ availableQty: 0 });
+      this.cdr.markForCheck();
+    }
+  }
+
   onMaterialItemGroupChange(): void {
     const igId = this.store.materialForm.get('itemGroupId')?.value;
     this.store.materialForm.get('itemSubGroupId')?.setValue(null);
     this.store.materialForm.get('itemCode')?.setValue(null);
+    this.store.materialForm.get('stockStatusId')?.setValue(null);
     this.materialItemSubGroupOptions = [];
     this.materialItemOptions = [];
-    this.store.materialForm.patchValue({ make: '', model: '', availableQty: 0, issuedQty: 0, pendingQty: 0, uomId: null });
+    this.store.materialForm.patchValue({ make: '', model: '', availableQty: 0, issuedQty: 0, pendingQty: 0, uomId: null, stockStatusName: '' });
 
     if (!igId) {
       this.store.materialForm.get('itemSubGroupId')?.disable();
       this.store.materialForm.get('itemCode')?.disable();
+      this.store.materialForm.get('stockStatusId')?.disable();
       return;
     }
 
     this.store.materialForm.get('itemSubGroupId')?.enable();
     this.store.materialForm.get('itemCode')?.disable();
+    this.store.materialForm.get('stockStatusId')?.disable();
 
     this.facade.getItemSubGroups(igId).subscribe({
       next: (res) => {
@@ -1008,15 +1044,18 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
   onMaterialItemSubGroupChange(): void {
     const isgId = this.store.materialForm.get('itemSubGroupId')?.value;
     this.store.materialForm.get('itemCode')?.setValue(null);
+    this.store.materialForm.get('stockStatusId')?.setValue(null);
     this.materialItemOptions = [];
-    this.store.materialForm.patchValue({ make: '', model: '', availableQty: 0, issuedQty: 0, pendingQty: 0, uomId: null });
+    this.store.materialForm.patchValue({ make: '', model: '', availableQty: 0, issuedQty: 0, pendingQty: 0, uomId: null, stockStatusName: '' });
 
     if (!isgId) {
       this.store.materialForm.get('itemCode')?.disable();
+      this.store.materialForm.get('stockStatusId')?.disable();
       return;
     }
 
     this.store.materialForm.get('itemCode')?.enable();
+    this.store.materialForm.get('stockStatusId')?.disable();
 
     this.facade.getItemsBySubGroup(isgId).subscribe({
       next: (options) => {
@@ -1034,13 +1073,15 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
     if (!selectedOpt) {
       this.store.materialForm.patchValue({ make: '', model: '', availableQty: 0, issuedQty: 0, pendingQty: 0, uomId: null, uomName: '' });
+      this.store.materialForm.get('stockStatusId')?.setValue(null);
+      this.store.materialForm.get('stockStatusId')?.disable();
       this.cdr.markForCheck();
       return;
     }
 
+    this.store.materialForm.get('stockStatusId')?.enable();
+
     const item = selectedOpt.data || selectedOpt.fullData || selectedOpt;
-    const storeId = this.jobSheetForm.get('basic_info.storeId')?.value;
-    const locationId = this.jobSheetForm.get('basic_info.locationId')?.value;
 
     let resolvedUom = null;
     let resolvedUomName = '';
@@ -1061,8 +1102,6 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       if (foundUom) resolvedUomName = foundUom.label;
     }
 
-    const itemSubGroupId = this.store.materialForm.get('itemSubGroupId')?.value;
-
     let makeVal = '';
     if (item.make) {
       makeVal = typeof item.make === 'object' ? (item.make.nameCode || '') : String(item.make);
@@ -1081,19 +1120,18 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       uomName: resolvedUomName
     });
 
-    if (locationId && storeId && itemId) {
-      this.facade.getOnHandQty(locationId, storeId, itemId, itemSubGroupId).subscribe({
-        next: (res) => {
-          const dataArray = res?.data?.data || res?.data || res || [];
-          const qty = dataArray[0]?.stockQty ?? dataArray[0]?.availableQty ?? 0;
-          this.store.materialForm.patchValue({ availableQty: qty });
-          this.cdr.markForCheck();
-        }
-      });
-    } else {
-      this.store.materialForm.patchValue({ availableQty: 0 });
-      this.cdr.markForCheck();
+    this.fetchMaterialOnHandQty();
+  }
+
+  onMaterialStockStatusChange(selectedOpt?: any): void {
+    const stockStatusId = this.store.materialForm.get('stockStatusId')?.value;
+    if (selectedOpt) {
+      const statusName = selectedOpt.label || selectedOpt.fullData?.nameCode || selectedOpt.fullData?.status || '';
+      this.store.materialForm.patchValue({ stockStatusName: statusName });
+    } else if (!stockStatusId) {
+      this.store.materialForm.patchValue({ stockStatusName: '' });
     }
+    this.fetchMaterialOnHandQty();
   }
 
   onSaveMaterialDialog(): void {
@@ -1114,7 +1152,9 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       itemSubGroupId: formVal.itemSubGroupId,
       itemSubGroupName: isgOpt?.label || '',
       itemCode: formVal.itemCode,
-      itemName: itemOpt?.label || '',
+      itemName: itemOpt?.label || formVal.itemName || '',
+      stockStatusId: formVal.stockStatusId || null,
+      stockStatusName: formVal.stockStatusName || '',
       make: formVal.make || '',
       model: formVal.model || '',
       availableQty: formVal.availableQty ?? null,
@@ -1165,6 +1205,8 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       modelVal = modelVal.modelName || modelVal.nameCode || '';
     }
     const statusVal = item?.status || item?.approvalStatus || 'DRAFT';
+    const stockStatusIdVal = item?.stockStatusId || item?.stockStatus?.id || item?.stock_status || null;
+    const stockStatusNameVal = item?.stockStatusName || item?.stockStatus?.nameCode || item?.stockStatus?.status || item?.stockStatus?.codeValue || '';
 
     const group = this.fb.group({
       id: [item?.id || null],
@@ -1175,6 +1217,8 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       itemSubGroupName: [itemSubGroupNameVal],
       itemCode: [itemCodeVal, Validators.required],
       itemName: [itemNameVal],
+      stockStatusId: [stockStatusIdVal, Validators.required],
+      stockStatusName: [stockStatusNameVal],
       make: [{ value: makeVal, disabled: true }],
       model: [{ value: modelVal, disabled: true }],
       availableQty: [{ value: item?.availableQty ?? item?.stockQty ?? null, disabled: true }],
