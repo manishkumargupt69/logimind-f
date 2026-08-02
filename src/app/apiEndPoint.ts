@@ -976,7 +976,9 @@ export const TRIPSHEET_ENDPOINTS = {
     GET_DETAIL: `tripSheet/details-tripSheet`,
     ALLOCATE_TRIP: `trip/allocate-resource`,
     BIDDING_VEHICLE: `tripSheet/biddingVehicle`,
-    RELEASE_TRIP: `trip/release-trip`
+    RELEASE_TRIP: `trip/release-trip`,
+    OPERATIONAL_CLOSE: `tripSheet/operational-close`,
+    FINANCIAL_CLOSE: `tripSheet/financial-close`
 }
 export const SUB_EVENT_ENDPOINTS = {
     ADD: `subEvent/add-subEvent`,

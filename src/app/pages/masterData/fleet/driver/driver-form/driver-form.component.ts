@@ -184,7 +184,6 @@ export class DriverFormComponent {
         { control: 'email', labelKey: 'label.email', labelFallback: 'Email', placeholderKey: 'placeholder.email', placeholderFallback: 'e.g. example@email.com', type: 'email' },
         { control: 'alternateContact1', labelKey: 'label.alternateContact1', labelFallback: 'Alternate Contact 1', placeholderKey: 'placeholder.alternateContact', placeholderFallback: 'Enter alternate contact', type: 'text', numbersOnly: true, maxLength: 10 },
         { control: 'alternateContact2', labelKey: 'label.alternateContact2', labelFallback: 'Alternate Contact 2', placeholderKey: 'placeholder.alternateContact', placeholderFallback: 'Enter alternate contact', type: 'text', numbersOnly: true, maxLength: 10 },
-        { control: 'assignedVehicleId', labelKey: 'label.assignedVehicle', labelFallback: 'Assigned Vehicle', placeholderKey: 'placeholder.assignedVehicle', placeholderFallback: 'Select Vehicle', type: 'lazy', required: true, endpoint: this.vehicleEndpoint, payload: { sortBy: 'vehicleNumber', sortOrder: 'asc', select: { vehicleNumber: true, id: true } }, optionLabel: 'vehicleNumber', optionValue: 'id', labelField: 'vehicleNumber', selectedKey: 'vehicleMaster' },
         { control: 'openingBalance', labelKey: 'label.openingBalance', labelFallback: 'Opening Balance', placeholderKey: 'placeholder.openingBalance', placeholderFallback: 'Enter Opening Balance', type: 'number', floatOnly: true }
       ]
     },
@@ -276,7 +275,6 @@ export class DriverFormComponent {
       openingBalance: [0],
       guarantorContact: ['', Validators.pattern(/^[6-9]\d{9}$/)],
       guarantorAddress: [''],
-      assignedVehicleId: [null, Validators.required]
     });
   }
 
@@ -335,7 +333,6 @@ export class DriverFormComponent {
     this.selectedOptions = {
       licenseType: this.optionWithId(data, 'licenseType', 'licenseTypeId'),
       employmentType: this.optionWithId(data, 'employmentType', 'employmentTypeId'),
-      vehicleMaster: this.optionWithId(data, 'vehicleMaster', 'assignedVehicleId'),
       permCountry: this.optionWithId(data, 'permCountry', 'permCountryId'),
       permState: this.optionWithId(data, 'permState', 'permStateId'),
       permCity: this.optionWithId(data, 'permCity', 'permCityId'),
@@ -436,7 +433,7 @@ export class DriverFormComponent {
 
   onTextInput(field: DriverField, event: Event): void {
     const input = event.target as HTMLInputElement;
-    let value:any = input.value;
+    let value: any = input.value;
 
     if (field.floatOnly) {
       value = value.replace(/[^0-9.]/g, '');
