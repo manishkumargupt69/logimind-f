@@ -1365,11 +1365,7 @@ export const REPAIR_ORDER_MANAGMENT_ENDPOINTS = {
 }
 
 export const GATE_PASS_ENDPOINTS = {
-    GET_ALL: `gatePass/search-gate-pass`,
-    GET_DETAIL: `gatePass/details-gate-pass`,
-    ADD: `gatePass/add-gate-pass`,
-    UPDATE: `gatePass/update-gate-pass`,
-    DELETE: `gatePass/delete-gate-pass`,
-    DISPATCH: `gatePass/dispatch-gate-pass`,
+    GET_ALL: `gatePass/search-gatepass`,
+    GET_DETAIL: `gatePass/details-gatepass`
 }
 

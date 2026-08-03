@@ -25,7 +25,18 @@
   componentName="repair-order-management">
 </app-master-list>
 
-<p-dialog header="Dispatch Repair Order" [(visible)]="dispatchModalVisible" [modal]="true" [style]="{width: '70vw', minHeight: '500px'}" [maximizable]="true" [baseZIndex]="10000" [draggable]="false" [resizable]="false">
+<p-dialog
+  header="Dispatch Repair Order"
+  [(visible)]="dispatchModalVisible"
+  [modal]="true"
+  [style]="{ width: '70vw', maxHeight: '85vh' }"
+  [contentStyle]="{ maxHeight: 'calc(85vh - 130px)', overflow: 'auto' }"
+  [breakpoints]="{ '960px': '85vw', '640px': '95vw' }"
+  [maximizable]="true"
+  [baseZIndex]="10000"
+  [draggable]="false"
+  [resizable]="false"
+  styleClass="dispatch-modal">
 
   <div class="p-fluid grid formgrid mt-3 mb-4">
     <div class="field col-12 md:col-4">
@@ -38,12 +49,12 @@
     [columns]="dispatchTableColumns"
     [data]="dispatchItems"
     [cellTemplates]="{
-      itemName: itemNameTpl,
-      plannedQty: plannedQtyTpl,
-      dispatchQty: dispatchQtyTpl,
-      remarks: remarksTpl,
-      reason: reasonTpl,
-      serialNo: serialNoTpl
+    itemName: itemNameTpl,
+    plannedQty: plannedQtyTpl,
+    dispatchQty: dispatchQtyTpl,
+    remarks: remarksTpl,
+    reason: reasonTpl,
+    serialNo: serialNoTpl
     }"
     [emptyMessage]="'No dispatch items available.'"
   >

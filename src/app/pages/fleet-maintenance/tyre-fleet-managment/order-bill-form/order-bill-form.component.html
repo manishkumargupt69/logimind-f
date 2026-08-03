@@ -313,12 +313,12 @@
           <span class="text-sm font-semibold text-gray-800">{{ selectedTyreOption?.size ?? '—' }}</span>
         </div>
         <div class="flex flex-col gap-0.5">
-          <span class="text-xs text-gray-500 font-medium">{{ t('label.status', 'Status') }}</span>
-          <span class="text-sm font-semibold"
-            [class.text-red-600]="selectedTyreOption?.status?.codeValue === 'Scrapped'"
-            [class.text-green-700]="selectedTyreOption?.status?.codeValue === 'Active'"
-            [class.text-gray-700]="selectedTyreOption?.status?.codeValue !== 'Scrapped' && selectedTyreOption?.status?.codeValue !== 'Active'"
-            >{{ selectedTyreOption?.status?.codeValue ?? '—' }}</span>
+          <span class="text-xs text-gray-500 font-medium">{{ t('label.stockStatus', 'Stock Status') }}</span>
+          <span class="text-sm font-semibold text-gray-800">{{ selectedTyreStockStatusText }}</span>
+        </div>
+        <div class="flex flex-col gap-0.5">
+          <span class="text-xs text-gray-500 font-medium">{{ t('label.inventoryStatus', 'Inventory Status') }}</span>
+          <span class="text-sm font-semibold text-gray-800">{{ selectedTyreInventoryStatusText }}</span>
         </div>
         <div class="flex flex-col gap-0.5">
           <span class="text-xs text-gray-500 font-medium">{{ t('label.currentCost', 'Current Cost') }}</span>
@@ -358,7 +358,8 @@
       _make: tyreMakeTemplate,
       _model: tyreModelTemplate,
       _size: tyreSizeTemplate,
-      _status: tyreStatusTemplate,
+      _stockStatus: tyreStockStatusTemplate,
+      _inventoryStatus: tyreInventoryStatusTemplate,
       _currentCost: tyreCurrentCostTemplate,
       _purchaseCost: tyrePurchaseCostTemplate,
       _totalKms: tyreTotalKmsTemplate,
@@ -379,13 +380,11 @@
     <ng-template #tyreMakeTemplate let-row>{{ getTyreInfo(row, '_make') }}</ng-template>
     <ng-template #tyreModelTemplate let-row>{{ getTyreInfo(row, '_model') }}</ng-template>
     <ng-template #tyreSizeTemplate let-row>{{ getTyreInfo(row, '_size') }}</ng-template>
-    <ng-template #tyreStatusTemplate let-row>
-      <span
-        class="tyre-status-badge"
-        [class.status-scrapped]="getTyreInfo(row, '_status') === 'Scrapped'"
-        [class.status-active]="getTyreInfo(row, '_status') === 'Active'"
-        [class.status-other]="getTyreInfo(row, '_status') !== 'Scrapped' && getTyreInfo(row, '_status') !== 'Active'"
-        >{{ getTyreInfo(row, '_status') }}</span>
+    <ng-template #tyreStockStatusTemplate let-row>
+      <span class="tyre-status-badge status-other">{{ getTyreInfo(row, '_stockStatus') }}</span>
+    </ng-template>
+    <ng-template #tyreInventoryStatusTemplate let-row>
+      <span class="tyre-status-badge status-other">{{ getTyreInfo(row, '_inventoryStatus') }}</span>
     </ng-template>
     <ng-template #tyreCurrentCostTemplate let-row>{{ getTyreInfo(row, '_currentCost') }}</ng-template>
     <ng-template #tyrePurchaseCostTemplate let-row>{{ getTyreInfo(row, '_purchaseCost') }}</ng-template>

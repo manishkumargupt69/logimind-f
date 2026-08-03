@@ -46,61 +46,7 @@
           </p-datepicker>
         </div>
 
-        <!-- Order Type -->
-        <div class="col-span-12 md:col-span-3 field">
-          <label class="form-field-label" for="order_type">
-            {{ t('label.orderType', 'Order Type') }} <span class="text-red-500">*</span>
-          </label>
-          <app-lazy-dropdown 
-            id="order_type"
-            [endpoint]="orderTypeEndpoint" 
-            [payload]="orderTypePayload" 
-            [optionLabel]="'codeValue'"
-            [optionValue]="'id'"
-            [labelField]="'codeValue'"
-            [selectedOptionData]="selectedOrderTypeOption"
-            formControlName="order_type"
-            (optionSelect)="onOrderTypeSelect($event)"
-            [placeholder]="'Select Order Type'"
-            [disabled]="viewOnly"
-            class="full-width">
-          </app-lazy-dropdown>
-        </div>
 
-        <!-- Order Number (RO#) -->
-        <div class="col-span-12 md:col-span-3 field" *ngIf="isRepairOrderType">
-          <label class="form-field-label" for="order_number">
-            {{ t('label.orderNumber', 'Order Number (RO#)') }}
-          </label>
-          <app-lazy-dropdown 
-            id="order_number"
-            [endpoint]="repairOrderEndpoint" 
-            [payload]="repairOrderPayload" 
-            [optionLabel]="'roNumber'"
-            [optionValue]="'id'"
-            [labelField]="'roNumber'"
-            [selectedOptionData]="selectedOrderOption"
-            formControlName="order_number"
-            (optionSelect)="onOrderSelect($event)"
-            [placeholder]="'Select Order Number'"
-            [disabled]="viewOnly"
-            class="full-width">
-          </app-lazy-dropdown>
-        </div>
-
-        <div class="col-span-12 md:col-span-3 field" *ngIf="!isRepairOrderType">
-          <label class="form-field-label" for="order_number">
-            {{ t('label.orderNumber', 'Order Number') }}
-          </label>
-          <input 
-            pInputText 
-            id="order_number" 
-            formControlName="order_number" 
-            class="w-full" 
-            [readonly]="viewOnly"
-            [placeholder]="'Enter Order Number'"
-          />
-        </div>
 
         <!-- Is Returnable? -->
         <div class="col-span-12 md:col-span-3 field">
@@ -226,35 +172,7 @@
           </p-datepicker>
         </div>
 
-        <!-- Transporter / Driver -->
-        <div class="col-span-12 md:col-span-3 field">
-          <label class="form-field-label" for="transporter">
-            {{ t('label.transporter', 'Transporter / Driver') }}
-          </label>
-          <input 
-            pInputText 
-            id="transporter" 
-            formControlName="transporter" 
-            class="w-full" 
-            [readonly]="viewOnly"
-            [placeholder]="'Driver or Logistics Info'"
-          />
-        </div>
 
-        <!-- Vehicle Number -->
-        <div class="col-span-12 md:col-span-3 field">
-          <label class="form-field-label" for="vehicle_number">
-            {{ t('label.vehicleNumber', 'Vehicle Number') }}
-          </label>
-          <input 
-            pInputText 
-            id="vehicle_number" 
-            formControlName="vehicle_number" 
-            class="w-full" 
-            [readonly]="viewOnly"
-            [placeholder]="'e.g. HR-26-AB-1234'"
-          />
-        </div>
 
         <!-- Status -->
         <div class="col-span-12 md:col-span-3 field">
@@ -310,6 +228,37 @@
       </ng-template>
 
       <div class="p-2">
+        <!-- ══════════════════════════════════════════════════════════════════
+             SUMMARY BAR (ABOVE TABLE)
+        ══════════════════════════════════════════════════════════════════ -->
+        <div class="grid grid-cols-12 gap-4 mb-4 p-4 bg-surface-50 dark:bg-surface-800 border border-surface-200 dark:border-surface-700 rounded-lg items-center">
+          <!-- Total Dispatch Qty Card -->
+          <div class="col-span-12 sm:col-span-6">
+            <div class="flex items-center justify-between p-3 bg-white dark:bg-surface-900 border border-surface-200 dark:border-surface-700 rounded-md shadow-sm">
+              <div class="flex flex-col">
+                <span class="text-xs text-gray-500 dark:text-gray-400 font-medium uppercase tracking-wider">{{ t('label.totalDispatchQty', 'Total Dispatch Qty') }}</span>
+                <span class="text-xl font-bold text-primary mt-1">{{ getTotalQuantity() }}</span>
+              </div>
+              <div class="w-10 h-10 rounded-full bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center text-primary">
+                <i class="pi pi-box text-lg"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- Total Value Card -->
+          <div class="col-span-12 sm:col-span-6">
+            <div class="flex items-center justify-between p-3 bg-white dark:bg-surface-900 border border-surface-200 dark:border-surface-700 rounded-md shadow-sm">
+              <div class="flex flex-col">
+                <span class="text-xs text-gray-500 dark:text-gray-400 font-medium uppercase tracking-wider">{{ t('label.totalGatePassValue', 'Total Gate Pass Value') }}</span>
+                <span class="text-xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">{{ getTotalGatePassValue() | currency:'INR':'symbol':'1.2-2' }}</span>
+              </div>
+              <div class="w-10 h-10 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+                <i class="pi pi-indian-rupee text-lg"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <div class="parts-table-wrapper">
           <app-sortable-filter-table
             [columns]="lineItemsTableColumns"
@@ -320,8 +269,6 @@
               uom: uomTpl,
               stockQty: stockQtyTpl,
               dispatchQty: dispatchQtyTpl,
-              unitRate: unitRateTpl,
-              totalAmount: totalAmountTpl,
               remarks: remarksTpl
             }"
             [actionTemplate]="!viewOnly ? actionTpl : null"
@@ -390,24 +337,7 @@
             </div>
           </ng-template>
 
-          <ng-template #unitRateTpl let-ctrl>
-            <div [formGroup]="$any(ctrl)">
-              <p-inputNumber 
-                formControlName="unitRate" 
-                [min]="0"
-                [minFractionDigits]="2"
-                [maxFractionDigits]="2"
-                class="w-full"
-                (ngModelChange)="calculateRowTotal(ctrl)"
-                placeholder="Rate"
-                [disabled]="viewOnly">
-              </p-inputNumber>
-            </div>
-          </ng-template>
 
-          <ng-template #totalAmountTpl let-ctrl>
-            <input pInputText [value]="(ctrl.get('totalAmount')?.value || 0) | number:'1.2-2'" class="w-full bg-gray-100 font-semibold text-right cursor-not-allowed" [readonly]="true" [disabled]="true" placeholder="0.00"/>
-          </ng-template>
 
           <ng-template #remarksTpl let-ctrl>
             <div [formGroup]="$any(ctrl)">
@@ -426,12 +356,6 @@
             </button>
           </ng-template>
         </div>
-
-        <!-- Table Summary / Footer totals -->
-        <div class="flex justify-between items-center bg-gray-50 p-3 rounded mt-3 border font-semibold text-sm">
-          <div>Total Dispatch Qty: <span class="text-primary font-bold">{{ getTotalQuantity() }}</span></div>
-          <div>Total Gate Pass Value: <span class="text-primary font-bold">{{ getTotalGatePassValue() | currency:'INR':'symbol':'1.2-2' }}</span></div>
-        </div>
       </div>
     </p-panel>
   </form>
@@ -439,35 +363,16 @@
   <!-- ══════════════════════════════════════════════════════════════════
        STICKY ACTION BAR
   ══════════════════════════════════════════════════════════════════ -->
-  <div *ngIf="!viewOnly" class="dynamic-form-sticky-actions transport-route-form-sticky-actions split-actions mt-8 flex justify-between items-center gap-4">
+  <div class="dynamic-form-sticky-actions transport-route-form-sticky-actions split-actions mt-8 flex justify-between items-center gap-4">
     <div class="sticky-actions-left flex gap-2 flex-grow justify-start">
       <button
         type="button"
         pButton
-        [label]="t('buttons.cancel', 'Cancel')"
-        icon="pi pi-times"
+        [label]="t('buttons.back', 'Back')"
+        icon="pi pi-arrow-left"
         class="p-button"
         severity="secondary"
         (click)="cancel()"
-      ></button>
-    </div>
-
-    <div class="sticky-actions-right flex gap-2 justify-end">
-      <button
-        type="button"
-        pButton
-        [label]="isEditMode ? t('buttons.update', 'Update') : t('buttons.save', 'Save Draft')"
-        icon="pi pi-save"
-        class="p-button p-button-outlined"
-        (click)="save(false)"
-      ></button>
-      <button
-        type="button"
-        pButton
-        [label]="isEditMode ? t('buttons.updateAndSubmit', 'Update & Submit') : t('buttons.saveAndSubmit', 'Save & Dispatch')"
-        icon="pi pi-check"
-        class="p-button p-button-primary"
-        (click)="save(true)"
       ></button>
     </div>
   </div>
