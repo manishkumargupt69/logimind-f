@@ -59,8 +59,8 @@ import { ToastModule } from 'primeng/toast';
 })
 export class GatePassFormComponent implements OnInit, OnDestroy {
   @Input() editId: string | null = null;
-  @Input() viewOnly = false;
-  @Input() isViewMode = false;
+  @Input() viewOnly = true;
+  @Input() isViewMode = true;
 
   private fb = inject(FormBuilder);
   private router = inject(Router);
@@ -76,7 +76,7 @@ export class GatePassFormComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
 
   gatePassForm!: FormGroup;
-  returnUrl = '/fleet-maintenance/gate-pass';
+  returnUrl = '/fleet-maintenance/tyre-fleet-managment/gate-pass';
   isEditMode = false;
   gatePassId: string | null = null;
 
@@ -159,6 +159,7 @@ export class GatePassFormComponent implements OnInit, OnDestroy {
   // UI State
   vendorName: string = '';
   vendorAddress: string = '';
+  totalGatePassValue: number = 0;
   selectedOrderTypeOption: any = null;
   selectedLocationOption: any = null;
   selectedStoreOption: any = null;
@@ -221,14 +222,54 @@ export class GatePassFormComponent implements OnInit, OnDestroy {
     }
 
     this.lineItemsTableColumns = [
-      { key: 'item_code', header: this.t('label.itemCode', 'Item Code & Name') + ' *', minWidth: '15rem', sortable: false, filterable: false },
-      { key: 'stock_status', header: this.t('label.stockStatus', 'Stock Status') + ' *', minWidth: '12rem', sortable: false, filterable: false },
-      { key: 'uom', header: this.t('label.uom', 'UOM'), minWidth: '7rem', sortable: false, filterable: false },
-      { key: 'stockQty', header: this.t('label.stockQty', 'Stock Qty'), minWidth: '8rem', sortable: false, filterable: false },
-      { key: 'dispatchQty', header: this.t('label.dispatchQty', 'Dispatch Qty') + ' *', minWidth: '10rem', sortable: false, filterable: false },
-      { key: 'unitRate', header: this.t('label.unitRate', 'Unit Rate / Value'), minWidth: '10rem', sortable: false, filterable: false },
-      { key: 'totalAmount', header: this.t('label.totalAmount', 'Total Amount'), minWidth: '10rem', sortable: false, filterable: false },
-      { key: 'remarks', header: this.t('label.remarks', 'Remarks'), minWidth: '12rem', sortable: false, filterable: false }
+      {
+        key: 'item_code',
+        header: this.t('label.itemCode', 'Item Code & Name'),
+        minWidth: '15rem',
+        sortable: true,
+        filterable: true,
+        getValue: (row: any) => row?.get ? (row.get('_itemOption')?.value?.nameCode || row.get('item_code')?.value || '') : (row.item_code || '')
+      },
+      {
+        key: 'stock_status',
+        header: this.t('label.stockStatus', 'Stock Status'),
+        minWidth: '12rem',
+        sortable: true,
+        filterable: true,
+        getValue: (row: any) => row?.get ? (row.get('_stockStatusOption')?.value?.codeValue || row.get('_stockStatusOption')?.value?.nameCode || row.get('stock_status')?.value || '') : (row.stock_status || '')
+      },
+      {
+        key: 'uom',
+        header: this.t('label.uom', 'UOM'),
+        minWidth: '7rem',
+        sortable: true,
+        filterable: true,
+        getValue: (row: any) => row?.get ? (row.get('uom')?.value || 'PCS') : (row.uom || 'PCS')
+      },
+      {
+        key: 'stockQty',
+        header: this.t('label.stockQty', 'Stock Qty'),
+        minWidth: '8rem',
+        sortable: true,
+        filterable: true,
+        getValue: (row: any) => String(row?.get ? (row.get('stockQty')?.value ?? 0) : (row.stockQty ?? 0))
+      },
+      {
+        key: 'dispatchQty',
+        header: this.t('label.dispatchQty', 'Dispatch Qty'),
+        minWidth: '10rem',
+        sortable: true,
+        filterable: true,
+        getValue: (row: any) => String(row?.get ? (row.get('dispatchQty')?.value ?? 0) : (row.dispatchQty ?? 0))
+      },
+      {
+        key: 'remarks',
+        header: this.t('label.remarks', 'Remarks'),
+        minWidth: '12rem',
+        sortable: true,
+        filterable: true,
+        getValue: (row: any) => row?.get ? (row.get('remarks')?.value || '') : (row.remarks || '')
+      }
     ];
 
     this.initForm();
@@ -242,25 +283,13 @@ export class GatePassFormComponent implements OnInit, OnDestroy {
       }
     });
 
-    if (this.isEditMode && this.gatePassId) {
-      this.loadGatePassDetails(this.gatePassId);
-    } else {
-      const selectedBranchId = localStorage.getItem('selectBranchId');
-      if (selectedBranchId && !this.gatePassForm.get('location_id')?.value) {
-        this.gatePassForm.patchValue({ location_id: selectedBranchId });
-        this.apiClient.post<any>(this.locationEndpoint, { ...this.locationPayload, filters: { id: selectedBranchId } })
-          .pipe(takeUntil(this.destroy$))
-          .subscribe({
-            next: (res) => {
-              const matchedBranch = res?.data?.data?.[0];
-              if (matchedBranch) {
-                this.selectedLocationOption = matchedBranch;
-                this.cdr.markForCheck();
-              }
-            }
-          });
+    this.route.paramMap.pipe(takeUntil(this.destroy$)).subscribe((params) => {
+      const id = params.get('id') || this.editId;
+      if (id && id !== 'form') {
+        this.gatePassId = id;
+        this.loadGatePassDetails(id);
       }
-    }
+    });
   }
 
   initForm(): void {
@@ -430,6 +459,7 @@ export class GatePassFormComponent implements OnInit, OnDestroy {
         if (Array.isArray(data)) data = data[0];
 
         if (data) {
+          this.totalGatePassValue = Number(data.totalValue) || 0;
           this.selectedOrderTypeOption = data.orderType || (typeof data.order_type === 'object' ? data.order_type : { id: data.orderTypeId || data.order_type, codeValue: data.order_type || 'Repair' });
           this.selectedLocationOption = data.location;
           this.selectedStoreOption = data.store;
@@ -527,80 +557,12 @@ export class GatePassFormComponent implements OnInit, OnDestroy {
   }
 
   getTotalGatePassValue(): number {
-    return this.lineItemsArray.controls.reduce((sum, ctrl) => sum + (ctrl.get('totalAmount')?.value || 0), 0);
+    return this.totalGatePassValue || this.lineItemsArray.controls.reduce((sum, ctrl) => sum + (ctrl.get('totalAmount')?.value || 0), 0);
   }
 
   save(isSubmit: boolean = false): void {
-    if (this.gatePassForm.invalid) {
-      this.gatePassForm.markAllAsTouched();
-      this.messageService.add({
-        severity: 'error',
-        summary: 'Validation Error',
-        detail: 'Please fill all required fields correctly.'
-      });
-      return;
-    }
-
-    if (this.lineItemsArray.length === 0) {
-      this.messageService.add({
-        severity: 'warn',
-        summary: 'Warning',
-        detail: 'Please add at least one line item.'
-      });
-      return;
-    }
-
-    const formVal = this.gatePassForm.getRawValue();
-    const payload = {
-      gp_number: formVal.gp_number,
-      gp_date: formVal.gp_date,
-      order_type: formVal.order_type,
-      order_number: formVal.order_number,
-      is_returnable: formVal.is_returnable,
-      purpose_id: formVal.purpose_id,
-      location_id: formVal.location_id,
-      store_id: formVal.store_id,
-      vendor_id: formVal.vendor_id,
-      dispatch_date: formVal.dispatch_date,
-      transporter: formVal.transporter,
-      vehicle_number: formVal.vehicle_number,
-      status: isSubmit ? 'Dispatched' : 'Draft',
-      remarks: formVal.remarks,
-      line_items: formVal.line_items.map((item: any) => ({
-        item_code: item.item_code,
-        stock_status: item.stock_status,
-        uom: item.uom,
-        stock_qty: item.stockQty,
-        dispatch_qty: item.dispatchQty,
-        unit_rate: item.unitRate,
-        total_amount: item.totalAmount,
-        remarks: item.remarks
-      }))
-    };
-
-    const request$ = this.isEditMode && this.gatePassId
-      ? this.apiClient.put(`${GATE_PASS_ENDPOINTS.UPDATE}/${this.gatePassId}`, payload)
-      : this.apiClient.post(GATE_PASS_ENDPOINTS.ADD, payload);
-
-    request$.pipe(takeUntil(this.destroy$)).subscribe({
-      next: (res: any) => {
-        this.messageService.add({
-          severity: 'success',
-          summary: 'Success',
-          detail: `Gate Pass ${this.isEditMode ? 'updated' : 'created'} successfully.`
-        });
-        setTimeout(() => {
-          this.router.navigateByUrl(this.returnUrl);
-        }, 1000);
-      },
-      error: (err: any) => {
-        this.messageService.add({
-          severity: 'error',
-          summary: 'Error',
-          detail: err?.error?.message || 'Operation failed. Please try again.'
-        });
-      }
-    });
+    // Gate Pass is read-only as backend does not have add or update endpoints
+    this.router.navigateByUrl(this.returnUrl);
   }
 
   cancel(): void {
