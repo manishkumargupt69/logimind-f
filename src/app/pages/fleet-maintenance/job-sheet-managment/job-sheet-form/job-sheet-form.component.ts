@@ -2213,6 +2213,25 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     }
   }
 
+  private getStatusString(source: any): string {
+    if (!source) return '';
+    const statusObj = source.status;
+    let str = '';
+    if (typeof statusObj === 'string') str = statusObj;
+    else if (statusObj?.codeValue) str = statusObj.codeValue;
+    else if (statusObj?.nameCode) str = statusObj.nameCode;
+    else if (statusObj?.name) str = statusObj.name;
+    else if (source.statusName) str = source.statusName;
+    else if (source.approvalStatus) str = source.approvalStatus;
+    return str.toString().trim();
+  }
+
+  private isEditableJobSheetStatus(statusStr: string): boolean {
+    if (!statusStr) return true;
+    const lower = statusStr.toLowerCase();
+    return lower === 'draft' || lower === 'rejected';
+  }
+
   private resolveNavigationState(): void {
     if (this.jobSheetId) {
       this.store.isReadOnly.set(this.viewOnly);
@@ -2226,7 +2245,9 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     if (this.navInfo) {
       this.store.initialValue.set(this.navInfo.initialValue || {});
       this.returnUrl = this.navInfo.returnUrl || this.route.snapshot.queryParams['returnUrl'] || '/fleet-maintenance/job-sheet';
-      this.viewOnly = !!this.navInfo.viewOnly;
+      const initialStatusStr = this.getStatusString(this.navInfo.initialValue);
+      const isEditableInitial = this.isEditableJobSheetStatus(initialStatusStr);
+      this.viewOnly = !!this.navInfo.viewOnly || !isEditableInitial;
       this.store.isReadOnly.set(this.viewOnly);
       this.store.isEditMode.set(this.store.initialValue() && Object.keys(this.store.initialValue()).length > 0);
 
@@ -2256,9 +2277,9 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         if (normalizedDetail.ormHistory && !normalizedDetail.ormDetails) {
           normalizedDetail.ormDetails = normalizedDetail.ormHistory;
         }
-        const statusValue = normalizedDetail.status?.codeValue;
-        const isReadOnlyStatus = statusValue === 'Financially Closed';
-        if (isReadOnlyStatus) {
+        const statusStr = this.getStatusString(normalizedDetail);
+        const isEditable = this.isEditableJobSheetStatus(statusStr);
+        if (!isEditable) {
           this.viewOnly = true;
           this.store.setReadOnly(true);
         } else {
