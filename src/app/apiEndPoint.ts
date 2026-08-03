@@ -533,7 +533,8 @@ export const BOOKING_ENDPOINTS = {
     ALLOCATE_BOOKINGJOBS: 'trip/allocateTrip',
     GET_BOOKINGJOBS_BY_ID: 'bookingJob/details-bookingJob',
     GENERATE_ISSUE_SLIP: 'bookingJob/generate-issueSlip',
-    SAVE_ISSUE_SLIP: 'bookingJob/save-issueSlip'
+    SAVE_ISSUE_SLIP: 'bookingJob/save-issueSlip',
+    UPDATE_BOOKING_JOBS: 'bookingJob/update-sequence'
 };
 export const PACKING_MATERIAL_ISSUE_ENDPOINTS = {
     ADD: 'packingMaterialIssueagainstjob/add-packing-material-issue',
