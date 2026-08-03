@@ -114,6 +114,25 @@
           </div>
         </div>
 
+        <!-- Stock Status -->
+        <div class="flex flex-col gap-1">
+          <label for="materialStockStatusId" class="font-semibold text-sm">
+            {{ t('label.stockStatus', 'Stock Status') }} <span class="text-red-500">*</span>
+          </label>
+          <app-lazy-dropdown id="materialStockStatusId" formControlName="stockStatusId"
+            [endpoint]="stockStatusEndpoint" [payload]="stockStatusPayload"
+            [responseTransform]="stockStatusResponseTransform"
+            [placeholder]="t('placeholder.selectStockStatus', 'Select Stock Status')"
+            [appendToBody]="true" [labelField]="'nameCode'"
+            [selectedOptionData]="selectedStockStatusData"
+            (optionSelect)="onLocalStockStatusChange($event)"
+            [disabled]="!materialForm.get('itemCode')?.value"></app-lazy-dropdown>
+          <div class="error-message text-red-500 text-xs mt-1"
+            *ngIf="materialForm.get('stockStatusId')?.invalid && materialForm.get('stockStatusId')?.touched">
+            {{ t('errorMessages.stockStatusRequired', 'Stock Status is required') }}
+          </div>
+        </div>
+
         <!-- Make -->
         <div class="flex flex-col gap-1">
           <label for="materialMake" class="font-semibold text-sm">{{ t('label.make', 'Make') }}</label>
@@ -135,26 +154,7 @@
             [readonly]="true" class="w-full bg-gray-100 cursor-not-allowed" />
         </div>
 
-        <!-- Issued Qty -->
-        <div class="flex flex-col gap-1">
-          <label for="materialIssuedQty" class="font-semibold text-sm">{{ t('label.issuedQty', 'Issued Qty') }}</label>
-          <input pInputText type="number" id="materialIssuedQty" formControlName="issuedQty" [readonly]="true"
-            class="w-full bg-gray-100 cursor-not-allowed" />
-        </div>
 
-        <!-- Pending Qty -->
-        <div class="flex flex-col gap-1">
-          <label for="materialPendingQty" class="font-semibold text-sm">{{ t('label.pendingQty', 'Pending Qty') }}</label>
-          <input pInputText type="number" id="materialPendingQty" formControlName="pendingQty"
-            [readonly]="true" class="w-full bg-gray-100 cursor-not-allowed" />
-        </div>
-
-        <!-- Approved Qty -->
-        <div class="flex flex-col gap-1">
-          <label for="materialApprovedQty" class="font-semibold text-sm">{{ t('label.approvedQty', 'Approved Qty') }}</label>
-          <input pInputText type="number" id="materialApprovedQty" formControlName="approvedQty"
-            [readonly]="true" class="w-full bg-gray-100 cursor-not-allowed" />
-        </div>
 
         <!-- Required Qty -->
         <div class="flex flex-col gap-1">
@@ -204,6 +204,7 @@
           <th>{{ t('label.itemGroup', 'Item Group') }}</th>
           <th>{{ t('label.itemSubGroup', 'Item Sub Group') }}</th>
           <th>{{ t('label.itemCode', 'Item') }}</th>
+          <th>{{ t('label.stockStatus', 'Stock Status') }}</th>
 
           <th style="width: 8rem" class="text-center">{{ t('label.make', 'Make') }}</th>
           <th style="width: 8rem" class="text-center">{{ t('label.model', 'Model') }}</th>
@@ -239,6 +240,11 @@
           <td>
             <div class="truncate max-w-[180px]" [pTooltip]="ctrl.get('itemName')?.value || ''" tooltipPosition="top">
               {{ ctrl.get('itemName')?.value || '—' }}
+            </div>
+          </td>
+          <td>
+            <div class="truncate max-w-[150px]" [pTooltip]="ctrl.get('stockStatusName')?.value || ''" tooltipPosition="top">
+              {{ ctrl.get('stockStatusName')?.value || '—' }}
             </div>
           </td>
 
@@ -293,7 +299,7 @@
 
       <ng-template pTemplate="emptymessage">
         <tr>
-          <td colspan="18" class="text-center p-6">
+          <td colspan="19" class="text-center p-6">
             <div class="flex flex-col items-center gap-2">
               <i class="pi pi-box text-3xl text-gray-300"></i>
               <span class="text-gray-500 text-sm">{{ t('label.noMaterialsAdded', 'No material requirements

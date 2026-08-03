@@ -547,8 +547,8 @@ export class JobSheetFacadeService {
     );
   }
 
-  getOnHandQty(locationId: string, storeId: string, itemId: string, itemSubGroupId?: string): Observable<any> {
-    return this.jobSheetService.getOnHandQty(locationId, storeId, itemId, itemSubGroupId);
+  getOnHandQty(locationId: string, storeId: string, itemId: string, itemSubGroupId?: string, stockStatusId?: string): Observable<any> {
+    return this.jobSheetService.getOnHandQty(locationId, storeId, itemId, itemSubGroupId, stockStatusId);
   }
 
   getUomOptions(): Observable<DropdownOption[]> {
@@ -602,6 +602,7 @@ export class JobSheetFacadeService {
       itemGroupId: mat.itemGroupId,
       itemSubGroupId: mat.itemSubGroupId,
       itemId: mat.itemCode,
+      stockStatusId: mat.stockStatusId || mat.stock_status || null,
       availableQty: mat.availableQty,
       requiredQty: mat.requiredQty,
       issuedQty: mat.issuedQty,

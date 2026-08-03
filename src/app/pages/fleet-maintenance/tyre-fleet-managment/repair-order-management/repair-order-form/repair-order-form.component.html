@@ -207,6 +207,7 @@
             [cellTemplates]="{
               item_code: itemCodeTpl,
               stock_status: stockStatusTpl,
+              inventory_status_id: inventoryStatusTpl,
               stockQty: stockQtyTpl,
               uom: uomTpl,
               planned_qty: plannedQtyTpl,
@@ -251,6 +252,25 @@
                 formControlName="stock_status"
                 (optionSelect)="ctrl.get('_stockStatusOption')?.setValue($event)"
                 [placeholder]="t('placeholder.stockStatus', 'Stock Status')"
+                [disabled]="viewOnly || !isStoreSelected"
+                appendTo="body"
+                class="full-width">
+              </app-lazy-dropdown>
+            </div>
+          </ng-template>
+
+          <ng-template #inventoryStatusTpl let-ctrl>
+            <div [formGroup]="$any(ctrl)" class="w-full min-w-[12rem] max-w-[16rem]">
+              <app-lazy-dropdown 
+                [endpoint]="inventoryStatusEndpoint" 
+                [payload]="inventoryStatusPayload" 
+                [optionLabel]="'nameCode'"
+                [optionValue]="'id'"
+                [labelField]="'nameCode'"
+                [selectedOptionData]="ctrl.get('_inventoryStatusOption')?.value"
+                formControlName="inventory_status_id"
+                (optionSelect)="ctrl.get('_inventoryStatusOption')?.setValue($event)"
+                [placeholder]="t('placeholder.inventoryStatus', 'Inventory Status')"
                 [disabled]="viewOnly || !isStoreSelected"
                 appendTo="body"
                 class="full-width">
