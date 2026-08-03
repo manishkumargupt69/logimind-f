@@ -82,7 +82,7 @@ export class EventFormComponent {
         this.editForm.patchValue({
           documentTypeId: data.documentType?.id || null,
           eventNameId: data.eventName?.id || null,
-          questionnaireId: data.questionnaire.id || null,
+          questionnaireId: data.questionnaire?.id || null,
           prerequisiteIds: prerequisiteIds || [],
           description: data.description || ''
         });

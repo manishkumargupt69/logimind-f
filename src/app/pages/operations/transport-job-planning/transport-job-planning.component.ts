@@ -406,11 +406,15 @@ export class TransportJobPlanningComponent implements OnInit {
     return segments.map((segment) => {
       const balanceWeight = Number(segment.balanceWeight || 0);
       const isMaxBalanceWeight = maxBalanceWeight > 0 && balanceWeight === maxBalanceWeight;
+      const hasCoords = this.isValidCoordinatePair(segment.lat, segment.lng);
+      const etaKmText = hasCoords && (segment.duration || segment.distance)
+        ? this.formatSegmentEtaKm(segment.duration, segment.distance)
+        : '0';
       return {
         ...segment,
         loadCnsText: this.formatCnList(segment.loadCns),
         unloadCnsText: this.formatCnList(segment.unloadCns),
-        etaKmText: this.formatSegmentEtaKm(segment.duration, segment.distance),
+        etaKmText,
         balanceWeightText: `${balanceWeight}${isMaxBalanceWeight ? ' Max' : ''}`,
         isMaxBalanceWeight
       };
@@ -1937,6 +1941,18 @@ export class TransportJobPlanningComponent implements OnInit {
       return;
     }
 
+    const allPointsHaveCoords = [sourcePoint, ...groupedLocations, destinationPoint].every(
+      (p) => this.isValidCoordinatePair(p.lat, p.lng)
+    );
+    if (!allPointsHaveCoords) {
+      const sequencedFallback = this.buildDefaultSequencedPath(sourcePoint, groupedLocations, destinationPoint) || [sourcePoint, ...groupedLocations, destinationPoint];
+      this.setRoutePathAndSegments(sequencedFallback);
+      this.routeKm = 0;
+      this.routeEtaSeconds = 0;
+      this.hasOptimizedRoute = true;
+      return;
+    }
+
     this.optimizeRoute(groupedLocations, sourcePoint, destinationPoint);
   }
 
@@ -1955,6 +1971,18 @@ export class TransportJobPlanningComponent implements OnInit {
     if (!groupedLocations.length) {
       this.setRoutePathAndSegments([sourcePoint, destinationPoint]);
       this.syncRouteKmFromOlaDirections(this.routePath);
+      this.hasOptimizedRoute = true;
+      return;
+    }
+
+    const allPointsHaveCoords = [sourcePoint, ...groupedLocations, destinationPoint].every(
+      (p) => this.isValidCoordinatePair(p.lat, p.lng)
+    );
+    if (!allPointsHaveCoords) {
+      const sequencedFallback = this.buildDefaultSequencedPath(sourcePoint, groupedLocations, destinationPoint) || [sourcePoint, ...groupedLocations, destinationPoint];
+      this.setRoutePathAndSegments(sequencedFallback);
+      this.routeKm = 0;
+      this.routeEtaSeconds = 0;
       this.hasOptimizedRoute = true;
       return;
     }
@@ -2131,7 +2159,7 @@ export class TransportJobPlanningComponent implements OnInit {
   private setRoutePathAndSegments(path: RouteLocationPoint[]): void {
     const mergedPath = this.mergeIntermediateRoutePoints(path || []);
     const sanitizedPath = mergedPath.filter(
-      (point) => !!point?.location && this.isValidCoordinatePair(point?.lat, point?.lng)
+      (point) => !!point?.location
     );
     this.routePath = sanitizedPath.map((point) => ({
       ...point,
@@ -2258,15 +2286,15 @@ export class TransportJobPlanningComponent implements OnInit {
     const points = (path || []).map((point) => ({
       ...point,
       location: this.normalizeToLabelString(point?.location),
-      lat: Number(point?.lat),
-      lng: Number(point?.lng),
+      lat: Number(point?.lat || 0),
+      lng: Number(point?.lng || 0),
       pickupWeight: Number(point?.pickupWeight || 0),
       deliveryWeight: Number(point?.deliveryWeight || 0),
       distance: Number(point?.distance || 0),
       duration: Number(point?.duration || 0),
       loadCns: this.normalizeCnList(point?.loadCns),
       unloadCns: this.normalizeCnList(point?.unloadCns)
-    })).filter((point) => !!point.location && this.isValidCoordinatePair(point.lat, point.lng));
+    })).filter((point) => !!point.location);
 
     if (points.length <= 2) {
       return points;
@@ -2350,12 +2378,12 @@ export class TransportJobPlanningComponent implements OnInit {
     const effectiveLocation = locationLabel || fallbackBoundary?.location || '';
     const effectiveLat = this.isValidCoordinatePair(lat, lng)
       ? lat
-      : Number(fallbackBoundary?.lat);
+      : (fallbackBoundary && this.isValidCoordinatePair(fallbackBoundary.lat, fallbackBoundary.lng) ? Number(fallbackBoundary.lat) : 0);
     const effectiveLng = this.isValidCoordinatePair(lat, lng)
       ? lng
-      : Number(fallbackBoundary?.lng);
+      : (fallbackBoundary && this.isValidCoordinatePair(fallbackBoundary.lat, fallbackBoundary.lng) ? Number(fallbackBoundary.lng) : 0);
 
-    if (!effectiveLocation || !this.isValidCoordinatePair(effectiveLat, effectiveLng)) {
+    if (!effectiveLocation) {
       return null;
     }
 
@@ -2395,14 +2423,14 @@ export class TransportJobPlanningComponent implements OnInit {
       ? path[0]
       : path[path.length - 1];
 
-    if (!boundary || !this.isValidCoordinatePair(boundary?.lat, boundary?.lng)) {
+    if (!boundary) {
       return null;
     }
 
     return {
       location: this.normalizeToLabelString(boundary.location),
-      lat: Number(boundary.lat),
-      lng: Number(boundary.lng),
+      lat: Number(boundary.lat || 0),
+      lng: Number(boundary.lng || 0),
       pickupWeight: Number(boundary.pickupWeight || 0),
       deliveryWeight: Number(boundary.deliveryWeight || 0),
       distance: Number(boundary.distance || 0),
@@ -2791,7 +2819,7 @@ export class TransportJobPlanningComponent implements OnInit {
   private formatEta(seconds: number): string {
     const totalMinutes = Math.round(Number(seconds || 0) / 60);
     if (!(totalMinutes > 0)) {
-      return '-';
+      return '0';
     }
     const hours = Math.floor(totalMinutes / 60);
     const minutes = totalMinutes % 60;
@@ -2843,10 +2871,10 @@ export class TransportJobPlanningComponent implements OnInit {
         this.normalizeToLabelString(job?.bookingRequest?.consignor?.name);
       const lat = Number(job?.sourceLatitude ?? job?.sourceLocation?.latitude ?? job?.bookingRequest?.consignor?.latitude);
       const lng = Number(job?.sourceLongitude ?? job?.sourceLocation?.longitude ?? job?.bookingRequest?.consignor?.longitude);
-      if (!location || !this.isValidCoordinatePair(lat, lng)) {
+      if (!location) {
         return null;
       }
-      return { location, lat, lng };
+      return { location, lat: Number.isFinite(lat) ? lat : 0, lng: Number.isFinite(lng) ? lng : 0 };
     }
 
     const location =
@@ -2859,10 +2887,10 @@ export class TransportJobPlanningComponent implements OnInit {
       this.normalizeToLabelString(job?.bookingRequest?.consignee?.name);
     const lat = Number(job?.destinationLatitude ?? job?.destinationLocation?.latitude ?? job?.bookingRequest?.consignee?.latitude);
     const lng = Number(job?.destinationLongitude ?? job?.destinationLocation?.longitude ?? job?.bookingRequest?.consignee?.longitude);
-    if (!location || !this.isValidCoordinatePair(lat, lng)) {
+    if (!location) {
       return null;
     }
-    return { location, lat, lng };
+    return { location, lat: Number.isFinite(lat) ? lat : 0, lng: Number.isFinite(lng) ? lng : 0 };
   }
 
   private getNormalizedLegBehavior(job: bookingJob): string {
