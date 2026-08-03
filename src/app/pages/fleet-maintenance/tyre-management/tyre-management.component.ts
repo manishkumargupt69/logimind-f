@@ -15,6 +15,13 @@ import { ApiClientService } from '@/core/api/api-client.service';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { FormsModule } from '@angular/forms';
 import { UtilityService } from '@/layout/service/utility.service';
+import {
+  VEHICLE_CONFIGURATIONS,
+  VehicleConfigurationDefinition,
+  WheelPositionCode,
+  WheelSide,
+  WheelPart
+} from './vehicle-tyre-configurations';
 
 interface VehicleOption {
   id: string;
@@ -38,6 +45,8 @@ interface VehicleDetail {
   id?: string;
   vehicleNumber?: string;
   totalTyres?: number | null;
+  noOfTyresWithoutStepney?: number | null;
+  noOfStepney?: number | null;
   controllingLocationId?: string | null;
   controllingLocation?: { nameCode?: string | null } | null;
   currentTyres?: TyreDetail[];
@@ -76,6 +85,37 @@ interface WheelPositionOption {
   codeValue?: string;
 }
 
+/** Generic view of a single wheel position, built from the active VehicleConfigurationDefinition
+ *  and the vehicle's currentTyres. Replaces the old hardcoded TyrePositionView. */
+interface GenericPositionView {
+  code: string;
+  label: string;
+  side: WheelSide;
+  wheel?: WheelPart;
+  tyre: TyreDetail | null;
+  statusMeta: TyreStatusMeta;
+}
+
+/** One steering-type axle (single wheel per side). A vehicle can have one or more of these
+ *  (e.g. twin-steer 12/16-wheelers), so this is always rendered via a loop, never a single field. */
+interface SteeringAxleView {
+  axleCode: string;
+  label: string;
+  left: GenericPositionView;
+  right: GenericPositionView;
+}
+
+/** One Drive or Trailer axle, dual-wheel layout (inner + outer on both sides). */
+interface DualAxleView {
+  axleCode: string;
+  unit: 'Tractor' | 'Trailer';
+  label: string;
+  leftOuter: GenericPositionView | null;
+  leftInner: GenericPositionView | null;
+  rightInner: GenericPositionView | null;
+  rightOuter: GenericPositionView | null;
+}
+
 const STEPNEY_LABEL = 'Stepney';
 const TYRE_STATUS_META: Record<string, TyreStatusMeta> = {
   SCRAPPED: { cssClass: 'status-scrapped', label: 'Scrapped', legendColor: '#fca5a5' },
@@ -86,75 +126,6 @@ const TYRE_STATUS_META: Record<string, TyreStatusMeta> = {
 
 const OTHER_STATUS_META: TyreStatusMeta = { cssClass: 'status-other', label: 'Other', legendColor: '#fde68a' };
 const EMPTY_STATUS_META: TyreStatusMeta = { cssClass: 'status-empty', label: 'Empty', legendColor: '#f87171' };
-type PositionSlot = 'single' | 'outer' | 'inner';
-type PositionSide = 'left' | 'right';
-
-interface PositionDefinition {
-  sequence: number;
-  axle: number;
-  side: PositionSide;
-  slot: PositionSlot;
-  label: string;
-}
-
-interface TyrePositionView {
-  label: string;
-  axle: number;
-  side: PositionSide;
-  slot: PositionSlot;
-  tyre: TyreDetail | null;
-  statusMeta: TyreStatusMeta;
-}
-
-interface AxleColumn {
-  slot: PositionSlot;
-  left: TyrePositionView;
-  right: TyrePositionView;
-}
-
-interface AxleGroup {
-  axle: number;
-  label: string;
-  columns: AxleColumn[];
-}
-
-interface AxleDiagramGroup {
-  axle: number;
-  label: string;
-  leftOuter: TyrePositionView | null;
-  leftInner: TyrePositionView | null;
-  rightInner: TyrePositionView | null;
-  rightOuter: TyrePositionView | null;
-}
-
-// Fixed 22-position layout. codeValue on the tyre's wheelPosition (from Quick Code Master)
-// is matched directly against `label` here — normalized (case/space-insensitive), no aliases.
-const POSITION_DEFINITIONS: PositionDefinition[] = [
-  { sequence: 1, axle: 1, side: 'left', slot: 'single', label: 'Front Left' },
-  { sequence: 2, axle: 1, side: 'right', slot: 'single', label: 'Front Right' },
-  { sequence: 3, axle: 2, side: 'left', slot: 'inner', label: 'Axle 2 Left Inner' },
-  { sequence: 4, axle: 2, side: 'left', slot: 'outer', label: 'Axle 2 Left Outer' },
-  { sequence: 5, axle: 2, side: 'right', slot: 'inner', label: 'Axle 2 Right Inner' },
-  { sequence: 6, axle: 2, side: 'right', slot: 'outer', label: 'Axle 2 Right Outer' },
-  { sequence: 7, axle: 3, side: 'left', slot: 'inner', label: 'Axle 3 Left Inner' },
-  { sequence: 8, axle: 3, side: 'left', slot: 'outer', label: 'Axle 3 Left Outer' },
-  { sequence: 9, axle: 3, side: 'right', slot: 'inner', label: 'Axle 3 Right Inner' },
-  { sequence: 10, axle: 3, side: 'right', slot: 'outer', label: 'Axle 3 Right Outer' },
-  { sequence: 11, axle: 4, side: 'left', slot: 'inner', label: 'Axle 4 Left Inner' },
-  { sequence: 12, axle: 4, side: 'left', slot: 'outer', label: 'Axle 4 Left Outer' },
-  { sequence: 13, axle: 4, side: 'right', slot: 'inner', label: 'Axle 4 Right Inner' },
-  { sequence: 14, axle: 4, side: 'right', slot: 'outer', label: 'Axle 4 Right Outer' },
-  { sequence: 15, axle: 5, side: 'left', slot: 'inner', label: 'Axle 5 Left Inner' },
-  { sequence: 16, axle: 5, side: 'left', slot: 'outer', label: 'Axle 5 Left Outer' },
-  { sequence: 17, axle: 5, side: 'right', slot: 'inner', label: 'Axle 5 Right Inner' },
-  { sequence: 18, axle: 5, side: 'right', slot: 'outer', label: 'Axle 5 Right Outer' },
-  { sequence: 19, axle: 6, side: 'left', slot: 'inner', label: 'Axle 6 Left Inner' },
-  { sequence: 20, axle: 6, side: 'left', slot: 'outer', label: 'Axle 6 Left Outer' },
-  { sequence: 21, axle: 6, side: 'right', slot: 'inner', label: 'Axle 6 Right Inner' },
-  { sequence: 22, axle: 6, side: 'right', slot: 'outer', label: 'Axle 6 Right Outer' }
-];
-
-const SLOT_ORDER: Record<PositionSlot, number> = { single: 0, outer: 1, inner: 2 };
 
 @Component({
   selector: 'app-tyre-management',
@@ -164,7 +135,6 @@ const SLOT_ORDER: Record<PositionSlot, number> = { single: 0, outer: 1, inner: 2
   styleUrl: './tyre-management.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-
 export class TyreManagementComponent {
   private readonly fleetService = inject(FleetService);
   readonly translationService = inject(TranslationService);
@@ -303,28 +273,124 @@ export class TyreManagementComponent {
     this.loadWheelPositionOptions();
   }
 
-  /** Front axle rendered separately (attached to cab), so exclude it from the main axle loop. */
-  readonly rearAxleGroups = computed<AxleGroup[]>(() =>
-    this.axleGroups().filter((group) => group.axle !== 1)
-  );
+  // ---------------------------------------------------------------------
+  // Vehicle configuration matching (JSON seed for now — swap for a master
+  // data API call later; the shape stays identical so nothing downstream
+  // needs to change).
+  // ---------------------------------------------------------------------
 
-  readonly rearDiagramAxles = computed<AxleDiagramGroup[]>(() =>
-    this.rearAxleGroups().map((group) => ({
-      axle: group.axle,
-      label: group.label,
-      leftOuter: this.findColumnPosition(group, 'outer', 'left'),
-      leftInner: this.findColumnPosition(group, 'inner', 'left'),
-      rightInner: this.findColumnPosition(group, 'inner', 'right'),
-      rightOuter: this.findColumnPosition(group, 'outer', 'right')
-    }))
-  );
-
-  readonly frontAxleColumn = computed<AxleColumn | null>(() => {
-    const front = this.axleGroups().find((group) => group.axle === 1);
-    return front?.columns[0] ?? null;
+  /** Matches the vehicle's noOfTyresWithoutStepney against the seeded configs.
+   *  Returns null while nothing is loaded yet, or when no config matches (see configNotFound). */
+  readonly activeVehicleConfig = computed<VehicleConfigurationDefinition | null>(() => {
+    const detail = this.vehicleDetail();
+    const total = detail?.noOfTyresWithoutStepney;
+    if (total == null) {
+      return null;
+    }
+    return VEHICLE_CONFIGURATIONS.find((c) => c.totalTyresWithoutStepney === total) ?? null;
   });
+
+  /** True once a vehicle is loaded but its tyre count doesn't match any known configuration. */
+  readonly configNotFound = computed<boolean>(() => {
+    const detail = this.vehicleDetail();
+    return !!detail && detail.noOfTyresWithoutStepney != null && !this.activeVehicleConfig();
+  });
+
+  private buildPositionView(pos: WheelPositionCode, tyres: TyreDetail[]): GenericPositionView {
+    const tyre = this.findTyreByCode(pos.code, tyres);
+    return {
+      code: pos.code,
+      label: pos.code,
+      side: pos.side,
+      wheel: pos.wheel,
+      tyre,
+      statusMeta: this.statusMetaFor(tyre)
+    };
+  }
+
+  private findTyreByCode(code: string, tyres: TyreDetail[]): TyreDetail | null {
+    const target = this.normalize(code);
+    return tyres.find((tyre) => this.normalize(tyre.wheelPosition?.codeValue ?? '') === target) ?? null;
+  }
+
+  /** All Steering-type axle groups for the active config. Handles single OR twin steer
+   *  configs uniformly — the template always loops over this, never assumes exactly one. */
+  readonly steeringAxles = computed<SteeringAxleView[]>(() => {
+    const config = this.activeVehicleConfig();
+    const detail = this.vehicleDetail();
+    if (!config || !detail) {
+      return [];
+    }
+    const tyres = detail.currentTyres ?? [];
+
+    return config.axleGroups
+      .filter((g) => g.axleType === 'Steering')
+      .map((g) => {
+        const left = g.positions.find((p) => p.side === 'Left');
+        const right = g.positions.find((p) => p.side === 'Right');
+        const suffix = g.axleCode.replace(/^S/, '');
+        return {
+          axleCode: g.axleCode,
+          label: suffix ? `Steering Axle ${suffix}` : 'Steering Axle',
+          left: left ? this.buildPositionView(left, tyres) : this.emptyPositionView('Left'),
+          right: right ? this.buildPositionView(right, tyres) : this.emptyPositionView('Right')
+        };
+      });
+  });
+
+  private emptyPositionView(side: WheelSide): GenericPositionView {
+    return { code: '', label: '', side, tyre: null, statusMeta: EMPTY_STATUS_META };
+  }
+
+  /** All Drive + Trailer axle groups for the active config, dual-wheel layout.
+   *  `unit` tells the template whether to render it under the tractor or trailer section. */
+  readonly dualAxles = computed<DualAxleView[]>(() => {
+    const config = this.activeVehicleConfig();
+    const detail = this.vehicleDetail();
+    if (!config || !detail) {
+      return [];
+    }
+    const tyres = detail.currentTyres ?? [];
+
+    return config.axleGroups
+      .filter((g) => g.axleType === 'Drive' || g.axleType === 'Trailer')
+      .map((g) => {
+        const find = (side: WheelSide, wheel: WheelPart) =>
+          g.positions.find((p) => p.side === side && p.wheel === wheel);
+        const lo = find('Left', 'Outer');
+        const li = find('Left', 'Inner');
+        const ri = find('Right', 'Inner');
+        const ro = find('Right', 'Outer');
+        return {
+          axleCode: g.axleCode,
+          unit: g.unit,
+          label: `${g.axleType === 'Trailer' ? 'Trailer' : 'Drive'} Axle ${g.axleCode.replace(/^[DT]/, '')}`,
+          leftOuter: lo ? this.buildPositionView(lo, tyres) : null,
+          leftInner: li ? this.buildPositionView(li, tyres) : null,
+          rightInner: ri ? this.buildPositionView(ri, tyres) : null,
+          rightOuter: ro ? this.buildPositionView(ro, tyres) : null
+        };
+      });
+  });
+
+  /** Tractor-unit dual axles, rendered in the existing rear-axle section (drive axles nearest
+   *  the cab shown last / closest, matching the old "sort descending" visual order). */
+  readonly tractorDualAxles = computed<DualAxleView[]>(() =>
+    [...this.dualAxles()]
+      .filter((a) => a.unit === 'Tractor')
+      .sort((a, b) => b.axleCode.localeCompare(a.axleCode))
+  );
+
+  /** Trailer-unit dual axles — rendered in their own separate section, visually distinct
+   *  from the tractor's axles (only present for 18W/22W-style configs). */
+  readonly trailerDualAxles = computed<DualAxleView[]>(() =>
+    [...this.dualAxles()]
+      .filter((a) => a.unit === 'Trailer')
+      .sort((a, b) => b.axleCode.localeCompare(a.axleCode))
+  );
+
   /** Pairs stepney tyres into left/right columns, same visual pattern as axle columns.
-     *  Odd one out gets a column with only `left` filled (right stays null → renders empty). */
+   *  Odd one out gets a column with only `left` filled (right stays null → renders empty). */
   readonly stepneyColumns = computed<StepneyColumn[]>(() => {
     const detail = this.vehicleDetail();
     const currentTyres = detail?.currentTyres ?? [];
@@ -335,9 +401,6 @@ export class TyreManagementComponent {
       return [{
         left: {
           label: STEPNEY_LABEL,
-          axle: 0,
-          side: 'left',
-          slot: 'single',
           tyre: null,
           statusMeta: EMPTY_STATUS_META
         },
@@ -365,75 +428,6 @@ export class TyreManagementComponent {
     OTHER_STATUS_META,
     EMPTY_STATUS_META
   ];
-  readonly axleGroups = computed<AxleGroup[]>(() => {
-    const detail = this.vehicleDetail();
-    if (!detail) {
-      return [];
-    }
-
-    const tyres = detail.currentTyres ?? [];
-    const totalTyres = detail.totalTyres ?? 0;
-    const activeDefinitions = POSITION_DEFINITIONS.filter((d) => d.sequence <= totalTyres);
-
-    const bySlot = new Map<string, { axle: number; slot: PositionSlot; left?: TyrePositionView; right?: TyrePositionView }>();
-
-    activeDefinitions.forEach((definition) => {
-      const view = this.buildView(definition, tyres);
-      const key = `${definition.axle}-${definition.slot}`;
-      const entry = bySlot.get(key) ?? { axle: definition.axle, slot: definition.slot };
-      if (definition.side === 'left') {
-        entry.left = view;
-      } else {
-        entry.right = view;
-      }
-      bySlot.set(key, entry);
-    });
-    bySlot.forEach((entry) => {
-      if (!entry.left) {
-        const def = POSITION_DEFINITIONS.find((d) => d.axle === entry.axle && d.slot === entry.slot && d.side === 'left');
-        if (def) entry.left = this.buildView(def, tyres);
-      }
-      if (!entry.right) {
-        const def = POSITION_DEFINITIONS.find((d) => d.axle === entry.axle && d.slot === entry.slot && d.side === 'right');
-        if (def) entry.right = this.buildView(def, tyres);
-      }
-    });
-
-    const axleMap = new Map<number, AxleColumn[]>();
-    bySlot.forEach((entry) => {
-      if (!entry.left || !entry.right) {
-        return;
-      }
-      const columns = axleMap.get(entry.axle) ?? [];
-      columns.push({ slot: entry.slot, left: entry.left, right: entry.right });
-      axleMap.set(entry.axle, columns);
-    });
-
-    return Array.from(axleMap.entries())
-      .map(([axle, columns]) => ({
-        axle,
-        label: axle === 1 ? 'Front Axle' : `Axle - ${axle - 1}`,
-        columns: [...columns].sort((a, b) => SLOT_ORDER[a.slot] - SLOT_ORDER[b.slot])
-      }))
-      .sort((a, b) => b.axle - a.axle);
-  });
-
-  private buildView(definition: PositionDefinition, tyres: TyreDetail[]): TyrePositionView {
-    const tyre = this.findTyreForDefinition(definition, tyres);
-    return {
-      label: definition.label,
-      axle: definition.axle,
-      side: definition.side,
-      slot: definition.slot,
-      tyre,
-      statusMeta: this.statusMetaFor(tyre)
-    };
-  }
-
-  private findColumnPosition(group: AxleGroup, slot: PositionSlot, side: PositionSide): TyrePositionView | null {
-    const column = group.columns.find((item) => item.slot === slot);
-    return column?.[side] ?? null;
-  }
 
   onVehicleSelect(option: VehicleOption | null): void {
     this.selectedVehicle.set(option);
@@ -475,15 +469,6 @@ export class TyreManagementComponent {
       });
   }
 
-  private findTyreForDefinition(definition: PositionDefinition, tyres: TyreDetail[]): TyreDetail | null {
-    return this.findTyreByLabel(definition.label, tyres);
-  }
-
-  private findTyreByLabel(label: string, tyres: TyreDetail[]): TyreDetail | null {
-    const target = this.normalize(label);
-    return tyres.find((tyre) => this.normalize(tyre.wheelPosition?.codeValue ?? '') === target) ?? null;
-  }
-
   private statusMetaFor(tyre: TyreDetail | null): TyreStatusMeta {
     if (!tyre) {
       return EMPTY_STATUS_META;
@@ -491,6 +476,7 @@ export class TyreManagementComponent {
     const code = this.normalize(tyre.status?.codeValue ?? tyre.stockStatus?.status ?? '');
     return TYRE_STATUS_META[code] ?? OTHER_STATUS_META;
   }
+
   private normalize(value: string): string {
     return value.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
   }
@@ -566,7 +552,7 @@ export class TyreManagementComponent {
     return value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
   }
 
-  /** Fetched once — used to resolve the UUID behind a position label (e.g. "Axle 2 Right Outer")
+  /** Fetched once — used to resolve the UUID behind a position code (e.g. "D2RO")
    *  so we can auto-fill + lock the wheel position field when issuing to a known empty slot. */
   private loadWheelPositionOptions(): void {
     this.apiClient.post<any>(QUICK_CODE_ENDPOINTS.GET_ALL, this.wheelPositionPayload).subscribe({
@@ -578,8 +564,8 @@ export class TyreManagementComponent {
     });
   }
 
-  private resolveWheelPositionId(label: string): string | null {
-    const target = this.normalize(label);
+  private resolveWheelPositionId(code: string): string | null {
+    const target = this.normalize(code);
     const match = this.wheelPositionOptions().find((opt) => this.normalize(opt.codeValue ?? '') === target);
     return match?.id ?? null;
   }
@@ -593,23 +579,23 @@ export class TyreManagementComponent {
   }
 
   /** Clicking an ISSUED tyre → receipt flow. Clicking an EMPTY position → issue flow. */
-  onTyreNodeClick(tyre: TyreDetail | null, positionLabel: string): void {
+  onTyreNodeClick(tyre: TyreDetail | null, positionCode: string): void {
     if (this.isIssued(tyre)) {
-      this.openReceiptDialog(tyre as TyreDetail, positionLabel);
+      this.openReceiptDialog(tyre as TyreDetail, positionCode);
       return;
     }
     if (!tyre) {
-      this.openIssueDialogForPosition(positionLabel);
+      this.openIssueDialogForPosition(positionCode);
     }
   }
 
-  private openReceiptDialog(tyre: TyreDetail, positionLabel: string): void {
+  private openReceiptDialog(tyre: TyreDetail, positionCode: string): void {
     if (!this.commonLocationId() || !this.commonStoreId()) {
       this.utilityService.showWarn('Please select Location and Store first');
       return;
     }
     this.selectedTyreForReceipt.set(tyre);
-    this.selectedTyrePositionLabel.set(positionLabel);
+    this.selectedTyrePositionLabel.set(positionCode);
 
     this.receiptForm.reset({
       receiptDate: new Date(),
@@ -619,14 +605,14 @@ export class TyreManagementComponent {
     this.receiptDialogVisible.set(true);
   }
 
-  openIssueDialogForPosition(positionLabel: string): void {
+  openIssueDialogForPosition(positionCode: string): void {
     if (!this.commonLocationId() || !this.commonStoreId() || !this.commonIssueDate()) {
       this.utilityService.showWarn('Please select Location, Store and Issue Date first');
       return;
     }
     this.issueMode.set('position');
-    this.selectedPositionLabelForIssue.set(positionLabel);
-    this.selectedWheelPositionId.set(this.resolveWheelPositionId(positionLabel));
+    this.selectedPositionLabelForIssue.set(positionCode);
+    this.selectedWheelPositionId.set(this.resolveWheelPositionId(positionCode));
     this.selectedTyreForIssue.set(null);
     this.selectedTyreIdForIssue.set(null);
     this.selectedOnHandSerialOption.set(null);
@@ -711,13 +697,13 @@ export class TyreManagementComponent {
       return;
     }
 
-    const positionLabel = this.issueMode() === 'position'
+    const positionCode = this.issueMode() === 'position'
       ? this.selectedPositionLabelForIssue()
       : (this.selectedWheelPositionOption()?.codeValue ?? '');
 
     const payload = {
       tyreId, vehicleId, locationId, storeId, wheelPositionId,
-      stepney: this.normalize(positionLabel).startsWith('STEPNEY'),
+      stepney: this.normalize(positionCode).startsWith('STEPNEY'),
       issueDate: this.formatDateForApi(issueDate),
       vehicleCurrentKm, issueNsd
     };
