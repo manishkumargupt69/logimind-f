@@ -87,6 +87,9 @@ export interface MaterialItemRow {
   itemName?: string;
   stockStatusId?: string;
   stockStatusName?: string;
+  inventoryStatusId?: string;
+  inventoryStatusName?: string;
+  inventoryStatus?: any;
   availableQty: number;
   requiredQty: number;
   issuedQty?: number;
