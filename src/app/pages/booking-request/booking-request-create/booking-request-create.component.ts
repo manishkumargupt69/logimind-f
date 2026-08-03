@@ -5587,6 +5587,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     const includingChargeVal = this.tempChargeForm.get('includingCharge')?.value;
     if (chargeTypeIdVal && Array.isArray(includingChargeVal) && includingChargeVal.includes(chargeTypeIdVal)) {
       this.showErrorMessage(this.t('info.chargeAlreadySelected', 'The same option cannot be selected in both Charge Type and Services Included.'));
+      this.tempChargeForm.patchValue({ chargeTypeId: '' });
+      this.selectedChargeTypeOption = null;
       return;
     }
     // Check for duplicate by all required fields
