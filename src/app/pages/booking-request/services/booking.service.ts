@@ -162,6 +162,10 @@ completeBookingTaskAction(actionId: string, payload:any): Observable<BookingResp
     return this.http.post<BookingResponse>(`${this.baseUrl}${BOOKING_ENDPOINTS.GET_BOOKINGJOBS_BY_ID}/${id}`, payload);
   }
 
+  updateBookingJobs(id: string, payload: any[]): Observable<BookingResponse> {
+    return this.apiClient.put<BookingResponse>(`${BOOKING_ENDPOINTS.UPDATE_BOOKING_JOBS}/${id}`, payload);
+  }
+
   generateIssueSlip(bookingJobId: string, payload: any): Observable<BookingResponse> {
     return this.http.post<BookingResponse>(`${this.baseUrl}${BOOKING_ENDPOINTS.GET_BOOKINGJOBS_BY_ID}/${bookingJobId}`, payload || {});
   }

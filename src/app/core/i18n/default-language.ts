@@ -140,7 +140,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "confirmSelection": "Confirm selection",
         "viewLastWork": "View Last work",
         "sendToPrinter": "Send to printer",
-        "downloadHtml": "Download as HTML file"
+        "downloadHtml": "Download as HTML file",
+        "addJobAfter": "Add Job After Line"
     },
     "dialogs": {
         "confirmRejectRequest": "Are you sure you want to reject the selected request(s)?",
@@ -337,7 +338,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "newChat": "New Chat",
         "sendMessage": "Send",
         "operationallyClose": "Operationally Close",
-        "closeOperationally": "Close Operationally"
+        "closeOperationally": "Close Operationally",
+        "updateJobs": "Update Jobs"
     },
     "group": {
         "tyres": "Tyres",
