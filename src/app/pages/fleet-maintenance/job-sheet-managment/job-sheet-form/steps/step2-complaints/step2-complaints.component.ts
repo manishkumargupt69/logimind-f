@@ -131,9 +131,9 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
 
   readonly complaintTableColumns: SortableFilterColumn[] = [
     { key: 'lineNo', header: '#', sortable: false, filterable: false, minWidth: '3rem', align: 'center' },
+    { key: 'complaint', header: this.t('label.complaint', 'Complaint') + ' *', minWidth: '16rem' },
     { key: 'workGroupName', header: this.t('label.workGroup', 'Work Group'), minWidth: '14rem' },
     { key: 'workItemName', header: this.t('label.workItem', 'Work Item'), minWidth: '14rem' },
-    { key: 'complaint', header: this.t('label.complaint', 'Complaint') + ' *', minWidth: '16rem' },
     { key: 'actionRemarks', header: this.t('label.actionRemarks', 'Action / Remarks'), minWidth: '14rem' },
     { key: 'audio', header: this.t('label.audio', 'Audio'), minWidth: '14rem', align: 'center', sortable: false, filterable: false },
     { key: 'moveToWorkList', header: this.t('label.moveToWorkList', 'Move to Work List'), minWidth: '8rem', align: 'center', sortable: false, filterable: false }
