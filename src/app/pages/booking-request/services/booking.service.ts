@@ -166,8 +166,8 @@ completeBookingTaskAction(actionId: string, payload:any): Observable<BookingResp
     return this.apiClient.put<BookingResponse>(`${BOOKING_ENDPOINTS.UPDATE_BOOKING_JOBS}/${id}`, payload);
   }
 
-  deleteBookingJobs(id: string, payload: any={}): Observable<BookingResponse> {
-    return this.apiClient.put<BookingResponse>(`${BOOKING_ENDPOINTS.DELETE_BOOKING_JOBS}/${id}`, payload);
+  deleteBookingJobs(id: string): Observable<BookingResponse> {
+    return this.apiClient.delete<BookingResponse>(`${BOOKING_ENDPOINTS.DELETE_BOOKING_JOBS}/${id}`);
   }
 
   generateIssueSlip(bookingJobId: string, payload: any): Observable<BookingResponse> {

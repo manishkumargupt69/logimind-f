@@ -13,6 +13,7 @@ import { CheckboxModule } from 'primeng/checkbox';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
+import { BookingService } from '@/pages/booking-request/services/booking.service';
 import { JOB_ENDPOINTS } from '@/apiEndPoint';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { environment } from 'src/environment/environment';
@@ -50,6 +51,8 @@ readonly t = this.translationService.translate.bind(this.translationService);
   @Input() bookingJobs: any[] = [];
   @Output() navigateToStep = new EventEmitter<number>();
   @Output() bookingJobsChange = new EventEmitter<any[]>();
+  @Output() refreshJobDetails = new EventEmitter<void>();
+  private readonly bookingService = inject(BookingService);
   bookingJobsTable: any[] = [];
   expandedTask: number | null = null;
   expandedLeg: number | null = null;
@@ -230,10 +233,33 @@ readonly t = this.translationService.translate.bind(this.translationService);
     });
   }
 
+  private isPersistentJobId(id: any): boolean {
+    if (!id) return false;
+    if (typeof id === 'string' && id.trim().length > 0) {
+      const num = Number(id);
+      if (isNaN(num) || num > 1000) return true;
+    }
+    return false;
+  }
+
   private performDeleteJobRow(index: number) {
     if (index < 0 || index >= this.bookingJobsTable.length) return;
 
     const deleting = this.bookingJobsTable[index];
+    const jobId = deleting?.id ?? deleting?._id ?? null;
+
+    if (this.isPersistentJobId(jobId)) {
+      this.bookingService.deleteBookingJobs(String(jobId)).subscribe({
+        next: () => {
+          this.refreshJobDetails.emit();
+        },
+        error: (err: any) => {
+          console.error('Error deleting booking job:', err);
+        }
+      });
+      return;
+    }
+
     const isLinehaul = (deleting?.legBehavior || '').toString().toLowerCase() === 'linehaul';
     if (isLinehaul) {
       const prev = index > 0 ? this.bookingJobsTable[index - 1] : null;

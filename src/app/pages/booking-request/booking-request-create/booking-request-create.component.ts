@@ -5299,6 +5299,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.bookingJobs = [...newList];
   }
 
+  onRefreshJobDetails() {
+    this.loadBookingForEdit();
+  }
+
   canShowUpdateJobsButton(): boolean {
     const isExecutionTab = this.currentStep === this.bookingExecutionPlanStepNumber ||
       this.steps[this.currentStep - 1]?.tabKey === 'tab_booking_execution';
