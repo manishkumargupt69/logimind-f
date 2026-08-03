@@ -13,6 +13,36 @@
     <div *ngIf="selectedTyreDetail" class="space-y-3">
 
         <div class="border rounded-lg p-4 bg-white">
+            <h3 class="text-lg font-semibold mb-3">{{ t('label.tyreBasicInfo', 'Tyre Basic Information') }}</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-slate-700">
+                <div>
+                    <div class="font-semibold text-slate-900 mb-1">{{ t('label.make', 'Make') }}</div>
+                    <div>{{ selectedTyreDetail.make || t('common.na', 'N/A') }}</div>
+                </div>
+                <div>
+                    <div class="font-semibold text-slate-900 mb-1">{{ t('label.model', 'Model') }}</div>
+                    <div>{{ selectedTyreDetail.model || t('common.na', 'N/A') }}</div>
+                </div>
+                <div>
+                    <div class="font-semibold text-slate-900 mb-1">{{ t('label.size', 'Size') }}</div>
+                    <div>{{ selectedTyreDetail.size || t('common.na', 'N/A') }}</div>
+                </div>
+                <div>
+                    <div class="font-semibold text-slate-900 mb-1">{{ t('label.tyreType', 'Tyre Type') }}</div>
+                    <div>{{ selectedTyreDetail.tyreType?.codeValue || t('common.na', 'N/A') }}</div>
+                </div>
+                <div>
+                    <div class="font-semibold text-slate-900 mb-1">{{ t('label.purchaseDate', 'Purchase Date') }}</div>
+                    <div>{{ formatDate(selectedTyreDetail.purchaseDate) }}</div>
+                </div>
+                <div>
+                    <div class="font-semibold text-slate-900 mb-1">{{ t('label.purchaseBillNo', 'Purchase Bill No') }}</div>
+                    <div>{{ selectedTyreDetail.purchaseBillNo || t('common.na', 'N/A') }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="border rounded-lg p-4 bg-white">
             <h3 class="text-lg font-semibold mb-3">{{ t('label.tyreHistory', 'Tyre History') }}</h3>
             <div *ngIf="selectedTyreDetail.histories?.length; else noHistory">
                 <div class="overflow-x-auto">
