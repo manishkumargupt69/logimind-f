@@ -133,6 +133,25 @@
           </div>
         </div>
 
+        <!-- Inventory Status -->
+        <div class="flex flex-col gap-1">
+          <label for="materialInventoryStatusId" class="font-semibold text-sm">
+            {{ t('label.inventoryStatus', 'Inventory Status') }} <span class="text-red-500">*</span>
+          </label>
+          <app-lazy-dropdown id="materialInventoryStatusId" formControlName="inventoryStatusId"
+            [endpoint]="inventoryStatusEndpoint" [payload]="inventoryStatusPayload"
+            [responseTransform]="inventoryStatusResponseTransform"
+            [placeholder]="t('placeholder.selectInventoryStatus', 'Select Inventory Status')"
+            [appendToBody]="true" [labelField]="'nameCode'"
+            [selectedOptionData]="selectedInventoryStatusData"
+            (optionSelect)="onLocalInventoryStatusChange($event)"
+            [disabled]="!materialForm.get('itemCode')?.value"></app-lazy-dropdown>
+          <div class="error-message text-red-500 text-xs mt-1"
+            *ngIf="materialForm.get('inventoryStatusId')?.invalid && materialForm.get('inventoryStatusId')?.touched">
+            {{ t('errorMessages.inventoryStatusRequired', 'Inventory Status is required') }}
+          </div>
+        </div>
+
         <!-- Make -->
         <div class="flex flex-col gap-1">
           <label for="materialMake" class="font-semibold text-sm">{{ t('label.make', 'Make') }}</label>
@@ -205,6 +224,7 @@
           <th>{{ t('label.itemSubGroup', 'Item Sub Group') }}</th>
           <th>{{ t('label.itemCode', 'Item') }}</th>
           <th>{{ t('label.stockStatus', 'Stock Status') }}</th>
+          <th>{{ t('label.inventoryStatus', 'Inventory Status') }}</th>
 
           <th style="width: 8rem" class="text-center">{{ t('label.make', 'Make') }}</th>
           <th style="width: 8rem" class="text-center">{{ t('label.model', 'Model') }}</th>
@@ -245,6 +265,11 @@
           <td>
             <div class="truncate max-w-[150px]" [pTooltip]="ctrl.get('stockStatusName')?.value || ''" tooltipPosition="top">
               {{ ctrl.get('stockStatusName')?.value || '—' }}
+            </div>
+          </td>
+          <td>
+            <div class="truncate max-w-[150px]" [pTooltip]="ctrl.get('inventoryStatusName')?.value || ''" tooltipPosition="top">
+              {{ ctrl.get('inventoryStatusName')?.value || '—' }}
             </div>
           </td>
 

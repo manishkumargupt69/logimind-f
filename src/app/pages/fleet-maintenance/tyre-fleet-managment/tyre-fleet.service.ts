@@ -45,9 +45,18 @@ export class TyreFleetService {
                 currentCost: true,
                 purchaseCost: true,
                 life: true,
-                status: {
+                stockStatus: {
                   select: {
-                    codeValue: true
+                    id: true,
+                    status: true,
+                    nameCode: true
+                  }
+                },
+                inventoryStatus: {
+                  select: {
+                    id: true,
+                    status: true,
+                    nameCode: true
                   }
                 }
               }
@@ -148,6 +157,7 @@ export class TyreFleetService {
       sortBy: 'createdAt',
       sortOrder: 'desc',
       select: {
+        id: true,
         tyreNumber: true,
         make: true,
         model: true,
@@ -158,12 +168,25 @@ export class TyreFleetService {
         currentCost: true,
         purchaseCost: true,
         life: true,
-        status: { select: { codeValue: true } },
+        stockStatus: {
+          select: {
+            id: true,
+            status: true,
+            nameCode: true
+          }
+        },
+        inventoryStatus: {
+          select: {
+            id: true,
+            status: true,
+            nameCode: true
+          }
+        }
       },
       filters: {
         currentStoreId: storeId,
-        "status": {
-          "codeValue": "Not Useable"
+        stockStatus: {
+          status: 'Available'
         }
       },
     };

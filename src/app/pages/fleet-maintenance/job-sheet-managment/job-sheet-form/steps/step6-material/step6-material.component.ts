@@ -8,7 +8,7 @@ import { TranslationService } from '@/core/i18n/translation.service';
 import { inject } from '@angular/core';
 import type { DropdownOption } from '../../job-sheet.interfaces';
 import { JobSheetFacadeService } from '../../job-sheet-facade.service';
-import { STOCK_STATUS_ENDPOINTS } from '@/apiEndPoint';
+import { STOCK_STATUS_ENDPOINTS, INVENTORY_STATUS_ENDPOINTS } from '@/apiEndPoint';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 
 @Component({
@@ -28,13 +28,21 @@ export class Step6MaterialComponent implements OnInit, OnChanges {
   selectedItemSubGroupData: any = null;
   selectedItemData: any = null;
   selectedStockStatusData: any = null;
+  selectedInventoryStatusData: any = null;
 
   itemGroupEndpoint = 'itemGroup/search-itemGroup';
   itemSubGroupEndpoint = 'itemSubGroup/search-itemSubGroup';
   itemEndpoint = 'item/search-item';
   stockStatusEndpoint = STOCK_STATUS_ENDPOINTS.GET_ALL;
+  inventoryStatusEndpoint = INVENTORY_STATUS_ENDPOINTS.GET_ALL;
 
   stockStatusPayload = {
+    sortBy: 'nameCode',
+    sortOrder: 'asc',
+    select: { id: true, nameCode: true, status: true, code: true }
+  };
+
+  inventoryStatusPayload = {
     sortBy: 'nameCode',
     sortOrder: 'asc',
     select: { id: true, nameCode: true, status: true, code: true }
@@ -114,6 +122,15 @@ export class Step6MaterialComponent implements OnInit, OnChanges {
     }));
   };
 
+  inventoryStatusResponseTransform = (res: any) => {
+    const data = res?.data?.data || [];
+    return data.map((item: any) => ({
+      label: item.nameCode || item.status || item.code || 'Unknown Inventory Status',
+      value: item.id,
+      fullData: item
+    }));
+  };
+
   onLocalItemGroupChange(event: any): void {
     this.selectedItemGroupData = event;
     this.itemGroupChange.emit();
@@ -132,6 +149,11 @@ export class Step6MaterialComponent implements OnInit, OnChanges {
   onLocalStockStatusChange(event: any): void {
     this.selectedStockStatusData = event;
     this.stockStatusChange.emit(event);
+  }
+
+  onLocalInventoryStatusChange(event: any): void {
+    this.selectedInventoryStatusData = event;
+    this.inventoryStatusChange.emit(event);
   }
 
 
@@ -186,6 +208,7 @@ export class Step6MaterialComponent implements OnInit, OnChanges {
   @Output() itemSubGroupChange = new EventEmitter<void>();
   @Output() itemChange = new EventEmitter<any>();
   @Output() stockStatusChange = new EventEmitter<any>();
+  @Output() inventoryStatusChange = new EventEmitter<any>();
   @Output() removeMaterial = new EventEmitter<number>();
   @Output() openIssueHistory = new EventEmitter<number>();
   @Output() issueHistoryDialogVisibleChange = new EventEmitter<boolean>();
@@ -261,6 +284,10 @@ export class Step6MaterialComponent implements OnInit, OnChanges {
             value: ctrl.get('stockStatusId')?.value,
             label: ctrl.get('stockStatusName')?.value || ctrl.get('stockStatusId')?.value
           };
+          this.selectedInventoryStatusData = {
+            value: ctrl.get('inventoryStatusId')?.value,
+            label: ctrl.get('inventoryStatusName')?.value || ctrl.get('inventoryStatusId')?.value
+          };
         }
       } else if (this.showMaterialFormPanel && this.editingMaterialIndex === null) {
         if (this.defaultItemGroupId) {
@@ -273,6 +300,7 @@ export class Step6MaterialComponent implements OnInit, OnChanges {
         this.selectedItemSubGroupData = null;
         this.selectedItemData = null;
         this.selectedStockStatusData = null;
+        this.selectedInventoryStatusData = null;
       }
     }
   }
