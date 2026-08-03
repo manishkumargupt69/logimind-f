@@ -16,11 +16,12 @@ import { NavigationDataService } from '@/shared/services/navigation-data.service
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { EventService } from '../event.service';
 import { FleetService } from '../../fleet.service';
+import { MultiSelectModule } from 'primeng/multiselect';
 
 @Component({
   selector: 'app-sub-event-form',
   standalone: true,
-  imports: [CommonModule, DialogModule, DropdownModule, TableModule, ButtonModule, InputTextModule, FormsModule, ConfirmDialogModule],
+  imports: [CommonModule, DialogModule, DropdownModule, MultiSelectModule, TableModule, ButtonModule, InputTextModule, FormsModule, ConfirmDialogModule],
   templateUrl: './sub-event-form.component.html',
   styleUrl: './sub-event-form.component.scss'
 })
@@ -72,7 +73,33 @@ export class SubEventFormComponent {
   isMobile = false;
   showDeleteDialog: boolean = false;
   deleteTarget: any = null;
+  prerequisiteOptions: any[] = [];
 
+  loadPrerequisiteOptions() {
+    this.fleetService.getSubEvent({
+      sortBy: 'nameCode', sortOrder: 'asc'
+    }).subscribe((res: any) => {
+      this.prerequisiteOptions = res?.data?.data || [];
+    });
+  }
+
+  onPrerequisiteDropdownTypeahead(event: any) {
+    const searchTerm = event?.filter ?? '';
+    this.fleetService.getSubEvent({
+      filters: { nameCode: { contains: searchTerm } },
+      sortBy: 'nameCode', sortOrder: 'asc'
+    }).subscribe((res: any) => {
+      this.prerequisiteOptions = res?.data?.data || [];
+    });
+  }
+
+  getPrerequisiteNames(ids: string[]): string {
+    if (!ids || !ids.length) return '';
+    return this.prerequisiteOptions
+      .filter(opt => ids.includes(opt.id))
+      .map(opt => opt.nameCode)
+      .join(', ');
+  }
   confirmDeleteSubServiceRow(sub: any): void {
     this.deleteTarget = sub;
     this.showDeleteDialog = true;
@@ -181,6 +208,7 @@ export class SubEventFormComponent {
     this.checkMobile();
     window.addEventListener('resize', this.checkMobile.bind(this));
     this.loadServiceOptions();
+    this.loadPrerequisiteOptions();
     if (!this.model.subServices || this.model.subServices.length === 0) {
       this.model.subServices = [this.getEmptySubServiceRow()];
     }
@@ -199,13 +227,14 @@ export class SubEventFormComponent {
       // Now fetch selected sub events for this event
       const payload = {
         filters: { eventId },
-        include: { subEventName: { select: { codeValue: true } } }
+        include: { subEventName: { select: { codeValue: true } }, asPrerequisite: { select: { id: true, subEvent: { select: { nameCode: true, id: true } } } } },
       };
       this.fleetService.getSubEvent(payload).subscribe((response: any) => {
         const subEvents = response?.data?.data || [];
         this.selectedServiceSubServices = subEvents.map((s: any) => ({
           id: s.id,
           subEventNameId: s.subEventNameId,
+          prerequisiteIds: (s.asPrerequisite || []).map((p: any) => p.subEvent?.id).filter(Boolean),
           editing: false
         }));
       });
@@ -242,6 +271,16 @@ export class SubEventFormComponent {
     this.editingSubService = null;
   }
 
+  getFilteredPrerequisiteOptions(sub: any): any[] {
+    return this.prerequisiteOptions.filter(opt => opt.subEventNameId !== sub.subEventNameId);
+  }
+
+  onSubEventRowChange(sub: any) {
+    if (sub.prerequisiteIds?.length) {
+      sub.prerequisiteIds = sub.prerequisiteIds.filter((id: string) => id !== sub.subEventNameId);
+    }
+  }
+
   addNewSubServiceRow() {
     // Validation: Only add new row if previous row is filled
     if (this.selectedServiceSubServices.length > 0) {
@@ -253,8 +292,7 @@ export class SubEventFormComponent {
         return;
       }
     }
-    this.selectedServiceSubServices.push({ subEventNameId: '', editing: true });
-    this.editingSubService = this.selectedServiceSubServices[this.selectedServiceSubServices.length - 1];
+    this.selectedServiceSubServices.push({ subEventNameId: '', prerequisiteIds: [], editing: true }); this.editingSubService = this.selectedServiceSubServices[this.selectedServiceSubServices.length - 1];
     // Load options for dropdown
     this.loadSubEventOptions();
   }
@@ -284,6 +322,7 @@ export class SubEventFormComponent {
       // New sub event, call PartyService
       const payload = {
         subEventNameId: sub.subEventNameId,
+        prerequisiteIds: sub.prerequisiteIds || [],
         eventId: this.model.eventId
       };
       this.eventService.addSubEvent(payload).subscribe((response: any) => {
@@ -298,6 +337,7 @@ export class SubEventFormComponent {
       // Existing sub event, call update API
       const payload = {
         subEventNameId: sub.subEventNameId,
+        prerequisiteIds: sub.prerequisiteIds || [],
         eventId: this.model.eventId
       };
       this.eventService.updateSubEvent(sub.id, payload).subscribe((response: any) => {
