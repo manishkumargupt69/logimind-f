@@ -534,7 +534,8 @@ export const BOOKING_ENDPOINTS = {
     GET_BOOKINGJOBS_BY_ID: 'bookingJob/details-bookingJob',
     GENERATE_ISSUE_SLIP: 'bookingJob/generate-issueSlip',
     SAVE_ISSUE_SLIP: 'bookingJob/save-issueSlip',
-    UPDATE_BOOKING_JOBS: 'bookingJob/update-sequence'
+    UPDATE_BOOKING_JOBS: 'bookingJob/update-sequence',
+    DELETE_BOOKING_JOBS: 'bookingJob/delete-job',
 };
 export const PACKING_MATERIAL_ISSUE_ENDPOINTS = {
     ADD: 'packingMaterialIssueagainstjob/add-packing-material-issue',
@@ -1364,11 +1365,7 @@ export const REPAIR_ORDER_MANAGMENT_ENDPOINTS = {
 }
 
 export const GATE_PASS_ENDPOINTS = {
-    GET_ALL: `gatePass/search-gate-pass`,
-    GET_DETAIL: `gatePass/details-gate-pass`,
-    ADD: `gatePass/add-gate-pass`,
-    UPDATE: `gatePass/update-gate-pass`,
-    DELETE: `gatePass/delete-gate-pass`,
-    DISPATCH: `gatePass/dispatch-gate-pass`,
+    GET_ALL: `gatePass/search-gatepass`,
+    GET_DETAIL: `gatePass/details-gatepass`
 }
 

@@ -41,13 +41,7 @@ import { Textarea } from 'primeng/textarea';
 import { ConfirmationService } from 'primeng/api';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 
-export type OrderType = 'Scrap' | 'Claim' | 'Retread';
-
-const TYRE_STATUS: Record<OrderType, string> = {
-  Scrap: "Not Useable",
-  Claim: "Stock",
-  Retread: "Stock",
-};
+export type OrderType = 'Scrap' | 'Claim' | 'Remold';
 
 export interface OrderBillTyreLine {
   tyreId: string;
@@ -72,7 +66,7 @@ export interface OrderBillPayload {
 const ORDER_TYPE_OPTIONS: Array<{ label: string; value: OrderType }> = [
   { label: 'Scrap', value: 'Scrap' },
   { label: 'Claim', value: 'Claim' },
-  { label: 'Retread', value: 'Retread' },
+  { label: 'Remold', value: 'Remold' },
 ];
 
 @Component({
@@ -180,9 +174,18 @@ export class OrderBillFormComponent implements OnInit, OnDestroy {
 
   get tyreSearchPayload() {
     const storeId = this.orderBillForm?.get('storeId')?.value;
+    const filters: any = {};
+    if (storeId) {
+      filters.currentStoreId = storeId;
+    }
+    if (this.currentOrderType) {
+      filters.stockStatus = {
+        status: 'Available',
+      };
+    }
     return {
       page: 1,
-      limit: 25,
+      limit: 10,
       sortBy: 'createdAt',
       sortOrder: 'desc',
       select: {
@@ -197,14 +200,22 @@ export class OrderBillFormComponent implements OnInit, OnDestroy {
         currentCost: true,
         purchaseCost: true,
         life: true,
-        status: { select: { codeValue: true } },
+        stockStatus: {
+          select: {
+            id: true,
+            status: true,
+            nameCode: true,
+          },
+        },
+        inventoryStatus: {
+          select: {
+            id: true,
+            status: true,
+            nameCode: true,
+          },
+        },
       },
-      filters: storeId ? {
-        currentStoreId: storeId,
-        status: {
-          codeValue: this.currentOrderType ? TYRE_STATUS[this.currentOrderType] : 'Not Useable',
-        }
-      } : {},
+      filters,
     };
   }
 
@@ -268,7 +279,8 @@ export class OrderBillFormComponent implements OnInit, OnDestroy {
       { key: '_make', header: this.t('label.make', 'Make'), sortable: false, filterable: false },
       { key: '_model', header: this.t('label.model', 'Model'), sortable: false, filterable: false },
       { key: '_size', header: this.t('label.size', 'Size'), sortable: false, filterable: false },
-      { key: '_status', header: this.t('label.status', 'Status'), sortable: false, filterable: false },
+      { key: '_stockStatus', header: this.t('label.stockStatus', 'Stock Status'), sortable: false, filterable: false },
+      { key: '_inventoryStatus', header: this.t('label.inventoryStatus', 'Inventory Status'), sortable: false, filterable: false },
       { key: '_currentCost', header: this.t('label.currentCost', 'Current Cost'), sortable: false, filterable: false },
       { key: '_purchaseCost', header: this.t('label.purchaseCost', 'Purchase Cost'), sortable: false, filterable: false },
       { key: '_totalKms', header: this.t('label.totalKms', 'Total Kms'), sortable: false, filterable: false },
@@ -524,6 +536,22 @@ export class OrderBillFormComponent implements OnInit, OnDestroy {
     return opt?.displayLabel || opt?.tyreNumber || ctrl.get('tyreId')?.value || '';
   }
 
+  get selectedTyreStockStatusText(): string {
+    return (
+      this.selectedTyreOption?.stockStatus?.nameCode ??
+      this.selectedTyreOption?.stockStatus?.status ??
+      '—'
+    );
+  }
+
+  get selectedTyreInventoryStatusText(): string {
+    return (
+      this.selectedTyreOption?.inventoryStatus?.nameCode ??
+      this.selectedTyreOption?.inventoryStatus?.status ??
+      '—'
+    );
+  }
+
   /** Read a tyre info field from the cached _tyreOption on a row FormGroup */
   getTyreInfo(ctrl: any, field: string): string {
     const opt = ctrl.get('_tyreOption')?.value;
@@ -532,7 +560,9 @@ export class OrderBillFormComponent implements OnInit, OnDestroy {
       case '_make': return opt.make ?? '—';
       case '_model': return opt.model ?? '—';
       case '_size': return opt.size ?? '—';
-      case '_status': return opt.status?.codeValue ?? '—';
+      case '_status': return opt.stockStatus?.nameCode ?? opt.stockStatus?.status ?? opt.status?.codeValue ?? '—';
+      case '_stockStatus': return opt.stockStatus?.nameCode ?? opt.stockStatus?.status ?? opt.status?.codeValue ?? '—';
+      case '_inventoryStatus': return opt.inventoryStatus?.nameCode ?? opt.inventoryStatus?.status ?? '—';
       case '_currentCost': return opt.currentCost != null ? String(opt.currentCost) : '—';
       case '_purchaseCost': return opt.purchaseCost != null ? String(opt.purchaseCost) : '—';
       case '_totalKms': return opt.totalKms != null ? String(opt.totalKms) : '—';

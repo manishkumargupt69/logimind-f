@@ -1687,7 +1687,7 @@
               <p class="step-description">{{ t('tabs.bookingExecutionPlan', 'Booking Execution Plan') }}</p>
               
               <app-service-jobs-embedded [bookingJobs]="bookingJobs" (bookingJobsChange)="onBookingJobsUpdated($event)"
-                (navigateToStep)="goToStep($event)">
+                (navigateToStep)="goToStep($event)" (refreshJobDetails)="onRefreshJobDetails()">
               </app-service-jobs-embedded>
             </div>
           </div>

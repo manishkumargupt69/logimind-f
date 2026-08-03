@@ -11,6 +11,9 @@ import { DialogModule } from 'primeng/dialog';
 import { DropdownModule } from 'primeng/dropdown';
 import { CheckboxModule } from 'primeng/checkbox';
 import { InputNumberModule } from 'primeng/inputnumber';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { ConfirmationService } from 'primeng/api';
+import { BookingService } from '@/pages/booking-request/services/booking.service';
 import { JOB_ENDPOINTS } from '@/apiEndPoint';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { environment } from 'src/environment/environment';
@@ -20,6 +23,7 @@ import { environment } from 'src/environment/environment';
   templateUrl: './service-jobs-embedded.component.html',
   styleUrls: ['./service-jobs-embedded.component.scss'],
   standalone: true,
+  providers: [ConfirmationService],
   imports: [
     CommonModule,
     CardModule,
@@ -31,6 +35,7 @@ import { environment } from 'src/environment/environment';
     DropdownModule,
     CheckboxModule,
     InputNumberModule,
+    ConfirmDialogModule,
   ]
 })
 
@@ -38,6 +43,7 @@ export class ServiceJobsEmbeddedComponent {
 readonly translationService = inject(TranslationService);
 readonly t = this.translationService.translate.bind(this.translationService);
   private readonly commonFunctionService = inject(CommonFunctionService);
+  private readonly confirmationService = inject(ConfirmationService);
 
   jobTableDragIndex: number | null = null;
   jobTableDragging: number | null = null;
@@ -45,6 +51,8 @@ readonly t = this.translationService.translate.bind(this.translationService);
   @Input() bookingJobs: any[] = [];
   @Output() navigateToStep = new EventEmitter<number>();
   @Output() bookingJobsChange = new EventEmitter<any[]>();
+  @Output() refreshJobDetails = new EventEmitter<void>();
+  private readonly bookingService = inject(BookingService);
   bookingJobsTable: any[] = [];
   expandedTask: number | null = null;
   expandedLeg: number | null = null;
@@ -211,6 +219,47 @@ readonly t = this.translationService.translate.bind(this.translationService);
     if (index < 0 || index >= this.bookingJobsTable.length) return;
 
     const deleting = this.bookingJobsTable[index];
+    if (!this.canShuffleJob(deleting)) return;
+
+    this.confirmationService.confirm({
+      message: this.t('dialogs.confirmDeleteJob', 'Are you sure you want to delete this job?'),
+      header: this.t('dialogs.confirmation', 'Confirm Action'),
+      icon: 'pi pi-exclamation-triangle',
+      acceptLabel: this.t('buttons.yes', 'Yes'),
+      rejectLabel: this.t('buttons.no', 'No'),
+      accept: () => {
+        this.performDeleteJobRow(index);
+      }
+    });
+  }
+
+  private isPersistentJobId(id: any): boolean {
+    if (!id) return false;
+    if (typeof id === 'string' && id.trim().length > 0) {
+      const num = Number(id);
+      if (isNaN(num) || num > 1000) return true;
+    }
+    return false;
+  }
+
+  private performDeleteJobRow(index: number) {
+    if (index < 0 || index >= this.bookingJobsTable.length) return;
+
+    const deleting = this.bookingJobsTable[index];
+    const jobId = deleting?.id ?? deleting?._id ?? null;
+
+    if (this.isPersistentJobId(jobId)) {
+      this.bookingService.deleteBookingJobs(String(jobId)).subscribe({
+        next: () => {
+          this.refreshJobDetails.emit();
+        },
+        error: (err: any) => {
+          console.error('Error deleting booking job:', err);
+        }
+      });
+      return;
+    }
+
     const isLinehaul = (deleting?.legBehavior || '').toString().toLowerCase() === 'linehaul';
     if (isLinehaul) {
       const prev = index > 0 ? this.bookingJobsTable[index - 1] : null;
@@ -226,9 +275,24 @@ readonly t = this.translationService.translate.bind(this.translationService);
       }
     }
 
+    // Check if deleting job status is 'Due'
+    const isDue = (deleting?.status || '').toString().trim() === 'Due';
+    const deletedGcId = this.getNormalizedGcId(deleting);
+
+    if (isDue) {
+      // Find the next job in the same gcId group and promote its status to 'Due'
+      for (let i = index + 1; i < this.bookingJobsTable.length; i++) {
+        const nextJob = this.bookingJobsTable[i];
+        if (this.getNormalizedGcId(nextJob) === deletedGcId) {
+          nextJob.status = 'Due';
+          break;
+        }
+      }
+    }
+
     this.bookingJobsTable.splice(index, 1);
     this.resequenceAndNormalize();
-    this.captureInitialStatuses();
+    this.initialStatusesByIndex = this.bookingJobsTable.map(j => j.status);
     this.updateBookingJobs();
   }
 

@@ -124,10 +124,23 @@ export class JobSheetManagmentComponent implements OnInit {
     if (!item) return;
     const selected = Array.isArray(item) ? item[0] : item;
     if (!selected || !selected.id) return;
+    const statusObj = selected.status;
+    let statusStr = '';
+    if (typeof statusObj === 'string') statusStr = statusObj;
+    else if (statusObj?.codeValue) statusStr = statusObj.codeValue;
+    else if (statusObj?.nameCode) statusStr = statusObj.nameCode;
+    else if (statusObj?.name) statusStr = statusObj.name;
+    else if (selected.statusName) statusStr = selected.statusName;
+    else if (selected.approvalStatus) statusStr = selected.approvalStatus;
+    statusStr = statusStr.toString().trim().toLowerCase();
+
+    const isEditable = !statusStr || statusStr === 'draft' || statusStr === 'rejected';
+
     this.router.navigate(['/fleet-maintenance/job-sheet/job-sheet-form'], {
       info: {
         initialValue: selected,
-        returnUrl: this.router.url
+        returnUrl: this.router.url,
+        viewOnly: !isEditable
       }
     } as any);
   }

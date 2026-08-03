@@ -260,6 +260,8 @@ export class JobSheetFormStore {
       itemName: [''],
       stockStatusId: [{ value: null, disabled: true }, Validators.required],
       stockStatusName: [''],
+      inventoryStatusId: [{ value: null, disabled: true }, Validators.required],
+      inventoryStatusName: [''],
       make: [{ value: '', disabled: true }],
       model: [{ value: '', disabled: true }],
       availableQty: [{ value: null, disabled: true }],

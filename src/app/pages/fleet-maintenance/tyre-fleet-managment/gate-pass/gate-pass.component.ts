@@ -23,8 +23,8 @@ export class GatePassComponent implements OnInit {
   rowData: any[] = [];
   totalItems: number = 0;
 
-  showAdd = true;
-  showEdit = true;
+  showAdd = false;
+  showEdit = false;
   showDelete = false;
   showView = true;
 
@@ -57,7 +57,33 @@ export class GatePassComponent implements OnInit {
         store: { select: { storeName: true } },
         vendor: { select: { nameCode: true } },
         purpose: { select: { codeValue: true } },
-        status: { select: { codeValue: true } }
+        status: { select: { codeValue: true } },
+        // gatePassItems: {
+        //   select: {
+        //     id: true,
+        //     item: {
+        //       select: {
+        //         nameCode: true
+        //       }
+        //     },
+        //     itemName: true,
+        //     inventoryStatus: {
+        //       select: {
+        //         nameCode: true
+        //       }
+        //     },
+        //     stockStatus: {
+        //       select: {
+        //         nameCode: true
+        //       }
+        //     },
+        //     stockQuantity: true,
+        //     uom: true,
+        //     dispatchQty: true,
+        //     reason: true,
+        //     remarks: true
+        //   }
+        // }
       }
     };
 
@@ -101,12 +127,6 @@ export class GatePassComponent implements OnInit {
     const selected = Array.isArray(item) ? item[0] : item;
     if (!selected || !selected.id) return;
 
-    this.router.navigate(['/fleet-maintenance/tyre-fleet-managment/gate-pass/form'], {
-      info: {
-        returnUrl: this.router.url,
-        initialValue: selected,
-        viewOnly: true
-      }
-    });
+    this.router.navigate([`/fleet-maintenance/tyre-fleet-managment/gate-pass/${selected.id}`]);
   }
 }
