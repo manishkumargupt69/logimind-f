@@ -159,6 +159,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "deleteConfirmationMessage": "Are you sure you want to delete this data?",
         "deleteRowAndBelow": "Deleting this row will also delete row(s) below. Are you sure?",
         "deleteRowConfirmation": "Are you sure you want to delete this row?",
+        "confirmDeleteJob": "Are you sure you want to delete this job?",
         "tripEvent": "Trip Event",
         "updateFacilityType": "Update Facility Type",
         "updateAlias": "Update Alias",
