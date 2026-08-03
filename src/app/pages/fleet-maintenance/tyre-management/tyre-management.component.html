@@ -49,7 +49,12 @@
     <div class="layout-state">Loading vehicle tyres...</div>
     } @else if (!selectedVehicleId()) {
     <div class="layout-state">Select a vehicle to view tyre layout.</div>
-    } @else if (!axleGroups().length) {
+    } @else if (configNotFound()) {
+    <div class="layout-state">
+      Configuration not defined for {{ vehicleDetail()?.noOfTyresWithoutStepney }} tyres.
+      Please contact admin to add this Vehicle Configuration.
+    </div>
+    } @else if (!steeringAxles().length && !dualAxles().length) {
     <div class="layout-state">No tyre positions found for this vehicle.</div>
     } @else {
     <div class="truck-diagram">
@@ -191,7 +196,10 @@
         </div>
         }
 
-        @for (axle of rearDiagramAxles(); track axle.axle) {
+        <!-- ======================================================
+             TRACTOR DRIVE AXLES (dual wheel, generic — 1..N axles)
+             ====================================================== -->
+        @for (axle of tractorDualAxles(); track axle.axleCode) {
         <div class="axle-section axle-diagram-section">
           <span class="axle-label">{{ axle.label }}</span>
 
@@ -224,7 +232,7 @@
                 @if (axle.leftOuter; as position) {
                 <button type="button" class="tyre-node tyre-node-3d top-outer" [class]="position.statusMeta.cssClass"
                   [class.clickable]="isClickable(position.tyre)"
-                  (click)="onTyreNodeClick(position.tyre, position.label)">
+                  (click)="onTyreNodeClick(position.tyre, position.code)">
                   <span class="tyre-tooltip">
                     <strong>{{ position.tyre?.tyreNumber || 'Empty' }}</strong>
                     <span>Position: {{ position.label }}</span>
@@ -255,7 +263,7 @@
                 @if (axle.leftInner; as position) {
                 <button type="button" class="tyre-node tyre-node-3d top-inner" [class]="position.statusMeta.cssClass"
                   [class.clickable]="isClickable(position.tyre)"
-                  (click)="onTyreNodeClick(position.tyre, position.label)">
+                  (click)="onTyreNodeClick(position.tyre, position.code)">
                   <span class="tyre-tooltip">
                     <strong>{{ position.tyre?.tyreNumber || 'Empty' }}</strong>
                     <span>Position: {{ position.label }}</span>
@@ -462,7 +470,7 @@
                 @if (axle.rightInner; as position) {
                 <button type="button" class="tyre-node tyre-node-3d bottom-inner" [class]="position.statusMeta.cssClass"
                   [class.clickable]="isClickable(position.tyre)"
-                  (click)="onTyreNodeClick(position.tyre, position.label)">
+                  (click)="onTyreNodeClick(position.tyre, position.code)">
                   <span class="tyre-tooltip">
                     <strong>{{ position.tyre?.tyreNumber || 'Empty' }}</strong>
                     <span>Position: {{ position.label }}</span>
@@ -493,7 +501,7 @@
                 @if (axle.rightOuter; as position) {
                 <button type="button" class="tyre-node tyre-node-3d bottom-outer" [class]="position.statusMeta.cssClass"
                   [class.clickable]="isClickable(position.tyre)"
-                  (click)="onTyreNodeClick(position.tyre, position.label)">
+                  (click)="onTyreNodeClick(position.tyre, position.code)">
                   <span class="tyre-tooltip">
                     <strong>{{ position.tyre?.tyreNumber || 'Empty' }}</strong>
                     <span>Position: {{ position.label }}</span>
@@ -526,8 +534,19 @@
         </div>
         }
 
-        <div class="truck-cab">
-          <!-- Local Chassis Elements (Cross-member & Rivets) -->
+        <!-- ======================================================
+             TRAILER AXLES — separate section, only present for
+             tractor-trailer configs (18W, 22W etc.)
+             ====================================================== -->
+        @if (trailerDualAxles().length) {
+        <div class="trailer-unit-divider">
+          <span>Trailer</span>
+        </div>
+        }
+        @for (axle of trailerDualAxles(); track axle.axleCode) {
+        <div class="axle-section axle-diagram-section trailer-axle-section">
+          <span class="axle-label">{{ axle.label }}</span>
+
           <div class="local-chassis">
             <div class="cross-member"><span class="cross-highlight"></span></div>
             <span class="rail-rivet rivet-upper rivet-left"></span>
@@ -536,31 +555,28 @@
             <span class="rail-rivet rivet-lower rivet-right"></span>
           </div>
 
-          @if (frontAxleColumn(); as front) {
-          <div class="axle-assembly front-axle">
-            <!-- COMPLETE VERTICAL AXLE TUBE -->
+          <div class="axle-assembly rear-axle">
             <div class="axle-tube">
               <span class="axle-metal-highlight"></span>
               <div class="axle-collar collar-upper"></div>
               <div class="axle-collar collar-lower"></div>
             </div>
 
-            <!-- UPPER END -->
             <div class="wheel-end wheel-end-upper">
               <div class="bearing-housing">
                 <span class="bearing-ring"></span>
                 <span class="bearing-cap"></span>
               </div>
 
-              <!-- Tyres container -->
               <div class="wheel-tyres">
-                <button type="button" class="tyre-node tyre-node-3d front-left-tyre"
-                  [class]="front.left.statusMeta.cssClass" [class.clickable]="isIssued(front.left.tyre)"
-                  (click)="onTyreNodeClick(front.left.tyre, front.left.label)">
+                @if (axle.leftOuter; as position) {
+                <button type="button" class="tyre-node tyre-node-3d top-outer" [class]="position.statusMeta.cssClass"
+                  [class.clickable]="isClickable(position.tyre)"
+                  (click)="onTyreNodeClick(position.tyre, position.code)">
                   <span class="tyre-tooltip">
-                    <strong>{{ front.left.tyre?.tyreNumber || 'Empty' }}</strong>
-                    <span>Position: {{ front.left.label }}</span>
-                    <span>Status: {{ front.left.statusMeta.label }}</span>
+                    <strong>{{ position.tyre?.tyreNumber || 'Empty' }}</strong>
+                    <span>Position: {{ position.label }}</span>
+                    <span>Status: {{ position.statusMeta.label }}</span>
                   </span>
                   <div class="tyre">
                     <div class="tyre-shoulder top"></div>
@@ -576,20 +592,49 @@
                     <div class="tyre-shoulder bottom"></div>
                   </div>
                   <div class="tyre-info">
-                    <span class="tyre-code">{{ front.left.tyre?.tyreNumber || front.left.label }}</span>
-                    @if (front.left.tyre && front.left.tyre['health'] !== undefined && front.left.tyre['health'] !==
-                    null) {
-                    <span class="health">{{ front.left.tyre['health'] }}%</span>
+                    <span class="tyre-code">{{ position.tyre?.tyreNumber || position.label }}</span>
+                    @if (position.tyre && position.tyre['health'] !== undefined && position.tyre['health'] !== null) {
+                    <span class="health">{{ position.tyre['health'] }}%</span>
                     }
                   </div>
                 </button>
+                }
+
+                @if (axle.leftInner; as position) {
+                <button type="button" class="tyre-node tyre-node-3d top-inner" [class]="position.statusMeta.cssClass"
+                  [class.clickable]="isClickable(position.tyre)"
+                  (click)="onTyreNodeClick(position.tyre, position.code)">
+                  <span class="tyre-tooltip">
+                    <strong>{{ position.tyre?.tyreNumber || 'Empty' }}</strong>
+                    <span>Position: {{ position.label }}</span>
+                    <span>Status: {{ position.statusMeta.label }}</span>
+                  </span>
+                  <div class="tyre">
+                    <div class="tyre-shoulder top"></div>
+                    <div class="tyre-tread">
+                      @for (col of treadRows; track $index) {
+                      <div class="tread-col">
+                        <span class="groove groove-top"></span>
+                        <span class="groove groove-center"></span>
+                        <span class="groove groove-bottom"></span>
+                      </div>
+                      }
+                    </div>
+                    <div class="tyre-shoulder bottom"></div>
+                  </div>
+                  <div class="tyre-info">
+                    <span class="tyre-code">{{ position.tyre?.tyreNumber || position.label }}</span>
+                    @if (position.tyre && position.tyre['health'] !== undefined && position.tyre['health'] !== null) {
+                    <span class="health">{{ position.tyre['health'] }}%</span>
+                    }
+                  </div>
+                </button>
+                }
               </div>
             </div>
 
-            <!-- FRONT DIFFERENTIAL -->
             <div class="differential-housing">
               <div class="differential">
-                <!-- Triangular Gussets -->
                 <div class="gusset gusset-top-left"></div>
                 <div class="gusset gusset-top-right"></div>
                 <div class="gusset gusset-bottom-left"></div>
@@ -598,42 +643,22 @@
                 <div class="gusset gusset-left-bottom"></div>
                 <div class="gusset gusset-right-top"></div>
                 <div class="gusset gusset-right-bottom"></div>
-
-                <!-- Structural Webbing -->
                 <div class="web web-left-upper"></div>
                 <div class="web web-left-lower"></div>
                 <div class="web web-right-upper"></div>
                 <div class="web web-right-lower"></div>
-
-                <!-- Raised Cast Ribs -->
                 <div class="cast-rib rib-left"></div>
                 <div class="cast-rib rib-right"></div>
                 <div class="cast-rib rib-top"></div>
                 <div class="cast-rib rib-bottom"></div>
-
-                <!-- Cast Bosses -->
-                <div class="cast-boss boss-top-left">
-                  <span class="boss-hole"></span>
-                </div>
-                <div class="cast-boss boss-top-right">
-                  <span class="boss-hole"></span>
-                </div>
-                <div class="cast-boss boss-bottom-left">
-                  <span class="boss-hole"></span>
-                </div>
-                <div class="cast-boss boss-bottom-right">
-                  <span class="boss-hole"></span>
-                </div>
-
-                <!-- Extra Cast Webs -->
+                <div class="cast-boss boss-top-left"><span class="boss-hole"></span></div>
+                <div class="cast-boss boss-top-right"><span class="boss-hole"></span></div>
+                <div class="cast-boss boss-bottom-left"><span class="boss-hole"></span></div>
+                <div class="cast-boss boss-bottom-right"><span class="boss-hole"></span></div>
                 <div class="cast-web cast-web-left"></div>
                 <div class="cast-web cast-web-right"></div>
-
-                <!-- Housing Highlights -->
                 <div class="housing-highlight highlight-top"></div>
                 <div class="housing-highlight highlight-bottom"></div>
-
-                <!-- Left Axle Tube -->
                 <div class="diff-axle-tube tube-left">
                   <div class="tube-transition"></div>
                   <div class="tube-sleeve sleeve-1"></div>
@@ -642,8 +667,6 @@
                   <div class="tube-weld weld-inner"></div>
                   <div class="tube-weld weld-outer"></div>
                 </div>
-
-                <!-- Right Axle Tube -->
                 <div class="diff-axle-tube tube-right">
                   <div class="tube-transition"></div>
                   <div class="tube-sleeve sleeve-1"></div>
@@ -652,8 +675,6 @@
                   <div class="tube-weld weld-inner"></div>
                   <div class="tube-weld weld-outer"></div>
                 </div>
-
-                <!-- Left Axle Flange -->
                 <div class="axle-flange flange-left">
                   <div class="flange-face">
                     <span class="flange-ring"></span>
@@ -666,8 +687,6 @@
                     <span class="flange-bolt bolt-f"></span>
                   </div>
                 </div>
-
-                <!-- Right Axle Flange -->
                 <div class="axle-flange flange-right">
                   <div class="flange-face">
                     <span class="flange-ring"></span>
@@ -680,57 +699,28 @@
                     <span class="flange-bolt bolt-f"></span>
                   </div>
                 </div>
-
-                <!-- Casting Ears -->
-                <div class="casting-ear ear-top">
-                  <div class="ear-hole"></div>
-                </div>
-                <div class="casting-ear ear-bottom">
-                  <div class="ear-hole"></div>
-                </div>
-                <div class="casting-ear ear-left">
-                  <div class="ear-hole"></div>
-                </div>
-                <div class="casting-ear ear-right">
-                  <div class="ear-hole"></div>
-                </div>
-
-                <!-- Axle Necks -->
+                <div class="casting-ear ear-top"><div class="ear-hole"></div></div>
+                <div class="casting-ear ear-bottom"><div class="ear-hole"></div></div>
+                <div class="casting-ear ear-left"><div class="ear-hole"></div></div>
+                <div class="casting-ear ear-right"><div class="ear-hole"></div></div>
                 <div class="housing-neck neck-left"></div>
                 <div class="housing-neck neck-right"></div>
-
-                <!-- Reinforcement Ribs -->
                 <div class="rib rib-left-1"></div>
                 <div class="rib rib-left-2"></div>
                 <div class="rib rib-right-1"></div>
                 <div class="rib rib-right-2"></div>
-
-                <!-- Drain Plug -->
                 <div class="drain-plug"></div>
-
-                <!-- Fill Plug -->
                 <div class="fill-plug"></div>
-
                 <div class="housing">
                   <div class="housing-rib rib-top"></div>
                   <div class="housing-rib rib-bottom"></div>
                   <div class="cover">
-                    <!-- Ambient Occlusion Ring -->
                     <div class="ao-ring"></div>
-
-                    <!-- Weld Seam -->
                     <div class="weld-ring"></div>
-
-                    <!-- Metal Wear -->
                     <div class="wear-ring"></div>
-
-                    <!-- Cast Texture -->
                     <div class="cast-texture"></div>
-
                     <div class="cover-ring">
-                      <!-- Machined Ring -->
                       <div class="machined-ring">
-                        <!-- 12 Bolts -->
                         <span class="bolt bolt-1"></span>
                         <span class="bolt bolt-2"></span>
                         <span class="bolt bolt-3"></span>
@@ -751,22 +741,21 @@
               </div>
             </div>
 
-            <!-- LOWER END -->
             <div class="wheel-end wheel-end-lower">
               <div class="bearing-housing">
                 <span class="bearing-ring"></span>
                 <span class="bearing-cap"></span>
               </div>
 
-              <!-- Tyres container -->
               <div class="wheel-tyres">
-                <button type="button" class="tyre-node tyre-node-3d front-right-tyre"
-                  [class]="front.right.statusMeta.cssClass" [class.clickable]="isIssued(front.right.tyre)"
-                  (click)="onTyreNodeClick(front.right.tyre, front.right.label)">
+                @if (axle.rightInner; as position) {
+                <button type="button" class="tyre-node tyre-node-3d bottom-inner" [class]="position.statusMeta.cssClass"
+                  [class.clickable]="isClickable(position.tyre)"
+                  (click)="onTyreNodeClick(position.tyre, position.code)">
                   <span class="tyre-tooltip">
-                    <strong>{{ front.right.tyre?.tyreNumber || 'Empty' }}</strong>
-                    <span>Position: {{ front.right.label }}</span>
-                    <span>Status: {{ front.right.statusMeta.label }}</span>
+                    <strong>{{ position.tyre?.tyreNumber || 'Empty' }}</strong>
+                    <span>Position: {{ position.label }}</span>
+                    <span>Status: {{ position.statusMeta.label }}</span>
                   </span>
                   <div class="tyre">
                     <div class="tyre-shoulder top"></div>
@@ -782,10 +771,251 @@
                     <div class="tyre-shoulder bottom"></div>
                   </div>
                   <div class="tyre-info">
-                    <span class="tyre-code">{{ front.right.tyre?.tyreNumber || front.right.label }}</span>
-                    @if (front.right.tyre && front.right.tyre['health'] !== undefined && front.right.tyre['health'] !==
+                    <span class="tyre-code">{{ position.tyre?.tyreNumber || position.label }}</span>
+                    @if (position.tyre && position.tyre['health'] !== undefined && position.tyre['health'] !== null) {
+                    <span class="health">{{ position.tyre['health'] }}%</span>
+                    }
+                  </div>
+                </button>
+                }
+
+                @if (axle.rightOuter; as position) {
+                <button type="button" class="tyre-node tyre-node-3d bottom-outer" [class]="position.statusMeta.cssClass"
+                  [class.clickable]="isClickable(position.tyre)"
+                  (click)="onTyreNodeClick(position.tyre, position.code)">
+                  <span class="tyre-tooltip">
+                    <strong>{{ position.tyre?.tyreNumber || 'Empty' }}</strong>
+                    <span>Position: {{ position.label }}</span>
+                    <span>Status: {{ position.statusMeta.label }}</span>
+                  </span>
+                  <div class="tyre">
+                    <div class="tyre-shoulder top"></div>
+                    <div class="tyre-tread">
+                      @for (col of treadRows; track $index) {
+                      <div class="tread-col">
+                        <span class="groove groove-top"></span>
+                        <span class="groove groove-center"></span>
+                        <span class="groove groove-bottom"></span>
+                      </div>
+                      }
+                    </div>
+                    <div class="tyre-shoulder bottom"></div>
+                  </div>
+                  <div class="tyre-info">
+                    <span class="tyre-code">{{ position.tyre?.tyreNumber || position.label }}</span>
+                    @if (position.tyre && position.tyre['health'] !== undefined && position.tyre['health'] !== null) {
+                    <span class="health">{{ position.tyre['health'] }}%</span>
+                    }
+                  </div>
+                </button>
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+        }
+
+        <!-- ======================================================
+             STEERING AXLES (single wheel per side, 1..N — handles
+             both single-steer and twin-steer configs)
+             ====================================================== -->
+        <div class="truck-cab">
+          <div class="local-chassis">
+            <div class="cross-member"><span class="cross-highlight"></span></div>
+            <span class="rail-rivet rivet-upper rivet-left"></span>
+            <span class="rail-rivet rivet-upper rivet-right"></span>
+            <span class="rail-rivet rivet-lower rivet-left"></span>
+            <span class="rail-rivet rivet-lower rivet-right"></span>
+          </div>
+
+          @for (axle of steeringAxles(); track axle.axleCode) {
+          <div class="axle-assembly front-axle">
+            <div class="axle-tube">
+              <span class="axle-metal-highlight"></span>
+              <div class="axle-collar collar-upper"></div>
+              <div class="axle-collar collar-lower"></div>
+            </div>
+
+            <div class="wheel-end wheel-end-upper">
+              <div class="bearing-housing">
+                <span class="bearing-ring"></span>
+                <span class="bearing-cap"></span>
+              </div>
+
+              <div class="wheel-tyres">
+                <button type="button" class="tyre-node tyre-node-3d front-left-tyre"
+                  [class]="axle.left.statusMeta.cssClass" [class.clickable]="isIssued(axle.left.tyre)"
+                  (click)="onTyreNodeClick(axle.left.tyre, axle.left.code)">
+                  <span class="tyre-tooltip">
+                    <strong>{{ axle.left.tyre?.tyreNumber || 'Empty' }}</strong>
+                    <span>Position: {{ axle.left.label }}</span>
+                    <span>Status: {{ axle.left.statusMeta.label }}</span>
+                  </span>
+                  <div class="tyre">
+                    <div class="tyre-shoulder top"></div>
+                    <div class="tyre-tread">
+                      @for (col of treadRows; track $index) {
+                      <div class="tread-col">
+                        <span class="groove groove-top"></span>
+                        <span class="groove groove-center"></span>
+                        <span class="groove groove-bottom"></span>
+                      </div>
+                      }
+                    </div>
+                    <div class="tyre-shoulder bottom"></div>
+                  </div>
+                  <div class="tyre-info">
+                    <span class="tyre-code">{{ axle.left.tyre?.tyreNumber || axle.left.label }}</span>
+                    @if (axle.left.tyre && axle.left.tyre['health'] !== undefined && axle.left.tyre['health'] !==
                     null) {
-                    <span class="health">{{ front.right.tyre['health'] }}%</span>
+                    <span class="health">{{ axle.left.tyre['health'] }}%</span>
+                    }
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            <div class="differential-housing">
+              <div class="differential">
+                <div class="gusset gusset-top-left"></div>
+                <div class="gusset gusset-top-right"></div>
+                <div class="gusset gusset-bottom-left"></div>
+                <div class="gusset gusset-bottom-right"></div>
+                <div class="gusset gusset-left-top"></div>
+                <div class="gusset gusset-left-bottom"></div>
+                <div class="gusset gusset-right-top"></div>
+                <div class="gusset gusset-right-bottom"></div>
+                <div class="web web-left-upper"></div>
+                <div class="web web-left-lower"></div>
+                <div class="web web-right-upper"></div>
+                <div class="web web-right-lower"></div>
+                <div class="cast-rib rib-left"></div>
+                <div class="cast-rib rib-right"></div>
+                <div class="cast-rib rib-top"></div>
+                <div class="cast-rib rib-bottom"></div>
+                <div class="cast-boss boss-top-left"><span class="boss-hole"></span></div>
+                <div class="cast-boss boss-top-right"><span class="boss-hole"></span></div>
+                <div class="cast-boss boss-bottom-left"><span class="boss-hole"></span></div>
+                <div class="cast-boss boss-bottom-right"><span class="boss-hole"></span></div>
+                <div class="cast-web cast-web-left"></div>
+                <div class="cast-web cast-web-right"></div>
+                <div class="housing-highlight highlight-top"></div>
+                <div class="housing-highlight highlight-bottom"></div>
+                <div class="diff-axle-tube tube-left">
+                  <div class="tube-transition"></div>
+                  <div class="tube-sleeve sleeve-1"></div>
+                  <div class="tube-sleeve sleeve-2"></div>
+                  <div class="tube-highlight"></div>
+                  <div class="tube-weld weld-inner"></div>
+                  <div class="tube-weld weld-outer"></div>
+                </div>
+                <div class="diff-axle-tube tube-right">
+                  <div class="tube-transition"></div>
+                  <div class="tube-sleeve sleeve-1"></div>
+                  <div class="tube-sleeve sleeve-2"></div>
+                  <div class="tube-highlight"></div>
+                  <div class="tube-weld weld-inner"></div>
+                  <div class="tube-weld weld-outer"></div>
+                </div>
+                <div class="axle-flange flange-left">
+                  <div class="flange-face">
+                    <span class="flange-ring"></span>
+                    <span class="flange-cap"></span>
+                    <span class="flange-bolt bolt-a"></span>
+                    <span class="flange-bolt bolt-b"></span>
+                    <span class="flange-bolt bolt-c"></span>
+                    <span class="flange-bolt bolt-d"></span>
+                    <span class="flange-bolt bolt-e"></span>
+                    <span class="flange-bolt bolt-f"></span>
+                  </div>
+                </div>
+                <div class="axle-flange flange-right">
+                  <div class="flange-face">
+                    <span class="flange-ring"></span>
+                    <span class="flange-cap"></span>
+                    <span class="flange-bolt bolt-a"></span>
+                    <span class="flange-bolt bolt-b"></span>
+                    <span class="flange-bolt bolt-c"></span>
+                    <span class="flange-bolt bolt-d"></span>
+                    <span class="flange-bolt bolt-e"></span>
+                    <span class="flange-bolt bolt-f"></span>
+                  </div>
+                </div>
+                <div class="casting-ear ear-top"><div class="ear-hole"></div></div>
+                <div class="casting-ear ear-bottom"><div class="ear-hole"></div></div>
+                <div class="casting-ear ear-left"><div class="ear-hole"></div></div>
+                <div class="casting-ear ear-right"><div class="ear-hole"></div></div>
+                <div class="housing-neck neck-left"></div>
+                <div class="housing-neck neck-right"></div>
+                <div class="rib rib-left-1"></div>
+                <div class="rib rib-left-2"></div>
+                <div class="rib rib-right-1"></div>
+                <div class="rib rib-right-2"></div>
+                <div class="drain-plug"></div>
+                <div class="fill-plug"></div>
+                <div class="housing">
+                  <div class="housing-rib rib-top"></div>
+                  <div class="housing-rib rib-bottom"></div>
+                  <div class="cover">
+                    <div class="ao-ring"></div>
+                    <div class="weld-ring"></div>
+                    <div class="wear-ring"></div>
+                    <div class="cast-texture"></div>
+                    <div class="cover-ring">
+                      <div class="machined-ring">
+                        <span class="bolt bolt-1"></span>
+                        <span class="bolt bolt-2"></span>
+                        <span class="bolt bolt-3"></span>
+                        <span class="bolt bolt-4"></span>
+                        <span class="bolt bolt-5"></span>
+                        <span class="bolt bolt-6"></span>
+                        <span class="bolt bolt-7"></span>
+                        <span class="bolt bolt-8"></span>
+                        <span class="bolt bolt-9"></span>
+                        <span class="bolt bolt-10"></span>
+                        <span class="bolt bolt-11"></span>
+                        <span class="bolt bolt-12"></span>
+                        <div class="center-cap"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="wheel-end wheel-end-lower">
+              <div class="bearing-housing">
+                <span class="bearing-ring"></span>
+                <span class="bearing-cap"></span>
+              </div>
+
+              <div class="wheel-tyres">
+                <button type="button" class="tyre-node tyre-node-3d front-right-tyre"
+                  [class]="axle.right.statusMeta.cssClass" [class.clickable]="isIssued(axle.right.tyre)"
+                  (click)="onTyreNodeClick(axle.right.tyre, axle.right.code)">
+                  <span class="tyre-tooltip">
+                    <strong>{{ axle.right.tyre?.tyreNumber || 'Empty' }}</strong>
+                    <span>Position: {{ axle.right.label }}</span>
+                    <span>Status: {{ axle.right.statusMeta.label }}</span>
+                  </span>
+                  <div class="tyre">
+                    <div class="tyre-shoulder top"></div>
+                    <div class="tyre-tread">
+                      @for (col of treadRows; track $index) {
+                      <div class="tread-col">
+                        <span class="groove groove-top"></span>
+                        <span class="groove groove-center"></span>
+                        <span class="groove groove-bottom"></span>
+                      </div>
+                      }
+                    </div>
+                    <div class="tyre-shoulder bottom"></div>
+                  </div>
+                  <div class="tyre-info">
+                    <span class="tyre-code">{{ axle.right.tyre?.tyreNumber || axle.right.label }}</span>
+                    @if (axle.right.tyre && axle.right.tyre['health'] !== undefined && axle.right.tyre['health'] !==
+                    null) {
+                    <span class="health">{{ axle.right.tyre['health'] }}%</span>
                     }
                   </div>
                 </button>
