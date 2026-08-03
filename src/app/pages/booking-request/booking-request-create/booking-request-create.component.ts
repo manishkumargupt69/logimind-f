@@ -196,6 +196,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   viewSerialsData: string[] = [];
   viewSerialsQty = 0;
   brStatus: string | null = null;
+  gcStatus: string | null = null;
   showValidationErrorsDialog = false;
   hoursToAdd: number | null = null;
 
@@ -2175,11 +2176,12 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         if (this.fromPage === 'BR' && mockBookingData?.brStatus?.codeValue === 'Confirmed') {
           this.isReadOnly = true;
         }
-        this.brStatus = mockBookingData?.brStatus?.codeValue || null;
+        this.brStatus = mockBookingData?.brStatus?.codeValue || this.brStatus;
 
         if (this.fromPage === 'CN' && mockBookingData?.gcStatus?.codeValue === 'Confirmed') {
           this.isReadOnly = true;
         }
+        this.gcStatus = mockBookingData?.gcStatus?.codeValue || this.gcStatus;
 
         if (this.fromPage === 'CN' && mockBookingData?.gcId && options?.buildJobLegs) {
           this.gcId = mockBookingData.gcId;
@@ -5297,6 +5299,54 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.bookingJobs = [...newList];
   }
 
+  onRefreshJobDetails() {
+    this.loadBookingForEdit();
+  }
+
+  canShowUpdateJobsButton(): boolean {
+    const isExecutionTab = this.currentStep === this.bookingExecutionPlanStepNumber ||
+      this.steps[this.currentStep - 1]?.tabKey === 'tab_booking_execution';
+    if (!isExecutionTab) return false;
+
+    if (this.fromPage === 'CN') {
+      return this.gcStatus === 'Confirmed' || this.brStatus === 'Confirmed';
+    }
+    return this.brStatus === 'Confirmed';
+  }
+
+  onUpdateJobs(): void {
+    const targetId = this.fromPage === 'BR'
+      ? (this.bookingId || this.selectedData?.id)
+      : (this.bookingForm?.get('bookingRequestId')?.value || this.prefillBookingRequest?.id || this.bookingId);
+
+    if (!targetId) {
+      this.messageService.add({
+        severity: 'error',
+        summary: this.t('dialogs.error', 'Error'),
+        detail: this.t('errorMessages.bookingIdRequired', 'Booking ID is required to update jobs')
+      });
+      return;
+    }
+
+    const payload:any = { sequences: this.bookingJobs || [] };
+    this.bookingService.updateBookingJobs(targetId, payload).subscribe({
+      next: (res: any) => {
+        this.messageService.add({
+          severity: 'success',
+          summary: this.t('dialogs.success', 'Success'),
+          detail: res?.message || this.t('info.jobsUpdatedSuccess', 'Booking jobs updated successfully')
+        });
+      },
+      error: (err: any) => {
+        this.messageService.add({
+          severity: 'error',
+          summary: this.t('dialogs.error', 'Error'),
+          detail: err?.error?.message || err?.message || this.t('errorMessages.failedToUpdateJobs', 'Failed to update booking jobs')
+        });
+      }
+    });
+  }
+
   deleteAutoPopulatedCharges(): void {
     for (let i = this.ChargeArray.length - 1; i >= 0; i--) {
       const charge = this.ChargeArray.at(i).value;
@@ -5541,6 +5591,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     const includingChargeVal = this.tempChargeForm.get('includingCharge')?.value;
     if (chargeTypeIdVal && Array.isArray(includingChargeVal) && includingChargeVal.includes(chargeTypeIdVal)) {
       this.showErrorMessage(this.t('info.chargeAlreadySelected', 'The same option cannot be selected in both Charge Type and Services Included.'));
+      this.tempChargeForm.patchValue({ chargeTypeId: '' });
+      this.selectedChargeTypeOption = null;
       return;
     }
     // Check for duplicate by all required fields

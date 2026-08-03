@@ -387,6 +387,12 @@ $ajf-row-mb: 0.9rem;     // row bottom margin
     max-width: 3.5rem;
   }
 
+  .sequence-col {
+    width: 5.5rem;
+    min-width: 5.5rem;
+    white-space: nowrap;
+  }
+
   .actions-col {
     width: 11rem;
     min-width: 11rem;

@@ -11,6 +11,9 @@ import { DialogModule } from 'primeng/dialog';
 import { DropdownModule } from 'primeng/dropdown';
 import { CheckboxModule } from 'primeng/checkbox';
 import { InputNumberModule } from 'primeng/inputnumber';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { ConfirmationService } from 'primeng/api';
+import { BookingService } from '@/pages/booking-request/services/booking.service';
 import { JOB_ENDPOINTS } from '@/apiEndPoint';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { environment } from 'src/environment/environment';
@@ -20,6 +23,7 @@ import { environment } from 'src/environment/environment';
   templateUrl: './service-jobs-embedded.component.html',
   styleUrls: ['./service-jobs-embedded.component.scss'],
   standalone: true,
+  providers: [ConfirmationService],
   imports: [
     CommonModule,
     CardModule,
@@ -31,6 +35,7 @@ import { environment } from 'src/environment/environment';
     DropdownModule,
     CheckboxModule,
     InputNumberModule,
+    ConfirmDialogModule,
   ]
 })
 
@@ -38,6 +43,7 @@ export class ServiceJobsEmbeddedComponent {
 readonly translationService = inject(TranslationService);
 readonly t = this.translationService.translate.bind(this.translationService);
   private readonly commonFunctionService = inject(CommonFunctionService);
+  private readonly confirmationService = inject(ConfirmationService);
 
   jobTableDragIndex: number | null = null;
   jobTableDragging: number | null = null;
@@ -45,6 +51,8 @@ readonly t = this.translationService.translate.bind(this.translationService);
   @Input() bookingJobs: any[] = [];
   @Output() navigateToStep = new EventEmitter<number>();
   @Output() bookingJobsChange = new EventEmitter<any[]>();
+  @Output() refreshJobDetails = new EventEmitter<void>();
+  private readonly bookingService = inject(BookingService);
   bookingJobsTable: any[] = [];
   expandedTask: number | null = null;
   expandedLeg: number | null = null;
@@ -56,15 +64,50 @@ readonly t = this.translationService.translate.bind(this.translationService);
 
   show: boolean = false;
 
+  initialStatusesByIndex: string[] = [];
+
   ngOnInit(): void {
     this.bookingJobsTable = this.bookingJobs.length > 0 ? this.bookingJobs : [];
+    this.captureInitialStatuses();
+  }
+
+  captureInitialStatuses(): void {
+    if (this.bookingJobsTable && this.bookingJobsTable.length > 0) {
+      this.initialStatusesByIndex = this.bookingJobsTable.map((job, idx) => {
+        return job.status || (idx === 0 ? 'Due' : 'Not_Due');
+      });
+    } else {
+      this.initialStatusesByIndex = [];
+    }
+  }
+
+  canShuffleJob(row: any): boolean {
+    if (!row || !row.status) return true;
+    const status = (row.status || '').toString().trim();
+    return status === 'Due' || status === 'Not_Due';
+  }
+
+  getNormalizedGcId(row: any): string | null {
+    if (!row) return null;
+    const id = row.gcId ?? row.gc_id ?? row.gc?.id ?? null;
+    return id ? String(id).trim() : null;
+  }
+
+  canShuffleBetween(rowA: any, rowB: any): boolean {
+    if (!rowA || !rowB) return false;
+    if (!this.canShuffleJob(rowA) || !this.canShuffleJob(rowB)) return false;
+    const gcA = this.getNormalizedGcId(rowA);
+    const gcB = this.getNormalizedGcId(rowB);
+    return gcA === gcB;
   }
 
   updateBookingJobs() {
-    this.bookingJobsTable.forEach((job) => {
-      job.status = 'Not_Due';
-      if(job.sequence === 1){
-        job.status = 'Due';
+    if (!this.initialStatusesByIndex || this.initialStatusesByIndex.length !== this.bookingJobsTable.length) {
+      this.captureInitialStatuses();
+    }
+    this.bookingJobsTable.forEach((job, idx) => {
+      if (this.initialStatusesByIndex[idx]) {
+        job.status = this.initialStatusesByIndex[idx];
       }
     });
     const updated = [...this.bookingJobsTable];
@@ -72,16 +115,34 @@ readonly t = this.translationService.translate.bind(this.translationService);
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (!changes['bookingJobs']?.firstChange) {
-      this.updateBookingJobs();
+    if (changes['bookingJobs']) {
+      this.bookingJobsTable = this.bookingJobs.length > 0 ? this.bookingJobs : [];
+      if (changes['bookingJobs'].firstChange || !this.initialStatusesByIndex.length) {
+        this.captureInitialStatuses();
+      } else {
+        this.updateBookingJobs();
+      }
     }
   }
 
-  openAddJobDialog() {
+  openAddJobDialog(targetIndex?: number) {
     this.addJobFormData = this.getDefaultAddJobFormData();
-    this.addJobFormData.sequence = this.getLastSequence() + 1;
+    if (this.bookingJobsTable.length > 0) {
+      this.addJobFormData.insertAfterIndex = (targetIndex !== undefined && targetIndex !== null)
+        ? targetIndex
+        : this.bookingJobsTable.length - 1;
+    } else {
+      this.addJobFormData.insertAfterIndex = null;
+    }
     this.showAddJobDialog = true;
     this.loadJobOptions();
+  }
+
+  get targetLineOptions(): Array<{ label: string; value: number }> {
+    return this.bookingJobsTable.map((row, idx) => {
+      const label = `Line ${idx + 1}: ${row.serviceName || ''} - ${row.jobName || ''}`;
+      return { label, value: idx };
+    });
   }
 
   closeAddJobDialog() {
@@ -130,27 +191,26 @@ readonly t = this.translationService.translate.bind(this.translationService);
   addJob() {
     if (!this.addJobFormData?.jobId || !this.addJobFormData?.selectedJob) return;
 
-    const maxSequence = this.bookingJobsTable.length + 1;
-    const desiredSequenceRaw = Number(this.addJobFormData.sequence || maxSequence);
-    const desiredSequence = Math.min(Math.max(desiredSequenceRaw, 1), maxSequence);
-
-    if (desiredSequence < 1) {
-      return;
+    let targetIndex = this.bookingJobsTable.length - 1;
+    if (this.bookingJobsTable.length > 0) {
+      if (this.addJobFormData.insertAfterIndex !== null && this.addJobFormData.insertAfterIndex !== undefined) {
+        targetIndex = Math.min(Math.max(Number(this.addJobFormData.insertAfterIndex), 0), this.bookingJobsTable.length - 1);
+      }
+    } else {
+      targetIndex = -1;
     }
 
-    const createdRows = this.buildRowsFromSelectedJob(desiredSequence);
+    const createdRows = this.buildRowsFromSelectedJob(targetIndex);
     if (!createdRows.length) return;
 
-    // Insert (as append + move) so existing sequence-shift logic stays intact
-    for (const row of createdRows) {
-      row.sequence = this.bookingJobsTable.length + 1;
-      row.id = this.getNextId();
-      this.bookingJobsTable.push(row);
-      if (desiredSequence !== this.bookingJobsTable.length) {
-        this.moveByIndex(this.bookingJobsTable, this.bookingJobsTable.length - 1, desiredSequence - 1);
-      }
+    if (this.bookingJobsTable.length === 0 || targetIndex < 0) {
+      this.bookingJobsTable.push(...createdRows);
+    } else {
+      this.bookingJobsTable.splice(targetIndex + 1, 0, ...createdRows);
     }
 
+    this.resequenceAndNormalize();
+    this.captureInitialStatuses();
     this.updateBookingJobs();
     this.closeAddJobDialog();
   }
@@ -159,6 +219,47 @@ readonly t = this.translationService.translate.bind(this.translationService);
     if (index < 0 || index >= this.bookingJobsTable.length) return;
 
     const deleting = this.bookingJobsTable[index];
+    if (!this.canShuffleJob(deleting)) return;
+
+    this.confirmationService.confirm({
+      message: this.t('dialogs.confirmDeleteJob', 'Are you sure you want to delete this job?'),
+      header: this.t('dialogs.confirmation', 'Confirm Action'),
+      icon: 'pi pi-exclamation-triangle',
+      acceptLabel: this.t('buttons.yes', 'Yes'),
+      rejectLabel: this.t('buttons.no', 'No'),
+      accept: () => {
+        this.performDeleteJobRow(index);
+      }
+    });
+  }
+
+  private isPersistentJobId(id: any): boolean {
+    if (!id) return false;
+    if (typeof id === 'string' && id.trim().length > 0) {
+      const num = Number(id);
+      if (isNaN(num) || num > 1000) return true;
+    }
+    return false;
+  }
+
+  private performDeleteJobRow(index: number) {
+    if (index < 0 || index >= this.bookingJobsTable.length) return;
+
+    const deleting = this.bookingJobsTable[index];
+    const jobId = deleting?.id ?? deleting?._id ?? null;
+
+    if (this.isPersistentJobId(jobId)) {
+      this.bookingService.deleteBookingJobs(String(jobId)).subscribe({
+        next: () => {
+          this.refreshJobDetails.emit();
+        },
+        error: (err: any) => {
+          console.error('Error deleting booking job:', err);
+        }
+      });
+      return;
+    }
+
     const isLinehaul = (deleting?.legBehavior || '').toString().toLowerCase() === 'linehaul';
     if (isLinehaul) {
       const prev = index > 0 ? this.bookingJobsTable[index - 1] : null;
@@ -174,8 +275,24 @@ readonly t = this.translationService.translate.bind(this.translationService);
       }
     }
 
+    // Check if deleting job status is 'Due'
+    const isDue = (deleting?.status || '').toString().trim() === 'Due';
+    const deletedGcId = this.getNormalizedGcId(deleting);
+
+    if (isDue) {
+      // Find the next job in the same gcId group and promote its status to 'Due'
+      for (let i = index + 1; i < this.bookingJobsTable.length; i++) {
+        const nextJob = this.bookingJobsTable[i];
+        if (this.getNormalizedGcId(nextJob) === deletedGcId) {
+          nextJob.status = 'Due';
+          break;
+        }
+      }
+    }
+
     this.bookingJobsTable.splice(index, 1);
     this.resequenceAndNormalize();
+    this.initialStatusesByIndex = this.bookingJobsTable.map(j => j.status);
     this.updateBookingJobs();
   }
 
@@ -220,6 +337,10 @@ readonly t = this.translationService.translate.bind(this.translationService);
   }
 
   onJobTableDragStart(event: DragEvent, index: number): void {
+    if (!this.canShuffleJob(this.bookingJobsTable[index])) {
+      event.preventDefault();
+      return;
+    }
     this.jobTableDragIndex = index;
     this.jobTableDragging = index;
   }
@@ -233,71 +354,40 @@ readonly t = this.translationService.translate.bind(this.translationService);
     }
   }
 
-  sortBySequence(arr: any[]): any[] {
-    return arr.sort((a, b) => a.sequence - b.sequence);
-  }
-
-  moveByIndex(arr: any[], fromIndex: number, toIndex: number) {
-    if (fromIndex === toIndex) return;
-
-    const fromSeq = arr[fromIndex].sequence;
-    const toSeq = arr[toIndex].sequence;
-
-    const fromId = arr[fromIndex].id;
-    const toId = arr[toIndex].id;
-
-    const movingUp = fromIndex > toIndex;
-
-    for (const item of arr) {
-      // ---- MOVING UP (ex: 8 → 4) ----
-      if (movingUp) {
-        // Sequence shift
-        if (item.sequence === fromSeq) {
-          item.sequence = toSeq;
-        } else if (item.sequence >= toSeq && item.sequence < fromSeq) {
-          item.sequence += 1;
-        }
-
-        // ID shift (same pattern, independent values)
-        if (item.id === fromId) {
-          item.id = toId;
-        } else if (item.id >= toId && item.id < fromId) {
-          item.id += 1;
-        }
-      }
-
-      // ---- MOVING DOWN (ex: 4 → 8) ----
-      else {
-        // Sequence shift
-        if (item.sequence === fromSeq) {
-          item.sequence = toSeq;
-        } else if (item.sequence > fromSeq && item.sequence <= toSeq) {
-          item.sequence -= 1;
-        }
-
-        // ID shift (same pattern)
-        if (item.id === fromId) {
-          item.id = toId;
-        } else if (item.id > fromId && item.id <= toId) {
-          item.id -= 1;
-        }
-      }
+  swapTwoJobs(arr: any[], fromIndex: number, toIndex: number): void {
+    if (fromIndex === toIndex || fromIndex < 0 || toIndex < 0 || fromIndex >= arr.length || toIndex >= arr.length) {
+      return;
     }
 
-    // Sort final list by sequence
-    arr.sort((a, b) => a.sequence - b.sequence);
+    // Swap sequence numbers between the two items only
+    const tempSeq = arr[fromIndex].sequence;
+    arr[fromIndex].sequence = arr[toIndex].sequence;
+    arr[toIndex].sequence = tempSeq;
+
+    // Swap array positions of the two items only
+    const tempItem = arr[fromIndex];
+    arr[fromIndex] = arr[toIndex];
+    arr[toIndex] = tempItem;
   }
 
   onJobTableDrop(event: DragEvent, targetIndex: number): void {
     event.preventDefault();
     event.stopPropagation();
-    if (this.jobTableDragIndex !== null && this.jobTableDragIndex !== targetIndex) {
-      this.moveByIndex(this.bookingJobsTable, this.jobTableDragIndex, targetIndex);
+    if (
+      this.jobTableDragIndex !== null &&
+      this.jobTableDragIndex !== targetIndex &&
+      this.canShuffleBetween(
+        this.bookingJobsTable[this.jobTableDragIndex],
+        this.bookingJobsTable[targetIndex]
+      )
+    ) {
+      this.swapTwoJobs(this.bookingJobsTable, this.jobTableDragIndex, targetIndex);
       this.bookingJobsTable = [...this.bookingJobsTable];
+      this.updateBookingJobs();
     }
     this.jobTableDragIndex = null;
     this.jobTableDragging = null;
-    this.updateBookingJobs();
+    this.dragOverRow = null;
   }
 
   onJobTableDragEnter(event: DragEvent, index: number): void {
@@ -327,6 +417,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
       mandatory: false,
       transitTime: 0,
       sequence: 1,
+      insertAfterIndex: null as number | null,
       geoType: null,
       location: null,
       km1: null,
@@ -388,16 +479,30 @@ readonly t = this.translationService.translate.bind(this.translationService);
     };
   }
 
-  private buildRowsFromSelectedJob(desiredSequence: number): any[] {
+  private buildRowsFromSelectedJob(targetIndex: number): any[] {
     const selectedJob = this.addJobFormData.selectedJob;
+    const targetRow = (this.bookingJobsTable.length > 0 && targetIndex >= 0 && targetIndex < this.bookingJobsTable.length)
+      ? this.bookingJobsTable[targetIndex]
+      : null;
 
     const baseRow: any = {
-      serviceName: this.inferServiceName(desiredSequence),
-      subServiceName: this.inferSubServiceName(desiredSequence),
-      jobType: selectedJob?.jobType || this.inferJobType(desiredSequence),
-      jobLocation: selectedJob?.jobLocation || '',
-      descriptions: selectedJob?.descriptions || '',
-      jobName: selectedJob?.jobName?.nameCode || selectedJob?.jobName || '',
+      serviceId: targetRow?.serviceId || selectedJob?.serviceId || selectedJob?.service?.id || null,
+      serviceName: targetRow?.serviceName || selectedJob?.service?.nameCode || selectedJob?.serviceName || '',
+      subServiceId: targetRow?.subServiceId || selectedJob?.subServiceId || selectedJob?.subService?.id || null,
+      subServiceName: targetRow?.subServiceName || selectedJob?.subService?.name || selectedJob?.subServiceName || '',
+      gcId: targetRow?.gcId ?? targetRow?.gc_id ?? targetRow?.gc?.id ?? null,
+      jobType: selectedJob?.jobType || targetRow?.jobType || '',
+      jobLocation: selectedJob?.jobLocation || targetRow?.jobLocation || '',
+      descriptions: selectedJob?.descriptions || targetRow?.descriptions || '',
+      bookingBranch: targetRow?.bookingBranch || null,
+      servingBranch: targetRow?.servingBranch || null,
+      deliveryBranch: targetRow?.deliveryBranch || null,
+      customer: targetRow?.customer || null,
+      consignor: targetRow?.consignor || null,
+      consignee: targetRow?.consignee || null,
+      billingParty: targetRow?.billingParty || null,
+
+      jobName: selectedJob?.jobName?.nameCode || selectedJob?.jobName || selectedJob?.nameCode || '',
       legBehavior: selectedJob?.legBehavior || (this.addJobFormData.isLinehaul ? 'Linehaul' : ''),
       mandatory: !!this.addJobFormData.mandatory,
       bookingTask: Array.isArray(selectedJob?.TaskMaster) ? selectedJob.TaskMaster : [],
@@ -407,10 +512,10 @@ readonly t = this.translationService.translate.bind(this.translationService);
     if (!this.addJobFormData.isLinehaul) {
       return [{
         ...baseRow,
-        from: '',
-        to: '',
-        mode: '',
-        distance: 0,
+        from: targetRow?.from || '',
+        to: targetRow?.to || '',
+        mode: targetRow?.mode || '',
+        distance: Number(targetRow?.distance) || 0,
         transitTime: Number(this.addJobFormData.transitTime) || 0,
       }];
     }
@@ -418,12 +523,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
     const locationLabel = this.addJobFormData.locationLabel || this.addJobFormData.location;
     if (!this.addJobFormData.geoType || !locationLabel) return [];
 
-    const splitExisting = desiredSequence <= this.bookingJobsTable.length;
-    const targetIndex = Math.max(desiredSequence - 1, 0);
-    const targetRow = splitExisting ? this.bookingJobsTable[targetIndex] : null;
-
-    const fromValue = splitExisting ? (targetRow?.from || '') : (this.bookingJobsTable.at(-1)?.to || '');
-    const toValue = splitExisting ? (targetRow?.to || '') : locationLabel;
+    const fromValue = targetRow?.to || '';
     const newPoint = locationLabel;
 
     const leg1Km = Number(this.addJobFormData.km1);
@@ -440,21 +540,6 @@ readonly t = this.translationService.translate.bind(this.translationService);
       geoType: this.addJobFormData.geoType,
       location: newPoint,
     };
-
-    if (!splitExisting) {
-      return [insertedRow];
-    }
-
-    const leg2Km = Number(this.addJobFormData.km2);
-    const leg2Tt = Number(this.addJobFormData.transitTime2);
-    if (!isFinite(leg2Km) || leg2Km <= 0) return [];
-    if (!isFinite(leg2Tt) || leg2Tt < 0) return [];
-
-    // Update the existing leg so chain remains connected: newPoint -> oldTo
-    targetRow.from = newPoint;
-    targetRow.to = toValue;
-    targetRow.distance = leg2Km;
-    targetRow.transitTime = leg2Tt;
 
     return [insertedRow];
   }
@@ -570,10 +655,13 @@ readonly t = this.translationService.translate.bind(this.translationService);
   }
 
   private resequenceAndNormalize() {
-    this.bookingJobsTable.sort((a, b) => (Number(a.sequence) || 0) - (Number(b.sequence) || 0));
+    const gcGroupSequences = new Map<string | null, number>();
     this.bookingJobsTable.forEach((row, idx) => {
-      row.sequence = idx + 1;
       row.id = idx;
+      const gcKey = this.getNormalizedGcId(row);
+      const currentSeq = (gcGroupSequences.get(gcKey) || 0) + 1;
+      gcGroupSequences.set(gcKey, currentSeq);
+      row.sequence = currentSeq;
     });
   }
 }

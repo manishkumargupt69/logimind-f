@@ -62,6 +62,7 @@
         <thead class="header">
           <tr>
             <th class="px-1 py-1 whitespace-nowrap text-center border seq-col">Sl.</th>
+            <th class="px-1 py-1 whitespace-nowrap text-center border sequence-col">Sequence</th>
             <th class="px-1 py-1 whitespace-nowrap text-center border">Service</th>
             <th class="px-1 py-1 whitespace-nowrap text-center border">SubService</th>
             <th class="px-1 py-1 whitespace-nowrap text-center border">Job</th>
@@ -83,10 +84,12 @@
           <ng-container *ngFor="let row of bookingJobsTable; let i = index; trackBy: trackById">
 
             <tr
-              class="job-row hover:bg-gray-50 transition cursor-move"
+              class="job-row hover:bg-gray-50 transition"
+              [class.cursor-move]="canShuffleJob(row)"
+              [class.cursor-not-allowed]="!canShuffleJob(row)"
               [class.dragging]="jobTableDragging === i"
               [class.drag-over]="dragOverRow === i"
-              draggable="true"
+              [attr.draggable]="canShuffleJob(row) ? true : null"
               (dragstart)="onJobTableDragStart($event, i)"
               (dragover)="onJobTableDragOver($event)"
               (drop)="onJobTableDrop($event, i)"
@@ -94,7 +97,8 @@
               (dragleave)="onJobTableDragLeave($event, i)"
               (dragend)="onJobTableDragEnd($event)"
             >
-              <td class="px-3 py-2 text-center border font-semibold seq-col">{{ row.sequence }}</td>
+              <td class="px-3 py-2 text-center border font-semibold seq-col">{{ i + 1 }}</td>
+              <td class="px-3 py-2 text-center border sequence-col">{{ row.sequence }}</td>
               <td class="px-3 py-2 border text-left">{{ row.serviceName }}</td>
               <td class="px-3 py-2 border text-left">{{ row.subServiceName }}</td>
               <td class="px-3 py-2 border text-left">{{ row.jobName }}</td>
@@ -123,6 +127,16 @@
                   <button
                     pButton
                     type="button"
+                    icon="pi pi-plus"
+                    class="p-button-sm p-button-outlined p-button-success"
+                    (click)="$event.stopPropagation(); openAddJobDialog(i)"
+                    [pTooltip]="t('tooltips.addJobAfter', 'Add Job After Line')"
+                    tooltipPosition="top"
+                  ></button>
+                  <button
+                    *ngIf="canShuffleJob(row)"
+                    pButton
+                    type="button"
                     icon="pi pi-trash"
                     class="p-button-sm p-button-outlined p-button-danger"
                     (click)="$event.stopPropagation(); deleteJobRow(i)"
@@ -135,7 +149,7 @@
 
             <!-- TASK ROW -->
             <tr class="tasks-row bg-gray-50" *ngIf="expandedTask === i">
-              <td colspan="15" class="p-3 border">
+              <td colspan="16" class="p-3 border">
                 <table class="inner-tasks w-full border border-gray-200 rounded-lg table-fixed">
                   <thead class="bg-indigo-600 text-white">
                     <tr>
@@ -234,18 +248,21 @@
           </div>
         </div>
 
-        <!-- ROW 3 : Sequence | (empty) -->
-        <div class="ajf-row">
-          <div class="ajf-field">
-            <label class="ajf-label">{{ t('label.sequence', 'Sequence') }}</label>
-            <p-inputNumber
-              [(ngModel)]="addJobFormData.sequence"
-              name="sequence"
-              [min]="1"
-              (onBlur)="onSequenceChange()">
-            </p-inputNumber>
+        <!-- ROW 3 : Add After Line (when jobs exist) -->
+        <div class="ajf-row" *ngIf="bookingJobsTable.length > 0">
+          <div class="ajf-field ajf-field--full" style="width: 100%;">
+            <label class="ajf-label">{{ t('label.addAfterLine', 'Add After Line') }}</label>
+            <p-dropdown
+              [(ngModel)]="addJobFormData.insertAfterIndex"
+              name="insertAfterIndex"
+              [options]="targetLineOptions"
+              optionLabel="label"
+              optionValue="value"
+              [filter]="true"
+              [placeholder]="t('placeholder.selectLine', 'Select Line to Insert After')"
+              appendTo="body">
+            </p-dropdown>
           </div>
-          <div class="ajf-field ajf-field--empty"></div>
         </div>
 
         <!-- LINEHAUL FIELDS -->
@@ -336,4 +353,7 @@
     </p-dialog>
 
   </div>
+
+  <p-confirmDialog [header]="t('dialogs.confirmation', 'Confirm Action')" icon="pi pi-exclamation-triangle"
+    [acceptLabel]="t('buttons.yes', 'Yes')" [rejectLabel]="t('buttons.no', 'No')"></p-confirmDialog>
 </div>

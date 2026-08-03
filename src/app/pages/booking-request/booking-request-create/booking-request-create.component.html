@@ -1687,7 +1687,7 @@
               <p class="step-description">{{ t('tabs.bookingExecutionPlan', 'Booking Execution Plan') }}</p>
               
               <app-service-jobs-embedded [bookingJobs]="bookingJobs" (bookingJobsChange)="onBookingJobsUpdated($event)"
-                (navigateToStep)="goToStep($event)">
+                (navigateToStep)="goToStep($event)" (refreshJobDetails)="onRefreshJobDetails()">
               </app-service-jobs-embedded>
             </div>
           </div>
@@ -1988,9 +1988,11 @@
 
   <!-- Navigation Footer -->
 <div class="dynamic-form-sticky-actions transport-route-form-sticky-actions mt-8 flex justify-end gap-2">
-    <div *ngIf="!isReadOnly" class="flex gap-2 flex-grow justify-start">
+    <div class="flex gap-2 flex-grow justify-start">
       <button pButton *ngIf="!isBookingSubmitted && !isReadOnly" type="button" [disabled]="bookingForm.invalid"
         [label]="t('buttons.save', 'Save')" icon="pi pi-save" class="p-button p-button-primary" (click)="saveAsDraft()"></button>
+      <button pButton *ngIf="canShowUpdateJobsButton()" type="button" [label]="t('buttons.updateJobs', 'Update Jobs')" icon="pi pi-refresh"
+        class="p-button p-button-success" (click)="onUpdateJobs()"></button>
     </div>
 
     <div *ngIf="!isReadOnly" class="flex gap-2 justify-center flex-grow">
