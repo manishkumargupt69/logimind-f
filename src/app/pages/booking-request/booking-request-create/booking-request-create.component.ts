@@ -5299,6 +5299,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.bookingJobs = [...newList];
   }
 
+  onRefreshJobDetails() {
+    this.loadBookingForEdit();
+  }
+
   canShowUpdateJobsButton(): boolean {
     const isExecutionTab = this.currentStep === this.bookingExecutionPlanStepNumber ||
       this.steps[this.currentStep - 1]?.tabKey === 'tab_booking_execution';
@@ -5587,6 +5591,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     const includingChargeVal = this.tempChargeForm.get('includingCharge')?.value;
     if (chargeTypeIdVal && Array.isArray(includingChargeVal) && includingChargeVal.includes(chargeTypeIdVal)) {
       this.showErrorMessage(this.t('info.chargeAlreadySelected', 'The same option cannot be selected in both Charge Type and Services Included.'));
+      this.tempChargeForm.patchValue({ chargeTypeId: '' });
+      this.selectedChargeTypeOption = null;
       return;
     }
     // Check for duplicate by all required fields

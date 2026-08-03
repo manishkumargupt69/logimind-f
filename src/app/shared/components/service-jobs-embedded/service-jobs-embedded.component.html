@@ -134,6 +134,7 @@
                     tooltipPosition="top"
                   ></button>
                   <button
+                    *ngIf="canShuffleJob(row)"
                     pButton
                     type="button"
                     icon="pi pi-trash"
@@ -352,4 +353,7 @@
     </p-dialog>
 
   </div>
+
+  <p-confirmDialog [header]="t('dialogs.confirmation', 'Confirm Action')" icon="pi pi-exclamation-triangle"
+    [acceptLabel]="t('buttons.yes', 'Yes')" [rejectLabel]="t('buttons.no', 'No')"></p-confirmDialog>
 </div>
