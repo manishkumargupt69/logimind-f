@@ -85,8 +85,8 @@
       </thead>
 
       <tbody>
-        <!-- All data rows (filter/sort run on full dataset via processedData) -->
-        <tr *ngFor="let pr of processedData; let ri = index; let isLast = last; let isFirst = first; trackBy: trackByOrigIdx">
+        <!-- Data rows (paginated/filtered/sorted) -->
+        <tr *ngFor="let pr of displayedRows; let ri = index; let isLast = last; let isFirst = first; trackBy: trackByOrigIdx">
           <td *ngFor="let col of columns; let ci = index"
             [class.sft-td--center]="col.align === 'center'"
             [class.sft-td--right]="col.align === 'right'"
@@ -118,6 +118,19 @@
       </tbody>
 
     </table>
+  </div>
+
+  <!-- ── Local Pagination bar ── -->
+  <div class="sft-paginator-wrapper" *ngIf="isPaginator && processedData.length">
+    <p-paginator
+      [rows]="currentRows"
+      [totalRecords]="processedData.length"
+      [first]="first"
+      [rowsPerPageOptions]="rowsPerPageOptions"
+      (onPageChange)="onPageChange($event)"
+      [showCurrentPageReport]="true"
+      currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
+    </p-paginator>
   </div>
 
   <p-popover #filterPopover appendTo="body" styleClass="sft-filter-popover">

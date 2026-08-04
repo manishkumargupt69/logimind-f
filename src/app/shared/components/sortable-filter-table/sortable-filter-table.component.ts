@@ -12,6 +12,7 @@ import { TooltipModule } from 'primeng/tooltip';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { Popover, PopoverModule } from 'primeng/popover';
+import { PaginatorModule } from 'primeng/paginator';
 
 /** Column definition — pass an array to [columns]. */
 export interface SortableFilterColumn {
@@ -55,7 +56,7 @@ export interface ProcessedRow {
   selector: 'app-sortable-filter-table',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, FormsModule, TooltipModule, ButtonModule, InputTextModule, PopoverModule],
+  imports: [CommonModule, FormsModule, TooltipModule, ButtonModule, InputTextModule, PopoverModule, PaginatorModule],
   templateUrl: './sortable-filter-table.component.html',
   styleUrl: './sortable-filter-table.component.scss'
 })
@@ -71,11 +72,23 @@ export class SortableFilterTableComponent implements OnChanges, OnInit, AfterVie
   @Input() actionHeader: string = '';
   @Input() cellTemplates: { [key: string]: TemplateRef<any> } = {};
   @Input() emptyMessage: string = '';
-  /** Rows visible before scroll kicks in. Default: 10. All data is always rendered. */
+  /** Rows visible before scroll kicks in when paginator is false. Default: 10. */
   @Input() rowsVisible = 10;
   /** Controls visibility of Excel download button. Default: false. Set [download]="true" to enable. */
   @Input() download = false;
   @Input() exportFileName = 'export-data';
+
+  /** Controls local pagination. Default: false (scrolling mode). Set [isPagination]="true" or [paginator]="true" to enable pagination. */
+  @Input() paginator = false;
+  @Input() isPagination = false;
+  /** Initial rows per page when paginator is enabled. Default: 10. */
+  @Input() rows = 10;
+  /** Options for rows per page dropdown. Default: [10, 20, 50, 100]. */
+  @Input() rowsPerPageOptions: number[] = [10, 20, 50, 100];
+
+  get isPaginator(): boolean {
+    return this.paginator || this.isPagination;
+  }
 
   /**
    * When true, the action column (rightmost) is pinned to the right edge
@@ -87,7 +100,7 @@ export class SortableFilterTableComponent implements OnChanges, OnInit, AfterVie
   @ViewChild('filterPopover') filterPopover!: Popover;
   @ViewChild('scrollContainer', { read: ElementRef }) private scrollContainer?: ElementRef;
 
-  // â”€â”€ Private signals â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Private signals ─────────────────────────────────────────────────────────
   private readonly _data = signal<any[]>([]);
   private readonly _columns = signal<SortableFilterColumn[]>([]);
   /**
@@ -101,7 +114,10 @@ export class SortableFilterTableComponent implements OnChanges, OnInit, AfterVie
   private readonly _sortLevels = signal<SortLevel[]>([]);
   private readonly _activeFilterCol = signal<string | null>(null);
 
-  // â”€â”€ Private computed (not exposed directly to template) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  private readonly _first = signal<number>(0);
+  private readonly _rows = signal<number>(10);
+
+  // ── Private computed (not exposed directly to template) ─────────────────────
   private readonly _hasActiveFilters = computed(() =>
     Object.values(this._columnFilters()).some(v => !!(v?.trim()))
   );
@@ -149,13 +165,30 @@ export class SortableFilterTableComponent implements OnChanges, OnInit, AfterVie
     return indices.map(i => ({ row: data[i], originalIndex: i, displayValues: matrix[i] ?? [] }));
   });
 
-  // â”€â”€ Public getters â€” template reads these, Angular tracks underlying signals â”€â”€
+  private readonly _paginatedRows = computed<ProcessedRow[]>(() => {
+    const rows = this._processedRows();
+    if (!this.isPaginator) return rows;
+    const pageSize = this._rows();
+    let first = this._first();
+
+    if (first >= rows.length && rows.length > 0) {
+      first = Math.max(0, Math.floor((rows.length - 1) / pageSize) * pageSize);
+      setTimeout(() => this._first.set(first), 0);
+    }
+
+    return rows.slice(first, first + pageSize);
+  });
+
+  // ── Public getters — template reads these, Angular tracks underlying signals ──
   get hasActiveFilters(): boolean { return this._hasActiveFilters(); }
   get hasActiveSort(): boolean { return this._hasActiveSort(); }
   get processedData(): ProcessedRow[] { return this._processedRows(); }
+  get displayedRows(): ProcessedRow[] { return this._paginatedRows(); }
   get activeFilterCol(): string | null { return this._activeFilterCol(); }
+  get first(): number { return this._first(); }
+  get currentRows(): number { return this._rows(); }
 
-  // â”€â”€ Debounce for filter input â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Debounce for filter input ──────────────────────────────────────────────
   private readonly _filterSubject = new Subject<{ key: string; value: string }>();
   /**
    * Pending (typed-but-not-yet-committed) filter values.
@@ -165,10 +198,12 @@ export class SortableFilterTableComponent implements OnChanges, OnInit, AfterVie
   private readonly _pendingFilters = new Map<string, string>();
 
   ngOnInit(): void {
+    this._rows.set(this.rows);
     this._filterSubject.pipe(
       debounceTime(150),
       takeUntilDestroyed(this.destroyRef)
     ).subscribe(({ key, value }) => {
+      this._first.set(0);
       this._columnFilters.update(filters => {
         if (!value.trim()) {
           const next = { ...filters };
@@ -181,7 +216,11 @@ export class SortableFilterTableComponent implements OnChanges, OnInit, AfterVie
   }
 
   ngOnChanges(changes: SimpleChanges): void {
+    if (changes['rows'] && changes['rows'].currentValue) {
+      this._rows.set(changes['rows'].currentValue);
+    }
     if (changes['data'] || changes['columns']) {
+      this._first.set(0);
       const data = Array.isArray(this.data) ? this.data : [];
       const cols = Array.isArray(this.columns) ? this.columns : [];
       const colKeyToIdx = new Map<string, number>(cols.map((c, i) => [c.key, i]));
@@ -205,11 +244,10 @@ export class SortableFilterTableComponent implements OnChanges, OnInit, AfterVie
 
   /**
    * Measures the actual rendered row + header height and sets max-height
-   * on the scroll container so exactly rowsVisible rows are visible.
-   * All rows are already in the DOM — this only controls the visible window.
+   * on the scroll container so exactly rowsVisible rows are visible when paginator is false.
    */
   private applyScrollHeight(): void {
-    if (!this.scrollContainer) return;
+    if (!this.scrollContainer || this.paginator) return;
     const el = this.scrollContainer.nativeElement as HTMLElement;
     const thead = el.querySelector('thead') as HTMLElement | null;
     const firstRow = el.querySelector('tbody tr') as HTMLElement | null;
@@ -221,7 +259,14 @@ export class SortableFilterTableComponent implements OnChanges, OnInit, AfterVie
 
   trackByOrigIdx(_: number, pr: ProcessedRow): number { return pr.originalIndex; }
 
-  // â”€â”€ Filter API â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  onPageChange(event: any): void {
+    this._first.set(event.first ?? 0);
+    if (event.rows !== undefined && event.rows !== this._rows()) {
+      this._rows.set(event.rows);
+    }
+  }
+
+  // ── Filter API ─────────────────────────────────────────────────────────────
   onFilterIconClick(colKey: string, event: Event): void {
     event.stopPropagation();
     this._activeFilterCol.set(colKey);
@@ -253,6 +298,7 @@ export class SortableFilterTableComponent implements OnChanges, OnInit, AfterVie
   clearFilter(colKey: string | null): void {
     if (!colKey) return;
     this._pendingFilters.delete(colKey);
+    this._first.set(0);
     this._columnFilters.update(filters => {
       const next = { ...filters };
       delete next[colKey];
@@ -262,6 +308,7 @@ export class SortableFilterTableComponent implements OnChanges, OnInit, AfterVie
 
   clearAllFilters(): void {
     this._pendingFilters.clear();
+    this._first.set(0);
     this._columnFilters.set({});
   }
 
@@ -269,7 +316,7 @@ export class SortableFilterTableComponent implements OnChanges, OnInit, AfterVie
     return !!(this._columnFilters()[colKey]?.trim());
   }
 
-  // â”€â”€ Sort API â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Sort API ───────────────────────────────────────────────────────────────
   toggleSort(colKey: string, event: Event): void {
     event.stopPropagation();
     this._sortLevels.update(levels => {

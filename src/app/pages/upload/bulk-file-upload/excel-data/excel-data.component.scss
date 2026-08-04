@@ -219,3 +219,11 @@
         align-items: center;
     }
 }
+
+// Action column width — spacious layout so buttons are not congested
+:host ::ng-deep .sft-th--action,
+:host ::ng-deep .sft-td--action {
+    min-width: 120px !important;
+    width: 120px !important;
+    padding: 0.35rem 0.6rem !important;
+}
