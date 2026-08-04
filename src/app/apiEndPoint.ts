@@ -536,6 +536,7 @@ export const BOOKING_ENDPOINTS = {
     SAVE_ISSUE_SLIP: 'bookingJob/save-issueSlip',
     UPDATE_BOOKING_JOBS: 'bookingJob/update-sequence',
     DELETE_BOOKING_JOBS: 'bookingJob/delete-job',
+    ADD_BOOKING_JOBS: 'bookingJob/add-bookingJob',
 };
 export const PACKING_MATERIAL_ISSUE_ENDPOINTS = {
     ADD: 'packingMaterialIssueagainstjob/add-packing-material-issue',
