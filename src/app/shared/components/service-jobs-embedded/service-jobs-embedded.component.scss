@@ -394,16 +394,41 @@ $ajf-row-mb: 0.9rem;     // row bottom margin
   }
 
   .actions-col {
-    width: 11rem;
-    min-width: 11rem;
+    width: 12rem;
+    min-width: 12rem;
     white-space: nowrap;
   }
 
   .action-buttons-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0.35rem;
+    flex-wrap: nowrap;
+  }
+
+  .action-slot {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
-    flex-wrap: nowrap;
+    justify-content: center;
+    height: 2.2rem;
+    min-height: 2.2rem;
+    flex-shrink: 0;
+
+    &.action-slot--task {
+      width: 5.8rem;
+      min-width: 5.8rem;
+    }
+
+    &.action-slot--add {
+      width: 2.2rem;
+      min-width: 2.2rem;
+    }
+
+    &.action-slot--delete {
+      width: 2.2rem;
+      min-width: 2.2rem;
+    }
   }
 
   .task-toggle-btn {

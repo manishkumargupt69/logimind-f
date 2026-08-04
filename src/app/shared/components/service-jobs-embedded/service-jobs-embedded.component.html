@@ -76,7 +76,7 @@
             <th class="px-1 py-1 whitespace-nowrap text-center border">Distance</th>
             <th class="px-1 py-1 whitespace-nowrap text-center border">Status</th>
             <th class="px-1 py-1 whitespace-nowrap text-center border">Mandatory</th>
-            <th class="px-1 py-1 whitespace-nowrap text-center border actions-col">Actions</th>
+            <th class="px-1 py-1 whitespace-nowrap text-center border actions-col" [style.width]="dynamicActionsColWidth" [style.minWidth]="dynamicActionsColWidth">Actions</th>
           </tr>
         </thead>
 
@@ -112,10 +112,11 @@
               <td class="px-3 py-2 border text-left">{{ row.distance }}</td>
               <td class="px-3 py-2 border text-left">{{ row.status }}</td>
               <td class="px-3 py-2 border text-left">{{ row.mandatory ? 'Yes' : 'No' }}</td>
-              <td class="px-3 py-2 border actions-col">
+              <td class="px-3 py-2 border actions-col" [style.width]="dynamicActionsColWidth" [style.minWidth]="dynamicActionsColWidth">
                 <div class="action-buttons-wrap">
-                  <ng-container *ngIf="row.bookingTask && row.bookingTask.length > 0">
+                  <div class="action-slot action-slot--task" *ngIf="hasAnyRowTasks">
                     <button
+                      *ngIf="row.bookingTask && row.bookingTask.length > 0"
                       pButton
                       type="button"
                       class="p-button-sm task-toggle-btn"
@@ -123,26 +124,30 @@
                       [icon]="expandedTask === i ? 'pi pi-chevron-up' : 'pi pi-chevron-down'"
                       [label]="'Task(' + row.bookingTask.length + ')'">
                     </button>
-                  </ng-container>
-                  <button
-                    pButton
-                    type="button"
-                    icon="pi pi-plus"
-                    class="p-button-sm p-button-outlined p-button-success"
-                    (click)="$event.stopPropagation(); openAddJobDialog(i)"
-                    [pTooltip]="t('tooltips.addJobAfter', 'Add Job After Line')"
-                    tooltipPosition="top"
-                  ></button>
-                  <button
-                    *ngIf="canShuffleJob(row)"
-                    pButton
-                    type="button"
-                    icon="pi pi-trash"
-                    class="p-button-sm p-button-outlined p-button-danger"
-                    (click)="$event.stopPropagation(); deleteJobRow(i)"
-                    pTooltip="Delete"
-                    tooltipPosition="top"
-                  ></button>
+                  </div>
+                  <div class="action-slot action-slot--add">
+                    <button
+                      pButton
+                      type="button"
+                      icon="pi pi-plus"
+                      class="p-button-sm p-button-outlined p-button-success"
+                      (click)="$event.stopPropagation(); openAddJobDialog(i)"
+                      [pTooltip]="t('tooltips.addJobAfter', 'Add Job After Line')"
+                      tooltipPosition="top"
+                    ></button>
+                  </div>
+                  <div class="action-slot action-slot--delete">
+                    <button
+                      *ngIf="canShuffleJob(row)"
+                      pButton
+                      type="button"
+                      icon="pi pi-trash"
+                      class="p-button-sm p-button-outlined p-button-danger"
+                      (click)="$event.stopPropagation(); deleteJobRow(i)"
+                      pTooltip="Delete"
+                      tooltipPosition="top"
+                    ></button>
+                  </div>
                 </div>
               </td>
             </tr>
