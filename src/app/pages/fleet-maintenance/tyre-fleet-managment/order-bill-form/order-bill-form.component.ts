@@ -41,7 +41,7 @@ import { Textarea } from 'primeng/textarea';
 import { ConfirmationService } from 'primeng/api';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 
-export type OrderType = 'Scrap' | 'Claim' | 'Remold';
+export type OrderType = 'Scrap' | 'Claim' | 'Remould';
 
 export interface OrderBillTyreLine {
   tyreId: string;
@@ -66,7 +66,7 @@ export interface OrderBillPayload {
 const ORDER_TYPE_OPTIONS: Array<{ label: string; value: OrderType }> = [
   { label: 'Scrap', value: 'Scrap' },
   { label: 'Claim', value: 'Claim' },
-  { label: 'Remold', value: 'Remold' },
+  { label: 'Remould', value: 'Remould' },
 ];
 
 @Component({

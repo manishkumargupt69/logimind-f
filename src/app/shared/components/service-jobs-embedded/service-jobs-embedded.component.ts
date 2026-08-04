@@ -49,6 +49,8 @@ readonly t = this.translationService.translate.bind(this.translationService);
   jobTableDragging: number | null = null;
   dragOverRow: number | null = null;
   @Input() bookingJobs: any[] = [];
+  @Input() isConfirmed: boolean = false;
+  @Input() targetBookingId: string | null = null;
   @Output() navigateToStep = new EventEmitter<number>();
   @Output() bookingJobsChange = new EventEmitter<any[]>();
   @Output() refreshJobDetails = new EventEmitter<void>();
@@ -203,13 +205,30 @@ readonly t = this.translationService.translate.bind(this.translationService);
     const createdRows = this.buildRowsFromSelectedJob(targetIndex);
     if (!createdRows.length) return;
 
-    if (this.bookingJobsTable.length === 0 || targetIndex < 0) {
-      this.bookingJobsTable.push(...createdRows);
-    } else {
-      this.bookingJobsTable.splice(targetIndex + 1, 0, ...createdRows);
+    const insertPos = targetIndex < 0 ? 0 : targetIndex + 1;
+    this.bookingJobsTable.splice(insertPos, 0, ...createdRows);
+    this.resequenceAndNormalize();
+
+    createdRows.forEach(row => {
+      row.status = row.status || (row.sequence === 1 ? 'Due' : 'Not_Due');
+    });
+
+    if (this.isConfirmed && this.targetBookingId) {
+      const payloadObject = createdRows[0];
+      this.bookingService.addBookingJobs(this.targetBookingId, payloadObject).subscribe({
+        next: () => {
+          this.closeAddJobDialog();
+          this.refreshJobDetails.emit();
+        },
+        error: (err: any) => {
+          console.error('Error adding booking job via API:', err);
+          this.bookingJobsTable.splice(insertPos, createdRows.length);
+          this.resequenceAndNormalize();
+        }
+      });
+      return;
     }
 
-    this.resequenceAndNormalize();
     this.captureInitialStatuses();
     this.updateBookingJobs();
     this.closeAddJobDialog();
@@ -248,13 +267,13 @@ readonly t = this.translationService.translate.bind(this.translationService);
     const deleting = this.bookingJobsTable[index];
     const jobId = deleting?.id ?? deleting?._id ?? null;
 
-    if (this.isPersistentJobId(jobId)) {
+    if (this.isConfirmed && this.targetBookingId && jobId) {
       this.bookingService.deleteBookingJobs(String(jobId)).subscribe({
         next: () => {
           this.refreshJobDetails.emit();
         },
         error: (err: any) => {
-          console.error('Error deleting booking job:', err);
+          console.error('Error deleting booking job via API:', err);
         }
       });
       return;
@@ -265,7 +284,6 @@ readonly t = this.translationService.translate.bind(this.translationService);
       const prev = index > 0 ? this.bookingJobsTable[index - 1] : null;
       const next = index < this.bookingJobsTable.length - 1 ? this.bookingJobsTable[index + 1] : null;
       if (prev && next) {
-        // Keep chain connected after deletion: prev -> next
         prev.to = deleting?.to || prev.to;
         next.from = deleting?.to || next.from;
       } else if (!prev && next) {
@@ -275,12 +293,10 @@ readonly t = this.translationService.translate.bind(this.translationService);
       }
     }
 
-    // Check if deleting job status is 'Due'
     const isDue = (deleting?.status || '').toString().trim() === 'Due';
     const deletedGcId = this.getNormalizedGcId(deleting);
 
     if (isDue) {
-      // Find the next job in the same gcId group and promote its status to 'Due'
       for (let i = index + 1; i < this.bookingJobsTable.length; i++) {
         const nextJob = this.bookingJobsTable[i];
         if (this.getNormalizedGcId(nextJob) === deletedGcId) {
@@ -294,6 +310,17 @@ readonly t = this.translationService.translate.bind(this.translationService);
     this.resequenceAndNormalize();
     this.initialStatusesByIndex = this.bookingJobsTable.map(j => j.status);
     this.updateBookingJobs();
+  }
+
+  get hasAnyRowTasks(): boolean {
+    return (
+      Array.isArray(this.bookingJobsTable) &&
+      this.bookingJobsTable.some(row => Array.isArray(row?.bookingTask) && row.bookingTask.length > 0)
+    );
+  }
+
+  get dynamicActionsColWidth(): string {
+    return this.hasAnyRowTasks ? '12rem' : '5.5rem';
   }
 
   toggleRowTasks(index: number) {
@@ -384,6 +411,17 @@ readonly t = this.translationService.translate.bind(this.translationService);
       this.swapTwoJobs(this.bookingJobsTable, this.jobTableDragIndex, targetIndex);
       this.bookingJobsTable = [...this.bookingJobsTable];
       this.updateBookingJobs();
+
+      if (this.isConfirmed && this.targetBookingId) {
+        this.bookingService.updateBookingJobs(this.targetBookingId, this.bookingJobsTable).subscribe({
+          next: () => {
+            this.refreshJobDetails.emit();
+          },
+          error: (err: any) => {
+            console.error('Error updating booking jobs sequence via API:', err);
+          }
+        });
+      }
     }
     this.jobTableDragIndex = null;
     this.jobTableDragging = null;
@@ -502,9 +540,11 @@ readonly t = this.translationService.translate.bind(this.translationService);
       consignee: targetRow?.consignee || null,
       billingParty: targetRow?.billingParty || null,
 
+      jobNameId: selectedJob?.jobName?.id || selectedJob?.id || this.addJobFormData.jobId || null,
       jobName: selectedJob?.jobName?.nameCode || selectedJob?.jobName || selectedJob?.nameCode || '',
       legBehavior: selectedJob?.legBehavior || (this.addJobFormData.isLinehaul ? 'Linehaul' : ''),
       mandatory: !!this.addJobFormData.mandatory,
+      transitTime: Number(this.addJobFormData.transitTime) || 0,
       bookingTask: Array.isArray(selectedJob?.TaskMaster) ? selectedJob.TaskMaster : [],
       tasksCount: Array.isArray(selectedJob?.TaskMaster) ? selectedJob.TaskMaster.length : 0,
     };

@@ -17,11 +17,11 @@ export class MaterialAgainstJobsheetService {
     return this.apiClient.post<any>(`${MATERIAL_AGAINST_JOBSHEET_ENDPOINTS.GET_DETAIL}/${id}`, payload);
   }
 
-  issueMaterial(payload: { materialAgainstJsId: string; issueQty: number; remarks: string }): Observable<any> {
+  issueMaterial(payload: { materialAgainstJsId: string; issueQty: number; remarks: string; serialNos?: string[] }): Observable<any> {
     return this.apiClient.post<any>(MATERIAL_AGAINST_JOBSHEET_ENDPOINTS.ISSUE_MATERIAL, payload);
   }
 
-  returnMaterial(payload: { materialAgainstJsId: string; returnedQty: number; remarks: string }): Observable<any> {
+  returnMaterial(payload: { materialAgainstJsId: string; returnedQty: number; remarks: string; serialNos?: string[] }): Observable<any> {
     return this.apiClient.post<any>(MATERIAL_AGAINST_JOBSHEET_ENDPOINTS.RETURN_MATERIAL, payload);
   }
 
@@ -43,7 +43,8 @@ export class MaterialAgainstJobsheetService {
           select: {
             nameCode: true,
             id: true,
-            itemId: true
+            itemId: true,
+            serialNumber: true
           }
         },
         stockQty: true,
