@@ -4348,6 +4348,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
       row.serviceId, row.subServiceId, row.vehicleTypeId,
       row.geoType,
       row.fromGeoName, row.toGeoName,
+      row.baseValue ?? '',
       this.normDateKey(row.startDate),
       this.normDateKey(row.endDate)
     ].join('||');
@@ -4357,6 +4358,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
     return [
       row.serviceId, row.subServiceId,
       row.geoType, row.GeoName,
+      row.baseValue ?? '',
       this.normDateKey(row.startDate),
       this.normDateKey(row.endDate)
     ].join('||');
