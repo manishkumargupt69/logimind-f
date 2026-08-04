@@ -8,6 +8,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, FormArray, Validators, FormControl } from '@angular/forms';
 import { BookingRequestCreateComponent } from '../../booking-request/booking-request-create/booking-request-create.component';
 import { ConfirmationService, MessageService } from 'primeng/api';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { DialogModule } from 'primeng/dialog';
 import { DropdownModule } from 'primeng/dropdown';
 import { CalendarModule } from 'primeng/calendar';
@@ -197,6 +198,7 @@ interface RouteSegmentViewRow extends RouteSegmentRow {
     LazyDropdownComponent,
     DynamicMapViewerComponent,
     BookingRequestCreateComponent,
+    ConfirmDialogModule,
     primeNgModules
   ],
   providers: [
@@ -216,6 +218,7 @@ export class TransportJobPlanningComponent implements OnInit {
   private route = inject(Router);
   private http = inject(HttpClient);
   private olaMapsService = inject(OlaMapsService);
+  private confirmationService = inject(ConfirmationService);
   activeTab: string = '0';
   layoutMode: 'tabs' | 'list' = 'tabs';
 
@@ -263,7 +266,8 @@ export class TransportJobPlanningComponent implements OnInit {
       page: 1,
       limit: 25,
       sortBy: 'vehicleType',
-      sortOrder: 'asc'
+      sortOrder: 'asc',
+      select: { vehicleType: true, id: true, capacity: true, capacityUom: true }
     };
   }
 
@@ -524,8 +528,8 @@ export class TransportJobPlanningComponent implements OnInit {
   }
 
   get vehicleCapacityKg(): number {
-    const capacity = this.selectedVehicleType?.data?.capacity ?? this.selectedVehicleType?.capacity;
-    const capacityUom = this.selectedVehicleType?.data?.uom ?? this.selectedVehicleType?.uom;
+    const capacity = this.selectedVehicleType?.data?.capacity ?? this.selectedVehicleType?.capacity ?? this.selectedVehicleType?.vehicleTypeData?.capacity;
+    const capacityUom = this.selectedVehicleType?.data?.capacityUom ?? this.selectedVehicleType?.capacityUom ?? this.selectedVehicleType?.data?.uom ?? this.selectedVehicleType?.uom ?? this.selectedVehicleType?.vehicleTypeData?.capacityUom;
     return this.convertWeightToKg(capacity, capacityUom);
   }
 
@@ -586,7 +590,7 @@ export class TransportJobPlanningComponent implements OnInit {
       return 'KG';
     }
 
-    if (normalized === 'MG') {
+    if (normalized === 'MG' || normalized === 'MILLIGRAM' || normalized === 'MILLIGRAMS') {
       return 'MG';
     }
     if (normalized === 'GM' || normalized === 'G' || normalized === 'GRAM' || normalized === 'GRAMS') {
@@ -598,8 +602,11 @@ export class TransportJobPlanningComponent implements OnInit {
     if (normalized === 'QTL' || normalized === 'QUINTAL' || normalized === 'QUINTALS') {
       return 'QTL';
     }
-    if (normalized === 'TONN' || normalized === 'TON' || normalized === 'TONNE' || normalized === 'TONNES') {
+    if (normalized === 'TONN' || normalized === 'TON' || normalized === 'TONS' || normalized === 'MT' || normalized === 'M/T' || normalized === 'TONNE' || normalized === 'TONNES' || normalized === 'METRIC TON' || normalized === 'METRIC TONS') {
       return 'TONN';
+    }
+    if (normalized === 'LBS' || normalized === 'LB' || normalized === 'POUND' || normalized === 'POUNDS') {
+      return 'LBS';
     }
     return 'KG';
   }
@@ -620,6 +627,8 @@ export class TransportJobPlanningComponent implements OnInit {
         return numericValue * 100;
       case 'TONN':
         return numericValue * 1000;
+      case 'LBS':
+        return numericValue * 0.45359237;
       case 'KG':
       default:
         return numericValue;
@@ -762,10 +771,27 @@ export class TransportJobPlanningComponent implements OnInit {
     }));;
   }
 
+  onVehicleTypeOptionSelect(option: any): void {
+    if (option) {
+      const selectedData = option.data || option;
+      this.selectedVehicleType = selectedData;
+      this.selectedVehicleTypeOption = structuredClone(selectedData);
+    }
+  }
+
   onVehicleTypeChange(event: any) {
     const selectedId = event?.value;
-    this.selectedVehicleType = this.vehicleTypeOptions.find(v => v.id === selectedId) || {};
-    this.selectedVehicleTypeOption = structuredClone({ id: this.selectedVehicleType.id, vehicleType: this.selectedVehicleType.vehicleType });
+    if (!selectedId) {
+      this.selectedVehicleType = {};
+      this.selectedVehicleTypeOption = null;
+      return;
+    }
+    const found = (this.vehicleTypeOptions || []).find(v => v.id === selectedId || v.value === selectedId);
+    if (found) {
+      const selectedData = found.data || found;
+      this.selectedVehicleType = selectedData;
+      this.selectedVehicleTypeOption = structuredClone(selectedData);
+    }
   }
 
   onVehicleChange(event: any): void {
@@ -795,6 +821,15 @@ export class TransportJobPlanningComponent implements OnInit {
       driverId: driverId || null,
       settlementId: this.vehicleOwnershipType === 'Own' ? selectedVehicle?.id : null
     });
+
+    if (selectedVehicle?.vehicleType) {
+      const vType = selectedVehicle.vehicleType;
+      this.selectedVehicleType = vType;
+      this.selectedVehicleTypeOption = structuredClone(vType);
+      if (vType.id) {
+        this.hubLoadingForm.patchValue({ vehicleType: vType.id }, { emitEvent: false });
+      }
+    }
   }
 
   onOpenBookingDialog(event: any, bookingRequest: any) {
@@ -946,7 +981,7 @@ export class TransportJobPlanningComponent implements OnInit {
     const payload = {
       include: {
         ownershipType: { select: { id: true, codeValue: true } },
-        vehicleType: { select: { id: true, vehicleType: true } },
+        vehicleType: { select: { id: true, vehicleType: true, capacity: true, capacityUom: true } },
         vehicle: { select: { id: true, vehicleNumber: true } },
         driver: { select: { id: true, nameCode: true } },
         bookingJobs: true,
@@ -1011,12 +1046,24 @@ export class TransportJobPlanningComponent implements OnInit {
         : ownershipRaw) ||
       ownershipFallbackRaw ||
       null;
-    const vehicleTypeLabel = this.normalizeToLabelString(tripData?.vehicleType?.vehicleType || tripData?.vehicleType);
+    const vehicleTypeData = typeof tripData?.vehicleType === 'object' ? tripData.vehicleType : null;
+    const vehicleTypeLabel = this.normalizeToLabelString(vehicleTypeData?.vehicleType || tripData?.vehicleType);
     const vehicleTypeValue =
       tripData?.vehicleTypeId ||
-      tripData?.vehicleType?.id ||
+      vehicleTypeData?.id ||
       vehicleTypeLabel ||
       null;
+
+    if (vehicleTypeData) {
+      this.selectedVehicleType = {
+        ...vehicleTypeData,
+        capacity: vehicleTypeData.capacity,
+        capacityUom: vehicleTypeData.capacityUom
+      };
+      this.selectedVehicleTypeOption = structuredClone(this.selectedVehicleType);
+    } else if (vehicleTypeValue) {
+      this.selectedVehicleTypeOption = { id: vehicleTypeValue, vehicleType: vehicleTypeLabel };
+    }
     const vehicleLabel = this.normalizeToLabelString(tripData?.vehicle?.vehicleNumber || tripData?.vehicleNumber);
     const vehicleValue = tripData?.vehicleId || tripData?.vehicle?.id || vehicleLabel || null;
     const driverLabel = this.normalizeToLabelString(tripData?.driver?.nameCode || tripData?.driverName);
@@ -1328,11 +1375,14 @@ export class TransportJobPlanningComponent implements OnInit {
 
     const matchedVehicleType = this.reconcileControlValueWithOptions('vehicleType', this.vehicleTypeOptions);
     if (matchedVehicleType) {
-      this.selectedVehicleType = matchedVehicleType;
-      this.selectedVehicleTypeOption = {
-        id: matchedVehicleType.value,
-        vehicleType: matchedVehicleType.label
+      const vData = matchedVehicleType.data || matchedVehicleType;
+      this.selectedVehicleType = {
+        ...this.selectedVehicleType,
+        ...vData,
+        capacity: vData?.capacity ?? this.selectedVehicleType?.capacity,
+        capacityUom: vData?.capacityUom ?? this.selectedVehicleType?.capacityUom
       };
+      this.selectedVehicleTypeOption = structuredClone(this.selectedVehicleType);
     }
     const matchedOwnership = this.reconcileControlValueWithOptions('ownershipType', this.ownershipOptions);
     if (matchedOwnership) {
@@ -1947,9 +1997,8 @@ export class TransportJobPlanningComponent implements OnInit {
     if (!allPointsHaveCoords) {
       const sequencedFallback = this.buildDefaultSequencedPath(sourcePoint, groupedLocations, destinationPoint) || [sourcePoint, ...groupedLocations, destinationPoint];
       this.setRoutePathAndSegments(sequencedFallback);
-      this.routeKm = 0;
-      this.routeEtaSeconds = 0;
       this.hasOptimizedRoute = true;
+      this.syncRouteKmFromOlaDirections(this.routePath);
       return;
     }
 
@@ -1981,9 +2030,8 @@ export class TransportJobPlanningComponent implements OnInit {
     if (!allPointsHaveCoords) {
       const sequencedFallback = this.buildDefaultSequencedPath(sourcePoint, groupedLocations, destinationPoint) || [sourcePoint, ...groupedLocations, destinationPoint];
       this.setRoutePathAndSegments(sequencedFallback);
-      this.routeKm = 0;
-      this.routeEtaSeconds = 0;
       this.hasOptimizedRoute = true;
+      this.syncRouteKmFromOlaDirections(this.routePath);
       return;
     }
 
@@ -2243,9 +2291,11 @@ export class TransportJobPlanningComponent implements OnInit {
     existingByCoordinate: Map<string, RouteLocationPoint>,
     existingByLocation: Map<string, RouteLocationPoint>
   ): RouteLocationPoint | undefined {
-    const coordinateMatch = existingByCoordinate.get(this.buildCoordinateKey(lat, lng));
-    if (coordinateMatch) {
-      return coordinateMatch;
+    if (this.isValidCoordinatePair(lat, lng)) {
+      const coordinateMatch = existingByCoordinate.get(this.buildCoordinateKey(lat, lng));
+      if (coordinateMatch) {
+        return coordinateMatch;
+      }
     }
     const locationKey = this.normalizeToLabelString(location).toLowerCase();
     return locationKey ? existingByLocation.get(locationKey) : undefined;
@@ -2638,7 +2688,7 @@ export class TransportJobPlanningComponent implements OnInit {
     const intermediateWaypoints = dedupedPath.slice(1, -1).map((point) => this.formatLatLng(point));
 
     const requestId = ++this.waypointRequestId;
-    this.olaMapsService.getDirectionsBasic({
+    this.olaMapsService.getDirections({
       origin,
       destination,
       waypoints: intermediateWaypoints,
@@ -2654,15 +2704,34 @@ export class TransportJobPlanningComponent implements OnInit {
           const routeLegs = this.normalizeOlaLegsForPath(routeSummary.legs, validPath.length);
           const distanceMeters = routeLegs.reduce((sum: number, leg: OlaRouteLegSummary) => sum + Number(leg.distance || 0), 0);
           const durationSeconds = routeLegs.reduce((sum: number, leg: OlaRouteLegSummary) => sum + Number(leg.duration || 0), 0);
-          const pathWithLegMetrics = this.routePath.map((point, index) => ({
-            ...point,
-            distance: Number(routeLegs[index]?.distance || 0),
-            duration: Number(routeLegs[index]?.duration || 0)
-          }));
 
-          this.routeKm = distanceMeters > 0
-            ? Math.round((distanceMeters / 1000) * 100) / 100
-            : this.calculateStraightLineKm(validPath);
+          const validPointLegMetrics = new Map<string, OlaRouteLegSummary>();
+          validPath.forEach((point, validIndex) => {
+            if (validIndex < validPath.length - 1) {
+              const leg = routeLegs[validIndex];
+              if (leg) {
+                const key = this.buildLocationKey(point.location, point.lat, point.lng);
+                validPointLegMetrics.set(key, leg);
+              }
+            }
+          });
+
+          const pathWithLegMetrics = this.routePath.map((point) => {
+            if (!this.isValidCoordinatePair(point.lat, point.lng)) {
+              return { ...point, distance: 0, duration: 0 };
+            }
+            const key = this.buildLocationKey(point.location, point.lat, point.lng);
+            const leg = validPointLegMetrics.get(key);
+            return {
+              ...point,
+              distance: Number(leg?.distance || 0),
+              duration: Number(leg?.duration || 0)
+            };
+          });
+
+          this.routeKm = routeSummary.distanceKm > 0
+            ? routeSummary.distanceKm
+            : (distanceMeters > 0 ? Math.round((distanceMeters / 1000) * 100) / 100 : this.calculateStraightLineKm(validPath));
           this.routeEtaSeconds = durationSeconds;
           this.setRoutePathAndSegments(pathWithLegMetrics);
           return;
@@ -3161,11 +3230,37 @@ export class TransportJobPlanningComponent implements OnInit {
       jobIds: this.plannedJobs.map(j => j.id)
     }
     Payload = this.cleanObject(Payload);
-    if (this.isEditMode && this.editTripId) {
-      this.updateTripPlanning(this.editTripId, Payload);
+
+    const maxLoadKg = Number(this.plannedMaxLoad || 0);
+    const capacityKg = Number(this.vehicleCapacityKg || 0);
+
+    if (capacityKg > 0 && maxLoadKg > capacityKg) {
+      const diffKg = (maxLoadKg - capacityKg).toFixed(2).replace(/\.00$/, '').replace(/(\.\d*[1-9])0+$/, '$1');
+      const maxLoadStr = maxLoadKg.toFixed(2).replace(/\.00$/, '').replace(/(\.\d*[1-9])0+$/, '$1');
+      const capStr = capacityKg.toFixed(2).replace(/\.00$/, '').replace(/(\.\d*[1-9])0+$/, '$1');
+
+      this.confirmationService.confirm({
+        header: this.t('dialogs.vehicleCapacityWarning', 'Vehicle Capacity Exceeded Warning'),
+        message: `Planned Max Load (${maxLoadStr} ${this.weightUomLabel}) exceeds Vehicle Capacity (${capStr} ${this.weightUomLabel}) by ${diffKg} ${this.weightUomLabel}. Do you want to proceed?`,
+        icon: 'pi pi-exclamation-triangle',
+        acceptLabel: this.t('buttons.proceed', 'Proceed'),
+        rejectLabel: this.t('buttons.cancel', 'Cancel'),
+        accept: () => {
+          this.executeTripSave(Payload);
+        }
+      });
       return;
     }
-    this.allocate(Payload);
+
+    this.executeTripSave(Payload);
+  }
+
+  private executeTripSave(payload: any = {}): void {
+    if (this.isEditMode && this.editTripId) {
+      this.updateTripPlanning(this.editTripId, payload);
+      return;
+    }
+    this.allocate(payload);
   }
 
   private updateTripPlanning(tripId: string, payload: any = {}): void {
