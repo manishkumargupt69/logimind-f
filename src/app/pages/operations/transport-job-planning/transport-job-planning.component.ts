@@ -263,7 +263,8 @@ export class TransportJobPlanningComponent implements OnInit {
       page: 1,
       limit: 25,
       sortBy: 'vehicleType',
-      sortOrder: 'asc'
+      sortOrder: 'asc',
+      select: { vehicleType: true, id: true, capacity: true, capacityUom: true }
     };
   }
 
@@ -524,8 +525,8 @@ export class TransportJobPlanningComponent implements OnInit {
   }
 
   get vehicleCapacityKg(): number {
-    const capacity = this.selectedVehicleType?.data?.capacity ?? this.selectedVehicleType?.capacity;
-    const capacityUom = this.selectedVehicleType?.data?.uom ?? this.selectedVehicleType?.uom;
+    const capacity = this.selectedVehicleType?.data?.capacity ?? this.selectedVehicleType?.capacity ?? this.selectedVehicleType?.vehicleTypeData?.capacity;
+    const capacityUom = this.selectedVehicleType?.data?.capacityUom ?? this.selectedVehicleType?.capacityUom ?? this.selectedVehicleType?.data?.uom ?? this.selectedVehicleType?.uom ?? this.selectedVehicleType?.vehicleTypeData?.capacityUom;
     return this.convertWeightToKg(capacity, capacityUom);
   }
 
@@ -586,7 +587,7 @@ export class TransportJobPlanningComponent implements OnInit {
       return 'KG';
     }
 
-    if (normalized === 'MG') {
+    if (normalized === 'MG' || normalized === 'MILLIGRAM' || normalized === 'MILLIGRAMS') {
       return 'MG';
     }
     if (normalized === 'GM' || normalized === 'G' || normalized === 'GRAM' || normalized === 'GRAMS') {
@@ -598,8 +599,11 @@ export class TransportJobPlanningComponent implements OnInit {
     if (normalized === 'QTL' || normalized === 'QUINTAL' || normalized === 'QUINTALS') {
       return 'QTL';
     }
-    if (normalized === 'TONN' || normalized === 'TON' || normalized === 'TONNE' || normalized === 'TONNES') {
+    if (normalized === 'TONN' || normalized === 'TON' || normalized === 'TONS' || normalized === 'MT' || normalized === 'M/T' || normalized === 'TONNE' || normalized === 'TONNES' || normalized === 'METRIC TON' || normalized === 'METRIC TONS') {
       return 'TONN';
+    }
+    if (normalized === 'LBS' || normalized === 'LB' || normalized === 'POUND' || normalized === 'POUNDS') {
+      return 'LBS';
     }
     return 'KG';
   }
@@ -620,6 +624,8 @@ export class TransportJobPlanningComponent implements OnInit {
         return numericValue * 100;
       case 'TONN':
         return numericValue * 1000;
+      case 'LBS':
+        return numericValue * 0.45359237;
       case 'KG':
       default:
         return numericValue;
@@ -762,10 +768,27 @@ export class TransportJobPlanningComponent implements OnInit {
     }));;
   }
 
+  onVehicleTypeOptionSelect(option: any): void {
+    if (option) {
+      const selectedData = option.data || option;
+      this.selectedVehicleType = selectedData;
+      this.selectedVehicleTypeOption = structuredClone(selectedData);
+    }
+  }
+
   onVehicleTypeChange(event: any) {
     const selectedId = event?.value;
-    this.selectedVehicleType = this.vehicleTypeOptions.find(v => v.id === selectedId) || {};
-    this.selectedVehicleTypeOption = structuredClone({ id: this.selectedVehicleType.id, vehicleType: this.selectedVehicleType.vehicleType });
+    if (!selectedId) {
+      this.selectedVehicleType = {};
+      this.selectedVehicleTypeOption = null;
+      return;
+    }
+    const found = (this.vehicleTypeOptions || []).find(v => v.id === selectedId || v.value === selectedId);
+    if (found) {
+      const selectedData = found.data || found;
+      this.selectedVehicleType = selectedData;
+      this.selectedVehicleTypeOption = structuredClone(selectedData);
+    }
   }
 
   onVehicleChange(event: any): void {
@@ -795,6 +818,15 @@ export class TransportJobPlanningComponent implements OnInit {
       driverId: driverId || null,
       settlementId: this.vehicleOwnershipType === 'Own' ? selectedVehicle?.id : null
     });
+
+    if (selectedVehicle?.vehicleType) {
+      const vType = selectedVehicle.vehicleType;
+      this.selectedVehicleType = vType;
+      this.selectedVehicleTypeOption = structuredClone(vType);
+      if (vType.id) {
+        this.hubLoadingForm.patchValue({ vehicleType: vType.id }, { emitEvent: false });
+      }
+    }
   }
 
   onOpenBookingDialog(event: any, bookingRequest: any) {
@@ -946,7 +978,7 @@ export class TransportJobPlanningComponent implements OnInit {
     const payload = {
       include: {
         ownershipType: { select: { id: true, codeValue: true } },
-        vehicleType: { select: { id: true, vehicleType: true } },
+        vehicleType: { select: { id: true, vehicleType: true, capacity: true, capacityUom: true } },
         vehicle: { select: { id: true, vehicleNumber: true } },
         driver: { select: { id: true, nameCode: true } },
         bookingJobs: true,
@@ -1011,12 +1043,24 @@ export class TransportJobPlanningComponent implements OnInit {
         : ownershipRaw) ||
       ownershipFallbackRaw ||
       null;
-    const vehicleTypeLabel = this.normalizeToLabelString(tripData?.vehicleType?.vehicleType || tripData?.vehicleType);
+    const vehicleTypeData = typeof tripData?.vehicleType === 'object' ? tripData.vehicleType : null;
+    const vehicleTypeLabel = this.normalizeToLabelString(vehicleTypeData?.vehicleType || tripData?.vehicleType);
     const vehicleTypeValue =
       tripData?.vehicleTypeId ||
-      tripData?.vehicleType?.id ||
+      vehicleTypeData?.id ||
       vehicleTypeLabel ||
       null;
+
+    if (vehicleTypeData) {
+      this.selectedVehicleType = {
+        ...vehicleTypeData,
+        capacity: vehicleTypeData.capacity,
+        capacityUom: vehicleTypeData.capacityUom
+      };
+      this.selectedVehicleTypeOption = structuredClone(this.selectedVehicleType);
+    } else if (vehicleTypeValue) {
+      this.selectedVehicleTypeOption = { id: vehicleTypeValue, vehicleType: vehicleTypeLabel };
+    }
     const vehicleLabel = this.normalizeToLabelString(tripData?.vehicle?.vehicleNumber || tripData?.vehicleNumber);
     const vehicleValue = tripData?.vehicleId || tripData?.vehicle?.id || vehicleLabel || null;
     const driverLabel = this.normalizeToLabelString(tripData?.driver?.nameCode || tripData?.driverName);
@@ -1328,11 +1372,14 @@ export class TransportJobPlanningComponent implements OnInit {
 
     const matchedVehicleType = this.reconcileControlValueWithOptions('vehicleType', this.vehicleTypeOptions);
     if (matchedVehicleType) {
-      this.selectedVehicleType = matchedVehicleType;
-      this.selectedVehicleTypeOption = {
-        id: matchedVehicleType.value,
-        vehicleType: matchedVehicleType.label
+      const vData = matchedVehicleType.data || matchedVehicleType;
+      this.selectedVehicleType = {
+        ...this.selectedVehicleType,
+        ...vData,
+        capacity: vData?.capacity ?? this.selectedVehicleType?.capacity,
+        capacityUom: vData?.capacityUom ?? this.selectedVehicleType?.capacityUom
       };
+      this.selectedVehicleTypeOption = structuredClone(this.selectedVehicleType);
     }
     const matchedOwnership = this.reconcileControlValueWithOptions('ownershipType', this.ownershipOptions);
     if (matchedOwnership) {

@@ -109,6 +109,7 @@
             [optionLabel]="'vehicleType'" [optionValue]="'id'" [labelField]="'vehicleType'" (onResponse)="onVehicleTypeResponse($event)"
             [value]="hubLoadingForm.get('vehicleType')?.value" [selectedOptionData]="selectedVehicleTypeOption"
             [placeholder]="t('placeholder.selectVehicleType', 'Select Vehicle Type')" [disabled]="!selectedMode"
+            (optionSelect)="onVehicleTypeOptionSelect($event)"
             (valueChange)="hubLoadingForm.get('vehicleType')?.setValue($event); onVehicleTypeChange({ value: $event })">
           </app-lazy-dropdown>
           <div class="error-message"
