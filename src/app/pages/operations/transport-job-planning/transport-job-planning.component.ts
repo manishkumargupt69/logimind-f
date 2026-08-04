@@ -8,6 +8,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, FormArray, Validators, FormControl } from '@angular/forms';
 import { BookingRequestCreateComponent } from '../../booking-request/booking-request-create/booking-request-create.component';
 import { ConfirmationService, MessageService } from 'primeng/api';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { DialogModule } from 'primeng/dialog';
 import { DropdownModule } from 'primeng/dropdown';
 import { CalendarModule } from 'primeng/calendar';
@@ -197,6 +198,7 @@ interface RouteSegmentViewRow extends RouteSegmentRow {
     LazyDropdownComponent,
     DynamicMapViewerComponent,
     BookingRequestCreateComponent,
+    ConfirmDialogModule,
     primeNgModules
   ],
   providers: [
@@ -216,6 +218,7 @@ export class TransportJobPlanningComponent implements OnInit {
   private route = inject(Router);
   private http = inject(HttpClient);
   private olaMapsService = inject(OlaMapsService);
+  private confirmationService = inject(ConfirmationService);
   activeTab: string = '0';
   layoutMode: 'tabs' | 'list' = 'tabs';
 
@@ -3227,11 +3230,37 @@ export class TransportJobPlanningComponent implements OnInit {
       jobIds: this.plannedJobs.map(j => j.id)
     }
     Payload = this.cleanObject(Payload);
-    if (this.isEditMode && this.editTripId) {
-      this.updateTripPlanning(this.editTripId, Payload);
+
+    const maxLoadKg = Number(this.plannedMaxLoad || 0);
+    const capacityKg = Number(this.vehicleCapacityKg || 0);
+
+    if (capacityKg > 0 && maxLoadKg > capacityKg) {
+      const diffKg = (maxLoadKg - capacityKg).toFixed(2).replace(/\.00$/, '').replace(/(\.\d*[1-9])0+$/, '$1');
+      const maxLoadStr = maxLoadKg.toFixed(2).replace(/\.00$/, '').replace(/(\.\d*[1-9])0+$/, '$1');
+      const capStr = capacityKg.toFixed(2).replace(/\.00$/, '').replace(/(\.\d*[1-9])0+$/, '$1');
+
+      this.confirmationService.confirm({
+        header: this.t('dialogs.vehicleCapacityWarning', 'Vehicle Capacity Exceeded Warning'),
+        message: `Planned Max Load (${maxLoadStr} ${this.weightUomLabel}) exceeds Vehicle Capacity (${capStr} ${this.weightUomLabel}) by ${diffKg} ${this.weightUomLabel}. Do you want to proceed?`,
+        icon: 'pi pi-exclamation-triangle',
+        acceptLabel: this.t('buttons.proceed', 'Proceed'),
+        rejectLabel: this.t('buttons.cancel', 'Cancel'),
+        accept: () => {
+          this.executeTripSave(Payload);
+        }
+      });
       return;
     }
-    this.allocate(Payload);
+
+    this.executeTripSave(Payload);
+  }
+
+  private executeTripSave(payload: any = {}): void {
+    if (this.isEditMode && this.editTripId) {
+      this.updateTripPlanning(this.editTripId, payload);
+      return;
+    }
+    this.allocate(payload);
   }
 
   private updateTripPlanning(tripId: string, payload: any = {}): void {

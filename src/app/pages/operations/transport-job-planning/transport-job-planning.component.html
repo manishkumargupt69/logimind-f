@@ -632,6 +632,8 @@
   (reorderError)="onRouteReorderError($event)">
 </app-dynamic-map-viewer>
 
+<p-confirmDialog [style]="{width: '450px'}" appendTo="body"></p-confirmDialog>
+
 <p-dialog [header]="t('dialogs.advancedFilters', 'Advanced Filters')" [(visible)]="isAdvancedFilterVisible"
   [modal]="true" [style]="{width: '72vw'}" [draggable]="false" [resizable]="false" styleClass="trip-filter-dialog">
   <form [formGroup]="filterForm">
