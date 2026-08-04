@@ -5303,6 +5303,20 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.loadBookingForEdit();
   }
 
+  get isBookingConfirmed(): boolean {
+    if (this.fromPage === 'CN') {
+      return this.gcStatus === 'Confirmed' || this.brStatus === 'Confirmed';
+    }
+    return this.brStatus === 'Confirmed';
+  }
+
+  get currentTargetBookingId(): string | null {
+    if (this.fromPage === 'BR') {
+      return (this.bookingId || this.selectedData?.id) || null;
+    }
+    return (this.bookingForm?.get('bookingRequestId')?.value || this.prefillBookingRequest?.id || this.bookingId) || null;
+  }
+
   canShowUpdateJobsButton(): boolean {
     const isExecutionTab = this.currentStep === this.bookingExecutionPlanStepNumber ||
       this.steps[this.currentStep - 1]?.tabKey === 'tab_booking_execution';
