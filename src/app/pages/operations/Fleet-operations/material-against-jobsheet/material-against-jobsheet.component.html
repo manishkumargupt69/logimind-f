@@ -91,8 +91,25 @@
     <div class="flex flex-col gap-2 mt-2">
       <label class="font-medium text-gray-700">{{ t('label.issueQty', 'Issue Qty') }} <span
           class="text-red-500">*</span></label>
-      <p-inputNumber [(ngModel)]="issueQty" [min]="0" [placeholder]="t('placeholder.qtyPlaceholder', 'e.g. 1')"
+      <p-inputNumber [(ngModel)]="issueQty" (ngModelChange)="onIssueQtyChange()" [min]="0" [placeholder]="t('placeholder.qtyPlaceholder', 'e.g. 1')"
         class="w-full" styleClass="w-full"></p-inputNumber>
+    </div>
+
+    <!-- Serial Numbers (if item requires serial number) -->
+    <div class="flex flex-col gap-2" *ngIf="requiresSerialNumber(selectedMaterialForIssue) && issueQty && issueQty > 0">
+      <label class="font-medium text-gray-700">
+        {{ t('label.serialNumbers', 'Serial Numbers') }} <span class="text-red-500">*</span>
+      </label>
+      <div class="flex items-center justify-between p-3 bg-gray-50 border border-gray-200 rounded-md">
+        <div class="flex flex-col">
+          <span class="text-sm font-semibold text-gray-800">
+            {{ issueSerialNos.length }} / {{ issueQty }} {{ t('label.serialsEntered', 'Serial Numbers Entered') }}
+          </span>
+        </div>
+        <button pButton type="button"
+          [label]="issueSerialNos.length === issueQty ? t('buttons.editSerials', 'Edit Serials') : t('buttons.addSerials', 'Add Serials')"
+          icon="pi pi-list" class="p-button-outlined p-button-sm" (click)="openIssueSerialDialog()"></button>
+      </div>
     </div>
 
     <div class="flex flex-col gap-2">
@@ -150,8 +167,25 @@
     <div class="flex flex-col gap-2 mt-2">
       <label class="font-medium text-gray-700">{{ t('label.returnedQty', 'Returned Qty') }} <span
           class="text-red-500">*</span></label>
-      <p-inputNumber [(ngModel)]="returnedQty" [min]="0" [placeholder]="t('placeholder.qtyPlaceholder', 'e.g. 1')"
+      <p-inputNumber [(ngModel)]="returnedQty" (ngModelChange)="onReturnedQtyChange()" [min]="0" [placeholder]="t('placeholder.qtyPlaceholder', 'e.g. 1')"
         class="w-full" styleClass="w-full"></p-inputNumber>
+    </div>
+
+    <!-- Serial Numbers (if item requires serial number) -->
+    <div class="flex flex-col gap-2" *ngIf="requiresSerialNumber(selectedMaterialForReturn) && returnedQty && returnedQty > 0">
+      <label class="font-medium text-gray-700">
+        {{ t('label.serialNumbers', 'Serial Numbers') }} <span class="text-red-500">*</span>
+      </label>
+      <div class="flex items-center justify-between p-3 bg-gray-50 border border-gray-200 rounded-md">
+        <div class="flex flex-col">
+          <span class="text-sm font-semibold text-gray-800">
+            {{ returnSerialNos.length }} / {{ returnedQty }} {{ t('label.serialsEntered', 'Serial Numbers Entered') }}
+          </span>
+        </div>
+        <button pButton type="button"
+          [label]="returnSerialNos.length === returnedQty ? t('buttons.editSerials', 'Edit Serials') : t('buttons.addSerials', 'Add Serials')"
+          icon="pi pi-list" class="p-button-outlined p-button-sm" (click)="openReturnSerialDialog()"></button>
+      </div>
     </div>
 
     <div class="flex flex-col gap-2">
@@ -171,14 +205,33 @@
   </ng-template>
 </p-dialog>
 
-<!-- Inline Remarks Dialog -->
-<p-dialog [(visible)]="showInlineRemarksDialog" [header]="t('dialogs.inlineRemarks', 'Provide Remarks')" [modal]="true"
-  [style]="{width: '400px'}" (onHide)="cancelInlineRemarks()">
-  <div class="flex flex-col gap-4 py-2">
+<!-- Inline Remarks / Issue Dialog -->
+<p-dialog [(visible)]="showInlineRemarksDialog" [header]="inlinePendingPayload?.requiresSerial ? t('dialogs.issueMaterialDetails', 'Issue Material Details') : t('dialogs.inlineRemarks', 'Provide Remarks')" [modal]="true"
+  [style]="{width: '450px'}" (onHide)="cancelInlineRemarks()">
+  <div class="flex flex-col gap-4 py-2" *ngIf="inlinePendingPayload">
+
+    <!-- Summary Details for Inline Issue -->
+    <div *ngIf="inlinePendingPayload.requiresSerial" class="grid grid-cols-12 gap-y-2 text-sm bg-gray-50 p-3 rounded-md border border-gray-200 text-gray-800">
+      <div class="col-span-5 font-medium text-gray-600">{{ t('label.itemCode', 'Item Code') }}</div>
+      <div class="col-span-1 text-center">:</div>
+      <div class="col-span-6 font-semibold">{{ inlinePendingPayload.row?.item?.itemCode || inlinePendingPayload.row?.itemCode || '' }}</div>
+
+      <div class="col-span-5 font-medium text-gray-600">{{ t('label.itemName', 'Item Name') }}</div>
+      <div class="col-span-1 text-center">:</div>
+      <div class="col-span-6 font-semibold">{{ inlinePendingPayload.row?.item?.itemName || inlinePendingPayload.row?.itemName || '' }}</div>
+
+      <div class="col-span-5 font-medium text-gray-600">{{ t('label.issueQty', 'Issue Qty') }}</div>
+      <div class="col-span-1 text-center">:</div>
+      <div class="col-span-6 font-semibold font-bold text-blue-700">{{ inlinePendingPayload.deltaQty }}</div>
+    </div>
+
     <div class="flex flex-col gap-2">
-      <label class="font-medium text-gray-700">{{ t('label.remarks', 'Remarks') }} <span class="text-red-500">*</span></label>
-      <textarea pTextarea [(ngModel)]="inlineRemarks" [placeholder]="t('placeholder.enterRemarks', 'Enter reason for issuing less than approved qty...')"
-        rows="4" class="w-full"></textarea>
+      <label class="font-medium text-gray-700">
+        {{ t('label.remarks', 'Remarks') }}
+        <span *ngIf="inlinePendingPayload.requiresRemarks" class="text-red-500">*</span>
+      </label>
+      <textarea pTextarea [(ngModel)]="inlineRemarks" [placeholder]="t('placeholder.enterRemarks', 'Enter Remarks')"
+        rows="3" class="w-full"></textarea>
     </div>
   </div>
 
@@ -191,3 +244,14 @@
     </div>
   </ng-template>
 </p-dialog>
+
+<!-- Common Serial Number Dialog Component -->
+<app-serial-no-dialog
+  [visible]="serialDialogVisible"
+  [title]="t('dialogs.addSerialNumbers', 'Add Serial Numbers')"
+  [serialQty]="serialQty"
+  [initialSerials]="initialSerials"
+  [readonly]="false"
+  (onClose)="closeSerialDialog()"
+  (onSave)="saveSerials($event)">
+</app-serial-no-dialog>

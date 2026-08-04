@@ -10,6 +10,7 @@ import { ButtonModule } from 'primeng/button';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { TextareaModule } from 'primeng/textarea';
 import { TabViewModule } from 'primeng/tabview';
+import { InputTextModule } from 'primeng/inputtext';
 
 import { MasterListComponent } from '@/shared/master-list.component';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
@@ -19,6 +20,7 @@ import { CommonFunctionService } from '@/shared/services/common-function.service
 import { UtilityService } from '@/layout/service/utility.service';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { MaterialAgainstJobsheetService } from './material-against-jobsheet.service';
+import { SerialNoDialogComponent } from '@/shared/components/serial-no-dialog/serialNo-dialog.component';
 
 @Component({
   selector: 'app-material-against-jobsheet',
@@ -32,8 +34,10 @@ import { MaterialAgainstJobsheetService } from './material-against-jobsheet.serv
     DialogModule,
     ButtonModule,
     InputNumberModule,
+    InputTextModule,
     TextareaModule,
-    TabViewModule
+    TabViewModule,
+    SerialNoDialogComponent
   ],
   templateUrl: './material-against-jobsheet.component.html',
   styleUrl: './material-against-jobsheet.component.scss'
@@ -105,6 +109,13 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
   issueQty: number | null = null;
   issueRemarks: string = '';
   inventoryStockQty: number = 0;
+  issueSerialNos: string[] = [];
+
+  // Serial No Dialog State (Shared app-serial-no-dialog component)
+  serialDialogVisible = false;
+  serialQty = 0;
+  initialSerials: string[] = [];
+  serialDialogMode: 'issue' | 'inlineIssue' | 'return' | 'inlineReturn' = 'issue';
 
   // Return Material Dialog State
   showReturnDialog = false;
@@ -112,11 +123,13 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
   selectedMaterialForReturn: any = null;
   returnedQty: number | null = null;
   returnRemarks: string = '';
+  returnSerialNos: string[] = [];
 
-  // Inline Edit Remarks State
+  // Inline Edit Remarks / Issue State
   showInlineRemarksDialog = false;
   inlineRemarks = '';
   inlinePendingPayload: any = null;
+  inlineSerialNos: string[] = [];
 
   // Toolbar permissions (shared layout)
   showAdd = false;
@@ -186,7 +199,8 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
           select: {
             itemCode: true,
             itemName: true,
-            id: true
+            id: true,
+            serialNumber: true
           }
         },
         store: {
@@ -233,7 +247,7 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
           }
         },
         jobSheet: { select: { jobSheetNumber: true, locationId: true } },
-        item: { select: { itemCode: true, itemName: true, id: true } },
+        item: { select: { itemCode: true, itemName: true, id: true, serialNumber: true } },
         store: { select: { id: true, storeName: true } },
         itemSubGroup: {
           select: {
@@ -274,7 +288,7 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
           }
         },
         jobSheet: { select: { jobSheetNumber: true, locationId: true } },
-        item: { select: { itemCode: true, itemName: true, id: true } },
+        item: { select: { itemCode: true, itemName: true, id: true, serialNumber: true } },
         store: { select: { id: true, storeName: true } },
         itemSubGroup: {
           select: {
@@ -448,6 +462,101 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
     });
   }
 
+  requiresSerialNumber(materialOrRow: any): boolean {
+    if (!materialOrRow) return false;
+    return !!(materialOrRow.item?.serialNumber === true || materialOrRow.serialNumber === true);
+  }
+
+  trackByIndex(index: number): number {
+    return index;
+  }
+
+  onIssueQtyChange() {
+    if (this.issueSerialNos.length !== Math.floor(this.issueQty || 0)) {
+      this.issueSerialNos = [];
+    }
+  }
+
+  onReturnedQtyChange() {
+    if (this.returnSerialNos.length !== Math.floor(this.returnedQty || 0)) {
+      this.returnSerialNos = [];
+    }
+  }
+
+  openIssueSerialDialog() {
+    if (!this.issueQty || this.issueQty <= 0) {
+      this.utilityService.showWarn(this.t('errorMessages.enterValidIssueQty', 'Please enter a valid issue quantity.'));
+      return;
+    }
+    this.serialQty = Math.floor(this.issueQty);
+    this.initialSerials = [...this.issueSerialNos];
+    this.serialDialogMode = 'issue';
+    this.serialDialogVisible = true;
+  }
+
+  openReturnSerialDialog() {
+    if (!this.returnedQty || this.returnedQty <= 0) {
+      this.utilityService.showWarn(this.t('errorMessages.enterValidReturnedQty', 'Please enter a valid returned quantity.'));
+      return;
+    }
+    this.serialQty = Math.floor(this.returnedQty);
+    this.initialSerials = [...this.returnSerialNos];
+    this.serialDialogMode = 'return';
+    this.serialDialogVisible = true;
+  }
+
+  closeSerialDialog() {
+    this.serialDialogVisible = false;
+    if ((this.serialDialogMode === 'inlineIssue' || this.serialDialogMode === 'inlineReturn') && this.inlinePendingPayload) {
+      const payload = this.inlinePendingPayload;
+      payload.row[payload.field] = payload.oldValue;
+      const api = payload.api || payload.node?.api || payload.node?.gridApi;
+      if (api) api.applyTransaction({ update: [payload.row] });
+      this.inlinePendingPayload = null;
+    }
+  }
+
+  saveSerials(serials: string[]) {
+    this.serialDialogVisible = false;
+    if (this.serialDialogMode === 'issue') {
+      this.issueSerialNos = serials;
+    } else if (this.serialDialogMode === 'return') {
+      this.returnSerialNos = serials;
+    } else if (this.serialDialogMode === 'inlineIssue' && this.inlinePendingPayload) {
+      this.inlineSerialNos = serials;
+      const payload = this.inlinePendingPayload;
+      if (payload.requiresRemarks) {
+        this.inlineRemarks = '';
+        this.showInlineRemarksDialog = true;
+      } else {
+        this.executeInlineIssue(
+          payload.row.id,
+          payload.deltaQty,
+          '',
+          serials,
+          payload.node,
+          payload.field,
+          payload.oldValue,
+          payload.api
+        );
+        this.inlinePendingPayload = null;
+      }
+    } else if (this.serialDialogMode === 'inlineReturn' && this.inlinePendingPayload) {
+      const payload = this.inlinePendingPayload;
+      this.executeInlineReturn(
+        payload.row.id,
+        payload.returnedQty,
+        '',
+        serials,
+        payload.node,
+        payload.field,
+        payload.oldValue,
+        payload.api
+      );
+      this.inlinePendingPayload = null;
+    }
+  }
+
   confirmDelete(ids: string | string[]) {
     this.utilityService.showWarn('Delete operation is not supported for material against jobsheet.');
   }
@@ -470,6 +579,7 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
     this.issueQty = pending > 0 ? pending : 0;
     this.issueRemarks = '';
     this.inventoryStockQty = 0;
+    this.issueSerialNos = [];
 
     const locationId = this.selectedMaterialForIssue.locationId || this.selectedMaterialForIssue.jobSheet?.locationId;
     const storeId = this.selectedMaterialForIssue.storeId || this.selectedMaterialForIssue.store?.id;
@@ -509,11 +619,24 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
       return;
     }
 
+    if (this.requiresSerialNumber(this.selectedMaterialForIssue)) {
+      const requiredQty = Math.floor(this.issueQty);
+      if (this.issueSerialNos.length !== requiredQty) {
+        this.openIssueSerialDialog();
+        return;
+      }
+    }
+
     this.isSubmitting = true;
+    const serialNos = this.requiresSerialNumber(this.selectedMaterialForIssue)
+      ? this.issueSerialNos
+      : [];
+
     const payload = {
       materialAgainstJsId: this.selectedMaterialForIssue.id,
       issueQty: this.issueQty,
-      remarks: this.issueRemarks
+      remarks: this.issueRemarks,
+      serialNos: serialNos
     };
 
     this.materialAgainstJobsheetService.issueMaterial(payload).subscribe({
@@ -521,6 +644,7 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
         this.utilityService.showSuccess(this.t('successMessages.materialIssued', 'Material issued successfully.'));
         this.showIssueDialog = false;
         this.isSubmitting = false;
+        this.issueSerialNos = [];
         this.getPendingData(this.pendingLastPayload);
       },
       error: (err) => {
@@ -581,8 +705,10 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
       return;
     }
 
-    // 2. newValue < approvedQty => open remarks modal
-    if (newValue < approvedQty) {
+    const isSerialReq = this.requiresSerialNumber(row);
+    const isRemarksReq = newValue < approvedQty;
+
+    if (isSerialReq) {
       this.inlinePendingPayload = {
         type: 'issue',
         node: event.node,
@@ -591,16 +717,38 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
         oldValue: event.oldValue,
         row: row,
         newValue: newValue,
-        deltaQty: deltaQty
+        deltaQty: deltaQty,
+        requiresSerial: true,
+        requiresRemarks: isRemarksReq
+      };
+      this.serialQty = Math.floor(deltaQty);
+      this.initialSerials = [];
+      this.serialDialogMode = 'inlineIssue';
+      this.serialDialogVisible = true;
+      return;
+    }
+
+    if (isRemarksReq) {
+      this.inlinePendingPayload = {
+        type: 'issue',
+        node: event.node,
+        api: event.api,
+        field: field,
+        oldValue: event.oldValue,
+        row: row,
+        newValue: newValue,
+        deltaQty: deltaQty,
+        requiresSerial: false,
+        requiresRemarks: true
       };
       this.inlineRemarks = '';
       this.showInlineRemarksDialog = true;
       return;
     }
 
-    // 3. newValue == approvedQty => call API with blank remarks
-    if (newValue === approvedQty) {
-      this.executeInlineIssue(row.id, deltaQty, '', event.node, field, event.oldValue, event.api);
+    // 3. newValue == approvedQty and no serial number required => call API with blank remarks & empty serialNos
+    if (newValue === approvedQty && !isSerialReq) {
+      this.executeInlineIssue(row.id, deltaQty, '', [], event.node, field, event.oldValue, event.api);
     }
   }
 
@@ -626,22 +774,68 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.executeInlineReturn(row.id, newValue, '', event.node, field, event.oldValue, event.api);
+    const isSerialReq = this.requiresSerialNumber(row);
+    if (isSerialReq) {
+      this.inlinePendingPayload = {
+        type: 'return',
+        node: event.node,
+        api: event.api,
+        field: field,
+        oldValue: event.oldValue,
+        row: row,
+        newValue: newValue,
+        returnedQty: newValue,
+        requiresSerial: true
+      };
+      this.serialQty = Math.floor(newValue);
+      this.initialSerials = [];
+      this.serialDialogMode = 'inlineReturn';
+      this.serialDialogVisible = true;
+      return;
+    }
+
+    this.executeInlineReturn(row.id, newValue, '', [], event.node, field, event.oldValue, event.api);
   }
 
   confirmInlineRemarks() {
-    if (!this.inlineRemarks || this.inlineRemarks.trim() === '') {
+    const payload = this.inlinePendingPayload;
+    if (!payload) return;
+
+    if (payload.type === 'return') {
+      if (!this.inlineRemarks || this.inlineRemarks.trim() === '') {
+        this.utilityService.showWarn(this.t('errorMessages.remarksRequired', 'Remarks are required.'));
+        return;
+      }
+      this.showInlineRemarksDialog = false;
+      this.executeInlineReturn(payload.row.id, payload.newValue, this.inlineRemarks, [], payload.node, payload.field, payload.oldValue, payload.api);
+      this.inlinePendingPayload = null;
+      return;
+    }
+
+    // Issue flow
+    if (payload.requiresSerial) {
+      const qty = Math.floor(payload.deltaQty);
+      const filledSerials = this.inlineSerialNos.map((s) => (s || '').trim()).filter((s) => s.length > 0);
+      if (filledSerials.length < qty) {
+        this.utilityService.showWarn(this.t('errorMessages.enterAllSerialNumbers', 'Please enter serial number(s) for all issued items.'));
+        return;
+      }
+      if (new Set(filledSerials).size !== filledSerials.length) {
+        this.utilityService.showWarn(this.t('errorMessages.duplicateSerialNumbers', 'Duplicate serial numbers are not allowed.'));
+        return;
+      }
+    }
+
+    if (payload.requiresRemarks && (!this.inlineRemarks || this.inlineRemarks.trim() === '')) {
       this.utilityService.showWarn(this.t('errorMessages.remarksRequired', 'Remarks are required when issuing less than approved quantity.'));
       return;
     }
-    const payload = this.inlinePendingPayload;
+
+    const serialNos = payload.requiresSerial ? this.inlineSerialNos.map((s) => (s || '').trim()) : [];
     this.showInlineRemarksDialog = false;
-    if (payload?.type === 'return') {
-      this.executeInlineReturn(payload.row.id, payload.newValue, this.inlineRemarks, payload.node, payload.field, payload.oldValue, payload.api);
-    } else {
-      this.executeInlineIssue(payload.row.id, payload.deltaQty, this.inlineRemarks, payload.node, payload.field, payload.oldValue, payload.api);
-    }
+    this.executeInlineIssue(payload.row.id, payload.deltaQty, this.inlineRemarks, serialNos, payload.node, payload.field, payload.oldValue, payload.api);
     this.inlinePendingPayload = null;
+    this.inlineSerialNos = [];
   }
 
   cancelInlineRemarks() {
@@ -653,13 +847,15 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
     }
     this.showInlineRemarksDialog = false;
     this.inlinePendingPayload = null;
+    this.inlineSerialNos = [];
   }
 
-  executeInlineIssue(id: string, issueQty: number, remarks: string, node: any, field: string, oldValue: any, gridApi?: any) {
+  executeInlineIssue(id: string, issueQty: number, remarks: string, serialNos: string[], node: any, field: string, oldValue: any, gridApi?: any) {
     const apiPayload = {
       materialAgainstJsId: id,
       issueQty: issueQty,
-      remarks: remarks
+      remarks: remarks,
+      serialNos: serialNos
     };
 
     this.materialAgainstJobsheetService.issueMaterial(apiPayload).subscribe({
@@ -681,11 +877,12 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
     });
   }
 
-  executeInlineReturn(id: string, returnedQty: number, remarks: string, node: any, field: string, oldValue: any, gridApi?: any) {
+  executeInlineReturn(id: string, returnedQty: number, remarks: string, serialNos: string[], node: any, field: string, oldValue: any, gridApi?: any) {
     const apiPayload = {
       materialAgainstJsId: id,
       returnedQty: returnedQty,
-      remarks: remarks
+      remarks: remarks,
+      serialNos: serialNos
     };
 
     this.materialAgainstJobsheetService.returnMaterial(apiPayload).subscribe({
@@ -715,7 +912,6 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
 
   // --- Return Material Logic ---
   onReturnMaterial(selectedRow: any) {
-    console.log("selected ", selectedRow)
     const rows = Array.isArray(selectedRow) ? selectedRow : (selectedRow ? [selectedRow] : []);
     if (rows.length === 0) {
       this.utilityService.showWarn(this.t('errorMessages.selectSingleRecord', 'Please select a record.'));
@@ -730,6 +926,7 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
     const toBeReturned = this.selectedMaterialForReturn.toBeReturnedQty ?? 0;
     this.returnedQty = toBeReturned > 0 ? toBeReturned : 0;
     this.returnRemarks = '';
+    this.returnSerialNos = [];
 
     this.showReturnDialog = true;
   }
@@ -746,11 +943,24 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
       return;
     }
 
+    if (this.requiresSerialNumber(this.selectedMaterialForReturn)) {
+      const requiredQty = Math.floor(this.returnedQty);
+      if (this.returnSerialNos.length !== requiredQty) {
+        this.openReturnSerialDialog();
+        return;
+      }
+    }
+
     this.isSubmittingReturn = true;
+    const serialNos = this.requiresSerialNumber(this.selectedMaterialForReturn)
+      ? this.returnSerialNos
+      : [];
+
     const payload = {
       materialAgainstJsId: this.selectedMaterialForReturn.id,
       returnedQty: this.returnedQty,
-      remarks: this.returnRemarks
+      remarks: this.returnRemarks,
+      serialNos: serialNos
     };
 
     this.materialAgainstJobsheetService.returnMaterial(payload).subscribe({
@@ -758,6 +968,7 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
         this.utilityService.showSuccess(this.t('successMessages.materialReturned', 'Material returned successfully.'));
         this.showReturnDialog = false;
         this.isSubmittingReturn = false;
+        this.returnSerialNos = [];
         this.getReturnData(this.returnLastPayload);
       },
       error: (err) => {
