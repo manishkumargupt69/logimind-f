@@ -1947,9 +1947,8 @@ export class TransportJobPlanningComponent implements OnInit {
     if (!allPointsHaveCoords) {
       const sequencedFallback = this.buildDefaultSequencedPath(sourcePoint, groupedLocations, destinationPoint) || [sourcePoint, ...groupedLocations, destinationPoint];
       this.setRoutePathAndSegments(sequencedFallback);
-      this.routeKm = 0;
-      this.routeEtaSeconds = 0;
       this.hasOptimizedRoute = true;
+      this.syncRouteKmFromOlaDirections(this.routePath);
       return;
     }
 
@@ -1981,9 +1980,8 @@ export class TransportJobPlanningComponent implements OnInit {
     if (!allPointsHaveCoords) {
       const sequencedFallback = this.buildDefaultSequencedPath(sourcePoint, groupedLocations, destinationPoint) || [sourcePoint, ...groupedLocations, destinationPoint];
       this.setRoutePathAndSegments(sequencedFallback);
-      this.routeKm = 0;
-      this.routeEtaSeconds = 0;
       this.hasOptimizedRoute = true;
+      this.syncRouteKmFromOlaDirections(this.routePath);
       return;
     }
 
@@ -2243,9 +2241,11 @@ export class TransportJobPlanningComponent implements OnInit {
     existingByCoordinate: Map<string, RouteLocationPoint>,
     existingByLocation: Map<string, RouteLocationPoint>
   ): RouteLocationPoint | undefined {
-    const coordinateMatch = existingByCoordinate.get(this.buildCoordinateKey(lat, lng));
-    if (coordinateMatch) {
-      return coordinateMatch;
+    if (this.isValidCoordinatePair(lat, lng)) {
+      const coordinateMatch = existingByCoordinate.get(this.buildCoordinateKey(lat, lng));
+      if (coordinateMatch) {
+        return coordinateMatch;
+      }
     }
     const locationKey = this.normalizeToLabelString(location).toLowerCase();
     return locationKey ? existingByLocation.get(locationKey) : undefined;
@@ -2638,7 +2638,7 @@ export class TransportJobPlanningComponent implements OnInit {
     const intermediateWaypoints = dedupedPath.slice(1, -1).map((point) => this.formatLatLng(point));
 
     const requestId = ++this.waypointRequestId;
-    this.olaMapsService.getDirectionsBasic({
+    this.olaMapsService.getDirections({
       origin,
       destination,
       waypoints: intermediateWaypoints,
@@ -2654,15 +2654,34 @@ export class TransportJobPlanningComponent implements OnInit {
           const routeLegs = this.normalizeOlaLegsForPath(routeSummary.legs, validPath.length);
           const distanceMeters = routeLegs.reduce((sum: number, leg: OlaRouteLegSummary) => sum + Number(leg.distance || 0), 0);
           const durationSeconds = routeLegs.reduce((sum: number, leg: OlaRouteLegSummary) => sum + Number(leg.duration || 0), 0);
-          const pathWithLegMetrics = this.routePath.map((point, index) => ({
-            ...point,
-            distance: Number(routeLegs[index]?.distance || 0),
-            duration: Number(routeLegs[index]?.duration || 0)
-          }));
 
-          this.routeKm = distanceMeters > 0
-            ? Math.round((distanceMeters / 1000) * 100) / 100
-            : this.calculateStraightLineKm(validPath);
+          const validPointLegMetrics = new Map<string, OlaRouteLegSummary>();
+          validPath.forEach((point, validIndex) => {
+            if (validIndex < validPath.length - 1) {
+              const leg = routeLegs[validIndex];
+              if (leg) {
+                const key = this.buildLocationKey(point.location, point.lat, point.lng);
+                validPointLegMetrics.set(key, leg);
+              }
+            }
+          });
+
+          const pathWithLegMetrics = this.routePath.map((point) => {
+            if (!this.isValidCoordinatePair(point.lat, point.lng)) {
+              return { ...point, distance: 0, duration: 0 };
+            }
+            const key = this.buildLocationKey(point.location, point.lat, point.lng);
+            const leg = validPointLegMetrics.get(key);
+            return {
+              ...point,
+              distance: Number(leg?.distance || 0),
+              duration: Number(leg?.duration || 0)
+            };
+          });
+
+          this.routeKm = routeSummary.distanceKm > 0
+            ? routeSummary.distanceKm
+            : (distanceMeters > 0 ? Math.round((distanceMeters / 1000) * 100) / 100 : this.calculateStraightLineKm(validPath));
           this.routeEtaSeconds = durationSeconds;
           this.setRoutePathAndSegments(pathWithLegMetrics);
           return;
