@@ -129,22 +129,45 @@ readonly t = this.translationService.translate.bind(this.translationService);
 
   openAddJobDialog(targetIndex?: number) {
     this.addJobFormData = this.getDefaultAddJobFormData();
-    if (this.bookingJobsTable.length > 0) {
-      this.addJobFormData.insertAfterIndex = (targetIndex !== undefined && targetIndex !== null)
-        ? targetIndex
-        : this.bookingJobsTable.length - 1;
+    if (targetIndex !== undefined && targetIndex !== null && targetIndex >= 0 && targetIndex < this.bookingJobsTable.length) {
+      const targetRow = this.bookingJobsTable[targetIndex];
+      const isTargetTransport = (targetRow?.jobType || '').toString().trim().toUpperCase() === 'TRANSPORT';
+      this.addJobFormData.isLinehaul = isTargetTransport;
+      this.addJobFormData.insertAfterIndex = targetIndex;
+    } else if (this.bookingJobsTable.length > 0) {
+      this.addJobFormData.insertAfterIndex = this.bookingJobsTable.length - 1;
     } else {
       this.addJobFormData.insertAfterIndex = null;
     }
+
+    const availableOptions = this.targetLineOptions;
+    if (availableOptions.length > 0) {
+      const exists = availableOptions.some(opt => opt.value === this.addJobFormData.insertAfterIndex);
+      if (!exists) {
+        this.addJobFormData.insertAfterIndex = availableOptions[availableOptions.length - 1].value;
+      }
+    } else {
+      this.addJobFormData.insertAfterIndex = null;
+    }
+
+    this.syncLinehaulSplitModel();
     this.showAddJobDialog = true;
     this.loadJobOptions();
   }
 
   get targetLineOptions(): Array<{ label: string; value: number }> {
-    return this.bookingJobsTable.map((row, idx) => {
-      const label = `Line ${idx + 1}: ${row.serviceName || ''} - ${row.jobName || ''}`;
-      return { label, value: idx };
-    });
+    const isLinehaul = !!this.addJobFormData?.isLinehaul;
+    return this.bookingJobsTable
+      .map((row, idx) => ({ row, idx }))
+      .filter(({ row }) => {
+        const rowJobType = (row.jobType || '').toString().trim().toUpperCase();
+        return isLinehaul ? rowJobType === 'TRANSPORT' : (rowJobType === 'NON_TRANSPORT' || rowJobType !== 'TRANSPORT');
+      })
+      .map(({ row, idx }) => {
+        const seqDisplay = row.sequence !== undefined && row.sequence !== null ? row.sequence : (idx + 1);
+        const label = `Line ${idx + 1} (Seq ${seqDisplay}): ${row.serviceName || ''} - ${row.jobName || ''}`;
+        return { label, value: idx };
+      });
   }
 
   closeAddJobDialog() {
@@ -161,6 +184,17 @@ readonly t = this.translationService.translate.bind(this.translationService);
     this.addJobFormData.geoType = null;
     this.addJobFormData.location = null;
     this.locationOptions = [];
+
+    const availableOptions = this.targetLineOptions;
+    if (availableOptions.length > 0) {
+      const exists = availableOptions.some(opt => opt.value === this.addJobFormData.insertAfterIndex);
+      if (!exists) {
+        this.addJobFormData.insertAfterIndex = availableOptions[availableOptions.length - 1].value;
+      }
+    } else {
+      this.addJobFormData.insertAfterIndex = null;
+    }
+
     this.syncLinehaulSplitModel();
   }
 
@@ -172,7 +206,9 @@ readonly t = this.translationService.translate.bind(this.translationService);
     const selected = this.jobOptions.find(o => o.value === this.addJobFormData.jobId)?.data;
     this.addJobFormData.selectedJob = selected || null;
     this.addJobFormData.mandatory = !!(selected?.jobName?.mandatory ?? selected?.mandatory ?? false);
-    this.addJobFormData.transitTime = Number(selected?.timeDuration ?? selected?.jobName?.timeDuration ?? 0) || 0;
+    const duration = Number(selected?.timeDuration ?? selected?.jobName?.timeDuration ?? 0) || 0;
+    this.addJobFormData.transitTime = duration;
+    this.addJobFormData.transitTime1 = duration;
   }
 
   onGeoTypeChange() {
@@ -202,6 +238,11 @@ readonly t = this.translationService.translate.bind(this.translationService);
       targetIndex = -1;
     }
 
+    const targetRow = targetIndex >= 0 ? this.bookingJobsTable[targetIndex] : null;
+    const nextRow = (targetIndex >= 0 && targetIndex < this.bookingJobsTable.length - 1)
+      ? this.bookingJobsTable[targetIndex + 1]
+      : null;
+
     const createdRows = this.buildRowsFromSelectedJob(targetIndex);
     if (!createdRows.length) return;
 
@@ -227,6 +268,24 @@ readonly t = this.translationService.translate.bind(this.translationService);
         }
       });
       return;
+    }
+
+    if (this.addJobFormData.isLinehaul && nextRow) {
+      const isNextTransport = (nextRow.jobType || '').toString().trim().toUpperCase() === 'TRANSPORT';
+      const isTargetTransport = targetRow ? (targetRow.jobType || '').toString().trim().toUpperCase() === 'TRANSPORT' : false;
+
+      if (isNextTransport && isTargetTransport) {
+        const insertedJob = createdRows[0];
+        if (insertedJob && insertedJob.to) {
+          nextRow.from = insertedJob.to;
+        }
+        if (Number(this.addJobFormData.km2) > 0) {
+          nextRow.distance = Number(this.addJobFormData.km2);
+        }
+        if (Number(this.addJobFormData.transitTime2) > 0) {
+          nextRow.transitTime = Number(this.addJobFormData.transitTime2);
+        }
+      }
     }
 
     this.captureInitialStatuses();
@@ -579,6 +638,8 @@ readonly t = this.translationService.translate.bind(this.translationService);
       transitTime: leg1Tt,
       geoType: this.addJobFormData.geoType,
       location: newPoint,
+      nextDistance: Number(this.addJobFormData.km2) || 0,
+      nextTransitTime: Number(this.addJobFormData.transitTime2) || 0,
     };
 
     return [insertedRow];
@@ -607,16 +668,18 @@ readonly t = this.translationService.translate.bind(this.translationService);
       this.addJobFormData.splitSecondLeg = false;
       return;
     }
-    const desiredSequence = Number(this.addJobFormData.sequence || (this.getLastSequence() + 1));
-    const splitExisting = desiredSequence >= 1 && desiredSequence <= this.bookingJobsTable.length;
-    this.addJobFormData.splitSecondLeg = splitExisting;
-    if (splitExisting) {
-      const targetRow = this.bookingJobsTable[Math.max(desiredSequence - 1, 0)];
-      if (targetRow) {
-        this.addJobFormData.km2 = this.addJobFormData.km2 ?? (Number(targetRow.distance) || null);
-        this.addJobFormData.transitTime2 = this.addJobFormData.transitTime2 ?? (Number(targetRow.transitTime) || null);
+    let targetRow: any = null;
+    if (this.addJobFormData.insertAfterIndex !== null && this.addJobFormData.insertAfterIndex !== undefined) {
+      const idx = Number(this.addJobFormData.insertAfterIndex);
+      if (idx >= 0 && idx < this.bookingJobsTable.length) {
+        targetRow = this.bookingJobsTable[idx];
       }
+    } else if (this.bookingJobsTable.length > 0) {
+      targetRow = this.bookingJobsTable[this.bookingJobsTable.length - 1];
     }
+
+    const splitExisting = targetRow !== null || this.bookingJobsTable.length > 0;
+    this.addJobFormData.splitSecondLeg = splitExisting;
   }
 
   onGeoTypeFilter(event: any) {
