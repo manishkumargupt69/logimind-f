@@ -232,11 +232,13 @@
   [style]="{ width: '90vw', maxWidth: '1200px', height: '90vh' }" [header]="podUploadDialogHeader"
   (visibleChange)="onPodUploadDialogVisibleChange($event)" (onHide)="closePodUploadDialog()">
 
-  <app-file-upload [config]="podFileUploadConfig" [docType]="podDocType" [existingFiles]="getCurrentPodFiles()"
-    [isReadOnly]="isTripExecutionActionReadOnly" (filesChange)="onPodFilesChange($event)"
-    (filePreview)="onPodFilePreview($event)" (fileDownload)="onPodFileDownload($event)"
-    (fileDelete)="onPodFileDelete($event)">
-  </app-file-upload>
+  @if (showPodUploadDialog()) {
+    <app-file-upload [config]="podFileUploadConfig" [docType]="podDocType" [existingFiles]="getCurrentPodFiles()"
+      [isReadOnly]="isTripExecutionActionReadOnly" (filesChange)="onPodFilesChange($event)"
+      (filePreview)="onPodFilePreview($event)" (fileDownload)="onPodFileDownload($event)"
+      (fileDelete)="onPodFileDelete($event)">
+    </app-file-upload>
+  }
 
   <ng-template pTemplate="footer">
     <div class="flex justify-end gap-2">

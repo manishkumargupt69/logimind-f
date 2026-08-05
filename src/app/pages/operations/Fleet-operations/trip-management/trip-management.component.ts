@@ -10,6 +10,7 @@ import { ExecutionService } from '../../execution/execution.service';
 import { TRIP_ENDPOINTS } from '@/apiEndPoint';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { UtilityService } from '@/layout/service/utility.service';
+import { TripService } from '@/pages/masterData/fleet/trip/trip.service';
 import { TripExecutionStatusDialogComponent } from '@/shared/components/trip-execution-status-dialog/trip-execution-status-dialog.component';
 
 @Component({
@@ -102,6 +103,7 @@ export class TripManagementComponent {
   }
 
   private utilityService = inject(UtilityService);
+  private tripService = inject(TripService);
   private cdr = inject(ChangeDetectorRef);
 
   showTripStatusDialog = signal<boolean>(false);
@@ -110,16 +112,38 @@ export class TripManagementComponent {
 
   openTripExecutionStatusDialog(event: any): void {
     const selected = Array.isArray(event) ? event[0] : event;
-    if (selected?.routeSegment?.length) {
-      this.statusRouteSegments.set(selected.routeSegment);
-      this.statusTripNumber.set(selected.tripNumber || selected.tripNo || '');
-      this.showTripStatusDialog.set(true);
-      this.cdr.markForCheck();
-    } else {
+    if (!selected?.id) {
       this.utilityService.showWarn(
-        this.t('errorMessages.noRouteSegments', 'No route segments found for the selected trip')
+        this.t('errorMessages.selectRowToUpdate', 'Please select a row first')
       );
+      return;
     }
+
+    const payloadObj = this.buildPayload() as any;
+    delete payloadObj.filters;
+    this.tripService.detailTrip(selected.id, payloadObj).subscribe({
+      next: (res: any) => {
+        const tripData = res?.data?.data || res?.data;
+        const routeSegments = tripData?.routeSegment || [];
+        if (routeSegments.length) {
+          this.statusRouteSegments.set(routeSegments);
+          this.statusTripNumber.set(tripData.tripNumber || tripData.tripNo || selected.tripNumber || '');
+          this.showTripStatusDialog.set(true);
+        } else {
+          this.utilityService.showWarn(
+            this.t('errorMessages.noRouteSegments', 'No route segments found for the selected trip')
+          );
+        }
+        this.cdr.markForCheck();
+      },
+      error: (err) => {
+        console.error('Error fetching trip detail:', err);
+        this.utilityService.showError(
+          this.t('errorMessages.tripDataFetchFailed', 'Error fetching trip data.')
+        );
+        this.cdr.markForCheck();
+      }
+    });
   }
 
   setToolbarPermissions() {

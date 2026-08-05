@@ -10,6 +10,7 @@ import {
   SimpleChanges,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { DialogModule } from 'primeng/dialog';
 import { TableModule } from 'primeng/table';
 import { ButtonModule } from 'primeng/button';
@@ -87,9 +88,21 @@ export class TripExecutionStatusDialogComponent implements OnChanges {
   @Output() visibleChange = new EventEmitter<boolean>();
 
   sortedRouteSegments = signal<RouteSegment[]>([]);
+  private sanitizer = inject(DomSanitizer);
+
   selectedOperationEvents = signal<RouteSegmentOperationEvent[]>([]);
   showEventsDialog = signal<boolean>(false);
   selectedSegmentLocation = signal<string>('');
+
+  showPodDocsModal = signal<boolean>(false);
+  selectedPodDocs = signal<any[]>([]);
+
+  showPreviewViewerModal = signal<boolean>(false);
+  previewSafeUrl = signal<SafeResourceUrl | null>(null);
+  rawPreviewUrl = signal<string>('');
+  previewDocTitle = signal<string>('');
+  isPreviewPdf = signal<boolean>(false);
+  isPreviewImage = signal<boolean>(false);
 
   get dialogHeader(): string {
     const title = this.t('label.tripExecutionStatus', 'Trip Execution Status');
@@ -130,6 +143,54 @@ export class TripExecutionStatusDialogComponent implements OnChanges {
 
   closeEventsDialog(): void {
     this.showEventsDialog.set(false);
+  }
+
+  isDocPdf(doc: any): boolean {
+    const url = (doc?.signedUrl || doc?.attachmentUrl || '').toLowerCase();
+    return url.includes('.pdf') || doc?.documentType?.toLowerCase() === 'pdf';
+  }
+
+  getPodDocCount(event: any): number {
+    return event?.podDocuments?.length || 0;
+  }
+
+  openPodDocsModal(event: any): void {
+    this.selectedPodDocs.set(event?.podDocuments || []);
+    this.showPodDocsModal.set(true);
+  }
+
+  onPodDocsModalVisibleChange(isVisible: boolean): void {
+    this.showPodDocsModal.set(isVisible);
+  }
+
+  closePodDocsModal(): void {
+    this.showPodDocsModal.set(false);
+  }
+
+  previewPodDoc(doc: any): void {
+    const url = doc.signedUrl || doc.attachmentUrl || '';
+    if (!url) return;
+
+    const lowerUrl = url.toLowerCase();
+    const isPdf = lowerUrl.includes('.pdf') || doc.documentType?.toLowerCase() === 'pdf';
+    const isImg = lowerUrl.includes('.jpg') || lowerUrl.includes('.jpeg') || lowerUrl.includes('.png') || lowerUrl.includes('.webp') || lowerUrl.includes('.gif');
+
+    this.isPreviewPdf.set(isPdf);
+    this.isPreviewImage.set(isImg);
+    this.rawPreviewUrl.set(url);
+    this.previewDocTitle.set(doc.documentNumber || doc.documentType || '');
+    this.previewSafeUrl.set(this.sanitizer.bypassSecurityTrustResourceUrl(url));
+    this.showPreviewViewerModal.set(true);
+  }
+
+  onPreviewViewerVisibleChange(isVisible: boolean): void {
+    this.showPreviewViewerModal.set(isVisible);
+  }
+
+  closePreviewViewerModal(): void {
+    this.showPreviewViewerModal.set(false);
+    this.previewSafeUrl.set(null);
+    this.rawPreviewUrl.set('');
   }
 
   formatCns(cns: string[] | null | undefined): string {
