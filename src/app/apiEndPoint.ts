@@ -1002,7 +1002,8 @@ export const TYRE_MASTER_ENDPOINTS = {
     GET_DETAIL: 'tyreMaster/details-tyreMaster',
     ISSUED: 'tyreMaster/issue-to-vehicle',
     RECEIPT: 'tyreMaster/receipt-from-vehicle',
-    UPDATE: 'tyreMaster/edit-tyreMaster'
+    UPDATE: 'tyreMaster/edit-tyreMaster',
+    STATUS: 'tyreMaster/update-stock-status'
 }
 export const TYRE_FLEET_ORDER_BILL_ENDPOINTS = {
     ADD: 'tyreOrderTransaction/create-tyre-order',

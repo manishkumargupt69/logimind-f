@@ -96,6 +96,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "noActiveSessions": "No active sessions found."
     },
     "tooltips": {
+        "updateStockStatus": "Update Stock Status",
         "documentStatus": "Document Status",
         "subModuleForm": "Sub Module Form",
         "tripsheetSettlement": "Tripsheet Settlement",
@@ -144,6 +145,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "addJobAfter": "Add Job After Line"
     },
     "dialogs": {
+        "updateStockStatus": "Update Stock Status",
         "confirmRejectRequest": "Are you sure you want to reject the selected request(s)?",
         "copyPreventiveSchedule": "Copy Preventive Schedule",
         "confirmDeleteOrderBills": "Are you sure you want to delete the selected order bill(s)?",
@@ -242,6 +244,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "materialReturn": "Material Return"
     },
     "buttons": {
+        "updateStockStatus": "Update Stock Status",
         "continueReceive": "Continue & Receive",
         "copy": "Copy",
         "addOrderBill": "Add Order Bill",
