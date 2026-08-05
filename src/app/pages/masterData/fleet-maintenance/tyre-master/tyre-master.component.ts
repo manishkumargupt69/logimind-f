@@ -1,4 +1,4 @@
-import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
+import { Component, ViewEncapsulation, inject, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
@@ -8,23 +8,51 @@ import { RoleManagementService } from '@/shared/services/role-management.service
 import { Subject, takeUntil } from 'rxjs';
 import { FleetMaintenanceService } from '../fleet-maintenance.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { DialogModule } from 'primeng/dialog';
+import { ButtonModule } from 'primeng/button';
+import { TextareaModule } from 'primeng/textarea';
+import { ReactiveFormsModule, FormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { CommonModule } from '@angular/common';
+import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
+import { TranslationService } from '@/core/i18n/translation.service';
+import { INVENTORY_STATUS_ENDPOINTS } from '@/apiEndPoint';
 
 @Component({
   selector: 'app-tyre-master',
   standalone: true,
   providers: [ConfirmationService],
-  imports: [MasterListComponent, ConfirmDialogModule],
+  imports: [
+    MasterListComponent,
+    ConfirmDialogModule,
+    DialogModule,
+    ButtonModule,
+    TextareaModule,
+    ReactiveFormsModule,
+    FormsModule,
+    CommonModule,
+    LazyDropdownComponent
+  ],
   templateUrl: './tyre-master.component.html',
   styleUrl: './tyre-master.component.scss',
   encapsulation: ViewEncapsulation.None
 })
-export class TyreMasterComponent {
+export class TyreMasterComponent implements OnInit {
   private fleetService = inject(FleetMaintenanceService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
   private router = inject(Router);
   private utilityService = inject(UtilityService);
   private commonFunctionService = inject(CommonFunctionService);
+  private fb = inject(FormBuilder);
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
+
+  selectedRow: any = null;
+  showStatusDialog = false;
+  isSubmitting = false;
+  statusForm!: FormGroup;
+  selectedInventoryStatusOption: any = null;
+  inventoryStatusEndpoint = INVENTORY_STATUS_ENDPOINTS.GET_ALL;
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -82,7 +110,88 @@ export class TyreMasterComponent {
     };
   }
 
-  constructor(private route: ActivatedRoute) { }
+  constructor(private route: ActivatedRoute) {
+    this.statusForm = this.fb.group({
+      inventoryStatusId: [null, Validators.required],
+      remarks: ['']
+    });
+  }
+
+  get selectedRowData(): any {
+    if (!this.selectedRow) return null;
+    return Array.isArray(this.selectedRow) ? this.selectedRow[0] : this.selectedRow;
+  }
+
+  get inventoryStatusPayload(): any {
+    return {
+      sortBy: 'nameCode',
+      sortOrder: 'asc',
+      select: { nameCode: true, id: true }
+    };
+  }
+
+  onRowSelect(row: any) {
+    this.selectedRow = row;
+  }
+
+  onInventoryStatusChange(value: any) {
+    this.statusForm.get('inventoryStatusId')?.setValue(value);
+  }
+
+  onInventoryStatusSelect(option: any) {
+    this.selectedInventoryStatusOption = option;
+  }
+
+  openStatusDialog() {
+    if (!this.selectedRowData) {
+      this.utilityService.showWarn('Please select a tyre first.');
+      return;
+    }
+    this.statusForm.reset();
+    this.selectedInventoryStatusOption = null;
+
+    const currentStatusId = this.selectedRowData.inventoryStatusId;
+    if (currentStatusId) {
+      this.statusForm.patchValue({
+        inventoryStatusId: currentStatusId
+      });
+      this.selectedInventoryStatusOption = {
+        id: currentStatusId,
+        nameCode: this.selectedRowData.inventoryStatus?.nameCode || ''
+      };
+    }
+
+    this.showStatusDialog = true;
+  }
+
+  closeStatusDialog() {
+    this.showStatusDialog = false;
+    this.statusForm.reset();
+    this.selectedInventoryStatusOption = null;
+    this.selectedRow = null;
+  }
+
+  submitStockStatus() {
+    if (this.statusForm.invalid || !this.selectedRowData) {
+      return;
+    }
+    this.isSubmitting = true;
+    const payload = this.statusForm.value;
+    const tyreId = this.selectedRowData.id;
+
+    this.fleetService.updateTyreStockStatus(tyreId, payload).subscribe({
+      next: (response) => {
+        this.utilityService.showSuccess(this.t('successMessages.updatedSuccessfully', 'Stock status updated successfully'));
+        this.closeStatusDialog();
+        this.isSubmitting = false;
+        this.getData(this.lastPayload);
+      },
+      error: (err) => {
+        this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToUpdate', 'Failed to update stock status'));
+        this.isSubmitting = false;
+      }
+    });
+  }
 
   ngOnInit(): void {
     this.route.queryParams.subscribe((params: any) => {
