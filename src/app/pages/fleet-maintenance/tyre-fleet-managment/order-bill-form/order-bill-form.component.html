@@ -170,10 +170,10 @@
       </div>
     </div>
 
-    <!-- Sale Remarks -->
+    <!-- Sale / Claim Remarks -->
     <div class="form-field flex flex-col gap-1">
       <label for="saleRemarks" class="font-semibold text-sm">
-        {{ t('label.saleRemarks', 'Sale Remarks') }}
+        {{ isClaimOrderType ? t('label.claimRemarks', 'Claim Remarks') : t('label.saleRemarks', 'Sale Remarks') }}
       </label>
       <textarea
         pTextarea
@@ -181,7 +181,7 @@
         formControlName="saleRemarks"
         rows="2"
         class="w-full"
-        [placeholder]="t('placeholder.enterSaleRemarks', 'Enter sale remarks')"
+        [placeholder]="isClaimOrderType ? t('placeholder.enterClaimRemarks', 'Enter claim remarks') : t('placeholder.enterSaleRemarks', 'Enter sale remarks')"
       ></textarea>
     </div>
 
@@ -259,23 +259,23 @@
           </div>
         </div>
 
-        <!-- Sale Amount -->
+        <!-- Sale / Claimed Amount -->
         <div class="form-field flex flex-col gap-1">
           <label for="addSaleAmount" class="font-semibold text-sm">
-            {{ t('label.saleAmount', 'Sale Amount') }} <span class="text-red-500">*</span>
+            {{ isClaimOrderType ? t('label.claimedAmount', 'Claimed Amount') : t('label.saleAmount', 'Sale Amount') }} <span class="text-red-500">*</span>
           </label>
           <p-inputNumber
             id="addSaleAmount"
             formControlName="saleAmount"
             [min]="0"
-            [placeholder]="t('placeholder.enterSaleAmount', 'Enter sale amount')"
+            [placeholder]="isClaimOrderType ? t('placeholder.enterClaimedAmount', 'Enter claimed amount') : t('placeholder.enterSaleAmount', 'Enter sale amount')"
             styleClass="w-full"
           ></p-inputNumber>
           <div
             class="text-red-500 text-xs mt-1"
             *ngIf="addTyreForm.get('saleAmount')?.invalid && addTyreForm.get('saleAmount')?.touched"
           >
-            {{ t('errorMessages.saleAmountRequired', 'Sale amount is required and must be >= 0') }}
+            {{ isClaimOrderType ? t('errorMessages.claimedAmountRequired', 'Claimed amount is required and must be >= 0') : t('errorMessages.saleAmountRequired', 'Sale amount is required and must be >= 0') }}
           </div>
         </div>
 
@@ -396,7 +396,7 @@
           formControlName="saleAmount"
           [min]="0"
           [disabled]="viewOnly"
-          [placeholder]="t('placeholder.enterSaleAmount', 'Sale amount')"
+          [placeholder]="isClaimOrderType ? t('placeholder.enterClaimedAmount', 'Claimed amount') : t('placeholder.enterSaleAmount', 'Sale amount')"
           styleClass="w-full"
         ></p-inputNumber>
       </div>
