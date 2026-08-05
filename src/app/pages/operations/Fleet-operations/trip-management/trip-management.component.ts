@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, ChangeDetectorRef, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MasterListComponent } from '@/shared/master-list.component';
@@ -8,12 +8,15 @@ import { RoleManagementService } from '@/shared/services/role-management.service
 import { Subject } from 'rxjs';
 import { ExecutionService } from '../../execution/execution.service';
 import { TRIP_ENDPOINTS } from '@/apiEndPoint';
+import { TranslationService } from '@/core/i18n/translation.service';
+import { UtilityService } from '@/layout/service/utility.service';
+import { TripExecutionStatusDialogComponent } from '@/shared/components/trip-execution-status-dialog/trip-execution-status-dialog.component';
 
 @Component({
   selector: 'app-trip-management',
   standalone: true,
-  providers: [ConfirmationService],
-  imports: [MasterListComponent, ConfirmDialogModule, CommonModule],
+  providers: [ConfirmationService, TranslationService],
+  imports: [MasterListComponent, ConfirmDialogModule, CommonModule, TripExecutionStatusDialogComponent],
   templateUrl: './trip-management.component.html',
   styleUrl: './trip-management.component.scss'
 })
@@ -34,6 +37,8 @@ export class TripManagementComponent {
   columnDefs = [];
   showStockForm = false;
   selectedRow: any = null;
+  showTripExecutionStatus = false;
+  t :any = null;
   defaultColDef = {
     resizable: true,
     editable: true,
@@ -61,7 +66,13 @@ export class TripManagementComponent {
     return this.executionService.getTrip(finalPayload);
   };
 
-  constructor(private route: ActivatedRoute) { }
+  constructor(
+    private route: ActivatedRoute,
+    private translationService: TranslationService,
+    
+  ) { 
+   this.t= this.translationService.translate.bind(this.translationService);
+  }
 
   ngOnInit(): void {
     this.route.queryParams.subscribe((params: any) => {
@@ -90,12 +101,34 @@ export class TripManagementComponent {
     }
   }
 
+  private utilityService = inject(UtilityService);
+  private cdr = inject(ChangeDetectorRef);
+
+  showTripStatusDialog = signal<boolean>(false);
+  statusRouteSegments = signal<any[]>([]);
+  statusTripNumber = signal<string>('');
+
+  openTripExecutionStatusDialog(event: any): void {
+    const selected = Array.isArray(event) ? event[0] : event;
+    if (selected?.routeSegment?.length) {
+      this.statusRouteSegments.set(selected.routeSegment);
+      this.statusTripNumber.set(selected.tripNumber || selected.tripNo || '');
+      this.showTripStatusDialog.set(true);
+      this.cdr.markForCheck();
+    } else {
+      this.utilityService.showWarn(
+        this.t('errorMessages.noRouteSegments', 'No route segments found for the selected trip')
+      );
+    }
+  }
+
   setToolbarPermissions() {
     const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
     this.showView = permissions.includes('read');
     this.showAdd = permissions.includes('write');
     this.showEdit = permissions.includes('write');
     this.showDelete = permissions.includes('delete');
+    this.showTripExecutionStatus = permissions.includes('write');
   }
 
   getData(payload: any) {
@@ -120,6 +153,7 @@ export class TripManagementComponent {
         hubScanSessions: true,
         bookingJobs: true,
         tripEvents: { select: { eventName: true, eventDate: true } },
+        routeSegment: { include: { operationEvents: {include: {podDocuments:true}} } },
         vehicleInfos: { select: { driverName: true, driverCode: true, vehicleNumber: true } },
         status: { select: { codeValue: true } },
         vehicleType: { select: { vehicleType: true, capacity: true } },
