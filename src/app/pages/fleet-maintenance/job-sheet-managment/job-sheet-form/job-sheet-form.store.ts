@@ -136,13 +136,15 @@ export class JobSheetFormStore {
     lastJobDate,
     everyRunKm,
     periodDays,
-    currentKm
+    currentKm,
+    vehicleInDate
   }: {
     lastJobKmRun: number | null;
     lastJobDate: string | null;
     periodDays: number | null;
     everyRunKm: number | null;
     currentKm?: number | null;
+    vehicleInDate?: string | Date | null;
   }) {
     // KM Based
     console.log("due km ", {
@@ -170,8 +172,9 @@ export class JobSheetFormStore {
     const dueDate = new Date(lastJobDate);
     dueDate.setDate(dueDate.getDate() + Number(periodDays));
 
-    const today = new Date();
-
+    const rawVehicleInDate = vehicleInDate ?? this.jobSheetForm?.get('basic_info.vehicleInDate')?.value;
+    const vehicleInDateObj = rawVehicleInDate ? new Date(rawVehicleInDate) : null;
+    const today = (vehicleInDateObj && !Number.isNaN(vehicleInDateObj.getTime())) ? vehicleInDateObj : new Date();
     const overDueDays = Math.floor(
       (today.getTime() - dueDate.getTime()) / (1000 * 60 * 60 * 24)
     );
@@ -427,7 +430,7 @@ export class JobSheetFormStore {
     if (step >= 1) {
       const basicInfo = this.jobSheetForm.get('basic_info');
       if (basicInfo && basicInfo.invalid) {
-        console.warn('isFormValidUpToCurrentStep: step 1 (basic_info) is invalid. Invalid controls:', 
+        console.warn('isFormValidUpToCurrentStep: step 1 (basic_info) is invalid. Invalid controls:',
           Object.keys((basicInfo as FormGroup).controls).filter(key => (basicInfo as FormGroup).controls[key].invalid)
         );
         return false;

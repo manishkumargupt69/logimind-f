@@ -711,7 +711,10 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "fleetTraffic": "Fleet Traffic",
         "segment": "Segment",
         "selectExpenseType": "Select Expense Type",
-        "selectExpenseDate": "Select Expense Date"
+        "selectExpenseDate": "Select Expense Date",
+        "enterClaimedAmount": "Enter claimed amount",
+        "enterSaleAmount": "Enter sale amount",
+        "enterClaimRemarks": "Enter claim remarks"
     },
     "label": {
         "skillSets": "Skill Sets",
@@ -749,6 +752,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "nearestBranch": "Nearest Branch",
         "scrapDate": "Scrap Date",
         "saleRemarks": "Sale Remarks",
+        "claimRemarks": "Claim Remarks",
         "store": "Store",
         "roNumber": "RO Number",
         "roDate": "RO Date",
@@ -2105,7 +2109,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "selectTripsheetForOperationalClose": "Please select a tripsheet to operationally close.",
         "selectTripsheetForFinancialClose": "Please select a tripsheet to financially close.",
         "operationalCloseFailed": "Failed to operationally close tripsheet.",
-        "financialCloseFailed": "Failed to financially close tripsheet."
+        "financialCloseFailed": "Failed to financially close tripsheet.",
+        "claimedAmountRequired": "Claimed amount is required and must be >= 0",
+        "saleAmountRequired": "Sale amount is required and must be >= 0"
     },
     "common": {
         "success": "Record saved successfully.",
