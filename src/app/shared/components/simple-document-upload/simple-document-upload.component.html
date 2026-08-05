@@ -42,10 +42,10 @@
   <div *ngIf="selectedFiles.length > 0" class="files-display-section">
     <!-- Grid View -->
     <div *ngIf="currentViewMode === 'grid'" class="files-grid-view">
-      <div *ngFor="let group of getGroupedFiles() | keyvalue" class="document-type-group mb-6">
+      <div *ngFor="let group of getGroupedFiles() | keyvalue; trackBy: trackByKey" class="document-type-group mb-6">
         <!-- Files Grid -->
         <div class="files-grid">
-          <div *ngFor="let file of group.value; let i = index" class="file-preview-card" (click)="previewFile(file)">
+          <div *ngFor="let file of group.value; let i = index; trackBy: trackByFileId" class="file-preview-card" (click)="previewFile(file)">
             <!-- File Preview -->
             <div class="file-preview">
               <ng-container *ngIf="file.signedUrl || file.objectURL; else noPreviewUrlList">
@@ -98,7 +98,7 @@
 
     <!-- List View -->
     <div *ngIf="currentViewMode === 'list'" class="files-list-view">
-      <div *ngFor="let group of getGroupedFiles() | keyvalue" class="document-type-group mb-6">
+      <div *ngFor="let group of getGroupedFiles() | keyvalue; trackBy: trackByKey" class="document-type-group mb-6">
         <!-- Files Table -->
         <p-table [value]="group.value" [scrollable]="true" scrollHeight="300px">
           <ng-template pTemplate="header" class="header">

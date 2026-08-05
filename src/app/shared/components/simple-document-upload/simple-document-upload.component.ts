@@ -80,6 +80,7 @@ export class SimpleDocumentUploadComponent implements OnInit, OnDestroy, OnChang
   };
 
   private safeUrlCache = new Map<string, SafeResourceUrl>();
+  private _groupedFilesCache: { [key: string]: UploadedFile[] } | null = null;
 
   toggleTabularVisibility(fieldName: string): void {
     this.tabularVisibility[fieldName] = !this.tabularVisibility[fieldName];
@@ -430,8 +431,19 @@ export class SimpleDocumentUploadComponent implements OnInit, OnDestroy, OnChang
     return this.safeUrlCache.get(url)!;
   }
 
+  trackByKey(index: number, item: any): string {
+    return item?.key || index.toString();
+  }
+
+  trackByFileId(index: number, file: UploadedFile): string {
+    return file?.id || file?.name || index.toString();
+  }
+
   getGroupedFiles(): { [key: string]: UploadedFile[] } {
-    return { 'All Files': this.selectedFiles };
+    if (!this._groupedFilesCache) {
+      this._groupedFilesCache = { 'All Files': this.selectedFiles };
+    }
+    return this._groupedFilesCache;
   }
 
   private generateId(): string {
@@ -439,6 +451,7 @@ export class SimpleDocumentUploadComponent implements OnInit, OnDestroy, OnChang
   }
 
   private emitFilesChange() {
+    this._groupedFilesCache = null;
     this.filesChange.emit([...this.selectedFiles]);
   }
 
