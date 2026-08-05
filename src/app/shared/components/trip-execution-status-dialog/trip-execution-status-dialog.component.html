@@ -90,6 +90,7 @@
         <th>{{ t('label.qty', 'Qty') }}</th>
         <th>{{ t('label.remarks', 'Remarks') }}</th>
         <th>{{ t('label.createdBy', 'Created By') }}</th>
+        <th style="width: 120px; text-align: center;">{{ t('label.podDocuments', 'POD Docs') }}</th>
       </tr>
     </ng-template>
 
@@ -107,15 +108,116 @@
         <td>{{ event.qty != null ? event.qty : '-' }}</td>
         <td>{{ event.remarks || '-' }}</td>
         <td>{{ event.createdBy || '-' }}</td>
+        <td style="text-align: center;">
+          @if (getPodDocCount(event) > 0) {
+            <p-button
+              icon="pi pi-file"
+              [label]="getPodDocCount(event).toString()"
+              styleClass="p-button-outlined p-button-sm p-button-secondary"
+              [pTooltip]="t('tooltips.viewPodDocuments', 'View POD Documents')"
+              (onClick)="openPodDocsModal(event)"
+            ></p-button>
+          } @else {
+            <span>-</span>
+          }
+        </td>
       </tr>
     </ng-template>
 
     <ng-template pTemplate="emptymessage">
       <tr>
-        <td colspan="6" class="text-center p-4">
+        <td colspan="7" class="text-center p-4">
           {{ t('info.noEventsFound', 'No operation events found') }}
         </td>
       </tr>
     </ng-template>
   </p-table>
+</p-dialog>
+
+<!-- POD Documents Detail Modal -->
+<p-dialog
+  [visible]="showPodDocsModal()"
+  (visibleChange)="onPodDocsModalVisibleChange($event)"
+  [modal]="true"
+  [closable]="true"
+  [draggable]="true"
+  [resizable]="true"
+  [style]="{ width: '60vw' }"
+  [header]="t('label.podDocuments', 'POD Documents')"
+  (onHide)="closePodDocsModal()"
+>
+  <p-table [value]="selectedPodDocs()" [scrollable]="true" scrollHeight="350px" styleClass="p-datatable-gridlines p-datatable-sm">
+    <ng-template pTemplate="header">
+      <tr>
+        <th>{{ t('label.docNumber', 'Doc Number') }}</th>
+        <th>{{ t('label.documentType', 'Doc Type') }}</th>
+        <th>{{ t('label.description', 'Description') }}</th>
+        <th>{{ t('label.createdBy', 'Created By') }}</th>
+        <th style="width: 100px; text-align: center;">{{ t('label.preview', 'Preview') }}</th>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="body" let-doc>
+      <tr>
+        <td>{{ doc.documentNumber || '-' }}</td>
+        <td>{{ doc.documentType || '-' }}</td>
+        <td>{{ doc.description || '-' }}</td>
+        <td>{{ doc.createdBy || '-' }}</td>
+        <td style="text-align: center;">
+          @if (doc.signedUrl || doc.attachmentUrl) {
+            <div class="flex items-center justify-center cursor-pointer" (click)="previewPodDoc(doc)">
+              @if (isDocPdf(doc)) {
+                <div class="w-10 h-10 bg-red-100 text-red-600 rounded border border-red-200 flex flex-col items-center justify-center hover:shadow transition-shadow" [pTooltip]="t('tooltips.previewDocument', 'Preview Document')">
+                  <i class="pi pi-file-pdf text-lg"></i>
+                  <span class="text-[9px] font-bold">PDF</span>
+                </div>
+              } @else {
+                <img
+                  [src]="doc.signedUrl || doc.attachmentUrl"
+                  [alt]="doc.documentNumber || doc.documentType"
+                  class="w-10 h-10 object-cover rounded border border-gray-300 hover:opacity-80 hover:shadow transition-all"
+                  [pTooltip]="t('tooltips.previewDocument', 'Preview Document')"
+                />
+              }
+            </div>
+          } @else {
+            <span>-</span>
+          }
+        </td>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="5" class="text-center p-4">
+          {{ t('info.noPodDocsFound', 'No POD documents found') }}
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</p-dialog>
+
+<!-- Common Image / PDF Preview Modal -->
+<p-dialog
+  [visible]="showPreviewViewerModal()"
+  (visibleChange)="onPreviewViewerVisibleChange($event)"
+  [modal]="true"
+  [closable]="true"
+  [draggable]="true"
+  [resizable]="true"
+  [style]="{ width: '70vw', height: '80vh' }"
+  [header]="t('label.documentPreview', 'Document Preview') + (previewDocTitle() ? ' - ' + previewDocTitle() : '')"
+  (onHide)="closePreviewViewerModal()"
+>
+  <div class="flex items-center justify-center w-full h-full p-2 overflow-auto">
+    @if (isPreviewPdf()) {
+      <iframe [src]="previewSafeUrl()" class="w-full h-[65vh] border-0"></iframe>
+    } @else if (isPreviewImage()) {
+      <img [src]="rawPreviewUrl()" [alt]="previewDocTitle()" class="max-w-full max-h-[65vh] object-contain rounded shadow" />
+    } @else if (previewSafeUrl()) {
+      <iframe [src]="previewSafeUrl()" class="w-full h-[65vh] border-0"></iframe>
+    } @else {
+      <p class="text-gray-500">{{ t('info.noPreviewAvailable', 'No preview available') }}</p>
+    }
+  </div>
 </p-dialog>
