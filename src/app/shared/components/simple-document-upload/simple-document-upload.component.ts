@@ -134,6 +134,7 @@ export class SimpleDocumentUploadComponent implements OnInit, OnDestroy, OnChang
   };
 
   @Input() isReadOnly: boolean = false;
+  @Input() isShowClearButton: boolean = true;
   @Input() documentTypeOptionsConfig?: DropdownOptionsConfig;
   @Input() existingFiles: UploadedFile[] = [];
   @Input() disabled: boolean = false;

@@ -34,8 +34,8 @@
     </div>
   </div>
 
-  <div *ngIf="selectedFiles.length > 0 && config.viewMode !== 'both'" class="mt-6">
-    <h5 class="text-lg font-semibold mb-3">Uploaded Files ({{ selectedFiles.length }})</h5>
+  <div *ngIf="selectedFiles.length > 0 && config.viewMode !== 'both'" class="mt-2">
+    <h5 class="text-sm font-semibold mb-2">Uploaded Files ({{ selectedFiles.length }})</h5>
   </div>
 
   <!-- Files Display -->
@@ -149,7 +149,7 @@
     </div>
 
     <!-- Clear All Button -->
-    <div *ngIf="!isReadOnly" class="files-actions mt-4">
+    <div *ngIf="!isReadOnly && isShowClearButton" class="files-actions mt-4">
       <button pButton type="button" label="Clear All Files" icon="pi pi-trash"
         class="p-button-outlined p-button-danger" (click)="clearAllFiles()">
       </button>
