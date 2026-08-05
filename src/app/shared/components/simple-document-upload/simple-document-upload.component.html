@@ -34,18 +34,18 @@
     </div>
   </div>
 
-  <div *ngIf="selectedFiles.length > 0 && config.viewMode !== 'both'" class="mt-6">
-    <h5 class="text-lg font-semibold mb-3">Uploaded Files ({{ selectedFiles.length }})</h5>
+  <div *ngIf="selectedFiles.length > 0 && config.viewMode !== 'both'" class="mt-2">
+    <h5 class="text-sm font-semibold mb-2">Uploaded Files ({{ selectedFiles.length }})</h5>
   </div>
 
   <!-- Files Display -->
   <div *ngIf="selectedFiles.length > 0" class="files-display-section">
     <!-- Grid View -->
     <div *ngIf="currentViewMode === 'grid'" class="files-grid-view">
-      <div *ngFor="let group of getGroupedFiles() | keyvalue" class="document-type-group mb-6">
+      <div *ngFor="let group of getGroupedFiles() | keyvalue; trackBy: trackByKey" class="document-type-group mb-6">
         <!-- Files Grid -->
         <div class="files-grid">
-          <div *ngFor="let file of group.value; let i = index" class="file-preview-card" (click)="previewFile(file)">
+          <div *ngFor="let file of group.value; let i = index; trackBy: trackByFileId" class="file-preview-card" (click)="previewFile(file)">
             <!-- File Preview -->
             <div class="file-preview">
               <ng-container *ngIf="file.signedUrl || file.objectURL; else noPreviewUrlList">
@@ -98,7 +98,7 @@
 
     <!-- List View -->
     <div *ngIf="currentViewMode === 'list'" class="files-list-view">
-      <div *ngFor="let group of getGroupedFiles() | keyvalue" class="document-type-group mb-6">
+      <div *ngFor="let group of getGroupedFiles() | keyvalue; trackBy: trackByKey" class="document-type-group mb-6">
         <!-- Files Table -->
         <p-table [value]="group.value" [scrollable]="true" scrollHeight="300px">
           <ng-template pTemplate="header" class="header">
@@ -149,7 +149,7 @@
     </div>
 
     <!-- Clear All Button -->
-    <div *ngIf="!isReadOnly" class="files-actions mt-4">
+    <div *ngIf="!isReadOnly && isShowClearButton" class="files-actions mt-4">
       <button pButton type="button" label="Clear All Files" icon="pi pi-trash"
         class="p-button-outlined p-button-danger" (click)="clearAllFiles()">
       </button>

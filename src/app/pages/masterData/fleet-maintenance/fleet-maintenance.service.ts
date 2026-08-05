@@ -127,4 +127,9 @@ export class FleetMaintenanceService {
     return this.apiClient.post(TYRE_MASTER_ENDPOINTS.GET_ALL, payload);
   }
 
+  // update tyre stock status
+  updateTyreStockStatus(id: string, payload: any): Observable<any> {
+    return this.apiClient.put(`${TYRE_MASTER_ENDPOINTS.STATUS}/${id}`, payload);
+  }
+
 }

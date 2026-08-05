@@ -45,19 +45,15 @@
 
   </div>
 
-  <!-- File Upload -->
-  <div class="flex flex-col gap-1 min-w-80 mb-6">
-    <label class="form-label">Upload Excel File</label>
+  <!-- File Upload Row -->
+  <div class="flex items-center gap-3 mb-4">
     <app-simple-document-upload [config]="fileUploadConfig" [existingFiles]="uploadedFiles"
-      [disabled]="!isMandatorySelected()" (filesChange)="onFilesChange($event)" (filePreview)="onFilePreview($event)"
+      [disabled]="!isMandatorySelected()" [isShowClearButton]="false" (filesChange)="onFilesChange($event)" (filePreview)="onFilePreview($event)"
       (fileDownload)="onFileDownload($event)" (fileDelete)="onFileDelete($event)">
     </app-simple-document-upload>
-    <small *ngIf="selectedFile" class="text-green-600 mt-1">
-      <i class="pi pi-check mr-1"></i>{{ selectedFile.name }}
-    </small>
   </div>
 
-  <!-- Action Buttons at Bottom -->
+  <!-- Action Buttons Row -->
   <div class="flex justify-end gap-3 border-t pt-4">
 
     <!-- Cancel Button -->
@@ -67,12 +63,12 @@
 
     <!-- Sample Download Button -->
     <button pButton type="button" label="Sample Download" icon="pi pi-download"
-      class="p-button-outlined p-button-secondar" [disabled]="!isMandatorySelected() || isDownloading || isUploading"
+      class="p-button-outlined p-button-secondary" [disabled]="!isMandatorySelected() || isDownloading || isUploading"
       (click)="onSampleDownload()">
     </button>
 
     <!-- Upload Excel Button -->
-    <button pButton type="button" label="Upload Excel" icon="pi pi-upload" class="p-button-outlined p-button-secondar"
+    <button pButton type="button" label="Upload Excel" icon="pi pi-upload" class="p-button-outlined p-button-secondary"
       [disabled]="!isMandatorySelected() || !selectedFile || isUploading || isDownloading" (click)="onUploadExcel()">
     </button>
 

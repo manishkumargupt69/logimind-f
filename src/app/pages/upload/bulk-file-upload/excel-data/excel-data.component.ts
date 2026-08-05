@@ -9,6 +9,7 @@ import { TooltipModule } from 'primeng/tooltip';
 import { UtilityService } from '@/layout/service/utility.service';
 import { UploadService } from '../../upload.service';
 import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
+import { AutofocusDirective } from '@/shared/directives/autofocus.directive';
 
 @Component({
   selector: 'app-excel-data',
@@ -21,6 +22,7 @@ import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/com
     DialogModule,
     TooltipModule,
     SortableFilterTableComponent,
+    AutofocusDirective,
   ],
   templateUrl: './excel-data.component.html',
   styleUrl: './excel-data.component.scss'
@@ -321,6 +323,101 @@ export class ExcelDataComponent implements OnInit {
     this.isDialogEditing = false;
     this.isDialogSaving = false;
     this.dialogEditBuffer = {};
+  }
+
+  // ── Inline Cell Double-Click Editing ──────────────────────
+  editingCell: { rowIndex: number; key: string } | null = null;
+  editingValue: string = '';
+
+  isEditingCell(rowIndex: number, key: string): boolean {
+    return this.editingCell?.rowIndex === rowIndex && this.editingCell?.key === key;
+  }
+
+  startInlineEdit(row: any, key: string, event?: MouseEvent): void {
+    if (event) {
+      event.stopPropagation();
+    }
+    if (!row || row.rowIndex == null) return;
+
+    // If another cell is being edited, save it first
+    if (this.editingCell) {
+      const prevRow = this.tableData.find(r => r.rowIndex === this.editingCell?.rowIndex);
+      if (prevRow) {
+        this.saveInlineEdit(prevRow, this.editingCell.key);
+      }
+    }
+
+    this.editingCell = { rowIndex: row.rowIndex, key };
+    this.editingValue = row[key] != null ? String(row[key]) : '';
+  }
+
+  cancelInlineEdit(): void {
+    this.editingCell = null;
+    this.editingValue = '';
+  }
+
+  onInputBlur(row: any, key: string): void {
+    setTimeout(() => {
+      if (this.isEditingCell(row?.rowIndex, key)) {
+        this.saveInlineEdit(row, key);
+      }
+    }, 120);
+  }
+
+  saveInlineEdit(row: any, key: string): void {
+    if (!row || !this.isEditingCell(row.rowIndex, key)) return;
+
+    const rowIndex = row.rowIndex;
+    const newVal = this.editingValue.trim();
+    const currentVal = String(row[key] ?? '').trim();
+
+    this.editingCell = null;
+    this.editingValue = '';
+
+    if (newVal === currentVal) {
+      return;
+    }
+
+    const tIdx = this.tableData.findIndex(r => r.rowIndex === rowIndex);
+    if (tIdx === -1) return;
+
+    const existingRow = this.tableData[tIdx];
+    const backupData = existingRow._originalData || { ...existingRow };
+    const existingModified = existingRow._modifiedFields || [];
+    const combinedModified = Array.from(new Set([...existingModified, key]));
+
+    const updatedRow = {
+      ...existingRow,
+      [key]: newVal,
+      _originalData: backupData,
+      _modifiedFields: combinedModified
+    };
+
+    this.tableData[tIdx] = updatedRow;
+
+    // Build full data payload for this row
+    const rowData: any = {};
+    this.dataColumns.forEach(col => {
+      rowData[col.field] = updatedRow[col.field];
+    });
+
+    const stagedIdx = this.stagedBatchRows.findIndex(b => b.rowIndex === rowIndex);
+    if (stagedIdx !== -1) {
+      this.stagedBatchRows[stagedIdx] = {
+        rowIndex,
+        data: rowData,
+        modifiedFields: combinedModified
+      };
+    } else {
+      this.stagedBatchRows.push({
+        rowIndex,
+        data: rowData,
+        modifiedFields: combinedModified
+      });
+    }
+
+    this.tableData = [...this.tableData];
+    this.updateFilteredData();
   }
 
   // ── Corrected Excel Upload & Proceed Fix Errors Flow ──────

@@ -26,6 +26,7 @@ import { EVENT_ENDPOINTS, TRIP_ENDPOINTS } from '@/apiEndPoint';
 import { FleetService } from '@/pages/masterData/fleet/fleet.service';
 import { ExecutionService } from '../execution.service';
 import { TripService } from '@/pages/masterData/fleet/trip/trip.service';
+import { TripExecutionStatusDialogComponent } from '@/shared/components/trip-execution-status-dialog/trip-execution-status-dialog.component';
 
 type TripExecutionActionType = 'ARRIVE' | 'LOAD' | 'UNLOAD' | 'DEPARTURE';
 
@@ -159,6 +160,7 @@ type TripExecutionActionForm = FormGroup<{
     ToggleSwitchModule,
     LazyDropdownComponent,
     FileUploadComponent,
+    TripExecutionStatusDialogComponent,
   ],
   templateUrl: './trip-execution.component.html',
   styleUrl: './trip-execution.component.scss',
@@ -255,6 +257,7 @@ export class TripExecutionComponent implements OnInit {
   showTripExecutionActionDialog = signal(false);
   showPodUploadDialog = signal(false);
   showTripEvent = false;
+  showTripExecutionStatus = false;
   startTripForm: FormGroup;
   endTripForm: FormGroup;
   cancelTripForm: FormGroup;
@@ -381,6 +384,24 @@ export class TripExecutionComponent implements OnInit {
     this.getData(this.lastPayload);
   }
 
+  showTripStatusDialog = signal<boolean>(false);
+  statusRouteSegments = signal<any[]>([]);
+  statusTripNumber = signal<string>('');
+
+  openTripExecutionStatusDialog(event: any): void {
+    const selected = Array.isArray(event) ? event[0] : event;
+    if (selected?.routeSegment?.length) {
+      this.statusRouteSegments.set(selected.routeSegment);
+      this.statusTripNumber.set(selected.tripNumber || selected.tripNo || '');
+      this.showTripStatusDialog.set(true);
+      this.cdr.markForCheck();
+    } else {
+      this.utilityService.showWarn(
+        this.t('errorMessages.noRouteSegments', 'No route segments found for the selected trip')
+      );
+    }
+  }
+
 
   setToolbarPermissions(): void {
     const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
@@ -390,6 +411,7 @@ export class TripExecutionComponent implements OnInit {
     this.showCancelTripFilter = permissions.includes('write');
     this.showTripExecution = permissions.includes('write') || permissions.includes('update');
     this.showTripEvent = permissions.includes('write') || permissions.includes('update');
+    this.showTripExecutionStatus = permissions.includes('write') || permissions.includes('update');
   }
 
 
@@ -1661,7 +1683,7 @@ export class TripExecutionComponent implements OnInit {
       },
       "include": {
         "tripEvents": true,
-        routeSegment: { include: { operationEvents: true } },
+        routeSegment: { include: { operationEvents: {include: {podDocuments:true}} } },
         "status": {
           "select": {
             "codeValue": true

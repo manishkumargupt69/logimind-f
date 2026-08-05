@@ -89,6 +89,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
   
   // Cache for safe URLs to prevent re-sanitization and blinking
   private safeUrlCache = new Map<string, SafeResourceUrl>();
+  private _groupedFilesCache: { [key: string]: UploadedFile[] } | null = null;
   
   toggleTabularVisibility(fieldName: string): void {
     this.tabularVisibility[fieldName] = !this.tabularVisibility[fieldName];
@@ -636,10 +637,23 @@ readonly t = this.translationService.translate.bind(this.translationService);
     return option ? option.label : documentType;
   }
 
+  trackByKey(index: number, item: any): string {
+    return item?.key || index.toString();
+  }
+
+  trackByFileId(index: number, file: UploadedFile): string {
+    return file?.id || file?.name || index.toString();
+  }
+
   // Grouping methods
   getGroupedFiles(): { [key: string]: UploadedFile[] } {
+    if (this._groupedFilesCache) {
+      return this._groupedFilesCache;
+    }
+
     if (!this.config.groupByDocumentType) {
-      return { 'All Files': this.selectedFiles };
+      this._groupedFilesCache = { 'All Files': this.selectedFiles };
+      return this._groupedFilesCache;
     }
 
     const grouped: { [key: string]: UploadedFile[] } = {};
@@ -650,7 +664,8 @@ readonly t = this.translationService.translate.bind(this.translationService);
       }
       grouped[key].push(file);
     });
-    return grouped;
+    this._groupedFilesCache = grouped;
+    return this._groupedFilesCache;
   }
 
   // Private methods
@@ -659,6 +674,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
   }
 
   private emitFilesChange() {
+    this._groupedFilesCache = null;
     this.filesChange.emit([...this.selectedFiles]);
   }
 
