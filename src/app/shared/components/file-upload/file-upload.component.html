@@ -104,7 +104,7 @@
   <div *ngIf="selectedFiles.length > 0" class="files-display-section">
     <!-- Grid View -->
     <div *ngIf="currentViewMode === 'grid'" class="files-grid-view">
-      <div *ngFor="let group of getGroupedFiles() | keyvalue" class="document-type-group mb-6">
+      <div *ngFor="let group of getGroupedFiles() | keyvalue; trackBy: trackByKey" class="document-type-group mb-6">
         <!-- Document Type Header -->
         <div class="document-type-header">
           <div class="document-type-info">
@@ -125,7 +125,7 @@
         <div class="files-carousel">
           <div class="carousel-container">
             <div class="carousel-track" [style.transform]="'translateX(' + getCarouselTransform(group.key) + 'px)'">
-              <div *ngFor="let file of group.value; let i = index" class="file-preview-card"
+              <div *ngFor="let file of group.value; let i = index; trackBy: trackByFileId" class="file-preview-card"
                 (click)="previewFile(file)">
 
                 <!-- File Preview -->
@@ -204,7 +204,7 @@
 
     <!-- List View -->
     <div *ngIf="currentViewMode === 'list'" class="files-list-view">
-      <div *ngFor="let group of getGroupedFiles() | keyvalue" class="document-type-group mb-6">
+      <div *ngFor="let group of getGroupedFiles() | keyvalue; trackBy: trackByKey" class="document-type-group mb-6">
         <!-- Document Type Header -->
         <div class="document-type-header">
           <div class="document-type-info">

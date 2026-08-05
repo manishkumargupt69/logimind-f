@@ -9,7 +9,13 @@
   [button1Tooltip]="t('tooltips.tripEvent', 'Trip Event')" (button1Function)="openTripEventDialog($event)"
   [button2Show]="showTripExecution" [button2Label]="t('buttons.tripExecution', 'Execution')"
   [button2Icon]="'pi pi-send'" [button2Tooltip]="t('tooltips.tripExecution', 'Execution')"
-  (button2Function)="openTripExecutionDialog($event)" [button6Show]="showCancelTrip"
+  (button2Function)="openTripExecutionDialog($event)"
+  [button3Show]="showTripExecutionStatus" 
+  [button3Label]="t('buttons.status', 'View Status')"
+  [button3Icon]="'pi pi-stopwatch'" 
+  [button3Tooltip]="t('tooltips.status', 'View Status')"
+  (button3Function)="openTripExecutionStatusDialog($event)"
+  [button6Show]="showCancelTrip"
   [button6Label]="t('buttons.cancel', 'Cancel')" [button6Icon]="'pi pi-times'"
   [button6Tooltip]="t('tooltips.cancelSelectedTrip', 'Cancel selected trip')"
   (button6Function)="openCancelTripDialog($event)" [button7Show]="showStartTrip"
@@ -377,3 +383,10 @@
     </button>
   </ng-template>
 </p-dialog>
+
+<app-trip-execution-status-dialog
+  [visible]="showTripStatusDialog()"
+  (visibleChange)="showTripStatusDialog.set($event)"
+  [routeSegments]="statusRouteSegments()"
+  [tripNumber]="statusTripNumber()"
+></app-trip-execution-status-dialog>
