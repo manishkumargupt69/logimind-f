@@ -64,12 +64,10 @@ interface StepneyView {
   tyre: TyreDetail | null;
   statusMeta: TyreStatusMeta;
 }
-
 interface StepneyColumn {
   left: StepneyView;
   right: StepneyView | null;
 }
-
 interface StockTyreOption {
   id: string;
   tyreNumber?: string;
@@ -79,14 +77,10 @@ interface StockTyreOption {
   currentStoreId?: string | null;
   currentStore?: { id?: string; storeName?: string } | null;
 }
-
 interface WheelPositionOption {
   id: string;
   codeValue?: string;
 }
-
-/** Generic view of a single wheel position, built from the active VehicleConfigurationDefinition
- *  and the vehicle's currentTyres. Replaces the old hardcoded TyrePositionView. */
 interface GenericPositionView {
   code: string;
   label: string;
@@ -95,17 +89,12 @@ interface GenericPositionView {
   tyre: TyreDetail | null;
   statusMeta: TyreStatusMeta;
 }
-
-/** One steering-type axle (single wheel per side). A vehicle can have one or more of these
- *  (e.g. twin-steer 12/16-wheelers), so this is always rendered via a loop, never a single field. */
 interface SteeringAxleView {
   axleCode: string;
   label: string;
   left: GenericPositionView;
   right: GenericPositionView;
 }
-
-/** One Drive or Trailer axle, dual-wheel layout (inner + outer on both sides). */
 interface DualAxleView {
   axleCode: string;
   unit: 'Tractor' | 'Trailer';
@@ -273,14 +262,6 @@ export class TyreManagementComponent {
     this.loadWheelPositionOptions();
   }
 
-  // ---------------------------------------------------------------------
-  // Vehicle configuration matching (JSON seed for now — swap for a master
-  // data API call later; the shape stays identical so nothing downstream
-  // needs to change).
-  // ---------------------------------------------------------------------
-
-  /** Matches the vehicle's noOfTyresWithoutStepney against the seeded configs.
-   *  Returns null while nothing is loaded yet, or when no config matches (see configNotFound). */
   readonly activeVehicleConfig = computed<VehicleConfigurationDefinition | null>(() => {
     const detail = this.vehicleDetail();
     const total = detail?.noOfTyresWithoutStepney;
@@ -342,6 +323,10 @@ export class TyreManagementComponent {
     return { code: '', label: '', side, tyre: null, statusMeta: EMPTY_STATUS_META };
   }
 
+  readonly steeringAxlesForDiagram = computed<SteeringAxleView[]>(() =>
+    [...this.steeringAxles()].reverse()
+  );
+
   /** All Drive + Trailer axle groups for the active config, dual-wheel layout.
    *  `unit` tells the template whether to render it under the tractor or trailer section. */
   readonly dualAxles = computed<DualAxleView[]>(() => {
@@ -393,26 +378,23 @@ export class TyreManagementComponent {
    *  Odd one out gets a column with only `left` filled (right stays null → renders empty). */
   readonly stepneyColumns = computed<StepneyColumn[]>(() => {
     const detail = this.vehicleDetail();
-    const currentTyres = detail?.currentTyres ?? [];
-    const target = this.normalize(STEPNEY_LABEL);
-    const stepneyTyres = currentTyres.filter((tyre) => this.normalize(tyre.wheelPosition?.codeValue ?? '') === target);
-
-    if (!stepneyTyres.length) {
-      return [{
-        left: {
-          label: STEPNEY_LABEL,
-          tyre: null,
-          statusMeta: EMPTY_STATUS_META
-        },
-        right: null
-      }];
+    const stepneyCapacity = detail?.noOfStepney ?? 0;
+    if (!detail || stepneyCapacity <= 0) {
+      return [];
     }
 
-    const views: StepneyView[] = stepneyTyres.map((tyre, index) => ({
-      label: stepneyTyres.length > 1 ? `${STEPNEY_LABEL} ${index + 1}` : STEPNEY_LABEL,
-      tyre,
-      statusMeta: this.statusMetaFor(tyre)
-    }));
+    const currentTyres = detail.currentTyres ?? [];
+    const target = this.normalize(STEPNEY_LABEL);
+    const stepneyTyres = currentTyres.filter((tyre) => this.normalize(tyre.wheelPosition?.codeValue ?? '') === target);
+    const slotCount = Math.max(stepneyCapacity, stepneyTyres.length);
+    const views: StepneyView[] = Array.from({ length: slotCount }, (_, index) => {
+      const tyre = stepneyTyres[index] ?? null;
+      return {
+        label: slotCount > 1 ? `${STEPNEY_LABEL} ${index + 1}` : STEPNEY_LABEL,
+        tyre,
+        statusMeta: this.statusMetaFor(tyre)
+      };
+    });
 
     const columns: StepneyColumn[] = [];
     for (let i = 0; i < views.length; i += 2) {

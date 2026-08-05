@@ -43,6 +43,44 @@
         <span class="text-xs font-semibold uppercase tracking-wide" [ngClass]="selectedFilter === 'ERROR' ? 'text-red-100' : 'text-red-700'">Errors:</span>
         <span class="text-sm font-bold" [ngClass]="selectedFilter === 'ERROR' ? 'text-white' : 'text-red-900'">{{ errorCount }}</span>
       </div>
+
+      <!-- Upload Corrected Excel -->
+      <button
+        type="button" pButton
+        icon="pi pi-upload"
+        label="Upload Fixed Excel"
+        class="p-button-sm p-button-warning shadow-sm ml-2"
+        [disabled]="isSavingStaged || selectedFilter !== 'ERROR'"
+        (click)="triggerExcelUpload(excelFileInput)"
+        [pTooltip]="selectedFilter !== 'ERROR' ? 'Switch to Errors tab to upload fixed Excel' : 'Upload corrected Excel file (matches rows by Row Index)'"
+        tooltipPosition="bottom">
+      </button>
+      <input #excelFileInput type="file" accept=".xlsx, .xls, .csv" class="hidden" (change)="onExcelFileSelected($event)">
+
+      <!-- Proceed Fix Errors Button -->
+      <button
+        type="button" pButton
+        icon="pi pi-check"
+        [label]="stagedBatchRows.length ? ('Proceed Fix Errors (' + stagedBatchRows.length + ')') : 'Proceed Fix Errors'"
+        class="p-button-sm p-button-success shadow-sm ml-2"
+        [disabled]="!stagedBatchRows.length || isSavingStaged || selectedFilter !== 'ERROR'"
+        [loading]="isSavingStaged"
+        (click)="proceedFixErrors()"
+        [pTooltip]="selectedFilter !== 'ERROR' ? 'Switch to Errors tab to submit fixed errors' : 'Submit highlighted Excel fixes to backend'"
+        tooltipPosition="bottom">
+      </button>
+
+      <!-- Discard Diff Button -->
+      <button *ngIf="stagedBatchRows.length"
+        type="button" pButton
+        icon="pi pi-times"
+        label="Discard Diff"
+        class="p-button-sm p-button-secondary p-button-outlined shadow-sm ml-2"
+        [disabled]="isSavingStaged || selectedFilter !== 'ERROR'"
+        (click)="discardStagedChanges()"
+        pTooltip="Discard unsubmitted Excel diff changes"
+        tooltipPosition="bottom">
+      </button>
     </div>
   </div>
 
@@ -51,10 +89,7 @@
       class="h-full w-full flex flex-col min-h-0"
       [data]="filteredTableData"
       [columns]="tableColumns"
-      [cellTemplates]="{
-        status: statusTpl,
-        errorMessage: errorMsgTpl
-      }"
+      [cellTemplates]="cellTemplates"
       [actionTemplate]="actionTpl"
       actionHeader="Actions"
       [frozenActionColumn]="true"
@@ -63,6 +98,12 @@
       [exportFileName]="exportFileName"
       emptyMessage="No data found">
     </app-sortable-filter-table>
+
+    <ng-template #dataCellTpl let-row let-displayValue="displayValue" let-key="key">
+      <span [ngClass]="{'bg-amber-100 text-amber-900 font-semibold px-1.5 py-0.5 rounded border border-amber-300 shadow-2xs': row?._modifiedFields?.includes(key)}">
+        {{ displayValue }}
+      </span>
+    </ng-template>
 
     <ng-template #statusTpl let-row>
       <span *ngIf="row.errorMessage; else successStatus" class="status-badge text-red-600 bg-red-100">Failed</span>

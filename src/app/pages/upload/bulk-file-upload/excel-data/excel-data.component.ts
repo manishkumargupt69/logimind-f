@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild, TemplateRef } from '@angular/core';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { ButtonModule } from 'primeng/button';
@@ -34,6 +34,10 @@ export class ExcelDataComponent implements OnInit {
   dataColumns: { field: string; header: string }[] = [];
   globalFilterFields: string[] = [];
 
+  @ViewChild('dataCellTpl') dataCellTpl!: TemplateRef<any>;
+  @ViewChild('statusTpl') statusTpl!: TemplateRef<any>;
+  @ViewChild('errorMsgTpl') errorMsgTpl!: TemplateRef<any>;
+
   isSubmitting = false;
   tempId = '';
   totalRecords = 0;
@@ -53,7 +57,7 @@ export class ExcelDataComponent implements OnInit {
     private utilityService: UtilityService
   ) {
     const nav = this.router.getCurrentNavigation();
-    const state = nav?.extras?.state;
+    const state = nav?.extras?.state || history.state;
     const rawData = state?.['rawData'] || [];
     this.tempId = state?.['tempId'] || '';
     this.totalRecords = state?.['totalRecords'] || 0;
@@ -63,6 +67,18 @@ export class ExcelDataComponent implements OnInit {
   }
 
   ngOnInit(): void {}
+
+  get cellTemplates(): { [key: string]: TemplateRef<any> } {
+    const map: { [key: string]: TemplateRef<any> } = {};
+    if (this.dataCellTpl) {
+      this.dataColumns.forEach(col => {
+        map[col.field] = this.dataCellTpl;
+      });
+    }
+    if (this.statusTpl) map['status'] = this.statusTpl;
+    if (this.errorMsgTpl) map['errorMessage'] = this.errorMsgTpl;
+    return map;
+  }
 
   private capitalizeFirst(text: string): string {
     if (!text) return text;
@@ -84,6 +100,13 @@ export class ExcelDataComponent implements OnInit {
     }));
 
     this.tableColumns = [
+      {
+        key: 'rowIndex',
+        header: 'Row Index',
+        minWidth: '85px',
+        align: 'center',
+        getValue: (row: any) => row.rowIndex != null ? String(row.rowIndex) : '-'
+      },
       ...dynamicCols,
       {
         key: 'status',
@@ -113,6 +136,9 @@ export class ExcelDataComponent implements OnInit {
     this.totalRecords = this.totalRecords || this.tableData.length;
     this.errorCount = this.errorRows.length;
     this.successCount = Math.max(0, this.totalRecords - this.errorCount);
+
+    // Default to ERROR tab if errors exist, otherwise ALL
+    this.selectedFilter = this.errorCount > 0 ? 'ERROR' : 'ALL';
     this.updateFilteredData();
   }
 
@@ -295,6 +321,203 @@ export class ExcelDataComponent implements OnInit {
     this.isDialogEditing = false;
     this.isDialogSaving = false;
     this.dialogEditBuffer = {};
+  }
+
+  // ── Corrected Excel Upload & Proceed Fix Errors Flow ──────
+  stagedBatchRows: { rowIndex: number; data: any; modifiedFields: string[] }[] = [];
+  isSavingStaged = false;
+
+  triggerExcelUpload(fileInput: HTMLInputElement): void {
+    fileInput.click();
+  }
+
+  onExcelFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (e: any) => {
+      import('xlsx').then(XLSX => {
+        try {
+          const buffer = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(buffer, { type: 'array', cellDates: true });
+          const sheetName = workbook.SheetNames[0];
+          const sheet = workbook.Sheets[sheetName];
+          const rawRows: any[] = XLSX.utils.sheet_to_json(sheet, { raw: false, defval: '' });
+
+          if (!rawRows.length) {
+            this.utilityService.showError('The uploaded Excel file is empty.');
+            input.value = '';
+            return;
+          }
+
+          const batchRows: { rowIndex: number; data: any; modifiedFields: string[] }[] = [];
+
+          for (const rawRow of rawRows) {
+            const rowIndex = this.extractRowIndex(rawRow);
+            if (rowIndex == null) continue;
+
+            const existingRow = this.tableData.find(r => r.rowIndex === rowIndex);
+            if (!existingRow) continue;
+
+            const updatedData: any = {};
+            const modifiedFields: string[] = [];
+
+            this.dataColumns.forEach(col => {
+              const uploadedVal = this.getUploadedValue(rawRow, col);
+              if (uploadedVal !== undefined) {
+                updatedData[col.field] = uploadedVal;
+                const oldValStr = String(existingRow[col.field] ?? '').trim();
+                const newValStr = String(uploadedVal ?? '').trim();
+                if (oldValStr !== newValStr) {
+                  modifiedFields.push(col.field);
+                }
+              } else {
+                updatedData[col.field] = existingRow[col.field];
+              }
+            });
+
+            if (modifiedFields.length > 0) {
+              batchRows.push({ rowIndex, data: updatedData, modifiedFields });
+            }
+          }
+
+          input.value = '';
+
+          if (batchRows.length === 0) {
+            this.utilityService.showError("No modified rows matching 'Row Index' were found in the uploaded file.");
+            return;
+          }
+
+          // Apply staged changes locally for UI diff display
+          batchRows.forEach(bRow => {
+            const tIdx = this.tableData.findIndex(r => r.rowIndex === bRow.rowIndex);
+            if (tIdx !== -1) {
+              const existingRow = this.tableData[tIdx];
+              // Backup original data if not already backed up
+              const backupData = existingRow._originalData || { ...existingRow };
+              const existingModified = existingRow._modifiedFields || [];
+              const combinedModified = Array.from(new Set([...existingModified, ...bRow.modifiedFields]));
+
+              this.tableData[tIdx] = {
+                ...existingRow,
+                ...bRow.data,
+                _originalData: backupData,
+                _modifiedFields: combinedModified
+              };
+            }
+          });
+
+          this.stagedBatchRows = batchRows;
+          this.tableData = [...this.tableData];
+          this.updateFilteredData();
+
+          this.utilityService.showSuccess(
+            `Loaded ${batchRows.length} modified row(s) from Excel. Review the diff highlighted below and click 'Proceed Fix Errors' to submit.`
+          );
+
+        } catch (err: any) {
+          input.value = '';
+          this.utilityService.showError('Failed to parse the uploaded Excel file.');
+        }
+      });
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
+  proceedFixErrors(): void {
+    if (!this.stagedBatchRows.length || this.isSavingStaged) return;
+
+    this.isSavingStaged = true;
+    const payload = {
+      rows: this.stagedBatchRows.map(b => ({ rowIndex: b.rowIndex, data: b.data }))
+    };
+
+    this.uploadService.updateTempData(payload, this.tempId).subscribe({
+      next: (res: any) => {
+        this.isSavingStaged = false;
+        const resultsList = res?.data?.results || [];
+
+        this.stagedBatchRows.forEach(bRow => {
+          const bResult = resultsList.find((r: any) => r.rowIndex === bRow.rowIndex);
+          const isErr = bResult?.status === 'error';
+          const newErrMsg = isErr ? (bResult?.error || 'Validation failed') : null;
+
+          const tIdx = this.tableData.findIndex(r => r.rowIndex === bRow.rowIndex);
+          if (tIdx !== -1) {
+            const existingRow = this.tableData[tIdx];
+            this.tableData[tIdx] = {
+              ...existingRow,
+              errorMessage: newErrMsg,
+              _originalData: undefined // Clear backup after successful save
+            };
+          }
+        });
+
+        this.stagedBatchRows = [];
+        this.tableData = [...this.tableData];
+        this.errorRows = this.tableData.filter(r => r.errorMessage);
+        this.errorCount = this.errorRows.length;
+        this.successCount = this.tableData.filter(r => !r.errorMessage).length;
+        this.updateFilteredData();
+
+        this.utilityService.showSuccess(res?.message || 'Fixed errors submitted successfully.');
+      },
+      error: (err: any) => {
+        this.isSavingStaged = false;
+        this.utilityService.showError(err?.error?.message || 'Failed to update temp data from file.');
+      }
+    });
+  }
+
+  discardStagedChanges(): void {
+    if (!this.stagedBatchRows.length) return;
+
+    this.stagedBatchRows.forEach(bRow => {
+      const tIdx = this.tableData.findIndex(r => r.rowIndex === bRow.rowIndex);
+      if (tIdx !== -1) {
+        const row = this.tableData[tIdx];
+        if (row._originalData) {
+          this.tableData[tIdx] = {
+            ...row._originalData,
+            _modifiedFields: undefined,
+            _originalData: undefined
+          };
+        } else {
+          row._modifiedFields = undefined;
+        }
+      }
+    });
+
+    this.tableData = [...this.tableData];
+    this.stagedBatchRows = [];
+    this.updateFilteredData();
+    this.utilityService.showInfo('Staged Excel diff changes discarded.');
+  }
+
+  private extractRowIndex(row: any): number | null {
+    for (const key of Object.keys(row)) {
+      const cleanKey = key.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+      if (cleanKey === 'rowindex' || cleanKey === 'rowid' || cleanKey === 'uniqueid' || cleanKey === 'index') {
+        const val = parseInt(row[key], 10);
+        if (!isNaN(val)) return val;
+      }
+    }
+    return null;
+  }
+
+  private getUploadedValue(rawRow: any, col: { field: string; header: string }): any {
+    for (const key of Object.keys(rawRow)) {
+      const cleanKey = key.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+      const cleanField = col.field.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+      const cleanHeader = col.header.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+
+      if (cleanKey === cleanField || cleanKey === cleanHeader) {
+        return rawRow[key];
+      }
+    }
+    return undefined;
   }
 
 }

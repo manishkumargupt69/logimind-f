@@ -29,9 +29,6 @@ export interface VehicleConfigurationDefinition {
   axleGroups: AxleGroupDefinition[];
 }
 
-/** axleCode is the internal group id ('S', 'S1', 'S2'...). Position codes follow the
- *  doc's convention: side letter comes right after 'S', axle number (if any) comes last
- *  — e.g. 'SL', 'SR' for a single steer axle; 'SL1'/'SR1', 'SL2'/'SR2' for twin steer. */
 function steeringAxle(axleCode: string): AxleGroupDefinition {
   const suffix = axleCode.replace(/^S/, ''); // '' for 'S', '1' for 'S1', '2' for 'S2'
   return {
@@ -40,8 +37,8 @@ function steeringAxle(axleCode: string): AxleGroupDefinition {
     unit: 'Tractor',
     wheelSequence: 'Single',
     positions: [
-      { code: `SL${suffix}`, side: 'Left' },
-      { code: `SR${suffix}`, side: 'Right' }
+      { code: `S${suffix}L`, side: 'Left' },
+      { code: `S${suffix}R`, side: 'Right' }
     ]
   };
 }

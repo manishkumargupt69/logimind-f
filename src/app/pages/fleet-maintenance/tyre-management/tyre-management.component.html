@@ -699,10 +699,18 @@
                     <span class="flange-bolt bolt-f"></span>
                   </div>
                 </div>
-                <div class="casting-ear ear-top"><div class="ear-hole"></div></div>
-                <div class="casting-ear ear-bottom"><div class="ear-hole"></div></div>
-                <div class="casting-ear ear-left"><div class="ear-hole"></div></div>
-                <div class="casting-ear ear-right"><div class="ear-hole"></div></div>
+                <div class="casting-ear ear-top">
+                  <div class="ear-hole"></div>
+                </div>
+                <div class="casting-ear ear-bottom">
+                  <div class="ear-hole"></div>
+                </div>
+                <div class="casting-ear ear-left">
+                  <div class="ear-hole"></div>
+                </div>
+                <div class="casting-ear ear-right">
+                  <div class="ear-hole"></div>
+                </div>
                 <div class="housing-neck neck-left"></div>
                 <div class="housing-neck neck-right"></div>
                 <div class="rib rib-left-1"></div>
@@ -819,7 +827,10 @@
              STEERING AXLES (single wheel per side, 1..N — handles
              both single-steer and twin-steer configs)
              ====================================================== -->
-        <div class="truck-cab">
+        @for (axle of steeringAxlesForDiagram(); track axle.axleCode) {
+        <div class="axle-section axle-diagram-section steering-axle-section">
+          <span class="axle-label">{{ axle.label }}</span>
+
           <div class="local-chassis">
             <div class="cross-member"><span class="cross-highlight"></span></div>
             <span class="rail-rivet rivet-upper rivet-left"></span>
@@ -828,7 +839,6 @@
             <span class="rail-rivet rivet-lower rivet-right"></span>
           </div>
 
-          @for (axle of steeringAxles(); track axle.axleCode) {
           <div class="axle-assembly front-axle">
             <div class="axle-tube">
               <span class="axle-metal-highlight"></span>
@@ -941,10 +951,18 @@
                     <span class="flange-bolt bolt-f"></span>
                   </div>
                 </div>
-                <div class="casting-ear ear-top"><div class="ear-hole"></div></div>
-                <div class="casting-ear ear-bottom"><div class="ear-hole"></div></div>
-                <div class="casting-ear ear-left"><div class="ear-hole"></div></div>
-                <div class="casting-ear ear-right"><div class="ear-hole"></div></div>
+                <div class="casting-ear ear-top">
+                  <div class="ear-hole"></div>
+                </div>
+                <div class="casting-ear ear-bottom">
+                  <div class="ear-hole"></div>
+                </div>
+                <div class="casting-ear ear-left">
+                  <div class="ear-hole"></div>
+                </div>
+                <div class="casting-ear ear-right">
+                  <div class="ear-hole"></div>
+                </div>
                 <div class="housing-neck neck-left"></div>
                 <div class="housing-neck neck-right"></div>
                 <div class="rib rib-left-1"></div>
@@ -1022,7 +1040,22 @@
               </div>
             </div>
           </div>
-          }
+        </div>
+        }
+
+        <!-- ======================================================
+             DRIVER CABIN — image only. Steering axles now render as
+             their own sections above (immediately to its left), so
+             this container no longer holds any axle-assembly itself.
+             ====================================================== -->
+        <div class="truck-cab">
+          <div class="local-chassis">
+            <div class="cross-member"><span class="cross-highlight"></span></div>
+            <span class="rail-rivet rivet-upper rivet-left"></span>
+            <span class="rail-rivet rivet-upper rivet-right"></span>
+            <span class="rail-rivet rivet-lower rivet-left"></span>
+            <span class="rail-rivet rivet-lower rivet-right"></span>
+          </div>
         </div>
 
       </div>
