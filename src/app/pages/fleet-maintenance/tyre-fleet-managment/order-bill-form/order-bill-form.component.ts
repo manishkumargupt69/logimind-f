@@ -45,7 +45,8 @@ export type OrderType = 'Scrap' | 'Claim' | 'Remould';
 
 export interface OrderBillTyreLine {
   tyreId: string;
-  saleAmount: number | null;
+  saleAmount?: number | null;
+  claimAmount?: number | null;
   remarks: string;
   _tyreOption?: any; // cached for display
 }
@@ -60,7 +61,7 @@ export interface OrderBillPayload {
   balanceQty: number;
   scrapDate: string;
   saleRemarks: string;
-  tyres: Array<{ tyreId: string; saleAmount: number | null; remarks: string }>;
+  tyres: Array<{ tyreId: string; saleAmount?: number | null; claimAmount?: number | null; remarks: string }>;
 }
 
 const ORDER_TYPE_OPTIONS: Array<{ label: string; value: OrderType }> = [
@@ -273,7 +274,18 @@ export class OrderBillFormComponent implements OnInit, OnDestroy {
     this.initAddTyreForm();
   }
 
-  ngOnInit(): void {
+  get isClaimOrderType(): boolean {
+    const raw = this.orderBillForm?.get('orderType')?.value;
+    if (!raw) return false;
+    const str = (typeof raw === 'object' ? (raw.value ?? raw.label ?? raw.name ?? raw.code ?? '') : String(raw)).trim().toLowerCase();
+    return str === 'claim' || str === 'claimed';
+  }
+
+  updateTyreTableColumns(): void {
+    const amountHeader = this.isClaimOrderType
+      ? this.t('label.claimedAmount', 'Claimed Amount')
+      : this.t('label.saleAmount', 'Sale Amount');
+
     this.tyreTableColumns = [
       { key: 'tyreId', header: this.t('label.tyreNumber', 'Tyre #'), sortable: true, filterable: true },
       { key: '_make', header: this.t('label.make', 'Make'), sortable: false, filterable: false },
@@ -284,9 +296,14 @@ export class OrderBillFormComponent implements OnInit, OnDestroy {
       { key: '_currentCost', header: this.t('label.currentCost', 'Current Cost'), sortable: false, filterable: false },
       { key: '_purchaseCost', header: this.t('label.purchaseCost', 'Purchase Cost'), sortable: false, filterable: false },
       { key: '_totalKms', header: this.t('label.totalKms', 'Total Kms'), sortable: false, filterable: false },
-      { key: 'saleAmount', header: this.t('label.saleAmount', 'Sale Amount'), sortable: true, filterable: true },
+      { key: 'saleAmount', header: amountHeader, sortable: true, filterable: true },
       { key: 'remarks', header: this.t('label.remarks', 'Remarks'), sortable: true, filterable: true },
     ];
+    this.cdr.markForCheck();
+  }
+
+  ngOnInit(): void {
+    this.updateTyreTableColumns();
     this.syncBalanceQty();
 
     this.route.queryParams.pipe(takeUntil(this.destroy$)).subscribe((queryParams) => {
@@ -367,7 +384,10 @@ export class OrderBillFormComponent implements OnInit, OnDestroy {
 
     this.orderBillForm.get('orderType')?.valueChanges
       .pipe(takeUntil(this.destroy$))
-      .subscribe(() => updateTyreDropdownState());
+      .subscribe(() => {
+        updateTyreDropdownState();
+        this.updateTyreTableColumns();
+      });
   }
 
   initAddTyreForm(): void {
@@ -433,7 +453,7 @@ export class OrderBillFormComponent implements OnInit, OnDestroy {
 
         const group = this.fb.group({
           tyreId: [tyre.tyreId, Validators.required],
-          saleAmount: [tyre.saleAmount, [Validators.required, Validators.min(0)]],
+          saleAmount: [tyre.claimAmount ?? tyre.saleAmount, [Validators.required, Validators.min(0)]],
           remarks: [tyre.remarks ?? ''],
           _tyreOption: [tyre._tyreOption ?? tyreOpt],
         });
@@ -445,6 +465,7 @@ export class OrderBillFormComponent implements OnInit, OnDestroy {
     }
 
     this.syncBalanceQty();
+    this.updateTyreTableColumns();
     this.cdr.markForCheck();
   }
 
@@ -577,6 +598,7 @@ export class OrderBillFormComponent implements OnInit, OnDestroy {
     const scrapDate = raw.scrapDate instanceof Date
       ? raw.scrapDate.toISOString().split('T')[0]
       : raw.scrapDate;
+    const isClaim = this.isClaimOrderType;
 
     return {
       submit,
@@ -588,11 +610,18 @@ export class OrderBillFormComponent implements OnInit, OnDestroy {
       balanceQty: this.balanceQty,
       scrapDate,
       saleRemarks: raw.saleRemarks ?? '',
-      tyres: (raw.tyres ?? []).map((t: any) => ({
-        tyreId: t.tyreId,
-        saleAmount: t.saleAmount,
-        remarks: t.remarks ?? '',
-      })),
+      tyres: (raw.tyres ?? []).map((t: any) => {
+        const item: any = {
+          tyreId: t.tyreId,
+          remarks: t.remarks ?? '',
+        };
+        if (isClaim) {
+          item.claimAmount = t.saleAmount;
+        } else {
+          item.saleAmount = t.saleAmount;
+        }
+        return item;
+      }),
     };
   }
 
