@@ -98,6 +98,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
     "tooltips": {
         "documentStatus": "Document Status",
         "subModuleForm": "Sub Module Form",
+        "status": "Status",
         "tripsheetSettlement": "Tripsheet Settlement",
         "operationalClose": "Operational Close",
         "financialClose": "Financial Close",
@@ -244,6 +245,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
     "buttons": {
         "continueReceive": "Continue & Receive",
         "copy": "Copy",
+        "status": "Status",
         "addOrderBill": "Add Order Bill",
         "closeOrder": "Close Order",
         "sendToVendor": "Send to Vendor",
