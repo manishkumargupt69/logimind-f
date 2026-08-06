@@ -178,7 +178,7 @@
     <!-- ============================================ -->
     <div class="flex justify-end mb-6 border-t border-gray-100 pt-6">
         <button pButton type="button" [icon]="viewMode === 'list' ? 'pi pi-table' : 'pi pi-list'"
-            [label]="viewMode === 'list' ? 'Tab View' : 'List View'" class="p-button-outlined p-button-secondary"
+            [label]="viewMode === 'list' ? 'Tab' : 'List'" class="p-button-outlined p-button-secondary"
             (click)="toggleViewMode()">
         </button>
     </div>
@@ -187,7 +187,7 @@
     <!-- TAB/LIST VIEW RENDER CONTAINER -->
     <!-- ============================================ -->
     <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden mt-6" *ngIf="viewMode === 'tabs'">
-        <p-tabView (onChange)="onTabChange($event)">
+        <p-tabView (onChange)="onTabChange($event)" [scrollable]="true">
 
             <!-- Transport Rate Charts Tab -->
             <p-tabPanel header="{{ t('group.transportRateCharts', 'Transport Rate Charts') }}">
@@ -273,7 +273,8 @@
     <ng-template #transportRateChartTemplate>
         <div class="tabular-field-container">
             <div class="tabular-section-header">
-                <div class="tabular-section-header__toggle flex items-center gap-2 cursor-pointer" (click)="toggleTabularVisibility('rateCharts')">
+                <div class="tabular-section-header__toggle flex items-center gap-2 cursor-pointer"
+                    (click)="toggleTabularVisibility('rateCharts')">
                     <i class="pi" [ngClass]="tabularVisibility['rateCharts'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
                     <span>{{ t('group.transportRateCharts', 'Transport Rate Charts') }}</span>
                     <i class="pi" [ngClass]="tabularVisibility['rateCharts'] ? 'pi-eye-slash' : 'pi-eye'"></i>
@@ -287,8 +288,7 @@
                         (click)="downloadTransportSample()">
                         <i class="pi pi-download"></i> Download Sample
                     </button>
-                    <label class="excel-upload-bar__btn-upload"
-                        pTooltip="Upload filled Excel to bulk-add rows">
+                    <label class="excel-upload-bar__btn-upload" pTooltip="Upload filled Excel to bulk-add rows">
                         <i class="pi pi-upload"></i> Upload Excel
                         <input type="file" accept=".xlsx,.xls" style="display:none"
                             (change)="onTransportExcelUpload($event)" />
@@ -297,9 +297,11 @@
             </div>
 
             <!-- Collapsable top form section (shown/hidden via eye button, table below remains visible) -->
-            <div *ngIf="!isReadOnly && tabularVisibility['rateCharts']" class="tabular-input-form" [formGroup]="rateChartInputForm">
+            <div *ngIf="!isReadOnly && tabularVisibility['rateCharts']" class="tabular-input-form"
+                [formGroup]="rateChartInputForm">
                 <div class="form-field col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3">
-                    <label class="form-label">{{ t('label.service', 'Service') }} <span class="required-mark">*</span></label>
+                    <label class="form-label">{{ t('label.service', 'Service') }} <span
+                            class="required-mark">*</span></label>
                     <app-lazy-dropdown formControlName="serviceId" [appendToBody]="true"
                         [endpoint]="serviceEndpoints.GET_ALL"
                         [payload]="{ sortBy: 'nameCode', sortOrder: 'asc', select: { serviceCode: true, id: true, nameCode: true } }"
@@ -308,121 +310,145 @@
                     </app-lazy-dropdown>
                 </div>
                 <div class="form-field col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3">
-                    <label class="form-label">{{ t('label.subService', 'Sub Service') }} <span class="required-mark">*</span></label>
+                    <label class="form-label">{{ t('label.subService', 'Sub Service') }} <span
+                            class="required-mark">*</span></label>
                     <p-dropdown formControlName="subServiceId" [appendTo]="'body'" [options]="subServiceIdOptions"
-                        optionLabel="label" optionValue="value" [filter]="true" [showClear]="true" (onFilter)="onSubServiceDropdownTypeahead($event)"
+                        optionLabel="label" optionValue="value" [filter]="true" [showClear]="true"
+                        (onFilter)="onSubServiceDropdownTypeahead($event)"
                         [placeholder]="t('placeholder.selectSubService', 'Select Sub Service')" class="w-full">
                     </p-dropdown>
                 </div>
                 <div class="form-field col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3">
                     <label class="form-label">{{ t('label.materialGroup', 'Material Group') }}</label>
                     <p-dropdown formControlName="materialGroup" [appendTo]="'body'" [options]="materialGroups"
-                        optionLabel="label" optionValue="value" [filter]="true" [showClear]="true" (onFilter)="onMaterialGroupDropdownTypeahead($event)"
+                        optionLabel="label" optionValue="value" [filter]="true" [showClear]="true"
+                        (onFilter)="onMaterialGroupDropdownTypeahead($event)"
                         [placeholder]="t('placeholder.selectMaterialGroup', 'Select Material Group')" class="w-full">
                     </p-dropdown>
                 </div>
                 <div class="form-field col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3">
                     <label class="form-label">{{ t('label.vehicleType', 'Vehicle Type') }}</label>
                     <p-dropdown formControlName="vehicleTypeId" [appendTo]="'body'" [options]="vehicleTypes"
-                        optionLabel="label" optionValue="value" [filter]="true" [showClear]="true" (onFilter)="onVehicleTypeDropdownTypeahead($event)"
+                        optionLabel="label" optionValue="value" [filter]="true" [showClear]="true"
+                        (onFilter)="onVehicleTypeDropdownTypeahead($event)"
                         [placeholder]="t('placeholder.selectVehicleType', 'Select Vehicle Type')" class="w-full">
                     </p-dropdown>
                 </div>
 
                 <div class="form-field col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3">
-                    <label class="form-label">{{ t('label.geoType', 'Geo Type') }} <span class="required-mark">*</span></label>
+                    <label class="form-label">{{ t('label.geoType', 'Geo Type') }} <span
+                            class="required-mark">*</span></label>
                     <p-dropdown formControlName="geoType" [appendTo]="'body'" [options]="geoTypeOptions"
                         optionLabel="label" optionValue="value" [filter]="true"
                         [placeholder]="t('placeholder.selectGeoType', 'Select Geo Type')" class="w-full">
                     </p-dropdown>
                 </div>
                 <div class="form-field col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3">
-                    <label class="form-label">{{ t('label.fromGeoName', 'From Geo Name') }} <span class="required-mark">*</span></label>
+                    <label class="form-label">{{ t('label.fromGeoName', 'From Geo Name') }} <span
+                            class="required-mark">*</span></label>
                     <p-dropdown formControlName="fromGeoName" [appendTo]="'body'" [options]="fromGeoNameOptions"
-                        optionLabel="label" optionValue="value" [filter]="true" (onFilter)="onFromGeoNameDropdownTypeahead($event)"
+                        optionLabel="label" optionValue="value" [filter]="true"
+                        (onFilter)="onFromGeoNameDropdownTypeahead($event)"
                         [placeholder]="t('placeholder.selectFromGeoName', 'Select From Geo Name')" class="w-full">
                     </p-dropdown>
                 </div>
                 <div class="form-field col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3">
-                    <label class="form-label">{{ t('label.toGeoName', 'To Geo Name') }} <span class="required-mark">*</span></label>
+                    <label class="form-label">{{ t('label.toGeoName', 'To Geo Name') }} <span
+                            class="required-mark">*</span></label>
                     <p-dropdown formControlName="toGeoName" [appendTo]="'body'" [options]="toGeoNameOptions"
-                        optionLabel="label" optionValue="value" [filter]="true" (onFilter)="onToGeoNameDropdownTypeahead($event)"
+                        optionLabel="label" optionValue="value" [filter]="true"
+                        (onFilter)="onToGeoNameDropdownTypeahead($event)"
                         [placeholder]="t('placeholder.selectToGeoName', 'Select To Geo Name')" class="w-full">
                     </p-dropdown>
                 </div>
                 <div class="form-field col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3">
                     <label class="form-label">{{ t('label.kms', 'KMs') }} <span class="required-mark">*</span></label>
-                    <input pInputText type="number" formControlName="km" min="0" step="0.01" class="w-full p-inputtext-sm" placeholder="0" />
+                    <input pInputText type="number" formControlName="km" min="0" step="0.01"
+                        class="w-full p-inputtext-sm" placeholder="0" />
                 </div>
                 <div class="form-field col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3">
-                    <label class="form-label">{{ t('label.transitTime', 'Transit Time') }} <span class="required-mark">*</span></label>
-                    <input pInputText type="number" formControlName="transitTime" min="0" class="w-full p-inputtext-sm" placeholder="0" />
+                    <label class="form-label">{{ t('label.transitTime', 'Transit Time') }} <span
+                            class="required-mark">*</span></label>
+                    <input pInputText type="number" formControlName="transitTime" min="0" class="w-full p-inputtext-sm"
+                        placeholder="0" />
                 </div>
 
                 <div class="form-field col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3">
-                    <label class="form-label">{{ t('label.transitUom', 'Transit UOM') }} <span class="required-mark">*</span></label>
+                    <label class="form-label">{{ t('label.transitUom', 'Transit UOM') }} <span
+                            class="required-mark">*</span></label>
                     <p-dropdown formControlName="transitUom" [appendTo]="'body'" [options]="transitUom"
-                        optionLabel="label" optionValue="value" [placeholder]="t('placeholder.selectTransitUom', 'Select UOM')" class="w-full">
+                        optionLabel="label" optionValue="value"
+                        [placeholder]="t('placeholder.selectTransitUom', 'Select UOM')" class="w-full">
                     </p-dropdown>
                 </div>
                 <div class="form-field col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3">
-                    <label class="form-label">{{ t('label.startDate', 'Start Date') }} <span class="required-mark">*</span></label>
-                    <p-datepicker formControlName="startDate" dateFormat="dd-M-yy" [appendTo]="'body'"
-                        class="w-full" [showIcon]="!isReadOnly" [disabled]="isReadOnly"
-                        [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly" [style]="{'width': '100%'}"
+                    <label class="form-label">{{ t('label.startDate', 'Start Date') }} <span
+                            class="required-mark">*</span></label>
+                    <p-datepicker formControlName="startDate" dateFormat="dd-M-yy" [appendTo]="'body'" class="w-full"
+                        [showIcon]="!isReadOnly" [disabled]="isReadOnly" [showOnFocus]="!isReadOnly"
+                        [readonlyInput]="isReadOnly" [style]="{'width': '100%'}"
                         placeholder="{{ t('placeholder.selectStartDate', 'Select Start Date') }}">
                     </p-datepicker>
                 </div>
                 <div class="form-field col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3">
-                    <label class="form-label">{{ t('label.endDate', 'End Date') }} <span class="required-mark">*</span></label>
-                    <p-datepicker formControlName="endDate" dateFormat="dd-M-yy" [appendTo]="'body'"
-                        class="w-full" [showIcon]="!isReadOnly" [disabled]="isReadOnly"
-                        [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly" [style]="{'width': '100%'}"
+                    <label class="form-label">{{ t('label.endDate', 'End Date') }} <span
+                            class="required-mark">*</span></label>
+                    <p-datepicker formControlName="endDate" dateFormat="dd-M-yy" [appendTo]="'body'" class="w-full"
+                        [showIcon]="!isReadOnly" [disabled]="isReadOnly" [showOnFocus]="!isReadOnly"
+                        [readonlyInput]="isReadOnly" [style]="{'width': '100%'}"
                         placeholder="{{ t('placeholder.selectEndDate', 'Select End Date') }}">
                     </p-datepicker>
                 </div>
                 <div class="form-field col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3">
                     <label class="form-label">{{ t('label.rate', 'Rate') }} <span class="required-mark">*</span></label>
-                    <input pInputText type="number" formControlName="freightRate" min="0" step="0.01" class="w-full p-inputtext-sm" placeholder="0.00" />
+                    <input pInputText type="number" formControlName="freightRate" min="0" step="0.01"
+                        class="w-full p-inputtext-sm" placeholder="0.00" />
                 </div>
                 <div class="form-field col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3">
-                    <label class="form-label">{{ t('label.rateBasis', 'Rate Basis') }} <span class="required-mark">*</span></label>
+                    <label class="form-label">{{ t('label.rateBasis', 'Rate Basis') }} <span
+                            class="required-mark">*</span></label>
                     <p-dropdown formControlName="rateBasisCode" [appendTo]="'body'" [options]="rateBasisCodeOptions"
-                        optionLabel="label" optionValue="value" [placeholder]="t('placeholder.selectRateBasis', 'Select Basis')" class="w-full">
+                        optionLabel="label" optionValue="value"
+                        [placeholder]="t('placeholder.selectRateBasis', 'Select Basis')" class="w-full">
                     </p-dropdown>
                 </div>
 
                 <div class="form-field col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3">
                     <label class="form-label">{{ t('label.rateBasisUom', 'Rate Basis UOM') }}</label>
                     <app-lazy-dropdown formControlName="rateBasisUom" [appendToBody]="true"
-                        [endpoint]="uomEndpoints.GET_ALL"
-                        [payload]="uomLazyPayload"
-                        optionLabel="label" optionValue="value"
-                        [responseTransform]="uomResponseTransform"
-                        [showClear]="true"
+                        [endpoint]="uomEndpoints.GET_ALL" [payload]="uomLazyPayload" optionLabel="label"
+                        optionValue="value" [responseTransform]="uomResponseTransform" [showClear]="true"
                         [placeholder]="t('placeholder.selectRateBasisUom', 'Select UOM')">
                     </app-lazy-dropdown>
                 </div>
                 <div class="form-field col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3">
                     <label class="form-label">{{ t('label.baseValue', 'Base Value') }}</label>
-                    <input pInputText type="number" formControlName="baseValue" min="0" step="0.01" class="w-full p-inputtext-sm" placeholder="0.00" />
+                    <input pInputText type="number" formControlName="baseValue" min="0" step="0.01"
+                        class="w-full p-inputtext-sm" placeholder="0.00" />
                 </div>
                 <div class="form-field col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3">
                     <label class="form-label">{{ t('label.incrementRate', 'Increment Rate') }}</label>
-                    <input pInputText type="number" formControlName="incrementRate" min="0" step="0.01" class="w-full p-inputtext-sm" placeholder="0.00" />
+                    <input pInputText type="number" formControlName="incrementRate" min="0" step="0.01"
+                        class="w-full p-inputtext-sm" placeholder="0.00" />
                 </div>
                 <div class="form-field col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3">
                     <label class="form-label">{{ t('label.chargeType', 'Charge Type') }}</label>
-                    <p-dropdown formControlName="chargeTypeId" [appendTo]="'body'" [options]="getChargeTypeOptionsForTrcRow(rateChartInputForm)"
-                        optionLabel="label" optionValue="value" [filter]="true" [showClear]="true" (onFilter)="onChargeTypeFilter($event)" (onShow)="onChargeTypePanelShow($event)" (onPanelShow)="onChargeTypePanelShow($event)"
+                    <p-dropdown formControlName="chargeTypeId" [appendTo]="'body'"
+                        [options]="getChargeTypeOptionsForTrcRow(rateChartInputForm)" optionLabel="label"
+                        optionValue="value" [filter]="true" [showClear]="true" (onFilter)="onChargeTypeFilter($event)"
+                        (onShow)="onChargeTypePanelShow($event)" (onPanelShow)="onChargeTypePanelShow($event)"
                         [placeholder]="t('placeholder.selectChargeType', 'Select Charge Type')" class="w-full">
                     </p-dropdown>
                 </div>
                 <div class="form-field col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3">
-                    <label class="form-label">{{ t('label.includingChargeType', 'Services Included') }} <span class="required-mark">*</span></label>
-                    <p-multi-select formControlName="includingChargeType" [appendTo]="'body'" [options]="getIncludingChargeTypeOptionsForTrcRow(rateChartInputForm)"
-                        optionLabel="label" optionValue="value" [filter]="true" (onFilter)="onChargeTypeFilter($event)" (onPanelShow)="onChargeTypePanelShow($event)"
-                        [placeholder]="t('placeholder.selectIncludingChargeType', 'Select Services Included')" [maxSelectedLabels]="1" [selectedItemsLabel]="'{0} selected'" class="w-full">
+                    <label class="form-label">{{ t('label.includingChargeType', 'Services Included') }} <span
+                            class="required-mark">*</span></label>
+                    <p-multi-select formControlName="includingChargeType" [appendTo]="'body'"
+                        [options]="getIncludingChargeTypeOptionsForTrcRow(rateChartInputForm)" optionLabel="label"
+                        optionValue="value" [filter]="true" (onFilter)="onChargeTypeFilter($event)"
+                        (onPanelShow)="onChargeTypePanelShow($event)"
+                        [placeholder]="t('placeholder.selectIncludingChargeType', 'Select Services Included')"
+                        [maxSelectedLabels]="1" [selectedItemsLabel]="'{0} selected'" class="w-full">
                     </p-multi-select>
                 </div>
 
@@ -432,8 +458,11 @@
                 </div>
 
                 <div class="col-span-12 flex justify-end gap-2 items-center border-t border-gray-200 pt-3 mt-2 pb-1">
-                    <button pButton type="button" class="p-button-secondary p-button-outlined p-button-sm" icon="pi pi-refresh" [label]="t('buttons.clear', 'Clear')" (click)="cancelRateChartTopForm()"></button>
-                    <button pButton type="button" class="p-button-primary p-button-sm" icon="pi pi-plus" [label]="t('buttons.add', 'Add')" (click)="addRateChartFromTopForm()"></button>
+                    <button pButton type="button" class="p-button-secondary p-button-outlined p-button-sm"
+                        icon="pi pi-refresh" [label]="t('buttons.clear', 'Clear')"
+                        (click)="cancelRateChartTopForm()"></button>
+                    <button pButton type="button" class="p-button-primary p-button-sm" icon="pi pi-plus"
+                        [label]="t('buttons.add', 'Add')" (click)="addRateChartFromTopForm()"></button>
                 </div>
             </div>
 
@@ -442,8 +471,8 @@
                 <app-sortable-filter-table [data]="rateChartsData()" [columns]="transportColumns"
                     [cellTemplates]="transportCellTemplates" [actionTemplate]="transportRowActions"
                     [actionHeader]="t('label.actions', 'Actions')" [frozenActionColumn]="true"
-                    [emptyMessage]="t('label.noDataFound', 'No rate charts added yet.')"
-                    [download]="true" [exportFileName]="'transport-rate-charts'">
+                    [emptyMessage]="t('label.noDataFound', 'No rate charts added yet.')" [download]="true"
+                    [exportFileName]="'transport-rate-charts'">
                 </app-sortable-filter-table>
             </div>
         </div>
@@ -453,8 +482,10 @@
     <ng-template #ntRateChartTemplate>
         <div class="tabular-field-container">
             <div class="tabular-section-header">
-                <div class="tabular-section-header__toggle flex items-center gap-2 cursor-pointer" (click)="toggleTabularVisibility('ntRateCharts')">
-                    <i class="pi" [ngClass]="tabularVisibility['ntRateCharts'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+                <div class="tabular-section-header__toggle flex items-center gap-2 cursor-pointer"
+                    (click)="toggleTabularVisibility('ntRateCharts')">
+                    <i class="pi"
+                        [ngClass]="tabularVisibility['ntRateCharts'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
                     <span>{{ t('group.nonTransportRateCharts', 'Non-Transport Rate Charts') }}</span>
                     <i class="pi" [ngClass]="tabularVisibility['ntRateCharts'] ? 'pi-eye-slash' : 'pi-eye'"></i>
                 </div>
@@ -466,8 +497,7 @@
                         pTooltip="Download sample Excel with instructions" (click)="downloadNtSample()">
                         <i class="pi pi-download"></i> Download Sample
                     </button>
-                    <label class="excel-upload-bar__btn-upload"
-                        pTooltip="Upload filled Excel to bulk-add rows">
+                    <label class="excel-upload-bar__btn-upload" pTooltip="Upload filled Excel to bulk-add rows">
                         <i class="pi pi-upload"></i> Upload Excel
                         <input type="file" accept=".xlsx,.xls" style="display:none"
                             (change)="onNtExcelUpload($event)" />
@@ -476,9 +506,11 @@
             </div>
 
             <!-- Collapsable top form section (shown/hidden via eye button, table below remains visible) -->
-            <div *ngIf="!isReadOnly && tabularVisibility['ntRateCharts']" class="tabular-input-form" [formGroup]="ntRateChartInputForm">
+            <div *ngIf="!isReadOnly && tabularVisibility['ntRateCharts']" class="tabular-input-form"
+                [formGroup]="ntRateChartInputForm">
                 <div class="form-field col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3">
-                    <label class="form-label">{{ t('label.service', 'Service') }} <span class="required-mark">*</span></label>
+                    <label class="form-label">{{ t('label.service', 'Service') }} <span
+                            class="required-mark">*</span></label>
                     <app-lazy-dropdown formControlName="serviceId" [appendToBody]="true"
                         [endpoint]="serviceEndpoints.GET_ALL"
                         [payload]="{ sortBy: 'nameCode', sortOrder: 'asc', select: { serviceCode: true, id: true, nameCode: true } }"
@@ -487,21 +519,25 @@
                     </app-lazy-dropdown>
                 </div>
                 <div class="form-field col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3">
-                    <label class="form-label">{{ t('label.subService', 'Sub Service') }} <span class="required-mark">*</span></label>
+                    <label class="form-label">{{ t('label.subService', 'Sub Service') }} <span
+                            class="required-mark">*</span></label>
                     <p-dropdown formControlName="subServiceId" [appendTo]="'body'" [options]="ntSubServiceIdOptions"
-                        optionLabel="label" optionValue="value" [filter]="true" [showClear]="true" (onFilter)="onNtSubServiceDropdownTypeahead($event)"
+                        optionLabel="label" optionValue="value" [filter]="true" [showClear]="true"
+                        (onFilter)="onNtSubServiceDropdownTypeahead($event)"
                         [placeholder]="t('placeholder.selectSubService', 'Select Sub Service')" class="w-full">
                     </p-dropdown>
                 </div>
                 <div class="form-field col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3">
                     <label class="form-label">{{ t('label.materialGroup', 'Material Group') }}</label>
                     <p-dropdown formControlName="materialGroup" [appendTo]="'body'" [options]="materialGroups"
-                        optionLabel="label" optionValue="value" [filter]="true" [showClear]="true" (onFilter)="onMaterialGroupDropdownTypeahead($event)"
+                        optionLabel="label" optionValue="value" [filter]="true" [showClear]="true"
+                        (onFilter)="onMaterialGroupDropdownTypeahead($event)"
                         [placeholder]="t('placeholder.selectMaterialGroup', 'Select Material Group')" class="w-full">
                     </p-dropdown>
                 </div>
                 <div class="form-field col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3">
-                    <label class="form-label">{{ t('label.geoType', 'Geo Type') }} <span class="required-mark">*</span></label>
+                    <label class="form-label">{{ t('label.geoType', 'Geo Type') }} <span
+                            class="required-mark">*</span></label>
                     <p-dropdown formControlName="geoType" [appendTo]="'body'" [options]="geoTypeOptions"
                         optionLabel="label" optionValue="value" [filter]="true"
                         [placeholder]="t('placeholder.selectGeoType', 'Select Geo Type')" class="w-full">
@@ -509,71 +545,82 @@
                 </div>
 
                 <div class="form-field col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3">
-                    <label class="form-label">{{ t('label.geoName', 'Geo Name') }} <span class="required-mark">*</span></label>
+                    <label class="form-label">{{ t('label.geoName', 'Geo Name') }} <span
+                            class="required-mark">*</span></label>
                     <p-dropdown formControlName="GeoName" [appendTo]="'body'" [options]="fromGeoNameOptions"
-                        optionLabel="label" optionValue="value" [filter]="true" (onFilter)="onGeoNameDropdownTypeahead($event)"
+                        optionLabel="label" optionValue="value" [filter]="true"
+                        (onFilter)="onGeoNameDropdownTypeahead($event)"
                         [placeholder]="t('placeholder.selectGeoName', 'Select Geo Name')" class="w-full">
                     </p-dropdown>
                 </div>
                 <div class="form-field col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3">
-                    <label class="form-label">{{ t('label.startDate', 'Start Date') }} <span class="required-mark">*</span></label>
-                    <p-datepicker formControlName="startDate" dateFormat="dd-M-yy" [appendTo]="'body'"
-                        class="w-full" [showIcon]="!isReadOnly" [disabled]="isReadOnly"
-                        [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly" [style]="{'width': '100%'}"
+                    <label class="form-label">{{ t('label.startDate', 'Start Date') }} <span
+                            class="required-mark">*</span></label>
+                    <p-datepicker formControlName="startDate" dateFormat="dd-M-yy" [appendTo]="'body'" class="w-full"
+                        [showIcon]="!isReadOnly" [disabled]="isReadOnly" [showOnFocus]="!isReadOnly"
+                        [readonlyInput]="isReadOnly" [style]="{'width': '100%'}"
                         placeholder="{{ t('placeholder.selectStartDate', 'Select Start Date') }}">
                     </p-datepicker>
                 </div>
                 <div class="form-field col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3">
-                    <label class="form-label">{{ t('label.endDate', 'End Date') }} <span class="required-mark">*</span></label>
-                    <p-datepicker formControlName="endDate" dateFormat="dd-M-yy" [appendTo]="'body'"
-                        class="w-full" [showIcon]="!isReadOnly" [disabled]="isReadOnly"
-                        [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly" [style]="{'width': '100%'}"
+                    <label class="form-label">{{ t('label.endDate', 'End Date') }} <span
+                            class="required-mark">*</span></label>
+                    <p-datepicker formControlName="endDate" dateFormat="dd-M-yy" [appendTo]="'body'" class="w-full"
+                        [showIcon]="!isReadOnly" [disabled]="isReadOnly" [showOnFocus]="!isReadOnly"
+                        [readonlyInput]="isReadOnly" [style]="{'width': '100%'}"
                         placeholder="{{ t('placeholder.selectEndDate', 'Select End Date') }}">
                     </p-datepicker>
                 </div>
                 <div class="form-field col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3">
                     <label class="form-label">{{ t('label.rate', 'Rate') }} <span class="required-mark">*</span></label>
-                    <input pInputText type="number" formControlName="freightRate" min="0" step="0.01" class="w-full p-inputtext-sm" placeholder="0.00" />
+                    <input pInputText type="number" formControlName="freightRate" min="0" step="0.01"
+                        class="w-full p-inputtext-sm" placeholder="0.00" />
                 </div>
                 <div class="form-field col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3">
-                    <label class="form-label">{{ t('label.rateBasis', 'Rate Basis') }} <span class="required-mark">*</span></label>
+                    <label class="form-label">{{ t('label.rateBasis', 'Rate Basis') }} <span
+                            class="required-mark">*</span></label>
                     <p-dropdown formControlName="rateBasisCode" [appendTo]="'body'" [options]="rateBasisCodeOptions"
-                        optionLabel="label" optionValue="value" [placeholder]="t('placeholder.selectRateBasis', 'Select Basis')" class="w-full">
+                        optionLabel="label" optionValue="value"
+                        [placeholder]="t('placeholder.selectRateBasis', 'Select Basis')" class="w-full">
                     </p-dropdown>
                 </div>
 
                 <div class="form-field col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3">
                     <label class="form-label">{{ t('label.rateBasisUom', 'Rate Basis UOM') }}</label>
                     <app-lazy-dropdown formControlName="rateBasisUom" [appendToBody]="true"
-                        [endpoint]="uomEndpoints.GET_ALL"
-                        [payload]="uomLazyPayload"
-                        optionLabel="label" optionValue="value"
-                        [responseTransform]="uomResponseTransform"
-                        [showClear]="true"
+                        [endpoint]="uomEndpoints.GET_ALL" [payload]="uomLazyPayload" optionLabel="label"
+                        optionValue="value" [responseTransform]="uomResponseTransform" [showClear]="true"
                         [placeholder]="t('placeholder.selectRateBasisUom', 'Select UOM')">
                     </app-lazy-dropdown>
                 </div>
                 <div class="form-field col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3">
                     <label class="form-label">{{ t('label.baseValue', 'Base Value') }}</label>
-                    <input pInputText type="number" formControlName="baseValue" min="0" step="0.01" class="w-full p-inputtext-sm" placeholder="0.00" />
+                    <input pInputText type="number" formControlName="baseValue" min="0" step="0.01"
+                        class="w-full p-inputtext-sm" placeholder="0.00" />
                 </div>
                 <div class="form-field col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3">
                     <label class="form-label">{{ t('label.incrementRate', 'Increment Rate') }}</label>
-                    <input pInputText type="number" formControlName="incrementRate" min="0" step="0.01" class="w-full p-inputtext-sm" placeholder="0.00" />
+                    <input pInputText type="number" formControlName="incrementRate" min="0" step="0.01"
+                        class="w-full p-inputtext-sm" placeholder="0.00" />
                 </div>
                 <div class="form-field col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3">
                     <label class="form-label">{{ t('label.chargeType', 'Charge Type') }}</label>
-                    <p-dropdown formControlName="chargeTypeId" [appendTo]="'body'" [options]="getChargeTypeOptionsForTrcRow(ntRateChartInputForm)"
-                        optionLabel="label" optionValue="value" [filter]="true" [showClear]="true" (onFilter)="onChargeTypeFilter($event)" (onShow)="onChargeTypePanelShow($event)" (onPanelShow)="onChargeTypePanelShow($event)"
+                    <p-dropdown formControlName="chargeTypeId" [appendTo]="'body'"
+                        [options]="getChargeTypeOptionsForTrcRow(ntRateChartInputForm)" optionLabel="label"
+                        optionValue="value" [filter]="true" [showClear]="true" (onFilter)="onChargeTypeFilter($event)"
+                        (onShow)="onChargeTypePanelShow($event)" (onPanelShow)="onChargeTypePanelShow($event)"
                         [placeholder]="t('placeholder.selectChargeType', 'Select Charge Type')" class="w-full">
                     </p-dropdown>
                 </div>
 
                 <div class="form-field col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3">
                     <label class="form-label">{{ t('label.includingChargeType', 'Including Charge Type') }}</label>
-                    <p-multi-select formControlName="includingChargeType" [appendTo]="'body'" [options]="getIncludingChargeTypeOptionsForTrcRow(ntRateChartInputForm)"
-                        optionLabel="label" optionValue="value" [filter]="true" (onFilter)="onChargeTypeFilter($event)" (onPanelShow)="onChargeTypePanelShow($event)"
-                        [placeholder]="t('placeholder.selectIncludingChargeType', 'Select Including Charge Type')" [maxSelectedLabels]="1" [selectedItemsLabel]="'{0} selected'" class="w-full">
+                    <p-multi-select formControlName="includingChargeType" [appendTo]="'body'"
+                        [options]="getIncludingChargeTypeOptionsForTrcRow(ntRateChartInputForm)" optionLabel="label"
+                        optionValue="value" [filter]="true" (onFilter)="onChargeTypeFilter($event)"
+                        (onPanelShow)="onChargeTypePanelShow($event)"
+                        [placeholder]="t('placeholder.selectIncludingChargeType', 'Select Including Charge Type')"
+                        [maxSelectedLabels]="1" [selectedItemsLabel]="'{0} selected'" class="w-full">
                     </p-multi-select>
                 </div>
                 <div class="form-field col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3 flex items-baseline pt-0">
@@ -582,8 +629,11 @@
                 </div>
 
                 <div class="col-span-12 flex justify-end gap-2 items-center border-t border-gray-200 pt-3 mt-2 pb-1">
-                    <button pButton type="button" class="p-button-secondary p-button-outlined p-button-sm" icon="pi pi-refresh" [label]="t('buttons.clear', 'Clear')" (click)="cancelNtRateChartTopForm()"></button>
-                    <button pButton type="button" class="p-button-primary p-button-sm" icon="pi pi-plus" [label]="t('buttons.add', 'Add')" (click)="addNtRateChartFromTopForm()"></button>
+                    <button pButton type="button" class="p-button-secondary p-button-outlined p-button-sm"
+                        icon="pi pi-refresh" [label]="t('buttons.clear', 'Clear')"
+                        (click)="cancelNtRateChartTopForm()"></button>
+                    <button pButton type="button" class="p-button-primary p-button-sm" icon="pi pi-plus"
+                        [label]="t('buttons.add', 'Add')" (click)="addNtRateChartFromTopForm()"></button>
                 </div>
             </div>
 
@@ -592,8 +642,8 @@
                 <app-sortable-filter-table [data]="ntRateChartsData()" [columns]="ntColumns"
                     [cellTemplates]="ntCellTemplates" [actionTemplate]="ntRowActions"
                     [actionHeader]="t('label.actions', 'Actions')" [frozenActionColumn]="true"
-                    [emptyMessage]="t('label.noDataFound', 'No rate charts added yet.')"
-                    [download]="true" [exportFileName]="'non-transport-rate-charts'">
+                    [emptyMessage]="t('label.noDataFound', 'No rate charts added yet.')" [download]="true"
+                    [exportFileName]="'non-transport-rate-charts'">
                 </app-sortable-filter-table>
             </div>
         </div>
@@ -605,7 +655,8 @@
             <div class="flex items-center justify-start px-0.5 py-0.5 cursor-pointer"
                 (click)="toggleTabularVisibility('liabilities')">
                 <div class="flex items-center m-0 ps-0 gap-1 text-gray-800 font-semibold">
-                    <i class="pi" [ngClass]="tabularVisibility['liabilities'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+                    <i class="pi"
+                        [ngClass]="tabularVisibility['liabilities'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
                     <span>{{ t('group.slaTermsConditions', 'Service Level Agreement') }}</span>
                     <i class="pi" [ngClass]="tabularVisibility['liabilities'] ? 'pi-eye-slash' : 'pi-eye'"></i>
                 </div>
@@ -635,19 +686,22 @@
                 <div class="form-field col-span-3">
                     <label class="form-label">{{ t('label.kpi', 'KPI') }} <span class="required-mark">*</span></label>
                     <p-dropdown [disabled]="isReadOnly || !liabilitiesInputForm.get('serviceLevelId')?.value"
-                        [appendTo]="'body'" [readonly]="isReadOnly" formControlName="KPIId" [options]="subClauseCodeOptions"
-                        optionLabel="label" optionValue="value" [filter]="true" (onFilter)="onKpiTypeahead($event)"
-                        placeholder="{{ t('placeholder.selectKpi', 'Select KPI') }}" class="w-full"></p-dropdown>
+                        [appendTo]="'body'" [readonly]="isReadOnly" formControlName="KPIId"
+                        [options]="subClauseCodeOptions" optionLabel="label" optionValue="value" [filter]="true"
+                        (onFilter)="onKpiTypeahead($event)" placeholder="{{ t('placeholder.selectKpi', 'Select KPI') }}"
+                        class="w-full"></p-dropdown>
                 </div>
                 <div class="form-field col-span-3">
-                    <label class="form-label">{{ t('label.period', 'Period') }} <span class="required-mark">*</span></label>
+                    <label class="form-label">{{ t('label.period', 'Period') }} <span
+                            class="required-mark">*</span></label>
                     <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
                         formControlName="periodCodeId" [options]="clauseDetailPeriodOptions" optionLabel="label"
                         optionValue="value" [filter]="true" (onFilter)="onPeriodCodeTypeahead($event)"
                         placeholder="{{ t('placeholder.selectPeriod', 'Select Period') }}" class="w-full"></p-dropdown>
                 </div>
                 <div class="form-field col-span-3">
-                    <label class="form-label">{{ t('label.impact', 'Impact') }} <span class="required-mark">*</span></label>
+                    <label class="form-label">{{ t('label.impact', 'Impact') }} <span
+                            class="required-mark">*</span></label>
                     <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly"
                         formControlName="impactCodeId" [options]="clauseDetailImpactOptions" optionLabel="label"
                         optionValue="value" [filter]="true" (onFilter)="onImpactCodeTypeahead($event)"
@@ -655,8 +709,8 @@
                 </div>
                 <div class="form-field col-span-3">
                     <label class="form-label">{{ t('label.applicable', 'Applicable') }}</label>
-                    <p-checkbox id="applicable" [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="applicable"
-                        binary="true"></p-checkbox>
+                    <p-checkbox id="applicable" [disabled]="isReadOnly" [readonly]="isReadOnly"
+                        formControlName="applicable" binary="true"></p-checkbox>
                 </div>
 
                 <!-- Clause Details tabular sub-section (inline edit table) -->
@@ -674,16 +728,19 @@
                                             class="required-mark">*</span></th>
                                     <th style="white-space:nowrap">{{ t('label.kpiTo', 'KPI To') }} <span
                                             class="required-mark">*</span></th>
-                                    <th style="white-space:nowrap;min-width:10rem">{{ t('label.kpiUom', 'KPI UoM') }} <span
-                                            class="required-mark">*</span></th>
+                                    <th style="white-space:nowrap;min-width:10rem">{{ t('label.kpiUom', 'KPI UoM') }}
+                                        <span class="required-mark">*</span>
+                                    </th>
                                     <th style="white-space:nowrap">{{ t('label.kpiPerfFrom', 'KPI Perf From') }} <span
                                             class="required-mark">*</span></th>
                                     <th style="white-space:nowrap">{{ t('label.kpiPerfTo', 'KPI Perf To') }} <span
                                             class="required-mark">*</span></th>
-                                    <th style="white-space:nowrap;min-width:10rem">{{ t('label.chargeType', 'Charge Type')
+                                    <th style="white-space:nowrap;min-width:10rem">{{ t('label.chargeType', 'Charge
+                                        Type')
                                         }}</th>
                                     <th style="white-space:nowrap">{{ t('label.chargeValue', 'Charge Value') }}</th>
-                                    <th style="white-space:nowrap;min-width:10rem">{{ t('label.chargeBasis', 'Charge Basis')
+                                    <th style="white-space:nowrap;min-width:10rem">{{ t('label.chargeBasis', 'Charge
+                                        Basis')
                                         }}</th>
                                     <th style="white-space:nowrap">{{ t('label.actions', 'Actions') }}</th>
                                 </tr>
@@ -700,12 +757,14 @@
                                             class="w-full p-inputtext-sm" placeholder="0" />
                                         <small class="text-red-500 block"
                                             *ngIf="clauseDetailInputForm.hasError('kpiToMustBeGreater')">
-                                            {{ t('validation.kpiToMustBeGreater', 'KPI To must be greater than KPI From') }}
+                                            {{ t('validation.kpiToMustBeGreater', 'KPI To must be greater than KPI
+                                            From') }}
                                         </small>
                                     </td>
                                     <td>
                                         <p-dropdown [appendTo]="'body'" formControlName="kpiUom" [options]="transitUom"
-                                            optionLabel="label" optionValue="value" [panelStyle]="{'min-width': '180px'}"
+                                            optionLabel="label" optionValue="value"
+                                            [panelStyle]="{'min-width': '180px'}"
                                             placeholder="{{ t('placeholder.selectKpiUom', 'Select UoM') }}"
                                             class="w-full"></p-dropdown>
                                     </td>
@@ -788,12 +847,14 @@
                                             class="w-full p-inputtext-sm" placeholder="0" />
                                         <small class="text-red-500 block"
                                             *ngIf="clauseDetailInputForm.hasError('kpiToMustBeGreater')">
-                                            {{ t('validation.kpiToMustBeGreater', 'KPI To must be greater than KPI From') }}
+                                            {{ t('validation.kpiToMustBeGreater', 'KPI To must be greater than KPI
+                                            From') }}
                                         </small>
                                     </td>
                                     <td>
                                         <p-dropdown [appendTo]="'body'" formControlName="kpiUom" [options]="transitUom"
-                                            optionLabel="label" optionValue="value" [panelStyle]="{'min-width': '180px'}"
+                                            optionLabel="label" optionValue="value"
+                                            [panelStyle]="{'min-width': '180px'}"
                                             placeholder="{{ t('placeholder.selectKpiUom', 'Select UoM') }}"
                                             class="w-full"></p-dropdown>
                                     </td>
@@ -827,8 +888,8 @@
                                         <div class="action-btn-group">
                                             <button pButton type="button" class="action-btn action-btn-blue"
                                                 [disabled]="clauseDetailInputForm.invalid"
-                                                pTooltip="{{ t('tooltip.save', 'Save') }}" (click)="addClauseDetailRow()"><i
-                                                    class="pi pi-check"></i></button>
+                                                pTooltip="{{ t('tooltip.save', 'Save') }}"
+                                                (click)="addClauseDetailRow()"><i class="pi pi-check"></i></button>
                                             <button pButton type="button" class="action-btn action-btn-red"
                                                 pTooltip="{{ t('tooltip.cancel', 'Cancel') }}"
                                                 (click)="cancelClauseDetailEdit()"><i class="pi pi-times"></i></button>
@@ -921,16 +982,17 @@
                 <!-- Header + Add Button -->
                 <div class="flex justify-between items-center mb-2">
                     <h4 class="font-bold text-lg m-0">{{ t('group.diesel', 'Diesel') }}</h4>
-                    <button *ngIf="!isReadOnly" pButton type="button" icon="pi pi-plus" [label]="t('buttons.add', 'Add')"
-                        class="p-button p-button-primary p-button-sm" (click)="addDieselRow()"></button>
+                    <button *ngIf="!isReadOnly" pButton type="button" icon="pi pi-plus"
+                        [label]="t('buttons.add', 'Add')" class="p-button p-button-primary p-button-sm"
+                        (click)="addDieselRow()"></button>
                 </div>
 
                 <!-- Inline table -->
                 <div class="tabular-table-container mt-2">
                     <app-sortable-filter-table [data]="dieselsData()" [columns]="dieselColumns"
                         [cellTemplates]="dieselCellTemplates" [actionTemplate]="dieselActionCell"
-                        [actionHeader]="t('label.action', 'Action')" [frozenActionColumn]="true"
-                        [download]="true" [exportFileName]="'diesel-escalation'">
+                        [actionHeader]="t('label.action', 'Action')" [frozenActionColumn]="true" [download]="true"
+                        [exportFileName]="'diesel-escalation'">
                     </app-sortable-filter-table>
                 </div>
             </div>
@@ -951,15 +1013,16 @@
 
             <div *ngIf="tabularVisibility['exception']" class="p-2">
                 <div class="flex justify-end items-center mb-2 mt-4">
-                    <button *ngIf="!isReadOnly" pButton type="button" icon="pi pi-plus" [label]="t('buttons.add', 'Add')"
-                        class="p-button p-button-primary p-button-sm" (click)="addExceptionTimeRow()"></button>
+                    <button *ngIf="!isReadOnly" pButton type="button" icon="pi pi-plus"
+                        [label]="t('buttons.add', 'Add')" class="p-button p-button-primary p-button-sm"
+                        (click)="addExceptionTimeRow()"></button>
                 </div>
 
                 <div class="tabular-table-container">
-                    <app-sortable-filter-table tableKey="EXCEPTION" [data]="exceptionsData()" [columns]="exceptionColumns"
-                        [cellTemplates]="exceptionCellTemplates" [actionTemplate]="excActionCell"
-                        [actionHeader]="t('label.action', 'Action')" [frozenActionColumn]="true"
-                        [download]="true" [exportFileName]="'exception-time'">
+                    <app-sortable-filter-table tableKey="EXCEPTION" [data]="exceptionsData()"
+                        [columns]="exceptionColumns" [cellTemplates]="exceptionCellTemplates"
+                        [actionTemplate]="excActionCell" [actionHeader]="t('label.action', 'Action')"
+                        [frozenActionColumn]="true" [download]="true" [exportFileName]="'exception-time'">
                     </app-sortable-filter-table>
                 </div>
             </div>
@@ -986,7 +1049,8 @@
                     <div class="form-field" style="min-width: 280px;">
                         <label class="form-label">Select from predefined terms</label>
                         <p-dropdown [options]="termsAndConditionOptions" optionLabel="label" optionValue="value"
-                            placeholder="Select a term" [appendTo]="'body'" [filter]="true" [showClear]="true" #termDropdown
+                            placeholder="Select a term" [appendTo]="'body'" [filter]="true" [showClear]="true"
+                            #termDropdown
                             (onChange)="addTermFromQuickCode($event.value); termDropdown.writeValue(null)">
                         </p-dropdown>
                     </div>
@@ -999,8 +1063,8 @@
                         <label class="form-label">Add custom term</label>
                         <div class="flex gap-2">
                             <input pInputText type="text" [(ngModel)]="customTermInput"
-                                [ngModelOptions]="{ standalone: true }" placeholder="Enter custom term..." class="w-full"
-                                (keyup.enter)="addCustomTerm()" />
+                                [ngModelOptions]="{ standalone: true }" placeholder="Enter custom term..."
+                                class="w-full" (keyup.enter)="addCustomTerm()" />
                             <button pButton type="button" icon="pi pi-plus" class="p-button p-button-success"
                                 pTooltip="Add term" (click)="addCustomTerm()">
                             </button>
@@ -1050,9 +1114,9 @@
     <ng-template #uploadDocumentTemplate>
         <div class="mt-4">
             <app-file-upload [config]="fileUploadConfig" [isReadOnly]="isReadOnly" [docType]="'Contract'"
-                [existingFiles]="isEditMode ? displayDocumentArray : uploadedFiles" (filesChange)="onFilesChange($event)"
-                (filePreview)="onFilePreview($event)" (fileDownload)="onFileDownload($event)"
-                (fileDelete)="onFileDelete($event)">
+                [existingFiles]="isEditMode ? displayDocumentArray : uploadedFiles"
+                (filesChange)="onFilesChange($event)" (filePreview)="onFilePreview($event)"
+                (fileDownload)="onFileDownload($event)" (fileDelete)="onFileDelete($event)">
             </app-file-upload>
         </div>
     </ng-template>
@@ -1071,14 +1135,14 @@
                     <i class="pi pi-check"></i>
                 </button>
                 <button pButton type="button" class="action-btn action-btn-red"
-                    pTooltip="{{ t('buttons.cancel', 'Cancel') }}"
-                    (click)="cancelRateChartRowEdit(origIdx)">
+                    pTooltip="{{ t('buttons.cancel', 'Cancel') }}" (click)="cancelRateChartRowEdit(origIdx)">
                     <i class="pi pi-times"></i>
                 </button>
             </ng-container>
             <ng-container *ngIf="!isReadOnly && !transportEditingSet.has(origIdx)">
                 <button pButton type="button" class="action-btn action-btn-blue"
-                    pTooltip="{{ t('buttons.edit', 'Edit') }}" tooltipPosition="top" (click)="editRateChartRow(origIdx)">
+                    pTooltip="{{ t('buttons.edit', 'Edit') }}" tooltipPosition="top"
+                    (click)="editRateChartRow(origIdx)">
                     <i class="pi pi-pencil"></i>
                 </button>
                 <button pButton type="button" class="action-btn action-btn-red"
@@ -1087,10 +1151,10 @@
                     <i class="pi pi-trash"></i>
                 </button>
                 @if(isLast) {
-                    <button pButton type="button" class="action-btn action-btn-green"
-                        pTooltip="{{ t('buttons.add', 'Add Row') }}" tooltipPosition="top" (click)="addRateChartRow()">
-                        <i class="pi pi-plus"></i>
-                    </button>
+                <button pButton type="button" class="action-btn action-btn-green"
+                    pTooltip="{{ t('buttons.add', 'Add Row') }}" tooltipPosition="top" (click)="addRateChartRow()">
+                    <i class="pi pi-plus"></i>
+                </button>
                 }
             </ng-container>
         </div>
@@ -1103,8 +1167,7 @@
                 <app-lazy-dropdown formControlName="serviceId" [appendToBody]="true"
                     [endpoint]="serviceEndpoints.GET_ALL"
                     [payload]="{ sortBy: 'nameCode', sortOrder: 'asc', select: { serviceCode: true, id: true, nameCode: true } }"
-                    optionLabel="nameCode" optionValue="id"
-                    [showClear]="true"
+                    optionLabel="nameCode" optionValue="id" [showClear]="true"
                     [selectedOptionData]="row.get('serviceId')?.value ? { id: row.get('serviceId')?.value, nameCode: getServiceLabel(row.get('serviceId')?.value) } : null"
                     (optionSelect)="onRowServiceChange(origIdx, $event)"
                     [placeholder]="t('placeholder.selectService', 'Service')">
@@ -1122,9 +1185,7 @@
                 <app-lazy-dropdown formControlName="subServiceId" [appendToBody]="true"
                     [endpoint]="subServiceEndpoints.GET_ALL"
                     [payload]="{ sortBy: 'name', sortOrder: 'asc', filters: { serviceMasterId: { equals: row.get('serviceId')?.value } } }"
-                    optionLabel="name" optionValue="id"
-                    [showClear]="true"
-                    [disabled]="!row.get('serviceId')?.value"
+                    optionLabel="name" optionValue="id" [showClear]="true" [disabled]="!row.get('serviceId')?.value"
                     [selectedOptionData]="row.get('subServiceId')?.value ? { id: row.get('subServiceId')?.value, name: getSubServiceLabel(row.get('subServiceId')?.value) } : null"
                     (optionSelect)="onRowSubServiceSelect($event)"
                     [placeholder]="t('placeholder.selectSubService', 'Sub Service')">
@@ -1140,10 +1201,8 @@
         <div [formGroup]="row" class="trc-cell">
             <ng-container *ngIf="transportEditingSet.has(origIdx); else readMat">
                 <app-lazy-dropdown formControlName="materialGroup" [appendToBody]="true"
-                    [endpoint]="quickCodeEndpoints.GET_ALL"
-                    [payload]="{ filters: { codeType: 'materialGroup' } }"
-                    optionLabel="codeValue" optionValue="codeValue"
-                    [showClear]="true"
+                    [endpoint]="quickCodeEndpoints.GET_ALL" [payload]="{ filters: { codeType: 'materialGroup' } }"
+                    optionLabel="codeValue" optionValue="codeValue" [showClear]="true"
                     [selectedOptionData]="row.get('materialGroup')?.value ? { codeValue: getMaterialTypeLabel(row.get('materialGroup')?.value) } : null"
                     (optionSelect)="onRowMaterialGroupSelect($event, row)"
                     [placeholder]="t('placeholder.selectMaterialGroup', 'Material Group')">
@@ -1159,10 +1218,8 @@
         <div [formGroup]="row" class="trc-cell">
             <ng-container *ngIf="transportEditingSet.has(origIdx); else readVeh">
                 <app-lazy-dropdown formControlName="vehicleTypeId" [appendToBody]="true"
-                    [endpoint]="vehicleTypeEndpoints.GET_ALL"
-                    [payload]="{ sortBy: 'vehicleType', sortOrder: 'asc' }"
-                    optionLabel="vehicleType" optionValue="id"
-                    [showClear]="true"
+                    [endpoint]="vehicleTypeEndpoints.GET_ALL" [payload]="{ sortBy: 'vehicleType', sortOrder: 'asc' }"
+                    optionLabel="vehicleType" optionValue="id" [showClear]="true"
                     [selectedOptionData]="row.get('vehicleTypeId')?.value ? { id: row.get('vehicleTypeId')?.value, vehicleType: getVehicleTypeLabel(row.get('vehicleTypeId')?.value) } : null"
                     (optionSelect)="onRowVehicleTypeSelect($event)"
                     [placeholder]="t('placeholder.selectVehicleType', 'Vehicle Type')">
@@ -1177,11 +1234,9 @@
     <ng-template #trcGeoTypeCol let-row let-origIdx="origIdx">
         <div [formGroup]="row" class="trc-cell">
             <ng-container *ngIf="transportEditingSet.has(origIdx); else readGeo">
-                <p-dropdown formControlName="geoType" [appendTo]="'body'" [options]="geoTypeOptions"
-                    optionLabel="label" optionValue="value" [filter]="true"
-                    (onChange)="onRowGeoTypeChange(origIdx, $event)"
-                    [placeholder]="t('placeholder.selectGeoType', 'Geo Type')"
-                    styleClass="w-full p-inputtext-sm">
+                <p-dropdown formControlName="geoType" [appendTo]="'body'" [options]="geoTypeOptions" optionLabel="label"
+                    optionValue="value" [filter]="true" (onChange)="onRowGeoTypeChange(origIdx, $event)"
+                    [placeholder]="t('placeholder.selectGeoType', 'Geo Type')" styleClass="w-full p-inputtext-sm">
                 </p-dropdown>
             </ng-container>
             <ng-template #readGeo>
@@ -1195,12 +1250,10 @@
             <ng-container *ngIf="transportEditingSet.has(origIdx); else readFromGeo">
                 <app-lazy-dropdown formControlName="fromGeoName" [appendToBody]="true"
                     [endpoint]="getGeoEndpoint(row.get('geoType')?.value)"
-                    [payload]="getGeoPayload(row.get('geoType')?.value)"
-                    optionLabel="customLabel" [optionValue]="getGeoOptionValue(row.get('geoType')?.value)"
-                    [responseTransform]="getGeoResponseTransform(row.get('geoType')?.value)"
-                    [showClear]="true"
-                    [disabled]="!row.get('geoType')?.value"
-                    [selectedOptionData]="getFromGeoSelectedOptionData(row)"
+                    [payload]="getGeoPayload(row.get('geoType')?.value)" optionLabel="customLabel"
+                    [optionValue]="getGeoOptionValue(row.get('geoType')?.value)"
+                    [responseTransform]="getGeoResponseTransform(row.get('geoType')?.value)" [showClear]="true"
+                    [disabled]="!row.get('geoType')?.value" [selectedOptionData]="getFromGeoSelectedOptionData(row)"
                     [placeholder]="t('placeholder.selectFromGeoName', 'From Geo Name')">
                 </app-lazy-dropdown>
             </ng-container>
@@ -1215,12 +1268,10 @@
             <ng-container *ngIf="transportEditingSet.has(origIdx); else readToGeo">
                 <app-lazy-dropdown formControlName="toGeoName" [appendToBody]="true"
                     [endpoint]="getGeoEndpoint(row.get('geoType')?.value)"
-                    [payload]="getGeoPayload(row.get('geoType')?.value)"
-                    optionLabel="customLabel" [optionValue]="getGeoOptionValue(row.get('geoType')?.value)"
-                    [responseTransform]="getGeoResponseTransform(row.get('geoType')?.value)"
-                    [showClear]="true"
-                    [disabled]="!row.get('geoType')?.value"
-                    [selectedOptionData]="getToGeoSelectedOptionData(row)"
+                    [payload]="getGeoPayload(row.get('geoType')?.value)" optionLabel="customLabel"
+                    [optionValue]="getGeoOptionValue(row.get('geoType')?.value)"
+                    [responseTransform]="getGeoResponseTransform(row.get('geoType')?.value)" [showClear]="true"
+                    [disabled]="!row.get('geoType')?.value" [selectedOptionData]="getToGeoSelectedOptionData(row)"
                     [placeholder]="t('placeholder.selectToGeoName', 'To Geo Name')">
                 </app-lazy-dropdown>
             </ng-container>
@@ -1233,8 +1284,8 @@
     <ng-template #trcKmCol let-row let-origIdx="origIdx">
         <div [formGroup]="row" class="trc-cell">
             <ng-container *ngIf="transportEditingSet.has(origIdx); else readKm">
-                <input pInputText formControlName="km" type="number" step="0.01" min="0"
-                    class="trc-input" [placeholder]="t('placeholder.kms', 'KMs')" />
+                <input pInputText formControlName="km" type="number" step="0.01" min="0" class="trc-input"
+                    [placeholder]="t('placeholder.kms', 'KMs')" />
             </ng-container>
             <ng-template #readKm>
                 <span class="trc-read-val">{{ row.get('km')?.value ?? '—' }}</span>
@@ -1245,10 +1296,9 @@
     <ng-template #trcTransitUomCol let-row let-origIdx="origIdx">
         <div [formGroup]="row" class="trc-cell">
             <ng-container *ngIf="transportEditingSet.has(origIdx); else readTUom">
-                <p-dropdown formControlName="transitUom" [appendTo]="'body'" [options]="transitUom"
-                    optionLabel="label" optionValue="value" [filter]="true" [showClear]="true"
-                    [placeholder]="t('placeholder.selectTransitUom', 'Transit UOM')"
-                    styleClass="w-full p-inputtext-sm">
+                <p-dropdown formControlName="transitUom" [appendTo]="'body'" [options]="transitUom" optionLabel="label"
+                    optionValue="value" [filter]="true" [showClear]="true"
+                    [placeholder]="t('placeholder.selectTransitUom', 'Transit UOM')" styleClass="w-full p-inputtext-sm">
                 </p-dropdown>
             </ng-container>
             <ng-template #readTUom>
@@ -1260,8 +1310,8 @@
     <ng-template #trcTransitTimeCol let-row let-origIdx="origIdx">
         <div [formGroup]="row" class="trc-cell">
             <ng-container *ngIf="transportEditingSet.has(origIdx); else readTTime">
-                <input pInputText formControlName="transitTime" type="number" step="1" min="0"
-                    class="trc-input" [placeholder]="t('placeholder.transitTime', 'Transit Time')" />
+                <input pInputText formControlName="transitTime" type="number" step="1" min="0" class="trc-input"
+                    [placeholder]="t('placeholder.transitTime', 'Transit Time')" />
             </ng-container>
             <ng-template #readTTime>
                 <span class="trc-read-val">{{ row.get('transitTime')?.value ?? '—' }}</span>
@@ -1272,8 +1322,8 @@
     <ng-template #trcStartDateCol let-row let-origIdx="origIdx">
         <div [formGroup]="row" class="trc-cell">
             <ng-container *ngIf="transportEditingSet.has(origIdx); else readSD">
-                <p-datepicker formControlName="startDate" dateFormat="dd-M-yy" [appendTo]="'body'"
-                    [showIcon]="true" [dataType]="'date'" [style]="{'width':'100%'}"
+                <p-datepicker formControlName="startDate" dateFormat="dd-M-yy" [appendTo]="'body'" [showIcon]="true"
+                    [dataType]="'date'" [style]="{'width':'100%'}"
                     [placeholder]="t('placeholder.selectStartDate', 'Start Date')">
                 </p-datepicker>
             </ng-container>
@@ -1286,8 +1336,8 @@
     <ng-template #trcEndDateCol let-row let-origIdx="origIdx">
         <div [formGroup]="row" class="trc-cell">
             <ng-container *ngIf="transportEditingSet.has(origIdx); else readED">
-                <p-datepicker formControlName="endDate" dateFormat="dd-M-yy" [appendTo]="'body'"
-                    [showIcon]="true" [dataType]="'date'" [style]="{'width':'100%'}"
+                <p-datepicker formControlName="endDate" dateFormat="dd-M-yy" [appendTo]="'body'" [showIcon]="true"
+                    [dataType]="'date'" [style]="{'width':'100%'}"
                     [placeholder]="t('placeholder.selectEndDate', 'End Date')">
                 </p-datepicker>
             </ng-container>
@@ -1300,8 +1350,8 @@
     <ng-template #trcFreightRateCol let-row let-origIdx="origIdx">
         <div [formGroup]="row" class="trc-cell">
             <ng-container *ngIf="transportEditingSet.has(origIdx); else readRate">
-                <input pInputText formControlName="freightRate" type="number" step="0.01" min="0"
-                    class="trc-input" [placeholder]="t('placeholder.rate', 'Rate')" />
+                <input pInputText formControlName="freightRate" type="number" step="0.01" min="0" class="trc-input"
+                    [placeholder]="t('placeholder.rate', 'Rate')" />
             </ng-container>
             <ng-template #readRate>
                 <span class="trc-read-val">{{ row.get('freightRate')?.value ?? '—' }}</span>
@@ -1312,14 +1362,14 @@
     <ng-template #trcRateBasisCol let-row let-origIdx="origIdx">
         <div [formGroup]="row" class="trc-cell">
             <ng-container *ngIf="transportEditingSet.has(origIdx); else readRB">
-                <p-dropdown formControlName="rateBasisCode" [appendTo]="'body'"
-                    [options]="rateBasisCodeOptions" optionLabel="label" optionValue="value"
-                    [placeholder]="t('placeholder.selectRateBasis', 'Rate Basis')"
-                    styleClass="w-full p-inputtext-sm">
+                <p-dropdown formControlName="rateBasisCode" [appendTo]="'body'" [options]="rateBasisCodeOptions"
+                    optionLabel="label" optionValue="value"
+                    [placeholder]="t('placeholder.selectRateBasis', 'Rate Basis')" styleClass="w-full p-inputtext-sm">
                 </p-dropdown>
             </ng-container>
             <ng-template #readRB>
-                <span class="trc-read-val">{{ getOptionLabel(row.get('rateBasisCode')?.value, rateBasisCodeOptions) || '—' }}</span>
+                <span class="trc-read-val">{{ getOptionLabel(row.get('rateBasisCode')?.value, rateBasisCodeOptions) ||
+                    '—' }}</span>
             </ng-template>
         </div>
     </ng-template>
@@ -1328,11 +1378,8 @@
         <div [formGroup]="row" class="trc-cell">
             <ng-container *ngIf="transportEditingSet.has(origIdx); else readRBUom">
                 <app-lazy-dropdown formControlName="rateBasisUom" [appendToBody]="true"
-                    [endpoint]="uomEndpoints.GET_ALL"
-                    [payload]="uomLazyPayload"
-                    optionLabel="label" optionValue="value"
-                    [responseTransform]="uomResponseTransform"
-                    [showClear]="true"
+                    [endpoint]="uomEndpoints.GET_ALL" [payload]="uomLazyPayload" optionLabel="label" optionValue="value"
+                    [responseTransform]="uomResponseTransform" [showClear]="true"
                     [selectedOptionData]="row.get('rateBasisUom')?.value ? { value: row.get('rateBasisUom')?.value, label: row.get('rateBasisUom')?.value } : null"
                     [placeholder]="t('placeholder.selectRateBasisUom', 'Rate Basis UOM')">
                 </app-lazy-dropdown>
@@ -1346,8 +1393,8 @@
     <ng-template #trcBaseValueCol let-row let-origIdx="origIdx">
         <div [formGroup]="row" class="trc-cell">
             <ng-container *ngIf="transportEditingSet.has(origIdx); else readBV">
-                <input pInputText formControlName="baseValue" type="number" step="0.01" min="0"
-                    class="trc-input" [placeholder]="t('placeholder.baseValue', 'Base Value')" />
+                <input pInputText formControlName="baseValue" type="number" step="0.01" min="0" class="trc-input"
+                    [placeholder]="t('placeholder.baseValue', 'Base Value')" />
             </ng-container>
             <ng-template #readBV>
                 <span class="trc-read-val">{{ row.get('baseValue')?.value ?? '—' }}</span>
@@ -1358,8 +1405,8 @@
     <ng-template #trcIncrementRateCol let-row let-origIdx="origIdx">
         <div [formGroup]="row" class="trc-cell">
             <ng-container *ngIf="transportEditingSet.has(origIdx); else readIR">
-                <input pInputText formControlName="incrementRate" type="number" step="0.01" min="0"
-                    class="trc-input" [placeholder]="t('placeholder.incrementRate', 'Increment Rate')" />
+                <input pInputText formControlName="incrementRate" type="number" step="0.01" min="0" class="trc-input"
+                    [placeholder]="t('placeholder.incrementRate', 'Increment Rate')" />
             </ng-container>
             <ng-template #readIR>
                 <span class="trc-read-val">{{ row.get('incrementRate')?.value ?? '—' }}</span>
@@ -1372,9 +1419,9 @@
             <ng-container *ngIf="transportEditingSet.has(origIdx); else readCT">
                 <p-dropdown formControlName="chargeTypeId" [appendTo]="'body'"
                     [options]="getChargeTypeOptionsForTrcRow(row)" optionLabel="label" optionValue="value"
-                    [filter]="true" [showClear]="true" (onFilter)="onChargeTypeFilter($event)" (onShow)="onChargeTypePanelShow($event)" (onPanelShow)="onChargeTypePanelShow($event)"
-                    [placeholder]="t('placeholder.selectChargeType', 'Charge Type')"
-                    styleClass="w-full p-inputtext-sm">
+                    [filter]="true" [showClear]="true" (onFilter)="onChargeTypeFilter($event)"
+                    (onShow)="onChargeTypePanelShow($event)" (onPanelShow)="onChargeTypePanelShow($event)"
+                    [placeholder]="t('placeholder.selectChargeType', 'Charge Type')" styleClass="w-full p-inputtext-sm">
                 </p-dropdown>
             </ng-container>
             <ng-template #readCT>
@@ -1388,15 +1435,15 @@
             <ng-container *ngIf="transportEditingSet.has(origIdx); else readIC">
                 <p-multi-select formControlName="includingChargeType" [appendTo]="'body'"
                     [options]="getIncludingChargeTypeOptionsForTrcRow(row)" optionLabel="label" optionValue="value"
-                    [filter]="true" (onFilter)="onChargeTypeFilter($event)" (onPanelShow)="onChargeTypePanelShow($event)"
+                    [filter]="true" (onFilter)="onChargeTypeFilter($event)"
+                    (onPanelShow)="onChargeTypePanelShow($event)"
                     [placeholder]="t('placeholder.selectIncludingChargeType', 'Services Included')"
-                    [maxSelectedLabels]="1"
-                    [selectedItemsLabel]="'{0} selected'"
-                    styleClass="w-full p-inputtext-sm">
+                    [maxSelectedLabels]="1" [selectedItemsLabel]="'{0} selected'" styleClass="w-full p-inputtext-sm">
                 </p-multi-select>
             </ng-container>
             <ng-template #readIC>
-                <span class="trc-read-val">{{ getIncludingChargeTypeLabel(row.get('includingChargeType')?.value) || '—' }}</span>
+                <span class="trc-read-val">{{ getIncludingChargeTypeLabel(row.get('includingChargeType')?.value) || '—'
+                    }}</span>
             </ng-template>
         </div>
     </ng-template>
@@ -1407,7 +1454,8 @@
                 <p-checkbox formControlName="reverse" [binary]="true"></p-checkbox>
             </ng-container>
             <ng-template #readTrcReverse>
-                <p-checkbox [ngModel]="row.get('reverse')?.value" [binary]="true" [disabled]="true" [ngModelOptions]="{standalone: true}"></p-checkbox>
+                <p-checkbox [ngModel]="row.get('reverse')?.value" [binary]="true" [disabled]="true"
+                    [ngModelOptions]="{standalone: true}"></p-checkbox>
             </ng-template>
         </div>
     </ng-template>
@@ -1439,10 +1487,10 @@
                     <i class="pi pi-trash"></i>
                 </button>
                 @if(!isReadOnly && isLast){
-                    <button pButton type="button" class="action-btn action-btn-green"
-                      pTooltip="{{ t('buttons.add', 'Add Row') }}" tooltipPosition="top" (click)="addNtRateChartRow()">
-                      <i class="pi pi-plus"></i>
-                  </button>
+                <button pButton type="button" class="action-btn action-btn-green"
+                    pTooltip="{{ t('buttons.add', 'Add Row') }}" tooltipPosition="top" (click)="addNtRateChartRow()">
+                    <i class="pi pi-plus"></i>
+                </button>
                 }
             </ng-template>
         </div>
@@ -1455,8 +1503,7 @@
                 <app-lazy-dropdown formControlName="serviceId" [appendToBody]="true"
                     [endpoint]="serviceEndpoints.GET_ALL"
                     [payload]="{ sortBy: 'nameCode', sortOrder: 'asc', select: { serviceCode: true, id: true, nameCode: true } }"
-                    optionLabel="nameCode" optionValue="id"
-                    [showClear]="true"
+                    optionLabel="nameCode" optionValue="id" [showClear]="true"
                     [selectedOptionData]="row.get('serviceId')?.value ? { id: row.get('serviceId')?.value, nameCode: getServiceLabel(row.get('serviceId')?.value) } : null"
                     (optionSelect)="onNtRowServiceChange(origIdx, $event)"
                     [placeholder]="t('placeholder.selectService', 'Select Service')">
@@ -1474,9 +1521,7 @@
                 <app-lazy-dropdown formControlName="subServiceId" [appendToBody]="true"
                     [endpoint]="subServiceEndpoints.GET_ALL"
                     [payload]="{ sortBy: 'name', sortOrder: 'asc', filters: { serviceMasterId: { equals: row.get('serviceId')?.value } } }"
-                    optionLabel="name" optionValue="id"
-                    [showClear]="true"
-                    [disabled]="!row.get('serviceId')?.value"
+                    optionLabel="name" optionValue="id" [showClear]="true" [disabled]="!row.get('serviceId')?.value"
                     [selectedOptionData]="row.get('subServiceId')?.value ? { id: row.get('subServiceId')?.value, name: getSubServiceLabel(row.get('subServiceId')?.value) } : null"
                     (optionSelect)="onRowSubServiceSelect($event)"
                     [placeholder]="t('placeholder.selectSubService', 'Select Sub Service')">
@@ -1492,10 +1537,8 @@
         <div [formGroup]="row" class="trc-cell">
             <ng-container *ngIf="ntEditingSet.has(origIdx); else readMat">
                 <app-lazy-dropdown formControlName="materialGroup" [appendToBody]="true"
-                    [endpoint]="quickCodeEndpoints.GET_ALL"
-                    [payload]="{ filters: { codeType: 'materialGroup' } }"
-                    optionLabel="codeValue" optionValue="codeValue"
-                    [showClear]="true"
+                    [endpoint]="quickCodeEndpoints.GET_ALL" [payload]="{ filters: { codeType: 'materialGroup' } }"
+                    optionLabel="codeValue" optionValue="codeValue" [showClear]="true"
                     [selectedOptionData]="row.get('materialGroup')?.value ? { codeValue: getMaterialTypeLabel(row.get('materialGroup')?.value) } : null"
                     (optionSelect)="onRowMaterialGroupSelect($event, row)"
                     [placeholder]="t('placeholder.selectMaterialGroup', 'Select Material Group')">
@@ -1511,9 +1554,8 @@
         <div [formGroup]="row" class="trc-cell">
             <ng-container *ngIf="ntEditingSet.has(origIdx); else readGeoT">
                 <p-dropdown formControlName="geoType" [appendTo]="'body'" [filter]="true"
-                    (onChange)="onNtRowGeoTypeChange(origIdx, $event)" [options]="geoTypeOptions"
-                    optionLabel="label" optionValue="value"
-                    [placeholder]="t('placeholder.selectGeoType', 'Select Geo Type')"
+                    (onChange)="onNtRowGeoTypeChange(origIdx, $event)" [options]="geoTypeOptions" optionLabel="label"
+                    optionValue="value" [placeholder]="t('placeholder.selectGeoType', 'Select Geo Type')"
                     styleClass="w-full p-inputtext-sm">
                 </p-dropdown>
             </ng-container>
@@ -1528,12 +1570,10 @@
             <ng-container *ngIf="ntEditingSet.has(origIdx); else readGeoN">
                 <app-lazy-dropdown formControlName="GeoName" [appendToBody]="true"
                     [endpoint]="getGeoEndpoint(row.get('geoType')?.value)"
-                    [payload]="getGeoPayload(row.get('geoType')?.value)"
-                    optionLabel="customLabel" [optionValue]="getGeoOptionValue(row.get('geoType')?.value)"
-                    [responseTransform]="getGeoResponseTransform(row.get('geoType')?.value)"
-                    [showClear]="true"
-                    [disabled]="!row.get('geoType')?.value"
-                    [selectedOptionData]="getNtGeoSelectedOptionData(row)"
+                    [payload]="getGeoPayload(row.get('geoType')?.value)" optionLabel="customLabel"
+                    [optionValue]="getGeoOptionValue(row.get('geoType')?.value)"
+                    [responseTransform]="getGeoResponseTransform(row.get('geoType')?.value)" [showClear]="true"
+                    [disabled]="!row.get('geoType')?.value" [selectedOptionData]="getNtGeoSelectedOptionData(row)"
                     [placeholder]="t('placeholder.selectGeoName', 'Select Geo Name')">
                 </app-lazy-dropdown>
             </ng-container>
@@ -1546,8 +1586,8 @@
     <ng-template #ntStartDateCol let-row let-origIdx="origIdx">
         <div [formGroup]="row" class="trc-cell">
             <ng-container *ngIf="ntEditingSet.has(origIdx); else readNtSD">
-                <p-datepicker formControlName="startDate" dateFormat="dd-M-yy" [appendTo]="'body'"
-                    [showIcon]="true" [dataType]="'date'" [style]="{'width':'100%'}"
+                <p-datepicker formControlName="startDate" dateFormat="dd-M-yy" [appendTo]="'body'" [showIcon]="true"
+                    [dataType]="'date'" [style]="{'width':'100%'}"
                     [placeholder]="t('placeholder.selectStartDate', 'Start Date')">
                 </p-datepicker>
             </ng-container>
@@ -1560,8 +1600,8 @@
     <ng-template #ntEndDateCol let-row let-origIdx="origIdx">
         <div [formGroup]="row" class="trc-cell">
             <ng-container *ngIf="ntEditingSet.has(origIdx); else readNtED">
-                <p-datepicker formControlName="endDate" dateFormat="dd-M-yy" [appendTo]="'body'"
-                    [showIcon]="true" [dataType]="'date'" [style]="{'width':'100%'}"
+                <p-datepicker formControlName="endDate" dateFormat="dd-M-yy" [appendTo]="'body'" [showIcon]="true"
+                    [dataType]="'date'" [style]="{'width':'100%'}"
                     [placeholder]="t('placeholder.selectEndDate', 'End Date')">
                 </p-datepicker>
             </ng-container>
@@ -1574,14 +1614,14 @@
     <ng-template #ntRateBasisCol let-row let-origIdx="origIdx">
         <div [formGroup]="row" class="trc-cell">
             <ng-container *ngIf="ntEditingSet.has(origIdx); else readNtRB">
-                <p-dropdown formControlName="rateBasisCode" [appendTo]="'body'"
-                    [options]="rateBasisCodeOptions" optionLabel="label" optionValue="value"
-                    [placeholder]="t('placeholder.selectRateBasis', 'Rate Basis')"
-                    styleClass="w-full p-inputtext-sm">
+                <p-dropdown formControlName="rateBasisCode" [appendTo]="'body'" [options]="rateBasisCodeOptions"
+                    optionLabel="label" optionValue="value"
+                    [placeholder]="t('placeholder.selectRateBasis', 'Rate Basis')" styleClass="w-full p-inputtext-sm">
                 </p-dropdown>
             </ng-container>
             <ng-template #readNtRB>
-                <span class="trc-read-val">{{ getOptionLabel(row.get('rateBasisCode')?.value, rateBasisCodeOptions) || '—' }}</span>
+                <span class="trc-read-val">{{ getOptionLabel(row.get('rateBasisCode')?.value, rateBasisCodeOptions) ||
+                    '—' }}</span>
             </ng-template>
         </div>
     </ng-template>
@@ -1590,11 +1630,8 @@
         <div [formGroup]="row" class="trc-cell">
             <ng-container *ngIf="ntEditingSet.has(origIdx); else readNtRBUom">
                 <app-lazy-dropdown formControlName="rateBasisUom" [appendToBody]="true"
-                    [endpoint]="uomEndpoints.GET_ALL"
-                    [payload]="uomLazyPayload"
-                    optionLabel="label" optionValue="value"
-                    [responseTransform]="uomResponseTransform"
-                    [showClear]="true"
+                    [endpoint]="uomEndpoints.GET_ALL" [payload]="uomLazyPayload" optionLabel="label" optionValue="value"
+                    [responseTransform]="uomResponseTransform" [showClear]="true"
                     [selectedOptionData]="row.get('rateBasisUom')?.value ? { value: row.get('rateBasisUom')?.value, label: row.get('rateBasisUom')?.value } : null"
                     [placeholder]="t('placeholder.selectRateBasisUom', 'Rate Basis UOM')">
                 </app-lazy-dropdown>
@@ -1608,8 +1645,8 @@
     <ng-template #ntFreightRateCol let-row let-origIdx="origIdx">
         <div [formGroup]="row" class="trc-cell">
             <ng-container *ngIf="ntEditingSet.has(origIdx); else readNtRate">
-                <input pInputText formControlName="freightRate" type="number" step="0.01" min="0"
-                    class="trc-input" [placeholder]="t('placeholder.rate', 'Rate')" />
+                <input pInputText formControlName="freightRate" type="number" step="0.01" min="0" class="trc-input"
+                    [placeholder]="t('placeholder.rate', 'Rate')" />
             </ng-container>
             <ng-template #readNtRate>
                 <span class="trc-read-val">{{ row.get('freightRate')?.value ?? '—' }}</span>
@@ -1620,8 +1657,8 @@
     <ng-template #ntBaseValueCol let-row let-origIdx="origIdx">
         <div [formGroup]="row" class="trc-cell">
             <ng-container *ngIf="ntEditingSet.has(origIdx); else readNtBV">
-                <input pInputText formControlName="baseValue" type="number" step="0.01" min="0"
-                    class="trc-input" [placeholder]="t('placeholder.baseValue', 'Base Value')" />
+                <input pInputText formControlName="baseValue" type="number" step="0.01" min="0" class="trc-input"
+                    [placeholder]="t('placeholder.baseValue', 'Base Value')" />
             </ng-container>
             <ng-template #readNtBV>
                 <span class="trc-read-val">{{ row.get('baseValue')?.value ?? '—' }}</span>
@@ -1632,8 +1669,8 @@
     <ng-template #ntIncrementRateCol let-row let-origIdx="origIdx">
         <div [formGroup]="row" class="trc-cell">
             <ng-container *ngIf="ntEditingSet.has(origIdx); else readNtIR">
-                <input pInputText formControlName="incrementRate" type="number" step="0.01" min="0"
-                    class="trc-input" [placeholder]="t('placeholder.incrementRate', 'Increment Rate')" />
+                <input pInputText formControlName="incrementRate" type="number" step="0.01" min="0" class="trc-input"
+                    [placeholder]="t('placeholder.incrementRate', 'Increment Rate')" />
             </ng-container>
             <ng-template #readNtIR>
                 <span class="trc-read-val">{{ row.get('incrementRate')?.value ?? '—' }}</span>
@@ -1646,9 +1683,9 @@
             <ng-container *ngIf="ntEditingSet.has(origIdx); else readNtCT">
                 <p-dropdown formControlName="chargeTypeId" [appendTo]="'body'"
                     [options]="getChargeTypeOptionsForTrcRow(row)" optionLabel="label" optionValue="value"
-                    [filter]="true" [showClear]="true" (onFilter)="onChargeTypeFilter($event)" (onShow)="onChargeTypePanelShow($event)" (onPanelShow)="onChargeTypePanelShow($event)"
-                    [placeholder]="t('placeholder.selectChargeType', 'Charge Type')"
-                    styleClass="w-full p-inputtext-sm">
+                    [filter]="true" [showClear]="true" (onFilter)="onChargeTypeFilter($event)"
+                    (onShow)="onChargeTypePanelShow($event)" (onPanelShow)="onChargeTypePanelShow($event)"
+                    [placeholder]="t('placeholder.selectChargeType', 'Charge Type')" styleClass="w-full p-inputtext-sm">
                 </p-dropdown>
             </ng-container>
             <ng-template #readNtCT>
@@ -1662,15 +1699,15 @@
             <ng-container *ngIf="ntEditingSet.has(origIdx); else readNtIC">
                 <p-multi-select formControlName="includingChargeType" [appendTo]="'body'"
                     [options]="getIncludingChargeTypeOptionsForTrcRow(row)" optionLabel="label" optionValue="value"
-                    [filter]="true" (onFilter)="onChargeTypeFilter($event)" (onPanelShow)="onChargeTypePanelShow($event)"
+                    [filter]="true" (onFilter)="onChargeTypeFilter($event)"
+                    (onPanelShow)="onChargeTypePanelShow($event)"
                     [placeholder]="t('placeholder.selectIncludingChargeType', 'Including Charge Type')"
-                    [maxSelectedLabels]="1"
-                    [selectedItemsLabel]="'{0} selected'"
-                    styleClass="w-full p-inputtext-sm">
+                    [maxSelectedLabels]="1" [selectedItemsLabel]="'{0} selected'" styleClass="w-full p-inputtext-sm">
                 </p-multi-select>
             </ng-container>
             <ng-template #readNtIC>
-                <span class="trc-read-val">{{ getIncludingChargeTypeLabel(row.get('includingChargeType')?.value) || '—' }}</span>
+                <span class="trc-read-val">{{ getIncludingChargeTypeLabel(row.get('includingChargeType')?.value) || '—'
+                    }}</span>
             </ng-template>
         </div>
     </ng-template>
@@ -1681,7 +1718,8 @@
                 <p-checkbox formControlName="reverse" [binary]="true"></p-checkbox>
             </ng-container>
             <ng-template #readNtReverse>
-                <p-checkbox [ngModel]="row.get('reverse')?.value" [binary]="true" [disabled]="true" [ngModelOptions]="{standalone: true}"></p-checkbox>
+                <p-checkbox [ngModel]="row.get('reverse')?.value" [binary]="true" [disabled]="true"
+                    [ngModelOptions]="{standalone: true}"></p-checkbox>
             </ng-template>
         </div>
     </ng-template>
@@ -1718,10 +1756,9 @@
     <ng-template #excAreaNameCell let-row let-i="origIdx">
         <div [formGroup]="getExceptionGroup(i)" class="trc-cell">
             <ng-container *ngIf="exceptionEditingSet.has(i); else readArea">
-                <p-multiSelect [disabled]="isReadOnly" [readonly]="isReadOnly" [filter]="true"
-                    [showClear]="true" appendTo="body" formControlName="areaName"
-                    [options]="getRowAreaNameOptions(i)" optionLabel="label" optionValue="value"
-                    placeholder="{{ t('placeholder.selectAreaName', 'Select Area Name') }}"
+                <p-multiSelect [disabled]="isReadOnly" [readonly]="isReadOnly" [filter]="true" [showClear]="true"
+                    appendTo="body" formControlName="areaName" [options]="getRowAreaNameOptions(i)" optionLabel="label"
+                    optionValue="value" placeholder="{{ t('placeholder.selectAreaName', 'Select Area Name') }}"
                     (onFilter)="onRowAreaNameTypeahead(i, $event)"></p-multiSelect>
             </ng-container>
             <ng-template #readArea>
@@ -1746,9 +1783,8 @@
     <ng-template #excChargeTypeCell let-row let-i="origIdx">
         <div [formGroup]="getExceptionGroup(i)" class="trc-cell">
             <ng-container *ngIf="exceptionEditingSet.has(i); else readChargeType">
-                <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" appendTo="body"
-                    formControlName="chargeType" [options]="chargeTypeOption" optionLabel="label"
-                    optionValue="value"
+                <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" appendTo="body" formControlName="chargeType"
+                    [options]="chargeTypeOption" optionLabel="label" optionValue="value"
                     placeholder="{{ t('placeholder.selectChargeType', 'Select Charge Type') }}"></p-dropdown>
             </ng-container>
             <ng-template #readChargeType>
@@ -1774,8 +1810,7 @@
         <div [formGroup]="getExceptionGroup(i)" class="trc-cell">
             <ng-container *ngIf="exceptionEditingSet.has(i); else readChargeBasis">
                 <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" appendTo="body"
-                    formControlName="chargeBasis" [options]="chargeBasisOption" optionLabel="label"
-                    optionValue="value"
+                    formControlName="chargeBasis" [options]="chargeBasisOption" optionLabel="label" optionValue="value"
                     placeholder="{{ t('placeholder.selectChargeBasis', 'Select Charge Basis') }}"></p-dropdown>
             </ng-container>
             <ng-template #readChargeBasis>
@@ -1787,8 +1822,7 @@
     <ng-template #excActionCell let-row let-i="origIdx">
         <div class="action-btn-group" *ngIf="!isReadOnly">
             <ng-container *ngIf="exceptionEditingSet.has(i); else editActions">
-                <button pButton type="button" class="action-btn p-button-success"
-                    (click)="saveExceptionTimeRow(i)">
+                <button pButton type="button" class="action-btn p-button-success" (click)="saveExceptionTimeRow(i)">
                     <i class="pi pi-check"></i>
                 </button>
                 <button pButton type="button" class="action-btn p-button-secondary"
@@ -1797,12 +1831,10 @@
                 </button>
             </ng-container>
             <ng-template #editActions>
-                <button pButton type="button" class="action-btn action-btn-blue"
-                    (click)="editExceptionTimeRow(i)">
+                <button pButton type="button" class="action-btn action-btn-blue" (click)="editExceptionTimeRow(i)">
                     <i class="pi pi-pencil"></i>
                 </button>
-                <button pButton type="button" class="action-btn action-btn-red"
-                    (click)="deleteExceptionTimeRow(i)">
+                <button pButton type="button" class="action-btn action-btn-red" (click)="deleteExceptionTimeRow(i)">
                     <i class="pi pi-trash"></i>
                 </button>
             </ng-template>
@@ -1813,8 +1845,7 @@
     <ng-template #dieselBaseValueCell let-row let-i="origIdx">
         <div [formGroup]="getDieselGroup(i)" class="trc-cell">
             <ng-container *ngIf="dieselEditingSet.has(i); else readBaseValue">
-                <input pInputText type="number" step="0.01" min="0" formControlName="baseValue"
-                    class="trc-input" />
+                <input pInputText type="number" step="0.01" min="0" formControlName="baseValue" class="trc-input" />
             </ng-container>
             <ng-template #readBaseValue>
                 <span class="trc-read-val">{{ row.value.baseValue }}</span>
@@ -1825,8 +1856,8 @@
     <ng-template #dieselBaseDateCell let-row let-i="origIdx">
         <div [formGroup]="getDieselGroup(i)" class="trc-cell">
             <ng-container *ngIf="dieselEditingSet.has(i); else readBaseDate">
-                <p-datepicker formControlName="baseDate" dateFormat="dd-M-yy" [appendTo]="'body'"
-                    [showIcon]="true" class="trc-input" [style]="{'width': '100%'}">
+                <p-datepicker formControlName="baseDate" dateFormat="dd-M-yy" [appendTo]="'body'" [showIcon]="true"
+                    class="trc-input" [style]="{'width': '100%'}">
                 </p-datepicker>
             </ng-container>
             <ng-template #readBaseDate>
@@ -1850,8 +1881,7 @@
     <ng-template #dieselFuelChangeCell let-row let-i="origIdx">
         <div [formGroup]="getDieselGroup(i)" class="trc-cell">
             <ng-container *ngIf="dieselEditingSet.has(i); else readFuelChange">
-                <input pInputText type="number" step="0.01" formControlName="fuelChangePercentage"
-                    class="trc-input" />
+                <input pInputText type="number" step="0.01" formControlName="fuelChangePercentage" class="trc-input" />
             </ng-container>
             <ng-template #readFuelChange>
                 <span class="trc-read-val">{{ row.value.fuelChangePercentage }}</span>
@@ -1862,10 +1892,9 @@
     <ng-template #dieselFuelCityCell let-row let-i="origIdx">
         <div [formGroup]="getDieselGroup(i)" class="trc-cell">
             <ng-container *ngIf="dieselEditingSet.has(i); else readFuelCity">
-                <p-multiSelect [appendTo]="'body'" [filter]="true"
-                    (onFilter)="onFuelCityDropdownTypeahead($event)" formControlName="fuelCity"
-                    [options]="dieselCityOptions" optionLabel="label" optionValue="value" class="trc-input"
-                    display="chip"></p-multiSelect>
+                <p-multiSelect [appendTo]="'body'" [filter]="true" (onFilter)="onFuelCityDropdownTypeahead($event)"
+                    formControlName="fuelCity" [options]="dieselCityOptions" optionLabel="label" optionValue="value"
+                    class="trc-input" display="chip"></p-multiSelect>
             </ng-container>
             <ng-template #readFuelCity>
                 <span class="trc-read-val">{{ getFuelCityLabel(row.value.fuelCity) }}</span>
@@ -1879,8 +1908,7 @@
                 <button pButton type="button" class="action-btn p-button-success" (click)="saveDieselRow(i)">
                     <i class="pi pi-check"></i>
                 </button>
-                <button pButton type="button" class="action-btn p-button-secondary"
-                    (click)="cancelDieselRowEdit(i)">
+                <button pButton type="button" class="action-btn p-button-secondary" (click)="cancelDieselRowEdit(i)">
                     <i class="pi pi-times"></i>
                 </button>
             </ng-container>
@@ -1947,7 +1975,8 @@
             <span class="excel-badge excel-badge--blue">
                 <i class="pi pi-check-square"></i> {{ transportSelectedCount }} Selected
             </span>
-            <span class="excel-badge excel-badge--summary-hint">Invalid rows cannot be imported. Fix in Excel and re-upload.</span>
+            <span class="excel-badge excel-badge--summary-hint">Invalid rows cannot be imported. Fix in Excel and
+                re-upload.</span>
             <div class="excel-dialog-summary__select-all">
                 <p-checkbox [binary]="true" label="Select all valid"
                     [ngModel]="transportValidCount > 0 && transportSelectedCount === transportValidCount"
@@ -2118,8 +2147,7 @@
                         <td class="excel-td">
                             <input *ngIf="hasRowError(row)" class="excel-inline-input"
                                 [(ngModel)]="row.mapped.chargeType" [ngModelOptions]="{standalone:true}"
-                                placeholder="Charge Type (optional)"
-                                (ngModelChange)="onTransportRowFieldChange(row)" />
+                                placeholder="Charge Type (optional)" (ngModelChange)="onTransportRowFieldChange(row)" />
                             <span *ngIf="!hasRowError(row)">{{ row.mapped.chargeType || '-' }}</span>
                         </td>
                         <td class="excel-td">
@@ -2210,7 +2238,8 @@
             <span class="excel-badge excel-badge--blue">
                 <i class="pi pi-check-square"></i> {{ ntSelectedCount }} Selected
             </span>
-            <span class="excel-badge excel-badge--summary-hint">Invalid rows cannot be imported. Fix in Excel and re-upload.</span>
+            <span class="excel-badge excel-badge--summary-hint">Invalid rows cannot be imported. Fix in Excel and
+                re-upload.</span>
             <div class="excel-dialog-summary__select-all">
                 <p-checkbox [binary]="true" label="Select all valid"
                     [ngModel]="ntValidCount > 0 && ntSelectedCount === ntValidCount"
@@ -2344,8 +2373,7 @@
                         <td class="excel-td">
                             <input *ngIf="hasRowError(row)" class="excel-inline-input"
                                 [(ngModel)]="row.mapped.chargeType" [ngModelOptions]="{standalone:true}"
-                                placeholder="Charge Type (optional)"
-                                (ngModelChange)="onNtRowFieldChange(row)" />
+                                placeholder="Charge Type (optional)" (ngModelChange)="onNtRowFieldChange(row)" />
                             <span *ngIf="!hasRowError(row)">{{ row.mapped.chargeType || '-' }}</span>
                         </td>
                         <td class="excel-td">
