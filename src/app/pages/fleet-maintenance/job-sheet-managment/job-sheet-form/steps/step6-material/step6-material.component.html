@@ -1,62 +1,4 @@
 <div>
-  <!-- Preventive Maintenance Reference Accordion -->
-  <p-accordion class="mb-4 block">
-    <p-accordionTab [header]="t('label.preventiveMaintenanceReference', 'Preventive Maintenance Reference')">
-      <div class="compact-table-container">
-        <p-table [value]="selectedPreventiveMaintenances" styleClass="p-datatable-sm p-datatable-gridlines"
-          responsiveLayout="scroll">
-          <ng-template pTemplate="header">
-            <tr>
-              <th style="width: 3rem" class="text-center">#</th>
-              <th>{{ t('label.workGroup', 'Work Group') }}</th>
-              <th>{{ t('label.workItem', 'Work Item') }}</th>
-              <th style="width: 7rem" class="text-center">{{ t('label.everyRunKm', 'Every KM') }}</th>
-              <th style="width: 7rem" class="text-center">{{ t('label.periodDays', 'Period Days') }}</th>
-              <th style="width: 6rem" class="text-center">{{ t('label.overdueKm', 'Overdue KM') }}</th>
-              <th style="width: 6rem" class="text-center">{{ t('label.overdueDays', 'Overdue Days') }}</th>
-              <th style="width: 5rem" class="text-center">{{ t('label.mandatory', 'Mandatory') }}</th>
-              <th>{{ t('label.remarks', 'Remarks') }}</th>
-            </tr>
-          </ng-template>
-          <ng-template pTemplate="body" let-pm let-i="rowIndex">
-            <tr>
-              <td class="text-center text-sm">{{ i + 1 }}</td>
-              <td>{{ pm.workGroupName || '—' }}</td>
-              <td>{{ pm.workItemName || '—' }}</td>
-              <td class="text-center text-sm">
-                {{ pm.everyRunKm != null ? (pm.everyRunKm | number) : '—' }}
-              </td>
-              <td class="text-center text-sm">
-                {{ pm.periodDays != null ? pm.periodDays : '—' }}
-              </td>
-              <td class="text-center text-sm" [class.text-orange-600]="pm.overdueKm > 0">
-                {{ pm.overdueKm > 0 ? (pm.overdueKm | number) : '—' }}
-              </td>
-              <td class="text-center text-sm" [class.text-red-600]="pm.overdueDays > 0">
-                {{ pm.overdueDays > 0 ? pm.overdueDays : '—' }}
-              </td>
-              <td class="text-center text-sm">
-                {{ pm.mandatory ? t('label.yes', 'Yes') : t('label.no', 'No') }}
-              </td>
-              <td>{{ pm.remarks || '—' }}</td>
-            </tr>
-          </ng-template>
-          <ng-template pTemplate="emptymessage">
-            <tr>
-              <td colspan="9" class="text-center p-4">
-                <div class="flex flex-col items-center gap-1">
-                  <i class="pi pi-shield text-2xl text-gray-300"></i>
-                  <span class="text-gray-500 text-sm">{{ t('label.noPmSelectedInReference', 'No preventive
-                    maintenance items selected in the previous tab.') }}</span>
-                </div>
-              </td>
-            </tr>
-          </ng-template>
-        </p-table>
-      </div>
-    </p-accordionTab>
-  </p-accordion>
-
   <!-- Header + Add Button -->
   <div class="flex justify-between items-center mb-3">
     <h4 class="font-bold text-lg m-0">{{ t('label.materialsList', 'Material Requirements') }}</h4>
@@ -114,25 +56,6 @@
           </div>
         </div>
 
-        <!-- Stock Status -->
-        <div class="flex flex-col gap-1">
-          <label for="materialStockStatusId" class="font-semibold text-sm">
-            {{ t('label.stockStatus', 'Stock Status') }} <span class="text-red-500">*</span>
-          </label>
-          <app-lazy-dropdown id="materialStockStatusId" formControlName="stockStatusId"
-            [endpoint]="stockStatusEndpoint" [payload]="stockStatusPayload"
-            [responseTransform]="stockStatusResponseTransform"
-            [placeholder]="t('placeholder.selectStockStatus', 'Select Stock Status')"
-            [appendToBody]="true" [labelField]="'nameCode'"
-            [selectedOptionData]="selectedStockStatusData"
-            (optionSelect)="onLocalStockStatusChange($event)"
-            [disabled]="!materialForm.get('itemCode')?.value"></app-lazy-dropdown>
-          <div class="error-message text-red-500 text-xs mt-1"
-            *ngIf="materialForm.get('stockStatusId')?.invalid && materialForm.get('stockStatusId')?.touched">
-            {{ t('errorMessages.stockStatusRequired', 'Stock Status is required') }}
-          </div>
-        </div>
-
         <!-- Inventory Status -->
         <div class="flex flex-col gap-1">
           <label for="materialInventoryStatusId" class="font-semibold text-sm">
@@ -145,7 +68,7 @@
             [appendToBody]="true" [labelField]="'nameCode'"
             [selectedOptionData]="selectedInventoryStatusData"
             (optionSelect)="onLocalInventoryStatusChange($event)"
-            [disabled]="!materialForm.get('itemCode')?.value"></app-lazy-dropdown>
+            [disabled]="isReadOnly"></app-lazy-dropdown>
           <div class="error-message text-red-500 text-xs mt-1"
             *ngIf="materialForm.get('inventoryStatusId')?.invalid && materialForm.get('inventoryStatusId')?.touched">
             {{ t('errorMessages.inventoryStatusRequired', 'Inventory Status is required') }}
@@ -291,7 +214,7 @@
           <td class="text-center text-blue-600">{{ getMaterialIssueData(ctrl)?.returnedQty ?? 0 }}</td>
           <td class="text-center text-green-600">{{ getMaterialIssueData(ctrl)?.consumedQty ?? 0 }}</td>
           <td class="text-center text-red-600">{{ getMaterialIssueData(ctrl)?.toBeReturnedQty ?? 0 }}</td>
-          <td class="text-center font-bold">{{ getMaterialIssueData(ctrl)?.totalAmount ?? 0 | currency:'INR':'symbol':'1.0-2' }}</td>
+          <td class="text-center font-bold">{{ getMaterialTotalAmount(ctrl) | currency:'INR':'symbol':'1.0-2' }}</td>
           <td class="text-center">
             <button *ngIf="ctrl.get('id')?.value" pButton type="button"
               [label]="t('label.viewHistory', 'View')" icon="pi pi-history"

@@ -148,6 +148,7 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
   @Output() closePmDialog = new EventEmitter<void>();
   @Output() savePmDialog = new EventEmitter<void>();
   @Output() workGroupChange = new EventEmitter<boolean>();
+  @Output() refetchPreventive = new EventEmitter<void>();
   @Output() workItemFilter = new EventEmitter<any>();
   @Output() removePmItem = new EventEmitter<number>();
 
@@ -250,9 +251,16 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
       });
   }
 
+  private _getRowTypePriority(ctrl: any): number {
+    if (ctrl.get('isPreventive')?.value === true) return 0;          // PM schedule items first
+    if (ctrl.get('remarks')?.value === 'From Driver Complaint') return 1; // then driver complaints
+    return 2;                                                          // manually added last
+  }
+
   private _refreshPmTableData(): void {
     const activeControls = (this.formArray?.controls || []).filter(ctrl => !ctrl.get('isRemoved')?.value);
-    this.pmTableData.set(activeControls);
+    const sorted = [...activeControls].sort((a, b) => this._getRowTypePriority(a) - this._getRowTypePriority(b));
+    this.pmTableData.set(sorted);
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -515,6 +523,10 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
   }
 
   // --- Inline Table Row Editing Logic ---
+
+  resyncPreventive(): void {
+    this.refetchPreventive.emit();
+  }
 
   addManualRow(): void {
     if (this.isReadOnly) return;

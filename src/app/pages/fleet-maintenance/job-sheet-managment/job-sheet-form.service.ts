@@ -394,7 +394,7 @@ export class JobSheetFormService {
    * Fetch preventive schedule records filtered by modelName.
    * Returns the full details array including workItem and workGroup for display.
    */
-  getPreventiveScheduleByModelId(modelName: string): Observable<any> {
+  getPreventiveScheduleByModelId(modelName: string, kmRun: number = 0): Observable<any> {
     return this.apiClient.post<any>(MASTER_PREVENTIVE.GET_ALL, {
       page: 1,
       limit: 200,
@@ -402,18 +402,30 @@ export class JobSheetFormService {
         "model": {
           modelName: modelName
         }
-        // modelId: modelId
       },
       include: {
         model: { select: { id: true, modelName: true } },
         make: { select: { id: true, nameCode: true } },
         details: {
+          where: {
+            OR: [
+              { everyRunKm: { lte: kmRun } },
+              { periodDays: { gt: 0 } }
+            ]
+          },
           select: {
             id: true,
             everyRunKm: true,
             periodDays: true,
             mandatory: true,
-            workItem: true,
+            workItem: {
+              select: {
+                id: true,
+                nameCode: true,
+                itemId: true,
+                uom: true
+              }
+            },
             workGroup: {
               select: {
                 id: true,
@@ -784,13 +796,19 @@ export class JobSheetFormService {
   }
 
   getOnHandQty(locationId: string, storeId: string, itemId: string, itemSubGroupId?: string, stockStatusId?: string, inventoryStatusId?: string): Observable<any> {
-    const filters: any = {};
+    const filters: any = {
+      stockStatus: { code: 'AVL' }
+    };
     if (locationId) filters.locationId = locationId;
     if (storeId) filters.storeId = storeId;
     if (itemId) filters.itemId = itemId;
     if (itemSubGroupId) filters.itemSubGroupId = itemSubGroupId;
     if (stockStatusId) filters.stockStatusId = stockStatusId;
-    if (inventoryStatusId) filters.inventoryStatusId = inventoryStatusId;
+    if (inventoryStatusId) {
+      filters.inventoryStatusId = inventoryStatusId;
+    } else {
+      filters.inventoryStatus = { code: 'NEW' };
+    }
 
     return this.apiClient.post<any>(ON_HAND_INVENTORY_ENDPOINTS.GET_ALL, {
       page: 1,
@@ -817,6 +835,12 @@ export class JobSheetFormService {
           select: {
             id: true,
             nameCode: true
+          }
+        },
+        totalValue: true,
+        onHandInventoryLot: {
+          select: {
+            totalValue: true
           }
         }
       },

@@ -361,8 +361,8 @@ export class JobSheetFacadeService {
   /**
    * Load preventive schedule items for a vehicle model name.
    */
-  getPreventiveScheduleForVehicle(modelName: string): Observable<any[]> {
-    return this.jobSheetService.getPreventiveScheduleByModelId(modelName).pipe(
+  getPreventiveScheduleForVehicle(modelName: string, kmRun: number = 0): Observable<any[]> {
+    return this.jobSheetService.getPreventiveScheduleByModelId(modelName, kmRun).pipe(
       map(res => res?.data?.data || []),
       catchError(() => of([]))
     );
@@ -595,25 +595,33 @@ export class JobSheetFacadeService {
   getStepMaterialPayload(formVal: any, initialValue: any): Partial<JobSheetPayload> | null {
     const materials = formVal.step_material?.materials || [];
     const storeId = formVal.basic_info?.storeId;
-    const formattedMaterials = materials.map((mat: any, index: number) => ({
-      id: mat.id || null,
-      storeId: storeId,
-      lineNo: index + 1,
-      itemGroupId: mat.itemGroupId,
-      itemSubGroupId: mat.itemSubGroupId,
-      itemId: mat.itemCode,
-      stockStatusId: mat.stockStatusId || mat.stock_status || null,
-      inventoryStatusId: mat.inventoryStatusId || mat.inventory_status || null,
-      availableQty: mat.availableQty,
-      requiredQty: mat.requiredQty,
-      issuedQty: mat.issuedQty,
-      pendingQty: mat.pendingQty,
-      approvedQty: mat.approvedQty,
-      consumedQty: mat.consumedQty,
-      remarks: mat.remarks || '',
-      make: mat.make || '',
-      model: mat.model || ''
-    }));
+    const formattedMaterials = materials.map((mat: any, index: number) => {
+      const singleVal = Number(mat.singleValue) || 0;
+      const totalVal = Number(mat.totalValue) || Number(mat.approxTotalAmount) || 0;
+      const qty = mat.approvedQty ? Number(mat.approvedQty) : (Number(mat.requiredQty) || 1);
+      const approxTotalVal = singleVal > 0 ? (singleVal * qty) : (totalVal > 0 ? totalVal : (Number(mat.approxTotalAmount) || 0));
+
+      return {
+        id: mat.id || null,
+        storeId: storeId,
+        lineNo: index + 1,
+        itemGroupId: mat.itemGroupId,
+        itemSubGroupId: mat.itemSubGroupId,
+        itemId: mat.itemCode,
+        stockStatusId: mat.stockStatusId || mat.stock_status || null,
+        inventoryStatusId: mat.inventoryStatusId || mat.inventory_status || null,
+        availableQty: mat.availableQty,
+        requiredQty: mat.requiredQty,
+        issuedQty: mat.issuedQty,
+        pendingQty: mat.pendingQty,
+        approvedQty: mat.approvedQty,
+        consumedQty: mat.consumedQty,
+        remarks: mat.remarks || '',
+        make: mat.make || '',
+        model: mat.model || '',
+        approxTotalAmount: approxTotalVal
+      };
+    });
 
     return {
       ...initialValue,
