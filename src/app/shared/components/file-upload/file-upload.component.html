@@ -159,14 +159,14 @@
                   </ng-template>
 
                   <!-- Download Button (on hover) -->
-                  <button *ngIf="config?.showDownload !== false" class="download-file-btn"
-                    (click)="downloadFile(file); $event.stopPropagation()" pTooltip="Download file">
+                  <button type="button" *ngIf="config?.showDownload !== false" class="download-file-btn"
+                    (click)="downloadFile(file); $event.preventDefault(); $event.stopPropagation()" pTooltip="Download file">
                     <i class="pi pi-download"></i>
                   </button>
 
                   <!-- Delete Button -->
-                  <button *ngIf="config.showDelete && !isReadOnly" class="delete-file-btn"
-                    (click)="removeFile(file.id, $event)" pTooltip="Remove file">
+                  <button type="button" *ngIf="config.showDelete && !isReadOnly" class="delete-file-btn"
+                    (click)="removeFile(file.id, $event); $event.preventDefault(); $event.stopPropagation()" pTooltip="Remove file">
                     <i class="pi pi-times"></i>
                   </button>
                 </div>
