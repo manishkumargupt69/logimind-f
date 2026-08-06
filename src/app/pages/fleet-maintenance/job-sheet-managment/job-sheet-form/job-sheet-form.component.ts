@@ -14,6 +14,7 @@ import { buildUpdatePayload, formatToISODate } from './job-sheet-utils';
 import { StepperComponent } from '@/shared/components/stepper/stepper.component';
 import type { StepChangeEvent } from '@/shared/components/stepper/stepper.interfaces';
 
+import { ConfirmationService, MessageService } from 'primeng/api';
 import { MaterialAgainstJobsheetService } from '@/pages/operations/Fleet-operations/material-against-jobsheet/material-against-jobsheet.service';
 import { merge } from 'rxjs';
 import { JobSheetFormStore } from './job-sheet-form.store';
@@ -53,7 +54,7 @@ import type {
     Step8ReviewComponent,
     JobSheetSummaryHeaderComponent,
   ],
-  providers: [JobSheetFormStore],
+  providers: [JobSheetFormStore, MessageService],
   templateUrl: './job-sheet-form.component.html',
   styleUrl: './job-sheet-form.component.scss'
 })
@@ -63,6 +64,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
   private route = inject(ActivatedRoute);
   private facade = inject(JobSheetFacadeService);
   private materialAgainstJobsheetService = inject(MaterialAgainstJobsheetService);
+  private messageService = inject(MessageService);
 
   private cdr = inject(ChangeDetectorRef);
   private utilityService = inject(UtilityService);
@@ -892,7 +894,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     this.editingMaterialIndex = null;
     this.store.materialForm.reset({
       itemGroupId: null, itemSubGroupId: null, itemCode: null,
-      stockStatusId: null, stockStatusName: '',
+      stockStatusId: null, stockStatusName: 'Available (AVL)',
       inventoryStatusId: null, inventoryStatusName: '',
       itemName: '', make: '', model: '', availableQty: 0,
       requiredQty: 1, issuedQty: 0, consumedQty: 0, pendingQty: 0,
@@ -900,11 +902,13 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     });
     this.store.materialForm.get('itemSubGroupId')?.disable();
     this.store.materialForm.get('itemCode')?.disable();
-    this.store.materialForm.get('stockStatusId')?.disable();
-    this.store.materialForm.get('inventoryStatusId')?.disable();
+    this.store.materialForm.get('inventoryStatusId')?.enable();
     this.materialItemSubGroupOptions = [];
     this.materialItemOptions = [];
     this.showMaterialFormPanel = true;
+    if (this.step6MaterialComponent) {
+      this.step6MaterialComponent.loadDefaultInventoryStatus();
+    }
     this.cdr.markForCheck();
   }
 
@@ -929,13 +933,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       this.store.materialForm.get('itemCode')?.disable();
     }
 
-    if (itemCode) {
-      this.store.materialForm.get('stockStatusId')?.enable();
-      this.store.materialForm.get('inventoryStatusId')?.enable();
-    } else {
-      this.store.materialForm.get('stockStatusId')?.disable();
-      this.store.materialForm.get('inventoryStatusId')?.disable();
-    }
+    this.store.materialForm.get('inventoryStatusId')?.enable();
 
     this.store.materialForm.patchValue({
       workItemId: ctrl.get('workItemId')?.value || null,
@@ -950,6 +948,8 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       make: ctrl.get('make')?.value,
       model: ctrl.get('model')?.value,
       availableQty: ctrl.get('availableQty')?.value,
+      totalValue: ctrl.get('totalValue')?.value || 0,
+      singleValue: ctrl.get('singleValue')?.value || 0,
       requiredQty: ctrl.get('requiredQty')?.value,
       approvedQty: ctrl.get('approvedQty')?.value,
       issuedQty: ctrl.get('issuedQty')?.value,
@@ -962,6 +962,10 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       remarks: ctrl.get('remarks')?.value,
       approvalStatus: ctrl.get('approvalStatus')?.value
     });
+
+    if (!ctrl.get('singleValue')?.value) {
+      this.fetchMaterialOnHandQty();
+    }
 
     if (igId) {
       this.facade.getItemSubGroups(igId).subscribe(res => {
@@ -1001,43 +1005,94 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     const storeId = this.jobSheetForm.get('basic_info.storeId')?.value;
     const locationId = this.jobSheetForm.get('basic_info.locationId')?.value;
 
-    if (locationId && storeId && itemId && stockStatusId && inventoryStatusId) {
+    if (locationId && storeId && itemId && inventoryStatusId) {
       this.facade.getOnHandQty(locationId, storeId, itemId, itemSubGroupId, stockStatusId, inventoryStatusId).subscribe({
         next: (res) => {
           const dataArray = res?.data?.data || res?.data || res || [];
-          const qty = dataArray[0]?.stockQty ?? dataArray[0]?.availableQty ?? 0;
-          this.store.materialForm.patchValue({ availableQty: qty });
+          const itemData = dataArray[0] || {};
+          const qty = itemData?.stockQty ?? itemData?.availableQty ?? 0;
+          let totVal = itemData?.totalValue;
+          if (totVal === undefined || totVal === null) {
+            const lots = itemData?.onHandInventoryLot || [];
+            if (Array.isArray(lots) && lots.length > 0) {
+              totVal = lots.reduce((acc: number, l: any) => acc + (Number(l.totalValue) || 0), 0);
+            }
+          }
+          const totalValue = Number(totVal) || 0;
+          const singleValue = (qty > 0 && totalValue > 0) ? (totalValue / qty) : 0;
+
+          this.store.materialForm.patchValue({
+            availableQty: qty,
+            totalValue: totalValue,
+            singleValue: singleValue
+          });
           this.cdr.markForCheck();
         }
       });
     } else {
-      this.store.materialForm.patchValue({ availableQty: 0 });
+      this.store.materialForm.patchValue({ availableQty: 0, totalValue: 0, singleValue: 0 });
       this.cdr.markForCheck();
     }
+  }
+
+  fetchOnHandQtyForMaterials(): void {
+    if (!this.materials || this.materials.length === 0) return;
+    const storeId = this.jobSheetForm.get('basic_info.storeId')?.value;
+    const locationId = this.jobSheetForm.get('basic_info.locationId')?.value;
+    if (!locationId || !storeId) return;
+
+    this.materials.controls.forEach((ctrl) => {
+      const itemId = ctrl.get('itemCode')?.value;
+      const itemSubGroupId = ctrl.get('itemSubGroupId')?.value;
+      const stockStatusId = ctrl.get('stockStatusId')?.value;
+      const inventoryStatusId = ctrl.get('inventoryStatusId')?.value;
+      const currentSingleVal = ctrl.get('singleValue')?.value;
+
+      if (itemId && inventoryStatusId && (!currentSingleVal || currentSingleVal === 0)) {
+        this.facade.getOnHandQty(locationId, storeId, itemId, itemSubGroupId, stockStatusId, inventoryStatusId).subscribe({
+          next: (res) => {
+            const dataArray = res?.data?.data || res?.data || res || [];
+            const itemData = dataArray[0] || {};
+            const qty = itemData?.stockQty ?? itemData?.availableQty ?? 0;
+            let totVal = itemData?.totalValue;
+            if (totVal === undefined || totVal === null) {
+              const lots = itemData?.onHandInventoryLot || [];
+              if (Array.isArray(lots) && lots.length > 0) {
+                totVal = lots.reduce((acc: number, l: any) => acc + (Number(l.totalValue) || 0), 0);
+              }
+            }
+            const totalValue = Number(totVal) || 0;
+            const singleValue = (qty > 0 && totalValue > 0) ? (totalValue / qty) : 0;
+
+            ctrl.patchValue({
+              availableQty: qty,
+              totalValue: totalValue,
+              singleValue: singleValue
+            }, { emitEvent: false });
+            this.cdr.markForCheck();
+          }
+        });
+      }
+    });
   }
 
   onMaterialItemGroupChange(): void {
     const igId = this.store.materialForm.get('itemGroupId')?.value;
     this.store.materialForm.get('itemSubGroupId')?.setValue(null);
     this.store.materialForm.get('itemCode')?.setValue(null);
-    this.store.materialForm.get('stockStatusId')?.setValue(null);
-    this.store.materialForm.get('inventoryStatusId')?.setValue(null);
     this.materialItemSubGroupOptions = [];
     this.materialItemOptions = [];
-    this.store.materialForm.patchValue({ make: '', model: '', availableQty: 0, issuedQty: 0, pendingQty: 0, uomId: null, stockStatusName: '', inventoryStatusName: '' });
+    this.store.materialForm.patchValue({ make: '', model: '', availableQty: 0, issuedQty: 0, pendingQty: 0, uomId: null });
 
     if (!igId) {
       this.store.materialForm.get('itemSubGroupId')?.disable();
       this.store.materialForm.get('itemCode')?.disable();
-      this.store.materialForm.get('stockStatusId')?.disable();
-      this.store.materialForm.get('inventoryStatusId')?.disable();
       return;
     }
 
     this.store.materialForm.get('itemSubGroupId')?.enable();
+    this.store.materialForm.get('inventoryStatusId')?.enable();
     this.store.materialForm.get('itemCode')?.disable();
-    this.store.materialForm.get('stockStatusId')?.disable();
-    this.store.materialForm.get('inventoryStatusId')?.disable();
 
     this.facade.getItemSubGroups(igId).subscribe({
       next: (res) => {
@@ -1054,21 +1109,16 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
   onMaterialItemSubGroupChange(): void {
     const isgId = this.store.materialForm.get('itemSubGroupId')?.value;
     this.store.materialForm.get('itemCode')?.setValue(null);
-    this.store.materialForm.get('stockStatusId')?.setValue(null);
-    this.store.materialForm.get('inventoryStatusId')?.setValue(null);
     this.materialItemOptions = [];
-    this.store.materialForm.patchValue({ make: '', model: '', availableQty: 0, issuedQty: 0, pendingQty: 0, uomId: null, stockStatusName: '', inventoryStatusName: '' });
+    this.store.materialForm.patchValue({ make: '', model: '', availableQty: 0, issuedQty: 0, pendingQty: 0, uomId: null });
 
     if (!isgId) {
       this.store.materialForm.get('itemCode')?.disable();
-      this.store.materialForm.get('stockStatusId')?.disable();
-      this.store.materialForm.get('inventoryStatusId')?.disable();
       return;
     }
 
     this.store.materialForm.get('itemCode')?.enable();
-    this.store.materialForm.get('stockStatusId')?.disable();
-    this.store.materialForm.get('inventoryStatusId')?.disable();
+    this.store.materialForm.get('inventoryStatusId')?.enable();
 
     this.facade.getItemsBySubGroup(isgId).subscribe({
       next: (options) => {
@@ -1084,18 +1134,13 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       selectedOpt = this.materialItemOptions.find(o => o.value === itemId);
     }
 
+    this.store.materialForm.get('inventoryStatusId')?.enable();
+
     if (!selectedOpt) {
       this.store.materialForm.patchValue({ make: '', model: '', availableQty: 0, issuedQty: 0, pendingQty: 0, uomId: null, uomName: '' });
-      this.store.materialForm.get('stockStatusId')?.setValue(null);
-      this.store.materialForm.get('stockStatusId')?.disable();
-      this.store.materialForm.get('inventoryStatusId')?.setValue(null);
-      this.store.materialForm.get('inventoryStatusId')?.disable();
       this.cdr.markForCheck();
       return;
     }
-
-    this.store.materialForm.get('stockStatusId')?.enable();
-    this.store.materialForm.get('inventoryStatusId')?.enable();
 
     const item = selectedOpt.data || selectedOpt.fullData || selectedOpt;
 
@@ -1166,10 +1211,46 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
     const formVal = this.store.materialForm.getRawValue();
 
+    // Duplicate material row safeguard
+    const isDuplicate = this.materials.controls.some((ctrl, i) => {
+      if (this.editingMaterialIndex !== null && i === this.editingMaterialIndex) {
+        return false;
+      }
+      const existingItemCode = ctrl.get('itemCode')?.value;
+      const existingInvStatusId = ctrl.get('inventoryStatusId')?.value;
+
+      const itemMatch = existingItemCode && existingItemCode === formVal.itemCode;
+      const invStatusMatch = (!existingInvStatusId && !formVal.inventoryStatusId) || existingInvStatusId === formVal.inventoryStatusId;
+
+      return itemMatch && invStatusMatch;
+    });
+
+    if (isDuplicate) {
+      this.utilityService.showWarn(this.t('errorMessages.materialDuplicationNotAllowed', 'Material duplication is not allowed'));
+      return;
+    }
+
     const igOpt = this.materialItemGroupOptions.find((o: any) => o.value === formVal.itemGroupId)
     const isgOpt = this.materialItemSubGroupOptions.find(o => o.value === formVal.itemSubGroupId);
     const itemOpt = this.materialItemOptions.find(o => o.value === formVal.itemCode);
     const uomOpt = this.uomOptions.find(o => o.value === formVal.uomId);
+
+    let totalVal = formVal.totalValue;
+    let singleVal = formVal.singleValue;
+    if ((!singleVal || singleVal === 0) && this.editingMaterialIndex !== null) {
+      const existingCtrl = this.materials.at(this.editingMaterialIndex);
+      if (existingCtrl) {
+        totalVal = existingCtrl.get('totalValue')?.value || totalVal || 0;
+        singleVal = existingCtrl.get('singleValue')?.value || singleVal || 0;
+      }
+    }
+    const availQty = formVal.availableQty ?? null;
+    if ((!singleVal || singleVal === 0) && totalVal > 0 && availQty > 0) {
+      singleVal = totalVal / availQty;
+    }
+
+    const effectiveQty = formVal.approvedQty ? Number(formVal.approvedQty) : (Number(formVal.requiredQty) || 1);
+    const approxVal = (singleVal && singleVal > 0) ? (singleVal * effectiveQty) : (totalVal || 0);
 
     const matData = {
       id: this.editingMaterialIndex !== null ? this.materials.at(this.editingMaterialIndex).get('id')?.value : null,
@@ -1181,12 +1262,15 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       itemCode: formVal.itemCode,
       itemName: itemOpt?.label || formVal.itemName || '',
       stockStatusId: formVal.stockStatusId || null,
-      stockStatusName: formVal.stockStatusName || '',
+      stockStatusName: formVal.stockStatusName || 'Available (AVL)',
       inventoryStatusId: formVal.inventoryStatusId || null,
       inventoryStatusName: formVal.inventoryStatusName || '',
       make: formVal.make || '',
       model: formVal.model || '',
-      availableQty: formVal.availableQty ?? null,
+      availableQty: availQty,
+      totalValue: totalVal ?? 0,
+      singleValue: singleVal ?? 0,
+      approxTotalAmount: approxVal,
       requiredQty: formVal.requiredQty,
       approvedQty: formVal.approvedQty ?? null,
       issuedQty: formVal.issuedQty ?? null,
@@ -1239,6 +1323,20 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     const inventoryStatusIdVal = item?.inventoryStatusId || item?.inventoryStatus?.id || item?.inventory_status || null;
     const inventoryStatusNameVal = item?.inventoryStatusName || item?.inventoryStatus?.nameCode || item?.inventoryStatus?.status || item?.inventoryStatus?.codeValue || '';
 
+    let totalValueVal = item?.approxTotalAmount ?? item?.totalValue ?? item?.totalAmount;
+    if (totalValueVal === undefined || totalValueVal === null) {
+      const lots = item?.onHandInventoryLot || item?.on_hand_inventory_lot || [];
+      if (Array.isArray(lots) && lots.length > 0) {
+        totalValueVal = lots.reduce((acc: number, l: any) => acc + (Number(l.totalValue) || 0), 0);
+      }
+    }
+    const totalVal = Number(totalValueVal) || 0;
+    const stockQtyVal = item?.availableQty ?? item?.stockQty ?? 0;
+    const singleVal = (item?.singleValue != null && Number(item.singleValue) > 0)
+      ? Number(item.singleValue)
+      : ((stockQtyVal > 0 && totalVal > 0) ? (totalVal / stockQtyVal) : 0);
+    const approxTotalVal = Number(item?.approxTotalAmount) || totalVal;
+
     const group = this.fb.group({
       id: [item?.id || null],
       workItemId: [item?.workItemId || null],
@@ -1248,13 +1346,16 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       itemSubGroupName: [itemSubGroupNameVal],
       itemCode: [itemCodeVal, Validators.required],
       itemName: [itemNameVal],
-      stockStatusId: [stockStatusIdVal, Validators.required],
+      stockStatusId: [stockStatusIdVal],
       stockStatusName: [stockStatusNameVal],
       inventoryStatusId: [inventoryStatusIdVal, Validators.required],
       inventoryStatusName: [inventoryStatusNameVal],
       make: [{ value: makeVal, disabled: true }],
       model: [{ value: modelVal, disabled: true }],
       availableQty: [{ value: item?.availableQty ?? item?.stockQty ?? null, disabled: true }],
+      totalValue: [totalVal],
+      singleValue: [singleVal],
+      approxTotalAmount: [approxTotalVal],
       requiredQty: [item?.requiredQty ?? null, [Validators.required, Validators.min(1)]],
       approvedQty: [{ value: item?.approvedQty ?? null, disabled: true }],
       issuedQty: [{ value: item?.issuedQty ?? null, disabled: true }],
@@ -2606,7 +2707,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     });
   }
 
-  loadPmScheduleIfNeeded(): void {
+  loadPmScheduleIfNeeded(forceRepopulate = false): void {
     const rawVehicleId = this.jobSheetForm.get('basic_info.vehicleId')?.value;
     const vehicleId = rawVehicleId && typeof rawVehicleId === 'object' ? rawVehicleId.value : rawVehicleId;
 
@@ -2632,7 +2733,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     this.pmLoading = true;
     this.cdr.markForCheck();
 
-    this.facade.getPreventiveScheduleForVehicle(modelName).subscribe({
+    this.facade.getPreventiveScheduleForVehicle(modelName, this.store.kmRun).subscribe({
       next: (schedules) => {
         this.store.preventiveScheduleDetails = schedules;
         this.store.pmScheduleLoaded = true;
@@ -2642,8 +2743,17 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
           ctrl => ctrl.get('remarks')?.value !== 'From Driver Complaint'
         );
 
-        if (!hasPmItems && !this.isReadOnly) {
-          this.preventiveMaintenances.clear();
+        if ((!hasPmItems || forceRepopulate) && !this.isReadOnly) {
+          // On force-repopulate, only clear the preventive items (manual rows already removed in onRefetchPreventive)
+          // On normal load, clear all (there are no manual rows yet)
+          if (!forceRepopulate) {
+            this.preventiveMaintenances.clear();
+          }
+
+          // Collect workItemIds already in the list (manual/complaint rows) to avoid duplicates
+          const existingWorkItemIds = new Set(
+            this.preventiveMaintenances.controls.map(c => c.get('workItemId')?.value).filter(Boolean)
+          );
 
           const items: any[] = [];
           schedules.forEach(schedule => {
@@ -2653,6 +2763,9 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
               const workGroupName = detail.workGroup?.itemWorkSubGroup?.codeValue || '';
               const workItemId = detail.workItem?.id || null;
               const workItemName = detail.workItem?.nameCode || detail.workItem?.itemName || '';
+
+              // Skip if this workItem is already in the list (manual/complaint row)
+              if (workItemId && existingWorkItemIds.has(workItemId)) return;
 
               items.push({
                 selected: undefined, // let it calculate automatically
@@ -2768,6 +2881,28 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         this.cdr.markForCheck();
       }
     });
+  }
+
+  /**
+   * Called when the user clicks "Resync Preventive" in step 4.
+   * Only removes items that came from the preventive schedule (isPreventive === true).
+   * Manually added items (additional === true) and driver complaint items are preserved.
+   */
+  onRefetchPreventive(): void {
+    // Only remove items sourced from the preventive schedule — keep manual & complaint rows
+    for (let i = this.preventiveMaintenances.length - 1; i >= 0; i--) {
+      const ctrl = this.preventiveMaintenances.at(i);
+      if (ctrl.get('isPreventive')?.value === true) {
+        this.preventiveMaintenances.removeAt(i);
+      }
+    }
+
+    // Reset the loaded flag so loadPmScheduleIfNeeded runs a fresh fetch
+    this.store.pmScheduleLoaded = false;
+    this.store.preventiveScheduleDetails = [];
+
+    this.loadPmScheduleIfNeeded(true);
+    this.cdr.markForCheck();
   }
 
   // ── Step save helpers ─────────────────────────────────────────────────────
@@ -2998,6 +3133,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         "pendingQty": matchingCurrent ? matchingCurrent.pendingQty : material.pendingQty,
         "approvedQty": matchingCurrent ? matchingCurrent.approvedQty : material.approvedQty,
         "consumedQty": matchingCurrent ? matchingCurrent.consumedQty : material.consumedQty,
+        "approxTotalAmount": matchingCurrent ? matchingCurrent.approxTotalAmount : (material.approxTotalAmount || material.totalValue || 0),
       };
     });
     const updatePayload = buildUpdatePayload({ materialRequirements: initialPaylaodBuild }, { materialRequirements: payload.materialRequirements });

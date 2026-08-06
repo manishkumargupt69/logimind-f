@@ -25,12 +25,14 @@ export class MaterialAgainstJobsheetService {
     return this.apiClient.post<any>(MATERIAL_AGAINST_JOBSHEET_ENDPOINTS.RETURN_MATERIAL, payload);
   }
 
-  getOnHandQty(locationId: string, storeId: string, itemId: string, itemSubGroupId?: string): Observable<any> {
+  getOnHandQty(locationId: string, storeId: string, itemId: string, itemSubGroupId?: string, inventoryIssue?: String, stockStatus?: String): Observable<any> {
     const filters: any = {};
     if (locationId) filters.locationId = locationId;
     if (storeId) filters.storeId = storeId;
     if (itemId) filters.itemId = itemId;
     if (itemSubGroupId) filters.itemSubGroupId = itemSubGroupId;
+    if (inventoryIssue) filters.inventoryStatusId = inventoryIssue;
+    if (stockStatus) filters.stockStatusId = stockStatus;
 
     return this.apiClient.post<any>(ON_HAND_INVENTORY_ENDPOINTS.GET_ALL, {
       page: 1,
