@@ -96,6 +96,9 @@ readonly t = this.translationService.translate.bind(this.translationService);
   }
 
   ngOnChanges(changes: SimpleChanges) {
+    if (changes['isDocumentNumberRequired']) {
+      this.updateDocumentNumberValidation();
+    }
     if (changes['existingFiles'] && !changes['existingFiles'].firstChange) {
       // Map backend files (edit mode) to UploadedFile shape if needed
       this.selectedFiles = (this.existingFiles || []).map((file: any) => {
@@ -151,6 +154,19 @@ readonly t = this.translationService.translate.bind(this.translationService);
       this.emitFilesChange();
     }
   }
+
+  private updateDocumentNumberValidation() {
+    const control = this.documentForm?.get('documentNumber');
+    if (control) {
+      if (this.isDocumentNumberRequired) {
+        control.setValidators([Validators.required]);
+      } else {
+        control.clearValidators();
+      }
+      control.updateValueAndValidity();
+    }
+  }
+  @Input() isDocumentNumberRequired: boolean = true;
   @Input() config: FileUploadConfig = {
     maxFileSize: 10,
     allowedFileTypes: ['.pdf', '.doc', '.docx', '.jpg', '.jpeg', '.png', '.xlsx', '.xls'],
@@ -212,6 +228,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
   }
 
   ngOnInit() {
+    this.updateDocumentNumberValidation();
     if(this.docType){
       const endpoint = environment.baseUrls.api + this.endpoints.getDocumentCategories; // Set this in your endpoints
           const payload: any = {
@@ -335,8 +352,8 @@ readonly t = this.translationService.translate.bind(this.translationService);
     const files = Array.from(event.target.files) as File[];
     const currentFormValues = this.documentForm.value;
 
-    // If no document type is selected, don't upload
-    if (!currentFormValues.documentType || !currentFormValues.documentNumber) {
+    // If no document type is selected (or document number when required), don't upload
+    if (!currentFormValues.documentType || (this.isDocumentNumberRequired && !currentFormValues.documentNumber)) {
       return;
     }
 
@@ -517,8 +534,8 @@ readonly t = this.translationService.translate.bind(this.translationService);
     const files = Array.from(event.dataTransfer?.files || []);
     const currentFormValues = this.documentForm.value;
 
-    // If no document type is selected, don't upload
-    if (!currentFormValues.documentType || !currentFormValues.documentNumber) {
+    // If no document type is selected (or document number when required), don't upload
+    if (!currentFormValues.documentType || (this.isDocumentNumberRequired && !currentFormValues.documentNumber)) {
       return;
     }
 
