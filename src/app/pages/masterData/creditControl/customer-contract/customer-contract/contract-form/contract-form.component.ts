@@ -342,12 +342,16 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
   exceptionCellTemplates: { [key: string]: TemplateRef<any> } = {};
 
   onTabChange(event: { originalEvent?: Event; index: number }): void {
-    if (event.index === 1) {
-      this._updateNtCellTemplates();
-      this._updateNtRateChartsSignal();
-    } else if (event.index === 0) {
+    if (event.index === 0) { // Transport Rate Charts
       this._updateTransportCellTemplates();
       this.rateChartsData.set([...this.rateCharts.controls]);
+    } else if (event.index === 1) { // Non-Transport Rate Charts
+      this._updateNtCellTemplates();
+      this._updateNtRateChartsSignal();
+    } else if (event.index === 3) { // Diesel
+      this._updateDieselsSignal();
+    } else if (event.index === 4) { // Exceptional Delivery
+      this._updateExceptionsSignal();
     }
     this.cdr.markForCheck();
   }
@@ -544,6 +548,20 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
   isEditMode: boolean = false;
   displayDocumentArray: any[] = [];
   uploadedFiles: any[] = [];
+  viewMode: 'list' | 'tabs' = 'tabs';
+
+  toggleViewMode() {
+    this.viewMode = this.viewMode === 'list' ? 'tabs' : 'list';
+    if (this.viewMode === 'list') {
+      this._updateTransportCellTemplates();
+      this._updateNtCellTemplates();
+      this._updateRateChartsSignal();
+      this._updateNtRateChartsSignal();
+      this._updateDieselsSignal();
+      this._updateExceptionsSignal();
+    }
+    this.cdr.markForCheck();
+  }
   fromGeoNameOptions: DropdownOption[] = [];
   toGeoNameOptions: DropdownOption[] = [];
   geoNameOptions: DropdownOption[] = [];
