@@ -80,6 +80,7 @@ export class SimpleDocumentUploadComponent implements OnInit, OnDestroy, OnChang
   };
 
   private safeUrlCache = new Map<string, SafeResourceUrl>();
+  private _groupedFilesCache: { [key: string]: UploadedFile[] } | null = null;
 
   toggleTabularVisibility(fieldName: string): void {
     this.tabularVisibility[fieldName] = !this.tabularVisibility[fieldName];
@@ -133,6 +134,7 @@ export class SimpleDocumentUploadComponent implements OnInit, OnDestroy, OnChang
   };
 
   @Input() isReadOnly: boolean = false;
+  @Input() isShowClearButton: boolean = true;
   @Input() documentTypeOptionsConfig?: DropdownOptionsConfig;
   @Input() existingFiles: UploadedFile[] = [];
   @Input() disabled: boolean = false;
@@ -361,7 +363,9 @@ export class SimpleDocumentUploadComponent implements OnInit, OnDestroy, OnChang
     if (!file.type && file.name) {
       const ext = file.name.split('.').pop()?.toLowerCase();
       if (ext === 'pdf') file.type = 'application/pdf';
-      if (["jpg", "jpeg", "png", "gif", "bmp", "webp"].includes(ext || '')) file.type = 'image/' + ext;
+      if (['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp', 'svg'].includes(ext || '')) file.type = 'image/' + ext;
+      if (['doc', 'docx'].includes(ext || '')) file.type = 'application/msword';
+      if (['xls', 'xlsx'].includes(ext || '')) file.type = 'application/vnd.ms-excel';
     }
 
     this.currentPreviewFile = { ...file, objectURL: previewUrl };
@@ -382,21 +386,52 @@ export class SimpleDocumentUploadComponent implements OnInit, OnDestroy, OnChang
   }
 
   downloadFile(file: UploadedFile) {
-    if (file.objectURL) {
+    const downloadUrl = file?.signedUrl || file?.objectURL || file?.attachmentUrl;
+    if (downloadUrl) {
       const link = document.createElement('a');
-      link.href = file.objectURL;
-      link.download = file.name;
+      link.href = downloadUrl;
+      link.download = file.name || 'download';
+      link.target = '_blank';
       link.click();
     }
     this.fileDownload.emit(file);
   }
 
-  isImageFile(file: UploadedFile): any {
-    return file && file.type && file.type.startsWith('image/');
+  isImageFile(file: UploadedFile): boolean {
+    if (!file) return false;
+    const name = file.name || '';
+    const type = file.type || '';
+    const url = file.signedUrl || file.objectURL || file.attachmentUrl || '';
+    const ext = name.split('.').pop()?.toLowerCase() || '';
+    return type.startsWith('image/') || ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp', 'svg'].includes(ext) || /\.(jpeg|jpg|gif|png|webp|svg)/i.test(url);
   }
 
-  isPdfFile(file: UploadedFile): any {
-    return file && file.type && file.type === 'application/pdf';
+  isPdfFile(file: UploadedFile): boolean {
+    if (!file) return false;
+    const name = file.name || '';
+    const type = file.type || '';
+    const url = file.signedUrl || file.objectURL || file.attachmentUrl || '';
+    const ext = name.split('.').pop()?.toLowerCase() || '';
+    return type === 'application/pdf' || type.includes('pdf') || ext === 'pdf' || url.toLowerCase().includes('.pdf');
+  }
+
+  isDocFile(file: UploadedFile): boolean {
+    if (!file) return false;
+    const name = file.name || '';
+    const type = file.type || '';
+    const url = file.signedUrl || file.objectURL || file.attachmentUrl || '';
+    const ext = name.split('.').pop()?.toLowerCase() || '';
+    return ['doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx'].includes(ext) || type.includes('word') || type.includes('document') || type.includes('excel') || type.includes('spreadsheet') || type.includes('msword') || type.includes('officedocument');
+  }
+
+  getDocViewerUrl(file: UploadedFile): SafeResourceUrl | null {
+    if (!file) return null;
+    const url = file.signedUrl || file.objectURL || file.attachmentUrl || '';
+    if (url.startsWith('http://') || url.startsWith('https://')) {
+      const viewerUrl = `https://docs.google.com/viewer?url=${encodeURIComponent(url)}&embedded=true`;
+      return this.sanitizer.bypassSecurityTrustResourceUrl(viewerUrl);
+    }
+    return this.currentPreviewSafeUrl;
   }
 
   getFileIcon(fileType: string): string {
@@ -430,8 +465,19 @@ export class SimpleDocumentUploadComponent implements OnInit, OnDestroy, OnChang
     return this.safeUrlCache.get(url)!;
   }
 
+  trackByKey(index: number, item: any): string {
+    return item?.key || index.toString();
+  }
+
+  trackByFileId(index: number, file: UploadedFile): string {
+    return file?.id || file?.name || index.toString();
+  }
+
   getGroupedFiles(): { [key: string]: UploadedFile[] } {
-    return { 'All Files': this.selectedFiles };
+    if (!this._groupedFilesCache) {
+      this._groupedFilesCache = { 'All Files': this.selectedFiles };
+    }
+    return this._groupedFilesCache;
   }
 
   private generateId(): string {
@@ -439,6 +485,7 @@ export class SimpleDocumentUploadComponent implements OnInit, OnDestroy, OnChang
   }
 
   private emitFilesChange() {
+    this._groupedFilesCache = null;
     this.filesChange.emit([...this.selectedFiles]);
   }
 

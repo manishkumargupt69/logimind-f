@@ -89,6 +89,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
   
   // Cache for safe URLs to prevent re-sanitization and blinking
   private safeUrlCache = new Map<string, SafeResourceUrl>();
+  private _groupedFilesCache: { [key: string]: UploadedFile[] } | null = null;
   
   toggleTabularVisibility(fieldName: string): void {
     this.tabularVisibility[fieldName] = !this.tabularVisibility[fieldName];
@@ -576,10 +577,12 @@ readonly t = this.translationService.translate.bind(this.translationService);
   }
 
   downloadFile(file: UploadedFile) {
-    if (file.objectURL) {
+    const downloadUrl = file?.signedUrl || file?.objectURL || file?.attachmentUrl;
+    if (downloadUrl) {
       const link = document.createElement('a');
-      link.href = file.objectURL;
-      link.download = file.name;
+      link.href = downloadUrl;
+      link.download = file.name || 'download';
+      link.target = '_blank';
       link.click();
     }
     this.fileDownload.emit(file);
@@ -587,13 +590,41 @@ readonly t = this.translationService.translate.bind(this.translationService);
 
 
   // Utility methods
-  isImageFile(file: UploadedFile): any {
-    const result = file && file.type && file.type.startsWith('image/');
-    return result;
+  isImageFile(file: UploadedFile): boolean {
+    if (!file) return false;
+    const name = file.name || '';
+    const type = file.type || '';
+    const url = file.signedUrl || file.objectURL || file.attachmentUrl || '';
+    const ext = name.split('.').pop()?.toLowerCase() || '';
+    return type.startsWith('image/') || ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp', 'svg'].includes(ext) || /\.(jpeg|jpg|gif|png|webp|svg)/i.test(url);
   }
 
-  isPdfFile(file: UploadedFile): any {
-    return file && file.type && file.type === 'application/pdf';
+  isPdfFile(file: UploadedFile): boolean {
+    if (!file) return false;
+    const name = file.name || '';
+    const type = file.type || '';
+    const url = file.signedUrl || file.objectURL || file.attachmentUrl || '';
+    const ext = name.split('.').pop()?.toLowerCase() || '';
+    return type === 'application/pdf' || type.includes('pdf') || ext === 'pdf' || url.toLowerCase().includes('.pdf');
+  }
+
+  isDocFile(file: UploadedFile): boolean {
+    if (!file) return false;
+    const name = file.name || '';
+    const type = file.type || '';
+    const url = file.signedUrl || file.objectURL || file.attachmentUrl || '';
+    const ext = name.split('.').pop()?.toLowerCase() || '';
+    return ['doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx'].includes(ext) || type.includes('word') || type.includes('document') || type.includes('excel') || type.includes('spreadsheet') || type.includes('msword') || type.includes('officedocument');
+  }
+
+  getDocViewerUrl(file: UploadedFile): SafeResourceUrl | null {
+    if (!file) return null;
+    const url = file.signedUrl || file.objectURL || file.attachmentUrl || '';
+    if (url.startsWith('http://') || url.startsWith('https://')) {
+      const viewerUrl = `https://docs.google.com/viewer?url=${encodeURIComponent(url)}&embedded=true`;
+      return this.sanitizer.bypassSecurityTrustResourceUrl(viewerUrl);
+    }
+    return this.currentPreviewSafeUrl;
   }
 
   getFileIcon(fileType: string): string {
@@ -636,10 +667,23 @@ readonly t = this.translationService.translate.bind(this.translationService);
     return option ? option.label : documentType;
   }
 
+  trackByKey(index: number, item: any): string {
+    return item?.key || index.toString();
+  }
+
+  trackByFileId(index: number, file: UploadedFile): string {
+    return file?.id || file?.name || index.toString();
+  }
+
   // Grouping methods
   getGroupedFiles(): { [key: string]: UploadedFile[] } {
+    if (this._groupedFilesCache) {
+      return this._groupedFilesCache;
+    }
+
     if (!this.config.groupByDocumentType) {
-      return { 'All Files': this.selectedFiles };
+      this._groupedFilesCache = { 'All Files': this.selectedFiles };
+      return this._groupedFilesCache;
     }
 
     const grouped: { [key: string]: UploadedFile[] } = {};
@@ -650,7 +694,8 @@ readonly t = this.translationService.translate.bind(this.translationService);
       }
       grouped[key].push(file);
     });
-    return grouped;
+    this._groupedFilesCache = grouped;
+    return this._groupedFilesCache;
   }
 
   // Private methods
@@ -659,6 +704,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
   }
 
   private emitFilesChange() {
+    this._groupedFilesCache = null;
     this.filesChange.emit([...this.selectedFiles]);
   }
 

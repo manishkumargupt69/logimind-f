@@ -96,8 +96,10 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "noActiveSessions": "No active sessions found."
     },
     "tooltips": {
+        "updateStockStatus": "Update Stock Status",
         "documentStatus": "Document Status",
         "subModuleForm": "Sub Module Form",
+        "status": "Status",
         "tripsheetSettlement": "Tripsheet Settlement",
         "operationalClose": "Operational Close",
         "financialClose": "Financial Close",
@@ -144,6 +146,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "addJobAfter": "Add Job After Line"
     },
     "dialogs": {
+        "updateStockStatus": "Update Stock Status",
         "confirmRejectRequest": "Are you sure you want to reject the selected request(s)?",
         "copyPreventiveSchedule": "Copy Preventive Schedule",
         "confirmDeleteOrderBills": "Are you sure you want to delete the selected order bill(s)?",
@@ -242,8 +245,10 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "materialReturn": "Material Return"
     },
     "buttons": {
+        "updateStockStatus": "Update Stock Status",
         "continueReceive": "Continue & Receive",
         "copy": "Copy",
+        "status": "Status",
         "addOrderBill": "Add Order Bill",
         "closeOrder": "Close Order",
         "sendToVendor": "Send to Vendor",
@@ -708,7 +713,10 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "fleetTraffic": "Fleet Traffic",
         "segment": "Segment",
         "selectExpenseType": "Select Expense Type",
-        "selectExpenseDate": "Select Expense Date"
+        "selectExpenseDate": "Select Expense Date",
+        "enterClaimedAmount": "Enter claimed amount",
+        "enterSaleAmount": "Enter sale amount",
+        "enterClaimRemarks": "Enter claim remarks"
     },
     "label": {
         "skillSets": "Skill Sets",
@@ -746,6 +754,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "nearestBranch": "Nearest Branch",
         "scrapDate": "Scrap Date",
         "saleRemarks": "Sale Remarks",
+        "claimRemarks": "Claim Remarks",
         "store": "Store",
         "roNumber": "RO Number",
         "roDate": "RO Date",
@@ -2102,7 +2111,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "selectTripsheetForOperationalClose": "Please select a tripsheet to operationally close.",
         "selectTripsheetForFinancialClose": "Please select a tripsheet to financially close.",
         "operationalCloseFailed": "Failed to operationally close tripsheet.",
-        "financialCloseFailed": "Failed to financially close tripsheet."
+        "financialCloseFailed": "Failed to financially close tripsheet.",
+        "claimedAmountRequired": "Claimed amount is required and must be >= 0",
+        "saleAmountRequired": "Sale amount is required and must be >= 0"
     },
     "common": {
         "success": "Record saved successfully.",

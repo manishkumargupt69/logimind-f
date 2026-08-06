@@ -26,6 +26,7 @@ import { EVENT_ENDPOINTS, TRIP_ENDPOINTS } from '@/apiEndPoint';
 import { FleetService } from '@/pages/masterData/fleet/fleet.service';
 import { ExecutionService } from '../execution.service';
 import { TripService } from '@/pages/masterData/fleet/trip/trip.service';
+import { TripExecutionStatusDialogComponent } from '@/shared/components/trip-execution-status-dialog/trip-execution-status-dialog.component';
 
 type TripExecutionActionType = 'ARRIVE' | 'LOAD' | 'UNLOAD' | 'DEPARTURE';
 
@@ -159,6 +160,7 @@ type TripExecutionActionForm = FormGroup<{
     ToggleSwitchModule,
     LazyDropdownComponent,
     FileUploadComponent,
+    TripExecutionStatusDialogComponent,
   ],
   templateUrl: './trip-execution.component.html',
   styleUrl: './trip-execution.component.scss',
@@ -255,6 +257,7 @@ export class TripExecutionComponent implements OnInit {
   showTripExecutionActionDialog = signal(false);
   showPodUploadDialog = signal(false);
   showTripEvent = false;
+  showTripExecutionStatus = false;
   startTripForm: FormGroup;
   endTripForm: FormGroup;
   cancelTripForm: FormGroup;
@@ -381,6 +384,46 @@ export class TripExecutionComponent implements OnInit {
     this.getData(this.lastPayload);
   }
 
+  showTripStatusDialog = signal<boolean>(false);
+  statusRouteSegments = signal<any[]>([]);
+  statusTripNumber = signal<string>('');
+
+  openTripExecutionStatusDialog(event: any): void {
+    const selected = Array.isArray(event) ? event[0] : event;
+    if (!selected?.id) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.selectRowToUpdate', 'Please select a row first')
+      );
+      return;
+    }
+
+    const payloadObj = this.buildPayload({}, true) as any;
+    delete payloadObj.filters;
+    this.tripService.detailTrip(selected.id, payloadObj).subscribe({
+      next: (res: any) => {
+        const tripData = res?.data?.data || res?.data;
+        const routeSegments = tripData?.routeSegment || [];
+        if (routeSegments.length) {
+          this.statusRouteSegments.set(routeSegments);
+          this.statusTripNumber.set(tripData.tripNumber || tripData.tripNo || selected.tripNumber || '');
+          this.showTripStatusDialog.set(true);
+        } else {
+          this.utilityService.showWarn(
+            this.t('errorMessages.noRouteSegments', 'No route segments found for the selected trip')
+          );
+        }
+        this.cdr.markForCheck();
+      },
+      error: (err) => {
+        console.error('Error fetching trip detail:', err);
+        this.utilityService.showError(
+          this.t('errorMessages.tripDataFetchFailed', 'Error fetching trip data.')
+        );
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
 
   setToolbarPermissions(): void {
     const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
@@ -390,6 +433,7 @@ export class TripExecutionComponent implements OnInit {
     this.showCancelTripFilter = permissions.includes('write');
     this.showTripExecution = permissions.includes('write') || permissions.includes('update');
     this.showTripEvent = permissions.includes('write') || permissions.includes('update');
+    this.showTripExecutionStatus = permissions.includes('write') || permissions.includes('update');
   }
 
 
@@ -402,10 +446,32 @@ export class TripExecutionComponent implements OnInit {
       );
       return;
     }
-    this.selectedTrip = selected;
-    this.hydrateLoadedCnState();
-    this.showTripExecutionDialog.set(true);
-    this.cdr.markForCheck();
+
+    const payloadObj = this.buildPayload({}, true) as any;
+    delete payloadObj.filters;
+    this.tripService.detailTrip(selected.id, payloadObj).subscribe({
+      next: (res: any) => {
+        const tripData = res?.data?.data || res?.data;
+        const routeSegments = tripData?.routeSegment || [];
+        if (routeSegments.length) {
+          this.selectedTrip = tripData;
+          this.hydrateLoadedCnState();
+          this.showTripExecutionDialog.set(true);
+        } else {
+          this.utilityService.showWarn(
+            this.t('errorMessages.noRouteSegments', 'No route segments found for the selected trip')
+          );
+        }
+        this.cdr.markForCheck();
+      },
+      error: (err) => {
+        console.error('Error fetching trip detail for execution:', err);
+        this.utilityService.showError(
+          this.t('errorMessages.tripDataFetchFailed', 'Error fetching trip data.')
+        );
+        this.cdr.markForCheck();
+      }
+    });
   }
 
   closeTripExecutionDialog(): void {
@@ -699,6 +765,11 @@ export class TripExecutionComponent implements OnInit {
       remarks: this.fb.control<string | null>(existingEvent?.remarks || ''),
     }) as unknown as TripExecutionItemFormGroup;
 
+    if (actionType === 'UNLOAD') {
+      const podFiles = this.mapExistingPodFiles(existingEvent?.podDocuments || existingEvent?.attachments || []);
+      this.podFilesByCn.set(cnNumber, podFiles);
+    }
+
     if (alreadySaved) {
       itemForm.disable();
       return itemForm;
@@ -717,9 +788,6 @@ export class TripExecutionComponent implements OnInit {
       ]);
       itemForm.controls.unloadDateTime.updateValueAndValidity();
       itemForm.controls.unloadQty.updateValueAndValidity();
-
-      const podFiles = this.mapExistingPodFiles(existingEvent?.podDocuments || existingEvent?.attachments || []);
-      this.podFilesByCn.set(cnNumber, podFiles);
     }
 
     return itemForm;
@@ -1288,19 +1356,16 @@ export class TripExecutionComponent implements OnInit {
 
   private refreshTripAndKeepDialog(): void {
     const tripId = this.selectedTrip?.id;
-    const payloadObj = this.buildPayload();
-    payloadObj.filters = { ...payloadObj.filters };
-    this.executionService.getTrip(payloadObj).subscribe({
-      next: (response) => {
-        const rows: any[] = response?.data?.data || [];
-        this.rowData = rows;
-        this.totalItems = response?.data?.totalRecords || 0;
-        if (tripId) {
-          const refreshed = rows.find(r => r.id === tripId);
-          if (refreshed) {
-            this.selectedTrip = refreshed;
-            this.hydrateLoadedCnState();
-          }
+    if (!tripId) return;
+
+    const payloadObj = this.buildPayload({}, true) as any;
+    delete payloadObj.filters;
+    this.tripService.detailTrip(tripId, payloadObj).subscribe({
+      next: (res: any) => {
+        const tripData = res?.data?.data || res?.data;
+        if (tripData) {
+          this.selectedTrip = tripData;
+          this.hydrateLoadedCnState();
         }
         this.cdr.markForCheck();
       },
@@ -1647,7 +1712,7 @@ export class TripExecutionComponent implements OnInit {
     this.filteredEventOptions = [];
   }
 
-  buildPayload(extra = {}): any {
+  buildPayload(extra = {}, includeDocuments = false): any {
     return {
       page: this.lastPayload.page,
       limit: this.lastPayload.limit,
@@ -1661,7 +1726,7 @@ export class TripExecutionComponent implements OnInit {
       },
       "include": {
         "tripEvents": true,
-        routeSegment: { include: { operationEvents: true } },
+        ...(includeDocuments ? { routeSegment: { include: { operationEvents: { include: { podDocuments: true } } } } } : {}),
         "status": {
           "select": {
             "codeValue": true
