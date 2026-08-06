@@ -391,29 +391,38 @@ readonly t = this.translationService.translate.bind(this.translationService);
    */
   removeFile(fileId: string, event?: Event) {
     if (event) {
+      event.preventDefault();
       event.stopPropagation();
     }
     const fileIndex = this.selectedFiles.findIndex(f => f.id === fileId);
     if (fileIndex > -1) {
       const file = this.selectedFiles[fileIndex];
-      URL.revokeObjectURL(file.objectURL);
+      if (file.objectURL && file.objectURL.startsWith('blob:')) {
+        URL.revokeObjectURL(file.objectURL);
+      }
 
-      if(!(file.originalFile)) {
+      // Check if file is saved in backend (came from database with signedUrl/attachmentUrl and no local originalFile)
+      const isSavedInBackend = !file.originalFile && (!!file.signedUrl || !!file.attachmentUrl);
+
+      if (isSavedInBackend) {
         const apiEndpoint = environment.baseUrls.api + this.endpoints.DELETE_IMAGE;
-        this.commonFunctionService.putApi(apiEndpoint, {id:fileId}).subscribe((res: any) => {
-          if(res && res.status && res.status.toLowerCase() === 'error'){
+        this.commonFunctionService.putApi(apiEndpoint, { id: fileId }).subscribe((res: any) => {
+          if (res && res.status && res.status.toLowerCase() === 'error') {
             this.utilityService.showError(res.message || "Error deleting file", res.status || 'Close');
             return;
-          }else{
+          } else {
             this.selectedFiles.splice(fileIndex, 1);
             this.utilityService.showSuccess(res.message || "File deleted successfully", res.status || 'Close');
+            this.fileDelete.emit(fileId);
+            this.emitFilesChange();
           }
         });
-      }else{
+      } else {
+        // Recently added / local on-screen file: just remove locally without API call
         this.selectedFiles.splice(fileIndex, 1);
+        this.fileDelete.emit(fileId);
+        this.emitFilesChange();
       }
-      this.emitFilesChange();
-      // this.fileDelete.emit(fileId);
     }
   }
 
