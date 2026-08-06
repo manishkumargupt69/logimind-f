@@ -70,6 +70,10 @@ const routes: Routes = [
   {
     path: 'ticket',
     loadChildren: () => import('./ticket/ticket.routes').then(m => m.TICKET_ROUTES)
+  },
+  {
+    path: 'cfr-event',
+    loadComponent: () => import('./cfr-event/cfr-event.component').then(m => m.CfrEventComponent)
   }
   // { path: 'tracking', loadChildren: () => import('../tracking/tracking.module').then(m => m.TrackingModule) },
   // { path: 'invoicing', loadChildren: () => import('../invoicing/invoicing.module').then(m => m.InvoicingModule) }
