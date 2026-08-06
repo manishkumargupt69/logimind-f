@@ -971,6 +971,10 @@ export const SCHEDULE_ENDPOINTS = {
     DELETE: `schedule/delete-schedule`,
     GET_DETAIL: `schedule/details-schedule`
 }
+export const CFR_EVENT_ENDPOINTS = {
+    GET_ALL: `cfrEvent/search-cfrEvent`,
+    GET_DETAIL: `cfrEvent/details-cfrEvent`
+}
 export const TRIPSHEET_ENDPOINTS = {
     ADD: `tripSheet/add-tripSheet`,
     GET_ALL: `tripSheet/search-tripSheet`,
