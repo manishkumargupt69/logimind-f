@@ -89,7 +89,16 @@ export class SubEventFormComponent {
       filters: { nameCode: { contains: searchTerm } },
       sortBy: 'nameCode', sortOrder: 'asc'
     }).subscribe((res: any) => {
-      this.prerequisiteOptions = res?.data?.data || [];
+      const newOptions = res?.data?.data || [];
+      const allSelectedIds = new Set<string>();
+      (this.selectedServiceSubServices || []).forEach((sub: any) => {
+        (sub.prerequisiteIds || []).forEach((id: string) => allSelectedIds.add(id));
+      });
+      const currentSelectedOptions = (this.prerequisiteOptions || []).filter((opt: any) => allSelectedIds.has(opt.id));
+      const optionMap = new Map<string, any>();
+      currentSelectedOptions.forEach((opt: any) => optionMap.set(opt.id, opt));
+      newOptions.forEach((opt: any) => optionMap.set(opt.id, opt));
+      this.prerequisiteOptions = Array.from(optionMap.values());
     });
   }
 

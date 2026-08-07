@@ -73,12 +73,23 @@ export class EventFormComponent {
         include: {
           eventName: { select: { id: true, codeValue: true } },
           documentType: { select: { id: true, codeValue: true } },
-          prerequisite: { include: { event: { select: { id: true, nameCode: true } } } },
+          prerequisite: { include: {prerequisite:{select:{id:true,nameCode:true}}, event: { select: { id: true, nameCode: true } } } },
           questionnaire: { select: { id: true, heading: true } }
         }
       }).subscribe((res: any) => {
         const data = res?.data?.data || {};
         const prerequisiteIds = (data.prerequisite || []).map((p: any) => p.prerequisiteId);
+
+        const detailPrereqs = (data.prerequisite || []).map((p: any) => ({
+          value: p.prerequisiteId,
+          label: p.prerequisite?.nameCode
+        })).filter((item: any) => item.value && item.label);
+
+        const optionMap = new Map<string, any>();
+        (this.prerequisiteOptions || []).forEach((opt: any) => optionMap.set(opt.value, opt));
+        detailPrereqs.forEach((opt: any) => optionMap.set(opt.value, opt));
+        this.prerequisiteOptions = Array.from(optionMap.values());
+
         this.editForm.patchValue({
           documentTypeId: data.documentType?.id || null,
           eventNameId: data.eventName?.id || null,
@@ -143,10 +154,16 @@ export class EventFormComponent {
       filters: { codeType: 'EventName' },
       sortBy: 'codeValue', sortOrder: 'asc'
     }).subscribe((res: any) => {
-      this.eventsOptions = (res?.data?.data || []).map((item: any) => ({
+      const fetched = (res?.data?.data || []).map((item: any) => ({
         label: item.codeValue,
         value: item.id
       }));
+      const selectedId = this.editForm?.get('eventNameId')?.value;
+      const selectedOpt = (this.eventsOptions || []).find((opt: any) => opt.value === selectedId);
+      const optionMap = new Map<string, any>();
+      if (selectedOpt) optionMap.set(selectedOpt.value, selectedOpt);
+      fetched.forEach((opt: any) => optionMap.set(opt.value, opt));
+      this.eventsOptions = Array.from(optionMap.values());
     });
   }
 
@@ -154,10 +171,16 @@ export class EventFormComponent {
     this.FormConfigService.search({
       sortBy: 'heading', sortOrder: 'asc'
     }).subscribe((res: any) => {
-      this.questionnaireOptions = (res?.data?.data || []).map((item: any) => ({
+      const fetched = (res?.data?.data || []).map((item: any) => ({
         label: item.heading,
         value: item.id
       }));
+      const selectedId = this.editForm?.get('questionnaireId')?.value;
+      const selectedOpt = (this.questionnaireOptions || []).find((opt: any) => opt.value === selectedId);
+      const optionMap = new Map<string, any>();
+      if (selectedOpt) optionMap.set(selectedOpt.value, selectedOpt);
+      fetched.forEach((opt: any) => optionMap.set(opt.value, opt));
+      this.questionnaireOptions = Array.from(optionMap.values());
     });
   }
 
@@ -165,10 +188,21 @@ export class EventFormComponent {
     this.fleetService.getEvent({
       sortBy: 'nameCode', sortOrder: 'asc'
     }).subscribe((res: any) => {
-      this.prerequisiteOptions = (res?.data?.data || []).map((item: any) => ({
+      const fetched = (res?.data?.data || []).map((item: any) => ({
         label: item.nameCode,
         value: item.id
       }));
+
+      const selectedIds: string[] = this.editForm?.get('prerequisiteIds')?.value || [];
+      const currentSelectedOptions = (this.prerequisiteOptions || []).filter((opt: any) =>
+        selectedIds.includes(opt.value)
+      );
+
+      const optionMap = new Map<string, any>();
+      currentSelectedOptions.forEach((opt: any) => optionMap.set(opt.value, opt));
+      fetched.forEach((opt: any) => optionMap.set(opt.value, opt));
+
+      this.prerequisiteOptions = Array.from(optionMap.values());
     });
   }
 
@@ -177,10 +211,16 @@ export class EventFormComponent {
       filters: { codeType: 'DocumentType' },
       sortBy: 'codeValue', sortOrder: 'asc'
     }).subscribe((res: any) => {
-      this.docOptions = (res?.data?.data || []).map((item: any) => ({
+      const fetched = (res?.data?.data || []).map((item: any) => ({
         label: item.codeValue,
         value: item.id
       }));
+      const selectedId = this.editForm?.get('documentTypeId')?.value;
+      const selectedOpt = (this.docOptions || []).find((opt: any) => opt.value === selectedId);
+      const optionMap = new Map<string, any>();
+      if (selectedOpt) optionMap.set(selectedOpt.value, selectedOpt);
+      fetched.forEach((opt: any) => optionMap.set(opt.value, opt));
+      this.docOptions = Array.from(optionMap.values());
     });
   }
 
@@ -194,10 +234,16 @@ export class EventFormComponent {
       { filters: { codeType: 'EventName' }, sortBy: 'codeValue', sortOrder: 'asc' }
     ).subscribe((res: any) => {
       const arr = res?.data?.data || [];
-      this.eventsOptions = arr.map((s: any) => ({
+      const newOptions = arr.map((s: any) => ({
         value: s.id,
         label: s.codeValue,
       }));
+      const selectedId = this.editForm?.get('eventNameId')?.value;
+      const selectedOpt = (this.eventsOptions || []).find((opt: any) => opt.value === selectedId);
+      const optionMap = new Map<string, any>();
+      if (selectedOpt) optionMap.set(selectedOpt.value, selectedOpt);
+      newOptions.forEach((opt: any) => optionMap.set(opt.value, opt));
+      this.eventsOptions = Array.from(optionMap.values());
     });
   }
 
@@ -211,10 +257,16 @@ export class EventFormComponent {
       { filters: { codeType: 'DocumentType' }, sortBy: 'codeValue', sortOrder: 'asc' }
     ).subscribe((res: any) => {
       const arr = res?.data?.data || [];
-      this.docOptions = arr.map((s: any) => ({
+      const newOptions = arr.map((s: any) => ({
         value: s.id,
         label: s.codeValue,
       }));
+      const selectedId = this.editForm?.get('documentTypeId')?.value;
+      const selectedOpt = (this.docOptions || []).find((opt: any) => opt.value === selectedId);
+      const optionMap = new Map<string, any>();
+      if (selectedOpt) optionMap.set(selectedOpt.value, selectedOpt);
+      newOptions.forEach((opt: any) => optionMap.set(opt.value, opt));
+      this.docOptions = Array.from(optionMap.values());
     });
   }
 
@@ -228,10 +280,16 @@ export class EventFormComponent {
       { sortBy: 'heading', sortOrder: 'asc' }
     ).subscribe((res: any) => {
       const arr = res?.data?.data || [];
-      this.questionnaireOptions = arr.map((s: any) => ({
+      const newOptions = arr.map((s: any) => ({
         value: s.id,
         label: s.heading,
       }));
+      const selectedId = this.editForm?.get('questionnaireId')?.value;
+      const selectedOpt = (this.questionnaireOptions || []).find((opt: any) => opt.value === selectedId);
+      const optionMap = new Map<string, any>();
+      if (selectedOpt) optionMap.set(selectedOpt.value, selectedOpt);
+      newOptions.forEach((opt: any) => optionMap.set(opt.value, opt));
+      this.questionnaireOptions = Array.from(optionMap.values());
     });
   }
 
@@ -245,10 +303,21 @@ export class EventFormComponent {
       { sortBy: 'nameCode', sortOrder: 'asc' }
     ).subscribe((res: any) => {
       const arr = res?.data?.data || [];
-      this.prerequisiteOptions = arr.map((s: any) => ({
+      const newOptions = arr.map((s: any) => ({
         value: s.id,
         label: s.nameCode,
       }));
+
+      const selectedIds: string[] = this.editForm?.get('prerequisiteIds')?.value || [];
+      const currentSelectedOptions = (this.prerequisiteOptions || []).filter((opt: any) =>
+        selectedIds.includes(opt.value)
+      );
+
+      const optionMap = new Map<string, any>();
+      currentSelectedOptions.forEach((opt: any) => optionMap.set(opt.value, opt));
+      newOptions.forEach((opt: any) => optionMap.set(opt.value, opt));
+
+      this.prerequisiteOptions = Array.from(optionMap.values());
     });
   }
 }

@@ -288,7 +288,7 @@
           <td class="text-right text-blue-600">{{ getMaterialIssueData(item)?.returnedQty || 0 }}</td>
           <td class="text-right text-green-600">{{ getMaterialIssueData(item)?.consumedQty || 0 }}</td>
           <td class="text-right text-red-600">{{ getMaterialIssueData(item)?.toBeReturnedQty || 0 }}</td>
-          <td class="text-right font-bold">{{ getMaterialIssueData(item)?.totalAmount || 0 | currency:'INR':'symbol':'1.0-2' }}</td>
+          <td class="text-right font-bold">{{ getMaterialTotalAmount(item) | currency:'INR':'symbol':'1.0-2' }}</td>
           <td>{{ item.uomName || '-' }}</td>
         </tr>
       </ng-template>
