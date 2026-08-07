@@ -26,11 +26,11 @@
 
         <div class="form-field">
           <label>
-           {{ t('label.documentNumber') }}<span class="required">*</span>
+           {{ t('label.documentNumber') }}<span class="required" *ngIf="isDocumentNumberRequired">*</span>
           </label>
           <input pInputText formControlName="documentNumber" placeholder="Enter document number" class="w-full" />
           <div class="error-message"
-            *ngIf="documentForm.get('documentNumber')?.invalid && documentForm.get('documentNumber')?.touched">
+            *ngIf="isDocumentNumberRequired && documentForm.get('documentNumber')?.invalid && documentForm.get('documentNumber')?.touched">
             Document number is required
           </div>
         </div>
@@ -47,11 +47,11 @@
           <!-- File Upload Area -->
           <div class="file-input-area" (click)="fileInput.click()" (dragover)="onDragOver($event)"
             (dragleave)="onDragLeave($event)" (drop)="onDrop($event)"
-            [class.disabled]="disabled || !documentForm.get('documentType')?.value || !documentForm.get('documentNumber')?.value"
-            [class.requires-document-details]="!documentForm.get('documentType')?.value || !documentForm.get('documentNumber')?.value">
+            [class.disabled]="disabled || !documentForm.get('documentType')?.value || (isDocumentNumberRequired && !documentForm.get('documentNumber')?.value)"
+            [class.requires-document-details]="!documentForm.get('documentType')?.value || (isDocumentNumberRequired && !documentForm.get('documentNumber')?.value)">
             <input #fileInput type="file" [multiple]="config.multipleFiles"
               [accept]="config.allowedFileTypes?.join(',')" (change)="onFileSelect($event)" style="display: none;"
-              [disabled]="disabled || !documentForm.get('documentType')?.value || !documentForm.get('documentNumber')?.value">
+              [disabled]="disabled || !documentForm.get('documentType')?.value || (isDocumentNumberRequired && !documentForm.get('documentNumber')?.value)">
 
             <div class="file-input-content">
               <div class="file-input-icon">
@@ -60,11 +60,13 @@
               <div class="file-input-text">
                 <h6 class="text-sm font-semibold mb-1">Upload Files</h6>
                 <p class="text-xs text-surface-600"
-                  *ngIf="documentForm.get('documentType')?.value && documentForm.get('documentNumber')?.value">Click or
+                  *ngIf="documentForm.get('documentType')?.value && (!isDocumentNumberRequired || documentForm.get('documentNumber')?.value)">Click or
                   drag & drop</p>
                 <p class="text-xs text-orange-600"
-                  *ngIf="!documentForm.get('documentType')?.value || !documentForm.get('documentNumber')?.value">Select
-                  document type and number first</p>
+                  *ngIf="!documentForm.get('documentType')?.value || (isDocumentNumberRequired && !documentForm.get('documentNumber')?.value)">
+                  <span *ngIf="!documentForm.get('documentType')?.value">Select document type first</span>
+                  <span *ngIf="documentForm.get('documentType')?.value && isDocumentNumberRequired && !documentForm.get('documentNumber')?.value">Select document type and number first</span>
+                </p>
               </div>
             </div>
           </div>
@@ -157,14 +159,14 @@
                   </ng-template>
 
                   <!-- Download Button (on hover) -->
-                  <button *ngIf="config?.showDownload !== false" class="download-file-btn"
-                    (click)="downloadFile(file); $event.stopPropagation()" pTooltip="Download file">
+                  <button type="button" *ngIf="config?.showDownload !== false" class="download-file-btn"
+                    (click)="downloadFile(file); $event.preventDefault(); $event.stopPropagation()" pTooltip="Download file">
                     <i class="pi pi-download"></i>
                   </button>
 
                   <!-- Delete Button -->
-                  <button *ngIf="config.showDelete && !isReadOnly" class="delete-file-btn"
-                    (click)="removeFile(file.id, $event)" pTooltip="Remove file">
+                  <button type="button" *ngIf="config.showDelete && !isReadOnly" class="delete-file-btn"
+                    (click)="removeFile(file.id, $event); $event.preventDefault(); $event.stopPropagation()" pTooltip="Remove file">
                     <i class="pi pi-times"></i>
                   </button>
                 </div>

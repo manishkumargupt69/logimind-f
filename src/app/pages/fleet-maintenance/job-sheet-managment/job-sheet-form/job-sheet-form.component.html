@@ -80,7 +80,8 @@
               [editingPmIndex]="editingPmIndex" [isReadOnly]="isReadOnly" (openAddPmDialog)="onOpenAddPmDialog()"
               (openEditPmDialog)="onOpenEditPmDialog($event)" (closePmDialog)="onClosePmDialog()"
               (savePmDialog)="onSavePmDialog()" (workGroupChange)="onDialogWorkGroupChange($event)"
-              (workItemFilter)="onDialogWorkItemFilter($event)" (removePmItem)="removePmItem($event)">
+              (workItemFilter)="onDialogWorkItemFilter($event)" (removePmItem)="removePmItem($event)"
+              (refetchPreventive)="onRefetchPreventive()">
             </app-step4-preventive>
           </div>
 
