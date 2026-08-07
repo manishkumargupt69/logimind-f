@@ -9,6 +9,7 @@ import { inject } from '@angular/core';
 import type { DropdownOption } from '../../job-sheet.interfaces';
 import { JobSheetFacadeService } from '../../job-sheet-facade.service';
 import { STOCK_STATUS_ENDPOINTS, INVENTORY_STATUS_ENDPOINTS } from '@/apiEndPoint';
+import { ApiClientService } from '@/core/api/api-client.service';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 
 @Component({
@@ -22,6 +23,7 @@ export class Step6MaterialComponent implements OnInit, OnChanges {
   readonly translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
   private facade = inject(JobSheetFacadeService);
+  private apiClient = inject(ApiClientService);
   private cdr = inject(ChangeDetectorRef);
 
   selectedItemGroupData: any = null;
@@ -72,7 +74,7 @@ export class Step6MaterialComponent implements OnInit, OnChanges {
     return {
       page: 1, limit: 100, sortBy: 'nameCode', sortOrder: 'asc',
       select: {
-        id: true, nameCode: true, itemName: true, itemCode: true,
+        id: true, nameCode: true, itemName: true, itemCode: true, uom: true,
         "make": {
           "select": {
             "nameCode": true
@@ -123,12 +125,40 @@ export class Step6MaterialComponent implements OnInit, OnChanges {
   };
 
   inventoryStatusResponseTransform = (res: any) => {
-    const data = res?.data?.data || [];
-    return data.map((item: any) => ({
+    const data = res?.data?.data || res?.data || [];
+    const options = data.map((item: any) => ({
       label: item.nameCode || item.status || item.code || 'Unknown Inventory Status',
       value: item.id,
+      nameCode: item.nameCode || item.status || item.code || 'Unknown Inventory Status',
+      code: item.code || item.codeValue || item.status || '',
       fullData: item
     }));
+
+    if (this.materialForm && options.length > 0) {
+      const currentVal = this.materialForm.get('inventoryStatusId')?.value;
+      let matchedOpt = options.find((o: any) => o.value === currentVal);
+
+      if (!matchedOpt) {
+        matchedOpt = options.find((o: any) =>
+          (o.code && String(o.code).toUpperCase() === 'NEW') ||
+          (o.label && String(o.label).toUpperCase().includes('NEW'))
+        ) || options[0];
+
+        if (matchedOpt) {
+          this.materialForm.patchValue({
+            inventoryStatusId: matchedOpt.value,
+            inventoryStatusName: matchedOpt.label
+          }, { emitEvent: false });
+        }
+      }
+
+      if (matchedOpt) {
+        this.selectedInventoryStatusData = matchedOpt;
+        this.inventoryStatusChange.emit(matchedOpt);
+      }
+    }
+
+    return options;
   };
 
   onLocalItemGroupChange(event: any): void {
@@ -183,10 +213,47 @@ export class Step6MaterialComponent implements OnInit, OnChanges {
     return this.materialIssueDetails.get(itemId) || this.materialIssueDetails.get(id) || {};
   }
 
+  getMaterialTotalAmount(ctrl: any): number {
+    const issueData = this.getMaterialIssueData(ctrl);
+
+    if (issueData && issueData.totalAmount !== undefined && issueData.totalAmount !== null && Number(issueData.totalAmount) > 0) {
+      return Number(issueData.totalAmount);
+    }
+
+    const getVal = (field: string) => {
+      if (ctrl && typeof ctrl.get === 'function') {
+        const c = ctrl.get(field);
+        if (c !== null && c !== undefined) return c.value;
+      }
+      return ctrl?.[field];
+    };
+
+    let singleValue = Number(getVal('singleValue')) || 0;
+    const approxTotal = Number(getVal('approxTotalAmount')) || Number(getVal('totalValue')) || Number(issueData?.totalValue) || Number(getVal('totalAmount')) || 0;
+
+    if (!singleValue && approxTotal > 0) {
+      const stockQty = Number(getVal('availableQty')) || Number(getVal('stockQty')) || Number(issueData?.stockQty) || 0;
+      singleValue = stockQty > 0 ? (approxTotal / stockQty) : approxTotal;
+    }
+
+    const approvedQty = getVal('approvedQty');
+    const requiredQty = getVal('requiredQty') || 0;
+
+    let effectiveQty = 0;
+    if (approvedQty !== null && approvedQty !== undefined && approvedQty !== '' && Number(approvedQty) > 0) {
+      effectiveQty = Number(approvedQty);
+    } else {
+      effectiveQty = Number(requiredQty) || 0;
+    }
+
+    const calcTotal = (singleValue || 0) * (effectiveQty || 0);
+    return calcTotal > 0 ? calcTotal : approxTotal;
+  }
+
   onOpenPricingDialog(ctrl: any): void {
     const data = this.getMaterialIssueData(ctrl);
     this.selectedPricingLotDetails = data.issueLotDetails || [];
-    this.selectedPricingTotalAmount = data.totalAmount || 0;
+    this.selectedPricingTotalAmount = this.getMaterialTotalAmount(ctrl);
     this.selectedPricingMaterialName = ctrl.get('itemName')?.value || '';
     this.pricingDialogVisible = true;
   }
@@ -219,7 +286,48 @@ export class Step6MaterialComponent implements OnInit, OnChanges {
   ngOnInit(): void {
     if (!this.isReadOnly) {
       this.loadItemGroupParam();
+      this.loadDefaultInventoryStatus();
     }
+  }
+
+  loadDefaultInventoryStatus(): void {
+    const payload = {
+      ...this.inventoryStatusPayload,
+      filters: { code: 'NEW' }
+    };
+    this.apiClient.post<any>(this.inventoryStatusEndpoint, payload).subscribe({
+      next: (res) => {
+        const data = res?.data?.data || res?.data || [];
+        const options = data.map((item: any) => ({
+          label: item.nameCode || item.status || item.code || 'Unknown Inventory Status',
+          value: item.id,
+          nameCode: item.nameCode || item.status || item.code || 'Unknown Inventory Status',
+          code: item.code || item.codeValue || item.status || '',
+          fullData: item
+        }));
+
+        if (options.length > 0) {
+          const currentVal = this.materialForm?.get('inventoryStatusId')?.value;
+          let matchedOpt = options.find((o: any) => o.value === currentVal);
+          if (!matchedOpt) {
+            matchedOpt = options.find((o: any) =>
+              (o.code && String(o.code).toUpperCase() === 'NEW') ||
+              (o.label && String(o.label).toUpperCase().includes('NEW'))
+            ) || options[0];
+          }
+
+          if (matchedOpt && this.materialForm) {
+            this.materialForm.patchValue({
+              inventoryStatusId: matchedOpt.value,
+              inventoryStatusName: matchedOpt.nameCode || matchedOpt.label
+            });
+            this.selectedInventoryStatusData = matchedOpt;
+            this.inventoryStatusChange.emit(matchedOpt);
+            this.cdr.markForCheck();
+          }
+        }
+      }
+    });
   }
 
   private loadItemGroupParam(): void {
