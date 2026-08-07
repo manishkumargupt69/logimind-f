@@ -1632,7 +1632,8 @@ export class TripExecutionComponent implements OnInit {
         },
         eventName: {
           select: { codeValue: true }
-        }
+        },
+        subEvents:{select:{nameCode:true, id:true}}
       }
     };
 
@@ -1687,7 +1688,7 @@ export class TripExecutionComponent implements OnInit {
       remark: this.tripEventForm.get('remark')?.value || '',
     };
 
-    this.executionService.saveTripExecution(payload).subscribe({
+    this.executionService.addTripEvent(payload).subscribe({
       next: (res: any) => {
         this.utilityService.showSuccess(
           res?.message || this.t('successMessages.tripEventAdded', 'Trip Event added successfully')

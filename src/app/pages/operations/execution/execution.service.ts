@@ -18,6 +18,10 @@ export class ExecutionService {
         return this.apiClient.delete(TRIP_ENDPOINTS.DELETE, 'api', { body: { ids } });
     }
 
+    addTripEvent(data: any): Observable<any> {
+        return this.apiClient.post(TRIP_ENDPOINTS.ADD_EVENT, data);
+    }
+
     saveTripExecution(data: any): Observable<any> {
         return this.apiClient.post(TRIP_EXECUTION_ENDPOINTS.ADD, data);
     }
