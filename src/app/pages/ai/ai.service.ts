@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders, HttpResponse } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
 import { Observable } from 'rxjs';
-import { API_MODULE_ENDPOINTS, CLIENT_API_ASSIGNMENT_ENDPOINTS, UTILITIES_ENDPOINTS, CLIENT_API_CONFIG_ENDPOINTS, CLIENT_ENDPOINTS, API_LOG_EXECUTION_ENDPOINTS, CLIENT_API_SCHEDULE_ENDPOINTS, CHATBOT_ADMIN_ENDPOINTS } from '@/apiEndPoint';
+import { API_MODULE_ENDPOINTS, CLIENT_API_ASSIGNMENT_ENDPOINTS, UTILITIES_ENDPOINTS, CLIENT_API_CONFIG_ENDPOINTS, CLIENT_ENDPOINTS, API_LOG_EXECUTION_ENDPOINTS, CLIENT_API_SCHEDULE_ENDPOINTS, CHATBOT_ADMIN_ENDPOINTS, AI_DOCUMENT_TYPE, AI_SUB_DOCUMENT_TYPE } from '@/apiEndPoint';
 import { INTERCEPTOR_HEADERS } from 'src/auth-interceptor';
 import { ApiClientService } from '@/core/api/api-client.service';
 
@@ -12,8 +12,58 @@ import { ApiClientService } from '@/core/api/api-client.service';
 export class AiService {
   constructor(private http: HttpClient, private apiClient: ApiClientService) { }
 
+  // AI Document Type methods
+  getAiDocumentTypes(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrls.api}${AI_DOCUMENT_TYPE['GET_ALL']}`, payload);
+  }
+
+  getAiDocumentTypeDetails(id: string): Observable<any> {
+    return this.http.post(`${environment.baseUrls.api}${AI_DOCUMENT_TYPE['GET_DETAIL']}/${id}`, {});
+  }
+
+  addAiDocumentType(data: any): Observable<any> {
+    return this.http.post(`${environment.baseUrls.api}${AI_DOCUMENT_TYPE['ADD']}`, data);
+  }
+
+  updateAiDocumentType(id: string, data: any): Observable<any> {
+    return this.http.put(`${environment.baseUrls.api}${AI_DOCUMENT_TYPE['UPDATE']}/${id}`, data);
+  }
+
+  deleteAiDocumentType(ids: string[]): Observable<any> {
+    return this.http.request('delete', `${environment.baseUrls.api}${AI_DOCUMENT_TYPE['DELETE']}`, {
+      body: { ids }
+    });
+  }
+
+  // AI Sub Document Type methods
+  getAiSubDocumentTypes(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrls.api}${AI_SUB_DOCUMENT_TYPE['GET_ALL']}`, payload);
+  }
+
+  getAiSubDocumentTypeDetails(id: string): Observable<any> {
+    return this.http.post(`${environment.baseUrls.api}${AI_SUB_DOCUMENT_TYPE['GET_DETAIL']}/${id}`, {});
+  }
+
+  addAiSubDocumentType(data: any): Observable<any> {
+    return this.http.post(`${environment.baseUrls.api}${AI_SUB_DOCUMENT_TYPE['ADD']}`, data);
+  }
+
+  updateAiSubDocumentType(id: string, data: any): Observable<any> {
+    return this.http.put(`${environment.baseUrls.api}${AI_SUB_DOCUMENT_TYPE['UPDATE']}/${id}`, data);
+  }
+
+  deleteAiSubDocumentType(ids: string[]): Observable<any> {
+    return this.http.request('delete', `${environment.baseUrls.api}${AI_SUB_DOCUMENT_TYPE['DELETE']}`, {
+      body: { ids }
+    });
+  }
+
   getVoiceLogs(payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrls.api}${UTILITIES_ENDPOINTS['SEARCH_VOICE_CALL_LOGS']}`, payload);
+  }
+
+  updateVoiceCallLogFeedback(callNumber: string, payload: { feedback: string }): Observable<any> {
+    return this.apiClient.put(`${UTILITIES_ENDPOINTS['UPDATE_VOICE_CALL_LOGS']}/${callNumber}`, payload);
   }
 
   getApi(payload: any): Observable<any> {
