@@ -73,7 +73,7 @@ export class EventFormComponent {
         include: {
           eventName: { select: { id: true, codeValue: true } },
           documentType: { select: { id: true, codeValue: true } },
-          prerequisite: { include: { event: { select: { id: true, nameCode: true } } } },
+          prerequisite: { include: {prerequisite:{select:{id:true,nameCode:true}}, event: { select: { id: true, nameCode: true } } } },
           questionnaire: { select: { id: true, heading: true } }
         }
       }).subscribe((res: any) => {
@@ -81,8 +81,8 @@ export class EventFormComponent {
         const prerequisiteIds = (data.prerequisite || []).map((p: any) => p.prerequisiteId);
 
         const detailPrereqs = (data.prerequisite || []).map((p: any) => ({
-          value: p.prerequisiteId || p.event?.id,
-          label: p.event?.nameCode || p.prerequisite?.nameCode || p.nameCode || p.prerequisiteId
+          value: p.prerequisiteId,
+          label: p.prerequisite?.nameCode
         })).filter((item: any) => item.value && item.label);
 
         const optionMap = new Map<string, any>();
