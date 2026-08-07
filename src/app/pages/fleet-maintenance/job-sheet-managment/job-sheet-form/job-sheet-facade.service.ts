@@ -597,9 +597,10 @@ export class JobSheetFacadeService {
     const storeId = formVal.basic_info?.storeId;
     const formattedMaterials = materials.map((mat: any, index: number) => {
       const singleVal = Number(mat.singleValue) || 0;
-      const totalVal = Number(mat.totalValue) || Number(mat.approxTotalAmount) || 0;
-      const qty = mat.approvedQty ? Number(mat.approvedQty) : (Number(mat.requiredQty) || 1);
-      const approxTotalVal = singleVal > 0 ? (singleVal * qty) : (totalVal > 0 ? totalVal : (Number(mat.approxTotalAmount) || 0));
+      const qty = mat.approvedQty ? Number(mat.approvedQty) : (Number(mat.requiredQty) || 0);
+      const approxTotalVal = (mat.approxTotalAmount != null && Number(mat.approxTotalAmount) > 0)
+        ? Number(mat.approxTotalAmount)
+        : ((singleVal > 0 && qty > 0) ? (singleVal * qty) : 0);
 
       return {
         id: mat.id || null,
