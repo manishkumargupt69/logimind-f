@@ -214,6 +214,18 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
             id: true,
             itemSubGroupName: true
           }
+        },
+        stockStatus: {
+          select: {
+            id: true,
+            nameCode: true
+          }
+        },
+        inventoryStatus: {
+          select: {
+            id: true,
+            nameCode: true
+          }
         }
       },
       ...extra,
@@ -255,6 +267,18 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
             itemSubGroupName: true
 
           }
+        },
+        stockStatus: {
+          select: {
+            id: true,
+            nameCode: true
+          }
+        },
+        inventoryStatus: {
+          select: {
+            id: true,
+            nameCode: true
+          }
         }
       },
       ...extra,
@@ -295,6 +319,18 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
             id: true,
             itemSubGroupName: true
 
+          }
+        },
+        stockStatus: {
+          select: {
+            id: true,
+            nameCode: true
+          }
+        },
+        inventoryStatus: {
+          select: {
+            id: true,
+            nameCode: true
           }
         }
       },
@@ -472,15 +508,11 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
   }
 
   onIssueQtyChange() {
-    if (this.issueSerialNos.length !== Math.floor(this.issueQty || 0)) {
-      this.issueSerialNos = [];
-    }
+    // Keep existing serial numbers intact regardless of quantity changes
   }
 
   onReturnedQtyChange() {
-    if (this.returnSerialNos.length !== Math.floor(this.returnedQty || 0)) {
-      this.returnSerialNos = [];
-    }
+    // Keep existing serial numbers intact regardless of quantity changes
   }
 
   openIssueSerialDialog() {
@@ -586,9 +618,20 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
     const itemId = this.selectedMaterialForIssue.itemId || this.selectedMaterialForIssue.item?.id || this.selectedMaterialForIssue.itemCode;
     const itemSubGroupId = this.selectedMaterialForIssue.itemSubGroupId || this.selectedMaterialForIssue.itemSubGroup?.id;
 
-    // console.log('-----------------', this.selectedMaterialForIssue.stockStatusId, this.selectedMaterialForIssue.inventoryStatusId);
+    const stockStatus = this.selectedMaterialForIssue.stockStatus?.nameCode
+      ? { nameCode: this.selectedMaterialForIssue.stockStatus.nameCode }
+      : (typeof this.selectedMaterialForIssue.stockStatus === 'string' && this.selectedMaterialForIssue.stockStatus
+        ? { nameCode: this.selectedMaterialForIssue.stockStatus }
+        : { nameCode: 'Available (AVL)' });
+
+    const inventoryStatus = this.selectedMaterialForIssue.inventoryStatus?.nameCode
+      ? { nameCode: this.selectedMaterialForIssue.inventoryStatus.nameCode }
+      : (typeof this.selectedMaterialForIssue.inventoryStatus === 'string' && this.selectedMaterialForIssue.inventoryStatus
+        ? { nameCode: this.selectedMaterialForIssue.inventoryStatus }
+        : { nameCode: 'New (NEW)' });
+
     if (itemId) {
-      this.materialAgainstJobsheetService.getOnHandQty(locationId, storeId, itemId, itemSubGroupId, this.selectedMaterialForIssue.inventoryStatusId, this.selectedMaterialForIssue.stockStatusId).subscribe({
+      this.materialAgainstJobsheetService.getOnHandQty(locationId, storeId, itemId, itemSubGroupId, inventoryStatus, stockStatus).subscribe({
         next: (res) => {
           const dataArray = res?.data?.data || res?.data || res || [];
           this.inventoryStockQty = dataArray[0]?.stockQty ?? dataArray[0]?.availableQty ?? 0;
@@ -928,6 +971,36 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
     this.returnedQty = toBeReturned > 0 ? toBeReturned : 0;
     this.returnRemarks = '';
     this.returnSerialNos = [];
+    this.inventoryStockQty = 0;
+
+    const locationId = this.selectedMaterialForReturn.locationId || this.selectedMaterialForReturn.jobSheet?.locationId;
+    const storeId = this.selectedMaterialForReturn.storeId || this.selectedMaterialForReturn.store?.id;
+    const itemId = this.selectedMaterialForReturn.itemId || this.selectedMaterialForReturn.item?.id || this.selectedMaterialForReturn.itemCode;
+    const itemSubGroupId = this.selectedMaterialForReturn.itemSubGroupId || this.selectedMaterialForReturn.itemSubGroup?.id;
+
+    const stockStatus = this.selectedMaterialForReturn.stockStatus?.nameCode
+      ? { nameCode: this.selectedMaterialForReturn.stockStatus.nameCode }
+      : (typeof this.selectedMaterialForReturn.stockStatus === 'string' && this.selectedMaterialForReturn.stockStatus
+        ? { nameCode: this.selectedMaterialForReturn.stockStatus }
+        : { nameCode: 'Available (AVL)' });
+
+    const inventoryStatus = this.selectedMaterialForReturn.inventoryStatus?.nameCode
+      ? { nameCode: this.selectedMaterialForReturn.inventoryStatus.nameCode }
+      : (typeof this.selectedMaterialForReturn.inventoryStatus === 'string' && this.selectedMaterialForReturn.inventoryStatus
+        ? { nameCode: this.selectedMaterialForReturn.inventoryStatus }
+        : { nameCode: 'New (NEW)' });
+
+    if (itemId) {
+      this.materialAgainstJobsheetService.getOnHandQty(locationId, storeId, itemId, itemSubGroupId, inventoryStatus, stockStatus).subscribe({
+        next: (res) => {
+          const dataArray = res?.data?.data || res?.data || res || [];
+          this.inventoryStockQty = dataArray[0]?.stockQty ?? dataArray[0]?.availableQty ?? 0;
+        },
+        error: () => {
+          this.inventoryStockQty = 0;
+        }
+      });
+    }
 
     this.showReturnDialog = true;
   }
