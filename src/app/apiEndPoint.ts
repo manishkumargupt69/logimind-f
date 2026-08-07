@@ -50,7 +50,8 @@ export const UTILITIES_ENDPOINTS = {
     CHECK_DUPLICATE_IMAGE: `ai/check-duplicate-image`,
     EXTRACT_GC_DETAILS: `ai/extract-gc-details`,
     EXTRACT_CONTRACT_CLAUSES: `ai/extract-contract-clauses`,
-    SEARCH_VOICE_CALL_LOGS: `ai/search-voice-call-logs`
+    SEARCH_VOICE_CALL_LOGS: `ai/search-voice-call-logs`,
+    UPDATE_VOICE_CALL_LOGS: 'ai/update-voice-call-log-feedback'
 };
 
 export const DUPLICATE_IMAGE_DASHBOARD_ENDPOINTS = {
@@ -1373,5 +1374,20 @@ export const REPAIR_ORDER_MANAGMENT_ENDPOINTS = {
 export const GATE_PASS_ENDPOINTS = {
     GET_ALL: `gatePass/search-gatepass`,
     GET_DETAIL: `gatePass/details-gatepass`
+}
+
+export const AI_DOCUMENT_TYPE = {
+    GET_ALL: 'aiDocumentType/search-documentType',
+    ADD: 'aiDocumentType/add-documentType',
+    UPDATE: 'aiDocumentType/update-documentType',
+    GET_DETAIL: 'aiDocumentType/details-documentType',
+    DELETE: 'aiDocumentType/delete-documentType',
+}
+export const AI_SUB_DOCUMENT_TYPE = {
+    GET_ALL: 'aiDocumentSubType/search-documentSubType',
+    ADD: 'aiDocumentSubType/add-documentSubType',
+    UPDATE: 'aiDocumentSubType/update-documentSubType',
+    GET_DETAIL: 'aiDocumentSubType/details-documentSubType',
+    DELETE: 'aiDocumentSubType/delete-documentSubType',
 }
 

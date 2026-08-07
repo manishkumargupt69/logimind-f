@@ -1020,11 +1020,14 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
           }
           const totalValue = Number(totVal) || 0;
           const singleValue = (qty > 0 && totalValue > 0) ? (totalValue / qty) : 0;
+          const reqQty = Number(this.store.materialForm.get('requiredQty')?.value) || 0;
+          const approxTotalAmount = (singleValue > 0 && reqQty > 0) ? (singleValue * reqQty) : 0;
 
           this.store.materialForm.patchValue({
             availableQty: qty,
             totalValue: totalValue,
-            singleValue: singleValue
+            singleValue: singleValue,
+            approxTotalAmount: approxTotalAmount
           });
           this.cdr.markForCheck();
         }
@@ -1063,11 +1066,14 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
             }
             const totalValue = Number(totVal) || 0;
             const singleValue = (qty > 0 && totalValue > 0) ? (totalValue / qty) : 0;
+            const reqQty = Number(ctrl.get('approvedQty')?.value) || Number(ctrl.get('requiredQty')?.value) || 0;
+            const approxTotalAmount = (singleValue > 0 && reqQty > 0) ? (singleValue * reqQty) : 0;
 
             ctrl.patchValue({
               availableQty: qty,
               totalValue: totalValue,
-              singleValue: singleValue
+              singleValue: singleValue,
+              approxTotalAmount: approxTotalAmount
             }, { emitEvent: false });
             this.cdr.markForCheck();
           }
@@ -1249,8 +1255,8 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       singleVal = totalVal / availQty;
     }
 
-    const effectiveQty = formVal.approvedQty ? Number(formVal.approvedQty) : (Number(formVal.requiredQty) || 1);
-    const approxVal = (singleVal && singleVal > 0) ? (singleVal * effectiveQty) : (totalVal || 0);
+    const effectiveQty = formVal.approvedQty ? Number(formVal.approvedQty) : (Number(formVal.requiredQty) || 0);
+    const approxVal = (singleVal && singleVal > 0) ? (singleVal * effectiveQty) : 0;
 
     const matData = {
       id: this.editingMaterialIndex !== null ? this.materials.at(this.editingMaterialIndex).get('id')?.value : null,
@@ -1323,7 +1329,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     const inventoryStatusIdVal = item?.inventoryStatusId || item?.inventoryStatus?.id || item?.inventory_status || null;
     const inventoryStatusNameVal = item?.inventoryStatusName || item?.inventoryStatus?.nameCode || item?.inventoryStatus?.status || item?.inventoryStatus?.codeValue || '';
 
-    let totalValueVal = item?.approxTotalAmount ?? item?.totalValue ?? item?.totalAmount;
+    let totalValueVal = item?.totalValue ?? item?.totalAmount;
     if (totalValueVal === undefined || totalValueVal === null) {
       const lots = item?.onHandInventoryLot || item?.on_hand_inventory_lot || [];
       if (Array.isArray(lots) && lots.length > 0) {
@@ -1335,7 +1341,12 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     const singleVal = (item?.singleValue != null && Number(item.singleValue) > 0)
       ? Number(item.singleValue)
       : ((stockQtyVal > 0 && totalVal > 0) ? (totalVal / stockQtyVal) : 0);
-    const approxTotalVal = Number(item?.approxTotalAmount) || totalVal;
+    const reqQtyVal = item?.approvedQty != null && Number(item.approvedQty) > 0
+      ? Number(item.approvedQty)
+      : (Number(item?.requiredQty) || 0);
+    const approxTotalVal = (item?.approxTotalAmount != null && Number(item.approxTotalAmount) > 0)
+      ? Number(item.approxTotalAmount)
+      : ((singleVal > 0 && reqQtyVal > 0) ? (singleVal * reqQtyVal) : 0);
 
     const group = this.fb.group({
       id: [item?.id || null],
@@ -3133,7 +3144,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         "pendingQty": matchingCurrent ? matchingCurrent.pendingQty : material.pendingQty,
         "approvedQty": matchingCurrent ? matchingCurrent.approvedQty : material.approvedQty,
         "consumedQty": matchingCurrent ? matchingCurrent.consumedQty : material.consumedQty,
-        "approxTotalAmount": matchingCurrent ? matchingCurrent.approxTotalAmount : (material.approxTotalAmount || material.totalValue || 0),
+        "approxTotalAmount": matchingCurrent ? matchingCurrent.approxTotalAmount : (material.approxTotalAmount || (material.singleValue && material.requiredQty ? (material.singleValue * material.requiredQty) : 0)),
       };
     });
     const updatePayload = buildUpdatePayload({ materialRequirements: initialPaylaodBuild }, { materialRequirements: payload.materialRequirements });

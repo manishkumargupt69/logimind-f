@@ -107,7 +107,9 @@ import {
   SLA_MASTER_ENDPOINTS,
   TYRE_MASTER_ENDPOINTS,
   INVENTORY_STATUS_ENDPOINTS,
-  STOCK_STATUS_ENDPOINTS
+  STOCK_STATUS_ENDPOINTS,
+  AI_DOCUMENT_TYPE,
+  AI_SUB_DOCUMENT_TYPE
 } from '../../apiEndPoint';
 
 @Injectable({
@@ -227,7 +229,9 @@ export class MasterApiService {
       'slaMaster': SLA_MASTER_ENDPOINTS,
       'tyre': TYRE_MASTER_ENDPOINTS,
       'inventory-status': INVENTORY_STATUS_ENDPOINTS,
-      'stock-status': STOCK_STATUS_ENDPOINTS
+      'stock-status': STOCK_STATUS_ENDPOINTS,
+      'ai-document-type': AI_DOCUMENT_TYPE,
+      'ai-sub-document-type': AI_SUB_DOCUMENT_TYPE
     };
 
     return endpointMap[master] || null;

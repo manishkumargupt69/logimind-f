@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { environment } from '../../../environment/environment';
 import { TranslationService } from '@/core/i18n/translation.service';
-import { PRODUCT_MODEL_ENDPOINTS, QUICK_CODE_ENDPOINTS, PROCESS_LEVEL_ENDPOINTS, USER_ENDPOINTS, OEM_PRODUCT_ENDPOINTS, STORE_ENDPOINTS, LOCATION_ENDPOINTS, VEHICLE_ENDPOINTS, VENDOR_ENDPOINTS, ITEM_ENDPOINTS, DRIVER_MASTER_ENDPOINTS, TRAILER_ENDPOINTS, ACCOUNT_GROUP_ENDPOINTS, ACCOUNT_MASTER_ENDPOINTS, STOCK_STATUS_ENDPOINTS } from '@/apiEndPoint';
+import { PRODUCT_MODEL_ENDPOINTS, QUICK_CODE_ENDPOINTS, PROCESS_LEVEL_ENDPOINTS, USER_ENDPOINTS, OEM_PRODUCT_ENDPOINTS, STORE_ENDPOINTS, LOCATION_ENDPOINTS, VEHICLE_ENDPOINTS, VENDOR_ENDPOINTS, ITEM_ENDPOINTS, DRIVER_MASTER_ENDPOINTS, TRAILER_ENDPOINTS, ACCOUNT_GROUP_ENDPOINTS, ACCOUNT_MASTER_ENDPOINTS, STOCK_STATUS_ENDPOINTS, AI_DOCUMENT_TYPE, AI_SUB_DOCUMENT_TYPE } from '@/apiEndPoint';
 import { group } from '@angular/animations';
 
 
@@ -11,6 +11,138 @@ export class MasterFieldConfigService {
 
   getFields(master: string) {
     switch (master) {
+      case 'ai-document-type': {
+        return [
+          {
+            group: 'group.basicInformation',
+            fields: [
+              {
+                name: 'name',
+                label: 'label.name',
+                colClass: 'col-span-6',
+                config: {
+                  type: 'text',
+                  editable: true,
+                  validations: {
+                    required: true
+                  },
+                  errorMessages: {
+                    required: 'Document Type name is required'
+                  }
+                },
+                placeholder: 'e.g. Invoice'
+              },
+              {
+                name: 'code',
+                label: 'label.code',
+                colClass: 'col-span-6',
+                config: {
+                  type: 'text',
+                  editable: true,
+                  validations: {
+                    required: true
+                  },
+                  errorMessages: {
+                    required: 'Document Type code is required'
+                  }
+                },
+                transformType: 'allUppercase',
+                placeholder: 'e.g. INV'
+              },
+              {
+                name: 'description',
+                label: 'label.description',
+                colClass: 'col-span-12',
+                config: {
+                  type: 'textarea',
+                  editable: true
+                },
+                placeholder: 'Enter Description'
+              }
+            ]
+          }
+        ];
+      }
+      case 'ai-sub-document-type': {
+        return [
+          {
+            group: 'group.basicInformation',
+            fields: [
+              {
+                name: 'documentTypeId',
+                label: 'label.aiDocumentType',
+                colClass: 'col-span-6',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: {
+                    required: true
+                  },
+                  errorMessages: {
+                    required: 'Please select an AI Document Type'
+                  }
+                },
+                placeholder: 'Select Document Type',
+                options: {
+                  type: 'dynamic',
+                  endpoint: AI_DOCUMENT_TYPE.GET_ALL,
+                  optionLabel: 'name',
+                  optionValue: 'id',
+                  payload: {
+                    page: 1,
+                    limit: 1000,
+                    sortBy: 'name',
+                    sortOrder: 'asc'
+                  }
+                }
+              },
+              {
+                name: 'name',
+                label: 'label.name',
+                colClass: 'col-span-6',
+                config: {
+                  type: 'text',
+                  editable: true,
+                  validations: {
+                    required: true
+                  },
+                  errorMessages: {
+                    required: 'Name is required'
+                  }
+                },
+                placeholder: 'e.g. Tax Invoice'
+              },
+              {
+                name: 'code',
+                label: 'label.code',
+                colClass: 'col-span-6',
+                config: {
+                  type: 'text',
+                  editable: true,
+                  validations: {
+                    required: true
+                  },
+                  errorMessages: {
+                    required: 'Code is required'
+                  }
+                },
+                transformType: 'allUppercase',
+                placeholder: 'e.g. TAX_INV'
+              },
+              {
+                name: 'description',
+                label: 'label.description',
+                colClass: 'col-span-6',
+                config: {
+                  type: 'textarea',
+                  editable: true
+                },
+                placeholder: 'Enter Description'
+              }
+            ]
+          }
+        ];
+      }
       case 'country': {
         return [
           {

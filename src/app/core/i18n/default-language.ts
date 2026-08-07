@@ -722,6 +722,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "enterClaimRemarks": "Enter claim remarks"
     },
     "label": {
+        "aiDocumentType": "AI Document Type",
+        "aiSubDocumentType": "AI Sub Document Type",
         "skillSets": "Skill Sets",
         "saleable": "Saleable",
         "usable": "Usable",
