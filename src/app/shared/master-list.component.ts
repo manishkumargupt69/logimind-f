@@ -1197,8 +1197,8 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
     }
 
     this._showView = this.baseShowView && permissions.includes('read');
-    this._showAdd = this.baseShowAdd && permissions.includes('write');
-    this._showEdit = this.baseShowEdit && permissions.includes('write');
+    this._showAdd = this.baseShowAdd && (permissions.includes('write') || permissions.includes('create'));
+    this._showEdit = this.baseShowEdit && (permissions.includes('write') || permissions.includes('update'));
     this._showDelete = this.baseShowDelete && permissions.includes('delete');
   }
 
