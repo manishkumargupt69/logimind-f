@@ -96,6 +96,9 @@ readonly t = this.translationService.translate.bind(this.translationService);
   }
 
   ngOnChanges(changes: SimpleChanges) {
+    if (changes['isDocumentNumberRequired']) {
+      this.updateDocumentNumberValidation();
+    }
     if (changes['existingFiles'] && !changes['existingFiles'].firstChange) {
       // Map backend files (edit mode) to UploadedFile shape if needed
       this.selectedFiles = (this.existingFiles || []).map((file: any) => {
@@ -151,6 +154,19 @@ readonly t = this.translationService.translate.bind(this.translationService);
       this.emitFilesChange();
     }
   }
+
+  private updateDocumentNumberValidation() {
+    const control = this.documentForm?.get('documentNumber');
+    if (control) {
+      if (this.isDocumentNumberRequired) {
+        control.setValidators([Validators.required]);
+      } else {
+        control.clearValidators();
+      }
+      control.updateValueAndValidity();
+    }
+  }
+  @Input() isDocumentNumberRequired: boolean = true;
   @Input() config: FileUploadConfig = {
     maxFileSize: 10,
     allowedFileTypes: ['.pdf', '.doc', '.docx', '.jpg', '.jpeg', '.png', '.xlsx', '.xls'],
@@ -212,6 +228,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
   }
 
   ngOnInit() {
+    this.updateDocumentNumberValidation();
     if(this.docType){
       const endpoint = environment.baseUrls.api + this.endpoints.getDocumentCategories; // Set this in your endpoints
           const payload: any = {
@@ -335,8 +352,8 @@ readonly t = this.translationService.translate.bind(this.translationService);
     const files = Array.from(event.target.files) as File[];
     const currentFormValues = this.documentForm.value;
 
-    // If no document type is selected, don't upload
-    if (!currentFormValues.documentType || !currentFormValues.documentNumber) {
+    // If no document type is selected (or document number when required), don't upload
+    if (!currentFormValues.documentType || (this.isDocumentNumberRequired && !currentFormValues.documentNumber)) {
       return;
     }
 
@@ -391,29 +408,38 @@ readonly t = this.translationService.translate.bind(this.translationService);
    */
   removeFile(fileId: string, event?: Event) {
     if (event) {
+      event.preventDefault();
       event.stopPropagation();
     }
     const fileIndex = this.selectedFiles.findIndex(f => f.id === fileId);
     if (fileIndex > -1) {
       const file = this.selectedFiles[fileIndex];
-      URL.revokeObjectURL(file.objectURL);
+      if (file.objectURL && file.objectURL.startsWith('blob:')) {
+        URL.revokeObjectURL(file.objectURL);
+      }
 
-      if(!(file.originalFile)) {
+      // Check if file is saved in backend (came from database with signedUrl/attachmentUrl and no local originalFile)
+      const isSavedInBackend = !file.originalFile && (!!file.signedUrl || !!file.attachmentUrl);
+
+      if (isSavedInBackend) {
         const apiEndpoint = environment.baseUrls.api + this.endpoints.DELETE_IMAGE;
-        this.commonFunctionService.putApi(apiEndpoint, {id:fileId}).subscribe((res: any) => {
-          if(res && res.status && res.status.toLowerCase() === 'error'){
+        this.commonFunctionService.putApi(apiEndpoint, { id: fileId }).subscribe((res: any) => {
+          if (res && res.status && res.status.toLowerCase() === 'error') {
             this.utilityService.showError(res.message || "Error deleting file", res.status || 'Close');
             return;
-          }else{
+          } else {
             this.selectedFiles.splice(fileIndex, 1);
             this.utilityService.showSuccess(res.message || "File deleted successfully", res.status || 'Close');
+            this.fileDelete.emit(fileId);
+            this.emitFilesChange();
           }
         });
-      }else{
+      } else {
+        // Recently added / local on-screen file: just remove locally without API call
         this.selectedFiles.splice(fileIndex, 1);
+        this.fileDelete.emit(fileId);
+        this.emitFilesChange();
       }
-      this.emitFilesChange();
-      // this.fileDelete.emit(fileId);
     }
   }
 
@@ -517,8 +543,8 @@ readonly t = this.translationService.translate.bind(this.translationService);
     const files = Array.from(event.dataTransfer?.files || []);
     const currentFormValues = this.documentForm.value;
 
-    // If no document type is selected, don't upload
-    if (!currentFormValues.documentType || !currentFormValues.documentNumber) {
+    // If no document type is selected (or document number when required), don't upload
+    if (!currentFormValues.documentType || (this.isDocumentNumberRequired && !currentFormValues.documentNumber)) {
       return;
     }
 

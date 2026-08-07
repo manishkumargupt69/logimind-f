@@ -1,9 +1,18 @@
 <div>
-  <!-- Header + Add Manual Button -->
+  <!-- Header + Buttons -->
   <div class="flex justify-between items-center mb-3">
     <h4 class="font-bold text-lg m-0">{{ t('label.workList', 'Work List') }}</h4>
-    <button *ngIf="!isReadOnly" pButton type="button" icon="pi pi-plus" [label]="t('buttons.addManual', 'Add Manually')"
-      class="p-button p-button-primary p-button-sm" (click)="addManualRow()"></button>
+    <div class="flex gap-2 items-center">
+      <button *ngIf="!isReadOnly" pButton type="button"
+        icon="pi pi-refresh" [label]="t('buttons.resyncPreventive', 'Resync Preventive')"
+        class="p-button p-button-outlined p-button-secondary p-button-sm"
+        [loading]="pmLoading" (click)="resyncPreventive()"
+        [pTooltip]="t('tooltips.resyncPreventive', 'Re-fetch preventive schedule and resync work items')"
+        tooltipPosition="left">
+      </button>
+      <button *ngIf="!isReadOnly" pButton type="button" icon="pi pi-plus" [label]="t('buttons.addManual', 'Add Manually')"
+        class="p-button p-button-primary p-button-sm" (click)="addManualRow()"></button>
+    </div>
   </div>
 
   <!-- PM Table -->

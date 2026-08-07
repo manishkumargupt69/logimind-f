@@ -164,6 +164,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "deleteRowConfirmation": "Are you sure you want to delete this row?",
         "confirmDeleteJob": "Are you sure you want to delete this job?",
         "tripEvent": "Trip Event",
+        "tripEventHistory": "Trip Event History",
         "updateFacilityType": "Update Facility Type",
         "updateAlias": "Update Alias",
         "loading": "Loading",
@@ -298,6 +299,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "addSubEvent": "Add Sub Event",
         "addSerialNumbers": "Add Serial Numbers",
         "tripEvent": "Trip Event",
+        "lastEvent": "Last Event",
+        "eventCode": "Event Code",
         "actions": "Actions",
         "viewFullTimeline": "View Full Timeline",
         "hideDetails": "Hide Details",
@@ -2207,6 +2210,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "enterRegisteredMobile": "Please enter your registered mobile number"
     },
     "info": {
+        "noEventHistoryFound": "No event history found.",
         "closeSuccess": "Tyre order closed successfully.",
         "sendToVendorSuccess": "Tyre order sent to vendor successfully.",
         "selectVehicleToViewWorkItems": "Select a vehicle to view its last work items",

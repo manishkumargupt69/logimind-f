@@ -107,11 +107,14 @@
                 </span>
               </td>
               <td>
-                <p-inputNumber [(ngModel)]="material.approvedQty" mode="decimal" [min]="0" [max]="material.requiredQty"
+                <p-inputNumber [(ngModel)]="material.approvedQty" mode="decimal" [min]="1" [max]="material.requiredQty"
                   [minFractionDigits]="0" [maxFractionDigits]="3"
                   [placeholder]="t('placeholder.enterApprovedQty', 'Approved Qty')"
                   (ngModelChange)="validateJobSheetMaterials()" styleClass="w-full"
                   inputStyleClass="w-full text-right font-bold" />
+                <div *ngIf="material.approvedQty !== null && material.approvedQty !== undefined && material.approvedQty <= 0" class="text-red-500 text-xs mt-1">
+                  {{ t('errorMessages.approvedQtyMustBePositive', 'Approved quantity must be greater than 0') }}
+                </div>
                 <div *ngIf="material.approvedQty > material.requiredQty" class="text-red-500 text-xs mt-1">
                   {{ t('errorMessages.approvedQtyExceeded', 'Approved quantity cannot exceed required quantity') }}
                 </div>

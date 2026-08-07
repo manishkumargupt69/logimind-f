@@ -65,6 +65,43 @@ export class Step8ReviewComponent implements OnInit {
     return this.materialIssueDetails.get(itemId) || this.materialIssueDetails.get(id) || {};
   }
 
+  getMaterialTotalAmount(item: any): number {
+    const issueData = this.getMaterialIssueData(item);
+
+    if (issueData && issueData.totalAmount !== undefined && issueData.totalAmount !== null && Number(issueData.totalAmount) > 0) {
+      return Number(issueData.totalAmount);
+    }
+
+    const getVal = (field: string) => {
+      if (item && typeof item.get === 'function') {
+        const c = item.get(field);
+        if (c !== null && c !== undefined) return c.value;
+      }
+      return item?.[field];
+    };
+
+    let singleValue = Number(getVal('singleValue')) || 0;
+    const approxTotal = Number(getVal('approxTotalAmount')) || Number(getVal('totalValue')) || Number(issueData?.totalValue) || Number(getVal('totalAmount')) || 0;
+
+    if (!singleValue && approxTotal > 0) {
+      const stockQty = Number(getVal('availableQty')) || Number(getVal('stockQty')) || Number(issueData?.stockQty) || 0;
+      singleValue = stockQty > 0 ? (approxTotal / stockQty) : approxTotal;
+    }
+
+    const approvedQty = getVal('approvedQty');
+    const requiredQty = getVal('requiredQty') || 0;
+
+    let effectiveQty = 0;
+    if (approvedQty !== null && approvedQty !== undefined && approvedQty !== '' && Number(approvedQty) > 0) {
+      effectiveQty = Number(approvedQty);
+    } else {
+      effectiveQty = Number(requiredQty) || 0;
+    }
+
+    const calcTotal = (singleValue || 0) * (effectiveQty || 0);
+    return calcTotal > 0 ? calcTotal : approxTotal;
+  }
+
   ngOnInit(): void {
     this.facade.getMaintenanceItems().subscribe({
       next: (workItems) => {
@@ -187,13 +224,13 @@ export class Step8ReviewComponent implements OnInit {
         if (matchingInitial) {
           if (!workGroupName) {
             workGroupName = matchingInitial.workGroup?.itemWorkSubGroup?.codeValue ||
-                            matchingInitial.workGroup?.description ||
-                            matchingInitial.workGroupName || '';
+              matchingInitial.workGroup?.description ||
+              matchingInitial.workGroupName || '';
           }
           if (!workItemName) {
             workItemName = matchingInitial.workItem?.nameCode ||
-                           matchingInitial.workItem?.itemName ||
-                           matchingInitial.workItemName || '';
+              matchingInitial.workItem?.itemName ||
+              matchingInitial.workItemName || '';
           }
         }
       }
@@ -248,9 +285,9 @@ export class Step8ReviewComponent implements OnInit {
     const vehicleNo = this.vehicleNumberName && this.vehicleNumberName !== '-' ? this.vehicleNumberName : '';
     const rawVehicleId = this.basicInfo?.vehicleId;
     const vehicleId = (rawVehicleId && typeof rawVehicleId === 'object' ? rawVehicleId.value : rawVehicleId) ||
-                      this.vehicleInfo?.id ||
-                      (typeof this.initialValue?.vehicle === 'object' ? this.initialValue?.vehicle?.id : null) ||
-                      this.initialValue?.vehicleId;
+      this.vehicleInfo?.id ||
+      (typeof this.initialValue?.vehicle === 'object' ? this.initialValue?.vehicle?.id : null) ||
+      this.initialValue?.vehicleId;
 
     const workItemsPayload: any = {
       page: 1,
@@ -275,11 +312,11 @@ export class Step8ReviewComponent implements OnInit {
     ).subscribe((res: any) => {
       const workItemData = res?.data?.data?.[0] || res?.data?.[0];
       const lastJobSheetDate = workItemData?.currentDate ||
-                               workItemData?.jobSheet?.currentDate ||
-                               workItemData?.createdAt ||
-                               this.prevJobSheetCompletionDate ||
-                               this.initialValue?.prevJobSheetCompletionDate ||
-                               this.basicInfo?.vehicleInDate;
+        workItemData?.jobSheet?.currentDate ||
+        workItemData?.createdAt ||
+        this.prevJobSheetCompletionDate ||
+        this.initialValue?.prevJobSheetCompletionDate ||
+        this.basicInfo?.vehicleInDate;
 
       const dateFilter: any = {
         lte: new Date().toISOString()

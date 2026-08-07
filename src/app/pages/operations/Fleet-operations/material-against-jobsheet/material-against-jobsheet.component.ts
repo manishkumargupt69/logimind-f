@@ -586,8 +586,9 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
     const itemId = this.selectedMaterialForIssue.itemId || this.selectedMaterialForIssue.item?.id || this.selectedMaterialForIssue.itemCode;
     const itemSubGroupId = this.selectedMaterialForIssue.itemSubGroupId || this.selectedMaterialForIssue.itemSubGroup?.id;
 
+    // console.log('-----------------', this.selectedMaterialForIssue.stockStatusId, this.selectedMaterialForIssue.inventoryStatusId);
     if (itemId) {
-      this.materialAgainstJobsheetService.getOnHandQty(locationId, storeId, itemId, itemSubGroupId).subscribe({
+      this.materialAgainstJobsheetService.getOnHandQty(locationId, storeId, itemId, itemSubGroupId, this.selectedMaterialForIssue.inventoryStatusId, this.selectedMaterialForIssue.stockStatusId).subscribe({
         next: (res) => {
           const dataArray = res?.data?.data || res?.data || res || [];
           this.inventoryStockQty = dataArray[0]?.stockQty ?? dataArray[0]?.availableQty ?? 0;
