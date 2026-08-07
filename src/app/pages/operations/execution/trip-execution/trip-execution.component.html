@@ -335,11 +335,16 @@
 
 <!-- Trip Event History Dialog -->
 <p-dialog [(visible)]="showTripEventHistoryDialog" (onHide)="closeTripEventHistoryDialog()" [modal]="true" [closable]="true" [draggable]="false" [resizable]="false"
-  [style]="{width: '800px'}" [header]="t('dialogs.tripEventHistory', 'Trip Event History')">
-  <div class="p-4">
-    <div *ngIf="selectedTrip" class="mb-4 text-sm text-gray-700 font-medium">
-      {{ t('label.tripNumber', 'Trip Number') }}: <span class="font-bold text-blue-900">{{ selectedTrip?.tripNumber || selectedTrip?.id }}</span>
+  [style]="{width: '800px'}">
+  <ng-template pTemplate="header">
+    <div class="flex items-center gap-2 text-lg font-bold text-gray-800">
+      <span>{{ t('dialogs.tripEventHistory', 'Trip Event History') }}</span>
+      <span *ngIf="selectedTrip?.tripNumber || selectedTrip?.id" class="text-blue-700 font-bold">
+        - {{ selectedTrip?.tripNumber || selectedTrip?.id }}
+      </span>
     </div>
+  </ng-template>
+  <div class="p-4">
 
     <p-table [value]="tripEventHistoryList" [responsiveLayout]="'scroll'" styleClass="p-datatable-sm p-datatable-gridlines">
       <ng-template pTemplate="header">
