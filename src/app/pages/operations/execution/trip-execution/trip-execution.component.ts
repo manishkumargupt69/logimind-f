@@ -22,7 +22,7 @@ import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import { finalize } from 'rxjs';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { FileUploadComponent, FileUploadConfig, UploadedFile } from '@/shared/components/file-upload';
-import { EVENT_ENDPOINTS, TRIP_ENDPOINTS } from '@/apiEndPoint';
+import { EVENT_ENDPOINTS, SUB_EVENT_ENDPOINTS, TRIP_ENDPOINTS } from '@/apiEndPoint';
 import { FleetService } from '@/pages/masterData/fleet/fleet.service';
 import { ExecutionService } from '../execution.service';
 import { TripService } from '@/pages/masterData/fleet/trip/trip.service';
@@ -200,11 +200,43 @@ export class TripExecutionComponent implements OnInit {
 
   // ─── Trip Event Dialog ────────────────────────────────────────────────────────
   showTripEventDialog = false;
+  showTripEventHistoryDialog = false;
   tripEventForm: FormGroup;
   selectedTrip: any = null;
   filteredEventOptions: any[] = [];
   currentLatestEventId: string | null = null;
   eventEndpoint = EVENT_ENDPOINTS.GET_ALL;
+  subEventEndpoint = SUB_EVENT_ENDPOINTS.GET_ALL;
+
+  get lastEvent(): any {
+    const events = this.selectedTrip?.tripEvents || [];
+    if (!events.length) return null;
+    return events[events.length - 1];
+  }
+
+  get lastEventName(): string {
+    const last = this.lastEvent;
+    return last?.eventName || last?.event?.nameCode || last?.eventCode || '';
+  }
+
+  get tripEventHistoryList(): any[] {
+    const events = [...(this.selectedTrip?.tripEvents || [])];
+    return events.sort((a: any, b: any) => {
+      const dateA = new Date(a.createdAt || a.eventDate || 0).getTime();
+      const dateB = new Date(b.createdAt || b.eventDate || 0).getTime();
+      return dateB - dateA;
+    });
+  }
+
+  openTripEventHistoryDialog(): void {
+    this.showTripEventHistoryDialog = true;
+    this.cdr.markForCheck();
+  }
+
+  closeTripEventHistoryDialog(): void {
+    this.showTripEventHistoryDialog = false;
+    this.cdr.markForCheck();
+  }
 
   get eventPayload(): any {
     const payload: any = {
@@ -218,6 +250,9 @@ export class TripExecutionComponent implements OnInit {
         },
         eventName: {
           select: { codeValue: true }
+        },
+        subEvents: {
+          select: { nameCode: true, id: true }
         }
       }
     };
@@ -239,6 +274,20 @@ export class TripExecutionComponent implements OnInit {
     }
 
     return payload;
+  }
+
+  get subEventPayload(): any {
+    const selectedEventId = this.tripEventForm.get('eventName')?.value;
+    return {
+      filters: {
+        eventId: selectedEventId || ''
+      }
+    };
+  }
+
+  onEventChange(value: any): void {
+    this.tripEventForm.get('subEventId')?.setValue(null);
+    this.cdr.markForCheck();
   }
 
   // ─── Start / End / Cancel Dialogs ───────────────────────────────────────────
@@ -342,6 +391,7 @@ export class TripExecutionComponent implements OnInit {
   ) {
     this.tripEventForm = this.fb.group({
       eventName: ['', Validators.required],
+      subEventId: [''],
       eventDate: ['', Validators.required],
       remark: ['']
     });
@@ -1608,69 +1658,16 @@ export class TripExecutionComponent implements OnInit {
 
     if (tripEvents.length === 0) {
       this.currentLatestEventId = null;
-      this.loadEvents(null);
     } else {
       const latestEvent = tripEvents.reduce((prev: any, curr: any) => {
         return new Date(curr.eventDate) > new Date(prev.eventDate) ? curr : prev;
       });
       this.currentLatestEventId = latestEvent.eventId;
-      this.loadEvents(latestEvent.eventId);
     }
 
+    this.tripEventForm.reset();
     this.showTripEventDialog = true;
-  }
-
-  loadEvents(latestEventId: string | null): void {
-    const payload: any = {
-      include: {
-        prerequisite: {
-          include: {
-            event: {
-              select: { nameCode: true }
-            }
-          }
-        },
-        eventName: {
-          select: { codeValue: true }
-        },
-        subEvents:{select:{nameCode:true, id:true}}
-      }
-    };
-
-    if (latestEventId) {
-      payload.filters = {
-        prerequisite: {
-          some: {
-            prerequisiteId: latestEventId
-          }
-        }
-      };
-    } else {
-      payload.filters = {
-        prerequisite: {
-          none: {}
-        }
-      };
-    }
-
-    this.fleetService.getEvent(payload).subscribe({
-      next: (response) => {
-        const events = response?.data?.data || [];
-        this.filteredEventOptions = events.map((event: any) => ({
-          id: event.id,
-          nameCode: event.eventName?.codeValue || event.nameCode,
-          value: event.id
-        }));
-        this.cdr.markForCheck();
-      },
-      error: (err) => {
-        this.utilityService.showError(
-          this.t('errorMessages.loadEventsFailed', 'Error loading events.')
-        );
-        this.filteredEventOptions = [];
-        this.cdr.markForCheck();
-      }
-    });
+    this.cdr.markForCheck();
   }
 
   submitTripEvent(): void {
@@ -1684,6 +1681,7 @@ export class TripExecutionComponent implements OnInit {
     const payload = {
       tripId: this.selectedTrip.id,
       eventId: this.tripEventForm.get('eventName')?.value,
+      subEventId: this.tripEventForm.get('subEventId')?.value || null,
       eventDate: this.tripEventForm.get('eventDate')?.value,
       remark: this.tripEventForm.get('remark')?.value || '',
     };
@@ -1707,10 +1705,16 @@ export class TripExecutionComponent implements OnInit {
 
   closeTripEventDialog(): void {
     this.showTripEventDialog = false;
-    this.tripEventForm.reset();
+    this.tripEventForm.reset({
+      eventName: null,
+      subEventId: null,
+      eventDate: null,
+      remark: ''
+    });
     this.selectedTrip = null;
     this.currentLatestEventId = null;
     this.filteredEventOptions = [];
+    this.cdr.markForCheck();
   }
 
   buildPayload(extra = {}, includeDocuments = false): any {
