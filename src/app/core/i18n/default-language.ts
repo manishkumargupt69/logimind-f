@@ -1850,6 +1850,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "tyreSupervisor": "Tyre Supervisor"
     },
     "errorMessages": {
+        "idMissing": "Row ID is missing.",
         "formInvalid": "Please fill all required fields correctly.",
         "tyreCountMismatch": "Number of tyres must equal the tyre list count before submitting.",
         "selectAtLeastOneJobSheet": "Please select at least one Job Sheet",

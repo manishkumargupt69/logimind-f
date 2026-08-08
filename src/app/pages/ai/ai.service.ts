@@ -62,8 +62,8 @@ export class AiService {
     return this.http.post(`${environment.baseUrls.api}${UTILITIES_ENDPOINTS['SEARCH_VOICE_CALL_LOGS']}`, payload);
   }
 
-  updateVoiceCallLogFeedback(callNumber: string, payload: { feedback: string }): Observable<any> {
-    return this.apiClient.put(`${UTILITIES_ENDPOINTS['UPDATE_VOICE_CALL_LOGS']}/${callNumber}`, payload);
+  updateVoiceCallLogFeedback(id: string, payload: { feedback: string }): Observable<any> {
+    return this.apiClient.put(`${UTILITIES_ENDPOINTS['UPDATE_VOICE_CALL_LOGS']}/${id}`, payload);
   }
 
   getApi(payload: any): Observable<any> {
