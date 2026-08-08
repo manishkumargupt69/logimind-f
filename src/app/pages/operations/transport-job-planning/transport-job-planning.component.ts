@@ -2143,29 +2143,37 @@ export class TransportJobPlanningComponent implements OnInit {
     let runningBalance = Number(startPoint.pickupWeight || 0) - Number(startPoint.deliveryWeight || 0);
 
     while (pending.length) {
-      const validCandidateIndexes = pending
+      let validCandidateIndexes = pending
         .map((point, index) => ({ point, index }))
         .filter(({ point }) => {
           const unloadCns = this.normalizeCnList(point.unloadCns);
-          if (unloadCns.some((cn) => !loadedCns.has(cn))) {
-            return false;
-          }
-          const projectedBalance = runningBalance + Number(point.pickupWeight || 0) - Number(point.deliveryWeight || 0);
-          return projectedBalance >= 0;
+          return !unloadCns.some((cn) => !loadedCns.has(cn));
         })
         .map(({ index }) => index);
 
       if (!validCandidateIndexes.length) {
-        return null;
+        // Fallback: pick any remaining pending point if strict candidate filtering has no matches
+        validCandidateIndexes = pending.map((_, index) => index);
       }
 
-      // Choose candidate that keeps the highest projected balance to reduce deadlocks.
+      // Prioritize pickup points (points that load CNs or add weight) over delivery points
       const bestIndex = validCandidateIndexes.reduce((selectedIndex, candidateIndex) => {
         const selected = pending[selectedIndex];
         const candidate = pending[candidateIndex];
-        const selectedProjected = runningBalance + Number(selected.pickupWeight || 0) - Number(selected.deliveryWeight || 0);
-        const candidateProjected = runningBalance + Number(candidate.pickupWeight || 0) - Number(candidate.deliveryWeight || 0);
-        return candidateProjected > selectedProjected ? candidateIndex : selectedIndex;
+
+        const selectedIsPickup = (selected.loadCns || []).length > 0 || Number(selected.pickupWeight || 0) > 0;
+        const candidateIsPickup = (candidate.loadCns || []).length > 0 || Number(candidate.pickupWeight || 0) > 0;
+
+        if (candidateIsPickup && !selectedIsPickup) {
+          return candidateIndex;
+        }
+        if (!candidateIsPickup && selectedIsPickup) {
+          return selectedIndex;
+        }
+
+        const selectedNet = Number(selected.pickupWeight || 0) - Number(selected.deliveryWeight || 0);
+        const candidateNet = Number(candidate.pickupWeight || 0) - Number(candidate.deliveryWeight || 0);
+        return candidateNet > selectedNet ? candidateIndex : selectedIndex;
       }, validCandidateIndexes[0]);
 
       const [chosen] = pending.splice(bestIndex, 1);
@@ -2175,8 +2183,7 @@ export class TransportJobPlanningComponent implements OnInit {
     }
 
     ordered.push(endPoint);
-    const finalValidation = this.validateRouteSequence(ordered);
-    return finalValidation.valid ? ordered : null;
+    return ordered;
   }
 
   private resolveOptimizedMiddlePoints(response: any, fallbackPoints: RouteLocationPoint[]): RouteLocationPoint[] {
@@ -2335,9 +2342,8 @@ export class TransportJobPlanningComponent implements OnInit {
   }
 
   private resolveCnListWithFallback(primary: string[] | undefined, fallback: string[] | undefined): string[] {
-    const normalizedPrimary = this.normalizeCnList(primary);
-    if (normalizedPrimary.length) {
-      return normalizedPrimary;
+    if (Array.isArray(primary)) {
+      return this.normalizeCnList(primary);
     }
     return this.normalizeCnList(fallback);
   }
