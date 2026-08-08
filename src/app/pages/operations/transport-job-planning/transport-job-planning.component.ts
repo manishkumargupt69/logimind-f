@@ -2351,8 +2351,11 @@ export class TransportJobPlanningComponent implements OnInit {
       return points;
     }
 
-    const startPoint = points[0];
-    const endPoint = points[points.length - 1];
+    const startPoint = { ...points[0] };
+    const endPoint = { ...points[points.length - 1] };
+    const startLocationKey = this.normalizeToLabelString(startPoint.location).toLowerCase();
+    const endLocationKey = this.normalizeToLabelString(endPoint.location).toLowerCase();
+
     const middlePoints = points.slice(1, -1);
     const mergedMiddlePoints: RouteLocationPoint[] = [];
     const middleIndexByLocation = new Map<string, number>();
@@ -2360,6 +2363,22 @@ export class TransportJobPlanningComponent implements OnInit {
     middlePoints.forEach((point) => {
       const locationKey = this.normalizeToLabelString(point.location).toLowerCase();
       if (!locationKey) {
+        return;
+      }
+
+      if (startLocationKey && locationKey === startLocationKey) {
+        startPoint.pickupWeight = Number(startPoint.pickupWeight || 0) + Number(point.pickupWeight || 0);
+        startPoint.deliveryWeight = Number(startPoint.deliveryWeight || 0) + Number(point.deliveryWeight || 0);
+        startPoint.loadCns = this.normalizeCnList([...(startPoint.loadCns || []), ...(point.loadCns || [])]);
+        startPoint.unloadCns = this.normalizeCnList([...(startPoint.unloadCns || []), ...(point.unloadCns || [])]);
+        return;
+      }
+
+      if (endLocationKey && locationKey === endLocationKey) {
+        endPoint.pickupWeight = Number(endPoint.pickupWeight || 0) + Number(point.pickupWeight || 0);
+        endPoint.deliveryWeight = Number(endPoint.deliveryWeight || 0) + Number(point.deliveryWeight || 0);
+        endPoint.loadCns = this.normalizeCnList([...(endPoint.loadCns || []), ...(point.loadCns || [])]);
+        endPoint.unloadCns = this.normalizeCnList([...(endPoint.unloadCns || []), ...(point.unloadCns || [])]);
         return;
       }
 
@@ -2522,33 +2541,15 @@ export class TransportJobPlanningComponent implements OnInit {
     const grouped = new Map<string, RouteLocationPoint>();
 
     (jobs || []).forEach((job) => {
-      const weight = this.getJobWeightKg(job);
-      if (!weight) {
-        return;
-      }
-
+      const weight = this.getJobWeightKg(job) || 0;
       const behavior = this.getNormalizedLegBehavior(job);
       const cn = this.getCnNumber(job);
       const points: RouteLocationPoint[] = [];
 
-      if (behavior === 'pickup') {
-        const pickupPoint = this.extractPointFromJob(job, 'from');
-        if (pickupPoint) {
-          points.push({
-            ...pickupPoint,
-            pickupWeight: weight,
-            deliveryWeight: 0,
-            distance: 0,
-            duration: 0,
-            loadCns: cn ? [cn] : [],
-            unloadCns: []
-          });
-        }
-      }
+      const pickupPoint = this.extractPointFromJob(job, 'from');
+      const deliveryPoint = this.extractPointFromJob(job, 'to');
 
-      if (behavior === 'pickup and delivery') {
-        const pickupPoint = this.extractPointFromJob(job, 'from');
-        const deliveryPoint = this.extractPointFromJob(job, 'to');
+      if (behavior === 'pickup') {
         if (pickupPoint) {
           points.push({
             ...pickupPoint,
@@ -2560,6 +2561,7 @@ export class TransportJobPlanningComponent implements OnInit {
             unloadCns: []
           });
         }
+      } else if (behavior === 'delivery' || behavior === 'linehaul') {
         if (deliveryPoint) {
           points.push({
             ...deliveryPoint,
@@ -2571,10 +2573,18 @@ export class TransportJobPlanningComponent implements OnInit {
             unloadCns: cn ? [cn] : []
           });
         }
-      }
-
-      if (behavior === 'delivery' || behavior === 'linehaul') {
-        const deliveryPoint = this.extractPointFromJob(job, 'to');
+      } else {
+        if (pickupPoint) {
+          points.push({
+            ...pickupPoint,
+            pickupWeight: weight,
+            deliveryWeight: 0,
+            distance: 0,
+            duration: 0,
+            loadCns: cn ? [cn] : [],
+            unloadCns: []
+          });
+        }
         if (deliveryPoint) {
           points.push({
             ...deliveryPoint,
