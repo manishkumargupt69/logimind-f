@@ -249,7 +249,7 @@
   </ng-template>
 </p-dialog>
 
-<p-dialog [(visible)]="showTripEventDialog" (onHide)="closeTripEventDialog()" [modal]="true" [closable]="true" [draggable]="false" [resizable]="false"
+<p-dialog [(visible)]="showTripEventDialog" (onHide)="closeTripEventDialog()" [modal]="true" [closable]="true" [draggable]="true" [resizable]="false"
   [style]="{width: '520px'}">
 
   <ng-template pTemplate="header">
@@ -304,7 +304,7 @@
         <label for="gsrnDate" class="form-label"> {{ t('label.eventDate', 'Event Date') }} <span
             style="color: black">*</span></label>
         <p-datepicker id="eventDate" appendTo="body" formControlName="eventDate" dateFormat="dd-M-yy"
-          placeholder="Select Event Date" class="w-full" [style]="{'width': '100%'}">
+          [placeholder]="t('placeholder.selectEventDate', 'Select Event Date')" class="w-full" [style]="{'width': '100%'}">
         </p-datepicker>
       </div>
 
@@ -334,7 +334,7 @@
 </p-dialog>
 
 <!-- Trip Event History Dialog -->
-<p-dialog [(visible)]="showTripEventHistoryDialog" (onHide)="closeTripEventHistoryDialog()" [modal]="true" [closable]="true" [draggable]="false" [resizable]="false"
+<p-dialog [(visible)]="showTripEventHistoryDialog" (onHide)="closeTripEventHistoryDialog()" [modal]="true" [closable]="true" [draggable]="true" [resizable]="false"
   [style]="{width: '800px'}">
   <ng-template pTemplate="header">
     <div class="flex items-center gap-2 text-lg font-bold text-gray-800">
