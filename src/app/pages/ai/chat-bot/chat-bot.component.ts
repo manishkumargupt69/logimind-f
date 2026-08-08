@@ -549,33 +549,24 @@ export class ChatBotComponent implements OnInit, OnDestroy {
     this.aiService.chatWithAIStream(apiMessages, chatId)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
-        next: ({ chunk, chatId: responseChatId }: { chunk?: string; chatId?: string | null }) => {
-          // Capture chatId from backend and persist it on the conversation
-          if (responseChatId && this.activeConversation && !this.activeConversation.chatId) {
-            this.activeConversation.chatId = responseChatId;
+        next: (event) => {
+          if (event.chatId && this.activeConversation && !this.activeConversation.chatId) {
+            this.activeConversation.chatId = event.chatId;
           }
 
-          if (chunk == null) return; // chatId-only or metadata event — no content to render
+          const idx = this.activeConversation!.messages.findIndex((m) => m.id === loadingId);
+          if (idx === -1) return;
 
-          if (!streamingStarted) {
-            const trimmed = chunk.trim();
-            // Status chunks (e.g. "Understanding your request…") end with an ellipsis.
-            // Keep the loading state active and show them as status text, not as content.
-            const isStatusChunk = trimmed.endsWith('\u2026') || trimmed.endsWith('...');
-            if (isStatusChunk) {
-              const idx = this.activeConversation!.messages.findIndex((m) => m.id === loadingId);
-              if (idx !== -1) {
-                this.activeConversation!.messages[idx] = {
-                  ...this.activeConversation!.messages[idx],
-                  statusText: trimmed
-                };
-              }
-              this.cdr.markForCheck();
-              return;
-            }
-            streamingStarted = true;
-            const idx = this.activeConversation!.messages.findIndex((m) => m.id === loadingId);
-            if (idx !== -1) {
+          if (event.type === 'thinking' && event.message) {
+            // Update the thinking status message inside the loading indicator
+            this.activeConversation!.messages[idx] = {
+              ...this.activeConversation!.messages[idx],
+              statusText: event.message
+            };
+            this.cdr.markForCheck();
+          } else if (event.type === 'chunk' && event.chunk != null) {
+            if (!streamingStarted) {
+              streamingStarted = true;
               this.activeConversation!.messages[idx] = {
                 ...this.activeConversation!.messages[idx],
                 isLoading: false,
@@ -584,17 +575,37 @@ export class ChatBotComponent implements OnInit, OnDestroy {
                 statusText: undefined
               };
             }
-          }
-          accumulatedContent += chunk;
-          const idx = this.activeConversation!.messages.findIndex((m) => m.id === loadingId);
-          if (idx !== -1) {
+            accumulatedContent += event.chunk;
             this.activeConversation!.messages[idx] = {
               ...this.activeConversation!.messages[idx],
               content: accumulatedContent
             };
+            this.cdr.markForCheck();
+            this.scrollToBottomIfNearEnd();
+          } else if (event.type === 'final_result' && event.finalResult) {
+            // If final_result provides full content, use it if content not yet accumulated or override
+            if (!accumulatedContent) {
+              accumulatedContent = event.finalResult;
+            }
+            this.activeConversation!.messages[idx] = {
+              ...this.activeConversation!.messages[idx],
+              content: accumulatedContent,
+              isLoading: false,
+              isStreaming: false
+            };
+            this.cdr.markForCheck();
+          } else if (event.type === 'done') {
+            if (event.answer && !accumulatedContent) {
+              accumulatedContent = event.answer;
+            }
+            this.activeConversation!.messages[idx] = {
+              ...this.activeConversation!.messages[idx],
+              content: accumulatedContent || event.answer || '',
+              isLoading: false,
+              isStreaming: false
+            };
+            this.cdr.markForCheck();
           }
-          this.cdr.markForCheck();
-          this.scrollToBottomIfNearEnd();
         },
         complete: () => {
           const idx = this.activeConversation!.messages.findIndex((m) => m.id === loadingId);

@@ -25,14 +25,43 @@ export class MaterialAgainstJobsheetService {
     return this.apiClient.post<any>(MATERIAL_AGAINST_JOBSHEET_ENDPOINTS.RETURN_MATERIAL, payload);
   }
 
-  getOnHandQty(locationId: string, storeId: string, itemId: string, itemSubGroupId?: string, inventoryIssue?: String, stockStatus?: String): Observable<any> {
+  getOnHandQty(
+    locationId: string,
+    storeId: string,
+    itemId: string,
+    itemSubGroupId?: string,
+    inventoryStatus?: any,
+    stockStatus?: any
+  ): Observable<any> {
     const filters: any = {};
     if (locationId) filters.locationId = locationId;
     if (storeId) filters.storeId = storeId;
     if (itemId) filters.itemId = itemId;
     if (itemSubGroupId) filters.itemSubGroupId = itemSubGroupId;
-    if (inventoryIssue) filters.inventoryStatusId = inventoryIssue;
-    if (stockStatus) filters.stockStatusId = stockStatus;
+
+    if (stockStatus) {
+      if (typeof stockStatus === 'object' && stockStatus.nameCode) {
+        filters.stockStatus = { nameCode: stockStatus.nameCode };
+      } else if (typeof stockStatus === 'string') {
+        filters.stockStatus = { nameCode: stockStatus };
+      } else {
+        filters.stockStatus = stockStatus;
+      }
+    } else {
+      filters.stockStatus = { nameCode: 'Available (AVL)' };
+    }
+
+    if (inventoryStatus) {
+      if (typeof inventoryStatus === 'object' && inventoryStatus.nameCode) {
+        filters.inventoryStatus = { nameCode: inventoryStatus.nameCode };
+      } else if (typeof inventoryStatus === 'string') {
+        filters.inventoryStatus = { nameCode: inventoryStatus };
+      } else {
+        filters.inventoryStatus = inventoryStatus;
+      }
+    } else {
+      filters.inventoryStatus = { nameCode: 'New (NEW)' };
+    }
 
     return this.apiClient.post<any>(ON_HAND_INVENTORY_ENDPOINTS.GET_ALL, {
       page: 1,
@@ -52,6 +81,11 @@ export class MaterialAgainstJobsheetService {
         stockQty: true,
         uom: true,
         stockStatus: {
+          select: {
+            nameCode: true
+          }
+        },
+        inventoryStatus: {
           select: {
             nameCode: true
           }
