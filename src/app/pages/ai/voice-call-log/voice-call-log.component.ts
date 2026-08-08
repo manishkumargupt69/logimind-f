@@ -39,7 +39,7 @@ export class VoiceCallLogComponent implements OnInit, OnDestroy {
 
   showFeedbackDialog = false;
   feedbackText = '';
-  selectedCallNumber = '';
+  selectedId = '';
   submittingFeedback = false;
   selectedRow: any = null;
 
@@ -125,7 +125,7 @@ export class VoiceCallLogComponent implements OnInit, OnDestroy {
       this.utilityService.showError(this.t('errorMessages.selectRow', 'Please select a row first.'));
       return;
     }
-    this.selectedCallNumber = selected.callNumber || selected.call_number || selected.callNo || selected.id || '';
+    this.selectedId = selected.id || selected._id || '';
     this.feedbackText = selected.feedback || selected.feedbackText || selected.remarks || '';
     this.showFeedbackDialog = true;
   }
@@ -133,13 +133,13 @@ export class VoiceCallLogComponent implements OnInit, OnDestroy {
   closeFeedbackModal(): void {
     this.showFeedbackDialog = false;
     this.feedbackText = '';
-    this.selectedCallNumber = '';
+    this.selectedId = '';
     this.submittingFeedback = false;
   }
 
   submitFeedback(): void {
-    if (!this.selectedCallNumber) {
-      this.utilityService.showError(this.t('errorMessages.callNumberMissing', 'Call number is missing.'));
+    if (!this.selectedId) {
+      this.utilityService.showError(this.t('errorMessages.idMissing', 'Row ID is missing.'));
       return;
     }
 
@@ -153,7 +153,7 @@ export class VoiceCallLogComponent implements OnInit, OnDestroy {
       feedback: this.feedbackText.trim()
     };
 
-    this.aiService.updateVoiceCallLogFeedback(this.selectedCallNumber, payload).subscribe({
+    this.aiService.updateVoiceCallLogFeedback(this.selectedId, payload).subscribe({
       next: (res: any) => {
         this.submittingFeedback = false;
         this.utilityService.showSuccess(res?.message || this.t('info.feedbackUpdated', 'Feedback updated successfully'));

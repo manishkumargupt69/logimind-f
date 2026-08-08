@@ -51,22 +51,27 @@
         [placeholder]="t('placeholder.enterFeedback', 'Enter feedback details...')">
       </textarea>
     </div>
-
-    <div class="flex justify-end gap-2 pt-2">
-      <button
-        type="button"
-        pButton
-        [label]="t('buttons.cancel', 'Cancel')"
-        severity="secondary"
-        (click)="closeFeedbackModal()">
-      </button>
-      <button
-        type="button"
-        pButton
-        [label]="t('buttons.submit', 'Submit')"
-        [loading]="submittingFeedback"
-        (click)="submitFeedback()">
-      </button>
-    </div>
   </div>
+
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end gap-2 pt-1">
+      <p-button
+        type="button"
+        [label]="t('buttons.cancel', 'Cancel')"
+        icon="pi pi-times"
+        severity="danger"
+        [outlined]="true"
+        (onClick)="closeFeedbackModal()">
+      </p-button>
+      <p-button
+        type="button"
+        [label]="t('buttons.submit', 'Submit')"
+        icon="pi pi-check"
+        severity="primary"
+        [outlined]="true"
+        [loading]="submittingFeedback"
+        (onClick)="submitFeedback()">
+      </p-button>
+    </div>
+  </ng-template>
 </p-dialog>
