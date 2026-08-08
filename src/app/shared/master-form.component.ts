@@ -105,7 +105,7 @@ export class MasterFormComponent implements OnInit {
           'transport-route', 'service-network', 'branch', 'ship-point', 'driver', 'carrier', 'schedule', 'api', 'problem-type', 'product-model', 'ledgerConfig',
           'customer', 'vendor', 'billing-party', 'ghu', 'quick-code', 'prefix', 'vehicle-type', 'vehicle', 'instruction', 'employee', 'happay-master',
           'itemGroup', 'itemSubGroup', 'department', 'stockTrasnfer', 'defaultComponent', 'PR', 'rfq', 'stock transfer', 'trailer', 'tyre-item', 'tyre',
-          'account-head', 'account-group', 'account-sub-group', 'account', 'store', 'workEngine', 'baytransfer', 'onHand', 'po', 'trip', 'codeType', 'tripAdvanceBudgetMatrix', 'dailyFuelRate', "skill", "mechanic", "work-item-skill-mapping", "preventive-schedule", "orm", "item-work-group", "sla-master", "tripExpense"].includes(segment)
+          'account-head', 'account-group', 'account-sub-group', 'account', 'store', 'workEngine', 'baytransfer', 'onHand', 'po', 'trip', 'codeType', 'tripAdvanceBudgetMatrix', 'dailyFuelRate', "skill", "mechanic", "work-item-skill-mapping", "preventive-schedule", "orm", "item-work-group", "sla-master", "tripExpense", "ai-document-type", "ai-sub-document-type"].includes(segment)
       );
 
       if (masterIndex !== -1) {
@@ -200,6 +200,29 @@ export class MasterFormComponent implements OnInit {
 
 
   masterConfig: any = {
+    'ai-document-type': {
+      endpoint: 'aiDocumentType/details-documentType'
+    },
+    'ai-sub-document-type': {
+      endpoint: 'aiDocumentSubType/details-documentSubType',
+      payload: {
+        include: {
+          documentType: {
+            select: { id: true, name: true, code: true }
+          }
+        }
+      },
+      responseTransform: (data: any) => {
+        if (data && data.documentType) {
+          data.documentTypeId = data.documentType.id;
+          data.documentTypeIdOptions = [{
+            id: data.documentType.id,
+            name: data.documentType.name
+          }];
+        }
+        return data;
+      }
+    },
     'item': {
       endpoint: 'item/details-item',
       payload: {
@@ -1040,7 +1063,9 @@ export class MasterFormComponent implements OnInit {
       'tyre-item': '/masterData/fleet-maintenance/tyre-item',
       'tyre': '/masterData/fleet-maintenance/tyre-master',
       'inventory-status': '/masterData/global/inventory-status',
-      'stock-status': '/masterData/global/stock-status'
+      'stock-status': '/masterData/global/stock-status',
+      'ai-document-type': '/ai/ai-document-type',
+      'ai-sub-document-type': '/ai/ai-sub-document-type'
     };
 
     return masterRouteMap[this.master] || this.returnUrl;
