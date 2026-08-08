@@ -1666,6 +1666,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       dimensions: [''],
       totalVolume: [1, [Validators.required, Validators.min(1)]],
       materialId: ['', [Validators.required]],
+      material: [null],
       goodsValue: [''],
       hsnCode: [''],
       materialGroup: [''],
@@ -3544,6 +3545,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         dimensions: values.dimensions ?? '',
         totalVolume: values.totalVolume ?? null,
         materialId: values.materialId ?? '',
+        material: values.material ?? null,
         goodsValue: values.goodsValue ?? null,
         hsnCode: values.hsnCode ?? '',
         materialGroup: values.materialGroup ?? '',
@@ -3553,11 +3555,18 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       this.editingShipmentIndex = index;
       // Set lazy-dropdown seeds for GHU and material edit-mode display
       this.selectedGhuOption = values.ghuid ? { id: values.ghuid, nameCode: values.ghuName } : null;
-      this.selectedMaterialOption = null; // no materialName stored; will load on open
-      // const matOpt = this.containsOptions.find((o: any) => o.value === values.materialId);
-      // if (matOpt?.data) this.selectedMaterialOption = matOpt.data;
-      this.containsOptions.set([{...values?.material}]);
-      this.selectedMaterialOption=values?.material||{};
+      const mat = values?.material;
+      if (mat?.id) {
+        this.selectedMaterialOption = mat;
+        const optObj = { label: mat.nameCode, value: mat.id, data: mat };
+        this.containsOptions.update(opts => {
+          const idx = opts.findIndex((o: any) => o.value === mat.id);
+          if (idx === -1) return [...opts, optObj];
+          const updated = [...opts]; updated[idx] = optObj; return updated;
+        });
+      } else {
+        this.selectedMaterialOption = null;
+      }
       this.currentGhuSerials = Array.isArray(values.serialNo)
         ? values.serialNo.map((s: any) => typeof s === 'object' ? s.serialNo : s).filter(Boolean)
         : [];
@@ -6394,6 +6403,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   onMaterialOptionSelect(item: any): void {
     if (!item) return;
     this.selectedMaterialOption = item;
+    this.tempShipmentForm.patchValue({ material: item });
     const optObj = { label: item.nameCode, value: item.id, data: item };
     this.containsOptions.update(opts => {
       const idx = opts.findIndex((o: any) => o.value === item.id);

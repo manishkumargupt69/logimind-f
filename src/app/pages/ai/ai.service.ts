@@ -2,9 +2,19 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders, HttpResponse } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
 import { Observable } from 'rxjs';
-import { API_MODULE_ENDPOINTS, CLIENT_API_ASSIGNMENT_ENDPOINTS, UTILITIES_ENDPOINTS, CLIENT_API_CONFIG_ENDPOINTS, CLIENT_ENDPOINTS, API_LOG_EXECUTION_ENDPOINTS, CLIENT_API_SCHEDULE_ENDPOINTS, CHATBOT_ADMIN_ENDPOINTS } from '@/apiEndPoint';
+import { API_MODULE_ENDPOINTS, CLIENT_API_ASSIGNMENT_ENDPOINTS, UTILITIES_ENDPOINTS, CLIENT_API_CONFIG_ENDPOINTS, CLIENT_ENDPOINTS, API_LOG_EXECUTION_ENDPOINTS, CLIENT_API_SCHEDULE_ENDPOINTS, CHATBOT_ADMIN_ENDPOINTS, AI_DOCUMENT_TYPE, AI_SUB_DOCUMENT_TYPE } from '@/apiEndPoint';
 import { INTERCEPTOR_HEADERS } from 'src/auth-interceptor';
 import { ApiClientService } from '@/core/api/api-client.service';
+
+export interface ChatStreamEvent {
+  type?: 'thinking' | 'chunk' | 'final_result' | 'done';
+  message?: string;
+  chunk?: string;
+  finalResult?: string;
+  chatId?: string | null;
+  answer?: string;
+  data?: any;
+}
 
 @Injectable({
   providedIn: 'root'
@@ -12,8 +22,58 @@ import { ApiClientService } from '@/core/api/api-client.service';
 export class AiService {
   constructor(private http: HttpClient, private apiClient: ApiClientService) { }
 
+  // AI Document Type methods
+  getAiDocumentTypes(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrls.api}${AI_DOCUMENT_TYPE['GET_ALL']}`, payload);
+  }
+
+  getAiDocumentTypeDetails(id: string): Observable<any> {
+    return this.http.post(`${environment.baseUrls.api}${AI_DOCUMENT_TYPE['GET_DETAIL']}/${id}`, {});
+  }
+
+  addAiDocumentType(data: any): Observable<any> {
+    return this.http.post(`${environment.baseUrls.api}${AI_DOCUMENT_TYPE['ADD']}`, data);
+  }
+
+  updateAiDocumentType(id: string, data: any): Observable<any> {
+    return this.http.put(`${environment.baseUrls.api}${AI_DOCUMENT_TYPE['UPDATE']}/${id}`, data);
+  }
+
+  deleteAiDocumentType(ids: string[]): Observable<any> {
+    return this.http.request('delete', `${environment.baseUrls.api}${AI_DOCUMENT_TYPE['DELETE']}`, {
+      body: { ids }
+    });
+  }
+
+  // AI Sub Document Type methods
+  getAiSubDocumentTypes(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrls.api}${AI_SUB_DOCUMENT_TYPE['GET_ALL']}`, payload);
+  }
+
+  getAiSubDocumentTypeDetails(id: string): Observable<any> {
+    return this.http.post(`${environment.baseUrls.api}${AI_SUB_DOCUMENT_TYPE['GET_DETAIL']}/${id}`, {});
+  }
+
+  addAiSubDocumentType(data: any): Observable<any> {
+    return this.http.post(`${environment.baseUrls.api}${AI_SUB_DOCUMENT_TYPE['ADD']}`, data);
+  }
+
+  updateAiSubDocumentType(id: string, data: any): Observable<any> {
+    return this.http.put(`${environment.baseUrls.api}${AI_SUB_DOCUMENT_TYPE['UPDATE']}/${id}`, data);
+  }
+
+  deleteAiSubDocumentType(ids: string[]): Observable<any> {
+    return this.http.request('delete', `${environment.baseUrls.api}${AI_SUB_DOCUMENT_TYPE['DELETE']}`, {
+      body: { ids }
+    });
+  }
+
   getVoiceLogs(payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrls.api}${UTILITIES_ENDPOINTS['SEARCH_VOICE_CALL_LOGS']}`, payload);
+  }
+
+  updateVoiceCallLogFeedback(callNumber: string, payload: { feedback: string }): Observable<any> {
+    return this.apiClient.put(`${UTILITIES_ENDPOINTS['UPDATE_VOICE_CALL_LOGS']}/${callNumber}`, payload);
   }
 
   getApi(payload: any): Observable<any> {
@@ -128,10 +188,13 @@ export class AiService {
    * POST /api/chatBot/ai-chat-stream  body: { query: string, chatId: string | null }
    * Response: text/event-stream — emits each SSE data chunk alongside any chatId returned by the server.
    */
-  chatWithAIStream(messages: Array<{ role: string; content: string }>, chatId: string | null): Observable<{ chunk?: string; chatId?: string | null }> {
+  chatWithAIStream(
+    messages: Array<{ role: string; content: string }>,
+    chatId: string | null
+  ): Observable<ChatStreamEvent> {
     const query = [...messages].reverse().find((m) => m.role === 'user')?.content ?? '';
 
-    return new Observable<{ chunk?: string; chatId?: string | null }>((observer) => {
+    return new Observable<ChatStreamEvent>((observer) => {
       let cancelled = false;
       const controller = new AbortController();
 
@@ -185,48 +248,42 @@ export class AiService {
 
             buffer += decoder.decode(value, { stream: true });
 
-            // Parse proper SSE format: individual events are separated by double newlines.
-            // Each event block has "event: <type>" and "data: <json>" lines.
-            const sseEvents = buffer.split('\n\n');
-            // Keep the last (potentially incomplete) block in the buffer for the next read.
-            buffer = sseEvents.pop() ?? '';
+            // Process buffer line by line or event block by event block immediately
+            const lines = buffer.split('\n');
+            // Keep incomplete line in buffer
+            buffer = lines.pop() ?? '';
 
-            for (const eventBlock of sseEvents) {
-              if (!eventBlock.trim()) continue;
+            let currentEvent = '';
+            let currentData = '';
 
-              let eventType = '';
-              let dataStr = '';
-
-              for (const line of eventBlock.split('\n')) {
-                if (line.startsWith('event:')) {
-                  eventType = line.slice(6).trim();
-                } else if (line.startsWith('data:')) {
-                  dataStr = line.slice(5).trim();
+            for (const line of lines) {
+              const trimmed = line.trim();
+              if (trimmed.startsWith('event:')) {
+                currentEvent = trimmed.slice(6).trim();
+              } else if (trimmed.startsWith('data:')) {
+                currentData = trimmed.slice(5).trim();
+              } else if (trimmed === '') {
+                // Empty line signifies end of an SSE event block
+                if (currentData) {
+                  this.processSseEvent(currentEvent, currentData, observer);
+                  currentEvent = '';
+                  currentData = '';
                 }
               }
+            }
+          }
 
-              if (!dataStr) continue;
-
-              try {
-                const parsed = JSON.parse(dataStr) as Record<string, unknown>;
-
-                if (eventType === 'thinking') {
-                  // Emit the thinking message as a status chunk.
-                  // The component detects status chunks by the trailing "…".
-                  const message = (parsed['message'] as string | undefined);
-                  if (message != null) observer.next({ chunk: message });
-                } else if (eventType === 'chunk') {
-                  const chunk = (parsed['chunk'] as string | undefined);
-                  if (chunk != null) observer.next({ chunk });
-                } else if (eventType === 'done') {
-                  // The done event carries the chatId to associate with this session.
-                  const chatId =
-                    (parsed['chatId'] as string | undefined) ??
-                    (parsed['sessionId'] as string | undefined) ??
-                    undefined;
-                  if (chatId != null) observer.next({ chatId });
-                }
-              } catch { /* skip malformed SSE data */ }
+          // Process any remaining complete event in buffer after loop finishes
+          if (buffer.trim()) {
+            let currentEvent = '';
+            let currentData = '';
+            for (const line of buffer.split('\n')) {
+              const trimmed = line.trim();
+              if (trimmed.startsWith('event:')) currentEvent = trimmed.slice(6).trim();
+              else if (trimmed.startsWith('data:')) currentData = trimmed.slice(5).trim();
+            }
+            if (currentData) {
+              this.processSseEvent(currentEvent, currentData, observer);
             }
           }
           observer.complete();
@@ -242,6 +299,29 @@ export class AiService {
         controller.abort();
       };
     });
+  }
+
+  private processSseEvent(eventType: string, dataStr: string, observer: any): void {
+    try {
+      const parsed = JSON.parse(dataStr) as Record<string, unknown>;
+      if (eventType === 'thinking') {
+        const message = (parsed['message'] as string | undefined);
+        if (message != null) observer.next({ type: 'thinking', message });
+      } else if (eventType === 'chunk') {
+        const chunk = (parsed['chunk'] as string | undefined);
+        if (chunk != null) observer.next({ type: 'chunk', chunk });
+      } else if (eventType === 'final_result') {
+        const finalResult = (parsed['final_result'] as string | undefined) ?? (parsed['answer'] as string | undefined);
+        observer.next({ type: 'final_result', finalResult, data: parsed });
+      } else if (eventType === 'done') {
+        const chatId =
+          (parsed['chatId'] as string | undefined) ??
+          (parsed['sessionId'] as string | undefined) ??
+          undefined;
+        const answer = (parsed['answer'] as string | undefined) ?? (parsed['final_result'] as string | undefined);
+        observer.next({ type: 'done', chatId, answer, data: parsed });
+      }
+    } catch { /* skip malformed SSE data */ }
   }
 
   getChatSession(payload: any): Observable<any> {

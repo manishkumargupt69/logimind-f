@@ -65,6 +65,7 @@ interface bookingJob {
   consignee: string;
   totalWeight: number;
   totalVolume: number;
+  totalDistance?: number;
   maxWeight: number;
   cnType?: string;
   loadWeightUom?: string;
@@ -637,7 +638,7 @@ export class TransportJobPlanningComponent implements OnInit {
 
   private getJobWeightKg(job: bookingJob): number {
     const sourceUom = this.extractJobWeightUom(job) || job?.sourceWeightUom || job?.loadWeightUom;
-    return this.convertWeightToKg(job?.bookingRequest?.totalWeight ?? job?.totalWeight ?? 0, sourceUom);
+    return this.convertWeightToKg(job?.totalWeight ?? job?.bookingRequest?.totalWeight ?? 0, sourceUom);
   }
 
   private extractJobVolumeUom(job: bookingJob): string {
@@ -691,13 +692,13 @@ export class TransportJobPlanningComponent implements OnInit {
 
   private normalizeJobToKg(job: bookingJob): bookingJob {
     const sourceUom = this.extractJobWeightUom(job) || job?.loadWeightUom || 'KG';
-    const totalWeightInKg = this.convertWeightToKg(job?.bookingRequest?.totalWeight ?? job?.totalWeight ?? 0, sourceUom);
+    const totalWeightInKg = this.convertWeightToKg(job?.totalWeight ?? job?.bookingRequest?.totalWeight ?? 0, sourceUom);
     const sourceVolumeUom = this.extractJobVolumeUom(job) || job?.sourceVolumeUom || job?.loadVolumeUom || job?.volumeUom || 'CFT';
-    const totalVolumeInCft = this.convertVolumeToCft(job?.bookingRequest?.totalVolume ?? job?.totalVolume ?? 0, sourceVolumeUom);
+    const totalVolumeInCft = this.convertVolumeToCft(job?.totalVolume ?? job?.bookingRequest?.totalVolume ?? 0, sourceVolumeUom);
 
     return {
       ...job,
-      routeKm: job?.bookingRequest?.totalDistance ?? job?.routeKm ?? 0,
+      routeKm: job?.totalDistance ?? job?.bookingRequest?.totalDistance ?? job?.routeKm ?? 0,
       sourceWeightUom: this.normalizeWeightUom(sourceUom),
       loadWeightUom: 'KG',
       sourceVolumeUom: this.normalizeVolumeUom(sourceVolumeUom),

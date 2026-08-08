@@ -35,6 +35,23 @@ export const AI_ROUTES: Routes = [
                 path: 'chatbot-session',
                 data: { breadcrumb: 'Chat Session' },
                 loadComponent: () => import('./chat-session/chat-session.component').then((m) => m.ChatSessionComponent)
+            },
+            {
+                path: 'ai-document-type',
+                data: { breadcrumb: 'AI Document Type' },
+                loadComponent: () => import('./ai-document-type/ai-document-type.component').then(m => m.AiDocumentTypeComponent)
+            },
+            {
+                path: 'ai-document-type/form',
+                data: { breadcrumb: 'AI Document Type Form' },
+                loadComponent: () => import('@/shared/master-form.component').then(m => m.MasterFormComponent),
+                canActivate: [FormAccessGuard]
+            },
+            {
+                path: 'ai-sub-document-type/form',
+                data: { breadcrumb: 'AI Sub Document Type Form' },
+                loadComponent: () => import('@/shared/master-form.component').then(m => m.MasterFormComponent),
+                canActivate: [FormAccessGuard]
             }
         ]
     }

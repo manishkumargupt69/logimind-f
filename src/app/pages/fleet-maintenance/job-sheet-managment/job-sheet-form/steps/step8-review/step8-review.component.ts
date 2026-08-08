@@ -81,12 +81,7 @@ export class Step8ReviewComponent implements OnInit {
     };
 
     let singleValue = Number(getVal('singleValue')) || 0;
-    const approxTotal = Number(getVal('approxTotalAmount')) || Number(getVal('totalValue')) || Number(issueData?.totalValue) || Number(getVal('totalAmount')) || 0;
-
-    if (!singleValue && approxTotal > 0) {
-      const stockQty = Number(getVal('availableQty')) || Number(getVal('stockQty')) || Number(issueData?.stockQty) || 0;
-      singleValue = stockQty > 0 ? (approxTotal / stockQty) : approxTotal;
-    }
+    const approxTotal = Number(getVal('approxTotalAmount')) || 0;
 
     const approvedQty = getVal('approvedQty');
     const requiredQty = getVal('requiredQty') || 0;
@@ -98,8 +93,12 @@ export class Step8ReviewComponent implements OnInit {
       effectiveQty = Number(requiredQty) || 0;
     }
 
+    if (!singleValue && approxTotal > 0 && effectiveQty > 0) {
+      singleValue = approxTotal / effectiveQty;
+    }
+
     const calcTotal = (singleValue || 0) * (effectiveQty || 0);
-    return calcTotal > 0 ? calcTotal : approxTotal;
+    return calcTotal > 0 ? calcTotal : (approxTotal > 0 ? approxTotal : 0);
   }
 
   ngOnInit(): void {
