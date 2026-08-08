@@ -34,8 +34,8 @@ export class AiDocumentTypeComponent implements OnInit, OnDestroy {
   showDelete = true;
   showView = true;
   showSubDocumentForm = true;
-  moduleName = '';
-  componentName = '';
+  moduleName = 'AI';
+  componentName = 'AI Document Type';
   columnDefs = [];
   defaultColDef = {
     resizable: true,
@@ -78,13 +78,10 @@ export class AiDocumentTypeComponent implements OnInit, OnDestroy {
         this.componentName = params['componentName'];
         sessionStorage.setItem('currentModule', this.moduleName);
         sessionStorage.setItem('currentComponent', this.componentName);
-      } else {
-        this.moduleName = sessionStorage.getItem('currentModule') || '';
-        this.componentName = sessionStorage.getItem('currentComponent') || '';
       }
+      this.setToolbarPermissions();
     });
     this.getData(this.lastPayload);
-    this.setToolbarPermissions();
   }
 
   onTablePayload(payload: any) {
@@ -93,13 +90,21 @@ export class AiDocumentTypeComponent implements OnInit, OnDestroy {
   }
 
   setToolbarPermissions() {
-    if (this.moduleName && this.componentName) {
-      const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
+    const mod = this.moduleName || 'AI';
+    const comp = this.componentName || 'AI Document Type';
+    const permissions = this.roleManagementService.getPermissionsForComponent(mod, comp);
+    if (Array.isArray(permissions) && permissions.length > 0) {
       this.showView = permissions.includes('read');
-      this.showAdd = permissions.includes('write');
-      this.showEdit = permissions.includes('write');
+      this.showAdd = permissions.includes('write') || permissions.includes('create');
+      this.showEdit = permissions.includes('write') || permissions.includes('update');
       this.showDelete = permissions.includes('delete');
-      this.showSubDocumentForm = permissions.includes('write');
+      this.showSubDocumentForm = permissions.includes('write') || permissions.includes('create') || permissions.includes('update');
+    } else {
+      this.showView = true;
+      this.showAdd = true;
+      this.showEdit = true;
+      this.showDelete = true;
+      this.showSubDocumentForm = true;
     }
   }
 
