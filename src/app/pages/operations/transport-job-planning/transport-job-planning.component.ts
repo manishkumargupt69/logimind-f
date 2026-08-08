@@ -777,6 +777,7 @@ export class TransportJobPlanningComponent implements OnInit {
       const selectedData = option.data || option;
       this.selectedVehicleType = selectedData;
       this.selectedVehicleTypeOption = structuredClone(selectedData);
+      this.checkVehicleTypeCapacityUom(selectedData);
     }
   }
 
@@ -792,6 +793,27 @@ export class TransportJobPlanningComponent implements OnInit {
       const selectedData = found.data || found;
       this.selectedVehicleType = selectedData;
       this.selectedVehicleTypeOption = structuredClone(selectedData);
+      this.checkVehicleTypeCapacityUom(selectedData);
+    }
+  }
+
+  private checkVehicleTypeCapacityUom(selectedData: any): void {
+    if (!selectedData) {
+      return;
+    }
+    const capacityUom =
+      selectedData?.capacityUom ??
+      selectedData?.data?.capacityUom ??
+      selectedData?.uom ??
+      selectedData?.data?.uom ??
+      selectedData?.capacityUOM ??
+      selectedData?.vehicleTypeData?.capacityUom;
+
+    if (!capacityUom || String(capacityUom).trim() === '') {
+      this.utilityService.showWarn(
+        this.t('errorMessages.capacityUomNotDefined', 'Capacity UOM is not defined for the selected vehicle type.'),
+        this.t('buttons.close', 'Close')
+      );
     }
   }
 
@@ -830,6 +852,7 @@ export class TransportJobPlanningComponent implements OnInit {
       if (vType.id) {
         this.hubLoadingForm.patchValue({ vehicleType: vType.id }, { emitEvent: false });
       }
+      this.checkVehicleTypeCapacityUom(vType);
     }
   }
 
