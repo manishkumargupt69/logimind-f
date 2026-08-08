@@ -191,7 +191,13 @@ export class MechanicWorkScreenComponent implements OnInit {
       return;
     }
 
-    this.startForm.reset({ startDate: new Date(), remarks: '' });
+    const now = new Date();
+    this.maxDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59);
+    this.startForm.reset();
+    this.startForm.patchValue({
+      startDate: now,
+      remarks: ''
+    });
     this.showStartDialog = true;
     this.cdr.markForCheck();
   }
@@ -229,8 +235,11 @@ export class MechanicWorkScreenComponent implements OnInit {
       return;
     }
 
-    this.endForm.reset({
-      endDate: new Date(),
+    const now = new Date();
+    this.maxDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59);
+    this.endForm.reset();
+    this.endForm.patchValue({
+      endDate: now,
       remarks: ''
     });
     this.materialsFormArray.clear();

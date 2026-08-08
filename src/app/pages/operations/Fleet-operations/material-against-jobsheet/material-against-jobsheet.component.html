@@ -161,6 +161,15 @@
       <div class="col-span-6 font-semibold font-bold text-blue-700">
         {{ selectedMaterialForReturn.toBeReturnedQty || 0 }}
       </div>
+
+      <div class="col-span-5 font-medium text-gray-600">{{ t('label.stockQuantity', 'Stock Quantity') }}</div>
+      <div class="col-span-1 text-center">:</div>
+      <div class="col-span-6 font-semibold">
+        <span
+          class="px-2 py-0.5 bg-green-100 text-green-800 rounded border border-green-200 inline-block font-semibold">
+          {{ inventoryStockQty }}
+        </span>
+      </div>
     </div>
 
     <!-- Input Fields -->
