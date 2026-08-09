@@ -476,6 +476,31 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   selectedRelatedBrCn: any = null;
   addCnPrefillBookingRequest: any = null;
   currentBookingNo = '';
+  currentGcNumber = '';
+
+  get displayBrNo(): string {
+    return (
+      this.currentBookingNo ||
+      this.selectedData?.bookingNo ||
+      this.selectedData?.booking?.bookingNo ||
+      this.prefillBookingRequest?.bookingNo ||
+      this.bookingForm?.get('bookingNo')?.value ||
+      ''
+    );
+  }
+
+  get displayCnNo(): string {
+    return (
+      this.currentGcNumber ||
+      this.selectedData?.gcNumber ||
+      (Array.isArray(this.selectedData?.gcs)
+        ? this.selectedData.gcs.map((g: any) => g?.gcNumber).filter(Boolean).join(', ')
+        : '') ||
+      this.prefillBookingRequest?.gcNumber ||
+      this.bookingForm?.get('gcNumber')?.value ||
+      ''
+    );
+  }
 
   // CN (Add) only: select a Booking to prefill CN
   bookingRequestOptions: Array<{ label: string; value: string; data?: any }> = [];
@@ -2143,6 +2168,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         const mockBookingData = response?.data?.data;
         if (!mockBookingData) return;
         this.currentBookingNo = mockBookingData?.bookingNo || mockBookingData?.booking?.bookingNo || this.currentBookingNo;
+        this.currentGcNumber = mockBookingData?.gcNumber || (Array.isArray(mockBookingData?.gcs) ? mockBookingData.gcs.map((gc: any) => gc?.gcNumber).filter(Boolean).join(', ') : '') || this.currentGcNumber;
         this.setRelatedBrCnItems(mockBookingData);
 
         // Patch customer, consignor, consignee first
