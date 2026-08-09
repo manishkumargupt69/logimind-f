@@ -27,6 +27,42 @@
         </div>
       </div>
 
+      <!-- Edit Mode Header Bar (Fixed above tabs on all tabs) -->
+      <div *ngIf="isEditMode" class="edit-mode-header-bar flex items-center gap-6 px-4 py-1 mb-2 bg-blue-50 border border-blue-200 rounded-md text-sm">
+        <ng-container *ngIf="fromPage === 'BR' || fromPage?.toUpperCase() === 'BR'">
+          <div *ngIf="displayBrNo" class="flex items-center gap-1.5">
+            <span class="font-medium text-gray-600">{{ t('label.brNo', 'BR No.') }}:</span>
+            <span class="font-bold text-blue-900">{{ displayBrNo }}</span>
+          </div>
+          <div *ngIf="displayCnNo" class="flex items-center gap-1.5">
+            <span class="font-medium text-gray-600">{{ t('label.cnNo', 'CN No.') }}:</span>
+            <span class="font-bold text-blue-900">{{ displayCnNo }}</span>
+          </div>
+        </ng-container>
+
+        <ng-container *ngIf="fromPage === 'CN' || fromPage?.toUpperCase() === 'CN'">
+          <div *ngIf="displayCnNo" class="flex items-center gap-1.5">
+            <span class="font-medium text-gray-600">{{ t('label.cnNo', 'CN No.') }}:</span>
+            <span class="font-bold text-blue-900">{{ displayCnNo }}</span>
+          </div>
+          <div *ngIf="displayBrNo" class="flex items-center gap-1.5">
+            <span class="font-medium text-gray-600">{{ t('label.brNo', 'BR No.') }}:</span>
+            <span class="font-bold text-blue-900">{{ displayBrNo }}</span>
+          </div>
+        </ng-container>
+
+        <ng-container *ngIf="fromPage !== 'BR' && fromPage?.toUpperCase() !== 'BR' && fromPage !== 'CN' && fromPage?.toUpperCase() !== 'CN'">
+          <div *ngIf="displayBrNo" class="flex items-center gap-1.5">
+            <span class="font-medium text-gray-600">{{ t('label.brNo', 'BR No.') }}:</span>
+            <span class="font-bold text-blue-900">{{ displayBrNo }}</span>
+          </div>
+          <div *ngIf="displayCnNo" class="flex items-center gap-1.5">
+            <span class="font-medium text-gray-600">{{ t('label.cnNo', 'CN No.') }}:</span>
+            <span class="font-bold text-blue-900">{{ displayCnNo }}</span>
+          </div>
+        </ng-container>
+      </div>
+
       <div class="stepper-container">
         <div class="stepper">
           <!-- UPDATED: Added Tab Visibility Check for Stepper Buttons -->
