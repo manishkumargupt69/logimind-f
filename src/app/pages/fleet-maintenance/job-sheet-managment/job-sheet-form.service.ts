@@ -194,7 +194,7 @@ export class JobSheetFormService {
           include: { itemGroup: true, itemSubGroup: true, item: true, stockStatus: true, inventoryStatus: true },
           orderBy: { lineNo: "asc" },
         },
-        mechanics: { include: { workSubGroup: true } },
+        mechanics: { include: { workSubGroup: true, status: { select: { codeValue: true } } } },
       },
     });
   }

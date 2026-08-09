@@ -2096,6 +2096,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "requiredQtyRequired": "Required Qty is required",
         "uomRequired": "UoM is required",
         "approvedQtyExceeded": "Approved quantity cannot exceed required quantity",
+        "approvedQtyMustBePositive": "Approved quantity must be greater than 0",
         "thisFieldIsRequired": "This field is required.",
         "timeFromBeforeTimeTo": "Time From must be before Time To.",
         "timeToAfterTimeFrom": "Time To must be after Time From.",

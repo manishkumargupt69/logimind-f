@@ -14,11 +14,15 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { primeNgModules } from '@/importPrimeNg';
 import { TranslationService } from '@/core/i18n/translation.service';
+import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
+
+interface InfoMechanic { index: number; name: string; workItem: string; }
+interface InfoMaterial { index: number; itemName: string; issuedQty: number; consumedQty: number; approvedQty: number; }
 
 @Component({
   selector: 'app-job-sheet-managment',
   standalone: true,
-  imports: [MasterListComponent, ConfirmDialogModule, CommonModule, FormsModule, primeNgModules],
+  imports: [MasterListComponent, ConfirmDialogModule, CommonModule, FormsModule, primeNgModules, SortableFilterTableComponent],
   providers: [ConfirmationService, MessageService],
   templateUrl: './job-sheet-managment.component.html',
   styleUrl: './job-sheet-managment.component.scss'
@@ -35,7 +39,7 @@ export class JobSheetManagmentComponent implements OnInit {
   printConfig = {
     endPoint: JOB_SHEET_MANAGMENT_ENDPOINTS.GET_DETAIL,
     print: true
-  }
+  };
 
   readonly tableKey = 'JOB-SHEET';
 
@@ -52,13 +56,40 @@ export class JobSheetManagmentComponent implements OnInit {
 
   selectedRow: any = null;
 
-  // Operationally Close Modal State
+  // ── Operationally Close Modal State ────────────────────────────────────────
   showCloseDialog = false;
   selectedJobSheetForClose: any = null;
   materials: any[] = [];
   loadingMaterials = false;
   submittingClose = false;
 
+  // ── Job Sheet Info Dialog State ────────────────────────────────────────────
+  showInfoDialog = false;
+  loadingInfo = false;
+  infoMechanicViewMode: 'table' | 'card' = 'table';
+
+  infoJobSheet: {
+    jobSheetNumber: string;
+    vehicleNumber: string;
+    mechanics: { name: string; workItem: string }[];
+    materials: { itemName: string; issuedQty: number; consumedQty: number; approvedQty: number }[];
+  } | null = null;
+
+  readonly mechanicTableColumns: SortableFilterColumn[] = [
+    { key: 'index', header: '#', sortable: false, filterable: false, align: 'center', minWidth: '48px' },
+    { key: 'name', header: 'Mechanic Name', sortable: true, filterable: true },
+    { key: 'workItem', header: 'Assigned Work List / Work Item', sortable: true, filterable: true },
+  ];
+
+  readonly materialTableColumns: SortableFilterColumn[] = [
+    { key: 'index', header: '#', sortable: false, filterable: false, align: 'center', minWidth: '48px' },
+    { key: 'itemName', header: 'Item Name', sortable: true, filterable: true },
+    { key: 'issuedQty', header: 'Issued Qty', sortable: true, filterable: false, align: 'center' },
+    { key: 'consumedQty', header: 'Consumed Qty', sortable: true, filterable: false, align: 'center' },
+    { key: 'approvedQty', header: 'Approved Qty', sortable: true, filterable: false, align: 'center' },
+  ];
+
+  // ── Table State ────────────────────────────────────────────────────────────
   rowData: any[] = [];
   totalItems = 0;
   lastPayload: any = {
@@ -72,7 +103,7 @@ export class JobSheetManagmentComponent implements OnInit {
     }
   };
 
-  columnDefs: (ColDef & { isDate?: boolean; isDateTime?: boolean })[] = []
+  columnDefs: (ColDef & { isDate?: boolean; isDateTime?: boolean })[] = [];
 
   ngOnInit(): void {
     this.getData(this.lastPayload);
@@ -161,7 +192,7 @@ export class JobSheetManagmentComponent implements OnInit {
   onDeleteAction(item: any): void {
     if (!item) return;
     const selected = Array.isArray(item) ? item : [item];
-    const ids = selected.map(i => typeof i === 'string' ? i : i?.id).filter(Boolean);
+    const ids = selected.map((i: any) => typeof i === 'string' ? i : i?.id).filter(Boolean);
     if (ids.length === 0) return;
 
     this.confirmationService.confirm({
@@ -169,7 +200,7 @@ export class JobSheetManagmentComponent implements OnInit {
       header: 'Confirm Deletion',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        const deleteRequests = ids.map(id => this.jobSheetService.deleteJobSheet(id));
+        const deleteRequests = ids.map((id: string) => this.jobSheetService.deleteJobSheet(id));
         forkJoin(deleteRequests).subscribe({
           next: () => {
             this.utilityService.showSuccess('Job sheet deleted successfully');
@@ -188,6 +219,113 @@ export class JobSheetManagmentComponent implements OnInit {
     if (Array.isArray(this.selectedRow)) return this.selectedRow.length === 1;
     return true;
   }
+
+  // ── Job Sheet Info ─────────────────────────────────────────────────────────
+
+  onJobSheetInfo(item: any): void {
+    const selected = Array.isArray(item) ? item[0] : item;
+    if (!selected || !selected.id) return;
+
+    this.infoJobSheet = null;
+    this.loadingInfo = true;
+    this.infoMechanicViewMode = 'table';
+    this.showInfoDialog = true;
+
+    this.jobSheetService.getJobSheetDetail(selected.id).subscribe({
+      next: (res: any) => {
+        this.loadingInfo = false;
+        const detail = res?.data?.data || res?.data || res || {};
+
+        const vehicleNumber =
+          detail.vehicle?.vehicleNumber ||
+          detail.vehicleNumber ||
+          selected.vehicle?.vehicleNumber ||
+          selected.vehicleNumber ||
+          '—';
+
+        const rawMechanics: any[] = detail.mechanics || detail.jobSheetMechanics || detail.mechanicAssignments || [];
+        const rawWorkItems: any[] = detail.jobSheetWorkItems || detail.workItems || detail.jobSheetWorkItem || [];
+
+        let mechanics: { name: string; workItem: string }[] = [];
+
+        if (rawMechanics.length > 0) {
+          mechanics = rawMechanics.map((m: any) => ({
+            name:
+              m.mechanic?.nameCode ||
+              m.mechanic?.name ||
+              m.nameCode ||
+              m.name ||
+              m.mechanicName ||
+              '—',
+            workItem:
+              m.workItem?.itemName ||
+              m.workItem?.nameCode ||
+              m.workItem?.name ||
+              m.workSubGroup?.itemWorkSubGroup?.codeValue ||
+              m.workSubGroup?.codeValue ||
+              m.workSubGroup?.description ||
+              m.workSubGroupName ||
+              m.workItemName ||
+              m.itemName ||
+              m.currentWorkItem ||
+              '—',
+          }));
+        } else if (rawWorkItems.length > 0) {
+          rawWorkItems.forEach((wi: any) => {
+            const wiName =
+              wi.workItem?.itemName ||
+              wi.workItem?.nameCode ||
+              wi.workSubGroup?.itemWorkSubGroup?.codeValue ||
+              wi.workSubGroup?.codeValue ||
+              wi.itemName ||
+              wi.description ||
+              '—';
+            const wiMechanics: any[] = wi.mechanics || wi.assignedMechanics || (wi.mechanic ? [wi.mechanic] : []);
+            wiMechanics.forEach((m: any) => {
+              mechanics.push({
+                name: m.mechanic?.nameCode || m.mechanic?.name || m.nameCode || m.name || m.mechanicName || '—',
+                workItem: wiName
+              });
+            });
+          });
+        }
+
+        const rawMaterials: any[] = detail.materialRequirements || detail.materials || [];
+        const mats = rawMaterials.map((m: any) => ({
+          itemName: m.itemName || m.item?.nameCode || m.item?.itemName || m.itemCode || '—',
+          issuedQty: m.issuedQty ?? 0,
+          consumedQty: m.consumedQty ?? 0,
+          approvedQty: m.approvedQty ?? m.requiredQty ?? 0,
+        }));
+
+        this.infoJobSheet = {
+          jobSheetNumber: detail.jobSheetNumber || selected.jobSheetNumber || '—',
+          vehicleNumber,
+          mechanics,
+          materials: mats,
+        };
+      },
+      error: () => {
+        this.loadingInfo = false;
+        this.utilityService.showError(this.t('errorMessages.failedToLoadDetails', 'Failed to load details'));
+        this.showInfoDialog = false;
+      }
+    });
+  }
+
+  get infoMechanicsForTable(): InfoMechanic[] {
+    return (this.infoJobSheet?.mechanics || []).map((m, i) => ({ index: i + 1, ...m }));
+  }
+
+  get infoMaterialsForTable(): InfoMaterial[] {
+    return (this.infoJobSheet?.materials || []).map((m, i) => ({ index: i + 1, ...m }));
+  }
+
+  onInfoDialogHide(): void {
+    this.infoJobSheet = null;
+  }
+
+  // ── Operationally Close ────────────────────────────────────────────────────
 
   onOperationallyClose(item: any): void {
     const selected = Array.isArray(item) ? item[0] : item;
