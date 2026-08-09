@@ -16,7 +16,7 @@ import { primeNgModules } from '@/importPrimeNg';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
 
-interface InfoMechanic { index: number; name: string; workItem: string; }
+interface InfoMechanic { index: number; name: string; workItem: string; status: string; startDate: string | Date | null; endDate: string | Date | null; }
 interface InfoMaterial { index: number; itemName: string; issuedQty: number; consumedQty: number; approvedQty: number; }
 
 @Component({
@@ -71,23 +71,30 @@ export class JobSheetManagmentComponent implements OnInit {
   infoJobSheet: {
     jobSheetNumber: string;
     vehicleNumber: string;
-    mechanics: { name: string; workItem: string }[];
+    mechanics: { name: string; workItem: string; status: string; startDate: string | Date | null; endDate: string | Date | null; }[];
     materials: { itemName: string; issuedQty: number; consumedQty: number; approvedQty: number }[];
   } | null = null;
 
-  readonly mechanicTableColumns: SortableFilterColumn[] = [
-    { key: 'index', header: '#', sortable: false, filterable: false, align: 'center', minWidth: '48px' },
-    { key: 'name', header: 'Mechanic Name', sortable: true, filterable: true },
-    { key: 'workItem', header: 'Assigned Work List / Work Item', sortable: true, filterable: true },
-  ];
+  get mechanicTableColumns(): SortableFilterColumn[] {
+    return [
+      { key: 'index', header: '#', sortable: false, filterable: false, align: 'center', minWidth: '48px' },
+      { key: 'name', header: this.t('label.mechanicName', 'Mechanic Name'), sortable: true, filterable: true },
+      { key: 'workItem', header: this.t('label.assignedWorkItem', 'Assigned Work List / Work Item'), sortable: true, filterable: true },
+      { key: 'status', header: this.t('label.workStatus', 'Work Status'), sortable: true, filterable: true, align: 'center' },
+      { key: 'startDate', header: this.t('label.startDate', 'Start Date'), sortable: true, filterable: true, align: 'center' },
+      { key: 'endDate', header: this.t('label.endDate', 'End Date'), sortable: true, filterable: true, align: 'center' },
+    ];
+  }
 
-  readonly materialTableColumns: SortableFilterColumn[] = [
-    { key: 'index', header: '#', sortable: false, filterable: false, align: 'center', minWidth: '48px' },
-    { key: 'itemName', header: 'Item Name', sortable: true, filterable: true },
-    { key: 'issuedQty', header: 'Issued Qty', sortable: true, filterable: false, align: 'center' },
-    { key: 'consumedQty', header: 'Consumed Qty', sortable: true, filterable: false, align: 'center' },
-    { key: 'approvedQty', header: 'Approved Qty', sortable: true, filterable: false, align: 'center' },
-  ];
+  get materialTableColumns(): SortableFilterColumn[] {
+    return [
+      { key: 'index', header: '#', sortable: false, filterable: false, align: 'center', minWidth: '48px' },
+      { key: 'itemName', header: this.t('label.itemName', 'Item Name'), sortable: true, filterable: true },
+      { key: 'issuedQty', header: this.t('label.issuedQty', 'Issued Qty'), sortable: true, filterable: false, align: 'center' },
+      { key: 'consumedQty', header: this.t('label.consumedQty', 'Consumed Qty'), sortable: true, filterable: false, align: 'center' },
+      { key: 'approvedQty', header: this.t('label.approvedQty', 'Approved Qty'), sortable: true, filterable: false, align: 'center' },
+    ];
+  }
 
   // ── Table State ────────────────────────────────────────────────────────────
   rowData: any[] = [];
@@ -246,7 +253,7 @@ export class JobSheetManagmentComponent implements OnInit {
         const rawMechanics: any[] = detail.mechanics || detail.jobSheetMechanics || detail.mechanicAssignments || [];
         const rawWorkItems: any[] = detail.jobSheetWorkItems || detail.workItems || detail.jobSheetWorkItem || [];
 
-        let mechanics: { name: string; workItem: string }[] = [];
+        let mechanics: { name: string; workItem: string; status: string; startDate: string | Date | null; endDate: string | Date | null; }[] = [];
 
         if (rawMechanics.length > 0) {
           mechanics = rawMechanics.map((m: any) => ({
@@ -269,6 +276,9 @@ export class JobSheetManagmentComponent implements OnInit {
               m.itemName ||
               m.currentWorkItem ||
               '—',
+            status: this.extractStatus(m),
+            startDate: m.startDate || m.startedAt || m.startTime || m.startDateTime || null,
+            endDate: m.endDate || m.endedAt || m.endTime || m.endDateTime || null,
           }));
         } else if (rawWorkItems.length > 0) {
           rawWorkItems.forEach((wi: any) => {
@@ -284,7 +294,10 @@ export class JobSheetManagmentComponent implements OnInit {
             wiMechanics.forEach((m: any) => {
               mechanics.push({
                 name: m.mechanic?.nameCode || m.mechanic?.name || m.nameCode || m.name || m.mechanicName || '—',
-                workItem: wiName
+                workItem: wiName,
+                status: this.extractStatus(m, this.extractStatus(wi)),
+                startDate: m.startDate || m.startedAt || wi.startDate || wi.startedAt || null,
+                endDate: m.endDate || m.endedAt || wi.endDate || wi.endedAt || null,
               });
             });
           });
@@ -311,6 +324,40 @@ export class JobSheetManagmentComponent implements OnInit {
         this.showInfoDialog = false;
       }
     });
+  }
+
+  extractStatus(m: any, defaultStatus = 'Pending'): string {
+    if (!m) return defaultStatus;
+    const s = m.status;
+    if (typeof s === 'string' && s.trim()) return s.trim();
+    if (s && typeof s === 'object') {
+      if (s.codeValue) return s.codeValue;
+      if (s.nameCode) return s.nameCode;
+      if (s.name) return s.name;
+      if (s.description) return s.description;
+    }
+    if (m.statusName) return m.statusName;
+    if (m.workStatus) return m.workStatus;
+    if (m.statusCode) return m.statusCode;
+    return defaultStatus;
+  }
+
+  getMechanicStatusClass(status?: string): string {
+    const norm = (status || '').toLowerCase().replace(/\s+/g, '');
+    if (norm.includes('hold')) return 'js-status-badge--hold';
+    if (norm.includes('start')) return 'js-status-badge--start';
+    if (norm.includes('resume')) return 'js-status-badge--resume';
+    if (norm.includes('end') || norm.includes('complet')) return 'js-status-badge--end';
+    return 'js-status-badge--pending';
+  }
+
+  getMechanicStatusIcon(status?: string): string {
+    const norm = (status || '').toLowerCase().replace(/\s+/g, '');
+    if (norm.includes('hold')) return 'pi pi-pause-circle';
+    if (norm.includes('start')) return 'pi pi-play-circle';
+    if (norm.includes('resume')) return 'pi pi-refresh';
+    if (norm.includes('end') || norm.includes('complet')) return 'pi pi-check-circle';
+    return 'pi pi-clock';
   }
 
   get infoMechanicsForTable(): InfoMechanic[] {

@@ -171,23 +171,88 @@
         <app-sortable-filter-table
           [data]="infoMechanicsForTable"
           [columns]="mechanicTableColumns"
+          [cellTemplates]="{ status: statusCellTemplate, startDate: startDateCellTemplate, endDate: endDateCellTemplate }"
           [emptyMessage]="t('info.mechanicNotAssigned', 'No mechanics assigned')"
           [rowsVisible]="8">
         </app-sortable-filter-table>
+
+        <ng-template #statusCellTemplate let-row>
+          <span class="js-status-badge" [ngClass]="getMechanicStatusClass(row.status)">
+            <i [ngClass]="getMechanicStatusIcon(row.status)"></i>
+            {{ row.status || 'Pending' }}
+          </span>
+        </ng-template>
+
+        <ng-template #startDateCellTemplate let-row>
+          <span class="text-xs font-medium text-gray-700">
+            {{ (row.startDate | date:'dd/MM/yyyy HH:mm') || '—' }}
+          </span>
+        </ng-template>
+
+        <ng-template #endDateCellTemplate let-row>
+          <span class="text-xs font-medium text-gray-700">
+            {{ (row.endDate | date:'dd/MM/yyyy HH:mm') || '—' }}
+          </span>
+        </ng-template>
       </div>
 
       <!-- CARD VIEW -->
       <div *ngIf="infoJobSheet.mechanics.length > 0 && infoMechanicViewMode === 'card'" class="js-mechanic-card-grid">
         <div *ngFor="let mech of infoJobSheet.mechanics; let i = index" class="js-mechanic-card">
-          <div class="js-mechanic-avatar"><i class="pi pi-user"></i></div>
-          <span class="js-mechanic-num">#{{ i + 1 }}</span>
-          <p class="js-mechanic-name" [title]="mech.name">{{ mech.name }}</p>
-          <div class="js-work-item-wrap">
-            <span class="js-work-item-label">{{ t('label.currentWorkItem', 'Work Item') }}</span>
-            <span class="js-work-item-value" [class.js-work-item-value--none]="mech.workItem === '—'">
-              {{ mech.workItem }}
+
+          <!-- Card Header: Avatar + Name + Status + Index -->
+          <div class="js-card-header flex items-center justify-between gap-2 pb-2 border-b border-gray-100">
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="js-mechanic-avatar-sm">
+                <i class="pi pi-user text-xs text-white"></i>
+              </div>
+              <div class="flex flex-col min-w-0">
+                <span class="js-mechanic-name-sm truncate" [title]="mech.name">{{ mech.name }}</span>
+                <span class="text-[10px] text-gray-400 font-medium">#{{ i + 1 }}</span>
+              </div>
+            </div>
+            <span class="js-status-badge shrink-0" [ngClass]="getMechanicStatusClass(mech.status)">
+              <i [ngClass]="getMechanicStatusIcon(mech.status)"></i>
+              {{ mech.status || 'Pending' }}
             </span>
           </div>
+
+          <!-- Card Body: Work Item -->
+          <div class="js-card-body flex flex-col gap-1.5 pt-2">
+            <div class="flex items-center justify-between text-xs gap-2">
+              <span class="text-gray-400 font-medium text-[11px] flex items-center gap-1 shrink-0">
+                <i class="pi pi-cog text-[11px] text-blue-500"></i>
+                {{ t('label.currentWorkItem', 'Work Item') }}:
+              </span>
+              <span class="js-work-item-pill truncate font-semibold" [title]="mech.workItem">
+                {{ mech.workItem }}
+              </span>
+            </div>
+
+            <!-- Card Footer: Dates (Start & End) -->
+            <div class="js-card-dates grid grid-cols-2 gap-1.5 pt-1.5 mt-1 border-t border-dashed border-gray-100 text-[11px]">
+              <div class="flex flex-col bg-slate-50 p-1.5 rounded border border-slate-100" [title]="t('label.startDate', 'Start Date')">
+                <span class="text-[10px] text-gray-400 uppercase font-semibold tracking-wider flex items-center gap-1">
+                  <i class="pi pi-play text-[9px] text-blue-500"></i>
+                  {{ t('label.start', 'Start') }}
+                </span>
+                <span class="font-medium text-gray-700 mt-0.5 text-[10.5px]">
+                  {{ (mech.startDate | date:'dd/MM/yyyy HH:mm') || '—' }}
+                </span>
+              </div>
+
+              <div class="flex flex-col bg-slate-50 p-1.5 rounded border border-slate-100" [title]="t('label.endDate', 'End Date')">
+                <span class="text-[10px] text-gray-400 uppercase font-semibold tracking-wider flex items-center gap-1">
+                  <i class="pi pi-check text-[9px] text-emerald-500"></i>
+                  {{ t('label.end', 'End') }}
+                </span>
+                <span class="font-medium text-gray-700 mt-0.5 text-[10.5px]">
+                  {{ (mech.endDate | date:'dd/MM/yyyy HH:mm') || '—' }}
+                </span>
+              </div>
+            </div>
+          </div>
+
         </div>
       </div>
     </div>
