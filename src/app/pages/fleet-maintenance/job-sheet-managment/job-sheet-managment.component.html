@@ -10,10 +10,19 @@
   [button1Tooltip]="t('buttons.operationallyClose', 'Operationally Close')"
   [button1Enable]="isSingleRowSelected"
   (button1Function)="onOperationallyClose($event)"
+  [button2Show]="true"
+  [button2Label]="t('buttons.jobSheetInfo', 'Job Sheet Info')"
+  [button2Icon]="'pi pi-info-circle'"
+  [button2Tooltip]="t('tooltips.jobSheetInfo', 'View Job Sheet Details')"
+  [button2Enable]="isSingleRowSelected"
+  (button2Function)="onJobSheetInfo($event)"
 >
 </app-master-list>
 <p-confirmDialog></p-confirmDialog>
 
+<!-- ═══════════════════════════════════════════════════════════
+     Operationally Close Dialog
+     ═══════════════════════════════════════════════════════════ -->
 <p-dialog [(visible)]="showCloseDialog" [modal]="true" [draggable]="false" [resizable]="false"
   [style]="{ width: '800px', 'max-width': '95vw' }" [header]="t('dialogs.operationallyCloseJobSheet', 'Operationally Close Job Sheet')"
   appendTo=".layout-container" (onHide)="onCloseDialogHide()">
@@ -34,7 +43,7 @@
     <!-- Materials Table -->
     <div class="flex flex-col gap-2">
       <h5 class="font-bold text-sm text-gray-800">{{ t('label.materialRequirements', 'Material Requirements') }}</h5>
-      
+
       <div *ngIf="loadingMaterials" class="flex justify-center p-6">
         <p-progressSpinner styleClass="w-8 h-8" strokeWidth="4"></p-progressSpinner>
       </div>
@@ -61,12 +70,8 @@
               <td>
                 <span class="font-medium text-sm">{{ mat.itemName || mat.itemCode || '—' }}</span>
               </td>
-              <td class="text-center text-sm">
-                {{ mat.uomName || '—' }}
-              </td>
-              <td class="text-center text-sm">
-                {{ mat.issuedQty ?? 0 }}
-              </td>
+              <td class="text-center text-sm">{{ mat.uomName || '—' }}</td>
+              <td class="text-center text-sm">{{ mat.issuedQty ?? 0 }}</td>
               <td class="text-center">
                 <p-inputNumber [(ngModel)]="mat.consumedQty" [min]="0" styleClass="w-full text-center" inputStyleClass="text-center" class="w-full" placeholder="0"></p-inputNumber>
               </td>
@@ -83,6 +88,216 @@
         class="p-button-outlined p-button-secondary p-button-sm" (click)="showCloseDialog = false"></button>
       <button pButton type="button" [label]="t('buttons.closeOperationally', 'Close Operationally')" icon="pi pi-check"
         class="p-button p-button-primary p-button-sm" [loading]="submittingClose" (click)="submitOperationallyClose()"></button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<!-- ═══════════════════════════════════════════════════════════
+     Job Sheet Info Dialog
+     ═══════════════════════════════════════════════════════════ -->
+<p-dialog
+  [(visible)]="showInfoDialog"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: '860px', 'max-width': '96vw' }"
+  [header]="t('dialogs.jobSheetInfo', 'Job Sheet Info')"
+  appendTo=".layout-container"
+  (onHide)="onInfoDialogHide()"
+>
+
+  <!-- Loading state -->
+  <div *ngIf="loadingInfo" class="flex flex-col items-center justify-center py-12 gap-3">
+    <p-progressSpinner styleClass="w-10 h-10" strokeWidth="4"></p-progressSpinner>
+    <span class="text-sm text-gray-500">{{ t('info.loadingJobSheetDetails', 'Loading job sheet details…') }}</span>
+  </div>
+
+  <!-- Content -->
+  <div *ngIf="!loadingInfo && infoJobSheet" class="flex flex-col gap-5">
+
+    <!-- Hero: Job Sheet # + Vehicle -->
+    <div class="js-info-hero rounded-xl p-4 flex flex-wrap items-center gap-4">
+      <div class="flex items-center gap-2">
+        <span class="js-info-pill-label">{{ t('label.jobSheetNo', 'Job Sheet No') }}</span>
+        <span class="js-info-pill-value">{{ infoJobSheet.jobSheetNumber }}</span>
+      </div>
+      <div class="js-info-hero-divider"></div>
+      <div class="flex items-center gap-2">
+        <div class="js-vehicle-icon-wrap">
+          <i class="pi pi-truck text-white" style="font-size: 1.1rem;"></i>
+        </div>
+        <div class="flex flex-col">
+          <span class="js-info-pill-label">{{ t('label.vehicleNumber', 'Vehicle') }}</span>
+          <span class="js-vehicle-number">{{ infoJobSheet.vehicleNumber }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mechanics Section -->
+    <div class="js-info-section">
+      <div class="js-section-header">
+        <div class="flex items-center gap-2">
+          <i class="pi pi-users js-section-icon"></i>
+          <h3 class="js-section-title">{{ t('label.mechanics', 'Mechanics') }}</h3>
+          <span class="js-count-badge"
+            [ngClass]="infoJobSheet.mechanics.length > 0 ? 'js-count-badge--active' : 'js-count-badge--empty'">
+            {{ infoJobSheet.mechanics.length }}
+          </span>
+        </div>
+        <!-- Table / Card toggle -->
+        <div *ngIf="infoJobSheet.mechanics.length > 0" class="js-view-toggle">
+          <button class="js-toggle-btn" [class.js-toggle-btn--active]="infoMechanicViewMode === 'table'"
+            (click)="infoMechanicViewMode = 'table'" type="button">
+            <i class="pi pi-list"></i>
+            <span>{{ t('buttons.tableView', 'Table') }}</span>
+          </button>
+          <button class="js-toggle-btn" [class.js-toggle-btn--active]="infoMechanicViewMode === 'card'"
+            (click)="infoMechanicViewMode = 'card'" type="button">
+            <i class="pi pi-th-large"></i>
+            <span>{{ t('buttons.cardView', 'Cards') }}</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- No mechanic assigned -->
+      <div *ngIf="infoJobSheet.mechanics.length === 0" class="js-empty-state">
+        <div class="js-empty-icon-wrap"><i class="pi pi-user-minus"></i></div>
+        <p class="js-empty-title">{{ t('info.mechanicNotAssigned', 'Mechanic is not assigned') }}</p>
+        <p class="js-empty-sub">{{ t('info.mechanicNotAssignedSub', 'No mechanics have been assigned to this job sheet yet.') }}</p>
+      </div>
+
+      <!-- TABLE VIEW -->
+      <div *ngIf="infoJobSheet.mechanics.length > 0 && infoMechanicViewMode === 'table'" class="compact-table-container">
+        <app-sortable-filter-table
+          [data]="infoMechanicsForTable"
+          [columns]="mechanicTableColumns"
+          [cellTemplates]="{ status: statusCellTemplate, startDate: startDateCellTemplate, endDate: endDateCellTemplate }"
+          [emptyMessage]="t('info.mechanicNotAssigned', 'No mechanics assigned')"
+          [rowsVisible]="8">
+        </app-sortable-filter-table>
+
+        <ng-template #statusCellTemplate let-row>
+          <span class="js-status-badge" [ngClass]="getMechanicStatusClass(row.status)">
+            <i [ngClass]="getMechanicStatusIcon(row.status)"></i>
+            {{ row.status || 'Pending' }}
+          </span>
+        </ng-template>
+
+        <ng-template #startDateCellTemplate let-row>
+          <span class="text-xs font-medium text-gray-700">
+            {{ (row.startDate | date:'dd/MM/yyyy HH:mm') || '—' }}
+          </span>
+        </ng-template>
+
+        <ng-template #endDateCellTemplate let-row>
+          <span class="text-xs font-medium text-gray-700">
+            {{ (row.endDate | date:'dd/MM/yyyy HH:mm') || '—' }}
+          </span>
+        </ng-template>
+      </div>
+
+      <!-- CARD VIEW -->
+      <div *ngIf="infoJobSheet.mechanics.length > 0 && infoMechanicViewMode === 'card'" class="js-mechanic-card-grid">
+        <div *ngFor="let mech of infoJobSheet.mechanics; let i = index" class="js-mechanic-card">
+
+          <!-- Card Header: Avatar + Name + Status + Index -->
+          <div class="js-card-header flex items-center justify-between gap-2 pb-2 border-b border-gray-100">
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="js-mechanic-avatar-sm">
+                <i class="pi pi-user text-xs text-white"></i>
+              </div>
+              <div class="flex flex-col min-w-0">
+                <span class="js-mechanic-name-sm truncate" [title]="mech.name">{{ mech.name }}</span>
+                <span class="text-[10px] text-gray-400 font-medium">#{{ i + 1 }}</span>
+              </div>
+            </div>
+            <span class="js-status-badge shrink-0" [ngClass]="getMechanicStatusClass(mech.status)">
+              <i [ngClass]="getMechanicStatusIcon(mech.status)"></i>
+              {{ mech.status || 'Pending' }}
+            </span>
+          </div>
+
+          <!-- Card Body: Work Item -->
+          <div class="js-card-body flex flex-col gap-1.5 pt-2">
+            <div class="flex items-center justify-between text-xs gap-2">
+              <span class="text-gray-400 font-medium text-[11px] flex items-center gap-1 shrink-0">
+                <i class="pi pi-cog text-[11px] text-blue-500"></i>
+                {{ t('label.currentWorkItem', 'Work Item') }}:
+              </span>
+              <span class="js-work-item-pill truncate font-semibold" [title]="mech.workItem">
+                {{ mech.workItem }}
+              </span>
+            </div>
+
+            <!-- Card Footer: Dates (Start & End) -->
+            <div class="js-card-dates grid grid-cols-2 gap-1.5 pt-1.5 mt-1 border-t border-dashed border-gray-100 text-[11px]">
+              <div class="flex flex-col bg-slate-50 p-1.5 rounded border border-slate-100" [title]="t('label.startDate', 'Start Date')">
+                <span class="text-[10px] text-gray-400 uppercase font-semibold tracking-wider flex items-center gap-1">
+                  <i class="pi pi-play text-[9px] text-blue-500"></i>
+                  {{ t('label.start', 'Start') }}
+                </span>
+                <span class="font-medium text-gray-700 mt-0.5 text-[10.5px]">
+                  {{ (mech.startDate | date:'dd/MM/yyyy HH:mm') || '—' }}
+                </span>
+              </div>
+
+              <div class="flex flex-col bg-slate-50 p-1.5 rounded border border-slate-100" [title]="t('label.endDate', 'End Date')">
+                <span class="text-[10px] text-gray-400 uppercase font-semibold tracking-wider flex items-center gap-1">
+                  <i class="pi pi-check text-[9px] text-emerald-500"></i>
+                  {{ t('label.end', 'End') }}
+                </span>
+                <span class="font-medium text-gray-700 mt-0.5 text-[10.5px]">
+                  {{ (mech.endDate | date:'dd/MM/yyyy HH:mm') || '—' }}
+                </span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Materials Section -->
+    <div class="js-info-section">
+      <div class="js-section-header">
+        <div class="flex items-center gap-2">
+          <i class="pi pi-box js-section-icon"></i>
+          <h3 class="js-section-title">{{ t('label.materialRequirements', 'Material Requirements') }}</h3>
+          <span class="js-count-badge"
+            [ngClass]="infoJobSheet.materials.length > 0 ? 'js-count-badge--active' : 'js-count-badge--empty'">
+            {{ infoJobSheet.materials.length }}
+          </span>
+        </div>
+      </div>
+
+      <!-- No materials -->
+      <div *ngIf="infoJobSheet.materials.length === 0" class="js-empty-state">
+        <div class="js-empty-icon-wrap"><i class="pi pi-inbox"></i></div>
+        <p class="js-empty-title">{{ t('info.noMaterialsRequired', 'No materials required') }}</p>
+        <p class="js-empty-sub">{{ t('info.noMaterialsRequiredSub', 'No material requirements have been added to this job sheet.') }}</p>
+      </div>
+
+      <!-- Materials Table -->
+      <div *ngIf="infoJobSheet.materials.length > 0" class="compact-table-container">
+        <app-sortable-filter-table
+          [data]="infoMaterialsForTable"
+          [columns]="materialTableColumns"
+          [emptyMessage]="t('info.noMaterialsRequired', 'No materials required')"
+          [rowsVisible]="8">
+        </app-sortable-filter-table>
+      </div>
+    </div>
+
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end">
+      <button pButton type="button"
+        [label]="t('buttons.close', 'Close')"
+        icon="pi pi-times"
+        class="p-button-outlined p-button-secondary p-button-sm"
+        (click)="showInfoDialog = false">
+      </button>
     </div>
   </ng-template>
 </p-dialog>
