@@ -392,5 +392,17 @@
             </ng-template>
         </div>
 
+        <!-- Stock Transfer -->
+        <div class="border rounded-xl p-5 bg-white">
+            <h3 class="text-base font-semibold mb-3 flex items-center gap-2 text-slate-800">
+                <i class="pi pi-send text-blue-500"></i>
+                {{ t('label.#stockTransfer', 'Stock Transfer') }}
+            </h3>
+            <div>
+                <div class="flex flex-col items-center justify-center gap-2 py-1 text-slate-400">
+                    <span class="text-sm">{{ t('info.noStockFound', 'No stock transfer records found.') }}</span>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
