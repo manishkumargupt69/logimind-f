@@ -1291,6 +1291,10 @@ export const ITEM_WORK_SUB_GROUP = {
     UPDATE: `itemWorkSubGroup/update-itemWorkSubGroup`,
     DELETE: `itemWorkSubGroup/delete-itemWorkSubGroup`
 }
+export const ITEM_SEARCH_ENDPOINTS = {
+    GET_ALL: `item/search-item`,
+    GET_DETAIL: `item/details-item`
+}
 export const TRIP_ADVANCE_REQUEST_ENDPOINTS = {
     ADD: `tripAdvanceRequest/add-tripAdvanceRequest`,
     GET_ALL: `tripAdvanceRequest/search-tripAdvanceRequest`,
@@ -1359,7 +1363,8 @@ export const JOBSHEET_MECHANIC_WORK = {
 export const JOB_SHEET_WORK_ITEMS_ENDPOINTS = {
     LIST: `jobSheetWorkItems/list`,
     JOB_SHEETS: `jobSheetWorkItems/jobSheets`,
-    ASSIGN_MECHANIC: `jobSheetWorkItems/assign-mechanic`
+    ASSIGN_MECHANIC: `jobSheetWorkItems/assign-mechanic`,
+    REASSIGN_MECHANIC: `jobSheetWorkItems/reassign-mechanic`
 }
 
 export const REPAIR_ORDER_MANAGMENT_ENDPOINTS = {
