@@ -72,11 +72,23 @@
 
       <!-- Job Details -->
       <div class="bg-surface-50 dark:bg-surface-900 border border-surface-200 dark:border-surface-700 rounded-lg p-3">
-        <div class="flex items-center gap-2 mb-2 pb-1.5 border-b border-surface-200 dark:border-surface-700">
-          <i class="pi pi-cog text-primary text-base"></i>
-          <span class="font-bold text-sm text-surface-900 dark:text-surface-0">
-            {{ t('group.jobDetails', 'Job Details') }}
-          </span>
+        <div class="flex items-center justify-between gap-2 mb-2 pb-1.5 border-b border-surface-200 dark:border-surface-700">
+          <div class="flex items-center gap-2">
+            <i class="pi pi-cog text-primary text-base"></i>
+            <span class="font-bold text-sm text-surface-900 dark:text-surface-0">
+              {{ t('group.jobDetails', 'Job Details') }}
+            </span>
+          </div>
+          <p-button 
+            *ngIf="canPrint"
+            [label]="t('buttons.printJobSheet', 'Print Job Sheet')" 
+            icon="pi pi-print" 
+            severity="primary" 
+            size="small" 
+            [outlined]="true"
+            styleClass="p-button-xs py-0.5 px-2 text-xs"
+            (onClick)="onPrintJobSheet()">
+          </p-button>
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-2.5 text-xs">
           <div class="flex flex-col">
@@ -177,124 +189,114 @@
 
   <!-- Driver Complaints -->
   <p-panel [header]="t('label.driverComplaints', 'Driver Complaints')" [toggleable]="true" *ngIf="resolvedComplaints.length > 0">
-    <p-table [value]="resolvedComplaints" styleClass="p-datatable-sm" [rowHover]="true">
-      <ng-template pTemplate="header">
-        <tr>
-          <th>{{ t('label.date', 'Date') }}</th>
-          <th>{{ t('label.workGroup', 'Work Group') }}</th>
-          <th>{{ t('label.workItem', 'Work Item') }}</th>
-          <th>{{ t('label.complaint', 'Complaint') }}</th>
-          <th>{{ t('label.actionRemarks', 'Action / Remarks') }}</th>
-          <th style="width: 14rem" class="text-center">{{ t('label.audio', 'Audio') }}</th>
-          <th style="width: 8rem" class="text-center">{{ t('label.moveToWorkList', 'Move to Work List') }}</th>
-        </tr>
-      </ng-template>
-      <ng-template pTemplate="body" let-item>
-        <tr>
-          <td>{{ (item.complaintDate | date:'dd-MMM-yyyy HH:mm') || '-' }}</td>
-          <td>{{ item.workGroupName || '-' }}</td>
-          <td>{{ item.workItemName || '-' }}</td>
-          <td>{{ item.complaintText || '-' }}</td>
-          <td>{{ item.actionRemarksText || '-' }}</td>
-          <td class="text-center">
-            <audio *ngIf="item.audioUrl" [src]="getAudioUrl(item.audioUrl)" controls class="h-8 w-full max-w-[12rem]"></audio>
-            <span *ngIf="!item.audioUrl" class="text-gray-400 text-xs">{{ t('label.noAudio', 'No Audio') }}</span>
-          </td>
-          <td class="text-center">
-            <i class="pi" [ngClass]="{'pi-check-circle text-green-500 text-lg': item.moveToWorkList, 'pi-times-circle text-red-500 text-lg': !item.moveToWorkList}"></i>
-          </td>
-        </tr>
-      </ng-template>
-    </p-table>
+    <app-sortable-filter-table
+      [data]="resolvedComplaints"
+      [columns]="complaintsColumns"
+      [cellTemplates]="complaintsCellTemplates"
+      [emptyMessage]="t('label.noDriverComplaints', 'No driver complaints.')">
+    </app-sortable-filter-table>
   </p-panel>
 
   <!-- Preventive Maintenance -->
   <p-panel [header]="t('label.preventiveMaintenance', 'Preventive Maintenance')" [toggleable]="true" *ngIf="pmList.length > 0">
-    <p-table [value]="pmList" styleClass="p-datatable-sm" [rowHover]="true">
-      <ng-template pTemplate="header">
-        <tr>
-          <th>{{ t('label.workGroup', 'Work Group') }}</th>
-          <th>{{ t('label.workItem', 'Work Item') }}</th>
-          <th style="width: 7rem" class="text-center">{{ t('label.mandatory', 'Mandatory') }}</th>
-          <th>{{ t('label.remarks', 'Remarks') }}</th>
-          <th style="width: 14rem" class="text-center">{{ t('label.audio', 'Audio') }}</th>
-        </tr>
-      </ng-template>
-      <ng-template pTemplate="body" let-item>
-        <tr>
-          <td>{{ item.workGroupName || '-' }}</td>
-          <td>{{ item.workItemName || '-' }}</td>
-          <td class="text-center">
-            <p-tag *ngIf="item.mandatory" severity="danger" [value]="t('label.mandatory', 'Mandatory')"
-              styleClass="text-xs"></p-tag>
-            <span *ngIf="!item.mandatory" class="text-gray-400 text-xs">—</span>
-          </td>
-          <td>{{ item.remarks || '-' }}</td>
-          <td class="text-center">
-            <audio *ngIf="item.audioUrl" [src]="getAudioUrl(item.audioUrl)" controls class="h-8 w-full max-w-[12rem]"></audio>
-            <span *ngIf="!item.audioUrl" class="text-gray-400 text-xs">{{ t('label.noAudio', 'No Audio') }}</span>
-          </td>
-        </tr>
-      </ng-template>
-    </p-table>
+    <app-sortable-filter-table
+      [data]="pmList"
+      [columns]="pmColumns"
+      [cellTemplates]="pmCellTemplates"
+      [emptyMessage]="t('label.noPreventiveMaintenance', 'No preventive maintenance items.')">
+    </app-sortable-filter-table>
+  </p-panel>
+
+  <!-- Missed Preventive Schedule -->
+  <p-panel [header]="t('label.missedPreventiveSchedule', 'Missed Preventive Schedule')" [toggleable]="true" *ngIf="pmMissedList.length > 0">
+    <app-sortable-filter-table
+      [data]="pmMissedList"
+      [columns]="pmMissedColumns"
+      [cellTemplates]="pmMissedCellTemplates"
+      [emptyMessage]="t('label.noMissedPreventiveSchedule', 'No missed preventive maintenance items.')">
+    </app-sortable-filter-table>
   </p-panel>
 
   <!-- Mechanics -->
   <p-panel [header]="t('label.mechanics', 'Mechanics')" [toggleable]="true" *ngIf="mechanics.length > 0">
-    <p-table [value]="mechanics" styleClass="p-datatable-sm" [rowHover]="true">
-      <ng-template pTemplate="header">
-        <tr>
-          <th>{{ t('label.mechanicName', 'Mechanic Name') }}</th>
-          <th>{{ t('label.workGroup', 'Work Group') }}</th>
-          <th>{{ t('label.phone', 'Phone') }}</th>
-        </tr>
-      </ng-template>
-      <ng-template pTemplate="body" let-item>
-        <tr>
-          <td>{{ item.name || '-' }}</td>
-          <td>{{ item.workSubGroupName || '-' }}</td>
-          <td>{{ item.phone || '-' }}</td>
-        </tr>
-      </ng-template>
-    </p-table>
+    <app-sortable-filter-table
+      [data]="mechanics"
+      [columns]="mechanicsColumns"
+      [emptyMessage]="t('label.noMechanicsAssigned', 'No mechanics assigned.')">
+    </app-sortable-filter-table>
   </p-panel>
 
   <!-- Materials -->
   <p-panel [header]="t('label.materials', 'Materials')" [toggleable]="true" *ngIf="materials.length > 0">
-    <p-table [value]="materials" styleClass="p-datatable-sm" [rowHover]="true">
-      <ng-template pTemplate="header">
-        <tr>
-          <th>{{ t('label.itemGroupName', 'Item Group') }}</th>
-          <th>{{ t('label.itemSubGroupName', 'Item Sub Group') }}</th>
-          <th>{{ t('label.itemName', 'Item Name') }}</th>
-          <th class="text-right">{{ t('label.requiredQty', 'Required Qty') }}</th>
-          <th class="text-right">{{ t('label.issuedQty', 'Issued Qty') }}</th>
-          <th class="text-right">{{ t('label.issuePending', 'Issue Pending') }}</th>
-          <th class="text-right">{{ t('label.returnedQty', 'Returned Qty') }}</th>
-          <th class="text-right">{{ t('label.consumedQty', 'Consumed Qty') }}</th>
-          <th class="text-right">{{ t('label.toBeReturned', 'To Be Returned') }}</th>
-          <th class="text-right">{{ t('label.totalAmount', 'Total Amount') }}</th>
-          <th>{{ t('label.uom', 'UOM') }}</th>
-        </tr>
-      </ng-template>
-      <ng-template pTemplate="body" let-item>
-        <tr>
-          <td>{{ item.itemGroupName || '-' }}</td>
-          <td>{{ item.itemSubGroupName || '-' }}</td>
-          <td>{{ item.itemName || '-' }}</td>
-          <td class="text-right">{{ item.requiredQty || 0 }}</td>
-          <td class="text-right text-blue-600 font-semibold">{{ getMaterialIssueData(item)?.issuedQty || 0 }}</td>
-          <td class="text-right text-orange-600 font-semibold">{{ getMaterialIssueData(item)?.balanceQty || 0 }}</td>
-          <td class="text-right text-blue-600">{{ getMaterialIssueData(item)?.returnedQty || 0 }}</td>
-          <td class="text-right text-green-600">{{ getMaterialIssueData(item)?.consumedQty || 0 }}</td>
-          <td class="text-right text-red-600">{{ getMaterialIssueData(item)?.toBeReturnedQty || 0 }}</td>
-          <td class="text-right font-bold">{{ getMaterialTotalAmount(item) | currency:'INR':'symbol':'1.0-2' }}</td>
-          <td>{{ item.uomName || '-' }}</td>
-        </tr>
-      </ng-template>
-    </p-table>
+    <app-sortable-filter-table
+      [data]="materials"
+      [columns]="materialsColumns"
+      [cellTemplates]="materialsCellTemplates"
+      [emptyMessage]="t('label.noMaterialsAdded', 'No materials added.')">
+    </app-sortable-filter-table>
   </p-panel>
 </div>
+
+<!-- Shared Cell Templates for Sortable Filter Tables -->
+<ng-template #audioCol let-item>
+  <audio *ngIf="item.audioUrl" [src]="getAudioUrl(item.audioUrl)" controls class="h-8 w-full max-w-[12rem]"></audio>
+  <span *ngIf="!item.audioUrl" class="text-gray-400 text-xs">{{ t('label.noAudio', 'No Audio') }}</span>
+</ng-template>
+
+<ng-template #moveToWorkListCol let-item>
+  <i class="pi" [ngClass]="{'pi-check-circle text-green-500 text-lg': item.moveToWorkList, 'pi-times-circle text-red-500 text-lg': !item.moveToWorkList}"></i>
+</ng-template>
+
+<ng-template #mandatoryCol let-item>
+  <span *ngIf="item?.mandatory === true || item?.get?.('mandatory')?.value === true" class="px-2 py-0.5 bg-red-100 text-red-800 rounded text-xs font-semibold">
+    {{ t('label.yes', 'Yes') }}
+  </span>
+  <span *ngIf="item?.mandatory !== true && item?.get?.('mandatory')?.value !== true" class="px-2 py-0.5 bg-gray-100 text-gray-700 rounded text-xs font-semibold">
+    {{ t('label.no', 'No') }}
+  </span>
+</ng-template>
+
+<ng-template #snoCol let-item let-origIdx="origIdx">
+  <span class="font-medium text-gray-900">{{ origIdx + 1 }}</span>
+</ng-template>
+
+<ng-template #overdueKmCol let-item>
+  <span *ngIf="item.overdueKm !== null" [class.text-red-500]="item.overdueKm > 0">
+    {{ item.overdueKm }}
+  </span>
+  <span *ngIf="item.overdueKm === null" class="text-gray-400">-</span>
+</ng-template>
+
+<ng-template #overdueDaysCol let-item>
+  <span *ngIf="item.overdueDays !== null" [class.text-red-500]="item.overdueDays > 0">
+    {{ item.overdueDays }}
+  </span>
+  <span *ngIf="item.overdueDays === null" class="text-gray-400">-</span>
+</ng-template>
+
+<ng-template #issuedQtyCol let-item>
+  <span class="text-blue-600 font-semibold">{{ item.issuedQty || 0 }}</span>
+</ng-template>
+
+<ng-template #balanceQtyCol let-item>
+  <span class="text-orange-600 font-semibold">{{ item.balanceQty || 0 }}</span>
+</ng-template>
+
+<ng-template #returnedQtyCol let-item>
+  <span class="text-blue-600">{{ item.returnedQty || 0 }}</span>
+</ng-template>
+
+<ng-template #consumedQtyCol let-item>
+  <span class="text-green-600">{{ item.consumedQty || 0 }}</span>
+</ng-template>
+
+<ng-template #toBeReturnedQtyCol let-item>
+  <span class="text-red-600">{{ item.toBeReturnedQty || 0 }}</span>
+</ng-template>
+
+<ng-template #totalAmountCol let-item>
+  <span class="font-bold">{{ item.totalAmountFormatted }}</span>
+</ng-template>
 
 <!-- Driver Counselling Dialog -->
 <p-dialog 
@@ -307,46 +309,14 @@
   [resizable]="false">
   
   <div class="py-2">
-    <p-table 
-      [value]="counsellingList" 
-      [loading]="counsellingLoading" 
-      styleClass="p-datatable-sm" 
-      [rowHover]="true"
+    <app-sortable-filter-table
+      [data]="processedCounsellingList"
+      [columns]="counsellingColumns"
       [paginator]="true"
       [rows]="5"
-      [rowsPerPageOptions]="[5, 10, 20]">
-      <ng-template pTemplate="header">
-        <tr>
-          <th>{{ t('label.date', 'Date') }}</th>
-          <th>{{ t('label.docNumber', 'Doc No.') }}</th>
-          <th>{{ t('label.counsellingType', 'Counselling Type') }}</th>
-          <th>{{ t('label.driver', 'Driver') }}</th>
-          <th>{{ t('label.fleetName', 'Fleet Name') }}</th>
-          <th>{{ t('label.segmentName', 'Segment Name') }}</th>
-          <th>{{ t('label.fleetSupervisor', 'Supervisor Name') }}</th>
-          <th>{{ t('label.remarks', 'Remarks') }}</th>
-        </tr>
-      </ng-template>
-      <ng-template pTemplate="body" let-item>
-        <tr>
-          <td>{{ (item.counceillingDate || item.counsellingDate || item.date || item.createdAt | date:'dd-MMM-yyyy') || '-' }}</td>
-          <td>{{ item.docNumber || '-' }}</td>
-          <td>{{ item.docType?.codeValue || item.counsellingType || item.type || '-' }}</td>
-          <td>{{ item.driver?.nameCode || item.driverName || driverInfo?.driverName || '-' }}</td>
-          <td>{{ item.fleetName || '-' }}</td>
-          <td>{{ item.segmentName || '-' }}</td>
-          <td>{{ item.fleetSupervisorName || '-' }}</td>
-          <td>{{ item.fleetSupervisorRemarks || item.remarks || '-' }}</td>
-        </tr>
-      </ng-template>
-      <ng-template pTemplate="emptymessage">
-        <tr>
-          <td colspan="8" class="text-center p-4 text-gray-500">
-            {{ t('label.noCounsellingRecords', 'No counselling records found for this driver.') }}
-          </td>
-        </tr>
-      </ng-template>
-    </p-table>
+      [rowsPerPageOptions]="[5, 10, 20]"
+      [emptyMessage]="t('label.noCounsellingRecords', 'No counselling records found for this driver.')">
+    </app-sortable-filter-table>
   </div>
 
   <ng-template pTemplate="footer">

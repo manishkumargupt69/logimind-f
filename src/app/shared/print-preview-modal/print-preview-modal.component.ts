@@ -315,8 +315,11 @@ export class PrintPreviewModalComponent implements OnChanges {
       changes['visible'].currentValue === true &&
       changes['visible'].previousValue !== true;
 
-    const configChanged = changes['config'] && !changes['config'].firstChange;
-    const rowChanged = changes['row'] && !changes['row'].firstChange;
+    const configChanged = changes['config'] && !changes['config'].firstChange &&
+      JSON.stringify(changes['config'].currentValue) !== JSON.stringify(changes['config'].previousValue);
+
+    const rowChanged = changes['row'] && !changes['row'].firstChange &&
+      JSON.stringify(changes['row'].currentValue) !== JSON.stringify(changes['row'].previousValue);
 
     // Fetch whenever the dialog is newly opened OR config/row updates while open
     if (visibleOpened || ((configChanged || rowChanged) && this.visible)) {

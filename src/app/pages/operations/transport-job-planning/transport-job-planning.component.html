@@ -490,17 +490,28 @@
   <div class="bg-white border border-gray-200 rounded-md shadow-sm overflow-hidden flex flex-col flex-1"
     *ngIf="hubLoadingForm.get('from')?.value && hubLoadingForm.get('destination')?.value && plannedJobs.length; else noRouteTemplate">
     <div class="trip-table-header bg-gray-50 px-3 py-1.5 border-b border-gray-200 flex justify-between items-center gap-2">
-      <div class="flex items-center gap-2 max-w-[calc(100%-3rem)] min-w-0">
-        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-bold bg-blue-100 text-blue-800 border border-blue-200 uppercase tracking-wide shrink-0">
-          <i class="pi pi-map-marker text-blue-600"></i>
-          {{ t('label.route', 'Route') }}:
-        </span>
-        <div class="flex items-center gap-0.5 overflow-x-auto route-cell-scroll max-w-[750px] py-0.5" [pTooltip]="routePlanningSummaryText" tooltipPosition="top">
-          <ng-container *ngFor="let point of routeSummaryPoints; let last = last">
-            <span class="text-xs font-bold text-gray-900 whitespace-nowrap">{{ point }}</span>
-            <span *ngIf="!last" class="text-[10px] font-extrabold text-indigo-600 px-1 shrink-0 select-none">-></span>
+      <div class="flex items-center gap-2 max-w-[calc(100%-3rem)] min-w-0 flex-wrap">
+        <div class="flex items-center flex-wrap gap-1.5 py-0.5">
+          <ng-container *ngFor="let seg of routeSegmentView(); let last = last">
+            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs font-semibold border shadow-2xs transition-all"
+              [ngClass]="{
+                'bg-emerald-50 text-emerald-950 border-emerald-300': seg.sequenceCode === 'S',
+                'bg-rose-50 text-rose-950 border-rose-300': seg.sequenceCode === 'D',
+                'bg-slate-50 text-slate-900 border-slate-200': seg.sequenceCode !== 'S' && seg.sequenceCode !== 'D'
+              }">
+              <span class="w-4 h-4 rounded-full text-[10px] font-bold flex items-center justify-center shrink-0 shadow-2xs"
+                [ngClass]="{
+                  'bg-emerald-600 text-white': seg.sequenceCode === 'S',
+                  'bg-rose-600 text-white': seg.sequenceCode === 'D',
+                  'bg-sky-500 text-white': seg.sequenceCode !== 'S' && seg.sequenceCode !== 'D'
+                }">
+                {{ seg.sequenceCode }}
+              </span>
+              <div class="route-cell-scroll max-w-[280px]" [pTooltip]="seg.location" tooltipPosition="top">{{ seg.location }}</div>
+            </span>
+            <i *ngIf="!last" class="pi pi-arrow-right text-slate-400 text-[10px] font-bold mx-0.5 shrink-0"></i>
           </ng-container>
-          <span *ngIf="!routeSummaryPoints.length" class="text-xs font-bold text-gray-400">-</span>
+          <span *ngIf="!routeSegmentView().length" class="text-xs font-bold text-gray-400">-</span>
         </div>
       </div>
       <div class="flex items-center gap-2 shrink-0">
@@ -525,15 +536,13 @@
         <ng-template pTemplate="header">
           <tr>
             <th class="route-col-reorder text-center w-10">#</th>
-            <th class="route-col-location w-[130px] min-w-[130px] max-w-[130px]">Location</th>
-            <th class="text-right route-col-weight min-w-[75px]">ETA (Km)</th>
-            <th class="text-right route-col-weight min-w-[85px] font-semibold text-emerald-600">Load Wt. ({{ weightUomLabel
-              }})</th>
-            <th class="route-col-cns w-[110px] min-w-[110px] max-w-[110px]">Load CNs</th>
-            <th class="text-right route-col-weight min-w-[85px] font-semibold text-rose-600">Unload Wt. ({{ weightUomLabel
-              }})</th>
-            <th class="route-col-cns w-[110px] min-w-[110px] max-w-[110px]">Unload CNs</th>
-            <th class="text-right route-col-balance min-w-[85px] font-bold">Balance Wt.</th>
+            <th class="text-left route-col-location w-[280px] min-w-[280px] max-w-[280px]">Location</th>
+            <th class="text-right route-col-weight w-[65px] min-w-[65px] max-w-[65px]">ETA (Km)</th>
+            <th class="text-right route-col-weight w-[75px] min-w-[75px] max-w-[75px] font-semibold text-emerald-600">Load Wt. ({{ weightUomLabel }})</th>
+            <th class="text-left route-col-cns w-[140px] min-w-[140px] max-w-[140px]">Load CNs</th>
+            <th class="text-right route-col-weight w-[75px] min-w-[75px] max-w-[75px] font-semibold text-rose-600">Unload Wt. ({{ weightUomLabel }})</th>
+            <th class="text-left route-col-cns w-[140px] min-w-[140px] max-w-[140px]">Unload CNs</th>
+            <th class="text-right route-col-balance w-[75px] min-w-[75px] max-w-[75px] font-bold">Balance Wt.</th>
           </tr>
         </ng-template>
         <ng-template pTemplate="body" let-row let-index="rowIndex">
@@ -555,25 +564,25 @@
                   pReorderableRowHandle></span>
               </div>
             </td>
-            <td class="route-col-location w-[130px] max-w-[130px]">
-              <div class="route-cell-scroll max-w-[130px] font-medium" [pTooltip]="row.location" tooltipPosition="top">{{ row.location }}</div>
+            <td class="text-left route-col-location w-[280px] max-w-[280px]">
+              <div class="route-cell-scroll max-w-[280px] font-medium" [pTooltip]="row.location" tooltipPosition="top">{{ row.location }}</div>
             </td>
-            <td class="text-right route-col-weight">
+            <td class="text-right route-col-weight w-[65px] max-w-[65px]">
               <div class="route-cell-scroll route-cell-scroll--right" [pTooltip]="row.etaKmText" tooltipPosition="top">{{ row.etaKmText }}</div>
             </td>
-            <td class="text-right route-col-weight font-semibold text-emerald-600">
+            <td class="text-right route-col-weight w-[75px] max-w-[75px] font-semibold text-emerald-600">
               <div class="route-cell-scroll route-cell-scroll--right" [pTooltip]="row.pickupWeight + ' ' + weightUomLabel" tooltipPosition="top">{{ row.pickupWeight }}</div>
             </td>
-            <td class="route-col-cns w-[110px] max-w-[110px]">
-              <div class="route-cell-scroll max-w-[110px] text-gray-500" [pTooltip]="row.loadCnsText" tooltipPosition="top">{{ row.loadCnsText }}</div>
+            <td class="text-left route-col-cns w-[140px] max-w-[140px]">
+              <div class="route-cell-scroll max-w-[140px] text-gray-500" [pTooltip]="row.loadCnsText" tooltipPosition="top">{{ row.loadCnsText }}</div>
             </td>
-            <td class="text-right route-col-weight font-semibold text-rose-600">
+            <td class="text-right route-col-weight w-[75px] max-w-[75px] font-semibold text-rose-600">
               <div class="route-cell-scroll route-cell-scroll--right" [pTooltip]="row.deliveryWeight + ' ' + weightUomLabel" tooltipPosition="top">{{ row.deliveryWeight }}</div>
             </td>
-            <td class="route-col-cns w-[110px] max-w-[110px]">
-              <div class="route-cell-scroll max-w-[110px] text-gray-500" [pTooltip]="row.unloadCnsText" tooltipPosition="top">{{ row.unloadCnsText }}</div>
+            <td class="text-left route-col-cns w-[140px] max-w-[140px]">
+              <div class="route-cell-scroll max-w-[140px] text-gray-500" [pTooltip]="row.unloadCnsText" tooltipPosition="top">{{ row.unloadCnsText }}</div>
             </td>
-            <td class="text-right route-col-balance font-bold"
+            <td class="text-right route-col-balance w-[75px] max-w-[75px] font-bold"
               [class.route-max-load-cell]="row.isMaxBalanceWeight">
               <div class="route-cell-scroll route-cell-scroll--right" [pTooltip]="row.balanceWeightText" tooltipPosition="top">{{ row.balanceWeightText }}</div>
             </td>

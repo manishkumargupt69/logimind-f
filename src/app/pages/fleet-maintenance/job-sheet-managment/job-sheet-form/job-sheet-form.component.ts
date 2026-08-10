@@ -28,6 +28,9 @@ import { Step7DocumentAttachmentComponent } from './steps/step7-document-attachm
 import { Step7MissedPreventiveComponent } from './steps/step7-missed-preventive/step7-missed-preventive.component';
 import { Step8ReviewComponent } from './steps/step8-review/step8-review.component';
 import { JobSheetSummaryHeaderComponent } from './job-sheet-summary-header/job-sheet-summary-header.component';
+import { PrintPreviewModalComponent } from '@/shared/print-preview-modal/print-preview-modal.component';
+import { PrintConfig } from '@/shared/services/print-preview.service';
+import { JOB_SHEET_MANAGMENT_ENDPOINTS } from '@/apiEndPoint';
 
 import type {
   StepConfig, DropdownOption,
@@ -53,6 +56,7 @@ import type {
     Step7MissedPreventiveComponent,
     Step8ReviewComponent,
     JobSheetSummaryHeaderComponent,
+    PrintPreviewModalComponent,
   ],
   providers: [JobSheetFormStore, MessageService],
   templateUrl: './job-sheet-form.component.html',
@@ -303,6 +307,33 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     }
     const initVal = this.initialValue;
     return initVal?.tyreSupervisorName || initVal?.tyreSupervisor?.name || '-';
+  }
+
+  get canShowSubmitButton(): boolean {
+    if (this.isReadOnly) return false;
+    if (this.currentStep >= 2) return true;
+    return !!(this.isEditMode || this.store.jobSheetId());
+  }
+
+  showPrintModal = false;
+  printConfig: PrintConfig = {
+    endPoint: JOB_SHEET_MANAGMENT_ENDPOINTS.GET_DETAIL,
+    print: true,
+    download: false,
+    dialogHeader: 'Job Sheet Print Preview'
+  };
+
+  printRow: any = null;
+
+  openPrintPreview(): void {
+    const id = this.store.jobSheetId();
+    if (!id) {
+      this.utilityService.showError(this.t('errorMessages.jobSheetNotFound', 'Job Sheet ID not found. Save the Job Sheet first to print.'));
+      return;
+    }
+    this.printRow = { id };
+    this.showPrintModal = true;
+    this.cdr.markForCheck();
   }
 
   constructor() {
@@ -908,6 +939,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     this.showMaterialFormPanel = true;
     if (this.step6MaterialComponent) {
       this.step6MaterialComponent.loadDefaultInventoryStatus();
+      this.step6MaterialComponent.loadDefaultStockStatus();
     }
     this.cdr.markForCheck();
   }
@@ -1023,11 +1055,16 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
           const reqQty = Number(this.store.materialForm.get('requiredQty')?.value) || 0;
           const approxTotalAmount = (singleValue > 0 && reqQty > 0) ? (singleValue * reqQty) : 0;
 
+          const foundStockStatusId = itemData?.stockStatus?.id || itemData?.stockStatusId || itemData?.stock_status_id || null;
+          const foundStockStatusName = itemData?.stockStatus?.nameCode || itemData?.stockStatusName || itemData?.stock_status_name || '';
+
           this.store.materialForm.patchValue({
             availableQty: qty,
             totalValue: totalValue,
             singleValue: singleValue,
-            approxTotalAmount: approxTotalAmount
+            approxTotalAmount: approxTotalAmount,
+            ...(foundStockStatusId ? { stockStatusId: foundStockStatusId } : {}),
+            ...(foundStockStatusName ? { stockStatusName: foundStockStatusName } : {})
           });
           this.cdr.markForCheck();
         }
@@ -1069,11 +1106,16 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
             const reqQty = Number(ctrl.get('approvedQty')?.value) || Number(ctrl.get('requiredQty')?.value) || 0;
             const approxTotalAmount = (singleValue > 0 && reqQty > 0) ? (singleValue * reqQty) : 0;
 
+            const foundStockStatusId = itemData?.stockStatus?.id || itemData?.stockStatusId || itemData?.stock_status_id || null;
+            const foundStockStatusName = itemData?.stockStatus?.nameCode || itemData?.stockStatusName || itemData?.stock_status_name || '';
+
             ctrl.patchValue({
               availableQty: qty,
               totalValue: totalValue,
               singleValue: singleValue,
-              approxTotalAmount: approxTotalAmount
+              approxTotalAmount: approxTotalAmount,
+              ...(foundStockStatusId && !ctrl.get('stockStatusId')?.value ? { stockStatusId: foundStockStatusId } : {}),
+              ...(foundStockStatusName && !ctrl.get('stockStatusName')?.value ? { stockStatusName: foundStockStatusName } : {})
             }, { emitEvent: false });
             this.cdr.markForCheck();
           }
@@ -1888,14 +1930,14 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
   formatDateForDailyKilometer(dateInput: any): string | null {
     if (!dateInput) return null;
     const d = new Date(dateInput);
-    if (isNaN(d.getTime())) return String(dateInput);
+    if (isNaN(d.getTime())) {
+      const str = String(dateInput);
+      return str.includes(' ') ? str.split(' ')[0] : str.split('T')[0];
+    }
     const year = d.getFullYear();
     const month = String(d.getMonth() + 1).padStart(2, '0');
     const day = String(d.getDate()).padStart(2, '0');
-    const hours = String(d.getHours()).padStart(2, '0');
-    const minutes = String(d.getMinutes()).padStart(2, '0');
-    const seconds = String(d.getSeconds()).padStart(2, '0');
-    return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+    return `${year}-${month}-${day}`;
   }
 
   fetchVehicleDailyKilometer(): void {
@@ -1906,18 +1948,15 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
   }
 
 
-  fetchVehicleDailyKilometerWithDate(dateVal: Date | string): void {
+  fetchVehicleDailyKilometerWithDate(dateVal?: Date | string | null): void {
     if (this.isReadOnly) return;
     const vehicleNumber = this.store.vehicleNumber;
     if (!vehicleNumber || !dateVal) return;
 
-    const targetDate = new Date(dateVal);
-    if (!isNaN(targetDate.getTime())) {
-      targetDate.setDate(targetDate.getDate() - 1);
+    let formattedDate: string | null = null;
+    if (dateVal) {
+      formattedDate = this.formatDateForDailyKilometer(dateVal);
     }
-
-    const formattedDate = this.formatDateForDailyKilometer(targetDate);
-    if (!formattedDate) return;
 
     this.facade.getVehicleDailyKilometer(vehicleNumber, formattedDate).subscribe({
       next: (res) => {
@@ -2338,10 +2377,8 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     return str.toString().trim();
   }
 
-  private isEditableJobSheetStatus(statusStr: string): boolean {
-    if (!statusStr) return true;
-    const lower = statusStr.toLowerCase();
-    return lower === 'draft' || lower === 'rejected';
+  private isEditableJobSheetStatus(_statusStr: string): boolean {
+    return true;
   }
 
   private resolveNavigationState(): void {
@@ -2663,6 +2700,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       workGroupId: [workGroupId, moveToWorkList ? Validators.required : null],
       workGroupName: [workGroupName],
       workItemId: [workItemId, moveToWorkList ? Validators.required : null],
+      workItemIds: [workItemId ? [workItemId] : [], moveToWorkList ? Validators.required : null],
       workItemName: [workItemName],
       moveToWorkList: [moveToWorkList],
       complaint: [complaint?.complaint || '', Validators.required],
@@ -2918,7 +2956,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
   // ── Step save helpers ─────────────────────────────────────────────────────
 
-  private saveStep1(onSuccess: () => void): void {
+  private saveStep1(onSuccess: (createdId?: string) => void): void {
     if (this.isReadOnly) { onSuccess(); return; }
 
     const supervisorId = this.jobSheetForm.get('basic_info.supervisorId')?.value;
@@ -2951,15 +2989,16 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     } else {
       this.facade.addJobSheet(payload).subscribe({
         next: (res) => {
-          const createdData = res?.data?.jobSheet || {};
-          this.store.jobSheetId.set(createdData.id || res?.id || this.store.jobSheetId());
+          const createdData = res?.data?.jobSheet || res?.data || {};
+          const createdId = createdData.id || res?.id || this.store.jobSheetId();
+          this.store.jobSheetId.set(createdId);
           this.store.isEditMode.set(true);
           this.store.initialValue.set({ ...this.store.initialValue(), ...payload, ...createdData });
           if (createdData.jobSheetNumber) {
             this.jobSheetForm.patchValue({ basic_info: { jobSheetNumber: createdData.jobSheetNumber } }, { emitEvent: false });
           }
           // this.utilityService.showSuccess(this.t('successMessages.jobSheetCreated', 'Job Sheet created successfully'));
-          onSuccess();
+          onSuccess(createdId);
         },
         error: (err) => {
           this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToCreateJobSheet', 'Failed to create Job Sheet'));
@@ -3324,14 +3363,25 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     const nav = () => this.router.navigate([this.returnUrl?.split('?')?.[0]]);
 
     if (isSubmit) {
-      if (this.store.jobSheetId()) {
-        this.facade.updateJobSheet(this.store.jobSheetId()!, { submit: true }).subscribe({
+      const executeSubmit = (targetId: string) => {
+        this.facade.updateJobSheet(targetId, { submit: true }).subscribe({
           next: () => {
             this.utilityService.showSuccess(this.t('info.jobSheetSubmitted', 'Job Sheet submitted successfully'));
             nav();
           },
           error: (err) => {
             this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToSubmitJobSheet', 'Failed to submit Job Sheet'));
+          }
+        });
+      };
+
+      if (this.store.jobSheetId()) {
+        executeSubmit(this.store.jobSheetId()!);
+      } else if (step === 1) {
+        this.saveStep1((newId?: string) => {
+          const idToSubmit = newId || this.store.jobSheetId();
+          if (idToSubmit) {
+            executeSubmit(idToSubmit);
           }
         });
       } else {
