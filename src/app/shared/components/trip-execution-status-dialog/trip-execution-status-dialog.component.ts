@@ -208,7 +208,7 @@ export class TripExecutionStatusDialogComponent implements OnChanges {
     const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     const day = String(dateObj.getDate()).padStart(2, '0');
     const month = months[dateObj.getMonth()];
-    const year = String(dateObj.getFullYear()).slice(-2);
+    const year = dateObj.getFullYear();
 
     let hours = dateObj.getHours();
     const minutes = String(dateObj.getMinutes()).padStart(2, '0');
