@@ -42,6 +42,9 @@ export class VoiceCallLogComponent implements OnInit, OnDestroy {
   selectedId = '';
   submittingFeedback = false;
   selectedRow: any = null;
+  showViewCallDialog = false;
+  selectedCallData: any = null;
+  transcriptSegments: { start: string; end: string; speaker: string; text: string }[] = [];
 
   get isSingleRowSelected(): boolean {
     if (!this.selectedRow) return false;
@@ -182,6 +185,43 @@ export class VoiceCallLogComponent implements OnInit, OnDestroy {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
+  }
+
+  onViewCall(row: any): void {
+    const selected = Array.isArray(row) ? row[0] : row;
+    if (!selected) {
+      this.utilityService.showWarn(this.t('errorMessages.selectRow', 'No data found.'));
+      return;
+    }
+    this.selectedCallData = selected;
+    this.transcriptSegments = this.parseTranscription(selected.transcription);
+    this.showViewCallDialog = true;
+  }
+
+  closeViewCallDialog(): void {
+    this.showViewCallDialog = false;
+    this.selectedCallData = null;
+    this.transcriptSegments = [];
+  }
+
+  private parseTranscription(transcription: string): { start: string; end: string; speaker: string; text: string }[] {
+    if (!transcription) return [];
+    const regex = /\[([^\]]+)\]\s*([^:]+):\s*([^[]*)/g;
+    const segments: { start: string; end: string; speaker: string; text: string }[] = [];
+    let match: RegExpExecArray | null;
+
+    while ((match = regex.exec(transcription)) !== null) {
+      const timeRange = match[1].trim();
+      const [start, end] = timeRange.split('-').map(t => t.trim());
+      const speaker = match[2].trim();
+      const text = match[3].trim();
+
+      if (text) {
+        segments.push({ start, end: end || start, speaker, text });
+      }
+    }
+
+    return segments;
   }
 
   ngOnDestroy(): void {
