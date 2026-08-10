@@ -17,7 +17,7 @@
         <th>{{ t('label.loadCns', 'Load CNs') }}</th>
         <th>{{ t('label.unloadCns', 'Unload CNs') }}</th>
         <th>{{ t('label.lastEvent', 'Last Event') }}</th>
-        <th>{{ t('label.lastEventAt', 'Last Event At') }}</th>
+        <th style="min-width: 175px;" class="whitespace-nowrap">{{ t('label.lastEventAt', 'Last Event At') }}</th>
         <th style="width: 140px; text-align: center;">{{ t('label.operationEvents', 'Operation Events') }}</th>
       </tr>
     </ng-template>
@@ -45,7 +45,7 @@
             <span>-</span>
           }
         </td>
-        <td>{{ formatDateTimeDisplay(segment.lastEventAt) }}</td>
+        <td class="whitespace-nowrap">{{ formatDateTimeDisplay(segment.lastEventAt) }}</td>
         <td style="text-align: center;">
           <p-button
             icon="pi pi-eye"
@@ -85,7 +85,7 @@
     <ng-template pTemplate="header">
       <tr>
         <th>{{ t('label.eventType', 'Event Type') }}</th>
-        <th>{{ t('label.eventDateTime', 'Event Date & Time') }}</th>
+        <th style="min-width: 175px;" class="whitespace-nowrap">{{ t('label.eventDateTime', 'Event Date & Time') }}</th>
         <th>{{ t('label.cnNumber', 'CN Number') }}</th>
         <th>{{ t('label.qty', 'Qty') }}</th>
         <th>{{ t('label.remarks', 'Remarks') }}</th>
@@ -103,7 +103,7 @@
             <span>-</span>
           }
         </td>
-        <td>{{ formatDateTimeDisplay(event.eventDateTime) }}</td>
+        <td class="whitespace-nowrap">{{ formatDateTimeDisplay(event.eventDateTime) }}</td>
         <td>{{ event.cnNumber || '-' }}</td>
         <td>{{ event.qty != null ? event.qty : '-' }}</td>
         <td>{{ event.remarks || '-' }}</td>
