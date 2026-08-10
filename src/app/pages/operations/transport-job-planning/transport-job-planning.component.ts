@@ -526,6 +526,9 @@ export class TransportJobPlanningComponent implements OnInit {
     const labels = (this.routePath || []).map((point) => point.location).filter(Boolean);
     return labels.length ? labels.join(' -> ') : '-';
   }
+  get routeSummaryPoints(): string[] {
+    return (this.routePath || []).map((point) => point.location).filter(Boolean);
+  }
   get routeKmLabel(): string {
     const kmValue = Number(this.routeKm);
     if (!(kmValue > 0)) {

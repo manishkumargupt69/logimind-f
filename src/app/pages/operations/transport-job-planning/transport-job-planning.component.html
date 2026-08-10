@@ -136,7 +136,7 @@
           [pTooltip]="layoutMode === 'tabs' ? t('tooltips.listView', 'List View') : t('tooltips.tabView', 'Tab View')"
           [icon]="layoutMode === 'tabs' ? 'pi pi-list' : 'pi pi-clone'"
           [label]="layoutMode === 'tabs' ? t('tooltips.listView', 'List View') : t('tooltips.tabView', 'Tab View')"
-          class="p-button-sm p-button-outlined p-button-secondary"
+          class="p-button-sm p-button-outlined p-button-secondary min-w-[105px] justify-center"
           (click)="toggleLayoutMode()"></button>
       </div>
 
@@ -270,7 +270,7 @@
       [pTooltip]="tableViewMode === 'side' ? t('tooltips.focusView', 'Focus View') : t('tooltips.sideView', 'Side View')"
       [icon]="tableViewMode === 'side' ? 'pi pi-table' : 'pi pi-th-large'"
       [label]="tableViewMode === 'side' ? t('tooltips.focusView', 'Focus View') : t('tooltips.sideView', 'Side View')"
-      class="p-button-sm p-button-outlined p-button-secondary"
+      class="p-button-sm p-button-outlined p-button-secondary min-w-[105px] justify-center"
       (click)="toggleTableViewMode()" [disabled]="tablesCollapsed"></button>
   </div>
 </ng-template>
@@ -495,9 +495,13 @@
           <i class="pi pi-map-marker text-blue-600"></i>
           {{ t('label.route', 'Route') }}:
         </span>
-        <span class="text-xs font-bold text-gray-900 truncate max-w-[700px]" [pTooltip]="routePlanningSummaryText" tooltipPosition="top">
-          {{ routePlanningSummaryText }}
-        </span>
+        <div class="flex items-center gap-0.5 overflow-x-auto route-cell-scroll max-w-[750px] py-0.5" [pTooltip]="routePlanningSummaryText" tooltipPosition="top">
+          <ng-container *ngFor="let point of routeSummaryPoints; let last = last">
+            <span class="text-xs font-bold text-gray-900 whitespace-nowrap">{{ point }}</span>
+            <span *ngIf="!last" class="text-[10px] font-extrabold text-indigo-600 px-1 shrink-0 select-none">-></span>
+          </ng-container>
+          <span *ngIf="!routeSummaryPoints.length" class="text-xs font-bold text-gray-400">-</span>
+        </div>
       </div>
       <div class="flex items-center gap-2 shrink-0">
         <button pButton type="button"
