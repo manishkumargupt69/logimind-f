@@ -42,8 +42,18 @@ export class TraceTyreComponent {
 
   private loadTyreDetail(tyreId: string): void {
     this.isLoading = true;
+
+    const refInclude = {
+      location: { select: { nameCode: true } },
+      store: { select: { nameCode: true } },
+      vendor: { select: { nameCode: true } }
+    };
+
     const payload = {
       include: {
+        scrap: true,
+        remoulds: true,
+        claims: true,
         histories: {
           include: {
             movementType: { select: { codeValue: true } },
@@ -52,7 +62,7 @@ export class TraceTyreComponent {
             receiptLocation: { select: { nameCode: true } },
             tyrePosition: { select: { codeValue: true } },
             stockStatus: { select: { nameCode: true } },
-            vendor: { select: { nameCode: true } }
+            inventoryStatus: { select: { nameCode: true } }
           }
         }
       }
