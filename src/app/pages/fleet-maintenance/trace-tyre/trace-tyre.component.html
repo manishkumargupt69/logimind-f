@@ -112,16 +112,6 @@
                     <div class="font-semibold text-slate-800 truncate">{{
                         formatReference(selectedTyreDetail.wheelPosition) }}</div>
                 </div>
-                <div>
-                    <span class="text-slate-400">{{ t('label.createdBy', 'Created By') }}</span>
-                    <div class="font-semibold text-slate-800 truncate">{{ formatValue(selectedTyreDetail.createdBy) }}
-                    </div>
-                </div>
-                <div>
-                    <span class="text-slate-400">{{ t('label.createdAt', 'Created At') }}</span>
-                    <div class="font-semibold text-slate-800 truncate">{{ formatDate(selectedTyreDetail.createdAt) }}
-                    </div>
-                </div>
             </div>
 
             <div *ngIf="selectedTyreDetail.remarks"
@@ -144,9 +134,9 @@
                             <th class="px-3 py-2 border-b whitespace-nowrap">#</th>
                             <th class="px-3 py-2 border-b whitespace-nowrap">{{ t('label.movementType', 'Movement Type')
                                 }}</th>
-                            <th class="px-3 py-2 border-b whitespace-nowrap">{{ t('label.fromDate', 'Issue Date') }}
+                            <th class="px-3 py-2 border-b whitespace-nowrap">{{ t('label.issueDate', 'Issue Date') }}
                             </th>
-                            <th class="px-3 py-2 border-b whitespace-nowrap">{{ t('label.toDate', 'Receipt Date')
+                            <th class="px-3 py-2 border-b whitespace-nowrap">{{ t('label.receiptDate', 'Receipt Date')
                                 }}</th>
                             <th class="px-3 py-2 border-b whitespace-nowrap">{{ t('label.vehicleNo', 'Vehicle No') }}
                             </th>

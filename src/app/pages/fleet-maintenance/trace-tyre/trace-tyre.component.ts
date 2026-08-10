@@ -58,8 +58,8 @@ export class TraceTyreComponent {
         currentLocation: { select: { nameCode: true } },
         currentStore: { select: { storeName: true } },
         wheelPosition: { select: { codeValue: true } },
-        scrap: true,
-        remoulds: true,
+        scrap: { include: refInclude },
+        remoulds: { include: refInclude },
         claims: { include: refInclude },
         histories: {
           include: {
