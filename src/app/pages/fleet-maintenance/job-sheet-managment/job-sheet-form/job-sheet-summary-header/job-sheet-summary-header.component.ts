@@ -1,4 +1,4 @@
-import { Component, Input, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ChangeDetectionStrategy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { primeNgModules } from '@/importPrimeNg';
 import { TranslationService } from '@/core/i18n/translation.service';
@@ -28,6 +28,13 @@ export class JobSheetSummaryHeaderComponent {
   @Input() tripSheetStatus: string = '-';
   @Input() supervisor: string = '-';
   @Input() tyreSupervisor: string = '-';
+  @Input() canPrint = false;
+
+  @Output() printJobSheet = new EventEmitter<void>();
+
+  onPrintJobSheet(): void {
+    this.printJobSheet.emit();
+  }
 
   get formattedCurrentKm(): string {
     if (this.currentKm === null || this.currentKm === undefined || this.currentKm === '') {

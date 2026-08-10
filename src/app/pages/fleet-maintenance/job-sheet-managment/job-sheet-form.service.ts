@@ -828,6 +828,7 @@ export class JobSheetFormService {
         uom: true,
         stockStatus: {
           select: {
+            id: true,
             nameCode: true
           }
         },
