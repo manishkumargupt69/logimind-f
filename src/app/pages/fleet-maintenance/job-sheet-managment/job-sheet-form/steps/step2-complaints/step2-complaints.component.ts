@@ -14,6 +14,7 @@ import { UtilityService } from '@/layout/service/utility.service';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { DomSanitizer, SafeUrl, SafeResourceUrl } from '@angular/platform-browser';
 import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
+import { ApiClientService } from '@/core/api/api-client.service';
 
 @Component({
   selector: 'app-step2-complaints',
@@ -31,6 +32,7 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
   private fb = inject(FormBuilder);
   private sanitizer = inject(DomSanitizer);
   private destroyRef = inject(DestroyRef);
+  private apiService = inject(ApiClientService);
 
   private safeUrlCache = new Map<string, SafeResourceUrl>();
 
@@ -57,6 +59,8 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
   // Endpoints
   workGroupEndpoint = 'itemWorkSubGroup/search-itemWorkSubGroup';
   workItemEndpoint = 'item/search-item';
+
+  readonly workItemOptionsMap = signal<Map<string, DropdownOption[]>>(new Map());
 
   // Payloads
   workGroupPayload = {
@@ -118,6 +122,7 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
 
   // --- Sortable Filter Table ---
   readonly complaintsTableData = signal<any[]>([]);
+  readonly editingRowKeys = signal<Set<string>>(new Set());
 
   @ViewChild('lineNoCol', { static: false }) lineNoCol!: TemplateRef<any>;
   @ViewChild('workGroupCol', { static: false }) workGroupCol!: TemplateRef<any>;
@@ -186,10 +191,249 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
   }
 
   private initFormArraySubscriptions(): void {
-    this.formArray.controls.forEach(ctrl => {
+    this.formArray.controls.forEach((ctrl, idx) => {
       const group = ctrl as FormGroup;
       this.onRowMoveToWorkListChange(group);
+      this.syncRowControlDisabledState(group, idx);
+      const wgId = group.get('workGroupId')?.value;
+      if (wgId) {
+        this.loadWorkItemOptions(wgId);
+      }
     });
+  }
+
+  syncRowControlDisabledState(row: FormGroup, origIdx: number): void {
+    const editing = this.isRowEditing(origIdx, row);
+    const moveToWorkListCtrl = row.get('moveToWorkList');
+    if (!moveToWorkListCtrl) return;
+
+    if (this.isReadOnly || !editing) {
+      if (moveToWorkListCtrl.enabled) {
+        moveToWorkListCtrl.disable({ emitEvent: false });
+      }
+    } else {
+      if (moveToWorkListCtrl.disabled) {
+        moveToWorkListCtrl.enable({ emitEvent: false });
+      }
+    }
+  }
+
+  loadWorkItemOptions(workGroupId: string | null): void {
+    if (!workGroupId) return;
+    const currentMap = this.workItemOptionsMap();
+    if (currentMap.has(workGroupId)) return;
+
+    const payload = {
+      page: 1,
+      limit: 100,
+      sortBy: 'nameCode',
+      sortOrder: 'asc',
+      select: {
+        id: true,
+        nameCode: true,
+        itemName: true,
+        itemCode: true
+      },
+      filters: { workSubGroupId: { equals: workGroupId } }
+    };
+
+    this.apiService.post<any>('item/search-item', payload).subscribe({
+      next: (res) => {
+        const data = res?.data?.data || [];
+        const options: DropdownOption[] = data.map((item: any) => ({
+          label: item.nameCode || item.itemName || item.itemCode || 'Unknown Item',
+          value: item.id
+        }));
+        const newMap = new Map(this.workItemOptionsMap());
+        newMap.set(workGroupId, options);
+        this.workItemOptionsMap.set(newMap);
+        this.cdr.markForCheck();
+      },
+      error: (err) => {
+        console.error('Failed to load work items for group', workGroupId, err);
+      }
+    });
+  }
+
+  getWorkItemOptions(workGroupId: string | null): DropdownOption[] {
+    if (!workGroupId) return [];
+    return this.workItemOptionsMap().get(workGroupId) || [];
+  }
+
+  getRowKey(row: FormGroup | any, origIdx: number): string {
+    const uid = row?.get ? row.get('uniqueId')?.value : null;
+    if (uid) return String(uid);
+    const id = row?.get ? row.get('id')?.value : null;
+    if (id) return `id_${id}`;
+    return `row_${origIdx}`;
+  }
+
+  isRowEditing(origIdx: number, row?: FormGroup): boolean {
+    if (this.isReadOnly) return false;
+    const targetRow = row || (this.formArray.at(origIdx) as FormGroup);
+    if (!targetRow) return false;
+    const key = this.getRowKey(targetRow, origIdx);
+    return this.editingRowKeys().has(key);
+  }
+
+  editRow(origIdx: number, row?: FormGroup): void {
+    if (this.isReadOnly) return;
+    const targetRow = row || (this.formArray.at(origIdx) as FormGroup);
+    if (!targetRow) return;
+
+    const wgId = targetRow.get('workGroupId')?.value;
+    if (wgId) {
+      this.loadWorkItemOptions(wgId);
+    }
+
+    const wiId = targetRow.get('workItemId')?.value;
+    if (!targetRow.contains('workItemIds')) {
+      targetRow.addControl('workItemIds', this.fb.control(wiId ? [wiId] : []));
+    } else {
+      const currentIds: string[] = targetRow.get('workItemIds')?.value || [];
+      if (currentIds.length === 0 && wiId) {
+        targetRow.get('workItemIds')?.setValue([wiId]);
+      }
+    }
+
+    const key = this.getRowKey(targetRow, origIdx);
+    const next = new Set(this.editingRowKeys());
+    next.add(key);
+    this.editingRowKeys.set(next);
+
+    if (targetRow.get('moveToWorkList')?.disabled) {
+      targetRow.get('moveToWorkList')?.enable({ emitEvent: false });
+    }
+
+    this.cdr.markForCheck();
+  }
+
+  saveRow(origIdx: number, row?: FormGroup): void {
+    const targetRow = row || (this.formArray.at(origIdx) as FormGroup);
+    if (!targetRow) return;
+
+    targetRow.markAllAsTouched();
+    if (targetRow.invalid) {
+      this.utilityService.showWarn(this.t('errorMessages.fillRequiredFields', 'Please fill all required fields before saving.'));
+      this.cdr.markForCheck();
+      return;
+    }
+
+    const workGroupId = targetRow.get('workGroupId')?.value || null;
+    const workGroupName = targetRow.get('workGroupName')?.value || '';
+    let selectedIds: string[] = targetRow.get('workItemIds')?.value || [];
+
+    if (selectedIds.length === 0 && targetRow.get('workItemId')?.value) {
+      selectedIds = [targetRow.get('workItemId')?.value];
+    }
+
+    if (selectedIds.length === 0 && targetRow.get('moveToWorkList')?.value) {
+      this.utilityService.showWarn(this.t('errorMessages.workItemRequired', 'Work Item is required'));
+      this.cdr.markForCheck();
+      return;
+    }
+
+    const options = this.getWorkItemOptions(workGroupId);
+    const getItemName = (id: string): string => {
+      const found = options.find(o => String(o.value) === String(id));
+      if (found) return found.label;
+      if (id === targetRow.get('workItemId')?.value && targetRow.get('workItemName')?.value) {
+        return targetRow.get('workItemName')?.value;
+      }
+      return id;
+    };
+
+    const isDuplicateInArray = (wiId: string): boolean => {
+      return this.formArray.controls.some(ctrl => {
+        if (ctrl === targetRow) return false;
+        const wg = ctrl.get('workGroupId')?.value;
+        const wi = ctrl.get('workItemId')?.value;
+        return String(wg) === String(workGroupId) && String(wi) === String(wiId);
+      });
+    };
+
+    let skippedDuplicatesCount = 0;
+    const validSelectedIds: string[] = [];
+
+    for (const itemVal of selectedIds) {
+      if (isDuplicateInArray(itemVal)) {
+        skippedDuplicatesCount++;
+      } else {
+        validSelectedIds.push(itemVal);
+      }
+    }
+
+    if (skippedDuplicatesCount > 0) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.duplicateWorkItemsSkipped', `${skippedDuplicatesCount} duplicate work item(s) skipped because they already exist in complaints.`)
+      );
+    }
+
+    if (validSelectedIds.length === 0 && selectedIds.length > 0) {
+      this.utilityService.showWarn(this.t('errorMessages.duplicateWorkItem', 'Selected work item(s) already exist in complaints.'));
+      this.cdr.markForCheck();
+      return;
+    }
+
+    if (validSelectedIds.length > 0) {
+      const firstItemId = validSelectedIds[0];
+      const firstItemName = getItemName(firstItemId);
+      targetRow.patchValue({
+        workItemId: firstItemId,
+        workItemName: firstItemName,
+        workItemIds: [firstItemId]
+      });
+
+      const remainingItemIds = validSelectedIds.slice(1);
+      for (const itemId of remainingItemIds) {
+        const itemName = getItemName(itemId);
+        const uniqueId = Date.now().toString(36) + Math.random().toString(36).substring(2);
+        const newGroup = this.fb.group({
+          id: [null as string | null],
+          lineNo: [this.formArray.length + 1],
+          complaintDate: [targetRow.get('complaintDate')?.value || new Date(), Validators.required],
+          workGroupId: [workGroupId],
+          workGroupName: [workGroupName],
+          workItemId: [itemId, targetRow.get('moveToWorkList')?.value ? Validators.required : null],
+          workItemIds: [[itemId], targetRow.get('moveToWorkList')?.value ? Validators.required : null],
+          workItemName: [itemName],
+          moveToWorkList: [targetRow.get('moveToWorkList')?.value || false],
+          complaint: [targetRow.get('complaint')?.value || '', Validators.required],
+          actionRemarks: [targetRow.get('actionRemarks')?.value || ''],
+          uniqueId: [uniqueId],
+          audioUrl: [targetRow.get('audioUrl')?.value || null],
+          audioBlob: [targetRow.get('audioBlob')?.value || null]
+        });
+
+        this.onRowMoveToWorkListChange(newGroup);
+        newGroup.get('moveToWorkList')?.disable({ emitEvent: false });
+        this.formArray.push(newGroup);
+      }
+    }
+
+    if (targetRow.get('moveToWorkList')?.enabled) {
+      targetRow.get('moveToWorkList')?.disable({ emitEvent: false });
+    }
+
+    const key = this.getRowKey(targetRow, origIdx);
+    const next = new Set(this.editingRowKeys());
+    next.delete(key);
+    this.editingRowKeys.set(next);
+    this._refreshComplaintsTableData();
+    this.cdr.markForCheck();
+  }
+
+  removeRow(origIdx: number): void {
+    const targetRow = this.formArray.at(origIdx) as FormGroup;
+    if (targetRow) {
+      const key = this.getRowKey(targetRow, origIdx);
+      const next = new Set(this.editingRowKeys());
+      next.delete(key);
+      this.editingRowKeys.set(next);
+    }
+    this.removeComplaint.emit(origIdx);
+    this._refreshComplaintsTableData();
+    this.cdr.markForCheck();
   }
 
   initComplaintForm(complaint?: any): void {
@@ -204,6 +448,7 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
     const workGroupId = complaint?.workGroupId || null;
     const workGroupName = complaint?.workGroupName || complaint?.workGroup?.itemWorkSubGroup?.codeValue || complaint?.workGroup?.description || '';
     const workItemId = complaint?.workItemId || complaint?.workItem?.id || null;
+    const workItemIds = complaint?.workItemIds || (workItemId ? [workItemId] : []);
     const workItemName = complaint?.workItemName || complaint?.workItem?.nameCode || complaint?.workItem?.itemName || '';
 
     this.selectedWorkGroupData = workGroupId ? { label: workGroupName, value: workGroupId } : null;
@@ -218,6 +463,7 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
       workGroupId: [workGroupId, moveToWorkList ? Validators.required : null],
       workGroupName: [workGroupName],
       workItemId: [{ value: workItemId, disabled: !workGroupId }, moveToWorkList ? Validators.required : null],
+      workItemIds: [{ value: workItemIds, disabled: !workGroupId }, moveToWorkList ? Validators.required : null],
       workItemName: [workItemName],
       moveToWorkList: [moveToWorkList],
       complaint: [complaint?.complaint || '', Validators.required],
@@ -234,15 +480,18 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
     }
     this.audioBlob = null;
     this.isRecording = false;
+
+    if (workGroupId) {
+      this.loadWorkItemOptions(workGroupId);
+    }
   }
 
   openAddComplaint(): void {
-    // Left for backward compatibility / fallback
     this.addManualComplaint();
   }
 
   openEditComplaint(index: number): void {
-    // Inline editing is used, but left as fallback
+    this.editRow(index);
   }
 
   closeFormPanel(): void {
@@ -254,7 +503,7 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
   }
 
   saveComplaint(): void {
-    // Inline editing saves in-place, but left as fallback
+    // Inline editing saves in-place
   }
 
   // --- Inline Form Handlers ---
@@ -269,6 +518,7 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
       workGroupId: [null as string | null],
       workGroupName: [''],
       workItemId: [null as string | null],
+      workItemIds: [[] as string[]],
       workItemName: [''],
       moveToWorkList: [false],
       complaint: ['', Validators.required],
@@ -279,6 +529,11 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
     });
 
     this.formArray.push(group);
+    const key = this.getRowKey(group, this.formArray.length - 1);
+    const next = new Set(this.editingRowKeys());
+    next.add(key);
+    this.editingRowKeys.set(next);
+
     this._refreshComplaintsTableData();
     this.cdr.markForCheck();
   }
@@ -300,11 +555,47 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
   }
 
   onRowWorkGroupChange(option: any, row: FormGroup): void {
+    const wgId = option?.value || null;
     row.patchValue({
       workGroupName: option ? option.label : '',
       workItemId: null,
       workItemName: ''
     });
+    if (row.contains('workItemIds')) {
+      row.get('workItemIds')?.setValue([]);
+    } else {
+      row.addControl('workItemIds', this.fb.control([]));
+    }
+    if (wgId) {
+      this.loadWorkItemOptions(wgId);
+    }
+    this.cdr.markForCheck();
+  }
+
+  onRowWorkItemMultiChange(event: any, row: FormGroup): void {
+    const selectedIds: string[] = event?.value || row.get('workItemIds')?.value || [];
+    const wgId = row.get('workGroupId')?.value;
+    if (selectedIds.length > 0) {
+      for (const itemVal of selectedIds) {
+        const isDuplicate = this.formArray.controls.some(ctrl => {
+          if (ctrl === row) return false;
+          const otherWg = ctrl.get('workGroupId')?.value;
+          const otherWi = ctrl.get('workItemId')?.value;
+          return String(otherWg) === String(wgId) && String(otherWi) === String(itemVal);
+        });
+        if (isDuplicate) {
+          const options = this.getWorkItemOptions(wgId);
+          const itemLabel = options.find(o => String(o.value) === String(itemVal))?.label || itemVal;
+          this.utilityService.showWarn(
+            this.t('errorMessages.duplicateWorkItemItem', `Work item "${itemLabel}" is already added in another row.`)
+          );
+          const filtered = selectedIds.filter(id => id !== itemVal);
+          row.get('workItemIds')?.setValue(filtered);
+          this.cdr.markForCheck();
+          return;
+        }
+      }
+    }
     this.cdr.markForCheck();
   }
 
@@ -332,17 +623,21 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
     const checked = row.get('moveToWorkList')?.value || false;
     const wgCtrl = row.get('workGroupId');
     const wiCtrl = row.get('workItemId');
+    const wisCtrl = row.get('workItemIds');
 
     if (checked) {
       wgCtrl?.setValidators([Validators.required]);
       wiCtrl?.setValidators([Validators.required]);
+      wisCtrl?.setValidators([Validators.required]);
     } else {
       wgCtrl?.clearValidators();
       wiCtrl?.clearValidators();
+      wisCtrl?.clearValidators();
     }
 
     wgCtrl?.updateValueAndValidity({ emitEvent: false });
     wiCtrl?.updateValueAndValidity({ emitEvent: false });
+    wisCtrl?.updateValueAndValidity({ emitEvent: false });
     this.cdr.markForCheck();
   }
 

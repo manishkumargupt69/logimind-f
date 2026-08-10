@@ -174,8 +174,11 @@
   </ng-template>
 
   <ng-template #mandatoryCol let-row>
-    <span class="text-sm">
-      {{ row.get('mandatory')?.value ? t('label.yes', 'Yes') : t('label.no', 'No') }}
+    <span *ngIf="row?.get?.('mandatory')?.value === true || row?.mandatory === true" class="px-2 py-0.5 bg-red-100 text-red-800 rounded text-xs font-semibold">
+      {{ t('label.yes', 'Yes') }}
+    </span>
+    <span *ngIf="row?.get?.('mandatory')?.value !== true && row?.mandatory !== true" class="px-2 py-0.5 bg-gray-100 text-gray-700 rounded text-xs font-semibold">
+      {{ t('label.no', 'No') }}
     </span>
   </ng-template>
 

@@ -109,7 +109,7 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
 
     { key: 'remarks', header: this.t('label.remarks', 'Remarks'), minWidth: '14rem' },
     { key: 'mechanics', header: this.t('label.mechanics', 'Mechanics'), minWidth: '12rem', align: 'center', sortable: false, filterable: false },
-    { key: 'mandatory', header: this.t('label.mandatory', 'Mandatory'), minWidth: '6rem', align: 'center' },
+    { key: 'mandatory', header: this.t('label.mandatory', 'Mandatory'), minWidth: '6rem', align: 'center', getValue: (row) => (row?.get?.('mandatory')?.value === true || row?.mandatory === true) ? 'Yes' : 'No' },
     { key: 'audio', header: this.t('label.audio', 'Audio'), minWidth: '14rem', align: 'center', sortable: false, filterable: false }
   ];
 
