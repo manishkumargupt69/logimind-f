@@ -2621,6 +2621,11 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
           description: [''],
         });
         this.bookingForm.updateValueAndValidity();
+        if (this.isReadOnly) {
+          this.bookingForm.disable({ emitEvent: false });
+        } else {
+          this.bookingForm.enable({ emitEvent: false });
+        }
       },
       error: (error) => {
         this.messageService.add({
