@@ -60,13 +60,14 @@ interface bookingJob {
   destination: string;
   ghu: string;
   br: string;
-  cn: string;
-  customer: string;
-  consignee: string;
-  totalWeight: number;
-  totalVolume: number;
+  cnId?: string;
+  cnNumber?: string;
+  customer?: string;
+  consignee?: string;
+  totalWeight?: number;
+  totalVolume?: number;
   totalDistance?: number;
-  maxWeight: number;
+  maxWeight?: number;
   cnType?: string;
   loadWeightUom?: string;
   sourceWeightUom?: string;
@@ -872,11 +873,13 @@ export class TransportJobPlanningComponent implements OnInit {
     this.selectedBookingRequest = bookingRequest;
   }
 
-  onOpenGcDialog(event: any, bookingRequest: any) {
+  onOpenGcDialog(event: any, row: any) {
     this.fromPage = 'CN';
     event.stopPropagation();
     this.openBookingDialog = true;
-    this.selectedBookingRequest = { ...bookingRequest, id: bookingRequest?.gcId };
+    const targetId = row?.cnId || row?.gcId || row?.id || row?.bookingRequest?.gcId;
+    const bookingReq = row?.bookingRequest || row;
+    this.selectedBookingRequest = { ...bookingReq, id: targetId };
   }
 
 
@@ -2664,7 +2667,7 @@ export class TransportJobPlanningComponent implements OnInit {
 
   private getCnNumber(job: bookingJob): string {
     return this.normalizeToLabelString(
-      job?.cn ||
+      job?.cnNumber ||
       job?.bookingRequest?.gcNumber ||
       job?.bookingRequest?.bookingNo ||
       ''

@@ -348,7 +348,7 @@
                     }}</span></td>
                 <td><span
                     class="text-blue-600 font-medium hover:text-blue-800 hover:underline cursor-pointer transition-colors"
-                    (click)="onOpenGcDialog($event, row.bookingRequest)">{{ row.bookingRequest?.gcNumber
+                    (click)="onOpenGcDialog($event, row)">{{ row.cnNumber || row.bookingRequest?.gcNumber
                     }}</span>
                 </td>
                 <td>{{ resolveJobCnType(row) }}</td>
@@ -442,7 +442,7 @@
                     }}</span></td>
                 <td><span
                     class="text-blue-600 font-medium hover:text-blue-800 hover:underline cursor-pointer transition-colors"
-                    (click)="onOpenGcDialog($event, row.bookingRequest)">{{ row.bookingRequest?.gcNumber
+                    (click)="onOpenGcDialog($event, row)">{{ row.cnNumber || row.bookingRequest?.gcNumber
                     }}</span>
                 </td>
                 <td>{{ resolveJobCnType(row) }}</td>
@@ -693,7 +693,7 @@
 </p-dialog>
 
 <p-dialog *ngIf="openBookingDialog"
-  [header]="fromPage + (t('label.details', ' Details')) + ' - ' + (fromPage==='CN' ? selectedBookingRequest?.gcNumber :selectedBookingRequest?.bookingNo)"
+  [header]="fromPage + (t('label.details', ' Details')) + ' - ' + (fromPage==='CN' ? (selectedBookingRequest?.cnNumber || selectedBookingRequest?.gcNumber) : selectedBookingRequest?.bookingNo)"
   [(visible)]="openBookingDialog" [modal]="true" [style]="{width: '100vw', height: '100vh'}" [draggable]="true"
   [resizable]="true" [maximizable]="true" styleClass="booking-dialog">
   <div class="dialog-body" *ngIf="selectedBookingRequest">
