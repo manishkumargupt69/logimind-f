@@ -227,6 +227,14 @@ export class TransportJobPlanningComponent implements OnInit {
   activeTab: string = '0';
   layoutMode: 'tabs' | 'list' = 'tabs';
 
+  toggleLayoutMode(): void {
+    this.layoutMode = this.layoutMode === 'tabs' ? 'list' : 'tabs';
+  }
+
+  toggleTableViewMode(): void {
+    this.tableViewMode = this.tableViewMode === 'side' ? 'focus' : 'side';
+  }
+
   quickCodeEndpoint = QUICK_CODE_ENDPOINTS.GET_ALL;
   locationEndpoint = LOCATION_ENDPOINTS.GET_ALL;
   vehicleTypeEndpoint = VEHICLE_TYPE_ENDPOINTS.GET_ALL;
@@ -517,6 +525,9 @@ export class TransportJobPlanningComponent implements OnInit {
   get routeSummaryText(): string {
     const labels = (this.routePath || []).map((point) => point.location).filter(Boolean);
     return labels.length ? labels.join(' -> ') : '-';
+  }
+  get routeSummaryPoints(): string[] {
+    return (this.routePath || []).map((point) => point.location).filter(Boolean);
   }
   get routeKmLabel(): string {
     const kmValue = Number(this.routeKm);
