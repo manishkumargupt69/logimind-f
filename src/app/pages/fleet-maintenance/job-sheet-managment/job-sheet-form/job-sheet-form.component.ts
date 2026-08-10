@@ -2705,6 +2705,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       workGroupId: [workGroupId, moveToWorkList ? Validators.required : null],
       workGroupName: [workGroupName],
       workItemId: [workItemId, moveToWorkList ? Validators.required : null],
+      workItemIds: [workItemId ? [workItemId] : [], moveToWorkList ? Validators.required : null],
       workItemName: [workItemName],
       moveToWorkList: [moveToWorkList],
       complaint: [complaint?.complaint || '', Validators.required],
