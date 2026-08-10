@@ -1930,14 +1930,14 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
   formatDateForDailyKilometer(dateInput: any): string | null {
     if (!dateInput) return null;
     const d = new Date(dateInput);
-    if (isNaN(d.getTime())) return String(dateInput);
+    if (isNaN(d.getTime())) {
+      const str = String(dateInput);
+      return str.includes(' ') ? str.split(' ')[0] : str.split('T')[0];
+    }
     const year = d.getFullYear();
     const month = String(d.getMonth() + 1).padStart(2, '0');
     const day = String(d.getDate()).padStart(2, '0');
-    const hours = String(d.getHours()).padStart(2, '0');
-    const minutes = String(d.getMinutes()).padStart(2, '0');
-    const seconds = String(d.getSeconds()).padStart(2, '0');
-    return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+    return `${year}-${month}-${day}`;
   }
 
   fetchVehicleDailyKilometer(): void {
@@ -1948,18 +1948,15 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
   }
 
 
-  fetchVehicleDailyKilometerWithDate(dateVal: Date | string): void {
+  fetchVehicleDailyKilometerWithDate(dateVal?: Date | string | null): void {
     if (this.isReadOnly) return;
     const vehicleNumber = this.store.vehicleNumber;
     if (!vehicleNumber || !dateVal) return;
 
-    const targetDate = new Date(dateVal);
-    if (!isNaN(targetDate.getTime())) {
-      targetDate.setDate(targetDate.getDate() - 1);
+    let formattedDate: string | null = null;
+    if (dateVal) {
+      formattedDate = this.formatDateForDailyKilometer(dateVal);
     }
-
-    const formattedDate = this.formatDateForDailyKilometer(targetDate);
-    if (!formattedDate) return;
 
     this.facade.getVehicleDailyKilometer(vehicleNumber, formattedDate).subscribe({
       next: (res) => {
@@ -2380,10 +2377,8 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     return str.toString().trim();
   }
 
-  private isEditableJobSheetStatus(statusStr: string): boolean {
-    if (!statusStr) return true;
-    const lower = statusStr.toLowerCase();
-    return lower === 'draft' || lower === 'rejected';
+  private isEditableJobSheetStatus(_statusStr: string): boolean {
+    return true;
   }
 
   private resolveNavigationState(): void {

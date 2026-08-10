@@ -576,14 +576,19 @@ export class JobSheetFormService {
     return this.apiClient.post<any>(USER_ENDPOINTS.GET_ALL, payload);
   }
 
-  getVehicleDailyKilometer(vehicleNumber: string, date: string): Observable<any> {
+  getVehicleDailyKilometer(vehicleNumber: string, date?: string | null): Observable<any> {
+    const filters: any = {
+      vehicleNumber: vehicleNumber
+    };
+    if (date) {
+      filters.date = { lte: date };
+    }
     return this.apiClient.post<any>(VEHICLE_DAILY_KILOMETER_ENDPOINTS.GET_ALL, {
       page: 1,
-      limit: 50,
-      filters: {
-        vehicleNumber: vehicleNumber,
-        date: date
-      }
+      limit: 1,
+      sortBy: 'date',
+      sortOrder: 'desc',
+      filters: filters
     });
   }
 

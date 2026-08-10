@@ -158,7 +158,6 @@
 
         <button pButton *ngIf="canShowSubmitButton" type="button"
           [label]="t('buttons.submit', 'Submit')" 
-          [disabled]="store.initialValue()?.status?.codeValue === 'Submitted' || store.initialValue()?.status?.codeValue === 'Approved'" 
           icon="pi pi-check"
           [class]="!store.isFormValidUpToCurrentStep() ? 'p-button p-button-warning' : 'p-button p-button-success'"
           (click)="onSubmit(true)"></button>
