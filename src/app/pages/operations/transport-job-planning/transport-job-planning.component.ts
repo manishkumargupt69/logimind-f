@@ -172,6 +172,7 @@ interface OlaRouteSummary {
 }
 
 interface RouteSegmentViewRow extends RouteSegmentRow {
+  sequenceCode: string;
   loadCnsText: string;
   unloadCnsText: string;
   etaKmText: string;
@@ -403,20 +404,23 @@ export class TransportJobPlanningComponent implements OnInit {
   readonly routeSegmentsSignal = signal<RouteSegmentRow[]>([]);
   readonly routeSegmentView = computed<RouteSegmentViewRow[]>(() => {
     const segments = this.routeSegmentsSignal();
+    const total = segments.length;
     const maxBalanceWeight = segments.reduce(
       (maxLoad, segment) => Math.max(maxLoad, Number(segment?.balanceWeight || 0)),
       0
     );
 
-    return segments.map((segment) => {
+    return segments.map((segment, index) => {
       const balanceWeight = Number(segment.balanceWeight || 0);
       const isMaxBalanceWeight = maxBalanceWeight > 0 && balanceWeight === maxBalanceWeight;
       const hasCoords = this.isValidCoordinatePair(segment.lat, segment.lng);
       const etaKmText = hasCoords && (segment.duration || segment.distance)
         ? this.formatSegmentEtaKm(segment.duration, segment.distance)
         : '0';
+      const sequenceCode = total <= 1 || index === 0 ? 'S' : index === total - 1 ? 'D' : `${index}`;
       return {
         ...segment,
+        sequenceCode,
         loadCnsText: this.formatCnList(segment.loadCns),
         unloadCnsText: this.formatCnList(segment.unloadCns),
         etaKmText,
@@ -2257,6 +2261,7 @@ export class TransportJobPlanningComponent implements OnInit {
     });
     this.routeSegmentsSignal.set(this.routeSegments);
 
+    const total = this.routeSegments.length;
     this.routeMapPoints = this.routeSegments.map((segment, index) => ({
       id: segment.rowKey || `${index}-${segment.location}`,
       label: segment.location,
@@ -2268,7 +2273,8 @@ export class TransportJobPlanningComponent implements OnInit {
       duration: Number(segment.duration || 0), // in seconds
       balanceWeight: Number(segment.balanceWeight || 0),
       loadCns: this.normalizeCnList(segment.loadCns),
-      unloadCns: this.normalizeCnList(segment.unloadCns)
+      unloadCns: this.normalizeCnList(segment.unloadCns),
+      sequenceCode: index === 0 ? 'S' : index === total - 1 ? 'D' : `${index}`
     }));
 
     this.selectedRouteSummary = this.routeSummaryText;
