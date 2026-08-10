@@ -27,6 +27,7 @@ import { ButtonGroupModule } from 'primeng/buttongroup';
 import { UtilityService } from '@/layout/service/utility.service';
 import { ProcurementService } from '@/pages/procurement/procurement.service';
 import { CommonFunctionService } from '../services/common-function.service';
+import { TabViewModule } from 'primeng/tabview';
 import { FileUploadComponent } from '../components/file-upload';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
@@ -125,7 +126,7 @@ function volumePackingValidator(group: AbstractControl): ValidationErrors | null
     CheckboxModule, RadioButtonModule, CalendarModule,
     PasswordModule, ButtonModule, FormErrorPipe,
     InputTransformDirective, ButtonGroupModule,
-    MultiSelect, AutoComplete, TableModule, TooltipModule, ConfirmDialogModule, DialogModule, FileUploadComponent, primeNgModules, RoleMenuMappingComponent, MobileCountryInputComponent
+    MultiSelect, AutoComplete, TableModule, TooltipModule, ConfirmDialogModule, DialogModule, FileUploadComponent, primeNgModules, RoleMenuMappingComponent, MobileCountryInputComponent, TabViewModule
   ],
   providers: [ConfirmationService],
   templateUrl: './dynamic-form.component.html',
@@ -149,6 +150,18 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
   tabularCellViewDialogHeaderKey = '';
   tabularCellViewDialogHeaderFallback = '';
   tabularCellViewDialogContent = '';
+
+  // Tab/List layout mode for tabular fields
+  tabularViewMode: 'tabs' | 'list' = 'tabs';
+
+  toggleTabularViewMode() {
+    this.tabularViewMode = this.tabularViewMode === 'tabs' ? 'list' : 'tabs';
+    this.requestViewUpdate();
+  }
+
+  getVisibleTabularFields(): any[] {
+    return (this.flattenedFields || []).filter(f => this.isTabularField(f) && this.isTabularFieldVisible(f));
+  }
 
   // --- Location Search (for location-search field type) ---
   locationSearchSuggestions: { [fieldName: string]: any[] } = {};
