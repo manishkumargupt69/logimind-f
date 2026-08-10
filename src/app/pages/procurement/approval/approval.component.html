@@ -107,7 +107,7 @@
                 </span>
               </td>
               <td>
-                <p-inputNumber [(ngModel)]="material.approvedQty" mode="decimal" [min]="1" [max]="material.requiredQty"
+                <p-inputNumber [(ngModel)]="material.approvedQty" mode="decimal" [min]="0" [max]="material.requiredQty"
                   [minFractionDigits]="0" [maxFractionDigits]="3"
                   [placeholder]="t('placeholder.enterApprovedQty', 'Approved Qty')"
                   (ngModelChange)="validateJobSheetMaterials()" styleClass="w-full"
