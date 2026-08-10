@@ -267,6 +267,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "view": "View",
         "save": "Save",
         "saveAndExit": "Save & Exit",
+        "list": "List",
+        "tab": "Tab",
         "update": "Update",
         "cancel": "Cancel",
         "download": "Download",
