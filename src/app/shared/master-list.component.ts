@@ -1202,6 +1202,14 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
     this._showDelete = this.baseShowDelete && permissions.includes('delete');
   }
 
+  maskValue(val: any): string {
+    if (val == null || val === '') return '';
+    const str = String(val);
+    if (!str) return '';
+    const last4 = str.length > 4 ? str.slice(-4) : str;
+    return `******${last4}`;
+  }
+
   private mapToDto(settings: ColumnSetting[]): ColumnSettingDto[] {
     const orderedSettings = this.withNormalizedOrder(settings);
     const columnState = this.gridApi?.getColumnState?.() || [];
@@ -1228,6 +1236,7 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
         isHyperLink: match?.isHyperLink ?? false,
         isHtml: match?.isHtml ?? false,
         isEditable: match?.isEditable ?? (colDef as any)?.editable ?? false,
+        masked: setting.masked ?? match?.masked ?? (colDef as any)?.['masked'] ?? false,
       };
     });
   }
@@ -1270,10 +1279,25 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
       suppressMakeColumnVisibleAfterUnGroup: this.isReadOnlySettings
     };
 
-    this.columnDefs = this.columnDefs.map(def => ({
-      ...def,
-      suppressMenu: this.isReadOnlySettings
-    }));
+    this.columnDefs = this.columnDefs.map(def => {
+      let updatedDef: any = {
+        ...def,
+        suppressMenu: this.isReadOnlySettings
+      };
+      if ((def as any)?.['masked']) {
+        const baseFormatter = def.valueFormatter;
+        updatedDef.valueFormatter = (params: any) => {
+          const val = typeof baseFormatter === 'function' ? baseFormatter(params) : params.value;
+          return this.maskValue(val);
+        };
+        const baseTooltip = def.tooltipValueGetter;
+        updatedDef.tooltipValueGetter = (params: any) => {
+          if (typeof baseTooltip === 'function') return this.maskValue(baseTooltip(params));
+          return params.value != null ? this.maskValue(params.value) : '';
+        };
+      }
+      return updatedDef as ColDef;
+    });
 
     this.isSettingsLoaded = true;
     this.cdr.detectChanges();
@@ -1798,6 +1822,7 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
         isHtml: previousSetting?.isHtml ?? (col as any)?.['isHtml'] ?? false,
         isDateTime: previousSetting?.isDateTime ?? (col as any)?.['isDateTime'] ?? false,
         isEditable: previousSetting?.isEditable ?? (col as any)?.['editable'] ?? false,
+        masked: previousSetting?.masked ?? (col as any)?.['masked'] ?? false,
       };
     });
 
@@ -1839,6 +1864,16 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
         const col = this.columnDefs.find(c => c.field === setting.field);
         if (!col) return defs;
 
+        const isMasked = setting.masked ?? (col as any)['masked'] ?? false;
+        let valFormatter = col.valueFormatter;
+        if (isMasked) {
+          const baseFmt = col.valueFormatter;
+          valFormatter = (params: any) => {
+            const val = typeof baseFmt === 'function' ? baseFmt(params) : params.value;
+            return this.maskValue(val);
+          };
+        }
+
         defs.push({
           ...col,
           headerName: setting.headerName || col.headerName,
@@ -1854,7 +1889,9 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
           isNested: setting.isNested ?? (col as any)['isNested'],
           isHyperLink: setting.isHyperLink ?? false,
           isHtml: setting?.isHtml ?? false,
-          nestedHeaders: setting.nestedHeaders ?? (col as any)['nestedHeaders']
+          nestedHeaders: setting.nestedHeaders ?? (col as any)['nestedHeaders'],
+          masked: isMasked,
+          ...(valFormatter ? { valueFormatter: valFormatter } : {})
         } as ColDef);
 
         return defs;
@@ -1898,7 +1935,8 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
         isDateTime: (colDef as any)?.['isDateTime'] ?? prevSetting?.isDateTime ?? false,
         isHyperLink: (colDef as any)?.['isHyperLink'] ?? prevSetting?.isHyperLink ?? false,
         isHtml: (colDef as any)?.['isHtml'] ?? prevSetting?.isHtml ?? false,
-        isEditable: (colDef as any)?.['editable'] ?? prevSetting?.isEditable ?? false
+        isEditable: (colDef as any)?.['editable'] ?? prevSetting?.isEditable ?? false,
+        masked: (colDef as any)?.['masked'] ?? prevSetting?.masked ?? false,
       };
     });
 
@@ -1916,6 +1954,7 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
         old.isNested !== newSetting.isNested ||
         old.isHyperLink !== newSetting.isHyperLink ||
         old.isHtml !== newSetting.isHtml ||
+        old.masked !== newSetting.masked ||
         JSON.stringify(old.nestedHeaders) !== JSON.stringify(newSetting.nestedHeaders)
       );
     });
@@ -2066,13 +2105,24 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
     }, 100);
     const updatedDefs = this.columnDefs.map(col => {
       const match = settings.find(s => s.field === col.field);
+      const isMasked = match?.masked ?? (col as any)['masked'] ?? false;
+      let valFormatter = col.valueFormatter;
+      if (isMasked) {
+        const baseFmt = col.valueFormatter;
+        valFormatter = (params: any) => {
+          const val = typeof baseFmt === 'function' ? baseFmt(params) : params.value;
+          return this.maskValue(val);
+        };
+      }
       return {
         ...col,
         headerName: match?.headerName || col.headerName,
         isNested: match?.isNested ?? (col as any)['isNested'],
         isHyperLink: match?.isHyperLink ?? false,
         isHtml: match?.isHtml ?? false,
-        nestedHeaders: match?.nestedHeaders ?? (col as any)['nestedHeaders']
+        nestedHeaders: match?.nestedHeaders ?? (col as any)['nestedHeaders'],
+        masked: isMasked,
+        ...(valFormatter ? { valueFormatter: valFormatter } : {})
       };
     });
 
@@ -2158,6 +2208,7 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
           isDate: s.isDate ?? (colDef as any)?.['isDate'] ?? false,
           isDateTime: s.isDateTime ?? (colDef as any)?.['isDateTime'] ?? false,
           isEditable: s.isEditable ?? (colDef as any)?.['editable'] ?? (colDef as any)?.['isEditable'] ?? false,
+          masked: s.masked ?? (colDef as any)?.['masked'] ?? false,
           filterType: s.filterType,
           filterValues: s.filterValues
         };
@@ -2177,7 +2228,8 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
         );
         const showCheckboxes = this.rowSelection === 'multiple' && index === firstVisibleIndex;
 
-        let valueFormatter;
+        const matchedColDef = currentColumnDefs.find((col) => col.field === setting.field);
+        let valueFormatter: ((params: any) => any) | undefined = undefined;
         if (setting.field === 'fromGoogleLoc' || setting.field === 'toGoogleLoc') {
           valueFormatter = (params: any) => {
             const loc = params.value;
@@ -2190,6 +2242,17 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
           valueFormatter = (params: any) => this.tmsDatePipe.transform(params.value, 'datetime');
         } else if (setting.isDate) {
           valueFormatter = (params: any) => this.tmsDatePipe.transform(params.value, 'date');
+        } else if (matchedColDef?.valueFormatter) {
+          const baseFmt = matchedColDef.valueFormatter;
+          valueFormatter = (params: any) => typeof baseFmt === 'function' ? baseFmt(params) : params.value;
+        }
+
+        if (setting.masked) {
+          const baseFormatter = valueFormatter;
+          valueFormatter = (params: any) => {
+            const val = typeof baseFormatter === 'function' ? baseFormatter(params) : params.value;
+            return this.maskValue(val);
+          };
         }
 
         let filter: boolean | undefined = typeof setting.filter === 'boolean' ? setting.filter : undefined;
@@ -2212,6 +2275,7 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
           headerName: setting.headerName,
           hide: !setting.visible,
           sortable: setting.sortable,
+          ...(setting.masked ? { masked: true } as any : {}),
           ...(filter !== undefined ? { filter } : {}),
           ...(filterComponent ? { filter: filterComponent } : {}),
           ...(filterParams ? { filterParams } : {}),
@@ -2231,6 +2295,10 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
 
           tooltipField: setting.field,
           tooltipValueGetter: (params) => {
+            if (setting.masked) {
+              const val = valueFormatter ? valueFormatter(params) : (params.value != null ? String(params.value) : '');
+              return this.maskValue(val);
+            }
             if (setting.field === 'fromGoogleLoc' || setting.field === 'toGoogleLoc') {
               const loc = params.value;
               return loc && loc.latitude && loc.longitude

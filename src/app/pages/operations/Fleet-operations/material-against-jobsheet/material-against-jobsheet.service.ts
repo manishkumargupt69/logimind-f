@@ -82,6 +82,7 @@ export class MaterialAgainstJobsheetService {
         uom: true,
         stockStatus: {
           select: {
+            id: true,
             nameCode: true
           }
         },

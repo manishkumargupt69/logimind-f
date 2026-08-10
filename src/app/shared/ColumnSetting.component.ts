@@ -25,6 +25,7 @@ export interface ColumnSetting {
   isDate?: boolean;
   isDateTime?: boolean;
   isEditable?: boolean;
+  masked?: boolean;
 }
 
 @Component({

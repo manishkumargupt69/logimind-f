@@ -25,9 +25,9 @@
     <span class="text-sm">{{ origIdx + 1 }}</span>
   </ng-template>
 
-  <ng-template #workGroupCol let-row>
+  <ng-template #workGroupCol let-row let-origIdx="origIdx">
     <div [formGroup]="row" class="w-full p-fluid">
-      <app-lazy-dropdown *ngIf="!isReadOnly"
+      <app-lazy-dropdown *ngIf="!isReadOnly && isRowEditing(origIdx, row)"
         formControlName="workGroupId"
         [endpoint]="workGroupEndpoint" [payload]="workGroupPayload"
         [responseTransform]="workGroupResponseTransform"
@@ -38,60 +38,60 @@
         [class.ng-invalid]="row.get('workGroupId')?.invalid && row.get('workGroupId')?.touched"
         [class.ng-dirty]="row.get('workGroupId')?.invalid && row.get('workGroupId')?.touched"></app-lazy-dropdown>
       <div class="error-message text-red-500 text-xs mt-0.5"
-        *ngIf="!isReadOnly && row.get('workGroupId')?.invalid && row.get('workGroupId')?.touched">
+        *ngIf="!isReadOnly && isRowEditing(origIdx, row) && row.get('workGroupId')?.invalid && row.get('workGroupId')?.touched">
         {{ t('errorMessages.workGroupRequired', 'Work Group is required') }}
       </div>
-      <span *ngIf="isReadOnly" class="text-sm">
-        {{ row.get('workGroupName')?.value || '—' }}
+      <span *ngIf="isReadOnly || !isRowEditing(origIdx, row)" class="text-sm">
+        {{ getWorkGroupName(row.get('workGroupId')?.value, row.get('workGroupName')?.value) }}
       </span>
     </div>
   </ng-template>
 
-  <ng-template #workItemCol let-row>
+  <ng-template #workItemCol let-row let-origIdx="origIdx">
     <div [formGroup]="row" class="w-full p-fluid">
-      <app-lazy-dropdown *ngIf="!isReadOnly"
-        formControlName="workItemId"
-        [endpoint]="workItemEndpoint"
-        [payload]="getRowWorkItemPayload(row.get('workGroupId')?.value)"
-        [responseTransform]="workItemResponseTransform"
+      <p-multiSelect *ngIf="!isReadOnly && isRowEditing(origIdx, row)"
+        formControlName="workItemIds"
+        [options]="getWorkItemOptions(row.get('workGroupId')?.value)"
+        optionLabel="label" optionValue="value"
         [placeholder]="t('placeholder.selectWorkItem', 'Select Item')"
-        [appendToBody]="true" [labelField]="'nameCode'"
         [disabled]="!row.get('workGroupId')?.value"
-        [selectedOptionData]="{ value: row.get('workItemId')?.value, label: row.get('workItemName')?.value }"
-        (optionSelect)="onRowWorkItemChange($event, row)"
-        [class.ng-invalid]="row.get('workItemId')?.invalid && row.get('workItemId')?.touched"
-        [class.ng-dirty]="row.get('workItemId')?.invalid && row.get('workItemId')?.touched"></app-lazy-dropdown>
+        [filter]="true" [showClear]="true" appendTo="body" display="chip"
+        [maxSelectedLabels]="2"
+        styleClass="w-full p-inputtext-sm"
+        (onChange)="onRowWorkItemMultiChange($event, row)"
+        [class.ng-invalid]="row.get('workItemIds')?.invalid && row.get('workItemIds')?.touched"
+        [class.ng-dirty]="row.get('workItemIds')?.invalid && row.get('workItemIds')?.touched"></p-multiSelect>
       <div class="error-message text-red-500 text-xs mt-0.5"
-        *ngIf="!isReadOnly && row.get('workItemId')?.invalid && row.get('workItemId')?.touched">
+        *ngIf="!isReadOnly && isRowEditing(origIdx, row) && row.get('workItemIds')?.invalid && row.get('workItemIds')?.touched">
         {{ t('errorMessages.workItemRequired', 'Work Item is required') }}
       </div>
-      <span *ngIf="isReadOnly" class="text-sm">
-        {{ row.get('workItemName')?.value || '—' }}
+      <span *ngIf="isReadOnly || !isRowEditing(origIdx, row)" class="text-sm">
+        {{ getWorkItemName(row.get('workItemId')?.value, row.get('workItemName')?.value) }}
       </span>
     </div>
   </ng-template>
 
-  <ng-template #complaintCol let-row>
+  <ng-template #complaintCol let-row let-origIdx="origIdx">
     <div [formGroup]="row" class="w-full p-fluid">
-      <input *ngIf="!isReadOnly" pInputText formControlName="complaint"
+      <input *ngIf="!isReadOnly && isRowEditing(origIdx, row)" pInputText formControlName="complaint"
         [placeholder]="t('placeholder.enterComplaint', 'Enter complaint details')" class="w-full p-inputtext-sm"
         [class.ng-invalid]="row.get('complaint')?.invalid && row.get('complaint')?.touched"
         [class.ng-dirty]="row.get('complaint')?.invalid && row.get('complaint')?.touched" />
       <div class="error-message text-red-500 text-xs mt-0.5"
-        *ngIf="!isReadOnly && row.get('complaint')?.invalid && row.get('complaint')?.touched">
+        *ngIf="!isReadOnly && isRowEditing(origIdx, row) && row.get('complaint')?.invalid && row.get('complaint')?.touched">
         {{ t('errorMessages.complaintRequired', 'Complaint is required') }}
       </div>
-      <span *ngIf="isReadOnly" class="text-sm">
+      <span *ngIf="isReadOnly || !isRowEditing(origIdx, row)" class="text-sm">
         {{ row.get('complaint')?.value || '—' }}
       </span>
     </div>
   </ng-template>
 
-  <ng-template #actionRemarksCol let-row>
+  <ng-template #actionRemarksCol let-row let-origIdx="origIdx">
     <div [formGroup]="row" class="w-full p-fluid">
-      <input *ngIf="!isReadOnly" pInputText formControlName="actionRemarks"
+      <input *ngIf="!isReadOnly && isRowEditing(origIdx, row)" pInputText formControlName="actionRemarks"
         [placeholder]="t('placeholder.enterRemarks', 'Enter remarks')" class="w-full p-inputtext-sm" />
-      <span *ngIf="isReadOnly" class="text-sm">
+      <span *ngIf="isReadOnly || !isRowEditing(origIdx, row)" class="text-sm">
         {{ row.get('actionRemarks')?.value || '—' }}
       </span>
     </div>
@@ -99,14 +99,14 @@
 
   <ng-template #audioCol let-row let-origIdx="origIdx">
     <div class="flex justify-center items-center gap-2">
-      <!-- Read only mode -->
-      <ng-container *ngIf="isReadOnly">
+      <!-- Read only mode OR Not editing this row -->
+      <ng-container *ngIf="isReadOnly || !isRowEditing(origIdx, row)">
         <audio *ngIf="row.get('audioUrl')?.value" [src]="getAudioUrl(row.get('audioUrl')?.value)" controls class="h-8 w-36"></audio>
         <span *ngIf="!row.get('audioUrl')?.value" class="text-gray-400 text-xs">{{ t('label.noAudio', 'No Audio') }}</span>
       </ng-container>
 
       <!-- Editable mode -->
-      <ng-container *ngIf="!isReadOnly">
+      <ng-container *ngIf="!isReadOnly && isRowEditing(origIdx, row)">
         <!-- If recording this specific row -->
         <ng-container *ngIf="isRecording && recordingRowIndex === origIdx">
           <button pButton type="button" icon="pi pi-stop-circle"
@@ -137,17 +137,26 @@
     </div>
   </ng-template>
 
-  <ng-template #moveToWorkListCol let-row>
+  <ng-template #moveToWorkListCol let-row let-origIdx="origIdx">
     <div [formGroup]="row" class="flex justify-center items-center">
-      <p-checkbox formControlName="moveToWorkList" [binary]="true" [disabled]="isReadOnly"
+      <p-checkbox formControlName="moveToWorkList" [binary]="true"
         (onChange)="onRowMoveToWorkListChange(row)"></p-checkbox>
     </div>
   </ng-template>
 
   <ng-template #complaintActions let-row let-origIdx="origIdx">
     <div class="flex justify-center gap-1">
+      <button *ngIf="!isRowEditing(origIdx, row)" pButton type="button" icon="pi pi-pencil"
+        class="p-button-rounded p-button-info p-button-text p-button-sm"
+        [pTooltip]="t('buttons.edit', 'Edit')" (click)="editRow(origIdx, row)"
+        [disabled]="isReadOnly"></button>
+      <button *ngIf="isRowEditing(origIdx, row)" pButton type="button" icon="pi pi-check"
+        class="p-button-rounded p-button-success p-button-text p-button-sm"
+        [pTooltip]="t('buttons.save', 'Save')" (click)="saveRow(origIdx, row)"
+        [disabled]="isReadOnly"></button>
       <button pButton type="button" icon="pi pi-trash"
-        class="p-button-rounded p-button-danger p-button-text p-button-sm" (click)="removeComplaint.emit(origIdx)"
+        class="p-button-rounded p-button-danger p-button-text p-button-sm"
+        [pTooltip]="t('buttons.delete', 'Delete')" (click)="removeRow(origIdx)"
         [disabled]="isReadOnly"></button>
     </div>
   </ng-template>

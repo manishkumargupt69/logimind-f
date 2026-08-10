@@ -1,12 +1,11 @@
 import {
-  Component, Input, ChangeDetectionStrategy
+  Component, Input, Output, EventEmitter, ChangeDetectionStrategy, TemplateRef, ViewChild, AfterViewInit
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { CommonModule, DatePipe, CurrencyPipe } from '@angular/common';
 import { primeNgModules } from '@/importPrimeNg';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { inject, OnInit, ChangeDetectorRef } from '@angular/core';
-import { FormGroup } from '@angular/forms';
-import { ReactiveFormsModule } from '@angular/forms';
+import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { JobSheetFacadeService } from '../../job-sheet-facade.service';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 
@@ -14,15 +13,16 @@ import { ApiClientService } from '@/core/api/api-client.service';
 import { FleetService } from '@/pages/masterData/fleet/fleet.service';
 import { Router } from '@angular/router';
 import { catchError, of } from 'rxjs';
+import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
 
 @Component({
   selector: 'app-step8-review',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, ReactiveFormsModule, primeNgModules],
+  imports: [CommonModule, ReactiveFormsModule, primeNgModules, SortableFilterTableComponent],
   templateUrl: './step8-review.component.html'
 })
-export class Step8ReviewComponent implements OnInit {
+export class Step8ReviewComponent implements OnInit, AfterViewInit {
   readonly translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
   private facade = inject(JobSheetFacadeService);
@@ -56,8 +56,139 @@ export class Step8ReviewComponent implements OnInit {
   @Input() storeOptions: any[] = [];
   @Input() workGroupOptions: any[] = [];
   @Input() materialIssueDetails: Map<string, any> = new Map();
+  @Input() canPrint = false;
+  @Output() printJobSheet = new EventEmitter<void>();
 
   workItemOptions: any[] = [];
+
+  onPrintJobSheet(): void {
+    this.printJobSheet.emit();
+  }
+
+  @ViewChild('audioCol') audioCol!: TemplateRef<any>;
+  @ViewChild('moveToWorkListCol') moveToWorkListCol!: TemplateRef<any>;
+  @ViewChild('mandatoryCol') mandatoryCol!: TemplateRef<any>;
+  @ViewChild('snoCol') snoCol!: TemplateRef<any>;
+  @ViewChild('overdueKmCol') overdueKmCol!: TemplateRef<any>;
+  @ViewChild('overdueDaysCol') overdueDaysCol!: TemplateRef<any>;
+  @ViewChild('issuedQtyCol') issuedQtyCol!: TemplateRef<any>;
+  @ViewChild('balanceQtyCol') balanceQtyCol!: TemplateRef<any>;
+  @ViewChild('returnedQtyCol') returnedQtyCol!: TemplateRef<any>;
+  @ViewChild('consumedQtyCol') consumedQtyCol!: TemplateRef<any>;
+  @ViewChild('toBeReturnedQtyCol') toBeReturnedQtyCol!: TemplateRef<any>;
+  @ViewChild('totalAmountCol') totalAmountCol!: TemplateRef<any>;
+
+  complaintsCellTemplates: Record<string, TemplateRef<any>> = {};
+  pmCellTemplates: Record<string, TemplateRef<any>> = {};
+  pmMissedCellTemplates: Record<string, TemplateRef<any>> = {};
+  materialsCellTemplates: Record<string, TemplateRef<any>> = {};
+
+  readonly complaintsColumns: SortableFilterColumn[] = [
+    { key: 'dateFormatted', header: this.t('label.date', 'Date'), minWidth: '10rem' },
+    { key: 'workGroupName', header: this.t('label.workGroup', 'Work Group'), minWidth: '12rem' },
+    { key: 'workItemName', header: this.t('label.workItem', 'Work Item'), minWidth: '12rem' },
+    { key: 'complaintText', header: this.t('label.complaint', 'Complaint'), minWidth: '14rem' },
+    { key: 'actionRemarksText', header: this.t('label.actionRemarks', 'Action / Remarks'), minWidth: '14rem' },
+    { key: 'audioUrl', header: this.t('label.audio', 'Audio'), minWidth: '12rem', align: 'center' },
+    { key: 'moveToWorkList', header: this.t('label.moveToWorkList', 'Move to Work List'), minWidth: '8rem', align: 'center' }
+  ];
+
+  readonly pmColumns: SortableFilterColumn[] = [
+    { key: 'workGroupName', header: this.t('label.workGroup', 'Work Group'), minWidth: '14rem' },
+    { key: 'workItemName', header: this.t('label.workItem', 'Work Item'), minWidth: '14rem' },
+    { key: 'mandatory', header: this.t('label.mandatory', 'Mandatory'), minWidth: '7rem', align: 'center', getValue: (row) => (row?.mandatory === true || row?.get?.('mandatory')?.value === true) ? 'Yes' : 'No' },
+    { key: 'remarks', header: this.t('label.remarks', 'Remarks'), minWidth: '14rem' },
+    { key: 'audioUrl', header: this.t('label.audio', 'Audio'), minWidth: '12rem', align: 'center' }
+  ];
+
+  readonly pmMissedColumns: SortableFilterColumn[] = [
+    { key: 'lineNo', header: '#', sortable: false, filterable: false, minWidth: '3rem', align: 'center' },
+    { key: 'workGroupName', header: this.t('label.workGroup', 'Work Group'), minWidth: '14rem' },
+    { key: 'workItemName', header: this.t('label.workItem', 'Work Item'), minWidth: '14rem' },
+    { key: 'mandatory', header: this.t('label.mandatory', 'Mandatory'), minWidth: '7rem', align: 'center', getValue: (row) => (row?.mandatory === true || row?.get?.('mandatory')?.value === true) ? 'Yes' : 'No' },
+    { key: 'overdueKm', header: this.t('label.overdueKm', 'Overdue KM'), minWidth: '9rem', align: 'center' },
+    { key: 'overdueDays', header: this.t('label.overdueDate', 'Overdue Days'), minWidth: '9rem', align: 'center' },
+    { key: 'remarks', header: this.t('label.remarks', 'Remarks'), minWidth: '14rem' }
+  ];
+
+  readonly mechanicsColumns: SortableFilterColumn[] = [
+    { key: 'name', header: this.t('label.mechanicName', 'Mechanic Name'), minWidth: '14rem' },
+    { key: 'workSubGroupName', header: this.t('label.workGroup', 'Work Group'), minWidth: '14rem' },
+    { key: 'phone', header: this.t('label.phone', 'Phone'), minWidth: '10rem' }
+  ];
+
+  readonly materialsColumns: SortableFilterColumn[] = [
+    { key: 'itemSubGroupName', header: this.t('label.itemSubGroupName', 'Item Sub Group'), minWidth: '12rem' },
+    { key: 'itemName', header: this.t('label.itemName', 'Item Name'), minWidth: '14rem' },
+    { key: 'requiredQty', header: this.t('label.requiredQty', 'Required Qty'), minWidth: '8rem', align: 'right' },
+    { key: 'issuedQty', header: this.t('label.issuedQty', 'Issued Qty'), minWidth: '8rem', align: 'right' },
+    { key: 'balanceQty', header: this.t('label.issuePending', 'Issue Pending'), minWidth: '8rem', align: 'right' },
+    { key: 'returnedQty', header: this.t('label.returnedQty', 'Returned Qty'), minWidth: '8rem', align: 'right' },
+    { key: 'consumedQty', header: this.t('label.consumedQty', 'Consumed Qty'), minWidth: '8rem', align: 'right' },
+    { key: 'toBeReturnedQty', header: this.t('label.toBeReturned', 'To Be Returned'), minWidth: '8rem', align: 'right' },
+    { key: 'totalAmountFormatted', header: this.t('label.totalAmount', 'Total Amount'), minWidth: '9rem', align: 'right' },
+    { key: 'uomName', header: this.t('label.uom', 'UOM'), minWidth: '8rem' }
+  ];
+
+  readonly counsellingColumns: SortableFilterColumn[] = [
+    { key: 'counsellingDateFormatted', header: this.t('label.date', 'Date'), minWidth: '9rem' },
+    { key: 'docNumber', header: this.t('label.docNumber', 'Doc No.'), minWidth: '10rem' },
+    { key: 'counsellingTypeName', header: this.t('label.counsellingType', 'Counselling Type'), minWidth: '12rem' },
+    { key: 'driverNameResolved', header: this.t('label.driver', 'Driver'), minWidth: '12rem' },
+    { key: 'fleetName', header: this.t('label.fleetName', 'Fleet Name'), minWidth: '10rem' },
+    { key: 'segmentName', header: this.t('label.segmentName', 'Segment Name'), minWidth: '10rem' },
+    { key: 'fleetSupervisorName', header: this.t('label.fleetSupervisor', 'Supervisor Name'), minWidth: '12rem' },
+    { key: 'remarksResolved', header: this.t('label.remarks', 'Remarks'), minWidth: '14rem' }
+  ];
+
+  ngOnInit(): void {
+    this.facade.getMaintenanceItems().subscribe({
+      next: (workItems) => {
+        this.workItemOptions = workItems;
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  ngAfterViewInit(): void {
+    this.complaintsCellTemplates = {
+      audioUrl: this.audioCol,
+      moveToWorkList: this.moveToWorkListCol
+    };
+    this.pmCellTemplates = {
+      mandatory: this.mandatoryCol,
+      audioUrl: this.audioCol
+    };
+    this.pmMissedCellTemplates = {
+      lineNo: this.snoCol,
+      mandatory: this.mandatoryCol,
+      overdueKm: this.overdueKmCol,
+      overdueDays: this.overdueDaysCol
+    };
+    this.materialsCellTemplates = {
+      issuedQty: this.issuedQtyCol,
+      balanceQty: this.balanceQtyCol,
+      returnedQty: this.returnedQtyCol,
+      consumedQty: this.consumedQtyCol,
+      toBeReturnedQty: this.toBeReturnedQtyCol,
+      totalAmountFormatted: this.totalAmountCol
+    };
+    this.cdr.markForCheck();
+  }
+
+  cleanWorkItemName(name: string): string {
+    if (!name || name === '-') return '-';
+    let str = String(name).trim();
+    if (str.includes(' - ')) {
+      const parts = str.split(' - ');
+      return parts[parts.length - 1].trim();
+    }
+    if (str.includes(' / ')) {
+      const parts = str.split(' / ');
+      return parts[parts.length - 1].trim();
+    }
+    return str;
+  }
 
   getMaterialIssueData(item: any): any {
     const id = item?.id;
@@ -99,15 +230,6 @@ export class Step8ReviewComponent implements OnInit {
 
     const calcTotal = (singleValue || 0) * (effectiveQty || 0);
     return calcTotal > 0 ? calcTotal : (approxTotal > 0 ? approxTotal : 0);
-  }
-
-  ngOnInit(): void {
-    this.facade.getMaintenanceItems().subscribe({
-      next: (workItems) => {
-        this.workItemOptions = workItems;
-        this.cdr.markForCheck();
-      }
-    });
   }
 
   get basicInfo() {
@@ -210,15 +332,16 @@ export class Step8ReviewComponent implements OnInit {
   get resolvedComplaints() {
     const list = this.formGroup?.get('step_complaints.driverComplaints')?.value || [];
     const initialComplaints = this.initialValue?.driverComplaints || [];
+    const datePipe = new DatePipe('en-US');
 
     return list.map((item: any) => {
       const workGroupOpt = this.workGroupOptions?.find((o: any) => o.value === item.workGroupId);
       let workGroupName = workGroupOpt?.label || '';
 
       const workItemOpt = this.workItemOptions?.find((o: any) => o.value === item.workItemId);
-      let workItemName = workItemOpt?.label || '';
+      let rawWorkItemName = workItemOpt?.label || '';
 
-      if (!workGroupName || !workItemName) {
+      if (!workGroupName || !rawWorkItemName) {
         const matchingInitial = initialComplaints.find((c: any) => c.id === item.id || c.lineNo === item.lineNo);
         if (matchingInitial) {
           if (!workGroupName) {
@@ -226,18 +349,21 @@ export class Step8ReviewComponent implements OnInit {
               matchingInitial.workGroup?.description ||
               matchingInitial.workGroupName || '';
           }
-          if (!workItemName) {
-            workItemName = matchingInitial.workItem?.nameCode ||
+          if (!rawWorkItemName) {
+            rawWorkItemName = matchingInitial.workItem?.nameCode ||
               matchingInitial.workItem?.itemName ||
               matchingInitial.workItemName || '';
           }
         }
       }
 
+      const dateStr = item.complaintDate ? datePipe.transform(item.complaintDate, 'dd-MMM-yyyy HH:mm') : '-';
+
       return {
         ...item,
+        dateFormatted: dateStr || '-',
         workGroupName: workGroupName || '-',
-        workItemName: workItemName || '-',
+        workItemName: this.cleanWorkItemName(rawWorkItemName),
         complaintText: item.complaint || '-',
         actionRemarksText: item.actionRemarks || '-'
       };
@@ -246,15 +372,105 @@ export class Step8ReviewComponent implements OnInit {
 
   get pmList() {
     const list = this.formGroup?.get('step_preventive.preventiveMaintenances')?.value || [];
-    return list.filter((item: any) => item.selected);
+    const activeList = list.filter((item: any) => item.selected);
+
+    return activeList.map((item: any) => {
+      const workGroupOpt = this.workGroupOptions?.find((o: any) => o.value === item.workGroupId);
+      const workItemOpt = this.workItemOptions?.find((o: any) => o.value === item.workItemId);
+
+      let workGroupName = workGroupOpt?.label || item.workGroupName || item.workGroup?.itemWorkSubGroup?.codeValue || '-';
+      let rawWorkItemName = workItemOpt?.label || item.workItemName || item.workItem?.nameCode || '-';
+
+      return {
+        ...item,
+        workGroupName: workGroupName || '-',
+        workItemName: this.cleanWorkItemName(rawWorkItemName),
+        remarks: item.remarks || '-'
+      };
+    });
+  }
+
+  get pmMissedList() {
+    const list = this.formGroup?.get('step_preventive.preventiveMaintenances')?.value || [];
+    const initialPm = this.initialValue?.preventiveMaintenances || [];
+
+    const sourceList = list.length > 0 ? list : initialPm;
+
+    const filtered = sourceList.filter((item: any) =>
+      item.isPreventive && (item.isRemoved === true || item.selected === false || item.status === 'MISSED')
+    );
+
+    return filtered.map((item: any) => {
+      const workGroupOpt = this.workGroupOptions?.find((o: any) => o.value === item.workGroupId);
+      const workItemOpt = this.workItemOptions?.find((o: any) => o.value === item.workItemId);
+
+      let workGroupName = workGroupOpt?.label || item.workGroupName || item.workGroup?.itemWorkSubGroup?.codeValue || item.workGroup?.description || '-';
+      let rawWorkItemName = workItemOpt?.label || item.workItemName || item.workItem?.nameCode || item.workItem?.itemName || '-';
+
+      return {
+        ...item,
+        workGroupName: workGroupName || '-',
+        workItemName: this.cleanWorkItemName(rawWorkItemName),
+        overdueKm: item.overdueKm ?? item.scheduleDetail?.overdueKm ?? null,
+        overdueDays: item.overdueDays ?? item.scheduleDetail?.overdueDays ?? null,
+        remarks: item.remarks || '-'
+      };
+    });
   }
 
   get mechanics() {
-    return this.formGroup?.get('step_mechanic.mechanics')?.value || [];
+    const list = this.formGroup?.get('step_mechanic.mechanics')?.value || [];
+    return list.map((item: any) => ({
+      ...item,
+      name: item.name || '-',
+      workSubGroupName: item.workSubGroupName || '-',
+      phone: item.phone || '-'
+    }));
   }
 
   get materials() {
-    return this.formGroup?.get('step_material.materials')?.value || [];
+    const list = this.formGroup?.get('step_material.materials')?.value || [];
+    const currencyPipe = new CurrencyPipe('en-US');
+
+    return list.map((item: any) => {
+      const issueData = this.getMaterialIssueData(item);
+      const totalAmt = this.getMaterialTotalAmount(item);
+      const formattedTotal = totalAmt > 0 ? (currencyPipe.transform(totalAmt, 'INR', 'symbol', '1.0-2') || '₹0.00') : '₹0.00';
+
+      return {
+        ...item,
+        itemGroupName: item.itemGroupName || '-',
+        itemSubGroupName: item.itemSubGroupName || '-',
+        itemName: item.itemName || '-',
+        requiredQty: item.requiredQty || 0,
+        issuedQty: issueData?.issuedQty || 0,
+        balanceQty: issueData?.balanceQty || 0,
+        returnedQty: issueData?.returnedQty || 0,
+        consumedQty: issueData?.consumedQty || 0,
+        toBeReturnedQty: issueData?.toBeReturnedQty || 0,
+        totalAmount: totalAmt,
+        totalAmountFormatted: formattedTotal,
+        uomName: item.uomName || '-'
+      };
+    });
+  }
+
+  get processedCounsellingList() {
+    const datePipe = new DatePipe('en-US');
+    return (this.counsellingList || []).map((item: any) => {
+      const rawDate = item.counceillingDate || item.counsellingDate || item.date || item.createdAt;
+      return {
+        ...item,
+        counsellingDateFormatted: rawDate ? (datePipe.transform(rawDate, 'dd-MMM-yyyy') || '-') : '-',
+        docNumber: item.docNumber || '-',
+        counsellingTypeName: item.docType?.codeValue || item.counsellingType || item.type || '-',
+        driverNameResolved: item.driver?.nameCode || item.driverName || this.driverInfo?.driverName || '-',
+        fleetName: item.fleetName || '-',
+        segmentName: item.segmentName || '-',
+        fleetSupervisorName: item.fleetSupervisorName || '-',
+        remarksResolved: item.fleetSupervisorRemarks || item.remarks || '-'
+      };
+    });
   }
 
   ngOnDestroy(): void {
