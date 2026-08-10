@@ -101,7 +101,7 @@
           {{ t('label.date', 'Date') }} <span class="text-red-500">*</span>
         </label>
         <p-datepicker id="eventDateTime" appendTo="body" formControlName="eventDateTime" [showTime]="true"
-          [showIcon]="true" dateFormat="dd-M-yy" [maxDate]="maxDate"
+          [showIcon]="true" dateFormat="dd-M-yy" [maxDate]="maxDate" [showOnFocus]="false" [hourFormat]="'12'"
           [placeholder]="t('placeholder.selectDateTime', 'Select date time')" class="w-full"
           [style]="{ width: '100%' }">
         </p-datepicker>
