@@ -21,7 +21,9 @@
           [tripSheetNumber]="tripSheetNumberHeader"
           [tripSheetStatus]="tripSheetStatusHeader"
           [supervisor]="supervisorHeaderName"
-          [tyreSupervisor]="tyreSupervisorHeaderName">
+          [tyreSupervisor]="tyreSupervisorHeaderName"
+          [canPrint]="!!store.jobSheetId()"
+          (printJobSheet)="openPrintPreview()">
         </app-job-sheet-summary-header>
       }
       <div class="step-content">
@@ -110,8 +112,9 @@
             </app-step6-material>
           </div>
 
+          <!-- Step 6 & 7: Documents & Missed PM -->
           <div *ngIf="currentStep === 6" class="step-panel" formGroupName="step_document">
-            <app-step7-document-attachment [formGroup]="$any(jobSheetForm.get('step_document'))" 
+            <app-step7-document-attachment [formGroup]="$any(jobSheetForm.get('step_document'))"
               [isReadOnly]="isReadOnly" [existingFiles]="existingFiles">
             </app-step7-document-attachment>
           </div>
@@ -128,7 +131,8 @@
               [jobSheetTypeOptions]="jobSheetTypeOptions" [vehicleOptions]="vehicleOptions"
               [workshopOptions]="workshopOptions" [supervisorOptions]="supervisorOptions"
               [tyreSupervisorOptions]="tyreSupervisorOptions" [storeOptions]="storeOptions"
-              [workGroupOptions]="workGroupOptions" [materialIssueDetails]="store.materialIssueDetails">
+              [workGroupOptions]="workGroupOptions" [materialIssueDetails]="store.materialIssueDetails"
+              [canPrint]="!!store.jobSheetId()" (printJobSheet)="openPrintPreview()">
             </app-step8-review>
           </div>
 
@@ -152,9 +156,8 @@
           [label]="t('buttons.save', 'Save')" icon="pi pi-save" class="p-button p-button-primary"
           (click)="onSubmit()"></button>
 
-        <button pButton *ngIf="!isReadOnly && currentStep === totalSteps" type="button"
+        <button pButton *ngIf="canShowSubmitButton" type="button"
           [label]="t('buttons.submit', 'Submit')" 
-          [disabled]="store.initialValue()?.status?.codeValue === 'Submitted' || store.initialValue()?.status?.codeValue === 'Approved'" 
           icon="pi pi-check"
           [class]="!store.isFormValidUpToCurrentStep() ? 'p-button p-button-warning' : 'p-button p-button-success'"
           (click)="onSubmit(true)"></button>
@@ -171,5 +174,11 @@
         class="p-button p-button-primary" (click)="nextStep()" [disabled]="currentStep === totalSteps"></button>
     </div>
   </div>
+
+  <app-print-preview-modal
+    [(visible)]="showPrintModal"
+    [config]="printConfig"
+    [row]="printRow">
+  </app-print-preview-modal>
 
 </div>

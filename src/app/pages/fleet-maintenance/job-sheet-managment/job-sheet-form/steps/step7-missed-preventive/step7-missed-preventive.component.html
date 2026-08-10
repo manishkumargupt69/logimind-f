@@ -29,10 +29,10 @@
   </ng-template>
 
   <ng-template #mandatoryCol let-item>
-    <span *ngIf="item.mandatory" class="px-2 py-1 bg-red-100 text-red-800 rounded-md text-xs font-semibold">
+    <span *ngIf="item?.mandatory === true || item?.get?.('mandatory')?.value === true" class="px-2 py-0.5 bg-red-100 text-red-800 rounded text-xs font-semibold">
       {{ t('label.yes', 'Yes') }}
     </span>
-    <span *ngIf="!item.mandatory" class="text-gray-500">
+    <span *ngIf="item?.mandatory !== true && item?.get?.('mandatory')?.value !== true" class="px-2 py-0.5 bg-gray-100 text-gray-700 rounded text-xs font-semibold">
       {{ t('label.no', 'No') }}
     </span>
   </ng-template>
