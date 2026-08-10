@@ -253,13 +253,12 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['disabled'] && this.disabled) {
-      this.isOpen = false;
-      this.searchText = '';
-      this.options = [];
-      this.allLoadedOptions = [];
-      this.page = 1;
-      this.hasMore = true;
+    if (changes['disabled'] || changes['readonly']) {
+      if (this.disabled || this.readonly) {
+        this.isOpen = false;
+        this.cleanupTeleport();
+      }
+      this.cdr.markForCheck();
     }
 
     if (changes['payload']) {
