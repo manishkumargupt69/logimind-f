@@ -83,6 +83,7 @@ interface bookingJob {
     locationName?: string;
     latitude?: number;
     longitude?: number;
+    address:string;
   };
   destinationLocation?: {
     name?: string;
@@ -90,6 +91,7 @@ interface bookingJob {
     locationName?: string;
     latitude?: number;
     longitude?: number;
+    address:string;
   };
   goodsConsignment?: {
     cnType?: string;
@@ -699,7 +701,8 @@ export class TransportJobPlanningComponent implements OnInit {
     const totalWeightInKg = this.convertWeightToKg(job?.totalWeight ?? job?.bookingRequest?.totalWeight ?? 0, sourceUom);
     const sourceVolumeUom = this.extractJobVolumeUom(job) || job?.sourceVolumeUom || job?.loadVolumeUom || job?.volumeUom || 'CFT';
     const totalVolumeInCft = this.convertVolumeToCft(job?.totalVolume ?? job?.bookingRequest?.totalVolume ?? 0, sourceVolumeUom);
-
+    const from = (job?.legBehavior==='Pickup'|| job?.legBehavior==='Pickup and Delivery') ? (job?.sourceLocation?.address || job?.from) : job?.from;
+    const to = (job?.legBehavior==='Delivery'|| job?.legBehavior==='Pickup and Delivery') ? (job?.destinationLocation?.address || job?.to) : job?.to;
     return {
       ...job,
       routeKm: job?.totalDistance ?? job?.bookingRequest?.totalDistance ?? job?.routeKm ?? 0,
@@ -708,6 +711,8 @@ export class TransportJobPlanningComponent implements OnInit {
       sourceVolumeUom: this.normalizeVolumeUom(sourceVolumeUom),
       loadVolumeUom: 'CFT',
       volumeUom: 'CFT',
+      from,
+      to,
       totalWeight: totalWeightInKg,
       totalVolume: totalVolumeInCft
     };
