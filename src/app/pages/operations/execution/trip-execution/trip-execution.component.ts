@@ -19,6 +19,7 @@ import { TextareaModule } from 'primeng/textarea';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { TooltipModule } from 'primeng/tooltip';
 import { ToggleSwitchModule } from 'primeng/toggleswitch';
+import { TagModule } from 'primeng/tag';
 import { finalize } from 'rxjs';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { FileUploadComponent, FileUploadConfig, UploadedFile } from '@/shared/components/file-upload';
@@ -158,6 +159,7 @@ type TripExecutionActionForm = FormGroup<{
     InputNumberModule,
     TooltipModule,
     ToggleSwitchModule,
+    TagModule,
     LazyDropdownComponent,
     FileUploadComponent,
     TripExecutionStatusDialogComponent,
@@ -658,7 +660,64 @@ export class TripExecutionComponent implements OnInit {
     if (!hasArrived) return false;
     if (actionType === 'LOAD') return (routeSegment.loadCns?.length || 0) > 0;
     if (actionType === 'UNLOAD') return (routeSegment.unloadCns?.length || 0) > 0;
-    return true; // DEPARTURE
+    if (actionType === 'DEPARTURE') return rowIndex < this.routeSegments.length - 1;
+    return true;
+  }
+
+  isSegmentActionSaved(routeSegment: TripRouteSegment, actionType: TripExecutionActionType): boolean {
+    if (!routeSegment || !actionType) return false;
+
+    const events: any[] = (routeSegment as any).operationEvents || [];
+
+    if (actionType === 'ARRIVE') {
+      return !!routeSegment.vehicleArrivedAt || events.some(e => e.eventType === 'ARRIVE');
+    }
+
+    if (actionType === 'DEPARTURE') {
+      return !!routeSegment.vehicleDepartedAt || events.some(e => e.eventType === 'DEPARTURE');
+    }
+
+    if (actionType === 'LOAD') {
+      if (!!routeSegment.loadStartAt || !!routeSegment.loadEndAt) return true;
+      const consignments = routeSegment.loadCns || [];
+      if (!consignments.length) return false;
+      return consignments.every(cn => {
+        const cnNum = typeof cn === 'string' ? cn : cn.cnNumber;
+        return events.some(e => e.eventType === 'LOAD' && (e.cnNumber === cnNum || e.cnNumber === null));
+      }) || events.some(e => e.eventType === 'LOAD');
+    }
+
+    if (actionType === 'UNLOAD') {
+      if (!!routeSegment.unloadStartAt || !!routeSegment.unloadEndAt) return true;
+      const consignments = routeSegment.unloadCns || [];
+      if (!consignments.length) return false;
+      return consignments.every(cn => {
+        const cnNum = typeof cn === 'string' ? cn : cn.cnNumber;
+        return events.some(e => e.eventType === 'UNLOAD' && (e.cnNumber === cnNum || e.cnNumber === null));
+      }) || events.some(e => e.eventType === 'UNLOAD');
+    }
+
+    return false;
+  }
+
+  isSegmentActionVisible(routeSegment: TripRouteSegment, actionType: TripExecutionActionType, rowIndex: number = 0): boolean {
+    if (!this.isSegmentActionEnabled(routeSegment, actionType, rowIndex)) {
+      return false;
+    }
+    if (this.isSegmentActionSaved(routeSegment, actionType)) {
+      return false;
+    }
+    return true;
+  }
+
+  getEventTypeSeverity(eventType: string | null | undefined): 'success' | 'info' | 'warn' | 'danger' | 'secondary' {
+    if (!eventType) return 'secondary';
+    const upper = eventType.toUpperCase();
+    if (upper.includes('ARRIVE') || upper.includes('DELIVERY') || upper.includes('COMPLETE')) return 'success';
+    if (upper.includes('DEPART') || upper.includes('START') || upper.includes('LOAD')) return 'info';
+    if (upper.includes('UNLOAD') || upper.includes('PENDING')) return 'warn';
+    if (upper.includes('CANCEL') || upper.includes('FAIL')) return 'danger';
+    return 'secondary';
   }
 
   getRouteSegmentId(routeSegment: TripRouteSegment): string {

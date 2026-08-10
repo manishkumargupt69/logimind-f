@@ -60,13 +60,14 @@ interface bookingJob {
   destination: string;
   ghu: string;
   br: string;
-  cn: string;
-  customer: string;
-  consignee: string;
-  totalWeight: number;
-  totalVolume: number;
+  cnId?: string;
+  cnNumber?: string;
+  customer?: string;
+  consignee?: string;
+  totalWeight?: number;
+  totalVolume?: number;
   totalDistance?: number;
-  maxWeight: number;
+  maxWeight?: number;
   cnType?: string;
   loadWeightUom?: string;
   sourceWeightUom?: string;
@@ -83,6 +84,7 @@ interface bookingJob {
     locationName?: string;
     latitude?: number;
     longitude?: number;
+    address:string;
   };
   destinationLocation?: {
     name?: string;
@@ -90,6 +92,7 @@ interface bookingJob {
     locationName?: string;
     latitude?: number;
     longitude?: number;
+    address:string;
   };
   goodsConsignment?: {
     cnType?: string;
@@ -172,6 +175,7 @@ interface OlaRouteSummary {
 }
 
 interface RouteSegmentViewRow extends RouteSegmentRow {
+  sequenceCode: string;
   loadCnsText: string;
   unloadCnsText: string;
   etaKmText: string;
@@ -403,20 +407,23 @@ export class TransportJobPlanningComponent implements OnInit {
   readonly routeSegmentsSignal = signal<RouteSegmentRow[]>([]);
   readonly routeSegmentView = computed<RouteSegmentViewRow[]>(() => {
     const segments = this.routeSegmentsSignal();
+    const total = segments.length;
     const maxBalanceWeight = segments.reduce(
       (maxLoad, segment) => Math.max(maxLoad, Number(segment?.balanceWeight || 0)),
       0
     );
 
-    return segments.map((segment) => {
+    return segments.map((segment, index) => {
       const balanceWeight = Number(segment.balanceWeight || 0);
       const isMaxBalanceWeight = maxBalanceWeight > 0 && balanceWeight === maxBalanceWeight;
       const hasCoords = this.isValidCoordinatePair(segment.lat, segment.lng);
       const etaKmText = hasCoords && (segment.duration || segment.distance)
         ? this.formatSegmentEtaKm(segment.duration, segment.distance)
         : '0';
+      const sequenceCode = total <= 1 || index === 0 ? 'S' : index === total - 1 ? 'D' : `${index}`;
       return {
         ...segment,
+        sequenceCode,
         loadCnsText: this.formatCnList(segment.loadCns),
         unloadCnsText: this.formatCnList(segment.unloadCns),
         etaKmText,
@@ -695,7 +702,8 @@ export class TransportJobPlanningComponent implements OnInit {
     const totalWeightInKg = this.convertWeightToKg(job?.totalWeight ?? job?.bookingRequest?.totalWeight ?? 0, sourceUom);
     const sourceVolumeUom = this.extractJobVolumeUom(job) || job?.sourceVolumeUom || job?.loadVolumeUom || job?.volumeUom || 'CFT';
     const totalVolumeInCft = this.convertVolumeToCft(job?.totalVolume ?? job?.bookingRequest?.totalVolume ?? 0, sourceVolumeUom);
-
+    const from = (job?.legBehavior==='Pickup'|| job?.legBehavior==='Pickup and Delivery') ? (job?.sourceLocation?.address || job?.from) : job?.from;
+    const to = (job?.legBehavior==='Delivery'|| job?.legBehavior==='Pickup and Delivery') ? (job?.destinationLocation?.address || job?.to) : job?.to;
     return {
       ...job,
       routeKm: job?.totalDistance ?? job?.bookingRequest?.totalDistance ?? job?.routeKm ?? 0,
@@ -704,6 +712,8 @@ export class TransportJobPlanningComponent implements OnInit {
       sourceVolumeUom: this.normalizeVolumeUom(sourceVolumeUom),
       loadVolumeUom: 'CFT',
       volumeUom: 'CFT',
+      from,
+      to,
       totalWeight: totalWeightInKg,
       totalVolume: totalVolumeInCft
     };
@@ -863,11 +873,13 @@ export class TransportJobPlanningComponent implements OnInit {
     this.selectedBookingRequest = bookingRequest;
   }
 
-  onOpenGcDialog(event: any, bookingRequest: any) {
+  onOpenGcDialog(event: any, row: any) {
     this.fromPage = 'CN';
     event.stopPropagation();
     this.openBookingDialog = true;
-    this.selectedBookingRequest = { ...bookingRequest, id: bookingRequest?.gcId };
+    const targetId = row?.cnId || row?.gcId || row?.id || row?.bookingRequest?.gcId;
+    const bookingReq = row?.bookingRequest || row;
+    this.selectedBookingRequest = { ...bookingReq, id: targetId };
   }
 
 
@@ -2257,6 +2269,7 @@ export class TransportJobPlanningComponent implements OnInit {
     });
     this.routeSegmentsSignal.set(this.routeSegments);
 
+    const total = this.routeSegments.length;
     this.routeMapPoints = this.routeSegments.map((segment, index) => ({
       id: segment.rowKey || `${index}-${segment.location}`,
       label: segment.location,
@@ -2268,7 +2281,8 @@ export class TransportJobPlanningComponent implements OnInit {
       duration: Number(segment.duration || 0), // in seconds
       balanceWeight: Number(segment.balanceWeight || 0),
       loadCns: this.normalizeCnList(segment.loadCns),
-      unloadCns: this.normalizeCnList(segment.unloadCns)
+      unloadCns: this.normalizeCnList(segment.unloadCns),
+      sequenceCode: index === 0 ? 'S' : index === total - 1 ? 'D' : `${index}`
     }));
 
     this.selectedRouteSummary = this.routeSummaryText;
@@ -2653,7 +2667,7 @@ export class TransportJobPlanningComponent implements OnInit {
 
   private getCnNumber(job: bookingJob): string {
     return this.normalizeToLabelString(
-      job?.cn ||
+      job?.cnNumber ||
       job?.bookingRequest?.gcNumber ||
       job?.bookingRequest?.bookingNo ||
       ''
