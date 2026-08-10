@@ -35,9 +35,14 @@
             <tr [pReorderableRow]="index">
               <td class="dynamic-map-reorder-col text-center">
                 <div class="dynamic-map-flow-wrap">
-                  <div class="dynamic-map-flow-indicator" [class.dynamic-map-flow-indicator--first]="index === 0" [class.dynamic-map-flow-indicator--last]="index === displayPoints.length - 1">
-                    <span class="dynamic-map-flow-dot" aria-hidden="true"></span>
-                  </div>
+                  <span class="inline-flex items-center justify-center w-5 h-5 rounded-full text-[11px] font-bold shadow-sm"
+                    [ngClass]="{
+                      'bg-emerald-100 text-emerald-700 border border-emerald-300': getPointSequenceCode(index, displayPoints.length, row) === 'S',
+                      'bg-rose-100 text-rose-700 border border-rose-300': getPointSequenceCode(index, displayPoints.length, row) === 'D',
+                      'bg-sky-100 text-sky-700 border border-sky-300': getPointSequenceCode(index, displayPoints.length, row) !== 'S' && getPointSequenceCode(index, displayPoints.length, row) !== 'D'
+                    }">
+                    {{ getPointSequenceCode(index, displayPoints.length, row) }}
+                  </span>
                   <span *ngIf="index === 0 || index === displayPoints.length - 1" class="pi pi-lock text-gray-400"></span>
                   <span *ngIf="index !== 0 && index !== displayPoints.length - 1" class="pi pi-bars dynamic-map-drag-handle" pReorderableRowHandle></span>
                 </div>
