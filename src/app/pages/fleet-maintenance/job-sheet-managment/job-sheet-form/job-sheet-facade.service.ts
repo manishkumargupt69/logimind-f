@@ -650,7 +650,7 @@ export class JobSheetFacadeService {
     };
   }
 
-  getVehicleDailyKilometer(vehicleNumber: string, date: string): Observable<any> {
+  getVehicleDailyKilometer(vehicleNumber: string, date?: string | null): Observable<any> {
     return this.jobSheetService.getVehicleDailyKilometer(vehicleNumber, date);
   }
 

@@ -34,7 +34,7 @@ export class Step7MissedPreventiveComponent implements OnInit, AfterViewInit {
     { key: 'lineNo', header: '#', sortable: false, filterable: false, minWidth: '3rem', align: 'center' },
     { key: 'workGroupName', header: this.t('label.workGroup', 'Work Group'), minWidth: '14rem' },
     { key: 'workItemName', header: this.t('label.workItem', 'Work Item'), minWidth: '14rem' },
-    { key: 'mandatory', header: this.t('label.mandatory', 'Mandatory'), minWidth: '6rem', align: 'center' },
+    { key: 'mandatory', header: this.t('label.mandatory', 'Mandatory'), minWidth: '6rem', align: 'center', getValue: (row) => (row?.mandatory === true || row?.get?.('mandatory')?.value === true) ? 'Yes' : 'No' },
     { key: 'overdueKm', header: this.t('label.overdueKm', 'Overdue KM'), minWidth: '9rem', align: 'center' },
     { key: 'overdueDays', header: this.t('label.overdueDate', 'Overdue Days'), minWidth: '9rem', align: 'center' }
   ];
