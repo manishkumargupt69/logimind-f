@@ -37,34 +37,36 @@
     .preset-selectbutton {
       ::ng-deep .p-selectbutton {
         display: inline-flex;
-        background: #ffffff;
-        padding: 0.12rem;
-        border-radius: 8px;
+        background: #f8fafc;
+        padding: 0.1rem;
+        border-radius: 999px;
         border: 1px solid #cbd5e1;
-        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+        box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
 
         .p-button {
           background: transparent;
           border: 1px solid transparent;
           color: #475569;
-          font-size: 0.72rem;
+          font-size: 0.7rem;
           font-weight: 600;
-          padding: 0.25rem 0.65rem;
-          border-radius: 6px;
-          transition: all 0.15s ease-in-out;
-          margin: 0 0.08rem;
+          padding: 0.15rem 0.6rem;
+          border-radius: 999px;
+          transition: all 0.18s ease-in-out;
+          margin: 0 0.05rem;
+          cursor: pointer;
 
           &:hover {
-            background: #f1f5f9;
-            color: #1e293b;
-            border-color: #e2e8f0;
+            background: #ffffff;
+            color: #0f172a;
+            border-color: #cbd5e1;
+            box-shadow: 0 2px 5px rgba(15, 23, 42, 0.08);
           }
 
           &.p-highlight {
-            background: #2563eb;
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
             color: #ffffff;
             border-color: #1d4ed8;
-            box-shadow: 0 2px 5px rgba(37, 99, 235, 0.28);
+            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.35);
             font-weight: 700;
           }
         }
