@@ -1819,6 +1819,7 @@ export class TripExecutionComponent implements OnInit {
             "nameCode": true
           }
         },
+        branch: { select: { id: true, branchName: true, branchCode: true } },
         "tripHandlers": {
           "include": {
             "bid": {

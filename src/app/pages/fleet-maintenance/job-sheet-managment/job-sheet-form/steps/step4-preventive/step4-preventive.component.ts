@@ -442,14 +442,21 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
     return Array.from(pmGroups).filter(group => !mechanicGroups.has(group));
   }
 
-  openManageMechanics(index: number, workGroupId: string, workGroupName: string): void {
-    this.activeRowIndex = index;
-    this.activeWorkGroupId = workGroupId;
-    this.activeWorkGroupName = workGroupName;
+  openManageMechanics(row: FormGroup): void {
+    const workGroupId = row.get('workGroupId')?.value;
+    const workGroupName = row.get('workGroupName')?.value;
 
-    const ctrl = this.formArray?.at(index);
-    this.activeWorkItemId = ctrl?.get('workItemId')?.value || null;
-    this.activeWorkItemName = ctrl?.get('workItemName')?.value || '';
+    if (!workGroupId) {
+      this.utilityService.showWarn(this.t('toast.selectWorkGroupFirst', 'Please select a Work Group first'));
+      return;
+    }
+
+    this.activeRowIndex = null; // We don't rely on index anymore
+    this.activeWorkGroupId = workGroupId;
+    this.activeWorkGroupName = workGroupName || '';
+
+    this.activeWorkItemId = row?.get('workItemId')?.value || null;
+    this.activeWorkItemName = row?.get('workItemName')?.value || '';
 
     this.selectedMechanicId = null;
     this.selectedMechanicDetails = null;
