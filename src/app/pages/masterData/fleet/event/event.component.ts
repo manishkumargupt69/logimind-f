@@ -82,6 +82,7 @@ export class EventComponent {
         subEvents: {
           include: {
             subEventName: { select: { codeValue: true } },
+            prerequisite: { include: { prerequisite: { select: { nameCode: true } } } },
           }
         }
       }
