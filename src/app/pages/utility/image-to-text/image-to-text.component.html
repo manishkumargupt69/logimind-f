@@ -41,9 +41,10 @@
                 <i class="pi pi-tags mr-1 text-xs"></i>
                 Document Type <span class="text-red-500">*</span>
               </label>
-              <p-dropdown [(ngModel)]="selectedDocType" [options]="docTypeOptions" optionLabel="label"
-                optionValue="value" [appendTo]="'body'" placeholder="Select type" styleClass="w-full" [showClear]="true"
-                [filter]="true" (ngModelChange)="onDocTypeChange()"></p-dropdown>
+              <app-lazy-dropdown [(ngModel)]="selectedDocType" [endpoint]="quickCodeUrl" [payload]="docTypePayload"
+                optionLabel="codeValue" optionValue="codeValue" placeholder="Select type" [showClear]="true"
+                (onChange)="onDocTypeChange()">
+              </app-lazy-dropdown>
             </div>
 
             <div *ngIf="isDuplicateImageCheck">
@@ -62,10 +63,10 @@
                   <i class="pi pi-tags mr-1 text-xs"></i>
                   Category <span class="text-red-500">*</span>
                 </label>
-                <p-dropdown [(ngModel)]="selectedClassifyCategory" [options]="classifyCategoryOptions"
-                  optionLabel="label" optionValue="value" placeholder="Select category" styleClass="w-full"
-                  [showClear]="true" [filter]="true" [appendTo]="'body'"
-                  (ngModelChange)="onClassifyCategoryChange()"></p-dropdown>
+                <app-lazy-dropdown [(ngModel)]="selectedClassifyCategory" [endpoint]="aiDocumentTypeUrl"
+                  [payload]="classifyCategoryPayload" optionLabel="nameCode" optionValue="nameCode"
+                  placeholder="Select category" [showClear]="true" (optionSelect)="onClassifyCategoryChange($event)">
+                </app-lazy-dropdown>
               </div>
 
               <div *ngIf="selectedClassifyCategory">
@@ -73,9 +74,10 @@
                   <i class="pi pi-list mr-1 text-xs"></i>
                   Type <span class="text-red-500">*</span>
                 </label>
-                <p-dropdown [(ngModel)]="selectedClassifySubType" [options]="classifySubTypeOptions" optionLabel="label"
-                  optionValue="value" placeholder="Select type" styleClass="w-full" [showClear]="true" [filter]="true"
-                  [appendTo]="'body'"></p-dropdown>
+                <app-lazy-dropdown [(ngModel)]="selectedClassifySubType" [endpoint]="aiSubDocumentTypeUrl"
+                  [payload]="classifySubTypePayload" optionLabel="nameCode" optionValue="nameCode"
+                  placeholder="Select type" [showClear]="true">
+                </app-lazy-dropdown>
               </div>
             </div>
 
