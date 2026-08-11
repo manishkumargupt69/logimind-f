@@ -77,6 +77,7 @@ export class Step8ReviewComponent implements OnInit, AfterViewInit {
   @ViewChild('consumedQtyCol') consumedQtyCol!: TemplateRef<any>;
   @ViewChild('toBeReturnedQtyCol') toBeReturnedQtyCol!: TemplateRef<any>;
   @ViewChild('totalAmountCol') totalAmountCol!: TemplateRef<any>;
+  @ViewChild('statusCol') statusCol!: TemplateRef<any>;
 
   complaintsCellTemplates: Record<string, TemplateRef<any>> = {};
   pmCellTemplates: Record<string, TemplateRef<any>> = {};
@@ -126,6 +127,7 @@ export class Step8ReviewComponent implements OnInit, AfterViewInit {
     { key: 'consumedQty', header: this.t('label.consumedQty', 'Consumed Qty'), minWidth: '8rem', align: 'right' },
     { key: 'toBeReturnedQty', header: this.t('label.toBeReturned', 'To Be Returned'), minWidth: '8rem', align: 'right' },
     { key: 'totalAmountFormatted', header: this.t('label.totalAmount', 'Total Amount'), minWidth: '9rem', align: 'right' },
+    { key: 'status', header: this.t('label.status', 'Status'), minWidth: '8rem', align: 'center' },
     { key: 'uomName', header: this.t('label.uom', 'UOM'), minWidth: '8rem' }
   ];
 
@@ -170,6 +172,7 @@ export class Step8ReviewComponent implements OnInit, AfterViewInit {
       returnedQty: this.returnedQtyCol,
       consumedQty: this.consumedQtyCol,
       toBeReturnedQty: this.toBeReturnedQtyCol,
+      status: this.statusCol,
       totalAmountFormatted: this.totalAmountCol
     };
     this.cdr.markForCheck();
@@ -446,6 +449,7 @@ export class Step8ReviewComponent implements OnInit, AfterViewInit {
         returnedQty: issueData?.returnedQty || 0,
         consumedQty: issueData?.consumedQty || 0,
         toBeReturnedQty: issueData?.toBeReturnedQty || 0,
+        status: item.approvalStatus || item.status || '-',
         totalAmount: totalAmt,
         totalAmountFormatted: formattedTotal,
         uomName: item.uomName || item.uom?.codeValue || item.uom?.name || item.uom?.description || (typeof item.uom === 'string' ? item.uom : null) || '-'

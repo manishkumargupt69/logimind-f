@@ -2311,7 +2311,11 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
     if (detail.mechanics && Array.isArray(detail.mechanics) && detail.mechanics.length > 0) {
       this.mechanics.clear();
-      detail.mechanics.forEach((mech: any) => this.addMechanicItem(mech));
+      detail.mechanics.forEach((mech: any) => {
+        if (mech.status?.codeValue !== 'Removed') {
+          this.addMechanicItem(mech);
+        }
+      });
     } else {
       this.mechanics.clear();
     }
@@ -2780,27 +2784,37 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     this.pmLoading = true;
     this.cdr.markForCheck();
 
-    this.facade.getPreventiveScheduleForVehicle(modelName, this.store.kmRun).subscribe({
-      next: (schedules) => {
-        this.store.preventiveScheduleDetails = schedules;
-        this.store.pmScheduleLoaded = true;
-        this.pmLoading = false;
+    const fetchSchedule = () => {
+      let calculatedDays = 0;
+      const vehicleInDateStr = this.jobSheetForm.get('basic_info.vehicleInDate')?.value;
+      const vehicleInDate = vehicleInDateStr ? new Date(vehicleInDateStr) : new Date();
 
-        const hasPmItems = this.preventiveMaintenances.controls.some(
-          ctrl => ctrl.get('remarks')?.value !== 'From Driver Complaint'
-        );
+      const previousDateStr = this.store.prevJobSheetCompletionDate || this.store.vehicleInfo?.purchaseDate;
+      if (previousDateStr) {
+        const pDate = new Date(previousDateStr);
+        if (!Number.isNaN(pDate.getTime()) && !Number.isNaN(vehicleInDate.getTime())) {
+          calculatedDays = Math.max(0, Math.floor((vehicleInDate.getTime() - pDate.getTime()) / (1000 * 60 * 60 * 24)));
+        }
+      }
 
-        if ((!hasPmItems || forceRepopulate) && !this.isReadOnly) {
-          // On force-repopulate, only clear the preventive items (manual rows already removed in onRefetchPreventive)
-          // On normal load, clear all (there are no manual rows yet)
-          if (!forceRepopulate) {
-            this.preventiveMaintenances.clear();
-          }
+      this.facade.getPreventiveScheduleForVehicle(modelName, this.store.kmRun, calculatedDays).subscribe({
+        next: (schedules) => {
+          this.store.preventiveScheduleDetails = schedules;
+          this.store.pmScheduleLoaded = true;
+          this.pmLoading = false;
 
-          // Collect workItemIds already in the list (manual/complaint rows) to avoid duplicates
-          const existingWorkItemIds = new Set(
-            this.preventiveMaintenances.controls.map(c => c.get('workItemId')?.value).filter(Boolean)
+          const hasPmItems = this.preventiveMaintenances.controls.some(
+            ctrl => ctrl.get('remarks')?.value !== 'From Driver Complaint'
           );
+
+          if ((!hasPmItems || forceRepopulate) && !this.isReadOnly) {
+            if (!forceRepopulate) {
+              this.preventiveMaintenances.clear();
+            }
+
+            const existingWorkItemIds = new Set(
+              this.preventiveMaintenances.controls.map(c => c.get('workItemId')?.value).filter(Boolean)
+            );
 
           const items: any[] = [];
           schedules.forEach(schedule => {
@@ -2834,45 +2848,49 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
           const workItemIds = items.map(item => item.workItemId).filter(id => !!id);
           const processAndAddItems = (latestWorkMap?: Map<string, any>) => {
-            items.forEach(item => {
-              const lastWork = latestWorkMap?.get(item.workItemId);
-              const lastJobKmRunVal = lastWork ? (lastWork.kmReading ?? null) : null;
-              const lastJobDateVal = lastWork ? (lastWork.currentDate || lastWork.createdAt || null) : null;
-              const lastJobSheetNumberVal = lastWork ? (lastWork.jobSheet?.jobSheetNumber || lastWork.jobSheetId || null) : null;
+            const doMap = () => {
+              items.forEach(item => {
+                const lastWork = latestWorkMap?.get(item.workItemId);
+                const lastJobKmRunVal = lastWork ? (lastWork.kmReading ?? null) : null;
+                const lastJobDateVal = lastWork ? (lastWork.currentDate || lastWork.createdAt || null) : null;
+                const lastJobSheetNumberVal = lastWork ? (lastWork.jobSheet?.jobSheetNumber || lastWork.jobSheetId || null) : null;
 
-              const fallbackKm = (lastJobKmRunVal !== null && lastJobKmRunVal !== undefined)
-                ? Number(lastJobKmRunVal)
-                : (this.store.vehicleInfo?.initialKm ?? 0);
+                const fallbackKm = (lastJobKmRunVal !== null && lastJobKmRunVal !== undefined)
+                  ? Number(lastJobKmRunVal)
+                  : (this.store.vehicleInfo?.initialKm ?? 0);
 
-              const fallbackDate = lastJobDateVal
-                || this.store.vehicleInfo?.purchaseDate
-                || this.store.vehicleInfo?.registrationDate
-                || null;
+                const fallbackDate = lastJobDateVal
+                  || this.store.vehicleInfo?.purchaseDate
+                  || this.store.vehicleInfo?.registrationDate
+                  || null;
 
-              const res = this.store.calculateDueStatusWithValues({
-                lastJobKmRun: fallbackKm,
-                lastJobDate: fallbackDate,
-                everyRunKm: item.everyRunKm,
-                periodDays: item.periodDays,
-                currentKm: this.store.currentKm
+                const res = this.store.calculateDueStatusWithValues({
+                  lastJobKmRun: fallbackKm,
+                  lastJobDate: fallbackDate,
+                  everyRunKm: item.everyRunKm,
+                  periodDays: item.periodDays,
+                  currentKm: this.store.currentKm
+                });
+                console.log("days : ", res)
+                const overdueKmVal = res.overDueKm !== undefined ? res.overDueKm : null;
+                const overdueDaysVal = res.overDueDays !== undefined ? res.overDueDays : null;
+                const isDue = (overdueKmVal !== null && overdueKmVal > 0) || (overdueDaysVal !== null && overdueDaysVal > 0);
+
+                item.lastJobKmRun = lastJobKmRunVal;
+                item.lastJobDate = lastJobDateVal;
+                item.lastJobSheetNumber = lastJobSheetNumberVal;
+                item.dueKm = item.everyRunKm ? (fallbackKm + item.everyRunKm) : null;
+                item.dueDate = res.dueDate || null;
+                item.overdueKm = overdueKmVal;
+                item.overdueDays = overdueDaysVal;
+                item.selected = isDue;
               });
-              const overdueKmVal = res.overDueKm !== undefined ? res.overDueKm : null;
-              const overdueDaysVal = res.overDueDays !== undefined ? res.overDueDays : null;
-              const isDue = (overdueKmVal !== null && overdueKmVal > 0) || (overdueDaysVal !== null && overdueDaysVal > 0);
 
-              item.lastJobKmRun = lastJobKmRunVal;
-              item.lastJobDate = lastJobDateVal;
-              item.lastJobSheetNumber = lastJobSheetNumberVal;
-              item.dueKm = item.everyRunKm ? (fallbackKm + item.everyRunKm) : null;
-              item.dueDate = res.dueDate || null;
-              item.overdueKm = overdueKmVal;
-              item.overdueDays = overdueDaysVal;
-              item.selected = isDue;
-            });
-
-            // Auto-populate all PM schedule items (overdue items selected by default)
-            items.forEach(item => this.addPmItem(item));
-            this.cdr.markForCheck();
+              // Auto-populate all PM schedule items (overdue items selected by default)
+              items.forEach(item => this.addPmItem(item));
+              this.cdr.markForCheck();
+            };
+            doMap();
           };
 
           if (workItemIds.length > 0 && this.store.vehicleNumber) {
@@ -2926,6 +2944,23 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         this.cdr.markForCheck();
       }
     });
+    };
+
+    if (this.store.vehicleNumber && !this.store.vehicleInfoFetched) {
+      this.store.vehicleInfoFetched = true;
+      this.facade.searchVehicleDetails(this.store.vehicleNumber).subscribe((details) => {
+        if (details) {
+          this.store.vehicleInfo = {
+            ...(this.store.vehicleInfo || {}),
+            initialKm: details.initialKm !== null ? details.initialKm : (this.store.vehicleInfo?.initialKm ?? null),
+            purchaseDate: details.purchaseDate || this.store.vehicleInfo?.purchaseDate || null
+          };
+        }
+        fetchSchedule();
+      });
+    } else {
+      fetchSchedule();
+    }
   }
 
   /**

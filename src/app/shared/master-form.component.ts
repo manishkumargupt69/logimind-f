@@ -87,8 +87,9 @@ export class MasterFormComponent implements OnInit {
       });
       this.returnUrl = nav.extras.info['returnUrl'] || this.fromUrl || '/dashboards';
       this.viewOnly = !!nav.extras.info['viewOnly'] || this.isReadOnly;
-      const action = (this.initialValue && Object.keys(this.initialValue).length) ? 'Update' : 'Save';
-      this.isAddMode = !(this.initialValue && Object.keys(this.initialValue).length);
+      const hasId = !!(this.initialValue && this.initialValue.id);
+      const action = hasId ? 'Update' : 'Save';
+      this.isAddMode = !hasId;
       this.submitLabel = `${action}`;
       this.showSubmitButton = !!options.showSubmitButton;
       const master = this.masterConfig[this.master] || {};

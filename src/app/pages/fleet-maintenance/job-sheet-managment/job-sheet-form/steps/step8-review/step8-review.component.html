@@ -302,6 +302,13 @@
   <span class="font-bold">{{ item.totalAmountFormatted }}</span>
 </ng-template>
 
+<ng-template #statusCol let-item>
+  <div class="truncate max-w-[150px] font-semibold text-center" 
+       [ngClass]="{'text-red-600': item.status === 'Rejected', 'text-green-600': item.status === 'Approved'}">
+    {{ item.status || '—' }}
+  </div>
+</ng-template>
+
 <!-- Driver Counselling Dialog -->
 <p-dialog 
   [header]="t('label.driverCounselling', 'Driver Counselling History')" 

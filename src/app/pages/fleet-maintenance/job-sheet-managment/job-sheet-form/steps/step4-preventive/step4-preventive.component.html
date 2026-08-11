@@ -156,14 +156,14 @@
   <ng-template #overdueKmCol let-row>
     <span class="text-sm" [class.text-red-600]="row.get('overdueKm')?.value > 0"
       [class.font-bold]="row.get('overdueKm')?.value > 0">
-      {{ row.get('overdueKm')?.value > 0 ? (row.get('overdueKm')?.value | number) : '—' }}
+      {{ row.get('overdueKm')?.value !== null && row.get('overdueKm')?.value !== undefined ? (row.get('overdueKm')?.value | number) : '—' }}
     </span>
   </ng-template>
 
   <ng-template #overdueDaysCol let-row>
     <span class="text-sm" [class.text-red-600]="row.get('overdueDays')?.value > 0"
       [class.font-bold]="row.get('overdueDays')?.value > 0">
-      {{ row.get('overdueDays')?.value > 0 ? row.get('overdueDays')?.value : '—' }}
+      {{ row.get('overdueDays')?.value !== null && row.get('overdueDays')?.value !== undefined ? row.get('overdueDays')?.value : '—' }}
     </span>
   </ng-template>
 
@@ -195,7 +195,7 @@
         [label]="isReadOnly ? t('buttons.view', 'View') : (getMechanicsForWorkItem(row.get('workItemId')?.value).length > 0 ? t('buttons.manage', 'Manage') : t('buttons.assign', 'Assign'))"
         class="p-button p-button-sm"
         [ngClass]="getMechanicsForWorkItem(row.get('workItemId')?.value).length > 0 ? 'p-button-primary' : 'p-button-outlined p-button-secondary'"
-        (click)="openManageMechanics(origIdx, row.get('workGroupId')?.value, row.get('workGroupName')?.value)">
+        (click)="openManageMechanics(row)">
       </button>
     </div>
   </ng-template>
