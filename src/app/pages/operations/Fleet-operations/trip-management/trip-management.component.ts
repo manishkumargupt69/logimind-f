@@ -176,6 +176,7 @@ export class TripManagementComponent {
         hubReceivings: true,
         hubScanSessions: true,
         bookingJobs: true,
+        branch: { select: { id: true, branchName: true, branchCode: true } },
         tripEvents: { select: { eventName: true, eventDate: true } },
         routeSegment: { include: { operationEvents: {include: {podDocuments:true}} } },
         vehicleInfos: { select: { driverName: true, driverCode: true, vehicleNumber: true } },

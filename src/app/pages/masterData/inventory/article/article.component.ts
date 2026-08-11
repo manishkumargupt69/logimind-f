@@ -73,6 +73,7 @@ export class ArticleComponent implements OnDestroy {
       include: {
         articleCategory: { select: { codeValue: true } },
         articleLocation: { select: { codeValue: true } },
+        usedIn: { select: { codeValue: true } },
         skills: {
           include: {
             skill: { select: { codeValue: true } }
