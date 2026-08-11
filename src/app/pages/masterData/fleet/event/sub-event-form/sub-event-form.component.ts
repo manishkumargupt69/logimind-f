@@ -155,8 +155,10 @@ export class SubEventFormComponent {
     });
   }
 
-  // Helper to get sub event name from id
-  getSubEventName(id: string): string {
+  // Helper to get sub event name from item or id
+  getSubEventName(sub: any): string {
+    if (sub?.subEventName) return sub.subEventName;
+    const id = typeof sub === 'string' ? sub : sub?.subEventNameId;
     const found = this.subEventOptions.find(opt => opt.id === id);
     return found ? found.codeValue : '';
   }
@@ -199,28 +201,45 @@ export class SubEventFormComponent {
       this.viewOnly = true;
     }
     // Prefill form if data is passed via router state
-    const formData = this.navigationDataService.getData() || nav?.row?.SubService?.[0] || { eventId: nav?.row?.id };
+    const navRow = nav?.row;
+    const formData = this.navigationDataService.getData() || navRow?.SubService?.[0] || (navRow ? { eventId: navRow.id } : null);
     if (formData) {
       this.model = { ...this.model, ...formData };
-      // Set the dropdown selection if eventId is present
-      if (formData.eventId) {
-        this.model.eventId = formData.eventId;
+      if (this.model.eventId) {
         this.isEditMode = true;
-        // Fetch sub event details for autofill
-        this.fetchAndPatchSubEvents(this.model.eventId);
-      }
-      // If subServices is present in formData, use it (legacy)
-      if (formData.subServices) {
-        this.selectedServiceSubServices = formData.subServices.map((s: any) => ({ ...s }));
       }
     }
+
     this.checkMobile();
     window.addEventListener('resize', this.checkMobile.bind(this));
     this.loadServiceOptions();
     this.loadPrerequisiteOptions();
+
+    // If passed via navigation state row with subEvents, patch directly
+    if (navRow && Array.isArray(navRow.subEvents)) {
+      this.loadSubEventOptions();
+      this.patchSubEventsData(navRow.subEvents);
+    } else if (this.model.eventId) {
+      this.fetchAndPatchSubEvents(this.model.eventId);
+    }
+
     if (!this.model.subServices || this.model.subServices.length === 0) {
       this.model.subServices = [this.getEmptySubServiceRow()];
     }
+  }
+
+  patchSubEventsData(subEvents: any[]) {
+    this.selectedServiceSubServices = (subEvents || []).map((s: any) => {
+      const prereqList = s.prerequisite || s.asPrerequisite || [];
+      const prerequisiteIds = prereqList.map((p: any) => p.prerequisiteId || p.prerequisite?.id || p.subEvent?.id).filter(Boolean);
+      return {
+        id: s.id,
+        subEventNameId: s.subEventNameId,
+        subEventName: s.subEventName?.codeValue || s.nameCode || '',
+        prerequisiteIds: prerequisiteIds,
+        editing: false
+      };
+    });
   }
 
   fetchAndPatchSubEvents(eventId: string) {
@@ -236,16 +255,15 @@ export class SubEventFormComponent {
       // Now fetch selected sub events for this event
       const payload = {
         filters: { eventId },
-        include: { subEventName: { select: { codeValue: true } }, asPrerequisite: { select: { id: true, subEvent: { select: { nameCode: true, id: true } } } } },
+        include: {
+          subEventName: { select: { codeValue: true } },
+          prerequisite: { include: { prerequisite: { select: { nameCode: true, id: true } } } },
+          asPrerequisite: { select: { id: true, subEvent: { select: { nameCode: true, id: true } } } }
+        },
       };
       this.fleetService.getSubEvent(payload).subscribe((response: any) => {
         const subEvents = response?.data?.data || [];
-        this.selectedServiceSubServices = subEvents.map((s: any) => ({
-          id: s.id,
-          subEventNameId: s.subEventNameId,
-          prerequisiteIds: (s.asPrerequisite || []).map((p: any) => p.subEvent?.id).filter(Boolean),
-          editing: false
-        }));
+        this.patchSubEventsData(subEvents);
       });
     });
   }
@@ -265,19 +283,16 @@ export class SubEventFormComponent {
         nameCode: e.nameCode
       }));
       this.loading = false;
-      // After loading options, if eventId is set, load sub services
-      if (this.model.eventId) {
-        this.onServiceChange();
-      }
     });
   }
 
   onServiceChange() {
-    // Find selected event (no subservices in event response, so just clear or keep as is)
-    const selected = this.optionsMap['eventId'].find((e: any) => e.id === this.model.eventId);
-    // If you add subservice to event response, handle here
-    this.selectedServiceSubServices = [];
     this.editingSubService = null;
+    if (this.model.eventId) {
+      this.fetchAndPatchSubEvents(this.model.eventId);
+    } else {
+      this.selectedServiceSubServices = [];
+    }
   }
 
   getFilteredPrerequisiteOptions(sub: any): any[] {
