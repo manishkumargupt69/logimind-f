@@ -58,7 +58,7 @@ export class AuthInterceptor implements HttpInterceptor {
   }
 
   private handleSuccessResponse(req: HttpRequest<any>, event: HttpResponse<any>): void {
-    const skipMethods = ['GET', 'POST'];
+    const skipMethods = ['GET', 'POST', 'PUT'];
     if (skipMethods.includes(req.method)) return;
 
     const body = event.body;
