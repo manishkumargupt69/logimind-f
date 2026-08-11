@@ -114,87 +114,9 @@ export class AiDocumentTypeComponent implements OnInit, OnDestroy {
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    const documentTypeId = selected?.id;
 
-    if (!documentTypeId) {
-      this.utilityService.showWarn('Invalid document type selected.');
-      return;
-    }
-
-    const payload = {
-      page: 1,
-      limit: 25,
-      sortBy: 'createdAt',
-      sortOrder: 'desc',
-      filter: {
-        documentTypeId: documentTypeId
-      },
-      filters: {
-        documentTypeId: documentTypeId
-      },
-      include: {
-        documentType: {
-          select: {
-            id: true,
-            nameCode: true,
-            name: true,
-            code: true
-          }
-        }
-      }
-    };
-
-    this.aiService.getAiSubDocumentTypes(payload).subscribe({
-      next: (response) => {
-        const subDocList = response?.data?.data || response?.data || [];
-        if (Array.isArray(subDocList) && subDocList.length > 0) {
-          const existingSubDoc = { ...subDocList[0] };
-          const docTypeObj = existingSubDoc.documentType || selected;
-          existingSubDoc.documentTypeId = existingSubDoc.documentTypeId || docTypeObj?.id || documentTypeId;
-          existingSubDoc.documentTypeIdOptions = [{
-            id: docTypeObj?.id || documentTypeId,
-            name: docTypeObj?.name || docTypeObj?.nameCode || selected.name || selected.code || 'Document Type'
-          }];
-
-          this.router.navigate(['/ai/ai-sub-document-type/form'], {
-            info: {
-              master: 'ai-sub-document-type',
-              initialValue: existingSubDoc,
-              returnUrl: this.router.url
-            }
-          });
-        } else {
-          this.router.navigate(['/ai/ai-sub-document-type/form'], {
-            info: {
-              master: 'ai-sub-document-type',
-              initialValue: {
-                documentTypeId: documentTypeId,
-                documentTypeIdOptions: [{
-                  id: documentTypeId,
-                  name: selected.name || selected.code || selected.nameCode || 'Document Type'
-                }]
-              },
-              returnUrl: this.router.url
-            }
-          });
-        }
-      },
-      error: (err) => {
-        console.error('Error searching sub-document type:', err);
-        this.router.navigate(['/ai/ai-sub-document-type/form'], {
-          info: {
-            master: 'ai-sub-document-type',
-            initialValue: {
-              documentTypeId: documentTypeId,
-              documentTypeIdOptions: [{
-                id: documentTypeId,
-                name: selected.name || selected.code || selected.nameCode || 'Document Type'
-              }]
-            },
-            returnUrl: this.router.url
-          }
-        });
-      }
+    this.router.navigate(['/ai/ai-sub-document-type/form'], {
+      state: { row: selected }
     });
   }
 

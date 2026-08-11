@@ -2,9 +2,11 @@ import { Component } from '@angular/core';
 import { primeNgModules } from '@/importPrimeNg';
 import { HttpClient } from '@angular/common/http';
 import { UtilityService } from '@/layout/service/utility.service';
-import { UTILITIES_ENDPOINTS } from '@/apiEndPoint';
+import { AI_DOCUMENT_TYPE, AI_SUB_DOCUMENT_TYPE, UTILITIES_ENDPOINTS } from '@/apiEndPoint';
 import { environment } from '../../../../environment/environment';
 import { CommonModule } from '@angular/common';
+import { QUICK_CODE_ENDPOINTS } from '@/apiEndPoint';
+import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 
 const AI_FOLDER_NAMES = Object.freeze({
   SAATHI_APP: 'SaathiApp',
@@ -20,7 +22,7 @@ const AI_FOLDER_NAMES = Object.freeze({
 
 @Component({
   selector: 'app-image-to-text',
-  imports: [primeNgModules, CommonModule],
+  imports: [primeNgModules, CommonModule, LazyDropdownComponent],
   templateUrl: './image-to-text.component.html',
   styleUrl: './image-to-text.component.scss'
 })
@@ -40,18 +42,6 @@ export class ImageToTextComponent {
   checkDuplicateImageUrl: string = environment.baseUrls.api + UTILITIES_ENDPOINTS.CHECK_DUPLICATE_IMAGE;
   extractGcDetailsUrl: string = environment.baseUrls.api + UTILITIES_ENDPOINTS.EXTRACT_GC_DETAILS;
   extractContractClausesUrl: string = environment.baseUrls.api + UTILITIES_ENDPOINTS.EXTRACT_CONTRACT_CLAUSES;
-
-  docTypeOptions: { label: string, value: string }[] = [
-    { label: 'Tyre Number', value: 'Tyre' },
-    { label: 'Container Number', value: 'Container' },
-    { label: 'Person with Logo', value: 'PersonWithLogo' },
-    { label: 'Classify Document', value: 'ClassifyDocument' },
-    { label: 'Recognize License Plate', value: 'RecognizeLicensePlate' },
-    { label: 'Validate Number Plate with Human Detect', value: 'ValidateNumberPlateWithHumanDetect' },
-    { label: 'Check Duplicate Image', value: 'CheckDuplicateImage' },
-    { label: 'Extract CN Details', value: 'ExtractGcDetails' },
-    { label: 'Extract Contract Clauses', value: 'ExtractContractClauses' }
-  ];
   selectedDocType: string = '';
   selectedDuplicateFolder: string = '';
   showImageDialog: boolean = false;
@@ -61,54 +51,38 @@ export class ImageToTextComponent {
     value: folderName
   }));
 
-  classifyCategoryOptions: { label: string; value: string }[] = [
-    { label: 'KYC', value: 'KYC' },
-    { label: 'Commercial Article', value: 'Commercial_Article' },
-    { label: 'Household Article', value: 'Household_Article' }
-  ];
-
-  classifySubTypeMap: { [key: string]: { label: string; value: string }[] } = {
-    KYC: [
-      { label: 'Aadhar', value: 'Aadhar' },
-      { label: 'Driving Licence', value: 'Driving_licence' },
-      { label: 'PAN Card', value: 'PAN_CARD' },
-      { label: 'Passport', value: 'Passport' },
-      { label: 'Voter ID', value: 'Voter_ID' }
-    ],
-    Commercial_Article: [
-      { label: 'Car', value: 'Car' },
-      { label: 'Two Wheeler', value: 'Two_Wheeler' }
-    ],
-    Household_Article: [
-      { label: 'LED TV', value: 'LED TV' },
-      { label: 'MONITOR/CPU', value: 'MONITOR/CPU' },
-      { label: 'ALMIRAH', value: 'ALMIRAH' },
-      { label: 'BED BOX/DIWAN', value: 'BED BOX/DIWAN' },
-      { label: 'SOFA', value: 'SOFA' },
-      { label: 'FRIDGE', value: 'FRIDGE' },
-      { label: 'CENTRE TABLE', value: 'CENTRE TABLE' },
-      { label: 'DINING TABLE/CHAIRS', value: 'DINING TABLE/CHAIRS' },
-      { label: 'STUDY TABLE', value: 'STUDY TABLE' },
-      { label: 'COOLER', value: 'COOLER' },
-      { label: 'WASHING MACHINE', value: 'WASHING MACHINE' },
-      { label: 'A.C.', value: 'A.C.' },
-      { label: 'SHOE RACK', value: 'SHOE RACK' }
-    ]
+  quickCodeUrl: string = QUICK_CODE_ENDPOINTS.GET_ALL;
+  aiSubDocumentTypeUrl: string = AI_SUB_DOCUMENT_TYPE.GET_ALL;
+  aiDocumentTypeUrl: string = AI_DOCUMENT_TYPE.GET_ALL;
+  classifySubTypePayload: any = {};
+  readonly docTypePayload = {
+    filters: { codeType: 'AiApiName' },
+    sortBy: 'codeValue', sortOrder: 'asc'
   };
+
+  readonly classifyCategoryPayload = {
+    sortBy: 'nameCode', sortOrder: 'asc', select: { nameCode: true, id: true }
+  };
+
 
   classifySubTypeOptions: { label: string; value: string }[] = [];
   selectedClassifyCategory: string = '';
   selectedClassifySubType: string = '';
 
   get isClassifyDocumentCheck(): boolean {
-    return this.selectedDocType === 'ClassifyDocument';
+    return this.selectedDocType === 'Classify Document';
   }
 
-  onClassifyCategoryChange(): void {
+  onClassifyCategoryChange(selectedOption: any): void {
     this.selectedClassifySubType = '';
-    this.classifySubTypeOptions = this.selectedClassifyCategory
-      ? (this.classifySubTypeMap[this.selectedClassifyCategory] || [])
-      : [];
+
+    if (selectedOption?.id) {
+      this.classifySubTypePayload = {
+        filters: { documentTypeId: { equals: selectedOption.id } }
+      };
+    } else {
+      this.classifySubTypePayload = {};
+    }
   }
 
   constructor(
@@ -131,7 +105,7 @@ export class ImageToTextComponent {
   }
 
   get isDuplicateImageCheck(): boolean {
-    return this.selectedDocType === 'CheckDuplicateImage';
+    return this.selectedDocType === 'Check Duplicate Image';
   }
 
   isProcessButtonEnabled(): boolean {
@@ -181,35 +155,35 @@ export class ImageToTextComponent {
 
     const formData = new FormData();
     let url = '';
-    if (this.selectedDocType === 'Tyre') {
+    if (this.selectedDocType === 'Tyre Number') {
       url = this.extractTyreNumberUrl;
       formData.append('image', this.selectedFile);
-    } else if (this.selectedDocType === 'Container') {
+    } else if (this.selectedDocType === 'Container Number') {
       url = this.extractContainerNumberUrl;
       formData.append('image', this.selectedFile);
-    } else if (this.selectedDocType === 'PersonWithLogo') {
+    } else if (this.selectedDocType === 'Person With Logo') {
       url = this.detectPersonWithLogoUrl;
       formData.append('file', this.selectedFile);
-    } else if (this.selectedDocType === 'ClassifyDocument') {
+    } else if (this.selectedDocType === 'Classify Document') {
       url = this.classifyDocumentUrl;
       formData.append('file', this.selectedFile);
       formData.append('document_type', this.selectedClassifyCategory);
       formData.append('document_sub_type', this.selectedClassifySubType);
-    } else if (this.selectedDocType === 'RecognizeLicensePlate') {
+    } else if (this.selectedDocType === 'Recognize License Plate') {
       url = this.recognizeLicensePlateUrl;
       formData.append('image', this.selectedFile);
-    } else if (this.selectedDocType === 'ValidateNumberPlateWithHumanDetect') {
+    } else if (this.selectedDocType === 'Validate Number Plate With Human Detect') {
       url = this.validateNumberPlateWithHumanDetectUrl;
       formData.append('image', this.selectedFile);
-    } else if (this.selectedDocType === 'CheckDuplicateImage') {
+    } else if (this.selectedDocType === 'Check Duplicate Image') {
       url = this.checkDuplicateImageUrl;
       formData.append('image', this.selectedFile);
       formData.append('folderName', this.selectedDuplicateFolder);
       formData.append('bucketName', 'backup_ap');
-    } else if (this.selectedDocType === 'ExtractGcDetails') {
+    } else if (this.selectedDocType === 'Extract CN Details') {
       url = this.extractGcDetailsUrl;
       formData.append('file', this.selectedFile);
-    } else if (this.selectedDocType === 'ExtractContractClauses') {
+    } else if (this.selectedDocType === 'Extract Contract Clauses') {
       url = this.extractContractClausesUrl;
       formData.append('file', this.selectedFile);
     } else {

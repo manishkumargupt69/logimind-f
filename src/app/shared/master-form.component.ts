@@ -1066,7 +1066,7 @@ export class MasterFormComponent implements OnInit {
       'inventory-status': '/masterData/global/inventory-status',
       'stock-status': '/masterData/global/stock-status',
       'ai-document-type': '/ai/ai-document-type',
-      'ai-sub-document-type': '/ai/ai-sub-document-type'
+      'ai-sub-document-type': '/ai/ai-document-type'
     };
 
     return masterRouteMap[this.master] || this.returnUrl;
