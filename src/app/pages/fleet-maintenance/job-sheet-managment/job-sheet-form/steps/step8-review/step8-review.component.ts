@@ -84,7 +84,6 @@ export class Step8ReviewComponent implements OnInit, AfterViewInit {
   materialsCellTemplates: Record<string, TemplateRef<any>> = {};
 
   readonly complaintsColumns: SortableFilterColumn[] = [
-    { key: 'dateFormatted', header: this.t('label.date', 'Date'), minWidth: '10rem' },
     { key: 'workGroupName', header: this.t('label.workGroup', 'Work Group'), minWidth: '12rem' },
     { key: 'workItemName', header: this.t('label.workItem', 'Work Item'), minWidth: '12rem' },
     { key: 'complaintText', header: this.t('label.complaint', 'Complaint'), minWidth: '14rem' },
@@ -372,9 +371,7 @@ export class Step8ReviewComponent implements OnInit, AfterViewInit {
 
   get pmList() {
     const list = this.formGroup?.get('step_preventive.preventiveMaintenances')?.value || [];
-    const activeList = list.filter((item: any) => item.selected);
-
-    return activeList.map((item: any) => {
+    return list.map((item: any) => {
       const workGroupOpt = this.workGroupOptions?.find((o: any) => o.value === item.workGroupId);
       const workItemOpt = this.workItemOptions?.find((o: any) => o.value === item.workItemId);
 
@@ -397,8 +394,9 @@ export class Step8ReviewComponent implements OnInit, AfterViewInit {
     const sourceList = list.length > 0 ? list : initialPm;
 
     const filtered = sourceList.filter((item: any) =>
-      item.isPreventive && (item.isRemoved === true || item.selected === false || item.status === 'MISSED')
+      item.isPreventive === true && item.isRemoved === true
     );
+    console.log("filtered list : ", sourceList, filtered);
 
     return filtered.map((item: any) => {
       const workGroupOpt = this.workGroupOptions?.find((o: any) => o.value === item.workGroupId);
@@ -450,7 +448,7 @@ export class Step8ReviewComponent implements OnInit, AfterViewInit {
         toBeReturnedQty: issueData?.toBeReturnedQty || 0,
         totalAmount: totalAmt,
         totalAmountFormatted: formattedTotal,
-        uomName: item.uomName || '-'
+        uomName: item.uomName || item.uom?.codeValue || item.uom?.name || item.uom?.description || (typeof item.uom === 'string' ? item.uom : null) || '-'
       };
     });
   }

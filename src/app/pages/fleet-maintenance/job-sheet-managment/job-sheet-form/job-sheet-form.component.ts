@@ -2359,9 +2359,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     }
 
     this.cdr.markForCheck();
-    if (!!this.preventiveMaintenances?.length && this.preventiveMaintenances.length == 0) {
-      this.loadPmScheduleIfNeeded();
-    }
+    this.loadPmScheduleIfNeeded();
   }
 
   private getStatusString(source: any): string {
@@ -2872,10 +2870,8 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
               item.selected = isDue;
             });
 
-            // Auto-populate ONLY items that are overdue (overdueKm > 0 OR overdueDays > 0)
-            items
-              .filter(item => (item.overdueKm !== null && item.overdueKm > 0) || (item.overdueDays !== null && item.overdueDays > 0))
-              .forEach(item => this.addPmItem(item));
+            // Auto-populate all PM schedule items (overdue items selected by default)
+            items.forEach(item => this.addPmItem(item));
             this.cdr.markForCheck();
           };
 
@@ -2956,14 +2952,14 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
   // ── Step save helpers ─────────────────────────────────────────────────────
 
-  private saveStep1(onSuccess: (createdId?: string) => void): void {
+  private saveStep1(onSuccess: (newId?: string) => void, extraPayload?: any): void {
     if (this.isReadOnly) { onSuccess(); return; }
 
     const supervisorId = this.jobSheetForm.get('basic_info.supervisorId')?.value;
     const selectedSupervisor = this.supervisorOptions.find(o => o.value === supervisorId);
     const supervisorName = selectedSupervisor?.name || selectedSupervisor?.label || '';
 
-    const payload = this.facade.getStep1Payload(
+    let payload = this.facade.getStep1Payload(
       this.jobSheetForm.getRawValue(), this.store.initialValue(),
       this.store.locationName, this.locationOptions, this.jobSheetTypeOptions,
       this.store.vehicleNumber, this.kmRun, this.store.lastKm, supervisorName
@@ -2974,13 +2970,18 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       payload.licenseValidTill = formatToISODate(payload.licenseValidTill) || payload.licenseValidTill;
     }
 
+    if (extraPayload) {
+      payload = { ...payload, ...extraPayload };
+    }
+
     if (this.isEditMode && this.store.jobSheetId()) {
       const updatePayload = buildUpdatePayload(this.store.initialValue(), payload);
-      if (!updatePayload.hasChanges) { onSuccess(); return; }
-      this.facade.updateJobSheet(this.store.jobSheetId()!, updatePayload.changedFields).subscribe({
+      const changedFields = { ...updatePayload.changedFields, ...(extraPayload || {}) };
+      if (!updatePayload.hasChanges && !extraPayload) { onSuccess(this.store.jobSheetId()!); return; }
+      this.facade.updateJobSheet(this.store.jobSheetId()!, changedFields).subscribe({
         next: () => {
           this.store.initialValue.set({ ...this.store.initialValue(), ...updatePayload.changedFields });
-          onSuccess();
+          onSuccess(this.store.jobSheetId()!);
         },
         error: (err) => {
           this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToUpdateJobSheet', 'Failed to update Job Sheet'));
@@ -3007,7 +3008,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     }
   }
 
-  private saveStep2(onSuccess: () => void): void {
+  private saveStep2(onSuccess: () => void, extraPayload?: any): void {
     if (this.isReadOnly || !this.store.jobSheetId()) { onSuccess(); return; }
 
     // First, process any audioBlobs in the form controls to gather new files
@@ -3026,12 +3027,12 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     if (!payload) return;
     const updatePayload = buildUpdatePayload(this.store.initialValue(), payload);
 
-    if (!updatePayload.hasChanges && newFiles.length === 0) {
+    if (!updatePayload.hasChanges && newFiles.length === 0 && !extraPayload) {
       onSuccess();
       return;
     }
 
-    let finalPayload: any = updatePayload.changedFields;
+    let finalPayload: any = { ...updatePayload.changedFields, ...(extraPayload || {}) };
 
     if (newFiles.length > 0) {
       const formData = new FormData();
@@ -3067,19 +3068,20 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     });
   }
 
-  private saveStepOrm(onSuccess: () => void): void {
+  private saveStepOrm(onSuccess: () => void, extraPayload?: any): void {
     if (this.isReadOnly || !this.store.jobSheetId()) { onSuccess(); return; }
     const mappedOrms = this.getMappedOrms();
-    const payload = { ormDetails: mappedOrms };
+    const payload = { ...this.store.initialValue(), ormDetails: mappedOrms };
     const updatePayload = buildUpdatePayload(this.store.initialValue(), payload);
-    if (!updatePayload.hasChanges) { onSuccess(); return; }
-    this.facade.updateJobSheet(this.store.jobSheetId()!, { ormDetails: mappedOrms }).subscribe({
+    if (!updatePayload.hasChanges && !extraPayload) { onSuccess(); return; }
+    const finalPayload = { ...updatePayload.changedFields, ...(extraPayload || {}) };
+    this.facade.updateJobSheet(this.store.jobSheetId()!, finalPayload).subscribe({
       next: () => { this.ormList = mappedOrms; this.store.initialValue.set({ ...this.store.initialValue(), ormDetails: mappedOrms }); onSuccess(); },
       error: (err) => { this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToUpdateJobSheet', 'Failed to update Job Sheet')); }
     });
   }
 
-  private saveStep3(onSuccess: () => void): void {
+  private saveStep3(onSuccess: () => void, extraPayload?: any): void {
     if (this.isReadOnly || !this.store.jobSheetId()) { onSuccess(); return; }
 
     // Process audioBlobs from preventive form controls
@@ -3103,9 +3105,9 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     };
 
     const updatePayload = buildUpdatePayload(this.store.initialValue(), mergedPayload);
-    if (!updatePayload.hasChanges && newFiles.length === 0) { onSuccess(); return; }
+    if (!updatePayload.hasChanges && newFiles.length === 0 && !extraPayload) { onSuccess(); return; }
 
-    let finalPayload: any = updatePayload.changedFields;
+    let finalPayload: any = { ...updatePayload.changedFields, ...(extraPayload || {}) };
     if (newFiles.length > 0) {
       const formData = new FormData();
       formData.append('data', JSON.stringify(finalPayload));
@@ -3153,7 +3155,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     });
   }
 
-  private saveStepMaterial(onSuccess: () => void): void {
+  private saveStepMaterial(onSuccess: () => void, extraPayload?: any): void {
     if (this.isReadOnly || !this.store.jobSheetId()) { onSuccess(); return; }
     const payload = this.facade.getStepMaterialPayload(this.jobSheetForm.getRawValue(), this.store.initialValue());
     if (!payload) return;
@@ -3187,29 +3189,45 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       };
     });
     const updatePayload = buildUpdatePayload({ materialRequirements: initialPaylaodBuild }, { materialRequirements: payload.materialRequirements });
-    if (!updatePayload.hasChanges) { onSuccess(); return; }
-    this.facade.updateJobSheet(this.store.jobSheetId()!, updatePayload.changedFields).subscribe({
+    if (!updatePayload.hasChanges && !extraPayload) { onSuccess(); return; }
+    const finalPayload = { ...updatePayload.changedFields, ...(extraPayload || {}) };
+    this.facade.updateJobSheet(this.store.jobSheetId()!, finalPayload).subscribe({
       next: () => { this.store.initialValue.set({ ...this.store.initialValue(), ...updatePayload.changedFields }); onSuccess(); },
       error: (err) => { this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToUpdateJobSheet', 'Failed to update Job Sheet')); }
     });
   }
 
-  private saveStepDocument(onSuccess: () => void): void {
-    if (this.isReadOnly || !this.store.jobSheetId()) { onSuccess(); return; }
+  private saveStepDocument(onSuccess: () => void, extraPayload?: any): void {
+    if (this.isReadOnly || !this.store.jobSheetId()) {
+      if (extraPayload && this.store.jobSheetId()) {
+        this.facade.updateJobSheet(this.store.jobSheetId()!, extraPayload).subscribe({
+          next: () => onSuccess(),
+          error: (err) => this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToUpdateJobSheet', 'Failed to update Job Sheet'))
+        });
+        return;
+      }
+      onSuccess();
+      return;
+    }
 
     const documentGroup = this.jobSheetForm.get('step_document');
-    if (!documentGroup) { onSuccess(); return; }
-
-    const attachments = documentGroup.get('attachments')?.value || [];
+    const attachments = documentGroup?.get('attachments')?.value || [];
     const newFiles = attachments.filter((f: any) => f && f.originalFile instanceof File);
 
     if (newFiles.length === 0) {
+      if (extraPayload && this.store.jobSheetId()) {
+        this.facade.updateJobSheet(this.store.jobSheetId()!, extraPayload).subscribe({
+          next: () => onSuccess(),
+          error: (err) => this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToUpdateJobSheet', 'Failed to update Job Sheet'))
+        });
+        return;
+      }
       onSuccess();
       return;
     }
 
     const formData = new FormData();
-    formData.append('data', JSON.stringify({}));
+    formData.append('data', JSON.stringify(extraPayload || {}));
     newFiles.forEach((item: any) => {
       const uniqueId = item.id;
       const meta = { ...item, uniqueId };
@@ -3219,15 +3237,57 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     });
 
     this.facade.updateJobSheet(this.store.jobSheetId()!, formData as any).subscribe({
-      next: () => {
-        // We can skip storing objectURLs back into initialValue 
-        // so that they get refetched from backend when reloading
-        onSuccess();
-      },
+      next: () => onSuccess(),
       error: (err) => {
         this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToUpdateJobSheet', 'Failed to update Job Sheet'));
       }
     });
+  }
+
+  private saveCurrentStep(onSuccess: () => void, extraPayload?: any): void {
+    const step = this.store.currentStep();
+    if (step === 1) this.saveStep1((_newId) => onSuccess(), extraPayload);
+    else if (step === 2) this.saveStep2(onSuccess, extraPayload);
+    else if (step === 3) this.saveStepOrm(onSuccess, extraPayload);
+    else if (step === 4) this.saveStep3(onSuccess, extraPayload);
+    else if (step === 5) this.saveStepMaterial(onSuccess, extraPayload);
+    else if (step === 6) this.saveStepDocument(onSuccess, extraPayload);
+    else if (this.store.jobSheetId()) {
+      const rawVal = this.jobSheetForm.getRawValue();
+      const initVal = this.store.initialValue();
+      const supervisorId = this.jobSheetForm.get('basic_info.supervisorId')?.value;
+      const selectedSupervisor = this.supervisorOptions.find(o => o.value === supervisorId);
+      const supervisorName = selectedSupervisor?.name || selectedSupervisor?.label || '';
+
+      const step1P = this.facade.getStep1Payload(rawVal, initVal, this.store.locationName, this.locationOptions, this.jobSheetTypeOptions, this.store.vehicleNumber, this.kmRun, this.store.lastKm, supervisorName) || {};
+      const step2P = this.facade.getStep2Payload(rawVal, initVal) || {};
+      const step3P = this.facade.getStep3Payload(rawVal, initVal) || {};
+      const stepMechP = this.facade.getStepMechanicPayload(rawVal, initVal) || {};
+      const stepMatP = this.facade.getStepMaterialPayload(rawVal, initVal) || {};
+
+      const fullMergedPayload = {
+        ...initVal,
+        ...step1P,
+        ...step2P,
+        ...step3P,
+        ...stepMechP,
+        ...stepMatP,
+        ...(extraPayload || {})
+      };
+
+      const updatePayload = buildUpdatePayload(initVal, fullMergedPayload);
+      const finalFields = { ...updatePayload.changedFields, ...(extraPayload || {}) };
+
+      this.facade.updateJobSheet(this.store.jobSheetId()!, finalFields).subscribe({
+        next: () => {
+          this.store.initialValue.set({ ...initVal, ...updatePayload.changedFields });
+          onSuccess();
+        },
+        error: (err) => this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToUpdateJobSheet', 'Failed to update Job Sheet'))
+      });
+    } else {
+      onSuccess();
+    }
   }
 
   // ── Navigation ────────────────────────────────────────────────────────────
@@ -3327,7 +3387,9 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     if (step >= 1 && step <= this.totalSteps) {
       this.store.currentStep.set(step);
       if (step === 3) this.loadOrmsIfNeeded(false);
-      if (step === 4) {
+      if (step === 4 || step === 8) {
+        this.loadWorkGroupsIfNeeded();
+        this.loadOrmsIfNeeded(false);
         this.loadPmScheduleIfNeeded();
       }
       this.scrollToTop();
@@ -3353,50 +3415,17 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       if (step === 6 && !this.store.isFormValidUpToCurrentStep()) return;
     }
 
-    const wasEditMode = this.isEditMode;
-    const showSavedMessage = () => {
-      if (wasEditMode) {
-        // this.utilityService.showSuccess(this.t('successMessages.jobSheetSaved', 'Job Sheet saved successfully'));
-      }
-    };
-
     const nav = () => this.router.navigate([this.returnUrl?.split('?')?.[0]]);
 
-    if (isSubmit) {
-      const executeSubmit = (targetId: string) => {
-        this.facade.updateJobSheet(targetId, { submit: true }).subscribe({
-          next: () => {
-            this.utilityService.showSuccess(this.t('info.jobSheetSubmitted', 'Job Sheet submitted successfully'));
-            nav();
-          },
-          error: (err) => {
-            this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToSubmitJobSheet', 'Failed to submit Job Sheet'));
-          }
-        });
-      };
-
-      if (this.store.jobSheetId()) {
-        executeSubmit(this.store.jobSheetId()!);
-      } else if (step === 1) {
-        this.saveStep1((newId?: string) => {
-          const idToSubmit = newId || this.store.jobSheetId();
-          if (idToSubmit) {
-            executeSubmit(idToSubmit);
-          }
-        });
-      } else {
-        this.utilityService.showError(this.t('errorMessages.jobSheetNotFound', 'Job Sheet ID not found.'));
+    const extraPayload = isSubmit ? { submit: true } : undefined;
+    const showMessageAndNav = () => {
+      if (isSubmit) {
+        this.utilityService.showSuccess(this.t('info.jobSheetSubmitted', 'Job Sheet submitted successfully'));
       }
-      return;
-    }
+      nav();
+    };
 
-    if (step === 1) this.saveStep1(() => { showSavedMessage(); nav(); });
-    else if (step === 2) this.saveStep2(() => { showSavedMessage(); nav(); });
-    else if (step === 3) this.saveStepOrm(() => { showSavedMessage(); nav(); });
-    else if (step === 4) this.saveStep3(() => { showSavedMessage(); nav(); });
-    else if (step === 5) this.saveStepMaterial(() => { showSavedMessage(); nav(); });
-    else if (step === 6) this.saveStepDocument(() => { showSavedMessage(); nav(); });
-    else { showSavedMessage(); nav(); }
+    this.saveCurrentStep(showMessageAndNav, extraPayload);
   }
 
   onCancel(): void {

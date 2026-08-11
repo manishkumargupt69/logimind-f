@@ -100,7 +100,7 @@ export class JobSheetManagmentComponent implements OnInit {
   rowData: any[] = [];
   totalItems = 0;
   lastPayload: any = {
-    page: 1, limit: 10, search: '', sortBy: '', sortOrder: '',
+    page: 1, limit: 20, search: '', sortBy: '', sortOrder: '',
     include: {
       status: {
         "select": {
