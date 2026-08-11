@@ -51,7 +51,7 @@ export const UTILITIES_ENDPOINTS = {
     EXTRACT_GC_DETAILS: `ai/extract-gc-details`,
     EXTRACT_CONTRACT_CLAUSES: `ai/extract-contract-clauses`,
     SEARCH_VOICE_CALL_LOGS: `voiceCallLog/search-voice-call-logs`,
-    UPDATE_VOICE_CALL_LOGS: 'ai/update-voice-call-log-feedback'
+    UPDATE_VOICE_CALL_LOGS: 'voiceCallLog/update-voice-call-log-feedback'
 };
 
 export const DUPLICATE_IMAGE_DASHBOARD_ENDPOINTS = {
