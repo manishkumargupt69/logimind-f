@@ -158,7 +158,7 @@
               </td>
               <td>
                 <p-datepicker appendTo="body" [formControlName]="config.dateControlName" [showTime]="true"
-                  [showIcon]="true" dateFormat="dd-M-yy" [maxDate]="maxDate"
+                  [showIcon]="true" dateFormat="dd-M-yy" [maxDate]="maxDate" [showOnFocus]="false" [hourFormat]="'12'"
                   [placeholder]="t('placeholder.selectDateTime', 'Select date time')" class="w-full"
                   [style]="{ width: '100%' }">
                 </p-datepicker>
@@ -312,7 +312,7 @@
       <div class="form-field col-span-3">
         <label for="gsrnDate" class="form-label"> {{ t('label.eventDate', 'Event Date') }} <span
             style="color: black">*</span></label>
-        <p-datepicker id="eventDate" appendTo="body" formControlName="eventDate" dateFormat="dd-M-yy"
+        <p-datepicker id="eventDate" appendTo="body" formControlName="eventDate" dateFormat="dd-M-yy" [showTime]="true" [showOnFocus]="false" [hourFormat]="'12'"
           [placeholder]="t('placeholder.selectEventDate', 'Select Event Date')" class="w-full" [style]="{'width': '100%'}">
         </p-datepicker>
       </div>
