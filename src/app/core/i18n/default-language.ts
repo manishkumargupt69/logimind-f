@@ -96,6 +96,10 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "noActiveSessions": "No active sessions found."
     },
     "tooltips": {
+        "tabView": "Tab View",
+        "listView": "List View",
+        "focusView": "Focus View",
+        "sideView": "Side View",
         "updateStockStatus": "Update Stock Status",
         "documentStatus": "Document Status",
         "subModuleForm": "Sub Module Form",
@@ -267,6 +271,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "view": "View",
         "save": "Save",
         "saveAndExit": "Save & Exit",
+        "list": "List",
+        "tab": "Tab",
         "update": "Update",
         "cancel": "Cancel",
         "download": "Download",

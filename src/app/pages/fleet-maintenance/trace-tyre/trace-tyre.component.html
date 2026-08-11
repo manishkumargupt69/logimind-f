@@ -1,138 +1,408 @@
 <div class="card w-full mt-1.5 p-6">
     <div class="form-field mb-6 w-72 max-w-xs">
-        <label class="form-label">Tyre</label>
+        <label class="form-label">{{ t('label.tyre', 'Tyre') }}</label>
         <app-lazy-dropdown [endpoint]="tyreEndpoint" [payload]="tyrePayload" [optionLabel]="'tyreNumber'"
             [optionValue]="'id'" [labelField]="'tyreNumber'" [value]="selectedTyreId" placeholder="Select Tyre"
             (valueChange)="onTyreSelect($event)">
         </app-lazy-dropdown>
     </div>
 
+    <div *ngIf="isLoading" class="flex items-center gap-2 text-sm text-slate-500 py-6">
+        <i class="pi pi-spin pi-spinner"></i>
+        {{ t('info.loadingTyreDetails', 'Loading tyre details...') }}
+    </div>
 
-    <div *ngIf="isLoading" class="text-sm text-slate-500">Loading tyre details...</div>
+    <div *ngIf="!isLoading && selectedTyreDetail" class="space-y-4">
 
-    <div *ngIf="selectedTyreDetail" class="space-y-3">
+        <div class="border rounded-xl p-4 bg-white">
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-3 mb-3 border-b">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center shrink-0">
+                        <i class="pi pi-spin pi-cog" style="font-size: 16px;"></i>
+                    </div>
+                    <div>
+                        <div class="text-base font-bold text-slate-900 leading-tight flex items-center gap-2">
+                            {{ selectedTyreDetail.tyreNumber || t('common.na', 'N/A') }}
+                            <span *ngIf="selectedTyreDetail.stepney"
+                                class="text-[10px] font-medium bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded-full">
+                                {{ t('label.stepney', 'Stepney') }}
+                            </span>
+                        </div>
+                        <div class="text-xs text-slate-500">
+                            {{ selectedTyreDetail.make || t('common.na', 'N/A') }} · {{ selectedTyreDetail.model ||
+                            t('common.na', 'N/A') }} · {{ selectedTyreDetail.size || t('common.na', 'N/A') }}
+                        </div>
+                    </div>
+                </div>
 
-        <div class="border rounded-lg p-4 bg-white">
-            <h3 class="text-lg font-semibold mb-3">{{ t('label.tyreBasicInfo', 'Tyre Basic Information') }}</h3>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-slate-700">
+                <div class="flex items-center gap-2">
+                    <span
+                        class="text-xs font-medium bg-green-100 text-green-700 px-2 py-1 rounded-full flex items-center gap-1">
+                        <i class="pi pi-check-circle" style="font-size: 11px;"></i>
+                        {{ formatReference(selectedTyreDetail.stockStatus) }}
+                    </span>
+                    <span
+                        class="text-xs font-medium bg-blue-100 text-blue-700 px-2 py-1 rounded-full flex items-center gap-1">
+                        <i class="pi pi-database" style="font-size: 11px;"></i>
+                        {{ formatReference(selectedTyreDetail.inventoryStatus) }}
+                    </span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-3 md:grid-cols-6 gap-x-4 gap-y-2 text-xs">
                 <div>
-                    <div class="font-semibold text-slate-900 mb-1">{{ t('label.make', 'Make') }}</div>
-                    <div>{{ selectedTyreDetail.make || t('common.na', 'N/A') }}</div>
+                    <span class="text-slate-400">{{ t('label.tyreType', 'Type') }}</span>
+                    <div class="font-semibold text-slate-800 truncate">{{ formatReference(selectedTyreDetail.tyreType)
+                        }}</div>
                 </div>
                 <div>
-                    <div class="font-semibold text-slate-900 mb-1">{{ t('label.model', 'Model') }}</div>
-                    <div>{{ selectedTyreDetail.model || t('common.na', 'N/A') }}</div>
+                    <span class="text-slate-400">{{ t('label.currentKms', 'Current KMs') }}</span>
+                    <div class="font-semibold text-slate-800">{{ formatValue(selectedTyreDetail.currentKms) }}</div>
                 </div>
                 <div>
-                    <div class="font-semibold text-slate-900 mb-1">{{ t('label.size', 'Size') }}</div>
-                    <div>{{ selectedTyreDetail.size || t('common.na', 'N/A') }}</div>
+                    <span class="text-slate-400">{{ t('label.totalKms', 'Total KMs') }}</span>
+                    <div class="font-semibold text-slate-800">{{ formatValue(selectedTyreDetail.totalKms) }}</div>
                 </div>
                 <div>
-                    <div class="font-semibold text-slate-900 mb-1">{{ t('label.tyreType', 'Tyre Type') }}</div>
-                    <div>{{ selectedTyreDetail.tyreType?.codeValue || t('common.na', 'N/A') }}</div>
+                    <span class="text-slate-400">{{ t('label.initialKm', 'Initial KM') }}</span>
+                    <div class="font-semibold text-slate-800">{{ formatValue(selectedTyreDetail.initialKm) }}</div>
                 </div>
                 <div>
-                    <div class="font-semibold text-slate-900 mb-1">{{ t('label.purchaseDate', 'Purchase Date') }}</div>
-                    <div>{{ formatDate(selectedTyreDetail.purchaseDate) }}</div>
+                    <span class="text-slate-400">{{ t('label.currentDepth', 'Depth') }}</span>
+                    <div class="font-semibold text-slate-800">{{ formatValue(selectedTyreDetail.currentDepth) }}</div>
                 </div>
                 <div>
-                    <div class="font-semibold text-slate-900 mb-1">{{ t('label.purchaseBillNo', 'Purchase Bill No') }}</div>
-                    <div>{{ selectedTyreDetail.purchaseBillNo || t('common.na', 'N/A') }}</div>
+                    <span class="text-slate-400">{{ t('label.life', 'Life') }}</span>
+                    <div class="font-semibold text-slate-800">{{ formatValue(selectedTyreDetail.life) }}</div>
                 </div>
+                <div>
+                    <span class="text-slate-400">{{ t('label.purchaseDate', 'Purchase Date') }}</span>
+                    <div class="font-semibold text-slate-800">{{ formatDate(selectedTyreDetail.purchaseDate) }}</div>
+                </div>
+                <div>
+                    <span class="text-slate-400">{{ t('label.purchaseBillNo', 'Bill No') }}</span>
+                    <div class="font-semibold text-slate-800 truncate">{{ formatValue(selectedTyreDetail.purchaseBillNo)
+                        }}</div>
+                </div>
+                <div>
+                    <span class="text-slate-400">{{ t('label.purchaseCost', 'Purchase Cost') }}</span>
+                    <div class="font-semibold text-slate-800">₹{{ formatValue(selectedTyreDetail.purchaseCost) }}</div>
+                </div>
+                <div>
+                    <span class="text-slate-400">{{ t('label.currentCost', 'Current Cost') }}</span>
+                    <div class="font-semibold text-slate-800">₹{{ formatValue(selectedTyreDetail.currentCost) }}</div>
+                </div>
+                <div>
+                    <span class="text-slate-400">{{ t('label.vendor', 'Vendor') }}</span>
+                    <div class="font-semibold text-slate-800 truncate">{{ formatReference(selectedTyreDetail.vendor) }}
+                    </div>
+                </div>
+                <div>
+                    <span class="text-slate-400">{{ t('label.currentLocation', 'Location') }}</span>
+                    <div class="font-semibold text-slate-800 truncate">{{
+                        formatReference(selectedTyreDetail.currentLocation) }}</div>
+                </div>
+                <div>
+                    <span class="text-slate-400">{{ t('label.currentStore', 'Store') }}</span>
+                    <div class="font-semibold text-slate-800 truncate">{{
+                        formatReference(selectedTyreDetail.currentStore) }}</div>
+                </div>
+                <div>
+                    <span class="text-slate-400">{{ t('label.wheelPosition', 'Wheel Pos') }}</span>
+                    <div class="font-semibold text-slate-800 truncate">{{
+                        formatReference(selectedTyreDetail.wheelPosition) }}</div>
+                </div>
+            </div>
+
+            <div *ngIf="selectedTyreDetail.remarks"
+                class="mt-2 pt-2 border-t text-xs text-slate-500 flex items-start gap-1.5">
+                <i class="pi pi-comment mt-0.5" style="font-size: 11px;"></i>
+                {{ selectedTyreDetail.remarks }}
             </div>
         </div>
 
-        <div class="border rounded-lg p-4 bg-white">
-            <h3 class="text-lg font-semibold mb-3">{{ t('label.tyreHistory', 'Tyre History') }}</h3>
-            <div *ngIf="selectedTyreDetail.histories?.length; else noHistory">
-                <div class="overflow-x-auto">
-                    <table class="min-w-[1600px] w-full text-left border-collapse table-auto text-xs">
-                        <thead>
-                            <tr class="bg-slate-100 text-slate-700 uppercase tracking-wide">
-                                <th class="px-2 py-1 border whitespace-nowrap">#</th>
-                                <th class="px-2 py-1 border whitespace-nowrap">{{ t('label.issueDate', 'Issue Date') }}
-                                </th>
-                                <th class="px-2 py-1 border whitespace-nowrap">{{ t('label.receiptDate', 'Receipt Date')
-                                    }}</th>
-                                <th class="px-2 py-1 border whitespace-nowrap">{{ t('label.vehicleNo', 'Vehicle No') }}
-                                </th>
-                                <th class="px-2 py-1 border whitespace-nowrap">{{ t('label.issueLocation', 'Issue
-                                    Location') }}</th>
-                                <th class="px-2 py-1 border whitespace-nowrap">{{ t('label."receiptLocation"', 'Receipt
-                                    Location') }}</th>
-                                <th class="px-2 py-1 border whitespace-nowrap">{{ t('label.startKms', 'Start KMs') }}
-                                </th>
-                                <th class="px-2 py-1 border whitespace-nowrap">{{ t('label.endKms', 'End KMs') }}</th>
-                                <th class="px-2 py-1 border whitespace-nowrap">{{ t('label.runKms', 'Run KMs') }}</th>
-                                <th class="px-2 py-1 border whitespace-nowrap">{{ t('label.startDepth', 'Start Depth')
-                                    }}
-                                </th>
-                                <th class="px-2 py-1 border whitespace-nowrap">{{ t('label.endDepth', 'End Depth')
-                                    }}</th>
-                                <th class="px-2 py-1 border whitespace-nowrap">{{ t('label.wheelPosition', 'Wheel
-                                    Position') }}</th>
-                                <th class="px-2 py-1 border whitespace-nowrap">{{ t('label.tyreValue', 'Tyre Value') }}
-                                </th>
-                                <th class="px-2 py-1 border whitespace-nowrap">{{ t('label.stockStatus', 'Stock Status')
-                                    }}</th>
-                                <th class="px-2 py-1 border whitespace-nowrap">{{ t('label.vendor', 'Vendor') }}</th>
-                                <th class="px-2 py-1 border whitespace-nowrap">{{ t('label.saleAmount', 'Sale Amount')
-                                    }}</th>
-                                <th class="px-2 py-1 border whitespace-nowrap">{{ t('label.billNo', 'Bill No') }}</th>
-                                <th class="px-2 py-1 border whitespace-nowrap">{{ t('label.remarks', 'Remarks') }}</th>
-                                <th class="px-2 py-1 border whitespace-nowrap">{{ t('label.movementType', 'Movement
-                                    Type') }}</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr *ngFor="let history of selectedTyreDetail.histories; let i = index"
-                                class="odd:bg-white even:bg-slate-50 text-xs">
-                                <td class="px-2 py-1 border align-top whitespace-nowrap">{{ i + 1 }}</td>
-                                <td class="px-2 py-1 border align-top whitespace-nowrap">{{ formatDate(history.fromDate)
-                                    }}</td>
-                                <td class="px-2 py-1 border align-top whitespace-nowrap">{{ formatDate(history.toDate)
-                                    }}</td>
-                                <td class="px-2 py-1 border align-top whitespace-nowrap">{{
-                                    formatReference(history.vehicle) }}</td>
-                                <td class="px-2 py-1 border align-top whitespace-nowrap">{{
-                                    formatReference(history.issueLocation) }}</td>
-                                <td class="px-2 py-1 border align-top whitespace-nowrap">{{
-                                    formatReference(history.receiptLocation) }}</td>
-                                <td class="px-2 py-1 border align-top whitespace-nowrap">{{
-                                    formatValue(history.startKms) }}</td>
-                                <td class="px-2 py-1 border align-top whitespace-nowrap">{{ formatValue(history.endKms)
-                                    }}</td>
-                                <td class="px-2 py-1 border align-top whitespace-nowrap">{{ formatValue(history.runKms)
-                                    }}</td>
-                                <td class="px-2 py-1 border align-top whitespace-nowrap">{{
-                                    formatValue(history.issueNsd) }}</td>
-                                <td class="px-2 py-1 border align-top whitespace-nowrap">{{
-                                    formatValue(history.receiptNsd) }}</td>
-                                <td class="px-2 py-1 border align-top whitespace-nowrap">{{
-                                    formatReference(history.tyrePosition) }}</td>
-                                <td class="px-2 py-1 border align-top whitespace-nowrap">{{
-                                    formatValue(history.tyreValue) }}</td>
-                                <td class="px-2 py-1 border align-top whitespace-nowrap">{{
-                                    formatReference(history.stockStatus) }}</td>
-                                <td class="px-2 py-1 border align-top whitespace-nowrap">{{
-                                    formatReference(history.vendor) }}</td>
-                                <td class="px-2 py-1 border align-top whitespace-nowrap">{{
-                                    formatValue(history.saleAmount) }}</td>
-                                <td class="px-2 py-1 border align-top whitespace-nowrap">{{ formatValue(history.billNo)
-                                    }}</td>
-                                <td class="px-2 py-1 border align-top whitespace-nowrap">{{ formatValue(history.remarks)
-                                    }}</td>
-                                <td class="px-2 py-1 border align-top whitespace-nowrap">{{
-                                    formatReference(history.movementType) }}</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
+        <!-- Tyre History -->
+        <div class="border rounded-xl p-5 bg-white">
+            <h3 class="text-base font-semibold mb-3 flex items-center gap-2 text-slate-800">
+                <i class="pi pi-history text-purple-600"></i>
+                {{ t('label.tyreHistory', 'Tyre History') }}
+            </h3>
+            <div *ngIf="selectedTyreDetail.histories?.length; else noHistory" class="overflow-x-auto rounded-lg border">
+                <table class="min-w-[1600px] w-full text-left border-collapse table-auto text-xs">
+                    <thead class="sticky top-0">
+                        <tr class="bg-slate-100 text-slate-700 uppercase tracking-wide">
+                            <th class="px-3 py-2 border-b whitespace-nowrap">#</th>
+                            <th class="px-3 py-2 border-b whitespace-nowrap">{{ t('label.movementType', 'Movement Type')
+                                }}</th>
+                            <th class="px-3 py-2 border-b whitespace-nowrap">{{ t('label.issueDate', 'Issue Date') }}
+                            </th>
+                            <th class="px-3 py-2 border-b whitespace-nowrap">{{ t('label.receiptDate', 'Receipt Date')
+                                }}</th>
+                            <th class="px-3 py-2 border-b whitespace-nowrap">{{ t('label.vehicleNo', 'Vehicle No') }}
+                            </th>
+                            <th class="px-3 py-2 border-b whitespace-nowrap">{{ t('label.issueLocation', 'Issue
+                                Location') }}</th>
+                            <th class="px-3 py-2 border-b whitespace-nowrap">{{ t('label.receiptLocation', 'Receipt
+                                Location') }}</th>
+                            <th class="px-3 py-2 border-b whitespace-nowrap">{{ t('label.startKms', 'Start KMs') }}</th>
+                            <th class="px-3 py-2 border-b whitespace-nowrap">{{ t('label.endKms', 'End KMs') }}</th>
+                            <th class="px-3 py-2 border-b whitespace-nowrap">{{ t('label.runKms', 'Run KMs') }}</th>
+                            <th class="px-3 py-2 border-b whitespace-nowrap">{{ t('label.vehicleStartKms', 'Vehicle
+                                Start KMs') }}</th>
+                            <th class="px-3 py-2 border-b whitespace-nowrap">{{ t('label.vehicleEndKms', 'Vehicle End
+                                KMs') }}</th>
+                            <th class="px-3 py-2 border-b whitespace-nowrap">{{ t('label.startDepth', 'Start Depth') }}
+                            </th>
+                            <th class="px-3 py-2 border-b whitespace-nowrap">{{ t('label.endDepth', 'End Depth') }}</th>
+                            <th class="px-3 py-2 border-b whitespace-nowrap">{{ t('label.wheelPosition', 'Wheel
+                                Position') }}</th>
+                            <th class="px-3 py-2 border-b whitespace-nowrap">{{ t('label.stockStatus', 'Stock Status')
+                                }}</th>
+                            <th class="px-3 py-2 border-b whitespace-nowrap">{{ t('label.inventoryStatus', 'Inventory
+                                Status') }}</th>
+                            <th class="px-3 py-2 border-b whitespace-nowrap">{{ t('label.remarks', 'Remarks') }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let history of selectedTyreDetail.histories; let i = index"
+                            class="odd:bg-white even:bg-slate-50 hover:bg-purple-50 transition-colors text-xs">
+                            <td class="px-3 py-2 border-b align-top whitespace-nowrap">{{ i + 1 }}</td>
+                            <td class="px-3 py-2 border-b align-top whitespace-nowrap">
+                                <span class="bg-purple-100 text-purple-700 px-2 py-0.5 rounded-full">{{
+                                    formatReference(history.movementType) }}</span>
+                            </td>
+                            <td class="px-3 py-2 border-b align-top whitespace-nowrap">{{ formatDate(history.fromDate)
+                                }}</td>
+                            <td class="px-3 py-2 border-b align-top whitespace-nowrap">{{ formatDate(history.toDate) }}
+                            </td>
+                            <td class="px-3 py-2 border-b align-top whitespace-nowrap">{{
+                                formatReference(history.vehicle) }}</td>
+                            <td class="px-3 py-2 border-b align-top whitespace-nowrap">{{
+                                formatReference(history.issueLocation) }}</td>
+                            <td class="px-3 py-2 border-b align-top whitespace-nowrap">{{
+                                formatReference(history.receiptLocation) }}</td>
+                            <td class="px-3 py-2 border-b align-top whitespace-nowrap">{{ formatValue(history.startKms)
+                                }}</td>
+                            <td class="px-3 py-2 border-b align-top whitespace-nowrap">{{ formatValue(history.endKms) }}
+                            </td>
+                            <td class="px-3 py-2 border-b align-top whitespace-nowrap">{{ formatValue(history.runKms) }}
+                            </td>
+                            <td class="px-3 py-2 border-b align-top whitespace-nowrap">{{
+                                formatValue(history.vehicleStartKms) }}</td>
+                            <td class="px-3 py-2 border-b align-top whitespace-nowrap">{{
+                                formatValue(history.vehicleEndKms) }}</td>
+                            <td class="px-3 py-2 border-b align-top whitespace-nowrap">{{ formatValue(history.issueNsd)
+                                }}</td>
+                            <td class="px-3 py-2 border-b align-top whitespace-nowrap">{{
+                                formatValue(history.receiptNsd) }}</td>
+                            <td class="px-3 py-2 border-b align-top whitespace-nowrap">{{
+                                formatReference(history.tyrePosition) }}</td>
+                            <td class="px-3 py-2 border-b align-top whitespace-nowrap">{{
+                                formatReference(history.stockStatus) }}</td>
+                            <td class="px-3 py-2 border-b align-top whitespace-nowrap">{{
+                                formatReference(history.inventoryStatus) }}</td>
+                            <td class="px-3 py-2 border-b align-top whitespace-nowrap">{{ formatValue(history.remarks)
+                                }}</td>
+                        </tr>
+                    </tbody>
+                </table>
             </div>
             <ng-template #noHistory>
-                <div class="text-sm text-slate-500">{{ t('info.noHistoryFound', 'No tyre history records found.') }}
+                <div class="flex flex-col items-center justify-center gap-2 py-1 text-slate-400">
+                    <span class="text-sm">{{ t('info.noHistoryFound', 'No tyre history records found.') }}</span>
                 </div>
             </ng-template>
+        </div>
+
+        <!-- Scrap -->
+        <div class="border rounded-xl p-5 bg-white">
+            <h3 class="text-base font-semibold mb-3 flex items-center gap-2 text-slate-800">
+                <i class="pi pi-trash text-red-500"></i>
+                {{ t('label.tyreScrap', 'Tyre Scrap') }}
+            </h3>
+            <div *ngIf="selectedTyreDetail.scrap?.length; else noScrap" class="overflow-x-auto rounded-lg border">
+                <table class="min-w-[1200px] w-full text-left border-collapse table-auto text-xs">
+                    <thead>
+                        <tr class="bg-slate-100 text-slate-700 uppercase tracking-wide">
+                            <th class="px-3 py-2 border-b whitespace-nowrap">#</th>
+                            <th class="px-3 py-2 border-b whitespace-nowrap">{{ t('label.orderNo', 'Order No') }}</th>
+                            <th class="px-3 py-2 border-b whitespace-nowrap">{{ t('label.scrapDate', 'Scrap Date') }}
+                            </th>
+                            <th class="px-3 py-2 border-b whitespace-nowrap">{{ t('label.location', 'Location') }}</th>
+                            <th class="px-3 py-2 border-b whitespace-nowrap">{{ t('label.store', 'Store') }}</th>
+                            <th class="px-3 py-2 border-b whitespace-nowrap">{{ t('label.kmsAtScrap', 'KMs At Scrap') }}
+                            </th>
+                            <th class="px-3 py-2 border-b whitespace-nowrap">{{ t('label.nsdAtScrap', 'NSD At Scrap') }}
+                            </th>
+                            <th class="px-3 py-2 border-b whitespace-nowrap">{{ t('label.scrapValue', 'Scrap Value') }}
+                            </th>
+                            <th class="px-3 py-2 border-b whitespace-nowrap">{{ t('label.vendor', 'Vendor') }}</th>
+                            <th class="px-3 py-2 border-b whitespace-nowrap">{{ t('label.remarks', 'Remarks') }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let scrap of selectedTyreDetail.scrap; let i = index"
+                            class="odd:bg-white even:bg-slate-50 hover:bg-red-50 transition-colors text-xs">
+                            <td class="px-3 py-2 border-b align-top whitespace-nowrap">{{ i + 1 }}</td>
+                            <td class="px-3 py-2 border-b align-top whitespace-nowrap">{{ formatValue(scrap.orderNo) }}
+                            </td>
+                            <td class="px-3 py-2 border-b align-top whitespace-nowrap">{{ formatDate(scrap.scrapDate) }}
+                            </td>
+                            <td class="px-3 py-2 border-b align-top whitespace-nowrap">{{
+                                formatReference(scrap.location) }}</td>
+                            <td class="px-3 py-2 border-b align-top whitespace-nowrap">{{ formatReference(scrap.store)
+                                }}</td>
+                            <td class="px-3 py-2 border-b align-top whitespace-nowrap">{{ formatValue(scrap.kmsAtScrap)
+                                }}</td>
+                            <td class="px-3 py-2 border-b align-top whitespace-nowrap">{{ formatValue(scrap.nsdAtScrap)
+                                }}</td>
+                            <td class="px-3 py-2 border-b align-top whitespace-nowrap">{{ formatValue(scrap.scrapValue)
+                                }}</td>
+                            <td class="px-3 py-2 border-b align-top whitespace-nowrap">{{ formatReference(scrap.vendor)
+                                }}</td>
+                            <td class="px-3 py-2 border-b align-top whitespace-nowrap">{{ formatValue(scrap.remarks) }}
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <ng-template #noScrap>
+                <div class="flex flex-col items-center justify-center gap-2 py-1 text-slate-400">
+                    <span class="text-sm">{{ t('info.noScrapFound', 'No scrap records found.') }}</span>
+                </div>
+            </ng-template>
+        </div>
+
+        <!-- Remould -->
+        <div class="border rounded-xl p-5 bg-white">
+            <h3 class="text-base font-semibold mb-3 flex items-center gap-2 text-slate-800">
+                <i class="pi pi-refresh text-amber-500"></i>
+                {{ t('label.tyreRemould', 'Tyre Remould') }}
+            </h3>
+            <div *ngIf="selectedTyreDetail.remoulds?.length; else noRemould" class="overflow-x-auto rounded-lg border">
+                <table class="min-w-[1200px] w-full text-left border-collapse table-auto text-xs">
+                    <thead>
+                        <tr class="bg-slate-100 text-slate-700 uppercase tracking-wide">
+                            <th class="px-3 py-2 border-b whitespace-nowrap">#</th>
+                            <th class="px-3 py-2 border-b whitespace-nowrap">{{ t('label.orderNo', 'Order No') }}</th>
+                            <th class="px-3 py-2 border-b whitespace-nowrap">{{ t('label.remouldDate', 'Remould Date')
+                                }}</th>
+                            <th class="px-3 py-2 border-b whitespace-nowrap">{{ t('label.location', 'Location') }}</th>
+                            <th class="px-3 py-2 border-b whitespace-nowrap">{{ t('label.store', 'Store') }}</th>
+                            <th class="px-3 py-2 border-b whitespace-nowrap">{{ t('label.kmsAtRemould', 'KMs At
+                                Remould') }}</th>
+                            <th class="px-3 py-2 border-b whitespace-nowrap">{{ t('label.nsdAtRemould', 'NSD At
+                                Remould') }}</th>
+                            <th class="px-3 py-2 border-b whitespace-nowrap">{{ t('label.remouldCost', 'Remould Cost')
+                                }}</th>
+                            <th class="px-3 py-2 border-b whitespace-nowrap">{{ t('label.vendor', 'Vendor') }}</th>
+                            <th class="px-3 py-2 border-b whitespace-nowrap">{{ t('label.remarks', 'Remarks') }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let remould of selectedTyreDetail.remoulds; let i = index"
+                            class="odd:bg-white even:bg-slate-50 hover:bg-amber-50 transition-colors text-xs">
+                            <td class="px-3 py-2 border-b align-top whitespace-nowrap">{{ i + 1 }}</td>
+                            <td class="px-3 py-2 border-b align-top whitespace-nowrap">{{ formatValue(remould.orderNo)
+                                }}</td>
+                            <td class="px-3 py-2 border-b align-top whitespace-nowrap">{{
+                                formatDate(remould.remouldDate) }}</td>
+                            <td class="px-3 py-2 border-b align-top whitespace-nowrap">{{
+                                formatReference(remould.location) }}</td>
+                            <td class="px-3 py-2 border-b align-top whitespace-nowrap">{{ formatReference(remould.store)
+                                }}</td>
+                            <td class="px-3 py-2 border-b align-top whitespace-nowrap">{{
+                                formatValue(remould.kmsAtRemould) }}</td>
+                            <td class="px-3 py-2 border-b align-top whitespace-nowrap">{{
+                                formatValue(remould.nsdAtRemould) }}</td>
+                            <td class="px-3 py-2 border-b align-top whitespace-nowrap">{{
+                                formatValue(remould.remouldCost) }}</td>
+                            <td class="px-3 py-2 border-b align-top whitespace-nowrap">{{
+                                formatReference(remould.vendor) }}</td>
+                            <td class="px-3 py-2 border-b align-top whitespace-nowrap">{{ formatValue(remould.remarks)
+                                }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <ng-template #noRemould>
+                <div class="flex flex-col items-center justify-center gap-2 py-1 text-slate-400">
+                    <span class="text-sm">{{ t('info.noRemouldFound', 'No remould records found.') }}</span>
+                </div>
+            </ng-template>
+        </div>
+
+        <!-- Claim -->
+        <div class="border rounded-xl p-5 bg-white">
+            <h3 class="text-base font-semibold mb-3 flex items-center gap-2 text-slate-800">
+                <i class="pi pi-shield text-blue-500"></i>
+                {{ t('label.tyreClaim', 'Tyre Claim') }}
+            </h3>
+            <div *ngIf="selectedTyreDetail.claims?.length; else noClaim" class="overflow-x-auto rounded-lg border">
+                <table class="min-w-[1200px] w-full text-left border-collapse table-auto text-xs">
+                    <thead>
+                        <tr class="bg-slate-100 text-slate-700 uppercase tracking-wide">
+                            <th class="px-3 py-2 border-b whitespace-nowrap">#</th>
+                            <th class="px-3 py-2 border-b whitespace-nowrap">{{ t('label.orderNo', 'Order No') }}</th>
+                            <th class="px-3 py-2 border-b whitespace-nowrap">{{ t('label.claimDate', 'Claim Date') }}
+                            </th>
+                            <th class="px-3 py-2 border-b whitespace-nowrap">{{ t('label.location', 'Location') }}</th>
+                            <th class="px-3 py-2 border-b whitespace-nowrap">{{ t('label.store', 'Store') }}</th>
+                            <th class="px-3 py-2 border-b whitespace-nowrap">{{ t('label.kmsAtClaim', 'KMs At Claim') }}
+                            </th>
+                            <th class="px-3 py-2 border-b whitespace-nowrap">{{ t('label.nsdAtClaim', 'NSD At Claim') }}
+                            </th>
+                            <th class="px-3 py-2 border-b whitespace-nowrap">{{ t('label.claimAmount', 'Claim Amount')
+                                }}</th>
+                            <th class="px-3 py-2 border-b whitespace-nowrap">{{ t('label.vendor', 'Vendor') }}</th>
+                            <th class="px-3 py-2 border-b whitespace-nowrap">{{ t('label.remarks', 'Remarks') }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let claim of selectedTyreDetail.claims; let i = index"
+                            class="odd:bg-white even:bg-slate-50 hover:bg-blue-50 transition-colors text-xs">
+                            <td class="px-3 py-2 border-b align-top whitespace-nowrap">{{ i + 1 }}</td>
+                            <td class="px-3 py-2 border-b align-top whitespace-nowrap">{{ formatValue(claim.orderNo) }}
+                            </td>
+                            <td class="px-3 py-2 border-b align-top whitespace-nowrap">{{ formatDate(claim.claimDate) }}
+                            </td>
+                            <td class="px-3 py-2 border-b align-top whitespace-nowrap">{{
+                                formatReference(claim.location) }}</td>
+                            <td class="px-3 py-2 border-b align-top whitespace-nowrap">{{ formatReference(claim.store)
+                                }}</td>
+                            <td class="px-3 py-2 border-b align-top whitespace-nowrap">{{ formatValue(claim.kmsAtClaim)
+                                }}</td>
+                            <td class="px-3 py-2 border-b align-top whitespace-nowrap">{{ formatValue(claim.nsdAtClaim)
+                                }}</td>
+                            <td class="px-3 py-2 border-b align-top whitespace-nowrap">
+                                <span class="font-semibold text-blue-700">₹{{ formatValue(claim.claimAmount) }}</span>
+                            </td>
+                            <td class="px-3 py-2 border-b align-top whitespace-nowrap">{{ formatReference(claim.vendor)
+                                }}</td>
+                            <td class="px-3 py-2 border-b align-top whitespace-nowrap">{{ formatValue(claim.remarks) }}
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <ng-template #noClaim>
+                <div class="flex flex-col items-center justify-center gap-2 py-1 text-slate-400">
+                    <span class="text-sm">{{ t('info.noClaimFound', 'No claim records found.') }}</span>
+                </div>
+            </ng-template>
+        </div>
+
+        <!-- Stock Transfer -->
+        <div class="border rounded-xl p-5 bg-white">
+            <h3 class="text-base font-semibold mb-3 flex items-center gap-2 text-slate-800">
+                <i class="pi pi-send text-blue-500"></i>
+                {{ t('label.#stockTransfer', 'Stock Transfer') }}
+            </h3>
+            <div>
+                <div class="flex flex-col items-center justify-center gap-2 py-1 text-slate-400">
+                    <span class="text-sm">{{ t('info.noStockFound', 'No stock transfer records found.') }}</span>
+                </div>
+            </div>
         </div>
     </div>
 </div>

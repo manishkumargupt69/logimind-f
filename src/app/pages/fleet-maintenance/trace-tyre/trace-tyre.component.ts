@@ -42,8 +42,25 @@ export class TraceTyreComponent {
 
   private loadTyreDetail(tyreId: string): void {
     this.isLoading = true;
+
+    const refInclude = {
+      location: { select: { nameCode: true } },
+      store: { select: { storeName: true } },
+      vendor: { select: { nameCode: true } }
+    };
+
     const payload = {
       include: {
+        tyreType: { select: { codeValue: true } },
+        stockStatus: { select: { nameCode: true } },
+        inventoryStatus: { select: { nameCode: true } },
+        vendor: { select: { nameCode: true } },
+        currentLocation: { select: { nameCode: true } },
+        currentStore: { select: { storeName: true } },
+        wheelPosition: { select: { codeValue: true } },
+        scrap: { include: refInclude },
+        remoulds: { include: refInclude },
+        claims: { include: refInclude },
         histories: {
           include: {
             movementType: { select: { codeValue: true } },
@@ -52,7 +69,7 @@ export class TraceTyreComponent {
             receiptLocation: { select: { nameCode: true } },
             tyrePosition: { select: { codeValue: true } },
             stockStatus: { select: { nameCode: true } },
-            vendor: { select: { nameCode: true } }
+            inventoryStatus: { select: { nameCode: true } }
           }
         }
       }
@@ -61,9 +78,7 @@ export class TraceTyreComponent {
     this.fleetService.detailTyre(tyreId, payload).subscribe({
       next: (response: any) => {
         let tyre = response?.data?.data || response?.data || response;
-        if (Array.isArray(tyre)) {
-          tyre = tyre[0] || null;
-        }
+        if (Array.isArray(tyre)) tyre = tyre[0] || null;
         this.selectedTyreDetail = tyre;
         this.isLoading = false;
       },
@@ -72,6 +87,10 @@ export class TraceTyreComponent {
         this.isLoading = false;
       }
     });
+  }
+
+  formatBool(value: boolean | null | undefined): string {
+    return value ? this.t('common.yes', 'Yes') : this.t('common.no', 'No');
   }
 
   formatDate(value: string | null | undefined): string {
@@ -112,6 +131,7 @@ export class TraceTyreComponent {
       value.vehicleNumber ??
       value.vendorName ??
       value.name ??
+      value.storeName ??
       value.id ??
       this.t('common.na', 'N/A')
     );

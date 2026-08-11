@@ -33,13 +33,15 @@
   [style]="{ width: '85vw' }" [header]="tripExecutionDialogHeader"
   (visibleChange)="onTripExecutionDialogVisibleChange($event)" (onHide)="closeTripExecutionDialog()">
 
-  <p-table [value]="routeSegments" [scrollable]="true" scrollHeight="520px">
+  <p-table [value]="routeSegments" [scrollable]="true" scrollHeight="520px" styleClass="p-datatable-sm p-datatable-gridlines p-datatable-striped">
     <ng-template pTemplate="header">
       <tr>
-        <th>{{ t('label.sequence', 'SL. No.') }}</th>
-        <th>{{ t('label.routeSegment', 'Location') }}</th>
-        <th>{{ t('label.loadCns', 'Load CNs') }}</th>
-        <th>{{ t('label.unloadCns', 'Unload CNs') }}</th>
+        <th class="w-12 text-center">{{ t('label.sequence', 'SL. No.') }}</th>
+        <th class="w-[130px] min-w-[130px] max-w-[130px]">{{ t('label.routeSegment', 'Location') }}</th>
+        <th class="w-[110px] min-w-[110px] max-w-[110px]">{{ t('label.loadCns', 'Load CNs') }}</th>
+        <th class="w-[110px] min-w-[110px] max-w-[110px]">{{ t('label.unloadCns', 'Unload CNs') }}</th>
+        <th class="min-w-[110px]">{{ t('label.lastEvent', 'Last Event') }}</th>
+        <th style="min-width: 175px;" class="whitespace-nowrap">{{ t('label.lastEventAt', 'Last Event Date') }}</th>
         <th style="text-align: center !important;">
           {{ t('label.actions', 'Actions') }}
         </th>
@@ -48,33 +50,40 @@
 
     <ng-template pTemplate="body" let-segment let-rowIndex="rowIndex">
       <tr>
-        <td>{{ segment.sequence || '-' }}</td>
-        <td>{{ segment.location || getRouteSegmentName(segment) }}</td>
-        <td>{{ getConsignmentList(segment.loadCns) }}</td>
-        <td>{{ getConsignmentList(segment.unloadCns) }}</td>
+        <td class="text-center">{{ segment.sequence || '-' }}</td>
+        <td class="w-[130px] max-w-[130px]">
+          <div class="route-cell-scroll max-w-[130px] font-medium" [pTooltip]="segment.location || getRouteSegmentName(segment)" tooltipPosition="top">
+            {{ segment.location || getRouteSegmentName(segment) }}
+          </div>
+        </td>
+        <td class="w-[110px] max-w-[110px]">
+          <div class="route-cell-scroll max-w-[110px] text-gray-600" [pTooltip]="getConsignmentList(segment.loadCns)" tooltipPosition="top">
+            {{ getConsignmentList(segment.loadCns) }}
+          </div>
+        </td>
+        <td class="w-[110px] max-w-[110px]">
+          <div class="route-cell-scroll max-w-[110px] text-gray-600" [pTooltip]="getConsignmentList(segment.unloadCns)" tooltipPosition="top">
+            {{ getConsignmentList(segment.unloadCns) }}
+          </div>
+        </td>
+        <td>
+          <p-tag *ngIf="segment.lastEventType" [value]="segment.lastEventType" [severity]="getEventTypeSeverity(segment.lastEventType)"></p-tag>
+          <span *ngIf="!segment.lastEventType">-</span>
+        </td>
+        <td class="whitespace-nowrap">{{ segment.lastEventAt ? (segment.lastEventAt | date:'dd-MMM-yyyy hh:mm a') : '-' }}</td>
         <td class="text-center">
           <div class="flex justify-center gap-2">
-            <p-button size="small" icon="pi pi-map-marker" [label]="t('buttons.arrive', 'Arrive')"
-              [disabled]="!isSegmentActionEnabled(segment, 'ARRIVE', rowIndex)"
-              [pTooltip]="!isSegmentActionEnabled(segment, 'ARRIVE', rowIndex) ? t('errorMessages.previousDepartureRequiredFirst', 'Previous stop must depart first') : ''"
-              (onClick)="openTripExecutionActionDialog(segment, 'ARRIVE')">
+            <p-button *ngIf="isSegmentActionVisible(segment, 'ARRIVE', rowIndex)" size="small" icon="pi pi-map-marker"
+              [label]="t('buttons.arrive', 'Arrive')" (onClick)="openTripExecutionActionDialog(segment, 'ARRIVE')">
             </p-button>
-            <p-button size="small" icon="pi pi-upload" [label]="t('buttons.load', 'Load')"
-              [disabled]="!isSegmentActionEnabled(segment, 'LOAD')"
-              [pTooltip]="!segment.vehicleArrivedAt ? (t('errorMessages.arriveRequiredFirst', 'Arrive required first')) : ''"
-              (onClick)="openTripExecutionActionDialog(segment, 'LOAD')">
+            <p-button *ngIf="isSegmentActionVisible(segment, 'LOAD', rowIndex)" size="small" icon="pi pi-upload"
+              [label]="t('buttons.load', 'Load')" (onClick)="openTripExecutionActionDialog(segment, 'LOAD')">
             </p-button>
-            <p-button size="small" icon="pi pi-download" [label]="t('buttons.unload', 'Unload')"
-              [disabled]="!isSegmentActionEnabled(segment, 'UNLOAD')"
-              [pTooltip]="!segment.vehicleArrivedAt ? (t('errorMessages.arriveRequiredFirst', 'Arrive required first')) : ''"
-              (onClick)="openTripExecutionActionDialog(segment, 'UNLOAD')">
+            <p-button *ngIf="isSegmentActionVisible(segment, 'UNLOAD', rowIndex)" size="small" icon="pi pi-download"
+              [label]="t('buttons.unload', 'Unload')" (onClick)="openTripExecutionActionDialog(segment, 'UNLOAD')">
             </p-button>
-            <p-button size="small" icon="pi pi-send" [label]="t('buttons.departure', 'Departure')"
-              [disabled]="!isSegmentActionEnabled(segment, 'DEPARTURE')"
-              [pTooltip]="!segment.vehicleArrivedAt ? (t('errorMessages.arriveRequiredFirst', 'Arrive required first')) : ''"
-              [style.visibility]="rowIndex < routeSegments.length - 1 ? 'visible' : 'hidden'"
-              [style.pointerEvents]="rowIndex < routeSegments.length - 1 ? 'auto' : 'none'"
-              (onClick)="openTripExecutionActionDialog(segment, 'DEPARTURE')">
+            <p-button *ngIf="isSegmentActionVisible(segment, 'DEPARTURE', rowIndex)" size="small" icon="pi pi-send"
+              [label]="t('buttons.departure', 'Departure')" (onClick)="openTripExecutionActionDialog(segment, 'DEPARTURE')">
             </p-button>
           </div>
         </td>
@@ -83,7 +92,7 @@
 
     <ng-template pTemplate="emptymessage">
       <tr>
-        <td colspan="9" class="text-center">
+        <td colspan="7" class="text-center">
           {{ t('empty.routeSegments', 'No route segments found') }}
         </td>
       </tr>
@@ -104,7 +113,7 @@
           {{ t('label.date', 'Date') }} <span class="text-red-500">*</span>
         </label>
         <p-datepicker id="eventDateTime" appendTo="body" formControlName="eventDateTime" [showTime]="true"
-          [showIcon]="true" dateFormat="dd-M-yy" [maxDate]="maxDate"
+          [showIcon]="true" dateFormat="dd-M-yy" [maxDate]="maxDate" [showOnFocus]="false" [hourFormat]="'12'"
           [placeholder]="t('placeholder.selectDateTime', 'Select date time')" class="w-full"
           [style]="{ width: '100%' }">
         </p-datepicker>

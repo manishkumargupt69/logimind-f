@@ -1045,6 +1045,8 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
   @Output() addApproval = new EventEmitter<void>();
   @Output() confirmBr = new EventEmitter<void>();
   @Output() confirmCn = new EventEmitter<void>();
+  @Input() hyperLinkFields: string[] = [];
+  @Input() hyperLinkLabels: { [field: string]: string } = {};
 
   @Output() view = new EventEmitter<any>();
   @Output() edit = new EventEmitter<any>();
@@ -1055,7 +1057,7 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
   @Output() receive = new EventEmitter<any>();
   @Output() payloadChange = new EventEmitter<any>();
   @Output() selectionChange = new EventEmitter<any>();
-  @Output() hyperLinkClicked = new EventEmitter<void>();
+  @Output() hyperLinkClicked = new EventEmitter<any>();
   @Output() addRfq = new EventEmitter<void>();
   @Output() addPo = new EventEmitter<void>();
   @Output() retry = new EventEmitter<void>();
@@ -2385,7 +2387,11 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
                 }
                 window.open(targetUrl, '_blank');
               }
-              this.hyperLinkClicked.emit(params.data);
+              if (this.hyperLinkFields && this.hyperLinkFields.length > 1) {
+                this.hyperLinkClicked.emit({ row: params.data, field: setting.field });
+              } else {
+                this.hyperLinkClicked.emit(params.data);
+              }
             }
           }),
 

@@ -42,7 +42,12 @@ export class VoiceCallLogComponent implements OnInit, OnDestroy {
   selectedId = '';
   submittingFeedback = false;
   selectedRow: any = null;
-
+  showViewCallDialog = false;
+  selectedCallData: any = null;
+  transcriptSegments: { start: string; end: string; speaker: string; text: string }[] = [];
+  showRatingDialog = false;
+  selectedRatingData: any = null;
+  ratingMetrics: { key: string; label: string; rating: number; reason: string }[] = [];
   get isSingleRowSelected(): boolean {
     if (!this.selectedRow) return false;
     if (Array.isArray(this.selectedRow)) return this.selectedRow.length === 1;
@@ -182,6 +187,109 @@ export class VoiceCallLogComponent implements OnInit, OnDestroy {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
+  }
+
+  onHyperLinkClicked(event: any): void {
+    if (event?.field === 'transcription') {
+      this.onViewCall(event.row);
+    } else if (event?.field === 'rating') {
+      this.onViewRating(event.row);
+    }
+  }
+
+  onViewCall(row: any): void {
+    const selected = Array.isArray(row) ? row[0] : row;
+    if (!selected) {
+      this.utilityService.showWarn(this.t('errorMessages.selectRow', 'No data found.'));
+      return;
+    }
+    this.selectedCallData = selected;
+    this.transcriptSegments = this.parseTranscription(selected.transcription);
+    this.showViewCallDialog = true;
+  }
+
+  closeViewCallDialog(): void {
+    this.showViewCallDialog = false;
+    this.selectedCallData = null;
+    this.transcriptSegments = [];
+  }
+
+  private parseTranscription(transcription: string): { start: string; end: string; speaker: string; text: string }[] {
+    if (!transcription) return [];
+    const regex = /\[([^\]]+)\]\s*([^:]+):\s*([^[]*)/g;
+    const segments: { start: string; end: string; speaker: string; text: string }[] = [];
+    let match: RegExpExecArray | null;
+
+    while ((match = regex.exec(transcription)) !== null) {
+      const timeRange = match[1].trim();
+      const [start, end] = timeRange.split('-').map(t => t.trim());
+      const speaker = match[2].trim();
+      const text = match[3].trim();
+
+      if (text) {
+        segments.push({ start, end: end || start, speaker, text });
+      }
+    }
+
+    return segments;
+  }
+
+  onViewRating(row: any): void {
+    const selected = Array.isArray(row) ? row[0] : row;
+    if (!selected) {
+      this.utilityService.showWarn(this.t('errorMessages.selectRow', 'No data found.'));
+      return;
+    }
+    this.selectedRatingData = selected;
+    this.ratingMetrics = this.parseRatingMetrics(selected);
+    this.showRatingDialog = true;
+  }
+
+  closeRatingDialog(): void {
+    this.showRatingDialog = false;
+    this.selectedRatingData = null;
+    this.ratingMetrics = [];
+  }
+
+  private parseRatingMetrics(row: any): { key: string; label: string; rating: number; reason: string }[] {
+    const fieldLabels: { [key: string]: string } = {
+      greeting: this.t('label.greeting', 'Greeting'),
+      ownership_resolution: this.t('label.ownershipResolution', 'Ownership & Resolution'),
+      sop_adherence: this.t('label.sopAdherence', 'SOP Adherence'),
+      communication_tone: this.t('label.communicationTone', 'Communication Tone'),
+      closing_followup: this.t('label.closingFollowup', 'Closing & Follow-up')
+    };
+
+    return Object.keys(fieldLabels).map(key => {
+      const raw = row[key];
+      const parsed = this.parseMetricString(raw);
+      return {
+        key,
+        label: fieldLabels[key],
+        rating: parsed.rating,
+        reason: parsed.reason
+      };
+    });
+  }
+
+  private parseMetricString(raw: string | null | undefined): { rating: number; reason: string } {
+    if (!raw) return { rating: 0, reason: '' };
+
+    const ratingMatch = raw.match(/'rating':\s*(\d+(\.\d+)?)/);
+    const reasonMatch = raw.match(/'reason':\s*"([^"]*)"/) || raw.match(/'reason':\s*'([^']*)'/);
+
+    return {
+      rating: ratingMatch ? Number(ratingMatch[1]) : 0,
+      reason: reasonMatch ? reasonMatch[1].trim() : ''
+    };
+  }
+
+  getStarFill(rating: number, starIndex: number): number {
+    const starValue = (rating || 0) / 2; // 0-10 scale -> 0-5 stars
+    const diff = starValue - (starIndex - 1);
+    if (diff >= 1) return 100;
+    if (diff <= 0) return 0;
+    return diff * 100; // e.g. 50 for half star
   }
 
   ngOnDestroy(): void {

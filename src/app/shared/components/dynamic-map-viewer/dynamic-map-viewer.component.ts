@@ -21,6 +21,7 @@ export interface DynamicMapPoint {
   balanceWeight?: number;
   loadCns?: string[];
   unloadCns?: string[];
+  sequenceCode?: string;
 }
 
 interface OlaRouteSummary {
@@ -274,16 +275,16 @@ export class DynamicMapViewerComponent implements OnChanges, AfterViewInit, OnDe
     if (this.mode === 'cluster' && typeof globalL?.markerClusterGroup === 'function') {
       this.markersLayer = globalL.markerClusterGroup();
       validPoints.forEach((point, index) => {
-        const marker = L.marker([point.lat, point.lng], { icon: this.getSvgIcon(index, validPoints.length) });
-        marker.bindPopup(this.buildPopupText(point), { closeButton: false, autoPan: true });
+        const marker = L.marker([point.lat, point.lng], { icon: this.getSvgIcon(index, validPoints.length, point) });
+        marker.bindPopup(this.buildPopupText(point, index, validPoints.length), { closeButton: false, autoPan: true });
         this.markersLayer.addLayer(marker);
       });
       this.map.addLayer(this.markersLayer);
     } else {
       this.markersLayer = L.layerGroup();
       validPoints.forEach((point, index) => {
-        const marker = L.marker([point.lat, point.lng], { icon: this.getSvgIcon(index, validPoints.length) });
-        marker.bindPopup(this.buildPopupText(point), { closeButton: false, autoPan: true });
+        const marker = L.marker([point.lat, point.lng], { icon: this.getSvgIcon(index, validPoints.length, point) });
+        marker.bindPopup(this.buildPopupText(point, index, validPoints.length), { closeButton: false, autoPan: true });
         this.markersLayer.addLayer(marker);
       });
       this.markersLayer.addTo(this.map);
@@ -299,11 +300,22 @@ export class DynamicMapViewerComponent implements OnChanges, AfterViewInit, OnDe
     this.map.fitBounds(bounds, { padding: [24, 24] });
   }
 
-  private buildPopupText(point: DynamicMapPoint): string {
+  getPointSequenceCode(index: number, total: number, point?: DynamicMapPoint): string {
+    if (point?.sequenceCode) {
+      return point.sequenceCode;
+    }
+    if (index === 0) return 'S';
+    if (index === total - 1) return 'D';
+    return `${index}`;
+  }
+
+  private buildPopupText(point: DynamicMapPoint, index: number, total: number): string {
+    const seq = this.mode === 'route' ? this.getPointSequenceCode(index, total, point) : '';
+    const seqBadge = seq ? `<span class="popup-seq-badge popup-seq-badge--${seq}">${seq}</span> ` : '';
     return `
-      <div>
-        <strong>${point.label || '-'}</strong>
-        <div>ETA (Km): ${this.formatPointEtaKm(point)}</div>
+      <div class="dynamic-map-popup-content">
+        <strong class="dynamic-map-popup-title">${seqBadge}${point.label || '-'}</strong>
+        <div class="dynamic-map-popup-eta">ETA (Km): ${this.formatPointEtaKm(point)}</div>
       </div>
     `;
   }
@@ -750,21 +762,23 @@ export class DynamicMapViewerComponent implements OnChanges, AfterViewInit, OnDe
     this.routeArrowsLayer.addTo(this.map);
   }
 
-  private getSvgIcon(index: number, totalPoints: number): L.DivIcon {
+  private getSvgIcon(index: number, totalPoints: number, point?: DynamicMapPoint): L.DivIcon {
     const isRouteMode = this.mode === 'route';
-    const isSource = isRouteMode && index === 0;
-    const isDestination = isRouteMode && index === totalPoints - 1;
+    const seq = isRouteMode ? this.getPointSequenceCode(index, totalPoints, point) : `${index + 1}`;
+    const isSource = isRouteMode && seq === 'S';
+    const isDestination = isRouteMode && seq === 'D';
     const color = isSource ? '#16a34a' : isDestination ? '#dc2626' : '#0ea5e9';
     const svg = `
-      <svg width="20" height="20" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <circle cx="12" cy="12" r="10" fill="${color}" stroke="#ffffff" stroke-width="2"></circle>
+      <svg width="26" height="26" viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="14" cy="14" r="12" fill="${color}" stroke="#ffffff" stroke-width="2"></circle>
+        <text x="14" y="14" dominant-baseline="central" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="bold" font-family="sans-serif">${seq}</text>
       </svg>
     `;
     return L.divIcon({
       html: svg,
       className: 'dynamic-map-point-icon',
-      iconSize: [20, 20],
-      iconAnchor: [10, 10]
+      iconSize: [26, 26],
+      iconAnchor: [13, 13]
     });
   }
 
