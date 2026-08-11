@@ -50,7 +50,7 @@ export const UTILITIES_ENDPOINTS = {
     CHECK_DUPLICATE_IMAGE: `ai/check-duplicate-image`,
     EXTRACT_GC_DETAILS: `ai/extract-gc-details`,
     EXTRACT_CONTRACT_CLAUSES: `ai/extract-contract-clauses`,
-    SEARCH_VOICE_CALL_LOGS: `ai/search-voice-call-logs`,
+    SEARCH_VOICE_CALL_LOGS: `voiceCallLog/search-voice-call-logs`,
     UPDATE_VOICE_CALL_LOGS: 'ai/update-voice-call-log-feedback'
 };
 
