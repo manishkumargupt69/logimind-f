@@ -282,9 +282,17 @@
         <app-sortable-filter-table
           [data]="infoMaterialsForTable"
           [columns]="materialTableColumns"
+          [cellTemplates]="{ status: materialStatusCellTemplate }"
           [emptyMessage]="t('info.noMaterialsRequired', 'No materials required')"
           [rowsVisible]="8">
         </app-sortable-filter-table>
+
+        <ng-template #materialStatusCellTemplate let-row>
+          <div class="truncate max-w-[150px] font-semibold text-center" 
+               [ngClass]="{'text-red-600': row.status === 'Rejected', 'text-green-600': row.status === 'Approved'}">
+            {{ row.status || '—' }}
+          </div>
+        </ng-template>
       </div>
     </div>
 

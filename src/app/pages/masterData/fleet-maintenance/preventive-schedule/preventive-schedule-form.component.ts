@@ -250,7 +250,10 @@ export class PreventiveScheduleFormComponent implements OnInit, AfterViewInit, O
   }
 
   addDetailRow(itemData: any = null, isEditing: boolean = true): void {
-    if (this.viewOnly) return;
+    // We only want to prevent adding NEW blank rows manually in view mode.
+    // If itemData is provided, we are likely patching form values from API, which should be allowed.
+    if (this.viewOnly && !itemData) return;
+    
     const rowGroup = this.createDetailRowGroup(itemData, isEditing);
     this.detailsArray.push(rowGroup);
     this.refreshTableData();
@@ -385,15 +388,8 @@ export class PreventiveScheduleFormComponent implements OnInit, AfterViewInit, O
   }
 
   onKmOrDaysChange(row: FormGroup, field: 'everyRunKm' | 'periodDays'): void {
-    const currentVal = Number(row.get(field)?.value || 0);
-    if (currentVal > 0) {
-      const otherField = field === 'everyRunKm' ? 'periodDays' : 'everyRunKm';
-      const otherVal = Number(row.get(otherField)?.value || 0);
-      if (otherVal > 0) {
-        row.get(otherField)?.setValue(0, { emitEvent: false });
-      }
-    }
     row.updateValueAndValidity();
+    row.markAllAsTouched();
     this.cdr.markForCheck();
   }
 

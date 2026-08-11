@@ -212,6 +212,13 @@
     <span class="font-bold">{{ row.totalAmount | currency:'INR':'symbol':'1.0-2' }}</span>
   </ng-template>
 
+  <ng-template #statusCol let-row>
+    <div class="truncate max-w-[150px] font-semibold text-center" 
+         [ngClass]="{'text-red-600': row.status === 'Rejected', 'text-green-600': row.status === 'Approved'}">
+      {{ row.status || '—' }}
+    </div>
+  </ng-template>
+
   <ng-template #issueHistoryCol let-row let-origIdx="origIdx">
     <button *ngIf="row.id" pButton type="button"
       [label]="t('label.viewHistory', 'View')" icon="pi pi-history"
