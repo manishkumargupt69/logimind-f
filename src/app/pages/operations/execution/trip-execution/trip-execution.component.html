@@ -158,7 +158,7 @@
               </td>
               <td>
                 <p-datepicker appendTo="body" [formControlName]="config.dateControlName" [showTime]="true"
-                  [showIcon]="true" dateFormat="dd-M-yy" [maxDate]="maxDate"
+                  [showIcon]="true" dateFormat="dd-M-yy" [maxDate]="maxDate" [showOnFocus]="false" [hourFormat]="'12'"
                   [placeholder]="t('placeholder.selectDateTime', 'Select date time')" class="w-full"
                   [style]="{ width: '100%' }">
                 </p-datepicker>
@@ -312,7 +312,7 @@
       <div class="form-field col-span-3">
         <label for="gsrnDate" class="form-label"> {{ t('label.eventDate', 'Event Date') }} <span
             style="color: black">*</span></label>
-        <p-datepicker id="eventDate" appendTo="body" formControlName="eventDate" dateFormat="dd-M-yy"
+        <p-datepicker id="eventDate" appendTo="body" formControlName="eventDate" [showIcon]="true" dateFormat="dd-M-yy" [showTime]="true" [showOnFocus]="false" [hourFormat]="'12'" [maxDate]="maxDate"
           [placeholder]="t('placeholder.selectEventDate', 'Select Event Date')" class="w-full" [style]="{'width': '100%'}">
         </p-datepicker>
       </div>
@@ -405,7 +405,7 @@
   <form [formGroup]="startTripForm" class="flex flex-col gap-3 p-2">
     <div class="form-field">
       <label class="form-label">{{ t('label.startDate', 'Start Date') }} <span class="text-red-500">*</span></label>
-      <p-calendar formControlName="startDate" [showTime]="true" [showIcon]="true" [appendTo]="'body'"
+      <p-calendar formControlName="startDate" [showTime]="true" [showIcon]="true" [appendTo]="'body'" [maxDate]="maxDate"
         [placeholder]="t('placeholder.selectStartDate', 'Select Start Date')" styleClass="w-full">
       </p-calendar>
     </div>
@@ -434,7 +434,7 @@
   <form [formGroup]="endTripForm" class="flex flex-col gap-3 p-2">
     <div class="form-field">
       <label class="form-label">{{ t('label.endDate', 'End Date') }} <span class="text-red-500">*</span></label>
-      <p-calendar formControlName="endDate" [showTime]="true" [showIcon]="true" [appendTo]="'body'"
+      <p-calendar formControlName="endDate" [showTime]="true" [showIcon]="true" [appendTo]="'body'" [maxDate]="maxDate"
         [placeholder]="t('placeholder.selectEndDate', 'Select End Date')" styleClass="w-full">
       </p-calendar>
     </div>
