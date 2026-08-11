@@ -250,6 +250,7 @@ export class Step6MaterialComponent implements OnInit, OnChanges, AfterViewInit 
   @ViewChild('consumedQtyCol', { static: false }) consumedQtyCol!: TemplateRef<any>;
   @ViewChild('toBeReturnedQtyCol', { static: false }) toBeReturnedQtyCol!: TemplateRef<any>;
   @ViewChild('totalAmountCol', { static: false }) totalAmountCol!: TemplateRef<any>;
+  @ViewChild('statusCol', { static: false }) statusCol!: TemplateRef<any>;
   @ViewChild('issueHistoryCol', { static: false }) issueHistoryCol!: TemplateRef<any>;
   @ViewChild('remarksCol', { static: false }) remarksCol!: TemplateRef<any>;
   @ViewChild('materialActions', { static: false }) materialActions!: TemplateRef<any>;
@@ -272,6 +273,7 @@ export class Step6MaterialComponent implements OnInit, OnChanges, AfterViewInit 
     { key: 'consumedQty', header: this.t('label.consumedQty', 'Consumed Qty'), minWidth: '7rem', align: 'center' },
     { key: 'toBeReturnedQty', header: this.t('label.toBeReturned', 'To Be Returned'), minWidth: '7rem', align: 'center' },
     { key: 'totalAmount', header: this.t('label.totalAmount', 'Total Amount'), minWidth: '8rem', align: 'center' },
+    { key: 'status', header: this.t('label.status', 'Status'), minWidth: '8rem', align: 'center' },
     { key: 'issueHistory', header: this.t('label.issueHistory', 'Issue History'), minWidth: '8rem', align: 'center', sortable: false, filterable: false },
     { key: 'remarks', header: this.t('label.remarks', 'Remarks'), minWidth: '11rem' }
   ];
@@ -291,6 +293,7 @@ export class Step6MaterialComponent implements OnInit, OnChanges, AfterViewInit 
       consumedQty: this.consumedQtyCol,
       toBeReturnedQty: this.toBeReturnedQtyCol,
       totalAmount: this.totalAmountCol,
+      status: this.statusCol,
       issueHistory: this.issueHistoryCol,
       remarks: this.remarksCol
     };
@@ -319,6 +322,7 @@ export class Step6MaterialComponent implements OnInit, OnChanges, AfterViewInit 
         consumedQty: Number(issueData?.consumedQty) || 0,
         toBeReturnedQty: Number(issueData?.toBeReturnedQty) || 0,
         totalAmount: this.getMaterialTotalAmount(ctrl),
+        status: ctrl.get('approvalStatus')?.value || ctrl.get('status')?.value || '-',
         remarks: ctrl.get('remarks')?.value || '',
         issueData
       };
