@@ -60,6 +60,11 @@ export const DUPLICATE_IMAGE_DASHBOARD_ENDPOINTS = {
     DETAIL_LIST: `ai/user-folder-duplicate-details`
 };
 
+export const CALL_ANALYTICS_ENDPOINTS = {
+    GET_SUMMARY: `ai/voice-call-log-summary-dashboard`
+};
+
+
 export const COUNTRY_ENDPOINTS = {
     ADD: `country/add-country`,
     GET_ALL: `country/search-country`,
