@@ -70,7 +70,7 @@
 								(onChange)="onSubEventRowChange(sub)" class="w-full">
 							</p-dropdown>
 						</ng-container>
-						<ng-template #viewSubEvent>{{ getSubEventName(sub.subEventNameId) }}</ng-template>
+						<ng-template #viewSubEvent>{{ getSubEventName(sub) }}</ng-template>
 					</td>
 					<td>
 						<ng-container *ngIf="sub.editing; else viewPrerequisite">
