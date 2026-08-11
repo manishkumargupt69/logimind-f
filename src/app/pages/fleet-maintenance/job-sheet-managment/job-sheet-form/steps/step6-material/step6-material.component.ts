@@ -1,5 +1,5 @@
 import {
-  Component, Input, Output, EventEmitter, ChangeDetectionStrategy, OnInit, OnChanges, SimpleChanges, ChangeDetectorRef
+  Component, Input, Output, EventEmitter, ChangeDetectionStrategy, OnInit, OnChanges, SimpleChanges, ChangeDetectorRef, ViewChild, TemplateRef, AfterViewInit
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule, FormArray, FormGroup } from '@angular/forms';
@@ -11,15 +11,16 @@ import { JobSheetFacadeService } from '../../job-sheet-facade.service';
 import { STOCK_STATUS_ENDPOINTS, INVENTORY_STATUS_ENDPOINTS } from '@/apiEndPoint';
 import { ApiClientService } from '@/core/api/api-client.service';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
+import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
 
 @Component({
   selector: 'app-step6-material',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, primeNgModules, LazyDropdownComponent],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, primeNgModules, LazyDropdownComponent, SortableFilterTableComponent],
   templateUrl: './step6-material.component.html'
 })
-export class Step6MaterialComponent implements OnInit, OnChanges {
+export class Step6MaterialComponent implements OnInit, OnChanges, AfterViewInit {
   readonly translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
   private facade = inject(JobSheetFacadeService);
@@ -116,12 +117,41 @@ export class Step6MaterialComponent implements OnInit, OnChanges {
   };
 
   stockStatusResponseTransform = (res: any) => {
-    const data = res?.data?.data || [];
-    return data.map((item: any) => ({
+    const data = res?.data?.data || res?.data || [];
+    const options = data.map((item: any) => ({
       label: item.nameCode || item.status || item.code || 'Unknown Stock Status',
       value: item.id,
+      nameCode: item.nameCode || item.status || item.code || 'Unknown Stock Status',
+      code: item.code || item.codeValue || item.status || '',
       fullData: item
     }));
+
+    if (this.materialForm && options.length > 0) {
+      const currentVal = this.materialForm.get('stockStatusId')?.value;
+      let matchedOpt = options.find((o: any) => o.value === currentVal);
+
+      if (!matchedOpt) {
+        matchedOpt = options.find((o: any) =>
+          (o.code && String(o.code).toUpperCase() === 'AVL') ||
+          (o.label && String(o.label).toUpperCase().includes('AVL')) ||
+          (o.label && String(o.label).toUpperCase().includes('AVAILABLE'))
+        ) || options[0];
+
+        if (matchedOpt) {
+          this.materialForm.patchValue({
+            stockStatusId: matchedOpt.value,
+            stockStatusName: matchedOpt.label
+          }, { emitEvent: false });
+        }
+      }
+
+      if (matchedOpt) {
+        this.selectedStockStatusData = matchedOpt;
+        this.stockStatusChange.emit(matchedOpt);
+      }
+    }
+
+    return options;
   };
 
   inventoryStatusResponseTransform = (res: any) => {
@@ -207,9 +237,98 @@ export class Step6MaterialComponent implements OnInit, OnChanges {
   selectedPricingTotalAmount = 0;
   selectedPricingMaterialName = '';
 
+  @ViewChild('lineNoCol', { static: false }) lineNoCol!: TemplateRef<any>;
+  @ViewChild('itemSubGroupCol', { static: false }) itemSubGroupCol!: TemplateRef<any>;
+  @ViewChild('itemNameCol', { static: false }) itemNameCol!: TemplateRef<any>;
+  @ViewChild('inventoryStatusCol', { static: false }) inventoryStatusCol!: TemplateRef<any>;
+  @ViewChild('makeCol', { static: false }) makeCol!: TemplateRef<any>;
+  @ViewChild('modelCol', { static: false }) modelCol!: TemplateRef<any>;
+  @ViewChild('requiredQtyCol', { static: false }) requiredQtyCol!: TemplateRef<any>;
+  @ViewChild('issuedQtyCol', { static: false }) issuedQtyCol!: TemplateRef<any>;
+  @ViewChild('balanceQtyCol', { static: false }) balanceQtyCol!: TemplateRef<any>;
+  @ViewChild('returnedQtyCol', { static: false }) returnedQtyCol!: TemplateRef<any>;
+  @ViewChild('consumedQtyCol', { static: false }) consumedQtyCol!: TemplateRef<any>;
+  @ViewChild('toBeReturnedQtyCol', { static: false }) toBeReturnedQtyCol!: TemplateRef<any>;
+  @ViewChild('totalAmountCol', { static: false }) totalAmountCol!: TemplateRef<any>;
+  @ViewChild('issueHistoryCol', { static: false }) issueHistoryCol!: TemplateRef<any>;
+  @ViewChild('remarksCol', { static: false }) remarksCol!: TemplateRef<any>;
+  @ViewChild('materialActions', { static: false }) materialActions!: TemplateRef<any>;
+
+  materialsCellTemplates: { [key: string]: TemplateRef<any> } = {};
+
+  readonly materialTableColumns: SortableFilterColumn[] = [
+    { key: 'lineNo', header: '#', sortable: false, filterable: false, minWidth: '3.5rem', align: 'center' },
+    { key: 'itemSubGroupName', header: this.t('label.itemSubGroup', 'Item Sub Group'), minWidth: '11rem' },
+    { key: 'itemName', header: this.t('label.itemCode', 'Item'), minWidth: '12rem' },
+    { key: 'inventoryStatusName', header: this.t('label.inventoryStatus', 'Inventory Status'), minWidth: '11rem' },
+    { key: 'make', header: this.t('label.make', 'Make'), minWidth: '8rem', align: 'center' },
+    { key: 'model', header: this.t('label.model', 'Model'), minWidth: '8rem', align: 'center' },
+    { key: 'availableQty', header: this.t('label.availableQty', 'Available Qty'), minWidth: '7rem', align: 'center' },
+    { key: 'requiredQty', header: this.t('label.requiredQty', 'Required Qty'), minWidth: '7rem', align: 'center' },
+    { key: 'approvedQty', header: this.t('label.approvedQty', 'Approved Qty'), minWidth: '7rem', align: 'center' },
+    { key: 'issuedQty', header: this.t('label.issuedQty', 'Issued Qty'), minWidth: '7rem', align: 'center' },
+    { key: 'balanceQty', header: this.t('label.issuePending', 'Issue Pending'), minWidth: '7rem', align: 'center' },
+    { key: 'returnedQty', header: this.t('label.returnedQty', 'Returned Qty'), minWidth: '7rem', align: 'center' },
+    { key: 'consumedQty', header: this.t('label.consumedQty', 'Consumed Qty'), minWidth: '7rem', align: 'center' },
+    { key: 'toBeReturnedQty', header: this.t('label.toBeReturned', 'To Be Returned'), minWidth: '7rem', align: 'center' },
+    { key: 'totalAmount', header: this.t('label.totalAmount', 'Total Amount'), minWidth: '8rem', align: 'center' },
+    { key: 'issueHistory', header: this.t('label.issueHistory', 'Issue History'), minWidth: '8rem', align: 'center', sortable: false, filterable: false },
+    { key: 'remarks', header: this.t('label.remarks', 'Remarks'), minWidth: '11rem' }
+  ];
+
+  ngAfterViewInit(): void {
+    this.materialsCellTemplates = {
+      lineNo: this.lineNoCol,
+      itemSubGroupName: this.itemSubGroupCol,
+      itemName: this.itemNameCol,
+      inventoryStatusName: this.inventoryStatusCol,
+      make: this.makeCol,
+      model: this.modelCol,
+      requiredQty: this.requiredQtyCol,
+      issuedQty: this.issuedQtyCol,
+      balanceQty: this.balanceQtyCol,
+      returnedQty: this.returnedQtyCol,
+      consumedQty: this.consumedQtyCol,
+      toBeReturnedQty: this.toBeReturnedQtyCol,
+      totalAmount: this.totalAmountCol,
+      issueHistory: this.issueHistoryCol,
+      remarks: this.remarksCol
+    };
+    this.cdr.markForCheck();
+  }
+
+  get materialTableData(): any[] {
+    if (!this.formArray || !this.formArray.controls) return [];
+    return this.formArray.controls.map((ctrl, index) => {
+      const issueData = this.getMaterialIssueData(ctrl);
+      return {
+        index,
+        ctrl,
+        id: ctrl.get('id')?.value,
+        itemSubGroupName: ctrl.get('itemSubGroupName')?.value || '',
+        itemName: ctrl.get('itemName')?.value || '',
+        inventoryStatusName: ctrl.get('inventoryStatusName')?.value || '',
+        make: ctrl.get('make')?.value || '',
+        model: ctrl.get('model')?.value || '',
+        availableQty: Number(ctrl.get('availableQty')?.value) || 0,
+        requiredQty: Number(ctrl.get('requiredQty')?.value) || 0,
+        approvedQty: Number(ctrl.get('approvedQty')?.value) || 0,
+        issuedQty: Number(issueData?.issuedQty) || 0,
+        balanceQty: Number(issueData?.balanceQty) || 0,
+        returnedQty: Number(issueData?.returnedQty) || 0,
+        consumedQty: Number(issueData?.consumedQty) || 0,
+        toBeReturnedQty: Number(issueData?.toBeReturnedQty) || 0,
+        totalAmount: this.getMaterialTotalAmount(ctrl),
+        remarks: ctrl.get('remarks')?.value || '',
+        issueData
+      };
+    });
+  }
+
   getMaterialIssueData(ctrl: any): any {
-    const id = ctrl.get('id')?.value;
-    const itemId = ctrl.get('itemCode')?.value;
+    if (!ctrl) return {};
+    const id = typeof ctrl.get === 'function' ? ctrl.get('id')?.value : ctrl.id;
+    const itemId = typeof ctrl.get === 'function' ? ctrl.get('itemCode')?.value : ctrl.itemCode;
     return this.materialIssueDetails.get(itemId) || this.materialIssueDetails.get(id) || {};
   }
 
@@ -286,6 +405,7 @@ export class Step6MaterialComponent implements OnInit, OnChanges {
     if (!this.isReadOnly) {
       this.loadItemGroupParam();
       this.loadDefaultInventoryStatus();
+      this.loadDefaultStockStatus();
     }
   }
 
@@ -322,6 +442,47 @@ export class Step6MaterialComponent implements OnInit, OnChanges {
             });
             this.selectedInventoryStatusData = matchedOpt;
             this.inventoryStatusChange.emit(matchedOpt);
+            this.cdr.markForCheck();
+          }
+        }
+      }
+    });
+  }
+
+  loadDefaultStockStatus(): void {
+    const payload = {
+      ...this.stockStatusPayload,
+      filters: { code: 'AVL' }
+    };
+    this.apiClient.post<any>(this.stockStatusEndpoint, payload).subscribe({
+      next: (res) => {
+        const data = res?.data?.data || res?.data || [];
+        const options = data.map((item: any) => ({
+          label: item.nameCode || item.status || item.code || 'Unknown Stock Status',
+          value: item.id,
+          nameCode: item.nameCode || item.status || item.code || 'Unknown Stock Status',
+          code: item.code || item.codeValue || item.status || '',
+          fullData: item
+        }));
+
+        if (options.length > 0) {
+          const currentVal = this.materialForm?.get('stockStatusId')?.value;
+          let matchedOpt = options.find((o: any) => o.value === currentVal);
+          if (!matchedOpt) {
+            matchedOpt = options.find((o: any) =>
+              (o.code && String(o.code).toUpperCase() === 'AVL') ||
+              (o.label && String(o.label).toUpperCase().includes('AVL')) ||
+              (o.label && String(o.label).toUpperCase().includes('AVAILABLE'))
+            ) || options[0];
+          }
+
+          if (matchedOpt && this.materialForm) {
+            this.materialForm.patchValue({
+              stockStatusId: matchedOpt.value,
+              stockStatusName: matchedOpt.nameCode || matchedOpt.label
+            });
+            this.selectedStockStatusData = matchedOpt;
+            this.stockStatusChange.emit(matchedOpt);
             this.cdr.markForCheck();
           }
         }
