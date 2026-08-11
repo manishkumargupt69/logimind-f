@@ -70,10 +70,20 @@
       <label class="font-semibold text-xs text-gray-700">
         {{ activeTab === 'reassign' ? t('label.newMechanic', 'New Mechanic') : t('label.mechanicName', 'Mechanic Name') }} <span class="text-red-500">*</span>
       </label>
-      <app-lazy-dropdown [endpoint]="mechanicDropdownConfig.endpoint" [payload]="mechanicDropdownPayload"
+      <app-lazy-multiselect-dropdown *ngIf="activeTab === 'assign'"
+        [endpoint]="mechanicDropdownConfig.endpoint" [payload]="mechanicDropdownPayload"
+        [optionLabel]="mechanicDropdownConfig.optionLabel" [optionValue]="mechanicDropdownConfig.optionValue"
+        [labelField]="mechanicDropdownConfig.labelField" [(value)]="selectedMechanicIds"
+        [placeholder]="t('placeholder.selectMechanic', 'Select Mechanic')"
+        appendTo="body"
+        (optionSelect)="onLocalMechanicSelect($event)">
+      </app-lazy-multiselect-dropdown>
+      
+      <app-lazy-dropdown *ngIf="activeTab === 'reassign'"
+        [endpoint]="mechanicDropdownConfig.endpoint" [payload]="mechanicDropdownPayload"
         [optionLabel]="mechanicDropdownConfig.optionLabel" [optionValue]="mechanicDropdownConfig.optionValue"
         [labelField]="mechanicDropdownConfig.labelField" [value]="selectedMechanicId"
-        [placeholder]="activeTab === 'reassign' ? t('placeholder.selectNewMechanic', 'Select New Mechanic') : t('placeholder.selectMechanic', 'Select Mechanic')"
+        [placeholder]="t('placeholder.selectNewMechanic', 'Select New Mechanic')"
         appendTo="body"
         (optionSelect)="onLocalMechanicSelect($event)" (valueChange)="selectedMechanicId = $event">
       </app-lazy-dropdown>
@@ -95,7 +105,7 @@
     <button pButton type="button" [label]="t('buttons.cancel', 'Cancel')" icon="pi pi-times"
       class="p-button-outlined p-button-secondary p-button-sm" (click)="showMechanicDialog = false"></button>
     <button *ngIf="activeTab === 'assign'" pButton type="button" [label]="t('buttons.submit', 'Submit')" icon="pi pi-check"
-      class="p-button-sm" [disabled]="!selectedMechanicId" (click)="assignMechanic()"></button>
+      class="p-button-sm" [disabled]="!selectedMechanicIds || !selectedMechanicIds.length" (click)="assignMechanic()"></button>
     <button *ngIf="activeTab === 'reassign'" pButton type="button" [label]="t('buttons.submit', 'Submit')" icon="pi pi-check"
       class="p-button-sm" [disabled]="!selectedMechanicId" (click)="reassignMechanic()"></button>
   </ng-template>
