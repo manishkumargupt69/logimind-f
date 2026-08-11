@@ -320,7 +320,9 @@ export class TripExecutionComponent implements OnInit {
   private readonly loadedCnState = new Map<string, LoadedCnState>();
   private readonly podFilesByCn = new Map<string, UploadedFile[]>();
   private readonly podMissingUploadCns = new Set<string>();
-  readonly maxDate = new Date();
+  get maxDate(): Date {
+    return new Date();
+  }
   readonly podFileUploadConfig: FileUploadConfig = {
     maxFileSize: 10,
     allowedFileTypes: ['.pdf', '.doc', '.docx', '.jpg', '.jpeg', '.png', '.xlsx', '.xls'],
@@ -836,7 +838,9 @@ export class TripExecutionComponent implements OnInit {
       const alreadySaved = !!existingEvent;
       if (existingEvent?.remarks) this.tripExecutionActionForm.controls.remarks.setValue(existingEvent.remarks);
       this.tripExecutionActionForm.controls.eventDateTime.setValidators([Validators.required]);
-      this.tripExecutionActionForm.controls.eventDateTime.setValue(this.getSegmentActionDate(routeSegment, actionType));
+      this.tripExecutionActionForm.controls.eventDateTime.setValue(
+        this.getSegmentActionDate(routeSegment, actionType) || new Date()
+      );
       this.tripExecutionActionForm.controls.eventDateTime.updateValueAndValidity();
       if (alreadySaved) {
         this.tripExecutionActionForm.controls.eventDateTime.disable();
@@ -863,11 +867,11 @@ export class TripExecutionComponent implements OnInit {
     const itemForm = this.fb.group({
       cnNumber: this.fb.nonNullable.control(cnNumber),
       loadDateTime: this.fb.control<Date | null>(
-        actionType === 'LOAD' ? this.toOptionalDate(existingEvent?.eventDateTime) : null
+        actionType === 'LOAD' ? (this.toOptionalDate(existingEvent?.eventDateTime) || new Date()) : null
       ),
       loadQty: this.fb.control<number | null>(actionType === 'LOAD' && existingEvent?.qty != null ? existingEvent.qty : null),
       unloadDateTime: this.fb.control<Date | null>(
-        actionType === 'UNLOAD' ? this.toOptionalDate(existingEvent?.eventDateTime) : null
+        actionType === 'UNLOAD' ? (this.toOptionalDate(existingEvent?.eventDateTime) || new Date()) : null
       ),
       unloadQty: this.fb.control<number | null>(actionType === 'UNLOAD' && existingEvent?.qty != null ? existingEvent.qty : null),
       podOk: this.fb.nonNullable.control(actionType === 'UNLOAD' ? existingEvent?.podOk !== false : true),
@@ -1070,6 +1074,34 @@ export class TripExecutionComponent implements OnInit {
   private validateDateTimeOrder(actionInput: TripExecutionActionDialogInput): boolean {
     const { actionType, routeSegment } = actionInput;
     const formValue = this.tripExecutionActionForm.getRawValue();
+    const now = new Date();
+
+    if (actionType === 'ARRIVE' || actionType === 'DEPARTURE') {
+      const enteredDate = formValue.eventDateTime ? new Date(formValue.eventDateTime) : null;
+      if (enteredDate && enteredDate > now) {
+        this.tripExecutionActionForm.controls.eventDateTime.setValue(now);
+      }
+    }
+
+    if (actionType === 'LOAD') {
+      const rowsToSubmit = this.getRowsToSubmit('LOAD');
+      for (const itemForm of rowsToSubmit) {
+        const loadDate = itemForm.controls.loadDateTime.value ? new Date(itemForm.controls.loadDateTime.value) : null;
+        if (loadDate && loadDate > now) {
+          itemForm.controls.loadDateTime.setValue(now);
+        }
+      }
+    }
+
+    if (actionType === 'UNLOAD') {
+      const rowsToSubmit = this.getRowsToSubmit('UNLOAD');
+      for (const itemForm of rowsToSubmit) {
+        const unloadDate = itemForm.controls.unloadDateTime.value ? new Date(itemForm.controls.unloadDateTime.value) : null;
+        if (unloadDate && unloadDate > now) {
+          itemForm.controls.unloadDateTime.setValue(now);
+        }
+      }
+    }
 
     if (actionType === 'ARRIVE') {
       const enteredDate = formValue.eventDateTime ? new Date(formValue.eventDateTime) : null;
@@ -1533,7 +1565,7 @@ export class TripExecutionComponent implements OnInit {
 
     this.selectedTrip = selected;
     this.startTripForm.reset({
-      startDate: this.toOptionalDate(selected?.startDate),
+      startDate: this.toOptionalDate(selected?.startDate) || new Date(),
       remark: ''
     });
     this.showStartTripDialog = true;
@@ -1555,8 +1587,15 @@ export class TripExecutionComponent implements OnInit {
     }
 
     const payloadValue = this.startTripForm.value;
+    let startDateObj = new Date(payloadValue.startDate);
+    const now = new Date();
+    if (startDateObj > now) {
+      startDateObj = now;
+      this.startTripForm.get('startDate')?.setValue(now);
+    }
+
     const payload: { startDate: string; remark?: string } = {
-      startDate: new Date(payloadValue.startDate).toISOString()
+      startDate: startDateObj.toISOString()
     };
     const remark = payloadValue.remark?.trim();
     if (remark) payload.remark = remark;
@@ -1593,7 +1632,7 @@ export class TripExecutionComponent implements OnInit {
 
     this.selectedTrip = selected;
     this.endTripForm.reset({
-      endDate: this.toOptionalDate(selected?.endDate),
+      endDate: this.toOptionalDate(selected?.endDate) || new Date(),
       remark: ''
     });
     this.showEndTripDialog = true;
@@ -1615,8 +1654,15 @@ export class TripExecutionComponent implements OnInit {
     }
 
     const payloadValue = this.endTripForm.value;
+    let endDateObj = new Date(payloadValue.endDate);
+    const now = new Date();
+    if (endDateObj > now) {
+      endDateObj = now;
+      this.endTripForm.get('endDate')?.setValue(now);
+    }
+
     const payload: { endDate: string; remark?: string } = {
-      endDate: new Date(payloadValue.endDate).toISOString()
+      endDate: endDateObj.toISOString()
     };
     const remark = payloadValue.remark?.trim();
     if (remark) payload.remark = remark;
@@ -1724,7 +1770,12 @@ export class TripExecutionComponent implements OnInit {
       this.currentLatestEventId = latestEvent.eventId;
     }
 
-    this.tripEventForm.reset();
+    this.tripEventForm.reset({
+      eventName: '',
+      subEventId: '',
+      eventDate: new Date(),
+      remark: ''
+    });
     this.showTripEventDialog = true;
     this.cdr.markForCheck();
   }
@@ -1735,6 +1786,13 @@ export class TripExecutionComponent implements OnInit {
         this.t('errorMessages.requiredValidation', 'Please fill all required fields.')
       );
       return;
+    }
+
+    let eventDateValue = this.tripEventForm.get('eventDate')?.value;
+    const now = new Date();
+    if (eventDateValue && new Date(eventDateValue) > now) {
+      eventDateValue = now;
+      this.tripEventForm.get('eventDate')?.setValue(now);
     }
 
     const payload = {

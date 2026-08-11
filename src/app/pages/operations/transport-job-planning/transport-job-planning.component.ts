@@ -709,10 +709,10 @@ export class TransportJobPlanningComponent implements OnInit {
   }
 
   private normalizeJobToTon(job: bookingJob): bookingJob {
-    const sourceUom = this.extractJobWeightUom(job) || job?.loadWeightUom || 'KG';
-    const totalWeightInTon = this.convertWeightToTon(job?.totalWeight ?? job?.bookingRequest?.totalWeight ?? 0, sourceUom);
+    const sourceUom = this.extractJobWeightUom(job) || job?.loadWeightUom || 'Ton';
+    const totalWeightInTon = Number(job?.totalWeight ?? job?.bookingRequest?.totalWeight ?? 0);
     const sourceVolumeUom = this.extractJobVolumeUom(job) || job?.sourceVolumeUom || job?.loadVolumeUom || job?.volumeUom || 'CFT';
-    const totalVolumeInCft = this.convertVolumeToCft(job?.totalVolume ?? job?.bookingRequest?.totalVolume ?? 0, sourceVolumeUom);
+    const totalVolumeInCft = Number(job?.totalVolume ?? job?.bookingRequest?.totalVolume ?? 0);
     const from = (job?.legBehavior==='Pickup'|| job?.legBehavior==='Pickup and Delivery') ? (job?.sourceLocation?.address || job?.from) : job?.from;
     const to = (job?.legBehavior==='Delivery'|| job?.legBehavior==='Pickup and Delivery') ? (job?.destinationLocation?.address || job?.to) : job?.to;
     return {
