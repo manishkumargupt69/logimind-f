@@ -115,6 +115,8 @@ export class JobSheetFormStore {
       periodDays: periodDays ?? 0,
       currentKm: this.currentKm
     });
+    console.log("hello world")
+    // console.log("days : ", res)
 
     const overdueKmVal = res.overDueKm !== undefined ? res.overDueKm : null;
     const overdueDaysVal = res.overDueDays !== undefined ? res.overDueDays : null;
@@ -147,13 +149,13 @@ export class JobSheetFormStore {
     vehicleInDate?: string | Date | null;
   }) {
     // KM Based
-    console.log("due km ", {
-      currentKm,
-      lastJobKmRun,
-      everyRunKm,
-      periodDays,
-      lastJobDate,
-    })
+    // console.log("due km ", {
+    //   currentKm,
+    //   lastJobKmRun,
+    //   everyRunKm,
+    //   periodDays,
+    //   lastJobDate,
+    // })
     if (!Number.isNaN(Number(everyRunKm)) && Number(everyRunKm) > 0) {
       const overDueKm =
         (Number(currentKm) - Number(lastJobKmRun)) - Number(everyRunKm);

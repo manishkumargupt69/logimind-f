@@ -17,7 +17,7 @@ import { TranslationService } from '@/core/i18n/translation.service';
 import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
 
 interface InfoMechanic { index: number; name: string; workItem: string; status: string; startDate: string | Date | null; endDate: string | Date | null; }
-interface InfoMaterial { index: number; itemName: string; issuedQty: number; consumedQty: number; approvedQty: number; }
+interface InfoMaterial { index: number; itemName: string; issuedQty: number; consumedQty: number; approvedQty: number; status: string; }
 
 @Component({
   selector: 'app-job-sheet-managment',
@@ -72,7 +72,7 @@ export class JobSheetManagmentComponent implements OnInit {
     jobSheetNumber: string;
     vehicleNumber: string;
     mechanics: { name: string; workItem: string; status: string; startDate: string | Date | null; endDate: string | Date | null; }[];
-    materials: { itemName: string; issuedQty: number; consumedQty: number; approvedQty: number }[];
+    materials: { itemName: string; issuedQty: number; consumedQty: number; approvedQty: number; status: string }[];
   } | null = null;
 
   get mechanicTableColumns(): SortableFilterColumn[] {
@@ -93,6 +93,7 @@ export class JobSheetManagmentComponent implements OnInit {
       { key: 'issuedQty', header: this.t('label.issuedQty', 'Issued Qty'), sortable: true, filterable: false, align: 'center' },
       { key: 'consumedQty', header: this.t('label.consumedQty', 'Consumed Qty'), sortable: true, filterable: false, align: 'center' },
       { key: 'approvedQty', header: this.t('label.approvedQty', 'Approved Qty'), sortable: true, filterable: false, align: 'center' },
+      { key: 'status', header: this.t('label.status', 'Status'), sortable: true, filterable: true, align: 'center' },
     ];
   }
 
@@ -100,7 +101,7 @@ export class JobSheetManagmentComponent implements OnInit {
   rowData: any[] = [];
   totalItems = 0;
   lastPayload: any = {
-    page: 1, limit: 10, search: '', sortBy: '', sortOrder: '',
+    page: 1, limit: 20, search: '', sortBy: '', sortOrder: '',
     include: {
       status: {
         "select": {
@@ -298,6 +299,7 @@ export class JobSheetManagmentComponent implements OnInit {
           issuedQty: m.issuedQty ?? 0,
           consumedQty: m.consumedQty ?? 0,
           approvedQty: m.approvedQty ?? m.requiredQty ?? 0,
+          status: m.approvalStatus || m.status || '—',
         }));
 
         this.infoJobSheet = {

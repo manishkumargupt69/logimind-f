@@ -1368,6 +1368,8 @@ export const JOBSHEET_MECHANIC_WORK = {
 export const JOB_SHEET_WORK_ITEMS_ENDPOINTS = {
     LIST: `jobSheetWorkItems/list`,
     JOB_SHEETS: `jobSheetWorkItems/jobSheets`,
+    JOB_SHEETS_REASSIGN_MECHANIC: `jobSheetWorkItems/search-assignedMechanics`,
+
     ASSIGN_MECHANIC: `jobSheetWorkItems/assign-mechanic`,
     REASSIGN_MECHANIC: `jobSheetWorkItems/reassign-mechanic`
 }

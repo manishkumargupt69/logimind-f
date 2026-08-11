@@ -5,6 +5,7 @@ import { TabViewModule } from 'primeng/tabview';
 import { forkJoin } from 'rxjs';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
+import { LazyMultiselectDropdownComponent } from '@/shared/lazy-multiselect-dropdown/lazy-multiselect-dropdown.component';
 import { ApiClientService } from '@/core/api/api-client.service';
 import { UtilityService } from '@/layout/service/utility.service';
 import { JOB_SHEET_WORK_ITEMS_ENDPOINTS, MASTER_MECHANIC, ITEM_WORK_SUB_GROUP, ITEM_SEARCH_ENDPOINTS } from '@/apiEndPoint';
@@ -21,6 +22,7 @@ import { TranslationService } from '@/core/i18n/translation.service';
     TabViewModule,
     MasterListComponent,
     LazyDropdownComponent,
+    LazyMultiselectDropdownComponent,
     primeNgModules
   ],
   templateUrl: './assign-mechanic.component.html',
@@ -137,8 +139,15 @@ export class AssignMechanicComponent implements OnInit {
 
   // Mechanic Assignment & Reassignment Dialog
   showMechanicDialog = false;
+
+  // Assign Tab State (Multi)
+  selectedMechanicIds: any[] = [];
+  selectedMechanicsFullData: any[] = [];
+
+  // Reassign Tab State (Single)
   selectedMechanicId: string | null = null;
   selectedMechanicFullData: any = null;
+
   reassignReason = '';
 
   mechanicDropdownConfig = {
@@ -227,15 +236,52 @@ export class AssignMechanicComponent implements OnInit {
   }
 
   getJobSheets(): void {
-    const payload = {
+    const payload: any = {
       ...this.lastPayload,
-      workItemId: this.selectedWorkItemId,
-      assignmentFilter: this.activeTab === 'reassign' ? 'assigned' : 'Unassigned'
+      workItemId: this.selectedWorkItemId
     };
 
-    this.apiClient.post(JOB_SHEET_WORK_ITEMS_ENDPOINTS.JOB_SHEETS, payload).subscribe({
+    if (this.activeTab === 'reassign') {
+      payload.include = {
+        mechanic: {
+          select: {
+            name: true,
+            email: true,
+            phone: true
+          }
+        },
+        jobSheet: {
+          select: {
+            jobSheetNumber: true,
+            locationName: true,
+            vehicleNumber: true
+          }
+        },
+        workItem: {
+          select: {
+            nameCode: true,
+            itemName: true
+          }
+        },
+        workSubGroup: {
+          select: {
+            itemWorkSubGroup: {
+              select: {
+                codeValue: true
+              }
+            }
+          }
+        }
+      };
+    }
+
+    const endpoint = this.activeTab === 'reassign'
+      ? JOB_SHEET_WORK_ITEMS_ENDPOINTS.JOB_SHEETS_REASSIGN_MECHANIC
+      : JOB_SHEET_WORK_ITEMS_ENDPOINTS.JOB_SHEETS;
+
+    this.apiClient.post(endpoint, payload).subscribe({
       next: (res: any) => {
-        this.rowData = res?.data?.data || [];
+        this.rowData = res?.data?.data || res?.data || [];
         this.totalItems = res?.data?.totalRecords || res?.data?.total || 0;
         this.cdr.markForCheck();
       },
@@ -255,19 +301,30 @@ export class AssignMechanicComponent implements OnInit {
       this.utilityService.showError(this.t('errorMessages.selectAtLeastOneJobSheet', 'Please select at least one Job Sheet'));
       return;
     }
+
+    // Reset selections based on tab
+    this.selectedMechanicIds = [];
+    this.selectedMechanicsFullData = [];
     this.selectedMechanicId = null;
     this.selectedMechanicFullData = null;
     this.reassignReason = '';
     this.showMechanicDialog = true;
   }
 
-  onLocalMechanicSelect(mechanic: any): void {
-    this.selectedMechanicFullData = mechanic;
-    this.selectedMechanicId = mechanic ? mechanic.id : null;
+  onLocalMechanicSelect(mechanicData: any): void {
+    if (this.activeTab === 'assign') {
+      // Multi-select for Assign
+      this.selectedMechanicsFullData = mechanicData || [];
+      this.selectedMechanicIds = (mechanicData || []).map((m: any) => m.id);
+    } else {
+      // Single-select for Reassign
+      this.selectedMechanicFullData = mechanicData;
+      this.selectedMechanicId = mechanicData ? mechanicData.id : null;
+    }
   }
 
   assignMechanic(): void {
-    if (!this.selectedMechanicId || !this.selectedMechanicFullData) {
+    if (!this.selectedMechanicIds || !this.selectedMechanicIds.length || !this.selectedMechanicsFullData.length) {
       this.utilityService.showError(this.t('errorMessages.selectMechanicToAssign', 'Please select a mechanic to assign'));
       return;
     }
@@ -278,9 +335,7 @@ export class AssignMechanicComponent implements OnInit {
     }
 
     const jobSheetIds = this.selectedJobSheets.map(js => js.jobSheetId || js.jobSheet?.id || js.id);
-    const m = this.selectedMechanicFullData;
-    const mechanics = jobSheetIds.map(jobSheetId => ({
-      jobSheetId: jobSheetId,
+    const mechanics = this.selectedMechanicsFullData.map(m => ({
       mechanicId: m.id,
       name: m.name || '',
       email: m.email || '',
