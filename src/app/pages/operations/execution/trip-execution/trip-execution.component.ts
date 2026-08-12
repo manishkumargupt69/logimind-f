@@ -32,7 +32,14 @@ import { TripExecutionStatusDialogComponent } from '@/shared/components/trip-exe
 type TripExecutionActionType = 'ARRIVE' | 'LOAD' | 'UNLOAD' | 'DEPARTURE';
 
 interface TripExecutionConsignmentRecord {
+  cnId?: string;
   cnNumber: string;
+  totalPackages?: number;
+  totalWeight?: number;
+  totalVolume?: number;
+  consignorName?: string;
+  consigneeName?: string;
+  gcStatus?: string;
 }
 
 type TripExecutionConsignment = string | TripExecutionConsignmentRecord;
@@ -126,6 +133,7 @@ interface LoadedCnState {
 
 type TripExecutionItemFormGroup = FormGroup<{
   cnNumber: FormControl<string>;
+  totalPackages: FormControl<number | null>;
   loadDateTime: FormControl<Date | null>;
   loadQty: FormControl<number | null>;
   unloadDateTime: FormControl<Date | null>;
@@ -861,15 +869,21 @@ export class TripExecutionComponent implements OnInit {
     actionType: TripExecutionActionType
   ): TripExecutionItemFormGroup {
     const cnNumber = this.getConsignmentNumber(consignment);
+    const totalPackages = this.getConsignmentTotalPackages(consignment);
     const existingEvent = this.getExistingEventForCn(routeSegment, actionType, cnNumber);
     const alreadySaved = !!existingEvent;
 
+    const loadQtyVal = actionType === 'LOAD'
+      ? (existingEvent?.qty != null ? existingEvent.qty : (totalPackages ?? null))
+      : null;
+
     const itemForm = this.fb.group({
       cnNumber: this.fb.nonNullable.control(cnNumber),
+      totalPackages: this.fb.control<number | null>(totalPackages ?? null),
       loadDateTime: this.fb.control<Date | null>(
         actionType === 'LOAD' ? (this.toOptionalDate(existingEvent?.eventDateTime) || new Date()) : null
       ),
-      loadQty: this.fb.control<number | null>(actionType === 'LOAD' && existingEvent?.qty != null ? existingEvent.qty : null),
+      loadQty: this.fb.control<number | null>(loadQtyVal),
       unloadDateTime: this.fb.control<Date | null>(
         actionType === 'UNLOAD' ? (this.toOptionalDate(existingEvent?.eventDateTime) || new Date()) : null
       ),
@@ -889,7 +903,11 @@ export class TripExecutionComponent implements OnInit {
     }
 
     if (actionType === 'LOAD') {
-      itemForm.controls.loadQty.setValidators([Validators.min(0.01)]);
+      const loadValidators = [Validators.min(0.01)];
+      if (totalPackages != null && totalPackages > 0) {
+        loadValidators.push(Validators.max(totalPackages));
+      }
+      itemForm.controls.loadQty.setValidators(loadValidators);
       itemForm.controls.loadDateTime.updateValueAndValidity();
       itemForm.controls.loadQty.updateValueAndValidity();
     }
@@ -918,6 +936,13 @@ export class TripExecutionComponent implements OnInit {
 
   private getConsignmentNumber(consignment: TripExecutionConsignment): string {
     return typeof consignment === 'string' ? consignment : consignment.cnNumber;
+  }
+
+  private getConsignmentTotalPackages(consignment: TripExecutionConsignment): number | null {
+    if (typeof consignment === 'object' && consignment !== null && typeof consignment.totalPackages === 'number') {
+      return consignment.totalPackages;
+    }
+    return null;
   }
 
   private getSegmentActionDate(routeSegment: TripRouteSegment, actionType: TripExecutionActionType): Date | null {
@@ -1014,7 +1039,23 @@ export class TripExecutionComponent implements OnInit {
       return false;
     }
 
-    if (cnActionType !== 'UNLOAD') {
+    if (cnActionType === 'LOAD') {
+      const overPkgCn = rowsToSubmit.find((itemForm) => {
+        const totalPkg = itemForm.controls.totalPackages.value;
+        const loadQty = Number(itemForm.controls.loadQty.value || 0);
+        return totalPkg != null && totalPkg > 0 && loadQty > totalPkg;
+      });
+
+      if (overPkgCn) {
+        overPkgCn.controls.loadQty.setErrors({
+          ...(overPkgCn.controls.loadQty.errors || {}),
+          max: true
+        });
+        this.utilityService.showWarn(
+          this.t('errorMessages.loadQtyExceedsTotalPackages', 'Load quantity cannot be more than total packages.')
+        );
+        return false;
+      }
       return true;
     }
 
