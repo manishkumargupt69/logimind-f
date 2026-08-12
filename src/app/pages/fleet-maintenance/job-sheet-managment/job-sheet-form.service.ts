@@ -128,8 +128,8 @@ export class JobSheetFormService {
     return this.apiClient.post<any>(JOB_SHEET_MANAGMENT_ENDPOINTS.GET_ALL, payload);
   }
 
-  getJobSheetDetail(id: string): Observable<any> {
-    return this.apiClient.post<any>(`${JOB_SHEET_MANAGMENT_ENDPOINTS.GET_DETAIL}/${id}`, {
+  getJobSheetDetail(id: string, customPayload?: any): Observable<any> {
+    const payload = customPayload || {
       include: {
         "ormDetails": true,
         attachments: true,
@@ -203,7 +203,8 @@ export class JobSheetFormService {
           }
         },
       },
-    });
+    };
+    return this.apiClient.post<any>(`${JOB_SHEET_MANAGMENT_ENDPOINTS.GET_DETAIL}/${id}`, payload);
   }
 
   addJobSheet(payload: Partial<JobSheetPayload>): Observable<any> {

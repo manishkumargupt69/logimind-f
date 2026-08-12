@@ -95,6 +95,7 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
   @ViewChild('mandatoryCol', { static: false }) mandatoryCol!: TemplateRef<any>;
   @ViewChild('mechanicsCol', { static: false }) mechanicsCol!: TemplateRef<any>;
   @ViewChild('remarksCol', { static: false }) remarksCol!: TemplateRef<any>;
+  @ViewChild('workStatusCol', { static: false }) workStatusCol!: TemplateRef<any>;
   @ViewChild('audioCol', { static: false }) audioCol!: TemplateRef<any>;
 
   pmCellTemplates: { [key: string]: TemplateRef<any> } = {};
@@ -106,7 +107,7 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
     { key: 'overdueKm', header: this.t('label.overdueKm', 'Overdue KM'), minWidth: '9rem', align: 'center' },
     { key: 'overdueDays', header: this.t('label.overdueDays', 'Overdue Days'), minWidth: '9rem', align: 'center' },
     { key: 'isPreventive', header: this.t('label.isPreventive', 'Is Preventive'), minWidth: '8rem', align: 'center' },
-
+    { key: 'workStatus', header: this.t('label.workStatus', 'Work Status'), minWidth: '10rem', align: 'center' },
     { key: 'remarks', header: this.t('label.remarks', 'Remarks'), minWidth: '14rem' },
     { key: 'mechanics', header: this.t('label.mechanics', 'Mechanics'), minWidth: '12rem', align: 'center', sortable: false, filterable: false },
     { key: 'mandatory', header: this.t('label.mandatory', 'Mandatory'), minWidth: '6rem', align: 'center', getValue: (row) => (row?.get?.('mandatory')?.value === true || row?.mandatory === true) ? 'Yes' : 'No' },
@@ -125,6 +126,7 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
       mandatory: this.mandatoryCol,
       mechanics: this.mechanicsCol,
       remarks: this.remarksCol,
+      workStatus: this.workStatusCol,
       audio: this.audioCol
     };
     this.cdr.markForCheck();
