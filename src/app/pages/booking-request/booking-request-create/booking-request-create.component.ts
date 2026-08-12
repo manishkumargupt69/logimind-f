@@ -2856,6 +2856,11 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         documents: this.fb.array([]),
       });
 
+      this.updateBillingPartyValidator();
+      this.bookingForm.get('dropByConsignor')?.valueChanges.subscribe(() => {
+        this.updateBillingPartyValidator();
+      });
+
 
       // Arrays start empty - no automatic initialization
     } catch (error) {
@@ -4569,6 +4574,27 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     }
   }
 
+  /** Sets or clears Required validator on billingPartyId based on fromPage and dropByConsignor flag */
+  updateBillingPartyValidator(): void {
+    const control = this.bookingForm?.get('billingPartyId');
+    if (!control) return;
+
+    const dropByConsignor = !!this.bookingForm?.get('dropByConsignor')?.value;
+    const isRequired = this.fromPage === 'CN' || dropByConsignor;
+
+    if (isRequired) {
+      if (!control.hasValidator(Validators.required)) {
+        control.setValidators([Validators.required]);
+        control.updateValueAndValidity({ emitEvent: false });
+      }
+    } else {
+      if (control.hasValidator(Validators.required)) {
+        control.clearValidators();
+        control.updateValueAndValidity({ emitEvent: false });
+      }
+    }
+  }
+
   /** Returns list of visible invalid required fields for the validation error popup */
   getValidationErrors(): { field: string; errorType: string; message: string }[] {
     const errors: { field: string; errorType: string; message: string }[] = [];
@@ -5189,6 +5215,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   }
 
   onCheckboxNeedPickupChange(): void {
+    this.updateBillingPartyValidator();
     this.fetchJobLegs();
   }
 
