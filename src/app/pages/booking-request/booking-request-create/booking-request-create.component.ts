@@ -1596,12 +1596,29 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
     this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'options', payload)
       .subscribe((response: any) => {
-        this.loadUomOptions.set((response?.data?.data || []).flatMap((i: any) =>
+        const options = (response?.data?.data || []).flatMap((i: any) =>
           (i.optionDetails || []).map((o: any) => ({
             label: o.aliasName || o.value,
             value: o.value
           }))
-        ));
+        );
+        this.loadUomOptions.set(options);
+
+        const kgOpt = options.find((opt: any) =>
+          String(opt.value).toUpperCase() === 'KG' || String(opt.label).toUpperCase() === 'KG'
+        );
+        const defaultKg = kgOpt ? kgOpt.value : 'KG';
+
+        if (!this.bookingForm?.get('loadWeightUom')?.value) {
+          this.bookingForm?.patchValue({ loadWeightUom: defaultKg }, { emitEvent: false });
+        }
+
+        const isAddShipmentMode = this.editingShipmentIndex === -1 || this.editingShipmentIndex === null;
+        if (isAddShipmentMode && this.tempShipmentForm) {
+          if (!this.tempShipmentForm.get('weightUom')?.value) {
+            this.tempShipmentForm.patchValue({ weightUom: defaultKg }, { emitEvent: false });
+          }
+        }
       }, (error: any) => {
         this.loadUomOptions.set([]);
       });
@@ -1625,12 +1642,25 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
     this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'options', payload)
       .subscribe((response: any) => {
-        this.volumeUomOptions.set((response?.data?.data || []).flatMap((i: any) =>
+        const options = (response?.data?.data || []).flatMap((i: any) =>
           (i.optionDetails || []).map((o: any) => ({
             label: o.aliasName || o.value,
             value: o.value
           }))
-        ));
+        );
+        this.volumeUomOptions.set(options);
+
+        const cftOpt = options.find((opt: any) =>
+          String(opt.value).toUpperCase() === 'CFT' || String(opt.label).toUpperCase() === 'CFT'
+        );
+        const defaultCft = cftOpt ? cftOpt.value : 'CFT';
+
+        const isAddShipmentMode = this.editingShipmentIndex === -1 || this.editingShipmentIndex === null;
+        if (isAddShipmentMode && this.tempShipmentForm) {
+          if (!this.tempShipmentForm.get('volumeUom')?.value) {
+            this.tempShipmentForm.patchValue({ volumeUom: defaultCft }, { emitEvent: false });
+          }
+        }
       }, () => {
         this.volumeUomOptions.set([]);
       });
@@ -1684,10 +1714,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       ghuName: [''],
       ghuCode: ['', [Validators.required]],
       quantity: [null, [Validators.required, Validators.min(1)]],
-      weightUom: ['', [Validators.required]],
+      weightUom: ['KG', [Validators.required]],
       weight: [null, [Validators.required, Validators.min(1)]],
       totalWeight: [1, [Validators.required, Validators.min(1)]],
-      volumeUom: ['', [Validators.required]],
+      volumeUom: ['CFT', [Validators.required]],
       dimensions: [''],
       totalVolume: [1, [Validators.required, Validators.min(1)]],
       materialId: ['', [Validators.required]],
@@ -1960,6 +1990,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
     this.bookingForm.get('edd')?.valueChanges.subscribe(edd => {
       this.getRDDMinDate(edd);
+      if (edd) {
+        this.bookingForm.get('rdd')?.setValue(edd, { emitEvent: false });
+      }
     });
 
     // Wait for next tick to ensure form is properly initialized
@@ -2808,11 +2841,11 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         // Basic Information - in exact sequence as specified
 
         bookingRequestId: [''], // CN add-only: selected booking to prefill from
-        gcTypeId: [null], // CN Type for CN page
+        gcTypeId: [null, this.fromPage === 'CN' ? Validators.required : []], // CN Type for CN page
         gcDate: [new Date(), this.fromPage === 'CN' ? Validators.required : []],// for CN page
         customerPRRef: [''], // Should be Unique for same customer
         brDateTime: [new Date(), this.fromPage === 'BR' ? Validators.required : []], // Default System Date
-        loadWeightUom: [''],
+        loadWeightUom: ['KG'],
         loadWeight: [0],
         riskCoverAmount: ['',], // Risk Cover Amount,
         remarks: ['',], // Remarks
@@ -2854,6 +2887,11 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         shipmentDetails: this.fb.array([]),
         invoice: this.fb.array([]),
         documents: this.fb.array([]),
+      });
+
+      this.updateBillingPartyValidator();
+      this.bookingForm.get('dropByConsignor')?.valueChanges.subscribe(() => {
+        this.updateBillingPartyValidator();
       });
 
 
@@ -3535,9 +3573,19 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   // Shipment detail management - Refactored to use common functions
   addShipmentDetail(): void {
     // When opening add goods, add a default entry and reset form
+    const kgOpt = this.loadUomOptions().find((opt: any) =>
+      String(opt.value).toUpperCase() === 'KG' || String(opt.label).toUpperCase() === 'KG'
+    );
+    const defaultKg = kgOpt ? kgOpt.value : 'KG';
+
+    const cftOpt = this.volumeUomOptions().find((opt: any) =>
+      String(opt.value).toUpperCase() === 'CFT' || String(opt.label).toUpperCase() === 'CFT'
+    );
+    const defaultCft = cftOpt ? cftOpt.value : 'CFT';
+
     const defaultValues = {
       ghuid: '', ghuDescription: '', ghuCode: '', ghuName: '', serialNo: '', quantity: 1, weight: null, totalWeight: 1,
-      weightUom: '', volumeUom: '', dimensions: '', totalVolume: 1, materialId: '', goodsValue: null,
+      weightUom: defaultKg, volumeUom: defaultCft, dimensions: '', totalVolume: 1, materialId: '', goodsValue: null,
       hsnCode: '', materialGroup: '', isHazardous: false
     };
     this.addArrayItemGeneric(this.tempShipmentForm, this.editingShipmentIndex, defaultValues, 'Shipment');
@@ -4040,7 +4088,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   private getStepFields(step: number): string[] {
     const stepFields: { [key: number]: string[] } = {
-      1: ['bookingRequestId', 'customerPRRef', 'gcDate', 'gcType', 'brDateTime', 'customerName', 'customerCode', 'customerId', 'transportServiceTypeId', 'transportSubService', 'BookingService', 'consignorId', 'consignorCode', 'consignorName', 'consignorAddress', 'consigneeId', 'consigneeName', 'consigneeCode', 'consigneeEmail', 'consigneeMobile', 'consigneeAddress', 'customerContractId', 'edd', 'dropByConsignor', 'pickupByConsignee', 'rdd', 'riskCoverId', 'pickupDateTime', 'isHazardous', 'isContracted', 'isWalkinCustomer', 'riskCoverAmount', 'loadWeight', 'loadWeightUom', 'remarks', 'BookingService', 'servingBranchId', 'deliveryBranchId', 'vehicleTypeId', 'bookingBranchId'],
+      1: ['bookingRequestId', 'customerPRRef', 'gcDate', 'gcTypeId', 'brDateTime', 'customerName', 'customerCode', 'customerId', 'transportServiceTypeId', 'transportSubService', 'BookingService', 'consignorId', 'consignorCode', 'consignorName', 'consignorAddress', 'consigneeId', 'consigneeName', 'consigneeCode', 'consigneeEmail', 'consigneeMobile', 'consigneeAddress', 'customerContractId', 'edd', 'dropByConsignor', 'pickupByConsignee', 'rdd', 'riskCoverId', 'pickupDateTime', 'isHazardous', 'isContracted', 'isWalkinCustomer', 'riskCoverAmount', 'loadWeight', 'loadWeightUom', 'remarks', 'BookingService', 'servingBranchId', 'deliveryBranchId', 'vehicleTypeId', 'bookingBranchId'],
       2: ['shipmentDetails'], // Goods info - handled through array
       3: ['Charge'], // Charges - handled through array
       4: ['instructions'], // Instructions - handled through array
@@ -4569,6 +4617,27 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     }
   }
 
+  /** Sets or clears Required validator on billingPartyId based on fromPage and dropByConsignor flag */
+  updateBillingPartyValidator(): void {
+    const control = this.bookingForm?.get('billingPartyId');
+    if (!control) return;
+
+    const dropByConsignor = !!this.bookingForm?.get('dropByConsignor')?.value;
+    const isRequired = this.fromPage === 'CN' || dropByConsignor;
+
+    if (isRequired) {
+      if (!control.hasValidator(Validators.required)) {
+        control.setValidators([Validators.required]);
+        control.updateValueAndValidity({ emitEvent: false });
+      }
+    } else {
+      if (control.hasValidator(Validators.required)) {
+        control.clearValidators();
+        control.updateValueAndValidity({ emitEvent: false });
+      }
+    }
+  }
+
   /** Returns list of visible invalid required fields for the validation error popup */
   getValidationErrors(): { field: string; errorType: string; message: string }[] {
     const errors: { field: string; errorType: string; message: string }[] = [];
@@ -4576,7 +4645,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       customerPRRef: this.t('label.customerRef', 'Customer Ref#'),
       brDateTime: this.t('label.bookingRequestDate', 'Booking Request Date'),
       gcDate: this.t('label.cnDate', 'CN Date'),
-      gcTypeId: this.t('label.gcType', 'GC Type'),
+      gcTypeId: this.t('label.cnType', 'CN Type'),
       customerId: this.t('label.customer', 'Customer'),
       transportServiceTypeId: this.t('label.transportServiceType', 'Transport Service Type'),
       transportSubService: this.t('label.transportSubService', 'Transport Sub Service'),
@@ -4962,6 +5031,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       const eddDate = new Date(pickupDateTime);
       eddDate.setHours(eddDate.getHours() + this.hoursToAdd);
       this.bookingForm.get('edd')?.setValue(eddDate);
+      this.bookingForm.get('rdd')?.setValue(eddDate);
     }
   }
 
@@ -5189,6 +5259,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   }
 
   onCheckboxNeedPickupChange(): void {
+    this.updateBillingPartyValidator();
     this.fetchJobLegs();
   }
 
