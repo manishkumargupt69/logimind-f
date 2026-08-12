@@ -74,8 +74,9 @@ export class ServiceMasterComponent implements OnDestroy {
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
       ...extra,
       include: {
-        serviceName: {select : {id:true, itemName:true, nameCode:true}},
-        cnType: {select :{codeValue:true, id:true}}
+        serviceName: { select: { id: true, itemName: true, nameCode: true } },
+        cnType: { select: { codeValue: true, id: true } },
+        SubService: true
       }
     };
   }
@@ -173,9 +174,8 @@ export class ServiceMasterComponent implements OnDestroy {
     const selected = Array.isArray(row) ? row[0] : row;
     this.router.navigate(['/master/config/service/service-edit'], {
       state: {
-        ...selected,
-        viewOnly: true,
-        returnUrl: this.router.url
+        row: selected,
+        viewOnly: true
       }
     });
   }

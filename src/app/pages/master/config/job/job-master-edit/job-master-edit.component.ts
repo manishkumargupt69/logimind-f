@@ -195,20 +195,22 @@ export class JobMasterEditComponent implements OnInit {
     // UOM response transform: API returns [{options: ['kg','g',...]}], flatten for lazy dropdown
     readonly uomResponseTransform = (res: any): any[] =>
         (res?.data?.data || []).flatMap((item: any) =>
-            (item.optionDetails || []).map((option: any) => ({ label: option.aliasName||option.value, value: option.value }))
+            (item.optionDetails || []).map((option: any) => ({ label: option.aliasName || option.value, value: option.value }))
         );
 
     // Static payloads for lazy dropdowns
     readonly lazyPayloads = {
         role: { limit: 25, page: 1, sortBy: 'nameCode', sortOrder: 'asc', select: { id: true, nameCode: true } },
-        uom: { filters: { type: { codeValue: 'Weight' } }, select: {
-                      "id": true,
-                      "typeId": true,
-                      "description": true,
-                      "type": { select: { codeType: true, id: true } },
-                      "options": true
+        uom: {
+            filters: { type: { codeValue: 'Weight' } }, select: {
+                "id": true,
+                "typeId": true,
+                "description": true,
+                "type": { select: { codeType: true, id: true } },
+                "options": true
 
-                    }, sortBy: 'options', sortOrder: 'asc' },
+            }, sortBy: 'options', sortOrder: 'asc'
+        },
         equipment: { limit: 25, page: 1, sortBy: 'nameCode', sortOrder: 'asc', select: { id: true, nameCode: true }, filters: { itemType: { codeValue: 'Equipment' } } },
         location: { limit: 25, page: 1, sortBy: 'codeValue', sortOrder: 'asc', select: { id: true, codeType: true, codeValue: true }, filters: { codeType: 'EquipmentUseLocation' } },
         buildingConfig: { limit: 25, page: 1, sortBy: 'codeValue', sortOrder: 'asc', select: { id: true, codeType: true, codeValue: true }, filters: { codeType: 'Building Configuration' } },
@@ -287,7 +289,7 @@ export class JobMasterEditComponent implements OnInit {
     };
     // Job master payload needs the full include for template prefill on selection
     jobMasterLazyPayload: any = {
-        limit: 25, page: 1, sortBy: 'createdAt', sortOrder: 'desc',
+        limit: 25, page: 1, sortBy: 'nameCode', sortOrder: 'asc',
         include: this.jobMasterSearchInclude
     };
 

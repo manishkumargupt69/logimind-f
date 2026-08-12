@@ -35,6 +35,7 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
   private apiService = inject(ApiClientService);
 
   private safeUrlCache = new Map<string, SafeResourceUrl>();
+  private pendingWorkGroupRequests = new Set<string>();
 
   @Input({ required: true }) formArray!: FormArray;
   @Input() workGroupOptions: DropdownOption[] = [];
@@ -177,16 +178,9 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['formArray']) {
+    if (changes['formArray'] && !changes['formArray'].firstChange) {
       this.initFormArraySubscriptions();
       this._refreshComplaintsTableData();
-      this.formArray.valueChanges
-        .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe(() => {
-          this.initFormArraySubscriptions();
-          this._refreshComplaintsTableData();
-          this.cdr.markForCheck();
-        });
     }
   }
 
@@ -221,7 +215,9 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
   loadWorkItemOptions(workGroupId: string | null): void {
     if (!workGroupId) return;
     const currentMap = this.workItemOptionsMap();
-    if (currentMap.has(workGroupId)) return;
+    if (currentMap.has(workGroupId) || this.pendingWorkGroupRequests.has(workGroupId)) return;
+
+    this.pendingWorkGroupRequests.add(workGroupId);
 
     const payload = {
       page: 1,
@@ -239,6 +235,7 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
 
     this.apiService.post<any>('item/search-item', payload).subscribe({
       next: (res) => {
+        this.pendingWorkGroupRequests.delete(workGroupId);
         const data = res?.data?.data || [];
         const options: DropdownOption[] = data.map((item: any) => ({
           label: item.nameCode || item.itemName || item.itemCode || 'Unknown Item',
@@ -250,7 +247,12 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
         this.cdr.markForCheck();
       },
       error: (err) => {
+        this.pendingWorkGroupRequests.delete(workGroupId);
         console.error('Failed to load work items for group', workGroupId, err);
+        const newMap = new Map(this.workItemOptionsMap());
+        newMap.set(workGroupId, []);
+        this.workItemOptionsMap.set(newMap);
+        this.cdr.markForCheck();
       }
     });
   }
@@ -311,6 +313,12 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
   saveRow(origIdx: number, row?: FormGroup): void {
     const targetRow = row || (this.formArray.at(origIdx) as FormGroup);
     if (!targetRow) return;
+
+    // Sync primary workItemId from multi-select workItemIds if available before validation
+    const currentWorkItemIds: string[] = targetRow.get('workItemIds')?.value || [];
+    if (currentWorkItemIds.length > 0) {
+      targetRow.get('workItemId')?.setValue(currentWorkItemIds[0], { emitEvent: false });
+    }
 
     targetRow.markAllAsTouched();
     if (targetRow.invalid) {
@@ -591,9 +599,19 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
           );
           const filtered = selectedIds.filter(id => id !== itemVal);
           row.get('workItemIds')?.setValue(filtered);
+          row.get('workItemId')?.setValue(filtered[0] || null);
           this.cdr.markForCheck();
           return;
         }
+      }
+    }
+    const firstId = selectedIds[0] || null;
+    row.get('workItemId')?.setValue(firstId, { emitEvent: false });
+    if (firstId && wgId) {
+      const options = this.getWorkItemOptions(wgId);
+      const foundOpt = options.find(o => String(o.value) === String(firstId));
+      if (foundOpt) {
+        row.get('workItemName')?.setValue(foundOpt.label, { emitEvent: false });
       }
     }
     this.cdr.markForCheck();
@@ -625,9 +643,14 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
     const wiCtrl = row.get('workItemId');
     const wisCtrl = row.get('workItemIds');
 
+    // Sync workItemId from workItemIds if available
+    const currentWis: string[] = wisCtrl?.value || [];
+    if (currentWis.length > 0 && !wiCtrl?.value) {
+      wiCtrl?.setValue(currentWis[0], { emitEvent: false });
+    }
+
     if (checked) {
       wgCtrl?.setValidators([Validators.required]);
-      wiCtrl?.setValidators([Validators.required]);
       wisCtrl?.setValidators([Validators.required]);
     } else {
       wgCtrl?.clearValidators();
@@ -730,7 +753,7 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
         const objUrl = URL.createObjectURL(this.audioBlob);
         this.audioUrl = this.sanitizer.bypassSecurityTrustResourceUrl(objUrl);
         this.isRecording = false;
-        
+
         // Stop all tracks
         stream.getTracks().forEach(track => track.stop());
         this.cdr.markForCheck();
