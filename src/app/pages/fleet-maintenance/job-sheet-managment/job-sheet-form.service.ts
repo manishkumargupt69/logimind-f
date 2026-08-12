@@ -128,8 +128,8 @@ export class JobSheetFormService {
     return this.apiClient.post<any>(JOB_SHEET_MANAGMENT_ENDPOINTS.GET_ALL, payload);
   }
 
-  getJobSheetDetail(id: string): Observable<any> {
-    return this.apiClient.post<any>(`${JOB_SHEET_MANAGMENT_ENDPOINTS.GET_DETAIL}/${id}`, {
+  getJobSheetDetail(id: string, customPayload?: any): Observable<any> {
+    const payload = customPayload || {
       include: {
         "ormDetails": true,
         attachments: true,
@@ -203,7 +203,8 @@ export class JobSheetFormService {
           }
         },
       },
-    });
+    };
+    return this.apiClient.post<any>(`${JOB_SHEET_MANAGMENT_ENDPOINTS.GET_DETAIL}/${id}`, payload);
   }
 
   addJobSheet(payload: Partial<JobSheetPayload>): Observable<any> {
@@ -351,7 +352,7 @@ export class JobSheetFormService {
       sortBy: 'createdAt',
       sortOrder: 'desc',
       select: {
-        purchaseDate: true,
+        registrationDate: true,
         initialKm: true,
         vehicleNumber: true
       },
@@ -401,7 +402,7 @@ export class JobSheetFormService {
    */
   getPreventiveScheduleByModelId(modelName: string, kmRun: number = 0, calculatedDays: number | null = null): Observable<any> {
     const periodFilter = calculatedDays !== null
-      ? { periodDays: { lte: calculatedDays } }
+      ? { periodDays: { lte: calculatedDays, gt: 0 } }
       : { periodDays: { gt: 0 } };
 
     return this.apiClient.post<any>(MASTER_PREVENTIVE.GET_ALL, {
@@ -418,7 +419,7 @@ export class JobSheetFormService {
         details: {
           where: {
             OR: [
-              { everyRunKm: { lte: kmRun } },
+              { everyRunKm: { lte: kmRun, gt: 0 } },
               periodFilter
             ]
           },

@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiClientService } from '@/core/api/api-client.service';
-import { ORM_FLEET_MAINTENANCE, JOBSHEET_MECHANIC_WORK, MASTER_MECHANIC, VEHICLE_DAILY_KILOMETER_ENDPOINTS, VEHICLE_STATUS_LOG_ENDPOINTS, TYRE_MASTER_ENDPOINTS } from '@/apiEndPoint';
+import { ORM_FLEET_MAINTENANCE, JOBSHEET_MECHANIC_WORK, MASTER_MECHANIC, VEHICLE_DAILY_KILOMETER_ENDPOINTS, VEHICLE_STATUS_LOG_ENDPOINTS, TYRE_MASTER_ENDPOINTS, JOB_SHEET_MANAGMENT_ENDPOINTS } from '@/apiEndPoint';
 
 @Injectable({
   providedIn: 'root'
@@ -31,6 +31,10 @@ export class FleetMaintenanceService {
 
   searchJobSheets(payload: any): Observable<any> {
     return this.apiClient.post<any>(JOBSHEET_MECHANIC_WORK.GET_ALL, payload);
+  }
+
+  searchJobSheetForAudio(payload: any): Observable<any> {
+    return this.apiClient.post<any>(JOB_SHEET_MANAGMENT_ENDPOINTS.GET_ALL, payload);
   }
 
   startWork(id: string, data: any): Observable<any> {
