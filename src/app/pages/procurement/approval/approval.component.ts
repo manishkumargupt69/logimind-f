@@ -475,6 +475,7 @@ export class ApprovalComponent implements OnInit, OnDestroy {
         material.approvedQty === null ||
         material.approvedQty === undefined ||
         Number.isNaN(Number(material.approvedQty)) ||
+        material.approvedQty < 0 ||
         material.approvedQty > material.requiredQty
       ) {
         this.isJobSheetMaterialsInvalid = true;

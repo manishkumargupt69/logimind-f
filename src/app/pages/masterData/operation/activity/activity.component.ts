@@ -68,8 +68,12 @@ export class ActivityComponent implements OnDestroy {
       ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
-      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),      ...extra,
-      include: { taskActions: true, taskInstructions: { include: { instruction: true } } },
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}), ...extra,
+      include: {
+        taskActions: true, status: { select: { codeValue: true } },
+        jobMaster: { select: { jobName: true } },
+        jobMasterData: { select: { nameCode: true } }, taskInstructions: { include: { instruction: true } }
+      },
       filters: { jobMasterId: null }
     };
   }

@@ -52,9 +52,10 @@
                 <i class="pi pi-folder mr-1 text-xs"></i>
                 Folder Name <span class="text-red-500">*</span>
               </label>
-              <p-dropdown [(ngModel)]="selectedDuplicateFolder" [options]="duplicateFolderOptions" optionLabel="label"
-                optionValue="value" placeholder="Select folder" styleClass="w-full duplicate-folder-dropdown"
-                [showClear]="true" [filter]="true" [appendTo]="'body'"></p-dropdown>
+              <app-lazy-dropdown [(ngModel)]="selectedDuplicateFolder" [endpoint]="aiSubDocumentTypeUrl"
+                [payload]="duplicateFolderPayload" optionLabel="nameCode" optionValue="nameCode"
+                placeholder="Select folder" [showClear]="true">
+              </app-lazy-dropdown>
             </div>
 
             <div *ngIf="isClassifyDocumentCheck" class="flex flex-col gap-3">

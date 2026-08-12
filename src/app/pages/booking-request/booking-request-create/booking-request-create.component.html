@@ -149,7 +149,7 @@
 
               <div class="form-field" *ngIf="isFieldVisible('gcTypeId') && fromPage==='CN'">
                 <label for="gcTypeId">
-                  {{ t('label.cnType', 'CN Type') }} <span class="required">*</span>
+                  {{ t('label.cnType', 'CN Type') }} <span class="required" *ngIf="isFieldRequired('gcTypeId')">*</span>
                 </label>
                 <app-lazy-dropdown
                   id="gcTypeId"
@@ -1437,15 +1437,15 @@
                 <h5 class="summary-title">{{ t('label.chargeSummary', 'Charge Summary') }}</h5>
                 <div class="summary-grid">
                   <div class="summary-item">
-                    <span class="summary-label">{{ t('label.totalWeight', 'Total Weight (TON, ') }}</span>
+                    <span class="summary-label">{{ t('label.totalWeightTon', 'Total Weight (Ton):') }}</span>
                     <span class="summary-value">{{ getTotalWeightTonSummary() | number:'1.3-3' }}</span>
                   </div>
                   <div class="summary-item">
-                    <span class="summary-label">{{ t('label.totalDistance', 'Total Distance (KM, ') }}</span>
+                    <span class="summary-label">{{ t('label.totalDistanceKm', 'Total Distance (KM):') }}</span>
                     <span class="summary-value">{{ getTotalDistanceKmSummary() | number:'1.3-3' }}</span>
                   </div>
                   <div class="summary-item">
-                    <span class="summary-label">{{ t('label.totalVolume', 'Total Volume (CFT, ') }}</span>
+                    <span class="summary-label">{{ t('label.totalVolumeCft', 'Total Volume (CFT):') }}</span>
                     <span class="summary-value">{{ getTotalVolumeCftSummary() | number:'1.3-3' }}</span>
                   </div>
                   <div class="summary-item">

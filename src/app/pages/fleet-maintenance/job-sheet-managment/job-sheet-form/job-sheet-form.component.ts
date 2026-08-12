@@ -1066,6 +1066,11 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
             ...(foundStockStatusId ? { stockStatusId: foundStockStatusId } : {}),
             ...(foundStockStatusName ? { stockStatusName: foundStockStatusName } : {})
           });
+          if (qty <= 0) {
+            this.utilityService.showWarn(
+              this.t('errorMessages.materialAvailableQtyZeroWarning', 'Selected material has 0 available quantity in stock.')
+            );
+          }
           this.cdr.markForCheck();
         }
       });
@@ -1258,6 +1263,15 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     if (this.store.materialForm.invalid) return;
 
     const formVal = this.store.materialForm.getRawValue();
+
+    // Prevent adding material if available quantity (stockQty) is 0 or less
+    const availQtyVal = Number(formVal.availableQty) || 0;
+    if (availQtyVal <= 0) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.materialAvailableQtyZero', 'Selected material cannot be added because Available Quantity is 0.')
+      );
+      return;
+    }
 
     // Duplicate material row safeguard
     const isDuplicate = this.materials.controls.some((ctrl, i) => {
@@ -2816,134 +2830,134 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
               this.preventiveMaintenances.controls.map(c => c.get('workItemId')?.value).filter(Boolean)
             );
 
-          const items: any[] = [];
-          schedules.forEach(schedule => {
-            const details: any[] = schedule.details || [];
-            details.forEach(detail => {
-              const workGroupId = detail.workGroup?.id || null;
-              const workGroupName = detail.workGroup?.itemWorkSubGroup?.codeValue || '';
-              const workItemId = detail.workItem?.id || null;
-              const workItemName = detail.workItem?.nameCode || detail.workItem?.itemName || '';
+            const items: any[] = [];
+            schedules.forEach(schedule => {
+              const details: any[] = schedule.details || [];
+              details.forEach(detail => {
+                const workGroupId = detail.workGroup?.id || null;
+                const workGroupName = detail.workGroup?.itemWorkSubGroup?.codeValue || '';
+                const workItemId = detail.workItem?.id || null;
+                const workItemName = detail.workItem?.nameCode || detail.workItem?.itemName || '';
 
-              // Skip if this workItem is already in the list (manual/complaint row)
-              if (workItemId && existingWorkItemIds.has(workItemId)) return;
+                // Skip if this workItem is already in the list (manual/complaint row)
+                if (workItemId && existingWorkItemIds.has(workItemId)) return;
 
-              items.push({
-                selected: undefined, // let it calculate automatically
-                additional: false,
-                isPreventive: true,
-                isRemoved: false,
-                scheduleDetailId: detail.id || null,
-                workGroupId,
-                workItemId,
-                remarks: '',
-                workGroupName,
-                workItemName,
-                everyRunKm: detail.everyRunKm,
-                periodDays: detail.periodDays,
-                mandatory: detail.mandatory
+                items.push({
+                  selected: undefined, // let it calculate automatically
+                  additional: false,
+                  isPreventive: true,
+                  isRemoved: false,
+                  scheduleDetailId: detail.id || null,
+                  workGroupId,
+                  workItemId,
+                  remarks: '',
+                  workGroupName,
+                  workItemName,
+                  everyRunKm: detail.everyRunKm,
+                  periodDays: detail.periodDays,
+                  mandatory: detail.mandatory
+                });
               });
             });
-          });
 
-          const workItemIds = items.map(item => item.workItemId).filter(id => !!id);
-          const processAndAddItems = (latestWorkMap?: Map<string, any>) => {
-            const doMap = () => {
-              items.forEach(item => {
-                const lastWork = latestWorkMap?.get(item.workItemId);
-                const lastJobKmRunVal = lastWork ? (lastWork.kmReading ?? null) : null;
-                const lastJobDateVal = lastWork ? (lastWork.currentDate || lastWork.createdAt || null) : null;
-                const lastJobSheetNumberVal = lastWork ? (lastWork.jobSheet?.jobSheetNumber || lastWork.jobSheetId || null) : null;
+            const workItemIds = items.map(item => item.workItemId).filter(id => !!id);
+            const processAndAddItems = (latestWorkMap?: Map<string, any>) => {
+              const doMap = () => {
+                items.forEach(item => {
+                  const lastWork = latestWorkMap?.get(item.workItemId);
+                  const lastJobKmRunVal = lastWork ? (lastWork.kmReading ?? null) : null;
+                  const lastJobDateVal = lastWork ? (lastWork.currentDate || lastWork.createdAt || null) : null;
+                  const lastJobSheetNumberVal = lastWork ? (lastWork.jobSheet?.jobSheetNumber || lastWork.jobSheetId || null) : null;
 
-                const fallbackKm = (lastJobKmRunVal !== null && lastJobKmRunVal !== undefined)
-                  ? Number(lastJobKmRunVal)
-                  : (this.store.vehicleInfo?.initialKm ?? 0);
+                  const fallbackKm = (lastJobKmRunVal !== null && lastJobKmRunVal !== undefined)
+                    ? Number(lastJobKmRunVal)
+                    : (this.store.vehicleInfo?.initialKm ?? 0);
 
-                const fallbackDate = lastJobDateVal
-                  || this.store.vehicleInfo?.purchaseDate
-                  || this.store.vehicleInfo?.registrationDate
-                  || null;
+                  const fallbackDate = lastJobDateVal
+                    || this.store.vehicleInfo?.purchaseDate
+                    || this.store.vehicleInfo?.registrationDate
+                    || null;
 
-                const res = this.store.calculateDueStatusWithValues({
-                  lastJobKmRun: fallbackKm,
-                  lastJobDate: fallbackDate,
-                  everyRunKm: item.everyRunKm,
-                  periodDays: item.periodDays,
-                  currentKm: this.store.currentKm
+                  const res = this.store.calculateDueStatusWithValues({
+                    lastJobKmRun: fallbackKm,
+                    lastJobDate: fallbackDate,
+                    everyRunKm: item.everyRunKm,
+                    periodDays: item.periodDays,
+                    currentKm: this.store.currentKm
+                  });
+                  console.log("days : ", res)
+                  const overdueKmVal = res.overDueKm !== undefined ? res.overDueKm : null;
+                  const overdueDaysVal = res.overDueDays !== undefined ? res.overDueDays : null;
+                  const isDue = (overdueKmVal !== null && overdueKmVal > 0) || (overdueDaysVal !== null && overdueDaysVal > 0);
+
+                  item.lastJobKmRun = lastJobKmRunVal;
+                  item.lastJobDate = lastJobDateVal;
+                  item.lastJobSheetNumber = lastJobSheetNumberVal;
+                  item.dueKm = item.everyRunKm ? (fallbackKm + item.everyRunKm) : null;
+                  item.dueDate = res.dueDate || null;
+                  item.overdueKm = overdueKmVal;
+                  item.overdueDays = overdueDaysVal;
+                  item.selected = isDue;
                 });
-                console.log("days : ", res)
-                const overdueKmVal = res.overDueKm !== undefined ? res.overDueKm : null;
-                const overdueDaysVal = res.overDueDays !== undefined ? res.overDueDays : null;
-                const isDue = (overdueKmVal !== null && overdueKmVal > 0) || (overdueDaysVal !== null && overdueDaysVal > 0);
 
-                item.lastJobKmRun = lastJobKmRunVal;
-                item.lastJobDate = lastJobDateVal;
-                item.lastJobSheetNumber = lastJobSheetNumberVal;
-                item.dueKm = item.everyRunKm ? (fallbackKm + item.everyRunKm) : null;
-                item.dueDate = res.dueDate || null;
-                item.overdueKm = overdueKmVal;
-                item.overdueDays = overdueDaysVal;
-                item.selected = isDue;
-              });
-
-              // Auto-populate all PM schedule items (overdue items selected by default)
-              items.forEach(item => this.addPmItem(item));
-              this.cdr.markForCheck();
+                // Auto-populate all PM schedule items (overdue items selected by default)
+                items.forEach(item => this.addPmItem(item));
+                this.cdr.markForCheck();
+              };
+              doMap();
             };
-            doMap();
-          };
 
-          if (workItemIds.length > 0 && this.store.vehicleNumber) {
-            this.facade.getPreviousWorkDone(workItemIds, this.store.vehicleNumber, workItemIds.length).subscribe({
-              next: (resData) => {
-                const latestWorkMap = new Map<string, any>();
-                (resData || []).forEach((work: any) => {
-                  const wId = work.workItem?.id || work.workItemId;
-                  if (wId && !latestWorkMap.has(wId)) {
-                    latestWorkMap.set(wId, work);
+            if (workItemIds.length > 0 && this.store.vehicleNumber) {
+              this.facade.getPreviousWorkDone(workItemIds, this.store.vehicleNumber, workItemIds.length).subscribe({
+                next: (resData) => {
+                  const latestWorkMap = new Map<string, any>();
+                  (resData || []).forEach((work: any) => {
+                    const wId = work.workItem?.id || work.workItemId;
+                    if (wId && !latestWorkMap.has(wId)) {
+                      latestWorkMap.set(wId, work);
+                    }
+                  });
+                  processAndAddItems(latestWorkMap);
+                },
+                error: () => {
+                  processAndAddItems();
+                }
+              });
+            } else {
+              processAndAddItems();
+            }
+          } else {
+            // If we have PM items loaded from backend, update their schedule detail properties (like mandatory)
+            this.preventiveMaintenances.controls.forEach(ctrl => {
+              const wId = ctrl.get('workItemId')?.value;
+              if (wId) {
+                const schedDetail = this.store.findScheduleDetail(wId);
+                if (schedDetail) {
+                  if (ctrl.get('mandatory')?.value === null || ctrl.get('mandatory')?.value === undefined || ctrl.get('mandatory')?.value === false) {
+                    ctrl.get('mandatory')?.setValue(schedDetail.mandatory || false, { emitEvent: false });
                   }
-                });
-                processAndAddItems(latestWorkMap);
-              },
-              error: () => {
-                processAndAddItems();
+                  if (ctrl.get('scheduleDetailId')?.value === null) {
+                    ctrl.get('scheduleDetailId')?.setValue(schedDetail.id || null, { emitEvent: false });
+                  }
+                  if (ctrl.get('everyRunKm')?.value === null || ctrl.get('everyRunKm')?.value === undefined) {
+                    ctrl.get('everyRunKm')?.setValue(schedDetail.everyRunKm || null, { emitEvent: false });
+                  }
+                  if (ctrl.get('periodDays')?.value === null || ctrl.get('periodDays')?.value === undefined) {
+                    ctrl.get('periodDays')?.setValue(schedDetail.periodDays || null, { emitEvent: false });
+                  }
+                }
               }
             });
-          } else {
-            processAndAddItems();
+            this.preventiveMaintenances.updateValueAndValidity();
+            this.cdr.markForCheck();
           }
-        } else {
-          // If we have PM items loaded from backend, update their schedule detail properties (like mandatory)
-          this.preventiveMaintenances.controls.forEach(ctrl => {
-            const wId = ctrl.get('workItemId')?.value;
-            if (wId) {
-              const schedDetail = this.store.findScheduleDetail(wId);
-              if (schedDetail) {
-                if (ctrl.get('mandatory')?.value === null || ctrl.get('mandatory')?.value === undefined || ctrl.get('mandatory')?.value === false) {
-                  ctrl.get('mandatory')?.setValue(schedDetail.mandatory || false, { emitEvent: false });
-                }
-                if (ctrl.get('scheduleDetailId')?.value === null) {
-                  ctrl.get('scheduleDetailId')?.setValue(schedDetail.id || null, { emitEvent: false });
-                }
-                if (ctrl.get('everyRunKm')?.value === null || ctrl.get('everyRunKm')?.value === undefined) {
-                  ctrl.get('everyRunKm')?.setValue(schedDetail.everyRunKm || null, { emitEvent: false });
-                }
-                if (ctrl.get('periodDays')?.value === null || ctrl.get('periodDays')?.value === undefined) {
-                  ctrl.get('periodDays')?.setValue(schedDetail.periodDays || null, { emitEvent: false });
-                }
-              }
-            }
-          });
-          this.preventiveMaintenances.updateValueAndValidity();
+        },
+        error: () => {
+          this.store.pmScheduleLoaded = true;
+          this.pmLoading = false;
           this.cdr.markForCheck();
         }
-      },
-      error: () => {
-        this.store.pmScheduleLoaded = true;
-        this.pmLoading = false;
-        this.cdr.markForCheck();
-      }
-    });
+      });
     };
 
     if (this.store.vehicleNumber && !this.store.vehicleInfoFetched) {
