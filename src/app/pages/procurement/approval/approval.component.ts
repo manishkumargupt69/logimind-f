@@ -323,7 +323,42 @@ export class ApprovalComponent implements OnInit, OnDestroy {
       this.isJobSheetMaterialsInvalid = false;
       this.remarks = '';
 
-      this.jobSheetService.getJobSheetDetail(jobSheetId).subscribe({
+      const payload = {
+        select: {
+          materialRequirements: {
+            where: {
+              status: 'Pending'
+            },
+            include: {
+              itemGroup: {
+                select: {
+                  id: true,
+                  itemGroupName: true,
+                  nameCode: true
+                }
+              },
+              itemSubGroup: {
+                select: {
+                  id: true,
+                  nameCode: true
+                }
+              },
+              item: {
+                select: {
+                  nameCode: true,
+                  itemName: true,
+                  id: true
+                }
+              }
+            },
+            orderBy: {
+              lineNo: 'asc'
+            }
+          }
+        }
+      };
+
+      this.jobSheetService.getJobSheetDetail(jobSheetId, payload).subscribe({
         next: (response) => {
           this.loadingJobSheetDetails = false;
           const detail = response?.data?.data || response?.data || response || {};

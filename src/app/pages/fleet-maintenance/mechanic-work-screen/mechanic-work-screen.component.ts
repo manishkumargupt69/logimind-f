@@ -5,6 +5,7 @@ import { MasterListComponent } from '@/shared/master-list.component';
 import { UtilityService } from '@/layout/service/utility.service';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { FleetMaintenanceService } from '../fleet-maintenance.service';
+import { SimpleDocumentUploadComponent, UploadedFile, FileUploadConfig } from '@/shared/components/simple-document-upload/simple-document-upload.component';
 import { environment } from 'src/environment/environment';
 import { DialogModule } from 'primeng/dialog';
 import { ButtonModule } from 'primeng/button';
@@ -32,7 +33,8 @@ import type { ColDef } from 'ag-grid-community';
     TextareaModule,
     DatePickerModule,
     CalendarModule,
-    TableModule
+    TableModule,
+    SimpleDocumentUploadComponent
   ],
   templateUrl: './mechanic-work-screen.component.html',
   styleUrl: './mechanic-work-screen.component.scss'
@@ -47,6 +49,7 @@ export class MechanicWorkScreenComponent implements OnInit {
   readonly t = this.translationService.translate.bind(this.translationService);
 
   readonly tableKey = 'MECHANIC-WORK';
+  readonly window = window;
 
   rowData: any[] = [];
   columnDefs: ColDef[] = [];
@@ -58,6 +61,11 @@ export class MechanicWorkScreenComponent implements OnInit {
   showHoldDialog = false;
   showResumeDialog = false;
   showEndDialog = false;
+  showDetailDialog = false;
+
+  detailData: any = null;
+  isLoadingDetail = false;
+  instructionAudioFiles: UploadedFile[] = [];
 
   startForm: FormGroup;
   holdForm: FormGroup;
@@ -68,9 +76,27 @@ export class MechanicWorkScreenComponent implements OnInit {
   materialsList: any[] = [];
   isLoadingMaterials = false;
 
+  // ─── Per-dialog file buckets ──────────────────────────────────────────────
+  startFiles: UploadedFile[] = [];
+  holdFiles: UploadedFile[] = [];
+  resumeFiles: UploadedFile[] = [];
+  endFiles: UploadedFile[] = [];
+
+  // ─── Shared file upload config ───────────────────────────────────────────
+  readonly fileUploadConfig: FileUploadConfig = {
+    maxFileSize: 10,
+    allowedFileTypes: ['.pdf', '.jpg', '.jpeg', '.png', '.doc', '.docx', '.xlsx', '.xls'],
+    multipleFiles: true,
+    showPreview: true,
+    showDownload: true,
+    showDelete: true,
+    viewMode: 'both',
+    groupByDocumentType: false,
+  };
+
   constructor() {
     this.startForm = this.fb.group({
-      startDate: [new Date(), Validators.required],
+      startDate: ['', Validators.required],
       remarks: ['']
     });
 
@@ -124,13 +150,18 @@ export class MechanicWorkScreenComponent implements OnInit {
           }
         },
         "workItem": {
-          "nameCode": true
+          "id": true,
+          "nameCode": true,
+          "itemName": true,
+          "itemCode": true
         },
         "jobSheet": {
+          "jobSheetNumber": true,
           "vehicleNumber": true,
           "vehicleInDate": true,
           "locationName": true
-        }
+        },
+        "documents": true
       },
     };
 
@@ -161,6 +192,10 @@ export class MechanicWorkScreenComponent implements OnInit {
     return !!this.selectedRow && !this.selectedRow.endDate && !this.selectedRow.startDate;
   }
 
+  get button5Enable(): boolean {
+    return !!this.selectedRow;
+  }
+
   private getNormalizedStatus(status?: string): string {
     return (status || '').toLowerCase().replace(/\s+/g, '');
   }
@@ -186,48 +221,123 @@ export class MechanicWorkScreenComponent implements OnInit {
     this.cdr.markForCheck();
   }
 
+  // ─── Dialog open actions ─────────────────────────────────────────────────
+
+  onViewAction(): void {
+    if (!this.selectedRow) return;
+
+    this.detailData = this.selectedRow;
+    this.isLoadingDetail = true;
+    this.showDetailDialog = true;
+    this.instructionAudioFiles = [];
+    this.cdr.markForCheck();
+
+    const payload = {
+      page: 1,
+      limit: 20,
+      sortBy: 'createdAt',
+      sortOrder: 'desc',
+      search: '',
+      select: {
+        preventiveMaintenances: {
+          where: {
+            workItemId: this.selectedRow.workItem?.id
+          },
+          select: {
+            attachments: {
+              select: {
+                id: true,
+                moduleName: true,
+                documentType: true,
+                documentNumber: true,
+                attachmentUrl: true,
+                signedUrl: true
+              }
+            }
+          },
+          orderBy: {
+            lineNo: 'asc'
+          }
+        },
+        driverComplaints: {
+          where: {
+            workItemId: this.selectedRow.workItem?.id,
+            moveToWorkList: true
+          },
+          select: {
+            attachments: true
+          }
+        }
+      },
+      filters: {
+        jobSheetNumber: this.selectedRow.jobSheet?.jobSheetNumber
+      }
+    };
+
+    this.fleetMaintenanceService.searchJobSheetForAudio(payload).subscribe({
+      next: (res) => {
+        const js = res?.data?.data?.[0];
+        let audios: any[] = [];
+        if (js) {
+          const pmDocs = (js.preventiveMaintenances || []).flatMap((pm: any) => pm.attachments || []);
+          const dcDocs = (js.driverComplaints || []).flatMap((dc: any) => dc.attachments || []);
+          audios = [...pmDocs, ...dcDocs];
+        }
+        
+        // Map to UploadedFile structure if needed, but simple-document-upload can handle raw objects usually 
+        // as long as they have id, attachmentUrl etc.
+        this.instructionAudioFiles = audios;
+        this.isLoadingDetail = false;
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.isLoadingDetail = false;
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  closeDetailDialog(): void {
+    this.showDetailDialog = false;
+    this.detailData = null;
+    this.instructionAudioFiles = [];
+    this.cdr.markForCheck();
+  }
+
   onStartAction(): void {
-    if (!this.selectedRow) {
-      return;
-    }
+    if (!this.selectedRow) return;
 
     const now = new Date();
     this.maxDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59);
-    this.startForm.reset();
-    this.startForm.patchValue({
-      startDate: now,
-      remarks: ''
-    });
+    // Use datetime-local string — avoids p-calendar OnPush dialog timing bug
+    this.startForm.setValue({ startDate: this.toDatetimeLocal(now), remarks: '' });
+    this.startFiles = [];
     this.showStartDialog = true;
     this.cdr.markForCheck();
   }
 
   onHoldAction(): void {
     const status = this.getNormalizedStatus(this.selectedRow?.status?.codeValue);
-    if (!this.selectedRow || (status !== 'started' && status !== 'resumed')) {
-      return;
-    }
+    if (!this.selectedRow || (status !== 'started' && status !== 'resumed')) return;
 
-    this.holdForm.reset({ remarks: '' });
+    this.holdForm.setValue({ remarks: '' });
+    this.holdFiles = [];
     this.showHoldDialog = true;
     this.cdr.markForCheck();
   }
 
   onResumeAction(): void {
     const status = this.getNormalizedStatus(this.selectedRow?.status?.codeValue);
-    if (!this.selectedRow || status !== 'onhold') {
-      return;
-    }
+    if (!this.selectedRow || status !== 'onhold') return;
 
-    this.resumeForm.reset({ remarks: '' });
+    this.resumeForm.setValue({ remarks: '' });
+    this.resumeFiles = [];
     this.showResumeDialog = true;
     this.cdr.markForCheck();
   }
 
   onEndAction(): void {
-    if (!this.selectedRow) {
-      return;
-    }
+    if (!this.selectedRow) return;
 
     const status = this.getNormalizedStatus(this.selectedRow.status?.codeValue);
     if (status !== 'started' && status !== 'resumed' && status !== 'onhold') {
@@ -237,13 +347,11 @@ export class MechanicWorkScreenComponent implements OnInit {
 
     const now = new Date();
     this.maxDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59);
-    this.endForm.reset();
-    this.endForm.patchValue({
-      endDate: now,
-      remarks: ''
-    });
+    // Fix: use setValue to atomically set both fields
+    this.endForm.patchValue({ endDate: new Date(), remarks: '' });
     this.materialsFormArray.clear();
     this.materialsList = [];
+    this.endFiles = [];
     this.isLoadingMaterials = true;
 
     this.showEndDialog = true;
@@ -276,40 +384,122 @@ export class MechanicWorkScreenComponent implements OnInit {
     });
   }
 
+  // ─── Dialog close actions ─────────────────────────────────────────────────
+
   closeStartDialog(): void {
     this.showStartDialog = false;
+    this.startFiles = [];
     this.cdr.markForCheck();
   }
 
   closeHoldDialog(): void {
     this.showHoldDialog = false;
+    this.holdFiles = [];
     this.cdr.markForCheck();
   }
 
   closeResumeDialog(): void {
     this.showResumeDialog = false;
+    this.resumeFiles = [];
     this.cdr.markForCheck();
   }
 
   closeEndDialog(): void {
     this.showEndDialog = false;
+    this.endFiles = [];
     this.cdr.markForCheck();
+  }
+
+  // ─── File change handlers (one per dialog) ────────────────────────────────
+
+  onStartFilesChange(files: UploadedFile[]): void {
+    this.startFiles = files;
+  }
+
+  onHoldFilesChange(files: UploadedFile[]): void {
+    this.holdFiles = files;
+  }
+
+  onResumeFilesChange(files: UploadedFile[]): void {
+    this.resumeFiles = files;
+  }
+
+  onEndFilesChange(files: UploadedFile[]): void {
+    this.endFiles = files;
+  }
+
+  // ─── FormData helper ──────────────────────────────────────────────────────
+
+  /**
+   * If there are new local files, wraps the payload in a FormData object
+   * matching the project-wide pattern (data / files / filesMeta).
+   * Otherwise returns the plain object so a regular JSON PUT is made.
+   */
+  private buildPayloadOrFormData(data: object, files: UploadedFile[]): FormData | object {
+    const newFiles = files.filter(f => f.originalFile instanceof File);
+    if (!newFiles.length) return data;
+
+    const fd = new FormData();
+    fd.append('data', JSON.stringify(data));
+    newFiles.forEach(f => {
+      const uniqueId = f.id;
+      fd.append('files', f.originalFile as File, `${uniqueId}_${(f.originalFile as File).name}`);
+      fd.append('filesMeta', JSON.stringify({ ...f, uniqueId, documentType: 'MechanicAssignment' }));
+    });
+    return fd;
+  }
+
+  // ─── Date formatting ──────────────────────────────────────────────────────
+
+  /** Convert a Date to the value format required by <input type="datetime-local"> */
+  private toDatetimeLocal(date: Date): string {
+    const d = new Date(date);
+    const pad = (n: number) => n.toString().padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  /** Max value string for the start-date native input */
+  get maxStartDateStr(): string {
+    return this.toDatetimeLocal(this.maxDate);
   }
 
   private formatDateTimeForApi(date: Date): string {
     if (!date) return '';
     const d = new Date(date);
     const pad = (n: number) => n.toString().padStart(2, '0');
-
-    const year = d.getFullYear();
-    const month = pad(d.getMonth() + 1);
-    const day = pad(d.getDate());
-    const hours = pad(d.getHours());
-    const minutes = pad(d.getMinutes());
-    const seconds = pad(d.getSeconds());
-
-    return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
   }
+
+  /** Build a full document URL from the relative attachmentUrl stored in the DB */
+  getDocumentUrl(attachmentUrl: string): string {
+    if (!attachmentUrl) return '';
+    if (/^https?:\/\//i.test(attachmentUrl)) return attachmentUrl;
+    return `${environment.baseUrls.api}document/view?path=${encodeURIComponent(attachmentUrl)}`;
+  }
+
+  /** Status → PrimeNG severity class suffix */
+  getStatusClass(status: string): string {
+    const s = (status || '').toLowerCase().replace(/\s+/g, '');
+    const map: Record<string, string> = {
+      started: 'success',
+      resumed: 'info',
+      onhold: 'warning',
+      ended: 'danger',
+      pending: 'secondary',
+    };
+    return map[s] ?? 'secondary';
+  }
+
+  isImageFile(url: string): boolean {
+    return /\.(jpg|jpeg|png|gif|bmp|webp|svg)(\?|$)/i.test(url);
+  }
+
+  isPdfFile(url: string): boolean {
+    return /\.pdf(\?|$)/i.test(url);
+  }
+
+
+  // ─── Submit actions ───────────────────────────────────────────────────────
 
   submitStart(): void {
     if (this.startForm.invalid || !this.selectedRow) {
@@ -318,19 +508,27 @@ export class MechanicWorkScreenComponent implements OnInit {
     }
 
     const { startDate, remarks } = this.startForm.value;
-    const payload = {
-      startDate: this.formatDateTimeForApi(startDate),
-      remarks
+    // startDate is a datetime-local string — parse to Date for the API formatter
+    const parsedDate = startDate ? new Date(startDate) : new Date();
+    const body = {
+      startDate: this.formatDateTimeForApi(parsedDate),
+      remarks: remarks || ''
     };
+
+    const payload = this.buildPayloadOrFormData(body, this.startFiles);
 
     this.fleetMaintenanceService.startWork(this.selectedRow.id, payload).subscribe({
       next: () => {
-        this.utilityService.showSuccess(this.t('info.taskStartTriggered', 'Work item started successfully.'));
+        this.utilityService.showSuccess(
+          this.t('info.workStartedSuccess', '🚀 Work started! Let\'s get it done.')
+        );
         this.showStartDialog = false;
+        this.startFiles = [];
         this.loadJobSheets();
+        this.cdr.markForCheck();
       },
       error: (err) => {
-        this.utilityService.showError(err?.error?.message || 'Failed to start work.');
+        this.utilityService.showError(err?.error?.message || this.t('errorMessages.startWorkFailed', 'Failed to start work.'));
       }
     });
   }
@@ -342,16 +540,21 @@ export class MechanicWorkScreenComponent implements OnInit {
     }
 
     const { remarks } = this.holdForm.value;
-    const payload = { remarks };
+    const body = { remarks: remarks || '' };
+    const payload = this.buildPayloadOrFormData(body, this.holdFiles);
 
     this.fleetMaintenanceService.holdWork(this.selectedRow.id, payload).subscribe({
       next: () => {
-        this.utilityService.showSuccess(this.t('info.taskEndTriggered', 'Work item placed on hold.'));
+        this.utilityService.showSuccess(
+          this.t('info.workHoldSuccess', '⏸️ Work placed on hold. Resume when ready.')
+        );
         this.showHoldDialog = false;
+        this.holdFiles = [];
         this.loadJobSheets();
+        this.cdr.markForCheck();
       },
       error: (err) => {
-        this.utilityService.showError(err?.error?.message || 'Failed to hold work.');
+        this.utilityService.showError(err?.error?.message || this.t('errorMessages.holdWorkFailed', 'Failed to hold work.'));
       }
     });
   }
@@ -363,16 +566,21 @@ export class MechanicWorkScreenComponent implements OnInit {
     }
 
     const { remarks } = this.resumeForm.value;
-    const payload = { remarks };
+    const body = { remarks: remarks || '' };
+    const payload = this.buildPayloadOrFormData(body, this.resumeFiles);
 
     this.fleetMaintenanceService.resumeWork(this.selectedRow.id, payload).subscribe({
       next: () => {
-        this.utilityService.showSuccess(this.t('info.taskStartTriggered', 'Work item resumed successfully.'));
+        this.utilityService.showSuccess(
+          this.t('info.workResumedSuccess', '▶️ Back to work! Task resumed successfully.')
+        );
         this.showResumeDialog = false;
+        this.resumeFiles = [];
         this.loadJobSheets();
+        this.cdr.markForCheck();
       },
       error: (err) => {
-        this.utilityService.showError(err?.error?.message || 'Failed to resume work.');
+        this.utilityService.showError(err?.error?.message || this.t('errorMessages.resumeWorkFailed', 'Failed to resume work.'));
       }
     });
   }
@@ -384,9 +592,9 @@ export class MechanicWorkScreenComponent implements OnInit {
     }
 
     const { endDate, remarks } = this.endForm.value;
-    const payload: any = {
+    const body: any = {
       endDate: this.formatDateTimeForApi(endDate),
-      remarks
+      remarks: remarks || ''
     };
 
     if (this.materialsList && this.materialsList.length > 0) {
@@ -394,18 +602,24 @@ export class MechanicWorkScreenComponent implements OnInit {
         id: control.value.id,
         consumedQty: control.value.consumedQty
       }));
-      payload.materials = materialsPayload;
-      payload.consumedQty = materialsPayload.reduce((sum, item) => sum + (item.consumedQty || 0), 0);
+      body.materials = materialsPayload;
+      body.consumedQty = materialsPayload.reduce((sum, item) => sum + (item.consumedQty || 0), 0);
     }
+
+    const payload = this.buildPayloadOrFormData(body, this.endFiles);
 
     this.fleetMaintenanceService.endWork(this.selectedRow.id, payload).subscribe({
       next: () => {
-        this.utilityService.showSuccess(this.t('info.taskEndTriggered', 'Work item completed successfully.'));
+        this.utilityService.showSuccess(
+          this.t('info.workEndedSuccess', '✅ Great work! Task completed successfully.')
+        );
         this.showEndDialog = false;
+        this.endFiles = [];
         this.loadJobSheets();
+        this.cdr.markForCheck();
       },
       error: (err) => {
-        this.utilityService.showError(err?.error?.message || 'Failed to end work.');
+        this.utilityService.showError(err?.error?.message || this.t('errorMessages.endWorkFailed', 'Failed to complete work.'));
       }
     });
   }

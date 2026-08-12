@@ -104,7 +104,6 @@ export class JobSheetFormStore {
       : (this.vehicleInfo?.initialKm ?? 0);
 
     const fallbackDate = lastJobDate
-      || this.vehicleInfo?.purchaseDate
       || this.vehicleInfo?.registrationDate
       || null;
 
@@ -149,13 +148,13 @@ export class JobSheetFormStore {
     vehicleInDate?: string | Date | null;
   }) {
     // KM Based
-    // console.log("due km ", {
-    //   currentKm,
-    //   lastJobKmRun,
-    //   everyRunKm,
-    //   periodDays,
-    //   lastJobDate,
-    // })
+    console.log("due km ", {
+      currentKm,
+      lastJobKmRun,
+      everyRunKm,
+      periodDays,
+      lastJobDate,
+    })
     if (!Number.isNaN(Number(everyRunKm)) && Number(everyRunKm) > 0) {
       const overDueKm =
         (Number(currentKm) - Number(lastJobKmRun)) - Number(everyRunKm);
@@ -164,13 +163,13 @@ export class JobSheetFormStore {
       };
     }
 
+    console.log("jobDate ", lastJobDate)
     // Date Based
     if (!lastJobDate || Number.isNaN(Number(periodDays)) || Number(periodDays) <= 0) {
       return {
         overDueDays: 0
       };
     }
-
     const dueDate = new Date(lastJobDate);
     dueDate.setDate(dueDate.getDate() + Number(periodDays));
 

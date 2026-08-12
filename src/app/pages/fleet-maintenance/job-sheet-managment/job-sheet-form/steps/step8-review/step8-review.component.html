@@ -202,9 +202,9 @@
   </p-panel>
 
   <!-- Preventive Maintenance -->
-  <p-panel [header]="t('label.preventiveMaintenance', 'Preventive Maintenance')" [toggleable]="true" *ngIf="pmList.length > 0">
+  <p-panel [header]="t('label.preventiveMaintenance', 'Preventive Maintenance')" [toggleable]="true" *ngIf="workItemList.length > 0">
     <app-sortable-filter-table
-      [data]="pmList"
+      [data]="workItemList"
       [columns]="pmColumns"
       [cellTemplates]="pmCellTemplates"
       [emptyMessage]="t('label.noPreventiveMaintenance', 'No preventive maintenance items.')">
@@ -241,7 +241,16 @@
   </p-panel>
 </div>
 
-<!-- Shared Cell Templates for Sortable Filter Tables -->
+<ng-template #documentCol let-item>
+  <a *ngIf="item.documentUrl" [href]="getSafeUrl(item.documentUrl)" target="_blank"
+    class="p-button p-button-link p-button-sm p-0 flex items-center gap-1 justify-center"
+    [pTooltip]="t('buttons.viewDocument', 'View Document')">
+    <i class="pi pi-file text-xl"></i>
+    <span class="truncate max-w-[8rem] text-xs" [title]="item.documentFileName">{{ item.documentFileName || t('label.document', 'Document') }}</span>
+  </a>
+  <span *ngIf="!item.documentUrl" class="text-gray-400 text-xs">{{ t('label.noDocument', 'No Document') }}</span>
+</ng-template>
+
 <ng-template #audioCol let-item>
   <audio *ngIf="item.audioUrl" [src]="getAudioUrl(item.audioUrl)" controls class="h-8 w-full max-w-[12rem]"></audio>
   <span *ngIf="!item.audioUrl" class="text-gray-400 text-xs">{{ t('label.noAudio', 'No Audio') }}</span>
@@ -304,7 +313,7 @@
 
 <ng-template #statusCol let-item>
   <div class="truncate max-w-[150px] font-semibold text-center" 
-       [ngClass]="{'text-red-600': item.status === 'Rejected', 'text-green-600': item.status === 'Approved'}">
+    [ngClass]="{'text-red-600': item.status === 'Rejected', 'text-green-600': item.status === 'Approved'}">
     {{ item.status || '—' }}
   </div>
 </ng-template>
@@ -318,7 +327,7 @@
   [breakpoints]="{ '960px': '85vw', '640px': '95vw' }"
   [draggable]="false" 
   [resizable]="false">
-  
+
   <div class="py-2">
     <app-sortable-filter-table
       [data]="processedCounsellingList"

@@ -66,6 +66,7 @@ export class Step8ReviewComponent implements OnInit, AfterViewInit {
   }
 
   @ViewChild('audioCol') audioCol!: TemplateRef<any>;
+  @ViewChild('documentCol') documentCol!: TemplateRef<any>;
   @ViewChild('moveToWorkListCol') moveToWorkListCol!: TemplateRef<any>;
   @ViewChild('mandatoryCol') mandatoryCol!: TemplateRef<any>;
   @ViewChild('snoCol') snoCol!: TemplateRef<any>;
@@ -89,6 +90,7 @@ export class Step8ReviewComponent implements OnInit, AfterViewInit {
     { key: 'workItemName', header: this.t('label.workItem', 'Work Item'), minWidth: '12rem' },
     { key: 'complaintText', header: this.t('label.complaint', 'Complaint'), minWidth: '14rem' },
     { key: 'actionRemarksText', header: this.t('label.actionRemarks', 'Action / Remarks'), minWidth: '14rem' },
+    { key: 'documentUrl', header: this.t('label.document', 'Document'), minWidth: '12rem', align: 'center' },
     { key: 'audioUrl', header: this.t('label.audio', 'Audio'), minWidth: '12rem', align: 'center' },
     { key: 'moveToWorkList', header: this.t('label.moveToWorkList', 'Move to Work List'), minWidth: '8rem', align: 'center' }
   ];
@@ -153,6 +155,7 @@ export class Step8ReviewComponent implements OnInit, AfterViewInit {
 
   ngAfterViewInit(): void {
     this.complaintsCellTemplates = {
+      documentUrl: this.documentCol,
       audioUrl: this.audioCol,
       moveToWorkList: this.moveToWorkListCol
     };
@@ -388,6 +391,9 @@ export class Step8ReviewComponent implements OnInit, AfterViewInit {
         remarks: item.remarks || '-'
       };
     });
+  }
+  get workItemList() {
+    return this.pmList.filter((item: any) => item.isRemoved !== true);
   }
 
   get pmMissedList() {

@@ -121,7 +121,7 @@
 
   <ng-template #workGroupCol let-row>
     <div [formGroup]="row" class="w-full p-fluid">
-      <app-lazy-dropdown *ngIf="!isReadOnly && row.get('additional')?.value"
+      <app-lazy-dropdown *ngIf="!isReadOnly && row.get('additional')?.value && row.get('isEditing')?.value === true"
         formControlName="workGroupId"
         [endpoint]="workGroupEndpoint" [payload]="workGroupPayload"
         [responseTransform]="workGroupResponseTransform"
@@ -129,7 +129,7 @@
         [appendToBody]="true" [labelField]="'itemWorkSubGroup.codeValue'"
         [selectedOptionData]="{ value: row.get('workGroupId')?.value, label: row.get('workGroupName')?.value }"
         (optionSelect)="onRowWorkGroupChange($event, row)"></app-lazy-dropdown>
-      <span *ngIf="isReadOnly || !row.get('additional')?.value" class="text-sm">
+      <span *ngIf="isReadOnly || !row.get('additional')?.value || row.get('isEditing')?.value !== true" class="text-sm">
         {{ row.get('workGroupName')?.value || '—' }}
       </span>
     </div>
@@ -137,7 +137,7 @@
 
   <ng-template #workItemCol let-row>
     <div [formGroup]="row" class="w-full p-fluid">
-      <app-lazy-dropdown *ngIf="!isReadOnly && row.get('additional')?.value"
+      <app-lazy-dropdown *ngIf="!isReadOnly && row.get('additional')?.value && row.get('isEditing')?.value === true"
         formControlName="workItemId"
         [endpoint]="workItemEndpoint"
         [payload]="getRowWorkItemPayload(row.get('workGroupId')?.value)"
@@ -147,7 +147,7 @@
         [disabled]="!row.get('workGroupId')?.value"
         [selectedOptionData]="{ value: row.get('workItemId')?.value, label: row.get('workItemName')?.value }"
         (optionSelect)="onRowWorkItemChange($event, row)"></app-lazy-dropdown>
-      <span *ngIf="isReadOnly || !row.get('additional')?.value" class="text-sm">
+      <span *ngIf="isReadOnly || !row.get('additional')?.value || row.get('isEditing')?.value !== true" class="text-sm">
         {{ row.get('workItemName')?.value || '—' }}
       </span>
     </div>
@@ -182,6 +182,12 @@
     </span>
   </ng-template>
 
+  <ng-template #workStatusCol let-row>
+    <span class="text-sm font-medium">
+      {{ row.get('workStatus')?.value || '—' }}
+    </span>
+  </ng-template>
+
   <ng-template #mechanicsCol let-row let-origIdx="origIdx">
     <div class="flex flex-col items-center gap-1">
       <!-- Count pill (only when at least one is assigned) -->
@@ -202,9 +208,9 @@
 
   <ng-template #remarksCol let-row>
     <div [formGroup]="row" class="w-full p-fluid">
-      <input *ngIf="!isReadOnly" pInputText formControlName="remarks"
+      <input *ngIf="!isReadOnly && (row.get('additional')?.value ? row.get('isEditing')?.value === true : true)" pInputText formControlName="remarks"
         [placeholder]="t('placeholder.enterRemarks', 'Enter remarks')" class="w-full p-inputtext-sm" />
-      <span *ngIf="isReadOnly" class="text-sm">
+      <span *ngIf="isReadOnly || (row.get('additional')?.value && row.get('isEditing')?.value !== true)" class="text-sm">
         {{ row.get('remarks')?.value || '—' }}
       </span>
     </div>
@@ -252,8 +258,17 @@
 
   <ng-template #pmActions let-row let-origIdx="origIdx">
     <div class="flex justify-center gap-1">
+      <ng-container *ngIf="!isReadOnly && row.get('additional')?.value && row.get('isPreventive')?.value !== true && row.get('remarks')?.value !== 'From Driver Complaint'">
+        <button *ngIf="row.get('isEditing')?.value === true" pButton type="button" icon="pi pi-check"
+          class="p-button-rounded p-button-success p-button-text p-button-sm"
+          [pTooltip]="t('buttons.save', 'Save')" (click)="toggleRowEdit(row)"></button>
+        <button *ngIf="row.get('isEditing')?.value !== true" pButton type="button" icon="pi pi-pencil"
+          class="p-button-rounded p-button-info p-button-text p-button-sm"
+          [pTooltip]="t('buttons.edit', 'Edit')" (click)="toggleRowEdit(row)"></button>
+      </ng-container>
       <button pButton type="button" icon="pi pi-trash"
-        class="p-button-rounded p-button-danger p-button-text p-button-sm" (click)="removePmItem.emit(origIdx)"
+        class="p-button-rounded p-button-danger p-button-text p-button-sm" (click)="removePmItem.emit(row)"
+        [pTooltip]="t('buttons.delete', 'Delete')"
         [disabled]="isReadOnly"></button>
     </div>
   </ng-template>
