@@ -248,7 +248,7 @@ export class JobSheetFacadeService {
     );
   }
 
-  searchVehicleDetails(vehicleNumber: string): Observable<{ initialKm: number | null; purchaseDate: string | null } | null> {
+  searchVehicleDetails(vehicleNumber: string): Observable<{ initialKm: number | null; purchaseDate: string | null; registrationDate: string | null } | null> {
     if (!vehicleNumber) return of(null);
     return this.jobSheetService.searchVehicleDetails(vehicleNumber).pipe(
       map(res => {
@@ -257,7 +257,8 @@ export class JobSheetFacadeService {
         if (found) {
           return {
             initialKm: (found.initialKm !== undefined && found.initialKm !== null) ? Number(found.initialKm) : null,
-            purchaseDate: found.purchaseDate || null
+            purchaseDate: found.purchaseDate || null,
+            registrationDate: found.registrationDate || null
           };
         }
         return null;
@@ -345,7 +346,7 @@ export class JobSheetFacadeService {
   getStep2Payload(formVal: any, initialValue: any): Partial<JobSheetPayload> | null {
     const complaints = formVal.step_complaints?.driverComplaints || [];
     const formattedComplaints = complaints.map((c: any) => {
-      const { audioBlob, audioUrl, ...rest } = c;
+      const { audioBlob, audioUrl, documentBlob, documentUrl, ...rest } = c;
       return {
         ...rest,
         complaintDate: formatToISODate(c.complaintDate)
