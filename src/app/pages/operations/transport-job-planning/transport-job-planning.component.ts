@@ -435,7 +435,7 @@ export class TransportJobPlanningComponent implements OnInit {
         loadCnsText: this.formatCnList(segment.loadCns),
         unloadCnsText: this.formatCnList(segment.unloadCns),
         etaKmText,
-        balanceWeightText: `${balanceWeight}${isMaxBalanceWeight ? ' Max' : ''}`,
+        balanceWeightText: `${balanceWeight.toFixed(3)}${isMaxBalanceWeight ? ' Max' : ''}`,
         isMaxBalanceWeight
       };
     });
