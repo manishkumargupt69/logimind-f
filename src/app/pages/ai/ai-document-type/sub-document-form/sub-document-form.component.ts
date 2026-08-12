@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, AfterViewInit, ViewChild, TemplateRef, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -7,7 +7,6 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { DialogModule } from 'primeng/dialog';
 import { DropdownModule } from 'primeng/dropdown';
 import { InputTextModule } from 'primeng/inputtext';
-import { TableModule } from 'primeng/table';
 import { TooltipModule } from 'primeng/tooltip';
 import { ConfirmationService } from 'primeng/api';
 
@@ -17,6 +16,7 @@ import { CommonFunctionService } from '@/shared/services/common-function.service
 import { AiService } from '../../ai.service';
 import { AI_DOCUMENT_TYPE } from '@/apiEndPoint';
 import { environment } from 'src/environment/environment';
+import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
 
 @Component({
   selector: 'app-sub-document-form',
@@ -29,19 +29,20 @@ import { environment } from 'src/environment/environment';
     DialogModule,
     DropdownModule,
     InputTextModule,
-    TableModule,
-    TooltipModule
+    TooltipModule,
+    SortableFilterTableComponent
   ],
   providers: [ConfirmationService],
   templateUrl: './sub-document-form.component.html',
   styleUrl: './sub-document-form.component.scss'
 })
-export class SubDocumentFormComponent implements OnInit {
+export class SubDocumentFormComponent implements OnInit, AfterViewInit {
   private router = inject(Router);
   private utilityService = inject(UtilityService);
   private aiService = inject(AiService);
   private commonFunctionService = inject(CommonFunctionService);
   private confirmationService = inject(ConfirmationService);
+  private cdr = inject(ChangeDetectorRef);
   readonly translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
 
@@ -54,8 +55,18 @@ export class SubDocumentFormComponent implements OnInit {
   
   editingRow: any = null;
   loading = false;
-  
+
+  @ViewChild('lineNoCol', { static: false }) lineNoCol!: TemplateRef<any>;
+  @ViewChild('nameCol', { static: false }) nameCol!: TemplateRef<any>;
+  @ViewChild('codeCol', { static: false }) codeCol!: TemplateRef<any>;
+  @ViewChild('descriptionCol', { static: false }) descriptionCol!: TemplateRef<any>;
+
+  cellTemplatesMap: { [key: string]: TemplateRef<any> } = {};
+  subDocumentColumns: SortableFilterColumn[] = [];
+
   ngOnInit(): void {
+    this.initColumns();
+
     const nav = window.history.state;
     if (nav && nav.viewOnly) {
       this.viewOnly = true;
@@ -77,6 +88,25 @@ export class SubDocumentFormComponent implements OnInit {
     
     // Load initial options
     this.loadDocumentTypeOptions();
+  }
+
+  ngAfterViewInit(): void {
+    this.cellTemplatesMap = {
+      lineNo: this.lineNoCol,
+      name: this.nameCol,
+      code: this.codeCol,
+      description: this.descriptionCol
+    };
+    this.cdr.markForCheck();
+  }
+
+  initColumns(): void {
+    this.subDocumentColumns = [
+      { key: 'lineNo', header: '#', sortable: false, filterable: false, minWidth: '60px', align: 'center' },
+      { key: 'name', header: this.t('label.name', 'Name'), minWidth: '150px' },
+      { key: 'code', header: this.t('label.code', 'Code'), minWidth: '150px' },
+      { key: 'description', header: this.t('label.description', 'Description'), minWidth: '200px' }
+    ];
   }
   
   checkMobile() {
@@ -143,10 +173,12 @@ export class SubDocumentFormComponent implements OnInit {
           editing: false
         }));
         this.loading = false;
+        this.cdr.markForCheck();
       },
       error: (err) => {
         console.error(err);
         this.loading = false;
+        this.cdr.markForCheck();
       }
     });
   }
@@ -164,7 +196,7 @@ export class SubDocumentFormComponent implements OnInit {
       editing: true
     };
     
-    this.subDocuments.push(newRow);
+    this.subDocuments = [...this.subDocuments, newRow];
     this.editingRow = newRow;
   }
   
@@ -172,6 +204,7 @@ export class SubDocumentFormComponent implements OnInit {
     doc.editing = true;
     doc._original = { ...doc };
     this.editingRow = doc;
+    this.subDocuments = [...this.subDocuments];
   }
   
   saveSubDocumentEdit(doc: any) {
@@ -229,6 +262,7 @@ export class SubDocumentFormComponent implements OnInit {
       Object.assign(doc, doc._original);
       doc.editing = false;
       delete doc._original;
+      this.subDocuments = [...this.subDocuments];
     }
     this.editingRow = null;
   }
@@ -244,7 +278,7 @@ export class SubDocumentFormComponent implements OnInit {
       header: this.t('dialogs.confirmDelete', 'Confirm Delete'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        this.aiService.deleteAiSubDocumentType([doc.id]).subscribe({
+        this.aiService.deleteAiSubDocumentType(doc.id).subscribe({
           next: () => {
             this.utilityService.showSuccess('Sub Document deleted successfully.');
             this.subDocuments = this.subDocuments.filter(d => d !== doc);
@@ -261,3 +295,4 @@ export class SubDocumentFormComponent implements OnInit {
     this.router.navigate(['/ai/ai-document-type']);
   }
 }
+
