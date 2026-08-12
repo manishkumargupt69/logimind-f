@@ -8,18 +8,6 @@ import { CommonModule } from '@angular/common';
 import { QUICK_CODE_ENDPOINTS } from '@/apiEndPoint';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 
-const AI_FOLDER_NAMES = Object.freeze({
-  SAATHI_APP: 'SaathiApp',
-  CHALLAN_GENERATION: 'ChallanGeneration',
-  CHALLAN_OWNER_BROKER_DOC: 'ChallanOwnerBrokerDoc',
-  CONVEYANCE_EXPENSE: 'ConveyanceExpense',
-  FM_DOCUMENTS: 'FMDocuments',
-  FOB_DOCUMENTS: 'FOBDocuments',
-  VENDOR_MASTER: 'VendorMaster',
-  HUB_APP: 'HUBApp',
-  FOD_DOCUMENTS: 'FODDocuments',
-});
-
 @Component({
   selector: 'app-image-to-text',
   imports: [primeNgModules, CommonModule, LazyDropdownComponent],
@@ -46,10 +34,6 @@ export class ImageToTextComponent {
   selectedDuplicateFolder: string = '';
   showImageDialog: boolean = false;
   isDragging: boolean = false;
-  duplicateFolderOptions: { label: string; value: string }[] = Object.values(AI_FOLDER_NAMES).map((folderName) => ({
-    label: folderName,
-    value: folderName
-  }));
 
   quickCodeUrl: string = QUICK_CODE_ENDPOINTS.GET_ALL;
   aiSubDocumentTypeUrl: string = AI_SUB_DOCUMENT_TYPE.GET_ALL;
@@ -58,6 +42,9 @@ export class ImageToTextComponent {
   readonly docTypePayload = {
     filters: { codeType: 'AiApiName' },
     sortBy: 'codeValue', sortOrder: 'asc'
+  };
+  readonly duplicateFolderPayload = {
+    filters: { documentType: { name: 'Folder Name' } }
   };
 
   readonly classifyCategoryPayload = {
