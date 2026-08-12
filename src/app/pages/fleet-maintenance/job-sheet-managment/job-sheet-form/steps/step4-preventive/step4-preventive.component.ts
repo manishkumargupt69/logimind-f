@@ -152,7 +152,7 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
   @Output() workGroupChange = new EventEmitter<boolean>();
   @Output() refetchPreventive = new EventEmitter<void>();
   @Output() workItemFilter = new EventEmitter<any>();
-  @Output() removePmItem = new EventEmitter<number>();
+  @Output() removePmItem = new EventEmitter<FormGroup | number>();
 
   // PM Form lazy dropdown state
   selectedWorkGroupData: any = null;
@@ -208,7 +208,7 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
     this.syncDriverComplaintsToWorkList();
     this._refreshPmTableData();
 
-    // Fetch vehicle initialKm & purchaseDate exactly once when step 4 is activated.
+    // Fetch vehicle initialKm & registrationDate exactly once when step 4 is activated.
     // vehicleInfoFetched is reset to false whenever the user selects a different vehicle,
     // so this will fire once per vehicle selection.
     if (this.store.vehicleNumber && !this.store.vehicleInfoFetched) {
@@ -218,7 +218,7 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
           this.store.vehicleInfo = {
             ...(this.store.vehicleInfo || {}),
             initialKm: details.initialKm !== null ? details.initialKm : (this.store.vehicleInfo?.initialKm ?? null),
-            purchaseDate: details.purchaseDate || this.store.vehicleInfo?.purchaseDate || null
+            registrationDate: details.registrationDate || this.store.vehicleInfo?.registrationDate || null
           };
           this.formArray.controls.forEach((ctrl) => {
             if (ctrl instanceof FormGroup) {
@@ -254,9 +254,11 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
   }
 
   private _getRowTypePriority(ctrl: any): number {
-    if (ctrl.get('isPreventive')?.value === true) return 0;          // PM schedule items first
-    if (ctrl.get('remarks')?.value === 'From Driver Complaint') return 1; // then driver complaints
-    return 2;                                                          // manually added last
+    const isManual = ctrl.get('additional')?.value === true && ctrl.get('isPreventive')?.value !== true && ctrl.get('remarks')?.value !== 'From Driver Complaint';
+    if (isManual) return 0;                                               // Manually added items first at top
+    if (ctrl.get('isPreventive')?.value === true) return 1;             // PM schedule items second
+    if (ctrl.get('remarks')?.value === 'From Driver Complaint') return 2; // Driver complaints third
+    return 0;
   }
 
   private _refreshPmTableData(): void {
@@ -539,14 +541,48 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
 
   addManualRow(): void {
     if (this.isReadOnly) return;
+
+    // Check if there is an incomplete or currently editing manually added row
+    const hasIncompleteManualRow = (this.formArray?.controls || []).some(ctrl => {
+      if (ctrl.get('isRemoved')?.value) return false;
+      const isManual = ctrl.get('additional')?.value === true && ctrl.get('isPreventive')?.value !== true && ctrl.get('remarks')?.value !== 'From Driver Complaint';
+      if (!isManual) return false;
+
+      const isEditing = ctrl.get('isEditing')?.value === true;
+      const hasWorkGroup = !!ctrl.get('workGroupId')?.value;
+      const hasWorkItem = !!ctrl.get('workItemId')?.value;
+      return isEditing || !hasWorkGroup || !hasWorkItem;
+    });
+
+    if (hasIncompleteManualRow) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.completeCurrentRowFirst', 'Please complete the current manual work item before adding a new row.')
+      );
+      (this.formArray?.controls || []).forEach(ctrl => {
+        const isManual = ctrl.get('additional')?.value === true && ctrl.get('isPreventive')?.value !== true && ctrl.get('remarks')?.value !== 'From Driver Complaint';
+        if (isManual) {
+          const hasWorkGroup = !!ctrl.get('workGroupId')?.value;
+          const hasWorkItem = !!ctrl.get('workItemId')?.value;
+          const isEditing = ctrl.get('isEditing')?.value === true;
+          if (isEditing || !hasWorkGroup || !hasWorkItem) {
+            ctrl.patchValue({ isEditing: true });
+            ctrl.markAllAsTouched();
+          }
+        }
+      });
+      this._refreshPmTableData();
+      return;
+    }
+
     const uniqueId = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
     const pmGroup = this.fb.group({
       id: [null as string | null],
-      lineNo: [this.formArray.length + 1],
+      lineNo: [1],
       selected: [true],
       additional: [true],
       isPreventive: [false],
       isRemoved: [false],
+      isEditing: [true],
       scheduleDetailId: [null as string | null],
       workGroupId: [null as string | null, Validators.required],
       workItemId: [null as string | null, Validators.required],
@@ -567,7 +603,48 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
       audioUrl: [null as string | null],
       audioBlob: [null as Blob | null]
     });
-    this.formArray.push(pmGroup);
+    this.formArray.insert(0, pmGroup);
+    this._refreshPmTableData();
+    this.cdr.markForCheck();
+  }
+
+  toggleRowEdit(row: FormGroup): void {
+    if (this.isReadOnly) return;
+
+    const currentEditing = row.get('isEditing')?.value === true;
+
+    if (currentEditing) {
+      row.markAllAsTouched();
+      const wgId = row.get('workGroupId')?.value;
+      const wiId = row.get('workItemId')?.value;
+      if (!wgId || !wiId) {
+        this.utilityService.showWarn(
+          this.t('errorMessages.selectWorkGroupAndItem', 'Please select both Work Group and Work Item for this row.')
+        );
+        return;
+      }
+      row.patchValue({ isEditing: false });
+    } else {
+      const hasOtherIncomplete = (this.formArray?.controls || []).some(ctrl => {
+        if (ctrl === row || ctrl.get('isRemoved')?.value) return false;
+        const isManual = ctrl.get('additional')?.value === true && ctrl.get('isPreventive')?.value !== true && ctrl.get('remarks')?.value !== 'From Driver Complaint';
+        if (!isManual) return false;
+
+        const isEditing = ctrl.get('isEditing')?.value === true;
+        const hasWorkGroup = !!ctrl.get('workGroupId')?.value;
+        const hasWorkItem = !!ctrl.get('workItemId')?.value;
+        return isEditing || !hasWorkGroup || !hasWorkItem;
+      });
+
+      if (hasOtherIncomplete) {
+        this.utilityService.showWarn(
+          this.t('errorMessages.completeCurrentRowFirst', 'Please complete the current manual work item before editing another.')
+        );
+        return;
+      }
+
+      row.patchValue({ isEditing: true });
+    }
     this._refreshPmTableData();
     this.cdr.markForCheck();
   }
@@ -642,9 +719,9 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
       : (this.store.vehicleInfo?.initialKm ?? 0);
 
     const fallbackDate = lastJobDateVal
-      || this.store.vehicleInfo?.purchaseDate
       || this.store.vehicleInfo?.registrationDate
       || null;
+    console.log("date : ", fallbackDate)
 
     console.log({
       lastJobKmRun: fallbackKm,

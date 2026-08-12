@@ -57,6 +57,11 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
   audioUrl: SafeUrl | null = null;
   isUploadingAudio = false;
 
+  // File Preview State
+  filePreviewVisible = false;
+  currentPreviewFile: { name: string, url: string } | null = null;
+  currentPreviewSafeUrl: SafeResourceUrl | null = null;
+
   // Endpoints
   workGroupEndpoint = 'itemWorkSubGroup/search-itemWorkSubGroup';
   workItemEndpoint = 'item/search-item';
@@ -130,6 +135,7 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
   @ViewChild('workItemCol', { static: false }) workItemCol!: TemplateRef<any>;
   @ViewChild('complaintCol', { static: false }) complaintCol!: TemplateRef<any>;
   @ViewChild('actionRemarksCol', { static: false }) actionRemarksCol!: TemplateRef<any>;
+  @ViewChild('documentCol', { static: false }) documentCol!: TemplateRef<any>;
   @ViewChild('audioCol', { static: false }) audioCol!: TemplateRef<any>;
   @ViewChild('moveToWorkListCol', { static: false }) moveToWorkListCol!: TemplateRef<any>;
 
@@ -141,6 +147,7 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
     { key: 'workGroupName', header: this.t('label.workGroup', 'Work Group'), minWidth: '14rem' },
     { key: 'workItemName', header: this.t('label.workItem', 'Work Item'), minWidth: '14rem' },
     { key: 'actionRemarks', header: this.t('label.actionRemarks', 'Action / Remarks'), minWidth: '14rem' },
+    { key: 'document', header: this.t('label.document', 'Document'), minWidth: '14rem', align: 'center', sortable: false, filterable: false },
     { key: 'audio', header: this.t('label.audio', 'Audio'), minWidth: '14rem', align: 'center', sortable: false, filterable: false },
     { key: 'moveToWorkList', header: this.t('label.moveToWorkList', 'Move to Work List'), minWidth: '8rem', align: 'center', sortable: false, filterable: false }
   ];
@@ -152,6 +159,7 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
       workItemName: this.workItemCol,
       complaint: this.complaintCol,
       actionRemarks: this.actionRemarksCol,
+      document: this.documentCol,
       audio: this.audioCol,
       moveToWorkList: this.moveToWorkListCol
     };
@@ -409,6 +417,9 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
           complaint: [targetRow.get('complaint')?.value || '', Validators.required],
           actionRemarks: [targetRow.get('actionRemarks')?.value || ''],
           uniqueId: [uniqueId],
+          documentUrl: [targetRow.get('documentUrl')?.value || null],
+          documentBlob: [targetRow.get('documentBlob')?.value || null],
+          documentFileName: [targetRow.get('documentFileName')?.value || null],
           audioUrl: [targetRow.get('audioUrl')?.value || null],
           audioBlob: [targetRow.get('audioBlob')?.value || null]
         });
@@ -477,6 +488,9 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
       complaint: [complaint?.complaint || '', Validators.required],
       actionRemarks: [complaint?.actionRemarks || ''],
       uniqueId: [complaint?.uniqueId || null],
+      documentUrl: [complaint?.documentUrl || null],
+      documentBlob: [complaint?.documentBlob || null],
+      documentFileName: [complaint?.documentFileName || null],
       audioUrl: [complaint?.audioUrl || null],
       audioBlob: [complaint?.audioBlob || null]
     });
@@ -532,8 +546,13 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
       complaint: ['', Validators.required],
       actionRemarks: [''],
       uniqueId: [uniqueId],
+      documentUrl: [null as string | null],
+      documentBlob: [null as Blob | null],
+      documentFileName: [null as string | null],
       audioUrl: [null as string | null],
-      audioBlob: [null as Blob | null]
+      audioBlob: [null as Blob | null],
+      audioUniqueId: [null as string | null],
+      documentUniqueId: [null as string | null]
     });
 
     this.formArray.push(group);
@@ -735,6 +754,33 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
     return workItemId;
   }
 
+  // --- Document Attachment Logic ---
+  onFileSelected(event: Event, row: FormGroup): void {
+    const input = event.target as HTMLInputElement;
+    if (input.files && input.files.length > 0) {
+      const file = input.files[0];
+      const objUrl = URL.createObjectURL(file);
+      row.patchValue({
+        documentUrl: objUrl,
+        documentBlob: file,
+        documentFileName: file.name
+      });
+      input.value = ''; // Reset the input to allow selecting the same file again
+      this._refreshComplaintsTableData();
+      this.cdr.markForCheck();
+    }
+  }
+
+  deleteDocumentForRow(row: FormGroup): void {
+    row.patchValue({
+      documentUrl: null,
+      documentBlob: null,
+      documentFileName: null
+    });
+    this._refreshComplaintsTableData();
+    this.cdr.markForCheck();
+  }
+
   // --- Audio Recording Logic (Backup) ---
   async startRecording(): Promise<void> {
     try {
@@ -800,4 +846,58 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
   getAudioUrl(url: string): SafeResourceUrl | null {
     return url ? this.getSafeUrl(url) : null;
   }
+
+  getDocumentUrl(url: string): SafeResourceUrl | null {
+    return url ? this.getSafeUrl(url) : null;
+  }
+
+  // --- Document Preview Logic ---
+  previewDocument(row: FormGroup): void {
+    const url = row.get('documentUrl')?.value;
+    const fileName = row.get('documentFileName')?.value || 'Document';
+    if (!url) return;
+    this.currentPreviewFile = { name: fileName, url: url };
+    
+    if (this.isPdfFile(fileName, url)) {
+      this.currentPreviewSafeUrl = this.sanitizer.bypassSecurityTrustResourceUrl(url);
+    } else {
+      this.currentPreviewSafeUrl = null;
+    }
+    this.filePreviewVisible = true;
+    this.cdr.markForCheck();
+  }
+
+  closeFilePreview(): void {
+    this.filePreviewVisible = false;
+    this.currentPreviewFile = null;
+    this.currentPreviewSafeUrl = null;
+    this.cdr.markForCheck();
+  }
+
+  isImageFile(fileName: string, url?: string): boolean {
+    let ext = fileName.split('.').pop()?.toLowerCase();
+    if (!ext || ext === fileName.toLowerCase()) {
+       if (url) {
+           ext = url.split('?')[0].split('.').pop()?.toLowerCase();
+       }
+    }
+    return ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp'].includes(ext || '');
+  }
+
+  isPdfFile(fileName: string, url?: string): boolean {
+    let ext = fileName.split('.').pop()?.toLowerCase();
+    if (!ext || ext === fileName.toLowerCase()) {
+       if (url) {
+           ext = url.split('?')[0].split('.').pop()?.toLowerCase();
+       }
+    }
+    return ext === 'pdf';
+  }
+
+  downloadDocument(url: string): void {
+    if (url) {
+      window.open(url, '_blank');
+    }
+  }
+
 }

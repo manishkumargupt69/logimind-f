@@ -352,7 +352,7 @@ export class JobSheetFormService {
       sortBy: 'createdAt',
       sortOrder: 'desc',
       select: {
-        purchaseDate: true,
+        registrationDate: true,
         initialKm: true,
         vehicleNumber: true
       },
@@ -402,7 +402,7 @@ export class JobSheetFormService {
    */
   getPreventiveScheduleByModelId(modelName: string, kmRun: number = 0, calculatedDays: number | null = null): Observable<any> {
     const periodFilter = calculatedDays !== null
-      ? { periodDays: { lte: calculatedDays } }
+      ? { periodDays: { lte: calculatedDays, gt: 0 } }
       : { periodDays: { gt: 0 } };
 
     return this.apiClient.post<any>(MASTER_PREVENTIVE.GET_ALL, {
@@ -419,7 +419,7 @@ export class JobSheetFormService {
         details: {
           where: {
             OR: [
-              { everyRunKm: { lte: kmRun } },
+              { everyRunKm: { lte: kmRun, gt: 0 } },
               periodFilter
             ]
           },
