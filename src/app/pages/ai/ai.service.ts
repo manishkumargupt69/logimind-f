@@ -62,10 +62,8 @@ export class AiService {
     return this.http.put(`${environment.baseUrls.api}${AI_SUB_DOCUMENT_TYPE['UPDATE']}/${id}`, data);
   }
 
-  deleteAiSubDocumentType(ids: string[]): Observable<any> {
-    return this.http.request('delete', `${environment.baseUrls.api}${AI_SUB_DOCUMENT_TYPE['DELETE']}`, {
-      body: { ids }
-    });
+  deleteAiSubDocumentType(id: string): Observable<any> {
+    return this.http.delete(`${environment.baseUrls.api}${AI_SUB_DOCUMENT_TYPE['DELETE']}/${id}`);
   }
 
   getVoiceLogs(payload: any): Observable<any> {
