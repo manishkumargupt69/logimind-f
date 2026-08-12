@@ -149,7 +149,7 @@
 
               <div class="form-field" *ngIf="isFieldVisible('gcTypeId') && fromPage==='CN'">
                 <label for="gcTypeId">
-                  {{ t('label.cnType', 'CN Type') }} <span class="required">*</span>
+                  {{ t('label.cnType', 'CN Type') }} <span class="required" *ngIf="isFieldRequired('gcTypeId')">*</span>
                 </label>
                 <app-lazy-dropdown
                   id="gcTypeId"

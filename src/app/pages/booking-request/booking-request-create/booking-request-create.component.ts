@@ -2808,7 +2808,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         // Basic Information - in exact sequence as specified
 
         bookingRequestId: [''], // CN add-only: selected booking to prefill from
-        gcTypeId: [null], // CN Type for CN page
+        gcTypeId: [null, this.fromPage === 'CN' ? Validators.required : []], // CN Type for CN page
         gcDate: [new Date(), this.fromPage === 'CN' ? Validators.required : []],// for CN page
         customerPRRef: [''], // Should be Unique for same customer
         brDateTime: [new Date(), this.fromPage === 'BR' ? Validators.required : []], // Default System Date
@@ -4045,7 +4045,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   private getStepFields(step: number): string[] {
     const stepFields: { [key: number]: string[] } = {
-      1: ['bookingRequestId', 'customerPRRef', 'gcDate', 'gcType', 'brDateTime', 'customerName', 'customerCode', 'customerId', 'transportServiceTypeId', 'transportSubService', 'BookingService', 'consignorId', 'consignorCode', 'consignorName', 'consignorAddress', 'consigneeId', 'consigneeName', 'consigneeCode', 'consigneeEmail', 'consigneeMobile', 'consigneeAddress', 'customerContractId', 'edd', 'dropByConsignor', 'pickupByConsignee', 'rdd', 'riskCoverId', 'pickupDateTime', 'isHazardous', 'isContracted', 'isWalkinCustomer', 'riskCoverAmount', 'loadWeight', 'loadWeightUom', 'remarks', 'BookingService', 'servingBranchId', 'deliveryBranchId', 'vehicleTypeId', 'bookingBranchId'],
+      1: ['bookingRequestId', 'customerPRRef', 'gcDate', 'gcTypeId', 'brDateTime', 'customerName', 'customerCode', 'customerId', 'transportServiceTypeId', 'transportSubService', 'BookingService', 'consignorId', 'consignorCode', 'consignorName', 'consignorAddress', 'consigneeId', 'consigneeName', 'consigneeCode', 'consigneeEmail', 'consigneeMobile', 'consigneeAddress', 'customerContractId', 'edd', 'dropByConsignor', 'pickupByConsignee', 'rdd', 'riskCoverId', 'pickupDateTime', 'isHazardous', 'isContracted', 'isWalkinCustomer', 'riskCoverAmount', 'loadWeight', 'loadWeightUom', 'remarks', 'BookingService', 'servingBranchId', 'deliveryBranchId', 'vehicleTypeId', 'bookingBranchId'],
       2: ['shipmentDetails'], // Goods info - handled through array
       3: ['Charge'], // Charges - handled through array
       4: ['instructions'], // Instructions - handled through array
@@ -4602,7 +4602,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       customerPRRef: this.t('label.customerRef', 'Customer Ref#'),
       brDateTime: this.t('label.bookingRequestDate', 'Booking Request Date'),
       gcDate: this.t('label.cnDate', 'CN Date'),
-      gcTypeId: this.t('label.gcType', 'GC Type'),
+      gcTypeId: this.t('label.cnType', 'CN Type'),
       customerId: this.t('label.customer', 'Customer'),
       transportServiceTypeId: this.t('label.transportServiceType', 'Transport Service Type'),
       transportSubService: this.t('label.transportSubService', 'Transport Sub Service'),
