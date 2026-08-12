@@ -1596,12 +1596,29 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
     this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'options', payload)
       .subscribe((response: any) => {
-        this.loadUomOptions.set((response?.data?.data || []).flatMap((i: any) =>
+        const options = (response?.data?.data || []).flatMap((i: any) =>
           (i.optionDetails || []).map((o: any) => ({
             label: o.aliasName || o.value,
             value: o.value
           }))
-        ));
+        );
+        this.loadUomOptions.set(options);
+
+        const kgOpt = options.find((opt: any) =>
+          String(opt.value).toUpperCase() === 'KG' || String(opt.label).toUpperCase() === 'KG'
+        );
+        const defaultKg = kgOpt ? kgOpt.value : 'KG';
+
+        if (!this.bookingForm?.get('loadWeightUom')?.value) {
+          this.bookingForm?.patchValue({ loadWeightUom: defaultKg }, { emitEvent: false });
+        }
+
+        const isAddShipmentMode = this.editingShipmentIndex === -1 || this.editingShipmentIndex === null;
+        if (isAddShipmentMode && this.tempShipmentForm) {
+          if (!this.tempShipmentForm.get('weightUom')?.value) {
+            this.tempShipmentForm.patchValue({ weightUom: defaultKg }, { emitEvent: false });
+          }
+        }
       }, (error: any) => {
         this.loadUomOptions.set([]);
       });
@@ -1625,12 +1642,25 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
     this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'options', payload)
       .subscribe((response: any) => {
-        this.volumeUomOptions.set((response?.data?.data || []).flatMap((i: any) =>
+        const options = (response?.data?.data || []).flatMap((i: any) =>
           (i.optionDetails || []).map((o: any) => ({
             label: o.aliasName || o.value,
             value: o.value
           }))
-        ));
+        );
+        this.volumeUomOptions.set(options);
+
+        const cftOpt = options.find((opt: any) =>
+          String(opt.value).toUpperCase() === 'CFT' || String(opt.label).toUpperCase() === 'CFT'
+        );
+        const defaultCft = cftOpt ? cftOpt.value : 'CFT';
+
+        const isAddShipmentMode = this.editingShipmentIndex === -1 || this.editingShipmentIndex === null;
+        if (isAddShipmentMode && this.tempShipmentForm) {
+          if (!this.tempShipmentForm.get('volumeUom')?.value) {
+            this.tempShipmentForm.patchValue({ volumeUom: defaultCft }, { emitEvent: false });
+          }
+        }
       }, () => {
         this.volumeUomOptions.set([]);
       });
@@ -1684,10 +1714,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       ghuName: [''],
       ghuCode: ['', [Validators.required]],
       quantity: [null, [Validators.required, Validators.min(1)]],
-      weightUom: ['', [Validators.required]],
+      weightUom: ['KG', [Validators.required]],
       weight: [null, [Validators.required, Validators.min(1)]],
       totalWeight: [1, [Validators.required, Validators.min(1)]],
-      volumeUom: ['', [Validators.required]],
+      volumeUom: ['CFT', [Validators.required]],
       dimensions: [''],
       totalVolume: [1, [Validators.required, Validators.min(1)]],
       materialId: ['', [Validators.required]],
@@ -1960,6 +1990,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
     this.bookingForm.get('edd')?.valueChanges.subscribe(edd => {
       this.getRDDMinDate(edd);
+      if (edd) {
+        this.bookingForm.get('rdd')?.setValue(edd, { emitEvent: false });
+      }
     });
 
     // Wait for next tick to ensure form is properly initialized
@@ -2812,7 +2845,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         gcDate: [new Date(), this.fromPage === 'CN' ? Validators.required : []],// for CN page
         customerPRRef: [''], // Should be Unique for same customer
         brDateTime: [new Date(), this.fromPage === 'BR' ? Validators.required : []], // Default System Date
-        loadWeightUom: [''],
+        loadWeightUom: ['KG'],
         loadWeight: [0],
         riskCoverAmount: ['',], // Risk Cover Amount,
         remarks: ['',], // Remarks
@@ -3540,9 +3573,19 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   // Shipment detail management - Refactored to use common functions
   addShipmentDetail(): void {
     // When opening add goods, add a default entry and reset form
+    const kgOpt = this.loadUomOptions().find((opt: any) =>
+      String(opt.value).toUpperCase() === 'KG' || String(opt.label).toUpperCase() === 'KG'
+    );
+    const defaultKg = kgOpt ? kgOpt.value : 'KG';
+
+    const cftOpt = this.volumeUomOptions().find((opt: any) =>
+      String(opt.value).toUpperCase() === 'CFT' || String(opt.label).toUpperCase() === 'CFT'
+    );
+    const defaultCft = cftOpt ? cftOpt.value : 'CFT';
+
     const defaultValues = {
       ghuid: '', ghuDescription: '', ghuCode: '', ghuName: '', serialNo: '', quantity: 1, weight: null, totalWeight: 1,
-      weightUom: '', volumeUom: '', dimensions: '', totalVolume: 1, materialId: '', goodsValue: null,
+      weightUom: defaultKg, volumeUom: defaultCft, dimensions: '', totalVolume: 1, materialId: '', goodsValue: null,
       hsnCode: '', materialGroup: '', isHazardous: false
     };
     this.addArrayItemGeneric(this.tempShipmentForm, this.editingShipmentIndex, defaultValues, 'Shipment');
@@ -4988,6 +5031,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       const eddDate = new Date(pickupDateTime);
       eddDate.setHours(eddDate.getHours() + this.hoursToAdd);
       this.bookingForm.get('edd')?.setValue(eddDate);
+      this.bookingForm.get('rdd')?.setValue(eddDate);
     }
   }
 
