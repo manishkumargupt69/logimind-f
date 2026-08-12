@@ -5662,10 +5662,13 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         const includingChargeDetails = Array.isArray(charge.includingChargeDetails) ? charge.includingChargeDetails : [];
         this.editingChargeIndex = -1;
 
+        const chargeName = charge.chargeName || charge.chargeType?.codeValue || '';
+        this.selectedChargeTypeOption={id:chargeTypeId,nameCode:chargeName};
+
         this.tempChargeForm.patchValue({
           chargeTypeId,
           chargeRate,
-          chargeName: charge.chargeName || charge.chargeType?.codeValue || '',
+          chargeName,
           chargeable: typeof charge.chargeable === 'boolean' ? charge.chargeable : !!chargeRate,
           rateBasisCode: charge.rateBasisCode || '',
           rateBasisName: charge.rateBasisUom || charge.rateBasisCode || '',
