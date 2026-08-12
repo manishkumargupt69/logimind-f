@@ -1357,7 +1357,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     // Unsubscribe previous if any
     if (this._shipPointNameAutoFillSub) this._shipPointNameAutoFillSub.unsubscribe();
 
-    this.clearFormControls(this.form, ['additionalName','dealerName']);
+    this.clearFormControls(this.form, ['additionalName', 'dealerName']);
 
     const dealerNameCtrl = this.form.get('dealerName');
     const additionalNameCtrl = this.form.get('additionalName');
@@ -2725,7 +2725,22 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   onCancel() { this.formCancel.emit('true'); }
-  onReset() { this.form.reset(); }
+  onReset() {
+    this.form.reset();
+    if (this.tabularFields && this.tabularFields.length > 0) {
+      this.tabularFields.forEach(tabularField => {
+        const fieldName = tabularField.name;
+        this.tabularFieldData[fieldName] = [];
+        this.syncFormArrayWithTabularData(fieldName);
+        if (this.tabularForms[fieldName]) {
+          this.resetTabularForm(fieldName);
+        }
+      });
+    }
+    this.editingIndexMap = {};
+    this.editingIndex = -1;
+    this.editingFieldName = '';
+  }
 
   private isSaveAndStay = false;
   onSaveAndStay() {
@@ -6004,7 +6019,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
         if (col.linkedTo === linkKey && col.linkedField) {
           const control = this.tabularForms[fieldName]?.get(col.name);
           let value = getValueByPath(selectedObject, col.linkedField);
-          if((col.config.type==='dateTime' || col.config.type==='date') && value){
+          if ((col.config.type === 'dateTime' || col.config.type === 'date') && value) {
             value = new Date(value);
           }
           if (control && value !== undefined) {
@@ -6025,7 +6040,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
         if (field.linkedTo === linkKey && field.linkedField) {
           const control = this.form.get(field.name);
           let value = getValueByPath(selectedObject, field.linkedField);
-          if((field.config.type==='dateTime' || field.config.type==='date') && value){
+          if ((field.config.type === 'dateTime' || field.config.type === 'date') && value) {
             value = new Date(value);
           }
           if (control && value !== undefined) {
