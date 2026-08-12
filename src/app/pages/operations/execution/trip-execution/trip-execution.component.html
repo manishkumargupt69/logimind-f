@@ -143,6 +143,7 @@
               <th>{{ t('label.cnNumber', 'CN Number') }}</th>
               <th>{{ t('label.date', 'Date') }}</th>
               <th *ngIf="currentAction() === 'UNLOAD'">{{ t('label.unloadQty', 'Unload Qty') }}</th>
+              <th *ngIf="currentAction() === 'LOAD'">{{ t('label.totalPackages', 'Total Packages') }}</th>
               <th>{{ t('label.cnQuantity', 'Quantity') }}</th>
               <th>{{ t('label.remarks', 'Remarks') }}</th>
               <th>{{ t('label.status', 'Status') }}</th>
@@ -168,11 +169,22 @@
                   {{ getLoadedQtyForCn(executionItems.at(rowIndex).get('cnNumber')?.value || '') ?? '-' }}
                 </span>
               </td>
+              <td *ngIf="currentAction() === 'LOAD'">
+                <span class="text-sm font-medium">
+                  {{ executionItems.at(rowIndex).controls.totalPackages.value ?? '-' }}
+                </span>
+              </td>
               <td>
                 <p-inputNumber [formControlName]="config.qtyControlName || 'loadQty'" [min]="0" mode="decimal"
                   [useGrouping]="false" [placeholder]="t('placeholder.enterQuantity', 'Enter Quantity')"
                   styleClass="w-full">
                 </p-inputNumber>
+                <small class="text-red-500 block mt-1"
+                  *ngIf="currentAction() === 'LOAD' && executionItems.at(rowIndex).controls.loadQty.touched && executionItems.at(rowIndex).controls.loadQty.errors?.['max']">
+                  {{ t('errorMessages.loadQtyExceedsTotalPackages', 'Cannot exceed total packages') }}
+                  ({{ t('label.max', 'Max') }}: {{
+                  executionItems.at(rowIndex).controls.totalPackages.value }})
+                </small>
                 <small class="text-red-500 block mt-1"
                   *ngIf="currentAction() === 'UNLOAD' && executionItems.at(rowIndex).controls.unloadQty.touched && executionItems.at(rowIndex).controls.unloadQty.errors?.['max']">
                   {{ t('errorMessages.unloadQtyExceedsLoadQty', 'Cannot exceed loaded qty') }}
@@ -180,7 +192,7 @@
                   getLoadedQtyForCn(executionItems.at(rowIndex).controls.cnNumber.value) }})
                 </small>
                 <small class="text-red-500 block mt-1"
-                  *ngIf="currentAction() === 'UNLOAD' && executionItems.at(rowIndex).controls.unloadQty.touched && executionItems.at(rowIndex).controls.unloadQty.errors?.['min']">
+                  *ngIf="executionItems.at(rowIndex).controls[config.qtyControlName || 'loadQty'].touched && executionItems.at(rowIndex).controls[config.qtyControlName || 'loadQty'].errors?.['min']">
                   {{ t('errorMessages.qtyMustBePositive', 'Quantity must be greater than 0') }}
                 </small>
               </td>
