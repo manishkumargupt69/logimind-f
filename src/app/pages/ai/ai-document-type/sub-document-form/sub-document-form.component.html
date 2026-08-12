@@ -1,8 +1,6 @@
 <div class="card w-full mt-1.5 p-8">
   <div class="flex justify-between items-center mb-4">
     <h2 class="text-xl font-bold">{{ t('label.aiSubDocumentType', 'AI Sub Document Type') }}</h2>
-    <button pButton type="button" icon="pi pi-arrow-left" [label]="t('buttons.back', 'Back')"
-      class="p-button-secondary p-button-sm" (click)="goBack()"></button>
   </div>
 
   <!-- Field below header and add button -->
@@ -29,94 +27,77 @@
       <button pButton type="button" [label]="t('buttons.addSubDocument', 'Add Sub Document')" icon="pi pi-plus"
         class="p-button-sm" (click)="addNewSubDocumentRow()"></button>
     </div>
-    
-    <p-table [value]="subDocuments" [paginator]="true" [rows]="10" [showCurrentPageReport]="true"
-      paginatorPosition="bottom" [paginatorDropdownAppendTo]="'body'" responsiveLayout="scroll"
-      currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
-      [rowsPerPageOptions]="[5,10,25,50]" styleClass="p-datatable-sm" [loading]="loading"
-      [style]="{'borderRadius':'8px','overflow':'visible','border':'1px solid #ffffff'}">
-      <ng-template pTemplate="header">
-        <tr>
-          <th style="background-color: #3b82f6; color: #fff; width: 60px;">#</th>
-          <th style="background-color: #3b82f6; color: #fff;">{{ t('label.name', 'Name') }}</th>
-          <th style="background-color: #3b82f6; color: #fff;">{{ t('label.code', 'Code') }}</th>
-          <th style="background-color: #3b82f6; color: #fff;">{{ t('label.description', 'Description') }}</th>
-          <th style="width:140px; background-color: #3b82f6; color: #fff;" *ngIf="!viewOnly">{{ t('label.actions', 'Actions') }}</th>
-        </tr>
-      </ng-template>
-      <ng-template pTemplate="body" let-doc let-i="rowIndex">
-        <tr style="background-color: #f8fafc; transition: background 0.2s;"
-          onmouseover="this.style.backgroundColor='#e0e7ef'"
-          onmouseout="this.style.backgroundColor='#f8fafc'">
-          <td>{{ i + 1 }}</td>
-          
-          <!-- Name Column -->
-          <td>
-            <ng-container *ngIf="doc.editing; else viewName">
-              <input pInputText type="text" [(ngModel)]="doc.name" class="w-full"
-                [placeholder]="t('placeholder.enterName', 'Enter Name')" />
-            </ng-container>
-            <ng-template #viewName>{{ doc.name }}</ng-template>
-          </td>
-          
-          <!-- Code Column -->
-          <td>
-            <ng-container *ngIf="doc.editing; else viewCode">
-              <input pInputText type="text" [(ngModel)]="doc.code" class="w-full"
-                [placeholder]="t('placeholder.enterCode', 'Enter Code')" />
-            </ng-container>
-            <ng-template #viewCode>{{ doc.code }}</ng-template>
-          </td>
-          
-          <!-- Description Column -->
-          <td>
-            <ng-container *ngIf="doc.editing; else viewDescription">
-              <input pInputText type="text" [(ngModel)]="doc.description" class="w-full"
-                [placeholder]="t('placeholder.enterDescription', 'Enter Description')" />
-            </ng-container>
-            <ng-template #viewDescription>{{ doc.description }}</ng-template>
-          </td>
-          
-          <!-- Actions Column -->
-          <td *ngIf="!viewOnly">
-            <div class="flex gap-2">
-              <ng-container *ngIf="doc.editing; else subActionBtns">
-                <button pButton type="button" icon="pi pi-check"
-                  class="p-button-sm p-button-success p-button-outlined p-button-rounded p-button-icon-only"
-                  (click)="saveSubDocumentEdit(doc)" [pTooltip]="t('tooltips.save', 'Save')"
-                  tooltipPosition="top"
-                  style="width:32px; height:32px; min-width:32px; min-height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center;"></button>
-                <button pButton type="button" icon="pi pi-times"
-                  class="p-button-sm p-button-secondary p-button-outlined p-button-rounded p-button-icon-only"
-                  (click)="cancelSubDocumentEdit(doc)" [pTooltip]="t('tooltips.cancel', 'Cancel')"
-                  tooltipPosition="top"
-                  style="width:32px; height:32px; min-width:32px; min-height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center;"></button>
-              </ng-container>
-              <ng-template #subActionBtns>
-                <button pButton type="button" icon="pi pi-pencil"
-                  class="p-button-sm p-button-info p-button-outlined p-button-rounded"
-                  (click)="editSubDocumentRow(doc)" [pTooltip]="t('tooltips.edit', 'Edit')"
-                  tooltipPosition="top"
-                  style="width:32px; height:32px; min-width:32px; min-height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center;"></button>
-                <button pButton type="button" icon="pi pi-trash"
-                  class="p-button-sm p-button-danger p-button-outlined p-button-rounded"
-                  (click)="confirmDeleteSubDocumentRow(doc)" [pTooltip]="t('tooltips.delete', 'Delete')"
-                  tooltipPosition="top"
-                  style="background: #fff !important; color: #e53935; border: 1px solid #e53935 !important; width:32px; height:32px; min-width:32px; min-height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center;"></button>
-              </ng-template>
-            </div>
-          </td>
-        </tr>
-      </ng-template>
-      <ng-template pTemplate="emptymessage">
-        <tr>
-          <td [attr.colspan]="viewOnly ? 4 : 5" class="text-center p-4">
-            {{ t('messages.noRecordsFound', 'No records found') }}
-          </td>
-        </tr>
-      </ng-template>
-    </p-table>
+
+    <app-sortable-filter-table
+      [data]="subDocuments"
+      [columns]="subDocumentColumns"
+      [cellTemplates]="cellTemplatesMap"
+      [actionTemplate]="!viewOnly ? actionCol : null"
+      [actionHeader]="t('label.actions', 'Actions')"
+      [paginator]="true"
+      [rows]="10"
+      [rowsPerPageOptions]="[5, 10, 25, 50]"
+      [emptyMessage]="t('messages.noRecordsFound', 'No records found')">
+    </app-sortable-filter-table>
   </div>
 </div>
+
+<!-- Cell Templates for SortableFilterTable -->
+<ng-template #lineNoCol let-doc let-origIdx="origIdx" let-rowIndex="rowIndex">
+  <span>{{ origIdx + 1 }}</span>
+</ng-template>
+
+<ng-template #nameCol let-doc>
+  <ng-container *ngIf="doc.editing; else viewName">
+    <input pInputText type="text" [(ngModel)]="doc.name" class="w-full"
+      [placeholder]="t('placeholder.enterName', 'Enter Name')" />
+  </ng-container>
+  <ng-template #viewName>{{ doc.name }}</ng-template>
+</ng-template>
+
+<ng-template #codeCol let-doc>
+  <ng-container *ngIf="doc.editing; else viewCode">
+    <input pInputText type="text" [(ngModel)]="doc.code" class="w-full"
+      [placeholder]="t('placeholder.enterCode', 'Enter Code')" />
+  </ng-container>
+  <ng-template #viewCode>{{ doc.code }}</ng-template>
+</ng-template>
+
+<ng-template #descriptionCol let-doc>
+  <ng-container *ngIf="doc.editing; else viewDescription">
+    <input pInputText type="text" [(ngModel)]="doc.description" class="w-full"
+      [placeholder]="t('placeholder.enterDescription', 'Enter Description')" />
+  </ng-container>
+  <ng-template #viewDescription>{{ doc.description }}</ng-template>
+</ng-template>
+
+<ng-template #actionCol let-doc>
+  <div class="flex gap-2">
+    <ng-container *ngIf="doc.editing; else subActionBtns">
+      <button pButton type="button" icon="pi pi-check"
+        class="p-button-sm p-button-success p-button-outlined p-button-rounded p-button-icon-only"
+        (click)="saveSubDocumentEdit(doc)" [pTooltip]="t('tooltips.save', 'Save')"
+        tooltipPosition="top"
+        style="width:32px; height:32px; min-width:32px; min-height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center;"></button>
+      <button pButton type="button" icon="pi pi-times"
+        class="p-button-sm p-button-secondary p-button-outlined p-button-rounded p-button-icon-only"
+        (click)="cancelSubDocumentEdit(doc)" [pTooltip]="t('tooltips.cancel', 'Cancel')"
+        tooltipPosition="top"
+        style="width:32px; height:32px; min-width:32px; min-height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center;"></button>
+    </ng-container>
+    <ng-template #subActionBtns>
+      <button pButton type="button" icon="pi pi-pencil"
+        class="p-button-sm p-button-info p-button-outlined p-button-rounded"
+        (click)="editSubDocumentRow(doc)" [pTooltip]="t('tooltips.edit', 'Edit')"
+        tooltipPosition="top"
+        style="width:32px; height:32px; min-width:32px; min-height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center;"></button>
+      <button pButton type="button" icon="pi pi-trash"
+        class="p-button-sm p-button-danger p-button-outlined p-button-rounded"
+        (click)="confirmDeleteSubDocumentRow(doc)" [pTooltip]="t('tooltips.delete', 'Delete')"
+        tooltipPosition="top"
+        style="background: #fff !important; color: #e53935; border: 1px solid #e53935 !important; width:32px; height:32px; min-width:32px; min-height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center;"></button>
+    </ng-template>
+  </div>
+</ng-template>
 
 <p-confirmDialog [style]="{width: '450px'}"></p-confirmDialog>
