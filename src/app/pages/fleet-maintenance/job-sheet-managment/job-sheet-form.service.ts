@@ -194,7 +194,14 @@ export class JobSheetFormService {
           include: { itemGroup: true, itemSubGroup: true, item: true, stockStatus: true, inventoryStatus: true },
           orderBy: { lineNo: "asc" },
         },
-        mechanics: { include: { mechanic: true, workSubGroup: true, status: { select: { codeValue: true } } } },
+        mechanics: {
+          include: {
+            mechanic: true,
+            workSubGroup: true,
+            workItem: true,
+            status: { select: { codeValue: true } }
+          }
+        },
       },
     });
   }
@@ -340,7 +347,7 @@ export class JobSheetFormService {
   searchVehicleDetails(vehicleNumber: string): Observable<any> {
     const payload: any = {
       page: 1,
-      limit: 10,
+      limit: 1,
       sortBy: 'createdAt',
       sortOrder: 'desc',
       select: {
@@ -349,9 +356,7 @@ export class JobSheetFormService {
         vehicleNumber: true
       },
       filters: {
-        vehicleNumber: {
-          contains: vehicleNumber
-        }
+        vehicleNumber: vehicleNumber
       }
     };
     return this.apiClient.post<any>(VEHICLE_ENDPOINTS.GET_ALL, payload);
@@ -394,7 +399,11 @@ export class JobSheetFormService {
    * Fetch preventive schedule records filtered by modelName.
    * Returns the full details array including workItem and workGroup for display.
    */
-  getPreventiveScheduleByModelId(modelName: string, kmRun: number = 0): Observable<any> {
+  getPreventiveScheduleByModelId(modelName: string, kmRun: number = 0, calculatedDays: number | null = null): Observable<any> {
+    const periodFilter = calculatedDays !== null
+      ? { periodDays: { lte: calculatedDays } }
+      : { periodDays: { gt: 0 } };
+
     return this.apiClient.post<any>(MASTER_PREVENTIVE.GET_ALL, {
       page: 1,
       limit: 200,
@@ -410,7 +419,7 @@ export class JobSheetFormService {
           where: {
             OR: [
               { everyRunKm: { lte: kmRun } },
-              { periodDays: { gt: 0 } }
+              periodFilter
             ]
           },
           select: {

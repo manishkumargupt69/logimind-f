@@ -361,8 +361,8 @@ export class JobSheetFacadeService {
   /**
    * Load preventive schedule items for a vehicle model name.
    */
-  getPreventiveScheduleForVehicle(modelName: string, kmRun: number = 0): Observable<any[]> {
-    return this.jobSheetService.getPreventiveScheduleByModelId(modelName, kmRun).pipe(
+  getPreventiveScheduleForVehicle(modelName: string, kmRun: number = 0, calculatedDays: number | null = null): Observable<any[]> {
+    return this.jobSheetService.getPreventiveScheduleByModelId(modelName, kmRun, calculatedDays).pipe(
       map(res => res?.data?.data || []),
       catchError(() => of([]))
     );

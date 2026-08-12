@@ -87,8 +87,9 @@ export class MasterFormComponent implements OnInit {
       });
       this.returnUrl = nav.extras.info['returnUrl'] || this.fromUrl || '/dashboards';
       this.viewOnly = !!nav.extras.info['viewOnly'] || this.isReadOnly;
-      const action = (this.initialValue && Object.keys(this.initialValue).length) ? 'Update' : 'Save';
-      this.isAddMode = !(this.initialValue && Object.keys(this.initialValue).length);
+      const hasId = !!(this.initialValue && this.initialValue.id);
+      const action = hasId ? 'Update' : 'Save';
+      this.isAddMode = !hasId;
       this.submitLabel = `${action}`;
       this.showSubmitButton = !!options.showSubmitButton;
       const master = this.masterConfig[this.master] || {};
@@ -1065,7 +1066,7 @@ export class MasterFormComponent implements OnInit {
       'inventory-status': '/masterData/global/inventory-status',
       'stock-status': '/masterData/global/stock-status',
       'ai-document-type': '/ai/ai-document-type',
-      'ai-sub-document-type': '/ai/ai-sub-document-type'
+      'ai-sub-document-type': '/ai/ai-document-type'
     };
 
     return masterRouteMap[this.master] || this.returnUrl;
