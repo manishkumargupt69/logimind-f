@@ -12,6 +12,7 @@ import { JobSheetFacadeService } from '../../job-sheet-facade.service';
 import type { DropdownOption } from '../../job-sheet.interfaces';
 import { UtilityService } from '@/layout/service/utility.service';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
+import { LazyMultiselectDropdownComponent } from '@/shared/lazy-multiselect-dropdown/lazy-multiselect-dropdown.component';
 import { DomSanitizer, SafeUrl, SafeResourceUrl } from '@angular/platform-browser';
 import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
 import { ApiClientService } from '@/core/api/api-client.service';
@@ -20,7 +21,7 @@ import { ApiClientService } from '@/core/api/api-client.service';
   selector: 'app-step2-complaints',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, primeNgModules, LazyDropdownComponent, SortableFilterTableComponent],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, primeNgModules, LazyDropdownComponent, LazyMultiselectDropdownComponent, SortableFilterTableComponent],
   templateUrl: './step2-complaints.component.html'
 })
 export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewInit {
@@ -36,6 +37,7 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
 
   private safeUrlCache = new Map<string, SafeResourceUrl>();
   private pendingWorkGroupRequests = new Set<string>();
+  private knownWorkItemLabels = new Map<string, string>();
 
   @Input({ required: true }) formArray!: FormArray;
   @Input() workGroupOptions: DropdownOption[] = [];
@@ -120,10 +122,97 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
 
   workItemResponseTransform = (res: any) => {
     const data = res?.data?.data || [];
-    return data.map((item: any) => ({
-      label: item.nameCode || item.itemName || item.itemCode || 'Unknown Item',
-      value: item.id
-    }));
+    return data.map((item: any) => {
+      const label = item.nameCode || item.itemName || item.itemCode || 'Unknown Item';
+      if (item.id && label) {
+        this.knownWorkItemLabels.set(String(item.id), label);
+      }
+      return {
+        label: label,
+        value: item.id
+      };
+    });
+  };
+
+  getRowWorkItemPayload(workGroupId: string | null): any {
+    return {
+      page: 1,
+      limit: 100,
+      sortBy: 'nameCode',
+      sortOrder: 'asc',
+      select: {
+        id: true,
+        nameCode: true,
+        itemName: true,
+        itemCode: true
+      },
+      filters: workGroupId ? { workSubGroupId: { equals: workGroupId } } : {}
+    };
+  }
+
+  getWorkItemSelectedOptionsData(row: FormGroup): any[] {
+    const ids: string[] = row.get('workItemIds')?.value || [];
+    const mainId = row.get('workItemId')?.value;
+    const mainName = row.get('workItemName')?.value;
+    const list: any[] = [];
+    if (mainId && mainName) {
+      list.push({ label: mainName, value: mainId });
+      this.knownWorkItemLabels.set(String(mainId), mainName);
+    }
+    ids.forEach(id => {
+      if (id && !list.some(item => String(item.value) === String(id))) {
+        const cachedName = this.knownWorkItemLabels.get(String(id));
+        if (cachedName) {
+          list.push({ label: cachedName, value: id });
+        }
+      }
+    });
+    return list;
+  }
+
+  onRowWorkItemMultiSelect(selectedOpts: any[], row: FormGroup): void {
+    const selectedIds = (selectedOpts || []).map((o: any) => o?.value || o);
+    const wgId = row.get('workGroupId')?.value;
+
+    if (Array.isArray(selectedOpts)) {
+      selectedOpts.forEach((o: any) => {
+        if (o?.value && o?.label) {
+          this.knownWorkItemLabels.set(String(o.value), o.label);
+        }
+      });
+    }
+
+    if (selectedIds.length > 0) {
+      for (const itemVal of selectedIds) {
+        const isDuplicate = this.formArray.controls.some(ctrl => {
+          if (ctrl === row) return false;
+          const otherWg = ctrl.get('workGroupId')?.value;
+          const otherWi = ctrl.get('workItemId')?.value;
+          return String(otherWg) === String(wgId) && String(otherWi) === String(itemVal);
+        });
+        if (isDuplicate) {
+          const itemLabel = (Array.isArray(selectedOpts) ? selectedOpts.find((o: any) => String(o.value) === String(itemVal))?.label : null) || this.knownWorkItemLabels.get(String(itemVal)) || itemVal;
+          this.utilityService.showWarn(
+            this.t('errorMessages.duplicateWorkItemItem', `Work item "${itemLabel}" is already added in another row.`)
+          );
+          const filtered = selectedIds.filter(id => id !== itemVal);
+          row.get('workItemIds')?.setValue(filtered);
+          row.get('workItemId')?.setValue(filtered[0] || null);
+          this.cdr.markForCheck();
+          return;
+        }
+      }
+    }
+
+    const firstOpt = Array.isArray(selectedOpts) ? selectedOpts[0] : null;
+    const firstId = firstOpt?.value || selectedIds[0] || null;
+    const firstName = firstOpt?.label || (firstId ? this.knownWorkItemLabels.get(String(firstId)) : '');
+
+    row.get('workItemId')?.setValue(firstId, { emitEvent: false });
+    if (firstName) {
+      row.get('workItemName')?.setValue(firstName, { emitEvent: false });
+    }
+    this.cdr.markForCheck();
   };
 
   // --- Sortable Filter Table ---
@@ -351,6 +440,9 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
 
     const options = this.getWorkItemOptions(workGroupId);
     const getItemName = (id: string): string => {
+      if (this.knownWorkItemLabels.has(String(id))) {
+        return this.knownWorkItemLabels.get(String(id))!;
+      }
       const found = options.find(o => String(o.value) === String(id));
       if (found) return found.label;
       if (id === targetRow.get('workItemId')?.value && targetRow.get('workItemName')?.value) {
@@ -563,22 +655,6 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
 
     this._refreshComplaintsTableData();
     this.cdr.markForCheck();
-  }
-
-  getRowWorkItemPayload(workGroupId: string | null): any {
-    return {
-      page: 1,
-      limit: 100,
-      sortBy: 'nameCode',
-      sortOrder: 'asc',
-      select: {
-        id: true,
-        nameCode: true,
-        itemName: true,
-        itemCode: true
-      },
-      filters: workGroupId ? { workSubGroupId: { equals: workGroupId } } : {}
-    };
   }
 
   onRowWorkGroupChange(option: any, row: FormGroup): void {

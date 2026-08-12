@@ -49,18 +49,19 @@
 
   <ng-template #workItemCol let-row let-origIdx="origIdx">
     <div [formGroup]="row" class="w-full p-fluid">
-      <p-multiSelect *ngIf="!isReadOnly && isRowEditing(origIdx, row)"
+      <app-lazy-multiselect-dropdown *ngIf="!isReadOnly && isRowEditing(origIdx, row)"
         formControlName="workItemIds"
-        [options]="getWorkItemOptions(row.get('workGroupId')?.value)"
-        optionLabel="label" optionValue="value"
+        [endpoint]="workItemEndpoint"
+        [payload]="getRowWorkItemPayload(row.get('workGroupId')?.value)"
+        [responseTransform]="workItemResponseTransform"
         [placeholder]="t('placeholder.selectWorkItem', 'Select Item')"
         [disabled]="!row.get('workGroupId')?.value"
-        [filter]="true" [showClear]="true" appendTo="body" display="chip"
-        [maxSelectedLabels]="2"
-        styleClass="w-full p-inputtext-sm"
-        (onChange)="onRowWorkItemMultiChange($event, row)"
+        [labelField]="'nameCode'"
+        [appendToBody]="true"
+        [selectedOptionsData]="getWorkItemSelectedOptionsData(row)"
+        (optionSelect)="onRowWorkItemMultiSelect($event, row)"
         [class.ng-invalid]="row.get('workItemIds')?.invalid && row.get('workItemIds')?.touched"
-        [class.ng-dirty]="row.get('workItemIds')?.invalid && row.get('workItemIds')?.touched"></p-multiSelect>
+        [class.ng-dirty]="row.get('workItemIds')?.invalid && row.get('workItemIds')?.touched"></app-lazy-multiselect-dropdown>
       <div class="error-message text-red-500 text-xs mt-0.5"
         *ngIf="!isReadOnly && isRowEditing(origIdx, row) && row.get('workItemIds')?.invalid && row.get('workItemIds')?.touched">
         {{ t('errorMessages.workItemRequired', 'Work Item is required') }}
