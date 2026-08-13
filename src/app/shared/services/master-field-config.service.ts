@@ -8319,7 +8319,9 @@ export class MasterFieldConfigService {
                   isSearchPayloadkeyArray: true,
                   parentField: 'cityId',
                   payload: {
-                    include: { area: { orderBy: { code: 'asc' } } }
+                    include: { area: { orderBy: { code: 'asc' } } },
+                    sortBy: "",
+
                   },
                   optionLabel: 'code',
                   optionValue: 'id',
@@ -8866,7 +8868,9 @@ export class MasterFieldConfigService {
                   isSearchPayloadkeyArray: true,
                   parentField: 'cityId',
                   payload: {
-                    include: { area: { orderBy: { code: 'asc' } } }
+                    include: { area: { orderBy: { code: 'asc' } } },
+                    sortBy: "",
+
                   },
                   optionLabel: 'code',
                   optionValue: 'id',
@@ -9832,7 +9836,9 @@ export class MasterFieldConfigService {
                   isSearchPayloadkeyArray: true,
                   parentField: 'cityId',
                   payload: {
-                    include: { area: { orderBy: { code: 'asc' } } }
+                    include: { area: { orderBy: { code: 'asc' } } },
+                    sortBy: "",
+
                   },
                   optionLabel: 'code',
                   optionValue: 'id',
