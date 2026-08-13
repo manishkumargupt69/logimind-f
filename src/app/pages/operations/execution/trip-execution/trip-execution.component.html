@@ -29,7 +29,7 @@
   (button9Function)="viewCancelledTrips($event)">
 </app-master-list>
 
-<p-dialog [visible]="showTripExecutionDialog()" [modal]="true" [closable]="true" [draggable]="true" [resizable]="true"
+<p-dialog [visible]="showTripExecutionDialog()" [modal]="true" [closable]="true" [draggable]="true" [resizable]="true" position="top"
   [style]="{ width: '95vw', maxWidth: '1600px', height: '85vh' }" [header]="tripExecutionDialogHeader"
   (visibleChange)="onTripExecutionDialogVisibleChange($event)" (onHide)="closeTripExecutionDialog()">
 
@@ -101,7 +101,7 @@
 </p-dialog>
 
 <p-dialog [visible]="showTripExecutionActionDialog()" [modal]="true" [closable]="!loading()" [draggable]="false"
-  [resizable]="false"
+  [resizable]="false" position="top"
   [style]="currentActionConfig?.sourceKey ? { width: '95vw', maxWidth: '1200px' } : { width: '560px' }"
   [header]="tripExecutionActionDialogHeader" (visibleChange)="onTripExecutionActionDialogVisibleChange($event)"
   (onHide)="closeTripExecutionActionDialog()">
@@ -257,7 +257,7 @@
   </ng-template>
 </p-dialog>
 
-<p-dialog [visible]="showPodUploadDialog()" [modal]="true" [closable]="true" [draggable]="false" [resizable]="false"
+<p-dialog [visible]="showPodUploadDialog()" [modal]="true" [closable]="true" [draggable]="false" [resizable]="false" position="top"
   [style]="{ width: '90vw', maxWidth: '1200px', height: '90vh' }" [header]="podUploadDialogHeader"
   (visibleChange)="onPodUploadDialogVisibleChange($event)" (onHide)="closePodUploadDialog()">
 
@@ -279,7 +279,7 @@
 </p-dialog>
 
 <!-- GHU Selection Dialog -->
-<p-dialog [visible]="showGhuSelectionDialog()" [modal]="true" [closable]="true" [draggable]="false" [resizable]="false"
+<p-dialog [visible]="showGhuSelectionDialog()" [modal]="true" [closable]="true" [draggable]="false" [resizable]="false" position="top"
   [style]="{ width: '560px' }" [header]="t('dialogs.selectGhu', 'Select GHU') + ' - CN: ' + currentGhuCnNumber()"
   (visibleChange)="showGhuSelectionDialog.set($event)" (onHide)="closeGhuSelectionDialog()">
 
@@ -338,7 +338,7 @@
 </p-dialog>
 
 <!-- Mark Damage Dialog -->
-<p-dialog [visible]="showDamageDialog()" [modal]="true" [closable]="!isMarkingDamage()" [draggable]="false" [resizable]="false"
+<p-dialog [visible]="showDamageDialog()" [modal]="true" [closable]="!isMarkingDamage()" [draggable]="false" [resizable]="false" position="top"
   [style]="{ width: '420px' }" [header]="t('dialogs.markDamage', 'Mark Damage') + ' - ' + selectedGhuForDamage()"
   (visibleChange)="showDamageDialog.set($event)" (onHide)="closeDamageDialog()">
 
