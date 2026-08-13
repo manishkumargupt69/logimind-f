@@ -286,10 +286,6 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
       const group = ctrl as FormGroup;
       this.onRowMoveToWorkListChange(group);
       this.syncRowControlDisabledState(group, idx);
-      const wgId = group.get('workGroupId')?.value;
-      if (wgId) {
-        this.loadWorkItemOptions(wgId);
-      }
     });
   }
 
@@ -624,10 +620,18 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
 
   addManualComplaint(): void {
     if (this.isReadOnly) return;
+    
+    if (this.formArray.invalid) {
+      this.utilityService.showWarn(this.t('errorMessages.fillRequiredFields', 'Please complete existing complaints before adding a new one.'));
+      this.formArray.markAllAsTouched();
+      this.cdr.markForCheck();
+      return;
+    }
+
     const uniqueId = Date.now().toString(36) + Math.random().toString(36).substring(2);
     const group = this.fb.group({
       id: [null as string | null],
-      lineNo: [this.formArray.length + 1],
+      lineNo: [1],
       complaintDate: [new Date(), Validators.required],
       workGroupId: [null as string | null],
       workGroupName: [''],
@@ -647,8 +651,13 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
       documentUniqueId: [null as string | null]
     });
 
-    this.formArray.push(group);
-    const key = this.getRowKey(group, this.formArray.length - 1);
+    this.formArray.insert(0, group);
+    
+    this.formArray.controls.forEach((ctrl, idx) => {
+      ctrl.get('lineNo')?.setValue(idx + 1, { emitEvent: false });
+    });
+
+    const key = this.getRowKey(group, 0);
     const next = new Set(this.editingRowKeys());
     next.add(key);
     this.editingRowKeys.set(next);

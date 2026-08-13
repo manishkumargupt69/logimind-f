@@ -1,6 +1,6 @@
 import { TranslationService } from '@/core/i18n/translation.service';
 import {
-  Component, OnInit, inject, ChangeDetectionStrategy, ChangeDetectorRef, Input, Output, EventEmitter, OnChanges, SimpleChanges, ViewChild
+  Component, OnInit, inject, ChangeDetectionStrategy, ChangeDetectorRef, Input, Output, EventEmitter, OnChanges, SimpleChanges, ViewChild, effect
 } from '@angular/core';
 import {
   FormBuilder, FormGroup, FormArray, Validators, ReactiveFormsModule, FormsModule
@@ -163,6 +163,8 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
   selectedItemHistoryLabel = '';
   selectedItemTotalRequired = 0;
   selectedItemTotalIssued = 0;
+
+  private materialIssueDetailsLoaded = false;
 
   // ── Wizard config ──────────────────────────────────────────────────────────
   steps: StepConfig[] = [
@@ -341,6 +343,13 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     if (nav?.extras?.info) {
       this.navInfo = nav.extras.info;
     }
+
+    effect(() => {
+      const step = this.store.currentStep();
+      if ((step === 5 || step === 8) && this.store.jobSheetId()) {
+        this.loadMaterialIssueDetailsIfNeeded();
+      }
+    });
   }
 
   ngOnInit(): void {
@@ -992,6 +1001,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     this.materialItemOptions = [];
     this.showMaterialFormPanel = true;
     if (this.step6MaterialComponent) {
+      this.step6MaterialComponent.loadItemGroupParam();
       this.step6MaterialComponent.loadDefaultInventoryStatus();
       this.step6MaterialComponent.loadDefaultStockStatus();
     }
@@ -2507,12 +2517,19 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         this.store.initialValue.set({ ...this.store.initialValue(), ...normalizedDetail });
         this.store.isEditMode.set(true);
         this.patchJobSheetForm(this.store.initialValue());
-        this.loadMaterialIssueDetails(id);
       },
       error: () => {
         this.utilityService.showError(this.t('errorMessages.failedToLoadDetails', 'Failed to load details'));
       }
     });
+  }
+
+  loadMaterialIssueDetailsIfNeeded(): void {
+    if (this.materialIssueDetailsLoaded) return;
+    const id = this.store.jobSheetId();
+    if (!id) return;
+    this.materialIssueDetailsLoaded = true;
+    this.loadMaterialIssueDetails(id);
   }
 
   loadMaterialIssueDetails(jobSheetId: string): void {
@@ -2829,15 +2846,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       updateLineNos();
     };
 
-    if (this.store.jobSheetId()) {
-      this.saveStep2(
-        onSuccess,
-        undefined,
-        revertChanges
-      );
-    } else {
-      onSuccess();
-    }
+    onSuccess();
   }
 
   loadStores(locationId: any, search: string = ''): void {
