@@ -459,7 +459,7 @@ export class TripExecutionComponent implements OnInit {
       return;
     }
 
-    const payloadObj = this.buildPayload({}, true) as any;
+    const payloadObj = this.buildPayloadDetails({}, true) as any;
     delete payloadObj.filters;
     this.tripService.detailTrip(selected.id, payloadObj).subscribe({
       next: (res: any) => {
@@ -509,7 +509,7 @@ export class TripExecutionComponent implements OnInit {
       return;
     }
 
-    const payloadObj = this.buildPayload({}, true) as any;
+    const payloadObj = this.buildPayloadDetails({}, true) as any;
     delete payloadObj.filters;
     this.tripService.detailTrip(selected.id, payloadObj).subscribe({
       next: (res: any) => {
@@ -1540,7 +1540,7 @@ export class TripExecutionComponent implements OnInit {
     const tripId = this.selectedTrip?.id;
     if (!tripId) return;
 
-    const payloadObj = this.buildPayload({}, true) as any;
+    const payloadObj = this.buildPayloadDetails({}, true) as any;
     delete payloadObj.filters;
     this.tripService.detailTrip(tripId, payloadObj).subscribe({
       next: (res: any) => {
@@ -1873,6 +1873,27 @@ export class TripExecutionComponent implements OnInit {
     this.currentLatestEventId = null;
     this.filteredEventOptions = [];
     this.cdr.markForCheck();
+  }
+
+  buildPayloadDetails(extra = {}, includeDocuments = false): any {
+    return {
+      page: this.lastPayload.page,
+      limit: this.lastPayload.limit,
+      ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
+      sortBy: this.lastPayload.sortBy || 'createdAt',
+      sortOrder: this.lastPayload.sortOrder || 'desc',
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}), ...extra,
+      filters: {
+        status: { codeValue: { in: ['Started', 'Released'] } },
+        isCancelled: false
+      },
+      "select": {
+        id:true,
+        tripNumber:true,
+        "tripEvents": true,
+        ...(includeDocuments ? { routeSegment: { include: { operationEvents: { include: { podDocuments: true } } } } } : {}),
+      }
+    };
   }
 
   buildPayload(extra = {}, includeDocuments = false): any {

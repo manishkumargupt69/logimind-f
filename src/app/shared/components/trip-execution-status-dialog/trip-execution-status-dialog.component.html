@@ -28,8 +28,8 @@
           <span class="font-bold">{{ segment.sequence ?? '-' }}</span>
         </td>
         <td class="w-[130px] max-w-[130px]">
-          <div class="route-cell-scroll max-w-[130px] font-medium" [pTooltip]="segment.location || '-'" tooltipPosition="top">
-            {{ segment.location || '-' }}
+          <div class="route-cell-scroll max-w-[130px] font-medium" [pTooltip]="getSegmentLocation(segment)" tooltipPosition="top">
+            {{ getSegmentLocation(segment) }}
           </div>
         </td>
         <td class="w-[110px] max-w-[110px]">
@@ -108,8 +108,8 @@
           }
         </td>
         <td class="whitespace-nowrap">{{ formatDateTimeDisplay(event.eventDateTime) }}</td>
-        <td>{{ event.cnNumber || '-' }}</td>
-        <td>{{ event.qty != null ? event.qty : '-' }}</td>
+        <td>{{ getEventCnNumber(event) }}</td>
+        <td>{{ getEventQty(event) }}</td>
         <td>{{ event.remarks || '-' }}</td>
         <td>{{ event.createdBy || '-' }}</td>
         <td style="text-align: center;">
