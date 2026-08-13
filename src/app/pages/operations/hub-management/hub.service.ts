@@ -84,7 +84,7 @@ export class HubManagementService {
     );
   }
 
-  hubReceiptDamage(payload: { id: string; gcId?: string; docNumber?: string; status: string }): Observable<any> {
+  hubReceiptDamage(payload: any): Observable<any> {
     return this.http.post(
       `${environment.baseUrls.api}${HUB_RECEIPT_ENDPOINTS['DAMAGE']}`,
       payload

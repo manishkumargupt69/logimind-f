@@ -49,8 +49,8 @@ export interface RouteSegment {
   balanceWeight?: number | null;
   distance?: number | string | null;
   duration?: number | string | null;
-  loadCns?: string[] | null;
-  unloadCns?: string[] | null;
+  loadCns?: any[] | string[] | string | null;
+  unloadCns?: any[] | string[] | string | null;
   loadStartAt?: string | null;
   loadEndAt?: string | null;
   unloadStartAt?: string | null;
@@ -133,7 +133,7 @@ export class TripExecutionStatusDialogComponent implements OnChanges {
 
   viewOperationEvents(segment: RouteSegment): void {
     this.selectedOperationEvents.set(segment.operationEvents || []);
-    this.selectedSegmentLocation.set(segment.location || '');
+    this.selectedSegmentLocation.set(this.getSegmentLocation(segment));
     this.showEventsDialog.set(true);
   }
 
@@ -193,11 +193,77 @@ export class TripExecutionStatusDialogComponent implements OnChanges {
     this.rawPreviewUrl.set('');
   }
 
-  formatCns(cns: string[] | null | undefined): string {
-    if (!cns || !cns.length) {
-      return '-';
+  getConsignmentNumber(consignment: any): string {
+    if (!consignment) return '';
+    if (typeof consignment === 'string') return consignment;
+    if (typeof consignment === 'object') {
+      return (
+        consignment.cnNumber ||
+        consignment.cnNo ||
+        consignment.cnCode ||
+        consignment.consignmentNo ||
+        consignment.cnId ||
+        consignment.number ||
+        (typeof consignment.cn === 'string' ? consignment.cn : consignment.cn?.cnNumber) ||
+        ''
+      );
     }
-    return cns.join(', ');
+    return String(consignment);
+  }
+
+  formatCns(cns: any[] | string | null | undefined): string {
+    if (!cns) return '-';
+    if (typeof cns === 'string') return cns.trim() || '-';
+    if (!Array.isArray(cns) || !cns.length) return '-';
+
+    const list = cns
+      .map((consignment) => this.getConsignmentNumber(consignment))
+      .filter(Boolean);
+
+    return list.length ? list.join(', ') : '-';
+  }
+
+  getSegmentLocation(segment: RouteSegment): string {
+    if (!segment) return '-';
+    if (segment.location) return segment.location;
+    if ((segment as any).segmentName) return (segment as any).segmentName;
+    if ((segment as any).segmentCode) return (segment as any).segmentCode;
+    const fromLoc = (segment as any).fromLocation;
+    if (fromLoc) {
+      if (typeof fromLoc === 'string') return fromLoc;
+      if (typeof fromLoc === 'object') return fromLoc.name || fromLoc.nameCode || fromLoc.codeValue || '-';
+    }
+    return '-';
+  }
+
+  getEventCnNumber(event: any): string {
+    if (!event) return '-';
+    const cn =
+      event.cnNumber ??
+      event.cnNo ??
+      event.cn ??
+      event.consignmentNumber ??
+      event.consignmentNo ??
+      event.consignment?.cnNumber ??
+      event.cnDetails?.cnNumber;
+
+    if (!cn) return '-';
+    return this.getConsignmentNumber(cn) || '-';
+  }
+
+  getEventQty(event: any): string {
+    if (!event) return '-';
+    const qty =
+      event.qty ??
+      event.loadQty ??
+      event.unloadQty ??
+      event.quantity ??
+      event.eventQty;
+
+    if (qty != null && qty !== '') {
+      return String(qty);
+    }
+    return '-';
   }
 
   formatDateTimeDisplay(value: string | null | undefined): string {
