@@ -69,7 +69,7 @@
           <!-- Step 3: On-Road Maintenance -->
           <div *ngIf="currentStep === 3" class="step-panel">
             <app-step3-orm [ormList]="ormList" [ormLoading]="ormLoading" [ormVerifyingIds]="ormVerifyingIds"
-              [isReadOnly]="isReadOnly" (verifyOrm)="verifyOrmItem($event)">
+              [isReadOnly]="isReadOnly" (verifyOrm)="verifyOrmItem($event)" (resyncOrm)="loadOrmsIfNeeded(true)">
             </app-step3-orm>
           </div>
 
