@@ -1851,7 +1851,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       };
 
       if (!this.store.lastKm) {
-        this.store.lastKm = sheet.lastKm ?? sheet.currentKm ?? 0;
+        this.store.lastKm = sheet.lastKm ?? sheet.currentKm ?? this.store.vehicleInfo?.initialKm ?? 0;
       }
       this.store.updateCurrentKmValidators();
       const vehicleId = vehicle.id || sheet.vehicleId || sheet.id || sheet.value;
@@ -2089,7 +2089,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     }
     this.lastJobSheetNoFetched = true;
     if (!vehicleId) {
-      this.store.lastKm = 0;
+      this.store.lastKm = this.store.vehicleInfo?.initialKm ?? 0;
       this.store.prevJobSheetCompletionDate = null;
       this.store.updateCurrentKmValidators();
       this.cdr.markForCheck();
@@ -2101,7 +2101,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         if (data && data.length > 0) {
           const prevJobSheet = data[0];
           if ((!this.isEditMode && !this.viewOnly) || !isProgrammatic || !this.store.lastKm) {
-            this.store.lastKm = prevJobSheet.kmReading ?? 0;
+            this.store.lastKm = prevJobSheet.kmReading ?? this.store.vehicleInfo?.initialKm ?? 0;
           }
           this.store.prevJobSheetCompletionDate = prevJobSheet.currentDate || prevJobSheet.actualCompletionDate || null;
           const lastJobSheetNoVal = prevJobSheet.jobSheet?.jobSheetNumber || null;
@@ -2112,7 +2112,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
           });
         } else {
           if ((!this.isEditMode && !this.viewOnly) || !isProgrammatic || !this.store.lastKm) {
-            this.store.lastKm = 0;
+            this.store.lastKm = this.store.vehicleInfo?.initialKm ?? 0;
           }
           this.store.prevJobSheetCompletionDate = null;
           this.jobSheetForm.patchValue({
@@ -2127,7 +2127,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       error: (err) => {
         console.error('Error fetching previous closed job sheet:', err);
         if (!this.isEditMode && !this.viewOnly || !this.store.lastKm) {
-          this.store.lastKm = 0;
+          this.store.lastKm = this.store.vehicleInfo?.initialKm ?? 0;
         }
         this.store.prevJobSheetCompletionDate = null;
         this.jobSheetForm.patchValue({
@@ -2344,7 +2344,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       };
       this.store.tripSheetNumber = detail.tripSheetNumber || '';
       this.store.tripSheetStatus = detail.tripSheetStatus || '';
-      this.store.lastKm = detail.prevKmReading ?? detail.lastKm ?? 0;
+      this.store.lastKm = detail.prevKmReading ?? detail.lastKm ?? this.store.vehicleInfo?.initialKm ?? 0;
       this.store.updateCurrentKmValidators();
       this.jobSheetForm.patchValue({
         basic_info: {
