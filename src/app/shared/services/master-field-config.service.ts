@@ -947,7 +947,8 @@ export class MasterFieldConfigService {
                   isSearchPayloadkeyArray: true,
                   parentField: 'cityId',
                   payload: {
-                    include: { area: { orderBy: { code: 'asc' } } }
+                    include: { area: { orderBy: { code: 'asc' } } },
+                    sortBy: "",
                   },
                   optionLabel: 'code',
                   optionValue: 'id',
@@ -1133,7 +1134,10 @@ export class MasterFieldConfigService {
                       optionLabel: 'code',
                       optionValue: 'id',
                       payload: {
-                        include: { area: true }
+                        include: { area: true },
+                        sortBy: "",
+
+
                       },
                     }
                   }
@@ -1298,7 +1302,9 @@ export class MasterFieldConfigService {
                       optionLabel: 'code',
                       optionValue: 'id',
                       payload: {
-                        include: { area: true }
+                        include: { area: true },
+                        sortBy: "",
+
                       }
                     }
                   }
@@ -1459,7 +1465,9 @@ export class MasterFieldConfigService {
                       optionLabel: 'code',
                       optionValue: 'id',
                       payload: {
-                        include: { area: true }
+                        include: { area: true },
+                        sortBy: "",
+
                       },
                     }
                   }
@@ -1901,7 +1909,9 @@ export class MasterFieldConfigService {
                   searchPayloadKey: 'area.code',
                   isSearchPayloadkeyArray: true,
                   payload: {
-                    include: { area: { orderBy: { code: 'asc' } } }
+                    include: { area: { orderBy: { code: 'asc' } } },
+                    sortBy: "",
+
                   },
                   optionLabel: 'code',
                   optionValue: 'id',
@@ -6131,7 +6141,11 @@ export class MasterFieldConfigService {
                   endpoint: 'postalCode/search-postalCode',
                   parentField: 'cityId',
                   payload: {
-                    include: { area: { orderBy: { code: 'asc' } } }
+                    include: {
+                      area: { orderBy: { code: 'asc' } },
+
+                    },
+                    sortBy: "",
                   },
                   optionLabel: 'code',
                   optionValue: 'id',
@@ -6638,7 +6652,9 @@ export class MasterFieldConfigService {
                   endpoint: 'postalCode/search-postalCode',
                   parentField: 'cityId',
                   payload: {
-                    include: { area: { orderBy: { code: 'asc' } } }
+                    include: { area: { orderBy: { code: 'asc' } } },
+                    sortBy: "",
+
                   },
                   optionLabel: 'code',
                   searchPayloadKey: 'area.code',
@@ -7393,7 +7409,9 @@ export class MasterFieldConfigService {
                   isSearchPayloadkeyArray: true,
                   parentField: 'cityId',
                   payload: {
-                    include: { area: { orderBy: { code: 'asc' } } }
+                    include: { area: { orderBy: { code: 'asc' } } },
+                    sortBy: "",
+
                   },
                   optionLabel: 'code',
                   optionValue: 'id',
@@ -7784,7 +7802,9 @@ export class MasterFieldConfigService {
                           isSearchPayloadkeyArray: true,
                           parentField: 'cityId',
                           payload: {
-                            include: { area: { orderBy: { code: 'asc' } } }
+                            include: { area: { orderBy: { code: 'asc' } } },
+                            sortBy: "",
+
                           },
                           optionLabel: 'code',
                           optionValue: 'id',
