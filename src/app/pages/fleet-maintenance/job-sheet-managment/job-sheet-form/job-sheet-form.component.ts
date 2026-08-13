@@ -2087,6 +2087,9 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     if (isProgrammatic && this.lastJobSheetNoFetched) {
       return;
     }
+    if (isProgrammatic && this.isEditMode) {
+      return;
+    }
     this.lastJobSheetNoFetched = true;
     if (!vehicleId) {
       this.store.lastKm = this.store.vehicleInfo?.initialKm ?? 0;
