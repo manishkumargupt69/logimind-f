@@ -80,8 +80,6 @@ export class Step1BasicInfoComponent {
   locationPayload = {
     page: 1,
     limit: 100,
-    sortBy: 'createdAt',
-    sortOrder: 'desc',
     include: {
       branchStatus: { select: { codeValue: true } },
       branchTypes: { include: { type: { select: { codeValue: true } } } },
@@ -106,8 +104,6 @@ export class Step1BasicInfoComponent {
   vehiclePayload = {
     page: 1,
     limit: 100,
-    sortBy: 'createdAt',
-    sortOrder: 'desc',
     select: {
       id: true,
       vehicleNumber: true,
@@ -129,8 +125,6 @@ export class Step1BasicInfoComponent {
   workshopPayload = {
     page: 1,
     limit: 25,
-    sortBy: 'createdAt',
-    sortOrder: 'desc',
     select: {
       id: true,
       nameCode: true
@@ -142,8 +136,6 @@ export class Step1BasicInfoComponent {
     return {
       page: 1,
       limit: 25,
-      sortBy: 'createdAt',
-      sortOrder: 'desc',
       filters: { locationId: locId },
       select: {
         storeName: true,

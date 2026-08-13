@@ -74,6 +74,8 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
   workGroupPayload = {
     page: 1,
     limit: 25,
+    // sortOrder: "asc",
+    // sortBy: "itemWorkSubGroup.codeValue",
     select: {
       id: true,
       itemWorkGroupMasterId: true,
@@ -99,8 +101,6 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
     return {
       page: 1,
       limit: 100,
-      sortBy: 'nameCode',
-      sortOrder: 'asc',
       select: {
         id: true,
         nameCode: true,
@@ -620,7 +620,7 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
 
   addManualComplaint(): void {
     if (this.isReadOnly) return;
-    
+
     if (this.formArray.invalid) {
       this.utilityService.showWarn(this.t('errorMessages.fillRequiredFields', 'Please complete existing complaints before adding a new one.'));
       this.formArray.markAllAsTouched();
@@ -652,7 +652,7 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
     });
 
     this.formArray.insert(0, group);
-    
+
     this.formArray.controls.forEach((ctrl, idx) => {
       ctrl.get('lineNo')?.setValue(idx + 1, { emitEvent: false });
     });
@@ -942,7 +942,7 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
     const fileName = row.get('documentFileName')?.value || 'Document';
     if (!url) return;
     this.currentPreviewFile = { name: fileName, url: url };
-    
+
     if (this.isPdfFile(fileName, url)) {
       this.currentPreviewSafeUrl = this.sanitizer.bypassSecurityTrustResourceUrl(url);
     } else {
@@ -962,9 +962,9 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
   isImageFile(fileName: string, url?: string): boolean {
     let ext = fileName.split('.').pop()?.toLowerCase();
     if (!ext || ext === fileName.toLowerCase()) {
-       if (url) {
-           ext = url.split('?')[0].split('.').pop()?.toLowerCase();
-       }
+      if (url) {
+        ext = url.split('?')[0].split('.').pop()?.toLowerCase();
+      }
     }
     return ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp'].includes(ext || '');
   }
@@ -972,9 +972,9 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
   isPdfFile(fileName: string, url?: string): boolean {
     let ext = fileName.split('.').pop()?.toLowerCase();
     if (!ext || ext === fileName.toLowerCase()) {
-       if (url) {
-           ext = url.split('?')[0].split('.').pop()?.toLowerCase();
-       }
+      if (url) {
+        ext = url.split('?')[0].split('.').pop()?.toLowerCase();
+      }
     }
     return ext === 'pdf';
   }
