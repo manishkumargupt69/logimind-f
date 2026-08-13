@@ -437,9 +437,10 @@ export class JobSheetManagmentComponent implements OnInit {
         this.submittingClose = false;
         this.getData(this.lastPayload);
       },
-      error: () => {
+      error: (err: any) => {
         this.submittingClose = false;
-        this.utilityService.showError(this.t('errorMessages.failedToCloseJobSheet', 'Failed to close Job Sheet.'));
+        const errMsg = err?.error?.message || err?.message || this.t('errorMessages.failedToCloseJobSheet', 'Failed to close Job Sheet.');
+        this.utilityService.showError(errMsg);
       }
     });
   }
