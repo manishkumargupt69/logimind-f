@@ -279,6 +279,7 @@ export class JobSheetFormStore {
       pendingQty: [{ value: null, disabled: true }],
       returnedQty: [{ value: null, disabled: true }],
       toBeReturnedQty: [{ value: null, disabled: true }],
+      uom: [''],
       uomId: [null],
       uomName: [{ value: '', disabled: true }],
       remarks: [''],

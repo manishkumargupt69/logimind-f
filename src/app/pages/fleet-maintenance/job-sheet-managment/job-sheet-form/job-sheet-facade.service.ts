@@ -621,6 +621,7 @@ export class JobSheetFacadeService {
         remarks: mat.remarks || '',
         make: mat.make || '',
         model: mat.model || '',
+        uom: mat.uom || mat.uomName || '',
         approxTotalAmount: approxTotalVal
       };
     });

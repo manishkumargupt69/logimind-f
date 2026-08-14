@@ -1000,7 +1000,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       inventoryStatusId: null, inventoryStatusName: '',
       itemName: '', make: '', model: '', availableQty: 0,
       requiredQty: 1, issuedQty: 0, consumedQty: 0, pendingQty: 0,
-      uomId: null, uomName: '', remarks: '', approvalStatus: 'DRAFT'
+      uom: '', uomId: null, uomName: '', remarks: '', approvalStatus: 'DRAFT'
     });
     this.store.materialForm.get('itemSubGroupId')?.disable();
     this.store.materialForm.get('itemCode')?.disable();
@@ -1010,8 +1010,6 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     this.showMaterialFormPanel = true;
     if (this.step6MaterialComponent) {
       this.step6MaterialComponent.loadItemGroupParam();
-      this.step6MaterialComponent.loadDefaultInventoryStatus();
-      this.step6MaterialComponent.loadDefaultStockStatus();
     }
     this.cdr.markForCheck();
   }
@@ -1061,8 +1059,9 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       pendingQty: ctrl.get('pendingQty')?.value,
       returnedQty: ctrl.get('returnedQty')?.value,
       toBeReturnedQty: ctrl.get('toBeReturnedQty')?.value,
+      uom: ctrl.get('uom')?.value || ctrl.get('uomName')?.value || '',
       uomId: ctrl.get('uomId')?.value,
-      uomName: ctrl.get('uomName')?.value,
+      uomName: ctrl.get('uomName')?.value || ctrl.get('uom')?.value || '',
       remarks: ctrl.get('remarks')?.value,
       approvalStatus: ctrl.get('approvalStatus')?.value
     });
@@ -1207,7 +1206,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     this.store.materialForm.get('itemCode')?.setValue(null);
     this.materialItemSubGroupOptions = [];
     this.materialItemOptions = [];
-    this.store.materialForm.patchValue({ make: '', model: '', availableQty: 0, issuedQty: 0, pendingQty: 0, uomId: null });
+    this.store.materialForm.patchValue({ make: '', model: '', availableQty: 0, issuedQty: 0, pendingQty: 0, uom: '', uomId: null, uomName: '' });
 
     if (!igId) {
       this.store.materialForm.get('itemSubGroupId')?.disable();
@@ -1235,7 +1234,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     const isgId = this.store.materialForm.get('itemSubGroupId')?.value;
     this.store.materialForm.get('itemCode')?.setValue(null);
     this.materialItemOptions = [];
-    this.store.materialForm.patchValue({ make: '', model: '', availableQty: 0, issuedQty: 0, pendingQty: 0, uomId: null });
+    this.store.materialForm.patchValue({ make: '', model: '', availableQty: 0, issuedQty: 0, pendingQty: 0, uom: '', uomId: null, uomName: '' });
 
     if (!isgId) {
       this.store.materialForm.get('itemCode')?.disable();
@@ -1262,12 +1261,17 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     this.store.materialForm.get('inventoryStatusId')?.enable();
 
     if (!selectedOpt) {
-      this.store.materialForm.patchValue({ make: '', model: '', availableQty: 0, issuedQty: 0, pendingQty: 0, uomId: null, uomName: '' });
+      this.store.materialForm.patchValue({ make: '', model: '', availableQty: 0, issuedQty: 0, pendingQty: 0, uom: '', uomId: null, uomName: '' });
       this.cdr.markForCheck();
       return;
     }
 
     const item = selectedOpt.data || selectedOpt.fullData || selectedOpt;
+
+    let uomStr = '';
+    if (item.uom) {
+      uomStr = typeof item.uom === 'object' ? (item.uom.codeValue || item.uom.name || item.uom.id || '') : String(item.uom);
+    }
 
     let resolvedUom = null;
     let resolvedUomName = '';
@@ -1287,6 +1291,9 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       const foundUom = this.uomOptions.find(o => o.value === resolvedUom);
       if (foundUom) resolvedUomName = foundUom.label;
     }
+    if (!resolvedUomName && uomStr) {
+      resolvedUomName = uomStr;
+    }
 
     let makeVal = '';
     if (item.make) {
@@ -1302,8 +1309,9 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       itemName: item.itemName || item.nameCode || '',
       make: makeVal,
       model: modelVal,
+      uom: uomStr || resolvedUomName || '',
       uomId: resolvedUom,
-      uomName: resolvedUomName
+      uomName: resolvedUomName || uomStr || ''
     });
 
     this.fetchMaterialOnHandQty();
@@ -1386,6 +1394,8 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     const effectiveQty = formVal.approvedQty ? Number(formVal.approvedQty) : (Number(formVal.requiredQty) || 0);
     const approxVal = (singleVal && singleVal > 0) ? (singleVal * effectiveQty) : 0;
 
+    const uomVal = formVal.uom || (typeof itemOpt?.fullData?.uom === 'string' ? itemOpt.fullData.uom : '') || (typeof itemOpt?.data?.uom === 'string' ? itemOpt.data.uom : '') || formVal.uomName || '';
+
     const matData = {
       id: this.editingMaterialIndex !== null ? this.materials.at(this.editingMaterialIndex).get('id')?.value : null,
       workItemId: formVal.workItemId || null,
@@ -1410,8 +1420,9 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       issuedQty: formVal.issuedQty ?? null,
       consumedQty: formVal.consumedQty ?? null,
       pendingQty: formVal.pendingQty ?? null,
+      uom: uomVal,
       uomId: formVal.uomId,
-      uomName: formVal.uomName || uomOpt?.label || formVal.uomId || '',
+      uomName: formVal.uomName || uomVal || uomOpt?.label || formVal.uomId || '',
       remarks: formVal.remarks || '',
       approvalStatus: formVal.approvalStatus || 'DRAFT'
     };
@@ -1428,7 +1439,8 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
   }
 
   addMaterialItem(item?: any): void {
-    let resolvedUomName = item?.uomName || '';
+    const uomVal = item?.uom || (typeof item?.item?.uom === 'string' ? item.item.uom : '') || item?.uomName || '';
+    let resolvedUomName = item?.uomName || uomVal || '';
     if (!resolvedUomName && item?.uom) {
       resolvedUomName = typeof item.uom === 'object'
         ? (item.uom.codeValue || item.uom.id || '')
@@ -1437,6 +1449,9 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     if (!resolvedUomName && item?.uomId && this.uomOptions?.length > 0) {
       const foundUom = this.uomOptions.find(o => o.value === item.uomId);
       if (foundUom) resolvedUomName = foundUom.label;
+    }
+    if (!resolvedUomName && uomVal) {
+      resolvedUomName = uomVal;
     }
 
     const itemCodeVal = item?.itemCode || item?.itemId || null;
@@ -1502,6 +1517,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       pendingQty: [{ value: item?.pendingQty ?? null, disabled: true }],
       returnedQty: [{ value: item?.returnedQty ?? null, disabled: true }],
       toBeReturnedQty: [{ value: item?.toBeReturnedQty ?? null, disabled: true }],
+      uom: [uomVal],
       uomId: [item?.uomId || null],
       uomName: [resolvedUomName],
       remarks: [item?.remarks || ''],
@@ -3389,6 +3405,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         "remarks": material.remarks || '',
         "make": material.make || '',
         "model": material.model || '',
+        "uom": matchingCurrent ? (matchingCurrent.uom || matchingCurrent.uomName || '') : (material.uom || material.uomName || ''),
         "availableQty": matchingCurrent ? matchingCurrent.availableQty : material.availableQty,
         "issuedQty": matchingCurrent ? matchingCurrent.issuedQty : material.issuedQty,
         "pendingQty": matchingCurrent ? matchingCurrent.pendingQty : material.pendingQty,
