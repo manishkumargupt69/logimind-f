@@ -875,16 +875,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   private jobCache: Map<string, JobOption[]> = new Map();
 
 
+  
   async openAddConsignorConsigneePopup(type: string): Promise<void> {
-    const typeId = this.shipPointType?.value;
-    const typeLabel = this.shipPointType?.label;
-    if (!typeId) {
-      this.utilityService.showWarn(this.t('errorMessages.createShipPointType', 'Please Create a ShipPointType Consignor-Consignee first'));
-      return;
-    }
-    this.initialValue = { typeId: typeId, type: { "codeValue": typeLabel, id: typeId } };
-    this.showAddConsignorConsigneeDialog = true;
-    this.consignorConsigneeType = type;
+    this.loadShipPointType('', type);
   }
 
   submitConsignorConsignee(value: any) {
@@ -3066,7 +3059,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   }
 
   shipPointType: any = null;
-  loadShipPointType(searchTerm: string = ''): void {
+  loadShipPointType(searchTerm: string = '', type:string=''): void {
     const endpoint = environment.baseUrls.api + this.endpoints.quickCode; // Set this in your endpoints
     const payload: any = {
       sortBy: 'codeValue',
@@ -3085,9 +3078,24 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
           label: item.codeValue || 'Unknown',
           value: item.id
         }))[0];
+        this.openAddConsignorConsigneeDialog(type);
       }, (error: any) => {
         this.shipPointType = null;
       });
+
+    
+  }
+
+  private openAddConsignorConsigneeDialog(type: string): void {
+    const typeId = this.shipPointType?.value;
+    const typeLabel = this.shipPointType?.label;
+    if (!typeId) {
+      this.utilityService.showWarn(this.t('errorMessages.createShipPointType', 'Please Create a ShipPointType Consignor-Consignee first'));
+      return;
+    }
+    this.initialValue = { typeId: typeId, type: { "codeValue": typeLabel, id: typeId }, customerId: this.bookingForm?.get('customerId')?.value };
+    this.showAddConsignorConsigneeDialog = true;
+    this.consignorConsigneeType = type;
   }
 
   private initializeOptions(): void {
@@ -3097,7 +3105,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     // articleLocation, ghu, material, chargeType) no longer need page-load API calls
     // — they fetch on demand when the dropdown is opened.
 
-    this.loadShipPointType(); // needed for add-consignor/consignee popup
+    // this.loadShipPointType(); // needed for add-consignor/consignee popup
     this.loadServiceTypeOptions(); // booking service table (not lazy dropdown)
     // this.loadServiveTypeOptions(); // booking service table (not lazy dropdown)
     // Initialize contract options with "Select Customer First" message
