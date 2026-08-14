@@ -368,10 +368,10 @@
                 <label for="loadWeightUom">
                   {{ t('label.loadWeightUom', 'Load Weight UOM') }} <span class="required" *ngIf="isFieldRequired('loadWeightUom')">*</span>
                 </label>
-                <p-dropdown id="loadWeightUom" [appendTo]="'body'" [options]="loadUomOptions()"
+                <app-lazy-dropdown id="loadWeightUom" [endpoint]="uomLazyEndpoint" [payload]="uomWeightLazyPayload"
                   formControlName="loadWeightUom" [placeholder]="t('placeholder.selectLoadUom', 'Select Load UOM')" [disabled]="isReadOnly"
                   [readonly]="isReadOnly" (onChange)="onLoadWeightUomChange($event)" class="w-full" optionLabel="label" optionValue="value"
-                  [filter]="true"></p-dropdown>
+                  [responseTransform]="uomResponseTransform"></app-lazy-dropdown>
                 <div class="error-message"
                   *ngIf="bookingForm.get('loadWeightUom')?.invalid && bookingForm.get('loadWeightUom')?.touched">
                   {{ t('errorMessages.loadWeightUomRequired', 'Load Weight UOM is required') }}
@@ -934,7 +934,7 @@
                       <td>
                         <button pButton type="button" icon="pi pi-pencil" *ngIf="!isReadOnly"
                           class="p-button-rounded p-button-info p-button-text" (click)="editArticle(i)"></button>
-                        <button pButton type="button" *ngIf="!isReadOnly" icon="pi pi-trash"
+                        <button pButton type="button" *ngIf="!isReadOnly && ArticleArray.length > 1" icon="pi pi-trash"
                           class="p-button-rounded p-button-danger p-button-text" (click)="removeArticle(i)"></button>
                       </td>
                     </tr>
@@ -1001,10 +1001,10 @@
                         {{ t('label.weightUom', 'Weight UOM') }} <span class="required"
                           *ngIf="isTempFieldRequired(tempShipmentForm, 'weightUom')">*</span>
                       </label>
-                      <p-dropdown [options]="loadUomOptions()" [appendTo]="'body'" formControlName="weightUom"
+                      <app-lazy-dropdown [endpoint]="uomLazyEndpoint" [payload]="uomWeightLazyPayload" formControlName="weightUom"
                         [placeholder]="t('placeholder.selectWeightUom', 'Select Weight UOM')" class="w-full"
-                        optionLabel="label" optionValue="value" [filter]="true" (onFilter)="onUOMTypeahead($event)">
-                      </p-dropdown>
+                        optionLabel="label" optionValue="value" [responseTransform]="uomResponseTransform">
+                      </app-lazy-dropdown>
                     </div>
 
                     <div class="form-field" *ngIf="isFieldVisible('weight')">
@@ -1030,10 +1030,10 @@
                         {{ t('label.volumeUom', 'Volume UOM') }} <span class="required"
                           *ngIf="isTempFieldRequired(tempShipmentForm, 'volumeUom')">*</span>
                       </label>
-                      <p-dropdown [options]="volumeUomOptions()" [appendTo]="'body'" formControlName="volumeUom"
+                      <app-lazy-dropdown [endpoint]="uomLazyEndpoint" [payload]="uomVolumeLazyPayload" formControlName="volumeUom"
                         [placeholder]="t('placeholder.selectVolumeUom', 'Select Volume UOM')" class="w-full"
-                        optionLabel="label" optionValue="value" [filter]="true" (onFilter)="onVolumeUOMTypeahead($event)">
-                      </p-dropdown>
+                        optionLabel="label" optionValue="value" [responseTransform]="uomResponseTransform">
+                      </app-lazy-dropdown>
                     </div>
 
                     <div class="form-field">
@@ -1251,7 +1251,7 @@
                       <td>
                         <button pButton *ngIf="!isReadOnly" type="button" icon="pi pi-pencil"
                           class="p-button-rounded p-button-info p-button-text" (click)="editShipmentDetail(i)"></button>
-                        <button pButton type="button" *ngIf="!isReadOnly" icon="pi pi-trash"
+                        <button pButton type="button" *ngIf="!isReadOnly && displayShipmentDetailsArray.length > 1" icon="pi pi-trash"
                           class="p-button-rounded p-button-danger p-button-text"
                           (click)="removeShipmentDetail(i)"></button>
                       </td>
@@ -1322,10 +1322,9 @@
                         {{ t('label.rateBasis', 'Rate Basis') }} <span class="required"
                           *ngIf="isTempFieldRequired(tempChargeForm, 'rateBasisCode')">*</span>
                       </label>
-                      <p-dropdown [options]="rateBasisCodeIdOptions()" [appendTo]="'body'"
+                      <app-lazy-dropdown [endpoint]="uomLazyEndpoint" [payload]="rateBasisLazyPayload"
                         formControlName="rateBasisCode" [placeholder]="t('placeholder.selectRateBasis', 'Select Rate Basis')" class="w-full"
-                        optionLabel="label" optionValue="value" [filter]="true"
-                        (onFilter)="onRateBasisCodeTypeahead($event)"></p-dropdown>
+                        optionLabel="label" optionValue="value" [responseTransform]="uomResponseTransform"></app-lazy-dropdown>
                     </div>
 
                     <div class="form-field" *ngIf="isFieldVisible('includingCharge')">
@@ -1420,7 +1419,7 @@
                         <button pButton *ngIf="!charge.get('isAutoPopulated')?.value && !isReadOnly" type="button"
                           icon="pi pi-pencil" class="p-button-rounded p-button-info p-button-text"
                           (click)="editCharge(i)"></button>
-                        <button pButton *ngIf="!charge.get('isAutoPopulated')?.value && !isReadOnly" type="button"
+                        <button pButton *ngIf="!charge.get('isAutoPopulated')?.value && !isReadOnly && ChargeArray.length > 1" type="button"
                           icon="pi pi-trash" class="p-button-rounded p-button-danger p-button-text"
                           (click)="removeCharge(i)"></button>
                         <span *ngIf="charge.get('isAutoPopulated')?.value" class="readonly-text">
@@ -1560,7 +1559,7 @@
                         <button *ngIf="!instruction.get('isAutoPopulated')?.value && !isReadOnly" pButton type="button"
                           icon="pi pi-pencil" class="p-button-rounded p-button-info p-button-text"
                           (click)="editInstruction(i)"></button>
-                        <button *ngIf="!instruction.get('isAutoPopulated')?.value && !isReadOnly" pButton type="button"
+                        <button *ngIf="!instruction.get('isAutoPopulated')?.value && !isReadOnly && instructionsArray.length > 1" pButton type="button"
                           icon="pi pi-trash" class="p-button-rounded p-button-danger p-button-text"
                           (click)="removeInstruction(i)"></button>
                       </td>
@@ -1665,7 +1664,7 @@
                       <td>
                         <button pButton type="button" icon="pi pi-pencil" *ngIf="!isReadOnly"
                           class="p-button-rounded p-button-info p-button-text" (click)="editInvoice(i)"></button>
-                        <button pButton type="button" *ngIf="!isReadOnly" icon="pi pi-trash"
+                        <button pButton type="button" *ngIf="!isReadOnly && invoiceArray.length > 1" icon="pi pi-trash"
                           class="p-button-rounded p-button-danger p-button-text" (click)="removeInvoice(i)"></button>
                       </td>
                     </tr>
