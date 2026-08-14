@@ -138,24 +138,7 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
       return {};
     }
 
-    if (!fieldPath.includes('.')) {
-      return { [fieldPath]: { contains: searchTerm } };
-    }
-
-    const keys = fieldPath.split('.');
-    const root: any = {};
-    let cursor = root;
-
-    keys.forEach((key, index) => {
-      if (index === keys.length - 1) {
-        cursor[key] = { contains: searchTerm };
-        return;
-      }
-      cursor[key] = cursor[key] || {};
-      cursor = cursor[key];
-    });
-
-    return root;
+    return { [fieldPath]: { contains: searchTerm } };
   }
 
   private deepMerge(target: any, source: any): any {
@@ -188,18 +171,18 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
 
   /** Merge new items into allLoadedOptions without duplicates (keyed by optionValue). */
   private mergeIntoAll(newItems: any[]): void {
-      const map = new Map<string, any>();
-      // Add existing items first
-      for (const item of this.allLoadedOptions) {
-        const key = String(this.getValueByPath(item, this.optionValue));
-        map.set(key, item);
-      }
-      // Add/replace with new items
-      for (const item of newItems) {
-        const key = String(this.getValueByPath(item, this.optionValue));
-        map.set(key, item); // Replaces existing item if key already exists
-      }
-      this.allLoadedOptions = Array.from(map.values());
+    const map = new Map<string, any>();
+    // Add existing items first
+    for (const item of this.allLoadedOptions) {
+      const key = String(this.getValueByPath(item, this.optionValue));
+      map.set(key, item);
+    }
+    // Add/replace with new items
+    for (const item of newItems) {
+      const key = String(this.getValueByPath(item, this.optionValue));
+      map.set(key, item); // Replaces existing item if key already exists
+    }
+    this.allLoadedOptions = Array.from(map.values());
   }
 
   /** Filter allLoadedOptions by the current searchText and update options (instant, no API call). */
@@ -373,7 +356,7 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
           const rect = this.triggerRef.nativeElement.getBoundingClientRect();
           const PANEL_HEIGHT = 266;
           this.openAbove = (window.innerHeight - rect.bottom) < PANEL_HEIGHT &&
-                            rect.top > (window.innerHeight - rect.bottom);
+            rect.top > (window.innerHeight - rect.bottom);
         }
       }
       if (!this.allLoadedOptions.length || this.page === 1) {
@@ -434,10 +417,10 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
 
     this.isLoading = true;
     this.cdr.markForCheck();
-    if(searchTerm){
+    if (searchTerm) {
       this.allLoadedOptions = [];
       this.options = [];
-    } 
+    }
     const activeRequestVersion = this.requestVersion;
     // Use explicit labelField first; fall back to payload.sortBy (the primary display field)
     // so the typed search value is always forwarded to the API even when labelField is not set.
@@ -450,6 +433,8 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
       this.payload.select = { [this.optionLabel || this.labelField || 'name']: true, [this.optionValue || 'id']: true };
     }
     const requestPayload = {
+      sortOrder: "asc",
+      sortBy: this.labelField,
       ...this.payload,
       page: this.page,
       limit: this.limit,

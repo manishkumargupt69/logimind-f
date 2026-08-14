@@ -393,16 +393,82 @@
         </div>
 
         <!-- Stock Transfer -->
+        <!-- Stock Transfer -->
         <div class="border rounded-xl p-5 bg-white">
             <h3 class="text-base font-semibold mb-3 flex items-center gap-2 text-slate-800">
                 <i class="pi pi-send text-blue-500"></i>
-                {{ t('label.#stockTransfer', 'Stock Transfer') }}
+                {{ t('label.stockTransfer', 'Stock Transfer') }}
             </h3>
-            <div>
+            <div *ngIf="selectedTyreDetail.stockTransfers?.length; else noStock"
+                class="overflow-x-auto rounded-lg border">
+                <table class="min-w-[1600px] w-full text-left border-collapse table-auto text-xs">
+                    <thead>
+                        <tr class="bg-slate-100 text-slate-700 uppercase tracking-wide">
+                            <th class="px-3 py-2 border-b whitespace-nowrap">#</th>
+                            <th class="px-3 py-2 border-b whitespace-nowrap">{{ t('label.istnNo', 'ISTN No') }}</th>
+                            <th class="px-3 py-2 border-b whitespace-nowrap">{{ t('label.transferDate', 'Transfer Date')
+                                }}</th>
+                            <th class="px-3 py-2 border-b whitespace-nowrap">{{ t('label.fromLocation', 'From Location')
+                                }}</th>
+                            <th class="px-3 py-2 border-b whitespace-nowrap">{{ t('label.toLocation', 'To Location') }}
+                            </th>
+                            <th class="px-3 py-2 border-b whitespace-nowrap">{{ t('label.fromStore', 'From Store') }}
+                            </th>
+                            <th class="px-3 py-2 border-b whitespace-nowrap">{{ t('label.toStore', 'To Store') }}</th>
+                            <th class="px-3 py-2 border-b whitespace-nowrap">{{ t('label.kmsAtTransfer', 'KMs At
+                                Transfer') }}</th>
+                            <th class="px-3 py-2 border-b whitespace-nowrap">{{ t('label.nsdAtTransfer', 'NSD At
+                                Transfer') }}</th>
+                            <th class="px-3 py-2 border-b whitespace-nowrap">{{ t('label.dispatchDate', 'Dispatch Date')
+                                }}</th>
+                            <th class="px-3 py-2 border-b whitespace-nowrap">{{ t('label.receivedDate', 'Received Date')
+                                }}</th>
+                            <th class="px-3 py-2 border-b whitespace-nowrap">{{ t('label.dispatchBy', 'Dispatch By') }}
+                            </th>
+                            <th class="px-3 py-2 border-b whitespace-nowrap">{{ t('label.receivedBy', 'Received By') }}
+                            </th>
+                            <th class="px-3 py-2 border-b whitespace-nowrap">{{ t('label.remarks', 'Remarks') }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let transfer of selectedTyreDetail.stockTransfers; let i = index"
+                            class="odd:bg-white even:bg-slate-50 hover:bg-blue-50 transition-colors text-xs">
+                            <td class="px-3 py-2 border-b align-top whitespace-nowrap">{{ i + 1 }}</td>
+                            <td class="px-3 py-2 border-b align-top whitespace-nowrap">{{ formatValue(transfer.istnNo)
+                                }}</td>
+                            <td class="px-3 py-2 border-b align-top whitespace-nowrap">{{
+                                formatDate(transfer.transferDate) }}</td>
+                            <td class="px-3 py-2 border-b align-top whitespace-nowrap">{{
+                                formatReference(transfer.fromLocation) }}</td>
+                            <td class="px-3 py-2 border-b align-top whitespace-nowrap">{{
+                                formatReference(transfer.toLocation) }}</td>
+                            <td class="px-3 py-2 border-b align-top whitespace-nowrap">{{
+                                formatReference(transfer.fromStore) }}</td>
+                            <td class="px-3 py-2 border-b align-top whitespace-nowrap">{{
+                                formatReference(transfer.toStore) }}</td>
+                            <td class="px-3 py-2 border-b align-top whitespace-nowrap">{{
+                                formatValue(transfer.kmsAtTransfer) }}</td>
+                            <td class="px-3 py-2 border-b align-top whitespace-nowrap">{{
+                                formatValue(transfer.nsdAtTransfer) }}</td>
+                            <td class="px-3 py-2 border-b align-top whitespace-nowrap">{{
+                                formatDate(transfer.dispatchDate) }}</td>
+                            <td class="px-3 py-2 border-b align-top whitespace-nowrap">{{
+                                formatDate(transfer.receivedDate) }}</td>
+                            <td class="px-3 py-2 border-b align-top whitespace-nowrap">{{
+                                formatValue(transfer.dispatchBy) }}</td>
+                            <td class="px-3 py-2 border-b align-top whitespace-nowrap">{{
+                                formatValue(transfer.receivedBy) }}</td>
+                            <td class="px-3 py-2 border-b align-top whitespace-nowrap">{{ formatValue(transfer.remarks)
+                                }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <ng-template #noStock>
                 <div class="flex flex-col items-center justify-center gap-2 py-1 text-slate-400">
                     <span class="text-sm">{{ t('info.noStockFound', 'No stock transfer records found.') }}</span>
                 </div>
-            </div>
+            </ng-template>
         </div>
     </div>
 </div>
