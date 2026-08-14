@@ -156,11 +156,11 @@
             </app-lazy-dropdown>
           </td>
           <td>
-            <p-calendar formControlName="fromDate" dateFormat="dd-M-yy" appendTo="body" [showIcon]="true"
+            <p-calendar formControlName="fromDate" dateFormat="dd-M-yy" appendTo="body" [showIcon]="true" [showOnFocus]="false"
               [placeholder]="t('placeholder.selectFromDate', 'Select From Date')" class="w-full"></p-calendar>
           </td>
           <td>
-            <p-calendar formControlName="toDate" dateFormat="dd-M-yy" appendTo="body" [showIcon]="true"
+            <p-calendar formControlName="toDate" dateFormat="dd-M-yy" appendTo="body" [showIcon]="true" [showOnFocus]="false"
               [placeholder]="t('placeholder.selectToDate', 'Select To Date')" class="w-full"></p-calendar>
           </td>
           <td *ngIf="!viewOnly">

@@ -76,7 +76,7 @@
             <div class="col-span-12 md:col-span-3">
                 <label class="block mb-2 font-medium"> {{ t('label.expenseDate', 'Expense Date') }} <span
                         class="text-red-500">*</span> </label>
-                <p-calendar formControlName="expenseDate"
+                <p-calendar formControlName="expenseDate" dateFormat="dd-M-yy" [showIcon]="true" [showOnFocus]="false"
                     [placeholder]="t('placeholder.selectExpenseDate', 'Select Expense Date')" styleClass="w-full"
                     [disabled]="isReadOnly"> </p-calendar>
                 <small class="text-red-500 block mt-1"

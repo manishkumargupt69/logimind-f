@@ -203,7 +203,8 @@
           <p-datepicker
             formControlName="ormDate"
             [showIcon]="true"
-            dateFormat="dd/mm/yy"
+            [showOnFocus]="false"
+            dateFormat="dd-M-yy"
             [placeholder]="t('placeholder.selectDate', 'Select Date')"
             [disabled]="isViewMode"
             styleClass="full-width"
