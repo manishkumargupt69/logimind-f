@@ -29,7 +29,7 @@
       <div class="form-field col-span-3">
         <label for="dob" class="form-label">{{ t('label.dob', 'DOB') }} <span style="color: red">*</span></label>
         <p-datepicker id="dob" formControlName="dob" dateFormat="dd-M-yy" [placeholder]="t('placeholder.selectDob', 'Select DOB')"
-          class="w-full" [disabled]="isReadOnly" appendTo="body" [showIcon]="!isReadOnly" [showOnFocus]="!isReadOnly"
+          class="w-full" [disabled]="isReadOnly" appendTo="body" [showIcon]="true" [showOnFocus]="false"
           [readonlyInput]="isReadOnly" [style]="{ 'width': '100%' }">
         </p-datepicker>
         <small *ngIf="editForm.get('dob')?.hasError('required') && editForm.get('dob')?.touched"
@@ -126,7 +126,7 @@
       <div class="form-field col-span-3">
         <label for="doj" class="form-label">{{ t('label.doj', 'DOJ') }}</label>
         <p-datepicker id="doj" formControlName="doj" dateFormat="dd-M-yy" [placeholder]="t('placeholder.selectDoj', 'Select DOJ')"
-          class="w-full" [disabled]="isReadOnly" appendTo="body" [showIcon]="!isReadOnly" [showOnFocus]="!isReadOnly"
+          class="w-full" [disabled]="isReadOnly" appendTo="body" [showIcon]="true" [showOnFocus]="false"
           [readonlyInput]="isReadOnly" [style]="{ 'width': '100%' }">
         </p-datepicker>
       </div>
@@ -136,7 +136,7 @@
         <label for="lastWorkingDate" class="form-label">{{ t('label.lastWorkingDate', 'Last Working Date') }}</label>
         <p-datepicker id="lastWorkingDate" formControlName="lastWorkingDate" dateFormat="dd-M-yy" 
           [placeholder]="t('placeholder.selectLastWorkingDate', 'Select Last Working Date')" class="w-full" [disabled]="isReadOnly" appendTo="body" 
-          [showIcon]="!isReadOnly" [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly" 
+          [showIcon]="true" [showOnFocus]="false" [readonlyInput]="isReadOnly" 
           [style]="{ 'width': '100%' }">
         </p-datepicker>
       </div>

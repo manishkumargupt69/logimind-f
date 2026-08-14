@@ -209,9 +209,9 @@
 
     <ng-template #dateField let-field>
       <p-datepicker [id]="field?.name" [formControlName]="field?.name" [placeholder]="translateFieldPlaceholder(field)"
-        [minDate]="field?.config?.minDate" [maxDate]="field?.config?.maxDate" [dateFormat]="'dd-M-yy'"
+        [minDate]="field?.config?.minDate" [maxDate]="field?.config?.maxDate" dateFormat="dd-M-yy"
         [disabled]="viewOnly || field.config?.editable === false" [appendTo]="'body'"
-        [readonlyInput]="viewOnly || field.config?.editable === false" [showIcon]="!viewOnly" [showOnFocus]="!viewOnly"
+        [readonlyInput]="viewOnly || field.config?.editable === false" [showIcon]="true" [showOnFocus]="false"
         [ngClass]="getResponsiveColClass(field) + ' w-full'" [style]="{ minWidth: '16rem', width: '20rem' }" />
       <!-- Show custom error for endDate/toDate if endDateBeforeStartDate error is present -->
       <div
@@ -223,9 +223,9 @@
 
     <ng-template #dateTimeField let-field>
       <p-datepicker [id]="field?.name" [formControlName]="field?.name" [placeholder]="translateFieldPlaceholder(field)"
-        [minDate]="field?.config?.minDate" [maxDate]="field?.config?.maxDate" [dateFormat]="'dd-M-yy'" [showTime]="true"
-        hourFormat="12" [disabled]="viewOnly || field.config?.editable === false" [appendTo]="'body'"
-        [readonlyInput]="viewOnly || field.config?.editable === false" [showIcon]="!viewOnly" [showOnFocus]="!viewOnly"
+        [minDate]="field?.config?.minDate" [maxDate]="field?.config?.maxDate" dateFormat="dd-M-yy" [showTime]="true"
+        [hourFormat]="'12'" [disabled]="viewOnly || field.config?.editable === false" [appendTo]="'body'"
+        [readonlyInput]="viewOnly || field.config?.editable === false" [showIcon]="true" [showOnFocus]="false"
         [ngClass]="getResponsiveColClass(field) + ' w-full'" [style]="{ minWidth: '16rem', width: '20rem' }" />
       <!-- Show custom error for endDate/toDate if endDateBeforeStartDate error is present -->
       <div
@@ -371,20 +371,20 @@
                       <ng-container *ngSwitchCase="'date'">
                         <p-datepicker [id]="column.name" [formControlName]="column.name"
                           [placeholder]="translateColumnPlaceholder(column)" [minDate]="column.config?.minDate"
-                          [dateFormat]="'dd-M-yy'" [maxDate]="column.config?.maxDate"
+                          dateFormat="dd-M-yy" [maxDate]="column.config?.maxDate"
                           [disabled]="viewOnly || column.config?.editable === false" [appendTo]="'body'"
-                          [readonlyInput]="viewOnly || column.config?.editable === false" [showIcon]="!viewOnly"
-                          [showOnFocus]="!viewOnly" [ngClass]="getResponsiveColClass(column)"></p-datepicker>
+                          [readonlyInput]="viewOnly || column.config?.editable === false" [showIcon]="true"
+                          [showOnFocus]="false" [ngClass]="getResponsiveColClass(column)"></p-datepicker>
                       </ng-container>
 
                       <!-- DateTime input -->
                       <ng-container *ngSwitchCase="'dateTime'">
                         <p-datepicker [id]="column.name" [formControlName]="column.name"
                           [placeholder]="translateColumnPlaceholder(column)" [minDate]="column.config?.minDate"
-                          [dateFormat]="'dd-M-yy'" [showTime]="true" hourFormat="12" [maxDate]="column.config?.maxDate"
+                          dateFormat="dd-M-yy" [showTime]="true" [hourFormat]="'12'" [maxDate]="column.config?.maxDate"
                           [disabled]="viewOnly || column.config?.editable === false" [appendTo]="'body'"
-                          [readonlyInput]="viewOnly || column.config?.editable === false" [showIcon]="!viewOnly"
-                          [showOnFocus]="!viewOnly" [ngClass]="getResponsiveColClass(column)"></p-datepicker>
+                          [readonlyInput]="viewOnly || column.config?.editable === false" [showIcon]="true"
+                          [showOnFocus]="false" [ngClass]="getResponsiveColClass(column)"></p-datepicker>
                       </ng-container>
 
                       <!-- Number input -->
