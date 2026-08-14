@@ -29,6 +29,7 @@ export class Step3OrmComponent {
   @Input() isReadOnly = false;
 
   @Output() verifyOrm = new EventEmitter<any>();
+  @Output() resyncOrm = new EventEmitter<void>();
 
   showDetailsModal = false;
   selectedOrm: any = null;
