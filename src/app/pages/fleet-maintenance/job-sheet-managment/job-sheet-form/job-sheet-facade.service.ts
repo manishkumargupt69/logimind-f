@@ -32,9 +32,9 @@ export class JobSheetFacadeService {
   private readonly hubSupervisorRole$ = this.jobSheetService.getProcessLevel('Fleet-Maintenance-Supervisor-Role').pipe(
     map(res => {
       const data = res?.data?.data || [];
-      return data[0]?.parameterValue || 'Hub Supervisor';
+      return data[0]?.parameterValue || '';
     }),
-    catchError(() => of('Hub Supervisor')),
+    catchError(() => of('')),
     shareReplay(1)
   );
 

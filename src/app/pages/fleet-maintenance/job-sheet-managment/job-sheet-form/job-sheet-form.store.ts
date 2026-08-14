@@ -259,7 +259,9 @@ export class JobSheetFormStore {
     this.materialForm = this.fb.group({
       workItemId: [null],
       itemGroupId: [null, Validators.required],
+      itemGroupName: [''],
       itemSubGroupId: [{ value: null, disabled: true }, Validators.required],
+      itemSubGroupName: [''],
       itemCode: [{ value: null, disabled: true }, Validators.required],
       itemName: [''],
       stockStatusId: [null],

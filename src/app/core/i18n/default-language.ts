@@ -320,6 +320,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "showMpin": "Show MPIN",
         "hideMpin": "Hide MPIN",
         "next": "Next",
+        "previous": "Previous",
         "validate": "Validate",
         "addAdditionalService": "Add Additional Service",
         "showErrors": "Show Errors",
