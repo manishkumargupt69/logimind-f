@@ -40,7 +40,7 @@ export class Step1BasicInfoComponent {
 
   // Inputs for supervisor configurations & parent selected options
   @Input() hubSupervisorRoleName = 'Hub Supervisor';
-  @Input() tyreSupervisorRoleName = 'Tyre Supervisor';
+  @Input() tyreSupervisorRoleName = '';
   @Input() selectedLocationCompanyId: string | null = null;
 
   @Input() selectedLocationOption: any = null;
