@@ -1578,93 +1578,33 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   }
 
 
-  onUOMTypeahead(event: any): void {
-    this.loadWeightUomOptions(event?.filter ?? '');
-  }
+  // ── Lazy-dropdown: UOM getters and payloads ──
+  get uomLazyEndpoint(): any { return this.endpoints.uom; }
+  readonly uomSelectPayload = {
+    id: true,
+    typeId: true,
+    description: true,
+    type: { select: { codeType: true, id: true } },
+    options: true,
+    optionDetails: true
+  };
+  readonly uomWeightLazyPayload = { sortBy: 'options', sortOrder: 'asc', filters: { type: { codeValue: 'Weight' } }, select: this.uomSelectPayload };
+  readonly uomVolumeLazyPayload = { sortBy: 'options', sortOrder: 'asc', filters: { type: { codeValue: 'Volume' } }, select: this.uomSelectPayload };
+  readonly rateBasisLazyPayload = {
+    sortBy: 'options',
+    sortOrder: 'asc',
+    filters: { type: { codeValue: 'Contract' } },
+    select: this.uomSelectPayload
+  };
 
-  loadWeightUomOptions(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrls.api + this.endpoints.uom;
-    const payload: any = {
-      filters: { type: { codeValue: 'Weight' } },
-      sortBy: 'options',
-      sortOrder: 'asc'
-    };
-
-    if (searchTerm) {
-      payload.filters.options = { contains: searchTerm };
-    }
-
-    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'options', payload)
-      .subscribe((response: any) => {
-        const options = (response?.data?.data || []).flatMap((i: any) =>
-          (i.optionDetails || []).map((o: any) => ({
-            label: o.aliasName || o.value,
-            value: o.value
-          }))
-        );
-        this.loadUomOptions.set(options);
-
-        const kgOpt = options.find((opt: any) =>
-          String(opt.value).toUpperCase() === 'KG' || String(opt.label).toUpperCase() === 'KG'
-        );
-        const defaultKg = kgOpt ? kgOpt.value : 'KG';
-
-        if (!this.bookingForm?.get('loadWeightUom')?.value) {
-          this.bookingForm?.patchValue({ loadWeightUom: defaultKg }, { emitEvent: false });
-        }
-
-        const isAddShipmentMode = this.editingShipmentIndex === -1 || this.editingShipmentIndex === null;
-        if (isAddShipmentMode && this.tempShipmentForm) {
-          if (!this.tempShipmentForm.get('weightUom')?.value) {
-            this.tempShipmentForm.patchValue({ weightUom: defaultKg }, { emitEvent: false });
-          }
-        }
-      }, (error: any) => {
-        this.loadUomOptions.set([]);
-      });
-  }
-
-  onVolumeUOMTypeahead(event: any): void {
-    this.loadVolumeUomOptions(event?.filter ?? '');
-  }
-
-  loadVolumeUomOptions(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrls.api + this.endpoints.uom;
-    const payload: any = {
-      filters: { type: { codeValue: 'Volume' } },
-      sortBy: 'options',
-      sortOrder: 'asc',
-    };
-
-    if (searchTerm) {
-      payload.filters.options = { contains: searchTerm };
-    }
-
-    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'options', payload)
-      .subscribe((response: any) => {
-        const options = (response?.data?.data || []).flatMap((i: any) =>
-          (i.optionDetails || []).map((o: any) => ({
-            label: o.aliasName || o.value,
-            value: o.value
-          }))
-        );
-        this.volumeUomOptions.set(options);
-
-        const cftOpt = options.find((opt: any) =>
-          String(opt.value).toUpperCase() === 'CFT' || String(opt.label).toUpperCase() === 'CFT'
-        );
-        const defaultCft = cftOpt ? cftOpt.value : 'CFT';
-
-        const isAddShipmentMode = this.editingShipmentIndex === -1 || this.editingShipmentIndex === null;
-        if (isAddShipmentMode && this.tempShipmentForm) {
-          if (!this.tempShipmentForm.get('volumeUom')?.value) {
-            this.tempShipmentForm.patchValue({ volumeUom: defaultCft }, { emitEvent: false });
-          }
-        }
-      }, () => {
-        this.volumeUomOptions.set([]);
-      });
-  }
+  uomResponseTransform = (response: any): any[] => {
+    return (response?.data?.data || []).flatMap((i: any) =>
+      (i.optionDetails || []).map((o: any) => ({
+        label: o.aliasName || o.value,
+        value: o.value
+      }))
+    );
+  };
 
   // Proper placement: temp form initializers after constructor, before ngOnInit
   private initializeTempForms(): void {
@@ -1916,8 +1856,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     // Check for edit mode from query parameters
     this.loadRoleBasedSecuTypeOptions();
     // this.loadInstructionTypeOptions();
-    this.loadWeightUomOptions();
-    this.loadVolumeUomOptions();
     this.route.queryParams.subscribe(params => {
       if (!this.hasInputContext()) {
         if (params['fromPage']) {
@@ -3162,7 +3100,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.loadShipPointType(); // needed for add-consignor/consignee popup
     this.loadServiceTypeOptions(); // booking service table (not lazy dropdown)
     // this.loadServiveTypeOptions(); // booking service table (not lazy dropdown)
-    this.loadUOMIdOptions(); // weight/volume UOM — still p-dropdown
     // Initialize contract options with "Select Customer First" message
     this.customerContractOptions = [
       { label: 'Select Customer First', value: '', disabled: true }
@@ -6040,35 +5977,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         this.chargeTypeOptions.set([]);
       });
   }
-  // Typeahead handler and loader for UOM
-  onRateBasisCodeTypeahead(event: any): void {
-    this.loadUOMIdOptions(event?.filter ?? '');
-  }
-  loadUOMIdOptions(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrls.api + this.endpoints.uom; // Set this in your endpoints
-    const payload: any = {
-      sortBy: 'options',
-      sortOrder: 'asc',
-      filters: { type: { codeValue: 'Contract' } }
-    };
-    if (searchTerm) {
-      payload.filters.label = { contains: searchTerm };
-    }
-    if (payload.filter) {
-      delete payload.filter;
-    }
-    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'label', payload)
-      .subscribe((response: any) => {
-        this.rateBasisCodeIdOptions.set((response?.data?.data || []).flatMap((i: any) =>
-          (i.optionDetails || []).map((o: any) => ({
-            label: o.aliasName || o.value,
-            value: o.value
-          }))
-        ));
-      }, (error: any) => {
-        this.rateBasisCodeIdOptions.set([]);
-      });
-  }
+
 
   onServiceTypeDropdownTypeahead(event: any): void {
     this.loadServiceTypeOptions(event?.filter ?? '');
