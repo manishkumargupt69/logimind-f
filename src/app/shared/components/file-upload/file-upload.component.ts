@@ -232,8 +232,8 @@ readonly t = this.translationService.translate.bind(this.translationService);
     if(this.docType){
       const endpoint = environment.baseUrls.api + this.endpoints.getDocumentCategories; // Set this in your endpoints
           const payload: any = {
-            sortBy: 'createdAt',
-            sortOrder: 'desc',
+            sortBy: 'category',
+            sortOrder: 'asc',
             filters: {documentType:{codeValue:{equals:this.docType}}}
           };
           this.commonFunctionService.postApi(endpoint, payload)
