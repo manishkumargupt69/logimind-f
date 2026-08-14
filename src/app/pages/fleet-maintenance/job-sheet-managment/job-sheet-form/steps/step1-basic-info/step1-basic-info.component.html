@@ -162,7 +162,7 @@
       {{ t('label.vehicleInDate', 'Vehicle In Date') }} <span class="required text-red-500">*</span>
     </label>
     <p-datepicker id="vehicleInDate" formControlName="vehicleInDate" dateFormat="dd-M-yy"
-      [placeholder]="t('placeholder.selectDate', 'Select Date')" appendTo="body" class="w-full"
+      [showIcon]="true" [showOnFocus]="false" [placeholder]="t('placeholder.selectDate', 'Select Date')" appendTo="body" class="w-full"
       (onSelect)="vehicleInDateSelect.emit($event)"></p-datepicker>
     <div class="error-message text-red-500 text-xs mt-1"
       *ngIf="formGroup.get('vehicleInDate')?.invalid && formGroup.get('vehicleInDate')?.touched">
@@ -227,7 +227,7 @@
       {{ t('label.expectedCompletionDate', 'Expected Completion Date') }} <span class="required text-red-500">*</span>
     </label>
     <p-datepicker id="expectedCompletionDate" formControlName="expectedCompletionDate" dateFormat="dd-M-yy"
-      [placeholder]="t('placeholder.selectDate', 'Select Date')" appendTo="body" class="w-full"
+      [showIcon]="true" [showOnFocus]="false" [placeholder]="t('placeholder.selectDate', 'Select Date')" appendTo="body" class="w-full"
       [minDate]="minExpectedCompletionDate"></p-datepicker>
     <div class="error-message text-red-500 text-xs mt-1"
       *ngIf="formGroup.get('expectedCompletionDate')?.invalid && formGroup.get('expectedCompletionDate')?.touched">

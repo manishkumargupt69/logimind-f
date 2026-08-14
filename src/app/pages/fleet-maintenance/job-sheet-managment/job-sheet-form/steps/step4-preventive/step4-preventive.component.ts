@@ -95,6 +95,7 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
   @ViewChild('mandatoryCol', { static: false }) mandatoryCol!: TemplateRef<any>;
   @ViewChild('mechanicsCol', { static: false }) mechanicsCol!: TemplateRef<any>;
   @ViewChild('remarksCol', { static: false }) remarksCol!: TemplateRef<any>;
+  @ViewChild('workStatusCol', { static: false }) workStatusCol!: TemplateRef<any>;
   @ViewChild('audioCol', { static: false }) audioCol!: TemplateRef<any>;
 
   pmCellTemplates: { [key: string]: TemplateRef<any> } = {};
@@ -106,7 +107,7 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
     { key: 'overdueKm', header: this.t('label.overdueKm', 'Overdue KM'), minWidth: '9rem', align: 'center' },
     { key: 'overdueDays', header: this.t('label.overdueDays', 'Overdue Days'), minWidth: '9rem', align: 'center' },
     { key: 'isPreventive', header: this.t('label.isPreventive', 'Is Preventive'), minWidth: '8rem', align: 'center' },
-
+    { key: 'workStatus', header: this.t('label.workStatus', 'Work Status'), minWidth: '10rem', align: 'center' },
     { key: 'remarks', header: this.t('label.remarks', 'Remarks'), minWidth: '14rem' },
     { key: 'mechanics', header: this.t('label.mechanics', 'Mechanics'), minWidth: '12rem', align: 'center', sortable: false, filterable: false },
     { key: 'mandatory', header: this.t('label.mandatory', 'Mandatory'), minWidth: '6rem', align: 'center', getValue: (row) => (row?.get?.('mandatory')?.value === true || row?.mandatory === true) ? 'Yes' : 'No' },
@@ -125,6 +126,7 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
       mandatory: this.mandatoryCol,
       mechanics: this.mechanicsCol,
       remarks: this.remarksCol,
+      workStatus: this.workStatusCol,
       audio: this.audioCol
     };
     this.cdr.markForCheck();
@@ -150,7 +152,7 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
   @Output() workGroupChange = new EventEmitter<boolean>();
   @Output() refetchPreventive = new EventEmitter<void>();
   @Output() workItemFilter = new EventEmitter<any>();
-  @Output() removePmItem = new EventEmitter<number>();
+  @Output() removePmItem = new EventEmitter<FormGroup | number>();
 
   // PM Form lazy dropdown state
   selectedWorkGroupData: any = null;
@@ -206,7 +208,7 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
     this.syncDriverComplaintsToWorkList();
     this._refreshPmTableData();
 
-    // Fetch vehicle initialKm & purchaseDate exactly once when step 4 is activated.
+    // Fetch vehicle initialKm & registrationDate exactly once when step 4 is activated.
     // vehicleInfoFetched is reset to false whenever the user selects a different vehicle,
     // so this will fire once per vehicle selection.
     if (this.store.vehicleNumber && !this.store.vehicleInfoFetched) {
@@ -216,7 +218,7 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
           this.store.vehicleInfo = {
             ...(this.store.vehicleInfo || {}),
             initialKm: details.initialKm !== null ? details.initialKm : (this.store.vehicleInfo?.initialKm ?? null),
-            purchaseDate: details.purchaseDate || this.store.vehicleInfo?.purchaseDate || null
+            registrationDate: details.registrationDate || this.store.vehicleInfo?.registrationDate || null
           };
           this.formArray.controls.forEach((ctrl) => {
             if (ctrl instanceof FormGroup) {
@@ -252,9 +254,11 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
   }
 
   private _getRowTypePriority(ctrl: any): number {
-    if (ctrl.get('isPreventive')?.value === true) return 0;          // PM schedule items first
-    if (ctrl.get('remarks')?.value === 'From Driver Complaint') return 1; // then driver complaints
-    return 2;                                                          // manually added last
+    const isManual = ctrl.get('additional')?.value === true && ctrl.get('isPreventive')?.value !== true && ctrl.get('remarks')?.value !== 'From Driver Complaint';
+    if (isManual) return 0;                                               // Manually added items first at top
+    if (ctrl.get('isPreventive')?.value === true) return 1;             // PM schedule items second
+    if (ctrl.get('remarks')?.value === 'From Driver Complaint') return 2; // Driver complaints third
+    return 0;
   }
 
   private _refreshPmTableData(): void {
@@ -537,14 +541,48 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
 
   addManualRow(): void {
     if (this.isReadOnly) return;
+
+    // Check if there is an incomplete or currently editing manually added row
+    const hasIncompleteManualRow = (this.formArray?.controls || []).some(ctrl => {
+      if (ctrl.get('isRemoved')?.value) return false;
+      const isManual = ctrl.get('additional')?.value === true && ctrl.get('isPreventive')?.value !== true && ctrl.get('remarks')?.value !== 'From Driver Complaint';
+      if (!isManual) return false;
+
+      const isEditing = ctrl.get('isEditing')?.value === true;
+      const hasWorkGroup = !!ctrl.get('workGroupId')?.value;
+      const hasWorkItem = !!ctrl.get('workItemId')?.value;
+      return isEditing || !hasWorkGroup || !hasWorkItem;
+    });
+
+    if (hasIncompleteManualRow) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.completeCurrentRowFirst', 'Please complete the current manual work item before adding a new row.')
+      );
+      (this.formArray?.controls || []).forEach(ctrl => {
+        const isManual = ctrl.get('additional')?.value === true && ctrl.get('isPreventive')?.value !== true && ctrl.get('remarks')?.value !== 'From Driver Complaint';
+        if (isManual) {
+          const hasWorkGroup = !!ctrl.get('workGroupId')?.value;
+          const hasWorkItem = !!ctrl.get('workItemId')?.value;
+          const isEditing = ctrl.get('isEditing')?.value === true;
+          if (isEditing || !hasWorkGroup || !hasWorkItem) {
+            ctrl.patchValue({ isEditing: true });
+            ctrl.markAllAsTouched();
+          }
+        }
+      });
+      this._refreshPmTableData();
+      return;
+    }
+
     const uniqueId = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
     const pmGroup = this.fb.group({
       id: [null as string | null],
-      lineNo: [this.formArray.length + 1],
+      lineNo: [1],
       selected: [true],
       additional: [true],
       isPreventive: [false],
       isRemoved: [false],
+      isEditing: [true],
       scheduleDetailId: [null as string | null],
       workGroupId: [null as string | null, Validators.required],
       workItemId: [null as string | null, Validators.required],
@@ -565,7 +603,48 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
       audioUrl: [null as string | null],
       audioBlob: [null as Blob | null]
     });
-    this.formArray.push(pmGroup);
+    this.formArray.insert(0, pmGroup);
+    this._refreshPmTableData();
+    this.cdr.markForCheck();
+  }
+
+  toggleRowEdit(row: FormGroup): void {
+    if (this.isReadOnly) return;
+
+    const currentEditing = row.get('isEditing')?.value === true;
+
+    if (currentEditing) {
+      row.markAllAsTouched();
+      const wgId = row.get('workGroupId')?.value;
+      const wiId = row.get('workItemId')?.value;
+      if (!wgId || !wiId) {
+        this.utilityService.showWarn(
+          this.t('errorMessages.selectWorkGroupAndItem', 'Please select both Work Group and Work Item for this row.')
+        );
+        return;
+      }
+      row.patchValue({ isEditing: false });
+    } else {
+      const hasOtherIncomplete = (this.formArray?.controls || []).some(ctrl => {
+        if (ctrl === row || ctrl.get('isRemoved')?.value) return false;
+        const isManual = ctrl.get('additional')?.value === true && ctrl.get('isPreventive')?.value !== true && ctrl.get('remarks')?.value !== 'From Driver Complaint';
+        if (!isManual) return false;
+
+        const isEditing = ctrl.get('isEditing')?.value === true;
+        const hasWorkGroup = !!ctrl.get('workGroupId')?.value;
+        const hasWorkItem = !!ctrl.get('workItemId')?.value;
+        return isEditing || !hasWorkGroup || !hasWorkItem;
+      });
+
+      if (hasOtherIncomplete) {
+        this.utilityService.showWarn(
+          this.t('errorMessages.completeCurrentRowFirst', 'Please complete the current manual work item before editing another.')
+        );
+        return;
+      }
+
+      row.patchValue({ isEditing: true });
+    }
     this._refreshPmTableData();
     this.cdr.markForCheck();
   }
@@ -640,9 +719,9 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
       : (this.store.vehicleInfo?.initialKm ?? 0);
 
     const fallbackDate = lastJobDateVal
-      || this.store.vehicleInfo?.purchaseDate
       || this.store.vehicleInfo?.registrationDate
       || null;
+    console.log("date : ", fallbackDate)
 
     console.log({
       lastJobKmRun: fallbackKm,
@@ -675,41 +754,62 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
 
   // --- Row-level Audio Recording Logic ---
   recordingRowIndex: number | null = null;
+  recordingRow: FormGroup | null = null;
 
-  async startRecordingForRow(index: number): Promise<void> {
+  async startRecordingForRow(row: FormGroup, index?: number): Promise<void> {
     try {
+      if (this.isRecording) {
+        this.stopRecordingForRow(row);
+      }
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       this.mediaRecorder = new MediaRecorder(stream);
       this.audioChunks = [];
 
       this.mediaRecorder.ondataavailable = (event) => {
-        if (event.data.size > 0) {
+        if (event.data && event.data.size > 0) {
           this.audioChunks.push(event.data);
         }
       };
 
       this.mediaRecorder.onstop = () => {
-        if (this.recordingRowIndex !== null) {
-          const row = this.formArray.at(this.recordingRowIndex);
-          if (row) {
-            const blob = new Blob(this.audioChunks, { type: 'audio/webm' });
-            const objUrl = URL.createObjectURL(blob);
-            row.patchValue({
-              audioUrl: objUrl,
-              audioBlob: blob
-            });
+        const targetRow = this.recordingRow || row;
+        if (targetRow && this.audioChunks.length > 0) {
+          const blob = new Blob(this.audioChunks, { type: 'audio/webm' });
+          const objUrl = URL.createObjectURL(blob);
+          let uniqueId = targetRow.get('uniqueId')?.value;
+          if (!uniqueId) {
+            uniqueId = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
           }
+          if (!targetRow.contains('uniqueId')) {
+            targetRow.addControl('uniqueId', this.fb.control(uniqueId));
+          } else {
+            targetRow.get('uniqueId')?.setValue(uniqueId, { emitEvent: false });
+          }
+          if (!targetRow.contains('audioUrl')) {
+            targetRow.addControl('audioUrl', this.fb.control(objUrl));
+          } else {
+            targetRow.get('audioUrl')?.setValue(objUrl, { emitEvent: false });
+          }
+          if (!targetRow.contains('audioBlob')) {
+            targetRow.addControl('audioBlob', this.fb.control(blob));
+          } else {
+            targetRow.get('audioBlob')?.setValue(blob, { emitEvent: false });
+          }
+          targetRow.updateValueAndValidity();
         }
         this.isRecording = false;
+        this.recordingRow = null;
         this.recordingRowIndex = null;
         // Stop all tracks
         stream.getTracks().forEach(track => track.stop());
+        this._refreshPmTableData();
         this.cdr.markForCheck();
       };
 
-      this.mediaRecorder.start();
+      this.mediaRecorder.start(100);
       this.isRecording = true;
-      this.recordingRowIndex = index;
+      this.recordingRowIndex = index ?? null;
+      this.recordingRow = row;
       this.cdr.markForCheck();
     } catch (err) {
       console.error('Error accessing microphone', err);
@@ -718,7 +818,7 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
   }
 
   stopRecordingForRow(row: FormGroup): void {
-    if (this.mediaRecorder && this.isRecording) {
+    if (this.mediaRecorder && this.mediaRecorder.state !== 'inactive') {
       this.mediaRecorder.stop();
     }
   }
@@ -728,38 +828,60 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
       audioUrl: null,
       audioBlob: null
     });
+    this._refreshPmTableData();
     this.cdr.markForCheck();
   }
 
   // --- Audio Recording Logic (Form Backup) ---
   async startRecording(): Promise<void> {
     try {
+      if (this.isRecording && this.mediaRecorder && this.mediaRecorder.state !== 'inactive') {
+        this.mediaRecorder.stop();
+      }
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       this.mediaRecorder = new MediaRecorder(stream);
       this.audioChunks = [];
 
       this.mediaRecorder.ondataavailable = (event) => {
-        if (event.data.size > 0) {
+        if (event.data && event.data.size > 0) {
           this.audioChunks.push(event.data);
         }
       };
 
       this.mediaRecorder.onstop = () => {
-        this.audioBlob = new Blob(this.audioChunks, { type: 'audio/webm' });
-        const objUrl = URL.createObjectURL(this.audioBlob);
-        this.audioUrl = this.sanitizer.bypassSecurityTrustResourceUrl(objUrl);
+        if (this.audioChunks.length > 0) {
+          this.audioBlob = new Blob(this.audioChunks, { type: 'audio/webm' });
+          const objUrl = URL.createObjectURL(this.audioBlob);
+          this.audioUrl = this.sanitizer.bypassSecurityTrustResourceUrl(objUrl);
+
+          // Update form group
+          let uniqueId = this.pmForm.get('uniqueId')?.value;
+          if (!uniqueId) {
+            uniqueId = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+          }
+          if (!this.pmForm.contains('uniqueId')) {
+            this.pmForm.addControl('uniqueId', this.fb.control(uniqueId));
+          } else {
+            this.pmForm.get('uniqueId')?.setValue(uniqueId);
+          }
+          if (!this.pmForm.contains('audioUrl')) {
+            this.pmForm.addControl('audioUrl', this.fb.control(objUrl));
+          } else {
+            this.pmForm.get('audioUrl')?.setValue(objUrl);
+          }
+          if (!this.pmForm.contains('audioBlob')) {
+            this.pmForm.addControl('audioBlob', this.fb.control(this.audioBlob));
+          } else {
+            this.pmForm.get('audioBlob')?.setValue(this.audioBlob);
+          }
+        }
         this.isRecording = false;
-
-        // Update form group
-        this.pmForm.get('audioUrl')?.setValue(objUrl);
-        this.pmForm.get('audioBlob')?.setValue(this.audioBlob);
-
         // Stop all tracks
         stream.getTracks().forEach(track => track.stop());
         this.cdr.markForCheck();
       };
 
-      this.mediaRecorder.start();
+      this.mediaRecorder.start(100);
       this.isRecording = true;
       this.cdr.markForCheck();
     } catch (err) {

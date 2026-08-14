@@ -12,6 +12,7 @@ import { JobSheetFacadeService } from '../../job-sheet-facade.service';
 import type { DropdownOption } from '../../job-sheet.interfaces';
 import { UtilityService } from '@/layout/service/utility.service';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
+import { LazyMultiselectDropdownComponent } from '@/shared/lazy-multiselect-dropdown/lazy-multiselect-dropdown.component';
 import { DomSanitizer, SafeUrl, SafeResourceUrl } from '@angular/platform-browser';
 import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
 import { ApiClientService } from '@/core/api/api-client.service';
@@ -20,7 +21,7 @@ import { ApiClientService } from '@/core/api/api-client.service';
   selector: 'app-step2-complaints',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, primeNgModules, LazyDropdownComponent, SortableFilterTableComponent],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, primeNgModules, LazyDropdownComponent, LazyMultiselectDropdownComponent, SortableFilterTableComponent],
   templateUrl: './step2-complaints.component.html'
 })
 export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewInit {
@@ -35,6 +36,8 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
   private apiService = inject(ApiClientService);
 
   private safeUrlCache = new Map<string, SafeResourceUrl>();
+  private pendingWorkGroupRequests = new Set<string>();
+  private knownWorkItemLabels = new Map<string, string>();
 
   @Input({ required: true }) formArray!: FormArray;
   @Input() workGroupOptions: DropdownOption[] = [];
@@ -56,6 +59,11 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
   audioUrl: SafeUrl | null = null;
   isUploadingAudio = false;
 
+  // File Preview State
+  filePreviewVisible = false;
+  currentPreviewFile: { name: string, url: string } | null = null;
+  currentPreviewSafeUrl: SafeResourceUrl | null = null;
+
   // Endpoints
   workGroupEndpoint = 'itemWorkSubGroup/search-itemWorkSubGroup';
   workItemEndpoint = 'item/search-item';
@@ -66,6 +74,8 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
   workGroupPayload = {
     page: 1,
     limit: 25,
+    // sortOrder: "asc",
+    // sortBy: "itemWorkSubGroup.codeValue",
     select: {
       id: true,
       itemWorkGroupMasterId: true,
@@ -91,8 +101,6 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
     return {
       page: 1,
       limit: 100,
-      sortBy: 'nameCode',
-      sortOrder: 'asc',
       select: {
         id: true,
         nameCode: true,
@@ -114,10 +122,97 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
 
   workItemResponseTransform = (res: any) => {
     const data = res?.data?.data || [];
-    return data.map((item: any) => ({
-      label: item.nameCode || item.itemName || item.itemCode || 'Unknown Item',
-      value: item.id
-    }));
+    return data.map((item: any) => {
+      const label = item.nameCode || item.itemName || item.itemCode || 'Unknown Item';
+      if (item.id && label) {
+        this.knownWorkItemLabels.set(String(item.id), label);
+      }
+      return {
+        label: label,
+        value: item.id
+      };
+    });
+  };
+
+  getRowWorkItemPayload(workGroupId: string | null): any {
+    return {
+      page: 1,
+      limit: 100,
+      sortBy: 'nameCode',
+      sortOrder: 'asc',
+      select: {
+        id: true,
+        nameCode: true,
+        itemName: true,
+        itemCode: true
+      },
+      filters: workGroupId ? { workSubGroupId: { equals: workGroupId } } : {}
+    };
+  }
+
+  getWorkItemSelectedOptionsData(row: FormGroup): any[] {
+    const ids: string[] = row.get('workItemIds')?.value || [];
+    const mainId = row.get('workItemId')?.value;
+    const mainName = row.get('workItemName')?.value;
+    const list: any[] = [];
+    if (mainId && mainName) {
+      list.push({ label: mainName, value: mainId });
+      this.knownWorkItemLabels.set(String(mainId), mainName);
+    }
+    ids.forEach(id => {
+      if (id && !list.some(item => String(item.value) === String(id))) {
+        const cachedName = this.knownWorkItemLabels.get(String(id));
+        if (cachedName) {
+          list.push({ label: cachedName, value: id });
+        }
+      }
+    });
+    return list;
+  }
+
+  onRowWorkItemMultiSelect(selectedOpts: any[], row: FormGroup): void {
+    const selectedIds = (selectedOpts || []).map((o: any) => o?.value || o);
+    const wgId = row.get('workGroupId')?.value;
+
+    if (Array.isArray(selectedOpts)) {
+      selectedOpts.forEach((o: any) => {
+        if (o?.value && o?.label) {
+          this.knownWorkItemLabels.set(String(o.value), o.label);
+        }
+      });
+    }
+
+    if (selectedIds.length > 0) {
+      for (const itemVal of selectedIds) {
+        const isDuplicate = this.formArray.controls.some(ctrl => {
+          if (ctrl === row) return false;
+          const otherWg = ctrl.get('workGroupId')?.value;
+          const otherWi = ctrl.get('workItemId')?.value;
+          return String(otherWg) === String(wgId) && String(otherWi) === String(itemVal);
+        });
+        if (isDuplicate) {
+          const itemLabel = (Array.isArray(selectedOpts) ? selectedOpts.find((o: any) => String(o.value) === String(itemVal))?.label : null) || this.knownWorkItemLabels.get(String(itemVal)) || itemVal;
+          this.utilityService.showWarn(
+            this.t('errorMessages.duplicateWorkItemItem', `Work item "${itemLabel}" is already added in another row.`)
+          );
+          const filtered = selectedIds.filter(id => id !== itemVal);
+          row.get('workItemIds')?.setValue(filtered);
+          row.get('workItemId')?.setValue(filtered[0] || null);
+          this.cdr.markForCheck();
+          return;
+        }
+      }
+    }
+
+    const firstOpt = Array.isArray(selectedOpts) ? selectedOpts[0] : null;
+    const firstId = firstOpt?.value || selectedIds[0] || null;
+    const firstName = firstOpt?.label || (firstId ? this.knownWorkItemLabels.get(String(firstId)) : '');
+
+    row.get('workItemId')?.setValue(firstId, { emitEvent: false });
+    if (firstName) {
+      row.get('workItemName')?.setValue(firstName, { emitEvent: false });
+    }
+    this.cdr.markForCheck();
   };
 
   // --- Sortable Filter Table ---
@@ -129,6 +224,7 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
   @ViewChild('workItemCol', { static: false }) workItemCol!: TemplateRef<any>;
   @ViewChild('complaintCol', { static: false }) complaintCol!: TemplateRef<any>;
   @ViewChild('actionRemarksCol', { static: false }) actionRemarksCol!: TemplateRef<any>;
+  @ViewChild('documentCol', { static: false }) documentCol!: TemplateRef<any>;
   @ViewChild('audioCol', { static: false }) audioCol!: TemplateRef<any>;
   @ViewChild('moveToWorkListCol', { static: false }) moveToWorkListCol!: TemplateRef<any>;
 
@@ -140,6 +236,7 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
     { key: 'workGroupName', header: this.t('label.workGroup', 'Work Group'), minWidth: '14rem' },
     { key: 'workItemName', header: this.t('label.workItem', 'Work Item'), minWidth: '14rem' },
     { key: 'actionRemarks', header: this.t('label.actionRemarks', 'Action / Remarks'), minWidth: '14rem' },
+    { key: 'document', header: this.t('label.document', 'Document'), minWidth: '14rem', align: 'center', sortable: false, filterable: false },
     { key: 'audio', header: this.t('label.audio', 'Audio'), minWidth: '14rem', align: 'center', sortable: false, filterable: false },
     { key: 'moveToWorkList', header: this.t('label.moveToWorkList', 'Move to Work List'), minWidth: '8rem', align: 'center', sortable: false, filterable: false }
   ];
@@ -151,6 +248,7 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
       workItemName: this.workItemCol,
       complaint: this.complaintCol,
       actionRemarks: this.actionRemarksCol,
+      document: this.documentCol,
       audio: this.audioCol,
       moveToWorkList: this.moveToWorkListCol
     };
@@ -177,16 +275,9 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['formArray']) {
+    if (changes['formArray'] && !changes['formArray'].firstChange) {
       this.initFormArraySubscriptions();
       this._refreshComplaintsTableData();
-      this.formArray.valueChanges
-        .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe(() => {
-          this.initFormArraySubscriptions();
-          this._refreshComplaintsTableData();
-          this.cdr.markForCheck();
-        });
     }
   }
 
@@ -195,10 +286,6 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
       const group = ctrl as FormGroup;
       this.onRowMoveToWorkListChange(group);
       this.syncRowControlDisabledState(group, idx);
-      const wgId = group.get('workGroupId')?.value;
-      if (wgId) {
-        this.loadWorkItemOptions(wgId);
-      }
     });
   }
 
@@ -221,7 +308,9 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
   loadWorkItemOptions(workGroupId: string | null): void {
     if (!workGroupId) return;
     const currentMap = this.workItemOptionsMap();
-    if (currentMap.has(workGroupId)) return;
+    if (currentMap.has(workGroupId) || this.pendingWorkGroupRequests.has(workGroupId)) return;
+
+    this.pendingWorkGroupRequests.add(workGroupId);
 
     const payload = {
       page: 1,
@@ -239,6 +328,7 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
 
     this.apiService.post<any>('item/search-item', payload).subscribe({
       next: (res) => {
+        this.pendingWorkGroupRequests.delete(workGroupId);
         const data = res?.data?.data || [];
         const options: DropdownOption[] = data.map((item: any) => ({
           label: item.nameCode || item.itemName || item.itemCode || 'Unknown Item',
@@ -250,7 +340,12 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
         this.cdr.markForCheck();
       },
       error: (err) => {
+        this.pendingWorkGroupRequests.delete(workGroupId);
         console.error('Failed to load work items for group', workGroupId, err);
+        const newMap = new Map(this.workItemOptionsMap());
+        newMap.set(workGroupId, []);
+        this.workItemOptionsMap.set(newMap);
+        this.cdr.markForCheck();
       }
     });
   }
@@ -312,6 +407,12 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
     const targetRow = row || (this.formArray.at(origIdx) as FormGroup);
     if (!targetRow) return;
 
+    // Sync primary workItemId from multi-select workItemIds if available before validation
+    const currentWorkItemIds: string[] = targetRow.get('workItemIds')?.value || [];
+    if (currentWorkItemIds.length > 0) {
+      targetRow.get('workItemId')?.setValue(currentWorkItemIds[0], { emitEvent: false });
+    }
+
     targetRow.markAllAsTouched();
     if (targetRow.invalid) {
       this.utilityService.showWarn(this.t('errorMessages.fillRequiredFields', 'Please fill all required fields before saving.'));
@@ -335,6 +436,9 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
 
     const options = this.getWorkItemOptions(workGroupId);
     const getItemName = (id: string): string => {
+      if (this.knownWorkItemLabels.has(String(id))) {
+        return this.knownWorkItemLabels.get(String(id))!;
+      }
       const found = options.find(o => String(o.value) === String(id));
       if (found) return found.label;
       if (id === targetRow.get('workItemId')?.value && targetRow.get('workItemName')?.value) {
@@ -401,6 +505,9 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
           complaint: [targetRow.get('complaint')?.value || '', Validators.required],
           actionRemarks: [targetRow.get('actionRemarks')?.value || ''],
           uniqueId: [uniqueId],
+          documentUrl: [targetRow.get('documentUrl')?.value || null],
+          documentBlob: [targetRow.get('documentBlob')?.value || null],
+          documentFileName: [targetRow.get('documentFileName')?.value || null],
           audioUrl: [targetRow.get('audioUrl')?.value || null],
           audioBlob: [targetRow.get('audioBlob')?.value || null]
         });
@@ -469,6 +576,9 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
       complaint: [complaint?.complaint || '', Validators.required],
       actionRemarks: [complaint?.actionRemarks || ''],
       uniqueId: [complaint?.uniqueId || null],
+      documentUrl: [complaint?.documentUrl || null],
+      documentBlob: [complaint?.documentBlob || null],
+      documentFileName: [complaint?.documentFileName || null],
       audioUrl: [complaint?.audioUrl || null],
       audioBlob: [complaint?.audioBlob || null]
     });
@@ -510,10 +620,18 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
 
   addManualComplaint(): void {
     if (this.isReadOnly) return;
+
+    if (this.formArray.invalid) {
+      this.utilityService.showWarn(this.t('errorMessages.fillRequiredFields', 'Please complete existing complaints before adding a new one.'));
+      this.formArray.markAllAsTouched();
+      this.cdr.markForCheck();
+      return;
+    }
+
     const uniqueId = Date.now().toString(36) + Math.random().toString(36).substring(2);
     const group = this.fb.group({
       id: [null as string | null],
-      lineNo: [this.formArray.length + 1],
+      lineNo: [1],
       complaintDate: [new Date(), Validators.required],
       workGroupId: [null as string | null],
       workGroupName: [''],
@@ -524,34 +642,28 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
       complaint: ['', Validators.required],
       actionRemarks: [''],
       uniqueId: [uniqueId],
+      documentUrl: [null as string | null],
+      documentBlob: [null as Blob | null],
+      documentFileName: [null as string | null],
       audioUrl: [null as string | null],
-      audioBlob: [null as Blob | null]
+      audioBlob: [null as Blob | null],
+      audioUniqueId: [null as string | null],
+      documentUniqueId: [null as string | null]
     });
 
-    this.formArray.push(group);
-    const key = this.getRowKey(group, this.formArray.length - 1);
+    this.formArray.insert(0, group);
+
+    this.formArray.controls.forEach((ctrl, idx) => {
+      ctrl.get('lineNo')?.setValue(idx + 1, { emitEvent: false });
+    });
+
+    const key = this.getRowKey(group, 0);
     const next = new Set(this.editingRowKeys());
     next.add(key);
     this.editingRowKeys.set(next);
 
     this._refreshComplaintsTableData();
     this.cdr.markForCheck();
-  }
-
-  getRowWorkItemPayload(workGroupId: string | null): any {
-    return {
-      page: 1,
-      limit: 100,
-      sortBy: 'nameCode',
-      sortOrder: 'asc',
-      select: {
-        id: true,
-        nameCode: true,
-        itemName: true,
-        itemCode: true
-      },
-      filters: workGroupId ? { workSubGroupId: { equals: workGroupId } } : {}
-    };
   }
 
   onRowWorkGroupChange(option: any, row: FormGroup): void {
@@ -591,9 +703,19 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
           );
           const filtered = selectedIds.filter(id => id !== itemVal);
           row.get('workItemIds')?.setValue(filtered);
+          row.get('workItemId')?.setValue(filtered[0] || null);
           this.cdr.markForCheck();
           return;
         }
+      }
+    }
+    const firstId = selectedIds[0] || null;
+    row.get('workItemId')?.setValue(firstId, { emitEvent: false });
+    if (firstId && wgId) {
+      const options = this.getWorkItemOptions(wgId);
+      const foundOpt = options.find(o => String(o.value) === String(firstId));
+      if (foundOpt) {
+        row.get('workItemName')?.setValue(foundOpt.label, { emitEvent: false });
       }
     }
     this.cdr.markForCheck();
@@ -625,9 +747,14 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
     const wiCtrl = row.get('workItemId');
     const wisCtrl = row.get('workItemIds');
 
+    // Sync workItemId from workItemIds if available
+    const currentWis: string[] = wisCtrl?.value || [];
+    if (currentWis.length > 0 && !wiCtrl?.value) {
+      wiCtrl?.setValue(currentWis[0], { emitEvent: false });
+    }
+
     if (checked) {
       wgCtrl?.setValidators([Validators.required]);
-      wiCtrl?.setValidators([Validators.required]);
       wisCtrl?.setValidators([Validators.required]);
     } else {
       wgCtrl?.clearValidators();
@@ -643,41 +770,62 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
 
   // --- Inline Row-level Audio Recording Logic ---
   recordingRowIndex: number | null = null;
+  recordingRow: FormGroup | null = null;
 
-  async startRecordingForRow(index: number): Promise<void> {
+  async startRecordingForRow(row: FormGroup, index?: number): Promise<void> {
     try {
+      if (this.isRecording) {
+        this.stopRecordingForRow(row);
+      }
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       this.mediaRecorder = new MediaRecorder(stream);
       this.audioChunks = [];
 
       this.mediaRecorder.ondataavailable = (event) => {
-        if (event.data.size > 0) {
+        if (event.data && event.data.size > 0) {
           this.audioChunks.push(event.data);
         }
       };
 
       this.mediaRecorder.onstop = () => {
-        if (this.recordingRowIndex !== null) {
-          const row = this.formArray.at(this.recordingRowIndex);
-          if (row) {
-            const blob = new Blob(this.audioChunks, { type: 'audio/webm' });
-            const objUrl = URL.createObjectURL(blob);
-            row.patchValue({
-              audioUrl: objUrl,
-              audioBlob: blob
-            });
+        const targetRow = this.recordingRow || row;
+        if (targetRow && this.audioChunks.length > 0) {
+          const blob = new Blob(this.audioChunks, { type: 'audio/webm' });
+          const objUrl = URL.createObjectURL(blob);
+          let uniqueId = targetRow.get('uniqueId')?.value;
+          if (!uniqueId) {
+            uniqueId = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
           }
+          if (!targetRow.contains('uniqueId')) {
+            targetRow.addControl('uniqueId', this.fb.control(uniqueId));
+          } else {
+            targetRow.get('uniqueId')?.setValue(uniqueId, { emitEvent: false });
+          }
+          if (!targetRow.contains('audioUrl')) {
+            targetRow.addControl('audioUrl', this.fb.control(objUrl));
+          } else {
+            targetRow.get('audioUrl')?.setValue(objUrl, { emitEvent: false });
+          }
+          if (!targetRow.contains('audioBlob')) {
+            targetRow.addControl('audioBlob', this.fb.control(blob));
+          } else {
+            targetRow.get('audioBlob')?.setValue(blob, { emitEvent: false });
+          }
+          targetRow.updateValueAndValidity();
         }
         this.isRecording = false;
+        this.recordingRow = null;
         this.recordingRowIndex = null;
         // Stop all tracks
         stream.getTracks().forEach(track => track.stop());
+        this._refreshComplaintsTableData();
         this.cdr.markForCheck();
       };
 
-      this.mediaRecorder.start();
+      this.mediaRecorder.start(100);
       this.isRecording = true;
-      this.recordingRowIndex = index;
+      this.recordingRowIndex = index ?? null;
+      this.recordingRow = row;
       this.cdr.markForCheck();
     } catch (err) {
       console.error('Error accessing microphone', err);
@@ -686,7 +834,7 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
   }
 
   stopRecordingForRow(row: FormGroup): void {
-    if (this.mediaRecorder && this.isRecording) {
+    if (this.mediaRecorder && this.mediaRecorder.state !== 'inactive') {
       this.mediaRecorder.stop();
     }
   }
@@ -696,6 +844,7 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
       audioUrl: null,
       audioBlob: null
     });
+    this._refreshComplaintsTableData();
     this.cdr.markForCheck();
   }
 
@@ -710,6 +859,33 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
     if (workItemName) return workItemName;
     if (!workItemId) return '—';
     return workItemId;
+  }
+
+  // --- Document Attachment Logic ---
+  onFileSelected(event: Event, row: FormGroup): void {
+    const input = event.target as HTMLInputElement;
+    if (input.files && input.files.length > 0) {
+      const file = input.files[0];
+      const objUrl = URL.createObjectURL(file);
+      row.patchValue({
+        documentUrl: objUrl,
+        documentBlob: file,
+        documentFileName: file.name
+      });
+      input.value = ''; // Reset the input to allow selecting the same file again
+      this._refreshComplaintsTableData();
+      this.cdr.markForCheck();
+    }
+  }
+
+  deleteDocumentForRow(row: FormGroup): void {
+    row.patchValue({
+      documentUrl: null,
+      documentBlob: null,
+      documentFileName: null
+    });
+    this._refreshComplaintsTableData();
+    this.cdr.markForCheck();
   }
 
   // --- Audio Recording Logic (Backup) ---
@@ -730,7 +906,7 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
         const objUrl = URL.createObjectURL(this.audioBlob);
         this.audioUrl = this.sanitizer.bypassSecurityTrustResourceUrl(objUrl);
         this.isRecording = false;
-        
+
         // Stop all tracks
         stream.getTracks().forEach(track => track.stop());
         this.cdr.markForCheck();
@@ -777,4 +953,58 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
   getAudioUrl(url: string): SafeResourceUrl | null {
     return url ? this.getSafeUrl(url) : null;
   }
+
+  getDocumentUrl(url: string): SafeResourceUrl | null {
+    return url ? this.getSafeUrl(url) : null;
+  }
+
+  // --- Document Preview Logic ---
+  previewDocument(row: FormGroup): void {
+    const url = row.get('documentUrl')?.value;
+    const fileName = row.get('documentFileName')?.value || 'Document';
+    if (!url) return;
+    this.currentPreviewFile = { name: fileName, url: url };
+
+    if (this.isPdfFile(fileName, url)) {
+      this.currentPreviewSafeUrl = this.sanitizer.bypassSecurityTrustResourceUrl(url);
+    } else {
+      this.currentPreviewSafeUrl = null;
+    }
+    this.filePreviewVisible = true;
+    this.cdr.markForCheck();
+  }
+
+  closeFilePreview(): void {
+    this.filePreviewVisible = false;
+    this.currentPreviewFile = null;
+    this.currentPreviewSafeUrl = null;
+    this.cdr.markForCheck();
+  }
+
+  isImageFile(fileName: string, url?: string): boolean {
+    let ext = fileName.split('.').pop()?.toLowerCase();
+    if (!ext || ext === fileName.toLowerCase()) {
+      if (url) {
+        ext = url.split('?')[0].split('.').pop()?.toLowerCase();
+      }
+    }
+    return ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp'].includes(ext || '');
+  }
+
+  isPdfFile(fileName: string, url?: string): boolean {
+    let ext = fileName.split('.').pop()?.toLowerCase();
+    if (!ext || ext === fileName.toLowerCase()) {
+      if (url) {
+        ext = url.split('?')[0].split('.').pop()?.toLowerCase();
+      }
+    }
+    return ext === 'pdf';
+  }
+
+  downloadDocument(url: string): void {
+    if (url) {
+      window.open(url, '_blank');
+    }
+  }
+
 }

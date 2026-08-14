@@ -6,7 +6,7 @@ import { ConfirmationService } from 'primeng/api';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
-import { FormArray, FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormArray, FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { DialogModule } from 'primeng/dialog';
 import { InputTextModule } from 'primeng/inputtext';
 import { ButtonModule } from 'primeng/button';
@@ -27,12 +27,26 @@ import { EVENT_ENDPOINTS, SUB_EVENT_ENDPOINTS, TRIP_ENDPOINTS } from '@/apiEndPo
 import { FleetService } from '@/pages/masterData/fleet/fleet.service';
 import { ExecutionService } from '../execution.service';
 import { TripService } from '@/pages/masterData/fleet/trip/trip.service';
+import { CheckboxModule } from 'primeng/checkbox';
+import { DropdownModule } from 'primeng/dropdown';
+import { HubManagementService } from '@/pages/operations/hub-management/hub.service';
 import { TripExecutionStatusDialogComponent } from '@/shared/components/trip-execution-status-dialog/trip-execution-status-dialog.component';
 
 type TripExecutionActionType = 'ARRIVE' | 'LOAD' | 'UNLOAD' | 'DEPARTURE';
 
 interface TripExecutionConsignmentRecord {
+  cnId?: string;
   cnNumber: string;
+  totalPackages?: number;
+  totalWeight?: number;
+  totalVolume?: number;
+  consignorName?: string;
+  consigneeName?: string;
+  gcStatus?: string;
+  serials?: any[];
+  serialNumbers?: any[];
+  ghus?: any[];
+  ghuList?: any[];
 }
 
 type TripExecutionConsignment = string | TripExecutionConsignmentRecord;
@@ -126,6 +140,7 @@ interface LoadedCnState {
 
 type TripExecutionItemFormGroup = FormGroup<{
   cnNumber: FormControl<string>;
+  totalPackages: FormControl<number | null>;
   loadDateTime: FormControl<Date | null>;
   loadQty: FormControl<number | null>;
   unloadDateTime: FormControl<Date | null>;
@@ -151,6 +166,7 @@ type TripExecutionActionForm = FormGroup<{
     InputTextModule,
     ButtonModule,
     ReactiveFormsModule,
+    FormsModule,
     CommonModule,
     DatePickerModule,
     CalendarModule,
@@ -163,6 +179,8 @@ type TripExecutionActionForm = FormGroup<{
     LazyDropdownComponent,
     FileUploadComponent,
     TripExecutionStatusDialogComponent,
+    CheckboxModule,
+    DropdownModule,
   ],
   templateUrl: './trip-execution.component.html',
   styleUrl: './trip-execution.component.scss',
@@ -335,6 +353,39 @@ export class TripExecutionComponent implements OnInit {
   };
   podDocType: string | null = 'CN';
 
+  private hubManagementService = inject(HubManagementService);
+
+  // ─── GHU Selection & Damage Popup State ─────────────────────────────────────
+  showGhuSelectionDialog = signal<boolean>(false);
+  currentGhuCnNumber = signal<string>('');
+  currentGhuRowIndex = signal<number>(-1);
+  availableGhusForCurrentCn = signal<string[]>([]);
+  selectedGhuSet = signal<Set<string>>(new Set<string>());
+
+  readonly selectedGhusByCn = new Map<string, Set<string>>();
+  readonly availableGhusByCn = new Map<string, string[]>();
+
+  showDamageDialog = signal<boolean>(false);
+  selectedGhuForDamage = signal<string>('');
+  selectedCnForDamage = signal<string>('');
+  isMarkingDamage = signal<boolean>(false);
+
+  damageDialogData = {
+    damageRemark: '',
+    damageType: 'Package',
+    damageSeverity: 'Minor'
+  };
+
+  damageTypeOptions = [
+    { label: 'Package', value: 'Package' },
+    { label: 'CN', value: 'CN' }
+  ];
+
+  damageSeverityOptions = [
+    { label: 'Minor', value: 'Minor' },
+    { label: 'Major', value: 'Major' }
+  ];
+
   readonly translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
   private readonly tripExecutionActionConfigs: Record<TripExecutionActionType, TripExecutionActionConfig> = {
@@ -451,7 +502,7 @@ export class TripExecutionComponent implements OnInit {
       return;
     }
 
-    const payloadObj = this.buildPayload({}, true) as any;
+    const payloadObj = this.buildPayloadDetails({}, true) as any;
     delete payloadObj.filters;
     this.tripService.detailTrip(selected.id, payloadObj).subscribe({
       next: (res: any) => {
@@ -501,7 +552,7 @@ export class TripExecutionComponent implements OnInit {
       return;
     }
 
-    const payloadObj = this.buildPayload({}, true) as any;
+    const payloadObj = this.buildPayloadDetails({}, true) as any;
     delete payloadObj.filters;
     this.tripService.detailTrip(selected.id, payloadObj).subscribe({
       next: (res: any) => {
@@ -861,19 +912,37 @@ export class TripExecutionComponent implements OnInit {
     actionType: TripExecutionActionType
   ): TripExecutionItemFormGroup {
     const cnNumber = this.getConsignmentNumber(consignment);
+    const totalPackages = this.getConsignmentTotalPackages(consignment);
     const existingEvent = this.getExistingEventForCn(routeSegment, actionType, cnNumber);
     const alreadySaved = !!existingEvent;
 
+    const ghus = this.getGhusForConsignment(consignment, routeSegment);
+    this.availableGhusByCn.set(cnNumber, ghus);
+    if (ghus.length > 0 && !this.selectedGhusByCn.has(cnNumber)) {
+      this.selectedGhusByCn.set(cnNumber, new Set(ghus));
+    }
+
+    const loadQtyVal = actionType === 'LOAD'
+      ? (existingEvent?.qty != null ? existingEvent.qty : (ghus.length > 0 ? ghus.length : (totalPackages ?? null)))
+      : null;
+
+    const loadedQty = this.getLoadedQtyForCn(cnNumber);
+
+    const unloadQtyVal = actionType === 'UNLOAD'
+      ? (existingEvent?.qty != null ? existingEvent.qty : (ghus.length > 0 ? ghus.length : (loadedQty ?? null)))
+      : null;
+
     const itemForm = this.fb.group({
       cnNumber: this.fb.nonNullable.control(cnNumber),
+      totalPackages: this.fb.control<number | null>(totalPackages ?? null),
       loadDateTime: this.fb.control<Date | null>(
         actionType === 'LOAD' ? (this.toOptionalDate(existingEvent?.eventDateTime) || new Date()) : null
       ),
-      loadQty: this.fb.control<number | null>(actionType === 'LOAD' && existingEvent?.qty != null ? existingEvent.qty : null),
+      loadQty: this.fb.control<number | null>(loadQtyVal),
       unloadDateTime: this.fb.control<Date | null>(
         actionType === 'UNLOAD' ? (this.toOptionalDate(existingEvent?.eventDateTime) || new Date()) : null
       ),
-      unloadQty: this.fb.control<number | null>(actionType === 'UNLOAD' && existingEvent?.qty != null ? existingEvent.qty : null),
+      unloadQty: this.fb.control<number | null>(unloadQtyVal),
       podOk: this.fb.nonNullable.control(actionType === 'UNLOAD' ? existingEvent?.podOk !== false : true),
       remarks: this.fb.control<string | null>(existingEvent?.remarks || ''),
     }) as unknown as TripExecutionItemFormGroup;
@@ -889,12 +958,18 @@ export class TripExecutionComponent implements OnInit {
     }
 
     if (actionType === 'LOAD') {
-      itemForm.controls.loadQty.setValidators([Validators.min(0.01)]);
+      itemForm.controls.loadQty.disable();
+      const loadValidators = [Validators.min(0.01)];
+      if (totalPackages != null && totalPackages > 0) {
+        loadValidators.push(Validators.max(totalPackages));
+      }
+      itemForm.controls.loadQty.setValidators(loadValidators);
       itemForm.controls.loadDateTime.updateValueAndValidity();
       itemForm.controls.loadQty.updateValueAndValidity();
     }
 
     if (actionType === 'UNLOAD') {
+      itemForm.controls.unloadQty.disable();
       itemForm.controls.unloadQty.setValidators([
         Validators.min(0.01),
         ...this.getUnloadQuantityValidators(cnNumber)
@@ -920,6 +995,205 @@ export class TripExecutionComponent implements OnInit {
     return typeof consignment === 'string' ? consignment : consignment.cnNumber;
   }
 
+  private getConsignmentTotalPackages(consignment: TripExecutionConsignment): number | null {
+    if (typeof consignment === 'object' && consignment !== null && typeof consignment.totalPackages === 'number') {
+      return consignment.totalPackages;
+    }
+    return null;
+  }
+
+  getGhusForConsignment(consignment: TripExecutionConsignment, routeSegment?: TripRouteSegment | null): string[] {
+    const cnNum = this.getConsignmentNumber(consignment);
+    let serials: any[] = [];
+
+    if (typeof consignment === 'object' && consignment !== null) {
+      serials = (consignment as any).serials || (consignment as any).serialNumbers || (consignment as any).ghus || (consignment as any).ghuList || [];
+    }
+
+    if ((!serials || !serials.length) && routeSegment) {
+      const details = (routeSegment as any).loadCnsDetails || (routeSegment as any).unloadCnsDetails || [];
+      const matched = details.find((d: any) => d?.cnNumber === cnNum || d?.cnId === cnNum);
+      if (matched) {
+        serials = matched.serials || matched.serialNumbers || matched.ghus || matched.ghuList || [];
+      }
+    }
+
+    return (Array.isArray(serials) ? serials : []).map(s =>
+      typeof s === 'string' ? s : (s?.serialNumber || s?.serNo || s?.ghuNumber || String(s))
+    );
+  }
+
+  getGhuButtonLabel(rowIndex: number): string {
+    const itemForm = this.executionItems.at(rowIndex);
+    const cnNumber = itemForm?.controls.cnNumber.value;
+    if (!cnNumber) return this.t('buttons.selectGhu', 'Select GHU');
+
+    const available = this.availableGhusByCn.get(cnNumber) || [];
+    const selected = this.selectedGhusByCn.get(cnNumber);
+
+    if (!available.length) {
+      return this.t('buttons.selectGhu', 'Select GHU');
+    }
+
+    const selectedCount = selected ? selected.size : available.length;
+    return `${this.t('label.ghu', 'GHU')} (${selectedCount}/${available.length})`;
+  }
+
+  openGhuSelectionDialog(rowIndex: number): void {
+    const itemForm = this.executionItems.at(rowIndex);
+    const cnNumber = itemForm?.controls.cnNumber.value;
+    if (!cnNumber) return;
+
+    const available = this.availableGhusByCn.get(cnNumber) || [];
+    this.currentGhuRowIndex.set(rowIndex);
+    this.currentGhuCnNumber.set(cnNumber);
+    this.availableGhusForCurrentCn.set(available);
+
+    let selectedSet = this.selectedGhusByCn.get(cnNumber);
+    if (!selectedSet) {
+      selectedSet = new Set(available);
+      this.selectedGhusByCn.set(cnNumber, selectedSet);
+    }
+    this.selectedGhuSet.set(new Set(selectedSet));
+    this.showGhuSelectionDialog.set(true);
+    this.cdr.markForCheck();
+  }
+
+  closeGhuSelectionDialog(): void {
+    this.showGhuSelectionDialog.set(false);
+    this.currentGhuRowIndex.set(-1);
+    this.currentGhuCnNumber.set('');
+    this.availableGhusForCurrentCn.set([]);
+    this.selectedGhuSet.set(new Set());
+    this.cdr.markForCheck();
+  }
+
+  isGhuSelected(ghu: string): boolean {
+    return this.selectedGhuSet().has(ghu);
+  }
+
+  toggleGhuSelection(ghu: string, checked: boolean): void {
+    const current = new Set(this.selectedGhuSet());
+    if (checked) {
+      current.add(ghu);
+    } else {
+      current.delete(ghu);
+    }
+    this.selectedGhuSet.set(current);
+    this.cdr.markForCheck();
+  }
+
+  isAllGhusSelected(): boolean {
+    const available = this.availableGhusForCurrentCn();
+    if (!available.length) return false;
+    return available.every((g) => this.selectedGhuSet().has(g));
+  }
+
+  toggleSelectAllGhus(checked: boolean): void {
+    const available = this.availableGhusForCurrentCn();
+    if (checked) {
+      this.selectedGhuSet.set(new Set(available));
+    } else {
+      this.selectedGhuSet.set(new Set());
+    }
+    this.cdr.markForCheck();
+  }
+
+  applyGhuSelection(): void {
+    const cnNumber = this.currentGhuCnNumber();
+    const rowIndex = this.currentGhuRowIndex();
+    const selectedSet = new Set(this.selectedGhuSet());
+
+    if (cnNumber) {
+      this.selectedGhusByCn.set(cnNumber, selectedSet);
+    }
+
+    if (rowIndex >= 0 && rowIndex < this.executionItems.length) {
+      const itemForm = this.executionItems.at(rowIndex);
+      const action = this.currentAction();
+      if (action === 'UNLOAD') {
+        itemForm.controls.unloadQty.setValue(selectedSet.size);
+        itemForm.controls.unloadQty.markAsTouched();
+        itemForm.controls.unloadQty.updateValueAndValidity();
+      } else {
+        itemForm.controls.loadQty.setValue(selectedSet.size);
+        itemForm.controls.loadQty.markAsTouched();
+        itemForm.controls.loadQty.updateValueAndValidity();
+      }
+    }
+
+    this.closeGhuSelectionDialog();
+  }
+
+  openDamageDialogForGhu(ghu: string): void {
+    this.selectedGhuForDamage.set(ghu);
+    this.selectedCnForDamage.set(this.currentGhuCnNumber());
+    this.damageDialogData = {
+      damageRemark: '',
+      damageType: 'Package',
+      damageSeverity: 'Minor'
+    };
+    this.showDamageDialog.set(true);
+    this.cdr.markForCheck();
+  }
+
+  closeDamageDialog(): void {
+    this.showDamageDialog.set(false);
+    this.selectedGhuForDamage.set('');
+    this.selectedCnForDamage.set('');
+    this.isMarkingDamage.set(false);
+    this.damageDialogData = {
+      damageRemark: '',
+      damageType: 'Package',
+      damageSeverity: 'Minor'
+    };
+    this.cdr.markForCheck();
+  }
+
+  confirmDamage(): void {
+    const cnNumber = this.selectedCnForDamage();
+    const ghu = this.selectedGhuForDamage();
+    if (!cnNumber || !ghu) return;
+
+    if (!this.damageDialogData.damageRemark || !this.damageDialogData.damageType || !this.damageDialogData.damageSeverity) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.requiredValidation', 'Please fill all required fields.')
+      );
+      return;
+    }
+
+    this.isMarkingDamage.set(true);
+
+    const payload = {
+      damagePurpose: 'loading',
+      docNumber: cnNumber,
+      packageNumber: ghu,
+      damageRemark: this.damageDialogData.damageRemark,
+      damageType: this.damageDialogData.damageType,
+      damageSeverity: this.damageDialogData.damageSeverity
+    };
+
+    this.hubManagementService.hubReceiptDamage(payload).pipe(
+      finalize(() => {
+        this.isMarkingDamage.set(false);
+        this.cdr.markForCheck();
+      })
+    ).subscribe({
+      next: (res: any) => {
+        this.utilityService.showSuccess(
+          res?.message || this.t('info.damageMarkedSuccessfully', 'Damage marked successfully.')
+        );
+        this.closeDamageDialog();
+      },
+      error: (err: any) => {
+        console.error('Mark damage error:', err);
+        this.utilityService.showError(
+          err?.error?.message || this.t('errorMessages.damageMarkFailed', 'Failed to mark damage.')
+        );
+      }
+    });
+  }
+
   private getSegmentActionDate(routeSegment: TripRouteSegment, actionType: TripExecutionActionType): Date | null {
     const events: any[] = (routeSegment as any).operationEvents || [];
     const event = events.find(e => e.eventType === actionType && e.cnNumber === null);
@@ -935,22 +1209,7 @@ export class TripExecutionComponent implements OnInit {
     return loadedState ? [Validators.max(loadedState.loadedQty)] : [];
   }
 
-  private hydrateLoadedCnState(): void {
-    this.loadedCnState.clear();
 
-    this.routeSegments.forEach((segment) => {
-      const events: any[] = (segment as any).operationEvents || [];
-      const loadEvents = events.filter(e => e.eventType === 'LOAD');
-      loadEvents.forEach((e) => {
-        if (e.cnNumber) {
-          this.loadedCnState.set(e.cnNumber, {
-            loadedQty: e.qty ?? 0,
-            routeSegmentSequence: segment.sequence || 0
-          });
-        }
-      });
-    });
-  }
 
   private resolveSegmentLoadQuantity(segment: TripRouteSegment): number {
     const cnCount = segment.loadCns?.length || 1;
@@ -1014,7 +1273,23 @@ export class TripExecutionComponent implements OnInit {
       return false;
     }
 
-    if (cnActionType !== 'UNLOAD') {
+    if (cnActionType === 'LOAD') {
+      const overPkgCn = rowsToSubmit.find((itemForm) => {
+        const totalPkg = itemForm.controls.totalPackages.value;
+        const loadQty = Number(itemForm.controls.loadQty.value || 0);
+        return totalPkg != null && totalPkg > 0 && loadQty > totalPkg;
+      });
+
+      if (overPkgCn) {
+        overPkgCn.controls.loadQty.setErrors({
+          ...(overPkgCn.controls.loadQty.errors || {}),
+          max: true
+        });
+        this.utilityService.showWarn(
+          this.t('errorMessages.loadQtyExceedsTotalPackages', 'Load quantity cannot be more than total packages.')
+        );
+        return false;
+      }
       return true;
     }
 
@@ -1216,6 +1491,44 @@ export class TripExecutionComponent implements OnInit {
     });
   }
 
+  private hydrateLoadedCnState(): void {
+    this.loadedCnState.clear();
+    const segments = this.routeSegments;
+
+    segments.forEach((segment) => {
+      const seq = segment.sequence || 0;
+      const events: any[] = (segment as any).operationEvents || [];
+
+      // 1. Check saved operation events for LOAD
+      events.forEach((ev: any) => {
+        if (ev.eventType === 'LOAD' && ev.cnNumber) {
+          const qty = ev.qty != null ? Number(ev.qty) : null;
+          if (qty != null) {
+            this.loadedCnState.set(ev.cnNumber, {
+              loadedQty: qty,
+              routeSegmentSequence: seq
+            });
+          }
+        }
+      });
+
+      // 2. Check segment loadCns for any CNs not yet in map
+      const loadCns = segment.loadCns || [];
+      loadCns.forEach((cn) => {
+        const cnNumber = this.getConsignmentNumber(cn);
+        if (cnNumber && !this.loadedCnState.has(cnNumber)) {
+          const pkgs = this.getConsignmentTotalPackages(cn);
+          const ghus = this.getGhusForConsignment(cn, segment);
+          const qty = ghus.length > 0 ? ghus.length : (pkgs ?? 0);
+          this.loadedCnState.set(cnNumber, {
+            loadedQty: qty,
+            routeSegmentSequence: seq
+          });
+        }
+      });
+    });
+  }
+
   private captureTripExecutionActionState(payload: TripExecutionSubmitPayload): void {
     if (payload.eventType !== 'LOAD' || !Array.isArray(payload.data)) return;
 
@@ -1240,6 +1553,10 @@ export class TripExecutionComponent implements OnInit {
     this.executionItems.clear();
     this.podFilesByCn.clear();
     this.podMissingUploadCns.clear();
+    this.availableGhusByCn.clear();
+    this.selectedGhusByCn.clear();
+    this.showGhuSelectionDialog.set(false);
+    this.showDamageDialog.set(false);
     this.showPodUploadDialog.set(false);
     this.currentPodUploadCnNumber.set(null);
   }
@@ -1499,7 +1816,7 @@ export class TripExecutionComponent implements OnInit {
     const tripId = this.selectedTrip?.id;
     if (!tripId) return;
 
-    const payloadObj = this.buildPayload({}, true) as any;
+    const payloadObj = this.buildPayloadDetails({}, true) as any;
     delete payloadObj.filters;
     this.tripService.detailTrip(tripId, payloadObj).subscribe({
       next: (res: any) => {
@@ -1832,6 +2149,27 @@ export class TripExecutionComponent implements OnInit {
     this.currentLatestEventId = null;
     this.filteredEventOptions = [];
     this.cdr.markForCheck();
+  }
+
+  buildPayloadDetails(extra = {}, includeDocuments = false): any {
+    return {
+      page: this.lastPayload.page,
+      limit: this.lastPayload.limit,
+      ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
+      sortBy: this.lastPayload.sortBy || 'createdAt',
+      sortOrder: this.lastPayload.sortOrder || 'desc',
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}), ...extra,
+      filters: {
+        status: { codeValue: { in: ['Started', 'Released'] } },
+        isCancelled: false
+      },
+      "select": {
+        id:true,
+        tripNumber:true,
+        "tripEvents": true,
+        ...(includeDocuments ? { routeSegment: { include: { operationEvents: { include: { podDocuments: true } } } } } : {}),
+      }
+    };
   }
 
   buildPayload(extra = {}, includeDocuments = false): any {

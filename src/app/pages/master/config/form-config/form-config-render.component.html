@@ -83,7 +83,7 @@
         <span *ngIf="currentLang === 'both'" class="bilingual-secondary">(दिनांक)</span>
         <span class="text-red-500">*</span>
       </label>
-      <p-datePicker formControlName="inspectionDate" [showIcon]="!readOnlyMode" [showTime]="true" [readonlyInput]="readOnlyMode" [disabled]="readOnlyMode" hourFormat="12" [appendTo]="'body'" class="w-full"></p-datePicker>
+      <p-datePicker formControlName="inspectionDate" [showIcon]="true" [showOnFocus]="false" [showTime]="true" [readonlyInput]="readOnlyMode" [disabled]="readOnlyMode" [hourFormat]="'12'" dateFormat="dd-M-yy" [appendTo]="'body'" class="w-full"></p-datePicker>
     </div>
 
     <div *ngFor="let section of computedSections; let sectionIndex = index" class="card render-section">

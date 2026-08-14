@@ -41,7 +41,7 @@
   <div class="p-fluid grid formgrid mt-3 mb-4">
     <div class="field col-12 md:col-4">
       <label for="dueDate">Due Date <span class="text-danger">*</span></label>
-      <p-datepicker id="dueDate" [(ngModel)]="dueDate" dateFormat="yy-mm-dd" [showIcon]="true" placeholder="Select Due Date" appendTo="body"></p-datepicker>
+      <p-datepicker id="dueDate" [(ngModel)]="dueDate" dateFormat="dd-M-yy" [showIcon]="true" [showOnFocus]="false" placeholder="Select Due Date" appendTo="body"></p-datepicker>
     </div>
   </div>
 

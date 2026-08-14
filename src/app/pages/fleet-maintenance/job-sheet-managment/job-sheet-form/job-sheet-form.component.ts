@@ -1,6 +1,6 @@
 import { TranslationService } from '@/core/i18n/translation.service';
 import {
-  Component, OnInit, inject, ChangeDetectionStrategy, ChangeDetectorRef, Input, Output, EventEmitter, OnChanges, SimpleChanges, ViewChild
+  Component, OnInit, inject, ChangeDetectionStrategy, ChangeDetectorRef, Input, Output, EventEmitter, OnChanges, SimpleChanges, ViewChild, effect
 } from '@angular/core';
 import {
   FormBuilder, FormGroup, FormArray, Validators, ReactiveFormsModule, FormsModule
@@ -163,6 +163,8 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
   selectedItemHistoryLabel = '';
   selectedItemTotalRequired = 0;
   selectedItemTotalIssued = 0;
+
+  private materialIssueDetailsLoaded = false;
 
   // ── Wizard config ──────────────────────────────────────────────────────────
   steps: StepConfig[] = [
@@ -341,6 +343,13 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     if (nav?.extras?.info) {
       this.navInfo = nav.extras.info;
     }
+
+    effect(() => {
+      const step = this.store.currentStep();
+      if ((step === 5 || step === 8) && this.store.jobSheetId()) {
+        this.loadMaterialIssueDetailsIfNeeded();
+      }
+    });
   }
 
   ngOnInit(): void {
@@ -481,6 +490,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       everyRunKm: [everyRunKm],
       periodDays: [periodDays],
       mandatory: [mandatory],
+      workStatus: [item?.workStatus?.codeValue || item?.workStatus?.nameCode || item?.workStatus || ''],
       uniqueId: [uniqueId],
       audioUrl: [audioUrl],
       audioBlob: [item?.audioBlob || null]
@@ -518,7 +528,6 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         : (this.store.vehicleInfo?.initialKm ?? 0);
 
       const fallbackDate = lastJobDateVal
-        || this.store.vehicleInfo?.purchaseDate
         || this.store.vehicleInfo?.registrationDate
         || null;
 
@@ -548,59 +557,113 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     this.cdr.markForCheck();
   }
 
-  removePmItem(index: number): void {
+  removePmItem(target: FormGroup | number): void {
     if (this.isReadOnly) return;
 
-    const activeControls = this.preventiveMaintenances.controls.filter(
-      (ctrl) => !ctrl.get('isRemoved')?.value
-    );
+    let pmCtrl: FormGroup | undefined;
+    if (target instanceof FormGroup) {
+      pmCtrl = target;
+    } else if (typeof target === 'number') {
+      const activeControls = this.preventiveMaintenances.controls.filter(
+        (ctrl) => !ctrl.get('isRemoved')?.value
+      );
+      pmCtrl = (activeControls[target] as FormGroup) || (this.preventiveMaintenances.at(target) as FormGroup);
+    }
 
-    const pmCtrl = (activeControls[index] as FormGroup) || (this.preventiveMaintenances.at(index) as FormGroup);
     if (!pmCtrl) return;
 
     const isPreventive = pmCtrl.get('isPreventive')?.value === true;
     const workItemId = pmCtrl.get('workItemId')?.value;
+    const actualIdx = this.preventiveMaintenances.controls.indexOf(pmCtrl);
+    if (actualIdx === -1) return;
+
+    const previousIsRemoved = pmCtrl.get('isRemoved')?.value;
+    let wasRemovedFromArray = false;
+    let complaintCtrlPrevValue: any;
+    let complaintCtrl: FormGroup | undefined;
 
     if (isPreventive) {
-      pmCtrl.patchValue({ isRemoved: true });
+      pmCtrl.patchValue({ isRemoved: true }, { emitEvent: false });
     } else {
-      const actualIdx = this.preventiveMaintenances.controls.indexOf(pmCtrl);
-      if (actualIdx !== -1) {
-        this.preventiveMaintenances.removeAt(actualIdx);
-      }
+      this.preventiveMaintenances.removeAt(actualIdx, { emitEvent: false });
+      wasRemovedFromArray = true;
     }
 
-    let activeLineNo = 1;
-    this.preventiveMaintenances.controls.forEach((ctrl) => {
-      if (!ctrl.get('isRemoved')?.value) {
-        ctrl.get('lineNo')?.setValue(activeLineNo++);
-      }
-    });
+    const updateLineNos = () => {
+      let activeLineNo = 1;
+      this.preventiveMaintenances.controls.forEach((ctrl) => {
+        if (!ctrl.get('isRemoved')?.value) {
+          ctrl.get('lineNo')?.setValue(activeLineNo++, { emitEvent: false });
+        }
+      });
+    };
+    updateLineNos();
 
-    this.preventiveMaintenances.updateValueAndValidity();
+    const onSuccess = () => {
+      this.preventiveMaintenances.updateValueAndValidity();
+      this.cdr.markForCheck();
+    };
+
+    const revertChanges = () => {
+      if (isPreventive) {
+        pmCtrl.patchValue({ isRemoved: previousIsRemoved }, { emitEvent: false });
+      } else if (wasRemovedFromArray) {
+        this.preventiveMaintenances.insert(actualIdx, pmCtrl, { emitEvent: false });
+      }
+      updateLineNos();
+
+      if (complaintCtrl) {
+        complaintCtrl.get('moveToWorkList')?.setValue(complaintCtrlPrevValue, { emitEvent: false });
+      }
+    };
+
+    const hasBackendId = !!pmCtrl.get('id')?.value;
+
+    if (!hasBackendId) {
+      if (workItemId) {
+        complaintCtrl = this.driverComplaints.controls.find(
+          (ctrl) => ctrl.get('workItemId')?.value === workItemId
+        ) as FormGroup;
+        if (complaintCtrl) {
+          complaintCtrl.get('moveToWorkList')?.setValue(false, { emitEvent: false });
+        }
+      }
+      onSuccess();
+      return;
+    }
 
     if (workItemId) {
-      const complaintCtrl = this.driverComplaints.controls.find(
+      complaintCtrl = this.driverComplaints.controls.find(
         (ctrl) => ctrl.get('workItemId')?.value === workItemId
-      );
+      ) as FormGroup;
       if (complaintCtrl) {
-        complaintCtrl.get('moveToWorkList')?.setValue(false);
-        this.saveStep2(() => {
-          this.saveStep3(() => {
-            this.cdr.markForCheck();
-          });
-        });
+        complaintCtrlPrevValue = complaintCtrl.get('moveToWorkList')?.value;
+        complaintCtrl.get('moveToWorkList')?.setValue(false, { emitEvent: false });
+        this.saveStep2(
+          () => {
+            this.saveStep3(
+              onSuccess,
+              undefined,
+              revertChanges
+            );
+          },
+          undefined,
+          revertChanges
+        );
       } else {
-        this.saveStep3(() => {
-          this.cdr.markForCheck();
-        });
+        this.saveStep3(
+          onSuccess,
+          undefined,
+          revertChanges
+        );
       }
     } else {
-      this.saveStep3(() => {
-        this.cdr.markForCheck();
-      });
+      this.saveStep3(
+        onSuccess,
+        undefined,
+        revertChanges
+      );
     }
-    this.cdr.markForCheck();
   }
 
   onOpenAddPmDialog(): void {
@@ -749,19 +812,27 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     if (this.editingPmIndex !== null) {
       const ctrl = this.preventiveMaintenances.at(this.editingPmIndex);
       if (ctrl) {
+        let uniqueId = formVal.uniqueId;
+        if (!uniqueId && formVal.audioBlob) {
+          uniqueId = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+        }
         ctrl.patchValue({
           workGroupId: formVal.workGroupId,
           workGroupName: workGroupName,
           workItemId: formVal.workItemId,
           workItemName: workItemName,
           remarks: formVal.remarks || '',
-          uniqueId: formVal.uniqueId,
+          uniqueId: uniqueId,
           audioUrl: formVal.audioUrl,
           audioBlob: formVal.audioBlob
         });
       }
       this.onClosePmDialog();
     } else {
+      let uniqueId = formVal.uniqueId;
+      if (!uniqueId && formVal.audioBlob) {
+        uniqueId = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+      }
       const pmData: PreventiveMaintenanceItem = {
         selected: true,
         additional: true,
@@ -780,7 +851,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         dueDate: null,
         overdueKm: null,
         overdueDays: null,
-        uniqueId: formVal.uniqueId,
+        uniqueId: uniqueId,
         audioUrl: formVal.audioUrl,
         audioBlob: formVal.audioBlob
       };
@@ -938,6 +1009,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     this.materialItemOptions = [];
     this.showMaterialFormPanel = true;
     if (this.step6MaterialComponent) {
+      this.step6MaterialComponent.loadItemGroupParam();
       this.step6MaterialComponent.loadDefaultInventoryStatus();
       this.step6MaterialComponent.loadDefaultStockStatus();
     }
@@ -1066,6 +1138,11 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
             ...(foundStockStatusId ? { stockStatusId: foundStockStatusId } : {}),
             ...(foundStockStatusName ? { stockStatusName: foundStockStatusName } : {})
           });
+          if (qty <= 0) {
+            this.utilityService.showWarn(
+              this.t('errorMessages.materialAvailableQtyZeroWarning', 'Selected material has 0 available quantity in stock.')
+            );
+          }
           this.cdr.markForCheck();
         }
       });
@@ -1258,6 +1335,15 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     if (this.store.materialForm.invalid) return;
 
     const formVal = this.store.materialForm.getRawValue();
+
+    // Prevent adding material if available quantity (stockQty) is 0 or less
+    const availQtyVal = Number(formVal.availableQty) || 0;
+    if (availQtyVal <= 0) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.materialAvailableQtyZero', 'Selected material cannot be added because Available Quantity is 0.')
+      );
+      return;
+    }
 
     // Duplicate material row safeguard
     const isDuplicate = this.materials.controls.some((ctrl, i) => {
@@ -1773,7 +1859,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       };
 
       if (!this.store.lastKm) {
-        this.store.lastKm = sheet.lastKm ?? sheet.currentKm ?? 0;
+        this.store.lastKm = sheet.lastKm ?? sheet.currentKm ?? this.store.vehicleInfo?.initialKm ?? 0;
       }
       this.store.updateCurrentKmValidators();
       const vehicleId = vehicle.id || sheet.vehicleId || sheet.id || sheet.value;
@@ -2009,9 +2095,12 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     if (isProgrammatic && this.lastJobSheetNoFetched) {
       return;
     }
+    if (isProgrammatic && this.isEditMode) {
+      return;
+    }
     this.lastJobSheetNoFetched = true;
     if (!vehicleId) {
-      this.store.lastKm = 0;
+      this.store.lastKm = this.store.vehicleInfo?.initialKm ?? 0;
       this.store.prevJobSheetCompletionDate = null;
       this.store.updateCurrentKmValidators();
       this.cdr.markForCheck();
@@ -2023,7 +2112,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         if (data && data.length > 0) {
           const prevJobSheet = data[0];
           if ((!this.isEditMode && !this.viewOnly) || !isProgrammatic || !this.store.lastKm) {
-            this.store.lastKm = prevJobSheet.kmReading ?? 0;
+            this.store.lastKm = prevJobSheet.kmReading ?? this.store.vehicleInfo?.initialKm ?? 0;
           }
           this.store.prevJobSheetCompletionDate = prevJobSheet.currentDate || prevJobSheet.actualCompletionDate || null;
           const lastJobSheetNoVal = prevJobSheet.jobSheet?.jobSheetNumber || null;
@@ -2034,7 +2123,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
           });
         } else {
           if ((!this.isEditMode && !this.viewOnly) || !isProgrammatic || !this.store.lastKm) {
-            this.store.lastKm = 0;
+            this.store.lastKm = this.store.vehicleInfo?.initialKm ?? 0;
           }
           this.store.prevJobSheetCompletionDate = null;
           this.jobSheetForm.patchValue({
@@ -2049,7 +2138,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       error: (err) => {
         console.error('Error fetching previous closed job sheet:', err);
         if (!this.isEditMode && !this.viewOnly || !this.store.lastKm) {
-          this.store.lastKm = 0;
+          this.store.lastKm = this.store.vehicleInfo?.initialKm ?? 0;
         }
         this.store.prevJobSheetCompletionDate = null;
         this.jobSheetForm.patchValue({
@@ -2266,7 +2355,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       };
       this.store.tripSheetNumber = detail.tripSheetNumber || '';
       this.store.tripSheetStatus = detail.tripSheetStatus || '';
-      this.store.lastKm = detail.prevKmReading ?? detail.lastKm ?? 0;
+      this.store.lastKm = detail.prevKmReading ?? detail.lastKm ?? this.store.vehicleInfo?.initialKm ?? 0;
       this.store.updateCurrentKmValidators();
       this.jobSheetForm.patchValue({
         basic_info: {
@@ -2439,12 +2528,19 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         this.store.initialValue.set({ ...this.store.initialValue(), ...normalizedDetail });
         this.store.isEditMode.set(true);
         this.patchJobSheetForm(this.store.initialValue());
-        this.loadMaterialIssueDetails(id);
       },
       error: () => {
         this.utilityService.showError(this.t('errorMessages.failedToLoadDetails', 'Failed to load details'));
       }
     });
+  }
+
+  loadMaterialIssueDetailsIfNeeded(): void {
+    if (this.materialIssueDetailsLoaded) return;
+    const id = this.store.jobSheetId();
+    if (!id) return;
+    this.materialIssueDetailsLoaded = true;
+    this.loadMaterialIssueDetails(id);
   }
 
   loadMaterialIssueDetails(jobSheetId: string): void {
@@ -2709,14 +2805,28 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       actionRemarks: [complaint?.actionRemarks || ''],
       uniqueId: [uniqueId],
       audioUrl: [complaint?.audioUrl || null],
-      audioBlob: [null]
+      audioBlob: [null],
+      documentUrl: [complaint?.documentUrl || null],
+      documentBlob: [null],
+      documentFileName: [complaint?.documentFileName || null],
+      audioUniqueId: [complaint?.audioUniqueId || null],
+      documentUniqueId: [complaint?.documentUniqueId || null]
     });
 
     if (complaint?.attachments && Array.isArray(complaint.attachments) && complaint.attachments.length > 0) {
       const attachment = complaint.attachments[0];
       const url = attachment.signedUrl || attachment.attachmentUrl;
-      if (url && !complaint?.audioUrl) {
-        group.get('audioUrl')?.setValue(url);
+      if (url) {
+        // If it's an audio file, assign to audioUrl
+        if (url.includes('.webm') || attachment.documentName?.includes('audio')) {
+          if (!complaint?.audioUrl) group.get('audioUrl')?.setValue(url);
+        } else {
+          // Otherwise, assign to documentUrl
+          if (!complaint?.documentUrl) {
+            group.get('documentUrl')?.setValue(url);
+            group.get('documentFileName')?.setValue(attachment.documentName || attachment.documentTitle || 'Document');
+          }
+        }
       }
     }
 
@@ -2726,11 +2836,28 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
   onRemoveComplaint(index: number): void {
     if (this.isReadOnly) return;
-    this.driverComplaints.removeAt(index);
-    this.driverComplaints.controls.forEach((ctrl, idx) => {
-      ctrl.get('lineNo')?.setValue(idx + 1);
-    });
-    this.cdr.markForCheck();
+
+    const complaintCtrl = this.driverComplaints.at(index);
+    this.driverComplaints.removeAt(index, { emitEvent: false });
+
+    const updateLineNos = () => {
+      this.driverComplaints.controls.forEach((ctrl, idx) => {
+        ctrl.get('lineNo')?.setValue(idx + 1, { emitEvent: false });
+      });
+    };
+    updateLineNos();
+
+    const onSuccess = () => {
+      this.driverComplaints.updateValueAndValidity();
+      this.cdr.markForCheck();
+    };
+
+    const revertChanges = () => {
+      this.driverComplaints.insert(index, complaintCtrl, { emitEvent: false });
+      updateLineNos();
+    };
+
+    onSuccess();
   }
 
   loadStores(locationId: any, search: string = ''): void {
@@ -2789,12 +2916,13 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       const vehicleInDateStr = this.jobSheetForm.get('basic_info.vehicleInDate')?.value;
       const vehicleInDate = vehicleInDateStr ? new Date(vehicleInDateStr) : new Date();
 
-      const previousDateStr = this.store.prevJobSheetCompletionDate || this.store.vehicleInfo?.purchaseDate;
+      const previousDateStr = this.store.prevJobSheetCompletionDate || this.store.vehicleInfo?.registrationDate;
       if (previousDateStr) {
         const pDate = new Date(previousDateStr);
         if (!Number.isNaN(pDate.getTime()) && !Number.isNaN(vehicleInDate.getTime())) {
           calculatedDays = Math.max(0, Math.floor((vehicleInDate.getTime() - pDate.getTime()) / (1000 * 60 * 60 * 24)));
         }
+        console.log("==> ", calculatedDays, vehicleInDate, pDate)
       }
 
       this.facade.getPreventiveScheduleForVehicle(modelName, this.store.kmRun, calculatedDays).subscribe({
@@ -2816,134 +2944,133 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
               this.preventiveMaintenances.controls.map(c => c.get('workItemId')?.value).filter(Boolean)
             );
 
-          const items: any[] = [];
-          schedules.forEach(schedule => {
-            const details: any[] = schedule.details || [];
-            details.forEach(detail => {
-              const workGroupId = detail.workGroup?.id || null;
-              const workGroupName = detail.workGroup?.itemWorkSubGroup?.codeValue || '';
-              const workItemId = detail.workItem?.id || null;
-              const workItemName = detail.workItem?.nameCode || detail.workItem?.itemName || '';
+            const items: any[] = [];
+            schedules.forEach(schedule => {
+              const details: any[] = schedule.details || [];
+              details.forEach(detail => {
+                const workGroupId = detail.workGroup?.id || null;
+                const workGroupName = detail.workGroup?.itemWorkSubGroup?.codeValue || '';
+                const workItemId = detail.workItem?.id || null;
+                const workItemName = detail.workItem?.nameCode || detail.workItem?.itemName || '';
 
-              // Skip if this workItem is already in the list (manual/complaint row)
-              if (workItemId && existingWorkItemIds.has(workItemId)) return;
+                // Skip if this workItem is already in the list (manual/complaint row)
+                if (workItemId && existingWorkItemIds.has(workItemId)) return;
 
-              items.push({
-                selected: undefined, // let it calculate automatically
-                additional: false,
-                isPreventive: true,
-                isRemoved: false,
-                scheduleDetailId: detail.id || null,
-                workGroupId,
-                workItemId,
-                remarks: '',
-                workGroupName,
-                workItemName,
-                everyRunKm: detail.everyRunKm,
-                periodDays: detail.periodDays,
-                mandatory: detail.mandatory
+                items.push({
+                  selected: undefined, // let it calculate automatically
+                  additional: false,
+                  isPreventive: true,
+                  isRemoved: false,
+                  scheduleDetailId: detail.id || null,
+                  workGroupId,
+                  workItemId,
+                  remarks: '',
+                  workGroupName,
+                  workItemName,
+                  everyRunKm: detail.everyRunKm,
+                  periodDays: detail.periodDays,
+                  mandatory: detail.mandatory
+                });
               });
             });
-          });
 
-          const workItemIds = items.map(item => item.workItemId).filter(id => !!id);
-          const processAndAddItems = (latestWorkMap?: Map<string, any>) => {
-            const doMap = () => {
-              items.forEach(item => {
-                const lastWork = latestWorkMap?.get(item.workItemId);
-                const lastJobKmRunVal = lastWork ? (lastWork.kmReading ?? null) : null;
-                const lastJobDateVal = lastWork ? (lastWork.currentDate || lastWork.createdAt || null) : null;
-                const lastJobSheetNumberVal = lastWork ? (lastWork.jobSheet?.jobSheetNumber || lastWork.jobSheetId || null) : null;
+            const workItemIds = items.map(item => item.workItemId).filter(id => !!id);
+            const processAndAddItems = (latestWorkMap?: Map<string, any>) => {
+              const doMap = () => {
+                items.forEach(item => {
+                  const lastWork = latestWorkMap?.get(item.workItemId);
+                  const lastJobKmRunVal = lastWork ? (lastWork.kmReading ?? null) : null;
+                  const lastJobDateVal = lastWork ? (lastWork.currentDate || lastWork.createdAt || null) : null;
+                  const lastJobSheetNumberVal = lastWork ? (lastWork.jobSheet?.jobSheetNumber || lastWork.jobSheetId || null) : null;
 
-                const fallbackKm = (lastJobKmRunVal !== null && lastJobKmRunVal !== undefined)
-                  ? Number(lastJobKmRunVal)
-                  : (this.store.vehicleInfo?.initialKm ?? 0);
+                  const fallbackKm = (lastJobKmRunVal !== null && lastJobKmRunVal !== undefined)
+                    ? Number(lastJobKmRunVal)
+                    : (this.store.vehicleInfo?.initialKm ?? 0);
 
-                const fallbackDate = lastJobDateVal
-                  || this.store.vehicleInfo?.purchaseDate
-                  || this.store.vehicleInfo?.registrationDate
-                  || null;
+                  const fallbackDate = lastJobDateVal
+                    || this.store.vehicleInfo?.registrationDate
+                    || null;
 
-                const res = this.store.calculateDueStatusWithValues({
-                  lastJobKmRun: fallbackKm,
-                  lastJobDate: fallbackDate,
-                  everyRunKm: item.everyRunKm,
-                  periodDays: item.periodDays,
-                  currentKm: this.store.currentKm
+                  const res = this.store.calculateDueStatusWithValues({
+                    lastJobKmRun: fallbackKm,
+                    lastJobDate: fallbackDate,
+                    everyRunKm: item.everyRunKm,
+                    periodDays: item.periodDays,
+                    currentKm: this.store.currentKm
+                  });
+                  console.log("days : ", res)
+                  const overdueKmVal = res.overDueKm !== undefined ? res.overDueKm : null;
+                  const overdueDaysVal = res.overDueDays !== undefined ? res.overDueDays : null;
+                  const isDue = (overdueKmVal !== null && overdueKmVal > 0) || (overdueDaysVal !== null && overdueDaysVal > 0);
+
+                  item.lastJobKmRun = lastJobKmRunVal;
+                  item.lastJobDate = lastJobDateVal;
+                  item.lastJobSheetNumber = lastJobSheetNumberVal;
+                  item.dueKm = item.everyRunKm ? (fallbackKm + item.everyRunKm) : null;
+                  item.dueDate = res.dueDate || null;
+                  item.overdueKm = overdueKmVal;
+                  item.overdueDays = overdueDaysVal;
+                  item.selected = isDue;
                 });
-                console.log("days : ", res)
-                const overdueKmVal = res.overDueKm !== undefined ? res.overDueKm : null;
-                const overdueDaysVal = res.overDueDays !== undefined ? res.overDueDays : null;
-                const isDue = (overdueKmVal !== null && overdueKmVal > 0) || (overdueDaysVal !== null && overdueDaysVal > 0);
 
-                item.lastJobKmRun = lastJobKmRunVal;
-                item.lastJobDate = lastJobDateVal;
-                item.lastJobSheetNumber = lastJobSheetNumberVal;
-                item.dueKm = item.everyRunKm ? (fallbackKm + item.everyRunKm) : null;
-                item.dueDate = res.dueDate || null;
-                item.overdueKm = overdueKmVal;
-                item.overdueDays = overdueDaysVal;
-                item.selected = isDue;
-              });
-
-              // Auto-populate all PM schedule items (overdue items selected by default)
-              items.forEach(item => this.addPmItem(item));
-              this.cdr.markForCheck();
+                // Auto-populate all PM schedule items (overdue items selected by default)
+                items.forEach(item => this.addPmItem(item));
+                this.cdr.markForCheck();
+              };
+              doMap();
             };
-            doMap();
-          };
 
-          if (workItemIds.length > 0 && this.store.vehicleNumber) {
-            this.facade.getPreviousWorkDone(workItemIds, this.store.vehicleNumber, workItemIds.length).subscribe({
-              next: (resData) => {
-                const latestWorkMap = new Map<string, any>();
-                (resData || []).forEach((work: any) => {
-                  const wId = work.workItem?.id || work.workItemId;
-                  if (wId && !latestWorkMap.has(wId)) {
-                    latestWorkMap.set(wId, work);
+            if (workItemIds.length > 0 && this.store.vehicleNumber) {
+              this.facade.getPreviousWorkDone(workItemIds, this.store.vehicleNumber, workItemIds.length).subscribe({
+                next: (resData) => {
+                  const latestWorkMap = new Map<string, any>();
+                  (resData || []).forEach((work: any) => {
+                    const wId = work.workItem?.id || work.workItemId;
+                    if (wId && !latestWorkMap.has(wId)) {
+                      latestWorkMap.set(wId, work);
+                    }
+                  });
+                  processAndAddItems(latestWorkMap);
+                },
+                error: () => {
+                  processAndAddItems();
+                }
+              });
+            } else {
+              processAndAddItems();
+            }
+          } else {
+            // If we have PM items loaded from backend, update their schedule detail properties (like mandatory)
+            this.preventiveMaintenances.controls.forEach(ctrl => {
+              const wId = ctrl.get('workItemId')?.value;
+              if (wId) {
+                const schedDetail = this.store.findScheduleDetail(wId);
+                if (schedDetail) {
+                  if (ctrl.get('mandatory')?.value === null || ctrl.get('mandatory')?.value === undefined || ctrl.get('mandatory')?.value === false) {
+                    ctrl.get('mandatory')?.setValue(schedDetail.mandatory || false, { emitEvent: false });
                   }
-                });
-                processAndAddItems(latestWorkMap);
-              },
-              error: () => {
-                processAndAddItems();
+                  if (ctrl.get('scheduleDetailId')?.value === null) {
+                    ctrl.get('scheduleDetailId')?.setValue(schedDetail.id || null, { emitEvent: false });
+                  }
+                  if (ctrl.get('everyRunKm')?.value === null || ctrl.get('everyRunKm')?.value === undefined) {
+                    ctrl.get('everyRunKm')?.setValue(schedDetail.everyRunKm || null, { emitEvent: false });
+                  }
+                  if (ctrl.get('periodDays')?.value === null || ctrl.get('periodDays')?.value === undefined) {
+                    ctrl.get('periodDays')?.setValue(schedDetail.periodDays || null, { emitEvent: false });
+                  }
+                }
               }
             });
-          } else {
-            processAndAddItems();
+            this.preventiveMaintenances.updateValueAndValidity();
+            this.cdr.markForCheck();
           }
-        } else {
-          // If we have PM items loaded from backend, update their schedule detail properties (like mandatory)
-          this.preventiveMaintenances.controls.forEach(ctrl => {
-            const wId = ctrl.get('workItemId')?.value;
-            if (wId) {
-              const schedDetail = this.store.findScheduleDetail(wId);
-              if (schedDetail) {
-                if (ctrl.get('mandatory')?.value === null || ctrl.get('mandatory')?.value === undefined || ctrl.get('mandatory')?.value === false) {
-                  ctrl.get('mandatory')?.setValue(schedDetail.mandatory || false, { emitEvent: false });
-                }
-                if (ctrl.get('scheduleDetailId')?.value === null) {
-                  ctrl.get('scheduleDetailId')?.setValue(schedDetail.id || null, { emitEvent: false });
-                }
-                if (ctrl.get('everyRunKm')?.value === null || ctrl.get('everyRunKm')?.value === undefined) {
-                  ctrl.get('everyRunKm')?.setValue(schedDetail.everyRunKm || null, { emitEvent: false });
-                }
-                if (ctrl.get('periodDays')?.value === null || ctrl.get('periodDays')?.value === undefined) {
-                  ctrl.get('periodDays')?.setValue(schedDetail.periodDays || null, { emitEvent: false });
-                }
-              }
-            }
-          });
-          this.preventiveMaintenances.updateValueAndValidity();
+        },
+        error: () => {
+          this.store.pmScheduleLoaded = true;
+          this.pmLoading = false;
           this.cdr.markForCheck();
         }
-      },
-      error: () => {
-        this.store.pmScheduleLoaded = true;
-        this.pmLoading = false;
-        this.cdr.markForCheck();
-      }
-    });
+      });
     };
 
     if (this.store.vehicleNumber && !this.store.vehicleInfoFetched) {
@@ -2953,7 +3080,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
           this.store.vehicleInfo = {
             ...(this.store.vehicleInfo || {}),
             initialKm: details.initialKm !== null ? details.initialKm : (this.store.vehicleInfo?.initialKm ?? null),
-            purchaseDate: details.purchaseDate || this.store.vehicleInfo?.purchaseDate || null
+            registrationDate: details.registrationDate || this.store.vehicleInfo?.registrationDate || null
           };
         }
         fetchSchedule();
@@ -3043,18 +3170,41 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     }
   }
 
-  private saveStep2(onSuccess: () => void, extraPayload?: any): void {
+  private saveStep2(onSuccess: () => void, extraPayload?: any, onError?: () => void): void {
     if (this.isReadOnly || !this.store.jobSheetId()) { onSuccess(); return; }
 
     // First, process any audioBlobs in the form controls to gather new files
     const complaintsFormArray = this.jobSheetForm.get('step_complaints.driverComplaints') as FormArray;
-    const newFiles: { uniqueId: string, blob: Blob }[] = [];
+    const newFiles: { uniqueId: string, blob: Blob, fileName: string }[] = [];
 
     complaintsFormArray.controls.forEach(ctrl => {
-      const blob = ctrl.get('audioBlob')?.value;
-      const uniqueId = ctrl.get('uniqueId')?.value;
-      if (blob && uniqueId) {
-        newFiles.push({ uniqueId, blob });
+      const audioBlob = ctrl.get('audioBlob')?.value;
+      const documentBlob = ctrl.get('documentBlob')?.value;
+      const documentFileName = ctrl.get('documentFileName')?.value || 'document.pdf';
+
+      let uniqueId = ctrl.get('uniqueId')?.value;
+      if (!uniqueId && (audioBlob || documentBlob)) {
+        uniqueId = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+        ctrl.get('uniqueId')?.setValue(uniqueId, { emitEvent: false });
+      }
+
+      let audioUniqueId = ctrl.get('audioUniqueId')?.value;
+      let documentUniqueId = ctrl.get('documentUniqueId')?.value;
+
+      if (audioBlob && !audioUniqueId) {
+        audioUniqueId = `${uniqueId}_audio`;
+        ctrl.get('audioUniqueId')?.setValue(audioUniqueId, { emitEvent: false });
+      }
+      if (documentBlob && !documentUniqueId) {
+        documentUniqueId = `${uniqueId}_doc`;
+        ctrl.get('documentUniqueId')?.setValue(documentUniqueId, { emitEvent: false });
+      }
+
+      if (audioBlob && audioUniqueId) {
+        newFiles.push({ uniqueId: audioUniqueId, blob: audioBlob, fileName: `${audioUniqueId}_complaint_audio.webm` });
+      }
+      if (documentBlob && documentUniqueId) {
+        newFiles.push({ uniqueId: documentUniqueId, blob: documentBlob, fileName: `${documentUniqueId}_${documentFileName}` });
       }
     });
 
@@ -3068,18 +3218,24 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     }
 
     let finalPayload: any = { ...updatePayload.changedFields, ...(extraPayload || {}) };
+    if (newFiles.length > 0 && !finalPayload.driverComplaints && payload.driverComplaints) {
+      finalPayload.driverComplaints = payload.driverComplaints;
+    }
 
     if (newFiles.length > 0) {
       const formData = new FormData();
       formData.append('data', JSON.stringify(finalPayload));
 
       newFiles.forEach(item => {
+        const fileObj = item.blob instanceof File
+          ? item.blob
+          : new File([item.blob], item.fileName, { type: item.blob.type || 'audio/webm' });
         const meta = {
           uniqueId: item.uniqueId,
           documentType: 'DriverComplaint',
           documentNumber: this.store.jobSheetId()
         };
-        formData.append('files', item.blob, `${item.uniqueId}_complaint_audio.webm`);
+        formData.append('files', fileObj, item.fileName);
         formData.append('filesMeta', JSON.stringify(meta));
       });
       finalPayload = formData;
@@ -3090,16 +3246,22 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         // We do not overwrite initialValue's audioBlob so that it gets refetched, or we can just update other fields
         this.store.initialValue.set({ ...this.store.initialValue(), ...updatePayload.changedFields });
 
-        // Reset audioBlobs in form controls so they are not uploaded again
+        // Reset audioBlobs and documentBlobs in form controls so they are not uploaded again
         complaintsFormArray.controls.forEach(ctrl => {
           if (ctrl.get('audioBlob')?.value) {
             ctrl.get('audioBlob')?.setValue(null, { emitEvent: false });
+          }
+          if (ctrl.get('documentBlob')?.value) {
+            ctrl.get('documentBlob')?.setValue(null, { emitEvent: false });
           }
         });
 
         onSuccess();
       },
-      error: (err) => { this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToUpdateJobSheet', 'Failed to update Job Sheet')); }
+      error: (err) => {
+        this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToUpdateJobSheet', 'Failed to update Job Sheet'));
+        if (onError) onError();
+      }
     });
   }
 
@@ -3116,15 +3278,19 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     });
   }
 
-  private saveStep3(onSuccess: () => void, extraPayload?: any): void {
+  private saveStep3(onSuccess: () => void, extraPayload?: any, onError?: () => void): void {
     if (this.isReadOnly || !this.store.jobSheetId()) { onSuccess(); return; }
 
-    // Process audioBlobs from preventive form controls
+    // Process audioBlobs from preventive form controls and ensure uniqueId exists
     const newFiles: { uniqueId: string, blob: Blob }[] = [];
     this.preventiveMaintenances.controls.forEach(ctrl => {
       const blob = ctrl.get('audioBlob')?.value;
-      const uniqueId = ctrl.get('uniqueId')?.value;
-      if (blob && uniqueId) {
+      if (blob) {
+        let uniqueId = ctrl.get('uniqueId')?.value;
+        if (!uniqueId) {
+          uniqueId = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+          ctrl.get('uniqueId')?.setValue(uniqueId, { emitEvent: false });
+        }
         newFiles.push({ uniqueId, blob });
       }
     });
@@ -3143,17 +3309,24 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     if (!updatePayload.hasChanges && newFiles.length === 0 && !extraPayload) { onSuccess(); return; }
 
     let finalPayload: any = { ...updatePayload.changedFields, ...(extraPayload || {}) };
+    if (newFiles.length > 0 && !finalPayload.preventiveMaintenances && pmPayload.preventiveMaintenances) {
+      finalPayload.preventiveMaintenances = pmPayload.preventiveMaintenances;
+    }
+
     if (newFiles.length > 0) {
       const formData = new FormData();
       formData.append('data', JSON.stringify(finalPayload));
 
       newFiles.forEach(item => {
+        const fileObj = item.blob instanceof File
+          ? item.blob
+          : new File([item.blob], `${item.uniqueId}_preventive_audio.webm`, { type: item.blob.type || 'audio/webm' });
         const meta = {
           uniqueId: item.uniqueId,
           documentType: 'Preventive',
           documentNumber: this.store.jobSheetId()
         };
-        formData.append('files', item.blob, `${item.uniqueId}_preventive_audio.webm`);
+        formData.append('files', fileObj, `${item.uniqueId}_preventive_audio.webm`);
         formData.append('filesMeta', JSON.stringify(meta));
       });
       finalPayload = formData;
@@ -3174,6 +3347,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       },
       error: (err) => {
         this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToUpdateJobSheet', 'Failed to update Job Sheet'));
+        if (onError) onError();
       }
     });
   }
@@ -3294,6 +3468,62 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       const selectedSupervisor = this.supervisorOptions.find(o => o.value === supervisorId);
       const supervisorName = selectedSupervisor?.name || selectedSupervisor?.label || '';
 
+      const complaintsFormArray = this.jobSheetForm.get('step_complaints.driverComplaints') as FormArray;
+      const newFiles: { uniqueId: string, blob: Blob, fileName: string, docType: string }[] = [];
+
+      complaintsFormArray?.controls.forEach(ctrl => {
+        const audioBlob = ctrl.get('audioBlob')?.value;
+        const documentBlob = ctrl.get('documentBlob')?.value;
+        const documentFileName = ctrl.get('documentFileName')?.value || 'document.pdf';
+        let uniqueId = ctrl.get('uniqueId')?.value;
+        if (!uniqueId && (audioBlob || documentBlob)) {
+          uniqueId = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+          ctrl.get('uniqueId')?.setValue(uniqueId, { emitEvent: false });
+        }
+        let audioUniqueId = ctrl.get('audioUniqueId')?.value;
+        let documentUniqueId = ctrl.get('documentUniqueId')?.value;
+        if (audioBlob && !audioUniqueId) {
+          audioUniqueId = `${uniqueId}_audio`;
+          ctrl.get('audioUniqueId')?.setValue(audioUniqueId, { emitEvent: false });
+        }
+        if (documentBlob && !documentUniqueId) {
+          documentUniqueId = `${uniqueId}_doc`;
+          ctrl.get('documentUniqueId')?.setValue(documentUniqueId, { emitEvent: false });
+        }
+        if (audioBlob && audioUniqueId) {
+          newFiles.push({ uniqueId: audioUniqueId, blob: audioBlob, fileName: `${audioUniqueId}_complaint_audio.webm`, docType: 'DriverComplaint' });
+        }
+        if (documentBlob && documentUniqueId) {
+          newFiles.push({ uniqueId: documentUniqueId, blob: documentBlob, fileName: `${documentUniqueId}_${documentFileName}`, docType: 'DriverComplaint' });
+        }
+      });
+
+      this.preventiveMaintenances?.controls.forEach(ctrl => {
+        const blob = ctrl.get('audioBlob')?.value;
+        if (blob) {
+          let uniqueId = ctrl.get('uniqueId')?.value;
+          if (!uniqueId) {
+            uniqueId = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+            ctrl.get('uniqueId')?.setValue(uniqueId, { emitEvent: false });
+          }
+          newFiles.push({ uniqueId, blob, fileName: `${uniqueId}_preventive_audio.webm`, docType: 'Preventive' });
+        }
+      });
+
+      const documentGroup = this.jobSheetForm.get('step_document');
+      const attachments = documentGroup?.get('attachments')?.value || [];
+      const newDocFiles = attachments.filter((f: any) => f && f.originalFile instanceof File);
+      newDocFiles.forEach((item: any) => {
+        const uniqueId = item.id;
+        const fileName = item.originalFile instanceof File ? item.originalFile.name : 'unnamed_blob';
+        newFiles.push({
+          uniqueId,
+          blob: item.originalFile,
+          fileName: `${uniqueId}_${fileName}`,
+          docType: item.documentType || 'JobSheetAttachment'
+        });
+      });
+
       const step1P = this.facade.getStep1Payload(rawVal, initVal, this.store.locationName, this.locationOptions, this.jobSheetTypeOptions, this.store.vehicleNumber, this.kmRun, this.store.lastKm, supervisorName) || {};
       const step2P = this.facade.getStep2Payload(rawVal, initVal) || {};
       const step3P = this.facade.getStep3Payload(rawVal, initVal) || {};
@@ -3311,11 +3541,42 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       };
 
       const updatePayload = buildUpdatePayload(initVal, fullMergedPayload);
-      const finalFields = { ...updatePayload.changedFields, ...(extraPayload || {}) };
+      let finalFields: any = { ...updatePayload.changedFields, ...(extraPayload || {}) };
+
+      if (newFiles.length > 0) {
+        if (!finalFields.preventiveMaintenances && step3P.preventiveMaintenances) {
+          finalFields.preventiveMaintenances = step3P.preventiveMaintenances;
+        }
+        if (!finalFields.driverComplaints && step2P.driverComplaints) {
+          finalFields.driverComplaints = step2P.driverComplaints;
+        }
+        const formData = new FormData();
+        formData.append('data', JSON.stringify(finalFields));
+        newFiles.forEach(item => {
+          const fileObj = item.blob instanceof File
+            ? item.blob
+            : new File([item.blob], item.fileName, { type: item.blob.type || 'application/octet-stream' });
+          const meta = {
+            uniqueId: item.uniqueId,
+            documentType: item.docType,
+            documentNumber: this.store.jobSheetId()
+          };
+          formData.append('files', fileObj, item.fileName);
+          formData.append('filesMeta', JSON.stringify(meta));
+        });
+        finalFields = formData;
+      }
 
       this.facade.updateJobSheet(this.store.jobSheetId()!, finalFields).subscribe({
         next: () => {
           this.store.initialValue.set({ ...initVal, ...updatePayload.changedFields });
+          complaintsFormArray?.controls.forEach(ctrl => {
+            if (ctrl.get('audioBlob')?.value) ctrl.get('audioBlob')?.setValue(null, { emitEvent: false });
+            if (ctrl.get('documentBlob')?.value) ctrl.get('documentBlob')?.setValue(null, { emitEvent: false });
+          });
+          this.preventiveMaintenances?.controls.forEach(ctrl => {
+            if (ctrl.get('audioBlob')?.value) ctrl.get('audioBlob')?.setValue(null, { emitEvent: false });
+          });
           onSuccess();
         },
         error: (err) => this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToUpdateJobSheet', 'Failed to update Job Sheet'))
