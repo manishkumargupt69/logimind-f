@@ -934,7 +934,7 @@
                       <td>
                         <button pButton type="button" icon="pi pi-pencil" *ngIf="!isReadOnly"
                           class="p-button-rounded p-button-info p-button-text" (click)="editArticle(i)"></button>
-                        <button pButton type="button" *ngIf="!isReadOnly" icon="pi pi-trash"
+                        <button pButton type="button" *ngIf="!isReadOnly && ArticleArray.length > 1" icon="pi pi-trash"
                           class="p-button-rounded p-button-danger p-button-text" (click)="removeArticle(i)"></button>
                       </td>
                     </tr>
@@ -1251,7 +1251,7 @@
                       <td>
                         <button pButton *ngIf="!isReadOnly" type="button" icon="pi pi-pencil"
                           class="p-button-rounded p-button-info p-button-text" (click)="editShipmentDetail(i)"></button>
-                        <button pButton type="button" *ngIf="!isReadOnly" icon="pi pi-trash"
+                        <button pButton type="button" *ngIf="!isReadOnly && displayShipmentDetailsArray.length > 1" icon="pi pi-trash"
                           class="p-button-rounded p-button-danger p-button-text"
                           (click)="removeShipmentDetail(i)"></button>
                       </td>
@@ -1419,7 +1419,7 @@
                         <button pButton *ngIf="!charge.get('isAutoPopulated')?.value && !isReadOnly" type="button"
                           icon="pi pi-pencil" class="p-button-rounded p-button-info p-button-text"
                           (click)="editCharge(i)"></button>
-                        <button pButton *ngIf="!charge.get('isAutoPopulated')?.value && !isReadOnly" type="button"
+                        <button pButton *ngIf="!charge.get('isAutoPopulated')?.value && !isReadOnly && ChargeArray.length > 1" type="button"
                           icon="pi pi-trash" class="p-button-rounded p-button-danger p-button-text"
                           (click)="removeCharge(i)"></button>
                         <span *ngIf="charge.get('isAutoPopulated')?.value" class="readonly-text">
@@ -1559,7 +1559,7 @@
                         <button *ngIf="!instruction.get('isAutoPopulated')?.value && !isReadOnly" pButton type="button"
                           icon="pi pi-pencil" class="p-button-rounded p-button-info p-button-text"
                           (click)="editInstruction(i)"></button>
-                        <button *ngIf="!instruction.get('isAutoPopulated')?.value && !isReadOnly" pButton type="button"
+                        <button *ngIf="!instruction.get('isAutoPopulated')?.value && !isReadOnly && instructionsArray.length > 1" pButton type="button"
                           icon="pi pi-trash" class="p-button-rounded p-button-danger p-button-text"
                           (click)="removeInstruction(i)"></button>
                       </td>
@@ -1664,7 +1664,7 @@
                       <td>
                         <button pButton type="button" icon="pi pi-pencil" *ngIf="!isReadOnly"
                           class="p-button-rounded p-button-info p-button-text" (click)="editInvoice(i)"></button>
-                        <button pButton type="button" *ngIf="!isReadOnly" icon="pi pi-trash"
+                        <button pButton type="button" *ngIf="!isReadOnly && invoiceArray.length > 1" icon="pi pi-trash"
                           class="p-button-rounded p-button-danger p-button-text" (click)="removeInvoice(i)"></button>
                       </td>
                     </tr>
