@@ -2220,7 +2220,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         if (!this.bookingJobs.length || options?.buildJobLegs) {
           this.fetchJobLegs();
         } else {
-          this.fetchJobLegs(true);
+          // this.fetchJobLegs(true);
         }
 
         if (gcTypeId) {
