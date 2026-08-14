@@ -745,6 +745,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   selectedChargeTypeOption: any = null;
   selectedInstructionTypeOption: any = null;
   selectedInstructionNameOption: any = null;
+  selectedInstructionNameOptions: any[] = [];
 
   // ── Lazy-dropdown: computed endpoint getters ──
   get customerLazyEndpoint(): any {return this.endpoints.customer; }
@@ -766,13 +767,37 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   // ── Lazy-dropdown: static payload objects ──
   readonly gcTypeLazyPayload = { sortBy: 'codeValue', sortOrder: 'asc', filters: { codeType: 'CNType' } };
   readonly riskCoverLazyPayload = { sortBy: 'codeValue', sortOrder: 'asc', filters: { codeType: 'RiskCover' } };
-  readonly instructionTypeLazyPayload = { sortBy: 'codeValue', sortOrder: 'asc', filters: { codeType: 'InstructionType' }, select: { id: true, codeValue: true } };
+  readonly instructionTypeLazyPayload = { sortBy: 'codeValue', sortOrder: 'asc', filters: { codeType: 'InstructionType' }, select: { id: true, codeValue: true, description:true } };
   readonly articleCategoryLazyPayload = { sortBy: 'codeValue', sortOrder: 'asc', filters: { codeType: 'ArticleCategory' } };
   readonly articleLocationLazyPayload = { sortBy: 'codeValue', sortOrder: 'asc', filters: { codeType: 'ArticleLocation' } };
-  readonly customerLazyPayload = { page: 1, limit: 50, sortBy: 'nameCode', sortOrder: 'asc', include: { country: { select: { id: true, name: true, code: true } } } };
+  readonly customerLazyPayload = { page: 1, limit: 50, sortBy: 'nameCode', sortOrder: 'asc', select: { 
+    country: { select: { id: true, name: true, code: true } }, 
+    "id": true,
+    "orderBreakAllowed": true,
+    "multiCNAllowed": true,
+    "CNBreakAllowed": true,
+    "isCNSAddAllowed": true,
+    "name": true,
+    "code": true,
+    "nameCode": true, } };
   readonly vehicleTypeLazyPayload = { page: 1, limit: 50, sortBy: 'vehicleType', sortOrder: 'asc' };
-  readonly ghuLazyPayload = { page: 1, limit: 100, sortBy: 'nameCode', sortOrder: 'asc', include: { ghuCode: { select: { itemName: true, serialNumber: true } } } };
-  readonly chargeTypeLazyPayload = { sortBy: 'nameCode', sortOrder: 'asc', filters: { goodsService: { codeValue: 'Services' }, itemType: { codeValue: 'Service' } }, include: { hsnSacCode: { select: { gstRate: true, hsnSacCode: true } } } };
+  readonly ghuLazyPayload = { page: 1, limit: 100, sortBy: 'nameCode', sortOrder: 'asc', select: { 
+    ghuCode: { select: { itemName: true, serialNumber: true } },
+    id:true,
+    code: true,
+    description: true,
+    externalUom :true,
+    nameCode: true,
+    uom:true
+  }};
+  readonly chargeTypeLazyPayload = { sortBy: 'nameCode', sortOrder: 'asc', filters: { goodsService: { codeValue: 'Services' }, itemType: { codeValue: 'Service' } }, select: { 
+    hsnSacCode: { select: { gstRate: true, hsnSacCode: true } },
+    itemId:true,
+    itemName: true,
+    nameCode: true,
+    id:true,
+    uom:true,
+   } };
   readonly articleLazyPayload = { sortBy: 'nameCode', sortOrder: 'asc' };
   readonly transportServiceLazyPayload = {...this.servicePayload };
   readonly materialLazyPayload = { page: 1, limit: 50, sortBy: 'nameCode', sortOrder: 'asc', select: { materialCode: true, materialGroup:{select:{codeValue:true}}, materialName: true, nameCode: true, id: true, hsnCode: true, remarks: true, Instruction: { select: { instruction: { select: { name: true, code: true, description: true, instructionType: { select: { codeValue: true } } } } } } } };
@@ -790,7 +815,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     return {
       sortBy: 'name',
       sortOrder: 'asc',
-      filters: { instructionType: { codeValue: name ?? 'none' } }
+      filters: { instructionType: { codeValue: name ?? 'none' } },
+      select:{id:true, name:true, description:true}
     };
   }
   get consignorLazyPayload(): any {
@@ -798,11 +824,18 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     return {
       sortBy: 'nameCode', sortOrder: 'asc',
       filters: { type: { codeValue: 'Consignor-Consignee' }, ...(customerId ? { customerId } : {}) },
-      include: {
+      select: {
         state: { select: { name: true } },
         city: { select: { name: true, clientWiseCity: { select: { pickupBranch: { select: { nameCode: true, id: true } }, deliveryBranch: { select: { nameCode: true, id: true } } } } } },
         postalCode: { select: { code: true } },
-        type: { select: { codeValue: true } }
+        type: { select: { codeValue: true } },
+        "address1": true,
+        "address2": true,
+        "locationName": true,
+        "id": true,
+        "code": true,
+        "name": true,
+        "nameCode": true,
       }
     };
   }
@@ -2992,9 +3025,11 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   onInstructionNameOptionSelect(item: any): void {
     if (!item) return;
-    this.selectedInstructionNameOption = item;
-    // Patch description with instruction name (existing behavior)
-    this.tempInstructionForm.patchValue({ description: item.name || '' }, { emitEvent: false });
+    this.tempInstructionForm.patchValue({ description: item?.description || '' }, { emitEvent: false });
+  }
+
+  onInstructionNameResponse(event: any): void {
+    this.selectedInstructionNameOptions = event || [];
   }
 
   onInstructionnameTypeahead(event: any): void {
@@ -5964,8 +5999,14 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       sortBy: 'nameCode',
       sortOrder: 'asc',
       filters: { 'goodsService': { 'codeValue': 'Services' }, itemType: { codeValue: 'Service' } },
-      include: {
-        hsnSacCode: { select: { gstRate: true, hsnSacCode: true } }
+      select: {
+        hsnSacCode: { select: { gstRate: true, hsnSacCode: true } },
+        "itemId": true,
+        "itemCode": true,
+        "itemName": true,
+        "nameCode": true,
+        "description": true,
+        id:true,
       }
     };
     if (searchTerm) {
@@ -6616,61 +6657,14 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       sortBy: 'nameCode',
       sortOrder: 'asc',
       filters: {},
-      include: {
-        "rateCharts": {
-          "include": {
-            "service": {
-              "select": {
-                "nameCode": true
-              }
-            },
-            "chargeType": {
-              "select": {
-                "nameCode": true
-              }
-            },
-            "subService": {
-              "select": {
-                "name": true
-              }
-            },
-            "materialType": {
-              "select": {
-                "nameCode": true
-              }
-            },
-            "vehicleType": {
-              "select": {
-                "vehicleType": true
-              }
-            }
-          }
-        },
-        "ntRateCharts": {
-          "include": {
-            "service": {
-              "select": {
-                "nameCode": true
-              }
-            },
-            "chargeType": {
-              "select": {
-                "nameCode": true
-              }
-            },
-            "subService": {
-              "select": {
-                "name": true
-              }
-            },
-            "materialType": {
-              "select": {
-                "nameCode": true
-              }
-            }
-          }
-        }
-      },
+      select: {
+        "id": true,
+        "type": true,
+        "standardContract": true,
+        "contractName": true,
+        contractCode: true,
+        "nameCode": true,
+      }      
     };
 
     if (customerId) {
