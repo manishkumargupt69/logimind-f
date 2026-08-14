@@ -61,6 +61,14 @@ export class TraceTyreComponent {
         scrap: { include: refInclude },
         remoulds: { include: refInclude },
         claims: { include: refInclude },
+        stockTransfers: {
+          include: {
+            fromLocation: { select: { nameCode: true } },
+            toLocation: { select: { nameCode: true } },
+            fromStore: { select: { storeName: true } },
+            toStore: { select: { storeName: true } }
+          }
+        },
         histories: {
           include: {
             movementType: { select: { codeValue: true } },

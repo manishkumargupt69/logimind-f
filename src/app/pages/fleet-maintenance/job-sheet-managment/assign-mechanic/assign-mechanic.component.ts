@@ -75,7 +75,9 @@ export class AssignMechanicComponent implements OnInit {
   // Work Item Dropdown Config for Assign Tab (Tab 1)
   assignWorkItemConfig = {
     endpoint: JOB_SHEET_WORK_ITEMS_ENDPOINTS.LIST,
-    payload: { sortBy: 'createdAt', sortOrder: 'desc', select: {} },
+    payload: {
+      limit: 100, sortBy: 'createdAt', sortOrder: 'desc', select: {}
+    },
     optionLabel: 'workItem.itemName',
     optionValue: 'workItemId',
     labelField: 'workItem.itemName',
@@ -132,7 +134,7 @@ export class AssignMechanicComponent implements OnInit {
   // State
   rowData: any[] = [];
   totalItems = 0;
-  lastPayload: any = { page: 1, limit: 10, sortBy: 'createdAt', sortOrder: 'desc' };
+  lastPayload: any = { page: 1, limit: 100, sortBy: 'createdAt', sortOrder: 'desc' };
   selectedJobSheets: any[] = [];
 
   columnDefs: (ColDef & { isDate?: boolean; isDateTime?: boolean })[] = [];
