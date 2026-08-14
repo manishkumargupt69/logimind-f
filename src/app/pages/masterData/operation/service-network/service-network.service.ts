@@ -17,4 +17,8 @@ export class ServiceNetworkService {
         return this.apiClient.put(`${SERVICE_NETWORK_ENDPOINTS.UPDATE}/${id}`, payload);
     }
 
+    detailServiceNetwork(id: string, payload: any): Observable<any> {
+        return this.apiClient.post(`${SERVICE_NETWORK_ENDPOINTS.GET_DETAIL}/${id}`, payload);
+    }
+
 }
