@@ -406,11 +406,7 @@ export class Step6MaterialComponent implements OnInit, OnChanges, AfterViewInit 
   itemGroupName = '';
 
   ngOnInit(): void {
-    if (!this.isReadOnly) {
-      this.loadItemGroupParam();
-      this.loadDefaultInventoryStatus();
-      this.loadDefaultStockStatus();
-    }
+    // API calls on load removed as they are triggered on interaction
   }
 
   loadDefaultInventoryStatus(): void {
@@ -494,7 +490,7 @@ export class Step6MaterialComponent implements OnInit, OnChanges, AfterViewInit 
     });
   }
 
-  private loadItemGroupParam(): void {
+  loadItemGroupParam(): void {
     this.facade.getProcessLevel('Fleet-Maintenance-Item-Group').subscribe({
       next: (res: any) => {
         const data = res?.data?.data || res?.data || [];

@@ -29,16 +29,16 @@ export class DynamicOptionsService {
     if (data?.field?.name && data?.rowData[data.field.name] && !responseTransformFn) {
       const key = fieldOptions.optionValue;
       const value = data.rowData[data.field.name];
-      if(value && Array.isArray(value) && value.length > 0 || value && !Array.isArray(value)) {
+      if (value && Array.isArray(value) && value.length > 0 || value && !Array.isArray(value)) {
         fieldOptions.payload = {
-              ...fieldOptions.payload,
-              filters: {
-                [key]: Array.isArray(value) ? { in: value } : value,
-                ...fieldOptions.payload?.filters
-              }
-            };
+          ...fieldOptions.payload,
+          filters: {
+            [key]: Array.isArray(value) ? { in: value } : value,
+            ...fieldOptions.payload?.filters
+          }
+        };
       }
-      
+
     }
 
     // Handle static options
@@ -67,11 +67,17 @@ export class DynamicOptionsService {
         [config.optionValue || 'id']: true
       };
     }
+    if (config.payload.sortBy == undefined) {
+      config.payload.sortBy = config.optionLabel || '';
+    }
+    if (!config.payload.sortOrder) {
+      config.payload.sortOrder = 'asc';
+    }
     return config;
   }
 
   private fetchDynamicOptions(fieldOptions: any): Observable<any[]> {
-    fieldOptions= this.prepareConfig(fieldOptions);
+    fieldOptions = this.prepareConfig(fieldOptions);
     let { endpoint, payload = {}, responseTransform } = fieldOptions;
     if (!endpoint) {
       return of([]);

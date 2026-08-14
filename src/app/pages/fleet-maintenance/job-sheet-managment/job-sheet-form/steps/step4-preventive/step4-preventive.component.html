@@ -227,7 +227,7 @@
       <!-- Editable mode -->
       <ng-container *ngIf="!isReadOnly">
         <!-- If recording this specific row -->
-        <ng-container *ngIf="isRecording && recordingRowIndex === origIdx">
+        <ng-container *ngIf="isRecording && (recordingRow === row || recordingRowIndex === origIdx)">
           <button pButton type="button" icon="pi pi-stop-circle"
             class="p-button-rounded p-button-danger p-button-sm"
             [pTooltip]="t('buttons.stopRecording', 'Stop')" (click)="stopRecordingForRow(row)"></button>
@@ -237,11 +237,11 @@
         </ng-container>
 
         <!-- If not recording and audio URL is not set -->
-        <ng-container *ngIf="(!isRecording || recordingRowIndex !== origIdx) && !row.get('audioUrl')?.value">
+        <ng-container *ngIf="(!isRecording || (recordingRow !== row && recordingRowIndex !== origIdx)) && !row.get('audioUrl')?.value">
           <button pButton type="button" icon="pi pi-microphone"
             class="p-button-rounded p-button-outlined p-button-primary p-button-sm"
             [disabled]="isRecording"
-            [pTooltip]="t('buttons.startRecording', 'Record')" (click)="startRecordingForRow(origIdx)"></button>
+            [pTooltip]="t('buttons.startRecording', 'Record')" (click)="startRecordingForRow(row, origIdx)"></button>
           <span class="text-gray-400 text-xs">{{ t('label.noAudio', 'No Audio') }}</span>
         </ng-container>
 

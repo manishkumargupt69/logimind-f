@@ -74,6 +74,8 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
   workGroupPayload = {
     page: 1,
     limit: 25,
+    // sortOrder: "asc",
+    // sortBy: "itemWorkSubGroup.codeValue",
     select: {
       id: true,
       itemWorkGroupMasterId: true,
@@ -99,8 +101,6 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
     return {
       page: 1,
       limit: 100,
-      sortBy: 'nameCode',
-      sortOrder: 'asc',
       select: {
         id: true,
         nameCode: true,
@@ -286,10 +286,6 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
       const group = ctrl as FormGroup;
       this.onRowMoveToWorkListChange(group);
       this.syncRowControlDisabledState(group, idx);
-      const wgId = group.get('workGroupId')?.value;
-      if (wgId) {
-        this.loadWorkItemOptions(wgId);
-      }
     });
   }
 
@@ -624,10 +620,18 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
 
   addManualComplaint(): void {
     if (this.isReadOnly) return;
+
+    if (this.formArray.invalid) {
+      this.utilityService.showWarn(this.t('errorMessages.fillRequiredFields', 'Please complete existing complaints before adding a new one.'));
+      this.formArray.markAllAsTouched();
+      this.cdr.markForCheck();
+      return;
+    }
+
     const uniqueId = Date.now().toString(36) + Math.random().toString(36).substring(2);
     const group = this.fb.group({
       id: [null as string | null],
-      lineNo: [this.formArray.length + 1],
+      lineNo: [1],
       complaintDate: [new Date(), Validators.required],
       workGroupId: [null as string | null],
       workGroupName: [''],
@@ -647,8 +651,13 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
       documentUniqueId: [null as string | null]
     });
 
-    this.formArray.push(group);
-    const key = this.getRowKey(group, this.formArray.length - 1);
+    this.formArray.insert(0, group);
+
+    this.formArray.controls.forEach((ctrl, idx) => {
+      ctrl.get('lineNo')?.setValue(idx + 1, { emitEvent: false });
+    });
+
+    const key = this.getRowKey(group, 0);
     const next = new Set(this.editingRowKeys());
     next.add(key);
     this.editingRowKeys.set(next);
@@ -761,41 +770,62 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
 
   // --- Inline Row-level Audio Recording Logic ---
   recordingRowIndex: number | null = null;
+  recordingRow: FormGroup | null = null;
 
-  async startRecordingForRow(index: number): Promise<void> {
+  async startRecordingForRow(row: FormGroup, index?: number): Promise<void> {
     try {
+      if (this.isRecording) {
+        this.stopRecordingForRow(row);
+      }
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       this.mediaRecorder = new MediaRecorder(stream);
       this.audioChunks = [];
 
       this.mediaRecorder.ondataavailable = (event) => {
-        if (event.data.size > 0) {
+        if (event.data && event.data.size > 0) {
           this.audioChunks.push(event.data);
         }
       };
 
       this.mediaRecorder.onstop = () => {
-        if (this.recordingRowIndex !== null) {
-          const row = this.formArray.at(this.recordingRowIndex);
-          if (row) {
-            const blob = new Blob(this.audioChunks, { type: 'audio/webm' });
-            const objUrl = URL.createObjectURL(blob);
-            row.patchValue({
-              audioUrl: objUrl,
-              audioBlob: blob
-            });
+        const targetRow = this.recordingRow || row;
+        if (targetRow && this.audioChunks.length > 0) {
+          const blob = new Blob(this.audioChunks, { type: 'audio/webm' });
+          const objUrl = URL.createObjectURL(blob);
+          let uniqueId = targetRow.get('uniqueId')?.value;
+          if (!uniqueId) {
+            uniqueId = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
           }
+          if (!targetRow.contains('uniqueId')) {
+            targetRow.addControl('uniqueId', this.fb.control(uniqueId));
+          } else {
+            targetRow.get('uniqueId')?.setValue(uniqueId, { emitEvent: false });
+          }
+          if (!targetRow.contains('audioUrl')) {
+            targetRow.addControl('audioUrl', this.fb.control(objUrl));
+          } else {
+            targetRow.get('audioUrl')?.setValue(objUrl, { emitEvent: false });
+          }
+          if (!targetRow.contains('audioBlob')) {
+            targetRow.addControl('audioBlob', this.fb.control(blob));
+          } else {
+            targetRow.get('audioBlob')?.setValue(blob, { emitEvent: false });
+          }
+          targetRow.updateValueAndValidity();
         }
         this.isRecording = false;
+        this.recordingRow = null;
         this.recordingRowIndex = null;
         // Stop all tracks
         stream.getTracks().forEach(track => track.stop());
+        this._refreshComplaintsTableData();
         this.cdr.markForCheck();
       };
 
-      this.mediaRecorder.start();
+      this.mediaRecorder.start(100);
       this.isRecording = true;
-      this.recordingRowIndex = index;
+      this.recordingRowIndex = index ?? null;
+      this.recordingRow = row;
       this.cdr.markForCheck();
     } catch (err) {
       console.error('Error accessing microphone', err);
@@ -804,7 +834,7 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
   }
 
   stopRecordingForRow(row: FormGroup): void {
-    if (this.mediaRecorder && this.isRecording) {
+    if (this.mediaRecorder && this.mediaRecorder.state !== 'inactive') {
       this.mediaRecorder.stop();
     }
   }
@@ -814,6 +844,7 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
       audioUrl: null,
       audioBlob: null
     });
+    this._refreshComplaintsTableData();
     this.cdr.markForCheck();
   }
 
@@ -933,7 +964,7 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
     const fileName = row.get('documentFileName')?.value || 'Document';
     if (!url) return;
     this.currentPreviewFile = { name: fileName, url: url };
-    
+
     if (this.isPdfFile(fileName, url)) {
       this.currentPreviewSafeUrl = this.sanitizer.bypassSecurityTrustResourceUrl(url);
     } else {
@@ -953,9 +984,9 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
   isImageFile(fileName: string, url?: string): boolean {
     let ext = fileName.split('.').pop()?.toLowerCase();
     if (!ext || ext === fileName.toLowerCase()) {
-       if (url) {
-           ext = url.split('?')[0].split('.').pop()?.toLowerCase();
-       }
+      if (url) {
+        ext = url.split('?')[0].split('.').pop()?.toLowerCase();
+      }
     }
     return ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp'].includes(ext || '');
   }
@@ -963,9 +994,9 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
   isPdfFile(fileName: string, url?: string): boolean {
     let ext = fileName.split('.').pop()?.toLowerCase();
     if (!ext || ext === fileName.toLowerCase()) {
-       if (url) {
-           ext = url.split('?')[0].split('.').pop()?.toLowerCase();
-       }
+      if (url) {
+        ext = url.split('?')[0].split('.').pop()?.toLowerCase();
+      }
     }
     return ext === 'pdf';
   }

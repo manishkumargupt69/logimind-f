@@ -5,6 +5,13 @@
       <p class="text-xs text-gray-400 mt-0.5 m-0">{{ t('label.ormHistorySub', 'On-road maintenance records for
         the selected vehicle.') }}</p>
     </div>
+    <div *ngIf="!isReadOnly">
+      <button pButton pRipple type="button" icon="pi pi-sync"
+        [label]="t('buttons.resync', 'Resync')" class="p-button-sm p-button-outlined"
+        [disabled]="ormLoading"
+        (click)="resyncOrm.emit()">
+      </button>
+    </div>
   </div>
 
   <!-- ORM Form UI list -->
