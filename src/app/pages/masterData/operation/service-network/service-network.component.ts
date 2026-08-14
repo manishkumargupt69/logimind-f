@@ -63,9 +63,9 @@ export class ServiceNetworkComponent implements OnDestroy {
     const finalPayload = this.buildPayload(payload);
     return this.operationService.getServiceNetwork(finalPayload);
   };
-  
+
   constructor(private route: ActivatedRoute) { }
-  
+
   ngOnInit(): void {
     this.route.queryParams.subscribe((params: any) => {
       if (params['moduleName'] && params['componentName']) {
@@ -86,7 +86,7 @@ export class ServiceNetworkComponent implements OnDestroy {
     this.lastPayload = { ...this.lastPayload, ...payload };
     this.getData(this.lastPayload);
   }
-  
+
   setToolbarPermissions() {
     const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
     this.showView = permissions.includes('read');
@@ -141,12 +141,11 @@ export class ServiceNetworkComponent implements OnDestroy {
     }
     this.router.navigate(['masterData/operation/service-network/service-network-form'], {
       state: {
-        initialValue: selected,
-        returnUrl: this.router.url
+        row: selected,
       }
     });
   }
-  
+
   viewData(row: any) {
     if (!row) {
       this.utilityService.showWarn(
@@ -157,13 +156,12 @@ export class ServiceNetworkComponent implements OnDestroy {
     const selected = Array.isArray(row) ? row[0] : row;
     this.router.navigate(['masterData/operation/service-network/service-network-form'], {
       state: {
-        initialValue: selected,
-        returnUrl: this.router.url,
+        row: selected,
         viewOnly: true
       }
     });
   }
-  
+
   confirmDelete(item: string | any | any[]) {
     const idArray = Array.isArray(item)
       ? item.map((row: any) => row.id || row).filter((id: any) => !!id)
