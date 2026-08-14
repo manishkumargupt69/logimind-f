@@ -3168,7 +3168,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     const values: any = {};
     if (control instanceof FormGroup) {
       Object.keys(control.controls).forEach(key => {
-        values[key] = control.get(key)?.value || null;
+        values[key] = control.get(key)?.value;
       });
     }
     return values;
