@@ -770,41 +770,62 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
 
   // --- Inline Row-level Audio Recording Logic ---
   recordingRowIndex: number | null = null;
+  recordingRow: FormGroup | null = null;
 
-  async startRecordingForRow(index: number): Promise<void> {
+  async startRecordingForRow(row: FormGroup, index?: number): Promise<void> {
     try {
+      if (this.isRecording) {
+        this.stopRecordingForRow(row);
+      }
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       this.mediaRecorder = new MediaRecorder(stream);
       this.audioChunks = [];
 
       this.mediaRecorder.ondataavailable = (event) => {
-        if (event.data.size > 0) {
+        if (event.data && event.data.size > 0) {
           this.audioChunks.push(event.data);
         }
       };
 
       this.mediaRecorder.onstop = () => {
-        if (this.recordingRowIndex !== null) {
-          const row = this.formArray.at(this.recordingRowIndex);
-          if (row) {
-            const blob = new Blob(this.audioChunks, { type: 'audio/webm' });
-            const objUrl = URL.createObjectURL(blob);
-            row.patchValue({
-              audioUrl: objUrl,
-              audioBlob: blob
-            });
+        const targetRow = this.recordingRow || row;
+        if (targetRow && this.audioChunks.length > 0) {
+          const blob = new Blob(this.audioChunks, { type: 'audio/webm' });
+          const objUrl = URL.createObjectURL(blob);
+          let uniqueId = targetRow.get('uniqueId')?.value;
+          if (!uniqueId) {
+            uniqueId = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
           }
+          if (!targetRow.contains('uniqueId')) {
+            targetRow.addControl('uniqueId', this.fb.control(uniqueId));
+          } else {
+            targetRow.get('uniqueId')?.setValue(uniqueId, { emitEvent: false });
+          }
+          if (!targetRow.contains('audioUrl')) {
+            targetRow.addControl('audioUrl', this.fb.control(objUrl));
+          } else {
+            targetRow.get('audioUrl')?.setValue(objUrl, { emitEvent: false });
+          }
+          if (!targetRow.contains('audioBlob')) {
+            targetRow.addControl('audioBlob', this.fb.control(blob));
+          } else {
+            targetRow.get('audioBlob')?.setValue(blob, { emitEvent: false });
+          }
+          targetRow.updateValueAndValidity();
         }
         this.isRecording = false;
+        this.recordingRow = null;
         this.recordingRowIndex = null;
         // Stop all tracks
         stream.getTracks().forEach(track => track.stop());
+        this._refreshComplaintsTableData();
         this.cdr.markForCheck();
       };
 
-      this.mediaRecorder.start();
+      this.mediaRecorder.start(100);
       this.isRecording = true;
-      this.recordingRowIndex = index;
+      this.recordingRowIndex = index ?? null;
+      this.recordingRow = row;
       this.cdr.markForCheck();
     } catch (err) {
       console.error('Error accessing microphone', err);
@@ -813,7 +834,7 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
   }
 
   stopRecordingForRow(row: FormGroup): void {
-    if (this.mediaRecorder && this.isRecording) {
+    if (this.mediaRecorder && this.mediaRecorder.state !== 'inactive') {
       this.mediaRecorder.stop();
     }
   }
@@ -823,6 +844,7 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
       audioUrl: null,
       audioBlob: null
     });
+    this._refreshComplaintsTableData();
     this.cdr.markForCheck();
   }
 
