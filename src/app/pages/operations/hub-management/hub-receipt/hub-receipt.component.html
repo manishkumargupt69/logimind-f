@@ -41,8 +41,8 @@
 
         <div class="form-field">
           <label for="receivingDate">Date &amp; Time</label>
-          <p-datepicker id="receivingDate" appendTo="body" formControlName="receivingDate" [dateFormat]="'dd-M-yy'"
-            [showTime]="true" [showIcon]="true" placeholder="Select date &amp; time">
+          <p-datepicker id="receivingDate" appendTo="body" formControlName="receivingDate" dateFormat="dd-M-yy"
+            [showTime]="true" [hourFormat]="'12'" [showIcon]="true" [showOnFocus]="false" placeholder="Select date &amp; time">
           </p-datepicker>
         </div>
 

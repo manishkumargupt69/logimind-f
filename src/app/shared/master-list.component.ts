@@ -75,8 +75,9 @@ export interface MasterListEditConfig {
       <p-datepicker
         [(ngModel)]="dateValue"
         [showTime]="isDateTime"
-        [hourFormat]="'24'"
-        [dateFormat]="isDateTime ? 'dd-M-yy HH:mm' : 'dd-M-yy'"
+        [hourFormat]="'12'"
+        [showOnFocus]="false"
+        dateFormat="dd-M-yy"
         [appendTo]="'body'"
         [showIcon]="true"
         [style]="{ width: '100%', height: '100%' }"

@@ -70,9 +70,9 @@
         <div class="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3 form-field">
             <label for="rfpDate" class="form-label">{{ t('label.rfpDate', 'RFP Date') }} <span
                     class="required-mark">*</span></label>
-            <p-datepicker id="rfpDate" formControlName="rfpDate" [showIcon]="!isReadOnly" dateFormat="dd-M-yy"
+            <p-datepicker id="rfpDate" formControlName="rfpDate" [showIcon]="true" dateFormat="dd-M-yy"
                 placeholder="{{ t('placeholder.selectRfpDate', 'Select RFP Date') }}" [appendTo]="'body'" class="w-full"
-                [disabled]="isReadOnly" [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly"
+                [disabled]="isReadOnly" [showOnFocus]="false" [readonlyInput]="isReadOnly"
                 [style]="{'width': '100%'}">
             </p-datepicker>
         </div>
@@ -90,8 +90,8 @@
                     class="required-mark">*</span></label>
             <p-datepicker id="contractStartDate" formControlName="contractStartDate" dateFormat="dd-M-yy"
                 placeholder="{{ t('placeholder.selectContractStartDate', 'Select Contract Start Date') }}"
-                [appendTo]="'body'" class="w-full" [showIcon]="!isReadOnly" [disabled]="isReadOnly"
-                [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly" [style]="{'width': '100%'}">
+                [appendTo]="'body'" class="w-full" [showIcon]="true" [disabled]="isReadOnly"
+                [showOnFocus]="false" [readonlyInput]="isReadOnly" [style]="{'width': '100%'}">
             </p-datepicker>
         </div>
 
@@ -100,8 +100,8 @@
                     class="required-mark">*</span></label>
             <p-datepicker id="contractEndDate" formControlName="contractEndDate" dateFormat="dd-M-yy"
                 placeholder="{{ t('placeholder.selectContractEndDate', 'Select Contract End Date') }}"
-                [appendTo]="'body'" class="w-full" [disabled]="isReadOnly" [showOnFocus]="!isReadOnly"
-                [showIcon]="!isReadOnly" [readonlyInput]="isReadOnly" [style]="{'width': '100%'}">
+                [appendTo]="'body'" class="w-full" [disabled]="isReadOnly" [showOnFocus]="false"
+                [showIcon]="true" [readonlyInput]="isReadOnly" [style]="{'width': '100%'}">
             </p-datepicker>
             <small class="text-red-500"
                 *ngIf="contractForm.hasError('startDateAfterEndDate') && contractForm.get('contractStartDate')?.value && contractForm.get('contractEndDate')?.value">
@@ -144,7 +144,7 @@
             <label for="renewalDate" class="form-label">{{ t('label.renewalDate', 'Renewal Date') }}</label>
             <p-datepicker id="renewalDate" formControlName="renewalDate" dateFormat="dd-M-yy"
                 placeholder="{{ t('placeholder.selectRenewalDate', 'Select Renewal Date') }}" [appendTo]="'body'"
-                class="w-full" [showIcon]="!isReadOnly" [disabled]="isReadOnly" [showOnFocus]="!isReadOnly"
+                class="w-full" [showIcon]="true" [disabled]="isReadOnly" [showOnFocus]="false"
                 [readonlyInput]="isReadOnly" [style]="{'width': '100%'}">
             </p-datepicker>
         </div>
@@ -385,7 +385,7 @@
                     <label class="form-label">{{ t('label.startDate', 'Start Date') }} <span
                             class="required-mark">*</span></label>
                     <p-datepicker formControlName="startDate" dateFormat="dd-M-yy" [appendTo]="'body'" class="w-full"
-                        [showIcon]="!isReadOnly" [disabled]="isReadOnly" [showOnFocus]="!isReadOnly"
+                        [showIcon]="true" [disabled]="isReadOnly" [showOnFocus]="false"
                         [readonlyInput]="isReadOnly" [style]="{'width': '100%'}"
                         placeholder="{{ t('placeholder.selectStartDate', 'Select Start Date') }}">
                     </p-datepicker>
@@ -394,7 +394,7 @@
                     <label class="form-label">{{ t('label.endDate', 'End Date') }} <span
                             class="required-mark">*</span></label>
                     <p-datepicker formControlName="endDate" dateFormat="dd-M-yy" [appendTo]="'body'" class="w-full"
-                        [showIcon]="!isReadOnly" [disabled]="isReadOnly" [showOnFocus]="!isReadOnly"
+                        [showIcon]="true" [disabled]="isReadOnly" [showOnFocus]="false"
                         [readonlyInput]="isReadOnly" [style]="{'width': '100%'}"
                         placeholder="{{ t('placeholder.selectEndDate', 'Select End Date') }}">
                     </p-datepicker>
@@ -557,7 +557,7 @@
                     <label class="form-label">{{ t('label.startDate', 'Start Date') }} <span
                             class="required-mark">*</span></label>
                     <p-datepicker formControlName="startDate" dateFormat="dd-M-yy" [appendTo]="'body'" class="w-full"
-                        [showIcon]="!isReadOnly" [disabled]="isReadOnly" [showOnFocus]="!isReadOnly"
+                        [showIcon]="true" [disabled]="isReadOnly" [showOnFocus]="false"
                         [readonlyInput]="isReadOnly" [style]="{'width': '100%'}"
                         placeholder="{{ t('placeholder.selectStartDate', 'Select Start Date') }}">
                     </p-datepicker>
@@ -566,7 +566,7 @@
                     <label class="form-label">{{ t('label.endDate', 'End Date') }} <span
                             class="required-mark">*</span></label>
                     <p-datepicker formControlName="endDate" dateFormat="dd-M-yy" [appendTo]="'body'" class="w-full"
-                        [showIcon]="!isReadOnly" [disabled]="isReadOnly" [showOnFocus]="!isReadOnly"
+                        [showIcon]="true" [disabled]="isReadOnly" [showOnFocus]="false"
                         [readonlyInput]="isReadOnly" [style]="{'width': '100%'}"
                         placeholder="{{ t('placeholder.selectEndDate', 'Select End Date') }}">
                     </p-datepicker>
@@ -1322,7 +1322,7 @@
     <ng-template #trcStartDateCol let-row let-origIdx="origIdx">
         <div [formGroup]="row" class="trc-cell">
             <ng-container *ngIf="transportEditingSet.has(origIdx); else readSD">
-                <p-datepicker formControlName="startDate" dateFormat="dd-M-yy" [appendTo]="'body'" [showIcon]="true"
+                <p-datepicker formControlName="startDate" dateFormat="dd-M-yy" [appendTo]="'body'" [showIcon]="true" [showOnFocus]="false"
                     [dataType]="'date'" [style]="{'width':'100%'}"
                     [placeholder]="t('placeholder.selectStartDate', 'Start Date')">
                 </p-datepicker>
@@ -1336,7 +1336,7 @@
     <ng-template #trcEndDateCol let-row let-origIdx="origIdx">
         <div [formGroup]="row" class="trc-cell">
             <ng-container *ngIf="transportEditingSet.has(origIdx); else readED">
-                <p-datepicker formControlName="endDate" dateFormat="dd-M-yy" [appendTo]="'body'" [showIcon]="true"
+                <p-datepicker formControlName="endDate" dateFormat="dd-M-yy" [appendTo]="'body'" [showIcon]="true" [showOnFocus]="false"
                     [dataType]="'date'" [style]="{'width':'100%'}"
                     [placeholder]="t('placeholder.selectEndDate', 'End Date')">
                 </p-datepicker>
@@ -1586,7 +1586,7 @@
     <ng-template #ntStartDateCol let-row let-origIdx="origIdx">
         <div [formGroup]="row" class="trc-cell">
             <ng-container *ngIf="ntEditingSet.has(origIdx); else readNtSD">
-                <p-datepicker formControlName="startDate" dateFormat="dd-M-yy" [appendTo]="'body'" [showIcon]="true"
+                <p-datepicker formControlName="startDate" dateFormat="dd-M-yy" [appendTo]="'body'" [showIcon]="true" [showOnFocus]="false"
                     [dataType]="'date'" [style]="{'width':'100%'}"
                     [placeholder]="t('placeholder.selectStartDate', 'Start Date')">
                 </p-datepicker>
@@ -1600,7 +1600,7 @@
     <ng-template #ntEndDateCol let-row let-origIdx="origIdx">
         <div [formGroup]="row" class="trc-cell">
             <ng-container *ngIf="ntEditingSet.has(origIdx); else readNtED">
-                <p-datepicker formControlName="endDate" dateFormat="dd-M-yy" [appendTo]="'body'" [showIcon]="true"
+                <p-datepicker formControlName="endDate" dateFormat="dd-M-yy" [appendTo]="'body'" [showIcon]="true" [showOnFocus]="false"
                     [dataType]="'date'" [style]="{'width':'100%'}"
                     [placeholder]="t('placeholder.selectEndDate', 'End Date')">
                 </p-datepicker>
@@ -1856,7 +1856,7 @@
     <ng-template #dieselBaseDateCell let-row let-i="origIdx">
         <div [formGroup]="getDieselGroup(i)" class="trc-cell">
             <ng-container *ngIf="dieselEditingSet.has(i); else readBaseDate">
-                <p-datepicker formControlName="baseDate" dateFormat="dd-M-yy" [appendTo]="'body'" [showIcon]="true"
+                <p-datepicker formControlName="baseDate" dateFormat="dd-M-yy" [appendTo]="'body'" [showIcon]="true" [showOnFocus]="false"
                     class="trc-input" [style]="{'width': '100%'}">
                 </p-datepicker>
             </ng-container>
@@ -2098,14 +2098,14 @@
                             <span *ngIf="!hasRowError(row)">{{ row.mapped.transitTime }}</span>
                         </td>
                         <td class="excel-td">
-                            <p-datepicker *ngIf="hasRowError(row)" dateFormat="dd-M-yy" [appendTo]="'body'"
+                            <p-datepicker *ngIf="hasRowError(row)" dateFormat="dd-M-yy" [appendTo]="'body'" [showIcon]="true" [showOnFocus]="false"
                                 [(ngModel)]="row.mapped.startDate" [ngModelOptions]="{standalone:true}"
                                 (ngModelChange)="onTransportRowFieldChange(row)" [style]="{'width':'100%'}">
                             </p-datepicker>
                             <span *ngIf="!hasRowError(row)">{{ row.mapped.startDate | date:'dd-MMM-yyyy' }}</span>
                         </td>
                         <td class="excel-td">
-                            <p-datepicker *ngIf="hasRowError(row)" dateFormat="dd-M-yy" [appendTo]="'body'"
+                            <p-datepicker *ngIf="hasRowError(row)" dateFormat="dd-M-yy" [appendTo]="'body'" [showIcon]="true" [showOnFocus]="false"
                                 [(ngModel)]="row.mapped.endDate" [ngModelOptions]="{standalone:true}"
                                 (ngModelChange)="onTransportRowFieldChange(row)" [style]="{'width':'100%'}">
                             </p-datepicker>
@@ -2324,14 +2324,14 @@
                             <span *ngIf="!hasRowError(row)">{{ row.mapped.GeoName || '-' }}</span>
                         </td>
                         <td class="excel-td">
-                            <p-datepicker *ngIf="hasRowError(row)" dateFormat="dd-M-yy" [appendTo]="'body'"
+                            <p-datepicker *ngIf="hasRowError(row)" dateFormat="dd-M-yy" [appendTo]="'body'" [showIcon]="true" [showOnFocus]="false"
                                 [(ngModel)]="row.mapped.startDate" [ngModelOptions]="{standalone:true}"
                                 (ngModelChange)="onNtRowFieldChange(row)" [style]="{'width':'100%'}">
                             </p-datepicker>
                             <span *ngIf="!hasRowError(row)">{{ row.mapped.startDate | date:'dd-MMM-yyyy' }}</span>
                         </td>
                         <td class="excel-td">
-                            <p-datepicker *ngIf="hasRowError(row)" dateFormat="dd-M-yy" [appendTo]="'body'"
+                            <p-datepicker *ngIf="hasRowError(row)" dateFormat="dd-M-yy" [appendTo]="'body'" [showIcon]="true" [showOnFocus]="false"
                                 [(ngModel)]="row.mapped.endDate" [ngModelOptions]="{standalone:true}"
                                 (ngModelChange)="onNtRowFieldChange(row)" [style]="{'width':'100%'}">
                             </p-datepicker>

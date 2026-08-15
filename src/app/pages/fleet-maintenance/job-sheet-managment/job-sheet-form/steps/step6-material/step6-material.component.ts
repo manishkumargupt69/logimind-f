@@ -8,8 +8,7 @@ import { TranslationService } from '@/core/i18n/translation.service';
 import { inject } from '@angular/core';
 import type { DropdownOption } from '../../job-sheet.interfaces';
 import { JobSheetFacadeService } from '../../job-sheet-facade.service';
-import { STOCK_STATUS_ENDPOINTS, INVENTORY_STATUS_ENDPOINTS } from '@/apiEndPoint';
-import { ApiClientService } from '@/core/api/api-client.service';
+import { STOCK_STATUS_ENDPOINTS, INVENTORY_STATUS_ENDPOINTS, ITEM_SUB_GROUP_ENDPOINTS, ITEM_ENDPOINTS } from '@/apiEndPoint';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
 
@@ -24,7 +23,6 @@ export class Step6MaterialComponent implements OnInit, OnChanges, AfterViewInit 
   readonly translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
   private facade = inject(JobSheetFacadeService);
-  private apiClient = inject(ApiClientService);
   private cdr = inject(ChangeDetectorRef);
 
   selectedItemGroupData: any = null;
@@ -33,9 +31,8 @@ export class Step6MaterialComponent implements OnInit, OnChanges, AfterViewInit 
   selectedStockStatusData: any = null;
   selectedInventoryStatusData: any = null;
 
-  itemGroupEndpoint = 'itemGroup/search-itemGroup';
-  itemSubGroupEndpoint = 'itemSubGroup/search-itemSubGroup';
-  itemEndpoint = 'item/search-item';
+  itemSubGroupEndpoint = ITEM_SUB_GROUP_ENDPOINTS.GET_ALL;
+  itemEndpoint = ITEM_ENDPOINTS.GET_ALL;
   stockStatusEndpoint = STOCK_STATUS_ENDPOINTS.GET_ALL;
   inventoryStatusEndpoint = INVENTORY_STATUS_ENDPOINTS.GET_ALL;
 
@@ -50,16 +47,6 @@ export class Step6MaterialComponent implements OnInit, OnChanges, AfterViewInit 
     sortOrder: 'asc',
     select: { id: true, nameCode: true, status: true, code: true }
   };
-
-  get itemGroupPayload() {
-    return {
-      page: 1, limit: 100, sortBy: 'nameCode', sortOrder: 'asc',
-      select: {
-        id: true, nameCode: true, itemGroupName: true,
-
-      }
-    };
-  }
 
   get itemSubGroupPayload() {
     const igId = this.materialForm?.get('itemGroupId')?.value;
@@ -91,14 +78,6 @@ export class Step6MaterialComponent implements OnInit, OnChanges, AfterViewInit 
     };
   }
 
-  itemGroupResponseTransform = (res: any) => {
-    const data = res?.data?.data || [];
-    return data.map((item: any) => ({
-      label: item.nameCode || item.itemGroupName || 'Unknown Group',
-      value: item.id
-    }));
-  };
-
   itemSubGroupResponseTransform = (res: any) => {
     const data = res?.data?.data || [];
     return data.map((item: any) => ({
@@ -118,91 +97,43 @@ export class Step6MaterialComponent implements OnInit, OnChanges, AfterViewInit 
 
   stockStatusResponseTransform = (res: any) => {
     const data = res?.data?.data || res?.data || [];
-    const options = data.map((item: any) => ({
+    return data.map((item: any) => ({
       label: item.nameCode || item.status || item.code || 'Unknown Stock Status',
       value: item.id,
       nameCode: item.nameCode || item.status || item.code || 'Unknown Stock Status',
       code: item.code || item.codeValue || item.status || '',
       fullData: item
     }));
-
-    if (this.materialForm && options.length > 0) {
-      const currentVal = this.materialForm.get('stockStatusId')?.value;
-      let matchedOpt = options.find((o: any) => o.value === currentVal);
-
-      if (!matchedOpt) {
-        matchedOpt = options.find((o: any) =>
-          (o.code && String(o.code).toUpperCase() === 'AVL') ||
-          (o.label && String(o.label).toUpperCase().includes('AVL')) ||
-          (o.label && String(o.label).toUpperCase().includes('AVAILABLE'))
-        ) || options[0];
-
-        if (matchedOpt) {
-          this.materialForm.patchValue({
-            stockStatusId: matchedOpt.value,
-            stockStatusName: matchedOpt.label
-          }, { emitEvent: false });
-        }
-      }
-
-      if (matchedOpt) {
-        this.selectedStockStatusData = matchedOpt;
-        this.stockStatusChange.emit(matchedOpt);
-      }
-    }
-
-    return options;
   };
 
   inventoryStatusResponseTransform = (res: any) => {
     const data = res?.data?.data || res?.data || [];
-    const options = data.map((item: any) => ({
+    return data.map((item: any) => ({
       label: item.nameCode || item.status || item.code || 'Unknown Inventory Status',
       value: item.id,
       nameCode: item.nameCode || item.status || item.code || 'Unknown Inventory Status',
       code: item.code || item.codeValue || item.status || '',
       fullData: item
     }));
-
-    if (this.materialForm && options.length > 0) {
-      const currentVal = this.materialForm.get('inventoryStatusId')?.value;
-      let matchedOpt = options.find((o: any) => o.value === currentVal);
-
-      if (!matchedOpt) {
-        matchedOpt = options.find((o: any) =>
-          (o.code && String(o.code).toUpperCase() === 'NEW') ||
-          (o.label && String(o.label).toUpperCase().includes('NEW'))
-        ) || options[0];
-
-        if (matchedOpt) {
-          this.materialForm.patchValue({
-            inventoryStatusId: matchedOpt.value,
-            inventoryStatusName: matchedOpt.label
-          }, { emitEvent: false });
-        }
-      }
-
-      if (matchedOpt) {
-        this.selectedInventoryStatusData = matchedOpt;
-        this.inventoryStatusChange.emit(matchedOpt);
-      }
-    }
-
-    return options;
   };
-
-  onLocalItemGroupChange(event: any): void {
-    this.selectedItemGroupData = event;
-    this.itemGroupChange.emit();
-  }
 
   onLocalItemSubGroupChange(event: any): void {
     this.selectedItemSubGroupData = event;
-    this.itemSubGroupChange.emit();
+    if (event && this.materialForm) {
+      this.materialForm.patchValue({
+        itemSubGroupName: event.label || event.nameCode || event.itemSubGroupName || ''
+      }, { emitEvent: false });
+    }
+    this.itemSubGroupChange.emit(event);
   }
 
   onLocalItemChange(event: any): void {
     this.selectedItemData = event;
+    if (event && this.materialForm) {
+      this.materialForm.patchValue({
+        itemName: event.label || event.nameCode || event.itemName || ''
+      }, { emitEvent: false });
+    }
     this.itemChange.emit(event);
   }
 
@@ -213,6 +144,11 @@ export class Step6MaterialComponent implements OnInit, OnChanges, AfterViewInit 
 
   onLocalInventoryStatusChange(event: any): void {
     this.selectedInventoryStatusData = event;
+    if (event && this.materialForm) {
+      this.materialForm.patchValue({
+        inventoryStatusName: event.label || event.nameCode || event.status || ''
+      }, { emitEvent: false });
+    }
     this.inventoryStatusChange.emit(event);
   }
 
@@ -394,7 +330,7 @@ export class Step6MaterialComponent implements OnInit, OnChanges, AfterViewInit 
   @Output() closeMaterial = new EventEmitter<void>();
   @Output() saveMaterial = new EventEmitter<void>();
   @Output() itemGroupChange = new EventEmitter<void>();
-  @Output() itemSubGroupChange = new EventEmitter<void>();
+  @Output() itemSubGroupChange = new EventEmitter<any>();
   @Output() itemChange = new EventEmitter<any>();
   @Output() stockStatusChange = new EventEmitter<any>();
   @Output() inventoryStatusChange = new EventEmitter<any>();
@@ -406,91 +342,18 @@ export class Step6MaterialComponent implements OnInit, OnChanges, AfterViewInit 
   itemGroupName = '';
 
   ngOnInit(): void {
-    // API calls on load removed as they are triggered on interaction
-  }
-
-  loadDefaultInventoryStatus(): void {
-    const payload = {
-      ...this.inventoryStatusPayload,
-      filters: { code: 'NEW' }
-    };
-    this.apiClient.post<any>(this.inventoryStatusEndpoint, payload).subscribe({
-      next: (res) => {
-        const data = res?.data?.data || res?.data || [];
-        const options = data.map((item: any) => ({
-          label: item.nameCode || item.status || item.code || 'Unknown Inventory Status',
-          value: item.id,
-          nameCode: item.nameCode || item.status || item.code || 'Unknown Inventory Status',
-          code: item.code || item.codeValue || item.status || '',
-          fullData: item
-        }));
-
-        if (options.length > 0) {
-          const currentVal = this.materialForm?.get('inventoryStatusId')?.value;
-          let matchedOpt = options.find((o: any) => o.value === currentVal);
-          if (!matchedOpt) {
-            matchedOpt = options.find((o: any) =>
-              (o.code && String(o.code).toUpperCase() === 'NEW') ||
-              (o.label && String(o.label).toUpperCase().includes('NEW'))
-            ) || options[0];
-          }
-
-          if (matchedOpt && this.materialForm) {
-            this.materialForm.patchValue({
-              inventoryStatusId: matchedOpt.value,
-              inventoryStatusName: matchedOpt.nameCode || matchedOpt.label
-            });
-            this.selectedInventoryStatusData = matchedOpt;
-            this.inventoryStatusChange.emit(matchedOpt);
-            this.cdr.markForCheck();
-          }
-        }
-      }
-    });
-  }
-
-  loadDefaultStockStatus(): void {
-    const payload = {
-      ...this.stockStatusPayload,
-      filters: { code: 'AVL' }
-    };
-    this.apiClient.post<any>(this.stockStatusEndpoint, payload).subscribe({
-      next: (res) => {
-        const data = res?.data?.data || res?.data || [];
-        const options = data.map((item: any) => ({
-          label: item.nameCode || item.status || item.code || 'Unknown Stock Status',
-          value: item.id,
-          nameCode: item.nameCode || item.status || item.code || 'Unknown Stock Status',
-          code: item.code || item.codeValue || item.status || '',
-          fullData: item
-        }));
-
-        if (options.length > 0) {
-          const currentVal = this.materialForm?.get('stockStatusId')?.value;
-          let matchedOpt = options.find((o: any) => o.value === currentVal);
-          if (!matchedOpt) {
-            matchedOpt = options.find((o: any) =>
-              (o.code && String(o.code).toUpperCase() === 'AVL') ||
-              (o.label && String(o.label).toUpperCase().includes('AVL')) ||
-              (o.label && String(o.label).toUpperCase().includes('AVAILABLE'))
-            ) || options[0];
-          }
-
-          if (matchedOpt && this.materialForm) {
-            this.materialForm.patchValue({
-              stockStatusId: matchedOpt.value,
-              stockStatusName: matchedOpt.nameCode || matchedOpt.label
-            });
-            this.selectedStockStatusData = matchedOpt;
-            this.stockStatusChange.emit(matchedOpt);
-            this.cdr.markForCheck();
-          }
-        }
-      }
-    });
+    this.loadItemGroupParam();
   }
 
   loadItemGroupParam(): void {
+    if (this.defaultItemGroupId) {
+      if (this.showMaterialFormPanel && this.editingMaterialIndex === null && !this.materialForm?.get('itemGroupId')?.value) {
+        this.materialForm.get('itemGroupId')?.setValue(this.defaultItemGroupId);
+        this.materialForm.get('itemSubGroupId')?.enable();
+        this.itemGroupChange.emit();
+      }
+      return;
+    }
     this.facade.getProcessLevel('Fleet-Maintenance-Item-Group').subscribe({
       next: (res: any) => {
         const data = res?.data?.data || res?.data || [];

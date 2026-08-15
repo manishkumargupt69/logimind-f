@@ -1,5 +1,6 @@
 import { Component, OnInit, inject, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule, FormArray } from '@angular/forms';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { UtilityService } from '@/layout/service/utility.service';
@@ -44,6 +45,7 @@ export class MechanicWorkScreenComponent implements OnInit {
   private cdr = inject(ChangeDetectorRef);
   private utilityService = inject(UtilityService);
   private fleetMaintenanceService = inject(FleetMaintenanceService);
+  private sanitizer = inject(DomSanitizer);
 
   readonly translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
@@ -65,7 +67,7 @@ export class MechanicWorkScreenComponent implements OnInit {
 
   detailData: any = null;
   isLoadingDetail = false;
-  instructionAudioFiles: UploadedFile[] = [];
+  instructionAudioFiles: any[] = [];
 
   startForm: FormGroup;
   holdForm: FormGroup;
@@ -156,6 +158,7 @@ export class MechanicWorkScreenComponent implements OnInit {
           "itemCode": true
         },
         "jobSheet": {
+          "id": true,
           "jobSheetNumber": true,
           "vehicleNumber": true,
           "vehicleInDate": true,
@@ -232,6 +235,13 @@ export class MechanicWorkScreenComponent implements OnInit {
     this.instructionAudioFiles = [];
     this.cdr.markForCheck();
 
+    const jobSheetId = this.selectedRow.jobSheetId || this.selectedRow.jobSheet?.id;
+    if (!jobSheetId) {
+      this.isLoadingDetail = false;
+      this.cdr.markForCheck();
+      return;
+    }
+
     const payload = {
       page: 1,
       limit: 20,
@@ -274,9 +284,10 @@ export class MechanicWorkScreenComponent implements OnInit {
       }
     };
 
-    this.fleetMaintenanceService.searchJobSheetForAudio(payload).subscribe({
+    this.fleetMaintenanceService.getJobSheetDetail(jobSheetId, payload).subscribe({
       next: (res) => {
-        const js = res?.data?.data?.[0];
+        const data = res?.data?.data ?? res?.data ?? res;
+        const js = Array.isArray(data) ? data[0] : data;
         let audios: any[] = [];
         if (js) {
           const pmDocs = (js.preventiveMaintenances || []).flatMap((pm: any) => pm.attachments || []);
@@ -473,8 +484,31 @@ export class MechanicWorkScreenComponent implements OnInit {
   /** Build a full document URL from the relative attachmentUrl stored in the DB */
   getDocumentUrl(attachmentUrl: string): string {
     if (!attachmentUrl) return '';
-    if (/^https?:\/\//i.test(attachmentUrl)) return attachmentUrl;
+    if (/^https?:\/\//i.test(attachmentUrl) || attachmentUrl.startsWith('blob:') || attachmentUrl.startsWith('data:')) return attachmentUrl;
     return `${environment.baseUrls.api}document/view?path=${encodeURIComponent(attachmentUrl)}`;
+  }
+
+  getAudioSource(file: any): SafeResourceUrl | string {
+    if (!file) return '';
+    let rawUrl = '';
+    if (typeof file === 'string') {
+      rawUrl = this.getDocumentUrl(file);
+    } else {
+      const url = file.signedUrl || file.attachmentUrl || file.url || file.audioUrl || '';
+      rawUrl = this.getDocumentUrl(url);
+    }
+    if (!rawUrl) return '';
+    return this.sanitizer.bypassSecurityTrustResourceUrl(rawUrl);
+  }
+
+  getAudioTitle(audio: any, index: number): string {
+    if (!audio) return `${this.t('label.instructionAudio', 'Instruction Audio')} #${index + 1}`;
+    return audio.documentNumber || audio.fileName || audio.name || `${this.t('label.instructionAudio', 'Instruction Audio')} #${index + 1}`;
+  }
+
+  getAudioSubtitle(audio: any): string {
+    if (!audio) return '';
+    return audio.documentType || audio.moduleName || '';
   }
 
   /** Status → PrimeNG severity class suffix */

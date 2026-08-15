@@ -154,8 +154,8 @@
         <label for="dob">
           {{ t('label.dob', 'Date of Birth') }}
         </label>
-        <p-datepicker id="dob" formControlName="dob" dateFormat="dd-M-yy" [appendTo]="'body'" [showIcon]="!isReadOnly"
-          [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly" [disabled]="isReadOnly"
+        <p-datepicker id="dob" formControlName="dob" dateFormat="dd-M-yy" [appendTo]="'body'" [showIcon]="true"
+          [showOnFocus]="false" [readonlyInput]="isReadOnly" [disabled]="isReadOnly"
           [placeholder]="t('placeholder.selectDob', 'Select date of birth')" appendTo="body" class="w-full" [style]="{'width':'100%'}">
         </p-datepicker>
       </div>
