@@ -5,7 +5,7 @@
       <label for="stockTransferDate" class="form-label">{{ t('label.stockTransferDate', 'Stock Transfer Date') }} <span style="color: black">*</span></label>
       <p-datepicker id="stockTransferDate" appendTo="body" formControlName="stockTransferDate" dateFormat="dd-M-yy"
         [placeholder]="t('placeholder.selectDate', 'Select Date')" class="w-full"
-        [showOnFocus]="!headerReadOnly" [readonlyInput]="headerReadOnly" [showIcon]="!headerReadOnly" [disabled]="headerReadOnly" [style]="{
+        [showOnFocus]="false" [readonlyInput]="headerReadOnly" [showIcon]="true" [disabled]="headerReadOnly" [style]="{
                             'width': '100%'
                             }">
       </p-datepicker>
@@ -14,7 +14,7 @@
     <div *ngIf="isDispatch" class="form-field col-span-3">
       <label for="dispatchDate" class="form-label">{{ t('label.dispatchDate', 'Dispatch Date') }}</label>
       <p-datepicker id="dispatchDate" appendTo="body" [(ngModel)]="dispatchDate" [ngModelOptions]="{standalone: true}"
-        dateFormat="dd-M-yy" class="w-full" [disabled]="true" [readonlyInput]="true" [showIcon]="false"
+        dateFormat="dd-M-yy" class="w-full" [disabled]="true" [readonlyInput]="true" [showIcon]="true"
         [showOnFocus]="false" [style]="{ 'width': '100%' }">
       </p-datepicker>
     </div>
@@ -22,7 +22,7 @@
     <div *ngIf="isReceive" class="form-field col-span-3">
       <label for="receiveDate" class="form-label">{{ t('label.receiveDate', 'Receive Date') }}</label>
       <p-datepicker id="receiveDate" appendTo="body" [(ngModel)]="receiveDate" [ngModelOptions]="{standalone: true}"
-        dateFormat="dd-M-yy" class="w-full" [disabled]="true" [readonlyInput]="true" [showIcon]="false"
+        dateFormat="dd-M-yy" class="w-full" [disabled]="true" [readonlyInput]="true" [showIcon]="true"
         [showOnFocus]="false" [style]="{ 'width': '100%' }">
       </p-datepicker>
     </div>

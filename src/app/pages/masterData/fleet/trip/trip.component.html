@@ -80,7 +80,7 @@
   <div class="flex flex-col gap-3 p-2">
     <div class="form-field">
       <label class="form-label">{{ t('label.startDate', 'Start Date') }} <span class="text-red-500">*</span></label>
-      <p-calendar [(ngModel)]="startTripDate" [showTime]="true" [showIcon]="true" [appendTo]="'body'"
+      <p-calendar [(ngModel)]="startTripDate" [showTime]="true" [hourFormat]="'12'" [showIcon]="true" [showOnFocus]="false" dateFormat="dd-M-yy" [appendTo]="'body'"
         placeholder="{{ t('placeholder.selectStartDate', 'Select Start Date') }}" styleClass="w-full">
       </p-calendar>
     </div>
@@ -106,7 +106,7 @@
   <div class="flex flex-col gap-3 p-2">
     <div class="form-field">
       <label class="form-label">{{ t('label.endDate', 'End Date') }} <span class="text-red-500">*</span></label>
-      <p-calendar [(ngModel)]="endTripDate" [showTime]="true" [showIcon]="true" [appendTo]="'body'"
+      <p-calendar [(ngModel)]="endTripDate" [showTime]="true" [hourFormat]="'12'" [showIcon]="true" [showOnFocus]="false" dateFormat="dd-M-yy" [appendTo]="'body'"
         placeholder="{{ t('placeholder.selectEndDate', 'Select End Date') }}" styleClass="w-full">
       </p-calendar>
     </div>
@@ -313,7 +313,7 @@
                           class="text-red-500 ml-0.5">*</span>
                       </label>
                       <p-datePicker formControlName="lastResponseDate" [showTime]="true" [showSeconds]="false"
-                        dateFormat="dd/mm/yy" hourFormat="24" [showIcon]="!readOnly" [showOnFocus]="!readOnly"
+                        dateFormat="dd-M-yy" [hourFormat]="'12'" [showIcon]="true" [showOnFocus]="false"
                         [disabled]="readOnly" [readonlyInput]="readOnly" (onSelect)="onLasteResponseDateChange($event)"
                         placeholder="{{ t('placeholder.selectDateAndTime', 'Select Date & Time') }}" required="true"
                         appendTo="body" styleClass="w-full min-w-[180px]"
@@ -504,9 +504,9 @@
                     <div *ngIf="handlerOwnershipType === 'Market'" class="flex flex-col w-full">
                       <label class="mb-2 text-sm font-medium text-gray-700">Last Response Date &amp; Time<span
                           class="text-red-500 ml-0.5">*</span></label>
-                      <p-datePicker formControlName="lastResponseDate" [showIcon]="!readOnly" [showOnFocus]="!readOnly"
+                      <p-datePicker formControlName="lastResponseDate" [showIcon]="true" [showOnFocus]="false"
                         [disabled]="readOnly" [readonlyInput]="readOnly" [showTime]="true" [showSeconds]="false"
-                        dateFormat="dd/mm/yy" hourFormat="24" (onSelect)="onLasteResponseDateChange($event)"
+                        dateFormat="dd-M-yy" [hourFormat]="'12'" (onSelect)="onLasteResponseDateChange($event)"
                         placeholder="Select Date &amp; Time" appendTo="body" styleClass="w-full min-w-[180px]">
                       </p-datePicker>
                       <div class="text-red-500 text-xs mt-1.5 min-h-[1rem]" *ngIf="!resourceAllocationForm.get('lastResponseDate')?.value
@@ -614,7 +614,7 @@
 
                         <!-- Time From -->
                         <td class="px-3 py-2">
-                          <p-datePicker formControlName="timeFrom" [showTime]="true" dateFormat="dd/mm/yy"
+                          <p-datePicker formControlName="timeFrom" [showTime]="true" [hourFormat]="'12'" [showIcon]="true" [showOnFocus]="false" dateFormat="dd-M-yy"
                             placeholder="Date &amp; Time" appendTo="body" styleClass="w-full min-w-[180px]">
                           </p-datePicker>
                           <div *ngIf="getHandlerTimeError(i, 'timeFrom')"
@@ -625,7 +625,7 @@
 
                         <!-- Time To -->
                         <td class="px-3 py-2">
-                          <p-datePicker formControlName="timeTo" [showTime]="true" dateFormat="dd/mm/yy"
+                          <p-datePicker formControlName="timeTo" [showTime]="true" [hourFormat]="'12'" [showIcon]="true" [showOnFocus]="false" dateFormat="dd-M-yy"
                             placeholder="Date &amp; Time" appendTo="body" styleClass="w-full min-w-[180px]">
                           </p-datePicker>
                           <div *ngIf="getHandlerTimeError(i, 'timeTo')" class="text-red-500 text-xs mt-1 leading-tight">
@@ -736,8 +736,8 @@
 
                         <!-- Time From -->
                         <td class="px-3 py-2">
-                          <p-datePicker formControlName="timeFrom" [showIcon]="!readOnly" [showOnFocus]="!readOnly"
-                            [disabled]="readOnly" [readonlyInput]="readOnly" [showTime]="true" dateFormat="dd/mm/yy"
+                          <p-datePicker formControlName="timeFrom" [showIcon]="true" [showOnFocus]="false"
+                            [disabled]="readOnly" [readonlyInput]="readOnly" [showTime]="true" [hourFormat]="'12'" dateFormat="dd-M-yy"
                             placeholder="Date &amp; Time" appendTo="body" styleClass="w-full min-w-[180px]">
                           </p-datePicker>
                           <div *ngIf="getHandlerTimeError(i, 'timeFrom')"
@@ -748,8 +748,8 @@
 
                         <!-- Time To -->
                         <td class="px-3 py-2">
-                          <p-datePicker formControlName="timeTo" [showIcon]="!readOnly" [showOnFocus]="!readOnly"
-                            [disabled]="readOnly" [readonlyInput]="readOnly" [showTime]="true" dateFormat="dd/mm/yy"
+                          <p-datePicker formControlName="timeTo" [showIcon]="true" [showOnFocus]="false"
+                            [disabled]="readOnly" [readonlyInput]="readOnly" [showTime]="true" [hourFormat]="'12'" dateFormat="dd-M-yy"
                             placeholder="Date &amp; Time" appendTo="body" styleClass="w-full min-w-[180px]">
                           </p-datePicker>
                           <div *ngIf="getHandlerTimeError(i, 'timeTo')" class="text-red-500 text-xs mt-1 leading-tight">
@@ -880,9 +880,9 @@
                   <div *ngIf="equipmentOwnershipType === 'Market'" class="flex flex-col w-full">
                     <label class="mb-2 text-sm font-medium text-gray-700">Last Response Date &amp; Time<span
                         class="text-red-500 ml-0.5">*</span></label>
-                    <p-datePicker formControlName="lastResponseDate" [showIcon]="!readOnly" [showOnFocus]="!readOnly"
+                    <p-datePicker formControlName="lastResponseDate" [showIcon]="true" [showOnFocus]="false"
                       [disabled]="readOnly" [readonlyInput]="readOnly" [showTime]="true" [showSeconds]="false"
-                      dateFormat="dd/mm/yy" hourFormat="24" (onSelect)="onLasteResponseDateChange($event)"
+                      dateFormat="dd-M-yy" [hourFormat]="'12'" (onSelect)="onLasteResponseDateChange($event)"
                       placeholder="Select Date &amp; Time" appendTo="body" styleClass="w-full min-w-[180px]">
                     </p-datePicker>
                     <div class="text-red-500 text-xs mt-1.5 min-h-[1rem]" *ngIf="!resourceAllocationForm.get('lastResponseDate')?.value
@@ -1009,8 +1009,8 @@
 
                         <!-- Time From -->
                         <td class="px-3 py-2">
-                          <p-datePicker formControlName="timeFrom" [showIcon]="!readOnly" [showOnFocus]="!readOnly"
-                            [disabled]="readOnly" [readonlyInput]="readOnly" [showTime]="true" dateFormat="dd/mm/yy"
+                          <p-datePicker formControlName="timeFrom" [showIcon]="true" [showOnFocus]="false"
+                            [disabled]="readOnly" [readonlyInput]="readOnly" [showTime]="true" [hourFormat]="'12'" dateFormat="dd-M-yy"
                             placeholder="Date &amp; Time" appendTo="body" styleClass="w-full min-w-[180px]">
                           </p-datePicker>
                           <div *ngIf="getEquipmentTimeError(i, 'timeFrom')"
@@ -1021,8 +1021,8 @@
 
                         <!-- Time To -->
                         <td class="px-3 py-2">
-                          <p-datePicker formControlName="timeTo" [showIcon]="!readOnly" [showOnFocus]="!readOnly"
-                            [disabled]="readOnly" [readonlyInput]="readOnly" [showTime]="true" dateFormat="dd/mm/yy"
+                          <p-datePicker formControlName="timeTo" [showIcon]="true" [showOnFocus]="false"
+                            [disabled]="readOnly" [readonlyInput]="readOnly" [showTime]="true" [hourFormat]="'12'" dateFormat="dd-M-yy"
                             placeholder="Date &amp; Time" appendTo="body" styleClass="w-full min-w-[180px]">
                           </p-datePicker>
                           <div *ngIf="getEquipmentTimeError(i, 'timeTo')"

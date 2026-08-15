@@ -116,6 +116,24 @@ function volumePackingValidator(group: AbstractControl): ValidationErrors | null
   return Object.keys(errors).length > 0 ? errors : null;
 }
 
+
+interface FieldConfig {
+    name: string;
+    [key: string]: any;
+}
+
+interface FieldGroup {
+    group: string;
+    fields: FieldConfig[];
+    [key: string]: any;
+}
+
+interface FieldUpdate {
+    group: string;
+    fields: string[];
+    changes: Record<string, any>;
+}
+
 @Component({
   selector: 'app-dynamic-form',
   standalone: true,
@@ -1016,6 +1034,61 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
 
+
+ updateNestedFields<T extends FieldGroup[]>(
+    config: T,
+    updates: FieldUpdate[]
+): T {
+
+    updates.forEach(({ group, fields, changes }) => {
+
+        // Find required group
+        const groupConfig = config.find(
+            item => item.group === group
+        );
+
+        if (!groupConfig?.fields?.length) {
+            return;
+        }
+
+        // Find required fields
+        groupConfig.fields.forEach(field => {
+
+            if (!fields.includes(field.name)) {
+                return;
+            }
+
+            // Apply all requested changes
+            Object.entries(changes).forEach(([path, value]) => {
+
+                const keys = path.split(".");
+                let current: any = field;
+
+                // Navigate/create nested objects
+                for (let i = 0; i < keys.length - 1; i++) {
+
+                    const key = keys[i];
+
+                    if (
+                        current[key] === null ||
+                        current[key] === undefined ||
+                        typeof current[key] !== "object"
+                    ) {
+                        current[key] = {};
+                    }
+
+                    current = current[key];
+                }
+
+                // Set final value
+                current[keys[keys.length - 1]] = value;
+            });
+        });
+    });
+
+    return config;
+}
+
   ngOnInit() {
     this.isInitialPageLoad = false;
     this.initializeTabularFields();
@@ -1116,6 +1189,18 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
           }
         });
       }
+    }
+    if(!this.initialValue?.id && this.master === 'ship-point' && this.initialValue?.typeId && this.initialValue?.customerId) {
+     this.fields = this.updateNestedFields(this.fields, [
+        {
+          group: "group.basicInformation",
+          fields: ["typeId", "customerId"],
+          changes: {
+              "config.editable": false
+          }
+      },
+     ]);
+     this.cdr.markForCheck();
     }
     this.requestViewUpdate();
   }

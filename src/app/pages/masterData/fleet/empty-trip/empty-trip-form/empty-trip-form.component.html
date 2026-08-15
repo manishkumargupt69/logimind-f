@@ -99,7 +99,10 @@
         <p-datepicker
           formControlName="startDate"
           [showTime]="true"
+          [hourFormat]="'12'"
           [showIcon]="true"
+          [showOnFocus]="false"
+          dateFormat="dd-M-yy"
           appendTo="body"
           [placeholder]="t('placeholder.selectStartDate', 'Select Start Date')"
           styleClass="w-full">
@@ -112,7 +115,10 @@
         <p-datepicker
           formControlName="endDate"
           [showTime]="true"
+          [hourFormat]="'12'"
           [showIcon]="true"
+          [showOnFocus]="false"
+          dateFormat="dd-M-yy"
           appendTo="body"
           [placeholder]="t('placeholder.selectEndDate', 'Select End Date')"
           styleClass="w-full">

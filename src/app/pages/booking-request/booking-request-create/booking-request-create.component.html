@@ -176,7 +176,7 @@
                 <label for="gcDate">
                   {{ t('label.cnDate', 'CN Date') }} <span class="required" *ngIf="isFieldRequired('gcDate')">*</span>
                 </label>
-                <p-datepicker id="gcDate" [showIcon]="!isReadOnly" [showOnFocus]="!isReadOnly" [disabled]="isReadOnly"
+                <p-datepicker id="gcDate" [showIcon]="true" [showOnFocus]="false" [disabled]="isReadOnly"
                   [readonlyInput]="isReadOnly" formControlName="gcDate" required dateFormat="dd-M-yy"
                   [placeholder]="t('placeholder.systemDate', 'System Date')" appendTo="body" class="w-full" [style]="{'width':'100%'}"></p-datepicker>
                 <div class="error-message"
@@ -203,8 +203,8 @@
                   {{ t('label.bookingRequestDate', 'Booking Request Date') }} <span class="required" *ngIf="isFieldRequired('brDateTime')">*</span>
                 </label>
                 <p-datepicker id="brDateTime" (onSelect)="addChargetable()" formControlName="brDateTime"
-                  [disabled]="isReadOnly" [showOnFocus]="!isReadOnly" appendTo="body" [readonlyInput]="isReadOnly"
-                  [showIcon]="!isReadOnly" required dateFormat="dd-M-yy" [placeholder]="t('placeholder.systemDate', 'System Date')" class="w-full"
+                  [disabled]="isReadOnly" [showOnFocus]="false" appendTo="body" [readonlyInput]="isReadOnly"
+                  [showIcon]="true" required dateFormat="dd-M-yy" [placeholder]="t('placeholder.systemDate', 'System Date')" class="w-full"
                   [style]="{'width':'100%'}"></p-datepicker>
                 <div class="error-message"
                   *ngIf="bookingForm.get('brDateTime')?.invalid && bookingForm.get('brDateTime')?.touched">
@@ -368,10 +368,10 @@
                 <label for="loadWeightUom">
                   {{ t('label.loadWeightUom', 'Load Weight UOM') }} <span class="required" *ngIf="isFieldRequired('loadWeightUom')">*</span>
                 </label>
-                <p-dropdown id="loadWeightUom" [appendTo]="'body'" [options]="loadUomOptions()"
+                <app-lazy-dropdown id="loadWeightUom" [endpoint]="uomLazyEndpoint" [payload]="uomWeightLazyPayload"
                   formControlName="loadWeightUom" [placeholder]="t('placeholder.selectLoadUom', 'Select Load UOM')" [disabled]="isReadOnly"
                   [readonly]="isReadOnly" (onChange)="onLoadWeightUomChange($event)" class="w-full" optionLabel="label" optionValue="value"
-                  [filter]="true"></p-dropdown>
+                  [responseTransform]="uomResponseTransform"></app-lazy-dropdown>
                 <div class="error-message"
                   *ngIf="bookingForm.get('loadWeightUom')?.invalid && bookingForm.get('loadWeightUom')?.touched">
                   {{ t('errorMessages.loadWeightUomRequired', 'Load Weight UOM is required') }}
@@ -487,8 +487,8 @@
                   {{ t('label.pickupDate', 'PickUp Date') }} <span class="required" *ngIf="isFieldRequired('pickupDateTime')">*</span>
                 </label>
                 <p-datepicker id="pickupDateTime" formControlName="pickupDateTime" dateFormat="dd-M-yy"
-                  [placeholder]="t('placeholder.pickupDate', 'PickUp Date')" [disabled]="isReadOnly" [showOnFocus]="!isReadOnly"
-                  [readonlyInput]="isReadOnly" appendTo="body" [showIcon]="!isReadOnly" class="w-full" (onSelect)="onPickupDateSelect($event)"
+                  [placeholder]="t('placeholder.pickupDate', 'PickUp Date')" [disabled]="isReadOnly" [showOnFocus]="false"
+                  [readonlyInput]="isReadOnly" appendTo="body" [showIcon]="true" class="w-full" (onSelect)="onPickupDateSelect($event)"
                   [minDate]="(isEditMode || isCnAddPrefilledFromBooking) ? null : today" [style]="{'width':'100%'}"></p-datepicker>
                 <div class="error-message"
                   *ngIf="bookingForm.get('pickupDateTime')?.invalid && bookingForm.get('pickupDateTime')?.touched">
@@ -501,7 +501,7 @@
                 </label>
                 <p-datepicker id="edd" formControlName="edd" dateFormat="dd-M-yy"
                   [disabled]="true" appendTo="body" [showOnFocus]="false" [readonlyInput]="true"
-                  [showIcon]="false" [minDate]="(isEditMode || isCnAddPrefilledFromBooking) ? null : today" [placeholder]="t('placeholder.systemCalculated', 'System Calculated')"
+                  [showIcon]="true" [minDate]="(isEditMode || isCnAddPrefilledFromBooking) ? null : today" [placeholder]="t('placeholder.systemCalculated', 'System Calculated')"
                   class="w-full" [style]="{'width':'100%'}"></p-datepicker>
               </div>
 
@@ -511,7 +511,7 @@
                 </label>
                 <p-datepicker id="rdd" formControlName="rdd" dateFormat="dd-M-yy"
                   [placeholder]="t('placeholder.selectRdd', 'Select RDD (Cannot be earlier than EDD)')" class="w-full" [disabled]="isReadOnly"
-                  [showOnFocus]="!isReadOnly" appendTo="body" [readonlyInput]="isReadOnly" [showIcon]="!isReadOnly"
+                  [showOnFocus]="false" appendTo="body" [readonlyInput]="isReadOnly" [showIcon]="true"
                   [minDate]="(isEditMode || isCnAddPrefilledFromBooking) ? null : minRdd" [style]="{'width':'100%'}"></p-datepicker>
                 <div class="error-message" *ngIf="bookingForm.get('rdd')?.invalid && bookingForm.get('rdd')?.touched">
                   {{ t('errorMessages.rddRequired', 'RDD is required and cannot be earlier than EDD') }}
@@ -727,9 +727,9 @@
                       <td class="px-2 py-1 border-r border-gray-200" style="width: 320px;">
                         <p-datepicker *ngIf="!isReadOnly && (idx === 0 && showStartDateEndDatepicker(idx))"
                           id="startDate" formControlName="startDate" dateFormat="dd-M-yy" [placeholder]="t('placeholder.startDate', 'Start Date')"
-                          [disabled]="isReadOnly" [showOnFocus]="!isReadOnly"
+                          [disabled]="isReadOnly" [showOnFocus]="false"
                           [maxDate]="serviceForm.get('endDate')?.value" [readonlyInput]="isReadOnly" appendTo="body"
-                          [showIcon]="!isReadOnly" class="w-full" [style]="{'width':'100%'}"></p-datepicker>
+                          [showIcon]="true" class="w-full" [style]="{'width':'100%'}"></p-datepicker>
                         <span *ngIf="isReadOnly || !(idx === 0)">
                           {{serviceForm.get('startDate')?.value|date:'dd-MMM-yyyy'}}
                         </span>
@@ -739,8 +739,8 @@
                         <p-datepicker *ngIf="!isReadOnly && (idx === 0 && showStartDateEndDatepicker(idx))" id="endDate"
                           formControlName="endDate" dateFormat="dd-M-yy" [placeholder]="t('placeholder.endDate', 'End Date')"
                           [minDate]="serviceForm.get('startDate')?.value" [disabled]="isReadOnly"
-                          [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly" appendTo="body"
-                          [showIcon]="!isReadOnly" class="w-full" [style]="{'width':'100%'}"></p-datepicker>
+                          [showOnFocus]="false" [readonlyInput]="isReadOnly" appendTo="body"
+                          [showIcon]="true" class="w-full" [style]="{'width':'100%'}"></p-datepicker>
                         <span *ngIf="isReadOnly || !(idx === 0)">
                           {{serviceForm.get('endDate')?.value|date:'dd-MMM-yyyy'}}
                         </span>
@@ -934,7 +934,7 @@
                       <td>
                         <button pButton type="button" icon="pi pi-pencil" *ngIf="!isReadOnly"
                           class="p-button-rounded p-button-info p-button-text" (click)="editArticle(i)"></button>
-                        <button pButton type="button" *ngIf="!isReadOnly" icon="pi pi-trash"
+                        <button pButton type="button" *ngIf="!isReadOnly && ArticleArray.length > 1" icon="pi pi-trash"
                           class="p-button-rounded p-button-danger p-button-text" (click)="removeArticle(i)"></button>
                       </td>
                     </tr>
@@ -1001,10 +1001,10 @@
                         {{ t('label.weightUom', 'Weight UOM') }} <span class="required"
                           *ngIf="isTempFieldRequired(tempShipmentForm, 'weightUom')">*</span>
                       </label>
-                      <p-dropdown [options]="loadUomOptions()" [appendTo]="'body'" formControlName="weightUom"
+                      <app-lazy-dropdown [endpoint]="uomLazyEndpoint" [payload]="uomWeightLazyPayload" formControlName="weightUom"
                         [placeholder]="t('placeholder.selectWeightUom', 'Select Weight UOM')" class="w-full"
-                        optionLabel="label" optionValue="value" [filter]="true" (onFilter)="onUOMTypeahead($event)">
-                      </p-dropdown>
+                        optionLabel="label" optionValue="value" [responseTransform]="uomResponseTransform">
+                      </app-lazy-dropdown>
                     </div>
 
                     <div class="form-field" *ngIf="isFieldVisible('weight')">
@@ -1030,10 +1030,10 @@
                         {{ t('label.volumeUom', 'Volume UOM') }} <span class="required"
                           *ngIf="isTempFieldRequired(tempShipmentForm, 'volumeUom')">*</span>
                       </label>
-                      <p-dropdown [options]="volumeUomOptions()" [appendTo]="'body'" formControlName="volumeUom"
+                      <app-lazy-dropdown [endpoint]="uomLazyEndpoint" [payload]="uomVolumeLazyPayload" formControlName="volumeUom"
                         [placeholder]="t('placeholder.selectVolumeUom', 'Select Volume UOM')" class="w-full"
-                        optionLabel="label" optionValue="value" [filter]="true" (onFilter)="onVolumeUOMTypeahead($event)">
-                      </p-dropdown>
+                        optionLabel="label" optionValue="value" [responseTransform]="uomResponseTransform">
+                      </app-lazy-dropdown>
                     </div>
 
                     <div class="form-field">
@@ -1251,7 +1251,7 @@
                       <td>
                         <button pButton *ngIf="!isReadOnly" type="button" icon="pi pi-pencil"
                           class="p-button-rounded p-button-info p-button-text" (click)="editShipmentDetail(i)"></button>
-                        <button pButton type="button" *ngIf="!isReadOnly" icon="pi pi-trash"
+                        <button pButton type="button" *ngIf="!isReadOnly && displayShipmentDetailsArray.length > 1" icon="pi pi-trash"
                           class="p-button-rounded p-button-danger p-button-text"
                           (click)="removeShipmentDetail(i)"></button>
                       </td>
@@ -1322,10 +1322,9 @@
                         {{ t('label.rateBasis', 'Rate Basis') }} <span class="required"
                           *ngIf="isTempFieldRequired(tempChargeForm, 'rateBasisCode')">*</span>
                       </label>
-                      <p-dropdown [options]="rateBasisCodeIdOptions()" [appendTo]="'body'"
+                      <app-lazy-dropdown [endpoint]="uomLazyEndpoint" [payload]="rateBasisLazyPayload"
                         formControlName="rateBasisCode" [placeholder]="t('placeholder.selectRateBasis', 'Select Rate Basis')" class="w-full"
-                        optionLabel="label" optionValue="value" [filter]="true"
-                        (onFilter)="onRateBasisCodeTypeahead($event)"></p-dropdown>
+                        optionLabel="label" optionValue="value" [responseTransform]="uomResponseTransform"></app-lazy-dropdown>
                     </div>
 
                     <div class="form-field" *ngIf="isFieldVisible('includingCharge')">
@@ -1420,7 +1419,7 @@
                         <button pButton *ngIf="!charge.get('isAutoPopulated')?.value && !isReadOnly" type="button"
                           icon="pi pi-pencil" class="p-button-rounded p-button-info p-button-text"
                           (click)="editCharge(i)"></button>
-                        <button pButton *ngIf="!charge.get('isAutoPopulated')?.value && !isReadOnly" type="button"
+                        <button pButton *ngIf="!charge.get('isAutoPopulated')?.value && !isReadOnly && ChargeArray.length > 1" type="button"
                           icon="pi pi-trash" class="p-button-rounded p-button-danger p-button-text"
                           (click)="removeCharge(i)"></button>
                         <span *ngIf="charge.get('isAutoPopulated')?.value" class="readonly-text">
@@ -1515,6 +1514,7 @@
                         [selectedOptionData]="selectedInstructionNameOption"
                         [disabled]="isReadOnly"
                         [showClear]="!isReadOnly"
+                        (onResponse)="onInstructionNameResponse($event)"
                         [placeholder]="t('placeholder.selectInstructions', 'Select Instructions')"
                         (optionSelect)="onInstructionNameOptionSelect($event)"
                         class="w-full">
@@ -1560,7 +1560,7 @@
                         <button *ngIf="!instruction.get('isAutoPopulated')?.value && !isReadOnly" pButton type="button"
                           icon="pi pi-pencil" class="p-button-rounded p-button-info p-button-text"
                           (click)="editInstruction(i)"></button>
-                        <button *ngIf="!instruction.get('isAutoPopulated')?.value && !isReadOnly" pButton type="button"
+                        <button *ngIf="!instruction.get('isAutoPopulated')?.value && !isReadOnly && instructionsArray.length > 1" pButton type="button"
                           icon="pi pi-trash" class="p-button-rounded p-button-danger p-button-text"
                           (click)="removeInstruction(i)"></button>
                       </td>
@@ -1601,7 +1601,7 @@
                           *ngIf="isTempFieldRequired(tempInvoiceForm, 'invoiceDate')">*</span>
                       </label>
                       <p-datepicker formControlName="invoiceDate" dateFormat="dd-M-yy" [placeholder]="t('placeholder.selectInvoiceDate', 'Select Invoice Date')"
-                        class="w-full" appendTo="body" [minDate]="isEditMode ? null : today" [showIcon]="!isReadOnly"
+                        class="w-full" appendTo="body" [minDate]="isEditMode ? null : today" [showIcon]="true" [showOnFocus]="false"
                         [readonlyInput]="isReadOnly" [style]="{'width':'100%'}"></p-datepicker>
                     </div>
 
@@ -1628,7 +1628,7 @@
                           *ngIf="isTempFieldRequired(tempInvoiceForm, 'expiryDate')">*</span>
                       </label>
                       <p-datepicker formControlName="expiryDate" dateFormat="dd-M-yy" [placeholder]="t('placeholder.selectExpiryDate', 'Select Expiry Date')"
-                        class="w-full" appendTo="body" [minDate]="isEditMode ? null : today" [showIcon]="!isReadOnly"
+                        class="w-full" appendTo="body" [minDate]="isEditMode ? null : today" [showIcon]="true" [showOnFocus]="false"
                         [style]="{'width':'100%'}"></p-datepicker>
                     </div>
 
@@ -1665,7 +1665,7 @@
                       <td>
                         <button pButton type="button" icon="pi pi-pencil" *ngIf="!isReadOnly"
                           class="p-button-rounded p-button-info p-button-text" (click)="editInvoice(i)"></button>
-                        <button pButton type="button" *ngIf="!isReadOnly" icon="pi pi-trash"
+                        <button pButton type="button" *ngIf="!isReadOnly && invoiceArray.length > 1" icon="pi pi-trash"
                           class="p-button-rounded p-button-danger p-button-text" (click)="removeInvoice(i)"></button>
                       </td>
                     </tr>

@@ -96,8 +96,9 @@ import {primeNgModules} from '@/importPrimeNg';
                             <label for="start" class="block text-surface-900 dark:text-surface-0 font-semibold text-lg">Start Date</label>
                             <p-datepicker
                                 name="startDate"
-                                dateFormat="yy-mm-dd"
+                                dateFormat="dd-M-yy"
                                 [showTime]="false"
+                                [showOnFocus]="false"
                                 [required]="true"
                                 [showIcon]="true"
                                 inputId="start"
@@ -110,8 +111,9 @@ import {primeNgModules} from '@/importPrimeNg';
                             <label for="due" class="block text-surface-900 dark:text-surface-0 font-semibold text-lg">Due Date</label>
                             <p-datepicker
                                 name="endDate"
-                                dateFormat="yy-mm-dd"
+                                dateFormat="dd-M-yy"
                                 [showTime]="false"
+                                [showOnFocus]="false"
                                 [required]="true"
                                 [showIcon]="true"
                                 inputId="due"

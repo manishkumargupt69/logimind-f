@@ -745,6 +745,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   selectedChargeTypeOption: any = null;
   selectedInstructionTypeOption: any = null;
   selectedInstructionNameOption: any = null;
+  selectedInstructionNameOptions: any[] = [];
 
   // ── Lazy-dropdown: computed endpoint getters ──
   get customerLazyEndpoint(): any {return this.endpoints.customer; }
@@ -766,13 +767,37 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   // ── Lazy-dropdown: static payload objects ──
   readonly gcTypeLazyPayload = { sortBy: 'codeValue', sortOrder: 'asc', filters: { codeType: 'CNType' } };
   readonly riskCoverLazyPayload = { sortBy: 'codeValue', sortOrder: 'asc', filters: { codeType: 'RiskCover' } };
-  readonly instructionTypeLazyPayload = { sortBy: 'codeValue', sortOrder: 'asc', filters: { codeType: 'InstructionType' }, select: { id: true, codeValue: true } };
+  readonly instructionTypeLazyPayload = { sortBy: 'codeValue', sortOrder: 'asc', filters: { codeType: 'InstructionType' }, select: { id: true, codeValue: true, description:true } };
   readonly articleCategoryLazyPayload = { sortBy: 'codeValue', sortOrder: 'asc', filters: { codeType: 'ArticleCategory' } };
   readonly articleLocationLazyPayload = { sortBy: 'codeValue', sortOrder: 'asc', filters: { codeType: 'ArticleLocation' } };
-  readonly customerLazyPayload = { page: 1, limit: 50, sortBy: 'nameCode', sortOrder: 'asc', include: { country: { select: { id: true, name: true, code: true } } } };
+  readonly customerLazyPayload = { page: 1, limit: 50, sortBy: 'nameCode', sortOrder: 'asc', select: { 
+    country: { select: { id: true, name: true, code: true } }, 
+    "id": true,
+    "orderBreakAllowed": true,
+    "multiCNAllowed": true,
+    "CNBreakAllowed": true,
+    "isCNSAddAllowed": true,
+    "name": true,
+    "code": true,
+    "nameCode": true, } };
   readonly vehicleTypeLazyPayload = { page: 1, limit: 50, sortBy: 'vehicleType', sortOrder: 'asc' };
-  readonly ghuLazyPayload = { page: 1, limit: 100, sortBy: 'nameCode', sortOrder: 'asc', include: { ghuCode: { select: { itemName: true, serialNumber: true } } } };
-  readonly chargeTypeLazyPayload = { sortBy: 'nameCode', sortOrder: 'asc', filters: { goodsService: { codeValue: 'Services' }, itemType: { codeValue: 'Service' } }, include: { hsnSacCode: { select: { gstRate: true, hsnSacCode: true } } } };
+  readonly ghuLazyPayload = { page: 1, limit: 100, sortBy: 'nameCode', sortOrder: 'asc', select: { 
+    ghuCode: { select: { itemName: true, serialNumber: true } },
+    id:true,
+    code: true,
+    description: true,
+    externalUom :true,
+    nameCode: true,
+    uom:true
+  }};
+  readonly chargeTypeLazyPayload = { sortBy: 'nameCode', sortOrder: 'asc', filters: { goodsService: { codeValue: 'Services' }, itemType: { codeValue: 'Service' } }, select: { 
+    hsnSacCode: { select: { gstRate: true, hsnSacCode: true } },
+    itemId:true,
+    itemName: true,
+    nameCode: true,
+    id:true,
+    uom:true,
+   } };
   readonly articleLazyPayload = { sortBy: 'nameCode', sortOrder: 'asc' };
   readonly transportServiceLazyPayload = {...this.servicePayload };
   readonly materialLazyPayload = { page: 1, limit: 50, sortBy: 'nameCode', sortOrder: 'asc', select: { materialCode: true, materialGroup:{select:{codeValue:true}}, materialName: true, nameCode: true, id: true, hsnCode: true, remarks: true, Instruction: { select: { instruction: { select: { name: true, code: true, description: true, instructionType: { select: { codeValue: true } } } } } } } };
@@ -790,7 +815,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     return {
       sortBy: 'name',
       sortOrder: 'asc',
-      filters: { instructionType: { codeValue: name ?? 'none' } }
+      filters: { instructionType: { codeValue: name ?? 'none' } },
+      select:{id:true, name:true, description:true}
     };
   }
   get consignorLazyPayload(): any {
@@ -798,11 +824,18 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     return {
       sortBy: 'nameCode', sortOrder: 'asc',
       filters: { type: { codeValue: 'Consignor-Consignee' }, ...(customerId ? { customerId } : {}) },
-      include: {
+      select: {
         state: { select: { name: true } },
         city: { select: { name: true, clientWiseCity: { select: { pickupBranch: { select: { nameCode: true, id: true } }, deliveryBranch: { select: { nameCode: true, id: true } } } } } },
         postalCode: { select: { code: true } },
-        type: { select: { codeValue: true } }
+        type: { select: { codeValue: true } },
+        "address1": true,
+        "address2": true,
+        "locationName": true,
+        "id": true,
+        "code": true,
+        "name": true,
+        "nameCode": true,
       }
     };
   }
@@ -875,16 +908,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   private jobCache: Map<string, JobOption[]> = new Map();
 
 
+  
   async openAddConsignorConsigneePopup(type: string): Promise<void> {
-    const typeId = this.shipPointType?.value;
-    const typeLabel = this.shipPointType?.label;
-    if (!typeId) {
-      this.utilityService.showWarn(this.t('errorMessages.createShipPointType', 'Please Create a ShipPointType Consignor-Consignee first'));
-      return;
-    }
-    this.initialValue = { typeId: typeId, type: { "codeValue": typeLabel, id: typeId } };
-    this.showAddConsignorConsigneeDialog = true;
-    this.consignorConsigneeType = type;
+    this.loadShipPointType('', type);
   }
 
   submitConsignorConsignee(value: any) {
@@ -1578,93 +1604,33 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   }
 
 
-  onUOMTypeahead(event: any): void {
-    this.loadWeightUomOptions(event?.filter ?? '');
-  }
+  // ── Lazy-dropdown: UOM getters and payloads ──
+  get uomLazyEndpoint(): any { return this.endpoints.uom; }
+  readonly uomSelectPayload = {
+    id: true,
+    typeId: true,
+    description: true,
+    type: { select: { codeType: true, id: true } },
+    options: true,
+    optionDetails: true
+  };
+  readonly uomWeightLazyPayload = { sortBy: 'options', sortOrder: 'asc', filters: { type: { codeValue: 'Weight' } }, select: this.uomSelectPayload };
+  readonly uomVolumeLazyPayload = { sortBy: 'options', sortOrder: 'asc', filters: { type: { codeValue: 'Volume' } }, select: this.uomSelectPayload };
+  readonly rateBasisLazyPayload = {
+    sortBy: 'options',
+    sortOrder: 'asc',
+    filters: { type: { codeValue: 'Contract' } },
+    select: this.uomSelectPayload
+  };
 
-  loadWeightUomOptions(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrls.api + this.endpoints.uom;
-    const payload: any = {
-      filters: { type: { codeValue: 'Weight' } },
-      sortBy: 'options',
-      sortOrder: 'asc'
-    };
-
-    if (searchTerm) {
-      payload.filters.options = { contains: searchTerm };
-    }
-
-    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'options', payload)
-      .subscribe((response: any) => {
-        const options = (response?.data?.data || []).flatMap((i: any) =>
-          (i.optionDetails || []).map((o: any) => ({
-            label: o.aliasName || o.value,
-            value: o.value
-          }))
-        );
-        this.loadUomOptions.set(options);
-
-        const kgOpt = options.find((opt: any) =>
-          String(opt.value).toUpperCase() === 'KG' || String(opt.label).toUpperCase() === 'KG'
-        );
-        const defaultKg = kgOpt ? kgOpt.value : 'KG';
-
-        if (!this.bookingForm?.get('loadWeightUom')?.value) {
-          this.bookingForm?.patchValue({ loadWeightUom: defaultKg }, { emitEvent: false });
-        }
-
-        const isAddShipmentMode = this.editingShipmentIndex === -1 || this.editingShipmentIndex === null;
-        if (isAddShipmentMode && this.tempShipmentForm) {
-          if (!this.tempShipmentForm.get('weightUom')?.value) {
-            this.tempShipmentForm.patchValue({ weightUom: defaultKg }, { emitEvent: false });
-          }
-        }
-      }, (error: any) => {
-        this.loadUomOptions.set([]);
-      });
-  }
-
-  onVolumeUOMTypeahead(event: any): void {
-    this.loadVolumeUomOptions(event?.filter ?? '');
-  }
-
-  loadVolumeUomOptions(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrls.api + this.endpoints.uom;
-    const payload: any = {
-      filters: { type: { codeValue: 'Volume' } },
-      sortBy: 'options',
-      sortOrder: 'asc',
-    };
-
-    if (searchTerm) {
-      payload.filters.options = { contains: searchTerm };
-    }
-
-    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'options', payload)
-      .subscribe((response: any) => {
-        const options = (response?.data?.data || []).flatMap((i: any) =>
-          (i.optionDetails || []).map((o: any) => ({
-            label: o.aliasName || o.value,
-            value: o.value
-          }))
-        );
-        this.volumeUomOptions.set(options);
-
-        const cftOpt = options.find((opt: any) =>
-          String(opt.value).toUpperCase() === 'CFT' || String(opt.label).toUpperCase() === 'CFT'
-        );
-        const defaultCft = cftOpt ? cftOpt.value : 'CFT';
-
-        const isAddShipmentMode = this.editingShipmentIndex === -1 || this.editingShipmentIndex === null;
-        if (isAddShipmentMode && this.tempShipmentForm) {
-          if (!this.tempShipmentForm.get('volumeUom')?.value) {
-            this.tempShipmentForm.patchValue({ volumeUom: defaultCft }, { emitEvent: false });
-          }
-        }
-      }, () => {
-        this.volumeUomOptions.set([]);
-      });
-  }
+  uomResponseTransform = (response: any): any[] => {
+    return (response?.data?.data || []).flatMap((i: any) =>
+      (i.optionDetails || []).map((o: any) => ({
+        label: o.aliasName || o.value,
+        value: o.value
+      }))
+    );
+  };
 
   // Proper placement: temp form initializers after constructor, before ngOnInit
   private initializeTempForms(): void {
@@ -1916,8 +1882,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     // Check for edit mode from query parameters
     this.loadRoleBasedSecuTypeOptions();
     // this.loadInstructionTypeOptions();
-    this.loadWeightUomOptions();
-    this.loadVolumeUomOptions();
     this.route.queryParams.subscribe(params => {
       if (!this.hasInputContext()) {
         if (params['fromPage']) {
@@ -2289,7 +2253,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         if (!this.bookingJobs.length || options?.buildJobLegs) {
           this.fetchJobLegs();
         } else {
-          this.fetchJobLegs(true);
+          // this.fetchJobLegs(true);
         }
 
         if (gcTypeId) {
@@ -3061,9 +3025,11 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   onInstructionNameOptionSelect(item: any): void {
     if (!item) return;
-    this.selectedInstructionNameOption = item;
-    // Patch description with instruction name (existing behavior)
-    this.tempInstructionForm.patchValue({ description: item.name || '' }, { emitEvent: false });
+    this.tempInstructionForm.patchValue({ description: item?.description || '' }, { emitEvent: false });
+  }
+
+  onInstructionNameResponse(event: any): void {
+    this.selectedInstructionNameOptions = event || [];
   }
 
   onInstructionnameTypeahead(event: any): void {
@@ -3128,7 +3094,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   }
 
   shipPointType: any = null;
-  loadShipPointType(searchTerm: string = ''): void {
+  loadShipPointType(searchTerm: string = '', type:string=''): void {
     const endpoint = environment.baseUrls.api + this.endpoints.quickCode; // Set this in your endpoints
     const payload: any = {
       sortBy: 'codeValue',
@@ -3147,9 +3113,24 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
           label: item.codeValue || 'Unknown',
           value: item.id
         }))[0];
+        this.openAddConsignorConsigneeDialog(type);
       }, (error: any) => {
         this.shipPointType = null;
       });
+
+    
+  }
+
+  private openAddConsignorConsigneeDialog(type: string): void {
+    const typeId = this.shipPointType?.value;
+    const typeLabel = this.shipPointType?.label;
+    if (!typeId) {
+      this.utilityService.showWarn(this.t('errorMessages.createShipPointType', 'Please Create a ShipPointType Consignor-Consignee first'));
+      return;
+    }
+    this.initialValue = { typeId: typeId, type: { "codeValue": typeLabel, id: typeId }, customerId: this.bookingForm?.get('customerId')?.value };
+    this.showAddConsignorConsigneeDialog = true;
+    this.consignorConsigneeType = type;
   }
 
   private initializeOptions(): void {
@@ -3159,10 +3140,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     // articleLocation, ghu, material, chargeType) no longer need page-load API calls
     // — they fetch on demand when the dropdown is opened.
 
-    this.loadShipPointType(); // needed for add-consignor/consignee popup
+    // this.loadShipPointType(); // needed for add-consignor/consignee popup
     this.loadServiceTypeOptions(); // booking service table (not lazy dropdown)
     // this.loadServiveTypeOptions(); // booking service table (not lazy dropdown)
-    this.loadUOMIdOptions(); // weight/volume UOM — still p-dropdown
     // Initialize contract options with "Select Customer First" message
     this.customerContractOptions = [
       { label: 'Select Customer First', value: '', disabled: true }
@@ -3223,7 +3203,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     const values: any = {};
     if (control instanceof FormGroup) {
       Object.keys(control.controls).forEach(key => {
-        values[key] = control.get(key)?.value || null;
+        values[key] = control.get(key)?.value;
       });
     }
     return values;
@@ -6019,8 +5999,14 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       sortBy: 'nameCode',
       sortOrder: 'asc',
       filters: { 'goodsService': { 'codeValue': 'Services' }, itemType: { codeValue: 'Service' } },
-      include: {
-        hsnSacCode: { select: { gstRate: true, hsnSacCode: true } }
+      select: {
+        hsnSacCode: { select: { gstRate: true, hsnSacCode: true } },
+        "itemId": true,
+        "itemCode": true,
+        "itemName": true,
+        "nameCode": true,
+        "description": true,
+        id:true,
       }
     };
     if (searchTerm) {
@@ -6040,35 +6026,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         this.chargeTypeOptions.set([]);
       });
   }
-  // Typeahead handler and loader for UOM
-  onRateBasisCodeTypeahead(event: any): void {
-    this.loadUOMIdOptions(event?.filter ?? '');
-  }
-  loadUOMIdOptions(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrls.api + this.endpoints.uom; // Set this in your endpoints
-    const payload: any = {
-      sortBy: 'options',
-      sortOrder: 'asc',
-      filters: { type: { codeValue: 'Contract' } }
-    };
-    if (searchTerm) {
-      payload.filters.label = { contains: searchTerm };
-    }
-    if (payload.filter) {
-      delete payload.filter;
-    }
-    this.commonFunctionService.typeaheadDropdown(endpoint, searchTerm, 'label', payload)
-      .subscribe((response: any) => {
-        this.rateBasisCodeIdOptions.set((response?.data?.data || []).flatMap((i: any) =>
-          (i.optionDetails || []).map((o: any) => ({
-            label: o.aliasName || o.value,
-            value: o.value
-          }))
-        ));
-      }, (error: any) => {
-        this.rateBasisCodeIdOptions.set([]);
-      });
-  }
+
 
   onServiceTypeDropdownTypeahead(event: any): void {
     this.loadServiceTypeOptions(event?.filter ?? '');
@@ -6699,61 +6657,14 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       sortBy: 'nameCode',
       sortOrder: 'asc',
       filters: {},
-      include: {
-        "rateCharts": {
-          "include": {
-            "service": {
-              "select": {
-                "nameCode": true
-              }
-            },
-            "chargeType": {
-              "select": {
-                "nameCode": true
-              }
-            },
-            "subService": {
-              "select": {
-                "name": true
-              }
-            },
-            "materialType": {
-              "select": {
-                "nameCode": true
-              }
-            },
-            "vehicleType": {
-              "select": {
-                "vehicleType": true
-              }
-            }
-          }
-        },
-        "ntRateCharts": {
-          "include": {
-            "service": {
-              "select": {
-                "nameCode": true
-              }
-            },
-            "chargeType": {
-              "select": {
-                "nameCode": true
-              }
-            },
-            "subService": {
-              "select": {
-                "name": true
-              }
-            },
-            "materialType": {
-              "select": {
-                "nameCode": true
-              }
-            }
-          }
-        }
-      },
+      select: {
+        "id": true,
+        "type": true,
+        "standardContract": true,
+        "contractName": true,
+        contractCode: true,
+        "nameCode": true,
+      }      
     };
 
     if (customerId) {

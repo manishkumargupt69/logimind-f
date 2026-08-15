@@ -26,9 +26,9 @@
                         <span class="text-red-500">*</span>
                     </label>
                     <p-datepicker #fromCalendar formControlName="fromDate" inputId="fromDate" name="fromDate"
-                        [showIcon]="true" [placeholder]="'Select From Date'" required [disabled]="viewOnly"
+                        [showIcon]="true" [showOnFocus]="false" [placeholder]="'Select From Date'" required [disabled]="viewOnly"
                         [ngClass]="{'border-red-500': (submitted && form.get('fromDate')?.invalid) || dateError}"
-                        [dateFormat]="'dd-M-yy'" [appendTo]="'body'" (onSelect)="validateDates()"
+                        dateFormat="dd-M-yy" [appendTo]="'body'" (onSelect)="validateDates()"
                         [style]="{ width: '100%' }"></p-datepicker>
                     <div *ngIf="submitted && form.get('fromDate')?.invalid" class="text-red-500 text-xs mt-1">
                         From Date is required
@@ -41,10 +41,10 @@
                         To Date
                         <span class="text-red-500">*</span>
                     </label>
-                    <p-datepicker formControlName="toDate" inputId="toDate" name="toDate" [showIcon]="true"
+                    <p-datepicker formControlName="toDate" inputId="toDate" name="toDate" [showIcon]="true" [showOnFocus]="false"
                         [placeholder]="'Select To Date'" required [disabled]="viewOnly"
                         [ngClass]="{'border-red-500': (submitted && form.get('toDate')?.invalid) || dateError}"
-                        [dateFormat]="'dd-M-yy'" [appendTo]="'body'" (onSelect)="validateDates()"
+                        dateFormat="dd-M-yy" [appendTo]="'body'" (onSelect)="validateDates()"
                         [style]="{ width: '100%' }"></p-datepicker>
                     <div *ngIf="submitted && form.get('toDate')?.invalid" class="text-red-500 text-xs mt-1">
                         To Date is required
