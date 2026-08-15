@@ -37,6 +37,10 @@ export class FleetMaintenanceService {
     return this.apiClient.post<any>(JOB_SHEET_MANAGMENT_ENDPOINTS.GET_ALL, payload);
   }
 
+  getJobSheetDetail(id: string, payload: any = {}): Observable<any> {
+    return this.apiClient.post<any>(`${JOB_SHEET_MANAGMENT_ENDPOINTS.GET_DETAIL}/${id}`, payload);
+  }
+
   startWork(id: string, data: any): Observable<any> {
     return this.apiClient.put<any>(`${JOBSHEET_MECHANIC_WORK.START}/${id}`, data);
   }

@@ -110,6 +110,8 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
   issueRemarks: string = '';
   inventoryStockQty: number = 0;
   issueSerialNos: string[] = [];
+  issueItemsList: any[] = [];
+  currentIssueIndex: number = 0;
 
   // Serial No Dialog State (Shared app-serial-no-dialog component)
   serialDialogVisible = false;
@@ -124,6 +126,8 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
   returnedQty: number | null = null;
   returnRemarks: string = '';
   returnSerialNos: string[] = [];
+  returnItemsList: any[] = [];
+  currentReturnIndex: number = 0;
 
   // Inline Edit Remarks / Issue State
   showInlineRemarksDialog = false;
@@ -259,7 +263,7 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
           }
         },
         jobSheet: { select: { jobSheetNumber: true, locationId: true } },
-        item: { select: { itemCode: true, itemName: true, id: true, serialNumber: true } },
+        item: { select: { itemCode: true, itemName: true, id: true, serialNumber: true, uom: true } },
         store: { select: { id: true, storeName: true } },
         itemSubGroup: {
           select: {
@@ -312,7 +316,7 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
           }
         },
         jobSheet: { select: { jobSheetNumber: true, locationId: true } },
-        item: { select: { itemCode: true, itemName: true, id: true, serialNumber: true } },
+        item: { select: { itemCode: true, itemName: true, id: true, serialNumber: true, uom: true } },
         store: { select: { id: true, storeName: true } },
         itemSubGroup: {
           select: {
@@ -503,6 +507,49 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
     return !!(materialOrRow.item?.serialNumber === true || materialOrRow.serialNumber === true);
   }
 
+  getUomDisplay(material: any): string {
+    if (!material) return '—';
+    if (material.uomName) return material.uomName;
+    if (material.uom) {
+      if (typeof material.uom === 'object') {
+        return material.uom.codeValue || material.uom.name || material.uom.id || '—';
+      }
+      return String(material.uom);
+    }
+    if (material.item?.uom) {
+      if (typeof material.item.uom === 'object') {
+        return material.item.uom.codeValue || material.item.uom.name || material.item.uom.id || '—';
+      }
+      return String(material.item.uom);
+    }
+    if (material.item?.uomName) return material.item.uomName;
+    return '—';
+  }
+
+  getInventoryStatusDisplay(material: any): string {
+    if (!material) return '—';
+    if (material.inventoryStatus) {
+      if (typeof material.inventoryStatus === 'object') {
+        return material.inventoryStatus.nameCode || material.inventoryStatus.status || material.inventoryStatus.code || '—';
+      }
+      return String(material.inventoryStatus);
+    }
+    if (material.inventoryStatusName) return material.inventoryStatusName;
+    return '—';
+  }
+
+  getStockStatusDisplay(material: any): string {
+    if (!material) return '—';
+    if (material.stockStatus) {
+      if (typeof material.stockStatus === 'object') {
+        return material.stockStatus.nameCode || material.stockStatus.status || material.stockStatus.code || '—';
+      }
+      return String(material.stockStatus);
+    }
+    if (material.stockStatusName) return material.stockStatusName;
+    return '—';
+  }
+
   trackByIndex(index: number): number {
     return index;
   }
@@ -596,16 +643,40 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
   // --- Issue Material Logic ---
   onIssueMaterial(selectedRow: any) {
     const rows = Array.isArray(selectedRow) ? selectedRow : (selectedRow ? [selectedRow] : []);
+    if (rows.length === 0 && this.pendingLastSelectedRows.length > 0) {
+      rows.push(...this.pendingLastSelectedRows);
+    }
     if (rows.length === 0) {
       this.utilityService.showWarn(this.t('errorMessages.selectSingleRecord', 'Please select a record.'));
       return;
     }
-    if (rows.length > 1) {
-      this.utilityService.showWarn(this.t('errorMessages.selectSingleRecordOnly', 'Please select only one record.'));
-      return;
+
+    if (this.pendingLastSelectedRows.length > 1) {
+      this.issueItemsList = [...this.pendingLastSelectedRows];
+      this.currentIssueIndex = 0;
+    } else {
+      const targetRow = rows[0];
+      if (this.pendingRowData && this.pendingRowData.length > 0) {
+        this.issueItemsList = [...this.pendingRowData];
+        const foundIndex = this.pendingRowData.findIndex(r => r.id === targetRow.id);
+        this.currentIssueIndex = foundIndex >= 0 ? foundIndex : 0;
+      } else {
+        this.issueItemsList = [targetRow];
+        this.currentIssueIndex = 0;
+      }
     }
 
-    this.selectedMaterialForIssue = rows[0];
+    this.loadIssueItemByIndex(this.currentIssueIndex);
+    this.showIssueDialog = true;
+  }
+
+  loadIssueItemByIndex(index: number): void {
+    if (!this.issueItemsList || index < 0 || index >= this.issueItemsList.length) {
+      return;
+    }
+    this.currentIssueIndex = index;
+    this.selectedMaterialForIssue = this.issueItemsList[index];
+
     const pending = this.selectedMaterialForIssue.pendingQty ??
       ((this.selectedMaterialForIssue.approvedQty ?? 0) - (this.selectedMaterialForIssue.issuedQty ?? 0));
     this.issueQty = pending > 0 ? pending : 0;
@@ -641,8 +712,18 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
         }
       });
     }
+  }
 
-    this.showIssueDialog = true;
+  onPreviousIssueItem(): void {
+    if (this.currentIssueIndex > 0) {
+      this.loadIssueItemByIndex(this.currentIssueIndex - 1);
+    }
+  }
+
+  onNextIssueItem(): void {
+    if (this.currentIssueIndex < this.issueItemsList.length - 1) {
+      this.loadIssueItemByIndex(this.currentIssueIndex + 1);
+    }
   }
 
   confirmIssue() {
@@ -686,10 +767,16 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
     this.materialAgainstJobsheetService.issueMaterial(payload).subscribe({
       next: () => {
         this.utilityService.showSuccess(this.t('successMessages.materialIssued', 'Material issued successfully.'));
-        this.showIssueDialog = false;
         this.isSubmitting = false;
         this.issueSerialNos = [];
         this.getPendingData(this.pendingLastPayload);
+
+        // Advance to next item or close dialog if all processed
+        if (this.currentIssueIndex < this.issueItemsList.length - 1) {
+          this.loadIssueItemByIndex(this.currentIssueIndex + 1);
+        } else {
+          this.showIssueDialog = false;
+        }
       },
       error: (err) => {
         this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToIssueMaterial', 'Failed to issue material.'));
@@ -957,16 +1044,40 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
   // --- Return Material Logic ---
   onReturnMaterial(selectedRow: any) {
     const rows = Array.isArray(selectedRow) ? selectedRow : (selectedRow ? [selectedRow] : []);
+    if (rows.length === 0 && this.returnLastSelectedRows.length > 0) {
+      rows.push(...this.returnLastSelectedRows);
+    }
     if (rows.length === 0) {
       this.utilityService.showWarn(this.t('errorMessages.selectSingleRecord', 'Please select a record.'));
       return;
     }
-    if (rows.length > 1) {
-      this.utilityService.showWarn(this.t('errorMessages.selectSingleRecordOnly', 'Please select only one record.'));
-      return;
+
+    if (this.returnLastSelectedRows.length > 1) {
+      this.returnItemsList = [...this.returnLastSelectedRows];
+      this.currentReturnIndex = 0;
+    } else {
+      const targetRow = rows[0];
+      if (this.returnRowData && this.returnRowData.length > 0) {
+        this.returnItemsList = [...this.returnRowData];
+        const foundIndex = this.returnRowData.findIndex(r => r.id === targetRow.id);
+        this.currentReturnIndex = foundIndex >= 0 ? foundIndex : 0;
+      } else {
+        this.returnItemsList = [targetRow];
+        this.currentReturnIndex = 0;
+      }
     }
 
-    this.selectedMaterialForReturn = rows[0];
+    this.loadReturnItemByIndex(this.currentReturnIndex);
+    this.showReturnDialog = true;
+  }
+
+  loadReturnItemByIndex(index: number): void {
+    if (!this.returnItemsList || index < 0 || index >= this.returnItemsList.length) {
+      return;
+    }
+    this.currentReturnIndex = index;
+    this.selectedMaterialForReturn = this.returnItemsList[index];
+
     const toBeReturned = this.selectedMaterialForReturn.toBeReturnedQty ?? 0;
     this.returnedQty = toBeReturned > 0 ? toBeReturned : 0;
     this.returnRemarks = '';
@@ -1001,8 +1112,18 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
         }
       });
     }
+  }
 
-    this.showReturnDialog = true;
+  onPreviousReturnItem(): void {
+    if (this.currentReturnIndex > 0) {
+      this.loadReturnItemByIndex(this.currentReturnIndex - 1);
+    }
+  }
+
+  onNextReturnItem(): void {
+    if (this.currentReturnIndex < this.returnItemsList.length - 1) {
+      this.loadReturnItemByIndex(this.currentReturnIndex + 1);
+    }
   }
 
   confirmReturn() {
@@ -1040,10 +1161,16 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
     this.materialAgainstJobsheetService.returnMaterial(payload).subscribe({
       next: () => {
         this.utilityService.showSuccess(this.t('successMessages.materialReturned', 'Material returned successfully.'));
-        this.showReturnDialog = false;
         this.isSubmittingReturn = false;
         this.returnSerialNos = [];
         this.getReturnData(this.returnLastPayload);
+
+        // Advance to next item or close dialog if all processed
+        if (this.currentReturnIndex < this.returnItemsList.length - 1) {
+          this.loadReturnItemByIndex(this.currentReturnIndex + 1);
+        } else {
+          this.showReturnDialog = false;
+        }
       },
       error: (err) => {
         this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToReturnMaterial', 'Failed to return material.'));
