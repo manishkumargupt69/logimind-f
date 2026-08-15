@@ -411,6 +411,7 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
   // --- Inline Mechanic Assignment State ---
   showManageMechanicsDialog = false;
   activeRowIndex: number | null = null;
+  activeWorkItemIndex = 0;
   activeWorkGroupId: string | null = null;
   activeWorkGroupName = '';
   activeWorkItemId: string | null = null;
@@ -447,39 +448,63 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
   }
 
   openManageMechanics(row: FormGroup): void {
+    const rows = this.pmTableData();
+    const index = rows.findIndex(r => r === row || (r.get('workItemId')?.value && r.get('workItemId')?.value === row.get('workItemId')?.value));
+    this.activeWorkItemIndex = index >= 0 ? index : 0;
+    this.loadWorkItemByIndex(this.activeWorkItemIndex);
+    this.showManageMechanicsDialog = true;
+  }
+
+  loadWorkItemByIndex(index: number): void {
+    const rows = this.pmTableData();
+    if (!rows || index < 0 || index >= rows.length) return;
+
+    this.activeWorkItemIndex = index;
+    const row = rows[index];
     const workGroupId = row.get('workGroupId')?.value;
     const workGroupName = row.get('workGroupName')?.value;
 
-    if (!workGroupId) {
-      this.utilityService.showWarn(this.t('toast.selectWorkGroupFirst', 'Please select a Work Group first'));
-      return;
-    }
-
-    this.activeRowIndex = null; // We don't rely on index anymore
-    this.activeWorkGroupId = workGroupId;
+    this.activeWorkGroupId = workGroupId || null;
     this.activeWorkGroupName = workGroupName || '';
-
     this.activeWorkItemId = row?.get('workItemId')?.value || null;
     this.activeWorkItemName = row?.get('workItemName')?.value || '';
 
     this.selectedMechanicId = null;
     this.selectedMechanicDetails = null;
     this.filteredMechanics = [];
-    this.showManageMechanicsDialog = true;
     this.mechanicLoading = true;
     this.cdr.markForCheck();
 
-    this.facade.searchMechanics(workGroupId).subscribe({
-      next: (options) => {
-        this.filteredMechanics = options;
-        this.mechanicLoading = false;
-        this.cdr.markForCheck();
-      },
-      error: () => {
-        this.mechanicLoading = false;
-        this.cdr.markForCheck();
-      }
-    });
+    if (workGroupId) {
+      this.facade.searchMechanics(workGroupId).subscribe({
+        next: (options) => {
+          this.filteredMechanics = options;
+          this.mechanicLoading = false;
+          this.cdr.markForCheck();
+        },
+        error: () => {
+          this.filteredMechanics = [];
+          this.mechanicLoading = false;
+          this.cdr.markForCheck();
+        }
+      });
+    } else {
+      this.mechanicLoading = false;
+      this.cdr.markForCheck();
+    }
+  }
+
+  onPreviousWorkItem(): void {
+    if (this.activeWorkItemIndex > 0) {
+      this.loadWorkItemByIndex(this.activeWorkItemIndex - 1);
+    }
+  }
+
+  onNextWorkItem(): void {
+    const rows = this.pmTableData();
+    if (this.activeWorkItemIndex < rows.length - 1) {
+      this.loadWorkItemByIndex(this.activeWorkItemIndex + 1);
+    }
   }
 
   onMechanicSelect(event: any): void {
@@ -502,6 +527,7 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
     );
 
     if (alreadyAssigned) {
+      this.utilityService.showWarn(this.t('warnMessages.mechanicAlreadyAssigned', 'Mechanic is already assigned to this work item'));
       this.selectedMechanicId = null;
       this.selectedMechanicDetails = null;
       this.cdr.markForCheck();

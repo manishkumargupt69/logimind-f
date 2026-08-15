@@ -82,8 +82,8 @@
         </div>
         <div class="form-field">
           <label for="dateTime">Date &amp; Time</label>
-          <p-datepicker id="dateTime" appendTo="body" formControlName="dateTime" [dateFormat]="'dd-M-yy'"
-            [showTime]="true" [showIcon]="true" placeholder="Select date &amp; time">
+          <p-datepicker id="dateTime" appendTo="body" formControlName="dateTime" dateFormat="dd-M-yy"
+            [showTime]="true" [hourFormat]="'12'" [showIcon]="true" [showOnFocus]="false" placeholder="Select date &amp; time">
           </p-datepicker>
         </div>
         <div class="form-field" *ngIf="selectedVehicleCapacity !== null">

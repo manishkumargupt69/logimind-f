@@ -49,7 +49,7 @@
         <div class="form-field col-span-3">
             <label for="gsrnDate" class="form-label">GSRN Date <span style="color: black">*</span></label>
             <p-datepicker id="gsrnDate" appendTo="body" formControlName="gsrnDate" dateFormat="dd-M-yy" placeholder="Select GSRN Date"
-                class="w-full" [disabled]="isReadOnly" [showIcon]="!isReadOnly" [showOnFocus]="!isReadOnly"
+                class="w-full" [disabled]="isReadOnly" [showIcon]="true" [showOnFocus]="false"
                 [readonlyInput]="isReadOnly" [style]="{
                             'width': '100%'
                             }">
@@ -75,7 +75,7 @@
             <label for="deliveryChallanDate" class="form-label"> Delivery Challan Date</label>
             <p-datepicker id="deliveryChallanDate" appendTo="body" formControlName="deliveryChallanDate" dateFormat="dd-M-yy"
                 placeholder="Select Delivery Challan Date" class="w-full" [disabled]="isReadOnly"
-                [showIcon]="!isReadOnly" [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly" [style]="{
+                [showIcon]="true" [showOnFocus]="false" [readonlyInput]="isReadOnly" [style]="{
                             'width': '100%'
                             }">
             </p-datepicker>
@@ -91,8 +91,8 @@
             *ngIf="getGsrnBasisLabel(gsrnForm.get('gsrnBasisId')?.value) === 'Invoice'">
             <label for="invoiceDate" class="form-label"> Invoice Date</label>
             <p-datepicker id="invoiceDate" appendTo="body" formControlName="invoiceDate" dateFormat="dd-M-yy"
-                placeholder="Select Invoice Date" class="w-full" [disabled]="isReadOnly" [showIcon]="!isReadOnly"
-                [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly" [style]="{
+                placeholder="Select Invoice Date" class="w-full" [disabled]="isReadOnly" [showIcon]="true"
+                [showOnFocus]="false" [readonlyInput]="isReadOnly" [style]="{
                             'width': '100%'
                             }">
             </p-datepicker>

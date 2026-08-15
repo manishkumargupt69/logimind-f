@@ -25,7 +25,7 @@
     <div class="vehicle-field">
       <label class="block mb-2 font-medium">Issue Date</label>
       <p-datepicker [ngModel]="commonIssueDate()" (ngModelChange)="commonIssueDate.set($event)" dateFormat="dd-M-yy"
-        appendTo="body" [showIcon]="true" [showTime]="true" hourFormat="24">
+        appendTo="body" [showIcon]="true" [showOnFocus]="false" [showTime]="true" [hourFormat]="'12'">
       </p-datepicker>
     </div>
   </div>
@@ -1075,8 +1075,8 @@
       <form [formGroup]="receiptForm" class="receipt-form">
         <div class="field">
           <label>Receipt Date & Time</label>
-          <p-datepicker formControlName="receiptDate" dateFormat="dd-M-yy" appendTo="body" [showIcon]="true"
-            [showTime]="true" hourFormat="24" styleClass="w-full" [style]="{ 'width': '100%' }"></p-datepicker>
+          <p-datepicker formControlName="receiptDate" dateFormat="dd-M-yy" appendTo="body" [showIcon]="true" [showOnFocus]="false"
+            [showTime]="true" [hourFormat]="'12'" styleClass="w-full" [style]="{ 'width': '100%' }"></p-datepicker>
         </div>
 
         <div class="field">

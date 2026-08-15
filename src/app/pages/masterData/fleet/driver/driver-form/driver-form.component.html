@@ -30,7 +30,7 @@
                   <span *ngIf="field.required" class="required">*</span>
                 </label>
                 <p-datepicker [inputId]="field.control" [formControlName]="field.control" dateFormat="dd-M-yy"
-                  appendTo="body" [showIcon]="!isReadOnly" [showOnFocus]="!isReadOnly" [readonlyInput]="isReadOnly"
+                  appendTo="body" [showIcon]="true" [showOnFocus]="false" [readonlyInput]="isReadOnly"
                   [disabled]="isReadOnly"
                   [placeholder]="t((field.placeholderKey || 'placeholder.selectDate'), (field.placeholderFallback || 'Select Date'))"
                   [style]="{ width: '100%' }">
@@ -198,7 +198,7 @@
               <ng-container *ngSwitchCase="'date'">
                 <label [for]="field.control" class="form-label">{{ t(field.labelKey, field.labelFallback) }}</label>
                 <p-datepicker [inputId]="field.control" [formControlName]="field.control" dateFormat="dd-M-yy"
-                  appendTo="body" [showIcon]="!isReadOnly" [readonlyInput]="isReadOnly" [disabled]="isReadOnly"
+                  appendTo="body" [showIcon]="true" [showOnFocus]="false" [readonlyInput]="isReadOnly" [disabled]="isReadOnly"
                   [placeholder]="t((field.placeholderKey || 'placeholder.selectDate'), (field.placeholderFallback || 'Select Date'))"
                   [style]="{ width: '100%' }">
                 </p-datepicker>

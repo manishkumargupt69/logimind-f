@@ -108,7 +108,7 @@ import { primeNgModules } from '@/importPrimeNg';
                     <p-autocomplete [(ngModel)]="selectedAutoValue" [suggestions]="autoFilteredValue" optionLabel="name" placeholder="Search" (completeMethod)="filterCountry($event)" />
 
                     <div class="font-semibold text-xl">DatePicker</div>
-                    <p-datepicker [showButtonBar]="true" appendTo="body" [showIcon]="true" [(ngModel)]="calendarValue"></p-datepicker>
+                    <p-datepicker [showButtonBar]="true" appendTo="body" [showIcon]="true" [showOnFocus]="false" dateFormat="dd-M-yy" [(ngModel)]="calendarValue"></p-datepicker>
 
                     <div class="font-semibold text-xl">InputNumber</div>
                     <p-inputnumber [(ngModel)]="inputNumberValue" showButtons mode="decimal"></p-inputnumber>

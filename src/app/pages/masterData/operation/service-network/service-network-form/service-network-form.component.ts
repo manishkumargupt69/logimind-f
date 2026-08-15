@@ -16,6 +16,8 @@ import { CommonFunctionService } from '@/shared/services/common-function.service
 import { TooltipModule } from 'primeng/tooltip';
 import { CheckboxModule } from 'primeng/checkbox';
 import { ServiceNetworkService } from '../service-network.service';
+import { LazyDropdownComponent } from 'src/app/shared/lazy-dropdown/lazy-dropdown.component';
+import { QUICK_CODE_ENDPOINTS, SERVICE_ENDPOINTS, SUB_SERVICE_ENDPOINTS, TRANSPORT_ROUTE_ENDPOINTS } from '@/apiEndPoint';
 
 @Component({
   selector: 'app-service-network-form',
@@ -28,7 +30,8 @@ import { ServiceNetworkService } from '../service-network.service';
     ButtonModule,
     ConfirmDialogModule,
     TooltipModule,
-    CheckboxModule
+    CheckboxModule,
+    LazyDropdownComponent
   ],
   providers: [ConfirmationService],
   templateUrl: './service-network-form.component.html',
@@ -37,13 +40,8 @@ import { ServiceNetworkService } from '../service-network.service';
 
 export class ServiceNetworkFormComponent implements OnInit {
   selectedTransportModeIdForNewLeg: string = '';
-  public initialValue: any = null;
+  editId: string | null = null;
   form!: FormGroup;
-  geoTypeOptions: any[] = [];
-  fromGeoNameOptions: any[] = [];
-  toGeoNameOptions: any[] = [];
-  serviceOptions: any[] = [];
-  subServiceOptions: any[] = [];
   transportModeOptions: any[] = [];
   routeOptions: any[] = [];
   private commonFunctionService = inject(CommonFunctionService);
@@ -52,41 +50,20 @@ export class ServiceNetworkFormComponent implements OnInit {
   private serviceNetworkService = inject(ServiceNetworkService);
   readonly t = this.translationService.translate.bind(this.translationService);
   viewOnly = false;
-
   newLegForm: FormGroup;
-
-  geoTypeEndpoints: { [key: string]: { endpoint: string; optionLabel: (item: any) => string; optionValue: string; payload: any } } = {
-    'State': {
-      endpoint: 'state/search-state',
-      optionLabel: (item: any) => `${item.code} - ${item.name}`,
-      optionValue: 'name',
-      payload: { sortBy: 'nameCode', sortOrder: 'asc' }
-    },
-    'City': {
-      endpoint: 'city/search-city',
-      optionLabel: (item: any) => item.name,
-      optionValue: 'name',
-      payload: { sortBy: 'name', sortOrder: 'asc' }
-    },
-    'District': {
-      endpoint: 'district/search-district',
-      optionLabel: (item: any) => item.name,
-      optionValue: 'name',
-      payload: { sortBy: 'name', sortOrder: 'asc' }
-    },
-    'Country': {
-      endpoint: 'country/search-country',
-      optionLabel: (item: any) => `${item.code} - ${item.name}`,
-      optionValue: 'name',
-      payload: { sortBy: 'nameCode', sortOrder: 'asc' }
-    },
-    'ShipPoint': {
-      endpoint: 'shipPoint/search-shipPoint',
-      optionLabel: (item: any) => item.name,
-      optionValue: 'name',
-      payload: {}
-    }
-  };
+  geoTypeEndpoint = QUICK_CODE_ENDPOINTS.GET_ALL;
+  readonly geoTypePayload = { filters: { codeType: 'Geo' }, sortBy: 'codeValue', sortOrder: 'asc' };
+  fromToGeoEndpoint: string = '';
+  fromToGeoPayload: any = {};
+  fromToGeoOptionLabel: string = 'name';
+  fromToGeoOptionValue: string = 'name';
+  showGeoDropdowns = true;
+  serviceEndpoint = SERVICE_ENDPOINTS.GET_ALL;
+  readonly servicePayload = { sortBy: 'nameCode', sortOrder: 'asc' };
+  subServiceEndpoint = SUB_SERVICE_ENDPOINTS.GET_ALL;
+  subServicePayload: any = {};
+  selectedServiceOption: any = null;
+  selectedSubServiceOption: any = null;
 
   constructor(
     private fb: FormBuilder,
@@ -110,9 +87,9 @@ export class ServiceNetworkFormComponent implements OnInit {
   }
 
   ngOnInit() {
-    // Prefill for edit/view mode
-    this.initialValue = (window.history.state && window.history.state.initialValue) ? window.history.state.initialValue : null;
-    this.viewOnly = !!(window.history.state && window.history.state.viewOnly);
+    const state = window.history.state;
+    this.viewOnly = !!(state && state.viewOnly);
+    this.editId = state?.row?.id || null;
 
     // Listen for routeId changes in the new leg form to auto-populate fields
     this.newLegForm.get('routeId')?.valueChanges.subscribe((routeId: any) => {
@@ -143,64 +120,18 @@ export class ServiceNetworkFormComponent implements OnInit {
       network: this.fb.array([])
     }, { validators: [this.geoNamesNotSameValidator()] });
 
-    // ... (rest of ngOnInit stays same, just API calls don't have uiLabel)
-
-    if (this.initialValue) {
-      this.form.patchValue({
-        name: this.initialValue.name || '',
-        geoType: this.initialValue.geoType || null,
-        fromGeoName: this.initialValue.fromGeoName || null,
-        toGeoName: this.initialValue.toGeoName || null,
-        serviceId: this.initialValue.serviceId || null,
-        subServiceId: this.initialValue.subServiceId || null,
-        pickupAndDelivery: this.initialValue.pickupAndDelivery || false
+    if (this.editId) {
+      const payload = {
+        include: {
+          serviceType: { select: { nameCode: true } },
+          subServiceType: { select: { name: true } },
+          network: { include: { route: { select: { name: true } } } }
+        }
+      }
+      this.serviceNetworkService.detailServiceNetwork(this.editId, payload).subscribe(res => {
+        const data = res?.data?.data;
+        this.patchDetailData(data);
       });
-
-      if (this.initialValue.geoType && this.geoTypeEndpoints[this.initialValue.geoType]) {
-        const config = this.geoTypeEndpoints[this.initialValue.geoType];
-        this.http.post<any>(
-          environment.baseUrls.api + config.endpoint,
-          { ...config.payload, filters: { name: { in: [this.initialValue.fromGeoName, this.initialValue.toGeoName] } } }
-        ).subscribe(res => {
-          const arr = res?.data?.data || [];
-          this.fromGeoNameOptions = arr.map((item: any) => ({ label: config.optionLabel(item), value: item[config.optionValue] }));
-          this.toGeoNameOptions = [...this.fromGeoNameOptions];
-          this.cdr.markForCheck();
-        });
-      }
-
-      if (this.initialValue.serviceId) {
-        this.http.post<any>(
-          environment.baseUrls.api + 'subService/search-subService',
-          {
-            filters: {
-              serviceMasterId: {
-                equals: this.initialValue.serviceId
-              }
-            },
-            sortBy: 'name',
-            sortOrder: 'asc'
-          }
-        ).subscribe(res => {
-          const arr = res?.data?.data || [];
-          this.subServiceOptions = arr.map((item: any) => ({ label: item.name, value: item.id }));
-          this.cdr.markForCheck();
-        });
-      }
-
-      if (Array.isArray(this.initialValue.network) && this.initialValue.network.length > 0) {
-        const arr = this.form.get('network') as FormArray;
-        this.initialValue.network.forEach((leg: any) => {
-          arr.push(this.fb.group({
-            routeId: [leg.routeId, Validators.required],
-            from: [leg.from, Validators.required],
-            to: [leg.to, Validators.required],
-            mode: [leg.mode, Validators.required],
-            transitTime: [leg.transitTime || 0, [Validators.required, Validators.min(0)]],
-            googleKm: [leg.googleKm || 0]
-          }));
-        });
-      }
     }
 
     this.form.get('fromGeoName')?.valueChanges.subscribe(() => this.updateNetworkName());
@@ -208,68 +139,26 @@ export class ServiceNetworkFormComponent implements OnInit {
     this.form.get('serviceId')?.valueChanges.subscribe(() => this.updateNetworkName());
     this.form.get('subServiceId')?.valueChanges.subscribe(() => this.updateNetworkName());
 
-    // Load dropdown options (API calls - no uiLabel)
-    this.http.post<any>(
-      environment.baseUrls.api + 'quick/search-generalCode',
-      { filters: { codeType: 'Geo' }, sortBy: 'codeValue', sortOrder: 'asc' }
-    ).subscribe(res => {
-      this.geoTypeOptions = res?.data?.data?.map((item: any) => ({ label: item.codeValue, value: item.codeValue }));
-      this.cdr.markForCheck();
-    });
-
-    this.http.post<any>(
-      environment.baseUrls.api + 'service/search-service',
-      { sortBy: 'nameCode', sortOrder: 'asc' }
-    ).subscribe(res => {
-      this.serviceOptions = res?.data?.data?.map((item: any) => ({ label: item.nameCode, value: item.id }));
-      this.cdr.markForCheck();
-    });
-
     this.routeOptions = [];
-    this.subServiceOptions = [];
-
     this.form.get('geoType')?.valueChanges.subscribe((geoType: string) => {
-      this.fromGeoNameOptions = [];
-      this.toGeoNameOptions = [];
-      if (geoType && this.geoTypeEndpoints[geoType]) {
-        const config = this.geoTypeEndpoints[geoType];
-        this.http.post<any>(
-          environment.baseUrls.api + config.endpoint,
-          config.payload
-        ).subscribe(res => {
-          const arr = res?.data?.data || [];
-          this.fromGeoNameOptions = arr.map((item: any) => ({ label: config.optionLabel(item), value: item[config.optionValue] }));
-          this.toGeoNameOptions = [...this.fromGeoNameOptions];
-          this.cdr.markForCheck();
-        });
-      }
-    });
+      this.form.get('fromGeoName')?.setValue(null, { emitEvent: false });
+      this.form.get('toGeoName')?.setValue(null, { emitEvent: false });
+      this.setGeoDropdownConfig(geoType);
+      this.networkArray.clear();
+      this.newLegForm.reset({}, { emitEvent: false });
+      this.form.updateValueAndValidity();
 
-    this.form.get('serviceId')?.valueChanges.subscribe((serviceId: string) => {
-      this.subServiceOptions = [];
-      if (serviceId) {
-        this.http.post<any>(
-          environment.baseUrls.api + 'subService/search-subService',
-          {
-            filters: {
-              serviceMasterId: {
-                equals: serviceId
-              }
-            },
-            sortBy: 'name',
-            sortOrder: 'asc'
-          }
-        ).subscribe(res => {
-          const arr = res?.data?.data || [];
-          this.subServiceOptions = arr.map((item: any) => ({ label: item.name, value: item.id }));
-          this.cdr.markForCheck();
-        });
-      }
+      this.showGeoDropdowns = false;
+      this.cdr.detectChanges();
+      setTimeout(() => {
+        this.showGeoDropdowns = true;
+        this.cdr.markForCheck();
+      });
     });
 
     this.http.post<any>(
-      environment.baseUrls.api + 'transportRoute/search-transport',
-      { sortBy: 'name', sortOrder: 'asc', include: { transportMode: true } }
+      environment.baseUrls.api + TRANSPORT_ROUTE_ENDPOINTS.GET_ALL,
+      { sortBy: 'name', sortOrder: 'asc', include: { transportMode: true }, page: 1, limit: 10 }
     ).subscribe(res => {
       const arr = res?.data?.data || [];
       this.routeOptions = arr.map((item: any) => ({ label: item.name, value: item.id, data: item }));
@@ -284,6 +173,103 @@ export class ServiceNetworkFormComponent implements OnInit {
     });
   }
 
+  private setGeoDropdownConfig(geoType: string) {
+    if (geoType === 'State') {
+      this.fromToGeoEndpoint = 'state/search-state';
+      this.fromToGeoPayload = { sortBy: 'nameCode', sortOrder: 'asc' };
+      this.fromToGeoOptionLabel = 'nameCode';
+      this.fromToGeoOptionValue = 'name';
+    } else if (geoType === 'City') {
+      this.fromToGeoEndpoint = 'city/search-city';
+      this.fromToGeoPayload = { sortBy: 'name', sortOrder: 'asc' };
+      this.fromToGeoOptionLabel = 'name';
+      this.fromToGeoOptionValue = 'name';
+    } else if (geoType === 'Country') {
+      this.fromToGeoEndpoint = 'country/search-country';
+      this.fromToGeoPayload = { sortBy: 'nameCode', sortOrder: 'asc' };
+      this.fromToGeoOptionLabel = 'nameCode';
+      this.fromToGeoOptionValue = 'name';
+    } else if (geoType === 'ShipPoint') {
+      this.fromToGeoEndpoint = 'shipPoint/search-shipPoint';
+      this.fromToGeoPayload = { sortBy: 'nameCode', sortOrder: 'asc' };
+      this.fromToGeoOptionLabel = 'nameCode';
+      this.fromToGeoOptionValue = 'name';
+    } else {
+      this.fromToGeoEndpoint = '';
+      this.fromToGeoPayload = {};
+    }
+  }
+
+  private patchDetailData(data: any) {
+    if (!data) return;
+
+    this.form.patchValue({
+      name: data.name || '',
+      geoType: data.geoType || null,
+      fromGeoName: data.fromGeoName || null,
+      toGeoName: data.toGeoName || null,
+      serviceId: data.serviceId || null,
+      subServiceId: data.subServiceId || null,
+      pickupAndDelivery: data.pickupAndDelivery || false
+    }, { emitEvent: false });
+
+    // Nested serviceType/subServiceType don't carry id, so construct manually for lazy-dropdown label seeding
+    this.selectedServiceOption = data.serviceId
+      ? { id: data.serviceId, nameCode: data.serviceType?.nameCode }
+      : null;
+    this.selectedSubServiceOption = data.subServiceId
+      ? { id: data.subServiceId, name: data.subServiceType?.name }
+      : null;
+
+    if (data.serviceId) {
+      this.subServicePayload = {
+        filters: { serviceMasterId: { equals: data.serviceId } },
+        sortBy: 'name',
+        sortOrder: 'asc'
+      };
+    }
+
+    if (data.geoType) {
+      this.setGeoDropdownConfig(data.geoType);
+    }
+
+    const arr = this.form.get('network') as FormArray;
+    arr.clear();
+    (data.network || []).forEach((leg: any) => {
+      arr.push(this.fb.group({
+        routeId: [leg.routeId, Validators.required],
+        routeLabel: [leg.route?.name || ''],
+        from: [leg.from, Validators.required],
+        to: [leg.to, Validators.required],
+        mode: [leg.mode, Validators.required],
+        transitTime: [leg.transitTime || 0, [Validators.required, Validators.min(0)]],
+        googleKm: [leg.googleKm || 0]
+      }));
+    });
+
+    this.cdr.markForCheck();
+  }
+
+  onServiceOptionSelect(option: any) {
+    this.selectedServiceOption = option;
+    this.updateNetworkName();
+  }
+
+  onSubServiceOptionSelect(option: any) {
+    this.selectedSubServiceOption = option;
+    this.updateNetworkName();
+  }
+
+  onServiceValueChange(serviceId: any): void {
+    this.form.get('serviceId')?.setValue(serviceId);
+    this.form.patchValue({ subServiceId: null }, { emitEvent: false });
+    this.selectedSubServiceOption = null;
+    this.subServicePayload = serviceId
+      ? { filters: { serviceMasterId: { equals: serviceId } }, sortBy: 'name', sortOrder: 'asc' }
+      : {};
+    this.updateNetworkName();
+  }
+
   onSubmit() {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
@@ -293,7 +279,6 @@ export class ServiceNetworkFormComponent implements OnInit {
 
     const networkLegs = this.networkArray.controls.map(ctrl => {
       const routeId = ctrl.get('routeId')?.value;
-      const selectedRoute = this.routeOptions.find(opt => opt.value === routeId);
       return {
         routeId: routeId,
         from: ctrl.get('from')?.value,
@@ -316,13 +301,13 @@ export class ServiceNetworkFormComponent implements OnInit {
       network: networkLegs
     };
 
-    const initialValue = (window.history.state && window.history.state.initialValue) ? window.history.state.initialValue : null;
     if (!(payload.network && Array.isArray(payload.network) && payload.network.length)) {
       this.utilityService.showError("Network Leg is required");
       return;
     }
-    if (initialValue && initialValue.id) {
-      this.serviceNetworkService.updateServiceNetwork(initialValue.id, payload).subscribe({
+
+    if (this.editId) {
+      this.serviceNetworkService.updateServiceNetwork(this.editId, payload).subscribe({
         next: (res: any) => {
           this.router.navigate(['/masterData/operation/service-network']);
         },
@@ -406,11 +391,9 @@ export class ServiceNetworkFormComponent implements OnInit {
   updateNetworkName() {
     const from = this.form.get('fromGeoName')?.value || '';
     const to = this.form.get('toGeoName')?.value || '';
-    const serviceId = this.form.get('serviceId')?.value;
-    const subServiceId = this.form.get('subServiceId')?.value;
 
-    const serviceLabel = this.serviceOptions.find(opt => opt.value === serviceId)?.label || '';
-    const subServiceLabel = this.subServiceOptions.find(opt => opt.value === subServiceId)?.label || '';
+    const serviceLabel = this.selectedServiceOption?.nameCode || '';
+    const subServiceLabel = this.selectedSubServiceOption?.name || '';
 
     let name = '';
     if (from && to) {
@@ -444,7 +427,7 @@ export class ServiceNetworkFormComponent implements OnInit {
 
     if (this.networkArray.length === 0) {
       const mainFrom = this.form.get('fromGeoName')?.value;
-      if (mainFrom && newLeg.from && mainFrom !== newLeg.from) {
+      if (mainFrom && newLeg.from && mainFrom.toLowerCase() !== newLeg.from.toLowerCase()) {
         this.utilityService.showSuccess(
           this.t('errorMessages.fromPointShouldBeSame', 'From point should be same')
         );
@@ -453,7 +436,7 @@ export class ServiceNetworkFormComponent implements OnInit {
     } else {
       const prevLeg = this.networkArray.at(this.networkArray.length - 1);
       const prevTo = prevLeg.get('to')?.value;
-      if (prevTo && newLeg.from && prevTo !== newLeg.from) {
+      if (prevTo && newLeg.from && prevTo.toLowerCase() !== newLeg.from.toLowerCase()) {
         this.utilityService.showSuccess(
           this.t('errorMessages.newLegMustStartFromPreviousTo', 'Each new leg must start from the previous leg\'s To location')
         );
@@ -507,83 +490,6 @@ export class ServiceNetworkFormComponent implements OnInit {
     this.form.updateValueAndValidity();
   }
 
-  // Typeahead handlers remain same (no uiLabel in API calls)
-  onFilterFromGeoName(event: { filter: string }) {
-    const geoType = this.form.get('geoType')?.value;
-    if (!geoType || !this.geoTypeEndpoints[geoType]) return;
-    const config = this.geoTypeEndpoints[geoType];
-    this.commonFunctionService.typeaheadDropdown(
-      environment.baseUrls.api + config.endpoint,
-      event.filter,
-      config.optionValue,
-      config.payload
-    ).subscribe((res: any) => {
-      const arr = res?.data?.data || [];
-      this.fromGeoNameOptions = arr.map((item: any) => ({
-        label: config.optionLabel(item),
-        value: item[config.optionValue]
-      }));
-      this.cdr.markForCheck();
-    });
-  }
-
-  onFilterToGeoName(event: { filter: string }) {
-    const geoType = this.form.get('geoType')?.value;
-    if (!geoType || !this.geoTypeEndpoints[geoType]) return;
-    const config = this.geoTypeEndpoints[geoType];
-    this.commonFunctionService.typeaheadDropdown(
-      environment.baseUrls.api + config.endpoint,
-      event.filter,
-      config.optionValue,
-      config.payload
-    ).subscribe((res: any) => {
-      const arr = res?.data?.data || [];
-      this.toGeoNameOptions = arr.map((item: any) => ({
-        label: config.optionLabel(item),
-        value: item[config.optionValue]
-      }));
-      this.cdr.markForCheck();
-    });
-  }
-
-  onFilterService(event: { filter: string }) {
-    this.commonFunctionService.typeaheadDropdown(
-      environment.baseUrls.api + 'service/search-service',
-      event.filter,
-      'nameCode',
-      { sortBy: 'nameCode', sortOrder: 'asc' }
-    ).subscribe((res: any) => {
-      const arr = res?.data?.data || [];
-      this.serviceOptions = arr.map((item: any) => ({
-        label: item.nameCode,
-        value: item.id
-      }));
-      this.cdr.markForCheck();
-    });
-  }
-
-  onFilterSubService(event: { filter: string }) {
-    const serviceId = this.form.get('serviceId')?.value;
-    if (!serviceId) return;
-    this.commonFunctionService.typeaheadDropdown(
-      environment.baseUrls.api + 'subService/search-subService',
-      event.filter,
-      'name',
-      {
-        filters: { serviceMasterId: { equals: serviceId } },
-        sortBy: 'name',
-        sortOrder: 'asc'
-      }
-    ).subscribe((res: any) => {
-      const arr = res?.data?.data || [];
-      this.subServiceOptions = arr.map((item: any) => ({
-        label: item.name,
-        value: item.id
-      }));
-      this.cdr.markForCheck();
-    });
-  }
-
   onFilterRoute(event: { filter: string }) {
     let startsWithValue = '';
     if (this.networkArray.length === 0) {
@@ -600,17 +506,13 @@ export class ServiceNetworkFormComponent implements OnInit {
       include: { transportMode: true }
     };
     this.commonFunctionService.typeaheadDropdown(
-      environment.baseUrls.api + 'transportRoute/search-transport',
+      environment.baseUrls.api + TRANSPORT_ROUTE_ENDPOINTS.GET_ALL,
       event.filter,
       'name',
       payload
     ).subscribe((res: any) => {
       const arr = res?.data?.data || [];
-      this.routeOptions = arr.map((item: any) => ({
-        label: item.name,
-        value: item.id,
-        data: item
-      }));
+      this.routeOptions = arr.map((item: any) => ({ label: item.name, value: item.id, data: item }));
       this.cdr.markForCheck();
     });
   }
@@ -654,7 +556,3 @@ export class ServiceNetworkFormComponent implements OnInit {
     }, 0);
   }
 }
-
-
-
-

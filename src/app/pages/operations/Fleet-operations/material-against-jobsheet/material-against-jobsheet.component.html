@@ -11,7 +11,7 @@
         [showAdd]="false" [showEdit]="false" [showDelete]="false" [showView]="false" [moduleName]="moduleName"
         [componentName]="componentName" (selectionChange)="onPendingSelectionChange($event)" [button1Show]="true"
         [button1Label]="t('buttons.issueMaterial', 'Issue Material')" button1Icon="pi pi-check"
-        [button1Enable]="pendingLastSelectedRows.length === 1" (button1Function)="onIssueMaterial($event)">
+        [button1Enable]="pendingLastSelectedRows.length >= 1" (button1Function)="onIssueMaterial($event)">
       </app-master-list>
     </p-tabPanel>
 
@@ -37,7 +37,7 @@
         [showDelete]="false" [showView]="false" [moduleName]="moduleName" [componentName]="componentName"
         (selectionChange)="onReturnSelectionChange($event)" [button1Show]="true"
         [button1Label]="t('buttons.returnMaterial', 'Return Material')" button1Icon="pi pi-undo"
-        [button1Enable]="returnLastSelectedRows.length === 1" (button1Function)="onReturnMaterial($event)">
+        [button1Enable]="returnLastSelectedRows.length >= 1" (button1Function)="onReturnMaterial($event)">
       </app-master-list>
     </p-tabPanel>
 
@@ -48,8 +48,25 @@
 
 <!-- Issue Material Dialog -->
 <p-dialog [(visible)]="showIssueDialog" [header]="t('dialogs.issueMaterial', 'Issue Material')" [modal]="true"
-  [style]="{width: '450px'}">
+  [style]="{width: '500px'}">
   <div class="flex flex-col gap-4 py-2" *ngIf="selectedMaterialForIssue">
+
+    <!-- Item Counter & Navigation Header -->
+    <div class="flex items-center justify-between bg-blue-50 border border-blue-200 px-3 py-2 rounded-md" *ngIf="issueItemsList.length > 1">
+      <span class="text-xs font-semibold text-blue-800">
+        {{ t('label.item', 'Item') }} {{ currentIssueIndex + 1 }} {{ t('common.of', 'of') }} {{ issueItemsList.length }}
+      </span>
+      <div class="flex items-center gap-1">
+        <button pButton type="button" icon="pi pi-chevron-left" [label]="t('buttons.previous', 'Previous')"
+          class="p-button-text p-button-sm text-xs py-1 px-2"
+          [disabled]="currentIssueIndex === 0 || isSubmitting"
+          (click)="onPreviousIssueItem()"></button>
+        <button pButton type="button" icon="pi pi-chevron-right" iconPos="right" [label]="t('buttons.next', 'Next')"
+          class="p-button-text p-button-sm text-xs py-1 px-2"
+          [disabled]="currentIssueIndex === issueItemsList.length - 1 || isSubmitting"
+          (click)="onNextIssueItem()"></button>
+      </div>
+    </div>
 
     <!-- Details Grid -->
     <div class="grid grid-cols-12 gap-y-2 text-sm bg-gray-50 p-4 rounded-md border border-gray-200 text-gray-800">
@@ -64,6 +81,18 @@
       <div class="col-span-5 font-medium text-gray-600">{{ t('label.itemName', 'Item Name') }}</div>
       <div class="col-span-1 text-center">:</div>
       <div class="col-span-6 font-semibold">{{ selectedMaterialForIssue.item?.itemName || selectedMaterialForIssue.itemName || '' }}</div>
+
+      <div class="col-span-5 font-medium text-gray-600">{{ t('label.uom', 'UOM') }}</div>
+      <div class="col-span-1 text-center">:</div>
+      <div class="col-span-6 font-semibold">{{ getUomDisplay(selectedMaterialForIssue) }}</div>
+
+      <div class="col-span-5 font-medium text-gray-600">{{ t('label.inventoryStatus', 'Inventory Status') }}</div>
+      <div class="col-span-1 text-center">:</div>
+      <div class="col-span-6 font-semibold">{{ getInventoryStatusDisplay(selectedMaterialForIssue) }}</div>
+
+      <div class="col-span-5 font-medium text-gray-600">{{ t('label.stockStatus', 'Stock Status') }}</div>
+      <div class="col-span-1 text-center">:</div>
+      <div class="col-span-6 font-semibold">{{ getStockStatusDisplay(selectedMaterialForIssue) }}</div>
 
       <div class="col-span-5 font-medium text-gray-600">{{ t('label.approvedQty', 'Approved Qty') }}</div>
       <div class="col-span-1 text-center">:</div>
@@ -120,19 +149,47 @@
   </div>
 
   <ng-template pTemplate="footer">
-    <div class="flex justify-end gap-2">
-      <button pButton type="button" [label]="t('buttons.cancel', 'Cancel')" icon="pi pi-times"
-        class="p-button-secondary" (click)="showIssueDialog = false" [disabled]="isSubmitting"></button>
-      <button pButton type="button" [label]="t('buttons.submit', 'Submit')" icon="pi pi-check" class="p-button-primary"
-        (click)="confirmIssue()" [loading]="isSubmitting"></button>
+    <div class="flex justify-between items-center w-full">
+      <div class="flex gap-2" *ngIf="issueItemsList.length > 1">
+        <button pButton type="button" [label]="t('buttons.previous', 'Previous')" icon="pi pi-chevron-left"
+          class="p-button-outlined p-button-secondary" (click)="onPreviousIssueItem()"
+          [disabled]="currentIssueIndex === 0 || isSubmitting"></button>
+        <button pButton type="button" [label]="t('buttons.next', 'Next')" icon="pi pi-chevron-right" iconPos="right"
+          class="p-button-outlined p-button-secondary" (click)="onNextIssueItem()"
+          [disabled]="currentIssueIndex === issueItemsList.length - 1 || isSubmitting"></button>
+      </div>
+      <div *ngIf="issueItemsList.length <= 1"></div>
+      <div class="flex gap-2">
+        <button pButton type="button" [label]="t('buttons.cancel', 'Cancel')" icon="pi pi-times"
+          class="p-button-secondary" (click)="showIssueDialog = false" [disabled]="isSubmitting"></button>
+        <button pButton type="button" [label]="t('buttons.submit', 'Submit')" icon="pi pi-check" class="p-button-primary"
+          (click)="confirmIssue()" [loading]="isSubmitting"></button>
+      </div>
     </div>
   </ng-template>
 </p-dialog>
 
 <!-- Return Material Dialog -->
 <p-dialog [(visible)]="showReturnDialog" [header]="t('dialogs.returnMaterial', 'Return Material')" [modal]="true"
-  [style]="{width: '450px'}">
+  [style]="{width: '500px'}">
   <div class="flex flex-col gap-4 py-2" *ngIf="selectedMaterialForReturn">
+
+    <!-- Item Counter & Navigation Header -->
+    <div class="flex items-center justify-between bg-blue-50 border border-blue-200 px-3 py-2 rounded-md" *ngIf="returnItemsList.length > 1">
+      <span class="text-xs font-semibold text-blue-800">
+        {{ t('label.item', 'Item') }} {{ currentReturnIndex + 1 }} {{ t('common.of', 'of') }} {{ returnItemsList.length }}
+      </span>
+      <div class="flex items-center gap-1">
+        <button pButton type="button" icon="pi pi-chevron-left" [label]="t('buttons.previous', 'Previous')"
+          class="p-button-text p-button-sm text-xs py-1 px-2"
+          [disabled]="currentReturnIndex === 0 || isSubmittingReturn"
+          (click)="onPreviousReturnItem()"></button>
+        <button pButton type="button" icon="pi pi-chevron-right" iconPos="right" [label]="t('buttons.next', 'Next')"
+          class="p-button-text p-button-sm text-xs py-1 px-2"
+          [disabled]="currentReturnIndex === returnItemsList.length - 1 || isSubmittingReturn"
+          (click)="onNextReturnItem()"></button>
+      </div>
+    </div>
 
     <!-- Details Grid -->
     <div class="grid grid-cols-12 gap-y-2 text-sm bg-gray-50 p-4 rounded-md border border-gray-200 text-gray-800">
@@ -147,6 +204,18 @@
       <div class="col-span-5 font-medium text-gray-600">{{ t('label.itemName', 'Item Name') }}</div>
       <div class="col-span-1 text-center">:</div>
       <div class="col-span-6 font-semibold">{{ selectedMaterialForReturn.item?.itemName || selectedMaterialForReturn.itemName || '' }}</div>
+
+      <div class="col-span-5 font-medium text-gray-600">{{ t('label.uom', 'UOM') }}</div>
+      <div class="col-span-1 text-center">:</div>
+      <div class="col-span-6 font-semibold">{{ getUomDisplay(selectedMaterialForReturn) }}</div>
+
+      <div class="col-span-5 font-medium text-gray-600">{{ t('label.inventoryStatus', 'Inventory Status') }}</div>
+      <div class="col-span-1 text-center">:</div>
+      <div class="col-span-6 font-semibold">{{ getInventoryStatusDisplay(selectedMaterialForReturn) }}</div>
+
+      <div class="col-span-5 font-medium text-gray-600">{{ t('label.stockStatus', 'Stock Status') }}</div>
+      <div class="col-span-1 text-center">:</div>
+      <div class="col-span-6 font-semibold">{{ getStockStatusDisplay(selectedMaterialForReturn) }}</div>
 
       <div class="col-span-5 font-medium text-gray-600">{{ t('label.issuedQty', 'Issued Qty') }}</div>
       <div class="col-span-1 text-center">:</div>
@@ -205,11 +274,22 @@
   </div>
 
   <ng-template pTemplate="footer">
-    <div class="flex justify-end gap-2">
-      <button pButton type="button" [label]="t('buttons.cancel', 'Cancel')" icon="pi pi-times"
-        class="p-button-secondary" (click)="showReturnDialog = false" [disabled]="isSubmittingReturn"></button>
-      <button pButton type="button" [label]="t('buttons.submit', 'Submit')" icon="pi pi-check" class="p-button-primary"
-        (click)="confirmReturn()" [loading]="isSubmittingReturn"></button>
+    <div class="flex justify-between items-center w-full">
+      <div class="flex gap-2" *ngIf="returnItemsList.length > 1">
+        <button pButton type="button" [label]="t('buttons.previous', 'Previous')" icon="pi pi-chevron-left"
+          class="p-button-outlined p-button-secondary" (click)="onPreviousReturnItem()"
+          [disabled]="currentReturnIndex === 0 || isSubmittingReturn"></button>
+        <button pButton type="button" [label]="t('buttons.next', 'Next')" icon="pi pi-chevron-right" iconPos="right"
+          class="p-button-outlined p-button-secondary" (click)="onNextReturnItem()"
+          [disabled]="currentReturnIndex === returnItemsList.length - 1 || isSubmittingReturn"></button>
+      </div>
+      <div *ngIf="returnItemsList.length <= 1"></div>
+      <div class="flex gap-2">
+        <button pButton type="button" [label]="t('buttons.cancel', 'Cancel')" icon="pi pi-times"
+          class="p-button-secondary" (click)="showReturnDialog = false" [disabled]="isSubmittingReturn"></button>
+        <button pButton type="button" [label]="t('buttons.submit', 'Submit')" icon="pi pi-check" class="p-button-primary"
+          (click)="confirmReturn()" [loading]="isSubmittingReturn"></button>
+      </div>
     </div>
   </ng-template>
 </p-dialog>
