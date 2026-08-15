@@ -138,7 +138,7 @@
 
             <!-- Last Response Date & Time -->
             <td class="p-2 align-top">
-              <p-datepicker formControlName="lastResponseDate" [showTime]="true" [showIcon]="true" hourFormat="24"
+              <p-datepicker formControlName="lastResponseDate" [showTime]="true" [showIcon]="true" [showOnFocus]="false" [hourFormat]="'12'"
                 [appendTo]="'body'" placeholder="dd-M-yy HH:mm" dateFormat="dd-M-yy" class="w-full">
               </p-datepicker>
               <small class="text-red-500 block mt-1"

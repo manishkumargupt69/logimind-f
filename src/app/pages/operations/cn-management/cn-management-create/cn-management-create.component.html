@@ -77,7 +77,7 @@
                 <label for="gcDate">
                   CN management Date <span class="required" *ngIf="isFieldRequired('gcDate')">*</span>
                 </label>
-                <p-datepicker id="gcDate" [showIcon]="true" appendTo="body" formControlName="gcDate" dateFormat="dd-M-yy" placeholder="System Date"
+                <p-datepicker id="gcDate" [showIcon]="true" [showOnFocus]="false" appendTo="body" formControlName="gcDate" dateFormat="dd-M-yy" placeholder="System Date"
                   class="w-full" [style]="{
                     'width': '100%'
                   }"></p-datepicker>
@@ -255,7 +255,7 @@
                   PickUp Date <span class="required" *ngIf="isFieldRequired('pickupDateTime')">*</span>
                 </label>
                 <p-datepicker id="pickupDateTime" formControlName="pickupDateTime" dateFormat="dd-M-yy"
-                  placeholder="PickUp Date" [showIcon]="true" appendTo="body" class="w-full" [minDate]="isEditMode ? null : today" [style]="{
+                  placeholder="PickUp Date" [showIcon]="true" [showOnFocus]="false" appendTo="body" class="w-full" [minDate]="isEditMode ? null : today" [style]="{
                       'width': '100%'
                     }"></p-datepicker>
                 <div class="error-message"
@@ -267,7 +267,7 @@
                 <label for="edd">
                   EDD (Expected Delivery Date)<span class="required" *ngIf="isFieldRequired('edd')">*</span>
                 </label>
-                <p-datepicker id="edd" formControlName= "edd" [showIcon]="true" dateFormat="dd-M-yy" (onSelect)="getRDDMinDate($event)"
+                <p-datepicker id="edd" formControlName= "edd" [showIcon]="true" [showOnFocus]="false" dateFormat="dd-M-yy" (onSelect)="getRDDMinDate($event)"
                   [minDate]="isEditMode ? null : today" appendTo="body" placeholder="System Calculated" class="w-full" [style]="{
                       'width': '100%'
                     }" readonly></p-datepicker>
@@ -277,7 +277,7 @@
                 <label for="rdd">
                   RDD (Requested Delivery Date) <span class="required" *ngIf="isFieldRequired('rdd')">*</span>
                 </label>
-                <p-datepicker id="rdd" formControlName="rdd" appendTo="body" [showIcon]="true" dateFormat="dd-M-yy"
+                <p-datepicker id="rdd" formControlName="rdd" appendTo="body" [showIcon]="true" [showOnFocus]="false" dateFormat="dd-M-yy"
                   placeholder="Select RDD (Cannot be earlier than EDD)" class="w-full"
                   [minDate]="isEditMode ? null : minRdd" [style]="{
                       'width': '100%'
@@ -1135,7 +1135,7 @@
                         Invoice Date <span class="required"
                           *ngIf="isTempFieldRequired(tempInvoiceForm, 'invoiceDate')">*</span>
                       </label>
-                      <p-datepicker formControlName="invoiceDate" [showIcon]="true" dateFormat="dd-M-yy" placeholder="Select Invoice Date"
+                      <p-datepicker formControlName="invoiceDate" [showIcon]="true" [showOnFocus]="false" dateFormat="dd-M-yy" placeholder="Select Invoice Date"
                         class="w-full" appendTo="body" [minDate]="isEditMode ? null : today" [style]="{
                           'width': '100%'
                         }"></p-datepicker>
@@ -1175,7 +1175,7 @@
                         Expiry Date <span class="required"
                           *ngIf="isTempFieldRequired(tempInvoiceForm, 'expiryDate')">*</span>
                       </label>
-                      <p-datepicker formControlName="expiryDate" [showIcon]="true" dateFormat="dd-M-yy" placeholder="Select Expiry Date"
+                      <p-datepicker formControlName="expiryDate" [showIcon]="true" [showOnFocus]="false" dateFormat="dd-M-yy" placeholder="Select Expiry Date"
                         class="w-full" appendTo="body" [minDate]="isEditMode ? null : today" [style]="{
                           'width': '100%'
                         }"></p-datepicker>

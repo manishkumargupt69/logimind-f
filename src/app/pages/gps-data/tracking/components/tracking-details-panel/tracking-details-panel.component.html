@@ -48,9 +48,11 @@
             [ngModel]="customFrom()"
             (ngModelChange)="customFrom.set($event)"
             [showTime]="true"
-            hourFormat="24"
+            [hourFormat]="'12'"
+            [showIcon]="true"
+            [showOnFocus]="false"
             appendTo="body"
-            dateFormat="dd M yy">
+            dateFormat="dd-M-yy">
           </p-calendar>
         </div>
 
@@ -60,9 +62,11 @@
             [ngModel]="customTo()"
             (ngModelChange)="customTo.set($event)"
             [showTime]="true"
-            hourFormat="24"
+            [hourFormat]="'12'"
+            [showIcon]="true"
+            [showOnFocus]="false"
             appendTo="body"
-            dateFormat="dd M yy">
+            dateFormat="dd-M-yy">
           </p-calendar>
         </div>
 

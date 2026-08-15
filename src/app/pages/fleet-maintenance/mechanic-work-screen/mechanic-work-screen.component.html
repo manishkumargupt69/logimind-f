@@ -165,22 +165,20 @@
 
     <!-- ── Instruction Audio ──────────────────────────────────── -->
     <div class="border border-gray-200 rounded-lg overflow-hidden">
-      <div class="bg-gray-50 px-4 py-2 border-b border-gray-200">
-        <span class="font-semibold text-sm text-gray-700">
-          <i class="pi pi-volume-up mr-2"></i>
+      <div class="bg-gray-50 px-4 py-2 border-b border-gray-200 flex items-center justify-between">
+        <span class="font-semibold text-sm text-gray-700 flex items-center">
+          <i class="pi pi-volume-up mr-2 text-primary"></i>
           {{ t('label.instructionAudio', 'Instruction Audio') }}
-          <span class="ml-2 bg-gray-200 text-gray-600 text-xs rounded-full px-2 py-0.5">
+          <span class="ml-2 bg-gray-200 text-gray-700 text-xs font-semibold rounded-full px-2 py-0.5">
             {{ instructionAudioFiles.length }}
           </span>
         </span>
       </div>
 
-      <div class="p-4" *ngIf="instructionAudioFiles.length > 0">
-        <app-simple-document-upload
-          [config]="{ multipleFiles: true, maxFileSize: 5242880, showDelete: false }"
-          [existingFiles]="instructionAudioFiles"
-          [isReadOnly]="true">
-        </app-simple-document-upload>
+      <div class="p-3 flex flex-col gap-2" *ngIf="instructionAudioFiles.length > 0">
+        <div *ngFor="let audio of instructionAudioFiles" class="flex items-center justify-center p-2 bg-gray-50 rounded-lg border border-gray-200">
+          <audio controls [src]="getAudioSource(audio)" class="w-full h-9"></audio>
+        </div>
       </div>
       
       <div *ngIf="instructionAudioFiles.length === 0" class="px-4 py-6 text-center text-gray-400 text-sm">
@@ -527,7 +525,10 @@
           id="endDate"
           formControlName="endDate"
           [showTime]="true"
+          [hourFormat]="'12'"
           [showIcon]="true"
+          [showOnFocus]="false"
+          dateFormat="dd-M-yy"
           [appendTo]="'body'"
           [maxDate]="maxDate"
           [placeholder]="t('placeholder.selectEndDate', 'Select End Date')"

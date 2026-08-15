@@ -95,6 +95,7 @@ export interface MaterialItemRow {
   issuedQty?: number;
   pendingQty?: number;
   approvedQty?: number;
+  uom?: string;
   uomId?: string;
   uomName?: string;
   remarks?: string;
@@ -196,6 +197,7 @@ export interface DropdownOption {
   label: string;
   value: string;
   data?: any;
+  fullData?: any;
   name?: string;
   companyId?: string | null;
 }

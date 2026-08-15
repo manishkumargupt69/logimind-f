@@ -320,6 +320,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "showMpin": "Show MPIN",
         "hideMpin": "Hide MPIN",
         "next": "Next",
+        "previous": "Previous",
         "validate": "Validate",
         "addAdditionalService": "Add Additional Service",
         "showErrors": "Show Errors",
@@ -728,6 +729,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "enterClaimRemarks": "Enter claim remarks"
     },
     "label": {
+        "instructionAudio": "Instruction Audio",
+        "noInstructionAudio": "No instruction audio available",
+        "audioRecording": "Instruction Audio",
         "aiDocumentType": "AI Document Type",
         "aiSubDocumentType": "AI Sub Document Type",
         "skillSets": "Skill Sets",
