@@ -4,6 +4,11 @@
     [totalItems]="totalItems" [page]="lastPayload.page" [limit]="lastPayload.limit" [showGlobalSearch]="true"
     [showExportButtons]="true" [exportFn]="exportFn" (add)="addData()" (edit)="editData($event)"
     (delete)="confirmDelete($event)" (view)="viewData($event)" (payloadChange)="onTablePayload($event)"
-    [moduleName]="moduleName" [componentName]="componentName">
+    [moduleName]="moduleName" [componentName]="componentName"
+    [button1Show]="showWorkSubGroupForm"
+    [button1Label]="t('buttons.skills', 'Skills')"
+    [button1Icon]="'pi pi-list'"
+    [button1Tooltip]="t('tooltips.skills', 'Manage Work Items')"
+    (button1Function)="onWorkSubGroup($event)">
 </app-master-list>
 <p-confirmDialog></p-confirmDialog>
