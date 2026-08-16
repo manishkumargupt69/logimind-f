@@ -47,7 +47,7 @@ export class WorkItemSkillMappingFormComponent implements OnInit, OnDestroy {
 
   constructor() {
     const nav = this.router.getCurrentNavigation();
-    const info = nav?.extras?.info || window.history.state?.info;
+    const info = (nav?.extras as any)?.info || window.history.state?.info;
     if (info?.viewOnly) {
       this.viewOnly = true;
     }
@@ -55,7 +55,7 @@ export class WorkItemSkillMappingFormComponent implements OnInit, OnDestroy {
       this.returnUrl = info.returnUrl;
     }
 
-    const initialValue = info?.initialValue || null;
+    const initialValue = info?.initialValue || window.history.state?.initialValue || null;
     if (initialValue && initialValue.id) {
       this.isEditMode = true;
       this.mappingId = initialValue.id;
@@ -64,22 +64,25 @@ export class WorkItemSkillMappingFormComponent implements OnInit, OnDestroy {
     this.initForm();
 
     // Pre-fill from initialValue if editing
-    if (initialValue && initialValue.workGroupId) {
-      this.mappingForm.patchValue({ workGroupId: initialValue.workGroupId });
-    }
-    if (initialValue && initialValue.workGroup) {
-      const label = initialValue.workGroup.itemWorkGroup?.codeValue || initialValue.workGroup.description || '';
-      this.selectedWorkGroupOption = {
-        id: initialValue.workGroup.id,
-        displayLabel: label,
-        itemWorkGroup: initialValue.workGroup.itemWorkGroup
-      };
-      this.mappingForm.patchValue({ workGroupId: initialValue.workGroup.id });
+    if (initialValue) {
+      const wg = initialValue.workGroup;
+      const wgId = initialValue.workGroupId || wg?.id;
+      if (wg) {
+        const label = wg.itemWorkGroup?.codeValue || wg.description || '';
+        this.selectedWorkGroupOption = {
+          id: wg.id || wgId,
+          displayLabel: label,
+          itemWorkGroup: wg.itemWorkGroup
+        };
+      }
+      if (wgId) {
+        this.mappingForm.patchValue({ workGroupId: wgId });
+      }
     }
   }
 
   ngOnInit() {
-    if (this.isEditMode && this.mappingId && !this.selectedWorkGroupOption) {
+    if (this.isEditMode && this.mappingId) {
       this.loadDetails(this.mappingId);
     }
   }
@@ -97,14 +100,20 @@ export class WorkItemSkillMappingFormComponent implements OnInit, OnDestroy {
   loadDetails(id: string) {
     this.mappingService.getDetails(id).subscribe((res: any) => {
       const data = res?.data?.data || res?.data || res;
-      if (data?.workGroup) {
-        const label = data.workGroup.itemWorkGroup?.codeValue || data.workGroup.description || '';
-        this.selectedWorkGroupOption = {
-          id: data.workGroup.id,
-          displayLabel: label,
-          itemWorkGroup: data.workGroup.itemWorkGroup
-        };
-        this.mappingForm.patchValue({ workGroupId: data.workGroup.id });
+      if (data) {
+        const wg = data.workGroup;
+        const wgId = wg?.id || data.workGroupId;
+        if (wg) {
+          const label = wg.itemWorkGroup?.codeValue || wg.description || '';
+          this.selectedWorkGroupOption = {
+            id: wg.id || wgId,
+            displayLabel: label,
+            itemWorkGroup: wg.itemWorkGroup
+          };
+        }
+        if (wgId) {
+          this.mappingForm.patchValue({ workGroupId: wgId });
+        }
       }
     });
   }

@@ -81,8 +81,11 @@ export class MaintenaceWorkItemComponent {
       "include": {
         "workGroup": {
           "select": {
+            "id": true,
+            "description": true,
             "itemWorkGroup": {
               "select": {
+                "id": true,
                 "codeValue": true
               }
             }
