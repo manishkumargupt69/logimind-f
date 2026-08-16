@@ -105,12 +105,7 @@ export class ChangeLogConfigurationComponent implements OnInit {
       label: item.headerName,
       key: item.field,
       data: item,
-      children: item.isNested ? item.nestedHeaders?.map((n: any) => ({
-        label: n.headerName,
-        key: n.field,
-        data: n,
-        children: []
-      })) : []
+      children: item.isNested && item.nestedHeaders?.length ? this.buildSettingsTree(item.nestedHeaders) : []
     }));
   }
 
