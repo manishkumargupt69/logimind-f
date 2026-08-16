@@ -21,7 +21,7 @@ export interface ColumnSetting {
   isNested?: boolean;
   isHyperLink?: boolean;
   isHtml?: boolean;
-  nestedHeaders?: { field: string; headerName: string }[];
+  nestedHeaders?: ColumnSetting[];
   isDate?: boolean;
   isDateTime?: boolean;
   isEditable?: boolean;
