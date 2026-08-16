@@ -8,6 +8,7 @@ import { FleetMaintenanceService } from '../fleet-maintenance.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { forkJoin, Subject, takeUntil } from 'rxjs';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 @Component({
   selector: 'app-maintenace-work-item',
@@ -27,6 +28,8 @@ export class MaintenaceWorkItemComponent {
   private destroy$ = new Subject<void>();
   private commonfunctionservice = inject(CommonFunctionService);
   private route = inject(ActivatedRoute);
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
 
   rowData: any[] = [];
@@ -37,6 +40,7 @@ export class MaintenaceWorkItemComponent {
   showEdit = false;
   showDelete = false;
   showView = false;
+  showWorkSubGroupForm = false;
   moduleName = '';
   componentName = '';
 
@@ -147,6 +151,7 @@ export class MaintenaceWorkItemComponent {
     this.showAdd = permissions.includes('write');
     this.showEdit = permissions.includes('write');
     this.showDelete = permissions.includes('delete');
+    this.showWorkSubGroupForm = permissions.includes('write');
   }
 
   getData(payload: any) {
@@ -205,6 +210,17 @@ export class MaintenaceWorkItemComponent {
         viewOnly: true
       }
     } as any);
+  }
+
+  onWorkSubGroup(row: any) {
+    if (!row) {
+      this.utilityService.showWarn('Please select a row to manage work items.');
+      return;
+    }
+    const selected = Array.isArray(row) ? row[0] : row;
+    this.router.navigate(['/masterData/fleet-maintenance/work-item-skill-mapping/sub-work-item-form'], {
+      state: { row: selected }
+    });
   }
 
   confirmDelete(item: string | any | any[]) {
