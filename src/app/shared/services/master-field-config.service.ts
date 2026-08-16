@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { environment } from '../../../environment/environment';
 import { TranslationService } from '@/core/i18n/translation.service';
-import { PRODUCT_MODEL_ENDPOINTS, QUICK_CODE_ENDPOINTS, PROCESS_LEVEL_ENDPOINTS, USER_ENDPOINTS, OEM_PRODUCT_ENDPOINTS, STORE_ENDPOINTS, LOCATION_ENDPOINTS, VEHICLE_ENDPOINTS, VENDOR_ENDPOINTS, ITEM_ENDPOINTS, DRIVER_MASTER_ENDPOINTS, TRAILER_ENDPOINTS, ACCOUNT_GROUP_ENDPOINTS, ACCOUNT_MASTER_ENDPOINTS, STOCK_STATUS_ENDPOINTS, AI_DOCUMENT_TYPE, AI_SUB_DOCUMENT_TYPE } from '@/apiEndPoint';
+import { PRODUCT_MODEL_ENDPOINTS, QUICK_CODE_ENDPOINTS, PROCESS_LEVEL_ENDPOINTS, USER_ENDPOINTS, OEM_PRODUCT_ENDPOINTS, STORE_ENDPOINTS, LOCATION_ENDPOINTS, VEHICLE_ENDPOINTS, VENDOR_ENDPOINTS, ITEM_ENDPOINTS, DRIVER_MASTER_ENDPOINTS, TRAILER_ENDPOINTS, ACCOUNT_GROUP_ENDPOINTS, ACCOUNT_MASTER_ENDPOINTS, STOCK_STATUS_ENDPOINTS, AI_DOCUMENT_TYPE, AI_SUB_DOCUMENT_TYPE, INVENTORY_STATUS_ENDPOINTS } from '@/apiEndPoint';
 import { group } from '@angular/animations';
 
 
@@ -22415,7 +22415,7 @@ export class MasterFieldConfigService {
             group: 'group.statusInformation',
             fields: [
               {
-                name: 'statusId',
+                name: 'inventoryStatusId',
                 label: 'label.status',
                 colClass: 'col-span-3',
                 config: {
@@ -22424,13 +22424,12 @@ export class MasterFieldConfigService {
                 },
                 options: {
                   type: 'dynamic',
-                  endpoint: QUICK_CODE_ENDPOINTS.GET_ALL,
+                  endpoint: INVENTORY_STATUS_ENDPOINTS.GET_ALL,
                   payload: {
-                    filters: { codeType: 'TyreStatus' },
-                    sortBy: 'codeValue',
+                    sortBy: 'nameCode',
                     sortOrder: 'asc'
                   },
-                  optionLabel: 'codeValue',
+                  optionLabel: 'nameCode',
                   optionValue: 'id'
                 },
                 placeholder: 'Select Status'
