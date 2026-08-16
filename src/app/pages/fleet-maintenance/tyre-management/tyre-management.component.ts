@@ -235,7 +235,9 @@ export class TyreManagementComponent {
       onHandInventorySerial: {
         select: { id: true, serialNo: true }
       }
-    }
+    },
+    sortBy: '',
+    sortOrder: ''
   }));
 
   onHandSerialTransform = (response: unknown): { id: string; serialNo: string }[] => {
