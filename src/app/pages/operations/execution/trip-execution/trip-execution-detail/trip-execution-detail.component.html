@@ -1,0 +1,405 @@
+<p-confirmDialog></p-confirmDialog>
+
+<div class="card p-4 space-y-4">
+  <!-- Header / Top Bar -->
+  <div class="flex flex-wrap items-center justify-between gap-4 border-b pb-3">
+    <div class="flex items-center gap-3">
+      <div>
+        <h2 class="text-xl font-bold text-gray-800 m-0">
+          {{ t('dialogs.tripExecution', 'Trip Execution') }} - {{ selectedTrip?.tripNumber || '-' }}
+        </h2>
+      </div>
+    </div>
+
+    <!-- Top Action Controls -->
+    <div class="flex flex-wrap items-center gap-3">
+      <!-- Location Dropdown -->
+      <div class="flex items-center gap-2">
+        <label class="text-sm font-semibold text-gray-700">{{ t('label.location', 'Location') }}:</label>
+        <p-dropdown
+          [options]="locationOptions"
+          [(ngModel)]="selectedLocation"
+          (onChange)="onLocationSelect($event.value)"
+          optionLabel="label"
+          optionValue="value"
+          placeholder="Select Location"
+          styleClass="w-56 p-inputtext-sm">
+        </p-dropdown>
+      </div>
+
+      <!-- Top Arrive & Departure Buttons Next to Location Dropdown -->
+      <div class="flex items-center gap-2" *ngIf="selectedSegment() as currentSeg">
+        <p-button
+          *ngIf="isSegmentActionVisible(currentSeg, 'ARRIVE', currentSegmentRowIndex)"
+          size="small"
+          icon="pi pi-map-marker"
+          severity="success"
+          [label]="t('buttons.arrive', 'Arrive')"
+          (onClick)="openTripExecutionActionDialog(currentSeg, 'ARRIVE')">
+        </p-button>
+        <p-button
+          *ngIf="isSegmentActionVisible(currentSeg, 'DEPARTURE', currentSegmentRowIndex)"
+          size="small"
+          icon="pi pi-send"
+          severity="info"
+          [label]="t('buttons.departure', 'Departure')"
+          (onClick)="openTripExecutionActionDialog(currentSeg, 'DEPARTURE')">
+        </p-button>
+      </div>
+
+      <!-- Dispatched History Button -->
+      <p-button
+        icon="pi pi-history"
+        [label]="t('buttons.history', 'History')"
+        styleClass="p-button-outlined p-button-secondary p-button-sm"
+        pTooltip="View Dispatched / Departed History"
+        (onClick)="openHistoryDialog()">
+      </p-button>
+
+      <!-- View Mode Toggle (CN Wise vs GHU Wise) -->
+      <div class="flex items-center gap-1 border-l pl-3">
+        <p-selectbutton
+          [options]="viewModeOptions"
+          [ngModel]="selectedViewMode()"
+          (ngModelChange)="selectedViewMode.set($event)"
+          optionLabel="label"
+          optionValue="value"
+          styleClass="p-button-sm">
+        </p-selectbutton>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loadingTrip()" class="flex justify-center p-8 text-gray-500">
+    <i class="pi pi-spin pi-spinner text-2xl mr-2"></i> {{ t('label.loading', 'Loading Trip Execution details...') }}
+  </div>
+
+  <!-- Main Table Content -->
+  <div *ngIf="!loadingTrip() && selectedSegment() as currentSeg">
+    <!-- CN Wise View Table -->
+    <div *ngIf="selectedViewMode() === 'CN'">
+      <p-table [value]="currentSegmentCnList" styleClass="p-datatable-sm p-datatable-gridlines p-datatable-striped">
+        <ng-template pTemplate="header">
+          <tr>
+            <th class="w-12 text-center">{{ t('label.sequence', 'Sl. No.') }}</th>
+            <th>{{ t('label.cnNumber', 'CN Number') }}</th>
+            <th>{{ t('label.totalPackages', 'Total Packages') }}</th>
+            <th>{{ t('label.ghu', 'GHU') }}</th>
+            <th class="text-center">{{ t('label.actions', 'Actions') }}</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-cnItem let-i="rowIndex">
+          <tr>
+            <td class="text-center">{{ i + 1 }}</td>
+            <td class="font-medium text-blue-700">{{ getConsignmentNumber(cnItem) }}</td>
+            <td>{{ getConsignmentTotalPackages(cnItem) ?? '-' }}</td>
+            <td>
+              <span class="text-xs text-gray-600">
+                {{ getGhusForConsignment(cnItem, currentSeg).join(', ') || '-' }}
+              </span>
+            </td>
+            <td class="text-center">
+              <div class="flex justify-center gap-2">
+                <p-button
+                  *ngIf="isCnRowActionVisible(cnItem, 'LOAD')"
+                  size="small"
+                  icon="pi pi-upload"
+                  [label]="t('buttons.load', 'Load')"
+                  (onClick)="openTripExecutionActionDialog(currentSeg, 'LOAD', getConsignmentNumber(cnItem))">
+                </p-button>
+                <p-button
+                  *ngIf="isCnRowActionVisible(cnItem, 'UNLOAD')"
+                  size="small"
+                  icon="pi pi-download"
+                  [label]="t('buttons.unload', 'Unload')"
+                  (onClick)="openTripExecutionActionDialog(currentSeg, 'UNLOAD', getConsignmentNumber(cnItem))">
+                </p-button>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td colspan="5" class="text-center p-4 text-gray-500">
+              {{ t('empty.cns', 'No CNs found for this location.') }}
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+
+    <!-- GHU Wise View Table -->
+    <div *ngIf="selectedViewMode() === 'GHU'">
+      <p-table [value]="currentSegmentGhuList" styleClass="p-datatable-sm p-datatable-gridlines p-datatable-striped">
+        <ng-template pTemplate="header">
+          <tr>
+            <th class="w-12 text-center">{{ t('label.sequence', 'Sl. No.') }}</th>
+            <th>{{ t('label.ghuName', 'GHU Name') }}</th>
+            <th>{{ t('label.ghuNumber', 'GHU Number') }}</th>
+            <th>{{ t('label.cnNumber', 'CN Number') }}</th>
+            <th>{{ t('label.totalPackages', 'Total Packages') }}</th>
+            <th class="text-center">{{ t('label.actions', 'Actions') }}</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-ghuRow let-i="rowIndex">
+          <tr>
+            <td class="text-center">{{ i + 1 }}</td>
+            <td class="font-medium text-gray-700">{{ ghuRow.ghuName }}</td>
+            <td class="font-bold text-gray-800">{{ ghuRow.ghuNumber }}</td>
+            <td class="text-blue-700 font-medium">{{ ghuRow.cnNumber }}</td>
+            <td>{{ ghuRow.totalPackages ?? '-' }}</td>
+            <td class="text-center">
+              <div class="flex justify-center gap-2">
+                <p-button
+                  *ngIf="isCnRowActionVisible(ghuRow.consignment, 'LOAD')"
+                  size="small"
+                  icon="pi pi-upload"
+                  [label]="t('buttons.load', 'Load')"
+                  (onClick)="openTripExecutionActionDialog(currentSeg, 'LOAD', ghuRow.cnNumber)">
+                </p-button>
+                <p-button
+                  *ngIf="isCnRowActionVisible(ghuRow.consignment, 'UNLOAD')"
+                  size="small"
+                  icon="pi pi-download"
+                  [label]="t('buttons.unload', 'Unload')"
+                  (onClick)="openTripExecutionActionDialog(currentSeg, 'UNLOAD', ghuRow.cnNumber)">
+                </p-button>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td colspan="6" class="text-center p-4 text-gray-500">
+              {{ t('empty.ghus', 'No GHUs found for this location.') }}
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+  </div>
+</div>
+
+<!-- History Modal (Departed Locations) -->
+<p-dialog
+  [(visible)]="showHistoryDialog"
+  [modal]="true"
+  [header]="t('dialogs.history', 'Dispatched / Departed History')"
+  [style]="{ width: '80vw', maxWidth: '1000px' }"
+  (onHide)="closeHistoryDialog()">
+  <p-table [value]="departedHistorySegments" styleClass="p-datatable-sm p-datatable-gridlines p-datatable-striped">
+    <ng-template pTemplate="header">
+      <tr>
+        <th class="w-12 text-center">Seq</th>
+        <th>{{ t('label.location', 'Location') }}</th>
+        <th>{{ t('label.lastEvent', 'Last Event') }}</th>
+        <th>{{ t('label.lastEventAt', 'Last Event Date') }}</th>
+        <th>{{ t('label.departedAt', 'Departed Date') }}</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-seg>
+      <tr>
+        <td class="text-center">{{ seg.sequence || '-' }}</td>
+        <td class="font-semibold">{{ seg.location || getRouteSegmentName(seg) }}</td>
+        <td>
+          <p-tag *ngIf="seg.lastEventType" [value]="seg.lastEventType" severity="info"></p-tag>
+          <span *ngIf="!seg.lastEventType">-</span>
+        </td>
+        <td>{{ seg.lastEventAt ? (seg.lastEventAt | date:'dd-MMM-yyyy hh:mm a') : '-' }}</td>
+        <td>{{ seg.vehicleDepartedAt ? (seg.vehicleDepartedAt | date:'dd-MMM-yyyy hh:mm a') : '-' }}</td>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="5" class="text-center p-4 text-gray-500">
+          {{ t('empty.history', 'No departed history found.') }}
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+  <ng-template pTemplate="footer">
+    <p-button [label]="t('buttons.close', 'Close')" icon="pi pi-times" styleClass="p-button-secondary" (onClick)="closeHistoryDialog()"></p-button>
+  </ng-template>
+</p-dialog>
+
+<!-- Execution Action Form Dialog (Arrive/Departure/Load/Unload) -->
+<p-dialog
+  [(visible)]="showTripExecutionActionDialog"
+  [modal]="true"
+  [closable]="!loading()"
+  [draggable]="false"
+  [resizable]="false"
+  position="top"
+  [style]="currentActionConfig?.sourceKey ? { width: '95vw', maxWidth: '1200px' } : { width: '560px' }"
+  [header]="tripExecutionActionDialogHeader"
+  (onHide)="closeTripExecutionActionDialog()">
+
+  <form [formGroup]="tripExecutionActionForm" class="p-2" *ngIf="currentActionConfig as config">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4" *ngIf="!config.sourceKey; else cnActionForm">
+      <div class="form-field">
+        <label for="eventDateTime" class="form-label">
+          {{ t('label.date', 'Date') }} <span class="text-red-500">*</span>
+        </label>
+        <p-datepicker id="eventDateTime" appendTo="body" formControlName="eventDateTime" [showTime]="true"
+          [showIcon]="true" dateFormat="dd-M-yy" [maxDate]="maxDate" [showOnFocus]="false" [hourFormat]="'12'"
+          [placeholder]="t('placeholder.selectDateTime', 'Select date time')" class="w-full"
+          [style]="{ width: '100%' }">
+        </p-datepicker>
+      </div>
+
+      <div class="form-field">
+        <label for="executionRemarks" class="form-label">
+          {{ t('label.remarks', 'Remarks') }}
+        </label>
+        <textarea id="executionRemarks" pTextarea formControlName="remarks" rows="2"
+          [placeholder]="t('placeholder.enterRemarks', 'Enter Remarks')" class="w-full">
+        </textarea>
+      </div>
+    </div>
+
+    <ng-template #cnActionForm>
+      <div formArrayName="items">
+        <p-table [value]="executionItems.controls" [scrollable]="true" scrollHeight="360px"
+          [tableStyle]="{ 'min-width': '820px' }">
+          <ng-template pTemplate="header">
+            <tr>
+              <th>{{ t('label.cnNumber', 'CN Number') }}</th>
+              <th>{{ t('label.date', 'Date') }}</th>
+              <th *ngIf="currentAction() === 'UNLOAD'">{{ t('label.loadedQty', 'Loaded Qty') }}</th>
+              <th *ngIf="currentAction() === 'LOAD'">{{ t('label.totalPackages', 'Total Packages') }}</th>
+              <!-- Hide GHU button column if GHU wise mode -->
+              <th *ngIf="(currentAction() === 'LOAD' || currentAction() === 'UNLOAD') && selectedViewMode() === 'CN'">{{ t('label.ghu', 'GHU') }}</th>
+              <th>{{ t('label.cnQuantity', 'Quantity') }}</th>
+              <th>{{ t('label.remarks', 'Remarks') }}</th>
+              <th>{{ t('label.status', 'Status') }}</th>
+              <th *ngIf="currentAction() === 'UNLOAD'">{{ t('label.podStatus', 'POD Status') }}</th>
+              <th *ngIf="currentAction() === 'UNLOAD'">{{ t('label.upload', 'Upload') }}</th>
+            </tr>
+          </ng-template>
+
+          <ng-template pTemplate="body" let-itemForm let-rowIndex="rowIndex">
+            <tr [formGroupName]="rowIndex">
+              <td>
+                <input pInputText formControlName="cnNumber" class="w-full" readonly />
+              </td>
+              <td>
+                <p-datepicker appendTo="body" [formControlName]="config.dateControlName" [showTime]="true"
+                  [showIcon]="true" dateFormat="dd-M-yy" [maxDate]="maxDate" [showOnFocus]="false" [hourFormat]="'12'"
+                  [placeholder]="t('placeholder.selectDateTime', 'Select date time')" class="w-full"
+                  [style]="{ width: '100%' }">
+                </p-datepicker>
+              </td>
+              <td *ngIf="currentAction() === 'UNLOAD'">
+                <span class="text-sm font-medium">
+                  {{ getLoadedQtyForCn(executionItems.at(rowIndex).get('cnNumber')?.value || '') ?? '-' }}
+                </span>
+              </td>
+              <td *ngIf="currentAction() === 'LOAD'">
+                <span class="text-sm font-medium">
+                  {{ executionItems.at(rowIndex).controls.totalPackages.value ?? '-' }}
+                </span>
+              </td>
+              <td *ngIf="(currentAction() === 'LOAD' || currentAction() === 'UNLOAD') && selectedViewMode() === 'CN'">
+                <p-button size="small" icon="pi pi-box" [label]="getGhuButtonLabel(rowIndex)"
+                  styleClass="p-button-outlined p-button-info text-xs w-full min-w-[120px]"
+                  [disabled]="executionItems.at(rowIndex).disabled"
+                  (onClick)="openGhuSelectionDialog(rowIndex)">
+                </p-button>
+              </td>
+              <td>
+                <p-inputNumber [formControlName]="config.qtyControlName || 'loadQty'" [min]="0" mode="decimal"
+                  [useGrouping]="false" [placeholder]="t('placeholder.enterQuantity', 'Enter Quantity')"
+                  styleClass="w-full">
+                </p-inputNumber>
+              </td>
+              <td>
+                <textarea pTextarea formControlName="remarks" rows="2"
+                  [placeholder]="t('placeholder.enterRemarks', 'Enter Remarks')" class="w-full">
+                </textarea>
+              </td>
+              <td>
+                <span class="px-2 py-1 rounded-full text-xs font-medium"
+                  [ngClass]="isExecutionRowSaved(rowIndex) ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-800'">
+                  {{ getExecutionRowSubmitStatusLabel(rowIndex) }}
+                </span>
+              </td>
+              <td *ngIf="currentAction() === 'UNLOAD'">
+                <div class="flex items-center gap-2">
+                  <p-toggleswitch formControlName="podOk"></p-toggleswitch>
+                  <span class="text-sm">{{ getPodStatusLabel(rowIndex) }}</span>
+                </div>
+              </td>
+              <td *ngIf="currentAction() === 'UNLOAD'">
+                <div class="flex flex-col gap-1">
+                  <div class="flex items-center gap-2">
+                    <p-button size="small" icon="pi pi-upload" [label]="t('buttons.upload', 'Upload')"
+                      [disabled]="executionItems.at(rowIndex).disabled" (onClick)="openPodUploadDialog(rowIndex)">
+                    </p-button>
+                    <span class="text-xs text-gray-500">{{
+                      getPodFileCount(executionItems.at(rowIndex).controls.cnNumber.value) }}</span>
+                  </div>
+                  <small class="text-red-500"
+                    *ngIf="isPodMissingForCn(executionItems.at(rowIndex).controls.cnNumber.value)">
+                    {{ t('errorMessages.podDocumentRequired', 'POD document required') }}
+                  </small>
+                </div>
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+    </ng-template>
+  </form>
+
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end gap-2">
+      <p-button [label]="t('buttons.cancel', 'Cancel')" icon="pi pi-times" styleClass="p-button-text"
+        [disabled]="loading()" (onClick)="closeTripExecutionActionDialog()">
+      </p-button>
+      <p-button [label]="t('buttons.save', 'Save')" icon="pi pi-check" [loading]="loading()"
+        (onClick)="submitTripExecutionAction()">
+      </p-button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<!-- GHU Selection Dialog -->
+<p-dialog [(visible)]="showGhuSelectionDialog" [modal]="true" [header]="t('dialogs.selectGhu', 'Select GHU')"
+  [style]="{ width: '500px' }" (onHide)="closeGhuSelectionDialog()">
+  <div class="p-2 flex flex-col gap-3">
+    <div class="flex justify-between items-center pb-2 border-b">
+      <span class="font-medium text-sm">{{ currentGhuCnNumber() }}</span>
+      <div class="flex items-center gap-2">
+        <p-checkbox [binary]="true" [ngModel]="isAllGhusSelected()" (onChange)="toggleSelectAllGhus($event.checked)">
+        </p-checkbox>
+        <span class="text-sm font-medium">Select All</span>
+      </div>
+    </div>
+    <div class="max-h-60 overflow-y-auto flex flex-col gap-2">
+      <div *ngFor="let ghu of availableGhusForCurrentCn()" class="flex items-center justify-between border-b pb-1">
+        <p-checkbox [binary]="true" [ngModel]="isGhuSelected(ghu)" (onChange)="toggleGhuSelection(ghu, $event.checked)">
+        </p-checkbox>
+        <span class="text-sm font-medium">{{ ghu }}</span>
+        <p-button size="small" icon="pi pi-exclamation-triangle" styleClass="p-button-text p-button-warning p-button-sm text-xs"
+          [label]="t('buttons.markDamage', 'Mark Damage')" (onClick)="openDamageDialogForGhu(ghu)">
+        </p-button>
+      </div>
+    </div>
+  </div>
+  <ng-template pTemplate="footer">
+    <p-button [label]="t('buttons.apply', 'Apply')" icon="pi pi-check" (onClick)="applyGhuSelection()"></p-button>
+  </ng-template>
+</p-dialog>
+
+<!-- POD Upload Dialog -->
+<p-dialog [(visible)]="showPodUploadDialog" [modal]="true" [header]="t('dialogs.uploadPod', 'Upload POD')"
+  [style]="{ width: '600px' }" (onHide)="closePodUploadDialog()">
+  <div class="p-2">
+    <app-file-upload [existingFiles]="getCurrentPodFiles()" (filesChange)="onPodFilesChange($event)">
+    </app-file-upload>
+  </div>
+  <ng-template pTemplate="footer">
+    <p-button [label]="t('buttons.done', 'Done')" icon="pi pi-check" (onClick)="closePodUploadDialog()"></p-button>
+  </ng-template>
+</p-dialog>

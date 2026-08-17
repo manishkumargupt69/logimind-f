@@ -22,15 +22,15 @@
                     </div>
                     <div>
                         <div class="text-base font-bold text-slate-900 leading-tight flex items-center gap-2">
-                            {{ selectedTyreDetail.tyreNumber || t('common.na', 'N/A') }}
+                            {{ selectedTyreDetail.tyreNumber || '-' }}
                             <span *ngIf="selectedTyreDetail.stepney"
                                 class="text-[10px] font-medium bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded-full">
                                 {{ t('label.stepney', 'Stepney') }}
                             </span>
                         </div>
                         <div class="text-xs text-slate-500">
-                            {{ selectedTyreDetail.make || t('common.na', 'N/A') }} · {{ selectedTyreDetail.model ||
-                            t('common.na', 'N/A') }} · {{ selectedTyreDetail.size || t('common.na', 'N/A') }}
+                            {{ selectedTyreDetail.make || '-' }} · {{ selectedTyreDetail.model ||
+                            '-' }} · {{ selectedTyreDetail.size || '-' }}
                         </div>
                     </div>
                 </div>
@@ -136,7 +136,7 @@
                                 }}</th>
                             <th class="px-3 py-2 border-b whitespace-nowrap">{{ t('label.issueDate', 'Issue Date') }}
                             </th>
-                            <th class="px-3 py-2 border-b whitespace-nowrap">{{ t('label.receiptDate', 'Receipt Date')
+                            <th class="px-3 py-2 border-b whitespace-nowrap">{{ t('label.receiveDate', 'Receive Date')
                                 }}</th>
                             <th class="px-3 py-2 border-b whitespace-nowrap">{{ t('label.vehicleNo', 'Vehicle No') }}
                             </th>
@@ -171,9 +171,10 @@
                                 <span class="bg-purple-100 text-purple-700 px-2 py-0.5 rounded-full">{{
                                     formatReference(history.movementType) }}</span>
                             </td>
-                            <td class="px-3 py-2 border-b align-top whitespace-nowrap">{{ formatDate(history.fromDate)
-                                }}</td>
-                            <td class="px-3 py-2 border-b align-top whitespace-nowrap">{{ formatDate(history.toDate) }}
+                            <td class="px-3 py-2 border-b align-top whitespace-nowrap">{{
+                                formatDate(history.issueDate) }}</td>
+                            <td class="px-3 py-2 border-b align-top whitespace-nowrap">{{
+                                formatDate(history.receiveDate) }}
                             </td>
                             <td class="px-3 py-2 border-b align-top whitespace-nowrap">{{
                                 formatReference(history.vehicle) }}</td>
