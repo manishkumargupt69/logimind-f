@@ -547,7 +547,7 @@
                 <div class="form-field col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3">
                     <label class="form-label">{{ t('label.geoName', 'Geo Name') }} <span
                             class="required-mark">*</span></label>
-                    <p-dropdown formControlName="GeoName" [appendTo]="'body'" [options]="fromGeoNameOptions"
+                    <p-dropdown formControlName="GeoName" [appendTo]="'body'" [options]="geoNameOptions"
                         optionLabel="label" optionValue="value" [filter]="true"
                         (onFilter)="onGeoNameDropdownTypeahead($event)"
                         [placeholder]="t('placeholder.selectGeoName', 'Select Geo Name')" class="w-full">
@@ -1248,14 +1248,13 @@
     <ng-template #trcFromGeoNameCol let-row let-origIdx="origIdx">
         <div [formGroup]="row" class="trc-cell">
             <ng-container *ngIf="transportEditingSet.has(origIdx); else readFromGeo">
-                <app-lazy-dropdown formControlName="fromGeoName" [appendToBody]="true"
-                    [endpoint]="getGeoEndpoint(row.get('geoType')?.value)"
-                    [payload]="getGeoPayload(row.get('geoType')?.value)" optionLabel="customLabel"
-                    [optionValue]="getGeoOptionValue(row.get('geoType')?.value)"
-                    [responseTransform]="getGeoResponseTransform(row.get('geoType')?.value)" [showClear]="true"
-                    [disabled]="!row.get('geoType')?.value" [selectedOptionData]="getFromGeoSelectedOptionData(row)"
-                    [placeholder]="t('placeholder.selectFromGeoName', 'From Geo Name')">
-                </app-lazy-dropdown>
+                <p-dropdown formControlName="fromGeoName" [appendTo]="'body'" [filter]="true" [showClear]="true"
+                    [options]="getRowFromGeoOptions(origIdx)" optionLabel="label" optionValue="value"
+                    (onFilter)="onRowFromGeoTypeahead(origIdx, $event)"
+                    [placeholder]="t('placeholder.selectFromGeoName', 'From Geo Name')"
+                    [disabled]="!row.get('geoType')?.value"
+                    styleClass="w-full p-inputtext-sm">
+                </p-dropdown>
             </ng-container>
             <ng-template #readFromGeo>
                 <span class="trc-read-val">{{ row.get('fromGeoName')?.value || '—' }}</span>
@@ -1266,14 +1265,13 @@
     <ng-template #trcToGeoNameCol let-row let-origIdx="origIdx">
         <div [formGroup]="row" class="trc-cell">
             <ng-container *ngIf="transportEditingSet.has(origIdx); else readToGeo">
-                <app-lazy-dropdown formControlName="toGeoName" [appendToBody]="true"
-                    [endpoint]="getGeoEndpoint(row.get('geoType')?.value)"
-                    [payload]="getGeoPayload(row.get('geoType')?.value)" optionLabel="customLabel"
-                    [optionValue]="getGeoOptionValue(row.get('geoType')?.value)"
-                    [responseTransform]="getGeoResponseTransform(row.get('geoType')?.value)" [showClear]="true"
-                    [disabled]="!row.get('geoType')?.value" [selectedOptionData]="getToGeoSelectedOptionData(row)"
-                    [placeholder]="t('placeholder.selectToGeoName', 'To Geo Name')">
-                </app-lazy-dropdown>
+                <p-dropdown formControlName="toGeoName" [appendTo]="'body'" [filter]="true" [showClear]="true"
+                    [options]="getRowToGeoOptions(origIdx)" optionLabel="label" optionValue="value"
+                    (onFilter)="onRowToGeoTypeahead(origIdx, $event)"
+                    [placeholder]="t('placeholder.selectToGeoName', 'To Geo Name')"
+                    [disabled]="!row.get('geoType')?.value"
+                    styleClass="w-full p-inputtext-sm">
+                </p-dropdown>
             </ng-container>
             <ng-template #readToGeo>
                 <span class="trc-read-val">{{ row.get('toGeoName')?.value || '—' }}</span>
@@ -1568,17 +1566,16 @@
     <ng-template #ntGeoNameCol let-row let-origIdx="origIdx">
         <div [formGroup]="row" class="trc-cell">
             <ng-container *ngIf="ntEditingSet.has(origIdx); else readGeoN">
-                <app-lazy-dropdown formControlName="GeoName" [appendToBody]="true"
-                    [endpoint]="getGeoEndpoint(row.get('geoType')?.value)"
-                    [payload]="getGeoPayload(row.get('geoType')?.value)" optionLabel="customLabel"
-                    [optionValue]="getGeoOptionValue(row.get('geoType')?.value)"
-                    [responseTransform]="getGeoResponseTransform(row.get('geoType')?.value)" [showClear]="true"
-                    [disabled]="!row.get('geoType')?.value" [selectedOptionData]="getNtGeoSelectedOptionData(row)"
-                    [placeholder]="t('placeholder.selectGeoName', 'Select Geo Name')">
-                </app-lazy-dropdown>
+                <p-dropdown formControlName="GeoName" [appendTo]="'body'" [filter]="true" [showClear]="true"
+                    [options]="getNtRowGeoNameOptions(origIdx)" optionLabel="label" optionValue="value"
+                    (onFilter)="onNtRowGeoNameTypeahead(origIdx, $event)"
+                    [placeholder]="t('placeholder.selectGeoName', 'Select Geo Name')"
+                    [disabled]="!row.get('geoType')?.value"
+                    styleClass="w-full p-inputtext-sm">
+                </p-dropdown>
             </ng-container>
             <ng-template #readGeoN>
-                <span class="trc-read-val">{{ getGeoNameLabel(row.get('GeoName')?.value) || '—' }}</span>
+                <span class="trc-read-val">{{ row.get('GeoName')?.value || '—' }}</span>
             </ng-template>
         </div>
     </ng-template>

@@ -17,6 +17,7 @@ import { TranslationService } from '@/core/i18n/translation.service';
 import { TripService } from '../trip.service';
 import { UtilityService } from '../../../../../layout/service/utility.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { UomService } from '@/shared/services/uom.service';
 import { VENDOR_PORTAL_ENDPOINTS } from '@/apiEndPoint';
 import { environment } from 'src/environment/environment';
 
@@ -35,6 +36,7 @@ export class TripViewDialogComponent implements OnChanges {
   @Output() closed = new EventEmitter<void>();
 
   private tripService = inject(TripService);
+  private uomService = inject(UomService);
   private utilityService = inject(UtilityService);
   private commonFunctionService = inject(CommonFunctionService);
   readonly translationService = inject(TranslationService);
@@ -46,6 +48,19 @@ export class TripViewDialogComponent implements OnChanges {
   bidData: any = null;
   bidLoading = false;
   bidError: string | null = null;
+
+  // ─── Unit Conversion Helpers (Delegated to UomService) ─────────────────────
+  convertWeightToTon(val: any, uom?: string): string {
+    return this.uomService.convertWeightToTon(val, uom);
+  }
+
+  convertVolumeToCft(val: any, uom?: string): string {
+    return this.uomService.convertVolumeToCft(val, uom);
+  }
+
+  convertDistanceToKm(val: any, uom?: string): string {
+    return this.uomService.convertDistanceToKm(val, uom);
+  }
 
   // Info detail popup
   showInfoDetailPopup = false;
