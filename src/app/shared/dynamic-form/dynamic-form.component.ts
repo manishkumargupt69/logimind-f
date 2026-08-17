@@ -5053,15 +5053,31 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     const form = this.tabularForms[fieldName];
     if (!form) return;
 
-    const defaultValues = this.getTabularFormDefaultValues(fieldName);
-    form.patchValue(defaultValues || {}, { emitEvent: false });
+    const defaultValues = this.getTabularFormDefaultValues(fieldName) || {};
+    const tabularField = this.tabularFields.find(f => f.name === fieldName);
+    const columns = this.getTabularColumns(tabularField || { name: fieldName });
 
-    // Explicitly reset multi-select controls and set disabled state based on config
-    this.getTabularColumns({ name: fieldName }).forEach(col => {
+    // Store current values for controls configured with preserveValue
+    const preservedValues: { [key: string]: any } = {};
+    columns.forEach(col => {
+      if (col.preserveValue === true || col.config?.preserveValue === true) {
+        preservedValues[col.name] = form.get(col.name)?.value;
+      }
+    });
+
+    form.patchValue(defaultValues, { emitEvent: false });
+
+    // Explicitly reset multi-select controls and set disabled state based on config, while respecting preserved values
+    columns.forEach(col => {
       const control = form.get(col.name);
-      if (col.type === 'multi-select') {
+      const isPreserved = col.preserveValue === true || col.config?.preserveValue === true;
+
+      if (isPreserved && preservedValues[col.name] !== undefined && preservedValues[col.name] !== null) {
+        control?.setValue(preservedValues[col.name], { emitEvent: false });
+      } else if (col.type === 'multi-select') {
         control?.setValue([], { emitEvent: false });
       }
+
       if (control) {
         if (col.config?.editable === false) {
           control.disable({ emitEvent: false });
@@ -5094,8 +5110,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
 
   // Handle canceling add/edit
   onTabularCancel(fieldName: string): void {
-    const defaultValues = this.getTabularFormDefaultValues(fieldName);
-    this.tabularForms[fieldName]?.reset(defaultValues, { emitEvent: false });
+    this.resetTabularForm(fieldName);
     this.editingIndexMap[fieldName] = -1;
   }
 

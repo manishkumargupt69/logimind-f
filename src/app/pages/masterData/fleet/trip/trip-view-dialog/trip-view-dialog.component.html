@@ -58,7 +58,7 @@
             <span class="vtd-trip-field__value vtd-mono">{{ tripData.tripNumber }}</span>
           </div>
 
-          <div class="vtd-trip-field" *ngIf="tripData.source || tripData.from">
+          <div class="vtd-trip-field">
             <span class="vtd-trip-field__label">{{ t('label.source', 'Source') }}</span>
             <span class="vtd-trip-field__value">{{ tripData.source || tripData.from || '—' }}</span>
           </div>
@@ -68,9 +68,21 @@
             <span class="vtd-trip-field__value">{{ tripData.via }}</span>
           </div>
 
-          <div class="vtd-trip-field" *ngIf="tripData.destination">
+          <div class="vtd-trip-field">
             <span class="vtd-trip-field__label">{{ t('label.destination', 'Destination') }}</span>
-            <span class="vtd-trip-field__value">{{ tripData.destination }}</span>
+            <span class="vtd-trip-field__value">{{ tripData.destination || '—' }}</span>
+          </div>
+
+          <div class="vtd-trip-field">
+            <span class="vtd-trip-field__label">{{ t('label.routeName', 'Route Name') }}</span>
+            <span class="vtd-trip-field__value">
+              {{ tripData.routeName || (tripData.source ? (tripData.via ? (tripData.source + ' → ' + tripData.via + ' → ' + tripData.destination) : (tripData.source + ' → ' + tripData.destination)) : '0') }}
+            </span>
+          </div>
+
+          <div class="vtd-trip-field">
+            <span class="vtd-trip-field__label">{{ t('label.distance', 'Distance') }}</span>
+            <span class="vtd-trip-field__value">{{ (tripData.routeKm ?? '0') }} Km</span>
           </div>
 
           <div class="vtd-trip-field" *ngIf="tripData.mode || tripData.transportMode">
@@ -88,6 +100,11 @@
             <span class="vtd-trip-field__value">{{ tripData.vehicleType.vehicleType }}</span>
           </div>
 
+          <div class="vtd-trip-field" *ngIf="tripData.vehicleType?.capacity">
+            <span class="vtd-trip-field__label">{{ t('label.capacity', 'Capacity') }}</span>
+            <span class="vtd-trip-field__value">{{ convertWeightToTon(tripData.vehicleType.capacity, tripData.vehicleType.capacityUom) }}</span>
+          </div>
+
           <div class="vtd-trip-field" *ngIf="tripData.vehicle?.vehicleNumber">
             <span class="vtd-trip-field__label">{{ t('label.vehicle', 'Vehicle') }}</span>
             <span class="vtd-trip-field__value vtd-mono">{{ tripData.vehicle.vehicleNumber }}</span>
@@ -98,14 +115,14 @@
             <span class="vtd-trip-field__value">{{ tripData.driver.nameCode }}</span>
           </div>
 
-          <div class="vtd-trip-field" *ngIf="tripData.routeName">
-            <span class="vtd-trip-field__label">{{ t('label.routeName', 'Route Name') }}</span>
-            <span class="vtd-trip-field__value">{{ tripData.routeName }}</span>
+          <div class="vtd-trip-field">
+            <span class="vtd-trip-field__label">{{ t('label.totalWeight', 'Total Weight') }}</span>
+            <span class="vtd-trip-field__value">{{ (tripData.totalWeight ?? '0') }} Ton</span>
           </div>
 
-          <div class="vtd-trip-field" *ngIf="tripData.routeKm">
-            <span class="vtd-trip-field__label">{{ t('label.routeKm', 'Route KM') }}</span>
-            <span class="vtd-trip-field__value">{{ tripData.routeKm }} km</span>
+          <div class="vtd-trip-field">
+            <span class="vtd-trip-field__label">{{ t('label.totalVolume', 'Total Volume') }}</span>
+            <span class="vtd-trip-field__value">{{ (tripData.totalVolume ?? '0') }} CFT</span>
           </div>
 
           <div class="vtd-trip-field" *ngIf="tripData.startDate">

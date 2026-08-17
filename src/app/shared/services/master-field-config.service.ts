@@ -4367,14 +4367,9 @@ export class MasterFieldConfigService {
                   },
                   responseTransform: (res: any) => {
                     const data = res?.data?.data || res?.data || res || [];
-                    if (Array.isArray(data)) {
-                      data.forEach((item: any) => {
-                        item.codeValue = item.itemWorkSubGroup?.codeValue || '';
-                      });
-                    }
                     return data;
                   },
-                  optionLabel: 'codeValue',
+                  optionLabel: 'itemWorkSubGroup.codeValue',
                   optionValue: 'id'
                 }
               },
@@ -10820,6 +10815,7 @@ export class MasterFieldConfigService {
                         name: 'tyreItemId',
                         label: 'label.tyreItem',
                         linkKey: 'oem',
+                        preserveValue: true,
                         type: 'select',
                         validations: { required: true },
                         errorMessages: {
@@ -10845,6 +10841,7 @@ export class MasterFieldConfigService {
                       {
                         name: 'currentCost',
                         label: 'label.currentCost',
+                        preserveValue: true,
                         type: 'number',
                         validations: { required: true },
                         errorMessages: {

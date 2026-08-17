@@ -20,6 +20,7 @@ import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../../environment/environment';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { UtilityService } from '@/layout/service/utility.service';
+import { UomService } from '@/shared/services/uom.service';
 import { primeNgModules } from '@/importPrimeNg';
 import { DynamicMapPoint, DynamicMapViewerComponent } from '@/shared/components/dynamic-map-viewer/dynamic-map-viewer.component';
 import { OlaMapsService } from '@/core/ola-maps/ola-maps.service';
@@ -217,6 +218,7 @@ export class TransportJobPlanningComponent implements OnInit {
   constructor(private fb: FormBuilder, private hubService: HubManagementService) { }
   private commonFunctionService = inject(CommonFunctionService);
   private utilityService = inject(UtilityService);
+  private uomService = inject(UomService);
   readonly translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
   private adminService = inject(AdminService);
@@ -631,27 +633,7 @@ export class TransportJobPlanningComponent implements OnInit {
   }
 
   private convertWeightToTon(value: number | string | undefined, uom: string | undefined): number {
-    const numericValue = Number(value || 0);
-    if (!Number.isFinite(numericValue)) {
-      return 0;
-    }
-
-    const normalizedUom = this.normalizeWeightUom(uom);
-    switch (normalizedUom) {
-      case 'MG':
-        return numericValue / 1_000_000_000;
-      case 'GM':
-        return numericValue / 1_000_000;
-      case 'QTL':
-        return numericValue / 10;
-      case 'TONN':
-        return numericValue;
-      case 'LBS':
-        return (numericValue * 0.45359237) / 1000;
-      case 'KG':
-      default:
-        return numericValue / 1000;
-    }
+    return this.uomService.getWeightInTon(value, uom);
   }
 
   private getJobWeightTon(job: bookingJob): number {

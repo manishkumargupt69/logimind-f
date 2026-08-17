@@ -98,12 +98,12 @@ export class TraceTyreComponent {
   }
 
   formatBool(value: boolean | null | undefined): string {
-    return value ? this.t('common.yes', 'Yes') : this.t('common.no', 'No');
+    return value ? this.t('label.yes', 'Yes') : this.t('label.no', 'No');
   }
 
   formatDate(value: string | null | undefined): string {
     if (!value) {
-      return this.t('common.na', 'N/A');
+      return this.t('-');
     }
 
     const normalized = value.includes(' ') ? value.replace(' ', 'T') : value;
@@ -123,14 +123,14 @@ export class TraceTyreComponent {
 
   formatValue(value: string | number | null | undefined): string {
     if (value === null || value === undefined || value === '') {
-      return this.t('common.na', 'N/A');
+      return this.t('-');
     }
     return String(value);
   }
 
   formatReference(value: any): string {
     if (!value) {
-      return this.t('common.na', 'N/A');
+      return this.t('-');
     }
 
     return String(
@@ -141,7 +141,7 @@ export class TraceTyreComponent {
       value.name ??
       value.storeName ??
       value.id ??
-      this.t('common.na', 'N/A')
+      this.t('-')
     );
   }
 }
