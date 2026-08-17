@@ -2474,7 +2474,7 @@ export class TripComponent implements OnInit, OnDestroy {
       include: { status: { select: { codeValue: true } }, associatedBranches: { select: { branchId: true } } },
       filters: {
         associatedBranches: { some: { branchId: { equals: selectedBranchId } } },
-        vendorTypes: { some: { type: { codeValue: 'Market Vehicle' } } },
+        vendorTypes: { some: { type: { codeValue: {in : ['Market Vehicle','Transporter']} } } },
         status: { codeValue: 'Approved' },
       },
     };

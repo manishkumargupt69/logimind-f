@@ -4198,11 +4198,19 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
     // Shipment rows are saved as-is (no per-row unit conversion).
     // Conversion to MT/CFT is done only for root-level totals and bookingJobs.
-    const convertedTotalWeight = Array.isArray(payload.shipmentDetails)
+    const hasShipments = Array.isArray(payload.shipmentDetails) && payload.shipmentDetails.length > 0;
+    const loadWeightVal = Number(payload.loadWeight ?? formValueWithDates.loadWeight ?? this.bookingForm.get('loadWeight')?.value ?? 0);
+    const loadWeightUomVal = payload.loadWeightUom ?? formValueWithDates.loadWeightUom ?? this.bookingForm.get('loadWeightUom')?.value;
+
+    let convertedTotalWeight = hasShipments
       ? this.roundToDecimals(
           payload.shipmentDetails.reduce((sum: number, s: any) =>
             sum + this.convertWeightToMt(Number(s.totalWeight) || 0, s.weightUom), 0), 3)
       : 0;
+
+    if ((!convertedTotalWeight || !hasShipments) && loadWeightVal && loadWeightUomVal) {
+      convertedTotalWeight = this.roundToDecimals(this.convertWeightToMt(loadWeightVal, loadWeightUomVal), 3);
+    }
     const convertedTotalVolume = Array.isArray(payload.shipmentDetails)
       ? this.roundToDecimals(
           payload.shipmentDetails.reduce((sum: number, s: any) =>
@@ -4496,10 +4504,17 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   getTotalWeightTonSummary(): number {
     const shipmentRows = (this.shipmentDetailsArray?.value || []) as Array<any>;
-    const totalWeightMt = shipmentRows.reduce((sum, row) => {
+    let totalWeightMt = shipmentRows.reduce((sum, row) => {
       const rowTotalWeight = Number(row?.totalWeight ?? 0);
       return sum + this.convertWeightToMt(rowTotalWeight, row?.weightUom);
     }, 0);
+    if (!totalWeightMt || shipmentRows.length === 0) {
+      const loadWeight = Number(this.bookingForm?.get('loadWeight')?.value ?? 0);
+      const loadWeightUom = this.bookingForm?.get('loadWeightUom')?.value;
+      if (loadWeight && loadWeightUom) {
+        totalWeightMt = this.convertWeightToMt(loadWeight, loadWeightUom);
+      }
+    }
     return this.roundToDecimals(totalWeightMt, 3);
   }
 
