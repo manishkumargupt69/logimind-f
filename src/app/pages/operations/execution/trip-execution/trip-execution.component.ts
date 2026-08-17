@@ -1,6 +1,6 @@
 import { TranslationService } from '@/core/i18n/translation.service';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, inject, signal } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
 import { MasterListComponent } from '@/shared/master-list.component';
@@ -542,6 +542,9 @@ export class TripExecutionComponent implements OnInit {
   }
 
 
+  private router = inject(ActivatedRoute);
+  private navRouter = inject(Router);
+
   openTripExecutionDialog(event: any): void {
     const selected = Array.isArray(event) ? event[0] : event;
 
@@ -552,30 +555,8 @@ export class TripExecutionComponent implements OnInit {
       return;
     }
 
-    const payloadObj = this.buildPayloadDetails({}, true) as any;
-    delete payloadObj.filters;
-    this.tripService.detailTrip(selected.id, payloadObj).subscribe({
-      next: (res: any) => {
-        const tripData = res?.data?.data || res?.data;
-        const routeSegments = tripData?.routeSegment || [];
-        if (routeSegments.length) {
-          this.selectedTrip = tripData;
-          this.hydrateLoadedCnState();
-          this.showTripExecutionDialog.set(true);
-        } else {
-          this.utilityService.showWarn(
-            this.t('errorMessages.noRouteSegments', 'No route segments found for the selected trip')
-          );
-        }
-        this.cdr.markForCheck();
-      },
-      error: (err) => {
-        console.error('Error fetching trip detail for execution:', err);
-        this.utilityService.showError(
-          this.t('errorMessages.tripDataFetchFailed', 'Error fetching trip data.')
-        );
-        this.cdr.markForCheck();
-      }
+    this.navRouter.navigate(['/operations/execution/trip-execution', selected.id], {
+      state: { selectedTrip: selected }
     });
   }
 
