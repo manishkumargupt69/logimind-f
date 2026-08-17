@@ -4,6 +4,7 @@ import { MasterListComponent } from '@/shared/master-list.component';
 import { CommonModule } from '@angular/common';
 import { ApiClientService } from '@/core/api/api-client.service';
 import { GATE_PASS_ENDPOINTS } from '@/apiEndPoint';
+import { PrintConfig } from '@/shared/services/print-preview.service';
 import { FormsModule } from '@angular/forms';
 import { primeNgModules } from '@/importPrimeNg';
 import { MessageService } from 'primeng/api';
@@ -19,6 +20,11 @@ import { MessageService } from 'primeng/api';
 export class GatePassComponent implements OnInit {
   private router = inject(Router);
   private apiClient = inject(ApiClientService);
+
+  printConfig: PrintConfig = {
+    endPoint: GATE_PASS_ENDPOINTS.GET_DETAIL,
+    print: true
+  };
 
   rowData: any[] = [];
   totalItems: number = 0;

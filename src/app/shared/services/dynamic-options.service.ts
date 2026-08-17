@@ -61,17 +61,20 @@ export class DynamicOptionsService {
 
   private prepareConfig(config: any): any {
     config.payload ??= {};
+    const hasResponseTransform = !!config.responseTransform && typeof config.responseTransform === 'function';
     if (!config.payload.select && !config.payload.include) {
       config.payload.select = {
         [config.optionLabel || 'name']: true,
         [config.optionValue || 'id']: true
       };
     }
-    if (config.payload.sortBy == undefined) {
-      config.payload.sortBy = config.optionLabel || '';
-    }
-    if (!config.payload.sortOrder) {
-      config.payload.sortOrder = 'asc';
+    if (!hasResponseTransform) {
+      if (config.payload.sortBy == undefined) {
+        config.payload.sortBy = config.optionLabel || '';
+      }
+      if (!config.payload.sortOrder) {
+        config.payload.sortOrder = 'asc';
+      }
     }
     return config;
   }

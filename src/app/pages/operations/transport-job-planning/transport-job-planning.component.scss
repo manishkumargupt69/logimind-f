@@ -59,18 +59,12 @@
   font-weight: bold;
 }
 
-.route-cell-scroll {
+.route-cell-content {
   display: block;
   width: 100%;
-  overflow-x: auto;
-  overflow-y: hidden;
   white-space: nowrap;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-
-  &::-webkit-scrollbar {
-    display: none;
-  }
+  overflow: hidden;
+  text-overflow: ellipsis;
 
   &--right {
     text-align: right;
