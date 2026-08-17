@@ -15,21 +15,35 @@
     gap: 12px;
 }
 
+.status-pending {
+    background: #fde68a;
+}
+
 .vehicle-row {
-    display: flex;
+    display: grid;
+    grid-template-columns: 1fr;
     gap: 16px;
     align-items: flex-start;
-    flex-wrap: wrap;
     margin-bottom: 16px;
 
+    @media (min-width: 576px) {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    @media (min-width: 768px) {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    @media (min-width: 1024px) {
+        grid-template-columns: repeat(5, 1fr);
+    }
+
     .vehicle-field {
-        flex: 1 1 240px;
-        min-width: 200px;
+        width: 100%;
     }
 }
 
 .vehicle-field {
-    max-width: 320px;
     width: 100%;
 }
 
@@ -2579,4 +2593,154 @@ DIFFERENTIAL
 .stepney-section .axle-bar {
     bottom: 10px;
     top: 10px;
+}
+
+/* ============================================================
+   ACTION MODE DROPDOWN (Issue Tyre / Receipt Tyre selector)
+============================================================ */
+
+.action-mode-select {
+    width: 100%;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #0f172a;
+    font-size: 14px;
+    cursor: pointer;
+
+    &:focus {
+        outline: none;
+        border-color: #6366f1;
+        box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.15);
+    }
+}
+
+/* ============================================================
+   TRUCK PANEL BODY — diagram + optional side panel, side by side
+============================================================ */
+
+.truck-panel-body {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+}
+
+.truck-diagram-area {
+    flex: 1;
+    min-width: 0;
+}
+
+/* ============================================================
+   SIDE PANEL — queued Issue/Receipt rows, shown once the user
+   has added at least one row for the active Action mode.
+============================================================ */
+
+.tyre-side-panel {
+    flex: 0 0 280px;
+    width: 280px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-height: 520px;
+}
+
+.side-panel-title {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.side-panel-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow-y: auto;
+    max-height: 380px;
+}
+
+.side-panel-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 8px 10px;
+
+    .item-info {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+
+        strong {
+            font-size: 13px;
+            color: #0f172a;
+        }
+
+        span {
+            font-size: 11px;
+            color: #64748b;
+        }
+    }
+}
+
+.remove-btn {
+    background: none;
+    border: none;
+    color: #f87171;
+    cursor: pointer;
+    font-size: 14px;
+    line-height: 1;
+    padding: 4px 6px;
+    border-radius: 6px;
+
+    &:hover {
+        background: rgba(248, 113, 113, 0.1);
+    }
+}
+
+.side-panel-submit-btn {
+    width: 100%;
+}
+
+/* ============================================================
+   PENDING STATE — a position queued in the side panel but not
+   yet submitted. Distinct from status-empty/status-issued so
+   it's visually obvious the click is "locked" until removed.
+============================================================ */
+
+.tyre-node.pending .tyre {
+    border: 1.5px dashed #818cf8;
+    box-shadow: 0 0 0 2px rgba(129, 140, 248, 0.15);
+}
+
+.tyre-node.pending .tyre-info {
+    border: 1.5px dashed #818cf8;
+    background: rgba(99, 102, 241, 0.12);
+}
+
+.tyre-node.pending .tyre-code {
+    color: #818cf8;
+}
+
+.tyre-node.pending:not(.clickable) {
+    cursor: not-allowed;
+}
+
+@media (max-width: 900px) {
+    .truck-panel-body {
+        flex-direction: column;
+    }
+
+    .tyre-side-panel {
+        width: 100%;
+        flex: 1 1 auto;
+    }
 }
