@@ -18,6 +18,7 @@ import { UtilityService } from '@/layout/service/utility.service';
 import { DynamicFormComponent } from '@/shared/dynamic-form/dynamic-form.component';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { MasterApiService } from '@/shared/services/master-api.service';
+import { UomService } from '@/shared/services/uom.service';
 import { MaskValuePipe } from '@/shared/pipe/mask-value.pipe';
 import * as ExcelJS from 'exceljs';
 
@@ -148,6 +149,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   private masterFieldConfigService = inject(MasterFieldConfigService);
   private masterApiService = inject(MasterApiService);
   private operationService = inject(OperationService);
+  private uomService = inject(UomService);
   readonly translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
 
@@ -5481,75 +5483,11 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   }
 
   private convertWeightToMt(value: number, fromUom: string | null | undefined): number {
-    const uom = this.normalizeUom(fromUom);
-    if (!value || !isFinite(value)) return 0;
-    switch (uom) {
-      case 'MT':
-      case 'TON':
-      case 'TONNE':
-      case 'METRIC TON':
-      case 'METRICTON':
-        return value;
-      case 'QTL':
-      case 'QUINTAL':
-        return value / 10;
-      case 'KG':
-      case 'KGS':
-      case 'KILOGRAM':
-      case 'KILOGRAMS':
-        return value / 1000;
-      case 'G':
-      case 'GM':
-      case 'GRAM':
-      case 'GRAMS':
-        return value / 1_000_000;
-      case 'MG':
-      case 'MILLIGRAM':
-      case 'MILLIGRAMS':
-        return value / 1_000_000_000;
-      case 'LB':
-      case 'LBS':
-      case 'POUND':
-      case 'POUNDS':
-        return value * 0.00045359237;
-      default:
-        // Unknown: assume already MT to avoid breaking rate fetch
-        return value;
-    }
+    return this.uomService.getWeightInTon(value, fromUom);
   }
 
   private convertVolumeToCft(value: number, fromUom: string | null | undefined): number {
-    const uom = this.normalizeUom(fromUom);
-    if (!value || !isFinite(value)) return 0;
-    switch (uom) {
-      case 'CFT':
-      case 'FT3':
-      case 'CUFT':
-      case 'CUBIC FEET':
-      case 'CUBIC FEET.':
-        return value;
-      case 'CM':
-      case 'CBM':
-      case 'M3':
-      case 'CUM':
-      case 'CUBIC METER':
-      case 'CUBIC METERS':
-        return value * 35.3146667215;
-      case 'CM3':
-      case 'CC':
-      case 'CCM':
-      case 'CUBIC CENTIMETER':
-      case 'CUBIC CENTIMETERS':
-        return value / 28_316.846592;
-      case 'IN3':
-      case 'CUIN':
-      case 'CUBIC INCH':
-      case 'CUBIC INCHES':
-        return value / 1728;
-      default:
-        // Unknown: assume already CFT to avoid breaking rate fetch
-        return value;
-    }
+    return this.uomService.getVolumeInCft(value, fromUom);
   }
 
   onLoadWeightUomChange(event: any): void {

@@ -17,6 +17,7 @@ import { TranslationService } from '@/core/i18n/translation.service';
 import { TripService } from '../trip.service';
 import { UtilityService } from '../../../../../layout/service/utility.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { UomService } from '@/shared/services/uom.service';
 import { VENDOR_PORTAL_ENDPOINTS } from '@/apiEndPoint';
 import { environment } from 'src/environment/environment';
 
@@ -35,6 +36,7 @@ export class TripViewDialogComponent implements OnChanges {
   @Output() closed = new EventEmitter<void>();
 
   private tripService = inject(TripService);
+  private uomService = inject(UomService);
   private utilityService = inject(UtilityService);
   private commonFunctionService = inject(CommonFunctionService);
   readonly translationService = inject(TranslationService);
@@ -47,75 +49,17 @@ export class TripViewDialogComponent implements OnChanges {
   bidLoading = false;
   bidError: string | null = null;
 
-  // ─── Unit Conversion Helpers ───────────────────────────────────────────────
+  // ─── Unit Conversion Helpers (Delegated to UomService) ─────────────────────
   convertWeightToTon(val: any, uom?: string): string {
-    if (val === null || val === undefined || val === '') return '0 Ton';
-    const num = Number(val);
-    if (isNaN(num)) return '0 Ton';
-
-    const normalizedUom = String(uom || 'KG').trim().toUpperCase();
-    let tonVal = num;
-
-    if (normalizedUom === 'KG' || normalizedUom === 'KGS') {
-      tonVal = num / 1000;
-    } else if (normalizedUom === 'G' || normalizedUom === 'GRAM' || normalizedUom === 'GRAMS') {
-      tonVal = num / 1000000;
-    } else if (normalizedUom === 'LBS' || normalizedUom === 'LB') {
-      tonVal = num * 0.000453592;
-    } else if (normalizedUom === 'TON' || normalizedUom === 'TONS' || normalizedUom === 'MT') {
-      tonVal = num;
-    } else {
-      tonVal = num / 1000;
-    }
-
-    const formatted = parseFloat(tonVal.toFixed(3));
-    return `${formatted} Ton`;
+    return this.uomService.convertWeightToTon(val, uom);
   }
 
   convertVolumeToCft(val: any, uom?: string): string {
-    if (val === null || val === undefined || val === '') return '0 CFT';
-    const num = Number(val);
-    if (isNaN(num)) return '0 CFT';
-
-    const normalizedUom = String(uom || 'CM3').trim().toUpperCase();
-    let cftVal = num;
-
-    if (normalizedUom === 'CM3' || normalizedUom === 'CC' || normalizedUom === 'CM^3') {
-      cftVal = num / 28316.846592;
-    } else if (normalizedUom === 'CBM' || normalizedUom === 'M3' || normalizedUom === 'M^3') {
-      cftVal = num * 35.3147;
-    } else if (normalizedUom === 'IN3' || normalizedUom === 'IN^3') {
-      cftVal = num / 1728;
-    } else if (normalizedUom === 'CFT' || normalizedUom === 'CUFT' || normalizedUom === 'FT3') {
-      cftVal = num;
-    } else {
-      cftVal = num / 28316.846592;
-    }
-
-    const formatted = parseFloat(cftVal.toFixed(3));
-    return `${formatted} CFT`;
+    return this.uomService.convertVolumeToCft(val, uom);
   }
 
   convertDistanceToKm(val: any, uom?: string): string {
-    if (val === null || val === undefined || val === '') return '0 Km';
-    const num = Number(val);
-    if (isNaN(num)) return '0 Km';
-
-    const normalizedUom = String(uom || 'KM').trim().toUpperCase();
-    let kmVal = num;
-
-    if (normalizedUom === 'M' || normalizedUom === 'METER' || normalizedUom === 'METERS') {
-      kmVal = num / 1000;
-    } else if (normalizedUom === 'MILE' || normalizedUom === 'MILES') {
-      kmVal = num * 1.60934;
-    } else if (normalizedUom === 'KM' || normalizedUom === 'KMS') {
-      kmVal = num;
-    } else {
-      kmVal = num;
-    }
-
-    const formatted = parseFloat(kmVal.toFixed(2));
-    return `${formatted} Km`;
+    return this.uomService.convertDistanceToKm(val, uom);
   }
 
   // Info detail popup
