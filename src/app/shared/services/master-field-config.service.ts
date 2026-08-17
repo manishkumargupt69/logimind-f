@@ -10815,6 +10815,7 @@ export class MasterFieldConfigService {
                         name: 'tyreItemId',
                         label: 'label.tyreItem',
                         linkKey: 'oem',
+                        preserveValue: true,
                         type: 'select',
                         validations: { required: true },
                         errorMessages: {
@@ -10840,6 +10841,7 @@ export class MasterFieldConfigService {
                       {
                         name: 'currentCost',
                         label: 'label.currentCost',
+                        preserveValue: true,
                         type: 'number',
                         validations: { required: true },
                         errorMessages: {
