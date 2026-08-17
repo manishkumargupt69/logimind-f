@@ -47,6 +47,77 @@ export class TripViewDialogComponent implements OnChanges {
   bidLoading = false;
   bidError: string | null = null;
 
+  // ─── Unit Conversion Helpers ───────────────────────────────────────────────
+  convertWeightToTon(val: any, uom?: string): string {
+    if (val === null || val === undefined || val === '') return '0 Ton';
+    const num = Number(val);
+    if (isNaN(num)) return '0 Ton';
+
+    const normalizedUom = String(uom || 'KG').trim().toUpperCase();
+    let tonVal = num;
+
+    if (normalizedUom === 'KG' || normalizedUom === 'KGS') {
+      tonVal = num / 1000;
+    } else if (normalizedUom === 'G' || normalizedUom === 'GRAM' || normalizedUom === 'GRAMS') {
+      tonVal = num / 1000000;
+    } else if (normalizedUom === 'LBS' || normalizedUom === 'LB') {
+      tonVal = num * 0.000453592;
+    } else if (normalizedUom === 'TON' || normalizedUom === 'TONS' || normalizedUom === 'MT') {
+      tonVal = num;
+    } else {
+      tonVal = num / 1000;
+    }
+
+    const formatted = parseFloat(tonVal.toFixed(3));
+    return `${formatted} Ton`;
+  }
+
+  convertVolumeToCft(val: any, uom?: string): string {
+    if (val === null || val === undefined || val === '') return '0 CFT';
+    const num = Number(val);
+    if (isNaN(num)) return '0 CFT';
+
+    const normalizedUom = String(uom || 'CM3').trim().toUpperCase();
+    let cftVal = num;
+
+    if (normalizedUom === 'CM3' || normalizedUom === 'CC' || normalizedUom === 'CM^3') {
+      cftVal = num / 28316.846592;
+    } else if (normalizedUom === 'CBM' || normalizedUom === 'M3' || normalizedUom === 'M^3') {
+      cftVal = num * 35.3147;
+    } else if (normalizedUom === 'IN3' || normalizedUom === 'IN^3') {
+      cftVal = num / 1728;
+    } else if (normalizedUom === 'CFT' || normalizedUom === 'CUFT' || normalizedUom === 'FT3') {
+      cftVal = num;
+    } else {
+      cftVal = num / 28316.846592;
+    }
+
+    const formatted = parseFloat(cftVal.toFixed(3));
+    return `${formatted} CFT`;
+  }
+
+  convertDistanceToKm(val: any, uom?: string): string {
+    if (val === null || val === undefined || val === '') return '0 Km';
+    const num = Number(val);
+    if (isNaN(num)) return '0 Km';
+
+    const normalizedUom = String(uom || 'KM').trim().toUpperCase();
+    let kmVal = num;
+
+    if (normalizedUom === 'M' || normalizedUom === 'METER' || normalizedUom === 'METERS') {
+      kmVal = num / 1000;
+    } else if (normalizedUom === 'MILE' || normalizedUom === 'MILES') {
+      kmVal = num * 1.60934;
+    } else if (normalizedUom === 'KM' || normalizedUom === 'KMS') {
+      kmVal = num;
+    } else {
+      kmVal = num;
+    }
+
+    const formatted = parseFloat(kmVal.toFixed(2));
+    return `${formatted} Km`;
+  }
+
   // Info detail popup
   showInfoDetailPopup = false;
   infoDetailType: 'handler' | 'equipment' = 'handler';

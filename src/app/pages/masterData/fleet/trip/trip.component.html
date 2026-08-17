@@ -210,26 +210,37 @@
                   <span>{{ t('label.basicInformation', 'Basic Information') }}</span>
                 </div>
                 <div class="dialog-basic-info-card__grid">
-                  <div class="dialog-basic-info-field" *ngIf="selectedTrip?.source">
-                    <span class="dialog-basic-info-field__label">{{ t('label.route', 'Route') }}</span>
-                    <span class="dialog-basic-info-field__value dialog-basic-info-field__value--route"
-                      [title]="selectedTrip?.via ? (selectedTrip.source + ' → ' + selectedTrip.via + ' → ' + selectedTrip.destination) : (selectedTrip.source + ' → ' + selectedTrip.destination)">
-                      {{ selectedTrip.source }}
-                      <ng-container *ngIf="selectedTrip?.via">
-                        <i class="pi pi-arrow-right" style="font-size:0.6rem; color:#94a3b8; margin:0 2px;"></i>
-                        <span style="color:#64748b;">{{ selectedTrip.via }}</span>
-                      </ng-container>
-                      <i class="pi pi-arrow-right" style="font-size:0.6rem; color:#94a3b8; margin:0 2px;"></i>
-                      {{ selectedTrip.destination }}
+                  <div class="dialog-basic-info-field">
+                    <span class="dialog-basic-info-field__label">{{ t('label.source', 'Source') }}</span>
+                    <span class="dialog-basic-info-field__value" [title]="selectedTrip?.source || ''">{{ selectedTrip?.source || '—' }}</span>
+                  </div>
+                  <div class="dialog-basic-info-field" *ngIf="selectedTrip?.via">
+                    <span class="dialog-basic-info-field__label">{{ t('label.via', 'Via') }}</span>
+                    <span class="dialog-basic-info-field__value" [title]="selectedTrip?.via">{{ selectedTrip?.via }}</span>
+                  </div>
+                  <div class="dialog-basic-info-field">
+                    <span class="dialog-basic-info-field__label">{{ t('label.destination', 'Destination') }}</span>
+                    <span class="dialog-basic-info-field__value" [title]="selectedTrip?.destination || ''">{{ selectedTrip?.destination || '—' }}</span>
+                  </div>
+                  <div class="dialog-basic-info-field">
+                    <span class="dialog-basic-info-field__label">{{ t('label.routeName', 'Route Name') }}</span>
+                    <span class="dialog-basic-info-field__value" [title]="selectedTrip?.routeName || '0'">
+                      {{ selectedTrip?.routeName || (selectedTrip?.source ? (selectedTrip?.via ? (selectedTrip.source + ' → ' + selectedTrip.via + ' → ' + selectedTrip.destination) : (selectedTrip.source + ' → ' + selectedTrip.destination)) : '0') }}
+                    </span>
+                  </div>
+                  <div class="dialog-basic-info-field">
+                    <span class="dialog-basic-info-field__label">{{ t('label.distance', 'Distance') }}</span>
+                    <span class="dialog-basic-info-field__value" [title]="(selectedTrip?.routeKm ?? '0') + ' Km'">
+                      {{ (selectedTrip?.routeKm ?? '0') }} Km
                     </span>
                   </div>
                   <div class="dialog-basic-info-field" *ngIf="selectedTrip?.vehicleType?.vehicleType">
                     <span class="dialog-basic-info-field__label">{{ t('label.vehicleType', 'Vehicle Type') }}</span>
                     <span class="dialog-basic-info-field__value"
-                      [title]="selectedTrip.vehicleType.vehicleType + (selectedTrip.vehicleType.capacity ? ' (Cap: ' + selectedTrip.vehicleType.capacity + ' Kg)' : '')">
+                      [title]="selectedTrip.vehicleType.vehicleType + (selectedTrip.vehicleType.capacity ? ' (Cap: ' + convertWeightToTon(selectedTrip.vehicleType.capacity, selectedTrip.vehicleType.capacityUom) + ')' : '')">
                       {{ selectedTrip.vehicleType.vehicleType }}
                       <span *ngIf="selectedTrip.vehicleType.capacity" class="text-xs text-gray-500 font-normal">
-                        (Cap: {{ selectedTrip.vehicleType.capacity }} Kg)
+                        (Cap: {{ convertWeightToTon(selectedTrip.vehicleType.capacity, selectedTrip.vehicleType.capacityUom) }})
                       </span>
                     </span>
                   </div>
@@ -237,20 +248,19 @@
                     <span class="dialog-basic-info-field__label">{{ t('label.period', 'Period') }}</span>
                     <span class="dialog-basic-info-field__value"
                       [title]="(selectedTrip.startDate | date:'dd MMM yyyy, HH:mm') + ' - ' + (selectedTrip.endDate | date:'dd MMM yyyy, HH:mm')">
-                      {{ selectedTrip.startDate | date:'dd MMM, HH:mm' }} - {{ selectedTrip.endDate | date:'dd MMM,
-                      HH:mm' }} Hrs.
+                      {{ selectedTrip.startDate | date:'dd MMM, HH:mm' }} - {{ selectedTrip.endDate | date:'dd MMM, HH:mm' }} Hrs.
                     </span>
                   </div>
-                  <div class="dialog-basic-info-field" *ngIf="selectedTrip?.totalWeight">
+                  <div class="dialog-basic-info-field">
                     <span class="dialog-basic-info-field__label">{{ t('label.weight', 'Weight') }}</span>
-                    <span class="dialog-basic-info-field__value" [title]="selectedTrip.totalWeight + ' Kg'">
-                      {{ selectedTrip.totalWeight }} Kg
+                    <span class="dialog-basic-info-field__value" [title]="(selectedTrip?.totalWeight ?? '0') + ' Ton'">
+                      {{ (selectedTrip?.totalWeight ?? '0') }} Ton
                     </span>
                   </div>
-                  <div class="dialog-basic-info-field" *ngIf="selectedTrip?.totalVolume">
+                  <div class="dialog-basic-info-field">
                     <span class="dialog-basic-info-field__label">{{ t('label.volume', 'Volume') }}</span>
-                    <span class="dialog-basic-info-field__value" [title]="selectedTrip.totalVolume + ' cm³'">
-                      {{ selectedTrip.totalVolume }} cm³
+                    <span class="dialog-basic-info-field__value" [title]="(selectedTrip?.totalVolume ?? '0') + ' CFT'">
+                      {{ (selectedTrip?.totalVolume ?? '0') }} CFT
                     </span>
                   </div>
                   <div class="dialog-basic-info-field" *ngIf="selectedTrip?.status?.codeValue">
@@ -1185,26 +1195,37 @@
         <span>Basic Information</span>
       </div>
       <div class="dialog-basic-info-card__grid">
-        <div class="dialog-basic-info-field" *ngIf="selectedTrip?.source">
-          <span class="dialog-basic-info-field__label">Route</span>
-          <span class="dialog-basic-info-field__value dialog-basic-info-field__value--route"
-            [title]="selectedTrip?.via ? (selectedTrip.source + ' → ' + selectedTrip.via + ' → ' + selectedTrip.destination) : (selectedTrip.source + ' → ' + selectedTrip.destination)">
-            {{ selectedTrip.source }}
-            <ng-container *ngIf="selectedTrip?.via">
-              <i class="pi pi-arrow-right" style="font-size:0.6rem; color:#94a3b8; margin:0 2px;"></i>
-              <span style="color:#64748b;">{{ selectedTrip.via }}</span>
-            </ng-container>
-            <i class="pi pi-arrow-right" style="font-size:0.6rem; color:#94a3b8; margin:0 2px;"></i>
-            {{ selectedTrip.destination }}
+        <div class="dialog-basic-info-field">
+          <span class="dialog-basic-info-field__label">Source</span>
+          <span class="dialog-basic-info-field__value" [title]="selectedTrip?.source || ''">{{ selectedTrip?.source || '—' }}</span>
+        </div>
+        <div class="dialog-basic-info-field" *ngIf="selectedTrip?.via">
+          <span class="dialog-basic-info-field__label">Via</span>
+          <span class="dialog-basic-info-field__value" [title]="selectedTrip?.via">{{ selectedTrip?.via }}</span>
+        </div>
+        <div class="dialog-basic-info-field">
+          <span class="dialog-basic-info-field__label">Destination</span>
+          <span class="dialog-basic-info-field__value" [title]="selectedTrip?.destination || ''">{{ selectedTrip?.destination || '—' }}</span>
+        </div>
+        <div class="dialog-basic-info-field">
+          <span class="dialog-basic-info-field__label">Route Name</span>
+          <span class="dialog-basic-info-field__value" [title]="selectedTrip?.routeName || '0'">
+            {{ selectedTrip?.routeName || (selectedTrip?.source ? (selectedTrip?.via ? (selectedTrip.source + ' → ' + selectedTrip.via + ' → ' + selectedTrip.destination) : (selectedTrip.source + ' → ' + selectedTrip.destination)) : '0') }}
+          </span>
+        </div>
+        <div class="dialog-basic-info-field">
+          <span class="dialog-basic-info-field__label">Distance</span>
+          <span class="dialog-basic-info-field__value" [title]="(selectedTrip?.routeKm ?? '0') + ' Km'">
+            {{ (selectedTrip?.routeKm ?? '0') }} Km
           </span>
         </div>
         <div class="dialog-basic-info-field" *ngIf="selectedTrip?.vehicleType?.vehicleType">
           <span class="dialog-basic-info-field__label">Vehicle Type</span>
           <span class="dialog-basic-info-field__value"
-            [title]="selectedTrip.vehicleType.vehicleType + (selectedTrip.vehicleType.capacity ? ' (Cap: ' + selectedTrip.vehicleType.capacity + ' Kg)' : '')">
+            [title]="selectedTrip.vehicleType.vehicleType + (selectedTrip.vehicleType.capacity ? ' (Cap: ' + convertWeightToTon(selectedTrip.vehicleType.capacity, selectedTrip.vehicleType.capacityUom) + ')' : '')">
             {{ selectedTrip.vehicleType.vehicleType }}
             <span *ngIf="selectedTrip.vehicleType.capacity" class="text-xs text-gray-500 font-normal">
-              (Cap: {{ selectedTrip.vehicleType.capacity }} Kg)
+              (Cap: {{ convertWeightToTon(selectedTrip.vehicleType.capacity, selectedTrip.vehicleType.capacityUom) }})
             </span>
           </span>
         </div>
@@ -1215,16 +1236,16 @@
             {{ selectedTrip.startDate | date:'dd MMM, HH:mm' }} - {{ selectedTrip.endDate | date:'dd MMM, HH:mm' }} Hrs.
           </span>
         </div>
-        <div class="dialog-basic-info-field" *ngIf="selectedTrip?.totalWeight">
+        <div class="dialog-basic-info-field">
           <span class="dialog-basic-info-field__label">Weight</span>
-          <span class="dialog-basic-info-field__value" [title]="selectedTrip.totalWeight + ' Kg'">
-            {{ selectedTrip.totalWeight }} Kg
+          <span class="dialog-basic-info-field__value" [title]="(selectedTrip?.totalWeight ?? '0') + ' Ton'">
+            {{ (selectedTrip?.totalWeight ?? '0') }} Ton
           </span>
         </div>
-        <div class="dialog-basic-info-field" *ngIf="selectedTrip?.totalVolume">
+        <div class="dialog-basic-info-field">
           <span class="dialog-basic-info-field__label">Volume</span>
-          <span class="dialog-basic-info-field__value" [title]="selectedTrip.totalVolume + ' cm³'">
-            {{ selectedTrip.totalVolume }} cm³
+          <span class="dialog-basic-info-field__value" [title]="(selectedTrip?.totalVolume ?? '0') + ' CFT'">
+            {{ (selectedTrip?.totalVolume ?? '0') }} CFT
           </span>
         </div>
         <div class="dialog-basic-info-field" *ngIf="selectedTrip?.status?.codeValue">
@@ -1607,8 +1628,7 @@
         </div>
         <div class="vtd-trip-field">
           <span class="vtd-trip-field__label">{{ t('label.source', 'Source') }}</span>
-          <span class="vtd-trip-field__value" [title]="viewTripData?.source || ''">{{ viewTripData?.source || '—'
-            }}</span>
+          <span class="vtd-trip-field__value" [title]="viewTripData?.source || ''">{{ viewTripData?.source || '—' }}</span>
         </div>
         <div class="vtd-trip-field" *ngIf="viewTripData?.via">
           <span class="vtd-trip-field__label">{{ t('label.via', 'Via') }}</span>
@@ -1616,16 +1636,17 @@
         </div>
         <div class="vtd-trip-field">
           <span class="vtd-trip-field__label">{{ t('label.destination', 'Destination') }}</span>
-          <span class="vtd-trip-field__value" [title]="viewTripData?.destination || ''">{{ viewTripData?.destination ||
-            '—' }}</span>
+          <span class="vtd-trip-field__value" [title]="viewTripData?.destination || ''">{{ viewTripData?.destination || '—' }}</span>
         </div>
-        <div class="vtd-trip-field" *ngIf="viewTripData?.routeName">
+        <div class="vtd-trip-field">
           <span class="vtd-trip-field__label">{{ t('label.routeName', 'Route Name') }}</span>
-          <span class="vtd-trip-field__value" [title]="viewTripData?.routeName">{{ viewTripData?.routeName }}</span>
+          <span class="vtd-trip-field__value" [title]="viewTripData?.routeName || '0'">
+            {{ viewTripData?.routeName || (viewTripData?.source ? (viewTripData?.via ? (viewTripData.source + ' → ' + viewTripData.via + ' → ' + viewTripData.destination) : (viewTripData.source + ' → ' + viewTripData.destination)) : '0') }}
+          </span>
         </div>
-        <div class="vtd-trip-field" *ngIf="viewTripData?.routeKm">
+        <div class="vtd-trip-field">
           <span class="vtd-trip-field__label">{{ t('label.routeKm', 'Route KM') }}</span>
-          <span class="vtd-trip-field__value" [title]="viewTripData?.routeKm">{{ viewTripData?.routeKm }} km</span>
+          <span class="vtd-trip-field__value" [title]="(viewTripData?.routeKm ?? '0') + ' Km'">{{ (viewTripData?.routeKm ?? '0') }} Km</span>
         </div>
         <div class="vtd-trip-field">
           <span class="vtd-trip-field__label">{{ t('label.mode', 'Mode') }}</span>
@@ -1633,35 +1654,27 @@
         </div>
         <div class="vtd-trip-field">
           <span class="vtd-trip-field__label">{{ t('label.ownershipType', 'Ownership Type') }}</span>
-          <span class="vtd-trip-field__value" [title]="viewTripData?.ownershipType || ''">{{ viewTripData?.ownershipType
-            || '—' }}</span>
+          <span class="vtd-trip-field__value" [title]="viewTripData?.ownershipType || ''">{{ viewTripData?.ownershipType || '—' }}</span>
         </div>
         <div class="vtd-trip-field" *ngIf="viewTripData?.vehicleType?.vehicleType">
           <span class="vtd-trip-field__label">{{ t('label.vehicleType', 'Vehicle Type') }}</span>
-          <span class="vtd-trip-field__value" [title]="viewTripData?.vehicleType?.vehicleType">{{
-            viewTripData?.vehicleType?.vehicleType }}</span>
+          <span class="vtd-trip-field__value" [title]="viewTripData?.vehicleType?.vehicleType">{{ viewTripData?.vehicleType?.vehicleType }}</span>
         </div>
         <div class="vtd-trip-field" *ngIf="viewTripData?.vehicleType?.capacity">
           <span class="vtd-trip-field__label">{{ t('label.capacity', 'Capacity') }}</span>
-          <span class="vtd-trip-field__value" [title]="viewTripData?.vehicleType?.capacity">{{
-            viewTripData?.vehicleType?.capacity }} Kg</span>
+          <span class="vtd-trip-field__value" [title]="convertWeightToTon(viewTripData?.vehicleType?.capacity, viewTripData?.vehicleType?.capacityUom)">{{ convertWeightToTon(viewTripData?.vehicleType?.capacity, viewTripData?.vehicleType?.capacityUom) }}</span>
         </div>
         <div class="vtd-trip-field" *ngIf="viewTripData?.totalCapacity">
           <span class="vtd-trip-field__label">{{ t('label.totalCapacity', 'Total Capacity') }}</span>
-          <span class="vtd-trip-field__value" [title]="viewTripData?.totalCapacity">{{ viewTripData?.totalCapacity
-            }}</span>
+          <span class="vtd-trip-field__value" [title]="viewTripData?.totalCapacity">{{ viewTripData?.totalCapacity }}</span>
         </div>
-        <!-- ── NEW: Total Weight in trip card ── -->
-        <div class="vtd-trip-field" *ngIf="viewTripData?.totalWeight">
+        <div class="vtd-trip-field">
           <span class="vtd-trip-field__label">{{ t('label.totalWeight', 'Total Weight') }}</span>
-          <span class="vtd-trip-field__value" [title]="viewTripData?.totalWeight">{{ viewTripData?.totalWeight }}
-            Kg</span>
+          <span class="vtd-trip-field__value" [title]="(viewTripData?.totalWeight ?? '0') + ' Ton'">{{ (viewTripData?.totalWeight ?? '0') }} Ton</span>
         </div>
-        <!-- totalVolume was already present; kept in same position for consistency -->
-        <div class="vtd-trip-field" *ngIf="viewTripData?.totalVolume">
+        <div class="vtd-trip-field">
           <span class="vtd-trip-field__label">{{ t('label.totalVolume', 'Total Volume') }}</span>
-          <span class="vtd-trip-field__value" [title]="viewTripData?.totalVolume">{{ viewTripData?.totalVolume }}
-            cm³</span>
+          <span class="vtd-trip-field__value" [title]="(viewTripData?.totalVolume ?? '0') + ' CFT'">{{ (viewTripData?.totalVolume ?? '0') }} CFT</span>
         </div>
         <div class="vtd-trip-field" *ngIf="viewTripData?.legBehavior">
           <span class="vtd-trip-field__label">{{ t('label.legBehaviour', 'Leg Behaviour') }}</span>

@@ -363,6 +363,92 @@ export class TripComponent implements OnInit, OnDestroy {
     return isNaN(parsed.getTime()) ? null : parsed;
   }
 
+  // ─── Unit Conversion Helpers ───────────────────────────────────────────────
+  /**
+   * Converts weight to Tonnes (Ton).
+   * Supports inputs with optional weightUom (KG, TON, MT, LBS, G, etc.). Defaults to KG -> Ton (value / 1000).
+   */
+  convertWeightToTon(val: any, uom?: string): string {
+    if (val === null || val === undefined || val === '') return '0 Ton';
+    const num = Number(val);
+    if (isNaN(num)) return '0 Ton';
+
+    const normalizedUom = String(uom || 'KG').trim().toUpperCase();
+    let tonVal = num;
+
+    if (normalizedUom === 'KG' || normalizedUom === 'KGS') {
+      tonVal = num / 1000;
+    } else if (normalizedUom === 'G' || normalizedUom === 'GRAM' || normalizedUom === 'GRAMS') {
+      tonVal = num / 1000000;
+    } else if (normalizedUom === 'LBS' || normalizedUom === 'LB') {
+      tonVal = num * 0.000453592;
+    } else if (normalizedUom === 'TON' || normalizedUom === 'TONS' || normalizedUom === 'MT') {
+      tonVal = num;
+    } else {
+      // Default fallback assuming input raw number in KG if uom unknown
+      tonVal = num / 1000;
+    }
+
+    // Format with up to 3 decimals, trimming trailing zeroes
+    const formatted = parseFloat(tonVal.toFixed(3));
+    return `${formatted} Ton`;
+  }
+
+  /**
+   * Converts volume to CFT (Cubic Feet).
+   * Supports inputs with optional volumeUom (CM3, CBM, CFT, IN3, etc.). Defaults to CM3 -> CFT (value / 28316.846592).
+   */
+  convertVolumeToCft(val: any, uom?: string): string {
+    if (val === null || val === undefined || val === '') return '0 CFT';
+    const num = Number(val);
+    if (isNaN(num)) return '0 CFT';
+
+    const normalizedUom = String(uom || 'CM3').trim().toUpperCase();
+    let cftVal = num;
+
+    if (normalizedUom === 'CM3' || normalizedUom === 'CC' || normalizedUom === 'CM^3') {
+      cftVal = num / 28316.846592;
+    } else if (normalizedUom === 'CBM' || normalizedUom === 'M3' || normalizedUom === 'M^3') {
+      cftVal = num * 35.3147;
+    } else if (normalizedUom === 'IN3' || normalizedUom === 'IN^3') {
+      cftVal = num / 1728;
+    } else if (normalizedUom === 'CFT' || normalizedUom === 'CUFT' || normalizedUom === 'FT3') {
+      cftVal = num;
+    } else {
+      // Default fallback assuming CM3 if uom unknown
+      cftVal = num / 28316.846592;
+    }
+
+    const formatted = parseFloat(cftVal.toFixed(3));
+    return `${formatted} CFT`;
+  }
+
+  /**
+   * Converts distance to Km.
+   * Supports inputs with optional distanceUom (M, MILES, KM, etc.). Defaults to Km.
+   */
+  convertDistanceToKm(val: any, uom?: string): string {
+    if (val === null || val === undefined || val === '') return '0 Km';
+    const num = Number(val);
+    if (isNaN(num)) return '0 Km';
+
+    const normalizedUom = String(uom || 'KM').trim().toUpperCase();
+    let kmVal = num;
+
+    if (normalizedUom === 'M' || normalizedUom === 'METER' || normalizedUom === 'METERS') {
+      kmVal = num / 1000;
+    } else if (normalizedUom === 'MILE' || normalizedUom === 'MILES') {
+      kmVal = num * 1.60934;
+    } else if (normalizedUom === 'KM' || normalizedUom === 'KMS') {
+      kmVal = num;
+    } else {
+      kmVal = num;
+    }
+
+    const formatted = parseFloat(kmVal.toFixed(2));
+    return `${formatted} Km`;
+  }
+
   startTrip(event: any): void {
     const selected = (Array.isArray(event) ? event[0] : event) || this.selectedRow;
     if (!this.canExecuteTripAction(selected, 'start trip')) {
@@ -1539,11 +1625,14 @@ export class TripComponent implements OnInit, OnDestroy {
         hubReceivings: true,
         hubScanSessions: true,
         bookingJobs: true,
+        totalVolume: true,
+        totalWeight: true,
+        routeKm: true,
         branch: { select: { id: true, branchName: true, branchCode: true } },
         tripEvents: { select: { eventName: true, eventDate: true } },
         vehicleInfos: { select: { driverName: true, driverCode: true, vehicleNumber: true } },
         status: { select: { codeValue: true } },
-        vehicleType: { select: { vehicleType: true, capacity: true } },
+        vehicleType: { select: { vehicleType: true, capacity: true, capacityUom: true } },
         vendor: { select: { id: true, name: true, code: true } },
         vehicle: { select: { vehicleNumber: true } },
         driver: { select: { nameCode: true } },
