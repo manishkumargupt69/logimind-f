@@ -25,6 +25,11 @@ export const FLEET_MAINTENANCE_ROUTES: Routes = [
         canActivate: [FormAccessGuard]
     },
     {
+        path: 'work-item-skill-mapping/sub-work-item-form',
+        data: { breadcrumb: 'Work Items' },
+        loadComponent: () => import('./maintenace-work-item/sub-work-item-form/sub-work-item-form.component').then((m) => m.SubWorkItemFormComponent)
+    },
+    {
         path: 'preventive-schedule',
         data: { breadcrumb: 'Preventive Schedule' },
         loadComponent: () => import('./preventive-schedule/preventive-schedule.component').then((m) => m.PreventiveScheduleComponent)
