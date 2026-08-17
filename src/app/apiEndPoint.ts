@@ -1252,7 +1252,12 @@ export const MASTER_MAINTENANCE = {
     ADD: `workItemSkillMapping/add-workItemSkillMapping`,
     UPDATE: `workItemSkillMapping/update-workItemSkillMapping`,
     DELETE: `workItemSkillMapping/delete-workItemSkillMapping`
-}
+};
+export const WORK_ITEM_DETAIL_SKILL_MAPPING = {
+    ADD: `workItemDetailskillMapping/add-workitem`,
+    UPDATE: `workItemDetailskillMapping/update-workitem`,
+    DELETE: `workItemDetailskillMapping/delete-workitem`
+};
 export const MASTER_PREVENTIVE = {
     GET_ALL: `pmScheduleHeader/search-pmScheduleHeader`,
     GET_DETAIL: `pmScheduleHeader/details-pmScheduleHeader`,

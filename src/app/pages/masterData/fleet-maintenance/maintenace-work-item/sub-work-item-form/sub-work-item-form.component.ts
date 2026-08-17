@@ -164,17 +164,20 @@ export class SubWorkItemFormComponent implements OnInit, AfterViewInit {
         workSubGroupId: item.workSubGroup?.id || item.workSubGroupId,
         workItemId: item.workItem?.id || item.workItemId,
         workItemDescription: item.workItemDescription || '',
-        skills: item.skills?.map((s: any) => s.skill?.id).filter(Boolean) || [],
+        skills: (item.skills || []).map((s: any) => s.skill?.id || s.skillId || s.id).filter(Boolean),
         editing: false,
         // Display labels
         _workSubGroupLabel: item.workSubGroup?.itemWorkSubGroup?.codeValue || '',
-        _workItemLabel: item.workItem?.nameCode || '',
-        _skillsOptions: item.skills?.map((s: any) => ({ id: s.skill?.id, codeValue: s.skill?.codeValue })).filter((x: any) => x.id) || [],
+        _workItemLabel: item.workItem?.nameCode || item.workItem?.itemName || '',
+        _skillsOptions: (item.skills || []).map((s: any) => ({
+          id: s.skill?.id || s.skillId || s.id,
+          codeValue: s.skill?.codeValue || s.codeValue || ''
+        })).filter((x: any) => x.id),
         _selectedWorkSubGroupOption: item.workSubGroup
           ? { id: item.workSubGroup.id, codeValue: item.workSubGroup.itemWorkSubGroup?.codeValue || '' }
           : null,
         _selectedWorkItemOption: item.workItem
-          ? { id: item.workItem.id, nameCode: item.workItem.nameCode || '' }
+          ? { id: item.workItem.id, nameCode: item.workItem.nameCode || item.workItem.itemName || '' }
           : null,
         _workItemPayload: this.buildWorkItemPayload(item.workSubGroup?.id || null)
       }));
@@ -202,14 +205,11 @@ export class SubWorkItemFormComponent implements OnInit, AfterViewInit {
   }
 
   addNewRow() {
-    if (this.workItems.length > 0) {
-      const last = this.workItems[this.workItems.length - 1];
-      if (last.editing && !last.workSubGroupId) {
-        this.utilityService.showWarn(
-          this.t('errorMessages.fillCurrentRow', 'Please fill the current row before adding a new one.')
-        );
-        return;
-      }
+    if (this.workItems.some(w => w.editing)) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.fillCurrentRow', 'Please fill the current row before adding a new one.')
+      );
+      return;
     }
 
     const newRow: any = {
@@ -235,9 +235,12 @@ export class SubWorkItemFormComponent implements OnInit, AfterViewInit {
   editRow(row: any) {
     row.editing = true;
     this.editingRow = row;
-    // Ensure payload is available
-    if (row.workSubGroupId && (!row._workItemPayload || !row._workItemPayload.filters?.workSubGroupId)) {
-      row._workItemPayload = this.buildWorkItemPayload(row.workSubGroupId);
+    // Ensure payload is available and fetch skills options for multi-select
+    if (row.workSubGroupId) {
+      if (!row._workItemPayload || !row._workItemPayload.filters?.workSubGroupId) {
+        row._workItemPayload = this.buildWorkItemPayload(row.workSubGroupId);
+      }
+      this.fetchSkillsForSubGroup(row.workSubGroupId, row);
     }
     this.workItems = [...this.workItems];
     this.cdr.markForCheck();
@@ -304,7 +307,7 @@ export class SubWorkItemFormComponent implements OnInit, AfterViewInit {
     });
   }
 
-  /** Validates and closes the row in edit mode — no API call, just local state */
+  /** Validates and saves the row via API (add or update) */
   saveRow(row: any) {
     if (!row.workSubGroupId) {
       this.utilityService.showWarn(this.t('errorMessages.workSubGroupRequired', 'Please select a Work Sub Group.'));
@@ -314,14 +317,44 @@ export class SubWorkItemFormComponent implements OnInit, AfterViewInit {
       this.utilityService.showWarn(this.t('errorMessages.workItemRequired', 'Please select a Work Item.'));
       return;
     }
-    if (!row.workItemDescription) {
+    if (!row.workItemDescription || !row.workItemDescription.trim()) {
       this.utilityService.showWarn(this.t('errorMessages.workItemDescriptionRequired', 'Please enter Work Item Description.'));
       return;
     }
-    row.editing = false;
-    this.editingRow = null;
-    this.workItems = [...this.workItems];
-    this.cdr.markForCheck();
+
+    const payload = {
+      maintenanceWorkGroupId: this.parentRow.id,
+      workSubGroupId: row.workSubGroupId,
+      workItemId: row.workItemId,
+      workItemDescription: row.workItemDescription.trim(),
+      skills: (row.skills || []).map((skillId: string) => ({ skillId }))
+    };
+
+    if (row.id) {
+      this.mappingService.updateWorkItem(row.id, payload).subscribe({
+        next: (res: any) => {
+          this.utilityService.showSuccess(res?.message || this.t('successMessages.updated', 'Work item updated successfully'));
+          row.editing = false;
+          this.editingRow = null;
+          this.loadWorkItems();
+        },
+        error: (err: any) => {
+          this.utilityService.showError(err?.error?.message || this.t('errorMessages.updateFailed', 'Failed to update work item.'));
+        }
+      });
+    } else {
+      this.mappingService.addWorkItem(payload).subscribe({
+        next: (res: any) => {
+          this.utilityService.showSuccess(res?.message || this.t('successMessages.created', 'Work item added successfully'));
+          row.editing = false;
+          this.editingRow = null;
+          this.loadWorkItems();
+        },
+        error: (err: any) => {
+          this.utilityService.showError(err?.error?.message || this.t('errorMessages.saveFailed', 'Failed to add work item.'));
+        }
+      });
+    }
   }
 
   cancelRow(row: any) {
@@ -330,48 +363,10 @@ export class SubWorkItemFormComponent implements OnInit, AfterViewInit {
       this.workItems = this.workItems.filter(w => w !== row);
     } else {
       row.editing = false;
-      this.workItems = [...this.workItems];
+      this.loadWorkItems();
     }
     this.editingRow = null;
     this.cdr.markForCheck();
-  }
-
-  /** Footer Save/Update — submits the full workItems list to the API */
-  save() {
-    // Check if any row is still in edit mode
-    const hasOpenRow = this.workItems.some(w => w.editing);
-    if (hasOpenRow) {
-      this.utilityService.showWarn(this.t('errorMessages.closeOpenRows', 'Please confirm or cancel the open row before saving.'));
-      return;
-    }
-
-    if (!this.workItems.length) {
-      this.utilityService.showWarn(this.t('errorMessages.noWorkItems', 'Please add at least one work item.'));
-      return;
-    }
-
-    const updatedItems = this.workItems.map(wi => ({
-      ...(wi.id ? { id: wi.id } : {}),
-      workSubGroupId: wi.workSubGroupId,
-      workItemId: wi.workItemId,
-      workItemDescription: wi.workItemDescription,
-      skills: wi.skills || []
-    }));
-
-    const payload = {
-      workGroupId: this.parentRow.workGroupId || this.parentRow.workGroup?.id,
-      maintenanceWorkItems: updatedItems
-    };
-
-    this.mappingService.update(this.parentRow.id, payload).subscribe({
-      next: (res: any) => {
-        this.utilityService.showSuccess(res?.message || this.t('successMessages.saved', 'Saved successfully'));
-        this.cancel();
-      },
-      error: (err: any) => {
-        this.utilityService.showError(err?.error?.message || this.t('errorMessages.saveFailed', 'Failed to save.'));
-      }
-    });
   }
 
   cancel() {
@@ -386,22 +381,34 @@ export class SubWorkItemFormComponent implements OnInit, AfterViewInit {
 
   handleDeleteConfirmed() {
     if (this.deleteTarget) {
-      this.deleteRow(this.deleteTarget);
-      this.showDeleteDialog = false;
-      this.deleteTarget = null;
-      this.cdr.markForCheck();
+      const row = this.deleteTarget;
+      if (row.id) {
+        this.mappingService.deleteWorkItem(row.id).subscribe({
+          next: (res: any) => {
+            this.utilityService.showSuccess(res?.message || this.t('successMessages.deleted', 'Work item deleted successfully'));
+            this.showDeleteDialog = false;
+            this.deleteTarget = null;
+            this.loadWorkItems();
+          },
+          error: (err: any) => {
+            this.utilityService.showError(err?.error?.message || this.t('errorMessages.deleteFailed', 'Failed to delete work item.'));
+            this.showDeleteDialog = false;
+            this.deleteTarget = null;
+            this.cdr.markForCheck();
+          }
+        });
+      } else {
+        this.workItems = this.workItems.filter(w => w !== row);
+        this.showDeleteDialog = false;
+        this.deleteTarget = null;
+        this.cdr.markForCheck();
+      }
     }
   }
 
   handleDeleteCancelled() {
     this.showDeleteDialog = false;
     this.deleteTarget = null;
-    this.cdr.markForCheck();
-  }
-
-  /** Removes row from local list only — actual delete happens on footer Save */
-  deleteRow(row: any) {
-    this.workItems = this.workItems.filter(w => w !== row);
     this.cdr.markForCheck();
   }
 
