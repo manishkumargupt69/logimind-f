@@ -66,6 +66,16 @@ export interface MasterListEditConfig {
   onError?: (error: any, event: CellEditEvent) => void;
 }
 
+export interface NestedDialogState {
+  visible: boolean;
+  header: string;
+  rowData: any[];
+  columns: SortableFilterColumn[];
+  cellTemplates: { [key: string]: TemplateRef<any> };
+  buttonConfigs: { [key: string]: any };
+  nestedColDefs?: { [key: string]: any };
+}
+
 @Component({
   selector: 'app-date-cell-editor',
   standalone: true,
@@ -215,7 +225,7 @@ export class HtmlTooltipComponent {
 
       [button1Show]="(tableKey === 'BR-EXECUTION-PLAN'||tableKey==='ON-HAND-INVENTORY' || tableKey === 'CONSIGNMENT-NOTE' || tableKey==='QUESTIONARY-CONFIG'||tableKey === 'TRIP'||tableKey === 'PROCESS'||tableKey === 'VEHICLE_EVENT' || tableKey === 'TRIP' || tableKey === 'API-MODULE' || tableKey === 'FIXED-ASSET'
       ||tableKey === 'CLIENT' || tableKey === 'UOM' || tableKey === 'AUTO-MAIL' || tableKey === 'BULK-UPLOAD' || tableKey === 'TRIP-ADVANCE-MASTER' || tableKey === 'TRIP-ADVANCE-REQUEST' || tableKey === 'ITEM_GROUP' || tableKey === 'MATERIAL-AGAINST-JS' || tableKey === 'MATERIAL-AGAINST-JS-PENDING' || tableKey === 'OEM' || tableKey === 'TRIP-BUDGET-ASSIGNMENT'
-      ||tableKey === 'EMPTY-TRIP' ||tableKey === 'SUPPORT-TICKET'||tableKey === 'BIDDING_LIST'|| tableKey === 'USER' || tableKey === 'STATUS'||tableKey === 'QUICK-CODE'||tableKey === 'ACCESS-MANAGEMENT'||tableKey === 'VENDOR'||tableKey === 'CITY'|| tableKey === 'MODULE' || tableKey === 'POSTAL-CODE' || tableKey === 'SUBURB' || tableKey === 'ITEM-WORK-GROUP' || tableKey === 'TRIP-ADVANCE-DISBURSE' || tableKey === 'MECHANIC-WORK' || tableKey === 'JOBSHEET-WORK-ITEM' || tableKey === 'JOBSHEET-WORK-REASSIGN' || tableKey === 'VEHICLE' || tableKey === 'JOB-SHEET' || tableKey === 'TYRE-FLEET-ORDER-BILL' || tableKey === 'PM-SCHEDULE-MASTER' || tableKey === 'TRIPSHEET' || tableKey === 'TYRE' || tableKey === 'VOICE-CALL-LOG' || tableKey === 'AI-DOCUMENT-TYPE')  && button1Show"
+      ||tableKey === 'EMPTY-TRIP' ||tableKey === 'SUPPORT-TICKET'||tableKey === 'BIDDING_LIST'|| tableKey === 'USER' || tableKey === 'STATUS'||tableKey === 'QUICK-CODE'||tableKey === 'ACCESS-MANAGEMENT'||tableKey === 'VENDOR'||tableKey === 'CITY'|| tableKey === 'MODULE' || tableKey === 'POSTAL-CODE' || tableKey === 'SUBURB' || tableKey === 'ITEM-WORK-GROUP' || tableKey === 'TRIP-ADVANCE-DISBURSE' || tableKey === 'MECHANIC-WORK' || tableKey === 'JOBSHEET-WORK-ITEM' || tableKey === 'JOBSHEET-WORK-REASSIGN' || tableKey === 'VEHICLE' || tableKey === 'JOB-SHEET' || tableKey === 'TYRE-FLEET-ORDER-BILL' || tableKey === 'PM-SCHEDULE-MASTER' || tableKey === 'TRIPSHEET' || tableKey === 'TYRE' || tableKey === 'VOICE-CALL-LOG' || tableKey === 'AI-DOCUMENT-TYPE' || tableKey === 'WORK-ITEM-SKILL-MAPPING')  && button1Show"
       [button1Label]="button1Label"
       [button1Icon]="button1Icon"
       [button1Tooltip]="button1Tooltip"
@@ -405,11 +415,19 @@ export class HtmlTooltipComponent {
       (cellValueChanged)="onCellValueChanged($event)"
     ></ag-grid-angular>
 
-    <p-dialog [header]="t('label.details', 'Details')" [(visible)]="showNestedDialog" [modal]="true" [style]="{width: '90dvw'}" [maximizable]="true" [resizable]="true">
+    <p-dialog
+      *ngFor="let dialog of nestedDialogStack; let i = index"
+      [header]="dialog.header || t('label.details', 'Details')"
+      [(visible)]="dialog.visible"
+      [modal]="true"
+      [style]="{width: '90dvw'}"
+      [maximizable]="true"
+      [resizable]="true"
+      (onHide)="closeNestedDialog(i)">
       <app-sortable-filter-table
-        [data]="nestedRowData"
-        [columns]="nestedColumns"
-        [cellTemplates]="nestedCellTemplates"
+        [data]="dialog.rowData"
+        [columns]="dialog.columns"
+        [cellTemplates]="dialog.cellTemplates"
         [rowsVisible]="20"
         [download]="true">
       </app-sortable-filter-table>
@@ -421,6 +439,15 @@ export class HtmlTooltipComponent {
         style="padding: 4px 10px; margin: 2px 0; background-color: rgb(133, 165, 197); color: #ffffff; border: 1px solid #ccc; border-radius: 4px; font-size: 12px; line-height: 1; cursor: pointer;"
         (click)="onNestedButtonClick(row, key)">
         {{ getNestedButtonLabel(key) }}
+      </button>
+    </ng-template>
+
+    <ng-template #nestedViewTemplate let-row let-key="key">
+      <button
+        type="button"
+        style="padding: 4px 10px; margin: 2px 0; background-color: rgb(133, 165, 197); color: #ffffff; border: 1px solid #ccc; border-radius: 4px; font-size: 12px; line-height: 1; cursor: pointer;"
+        (click)="onNestedViewClick(row, key)">
+        View
       </button>
     </ng-template>
     <p-dialog header="Preview" [(visible)]="showHtmlDialog" [modal]="true" [style]="{width: '90dvw', maxHeight: '80vh'}" [maximizable]="true" [resizable]="true">
@@ -1112,12 +1139,51 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
   public isReadOnlySettings: boolean = false;
   isOwner: boolean = false;
   settingOwnerId: string = '';
-  showNestedDialog = false;
-  nestedRowData: any[] = [];
-  nestedColumns: SortableFilterColumn[] = [];
-  nestedCellTemplates: { [key: string]: TemplateRef<any> } = {};
-  nestedButtonConfigs: { [key: string]: any } = {};
+  nestedDialogStack: NestedDialogState[] = [];
+
+  get showNestedDialog(): boolean {
+    return this.nestedDialogStack.length > 0;
+  }
+  set showNestedDialog(val: boolean) {
+    if (!val) {
+      this.nestedDialogStack = [];
+    }
+  }
+  get nestedRowData(): any[] {
+    return this.nestedDialogStack[0]?.rowData || [];
+  }
+  set nestedRowData(val: any[]) {
+    if (this.nestedDialogStack[0]) {
+      this.nestedDialogStack[0].rowData = val;
+    }
+  }
+  get nestedColumns(): SortableFilterColumn[] {
+    return this.nestedDialogStack[0]?.columns || [];
+  }
+  set nestedColumns(val: SortableFilterColumn[]) {
+    if (this.nestedDialogStack[0]) {
+      this.nestedDialogStack[0].columns = val;
+    }
+  }
+  get nestedCellTemplates(): { [key: string]: TemplateRef<any> } {
+    return this.nestedDialogStack[0]?.cellTemplates || {};
+  }
+  set nestedCellTemplates(val: { [key: string]: TemplateRef<any> }) {
+    if (this.nestedDialogStack[0]) {
+      this.nestedDialogStack[0].cellTemplates = val;
+    }
+  }
+  get nestedButtonConfigs(): { [key: string]: any } {
+    return this.nestedDialogStack[0]?.buttonConfigs || {};
+  }
+  set nestedButtonConfigs(val: { [key: string]: any }) {
+    if (this.nestedDialogStack[0]) {
+      this.nestedDialogStack[0].buttonConfigs = val;
+    }
+  }
+
   @ViewChild('nestedButtonTemplate', { static: true }) nestedButtonTemplate!: TemplateRef<any>;
+  @ViewChild('nestedViewTemplate', { static: true }) nestedViewTemplate!: TemplateRef<any>;
   showHtmlDialog = false;
   htmlDialogContent = '';
 
@@ -2411,21 +2477,41 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
 
   private resolveNestedValue(row: any, field: string): string {
     if (!row || !field) return '';
+    let val: any;
     if (Object.prototype.hasOwnProperty.call(row, field)) {
-      const val = row[field];
-      return val != null ? String(val) : '';
+      val = row[field];
+    } else {
+      const parts = field.split('.');
+      val = row;
+      for (const part of parts) {
+        if (val == null) return '';
+        val = val[part];
+      }
+    }
+    if (val == null) return '';
+    if (typeof val === 'object') {
+      return '';
+    }
+    return String(val);
+  }
+
+  private getRawNestedValue(row: any, field: string): any {
+    if (!row || !field) return null;
+    if (Object.prototype.hasOwnProperty.call(row, field)) {
+      return row[field];
     }
     const parts = field.split('.');
     let val = row;
     for (const part of parts) {
-      if (val == null) return '';
+      if (val == null) return null;
       val = val[part];
     }
-    return val != null ? String(val) : '';
+    return val;
   }
 
   onNestedButtonClick(row: any, field: string): void {
-    const config = this.nestedButtonConfigs[field];
+    const dialog = [...this.nestedDialogStack].reverse().find(d => d.buttonConfigs && d.buttonConfigs[field]);
+    const config = dialog?.buttonConfigs[field] || this.nestedButtonConfigs[field];
     if (!config) return;
     const router = config.router || this.router;
     if (!router) return;
@@ -2442,25 +2528,45 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   getNestedButtonLabel(field: string): string {
-    return this.nestedButtonConfigs[field]?.buttonLabel || 'Add';
+    const dialog = [...this.nestedDialogStack].reverse().find(d => d.buttonConfigs && d.buttonConfigs[field]);
+    return dialog?.buttonConfigs[field]?.buttonLabel || this.nestedButtonConfigs[field]?.buttonLabel || 'Add';
+  }
+
+  onNestedViewClick(row: any, field: string): void {
+    const dialog = [...this.nestedDialogStack].reverse().find(d => d.rowData && d.rowData.includes(row)) || this.nestedDialogStack[this.nestedDialogStack.length - 1];
+    const colDef = dialog?.nestedColDefs?.[field] || { field, headerName: field };
+    const rawData = this.getRawNestedValue(row, field);
+    this.openNestedDialog(rawData, colDef);
   }
 
   openNestedDialog(nestedData: any[], parentColDef?: any) {
-    if (!Array.isArray(nestedData)) {
-      return;
+    let rawData = nestedData;
+    if (rawData != null && !Array.isArray(rawData) && typeof rawData === 'object') {
+      rawData = [rawData];
     }
-    this.nestedRowData = nestedData;
-    this.nestedCellTemplates = {};
-    this.nestedButtonConfigs = {};
+    if (!Array.isArray(rawData)) {
+      rawData = [];
+    }
+
+    const header = parentColDef?.headerName || parentColDef?.header || parentColDef?.field || this.t('label.details', 'Details');
+    const cellTemplates: { [key: string]: TemplateRef<any> } = {};
+    const buttonConfigs: { [key: string]: any } = {};
+    const nestedColDefs: { [key: string]: any } = {};
+    let columns: SortableFilterColumn[] = [];
 
     if (parentColDef?.nestedHeaders && Array.isArray(parentColDef.nestedHeaders)) {
-      const router = parentColDef.router;
-      this.nestedColumns = parentColDef.nestedHeaders.map((nh: any) => {
+      const router = parentColDef.router || this.router;
+      columns = parentColDef.nestedHeaders.map((nh: any) => {
         const fieldKey = nh.field;
+        nestedColDefs[fieldKey] = { ...nh, router };
         if (nh.button === true && nh.path) {
-          this.nestedButtonConfigs[fieldKey] = { ...nh, router };
+          buttonConfigs[fieldKey] = { ...nh, router };
           if (this.nestedButtonTemplate) {
-            this.nestedCellTemplates[fieldKey] = this.nestedButtonTemplate;
+            cellTemplates[fieldKey] = this.nestedButtonTemplate;
+          }
+        } else if (nh.isNested || (nh.nestedHeaders && Array.isArray(nh.nestedHeaders) && nh.nestedHeaders.length > 0)) {
+          if (this.nestedViewTemplate) {
+            cellTemplates[fieldKey] = this.nestedViewTemplate;
           }
         }
         return {
@@ -2471,19 +2577,39 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
           getValue: (row: any) => this.resolveNestedValue(row, fieldKey)
         };
       });
-    } else if (nestedData.length > 0) {
-      this.nestedColumns = Object.keys(nestedData[0]).map(key => ({
-        key: key,
-        header: key.charAt(0).toUpperCase() + key.slice(1),
-        sortable: true,
-        filterable: true,
-        getValue: (row: any) => this.resolveNestedValue(row, key)
-      }));
-    } else {
-      this.nestedColumns = [];
+    } else if (rawData.length > 0) {
+      columns = Object.keys(rawData[0]).map(key => {
+        const sampleVal = rawData[0][key];
+        if (Array.isArray(sampleVal) || (sampleVal != null && typeof sampleVal === 'object')) {
+          if (this.nestedViewTemplate) {
+            cellTemplates[key] = this.nestedViewTemplate;
+          }
+        }
+        return {
+          key: key,
+          header: key.charAt(0).toUpperCase() + key.slice(1),
+          sortable: true,
+          filterable: true,
+          getValue: (row: any) => this.resolveNestedValue(row, key)
+        };
+      });
     }
 
-    this.showNestedDialog = true;
+    this.nestedDialogStack.push({
+      visible: true,
+      header: header,
+      rowData: rawData,
+      columns: columns,
+      cellTemplates: cellTemplates,
+      buttonConfigs: buttonConfigs,
+      nestedColDefs: nestedColDefs
+    });
+  }
+
+  closeNestedDialog(index: number): void {
+    if (index >= 0 && index < this.nestedDialogStack.length) {
+      this.nestedDialogStack.splice(index);
+    }
   }
 
   onClearFilters() {
