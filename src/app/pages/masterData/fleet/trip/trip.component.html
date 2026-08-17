@@ -334,14 +334,14 @@
                     </div>
 
 
-                    <div *ngIf="vehicleOwnershipType === 'Dedicated'" class="flex flex-col w-full">
+                    <div *ngIf="vehicleOwnershipType === 'Contracted'" class="flex flex-col w-full">
                       <label for="vendorId" class="mb-2 text-sm font-medium text-gray-700">
                         {{ t('label.vendor', 'Vendor') }} <span class="text-red-500 ml-0.5">*</span>
                       </label>
-                      <p-select id="vehicleId" [options]="dedicatedVendorOptions" formControlName="vendorId"
+                      <p-select id="vehicleId" [options]="ContractedVendorOptions" formControlName="vendorId"
                         placeholder="{{ t('placeholder.selectVendor', 'Select Vendor') }}" optionLabel="label"
                         optionValue="value" [showClear]="true" [filter]="true" appendTo="body" class="w-full"
-                        (onChange)="onVehicleVendorChange($event)" (onFilter)="onDedicatedVendorFilter($event)">
+                        (onChange)="onVehicleVendorChange($event)" (onFilter)="onContractedVendorFilter($event)">
                       </p-select>
                       <div class="text-red-500 text-xs mt-1.5 min-h-[1rem]" *ngIf="!resourceAllocationForm.get('vendorId')?.value
                               && resourceAllocationForm.get('vendorId')?.touched">
@@ -350,7 +350,7 @@
                     </div>
 
                     <!-- Own: Vehicle -->
-                    <div *ngIf="vehicleOwnershipType === 'Own' || vehicleOwnershipType === 'Dedicated'"
+                    <div *ngIf="vehicleOwnershipType === 'Own' || vehicleOwnershipType === 'Contracted'"
                       class="flex flex-col w-full">
                       <label for="vehicleId" class="mb-2 text-sm font-medium text-gray-700">
                         {{ t('label.vehicle', 'Vehicle') }}<span class="text-red-500 ml-0.5">*</span>
@@ -359,7 +359,7 @@
                         placeholder="{{ t('placeholder.selectVehicle', 'Select a vehicle') }}" optionLabel="label"
                         optionValue="value" [showClear]="true" [filter]="true" appendTo="body" class="w-full"
                         (onChange)="onVehicleChange($event)"
-                        (onFilter)="vehicleOwnershipType === 'Dedicated' ? onDedicatedVehicleFilter($event) : onVehicleFilter($event)">
+                        (onFilter)="vehicleOwnershipType === 'Contracted' ? onContractedVehicleFilter($event) : onVehicleFilter($event)">
                       </p-select>
                       <div class="text-red-500 text-xs mt-1.5 min-h-[1rem]" *ngIf="!resourceAllocationForm.get('vehicleId')?.value
                               && resourceAllocationForm.get('vehicleId')?.touched">
@@ -368,7 +368,7 @@
                     </div>
 
                     <!-- Own: Driver -->
-                    <div *ngIf="vehicleOwnershipType === 'Own' || vehicleOwnershipType === 'Dedicated'"
+                    <div *ngIf="vehicleOwnershipType === 'Own' || vehicleOwnershipType === 'Contracted'"
                       class="flex flex-col w-full">
                       <label for="driverId" class="mb-2 text-sm font-medium text-gray-700">
                         {{ t('label.driver', 'Driver') }}<span class="text-red-500 ml-0.5">*</span>
@@ -485,14 +485,14 @@
 
                   <ng-container *ngIf="handlerOwnershipType">
 
-                    <div *ngIf="handlerOwnershipType === 'Dedicated'" class="flex flex-col w-full">
+                    <div *ngIf="handlerOwnershipType === 'Contracted'" class="flex flex-col w-full">
                       <label for="handlerVendorId" class="mb-2 text-sm font-medium text-gray-700">
                         Vendor <span class="text-red-500 ml-0.5">*</span>
                       </label>
-                      <p-select id="vehicleId" [options]="dedicatedVendorOptions" formControlName="handlerVendorId"
+                      <p-select id="vehicleId" [options]="ContractedVendorOptions" formControlName="handlerVendorId"
                         placeholder="Select Vendor" optionLabel="label" optionValue="value" [showClear]="true"
                         [filter]="true" appendTo="body" class="w-full" (onChange)="onHandlerVendorChange($event)"
-                        (onFilter)="onDedicatedVendorFilter($event)">
+                        (onFilter)="onContractedVendorFilter($event)">
                       </p-select>
                       <div class="text-red-500 text-xs mt-1.5 min-h-[1rem]" *ngIf="!resourceAllocationForm.get('handlerVendorId')?.value
                               && resourceAllocationForm.get('handlerVendorId')?.touched">
@@ -550,9 +550,9 @@
                 </div>
 
                 <!-- ── Own Handlers Table ── -->
-                <!-- ── Own / Dedicated Handlers Table ── -->
+                <!-- ── Own / Contracted Handlers Table ── -->
                 <div
-                  *ngIf="(handlerOwnershipType === 'Own' || handlerOwnershipType === 'Dedicated') && handlers.length > 0"
+                  *ngIf="(handlerOwnershipType === 'Own' || handlerOwnershipType === 'Contracted') && handlers.length > 0"
                   class="overflow-x-auto">
                   <table class="w-full">
                     <thead class="bg-purple-50 border-b-2 border-purple-200">
@@ -579,7 +579,7 @@
 
 
                         <!-- Role (editable) -->
-                        <!-- Role (editable for Own/Dedicated, triggers per-row handler load) -->
+                        <!-- Role (editable for Own/Contracted, triggers per-row handler load) -->
                         <!-- Role (editable, triggers per-row handler load) -->
                         <td class="px-3 py-2">
                           <app-lazy-dropdown [endpoint]="roleEndpoint" [payload]="roleDropdownPayload"
@@ -602,13 +602,13 @@
                             *ngIf="row.get('handlerCount')?.invalid && row.get('handlerCount')?.touched">
                             Required (min 1)
                           </div>
-                          <div class="text-orange-600 text-xs mt-1 leading-tight" *ngIf="handlerOwnershipType === 'Dedicated' && row.get('handlerCount')?.value > 0
-                                   && (getAvailableDedicatedHandlerCount(i) === 0
-                                       || row.get('handlerCount')?.value > getAvailableDedicatedHandlerCount(i))">
-                            {{ getAvailableDedicatedHandlerCount(i) === 0
+                          <div class="text-orange-600 text-xs mt-1 leading-tight" *ngIf="handlerOwnershipType === 'Contracted' && row.get('handlerCount')?.value > 0
+                                   && (getAvailableContractedHandlerCount(i) === 0
+                                       || row.get('handlerCount')?.value > getAvailableContractedHandlerCount(i))">
+                            {{ getAvailableContractedHandlerCount(i) === 0
                             ? 'No team members available for this role. Please select a role first or check vendor
                             team.'
-                            : 'Only ' + getAvailableDedicatedHandlerCount(i) + ' member(s) available for this role' }}
+                            : 'Only ' + getAvailableContractedHandlerCount(i) + ' member(s) available for this role' }}
                           </div>
                         </td>
 
@@ -861,14 +861,14 @@
                     </div>
                   </div>
 
-                  <div *ngIf="equipmentOwnershipType === 'Dedicated'" class="flex flex-col w-full">
+                  <div *ngIf="equipmentOwnershipType === 'Contracted'" class="flex flex-col w-full">
                     <label for="equipmentVendorId" class="mb-2 text-sm font-medium text-gray-700">
                       Vendor <span class="text-red-500 ml-0.5">*</span>
                     </label>
-                    <p-select id="vehicleId" [options]="dedicatedVendorOptions" formControlName="equipmentVendorId"
+                    <p-select id="vehicleId" [options]="ContractedVendorOptions" formControlName="equipmentVendorId"
                       placeholder="Select Vendor" optionLabel="label" optionValue="value" [showClear]="true"
                       [filter]="true" appendTo="body" class="w-full" (onChange)="onEquipmentVendorChange($event)"
-                      (onFilter)="onDedicatedVendorFilter($event)">
+                      (onFilter)="onContractedVendorFilter($event)">
                     </p-select>
                     <div class="text-red-500 text-xs mt-1.5 min-h-[1rem]" *ngIf="!resourceAllocationForm.get('equipmentVendorId')?.value
                               && resourceAllocationForm.get('equipmentVendorId')?.touched">
@@ -941,7 +941,7 @@
                             class="text-red-500">*</span></th>
                         <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Location<span
                             class="text-red-500">*</span></th>
-                        <th *ngIf="equipmentOwnershipType === 'Own' || equipmentOwnershipType === 'Dedicated'"
+                        <th *ngIf="equipmentOwnershipType === 'Own' || equipmentOwnershipType === 'Contracted'"
                           class="px-3 py-2 text-center text-sm font-semibold text-gray-700">
                           Equipment Details<span class="text-red-500">*</span>
                         </th>
@@ -983,7 +983,7 @@
                             *ngIf="row.get('quantity')?.invalid && row.get('quantity')?.touched">
                             Required (min 1)
                           </div>
-                          <div class="text-orange-600 text-xs mt-1 leading-tight" *ngIf="equipmentOwnershipType === 'Dedicated'
+                          <div class="text-orange-600 text-xs mt-1 leading-tight" *ngIf="equipmentOwnershipType === 'Contracted'
                                    && resourceAllocationForm.get('equipmentVendorId')?.value
                                    && row.get('equipmentId')?.value
                                    && row.get('quantity')?.value > 0
@@ -1044,8 +1044,8 @@
                           </div>
                         </td>
 
-                        <!-- Equipment Details button (Own / Dedicated only) -->
-                        <td *ngIf="equipmentOwnershipType === 'Own' || equipmentOwnershipType === 'Dedicated'"
+                        <!-- Equipment Details button (Own / Contracted only) -->
+                        <td *ngIf="equipmentOwnershipType === 'Own' || equipmentOwnershipType === 'Contracted'"
                           class="px-3 py-2 text-center">
                           <button (click)="openEquipmentDetailPopup(i)" type="button"
                             class="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold rounded border transition-colors"
@@ -1178,7 +1178,7 @@
   </ng-template>
 
   <div class="brd-body">
-    <!-- Dedicated Basic Information Card -->
+    <!-- Contracted Basic Information Card -->
     <div class="dialog-basic-info-card" style="margin: 1rem 1rem 0.5rem;">
       <div class="dialog-basic-info-card__header">
         <i class="pi pi-info-circle text-blue-500 text-base"></i>
@@ -1922,7 +1922,7 @@
 
 
 <!-- ═══════════════════════════════════════════════════════════════════════════ -->
-<!--  Handler Detail Popup  (Own / Dedicated)                                   -->
+<!--  Handler Detail Popup  (Own / Contracted)                                   -->
 <!-- ═══════════════════════════════════════════════════════════════════════════ -->
 <p-dialog *ngIf="showHandlerDetailPopup" [(visible)]="showHandlerDetailPopup" [modal]="true"
   [style]="{ width: '700px', 'max-height': '80vh' }" [draggable]="false" [resizable]="false" [baseZIndex]="350"
@@ -2042,7 +2042,7 @@
 
 
 <!-- ═══════════════════════════════════════════════════════════════════════════ -->
-<!--  Equipment Detail Popup  (Own / Dedicated)                                 -->
+<!--  Equipment Detail Popup  (Own / Contracted)                                 -->
 <!-- ═══════════════════════════════════════════════════════════════════════════ -->
 <p-dialog *ngIf="showEquipmentDetailPopup" [(visible)]="showEquipmentDetailPopup" [modal]="true"
   [style]="{ width: '750px', 'max-height': '80vh' }" [draggable]="false" [resizable]="false" [baseZIndex]="350"
@@ -2110,9 +2110,9 @@
 
             <td class="px-3 py-2 text-center text-sm font-semibold text-gray-500">{{ di + 1 }}</td>
 
-            <!-- Serial Number — dropdown for Own, text input for Dedicated -->
+            <!-- Serial Number — dropdown for Own, text input for Contracted -->
             <td class="px-3 py-2">
-              <ng-container *ngIf="equipmentOwnershipType === 'Own' || equipmentOwnershipType === 'Dedicated';">
+              <ng-container *ngIf="equipmentOwnershipType === 'Own' || equipmentOwnershipType === 'Contracted';">
                 <app-lazy-dropdown [endpoint]="equipmentSerialEndpoint"
                   [payload]="getEquipmentSerialPayload(equipmentDetailRowIndex)" [optionLabel]="'serialNumber'"
                   [optionValue]="'serialNumber'" [labelField]="'serialNumber'" [value]="det.get('serialId')?.value"
@@ -2437,7 +2437,7 @@
     </div>
   </ng-container>
 
-  <!-- Market / Dedicated: bid suppliers -->
+  <!-- Market / Contracted: bid suppliers -->
   <ng-container *ngIf="!trip?.tripSheet && trip?.bids?.length > 0">
     <ng-container *ngFor="let bid of trip.bids">
       <ng-container *ngIf="!bid.tripHandlerId && !bid.tripEquipmentId">
@@ -2510,11 +2510,11 @@
         <thead>
           <tr>
             <th style="min-width:36px;">#</th>
-            <th *ngIf="header.ownershipType === 'Own' || header.ownershipType === 'Dedicated'" style="min-width:160px;">
+            <th *ngIf="header.ownershipType === 'Own' || header.ownershipType === 'Contracted'" style="min-width:160px;">
               Handler Name</th>
-            <th *ngIf="header.ownershipType === 'Own' || header.ownershipType === 'Dedicated'" style="min-width:120px;">
+            <th *ngIf="header.ownershipType === 'Own' || header.ownershipType === 'Contracted'" style="min-width:120px;">
               Employee Code</th>
-            <th *ngIf="header.ownershipType === 'Own' || header.ownershipType === 'Dedicated'" style="min-width:120px;">
+            <th *ngIf="header.ownershipType === 'Own' || header.ownershipType === 'Contracted'" style="min-width:120px;">
               Contact</th>
             <th *ngIf="header.ownershipType === 'Market'" style="min-width:80px;">Count</th>
             <th style="min-width:140px;">Role</th>
@@ -2528,11 +2528,11 @@
           <tr *ngFor="let det of header.tripHandlerDetails; let di = index" class="brd-table__row"
             style="cursor:default;">
             <td style="font-weight:600;color:#64748b;text-align:center;">{{ di + 1 }}</td>
-            <td *ngIf="header.ownershipType === 'Own' || header.ownershipType === 'Dedicated'" class="vtd-td--nowrap">{{
+            <td *ngIf="header.ownershipType === 'Own' || header.ownershipType === 'Contracted'" class="vtd-td--nowrap">{{
               det.employee?.fullName || '—' }}</td>
-            <td *ngIf="header.ownershipType === 'Own' || header.ownershipType === 'Dedicated'"
+            <td *ngIf="header.ownershipType === 'Own' || header.ownershipType === 'Contracted'"
               class="vtd-td--nowrap vtd-mono">{{ det.employee?.employeeCode || '—' }}</td>
-            <td *ngIf="header.ownershipType === 'Own' || header.ownershipType === 'Dedicated'" class="vtd-td--nowrap">
+            <td *ngIf="header.ownershipType === 'Own' || header.ownershipType === 'Contracted'" class="vtd-td--nowrap">
               <span *ngIf="det.contact" class="vtd-info-phone"><i class="pi pi-phone" style="font-size:0.55rem;"></i> {{
                 det.contact }}</span>
               <span *ngIf="!det.contact" class="vtd-info-empty">—</span>
