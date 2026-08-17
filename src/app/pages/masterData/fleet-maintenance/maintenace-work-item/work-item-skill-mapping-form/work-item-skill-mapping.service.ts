@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { ApiClientService } from '@/core/api/api-client.service';
-import { MASTER_MAINTENANCE } from '@/apiEndPoint';
+import { MASTER_MAINTENANCE, WORK_ITEM_DETAIL_SKILL_MAPPING } from '@/apiEndPoint';
 
 @Injectable({
   providedIn: 'root'
@@ -53,4 +53,17 @@ export class WorkItemSkillMappingService {
   update(id: string, data: any) {
     return this.apiClient.put<any>(`${MASTER_MAINTENANCE.UPDATE}/${id}`, data);
   }
+
+  addWorkItem(data: any) {
+    return this.apiClient.post<any>(WORK_ITEM_DETAIL_SKILL_MAPPING.ADD, data);
+  }
+
+  updateWorkItem(id: string, data: any) {
+    return this.apiClient.put<any>(`${WORK_ITEM_DETAIL_SKILL_MAPPING.UPDATE}/${id}`, data);
+  }
+
+  deleteWorkItem(id: string) {
+    return this.apiClient.delete<any>(`${WORK_ITEM_DETAIL_SKILL_MAPPING.DELETE}/${id}`);
+  }
 }
+

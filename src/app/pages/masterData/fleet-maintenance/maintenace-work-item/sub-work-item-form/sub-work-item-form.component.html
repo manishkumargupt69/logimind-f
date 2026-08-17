@@ -173,15 +173,9 @@
 <!-- Footer Sticky Actions -->
 <div class="dynamic-form-sticky-actions split-actions mt-8 flex justify-between items-center gap-4 px-8 pb-8">
   <div class="sticky-actions-left flex gap-2">
-    <button pButton type="button" (click)="cancel()" icon="pi pi-times"
+    <button pButton type="button" (click)="cancel()" icon="pi pi-arrow-left"
       class="p-button-primary p-button-outlined"
-      [label]="t('buttons.cancel', 'Cancel')">
-    </button>
-  </div>
-  <div class="sticky-actions-right flex gap-2">
-    <button pButton type="button" (click)="save()"
-      icon="pi pi-save" class="p-button-primary"
-      [label]="t('buttons.update', 'Update')">
+      [label]="t('buttons.back', 'Back')">
     </button>
   </div>
 </div>

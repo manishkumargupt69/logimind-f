@@ -218,7 +218,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "serialMismatchWarning": "Serial Number Discrepancy Warning",
         "serialsNotInDispatchListTitle": "Serial numbers entered are not in the dispatch list",
         "serialsNotInDispatchListDesc": "The following serial number(s) entered do not match the serial numbers originally dispatched for this STN:",
-        "confirmReceiveAnyway": "Are you sure you want to continue receiving with these serial numbers?"
+        "confirmReceiveAnyway": "Are you sure you want to continue receiving with these serial numbers?",
+        "deleteWorkItemConfirmMessage": "Are you sure you want to delete this work item?"
     },
     "tabs": {
         "access": "Access",
@@ -358,7 +359,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "sendMessage": "Send",
         "operationallyClose": "Operationally Close",
         "closeOperationally": "Close Operationally",
-        "updateJobs": "Update Jobs"
+        "updateJobs": "Update Jobs",
+        "addWorkItem": "Add Work Item"
     },
     "group": {
         "tyres": "Tyres",
@@ -2135,7 +2137,14 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "operationalCloseFailed": "Failed to operationally close tripsheet.",
         "financialCloseFailed": "Failed to financially close tripsheet.",
         "claimedAmountRequired": "Claimed amount is required and must be >= 0",
-        "saleAmountRequired": "Sale amount is required and must be >= 0"
+        "saleAmountRequired": "Sale amount is required and must be >= 0",
+        "workSubGroupRequired": "Please select a Work Sub Group.",
+        "workItemDescriptionRequired": "Please enter Work Item Description.",
+        "fillCurrentRow": "Please fill the current row before adding a new one.",
+        "noWorkItems": "Please add at least one work item.",
+        "deleteFailed": "Failed to delete work item.",
+        "updateFailed": "Failed to update work item.",
+        "saveFailed": "Failed to add work item."
     },
     "common": {
         "success": "Record saved successfully.",
