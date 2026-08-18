@@ -32,7 +32,7 @@ import { SessionContextService } from '@/core/session/session-context.service';
     standalone: true,
     imports: [RouterModule, CommonModule, StyleClassModule, Ripple, ButtonModule, ButtonModule, MegaMenuModule, OverlayPanelModule, DropdownModule, FormsModule, BreadcrumbModule, TruncatePipe, TooltipModule, ActiveSessionsComponent],
     template: ` <div class="layout-topbar-start topbar-start-shell">
-            <a class="layout-topbar-logo topbar-logo-link" [routerLink]="['/dashboards/analytics']">
+            <a class="layout-topbar-logo topbar-logo-link" [routerLink]="[dashboardUrl]">
                 <span class="topbar-logo-badge">
                     <img src="images/LOGIMIND.png" alt="LOGIMIND Design Logo" class="topbar-logo-image" />
                 </span>
@@ -727,6 +727,10 @@ export class AppTopbar implements OnInit, OnDestroy {
     readonly defaultProfileImage = '/images/default-image.png';
     layoutService = inject(LayoutService);
     auth = inject(AuthService);
+
+    get dashboardUrl(): string {
+        return this.auth.isVendor() ? '/dashboards/vendor-dashboard' : '/dashboards/analytics';
+    }
     translationService = inject(TranslationService);
     readonly t = this.translationService.translate.bind(this.translationService);
     masterDataService = inject(MasterDataService);
@@ -999,7 +1003,7 @@ export class AppTopbar implements OnInit, OnDestroy {
 
                     await this.auth.saveLoginInfo(loginData);
 
-                    this.router.navigate(['/dashboards/analytics']).then(() => {
+                    this.router.navigate([this.dashboardUrl]).then(() => {
                         window.location.reload();
                     });
                 } else {
@@ -1062,7 +1066,7 @@ export class AppTopbar implements OnInit, OnDestroy {
         this.setRolesForSelectedCompany();
         setTimeout(() => {
             void this.translationService.clearTableSettingsCache();
-            this.router.navigate(['/dashboards/analytics']).then(() => {
+            this.router.navigate([this.dashboardUrl]).then(() => {
                 window.location.reload();
             });
         }, 100);
@@ -1159,7 +1163,7 @@ export class AppTopbar implements OnInit, OnDestroy {
                     }
                     if (this.roleDropdown) this.roleDropdown.hide();
                     void this.translationService.clearTableSettingsCache();
-                    this.router.navigate(['/dashboards/analytics']).then(() => {
+                    this.router.navigate([this.dashboardUrl]).then(() => {
                         window.location.reload();
                     });
                 } else {
@@ -1737,7 +1741,7 @@ export class AppTopbar implements OnInit, OnDestroy {
         }
         this.persistBranchSelection(this.selectBranchId || '', this.selectedBranch || '', true); // broadcast
         setTimeout(() => {
-            this.router.navigate(['/dashboards/analytics']).then(() => {
+            this.router.navigate([this.dashboardUrl]).then(() => {
                 window.location.reload();
             });
         }, 100);
