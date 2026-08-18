@@ -1,64 +1,210 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
-import { FleetService } from '@/pages/masterData/fleet/fleet.service';
-import { VEHICLE_ENDPOINTS } from '@/apiEndPoint';
+import { Router, ActivatedRoute } from '@angular/router';
+
+import { MasterListComponent, MasterListEditConfig } from '@/shared/master-list.component';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { ConfirmationService, MessageService } from 'primeng/api';
+import { UtilityService } from '@/layout/service/utility.service';
+import { TranslationService } from '@/core/i18n/translation.service';
+import { ListStateService } from '@/shared/services/list-state.service';
+import { TyreJobsheetService } from './tyre-jobsheet.service';
+import { TYRE_JOBSHEET_ENDPOINTS } from '@/apiEndPoint';
+import { PrintConfig } from '@/shared/services/print-preview.service';
+import type { ColDef } from 'ag-grid-community';
 
 @Component({
   selector: 'app-tyre-jobsheet',
   standalone: true,
-  imports: [CommonModule, FormsModule, LazyDropdownComponent],
+  imports: [
+    CommonModule,
+    FormsModule,
+    MasterListComponent,
+    ConfirmDialogModule
+  ],
+  providers: [ConfirmationService, MessageService],
   templateUrl: './tyre-jobsheet.component.html',
   styleUrl: './tyre-jobsheet.component.scss'
 })
-export class TyreJobsheetComponent {
-  private readonly fleetService = inject(FleetService);
+export class TyreJobsheetComponent implements OnInit {
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  private readonly tyreJobsheetService = inject(TyreJobsheetService);
+  private readonly confirmationService = inject(ConfirmationService);
+  private readonly utilityService = inject(UtilityService);
+  private readonly translationService = inject(TranslationService);
+  private readonly listStateService = inject(ListStateService);
 
-  readonly vehicleEndpoint = VEHICLE_ENDPOINTS.GET_ALL;
-  readonly vehiclePayload = {
-    sortBy: 'vehicleNumber',
-    sortOrder: 'asc',
-    select: { id: true, vehicleNumber: true }
+  readonly t = this.translationService.translate.bind(this.translationService);
+
+  readonly tableKey = 'TYRE-JOBSHEET';
+
+  printConfig: PrintConfig = {
+    endPoint: TYRE_JOBSHEET_ENDPOINTS.GET_DETAIL,
+    print: true
   };
 
-  selectedVehicleId: string | null = null;
-  selectedVehicleDetail: any = null;
-  isLoading = false;
+  readonly editConfig: MasterListEditConfig = {
+    apiEndpoint: TYRE_JOBSHEET_ENDPOINTS.UPDATE,
+    httpMethod: 'PUT'
+  };
 
-  onVehicleSelect(vehicleId: string | null): void {
-    this.selectedVehicleId = vehicleId;
-    this.selectedVehicleDetail = null;
+  selectedRow: any = null;
+  rowData: any[] = [];
+  totalItems = 0;
 
-    if (!vehicleId) {
-      return;
+  lastPayload: any = {
+    page: 1,
+    limit: 20,
+    search: '',
+    sortBy: 'createdAt',
+    sortOrder: 'desc',
+    include: {
+      location: {
+        select: { id: true, locationName: true, nameCode: true }
+      },
+      tyreSupervisor: {
+        select: { id: true, name: true, nameCode: true }
+      }
     }
+  };
 
-    this.loadVehicleDetail(vehicleId);
+  columnDefs: (ColDef & { isDate?: boolean; isDateTime?: boolean })[] = [];
+
+  ngOnInit(): void {
+    this.getData(this.lastPayload);
   }
 
-  private loadVehicleDetail(vehicleId: string): void {
-    this.isLoading = true;
-    const payload = {
-      select: {
-        id: true,
-        vehicleNumber: true,
-        tyres: true
+  onTablePayload(payload: any): void {
+    this.lastPayload = { ...this.lastPayload, ...payload };
+    this.getData(this.lastPayload);
+  }
+
+  exportFn = (payload: any) => {
+    const finalPayload = {
+      ...payload,
+      sortBy: payload.sortBy || 'createdAt',
+      sortOrder: payload.sortOrder || 'desc',
+      include: {
+        location: {
+          select: { id: true, locationName: true, nameCode: true }
+        },
+        tyreSupervisor: {
+          select: { id: true, name: true, nameCode: true }
+        }
+      }
+    };
+    return this.tyreJobsheetService.searchTyreJobSheet(finalPayload);
+  };
+
+  getData(payload: any): void {
+    const finalPayload = {
+      page: payload.page || 1,
+      limit: payload.limit || 20,
+      sortBy: payload.sortBy || 'createdAt',
+      sortOrder: payload.sortOrder || 'desc',
+      search: payload.search || '',
+      filters: payload.filters || {},
+      include: {
+        location: {
+          select: { id: true, locationName: true, nameCode: true }
+        },
+        tyreSupervisor: {
+          select: { id: true, name: true, nameCode: true }
+        }
       }
     };
 
-    this.fleetService.detailVehicle(vehicleId, payload).subscribe({
+    this.tyreJobsheetService.searchTyreJobSheet(finalPayload).subscribe({
       next: (response: any) => {
-        let vehicle = response?.data?.data || response?.data || response;
-        if (Array.isArray(vehicle)) {
-          vehicle = vehicle[0] || null;
-        }
-        this.selectedVehicleDetail = vehicle;
-        this.isLoading = false;
+        this.rowData = response?.data?.data || [];
+        this.totalItems = response?.data?.totalRecords || 0;
       },
       error: () => {
-        this.selectedVehicleDetail = null;
-        this.isLoading = false;
+        this.utilityService.showError('Failed to load Tyre JobSheet data');
+      }
+    });
+  }
+
+  onAddAction(): void {
+    this.router.navigate(['/fleet-maintenance/tyre-jobsheet/form'], {
+      info: {
+        initialValue: {},
+        returnUrl: this.router.url,
+        viewOnly: false
+      },
+      state: {
+        info: {
+          initialValue: {},
+          returnUrl: this.router.url,
+          viewOnly: false
+        }
+      }
+    } as any);
+  }
+
+  onEditAction(item: any): void {
+    if (!item) return;
+    const selected = Array.isArray(item) ? item[0] : item;
+    if (!selected || !selected.id) return;
+
+    this.router.navigate(['/fleet-maintenance/tyre-jobsheet/form', selected.id], {
+      info: {
+        initialValue: selected,
+        returnUrl: this.router.url,
+        viewOnly: false
+      },
+      state: {
+        info: {
+          initialValue: selected,
+          returnUrl: this.router.url,
+          viewOnly: false
+        }
+      }
+    } as any);
+  }
+
+  onViewAction(item: any): void {
+    if (!item) return;
+    const selected = Array.isArray(item) ? item[0] : item;
+    if (!selected || !selected.id) return;
+
+    this.router.navigate(['/fleet-maintenance/tyre-jobsheet/form', selected.id], {
+      info: {
+        initialValue: selected,
+        returnUrl: this.router.url,
+        viewOnly: true
+      },
+      state: {
+        info: {
+          initialValue: selected,
+          returnUrl: this.router.url,
+          viewOnly: true
+        }
+      }
+    } as any);
+  }
+
+  onDeleteAction(item: any): void {
+    if (!item) return;
+    const selected = Array.isArray(item) ? item[0] : item;
+    if (!selected || !selected.id) return;
+
+    this.confirmationService.confirm({
+      message: this.t('dialogs.deleteTyreJobSheetConfirm', 'Are you sure you want to delete this Tyre JobSheet?'),
+      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
+      icon: 'pi pi-exclamation-triangle',
+      accept: () => {
+        this.tyreJobsheetService.deleteTyreJobSheet(selected.id).subscribe({
+          next: () => {
+            this.utilityService.showSuccess('Tyre JobSheet deleted successfully');
+            this.getData(this.lastPayload);
+          },
+          error: () => {
+            this.utilityService.showError('Failed to delete Tyre JobSheet');
+          }
+        });
       }
     });
   }

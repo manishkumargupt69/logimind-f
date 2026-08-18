@@ -23,13 +23,40 @@ import {
   WheelPart
 } from './vehicle-tyre-configurations';
 import { DropdownModule } from 'primeng/dropdown';
-
 interface VehicleOption {
   id: string;
   vehicleNumber?: string;
   controllingLocationId?: string | null;
+  totalKilometer?: number | null;
 }
 
+interface VehicleDetail {
+  id?: string;
+  vehicleNumber?: string;
+  totalKilometer?: number | null;
+  totalTyres?: number | null;
+  noOfTyresWithoutStepney?: number | null;
+  noOfStepney?: number | null;
+  controllingLocationId?: string | null;
+  controllingLocation?: { nameCode?: string | null } | null;
+  currentTyres?: TyreDetail[];
+  [key: string]: unknown;
+}
+
+interface PendingIssueItem {
+  positionCode: string;
+  positionLabel: string;
+  wheelPositionId: string;
+  tyreId: string;
+  tyreNumber: string;
+  issueNsd: number | null;
+}
+interface PendingReceiptItem {
+  tyreId: string;
+  tyreNumber: string;
+  positionCode: string;
+  currentDepth: number | null;
+}
 interface TyreDetail {
   id?: string;
   tyreNumber?: string;
@@ -41,19 +68,6 @@ interface TyreDetail {
   stockStatus?: { status?: string } | null;
   [key: string]: unknown;
 }
-
-interface VehicleDetail {
-  id?: string;
-  vehicleNumber?: string;
-  totalTyres?: number | null;
-  noOfTyresWithoutStepney?: number | null;
-  noOfStepney?: number | null;
-  controllingLocationId?: string | null;
-  controllingLocation?: { nameCode?: string | null } | null;
-  currentTyres?: TyreDetail[];
-  [key: string]: unknown;
-}
-
 interface TyreStatusMeta {
   cssClass: string;
   label: string;
@@ -86,24 +100,6 @@ interface WheelPositionOption {
 
 export type ActionMode = 'issue' | 'receipt' | null;
 
-interface PendingIssueItem {
-  positionCode: string;
-  positionLabel: string;
-  wheelPositionId: string;
-  tyreId: string;
-  tyreNumber: string;
-  vehicleCurrentKm: number | null;
-  issueNsd: number | null;
-}
-
-interface PendingReceiptItem {
-  tyreId: string;
-  tyreNumber: string;
-  positionCode: string;
-  vehicleCurrentKm: number | null;
-  currentDepth: number | null;
-}
-
 interface GenericPositionView {
   code: string;
   label: string;
@@ -130,14 +126,10 @@ interface DualAxleView {
 
 const STEPNEY_LABEL = 'Stepney';
 const TYRE_STATUS_META: Record<string, TyreStatusMeta> = {
-  SCRAPPED: { cssClass: 'status-scrapped', label: 'Scrapped', legendColor: '#fca5a5' },
   ISSUED: { cssClass: 'status-issued', label: 'Issued', legendColor: '#86efac' },
-  STOCK: { cssClass: 'status-stock', label: 'Stock', legendColor: '#93c5fd' },
-  AVAILABLE: { cssClass: 'status-stock', label: 'Stock', legendColor: '#93c5fd' }
 };
-
-const OTHER_STATUS_META: TyreStatusMeta = { cssClass: 'status-other', label: 'Other', legendColor: '#fde68a' };
 const EMPTY_STATUS_META: TyreStatusMeta = { cssClass: 'status-empty', label: 'Empty', legendColor: '#f87171' };
+const OTHER_STATUS_META: TyreStatusMeta = { cssClass: 'status-other', label: 'Other', legendColor: '#fde68a' };
 
 @Component({
   selector: 'app-tyre-management',
@@ -156,9 +148,9 @@ export class TyreManagementComponent {
   readonly vehiclePayload = {
     sortBy: 'vehicleNumber',
     sortOrder: 'asc',
-    select: { id: true, vehicleNumber: true, controllingLocationId: true }
+    select: { id: true, vehicleNumber: true, controllingLocationId: true, totalKilometer: true }
   };
-
+  readonly vehicleTotalKilometer = signal<number | null>(null);
   readonly selectedVehicle = signal<VehicleOption | null>(null);
   readonly selectedVehicleId = signal<string | null>(null);
   readonly vehicleDetail = signal<VehicleDetail | null>(null);
@@ -180,7 +172,12 @@ export class TyreManagementComponent {
     { option: 'Issue Tyre', value: 'issue' },
     { option: 'Receipt Tyre', value: 'receipt' }
   ];
-
+  readonly removeConfirmVisible = signal(false);
+  readonly removeConfirmTyreNumber = signal<string>('');
+  private pendingRemoveTarget: { mode: 'issue' | 'receipt'; key: string } | null = null;
+  readonly pendingIssueTyreNumbers = computed<Set<string>>(
+    () => new Set(this.pendingIssueItems().map((i) => i.tyreNumber))
+  );
   readonly hasCommonPendingItems = computed<boolean>(() => {
     const mode = this.actionMode();
     if (mode === 'issue') return this.pendingIssueItems().length > 0;
@@ -226,12 +223,10 @@ export class TyreManagementComponent {
   readonly submittingReceipt = signal(false);
 
   readonly receiptForm = this.fb.group({
-    vehicleCurrentKm: this.fb.control<number | null>(null),
     currentDepth: this.fb.control<number | null>(null)
   });
 
   readonly issueForm = this.fb.group({
-    vehicleCurrentKm: this.fb.control<number | null>(null),
     issueNsd: this.fb.control<number | null>(null)
   });
 
@@ -302,12 +297,15 @@ export class TyreManagementComponent {
 
   readonly onHandInventoryPayload = computed(() => {
     this.onHandInventoryRefreshTick(); // dependency only — forces recompute, not sent to API
+    const excludedSerials = Array.from(this.pendingIssueTyreNumbers());
+
     return {
       filters: {
         locationId: { equals: this.commonLocationId() },
         storeId: { equals: this.commonStoreId() },
         itemGroup: { itemGroupName: { equals: 'Fleet Maintenance' } },
-        itemSubGroup: { itemSubGroupName: { equals: 'Tyre' } }
+        itemSubGroup: { itemSubGroupName: { equals: 'Tyre' } },
+        stockStatus: { status: { equals: 'Available' } }
       },
       select: {
         id: true,
@@ -334,12 +332,16 @@ export class TyreManagementComponent {
           serialNo: serial.serialNo
         }))
       )
+      .filter((serial) => !this.pendingIssueTyreNumbers().has(serial.serialNo))
       .sort((a, b) => (a.serialNo ?? '').localeCompare(b.serialNo ?? '', undefined, { numeric: true }));
   };
-
   readonly selectedOnHandSerialId = signal<string | null>(null);
   readonly selectedOnHandSerialOption = signal<{ id: string; serialNo: string } | null>(null);
-
+  readonly issueDropdownVisible = signal(true);
+  private reopenIssueDropdown(): void {
+    this.issueDropdownVisible.set(false);
+    setTimeout(() => this.issueDropdownVisible.set(true));
+  }
   constructor() {
     this.loadWheelPositionOptions();
   }
@@ -466,13 +468,16 @@ export class TyreManagementComponent {
     }
 
     const currentTyres = detail.currentTyres ?? [];
-    const target = this.normalize(STEPNEY_LABEL);
-    const stepneyTyres = currentTyres.filter((tyre) => this.normalize(tyre.wheelPosition?.codeValue ?? '') === target);
+    const stepneyTyres = currentTyres.filter((tyre) =>
+      this.normalize(tyre.wheelPosition?.codeValue ?? '').startsWith(this.normalize(STEPNEY_LABEL))
+    );
     const slotCount = Math.max(stepneyCapacity, stepneyTyres.length);
     const views: StepneyView[] = Array.from({ length: slotCount }, (_, index) => {
       const tyre = stepneyTyres[index] ?? null;
+      const positionCode = `${STEPNEY_LABEL} ${index + 1}`;
       return {
-        label: slotCount > 1 ? `${STEPNEY_LABEL} ${index + 1}` : STEPNEY_LABEL,
+        slotKey: positionCode,
+        label: positionCode,
         tyre,
         statusMeta: this.statusMetaFor(tyre)
       };
@@ -489,14 +494,15 @@ export class TyreManagementComponent {
     ...Object.values(TYRE_STATUS_META).filter(
       (meta, index, all) => all.findIndex((m) => m.label === meta.label) === index
     ),
-    OTHER_STATUS_META,
-    EMPTY_STATUS_META
+    EMPTY_STATUS_META,
+    OTHER_STATUS_META
   ];
 
   onVehicleSelect(option: VehicleOption | null): void {
     this.selectedVehicle.set(option);
     this.selectedVehicleId.set(option?.id ?? null);
     this.vehicleDetail.set(null);
+    this.vehicleTotalKilometer.set(option?.totalKilometer ?? null);
 
     if (!option?.id) return;
     this.loadVehicleDetail(option.id);
@@ -526,6 +532,7 @@ export class TyreManagementComponent {
         next: (response: unknown) => {
           const detail = this.extractData<VehicleDetail>(response) ?? {};
           this.vehicleDetail.set(detail);
+          this.vehicleTotalKilometer.set((detail.totalKilometer as number | null) ?? null);
         },
         error: () => {
           this.vehicleDetail.set(null);
@@ -576,9 +583,9 @@ export class TyreManagementComponent {
     const locationId = this.commonLocationId();
     const storeId = this.commonStoreId();
     const positionCode = this.selectedTyrePositionLabel();
-    const { vehicleCurrentKm, currentDepth } = this.receiptForm.getRawValue();
+    const { currentDepth } = this.receiptForm.getRawValue();
 
-    if (!tyre?.id || !vehicleId || !locationId || !storeId || !this.commonReceiptDate()) {
+    if (!tyre?.id || !vehicleId || !locationId || !storeId) {
       return;
     }
 
@@ -588,7 +595,6 @@ export class TyreManagementComponent {
         tyreId: tyre.id as string,
         tyreNumber: tyre.tyreNumber ?? (tyre.id as string),
         positionCode,
-        vehicleCurrentKm: vehicleCurrentKm ?? null,
         currentDepth: currentDepth ?? null
       }
     ]);
@@ -613,18 +619,19 @@ export class TyreManagementComponent {
       return;
     }
 
-    const payload = items.map((item) => ({
-      tyreId: item.tyreId,
+    const payload = {
       vehicleId,
       locationId,
       storeId,
       receiptDate: this.formatDateForApi(receiptDate),
-      vehicleCurrentKm: item.vehicleCurrentKm,
-      currentDepth: item.currentDepth
-    }));
+      vehicleCurrentKm: this.vehicleTotalKilometer(),
+      tyres: items.map((item) => ({
+        tyreId: item.tyreId,
+        currentDepth: item.currentDepth
+      }))
+    };
 
     this.submittingReceipt.set(true);
-
     this.fleetMaintenanceService.receiptTyre(payload)
       .pipe(finalize(() => this.submittingReceipt.set(false)))
       .subscribe({
@@ -702,14 +709,52 @@ export class TyreManagementComponent {
     return false;
   }
 
-  /** Routes a diagram click based on the selected Action mode. Replaces the old
-   *  auto-detect-from-tyre-status behaviour — the mode dropdown now decides the flow. */
+  private openRemoveConfirm(mode: ActionMode, tyre: TyreDetail | null, positionCode: string): void {
+    if (mode === 'issue') {
+      const item = this.pendingIssueItems().find((i) => i.positionCode === positionCode);
+      if (!item) return;
+      this.pendingRemoveTarget = { mode: 'issue', key: item.positionCode };
+      this.removeConfirmTyreNumber.set(item.tyreNumber);
+    } else if (mode === 'receipt') {
+      const item = this.pendingReceiptItems().find((i) => i.tyreId === tyre?.id);
+      if (!item) return;
+      this.pendingRemoveTarget = { mode: 'receipt', key: item.tyreId };
+      this.removeConfirmTyreNumber.set(item.tyreNumber);
+    }
+    this.removeConfirmVisible.set(true);
+  }
+
+  confirmRemovePendingItem(): void {
+    const target = this.pendingRemoveTarget;
+    if (!target) {
+      this.closeRemoveConfirm();
+      return;
+    }
+    if (target.mode === 'issue') {
+      this.removeIssuePendingItem(target.key);
+    } else {
+      this.removeReceiptPendingItem(target.key);
+    }
+    this.closeRemoveConfirm();
+  }
+
+  closeRemoveConfirm(): void {
+    this.removeConfirmVisible.set(false);
+    this.pendingRemoveTarget = null;
+  }
+
   onTyreNodeClick(tyre: TyreDetail | null, positionCode: string): void {
     const mode = this.actionMode();
     if (!mode) {
       this.utilityService.showWarn('Please select "Issue Tyre" or "Receipt Tyre" from the Action dropdown first.');
       return;
     }
+
+    if (this.isPending(tyre, positionCode)) {
+      this.openRemoveConfirm(mode, tyre, positionCode);
+      return;
+    }
+
     if (!this.isPositionClickable(tyre, positionCode)) {
       return;
     }
@@ -729,7 +774,6 @@ export class TyreManagementComponent {
     this.selectedTyrePositionLabel.set(positionCode);
 
     this.receiptForm.reset({
-      vehicleCurrentKm: (tyre.currentKms as number | null) ?? null,
       currentDepth: (tyre.currentDepth as number | null) ?? null
     });
     this.receiptDialogVisible.set(true);
@@ -754,9 +798,11 @@ export class TyreManagementComponent {
     this.selectedTyreIdForIssue.set(null);
     this.selectedOnHandSerialOption.set(null);
     this.selectedOnHandSerialId.set(null);
+    this.onHandInventoryRefreshTick.update((v) => v + 1);
 
-    this.issueForm.reset({ vehicleCurrentKm: null, issueNsd: null });
+    this.issueForm.reset({ issueNsd: null });
     this.issueDialogVisible.set(true);
+    this.reopenIssueDropdown();
   }
 
   openGeneralIssueDialog(): void {
@@ -772,9 +818,11 @@ export class TyreManagementComponent {
     this.selectedTyreIdForIssue.set(null);
     this.selectedOnHandSerialOption.set(null);
     this.selectedOnHandSerialId.set(null);
+    this.onHandInventoryRefreshTick.update((v) => v + 1);
 
-    this.issueForm.reset({ vehicleCurrentKm: null, issueNsd: null });
+    this.issueForm.reset({ issueNsd: null });
     this.issueDialogVisible.set(true);
+    this.reopenIssueDropdown();
   }
 
   onIssueTyreSelect(option: { id: string; serialNo: string } | null): void {
@@ -799,7 +847,6 @@ export class TyreManagementComponent {
         this.selectedTyreIdForIssue.set(tyre.id ?? null);
 
         this.issueForm.patchValue({
-          vehicleCurrentKm: tyre.currentKms ?? null,
           issueNsd: tyre.currentDepth ?? null
         });
       },
@@ -843,7 +890,7 @@ export class TyreManagementComponent {
     const wheelPositionId = this.selectedWheelPositionId() as string;
     const positionCode = this.selectedPositionLabelForIssue();
     const tyre = this.selectedTyreForIssue();
-    const { vehicleCurrentKm, issueNsd } = this.issueForm.getRawValue();
+    const { issueNsd } = this.issueForm.getRawValue();
 
     this.pendingIssueItems.update((items) => [
       ...items,
@@ -853,7 +900,6 @@ export class TyreManagementComponent {
         wheelPositionId,
         tyreId,
         tyreNumber: tyre?.tyreNumber ?? tyreId,
-        vehicleCurrentKm: vehicleCurrentKm ?? null,
         issueNsd: issueNsd ?? null
       }
     ]);
@@ -867,8 +913,6 @@ export class TyreManagementComponent {
     this.pendingIssueItems.update((items) => items.filter((i) => i.positionCode !== positionCode));
   }
 
-  /** Side panel's single submit button for Issue mode — sends every queued row as one
-   *  array-of-objects API call instead of one call per tyre. */
   submitAllIssues(): void {
     const vehicleId = this.selectedVehicleId();
     const locationId = this.commonLocationId();
@@ -880,37 +924,36 @@ export class TyreManagementComponent {
       return;
     }
 
-    const payload = items.map((item) => ({
-      tyreId: item.tyreId,
+    const payload = {
       vehicleId,
       locationId,
       storeId,
-      wheelPositionId: item.wheelPositionId,
-      stepney: this.normalize(item.positionCode).startsWith('STEPNEY'),
       issueDate: this.formatDateForApi(issueDate),
-      vehicleCurrentKm: item.vehicleCurrentKm,
-      issueNsd: item.issueNsd
-    }));
+      vehicleCurrentKm: this.vehicleTotalKilometer(),
+      tyres: items.map((item) => ({
+        tyreId: item.tyreId,
+        wheelPositionId: item.wheelPositionId,
+        stepney: this.normalize(item.positionCode).startsWith('STEPNEY'),
+        issueNsd: item.issueNsd
+      }))
+    };
 
     this.submittingIssue.set(true);
-
     this.fleetMaintenanceService.issuedTyre(payload)
       .pipe(finalize(() => this.submittingIssue.set(false)))
       .subscribe({
-        next: () => {
-          this.utilityService.showWarn(`${items.length} tyre(s) issued successfully.`);
+        next: (res: any) => {
+          this.utilityService.showWarn(res?.message);
           this.pendingIssueItems.set([]);
           this.loadVehicleDetail(vehicleId);
           this.onHandInventoryRefreshTick.update((v) => v + 1);
         },
-        error: () => {
-          this.utilityService.showWarn('Failed to issue tyres. Please try again.');
+        error: (err: any) => {
+          this.utilityService.showWarn(err?.error?.message);
         }
       });
   }
 
-  /** General Issue dialog path only (issueMode === 'general') — unchanged from before,
-   *  still a single immediate API call per submit, not part of the new bulk queue flow. */
   submitIssue(): void {
     if (this.issueForm.invalid || !this.selectedTyreIdForIssue() || !this.selectedWheelPositionId()) {
       this.issueForm.markAllAsTouched();
@@ -928,7 +971,7 @@ export class TyreManagementComponent {
     const locationId = this.commonLocationId();
     const storeId = this.commonStoreId();
     const issueDate = this.commonIssueDate();
-    const { vehicleCurrentKm, issueNsd } = this.issueForm.getRawValue();
+    const { issueNsd } = this.issueForm.getRawValue();
 
     if (!vehicleId || !locationId || !storeId || !tyreId || !wheelPositionId || !issueDate) {
       return;
@@ -939,14 +982,20 @@ export class TyreManagementComponent {
       : (this.selectedWheelPositionOption()?.codeValue ?? '');
 
     const payload = {
-      tyreId, vehicleId, locationId, storeId, wheelPositionId,
-      stepney: this.normalize(positionCode).startsWith('STEPNEY'),
+      vehicleId,
+      locationId,
+      storeId,
       issueDate: this.formatDateForApi(issueDate),
-      vehicleCurrentKm, issueNsd
+      vehicleCurrentKm: this.vehicleTotalKilometer(),
+      tyres: [{
+        tyreId,
+        wheelPositionId,
+        stepney: this.normalize(positionCode).startsWith('STEPNEY'),
+        issueNsd
+      }]
     };
 
     this.submittingIssue.set(true);
-
     this.fleetMaintenanceService.issuedTyre(payload)
       .pipe(finalize(() => this.submittingIssue.set(false)))
       .subscribe({

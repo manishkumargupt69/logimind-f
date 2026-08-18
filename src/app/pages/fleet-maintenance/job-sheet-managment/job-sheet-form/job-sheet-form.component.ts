@@ -401,7 +401,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       );
       if (existingCtrl) {
         if (existingCtrl.get('isRemoved')?.value) {
-          existingCtrl.patchValue({ isRemoved: false, selected: true });
+          existingCtrl.patchValue({ isRemoved: false, selected: true, reason: null });
           this.cdr.markForCheck();
           return;
         }
@@ -485,6 +485,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       overdueKm: [initialDueStatus.overdueKm],
       overdueDays: [initialDueStatus.overdueDays],
       remarks: [item?.remarks || ''],
+      reason: [item?.reason || null],
       workGroupName: [workGroupName],
       workItemName: [workItemName],
       everyRunKm: [everyRunKm],
@@ -557,11 +558,17 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     this.cdr.markForCheck();
   }
 
-  removePmItem(target: FormGroup | number): void {
+  removePmItem(target: FormGroup | { row: FormGroup; reason?: string } | number, reason?: string): void {
     if (this.isReadOnly) return;
 
     let pmCtrl: FormGroup | undefined;
-    if (target instanceof FormGroup) {
+    let removalReason: string | null = reason || null;
+    let removalReasonFromObj: string | null = null;
+
+    if (target && typeof target === 'object' && 'row' in target) {
+      pmCtrl = (target as any).row;
+      removalReasonFromObj = (target as any).reason || null;
+    } else if (target instanceof FormGroup) {
       pmCtrl = target;
     } else if (typeof target === 'number') {
       const activeControls = this.preventiveMaintenances.controls.filter(
@@ -571,6 +578,12 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     }
 
     if (!pmCtrl) return;
+    
+    if (!removalReason && removalReasonFromObj) {
+      removalReason = removalReasonFromObj;
+    } else if (!removalReason) {
+      removalReason = pmCtrl.get('reason')?.value || null;
+    }
 
     const isPreventive = pmCtrl.get('isPreventive')?.value === true;
     const workItemId = pmCtrl.get('workItemId')?.value;
@@ -578,12 +591,16 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     if (actualIdx === -1) return;
 
     const previousIsRemoved = pmCtrl.get('isRemoved')?.value;
+    const previousReason = pmCtrl.get('reason')?.value;
     let wasRemovedFromArray = false;
     let complaintCtrlPrevValue: any;
     let complaintCtrl: FormGroup | undefined;
 
     if (isPreventive) {
-      pmCtrl.patchValue({ isRemoved: true }, { emitEvent: false });
+      if (!pmCtrl.contains('reason')) {
+        pmCtrl.addControl('reason', this.fb.control(removalReason));
+      }
+      pmCtrl.patchValue({ isRemoved: true, reason: removalReason }, { emitEvent: false });
     } else {
       this.preventiveMaintenances.removeAt(actualIdx, { emitEvent: false });
       wasRemovedFromArray = true;
@@ -599,14 +616,16 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     };
     updateLineNos();
 
-    const onSuccess = () => {
+    const onSuccess = (res?: any) => {
       this.preventiveMaintenances.updateValueAndValidity();
+      const message = res?.message || res?.data?.message || this.t('info.pmRemoved', 'Work item removed successfully.');
+      this.utilityService.showSuccess(message);
       this.cdr.markForCheck();
     };
 
     const revertChanges = () => {
       if (isPreventive) {
-        pmCtrl.patchValue({ isRemoved: previousIsRemoved }, { emitEvent: false });
+        pmCtrl.patchValue({ isRemoved: previousIsRemoved, reason: previousReason }, { emitEvent: false });
       } else if (wasRemovedFromArray) {
         this.preventiveMaintenances.insert(actualIdx, pmCtrl, { emitEvent: false });
       }
@@ -3173,7 +3192,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     }
   }
 
-  private saveStep2(onSuccess: () => void, extraPayload?: any, onError?: () => void): void {
+  private saveStep2(onSuccess: (res?: any) => void, extraPayload?: any, onError?: () => void): void {
     if (this.isReadOnly || !this.store.jobSheetId()) { onSuccess(); return; }
 
     // First, process any audioBlobs in the form controls to gather new files
@@ -3281,7 +3300,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     });
   }
 
-  private saveStep3(onSuccess: () => void, extraPayload?: any, onError?: () => void): void {
+  private saveStep3(onSuccess: (res?: any) => void, extraPayload?: any, onError?: () => void): void {
     if (this.isReadOnly || !this.store.jobSheetId()) { onSuccess(); return; }
 
     // Process audioBlobs from preventive form controls and ensure uniqueId exists
@@ -3336,7 +3355,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     }
 
     this.facade.updateJobSheet(this.store.jobSheetId()!, finalPayload).subscribe({
-      next: () => {
+      next: (res: any) => {
         this.store.initialValue.set({ ...this.store.initialValue(), ...updatePayload.changedFields });
 
         // Reset audioBlobs so they are not uploaded again
@@ -3346,7 +3365,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
           }
         });
 
-        onSuccess();
+        if (onSuccess) onSuccess(res);
       },
       error: (err) => {
         this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToUpdateJobSheet', 'Failed to update Job Sheet'));

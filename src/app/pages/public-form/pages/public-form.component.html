@@ -101,7 +101,7 @@
 
           <div *ngIf="basicInfo()?.lastResponseDate" class="flex items-center gap-2" [title]="t('label.lastResponseDate', 'Last Response Date')">
             <i class="pi pi-calendar opacity-90 text-sm md:text-base"></i>
-            <span class="font-medium !text-white">{{ (basicInfo()?.lastResponseDate | date: 'dd-MMM-yyyy HH:mm') || '-' }}</span>
+            <span class="font-medium !text-white">{{ (basicInfo()?.lastResponseDate | date: 'dd-MMM-yyyy, hh:mm a') || '-' }}</span>
           </div>
         </div>
       </div>
