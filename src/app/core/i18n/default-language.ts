@@ -96,6 +96,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "noActiveSessions": "No active sessions found."
     },
     "tooltips": {
+        "traceTyre": "Trace Tyre",
         "tabView": "Tab View",
         "listView": "List View",
         "focusView": "Focus View",
@@ -251,6 +252,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "materialReturn": "Material Return"
     },
     "buttons": {
+        "traceTyre": "Trace Tyre",
         "updateStockStatus": "Update Stock Status",
         "continueReceive": "Continue & Receive",
         "copy": "Copy",
