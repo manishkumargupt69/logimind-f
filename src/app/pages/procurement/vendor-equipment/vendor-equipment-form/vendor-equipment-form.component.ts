@@ -13,6 +13,7 @@ import { ProcurementService } from '../../procurement.service';
 import { environment } from '../../../../../environment/environment';
 import { ITEM_ENDPOINTS } from '@/apiEndPoint'; // adjust path as needed
 import { CommonFunctionService } from 'src/app/shared/services/common-function.service'; // adjust path as needed
+import { AuthService } from '@/pages/auth/auth.service';
 
 @Component({
   selector: 'app-vendor-equipment-form',
@@ -49,6 +50,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
     private router: Router,
     private procurementService: ProcurementService,
     private commonFunctionService: CommonFunctionService,
+    private authService: AuthService
   ) { }
 
   ngOnInit(): void {
@@ -135,6 +137,11 @@ readonly t = this.translationService.translate.bind(this.translationService);
     this.editForm.get('serials')?.markAsTouched();
   }
 
+  onSerialRemove(event: any): void {
+    this.editForm.get('serials')?.updateValueAndValidity();
+    this.editForm.get('serials')?.markAsTouched();
+  }
+
   // ─── Details (edit mode) ──────────────────────────────────────────────────
 
   getEquipmentDetails(id: string): void {
@@ -192,9 +199,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
 
     const serials: string[] = this.serialsValue;
 
-    const loginInfoStr = localStorage.getItem('loginInfo');
-    const loginInfo = loginInfoStr ? JSON.parse(loginInfoStr) : null;
-    const vendorId = loginInfo?.userData?.userVendor?.[0]?.vendorId;
+    const vendorId = this.authService.getVendorId();
 
     if (!vendorId) {
       this.utilityService.showWarn('Vendor ID not found. Please login again.');

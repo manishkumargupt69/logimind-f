@@ -50,4 +50,8 @@
     </span>
     <span *ngIf="item.overdueDays === null" class="text-gray-400">-</span>
   </ng-template>
+
+  <ng-template #reasonCol let-item>
+    <span class="text-sm text-gray-700">{{ item.reason || '—' }}</span>
+  </ng-template>
 </div>

@@ -154,6 +154,58 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
   @Output() workItemFilter = new EventEmitter<any>();
   @Output() removePmItem = new EventEmitter<FormGroup | number>();
 
+  // Remove Reason Dialog State
+  showRemoveReasonDialog = false;
+  pendingRemoveRow: FormGroup | null = null;
+  removalReason = '';
+  removalReasonSubmitted = false;
+
+  onRemoveItem(row: FormGroup): void {
+    if (this.isReadOnly) return;
+    const isPreventive = row.get('isPreventive')?.value === true;
+    if (isPreventive) {
+      this.pendingRemoveRow = row;
+      this.removalReason = row.get('reason')?.value || '';
+      this.removalReasonSubmitted = false;
+      this.showRemoveReasonDialog = true;
+    } else {
+      this.removePmItem.emit(row);
+    }
+  }
+
+  confirmRemove(): void {
+    if (!this.pendingRemoveRow) return;
+    this.removalReasonSubmitted = true;
+    const reasonTrimmed = this.removalReason?.trim() || '';
+    if (!reasonTrimmed) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.reasonRequired', 'Please enter a reason for removing this preventive work item.')
+      );
+      return;
+    }
+
+    if (!this.pendingRemoveRow.contains('reason')) {
+      this.pendingRemoveRow.addControl('reason', this.fb.control(reasonTrimmed));
+    } else {
+      this.pendingRemoveRow.get('reason')?.setValue(reasonTrimmed);
+    }
+
+    const rowToRemove = this.pendingRemoveRow;
+    this.showRemoveReasonDialog = false;
+    this.pendingRemoveRow = null;
+    this.removalReason = '';
+    this.removalReasonSubmitted = false;
+
+    this.removePmItem.emit(rowToRemove);
+  }
+
+  cancelRemove(): void {
+    this.showRemoveReasonDialog = false;
+    this.pendingRemoveRow = null;
+    this.removalReason = '';
+    this.removalReasonSubmitted = false;
+  }
+
   // PM Form lazy dropdown state
   selectedWorkGroupData: any = null;
   selectedWorkItemData: any = null;
@@ -375,6 +427,7 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
           overdueKm: [null as number | null],
           overdueDays: [null as number | null],
           remarks: ['From Driver Complaint'],
+          reason: [null as string | null],
           workGroupName: [ctrl.get('workGroupName')?.value || workGroupOpt?.label || ''],
           workItemName: [ctrl.get('workItemName')?.value || workItemOpt?.label || ''],
           everyRunKm: [sched?.everyRunKm || null],
@@ -620,6 +673,7 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
       overdueKm: [null as number | null],
       overdueDays: [null as number | null],
       remarks: [''],
+      reason: [null as string | null],
       workGroupName: [''],
       workItemName: [''],
       everyRunKm: [null as number | null],

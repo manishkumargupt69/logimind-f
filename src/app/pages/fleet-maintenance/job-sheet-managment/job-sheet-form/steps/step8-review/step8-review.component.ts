@@ -110,6 +110,7 @@ export class Step8ReviewComponent implements OnInit, AfterViewInit {
     { key: 'mandatory', header: this.t('label.mandatory', 'Mandatory'), minWidth: '7rem', align: 'center', getValue: (row) => (row?.mandatory === true || row?.get?.('mandatory')?.value === true) ? 'Yes' : 'No' },
     { key: 'overdueKm', header: this.t('label.overdueKm', 'Overdue KM'), minWidth: '9rem', align: 'center' },
     { key: 'overdueDays', header: this.t('label.overdueDate', 'Overdue Days'), minWidth: '9rem', align: 'center' },
+    { key: 'reason', header: this.t('label.reason', 'Reason'), minWidth: '14rem' },
     { key: 'remarks', header: this.t('label.remarks', 'Remarks'), minWidth: '14rem' }
   ];
 
@@ -420,6 +421,7 @@ export class Step8ReviewComponent implements OnInit, AfterViewInit {
         workItemName: this.cleanWorkItemName(rawWorkItemName),
         overdueKm: item.overdueKm ?? item.scheduleDetail?.overdueKm ?? null,
         overdueDays: item.overdueDays ?? item.scheduleDetail?.overdueDays ?? null,
+        reason: item.reason || '-',
         remarks: item.remarks || '-'
       };
     });

@@ -23,8 +23,8 @@
           {{ t('label.serialNumbers', 'Serial Numbers')}} <span style="color: red">*</span>
         </label>
         <p-chips id="serials" formControlName="serials" placeholder="{{t('placeholder.enterSerial', 'Enter serial and press Enter or comma')}}"
-          [disabled]="isReadOnly" [allowDuplicate]="false" separator="," styleClass="w-full"
-          (onAdd)="onSerialAdd($event)">
+          [disabled]="isReadOnly" [allowDuplicate]="false" [addOnBlur]="true" separator="," styleClass="w-full"
+          (onAdd)="onSerialAdd($event)" (onRemove)="onSerialRemove($event)">
         </p-chips>
         <small *ngIf="editForm.get('serials')?.hasError('required') && editForm.get('serials')?.touched"
           class="p-error">
@@ -46,8 +46,7 @@
       class="p-button-primary"></button>
   </div>
   <div class="sticky-actions-right flex gap-2">
-    <button pButton type="button" (click)="onSubmit()" [label]="addEditType" icon="pi pi-save" class="p-button-primary"
-      [disabled]="!editForm.valid"></button>
+    <button pButton type="button" (click)="onSubmit()" [label]="addEditType" icon="pi pi-save" class="p-button-primary"></button>
   </div>
 </div>
 

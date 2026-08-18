@@ -1282,6 +1282,7 @@ export const JOB_SHEET_MANAGMENT_ENDPOINTS = {
     UPDATE: `jobSheet/update-jobSheet`,
     DELETE: `jobSheet/delete-jobSheet`,
     CLOSE_JOB_SHEET: `jobSheet/close-jobSheet`,
+    CANCEL_JOB_SHEET: `jobSheet/cancel-jobSheet`
 }
 export const JOB_SHEET_DETAIL_ENDPOINTS = {
     GET_ALL: `jobSheet/search-work-items`
@@ -1358,7 +1359,9 @@ export const MATERIAL_AGAINST_JOBSHEET_ENDPOINTS = {
     GET_ALL: `materialAgainstJobsheet/search-material-against-jobSheet`,
     GET_DETAIL: `materialAgainstJobsheet/details--material-against-jobSheet`,
     ISSUE_MATERIAL: `materialAgainstJobsheet/issue-material`,
-    RETURN_MATERIAL: `materialAgainstJobsheet/return-material`
+    RETURN_MATERIAL: `materialAgainstJobsheet/return-material`,
+    CONSUME_MATERIAL: `materialAgainstJobsheet/consume-material`
+
 }
 // MaterialAgainstJobsheet
 export const JOBSHEET_MECHANIC_WORK = {
@@ -1407,4 +1410,15 @@ export const AI_SUB_DOCUMENT_TYPE = {
     GET_DETAIL: 'aiDocumentSubType/details-documentSubType',
     DELETE: 'aiDocumentSubType/delete-documentSubType',
 }
+
+export const TYRE_JOBSHEET_ENDPOINTS = {
+    GET_ALL: 'tyreJobSheet/search-tyreJobSheet',
+    GET_DETAIL: 'tyreJobSheet/details-tyreJobSheet',
+    ADD: 'tyreJobSheet/add-tyreJobSheet',
+    UPDATE: 'tyreJobSheet/update-tyreJobSheet',
+    UPDATE_READING: 'tyreJobSheet/update-tyre-reading',
+    DELETE: 'tyreJobSheet/delete-tyreJobSheet'
+};
+
+export const TYRE_JOBSHEET = TYRE_JOBSHEET_ENDPOINTS;
 
