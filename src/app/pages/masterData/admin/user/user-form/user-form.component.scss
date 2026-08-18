@@ -123,3 +123,13 @@
     margin-right: 0.25rem;
   }
 }
+
+.form-error,
+.p-error,
+.error-text {
+  color: #dc2626 !important;
+  font-size: 0.785rem;
+  font-weight: 500;
+  margin-top: 0.25rem;
+  display: block;
+}

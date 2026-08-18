@@ -51,11 +51,15 @@
             <span class="bid-summary-card__asking-value">{{ bidDetailData.askingPrice | number }}</span>
           </div>
 
+          <div *ngIf="bidDetailData.tripPlanStartDate || bidDetailData.trip?.tripPlanStartDate" class="bid-summary-card__deadline">
+            <i class="pi pi-calendar"></i>
+            Trip Planned Start Date: {{ (bidDetailData.tripPlanStartDate || bidDetailData.trip?.tripPlanStartDate) | date:'dd-MMM-yyyy, hh:mm a' }}
+          </div>
+
           <div *ngIf="bidDetailData.lastResponseDate" class="bid-summary-card__deadline"
             [class.bid-summary-card__deadline--expired]="showlastResponseDateError()">
             <i class="pi pi-calendar-times"></i>
-            Deadline: {{ bidDetailData.lastResponseDate | date:'dd-MMM-yyyy, HH:mm' }} <span
-              class="time-hrs-suffix">Hrs.</span>
+            Deadline: {{ bidDetailData.lastResponseDate | date:'dd-MMM-yyyy, hh:mm a' }}
             <span *ngIf="showlastResponseDateError()" class="vp-expired-chip vp-expired-chip--sm">Expired</span>
           </div>
         </div>

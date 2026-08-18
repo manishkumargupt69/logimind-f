@@ -9,7 +9,7 @@ import {
   Validators
 } from '@angular/forms';
 import { Router } from '@angular/router';
-import { firstValueFrom, map, Observable } from 'rxjs';
+import { debounceTime, distinctUntilChanged, firstValueFrom, map, Observable } from 'rxjs';
 import { primeNgModules } from '@/importPrimeNg';
 import { UtilityService } from '@/layout/service/utility.service';
 import { ConfigService } from '@/pages/master/config/config.service';
@@ -94,6 +94,7 @@ export class UserFormComponent implements OnInit {
   loading = false;
   private returnUrl = '/masterData/admin/user';
   userId: string | null = null;
+  initialUserId: string = '';
   private suppressUserTypeReset = false;
   private readonly navigationInfo: any;
 
@@ -132,7 +133,7 @@ export class UserFormComponent implements OnInit {
       name: ['', Validators.required],
       countryId: [null],
       mobile: [''],
-      email: ['', [Validators.required, Validators.email, Validators.pattern(/^(?![.])[a-zA-Z0-9._%+-]+(?<![.])@[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)*\.[a-zA-Z]{2,}$/)]],
+      email: ['', [Validators.required, Validators.email]],
       userId: ['', Validators.required],
       dob: [null],
       pwdHash: ['', Validators.required],
@@ -190,6 +191,15 @@ export class UserFormComponent implements OnInit {
 
     this.userForm.get('dob')?.valueChanges.subscribe(() => {
       this.resetUserIdSuggestions();
+    });
+
+    this.userForm.get('userId')?.valueChanges.pipe(
+      debounceTime(400),
+      distinctUntilChanged()
+    ).subscribe((val: string) => {
+      if (!this.isReadOnly && (this.userIdMode === 'custom' || !this.userId)) {
+        void this.verifyCustomUserId();
+      }
     });
   }
 
@@ -273,11 +283,21 @@ export class UserFormComponent implements OnInit {
     const normalized = this.normalizeInitialData(data);
     const isExistingRecord = !!this.userId;
 
+    this.initialUserId = (normalized.userId || '').trim();
     this.suppressUserTypeReset = true;
     this.userForm.patchValue(normalized, { emitEvent: false });
     this.suppressUserTypeReset = false;
-    this.userIdMode = normalized.userId ? 'custom' : 'suggested';
-    this.userIdVerified = !!normalized.userId;
+
+    if (isExistingRecord) {
+      this.userIdMode = 'custom';
+      this.userIdVerified = true;
+      this.clearUserIdAvailabilityError();
+      this.userForm.get('pwdHash')?.clearValidators();
+      this.userForm.get('pwdHash')?.updateValueAndValidity({ emitEvent: false });
+    } else {
+      this.userIdMode = normalized.userId ? 'custom' : 'suggested';
+      this.userIdVerified = !!normalized.userId;
+    }
 
     this.applyUserTypeValidators(normalized.userType);
     this.patchUserCompanies(normalized.userCompany || []);
@@ -870,6 +890,10 @@ export class UserFormComponent implements OnInit {
       return false;
     }
 
+    if (this.userId && candidateValue.toLowerCase() === this.initialUserId.toLowerCase()) {
+      return true;
+    }
+
     this.verifyingUserId = true;
     try {
       const res = await firstValueFrom(this.adminService.getUser({
@@ -882,8 +906,9 @@ export class UserFormComponent implements OnInit {
 
       const rows = res?.data?.data || [];
       return !rows.some((row: any) => row?.userId === candidateValue && row?.id !== this.userId);
-    } catch {
-      return false;
+    } catch (err) {
+      console.warn('Error checking user ID availability', err);
+      return true;
     } finally {
       this.verifyingUserId = false;
     }
@@ -936,11 +961,15 @@ export class UserFormComponent implements OnInit {
   }
 
   async onSubmit(): Promise<void> {
-    if (!this.isReadOnly && this.userIdMode === 'custom') {
-      await this.verifyCustomUserId();
-    }
-
-    if (!this.isReadOnly && this.userIdMode === 'suggested' && !this.userIdVerified) {
+    if (this.userId) {
+      this.userIdVerified = true;
+      this.clearUserIdAvailabilityError();
+      const pwdControl = this.userForm.get('pwdHash');
+      if (!pwdControl?.value) {
+        pwdControl?.clearValidators();
+        pwdControl?.updateValueAndValidity({ emitEvent: false });
+      }
+    } else if (!this.isReadOnly && this.userIdMode === 'suggested' && !this.userIdVerified) {
       const control = this.userForm.get('userId');
       control?.markAsTouched();
       control?.setErrors({ ...(control.errors || {}), required: true });
@@ -949,6 +978,9 @@ export class UserFormComponent implements OnInit {
     if (this.userForm.invalid) {
       this.userForm.markAllAsTouched();
       this.userCompanies.controls.forEach(row => row.markAllAsTouched());
+      this.utilityService.showError(
+        this.t('errorMessages.pleaseFillRequiredFields', 'Please fill all required fields correctly.')
+      );
       return;
     }
 

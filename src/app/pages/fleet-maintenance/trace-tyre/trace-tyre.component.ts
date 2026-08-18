@@ -1,6 +1,7 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { TYRE_MASTER_ENDPOINTS } from '@/apiEndPoint';
@@ -13,9 +14,10 @@ import { FleetMaintenanceService } from '../fleet-maintenance.service';
   templateUrl: './trace-tyre.component.html',
   styleUrl: './trace-tyre.component.scss'
 })
-export class TraceTyreComponent {
+export class TraceTyreComponent implements OnInit {
   private readonly fleetService = inject(FleetMaintenanceService);
   private readonly translationService = inject(TranslationService);
+  private readonly route = inject(ActivatedRoute);
   readonly t = this.translationService.translate.bind(this.translationService);
 
   readonly tyreEndpoint = TYRE_MASTER_ENDPOINTS.GET_ALL;
@@ -26,14 +28,30 @@ export class TraceTyreComponent {
   };
 
   selectedTyreId: string | null = null;
+  selectedTyreOption: any = null;
   selectedTyreDetail: any = null;
   isLoading = false;
+
+  ngOnInit(): void {
+    this.route.queryParams.subscribe((params) => {
+      const id = params['id'];
+      const tyreNumber = params['tyreNumber'];
+      if (id) {
+        this.selectedTyreId = id;
+        if (tyreNumber) {
+          this.selectedTyreOption = { id, tyreNumber };
+        }
+        this.loadTyreDetail(id);
+      }
+    });
+  }
 
   onTyreSelect(tyreId: string | null): void {
     this.selectedTyreId = tyreId;
     this.selectedTyreDetail = null;
 
     if (!tyreId) {
+      this.selectedTyreOption = null;
       return;
     }
 
@@ -88,6 +106,12 @@ export class TraceTyreComponent {
         let tyre = response?.data?.data || response?.data || response;
         if (Array.isArray(tyre)) tyre = tyre[0] || null;
         this.selectedTyreDetail = tyre;
+        if (this.selectedTyreDetail?.tyreNumber) {
+          this.selectedTyreOption = {
+            id: tyreId,
+            tyreNumber: this.selectedTyreDetail.tyreNumber
+          };
+        }
         this.isLoading = false;
       },
       error: () => {

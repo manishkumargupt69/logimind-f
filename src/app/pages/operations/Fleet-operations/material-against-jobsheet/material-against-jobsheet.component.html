@@ -37,7 +37,9 @@
         [showDelete]="false" [showView]="false" [moduleName]="moduleName" [componentName]="componentName"
         (selectionChange)="onReturnSelectionChange($event)" [button1Show]="true"
         [button1Label]="t('buttons.returnMaterial', 'Return Material')" button1Icon="pi pi-undo"
-        [button1Enable]="returnLastSelectedRows.length >= 1" (button1Function)="onReturnMaterial($event)">
+        [button1Enable]="returnLastSelectedRows.length >= 1" (button1Function)="onReturnMaterial($event)"
+        [button2Show]="true" [button2Label]="t('buttons.consumeMaterial', 'Consume Material')" button2Icon="pi pi-check-square"
+        [button2Enable]="returnLastSelectedRows.length >= 1" (button2Function)="onConsumeMaterial($event)">
       </app-master-list>
     </p-tabPanel>
 
@@ -344,3 +346,82 @@
   (onClose)="closeSerialDialog()"
   (onSave)="saveSerials($event)">
 </app-serial-no-dialog>
+
+<!-- Consume Material Dialog -->
+<p-dialog [(visible)]="showConsumeDialog" [header]="t('dialogs.consumeMaterial', 'Consume Material')" [modal]="true"
+  [style]="{width: '500px'}">
+  <div class="flex flex-col gap-4 py-2" *ngIf="selectedMaterialForConsume">
+
+    <!-- Item Counter & Navigation Header -->
+    <div class="flex items-center justify-between bg-blue-50 border border-blue-200 px-3 py-2 rounded-md" *ngIf="consumeItemsList.length > 1">
+      <span class="text-xs font-semibold text-blue-800">
+        {{ t('label.item', 'Item') }} {{ currentConsumeIndex + 1 }} {{ t('common.of', 'of') }} {{ consumeItemsList.length }}
+      </span>
+      <div class="flex items-center gap-1">
+        <button pButton type="button" icon="pi pi-chevron-left" [label]="t('buttons.previous', 'Previous')"
+          class="p-button-text p-button-sm text-xs py-1 px-2"
+          [disabled]="currentConsumeIndex === 0 || isSubmittingConsume"
+          (click)="onPreviousConsumeItem()"></button>
+        <button pButton type="button" icon="pi pi-chevron-right" iconPos="right" [label]="t('buttons.next', 'Next')"
+          class="p-button-text p-button-sm text-xs py-1 px-2"
+          [disabled]="currentConsumeIndex === consumeItemsList.length - 1 || isSubmittingConsume"
+          (click)="onNextConsumeItem()"></button>
+      </div>
+    </div>
+
+    <!-- Details Grid -->
+    <div class="grid grid-cols-12 gap-y-2 text-sm bg-gray-50 p-4 rounded-md border border-gray-200 text-gray-800">
+      <div class="col-span-5 font-medium text-gray-600">{{ t('label.jobSheetNumber', 'Job Sheet No') }}</div>
+      <div class="col-span-1 text-center">:</div>
+      <div class="col-span-6 font-semibold">{{ selectedMaterialForConsume.jobSheet?.jobSheetNumber || selectedMaterialForConsume.jobSheetNumber || '' }}</div>
+
+      <div class="col-span-5 font-medium text-gray-600">{{ t('label.itemCode', 'Item Code') }}</div>
+      <div class="col-span-1 text-center">:</div>
+      <div class="col-span-6 font-semibold">{{ selectedMaterialForConsume.item?.itemCode || selectedMaterialForConsume.itemCode || '' }}</div>
+
+      <div class="col-span-5 font-medium text-gray-600">{{ t('label.itemName', 'Item Name') }}</div>
+      <div class="col-span-1 text-center">:</div>
+      <div class="col-span-6 font-semibold">{{ selectedMaterialForConsume.item?.itemName || selectedMaterialForConsume.itemName || '' }}</div>
+
+      <div class="col-span-5 font-medium text-gray-600">{{ t('label.uom', 'UOM') }}</div>
+      <div class="col-span-1 text-center">:</div>
+      <div class="col-span-6 font-semibold">{{ getUomDisplay(selectedMaterialForConsume) }}</div>
+
+      <div class="col-span-5 font-medium text-gray-600">{{ t('label.issuedQty', 'Issued Qty') }}</div>
+      <div class="col-span-1 text-center">:</div>
+      <div class="col-span-6 font-semibold">{{ selectedMaterialForConsume.issuedQty || 0 }}</div>
+
+      <div class="col-span-5 font-medium text-gray-600">{{ t('label.consumedQty', 'Consumed Qty') }}</div>
+      <div class="col-span-1 text-center">:</div>
+      <div class="col-span-6 font-semibold">{{ selectedMaterialForConsume.consumedQty || 0 }}</div>
+    </div>
+
+    <!-- Input Fields -->
+    <div class="flex flex-col gap-2 mt-2">
+      <label class="font-medium text-gray-700">{{ t('label.consumedQty', 'Consumed Qty') }} <span
+          class="text-red-500">*</span></label>
+      <p-inputNumber [(ngModel)]="consumedQty" [min]="0" [max]="selectedMaterialForConsume.issuedQty || 0" [placeholder]="t('placeholder.enterConsumedQty', 'Enter consumed quantity')"
+        class="w-full" styleClass="w-full"></p-inputNumber>
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="flex justify-between items-center w-full">
+      <div class="flex gap-2" *ngIf="consumeItemsList.length > 1">
+        <button pButton type="button" [label]="t('buttons.previous', 'Previous')" icon="pi pi-chevron-left"
+          class="p-button-outlined p-button-secondary" (click)="onPreviousConsumeItem()"
+          [disabled]="currentConsumeIndex === 0 || isSubmittingConsume"></button>
+        <button pButton type="button" [label]="t('buttons.next', 'Next')" icon="pi pi-chevron-right" iconPos="right"
+          class="p-button-outlined p-button-secondary" (click)="onNextConsumeItem()"
+          [disabled]="currentConsumeIndex === consumeItemsList.length - 1 || isSubmittingConsume"></button>
+      </div>
+      <div *ngIf="consumeItemsList.length <= 1"></div>
+      <div class="flex gap-2">
+        <button pButton type="button" [label]="t('buttons.cancel', 'Cancel')" icon="pi pi-times"
+          class="p-button-secondary" (click)="showConsumeDialog = false" [disabled]="isSubmittingConsume"></button>
+        <button pButton type="button" [label]="t('buttons.submit', 'Submit')" icon="pi pi-check" class="p-button-primary"
+          (click)="confirmConsume()" [loading]="isSubmittingConsume"></button>
+      </div>
+    </div>
+  </ng-template>
+</p-dialog>

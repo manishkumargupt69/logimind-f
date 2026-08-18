@@ -26,6 +26,7 @@ export class Step7MissedPreventiveComponent implements OnInit, AfterViewInit {
   @ViewChild('mandatoryCol') mandatoryCol!: TemplateRef<any>;
   @ViewChild('overdueKmCol') overdueKmCol!: TemplateRef<any>;
   @ViewChild('overdueDaysCol') overdueDaysCol!: TemplateRef<any>;
+  @ViewChild('reasonCol') reasonCol!: TemplateRef<any>;
   @ViewChild('snoCol') snoCol!: TemplateRef<any>;
 
   cellTemplates: Record<string, TemplateRef<any>> = {};
@@ -36,7 +37,8 @@ export class Step7MissedPreventiveComponent implements OnInit, AfterViewInit {
     { key: 'workItemName', header: this.t('label.workItem', 'Work Item'), minWidth: '14rem' },
     { key: 'mandatory', header: this.t('label.mandatory', 'Mandatory'), minWidth: '6rem', align: 'center', getValue: (row) => (row?.mandatory === true || row?.get?.('mandatory')?.value === true) ? 'Yes' : 'No' },
     { key: 'overdueKm', header: this.t('label.overdueKm', 'Overdue KM'), minWidth: '9rem', align: 'center' },
-    { key: 'overdueDays', header: this.t('label.overdueDate', 'Overdue Days'), minWidth: '9rem', align: 'center' }
+    { key: 'overdueDays', header: this.t('label.overdueDate', 'Overdue Days'), minWidth: '9rem', align: 'center' },
+    { key: 'reason', header: this.t('label.reason', 'Reason'), minWidth: '14rem' }
   ];
 
   ngOnInit() {
@@ -48,7 +50,8 @@ export class Step7MissedPreventiveComponent implements OnInit, AfterViewInit {
       lineNo: this.snoCol,
       mandatory: this.mandatoryCol,
       overdueKm: this.overdueKmCol,
-      overdueDays: this.overdueDaysCol
+      overdueDays: this.overdueDaysCol,
+      reason: this.reasonCol
     };
     this.cdr.markForCheck();
   }

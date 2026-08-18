@@ -129,6 +129,14 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
   returnItemsList: any[] = [];
   currentReturnIndex: number = 0;
 
+  // Consume Material Dialog State
+  showConsumeDialog = false;
+  isSubmittingConsume = false;
+  selectedMaterialForConsume: any = null;
+  consumedQty: number | null = null;
+  consumeItemsList: any[] = [];
+  currentConsumeIndex: number = 0;
+
   // Inline Edit Remarks / Issue State
   showInlineRemarksDialog = false;
   inlineRemarks = '';
@@ -194,6 +202,7 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
         },
         jobSheet: {
           select: {
+            id: true,
             jobSheetNumber: true,
             locationId: true,
             vehicleNumber: true
@@ -262,7 +271,7 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
             codeValue: true
           }
         },
-        jobSheet: { select: { jobSheetNumber: true, locationId: true } },
+        jobSheet: { select: { id: true, jobSheetNumber: true, locationId: true } },
         item: { select: { itemCode: true, itemName: true, id: true, serialNumber: true, uom: true } },
         store: { select: { id: true, storeName: true } },
         itemSubGroup: {
@@ -297,7 +306,7 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
       ...lastFilters,
       ...extraFilters,
       status: {
-        codeValue: 'Returned'
+        codeValue: { in: ['Returned', 'Issued'] }
       }
     };
 
@@ -315,7 +324,7 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
             codeValue: true
           }
         },
-        jobSheet: { select: { jobSheetNumber: true, locationId: true } },
+        jobSheet: { select: { id: true, jobSheetNumber: true, locationId: true } },
         item: { select: { itemCode: true, itemName: true, id: true, serialNumber: true, uom: true } },
         store: { select: { id: true, storeName: true } },
         itemSubGroup: {
@@ -550,6 +559,15 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
     return '—';
   }
 
+  getStatusValue(row: any): string {
+    if (!row) return '';
+    if (typeof row.status === 'string') return row.status;
+    if (row.status?.codeValue) return row.status.codeValue;
+    if (row.statusCodeValue) return row.statusCodeValue;
+    if (row.statusName) return row.statusName;
+    return '';
+  }
+
   trackByIndex(index: number): number {
     return index;
   }
@@ -766,7 +784,7 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
 
     this.materialAgainstJobsheetService.issueMaterial(payload).subscribe({
       next: () => {
-        this.utilityService.showSuccess(this.t('successMessages.materialIssued', 'Material issued successfully.'));
+        this.utilityService.showSuccess(this.t('common.materialIssued', 'Material issued successfully.'));
         this.isSubmitting = false;
         this.issueSerialNos = [];
         this.getPendingData(this.pendingLastPayload);
@@ -799,7 +817,9 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
       return;
     }
 
-    if (field === 'issuedQty') {
+    if (field === 'consumedQty') {
+      this.handleConsumedQtyChange(event, newValue);
+    } else if (field === 'issuedQty') {
       this.handleIssueQtyChange(event, newValue);
     } else if (field === 'returnedQty') {
       this.handleReturnedQtyChange(event, newValue);
@@ -807,7 +827,7 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
       // Revert edits on unsupported fields
       event.data[field] = event.oldValue;
       if (event.api) event.api.applyTransaction({ update: [event.data] });
-      this.utilityService.showWarn(this.t('warnMessages.unsupportedInlineEdit', 'Inline editing is currently only supported for Issue Quantity and Return Quantity.'));
+      this.utilityService.showWarn(this.t('warnMessages.unsupportedInlineEdit', 'Inline editing is currently supported for Consumed Qty, Issued Qty, and Returned Qty.'));
     }
   }
 
@@ -881,6 +901,29 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
     if (newValue === approvedQty && !isSerialReq) {
       this.executeInlineIssue(row.id, deltaQty, '', [], event.node, field, event.oldValue, event.api);
     }
+  }
+
+  handleConsumedQtyChange(event: any, newValue: number) {
+    const field = event.colDef.field;
+    const row = event.data;
+    const issuedQty = row.issuedQty ?? 0;
+
+    if (newValue > issuedQty) {
+      event.data[field] = event.oldValue;
+      if (event.api) event.api.applyTransaction({ update: [event.data] });
+      this.utilityService.showError(this.t('errorMessages.consumedQtyExceedsIssued', 'Consumed quantity cannot be greater than issued quantity.'));
+      return;
+    }
+
+    const jobSheetId = row.jobSheetId || row.jobSheet?.id;
+    if (!jobSheetId) {
+      event.data[field] = event.oldValue;
+      if (event.api) event.api.applyTransaction({ update: [event.data] });
+      this.utilityService.showError(this.t('errorMessages.jobSheetNotFound', 'Job Sheet ID not found.'));
+      return;
+    }
+
+    this.executeInlineConsume(jobSheetId, row.id, newValue, event.node, field, event.oldValue, event.api);
   }
 
   handleReturnedQtyChange(event: any, newValue: number) {
@@ -991,7 +1034,7 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
 
     this.materialAgainstJobsheetService.issueMaterial(apiPayload).subscribe({
       next: () => {
-        this.utilityService.showSuccess(this.t('successMessages.materialIssued', 'Material issued successfully.'));
+        this.utilityService.showSuccess(this.t('common.materialIssued', 'Material issued successfully.'));
         if (this.activeTabIndex === 0) this.getPendingData(this.pendingLastPayload);
       },
       error: (err) => {
@@ -1008,6 +1051,42 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
     });
   }
 
+  executeInlineConsume(jobSheetId: string, materialRequestId: string, consumedQty: number, node: any, field: string, oldValue: any, gridApi?: any) {
+    const apiPayload = {
+      jobSheetId: jobSheetId,
+      materials: [
+        {
+          materialRequestId: materialRequestId,
+          consumedQty: consumedQty
+        }
+      ]
+    };
+
+    this.materialAgainstJobsheetService.consumeMaterial(apiPayload).subscribe({
+      next: () => {
+        this.utilityService.showSuccess(this.t('common.materialConsumed', 'Material consumed successfully.'));
+        if (this.activeTabIndex === 2) {
+          this.getReturnData(this.returnLastPayload);
+        } else if (this.activeTabIndex === 1) {
+          this.getCompleteData(this.completeLastPayload);
+        } else {
+          this.getPendingData(this.pendingLastPayload);
+        }
+      },
+      error: (err) => {
+        const rowData = node?.data || node;
+        if (rowData && field) {
+          rowData[field] = oldValue;
+        }
+        const api = gridApi || node?.api || node?.gridApi;
+        if (api && rowData) {
+          api.applyTransaction({ update: [rowData] });
+        }
+        this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToConsumeMaterial', 'Failed to consume material.'));
+      }
+    });
+  }
+
   executeInlineReturn(id: string, returnedQty: number, remarks: string, serialNos: string[], node: any, field: string, oldValue: any, gridApi?: any) {
     const apiPayload = {
       materialAgainstJsId: id,
@@ -1018,7 +1097,7 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
 
     this.materialAgainstJobsheetService.returnMaterial(apiPayload).subscribe({
       next: () => {
-        this.utilityService.showSuccess(this.t('successMessages.materialReturned', 'Material returned successfully.'));
+        this.utilityService.showSuccess(this.t('common.materialReturned', 'Material returned successfully.'));
         if (this.activeTabIndex === 2) {
           this.getReturnData(this.returnLastPayload);
         } else if (this.activeTabIndex === 1) {
@@ -1160,7 +1239,7 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
 
     this.materialAgainstJobsheetService.returnMaterial(payload).subscribe({
       next: () => {
-        this.utilityService.showSuccess(this.t('successMessages.materialReturned', 'Material returned successfully.'));
+        this.utilityService.showSuccess(this.t('common.materialReturned', 'Material returned successfully.'));
         this.isSubmittingReturn = false;
         this.returnSerialNos = [];
         this.getReturnData(this.returnLastPayload);
@@ -1175,6 +1254,105 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
       error: (err) => {
         this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToReturnMaterial', 'Failed to return material.'));
         this.isSubmittingReturn = false;
+      }
+    });
+  }
+
+  // --- Consume Material Logic ---
+  onConsumeMaterial(selectedRow: any) {
+    const rows = Array.isArray(selectedRow) ? selectedRow : (selectedRow ? [selectedRow] : []);
+    if (rows.length === 0 && this.returnLastSelectedRows.length > 0) {
+      rows.push(...this.returnLastSelectedRows);
+    }
+    if (rows.length === 0) {
+      this.utilityService.showWarn(this.t('errorMessages.selectSingleRecord', 'Please select a record.'));
+      return;
+    }
+
+    if (this.returnLastSelectedRows.length > 1) {
+      this.consumeItemsList = [...this.returnLastSelectedRows];
+      this.currentConsumeIndex = 0;
+    } else {
+      const targetRow = rows[0];
+      if (this.returnRowData && this.returnRowData.length > 0) {
+        this.consumeItemsList = [...this.returnRowData];
+        const foundIndex = this.returnRowData.findIndex(r => r.id === targetRow.id);
+        this.currentConsumeIndex = foundIndex >= 0 ? foundIndex : 0;
+      } else {
+        this.consumeItemsList = [targetRow];
+        this.currentConsumeIndex = 0;
+      }
+    }
+
+    this.loadConsumeItemByIndex(this.currentConsumeIndex);
+    this.showConsumeDialog = true;
+  }
+
+  loadConsumeItemByIndex(index: number): void {
+    if (!this.consumeItemsList || index < 0 || index >= this.consumeItemsList.length) {
+      return;
+    }
+    this.currentConsumeIndex = index;
+    this.selectedMaterialForConsume = this.consumeItemsList[index];
+    this.consumedQty = this.selectedMaterialForConsume.consumedQty ?? 0;
+  }
+
+  onPreviousConsumeItem(): void {
+    if (this.currentConsumeIndex > 0) {
+      this.loadConsumeItemByIndex(this.currentConsumeIndex - 1);
+    }
+  }
+
+  onNextConsumeItem(): void {
+    if (this.currentConsumeIndex < this.consumeItemsList.length - 1) {
+      this.loadConsumeItemByIndex(this.currentConsumeIndex + 1);
+    }
+  }
+
+  confirmConsume() {
+    if (this.consumedQty === null || this.consumedQty < 0) {
+      this.utilityService.showWarn(this.t('errorMessages.enterValidQty', 'Please enter a valid positive number.'));
+      return;
+    }
+
+    const issuedQty = this.selectedMaterialForConsume.issuedQty ?? 0;
+    if (this.consumedQty > issuedQty) {
+      this.utilityService.showWarn(this.t('errorMessages.consumedQtyExceedsIssued', 'Consumed quantity cannot be greater than issued quantity.'));
+      return;
+    }
+
+    const jobSheetId = this.selectedMaterialForConsume.jobSheetId || this.selectedMaterialForConsume.jobSheet?.id;
+    if (!jobSheetId) {
+      this.utilityService.showError(this.t('errorMessages.jobSheetNotFound', 'Job Sheet ID not found.'));
+      return;
+    }
+
+    this.isSubmittingConsume = true;
+    const payload = {
+      jobSheetId: jobSheetId,
+      materials: [
+        {
+          materialRequestId: this.selectedMaterialForConsume.id,
+          consumedQty: this.consumedQty
+        }
+      ]
+    };
+
+    this.materialAgainstJobsheetService.consumeMaterial(payload).subscribe({
+      next: () => {
+        this.utilityService.showSuccess(this.t('common.materialConsumed', 'Material consumed successfully.'));
+        this.isSubmittingConsume = false;
+        this.getReturnData(this.returnLastPayload);
+
+        if (this.currentConsumeIndex < this.consumeItemsList.length - 1) {
+          this.loadConsumeItemByIndex(this.currentConsumeIndex + 1);
+        } else {
+          this.showConsumeDialog = false;
+        }
+      },
+      error: (err) => {
+        this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToConsumeMaterial', 'Failed to consume material.'));
+        this.isSubmittingConsume = false;
       }
     });
   }
