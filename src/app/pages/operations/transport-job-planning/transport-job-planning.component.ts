@@ -976,7 +976,8 @@ export class TransportJobPlanningComponent implements OnInit {
       ownershipType: [null],
       vehicleId: [null],
       driverId: [null],
-      settlementId: [null]
+      settlementId: [null],
+      tripPlanStartDate: [null]
     });
     this.filterForm = this.fb.group({
       jobName: [''],
@@ -1135,6 +1136,10 @@ export class TransportJobPlanningComponent implements OnInit {
     }
     this.selectedDriverOption = driverValue ? { value: driverValue, label: driverLabel } : null;
 
+    const tripPlanStartDateVal = tripData?.tripPlanStartDate
+      ? new Date(tripData.tripPlanStartDate)
+      : (tripData?.plannedStartDate ? new Date(tripData.plannedStartDate) : null);
+
     this.hubLoadingForm.patchValue({
       mode: tripData?.transportMode || tripData?.mode || null,
       from: sourceValue || null,
@@ -1145,7 +1150,8 @@ export class TransportJobPlanningComponent implements OnInit {
       ownershipType: ownershipValue,
       vehicleId: vehicleValue,
       driverId: driverValue,
-      settlementId: tripData?.tripSheetId || null
+      settlementId: tripData?.tripSheetId || null,
+      tripPlanStartDate: tripPlanStartDateVal && !isNaN(tripPlanStartDateVal.getTime()) ? tripPlanStartDateVal : null
     }, { emitEvent: false });
 
     this.ensurePrefillSelectionsInOptions();
@@ -1477,7 +1483,8 @@ export class TransportJobPlanningComponent implements OnInit {
       ownershipType: null,
       vehicleId: null,
       driverId: null,
-      settlementId: null
+      settlementId: null,
+      tripPlanStartDate: null
     });
     this.filterForm.reset();
     this.searchText = '';
@@ -3221,7 +3228,7 @@ export class TransportJobPlanningComponent implements OnInit {
     if (this.isSaving) {
       return;
     }
-    let { mode, vehicleType, vehicleId, legBehavior, from, to, destination, settlementId } = this.hubLoadingForm.value;
+    let { mode, vehicleType, vehicleId, legBehavior, from, to, destination, settlementId, tripPlanStartDate } = this.hubLoadingForm.value;
     const driverId = this.hubLoadingForm.get('driverId')?.value;
     if (mode && mode === 'Road' && !vehicleType) {
       this.utilityService.showWarn('Please select vehicle type for Road transport mode', 'Close');
@@ -3257,6 +3264,10 @@ export class TransportJobPlanningComponent implements OnInit {
       this.utilityService.showWarn(routeValidation.message, 'Close');
       return;
     }
+    const formattedTripPlanStartDate = tripPlanStartDate
+      ? (tripPlanStartDate instanceof Date ? tripPlanStartDate.toISOString() : new Date(tripPlanStartDate).toISOString())
+      : undefined;
+
     let Payload = {
       transportMode: mode,
       vehicleTypeId: vehicleType,
@@ -3264,6 +3275,7 @@ export class TransportJobPlanningComponent implements OnInit {
       driverId,
       ownershipType: this.vehicleOwnershipType || undefined,
       tripSheetId: this.vehicleOwnershipType === 'Own' ? settlementId : undefined,
+      tripPlanStartDate: formattedTripPlanStartDate,
       loadStatus: "LOADED",
       source: from,
       destination: destination,
