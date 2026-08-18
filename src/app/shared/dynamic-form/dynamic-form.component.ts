@@ -2834,6 +2834,14 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   isRequired(field: any) {
+    if (field?.requiredWhen) {
+      const rw = field.requiredWhen;
+      if (rw.field && rw.hasRows !== undefined) {
+        const tabularData = this.tabularFieldData[rw.field] || [];
+        const hasRows = tabularData.length > 0;
+        return rw.hasRows ? hasRows : !hasRows;
+      }
+    }
     // Handle both regular fields and tabular field columns
     if (field.config?.validations?.required === true) {
       return true;
@@ -5341,26 +5349,51 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
   // Synchronize FormArray with tabular data to ensure proper validation
   private syncFormArrayWithTabularData(fieldName: string): void {
     const formArray = this.form.get(fieldName) as FormArray;
-    if (!formArray) {
-      return;
+    if (formArray) {
+      const data = this.tabularFieldData[fieldName] || [];
+
+      // Clear existing controls
+      while (formArray.length > 0) {
+        formArray.removeAt(0);
+      }
+
+      // Add controls to match the data length
+      for (let i = 0; i < data.length; i++) {
+        // Always push a new object reference to force change detection
+        formArray.push(this.fb.control({ ...data[i] }));
+      }
+
+      // Update validity and trigger validation
+      formArray.updateValueAndValidity({ emitEvent: true });
     }
 
-    const data = this.tabularFieldData[fieldName] || [];
+    // Update validators for fields that have requiredWhen dependency on this tabular field
+    this.updateRequiredWhenValidators(fieldName);
+  }
 
-    // Clear existing controls
-    while (formArray.length > 0) {
-      formArray.removeAt(0);
-    }
+  private updateRequiredWhenValidators(tabularFieldName: string): void {
+    if (!this.fields || !this.form) return;
 
-    // Add controls to match the data length
-    for (let i = 0; i < data.length; i++) {
-      // Always push a new object reference to force change detection
-      formArray.push(this.fb.control({ ...data[i] }));
-    }
+    const checkAndApply = (fieldsList: any[]) => {
+      fieldsList?.forEach(field => {
+        if (field.fields) {
+          checkAndApply(field.fields);
+        } else if (field.requiredWhen && field.requiredWhen.field === tabularFieldName) {
+          const control = this.form.get(field.name);
+          if (control) {
+            const isReq = this.isRequired(field);
+            if (isReq) {
+              control.setValidators(Validators.required);
+            } else {
+              control.clearValidators();
+            }
+            control.updateValueAndValidity({ emitEvent: true });
+          }
+        }
+      });
+    };
 
-    // Update validity and trigger validation
-    formArray.updateValueAndValidity({ emitEvent: true });
-
+    checkAndApply(this.fields);
   }
 
   // Check if we have valid tabular data when main form has no controls
