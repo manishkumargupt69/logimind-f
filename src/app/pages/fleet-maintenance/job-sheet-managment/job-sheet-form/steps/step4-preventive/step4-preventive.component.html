@@ -311,10 +311,55 @@
           [pTooltip]="t('buttons.edit', 'Edit')" (click)="toggleRowEdit(row)"></button>
       </ng-container>
       <button pButton type="button" icon="pi pi-trash"
-        class="p-button-rounded p-button-danger p-button-text p-button-sm" (click)="removePmItem.emit(row)"
+        class="p-button-rounded p-button-danger p-button-text p-button-sm" (click)="onRemoveItem(row)"
         [pTooltip]="t('buttons.delete', 'Delete')"
         [disabled]="isReadOnly"></button>
     </div>
   </ng-template>
+
+  <!-- Remove Preventive Work Item Reason Modal Dialog -->
+  <p-dialog [(visible)]="showRemoveReasonDialog" [modal]="true" [draggable]="false" [resizable]="false"
+    [style]="{ width: '480px', 'max-width': '95vw' }"
+    [header]="t('dialogs.removePreventiveItem', 'Remove Preventive Work Item')"
+    appendTo=".layout-container" (onHide)="cancelRemove()">
+
+    <div class="flex flex-col gap-3 pt-1">
+      <!-- Info banner of the item being removed -->
+      <div *ngIf="pendingRemoveRow" class="bg-gray-50 p-3 rounded-md border border-gray-200 text-xs text-gray-700 flex flex-col gap-1.5">
+        <div class="flex justify-between items-center">
+          <span class="font-medium text-gray-500">{{ t('label.workGroup', 'Work Group') }}:</span>
+          <span class="font-semibold text-gray-800">{{ pendingRemoveRow.get('workGroupName')?.value || '—' }}</span>
+        </div>
+        <div class="flex justify-between items-center">
+          <span class="font-medium text-gray-500">{{ t('label.workItem', 'Work Item') }}:</span>
+          <span class="font-semibold text-blue-700">{{ pendingRemoveRow.get('workItemName')?.value || '—' }}</span>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label for="removalReasonInput" class="text-xs font-semibold text-gray-700 flex items-center gap-1">
+          <span>{{ t('label.reason', 'Reason') }}</span>
+          <span class="text-red-500">*</span>
+        </label>
+        <textarea id="removalReasonInput" pTextarea [(ngModel)]="removalReason" rows="3"
+          [placeholder]="t('placeholder.enterRemovalReason', 'Enter reason for removal')"
+          class="w-full text-sm p-inputtext-sm"
+          [class.ng-dirty]="removalReasonSubmitted && !removalReason.trim()"
+          [class.ng-invalid]="removalReasonSubmitted && !removalReason.trim()"></textarea>
+        <small *ngIf="removalReasonSubmitted && !removalReason.trim()" class="text-red-500 text-xs">
+          {{ t('errorMessages.reasonRequired', 'Please enter a reason') }}
+        </small>
+      </div>
+    </div>
+
+    <ng-template pTemplate="footer">
+      <div class="flex justify-end gap-2">
+        <button pButton type="button" [label]="t('buttons.cancel', 'Cancel')" icon="pi pi-times"
+          class="p-button-outlined p-button-secondary p-button-sm" (click)="cancelRemove()"></button>
+        <button pButton type="button" [label]="t('buttons.submit', 'Submit')" icon="pi pi-check"
+          class="p-button-danger p-button-sm" (click)="confirmRemove()"></button>
+      </div>
+    </ng-template>
+  </p-dialog>
 
 </div>

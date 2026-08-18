@@ -1,0 +1,136 @@
+$border-radius-sm: 4px;
+$border-radius-md: 6px;
+$border-radius-lg: 8px;
+$border-radius-xl: 12px;
+
+:host {
+  display: block;
+  height: 100%;
+}
+
+.tyre-jobsheet-create-container {
+  padding-bottom: 80px;
+  background: var(--p-surface-ground);
+  min-height: calc(100vh - 120px);
+
+  ::ng-deep .p-datepicker {
+    width: 100% !important;
+
+    input,
+    .p-inputtext {
+      width: 100% !important;
+    }
+  }
+}
+
+.form-container {
+  width: 100%;
+
+  ::ng-deep .form-card {
+    &.p-card {
+      background: var(--p-card-background) !important;
+      border-radius: $border-radius-xl !important;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04) !important;
+      border: 1px solid var(--p-surface-border) !important;
+    }
+  }
+}
+
+// ----------------------------------------------------------------------------
+// Sortable Filter Table Styles (Standard normal font styles)
+// ----------------------------------------------------------------------------
+::ng-deep app-sortable-filter-table {
+  .sft-scroll {
+    overflow-x: auto !important;
+  }
+
+  .sft-table {
+    width: max-content !important;
+    min-width: 100% !important;
+    table-layout: auto !important;
+
+    th {
+      white-space: nowrap !important;
+      font-size: 0.75rem !important;
+      padding: 0.5rem 0.6rem !important;
+    }
+
+    td {
+      padding: 0.35rem 0.5rem !important;
+      vertical-align: middle !important;
+      font-size: 0.75rem !important;
+    }
+  }
+
+  .lazy-dropdown-wrapper {
+    width: 100% !important;
+    min-width: 110px !important;
+  }
+
+  .p-datepicker {
+    width: 100% !important;
+
+    input,
+    .p-inputtext {
+      width: 100% !important;
+      font-size: 0.75rem !important;
+      padding: 0.25rem 0.5rem !important;
+    }
+  }
+}
+
+// ----------------------------------------------------------------------------
+// Sticky Actions Footer (MATCHES JOB SHEET / TMS STANDARD)
+// ----------------------------------------------------------------------------
+.dynamic-form-sticky-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 100;
+  background: var(--topbar-bg, #3f51b5);
+  padding: 0.5rem 1.5rem;
+  box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.1);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+
+  button,
+  p-button {
+    color: var(--topbar-menu-button-text-color, #ffffff) !important;
+    background: var(--topbar-menu-button-bg, rgba(255, 255, 255, 0.15)) !important;
+    border: 1px solid var(--topbar-menu-button-bg, rgba(255, 255, 255, 0.2)) !important;
+    font-weight: 500 !important;
+    border-radius: $border-radius-md !important;
+    padding: 0.45rem 1.1rem !important;
+    transition: all 0.2s ease !important;
+
+    &:hover:not(:disabled) {
+      background: var(--topbar-item-hover-bg) !important;
+      border-color: var(--topbar-item-hover-bg) !important;
+      color: var(--topbar-item-hover-text-color) !important;
+    }
+
+    &:disabled {
+      opacity: 0.5 !important;
+      cursor: not-allowed !important;
+    }
+  }
+
+  .p-button-success {
+    background: #28a745 !important;
+    border-color: #28a745 !important;
+
+    &:hover:not(:disabled) {
+      background: #218838 !important;
+      border-color: #218838 !important;
+    }
+  }
+
+  .p-button-warning {
+    background: #ffc107 !important;
+    border-color: #ffc107 !important;
+    color: #212529 !important;
+
+    &:hover:not(:disabled) {
+      background: #e0a800 !important;
+      border-color: #e0a800 !important;
+    }
+  }
+}
