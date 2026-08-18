@@ -416,6 +416,7 @@ export class JobSheetFacadeService {
       additional: item.additional,
       isPreventive: item.isPreventive ?? false,
       isRemoved: item.isRemoved ?? false,
+      reason: item.reason || null,
       scheduleDetailId: item.scheduleDetailId,
       workGroupId: item.workGroupId,
       workItemId: item.workItemId,

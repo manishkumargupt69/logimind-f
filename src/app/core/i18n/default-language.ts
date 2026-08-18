@@ -225,7 +225,10 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "deleteWorkItemConfirmMessage": "Are you sure you want to delete this work item?",
         "cancelJobSheet": "Cancel Job Sheet",
         "confirmCancelJobSheet": "Are you sure you want to cancel the selected Job Sheet?",
-        "jobSheetInfo": "jobSheet info"
+        "jobSheetInfo": "jobSheet info",
+        "removePreventiveItem": "Remove Preventive Work Item",
+        "confirmRemovePreventive": "Are you sure you want to remove this preventive work item?",
+        "removePreventiveDesc": "Please provide a reason for removing this preventive maintenance item."
     },
     "tabs": {
         "access": "Access",
@@ -510,6 +513,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "autoFilledDepartment": "Auto-filled from item group",
         "autoFilledDescription": "Auto-filled from item group",
         "enterReason": "Enter Reason",
+        "enterRemovalReason": "Enter reason for removal",
         "enterRemarks": "Enter Remarks",
         "selectItemSubGroup": "Select Item Sub Group",
         "selectItem": "Select Item",
@@ -2296,7 +2300,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "validationErrorsHint": "Please fix the following errors before saving or submitting:",
         "noVisibleErrors": "No visible field errors found.",
         "operationalCloseSuccess": "Tripsheet operationally closed successfully.",
-        "financialCloseSuccess": "Tripsheet financially closed successfully."
+        "financialCloseSuccess": "Tripsheet financially closed successfully.",
+        "pmRemoved": "Work item removed successfully."
     },
     "meta": {
         "lang": "en",
