@@ -164,6 +164,18 @@ export class TyreMasterComponent implements OnInit {
     this.showStatusDialog = true;
   }
 
+  navigateToTraceTyre() {
+    if (!this.selectedRowData) {
+      this.utilityService.showWarn('Please select a tyre first.');
+      return;
+    }
+    const tyreId = this.selectedRowData.id;
+    const tyreNumber = this.selectedRowData.tyreNumber;
+    this.router.navigate(['/fleet-maintenance/trace-tyre'], {
+      queryParams: { id: tyreId, tyreNumber: tyreNumber }
+    });
+  }
+
   closeStatusDialog() {
     this.showStatusDialog = false;
     this.statusForm.reset();

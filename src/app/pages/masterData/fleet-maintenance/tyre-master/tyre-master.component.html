@@ -8,7 +8,10 @@
   [componentName]="componentName" [button1Show]="true"
   [button1Label]="t('buttons.updateStockStatus', 'Update Stock Status')" [button1Icon]="'pi pi-info-circle'"
   [button1Tooltip]="t('tooltips.updateStockStatus', 'Update Stock Status')" [button1Enable]="selectedRowData !== null"
-  (button1Function)="openStatusDialog()" (selectionChange)="onRowSelect($event)">
+  (button1Function)="openStatusDialog()" [button2Show]="true"
+  [button2Label]="t('buttons.traceTyre', 'Trace Tyre')" [button2Icon]="'pi pi-search'"
+  [button2Tooltip]="t('tooltips.traceTyre', 'Trace Tyre')" [button2Enable]="selectedRowData !== null"
+  (button2Function)="navigateToTraceTyre()" (selectionChange)="onRowSelect($event)">
 </app-master-list>
 
 <!-- Update Stock Status Dialog -->
