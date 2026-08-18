@@ -25,6 +25,10 @@ export class MaterialAgainstJobsheetService {
     return this.apiClient.post<any>(MATERIAL_AGAINST_JOBSHEET_ENDPOINTS.RETURN_MATERIAL, payload);
   }
 
+  consumeMaterial(payload: { jobSheetId: string; materials: Array<{ materialRequestId: string; consumedQty: number }> }): Observable<any> {
+    return this.apiClient.post<any>(MATERIAL_AGAINST_JOBSHEET_ENDPOINTS.CONSUME_MATERIAL, payload);
+  }
+
   getOnHandQty(
     locationId: string,
     storeId: string,

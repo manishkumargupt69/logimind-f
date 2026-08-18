@@ -200,6 +200,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "jobSheetApproval": "Job Sheet Approval",
         "issueMaterial": "Issue Material",
         "returnMaterial": "Return Material",
+        "consumeMaterial": "Consume Material",
         "emptyTrip": "Empty Trip",
         "cancelTrip": "Cancel Trip",
         "startTrip": "Start Trip",
@@ -256,6 +257,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "materialReturn": "Material Return"
     },
     "buttons": {
+        "consumeMaterial": "Consume Material",
         "updateStockStatus": "Update Stock Status",
         "continueReceive": "Continue & Receive",
         "copy": "Copy",
@@ -2153,10 +2155,17 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "deleteFailed": "Failed to delete work item.",
         "updateFailed": "Failed to update work item.",
         "saveFailed": "Failed to add work item.",
-        "failedToCancelJobSheet": "Failed to cancel Job Sheet."
+        "failedToCancelJobSheet": "Failed to cancel Job Sheet.",
+        "consumedQtyExceedsIssued": "Consumed quantity cannot be greater than issued quantity.",
+        "returnedQtyNotAllowedForIssued": "Returned quantity can only be updated for Returned status.",
+        "failedToConsumeMaterial": "Failed to consume material.",
+        "cannotReturnIssuedItem": "Return quantity can only be updated for items with status Returned."
     },
     "common": {
         "success": "Record saved successfully.",
+        "materialConsumed": "Material consumed successfully.",
+        "materialIssued": "Material issued successfully.",
+        "materialReturned": "Material returned successfully.",
         "refresh": "Refresh",
         "selectAll": "Select All",
         "loading": "Loading active sessions...",
