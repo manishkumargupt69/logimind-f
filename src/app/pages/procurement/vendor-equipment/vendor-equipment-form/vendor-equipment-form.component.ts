@@ -137,6 +137,11 @@ readonly t = this.translationService.translate.bind(this.translationService);
     this.editForm.get('serials')?.markAsTouched();
   }
 
+  onSerialRemove(event: any): void {
+    this.editForm.get('serials')?.updateValueAndValidity();
+    this.editForm.get('serials')?.markAsTouched();
+  }
+
   // ─── Details (edit mode) ──────────────────────────────────────────────────
 
   getEquipmentDetails(id: string): void {

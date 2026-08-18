@@ -33,7 +33,7 @@
 				   </div>
 
 				   <div *ngIf="detailedResponse.lastResponseDate" class="p-field" style="margin-bottom: 0;">
-					   <label [ngStyle]="{width: '300px', minWidth: '220px', marginTop: '4px', verticalAlign: 'middle'}" for="interested"><b>Last Response Date</b>: {{ detailedResponse.lastResponseDate | date:'dd-MMM-yyyy' }}</label>
+					   <label [ngStyle]="{width: '300px', minWidth: '220px', marginTop: '4px', verticalAlign: 'middle'}" for="interested"><b>Last Response Date</b>: {{ detailedResponse.lastResponseDate | date:'dd-MMM-yyyy, hh:mm a' }}</label>
 				   </div>
 
 			   </div>

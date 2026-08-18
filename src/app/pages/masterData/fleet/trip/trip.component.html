@@ -244,6 +244,13 @@
                       </span>
                     </span>
                   </div>
+                  <div class="dialog-basic-info-field" *ngIf="selectedTrip?.tripPlanStartDate">
+                    <span class="dialog-basic-info-field__label">{{ t('label.tripPlannedStartDate', 'Trip Planned Start Date') }}</span>
+                    <span class="dialog-basic-info-field__value"
+                      [title]="(selectedTrip.tripPlanStartDate | date:'dd MMM yyyy, hh:mm a') || ''">
+                      {{ selectedTrip.tripPlanStartDate | date:'dd MMM yyyy, hh:mm a' }}
+                    </span>
+                  </div>
                   <div class="dialog-basic-info-field" *ngIf="selectedTrip?.startDate">
                     <span class="dialog-basic-info-field__label">{{ t('label.period', 'Period') }}</span>
                     <span class="dialog-basic-info-field__value"
@@ -1229,6 +1236,13 @@
             </span>
           </span>
         </div>
+        <div class="dialog-basic-info-field" *ngIf="selectedTrip?.tripPlanStartDate">
+          <span class="dialog-basic-info-field__label">{{ t('label.tripPlannedStartDate', 'Trip Planned Start Date') }}</span>
+          <span class="dialog-basic-info-field__value"
+            [title]="(selectedTrip.tripPlanStartDate | date:'dd MMM yyyy, hh:mm a') || ''">
+            {{ selectedTrip.tripPlanStartDate | date:'dd MMM yyyy, hh:mm a' }}
+          </span>
+        </div>
         <div class="dialog-basic-info-field" *ngIf="selectedTrip?.startDate">
           <span class="dialog-basic-info-field__label">Period</span>
           <span class="dialog-basic-info-field__value"
@@ -1679,6 +1693,11 @@
         <div class="vtd-trip-field" *ngIf="viewTripData?.legBehavior">
           <span class="vtd-trip-field__label">{{ t('label.legBehaviour', 'Leg Behaviour') }}</span>
           <span class="vtd-trip-field__value" [title]="viewTripData?.legBehavior">{{ viewTripData?.legBehavior }}</span>
+        </div>
+        <div class="vtd-trip-field" *ngIf="viewTripData?.tripPlanStartDate">
+          <span class="vtd-trip-field__label">{{ t('label.tripPlannedStartDate', 'Trip Planned Start Date') }}</span>
+          <span class="vtd-trip-field__value" [title]="(viewTripData?.tripPlanStartDate | date:'dd MMM yyyy, hh:mm a') || ''">{{
+            (viewTripData?.tripPlanStartDate | date:'dd MMM yyyy, hh:mm a') || '—' }}</span>
         </div>
         <div class="vtd-trip-field">
           <span class="vtd-trip-field__label">{{ t('label.startDate', 'Start Date') }}</span>

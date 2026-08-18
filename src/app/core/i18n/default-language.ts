@@ -731,6 +731,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "enterClaimRemarks": "Enter claim remarks"
     },
     "label": {
+        "tripPlannedStartDate": "Trip Planned Start Date",
         "instructionAudio": "Instruction Audio",
         "noInstructionAudio": "No instruction audio available",
         "audioRecording": "Instruction Audio",
