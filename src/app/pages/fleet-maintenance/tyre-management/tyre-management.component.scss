@@ -74,7 +74,7 @@
     align-items: center;
     display: flex;
     flex-wrap: wrap;
-    gap: 1px;
+    gap: 12px;
     justify-content: space-between;
     margin-bottom: 2px;
     padding-bottom: 2px;
@@ -92,6 +92,12 @@
     display: flex;
     font-size: 12px;
     gap: 6px;
+}
+
+.header-actions {
+    align-items: center;
+    display: flex;
+    gap: 8px;
 }
 
 .dot {
