@@ -11,6 +11,8 @@ import { TranslationService } from '@/core/i18n/translation.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 
 
+import { AuthService } from '@/pages/auth/auth.service';
+
 export interface Breadcrumb {
     label: string;
     url?: string;
@@ -24,7 +26,7 @@ export interface Breadcrumb {
         <nav class="layout-breadcrumb">
             <ol>
                 <span class="pi pi-arrow-left" pTooltip="Back" onclick="window.history.back()" style="font-size: 0.9rem; cursor: pointer; margin-right: 0.8rem;"></span>
-                <li><i class="pi pi-home"></i></li>
+                <li><a [routerLink]="[dashboardUrl]" style="color: inherit; cursor: pointer;"><i class="pi pi-home"></i></a></li>
                 <ng-template ngFor let-item let-i="index" let-last="last" [ngForOf]="breadcrumbs$ | async">
                     <li><i class="pi pi-angle-right"></i></li>
                     <li>
@@ -51,7 +53,12 @@ export class AppBreadcrumb implements AfterViewInit {
     private readonly translationService = inject(TranslationService);
     readonly t = this.translationService.translate.bind(this.translationService);
     private readonly roleManagementService = inject(RoleManagementService);
+    private readonly auth = inject(AuthService);
     private readonly _breadcrumbs$ = new BehaviorSubject<Breadcrumb[]>([]);
+
+    get dashboardUrl(): string {
+        return this.auth.isVendor() ? '/dashboards/vendor-dashboard' : '/dashboards/analytics';
+    }
 
     readonly breadcrumbs$ = this._breadcrumbs$.asObservable();
 
