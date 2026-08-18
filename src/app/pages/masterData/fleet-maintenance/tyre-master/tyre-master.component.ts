@@ -90,10 +90,10 @@ export class TyreMasterComponent implements OnInit {
     return {
       page: this.lastPayload.page,
       limit: this.lastPayload.limit,
-      ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
-      sortBy: this.lastPayload.sortBy || 'createdAt',
-      sortOrder: this.lastPayload.sortOrder || 'desc',
-      ...extra,
+      search: this.lastPayload.search ? { name: this.lastPayload.search } : {},
+      sortBy: this.lastPayload.sortBy || "createdAt",
+      sortOrder: this.lastPayload.sortOrder || "desc",
+      filters: this.lastPayload.filters || {},
       include: {
         tyreItem: { select: { nameCode: true } },
         tyreType: { select: { codeValue: true } },
