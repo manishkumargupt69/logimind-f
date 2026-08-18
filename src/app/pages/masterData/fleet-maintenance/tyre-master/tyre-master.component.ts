@@ -94,6 +94,7 @@ export class TyreMasterComponent implements OnInit {
       sortBy: this.lastPayload.sortBy || "createdAt",
       sortOrder: this.lastPayload.sortOrder || "desc",
       filters: this.lastPayload.filters || {},
+      ...extra,
       include: {
         tyreItem: { select: { nameCode: true } },
         tyreType: { select: { codeValue: true } },
