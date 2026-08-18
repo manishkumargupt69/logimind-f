@@ -1282,6 +1282,7 @@ export const JOB_SHEET_MANAGMENT_ENDPOINTS = {
     UPDATE: `jobSheet/update-jobSheet`,
     DELETE: `jobSheet/delete-jobSheet`,
     CLOSE_JOB_SHEET: `jobSheet/close-jobSheet`,
+    CANCEL_JOB_SHEET: `jobSheet/cancel-jobSheet`
 }
 export const JOB_SHEET_DETAIL_ENDPOINTS = {
     GET_ALL: `jobSheet/search-work-items`

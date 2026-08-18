@@ -223,6 +223,10 @@ export class JobSheetFormService {
     return this.apiClient.put<any>(`${JOB_SHEET_MANAGMENT_ENDPOINTS.CLOSE_JOB_SHEET}/${id}`, payload);
   }
 
+  cancelJobSheet(id: string, payload: { remarks: string }): Observable<any> {
+    return this.apiClient.put<any>(`${JOB_SHEET_MANAGMENT_ENDPOINTS.CANCEL_JOB_SHEET}/${id}`, payload);
+  }
+
   saveDraft(payload: Partial<JobSheetPayload>): Observable<any> {
     return this.apiClient.post<any>(JOB_SHEET_MANAGMENT_ENDPOINTS.UPDATE, payload);
   }

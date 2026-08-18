@@ -147,7 +147,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "viewLastWork": "View Last work",
         "sendToPrinter": "Send to printer",
         "downloadHtml": "Download as HTML file",
-        "addJobAfter": "Add Job After Line"
+        "addJobAfter": "Add Job After Line",
+        "cancelJobSheet": "Cancel Job Sheet"
     },
     "dialogs": {
         "updateStockStatus": "Update Stock Status",
@@ -219,7 +220,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "serialsNotInDispatchListTitle": "Serial numbers entered are not in the dispatch list",
         "serialsNotInDispatchListDesc": "The following serial number(s) entered do not match the serial numbers originally dispatched for this STN:",
         "confirmReceiveAnyway": "Are you sure you want to continue receiving with these serial numbers?",
-        "deleteWorkItemConfirmMessage": "Are you sure you want to delete this work item?"
+        "deleteWorkItemConfirmMessage": "Are you sure you want to delete this work item?",
+        "cancelJobSheet": "Cancel Job Sheet",
+        "confirmCancelJobSheet": "Are you sure you want to cancel the selected Job Sheet?"
     },
     "tabs": {
         "access": "Access",
@@ -360,7 +363,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "operationallyClose": "Operationally Close",
         "closeOperationally": "Close Operationally",
         "updateJobs": "Update Jobs",
-        "addWorkItem": "Add Work Item"
+        "addWorkItem": "Add Work Item",
+        "cancelJobSheet": "Cancel Job Sheet",
+        "confirmCancel": "Confirm Cancel"
     },
     "group": {
         "tyres": "Tyres",
@@ -2144,7 +2149,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "noWorkItems": "Please add at least one work item.",
         "deleteFailed": "Failed to delete work item.",
         "updateFailed": "Failed to update work item.",
-        "saveFailed": "Failed to add work item."
+        "saveFailed": "Failed to add work item.",
+        "failedToCancelJobSheet": "Failed to cancel Job Sheet."
     },
     "common": {
         "success": "Record saved successfully.",
@@ -2274,6 +2280,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "loadingPreview": "Loading preview...",
         "noPreviewAvailable": "No preview available.",
         "jobSheetClosedOperationally": "Job Sheet operationally closed successfully.",
+        "jobSheetCancelled": "Job Sheet cancelled successfully.",
         "validationErrorsHint": "Please fix the following errors before saving or submitting:",
         "noVisibleErrors": "No visible field errors found.",
         "operationalCloseSuccess": "Tripsheet operationally closed successfully.",

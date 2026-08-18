@@ -239,7 +239,7 @@ export class HtmlTooltipComponent {
       [button2Enable]="button2Enable"
       (button2Function)="button2Function.emit(selectedRow)"
 
-      [button3Show]="(tableKey === 'TRIP'  || tableKey==='QUESTIONARY-CONFIG'|| tableKey === 'API-MODULE' || tableKey === 'SUPPORT-TICKET' || tableKey === 'CLIENT' || tableKey === 'TRIP-ADVANCE-DISBURSE' || tableKey === 'MECHANIC-WORK' || tableKey === 'TRIPSHEET')  && button3Show"
+      [button3Show]="(tableKey === 'TRIP'  || tableKey==='QUESTIONARY-CONFIG'|| tableKey === 'API-MODULE' || tableKey === 'SUPPORT-TICKET' || tableKey === 'CLIENT' || tableKey === 'TRIP-ADVANCE-DISBURSE' || tableKey === 'MECHANIC-WORK' || tableKey === 'TRIPSHEET' || tableKey === 'JOB-SHEET')  && button3Show"
       [button3Label]="button3Label"
       [button3Icon]="button3Icon"
       [button3Tooltip]="button3Tooltip"

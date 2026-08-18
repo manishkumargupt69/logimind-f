@@ -63,6 +63,13 @@ export class JobSheetManagmentComponent implements OnInit {
   loadingMaterials = false;
   submittingClose = false;
 
+  // ── Cancel Job Sheet Modal State ───────────────────────────────────────────
+  showCancelDialog = false;
+  selectedJobSheetForCancel: any = null;
+  cancelRemarks = '';
+  cancelRemarksSubmitted = false;
+  isCancellingJobSheet = false;
+
   // ── Job Sheet Info Dialog State ────────────────────────────────────────────
   showInfoDialog = false;
   loadingInfo = false;
@@ -448,5 +455,56 @@ export class JobSheetManagmentComponent implements OnInit {
   onCloseDialogHide(): void {
     this.selectedJobSheetForClose = null;
     this.materials = [];
+  }
+
+  // ── Cancel Job Sheet ───────────────────────────────────────────────────────
+
+  onCancelJobSheet(item: any): void {
+    const selected = Array.isArray(item) ? item[0] : item;
+    if (!selected || !selected.id) return;
+
+    this.selectedJobSheetForCancel = selected;
+    this.cancelRemarks = '';
+    this.cancelRemarksSubmitted = false;
+    this.showCancelDialog = true;
+  }
+
+  submitCancelJobSheet(): void {
+    if (!this.cancelRemarks || !this.cancelRemarks.trim()) {
+      this.cancelRemarksSubmitted = true;
+      this.utilityService.showWarn(this.t('errorMessages.remarksRequired', 'Remarks are required for cancellation.'));
+      return;
+    }
+
+    if (!this.selectedJobSheetForCancel?.id) return;
+
+    const id = this.selectedJobSheetForCancel.id;
+    this.isCancellingJobSheet = true;
+    const payload = {
+      remarks: this.cancelRemarks.trim()
+    };
+
+    this.jobSheetService.cancelJobSheet(id, payload).subscribe({
+      next: () => {
+        this.utilityService.showSuccess(this.t('info.jobSheetCancelled', 'Job Sheet cancelled successfully.'));
+        this.showCancelDialog = false;
+        this.isCancellingJobSheet = false;
+        this.selectedJobSheetForCancel = null;
+        this.cancelRemarks = '';
+        this.cancelRemarksSubmitted = false;
+        this.getData(this.lastPayload);
+      },
+      error: (err: any) => {
+        this.isCancellingJobSheet = false;
+        const errMsg = err?.error?.message || err?.message || this.t('errorMessages.failedToCancelJobSheet', 'Failed to cancel Job Sheet.');
+        this.utilityService.showError(errMsg);
+      }
+    });
+  }
+
+  onCancelDialogHide(): void {
+    this.selectedJobSheetForCancel = null;
+    this.cancelRemarks = '';
+    this.cancelRemarksSubmitted = false;
   }
 }

@@ -16,6 +16,12 @@
   [button2Tooltip]="t('tooltips.jobSheetInfo', 'View Job Sheet Details')"
   [button2Enable]="isSingleRowSelected"
   (button2Function)="onJobSheetInfo($event)"
+  [button3Show]="true"
+  [button3Label]="t('buttons.cancelJobSheet', 'Cancel Job Sheet')"
+  [button3Icon]="'pi pi-times-circle'"
+  [button3Tooltip]="t('tooltips.cancelJobSheet', 'Cancel Job Sheet')"
+  [button3Enable]="isSingleRowSelected"
+  (button3Function)="onCancelJobSheet($event)"
 >
 </app-master-list>
 <p-confirmDialog></p-confirmDialog>
@@ -88,6 +94,55 @@
         class="p-button-outlined p-button-secondary p-button-sm" (click)="showCloseDialog = false"></button>
       <button pButton type="button" [label]="t('buttons.closeOperationally', 'Close Operationally')" icon="pi pi-check"
         class="p-button p-button-primary p-button-sm" [loading]="submittingClose" (click)="submitOperationallyClose()"></button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<!-- ═══════════════════════════════════════════════════════════
+     Cancel Job Sheet Dialog
+     ═══════════════════════════════════════════════════════════ -->
+<p-dialog [(visible)]="showCancelDialog" [modal]="true" [draggable]="false" [resizable]="false"
+  [style]="{ width: '480px', 'max-width': '95vw' }" [header]="t('dialogs.cancelJobSheet', 'Cancel Job Sheet')"
+  appendTo=".layout-container" (onHide)="onCancelDialogHide()">
+
+  <div class="flex flex-col gap-4" *ngIf="selectedJobSheetForCancel">
+    <!-- Confirmation Prompt -->
+    <p class="text-sm text-gray-600 font-medium">
+      {{ t('dialogs.confirmCancelJobSheet', 'Are you sure you want to cancel the selected Job Sheet?') }}
+    </p>
+
+    <!-- Summary Info -->
+    <div class="bg-gray-50 p-3 border border-gray-200 rounded-lg text-sm text-gray-700 grid grid-cols-2 gap-4">
+      <div>
+        <span class="font-bold text-gray-800">{{ t('label.jobSheetNo', 'Job Sheet No') }}:</span>
+        <span class="ml-2 font-medium">{{ selectedJobSheetForCancel.jobSheetNumber || '—' }}</span>
+      </div>
+      <div>
+        <span class="font-bold text-gray-800">{{ t('label.vehicle', 'Vehicle') }}:</span>
+        <span class="ml-2 font-medium">{{ selectedJobSheetForCancel.vehicle?.vehicleNumber || selectedJobSheetForCancel.vehicleNumber || '—' }}</span>
+      </div>
+    </div>
+
+    <!-- Remarks Input -->
+    <div class="flex flex-col gap-1">
+      <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+        {{ t('label.remarks', 'Remarks') }} <span class="text-red-500">*</span>
+      </label>
+      <textarea pTextarea [(ngModel)]="cancelRemarks"
+        [placeholder]="t('placeholder.enterRemarks', 'Enter cancellation remarks...')" rows="3"
+        class="w-full text-sm p-2 border rounded-md"></textarea>
+      <small class="text-red-500 text-xs" *ngIf="cancelRemarksSubmitted && !cancelRemarks.trim()">
+        {{ t('errorMessages.remarksRequired', 'Remarks are required for cancellation.') }}
+      </small>
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end gap-2 mt-4">
+      <button pButton type="button" [label]="t('buttons.cancel', 'Cancel')" icon="pi pi-times"
+        class="p-button-outlined p-button-secondary p-button-sm" (click)="showCancelDialog = false"></button>
+      <button pButton type="button" [label]="t('buttons.confirmCancel', 'Confirm Cancel')" icon="pi pi-check"
+        class="p-button-danger p-button-sm font-bold" [loading]="isCancellingJobSheet" (click)="submitCancelJobSheet()"></button>
     </div>
   </ng-template>
 </p-dialog>
