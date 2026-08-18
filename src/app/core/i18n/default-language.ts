@@ -148,7 +148,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "sendToPrinter": "Send to printer",
         "downloadHtml": "Download as HTML file",
         "addJobAfter": "Add Job After Line",
-        "cancelJobSheet": "Cancel Job Sheet"
+        "cancelJobSheet": "cancel",
+        "jobSheetInfo": "jobSheet info"
     },
     "dialogs": {
         "updateStockStatus": "Update Stock Status",
@@ -222,7 +223,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "confirmReceiveAnyway": "Are you sure you want to continue receiving with these serial numbers?",
         "deleteWorkItemConfirmMessage": "Are you sure you want to delete this work item?",
         "cancelJobSheet": "Cancel Job Sheet",
-        "confirmCancelJobSheet": "Are you sure you want to cancel the selected Job Sheet?"
+        "confirmCancelJobSheet": "Are you sure you want to cancel the selected Job Sheet?",
+        "jobSheetInfo": "jobSheet info"
     },
     "tabs": {
         "access": "Access",
@@ -364,8 +366,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "closeOperationally": "Close Operationally",
         "updateJobs": "Update Jobs",
         "addWorkItem": "Add Work Item",
-        "cancelJobSheet": "Cancel Job Sheet",
-        "confirmCancel": "Confirm Cancel"
+        "cancelJobSheet": "cancel",
+        "confirmCancel": "Confirm Cancel",
+        "jobSheetInfo": "jobSheet info"
     },
     "group": {
         "tyres": "Tyres",
