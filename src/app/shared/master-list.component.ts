@@ -232,14 +232,14 @@ export class HtmlTooltipComponent {
       [button1Enable]="button1Enable"
       (button1Function)="button1Function.emit(selectedRow)"
 
-      [button2Show]="(tableKey === 'BR-EXECUTION-PLAN'|| tableKey==='QUESTIONARY-CONFIG'|| tableKey === 'EMPTY-TRIP' || tableKey === 'CLIENT' ||tableKey==='ON-HAND-INVENTORY' || tableKey === 'TRIP'||tableKey === 'SUPPORT-TICKET' || tableKey === 'API-MODULE' || tableKey === 'USER' || tableKey === 'TRIP-ADVANCE-DISBURSE' || tableKey === 'MECHANIC-WORK' || tableKey === 'TRIPSHEET' || tableKey === 'JOB-SHEET' || tableKey === 'TYRE')  && button2Show"
+      [button2Show]="(tableKey === 'BR-EXECUTION-PLAN'|| tableKey==='QUESTIONARY-CONFIG'|| tableKey === 'EMPTY-TRIP' || tableKey === 'CLIENT' ||tableKey==='ON-HAND-INVENTORY' || tableKey === 'TRIP'||tableKey === 'SUPPORT-TICKET' || tableKey === 'API-MODULE' || tableKey === 'USER' || tableKey === 'TRIP-ADVANCE-DISBURSE' || tableKey === 'MECHANIC-WORK' || tableKey === 'TRIPSHEET' || tableKey === 'JOB-SHEET' || tableKey === 'TYRE'|| tableKey === 'MATERIAL-AGAINST-JS')  && button2Show"
       [button2Label]="button2Label"
       [button2Icon]="button2Icon"
       [button2Tooltip]="button2Tooltip"
       [button2Enable]="button2Enable"
       (button2Function)="button2Function.emit(selectedRow)"
 
-      [button3Show]="(tableKey === 'TRIP'  || tableKey==='QUESTIONARY-CONFIG'|| tableKey === 'API-MODULE' || tableKey === 'SUPPORT-TICKET' || tableKey === 'CLIENT' || tableKey === 'TRIP-ADVANCE-DISBURSE' || tableKey === 'MECHANIC-WORK' || tableKey === 'TRIPSHEET')  && button3Show"
+      [button3Show]="(tableKey === 'TRIP'  || tableKey==='QUESTIONARY-CONFIG'|| tableKey === 'API-MODULE' || tableKey === 'SUPPORT-TICKET' || tableKey === 'CLIENT' || tableKey === 'TRIP-ADVANCE-DISBURSE' || tableKey === 'MECHANIC-WORK' || tableKey === 'TRIPSHEET' || tableKey === 'JOB-SHEET')  && button3Show"
       [button3Label]="button3Label"
       [button3Icon]="button3Icon"
       [button3Tooltip]="button3Tooltip"
