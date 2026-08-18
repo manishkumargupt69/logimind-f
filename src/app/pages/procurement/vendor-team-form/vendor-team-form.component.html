@@ -113,9 +113,13 @@
 
       <!-- Email -->
       <div class="form-field col-span-3">
-        <label for="email" class="form-label">{{ t('label.email', 'Email') }}</label>
+        <label for="email" class="form-label">{{ t('label.email', 'Email') }} <span style="color: red">*</span></label>
         <input pInputText id="email" formControlName="email" [readonly]="isReadOnly" type="email"
           [placeholder]="t('placeholder.enterEmail', 'Enter email')" class="form-input" />
+        <small *ngIf="editForm.get('email')?.hasError('required') && editForm.get('email')?.touched" 
+          class="p-error">
+          {{ t('errorMessages.emailRequired', 'Email is required') }}
+        </small>
         <small *ngIf="editForm.get('email')?.hasError('email') && editForm.get('email')?.touched" 
           class="p-error">
           {{ t('errorMessages.emailInvalidFormat', 'Invalid email format') }}

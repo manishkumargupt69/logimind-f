@@ -125,7 +125,7 @@ export class VendorTeamFormComponent {
       mobile: [''],
       doj: [null],
       lastWorkingDate: [null],
-      email: ['', Validators.email],
+      email: ['', [Validators.required, Validators.email]],
       autoUser: [true]
     });
   }
