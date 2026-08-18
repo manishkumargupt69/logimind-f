@@ -65,7 +65,7 @@ export const FLEET_MAINTENANCE_ROUTES: Routes = [
             {
                 path: 'tyre-jobsheet',
                 data: { breadcrumb: 'Tyre Job Sheet' },
-                loadComponent: () => import('./tyre-jobsheet/tyre-jobsheet.component').then(m => m.TyreJobsheetComponent)
+                loadChildren: () => import('./tyre-jobsheet/tyre-jobsheet.routes').then(m => m.TYRE_JOBSHEET_ROUTES)
             },
             {
                 path: 'gate-pass',

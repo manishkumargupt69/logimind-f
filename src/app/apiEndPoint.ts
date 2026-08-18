@@ -1411,3 +1411,14 @@ export const AI_SUB_DOCUMENT_TYPE = {
     DELETE: 'aiDocumentSubType/delete-documentSubType',
 }
 
+export const TYRE_JOBSHEET_ENDPOINTS = {
+    GET_ALL: 'tyreJobSheet/search-tyreJobSheet',
+    GET_DETAIL: 'tyreJobSheet/details-tyreJobSheet',
+    ADD: 'tyreJobSheet/add-tyreJobSheet',
+    UPDATE: 'tyreJobSheet/update-tyreJobSheet',
+    UPDATE_READING: 'tyreJobSheet/update-tyre-reading',
+    DELETE: 'tyreJobSheet/delete-tyreJobSheet'
+};
+
+export const TYRE_JOBSHEET = TYRE_JOBSHEET_ENDPOINTS;
+
