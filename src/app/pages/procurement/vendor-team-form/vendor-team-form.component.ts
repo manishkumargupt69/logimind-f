@@ -17,6 +17,7 @@ import { CommonFunctionService } from 'src/app/shared/services/common-function.s
 import { ProcurementService } from '../procurement.service';
 import { MobileCountryInputComponent } from '@/shared/components/mobile-country-input/mobile-country-input.component';
 import { GlobalService } from '@/pages/masterData/global/global.service';
+import { AuthService } from '@/pages/auth/auth.service';
 
 @Component({
   selector: 'app-vendor-team-form',
@@ -90,7 +91,8 @@ export class VendorTeamFormComponent {
     private procurementService: ProcurementService,
     private http: HttpClient,
     private commonFunctionService: CommonFunctionService,
-    private globalService: GlobalService
+    private globalService: GlobalService,
+    private authService: AuthService
   ) { }
 
   ngOnInit(): void {
@@ -123,7 +125,8 @@ export class VendorTeamFormComponent {
       mobile: [''],
       doj: [null],
       lastWorkingDate: [null],
-      email: ['', Validators.email]
+      email: ['', Validators.email],
+      autoUser: [true]
     });
   }
 
@@ -170,7 +173,8 @@ export class VendorTeamFormComponent {
       mobile: data.mobile || '',
       doj: data.doj ? new Date(data.doj) : null,
       lastWorkingDate: data.lastWorkingDate ? new Date(data.lastWorkingDate) : null,
-      email: data.email || ''
+      email: data.email || '',
+      autoUser: data.autoUser !== undefined && data.autoUser !== null ? Boolean(data.autoUser) : true
     }, { emitEvent: false });
 
     if (data.attachments && Array.isArray(data.attachments)) {
@@ -213,9 +217,7 @@ export class VendorTeamFormComponent {
       return;
     }
 
-    const loginInfoStr = localStorage.getItem('loginInfo');
-    const loginInfo = loginInfoStr ? JSON.parse(loginInfoStr) : null;
-    const vendorId = loginInfo?.userData?.userVendor?.[0]?.vendorId;
+    const vendorId = this.authService.getVendorId();
 
     if (!vendorId) {
       this.utilityService.showWarn('Vendor ID not found. Please login again.');

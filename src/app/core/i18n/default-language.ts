@@ -1683,6 +1683,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "accountSubGroup": "Account Sub Group",
         "tallyAccountName": "Tally Account Name",
         "accountName": "Account Name",
+        "autoUser": "Auto User",
         "accountLedgerName": "Account Ledger Name",
         "accountGroup1": "Account Group 1",
         "accountGroup2": "Account Group 2",

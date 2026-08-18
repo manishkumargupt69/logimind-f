@@ -148,6 +148,14 @@
           [placeholder]="t('placeholder.enterTeamMemberCode', 'Enter team member code')" class="form-input" />
       </div>
 
+      <!-- Auto User Checkbox -->
+      <div class="form-field col-span-3">
+        <label for="autoUser" class="form-label">{{ t('label.autoUser', 'Auto User') }}</label>
+        <div class="flex items-center h-[42px]">
+          <p-checkbox id="autoUser" formControlName="autoUser" [binary]="true" [disabled]="isReadOnly"></p-checkbox>
+        </div>
+      </div>
+
     </div>
   </div>
 
