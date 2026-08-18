@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authCanMatch } from './app/guards/auth.guard';
+import { authCanMatch, authCanActivate } from './app/guards/auth.guard';
 
 export const appRoutes: Routes = [
     { path: '', redirectTo: 'auth/login', pathMatch: 'full' },
@@ -15,12 +15,15 @@ export const appRoutes: Routes = [
     {
         path: '',
         loadComponent: () => import('@/layout/components/app.layout').then(m => m.AppLayout),
+        canActivate: [authCanActivate],
+        canMatch: [authCanMatch],
         children: [
             { path: '', redirectTo: '/dashboards', pathMatch: 'full' },
             {
                 path: 'dashboards',
                 data: { breadcrumb: 'Analytics Dashboard' },
                 loadChildren: () => import('@/pages/dashboard/dashboard.routes'),
+                canActivate: [authCanActivate],
                 canMatch: [authCanMatch]
             },
             {

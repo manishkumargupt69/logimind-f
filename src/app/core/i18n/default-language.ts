@@ -96,6 +96,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "noActiveSessions": "No active sessions found."
     },
     "tooltips": {
+        "traceTyre": "Trace Tyre",
         "tabView": "Tab View",
         "listView": "List View",
         "focusView": "Focus View",
@@ -267,6 +268,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
     },
     "buttons": {
         "consumeMaterial": "Consume Material",
+        "traceTyre": "Trace Tyre",
         "updateStockStatus": "Update Stock Status",
         "continueReceive": "Continue & Receive",
         "copy": "Copy",
@@ -756,6 +758,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "enterClaimRemarks": "Enter claim remarks"
     },
     "label": {
+        "tripPlannedStartDate": "Trip Planned Start Date",
         "instructionAudio": "Instruction Audio",
         "noInstructionAudio": "No instruction audio available",
         "audioRecording": "Instruction Audio",
@@ -1749,6 +1752,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "accountSubGroup": "Account Sub Group",
         "tallyAccountName": "Tally Account Name",
         "accountName": "Account Name",
+        "autoUser": "Auto User",
         "accountLedgerName": "Account Ledger Name",
         "accountGroup1": "Account Group 1",
         "accountGroup2": "Account Group 2",

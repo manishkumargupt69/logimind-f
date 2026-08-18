@@ -118,6 +118,14 @@
           </div>
         </div>
 
+        <div class="form-field">
+          <label for="tripPlanStartDate">{{ t('label.tripPlannedStartDate', 'Trip Planned Start Date') }}</label>
+          <p-datepicker id="tripPlanStartDate" formControlName="tripPlanStartDate" [showTime]="true" [hourFormat]="'12'"
+            [showIcon]="true" [showOnFocus]="false" dateFormat="dd-M-yy" appendTo="body" class="w-full"
+            [placeholder]="t('placeholder.selectTripPlannedStartDate', 'Select Trip Planned Start Date')">
+          </p-datepicker>
+        </div>
+
         <!-- Inline Toggle Button aligned to the far right on the last row -->
         <div class="flex items-end justify-end pb-1 pr-1 md:col-start-2 lg:col-start-3 xl:col-start-4">
           <button pButton type="button" [pTooltip]="t('buttons.collapse', 'Collapse')" icon="pi pi-angle-up"

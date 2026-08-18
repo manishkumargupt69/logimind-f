@@ -1,8 +1,11 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { CanActivate, Router, ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
+import { AuthService } from '@/pages/auth/auth.service';
 
 @Injectable({ providedIn: 'root' })
 export class LoginGuard implements CanActivate {
+  private authService = inject(AuthService);
+
   constructor(private router: Router) {}
   
   isLoggedIn(): boolean {
@@ -30,7 +33,8 @@ export class LoginGuard implements CanActivate {
         return true;
       }
       // User is already logged in, redirect to dashboard
-      this.router.navigate(['/dashboards']);
+      const targetUrl = this.authService.isVendor() ? '/dashboards/vendor-dashboard' : '/dashboards';
+      this.router.navigate([targetUrl]);
       return false;
     }
     // User is not logged in, allow access to login page

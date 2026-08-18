@@ -90,10 +90,10 @@ export class TyreMasterComponent implements OnInit {
     return {
       page: this.lastPayload.page,
       limit: this.lastPayload.limit,
-      ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
-      sortBy: this.lastPayload.sortBy || 'createdAt',
-      sortOrder: this.lastPayload.sortOrder || 'desc',
-      ...extra,
+      search: this.lastPayload.search ? { name: this.lastPayload.search } : {},
+      sortBy: this.lastPayload.sortBy || "createdAt",
+      sortOrder: this.lastPayload.sortOrder || "desc",
+      filters: this.lastPayload.filters || {},
       include: {
         tyreItem: { select: { nameCode: true } },
         tyreType: { select: { codeValue: true } },
@@ -162,6 +162,18 @@ export class TyreMasterComponent implements OnInit {
     }
 
     this.showStatusDialog = true;
+  }
+
+  navigateToTraceTyre() {
+    if (!this.selectedRowData) {
+      this.utilityService.showWarn('Please select a tyre first.');
+      return;
+    }
+    const tyreId = this.selectedRowData.id;
+    const tyreNumber = this.selectedRowData.tyreNumber;
+    this.router.navigate(['/fleet-maintenance/trace-tyre'], {
+      queryParams: { id: tyreId, tyreNumber: tyreNumber }
+    });
   }
 
   closeStatusDialog() {

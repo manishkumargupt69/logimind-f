@@ -1,9 +1,20 @@
-import { Routes } from '@angular/router';
+import { inject } from '@angular/core';
+import { Routes, Router, CanActivateFn } from '@angular/router';
+import { AuthService } from '@/pages/auth/auth.service';
+
+export const vendorDashboardGuard: CanActivateFn = () => {
+    const authService = inject(AuthService);
+    const router = inject(Router);
+    if (authService.isVendor()) {
+        return router.createUrlTree(['/dashboards/vendor-dashboard']);
+    }
+    return true;
+};
 
 export default [
     { path: '', redirectTo: 'analytics', pathMatch: 'full' },
     { path: 'vendor-dashboard', data: { breadcrumb: 'Vendor Dashboard' }, loadComponent: () => import('./analytics/vendor-dashboard/vendor-dashboard.component').then((c) => c.VendorDashboardComponent) },
-    { path: 'analytics', data: { breadcrumb: 'Analytics Dashboard' }, loadComponent: () => import('./analytics/dashboardanalytics').then((c) => c.DashboardAnalytics) },
+    { path: 'analytics', data: { breadcrumb: 'Analytics Dashboard' }, canActivate: [vendorDashboardGuard], loadComponent: () => import('./analytics/dashboardanalytics').then((c) => c.DashboardAnalytics) },
     { path: 'apiLog-dashboard', data: { breadcrumb: 'API Log Dashboard' }, loadChildren: () => import('./api-logs/api-logs.routes').then((m) => m.API_LOG_ROUTES) },
     { path: 'call-analytics-dashboard', data: { breadcrumb: 'Call Analytics Dashboard' }, loadChildren: () => import('./call-analytics/call-analytics.routes').then((m) => m.CALL_ANALYTICS_ROUTES) },
     { path: 'duplicate-image-dashboard', data: { breadcrumb: 'Duplicate Image Dashboard' }, loadComponent: () => import('../operations/duplicate-image-dashboard/duplicate-image-dashboard.component').then((m) => m.DuplicateImageDashboardComponent) },

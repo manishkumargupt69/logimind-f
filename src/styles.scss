@@ -230,10 +230,18 @@ body {
 }
 
 .error-message,
-.error-text {
-  font-size: 0.75rem;
+.error-text,
+.form-error,
+.p-error,
+small.p-error,
+.invalid-feedback,
+.field-error {
+  font-size: 0.785rem;
   line-height: 1.35;
-  color: #dc2626;
+  color: #dc2626 !important;
+  font-weight: 500;
+  margin-top: 0.25rem;
+  display: block;
 }
 
 .form-actions {

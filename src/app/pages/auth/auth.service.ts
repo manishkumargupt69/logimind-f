@@ -343,15 +343,13 @@ export class AuthService {
   }
 
   isVendor(): boolean {
-    const loginInfo = this.getLoginInfo();
-    const userData = loginInfo?.userData || JSON.parse(sessionStorage.getItem('userData') || '{}');
-    return userData?.vendorId ? true : false;
+    return !!this.getVendorId();
   }
 
   getVendorId(): string | null {
     const loginInfo = this.getLoginInfo();
     const userData = loginInfo?.userData || JSON.parse(sessionStorage.getItem('userData') || '{}');
-    return userData?.vendorId || null;
+    return userData?.vendorId || userData?.userVendor?.[0]?.vendorId || null;
   }
 
   getUserData(): any {
