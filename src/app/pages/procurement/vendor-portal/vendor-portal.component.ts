@@ -285,8 +285,8 @@ export class VendorPortalComponent {
   onSelectionChange(selected: any) {
     this.selectedRows = Array.isArray(selected) ? selected : (selected ? [selected] : []);
     const row = this.selectedRows[0];
-    const statusVal = typeof row?.status === 'string' ? row.status : (row?.status?.codeValue || row?.status?.label || '');
-    if (this.selectedRows.length === 1 && (statusVal === 'Created' || statusVal === 'Not Interested')) {
+    const interested = row.interested;
+    if (this.selectedRows.length === 1 && (!interested)) {
       this.enableInterestedButton = true;
     } else {
       this.enableInterestedButton = false;
