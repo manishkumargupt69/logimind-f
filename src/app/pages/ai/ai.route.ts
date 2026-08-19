@@ -51,6 +51,11 @@ export const AI_ROUTES: Routes = [
                 path: 'ai-sub-document-type/form',
                 data: { breadcrumb: 'AI Sub Document Type Form' },
                 loadComponent: () => import('./ai-document-type/sub-document-form/sub-document-form.component').then(m => m.SubDocumentFormComponent)
+            },
+            {
+                path: 'call-log-agent',
+                data: { breadcrumb: 'Call Log Agent' },
+                loadComponent: () => import('./call-log-agent/call-log-agent.component').then(m => m.CallLogAgentComponent)
             }
         ]
     }
