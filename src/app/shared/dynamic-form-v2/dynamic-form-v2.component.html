@@ -1,0 +1,77 @@
+<form *ngIf="form" [formGroup]="form" (ngSubmit)="onSubmit()">
+    <div class="card w-full mt-1.5 p-8">
+
+        <ng-container *ngFor="let group of fields; let last = last">
+            <ng-container *ngIf="isGroupVisible(group)">
+                <div class="bg-white rounded-lg border border-gray-200 shadow-sm p-1 mb-0.1rem">
+                    <div class="flex items-center mb-0.5">
+                        <h3 class="underline font-semibold text-grey-800">{{ translateGroupLabel(group) }}</h3>
+                    </div>
+                    <div class="grid grid-cols-12 gap-4 mb-0 pb-0">
+                        <ng-container *ngFor="let field of group?.fields">
+                            <ng-container
+                                *ngTemplateOutlet="fieldTemplate; context: { $implicit: field }"></ng-container>
+                        </ng-container>
+                    </div>
+                </div>
+                <div *ngIf="!last" class="my-4 border-gray-300"></div>
+            </ng-container>
+        </ng-container>
+
+        <ng-template #fieldTemplate let-field>
+            <div [ngClass]="field.colClass || 'col-span-12'">
+                <label *ngIf="field.label" [for]="field.name" class="block text-gray-700 font-medium mb-2">
+                    {{ translateFieldLabel(field) }} <span *ngIf="isRequired(field)">*</span>
+                </label>
+
+                <ng-container [ngSwitch]="field.config?.type">
+                    <ng-container *ngSwitchCase="'text'" [ngTemplateOutlet]="textField"
+                        [ngTemplateOutletContext]="{ $implicit: field }"></ng-container>
+                    <ng-container *ngSwitchCase="'textarea'" [ngTemplateOutlet]="textareaField"
+                        [ngTemplateOutletContext]="{ $implicit: field }"></ng-container>
+                </ng-container>
+
+                <div *ngIf="form.get(field.name)?.invalid && form.get(field.name)?.touched"
+                    class="text-red-500 text-sm mt-1">
+                    {{ getFormControl(field.name) | formError: field }}
+                </div>
+            </div>
+        </ng-template>
+
+        <!-- Text field -->
+        <ng-template #textField let-field>
+            <ng-container *ngIf="isFieldEditable(field); else textViewOnly">
+                <input pInputText [id]="field.name" [formControlName]="field.name"
+                    [placeholder]="translateFieldPlaceholder(field)" [maxlength]="field.config?.validations?.maxlength"
+                    class="dynamic-form-control w-full" (blur)="onFieldBlur(field)" />
+            </ng-container>
+            <ng-template #textViewOnly>
+                <div class="p-inputtext p-component w-full min-h-[2.5rem] flex items-center">
+                    {{ form.get(field.name)?.value || '-' }}
+                </div>
+            </ng-template>
+        </ng-template>
+
+        <!-- Textarea field -->
+        <ng-template #textareaField let-field>
+            <ng-container *ngIf="isFieldEditable(field); else textareaViewOnly">
+                <textarea pInputTextarea [id]="field.name" [formControlName]="field.name"
+                    [placeholder]="translateFieldPlaceholder(field)" class="dynamic-form-control w-full"
+                    rows="3"></textarea>
+            </ng-container>
+            <ng-template #textareaViewOnly>
+                <div class="p-inputtext p-component w-full min-h-[4rem] flex items-start p-2 whitespace-pre-wrap">
+                    {{ form.get(field.name)?.value || '-' }}
+                </div>
+            </ng-template>
+        </ng-template>
+
+    </div>
+
+    <div *ngIf="!viewOnly" class="dynamic-form-sticky-actions mt-8 flex justify-between items-center gap-4">
+        <button pButton *ngIf="showCancel" type="button" (click)="onCancel()" [label]="cancelLabel" icon="pi pi-times"
+            class="p-button"></button>
+        <button pButton type="submit" [label]="submitLabel" icon="pi pi-save" class="p-button"
+            [disabled]="form?.invalid"></button>
+    </div>
+</form>
