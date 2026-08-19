@@ -18,7 +18,7 @@
           </p>
         </div>
 
-        <!-- View & Action Switcher Buttons -->
+        <!-- View Switcher Buttons -->
         <div class="flex flex-wrap items-center gap-2">
           <button pButton type="button" (click)="switchView('form')"
             [label]="t('tabs.jobSheetForm', 'JobSheet Form')"
@@ -30,18 +30,6 @@
             [label]="t('tabs.visualTyreMap', 'Visual Tyre Map')"
             icon="pi pi-sitemap"
             [class]="activeView() === 'visual' ? 'p-button-sm p-button-primary' : 'p-button-sm p-button-outlined p-button-secondary'">
-          </button>
-
-          <button pButton type="button" (click)="openChecklist()"
-            [label]="t('tabs.completionChecklist', 'Completion Checklist')"
-            icon="pi pi-check-square"
-            class="p-button-sm p-button-outlined p-button-secondary">
-          </button>
-
-          <button *ngIf="!isViewOnly()" pButton type="button" (click)="onReset()"
-            [label]="t('buttons.reset', 'Reset')"
-            icon="pi pi-refresh"
-            class="p-button-sm p-button-outlined p-button-secondary">
           </button>
         </div>
       </div>
@@ -151,8 +139,8 @@
                 <label class="block text-xs font-medium text-surface-700 dark:text-surface-200 mb-1">
                   {{ t('label.vehicleInDate', 'Vehicle In Date') }}
                 </label>
-                <p-datepicker formControlName="vehicleInDate" [showTime]="true" [hourFormat]="'24'" [showIcon]="true"
-                  styleClass="w-full text-xs" [disabled]="true"></p-datepicker>
+                <input type="text" [value]="formatDateDisplay(form.get('vehicleInDate')?.value)" readonly
+                  class="w-full bg-surface-100 dark:bg-surface-800 border border-surface-300 dark:border-surface-700 rounded-md px-3 py-1.5 text-xs font-mono text-surface-700 dark:text-surface-300 cursor-not-allowed">
               </div>
 
               <!-- Previous KM Reading (Read-Only) -->
@@ -191,8 +179,8 @@
                 <label class="block text-xs font-medium text-surface-700 dark:text-surface-200 mb-1">
                   {{ t('label.expectedCompletionDate', 'Expected Completion Date') }}
                 </label>
-                <p-datepicker formControlName="expectedCompletionDate" [showTime]="true" [hourFormat]="'24'" [showIcon]="true"
-                  styleClass="w-full text-xs" [disabled]="true"></p-datepicker>
+                <input type="text" [value]="formatDateDisplay(form.get('expectedCompletionDate')?.value)" readonly
+                  class="w-full bg-surface-100 dark:bg-surface-800 border border-surface-300 dark:border-surface-700 rounded-md px-3 py-1.5 text-xs font-mono text-surface-700 dark:text-surface-300 cursor-not-allowed">
               </div>
 
               <!-- Tyre Supervisor (Read-Only) -->
@@ -209,8 +197,8 @@
                 <label class="block text-xs font-medium text-surface-700 dark:text-surface-200 mb-1">
                   {{ t('label.actualCompletionDate', 'Actual Completion Date') }}
                 </label>
-                <p-datepicker formControlName="actualCompletionDate" [showTime]="true" [hourFormat]="'24'" [showIcon]="true"
-                  styleClass="w-full text-xs" [disabled]="true"></p-datepicker>
+                <input type="text" [value]="formatDateDisplay(form.get('actualCompletionDate')?.value)" readonly
+                  class="w-full bg-surface-100 dark:bg-surface-800 border border-surface-300 dark:border-surface-700 rounded-md px-3 py-1.5 text-xs font-mono text-surface-700 dark:text-surface-300 cursor-not-allowed">
               </div>
 
             </div>
@@ -401,16 +389,6 @@
             </div>
           </div>
 
-          <!-- Section 3: Additional Notes (Read-Only) -->
-          <div class="bg-surface-0 dark:bg-surface-900 rounded-xl border border-surface-200 dark:border-surface-800 p-4">
-            <label class="block text-xs font-medium text-surface-700 dark:text-surface-200 mb-1">
-              {{ t('label.tyreSupervisorRemarks', 'Tyre Supervisor Remarks & Inspection Notes') }}
-            </label>
-            <textarea formControlName="remarks" rows="3" readonly
-              placeholder="No additional inspection notes recorded."
-              class="w-full border border-surface-300 dark:border-surface-700 bg-surface-100 dark:bg-surface-800 rounded-md p-2.5 text-xs text-surface-700 dark:text-surface-300 cursor-not-allowed focus:outline-none"></textarea>
-          </div>
-
         </div>
 
         <!-- ══════════════════════════════════════════════════════════════════
@@ -577,7 +555,7 @@
   </div>
 
   <!-- ══════════════════════════════════════════════════════════════════
-       Sticky Actions Footer (Cancel + Save only)
+       Sticky Actions Footer (Cancel, Save & Submit)
        ══════════════════════════════════════════════════════════════════ -->
   <div class="dynamic-form-sticky-actions flex justify-between items-center w-full">
     <!-- Left: Cancel Button -->
@@ -587,69 +565,21 @@
           class="p-button-outlined p-button-secondary" (click)="goBack()"></button>
       </div>
 
-      <!-- Save Button -->
+      <!-- Save & Submit Buttons -->
       <div class="flex gap-2">
         <button pButton *ngIf="!isViewOnly()" type="button"
           [label]="t('buttons.save', 'Save')" icon="pi pi-save" class="p-button p-button-primary"
-          [disabled]="isSubmitting()" (click)="saveTyreReadings()"></button>
+          [disabled]="isSubmitting()" (click)="saveTyreReadings(false)"></button>
+
+        <button pButton *ngIf="!isViewOnly()" type="button"
+          [label]="t('buttons.submit', 'Submit')"
+          icon="pi pi-check"
+          class="p-button p-button-success"
+          [disabled]="isSubmitting()" (click)="onSubmit()"></button>
       </div>
     </div>
   </div>
 
 </div>
-
-<!-- ══════════════════════════════════════════════════════════════════
-     Section 7: Completion Checklist Modal Dialog
-     ══════════════════════════════════════════════════════════════════ -->
-<p-dialog [(visible)]="showChecklistModal" [modal]="true" [draggable]="false" [resizable]="false"
-  [style]="{ width: '680px', 'max-width': '95vw' }"
-  [header]="t('label.vehicleJobCompletionChecklist', 'Vehicle Job Completion Checklist (Sec 7.0)')"
-  (onHide)="closeChecklist()">
-
-  <div class="space-y-3 text-xs">
-    <div class="bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 text-blue-800 dark:text-blue-300 p-2.5 rounded-md flex items-center justify-between font-medium">
-      <span>Jobsheet #: {{ form.get('tyrejobSheetNumber')?.value || '—' }}</span>
-      <span>Vehicle #: {{ form.get('vehicleNumber')?.value || '—' }}</span>
-    </div>
-
-    <table class="w-full text-left border-collapse">
-      <thead>
-        <tr class="bg-surface-100 dark:bg-surface-800 text-surface-700 dark:text-surface-300 border-b border-surface-200 dark:border-surface-700 text-xs">
-          <th class="p-2 w-10 text-center">#</th>
-          <th class="p-2">{{ t('label.checklistItem', 'Checklist Item') }}</th>
-          <th class="p-2 w-28 text-center">{{ t('label.status', 'Status (Yes/No)') }}</th>
-          <th class="p-2">{{ t('label.inspectorRemarks', 'Inspector Remarks') }}</th>
-        </tr>
-      </thead>
-      <tbody class="divide-y divide-surface-200 dark:divide-surface-800">
-        <tr *ngFor="let item of checklistItems; let idx = index">
-          <td class="p-2 text-center text-surface-500">{{ idx + 1 }}</td>
-          <td class="p-2 text-surface-800 dark:text-surface-200">{{ t('label.' + item.itemKey, item.itemText) }}</td>
-          <td class="p-2 text-center">
-            <input type="checkbox" [(ngModel)]="item.checked" [disabled]="isViewOnly()" class="w-4 h-4 text-primary-500 rounded">
-          </td>
-          <td class="p-2">
-            <input type="text" [(ngModel)]="item.remarks" [readonly]="isViewOnly()"
-              class="w-full border border-surface-300 dark:border-surface-700 rounded px-2 py-1 text-xs bg-surface-0 dark:bg-surface-900">
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-
-  <ng-template #footer>
-    <div class="flex justify-end space-x-2 pt-2.5 border-t border-surface-200 dark:border-surface-800">
-      <button pButton type="button" (click)="closeChecklist()"
-        [label]="t('buttons.close', 'Close')"
-        class="p-button-outlined p-button-secondary">
-      </button>
-      <button *ngIf="!isViewOnly()" pButton type="button" (click)="saveChecklist()"
-        [label]="t('buttons.saveChecklist', 'Save Checklist')"
-        icon="pi pi-check"
-        class="p-button-success">
-      </button>
-    </div>
-  </ng-template>
-</p-dialog>
 
 <p-confirmDialog></p-confirmDialog>

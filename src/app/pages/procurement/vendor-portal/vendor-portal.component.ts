@@ -284,7 +284,9 @@ export class VendorPortalComponent {
 
   onSelectionChange(selected: any) {
     this.selectedRows = Array.isArray(selected) ? selected : (selected ? [selected] : []);
-    if (this.selectedRows.length === 1 && (this.selectedRows[0]?.status?.codeValue === 'Created' || this.selectedRows[0]?.status?.codeValue === 'Not Interested')) {
+    const row = this.selectedRows[0];
+    const statusVal = typeof row?.status === 'string' ? row.status : (row?.status?.codeValue || row?.status?.label || '');
+    if (this.selectedRows.length === 1 && (statusVal === 'Created' || statusVal === 'Not Interested')) {
       this.enableInterestedButton = true;
     } else {
       this.enableInterestedButton = false;
