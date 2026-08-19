@@ -129,7 +129,8 @@ export class VendorTeamComponent implements OnInit {
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
       include: {
         attachments: true,
-        role: { select: { nameCode: true } }
+        role: { select: { nameCode: true } },
+        vendor:{select:{id:true, nameCode:true}}
       },
       ...extra,
     };
