@@ -128,11 +128,11 @@
             </div>
             <div class="bid-info-item" *ngIf="bidDetailData.totalWeight != null">
               <span class="bid-info-item__label">Total Weight</span>
-              <span class="bid-info-item__value">{{ bidDetailData.totalWeight | number }}</span>
+              <span class="bid-info-item__value">{{ bidDetailData.totalWeight | number }} Ton</span>
             </div>
             <div class="bid-info-item" *ngIf="bidDetailData.totalVolume != null">
               <span class="bid-info-item__label">Total Volume</span>
-              <span class="bid-info-item__value">{{ bidDetailData.totalVolume | number }}</span>
+              <span class="bid-info-item__value">{{ bidDetailData.totalVolume | number }} CFT</span>
             </div>
           </ng-container>
 
@@ -490,8 +490,8 @@
                       <span *ngIf="!row.roleName" class="text-muted">—</span>
                     </td>
                     <td><span class="count-badge">{{ row.handlerCount }}</span></td>
-                    <td>{{ row.timeFrom | date:'dd-MMM-yyyy, HH:mm' }} <span class="time-hrs-suffix">Hrs.</span></td>
-                    <td>{{ row.timeTo | date:'dd-MMM-yyyy, HH:mm' }} <span class="time-hrs-suffix">Hrs.</span></td>
+                    <td>{{ row.timeFrom | date:'dd-MMM-yyyy, hh:mm a' }}</td>
+                    <td>{{ row.timeTo | date:'dd-MMM-yyyy, hh:mm a' }}</td>
                     <td>
                       <span class="asking-price-inline" *ngIf="row.askingPrice != null">
                         ₹{{ row.askingPrice | number }}
@@ -593,8 +593,8 @@
                     <td><code class="code-chip">{{ row.equipmentCode }}</code></td>
                     <td><span class="count-badge">{{ row.quantity }}</span></td>
                     <td><span class="location-badge">{{ row.location }}</span></td>
-                    <td>{{ row.timeFrom | date:'dd-MMM-yyyy, HH:mm' }} <span class="time-hrs-suffix">Hrs.</span></td>
-                    <td>{{ row.timeTo | date:'dd-MMM-yyyy, HH:mm' }} <span class="time-hrs-suffix">Hrs.</span></td>
+                    <td>{{ row.timeFrom | date:'dd-MMM-yyyy, hh:mm a' }}</td>
+                    <td>{{ row.timeTo | date:'dd-MMM-yyyy, hh:mm a' }}</td>
                     <td>
                       <span class="asking-price-inline" *ngIf="row.askingPrice != null">
                         ₹{{ row.askingPrice | number }}
