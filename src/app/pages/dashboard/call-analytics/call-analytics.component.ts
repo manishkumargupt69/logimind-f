@@ -1,555 +1,288 @@
-import { Component, OnInit, ViewEncapsulation, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { CardModule } from 'primeng/card';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { of, Subject } from 'rxjs';
+import { finalize, takeUntil } from 'rxjs/operators';
 import { ButtonModule } from 'primeng/button';
 import { ChartModule } from 'primeng/chart';
-import { TableModule } from 'primeng/table';
-import { TagModule } from 'primeng/tag';
-import { ProgressBarModule } from 'primeng/progressbar';
-import { SkeletonModule } from 'primeng/skeleton';
-import { TooltipModule } from 'primeng/tooltip';
-import { DatePickerModule } from 'primeng/datepicker';
-import { SelectButtonModule } from 'primeng/selectbutton';
-import { TranslationService } from '@/core/i18n/translation.service';
-import {
-  CallAnalyticsData,
-  CallAnalyticsFilterPayload,
-  CallAnalyticsService,
-  PeakHourItem,
-  SentimentItem,
-  ServiceWiseItem
-} from './call-analytics.service';
+import { CloudData, CloudOptions } from 'angular-tag-cloud-module';
+import { CallAnalyticsService } from './call-analytics.service';
+import { CallAnalyticsResponse, MOCK_CALL_ANALYTICS_RESPONSE, WordItem } from './call-analytics.model';
 
-interface MetricCard {
-  titleKey: string;
-  defaultTitle: string;
-  value: string | number;
-  icon: string;
-  accentClass: string;
-}
+type ChartViewType = 'bar' | 'pie';
 
 @Component({
   selector: 'app-call-analytics',
   standalone: true,
-  imports: [
-    CommonModule,
-    FormsModule,
-    ReactiveFormsModule,
-    CardModule,
-    ButtonModule,
-    ChartModule,
-    TableModule,
-    TagModule,
-    ProgressBarModule,
-    SkeletonModule,
-    TooltipModule,
-    DatePickerModule,
-    SelectButtonModule
-  ],
+  imports: [CommonModule, ButtonModule, ChartModule], // need to import tagCloudComponent for use cloud words
   templateUrl: './call-analytics.component.html',
-  styleUrl: './call-analytics.component.scss',
-  encapsulation: ViewEncapsulation.None
+  styleUrls: ['./call-analytics.component.scss']
 })
-export class CallAnalyticsComponent implements OnInit {
-  private readonly callAnalyticsService = inject(CallAnalyticsService);
-  private readonly fb = inject(FormBuilder);
-  readonly translationService = inject(TranslationService);
-  readonly t = this.translationService.translate.bind(this.translationService);
+export class CallAnalyticsComponent implements OnInit, OnDestroy {
+  private readonly USE_MOCK_DATA = true;
 
-  isLoading = true;
-  dashboardData: CallAnalyticsData | null = null;
+  private readonly destroy$ = new Subject<void>();
+  private readonly TOP_WORDS_LIMIT = 20;
 
-  filterForm: FormGroup = this.fb.group({
-    preset: ['last_week'],
-    dateFrom: [null],
-    dateTo: [null]
-  });
+  isLoading = false;
+  errorMessage: string | null = null;
+  analyticsData: CallAnalyticsResponse | null = null;
 
-  // Toggle for Service-wise Call Analytics ('calls' | 'duration' - Default 'calls')
-  serviceMetricView: 'calls' | 'duration' = 'calls';
+  // ----- Chart state -----
+  chartView: ChartViewType = 'bar';
+  chartData: any;
+  chartOptions: any;
 
-  // Toggle for Peak Hours ('calls' | 'duration' - Default 'calls')
-  peakMetricView: 'calls' | 'duration' = 'calls';
+  // Top-word bar & pie charts (dashboard header charts)
+  negativeChartView: ChartViewType = 'bar';
+  positiveChartView: ChartViewType = 'bar';
 
-  presetOptions = [
-    { label: 'Yesterday', value: 'yesterday' },
-    { label: 'Last Week', value: 'last_week' },
-    { label: 'Last Month', value: 'last_month' },
-    { label: 'Custom', value: 'custom' }
-  ];
+  negativeBarData: any;
+  positiveBarData: any;
+  negativePieData: any;
+  positivePieData: any;
+  barOptions: any;
+  pieOptions: any;
 
-  summaryCards: MetricCard[] = [];
-  peakHours: (PeakHourItem & { amPmRange: string; formattedDuration: string; estHours: number })[] = [];
-  sentiments: SentimentItem[] = [];
-  maxPeakCalls = 1;
+  private readonly TOP_BAR_WORDS = 10;
+  private readonly HIGHLIGHT_COUNT = 2;
+  private readonly BAR_BLUE = '#5fa8ea';
+  private readonly BAR_ORANGE = '#f0973b';
 
-  // Chart configurations & plugins
-  serviceChartData: any;
-  serviceChartOptions: any;
+  // ----- Word cloud state -----
+  positiveCloudData: CloudData[] = [];
+  negativeCloudData: CloudData[] = [];
+  combinedCloudData: CloudData[] = [];
 
-  callTypeChartData: any;
-  callTypeChartOptions: any;
-
-  peakChartData: any;
-  peakChartOptions: any;
-
-  sentimentChartData: any;
-  sentimentChartOptions: any;
-
-  // Inline Chart.js plugin to draw values on top of bars
-  barTopLabelsPlugin = {
-    id: 'barTopLabelsPlugin',
-    afterDatasetsDraw: (chart: any) => {
-      const { ctx } = chart;
-      chart.data.datasets.forEach((dataset: any, i: number) => {
-        const meta = chart.getDatasetMeta(i);
-        if (!meta.hidden) {
-          meta.data.forEach((bar: any, index: number) => {
-            const val = dataset.data[index];
-            if (val !== null && val !== undefined) {
-              ctx.save();
-              ctx.fillStyle = '#334155';
-              ctx.font = '600 9px Inter, sans-serif';
-              ctx.textAlign = 'center';
-              ctx.textBaseline = 'bottom';
-              const textVal = dataset.label?.includes('Duration') ? `${val}h` : `${val}`;
-              ctx.fillText(textVal, bar.x, bar.y - 2);
-              ctx.restore();
-            }
-          });
-        }
-      });
-    }
+  cloudOptions: CloudOptions = {
+    width: 1,
+    height: 230,
+    overflow: false,
+    zoomOnHover: { scale: 1.12, transitionTime: 0.2, delay: 0 },
+    randomizeAngle: true
   };
 
-  chartPlugins = [this.barTopLabelsPlugin];
+  // Word-cloud color ramps (dark = highest frequency, light = lowest)
+  private readonly NEGATIVE_SHADES = ['#7a1e1a', '#b91c1c', '#dc6b63'];
+  private readonly POSITIVE_SHADES = ['#14532d', '#15803d', '#4ade80'];
+  private readonly COMBINED_SHADES = ['#0f2f5c', '#1d4ed8', '#60a5fa'];
 
-  get inboundItem(): any {
-    return this.dashboardData?.callType?.find((c) => c.type === 'INBOUND');
-  }
-
-  get outboundItem(): any {
-    return this.dashboardData?.callType?.find((c) => c.type === 'OUTBOUND');
-  }
-
-  get manualItem(): any {
-    return this.dashboardData?.callType?.find((c) => c.type === 'MANUAL');
-  }
+  constructor(private readonly callAnalyticsService: CallAnalyticsService) { }
 
   ngOnInit(): void {
-    this.initDefaultDatesForPreset('last_week');
-    this.loadDashboardData();
-
-    this.filterForm.get('preset')?.valueChanges.subscribe((val) => {
-      this.initDefaultDatesForPreset(val);
-      this.loadDashboardData();
-    });
+    this.loadCallAnalytics();
   }
 
-  initDefaultDatesForPreset(preset: string): void {
-    const today = new Date();
-    let from: Date | null = null;
-    let to: Date | null = null;
-
-    if (preset === 'yesterday') {
-      from = new Date(today);
-      from.setDate(today.getDate() - 1);
-      to = new Date(from);
-    } else if (preset === 'last_week') {
-      to = new Date(today);
-      from = new Date(today);
-      from.setDate(today.getDate() - 7);
-    } else if (preset === 'last_month') {
-      to = new Date(today);
-      from = new Date(today);
-      from.setMonth(today.getMonth() - 1);
-    }
-
-    if (preset !== 'custom') {
-      this.filterForm.patchValue({ dateFrom: from, dateTo: to }, { emitEvent: false });
-    }
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
-  loadDashboardData(): void {
+  loadCallAnalytics(): void {
     this.isLoading = true;
-    const formVal = this.filterForm.value;
+    this.errorMessage = null;
 
-    let fromDate = formVal.dateFrom;
-    let toDate = formVal.dateTo;
+    // Same subscribe logic works for both mock and real API —
+    // this is the ONLY line that changes when you move to production.
+    const source$ = this.USE_MOCK_DATA
+      ? of(MOCK_CALL_ANALYTICS_RESPONSE)
+      : this.callAnalyticsService.getCallAnalytics();
 
-    // Guarantee non-null valid fallback dates (last 7 days if null)
-    if (!fromDate || !toDate) {
-      const today = new Date();
-      toDate = toDate || today;
-      fromDate = fromDate || new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000);
-    }
-
-    const payload: CallAnalyticsFilterPayload = {
-      startDate: `${this.formatDate(fromDate)} 00:00:00`,
-      endDate: `${this.formatDate(toDate)} 23:59:59`
-    };
-
-    this.callAnalyticsService.getCallAnalytics(payload).subscribe({
-      next: (data) => {
-        this.dashboardData = data;
-        this.processDashboardData(data);
-        this.isLoading = false;
-      },
-      error: () => {
-        this.isLoading = false;
-      }
-    });
-  }
-
-  applyCustomFilter(): void {
-    this.loadDashboardData();
-  }
-
-  onServiceViewChange(view: 'calls' | 'duration'): void {
-    this.serviceMetricView = view;
-    if (this.dashboardData) {
-      this.setupServiceChart(this.dashboardData.serviceWise);
-    }
-  }
-
-  onPeakViewChange(view: 'calls' | 'duration'): void {
-    this.peakMetricView = view;
-    if (this.peakHours && this.peakHours.length > 0) {
-      this.setupPeakChart(this.peakHours);
-    }
-  }
-
-  private processDashboardData(data: CallAnalyticsData): void {
-    const inboundItem = data.callType?.find((c) => c.type === 'INBOUND');
-
-    // 1. 4 Metric Cards ("Avg Duration")
-    this.summaryCards = [
-      {
-        titleKey: 'callAnalytics.totalCalls',
-        defaultTitle: 'Total Calls',
-        value: data.summary.totalCalls.toLocaleString(),
-        icon: 'pi pi-list',
-        accentClass: 'accent-purple'
-      },
-      {
-        titleKey: 'callAnalytics.totalDuration',
-        defaultTitle: 'Total Call Duration',
-        value: data.summary.totalDurationFormatted,
-        icon: 'pi pi-chart-line',
-        accentClass: 'accent-blue'
-      },
-      {
-        titleKey: 'callAnalytics.inboundCalls',
-        defaultTitle: 'Inbound Calls',
-        value: inboundItem ? `${inboundItem.callCount}` : '0',
-        icon: 'pi pi-exclamation-circle',
-        accentClass: 'accent-red'
-      },
-      {
-        titleKey: 'callAnalytics.avgDuration',
-        defaultTitle: 'Avg Duration',
-        value: data.summary.averageCallDurationFormatted,
-        icon: 'pi pi-bolt',
-        accentClass: 'accent-orange'
-      }
-    ];
-
-    // 2. Peak Hours
-    this.peakHours = (data.peakHours || []).map((p) => {
-      const amPmRange = this.convert24HrRangeToAmPm(p.hourRange);
-      const estSeconds = p.callCount * data.summary.averageCallDurationSeconds;
-      const estHours = Number((estSeconds / 3600).toFixed(1));
-      const formattedDuration = this.formatSeconds(estSeconds);
-      return {
-        ...p,
-        amPmRange,
-        formattedDuration,
-        estHours
-      };
-    });
-
-    this.maxPeakCalls = Math.max(...this.peakHours.map((h) => h.callCount), 1);
-    this.setupPeakChart(this.peakHours);
-
-    // 3. Service-wise Chart Setup
-    this.setupServiceChart(data.serviceWise);
-
-    // 4. Call Type Distribution Setup (INBOUND, OUTBOUND, MANUAL)
-    this.setupCallTypeChart(data.callType);
-
-    // 5. Sentiment Analysis Chart Setup (Top 3 Sentiments)
-    this.sentiments = data.sentiments || [];
-    this.setupSentimentChart(this.sentiments);
-  }
-
-  private setupServiceChart(services: ServiceWiseItem[]): void {
-    const labels = services.map((s) => s.serviceName);
-    const callCounts = services.map((s) => s.callCount);
-    const durationHours = services.map((s) => Number((s.totalDurationSeconds / 3600).toFixed(2)));
-
-    const datasets: any[] = [];
-
-    if (this.serviceMetricView === 'calls') {
-      datasets.push({
-        label: 'Calls Count',
-        data: callCounts,
-        backgroundColor: '#2563eb',
-        hoverBackgroundColor: '#1d4ed8',
-        borderRadius: 4,
-        barThickness: 26
-      });
-    } else {
-      datasets.push({
-        label: 'Duration (Hours)',
-        data: durationHours,
-        backgroundColor: '#10b981',
-        hoverBackgroundColor: '#059669',
-        borderRadius: 4,
-        barThickness: 26
-      });
-    }
-
-    this.serviceChartData = {
-      labels: labels,
-      datasets: datasets
-    };
-
-    this.serviceChartOptions = {
-      responsive: true,
-      maintainAspectRatio: false,
-      layout: {
-        padding: { top: 18, bottom: 0 }
-      },
-      plugins: {
-        legend: { display: false },
-        tooltip: {
-          backgroundColor: '#0f172a',
-          titleFont: { size: 11, weight: '700' },
-          bodyFont: { size: 10 },
-          padding: 6,
-          cornerRadius: 4,
-          callbacks: {
-            label: (ctx: any) => {
-              const item = services[ctx.dataIndex];
-              if (this.serviceMetricView === 'calls') {
-                return ` Calls: ${item.callCount} (${item.percentageOfCalls}%)`;
-              } else {
-                return ` Total Duration: ${item.totalDurationFormatted}`;
-              }
-            }
-          }
+    source$
+      .pipe(
+        takeUntil(this.destroy$),
+        finalize(() => (this.isLoading = false))
+      )
+      .subscribe({
+        next: (response) => this.handleResponse(response),
+        error: (err) => {
+          this.errorMessage = 'Failed to load call analytics. Please try again.';
+          console.error('CallAnalytics API Error:', err);
         }
-      },
-      scales: {
-        x: {
-          grid: { display: false },
-          ticks: { font: { size: 9, weight: '600' } }
-        },
-        y: {
-          grid: { color: 'rgba(226, 232, 240, 0.7)' },
-          ticks: { precision: 0, font: { size: 9 } }
-        }
-      }
-    };
+      });
   }
 
-  private setupCallTypeChart(callTypes: any[]): void {
-    const labels = callTypes.map((c) => c.type);
-    const dataCounts = callTypes.map((c) => c.callCount);
+  onChartViewChange(view: ChartViewType): void {
+    if (this.chartView === view) return;
+    this.chartView = view;
+    this.buildChartData();
+  }
 
-    this.callTypeChartData = {
-      labels: labels,
+  private handleResponse(response: CallAnalyticsResponse): void {
+    this.analyticsData = response;
+    this.buildChartData();
+    this.buildTopWordBarCharts(response.words);
+    this.buildWordClouds(response.words);
+  }
+
+  private buildChartData(): void {
+    if (!this.analyticsData) return;
+    const { positiveFrequency, negativeFrequency } = this.analyticsData.summary;
+
+    this.chartData = {
+      labels: ['Positive', 'Negative'],
       datasets: [
         {
-          data: dataCounts,
-          backgroundColor: ['#16a34a', '#ea580c', '#8b5cf6'],
-          borderWidth: 2,
+          label: 'Frequency',
+          data: [positiveFrequency, negativeFrequency],
+          backgroundColor: ['#22c55e', '#ef4444'],
+          hoverBackgroundColor: ['#16a34a', '#dc2626'],
+          borderWidth: 0
+        }
+      ]
+    };
+
+    this.chartOptions = {
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          display: this.chartView === 'pie',
+          position: 'bottom'
+        }
+      },
+      scales:
+        this.chartView === 'bar'
+          ? {
+            x: { grid: { display: false } },
+            y: { beginAtZero: true }
+          }
+          : undefined
+    };
+  }
+
+  /** "Top Negative Words" / "Top Positive Words" bar & pie charts, top-2 by frequency lit orange in bar mode. */
+  private buildTopWordBarCharts(words: WordItem[]): void {
+    const negativeTop = this.topWordsBySentiment(words, 'negative');
+    const positiveTop = this.topWordsBySentiment(words, 'positive');
+
+    this.negativeBarData = this.toBarChartData(negativeTop);
+    this.positiveBarData = this.toBarChartData(positiveTop);
+
+    const negativePieColors = ['#ef4444', '#f97316', '#f59e0b', '#ec4899', '#dc2626', '#ea580c', '#d97706', '#db2777', '#b91c1c', '#c2410c'];
+    const positivePieColors = ['#22c55e', '#10b981', '#06b6d4', '#3b82f6', '#16a34a', '#059669', '#0891b2', '#2563eb', '#15803d', '#047857'];
+
+    this.negativePieData = this.toPieChartData(negativeTop, negativePieColors);
+    this.positivePieData = this.toPieChartData(positiveTop, positivePieColors);
+
+    this.barOptions = {
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: {
+          ticks: { color: '#475569', maxRotation: 45, minRotation: 45 },
+          grid: { display: false }
+        },
+        y: {
+          beginAtZero: true,
+          ticks: { color: '#475569' },
+          grid: { color: 'rgba(0, 0, 0, 0.06)' }
+        }
+      }
+    };
+
+    this.pieOptions = {
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          display: true,
+          position: 'right',
+          labels: {
+            color: '#334155',
+            boxWidth: 12,
+            font: { size: 10 }
+          }
+        }
+      }
+    };
+  }
+
+  private topWordsBySentiment(words: WordItem[], sentiment: 'positive' | 'negative'): WordItem[] {
+    return words
+      .filter((w) => w.sentiment === sentiment)
+      .sort((a, b) => b.frequency - a.frequency)
+      .slice(0, this.TOP_BAR_WORDS);
+  }
+
+  private toBarChartData(words: WordItem[]) {
+    // Highlight the N highest-frequency bars in orange, rest in blue.
+    const highlightThreshold = [...words]
+      .sort((a, b) => b.frequency - a.frequency)[this.HIGHLIGHT_COUNT - 1]?.frequency ?? Infinity;
+
+    return {
+      labels: words.map((w) => w.word),
+      datasets: [
+        {
+          data: words.map((w) => w.frequency),
+          backgroundColor: words.map((w) =>
+            w.frequency >= highlightThreshold ? this.BAR_ORANGE : this.BAR_BLUE
+          ),
+          borderRadius: 3,
+          barThickness: 26
+        }
+      ]
+    };
+  }
+
+  private toPieChartData(words: WordItem[], colors: string[]) {
+    return {
+      labels: words.map((w) => w.word),
+      datasets: [
+        {
+          data: words.map((w) => w.frequency),
+          backgroundColor: colors.slice(0, words.length),
+          borderWidth: 1,
           borderColor: '#ffffff'
         }
       ]
     };
-
-    this.callTypeChartOptions = {
-      responsive: true,
-      maintainAspectRatio: true,
-      aspectRatio: 1,
-      cutout: '70%',
-      plugins: {
-        legend: { display: false },
-        tooltip: {
-          backgroundColor: '#0f172a',
-          titleFont: { size: 11, weight: '700' },
-          bodyFont: { size: 10 },
-          padding: 8,
-          cornerRadius: 4,
-          callbacks: {
-            label: (ctx: any) => {
-              const count = ctx.parsed;
-              const total = dataCounts.reduce((a: number, b: number) => a + b, 0);
-              const pct = total ? ((count / total) * 100).toFixed(1) : '0';
-              return ` ${ctx.label}: ${count} (${pct}%)`;
-            }
-          }
-        }
-      }
-    };
   }
 
-  private setupPeakChart(peakHours: any[]): void {
-    const labels = peakHours.map((p) => p.amPmRange);
-    const counts = peakHours.map((p) => p.callCount);
-    const durations = peakHours.map((p) => p.estHours);
+  private buildWordClouds(words: WordItem[]): void {
+    const byFrequencyDesc = (a: WordItem, b: WordItem) => b.frequency - a.frequency;
 
-    const datasets: any[] = [];
+    const positive = words
+      .filter((w) => w.sentiment === 'positive')
+      .sort(byFrequencyDesc)
+      .slice(0, this.TOP_WORDS_LIMIT);
 
-    if (this.peakMetricView === 'calls') {
-      datasets.push({
-        label: 'Calls Count',
-        data: counts,
-        backgroundColor: '#00897b',
-        hoverBackgroundColor: '#00695c',
-        borderRadius: 4,
-        barThickness: 26
-      });
-    } else {
-      datasets.push({
-        label: 'Duration (Hours)',
-        data: durations,
-        backgroundColor: '#0284c7',
-        hoverBackgroundColor: '#0369a1',
-        borderRadius: 4,
-        barThickness: 26
-      });
-    }
+    const negative = words
+      .filter((w) => w.sentiment === 'negative')
+      .sort(byFrequencyDesc)
+      .slice(0, this.TOP_WORDS_LIMIT);
 
-    this.peakChartData = {
-      labels: labels,
-      datasets: datasets
-    };
+    const combined = [...words].sort(byFrequencyDesc).slice(0, this.TOP_WORDS_LIMIT);
 
-    this.peakChartOptions = {
-      responsive: true,
-      maintainAspectRatio: false,
-      layout: {
-        padding: { top: 18, bottom: 0 }
-      },
-      plugins: {
-        legend: { display: false },
-        tooltip: {
-          backgroundColor: '#0f172a',
-          padding: 6,
-          callbacks: {
-            label: (ctx: any) => {
-              const item = peakHours[ctx.dataIndex];
-              if (this.peakMetricView === 'calls') {
-                return ` Calls: ${item.callCount} (${item.percentage}%)`;
-              } else {
-                return ` Est. Duration: ${item.formattedDuration} (${item.estHours}h)`;
-              }
-            }
-          }
-        }
-      },
-      scales: {
-        x: {
-          grid: { display: false },
-          ticks: { font: { size: 9, weight: '600' } }
-        },
-        y: {
-          grid: { color: 'rgba(226, 232, 240, 0.7)' },
-          ticks: { precision: 0, font: { size: 9 } }
-        }
-      }
-    };
+    this.negativeCloudData = this.toCloudData(negative, this.NEGATIVE_SHADES);
+    this.positiveCloudData = this.toCloudData(positive, this.POSITIVE_SHADES);
+    this.combinedCloudData = this.toCloudData(combined, this.COMBINED_SHADES);
   }
 
-  private setupSentimentChart(sentiments: SentimentItem[]): void {
-    const labels = sentiments.map((s) => s.sentiment);
-    const counts = sentiments.map((s) => s.callCount);
-    const colors = sentiments.map((s) => s.color || '#3b82f6');
 
-    this.sentimentChartData = {
-      labels: labels,
-      datasets: [
-        {
-          label: 'Calls',
-          data: counts,
-          backgroundColor: colors,
-          borderRadius: 4,
-          barThickness: 24
-        }
-      ]
-    };
+  private readonly MIN_WEIGHT = 1;
+  private readonly MAX_WEIGHT = 3;
 
-    this.sentimentChartOptions = {
-      responsive: true,
-      maintainAspectRatio: false,
-      layout: {
-        padding: { top: 18, bottom: 0 }
-      },
-      plugins: {
-        legend: { display: false },
-        tooltip: {
-          backgroundColor: '#0f172a',
-          titleFont: { size: 11, weight: '700' },
-          bodyFont: { size: 10 },
-          padding: 6,
-          callbacks: {
-            label: (ctx: any) => {
-              const item = sentiments[ctx.dataIndex];
-              return ` ${item.sentiment}: ${item.callCount} calls (${item.percentage}%)`;
-            }
-          }
-        }
-      },
-      scales: {
-        x: {
-          grid: { display: false },
-          ticks: { font: { size: 9, weight: '600' } }
-        },
-        y: {
-          grid: { color: 'rgba(226, 232, 240, 0.7)' },
-          ticks: { precision: 0, font: { size: 9 } }
-        }
-      }
-    };
+  private toCloudData(words: WordItem[], shades: string[]): CloudData[] {
+    const sorted = [...words].sort((a, b) => b.frequency - a.frequency);
+    const third = Math.ceil(sorted.length / 3);
+
+    const frequencies = words.map((w) => w.frequency);
+    const minFreq = Math.min(...frequencies);
+    const maxFreq = Math.max(...frequencies);
+
+    return words.map((w) => {
+      const rank = sorted.findIndex((s) => s.word === w.word);
+      const shadeIndex = rank < third ? 0 : rank < third * 2 ? 1 : 2;
+
+      return {
+        text: w.word,
+        weight: this.normalizeWeight(w.frequency, minFreq, maxFreq),
+        color: shades[shadeIndex]
+      };
+    });
   }
 
-  convert24HrRangeToAmPm(rangeStr: string): string {
-    if (!rangeStr) return rangeStr;
-    const parts = rangeStr.split('-');
-    if (parts.length !== 2) return rangeStr;
-    const start = parseInt(parts[0], 10);
-    const end = parseInt(parts[1], 10);
-    if (isNaN(start) || isNaN(end)) return rangeStr;
-
-    const formatHour = (h: number): string => {
-      const period = h >= 12 && h < 24 ? 'PM' : 'AM';
-      let displayHour = h % 12;
-      if (displayHour === 0) displayHour = 12;
-      return `${displayHour} ${period}`;
-    };
-
-    return `${formatHour(start)}-${formatHour(end)}`;
-  }
-
-  formatSeconds(seconds: number): string {
-    if (!seconds || isNaN(seconds)) return '0s';
-    const totalSec = Math.round(seconds);
-    const m = Math.floor(totalSec / 60);
-    const s = totalSec % 60;
-    if (m > 0) {
-      return `${m}m ${s}s`;
-    }
-    return `${s}s`;
-  }
-
-  private formatDate(dateStr: any): string {
-    const d = new Date(dateStr);
-    const year = d.getFullYear();
-    const month = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
+  private normalizeWeight(frequency: number, min: number, max: number): number {
+    if (max === min) return (this.MIN_WEIGHT + this.MAX_WEIGHT) / 2;
+    const ratio = (frequency - min) / (max - min);
+    return this.MIN_WEIGHT + ratio * (this.MAX_WEIGHT - this.MIN_WEIGHT);
   }
 }
