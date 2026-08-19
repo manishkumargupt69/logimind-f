@@ -2000,9 +2000,9 @@ export class TripComponent implements OnInit, OnDestroy {
     } else {
       this.readOnly = false;
     }
-    this.isEditableV = row?.ownershipType;
-    this.isEditableH = row?.tripHandlers?.length > 0;
-    this.isEditableE = row?.tripEquipments?.length > 0;
+    this.isEditableV = false;
+    this.isEditableH = false;
+    this.isEditableE = false;
     this.initResourceAllocation(row);
   }
 
@@ -2565,14 +2565,21 @@ export class TripComponent implements OnInit, OnDestroy {
   // ─── Ownership Type Changes ───────────────────────────────────────────────────
 
   onOwnershipTypeChange(event: any): void {
-    if (this.isEditableV) return;
     const selectedOption = this.ownershipOptions.find((o) => o.value === event?.value);
     this.vehicleOwnershipType = selectedOption?.label || '';
     this.vehicleOptions = [];
     this.driverOptions = [];
-    this.resourceAllocationForm.get('vendorId')?.reset();
-    this.resourceAllocationForm.get('vehicleId')?.reset();
-    this.resourceAllocationForm.get('driverId')?.reset();
+    this.ContractedVendorOptions = [];
+    this.selectedContractedVehicleVendor = null;
+    this.resourceAllocationForm.patchValue({
+      vendorId: null,
+      vehicleId: null,
+      driverId: null,
+      settlementId: null,
+      vehicleAskingPrice: null,
+      lastResponseDate: null,
+      vehicleRemarks: ''
+    });
     while (this.vendors.length > 0) this.vendors.removeAt(0);
     if (this.vehicleOwnershipType === 'Own') this.loadVehicle();
     if (this.vehicleOwnershipType === 'Market') this.loadAllVendorsInto(this.vendors);
@@ -2580,12 +2587,16 @@ export class TripComponent implements OnInit, OnDestroy {
   }
 
   onHandlerOwnershipTypeChange(event: any): void {
-    if (this.isEditableH) return;
     const selectedOption = this.ownershipOptions.find((o) => o.value === event?.value);
     this.handlerOwnershipType = selectedOption?.label || '';
     this.handlerOptions = [];
     this.handlerOptionsMap = {};
-    this.resourceAllocationForm.get('handlerVendorId')?.reset();
+    this.selectedContractedHandlerVendor = null;
+    this.resourceAllocationForm.patchValue({
+      handlerVendorId: null,
+      handlerRemarks: '',
+      lastResponseDate: null
+    });
     while (this.handlers.length > 0) this.handlers.removeAt(0);
     while (this.handlerVendors.length > 0) this.handlerVendors.removeAt(0);
     if (this.handlerOwnershipType === 'Market') this.loadAllVendorsInto(this.handlerVendors);
@@ -2601,12 +2612,16 @@ export class TripComponent implements OnInit, OnDestroy {
   }
 
   onEquipmentOwnershipTypeChange(event: any): void {
-    if (this.isEditableE) return;
     const selectedOption = this.ownershipOptions.find((o) => o.value === event?.value);
     this.equipmentOwnershipType = selectedOption?.label || '';
     this.equipmentOptions = [];
+    this.equipmentSerialOptions = {};
     this.selectedContractedEquipmentVendor = null;
-    this.resourceAllocationForm.get('equipmentVendorId')?.reset();
+    this.resourceAllocationForm.patchValue({
+      equipmentVendorId: null,
+      equipmentRemarks: '',
+      lastResponseDate: null
+    });
     while (this.equipments.length > 0) this.equipments.removeAt(0);
     while (this.equipmentVendors.length > 0) this.equipmentVendors.removeAt(0);
     if (this.equipmentOwnershipType === 'Market') { this.loadAllVendorsInto(this.equipmentVendors); this.loadEquipment(); }

@@ -296,13 +296,11 @@
                     <div class="flex flex-col w-full">
                       <label for="ownershipType" class="mb-2 text-sm font-medium text-gray-700">
                         {{ t('label.ownershipType', 'Ownership Type') }}<span class="text-red-500 ml-0.5">*</span>
-                        <i *ngIf="isEditableV" class="pi pi-lock ml-1 text-gray-400 text-xs"
-                          title="{{ t('tooltips.lockedInEditMode', 'Locked in edit mode') }}"></i>
                       </label>
                       <p-select id="ownershipType" [options]="ownershipOptions" formControlName="ownershipType"
                         placeholder="{{ t('placeholder.selectOwnershipType', 'Select Ownership Type') }}"
-                        optionLabel="label" optionValue="value" [showClear]="!isEditableV" [filter]="!isEditableV"
-                        [disabled]="isEditableV" [readonly]="isEditableV" required="true" appendTo="body" class="w-full"
+                        optionLabel="label" optionValue="value" [showClear]="!readOnly" [filter]="!readOnly"
+                        [disabled]="readOnly" [readonly]="readOnly" required="true" appendTo="body" class="w-full"
                         (onChange)="onOwnershipTypeChange($event)" (onFilter)="onOwnershipTypeFilter($event)">
                       </p-select>
                       <div class="text-red-500 text-xs mt-1.5 min-h-[1rem]" *ngIf="!resourceAllocationForm.get('ownershipType')?.value
@@ -486,12 +484,11 @@
                   <div class="flex flex-col w-full">
                     <label class="mb-2 text-sm font-medium text-gray-700">
                       Ownership Type<span class="text-red-500 ml-0.5">*</span>
-                      <i *ngIf="isEditableH" class="pi pi-lock ml-1 text-gray-400 text-xs"></i>
                     </label>
                     <p-select [options]="ownershipOptions" formControlName="handlerOwnershipType"
                       placeholder="Select Ownership Type" optionLabel="label" optionValue="value"
-                      [showClear]="!isEditableH" [filter]="!isEditableH" [disabled]="isEditableH"
-                      [readonly]="isEditableH" appendTo="body" class="w-full"
+                      [showClear]="!readOnly" [filter]="!readOnly" [disabled]="readOnly"
+                      [readonly]="readOnly" appendTo="body" class="w-full"
                       (onChange)="onHandlerOwnershipTypeChange($event)">
                     </p-select>
                     <div class="text-red-500 text-xs mt-1.5 min-h-[1rem]" *ngIf="!resourceAllocationForm.get('handlerOwnershipType')?.value
@@ -864,12 +861,11 @@
                   <div class="flex flex-col w-full">
                     <label class="mb-2 text-sm font-medium text-gray-700">
                       Ownership Type<span class="text-red-500 ml-0.5">*</span>
-                      <i *ngIf="isEditableE" class="pi pi-lock ml-1 text-gray-400 text-xs"></i>
                     </label>
                     <p-select [options]="ownershipOptions" formControlName="equipmentOwnershipType"
                       placeholder="Select Ownership Type" optionLabel="label" optionValue="value"
-                      [showClear]="!isEditableE" [filter]="!isEditableE" [disabled]="isEditableE"
-                      [readonly]="isEditableE" appendTo="body" class="w-full"
+                      [showClear]="!readOnly" [filter]="!readOnly" [disabled]="readOnly"
+                      [readonly]="readOnly" appendTo="body" class="w-full"
                       (onChange)="onEquipmentOwnershipTypeChange($event)">
                     </p-select>
                     <div class="text-red-500 text-xs mt-1.5 min-h-[1rem]" *ngIf="!resourceAllocationForm.get('equipmentOwnershipType')?.value
