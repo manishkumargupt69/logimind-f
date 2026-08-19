@@ -2078,6 +2078,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "mobileInvalidFormat": "Mobile number must be 10 digits",
         "mobileRequired": "Mobile number is required",
         "emailInvalidFormat": "Invalid email format",
+        "teamMemberCodeRequired": "Team member code is required",
         "noTrackingInfo": "No tracking information found",
         "createShipPointType": "Please Create a ShipPointType Consignor-Consignee first",
         "duplicateService": "This Service is already added. Please select a different Service.",

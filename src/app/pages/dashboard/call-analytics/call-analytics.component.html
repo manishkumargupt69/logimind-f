@@ -1,287 +1,105 @@
-<div class="call-analytics-dashboard screenshot-compact-style">
-  <!-- Top Filter Bar -->
-  <div class="filter-bar-card card">
-    <form [formGroup]="filterForm" class="filter-topline">
-      <div class="filter-topline-left">
-        <p-selectButton
-          class="preset-selectbutton"
-          formControlName="preset"
-          [options]="presetOptions"
-          optionLabel="label"
-          optionValue="value"
-          dataKey="value">
-        </p-selectButton>
-      </div>
+<div class="call-analytics-dashboard">
 
-      <div class="filter-topline-right" *ngIf="filterForm.get('preset')?.value === 'custom'">
-        <div class="custom-date-container">
-          <div class="date-field">
-            <p-datePicker
-              formControlName="dateFrom"
-              [showIcon]="true"
-              [showOnFocus]="false"
-              appendTo="body"
-              dateFormat="dd-M-yy"
-              placeholder="From Date">
-            </p-datePicker>
-          </div>
-          <div class="date-field">
-            <p-datePicker
-              formControlName="dateTo"
-              [showIcon]="true"
-              [showOnFocus]="false"
-              appendTo="body"
-              dateFormat="dd-M-yy"
-              placeholder="To Date">
-            </p-datePicker>
-          </div>
-          <button
-            pButton
-            type="button"
-            icon="pi pi-filter"
-            label="Apply"
-            class="p-button-sm p-button-primary"
-            (click)="applyCustomFilter()">
-          </button>
-        </div>
-      </div>
-    </form>
+  <!-- Loading state -->
+  <div *ngIf="isLoading" class="state-message">
+    <i class="pi pi-spin pi-spinner"></i> Loading analytics...
   </div>
 
-  <!-- Loading Skeleton State -->
-  <ng-container *ngIf="isLoading; else dashboardContent">
-    <div class="metric-grid-4">
-      <div class="metric-card card" *ngFor="let item of [1, 2, 3, 4]">
-        <p-skeleton height="0.55rem" width="4.5rem"></p-skeleton>
-        <p-skeleton height="1.1rem" width="3rem" styleClass="mt-1"></p-skeleton>
+  <!-- Error state -->
+  <div *ngIf="errorMessage && !isLoading" class="state-message error">
+    <i class="pi pi-exclamation-triangle"></i> {{ errorMessage }}
+  </div>
+
+  <ng-container *ngIf="analyticsData as data">
+    <ng-container *ngIf="!isLoading">
+
+      <!-- Top bar & pie charts -->
+      <div class="chart-row">
+        <div class="chart-panel">
+          <div class="panel-header-flex">
+            <div class="panel-title">
+              Top Negative Words <i class="pi pi-chart-bar"></i>
+            </div>
+            <div class="chart-toggle-group">
+              <button type="button" class="toggle-btn" [class.active]="negativeChartView === 'bar'"
+                (click)="negativeChartView = 'bar'">
+                <i class="pi pi-chart-bar"></i> Bar
+              </button>
+              <button type="button" class="toggle-btn" [class.active]="negativeChartView === 'pie'"
+                (click)="negativeChartView = 'pie'">
+                <i class="pi pi-chart-pie"></i> Pie
+              </button>
+            </div>
+          </div>
+          <div class="chart-wrapper">
+            <p-chart *ngIf="negativeChartView === 'bar'" type="bar" [data]="negativeBarData" [options]="barOptions"
+              [style]="{ height: '260px' }">
+            </p-chart>
+            <p-chart *ngIf="negativeChartView === 'pie'" type="pie" [data]="negativePieData" [options]="pieOptions"
+              [style]="{ height: '260px' }">
+            </p-chart>
+          </div>
+        </div>
+
+        <div class="chart-panel">
+          <div class="panel-header-flex">
+            <div class="panel-title">
+              Top Positive Words <i class="pi pi-chart-bar"></i>
+            </div>
+            <div class="chart-toggle-group">
+              <button type="button" class="toggle-btn" [class.active]="positiveChartView === 'bar'"
+                (click)="positiveChartView = 'bar'">
+                <i class="pi pi-chart-bar"></i> Bar
+              </button>
+              <button type="button" class="toggle-btn" [class.active]="positiveChartView === 'pie'"
+                (click)="positiveChartView = 'pie'">
+                <i class="pi pi-chart-pie"></i> Pie
+              </button>
+            </div>
+          </div>
+          <div class="chart-wrapper">
+            <p-chart *ngIf="positiveChartView === 'bar'" type="bar" [data]="positiveBarData" [options]="barOptions"
+              [style]="{ height: '260px' }">
+            </p-chart>
+            <p-chart *ngIf="positiveChartView === 'pie'" type="pie" [data]="positivePieData" [options]="pieOptions"
+              [style]="{ height: '260px' }">
+            </p-chart>
+          </div>
+        </div>
       </div>
-    </div>
 
-    <div class="charts-2x2-grid mt-1">
-      <div class="card panel-card skeleton-card"><p-skeleton height="13.5rem"></p-skeleton></div>
-      <div class="card panel-card skeleton-card"><p-skeleton height="13.5rem"></p-skeleton></div>
-      <div class="card panel-card skeleton-card"><p-skeleton height="13.5rem"></p-skeleton></div>
-      <div class="card panel-card skeleton-card"><p-skeleton height="13.5rem"></p-skeleton></div>
-    </div>
+      <!-- Word clouds -->
+      <!-- <div class="cloud-row">
 
-    <div class="card panel-card skeleton-card mt-1">
-      <p-skeleton height="8rem"></p-skeleton>
-    </div>
+        <div class="cloud-panel">
+          <div class="cloud-header negative">
+            Negative word cloud <i class="pi pi-cloud"></i>
+          </div>
+          <div class="cloud-body">
+            <angular-tag-cloud [data]="negativeCloudData" [config]="cloudOptions"></angular-tag-cloud>
+          </div>
+        </div>
+
+        <div class="cloud-panel">
+          <div class="cloud-header positive">
+            Positive word cloud <i class="pi pi-cloud"></i>
+          </div>
+          <div class="cloud-body">
+            <angular-tag-cloud [data]="positiveCloudData" [config]="cloudOptions"></angular-tag-cloud>
+          </div>
+        </div>
+
+        <div class="cloud-panel">
+          <div class="cloud-header neutral">
+            Word cloud <i class="pi pi-cloud"></i>
+          </div>
+          <div class="cloud-body">
+            <angular-tag-cloud [data]="combinedCloudData" [config]="cloudOptions"></angular-tag-cloud>
+          </div>
+        </div>
+
+      </div> -->
+    </ng-container>
   </ng-container>
 
-  <!-- Main Dashboard Content -->
-  <ng-template #dashboardContent>
-    <!-- ROW 1: 4 Metric Cards ("Avg Duration") -->
-    <div class="metric-grid-4" *ngIf="dashboardData">
-      <div
-        class="metric-card card"
-        *ngFor="let card of summaryCards"
-        [ngClass]="card.accentClass">
-        <div class="metric-header">
-          <span>{{ t(card.titleKey, card.defaultTitle) }}</span>
-          <i [class]="card.icon"></i>
-        </div>
-        <div class="metric-value">{{ card.value }}</div>
-      </div>
-    </div>
-
-    <!-- ROW 2 & 3: 4 Chart Panels in 2 Rows of 2 (50% / 50% split per row) -->
-    <div class="charts-2x2-grid" *ngIf="dashboardData">
-      <!-- Panel 1: Service-wise Call Analytics (Toggle for Calls / Duration) -->
-      <div class="card panel-card service-panel">
-        <div class="panel-header header-with-toggle">
-          <h3>Service-wise Call Analytics</h3>
-
-          <div class="mini-view-toggle">
-            <button
-              type="button"
-              class="toggle-btn"
-              [class.active]="serviceMetricView === 'calls'"
-              (click)="onServiceViewChange('calls')">
-              Calls
-            </button>
-            <button
-              type="button"
-              class="toggle-btn"
-              [class.active]="serviceMetricView === 'duration'"
-              (click)="onServiceViewChange('duration')">
-              Duration
-            </button>
-          </div>
-        </div>
-
-        <div class="chart-container">
-          <p-chart
-            type="bar"
-            [data]="serviceChartData"
-            [options]="serviceChartOptions"
-            [plugins]="chartPlugins">
-          </p-chart>
-        </div>
-      </div>
-
-      <!-- Panel 2: Call Type Distribution (INBOUND, OUTBOUND, MANUAL) -->
-      <div class="card panel-card type-panel">
-        <div class="panel-header">
-          <h3>Call Type Distribution</h3>
-        </div>
-        <div class="chart-container donut-flex-container">
-          <div class="donut-box-wrapper">
-            <p-chart type="doughnut" [data]="callTypeChartData" [options]="callTypeChartOptions"></p-chart>
-            <div class="donut-center-overlay" *ngIf="dashboardData.summary">
-              <span class="total-num">{{ dashboardData.summary.totalCalls.toLocaleString() }}</span>
-              <span class="total-lbl">TOTAL</span>
-            </div>
-          </div>
-
-          <!-- 3 Stat Cards Grid (Inbound, Outbound, Manual) -->
-          <div class="call-type-stats-grid-3" *ngIf="inboundItem && outboundItem && manualItem">
-            <div class="type-stat-card inbound-stat">
-              <div class="stat-top">
-                <span class="dot green-dot"></span>
-                <span class="stat-type">Inbound</span>
-              </div>
-              <div class="stat-count">{{ inboundItem.callCount }} <span class="stat-pct">({{ inboundItem.percentage }}%)</span></div>
-              <div class="stat-duration"><i class="pi pi-clock me-1"></i>{{ inboundItem.totalDurationFormatted }}</div>
-            </div>
-
-            <div class="type-stat-card outbound-stat">
-              <div class="stat-top">
-                <span class="dot orange-dot"></span>
-                <span class="stat-type">Outbound</span>
-              </div>
-              <div class="stat-count">{{ outboundItem.callCount }} <span class="stat-pct">({{ outboundItem.percentage }}%)</span></div>
-              <div class="stat-duration"><i class="pi pi-clock me-1"></i>{{ outboundItem.totalDurationFormatted }}</div>
-            </div>
-
-            <div class="type-stat-card manual-stat">
-              <div class="stat-top">
-                <span class="dot purple-dot"></span>
-                <span class="stat-type">Manual</span>
-              </div>
-              <div class="stat-count">{{ manualItem.callCount }} <span class="stat-pct">({{ manualItem.percentage }}%)</span></div>
-              <div class="stat-duration"><i class="pi pi-clock me-1"></i>{{ manualItem.totalDurationFormatted }}</div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Panel 3: Peak Hours (Toggle for Calls / Duration) -->
-      <div class="card panel-card peak-panel">
-        <div class="panel-header header-with-toggle">
-          <h3>Peak Hours</h3>
-
-          <div class="mini-view-toggle">
-            <button
-              type="button"
-              class="toggle-btn"
-              [class.active]="peakMetricView === 'calls'"
-              (click)="onPeakViewChange('calls')">
-              Calls
-            </button>
-            <button
-              type="button"
-              class="toggle-btn"
-              [class.active]="peakMetricView === 'duration'"
-              (click)="onPeakViewChange('duration')">
-              Duration
-            </button>
-          </div>
-        </div>
-
-        <div class="chart-container">
-          <p-chart
-            type="bar"
-            [data]="peakChartData"
-            [options]="peakChartOptions"
-            [plugins]="chartPlugins">
-          </p-chart>
-        </div>
-      </div>
-
-      <!-- Panel 4: Top 3 Sentiments -->
-      <div class="card panel-card sentiment-panel">
-        <div class="panel-header">
-          <h3>Top 3 Sentiments</h3>
-        </div>
-        <div class="chart-container">
-          <p-chart
-            type="bar"
-            [data]="sentimentChartData"
-            [options]="sentimentChartOptions"
-            [plugins]="chartPlugins">
-          </p-chart>
-        </div>
-      </div>
-    </div>
-
-    <!-- ROW 4: Top 5 Call Persons Table (Maroon Header + Avg. Rating Column) -->
-    <div class="card panel-card top-persons-panel" *ngIf="dashboardData">
-      <div class="panel-header table-header-flex">
-        <div class="table-header-left">
-          <i class="pi pi-list font-bold me-2"></i>
-          <h3 class="d-inline font-bold">Top 5 Call Persons</h3>
-        </div>
-        <span class="purple-pill-badge">Top 5 Agents</span>
-      </div>
-
-      <p-table
-        [value]="dashboardData.topCallPersons"
-        responsiveLayout="scroll"
-        styleClass="p-datatable-sm maroon-header-table">
-        <ng-template pTemplate="header">
-          <tr>
-            <th style="width: 3rem;" class="text-center">#</th>
-            <th>Agent Name</th>
-            <th>Login ID</th>
-            <th class="text-right">Calls Handled</th>
-            <th class="text-right">Total Duration</th>
-            <th class="text-right">Avg. Duration</th>
-            <th class="text-center">Avg. Rating</th>
-          </tr>
-        </ng-template>
-
-        <ng-template pTemplate="body" let-agent let-rowIndex="rowIndex">
-          <tr>
-            <td class="text-center font-bold row-num">
-              {{ rowIndex + 1 }}
-            </td>
-            <td>
-              <div class="agent-profile-cell">
-                <div class="agent-avatar">
-                  {{ agent.agentName.charAt(0).toUpperCase() }}
-                </div>
-                <span class="agent-name">{{ agent.agentName }}</span>
-              </div>
-            </td>
-            <td>
-              <span class="login-id-code">{{ agent.agentLoginId }}</span>
-            </td>
-            <td class="text-right">
-              <strong class="call-count-val">{{ agent.callCount }}</strong>
-            </td>
-            <td class="text-right">
-              <span class="duration-val">{{ agent.totalDurationFormatted }}</span>
-            </td>
-            <td class="text-right">
-              <span class="avg-duration-badge">
-                <i class="pi pi-clock me-1"></i> {{ formatSeconds(agent.averageCallDurationSeconds) }}
-              </span>
-            </td>
-            <td class="text-center">
-              <span class="rating-badge">
-                <i class="pi pi-star-fill star-icon me-1"></i> {{ agent.averageRating || '4.8' }}
-              </span>
-            </td>
-          </tr>
-        </ng-template>
-
-        <ng-template pTemplate="emptymessage">
-          <tr>
-            <td colspan="7" class="text-center py-2 text-muted">No agent records found.</td>
-          </tr>
-        </ng-template>
-      </p-table>
-    </div>
-  </ng-template>
 </div>
