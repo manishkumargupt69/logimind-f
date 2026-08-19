@@ -557,7 +557,11 @@ export class TripComponent implements OnInit, OnDestroy {
   }
 
   onContractedVehicleFilter(event: any): void {
-    this.loadAllContractedVehicles(event?.filter ?? '');
+    if (this.vehicleOwnershipType === 'Dedicated') {
+      this.loadDedicatedVehicles(event?.filter ?? '');
+    } else {
+      this.loadAllContractedVehicles(event?.filter ?? '');
+    }
   }
 
   onHandlerVendorChange(event: any): void {
@@ -624,7 +628,7 @@ export class TripComponent implements OnInit, OnDestroy {
       },
       filters: {
         vendorId: { equals: this.selectedContractedVehicleVendor },
-        ownershipType: 'Contracted',
+        ownershipType: 'Dedicated',
       },
     };
     if (searchTerm && searchTerm.length < 2) return;
@@ -805,7 +809,7 @@ export class TripComponent implements OnInit, OnDestroy {
   private isLastHandlerRowValid(): boolean {
     if (this.handlers.length === 0) return true;
     const lastGroup = this.handlers.at(this.handlers.length - 1) as FormGroup;
-    if (this.handlerOwnershipType === 'Own' || this.handlerOwnershipType === 'Contracted') {
+    if (this.handlerOwnershipType === 'Own' || this.handlerOwnershipType === 'Dedicated') {
       const { handlerCount, roleId, timeFrom, timeTo, location } = lastGroup.controls;
       const details = lastGroup.get('handlerDetails') as FormArray;
       return !!(handlerCount?.value && roleId?.value && timeFrom?.value && timeTo?.value && location?.value && details?.length > 0);
@@ -822,7 +826,7 @@ export class TripComponent implements OnInit, OnDestroy {
     const baseValid = !!(equipmentId?.value && equipmentCode?.value && quantity?.value
       && timeFrom?.value && timeTo?.value && location?.value && lastGroup.valid);
     if (!baseValid) return false;
-    if (this.equipmentOwnershipType === 'Own' || this.equipmentOwnershipType === 'Contracted') {
+    if (this.equipmentOwnershipType === 'Own' || this.equipmentOwnershipType === 'Dedicated') {
       const details = lastGroup.get('equipmentDetails') as FormArray;
       return !!(details && details.length > 0);
     }
@@ -979,7 +983,7 @@ export class TripComponent implements OnInit, OnDestroy {
 
     if (this.handlerOwnershipType === 'Own') {
       this.loadHandlersByRole(roleId, rowIndex);
-    } else if (this.handlerOwnershipType === 'Contracted') {
+    } else if (this.handlerOwnershipType === 'Dedicated') {
       this.filterContractedHandlersByRole(roleId, rowIndex);
     }
   }
@@ -1019,7 +1023,7 @@ export class TripComponent implements OnInit, OnDestroy {
     };
   }
 
-  // ─── Handler Detail Popup (Own / Contracted) ───────────────────────────────────
+  // ─── Handler Detail Popup (Own / Dedicated) ───────────────────────────────────
 
   openHandlerDetailPopup(rowIndex: number): void {
     const row = this.handlers.at(rowIndex) as FormGroup;
@@ -1028,7 +1032,7 @@ export class TripComponent implements OnInit, OnDestroy {
       this.utilityService.showWarn('Please enter Handler Count before adding handler details.');
       return;
     }
-    if (this.handlerOwnershipType === 'Contracted') {
+    if (this.handlerOwnershipType === 'Dedicated') {
       const available = this.getAvailableContractedHandlerCount(rowIndex);
       if (available === 0) {
         this.utilityService.showWarn(
@@ -1101,7 +1105,7 @@ export class TripComponent implements OnInit, OnDestroy {
     if (this.equipmentOwnershipType === 'Own' &&
       (!this.equipmentSerialOptions[rowIndex] || this.equipmentSerialOptions[rowIndex].length === 0)) {
       this.loadEquipmentSerials(row.get('equipmentId')?.value, rowIndex);
-    } else if (this.equipmentOwnershipType === 'Contracted' &&
+    } else if (this.equipmentOwnershipType === 'Dedicated' &&
       (!this.equipmentSerialOptions[rowIndex] || this.equipmentSerialOptions[rowIndex].length === 0)) {
       const equipId = row.get('equipmentId')?.value;
       const opt = this.equipmentOptions.find((o: any) => o.value === equipId);
@@ -1116,8 +1120,8 @@ export class TripComponent implements OnInit, OnDestroy {
         };
       }
     }
-    // Contracted: warn if quantity exceeds available serials
-    if (this.equipmentOwnershipType === 'Contracted') {
+    // Dedicated: warn if quantity exceeds available serials
+    if (this.equipmentOwnershipType === 'Dedicated') {
       const available = this.equipmentSerialOptions[rowIndex]?.length || 0;
       if (available === 0) {
         this.utilityService.showWarn(
@@ -1262,7 +1266,7 @@ export class TripComponent implements OnInit, OnDestroy {
   }
 
   getAvailableContractedHandlerCount(rowIndex: number): number {
-    if (this.handlerOwnershipType !== 'Contracted') return Infinity;
+    if (this.handlerOwnershipType !== 'Dedicated') return Infinity;
     return (this.handlerOptionsMap[rowIndex] || []).length;
   }
 
@@ -1384,7 +1388,7 @@ export class TripComponent implements OnInit, OnDestroy {
     // Load serial options from inventory for Own type
     if (this.equipmentOwnershipType === 'Own' && selectedEquipmentId) {
       this.loadEquipmentSerials(selectedEquipmentId, index);
-    } else if (this.equipmentOwnershipType === 'Contracted' && selectedEquipment?.data?.serials) {
+    } else if (this.equipmentOwnershipType === 'Dedicated' && selectedEquipment?.data?.serials) {
       this.equipmentSerialOptions = {
         ...this.equipmentSerialOptions,
         [index]: (selectedEquipment.data.serials || []).map((s: any) => ({
@@ -1839,7 +1843,7 @@ export class TripComponent implements OnInit, OnDestroy {
       }
       return;
     }
-    if (this.handlerOwnershipType === 'Own' || this.handlerOwnershipType === 'Contracted') {
+    if (this.handlerOwnershipType === 'Own' || this.handlerOwnershipType === 'Dedicated') {
       this.handlers.push(this.fb.group({
         handlerCount: [null, [Validators.required, Validators.min(1)]],
         roleId: ['', Validators.required],
@@ -1880,12 +1884,12 @@ export class TripComponent implements OnInit, OnDestroy {
       }
       return;
     }
-    if (this.equipmentOwnershipType === 'Own' || this.equipmentOwnershipType === 'Contracted') {
+    if (this.equipmentOwnershipType === 'Own' || this.equipmentOwnershipType === 'Dedicated') {
       this.equipments.push(this.fb.group({
         equipmentId: ['', Validators.required],
         equipmentCode: ['', Validators.required],
-        // For Contracted, avoid pre-filling quantity before vendor/equipment selection to prevent premature warnings.
-        quantity: [this.equipmentOwnershipType === 'Contracted' ? null : 1, [Validators.required, Validators.min(1)]],
+        // For Dedicated, avoid pre-filling quantity before vendor/equipment selection to prevent premature warnings.
+        quantity: [this.equipmentOwnershipType === 'Dedicated' ? null : 1, [Validators.required, Validators.min(1)]],
         askingPrice: [null],
         timeFrom: [null, Validators.required],
         timeTo: [null, Validators.required],
@@ -2087,7 +2091,7 @@ export class TripComponent implements OnInit, OnDestroy {
           this.loadAllVendorsInto(this.vendors);
         }
 
-      } else if (this.vehicleOwnershipType === 'Contracted') {
+      } else if (this.vehicleOwnershipType === 'Dedicated') {
         const vendorId = data.vendorId;
         this.selectedContractedVehicleVendor = vendorId;
 
@@ -2127,7 +2131,7 @@ export class TripComponent implements OnInit, OnDestroy {
       if (this.vehicleOptions.length === 0 || this.ContractedVendorOptions.length === 0 || this.vendors.length === 0) {
         if (this.vehicleOwnershipType === 'Own') this.loadVehicle();
         if (this.vehicleOwnershipType === 'Market') this.loadAllVendorsInto(this.vendors);
-        if (this.vehicleOwnershipType === 'Contracted') this.loadAllContractedVendors();
+        if (this.vehicleOwnershipType === 'Dedicated') this.loadAllContractedVendors();
       }
     }
 
@@ -2195,7 +2199,7 @@ export class TripComponent implements OnInit, OnDestroy {
             }));
           });
 
-        } else if (this.handlerOwnershipType === 'Contracted') {
+        } else if (this.handlerOwnershipType === 'Dedicated') {
           // Vendor ID lives on the header, not on detail items
           const handlerVendorId = handlerHeader.vendorId;
           if (handlerVendorId) {
@@ -2351,7 +2355,7 @@ export class TripComponent implements OnInit, OnDestroy {
             }));
           });
 
-        } else if (this.equipmentOwnershipType === 'Contracted') {
+        } else if (this.equipmentOwnershipType === 'Dedicated') {
           // Vendor ID lives on the header, not on detail items
           const equipVendorId = equipHeader.vendorId;
           if (equipVendorId) {
@@ -2492,7 +2496,7 @@ export class TripComponent implements OnInit, OnDestroy {
       include: { status: { select: { codeValue: true } }, associatedBranches: { select: { branchId: true } } },
       filters: {
         associatedBranches: { some: { branchId: { equals: selectedBranchId } } },
-        vendorTypes: { some: { type: { codeValue: {in : ['Market Vehicle','Transporter']} } } },
+        vendorTypes: { some: { type: { codeValue: {in : ['Market Vehicle','Transporter','Contracted','Dedicated']} } } },
         status: { codeValue: 'Approved' },
       },
     };
@@ -2582,8 +2586,10 @@ export class TripComponent implements OnInit, OnDestroy {
     });
     while (this.vendors.length > 0) this.vendors.removeAt(0);
     if (this.vehicleOwnershipType === 'Own') this.loadVehicle();
-    if (this.vehicleOwnershipType === 'Market') this.loadAllVendorsInto(this.vendors);
-    if (this.vehicleOwnershipType === 'Contracted') this.loadAllContractedVendors();
+    if (this.vehicleOwnershipType === 'Dedicated') this.loadDedicatedVehicles();
+    if (this.vehicleOwnershipType === 'Market' || this.vehicleOwnershipType === 'Contracted') {
+      this.loadAllVendorsInto(this.vendors);
+    }
   }
 
   onHandlerOwnershipTypeChange(event: any): void {
@@ -2599,12 +2605,11 @@ export class TripComponent implements OnInit, OnDestroy {
     });
     while (this.handlers.length > 0) this.handlers.removeAt(0);
     while (this.handlerVendors.length > 0) this.handlerVendors.removeAt(0);
-    if (this.handlerOwnershipType === 'Market') this.loadAllVendorsInto(this.handlerVendors);
-    if (this.handlerOwnershipType === 'Contracted') {
-      this.loadAllContractedVendors();
-    }
-    if (this.handlerOwnershipType === 'Own') {
+    if (this.handlerOwnershipType === 'Own' || this.handlerOwnershipType === 'Dedicated') {
       this.loadHandler();
+    }
+    if (this.handlerOwnershipType === 'Market' || this.handlerOwnershipType === 'Contracted') {
+      this.loadAllVendorsInto(this.handlerVendors);
     }
     if (this.handlers.length === 0) {
       this.addHandler();
@@ -2624,9 +2629,11 @@ export class TripComponent implements OnInit, OnDestroy {
     });
     while (this.equipments.length > 0) this.equipments.removeAt(0);
     while (this.equipmentVendors.length > 0) this.equipmentVendors.removeAt(0);
-    if (this.equipmentOwnershipType === 'Market') { this.loadAllVendorsInto(this.equipmentVendors); this.loadEquipment(); }
-    if (this.equipmentOwnershipType === 'Contracted') this.loadAllContractedVendors();
-    if (this.equipmentOwnershipType === 'Own') this.loadEquipment();
+    if (this.equipmentOwnershipType === 'Own' || this.equipmentOwnershipType === 'Dedicated') this.loadEquipment();
+    if (this.equipmentOwnershipType === 'Market' || this.equipmentOwnershipType === 'Contracted') {
+      this.loadAllVendorsInto(this.equipmentVendors);
+      this.loadEquipment();
+    }
     if (this.equipments.length === 0) {
       this.addEquipment();
     }
@@ -2636,14 +2643,51 @@ export class TripComponent implements OnInit, OnDestroy {
 
   onVehicleFilter(event: any): void { this.loadVehicle(event?.filter ?? ''); }
 
+  private loadDedicatedVehicles(searchTerm: string = ''): void {
+    const endpoint = environment.baseUrls.api + VEHICLE_ENDPOINTS.GET_ALL;
+    const payload: any = {
+      page: 1, limit: 100, sortBy: 'vehicleNumber', sortOrder: 'asc',
+      filters: {
+        ownershipType: 'Dedicated',
+        vehicleStatus:{codeValue:"Available"},
+      },
+      select: {
+        vendor: { select: { id: true, nameCode: true, name: true } },
+        ownershipType: true,
+        vehicleNumber: true,
+        id: true,
+        drivers: {select: {id: true, nameCode: true}},
+        vehicleStatus:{ select: { codeValue: true } }
+      },
+    };
+    if (searchTerm && searchTerm.length < 2) return;
+    if (searchTerm) {
+      payload.filters = {
+        ...payload.filters,
+        vehicleNumber: { contains: searchTerm },
+      };
+    }
+    this.commonFunctionService.postApi(endpoint, payload).subscribe(
+      (response: any) => {
+        this.vehicleOptions = (response?.data?.data || []).map((item: any) => ({
+          label: item.vehicleNumber || item.nameCode || 'N/A',
+          value: item.id,
+          data: item,
+        }));
+      },
+      () => { this.vehicleOptions = []; }
+    );
+  }
+
   private loadVehicle(searchTerm: string = ''): void {
     const endpoint = environment.baseUrls.api + TRIPSHEET_ENDPOINTS.GET_ALL;
     const payload: any = {
       page: 1, limit: 25, sortBy: 'vehicle.vehicleNumber', sortOrder: 'asc',
       filters: { vehicle: { ownershipType: 'Own' }, status: { codeValue: 'Created' } },
       include: {
-        vehicle: { select: { vehicleNumber: true } },
+        vehicle: { select: { vehicleNumber: true, vendorId: true, vendor: { select: { nameCode: true, name: true } } } },
         driver: { select: { nameCode: true } },
+        vendor: { select: { nameCode: true, name: true } },
         status: { select: { codeValue: true } },
         branch: { select: { nameCode: true } },
       },
@@ -2670,14 +2714,36 @@ export class TripComponent implements OnInit, OnDestroy {
 
   onVehicleChange(event: any): void {
     this.resourceAllocationForm.get('driverId')?.reset();
-    const selectedSettlement = this.vehicleOptions.find((o) => o.value === event?.value)?.data;
-    const driverObj = selectedSettlement?.drivers?.length && selectedSettlement?.drivers[0] || {};
-    const driverId = selectedSettlement?.driverId || driverObj?.id || '';
-    const driverNameCode = selectedSettlement?.driver?.nameCode || driverObj?.nameCode || '';
-    if (selectedSettlement) {
-      this.driverOptions = [{ label: driverNameCode, value: driverId }];
-      this.resourceAllocationForm.controls['driverId']?.setValue(driverId);
-      this.resourceAllocationForm.controls['settlementId']?.setValue(selectedSettlement?.id);
+    this.resourceAllocationForm.get('vendorId')?.reset();
+    const selectedVehicleData = this.vehicleOptions.find((o) => o.value === event?.value)?.data;
+    if (!selectedVehicleData) return;
+
+    if (this.vehicleOwnershipType === 'Own') {
+      const driverObj = selectedVehicleData?.drivers?.length && selectedVehicleData?.drivers[0] || selectedVehicleData?.driver || {};
+      const driverId = selectedVehicleData?.driverId || driverObj?.id || '';
+      const driverNameCode = selectedVehicleData?.driver?.nameCode || driverObj?.nameCode || '';
+      if (driverId) {
+        this.driverOptions = [{ label: driverNameCode, value: driverId }];
+        this.resourceAllocationForm.controls['driverId']?.setValue(driverId);
+      }
+      this.resourceAllocationForm.controls['settlementId']?.setValue(selectedVehicleData?.id);
+    } else if (this.vehicleOwnershipType === 'Dedicated') {
+      // Driver auto-prefill for Dedicated:
+      const driverObj = selectedVehicleData?.driver || (selectedVehicleData?.drivers?.length && selectedVehicleData?.drivers[0]) || {};
+      const driverId = selectedVehicleData?.driverId || driverObj?.id || '';
+      const driverNameCode = driverObj?.nameCode || selectedVehicleData?.driverName || '';
+      if (driverId) {
+        this.driverOptions = [{ label: driverNameCode, value: driverId }];
+        this.resourceAllocationForm.controls['driverId']?.setValue(driverId);
+      }
+      // Vendor auto-prefill for Dedicated:
+      const vendorObj = selectedVehicleData?.vendor;
+      const vendorId = selectedVehicleData?.vendorId || vendorObj?.id || '';
+      const vendorNameCode = vendorObj?.nameCode || vendorObj?.name || '';
+      if (vendorId) {
+        this.ContractedVendorOptions = [{ label: vendorNameCode, value: vendorId, data: vendorObj }];
+        this.resourceAllocationForm.controls['vendorId']?.setValue(vendorId);
+      }
     }
   }
 
@@ -2755,7 +2821,7 @@ export class TripComponent implements OnInit, OnDestroy {
   private validateHandlerMandatoryFields(): string | null {
     for (let i = 0; i < this.handlers.length; i++) {
       const group = this.handlers.at(i) as FormGroup;
-      if (this.handlerOwnershipType === 'Own' || this.handlerOwnershipType === 'Contracted') {
+      if (this.handlerOwnershipType === 'Own') {
         if (!group.get('handlerCount')?.value || group.get('handlerCount')?.value < 1)
           return `Handler row ${i + 1}: Handler Count is required and must be at least 1.`;
         if (!group.get('roleId')?.value)
@@ -2775,24 +2841,16 @@ export class TripComponent implements OnInit, OnDestroy {
         }
         if (this.hasDuplicateHandlerDetail(i))
           return `Handler row ${i + 1}: Duplicate handlers are not allowed. Each handler must be unique within a row.`;
-        if (this.handlerOwnershipType === 'Contracted') {
-          const available = this.getAvailableContractedHandlerCount(i);
-          if (available === 0) {
-            return `Handler row ${i + 1}: No team members available for this role. Please select a valid role or check vendor team configuration.`;
-          }
-          if (group.get('handlerCount')?.value > available) {
-            return `Handler row ${i + 1}: Handler Count (${group.get('handlerCount')?.value}) exceeds available team members (${available}). Please reduce Handler Count.`;
-          }
-        }
       } else {
-        // ── Market — completely unchanged ──────────────────────────────────────
         if (!group.get('handlerCount')?.value || group.get('handlerCount')?.value < 1)
           return `Handler row ${i + 1}: Handler Count is required and must be at least 1.`;
         if (!group.get('roleId')?.value)
           return `Handler row ${i + 1}: Role is required.`;
-        const hAskingPrice = group.get('askingPrice')?.value;
-        if (hAskingPrice === null || hAskingPrice === '' || hAskingPrice === undefined)
-          return `Handler row ${i + 1}: Asking Price is required.`;
+        if (this.handlerOwnershipType === 'Market') {
+          const hAskingPrice = group.get('askingPrice')?.value;
+          if (hAskingPrice === null || hAskingPrice === '' || hAskingPrice === undefined)
+            return `Handler row ${i + 1}: Asking Price is required.`;
+        }
         if (!group.get('timeFrom')?.value)
           return `Handler row ${i + 1}: Time From is required.`;
         if (!group.get('timeTo')?.value)
@@ -2822,7 +2880,7 @@ export class TripComponent implements OnInit, OnDestroy {
         return `Equipment row ${i + 1}: Time To is required.`;
       if (!group.get('location')?.value)
         return `Equipment row ${i + 1}: Location is required.`;
-      if (this.equipmentOwnershipType === 'Own' || this.equipmentOwnershipType === 'Contracted') {
+      if (this.equipmentOwnershipType === 'Own') {
         const details = group.get('equipmentDetails') as FormArray;
         if (!details || details.length === 0)
           return `Equipment row ${i + 1}: At least one equipment detail is required. Click the details button to add entries.`;
@@ -2832,15 +2890,6 @@ export class TripComponent implements OnInit, OnDestroy {
         }
         if (this.hasEquipmentDetailDuplicateSerial(i))
           return `Equipment row ${i + 1}: Duplicate serial numbers are not allowed. Each serial must be unique within a row.`;
-        if (this.equipmentOwnershipType === 'Contracted') {
-          const available = this.equipmentSerialOptions[i]?.length || 0;
-          if (available === 0) {
-            return `Equipment row ${i + 1}: No serials available for this equipment. Please select equipment first or check vendor inventory.`;
-          }
-          if (group.get('quantity')?.value > available) {
-            return `Equipment row ${i + 1}: Quantity (${group.get('quantity')?.value}) exceeds available serials (${available}). Please reduce quantity.`;
-          }
-        }
       }
     }
     return null;
@@ -2874,10 +2923,10 @@ export class TripComponent implements OnInit, OnDestroy {
       }
     }
 
-    if (this.vehicleOwnershipType === 'Contracted') {
+    if (this.vehicleOwnershipType === 'Dedicated') {
       if (!this.resourceAllocationForm.get('vendorId')?.value) {
         this.resourceAllocationForm.get('vendorId')?.markAsTouched();
-        this.utilityService.showWarn('Vehicle tab: Vendor is required.');
+        this.utilityService.showWarn('Vehicle tab: Vendor is required for Dedicated ownership.');
         return false;
       }
       if (!this.resourceAllocationForm.get('vehicleId')?.value) {
@@ -2892,40 +2941,42 @@ export class TripComponent implements OnInit, OnDestroy {
       }
     }
 
-    if (this.vehicleOwnershipType === 'Market') {
+    if (this.vehicleOwnershipType === 'Market' || this.vehicleOwnershipType === 'Contracted') {
       if (!this.resourceAllocationForm.get('lastResponseDate')?.value) {
         this.resourceAllocationForm.get('lastResponseDate')?.markAsTouched();
         this.utilityService.showWarn('Vehicle tab: Last Response Date & Time is required.');
         return false;
       }
-      if (this.resourceAllocationForm.get('vehicleAskingPrice')?.value === null
-        || this.resourceAllocationForm.get('vehicleAskingPrice')?.value === ''
-        || this.resourceAllocationForm.get('vehicleAskingPrice')?.value === undefined) {
-        this.resourceAllocationForm.get('vehicleAskingPrice')?.markAsTouched();
-        this.utilityService.showWarn('Vehicle tab: Asking Price is required.');
-        return false;
+      if (this.vehicleOwnershipType === 'Market') {
+        if (this.resourceAllocationForm.get('vehicleAskingPrice')?.value === null
+          || this.resourceAllocationForm.get('vehicleAskingPrice')?.value === ''
+          || this.resourceAllocationForm.get('vehicleAskingPrice')?.value === undefined) {
+          this.resourceAllocationForm.get('vehicleAskingPrice')?.markAsTouched();
+          this.utilityService.showWarn('Vehicle tab: Asking Price is required.');
+          return false;
+        }
       }
       if (this.vendors.length === 0) {
-        this.utilityService.showWarn('Vehicle tab: At least one vendor is required for Market ownership.');
+        this.utilityService.showWarn('Vehicle tab: At least one vendor is required.');
         return false;
       }
     }
 
     // ── Handler Tab Validation ────────────────────────────────────────────────
     if (this.handlerOwnershipType) {
-      if (this.handlerOwnershipType === 'Contracted' && !this.resourceAllocationForm.get('handlerVendorId')?.value) {
+      if (this.handlerOwnershipType === 'Dedicated' && !this.resourceAllocationForm.get('handlerVendorId')?.value) {
         this.resourceAllocationForm.get('handlerVendorId')?.markAsTouched();
-        this.utilityService.showWarn('Handler tab: Vendor is required for Contracted ownership.');
+        this.utilityService.showWarn('Handler tab: Vendor is required for Dedicated ownership.');
         return false;
       }
-      if (this.handlerOwnershipType === 'Market') {
+      if (this.handlerOwnershipType === 'Market' || this.handlerOwnershipType === 'Contracted') {
         if (!this.resourceAllocationForm.get('lastResponseDate')?.value) {
           this.resourceAllocationForm.get('lastResponseDate')?.markAsTouched();
           this.utilityService.showWarn('Handler tab: Last Response Date & Time is required.');
           return false;
         }
         if (this.handlerVendors.length === 0) {
-          this.utilityService.showWarn('Handler tab: At least one vendor/supplier is required for Market ownership.');
+          this.utilityService.showWarn('Handler tab: At least one supplier vendor is required.');
           return false;
         }
       }
@@ -2937,19 +2988,19 @@ export class TripComponent implements OnInit, OnDestroy {
 
     // ── Equipment Tab Validation ──────────────────────────────────────────────
     if (this.equipmentOwnershipType) {
-      if (this.equipmentOwnershipType === 'Contracted' && !this.resourceAllocationForm.get('equipmentVendorId')?.value) {
+      if (this.equipmentOwnershipType === 'Dedicated' && !this.resourceAllocationForm.get('equipmentVendorId')?.value) {
         this.resourceAllocationForm.get('equipmentVendorId')?.markAsTouched();
-        this.utilityService.showWarn('Equipment tab: Vendor is required for Contracted ownership.');
+        this.utilityService.showWarn('Equipment tab: Vendor is required for Dedicated ownership.');
         return false;
       }
-      if (this.equipmentOwnershipType === 'Market') {
+      if (this.equipmentOwnershipType === 'Market' || this.equipmentOwnershipType === 'Contracted') {
         if (!this.resourceAllocationForm.get('lastResponseDate')?.value) {
           this.resourceAllocationForm.get('lastResponseDate')?.markAsTouched();
           this.utilityService.showWarn('Equipment tab: Last Response Date & Time is required.');
           return false;
         }
         if (this.equipmentVendors.length === 0) {
-          this.utilityService.showWarn('Equipment tab: At least one vendor/supplier is required for Market ownership.');
+          this.utilityService.showWarn('Equipment tab: At least one supplier vendor is required.');
           return false;
         }
       }
