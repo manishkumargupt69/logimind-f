@@ -228,6 +228,14 @@ export class TyreJobsheetFormComponent implements OnInit {
   // Wheel positions loaded from General Code API (codeType: 'TyreWheelPosition')
   wheelPositionOptions = signal<WheelPositionRef[]>([]);
 
+  // Baseline cache of initial tyre readings to detect modifications for save (draft)
+  private readonly initialTyreValuesMap = new Map<string, {
+    currentWheelPositionId: string | null;
+    currentPSI: number | null;
+    currentNSD: number | null;
+    currentWPDate: string | null;
+  }>();
+
   // State Signals
   activeView = signal<'form' | 'visual'>('form');
   isViewOnly = signal<boolean>(false);
@@ -452,6 +460,7 @@ export class TyreJobsheetFormComponent implements OnInit {
 
   private syncTyresWithWheelPositions(): void {
     this.tyresArray.controls.forEach((ctrl) => {
+      const detailId = ctrl.get('id')?.value;
       const cWp = ctrl.get('currentWp')?.value;
       const cWpId = ctrl.get('currentWheelPositionId')?.value;
       if (!cWpId && cWp) {
@@ -460,6 +469,10 @@ export class TyreJobsheetFormComponent implements OnInit {
         );
         if (match) {
           ctrl.patchValue({ currentWheelPositionId: match.id });
+          if (detailId && this.initialTyreValuesMap.has(detailId)) {
+            const entry = this.initialTyreValuesMap.get(detailId)!;
+            entry.currentWheelPositionId = match.id || null;
+          }
         }
       } else if (cWpId && !cWp) {
         const match = this.wheelPositionOptions().find((o) => o.id === cWpId);
@@ -763,6 +776,7 @@ export class TyreJobsheetFormComponent implements OnInit {
     // Populate tyre rows from backend response
     const details = data.tyreJobSheetDetails || data.tyres || data.details || [];
     if (Array.isArray(details) && details.length > 0) {
+      this.initialTyreValuesMap.clear();
       this.tyresArray.clear();
       details.forEach((item) => this.addTyreRow(item));
       this.syncTyresWithWheelPositions();
@@ -1130,13 +1144,6 @@ export class TyreJobsheetFormComponent implements OnInit {
     }
   }
 
-  // Baseline cache of initial tyre readings to detect modifications
-  private readonly initialTyreValuesMap = new Map<string, {
-    currentWheelPositionId: string | null;
-    currentPSI: number | null;
-    currentNSD: number | null;
-    currentWPDate: string | null;
-  }>();
 
   formatDateDisplay(val: any): string {
     if (!val) return '—';
@@ -1253,12 +1260,15 @@ export class TyreJobsheetFormComponent implements OnInit {
     const formVal = this.form.getRawValue();
     const headerId = this.jobSheetId || formVal.id;
 
-    // Filter and map ONLY tyres that were actually updated by the user
+    const allTyreDetails: any[] = [];
     const updatedTyreDetails: any[] = [];
 
-    this.tyresArray.controls.forEach((ctrl, idx) => {
+    this.tyresArray.controls.forEach((ctrl) => {
       const detailId = ctrl.get('id')?.value || ctrl.get('tyreJobSheetDetailId')?.value || undefined;
-      const currPosId = ctrl.get('currentWheelPositionId')?.value || this.resolveWheelPositionId(ctrl.get('currentWp')?.value) || null;
+      const currPosId =
+        ctrl.get('currentWheelPositionId')?.value ||
+        this.resolveWheelPositionId(ctrl.get('currentWp')?.value) ||
+        null;
 
       const rawPsi = ctrl.get('currentPSI')?.value ?? ctrl.get('psi')?.value;
       const psiVal = rawPsi != null && rawPsi !== '' ? Number(rawPsi) : null;
@@ -1283,6 +1293,16 @@ export class TyreJobsheetFormComponent implements OnInit {
         }
       }
 
+      const tyreItem = {
+        tyreJobSheetDetailId: detailId,
+        currentWheelPositionId: currPosId,
+        currentPSI: psiVal,
+        currentNSD: nsdVal,
+        currentWPDate: dateIso
+      };
+
+      allTyreDetails.push(tyreItem);
+
       // Check whether this row has changes compared to initial state
       const initial = detailId ? this.initialTyreValuesMap.get(detailId) : null;
       let isUpdated = false;
@@ -1299,8 +1319,8 @@ export class TyreJobsheetFormComponent implements OnInit {
           nsdVal !== initNsd ||
           dateComparisonStr !== initDate;
       } else {
-        // If not in initial cache, check if dirty or has entered values
-        const isDirty = ctrl.dirty ||
+        const isDirty =
+          ctrl.dirty ||
           ctrl.get('currentWheelPositionId')?.dirty ||
           ctrl.get('currentPSI')?.dirty ||
           ctrl.get('currentNSD')?.dirty ||
@@ -1311,13 +1331,7 @@ export class TyreJobsheetFormComponent implements OnInit {
       }
 
       if (isUpdated) {
-        updatedTyreDetails.push({
-          tyreJobSheetDetailId: detailId,
-          currentWheelPositionId: currPosId,
-          currentPSI: psiVal,
-          currentNSD: nsdVal,
-          currentWPDate: dateIso
-        });
+        updatedTyreDetails.push(tyreItem);
       }
     });
 
@@ -1330,17 +1344,28 @@ export class TyreJobsheetFormComponent implements OnInit {
 
     const payload: any = {
       tyreJobSheetHeaderId: headerId,
-      submit: submit
+      submit: submit,
+      tyreDetails: submit ? allTyreDetails : updatedTyreDetails
     };
-
-    if (updatedTyreDetails.length > 0) {
-      payload.tyreDetails = updatedTyreDetails;
-    }
 
     this.isSubmitting.set(true);
     this.tyreJobsheetService.updateTyreReading(payload).subscribe({
       next: () => {
         this.isSubmitting.set(false);
+
+        if (!submit) {
+          updatedTyreDetails.forEach((u) => {
+            if (u.tyreJobSheetDetailId) {
+              this.initialTyreValuesMap.set(u.tyreJobSheetDetailId, {
+                currentWheelPositionId: u.currentWheelPositionId,
+                currentPSI: u.currentPSI,
+                currentNSD: u.currentNSD,
+                currentWPDate: u.currentWPDate
+              });
+            }
+          });
+        }
+
         const msg = submit
           ? this.t('info.tyreJobSheetSubmitted', 'Tyre JobSheet submitted successfully.')
           : this.t('info.tyreReadingsSaved', 'Tyre JobSheet saved successfully.');
