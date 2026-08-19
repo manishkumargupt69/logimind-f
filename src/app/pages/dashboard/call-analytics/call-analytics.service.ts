@@ -86,19 +86,29 @@ export const EMPTY_CALL_ANALYTICS_DATA: CallAnalyticsData = {
 export class CallAnalyticsService {
   private readonly apiClient = inject(ApiClientService);
 
-  getCallAnalytics(payload: CallAnalyticsFilterPayload): Observable<CallAnalyticsData> {
-    return this.apiClient.post<any>(CALL_ANALYTICS_ENDPOINTS.GET_SUMMARY, payload).pipe(
-      map((res: any) => {
-        const data = res?.data || res;
-        if (data) {
-          return this.mapBackendResponse(data);
-        }
-        return EMPTY_CALL_ANALYTICS_DATA;
-      }),
-      catchError(() => {
-        return of(EMPTY_CALL_ANALYTICS_DATA);
-      })
-    );
+  // getCallAnalytics(payload: CallAnalyticsFilterPayload): Observable<CallAnalyticsData> {
+  //   return this.apiClient.post<any>(CALL_ANALYTICS_ENDPOINTS.GET_SUMMARY, payload).pipe(
+  //     map((res: any) => {
+  //       const data = res?.data || res;
+  //       if (data) {
+  //         return this.mapBackendResponse(data);
+  //       }
+  //       return EMPTY_CALL_ANALYTICS_DATA;
+  //     }),
+  //     catchError(() => {
+  //       return of(EMPTY_CALL_ANALYTICS_DATA);
+  //     })
+  //   );
+  // }
+
+  getCallAnalytics(callId?: string): Observable<any> {
+    const url = CALL_ANALYTICS_ENDPOINTS.GET_SUMMARY;
+
+    // If the endpoint needs a callId or query params, uncomment below:
+    // const params = new HttpParams().set('callId', callId ?? '');
+    // return this.http.get<CallAnalyticsResponse>(url, { params });
+
+    return this.apiClient.get(url)
   }
 
   private mapBackendResponse(data: any): CallAnalyticsData {
