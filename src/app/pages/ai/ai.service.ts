@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders, HttpResponse } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
 import { Observable } from 'rxjs';
-import { API_MODULE_ENDPOINTS, CLIENT_API_ASSIGNMENT_ENDPOINTS, UTILITIES_ENDPOINTS, CLIENT_API_CONFIG_ENDPOINTS, CLIENT_ENDPOINTS, API_LOG_EXECUTION_ENDPOINTS, CLIENT_API_SCHEDULE_ENDPOINTS, CHATBOT_ADMIN_ENDPOINTS, AI_DOCUMENT_TYPE, AI_SUB_DOCUMENT_TYPE } from '@/apiEndPoint';
+import { API_MODULE_ENDPOINTS, CLIENT_API_ASSIGNMENT_ENDPOINTS, CALL_LOG_AGENT_ENDPOINTS, UTILITIES_ENDPOINTS, CLIENT_API_CONFIG_ENDPOINTS, CLIENT_ENDPOINTS, API_LOG_EXECUTION_ENDPOINTS, CLIENT_API_SCHEDULE_ENDPOINTS, CHATBOT_ADMIN_ENDPOINTS, AI_DOCUMENT_TYPE, AI_SUB_DOCUMENT_TYPE } from '@/apiEndPoint';
 import { INTERCEPTOR_HEADERS } from 'src/auth-interceptor';
 import { ApiClientService } from '@/core/api/api-client.service';
 
@@ -324,5 +324,10 @@ export class AiService {
 
   getChatSession(payload: any): Observable<any> {
     return this.apiClient.post(CHATBOT_ADMIN_ENDPOINTS.SEARCH_CHAT_SESSION, payload);
+  }
+
+  // CHAT LOG AGENT
+  getCallLogAgent(payload: any): Observable<any> {
+    return this.apiClient.post(CALL_LOG_AGENT_ENDPOINTS.GET_ALL, payload);
   }
 }

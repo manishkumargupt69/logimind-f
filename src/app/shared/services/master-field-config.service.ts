@@ -4322,11 +4322,23 @@ export class MasterFieldConfigService {
                   },
                   responseTransform: (res: any) => {
                     const data = res?.data?.data || res?.data || res || [];
+
                     if (Array.isArray(data)) {
                       data.forEach((item: any) => {
-                        item.displayLabel = item.itemWorkGroup?.codeValue || item.description || '';
+                        item.displayLabel =
+                          item.itemWorkGroup?.codeValue ||
+                          item.description ||
+                          '';
                       });
+
+                      data.sort((a: any, b: any) =>
+                        a.displayLabel.localeCompare(b.displayLabel, undefined, {
+                          sensitivity: 'base',
+                          numeric: true
+                        })
+                      );
                     }
+
                     return data;
                   },
                   optionLabel: 'displayLabel',
@@ -4350,10 +4362,9 @@ export class MasterFieldConfigService {
                   parentField: { field: 'workGroupId', mapTo: 'itemWorkGroupMasterId' },
                   endpoint: 'itemWorkSubGroup/search-itemWorkSubGroup',
                   searchPayloadKey: 'itemWorkSubGroup.codeValue',
-                  searchPayloadType: 'array',
                   payload: {
                     page: 0,
-                    limit: 50,
+                    limit: 10,
                     select: {
                       id: true,
                       itemWorkSubGroup: {
@@ -4367,9 +4378,22 @@ export class MasterFieldConfigService {
                   },
                   responseTransform: (res: any) => {
                     const data = res?.data?.data || res?.data || res || [];
+
+                    if (Array.isArray(data)) {
+                      data.forEach((item: any) => {
+                        item.codeValue = item.itemWorkSubGroup?.codeValue || '';
+                      });
+
+                      data.sort((a: any, b: any) =>
+                        a.codeValue.localeCompare(b.codeValue, undefined, {
+                          sensitivity: 'base'
+                        })
+                      );
+                    }
+
                     return data;
                   },
-                  optionLabel: 'itemWorkSubGroup.codeValue',
+                  optionLabel: 'codeValue',
                   optionValue: 'id'
                 }
               },
@@ -4682,7 +4706,7 @@ export class MasterFieldConfigService {
                   type: 'dynamic',
                   endpoint: 'hsnCode/search-hsnCode',
                   payload: {
-                    sortBy: 'hsnSacCode',
+                    sortBy: 'description',
                     sortOrder: 'asc',
                     limit: 25,
                     page: 1,
@@ -4874,12 +4898,6 @@ export class MasterFieldConfigService {
                 config: {
                   type: 'text',
                   editable: true,
-                  validations: {
-                    pattern: '^[A-Z0-9\\-]+$'
-                  },
-                  errorMessages: {
-                    pattern: 'Default location must contain only uppercase letters, numbers, and hyphens'
-                  }
                 },
                 transformType: 'firstLetterUpper'
               },
@@ -5924,10 +5942,7 @@ export class MasterFieldConfigService {
                 options: {
                   type: 'dynamic',
                   endpoint: 'quick/search-generalCode',
-                  payload: { filters: { codeType: 'BranchStatus' }, sortBy: 'codeValue', sortOrder: 'asc' },
-                  responseTransform: (response: any) => {
-                    return response.data?.data?.filter((status: any) => status.codeValue !== 'Close');
-                  },
+                  payload: { filters: { codeType: 'BranchStatus', codeValue: { not: 'Close' } }, sortBy: 'codeValue', sortOrder: 'asc' },
                   optionLabel: 'codeValue',
                   optionValue: 'id'
                 }
@@ -8193,7 +8208,7 @@ export class MasterFieldConfigService {
                 options: {
                   type: 'dynamic',
                   endpoint: 'role/search-role',
-                  payload: { select: { nameCode: true, id:true }, sortBy: 'nameCode', sortOrder: 'asc' },
+                  payload: { select: { nameCode: true, id: true }, sortBy: 'nameCode', sortOrder: 'asc' },
                   optionLabel: 'nameCode',
                   optionValue: 'id'
                 },
@@ -18469,591 +18484,6 @@ export class MasterFieldConfigService {
           }
         ];
       }
-      case 'mechanic': {
-        return [
-          {
-            group: 'group.basicInformation',
-            fields: [
-
-              {
-                name: 'mechanicTypeId',
-                label: 'label.mechanicType',
-                colClass: 'col-span-12 md:col-span-6 lg:col-span-3',
-                config: {
-                  type: 'select',
-                  editable: true,
-                  validations: {
-                    required: true
-                  },
-                  errorMessages: {
-                    required: 'errorMessages.mechanicTypeRequired'
-                  }
-                },
-                placeholder: 'placeholder.selectMechanicType',
-                options: {
-                  type: 'dynamic',
-                  endpoint: 'quick/search-generalCode',
-                  payload: {
-                    filters: { codeType: 'MechanicType' },
-                    sortBy: 'codeValue',
-                    sortOrder: 'asc',
-                  },
-                  optionLabel: 'codeValue',
-                  optionValue: 'id'
-                }
-              },
-              {
-                name: 'employeeRoleName',
-                hide: true,
-                config: {
-                  type: 'get',
-                  fetchOnLoad: true,
-                },
-                getData: {
-                  endpoint: PROCESS_LEVEL_ENDPOINTS.GET_ALL,
-                  payload: {
-                    page: 1,
-                    limit: 1,
-                    sortBy: "createdAt",
-                    sortOrder: "desc",
-                    filters: {
-                      parameterName: "Mechanic_Role"
-                    }
-                  },
-                  responseTransform: (res: any) => {
-                    const data = res?.data?.data || res?.data || res || [];
-                    const EmployeeRoleName = data[0]?.parameterValue;
-                    return EmployeeRoleName;
-                  }
-                },
-              },
-              {
-                name: 'employeeId',
-                label: 'label.employee',
-                colClass: 'col-span-12 md:col-span-6 lg:col-span-3',
-                linkKey: 'employeeId',
-                showWhen: { field: 'mechanicTypeId', value: ['Own', 'OWN', 'own'], matchByLabel: true },
-                config: {
-                  type: 'select',
-                  editable: true,
-                  validations: {
-                    required: true
-                  },
-                  errorMessages: {
-                    required: 'errorMessages.employeeRequired'
-                  }
-                },
-                placeholder: 'placeholder.selectEmployee',
-                options: {
-                  type: 'dependent',
-                  endpoint: 'employee/search-employee',
-                  parentField: { field: 'employeeRoleName', mapTo: 'user.some.userCompany.some.userRole.some.role.roleName' },
-                  payload: {
-                    sortBy: 'nameCode',
-                    sortOrder: 'asc',
-                    select: {
-                      id: true,
-                      "fullName": true,
-                      "nameCode": true,
-                      "email": true,
-                      "phoneNumber": true,
-                    }
-                  },
-                  optionLabel: 'nameCode',
-                  optionValue: 'id'
-                }
-              },
-              {
-                name: 'vendorId',
-                label: 'label.vendor',
-                colClass: 'col-span-12 md:col-span-6 lg:col-span-3',
-                showWhen: { field: 'mechanicTypeId', value: ['Market', 'MARKET', 'market'], matchByLabel: true },
-                config: {
-                  type: 'select',
-                  editable: true,
-                  validations: {
-                    required: true
-                  },
-                  errorMessages: {
-                    required: 'errorMessages.vendorRequired'
-                  }
-                },
-                placeholder: 'placeholder.selectVendor',
-                options: {
-                  type: 'dynamic',
-                  endpoint: 'vendor/search-vendor',
-                  payload: {
-                    sortBy: 'nameCode',
-                    sortOrder: 'asc',
-                    include: {
-                      vendorTeams: true
-                    }
-                  },
-                  optionLabel: 'nameCode',
-                  optionValue: 'id'
-                }
-              },
-              {
-                name: 'vendorTeamId',
-                label: 'label.vendorTeamMember',
-                colClass: 'col-span-12 md:col-span-6 lg:col-span-3',
-                linkKey: 'employeeId',
-                showWhen: { field: 'mechanicTypeId', value: ['Market', 'MARKET', 'market'], matchByLabel: true },
-                config: {
-                  type: 'select',
-                  editable: true,
-                  validations: {
-                    required: true
-                  },
-                  errorMessages: {
-                    required: 'errorMessages.vendorTeamMemberRequired'
-                  }
-                },
-                placeholder: 'placeholder.selectVendorTeamMember',
-                options: {
-                  type: 'dependent',
-                  endpoint: 'vendorTeam/search-vendorTeam',
-                  parentField: 'vendorId',
-                  payload: {
-                    sortBy: 'nameCode',
-                    sortOrder: 'asc',
-                    select: {
-                      "nameCode": true,
-                      "id": true,
-                      "email": true,
-                      "mobile": true
-                    }
-
-                  },
-                  optionLabel: 'nameCode',
-                  optionValue: 'id',
-                  responseTransform: (res: any) => {
-                    const data = Array.isArray(res) ? res : (res?.data?.data || res?.data || []);
-                    return data.map((item: any) => ({
-                      ...item,
-                      fullName: item.nameCode || item.teamMember,
-                      phoneNumber: item.mobile
-                    }));
-                  }
-                }
-              },
-              {
-                name: 'name',
-                label: 'label.name',
-                colClass: 'col-span-12 md:col-span-6 lg:col-span-3',
-                linkedTo: 'employeeId',
-                linkedField: 'fullName',
-                config: {
-                  type: 'text',
-                  editable: false,
-                  validations: {
-                    required: true
-                  },
-                  errorMessages: {
-                    required: 'errorMessages.nameRequired'
-                  }
-                },
-                placeholder: 'placeholder.enterName'
-              },
-              {
-                name: 'email',
-                label: 'label.email',
-                colClass: 'col-span-12 md:col-span-6 lg:col-span-3',
-                linkedTo: 'employeeId',
-                linkedField: 'email',
-                config: {
-                  type: 'email',
-                  editable: false,
-                  validations: {
-                    // required: true,
-                    email: true
-                  },
-                  errorMessages: {
-                    required: 'errorMessages.emailRequired',
-                    email: 'errorMessages.emailInvalidFormat'
-                  }
-                },
-                placeholder: 'placeholder.enterEmail'
-              },
-              {
-                name: 'phone',
-                label: 'label.phone',
-                colClass: 'col-span-12 md:col-span-6 lg:col-span-3',
-                linkedTo: 'employeeId',
-                linkedField: 'phoneNumber',
-                config: {
-                  type: 'text',
-                  editable: false,
-                  validations: {
-                    required: true
-                  },
-                  errorMessages: {
-                    required: 'errorMessages.phoneRequired'
-                  }
-                },
-                placeholder: 'placeholder.enterPhone'
-              },
-              {
-                name: 'workGroupId',
-                label: 'label.workGroup',
-                colClass: 'col-span-12 md:col-span-6 lg:col-span-3',
-                config: {
-                  type: 'select',
-                  editable: true,
-                  validations: { required: true },
-                  errorMessages: { required: 'errorMessages.thisFieldRequired' }
-                },
-                placeholder: 'placeholder.selectWorkGroup',
-                options: {
-                  type: 'dynamic',
-                  endpoint: 'itemWorkGroup/search-itemWorkGroup',
-                  searchPayloadKey: 'itemWorkGroup.codeValue',
-                  payload: {
-                    sortBy: 'description',
-                    sortOrder: 'asc',
-                    select: {
-                      id: true,
-                      description: true,
-                      itemWorkGroup: {
-                        select: { id: true, codeValue: true }
-                      }
-                    }
-                  },
-                  responseTransform: (res: any) => {
-                    const data = res?.data?.data || res?.data || res || [];
-                    if (Array.isArray(data)) {
-                      data.forEach((item: any) => {
-                        item.displayLabel = item.itemWorkGroup?.codeValue || item.description || '';
-                      });
-                    }
-                    return data;
-                  },
-                  optionLabel: 'displayLabel',
-                  optionValue: 'id'
-                }
-              },
-              {
-                name: 'skillMatrix',
-                label: 'label.skillMatrix',
-                colClass: 'col-span-12',
-                config: {
-                  type: 'tabular',
-                  editable: true,
-                  tabular: {
-                    columns: [
-                      {
-                        name: 'workSubGroupId',
-                        label: 'label.workSubGroup',
-                        colClass: 'col-span-4',
-                        type: 'select',
-                        config: {
-                          editable: true,
-                          validations: { required: true },
-                          errorMessages: { required: 'errorMessages.thisFieldRequired' }
-                        },
-                        placeholder: 'placeholder.selectWorkSubGroup',
-                        options: {
-                          type: 'dependent',
-                          parentField: { field: 'workGroupId', mapTo: 'itemWorkGroupMasterId' },
-                          endpoint: 'itemWorkSubGroup/search-itemWorkSubGroup',
-                          payload: {
-                            page: 0,
-                            limit: 100,
-                            select: {
-                              id: true,
-                              itemWorkSubGroup: {
-                                select: {
-                                  id: true,
-                                  codeValue: true
-                                }
-                              }
-                            }
-                          },
-                          responseTransform: (res: any) => {
-                            const data = res?.data?.data || res?.data || res || [];
-                            if (Array.isArray(data)) {
-                              data.forEach((item: any) => {
-                                item.codeValue = item.itemWorkSubGroup?.codeValue || '';
-                              });
-                            }
-                            return data;
-                          },
-                          optionLabel: 'codeValue',
-                          optionValue: 'id'
-                        }
-                      },
-                      {
-                        name: 'skillLevelId',
-                        label: 'label.skillLevel',
-                        colClass: 'col-span-3',
-                        type: 'select',
-                        config: {
-                          editable: true,
-                          validations: { required: true },
-                          errorMessages: { required: 'errorMessages.thisFieldRequired' }
-                        },
-                        options: {
-                          type: 'dynamic',
-                          endpoint: 'quick/search-generalCode',
-                          payload: {
-                            filters: { codeType: 'SkillLevel' },
-                            sortBy: 'codeValue',
-                            sortOrder: 'asc'
-                          },
-                          optionLabel: 'codeValue',
-                          optionValue: 'id'
-                        },
-                        placeholder: 'placeholder.selectSkillLevel'
-                      },
-                      {
-                        name: 'fromDate',
-                        label: 'label.fromDate',
-                        type: 'date',
-                        colClass: 'col-span-2',
-                        validations: { required: true },
-                        errorMessages: { required: 'errorMessages.thisFieldRequired' },
-                        placeholder: 'placeholder.selectFromDate'
-                      },
-                      {
-                        name: 'toDate',
-                        label: 'label.toDate',
-                        type: 'date',
-                        colClass: 'col-span-3',
-                        validations: { required: false },
-                        errorMessages: { required: 'errorMessages.thisFieldRequired' },
-                        placeholder: 'placeholder.selectToDate'
-                      }
-                    ],
-                    allowAdd: true,
-                    allowEdit: true,
-                    allowDelete: true
-                  }
-                }
-              }
-            ]
-          }
-        ];
-      }
-      case 'preventive-schedule': {
-        return [
-          {
-            group: 'group.basicInformation',
-            fields: [
-              {
-                name: 'makeId',
-                label: 'label.vehicleMake',
-                colClass: 'col-span-12 md:col-span-6',
-                config: {
-                  type: 'select',
-                  editable: true,
-                  validations: { required: true },
-                  errorMessages: { required: 'errorMessages.thisFieldRequired' }
-                },
-                placeholder: 'placeholder.selectMake',
-                options: {
-                  type: 'dynamic',
-                  endpoint: 'oem/search-oem',
-                  optionLabel: 'nameCode',
-                  optionValue: 'id',
-                  payload: { sortBy: 'nameCode', sortOrder: 'asc' }
-                }
-              },
-              {
-                name: 'modelId',
-                label: 'label.vehicleModel',
-                colClass: 'col-span-12 md:col-span-6',
-                config: {
-                  type: 'select',
-                  editable: true,
-                  validations: { required: true },
-                  errorMessages: { required: 'errorMessages.thisFieldRequired' }
-                },
-                placeholder: 'placeholder.selectModel',
-                options: {
-                  type: 'dependent',
-                  parentField: 'makeId',
-                  endpoint: PRODUCT_MODEL_ENDPOINTS.GET_ALL,
-                  optionLabel: 'modelName',
-                  optionValue: 'id',
-                  payload: {
-                    sortBy: 'modelName',
-                    sortOrder: 'asc',
-                    select: { id: true, makeId: true, modelName: true }
-                  }
-                }
-              },
-              {
-                name: 'details',
-                label: 'label.scheduleDetails',
-                colClass: 'col-span-12',
-                config: {
-                  type: 'tabular',
-                  editable: true,
-                  tabular: {
-                    groupValidators: [
-                      (group: any): any => {
-                        const everyRunKmCtrl = group.get('everyRunKm');
-                        const periodDaysCtrl = group.get('periodDays');
-                        if (!everyRunKmCtrl || !periodDaysCtrl) return null;
-
-                        const everyRunKmVal = everyRunKmCtrl.value;
-                        const periodDaysVal = periodDaysCtrl.value;
-
-                        const hasKm = everyRunKmVal !== null && everyRunKmVal !== undefined && everyRunKmVal !== '';
-                        const hasPeriod = periodDaysVal !== null && periodDaysVal !== undefined && periodDaysVal !== '';
-
-                        if (!hasKm && !hasPeriod) {
-                          if (!everyRunKmCtrl.hasError('atLeastOneRequired')) {
-                            const currentErrors = { ...everyRunKmCtrl.errors, atLeastOneRequired: true };
-                            everyRunKmCtrl.setErrors(currentErrors);
-                          }
-                          if (!periodDaysCtrl.hasError('atLeastOneRequired')) {
-                            const currentErrors = { ...periodDaysCtrl.errors, atLeastOneRequired: true };
-                            periodDaysCtrl.setErrors(currentErrors);
-                          }
-                          return { atLeastOneRequired: true };
-                        } else {
-                          if (!hasKm) {
-                            everyRunKmCtrl.setValue(0, { emitEvent: false });
-                          }
-                          if (!hasPeriod) {
-                            periodDaysCtrl.setValue(0, { emitEvent: false });
-                          }
-
-                          if (everyRunKmCtrl.hasError('atLeastOneRequired')) {
-                            const errs = { ...everyRunKmCtrl.errors };
-                            delete errs['atLeastOneRequired'];
-                            everyRunKmCtrl.setErrors(Object.keys(errs).length ? errs : null);
-                          }
-                          if (periodDaysCtrl.hasError('atLeastOneRequired')) {
-                            const errs = { ...periodDaysCtrl.errors };
-                            delete errs['atLeastOneRequired'];
-                            periodDaysCtrl.setErrors(Object.keys(errs).length ? errs : null);
-                          }
-                          return null;
-                        }
-                      }
-                    ],
-                    columns: [
-                      {
-                        name: 'workGroupId',
-                        label: 'label.workGroup',
-                        colClass: 'col-span-3',
-                        type: 'select',
-                        config: {
-                          editable: true,
-                          validations: { required: true },
-                          errorMessages: { required: 'errorMessages.thisFieldRequired' }
-                        },
-                        options: {
-                          type: 'dynamic',
-                          endpoint: 'itemWorkSubGroup/search-itemWorkSubGroup',
-                          searchPayloadKey: "itemWorkSubGroup.codeValue",
-                          payload: {
-                            page: 0,
-                            limit: 25,
-                            "select": {
-                              "id": true,
-                              "itemWorkGroupMasterId": true,
-                              "itemWorkSubGroup": {
-                                "select": {
-                                  "id": true,
-                                  "codeType": true,
-                                  "codeValue": true
-                                }
-                              }
-                            },
-                            filters: {
-                              itemWorkGroupMaster: {
-                                itemWorkGroup: { codeValue: 'Fleet Maintenance' } // work group value form the sheet provided
-                              }
-                            }
-                          },
-                          responseTransform: (res: any) => {
-                            const data = res?.data?.data || res?.data || res || [];
-                            if (Array.isArray(data)) {
-                              data.forEach((item: any) => {
-                                item.codeValue = item.itemWorkSubGroup?.codeValue || item.codeValue || '';
-                              });
-                            }
-                            return data;
-                          },
-                          optionLabel: 'codeValue',
-                          optionValue: 'id'
-                        },
-                        placeholder: 'placeholder.selectWorkGroup'
-                      },
-                      {
-                        name: 'workItemId',
-                        label: 'label.workItem',
-                        colClass: 'col-span-3',
-                        type: 'select',
-                        config: {
-                          editable: true,
-                          validations: { required: true },
-                          errorMessages: { required: 'errorMessages.thisFieldRequired' }
-                        },
-                        options: {
-                          type: 'dependent',
-                          parentField: { field: 'workGroupId', mapTo: 'workSubGroupId' },
-                          endpoint: 'item/search-item',
-                          searchPayloadKey: 'nameCode',
-                          payload: {
-                            page: 0,
-                            limit: 25,
-                            sortBy: 'createdAt',
-                            sortOrder: 'desc',
-                            select: {
-                              id: true,
-                              nameCode: true,
-                              itemId: true,
-                              workSubGroupId: true,
-                              workSubGroup: true,
-                              item: true,
-                            }
-                          },
-                          optionLabel: 'nameCode',
-                          optionValue: 'id'
-                        },
-                        placeholder: 'placeholder.selectWorkItem'
-                      },
-                      {
-                        name: 'everyRunKm',
-                        label: 'label.everyRunKm',
-                        colClass: 'col-span-2',
-                        type: 'number',
-                        validations: { min: 0 },
-                        errorMessages: { min: 'errorMessages.minValidationWithField', atLeastOneRequired: 'errorMessages.atLeastOneRequired' },
-                        placeholder: 'placeholder.everyRunKmPlaceholder'
-                      },
-                      {
-                        name: 'periodDays',
-                        label: 'label.periodDays',
-                        colClass: 'col-span-2',
-                        defaultValue: 0,
-                        type: 'number',
-                        validations: { min: 0, pattern: '^[0-9]+$' },
-                        errorMessages: { min: 'errorMessages.minValidationWithField', pattern: 'errorMessages.periodDaysInteger', atLeastOneRequired: 'errorMessages.atLeastOneRequired' },
-                        placeholder: 'placeholder.periodDaysPlaceholder'
-                      },
-                      {
-                        name: 'mandatory',
-                        label: 'label.mandatory',
-                        colClass: 'col-span-2',
-                        type: 'checkbox',
-                        defaultValue: true
-                      }
-                    ],
-                    allowAdd: true,
-                    allowEdit: true,
-                    allowDelete: true
-                  }
-                }
-              }
-            ]
-          }
-        ];
-      }
       case 'item-work-group': {
         return [
           {
@@ -19151,7 +18581,6 @@ export class MasterFieldConfigService {
                   optionLabel: 'label',
                   optionValue: 'value',
                   searchPayloadKey: 'product.codeValue',
-                  searchPayloadType: 'array',
                   payload: {
                     select: {
                       productId: true,
@@ -19159,15 +18588,23 @@ export class MasterFieldConfigService {
                       nameCode: true,
                       id: true
                     },
-                    sortBy: 'product.codeValue',
-                    sortOrder: 'asc'
                   },
                   responseTransform: (res: any) => {
-                    const data = res?.data?.data || res?.data || res || [];
-                    return data.map((item: any) => ({
-                      label: item?.product?.codeValue || '',
-                      value: item?.product?.id || ''
-                    }));
+                    const data = res?.data?.data || [];
+                    if (!Array.isArray(data)) {
+                      return [];
+                    }
+                    return data
+                      .map((item: any) => ({
+                        label: item?.product?.codeValue || '',
+                        value: item?.product?.id || ''
+                      }))
+                      .sort((a: any, b: any) =>
+                        a.label.localeCompare(b.label, undefined, {
+                          sensitivity: 'base',
+                          numeric: true
+                        })
+                      );
                   }
                 },
                 placeholder: 'Select a product name'
@@ -20262,8 +19699,6 @@ export class MasterFieldConfigService {
                   endpoint: 'itemWorkGroup/search-itemWorkGroup',
                   searchPayloadKey: 'description',
                   payload: {
-                    sortBy: 'description',
-                    sortOrder: 'asc',
                     select: {
                       id: true,
                       description: true,
@@ -20274,11 +19709,23 @@ export class MasterFieldConfigService {
                   },
                   responseTransform: (res: any) => {
                     const data = res?.data?.data || res?.data || res || [];
+
                     if (Array.isArray(data)) {
                       data.forEach((item: any) => {
-                        item.displayLabel = item.itemWorkGroup?.codeValue || item.description || '';
+                        item.displayLabel =
+                          item.itemWorkGroup?.codeValue ||
+                          item.description ||
+                          '';
                       });
+
+                      data.sort((a: any, b: any) =>
+                        a.displayLabel.localeCompare(b.displayLabel, undefined, {
+                          sensitivity: 'base',
+                          numeric: true
+                        })
+                      );
                     }
+
                     return data;
                   },
                   optionLabel: 'displayLabel',
@@ -20305,7 +19752,7 @@ export class MasterFieldConfigService {
                   searchPayloadType: 'array',
                   payload: {
                     page: 0,
-                    limit: 50,
+                    limit: 10,
                     select: {
                       id: true,
                       itemWorkSubGroup: {
@@ -20323,7 +19770,14 @@ export class MasterFieldConfigService {
                       data.forEach((item: any) => {
                         item.codeValue = item.itemWorkSubGroup?.codeValue || '';
                       });
+
+                      data.sort((a: any, b: any) =>
+                        a.codeValue.localeCompare(b.codeValue, undefined, {
+                          sensitivity: 'base'
+                        })
+                      );
                     }
+
                     return data;
                   },
                   optionLabel: 'codeValue',
@@ -20646,7 +20100,7 @@ export class MasterFieldConfigService {
                   type: 'dynamic',
                   endpoint: 'hsnCode/search-hsnCode',
                   payload: {
-                    sortBy: 'hsnSacCode',
+                    sortBy: 'description',
                     sortOrder: 'asc',
                     "select": {
                       "id": true,
