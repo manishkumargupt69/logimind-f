@@ -1,0 +1,585 @@
+<div class="tyre-jobsheet-create-container">
+  <div class="form-container p-2">
+    <p-card styleClass="form-card">
+
+      <!-- Top Control Bar (No back arrow) -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-3 mb-4 rounded-xl bg-surface-50 dark:bg-surface-800 border border-surface-200 dark:border-surface-700">
+        <div>
+          <div class="flex items-center space-x-2">
+            <span class="px-2 py-0.5 bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 rounded text-xs font-medium">
+              {{ isViewOnly() ? t('buttons.view', 'View') : t('buttons.update', 'Edit') }}
+            </span>
+            <h2 class="text-base sm:text-lg font-semibold text-surface-900 dark:text-surface-0">
+              {{ t('label.tyreJobSheetManagement', 'Job Sheet - Tyre Maintenance') }}
+            </h2>
+          </div>
+          <p class="text-xs text-surface-500 dark:text-surface-400 mt-0.5">
+            {{ t('label.tyreDetailsAndWpLog', 'Capture wheel position parameters, inflation pressures, non-skid depths, and tyre life details.') }}
+          </p>
+        </div>
+
+        <!-- View Switcher Buttons -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button pButton type="button" (click)="switchView('form')"
+            [label]="t('tabs.jobSheetForm', 'JobSheet Form')"
+            icon="pi pi-file"
+            [class]="activeView() === 'form' ? 'p-button-sm p-button-primary' : 'p-button-sm p-button-outlined p-button-secondary'">
+          </button>
+
+          <button pButton type="button" (click)="switchView('visual')"
+            [label]="t('tabs.visualTyreMap', 'Visual Tyre Map')"
+            icon="pi pi-sitemap"
+            [class]="activeView() === 'visual' ? 'p-button-sm p-button-primary' : 'p-button-sm p-button-outlined p-button-secondary'">
+          </button>
+        </div>
+      </div>
+
+      <!-- Loading State -->
+      <div *ngIf="isLoading()" class="flex items-center justify-center p-8 bg-surface-0 dark:bg-surface-900 rounded-xl border border-surface-200 dark:border-surface-800 text-surface-500">
+        <i class="pi pi-spin pi-spinner text-xl mr-2 text-primary-500"></i>
+        <span>{{ t('dialogs.loading', 'Loading Tyre JobSheet details...') }}</span>
+      </div>
+
+      <form [formGroup]="form" *ngIf="!isLoading()" (ngSubmit)="saveTyreReadings()">
+
+        <!-- ══════════════════════════════════════════════════════════════════
+             TAB 1: JOBSHEET FORM VIEW
+             ══════════════════════════════════════════════════════════════════ -->
+        <div [hidden]="activeView() !== 'form'" class="space-y-4">
+
+          <!-- Section 1: Vehicle & JobSheet Details Header (Read-Only) -->
+          <div class="bg-surface-0 dark:bg-surface-900 rounded-xl border border-surface-200 dark:border-surface-800 overflow-hidden">
+            <div class="bg-surface-50 dark:bg-surface-800 px-4 py-2.5 border-b border-surface-200 dark:border-surface-700 flex items-center justify-between">
+              <div class="flex items-center space-x-2">
+                <i class="pi pi-info-circle text-primary-500 text-sm"></i>
+                <span class="font-medium text-sm text-surface-800 dark:text-surface-100">
+                  1. {{ t('group.vehicleTripInformation', 'Vehicle & JobSheet Details Header') }}
+                </span>
+              </div>
+              <span class="text-xs text-surface-500 dark:text-surface-400 bg-surface-200 dark:bg-surface-700 px-2 py-0.5 rounded font-mono">
+                Sec 6.0
+              </span>
+            </div>
+
+            <div class="p-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+              <!-- Hub Location (Read-Only) -->
+              <div>
+                <label class="block text-xs font-medium text-surface-700 dark:text-surface-200 mb-1">
+                  {{ t('label.hubLocation', 'Hub Location') }}
+                </label>
+                <input type="text" [value]="form.get('locationName')?.value || '—'" readonly
+                  class="w-full bg-surface-100 dark:bg-surface-800 border border-surface-300 dark:border-surface-700 rounded-md px-3 py-1.5 text-xs text-surface-700 dark:text-surface-300 cursor-not-allowed">
+              </div>
+
+              <!-- Tyre Jobsheet # (Read-Only) -->
+              <div>
+                <label class="block text-xs font-medium text-surface-700 dark:text-surface-200 mb-1">
+                  {{ t('label.tyreJobSheetNumber', 'Tyre Jobsheet #') }}
+                </label>
+                <input type="text" formControlName="tyrejobSheetNumber" readonly
+                  class="w-full bg-surface-100 dark:bg-surface-800 border border-surface-300 dark:border-surface-700 rounded-md px-3 py-1.5 text-xs font-mono text-surface-700 dark:text-surface-300 cursor-not-allowed">
+              </div>
+
+              <!-- Vehicle # (Read-Only) -->
+              <div>
+                <label class="block text-xs font-medium text-surface-700 dark:text-surface-200 mb-1">
+                  {{ t('label.vehicle', 'Vehicle #') }}
+                </label>
+                <input type="text" formControlName="vehicleNumber" readonly
+                  class="w-full bg-surface-100 dark:bg-surface-800 border border-surface-300 dark:border-surface-700 rounded-md px-3 py-1.5 text-xs text-surface-700 dark:text-surface-300 cursor-not-allowed">
+              </div>
+
+              <!-- JobSheet Type (Read-Only) -->
+              <div>
+                <label class="block text-xs font-medium text-surface-700 dark:text-surface-200 mb-1">
+                  {{ t('label.type', 'Type') }}
+                </label>
+                <input type="text" formControlName="type" readonly
+                  class="w-full bg-surface-100 dark:bg-surface-800 border border-surface-300 dark:border-surface-700 rounded-md px-3 py-1.5 text-xs text-surface-700 dark:text-surface-300 cursor-not-allowed">
+              </div>
+
+              <!-- Vehicle Model (Read-Only) -->
+              <div>
+                <label class="block text-xs font-medium text-surface-700 dark:text-surface-200 mb-1">
+                  {{ t('label.model', 'Vehicle Model') }}
+                </label>
+                <input type="text" formControlName="modelName" readonly
+                  class="w-full bg-surface-100 dark:bg-surface-800 border border-surface-300 dark:border-surface-700 rounded-md px-3 py-1.5 text-xs text-surface-700 dark:text-surface-300 cursor-not-allowed">
+              </div>
+
+              <!-- Vehicle Tyre Count (Read-Only) -->
+              <div>
+                <label class="block text-xs font-medium text-surface-700 dark:text-surface-200 mb-1">
+                  {{ t('label.vehicleTyreCount', 'Vehicle Tyre Count (Master)') }}
+                </label>
+                <input type="text" [value]="(form.get('totalTyres')?.value || 6) + ' (+1 Stepney)'" readonly
+                  class="w-full bg-surface-100 dark:bg-surface-800 border border-surface-300 dark:border-surface-700 rounded-md px-3 py-1.5 text-xs text-surface-700 dark:text-surface-300 cursor-not-allowed">
+              </div>
+
+              <!-- Driver Details (Read-Only) -->
+              <div>
+                <label class="block text-xs font-medium text-surface-700 dark:text-surface-200 mb-1">
+                  {{ t('label.driverDetails', 'Driver Details') }}
+                </label>
+                <input type="text" formControlName="driverName" readonly
+                  class="w-full bg-surface-100 dark:bg-surface-800 border border-surface-300 dark:border-surface-700 rounded-md px-3 py-1.5 text-xs text-surface-700 dark:text-surface-300 cursor-not-allowed">
+              </div>
+
+              <!-- Driver License Expiry (Read-Only) -->
+              <div>
+                <label class="block text-xs font-medium text-surface-700 dark:text-surface-200 mb-1">
+                  {{ t('label.driverLicExpiry', 'Driver Lic. Expiry') }}
+                </label>
+                <input type="text" formControlName="driverLicExpiry" readonly
+                  class="w-full bg-surface-100 dark:bg-surface-800 border border-surface-300 dark:border-surface-700 rounded-md px-3 py-1.5 text-xs text-surface-700 dark:text-surface-300 cursor-not-allowed">
+              </div>
+
+              <!-- Vehicle In Date (Read-Only) -->
+              <div>
+                <label class="block text-xs font-medium text-surface-700 dark:text-surface-200 mb-1">
+                  {{ t('label.vehicleInDate', 'Vehicle In Date') }}
+                </label>
+                <input type="text" [value]="formatDateDisplay(form.get('vehicleInDate')?.value)" readonly
+                  class="w-full bg-surface-100 dark:bg-surface-800 border border-surface-300 dark:border-surface-700 rounded-md px-3 py-1.5 text-xs font-mono text-surface-700 dark:text-surface-300 cursor-not-allowed">
+              </div>
+
+              <!-- Previous KM Reading (Read-Only) -->
+              <div>
+                <label class="block text-xs font-medium text-surface-700 dark:text-surface-200 mb-1">
+                  {{ t('label.prevKmReading', 'Previous KM Reading') }}
+                </label>
+                <input type="number" formControlName="prevKmReading" readonly
+                  class="w-full bg-surface-100 dark:bg-surface-800 border border-surface-300 dark:border-surface-700 rounded-md px-3 py-1.5 text-xs font-mono text-surface-700 dark:text-surface-300 cursor-not-allowed">
+              </div>
+
+              <!-- Current Odometer KM (Read-Only) -->
+              <div>
+                <label class="block text-xs font-medium text-surface-700 dark:text-surface-200 mb-1">
+                  {{ t('label.currentOdometerKm', 'Current Odometer KM') }}
+                </label>
+                <input type="number" formControlName="kmReading" readonly
+                  class="w-full bg-surface-100 dark:bg-surface-800 border border-surface-300 dark:border-surface-700 rounded-md px-3 py-1.5 text-xs font-mono text-surface-700 dark:text-surface-300 cursor-not-allowed">
+              </div>
+
+              <!-- Add KM / Total Run KM (Read-Only) -->
+              <div>
+                <label class="block text-xs font-medium text-surface-700 dark:text-surface-200 mb-1">
+                  {{ t('label.addKmTotalRunKm', 'Add KM / Total Run KM') }}
+                </label>
+                <div class="grid grid-cols-2 gap-2">
+                  <input type="number" formControlName="addKmRun" readonly placeholder="Add KM"
+                    class="w-full bg-surface-100 dark:bg-surface-800 border border-surface-300 dark:border-surface-700 rounded-md px-2 py-1.5 text-xs font-mono cursor-not-allowed">
+                  <input type="number" formControlName="kmRun" readonly
+                    class="w-full bg-surface-100 dark:bg-surface-800 border border-surface-300 dark:border-surface-700 rounded-md px-2 py-1.5 text-xs font-mono text-surface-700 dark:text-surface-300 cursor-not-allowed">
+                </div>
+              </div>
+
+              <!-- Expected Completion Date (Read-Only) -->
+              <div>
+                <label class="block text-xs font-medium text-surface-700 dark:text-surface-200 mb-1">
+                  {{ t('label.expectedCompletionDate', 'Expected Completion Date') }}
+                </label>
+                <input type="text" [value]="formatDateDisplay(form.get('expectedCompletionDate')?.value)" readonly
+                  class="w-full bg-surface-100 dark:bg-surface-800 border border-surface-300 dark:border-surface-700 rounded-md px-3 py-1.5 text-xs font-mono text-surface-700 dark:text-surface-300 cursor-not-allowed">
+              </div>
+
+              <!-- Tyre Supervisor (Read-Only) -->
+              <div>
+                <label class="block text-xs font-medium text-surface-700 dark:text-surface-200 mb-1">
+                  {{ t('label.tyreSupervisor', 'Tyre Supervisor') }}
+                </label>
+                <input type="text" [value]="form.get('tyreSupervisorName')?.value || '—'" readonly
+                  class="w-full bg-surface-100 dark:bg-surface-800 border border-surface-300 dark:border-surface-700 rounded-md px-3 py-1.5 text-xs text-surface-700 dark:text-surface-300 cursor-not-allowed">
+              </div>
+
+              <!-- Actual Completion Date (Read-Only) -->
+              <div>
+                <label class="block text-xs font-medium text-surface-700 dark:text-surface-200 mb-1">
+                  {{ t('label.actualCompletionDate', 'Actual Completion Date') }}
+                </label>
+                <input type="text" [value]="formatDateDisplay(form.get('actualCompletionDate')?.value)" readonly
+                  class="w-full bg-surface-100 dark:bg-surface-800 border border-surface-300 dark:border-surface-700 rounded-md px-3 py-1.5 text-xs font-mono text-surface-700 dark:text-surface-300 cursor-not-allowed">
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Section 2: Tyre Details Grid (Sec 6.1) with Shared SortableFilterTableComponent -->
+          <div class="bg-surface-0 dark:bg-surface-900 rounded-xl border border-surface-200 dark:border-surface-800 overflow-hidden">
+
+            <div class="bg-surface-50 dark:bg-surface-800 px-4 py-2.5 border-b border-surface-200 dark:border-surface-700 flex items-center justify-between">
+              <div class="flex items-center space-x-2">
+                <i class="pi pi-circle text-primary-500 text-sm"></i>
+                <span class="font-medium text-sm text-surface-800 dark:text-surface-100">
+                  2. {{ t('label.tyreDetailsAndWpLog', 'Tyre Details & Wheel Position (WP) Log') }}
+                </span>
+              </div>
+              <span class="text-xs text-surface-500 dark:text-surface-400">
+                {{ t('label.totalTyres', 'Total Tyres') }}: <strong class="text-surface-900 dark:text-surface-0">{{ tyresArray.length }}</strong>
+              </span>
+            </div>
+
+            <!-- Sortable Filter Table Component Integration -->
+            <div class="p-2">
+              <app-sortable-filter-table
+                [columns]="tyreTableColumns"
+                [data]="tyresArray.controls"
+                [cellTemplates]="{
+                  index: indexTpl,
+                  tyreNumber: tyreNumberTpl,
+                  sol: solTpl,
+                  makeModel: makeModelTpl,
+                  lastWp: lastWpTpl,
+                  lastDate: lastDateTpl,
+                  lastPsi: lastPsiTpl,
+                  lastNsd: lastNsdTpl,
+                  currentWp: currentWpTpl,
+                  currentDate: currentDateTpl,
+                  currentPsi: currentPsiTpl,
+                  currentNsd: currentNsdTpl,
+                  prevKm: prevKmTpl,
+                  totalKm: totalKmTpl
+                }"
+                [rowsVisible]="15"
+                [emptyMessage]="t('common.noDataFound', 'No tyres found on this job sheet.')">
+              </app-sortable-filter-table>
+
+              <!-- Cell Template: Index (Read-Only) -->
+              <ng-template #indexTpl let-ctrl let-origIdx="origIdx">
+                <span class="text-surface-600 dark:text-surface-300 text-xs">{{ origIdx + 1 }}</span>
+              </ng-template>
+
+              <!-- Cell Template: Tyre Number (Read-Only) -->
+              <ng-template #tyreNumberTpl let-ctrl>
+                <span class="font-mono text-surface-800 dark:text-surface-200 text-xs font-medium">
+                  {{ ctrl.get('tyreNumber')?.value || '—' }}
+                </span>
+              </ng-template>
+
+              <!-- Cell Template: S / O / L Flags (Read-Only) -->
+              <ng-template #solTpl let-ctrl>
+                <div class="flex items-center justify-center space-x-2 text-xs text-surface-600 dark:text-surface-300">
+                  <span [title]="'Stepney Tyre'">S: <strong>{{ ctrl.get('stepney')?.value ? 'Yes' : 'No' }}</strong></span>
+                  <span [title]="'Old Tyre'">O: <strong>{{ ctrl.get('old')?.value ? 'Yes' : 'No' }}</strong></span>
+                  <span [title]="'Tyre Life'">L: <strong>{{ ctrl.get('life')?.value ?? 0 }}</strong></span>
+                </div>
+              </ng-template>
+
+              <!-- Cell Template: Make & Model (Read-Only) -->
+              <ng-template #makeModelTpl let-ctrl>
+                <span class="text-surface-700 dark:text-surface-200 text-xs">
+                  {{ (ctrl.get('make')?.value || '') + (ctrl.get('model')?.value ? (' / ' + ctrl.get('model')?.value) : '') || '—' }}
+                </span>
+              </ng-template>
+
+              <!-- Cell Template: Last WP (Display only) -->
+              <ng-template #lastWpTpl let-ctrl>
+                <span class="text-surface-700 dark:text-surface-200 text-xs">
+                  {{ ctrl.get('lastWp')?.value || getWpCodeById(ctrl.get('lastWheelPositionId')?.value) || '—' }}
+                </span>
+              </ng-template>
+
+              <!-- Cell Template: Last Date (Display only) -->
+              <ng-template #lastDateTpl let-ctrl>
+                <span class="text-surface-700 dark:text-surface-200 text-xs">
+                  {{ ctrl.get('lastWPDate')?.value || ctrl.get('lastDate')?.value || '—' }}
+                </span>
+              </ng-template>
+
+              <!-- Cell Template: Last PSI (Display only) -->
+              <ng-template #lastPsiTpl let-ctrl>
+                <span class="text-surface-700 dark:text-surface-200 text-xs">
+                  {{ ctrl.get('lastPSI')?.value != null ? ctrl.get('lastPSI')?.value : (ctrl.get('lastPsi')?.value != null ? ctrl.get('lastPsi')?.value : '—') }}
+                </span>
+              </ng-template>
+
+              <!-- Cell Template: Last NSD (Display only) -->
+              <ng-template #lastNsdTpl let-ctrl>
+                <span class="text-surface-700 dark:text-surface-200 text-xs">
+                  {{ (ctrl.get('lastNSD')?.value != null ? (ctrl.get('lastNSD')?.value + ' mm') : (ctrl.get('lastNsd')?.value != null ? (ctrl.get('lastNsd')?.value + ' mm') : '—')) }}
+                </span>
+              </ng-template>
+
+              <!-- Cell Template: Current WP Input (EDITABLE) -->
+              <ng-template #currentWpTpl let-ctrl>
+                <div [formGroup]="$any(ctrl)">
+                  <app-lazy-dropdown
+                    [endpoint]="wheelPositionEndpoint"
+                    [payload]="wheelPositionPayload"
+                    optionLabel="codeValue"
+                    optionValue="id"
+                    [labelField]="'codeValue'"
+                    [value]="ctrl.get('currentWheelPositionId')?.value"
+                    [selectedOptionData]="getWheelPositionOption(ctrl.get('currentWheelPositionId')?.value, ctrl.get('currentWp')?.value)"
+                    [disabled]="isViewOnly()"
+                    [placeholder]="t('placeholder.selectWp', 'Select WP')"
+                    (optionSelect)="onLazyWheelPositionSelect(ctrl, $event)"
+                    (valueChange)="onLazyWheelPositionChange(ctrl, $event)">
+                  </app-lazy-dropdown>
+                </div>
+              </ng-template>
+
+              <!-- Cell Template: Current Date Input (EDITABLE) -->
+              <ng-template #currentDateTpl let-ctrl>
+                <div [formGroup]="$any(ctrl)">
+                  <p-datepicker
+                    formControlName="currentWPDate"
+                    dateFormat="yy-mm-dd"
+                    [showIcon]="true"
+                    appendTo="body"
+                    styleClass="w-full text-xs"
+                    [disabled]="isViewOnly()"
+                    placeholder="YYYY-MM-DD">
+                  </p-datepicker>
+                </div>
+              </ng-template>
+
+              <!-- Cell Template: Current PSI Input (EDITABLE) -->
+              <ng-template #currentPsiTpl let-ctrl>
+                <div [formGroup]="$any(ctrl)">
+                  <input type="number" formControlName="currentPSI" placeholder="PSI" [readonly]="isViewOnly()"
+                    class="w-full border border-surface-300 dark:border-surface-700 rounded px-1.5 py-1 text-xs font-mono text-center text-surface-800 dark:text-surface-200 bg-surface-0 dark:bg-surface-900">
+                </div>
+              </ng-template>
+
+              <!-- Cell Template: Current NSD Input (EDITABLE) -->
+              <ng-template #currentNsdTpl let-ctrl>
+                <div [formGroup]="$any(ctrl)">
+                  <input type="number" formControlName="currentNSD" placeholder="NSD" [readonly]="isViewOnly()"
+                    [ngClass]="((ctrl.get('currentNSD')?.value ?? ctrl.get('nsd')?.value) && (ctrl.get('currentNSD')?.value ?? ctrl.get('nsd')?.value) <= 3) ? 'bg-amber-50 dark:bg-amber-950/40 border-amber-400 text-amber-900 dark:text-amber-200' : 'border-surface-300 dark:border-surface-700 bg-surface-0 dark:bg-surface-900 text-surface-800 dark:text-surface-200'"
+                    class="w-full border rounded px-1.5 py-1 text-xs font-mono text-center">
+                </div>
+              </ng-template>
+
+              <!-- Cell Template: Prev KM Input (Read-Only) -->
+              <ng-template #prevKmTpl let-ctrl>
+                <span class="text-surface-700 dark:text-surface-200 text-xs font-mono text-center block">
+                  {{ ctrl.get('prevKmRun')?.value ?? 0 }}
+                </span>
+              </ng-template>
+
+              <!-- Cell Template: Total KM Input (Read-Only) -->
+              <ng-template #totalKmTpl let-ctrl>
+                <span class="text-surface-700 dark:text-surface-200 text-xs font-mono text-center block">
+                  {{ ctrl.get('totalKmRun')?.value ?? 0 }}
+                </span>
+              </ng-template>
+            </div>
+
+            <!-- Summary Footer in Table -->
+            <div class="bg-surface-50 dark:bg-surface-800 px-4 py-2.5 border-t border-surface-200 dark:border-surface-700 flex flex-wrap items-center justify-between text-xs text-surface-600 dark:text-surface-300 gap-4">
+              <div class="flex items-center space-x-4">
+                <span>
+                  {{ t('label.totalTyres', 'Total Tyres') }}:
+                  <span class="font-medium text-surface-900 dark:text-surface-0">{{ tyresArray.length }}</span>
+                </span>
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-xs bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-300">
+                  <i class="pi pi-exclamation-triangle mr-1 text-xs"></i>
+                  {{ t('label.nsdWarningNote', 'NSD < 3mm flagged as warning') }}
+                </span>
+              </div>
+              <div class="flex items-center space-x-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>
+                <span class="text-xs">{{ t('label.good', 'Good') }}</span>
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block ml-2"></span>
+                <span class="text-xs">{{ t('label.warning', 'Warning') }}</span>
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block ml-2"></span>
+                <span class="text-xs">{{ t('label.critical', 'Critical') }}</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- ══════════════════════════════════════════════════════════════════
+             TAB 2: VISUAL TYRE MAP VIEW
+             ══════════════════════════════════════════════════════════════════ -->
+        <div [hidden]="activeView() !== 'visual'" class="space-y-4">
+          <div class="bg-surface-0 dark:bg-surface-900 rounded-xl border border-surface-200 dark:border-surface-800 p-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+              <div>
+                <h3 class="font-medium text-surface-900 dark:text-surface-0 text-sm">
+                  {{ t('label.vehicleChassisWheelLayout', 'Vehicle Chassis Wheel Layout Diagram') }}
+                </h3>
+                <p class="text-xs text-surface-500 dark:text-surface-400">
+                  Visual mapping for vehicle <span class="font-medium text-primary-500">{{ form.get('vehicleNumber')?.value || '—' }}</span>
+                  ({{ form.get('totalTyres')?.value || 6 }}-Wheeler Config)
+                </p>
+              </div>
+              <div class="flex items-center space-x-3 text-xs">
+                <span class="flex items-center"><span class="w-2.5 h-2.5 rounded bg-emerald-500 mr-1.5"></span> {{ t('label.normal', 'Normal') }}</span>
+                <span class="flex items-center"><span class="w-2.5 h-2.5 rounded bg-amber-500 mr-1.5"></span> {{ t('label.lowPressureNsd', 'Low Pressure/NSD') }}</span>
+                <span class="flex items-center"><span class="w-2.5 h-2.5 rounded bg-purple-500 mr-1.5"></span> {{ t('label.stepney', 'Stepney') }}</span>
+              </div>
+            </div>
+
+            <!-- Chassis Diagram Grid Container -->
+            <div class="relative bg-slate-950 rounded-2xl p-6 sm:p-8 max-w-3xl mx-auto text-white overflow-hidden shadow-2xl border border-slate-800">
+
+              <!-- Truck Cabin / Front Outline -->
+              <div class="w-48 h-14 border-2 border-slate-700 bg-slate-800/70 rounded-t-2xl mx-auto flex items-center justify-center text-xs font-medium text-slate-300 mb-6 shadow-inner">
+                <i class="pi pi-truck text-lg mr-2 text-blue-400"></i>
+                <span>{{ t('label.cabinFront', 'CABIN / FRONT') }}</span>
+              </div>
+
+              <!-- Axle 1: Steer Axle (Front Left & Front Right) -->
+              <div class="mb-8">
+                <div class="text-[10px] text-center text-slate-400 font-mono mb-2 uppercase tracking-widest">
+                  {{ t('label.frontAxleSteer', 'Front Axle (Steer)') }}
+                </div>
+                <div class="flex justify-between items-center max-w-xl mx-auto px-4">
+                  <!-- FL -->
+                  <div [ngClass]="getVisualTyreData('FL').statusClass" class="w-36 bg-slate-900 border rounded-lg p-2.5 text-center transition">
+                    <div class="text-xs font-medium text-emerald-400">FL (Front Left)</div>
+                    <div class="text-xs font-mono text-slate-200 mt-0.5">{{ getVisualTyreData('FL').id }}</div>
+                    <div class="flex justify-around text-[10px] mt-1.5 bg-slate-950/80 p-1 rounded text-slate-300">
+                      <span>PSI: {{ getVisualTyreData('FL').psi }}</span>
+                      <span>NSD: {{ getVisualTyreData('FL').nsd }}</span>
+                    </div>
+                  </div>
+
+                  <!-- Axle Bar -->
+                  <div class="flex-1 h-2 bg-slate-700 mx-3 rounded-full"></div>
+
+                  <!-- FR -->
+                  <div [ngClass]="getVisualTyreData('FR').statusClass" class="w-36 bg-slate-900 border rounded-lg p-2.5 text-center transition">
+                    <div class="text-xs font-medium text-emerald-400">FR (Front Right)</div>
+                    <div class="text-xs font-mono text-slate-200 mt-0.5">{{ getVisualTyreData('FR').id }}</div>
+                    <div class="flex justify-around text-[10px] mt-1.5 bg-slate-950/80 p-1 rounded text-slate-300">
+                      <span>PSI: {{ getVisualTyreData('FR').psi }}</span>
+                      <span>NSD: {{ getVisualTyreData('FR').nsd }}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Axle 2: Drive Axle 1 (Dual Wheels) -->
+              <div class="mb-8">
+                <div class="text-[10px] text-center text-slate-400 font-mono mb-2 uppercase tracking-widest">
+                  {{ t('label.driveAxle1', 'Drive Axle 1 (Dual Wheels)') }}
+                </div>
+                <div class="flex justify-between items-center max-w-xl mx-auto">
+                  <!-- Left Duals (D1LO / RL1 & D1LI / RL2) -->
+                  <div class="flex space-x-2">
+                    <div [ngClass]="getVisualTyreData('D1LO').statusClass" class="w-28 bg-slate-900 border rounded-lg p-2 text-center">
+                      <div class="text-[11px] font-medium text-emerald-400">D1LO (Outer)</div>
+                      <div class="text-[10px] font-mono text-slate-200">{{ getVisualTyreData('D1LO').id }}</div>
+                      <div class="text-[10px] mt-1 text-slate-400">{{ getVisualTyreData('D1LO').psi }} | {{ getVisualTyreData('D1LO').nsd }}</div>
+                    </div>
+                    <div [ngClass]="getVisualTyreData('D1LI').statusClass" class="w-28 bg-slate-900 border rounded-lg p-2 text-center">
+                      <div class="text-[11px] font-medium text-emerald-400">D1LI (Inner)</div>
+                      <div class="text-[10px] font-mono text-slate-200">{{ getVisualTyreData('D1LI').id }}</div>
+                      <div class="text-[10px] mt-1 text-slate-400">{{ getVisualTyreData('D1LI').psi }} | {{ getVisualTyreData('D1LI').nsd }}</div>
+                    </div>
+                  </div>
+
+                  <!-- Axle Bar -->
+                  <div class="flex-1 h-2 bg-slate-700 mx-3 rounded-full"></div>
+
+                  <!-- Right Duals (D1RI / RR2 & D1RO / RR1) -->
+                  <div class="flex space-x-2">
+                    <div [ngClass]="getVisualTyreData('D1RI').statusClass" class="w-28 bg-slate-900 border rounded-lg p-2 text-center">
+                      <div class="text-[11px] font-medium text-emerald-400">D1RI (Inner)</div>
+                      <div class="text-[10px] font-mono text-slate-200">{{ getVisualTyreData('D1RI').id }}</div>
+                      <div class="text-[10px] mt-1 text-slate-400">{{ getVisualTyreData('D1RI').psi }} | {{ getVisualTyreData('D1RI').nsd }}</div>
+                    </div>
+                    <div [ngClass]="getVisualTyreData('D1RO').statusClass" class="w-28 bg-slate-900 border rounded-lg p-2 text-center">
+                      <div class="text-[11px] font-medium text-emerald-400">D1RO (Outer)</div>
+                      <div class="text-[10px] font-mono text-slate-200">{{ getVisualTyreData('D1RO').id }}</div>
+                      <div class="text-[10px] mt-1 text-slate-400">{{ getVisualTyreData('D1RO').psi }} | {{ getVisualTyreData('D1RO').nsd }}</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Axle 3: Drive Axle 2 (Dual Wheels) — Displayed if total tyres >= 10 -->
+              <div *ngIf="(form.get('totalTyres')?.value || 6) >= 10" class="mb-8">
+                <div class="text-[10px] text-center text-slate-400 font-mono mb-2 uppercase tracking-widest">
+                  {{ t('label.driveAxle2', 'Drive Axle 2 (Dual Wheels)') }}
+                </div>
+                <div class="flex justify-between items-center max-w-xl mx-auto">
+                  <!-- Left Duals (D2LO & D2LI) -->
+                  <div class="flex space-x-2">
+                    <div [ngClass]="getVisualTyreData('D2LO').statusClass" class="w-28 bg-slate-900 border rounded-lg p-2 text-center">
+                      <div class="text-[11px] font-medium text-emerald-400">D2LO (Outer)</div>
+                      <div class="text-[10px] font-mono text-slate-200">{{ getVisualTyreData('D2LO').id }}</div>
+                      <div class="text-[10px] mt-1 text-slate-400">{{ getVisualTyreData('D2LO').psi }} | {{ getVisualTyreData('D2LO').nsd }}</div>
+                    </div>
+                    <div [ngClass]="getVisualTyreData('D2LI').statusClass" class="w-28 bg-slate-900 border rounded-lg p-2 text-center">
+                      <div class="text-[11px] font-medium text-emerald-400">D2LI (Inner)</div>
+                      <div class="text-[10px] font-mono text-slate-200">{{ getVisualTyreData('D2LI').id }}</div>
+                      <div class="text-[10px] mt-1 text-slate-400">{{ getVisualTyreData('D2LI').psi }} | {{ getVisualTyreData('D2LI').nsd }}</div>
+                    </div>
+                  </div>
+
+                  <!-- Axle Bar -->
+                  <div class="flex-1 h-2 bg-slate-700 mx-3 rounded-full"></div>
+
+                  <!-- Right Duals (D2RI & D2RO) -->
+                  <div class="flex space-x-2">
+                    <div [ngClass]="getVisualTyreData('D2RI').statusClass" class="w-28 bg-slate-900 border rounded-lg p-2 text-center">
+                      <div class="text-[11px] font-medium text-emerald-400">D2RI (Inner)</div>
+                      <div class="text-[10px] font-mono text-slate-200">{{ getVisualTyreData('D2RI').id }}</div>
+                      <div class="text-[10px] mt-1 text-slate-400">{{ getVisualTyreData('D2RI').psi }} | {{ getVisualTyreData('D2RI').nsd }}</div>
+                    </div>
+                    <div [ngClass]="getVisualTyreData('D2RO').statusClass" class="w-28 bg-slate-900 border rounded-lg p-2 text-center">
+                      <div class="text-[11px] font-medium text-emerald-400">D2RO (Outer)</div>
+                      <div class="text-[10px] font-mono text-slate-200">{{ getVisualTyreData('D2RO').id }}</div>
+                      <div class="text-[10px] mt-1 text-slate-400">{{ getVisualTyreData('D2RO').psi }} | {{ getVisualTyreData('D2RO').nsd }}</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Spare / Stepney Box -->
+              <div class="mt-6 border-t border-slate-800 pt-5">
+                <div [ngClass]="getVisualTyreData('ST').statusClass" class="w-40 bg-purple-950/60 border rounded-lg p-2.5 mx-auto text-center">
+                  <div class="text-xs font-medium text-purple-300 flex items-center justify-center space-x-1">
+                    <i class="pi pi-circle mr-1"></i>
+                    <span>ST ({{ t('label.stepney', 'Stepney') }})</span>
+                  </div>
+                  <div class="text-xs font-mono text-purple-100 mt-0.5">{{ getVisualTyreData('ST').id }}</div>
+                  <div class="flex justify-around text-[10px] mt-1 bg-slate-950/90 p-1 rounded text-purple-200">
+                    <span>PSI: {{ getVisualTyreData('ST').psi }}</span>
+                    <span>NSD: {{ getVisualTyreData('ST').nsd }}</span>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+      </form>
+    </p-card>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════════
+       Sticky Actions Footer (Cancel, Save & Submit)
+       ══════════════════════════════════════════════════════════════════ -->
+  <div class="dynamic-form-sticky-actions flex justify-between items-center w-full">
+    <!-- Left: Cancel Button -->
+    <div class="flex-1 flex gap-2">
+      <div>
+        <button pButton type="button" [label]="t('buttons.cancel', 'Cancel')" icon="pi pi-times"
+          class="p-button-outlined p-button-secondary" (click)="goBack()"></button>
+      </div>
+
+      <!-- Save & Submit Buttons -->
+      <div class="flex gap-2">
+        <button pButton *ngIf="!isViewOnly()" type="button"
+          [label]="t('buttons.save', 'Save')" icon="pi pi-save" class="p-button p-button-primary"
+          [disabled]="isSubmitting()" (click)="saveTyreReadings(false)"></button>
+
+        <button pButton *ngIf="!isViewOnly()" type="button"
+          [label]="t('buttons.submit', 'Submit')"
+          icon="pi pi-check"
+          class="p-button p-button-success"
+          [disabled]="isSubmitting()" (click)="onSubmit()"></button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<p-confirmDialog></p-confirmDialog>

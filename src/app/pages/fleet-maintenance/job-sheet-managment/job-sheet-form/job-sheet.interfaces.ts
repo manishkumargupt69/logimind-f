@@ -138,6 +138,7 @@ export interface PreventiveMaintenanceItem {
   overdueKm: number | null;
   overdueDays: number | null;
   remarks: string;
+  reason?: string | null;
   uniqueId?: string;
   audioUrl?: string | null;
   audioBlob?: Blob | null;

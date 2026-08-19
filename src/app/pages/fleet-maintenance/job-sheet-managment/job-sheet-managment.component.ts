@@ -15,6 +15,8 @@ import { FormsModule } from '@angular/forms';
 import { primeNgModules } from '@/importPrimeNg';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
+import { QuickFilterComponent, QuickFilterOption } from '@/shared/components/quick-filter/quick-filter.component';
+import { ListStateService } from '@/shared/services/list-state.service';
 
 interface InfoMechanic { index: number; name: string; workItem: string; status: string; startDate: string | Date | null; endDate: string | Date | null; }
 interface InfoMaterial { index: number; itemName: string; issuedQty: number; consumedQty: number; approvedQty: number; status: string; }
@@ -22,7 +24,7 @@ interface InfoMaterial { index: number; itemName: string; issuedQty: number; con
 @Component({
   selector: 'app-job-sheet-managment',
   standalone: true,
-  imports: [MasterListComponent, ConfirmDialogModule, CommonModule, FormsModule, primeNgModules, SortableFilterTableComponent],
+  imports: [MasterListComponent, ConfirmDialogModule, CommonModule, FormsModule, primeNgModules, SortableFilterTableComponent, QuickFilterComponent],
   providers: [ConfirmationService, MessageService],
   templateUrl: './job-sheet-managment.component.html',
   styleUrl: './job-sheet-managment.component.scss'
@@ -33,8 +35,11 @@ export class JobSheetManagmentComponent implements OnInit {
   private jobSheetService = inject(JobSheetFormService);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
+  private listStateService = inject(ListStateService);
   private translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
+
+  private readonly FILTER_STATE_KEY = 'JOB-SHEET::status-filter';
 
   printConfig = {
     endPoint: JOB_SHEET_MANAGMENT_ENDPOINTS.GET_DETAIL,
@@ -56,12 +61,23 @@ export class JobSheetManagmentComponent implements OnInit {
 
   selectedRow: any = null;
 
+  // ── Quick Filter State ─────────────────────────────────────────────────────
+  activeStatusFilter: string | null = null;
+  statusFilterOptions: QuickFilterOption[] = [{ label: 'All', value: null }];
+
   // ── Operationally Close Modal State ────────────────────────────────────────
   showCloseDialog = false;
   selectedJobSheetForClose: any = null;
   materials: any[] = [];
   loadingMaterials = false;
   submittingClose = false;
+
+  // ── Cancel Job Sheet Modal State ───────────────────────────────────────────
+  showCancelDialog = false;
+  selectedJobSheetForCancel: any = null;
+  cancelRemarks = '';
+  cancelRemarksSubmitted = false;
+  isCancellingJobSheet = false;
 
   // ── Job Sheet Info Dialog State ────────────────────────────────────────────
   showInfoDialog = false;
@@ -114,6 +130,34 @@ export class JobSheetManagmentComponent implements OnInit {
   columnDefs: (ColDef & { isDate?: boolean; isDateTime?: boolean })[] = [];
 
   ngOnInit(): void {
+    const savedFilter = this.listStateService.getExtra(this.FILTER_STATE_KEY);
+    if (savedFilter) {
+      this.activeStatusFilter = savedFilter.activeStatusFilter ?? null;
+      if (savedFilter.statusFilterOptions?.length > 1) {
+        this.statusFilterOptions = savedFilter.statusFilterOptions;
+      }
+    }
+    this.getData(this.lastPayload);
+  }
+
+  private buildFilterOptionsFromStatusSummary(byStatus: any[], totalCount: number): void {
+    const allLabel = this.t('label.all', 'All');
+    this.statusFilterOptions = [
+      { label: `${allLabel} (${totalCount})`, value: null },
+      ...byStatus.map((s: any) => ({
+        label: `${s.statusName} (${s.count})`,
+        value: s.statusId
+      }))
+    ];
+  }
+
+  onStatusFilterChange(statusId: string | null): void {
+    this.activeStatusFilter = statusId;
+    this.lastPayload = { ...this.lastPayload, page: 1 };
+    this.listStateService.saveExtra(this.FILTER_STATE_KEY, {
+      activeStatusFilter: statusId,
+      statusFilterOptions: this.statusFilterOptions
+    });
     this.getData(this.lastPayload);
   }
 
@@ -122,6 +166,26 @@ export class JobSheetManagmentComponent implements OnInit {
     this.getData(this.lastPayload);
   }
 
+  exportFn = (payload: any) => {
+    const finalPayload = {
+      ...payload,
+      sortBy: payload.sortBy || 'createdAt',
+      sortOrder: payload.sortOrder || 'desc',
+      filters: {
+        ...(payload.filters || {}),
+        ...(this.activeStatusFilter ? { statusId: this.activeStatusFilter } : {})
+      },
+      include: {
+        status: {
+          select: {
+            codeValue: true
+          }
+        }
+      }
+    };
+    return this.jobSheetService.getJobSheet(finalPayload);
+  };
+
   getData(payload: any): void {
     const finalPayload = {
       page: payload.page,
@@ -129,7 +193,10 @@ export class JobSheetManagmentComponent implements OnInit {
       sortBy: payload.sortBy || 'createdAt',
       sortOrder: payload.sortOrder || 'desc',
       search: payload.search,
-      filters: payload.filters || undefined,
+      filters: {
+        ...(payload.filters || {}),
+        ...(this.activeStatusFilter ? { statusId: this.activeStatusFilter } : {})
+      },
       include: {
         status: {
           "select": {
@@ -143,6 +210,16 @@ export class JobSheetManagmentComponent implements OnInit {
       next: (response) => {
         this.rowData = response?.data?.data || [];
         this.totalItems = response?.data?.totalRecords || 0;
+
+        const byStatus = response?.data?.statusSummary?.byStatus || [];
+        const totalCount = response?.data?.statusSummary?.total ?? response?.data?.statusSummary?.summary?.totalCount ?? response?.data?.totalRecords ?? 0;
+        if (byStatus.length > 0 && (this.activeStatusFilter === null || this.statusFilterOptions.length <= 1)) {
+          this.buildFilterOptionsFromStatusSummary(byStatus, totalCount);
+          this.listStateService.saveExtra(this.FILTER_STATE_KEY, {
+            activeStatusFilter: this.activeStatusFilter,
+            statusFilterOptions: this.statusFilterOptions
+          });
+        }
       },
       error: () => {
         this.utilityService.showError('Failed to load Job sheet data');
@@ -448,5 +525,56 @@ export class JobSheetManagmentComponent implements OnInit {
   onCloseDialogHide(): void {
     this.selectedJobSheetForClose = null;
     this.materials = [];
+  }
+
+  // ── Cancel Job Sheet ───────────────────────────────────────────────────────
+
+  onCancelJobSheet(item: any): void {
+    const selected = Array.isArray(item) ? item[0] : item;
+    if (!selected || !selected.id) return;
+
+    this.selectedJobSheetForCancel = selected;
+    this.cancelRemarks = '';
+    this.cancelRemarksSubmitted = false;
+    this.showCancelDialog = true;
+  }
+
+  submitCancelJobSheet(): void {
+    if (!this.cancelRemarks || !this.cancelRemarks.trim()) {
+      this.cancelRemarksSubmitted = true;
+      this.utilityService.showWarn(this.t('errorMessages.remarksRequired', 'Remarks are required for cancellation.'));
+      return;
+    }
+
+    if (!this.selectedJobSheetForCancel?.id) return;
+
+    const id = this.selectedJobSheetForCancel.id;
+    this.isCancellingJobSheet = true;
+    const payload = {
+      remarks: this.cancelRemarks.trim()
+    };
+
+    this.jobSheetService.cancelJobSheet(id, payload).subscribe({
+      next: () => {
+        this.utilityService.showSuccess(this.t('info.jobSheetCancelled', 'Job Sheet cancelled successfully.'));
+        this.showCancelDialog = false;
+        this.isCancellingJobSheet = false;
+        this.selectedJobSheetForCancel = null;
+        this.cancelRemarks = '';
+        this.cancelRemarksSubmitted = false;
+        this.getData(this.lastPayload);
+      },
+      error: (err: any) => {
+        this.isCancellingJobSheet = false;
+        const errMsg = err?.error?.message || err?.message || this.t('errorMessages.failedToCancelJobSheet', 'Failed to cancel Job Sheet.');
+        this.utilityService.showError(errMsg);
+      }
+    });
+  }
+
+  onCancelDialogHide(): void {
+    this.selectedJobSheetForCancel = null;
+    this.cancelRemarks = '';
+    this.cancelRemarksSubmitted = false;
   }
 }
