@@ -103,11 +103,6 @@ export class CallAnalyticsService {
 
   getCallAnalytics(callId?: string): Observable<any> {
     const url = CALL_ANALYTICS_ENDPOINTS.GET_SUMMARY;
-
-    // If the endpoint needs a callId or query params, uncomment below:
-    // const params = new HttpParams().set('callId', callId ?? '');
-    // return this.http.get<CallAnalyticsResponse>(url, { params });
-
     return this.apiClient.get(url)
   }
 
