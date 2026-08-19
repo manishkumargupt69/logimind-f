@@ -862,7 +862,32 @@ export class TyreJobsheetFormComponent implements OnInit {
     currentWPDate: string | null;
   }>();
 
-  saveTyreReadings(): void {
+  formatDateDisplay(val: any): string {
+    if (!val) return '—';
+    if (val instanceof Date) {
+      return val.toLocaleString('en-GB', {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit'
+      }).replace(',', '');
+    }
+    return String(val);
+  }
+
+  onSubmit(): void {
+    this.confirmationService.confirm({
+      message: this.t('dialogs.confirmSubmit', 'Are you sure you want to submit?'),
+      header: this.t('buttons.submit', 'Submit'),
+      icon: 'pi pi-exclamation-triangle',
+      accept: () => {
+        this.saveTyreReadings(true);
+      }
+    });
+  }
+
+  saveTyreReadings(submit: boolean = false): void {
     if (this.tyresArray.length === 0) {
       this.utilityService.showWarn(
         this.t('info.noTyresToSave', 'No tyres found to update.')
@@ -941,25 +966,30 @@ export class TyreJobsheetFormComponent implements OnInit {
       }
     });
 
-    if (updatedTyreDetails.length === 0) {
+    if (!submit && updatedTyreDetails.length === 0) {
       this.utilityService.showInfo(
         this.t('info.noTyresUpdated', 'No tyre readings were changed.')
       );
       return;
     }
 
-    const payload = {
+    const payload: any = {
       tyreJobSheetHeaderId: headerId,
-      tyreDetails: updatedTyreDetails
+      submit: submit
     };
+
+    if (updatedTyreDetails.length > 0) {
+      payload.tyreDetails = updatedTyreDetails;
+    }
 
     this.isSubmitting.set(true);
     this.tyreJobsheetService.updateTyreReading(payload).subscribe({
       next: () => {
         this.isSubmitting.set(false);
-        this.utilityService.showSuccess(
-          this.t('info.tyreReadingsSaved', 'Tyre readings updated successfully.')
-        );
+        const msg = submit
+          ? this.t('info.tyreJobSheetSubmitted', 'Tyre JobSheet submitted successfully.')
+          : this.t('info.tyreReadingsSaved', 'Tyre JobSheet saved successfully.');
+        this.utilityService.showSuccess(msg);
         this.router.navigate([this.returnUrl]);
       },
       error: () => {

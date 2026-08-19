@@ -8179,7 +8179,26 @@ export class MasterFieldConfigService {
                   }
                 },
                 placeholder: 'Enter team password'
-              }
+              },
+              {
+                name: 'roleId',
+                label: 'label.role',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: { required: true },
+                  errorMessages: { required: 'Role is required' }
+                },
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'role/search-role',
+                  payload: { select: { nameCode: true, id:true }, sortBy: 'nameCode', sortOrder: 'asc' },
+                  optionLabel: 'nameCode',
+                  optionValue: 'id'
+                },
+                placeholder: 'Select Role'
+              },
             ]
           },
           {

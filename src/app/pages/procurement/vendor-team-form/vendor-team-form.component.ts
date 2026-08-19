@@ -112,7 +112,7 @@ export class VendorTeamFormComponent {
 
   initForm(): void {
     this.editForm = this.fb.group({
-      teamMember: [''],
+      teamMember: ['', Validators.required],
       firstName: ['', Validators.required],
       lastName: ['', Validators.required],
       dob: [null, Validators.required],
