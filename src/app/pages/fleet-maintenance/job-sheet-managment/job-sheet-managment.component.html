@@ -88,7 +88,7 @@
               <td class="text-center text-sm">{{ mat.uomName || '—' }}</td>
               <td class="text-center text-sm">{{ mat.issuedQty ?? 0 }}</td>
               <td class="text-center">
-                <p-inputNumber [(ngModel)]="mat.consumedQty" [min]="0" styleClass="w-full text-center" inputStyleClass="text-center" class="w-full" placeholder="0"></p-inputNumber>
+                <p-inputNumber [(ngModel)]="mat.consumedQty" [min]="0" [max]="mat.issuedQty ?? 0" styleClass="w-full text-center" inputStyleClass="text-center" class="w-full" placeholder="0"></p-inputNumber>
               </td>
             </tr>
           </ng-template>

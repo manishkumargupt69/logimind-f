@@ -17,6 +17,7 @@ import { TranslationService } from '@/core/i18n/translation.service';
 import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
 import { QuickFilterComponent, QuickFilterOption } from '@/shared/components/quick-filter/quick-filter.component';
 import { ListStateService } from '@/shared/services/list-state.service';
+import { MaterialAgainstJobsheetService } from '@/pages/operations/Fleet-operations/material-against-jobsheet/material-against-jobsheet.service';
 
 interface InfoMechanic { index: number; name: string; workItem: string; status: string; startDate: string | Date | null; endDate: string | Date | null; }
 interface InfoMaterial { index: number; itemName: string; issuedQty: number; consumedQty: number; approvedQty: number; status: string; }
@@ -33,6 +34,7 @@ export class JobSheetManagmentComponent implements OnInit {
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private jobSheetService = inject(JobSheetFormService);
+  private materialAgainstJobsheetService = inject(MaterialAgainstJobsheetService);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
   private listStateService = inject(ListStateService);
@@ -305,10 +307,45 @@ export class JobSheetManagmentComponent implements OnInit {
     this.infoMechanicViewMode = 'table';
     this.showInfoDialog = true;
 
-    this.jobSheetService.getJobSheetDetail(selected.id).subscribe({
-      next: (res: any) => {
+    const materialPayload = {
+      page: 1,
+      limit: 100,
+      sortBy: 'createdAt',
+      sortOrder: 'desc',
+      select: {
+        lineNo: true,
+        id: true,
+        materialRequestId: true,
+        issuedQty: true,
+        balanceQty: true,
+        consumedQty: true,
+        approvedQty: true,
+        requiredQty: true,
+        returnedQty: true,
+        item: {
+          select: {
+            itemCode: true,
+            itemName: true,
+            id: true
+          }
+        },
+        status: {
+          select: {
+            codeValue: true
+          }
+        }
+      },
+      filters: { jobSheetId: selected.id }
+    };
+
+    forkJoin({
+      detail: this.jobSheetService.getJobSheetDetail(selected.id),
+      materialsAgainst: this.materialAgainstJobsheetService.getMaterialAgainstJobsheetList(materialPayload)
+    }).subscribe({
+      next: ({ detail: resDetail, materialsAgainst: resMats }) => {
         this.loadingInfo = false;
-        const detail = res?.data?.data || res?.data || res || {};
+        const detail = resDetail?.data?.data || resDetail?.data || resDetail || {};
+        const againstList: any[] = resMats?.data?.data || resMats?.data || [];
 
         const vehicleNumber =
           detail.vehicle?.vehicleNumber ||
@@ -371,13 +408,49 @@ export class JobSheetManagmentComponent implements OnInit {
         }
 
         const rawMaterials: any[] = detail.materialRequirements || detail.materials || [];
-        const mats = rawMaterials.map((m: any) => ({
-          itemName: m.itemName || m.item?.nameCode || m.item?.itemName || m.itemCode || '—',
-          issuedQty: m.issuedQty ?? 0,
-          consumedQty: m.consumedQty ?? 0,
-          approvedQty: m.approvedQty ?? m.requiredQty ?? 0,
-          status: m.approvalStatus || m.status || '—',
-        }));
+        const againstMap = new Map<string, any>();
+        againstList.forEach((m: any) => {
+          if (m.materialRequestId) againstMap.set(m.materialRequestId, m);
+          if (m.id) againstMap.set(m.id, m);
+          if (m.item?.id) againstMap.set(m.item.id, m);
+          if (m.itemId) againstMap.set(m.itemId, m);
+        });
+
+        const detailMatMap = new Map<string, any>();
+        rawMaterials.forEach((m: any) => {
+          if (m.id) detailMatMap.set(m.id, m);
+          if (m.materialRequestId) detailMatMap.set(m.materialRequestId, m);
+          if (m.item?.id) detailMatMap.set(m.item.id, m);
+          if (m.itemId) detailMatMap.set(m.itemId, m);
+        });
+
+        let mats: { itemName: string; issuedQty: number; consumedQty: number; approvedQty: number; status: string }[] = [];
+
+        if (rawMaterials.length > 0) {
+          mats = rawMaterials.map((m: any) => {
+            const matchedAgainst = againstMap.get(m.id) || againstMap.get(m.materialRequestId) || againstMap.get(m.itemId) || againstMap.get(m.item?.id);
+            const statusVal = m.approvalStatus || m.status?.codeValue || (typeof m.status === 'string' ? m.status : m.statusName) || '—';
+            return {
+              itemName: m.itemName || m.item?.nameCode || m.item?.itemName || m.itemCode || matchedAgainst?.item?.itemName || '—',
+              issuedQty: matchedAgainst?.issuedQty ?? m.issuedQty ?? 0,
+              consumedQty: matchedAgainst?.consumedQty ?? m.consumedQty ?? 0,
+              approvedQty: m.approvedQty ?? matchedAgainst?.approvedQty ?? m.requiredQty ?? 0,
+              status: statusVal,
+            };
+          });
+        } else if (againstList.length > 0) {
+          mats = againstList.map((m: any) => {
+            const matchedDetail = detailMatMap.get(m.materialRequestId) || detailMatMap.get(m.id) || detailMatMap.get(m.itemId) || detailMatMap.get(m.item?.id);
+            const statusVal = matchedDetail?.approvalStatus || matchedDetail?.status?.codeValue || (typeof matchedDetail?.status === 'string' ? matchedDetail?.status : '') || '—';
+            return {
+              itemName: m.item?.itemName || m.itemName || m.item?.itemCode || '—',
+              issuedQty: m.issuedQty ?? 0,
+              consumedQty: m.consumedQty ?? 0,
+              approvedQty: matchedDetail?.approvedQty ?? m.approvedQty ?? m.requiredQty ?? 0,
+              status: statusVal,
+            };
+          });
+        }
 
         this.infoJobSheet = {
           jobSheetNumber: detail.jobSheetNumber || selected.jobSheetNumber || '—',
@@ -451,37 +524,163 @@ export class JobSheetManagmentComponent implements OnInit {
     this.loadingMaterials = true;
     this.materials = [];
 
-    this.jobSheetService.getJobSheetDetail(selected.id).subscribe({
-      next: (res: any) => {
+    const materialPayload = {
+      page: 1,
+      limit: 100,
+      sortBy: 'createdAt',
+      sortOrder: 'desc',
+      select: {
+        issueLotDetails: {
+          select: {
+            issuedQty: true,
+            returnedQty: true,
+            rate: true,
+            amount: true,
+            lotNo: true,
+            lotId: true
+          }
+        },
+        lineNo: true,
+        id: true,
+        materialRequestId: true,
+        status: {
+          select: {
+            codeValue: true
+          }
+        },
+        returnedBy: true,
+        totalAmount: true,
+        issuedQty: true,
+        balanceQty: true,
+        issueQty: true,
+        toBeReturnedQty: true,
+        consumedQty: true,
+        approvedQty: true,
+        requiredQty: true,
+        returnedQty: true,
+        isReturned: true,
+        jobSheet: {
+          select: {
+            jobSheetNumber: true,
+            locationId: true
+          }
+        },
+        item: {
+          select: {
+            itemCode: true,
+            itemName: true,
+            id: true
+          }
+        },
+        store: {
+          select: {
+            id: true,
+            storeName: true
+          }
+        },
+        itemSubGroup: {
+          select: {
+            id: true
+          }
+        }
+      },
+      filters: { jobSheetId: selected.id }
+    };
+
+    forkJoin({
+      detail: this.jobSheetService.getJobSheetDetail(selected.id),
+      materialsAgainst: this.materialAgainstJobsheetService.getMaterialAgainstJobsheetList(materialPayload)
+    }).subscribe({
+      next: ({ detail: resDetail, materialsAgainst: resMats }) => {
         this.loadingMaterials = false;
-        const detail = res?.data?.data || res?.data || res || {};
-        const materialsList = detail.materialRequirements || detail.materials || [];
-        this.materials = materialsList.map((m: any) => {
-          let resolvedUomName = m.uomName || '';
-          if (!resolvedUomName && m.uom) {
-            resolvedUomName = typeof m.uom === 'object'
-              ? (m.uom.codeValue || m.uom.id || '')
-              : String(m.uom);
-          }
-          if (!resolvedUomName && m.item?.uom) {
-            resolvedUomName = typeof m.item.uom === 'object'
-              ? (m.item.uom.codeValue || m.item.uom.id || '')
-              : String(m.item.uom);
-          }
+        const detail = resDetail?.data?.data || resDetail?.data || resDetail || {};
+        const againstList: any[] = resMats?.data?.data || resMats?.data || [];
+        const rawMaterials: any[] = detail.materialRequirements || detail.materials || [];
 
-          const itemNameVal = m.itemName || m.item?.nameCode || m.item?.itemName || '';
-          const itemCodeVal = m.itemCode || m.item?.itemCode || m.itemId || null;
-
-          return {
-            id: m.id,
-            itemName: itemNameVal,
-            itemCode: itemCodeVal,
-            uomName: resolvedUomName,
-            requiredQty: m.requiredQty ?? 0,
-            issuedQty: m.issuedQty ?? 0,
-            consumedQty: m.consumedQty ?? m.issuedQty ?? m.requiredQty ?? 0
-          };
+        const againstMap = new Map<string, any>();
+        againstList.forEach((m: any) => {
+          if (m.materialRequestId) againstMap.set(m.materialRequestId, m);
+          if (m.id) againstMap.set(m.id, m);
+          if (m.item?.id) againstMap.set(m.item.id, m);
+          if (m.itemId) againstMap.set(m.itemId, m);
         });
+
+        const isCompleted = (mat: any): boolean => {
+          const code = mat?.status?.codeValue || (typeof mat?.status === 'string' ? mat.status : mat?.statusCodeValue || mat?.statusName || mat?.approvalStatus || '');
+          return typeof code === 'string' && code.trim().toLowerCase() === 'completed';
+        };
+
+        if (againstList.length > 0) {
+          this.materials = againstList
+            .filter((m: any) => !isCompleted(m))
+            .map((m: any) => {
+              let resolvedUomName = m.uomName || '';
+              if (!resolvedUomName && m.uom) {
+                resolvedUomName = typeof m.uom === 'object'
+                  ? (m.uom.codeValue || m.uom.id || '')
+                  : String(m.uom);
+              }
+              if (!resolvedUomName && m.item?.uom) {
+                resolvedUomName = typeof m.item.uom === 'object'
+                  ? (m.item.uom.codeValue || m.item.uom.id || '')
+                  : String(m.item.uom);
+              }
+
+              const itemNameVal = m.item?.itemName || m.itemName || m.item?.nameCode || '';
+              const itemCodeVal = m.item?.itemCode || m.itemCode || m.itemId || null;
+
+              return {
+                id: m.materialRequestId || m.id,
+                materialRequestId: m.materialRequestId || m.id,
+                materialAgainstJsId: m.id,
+                itemName: itemNameVal,
+                itemCode: itemCodeVal,
+                uomName: resolvedUomName,
+                requiredQty: m.requiredQty ?? 0,
+                issuedQty: m.issuedQty ?? 0,
+                consumedQty: m.consumedQty ?? 0,
+                status: m.status
+              };
+            });
+        } else if (rawMaterials.length > 0) {
+          this.materials = rawMaterials
+            .filter((m: any) => {
+              const matched = againstMap.get(m.id) || againstMap.get(m.materialRequestId) || againstMap.get(m.itemId) || againstMap.get(m.item?.id);
+              return !isCompleted(matched || m);
+            })
+            .map((m: any) => {
+              const matched = againstMap.get(m.id) || againstMap.get(m.materialRequestId) || againstMap.get(m.itemId) || againstMap.get(m.item?.id);
+              let resolvedUomName = m.uomName || '';
+              if (!resolvedUomName && m.uom) {
+                resolvedUomName = typeof m.uom === 'object'
+                  ? (m.uom.codeValue || m.uom.id || '')
+                  : String(m.uom);
+              }
+              if (!resolvedUomName && m.item?.uom) {
+                resolvedUomName = typeof m.item.uom === 'object'
+                  ? (m.item.uom.codeValue || m.item.uom.id || '')
+                  : String(m.item.uom);
+              }
+
+              const itemNameVal = m.itemName || m.item?.nameCode || m.item?.itemName || '';
+              const itemCodeVal = m.itemCode || m.item?.itemCode || m.itemId || null;
+
+              return {
+                id: matched?.materialRequestId || m.materialRequestId || m.id,
+                materialRequestId: matched?.materialRequestId || m.materialRequestId || m.id,
+                materialAgainstJsId: matched?.id || m.id,
+                itemName: itemNameVal,
+                itemCode: itemCodeVal,
+                uomName: resolvedUomName,
+                requiredQty: m.requiredQty ?? 0,
+                issuedQty: matched?.issuedQty ?? m.issuedQty ?? 0,
+                consumedQty: matched?.consumedQty ?? m.consumedQty ?? 0,
+                status: matched?.status || m.status
+              };
+            });
+        } else {
+          this.materials = [];
+        }
       },
       error: () => {
         this.loadingMaterials = false;
@@ -497,9 +696,15 @@ export class JobSheetManagmentComponent implements OnInit {
       return;
     }
 
+    const exceedsIssued = this.materials.find(m => m.consumedQty > (m.issuedQty ?? 0));
+    if (exceedsIssued) {
+      this.utilityService.showError(this.t('errorMessages.consumedQtyExceedsIssued', 'Consumed quantity cannot be greater than issued quantity.'));
+      return;
+    }
+
     const payload = {
       materials: this.materials.map(m => ({
-        materialRequestId: m.id,
+        materialRequestId: m.materialRequestId || m.id,
         consumedQty: m.consumedQty
       }))
     };

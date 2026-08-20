@@ -11,6 +11,7 @@ import {
   FormBuilder,
   FormGroup,
   FormArray,
+  AbstractControl,
   Validators,
   ReactiveFormsModule,
   FormsModule
@@ -529,39 +530,163 @@ export class TyreJobsheetFormComponent implements OnInit {
     return match?.id || (val.length === 36 ? val : null);
   }
 
-  onLazyWheelPositionSelect(ctrl: FormGroup, option: any): void {
-    if (option) {
-      ctrl.patchValue({
-        currentWheelPositionId: option.id || null,
-        currentWp: option.codeValue || null
+  /**
+   * Transforms API response for app-lazy-dropdown so that wheel positions
+   * already selected by other tyre rows are excluded (ensuring unique WP choices).
+   */
+  getWpResponseTransform(ctrl: AbstractControl | FormGroup): (res: any) => any[] {
+    return (res: any) => {
+      const list = Array.isArray(res) ? res : res?.data?.data || res?.data || [];
+      const currentId = ctrl.get('currentWheelPositionId')?.value;
+      const currentCode = ctrl.get('currentWp')?.value;
+
+      const assignedOtherIds = new Set<string>();
+      const assignedOtherCodes = new Set<string>();
+
+      for (const otherCtrl of this.tyresArray.controls) {
+        if (otherCtrl === ctrl) continue;
+        const wpId = otherCtrl.get('currentWheelPositionId')?.value;
+        const wpCode = otherCtrl.get('currentWp')?.value;
+        if (wpId) assignedOtherIds.add(wpId);
+        if (wpCode) assignedOtherCodes.add(wpCode.toLowerCase());
+      }
+
+      return list.filter((item: any) => {
+        const itemId = item.id;
+        const itemCode = item.codeValue;
+        const isCurrentSelection =
+          (currentId && itemId === currentId) ||
+          (currentCode && itemCode && itemCode.toLowerCase() === currentCode.toLowerCase());
+        if (isCurrentSelection) return true;
+
+        if (itemId && assignedOtherIds.has(itemId)) return false;
+        if (itemCode && assignedOtherCodes.has(itemCode.toLowerCase())) return false;
+        return true;
       });
-    } else {
+    };
+  }
+
+  /**
+   * Handles user selection of a Wheel Position on a tyre row.
+   * If the chosen position is already taken by another tyre, reassigns it cleanly with user notification.
+   */
+  onWheelPositionSelectChange(ctrl: AbstractControl | FormGroup, selectedWpId: string | null): void {
+    if (!selectedWpId) {
       ctrl.patchValue({
         currentWheelPositionId: null,
         currentWp: null
       });
+      ctrl.get('currentWheelPositionId')?.markAsDirty();
+      ctrl.markAsDirty();
+      this.cdr.markForCheck();
+      return;
     }
+
+    const match = this.wheelPositionOptions().find((o) => o.id === selectedWpId);
+    const codeValue = match?.codeValue || selectedWpId;
+
+    // Check if another tyre row already has this wheel position
+    const duplicateRow = this.tyresArray.controls.find(
+      (c) => c !== ctrl && (c.get('currentWheelPositionId')?.value === selectedWpId ||
+        (c.get('currentWp')?.value && match?.codeValue && c.get('currentWp')?.value?.toLowerCase() === match.codeValue.toLowerCase()))
+    );
+
+    if (duplicateRow) {
+      const fromTyre = duplicateRow.get('tyreNumber')?.value || 'another tyre';
+      const toTyre = ctrl.get('tyreNumber')?.value || 'current tyre';
+      duplicateRow.patchValue({
+        currentWheelPositionId: null,
+        currentWp: null
+      });
+      duplicateRow.get('currentWheelPositionId')?.markAsDirty();
+      duplicateRow.markAsDirty();
+
+      this.utilityService.showWarn(
+        this.t(
+          'info.wpReassigned',
+          `Wheel position '${codeValue}' was reassigned from Tyre ${fromTyre} to Tyre ${toTyre}.`,
+          { code: codeValue, fromTyre, toTyre }
+        )
+      );
+    }
+
+    ctrl.patchValue({
+      currentWheelPositionId: selectedWpId,
+      currentWp: codeValue
+    });
     ctrl.get('currentWheelPositionId')?.markAsDirty();
     ctrl.markAsDirty();
     this.cdr.markForCheck();
   }
 
-  onLazyWheelPositionChange(ctrl: FormGroup, id: string | null): void {
-    if (!id) {
+  onLazyWheelPositionSelect(ctrl: AbstractControl | FormGroup, option: any): void {
+    if (option) {
+      const wpId = option.id || null;
+      const codeValue = option.codeValue || null;
+
+      // Check if another tyre row already has this wheel position
+      const duplicateRow = this.tyresArray.controls.find(
+        (c) =>
+          c !== ctrl &&
+          ((wpId && c.get('currentWheelPositionId')?.value === wpId) ||
+            (codeValue &&
+              c.get('currentWp')?.value &&
+              c.get('currentWp')?.value?.toLowerCase() === codeValue.toLowerCase()))
+      );
+
+      if (duplicateRow) {
+        const fromTyre = duplicateRow.get('tyreNumber')?.value || 'another tyre';
+        const toTyre = ctrl.get('tyreNumber')?.value || 'current tyre';
+        duplicateRow.patchValue({
+          currentWheelPositionId: null,
+          currentWp: null
+        });
+        duplicateRow.get('currentWheelPositionId')?.markAsDirty();
+        duplicateRow.markAsDirty();
+
+        this.utilityService.showWarn(
+          this.t(
+            'info.wpReassigned',
+            `Wheel position '${codeValue || wpId}' was reassigned from Tyre ${fromTyre} to Tyre ${toTyre}.`,
+            { code: codeValue || wpId, fromTyre, toTyre }
+          )
+        );
+      }
+
       ctrl.patchValue({
-        currentWheelPositionId: null,
-        currentWp: null
+        currentWheelPositionId: wpId,
+        currentWp: codeValue
       });
+      ctrl.get('currentWheelPositionId')?.markAsDirty();
+      ctrl.markAsDirty();
+      this.cdr.markForCheck();
     } else {
-      const match = this.wheelPositionOptions().find((o) => o.id === id);
-      ctrl.patchValue({
-        currentWheelPositionId: id,
-        currentWp: match?.codeValue || null
-      });
+      this.onWheelPositionSelectChange(ctrl, null);
     }
-    ctrl.get('currentWheelPositionId')?.markAsDirty();
-    ctrl.markAsDirty();
-    this.cdr.markForCheck();
+  }
+
+  onLazyWheelPositionChange(ctrl: AbstractControl | FormGroup, id: string | null): void {
+    this.onWheelPositionSelectChange(ctrl, id);
+  }
+
+  /**
+   * Count of tyres that currently have a valid Wheel Position assigned.
+   */
+  assignedWpCount(): number {
+    let count = 0;
+    for (const ctrl of this.tyresArray.controls) {
+      if (ctrl.get('currentWheelPositionId')?.value || ctrl.get('currentWp')?.value) {
+        count++;
+      }
+    }
+    return count;
+  }
+
+  /**
+   * Count of tyres currently unassigned.
+   */
+  unassignedWpCount(): number {
+    return Math.max(0, this.tyresArray.length - this.assignedWpCount());
   }
 
   private initForm(): void {
@@ -1254,6 +1379,32 @@ export class TyreJobsheetFormComponent implements OnInit {
             return;
           }
         }
+      }
+    }
+
+    // Validate uniqueness of current Wheel Positions across all tyre rows
+    const assignedWpMap = new Map<string, string>(); // wpId/wpCode -> tyreNumber
+    for (let i = 0; i < this.tyresArray.length; i++) {
+      const ctrl = this.tyresArray.at(i);
+      const tyreNo = ctrl.get('tyreNumber')?.value || `#${i + 1}`;
+      const currPosId =
+        ctrl.get('currentWheelPositionId')?.value ||
+        this.resolveWheelPositionId(ctrl.get('currentWp')?.value);
+
+      if (currPosId) {
+        if (assignedWpMap.has(currPosId)) {
+          const prevTyreNo = assignedWpMap.get(currPosId)!;
+          const wpCode = this.getWpCodeById(currPosId) || currPosId;
+          this.utilityService.showWarn(
+            this.t(
+              'errorMessages.duplicateWheelPosition',
+              `Duplicate Wheel Position '${wpCode}' detected on Tyre ${prevTyreNo} and Tyre ${tyreNo}. Each tyre must have a unique Wheel Position.`,
+              { wpCode, tyre1: prevTyreNo, tyre2: tyreNo }
+            )
+          );
+          return;
+        }
+        assignedWpMap.set(currPosId, tyreNo);
       }
     }
 
