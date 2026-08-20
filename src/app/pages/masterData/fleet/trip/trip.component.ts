@@ -1373,12 +1373,16 @@ export class TripComponent implements OnInit, OnDestroy {
 
     equipmentGroup.patchValue({ equipmentCode: '', quantity: '' });
     const selectedEquipment = this.equipmentOptions.find((o) => o.value === selectedEquipmentId);
+    const equipData = selectedEquipment?.data || (selectedEquipmentId ? { id: selectedEquipmentId, nameCode: selectedEquipment?.label || '' } : null);
     if (selectedEquipment?.data) {
       equipmentGroup.patchValue({
         equipmentId: selectedEquipment?.data?.equipmentId || selectedEquipment?.data?.id || '',
         equipmentCode: selectedEquipment?.data?.equipment?.itemId || selectedEquipment?.data?.itemId || '',
+        equipmentData: equipData,
         quantity: 1,
       });
+    } else {
+      equipmentGroup.patchValue({ equipmentData: equipData });
     }
     // Clear existing details when equipment changes
     const details = equipmentGroup.get('equipmentDetails') as FormArray;
@@ -1847,6 +1851,7 @@ export class TripComponent implements OnInit, OnDestroy {
       this.handlers.push(this.fb.group({
         handlerCount: [null, [Validators.required, Validators.min(1)]],
         roleId: ['', Validators.required],
+        roleData: [null],
         askingPrice: [null],
         timeFrom: [null, Validators.required],
         timeTo: [null, Validators.required],
@@ -1858,6 +1863,7 @@ export class TripComponent implements OnInit, OnDestroy {
       this.handlers.push(this.fb.group({
         handlerCount: [null, [Validators.required, Validators.min(1)]],
         roleId: ['', Validators.required],
+        roleData: [null],
         askingPrice: [null],
         timeFrom: [null, Validators.required],
         timeTo: [null, Validators.required],
@@ -1887,6 +1893,7 @@ export class TripComponent implements OnInit, OnDestroy {
     if (this.equipmentOwnershipType === 'Own' || this.equipmentOwnershipType === 'Dedicated') {
       this.equipments.push(this.fb.group({
         equipmentId: ['', Validators.required],
+        equipmentData: [null],
         equipmentCode: ['', Validators.required],
         // For Dedicated, avoid pre-filling quantity before vendor/equipment selection to prevent premature warnings.
         quantity: [this.equipmentOwnershipType === 'Dedicated' ? null : 1, [Validators.required, Validators.min(1)]],
@@ -1899,6 +1906,7 @@ export class TripComponent implements OnInit, OnDestroy {
     } else {
       this.equipments.push(this.fb.group({
         equipmentId: ['', Validators.required],
+        equipmentData: [null],
         equipmentCode: ['', Validators.required],
         quantity: [1, [Validators.required, Validators.min(1)]],
         askingPrice: [null],
@@ -2191,6 +2199,7 @@ export class TripComponent implements OnInit, OnDestroy {
               handlerCount: [det.handlerCount ?? handlerInfoList.length, [Validators.required, Validators.min(1)]],
               id: [det.id || ''],
               roleId: [det.roleId || '', Validators.required],
+              roleData: [det.role || (det.roleId ? { id: det.roleId, roleName: det.role?.roleName || '' } : null)],
               askingPrice: [det.askingPrice ?? null],
               timeFrom: [this.parseDate(det.timeFrom), Validators.required],
               timeTo: [this.parseDate(det.timeTo), Validators.required],
@@ -2250,6 +2259,7 @@ export class TripComponent implements OnInit, OnDestroy {
                 handlerCount: [det.handlerCount ?? handlerInfoList.length, [Validators.required, Validators.min(1)]],
                 id: [det.id || ''],
                 roleId: [roleId || '', Validators.required],
+                roleData: [det.role || (roleId ? { id: roleId, roleName: det.role?.roleName || '' } : null)],
                 askingPrice: [det.askingPrice ?? null],
                 timeFrom: [this.parseDate(det.timeFrom), Validators.required],
                 timeTo: [this.parseDate(det.timeTo), Validators.required],
@@ -2268,6 +2278,7 @@ export class TripComponent implements OnInit, OnDestroy {
               handlerCount: [det.handlerCount ?? null, [Validators.required, Validators.min(1)]],
               id: [det.id || ''],
               roleId: [det.roleId || '', Validators.required],
+              roleData: [det.role || (det.roleId ? { id: det.roleId, roleName: det.role?.roleName || '' } : null)],
               askingPrice: [det.askingPrice ?? null],
               timeFrom: [this.parseDate(det.timeFrom), Validators.required],
               timeTo: [this.parseDate(det.timeTo), Validators.required],
@@ -2344,6 +2355,7 @@ export class TripComponent implements OnInit, OnDestroy {
 
             this.equipments.push(this.fb.group({
               equipmentId: [det.equipmentId || '', Validators.required],
+              equipmentData: [det.equipment || (det.equipmentId ? { id: det.equipmentId, nameCode: det.equipment?.nameCode || '' } : null)],
               id: [det.id || ''],
               equipmentCode: [det.equipment?.itemId || ''],
               quantity: [det.quantity ?? 1, [Validators.required, Validators.min(1)]],
@@ -2388,6 +2400,7 @@ export class TripComponent implements OnInit, OnDestroy {
 
             this.equipments.push(this.fb.group({
               equipmentId: [det.equipmentId || '', Validators.required],
+              equipmentData: [det.equipment || (det.equipmentId ? { id: det.equipmentId, nameCode: det.equipment?.nameCode || '' } : null)],
               id: [det.id || ''],
               equipmentCode: [det.equipment?.itemId || ''],
               quantity: [det.quantity ?? 1, [Validators.required, Validators.min(1)]],
@@ -2433,6 +2446,7 @@ export class TripComponent implements OnInit, OnDestroy {
             }
             this.equipments.push(this.fb.group({
               equipmentId: [det.equipmentId || '', Validators.required],
+              equipmentData: [det.equipment || (det.equipmentId ? { id: det.equipmentId, nameCode: det.equipment?.nameCode || '' } : null)],
               id: [det.id || ''],
               equipmentCode: [det.equipment?.itemId || ''],
               quantity: [det.quantity ?? 1, [Validators.required, Validators.min(1)]],
@@ -2456,6 +2470,18 @@ export class TripComponent implements OnInit, OnDestroy {
         this.loadAllVendorsInto(this.equipmentVendors);
       }
     }
+  }
+
+  getSelectedRoleData(index: number): any {
+    const row = this.handlers?.at(index);
+    if (!row) return null;
+    return row.get('roleData')?.value || null;
+  }
+
+  getSelectedEquipmentData(index: number): any {
+    const row = this.equipments?.at(index);
+    if (!row) return null;
+    return row.get('equipmentData')?.value || null;
   }
 
   private deduplicateDetails<T extends { createdAt?: string }>(details: T[], keyFn: (item: T) => string): T[] {
