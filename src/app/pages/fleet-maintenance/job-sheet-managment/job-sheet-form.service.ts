@@ -664,7 +664,10 @@ export class JobSheetFormService {
         nameCode: true
       },
       filters: {
-        workSubGroupId: { equals: workGroupId }
+        workSubGroupId: { equals: workGroupId },
+        goodsService: {
+          codeValue: 'Services'
+        }
       }
     };
     if (search) {

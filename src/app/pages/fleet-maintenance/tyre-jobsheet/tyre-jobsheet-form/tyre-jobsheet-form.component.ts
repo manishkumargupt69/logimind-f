@@ -4,7 +4,8 @@ import {
   inject,
   ChangeDetectionStrategy,
   ChangeDetectorRef,
-  signal
+  signal,
+  computed
 } from '@angular/core';
 import {
   FormBuilder,
@@ -50,6 +51,65 @@ import { CheckboxModule } from 'primeng/checkbox';
 import { TextareaModule } from 'primeng/textarea';
 import { MessageService, ConfirmationService } from 'primeng/api';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { TraceTyreComponent } from '../../trace-tyre/trace-tyre.component';
+import {
+  VEHICLE_CONFIGURATIONS,
+  VehicleConfigurationDefinition,
+  WheelPositionCode,
+  WheelSide,
+  WheelPart
+} from '../../tyre-management/vehicle-tyre-configurations';
+
+export interface TyreStatusMeta {
+  cssClass: string;
+  label: string;
+  legendColor: string;
+}
+
+export interface GenericPositionView {
+  code: string;
+  label: string;
+  side: WheelSide;
+  wheel?: WheelPart;
+  tyre: any;
+  statusMeta: TyreStatusMeta;
+}
+
+export interface SteeringAxleView {
+  axleCode: string;
+  label: string;
+  left: GenericPositionView;
+  right: GenericPositionView;
+}
+
+export interface DualAxleView {
+  axleCode: string;
+  unit: 'Tractor' | 'Trailer';
+  label: string;
+  leftOuter: GenericPositionView | null;
+  leftInner: GenericPositionView | null;
+  rightInner: GenericPositionView | null;
+  rightOuter: GenericPositionView | null;
+}
+
+export interface StepneyView {
+  label: string;
+  tyre: any;
+  statusMeta: TyreStatusMeta;
+}
+
+export interface StepneyColumn {
+  left: StepneyView;
+  right: StepneyView | null;
+}
+
+const STEPNEY_LABEL = 'Stepney';
+const TYRE_STATUS_META: Record<string, TyreStatusMeta> = {
+  ISSUED: { cssClass: 'status-issued', label: 'Issued / Healthy', legendColor: '#86efac' },
+  WARNING: { cssClass: 'status-other', label: 'Low NSD (<= 3mm)', legendColor: '#fde68a' },
+  STEPNEY: { cssClass: 'status-stepney', label: 'Stepney', legendColor: '#c084fc' }
+};
+const EMPTY_STATUS_META: TyreStatusMeta = { cssClass: 'status-empty', label: 'Empty', legendColor: '#f87171' };
 
 @Component({
   selector: 'app-tyre-jobsheet-form',
@@ -71,11 +131,15 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
     DialogModule,
     CheckboxModule,
     TextareaModule,
-    ConfirmDialogModule
+    ConfirmDialogModule,
+    TraceTyreComponent
   ],
   providers: [MessageService, ConfirmationService],
   templateUrl: './tyre-jobsheet-form.component.html',
-  styleUrl: './tyre-jobsheet-form.component.scss'
+  styleUrls: [
+    './tyre-jobsheet-form.component.scss',
+    '../../tyre-management/tyre-management.component.scss'
+  ]
 })
 export class TyreJobsheetFormComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
@@ -156,8 +220,21 @@ export class TyreJobsheetFormComponent implements OnInit {
   selectedVehicleOption: any = null;
   selectedSupervisorOption: any = null;
 
+  // Trace Tyre Modal State
+  showTraceModal = false;
+  activeTraceTyreId: string | null = null;
+  activeTraceTyreNumber: string | null = null;
+
   // Wheel positions loaded from General Code API (codeType: 'TyreWheelPosition')
   wheelPositionOptions = signal<WheelPositionRef[]>([]);
+
+  // Baseline cache of initial tyre readings to detect modifications for save (draft)
+  private readonly initialTyreValuesMap = new Map<string, {
+    currentWheelPositionId: string | null;
+    currentPSI: number | null;
+    currentNSD: number | null;
+    currentWPDate: string | null;
+  }>();
 
   // State Signals
   activeView = signal<'form' | 'visual'>('form');
@@ -178,83 +255,65 @@ export class TyreJobsheetFormComponent implements OnInit {
     {
       key: 'index',
       header: '#',
-      minWidth: '50px',
+      minWidth: '45px',
       align: 'center',
       sortable: false,
       filterable: false
     },
     {
-      key: 'tyreNumber',
-      header: this.t('label.tyreNumber', 'Tyre Number'),
-      minWidth: '130px',
+      key: 'tyreNumberLife',
+      header: this.t('label.tyreNumberLife', 'Tyre Number (Life)'),
+      minWidth: '150px',
       sortable: true,
       filterable: true,
-      getValue: (row) => row?.get('tyreNumber')?.value || ''
+      getValue: (row) => `${row?.get('tyreNumber')?.value || ''} (L: ${row?.get('life')?.value ?? 0})`
     },
     {
-      key: 'sol',
-      header: this.t('label.solFlags', 'S / O / L'),
-      minWidth: '95px',
+      key: 'stepney',
+      header: this.t('label.stepney', 'Stepney'),
+      minWidth: '80px',
       align: 'center',
-      sortable: false,
-      filterable: false
+      sortable: true,
+      filterable: true,
+      getValue: (row) => (row?.get('stepney')?.value ? 'Yes' : 'No')
+    },
+    {
+      key: 'old',
+      header: this.t('label.old', 'Old'),
+      minWidth: '70px',
+      align: 'center',
+      sortable: true,
+      filterable: true,
+      getValue: (row) => (row?.get('old')?.value ? 'Yes' : 'No')
     },
     {
       key: 'makeModel',
       header: this.t('label.makeModel', 'Make & Model'),
-      minWidth: '160px',
+      minWidth: '150px',
       sortable: true,
       filterable: true,
       getValue: (row) => `${row?.get('make')?.value || ''} ${row?.get('model')?.value || ''}`.trim()
     },
     {
-      key: 'lastWp',
-      header: 'Last WP',
-      minWidth: '85px',
-      align: 'center',
+      key: 'inventoryStatus',
+      header: this.t('label.inventoryStatus', 'Inventory Status'),
+      minWidth: '130px',
       sortable: true,
       filterable: true,
-      getValue: (row) => row?.get('lastWp')?.value || this.getWpCodeById(row?.get('lastWheelPositionId')?.value) || ''
+      getValue: (row) => row?.get('inventoryStatus')?.value || ''
     },
     {
       key: 'lastDate',
-      header: 'Last Date',
-      minWidth: '95px',
+      header: this.t('label.lastWpDate', 'Last WP Date'),
+      minWidth: '110px',
       align: 'center',
       sortable: true,
       filterable: true,
       getValue: (row) => row?.get('lastWPDate')?.value || row?.get('lastDate')?.value || ''
     },
     {
-      key: 'lastPsi',
-      header: 'Last PSI',
-      minWidth: '80px',
-      align: 'center',
-      sortable: true,
-      filterable: true,
-      getValue: (row) => String(row?.get('lastPSI')?.value ?? row?.get('lastPsi')?.value ?? '')
-    },
-    {
-      key: 'lastNsd',
-      header: 'Last NSD',
-      minWidth: '80px',
-      align: 'center',
-      sortable: true,
-      filterable: true,
-      getValue: (row) => String(row?.get('lastNSD')?.value ?? row?.get('lastNsd')?.value ?? '')
-    },
-    {
-      key: 'currentWp',
-      header: 'Current WP',
-      minWidth: '140px',
-      align: 'center',
-      sortable: true,
-      filterable: true,
-      getValue: (row) => row?.get('currentWp')?.value || this.getWpCodeById(row?.get('currentWheelPositionId')?.value) || ''
-    },
-    {
       key: 'currentDate',
-      header: 'Date',
+      header: this.t('label.currentWpDate', 'Current WP Date'),
       minWidth: '140px',
       align: 'center',
       sortable: true,
@@ -266,18 +325,54 @@ export class TyreJobsheetFormComponent implements OnInit {
       }
     },
     {
+      key: 'lastWp',
+      header: 'Last WP',
+      minWidth: '85px',
+      align: 'center',
+      sortable: true,
+      filterable: true,
+      getValue: (row) => row?.get('lastWp')?.value || this.getWpCodeById(row?.get('lastWheelPositionId')?.value) || ''
+    },
+    {
+      key: 'currentWp',
+      header: 'Current WP',
+      minWidth: '140px',
+      align: 'center',
+      sortable: true,
+      filterable: true,
+      getValue: (row) => row?.get('currentWp')?.value || this.getWpCodeById(row?.get('currentWheelPositionId')?.value) || ''
+    },
+    {
+      key: 'lastPsi',
+      header: 'Last PSI',
+      minWidth: '85px',
+      align: 'center',
+      sortable: true,
+      filterable: true,
+      getValue: (row) => String(row?.get('lastPSI')?.value ?? row?.get('lastPsi')?.value ?? '')
+    },
+    {
       key: 'currentPsi',
-      header: 'PSI',
-      minWidth: '80px',
+      header: 'Current PSI',
+      minWidth: '85px',
       align: 'center',
       sortable: true,
       filterable: true,
       getValue: (row) => String(row?.get('currentPSI')?.value ?? row?.get('psi')?.value ?? '')
     },
     {
+      key: 'lastNsd',
+      header: this.t('label.lastNsdMm', 'Last NSD (mm)'),
+      minWidth: '95px',
+      align: 'center',
+      sortable: true,
+      filterable: true,
+      getValue: (row) => String(row?.get('lastNSD')?.value ?? row?.get('lastNsd')?.value ?? '')
+    },
+    {
       key: 'currentNsd',
-      header: 'NSD',
-      minWidth: '80px',
+      header: this.t('label.currentNsdMm', 'Current NSD (mm)'),
+      minWidth: '95px',
       align: 'center',
       sortable: true,
       filterable: true,
@@ -365,6 +460,7 @@ export class TyreJobsheetFormComponent implements OnInit {
 
   private syncTyresWithWheelPositions(): void {
     this.tyresArray.controls.forEach((ctrl) => {
+      const detailId = ctrl.get('id')?.value;
       const cWp = ctrl.get('currentWp')?.value;
       const cWpId = ctrl.get('currentWheelPositionId')?.value;
       if (!cWpId && cWp) {
@@ -373,6 +469,10 @@ export class TyreJobsheetFormComponent implements OnInit {
         );
         if (match) {
           ctrl.patchValue({ currentWheelPositionId: match.id });
+          if (detailId && this.initialTyreValuesMap.has(detailId)) {
+            const entry = this.initialTyreValuesMap.get(detailId)!;
+            entry.currentWheelPositionId = match.id || null;
+          }
         }
       } else if (cWpId && !cWp) {
         const match = this.wheelPositionOptions().find((o) => o.id === cWpId);
@@ -507,8 +607,10 @@ export class TyreJobsheetFormComponent implements OnInit {
       (window.history.state ? window.history.state.info : null) ||
       (window.history.state && window.history.state.initialValue ? { initialValue: window.history.state.initialValue } : null);
 
-    if (info?.returnUrl) {
+    if (info?.returnUrl && !info.returnUrl.includes('/form')) {
       this.returnUrl = info.returnUrl;
+    } else {
+      this.returnUrl = '/fleet-maintenance/tyre-jobsheet';
     }
 
     if (info?.viewOnly) {
@@ -549,8 +651,12 @@ export class TyreJobsheetFormComponent implements OnInit {
         this.isLoading.set(false);
         this.cdr.markForCheck();
       },
-      error: () => {
-        this.utilityService.showError('Failed to load Tyre JobSheet details');
+      error: (err: any) => {
+        const errorMsg = this.extractErrorMessage(
+          err,
+          this.t('errorMessages.failedToLoadDetails', 'Failed to load Tyre JobSheet details')
+        );
+        this.utilityService.showError(errorMsg);
         this.isLoading.set(false);
         this.cdr.markForCheck();
       }
@@ -670,6 +776,7 @@ export class TyreJobsheetFormComponent implements OnInit {
     // Populate tyre rows from backend response
     const details = data.tyreJobSheetDetails || data.tyres || data.details || [];
     if (Array.isArray(details) && details.length > 0) {
+      this.initialTyreValuesMap.clear();
       this.tyresArray.clear();
       details.forEach((item) => this.addTyreRow(item));
       this.syncTyresWithWheelPositions();
@@ -752,6 +859,7 @@ export class TyreJobsheetFormComponent implements OnInit {
       model: [item?.model || ''],
       size: [item?.size || ''],
       tyreType: [item?.tyreType || ''],
+      inventoryStatus: [item?.inventoryStatus || ''],
       lastWheelPositionId: [lastWpId],
       lastWp: [lastWpCode],
       lastWPDate: [lastWpDateVal],
@@ -810,57 +918,232 @@ export class TyreJobsheetFormComponent implements OnInit {
     );
   }
 
-  getVisualTyreData(pos: string): {
-    id: string;
-    psi: number | string;
-    nsd: number | string;
-    statusClass: string;
-  } {
-    const rows = this.tyresArray.controls;
-    const match = rows.find((ctrl) => {
-      const cWp = ctrl.get('currentWp')?.value || this.getWpCodeById(ctrl.get('currentWheelPositionId')?.value);
-      const lWp = ctrl.get('lastWp')?.value || this.getWpCodeById(ctrl.get('lastWheelPositionId')?.value);
-      return cWp === pos || lWp === pos;
-    });
+  readonly treadRows = Array.from({ length: 9 }, (_, index) => index);
 
-    if (!match) {
-      return {
-        id: '—',
-        psi: '—',
-        nsd: '—',
-        statusClass: 'border-slate-600 opacity-60'
-      };
+  readonly legendItems = [
+    { label: 'Issued / Healthy', legendColor: '#86efac' },
+    { label: 'Low NSD (<= 3mm)', legendColor: '#fde68a' },
+    { label: 'Stepney', legendColor: '#c084fc' },
+    { label: 'Empty Position', legendColor: '#f87171' }
+  ];
+
+  readonly activeVehicleConfig = computed<VehicleConfigurationDefinition | null>(() => {
+    const total = Number(this.form?.get('totalTyres')?.value) || this.tyresArray.length;
+    if (total > 0) {
+      const match = VEHICLE_CONFIGURATIONS.find(
+        (c) => c.totalTyresWithoutStepney === total || c.totalTyresWithoutStepney === total - 1 || c.totalTyresWithoutStepney === total - 2
+      );
+      if (match) return match;
+    }
+    return VEHICLE_CONFIGURATIONS[0];
+  });
+
+  private normalize(value: string): string {
+    return (value ?? '').trim().toLowerCase().replace(/[\s\-_]/g, '');
+  }
+
+  private statusMetaFor(tyre: any): TyreStatusMeta {
+    if (!tyre) return EMPTY_STATUS_META;
+    const nsd = Number(tyre.currentNSD ?? tyre.nsd ?? tyre.lastNSD) || 0;
+    if (nsd > 0 && nsd <= 3) {
+      return TYRE_STATUS_META['WARNING'];
+    }
+    if (tyre.stepney) {
+      return TYRE_STATUS_META['STEPNEY'];
+    }
+    return TYRE_STATUS_META['ISSUED'];
+  }
+
+  private findTyreByPositionCode(code: string): any {
+    const target = this.normalize(code);
+    if (!target) return null;
+
+    // Search directly in tyresArray
+    for (const ctrl of this.tyresArray.controls) {
+      const currCode = ctrl.get('currentWp')?.value || this.getWpCodeById(ctrl.get('currentWheelPositionId')?.value);
+      const lastCode = ctrl.get('lastWp')?.value || this.getWpCodeById(ctrl.get('lastWheelPositionId')?.value);
+
+      if (this.normalize(currCode) === target || this.normalize(lastCode) === target) {
+        return this.mapFormCtrlToTyre(ctrl);
+      }
     }
 
-    const id = match.get('tyreNumber')?.value || '—';
-    const psiVal = match.get('currentPSI')?.value ?? match.get('lastPSI')?.value ?? match.get('psi')?.value;
-    const nsdVal = match.get('currentNSD')?.value ?? match.get('lastNSD')?.value ?? match.get('nsd')?.value;
+    // Normalized aliases (e.g. SL <-> S1L, FL <-> SL, D1LO <-> RL1)
+    const aliases: Record<string, string[]> = {
+      sl: ['s1l', 'fl', 'frontleft', 'steeringleft'],
+      sr: ['s1r', 'fr', 'frontright', 'steeringright'],
+      s1l: ['sl', 'fl', 'frontleft1'],
+      s1r: ['sr', 'fr', 'frontright1'],
+      s2l: ['fl2', 'frontleft2'],
+      s2r: ['fr2', 'frontright2'],
+      d1lo: ['rl1', 'rearleft1', 'rearleftouter', 'rlo'],
+      d1li: ['rl2', 'rearleft2', 'rearleftinner', 'rli'],
+      d1ri: ['rr2', 'rearright2', 'rearrightinner', 'rri'],
+      d1ro: ['rr1', 'rearright1', 'rearrightouter', 'rro'],
+      d2lo: ['r2l1', 'rear2leftouter'],
+      d2li: ['r2l2', 'rear2leftinner'],
+      d2ri: ['r2r2', 'rear2rightinner'],
+      d2ro: ['r2r1', 'rear2rightouter'],
+      d3lo: ['r3l1'],
+      d3li: ['r3l2'],
+      d3ri: ['r3r2'],
+      d3ro: ['r3r1']
+    };
 
-    const psiNum = Number(psiVal) || 0;
-    const nsdNum = Number(nsdVal) || 0;
+    const list = aliases[target] || [];
+    for (const alias of list) {
+      for (const ctrl of this.tyresArray.controls) {
+        const currCode = ctrl.get('currentWp')?.value || this.getWpCodeById(ctrl.get('currentWheelPositionId')?.value);
+        const lastCode = ctrl.get('lastWp')?.value || this.getWpCodeById(ctrl.get('lastWheelPositionId')?.value);
 
-    let statusClass = 'border-emerald-500 shadow-emerald-500/10';
-    if (nsdNum > 0 && nsdNum <= 3) {
-      statusClass = 'border-amber-500 shadow-amber-500/20';
-    } else if (pos === 'ST') {
-      statusClass = 'border-purple-500 shadow-purple-500/20';
+        if (this.normalize(currCode) === alias || this.normalize(lastCode) === alias) {
+          return this.mapFormCtrlToTyre(ctrl);
+        }
+      }
     }
+
+    return null;
+  }
+
+  private mapFormCtrlToTyre(ctrl: any): any {
+    const tyreNumber = ctrl.get('tyreNumber')?.value;
+    const id = ctrl.get('tyreId')?.value || ctrl.get('id')?.value;
+    const psi = ctrl.get('currentPSI')?.value ?? ctrl.get('psi')?.value ?? ctrl.get('lastPSI')?.value;
+    const nsd = ctrl.get('currentNSD')?.value ?? ctrl.get('nsd')?.value ?? ctrl.get('lastNSD')?.value;
+    const isStepney = !!(ctrl.get('stepney')?.value || ctrl.get('isStepney')?.value);
+    const make = ctrl.get('make')?.value;
+    const model = ctrl.get('model')?.value;
 
     return {
       id,
-      psi: psiVal != null ? psiVal : '—',
-      nsd: nsdVal != null ? nsdVal : '—',
-      statusClass
+      tyreNumber,
+      currentKms: ctrl.get('kmRun')?.value || ctrl.get('totalKmRun')?.value,
+      currentDepth: nsd,
+      currentPSI: psi,
+      currentNSD: nsd,
+      stepney: isStepney,
+      make,
+      model,
+      ctrl
     };
   }
 
-  // Baseline cache of initial tyre readings to detect modifications
-  private readonly initialTyreValuesMap = new Map<string, {
-    currentWheelPositionId: string | null;
-    currentPSI: number | null;
-    currentNSD: number | null;
-    currentWPDate: string | null;
-  }>();
+  private buildPositionView(pos: WheelPositionCode): GenericPositionView {
+    const tyre = this.findTyreByPositionCode(pos.code);
+    return {
+      code: pos.code,
+      label: pos.code,
+      side: pos.side,
+      wheel: pos.wheel,
+      tyre,
+      statusMeta: this.statusMetaFor(tyre)
+    };
+  }
+
+  readonly steeringAxles = computed<SteeringAxleView[]>(() => {
+    const config = this.activeVehicleConfig();
+    if (!config) return [];
+
+    return config.axleGroups
+      .filter((g) => g.axleType === 'Steering')
+      .map((g) => {
+        const left = g.positions.find((p) => p.side === 'Left');
+        const right = g.positions.find((p) => p.side === 'Right');
+        const suffix = g.axleCode.replace(/^S/, '');
+        return {
+          axleCode: g.axleCode,
+          label: suffix ? `Steering Axle ${suffix}` : 'Steering Axle',
+          left: left ? this.buildPositionView(left) : { code: '', label: '', side: 'Left', tyre: null, statusMeta: EMPTY_STATUS_META },
+          right: right ? this.buildPositionView(right) : { code: '', label: '', side: 'Right', tyre: null, statusMeta: EMPTY_STATUS_META }
+        };
+      });
+  });
+
+  readonly steeringAxlesForDiagram = computed<SteeringAxleView[]>(() =>
+    [...this.steeringAxles()].reverse()
+  );
+
+  readonly dualAxles = computed<DualAxleView[]>(() => {
+    const config = this.activeVehicleConfig();
+    if (!config) return [];
+
+    return config.axleGroups
+      .filter((g) => g.axleType === 'Drive' || g.axleType === 'Trailer')
+      .map((g) => {
+        const find = (side: WheelSide, wheel: WheelPart) =>
+          g.positions.find((p) => p.side === side && p.wheel === wheel);
+        const lo = find('Left', 'Outer');
+        const li = find('Left', 'Inner');
+        const ri = find('Right', 'Inner');
+        const ro = find('Right', 'Outer');
+        return {
+          axleCode: g.axleCode,
+          unit: g.unit,
+          label: `${g.axleType === 'Trailer' ? 'Trailer' : 'Drive'} Axle ${g.axleCode.replace(/^[DT]/, '')}`,
+          leftOuter: lo ? this.buildPositionView(lo) : null,
+          leftInner: li ? this.buildPositionView(li) : null,
+          rightInner: ri ? this.buildPositionView(ri) : null,
+          rightOuter: ro ? this.buildPositionView(ro) : null
+        };
+      });
+  });
+
+  readonly tractorDualAxles = computed<DualAxleView[]>(() =>
+    [...this.dualAxles()]
+      .filter((a) => a.unit === 'Tractor')
+      .sort((a, b) => b.axleCode.localeCompare(a.axleCode))
+  );
+
+  readonly trailerDualAxles = computed<DualAxleView[]>(() =>
+    [...this.dualAxles()]
+      .filter((a) => a.unit === 'Trailer')
+      .sort((a, b) => b.axleCode.localeCompare(a.axleCode))
+  );
+
+  readonly stepneyColumns = computed<StepneyColumn[]>(() => {
+    const stepneys: any[] = [];
+    for (const ctrl of this.tyresArray.controls) {
+      if (ctrl.get('stepney')?.value || ctrl.get('isStepney')?.value) {
+        stepneys.push(this.mapFormCtrlToTyre(ctrl));
+      }
+    }
+    const slotCount = Math.max(stepneys.length, 1);
+    const views: StepneyView[] = Array.from({ length: slotCount }, (_, index) => {
+      const tyre = stepneys[index] ?? null;
+      const positionCode = `${STEPNEY_LABEL} ${index + 1}`;
+      return {
+        label: positionCode,
+        tyre,
+        statusMeta: this.statusMetaFor(tyre)
+      };
+    });
+
+    const columns: StepneyColumn[] = [];
+    for (let i = 0; i < views.length; i += 2) {
+      columns.push({ left: views[i], right: views[i + 1] ?? null });
+    }
+    return columns;
+  });
+
+  getNodeStatusClass(tyre: any, code: string, statusClass?: string): string {
+    return statusClass ?? (tyre ? 'status-issued' : 'status-empty');
+  }
+
+  getNodeLabel(tyre: any, code: string, fallback: string): string {
+    return tyre?.tyreNumber || fallback || code;
+  }
+
+  onVisualTyreClick(tyre: any): void {
+    if (tyre?.ctrl) {
+      this.openTraceTyreModal(tyre.ctrl);
+    } else if (tyre?.id) {
+      this.activeTraceTyreId = tyre.id;
+      this.activeTraceTyreNumber = tyre.tyreNumber || '';
+      this.showTraceModal = true;
+      this.cdr.markForCheck();
+    }
+  }
+
 
   formatDateDisplay(val: any): string {
     if (!val) return '—';
@@ -874,6 +1157,46 @@ export class TyreJobsheetFormComponent implements OnInit {
       }).replace(',', '');
     }
     return String(val);
+  }
+
+  getMinWpDate(ctrl: any): Date | null {
+    if (!ctrl) return null;
+    const rawLastDate = ctrl.get ? (ctrl.get('lastWPDate')?.value || ctrl.get('lastDate')?.value) : null;
+    if (!rawLastDate) return null;
+    try {
+      const parsed = new Date(rawLastDate);
+      return isNaN(parsed.getTime()) ? null : parsed;
+    } catch {
+      return null;
+    }
+  }
+
+  preventNegative(event: KeyboardEvent): void {
+    if (event.key === '-' || event.key === 'e' || event.key === 'E' || event.key === '+') {
+      event.preventDefault();
+    }
+  }
+
+  openTraceTyreModal(ctrl: any): void {
+    const tyreId = ctrl?.get('tyreId')?.value || ctrl?.get('id')?.value;
+    const tyreNumber = ctrl?.get('tyreNumber')?.value || '';
+    if (!tyreId) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.tyreIdNotFound', 'Tyre ID not found for tracing.')
+      );
+      return;
+    }
+    this.activeTraceTyreId = tyreId;
+    this.activeTraceTyreNumber = tyreNumber;
+    this.showTraceModal = true;
+    this.cdr.markForCheck();
+  }
+
+  closeTraceTyreModal(): void {
+    this.showTraceModal = false;
+    this.activeTraceTyreId = null;
+    this.activeTraceTyreNumber = null;
+    this.cdr.markForCheck();
   }
 
   onSubmit(): void {
@@ -895,15 +1218,57 @@ export class TyreJobsheetFormComponent implements OnInit {
       return;
     }
 
+    // Validate non-negative PSI/NSD and currentWPDate >= lastWPDate
+    for (let i = 0; i < this.tyresArray.length; i++) {
+      const ctrl = this.tyresArray.at(i);
+      const tyreNo = ctrl.get('tyreNumber')?.value || `#${i + 1}`;
+
+      const rawPsi = ctrl.get('currentPSI')?.value ?? ctrl.get('psi')?.value;
+      if (rawPsi != null && rawPsi !== '' && Number(rawPsi) < 0) {
+        this.utilityService.showWarn(
+          this.t('errorMessages.psiNegative', `Current PSI cannot be negative for tyre ${tyreNo}.`)
+        );
+        return;
+      }
+
+      const rawNsd = ctrl.get('currentNSD')?.value ?? ctrl.get('nsd')?.value;
+      if (rawNsd != null && rawNsd !== '' && Number(rawNsd) < 0) {
+        this.utilityService.showWarn(
+          this.t('errorMessages.nsdNegative', `Current NSD cannot be negative for tyre ${tyreNo}.`)
+        );
+        return;
+      }
+
+      const rawCurrDate = ctrl.get('currentWPDate')?.value || ctrl.get('wpDate')?.value;
+      const minDate = this.getMinWpDate(ctrl);
+      if (rawCurrDate && minDate) {
+        const currDateObj = rawCurrDate instanceof Date ? rawCurrDate : new Date(rawCurrDate);
+        if (!isNaN(currDateObj.getTime())) {
+          const currDay = new Date(currDateObj.getFullYear(), currDateObj.getMonth(), currDateObj.getDate());
+          const minDay = new Date(minDate.getFullYear(), minDate.getMonth(), minDate.getDate());
+          if (currDay < minDay) {
+            const minDateStr = minDate.toISOString().slice(0, 10);
+            this.utilityService.showWarn(
+              this.t('errorMessages.dateEarlierThanLastWp', `Current Date cannot be earlier than Last WP Date (${minDateStr}) for tyre ${tyreNo}.`)
+            );
+            return;
+          }
+        }
+      }
+    }
+
     const formVal = this.form.getRawValue();
     const headerId = this.jobSheetId || formVal.id;
 
-    // Filter and map ONLY tyres that were actually updated by the user
+    const allTyreDetails: any[] = [];
     const updatedTyreDetails: any[] = [];
 
-    this.tyresArray.controls.forEach((ctrl, idx) => {
+    this.tyresArray.controls.forEach((ctrl) => {
       const detailId = ctrl.get('id')?.value || ctrl.get('tyreJobSheetDetailId')?.value || undefined;
-      const currPosId = ctrl.get('currentWheelPositionId')?.value || this.resolveWheelPositionId(ctrl.get('currentWp')?.value) || null;
+      const currPosId =
+        ctrl.get('currentWheelPositionId')?.value ||
+        this.resolveWheelPositionId(ctrl.get('currentWp')?.value) ||
+        null;
 
       const rawPsi = ctrl.get('currentPSI')?.value ?? ctrl.get('psi')?.value;
       const psiVal = rawPsi != null && rawPsi !== '' ? Number(rawPsi) : null;
@@ -928,6 +1293,16 @@ export class TyreJobsheetFormComponent implements OnInit {
         }
       }
 
+      const tyreItem = {
+        tyreJobSheetDetailId: detailId,
+        currentWheelPositionId: currPosId,
+        currentPSI: psiVal,
+        currentNSD: nsdVal,
+        currentWPDate: dateIso
+      };
+
+      allTyreDetails.push(tyreItem);
+
       // Check whether this row has changes compared to initial state
       const initial = detailId ? this.initialTyreValuesMap.get(detailId) : null;
       let isUpdated = false;
@@ -944,8 +1319,8 @@ export class TyreJobsheetFormComponent implements OnInit {
           nsdVal !== initNsd ||
           dateComparisonStr !== initDate;
       } else {
-        // If not in initial cache, check if dirty or has entered values
-        const isDirty = ctrl.dirty ||
+        const isDirty =
+          ctrl.dirty ||
           ctrl.get('currentWheelPositionId')?.dirty ||
           ctrl.get('currentPSI')?.dirty ||
           ctrl.get('currentNSD')?.dirty ||
@@ -956,13 +1331,7 @@ export class TyreJobsheetFormComponent implements OnInit {
       }
 
       if (isUpdated) {
-        updatedTyreDetails.push({
-          tyreJobSheetDetailId: detailId,
-          currentWheelPositionId: currPosId,
-          currentPSI: psiVal,
-          currentNSD: nsdVal,
-          currentWPDate: dateIso
-        });
+        updatedTyreDetails.push(tyreItem);
       }
     });
 
@@ -975,29 +1344,64 @@ export class TyreJobsheetFormComponent implements OnInit {
 
     const payload: any = {
       tyreJobSheetHeaderId: headerId,
-      submit: submit
+      submit: submit,
+      tyreDetails: submit ? allTyreDetails : updatedTyreDetails
     };
-
-    if (updatedTyreDetails.length > 0) {
-      payload.tyreDetails = updatedTyreDetails;
-    }
 
     this.isSubmitting.set(true);
     this.tyreJobsheetService.updateTyreReading(payload).subscribe({
       next: () => {
         this.isSubmitting.set(false);
+
+        if (!submit) {
+          updatedTyreDetails.forEach((u) => {
+            if (u.tyreJobSheetDetailId) {
+              this.initialTyreValuesMap.set(u.tyreJobSheetDetailId, {
+                currentWheelPositionId: u.currentWheelPositionId,
+                currentPSI: u.currentPSI,
+                currentNSD: u.currentNSD,
+                currentWPDate: u.currentWPDate
+              });
+            }
+          });
+        }
+
         const msg = submit
           ? this.t('info.tyreJobSheetSubmitted', 'Tyre JobSheet submitted successfully.')
           : this.t('info.tyreReadingsSaved', 'Tyre JobSheet saved successfully.');
         this.utilityService.showSuccess(msg);
-        this.router.navigate([this.returnUrl]);
+        this.router.navigate(['/fleet-maintenance/tyre-jobsheet']);
       },
-      error: () => {
+      error: (err: any) => {
         this.isSubmitting.set(false);
-        this.utilityService.showError('Failed to update tyre readings');
+        const errorMsg = this.extractErrorMessage(
+          err,
+          this.t('errorMessages.failedToUpdateTyreReadings', 'Failed to update tyre readings')
+        );
+        this.utilityService.showError(errorMsg);
         this.cdr.markForCheck();
       }
     });
+  }
+
+  private extractErrorMessage(err: any, fallback: string): string {
+    if (!err) return fallback;
+    if (typeof err === 'string') return err;
+    if (err?.error?.message && typeof err.error.message === 'string') return err.error.message;
+    if (err?.error?.error && typeof err.error.error === 'string') return err.error.error;
+    if (err?.error?.title && typeof err.error.title === 'string') return err.error.title;
+    if (typeof err?.error === 'string') return err.error;
+    if (Array.isArray(err?.error?.errors) && err.error.errors.length > 0) {
+      return err.error.errors
+        .map((e: any) => (typeof e === 'string' ? e : e?.message || JSON.stringify(e)))
+        .join(', ');
+    }
+    if (err?.error?.errors && typeof err.error.errors === 'object') {
+      const msgs = Object.values(err.error.errors).flat();
+      if (msgs.length > 0) return msgs.join(', ');
+    }
+    if (err?.message && typeof err.message === 'string') return err.message;
+    return fallback;
   }
 
   onReset(): void {
