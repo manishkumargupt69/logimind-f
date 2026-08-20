@@ -761,6 +761,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "enterClaimedAmount": "Enter claimed amount",
         "enterSaleAmount": "Enter sale amount",
         "enterClaimRemarks": "Enter claim remarks",
+        "selectOrderDate": "Select Order Date",
         "selectWp": "Select WP"
     },
     "label": {
@@ -808,6 +809,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "driverMobile": "Driver Mobile",
         "nearestBranch": "Nearest Branch",
         "scrapDate": "Scrap Date",
+        "orderDate": "Order Date",
         "saleRemarks": "Sale Remarks",
         "claimRemarks": "Claim Remarks",
         "store": "Store",
@@ -2084,6 +2086,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "genderRequired": "Gender is required",
         "aadharInvalidFormat": "Aadhar number must be 12 digits",
         "aadharRequired": "Aadhar number is required",
+        "orderDateRequired": "Order Date is required",
         "panInvalidFormat": "Invalid PAN format (e.g., ABCDE1234F)",
         "mobileInvalidFormat": "Mobile number must be 10 digits",
         "mobileRequired": "Mobile number is required",
