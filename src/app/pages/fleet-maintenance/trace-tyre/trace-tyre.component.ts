@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, OnChanges, SimpleChanges, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
@@ -14,11 +14,14 @@ import { FleetMaintenanceService } from '../fleet-maintenance.service';
   templateUrl: './trace-tyre.component.html',
   styleUrl: './trace-tyre.component.scss'
 })
-export class TraceTyreComponent implements OnInit {
+export class TraceTyreComponent implements OnInit, OnChanges {
   private readonly fleetService = inject(FleetMaintenanceService);
   private readonly translationService = inject(TranslationService);
   private readonly route = inject(ActivatedRoute);
   readonly t = this.translationService.translate.bind(this.translationService);
+
+  @Input() tyreId: string | null = null;
+  @Input() showDropdown = true;
 
   readonly tyreEndpoint = TYRE_MASTER_ENDPOINTS.GET_ALL;
   readonly tyrePayload = {
@@ -33,6 +36,12 @@ export class TraceTyreComponent implements OnInit {
   isLoading = false;
 
   ngOnInit(): void {
+    if (this.tyreId) {
+      this.selectedTyreId = this.tyreId;
+      this.loadTyreDetail(this.tyreId);
+      return;
+    }
+
     this.route.queryParams.subscribe((params) => {
       const id = params['id'];
       const tyreNumber = params['tyreNumber'];
@@ -44,6 +53,13 @@ export class TraceTyreComponent implements OnInit {
         this.loadTyreDetail(id);
       }
     });
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['tyreId'] && this.tyreId && this.tyreId !== this.selectedTyreId) {
+      this.selectedTyreId = this.tyreId;
+      this.loadTyreDetail(this.tyreId);
+    }
   }
 
   onTyreSelect(tyreId: string | null): void {

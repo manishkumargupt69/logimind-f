@@ -1,5 +1,5 @@
 <div class="card w-full mt-1.5 p-6">
-    <div class="form-field mb-6 w-72 max-w-xs">
+    <div *ngIf="showDropdown" class="form-field mb-6 w-72 max-w-xs">
         <label class="form-label">{{ t('label.tyre', 'Tyre') }}</label>
         <app-lazy-dropdown [endpoint]="tyreEndpoint" [payload]="tyrePayload" [optionLabel]="'tyreNumber'"
             [optionValue]="'id'" [labelField]="'tyreNumber'" [value]="selectedTyreId" [selectedOptionData]="selectedTyreOption" placeholder="Select Tyre"
