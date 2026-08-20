@@ -420,6 +420,7 @@
               (click)="toggleTableExpansion('planned')"></button>
           </div>
         </div>
+        <pre>{{ selectedVehicleOption | json }}</pre>
         <div class="overflow-x-auto w-full p-1">
           <p-table [value]="plannedJobs" dataKey="id"
             styleClass="p-datatable-sm p-datatable-gridlines p-datatable-striped"
