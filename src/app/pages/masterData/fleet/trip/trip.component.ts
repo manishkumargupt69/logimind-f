@@ -3303,10 +3303,15 @@ export class TripComponent implements OnInit, OnDestroy {
   private buildHandlersPayload(): any {
     const formValue = this.resourceAllocationForm.value;
 
-    if (this.handlerOwnershipType === 'Own' || this.handlerOwnershipType === 'Contracted') {
+    if (
+      this.handlerOwnershipType === 'Own' ||
+      this.handlerOwnershipType === 'Dedicated' ||
+      this.handlerOwnershipType === 'Contracted'
+    ) {
+      const vendorId = formValue.handlerVendorId || this.selectedContractedHandlerVendor;
       let obj: any = {
         ownershipType: this.handlerOwnershipType,
-        details: formValue.handlers.map((h: any) => ({
+        details: (formValue.handlers || []).map((h: any) => ({
           handlerCount: h.handlerCount,
           roleId: h.roleId,
           askingPrice: h.askingPrice || 0,
@@ -3317,23 +3322,22 @@ export class TripComponent implements OnInit, OnDestroy {
             employeeName: d.employeeName || '',
             employeeContact: d.contact || '',
             empCode: d.employeeCode || '',
-            ...(this.handlerOwnershipType === 'Contracted'
+            ...(this.handlerOwnershipType === 'Contracted' || this.handlerOwnershipType === 'Dedicated'
               ? { vendorEmployeeId: d.handlerId }
               : { employeeId: d.handlerId }
             ),
           })),
         })),
       };
-      if (this.handlerOwnershipType === 'Contracted') {
-        obj.vendorId = this.selectedContractedHandlerVendor;
+      if ((this.handlerOwnershipType === 'Contracted' || this.handlerOwnershipType === 'Dedicated') && vendorId) {
+        obj.vendorId = vendorId;
       }
       return obj;
-    } else if (this.handlerOwnershipType) {
-      // ── Market — completely unchanged ──────────────────────────────────────
+    } else if (this.handlerOwnershipType === 'Market') {
       return {
         ownershipType: this.handlerOwnershipType,
         remarks: formValue.handlerRemarks || '',
-        details: formValue.handlers.map((h: any) => ({
+        details: (formValue.handlers || []).map((h: any) => ({
           handlerCount: h.handlerCount,
           roleId: h.roleId,
           askingPrice: h.askingPrice || 0,
@@ -3341,7 +3345,7 @@ export class TripComponent implements OnInit, OnDestroy {
           timeFrom: this.toISOString(h.timeFrom),
           timeTo: this.toISOString(h.timeTo),
         })),
-        suppliers: formValue.handlerVendors.map((v: any) => ({
+        suppliers: (formValue.handlerVendors || []).map((v: any) => ({
           vendorId: v.vendorId,
           bidSupplierName: v.contactPersonName,
           bidSupplierEmail: v.contactPersonEmail,
@@ -3349,15 +3353,21 @@ export class TripComponent implements OnInit, OnDestroy {
         })),
       };
     }
-    return [];
+    return null;
   }
 
   private buildEquipmentsPayload(): any {
     const formValue = this.resourceAllocationForm.value;
-    if (this.equipmentOwnershipType === 'Own' || this.equipmentOwnershipType === 'Contracted') {
+
+    if (
+      this.equipmentOwnershipType === 'Own' ||
+      this.equipmentOwnershipType === 'Dedicated' ||
+      this.equipmentOwnershipType === 'Contracted'
+    ) {
+      const vendorId = formValue.equipmentVendorId || this.selectedContractedEquipmentVendor;
       let obj: any = {
         ownershipType: this.equipmentOwnershipType,
-        details: formValue.equipments.map((e: any) => ({
+        details: (formValue.equipments || []).map((e: any) => ({
           equipmentId: e.equipmentId,
           equipmentCode: e.equipmentCode,
           quantity: e.quantity,
@@ -3368,19 +3378,19 @@ export class TripComponent implements OnInit, OnDestroy {
           equipmentInfo: (e.equipmentDetails || []).map((d: any) => ({
             operatorName: d.operatorName || '',
             operatorContact: d.operatorContact || '',
-            equipmentSrNo: d.equipmentSrNo || '',
+            equipmentSrNo: d.equipmentSrNo || d.serialId || '',
           })),
         })),
       };
-      if (this.equipmentOwnershipType === 'Contracted') {
-        obj.vendorId = this.selectedContractedEquipmentVendor;
+      if ((this.equipmentOwnershipType === 'Contracted' || this.equipmentOwnershipType === 'Dedicated') && vendorId) {
+        obj.vendorId = vendorId;
       }
       return obj;
-    } else if (this.equipmentOwnershipType) {
+    } else if (this.equipmentOwnershipType === 'Market') {
       return {
         ownershipType: this.equipmentOwnershipType,
         remarks: formValue.equipmentRemarks || '',
-        details: formValue.equipments.map((e: any) => ({
+        details: (formValue.equipments || []).map((e: any) => ({
           equipmentId: e.equipmentId,
           equipmentCode: e.equipmentCode,
           quantity: e.quantity,
@@ -3389,7 +3399,7 @@ export class TripComponent implements OnInit, OnDestroy {
           timeFrom: this.toISOString(e.timeFrom),
           timeTo: this.toISOString(e.timeTo),
         })),
-        suppliers: formValue.equipmentVendors.map((v: any) => ({
+        suppliers: (formValue.equipmentVendors || []).map((v: any) => ({
           vendorId: v.vendorId,
           bidSupplierName: v.contactPersonName,
           bidSupplierEmail: v.contactPersonEmail,
@@ -3397,7 +3407,7 @@ export class TripComponent implements OnInit, OnDestroy {
         })),
       };
     }
-    return [];
+    return null;
   }
 
   onLasteResponseDateChange(event: any): void {
