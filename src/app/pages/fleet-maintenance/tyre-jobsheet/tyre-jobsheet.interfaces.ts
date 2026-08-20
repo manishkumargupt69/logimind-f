@@ -15,6 +15,8 @@ export interface TyreDetailItem {
   stepney?: boolean;
   old?: boolean;
   life?: number;
+  inventoryStatus?: string | null;
+  inventoryStatusName?: string | null;
   lastWheelPositionId?: string | null;
   lastWheelPosition?: WheelPositionRef | null;
   lastWPDate?: string | null;

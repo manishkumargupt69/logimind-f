@@ -173,16 +173,53 @@ export class OrderBillFormComponent implements OnInit, OnDestroy {
     return TYRE_MASTER_ENDPOINTS.GET_ALL;
   }
 
+  private getStatusFiltersForOrderType(rawOrderType: any): { stockStatus?: { code: string }; inventoryStatus?: { code: string } } {
+    if (!rawOrderType) return {};
+    const typeStr = (
+      typeof rawOrderType === 'object'
+        ? (rawOrderType.value ?? rawOrderType.code ?? rawOrderType.name ?? rawOrderType.label ?? '')
+        : String(rawOrderType)
+    )
+      .trim()
+      .toUpperCase();
+
+    if (typeStr === 'SCRAP' || typeStr === 'SCRAPE') {
+      return {
+        stockStatus: { code: 'AVL' },
+        inventoryStatus: { code: 'SCM' },
+      };
+    }
+
+    if (typeStr === 'CLAIM' || typeStr === 'CLAIMED') {
+      return {
+        stockStatus: { code: 'AVL' },
+        inventoryStatus: { code: 'WCM' },
+      };
+    }
+
+    if (typeStr === 'REMOULD' || typeStr === 'REMOLD') {
+      return {
+        stockStatus: { code: 'AVL' },
+        inventoryStatus: { code: 'RCM' },
+      };
+    }
+
+    return {};
+  }
+
   get tyreSearchPayload() {
     const storeId = this.orderBillForm?.get('storeId')?.value;
+    const orderType = this.orderBillForm?.get('orderType')?.value;
     const filters: any = {};
     if (storeId) {
       filters.currentStoreId = storeId;
     }
-    if (this.currentOrderType) {
-      filters.stockStatus = {
-        status: 'Available',
-      };
+    const statusFilters = this.getStatusFiltersForOrderType(orderType);
+    if (statusFilters.stockStatus) {
+      filters.stockStatus = statusFilters.stockStatus;
+    }
+    if (statusFilters.inventoryStatus) {
+      filters.inventoryStatus = statusFilters.inventoryStatus;
     }
     return {
       page: 1,
@@ -206,6 +243,7 @@ export class OrderBillFormComponent implements OnInit, OnDestroy {
             id: true,
             status: true,
             nameCode: true,
+            code: true,
           },
         },
         inventoryStatus: {
@@ -213,6 +251,7 @@ export class OrderBillFormComponent implements OnInit, OnDestroy {
             id: true,
             status: true,
             nameCode: true,
+            code: true,
           },
         },
       },
@@ -386,7 +425,11 @@ export class OrderBillFormComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe(() => {
         updateTyreDropdownState();
+        this.addTyreForm?.get('tyreId')?.setValue(null);
+        this.selectedTyreOption = null;
+        this.selectedTyreId = null;
         this.updateTyreTableColumns();
+        this.cdr.markForCheck();
       });
   }
 

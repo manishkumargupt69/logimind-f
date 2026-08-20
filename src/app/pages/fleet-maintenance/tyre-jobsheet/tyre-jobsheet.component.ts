@@ -121,8 +121,13 @@ export class TyreJobsheetComponent implements OnInit {
         this.rowData = response?.data?.data || [];
         this.totalItems = response?.data?.totalRecords || 0;
       },
-      error: () => {
-        this.utilityService.showError('Failed to load Tyre JobSheet data');
+      error: (err: any) => {
+        const errorMsg =
+          err?.error?.message ||
+          err?.error?.error ||
+          err?.message ||
+          this.t('errorMessages.failedToLoadData', 'Failed to load Tyre JobSheet data');
+        this.utilityService.showError(errorMsg);
       }
     });
   }
@@ -131,13 +136,13 @@ export class TyreJobsheetComponent implements OnInit {
     this.router.navigate(['/fleet-maintenance/tyre-jobsheet/form'], {
       info: {
         initialValue: {},
-        returnUrl: this.router.url,
+        returnUrl: '/fleet-maintenance/tyre-jobsheet',
         viewOnly: false
       },
       state: {
         info: {
           initialValue: {},
-          returnUrl: this.router.url,
+          returnUrl: '/fleet-maintenance/tyre-jobsheet',
           viewOnly: false
         }
       }
@@ -152,13 +157,13 @@ export class TyreJobsheetComponent implements OnInit {
     this.router.navigate(['/fleet-maintenance/tyre-jobsheet/form', selected.id], {
       info: {
         initialValue: selected,
-        returnUrl: this.router.url,
+        returnUrl: '/fleet-maintenance/tyre-jobsheet',
         viewOnly: false
       },
       state: {
         info: {
           initialValue: selected,
-          returnUrl: this.router.url,
+          returnUrl: '/fleet-maintenance/tyre-jobsheet',
           viewOnly: false
         }
       }
@@ -173,13 +178,13 @@ export class TyreJobsheetComponent implements OnInit {
     this.router.navigate(['/fleet-maintenance/tyre-jobsheet/form', selected.id], {
       info: {
         initialValue: selected,
-        returnUrl: this.router.url,
+        returnUrl: '/fleet-maintenance/tyre-jobsheet',
         viewOnly: true
       },
       state: {
         info: {
           initialValue: selected,
-          returnUrl: this.router.url,
+          returnUrl: '/fleet-maintenance/tyre-jobsheet',
           viewOnly: true
         }
       }
@@ -201,8 +206,13 @@ export class TyreJobsheetComponent implements OnInit {
             this.utilityService.showSuccess('Tyre JobSheet deleted successfully');
             this.getData(this.lastPayload);
           },
-          error: () => {
-            this.utilityService.showError('Failed to delete Tyre JobSheet');
+          error: (err: any) => {
+            const errorMsg =
+              err?.error?.message ||
+              err?.error?.error ||
+              err?.message ||
+              this.t('errorMessages.failedToDelete', 'Failed to delete Tyre JobSheet');
+            this.utilityService.showError(errorMsg);
           }
         });
       }

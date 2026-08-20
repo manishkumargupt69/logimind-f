@@ -107,7 +107,12 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
         itemName: true,
         itemCode: true
       },
-      filters: wgId ? { workSubGroupId: { equals: wgId } } : {}
+      filters: {
+        ...(wgId ? { workSubGroupId: { equals: wgId } } : {}),
+        goodsService: {
+          codeValue: 'Services'
+        }
+      }
     };
   }
 
@@ -146,7 +151,12 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
         itemName: true,
         itemCode: true
       },
-      filters: workGroupId ? { workSubGroupId: { equals: workGroupId } } : {}
+      filters: {
+        ...(workGroupId ? { workSubGroupId: { equals: workGroupId } } : {}),
+        goodsService: {
+          codeValue: 'Services'
+        }
+      }
     };
   }
 
@@ -323,7 +333,12 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
         itemName: true,
         itemCode: true
       },
-      filters: { workSubGroupId: { equals: workGroupId } }
+      filters: {
+        workSubGroupId: { equals: workGroupId },
+        goodsService: {
+          codeValue: 'Services'
+        }
+      }
     };
 
     this.apiService.post<any>('item/search-item', payload).subscribe({
