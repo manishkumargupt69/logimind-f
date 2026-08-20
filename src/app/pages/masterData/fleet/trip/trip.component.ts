@@ -127,6 +127,14 @@ export class TripComponent implements OnInit, OnDestroy {
       limit: 25,
       sortBy: 'nameCode',
       sortOrder: 'asc',
+      select: {
+        id: true,
+        nameCode: true,
+        fullName: true,
+        employeeCode: true,
+        phoneNumber: true,
+        roleId: true,
+      },
       ...(roleId ? { filters: { roleId: { equals: roleId } } } : {})
     };
   }
@@ -278,6 +286,45 @@ export class TripComponent implements OnInit, OnDestroy {
   selectedContractedVehicleVendor: string | null = null;
   selectedContractedHandlerVendor: string | null = null;
   selectedContractedEquipmentVendor: string | null = null;
+
+  selectedHandlerVendorOption: any = null;
+  selectedEquipmentVendorOption: any = null;
+
+  get vendorEndpoint(): string {
+    return VENDOR_ENDPOINTS.GET_ALL;
+  }
+
+  get vendorDropdownPayload(): any {
+    const selectedBranchId = localStorage.getItem('selectBranchId');
+    return {
+      page: 1,
+      limit: 25,
+      sortBy: 'nameCode',
+      sortOrder: 'asc',
+      include: {
+        status: { select: { codeValue: true } },
+        associatedBranches: { select: { branchId: true } },
+        vendorTeams: {
+          select: {
+            firstName: true,
+            lastName: true,
+            id: true,
+            roleId: true,
+            mobile: true,
+            teamMember: true,
+            employeeCode: true,
+            phoneNumber: true,
+          }
+        },
+        vendorEquipments:{select:{serials:true, equipment:{select:{nameCode:true, id:true}}}},
+      },
+      filters: {
+        associatedBranches: { some: { branchId: { equals: selectedBranchId } } },
+        vendorTypes: { some: { type: { codeValue: { in: ['Contracted', 'Dedicated'] } } } },
+        status: { codeValue: 'Approved' },
+      }
+    };
+  }
 
   // ─── Lifecycle ────────────────────────────────────────────────────────────────
 
@@ -565,27 +612,67 @@ export class TripComponent implements OnInit, OnDestroy {
   }
 
   onHandlerVendorChange(event: any): void {
-    this.selectedContractedHandlerVendor = event?.value;
+    const vendorId = event?.value;
+    this.selectedContractedHandlerVendor = vendorId;
     this.handlerOptions = [];
-    // Clear per-row options since vendor changed — roles need re-selection
     this.handlerOptionsMap = {};
     for (let i = 0; i < this.handlers.length; i++) {
-      this.handlers.at(i).get('roleId')?.reset();
+      const roleId = this.handlers.at(i).get('roleId')?.value;
       const details = this.getHandlerDetails(i);
       while (details.length > 0) details.removeAt(0);
+      if (roleId && vendorId) {
+        this.filterContractedHandlersByRole(roleId, i);
+      }
+    }
+  }
+
+  onEquipmentVendorOptionSelect(event: any): void {
+    const vendor = event?.data || event;
+    this.selectedEquipmentVendorOption = vendor;
+    if (this.equipmentOwnershipType === 'Dedicated') {
+      this.populateDedicatedVendorEquipments(vendor);
     }
   }
 
   onEquipmentVendorChange(event: any): void {
-    this.selectedContractedEquipmentVendor = event?.value;
+    const vendorId = event?.value;
+    this.selectedContractedEquipmentVendor = vendorId;
     this.equipmentOptions = [];
-    // Clear existing equipment detail options when vendor changes
     this.equipmentSerialOptions = {};
     for (let i = 0; i < this.equipments.length; i++) {
       const details = this.equipments.at(i).get('equipmentDetails') as FormArray;
       if (details) while (details.length > 0) details.removeAt(0);
     }
-    if (event?.value) this.loadContractedEquipmentsByVendor(event.value);
+    if (vendorId) {
+      if (this.equipmentOwnershipType === 'Dedicated') {
+        this.populateDedicatedVendorEquipments();
+      } else {
+        this.loadContractedEquipmentsByVendor(vendorId);
+      }
+    }
+  }
+
+  private populateDedicatedVendorEquipments(vendorObj?: any, callback?: () => void): void {
+    const vendor = vendorObj || this.selectedEquipmentVendorOption;
+    const vendorEquipments: any[] = vendor?.vendorEquipments || vendor?.data?.vendorEquipments || [];
+    if (vendorEquipments && vendorEquipments.length > 0) {
+      this.equipmentOptions = vendorEquipments.map((ve: any) => ({
+        data: ve,
+        label: ve?.equipment?.nameCode || '',
+        value: ve?.equipment?.id || ve?.equipmentId,
+      }));
+      if (callback) callback();
+      this.cdr.detectChanges();
+    } else {
+      const vendorId = this.resourceAllocationForm.get('equipmentVendorId')?.value || vendor?.id;
+      if (vendorId) {
+        this.loadContractedEquipmentsByVendor(vendorId, callback);
+      } else {
+        this.equipmentOptions = [];
+        if (callback) callback();
+        this.cdr.detectChanges();
+      }
+    }
   }
 
 
@@ -665,8 +752,11 @@ export class TripComponent implements OnInit, OnDestroy {
             "roleId": true,
             "mobile": true,
             "teamMember": true,
+            "employeeCode": true,
+            "phoneNumber": true,
           }
-        }
+        },
+        vendorEquipments:{select:{serials:true, equipment:{select:{nameCode:true, id:true}}}},
       },
       filters: {
         associatedBranches: { some: { branchId: { equals: selectedBranchId } } },
@@ -1009,18 +1099,72 @@ export class TripComponent implements OnInit, OnDestroy {
 
   private filterContractedHandlersByRole(roleId: string, rowIndex: number): void {
     const vendorId = this.resourceAllocationForm.get('handlerVendorId')?.value;
-    const selectedVendor = this.ContractedVendorOptions.find((o: any) => o.value === vendorId);
-    const vendorTeams: any[] = selectedVendor?.data?.vendorTeams ?? [];
+    if (!vendorId) {
+      this.handlerOptionsMap = { ...this.handlerOptionsMap, [rowIndex]: [] };
+      return;
+    }
+
+    const vendorObj = (this.selectedHandlerVendorOption?.id === vendorId) ? this.selectedHandlerVendorOption : null;
+    const vendorTeams: any[] = vendorObj?.vendorTeams || vendorObj?.data?.vendorTeams || [];
+
+    if (vendorTeams && vendorTeams.length > 0) {
+      this.populateVendorTeamOptions(vendorTeams, roleId, rowIndex);
+    } else {
+      this.fetchVendorTeamsAndFilter(vendorId, roleId, rowIndex);
+    }
+  }
+
+  private fetchVendorTeamsAndFilter(vendorId: string, roleId: string, rowIndex: number): void {
+    const endpoint = environment.baseUrls.api + VENDOR_ENDPOINTS.GET_ALL;
+    const payload = {
+      filters: { id: { equals: vendorId } },
+      include: {
+        vendorTeams: {
+          select: {
+            firstName: true,
+            lastName: true,
+            id: true,
+            roleId: true,
+            mobile: true,
+            teamMember: true,
+            employeeCode: true,
+            phoneNumber: true,
+          }
+        },
+        vendorEquipments:{select:{serials:true, equipment:{select:{nameCode:true, id:true}}}},
+      }
+    };
+    this.commonFunctionService.postApi(endpoint, payload).subscribe(
+      (res: any) => {
+        const vendor = res?.data?.data?.[0];
+        if (vendor) {
+          this.selectedHandlerVendorOption = vendor;
+          const teams = vendor.vendorTeams || [];
+          this.populateVendorTeamOptions(teams, roleId, rowIndex);
+        } else {
+          this.handlerOptionsMap = { ...this.handlerOptionsMap, [rowIndex]: [] };
+          this.cdr.detectChanges();
+        }
+      },
+      () => {
+        this.handlerOptionsMap = { ...this.handlerOptionsMap, [rowIndex]: [] };
+        this.cdr.detectChanges();
+      }
+    );
+  }
+
+  private populateVendorTeamOptions(vendorTeams: any[], roleId: string, rowIndex: number): void {
     this.handlerOptionsMap = {
       ...this.handlerOptionsMap,
       [rowIndex]: vendorTeams
         .filter((t: any) => t.roleId === roleId)
         .map((t: any) => ({
           data: t,
-          label: t.firstName + ' ' + t.lastName + ' (' + t.teamMember + ')',
+          label: `${t.firstName || ''} ${t.lastName || ''} (${t.teamMember || ''})`.trim(),
           value: t.id,
         })),
     };
+    this.cdr.detectChanges();
   }
 
   // ─── Handler Detail Popup (Own / Dedicated) ───────────────────────────────────
@@ -1212,10 +1356,10 @@ export class TripComponent implements OnInit, OnDestroy {
   onEquipmentDetailSerialChange(event: any, detailIndex: number): void {
     if (this.equipmentDetailRowIndex < 0) return;
     const detailGroup = this.getEquipmentDetailGroupAt(this.equipmentDetailRowIndex, detailIndex);
-    // value IS the serialNo string — patch equipmentSrNo directly
+    const serialVal = event?.value !== undefined ? event.value : (typeof event === 'string' ? event : event?.serialNumber || '');
     detailGroup.patchValue({
-      serialId: event?.value || '',
-      equipmentSrNo: event?.value || '',
+      serialId: serialVal || '',
+      equipmentSrNo: serialVal || '',
     });
   }
 
@@ -1316,17 +1460,58 @@ export class TripComponent implements OnInit, OnDestroy {
     this.getHandlerDetails(this.handlerDetailRowIndex).removeAt(detailIndex);
   }
 
+  getHandlerDetailSelectedOption(rowIndex: number, detailIndex: number): any {
+    const detailGroup = this.getHandlerDetailGroupAt(rowIndex, detailIndex);
+    if (!detailGroup) return null;
+    const handlerId = detailGroup.get('handlerId')?.value;
+    const employeeCode = detailGroup.get('employeeCode')?.value;
+    const contact = detailGroup.get('contact')?.value;
+    const employeeName = detailGroup.get('employeeName')?.value;
+    if (!handlerId) return null;
+    return {
+      id: handlerId,
+      nameCode: employeeName || handlerId,
+      employeeCode: employeeCode,
+      phoneNumber: contact,
+    };
+  }
+
+  onHandlerDetailOptionSelect(event: any, detailIndex: number): void {
+    if (this.handlerDetailRowIndex < 0) return;
+    const detailGroup = this.getHandlerDetailGroupAt(this.handlerDetailRowIndex, detailIndex);
+    const item = event?.data || event;
+    if (item) {
+      detailGroup.patchValue({
+        handlerId: item.id || detailGroup.get('handlerId')?.value,
+        employeeName: item.nameCode || item.fullName || item.name || '',
+        employeeCode: item.employeeCode || item.teamMember || item.empCode || '',
+        contact: item.phoneNumber || item.mobile || item.employeeContact || '',
+      });
+    }
+  }
+
   onHandlerDetailChange(event: any, detailIndex: number): void {
     if (this.handlerDetailRowIndex < 0) return;
     const detailGroup = this.getHandlerDetailGroupAt(this.handlerDetailRowIndex, detailIndex);
-    detailGroup.patchValue({ employeeCode: '', contact: '' });
+    const handlerId = event?.value;
+
+    const item = event?.data || event;
+    if (item && (item.employeeCode || item.phoneNumber || item.teamMember || item.mobile)) {
+      detailGroup.patchValue({
+        employeeName: item.nameCode || item.fullName || item.name || detailGroup.get('employeeName')?.value || '',
+        employeeCode: item.employeeCode || item.teamMember || item.empCode || '',
+        contact: item.phoneNumber || item.mobile || item.employeeContact || '',
+      });
+      return;
+    }
+
     const options = this.getHandlerOptionsForRow(this.handlerDetailRowIndex);
-    const selected = options.find((o: any) => o.value === event?.value);
+    const selected = options.find((o: any) => o.value === handlerId);
     if (selected?.data) {
       detailGroup.patchValue({
-        employeeName: selected.label || '',
-        employeeCode: selected.data.employeeCode || selected.data.teamMember || '',
-        contact: selected.data.phoneNumber || selected.data.mobile || '',
+        employeeName: selected.label || selected.data?.fullName || '',
+        employeeCode: selected.data?.employeeCode || selected.data?.teamMember || selected.data?.empCode || '',
+        contact: selected.data?.phoneNumber || selected.data?.mobile || selected.data?.employeeContact || '',
       });
     }
   }
@@ -2211,15 +2396,17 @@ export class TripComponent implements OnInit, OnDestroy {
         } else if (this.handlerOwnershipType === 'Dedicated') {
           // Vendor ID lives on the header, not on detail items
           const handlerVendorId = handlerHeader.vendorId;
+          const handlerVendorObj = handlerHeader.vendor || (handlerHeader.bid?.bidSuppliers?.find((s: any) => s.vendorId === handlerVendorId)?.vendor);
           if (handlerVendorId) {
             this.selectedContractedHandlerVendor = handlerVendorId;
+            this.selectedHandlerVendorOption = handlerVendorObj || {
+              id: handlerVendorId,
+              nameCode: handlerHeader.vendor?.nameCode || handlerHeader.vendor?.name || 'N/A'
+            };
             this.resourceAllocationForm.get('handlerVendorId')?.setValue(handlerVendorId);
           }
 
-          this.loadAllContractedVendors(() => {
-            const vendor = this.ContractedVendorOptions.find((o: any) => o.value === handlerVendorId);
-            const vendorTeams: any[] = vendor?.data?.vendorTeams ?? [];
-
+          const setupDedicatedHandlers = (vendorTeams: any[]) => {
             this.handlers.clear();
             this.handlerOptionsMap = {};
 
@@ -2237,7 +2424,7 @@ export class TripComponent implements OnInit, OnDestroy {
                 .filter((t: any) => t.roleId === roleId)
                 .map((t: any) => ({
                   data: t,
-                  label: `${t.firstName} ${t.lastName} (${t.teamMember})`,
+                  label: `${t.firstName || ''} ${t.lastName || ''} (${t.teamMember || t.employeeCode || ''})`.trim(),
                   value: t.id,
                 }));
               this.handlerOptionsMap[rowIndex] = rowOptions;
@@ -2248,9 +2435,9 @@ export class TripComponent implements OnInit, OnDestroy {
                   const tm = rowOptions.find((o: any) => o.value === info.vendorEmployeeId);
                   return this.fb.group({
                     handlerId: [info.vendorEmployeeId || '', Validators.required],
-                    employeeName: [info.employeeName || (tm ? `${tm.data.firstName} ${tm.data.lastName}` : '')],
-                    employeeCode: [info.empCode || tm?.data?.teamMember || ''],
-                    contact: [info.employeeContact || tm?.data?.mobile || '', [Validators.pattern('^[0-9]{10}$')]],
+                    employeeName: [info.employeeName || (tm ? `${tm.data.firstName || ''} ${tm.data.lastName || ''}`.trim() : '')],
+                    employeeCode: [info.empCode || tm?.data?.employeeCode || tm?.data?.teamMember || ''],
+                    contact: [info.employeeContact || tm?.data?.phoneNumber || tm?.data?.mobile || '', [Validators.pattern('^[0-9]{10}$')]],
                   });
                 })
               );
@@ -2269,7 +2456,44 @@ export class TripComponent implements OnInit, OnDestroy {
             });
 
             this.cdr.detectChanges();
-          });
+          };
+
+          const existingVendorTeams = handlerVendorObj?.vendorTeams;
+          if (handlerVendorId && (!existingVendorTeams || existingVendorTeams.length === 0)) {
+            const endpoint = environment.baseUrls.api + VENDOR_ENDPOINTS.GET_ALL;
+            const payload = {
+              filters: { id: { equals: handlerVendorId } },
+              include: {
+                vendorTeams: {
+                  select: {
+                    firstName: true,
+                    lastName: true,
+                    id: true,
+                    roleId: true,
+                    mobile: true,
+                    teamMember: true,
+                    employeeCode: true,
+                    phoneNumber: true,
+                  }
+                },
+                vendorEquipments:{select:{serials:true, equipment:{select:{nameCode:true, id:true}}}},
+              }
+            };
+            this.commonFunctionService.postApi(endpoint, payload).subscribe(
+              (res: any) => {
+                const vendorData = res?.data?.data?.[0];
+                if (vendorData) {
+                  this.selectedHandlerVendorOption = vendorData;
+                  setupDedicatedHandlers(vendorData.vendorTeams || []);
+                } else {
+                  setupDedicatedHandlers([]);
+                }
+              },
+              () => setupDedicatedHandlers([])
+            );
+          } else {
+            setupDedicatedHandlers(existingVendorTeams || []);
+          }
 
         } else {
           // Market — each detail is one row, no handlerInfo nesting
@@ -2370,8 +2594,13 @@ export class TripComponent implements OnInit, OnDestroy {
         } else if (this.equipmentOwnershipType === 'Dedicated') {
           // Vendor ID lives on the header, not on detail items
           const equipVendorId = equipHeader.vendorId;
+          const equipVendorObj = equipHeader.vendor || (equipHeader.bid?.bidSuppliers?.find((s: any) => s.vendorId === equipVendorId)?.vendor);
           if (equipVendorId) {
             this.selectedContractedEquipmentVendor = equipVendorId;
+            this.selectedEquipmentVendorOption = equipVendorObj || {
+              id: equipVendorId,
+              nameCode: equipHeader.vendor?.nameCode || equipHeader.vendor?.name || 'N/A'
+            };
             this.resourceAllocationForm.get('equipmentVendorId')?.setValue(equipVendorId);
           }
 
@@ -2412,9 +2641,9 @@ export class TripComponent implements OnInit, OnDestroy {
             }));
           });
 
-          // Load vendor equipment once — serials are embedded in response, no extra API needed
+          // Populate vendor equipment — serials are embedded in response, no extra API needed
           if (equipVendorId) {
-            this.loadContractedEquipmentsByVendor(equipVendorId, () => {
+            this.populateDedicatedVendorEquipments(equipVendorObj, () => {
               rawEquipDetails.forEach((det: any, eqIndex: number) => {
                 const opt = this.equipmentOptions.find((o: any) => o.value === det.equipmentId);
                 if (opt?.data?.serials?.length) {

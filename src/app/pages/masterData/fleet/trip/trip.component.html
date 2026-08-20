@@ -503,11 +503,14 @@
                       <label for="handlerVendorId" class="mb-2 text-sm font-medium text-gray-700">
                         Vendor <span class="text-red-500 ml-0.5">*</span>
                       </label>
-                      <p-select id="vehicleId" [options]="ContractedVendorOptions" formControlName="handlerVendorId"
-                        placeholder="Select Vendor" optionLabel="label" optionValue="value" [showClear]="true"
-                        [filter]="true" appendTo="body" class="w-full" (onChange)="onHandlerVendorChange($event)"
-                        (onFilter)="onContractedVendorFilter($event)">
-                      </p-select>
+                      <app-lazy-dropdown [endpoint]="vendorEndpoint" [payload]="vendorDropdownPayload"
+                        [optionLabel]="'nameCode'" [optionValue]="'id'" [labelField]="'nameCode'"
+                        [disabled]="readOnly" [value]="resourceAllocationForm.get('handlerVendorId')?.value"
+                        [selectedOptionData]="selectedHandlerVendorOption" [appendToBody]="true"
+                        placeholder="Select Vendor"
+                        (optionSelect)="selectedHandlerVendorOption = $event?.data || $event"
+                        (valueChange)="resourceAllocationForm.get('handlerVendorId')?.setValue($event); onHandlerVendorChange({ value: $event })">
+                      </app-lazy-dropdown>
                       <div class="text-red-500 text-xs mt-1.5 min-h-[1rem]" *ngIf="!resourceAllocationForm.get('handlerVendorId')?.value
                               && resourceAllocationForm.get('handlerVendorId')?.touched">
                         Vendor is required
@@ -800,7 +803,7 @@
                 </div>
 
                 <!-- Handler Suppliers Table -->
-                <div *ngIf="handlerOwnershipType === 'Market' || handlerOwnershipType === 'Contracted' || handlerOwnershipType === 'Dedicated'" class="p-4 pt-3">
+                <div *ngIf="handlerOwnershipType === 'Market' || handlerOwnershipType === 'Contracted'" class="p-4 pt-3">
                   <div class="bg-white shadow-sm border border-purple-100 overflow-hidden rounded-lg">
                     <div class="flex justify-between items-center px-4 py-3 bg-purple-50 border-b border-purple-200">
                       <div class="text-sm text-gray-700 font-semibold">
@@ -881,11 +884,14 @@
                     <label for="equipmentVendorId" class="mb-2 text-sm font-medium text-gray-700">
                       Vendor <span class="text-red-500 ml-0.5">*</span>
                     </label>
-                    <p-select id="vehicleId" [options]="ContractedVendorOptions" formControlName="equipmentVendorId"
-                      placeholder="Select Vendor" optionLabel="label" optionValue="value" [showClear]="true"
-                      [filter]="true" appendTo="body" class="w-full" (onChange)="onEquipmentVendorChange($event)"
-                      (onFilter)="onContractedVendorFilter($event)">
-                    </p-select>
+                    <app-lazy-dropdown [endpoint]="vendorEndpoint" [payload]="vendorDropdownPayload"
+                      [optionLabel]="'nameCode'" [optionValue]="'id'" [labelField]="'nameCode'"
+                      [disabled]="readOnly" [value]="resourceAllocationForm.get('equipmentVendorId')?.value"
+                      [selectedOptionData]="selectedEquipmentVendorOption" [appendToBody]="true"
+                      placeholder="Select Vendor"
+                      (optionSelect)="onEquipmentVendorOptionSelect($event)"
+                      (valueChange)="resourceAllocationForm.get('equipmentVendorId')?.setValue($event); onEquipmentVendorChange({ value: $event })">
+                    </app-lazy-dropdown>
                     <div class="text-red-500 text-xs mt-1.5 min-h-[1rem]" *ngIf="!resourceAllocationForm.get('equipmentVendorId')?.value
                               && resourceAllocationForm.get('equipmentVendorId')?.touched">
                       Vendor is required
@@ -970,7 +976,15 @@
 
                         <!-- Equipment Name -->
                         <td class="px-3 py-2">
-                          <app-lazy-dropdown [endpoint]="equipmentEndpoint" [payload]="equipmentDropdownPayload"
+                          <p-select *ngIf="equipmentOwnershipType === 'Dedicated'"
+                            [options]="equipmentOptions" formControlName="equipmentId"
+                            placeholder="Select Equipment" optionLabel="label" optionValue="value"
+                            [showClear]="true" [filter]="true" appendTo="body" class="w-full min-w-[180px]"
+                            (onChange)="onEquipmentChange($event, i)">
+                          </p-select>
+
+                          <app-lazy-dropdown *ngIf="equipmentOwnershipType !== 'Dedicated'"
+                            [endpoint]="equipmentEndpoint" [payload]="equipmentDropdownPayload"
                             [optionLabel]="'nameCode'" [optionValue]="'id'" [labelField]="'nameCode'"
                             [disabled]="readOnly" [value]="row.get('equipmentId')?.value" [appendToBody]="true"
                             [selectedOptionData]="getSelectedEquipmentData(i)"
@@ -2026,7 +2040,9 @@
               <app-lazy-dropdown [endpoint]="handlerEndpoint" [payload]="getHandlerDetailPayload(handlerDetailRowIndex)"
                 [optionLabel]="'nameCode'" [optionValue]="'id'" [labelField]="'nameCode'"
                 [value]="det.get('handlerId')?.value" [appendToBody]="true"
+                [selectedOptionData]="getHandlerDetailSelectedOption(handlerDetailRowIndex, di)"
                 placeholder="{{ t('placeholder.selectHandler', 'Select Handler') }}"
+                (optionSelect)="onHandlerDetailOptionSelect($event, di)"
                 (valueChange)="det.get('handlerId')?.setValue($event); onHandlerDetailChange({ value: $event }, di)">
               </app-lazy-dropdown>
               <div class="text-red-500 text-xs mt-1 leading-tight"
@@ -2145,7 +2161,16 @@
 
             <!-- Serial Number — dropdown for Own, text input for Contracted -->
             <td class="px-3 py-2">
-              <ng-container *ngIf="equipmentOwnershipType === 'Own' || equipmentOwnershipType === 'Contracted';">
+              <ng-container *ngIf="equipmentOwnershipType === 'Dedicated'">
+                <p-select [options]="getEquipmentSerialOptionsForRow(equipmentDetailRowIndex)"
+                  optionLabel="label" optionValue="value" formControlName="serialId"
+                  placeholder="{{ t('placeholder.selectSerialNo', 'Select Serial No.') }}"
+                  [showClear]="true" [filter]="true" appendTo="body" class="w-full min-w-[180px]"
+                  (onChange)="onEquipmentDetailSerialChange($event, di)">
+                </p-select>
+              </ng-container>
+
+              <ng-container *ngIf="equipmentOwnershipType === 'Own' || equipmentOwnershipType === 'Contracted'">
                 <app-lazy-dropdown [endpoint]="equipmentSerialEndpoint"
                   [payload]="getEquipmentSerialPayload(equipmentDetailRowIndex)" [optionLabel]="'serialNumber'"
                   [optionValue]="'serialNumber'" [labelField]="'serialNumber'" [value]="det.get('serialId')?.value"
