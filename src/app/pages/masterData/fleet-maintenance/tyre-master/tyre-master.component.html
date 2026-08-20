@@ -6,16 +6,16 @@
   [showExportButtons]="true" [exportFn]="exportFn" [showPagination]="true" (payloadChange)="onTablePayload($event)"
   [showAdd]="false" [showEdit]="showEdit" [showDelete]="false" [showView]="showView" [moduleName]="moduleName"
   [componentName]="componentName" [button1Show]="true"
-  [button1Label]="t('buttons.updateStockStatus', 'Update Stock Status')" [button1Icon]="'pi pi-info-circle'"
-  [button1Tooltip]="t('tooltips.updateStockStatus', 'Update Stock Status')" [button1Enable]="selectedRowData !== null"
+  [button1Label]="t('buttons.updateInventoryStatus', 'Update Inventory Status')" [button1Icon]="'pi pi-info-circle'"
+  [button1Tooltip]="t('tooltips.updateInventoryStatus', 'Update Inventory Status')" [button1Enable]="selectedRowData !== null"
   (button1Function)="openStatusDialog()" [button2Show]="true"
   [button2Label]="t('buttons.traceTyre', 'Trace Tyre')" [button2Icon]="'pi pi-search'"
   [button2Tooltip]="t('tooltips.traceTyre', 'Trace Tyre')" [button2Enable]="selectedRowData !== null"
   (button2Function)="navigateToTraceTyre()" (selectionChange)="onRowSelect($event)">
 </app-master-list>
 
-<!-- Update Stock Status Dialog -->
-<p-dialog [(visible)]="showStatusDialog" [header]="t('dialogs.updateStockStatus', 'Update Stock Status')" [modal]="true"
+<!-- Update Inventory Status Dialog : in this dialog stock status is used as inventory status --> 
+<p-dialog [(visible)]="showStatusDialog" [header]="t('dialogs.updateInventoryStatus', 'Update Inventory Status')" [modal]="true"
   [style]="{width: '450px'}">
   <form [formGroup]="statusForm" (ngSubmit)="submitStockStatus()">
     <div class="flex flex-col gap-4 py-2">
@@ -32,7 +32,7 @@
         <label class="font-medium text-gray-700">{{ t('label.inventoryStatus', 'Inventory Status') }} <span
             class="text-red-500">*</span></label>
         <app-lazy-dropdown [endpoint]="inventoryStatusEndpoint" [payload]="inventoryStatusPayload"
-          [optionLabel]="'nameCode'" [optionValue]="'id'" [labelField]="'codeValue'"
+          [optionLabel]="'nameCode'" [optionValue]="'id'" [labelField]="'nameCode'"
           [value]="statusForm.get('inventoryStatusId')?.value" [selectedOptionData]="selectedInventoryStatusOption"
           [placeholder]="t('placeholder.selectInventoryStatus', 'Select Inventory Status')"
           (valueChange)="onInventoryStatusChange($event)" (optionSelect)="onInventoryStatusSelect($event)">
