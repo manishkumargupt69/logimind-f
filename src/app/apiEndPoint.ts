@@ -56,6 +56,7 @@ export const UTILITIES_ENDPOINTS = {
 
 export const DUPLICATE_IMAGE_DASHBOARD_ENDPOINTS = {
     SUMMARY_FOLDER: `ai/folder-duplicate-summary`,
+
     SUMMARY_USER_FOLDER: `ai/user-folder-duplicate-summary`,
     DETAIL_LIST: `ai/user-folder-duplicate-details`
 };
@@ -114,6 +115,9 @@ export const SUB_ZONE_ENDPOINTS = {
     GET_DETAIL: `subzone/details-subzone`
 };
 
+export const CALL_LOG_AGENT_ENDPOINTS = {
+    GET_ALL: 'ai/agent-audit/search'
+}
 export const SUBURB_ENDPOINTS = {
     ADD: `suburb/add-suburb`,
     GET_ALL: `suburb/search-suburb`,

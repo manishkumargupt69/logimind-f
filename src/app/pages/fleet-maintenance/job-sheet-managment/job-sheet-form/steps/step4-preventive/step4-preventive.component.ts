@@ -227,7 +227,12 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
     return {
       page: 1, limit: 100, sortBy: 'nameCode', sortOrder: 'asc',
       select: { id: true, nameCode: true, itemName: true, itemCode: true },
-      filters: wgId ? { workSubGroupId: { equals: wgId } } : {}
+      filters: {
+        ...(wgId ? { workSubGroupId: { equals: wgId } } : {}),
+        goodsService: {
+          codeValue: 'Services'
+        }
+      }
     };
   }
 
@@ -733,7 +738,12 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
     return {
       page: 1, limit: 100, sortBy: 'nameCode', sortOrder: 'asc',
       select: { id: true, nameCode: true, itemName: true, itemCode: true },
-      filters: workGroupId ? { workSubGroupId: { equals: workGroupId } } : {}
+      filters: {
+        ...(workGroupId ? { workSubGroupId: { equals: workGroupId } } : {}),
+        goodsService: {
+          codeValue: 'Services'
+        }
+      }
     };
   }
 

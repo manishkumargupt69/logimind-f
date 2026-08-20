@@ -150,7 +150,23 @@ export class TyreFleetService {
 
   // ── Tyre Lookup (filtered by currentStoreId) ─────────────────────────────────
 
-  searchTyres(storeId: string, search: string = ''): Observable<any> {
+  searchTyres(storeId: string, search: string = '', orderType?: string): Observable<any> {
+    const filters: any = {
+      currentStoreId: storeId,
+    };
+    if (orderType) {
+      const typeStr = orderType.trim().toUpperCase();
+      if (typeStr === 'SCRAP' || typeStr === 'SCRAPE') {
+        filters.stockStatus = { code: 'AVL' };
+        filters.inventoryStatus = { code: 'SCM' };
+      } else if (typeStr === 'CLAIM' || typeStr === 'CLAIMED') {
+        filters.stockStatus = { code: 'AVL' };
+        filters.inventoryStatus = { code: 'WCM' };
+      } else if (typeStr === 'REMOULD' || typeStr === 'REMOLD') {
+        filters.stockStatus = { code: 'AVL' };
+        filters.inventoryStatus = { code: 'RCM' };
+      }
+    }
     const payload: any = {
       page: 1,
       limit: 25,
@@ -172,23 +188,20 @@ export class TyreFleetService {
           select: {
             id: true,
             status: true,
-            nameCode: true
+            nameCode: true,
+            code: true,
           }
         },
         inventoryStatus: {
           select: {
             id: true,
             status: true,
-            nameCode: true
+            nameCode: true,
+            code: true,
           }
         }
       },
-      filters: {
-        currentStoreId: storeId,
-        stockStatus: {
-          status: 'Available'
-        }
-      },
+      filters,
     };
     if (search) {
       payload.filters.tyreNumber = { contains: search };
