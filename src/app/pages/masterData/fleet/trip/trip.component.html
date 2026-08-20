@@ -2159,9 +2159,9 @@
 
             <td class="px-3 py-2 text-center text-sm font-semibold text-gray-500">{{ di + 1 }}</td>
 
-            <!-- Serial Number — dropdown for Own, text input for Contracted -->
+            <!-- Serial Number — dropdown for Own & Dedicated, manual input for Contracted / fallback -->
             <td class="px-3 py-2">
-              <ng-container *ngIf="equipmentOwnershipType === 'Dedicated'">
+              <ng-container *ngIf="equipmentOwnershipType === 'Own' || equipmentOwnershipType === 'Dedicated'">
                 <p-select [options]="getEquipmentSerialOptionsForRow(equipmentDetailRowIndex)"
                   optionLabel="label" optionValue="value" formControlName="serialId"
                   placeholder="{{ t('placeholder.selectSerialNo', 'Select Serial No.') }}"
@@ -2170,7 +2170,7 @@
                 </p-select>
               </ng-container>
 
-              <ng-container *ngIf="equipmentOwnershipType === 'Own' || equipmentOwnershipType === 'Contracted'">
+              <ng-container *ngIf="equipmentOwnershipType === 'Contracted'">
                 <app-lazy-dropdown [endpoint]="equipmentSerialEndpoint"
                   [payload]="getEquipmentSerialPayload(equipmentDetailRowIndex)" [optionLabel]="'serialNumber'"
                   [optionValue]="'serialNumber'" [labelField]="'serialNumber'" [value]="det.get('serialId')?.value"

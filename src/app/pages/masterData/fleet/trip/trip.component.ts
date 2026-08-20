@@ -1244,7 +1244,7 @@ export class TripComponent implements OnInit, OnDestroy {
         return;
       }
     }
-    // Auto-populate detail rows up to quantity
+    // Auto-populate detail rows up to quantity (create default blank rows or trim)
     const details = this.getEquipmentDetails(rowIndex);
     while (details.length < qty) {
       details.push(this.fb.group({
@@ -1253,6 +1253,9 @@ export class TripComponent implements OnInit, OnDestroy {
         operatorName: [''],
         operatorContact: ['', [Validators.pattern('^[0-9]{10}$')]],
       }));
+    }
+    while (details.length > qty) {
+      details.removeAt(details.length - 1);
     }
     this.showEquipmentDetailPopup = true;
   }
