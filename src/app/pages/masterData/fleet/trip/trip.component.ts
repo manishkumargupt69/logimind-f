@@ -1567,7 +1567,7 @@ export class TripComponent implements OnInit, OnDestroy {
         status: { select: { codeValue: true } },
         vehicleType: { select: { vehicleType: true, capacity: true, capacityUom: true } },
         vendor: { select: { id: true, name: true, code: true } },
-        vehicle: { select: { vehicleNumber: true } },
+        vehicle: { select: {id : true, vehicleNumber: true, vendor: {select: {id: true, nameCode: true}} } },
         driver: { select: { nameCode: true } },
         tripHandlers: {
           include: {
@@ -2092,40 +2092,40 @@ export class TripComponent implements OnInit, OnDestroy {
         }
 
       } else if (this.vehicleOwnershipType === 'Dedicated') {
-        const vendorId = data.vendorId;
+        const vendorObj = data.vendor || data.vehicle?.vendor;
+        const vendorId = data.vendorId || vendorObj?.id;
         this.selectedContractedVehicleVendor = vendorId;
 
-        if (vendorId && data.vendor && !this.ContractedVendorOptions.find((o: any) => o.value === vendorId)) {
+        if (vendorId && vendorObj && !this.ContractedVendorOptions.find((o: any) => o.value === vendorId)) {
           this.ContractedVendorOptions = [{
-            label: data.vendor.name || data.vendor.nameCode || 'N/A',
+            label: vendorObj.nameCode || vendorObj.name || vendorObj.vendorName || 'N/A',
             value: vendorId,
-            data: data.vendor,
+            data: vendorObj,
           }];
         }
 
-        if (data.vehicleId && data.vehicle) {
+        const vehicleId = data.vehicleId || data.vehicle?.id;
+        if (vehicleId && data.vehicle) {
           this.vehicleOptions = [{
-            label: data.vehicle.nameCode || 'N/A',
-            value: data.vehicleId,
-            data: {
-              vehicleId: data.vehicleId,
-              driverId: data.driverId,
-              driver: data.driver,
-            },
+            label: data.vehicle.vehicleNumber || data.vehicle.nameCode || 'N/A',
+            value: vehicleId,
+            data: data.vehicle,
           }];
         }
 
-        if (data.driverId && data.driver) {
+        const driverId = data.driverId || data.vehicle?.driverId;
+        const driverObj = data.driver || data.vehicle?.driver;
+        if (driverId && driverObj) {
           this.driverOptions = [{
-            label: data.driver.nameCode || 'N/A',
-            value: data.driverId,
+            label: driverObj.nameCode || driverObj.name || 'N/A',
+            value: driverId,
           }];
         }
 
         this.resourceAllocationForm.patchValue({
-          vendorId: vendorId,
-          vehicleId: data.vehicleId,
-          driverId: data.driverId,
+          vendorId: vendorId || null,
+          vehicleId: vehicleId || null,
+          driverId: driverId || null,
         });
       }
       if (this.vehicleOptions.length === 0 || this.ContractedVendorOptions.length === 0 || this.vendors.length === 0) {

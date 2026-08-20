@@ -572,7 +572,11 @@ export class TransportJobPlanningComponent implements OnInit {
     return this.vehicleOwnershipType === 'Own';
   }
   get showVehicleFields(): boolean {
-    return !!this.vehicleOwnershipType;
+    if (!this.vehicleOwnershipType) {
+      return false;
+    }
+    const type = this.vehicleOwnershipType.trim().toLowerCase();
+    return type === 'own' || type === 'dedicated';
   }
 
   private sumJobs(rows: bookingJob[], field: keyof bookingJob | 'routeKm'): number {
