@@ -642,6 +642,8 @@ export class TripComponent implements OnInit, OnDestroy {
     for (let i = 0; i < this.equipments.length; i++) {
       const details = this.equipments.at(i).get('equipmentDetails') as FormArray;
       if (details) while (details.length > 0) details.removeAt(0);
+      const equipGroup = this.equipments.at(i) as FormGroup;
+      equipGroup.patchValue({ equipmentId: '', equipmentData: null, equipmentCode: '', quantity: null });
     }
     if (vendorId) {
       if (this.equipmentOwnershipType === 'Dedicated') {
@@ -649,6 +651,9 @@ export class TripComponent implements OnInit, OnDestroy {
       } else {
         this.loadContractedEquipmentsByVendor(vendorId);
       }
+    } else if (this.equipmentOwnershipType === 'Dedicated') {
+      this.selectedEquipmentVendorOption = null;
+      this.equipmentOptions = [];
     }
   }
 
@@ -2877,6 +2882,7 @@ export class TripComponent implements OnInit, OnDestroy {
     this.equipmentOptions = [];
     this.equipmentSerialOptions = {};
     this.selectedContractedEquipmentVendor = null;
+    this.selectedEquipmentVendorOption = null;
     this.resourceAllocationForm.patchValue({
       equipmentVendorId: null,
       equipmentRemarks: '',
@@ -2884,10 +2890,13 @@ export class TripComponent implements OnInit, OnDestroy {
     });
     while (this.equipments.length > 0) this.equipments.removeAt(0);
     while (this.equipmentVendors.length > 0) this.equipmentVendors.removeAt(0);
-    if (this.equipmentOwnershipType === 'Own' || this.equipmentOwnershipType === 'Dedicated') this.loadEquipment();
-    if (this.equipmentOwnershipType === 'Market' || this.equipmentOwnershipType === 'Contracted') {
+    if (this.equipmentOwnershipType === 'Own') {
+      this.loadEquipment();
+    } else if (this.equipmentOwnershipType === 'Market' || this.equipmentOwnershipType === 'Contracted') {
       this.loadAllVendorsInto(this.equipmentVendors);
       this.loadEquipment();
+    } else if (this.equipmentOwnershipType === 'Dedicated') {
+      this.equipmentOptions = [];
     }
     if (this.equipments.length === 0) {
       this.addEquipment();
