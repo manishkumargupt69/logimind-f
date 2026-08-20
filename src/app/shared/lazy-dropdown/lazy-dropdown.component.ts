@@ -174,13 +174,34 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
     const map = new Map<string, any>();
     // Add existing items first
     for (const item of this.allLoadedOptions) {
-      const key = String(this.getValueByPath(item, this.optionValue));
-      map.set(key, item);
+      const key = String(this.getValueByPath(item, this.optionValue) ?? '');
+      if (key) {
+        map.set(key, item);
+      }
     }
     // Add/replace with new items
     for (const item of newItems) {
-      const key = String(this.getValueByPath(item, this.optionValue));
-      map.set(key, item); // Replaces existing item if key already exists
+      const key = String(this.getValueByPath(item, this.optionValue) ?? '');
+      if (!key) continue;
+      const label = String(this.getValueByPath(item, this.optionLabel) ?? '').trim().toLowerCase();
+
+      // If an existing item has the same label but a different key (e.g. seeded fallback string value), replace it
+      if (label) {
+        for (const [existingKey, existingItem] of Array.from(map.entries())) {
+          if (existingKey !== key) {
+            const existingLabel = String(this.getValueByPath(existingItem, this.optionLabel) ?? '').trim().toLowerCase();
+            if (existingLabel === label) {
+              map.delete(existingKey);
+              if (String(this.value) === existingKey) {
+                this.value = key;
+                this.onChangeCallback(key);
+                this.valueChange.emit(key);
+              }
+            }
+          }
+        }
+      }
+      map.set(key, item);
     }
     this.allLoadedOptions = Array.from(map.values());
   }
