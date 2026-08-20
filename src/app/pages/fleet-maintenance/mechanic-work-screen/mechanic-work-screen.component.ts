@@ -148,24 +148,33 @@ export class MechanicWorkScreenComponent implements OnInit {
         "workSubGroup": {
           "select": {
             "itemWorkSubGroupName": true,
-            "itemWorkSubGroup": true
+            "itemWorkSubGroup": {
+              "select": {
+                "id": true,
+                "codeValue": true
+              }
+            }
           }
         },
         "workItem": {
-          "id": true,
-          "nameCode": true,
-          "itemName": true,
-          "itemCode": true
+          "select": {
+            "id": true,
+            "nameCode": true,
+            "itemName": true,
+            "itemCode": true
+          }
         },
         "jobSheet": {
-          "id": true,
-          "jobSheetNumber": true,
-          "vehicleNumber": true,
-          "vehicleInDate": true,
-          "locationName": true
+          "select": {
+            "id": true,
+            "jobSheetNumber": true,
+            "vehicleNumber": true,
+            "vehicleInDate": true,
+            "locationName": true
+          }
         },
         "documents": true
-      },
+      }
     };
 
     if (this.lastPayload.search) {
@@ -294,7 +303,7 @@ export class MechanicWorkScreenComponent implements OnInit {
           const dcDocs = (js.driverComplaints || []).flatMap((dc: any) => dc.attachments || []);
           audios = [...pmDocs, ...dcDocs];
         }
-        
+
         // Map to UploadedFile structure if needed, but simple-document-upload can handle raw objects usually 
         // as long as they have id, attachmentUrl etc.
         this.instructionAudioFiles = audios;

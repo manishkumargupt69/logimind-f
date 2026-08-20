@@ -6,14 +6,15 @@ import { ButtonModule } from 'primeng/button';
 import { ChartModule } from 'primeng/chart';
 import { CloudData, CloudOptions } from 'angular-tag-cloud-module';
 import { CallAnalyticsService } from './call-analytics.service';
-import { CallAnalyticsResponse, MOCK_CALL_ANALYTICS_RESPONSE, WordItem } from './call-analytics.model';
+import { CallAnalyticsResponse, MOCK_CALL_ANALYTICS_RESPONSE } from './call-analytics.model';
 
 type ChartViewType = 'bar' | 'pie';
+type Entry = [string, number]; // [word, frequency]
 
 @Component({
   selector: 'app-call-analytics',
   standalone: true,
-  imports: [CommonModule, ButtonModule, ChartModule], // need to import tagCloudComponent for use cloud words
+  imports: [CommonModule, ButtonModule, ChartModule], // need to import TagCloudModule to re-enable word clouds
   templateUrl: './call-analytics.component.html',
   styleUrls: ['./call-analytics.component.scss']
 })
@@ -22,17 +23,18 @@ export class CallAnalyticsComponent implements OnInit, OnDestroy {
 
   private readonly destroy$ = new Subject<void>();
   private readonly TOP_WORDS_LIMIT = 20;
+  private readonly TOP_BAR_WORDS = 10;
+  private readonly HIGHLIGHT_COUNT = 2;
+  private readonly BAR_BLUE = '#5fa8ea';
+  private readonly BAR_ORANGE = '#f0973b';
+  private readonly MIN_WEIGHT = 1;
+  private readonly MAX_WEIGHT = 3;
 
   isLoading = false;
   errorMessage: string | null = null;
   analyticsData: CallAnalyticsResponse | null = null;
 
-  // ----- Chart state -----
-  chartView: ChartViewType = 'bar';
-  chartData: any;
-  chartOptions: any;
-
-  // Top-word bar & pie charts (dashboard header charts)
+  // Per-panel bar/pie toggle
   negativeChartView: ChartViewType = 'bar';
   positiveChartView: ChartViewType = 'bar';
 
@@ -43,12 +45,7 @@ export class CallAnalyticsComponent implements OnInit, OnDestroy {
   barOptions: any;
   pieOptions: any;
 
-  private readonly TOP_BAR_WORDS = 10;
-  private readonly HIGHLIGHT_COUNT = 2;
-  private readonly BAR_BLUE = '#5fa8ea';
-  private readonly BAR_ORANGE = '#f0973b';
-
-  // ----- Word cloud state -----
+  // ----- Word cloud state (kept for when the cloud-row markup is re-enabled) -----
   positiveCloudData: CloudData[] = [];
   negativeCloudData: CloudData[] = [];
   combinedCloudData: CloudData[] = [];
@@ -61,7 +58,6 @@ export class CallAnalyticsComponent implements OnInit, OnDestroy {
     randomizeAngle: true
   };
 
-  // Word-cloud color ramps (dark = highest frequency, light = lowest)
   private readonly NEGATIVE_SHADES = ['#7a1e1a', '#b91c1c', '#dc6b63'];
   private readonly POSITIVE_SHADES = ['#14532d', '#15803d', '#4ade80'];
   private readonly COMBINED_SHADES = ['#0f2f5c', '#1d4ed8', '#60a5fa'];
@@ -81,8 +77,6 @@ export class CallAnalyticsComponent implements OnInit, OnDestroy {
     this.isLoading = true;
     this.errorMessage = null;
 
-    // Same subscribe logic works for both mock and real API —
-    // this is the ONLY line that changes when you move to production.
     const source$ = this.USE_MOCK_DATA
       ? of(MOCK_CALL_ANALYTICS_RESPONSE)
       : this.callAnalyticsService.getCallAnalytics();
@@ -101,58 +95,16 @@ export class CallAnalyticsComponent implements OnInit, OnDestroy {
       });
   }
 
-  onChartViewChange(view: ChartViewType): void {
-    if (this.chartView === view) return;
-    this.chartView = view;
-    this.buildChartData();
-  }
-
   private handleResponse(response: CallAnalyticsResponse): void {
     this.analyticsData = response;
-    this.buildChartData();
-    this.buildTopWordBarCharts(response.words);
-    this.buildWordClouds(response.words);
+    this.buildTopWordCharts(response);
+    this.buildWordClouds(response);
   }
 
-  private buildChartData(): void {
-    if (!this.analyticsData) return;
-    const { positiveFrequency, negativeFrequency } = this.analyticsData.summary;
-
-    this.chartData = {
-      labels: ['Positive', 'Negative'],
-      datasets: [
-        {
-          label: 'Frequency',
-          data: [positiveFrequency, negativeFrequency],
-          backgroundColor: ['#22c55e', '#ef4444'],
-          hoverBackgroundColor: ['#16a34a', '#dc2626'],
-          borderWidth: 0
-        }
-      ]
-    };
-
-    this.chartOptions = {
-      maintainAspectRatio: false,
-      plugins: {
-        legend: {
-          display: this.chartView === 'pie',
-          position: 'bottom'
-        }
-      },
-      scales:
-        this.chartView === 'bar'
-          ? {
-            x: { grid: { display: false } },
-            y: { beginAtZero: true }
-          }
-          : undefined
-    };
-  }
-
-  /** "Top Negative Words" / "Top Positive Words" bar & pie charts, top-2 by frequency lit orange in bar mode. */
-  private buildTopWordBarCharts(words: WordItem[]): void {
-    const negativeTop = this.topWordsBySentiment(words, 'negative');
-    const positiveTop = this.topWordsBySentiment(words, 'positive');
+  /** Builds bar + pie datasets for both panels, top-2 highest-frequency bars lit orange. */
+  private buildTopWordCharts(response: CallAnalyticsResponse): void {
+    const negativeTop = this.topEntries(response.negative, this.TOP_BAR_WORDS);
+    const positiveTop = this.topEntries(response.positive, this.TOP_BAR_WORDS);
 
     this.negativeBarData = this.toBarChartData(negativeTop);
     this.positiveBarData = this.toBarChartData(positiveTop);
@@ -195,25 +147,24 @@ export class CallAnalyticsComponent implements OnInit, OnDestroy {
     };
   }
 
-  private topWordsBySentiment(words: WordItem[], sentiment: 'positive' | 'negative'): WordItem[] {
-    return words
-      .filter((w) => w.sentiment === sentiment)
-      .sort((a, b) => b.frequency - a.frequency)
-      .slice(0, this.TOP_BAR_WORDS);
+  /** Top N [word, frequency] entries from a sentiment dictionary, sorted descending. */
+  private topEntries(dict: Record<string, number>, limit: number): Entry[] {
+    return Object.entries(dict)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, limit);
   }
 
-  private toBarChartData(words: WordItem[]) {
-    // Highlight the N highest-frequency bars in orange, rest in blue.
-    const highlightThreshold = [...words]
-      .sort((a, b) => b.frequency - a.frequency)[this.HIGHLIGHT_COUNT - 1]?.frequency ?? Infinity;
+  private toBarChartData(entries: Entry[]) {
+    const highlightThreshold = [...entries]
+      .sort((a, b) => b[1] - a[1])[this.HIGHLIGHT_COUNT - 1]?.[1] ?? Infinity;
 
     return {
-      labels: words.map((w) => w.word),
+      labels: entries.map(([word]) => word),
       datasets: [
         {
-          data: words.map((w) => w.frequency),
-          backgroundColor: words.map((w) =>
-            w.frequency >= highlightThreshold ? this.BAR_ORANGE : this.BAR_BLUE
+          data: entries.map(([, freq]) => freq),
+          backgroundColor: entries.map(([, freq]) =>
+            freq >= highlightThreshold ? this.BAR_ORANGE : this.BAR_BLUE
           ),
           borderRadius: 3,
           barThickness: 26
@@ -222,13 +173,13 @@ export class CallAnalyticsComponent implements OnInit, OnDestroy {
     };
   }
 
-  private toPieChartData(words: WordItem[], colors: string[]) {
+  private toPieChartData(entries: Entry[], colors: string[]) {
     return {
-      labels: words.map((w) => w.word),
+      labels: entries.map(([word]) => word),
       datasets: [
         {
-          data: words.map((w) => w.frequency),
-          backgroundColor: colors.slice(0, words.length),
+          data: entries.map(([, freq]) => freq),
+          backgroundColor: colors.slice(0, entries.length),
           borderWidth: 1,
           borderColor: '#ffffff'
         }
@@ -236,45 +187,34 @@ export class CallAnalyticsComponent implements OnInit, OnDestroy {
     };
   }
 
-  private buildWordClouds(words: WordItem[]): void {
-    const byFrequencyDesc = (a: WordItem, b: WordItem) => b.frequency - a.frequency;
+  private buildWordClouds(response: CallAnalyticsResponse): void {
+    const negative = this.topEntries(response.negative, this.TOP_WORDS_LIMIT);
+    const positive = this.topEntries(response.positive, this.TOP_WORDS_LIMIT);
 
-    const positive = words
-      .filter((w) => w.sentiment === 'positive')
-      .sort(byFrequencyDesc)
+    const combined = [...negative, ...positive]
+      .sort((a, b) => b[1] - a[1])
       .slice(0, this.TOP_WORDS_LIMIT);
-
-    const negative = words
-      .filter((w) => w.sentiment === 'negative')
-      .sort(byFrequencyDesc)
-      .slice(0, this.TOP_WORDS_LIMIT);
-
-    const combined = [...words].sort(byFrequencyDesc).slice(0, this.TOP_WORDS_LIMIT);
 
     this.negativeCloudData = this.toCloudData(negative, this.NEGATIVE_SHADES);
     this.positiveCloudData = this.toCloudData(positive, this.POSITIVE_SHADES);
     this.combinedCloudData = this.toCloudData(combined, this.COMBINED_SHADES);
   }
 
-
-  private readonly MIN_WEIGHT = 1;
-  private readonly MAX_WEIGHT = 3;
-
-  private toCloudData(words: WordItem[], shades: string[]): CloudData[] {
-    const sorted = [...words].sort((a, b) => b.frequency - a.frequency);
+  private toCloudData(entries: Entry[], shades: string[]): CloudData[] {
+    const sorted = [...entries].sort((a, b) => b[1] - a[1]);
     const third = Math.ceil(sorted.length / 3);
 
-    const frequencies = words.map((w) => w.frequency);
+    const frequencies = entries.map(([, freq]) => freq);
     const minFreq = Math.min(...frequencies);
     const maxFreq = Math.max(...frequencies);
 
-    return words.map((w) => {
-      const rank = sorted.findIndex((s) => s.word === w.word);
+    return entries.map(([word, freq]) => {
+      const rank = sorted.findIndex(([w]) => w === word);
       const shadeIndex = rank < third ? 0 : rank < third * 2 ? 1 : 2;
 
       return {
-        text: w.word,
-        weight: this.normalizeWeight(w.frequency, minFreq, maxFreq),
+        text: word,
+        weight: this.normalizeWeight(freq, minFreq, maxFreq),
         color: shades[shadeIndex]
       };
     });

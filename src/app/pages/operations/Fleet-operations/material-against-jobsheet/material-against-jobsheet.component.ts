@@ -271,7 +271,7 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
             codeValue: true
           }
         },
-        jobSheet: { select: { id: true, jobSheetNumber: true, locationId: true } },
+        jobSheet: { select: { id: true, jobSheetNumber: true, locationId: true, vehicleNumber: true } },
         item: { select: { itemCode: true, itemName: true, id: true, serialNumber: true, uom: true } },
         store: { select: { id: true, storeName: true } },
         itemSubGroup: {
@@ -306,7 +306,7 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
       ...lastFilters,
       ...extraFilters,
       status: {
-        codeValue: { in: ['Returned', 'Issued'] }
+        codeValue: { in: ['Returned', 'Issued', 'Partially Issued'] }
       }
     };
 
@@ -324,7 +324,7 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
             codeValue: true
           }
         },
-        jobSheet: { select: { id: true, jobSheetNumber: true, locationId: true } },
+        jobSheet: { select: { id: true, jobSheetNumber: true, locationId: true, vehicleNumber: true } },
         item: { select: { itemCode: true, itemName: true, id: true, serialNumber: true, uom: true } },
         store: { select: { id: true, storeName: true } },
         itemSubGroup: {
@@ -923,7 +923,8 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.executeInlineConsume(jobSheetId, row.id, newValue, event.node, field, event.oldValue, event.api);
+    const materialRequestId = row.materialRequestId || row.id;
+    this.executeInlineConsume(jobSheetId, materialRequestId, newValue, event.node, field, event.oldValue, event.api);
   }
 
   handleReturnedQtyChange(event: any, newValue: number) {
@@ -1332,7 +1333,7 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
       jobSheetId: jobSheetId,
       materials: [
         {
-          materialRequestId: this.selectedMaterialForConsume.id,
+          materialRequestId: this.selectedMaterialForConsume.materialRequestId || this.selectedMaterialForConsume.id,
           consumedQty: this.consumedQty
         }
       ]

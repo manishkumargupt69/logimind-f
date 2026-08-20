@@ -296,13 +296,11 @@
                     <div class="flex flex-col w-full">
                       <label for="ownershipType" class="mb-2 text-sm font-medium text-gray-700">
                         {{ t('label.ownershipType', 'Ownership Type') }}<span class="text-red-500 ml-0.5">*</span>
-                        <i *ngIf="isEditableV" class="pi pi-lock ml-1 text-gray-400 text-xs"
-                          title="{{ t('tooltips.lockedInEditMode', 'Locked in edit mode') }}"></i>
                       </label>
                       <p-select id="ownershipType" [options]="ownershipOptions" formControlName="ownershipType"
                         placeholder="{{ t('placeholder.selectOwnershipType', 'Select Ownership Type') }}"
-                        optionLabel="label" optionValue="value" [showClear]="!isEditableV" [filter]="!isEditableV"
-                        [disabled]="isEditableV" [readonly]="isEditableV" required="true" appendTo="body" class="w-full"
+                        optionLabel="label" optionValue="value" [showClear]="!readOnly" [filter]="!readOnly"
+                        [disabled]="readOnly" [readonly]="readOnly" required="true" appendTo="body" class="w-full"
                         (onChange)="onOwnershipTypeChange($event)" (onFilter)="onOwnershipTypeFilter($event)">
                       </p-select>
                       <div class="text-red-500 text-xs mt-1.5 min-h-[1rem]" *ngIf="!resourceAllocationForm.get('ownershipType')?.value
@@ -324,7 +322,8 @@
                       </div>
                     </div>
 
-                    <div *ngIf="vehicleOwnershipType === 'Market'" class="flex flex-col w-full">
+                    <!-- Market / Contracted: Last Response Date & Time -->
+                    <div *ngIf="vehicleOwnershipType === 'Market' || vehicleOwnershipType === 'Contracted'" class="flex flex-col w-full">
                       <label class="mb-2 text-sm font-medium text-gray-700">
                         {{ t('label.lastResponseDate', 'Last Response Date & Time') }}<span
                           class="text-red-500 ml-0.5">*</span>
@@ -342,32 +341,16 @@
                       </div>
                     </div>
 
-                    <!-- Market: Remarks -->
-                    <div *ngIf="vehicleOwnershipType === 'Market'" class="flex flex-col w-full">
+                    <!-- Market / Contracted: Remarks -->
+                    <div *ngIf="vehicleOwnershipType === 'Market' || vehicleOwnershipType === 'Contracted'" class="flex flex-col w-full">
                       <label class="mb-2 text-sm font-medium text-gray-700">{{ t('label.remarks', 'Remarks') }}</label>
                       <input type="text" formControlName="vehicleRemarks" [readonly]="readOnly"
                         placeholder="{{ t('placeholder.enterRemarks', 'Enter Remarks') }}" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-md
                                focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
                     </div>
 
-
-                    <div *ngIf="vehicleOwnershipType === 'Contracted'" class="flex flex-col w-full">
-                      <label for="vendorId" class="mb-2 text-sm font-medium text-gray-700">
-                        {{ t('label.vendor', 'Vendor') }} <span class="text-red-500 ml-0.5">*</span>
-                      </label>
-                      <p-select id="vehicleId" [options]="ContractedVendorOptions" formControlName="vendorId"
-                        placeholder="{{ t('placeholder.selectVendor', 'Select Vendor') }}" optionLabel="label"
-                        optionValue="value" [showClear]="true" [filter]="true" appendTo="body" class="w-full"
-                        (onChange)="onVehicleVendorChange($event)" (onFilter)="onContractedVendorFilter($event)">
-                      </p-select>
-                      <div class="text-red-500 text-xs mt-1.5 min-h-[1rem]" *ngIf="!resourceAllocationForm.get('vendorId')?.value
-                              && resourceAllocationForm.get('vendorId')?.touched">
-                        {{ t('errorMessages.vendorIsRequired', 'Vendor is required') }}
-                      </div>
-                    </div>
-
-                    <!-- Own: Vehicle -->
-                    <div *ngIf="vehicleOwnershipType === 'Own' || vehicleOwnershipType === 'Contracted'"
+                    <!-- Own / Dedicated: Vehicle -->
+                    <div *ngIf="vehicleOwnershipType === 'Own' || vehicleOwnershipType === 'Dedicated'"
                       class="flex flex-col w-full">
                       <label for="vehicleId" class="mb-2 text-sm font-medium text-gray-700">
                         {{ t('label.vehicle', 'Vehicle') }}<span class="text-red-500 ml-0.5">*</span>
@@ -376,7 +359,7 @@
                         placeholder="{{ t('placeholder.selectVehicle', 'Select a vehicle') }}" optionLabel="label"
                         optionValue="value" [showClear]="true" [filter]="true" appendTo="body" class="w-full"
                         (onChange)="onVehicleChange($event)"
-                        (onFilter)="vehicleOwnershipType === 'Contracted' ? onContractedVehicleFilter($event) : onVehicleFilter($event)">
+                        (onFilter)="onVehicleFilter($event)">
                       </p-select>
                       <div class="text-red-500 text-xs mt-1.5 min-h-[1rem]" *ngIf="!resourceAllocationForm.get('vehicleId')?.value
                               && resourceAllocationForm.get('vehicleId')?.touched">
@@ -384,8 +367,23 @@
                       </div>
                     </div>
 
-                    <!-- Own: Driver -->
-                    <div *ngIf="vehicleOwnershipType === 'Own' || vehicleOwnershipType === 'Contracted'"
+                    <!-- Dedicated: Vendor (auto prefilled and readonly) -->
+                    <div *ngIf="vehicleOwnershipType === 'Dedicated'" class="flex flex-col w-full">
+                      <label for="vendorId" class="mb-2 text-sm font-medium text-gray-700">
+                        {{ t('label.vendor', 'Vendor') }} <span class="text-red-500 ml-0.5">*</span>
+                      </label>
+                      <p-select id="vendorId" [options]="ContractedVendorOptions" formControlName="vendorId"
+                        placeholder="{{ t('placeholder.selectVendor', 'Select Vendor') }}" optionLabel="label"
+                        optionValue="value" [disabled]="true" [readonly]="true" [showClear]="false" [filter]="false" appendTo="body" class="w-full">
+                      </p-select>
+                      <div class="text-red-500 text-xs mt-1.5 min-h-[1rem]" *ngIf="!resourceAllocationForm.get('vendorId')?.value
+                              && resourceAllocationForm.get('vendorId')?.touched">
+                        {{ t('errorMessages.vendorIsRequired', 'Vendor is required') }}
+                      </div>
+                    </div>
+
+                    <!-- Own / Dedicated: Driver -->
+                    <div *ngIf="vehicleOwnershipType === 'Own' || vehicleOwnershipType === 'Dedicated'"
                       class="flex flex-col w-full">
                       <label for="driverId" class="mb-2 text-sm font-medium text-gray-700">
                         {{ t('label.driver', 'Driver') }}<span class="text-red-500 ml-0.5">*</span>
@@ -403,8 +401,8 @@
 
                   </div><!-- /Fields Row -->
 
-                  <!-- Market: Vendors Table -->
-                  <div *ngIf="vehicleOwnershipType === 'Market'" class="p-4 pt-0">
+                  <!-- Market / Contracted: Available Vendors Table -->
+                  <div *ngIf="vehicleOwnershipType === 'Market' || vehicleOwnershipType === 'Contracted'" class="p-4 pt-0">
                     <div class="bg-white shadow-sm border border-green-100 overflow-hidden rounded-lg">
                       <div class="flex justify-between items-center px-4 py-3 bg-green-50 border-b border-green-200">
                         <div class="text-sm text-gray-700 font-semibold">
@@ -486,12 +484,11 @@
                   <div class="flex flex-col w-full">
                     <label class="mb-2 text-sm font-medium text-gray-700">
                       Ownership Type<span class="text-red-500 ml-0.5">*</span>
-                      <i *ngIf="isEditableH" class="pi pi-lock ml-1 text-gray-400 text-xs"></i>
                     </label>
                     <p-select [options]="ownershipOptions" formControlName="handlerOwnershipType"
                       placeholder="Select Ownership Type" optionLabel="label" optionValue="value"
-                      [showClear]="!isEditableH" [filter]="!isEditableH" [disabled]="isEditableH"
-                      [readonly]="isEditableH" appendTo="body" class="w-full"
+                      [showClear]="!readOnly" [filter]="!readOnly" [disabled]="readOnly"
+                      [readonly]="readOnly" appendTo="body" class="w-full"
                       (onChange)="onHandlerOwnershipTypeChange($event)">
                     </p-select>
                     <div class="text-red-500 text-xs mt-1.5 min-h-[1rem]" *ngIf="!resourceAllocationForm.get('handlerOwnershipType')?.value
@@ -502,23 +499,26 @@
 
                   <ng-container *ngIf="handlerOwnershipType">
 
-                    <div *ngIf="handlerOwnershipType === 'Contracted'" class="flex flex-col w-full">
+                    <div *ngIf="handlerOwnershipType === 'Dedicated'" class="flex flex-col w-full">
                       <label for="handlerVendorId" class="mb-2 text-sm font-medium text-gray-700">
                         Vendor <span class="text-red-500 ml-0.5">*</span>
                       </label>
-                      <p-select id="vehicleId" [options]="ContractedVendorOptions" formControlName="handlerVendorId"
-                        placeholder="Select Vendor" optionLabel="label" optionValue="value" [showClear]="true"
-                        [filter]="true" appendTo="body" class="w-full" (onChange)="onHandlerVendorChange($event)"
-                        (onFilter)="onContractedVendorFilter($event)">
-                      </p-select>
+                      <app-lazy-dropdown [endpoint]="vendorEndpoint" [payload]="vendorDropdownPayload"
+                        [optionLabel]="'nameCode'" [optionValue]="'id'" [labelField]="'nameCode'"
+                        [disabled]="readOnly" [value]="resourceAllocationForm.get('handlerVendorId')?.value"
+                        [selectedOptionData]="selectedHandlerVendorOption" [appendToBody]="true"
+                        placeholder="Select Vendor"
+                        (optionSelect)="selectedHandlerVendorOption = $event?.data || $event"
+                        (valueChange)="resourceAllocationForm.get('handlerVendorId')?.setValue($event); onHandlerVendorChange({ value: $event })">
+                      </app-lazy-dropdown>
                       <div class="text-red-500 text-xs mt-1.5 min-h-[1rem]" *ngIf="!resourceAllocationForm.get('handlerVendorId')?.value
                               && resourceAllocationForm.get('handlerVendorId')?.touched">
                         Vendor is required
                       </div>
                     </div>
 
-                    <!-- Market: Last Response Date & Remarks only (asking price moved to rows) -->
-                    <div *ngIf="handlerOwnershipType === 'Market'" class="flex flex-col w-full">
+                    <!-- Market / Contracted: Last Response Date & Remarks -->
+                    <div *ngIf="handlerOwnershipType === 'Market' || handlerOwnershipType === 'Contracted'" class="flex flex-col w-full">
                       <label class="mb-2 text-sm font-medium text-gray-700">Last Response Date &amp; Time<span
                           class="text-red-500 ml-0.5">*</span></label>
                       <p-datePicker formControlName="lastResponseDate" [showIcon]="true" [showOnFocus]="false"
@@ -531,7 +531,7 @@
                         Last Response Date is required
                       </div>
                     </div>
-                    <div *ngIf="handlerOwnershipType === 'Market'" class="flex flex-col w-full">
+                    <div *ngIf="handlerOwnershipType === 'Market' || handlerOwnershipType === 'Contracted'" class="flex flex-col w-full">
                       <label class="mb-2 text-sm font-medium text-gray-700">Remarks</label>
                       <input type="text" [readonly]="readOnly" formControlName="handlerRemarks"
                         placeholder="Enter remarks"
@@ -544,10 +544,8 @@
                 <div *ngIf="handlerOwnershipType"
                   class="flex justify-between items-center px-4 py-3 bg-purple-50 border-b border-purple-200">
                   <div class="text-sm text-gray-600">
-                    <span *ngIf="handlers.length === 0 && handlerOwnershipType === 'Own'">Add handlers for this
-                      trip.</span>
-                    <span *ngIf="handlers.length === 0 && handlerOwnershipType === 'Market'">Add handler
-                      requirements.</span>
+                    <span *ngIf="handlers.length === 0 && (handlerOwnershipType === 'Own' || handlerOwnershipType === 'Dedicated')">Add handlers for this trip.</span>
+                    <span *ngIf="handlers.length === 0 && (handlerOwnershipType === 'Market' || handlerOwnershipType === 'Contracted')">Add handler requirements.</span>
                   </div>
                   <button *ngIf="!readOnly" (click)="addHandler()" type="button"
                     class="flex items-center gap-2 px-3 py-1.5 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors shadow-sm text-sm">
@@ -566,10 +564,9 @@
                   <p class="text-lg">No handlers added yet</p>
                 </div>
 
-                <!-- ── Own Handlers Table ── -->
-                <!-- ── Own / Contracted Handlers Table ── -->
+                <!-- ── Own / Dedicated Handlers Table ── -->
                 <div
-                  *ngIf="(handlerOwnershipType === 'Own' || handlerOwnershipType === 'Contracted') && handlers.length > 0"
+                  *ngIf="(handlerOwnershipType === 'Own' || handlerOwnershipType === 'Dedicated') && handlers.length > 0"
                   class="overflow-x-auto">
                   <table class="w-full">
                     <thead class="bg-purple-50 border-b-2 border-purple-200">
@@ -596,13 +593,15 @@
 
 
                         <!-- Role (editable) -->
-                        <!-- Role (editable for Own/Contracted, triggers per-row handler load) -->
+                        <!-- Role (editable for Own/Dedicated, triggers per-row handler load) -->
                         <!-- Role (editable, triggers per-row handler load) -->
                         <td class="px-3 py-2">
                           <app-lazy-dropdown [endpoint]="roleEndpoint" [payload]="roleDropdownPayload"
                             [optionLabel]="'roleName'" [optionValue]="'id'" [labelField]="'roleName'"
                             [disabled]="readOnly" [value]="row.get('roleId')?.value" [appendToBody]="true"
+                            [selectedOptionData]="getSelectedRoleData(i)"
                             placeholder="Select Role"
+                            (optionSelect)="row.get('roleData')?.setValue($event?.data || $event)"
                             (valueChange)="row.get('roleId')?.setValue($event); onHandlerRowRoleChange({ value: $event }, i)">
                           </app-lazy-dropdown>
                           <div class="text-red-500 text-xs mt-1 leading-tight"
@@ -619,7 +618,7 @@
                             *ngIf="row.get('handlerCount')?.invalid && row.get('handlerCount')?.touched">
                             Required (min 1)
                           </div>
-                          <div class="text-orange-600 text-xs mt-1 leading-tight" *ngIf="handlerOwnershipType === 'Contracted' && row.get('handlerCount')?.value > 0
+                          <div class="text-orange-600 text-xs mt-1 leading-tight" *ngIf="handlerOwnershipType === 'Dedicated' && row.get('handlerCount')?.value > 0
                                    && (getAvailableContractedHandlerCount(i) === 0
                                        || row.get('handlerCount')?.value > getAvailableContractedHandlerCount(i))">
                             {{ getAvailableContractedHandlerCount(i) === 0
@@ -690,8 +689,8 @@
                   </table>
                 </div>
 
-                <!-- ── Market Handlers Table ── -->
-                <div *ngIf="handlerOwnershipType === 'Market' && handlers.length > 0" class="overflow-x-auto">
+                <!-- ── Market / Contracted Handlers Table ── -->
+                <div *ngIf="(handlerOwnershipType === 'Market' || handlerOwnershipType === 'Contracted') && handlers.length > 0" class="overflow-x-auto">
                   <table class="w-full">
                     <thead class="bg-purple-50 border-b-2 border-purple-200">
                       <tr>
@@ -699,8 +698,8 @@
                             class="text-red-500">*</span></th>
                         <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Handler Count<span
                             class="text-red-500">*</span></th>
-                        <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Asking Price<span
-                            class="text-red-500">*</span></th>
+                        <th *ngIf="handlerOwnershipType === 'Market' || handlerOwnershipType === 'Contracted'" class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Asking Price<span
+                            *ngIf="handlerOwnershipType === 'Market'" class="text-red-500">*</span></th>
                         <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Time From<span
                             class="text-red-500">*</span></th>
                         <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Time To<span
@@ -719,7 +718,10 @@
                           <app-lazy-dropdown [endpoint]="roleEndpoint" [payload]="roleDropdownPayload"
                             [optionLabel]="'roleName'" [optionValue]="'id'" [labelField]="'roleName'"
                             [disabled]="readOnly" [value]="row.get('roleId')?.value" [appendToBody]="true"
-                            placeholder="Select Role" (valueChange)="row.get('roleId')?.setValue($event)">
+                            [selectedOptionData]="getSelectedRoleData(i)"
+                            placeholder="Select Role"
+                            (optionSelect)="row.get('roleData')?.setValue($event?.data || $event)"
+                            (valueChange)="row.get('roleId')?.setValue($event); onHandlerRowRoleChange({ value: $event }, i)">
                           </app-lazy-dropdown>
                           <div class="text-red-500 text-xs mt-1 leading-tight"
                             *ngIf="!row.get('roleId')?.value && row.get('roleId')?.touched">
@@ -740,12 +742,13 @@
                           </div>
                         </td>
 
-                        <!-- Asking Price -->
-                        <td class="px-3 py-2">
-                          <input type="number" [readonly]="readOnly" formControlName="askingPrice" placeholder="0.00"
+                        <!-- Asking Price (Market: mandatory & editable, Contracted: optional & readonly) -->
+                        <td *ngIf="handlerOwnershipType === 'Market' || handlerOwnershipType === 'Contracted'" class="px-3 py-2">
+                          <input type="number" [readonly]="handlerOwnershipType === 'Contracted' || readOnly" formControlName="askingPrice" placeholder="0.00"
                             min="0"
-                            class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-purple-500 outline-none min-w-[110px]">
-                          <div class="text-red-500 text-xs mt-1 leading-tight" *ngIf="(row.get('askingPrice')?.value === null || row.get('askingPrice')?.value === '' || row.get('askingPrice')?.value === undefined)
+                            class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-purple-500 outline-none min-w-[110px]"
+                            [ngClass]="{ 'bg-gray-50': handlerOwnershipType === 'Contracted' }">
+                          <div class="text-red-500 text-xs mt-1 leading-tight" *ngIf="handlerOwnershipType === 'Market' && (row.get('askingPrice')?.value === null || row.get('askingPrice')?.value === '' || row.get('askingPrice')?.value === undefined)
                                   && row.get('askingPrice')?.touched">
                             Required
                           </div>
@@ -799,8 +802,8 @@
                   </table>
                 </div>
 
-                <!-- Market Handler Suppliers -->
-                <div *ngIf="handlerOwnershipType === 'Market'" class="p-4 pt-3">
+                <!-- Handler Suppliers Table -->
+                <div *ngIf="handlerOwnershipType === 'Market' || handlerOwnershipType === 'Contracted'" class="p-4 pt-3">
                   <div class="bg-white shadow-sm border border-purple-100 overflow-hidden rounded-lg">
                     <div class="flex justify-between items-center px-4 py-3 bg-purple-50 border-b border-purple-200">
                       <div class="text-sm text-gray-700 font-semibold">
@@ -864,12 +867,11 @@
                   <div class="flex flex-col w-full">
                     <label class="mb-2 text-sm font-medium text-gray-700">
                       Ownership Type<span class="text-red-500 ml-0.5">*</span>
-                      <i *ngIf="isEditableE" class="pi pi-lock ml-1 text-gray-400 text-xs"></i>
                     </label>
                     <p-select [options]="ownershipOptions" formControlName="equipmentOwnershipType"
                       placeholder="Select Ownership Type" optionLabel="label" optionValue="value"
-                      [showClear]="!isEditableE" [filter]="!isEditableE" [disabled]="isEditableE"
-                      [readonly]="isEditableE" appendTo="body" class="w-full"
+                      [showClear]="!readOnly" [filter]="!readOnly" [disabled]="readOnly"
+                      [readonly]="readOnly" appendTo="body" class="w-full"
                       (onChange)="onEquipmentOwnershipTypeChange($event)">
                     </p-select>
                     <div class="text-red-500 text-xs mt-1.5 min-h-[1rem]" *ngIf="!resourceAllocationForm.get('equipmentOwnershipType')?.value
@@ -878,23 +880,26 @@
                     </div>
                   </div>
 
-                  <div *ngIf="equipmentOwnershipType === 'Contracted'" class="flex flex-col w-full">
+                  <div *ngIf="equipmentOwnershipType === 'Dedicated'" class="flex flex-col w-full">
                     <label for="equipmentVendorId" class="mb-2 text-sm font-medium text-gray-700">
                       Vendor <span class="text-red-500 ml-0.5">*</span>
                     </label>
-                    <p-select id="vehicleId" [options]="ContractedVendorOptions" formControlName="equipmentVendorId"
-                      placeholder="Select Vendor" optionLabel="label" optionValue="value" [showClear]="true"
-                      [filter]="true" appendTo="body" class="w-full" (onChange)="onEquipmentVendorChange($event)"
-                      (onFilter)="onContractedVendorFilter($event)">
-                    </p-select>
+                    <app-lazy-dropdown [endpoint]="vendorEndpoint" [payload]="vendorDropdownPayload"
+                      [optionLabel]="'nameCode'" [optionValue]="'id'" [labelField]="'nameCode'"
+                      [disabled]="readOnly" [value]="resourceAllocationForm.get('equipmentVendorId')?.value"
+                      [selectedOptionData]="selectedEquipmentVendorOption" [appendToBody]="true"
+                      placeholder="Select Vendor"
+                      (optionSelect)="onEquipmentVendorOptionSelect($event)"
+                      (valueChange)="resourceAllocationForm.get('equipmentVendorId')?.setValue($event); onEquipmentVendorChange({ value: $event })">
+                    </app-lazy-dropdown>
                     <div class="text-red-500 text-xs mt-1.5 min-h-[1rem]" *ngIf="!resourceAllocationForm.get('equipmentVendorId')?.value
                               && resourceAllocationForm.get('equipmentVendorId')?.touched">
                       Vendor is required
                     </div>
                   </div>
 
-                  <!-- Market: Last Response Date & Remarks only (asking price moved to rows) -->
-                  <div *ngIf="equipmentOwnershipType === 'Market'" class="flex flex-col w-full">
+                  <!-- Market / Contracted: Last Response Date & Remarks -->
+                  <div *ngIf="equipmentOwnershipType === 'Market' || equipmentOwnershipType === 'Contracted'" class="flex flex-col w-full">
                     <label class="mb-2 text-sm font-medium text-gray-700">Last Response Date &amp; Time<span
                         class="text-red-500 ml-0.5">*</span></label>
                     <p-datePicker formControlName="lastResponseDate" [showIcon]="true" [showOnFocus]="false"
@@ -907,7 +912,7 @@
                       Last Response Date is required
                     </div>
                   </div>
-                  <div *ngIf="equipmentOwnershipType === 'Market'" class="flex flex-col w-full">
+                  <div *ngIf="equipmentOwnershipType === 'Market' || equipmentOwnershipType === 'Contracted'" class="flex flex-col w-full">
                     <label class="mb-2 text-sm font-medium text-gray-700">Remarks</label>
                     <input type="text" [readonly]="readOnly" formControlName="equipmentRemarks"
                       placeholder="Enter remarks"
@@ -958,7 +963,7 @@
                             class="text-red-500">*</span></th>
                         <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Location<span
                             class="text-red-500">*</span></th>
-                        <th *ngIf="equipmentOwnershipType === 'Own' || equipmentOwnershipType === 'Contracted'"
+                        <th *ngIf="equipmentOwnershipType === 'Own' || equipmentOwnershipType === 'Dedicated'"
                           class="px-3 py-2 text-center text-sm font-semibold text-gray-700">
                           Equipment Details<span class="text-red-500">*</span>
                         </th>
@@ -971,10 +976,20 @@
 
                         <!-- Equipment Name -->
                         <td class="px-3 py-2">
-                          <app-lazy-dropdown [endpoint]="equipmentEndpoint" [payload]="equipmentDropdownPayload"
+                          <p-select *ngIf="equipmentOwnershipType === 'Dedicated'"
+                            [options]="equipmentOptions" formControlName="equipmentId"
+                            placeholder="Select Equipment" optionLabel="label" optionValue="value"
+                            [showClear]="true" [filter]="true" appendTo="body" class="w-full min-w-[180px]"
+                            (onChange)="onEquipmentChange($event, i)">
+                          </p-select>
+
+                          <app-lazy-dropdown *ngIf="equipmentOwnershipType !== 'Dedicated'"
+                            [endpoint]="equipmentEndpoint" [payload]="equipmentDropdownPayload"
                             [optionLabel]="'nameCode'" [optionValue]="'id'" [labelField]="'nameCode'"
                             [disabled]="readOnly" [value]="row.get('equipmentId')?.value" [appendToBody]="true"
+                            [selectedOptionData]="getSelectedEquipmentData(i)"
                             placeholder="Select Equipment"
+                            (optionSelect)="row.get('equipmentData')?.setValue($event?.data || $event)"
                             (valueChange)="row.get('equipmentId')?.setValue($event); onEquipmentChange({ value: $event }, i)">
                           </app-lazy-dropdown>
                           <div class="text-red-500 text-xs mt-1 leading-tight"
@@ -1000,7 +1015,7 @@
                             *ngIf="row.get('quantity')?.invalid && row.get('quantity')?.touched">
                             Required (min 1)
                           </div>
-                          <div class="text-orange-600 text-xs mt-1 leading-tight" *ngIf="equipmentOwnershipType === 'Contracted'
+                          <div class="text-orange-600 text-xs mt-1 leading-tight" *ngIf="equipmentOwnershipType === 'Dedicated'
                                    && resourceAllocationForm.get('equipmentVendorId')?.value
                                    && row.get('equipmentId')?.value
                                    && row.get('quantity')?.value > 0
@@ -1061,8 +1076,8 @@
                           </div>
                         </td>
 
-                        <!-- Equipment Details button (Own / Contracted only) -->
-                        <td *ngIf="equipmentOwnershipType === 'Own' || equipmentOwnershipType === 'Contracted'"
+                        <!-- Equipment Details button (Own & Dedicated) -->
+                        <td *ngIf="equipmentOwnershipType === 'Own' || equipmentOwnershipType === 'Dedicated'"
                           class="px-3 py-2 text-center">
                           <button (click)="openEquipmentDetailPopup(i)" type="button"
                             class="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold rounded border transition-colors"
@@ -1092,8 +1107,8 @@
                   </table>
                 </div>
 
-                <!-- Market Equipment Suppliers -->
-                <div *ngIf="equipmentOwnershipType === 'Market'" class="p-4 pt-3">
+                <!-- Equipment Suppliers Table -->
+                <div *ngIf="equipmentOwnershipType === 'Market' || equipmentOwnershipType === 'Contracted'" class="p-4 pt-3">
                   <div class="bg-white shadow-sm border border-orange-100 overflow-hidden rounded-lg">
                     <div class="flex justify-between items-center px-4 py-3 bg-orange-50 border-b border-orange-200">
                       <div class="text-sm text-gray-700 font-semibold">
@@ -2025,7 +2040,9 @@
               <app-lazy-dropdown [endpoint]="handlerEndpoint" [payload]="getHandlerDetailPayload(handlerDetailRowIndex)"
                 [optionLabel]="'nameCode'" [optionValue]="'id'" [labelField]="'nameCode'"
                 [value]="det.get('handlerId')?.value" [appendToBody]="true"
+                [selectedOptionData]="getHandlerDetailSelectedOption(handlerDetailRowIndex, di)"
                 placeholder="{{ t('placeholder.selectHandler', 'Select Handler') }}"
+                (optionSelect)="onHandlerDetailOptionSelect($event, di)"
                 (valueChange)="det.get('handlerId')?.setValue($event); onHandlerDetailChange({ value: $event }, di)">
               </app-lazy-dropdown>
               <div class="text-red-500 text-xs mt-1 leading-tight"
@@ -2142,9 +2159,18 @@
 
             <td class="px-3 py-2 text-center text-sm font-semibold text-gray-500">{{ di + 1 }}</td>
 
-            <!-- Serial Number — dropdown for Own, text input for Contracted -->
+            <!-- Serial Number — dropdown for Own & Dedicated, manual input for Contracted / fallback -->
             <td class="px-3 py-2">
-              <ng-container *ngIf="equipmentOwnershipType === 'Own' || equipmentOwnershipType === 'Contracted';">
+              <ng-container *ngIf="equipmentOwnershipType === 'Own' || equipmentOwnershipType === 'Dedicated'">
+                <p-select [options]="getEquipmentSerialOptionsForRow(equipmentDetailRowIndex)"
+                  optionLabel="label" optionValue="value" formControlName="serialId"
+                  placeholder="{{ t('placeholder.selectSerialNo', 'Select Serial No.') }}"
+                  [showClear]="true" [filter]="true" appendTo="body" class="w-full min-w-[180px]"
+                  (onChange)="onEquipmentDetailSerialChange($event, di)">
+                </p-select>
+              </ng-container>
+
+              <ng-container *ngIf="equipmentOwnershipType === 'Contracted'">
                 <app-lazy-dropdown [endpoint]="equipmentSerialEndpoint"
                   [payload]="getEquipmentSerialPayload(equipmentDetailRowIndex)" [optionLabel]="'serialNumber'"
                   [optionValue]="'serialNumber'" [labelField]="'serialNumber'" [value]="det.get('serialId')?.value"

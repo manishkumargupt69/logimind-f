@@ -147,10 +147,10 @@
       />
     </div>
 
-    <!-- Scrap / Order Date -->
+    <!-- Order Date -->
     <div class="form-field flex flex-col gap-1">
       <label for="scrapDate" class="font-semibold text-sm">
-        {{ t('label.scrapDate', 'Order / Scrap Date') }} <span class="text-red-500">*</span>
+        {{ t('label.orderDate', 'Order Date') }} <span class="text-red-500">*</span>
       </label>
       <p-datepicker
         id="scrapDate"
@@ -160,21 +160,21 @@
         [showIcon]="true"
         [showOnFocus]="false"
         [disabled]="viewOnly"
-        [placeholder]="t('placeholder.selectScrapDate', 'Select date')"
+        [placeholder]="t('placeholder.selectOrderDate', 'Select Order Date')"
         styleClass="w-full"
       ></p-datepicker>
       <div
         class="text-red-500 text-xs mt-1"
         *ngIf="orderBillForm.get('scrapDate')?.invalid && orderBillForm.get('scrapDate')?.touched"
       >
-        {{ t('errorMessages.scrapDateRequired', 'Order/Scrap Date is required') }}
+        {{ t('errorMessages.orderDateRequired', 'Order Date is required') }}
       </div>
     </div>
 
-    <!-- Sale / Claim Remarks -->
+    <!-- Remarks -->
     <div class="form-field flex flex-col gap-1">
       <label for="saleRemarks" class="font-semibold text-sm">
-        {{ isClaimOrderType ? t('label.claimRemarks', 'Claim Remarks') : t('label.saleRemarks', 'Sale Remarks') }}
+        {{ t('label.remarks', 'Remarks') }}
       </label>
       <textarea
         pTextarea
@@ -182,7 +182,7 @@
         formControlName="saleRemarks"
         rows="2"
         class="w-full"
-        [placeholder]="isClaimOrderType ? t('placeholder.enterClaimRemarks', 'Enter claim remarks') : t('placeholder.enterSaleRemarks', 'Enter sale remarks')"
+        [placeholder]="t('placeholder.enterRemarks', 'Enter remarks')"
       ></textarea>
     </div>
 
@@ -233,7 +233,7 @@
         ></button>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+      <div class="grid gap-3" [ngClass]="isScrapOrderType ? 'grid-cols-1 md:grid-cols-3' : 'grid-cols-1 md:grid-cols-2'">
         <!-- Tyre Select -->
         <div class="form-field flex flex-col gap-1">
           <label for="addTyreId" class="font-semibold text-sm">
@@ -260,23 +260,23 @@
           </div>
         </div>
 
-        <!-- Sale / Claimed Amount -->
-        <div class="form-field flex flex-col gap-1">
+        <!-- Sale Amount (only when OrderType is Scrap) -->
+        <div class="form-field flex flex-col gap-1" *ngIf="isScrapOrderType">
           <label for="addSaleAmount" class="font-semibold text-sm">
-            {{ isClaimOrderType ? t('label.claimedAmount', 'Claimed Amount') : t('label.saleAmount', 'Sale Amount') }} <span class="text-red-500">*</span>
+            {{ t('label.saleAmount', 'Sale Amount') }} <span class="text-red-500">*</span>
           </label>
           <p-inputNumber
             id="addSaleAmount"
             formControlName="saleAmount"
             [min]="0"
-            [placeholder]="isClaimOrderType ? t('placeholder.enterClaimedAmount', 'Enter claimed amount') : t('placeholder.enterSaleAmount', 'Enter sale amount')"
+            [placeholder]="t('placeholder.enterSaleAmount', 'Enter sale amount')"
             styleClass="w-full"
           ></p-inputNumber>
           <div
             class="text-red-500 text-xs mt-1"
             *ngIf="addTyreForm.get('saleAmount')?.invalid && addTyreForm.get('saleAmount')?.touched"
           >
-            {{ isClaimOrderType ? t('errorMessages.claimedAmountRequired', 'Claimed amount is required and must be >= 0') : t('errorMessages.saleAmountRequired', 'Sale amount is required and must be >= 0') }}
+            {{ t('errorMessages.saleAmountRequired', 'Sale amount is required and must be >= 0') }}
           </div>
         </div>
 
@@ -397,7 +397,7 @@
           formControlName="saleAmount"
           [min]="0"
           [disabled]="viewOnly"
-          [placeholder]="isClaimOrderType ? t('placeholder.enterClaimedAmount', 'Claimed amount') : t('placeholder.enterSaleAmount', 'Sale amount')"
+          [placeholder]="t('placeholder.enterSaleAmount', 'Sale amount')"
           styleClass="w-full"
         ></p-inputNumber>
       </div>

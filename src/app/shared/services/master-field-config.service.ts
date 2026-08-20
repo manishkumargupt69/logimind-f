@@ -10589,7 +10589,7 @@ export class MasterFieldConfigService {
                         },
                         filters: {
                           vendorTypes: {
-                            some: { type: { codeValue: 'Dedicated' } }
+                            some: { type: { codeValue: 'Transporter' } }
                           },
                           status: {
                             codeValue: 'Approved'
@@ -10825,7 +10825,7 @@ export class MasterFieldConfigService {
                 config: { type: 'checkbox', editable: true }
               },
               {
-                name: 'tyres',
+                name: 'currentTyres',
                 label: 'label.tyres',
                 colClass: 'col-span-12',
                 showWhen: { field: 'ownershipType', value: 'Own' },
