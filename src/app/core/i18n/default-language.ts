@@ -152,7 +152,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "cancelJobSheet": "cancel",
         "jobSheetInfo": "jobSheet info",
         "removeTyreRow": "Remove Tyre Row",
-        "addTyreRow": "Add Tyre Row"
+        "addTyreRow": "Add Tyre Row",
+        "autoFillFromLastWp": "Copy Last WP to Current WP for all tyres without conflicts",
+        "clearAllCurrentWp": "Clear Current WP on all tyres"
     },
     "dialogs": {
         "updateStockStatus": "Update Stock Status",
@@ -233,7 +235,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "confirmRemovePreventive": "Are you sure you want to remove this preventive work item?",
         "removePreventiveDesc": "Please provide a reason for removing this preventive maintenance item.",
         "confirmSubmitTyreJobSheet": "Are you sure you want to submit this Tyre JobSheet?",
-        "deleteTyreJobSheetConfirm": "Are you sure you want to delete this Tyre JobSheet?"
+        "deleteTyreJobSheetConfirm": "Are you sure you want to delete this Tyre JobSheet?",
+        "confirmClearAllWp": "Are you sure you want to clear all Current Wheel Positions on this JobSheet?"
     },
     "tabs": {
         "access": "Access",
@@ -388,7 +391,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "addTyreRow": "Add Tyre Row",
         "saveDraft": "Save Draft",
         "submitTyreJobSheet": "Submit Tyre JobSheet",
-        "saveChecklist": "Save Checklist"
+        "saveChecklist": "Save Checklist",
+        "autoFillFromLastWp": "Auto-Fill from Last WP",
+        "clearAllCurrentWp": "Clear All Current WP"
     },
     "group": {
         "tyres": "Tyres",
@@ -757,9 +762,14 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "selectExpenseDate": "Select Expense Date",
         "enterClaimedAmount": "Enter claimed amount",
         "enterSaleAmount": "Enter sale amount",
-        "enterClaimRemarks": "Enter claim remarks"
+        "enterClaimRemarks": "Enter claim remarks",
+        "selectWp": "Select WP"
     },
     "label": {
+        "wpAssignedCount": "WP Assigned: {assigned} / {total}",
+        "wpUnassignedCount": "{count} Unassigned",
+        "allAssigned": "All Assigned",
+        "selectWp": "Select WP",
         "tripPlannedStartDate": "Trip Planned Start Date",
         "instructionAudio": "Instruction Audio",
         "noInstructionAudio": "No instruction audio available",
@@ -2222,7 +2232,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "consumedQtyExceedsIssued": "Consumed quantity cannot be greater than issued quantity.",
         "returnedQtyNotAllowedForIssued": "Returned quantity can only be updated for Returned status.",
         "failedToConsumeMaterial": "Failed to consume material.",
-        "cannotReturnIssuedItem": "Return quantity can only be updated for items with status Returned."
+        "cannotReturnIssuedItem": "Return quantity can only be updated for items with status Returned.",
+        "duplicateWheelPosition": "Duplicate Wheel Position '{wpCode}' detected on Tyre {tyre1} and Tyre {tyre2}. Each tyre must have a unique Wheel Position."
     },
     "common": {
         "success": "Record saved successfully.",
@@ -2368,7 +2379,11 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "atLeastOneTyreRequired": "Please add at least one tyre record before submitting.",
         "tyreRowAdded": "New Tyre row added to JobSheet.",
         "tyreRowRemoved": "Tyre row removed.",
-        "formResetSuccess": "Form reset to vehicle defaults."
+        "formResetSuccess": "Form reset to vehicle defaults.",
+        "autoFilledFromLastWp": "Successfully auto-filled {count} wheel positions from Last WP.",
+        "noLastWpToAutoFill": "No valid unassigned Last WP positions found to auto-fill.",
+        "allWpCleared": "All Current Wheel Positions have been cleared.",
+        "wpReassigned": "Wheel position '{code}' was reassigned from Tyre {fromTyre} to Tyre {toTyre}."
     },
     "meta": {
         "lang": "en",

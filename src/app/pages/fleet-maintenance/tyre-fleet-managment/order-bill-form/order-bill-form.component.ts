@@ -185,22 +185,22 @@ export class OrderBillFormComponent implements OnInit, OnDestroy {
 
     if (typeStr === 'SCRAP' || typeStr === 'SCRAPE') {
       return {
-        stockStatus: { code: 'AVL' },
+        // stockStatus: { code: 'AVL' },
         inventoryStatus: { code: 'SCM' },
       };
     }
 
     if (typeStr === 'CLAIM' || typeStr === 'CLAIMED') {
       return {
-        stockStatus: { code: 'AVL' },
+        // stockStatus: { code: 'AVL' },
         inventoryStatus: { code: 'WCM' },
       };
     }
 
     if (typeStr === 'REMOULD' || typeStr === 'REMOLD') {
       return {
-        stockStatus: { code: 'AVL' },
-        inventoryStatus: { code: 'RCM' },
+        // stockStatus: { code: 'AVL' },
+        inventoryStatus: { code: 'RMM' },
       };
     }
 
@@ -408,7 +408,7 @@ export class OrderBillFormComponent implements OnInit, OnDestroy {
       const storeId = this.orderBillForm.get('storeId')?.value;
       const orderType = this.orderBillForm.get('orderType')?.value;
       const tyreIdCtrl = this.addTyreForm?.get('tyreId');
-      
+
       if (storeId && orderType) {
         tyreIdCtrl?.enable();
       } else {

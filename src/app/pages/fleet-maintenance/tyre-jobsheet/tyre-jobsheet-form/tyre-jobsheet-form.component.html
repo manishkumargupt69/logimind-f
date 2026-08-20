@@ -207,16 +207,32 @@
           <!-- Section 2: Tyre Details Grid (Sec 6.1) with Shared SortableFilterTableComponent -->
           <div class="bg-surface-0 dark:bg-surface-900 rounded-xl border border-surface-200 dark:border-surface-800 overflow-hidden">
 
-            <div class="bg-surface-50 dark:bg-surface-800 px-4 py-2.5 border-b border-surface-200 dark:border-surface-700 flex items-center justify-between">
+            <div class="bg-surface-50 dark:bg-surface-800 px-4 py-2.5 border-b border-surface-200 dark:border-surface-700 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div class="flex items-center space-x-2">
                 <i class="pi pi-circle text-primary-500 text-sm"></i>
                 <span class="font-medium text-sm text-surface-800 dark:text-surface-100">
                   2. {{ t('label.tyreDetailsAndWpLog', 'Tyre Details & Wheel Position (WP) Log') }}
                 </span>
               </div>
-              <span class="text-xs text-surface-500 dark:text-surface-400">
-                {{ t('label.totalTyres', 'Total Tyres') }}: <strong class="text-surface-900 dark:text-surface-0">{{ tyresArray.length }}</strong>
-              </span>
+              <div class="flex flex-wrap items-center gap-2">
+                <!-- Total Tyres Badge -->
+                <span class="px-2 py-0.5 rounded text-xs bg-surface-200 dark:bg-surface-700 text-surface-800 dark:text-surface-200 font-medium">
+                  {{ t('label.totalTyres', 'Total Tyres') }}: <strong>{{ tyresArray.length }}</strong>
+                </span>
+
+                <!-- Assigned WP Badge -->
+                <span class="px-2 py-0.5 rounded text-xs font-medium"
+                  [ngClass]="assignedWpCount() === tyresArray.length ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300' : 'bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300'">
+                  <i class="pi pi-check-circle mr-1 text-xs"></i>
+                  {{ t('label.wpAssignedCount', 'WP Assigned: {assigned} / {total}', { assigned: assignedWpCount(), total: tyresArray.length }) }}
+                </span>
+
+                <!-- Unassigned WP Badge -->
+                <span *ngIf="unassignedWpCount() > 0" class="px-2 py-0.5 rounded text-xs font-medium bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300">
+                  <i class="pi pi-exclamation-circle mr-1 text-xs"></i>
+                  {{ t('label.wpUnassignedCount', '{count} Unassigned', { count: unassignedWpCount() }) }}
+                </span>
+              </div>
             </div>
 
             <!-- Sortable Filter Table Component Integration -->
@@ -324,7 +340,7 @@
                 </span>
               </ng-template>
 
-              <!-- Cell Template: Current WP Input (EDITABLE) -->
+              <!-- Cell Template: Current WP Input (EDITABLE via API LazyDropdown with Unique Filtering) -->
               <ng-template #currentWpTpl let-ctrl>
                 <div [formGroup]="$any(ctrl)">
                   <app-lazy-dropdown
@@ -335,6 +351,7 @@
                     [labelField]="'codeValue'"
                     [value]="ctrl.get('currentWheelPositionId')?.value"
                     [selectedOptionData]="getWheelPositionOption(ctrl.get('currentWheelPositionId')?.value, ctrl.get('currentWp')?.value)"
+                    [responseTransform]="getWpResponseTransform(ctrl)"
                     [disabled]="isViewOnly()"
                     [placeholder]="t('placeholder.selectWp', 'Select WP')"
                     (optionSelect)="onLazyWheelPositionSelect(ctrl, $event)"
