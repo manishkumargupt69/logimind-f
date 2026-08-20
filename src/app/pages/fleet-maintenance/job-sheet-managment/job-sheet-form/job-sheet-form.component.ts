@@ -578,7 +578,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     }
 
     if (!pmCtrl) return;
-    
+
     if (!removalReason && removalReasonFromObj) {
       removalReason = removalReasonFromObj;
     } else if (!removalReason) {
