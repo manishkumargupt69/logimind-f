@@ -183,19 +183,21 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
     for (const item of newItems) {
       const key = String(this.getValueByPath(item, this.optionValue) ?? '');
       if (!key) continue;
-      const label = String(this.getValueByPath(item, this.optionLabel) ?? '').trim().toLowerCase();
 
-      // If an existing item has the same label but a different key (e.g. seeded fallback string value), replace it
-      if (label) {
-        for (const [existingKey, existingItem] of Array.from(map.entries())) {
-          if (existingKey !== key) {
-            const existingLabel = String(this.getValueByPath(existingItem, this.optionLabel) ?? '').trim().toLowerCase();
-            if (existingLabel === label) {
-              map.delete(existingKey);
-              if (String(this.value) === existingKey) {
-                this.value = key;
-                this.onChangeCallback(key);
-                this.valueChange.emit(key);
+      // Only clean up temporary __isSeeded prefill placeholders when a real API item arrives
+      if (!item.__isSeeded) {
+        const label = String(this.getValueByPath(item, this.optionLabel) ?? '').trim().toLowerCase();
+        if (label) {
+          for (const [existingKey, existingItem] of Array.from(map.entries())) {
+            if (existingKey !== key && existingItem?.__isSeeded) {
+              const existingLabel = String(this.getValueByPath(existingItem, this.optionLabel) ?? '').trim().toLowerCase();
+              if (existingLabel === label) {
+                map.delete(existingKey);
+                if (String(this.value) === existingKey) {
+                  this.value = key;
+                  this.onChangeCallback(key);
+                  this.valueChange.emit(key);
+                }
               }
             }
           }
@@ -234,7 +236,10 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
     if (!this.value || !this.selectedOptionData || !this.optionValue) return;
     const sdValue = this.getValueByPath(this.selectedOptionData, this.optionValue);
     if (sdValue != null && String(sdValue) === String(this.value)) {
-      this.mergeIntoAll([this.selectedOptionData]);
+      const seededItem = typeof this.selectedOptionData === 'object'
+        ? { ...this.selectedOptionData, __isSeeded: true }
+        : this.selectedOptionData;
+      this.mergeIntoAll([seededItem]);
     }
   }
 
