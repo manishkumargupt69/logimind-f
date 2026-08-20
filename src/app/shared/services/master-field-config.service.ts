@@ -10589,7 +10589,7 @@ export class MasterFieldConfigService {
                         },
                         filters: {
                           vendorTypes: {
-                            some: { type: { codeValue: 'Dedicated' } }
+                            some: { type: { codeValue: 'Transporter' } }
                           },
                           status: {
                             codeValue: 'Approved'

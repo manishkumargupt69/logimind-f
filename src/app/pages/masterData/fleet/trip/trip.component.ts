@@ -145,9 +145,11 @@ export class TripComponent implements OnInit, OnDestroy {
     return {
       page: 1,
       limit: 50,
-      sortBy: 'serialNumber',
+      sortBy: 'createdAt',
       sortOrder: 'asc',
-      ...(itemId ? { filters: { itemId: { equals: itemId } } } : {})
+        ...(itemId ? { filters: { itemId: { equals: itemId } }, 
+        include: {onHandInventorySerial: {select: {serialNo: true, itemId: true}}} 
+      } : {})
     };
   }
 
@@ -793,28 +795,7 @@ export class TripComponent implements OnInit, OnDestroy {
   }
 
 
-  onRoleTypeahead(event: any): void {
-    this.loadRoleOptions(event?.filter ?? '');
-  }
 
-  loadRoleOptions(searchTerm: string = '') {
-    const endpoint = environment.baseUrls.api + ROLE_ENDPOINTS.GET_ALL;
-    const payload: any = {
-      limit: 25, page: 1, sortBy: 'roleName', sortOrder: 'asc',
-      select: { id: true, roleName: true },
-    };
-    if (searchTerm && searchTerm?.length < 2) return;
-    if (searchTerm) payload.filters = { roleName: { contains: searchTerm } };
-    if (payload.filter) delete payload.filter;
-    this.commonFunctionService.postApi(endpoint, payload).subscribe(
-      (response: any) => {
-        this.roleOptions = (response?.data?.data || []).map((item: any) => ({
-          label: item.roleName, value: item.id, data: item,
-        }));
-      },
-      () => { this.roleOptions = this.roleOptions || []; },
-    );
-  }
 
   ngOnDestroy(): void {
     this.destroy$.next();
@@ -1069,37 +1050,15 @@ export class TripComponent implements OnInit, OnDestroy {
 
   onHandlerRowRoleChange(event: any, rowIndex: number): void {
     const roleId = event?.value;
-    // Clear existing handler details for this row since role changed
     const details = this.getHandlerDetails(rowIndex);
     while (details.length > 0) details.removeAt(0);
     this.handlerOptionsMap[rowIndex] = [];
 
     if (!roleId) return;
 
-    if (this.handlerOwnershipType === 'Own') {
-      this.loadHandlersByRole(roleId, rowIndex);
-    } else if (this.handlerOwnershipType === 'Dedicated') {
+    if (this.handlerOwnershipType === 'Dedicated') {
       this.filterContractedHandlersByRole(roleId, rowIndex);
     }
-  }
-
-  private loadHandlersByRole(roleId: string, rowIndex: number): void {
-    const endpoint = environment.baseUrls.api + EMPLOYEE_ENDPOINTS.GET_ALL;
-    const payload: any = {
-      page: 1, limit: 100, sortBy: 'fullName', sortOrder: 'asc',
-      filters: { roleId: { equals: roleId } },
-    };
-    this.commonFunctionService.searchDropdown(endpoint, payload).subscribe(
-      (response: any) => {
-        this.handlerOptionsMap = {
-          ...this.handlerOptionsMap,
-          [rowIndex]: (response?.data?.data || []).map((item: any) => ({
-            label: item.fullName, value: item.id, data: item,
-          })),
-        };
-      },
-      () => { this.handlerOptionsMap = { ...this.handlerOptionsMap, [rowIndex]: [] }; },
-    );
   }
 
   private filterContractedHandlersByRole(roleId: string, rowIndex: number): void {
@@ -1538,22 +1497,9 @@ export class TripComponent implements OnInit, OnDestroy {
     }
   }
 
-  onHandlerFilter(event: any): void { this.loadHandler(event?.filter ?? ''); }
 
-  private loadHandler(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrls.api + EMPLOYEE_ENDPOINTS.GET_ALL;
-    const payload: any = { page: 1, sortBy: 'fullName', sortOrder: 'asc' };
-    if (searchTerm && searchTerm.length < 2) return;
-    if (searchTerm) payload.filters = { ...payload.filters, fullName: { contains: searchTerm } };
-    this.commonFunctionService.searchDropdown(endpoint, payload).subscribe(
-      (response: any) => {
-        this.handlerOptions = (response?.data?.data || []).map((item: any) => ({
-          label: item.fullName, value: item.id, data: item,
-        }));
-      },
-      () => { this.handlerOptions = []; },
-    );
-  }
+
+
 
   // ─── Equipment Events ─────────────────────────────────────────────────────────
 
@@ -1594,31 +1540,7 @@ export class TripComponent implements OnInit, OnDestroy {
     }
   }
 
-  onEquipmentFilter(event: any): void { this.loadEquipment(event?.filter ?? ''); }
 
-  private loadEquipment(searchTerm: string = ''): void {
-    const endpoint = environment.baseUrls.api + ITEM_ENDPOINTS.GET_ALL;
-    const payload: any = {
-      page: 1, sortBy: 'nameCode', sortOrder: 'asc',
-      filters: {
-        itemType: { codeValue: 'Equipment' },
-        serialNumber: true
-      }
-    };
-    if (searchTerm && searchTerm.length < 2) return;
-    if (searchTerm) payload.filters = { ...payload.filters, nameCode: { contains: searchTerm } };
-    this.commonFunctionService.searchDropdown(endpoint, payload).subscribe(
-      (response: any) => {
-        const apiOptions = (response?.data?.data || []).map((item: any) => ({
-          label: item.nameCode, value: item.id, data: item,
-        }));
-        const existingIds = new Set(apiOptions.map((o: any) => o.value));
-        const seeded = this.equipmentOptions.filter((o) => !existingIds.has(o.value));
-        this.equipmentOptions = [...seeded, ...apiOptions];
-      },
-      () => { },
-    );
-  }
 
   // ─── Table / Data ─────────────────────────────────────────────────────────────
 
@@ -2242,10 +2164,7 @@ export class TripComponent implements OnInit, OnDestroy {
       if (existingData) this.patchExistingData(existingData);
     });
 
-    this.loadHandler();
-    this.loadEquipment();
     this.buildLocationOptions();
-    this.loadRoleOptions();
   }
 
   // ─── Prefill (Edit Mode) ──────────────────────────────────────────────────────
@@ -2372,9 +2291,6 @@ export class TripComponent implements OnInit, OnDestroy {
                 value: info.employeeId,
                 data: { employeeCode: info.empCode, phoneNumber: info.employeeContact },
               }));
-
-            // Also load full employee list for this role from API
-            if (det.roleId) this.loadHandlersByRole(det.roleId, rowIndex);
 
             const handlerDetailsArray = this.fb.array(
               handlerInfoList.map((info: any) => this.fb.group({
@@ -2865,9 +2781,6 @@ export class TripComponent implements OnInit, OnDestroy {
     });
     while (this.handlers.length > 0) this.handlers.removeAt(0);
     while (this.handlerVendors.length > 0) this.handlerVendors.removeAt(0);
-    if (this.handlerOwnershipType === 'Own' || this.handlerOwnershipType === 'Dedicated') {
-      this.loadHandler();
-    }
     if (this.handlerOwnershipType === 'Market' || this.handlerOwnershipType === 'Contracted') {
       this.loadAllVendorsInto(this.handlerVendors);
     }
@@ -2890,11 +2803,8 @@ export class TripComponent implements OnInit, OnDestroy {
     });
     while (this.equipments.length > 0) this.equipments.removeAt(0);
     while (this.equipmentVendors.length > 0) this.equipmentVendors.removeAt(0);
-    if (this.equipmentOwnershipType === 'Own') {
-      this.loadEquipment();
-    } else if (this.equipmentOwnershipType === 'Market' || this.equipmentOwnershipType === 'Contracted') {
+    if (this.equipmentOwnershipType === 'Market' || this.equipmentOwnershipType === 'Contracted') {
       this.loadAllVendorsInto(this.equipmentVendors);
-      this.loadEquipment();
     } else if (this.equipmentOwnershipType === 'Dedicated') {
       this.equipmentOptions = [];
     }
