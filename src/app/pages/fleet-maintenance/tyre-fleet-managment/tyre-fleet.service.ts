@@ -157,14 +157,14 @@ export class TyreFleetService {
     if (orderType) {
       const typeStr = orderType.trim().toUpperCase();
       if (typeStr === 'SCRAP' || typeStr === 'SCRAPE') {
-        filters.stockStatus = { code: 'AVL' };
+        // filters.stockStatus = { code: 'AVL' };
         filters.inventoryStatus = { code: 'SCM' };
       } else if (typeStr === 'CLAIM' || typeStr === 'CLAIMED') {
-        filters.stockStatus = { code: 'AVL' };
+        // filters.stockStatus = { code: 'AVL' };
         filters.inventoryStatus = { code: 'WCM' };
       } else if (typeStr === 'REMOULD' || typeStr === 'REMOLD') {
-        filters.stockStatus = { code: 'AVL' };
-        filters.inventoryStatus = { code: 'RCM' };
+        // filters.stockStatus = { code: 'AVL' };
+        filters.inventoryStatus = { code: 'RMM' };
       }
     }
     const payload: any = {

@@ -572,7 +572,11 @@ export class TransportJobPlanningComponent implements OnInit {
     return this.vehicleOwnershipType === 'Own';
   }
   get showVehicleFields(): boolean {
-    return !!this.vehicleOwnershipType;
+    if (!this.vehicleOwnershipType) {
+      return false;
+    }
+    const type = this.vehicleOwnershipType.trim().toLowerCase();
+    return type === 'own' || type === 'dedicated';
   }
 
   private sumJobs(rows: bookingJob[], field: keyof bookingJob | 'routeKm'): number {
@@ -1114,23 +1118,17 @@ export class TransportJobPlanningComponent implements OnInit {
     this.selectedOwnershipOption = ownershipValue ? { id: ownershipValue, codeValue: ownershipLabel } : null;
     this.selectedVehicleTypeOption = vehicleTypeValue ? { id: vehicleTypeValue, vehicleType: vehicleTypeLabel } : null;
     if (vehicleValue) {
-      const optVal = this.vehicleDropdownOptionValue;
-      const optLabel = this.vehicleDropdownOptionLabel;
-      const optionObj: any = {};
-      optionObj[optVal] = vehicleValue;
-      if (optLabel.includes('.')) {
-        const parts = optLabel.split('.');
-        let temp = optionObj;
-        for (let i = 0; i < parts.length - 1; i++) {
-          temp[parts[i]] = {};
-          temp = temp[parts[i]];
+      const vVal = vehicleValue;
+      const vNum = vehicleLabel;
+      this.selectedVehicleOption = {
+        id: vVal,
+        vehicleId: vVal,
+        vehicleNumber: vNum,
+        vehicle: {
+          id: vVal,
+          vehicleNumber: vNum
         }
-        temp[parts[parts.length - 1]] = vehicleLabel;
-      } else {
-        optionObj[optLabel] = vehicleLabel;
-      }
-      optionObj.vehicle.id = vehicleValue;
-      this.selectedVehicleOption = optionObj;
+      };
     } else {
       this.selectedVehicleOption = null;
     }
@@ -1430,13 +1428,17 @@ export class TransportJobPlanningComponent implements OnInit {
     const matchedVehicle = this.reconcileControlValueWithOptions('vehicleId', this.vehicleOptions);
     if (matchedVehicle) {
       const vehicleData = matchedVehicle.data || matchedVehicle;
-      this.selectedVehicleOption = vehicleData && {
-          "vehicleId": vehicleData.value || vehicleData?.id || null,
-          "vehicle": {
-              "vehicleNumber": vehicleData.label || vehicleData?.vehicleNumber || null,
-              "id": vehicleData.value || vehicleData?.id || null
-          }
-      }
+      const vVal = vehicleData?.value || vehicleData?.id || null;
+      const vNum = vehicleData?.label || vehicleData?.vehicleNumber || null;
+      this.selectedVehicleOption = vVal ? {
+        id: vVal,
+        vehicleId: vVal,
+        vehicleNumber: vNum,
+        vehicle: {
+          id: vVal,
+          vehicleNumber: vNum
+        }
+      } : null;
     }
     const matchedDriver = this.reconcileControlValueWithOptions('driverId', this.driverOptions);
     if (matchedDriver) {

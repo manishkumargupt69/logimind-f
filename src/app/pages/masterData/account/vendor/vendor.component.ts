@@ -112,7 +112,8 @@ export class VendorComponent implements OnDestroy {
           include: {
             attachments: true
           }
-        }
+        },
+        vendorEquipments:{select:{serials:true, equipment:{select:{nameCode:true, id:true}}}},
       }
     };
   }

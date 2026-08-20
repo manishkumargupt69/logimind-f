@@ -67,6 +67,17 @@ $border-radius-xl: 12px;
     min-width: 110px !important;
   }
 
+  .p-select {
+    width: 100% !important;
+    min-width: 120px !important;
+    font-size: 0.75rem !important;
+
+    .p-select-label {
+      padding: 0.25rem 0.5rem !important;
+      font-size: 0.75rem !important;
+    }
+  }
+
   .p-datepicker {
     width: 100% !important;
 
