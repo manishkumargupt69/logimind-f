@@ -127,17 +127,17 @@
 
           <div class="vtd-trip-field" *ngIf="tripData.tripPlanStartDate">
             <span class="vtd-trip-field__label">{{ t('label.tripPlannedStartDate', 'Trip Planned Start Date') }}</span>
-            <span class="vtd-trip-field__value">{{ tripData.tripPlanStartDate | date:'dd MMM yyyy, hh:mm a' }}</span>
+            <span class="vtd-trip-field__value">{{ tripData.tripPlanStartDate | date:'dd-MMM-yyyy, hh:mm a' }}</span>
           </div>
 
           <div class="vtd-trip-field" *ngIf="tripData.startDate">
             <span class="vtd-trip-field__label">{{ t('label.startDate', 'Start Date') }}</span>
-            <span class="vtd-trip-field__value">{{ tripData.startDate | date:'dd MMM yyyy, HH:mm' }} Hrs.</span>
+            <span class="vtd-trip-field__value">{{ tripData.startDate | date:'dd-MMM-yyyy, hh:mm a' }}</span>
           </div>
 
           <div class="vtd-trip-field" *ngIf="tripData.endDate">
             <span class="vtd-trip-field__label">{{ t('label.endDate', 'End Date') }}</span>
-            <span class="vtd-trip-field__value">{{ tripData.endDate | date:'dd MMM yyyy, HH:mm' }} Hrs.</span>
+            <span class="vtd-trip-field__value">{{ tripData.endDate | date:'dd-MMM-yyyy, hh:mm a' }}</span>
           </div>
 
           <div class="vtd-trip-field" *ngIf="tripData.status">
@@ -159,7 +159,7 @@
 
           <div class="vtd-trip-field" *ngIf="tripData.createdAt">
             <span class="vtd-trip-field__label">{{ t('label.createdAt', 'Created At') }}</span>
-            <span class="vtd-trip-field__value">{{ tripData.createdAt | date:'dd MMM yyyy, HH:mm' }} Hrs.</span>
+            <span class="vtd-trip-field__value">{{ tripData.createdAt | date:'dd-MMM-yyyy, hh:mm a' }}</span>
           </div>
 
         </div>
@@ -378,7 +378,7 @@
     </div>
     <div class="brd-meta-cell">
       <span class="brd-meta-label">Deadline</span>
-      <span class="brd-meta-value">{{ data.lastResponseDate | date:'dd MMM yyyy, HH:mm' }} Hrs.</span>
+      <span class="brd-meta-value">{{ data.lastResponseDate | date:'dd-MMM-yyyy, hh:mm a' }}</span>
     </div>
     <div class="brd-meta-cell">
       <span class="brd-meta-label">Responded</span>
@@ -438,7 +438,10 @@
               <span *ngIf="!vendor.vehicleInfo?.vehicleNumber" class="vtd-info-empty">—</span>
             </td>
             <td class="vtd-td--nowrap">
-              <span *ngIf="vendor.vehicleInfo?.driverName" class="vtd-info-name">{{ vendor.vehicleInfo.driverName }}</span>
+              <span *ngIf="vendor.vehicleInfo?.driverName" class="vtd-info-name">
+                {{ vendor.vehicleInfo.driverName }}
+                <code *ngIf="vendor.vehicleInfo.driverCode" class="brd-code ml-1" style="font-size:0.75rem;">{{ vendor.vehicleInfo.driverCode }}</code>
+              </span>
               <span *ngIf="!vendor.vehicleInfo?.driverName" class="vtd-info-empty">—</span>
             </td>
             <td class="vtd-td--nowrap">
@@ -470,7 +473,7 @@
               {{ vendor.response?.scoreRanking != null ? ('#' + vendor.response.scoreRanking) : '—' }}
             </td>
             <td class="brd-remarks vtd-td--nowrap">{{ vendor.response?.remarks || '—' }}</td>
-            <td class="brd-date vtd-td--nowrap">{{ vendor.response?.responseDate | date:'dd MMM, HH:mm' }} Hrs.</td>
+            <td class="brd-date vtd-td--nowrap">{{ vendor.response?.responseDate | date:'dd-MMM-yyyy, hh:mm a' }}</td>
           </tr>
         </ng-container>
       </tbody>
@@ -498,7 +501,7 @@
     </div>
     <div class="brd-meta-cell">
       <span class="brd-meta-label">Deadline</span>
-      <span class="brd-meta-value">{{ data.lastResponseDate | date:'dd MMM yyyy, HH:mm' }} Hrs.</span>
+      <span class="brd-meta-value">{{ data.lastResponseDate | date:'dd-MMM-yyyy, hh:mm a' }}</span>
     </div>
     <div class="brd-meta-cell">
       <span class="brd-meta-label">Detail Rows</span>
@@ -556,8 +559,8 @@
             <td class="brd-td--center vtd-td--nowrap">{{ detail.handlerCount }}</td>
             <td class="vtd-td--nowrap">{{ detail.roleName || '—' }}</td>
             <td class="brd-price vtd-td--nowrap">{{ detail.askingPrice != null ? ('₹' + (detail.askingPrice | number)) : '—' }}</td>
-            <td class="brd-td--date vtd-td--nowrap">{{ detail.timeFrom | date:'dd MMM, HH:mm' }} Hrs.</td>
-            <td class="brd-td--date vtd-td--nowrap">{{ detail.timeTo | date:'dd MMM, HH:mm' }} Hrs.</td>
+            <td class="brd-td--date vtd-td--nowrap">{{ detail.timeFrom | date:'dd-MMM-yyyy, hh:mm a' }}</td>
+            <td class="brd-td--date vtd-td--nowrap">{{ detail.timeTo | date:'dd-MMM-yyyy, hh:mm a' }}</td>
           </ng-container>
 
           <ng-container *ngIf="type === 'equipment'">
@@ -571,8 +574,8 @@
             <td class="brd-td--center vtd-td--nowrap">{{ detail.quantity }}</td>
             <td class="brd-price vtd-td--nowrap">{{ detail.askingPrice != null ? ('₹' + (detail.askingPrice | number)) : '—' }}</td>
             <td class="vtd-td--nowrap">{{ detail.location }}</td>
-            <td class="brd-td--date vtd-td--nowrap">{{ detail.timeFrom | date:'dd MMM, HH:mm' }} Hrs.</td>
-            <td class="brd-td--date vtd-td--nowrap">{{ detail.timeTo | date:'dd MMM, HH:mm' }} Hrs.</td>
+            <td class="brd-td--date vtd-td--nowrap">{{ detail.timeFrom | date:'dd-MMM-yyyy, hh:mm a' }}</td>
+            <td class="brd-td--date vtd-td--nowrap">{{ detail.timeTo | date:'dd-MMM-yyyy, hh:mm a' }}</td>
           </ng-container>
 
           <td *ngFor="let vendor of getViewRespondingVendors(data.details)"
@@ -592,11 +595,11 @@
                   {{ vd.response.remarks }}
                 </div>
                 <button
-                  *ngIf="(type === 'handler' && vd.handlerInfo?.length > 0) || (type === 'equipment' && vd.equipmentInfo?.length > 0)"
-                  (click)="openInfoDetail(type, type === 'handler' ? vd.handlerInfo : vd.equipmentInfo, vd.vendorName)"
+                  *ngIf="(type === 'handler' && (vd.handlerInfo?.length > 0 || vd.handlers?.length > 0)) || (type === 'equipment' && (vd.equipmentInfo?.length > 0 || vd.equipments?.length > 0))"
+                  (click)="openInfoDetail(type, type === 'handler' ? (vd.handlerInfo || vd.handlers) : (vd.equipmentInfo || vd.equipments), vd.vendorName)"
                   class="vtd-info-btn">
                   <i class="pi pi-list"></i>
-                  View Details ({{ (type === 'handler' ? vd.handlerInfo : vd.equipmentInfo).length }})
+                  View Details ({{ (type === 'handler' ? (vd.handlerInfo || vd.handlers || []) : (vd.equipmentInfo || vd.equipments || [])).length }})
                 </button>
                 <span *ngIf="detail.selectedBidSupplierId === vd.bidSupplierId" class="brd-resp-selected-badge">
                   <i class="pi pi-check-circle"></i> Selected
@@ -647,45 +650,55 @@
     <div *ngIf="infoDetailItems.length === 0" class="brd-empty" style="min-height:100px;">
       <i class="pi pi-inbox"></i><span>{{ t('common.noDetailInfoAvailable', 'No detail information available.') }}</span>
     </div>
+    <!-- Handler Table -->
     <div *ngIf="infoDetailType === 'handler' && infoDetailItems.length > 0" class="brd-table-wrap">
       <table class="brd-table">
         <thead>
           <tr>
             <th style="width:36px;">#</th>
-            <th>{{ t('label.name', 'Name') }}</th>
+            <th>{{ t('label.name', 'Employee Name') }}</th>
+            <th>{{ t('label.employeeId', 'Emp Code') }}</th>
             <th>{{ t('label.mobile', 'Mobile') }}</th>
-            <th>{{ t('label.remarks', 'Remarks') }}</th>
           </tr>
         </thead>
         <tbody>
           <tr *ngFor="let item of infoDetailItems; let i = index" class="brd-table__row" style="cursor:default;">
             <td style="font-weight:600;color:#64748b;text-align:center;">{{ i + 1 }}</td>
             <td><span class="vtd-info-name" [title]="item.employeeName || item.name || ''">{{ item.employeeName || item.name || '—' }}</span></td>
+            <td><code class="brd-code">{{ item.empCode || '—' }}</code></td>
             <td>
               <span *ngIf="item.employeeContact || item.mobile" class="vtd-info-phone">
                 <i class="pi pi-phone" style="font-size:0.55rem;"></i> {{ item.employeeContact || item.mobile }}
               </span>
               <span *ngIf="!item.employeeContact && !item.mobile" class="vtd-info-empty">—</span>
             </td>
-            <td class="brd-remarks">{{ item.empCode || item.remarks || '—' }}</td>
           </tr>
         </tbody>
       </table>
     </div>
+
+    <!-- Equipment Table -->
     <div *ngIf="infoDetailType === 'equipment' && infoDetailItems.length > 0" class="brd-table-wrap">
       <table class="brd-table">
         <thead>
           <tr>
             <th style="width:36px;">#</th>
-            <th>{{ t('label.equipmentId', 'Equipment ID') }}</th>
-            <th>{{ t('label.remarks', 'Remarks') }}</th>
+            <th>{{ t('label.serialNumber', 'Equipment Sr No') }}</th>
+            <th>{{ t('label.operatorName', 'Operator Name') }}</th>
+            <th>{{ t('label.operatorContact', 'Operator Contact') }}</th>
           </tr>
         </thead>
         <tbody>
           <tr *ngFor="let item of infoDetailItems; let i = index" class="brd-table__row" style="cursor:default;">
             <td style="font-weight:600;color:#64748b;text-align:center;">{{ i + 1 }}</td>
             <td><code class="brd-code">{{ item.equipmentSrNo || item.equipmentId || '—' }}</code></td>
-            <td class="brd-remarks">{{ item.operatorName || item.remarks || '—' }}</td>
+            <td><span class="vtd-info-name">{{ item.operatorName || '—' }}</span></td>
+            <td>
+              <span *ngIf="item.operatorContact" class="vtd-info-phone">
+                <i class="pi pi-phone" style="font-size:0.55rem;"></i> {{ item.operatorContact }}
+              </span>
+              <span *ngIf="!item.operatorContact" class="vtd-info-empty">—</span>
+            </td>
           </tr>
         </tbody>
       </table>
