@@ -118,20 +118,20 @@ function volumePackingValidator(group: AbstractControl): ValidationErrors | null
 
 
 interface FieldConfig {
-    name: string;
-    [key: string]: any;
+  name: string;
+  [key: string]: any;
 }
 
 interface FieldGroup {
-    group: string;
-    fields: FieldConfig[];
-    [key: string]: any;
+  group: string;
+  fields: FieldConfig[];
+  [key: string]: any;
 }
 
 interface FieldUpdate {
-    group: string;
-    fields: string[];
-    changes: Record<string, any>;
+  group: string;
+  fields: string[];
+  changes: Record<string, any>;
 }
 
 @Component({
@@ -1035,59 +1035,59 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
   }
 
 
- updateNestedFields<T extends FieldGroup[]>(
+  updateNestedFields<T extends FieldGroup[]>(
     config: T,
     updates: FieldUpdate[]
-): T {
+  ): T {
 
     updates.forEach(({ group, fields, changes }) => {
 
-        // Find required group
-        const groupConfig = config.find(
-            item => item.group === group
-        );
+      // Find required group
+      const groupConfig = config.find(
+        item => item.group === group
+      );
 
-        if (!groupConfig?.fields?.length) {
-            return;
+      if (!groupConfig?.fields?.length) {
+        return;
+      }
+
+      // Find required fields
+      groupConfig.fields.forEach(field => {
+
+        if (!fields.includes(field.name)) {
+          return;
         }
 
-        // Find required fields
-        groupConfig.fields.forEach(field => {
+        // Apply all requested changes
+        Object.entries(changes).forEach(([path, value]) => {
 
-            if (!fields.includes(field.name)) {
-                return;
+          const keys = path.split(".");
+          let current: any = field;
+
+          // Navigate/create nested objects
+          for (let i = 0; i < keys.length - 1; i++) {
+
+            const key = keys[i];
+
+            if (
+              current[key] === null ||
+              current[key] === undefined ||
+              typeof current[key] !== "object"
+            ) {
+              current[key] = {};
             }
 
-            // Apply all requested changes
-            Object.entries(changes).forEach(([path, value]) => {
+            current = current[key];
+          }
 
-                const keys = path.split(".");
-                let current: any = field;
-
-                // Navigate/create nested objects
-                for (let i = 0; i < keys.length - 1; i++) {
-
-                    const key = keys[i];
-
-                    if (
-                        current[key] === null ||
-                        current[key] === undefined ||
-                        typeof current[key] !== "object"
-                    ) {
-                        current[key] = {};
-                    }
-
-                    current = current[key];
-                }
-
-                // Set final value
-                current[keys[keys.length - 1]] = value;
-            });
+          // Set final value
+          current[keys[keys.length - 1]] = value;
         });
+      });
     });
 
     return config;
-}
+  }
 
   ngOnInit() {
     this.isInitialPageLoad = false;
@@ -1124,9 +1124,6 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     this.setupGeoAutoFill();
     this.setupTemplateAutoFill();
     this.setupLinkedFieldHandlers();
-    if (this.master === 'vehicle') {
-      this.setupVehicleNumberToLedgerAutoFill();
-    }
     this.form.valueChanges.subscribe(() => {
       this.updateDynamicValidators();
     });
@@ -1167,8 +1164,6 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     this.setupFieldSync();
     this.setupTemplateAutoFill();
     this.updateDynamicValidators();
-    this.form.get('goodsWeightAllowedTon')?.valueChanges.subscribe(() => this.computeGrossWeight());
-    this.form.get('tareWeightTon')?.valueChanges.subscribe(() => this.computeGrossWeight());
     if (this.fields) {
       const fileUploadField = this.fields.find(f => f.config?.type === 'file-upload');
       if (fileUploadField && fileUploadField.config.fetchEndpoint && this.initialValue?.id) {
@@ -1190,27 +1185,20 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
         });
       }
     }
-    if(!this.initialValue?.id && this.master === 'ship-point' && this.initialValue?.typeId && this.initialValue?.customerId) {
-     this.fields = this.updateNestedFields(this.fields, [
+    if (!this.initialValue?.id && this.master === 'ship-point' && this.initialValue?.typeId && this.initialValue?.customerId) {
+      this.fields = this.updateNestedFields(this.fields, [
         {
           group: "group.basicInformation",
           fields: ["typeId", "customerId"],
           changes: {
-              "config.editable": false
+            "config.editable": false
           }
-      },
-     ]);
-     this.cdr.markForCheck();
+        },
+      ]);
+      this.cdr.markForCheck();
     }
     this.requestViewUpdate();
   }
-  // for autocalculate the tare weight nd good weight in vehicle master
-  computeGrossWeight() {
-    const goods = parseFloat(this.form.get('goodsWeightAllowedTon')?.value) || 0;
-    const tare = parseFloat(this.form.get('tareWeightTon')?.value) || 0;
-    this.form.get('grossWeightAllowedTon')?.setValue(goods + tare, { emitEvent: false });
-  }
-
 
   dateRangeValidator(control: AbstractControl): ValidationErrors | null {
     const formGroup = control as FormGroup;
@@ -2834,14 +2822,6 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   isRequired(field: any) {
-    if (field?.requiredWhen) {
-      const rw = field.requiredWhen;
-      if (rw.field && rw.hasRows !== undefined) {
-        const tabularData = this.tabularFieldData[rw.field] || [];
-        const hasRows = tabularData.length > 0;
-        return rw.hasRows ? hasRows : !hasRows;
-      }
-    }
     // Handle both regular fields and tabular field columns
     if (field.config?.validations?.required === true) {
       return true;
@@ -5349,51 +5329,26 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
   // Synchronize FormArray with tabular data to ensure proper validation
   private syncFormArrayWithTabularData(fieldName: string): void {
     const formArray = this.form.get(fieldName) as FormArray;
-    if (formArray) {
-      const data = this.tabularFieldData[fieldName] || [];
-
-      // Clear existing controls
-      while (formArray.length > 0) {
-        formArray.removeAt(0);
-      }
-
-      // Add controls to match the data length
-      for (let i = 0; i < data.length; i++) {
-        // Always push a new object reference to force change detection
-        formArray.push(this.fb.control({ ...data[i] }));
-      }
-
-      // Update validity and trigger validation
-      formArray.updateValueAndValidity({ emitEvent: true });
+    if (!formArray) {
+      return;
     }
 
-    // Update validators for fields that have requiredWhen dependency on this tabular field
-    this.updateRequiredWhenValidators(fieldName);
-  }
+    const data = this.tabularFieldData[fieldName] || [];
 
-  private updateRequiredWhenValidators(tabularFieldName: string): void {
-    if (!this.fields || !this.form) return;
+    // Clear existing controls
+    while (formArray.length > 0) {
+      formArray.removeAt(0);
+    }
 
-    const checkAndApply = (fieldsList: any[]) => {
-      fieldsList?.forEach(field => {
-        if (field.fields) {
-          checkAndApply(field.fields);
-        } else if (field.requiredWhen && field.requiredWhen.field === tabularFieldName) {
-          const control = this.form.get(field.name);
-          if (control) {
-            const isReq = this.isRequired(field);
-            if (isReq) {
-              control.setValidators(Validators.required);
-            } else {
-              control.clearValidators();
-            }
-            control.updateValueAndValidity({ emitEvent: true });
-          }
-        }
-      });
-    };
+    // Add controls to match the data length
+    for (let i = 0; i < data.length; i++) {
+      // Always push a new object reference to force change detection
+      formArray.push(this.fb.control({ ...data[i] }));
+    }
 
-    checkAndApply(this.fields);
+    // Update validity and trigger validation
+    formArray.updateValueAndValidity({ emitEvent: true });
+
   }
 
   // Check if we have valid tabular data when main form has no controls
@@ -6286,25 +6241,6 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     if (this.form && this.form.get('totalAmount')) {
       this.form.get('totalAmount')!.setValue(total, { emitEvent: false });
     }
-  }
-  private setupVehicleNumberToLedgerAutoFill(): void {
-    if (this.master !== 'vehicle') return;
-    if (!this.form) return;
-
-    const vehicleControl = this.form.get('vehicleNumber');
-    const ledgerControl = this.form.get('ledgerAccountNumber');
-
-    if (!vehicleControl || !ledgerControl) return;
-
-    let hasBeenFilled = false;
-
-    const sub = vehicleControl.valueChanges.subscribe((value: any) => {
-      if (hasBeenFilled) return;
-      ledgerControl.setValue(value ?? '', { emitEvent: false });
-      hasBeenFilled = true;
-    });
-
-    this.subscriptions.push(sub);
   }
 
   onRoleDialogConfirm(payload: any): void {

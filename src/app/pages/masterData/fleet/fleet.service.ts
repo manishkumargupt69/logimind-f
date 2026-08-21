@@ -34,6 +34,14 @@ export class FleetService {
     return this.apiClient.post(VEHICLE_ENDPOINTS.GET_ALL, payload);
   }
 
+  addVehicle(payload: unknown): Observable<unknown> {
+    return this.apiClient.post(VEHICLE_ENDPOINTS.ADD, payload);
+  }
+
+  updateVehicle(id: string, payload: unknown): Observable<unknown> {
+    return this.apiClient.put(`${VEHICLE_ENDPOINTS.UPDATE}/${id}`, payload);
+  }
+
   deleteVehicle(ids: string[]): Observable<any> {
     return this.apiClient.delete(VEHICLE_ENDPOINTS.DELETE, 'api', { body: { ids } });
   }
