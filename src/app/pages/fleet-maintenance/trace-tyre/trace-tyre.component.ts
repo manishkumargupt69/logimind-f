@@ -113,6 +113,12 @@ export class TraceTyreComponent implements OnInit, OnChanges {
             stockStatus: { select: { nameCode: true } },
             inventoryStatus: { select: { nameCode: true } }
           }
+        },
+        statusHistories: {
+          include: {
+            fromStatus: { select: { nameCode: true } },
+            toStatus: { select: { nameCode: true } }
+          }
         }
       }
     };
