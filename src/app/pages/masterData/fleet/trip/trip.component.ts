@@ -160,7 +160,7 @@ export class TripComponent implements OnInit, OnDestroy {
   rowData: any[] = [];
   totalItems: number = 0;
   lastPayload: any = {
-    page: 1, limit: 25, search: '', sortBy: '', sortOrder: '',
+    page: 1, limit: 25, search: '', sortBy: 'tripNumber', sortOrder: 'asc',
   };
 
   // ─── Toolbar Permissions ──────────────────────────────────────────────────────
@@ -1051,7 +1051,7 @@ export class TripComponent implements OnInit, OnDestroy {
   onHandlerRowRoleChange(event: any, rowIndex: number): void {
     const roleId = event?.value;
     const details = this.getHandlerDetails(rowIndex);
-    while (details.length > 0) details.removeAt(0);
+    while (details?.length > 0) details.removeAt(0);
     this.handlerOptionsMap[rowIndex] = [];
 
     if (!roleId) return;
@@ -1645,13 +1645,19 @@ export class TripComponent implements OnInit, OnDestroy {
   }
 
 
-  getData(payload: any): void {
+  getData(payload: any = {}): void {
+    if (payload) {
+      this.lastPayload = { ...this.lastPayload, ...payload };
+    }
     const payloadObj = this.buildPayload();
-    payloadObj.filters = { ...payloadObj.filters, ...payload.filters };
+    if (payload?.filters) {
+      payloadObj.filters = { ...payloadObj.filters, ...payload.filters };
+    }
     this.fleetService.getTrip(payloadObj).subscribe({
       next: (response) => {
-        this.rowData = response?.data?.data || [];
+        this.rowData = [...(response?.data?.data || [])];
         this.totalItems = response?.data?.totalRecords || 0;
+        this.cdr.detectChanges();
       },
       error: (err) => {
         console.error('Error fetching trip data:', err);
@@ -1665,7 +1671,7 @@ export class TripComponent implements OnInit, OnDestroy {
       page: this.lastPayload.page,
       limit: this.lastPayload.limit,
       ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
-      sortBy: this.lastPayload.sortBy || 'createdAt',
+      sortBy: this.lastPayload.sortBy || 'tripNumber',
       sortOrder: this.lastPayload.sortOrder || 'desc',
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}), ...extra,
       filters: {
@@ -2149,6 +2155,7 @@ export class TripComponent implements OnInit, OnDestroy {
       // Handler fields
       handlerOwnershipType: [''],
       handlerVendorId: [''],
+      handlerLastResponseDate: [null],
       handlerRemarks: [''],
       handlers: this.fb.array([]),
       handlerVendors: this.fb.array([]),
@@ -2156,6 +2163,7 @@ export class TripComponent implements OnInit, OnDestroy {
       // Equipment fields
       equipmentOwnershipType: [''],
       equipmentVendorId: [''],
+      equipmentLastResponseDate: [null],
       equipmentRemarks: [''],
       equipments: this.fb.array([]),
       equipmentVendors: this.fb.array([]),
@@ -2441,7 +2449,7 @@ export class TripComponent implements OnInit, OnDestroy {
         const bid = handlerHeader.bid;
         this.resourceAllocationForm.patchValue({
           handlerRemarks: bid.remark ?? '',
-          lastResponseDate: bid.lastResponseDate ? new Date(bid.lastResponseDate) : null,
+          handlerLastResponseDate: bid.lastResponseDate ? new Date(bid.lastResponseDate) : null,
         });
         this.fillVendorArray(this.handlerVendors, bid.bidSuppliers || []);
         this.loadAllVendorsInto(this.handlerVendors);
@@ -2617,7 +2625,7 @@ export class TripComponent implements OnInit, OnDestroy {
         const bid = equipHeader.bid;
         this.resourceAllocationForm.patchValue({
           equipmentRemarks: bid.remark ?? '',
-          lastResponseDate: bid.lastResponseDate ? new Date(bid.lastResponseDate) : null,
+          equipmentLastResponseDate: bid.lastResponseDate ? new Date(bid.lastResponseDate) : null,
         });
         this.fillVendorArray(this.equipmentVendors, bid.bidSuppliers || []);
         this.loadAllVendorsInto(this.equipmentVendors);
@@ -2635,6 +2643,31 @@ export class TripComponent implements OnInit, OnDestroy {
     const row = this.equipments?.at(index);
     if (!row) return null;
     return row.get('equipmentData')?.value || null;
+  }
+
+  syncBlankDatesFromExisting(): void {
+    const formVal = this.resourceAllocationForm?.value;
+    if (!formVal) return;
+
+    const isVehicleVisible = this.vehicleOwnershipType === 'Market' || this.vehicleOwnershipType === 'Contracted';
+    const isHandlerVisible = this.handlerOwnershipType === 'Market' || this.handlerOwnershipType === 'Contracted';
+    const isEquipmentVisible = this.equipmentOwnershipType === 'Market' || this.equipmentOwnershipType === 'Contracted';
+
+    const existingDate = (isVehicleVisible && formVal.lastResponseDate)
+      || (isHandlerVisible && formVal.handlerLastResponseDate)
+      || (isEquipmentVisible && formVal.equipmentLastResponseDate);
+
+    if (!existingDate) return;
+
+    if (isVehicleVisible && !this.resourceAllocationForm.get('lastResponseDate')?.value) {
+      this.resourceAllocationForm.get('lastResponseDate')?.setValue(existingDate);
+    }
+    if (isHandlerVisible && !this.resourceAllocationForm.get('handlerLastResponseDate')?.value) {
+      this.resourceAllocationForm.get('handlerLastResponseDate')?.setValue(existingDate);
+    }
+    if (isEquipmentVisible && !this.resourceAllocationForm.get('equipmentLastResponseDate')?.value) {
+      this.resourceAllocationForm.get('equipmentLastResponseDate')?.setValue(existingDate);
+    }
   }
 
   private deduplicateDetails<T extends { createdAt?: string }>(details: T[], keyFn: (item: T) => string): T[] {
@@ -3147,8 +3180,8 @@ export class TripComponent implements OnInit, OnDestroy {
         return false;
       }
       if (this.handlerOwnershipType === 'Market' || this.handlerOwnershipType === 'Contracted') {
-        if (!this.resourceAllocationForm.get('lastResponseDate')?.value) {
-          this.resourceAllocationForm.get('lastResponseDate')?.markAsTouched();
+        if (!this.resourceAllocationForm.get('handlerLastResponseDate')?.value) {
+          this.resourceAllocationForm.get('handlerLastResponseDate')?.markAsTouched();
           this.utilityService.showWarn('Handler tab: Last Response Date & Time is required.');
           return false;
         }
@@ -3171,8 +3204,8 @@ export class TripComponent implements OnInit, OnDestroy {
         return false;
       }
       if (this.equipmentOwnershipType === 'Market' || this.equipmentOwnershipType === 'Contracted') {
-        if (!this.resourceAllocationForm.get('lastResponseDate')?.value) {
-          this.resourceAllocationForm.get('lastResponseDate')?.markAsTouched();
+        if (!this.resourceAllocationForm.get('equipmentLastResponseDate')?.value) {
+          this.resourceAllocationForm.get('equipmentLastResponseDate')?.markAsTouched();
           this.utilityService.showWarn('Equipment tab: Last Response Date & Time is required.');
           return false;
         }
@@ -3323,21 +3356,45 @@ export class TripComponent implements OnInit, OnDestroy {
     return null;
   }
 
-  onLasteResponseDateChange(event: any): void {
-    this.resourceAllocationForm.get('lastResponseDate')?.setValue(event);
+  onLastResponseDateChange(sourceTab: 'vehicle' | 'handler' | 'equipment', event: any): void {
+    const selectedDate = event;
+    if (!selectedDate) return;
+
+    const isVehicleVisible = this.vehicleOwnershipType === 'Market' || this.vehicleOwnershipType === 'Contracted';
+    const isHandlerVisible = this.handlerOwnershipType === 'Market' || this.handlerOwnershipType === 'Contracted';
+    const isEquipmentVisible = this.equipmentOwnershipType === 'Market' || this.equipmentOwnershipType === 'Contracted';
+
+    if (isVehicleVisible) {
+      this.resourceAllocationForm.get('lastResponseDate')?.setValue(selectedDate, { emitEvent: false });
+    }
+    if (isHandlerVisible) {
+      this.resourceAllocationForm.get('handlerLastResponseDate')?.setValue(selectedDate, { emitEvent: false });
+    }
+    if (isEquipmentVisible) {
+      this.resourceAllocationForm.get('equipmentLastResponseDate')?.setValue(selectedDate, { emitEvent: false });
+    }
     this.cdr.detectChanges();
+  }
+
+  onLasteResponseDateChange(event: any): void {
+    this.onLastResponseDateChange('vehicle', event);
   }
 
   prepareAllocationPayload(): any {
     const formValue = this.resourceAllocationForm.value;
+    const vehicleDate = formValue.lastResponseDate;
+    const handlerDate = formValue.handlerLastResponseDate;
+    const equipmentDate = formValue.equipmentLastResponseDate;
+    const topLastResponseDate = vehicleDate || handlerDate || equipmentDate;
+
     const payload: any = {
       tripId: this.selectedTrip?.id,
-      lastResponseDate: this.toISOString(formValue.lastResponseDate),
+      lastResponseDate: this.toISOString(topLastResponseDate),
       handlers: this.buildHandlersPayload() || {},
       equipments: this.buildEquipmentsPayload() || {},
     };
     if (this.vehicleOwnershipType === 'Own') payload.tripSheetId = formValue.settlementId;
-    if (this.vehicleOwnershipType === 'Contracted') {
+    if (this.vehicleOwnershipType === 'Contracted' || this.vehicleOwnershipType === 'Dedicated') {
       payload.vehicleSuppliers = {
         driverId: formValue.driverId,
         vendorId: formValue.vendorId,
@@ -3347,6 +3404,7 @@ export class TripComponent implements OnInit, OnDestroy {
     }
     if (this.vehicleOwnershipType === 'Market') {
       payload.vehicleSuppliers = {
+        ownershipType: this.vehicleOwnershipType,
         askingPrice: formValue.vehicleAskingPrice || 0,
         remarks: formValue.vehicleRemarks || '',
         suppliers: formValue.vendors.map((v: any) => ({
@@ -3370,6 +3428,7 @@ export class TripComponent implements OnInit, OnDestroy {
     };
     if (this.vehicleOwnershipType === 'Market') {
       payload.vehicleSuppliers = {
+        ownershipType: this.vehicleOwnershipType,
         askingPrice: formValue.vehicleAskingPrice || 0,
         remarks: formValue.vehicleRemarks || '',
         suppliers: formValue.vendors.map((v: any) => ({
