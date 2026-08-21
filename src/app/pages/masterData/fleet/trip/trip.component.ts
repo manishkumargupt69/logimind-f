@@ -2266,14 +2266,14 @@ export class TripComponent implements OnInit, OnDestroy {
     }
 
     // ══════════════════════════════════════════════════════════════════════════
-    // ══════════════════════════════════════════════════════════════════════════
     // Handler Tab
     // ══════════════════════════════════════════════════════════════════════════
     if (data.tripHandlers?.length > 0) {
       const handlerHeader = data.tripHandlers[0];
-      if (handlerHeader.ownershipType) {
-        this.handlerOwnershipType = handlerHeader.ownershipType;
-        const hOption = this.ownershipOptions.find((o) => o.label === handlerHeader.ownershipType);
+      const handlerOwnership = handlerHeader.ownershipType || data.ownershipType;
+      if (handlerOwnership) {
+        this.handlerOwnershipType = handlerOwnership;
+        const hOption = this.ownershipOptions.find((o) => o.label === handlerOwnership);
         this.resourceAllocationForm.get('handlerOwnershipType')?.setValue(hOption?.value);
       }
 
@@ -2328,16 +2328,24 @@ export class TripComponent implements OnInit, OnDestroy {
           });
 
         } else if (this.handlerOwnershipType === 'Dedicated') {
-          // Vendor ID lives on the header, not on detail items
-          const handlerVendorId = handlerHeader.vendorId;
-          const handlerVendorObj = handlerHeader.vendor || (handlerHeader.bid?.bidSuppliers?.find((s: any) => s.vendorId === handlerVendorId)?.vendor);
+          // Vendor ID lives on header, vendor obj, or root trip data
+          const handlerVendorId = handlerHeader.vendorId || handlerHeader.vendor?.id || data.vendorId || data.vendor?.id;
+          const handlerVendorObj = handlerHeader.vendor || (handlerHeader.bid?.bidSuppliers?.find((s: any) => s.vendorId === handlerVendorId)?.vendor) || data.vendor;
           if (handlerVendorId) {
             this.selectedContractedHandlerVendor = handlerVendorId;
             this.selectedHandlerVendorOption = handlerVendorObj || {
               id: handlerVendorId,
-              nameCode: handlerHeader.vendor?.nameCode || handlerHeader.vendor?.name || 'N/A'
+              nameCode: handlerHeader.vendor?.nameCode || handlerHeader.vendor?.name || data.vendor?.nameCode || data.vendor?.name || 'N/A'
             };
             this.resourceAllocationForm.get('handlerVendorId')?.setValue(handlerVendorId);
+
+            if (handlerVendorObj && !this.ContractedVendorOptions.find((o: any) => o.value === handlerVendorId)) {
+              this.ContractedVendorOptions.push({
+                label: handlerVendorObj.nameCode || handlerVendorObj.name || 'N/A',
+                value: handlerVendorId,
+                data: handlerVendorObj,
+              });
+            }
           }
 
           const setupDedicatedHandlers = (vendorTeams: any[]) => {
@@ -2366,9 +2374,12 @@ export class TripComponent implements OnInit, OnDestroy {
               // handlerInfo entries use `vendorEmployeeId` as the team member reference
               const handlerDetailsArray = this.fb.array(
                 handlerInfoList.map((info: any) => {
-                  const tm = rowOptions.find((o: any) => o.value === info.vendorEmployeeId);
+                  const tm = rowOptions.find((o: any) =>
+                    (info.vendorEmployeeId && o.value === info.vendorEmployeeId) ||
+                    (info.empCode && (o.data?.employeeCode === info.empCode || o.data?.teamMember === info.empCode))
+                  );
                   return this.fb.group({
-                    handlerId: [info.vendorEmployeeId || '', Validators.required],
+                    handlerId: [info.vendorEmployeeId || info.employeeId || tm?.value || '', Validators.required],
                     employeeName: [info.employeeName || (tm ? `${tm.data.firstName || ''} ${tm.data.lastName || ''}`.trim() : '')],
                     employeeCode: [info.empCode || tm?.data?.employeeCode || tm?.data?.teamMember || ''],
                     contact: [info.employeeContact || tm?.data?.phoneNumber || tm?.data?.mobile || '', [Validators.pattern('^[0-9]{10}$')]],
@@ -2464,9 +2475,10 @@ export class TripComponent implements OnInit, OnDestroy {
     // ══════════════════════════════════════════════════════════════════════════
     if (data.tripEquipments?.length > 0) {
       const equipHeader = data.tripEquipments[0];
-      if (equipHeader.ownershipType) {
-        this.equipmentOwnershipType = equipHeader.ownershipType;
-        const eOption = this.ownershipOptions.find((o) => o.label === equipHeader.ownershipType);
+      const equipOwnership = equipHeader.ownershipType || data.ownershipType;
+      if (equipOwnership) {
+        this.equipmentOwnershipType = equipOwnership;
+        const eOption = this.ownershipOptions.find((o) => o.label === equipOwnership);
         this.resourceAllocationForm.get('equipmentOwnershipType')?.setValue(eOption?.value);
       }
 
@@ -2526,20 +2538,37 @@ export class TripComponent implements OnInit, OnDestroy {
           });
 
         } else if (this.equipmentOwnershipType === 'Dedicated') {
-          // Vendor ID lives on the header, not on detail items
-          const equipVendorId = equipHeader.vendorId;
-          const equipVendorObj = equipHeader.vendor || (equipHeader.bid?.bidSuppliers?.find((s: any) => s.vendorId === equipVendorId)?.vendor);
+          // Vendor ID lives on header, vendor obj, or root trip data
+          const equipVendorId = equipHeader.vendorId || equipHeader.vendor?.id || data.vendorId || data.vendor?.id;
+          const equipVendorObj = equipHeader.vendor || (equipHeader.bid?.bidSuppliers?.find((s: any) => s.vendorId === equipVendorId)?.vendor) || data.vendor;
           if (equipVendorId) {
             this.selectedContractedEquipmentVendor = equipVendorId;
             this.selectedEquipmentVendorOption = equipVendorObj || {
               id: equipVendorId,
-              nameCode: equipHeader.vendor?.nameCode || equipHeader.vendor?.name || 'N/A'
+              nameCode: equipHeader.vendor?.nameCode || equipHeader.vendor?.name || data.vendor?.nameCode || data.vendor?.name || 'N/A'
             };
             this.resourceAllocationForm.get('equipmentVendorId')?.setValue(equipVendorId);
+
+            if (equipVendorObj && !this.ContractedVendorOptions.find((o: any) => o.value === equipVendorId)) {
+              this.ContractedVendorOptions.push({
+                label: equipVendorObj.nameCode || equipVendorObj.name || 'N/A',
+                value: equipVendorId,
+                data: equipVendorObj,
+              });
+            }
           }
 
           rawEquipDetails.forEach((det: any, eqIndex: number) => {
             const equipInfoList: any[] = det.equipmentInfo || [];
+
+            // Seed equipment dropdown options so the selected name renders immediately
+            if (det.equipment && !this.equipmentOptions.find((o: any) => o.value === det.equipmentId)) {
+              this.equipmentOptions.push({
+                label: det.equipment.nameCode || '',
+                value: det.equipmentId,
+                data: det.equipment,
+              });
+            }
 
             // Pre-seed serial options from existing equipmentInfo (shown immediately)
             if (equipInfoList.length > 0) {
