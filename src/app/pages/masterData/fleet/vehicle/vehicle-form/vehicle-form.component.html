@@ -2,6 +2,7 @@
   (stepChange)="onStepChange($event)"></app-stepper>
 
 <form *ngIf="form" [formGroup]="form" class="vehicle-form">
+  <!-- Basic Information -->
   <section *ngIf="currentStep === 1" class="card w-full mt-4 p-6">
     <h3 class="vehicle-form-section-title">{{ t('group.basicInformation', 'Basic Information') }}</h3>
     <div class="grid grid-cols-12 gap-4">
@@ -15,6 +16,7 @@
     </div>
   </section>
 
+  <!-- Manufacturer & Dealer Information -->
   <section *ngIf="currentStep === 2" class="card w-full mt-4 p-6">
     <h3 class="vehicle-form-section-title">{{ t('group.manufacturerAndDealerInfo', 'Manufacturer & Dealer') }}</h3>
     <div class="grid grid-cols-12 gap-4">
@@ -24,6 +26,7 @@
     </div>
   </section>
 
+  <!-- Tyre Information -->
   <section *ngIf="currentStep === 3" class="card w-full mt-4 p-6">
     <ng-container *ngIf="isOwn; else tyreUnavailable"><ng-container [ngTemplateOutlet]="table"
         [ngTemplateOutletContext]="{ name: 'currentTyres', columns: tyreColumns, title: 'label.tyres', fallback: 'Tyres' }"></ng-container></ng-container>
@@ -31,24 +34,35 @@
       <p>{{ t('info.tyresAvailableForOwnVehicles', 'Tyres are available only for Own vehicles.') }}</p>
     </ng-template>
   </section>
+
+  <!-- Ownership History -->
   <section *ngIf="currentStep === 4" class="card w-full mt-4 p-6"><ng-container [ngTemplateOutlet]="table"
       [ngTemplateOutletContext]="{ name: 'ownershipHistories', columns: ownershipColumns, title: 'label.ownershipHistories', fallback: 'Ownership Histories' }"></ng-container>
   </section>
+
+  <!-- GPS Devices -->
   <section *ngIf="currentStep === 5" class="card w-full mt-4 p-6"><ng-container [ngTemplateOutlet]="table"
       [ngTemplateOutletContext]="{ name: 'gpsDevices', columns: gpsColumns, title: 'label.gpsDevices', fallback: 'GPS Devices' }"></ng-container>
   </section>
+
+  <!-- Insurance -->
   <section *ngIf="currentStep === 6" class="card w-full mt-4 p-6"><ng-container [ngTemplateOutlet]="table"
       [ngTemplateOutletContext]="{ name: 'insurances', columns: insuranceColumns, title: 'label.insurance', fallback: 'Insurance' }"></ng-container>
   </section>
+
+  <!-- Preferred Customers -->
   <section *ngIf="currentStep === 7" class="card w-full mt-4 p-6"><ng-container [ngTemplateOutlet]="table"
       [ngTemplateOutletContext]="{ name: 'preferredCustomers', columns: preferredCustomerColumns, title: 'label.preferredCustomers', fallback: 'Preferred Customers' }"></ng-container>
   </section>
+
+  <!-- Documents -->
   <section *ngIf="currentStep === 8" class="card w-full mt-4 p-6">
     <h3 class="vehicle-form-section-title">{{ t('group.documentUpload', 'Documents') }}</h3><app-file-upload
       [config]="fileUploadConfig" [isReadOnly]="isView" [documentTypeOptionsConfig]="documentTypeOptionsConfig"
       [existingFiles]="vehicleId ? displayDocumentArray : uploadedFiles"
       (filesChange)="onFilesChange($event)"></app-file-upload>
   </section>
+
   <ng-template #fieldInput let-field="field">
     <label class="block mb-2" [for]="field.name">{{ t(field.label, field.fallback) }}<span *ngIf="field.required"
         class="text-red-500"> *</span></label>
@@ -72,7 +86,8 @@
 
   <ng-template #table let-name="name" let-columns="columns" let-title="title" let-fallback="fallback">
     <h3 class="vehicle-form-section-title">{{ t(title, fallback) }}</h3>
-    <div *ngIf="!isView" class="tabular-input-form mb-4" [formGroup]="tableDraft(name)">
+    <div *ngIf="!isView" class="tabular-input-form mb-4 border p-4 rounded-md surface-border"
+      [formGroup]="tableDraft(name)">
       <div class="grid grid-cols-12 gap-4">
         <div *ngFor="let column of columns" class="col-span-12 md:col-span-3"><label class="block mb-2">{{
             t(column.label, column.fallback) }}<span *ngIf="column.required" class="text-red-500">
@@ -94,7 +109,7 @@
       </div>
     </div>
     <p-table [value]="formArray(name).getRawValue()" [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10, 25, 50]"
-      responsiveLayout="scroll" styleClass="p-datatable-sm p-datatable-gridlines"><ng-template pTemplate="header">
+      responsiveLayout="scroll" styleClass="p-datatable-sm p-datatable-gridlines mt-4"><ng-template pTemplate="header">
         <tr>
           <th>#</th>
           <th *ngFor="let column of columns">{{ t(column.label, column.fallback) }}</th>
@@ -104,9 +119,14 @@
         <tr>
           <td>{{ rowIndex + 1 }}</td>
           <td *ngFor="let column of columns">{{ displayTableValue(name, row, column) }}</td>
-          <td *ngIf="!isView"><button pButton type="button" icon="pi pi-pencil" class="p-button-text"
-              (click)="editRow(name, rowIndex)"></button><button pButton type="button" icon="pi pi-trash"
-              class="p-button-text p-button-danger" (click)="removeRow(name, rowIndex)"></button></td>
+          <td *ngIf="!isView">
+            <div class="flex items-center gap-2">
+              <button pButton type="button" icon="pi pi-pencil" class="p-button-text"
+                (click)="editRow(name, rowIndex)"></button>
+              <button pButton type="button" icon="pi pi-trash" class="p-button-text p-button-danger"
+                (click)="removeRow(name, rowIndex)"></button>
+            </div>
+          </td>
         </tr>
       </ng-template><ng-template pTemplate="emptymessage">
         <tr>

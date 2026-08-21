@@ -126,7 +126,7 @@ export class VehicleFormComponent implements OnInit {
     this.select('tyreItemId', 'label.tyreItem', 'Tyre Item', ITEM_ENDPOINTS.GET_ALL, 'nameCode', 'id', { filters: { itemSubGroup: { itemSubGroupName: 'Tyre' } } }, true),
     { name: 'currentCost', label: 'label.currentCost', fallback: 'Current Cost', type: 'number', required: true },
     this.select('wheelPositionId', 'label.tyrePosition', 'Tyre Position', QUICK_CODE_ENDPOINTS.GET_ALL, 'codeValue', 'id', this.quickPayload('TyreWheelPosition'), true),
-    { name: 'tyreKm', label: 'label.tyreKM', fallback: 'Tyre KM', type: 'number', required: true }, { name: 'tyreDate', label: 'label.tyreDate', fallback: 'Tyre Date', type: 'date', required: true }
+    { name: 'initialKm', label: 'label.tyreKM', fallback: 'Tyre KM', type: 'number', required: true }, { name: 'initialKmDate', label: 'label.tyreDate', fallback: 'Tyre Date', type: 'date', required: true }
   ];
   readonly ownershipColumns = this.columns([
     ['ownerName', 'label.ownerName', 'Owner Name', 'text', true],
@@ -232,7 +232,7 @@ export class VehicleFormComponent implements OnInit {
     if (name === 'vehicleNumber' && !this.ledgerAutoFillLocked) this.control('ledgerAccountNumber').setValue(value, { emitEvent: false });
     if (name === 'initialKm' && !this.initialTyreKmPatched) {
       const numVal = input.value === '' ? null : Number(input.value);
-      this.tableDraft('currentTyres').controls['tyreKm']?.setValue(numVal, { emitEvent: false });
+      this.tableDraft('currentTyres').controls['initialKm']?.setValue(numVal, { emitEvent: false });
     }
   }
   onFieldBlur(name: string): void {
@@ -267,9 +267,10 @@ export class VehicleFormComponent implements OnInit {
     this.tableSelectedOptions[table]![field.name] ??= {};
     this.tableSelectedOptions[table]![field.name]![String(value)] = option;
   }
+
   displayTableValue(table: TableName, row: Record<string, any>, field: FieldDefinition): string {
     const value = row[field.name]; if (value === null || value === undefined || value === '') return '-';
-    if (field.type !== 'select') return field.type === 'date' ? new Date(value).toLocaleDateString() : String(value);
+    if (field.type !== 'select') return field.type === 'date' ? new Date(value).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : String(value);
     const cached = this.tableSelectedOptions[table]?.[field.name]?.[String(value)];
     const relation = row[field.name.replace(/Id$/, '')] || row[field.name === 'insuranceVendorId' ? 'insuranceVendor' : field.name === 'insuranceCompanyId' ? 'insuranceCompany' : field.name === 'wheelPositionId' ? 'wheelPosition' : field.name === 'deviceTypeId' ? 'deviceType' : field.name === 'customerId' ? 'customer' : ''];
     return String(cached?.[field.optionLabel || 'nameCode'] ?? relation?.[field.optionLabel || 'nameCode'] ?? value);
@@ -295,11 +296,11 @@ export class VehicleFormComponent implements OnInit {
     this.control('ownershipType').valueChanges.subscribe((value: string | null) => this.applyOwnershipRules(value));
     this.control('initialKm').valueChanges.subscribe((value: number | null) => {
       if (this.initialTyreKmPatched) return;
-      this.tableDraft('currentTyres').controls['tyreKm']?.setValue(value ?? null, { emitEvent: false });
+      this.tableDraft('currentTyres').controls['initialKm']?.setValue(value ?? null, { emitEvent: false });
     });
     this.control('initialKmDate').valueChanges.subscribe((value: Date | string | null) => {
       if (this.initialTyreDatePatched) return;
-      this.tableDraft('currentTyres').controls['tyreDate']?.setValue(value ?? null, { emitEvent: false });
+      this.tableDraft('currentTyres').controls['initialKmDate']?.setValue(value ?? null, { emitEvent: false });
     });
     this.control('goodsWeightAllowedTon').valueChanges.subscribe(() => this.updateGrossWeight()); this.control('tareWeightTon').valueChanges.subscribe(() => this.updateGrossWeight());
     this.control('vehicleNumber').valueChanges.subscribe((value: string | null) => {
@@ -341,11 +342,11 @@ export class VehicleFormComponent implements OnInit {
 
   private patchInitialTyreValues(row: FormGroup): void {
     if (!this.initialTyreKmPatched && this.control('initialKm').value !== null) {
-      row.controls['tyreKm']?.setValue(this.control('initialKm').value, { emitEvent: false });
+      row.controls['initialKm']?.setValue(this.control('initialKm').value, { emitEvent: false });
     }
 
     if (!this.initialTyreDatePatched && this.control('initialKmDate').value) {
-      row.controls['tyreDate']?.setValue(this.control('initialKmDate').value, { emitEvent: false });
+      row.controls['initialKmDate']?.setValue(this.control('initialKmDate').value, { emitEvent: false });
     }
   }
 
@@ -434,8 +435,8 @@ export class VehicleFormComponent implements OnInit {
     const retained = name === 'currentTyres' ? {
       tyreItemId: previousValue['tyreItemId'] ?? null,
       currentCost: previousValue['currentCost'] ?? null,
-      tyreKm: previousValue['tyreKm'] ?? this.control('initialKm').value ?? null,
-      tyreDate: previousValue['tyreDate'] ?? this.control('initialKmDate').value ?? null
+      initialKm: previousValue['initialKm'] ?? this.control('initialKm').value ?? null,
+      initialKmDate: previousValue['initialKmDate'] ?? this.control('initialKmDate').value ?? null
     } : {};
 
     this.tableDrafts[name] = this.row(this.columnsFor(name), retained);
