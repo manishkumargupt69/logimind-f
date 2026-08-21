@@ -377,14 +377,15 @@ export class VendorPortalComponent {
             this.vehicleNumber = data.supplier?.myVehicleInfo?.vehicleNumber ?? '';
             this.driverName = data.supplier?.myVehicleInfo?.driverName ?? '';
             this.driverMobile = data.supplier?.myVehicleInfo?.driverContact ?? '';
-            this.driverCode = data.supplier?.myVehicleInfo?.driverCode ?? '';          // ← top-level
+            this.driverCode = data.supplier?.myVehicleInfo?.driverCode ?? '';
           } else {
             this.detailResponseItems = (data.details || []).map((d: any) => ({
               ...d,
+              detailId: d.id || d.detailId,
               price: d.response?.price ?? null,
               remarks: d.response?.remarks ?? '',
-              handlers: d.handlerInfo ? d.handlerInfo.map((h: any) => ({ ...h })) : [],  // ← handlerInfo
-              equipments: d.equipmentInfo ? d.equipmentInfo.map((e: any) => ({ ...e })) : [],  // ← equipmentInfo
+              handlers: d.handlerInfo ? d.handlerInfo.map((h: any) => ({ ...h })) : [],
+              equipments: d.equipmentInfo ? d.equipmentInfo.map((e: any) => ({ ...e })) : [],
             }));
           }
         }
