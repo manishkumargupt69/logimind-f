@@ -14,6 +14,7 @@ import { WorkItemSkillMappingService } from '../work-item-skill-mapping-form/wor
 import { ApiClientService } from '@/core/api/api-client.service';
 import { NavigationDataService } from '@/shared/services/navigation-data.service';
 import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
+import { QUICK_CODE_ENDPOINTS } from '@/apiEndPoint';
 
 @Component({
   selector: 'app-sub-work-item-form',
@@ -41,29 +42,22 @@ export class SubWorkItemFormComponent implements OnInit, AfterViewInit {
   private apiClient = inject(ApiClientService);
   private navigationDataService = inject(NavigationDataService);
   private cdr = inject(ChangeDetectorRef);
-
-  /** The parent work-item-skill-mapping record passed from the list */
   parentRow: any = null;
-
-  /** Display label for the read-only work group */
   workGroupLabel = '';
-
-  /** All maintenance work items for this parent */
   workItems: any[] = [];
-
-  /** Currently editing row reference */
   editingRow: any = null;
-
   viewOnly = false;
   showDeleteDialog = false;
   deleteTarget: any = null;
+  quickCodeEndpoint = QUICK_CODE_ENDPOINTS.GET_ALL;
 
   @ViewChild('lineNoCol', { static: false }) lineNoCol!: TemplateRef<any>;
   @ViewChild('workSubGroupCol', { static: false }) workSubGroupCol!: TemplateRef<any>;
   @ViewChild('workItemCol', { static: false }) workItemCol!: TemplateRef<any>;
   @ViewChild('workItemDescriptionCol', { static: false }) workItemDescriptionCol!: TemplateRef<any>;
-  @ViewChild('skillsCol', { static: false }) skillsCol!: TemplateRef<any>;
-  @ViewChild('actionCol', { static: false }) actionCol!: TemplateRef<any>;
+  @ViewChild('skillIdCol', { static: false }) skillIdCol!: TemplateRef<any>;
+  @ViewChild('labelIdCol', { static: false }) labelIdCol!: TemplateRef<any>;
+  @ViewChild('timeTakenCol', { static: false }) timeTakenCol!: TemplateRef<any>; @ViewChild('actionCol', { static: false }) actionCol!: TemplateRef<any>;
 
   cellTemplatesMap: { [key: string]: TemplateRef<any> } = {};
 
@@ -88,10 +82,22 @@ export class SubWorkItemFormComponent implements OnInit, AfterViewInit {
       getValue: (row: any) => row.workItemDescription || ''
     },
     {
-      key: 'skills',
-      header: this.t('label.skills', 'Skills'),
+      key: 'skillId',
+      header: this.t('label.skill', 'Skill'),
       minWidth: '15rem',
-      getValue: (row: any) => this.getSkillsLabel(row)
+      getValue: (row: any) => row._skillLabel || ''
+    },
+    {
+      key: 'labelId',
+      header: this.t('label.skillLevel', 'Skill Level'),
+      minWidth: '12rem',
+      getValue: (row: any) => row._labelLabel || ''
+    },
+    {
+      key: 'timeTaken',
+      header: this.t('label.timeTaken', 'Time Taken'),
+      minWidth: '8rem',
+      getValue: (row: any) => row.timeTaken ?? ''
     }
   ];
 
@@ -138,7 +144,9 @@ export class SubWorkItemFormComponent implements OnInit, AfterViewInit {
       workSubGroupId: this.workSubGroupCol,
       workItemId: this.workItemCol,
       workItemDescription: this.workItemDescriptionCol,
-      skills: this.skillsCol
+      skillId: this.skillIdCol,
+      labelId: this.labelIdCol,
+      timeTaken: this.timeTakenCol
     };
     this.cdr.markForCheck();
   }
@@ -164,15 +172,21 @@ export class SubWorkItemFormComponent implements OnInit, AfterViewInit {
         workSubGroupId: item.workSubGroup?.id || item.workSubGroupId,
         workItemId: item.workItem?.id || item.workItemId,
         workItemDescription: item.workItemDescription || '',
-        skills: (item.skills || []).map((s: any) => s.skill?.id || s.skillId || s.id).filter(Boolean),
         editing: false,
-        // Display labels
+        skillId: item.skill?.id || item.skillId || null,
+        labelId: item.label?.id || item.labelId || null,
+        timeTaken: item.timeTaken ?? null,
+        _skillLabel: item.skill?.codeValue || '',
+        _labelLabel: item.label?.codeValue || '',
+        _selectedSkillOption: item.skill
+          ? { id: item.skill.id, codeValue: item.skill.codeValue || '' }
+          : null,
+        _selectedLabelOption: item.label
+          ? { id: item.label.id, codeValue: item.label.codeValue || '' }
+          : null,
+        _skillPayload: this.buildSkillPayload(item.workSubGroup?.id || item.workSubGroupId || null),
         _workSubGroupLabel: item.workSubGroup?.itemWorkSubGroup?.codeValue || '',
         _workItemLabel: item.workItem?.nameCode || item.workItem?.itemName || '',
-        _skillsOptions: (item.skills || []).map((s: any) => ({
-          id: s.skill?.id || s.skillId || s.id,
-          codeValue: s.skill?.codeValue || s.codeValue || ''
-        })).filter((x: any) => x.id),
         _selectedWorkSubGroupOption: item.workSubGroup
           ? { id: item.workSubGroup.id, codeValue: item.workSubGroup.itemWorkSubGroup?.codeValue || '' }
           : null,
@@ -217,7 +231,14 @@ export class SubWorkItemFormComponent implements OnInit, AfterViewInit {
       workSubGroupId: null,
       workItemId: null,
       workItemDescription: '',
-      skills: [],
+      skillId: null,
+      labelId: null,
+      timeTaken: null,
+      _skillLabel: '',
+      _labelLabel: '',
+      _selectedSkillOption: null,
+      _selectedLabelOption: null,
+      _skillPayload: this.buildSkillPayload(null),
       editing: true,
       _workSubGroupLabel: '',
       _workItemLabel: '',
@@ -235,12 +256,13 @@ export class SubWorkItemFormComponent implements OnInit, AfterViewInit {
   editRow(row: any) {
     row.editing = true;
     this.editingRow = row;
-    // Ensure payload is available and fetch skills options for multi-select
     if (row.workSubGroupId) {
       if (!row._workItemPayload || !row._workItemPayload.filters?.workSubGroupId) {
         row._workItemPayload = this.buildWorkItemPayload(row.workSubGroupId);
       }
-      this.fetchSkillsForSubGroup(row.workSubGroupId, row);
+      if (!row._skillPayload || !row._skillPayload.filters?.details?.some?.workSubGroup?.id) {
+        row._skillPayload = this.buildSkillPayload(row.workSubGroupId);
+      }
     }
     this.workItems = [...this.workItems];
     this.cdr.markForCheck();
@@ -249,26 +271,34 @@ export class SubWorkItemFormComponent implements OnInit, AfterViewInit {
   onWorkSubGroupSelect(row: any, option: any) {
     row._selectedWorkSubGroupOption = option;
     row._workSubGroupLabel = option?.codeValue || '';
-    // Reset work item when sub group changes
     row.workItemId = null;
     row._selectedWorkItemOption = null;
     row._workItemLabel = '';
-    row.skills = [];
-    row._skillsOptions = [];
     row._workItemPayload = this.buildWorkItemPayload(option?.id || null);
 
-    if (option?.id) {
-      this.fetchSkillsForSubGroup(option.id, row);
-    }
+    // reset skill since it depends on sub group
+    row.skillId = null;
+    row._selectedSkillOption = null;
+    row._skillLabel = '';
+    row._skillPayload = this.buildSkillPayload(option?.id || null);
   }
-
   onWorkItemSelect(row: any, option: any) {
     row._selectedWorkItemOption = option;
     row._workItemLabel = option?.nameCode || '';
   }
 
-  fetchSkillsForSubGroup(workSubGroupId: string, row: any) {
-    const payload = {
+  onSkillSelect(row: any, option: any) {
+    row._selectedSkillOption = option;
+    row._skillLabel = option?.codeValue || '';
+  }
+
+  onLabelSelect(row: any, option: any) {
+    row._selectedLabelOption = option;
+    row._labelLabel = option?.codeValue || '';
+  }
+
+  buildSkillPayload(workSubGroupId: string | null) {
+    return {
       page: 0, limit: 25, sortBy: 'createdAt', sortOrder: 'desc',
       select: {
         id: true,
@@ -283,28 +313,36 @@ export class SubWorkItemFormComponent implements OnInit, AfterViewInit {
           }
         }
       },
-      filters: { details: { some: { workSubGroup: { id: workSubGroupId } } } }
+      filters: workSubGroupId ? { details: { some: { workSubGroup: { id: workSubGroupId } } } } : {}
     };
+  }
 
-    this.apiClient.post<any>('skillMaster/search-skillMaster', payload).subscribe((res: any) => {
-      const data = res?.data?.data || res?.data || res || [];
-      const allSkillSets: any[] = [];
-      if (Array.isArray(data)) {
-        data.forEach((item: any) => {
-          if (Array.isArray(item.details)) {
-            item.details.forEach((d: any) => {
-              if (Array.isArray(d.skillSets)) {
-                d.skillSets.forEach((s: any) => {
-                  if (s.skillSet?.id) allSkillSets.push(s.skillSet);
-                });
-              }
-            });
-          }
-        });
-      }
-      row._skillsOptions = Array.from(new Map(allSkillSets.map(x => [x.id, x])).values());
-      this.cdr.markForCheck();
-    });
+  skillTransform = (res: any) => {
+    const data = res?.data?.data || res?.data || res || [];
+    const allSkillSets: any[] = [];
+    if (Array.isArray(data)) {
+      data.forEach((item: any) => {
+        if (Array.isArray(item.details)) {
+          item.details.forEach((d: any) => {
+            if (Array.isArray(d.skillSets)) {
+              d.skillSets.forEach((s: any) => {
+                if (s.skillSet?.id) allSkillSets.push(s.skillSet);
+              });
+            }
+          });
+        }
+      });
+    }
+    return Array.from(new Map(allSkillSets.map((x: any) => [x.id, x])).values());
+  };
+
+  buildLabelPayload() {
+    return {
+      sortOrder: 'asc',
+      sortBy: 'codeValue',
+      filters: { codeType: 'SkillLevel' },
+      select: { codeValue: true, id: true }
+    };
   }
 
   /** Validates and saves the row via API (add or update) */
@@ -327,7 +365,9 @@ export class SubWorkItemFormComponent implements OnInit, AfterViewInit {
       workSubGroupId: row.workSubGroupId,
       workItemId: row.workItemId,
       workItemDescription: row.workItemDescription.trim(),
-      skills: (row.skills || []).map((skillId: string) => ({ skillId }))
+      skillId: row.skillId || null,
+      labelId: row.labelId || null,
+      timeTaken: row.timeTaken !== null && row.timeTaken !== undefined ? row.timeTaken : null
     };
 
     if (row.id) {
