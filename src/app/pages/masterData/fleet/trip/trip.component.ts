@@ -3204,11 +3204,6 @@ export class TripComponent implements OnInit, OnDestroy {
         this.utilityService.showWarn('Vehicle tab: Vehicle is required.');
         return false;
       }
-      if (!this.resourceAllocationForm.get('driverId')?.value) {
-        this.resourceAllocationForm.get('driverId')?.markAsTouched();
-        this.utilityService.showWarn('Vehicle tab: Driver is required.');
-        return false;
-      }
     }
 
     if (this.vehicleOwnershipType === 'Market' || this.vehicleOwnershipType === 'Contracted') {
