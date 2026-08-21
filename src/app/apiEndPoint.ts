@@ -62,7 +62,7 @@ export const DUPLICATE_IMAGE_DASHBOARD_ENDPOINTS = {
 };
 
 export const CALL_ANALYTICS_ENDPOINTS = {
-    GET_SUMMARY: `ai/voice-call-log-summary-dashboard`
+    GET_SUMMARY: `voiceCallLog/voice-call-log-summary-dashboard`
 };
 
 
