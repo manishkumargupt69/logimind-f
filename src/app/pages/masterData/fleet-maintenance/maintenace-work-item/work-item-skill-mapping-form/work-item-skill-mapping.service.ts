@@ -33,23 +33,25 @@ export class WorkItemSkillMappingService {
                 itemWorkSubGroup: { select: { id: true, codeValue: true } }
               }
             },
-            skills: {
-              select: {
-                skill: {
-                  select: { id: true, codeValue: true }
-                }
-              }
-            }
+            skillId: true,
+            skill: {
+              select: { id: true, codeValue: true }
+            },
+            labelId: true,
+            label: {
+              select: { id: true, codeValue: true }
+            },
+            timeTaken: true
           }
         }
       }
     });
   }
-  
+
   create(data: any) {
     return this.apiClient.post<any>(`${MASTER_MAINTENANCE.ADD}`, data);
   }
-  
+
   update(id: string, data: any) {
     return this.apiClient.put<any>(`${MASTER_MAINTENANCE.UPDATE}/${id}`, data);
   }

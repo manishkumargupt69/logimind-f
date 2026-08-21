@@ -309,14 +309,15 @@
                       </div>
                     </div>
 
-                    <!-- Market: Asking Price -->
-                    <div *ngIf="vehicleOwnershipType === 'Market'" class="flex flex-col w-full">
+                    <!-- Market / Contracted: Asking Price -->
+                    <div *ngIf="vehicleOwnershipType === 'Market' || vehicleOwnershipType === 'Contracted'" class="flex flex-col w-full">
                       <label class="mb-2 text-sm font-medium text-gray-700">{{ t('label.askingPrice', 'Asking Price')
-                        }}<span class="text-red-500 ml-0.5">*</span></label>
-                      <input type="number" formControlName="vehicleAskingPrice" [readonly]="readOnly"
-                        placeholder="{{ t('placeholder.enterAskingPrice', 'Enter asking price') }}" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-md
+                        }}<span *ngIf="vehicleOwnershipType === 'Market'" class="text-red-500 ml-0.5">*</span></label>
+                      <input type="number" formControlName="vehicleAskingPrice" [readonly]="vehicleOwnershipType === 'Contracted' || readOnly"
+                        [ngClass]="{ 'bg-gray-50': vehicleOwnershipType === 'Contracted' }"
+                        placeholder="{{ vehicleOwnershipType === 'Contracted' ? 'N/A' : t('placeholder.enterAskingPrice', 'Enter asking price') }}" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-md
                                focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
-                      <div class="text-red-500 text-xs mt-1.5 min-h-[1rem]" *ngIf="!resourceAllocationForm.get('vehicleAskingPrice')?.value
+                      <div class="text-red-500 text-xs mt-1.5 min-h-[1rem]" *ngIf="vehicleOwnershipType === 'Market' && !resourceAllocationForm.get('vehicleAskingPrice')?.value
                               && resourceAllocationForm.get('vehicleAskingPrice')?.touched">
                         {{ t('errorMessages.askingPriceRequired', 'Asking Price is required') }}
                       </div>
@@ -954,9 +955,9 @@
                         <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Equipment Code</th>
                         <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Quantity<span
                             class="text-red-500">*</span></th>
-                        <th *ngIf="equipmentOwnershipType === 'Market'"
+                        <th *ngIf="equipmentOwnershipType === 'Market' || equipmentOwnershipType === 'Contracted'"
                           class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Asking Price<span
-                            class="text-red-500">*</span></th>
+                            *ngIf="equipmentOwnershipType === 'Market'" class="text-red-500">*</span></th>
                         <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Time From<span
                             class="text-red-500">*</span></th>
                         <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Time To<span
@@ -1028,12 +1029,14 @@
                           </div>
                         </td>
 
-                        <!-- Asking Price (Market only) -->
-                        <td *ngIf="equipmentOwnershipType === 'Market'" class="px-3 py-2">
-                          <input type="number" [readonly]="readOnly" formControlName="askingPrice" placeholder="0.00"
+                        <!-- Asking Price (Market & Contracted) -->
+                        <td *ngIf="equipmentOwnershipType === 'Market' || equipmentOwnershipType === 'Contracted'" class="px-3 py-2">
+                          <input type="number" [readonly]="equipmentOwnershipType === 'Contracted' || readOnly" formControlName="askingPrice"
+                            [placeholder]="equipmentOwnershipType === 'Contracted' ? 'N/A' : '0.00'"
                             min="0"
+                            [ngClass]="{ 'bg-gray-50': equipmentOwnershipType === 'Contracted' }"
                             class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-orange-500 outline-none min-w-[110px]">
-                          <div class="text-red-500 text-xs mt-1 leading-tight" *ngIf="(row.get('askingPrice')?.value === null || row.get('askingPrice')?.value === '' || row.get('askingPrice')?.value === undefined)
+                          <div class="text-red-500 text-xs mt-1 leading-tight" *ngIf="equipmentOwnershipType === 'Market' && (row.get('askingPrice')?.value === null || row.get('askingPrice')?.value === '' || row.get('askingPrice')?.value === undefined)
                                   && row.get('askingPrice')?.touched">
                             Required
                           </div>

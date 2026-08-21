@@ -278,7 +278,7 @@
       [label]="t('buttons.previous', 'Previous')" icon="pi pi-arrow-left" class="p-button-primary"></button>
     <button *ngIf="currentStep < 5" pButton type="button" (click)="nextStep()" [label]="t('buttons.next', 'Next')"
       icon="pi pi-arrow-right" iconPos="right" class="p-button-primary"></button>
-    <button *ngIf="currentStep === 5 && !isReadOnly" pButton type="button" (click)="onSubmit()"
+    <button *ngIf="!isReadOnly" pButton type="button" (click)="onSubmit()"
       [label]="t(actionLabelKey, actionLabelFallback)" icon="pi pi-save" class="p-button-primary"></button>
   </div>
 </div>
