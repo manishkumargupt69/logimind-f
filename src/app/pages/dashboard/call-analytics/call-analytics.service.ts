@@ -103,7 +103,7 @@ export class CallAnalyticsService {
 
   getCallAnalytics(callId?: string): Observable<any> {
     const url = CALL_ANALYTICS_ENDPOINTS.GET_SUMMARY;
-    return this.apiClient.get(url)
+    return this.apiClient.post(url, {});
   }
 
   private mapBackendResponse(data: any): CallAnalyticsData {

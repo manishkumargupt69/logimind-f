@@ -57,7 +57,7 @@ export const FLEET_ROUTES: Routes = [
   {
     path: 'vehicle/vehicle-form',
     data: { breadcrumb: 'Vehicle Form' },
-    loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
+    loadComponent: () => import('./vehicle/vehicle-form/vehicle-form.component').then((m) => m.VehicleFormComponent),
     canActivate: [FormAccessGuard]
   },
   {
