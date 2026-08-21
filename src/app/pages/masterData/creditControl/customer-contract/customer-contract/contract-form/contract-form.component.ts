@@ -144,8 +144,9 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
     { key: 'subServiceId', header: this.t('label.subService', 'Sub Service'), minWidth: '11rem', getValue: (row) => this.getSubServiceLabel(row.get?.('subServiceId')?.value ?? row?.subServiceId) || '—' },
     { key: 'materialGroup', header: this.t('label.materialGroup', 'Material Group'), minWidth: '11rem', getValue: (row) => this.getMaterialTypeLabel(row.get?.('materialGroup')?.value ?? row?.materialGroup) || '—' },
     { key: 'vehicleTypeId', header: this.t('label.vehicleType', 'Vehicle Type'), minWidth: '11rem', getValue: (row) => this.getVehicleTypeLabel(row.get?.('vehicleTypeId')?.value ?? row?.vehicleTypeId) || '—' },
-    { key: 'geoType', header: this.t('label.geoType', 'Geo Type'), minWidth: '9rem', getValue: (row) => this.getGeoTypeLabel(row.get?.('geoType')?.value ?? row?.geoType) || '—' },
+    { key: 'fromGeoType', header: this.t('label.fromGeoType', 'From Geo Type'), minWidth: '9rem', getValue: (row) => this.getGeoTypeLabel(row.get?.('fromGeoType')?.value ?? row?.fromGeoType ?? row.get?.('geoType')?.value ?? row?.geoType) || '—' },
     { key: 'fromGeoName', header: this.t('label.fromGeoName', 'From Geo Name'), minWidth: '11rem', getValue: (row) => (row.get?.('fromGeoName')?.value ?? row?.fromGeoName) || '—' },
+    { key: 'toGeoType', header: this.t('label.toGeoType', 'To Geo Type'), minWidth: '9rem', getValue: (row) => this.getGeoTypeLabel(row.get?.('toGeoType')?.value ?? row?.toGeoType ?? row.get?.('geoType')?.value ?? row?.geoType) || '—' },
     { key: 'toGeoName', header: this.t('label.toGeoName', 'To Geo Name'), minWidth: '11rem', getValue: (row) => (row.get?.('toGeoName')?.value ?? row?.toGeoName) || '—' },
     { key: 'km', header: this.t('label.kms', 'KMs'), minWidth: '7rem', align: 'right', wrap: false, getValue: (row) => (row.get?.('km')?.value ?? row?.km ?? '—') },
     { key: 'transitUom', header: this.t('label.transitUom', 'Transit UOM'), minWidth: '9rem', getValue: (row) => this.getOptionLabel(row.get?.('transitUom')?.value ?? row?.transitUom, this.transitUom) || '—' },
@@ -285,8 +286,9 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('trcSubServiceCol') trcSubServiceCol!: TemplateRef<any>;
   @ViewChild('trcMaterialGroupCol') trcMaterialGroupCol!: TemplateRef<any>;
   @ViewChild('trcVehicleTypeCol') trcVehicleTypeCol!: TemplateRef<any>;
-  @ViewChild('trcGeoTypeCol') trcGeoTypeCol!: TemplateRef<any>;
+  @ViewChild('trcFromGeoTypeCol') trcFromGeoTypeCol!: TemplateRef<any>;
   @ViewChild('trcFromGeoNameCol') trcFromGeoNameCol!: TemplateRef<any>;
+  @ViewChild('trcToGeoTypeCol') trcToGeoTypeCol!: TemplateRef<any>;
   @ViewChild('trcToGeoNameCol') trcToGeoNameCol!: TemplateRef<any>;
   @ViewChild('trcKmCol') trcKmCol!: TemplateRef<any>;
   @ViewChild('trcTransitUomCol') trcTransitUomCol!: TemplateRef<any>;
@@ -362,8 +364,9 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
       subServiceId: this.trcSubServiceCol,
       materialGroup: this.trcMaterialGroupCol,
       vehicleTypeId: this.trcVehicleTypeCol,
-      geoType: this.trcGeoTypeCol,
+      fromGeoType: this.trcFromGeoTypeCol,
       fromGeoName: this.trcFromGeoNameCol,
+      toGeoType: this.trcToGeoTypeCol,
       toGeoName: this.trcToGeoNameCol,
       km: this.trcKmCol,
       transitUom: this.trcTransitUomCol,
@@ -838,10 +841,9 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
     this.rateChartInputForm = this.fb.group({
       materialGroup: [null],
       vehicleTypeId: [null],
-      geoType: [null, Validators.required],
+      fromGeoType: [null, Validators.required],
       fromGeoName: [null, Validators.required],
-      // fromDeliveryZone: [null, Validators.required],
-      // toDeliveryZone: [null, Validators.required],
+      toGeoType: [null, Validators.required],
       toGeoName: [null, Validators.required],
       km: [0, [Validators.required, Validators.pattern(/^\d*\.?\d+$/)]],
       transitTime: [0, [Validators.required, Validators.pattern(/^\d+$/)]],
@@ -1099,8 +1101,9 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
             id: true,
             materialGroup: true,
             vehicleTypeId: true,
-            geoType: true,
+            fromGeoType: true,
             fromGeoName: true,
+            toGeoType: true,
             toGeoName: true,
             transitTime: true,
             transitUom: true,
@@ -1245,8 +1248,9 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
         const group = this.fb.group({
           materialGroup: [rc.materialGroup || null],
           vehicleTypeId: [rc.vehicleTypeId || null],
-          geoType: [rc.geoType || null],
+          fromGeoType: [rc.fromGeoType || rc.geoType || null],
           fromGeoName: [rc.fromGeoName || null],
+          toGeoType: [rc.toGeoType || rc.geoType || null],
           // fromDeliveryZone: [rc.fromDeliveryZone || null],
           // toDeliveryZone: [rc.toDeliveryZone || null],
           toGeoName: [rc.toGeoName || null],
@@ -1495,28 +1499,49 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   geoTypeChangeListener() {
-    this.rateChartInputForm.get('geoType')?.valueChanges.subscribe((geoTypeId: string) => {
-      const config = this.getGeoConfig(geoTypeId);
-      if (config) {
-        this.http.post<any>(environment.baseUrls.api + config.endpoint, { ...config.payload, sortBy: config.optionValue, sortOrder: 'asc' })
-          .subscribe({
-            next: (res: any) => {
-              this.fromGeoNameOptions = this.mapGeoNameOptions(res.data?.data || [], config);
-              this.toGeoNameOptions = [...this.fromGeoNameOptions];
-              this.cdr.markForCheck();
-            },
-            error: () => {
-              this.fromGeoNameOptions = [];
-              this.toGeoNameOptions = [];
-              this.cdr.markForCheck();
-            }
-          });
-      } else {
-        this.fromGeoNameOptions = [];
-        this.toGeoNameOptions = [];
-        this.cdr.markForCheck();
+    this.rateChartInputForm.get('fromGeoType')?.valueChanges.subscribe((geoType: string) => {
+      this.fromGeoNameOptions = [];
+      this.rateChartInputForm.patchValue({ fromGeoName: null });
+      if (!this.rateChartInputForm.get('toGeoType')?.value) {
+        this.rateChartInputForm.patchValue({ toGeoType: geoType });
       }
-      this.rateChartInputForm.patchValue({ fromGeoName: null, toGeoName: null });
+      if (geoType) {
+        const config = this.getGeoConfig(geoType);
+        if (config) {
+          this.http.post<any>(environment.baseUrls.api + config.endpoint, { ...config.payload, sortBy: config.optionValue, sortOrder: 'asc' })
+            .subscribe({
+              next: (res: any) => {
+                this.fromGeoNameOptions = this.mapGeoNameOptions(res?.data?.data || [], config);
+                this.cdr.markForCheck();
+              },
+              error: () => {
+                this.fromGeoNameOptions = [];
+                this.cdr.markForCheck();
+              }
+            });
+        }
+      }
+    });
+
+    this.rateChartInputForm.get('toGeoType')?.valueChanges.subscribe((geoType: string) => {
+      this.toGeoNameOptions = [];
+      this.rateChartInputForm.patchValue({ toGeoName: null });
+      if (geoType) {
+        const config = this.getGeoConfig(geoType);
+        if (config) {
+          this.http.post<any>(environment.baseUrls.api + config.endpoint, { ...config.payload, sortBy: config.optionValue, sortOrder: 'asc' })
+            .subscribe({
+              next: (res: any) => {
+                this.toGeoNameOptions = this.mapGeoNameOptions(res?.data?.data || [], config);
+                this.cdr.markForCheck();
+              },
+              error: () => {
+                this.toGeoNameOptions = [];
+                this.cdr.markForCheck();
+              }
+            });
+        }
+      }
     });
   }
 
@@ -1617,26 +1642,24 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
       });
   }
 
-  onFromGeoNameDropdownTypeahead(event: { filter: string }) {
-    const geoTypeValue = this.rateChartInputForm.get('geoType')?.value;
+  onFromGeoNameDropdownTypeahead(event: { filter: string }): void {
+    const geoTypeValue = this.rateChartInputForm.get('fromGeoType')?.value ?? this.rateChartInputForm.get('geoType')?.value;
     const config = this.getGeoConfig(geoTypeValue);
     if (!config) return;
     this.commonFunctionService.typeaheadDropdown(environment.baseUrls.api + config.endpoint, event.filter, config.optionValue, config.payload)
       .subscribe((res: any) => {
-        const arr = res?.data?.data || [];
-        this.fromGeoNameOptions = this.mapGeoNameOptions(arr, config);
+        this.fromGeoNameOptions = this.mapGeoNameOptions(res?.data?.data || [], config);
         this.cdr.markForCheck();
       });
   }
 
-  onToGeoNameDropdownTypeahead(event: { filter: string }) {
-    const geoTypeValue = this.rateChartInputForm.get('geoType')?.value;
+  onToGeoNameDropdownTypeahead(event: { filter: string }): void {
+    const geoTypeValue = this.rateChartInputForm.get('toGeoType')?.value ?? this.rateChartInputForm.get('geoType')?.value;
     const config = this.getGeoConfig(geoTypeValue);
     if (!config) return;
     this.commonFunctionService.typeaheadDropdown(environment.baseUrls.api + config.endpoint, event.filter, config.optionValue, config.payload)
       .subscribe((res: any) => {
-        const arr = res?.data?.data || [];
-        this.toGeoNameOptions = this.mapGeoNameOptions(arr, config);
+        this.toGeoNameOptions = this.mapGeoNameOptions(res?.data?.data || [], config);
         this.cdr.markForCheck();
       });
   }
@@ -2661,6 +2684,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
+
   ntServiceChangeListener() {
     this.ntRateChartInputForm.get('serviceId')?.valueChanges.subscribe((serviceId: string) => {
       if (serviceId) {
@@ -2747,8 +2771,9 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
     const group = this.fb.group({
       materialGroup: [null],
       vehicleTypeId: [null],
-      geoType: [null, Validators.required],
+      fromGeoType: [null, Validators.required],
       fromGeoName: [null, Validators.required],
+      toGeoType: [null, Validators.required],
       toGeoName: [null, Validators.required],
       km: [null, [Validators.required, Validators.pattern(/^\d*\.?\d+$/)]],
       transitTime: [null, [Validators.required, Validators.pattern(/^\d+$/)]],
@@ -2788,8 +2813,9 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
     const group = this.fb.group({
       materialGroup: [val.materialGroup || null],
       vehicleTypeId: [val.vehicleTypeId || null],
-      geoType: [val.geoType || null, Validators.required],
+      fromGeoType: [val.fromGeoType || null, Validators.required],
       fromGeoName: [val.fromGeoName || null, Validators.required],
+      toGeoType: [val.toGeoType || null, Validators.required],
       toGeoName: [val.toGeoName || null, Validators.required],
       km: [val.km ?? null, [Validators.required, Validators.pattern(/^\d*\.?\d+$/)]],
       transitTime: [val.transitTime ?? null, [Validators.required, Validators.pattern(/^\d+$/)]],
@@ -2918,31 +2944,24 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
 
     const fromName = rc.fromGeoName?.toString().trim();
     const toName = rc.toGeoName?.toString().trim();
-    const geoType = rc.geoType;
-    if (geoType && (fromName || toName)) {
-      const config = this.getGeoConfig(geoType);
+    const fromGeoType = rc.fromGeoType || rc.geoType;
+    const toGeoType = rc.toGeoType || rc.geoType;
+    if (fromGeoType && fromName) {
+      const config = this.getGeoConfig(fromGeoType);
       if (config) {
-        if (fromName && toName && fromName === toName) {
-          this.loadGeoNameOptionsByName(geoType, fromName)?.subscribe((res: any) => {
-            const opts = this.mapGeoNameOptions(res?.data?.data || [], config);
-            slot.fromGeoNameOptions = this.ensureStringOption(opts, fromName);
-            slot.toGeoNameOptions = [...slot.fromGeoNameOptions];
-            this.cdr.markForCheck();
-          });
-        } else {
-          if (fromName) {
-            this.loadGeoNameOptionsByName(geoType, fromName)?.subscribe((res: any) => {
-              slot.fromGeoNameOptions = this.ensureStringOption(this.mapGeoNameOptions(res?.data?.data || [], config), fromName);
-              this.cdr.markForCheck();
-            });
-          }
-          if (toName) {
-            this.loadGeoNameOptionsByName(geoType, toName)?.subscribe((res: any) => {
-              slot.toGeoNameOptions = this.ensureStringOption(this.mapGeoNameOptions(res?.data?.data || [], config), toName);
-              this.cdr.markForCheck();
-            });
-          }
-        }
+        this.loadGeoNameOptionsByName(fromGeoType, fromName)?.subscribe((res: any) => {
+          slot.fromGeoNameOptions = this.ensureStringOption(this.mapGeoNameOptions(res?.data?.data || [], config), fromName);
+          this.cdr.markForCheck();
+        });
+      }
+    }
+    if (toGeoType && toName) {
+      const config = this.getGeoConfig(toGeoType);
+      if (config) {
+        this.loadGeoNameOptionsByName(toGeoType, toName)?.subscribe((res: any) => {
+          slot.toGeoNameOptions = this.ensureStringOption(this.mapGeoNameOptions(res?.data?.data || [], config), toName);
+          this.cdr.markForCheck();
+        });
       }
     }
 
@@ -3072,26 +3091,50 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
-  /** Called when a row's Geo Type changes. Loads from/to geo name options for that row. */
-  onRowGeoTypeChange(index: number, event: any): void {
+  /** Called when a row's From Geo Type changes. Loads fromGeoName options for that row. */
+  onRowFromGeoTypeChange(index: number, event: any): void {
     const geoTypeValue = event?.value;
     const config = this.getGeoConfig(geoTypeValue);
     this._initRowOpts(index);
     const slot = this._transportRowOpts.get(index)!;
     slot.fromGeoNameOptions = [];
-    slot.toGeoNameOptions = [];
-    this.rateCharts.at(index).patchValue({ fromGeoName: null, toGeoName: null });
+    const row = this.rateCharts.at(index);
+    row.patchValue({ fromGeoName: null });
+    if (!row.get('toGeoType')?.value) {
+      row.patchValue({ toGeoType: geoTypeValue });
+      this.onRowToGeoTypeChange(index, { value: geoTypeValue });
+    }
     if (config) {
       this.http.post<any>(environment.baseUrls.api + config.endpoint, { ...config.payload, sortBy: config.optionValue, sortOrder: 'asc' })
         .subscribe({
           next: (res: any) => {
-            const opts = this.mapGeoNameOptions(res?.data?.data || [], config);
-            slot.fromGeoNameOptions = opts;
-            slot.toGeoNameOptions = [...opts];
+            slot.fromGeoNameOptions = this.mapGeoNameOptions(res?.data?.data || [], config);
             this.cdr.markForCheck();
           },
           error: () => {
             slot.fromGeoNameOptions = [];
+            this.cdr.markForCheck();
+          }
+        });
+    } else {
+      this.cdr.markForCheck();
+    }
+  }
+  onRowToGeoTypeChange(index: number, event: any): void {
+    const geoTypeValue = event?.value;
+    const config = this.getGeoConfig(geoTypeValue);
+    this._initRowOpts(index);
+    const slot = this._transportRowOpts.get(index)!;
+    slot.toGeoNameOptions = [];
+    this.rateCharts.at(index).patchValue({ toGeoName: null });
+    if (config) {
+      this.http.post<any>(environment.baseUrls.api + config.endpoint, { ...config.payload, sortBy: config.optionValue, sortOrder: 'asc' })
+        .subscribe({
+          next: (res: any) => {
+            slot.toGeoNameOptions = this.mapGeoNameOptions(res?.data?.data || [], config);
+            this.cdr.markForCheck();
+          },
+          error: () => {
             slot.toGeoNameOptions = [];
             this.cdr.markForCheck();
           }
@@ -3103,7 +3146,8 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
 
   /** Called when a row's From Geo Name typeahead fires. */
   onRowFromGeoTypeahead(index: number, event: { filter: string }): void {
-    const geoTypeValue = this.rateCharts.at(index).get('geoType')?.value;
+    const row = this.rateCharts.at(index);
+    const geoTypeValue = row.get('fromGeoType')?.value ?? row.get('geoType')?.value;
     const config = this.getGeoConfig(geoTypeValue);
     if (!config) return;
     this._initRowOpts(index);
@@ -3116,7 +3160,8 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
 
   /** Called when a row's To Geo Name typeahead fires. */
   onRowToGeoTypeahead(index: number, event: { filter: string }): void {
-    const geoTypeValue = this.rateCharts.at(index).get('geoType')?.value;
+    const row = this.rateCharts.at(index);
+    const geoTypeValue = row.get('toGeoType')?.value ?? row.get('geoType')?.value;
     const config = this.getGeoConfig(geoTypeValue);
     if (!config) return;
     this._initRowOpts(index);
