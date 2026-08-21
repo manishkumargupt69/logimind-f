@@ -22,7 +22,6 @@ import { getSidebarMenuTree } from './print-sidebar-menu';
                appendTo="body"
                (input)="onSearchChange()"
                class="search-input" />
-               <i class="pi pi-search" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: #aaa; font-size: 13px;"></i>
 
         <ul *ngIf="searchResults && searchResults.length"
             class="search-results">
@@ -77,7 +76,7 @@ import { getSidebarMenuTree } from './print-sidebar-menu';
             list-style: none;
             margin: 0.35rem 0 0 0;
             padding: 0.35rem;
-            max-height: 80px;
+            max-height: 150px;
             overflow-y: auto;
             background: #ffffff;
             border: 1px solid #dcdcdc;
@@ -281,7 +280,7 @@ export class AppMenu implements OnInit {
                         });
                     }
                 }
-                }
+            }
             );
         };
 
