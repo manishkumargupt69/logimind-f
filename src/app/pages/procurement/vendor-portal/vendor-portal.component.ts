@@ -42,7 +42,10 @@ export interface EquipmentEntry {
 }
 
 export interface DetailResponseItem {
+  id?: string;
   detailId?: string;
+  tripHandlerDetailId?: string;
+  tripEquipmentDetailId?: string;
   price: number | null;
   remarks: string;
   // HANDLER
@@ -374,14 +377,15 @@ export class VendorPortalComponent {
             this.vehicleNumber = data.supplier?.myVehicleInfo?.vehicleNumber ?? '';
             this.driverName = data.supplier?.myVehicleInfo?.driverName ?? '';
             this.driverMobile = data.supplier?.myVehicleInfo?.driverContact ?? '';
-            this.driverCode = data.supplier?.myVehicleInfo?.driverCode ?? '';          // ← top-level
+            this.driverCode = data.supplier?.myVehicleInfo?.driverCode ?? '';
           } else {
             this.detailResponseItems = (data.details || []).map((d: any) => ({
               ...d,
+              detailId: d.id || d.detailId,
               price: d.response?.price ?? null,
               remarks: d.response?.remarks ?? '',
-              handlers: d.handlerInfo ? d.handlerInfo.map((h: any) => ({ ...h })) : [],  // ← handlerInfo
-              equipments: d.equipmentInfo ? d.equipmentInfo.map((e: any) => ({ ...e })) : [],  // ← equipmentInfo
+              handlers: d.handlerInfo ? d.handlerInfo.map((h: any) => ({ ...h })) : [],
+              equipments: d.equipmentInfo ? d.equipmentInfo.map((e: any) => ({ ...e })) : [],
             }));
           }
         }
@@ -582,8 +586,8 @@ export class VendorPortalComponent {
         payload.remarks = this.vehicleRemarks;
         payload.vehicleNumber = this.vehicleNumber;
         payload.driverName = this.driverName;
-        payload.driverContact = this.driverMobile;   // ← renamed
-        payload.driverCode = this.driverCode;      // ← added
+        payload.driverContact = this.driverMobile;
+        payload.driverCode = this.driverCode;
 
       } else if (this.bidType === 'GOODS_AND_SERVICES') {
         payload.response = this.itemsTableData.map((item: any) => ({
@@ -593,38 +597,37 @@ export class VendorPortalComponent {
         }));
 
       } else {
-        // HANDLER or EQUIPMENT — restructured
-        payload.response = this.detailResponseItems
-          .filter(d => d.price !== null || d.remarks?.trim())
-          .map(d => {
-            if (this.bidType === 'HANDLER') {
-              return {
-                tripHandlerDetailId: d.detailId,    // ← renamed key
-                price: d.price,
-                remarks: d.remarks,
-                handlerInfo: (d.handlers || [])     // ← renamed array
-                  .filter(h => h.employeeName?.trim())
-                  .map(h => ({
-                    employeeName: h.employeeName,
-                    employeeContact: h.employeeContact,
-                    empCode: h.empCode || '',
-                  })),
-              };
-            } else {
-              return {
-                tripEquipmentDetailId: d.detailId,  // ← renamed key
-                price: d.price,
-                remarks: d.remarks,
-                equipmentInfo: (d.equipments || []) // ← renamed array
-                  .filter(e => e.equipmentSrNo?.trim())
-                  .map(e => ({
-                    equipmentSrNo: e.equipmentSrNo,
-                    operatorName: e.operatorName || '',
-                    operatorContact: e.operatorContact || '',
-                  })),
-              };
-            }
-          });
+        // HANDLER or EQUIPMENT — map all detail response items so entered handler/equipment details are always sent
+        payload.response = (this.detailResponseItems || []).map(d => {
+          const detailId = d.id || d.detailId || d.tripHandlerDetailId || d.tripEquipmentDetailId;
+          if (this.bidType === 'HANDLER') {
+            return {
+              tripHandlerDetailId: detailId,
+              price: d.price ?? null,
+              remarks: d.remarks || '',
+              handlerInfo: (d.handlers || [])
+                .filter(h => h.employeeName?.trim() || h.empCode?.trim() || h.employeeContact?.trim())
+                .map(h => ({
+                  employeeName: h.employeeName || '',
+                  employeeContact: h.employeeContact || '',
+                  empCode: h.empCode || '',
+                })),
+            };
+          } else {
+            return {
+              tripEquipmentDetailId: detailId,
+              price: d.price ?? null,
+              remarks: d.remarks || '',
+              equipmentInfo: (d.equipments || [])
+                .filter(e => e.equipmentSrNo?.trim() || e.operatorName?.trim() || e.operatorContact?.trim())
+                .map(e => ({
+                  equipmentSrNo: e.equipmentSrNo || '',
+                  operatorName: e.operatorName || '',
+                  operatorContact: e.operatorContact || '',
+                })),
+            };
+          }
+        });
       }
     }
     payload = this.cleanPayload(payload);
