@@ -1,12 +1,12 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { of, Subject } from 'rxjs';
+import { Subject } from 'rxjs';
 import { finalize, takeUntil } from 'rxjs/operators';
 import { ButtonModule } from 'primeng/button';
 import { ChartModule } from 'primeng/chart';
 import { CloudData, CloudOptions } from 'angular-tag-cloud-module';
 import { CallAnalyticsService } from './call-analytics.service';
-import { CallAnalyticsResponse, MOCK_CALL_ANALYTICS_RESPONSE } from './call-analytics.model';
+import { CallAnalyticsResponse } from './call-analytics.model';
 
 type ChartViewType = 'bar' | 'pie';
 type Entry = [string, number]; // [word, frequency]
@@ -19,8 +19,6 @@ type Entry = [string, number]; // [word, frequency]
   styleUrls: ['./call-analytics.component.scss']
 })
 export class CallAnalyticsComponent implements OnInit, OnDestroy {
-  private readonly USE_MOCK_DATA = true;
-
   private readonly destroy$ = new Subject<void>();
   private readonly TOP_WORDS_LIMIT = 20;
   private readonly TOP_BAR_WORDS = 10;
@@ -77,17 +75,19 @@ export class CallAnalyticsComponent implements OnInit, OnDestroy {
     this.isLoading = true;
     this.errorMessage = null;
 
-    const source$ = this.USE_MOCK_DATA
-      ? of(MOCK_CALL_ANALYTICS_RESPONSE)
-      : this.callAnalyticsService.getCallAnalytics();
-
-    source$
+    this.callAnalyticsService.getCallAnalytics()
       .pipe(
         takeUntil(this.destroy$),
         finalize(() => (this.isLoading = false))
       )
       .subscribe({
-        next: (response) => this.handleResponse(response),
+        next: (response: any) => {
+          const data: CallAnalyticsResponse = response?.data || response || { positive: {}, negative: {} };
+          this.handleResponse({
+            positive: data?.positive || {},
+            negative: data?.negative || {}
+          });
+        },
         error: (err) => {
           this.errorMessage = 'Failed to load call analytics. Please try again.';
           console.error('CallAnalytics API Error:', err);
@@ -149,6 +149,7 @@ export class CallAnalyticsComponent implements OnInit, OnDestroy {
 
   /** Top N [word, frequency] entries from a sentiment dictionary, sorted descending. */
   private topEntries(dict: Record<string, number>, limit: number): Entry[] {
+    if (!dict || typeof dict !== 'object') return [];
     return Object.entries(dict)
       .sort((a, b) => b[1] - a[1])
       .slice(0, limit);
