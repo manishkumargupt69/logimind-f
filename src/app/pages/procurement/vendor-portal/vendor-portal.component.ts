@@ -18,6 +18,7 @@ import { UomService } from '@/shared/services/uom.service';
 import { ProcurementService } from '../procurement.service';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
+import { AuthService } from '@/pages/auth/auth.service';
 
 // ─── Interfaces ──────────────────────────────────────────────────────────────
 
@@ -88,6 +89,7 @@ export class VendorPortalComponent {
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
   private cdr = inject(ChangeDetectorRef);
+  private authService = inject(AuthService);
 
   @Input() responded: boolean = false;
 
@@ -124,6 +126,8 @@ export class VendorPortalComponent {
   responseForm!: FormGroup;
   responseRow: any = null;
   detailedResponse: any = {};
+
+  showBidDetails = false;
 
   // --- BIDDING_LIST state ---
   showBiddingTable = false;
@@ -167,12 +171,25 @@ export class VendorPortalComponent {
       remark: new FormControl(''),
       interested: new FormControl(null, { nonNullable: false, validators: [Validators.required] }),
     });
+    if(!this.authService.isVendor()){
+      this.showBidDetails = true;
+    }
     this.getData(this.lastPayload);
   }
 
   onTablePayload(payload: any) {
     this.lastPayload = { ...this.lastPayload, ...payload };
     this.getData(this.lastPayload);
+  }
+
+
+  openBidDetails(row: any) {
+    const tripId = row?.header?.tripId;
+    const tripNumber = row?.header?.tripNumber;
+    if(tripId && tripNumber) {
+      
+    }
+
   }
 
 
