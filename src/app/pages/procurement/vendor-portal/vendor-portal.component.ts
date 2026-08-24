@@ -773,7 +773,7 @@ export class VendorPortalComponent {
 
   onContactInput(event: Event, obj: any, field: string): void {
     const input = event.target as HTMLInputElement;
-    const numeric = input.value.replace(/\D/g, '');
+    const numeric = input.value.replace(/\D/g, '').slice(0, 10);
     input.value = numeric;
     if (obj) {
       obj[field] = numeric;
