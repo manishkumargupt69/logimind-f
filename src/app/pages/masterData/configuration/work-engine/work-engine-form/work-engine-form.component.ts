@@ -15,6 +15,8 @@ import { primeNgModules } from '@/importPrimeNg';
 import { DEPARTMENT_ENDPOINTS, QUICK_CODE_ENDPOINTS } from '@/apiEndPoint';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 
+import { TranslationService } from '@/core/i18n/translation.service';
+
 @Component({
   selector: 'app-work-engine-form',
   standalone: true,
@@ -24,6 +26,8 @@ import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.comp
 })
 
 export class WorkEngineFormComponent implements OnInit {
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
   private location = inject(Location);
   @Input() mode: 'add' | 'edit' = 'add';
   @Output() close = new EventEmitter<void>();
@@ -331,6 +335,10 @@ export class WorkEngineFormComponent implements OnInit {
     for (let i = this.details.length - 1; i >= index; i--) {
       this.details.removeAt(i);
     }
+  }
+
+  onCancel() {
+    this.onBack();
   }
 
   onBack() {

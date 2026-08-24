@@ -172,17 +172,17 @@
                 </table>
             </div>
         </div>
-        <!-- Removed duplicate form-actions div -->
-        <div class="work-engine-form-sticky-actions mt-8 flex justify-between items-center gap-4" *ngIf="!viewOnly">
-            <div class="flex gap-2">
-                <p-button type="button" label="Reset" icon="pi pi-refresh" class="p-button-secondary"
-                    (onClick)="onReset()"></p-button>
-                <p-button type="button" label="Cancel" icon="pi pi-times" class="p-button-secondary"
-                    (onClick)="onBack()"></p-button>
+        <div *ngIf="!viewOnly" class="dynamic-form-sticky-actions transport-route-form-sticky-actions split-actions mt-8 flex justify-between items-center gap-4">
+            <div class="sticky-actions-left flex gap-2">
+                <button pButton type="button" (click)="onCancel()" icon="pi pi-times" class="p-button-primary"
+                    [label]="t('buttons.cancel', 'Cancel')"></button>
+                <button pButton type="button" (click)="onReset()" icon="pi pi-refresh" class="p-button-primary"
+                    [label]="t('buttons.reset', 'Reset')"></button>
             </div>
-            <div>
-                <p-button type="button" [label]="mode === 'edit' ? 'Update' : 'Save'" icon="pi pi-save"
-                    class="p-button-primary" (onClick)="addWorkEngine()" [disabled]="!isFormValid()"></p-button>
+            <div class="sticky-actions-right flex gap-2">
+                <button pButton type="button" (click)="addWorkEngine()"
+                    [label]="mode === 'edit' ? t('buttons.update', 'Update') : t('buttons.save', 'Save')"
+                    icon="pi pi-save" class="p-button-primary" [disabled]="!isFormValid()"></button>
             </div>
         </div>
     </form>
