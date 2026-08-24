@@ -11,12 +11,14 @@ import { ButtonModule } from 'primeng/button';
 import { environment } from 'src/environment/environment';
 import { CommonFunctionService } from 'src/app/shared/services/common-function.service';
 import { UtilityService } from '@/layout/service/utility.service';
-import {primeNgModules} from '@/importPrimeNg';
+import { primeNgModules } from '@/importPrimeNg';
+import { DEPARTMENT_ENDPOINTS, QUICK_CODE_ENDPOINTS } from '@/apiEndPoint';
+import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 
 @Component({
   selector: 'app-work-engine-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, DropdownModule, CalendarModule, MultiSelectModule, ButtonModule, primeNgModules],
+  imports: [CommonModule, ReactiveFormsModule, DropdownModule, LazyDropdownComponent, CalendarModule, MultiSelectModule, ButtonModule, primeNgModules],
   templateUrl: './work-engine-form.component.html',
   styleUrl: './work-engine-form.component.scss'
 })
@@ -34,7 +36,12 @@ export class WorkEngineFormComponent implements OnInit {
   submitted = false;
   dateError: string | null = null;
   viewOnly: boolean = false;
-
+  endpoints = {
+    quickCode: QUICK_CODE_ENDPOINTS.GET_ALL,
+    department: DEPARTMENT_ENDPOINTS.GET_ALL
+  };
+  selectedDocumentTypeOption: any = null;
+  selectedDepartmentOptions: { [key: number]: any } = {};
   constructor(
     private fb: FormBuilder,
     private router: Router,
@@ -67,17 +74,17 @@ export class WorkEngineFormComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    // Prefill from router state if available
     const state = this.location.getState() as any;
+
     if (state && state.initialValue) {
       this.mode = 'edit';
-      // Set valueBaseChecked from state (edit mode)
+
       if (typeof state.initialValue.valueBase === 'boolean') {
         this.valueBaseChecked = state.initialValue.valueBase;
       } else {
         this.valueBaseChecked = true;
       }
-      // Convert fromDate and toDate to Date objects if they are strings
+
       let fromDate = state.initialValue.fromDate;
       let toDate = state.initialValue.toDate;
       if (fromDate && typeof fromDate === 'string') {
@@ -92,8 +99,18 @@ export class WorkEngineFormComponent implements OnInit {
         fromDate,
         toDate
       });
-      if (state.initialValue.details && Array.isArray(state.initialValue.details)) {
-        state.initialValue.details.forEach((row: any) => {
+      if (state.initialValue.documentType || state.initialValue.documentTypeId) {
+        const doc = state.initialValue.documentType;
+        this.selectedDocumentTypeOption = {
+          id: doc?.id || state.initialValue.documentTypeId,
+          codeValue: doc?.codeValue || doc?.name || state.initialValue.documentTypeName || state.initialValue.documentTypeCode
+        };
+      }
+      if (
+        state.initialValue.details &&
+        Array.isArray(state.initialValue.details)
+      ) {
+        state.initialValue.details.forEach((row: any, index: number) => {
           this.details.push(this.fb.group({
             departmentId: [row.departmentId, Validators.required],
             levelId: [row.levelId, Validators.required],
@@ -103,22 +120,26 @@ export class WorkEngineFormComponent implements OnInit {
             error: [null],
             levelError: [null]
           }));
+          const dept = row.department;
+          if (dept || row.departmentId) {
+            this.selectedDepartmentOptions[index] = {
+              id: dept?.id || row.departmentId,
+              name: dept?.name || dept?.nameCode || row.departmentName || row.departmentCode
+            };
+          }
         });
       }
     } else {
-      // Add mode: default to true
       this.valueBaseChecked = true;
     }
-    // Detect viewOnly mode from navigation state
+
     if (state && state.viewOnly) {
       this.viewOnly = true;
       this.form.disable({ emitEvent: false });
     }
-    this.loadDocumentTypeOptions();
-    this.loadDepartmentOptions();
+
     this.loadLevelOptions();
     this.loadRoleOptions();
-    // No custom typeahead subscriptions; use dropdown filter event and commonFunctionService.typeaheadDropdown as in service master form.
   }
 
   onReset() {
@@ -182,32 +203,6 @@ export class WorkEngineFormComponent implements OnInit {
         rowCtrl.get('to')?.setValue(0);
       }
     }
-    // If checked, fields become editable again (no value change)
-  }
-  loadDocumentTypeOptions() {
-    const url = environment.baseUrls.api + 'quick/search-generalCode';
-    const payload = { filters: { codeType: 'DocumentType' }, sortBy: 'codeValue', sortOrder: 'asc' };
-    this.http.post<any>(url, payload).subscribe({
-      next: (res) => {
-        this.documentTypeOptions = res?.data?.data || [];
-      },
-      error: () => {
-        this.documentTypeOptions = [];
-      }
-    });
-  }
-
-  loadDepartmentOptions() {
-    const url = environment.baseUrls.api + 'department/search-department';
-    const payload = { sortBy: 'name', sortOrder: 'asc' };
-    this.http.post<any>(url, payload).subscribe({
-      next: (res) => {
-        this.departmentOptions = res?.data?.data || [];
-      },
-      error: () => {
-        this.departmentOptions = [];
-      }
-    });
   }
 
   loadLevelOptions() {
@@ -375,31 +370,6 @@ export class WorkEngineFormComponent implements OnInit {
     }
     // No restriction on number of levels
     return !errorSet;
-  }
-  onDocumentTypeDropdownTypeahead(event: any) {
-    const searchTerm = event?.filter ?? '';
-    const endpoint = environment.baseUrls.api + 'quick/search-generalCode';
-    this.commonFunctionService.typeaheadDropdown(
-      endpoint,
-      searchTerm,
-      'codeValue',
-      { filters: { codeType: 'DocumentType' }, sortBy: 'codeValue', sortOrder: 'asc' }
-    ).subscribe((response: any) => {
-      this.documentTypeOptions = response?.data?.data || [];
-    });
-  }
-
-  onDepartmentDropdownTypeahead(event: any) {
-    const searchTerm = event?.filter ?? '';
-    const endpoint = environment.baseUrls.api + 'department/search-department';
-    this.commonFunctionService.typeaheadDropdown(
-      endpoint,
-      searchTerm,
-      'name',
-      { sortBy: 'name', sortOrder: 'asc' }
-    ).subscribe((response: any) => {
-      this.departmentOptions = response?.data?.data || [];
-    });
   }
 
   onLevelDropdownTypeahead(event: any) {
