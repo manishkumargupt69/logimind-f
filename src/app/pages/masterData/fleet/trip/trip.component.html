@@ -387,14 +387,14 @@
                     <div *ngIf="vehicleOwnershipType === 'Own' || vehicleOwnershipType === 'Dedicated'"
                       class="flex flex-col w-full">
                       <label for="driverId" class="mb-2 text-sm font-medium text-gray-700">
-                        {{ t('label.driver', 'Driver') }}<span class="text-red-500 ml-0.5">*</span>
+                        {{ t('label.driver', 'Driver') }}<span *ngIf="vehicleOwnershipType === 'Own'" class="text-red-500 ml-0.5">*</span>
                       </label>
                       <p-select id="driverId" [options]="driverOptions" formControlName="driverId"
                         placeholder="{{ t('placeholder.selectDriver', 'Select a driver') }}" optionLabel="label"
-                        optionValue="value" [disabled]="true" [readonly]="true" [required]="true" [filter]="false"
+                        optionValue="value" [disabled]="true" [readonly]="true" [required]="vehicleOwnershipType === 'Own'" [filter]="false"
                         [showClear]="false" appendTo="body" class="w-full" (onFilter)="onDriverFilter($event)">
                       </p-select>
-                      <div class="text-red-500 text-xs mt-1.5 min-h-[1rem]" *ngIf="!resourceAllocationForm.get('driverId')?.value
+                      <div class="text-red-500 text-xs mt-1.5 min-h-[1rem]" *ngIf="vehicleOwnershipType === 'Own' && !resourceAllocationForm.get('driverId')?.value
                               && resourceAllocationForm.get('driverId')?.touched">
                         {{ t('errorMessages.driverIsRequired', 'Driver is required') }}
                       </div>
@@ -2239,7 +2239,8 @@
             <!-- Operator Contact -->
             <td class="px-3 py-2">
               <input type="text" formControlName="operatorContact" [readonly]="readOnly"
-                placeholder="{{ t('placeholder.contactNumber', 'Contact number') }}"
+                placeholder="{{ t('placeholder.contactNumber', 'Contact number') }}" maxlength="10"
+                (input)="onEquipmentContactInput($event, det)"
                 class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-orange-500 outline-none min-w-[140px]">
               <div class="text-red-500 text-xs mt-1 leading-tight"
                 *ngIf="det.get('operatorContact')?.value && det.get('operatorContact')?.hasError('pattern')">

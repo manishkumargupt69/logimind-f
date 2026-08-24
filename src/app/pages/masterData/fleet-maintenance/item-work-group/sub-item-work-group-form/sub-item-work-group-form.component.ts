@@ -1,25 +1,35 @@
 import { TranslationService } from '@/core/i18n/translation.service';
 import { Component, inject, ViewChild, OnInit } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { DialogModule } from 'primeng/dialog';
-import { DropdownModule } from 'primeng/dropdown';
 import { Table, TableModule, TablePageEvent } from 'primeng/table';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { FormsModule } from '@angular/forms';
-import { environment } from 'src/environment/environment';
 import { UtilityService } from 'src/app/layout/service/utility.service';
 import { Router } from '@angular/router';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { NavigationDataService } from '@/shared/services/navigation-data.service';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { FleetMaintenanceService } from '../../fleet-maintenance.service';
+import { QUICK_CODE_ENDPOINTS } from '@/apiEndPoint';
+import { DropdownModule } from 'primeng/dropdown';
 
 @Component({
   selector: 'app-sub-item-work-group-form',
   standalone: true,
-  imports: [CommonModule, DialogModule, DropdownModule, TableModule, ButtonModule, InputTextModule, FormsModule, ConfirmDialogModule],
+  imports: [
+    CommonModule,
+    DialogModule,
+    TableModule,
+    ButtonModule,
+    DropdownModule,
+    InputTextModule,
+    FormsModule,
+    ConfirmDialogModule,
+    LazyDropdownComponent
+  ],
   templateUrl: './sub-item-work-group-form.component.html',
   styleUrl: './sub-item-work-group-form.component.scss'
 })
@@ -31,7 +41,6 @@ export class SubItemWorkGroupFormComponent implements OnInit {
 
   private commonFunctionService = inject(CommonFunctionService);
   private fleetMaintenanceService = inject(FleetMaintenanceService);
-  private http = inject(HttpClient);
   private router = inject(Router);
   private navigationDataService = inject(NavigationDataService);
   private utilityService = inject(UtilityService);
@@ -49,12 +58,26 @@ export class SubItemWorkGroupFormComponent implements OnInit {
   editingRow: any = null;
 
   optionsMap: { [key: string]: any[] } = {
-    itemWorkGroupMasterId: [],
-    itemWorkSubGroupId: []
+    itemWorkGroupMasterId: []
   };
 
   model: any = { itemWorkGroupMasterId: '' };
   loading = true;
+
+  subGroupEndpoint = QUICK_CODE_ENDPOINTS.GET_ALL;
+
+  get subGroupPayload(): any {
+    return {
+      filters: { codeType: 'itemWorkSubGroup' },
+      sortBy: 'codeValue',
+      sortOrder: 'asc',
+      select: {
+        id: true,
+        codeValue: true,
+        codeType: true
+      }
+    };
+  }
 
   ngOnInit(): void {
     const nav = window.history.state;
@@ -74,8 +97,6 @@ export class SubItemWorkGroupFormComponent implements OnInit {
     this.checkMobile();
     window.addEventListener('resize', this.checkMobile.bind(this));
 
-    this.loadQuickCodeOptions();
-
     if (this.model.itemWorkGroupMasterId) {
       this.onItemWorkGroupChange();
     } else {
@@ -87,28 +108,6 @@ export class SubItemWorkGroupFormComponent implements OnInit {
     this.isMobile = window.innerWidth <= 768;
   }
 
-
-  loadQuickCodeOptions() {
-    this.http.post<any>(
-      environment.baseUrls.api + 'quick/search-generalCode',
-      {
-        filters: { codeType: 'itemWorkSubGroup' },
-        sortBy: 'codeValue',
-        sortOrder: 'asc',
-        select: {
-          id: true,
-          codeValue: true,
-          codeType: true
-        }
-      }
-    ).subscribe((res: any) => {
-      this.optionsMap['itemWorkSubGroupId'] = (res?.data?.data || []).map((item: any) => ({
-        id: item.id,
-        name: item.codeValue
-      }));
-    });
-  }
-
   onItemWorkGroupChange() {
     if (!this.model.itemWorkGroupMasterId) {
       this.selectedSubItemGroups = [];
@@ -116,23 +115,34 @@ export class SubItemWorkGroupFormComponent implements OnInit {
       return;
     }
     const payload = {
-      include: { itemWorkSubGroup: true },
-      id: this.model.itemWorkGroupMasterId
+      include: { itemWorkSubGroup: true }
     };
-    this.fleetMaintenanceService.getItemWorkGroupDetails(this.model.itemWorkGroupMasterId).subscribe((response: any) => {
+    this.fleetMaintenanceService.getItemWorkGroupDetails(this.model.itemWorkGroupMasterId, payload).subscribe((response: any) => {
       const p = response?.data?.data;
       if (p) {
         const displayName = p.itemWorkGroup?.codeValue || p.itemWorkGroup?.description || p.description || p.name || 'Unknown';
         this.optionsMap['itemWorkGroupMasterId'] = [{ id: p.id, name: displayName }];
       }
 
-      const subPayload = { filters: { itemWorkGroupMasterId: this.model.itemWorkGroupMasterId } };
+      const subPayload = {
+        select: {
+          id: true,
+          itemWorkGroupMasterId: true,
+          itemWorkSubGroupId: true,
+          itemWorkSubGroupName: true,
+          description: true
+        }, filters: { itemWorkGroupMasterId: this.model.itemWorkGroupMasterId }
+      };
       this.fleetMaintenanceService.getAllItemWorkSubGroup(subPayload).subscribe((subResponse: any) => {
         const subGroups = subResponse?.data?.data || [];
         this.selectedSubItemGroups = subGroups.map((sub: any) => ({
           id: sub.id,
           itemWorkSubGroupId: sub.itemWorkSubGroupId,
+          itemWorkSubGroupName: sub.itemWorkSubGroupName,
           description: sub.description,
+          selectedSubGroupOption: sub.itemWorkSubGroupId
+            ? { id: sub.itemWorkSubGroupId, codeValue: sub.itemWorkSubGroupName }
+            : null,
           editing: false
         }));
         this.loading = false;
@@ -151,7 +161,13 @@ export class SubItemWorkGroupFormComponent implements OnInit {
         return;
       }
     }
-    const newSubItem = { itemWorkSubGroupId: null, description: '', editing: true };
+    const newSubItem = {
+      itemWorkSubGroupId: null,
+      itemWorkSubGroupName: '',
+      description: '',
+      selectedSubGroupOption: null,
+      editing: true
+    };
     this.selectedSubItemGroups = [...this.selectedSubItemGroups, newSubItem];
     this.editingRow = newSubItem;
     if (this.dataTable && this.selectedSubItemGroups) {
@@ -167,8 +183,23 @@ export class SubItemWorkGroupFormComponent implements OnInit {
   }
 
   editSubItemRow(sub: any) {
+    if (sub.itemWorkSubGroupId && !sub.selectedSubGroupOption) {
+      sub.selectedSubGroupOption = {
+        id: sub.itemWorkSubGroupId,
+        codeValue: sub.itemWorkSubGroupName
+      };
+    }
     sub.editing = true;
     this.editingRow = sub;
+  }
+
+  onSubGroupValueChange(sub: any, subGroupId: any): void {
+    sub.itemWorkSubGroupId = subGroupId;
+  }
+
+  onSubGroupSelect(sub: any, option: any): void {
+    sub.selectedSubGroupOption = option;
+    sub.itemWorkSubGroupName = option?.codeValue || '';
   }
 
   saveSubItemEdit(sub: any) {
@@ -188,12 +219,14 @@ export class SubItemWorkGroupFormComponent implements OnInit {
       return;
     }
 
+    const payload = {
+      itemWorkSubGroupId: sub.itemWorkSubGroupId,
+      itemWorkSubGroupName: sub.itemWorkSubGroupName,
+      description: sub.description,
+      itemWorkGroupMasterId: this.model.itemWorkGroupMasterId
+    };
+
     if (!sub.id) {
-      const payload = {
-        itemWorkSubGroupId: sub.itemWorkSubGroupId,
-        description: sub.description,
-        itemWorkGroupMasterId: this.model.itemWorkGroupMasterId
-      };
       this.fleetMaintenanceService.addItemWorkSubGroup(payload).subscribe((response: any) => {
         if (response?.data?.id) {
           sub.id = response.data.id;
@@ -203,11 +236,6 @@ export class SubItemWorkGroupFormComponent implements OnInit {
         this.utilityService.showSuccess(response?.message || 'Added successfully');
       });
     } else {
-      const payload = {
-        itemWorkSubGroupId: sub.itemWorkSubGroupId,
-        description: sub.description,
-        itemWorkGroupMasterId: this.model.itemWorkGroupMasterId
-      };
       this.fleetMaintenanceService.updateItemWorkSubGroup(sub.id, payload).subscribe((response: any) => {
         sub.editing = false;
         this.editingRow = null;
@@ -259,12 +287,7 @@ export class SubItemWorkGroupFormComponent implements OnInit {
     }
   }
 
-  getQuickCodeName(id: string): string {
-    const item = this.optionsMap['itemWorkSubGroupId']?.find(x => x.id === id);
-    return item ? item.name : id;
+  getQuickCodeName(sub: any): string {
+    return sub?.selectedSubGroupOption?.codeValue || '';
   }
 }
-
-
-
-
