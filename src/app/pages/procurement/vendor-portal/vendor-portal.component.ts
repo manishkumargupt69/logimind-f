@@ -431,22 +431,20 @@ export class VendorPortalComponent {
 
     if (this.bidType === 'HANDLER') {
       this.personsDialogTitle = `Handler Details — ${row.location || ''}`;
-      const maxCount = row.handlerCount ?? 999;
-      this.tempHandlers = row.handlers && row.handlers.length
-        ? row.handlers.map(h => ({ ...h }))
-        : [this.emptyHandler()];
-      if (this.tempHandlers.length > maxCount) {
-        this.tempHandlers = this.tempHandlers.slice(0, maxCount);
+      const reqCount = row.handlerCount ?? 1;
+      const existing = (row.handlers || []).map(h => ({ ...h }));
+      while (existing.length < reqCount) {
+        existing.push(this.emptyHandler());
       }
+      this.tempHandlers = existing.slice(0, reqCount);
     } else if (this.bidType === 'EQUIPMENT') {
       this.personsDialogTitle = `Equipment Details — ${row.equipmentName || ''}`;
-      const maxCount = row.quantity ?? 999;
-      this.tempEquipments = row.equipments && row.equipments.length
-        ? row.equipments.map(e => ({ ...e }))
-        : [this.emptyEquipment()];
-      if (this.tempEquipments.length > maxCount) {
-        this.tempEquipments = this.tempEquipments.slice(0, maxCount);
+      const reqCount = row.quantity ?? 1;
+      const existing = (row.equipments || []).map(e => ({ ...e }));
+      while (existing.length < reqCount) {
+        existing.push(this.emptyEquipment());
       }
+      this.tempEquipments = existing.slice(0, reqCount);
     }
 
     this.showPersonsDialog = true;
@@ -775,7 +773,7 @@ export class VendorPortalComponent {
 
   onContactInput(event: Event, obj: any, field: string): void {
     const input = event.target as HTMLInputElement;
-    const numeric = input.value.replace(/\D/g, '');
+    const numeric = input.value.replace(/\D/g, '').slice(0, 10);
     input.value = numeric;
     if (obj) {
       obj[field] = numeric;

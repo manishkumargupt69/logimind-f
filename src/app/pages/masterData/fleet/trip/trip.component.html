@@ -2239,7 +2239,8 @@
             <!-- Operator Contact -->
             <td class="px-3 py-2">
               <input type="text" formControlName="operatorContact" [readonly]="readOnly"
-                placeholder="{{ t('placeholder.contactNumber', 'Contact number') }}"
+                placeholder="{{ t('placeholder.contactNumber', 'Contact number') }}" maxlength="10"
+                (input)="onEquipmentContactInput($event, det)"
                 class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-orange-500 outline-none min-w-[140px]">
               <div class="text-red-500 text-xs mt-1 leading-tight"
                 *ngIf="det.get('operatorContact')?.value && det.get('operatorContact')?.hasError('pattern')">

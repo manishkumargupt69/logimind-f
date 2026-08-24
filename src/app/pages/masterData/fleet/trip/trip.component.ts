@@ -2825,6 +2825,15 @@ export class TripComponent implements OnInit, OnDestroy {
     return this.getHandlerDetails(rowIndex).at(detailIndex) as FormGroup;
   }
 
+  onEquipmentContactInput(event: Event, group: any): void {
+    const input = event.target as HTMLInputElement;
+    const numeric = input.value.replace(/\D/g, '').slice(0, 10);
+    input.value = numeric;
+    if (group && group.get('operatorContact')) {
+      group.get('operatorContact').setValue(numeric, { emitEvent: false });
+    }
+  }
+
   // ─── Ownership Type Changes ───────────────────────────────────────────────────
 
   private getExistingLastResponseDate(): any {
