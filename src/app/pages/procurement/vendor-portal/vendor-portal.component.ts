@@ -18,6 +18,9 @@ import { UomService } from '@/shared/services/uom.service';
 import { ProcurementService } from '../procurement.service';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
+import { AuthService } from '@/pages/auth/auth.service';
+
+import { TripViewDialogComponent } from '@/pages/masterData/fleet/trip/trip-view-dialog/trip-view-dialog.component';
 
 // ─── Interfaces ──────────────────────────────────────────────────────────────
 
@@ -71,7 +74,7 @@ export interface DetailResponseItem {
   imports: [
     MasterListComponent, ConfirmDialogModule, ReactiveFormsModule, CommonModule,
     ButtonModule, DropdownModule, DialogModule, FormsModule, TableModule,
-    CheckboxModule, InputTextModule
+    CheckboxModule, InputTextModule, TripViewDialogComponent
   ],
   templateUrl: './vendor-portal.component.html',
   styleUrl: './vendor-portal.component.scss',
@@ -88,6 +91,7 @@ export class VendorPortalComponent {
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
   private cdr = inject(ChangeDetectorRef);
+  private authService = inject(AuthService);
 
   @Input() responded: boolean = false;
 
@@ -124,6 +128,8 @@ export class VendorPortalComponent {
   responseForm!: FormGroup;
   responseRow: any = null;
   detailedResponse: any = {};
+
+  showBidDetails = false;
 
   // --- BIDDING_LIST state ---
   showBiddingTable = false;
@@ -167,12 +173,30 @@ export class VendorPortalComponent {
       remark: new FormControl(''),
       interested: new FormControl(null, { nonNullable: false, validators: [Validators.required] }),
     });
+    if(!this.authService.isVendor()){
+      this.showBidDetails = true;
+    }
     this.getData(this.lastPayload);
   }
 
   onTablePayload(payload: any) {
     this.lastPayload = { ...this.lastPayload, ...payload };
     this.getData(this.lastPayload);
+  }
+
+
+  // --- Trip View Dialog State ---
+  showTripViewDialog = false;
+  targetTripId = '';
+
+  openBidDetails(row: any) {
+    const tripId = row?.header?.tripId || row?.tripId || row?.id;
+    if (tripId) {
+      this.targetTripId = tripId;
+      this.showTripViewDialog = true;
+    } else {
+      this.utilityService.showInfo('Trip ID not found for this row.');
+    }
   }
 
 

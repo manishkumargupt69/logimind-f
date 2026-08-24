@@ -1695,7 +1695,7 @@ export class TripComponent implements OnInit, OnDestroy {
         vehicle: { select: {id : true, vehicleNumber: true, vendor: {select: {id: true, nameCode: true}} } },
         driver: { select: { nameCode: true } },
         tripHandlers: {
-          select:{vendor: { select: { id: true, name: true, code: true, nameCode:true } }},
+          select:{ownershipType:true, vendor: { select: { id: true, name: true, code: true, nameCode:true } }},
           include: {
             bid: {
               include: { bidSuppliers: { include: { vendor: true, bidSupplierResponses: true } } }
@@ -1717,7 +1717,7 @@ export class TripComponent implements OnInit, OnDestroy {
           }
         },
         tripEquipments: {
-          select:{vendor: { select: { id: true, name: true, code: true, nameCode:true } }},
+          select:{ ownershipType:true, vendor: { select: { id: true, name: true, code: true, nameCode:true } }},
           include: {
             bid: {
               include: {
