@@ -153,13 +153,18 @@ export class WorkEngineComponent implements OnInit, OnDestroy {
     if (!details.length && Array.isArray(selected.WorkEngineLevel)) {
       details = selected.WorkEngineLevel.map((lvl: any) => ({
         departmentId: lvl.departmentId || lvl.department?.id || null,
+        department: lvl.department || (lvl.departmentId ? { id: lvl.departmentId, name: lvl.department?.nameCode } : null),
         levelId: lvl.levelId || lvl.level?.id || null,
         from: lvl.fromValue ?? lvl.from ?? null,
         to: lvl.toValue ?? lvl.to ?? null,
         roleIds: Array.isArray(lvl.role) ? lvl.role.map((r: any) => r.roleId) : []
       }));
     }
-    const initialValue = { ...selected, details };
+    const initialValue = {
+      ...selected,
+      documentType: selected.documentType || (selected.documentTypeId ? { id: selected.documentTypeId, codeValue: selected.documentType?.codeValue } : null),
+      details
+    };
     this.router.navigate(['/masterData/configuration/work-engine/work-engine-form'], {
       state: {
         initialValue,
@@ -179,13 +184,18 @@ export class WorkEngineComponent implements OnInit, OnDestroy {
     if (!details.length && Array.isArray(selected.WorkEngineLevel)) {
       details = selected.WorkEngineLevel.map((lvl: any) => ({
         departmentId: lvl.departmentId || lvl.department?.id || null,
+        department: lvl.department || (lvl.departmentId ? { id: lvl.departmentId, name: lvl.department?.name || lvl.department?.nameCode } : null),
         levelId: lvl.levelId || lvl.level?.id || null,
         from: lvl.fromValue ?? lvl.from ?? null,
         to: lvl.toValue ?? lvl.to ?? null,
         roleIds: Array.isArray(lvl.role) ? lvl.role.map((r: any) => r.roleId) : []
       }));
     }
-    const initialValue = { ...selected, details };
+    const initialValue = {
+      ...selected,
+      documentType: selected.documentType || (selected.documentTypeId ? { id: selected.documentTypeId, codeValue: selected.documentTypeName || selected.documentType?.codeValue } : null),
+      details
+    };
     this.router.navigate(['/masterData/configuration/work-engine/work-engine-form'], {
       state: {
         initialValue,

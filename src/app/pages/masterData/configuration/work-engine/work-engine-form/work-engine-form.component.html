@@ -8,12 +8,16 @@
                         Document Type
                         <span class="text-red-500">*</span>
                     </label>
-                    <p-dropdown [options]="documentTypeOptions" formControlName="documentTypeId"
-                        [optionLabel]="'codeValue'" [optionValue]="'id'" [placeholder]="'Select Document Type'"
-                        inputId="documentTypeId" name="documentTypeId" [showClear]="!viewOnly" [filter]="true" required
-                        [disabled]="viewOnly"
-                        [ngClass]="{'border-red-500': submitted && form.get('documentTypeId')?.invalid}"
-                        (onFilter)="onDocumentTypeDropdownTypeahead($event)"></p-dropdown>
+                    <app-lazy-dropdown id="documentTypeId" formControlName="documentTypeId"
+                        [endpoint]="endpoints.quickCode" [payload]="{
+        filters: { codeType: 'DocumentType' },
+        sortBy: 'codeValue',
+        sortOrder: 'asc'
+    }" [optionLabel]="'codeValue'" [labelField]="'codeValue'" [optionValue]="'id'"
+                        [selectedOptionData]="selectedDocumentTypeOption" [value]="form.get('documentTypeId')?.value"
+                        (valueChange)="form.get('documentTypeId')?.setValue($event)"
+                        [placeholder]="'Select Document Type'" [disabled]="viewOnly" class="w-full">
+                    </app-lazy-dropdown>
                     <div *ngIf="submitted && form.get('documentTypeId')?.invalid" class="text-red-500 text-xs mt-1">
                         Document Type is required
                     </div>
@@ -26,7 +30,8 @@
                         <span class="text-red-500">*</span>
                     </label>
                     <p-datepicker #fromCalendar formControlName="fromDate" inputId="fromDate" name="fromDate"
-                        [showIcon]="true" [showOnFocus]="false" [placeholder]="'Select From Date'" required [disabled]="viewOnly"
+                        [showIcon]="true" [showOnFocus]="false" [placeholder]="'Select From Date'" required
+                        [disabled]="viewOnly"
                         [ngClass]="{'border-red-500': (submitted && form.get('fromDate')?.invalid) || dateError}"
                         dateFormat="dd-M-yy" [appendTo]="'body'" (onSelect)="validateDates()"
                         [style]="{ width: '100%' }"></p-datepicker>
@@ -41,8 +46,8 @@
                         To Date
                         <span class="text-red-500">*</span>
                     </label>
-                    <p-datepicker formControlName="toDate" inputId="toDate" name="toDate" [showIcon]="true" [showOnFocus]="false"
-                        [placeholder]="'Select To Date'" required [disabled]="viewOnly"
+                    <p-datepicker formControlName="toDate" inputId="toDate" name="toDate" [showIcon]="true"
+                        [showOnFocus]="false" [placeholder]="'Select To Date'" required [disabled]="viewOnly"
                         [ngClass]="{'border-red-500': (submitted && form.get('toDate')?.invalid) || dateError}"
                         dateFormat="dd-M-yy" [appendTo]="'body'" (onSelect)="validateDates()"
                         [style]="{ width: '100%' }"></p-datepicker>
@@ -69,14 +74,8 @@
                     Work Engine Details
                 </h3>
 
-                <button
-                    pButton
-                    type="button"
-                    label="Add Level"
-                    icon="pi pi-plus"
-                    class="p-button-primary p-button-sm"
-                    (click)="addDetailRow()"
-                    [disabled]="details.length >= levelOptions.length || viewOnly">
+                <button pButton type="button" label="Add Level" icon="pi pi-plus" class="p-button-primary p-button-sm"
+                    (click)="addDetailRow()" [disabled]="details.length >= levelOptions.length || viewOnly">
                 </button>
             </div>
 
@@ -142,14 +141,14 @@
                             <!-- Department Dropdown -->
                             <td
                                 style="border:1px solid #e0e0e0; padding:4px 8px; width:auto; word-break:break-word; white-space:normal;">
-                                <p-dropdown [options]="departmentOptions" formControlName="departmentId"
-                                    [optionLabel]="'name'" [optionValue]="'id'" [placeholder]="'Select Department'"
-                                    [showClear]="!viewOnly" [filter]="true" name="departmentId_{{i}}"
-                                    [appendTo]="'body'"
-                                    [panelStyle]="{ 'max-height': '300px', 'overflow': 'auto', 'z-index': 99999 }"
-                                    [disabled]="viewOnly"
-                                    [style]="{ width: '100%', wordBreak: 'break-word', whiteSpace: 'normal', overflow: 'visible' }"
-                                    (onFilter)="onDepartmentDropdownTypeahead($event)"></p-dropdown>
+                                <app-lazy-dropdown [id]="'departmentId_' + i" formControlName="departmentId"
+                                    [endpoint]="endpoints.department" [payload]="{ sortBy: 'name', sortOrder: 'asc' }"
+                                    [optionLabel]="'name'" [labelField]="'name'" [optionValue]="'id'"
+                                    [selectedOptionData]="selectedDepartmentOptions[i]"
+                                    [value]="row.get('departmentId')?.value"
+                                    (valueChange)="row.get('departmentId')?.setValue($event)"
+                                    [placeholder]="'Select Department'" [disabled]="viewOnly" class="w-full">
+                                </app-lazy-dropdown>
                             </td>
                             <!-- Roles MultiSelect -->
                             <td
@@ -173,17 +172,17 @@
                 </table>
             </div>
         </div>
-        <!-- Removed duplicate form-actions div -->
-        <div class="work-engine-form-sticky-actions mt-8 flex justify-between items-center gap-4" *ngIf="!viewOnly">
-            <div class="flex gap-2">
-                <p-button type="button" label="Reset" icon="pi pi-refresh" class="p-button-secondary"
-                    (onClick)="onReset()"></p-button>
-                <p-button type="button" label="Cancel" icon="pi pi-times" class="p-button-secondary"
-                    (onClick)="onBack()"></p-button>
+        <div *ngIf="!viewOnly" class="dynamic-form-sticky-actions transport-route-form-sticky-actions split-actions mt-8 flex justify-between items-center gap-4">
+            <div class="sticky-actions-left flex gap-2">
+                <button pButton type="button" (click)="onCancel()" icon="pi pi-times" class="p-button-primary"
+                    [label]="t('buttons.cancel', 'Cancel')"></button>
+                <button pButton type="button" (click)="onReset()" icon="pi pi-refresh" class="p-button-primary"
+                    [label]="t('buttons.reset', 'Reset')"></button>
             </div>
-            <div>
-                <p-button type="button" [label]="mode === 'edit' ? 'Update' : 'Save'" icon="pi pi-save"
-                    class="p-button-primary" (onClick)="addWorkEngine()" [disabled]="!isFormValid()"></p-button>
+            <div class="sticky-actions-right flex gap-2">
+                <button pButton type="button" (click)="addWorkEngine()"
+                    [label]="mode === 'edit' ? t('buttons.update', 'Update') : t('buttons.save', 'Save')"
+                    icon="pi pi-save" class="p-button-primary" [disabled]="!isFormValid()"></button>
             </div>
         </div>
     </form>
