@@ -104,7 +104,8 @@ export class SubItemWorkGroupFormComponent implements OnInit {
     ).subscribe((res: any) => {
       this.optionsMap['itemWorkSubGroupId'] = (res?.data?.data || []).map((item: any) => ({
         id: item.id,
-        name: item.codeValue
+        name: item.codeValue,
+        codeValue: item.codeValue
       }));
     });
   }
@@ -132,6 +133,7 @@ export class SubItemWorkGroupFormComponent implements OnInit {
         this.selectedSubItemGroups = subGroups.map((sub: any) => ({
           id: sub.id,
           itemWorkSubGroupId: sub.itemWorkSubGroupId,
+          itemWorkSubGroupName: sub.itemWorkSubGroupName,
           description: sub.description,
           editing: false
         }));
@@ -151,7 +153,7 @@ export class SubItemWorkGroupFormComponent implements OnInit {
         return;
       }
     }
-    const newSubItem = { itemWorkSubGroupId: null, description: '', editing: true };
+    const newSubItem = { itemWorkSubGroupId: null, itemWorkSubGroupName: '', description: '', editing: true };
     this.selectedSubItemGroups = [...this.selectedSubItemGroups, newSubItem];
     this.editingRow = newSubItem;
     if (this.dataTable && this.selectedSubItemGroups) {
@@ -188,12 +190,18 @@ export class SubItemWorkGroupFormComponent implements OnInit {
       return;
     }
 
+    const selectedOpt = this.optionsMap['itemWorkSubGroupId']?.find(x => x.id === sub.itemWorkSubGroupId);
+    const itemWorkSubGroupName = selectedOpt ? (selectedOpt.codeValue) : (sub.itemWorkSubGroupName || '');
+    sub.itemWorkSubGroupName = itemWorkSubGroupName;
+
+    const payload = {
+      itemWorkSubGroupId: sub.itemWorkSubGroupId,
+      itemWorkSubGroupName: itemWorkSubGroupName,
+      description: sub.description,
+      itemWorkGroupMasterId: this.model.itemWorkGroupMasterId
+    };
+
     if (!sub.id) {
-      const payload = {
-        itemWorkSubGroupId: sub.itemWorkSubGroupId,
-        description: sub.description,
-        itemWorkGroupMasterId: this.model.itemWorkGroupMasterId
-      };
       this.fleetMaintenanceService.addItemWorkSubGroup(payload).subscribe((response: any) => {
         if (response?.data?.id) {
           sub.id = response.data.id;
@@ -203,11 +211,6 @@ export class SubItemWorkGroupFormComponent implements OnInit {
         this.utilityService.showSuccess(response?.message || 'Added successfully');
       });
     } else {
-      const payload = {
-        itemWorkSubGroupId: sub.itemWorkSubGroupId,
-        description: sub.description,
-        itemWorkGroupMasterId: this.model.itemWorkGroupMasterId
-      };
       this.fleetMaintenanceService.updateItemWorkSubGroup(sub.id, payload).subscribe((response: any) => {
         sub.editing = false;
         this.editingRow = null;

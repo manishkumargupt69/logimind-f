@@ -17156,7 +17156,8 @@ export class MasterFieldConfigService {
               {
                 name: 'itemWorkGroupId',
                 label: 'label.itemWorkGroup',
-                colClass: 'col-span-12 md:col-span-6',
+                colClass: 'col-span-4',
+                linkKey: 'itemWorkGroup',
                 config: {
                   type: 'select',
                   editable: true,
@@ -17177,9 +17178,24 @@ export class MasterFieldConfigService {
                 }
               },
               {
+                name: 'itemWorkGroupName',
+                label: 'label.itemWorkGroupName',
+                hide: true,
+                colClass: 'col-span-4',
+                linkedTo: 'itemWorkGroup',
+                linkedField: 'codeValue',
+                config: {
+                  type: 'text',
+                  editable: true,
+                  validations: { required: true },
+                  errorMessages: { required: 'Item Work Group Name is required' }
+                },
+                placeholder: 'Enter Item Work Group Name'
+              },
+              {
                 name: 'description',
                 label: 'label.description',
-                colClass: 'col-span-12 md:col-span-6',
+                colClass: 'col-span-4',
                 config: {
                   type: 'text',
                   editable: true,
