@@ -95,14 +95,14 @@
             <span class="vtd-trip-field__value">{{ tripData.ownershipType.codeValue }}</span>
           </div>
 
-          <div class="vtd-trip-field" *ngIf="tripData.vehicleType?.vehicleType">
+          <div class="vtd-trip-field" *ngIf="tripData.vehicleType">
             <span class="vtd-trip-field__label">{{ t('label.vehicleType', 'Vehicle Type') }}</span>
-            <span class="vtd-trip-field__value">{{ tripData.vehicleType.vehicleType }}</span>
+            <span class="vtd-trip-field__value">{{ tripData.vehicleType?.vehicleType || tripData.vehicleType }}</span>
           </div>
 
-          <div class="vtd-trip-field" *ngIf="tripData.vehicleType?.capacity">
+          <div class="vtd-trip-field" *ngIf="tripData.vehicleCapacity || tripData.vehicleType?.capacity">
             <span class="vtd-trip-field__label">{{ t('label.capacity', 'Capacity') }}</span>
-            <span class="vtd-trip-field__value">{{ convertWeightToTon(tripData.vehicleType.capacity, tripData.vehicleType.capacityUom) }}</span>
+            <span class="vtd-trip-field__value">{{ convertWeightToTon(tripData.vehicleCapacity || tripData.vehicleType?.capacity, tripData.vehicleCapacityUom || tripData.vehicleType?.capacityUom) }}</span>
           </div>
 
           <div class="vtd-trip-field" *ngIf="tripData.vehicle?.vehicleNumber">
