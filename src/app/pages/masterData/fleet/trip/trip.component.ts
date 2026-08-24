@@ -2209,6 +2209,47 @@ export class TripComponent implements OnInit, OnDestroy {
           settlementId: data.tripSheet.id,
         });
 
+      } else if (this.vehicleOwnershipType === 'Dedicated') {
+        const vehicleObj = data.vehicle;
+        const vehicleId = data.vehicleId || vehicleObj?.id;
+        const vehicleNumber = vehicleObj?.vehicleNumber || data.vehicleNumber || 'N/A';
+        if (vehicleId) {
+          this.vehicleOptions = [{
+            label: vehicleNumber,
+            value: vehicleId,
+            data: vehicleObj,
+          }];
+          this.resourceAllocationForm.patchValue({
+            vehicleId: vehicleId,
+          });
+        }
+
+        const vendorObj = vehicleObj?.vendor || data.vendor;
+        const vendorId = data.vendorId || vendorObj?.id;
+        const vendorNameCode = vendorObj?.nameCode || vendorObj?.name || 'N/A';
+        if (vendorId) {
+          this.ContractedVendorOptions = [{
+            label: vendorNameCode,
+            value: vendorId,
+            data: vendorObj,
+          }];
+          this.resourceAllocationForm.patchValue({
+            vendorId: vendorId,
+          });
+        }
+
+        const driverId = data.driverId || data.driver?.id;
+        const driverNameCode = data.driver?.nameCode || data.driverName || 'N/A';
+        if (driverId) {
+          this.driverOptions = [{
+            label: driverNameCode,
+            value: driverId,
+          }];
+          this.resourceAllocationForm.patchValue({
+            driverId: driverId,
+          });
+        }
+
       } else if (this.vehicleOwnershipType === 'Market' || this.vehicleOwnershipType === 'Contracted') {
         const vehicleBid = data.bid || data.vehicleSuppliers?.bid;
         if (vehicleBid) {
@@ -3161,11 +3202,6 @@ export class TripComponent implements OnInit, OnDestroy {
       if (!this.resourceAllocationForm.get('vehicleId')?.value) {
         this.resourceAllocationForm.get('vehicleId')?.markAsTouched();
         this.utilityService.showWarn('Vehicle tab: Vehicle is required.');
-        return false;
-      }
-      if (!this.resourceAllocationForm.get('driverId')?.value) {
-        this.resourceAllocationForm.get('driverId')?.markAsTouched();
-        this.utilityService.showWarn('Vehicle tab: Driver is required.');
         return false;
       }
     }
