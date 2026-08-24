@@ -160,7 +160,7 @@ export class TripComponent implements OnInit, OnDestroy {
   rowData: any[] = [];
   totalItems: number = 0;
   lastPayload: any = {
-    page: 1, limit: 25, search: '', sortBy: '', sortOrder: '',
+    page: 1, limit: 25, search: '', sortBy: 'tripNumber', sortOrder: 'asc',
   };
 
   // ─── Toolbar Permissions ──────────────────────────────────────────────────────
@@ -1051,7 +1051,7 @@ export class TripComponent implements OnInit, OnDestroy {
   onHandlerRowRoleChange(event: any, rowIndex: number): void {
     const roleId = event?.value;
     const details = this.getHandlerDetails(rowIndex);
-    while (details.length > 0) details.removeAt(0);
+    while (details?.length > 0) details.removeAt(0);
     this.handlerOptionsMap[rowIndex] = [];
 
     if (!roleId) return;
@@ -1645,13 +1645,19 @@ export class TripComponent implements OnInit, OnDestroy {
   }
 
 
-  getData(payload: any): void {
+  getData(payload: any = {}): void {
+    if (payload) {
+      this.lastPayload = { ...this.lastPayload, ...payload };
+    }
     const payloadObj = this.buildPayload();
-    payloadObj.filters = { ...payloadObj.filters, ...payload.filters };
+    if (payload?.filters) {
+      payloadObj.filters = { ...payloadObj.filters, ...payload.filters };
+    }
     this.fleetService.getTrip(payloadObj).subscribe({
       next: (response) => {
-        this.rowData = response?.data?.data || [];
+        this.rowData = [...(response?.data?.data || [])];
         this.totalItems = response?.data?.totalRecords || 0;
+        this.cdr.detectChanges();
       },
       error: (err) => {
         console.error('Error fetching trip data:', err);
@@ -1665,7 +1671,7 @@ export class TripComponent implements OnInit, OnDestroy {
       page: this.lastPayload.page,
       limit: this.lastPayload.limit,
       ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
-      sortBy: this.lastPayload.sortBy || 'createdAt',
+      sortBy: this.lastPayload.sortBy || 'tripNumber',
       sortOrder: this.lastPayload.sortOrder || 'desc',
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}), ...extra,
       filters: {
@@ -1685,10 +1691,11 @@ export class TripComponent implements OnInit, OnDestroy {
         vehicleInfos: { select: { driverName: true, driverCode: true, vehicleNumber: true } },
         status: { select: { codeValue: true } },
         vehicleType: { select: { vehicleType: true, capacity: true, capacityUom: true } },
-        vendor: { select: { id: true, name: true, code: true } },
+        vendor: { select: { id: true, name: true, code: true, nameCode:true} },
         vehicle: { select: {id : true, vehicleNumber: true, vendor: {select: {id: true, nameCode: true}} } },
         driver: { select: { nameCode: true } },
         tripHandlers: {
+          select:{vendor: { select: { id: true, name: true, code: true, nameCode:true } }},
           include: {
             bid: {
               include: { bidSuppliers: { include: { vendor: true, bidSupplierResponses: true } } }
@@ -1710,6 +1717,7 @@ export class TripComponent implements OnInit, OnDestroy {
           }
         },
         tripEquipments: {
+          select:{vendor: { select: { id: true, name: true, code: true, nameCode:true } }},
           include: {
             bid: {
               include: {
@@ -2149,6 +2157,7 @@ export class TripComponent implements OnInit, OnDestroy {
       // Handler fields
       handlerOwnershipType: [''],
       handlerVendorId: [''],
+      handlerLastResponseDate: [null],
       handlerRemarks: [''],
       handlers: this.fb.array([]),
       handlerVendors: this.fb.array([]),
@@ -2156,6 +2165,7 @@ export class TripComponent implements OnInit, OnDestroy {
       // Equipment fields
       equipmentOwnershipType: [''],
       equipmentVendorId: [''],
+      equipmentLastResponseDate: [null],
       equipmentRemarks: [''],
       equipments: this.fb.array([]),
       equipmentVendors: this.fb.array([]),
@@ -2199,71 +2209,82 @@ export class TripComponent implements OnInit, OnDestroy {
           settlementId: data.tripSheet.id,
         });
 
-      } else if (this.vehicleOwnershipType === 'Market') {
-        const vehicleBid = data.bid;
-        if (vehicleBid) {
+      } else if (this.vehicleOwnershipType === 'Dedicated') {
+        const vehicleObj = data.vehicle;
+        const vehicleId = data.vehicleId || vehicleObj?.id;
+        const vehicleNumber = vehicleObj?.vehicleNumber || data.vehicleNumber || 'N/A';
+        if (vehicleId) {
+          this.vehicleOptions = [{
+            label: vehicleNumber,
+            value: vehicleId,
+            data: vehicleObj,
+          }];
           this.resourceAllocationForm.patchValue({
-            vehicleAskingPrice: vehicleBid.askingPrice ?? null,
-            lastResponseDate: vehicleBid.lastResponseDate ? new Date(vehicleBid.lastResponseDate) : null,
-            vehicleRemarks: vehicleBid.remark ?? '',
+            vehicleId: vehicleId,
           });
-          this.fillVendorArray(this.vendors, vehicleBid.bidSuppliers || []);
-          this.loadAllVendorsInto(this.vendors);
         }
 
-      } else if (this.vehicleOwnershipType === 'Dedicated') {
-        const vendorObj = data.vendor || data.vehicle?.vendor;
+        const vendorObj = vehicleObj?.vendor || data.vendor;
         const vendorId = data.vendorId || vendorObj?.id;
-        this.selectedContractedVehicleVendor = vendorId;
-
-        if (vendorId && vendorObj && !this.ContractedVendorOptions.find((o: any) => o.value === vendorId)) {
+        const vendorNameCode = vendorObj?.nameCode || vendorObj?.name || 'N/A';
+        if (vendorId) {
           this.ContractedVendorOptions = [{
-            label: vendorObj.nameCode || vendorObj.name || vendorObj.vendorName || 'N/A',
+            label: vendorNameCode,
             value: vendorId,
             data: vendorObj,
           }];
+          this.resourceAllocationForm.patchValue({
+            vendorId: vendorId,
+          });
         }
 
-        const vehicleId = data.vehicleId || data.vehicle?.id;
-        if (vehicleId && data.vehicle) {
-          this.vehicleOptions = [{
-            label: data.vehicle.vehicleNumber || data.vehicle.nameCode || 'N/A',
-            value: vehicleId,
-            data: data.vehicle,
-          }];
-        }
-
-        const driverId = data.driverId || data.vehicle?.driverId;
-        const driverObj = data.driver || data.vehicle?.driver;
-        if (driverId && driverObj) {
+        const driverId = data.driverId || data.driver?.id;
+        const driverNameCode = data.driver?.nameCode || data.driverName || 'N/A';
+        if (driverId) {
           this.driverOptions = [{
-            label: driverObj.nameCode || driverObj.name || 'N/A',
+            label: driverNameCode,
             value: driverId,
           }];
+          this.resourceAllocationForm.patchValue({
+            driverId: driverId,
+          });
         }
 
-        this.resourceAllocationForm.patchValue({
-          vendorId: vendorId || null,
-          vehicleId: vehicleId || null,
-          driverId: driverId || null,
-        });
+      } else if (this.vehicleOwnershipType === 'Market' || this.vehicleOwnershipType === 'Contracted') {
+        const vehicleBid = data.bid || data.vehicleSuppliers?.bid;
+        if (vehicleBid) {
+          this.resourceAllocationForm.patchValue({
+            vehicleAskingPrice: this.vehicleOwnershipType === 'Contracted' ? null : (vehicleBid.askingPrice ?? null),
+            lastResponseDate: vehicleBid.lastResponseDate ? new Date(vehicleBid.lastResponseDate) : null,
+            vehicleRemarks: vehicleBid.remark ?? data.vehicleSuppliers?.remarks ?? data.vehicleSuppliers?.remark ?? '',
+          });
+          this.fillVendorArray(this.vendors, vehicleBid.bidSuppliers || data.vehicleSuppliers?.suppliers || []);
+          this.loadAllVendorsInto(this.vendors);
+        } else if (data.vehicleSuppliers) {
+          this.resourceAllocationForm.patchValue({
+            vehicleAskingPrice: null,
+            vehicleRemarks: data.vehicleSuppliers.remarks ?? data.vehicleSuppliers.remark ?? '',
+          });
+          this.fillVendorArray(this.vendors, data.vehicleSuppliers.suppliers || data.vehicleSuppliers.bidSuppliers || []);
+          this.loadAllVendorsInto(this.vendors);
+        }
       }
       if (this.vehicleOptions.length === 0 || this.ContractedVendorOptions.length === 0 || this.vendors.length === 0) {
         if (this.vehicleOwnershipType === 'Own') this.loadVehicle();
-        if (this.vehicleOwnershipType === 'Market') this.loadAllVendorsInto(this.vendors);
+        if (this.vehicleOwnershipType === 'Market' || this.vehicleOwnershipType === 'Contracted') this.loadAllVendorsInto(this.vendors);
         if (this.vehicleOwnershipType === 'Dedicated') this.loadAllContractedVendors();
       }
     }
 
     // ══════════════════════════════════════════════════════════════════════════
-    // ══════════════════════════════════════════════════════════════════════════
     // Handler Tab
     // ══════════════════════════════════════════════════════════════════════════
     if (data.tripHandlers?.length > 0) {
       const handlerHeader = data.tripHandlers[0];
-      if (handlerHeader.ownershipType) {
-        this.handlerOwnershipType = handlerHeader.ownershipType;
-        const hOption = this.ownershipOptions.find((o) => o.label === handlerHeader.ownershipType);
+      const handlerOwnership = handlerHeader.ownershipType || data.ownershipType;
+      if (handlerOwnership) {
+        this.handlerOwnershipType = handlerOwnership;
+        const hOption = this.ownershipOptions.find((o) => o.label === handlerOwnership);
         this.resourceAllocationForm.get('handlerOwnershipType')?.setValue(hOption?.value);
       }
 
@@ -2318,16 +2339,24 @@ export class TripComponent implements OnInit, OnDestroy {
           });
 
         } else if (this.handlerOwnershipType === 'Dedicated') {
-          // Vendor ID lives on the header, not on detail items
-          const handlerVendorId = handlerHeader.vendorId;
-          const handlerVendorObj = handlerHeader.vendor || (handlerHeader.bid?.bidSuppliers?.find((s: any) => s.vendorId === handlerVendorId)?.vendor);
+          // Vendor ID lives on header, vendor obj, or root trip data
+          const handlerVendorId = handlerHeader.vendorId || handlerHeader.vendor?.id || data.vendorId || data.vendor?.id;
+          const handlerVendorObj = handlerHeader.vendor || (handlerHeader.bid?.bidSuppliers?.find((s: any) => s.vendorId === handlerVendorId)?.vendor) || data.vendor;
           if (handlerVendorId) {
             this.selectedContractedHandlerVendor = handlerVendorId;
             this.selectedHandlerVendorOption = handlerVendorObj || {
               id: handlerVendorId,
-              nameCode: handlerHeader.vendor?.nameCode || handlerHeader.vendor?.name || 'N/A'
+              nameCode: handlerHeader.vendor?.nameCode || handlerHeader.vendor?.name || data.vendor?.nameCode || data.vendor?.name || 'N/A'
             };
             this.resourceAllocationForm.get('handlerVendorId')?.setValue(handlerVendorId);
+
+            if (handlerVendorObj && !this.ContractedVendorOptions.find((o: any) => o.value === handlerVendorId)) {
+              this.ContractedVendorOptions.push({
+                label: handlerVendorObj.nameCode || handlerVendorObj.name || 'N/A',
+                value: handlerVendorId,
+                data: handlerVendorObj,
+              });
+            }
           }
 
           const setupDedicatedHandlers = (vendorTeams: any[]) => {
@@ -2356,9 +2385,12 @@ export class TripComponent implements OnInit, OnDestroy {
               // handlerInfo entries use `vendorEmployeeId` as the team member reference
               const handlerDetailsArray = this.fb.array(
                 handlerInfoList.map((info: any) => {
-                  const tm = rowOptions.find((o: any) => o.value === info.vendorEmployeeId);
+                  const tm = rowOptions.find((o: any) =>
+                    (info.vendorEmployeeId && o.value === info.vendorEmployeeId) ||
+                    (info.empCode && (o.data?.employeeCode === info.empCode || o.data?.teamMember === info.empCode))
+                  );
                   return this.fb.group({
-                    handlerId: [info.vendorEmployeeId || '', Validators.required],
+                    handlerId: [info.vendorEmployeeId || info.employeeId || tm?.value || '', Validators.required],
                     employeeName: [info.employeeName || (tm ? `${tm.data.firstName || ''} ${tm.data.lastName || ''}`.trim() : '')],
                     employeeCode: [info.empCode || tm?.data?.employeeCode || tm?.data?.teamMember || ''],
                     contact: [info.employeeContact || tm?.data?.phoneNumber || tm?.data?.mobile || '', [Validators.pattern('^[0-9]{10}$')]],
@@ -2420,14 +2452,14 @@ export class TripComponent implements OnInit, OnDestroy {
           }
 
         } else {
-          // Market — each detail is one row, no handlerInfo nesting
+          // Market or Contracted — each detail is one row, no handlerInfo nesting
           rawHandlerDetails.forEach((det: any) => {
             this.handlers.push(this.fb.group({
               handlerCount: [det.handlerCount ?? null, [Validators.required, Validators.min(1)]],
               id: [det.id || ''],
               roleId: [det.roleId || '', Validators.required],
               roleData: [det.role || (det.roleId ? { id: det.roleId, roleName: det.role?.roleName || '' } : null)],
-              askingPrice: [det.askingPrice ?? null],
+              askingPrice: [this.handlerOwnershipType === 'Contracted' ? null : (det.askingPrice ?? null)],
               timeFrom: [this.parseDate(det.timeFrom), Validators.required],
               timeTo: [this.parseDate(det.timeTo), Validators.required],
               location: [det.location || '', Validators.required],
@@ -2436,27 +2468,30 @@ export class TripComponent implements OnInit, OnDestroy {
         }
       }
 
-      // Market bid: lives at handlerHeader.bid (not handlerHeader.bidHeader[])
-      if (this.handlerOwnershipType === 'Market' && handlerHeader.bid?.bidSuppliers?.length > 0) {
+      // Market or Contracted bid / suppliers prefill
+      if (this.handlerOwnershipType === 'Market' || this.handlerOwnershipType === 'Contracted') {
         const bid = handlerHeader.bid;
         this.resourceAllocationForm.patchValue({
-          handlerRemarks: bid.remark ?? '',
-          lastResponseDate: bid.lastResponseDate ? new Date(bid.lastResponseDate) : null,
+          handlerRemarks: bid?.remark ?? handlerHeader.remarks ?? handlerHeader.remark ?? '',
+          handlerLastResponseDate: bid?.lastResponseDate ? new Date(bid.lastResponseDate) : (handlerHeader.lastResponseDate ? new Date(handlerHeader.lastResponseDate) : null),
         });
-        this.fillVendorArray(this.handlerVendors, bid.bidSuppliers || []);
+        const suppliersList = bid?.bidSuppliers || handlerHeader.suppliers || handlerHeader.bidSuppliers || handlerHeader.handlerSuppliers || [];
+        if (suppliersList.length > 0) {
+          this.fillVendorArray(this.handlerVendors, suppliersList);
+        }
         this.loadAllVendorsInto(this.handlerVendors);
       }
     }
 
     // ══════════════════════════════════════════════════════════════════════════
-    // ══════════════════════════════════════════════════════════════════════════
     // Equipment Tab
     // ══════════════════════════════════════════════════════════════════════════
     if (data.tripEquipments?.length > 0) {
       const equipHeader = data.tripEquipments[0];
-      if (equipHeader.ownershipType) {
-        this.equipmentOwnershipType = equipHeader.ownershipType;
-        const eOption = this.ownershipOptions.find((o) => o.label === equipHeader.ownershipType);
+      const equipOwnership = equipHeader.ownershipType || data.ownershipType;
+      if (equipOwnership) {
+        this.equipmentOwnershipType = equipOwnership;
+        const eOption = this.ownershipOptions.find((o) => o.label === equipOwnership);
         this.resourceAllocationForm.get('equipmentOwnershipType')?.setValue(eOption?.value);
       }
 
@@ -2516,20 +2551,37 @@ export class TripComponent implements OnInit, OnDestroy {
           });
 
         } else if (this.equipmentOwnershipType === 'Dedicated') {
-          // Vendor ID lives on the header, not on detail items
-          const equipVendorId = equipHeader.vendorId;
-          const equipVendorObj = equipHeader.vendor || (equipHeader.bid?.bidSuppliers?.find((s: any) => s.vendorId === equipVendorId)?.vendor);
+          // Vendor ID lives on header, vendor obj, or root trip data
+          const equipVendorId = equipHeader.vendorId || equipHeader.vendor?.id || data.vendorId || data.vendor?.id;
+          const equipVendorObj = equipHeader.vendor || (equipHeader.bid?.bidSuppliers?.find((s: any) => s.vendorId === equipVendorId)?.vendor) || data.vendor;
           if (equipVendorId) {
             this.selectedContractedEquipmentVendor = equipVendorId;
             this.selectedEquipmentVendorOption = equipVendorObj || {
               id: equipVendorId,
-              nameCode: equipHeader.vendor?.nameCode || equipHeader.vendor?.name || 'N/A'
+              nameCode: equipHeader.vendor?.nameCode || equipHeader.vendor?.name || data.vendor?.nameCode || data.vendor?.name || 'N/A'
             };
             this.resourceAllocationForm.get('equipmentVendorId')?.setValue(equipVendorId);
+
+            if (equipVendorObj && !this.ContractedVendorOptions.find((o: any) => o.value === equipVendorId)) {
+              this.ContractedVendorOptions.push({
+                label: equipVendorObj.nameCode || equipVendorObj.name || 'N/A',
+                value: equipVendorId,
+                data: equipVendorObj,
+              });
+            }
           }
 
           rawEquipDetails.forEach((det: any, eqIndex: number) => {
             const equipInfoList: any[] = det.equipmentInfo || [];
+
+            // Seed equipment dropdown options so the selected name renders immediately
+            if (det.equipment && !this.equipmentOptions.find((o: any) => o.value === det.equipmentId)) {
+              this.equipmentOptions.push({
+                label: det.equipment.nameCode || '',
+                value: det.equipmentId,
+                data: det.equipment,
+              });
+            }
 
             // Pre-seed serial options from existing equipmentInfo (shown immediately)
             if (equipInfoList.length > 0) {
@@ -2587,7 +2639,7 @@ export class TripComponent implements OnInit, OnDestroy {
             this.cdr.detectChanges();
           }
         } else {
-          // Market — no equipmentInfo nesting, no serial details
+          // Market or Contracted — no equipmentInfo nesting, no serial details
           rawEquipDetails.forEach((det: any) => {
             // Seed equipment options
             if (det.equipment && !this.equipmentOptions.find((o) => o.value === det.equipmentId)) {
@@ -2603,7 +2655,7 @@ export class TripComponent implements OnInit, OnDestroy {
               id: [det.id || ''],
               equipmentCode: [det.equipment?.itemId || ''],
               quantity: [det.quantity ?? 1, [Validators.required, Validators.min(1)]],
-              askingPrice: [det.askingPrice ?? null],
+              askingPrice: [this.equipmentOwnershipType === 'Contracted' ? null : (det.askingPrice ?? null)],
               timeFrom: [this.parseDate(det.timeFrom), Validators.required],
               timeTo: [this.parseDate(det.timeTo), Validators.required],
               location: [det.location || '', Validators.required],
@@ -2612,14 +2664,17 @@ export class TripComponent implements OnInit, OnDestroy {
         }
       }
 
-      // Market bid: lives at equipHeader.bid (not equipHeader.bidHeader[])
-      if (this.equipmentOwnershipType === 'Market' && equipHeader.bid?.bidSuppliers?.length > 0) {
+      // Market or Contracted bid / suppliers prefill
+      if (this.equipmentOwnershipType === 'Market' || this.equipmentOwnershipType === 'Contracted') {
         const bid = equipHeader.bid;
         this.resourceAllocationForm.patchValue({
-          equipmentRemarks: bid.remark ?? '',
-          lastResponseDate: bid.lastResponseDate ? new Date(bid.lastResponseDate) : null,
+          equipmentRemarks: bid?.remark ?? equipHeader.remarks ?? equipHeader.remark ?? '',
+          equipmentLastResponseDate: bid?.lastResponseDate ? new Date(bid.lastResponseDate) : (equipHeader.lastResponseDate ? new Date(equipHeader.lastResponseDate) : null),
         });
-        this.fillVendorArray(this.equipmentVendors, bid.bidSuppliers || []);
+        const suppliersList = bid?.bidSuppliers || equipHeader.suppliers || equipHeader.bidSuppliers || equipHeader.equipmentSuppliers || [];
+        if (suppliersList.length > 0) {
+          this.fillVendorArray(this.equipmentVendors, suppliersList);
+        }
         this.loadAllVendorsInto(this.equipmentVendors);
       }
     }
@@ -2635,6 +2690,31 @@ export class TripComponent implements OnInit, OnDestroy {
     const row = this.equipments?.at(index);
     if (!row) return null;
     return row.get('equipmentData')?.value || null;
+  }
+
+  syncBlankDatesFromExisting(): void {
+    const formVal = this.resourceAllocationForm?.value;
+    if (!formVal) return;
+
+    const isVehicleVisible = this.vehicleOwnershipType === 'Market' || this.vehicleOwnershipType === 'Contracted';
+    const isHandlerVisible = this.handlerOwnershipType === 'Market' || this.handlerOwnershipType === 'Contracted';
+    const isEquipmentVisible = this.equipmentOwnershipType === 'Market' || this.equipmentOwnershipType === 'Contracted';
+
+    const existingDate = (isVehicleVisible && formVal.lastResponseDate)
+      || (isHandlerVisible && formVal.handlerLastResponseDate)
+      || (isEquipmentVisible && formVal.equipmentLastResponseDate);
+
+    if (!existingDate) return;
+
+    if (isVehicleVisible && !this.resourceAllocationForm.get('lastResponseDate')?.value) {
+      this.resourceAllocationForm.get('lastResponseDate')?.setValue(existingDate);
+    }
+    if (isHandlerVisible && !this.resourceAllocationForm.get('handlerLastResponseDate')?.value) {
+      this.resourceAllocationForm.get('handlerLastResponseDate')?.setValue(existingDate);
+    }
+    if (isEquipmentVisible && !this.resourceAllocationForm.get('equipmentLastResponseDate')?.value) {
+      this.resourceAllocationForm.get('equipmentLastResponseDate')?.setValue(existingDate);
+    }
   }
 
   private deduplicateDetails<T extends { createdAt?: string }>(details: T[], keyFn: (item: T) => string): T[] {
@@ -2747,6 +2827,13 @@ export class TripComponent implements OnInit, OnDestroy {
 
   // ─── Ownership Type Changes ───────────────────────────────────────────────────
 
+  private getExistingLastResponseDate(): any {
+    return this.resourceAllocationForm?.get('lastResponseDate')?.value ||
+           this.resourceAllocationForm?.get('handlerLastResponseDate')?.value ||
+           this.resourceAllocationForm?.get('equipmentLastResponseDate')?.value ||
+           null;
+  }
+
   onOwnershipTypeChange(event: any): void {
     const selectedOption = this.ownershipOptions.find((o) => o.value === event?.value);
     this.vehicleOwnershipType = selectedOption?.label || '';
@@ -2754,13 +2841,14 @@ export class TripComponent implements OnInit, OnDestroy {
     this.driverOptions = [];
     this.ContractedVendorOptions = [];
     this.selectedContractedVehicleVendor = null;
+    const existingDate = this.getExistingLastResponseDate();
     this.resourceAllocationForm.patchValue({
       vendorId: null,
       vehicleId: null,
       driverId: null,
       settlementId: null,
       vehicleAskingPrice: null,
-      lastResponseDate: null,
+      lastResponseDate: (this.vehicleOwnershipType === 'Market' || this.vehicleOwnershipType === 'Contracted') ? existingDate : null,
       vehicleRemarks: ''
     });
     while (this.vendors.length > 0) this.vendors.removeAt(0);
@@ -2768,6 +2856,7 @@ export class TripComponent implements OnInit, OnDestroy {
     if (this.vehicleOwnershipType === 'Dedicated') this.loadDedicatedVehicles();
     if (this.vehicleOwnershipType === 'Market' || this.vehicleOwnershipType === 'Contracted') {
       this.loadAllVendorsInto(this.vendors);
+      if (existingDate) this.onLastResponseDateChange('vehicle', existingDate);
     }
   }
 
@@ -2777,15 +2866,17 @@ export class TripComponent implements OnInit, OnDestroy {
     this.handlerOptions = [];
     this.handlerOptionsMap = {};
     this.selectedContractedHandlerVendor = null;
+    const existingDate = this.getExistingLastResponseDate();
     this.resourceAllocationForm.patchValue({
       handlerVendorId: null,
       handlerRemarks: '',
-      lastResponseDate: null
+      handlerLastResponseDate: (this.handlerOwnershipType === 'Market' || this.handlerOwnershipType === 'Contracted') ? existingDate : null
     });
     while (this.handlers.length > 0) this.handlers.removeAt(0);
     while (this.handlerVendors.length > 0) this.handlerVendors.removeAt(0);
     if (this.handlerOwnershipType === 'Market' || this.handlerOwnershipType === 'Contracted') {
       this.loadAllVendorsInto(this.handlerVendors);
+      if (existingDate) this.onLastResponseDateChange('handler', existingDate);
     }
     if (this.handlers.length === 0) {
       this.addHandler();
@@ -2799,15 +2890,17 @@ export class TripComponent implements OnInit, OnDestroy {
     this.equipmentSerialOptions = {};
     this.selectedContractedEquipmentVendor = null;
     this.selectedEquipmentVendorOption = null;
+    const existingDate = this.getExistingLastResponseDate();
     this.resourceAllocationForm.patchValue({
       equipmentVendorId: null,
       equipmentRemarks: '',
-      lastResponseDate: null
+      equipmentLastResponseDate: (this.equipmentOwnershipType === 'Market' || this.equipmentOwnershipType === 'Contracted') ? existingDate : null
     });
     while (this.equipments.length > 0) this.equipments.removeAt(0);
     while (this.equipmentVendors.length > 0) this.equipmentVendors.removeAt(0);
     if (this.equipmentOwnershipType === 'Market' || this.equipmentOwnershipType === 'Contracted') {
       this.loadAllVendorsInto(this.equipmentVendors);
+      if (existingDate) this.onLastResponseDateChange('equipment', existingDate);
     } else if (this.equipmentOwnershipType === 'Dedicated') {
       this.equipmentOptions = [];
     }
@@ -3111,11 +3204,6 @@ export class TripComponent implements OnInit, OnDestroy {
         this.utilityService.showWarn('Vehicle tab: Vehicle is required.');
         return false;
       }
-      if (!this.resourceAllocationForm.get('driverId')?.value) {
-        this.resourceAllocationForm.get('driverId')?.markAsTouched();
-        this.utilityService.showWarn('Vehicle tab: Driver is required.');
-        return false;
-      }
     }
 
     if (this.vehicleOwnershipType === 'Market' || this.vehicleOwnershipType === 'Contracted') {
@@ -3147,8 +3235,8 @@ export class TripComponent implements OnInit, OnDestroy {
         return false;
       }
       if (this.handlerOwnershipType === 'Market' || this.handlerOwnershipType === 'Contracted') {
-        if (!this.resourceAllocationForm.get('lastResponseDate')?.value) {
-          this.resourceAllocationForm.get('lastResponseDate')?.markAsTouched();
+        if (!this.resourceAllocationForm.get('handlerLastResponseDate')?.value) {
+          this.resourceAllocationForm.get('handlerLastResponseDate')?.markAsTouched();
           this.utilityService.showWarn('Handler tab: Last Response Date & Time is required.');
           return false;
         }
@@ -3171,8 +3259,8 @@ export class TripComponent implements OnInit, OnDestroy {
         return false;
       }
       if (this.equipmentOwnershipType === 'Market' || this.equipmentOwnershipType === 'Contracted') {
-        if (!this.resourceAllocationForm.get('lastResponseDate')?.value) {
-          this.resourceAllocationForm.get('lastResponseDate')?.markAsTouched();
+        if (!this.resourceAllocationForm.get('equipmentLastResponseDate')?.value) {
+          this.resourceAllocationForm.get('equipmentLastResponseDate')?.markAsTouched();
           this.utilityService.showWarn('Equipment tab: Last Response Date & Time is required.');
           return false;
         }
@@ -3216,11 +3304,7 @@ export class TripComponent implements OnInit, OnDestroy {
   private buildHandlersPayload(): any {
     const formValue = this.resourceAllocationForm.value;
 
-    if (
-      this.handlerOwnershipType === 'Own' ||
-      this.handlerOwnershipType === 'Dedicated' ||
-      this.handlerOwnershipType === 'Contracted'
-    ) {
+    if (this.handlerOwnershipType === 'Own' || this.handlerOwnershipType === 'Dedicated') {
       const vendorId = formValue.handlerVendorId || this.selectedContractedHandlerVendor;
       let obj: any = {
         ownershipType: this.handlerOwnershipType,
@@ -3235,25 +3319,25 @@ export class TripComponent implements OnInit, OnDestroy {
             employeeName: d.employeeName || '',
             employeeContact: d.contact || '',
             empCode: d.employeeCode || '',
-            ...(this.handlerOwnershipType === 'Contracted' || this.handlerOwnershipType === 'Dedicated'
+            ...(this.handlerOwnershipType === 'Dedicated'
               ? { vendorEmployeeId: d.handlerId }
               : { employeeId: d.handlerId }
             ),
           })),
         })),
       };
-      if ((this.handlerOwnershipType === 'Contracted' || this.handlerOwnershipType === 'Dedicated') && vendorId) {
+      if (this.handlerOwnershipType === 'Dedicated' && vendorId) {
         obj.vendorId = vendorId;
       }
       return obj;
-    } else if (this.handlerOwnershipType === 'Market') {
+    } else if (this.handlerOwnershipType === 'Market' || this.handlerOwnershipType === 'Contracted') {
       return {
         ownershipType: this.handlerOwnershipType,
         remarks: formValue.handlerRemarks || '',
         details: (formValue.handlers || []).map((h: any) => ({
           handlerCount: h.handlerCount,
           roleId: h.roleId,
-          askingPrice: h.askingPrice || 0,
+          ...(this.handlerOwnershipType === 'Market' ? { askingPrice: h.askingPrice || 0 } : {}),
           location: h.location,
           timeFrom: this.toISOString(h.timeFrom),
           timeTo: this.toISOString(h.timeTo),
@@ -3272,11 +3356,7 @@ export class TripComponent implements OnInit, OnDestroy {
   private buildEquipmentsPayload(): any {
     const formValue = this.resourceAllocationForm.value;
 
-    if (
-      this.equipmentOwnershipType === 'Own' ||
-      this.equipmentOwnershipType === 'Dedicated' ||
-      this.equipmentOwnershipType === 'Contracted'
-    ) {
+    if (this.equipmentOwnershipType === 'Own' || this.equipmentOwnershipType === 'Dedicated') {
       const vendorId = formValue.equipmentVendorId || this.selectedContractedEquipmentVendor;
       let obj: any = {
         ownershipType: this.equipmentOwnershipType,
@@ -3295,11 +3375,11 @@ export class TripComponent implements OnInit, OnDestroy {
           })),
         })),
       };
-      if ((this.equipmentOwnershipType === 'Contracted' || this.equipmentOwnershipType === 'Dedicated') && vendorId) {
+      if (this.equipmentOwnershipType === 'Dedicated' && vendorId) {
         obj.vendorId = vendorId;
       }
       return obj;
-    } else if (this.equipmentOwnershipType === 'Market') {
+    } else if (this.equipmentOwnershipType === 'Market' || this.equipmentOwnershipType === 'Contracted') {
       return {
         ownershipType: this.equipmentOwnershipType,
         remarks: formValue.equipmentRemarks || '',
@@ -3307,7 +3387,7 @@ export class TripComponent implements OnInit, OnDestroy {
           equipmentId: e.equipmentId,
           equipmentCode: e.equipmentCode,
           quantity: e.quantity,
-          askingPrice: e.askingPrice || 0,
+          ...(this.equipmentOwnershipType === 'Market' ? { askingPrice: e.askingPrice || 0 } : {}),
           location: e.location,
           timeFrom: this.toISOString(e.timeFrom),
           timeTo: this.toISOString(e.timeTo),
@@ -3323,21 +3403,45 @@ export class TripComponent implements OnInit, OnDestroy {
     return null;
   }
 
-  onLasteResponseDateChange(event: any): void {
-    this.resourceAllocationForm.get('lastResponseDate')?.setValue(event);
+  onLastResponseDateChange(sourceTab: 'vehicle' | 'handler' | 'equipment', event: any): void {
+    const selectedDate = event;
+    if (!selectedDate) return;
+
+    const isVehicleVisible = this.vehicleOwnershipType === 'Market' || this.vehicleOwnershipType === 'Contracted';
+    const isHandlerVisible = this.handlerOwnershipType === 'Market' || this.handlerOwnershipType === 'Contracted';
+    const isEquipmentVisible = this.equipmentOwnershipType === 'Market' || this.equipmentOwnershipType === 'Contracted';
+
+    if (isVehicleVisible) {
+      this.resourceAllocationForm.get('lastResponseDate')?.setValue(selectedDate, { emitEvent: false });
+    }
+    if (isHandlerVisible) {
+      this.resourceAllocationForm.get('handlerLastResponseDate')?.setValue(selectedDate, { emitEvent: false });
+    }
+    if (isEquipmentVisible) {
+      this.resourceAllocationForm.get('equipmentLastResponseDate')?.setValue(selectedDate, { emitEvent: false });
+    }
     this.cdr.detectChanges();
+  }
+
+  onLasteResponseDateChange(event: any): void {
+    this.onLastResponseDateChange('vehicle', event);
   }
 
   prepareAllocationPayload(): any {
     const formValue = this.resourceAllocationForm.value;
+    const vehicleDate = formValue.lastResponseDate;
+    const handlerDate = formValue.handlerLastResponseDate;
+    const equipmentDate = formValue.equipmentLastResponseDate;
+    const topLastResponseDate = vehicleDate || handlerDate || equipmentDate;
+
     const payload: any = {
       tripId: this.selectedTrip?.id,
-      lastResponseDate: this.toISOString(formValue.lastResponseDate),
+      lastResponseDate: this.toISOString(topLastResponseDate),
       handlers: this.buildHandlersPayload() || {},
       equipments: this.buildEquipmentsPayload() || {},
     };
     if (this.vehicleOwnershipType === 'Own') payload.tripSheetId = formValue.settlementId;
-    if (this.vehicleOwnershipType === 'Contracted') {
+    if (this.vehicleOwnershipType === 'Dedicated') {
       payload.vehicleSuppliers = {
         driverId: formValue.driverId,
         vendorId: formValue.vendorId,
@@ -3345,9 +3449,10 @@ export class TripComponent implements OnInit, OnDestroy {
         ownershipType: this.vehicleOwnershipType,
       };
     }
-    if (this.vehicleOwnershipType === 'Market') {
+    if (this.vehicleOwnershipType === 'Market' || this.vehicleOwnershipType === 'Contracted') {
       payload.vehicleSuppliers = {
-        askingPrice: formValue.vehicleAskingPrice || 0,
+        ownershipType: this.vehicleOwnershipType,
+        ...(this.vehicleOwnershipType === 'Market' ? { askingPrice: formValue.vehicleAskingPrice || 0 } : {}),
         remarks: formValue.vehicleRemarks || '',
         suppliers: formValue.vendors.map((v: any) => ({
           vendorId: v.vendorId,
@@ -3368,9 +3473,10 @@ export class TripComponent implements OnInit, OnDestroy {
       handlers: this.buildHandlersPayload(),
       equipments: this.buildEquipmentsPayload(),
     };
-    if (this.vehicleOwnershipType === 'Market') {
+    if (this.vehicleOwnershipType === 'Market' || this.vehicleOwnershipType === 'Contracted') {
       payload.vehicleSuppliers = {
-        askingPrice: formValue.vehicleAskingPrice || 0,
+        ownershipType: this.vehicleOwnershipType,
+        ...(this.vehicleOwnershipType === 'Market' ? { askingPrice: formValue.vehicleAskingPrice || 0 } : {}),
         remarks: formValue.vehicleRemarks || '',
         suppliers: formValue.vendors.map((v: any) => ({
           vendorId: v.vendorId,
