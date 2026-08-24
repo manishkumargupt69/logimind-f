@@ -20,6 +20,8 @@ import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { AuthService } from '@/pages/auth/auth.service';
 
+import { TripViewDialogComponent } from '@/pages/masterData/fleet/trip/trip-view-dialog/trip-view-dialog.component';
+
 // ─── Interfaces ──────────────────────────────────────────────────────────────
 
 export interface VehicleEntry {
@@ -72,7 +74,7 @@ export interface DetailResponseItem {
   imports: [
     MasterListComponent, ConfirmDialogModule, ReactiveFormsModule, CommonModule,
     ButtonModule, DropdownModule, DialogModule, FormsModule, TableModule,
-    CheckboxModule, InputTextModule
+    CheckboxModule, InputTextModule, TripViewDialogComponent
   ],
   templateUrl: './vendor-portal.component.html',
   styleUrl: './vendor-portal.component.scss',
@@ -183,13 +185,18 @@ export class VendorPortalComponent {
   }
 
 
-  openBidDetails(row: any) {
-    const tripId = row?.header?.tripId;
-    const tripNumber = row?.header?.tripNumber;
-    if(tripId && tripNumber) {
-      
-    }
+  // --- Trip View Dialog State ---
+  showTripViewDialog = false;
+  targetTripId = '';
 
+  openBidDetails(row: any) {
+    const tripId = row?.header?.tripId || row?.tripId || row?.id;
+    if (tripId) {
+      this.targetTripId = tripId;
+      this.showTripViewDialog = true;
+    } else {
+      this.utilityService.showInfo('Trip ID not found for this row.');
+    }
   }
 
 
