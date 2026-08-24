@@ -131,6 +131,9 @@ export class TripViewDialogComponent implements OnChanges {
       next: (res: any) => {
         this.bidLoading = false;
         this.bidData = res?.data || null;
+        if (this.bidData?.trip) {
+          this.tripData = { ...this.tripData, ...this.bidData.trip };
+        }
       },
       error: () => {
         // Silently fall through to fallback — don't block view
