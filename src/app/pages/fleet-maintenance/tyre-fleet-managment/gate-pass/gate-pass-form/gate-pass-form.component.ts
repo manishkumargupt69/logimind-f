@@ -337,15 +337,22 @@ export class GatePassFormComponent implements OnInit, OnDestroy {
     });
 
     this.route.paramMap.pipe(takeUntil(this.destroy$)).subscribe((params) => {
-      const id = params.get('id') || this.editId;
+      const id = params.get('id') || this.editId || this.gatePassId;
       if (id && id !== 'form') {
         this.gatePassId = id;
-        if (!this.viewOnly) {
+        if (!this.viewOnly && !this.isViewMode) {
           this.isEditMode = true;
         }
         this.loadGatePassDetails(id);
       }
     });
+
+    if (this.gatePassId && this.gatePassId !== 'form') {
+      if (!this.viewOnly && !this.isViewMode) {
+        this.isEditMode = true;
+      }
+      this.loadGatePassDetails(this.gatePassId);
+    }
   }
 
   initForm(): void {
@@ -537,7 +544,10 @@ export class GatePassFormComponent implements OnInit, OnDestroy {
     }
   }
 
+  private loadedId: string | null = null;
   loadGatePassDetails(id: string): void {
+    if (!id || id === 'form' || this.loadedId === id) return;
+    this.loadedId = id;
     const detailsPayload = {
       include: {
         gatePassItems: {

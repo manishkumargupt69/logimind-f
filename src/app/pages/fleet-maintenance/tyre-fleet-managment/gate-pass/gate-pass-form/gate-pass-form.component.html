@@ -359,9 +359,9 @@
               <button 
                 type="button" 
                 pButton 
-                icon="pi pi-list" 
+                icon="pi pi-eye" 
                 class="p-button-sm p-button-outlined p-button-info" 
-                [label]="ctrl.get('_serials')?.value?.length ? (ctrl.get('_serials')?.value?.length + ' ' + t('label.serials', 'Serials')) : t('buttons.view', 'Serials')" 
+                [label]="t('buttons.view', 'View')" 
                 [disabled]="!ctrl.get('item_code')?.value"
                 (click)="openSerialsDialog(ctrl)">
               </button>
