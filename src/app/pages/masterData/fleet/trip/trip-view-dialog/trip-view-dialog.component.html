@@ -596,7 +596,7 @@
                 </div>
                 <button
                   *ngIf="(type === 'handler' && (vd.handlerInfo?.length > 0 || vd.handlers?.length > 0)) || (type === 'equipment' && (vd.equipmentInfo?.length > 0 || vd.equipments?.length > 0))"
-                  (click)="openInfoDetail(type, type === 'handler' ? (vd.handlerInfo || vd.handlers) : (vd.equipmentInfo || vd.equipments), vd.vendorName)"
+                  (click)="$event.stopPropagation(); openInfoDetail(type, type === 'handler' ? (vd.handlerInfo || vd.handlers) : (vd.equipmentInfo || vd.equipments), vd.vendorName)"
                   class="vtd-info-btn">
                   <i class="pi pi-list"></i>
                   View Details ({{ (type === 'handler' ? (vd.handlerInfo || vd.handlers || []) : (vd.equipmentInfo || vd.equipments || [])).length }})

@@ -2068,7 +2068,9 @@
   border-radius: 4px;
   font-size: 0.6rem;
   font-weight: 600;
-  cursor: pointer;
+  cursor: pointer !important;
+  pointer-events: auto !important;
+  opacity: 1 !important;
   white-space: nowrap;
   transition: background 0.1s ease;
   line-height: 1.4;
