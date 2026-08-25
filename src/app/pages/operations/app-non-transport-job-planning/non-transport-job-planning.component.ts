@@ -316,11 +316,15 @@ export class NonTransportJobPlanningComponent {
         };
         this.commonFunctionService.searchDropdown(endpoint, payload)
           .subscribe((response: any) => {
-            this.eligibleJobs = this.filteredEligibleJobs = (response?.data?.data || []).map((item: any) => ({
+            const scannedIds = new Set((this.plannedJobs || []).map((job: any) => job.id));
+            const allJobs = (response?.data?.data || []).map((item: any) => ({
               ...item
             }));
+            this.eligibleJobs = allJobs.filter((job: any) => !scannedIds.has(job.id));
+            this.filteredEligibleJobs = [...this.eligibleJobs];
           }, (error: any) => {
             this.eligibleJobs = [];
+            this.filteredEligibleJobs = [];
           });
     }
   

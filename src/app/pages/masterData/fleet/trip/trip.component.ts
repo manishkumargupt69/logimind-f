@@ -2259,19 +2259,16 @@ export class TripComponent implements OnInit, OnDestroy {
             vehicleRemarks: vehicleBid.remark ?? data.vehicleSuppliers?.remarks ?? data.vehicleSuppliers?.remark ?? '',
           });
           this.fillVendorArray(this.vendors, vehicleBid.bidSuppliers || data.vehicleSuppliers?.suppliers || []);
-          this.loadAllVendorsInto(this.vendors);
         } else if (data.vehicleSuppliers) {
           this.resourceAllocationForm.patchValue({
             vehicleAskingPrice: null,
             vehicleRemarks: data.vehicleSuppliers.remarks ?? data.vehicleSuppliers.remark ?? '',
           });
           this.fillVendorArray(this.vendors, data.vehicleSuppliers.suppliers || data.vehicleSuppliers.bidSuppliers || []);
-          this.loadAllVendorsInto(this.vendors);
         }
       }
-      if (this.vehicleOptions.length === 0 || this.ContractedVendorOptions.length === 0 || this.vendors.length === 0) {
+      if (this.vehicleOptions.length === 0 || this.ContractedVendorOptions.length === 0) {
         if (this.vehicleOwnershipType === 'Own') this.loadVehicle();
-        if (this.vehicleOwnershipType === 'Market' || this.vehicleOwnershipType === 'Contracted') this.loadAllVendorsInto(this.vendors);
         if (this.vehicleOwnershipType === 'Dedicated') this.loadAllContractedVendors();
       }
     }
@@ -2479,7 +2476,6 @@ export class TripComponent implements OnInit, OnDestroy {
         if (suppliersList.length > 0) {
           this.fillVendorArray(this.handlerVendors, suppliersList);
         }
-        this.loadAllVendorsInto(this.handlerVendors);
       }
     }
 
@@ -2675,7 +2671,6 @@ export class TripComponent implements OnInit, OnDestroy {
         if (suppliersList.length > 0) {
           this.fillVendorArray(this.equipmentVendors, suppliersList);
         }
-        this.loadAllVendorsInto(this.equipmentVendors);
       }
     }
   }
@@ -2738,7 +2733,7 @@ export class TripComponent implements OnInit, OnDestroy {
     suppliers.forEach((s) => {
       formArray.push(this.fb.group({
         vendorId: [s.vendorId],
-        vendorName: [s.vendor?.nameCode || 'N/A'],
+        vendorName: [s.vendorName || s.vendor?.nameCode || 'N/A'],
         contactPersonName: [s.bidSupplierName || 'N/A'],
         contactPersonPhone: [s.bidSupplierPhone || 'N/A'],
         contactPersonEmail: [s.bidSupplierEmail || 'N/A'],

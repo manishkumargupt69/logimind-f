@@ -1448,14 +1448,9 @@ export class TransportJobPlanningComponent implements OnInit {
 
 
   initializeOptions(): void {
-    this.loadownershipType();
-    this.loadBranchOptions();
-    this.loadJobName();
-    this.loadGhu();
-    this.loadCustomer();
-    this.loadConsignorConsignee();
-    this.loadBr();
-    this.loadCn();
+    // Dropdowns manage their own API calls via app-lazy-dropdown.
+    // Via is a p-multiselect so load its branch options here.
+    this.loadBranchOptions('', 'via');
   }
 
   clearFilters(): void {
@@ -1514,6 +1509,12 @@ export class TransportJobPlanningComponent implements OnInit {
 
   openAdvancedFilters(): void {
     this.isAdvancedFilterVisible = true;
+    if (!this.brOptions || this.brOptions.length === 0) {
+      this.loadBr();
+    }
+    if (!this.cnOptions || this.cnOptions.length === 0) {
+      this.loadCn();
+    }
   }
 
   applyAdvancedFilters(): void {
@@ -3160,14 +3161,18 @@ export class TransportJobPlanningComponent implements OnInit {
     }
     this.commonFunctionService.searchDropdown(endpoint, payload)
       .subscribe((response: any) => {
-        this.eligibleJobs = this.filteredEligibleJobs = (response?.data || []).map((item: any) => this.normalizeJobToTon({
+        const scannedIds = new Set((this.plannedJobs || []).map((job: any) => job.id));
+        const allJobs = (response?.data || []).map((item: any) => this.normalizeJobToTon({
           ...item
         }));
+        this.eligibleJobs = allJobs.filter((job: any) => !scannedIds.has(job.id));
+        this.filteredEligibleJobs = [...this.eligibleJobs];
         this.tableViewMode = 'focus';
         this.focusedTable = 'eligible';
         this.expandedTable = null;
       }, (error: any) => {
         this.eligibleJobs = [];
+        this.filteredEligibleJobs = [];
       });
   }
 
