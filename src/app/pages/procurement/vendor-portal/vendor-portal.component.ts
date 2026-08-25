@@ -195,7 +195,7 @@ export class VendorPortalComponent {
       this.targetTripId = tripId;
       this.showTripViewDialog = true;
     } else {
-      this.utilityService.showInfo('Trip ID not found for this row.');
+      this.utilityService.showInfo('Trip Not found for this bid.');
     }
   }
 
