@@ -1,25 +1,76 @@
 <form *ngIf="gsrnForm" [formGroup]="gsrnForm" class="card w-full mt-1.5 p-8">
     <div class="grid grid-cols-12 gap-4">
-        <!-- Contract fields -->
+        <!-- GSRN Type field -->
         <div class="col-span-3 form-field">
-            <label for="isPo" class="form-label">PO<span style="color: black">*</span></label>
-            <p-dropdown formControlName="isPo" [options]="po" [readonly]="isReadOnly" optionLabel="label"
-                optionValue="value" placeholder="Select po" [showClear]="true"></p-dropdown>
+            <label for="gsrnTypeId" class="form-label">{{ t('label.gsrnType', 'GSRN Type') }}</label>
+            <app-lazy-dropdown
+                id="gsrnTypeId"
+                [endpoint]="gsrnTypeEndpoint"
+                [payload]="gsrnTypePayload"
+                [optionLabel]="'codeValue'"
+                [optionValue]="'id'"
+                [labelField]="'codeValue'"
+                [placeholder]="t('placeholder.selectGsrnType', 'Select GSRN Type')"
+                formControlName="gsrnTypeId"
+                [selectedOptionData]="selectedGsrnTypeOption"
+                (optionSelect)="onGsrnTypeSelect($event)"
+                [disabled]="isReadOnly"
+                class="w-full">
+            </app-lazy-dropdown>
         </div>
 
+        <!-- Tyre Order – shown only when GSRN Type is Claim or Remould -->
+        <div class="col-span-3 form-field" *ngIf="isTyreOrderVisible">
+            <label for="tyreOrderId" class="form-label">
+                {{ t('label.tyreOrder', 'Tyre Order') }} <span style="color: black">*</span>
+            </label>
+            <app-lazy-dropdown
+                id="tyreOrderId"
+                [endpoint]="tyreOrderEndpoint"
+                [payload]="tyreOrderPayload"
+                [optionLabel]="'billNo'"
+                [optionValue]="'id'"
+                [labelField]="'billNo'"
+                [placeholder]="t('placeholder.selectTyreOrder', 'Select Tyre Order')"
+                formControlName="tyreOrderId"
+                [selectedOptionData]="selectedTyreOrderOption"
+                (optionSelect)="onTyreOrderSelect($event)"
+                [disabled]="isReadOnly"
+                class="w-full">
+            </app-lazy-dropdown>
+            <small class="p-error"
+                *ngIf="gsrnForm.get('tyreOrderId')?.invalid && gsrnForm.get('tyreOrderId')?.touched">
+                {{ t('errorMessages.tyreOrderRequired', 'Tyre Order is required') }}
+            </small>
+        </div>
+
+
+
+        <!-- poId – shown only when GSRN Type = PO (isPo is set internally) -->
+
         <div class="form-field col-span-3" *ngIf="gsrnForm.get('isPo')?.value === true">
-            <label for="poId" class="form-label">PO <span style="color: black">*</span></label>
+            <label for="poId" class="form-label">{{ t('label.po', 'PO') }} <span style="color: black">*</span></label>
             <p-dropdown formControlName="poId" [options]="poOptions" [readonly]="isReadOnly" optionLabel="label"
                 optionValue="value" placeholder="Select PO" class="form-dropdown col-span-3"
                 (onFilter)="onPODropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
         </div>
 
-        <div class="form-field col-span-3">
-            <label for="vendorId" class="form-label">Vendor <span style="color: black">*</span></label>
-            <p-dropdown formControlName="vendorId" [options]="vendorOptions"
-                [readonly]="isReadOnly || isAutoFilled['vendorId']" optionLabel="label" optionValue="value"
-                placeholder="Select Vendor" class="form-dropdown col-span-3"
-                (onFilter)="onVendorDropdownTypeahead($event)" filter="true" [showClear]="!(isReadOnly || isAutoFilled['vendorId'])"></p-dropdown>
+        <div class="col-span-3 form-field">
+            <label for="vendorId" class="form-label">{{ t('label.vendor', 'Vendor') }} <span style="color: black">*</span></label>
+            <app-lazy-dropdown
+                id="vendorId"
+                [endpoint]="vendorEndpoint"
+                [payload]="vendorPayload"
+                [optionLabel]="'nameCode'"
+                [optionValue]="'id'"
+                [labelField]="'nameCode'"
+                [placeholder]="t('placeholder.selectVendor', 'Select Vendor')"
+                formControlName="vendorId"
+                [selectedOptionData]="selectedVendorOption"
+                (optionSelect)="selectedVendorOption = $event"
+                [disabled]="isReadOnly || isAutoFilled['vendorId']"
+                class="w-full">
+            </app-lazy-dropdown>
         </div>
 
         <div class="form-field col-span-3">
@@ -30,20 +81,40 @@
                 (onFilter)="onItemGroupDropdownTypeahead($event)" filter="true" [showClear]="!(isReadOnly || isAutoFilled['itemGroupId'])"></p-dropdown>
         </div>
 
-        <div class="form-field col-span-3">
-            <label for="branchId" class="form-label">Branch <span style="color: black">*</span></label>
-            <p-dropdown formControlName="branchId" [options]="branchOptions"
-                [readonly]="isReadOnly || isAutoFilled['branchId']" optionLabel="label" optionValue="value"
-                placeholder="Select Branch" class="form-dropdown col-span-3"
-                (onFilter)="onBranchDropdownTypeahead($event)" filter="true" [showClear]="!(isReadOnly || isAutoFilled['branchId'])"></p-dropdown>
+        <div class="col-span-3 form-field">
+            <label for="branchId" class="form-label">{{ t('label.branch', 'Branch') }} <span style="color: black">*</span></label>
+            <app-lazy-dropdown
+                id="branchId"
+                [endpoint]="branchEndpoint"
+                [payload]="branchPayload"
+                [optionLabel]="'nameCode'"
+                [optionValue]="'id'"
+                [labelField]="'nameCode'"
+                [placeholder]="t('placeholder.selectBranch', 'Select Branch')"
+                formControlName="branchId"
+                [selectedOptionData]="selectedBranchOption"
+                (optionSelect)="onBranchSelect($event)"
+                [disabled]="isReadOnly || isAutoFilled['branchId']"
+                class="w-full">
+            </app-lazy-dropdown>
         </div>
 
-        <div class="form-field col-span-3">
-            <label for="storeId" class="form-label">Store <span style="color: black">*</span></label>
-            <p-dropdown formControlName="storeId" [options]="storeOptions"
-                [readonly]="isReadOnly || isAutoFilled['storeId']" optionLabel="label" optionValue="value"
-                placeholder="Select Store" class="form-dropdown col-span-3"
-                (onFilter)="onStoreDropdownTypeahead($event)" filter="true" [showClear]="!(isReadOnly || isAutoFilled['storeId'])"></p-dropdown>
+        <div class="col-span-3 form-field">
+            <label for="storeId" class="form-label">{{ t('label.store', 'Store') }} <span style="color: black">*</span></label>
+            <app-lazy-dropdown
+                id="storeId"
+                [endpoint]="storeEndpoint"
+                [payload]="storePayload"
+                [optionLabel]="'storeName'"
+                [optionValue]="'id'"
+                [labelField]="'storeName'"
+                [placeholder]="t('placeholder.selectStore', 'Select Store')"
+                formControlName="storeId"
+                [selectedOptionData]="selectedStoreOption"
+                (optionSelect)="selectedStoreOption = $event"
+                [disabled]="isReadOnly || isAutoFilled['storeId']"
+                class="w-full">
+            </app-lazy-dropdown>
         </div>
 
         <div class="form-field col-span-3">
@@ -56,11 +127,22 @@
             </p-datepicker>
         </div>
 
-        <div class="form-field col-span-3">
-            <label for="gsrnBasisId" class="form-label">GSRN Basis <span style="color: black">*</span></label>
-            <p-dropdown formControlName="gsrnBasisId" [options]="gsrnBasisOptions" [readonly]="isReadOnly"
-                optionLabel="label" optionValue="value" placeholder="Select GSRN Basis" class="form-dropdown col-span-3"
-                (onFilter)="onGSRNDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
+        <div class="col-span-3 form-field">
+            <label for="gsrnBasisId" class="form-label">{{ t('label.gsrnBasis', 'GSRN Basis') }} <span style="color: black">*</span></label>
+            <app-lazy-dropdown
+                id="gsrnBasisId"
+                [endpoint]="gsrnBasisEndpoint"
+                [payload]="gsrnBasisPayload"
+                [optionLabel]="'codeValue'"
+                [optionValue]="'id'"
+                [labelField]="'codeValue'"
+                [placeholder]="t('placeholder.selectGsrnBasis', 'Select GSRN Basis')"
+                formControlName="gsrnBasisId"
+                [selectedOptionData]="selectedGsrnBasisOption"
+                (optionSelect)="onGsrnBasisSelect($event)"
+                [disabled]="isReadOnly"
+                class="w-full">
+            </app-lazy-dropdown>
         </div>
 
         <div class="form-field col-span-3"

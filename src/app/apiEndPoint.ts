@@ -851,6 +851,9 @@ export const GSRN_ENDPOINTS = {
     DELETE: 'gsrn/delete-gsrn',
     GET_DETAIL: 'gsrn/details-gsrn'
 };
+export const TYRE_ORDER_TRANSACTION_ENDPOINTS = {
+    SEARCH_ORDER_TYRE: 'tyreOrderTransaction/search-orderTyre'
+};
 export const APPROVAL_ENDPOINTS = {
     GET_ALL: 'approval/search-approval',
     APPROVE: 'approval/approve/',
