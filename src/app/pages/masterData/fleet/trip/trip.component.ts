@@ -328,6 +328,58 @@ export class TripComponent implements OnInit, OnDestroy {
     };
   }
 
+  get activeVehicleEndpoint(): string {
+    if (this.vehicleOwnershipType === 'Dedicated') {
+      return VEHICLE_ENDPOINTS.GET_ALL;
+    }
+    return TRIPSHEET_ENDPOINTS.GET_ALL;
+  }
+
+  get activeVehiclePayload(): any {
+    if (this.vehicleOwnershipType === 'Dedicated') {
+      return {
+        page: 1,
+        limit: 100,
+        sortBy: 'vehicleNumber',
+        sortOrder: 'asc',
+        filters: {
+          ownershipType: 'Dedicated',
+          vehicleStatus: { codeValue: 'Available' }
+        },
+        select: {
+          vendor: { select: { id: true, nameCode: true, name: true } },
+          ownershipType: true,
+          vehicleNumber: true,
+          id: true,
+          drivers: { select: { id: true, nameCode: true } },
+          vehicleStatus: { select: { codeValue: true } }
+        }
+      };
+    }
+    return {
+      page: 1,
+      limit: 25,
+      sortBy: 'vehicle.vehicleNumber',
+      sortOrder: 'asc',
+      filters: { vehicle: { ownershipType: 'Own' }, status: { codeValue: 'Created' } },
+      include: {
+        vehicle: { select: { vehicleNumber: true, vendorId: true, vendor: { select: { nameCode: true, name: true } } } },
+        driver: { select: { nameCode: true } },
+        vendor: { select: { nameCode: true, name: true } },
+        status: { select: { codeValue: true } },
+        branch: { select: { nameCode: true } }
+      }
+    };
+  }
+
+  get activeVehicleOptionLabel(): string {
+    return this.vehicleOwnershipType === 'Dedicated' ? 'vehicleNumber' : 'vehicle.vehicleNumber';
+  }
+
+  get activeVehicleOptionValue(): string {
+    return this.vehicleOwnershipType === 'Dedicated' ? 'id' : 'vehicleId';
+  }
+
   // ─── Lifecycle ────────────────────────────────────────────────────────────────
 
   ngOnInit(): void {
@@ -2856,8 +2908,6 @@ export class TripComponent implements OnInit, OnDestroy {
       vehicleRemarks: ''
     });
     while (this.vendors.length > 0) this.vendors.removeAt(0);
-    if (this.vehicleOwnershipType === 'Own') this.loadVehicle();
-    if (this.vehicleOwnershipType === 'Dedicated') this.loadDedicatedVehicles();
     if (this.vehicleOwnershipType === 'Market' || this.vehicleOwnershipType === 'Contracted') {
       this.loadAllVendorsInto(this.vendors);
       if (existingDate) this.onLastResponseDateChange('vehicle', existingDate);
@@ -2986,7 +3036,65 @@ export class TripComponent implements OnInit, OnDestroy {
     );
   }
 
+  selectedVehicleData: any = null;
+
+  onVehicleOptionSelect(event: any): void {
+    if (!event) {
+      this.selectedVehicleData = null;
+      this.resourceAllocationForm.get('driverId')?.reset();
+      this.resourceAllocationForm.get('vendorId')?.reset();
+      this.driverOptions = [];
+      this.ContractedVendorOptions = [];
+      return;
+    }
+
+    const selectedVehicleData = event?.data || event;
+    this.selectedVehicleData = selectedVehicleData;
+    if (!selectedVehicleData || typeof selectedVehicleData !== 'object') return;
+
+    this.resourceAllocationForm.get('driverId')?.reset();
+    this.resourceAllocationForm.get('vendorId')?.reset();
+
+    if (this.vehicleOwnershipType === 'Own') {
+      const driverObj = selectedVehicleData?.drivers?.length && selectedVehicleData?.drivers[0] || selectedVehicleData?.driver || {};
+      const driverId = selectedVehicleData?.driverId || driverObj?.id || '';
+      const driverNameCode = selectedVehicleData?.driver?.nameCode || driverObj?.nameCode || '';
+      if (driverId) {
+        this.driverOptions = [{ label: driverNameCode, value: driverId }];
+        this.resourceAllocationForm.controls['driverId']?.setValue(driverId);
+      }
+      const settlementId = selectedVehicleData?.id || '';
+      if (settlementId) {
+        this.resourceAllocationForm.controls['settlementId']?.setValue(settlementId);
+      }
+    } else if (this.vehicleOwnershipType === 'Dedicated') {
+      // Driver auto-prefill for Dedicated:
+      const driverObj = selectedVehicleData?.driver || (selectedVehicleData?.drivers?.length && selectedVehicleData?.drivers[0]) || {};
+      const driverId = selectedVehicleData?.driverId || driverObj?.id || '';
+      const driverNameCode = driverObj?.nameCode || selectedVehicleData?.driverName || '';
+      if (driverId) {
+        this.driverOptions = [{ label: driverNameCode, value: driverId }];
+        this.resourceAllocationForm.controls['driverId']?.setValue(driverId);
+      }
+      // Vendor auto-prefill for Dedicated:
+      const vendorObj = selectedVehicleData?.vendor;
+      const vendorId = selectedVehicleData?.vendorId || vendorObj?.id || '';
+      const vendorNameCode = vendorObj?.nameCode || vendorObj?.name || '';
+      if (vendorId) {
+        this.ContractedVendorOptions = [{ label: vendorNameCode, value: vendorId, data: vendorObj }];
+        this.resourceAllocationForm.controls['vendorId']?.setValue(vendorId);
+      }
+    }
+  }
+
   onVehicleChange(event: any): void {
+    if (!event || !event.value) {
+      this.resourceAllocationForm.get('driverId')?.reset();
+      this.resourceAllocationForm.get('vendorId')?.reset();
+      this.driverOptions = [];
+      this.ContractedVendorOptions = [];
+      return;
+    }
     this.resourceAllocationForm.get('driverId')?.reset();
     this.resourceAllocationForm.get('vendorId')?.reset();
     const selectedVehicleData = this.vehicleOptions.find((o) => o.value === event?.value)?.data;
