@@ -148,16 +148,18 @@ export class NonTransportationJobPlanningComponent implements OnInit {
 
   toggleFilter() {
     this.isFilterVisible.update(value => !value);
+    if (this.isFilterVisible()) {
+      if (!this.brOptions || this.brOptions.length === 0) this.loadBr();
+      if (!this.cnOptions || this.cnOptions.length === 0) this.loadCn();
+      if (!this.jobNameOptions || this.jobNameOptions.length === 0) this.loadJobName();
+      if (!this.locationOptions || this.locationOptions.length === 0) this.loadLocation();
+      if (!this.customerOptions || this.customerOptions.length === 0) this.loadCustomer();
+      if (!this.consigneeOptions || this.consigneeOptions.length === 0) this.loadConsignorConsignee();
+    }
   }
 
   initializeOptions(): void {
-    this.loadJobName();
-    this.loadLocation();
-    this.loadGhu();
-    this.loadCustomer();
-    this.loadConsignorConsignee();
-    this.loadBr();
-    this.loadCn();
+    // Options are loaded on-demand when filters are opened.
   }
 
   loadHandlersAndEquipment(): void {
