@@ -203,6 +203,16 @@ export const FLEET_ROUTES: Routes = [
     path: 'happay-master/happay-master-form',
     data: { breadcrumb: 'Happay Master Form' },
     loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
-  }
+  },
+  {
+    path: 'latest-vehicle-without-challan',
+    data: { breadcrumb: 'Latest Vehicle Without Challan' },
+    loadComponent: () => import('./latest-vehicle-without-challan/latest-vehicle-without-challan.component').then((m) => m.LatestVehicleWithoutChallanComponent)
+  },
+  {
+    path: 'vehicle-without-challan',
+    data: { breadcrumb: 'Latest Vehicle Without Challan' },
+    loadComponent: () => import('./vehicle-without-challan/vehicle-without-challan.component').then((m) => m.VehicleWithoutChallanComponent)
+  },
 
 ];

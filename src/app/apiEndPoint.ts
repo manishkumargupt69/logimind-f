@@ -997,6 +997,10 @@ export const TRIPSHEET_ENDPOINTS = {
     OPERATIONAL_CLOSE: `tripSheet/operational-close`,
     FINANCIAL_CLOSE: `tripSheet/financial-close`
 }
+export const VEHICLE_WITHOUT_CHALLAN = {
+    GET_VEHICLE: 'vehicleWithoutChallan/search-history',
+    LATEST_VEHICLE: 'vehicleWithoutChallan/search-lastStatus'
+}
 export const SUB_EVENT_ENDPOINTS = {
     ADD: `subEvent/add-subEvent`,
     GET_ALL: `subEvent/search-subEvent`,

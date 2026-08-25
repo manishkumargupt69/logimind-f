@@ -21,6 +21,7 @@ import {
   TRIP_ENDPOINTS,
   TRIPSHEET_ENDPOINTS,
   HAPPAY_MASTER_ENDPOINTS,
+  VEHICLE_WITHOUT_CHALLAN,
 } from '@/apiEndPoint';
 
 @Injectable({
@@ -190,7 +191,7 @@ export class FleetService {
   }
 
   // vehicle status logs
-  getVehicleStatusLogs(id: string, payload:any={}): Observable<any> {
+  getVehicleStatusLogs(id: string, payload: any = {}): Observable<any> {
     return this.apiClient.post(`${VEHICLE_ENDPOINTS.GET_DETAIL}/${id}`, payload);
   }
 
@@ -221,6 +222,14 @@ export class FleetService {
 
   deleteHappayMaster(id: string): Observable<any> {
     return this.apiClient.delete(`${HAPPAY_MASTER_ENDPOINTS.DELETE}/${id}`);
+  }
+
+  getLatestVehicleWithoutChallan(payload: any): Observable<any> {
+    return this.apiClient.post(VEHICLE_WITHOUT_CHALLAN.LATEST_VEHICLE, payload);
+  }
+
+  getVehicleWithoutChallan(payload: any): Observable<any> {
+    return this.apiClient.post(VEHICLE_WITHOUT_CHALLAN.GET_VEHICLE, payload);
   }
 
 }
