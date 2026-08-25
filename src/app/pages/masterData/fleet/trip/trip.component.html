@@ -351,17 +351,22 @@
                     </div>
 
                     <!-- Own / Dedicated: Vehicle -->
-                    <div *ngIf="vehicleOwnershipType === 'Own' || vehicleOwnershipType === 'Dedicated'"
-                      class="flex flex-col w-full">
-                      <label for="vehicleId" class="mb-2 text-sm font-medium text-gray-700">
+                    <div *ngIf="vehicleOwnershipType === 'Own' || vehicleOwnershipType === 'Dedicated'" class="flex flex-col w-full">
+                      <label class="mb-2 text-sm font-medium text-gray-700">
                         {{ t('label.vehicle', 'Vehicle') }}<span class="text-red-500 ml-0.5">*</span>
                       </label>
-                      <p-select id="vehicleId" [options]="vehicleOptions" formControlName="vehicleId"
-                        placeholder="{{ t('placeholder.selectVehicle', 'Select a vehicle') }}" optionLabel="label"
-                        optionValue="value" [showClear]="true" [filter]="true" appendTo="body" class="w-full"
-                        (onChange)="onVehicleChange($event)"
-                        (onFilter)="onVehicleFilter($event)">
-                      </p-select>
+                      <app-lazy-dropdown
+                        formControlName="vehicleId"
+                        [endpoint]="activeVehicleEndpoint"
+                        [payload]="activeVehiclePayload"
+                        [optionLabel]="activeVehicleOptionLabel"
+                        [optionValue]="activeVehicleOptionValue"
+                        [selectedOptionData]="selectedVehicleData"
+                        placeholder="{{ t('placeholder.selectVehicle', 'Select a vehicle') }}"
+                        [readonly]="readOnly"
+                        (optionSelect)="onVehicleOptionSelect($event)"
+                        (onChange)="onVehicleOptionSelect($event)">
+                      </app-lazy-dropdown>
                       <div class="text-red-500 text-xs mt-1.5 min-h-[1rem]" *ngIf="!resourceAllocationForm.get('vehicleId')?.value
                               && resourceAllocationForm.get('vehicleId')?.touched">
                         {{ t('errorMessages.vehicleIsRequired', 'Vehicle is required') }}
