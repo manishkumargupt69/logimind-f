@@ -235,6 +235,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "confirmRemovePreventive": "Are you sure you want to remove this preventive work item?",
         "removePreventiveDesc": "Please provide a reason for removing this preventive maintenance item.",
         "confirmSubmitTyreJobSheet": "Are you sure you want to submit this Tyre JobSheet?",
+        "confirmSubmitGatePass": "Do you really want to submit this Gate Pass?",
         "deleteTyreJobSheetConfirm": "Are you sure you want to delete this Tyre JobSheet?",
         "confirmClearAllWp": "Are you sure you want to clear all Current Wheel Positions on this JobSheet?"
     },
@@ -271,6 +272,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "completionChecklist": "Completion Checklist"
     },
     "buttons": {
+        "viewSerials": "View Serials",
         "consumeMaterial": "Consume Material",
         "traceTyre": "Trace Tyre",
         "updateStockStatus": "Update Stock Status",
@@ -764,9 +766,18 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "enterSaleAmount": "Enter sale amount",
         "enterClaimRemarks": "Enter claim remarks",
         "selectOrderDate": "Select Order Date",
-        "selectWp": "Select WP"
+        "selectWp": "Select WP",
+        "selectReturnable": "Select Returnable",
+        "searchSerials": "Search serial numbers...",
+        "enterSerialNo": "Enter serial number..."
     },
     "label": {
+        "entered": "Entered",
+        "serials": "Serials",
+        "totalSerials": "Total Serials",
+        "vendorAddress": "Vendor Address",
+        "totalDispatchQty": "Total Dispatch Qty",
+        "totalGatePassValue": "Total Gate Pass Value",
         "wpAssignedCount": "WP Assigned: {assigned} / {total}",
         "wpUnassignedCount": "{count} Unassigned",
         "allAssigned": "All Assigned",
@@ -2325,7 +2336,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "noTeamMembersForRole": "No team members available for this role. Please select a role first or check vendor team.",
         "onlyMembersAvailable": "member(s) available for this role",
         "noSerialsForEquipment": "No serials available for this equipment. Please select equipment first or check vendor inventory.",
-        "onlySerialsAvailable": "serial(s) available"
+        "onlySerialsAvailable": "serial(s) available",
+        "noLineItemsAdded": "No line items added yet.",
+        "noSerialsAvailable": "No serial numbers available for this item."
     },
     "auth": {
         "verify": "VERIFY NOW",
@@ -2386,7 +2399,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "autoFilledFromLastWp": "Successfully auto-filled {count} wheel positions from Last WP.",
         "noLastWpToAutoFill": "No valid unassigned Last WP positions found to auto-fill.",
         "allWpCleared": "All Current Wheel Positions have been cleared.",
-        "wpReassigned": "Wheel position '{code}' was reassigned from Tyre {fromTyre} to Tyre {toTyre}."
+        "wpReassigned": "Wheel position '{code}' was reassigned from Tyre {fromTyre} to Tyre {toTyre}.",
+        "gatePassAddedSuccess": "Gate Pass created successfully.",
+        "gatePassUpdatedSuccess": "Gate Pass updated successfully."
     },
     "meta": {
         "lang": "en",
