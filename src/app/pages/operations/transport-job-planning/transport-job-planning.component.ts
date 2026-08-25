@@ -1448,14 +1448,9 @@ export class TransportJobPlanningComponent implements OnInit {
 
 
   initializeOptions(): void {
-    this.loadownershipType();
-    this.loadBranchOptions();
-    this.loadJobName();
-    this.loadGhu();
-    this.loadCustomer();
-    this.loadConsignorConsignee();
-    this.loadBr();
-    this.loadCn();
+    // Dropdowns manage their own API calls via app-lazy-dropdown.
+    // Via is a p-multiselect so load its branch options here.
+    this.loadBranchOptions('', 'via');
   }
 
   clearFilters(): void {
@@ -1514,6 +1509,12 @@ export class TransportJobPlanningComponent implements OnInit {
 
   openAdvancedFilters(): void {
     this.isAdvancedFilterVisible = true;
+    if (!this.brOptions || this.brOptions.length === 0) {
+      this.loadBr();
+    }
+    if (!this.cnOptions || this.cnOptions.length === 0) {
+      this.loadCn();
+    }
   }
 
   applyAdvancedFilters(): void {
