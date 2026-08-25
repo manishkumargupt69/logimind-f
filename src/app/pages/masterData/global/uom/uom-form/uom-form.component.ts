@@ -1,9 +1,8 @@
 import { TranslationService } from '@/core/i18n/translation.service';
 import { Component, OnInit, inject } from '@angular/core';
 import { UtilityService } from 'src/app/layout/service/utility.service';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { ReactiveFormsModule } from '@angular/forms';
 import { InputTextModule } from 'primeng/inputtext';
 import { ButtonModule } from 'primeng/button';
 import { DropdownModule } from 'primeng/dropdown';
@@ -16,6 +15,8 @@ import { CommonFunctionService } from 'src/app/shared/services/common-function.s
 import { CheckboxModule } from 'primeng/checkbox';
 import { primeNgModules } from '@/importPrimeNg';
 import { GlobalService } from '../../global.service';
+import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
+import { QUICK_CODE_ENDPOINTS } from '@/apiEndPoint';
 
 @Component({
   selector: 'app-uom-form',
@@ -28,27 +29,34 @@ import { GlobalService } from '../../global.service';
     DropdownModule,
     CheckboxModule,
     ChipsModule,
-    primeNgModules
+    primeNgModules,
+    LazyDropdownComponent
   ],
   templateUrl: './uom-form.component.html',
   styleUrl: './uom-form.component.scss'
 })
 
-export class UomFormComponent {
+export class UomFormComponent implements OnInit {
   readonly translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
   private utilityService = new UtilityService();
   editForm!: FormGroup;
-  typeOptions: any[] = [];
   addEditType: 'Save' | 'Update' = 'Save';
   tabularFieldData: { [key: string]: any[] } = {};
   isReadOnly = false;
-  endpoints = {
-    quickCode: 'quick/search-generalCode',
-  };
   chipOptions: any[] = [];
   clientId: number | string = '';
   selectedData: any = null;
+  typeEndpoint = QUICK_CODE_ENDPOINTS.GET_ALL;
+  selectedTypeOption: any = null;
+
+  get typePayload(): any {
+    return {
+      filters: { codeType: 'UOMType' },
+      sortBy: 'codeValue',
+      sortOrder: 'asc'
+    };
+  }
 
   constructor(
     private fb: FormBuilder,
@@ -71,7 +79,6 @@ export class UomFormComponent {
     this.selectedData = state?.row || null;
     if (state && state.row) {
       this.addEditType = 'Update';
-      // If editing, fetch detail and patch form
       this.globalService.detailUom(state.row.id, {
         include: {
           type: { select: { id: true, codeValue: true } }
@@ -83,6 +90,12 @@ export class UomFormComponent {
           description: data.description || '',
           options: data.options || []
         });
+        if (data.typeId) {
+          this.selectedTypeOption = {
+            id: data.typeId,
+            codeValue: data.type?.codeValue || ''
+          };
+        }
 
         this.selectedData = data?.optionDetails?.length ? data : this.selectedData;
 
@@ -109,7 +122,6 @@ export class UomFormComponent {
       this.isReadOnly = true;
       this.editForm.disable({ emitEvent: false });
     }
-    this.loadTypeOptions();
   }
 
   onSubmit() {
@@ -133,24 +145,20 @@ export class UomFormComponent {
       if (id) {
         this.globalService.updateUom(id, data).subscribe({
           next: (response: any) => {
-            // ✅ API response as-is (no uiLabel)
             this.utilityService.showSuccess(response?.data?.message || response?.message);
             this.router.navigate(['/masterData/global/uom']);
           },
           error: (err: any) => {
-            // ✅ API error as-is (no uiLabel)
             this.utilityService.showError(err?.error?.message || err?.message);
           }
         });
       } else {
         this.globalService.addUom(data).subscribe({
           next: (response: any) => {
-            // ✅ API response as-is (no uiLabel)
             this.utilityService.showSuccess(response?.data?.message || response?.message);
             this.router.navigate(['/masterData/global/uom']);
           },
           error: (err: any) => {
-            // ✅ API error as-is (no uiLabel)
             this.utilityService.showError(err?.error?.message || err?.message);
           }
         });
@@ -158,36 +166,12 @@ export class UomFormComponent {
     }
   }
 
-  loadTypeOptions() {
-    this.globalService.getQuickCode({
-      filters: { codeType: 'UOMType' },
-      sortBy: 'codeValue', sortOrder: 'asc'
-    }).subscribe((res: any) => {
-      this.typeOptions = (res?.data?.data || []).map((item: any) => ({
-        label: item.codeValue,
-        value: item.id
-      }));
-    });
+  onTypeValueChange(typeId: any): void {
+    this.editForm.get('typeId')?.setValue(typeId);
+    this.editForm.get('typeId')?.markAsTouched();
   }
 
-  onTypeDropdownTypeahead(event: any) {
-    const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrls.api}${this.endpoints.quickCode}`;
-    this.commonFunctionService.typeaheadDropdown(
-      endpoint,
-      searchTerm,
-      'codeValue',
-      { filters: { codeType: 'UOMType' }, sortBy: 'codeValue', sortOrder: 'asc' }
-    ).subscribe((res: any) => {
-      const arr = res?.data?.data || [];
-      this.typeOptions = arr.map((s: any) => ({
-        value: s.id,
-        label: s.codeValue,
-      }));
-    });
+  onTypeSelect(option: any): void {
+    this.selectedTypeOption = option;
   }
 }
-
-
-
-
