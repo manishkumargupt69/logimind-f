@@ -190,7 +190,12 @@ export class GsrnComponent {
     }
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
-    if (selected && selected.codeValue === 'Submitted') {
+    const statusCode = selected?.status?.codeValue || selected?.codeValue || (typeof selected?.status === 'string' ? selected?.status : '');
+    if (statusCode === 'Approved') {
+      this.utilityService.showWarn("You cannot edit this GSRN because it is already approved.");
+      return;
+    }
+    if (statusCode === 'Submitted' || selected?.submit === true) {
       this.utilityService.showWarn("You can't edit this form because it has already been submitted.");
       return;
     }

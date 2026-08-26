@@ -7,18 +7,14 @@
   [totalItems]="totalItems"
   [page]="lastPayload.page"
   [limit]="lastPayload.limit"
-  (add)="addData()"
-  (edit)="editData($event)"
   (view)="viewData($event)"
   [showActionToolbar]="true"
   [showGlobalSearch]="true"
   [showPagination]="true"
   (payloadChange)="onTablePayload($event)"
-  [showAdd]="showAdd"
-  [showEdit]="showEdit"
-  [showDelete]="showDelete"
+  [showAdd]="false"
+  [showEdit]="false"
+  [showDelete]="false"
   [showView]="showView"
-  [printConfig]="printConfig"
-  moduleName="fleet-maintenance"
-  componentName="gate-pass">
+  [printConfig]="printConfig">
 </app-master-list>

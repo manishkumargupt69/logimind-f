@@ -427,9 +427,10 @@ export class TransportJobPlanningComponent implements OnInit {
       const balanceWeight = Number(segment.balanceWeight || 0);
       const isMaxBalanceWeight = maxBalanceWeight > 0 && balanceWeight === maxBalanceWeight;
       const hasCoords = this.isValidCoordinatePair(segment.lat, segment.lng);
-      const etaKmText = hasCoords && (segment.duration || segment.distance)
+      const isLast = index === total - 1;
+      const etaKmText = !isLast && hasCoords && (segment.duration || segment.distance)
         ? this.formatSegmentEtaKm(segment.duration, segment.distance)
-        : '0';
+        : '-';
       const sequenceCode = total <= 1 || index === 0 ? 'S' : index === total - 1 ? 'D' : `${index}`;
       return {
         ...segment,
@@ -716,10 +717,15 @@ export class TransportJobPlanningComponent implements OnInit {
     };
   }
 
-  onOwnershipTypeChange(event: any): void {
-    const selectedOption = this.ownershipOptions.find((o) => o.value === event?.value);
-    this.vehicleOwnershipType = selectedOption?.label || '';
-    this.selectedOwnershipOption = selectedOption ? { id: selectedOption.value, codeValue: selectedOption.label } : null;
+  onOwnershipTypeOptionSelect(option: any): void {
+    if (option) {
+      const selectedData = option.data || option;
+      this.vehicleOwnershipType = selectedData.codeValue || '';
+      this.selectedOwnershipOption = { id: selectedData.id, codeValue: selectedData.codeValue };
+    } else {
+      this.vehicleOwnershipType = '';
+      this.selectedOwnershipOption = null;
+    }
     this.vehicleOptions = [];
     this.driverOptions = [];
     this.hubLoadingForm.patchValue({ vehicleId: null, driverId: null, settlementId: null });
@@ -2264,9 +2270,12 @@ export class TransportJobPlanningComponent implements OnInit {
     let runningBalance = 0;
     this.routeSegments = this.routePath.map((point, index) => {
       runningBalance += Number(point.pickupWeight || 0) - Number(point.deliveryWeight || 0);
+      const isLast = index === sanitizedPath.length - 1;
       return {
         rowKey: this.buildRouteRowKey(point, index),
         ...point,
+        distance: isLast ? 0 : point.distance,
+        duration: isLast ? 0 : point.duration,
         balanceWeight: runningBalance
       };
     });
@@ -2280,8 +2289,8 @@ export class TransportJobPlanningComponent implements OnInit {
       lng: Number(segment.lng),
       pickupWeight: Number(segment.pickupWeight || 0),
       deliveryWeight: Number(segment.deliveryWeight || 0),
-      distance: Number(segment.distance || 0), // in meters
-      duration: Number(segment.duration || 0), // in seconds
+      distance: index === total - 1 ? 0 : Number(segment.distance || 0), // in meters
+      duration: index === total - 1 ? 0 : Number(segment.duration || 0), // in seconds
       balanceWeight: Number(segment.balanceWeight || 0),
       loadCns: this.normalizeCnList(segment.loadCns),
       unloadCns: this.normalizeCnList(segment.unloadCns),
