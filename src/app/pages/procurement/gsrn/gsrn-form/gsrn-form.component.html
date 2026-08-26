@@ -194,6 +194,7 @@
             <ng-template pTemplate="header">
                 <tr>
                     <th>Sr No</th>
+                    <th *ngIf="isClaim">{{ t('label.sameTyre', 'Same Tyre') }}</th>
                     <th>Tyre #</th>
                     <th>Item Code</th>
                     <th>Make</th>
@@ -206,6 +207,8 @@
                     <th>GSRN Qty</th>
                     <th>GSRN UOM</th>
                     <th *ngIf="isRemould">Amount</th>
+                    <th *ngIf="isClaim">{{ t('label.claimAmount', 'Claim Amount') }}</th>
+                    <th *ngIf="isClaim">{{ t('label.serialNumber', 'Serial Number') }}</th>
                     <th>Stock Status</th>
                     <th>Inventory Status</th>
                     <th>Remarks</th>
@@ -214,6 +217,9 @@
             <ng-template pTemplate="body" let-detail let-i="rowIndex">
                 <tr [formGroup]="detail">
                     <td>{{ detail.get('srNo')?.value }}</td>
+                    <td *ngIf="isClaim">
+                        <p-checkbox [binary]="true" formControlName="sameTyre" [disabled]="isReadOnly"></p-checkbox>
+                    </td>
                     <td>{{ detail.get('tyreNumber')?.value }}</td>
                     <td>{{ detail.get('itemCode')?.value }}</td>
                     <td>{{ detail.get('make')?.value }}</td>
@@ -228,15 +234,14 @@
                     <td *ngIf="isRemould">
                         <input type="number" formControlName="amount" class="tableInput" [readonly]="isReadOnly" placeholder="Enter Amount" />
                     </td>
-                    <td>
-                        <p-dropdown formControlName="itemStatusId" [options]="itemStatusOptions" optionLabel="label"
-                            optionValue="value" class="w-full" appendTo="body" placeholder="Select Status" [disabled]="isReadOnly"></p-dropdown>
+                    <td *ngIf="isClaim">
+                        <input type="number" formControlName="claimAmount" class="tableInput" [readonly]="isReadOnly || detail.get('sameTyre')?.value" [placeholder]="t('placeholder.enterClaimAmount', 'Enter Claim Amount')" />
                     </td>
-                    <td>
-                        <p-dropdown formControlName="invStatusId" [options]="inventoryOptions" optionLabel="label"
-                            optionValue="value" class="w-full" appendTo="body" [disabled]="isReadOnly"
-                            placeholder="Select Inventory"></p-dropdown>
+                    <td *ngIf="isClaim">
+                        <input type="text" formControlName="serialNumber" class="tableInput" [readonly]="isReadOnly || detail.get('sameTyre')?.value" [placeholder]="t('placeholder.enterSerialNumber', 'Enter Serial Number')" />
                     </td>
+                    <td>{{ getItemStatusLabel(detail.get('itemStatusId')?.value) || detail.get('stockStatus')?.value }}</td>
+                    <td>{{ getInventoryStatusLabel(detail.get('invStatusId')?.value) || detail.get('inventoryStatus')?.value }}</td>
                     <td>
                         <input type="text" formControlName="remarks" class="tableInput" [readonly]="isReadOnly" placeholder="Enter Remarks" />
                     </td>

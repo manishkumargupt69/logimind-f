@@ -134,13 +134,18 @@ export class GsrnFormComponent {
 
   /** Payload for Tyre Order lazy dropdown – changes based on selected GSRN type */
   get tyreOrderPayload(): any {
-    const orderType = this.selectedGsrnTypeCodeValue; // 'Claim' | 'Remould'
+    const orderType = this.isClaim ? 'Claim' : (this.isRemould ? 'Remould' : this.selectedGsrnTypeCodeValue);
     return {
       page: 1,
       limit: 10,
       sortBy: "billNo",
       sortOrder: "asc",
-      filters: { orderType },
+      filters: {
+        orderType,
+        status: {
+          codeValue: "Dispatched"
+        }
+      },
       select: {
         id: true,
         billNo: true,
@@ -174,15 +179,21 @@ export class GsrnFormComponent {
     return (this.selectedGsrnTypeOption?.codeValue ?? '').trim();
   }
 
-  /** True when the Tyre Order dropdown should be visible (Claim or Remould). */
-  get isTyreOrderVisible(): boolean {
-    const cv = this.selectedGsrnTypeCodeValue;
-    return cv === GSRN_TYPE_FILTER.CLAIM || cv === GSRN_TYPE_FILTER.REMOULD;
+  /** True when the selected GSRN Type is Claim. */
+  get isClaim(): boolean {
+    const cv = this.selectedGsrnTypeCodeValue.toLowerCase();
+    return cv === 'claim' || cv === 'claimed';
   }
 
   /** True when the selected GSRN Type is Remould. */
   get isRemould(): boolean {
-    return this.selectedGsrnTypeCodeValue === GSRN_TYPE_FILTER.REMOULD;
+    const cv = this.selectedGsrnTypeCodeValue.toLowerCase();
+    return cv === 'remould' || cv === 'remold';
+  }
+
+  /** True when the Tyre Order dropdown should be visible (Claim or Remould). */
+  get isTyreOrderVisible(): boolean {
+    return this.isClaim || this.isRemould;
   }
 
   get tyreOrderLines(): FormArray {
@@ -256,8 +267,10 @@ export class GsrnFormComponent {
         this.loadPoOptions();
       } else {
         this.poOptions = [];
-        this.gsrnForm.get('poId')?.setValue(null);
-        this.isAutoFilled = {};
+        this.gsrnForm.get('poId')?.setValue(null, { emitEvent: false });
+        if (!this.isTyreOrderVisible) {
+          this.isAutoFilled = {};
+        }
         this.poDetailsTable.clear();
       }
     });
@@ -294,7 +307,7 @@ export class GsrnFormComponent {
             });
           }, 0);
         }
-      } else {
+      } else if (this.gsrnForm.get('isPo')?.value === true) {
         this.selectedVendorOption = null;
         this.selectedBranchOption = null;
         this.selectedStoreOption = null;
@@ -918,6 +931,24 @@ export class GsrnFormComponent {
     }
     return null;
   }
+  private extractSerialNumbers(detail: any): string[] {
+    if (!detail) return [];
+    if (Array.isArray(detail.gsrnSerial) && detail.gsrnSerial.length > 0) {
+      const list = detail.gsrnSerial.map((s: any) => s?.serialNo ?? s).filter(Boolean);
+      if (list.length > 0) return list.map((s: any) => String(s));
+    }
+    if (Array.isArray(detail.serialNo) && detail.serialNo.length > 0) {
+      const list = detail.serialNo.filter(Boolean);
+      if (list.length > 0) return list.map((s: any) => String(s));
+    }
+    if (detail.serialNumber && String(detail.serialNumber).trim() !== '') {
+      return [String(detail.serialNumber).trim()];
+    }
+    if (detail.serialNo && typeof detail.serialNo === 'string' && detail.serialNo.trim() !== '') {
+      return [detail.serialNo.trim()];
+    }
+    return [];
+  }
 
   private createPoDetailFormGroup(row: any, gsrnRow: any = {}): FormGroup {
     const availableId = this.getAvailableInventoryStatusId();
@@ -930,7 +961,7 @@ export class GsrnFormComponent {
     } else if (row.itemName) {
       itemLabel = row.itemName;
     }
-    const serialArray: string[] = Array.isArray(gsrnRow.gsrnSerial) ? gsrnRow.gsrnSerial.map((s: any) => s.serialNo) : [];
+    const serialArray: string[] = this.extractSerialNumbers(gsrnRow);
     return this.fb.group({
       srNo: [{ value: row.srNumber, disabled: true }],
       itemId: [{ value: row.itemId, disabled: true }],
@@ -1064,7 +1095,7 @@ export class GsrnFormComponent {
         itemObj = found.fullData;
       }
     }
-    const serialArray: string[] = Array.isArray(row.gsrnSerial) ? row.gsrnSerial.map((s: any) => s.serialNo) : [];
+    const serialArray: string[] = this.extractSerialNumbers(row);
     return this.fb.group({
       srNo: idx !== undefined ? idx + 1 : row.srNo ?? '',
       itemId: row.itemId ?? null,
@@ -1213,10 +1244,30 @@ export class GsrnFormComponent {
       }
       gsrnDetails = this.tyreOrderLines.controls.map(ctrl => {
         const val = ctrl.getRawValue();
-        const amount = Number(val.amount ?? val.claimAmount ?? val.gsrnRate ?? 0);
+        const sameTyre = !!val.sameTyre;
+        const amount = sameTyre ? 0 : Number(val.amount ?? val.claimAmount ?? val.gsrnRate ?? 0);
         const gsrnQty = Number(val.gsrnQty ?? 1);
-        const gsrnRate = Number(val.gsrnRate ?? (gsrnQty > 0 ? amount / gsrnQty : amount));
+        const gsrnRate = sameTyre ? 0 : Number(val.gsrnRate ?? (gsrnQty > 0 ? amount / gsrnQty : amount));
+
+        let serialNo: string[] = [];
+        if (sameTyre) {
+          if (val.tyreNumber) {
+            serialNo = [val.tyreNumber];
+          } else if (Array.isArray(val.serialNo) && val.serialNo.length > 0) {
+            serialNo = val.serialNo.filter((s: any) => String(s).trim() !== '');
+          }
+        } else {
+          if (Array.isArray(val.serialNo) && val.serialNo.length > 0) {
+            serialNo = val.serialNo.filter((s: any) => String(s).trim() !== '');
+          } else if (val.serialNumber && String(val.serialNumber).trim() !== '') {
+            serialNo = [String(val.serialNumber).trim()];
+          } else if (this.isRemould && val.tyreNumber) {
+            serialNo = [val.tyreNumber];
+          }
+        }
+
         return {
+          ...(val.id ? { id: val.id } : {}),
           srNo: val.srNo,
           itemId: val.itemId,
           itemCode: val.itemCode,
@@ -1224,16 +1275,20 @@ export class GsrnFormComponent {
           itemGroupId: val.itemGroupId,
           itemDescription: val.itemDescription || 'For Tyre Module',
           tyreId: val.tyreId,
+          sameTyre: sameTyre,
           poUom: val.poUom || 'Each',
           poQuantity: val.poQuantity || 1,
+          receivedQty: 1,
+          balanceQty: 0,
           gsrnQty: gsrnQty,
           gsrnUom: val.gsrnUom || 'Each',
           gsrnRate: gsrnRate,
           amount: amount,
+          claimAmount: amount,
           itemStatusId: val.itemStatusId,
           invStatusId: val.invStatusId,
           remarks: val.remarks || '',
-          serialNo: Array.isArray(val.serialNo) ? val.serialNo : (val.tyreNumber ? [val.tyreNumber] : [])
+          serialNo: serialNo
         };
       });
     } else {
@@ -1383,7 +1438,7 @@ export class GsrnFormComponent {
   /**
    * Fetches Tyre Order details including tyres list and populates tyreOrderLines.
    */
-  loadTyreOrderDetail(tyreOrderId: string): void {
+  loadTyreOrderDetail(tyreOrderId: string, existingGsrnDetails?: any[]): void {
     const payload = {
       include: {
         tyres: {
@@ -1439,59 +1494,150 @@ export class GsrnFormComponent {
         const availableInvId = this.getAvailableInventoryStatusId() ?? (this.inventoryOptions[0]?.value || null);
         const availableStockId = this.getAvailableStockStatusId() ?? (this.itemStatusOptions[0]?.value || null);
 
+        if (orderData.billNo && (!this.selectedTyreOrderOption || !this.selectedTyreOrderOption.billNo)) {
+          this.selectedTyreOrderOption = {
+            id: orderData.id || tyreOrderId,
+            billNo: orderData.billNo,
+            ...orderData
+          };
+        }
+        if (!this.selectedVendorOption && orderData.vendor) {
+          this.selectedVendorOption = orderData.vendor;
+        }
+        if (!this.selectedBranchOption && (orderData.location || orderData.branch)) {
+          this.selectedBranchOption = orderData.location || orderData.branch;
+        }
+        if (!this.selectedStoreOption && orderData.store) {
+          this.selectedStoreOption = orderData.store;
+        }
+
         this.tyreOrderLines.clear();
         tyres.forEach((item: any, index: number) => {
           const tyre = item.tyre || {};
           const tyreItem = tyre.tyreItem || {};
-          const gsrnRate = item.claimAmount ?? item.saleAmount ?? 0;
-          const gsrnQty = 1;
-          const serialNo = tyre.tyreNumber ? [tyre.tyreNumber] : [];
+          const tyreNumber = tyre.tyreNumber || '';
+          const targetTyreId = item.tyreId || tyre.id;
+
+          // Accurately match existing detail by tyreId first, then by srNo or index
+          let existingDetail: any = null;
+          if (targetTyreId && existingGsrnDetails?.length) {
+            existingDetail = existingGsrnDetails.find((d: any) => d.tyreId === targetTyreId);
+          }
+          if (!existingDetail && existingGsrnDetails?.length) {
+            existingDetail = existingGsrnDetails.find((d: any) => d.srNo === (index + 1)) || existingGsrnDetails[index];
+          }
+
+          const serialList = this.extractSerialNumbers(existingDetail);
+          const existingSerial = serialList[0] || '';
+
+          const sameTyre = existingDetail?.sameTyre != null
+            ? Boolean(existingDetail.sameTyre)
+            : (existingDetail?.isSameTyre != null
+                ? Boolean(existingDetail.isSameTyre)
+                : (this.isClaim && !!tyreNumber && existingSerial === tyreNumber));
+
+          const initialClaimAmount = existingDetail != null
+            ? Number(existingDetail.claimAmount ?? existingDetail.amount ?? existingDetail.gsrnRate ?? 0)
+            : (this.isRemould ? 0 : (item.claimAmount ?? 0));
+
+          const initialAmount = existingDetail != null
+            ? Number(existingDetail.amount ?? existingDetail.claimAmount ?? existingDetail.gsrnRate ?? 0)
+            : (this.isRemould ? 0 : (item.claimAmount ?? 0));
+
+          const initialRate = existingDetail != null
+            ? Number(existingDetail.gsrnRate ?? existingDetail.amount ?? existingDetail.claimAmount ?? 0)
+            : (this.isRemould ? 0 : (item.claimAmount ?? 0));
+
+          const initialSerialNumber = this.isRemould
+            ? (existingSerial || tyreNumber || '')
+            : (sameTyre ? tyreNumber : (existingSerial || ''));
+
+          const initialSerialNo: string[] = sameTyre
+            ? (tyreNumber ? [tyreNumber] : [])
+            : (this.isRemould
+                ? (existingSerial ? [existingSerial] : (tyreNumber ? [tyreNumber] : []))
+                : (initialSerialNumber ? [initialSerialNumber] : (existingSerial ? [existingSerial] : [])));
+
+          const remarksVal = existingDetail?.remarks != null ? existingDetail.remarks : (item.remarks ?? '');
 
           const group = this.fb.group({
+            id: [existingDetail?.id || null],
             srNo: [index + 1],
             orderId: [item.orderId || tyreOrderId],
             tyreOrderItemId: [item.id || null],
-            tyreId: [item.tyreId || tyre.id || null],
-            tyreNumber: [tyre.tyreNumber || ''],
-            make: [tyre.make || ''],
+            tyreId: [targetTyreId || null],
+            sameTyre: [sameTyre],
+            tyreNumber: [tyreNumber],
+            make: [tyre.make || existingDetail?.make || ''],
             model: [tyre.model || ''],
             size: [tyre.size || ''],
             totalKms: [tyre.totalKms ?? 0],
             currentKms: [tyre.currentKms ?? 0],
             currentDepth: [tyre.currentDepth ?? null],
             life: [tyre.life ?? 0],
-            itemId: [tyreItem.id || null, Validators.required],
-            itemCode: [tyreItem.itemCode || ''],
-            itemSubGroupId: [tyreItem.itemSubGroupId || null],
-            itemGroupId: [tyreItem.itemGroupId || null],
-            itemDescription: ['For Tyre Module'],
+            itemId: [tyreItem.id || existingDetail?.itemId || null, Validators.required],
+            itemCode: [tyreItem.itemCode || existingDetail?.itemCode || ''],
+            itemSubGroupId: [tyreItem.itemSubGroupId || existingDetail?.itemSubGroupId || null],
+            itemGroupId: [tyreItem.itemGroupId || existingDetail?.itemGroupId || null],
+            itemDescription: [existingDetail?.itemDescription || 'For Tyre Module'],
             poUom: ['Each'],
             poQuantity: [1],
-            gsrnQty: [gsrnQty],
-            gsrnUom: ['Each'],
-            gsrnRate: [gsrnRate, [Validators.min(0)]],
-            claimAmount: [gsrnRate, [Validators.min(0)]],
-            amount: [gsrnQty * gsrnRate, [Validators.required, Validators.min(0)]],
-            itemStatusId: [availableStockId, Validators.required],
-            invStatusId: [availableInvId, Validators.required],
-            stockStatus: [tyre.stockStatus?.nameCode || tyre.stockStatus?.status || ''],
-            inventoryStatus: [tyre.inventoryStatus?.nameCode || tyre.inventoryStatus?.status || ''],
-            remarks: [item.remarks ?? ''],
-            serialNo: [serialNo]
+            receivedQty: [1],
+            balanceQty: [0],
+            gsrnQty: [existingDetail?.gsrnQty ?? 1],
+            gsrnUom: [existingDetail?.gsrnUom ?? 'Each'],
+            gsrnRate: [sameTyre ? 0 : initialRate, [Validators.min(0)]],
+            claimAmount: [sameTyre ? 0 : initialClaimAmount, [Validators.min(0)]],
+            amount: [sameTyre ? 0 : initialAmount, [Validators.required, Validators.min(0)]],
+            serialNumber: [initialSerialNumber],
+            itemStatusId: [existingDetail?.itemStatusId ?? availableStockId, Validators.required],
+            invStatusId: [existingDetail?.invStatusId ?? availableInvId, Validators.required],
+            stockStatus: [existingDetail?.itemStatus?.nameCode || existingDetail?.itemStatus?.status || tyre.stockStatus?.nameCode || tyre.stockStatus?.status || ''],
+            inventoryStatus: [existingDetail?.invStatus?.nameCode || tyre.inventoryStatus?.nameCode || tyre.inventoryStatus?.status || ''],
+            remarks: [remarksVal],
+            serialNo: this.fb.control<string[]>(initialSerialNo)
+          });
+
+          group.get('sameTyre')?.valueChanges.subscribe((isSame) => {
+            if (isSame) {
+              const currentTyreNo = group.get('tyreNumber')?.value || tyreNumber;
+              group.patchValue({
+                claimAmount: 0,
+                amount: 0,
+                gsrnRate: 0,
+                serialNumber: currentTyreNo,
+                serialNo: currentTyreNo ? [currentTyreNo] : []
+              }, { emitEvent: false });
+            } else {
+              group.patchValue({
+                serialNumber: '',
+                serialNo: []
+              }, { emitEvent: false });
+            }
+          });
+
+          group.get('serialNumber')?.valueChanges.subscribe((sn) => {
+            if (!group.get('sameTyre')?.value) {
+              const val = (sn ?? '').trim();
+              group.patchValue({ serialNo: val ? [val] : [] }, { emitEvent: false });
+            }
           });
 
           group.get('amount')?.valueChanges.subscribe(amt => {
+            if (group.get('sameTyre')?.value) return;
             const numAmt = Number(amt) || 0;
             const qty = Number(group.get('gsrnQty')?.value) || 1;
             const rate = qty > 0 ? (numAmt / qty) : numAmt;
             group.patchValue({ gsrnRate: rate, claimAmount: numAmt }, { emitEvent: false });
           });
           group.get('gsrnRate')?.valueChanges.subscribe(rate => {
+            if (group.get('sameTyre')?.value) return;
             const numRate = Number(rate) || 0;
             const qty = Number(group.get('gsrnQty')?.value) || 1;
             group.patchValue({ amount: numRate * qty, claimAmount: numRate * qty }, { emitEvent: false });
           });
           group.get('claimAmount')?.valueChanges.subscribe(cAmount => {
+            if (group.get('sameTyre')?.value) return;
             const numAmt = Number(cAmount) || 0;
             const qty = Number(group.get('gsrnQty')?.value) || 1;
             const rate = qty > 0 ? (numAmt / qty) : numAmt;
@@ -1535,6 +1681,7 @@ export class GsrnFormComponent {
         gsrnBasis: { select: { id: true, codeValue: true } },
         GSRNType: { select: { id: true, codeValue: true } },
         gsrnType: { select: { id: true, codeValue: true } },
+        tyreOrder: { select: { id: true, billNo: true } },
         po: {
           select: {
             poNumber: true,
@@ -1566,10 +1713,16 @@ export class GsrnFormComponent {
       this.selectedGsrnBasisOption = gsrnBasisObj;
       if (data.tyreOrder || data.tyreOrderId) {
         const tId = data.tyreOrderId || data.tyreOrder?.id;
-        this.selectedTyreOrderOption = data.tyreOrder || { id: tId };
+        this.selectedTyreOrderOption = data.tyreOrder || { id: tId, billNo: data.tyreOrder?.billNo };
         if (tId) {
-          this.loadTyreOrderDetail(tId);
+          this.loadTyreOrderDetail(tId, data.gsrnDetails);
         }
+        this.isAutoFilled = {
+          ...this.isAutoFilled,
+          vendorId: true,
+          branchId: true,
+          storeId: true
+        };
       }
 
       // Patch main form fields
@@ -1648,13 +1801,13 @@ export class GsrnFormComponent {
     const item = this.itemOptions.find(m => m.value === id);
     return item ? (item.label) : id?.toString() || '';
   }
-  getItemStatusLabel(id: number): string {
-    const status = this.itemStatusOptions.find(m => m.value === id);
-    return status ? (status.label) : id?.toString() || '';
+  getItemStatusLabel(id: number | string): string {
+    const status = this.itemStatusOptions.find(m => m.value === id || m.value === Number(id));
+    return status ? status.label : '';
   }
-  getInventoryStatusLabel(id: number): string {
-    const status = this.inventoryOptions.find(m => m.value === id);
-    return status ? (status.label) : id?.toString() || '';
+  getInventoryStatusLabel(id: number | string): string {
+    const status = this.inventoryOptions.find(m => m.value === id || m.value === Number(id));
+    return status ? status.label : '';
   }
 
   getGsrnBasisLabel(id: number): string {

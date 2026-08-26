@@ -768,9 +768,13 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "selectWp": "Select WP",
         "selectReturnable": "Select Returnable",
         "searchSerials": "Search serial numbers...",
-        "enterSerialNo": "Enter serial number..."
+        "enterSerialNo": "Enter serial number...",
+        "enterClaimAmount": "Enter Claim Amount",
+        "enterSerialNumber": "Enter Serial Number"
     },
     "label": {
+        "sameTyre": "Same Tyre",
+        "claimAmount": "Claim Amount",
         "entered": "Entered",
         "serials": "Serials",
         "totalSerials": "Total Serials",
