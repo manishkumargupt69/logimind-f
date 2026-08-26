@@ -793,7 +793,8 @@ export const HUB_INVENTORY_ENDPOINTS = {
     GET_ALL: 'hubCNInv/search-HubCNInv',
     GET_DETAIL: 'hubCNInv/details-HubCNInv',
     SCAN: 'hubCNInv/scan',
-    DAMAGE: 'hubCNInv/damage'
+    DAMAGE: 'hubCNInv/damage',
+    DEPS_HISTORY: 'hubCNInv/deps-history'
 };
 export const HUB_LOADING_ENDPOINTS = {
     LOADING: 'hubLoading/loading'
