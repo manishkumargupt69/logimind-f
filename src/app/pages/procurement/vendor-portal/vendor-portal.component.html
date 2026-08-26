@@ -2,9 +2,11 @@
   [defaultColDef]="defaultColDef" [rowSelection]="'single'" [gridOptions]="gridOptions" [totalItems]="totalItems"
   [page]="lastPayload.page" [limit]="lastPayload.limit" [showAdd]="false" [showEdit]="false" [showDelete]="false"
   [showView]="false" [showGlobalSearch]="true" [showExportButtons]="true" [showPagination]="true" [exportFn]="exportFn"
-  [button1Show]="!responded" [button1Enable]="enableInterestedButton" [button1Label]="'Interested'"
+  [button1Show]="!responded && !showBidDetails" [button1Enable]="enableInterestedButton" [button1Label]="'Interested'"
   [button1Icon]="'pi pi-thumbs-up'" [button1Tooltip]="'Interested in Bid'" (button1Function)="interested($event)"
-  [showResponse]="true" [enableResponse]="!!selectedRows && selectedRows.length > 0" (response)="onResponse()"
+  [button2Show]="showBidDetails" [button2Label]="'Show Bid Details'"
+  [button2Icon]="'pi pi-briefcase'" [button2Tooltip]="'Show Bid Details'" (button2Function)="openBidDetails($event)"
+  [showResponse]="!showBidDetails" [enableResponse]="!!selectedRows && selectedRows.length > 0" (response)="onResponse()"
   (payloadChange)="onTablePayload($event)" (selectionChange)="onSelectionChange($event)">
 </app-master-list>
 
@@ -831,3 +833,6 @@
   </ng-template>
 
 </p-dialog>
+
+<!-- Trip Details View Dialog -->
+<app-trip-view-dialog [(visible)]="showTripViewDialog" [tripId]="targetTripId"></app-trip-view-dialog>

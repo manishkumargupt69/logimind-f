@@ -99,43 +99,29 @@ export class TripViewDialogComponent implements OnChanges {
   }
 
   private loadTripDetails(): void {
+    if (!this.tripId) return;
     this.loading = true;
+    this.bidLoading = true;
     this.tripData = null;
     this.bidData = null;
     this.bidError = null;
-    this.tripService
-      .detailTrip(this.tripId, TripViewDialogComponent.DETAIL_PAYLOAD)
-      .subscribe({
-        next: (res: any) => {
-          this.loading = false;
-          this.tripData = res?.data?.data || res?.data || null;
-          if (this.tripData) {
-            this.loadBidSummary(this.tripId);
-          }
-        },
-        error: () => {
-          this.loading = false;
-          this.utilityService.showError(
-            this.t('errorMessages.loadTripDetailsFailed', 'Failed to load trip details.')
-          );
-        },
-      });
-  }
 
-  private loadBidSummary(tripId: string): void {
-    if (!tripId) return;
-    this.bidLoading = true;
-    this.bidError = null;
-    const endpoint = `${environment.baseUrls.api}${VENDOR_PORTAL_ENDPOINTS.GET_BID_SUMMARY}/${tripId}`;
+    const endpoint = `${environment.baseUrls.api}${VENDOR_PORTAL_ENDPOINTS.GET_BID_SUMMARY}/${this.tripId}`;
     this.commonFunctionService.putApi(endpoint, {}).subscribe({
       next: (res: any) => {
+        this.loading = false;
         this.bidLoading = false;
         this.bidData = res?.data || null;
+        this.tripData = res?.data?.trip || null;
       },
-      error: () => {
-        // Silently fall through to fallback — don't block view
+      error: (err: any) => {
+        this.loading = false;
         this.bidLoading = false;
         this.bidData = null;
+        this.tripData = null;
+        this.utilityService.showError(
+          err?.error?.message || this.t('errorMessages.loadTripDetailsFailed', 'Failed to load trip details.')
+        );
       },
     });
   }
