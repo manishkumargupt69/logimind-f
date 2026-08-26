@@ -1064,12 +1064,20 @@ export class AppTopbar implements OnInit, OnDestroy {
         this.persistCompanySelection(this.selectCompany || '', this.selectedCompany || '', true); // broadcast
         this.resolveCompanyDefaults(c);
         this.setRolesForSelectedCompany();
-        setTimeout(() => {
-            void this.translationService.clearTableSettingsCache();
-            this.router.navigate([this.dashboardUrl]).then(() => {
-                window.location.reload();
-            });
-        }, 100);
+
+        const defaultRoleId = c.defaultRoleId || (c.userRole && c.userRole[0]?.roleId);
+        const defaultRoleName = c.defaultRoleName || (c.userRole && c.userRole[0]?.role?.roleName);
+
+        if (defaultRoleId && defaultRoleName) {
+            this.performRoleSwitch(defaultRoleId, defaultRoleName);
+        } else {
+            setTimeout(() => {
+                void this.translationService.clearTableSettingsCache();
+                this.router.navigate([this.dashboardUrl]).then(() => {
+                    window.location.reload();
+                });
+            }, 100);
+        }
     }
 
     initializeRoleManagement() {
@@ -1100,6 +1108,10 @@ export class AppTopbar implements OnInit, OnDestroy {
             return;
         }
 
+        this.performRoleSwitch(roleId, roleName);
+    }
+
+    performRoleSwitch(roleId: string, roleName: string) {
         this.persistRoleSelection(roleId, roleName);
         this.isRoleSwitching = true;
 
