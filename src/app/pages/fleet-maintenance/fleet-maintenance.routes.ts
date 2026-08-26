@@ -74,6 +74,17 @@ export const FLEET_MAINTENANCE_ROUTES: Routes = [
                 loadComponent: () => import('@/pages/fleet-maintenance/tyre-fleet-managment/gate-pass/gate-pass.component').then(m => m.GatePassComponent)
             },
             {
+                path: 'gate-pass/form',
+                pathMatch: 'full',
+                data: { breadcrumb: 'Gate Pass Form' },
+                loadComponent: () => import('@/pages/fleet-maintenance/tyre-fleet-managment/gate-pass/gate-pass-form/gate-pass-form.component').then(m => m.GatePassFormComponent)
+            },
+            {
+                path: 'gate-pass/form/:id',
+                data: { breadcrumb: 'Gate Pass Form' },
+                loadComponent: () => import('@/pages/fleet-maintenance/tyre-fleet-managment/gate-pass/gate-pass-form/gate-pass-form.component').then(m => m.GatePassFormComponent)
+            },
+            {
                 path: 'gate-pass/:id',
                 data: { breadcrumb: 'Gate Pass Details' },
                 loadComponent: () => import('@/pages/fleet-maintenance/tyre-fleet-managment/gate-pass/gate-pass-form/gate-pass-form.component').then(m => m.GatePassFormComponent)
@@ -83,6 +94,17 @@ export const FLEET_MAINTENANCE_ROUTES: Routes = [
                 pathMatch: 'full',
                 data: { breadcrumb: 'Gate Pass' },
                 loadComponent: () => import('@/pages/fleet-maintenance/tyre-fleet-managment/gate-pass/gate-pass.component').then(m => m.GatePassComponent)
+            },
+            {
+                path: 'tyre-fleet-managment/gate-pass/form',
+                pathMatch: 'full',
+                data: { breadcrumb: 'Gate Pass Form' },
+                loadComponent: () => import('@/pages/fleet-maintenance/tyre-fleet-managment/gate-pass/gate-pass-form/gate-pass-form.component').then(m => m.GatePassFormComponent)
+            },
+            {
+                path: 'tyre-fleet-managment/gate-pass/form/:id',
+                data: { breadcrumb: 'Gate Pass Form' },
+                loadComponent: () => import('@/pages/fleet-maintenance/tyre-fleet-managment/gate-pass/gate-pass-form/gate-pass-form.component').then(m => m.GatePassFormComponent)
             },
             {
                 path: 'tyre-fleet-managment/gate-pass/:id',
