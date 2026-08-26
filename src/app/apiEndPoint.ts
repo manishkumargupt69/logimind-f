@@ -852,7 +852,8 @@ export const GSRN_ENDPOINTS = {
     GET_DETAIL: 'gsrn/details-gsrn'
 };
 export const TYRE_ORDER_TRANSACTION_ENDPOINTS = {
-    SEARCH_ORDER_TYRE: 'tyreOrderTransaction/search-orderTyre'
+    SEARCH_ORDER_TYRE: 'tyreOrderTransaction/search-orderTyre',
+    GET_DETAIL: 'tyreOrderTransaction/details-orderTyre'
 };
 export const APPROVAL_ENDPOINTS = {
     GET_ALL: 'approval/search-approval',

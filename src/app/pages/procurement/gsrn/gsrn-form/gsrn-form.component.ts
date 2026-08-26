@@ -180,6 +180,15 @@ export class GsrnFormComponent {
     return cv === GSRN_TYPE_FILTER.CLAIM || cv === GSRN_TYPE_FILTER.REMOULD;
   }
 
+  /** True when the selected GSRN Type is Remould. */
+  get isRemould(): boolean {
+    return this.selectedGsrnTypeCodeValue === GSRN_TYPE_FILTER.REMOULD;
+  }
+
+  get tyreOrderLines(): FormArray {
+    return this.gsrnForm.get('tyreOrderLines') as FormArray;
+  }
+
   serialQty: number = 0;
   serialRowIndex: number | null = null;
   serialDialogVisible: boolean = false;
@@ -206,7 +215,8 @@ export class GsrnFormComponent {
       invoice: ['', [Validators.pattern('^[A-Za-z0-9\-\s]+$')]],
       invoiceDate: [null],
       description: [''],
-      gsrnDetails: this.fb.array([])
+      gsrnDetails: this.fb.array([]),
+      tyreOrderLines: this.fb.array([])
     });
     this.gsrnDetails = this.gsrnForm.get('gsrnDetails') as FormArray;
     this.gsrnForm.get('itemGroupId')?.valueChanges.subscribe((itemGroupId) => {
@@ -1196,6 +1206,36 @@ export class GsrnFormComponent {
         const { item, itemLabel, ...rest } = ctrl.getRawValue();
         return rest;
       });
+    } else if (this.isTyreOrderVisible) {
+      if (this.tyreOrderLines.length === 0) {
+        this.utilityService.showWarn('Please select a Tyre Order with tyres.');
+        return;
+      }
+      gsrnDetails = this.tyreOrderLines.controls.map(ctrl => {
+        const val = ctrl.getRawValue();
+        const amount = Number(val.amount ?? val.claimAmount ?? val.gsrnRate ?? 0);
+        const gsrnQty = Number(val.gsrnQty ?? 1);
+        const gsrnRate = Number(val.gsrnRate ?? (gsrnQty > 0 ? amount / gsrnQty : amount));
+        return {
+          srNo: val.srNo,
+          itemId: val.itemId,
+          itemCode: val.itemCode,
+          itemSubGroupId: val.itemSubGroupId,
+          itemGroupId: val.itemGroupId,
+          itemDescription: val.itemDescription || 'For Tyre Module',
+          tyreId: val.tyreId,
+          poUom: val.poUom || 'Each',
+          poQuantity: val.poQuantity || 1,
+          gsrnQty: gsrnQty,
+          gsrnUom: val.gsrnUom || 'Each',
+          gsrnRate: gsrnRate,
+          amount: amount,
+          itemStatusId: val.itemStatusId,
+          invStatusId: val.invStatusId,
+          remarks: val.remarks || '',
+          serialNo: Array.isArray(val.serialNo) ? val.serialNo : (val.tyreNumber ? [val.tyreNumber] : [])
+        };
+      });
     } else {
       // Serial number required validation for non-PO mode
       for (let i = 0; i < this.gsrnDetails.length; i++) {
@@ -1209,8 +1249,9 @@ export class GsrnFormComponent {
       if (!gsrnDetails.length) return;
     }
     const formValue = this.gsrnForm.getRawValue();
+    const { tyreOrderLines, ...restFormValue } = formValue;
     const payload: any = {
-      ...formValue,
+      ...restFormValue,
       gsrnDetails
     };
     if (isSubmit) {
@@ -1246,6 +1287,7 @@ export class GsrnFormComponent {
 
   onGsrnTypeSelect(option: any): void {
     this.selectedGsrnTypeOption = option;
+    this.tyreOrderLines.clear();
     if (!option) {
       // Cleared — reset isPo, PO state, and Tyre Order (including auto-fills)
       this.gsrnForm.patchValue({ isPo: null, poId: null, tyreOrderId: null });
@@ -1295,16 +1337,17 @@ export class GsrnFormComponent {
 
   /**
    * Called when the user selects a Tyre Order from the lazy dropdown.
-   * Pre-fills Vendor, Branch (location), and Store from the tyre order record.
+   * Pre-fills Vendor, Branch (location), and Store from the tyre order record and loads details.
    */
   onTyreOrderSelect(option: any): void {
     this.selectedTyreOrderOption = option;
     if (!option) {
-      // Cleared — remove tyre-order auto-fills
+      // Cleared — remove tyre-order auto-fills & table
       this.gsrnForm.patchValue({ vendorId: null, branchId: null, storeId: null });
       this.selectedVendorOption = null;
       this.selectedBranchOption = null;
       this.selectedStoreOption = null;
+      this.tyreOrderLines.clear();
       delete this.isAutoFilled['vendorId'];
       delete this.isAutoFilled['branchId'];
       delete this.isAutoFilled['storeId'];
@@ -1331,9 +1374,141 @@ export class GsrnFormComponent {
       branchId: true,
       storeId: true,
     };
+
+    if (option.id) {
+      this.loadTyreOrderDetail(option.id);
+    }
   }
 
+  /**
+   * Fetches Tyre Order details including tyres list and populates tyreOrderLines.
+   */
+  loadTyreOrderDetail(tyreOrderId: string): void {
+    const payload = {
+      include: {
+        tyres: {
+          include: {
+            tyre: {
+              select: {
+                id: true,
+                tyreNumber: true,
+                make: true,
+                model: true,
+                size: true,
+                totalKms: true,
+                currentKms: true,
+                currentDepth: true,
+                life: true,
+                tyreItem: {
+                  select: {
+                    id: true,
+                    itemCode: true,
+                    itemSubGroupId: true,
+                    itemGroupId: true
+                  }
+                }
+              }
+            }
+          }
+        },
+        vendor: {
+          select: {
+            nameCode: true,
+            id: true
+          }
+        },
+        store: {
+          select: {
+            storeName: true,
+            id: true
+          }
+        },
+        location: {
+          select: {
+            nameCode: true,
+            id: true
+          }
+        }
+      }
+    };
 
+    this.process_service.getTyreOrderDetail(tyreOrderId, payload).subscribe({
+      next: (res: any) => {
+        const orderData = res?.data?.data || res?.data || {};
+        const tyres = orderData.tyres || [];
+        const availableInvId = this.getAvailableInventoryStatusId() ?? (this.inventoryOptions[0]?.value || null);
+        const availableStockId = this.getAvailableStockStatusId() ?? (this.itemStatusOptions[0]?.value || null);
+
+        this.tyreOrderLines.clear();
+        tyres.forEach((item: any, index: number) => {
+          const tyre = item.tyre || {};
+          const tyreItem = tyre.tyreItem || {};
+          const gsrnRate = item.claimAmount ?? item.saleAmount ?? 0;
+          const gsrnQty = 1;
+          const serialNo = tyre.tyreNumber ? [tyre.tyreNumber] : [];
+
+          const group = this.fb.group({
+            srNo: [index + 1],
+            orderId: [item.orderId || tyreOrderId],
+            tyreOrderItemId: [item.id || null],
+            tyreId: [item.tyreId || tyre.id || null],
+            tyreNumber: [tyre.tyreNumber || ''],
+            make: [tyre.make || ''],
+            model: [tyre.model || ''],
+            size: [tyre.size || ''],
+            totalKms: [tyre.totalKms ?? 0],
+            currentKms: [tyre.currentKms ?? 0],
+            currentDepth: [tyre.currentDepth ?? null],
+            life: [tyre.life ?? 0],
+            itemId: [tyreItem.id || null, Validators.required],
+            itemCode: [tyreItem.itemCode || ''],
+            itemSubGroupId: [tyreItem.itemSubGroupId || null],
+            itemGroupId: [tyreItem.itemGroupId || null],
+            itemDescription: ['For Tyre Module'],
+            poUom: ['Each'],
+            poQuantity: [1],
+            gsrnQty: [gsrnQty],
+            gsrnUom: ['Each'],
+            gsrnRate: [gsrnRate, [Validators.min(0)]],
+            claimAmount: [gsrnRate, [Validators.min(0)]],
+            amount: [gsrnQty * gsrnRate, [Validators.required, Validators.min(0)]],
+            itemStatusId: [availableStockId, Validators.required],
+            invStatusId: [availableInvId, Validators.required],
+            stockStatus: [tyre.stockStatus?.nameCode || tyre.stockStatus?.status || ''],
+            inventoryStatus: [tyre.inventoryStatus?.nameCode || tyre.inventoryStatus?.status || ''],
+            remarks: [item.remarks ?? ''],
+            serialNo: [serialNo]
+          });
+
+          group.get('amount')?.valueChanges.subscribe(amt => {
+            const numAmt = Number(amt) || 0;
+            const qty = Number(group.get('gsrnQty')?.value) || 1;
+            const rate = qty > 0 ? (numAmt / qty) : numAmt;
+            group.patchValue({ gsrnRate: rate, claimAmount: numAmt }, { emitEvent: false });
+          });
+          group.get('gsrnRate')?.valueChanges.subscribe(rate => {
+            const numRate = Number(rate) || 0;
+            const qty = Number(group.get('gsrnQty')?.value) || 1;
+            group.patchValue({ amount: numRate * qty, claimAmount: numRate * qty }, { emitEvent: false });
+          });
+          group.get('claimAmount')?.valueChanges.subscribe(cAmount => {
+            const numAmt = Number(cAmount) || 0;
+            const qty = Number(group.get('gsrnQty')?.value) || 1;
+            const rate = qty > 0 ? (numAmt / qty) : numAmt;
+            group.patchValue({ gsrnRate: rate, amount: numAmt }, { emitEvent: false });
+          });
+
+          if (this.isReadOnly) {
+            group.disable();
+          }
+          this.tyreOrderLines.push(group);
+        });
+      },
+      error: (err: any) => {
+        this.utilityService.showError(err?.error?.message || 'Failed to load tyre order details');
+      }
+    });
+  }
 
   /**
    * Called when user selects or clears a GSRN Basis from the lazy dropdown.
@@ -1390,7 +1565,11 @@ export class GsrnFormComponent {
       const gsrnBasisObj = data.gsrnBasis || (data.gsrnBasisId ? { id: data.gsrnBasisId, codeValue: data.gsrnBasis?.codeValue } : null);
       this.selectedGsrnBasisOption = gsrnBasisObj;
       if (data.tyreOrder || data.tyreOrderId) {
-        this.selectedTyreOrderOption = data.tyreOrder || { id: data.tyreOrderId };
+        const tId = data.tyreOrderId || data.tyreOrder?.id;
+        this.selectedTyreOrderOption = data.tyreOrder || { id: tId };
+        if (tId) {
+          this.loadTyreOrderDetail(tId);
+        }
       }
 
       // Patch main form fields
@@ -1452,6 +1631,7 @@ export class GsrnFormComponent {
     this.isAutoFilled = {};
     this.gsrnForm.reset();
     this.gsrnDetails.clear();
+    this.tyreOrderLines.clear();
     this.gsrnDetailsInputForm.reset();
     const availableId = this.getAvailableInventoryStatusId();
     if (availableId) {
@@ -1489,6 +1669,9 @@ export class GsrnFormComponent {
     if (this.gsrnForm.get('isPo')?.value) {
       // For PO mode, all PO table rows must be valid
       return !this.poDetailsTable.controls.every(ctrl => ctrl.valid);
+    } else if (this.isTyreOrderVisible) {
+      // For Claim/Remould mode, must have tyre order lines and all must be valid
+      return this.tyreOrderLines.length === 0 || !this.tyreOrderLines.controls.every(ctrl => ctrl.valid);
     } else {
       // For non-PO, must have at least one detail row
       return this.gsrnDetails.length === 0;

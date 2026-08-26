@@ -187,7 +187,65 @@
         </div>
     </div>
 
-    <div class="tabular-field-container mt-8" *ngIf="gsrnForm.get('isPo')?.value === false">
+    <!-- Tyre Order Details Table for Claim / Remould flow -->
+    <div *ngIf="isTyreOrderVisible && tyreOrderLines.length > 0" class="mt-8">
+        <h3 class="font-semibold mb-2">{{ isRemould ? 'Remould Tyre Details' : 'Claim Tyre Details' }}</h3>
+        <p-table [value]="tyreOrderLines.controls">
+            <ng-template pTemplate="header">
+                <tr>
+                    <th>Sr No</th>
+                    <th>Tyre #</th>
+                    <th>Item Code</th>
+                    <th>Make</th>
+                    <th>Model</th>
+                    <th>Size</th>
+                    <th>Total Kms</th>
+                    <th>Current Kms</th>
+                    <th>Current Depth</th>
+                    <th>Life</th>
+                    <th>GSRN Qty</th>
+                    <th>GSRN UOM</th>
+                    <th *ngIf="isRemould">Amount</th>
+                    <th>Stock Status</th>
+                    <th>Inventory Status</th>
+                    <th>Remarks</th>
+                </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-detail let-i="rowIndex">
+                <tr [formGroup]="detail">
+                    <td>{{ detail.get('srNo')?.value }}</td>
+                    <td>{{ detail.get('tyreNumber')?.value }}</td>
+                    <td>{{ detail.get('itemCode')?.value }}</td>
+                    <td>{{ detail.get('make')?.value }}</td>
+                    <td>{{ detail.get('model')?.value }}</td>
+                    <td>{{ detail.get('size')?.value }}</td>
+                    <td>{{ detail.get('totalKms')?.value }}</td>
+                    <td>{{ detail.get('currentKms')?.value }}</td>
+                    <td>{{ detail.get('currentDepth')?.value }}</td>
+                    <td>{{ detail.get('life')?.value }}</td>
+                    <td>{{ detail.get('gsrnQty')?.value }}</td>
+                    <td>{{ detail.get('gsrnUom')?.value }}</td>
+                    <td *ngIf="isRemould">
+                        <input type="number" formControlName="amount" class="tableInput" [readonly]="isReadOnly" placeholder="Enter Amount" />
+                    </td>
+                    <td>
+                        <p-dropdown formControlName="itemStatusId" [options]="itemStatusOptions" optionLabel="label"
+                            optionValue="value" class="w-full" appendTo="body" placeholder="Select Status" [disabled]="isReadOnly"></p-dropdown>
+                    </td>
+                    <td>
+                        <p-dropdown formControlName="invStatusId" [options]="inventoryOptions" optionLabel="label"
+                            optionValue="value" class="w-full" appendTo="body" [disabled]="isReadOnly"
+                            placeholder="Select Inventory"></p-dropdown>
+                    </td>
+                    <td>
+                        <input type="text" formControlName="remarks" class="tableInput" [readonly]="isReadOnly" placeholder="Enter Remarks" />
+                    </td>
+                </tr>
+            </ng-template>
+        </p-table>
+    </div>
+
+    <div class="tabular-field-container mt-8" *ngIf="gsrnForm.get('isPo')?.value === false && !isTyreOrderVisible">
         <div class="flex items-center justify-start px-0.5 py-0.5 cursor-pointer"
             (click)="toggleTabularVisibility('gsrnDetails')">
             <div class="flex items-center m-0 p-0 gap-1 text-gray-800 font-semibold">
