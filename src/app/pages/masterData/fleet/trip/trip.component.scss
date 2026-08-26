@@ -1061,7 +1061,7 @@
   transition: all 0.12s ease;
   white-space: nowrap;
   overflow: hidden;
-  max-width: 210px;
+  max-width: none;
   /* cap so it doesn't blow the column wide open */
   vertical-align: middle;
 }
@@ -2033,7 +2033,7 @@
   background: #f8fafc;
   white-space: nowrap;
   overflow: hidden;
-  max-width: 340px;
+  max-width: none;
   /* cap width; parent td scrolls if needed */
   vertical-align: middle;
 }

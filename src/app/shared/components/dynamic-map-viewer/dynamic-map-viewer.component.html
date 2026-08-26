@@ -48,7 +48,7 @@
                 </div>
               </td>
               <td class="dynamic-map-location-col"><div class="dynamic-map-location-text">{{ row.label }}</div></td>
-              <td class="dynamic-map-eta-col text-right"><div class="dynamic-map-location-text dynamic-map-location-text--right">{{ formatPointEtaKm(row) }}</div></td>
+              <td class="dynamic-map-eta-col text-right"><div class="dynamic-map-location-text dynamic-map-location-text--right">{{ formatPointEtaKm(row, index === displayPoints.length - 1) }}</div></td>
             </tr>
           </ng-template>
         </p-table>
