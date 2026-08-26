@@ -177,6 +177,22 @@ export class TripViewDialogComponent implements OnChanges {
     return Array.from(vendorMap.values());
   }
 
+  getDeclinedVendorsForDetails(details: any[]): any[] {
+    const invitedVendors = new Map<string, any>();
+    const activeVendorIds = new Set<string>();
+    (details || []).forEach((detail) => {
+      (detail.suppliers || []).forEach((v: any) => {
+        if (!invitedVendors.has(v.vendorId)) {
+          invitedVendors.set(v.vendorId, v);
+        }
+        if (v.response !== null && v.interested !== false) {
+          activeVendorIds.add(v.vendorId);
+        }
+      });
+    });
+    return Array.from(invitedVendors.values()).filter((v) => !activeVendorIds.has(v.vendorId));
+  }
+
   getViewVendorForDetail(detail: any, vendorId: string): any {
     return (detail.suppliers || []).find((v: any) => v.vendorId === vendorId) || null;
   }

@@ -373,6 +373,10 @@
       <span class="brd-meta-value brd-meta-value--mono">{{ data.bidNumber }}</span>
     </div>
     <div class="brd-meta-cell">
+      <span class="brd-meta-label">Ownership Type</span>
+      <span class="brd-meta-value">{{ data.ownershipType || '—' }}</span>
+    </div>
+    <div class="brd-meta-cell">
       <span class="brd-meta-label">Asking Price</span>
       <span class="brd-meta-value">{{ data.askingPrice != null ? ('₹' + (data.askingPrice | number)) : '—' }}</span>
     </div>
@@ -500,6 +504,10 @@
       <span class="brd-meta-value brd-meta-value--mono">{{ data.bidNumber }}</span>
     </div>
     <div class="brd-meta-cell">
+      <span class="brd-meta-label">Ownership Type</span>
+      <span class="brd-meta-value">{{ data.ownershipType || '—' }}</span>
+    </div>
+    <div class="brd-meta-cell">
       <span class="brd-meta-label">Deadline</span>
       <span class="brd-meta-value">{{ data.lastResponseDate | date:'dd-MMM-yyyy, hh:mm a' }}</span>
     </div>
@@ -615,6 +623,13 @@
         </tr>
       </tbody>
     </table>
+  </div>
+
+  <div *ngIf="getDeclinedVendorsForDetails(data.details).length > 0" class="brd-declined" style="margin-top:0.6rem;">
+    <span class="brd-declined__label">Not interested:</span>
+    <ng-container *ngFor="let vendor of getDeclinedVendorsForDetails(data.details)">
+      <span class="brd-declined__chip">{{ vendor.vendorName }}</span>
+    </ng-container>
   </div>
 </ng-template>
 
