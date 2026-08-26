@@ -1388,6 +1388,8 @@
   <div class="brd-meta-row">
     <div class="brd-meta-cell"><span class="brd-meta-label">Bid Number</span><span
         class="brd-meta-value brd-meta-value--mono">{{ data.bidNumber }}</span></div>
+    <div class="brd-meta-cell"><span class="brd-meta-label">Ownership Type</span><span class="brd-meta-value">{{
+        data.ownershipType || '—' }}</span></div>
     <div class="brd-meta-cell"><span class="brd-meta-label">Asking Price</span><span class="brd-meta-value">₹{{
         data.askingPrice | number }}</span></div>
     <div class="brd-meta-cell"><span class="brd-meta-label">Deadline</span><span class="brd-meta-value">{{
@@ -1505,6 +1507,8 @@
   <div class="brd-meta-row">
     <div class="brd-meta-cell"><span class="brd-meta-label">Bid Number</span><span
         class="brd-meta-value brd-meta-value--mono">{{ data.bidNumber }}</span></div>
+    <div class="brd-meta-cell"><span class="brd-meta-label">Ownership Type</span><span class="brd-meta-value">{{
+        data.ownershipType || '—' }}</span></div>
     <div class="brd-meta-cell"><span class="brd-meta-label">Deadline</span><span class="brd-meta-value">{{
         data.lastResponseDate | date:'dd-MMM-yyyy, hh:mm a' }}</span></div>
     <div class="brd-meta-cell"><span class="brd-meta-label">Detail Rows</span><span class="brd-meta-value">{{
@@ -1639,6 +1643,13 @@
         </tr>
       </tbody>
     </table>
+  </div>
+
+  <div *ngIf="getDeclinedVendorsForDetails(data.details).length > 0" class="brd-declined">
+    <span class="brd-declined__label">Not interested:</span>
+    <ng-container *ngFor="let vendor of getDeclinedVendorsForDetails(data.details)">
+      <span class="brd-declined__chip">{{ vendor.vendorName }}</span>
+    </ng-container>
   </div>
 </ng-template>
 
@@ -1810,8 +1821,8 @@
               <i class="pi pi-truck" style="color:#2563eb; font-size:0.85rem;"></i>
               {{ t('label.vehicle', 'Vehicle') }}
               <span class="vtd-tab-count brd-count--blue">
-                {{ getViewRespondedCount(viewTripBidData.vehicle?.vendors || []) }}/{{
-                viewTripBidData.vehicle?.vendors?.length || 0 }}
+                {{ getViewRespondedCount(viewTripBidData.vehicle?.suppliers || []) }}/{{
+                viewTripBidData.vehicle?.suppliers?.length || 0 }}
               </span>
             </span>
           </p-tab>
@@ -2284,6 +2295,8 @@
   <div class="brd-meta-row">
     <div class="brd-meta-cell"><span class="brd-meta-label">Bid Number</span><span
         class="brd-meta-value brd-meta-value--mono">{{ data.bidNumber }}</span></div>
+    <div class="brd-meta-cell"><span class="brd-meta-label">Ownership Type</span><span class="brd-meta-value">{{
+        data.ownershipType || '—' }}</span></div>
     <div class="brd-meta-cell"><span class="brd-meta-label">Asking Price</span><span class="brd-meta-value">{{
         data.askingPrice != null ? ('₹' + (data.askingPrice | number)) : '—' }}</span></div>
     <div class="brd-meta-cell"><span class="brd-meta-label">Deadline</span><span class="brd-meta-value">{{
@@ -2397,6 +2410,8 @@
   <div class="brd-meta-row">
     <div class="brd-meta-cell"><span class="brd-meta-label">Bid Number</span><span
         class="brd-meta-value brd-meta-value--mono">{{ data.bidNumber }}</span></div>
+    <div class="brd-meta-cell"><span class="brd-meta-label">Ownership Type</span><span class="brd-meta-value">{{
+        data.ownershipType || '—' }}</span></div>
     <div class="brd-meta-cell"><span class="brd-meta-label">Deadline</span><span class="brd-meta-value">{{
         data.lastResponseDate | date:'dd-MMM-yyyy, hh:mm a' }}</span></div>
     <div class="brd-meta-cell"><span class="brd-meta-label">Detail Rows</span><span class="brd-meta-value">{{
@@ -2503,6 +2518,13 @@
         </tr>
       </tbody>
     </table>
+  </div>
+
+  <div *ngIf="getDeclinedVendorsForDetails(data.details).length > 0" class="brd-declined" style="margin-top:0.6rem;">
+    <span class="brd-declined__label">Not interested:</span>
+    <ng-container *ngFor="let vendor of getDeclinedVendorsForDetails(data.details)">
+      <span class="brd-declined__chip">{{ vendor.vendorName }}</span>
+    </ng-container>
   </div>
 </ng-template>
 
