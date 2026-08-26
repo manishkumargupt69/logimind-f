@@ -2131,6 +2131,7 @@ export class TripComponent implements OnInit, OnDestroy {
     this.isEditableV = false;
     this.isEditableH = false;
     this.isEditableE = false;
+    this.selectedVehicleData = null;
     this.selectedContractedVehicleVendor = null;
     this.selectedContractedHandlerVendor = null;
     this.selectedContractedEquipmentVendor = null;
@@ -2255,6 +2256,7 @@ export class TripComponent implements OnInit, OnDestroy {
           label: data.tripSheet.driver?.nameCode || 'N/A',
           value: data.tripSheet.driverId,
         }];
+        this.selectedVehicleData = data.tripSheet;
         this.resourceAllocationForm.patchValue({
           vehicleId: data.tripSheet.vehicleId,
           driverId: data.tripSheet.driverId,
@@ -2271,6 +2273,7 @@ export class TripComponent implements OnInit, OnDestroy {
             value: vehicleId,
             data: vehicleObj,
           }];
+          this.selectedVehicleData = vehicleObj || { id: vehicleId, vehicleNumber: vehicleNumber };
           this.resourceAllocationForm.patchValue({
             vehicleId: vehicleId,
           });
@@ -3903,6 +3906,22 @@ export class TripComponent implements OnInit, OnDestroy {
       });
     });
     return Array.from(vendorMap.values());
+  }
+
+  getDeclinedVendorsForDetails(details: any[]): any[] {
+    const invitedVendors = new Map<string, any>();
+    const activeVendorIds = new Set<string>();
+    (details || []).forEach((detail) => {
+      (detail.suppliers || []).forEach((v: any) => {
+        if (!invitedVendors.has(v.vendorId)) {
+          invitedVendors.set(v.vendorId, v);
+        }
+        if (v.response !== null && v.interested !== false) {
+          activeVendorIds.add(v.vendorId);
+        }
+      });
+    });
+    return Array.from(invitedVendors.values()).filter((v) => !activeVendorIds.has(v.vendorId));
   }
 
   getVendorForDetail(detail: any, vendorId: string): any {

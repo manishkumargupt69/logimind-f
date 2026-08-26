@@ -78,7 +78,8 @@
             [optionValue]="'id'" [labelField]="'codeValue'" [value]="hubLoadingForm.get('ownershipType')?.value"
             [selectedOptionData]="selectedOwnershipOption"
             [placeholder]="t('placeholder.selectOwnershipType', 'Select Ownership Type')"
-            (valueChange)="hubLoadingForm.get('ownershipType')?.setValue($event); onOwnershipTypeChange({ value: $event })">
+            (optionSelect)="onOwnershipTypeOptionSelect($event)"
+            (valueChange)="hubLoadingForm.get('ownershipType')?.setValue($event)">
           </app-lazy-dropdown>
         </div>
 

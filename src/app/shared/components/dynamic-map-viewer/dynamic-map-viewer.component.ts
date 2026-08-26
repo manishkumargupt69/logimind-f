@@ -312,20 +312,28 @@ export class DynamicMapViewerComponent implements OnChanges, AfterViewInit, OnDe
   private buildPopupText(point: DynamicMapPoint, index: number, total: number): string {
     const seq = this.mode === 'route' ? this.getPointSequenceCode(index, total, point) : '';
     const seqBadge = seq ? `<span class="popup-seq-badge popup-seq-badge--${seq}">${seq}</span> ` : '';
+    const isLast = this.mode === 'route' && index === total - 1;
+    const etaHtml = isLast ? '' : `<div class="dynamic-map-popup-eta">ETA (Km): ${this.formatPointEtaKm(point, isLast)}</div>`;
     return `
       <div class="dynamic-map-popup-content">
         <strong class="dynamic-map-popup-title">${seqBadge}${point.label || '-'}</strong>
-        <div class="dynamic-map-popup-eta">ETA (Km): ${this.formatPointEtaKm(point)}</div>
+        ${etaHtml}
       </div>
     `;
   }
 
-  formatPointEtaKm(point: DynamicMapPoint): string {
+  formatPointEtaKm(point: DynamicMapPoint, isLast?: boolean): string {
+    if (isLast) {
+      return '-';
+    }
     const eta = this.formatEta(Number(point?.duration || 0));
     const distanceKm = Number(point?.distance || 0) / 1000;
     const distanceLabel = distanceKm > 0
       ? distanceKm.toFixed(2).replace(/\.00$/, '').replace(/(\.\d*[1-9])0+$/, '$1')
       : '0';
+    if (eta === '-' && distanceLabel === '0') {
+      return '-';
+    }
     return `${eta} (${distanceLabel})`;
   }
 
