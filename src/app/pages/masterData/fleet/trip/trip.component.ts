@@ -2131,6 +2131,7 @@ export class TripComponent implements OnInit, OnDestroy {
     this.isEditableV = false;
     this.isEditableH = false;
     this.isEditableE = false;
+    this.selectedVehicleData = null;
     this.selectedContractedVehicleVendor = null;
     this.selectedContractedHandlerVendor = null;
     this.selectedContractedEquipmentVendor = null;
@@ -2255,6 +2256,7 @@ export class TripComponent implements OnInit, OnDestroy {
           label: data.tripSheet.driver?.nameCode || 'N/A',
           value: data.tripSheet.driverId,
         }];
+        this.selectedVehicleData = data.tripSheet;
         this.resourceAllocationForm.patchValue({
           vehicleId: data.tripSheet.vehicleId,
           driverId: data.tripSheet.driverId,
@@ -2271,6 +2273,7 @@ export class TripComponent implements OnInit, OnDestroy {
             value: vehicleId,
             data: vehicleObj,
           }];
+          this.selectedVehicleData = vehicleObj || { id: vehicleId, vehicleNumber: vehicleNumber };
           this.resourceAllocationForm.patchValue({
             vehicleId: vehicleId,
           });
