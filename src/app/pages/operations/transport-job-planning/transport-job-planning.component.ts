@@ -716,10 +716,15 @@ export class TransportJobPlanningComponent implements OnInit {
     };
   }
 
-  onOwnershipTypeChange(event: any): void {
-    const selectedOption = this.ownershipOptions.find((o) => o.value === event?.value);
-    this.vehicleOwnershipType = selectedOption?.label || '';
-    this.selectedOwnershipOption = selectedOption ? { id: selectedOption.value, codeValue: selectedOption.label } : null;
+  onOwnershipTypeOptionSelect(option: any): void {
+    if (option) {
+      const selectedData = option.data || option;
+      this.vehicleOwnershipType = selectedData.codeValue || '';
+      this.selectedOwnershipOption = { id: selectedData.id, codeValue: selectedData.codeValue };
+    } else {
+      this.vehicleOwnershipType = '';
+      this.selectedOwnershipOption = null;
+    }
     this.vehicleOptions = [];
     this.driverOptions = [];
     this.hubLoadingForm.patchValue({ vehicleId: null, driverId: null, settlementId: null });
