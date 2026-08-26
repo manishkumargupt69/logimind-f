@@ -25,11 +25,19 @@ import { CommonFunctionService } from '@/shared/services/common-function.service
 import { Router } from '@angular/router';
 import { UtilityService } from '@/layout/service/utility.service';
 import { SerialNoDialogComponent } from '@/shared/components/serial-no-dialog/serialNo-dialog.component';
+import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
+import { QUICK_CODE_ENDPOINTS, TYRE_ORDER_TRANSACTION_ENDPOINTS, VENDOR_ENDPOINTS, LOCATION_ENDPOINTS, STORE_ENDPOINTS } from '@/apiEndPoint';
 import { primeNgModules } from '@/importPrimeNg';
 import { InventoryService } from '@/pages/masterData/inventory/inventory.service';
 import { AccountService } from '@/pages/masterData/account/account.service';
 import { GlobalService } from '@/pages/masterData/global/global.service';
 import { AdminService } from '@/pages/masterData/admin/admin.service';
+
+/** Filter reference for GSRN type code values that trigger the Tyre Order field. */
+export const GSRN_TYPE_FILTER = {
+  CLAIM: 'Claim',
+  REMOULD: 'Remould'
+} as const;
 
 @Component({
   selector: 'app-gsrn-form',
@@ -54,15 +62,143 @@ import { AdminService } from '@/pages/masterData/admin/admin.service';
     TableModule,
     DialogModule,
     SerialNoDialogComponent,
+    LazyDropdownComponent,
     primeNgModules
   ],
   templateUrl: './gsrn-form.component.html',
   styleUrl: './gsrn-form.component.scss'
 })
-
 export class GsrnFormComponent {
+
   readonly translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
+
+  readonly gsrnTypeEndpoint = QUICK_CODE_ENDPOINTS.GET_ALL;
+  readonly gsrnTypePayload = {
+    sortBy: 'codeValue',
+    sortOrder: 'asc',
+    select: { id: true, codeValue: true },
+    filters: { codeType: 'GSRNType' }
+  };
+  selectedGsrnTypeOption: any = null;
+
+  /** Endpoint & payload for Vendor lazy dropdown */
+  readonly vendorEndpoint = VENDOR_ENDPOINTS.GET_ALL;
+  readonly vendorPayload = {
+    sortBy: 'nameCode',
+    sortOrder: 'asc',
+    select: { id: true, nameCode: true },
+    include: { status: { select: { codeValue: true } } },
+    filters: { status: { codeValue: 'Approved' } }
+  };
+  selectedVendorOption: any = null;
+
+  /** Endpoint & payload for Branch (Location) lazy dropdown */
+  readonly branchEndpoint = LOCATION_ENDPOINTS.GET_ALL;
+  readonly branchPayload = {
+    sortBy: 'nameCode',
+    sortOrder: 'asc',
+    select: { id: true, nameCode: true }
+  };
+  selectedBranchOption: any = null;
+
+  /** Endpoint & payload for Store lazy dropdown */
+  readonly storeEndpoint = STORE_ENDPOINTS.GET_ALL;
+  get storePayload(): any {
+    const branchId = this.gsrnForm?.get('branchId')?.value;
+    const filters: any = {};
+    if (branchId) {
+      filters.locationId = branchId;
+    }
+    return {
+      sortBy: 'storeName',
+      sortOrder: 'asc',
+      select: { id: true, storeName: true, locationId: true },
+      filters
+    };
+  }
+  selectedStoreOption: any = null;
+
+  /** Endpoint & payload for GSRN Basis lazy dropdown */
+  readonly gsrnBasisEndpoint = QUICK_CODE_ENDPOINTS.GET_ALL;
+  readonly gsrnBasisPayload = {
+    filters: { codeType: 'GSRNBasis' },
+    select: { id: true, codeValue: true },
+    sortBy: 'codeValue',
+    sortOrder: 'asc'
+  };
+  selectedGsrnBasisOption: any = null;
+
+  /** Endpoint for Tyre Order lazy dropdown */
+  readonly tyreOrderEndpoint = TYRE_ORDER_TRANSACTION_ENDPOINTS.SEARCH_ORDER_TYRE;
+
+  /** Payload for Tyre Order lazy dropdown – changes based on selected GSRN type */
+  get tyreOrderPayload(): any {
+    const orderType = this.isClaim ? 'Claim' : (this.isRemould ? 'Remould' : this.selectedGsrnTypeCodeValue);
+    return {
+      page: 1,
+      limit: 10,
+      sortBy: "billNo",
+      sortOrder: "asc",
+      filters: {
+        orderType,
+        status: {
+          codeValue: "Dispatched"
+        }
+      },
+      select: {
+        id: true,
+        billNo: true,
+        billDate: true,
+        vendor: {
+          select: {
+            id: true,
+            nameCode: true
+          }
+        },
+        location: {
+          select: {
+            id: true,
+            nameCode: true
+          }
+        },
+        store: {
+          select: {
+            id: true,
+            storeName: true
+          }
+        }
+      }
+    };
+  }
+
+  selectedTyreOrderOption: any = null;
+
+  /** Returns the codeValue of the currently selected GSRN type, or empty string. */
+  get selectedGsrnTypeCodeValue(): string {
+    return (this.selectedGsrnTypeOption?.codeValue ?? '').trim();
+  }
+
+  /** True when the selected GSRN Type is Claim. */
+  get isClaim(): boolean {
+    const cv = this.selectedGsrnTypeCodeValue.toLowerCase();
+    return cv === 'claim' || cv === 'claimed';
+  }
+
+  /** True when the selected GSRN Type is Remould. */
+  get isRemould(): boolean {
+    const cv = this.selectedGsrnTypeCodeValue.toLowerCase();
+    return cv === 'remould' || cv === 'remold';
+  }
+
+  /** True when the Tyre Order dropdown should be visible (Claim or Remould). */
+  get isTyreOrderVisible(): boolean {
+    return this.isClaim || this.isRemould;
+  }
+
+  get tyreOrderLines(): FormArray {
+    return this.gsrnForm.get('tyreOrderLines') as FormArray;
+  }
 
   serialQty: number = 0;
   serialRowIndex: number | null = null;
@@ -75,8 +211,10 @@ export class GsrnFormComponent {
 
   ngOnInit(): void {
     this.gsrnForm = this.fb.group({
+      gsrnTypeId: [null],
       isPo: [null, Validators.required],
       poId: [null],
+      tyreOrderId: [null],
       vendorId: [null, Validators.required],
       itemGroupId: [null],
       branchId: [null, Validators.required],
@@ -88,7 +226,8 @@ export class GsrnFormComponent {
       invoice: ['', [Validators.pattern('^[A-Za-z0-9\-\s]+$')]],
       invoiceDate: [null],
       description: [''],
-      gsrnDetails: this.fb.array([])
+      gsrnDetails: this.fb.array([]),
+      tyreOrderLines: this.fb.array([])
     });
     this.gsrnDetails = this.gsrnForm.get('gsrnDetails') as FormArray;
     this.gsrnForm.get('itemGroupId')?.valueChanges.subscribe((itemGroupId) => {
@@ -128,8 +267,10 @@ export class GsrnFormComponent {
         this.loadPoOptions();
       } else {
         this.poOptions = [];
-        this.gsrnForm.get('poId')?.setValue(null);
-        this.isAutoFilled = {};
+        this.gsrnForm.get('poId')?.setValue(null, { emitEvent: false });
+        if (!this.isTyreOrderVisible) {
+          this.isAutoFilled = {};
+        }
         this.poDetailsTable.clear();
       }
     });
@@ -137,11 +278,19 @@ export class GsrnFormComponent {
       if (poId) {
         const selectedPO = this.poOptions.find(po => po.value === poId)?.fullData;
         if (selectedPO) {
+          const vendorId = selectedPO.vendorId ?? selectedPO.vendor?.id ?? null;
+          const branchId = selectedPO.branchId ?? selectedPO.branch?.id ?? null;
+          const storeId = selectedPO.deliveryStoreId ?? selectedPO.deliveryStore?.id ?? null;
+
+          this.selectedVendorOption = selectedPO.vendor || (vendorId ? { id: vendorId, nameCode: selectedPO.vendor?.nameCode } : null);
+          this.selectedBranchOption = selectedPO.branch || (branchId ? { id: branchId, nameCode: selectedPO.branch?.nameCode } : null);
+          this.selectedStoreOption = selectedPO.deliveryStore || (storeId ? { id: storeId, storeName: selectedPO.deliveryStore?.storeName } : null);
+
           this.gsrnForm.patchValue({
-            vendorId: selectedPO.vendorId,
-            itemGroupId: selectedPO.itemGroupId,
-            branchId: selectedPO.branchId,
-            storeId: selectedPO.deliveryStoreId,
+            vendorId: vendorId,
+            itemGroupId: selectedPO.itemGroupId ?? null,
+            branchId: branchId,
+            storeId: storeId,
           });
           this.isAutoFilled = {
             vendorId: true,
@@ -158,7 +307,10 @@ export class GsrnFormComponent {
             });
           }, 0);
         }
-      } else {
+      } else if (this.gsrnForm.get('isPo')?.value === true) {
+        this.selectedVendorOption = null;
+        this.selectedBranchOption = null;
+        this.selectedStoreOption = null;
         this.isAutoFilled = {};
         this.gsrnForm.patchValue({
           vendorId: null,
@@ -272,14 +424,49 @@ export class GsrnFormComponent {
       filters: { status: { codeValue: { 'in': ['Short Closed', 'Approved'] } } },
       include: {
         status: true,
-        PODetails: {
-          include: {
-            lineStatus: { select: { codeValue: true } },
-            item: { select: { nameCode: true, serialNumber: true } },
-            itemSubGroup: { select: { nameCode: true } },
+        vendor: {
+          select: {
+            id: true,
+            nameCode: true
           }
         },
-        itemNature: { select: { codeValue: true } },
+        deliveryStore: {
+          select: {
+            id: true,
+            storeName: true
+          }
+        },
+        branch: {
+          select: {
+            id: true,
+            nameCode: true
+          }
+        },
+        PODetails: {
+          include: {
+            lineStatus: {
+              select: {
+                codeValue: true
+              }
+            },
+            item: {
+              select: {
+                nameCode: true,
+                serialNumber: true
+              }
+            },
+            itemSubGroup: {
+              select: {
+                nameCode: true
+              }
+            }
+          }
+        },
+        itemNature: {
+          select: {
+            codeValue: true
+          }
+        }
       }
     }).subscribe((res: any) => {
       this.poOptions = (res?.data?.data || []).map((item: any) => ({
@@ -351,10 +538,17 @@ export class GsrnFormComponent {
       params.filters = { locationId: branchId };
     }
     this.inventoryService.getStore(params).subscribe((res: any) => {
-      this.storeOptions = (res?.data?.data || []).map((item: any) => ({
+      const stores = (res?.data?.data || []).map((item: any) => ({
         label: item.storeName,
         value: item.id
       }));
+      // If a store is currently selected (e.g. from Tyre Order pre-fill), ensure it remains in storeOptions
+      const currentStoreId = this.gsrnForm.get('storeId')?.value;
+      if (currentStoreId && !stores.some((s: any) => s.value === currentStoreId)) {
+        const label = this.selectedTyreOrderOption?.store?.storeName || currentStoreId;
+        stores.unshift({ label, value: currentStoreId });
+      }
+      this.storeOptions = stores;
     });
   }
 
@@ -611,12 +805,63 @@ export class GsrnFormComponent {
       endpoint,
       searchTerm,
       'poNumber',
-      { sortBy: 'poNumber', sortOrder: 'asc' }
+      {
+        sortBy: 'poNumber',
+        sortOrder: 'asc',
+        filters: { status: { codeValue: { 'in': ['Short Closed', 'Approved'] } } },
+        include: {
+          status: true,
+          vendor: {
+            select: {
+              id: true,
+              nameCode: true
+            }
+          },
+          deliveryStore: {
+            select: {
+              id: true,
+              storeName: true
+            }
+          },
+          branch: {
+            select: {
+              id: true,
+              nameCode: true
+            }
+          },
+          PODetails: {
+            include: {
+              lineStatus: {
+                select: {
+                  codeValue: true
+                }
+              },
+              item: {
+                select: {
+                  nameCode: true,
+                  serialNumber: true
+                }
+              },
+              itemSubGroup: {
+                select: {
+                  nameCode: true
+                }
+              }
+            }
+          },
+          itemNature: {
+            select: {
+              codeValue: true
+            }
+          }
+        }
+      }
     ).subscribe((res: any) => {
       const arr = res?.data?.data || [];
       this.poOptions = arr.map((s: any) => ({
         value: s.id,
         label: s.poNumber,
+        fullData: s
       }));
     });
   }
@@ -686,6 +931,24 @@ export class GsrnFormComponent {
     }
     return null;
   }
+  private extractSerialNumbers(detail: any): string[] {
+    if (!detail) return [];
+    if (Array.isArray(detail.gsrnSerial) && detail.gsrnSerial.length > 0) {
+      const list = detail.gsrnSerial.map((s: any) => s?.serialNo ?? s).filter(Boolean);
+      if (list.length > 0) return list.map((s: any) => String(s));
+    }
+    if (Array.isArray(detail.serialNo) && detail.serialNo.length > 0) {
+      const list = detail.serialNo.filter(Boolean);
+      if (list.length > 0) return list.map((s: any) => String(s));
+    }
+    if (detail.serialNumber && String(detail.serialNumber).trim() !== '') {
+      return [String(detail.serialNumber).trim()];
+    }
+    if (detail.serialNo && typeof detail.serialNo === 'string' && detail.serialNo.trim() !== '') {
+      return [detail.serialNo.trim()];
+    }
+    return [];
+  }
 
   private createPoDetailFormGroup(row: any, gsrnRow: any = {}): FormGroup {
     const availableId = this.getAvailableInventoryStatusId();
@@ -698,7 +961,7 @@ export class GsrnFormComponent {
     } else if (row.itemName) {
       itemLabel = row.itemName;
     }
-    const serialArray: string[] = Array.isArray(gsrnRow.gsrnSerial) ? gsrnRow.gsrnSerial.map((s: any) => s.serialNo) : [];
+    const serialArray: string[] = this.extractSerialNumbers(gsrnRow);
     return this.fb.group({
       srNo: [{ value: row.srNumber, disabled: true }],
       itemId: [{ value: row.itemId, disabled: true }],
@@ -832,7 +1095,7 @@ export class GsrnFormComponent {
         itemObj = found.fullData;
       }
     }
-    const serialArray: string[] = Array.isArray(row.gsrnSerial) ? row.gsrnSerial.map((s: any) => s.serialNo) : [];
+    const serialArray: string[] = this.extractSerialNumbers(row);
     return this.fb.group({
       srNo: idx !== undefined ? idx + 1 : row.srNo ?? '',
       itemId: row.itemId ?? null,
@@ -974,6 +1237,60 @@ export class GsrnFormComponent {
         const { item, itemLabel, ...rest } = ctrl.getRawValue();
         return rest;
       });
+    } else if (this.isTyreOrderVisible) {
+      if (this.tyreOrderLines.length === 0) {
+        this.utilityService.showWarn('Please select a Tyre Order with tyres.');
+        return;
+      }
+      gsrnDetails = this.tyreOrderLines.controls.map(ctrl => {
+        const val = ctrl.getRawValue();
+        const sameTyre = !!val.sameTyre;
+        const amount = sameTyre ? 0 : Number(val.amount ?? val.claimAmount ?? val.gsrnRate ?? 0);
+        const gsrnQty = Number(val.gsrnQty ?? 1);
+        const gsrnRate = sameTyre ? 0 : Number(val.gsrnRate ?? (gsrnQty > 0 ? amount / gsrnQty : amount));
+
+        let serialNo: string[] = [];
+        if (sameTyre) {
+          if (val.tyreNumber) {
+            serialNo = [val.tyreNumber];
+          } else if (Array.isArray(val.serialNo) && val.serialNo.length > 0) {
+            serialNo = val.serialNo.filter((s: any) => String(s).trim() !== '');
+          }
+        } else {
+          if (Array.isArray(val.serialNo) && val.serialNo.length > 0) {
+            serialNo = val.serialNo.filter((s: any) => String(s).trim() !== '');
+          } else if (val.serialNumber && String(val.serialNumber).trim() !== '') {
+            serialNo = [String(val.serialNumber).trim()];
+          } else if (this.isRemould && val.tyreNumber) {
+            serialNo = [val.tyreNumber];
+          }
+        }
+
+        return {
+          ...(val.id ? { id: val.id } : {}),
+          srNo: val.srNo,
+          itemId: val.itemId,
+          itemCode: val.itemCode,
+          itemSubGroupId: val.itemSubGroupId,
+          itemGroupId: val.itemGroupId,
+          itemDescription: val.itemDescription || 'For Tyre Module',
+          tyreId: val.tyreId,
+          sameTyre: sameTyre,
+          poUom: val.poUom || 'Each',
+          poQuantity: val.poQuantity || 1,
+          receivedQty: 1,
+          balanceQty: 0,
+          gsrnQty: gsrnQty,
+          gsrnUom: val.gsrnUom || 'Each',
+          gsrnRate: gsrnRate,
+          amount: amount,
+          claimAmount: amount,
+          itemStatusId: val.itemStatusId,
+          invStatusId: val.invStatusId,
+          remarks: val.remarks || '',
+          serialNo: serialNo
+        };
+      });
     } else {
       // Serial number required validation for non-PO mode
       for (let i = 0; i < this.gsrnDetails.length; i++) {
@@ -987,8 +1304,9 @@ export class GsrnFormComponent {
       if (!gsrnDetails.length) return;
     }
     const formValue = this.gsrnForm.getRawValue();
+    const { tyreOrderLines, ...restFormValue } = formValue;
     const payload: any = {
-      ...formValue,
+      ...restFormValue,
       gsrnDetails
     };
     if (isSubmit) {
@@ -1010,6 +1328,341 @@ export class GsrnFormComponent {
     });
   }
 
+  /** Sets or clears the Required validator on tyreOrderId based on the current GSRN type. */
+  private updateTyreOrderValidator(): void {
+    const ctrl = this.gsrnForm.get('tyreOrderId');
+    if (!ctrl) return;
+    if (this.isTyreOrderVisible) {
+      ctrl.setValidators([Validators.required]);
+    } else {
+      ctrl.clearValidators();
+    }
+    ctrl.updateValueAndValidity();
+  }
+
+  onGsrnTypeSelect(option: any): void {
+    this.selectedGsrnTypeOption = option;
+    this.tyreOrderLines.clear();
+    if (!option) {
+      // Cleared — reset isPo, PO state, and Tyre Order (including auto-fills)
+      this.gsrnForm.patchValue({ isPo: null, poId: null, tyreOrderId: null });
+      this.selectedTyreOrderOption = null;
+      this.selectedVendorOption = null;
+      this.selectedBranchOption = null;
+      this.selectedStoreOption = null;
+      this.poOptions = [];
+      this.isAutoFilled = {};
+      this.poDetailsTable.clear();
+      this.updateTyreOrderValidator();
+      return;
+    }
+    const codeValue: string = (option.codeValue ?? '').trim();
+    // Reset tyre order and its auto-filled fields whenever type changes
+    this.gsrnForm.patchValue({ tyreOrderId: null, vendorId: null, branchId: null, storeId: null });
+    this.selectedTyreOrderOption = null;
+    this.selectedVendorOption = null;
+    this.selectedBranchOption = null;
+    this.selectedStoreOption = null;
+    // Clear tyre-order-sourced auto-fills; preserve any PO-sourced ones if applicable
+    delete this.isAutoFilled['vendorId'];
+    delete this.isAutoFilled['branchId'];
+    delete this.isAutoFilled['storeId'];
+    if (codeValue === 'PO') {
+      // PO flow: set isPo = true; the existing isPo valueChanges subscription loads PO options
+      this.gsrnForm.patchValue({ isPo: true });
+    } else {
+      // Manual / Claim / Remould / any other type → non-PO (manual) GSRN flow
+      this.gsrnForm.patchValue({ isPo: false, poId: null });
+    }
+    // Apply/remove required validator based on whether type is Claim or Remould
+    this.updateTyreOrderValidator();
+  }
+
+  /**
+   * Called when user manually selects or clears a Branch from the lazy dropdown.
+   */
+  onBranchSelect(option: any): void {
+    this.selectedBranchOption = option;
+    // When branch changes manually, reset dependent store if not auto-filled
+    if (!this.isAutoFilled['storeId']) {
+      this.gsrnForm.patchValue({ storeId: null });
+      this.selectedStoreOption = null;
+    }
+  }
+
+  /**
+   * Called when the user selects a Tyre Order from the lazy dropdown.
+   * Pre-fills Vendor, Branch (location), and Store from the tyre order record and loads details.
+   */
+  onTyreOrderSelect(option: any): void {
+    this.selectedTyreOrderOption = option;
+    if (!option) {
+      // Cleared — remove tyre-order auto-fills & table
+      this.gsrnForm.patchValue({ vendorId: null, branchId: null, storeId: null });
+      this.selectedVendorOption = null;
+      this.selectedBranchOption = null;
+      this.selectedStoreOption = null;
+      this.tyreOrderLines.clear();
+      delete this.isAutoFilled['vendorId'];
+      delete this.isAutoFilled['branchId'];
+      delete this.isAutoFilled['storeId'];
+      return;
+    }
+
+    const vendorId = option.vendorId ?? option.vendor?.id ?? null;
+    const branchId = option.locationId ?? option.location?.id ?? option.branchId ?? null;
+    const storeId = option.storeId ?? option.store?.id ?? null;
+
+    this.selectedVendorOption = option.vendor || (vendorId ? { id: vendorId, nameCode: option.vendor?.nameCode } : null);
+    this.selectedBranchOption = option.location || (branchId ? { id: branchId, nameCode: option.location?.nameCode } : null);
+    this.selectedStoreOption = option.store || (storeId ? { id: storeId, storeName: option.store?.storeName } : null);
+
+    // Pre-fill using vendorId, locationId → branchId, storeId from the tyre order
+    this.gsrnForm.patchValue({
+      vendorId: vendorId,
+      branchId: branchId,
+      storeId: storeId,
+    });
+    this.isAutoFilled = {
+      ...this.isAutoFilled,
+      vendorId: true,
+      branchId: true,
+      storeId: true,
+    };
+
+    if (option.id) {
+      this.loadTyreOrderDetail(option.id);
+    }
+  }
+
+  /**
+   * Fetches Tyre Order details including tyres list and populates tyreOrderLines.
+   */
+  loadTyreOrderDetail(tyreOrderId: string, existingGsrnDetails?: any[]): void {
+    const payload = {
+      include: {
+        tyres: {
+          include: {
+            tyre: {
+              select: {
+                id: true,
+                tyreNumber: true,
+                make: true,
+                model: true,
+                size: true,
+                totalKms: true,
+                currentKms: true,
+                currentDepth: true,
+                life: true,
+                tyreItem: {
+                  select: {
+                    id: true,
+                    itemCode: true,
+                    itemSubGroupId: true,
+                    itemGroupId: true
+                  }
+                }
+              }
+            }
+          }
+        },
+        vendor: {
+          select: {
+            nameCode: true,
+            id: true
+          }
+        },
+        store: {
+          select: {
+            storeName: true,
+            id: true
+          }
+        },
+        location: {
+          select: {
+            nameCode: true,
+            id: true
+          }
+        }
+      }
+    };
+
+    this.process_service.getTyreOrderDetail(tyreOrderId, payload).subscribe({
+      next: (res: any) => {
+        const orderData = res?.data?.data || res?.data || {};
+        const tyres = orderData.tyres || [];
+        const availableInvId = this.getAvailableInventoryStatusId() ?? (this.inventoryOptions[0]?.value || null);
+        const availableStockId = this.getAvailableStockStatusId() ?? (this.itemStatusOptions[0]?.value || null);
+
+        if (orderData.billNo && (!this.selectedTyreOrderOption || !this.selectedTyreOrderOption.billNo)) {
+          this.selectedTyreOrderOption = {
+            id: orderData.id || tyreOrderId,
+            billNo: orderData.billNo,
+            ...orderData
+          };
+        }
+        if (!this.selectedVendorOption && orderData.vendor) {
+          this.selectedVendorOption = orderData.vendor;
+        }
+        if (!this.selectedBranchOption && (orderData.location || orderData.branch)) {
+          this.selectedBranchOption = orderData.location || orderData.branch;
+        }
+        if (!this.selectedStoreOption && orderData.store) {
+          this.selectedStoreOption = orderData.store;
+        }
+
+        this.tyreOrderLines.clear();
+        tyres.forEach((item: any, index: number) => {
+          const tyre = item.tyre || {};
+          const tyreItem = tyre.tyreItem || {};
+          const tyreNumber = tyre.tyreNumber || '';
+          const targetTyreId = item.tyreId || tyre.id;
+
+          // Accurately match existing detail by tyreId first, then by srNo or index
+          let existingDetail: any = null;
+          if (targetTyreId && existingGsrnDetails?.length) {
+            existingDetail = existingGsrnDetails.find((d: any) => d.tyreId === targetTyreId);
+          }
+          if (!existingDetail && existingGsrnDetails?.length) {
+            existingDetail = existingGsrnDetails.find((d: any) => d.srNo === (index + 1)) || existingGsrnDetails[index];
+          }
+
+          const serialList = this.extractSerialNumbers(existingDetail);
+          const existingSerial = serialList[0] || '';
+
+          const sameTyre = existingDetail?.sameTyre != null
+            ? Boolean(existingDetail.sameTyre)
+            : (existingDetail?.isSameTyre != null
+                ? Boolean(existingDetail.isSameTyre)
+                : (this.isClaim && !!tyreNumber && existingSerial === tyreNumber));
+
+          const initialClaimAmount = existingDetail != null
+            ? Number(existingDetail.claimAmount ?? existingDetail.amount ?? existingDetail.gsrnRate ?? 0)
+            : (this.isRemould ? 0 : (item.claimAmount ?? 0));
+
+          const initialAmount = existingDetail != null
+            ? Number(existingDetail.amount ?? existingDetail.claimAmount ?? existingDetail.gsrnRate ?? 0)
+            : (this.isRemould ? 0 : (item.claimAmount ?? 0));
+
+          const initialRate = existingDetail != null
+            ? Number(existingDetail.gsrnRate ?? existingDetail.amount ?? existingDetail.claimAmount ?? 0)
+            : (this.isRemould ? 0 : (item.claimAmount ?? 0));
+
+          const initialSerialNumber = this.isRemould
+            ? (existingSerial || tyreNumber || '')
+            : (sameTyre ? tyreNumber : (existingSerial || ''));
+
+          const initialSerialNo: string[] = sameTyre
+            ? (tyreNumber ? [tyreNumber] : [])
+            : (this.isRemould
+                ? (existingSerial ? [existingSerial] : (tyreNumber ? [tyreNumber] : []))
+                : (initialSerialNumber ? [initialSerialNumber] : (existingSerial ? [existingSerial] : [])));
+
+          const remarksVal = existingDetail?.remarks != null ? existingDetail.remarks : (item.remarks ?? '');
+
+          const group = this.fb.group({
+            id: [existingDetail?.id || null],
+            srNo: [index + 1],
+            orderId: [item.orderId || tyreOrderId],
+            tyreOrderItemId: [item.id || null],
+            tyreId: [targetTyreId || null],
+            sameTyre: [sameTyre],
+            tyreNumber: [tyreNumber],
+            make: [tyre.make || existingDetail?.make || ''],
+            model: [tyre.model || ''],
+            size: [tyre.size || ''],
+            totalKms: [tyre.totalKms ?? 0],
+            currentKms: [tyre.currentKms ?? 0],
+            currentDepth: [tyre.currentDepth ?? null],
+            life: [tyre.life ?? 0],
+            itemId: [tyreItem.id || existingDetail?.itemId || null, Validators.required],
+            itemCode: [tyreItem.itemCode || existingDetail?.itemCode || ''],
+            itemSubGroupId: [tyreItem.itemSubGroupId || existingDetail?.itemSubGroupId || null],
+            itemGroupId: [tyreItem.itemGroupId || existingDetail?.itemGroupId || null],
+            itemDescription: [existingDetail?.itemDescription || 'For Tyre Module'],
+            poUom: ['Each'],
+            poQuantity: [1],
+            receivedQty: [1],
+            balanceQty: [0],
+            gsrnQty: [existingDetail?.gsrnQty ?? 1],
+            gsrnUom: [existingDetail?.gsrnUom ?? 'Each'],
+            gsrnRate: [sameTyre ? 0 : initialRate, [Validators.min(0)]],
+            claimAmount: [sameTyre ? 0 : initialClaimAmount, [Validators.min(0)]],
+            amount: [sameTyre ? 0 : initialAmount, [Validators.required, Validators.min(0)]],
+            serialNumber: [initialSerialNumber],
+            itemStatusId: [existingDetail?.itemStatusId ?? availableStockId, Validators.required],
+            invStatusId: [existingDetail?.invStatusId ?? availableInvId, Validators.required],
+            stockStatus: [existingDetail?.itemStatus?.nameCode || existingDetail?.itemStatus?.status || tyre.stockStatus?.nameCode || tyre.stockStatus?.status || ''],
+            inventoryStatus: [existingDetail?.invStatus?.nameCode || tyre.inventoryStatus?.nameCode || tyre.inventoryStatus?.status || ''],
+            remarks: [remarksVal],
+            serialNo: this.fb.control<string[]>(initialSerialNo)
+          });
+
+          group.get('sameTyre')?.valueChanges.subscribe((isSame) => {
+            if (isSame) {
+              const currentTyreNo = group.get('tyreNumber')?.value || tyreNumber;
+              group.patchValue({
+                claimAmount: 0,
+                amount: 0,
+                gsrnRate: 0,
+                serialNumber: currentTyreNo,
+                serialNo: currentTyreNo ? [currentTyreNo] : []
+              }, { emitEvent: false });
+            } else {
+              group.patchValue({
+                serialNumber: '',
+                serialNo: []
+              }, { emitEvent: false });
+            }
+          });
+
+          group.get('serialNumber')?.valueChanges.subscribe((sn) => {
+            if (!group.get('sameTyre')?.value) {
+              const val = (sn ?? '').trim();
+              group.patchValue({ serialNo: val ? [val] : [] }, { emitEvent: false });
+            }
+          });
+
+          group.get('amount')?.valueChanges.subscribe(amt => {
+            if (group.get('sameTyre')?.value) return;
+            const numAmt = Number(amt) || 0;
+            const qty = Number(group.get('gsrnQty')?.value) || 1;
+            const rate = qty > 0 ? (numAmt / qty) : numAmt;
+            group.patchValue({ gsrnRate: rate, claimAmount: numAmt }, { emitEvent: false });
+          });
+          group.get('gsrnRate')?.valueChanges.subscribe(rate => {
+            if (group.get('sameTyre')?.value) return;
+            const numRate = Number(rate) || 0;
+            const qty = Number(group.get('gsrnQty')?.value) || 1;
+            group.patchValue({ amount: numRate * qty, claimAmount: numRate * qty }, { emitEvent: false });
+          });
+          group.get('claimAmount')?.valueChanges.subscribe(cAmount => {
+            if (group.get('sameTyre')?.value) return;
+            const numAmt = Number(cAmount) || 0;
+            const qty = Number(group.get('gsrnQty')?.value) || 1;
+            const rate = qty > 0 ? (numAmt / qty) : numAmt;
+            group.patchValue({ gsrnRate: rate, amount: numAmt }, { emitEvent: false });
+          });
+
+          if (this.isReadOnly) {
+            group.disable();
+          }
+          this.tyreOrderLines.push(group);
+        });
+      },
+      error: (err: any) => {
+        this.utilityService.showError(err?.error?.message || 'Failed to load tyre order details');
+      }
+    });
+  }
+
+  /**
+   * Called when user selects or clears a GSRN Basis from the lazy dropdown.
+   */
+  onGsrnBasisSelect(option: any): void {
+    this.selectedGsrnBasisOption = option;
+  }
+
   fetchAndPatchGsrn(id: string) {
     const include = {
       include: {
@@ -1017,25 +1670,67 @@ export class GsrnFormComponent {
           include: {
             item: { select: { nameCode: true, serialNumber: true } },
             itemSubGroup: { select: { nameCode: true } },
-            itemStatus: { select: { status: true, code:true,id:true, nameCode: true } },
+            itemStatus: { select: { status: true, code: true, id: true, nameCode: true } },
             gsrnSerial: true
           }
         },
-        vendor: { select: { nameCode: true } },
+        vendor: { select: { id: true, nameCode: true } },
         itemNature: { select: { codeValue: true } },
-        branch: { select: { nameCode: true } },
-        store: { select: { storeName: true } },
-        gsrnBasis: { select: { codeValue: true } },
-        po: { select: { poNumber: true, PODetails: true, vendorId: true, itemGroupId: true, branchId: true, deliveryStoreId: true } }
+        branch: { select: { id: true, nameCode: true } },
+        store: { select: { id: true, storeName: true } },
+        gsrnBasis: { select: { id: true, codeValue: true } },
+        GSRNType: { select: { id: true, codeValue: true } },
+        gsrnType: { select: { id: true, codeValue: true } },
+        tyreOrder: { select: { id: true, billNo: true } },
+        po: {
+          select: {
+            poNumber: true,
+            PODetails: true,
+            vendorId: true,
+            itemGroupId: true,
+            branchId: true,
+            deliveryStoreId: true,
+            vendor: { select: { id: true, nameCode: true } },
+            branch: { select: { id: true, nameCode: true } },
+            deliveryStore: { select: { id: true, storeName: true } }
+          }
+        }
       }
     }
     this.process_service.detailGsrn(id, include).subscribe((res: any) => {
       const data = res?.data?.data;
       if (!data) return;
+      const gsrnTypeObj = data.GSRNType || data.gsrnType || (data.GSRNTypeId ? { id: data.GSRNTypeId } : null);
+      this.selectedGsrnTypeOption = gsrnTypeObj;
+      // Derive isPo from the GSRNType codeValue so the correct flow is shown on edit/view
+      const gsrnTypeCodeValue: string = (gsrnTypeObj?.codeValue ?? '').trim();
+      const derivedIsPo = gsrnTypeCodeValue === 'PO' ? true : (gsrnTypeCodeValue ? false : (data.isPo ?? null));
+
+      this.selectedVendorOption = data.vendor || data.po?.vendor || (data.vendorId ? { id: data.vendorId, nameCode: data.vendor?.nameCode } : null);
+      this.selectedBranchOption = data.branch || data.po?.branch || (data.branchId ? { id: data.branchId, nameCode: data.branch?.nameCode } : null);
+      this.selectedStoreOption = data.store || data.po?.deliveryStore || (data.storeId ? { id: data.storeId, storeName: data.store?.storeName } : null);
+      const gsrnBasisObj = data.gsrnBasis || (data.gsrnBasisId ? { id: data.gsrnBasisId, codeValue: data.gsrnBasis?.codeValue } : null);
+      this.selectedGsrnBasisOption = gsrnBasisObj;
+      if (data.tyreOrder || data.tyreOrderId) {
+        const tId = data.tyreOrderId || data.tyreOrder?.id;
+        this.selectedTyreOrderOption = data.tyreOrder || { id: tId, billNo: data.tyreOrder?.billNo };
+        if (tId) {
+          this.loadTyreOrderDetail(tId, data.gsrnDetails);
+        }
+        this.isAutoFilled = {
+          ...this.isAutoFilled,
+          vendorId: true,
+          branchId: true,
+          storeId: true
+        };
+      }
+
       // Patch main form fields
       this.gsrnForm.patchValue({
-        isPo: data.isPo ?? null,
+        gsrnTypeId: data.gsrnTypeId ?? data.GSRNTypeId ?? data.GSRNType?.id ?? data.gsrnType?.id ?? null,
+        isPo: derivedIsPo,
         poId: data.poId ?? null,
+        tyreOrderId: data.tyreOrderId ?? null,
         vendorId: data.vendorId ?? null,
         itemGroupId: data.itemGroupId ?? null,
         branchId: data.branchId ?? null,
@@ -1048,11 +1743,15 @@ export class GsrnFormComponent {
         invoiceDate: data.invoiceDate ? new Date(data.invoiceDate) : null,
         description: data.description ?? '',
       });
+      // Sync required validator for tyreOrderId based on loaded type
+      this.updateTyreOrderValidator();
 
-      // If isPo is true and PO details exist, patch PO Details table with values from gsrnDetails if present
-      if (data.isPo && data.po && Array.isArray(data.po.PODetails) && data.po.PODetails.length > 0) {
+
+      // If GSRNType is PO and PO details exist, patch PO Details table
+      if (derivedIsPo && data.po && Array.isArray(data.po.PODetails) && data.po.PODetails.length > 0) {
         // Map gsrnDetails by itemId for quick lookup
         const gsrnDetailsMap = (data.gsrnDetails || []).reduce((acc: any, row: any) => {
+
           if (row.itemId != null) acc[row.itemId] = row;
           return acc;
         }, {});
@@ -1076,8 +1775,16 @@ export class GsrnFormComponent {
     this.route.navigate(['/procurement/gsrn']);
   }
   onReset(): void {
+    this.selectedGsrnTypeOption = null;
+    this.selectedTyreOrderOption = null;
+    this.selectedVendorOption = null;
+    this.selectedBranchOption = null;
+    this.selectedStoreOption = null;
+    this.selectedGsrnBasisOption = null;
+    this.isAutoFilled = {};
     this.gsrnForm.reset();
     this.gsrnDetails.clear();
+    this.tyreOrderLines.clear();
     this.gsrnDetailsInputForm.reset();
     const availableId = this.getAvailableInventoryStatusId();
     if (availableId) {
@@ -1094,16 +1801,19 @@ export class GsrnFormComponent {
     const item = this.itemOptions.find(m => m.value === id);
     return item ? (item.label) : id?.toString() || '';
   }
-  getItemStatusLabel(id: number): string {
-    const status = this.itemStatusOptions.find(m => m.value === id);
-    return status ? (status.label) : id?.toString() || '';
+  getItemStatusLabel(id: number | string): string {
+    const status = this.itemStatusOptions.find(m => m.value === id || m.value === Number(id));
+    return status ? status.label : '';
   }
-  getInventoryStatusLabel(id: number): string {
-    const status = this.inventoryOptions.find(m => m.value === id);
-    return status ? (status.label) : id?.toString() || '';
+  getInventoryStatusLabel(id: number | string): string {
+    const status = this.inventoryOptions.find(m => m.value === id || m.value === Number(id));
+    return status ? status.label : '';
   }
 
   getGsrnBasisLabel(id: number): string {
+    if (this.selectedGsrnBasisOption && (this.selectedGsrnBasisOption.id === id || !id)) {
+      return this.selectedGsrnBasisOption.codeValue || '';
+    }
     const basis = this.gsrnBasisOptions.find(m => m.value === id);
     return basis ? (basis.label) : id?.toString() || '';
   }
@@ -1112,6 +1822,9 @@ export class GsrnFormComponent {
     if (this.gsrnForm.get('isPo')?.value) {
       // For PO mode, all PO table rows must be valid
       return !this.poDetailsTable.controls.every(ctrl => ctrl.valid);
+    } else if (this.isTyreOrderVisible) {
+      // For Claim/Remould mode, must have tyre order lines and all must be valid
+      return this.tyreOrderLines.length === 0 || !this.tyreOrderLines.controls.every(ctrl => ctrl.valid);
     } else {
       // For non-PO, must have at least one detail row
       return this.gsrnDetails.length === 0;

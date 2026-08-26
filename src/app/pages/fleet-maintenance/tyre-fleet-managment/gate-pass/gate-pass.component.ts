@@ -64,32 +64,6 @@ export class GatePassComponent implements OnInit {
         vendor: { select: { nameCode: true } },
         purpose: { select: { codeValue: true } },
         status: { select: { codeValue: true } },
-        // gatePassItems: {
-        //   select: {
-        //     id: true,
-        //     item: {
-        //       select: {
-        //         nameCode: true
-        //       }
-        //     },
-        //     itemName: true,
-        //     inventoryStatus: {
-        //       select: {
-        //         nameCode: true
-        //       }
-        //     },
-        //     stockStatus: {
-        //       select: {
-        //         nameCode: true
-        //       }
-        //     },
-        //     stockQuantity: true,
-        //     uom: true,
-        //     dispatchQty: true,
-        //     reason: true,
-        //     remarks: true
-        //   }
-        // }
       }
     };
 
@@ -110,9 +84,16 @@ export class GatePassComponent implements OnInit {
   addData() {
     this.router.navigate(['/fleet-maintenance/tyre-fleet-managment/gate-pass/form'], {
       info: {
-        returnUrl: this.router.url
+        returnUrl: this.router.url,
+        viewOnly: false
+      },
+      state: {
+        info: {
+          returnUrl: this.router.url,
+          viewOnly: false
+        }
       }
-    });
+    } as any);
   }
 
   editData(item: any) {
@@ -120,12 +101,20 @@ export class GatePassComponent implements OnInit {
     const selected = Array.isArray(item) ? item[0] : item;
     if (!selected || !selected.id) return;
 
-    this.router.navigate(['/fleet-maintenance/tyre-fleet-managment/gate-pass/form'], {
+    this.router.navigate(['/fleet-maintenance/tyre-fleet-managment/gate-pass/form', selected.id], {
       info: {
         returnUrl: this.router.url,
-        initialValue: selected
+        initialValue: selected,
+        viewOnly: false
+      },
+      state: {
+        info: {
+          returnUrl: this.router.url,
+          initialValue: selected,
+          viewOnly: false
+        }
       }
-    });
+    } as any);
   }
 
   viewData(item: any) {
@@ -133,6 +122,20 @@ export class GatePassComponent implements OnInit {
     const selected = Array.isArray(item) ? item[0] : item;
     if (!selected || !selected.id) return;
 
-    this.router.navigate([`/fleet-maintenance/tyre-fleet-managment/gate-pass/${selected.id}`]);
+    this.router.navigate(['/fleet-maintenance/tyre-fleet-managment/gate-pass/form', selected.id], {
+      queryParams: { viewOnly: 'true' },
+      info: {
+        returnUrl: this.router.url,
+        initialValue: selected,
+        viewOnly: true
+      },
+      state: {
+        info: {
+          returnUrl: this.router.url,
+          initialValue: selected,
+          viewOnly: true
+        }
+      }
+    } as any);
   }
 }
