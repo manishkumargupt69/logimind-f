@@ -152,6 +152,13 @@ export class RepairOrderFormComponent implements OnInit, OnDestroy {
       nameCode: true,
       uom: true
     },
+    "filters": {
+      "itemSubGroup": {
+        "itemSubGroupName": {
+          "not": "Tyre"
+        }
+      }
+    }
   };
 
   // State
