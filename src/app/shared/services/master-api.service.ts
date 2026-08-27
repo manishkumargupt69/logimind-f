@@ -78,7 +78,6 @@ import {
   DAILY_FUEL_RATE_ENDPOINTS,
   TRIP_ADVANCE_BUDGET_MATRIX_ENDPOINTS,
   TRIP_EXPENSES_ENDPOINTS,
-  CARRIER_ENDPOINTS,
   SCHEDULE_ENDPOINTS,
   ACTIVITY_MASTER_ENDPOINTS,
   APPLICATION_ENDPOINTS,
@@ -197,7 +196,6 @@ export class MasterApiService {
       'dailyFuelRate': DAILY_FUEL_RATE_ENDPOINTS,
       'tripAdvanceBudgetMatrix': TRIP_ADVANCE_BUDGET_MATRIX_ENDPOINTS,
       'tripExpense': TRIP_EXPENSES_ENDPOINTS,
-      'carrier': CARRIER_ENDPOINTS,
       'schedule': SCHEDULE_ENDPOINTS,
       'application': APPLICATION_ENDPOINTS,
       'sub-process': SUB_PROCESS_ENDPOINTS,
@@ -231,7 +229,6 @@ export class MasterApiService {
       'inventory-status': INVENTORY_STATUS_ENDPOINTS,
       'stock-status': STOCK_STATUS_ENDPOINTS,
       'ai-document-type': AI_DOCUMENT_TYPE,
-      'ai-sub-document-type': AI_SUB_DOCUMENT_TYPE
     };
 
     return endpointMap[master] || null;
