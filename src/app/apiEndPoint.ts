@@ -967,13 +967,6 @@ export const EVENT_ENDPOINTS = {
     DELETE: `event/delete-event`,
     GET_DETAIL: `event/details-event`
 };
-export const CARRIER_ENDPOINTS = {
-    ADD: `carrier/add-carrier`,
-    GET_ALL: `carrier/search-carrier`,
-    UPDATE: `carrier/update-carrier`,
-    DELETE: `carrier/delete-carrier`,
-    GET_DETAIL: `carrier/details-carrier`
-}
 export const SCHEDULE_ENDPOINTS = {
     ADD: `schedule/add-schedule`,
     GET_ALL: `schedule/search-schedule`,
