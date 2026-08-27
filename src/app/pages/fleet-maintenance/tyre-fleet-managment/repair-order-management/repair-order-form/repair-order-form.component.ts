@@ -1,5 +1,5 @@
 import { Component, OnInit, OnDestroy, inject, ChangeDetectionStrategy, ChangeDetectorRef, signal, Input } from '@angular/core';
-import { FormBuilder, FormGroup, FormArray, Validators, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder, FormGroup, FormArray, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { Router, ActivatedRoute } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
@@ -29,6 +29,7 @@ import { DatePickerModule } from 'primeng/datepicker';
 import { SelectModule } from 'primeng/select';
 import { ConfirmationService } from 'primeng/api';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { DialogModule } from 'primeng/dialog';
 import { CheckboxModule } from 'primeng/checkbox';
 import { PanelModule } from 'primeng/panel';
 import { TableModule } from 'primeng/table';
@@ -58,6 +59,7 @@ export interface RepairOrderPayload {
   imports: [
     CommonModule,
     ReactiveFormsModule,
+    FormsModule,
     LazyDropdownComponent,
     SortableFilterTableComponent,
     TableModule,
@@ -69,6 +71,7 @@ export interface RepairOrderPayload {
     DatePickerModule,
     SelectModule,
     ConfirmDialogModule,
+    DialogModule,
     CheckboxModule,
     PanelModule
   ],
@@ -99,6 +102,13 @@ export class RepairOrderFormComponent implements OnInit, OnDestroy {
   orderId: string | null = null;
   lineItemsTableData: any[] = [];
   lineItemsTableColumns: SortableFilterColumn[] = [];
+
+  // Serial state
+  isDispatched = false;
+  showSerialsDialog = false;
+  serialsDialogHeader = '';
+  selectedItemSerials: string[] = [];
+  serialSearchQuery = '';
 
   // Dropdown endpoints
   readonly vendorEndpoint = VENDOR_ENDPOINTS.GET_ALL;
@@ -212,7 +222,73 @@ export class RepairOrderFormComponent implements OnInit, OnDestroy {
     if (initialValue && initialValue.id) {
       this.isEditMode = true;
       this.orderId = initialValue.id;
+      const initialStatus = (
+        initialValue.status?.codeValue ||
+        initialValue.status?.code ||
+        initialValue.status?.name ||
+        (typeof initialValue.status === 'string' ? initialValue.status : '') ||
+        ''
+      ).toString().toLowerCase();
+      if (initialStatus.includes('dispatch')) {
+        this.isDispatched = true;
+      }
     }
+  }
+
+  get filteredItemSerials(): string[] {
+    if (!this.serialSearchQuery?.trim()) {
+      return this.selectedItemSerials;
+    }
+    const q = this.serialSearchQuery.toLowerCase().trim();
+    return this.selectedItemSerials.filter((s: string) => s.toLowerCase().includes(q));
+  }
+
+  openSerialsDialog(ctrl: any): void {
+    const itemOpt = ctrl?.get ? ctrl.get('_itemOption')?.value : ctrl?._itemOption;
+    const itemName = itemOpt?.nameCode || (ctrl?.get ? ctrl.get('item_code')?.value : ctrl?.item_code) || '';
+    this.serialsDialogHeader = itemName
+      ? `${this.t('label.serials', 'Serials')} - ${itemName}`
+      : this.t('label.serials', 'Serials');
+    const serials = (ctrl?.get ? ctrl.get('repairOrderSerials')?.value : ctrl?.repairOrderSerials) || [];
+    this.selectedItemSerials = Array.isArray(serials)
+      ? serials.map((s: any) => (typeof s === 'string' ? s : (s?.serialNo || s?.serialNumber || s?.codeValue || s?.name || s?.nameCode || ''))).filter(Boolean)
+      : (typeof serials === 'string' && serials ? [serials] : []);
+    this.serialSearchQuery = '';
+    this.showSerialsDialog = true;
+    this.cdr.markForCheck();
+  }
+
+  buildTableColumns(): void {
+    const columns: SortableFilterColumn[] = [
+      { key: 'item_code', header: this.t('label.itemCode', 'Item Code') + ' *', minWidth: '15rem', sortable: false, filterable: false },
+      { key: 'stock_status', header: this.t('label.stockStatus', 'Stock Status') + ' *', minWidth: '12rem', sortable: false, filterable: false },
+      { key: 'inventory_status_id', header: this.t('label.inventoryStatus', 'Inventory Status') + ' *', minWidth: '12rem', sortable: false, filterable: false },
+      { key: 'stockQty', header: this.t('label.stockQty', 'Stock Qty'), minWidth: '10rem', sortable: false, filterable: false },
+      { key: 'uom', header: this.t('label.uom', 'UOM'), minWidth: '8rem', sortable: false, filterable: false },
+      { key: 'planned_qty', header: this.t('label.plannedQty', 'Planned Qty') + ' *', minWidth: '10rem', sortable: false, filterable: false }
+    ];
+
+    if (this.isDispatched) {
+      columns.push({
+        key: 'repairOrderSerials',
+        header: this.t('label.serials', 'Serials'),
+        minWidth: '9rem',
+        sortable: false,
+        filterable: false,
+        getValue: (row: any) => {
+          const serials = row?.get ? row.get('repairOrderSerials')?.value : row?.repairOrderSerials;
+          return serials?.length ? `${serials.length} Serial(s)` : '-';
+        }
+      });
+    }
+
+    columns.push(
+      { key: 'reason', header: this.t('label.reason', 'Reason') + ' *', minWidth: '12rem', sortable: false, filterable: false },
+      { key: 'line_remarks', header: this.t('label.remarks', 'Remarks'), minWidth: '12rem', sortable: false, filterable: false }
+    );
+
+    this.lineItemsTableColumns = columns;
+    this.cdr.markForCheck();
   }
 
   ngOnInit(): void {
@@ -223,20 +299,22 @@ export class RepairOrderFormComponent implements OnInit, OnDestroy {
     if (this.isViewMode) {
       this.viewOnly = true;
     }
-    this.lineItemsTableColumns = [
-      { key: 'item_code', header: this.t('label.itemCode', 'Item Code') + ' *', minWidth: '15rem', sortable: false, filterable: false },
-      { key: 'stock_status', header: this.t('label.stockStatus', 'Stock Status') + ' *', minWidth: '12rem', sortable: false, filterable: false },
-      { key: 'inventory_status_id', header: this.t('label.inventoryStatus', 'Inventory Status') + ' *', minWidth: '12rem', sortable: false, filterable: false },
-      { key: 'stockQty', header: this.t('label.stockQty', 'Stock Qty'), minWidth: '10rem', sortable: false, filterable: false },
-      { key: 'uom', header: this.t('label.uom', 'UOM'), minWidth: '8rem', sortable: false, filterable: false },
-      { key: 'planned_qty', header: this.t('label.plannedQty', 'Planned Qty') + ' *', minWidth: '10rem', sortable: false, filterable: false },
-      { key: 'reason', header: this.t('label.reason', 'Reason') + ' *', minWidth: '12rem', sortable: false, filterable: false },
-      { key: 'line_remarks', header: this.t('label.remarks', 'Remarks'), minWidth: '12rem', sortable: false, filterable: false }
-    ];
 
+    const paramId = this.route.snapshot.params['id'] || this.route.snapshot.queryParams['id'];
+    if (paramId && !this.orderId) {
+      this.orderId = paramId;
+      this.isEditMode = true;
+    }
+
+    this.buildTableColumns();
     this.initForm();
 
     this.route.queryParams.pipe(takeUntil(this.destroy$)).subscribe((queryParams) => {
+      if (queryParams['id'] && !this.orderId) {
+        this.orderId = queryParams['id'];
+        this.isEditMode = true;
+        this.loadOrderDetails(this.orderId!);
+      }
       if (queryParams['viewOnly'] === 'true') {
         this.viewOnly = true;
         if (this.orderForm) {
@@ -245,7 +323,7 @@ export class RepairOrderFormComponent implements OnInit, OnDestroy {
       }
     });
 
-    if (this.isEditMode && this.orderId) {
+    if (this.orderId) {
       this.loadOrderDetails(this.orderId);
     }
 
@@ -316,8 +394,14 @@ export class RepairOrderFormComponent implements OnInit, OnDestroy {
   loadOrderDetails(id: string): void {
     const detailsPayload = {
       "include": {
+        "status": {
+          "select": {
+            "codeValue": true
+          }
+        },
         "repairOrderItems": {
           "select": {
+            "repairOrderSerials": true,
             "id": true,
             "item": {
               "select": {
@@ -372,6 +456,19 @@ export class RepairOrderFormComponent implements OnInit, OnDestroy {
         if (Array.isArray(data)) data = data[0];
 
         if (data) {
+          const statusCode = (
+            data?.status?.codeValue ||
+            data?.status?.code ||
+            data?.status?.name ||
+            data?.status?.nameCode ||
+            (typeof data?.status === 'string' ? data?.status : '') ||
+            data?.statusCode ||
+            ''
+          ).toString().toLowerCase();
+
+          this.isDispatched = statusCode.includes('dispatch');
+          this.buildTableColumns();
+
           this.selectedLocationOption = data.location;
           this.selectedStoreOption = data.store;
           this.selectedVendorOption = data.vendor;
@@ -394,6 +491,7 @@ export class RepairOrderFormComponent implements OnInit, OnDestroy {
           this.selectedVendorCode = data.vendor?.nameCode || '';
 
           const items = data.repairOrderItems || data.line_items || [];
+          this.lineItemsArray.clear();
           items.forEach((item: any) => {
             const itemId = item.itemId || item.item?.id || item.item_code;
             const itemName = item.itemName || item.item?.nameCode || '';
@@ -402,11 +500,17 @@ export class RepairOrderFormComponent implements OnInit, OnDestroy {
             const inventoryStatusId = item.inventoryStatusId || item.inventoryStatus?.id || item.inventory_status_id || null;
             const inventoryStatusValue = item.inventoryStatus?.nameCode || item.inventoryStatus?.codeValue || '';
 
+            const rawSerials = item.repairOrderSerials || item.repair_order_serials || item.serialNos || item.serialNo || item.serials || [];
+            const serials = Array.isArray(rawSerials)
+              ? rawSerials.map((s: any) => (typeof s === 'string' ? s : (s?.serialNo || s?.serialNumber || s?.codeValue || s?.name || s?.nameCode || ''))).filter(Boolean)
+              : (typeof rawSerials === 'string' && rawSerials ? [rawSerials] : []);
+
             const rowGroup = this.fb.group({
               item_code: [itemId, Validators.required],
               stock_status: [stockStatusId, Validators.required],
               inventory_status_id: [inventoryStatusId, Validators.required],
               planned_qty: [item.plannedQty || item.planned_qty, [Validators.required, Validators.min(1)]],
+              repairOrderSerials: [serials],
               reason: [item.reason, Validators.required],
               line_remarks: [item.remark || item.line_remarks || ''],
               stockQty: [item.stockQuantity ?? item.stockQty ?? 0],
@@ -438,6 +542,7 @@ export class RepairOrderFormComponent implements OnInit, OnDestroy {
       stock_status: [null, Validators.required],
       inventory_status_id: [null, Validators.required],
       planned_qty: [null, [Validators.required, Validators.min(1)]],
+      repairOrderSerials: [[]],
       reason: [null, Validators.required],
       line_remarks: [''],
       stockQty: [null],

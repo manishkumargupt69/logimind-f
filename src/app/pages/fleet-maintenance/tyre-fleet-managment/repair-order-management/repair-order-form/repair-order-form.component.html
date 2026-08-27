@@ -213,6 +213,7 @@
               stockQty: stockQtyTpl,
               uom: uomTpl,
               planned_qty: plannedQtyTpl,
+              repairOrderSerials: repairOrderSerialsTpl,
               reason: reasonTpl,
               line_remarks: lineRemarksTpl
             }"
@@ -228,15 +229,15 @@
               <app-lazy-dropdown 
                 [endpoint]="itemEndpoint" 
                 [payload]="itemPayload" 
-                [optionLabel]="'nameCode'"
-                [optionValue]="'id'"
-                [labelField]="'nameCode'"
-                [selectedOptionData]="ctrl.get('_itemOption')?.value"
-                formControlName="item_code"
-                (optionSelect)="ctrl.get('_itemOption')?.setValue($event)"
-                [placeholder]="t('placeholder.selectItem', 'Select Item')"
-                [disabled]="viewOnly || !isStoreSelected"
-                appendTo="body"
+                [optionLabel]="'nameCode'" 
+                [optionValue]="'id'" 
+                [labelField]="'nameCode'" 
+                [selectedOptionData]="ctrl.get('_itemOption')?.value" 
+                formControlName="item_code" 
+                (optionSelect)="ctrl.get('_itemOption')?.setValue($event)" 
+                [placeholder]="t('placeholder.selectItem', 'Select Item')" 
+                [disabled]="viewOnly || !isStoreSelected" 
+                appendTo="body" 
                 class="full-width">
               </app-lazy-dropdown>
             </div>
@@ -247,15 +248,15 @@
               <app-lazy-dropdown 
                 [endpoint]="stockStatusEndpoint" 
                 [payload]="stockStatusPayload" 
-                [optionLabel]="'nameCode'"
-                [optionValue]="'id'"
-                [labelField]="'nameCode'"
-                [selectedOptionData]="ctrl.get('_stockStatusOption')?.value"
-                formControlName="stock_status"
-                (optionSelect)="ctrl.get('_stockStatusOption')?.setValue($event)"
-                [placeholder]="t('placeholder.stockStatus', 'Stock Status')"
-                [disabled]="viewOnly || !isStoreSelected"
-                appendTo="body"
+                [optionLabel]="'nameCode'" 
+                [optionValue]="'id'" 
+                [labelField]="'nameCode'" 
+                [selectedOptionData]="ctrl.get('_stockStatusOption')?.value" 
+                formControlName="stock_status" 
+                (optionSelect)="ctrl.get('_stockStatusOption')?.setValue($event)" 
+                [placeholder]="t('placeholder.stockStatus', 'Stock Status')" 
+                [disabled]="viewOnly || !isStoreSelected" 
+                appendTo="body" 
                 class="full-width">
               </app-lazy-dropdown>
             </div>
@@ -266,15 +267,15 @@
               <app-lazy-dropdown 
                 [endpoint]="inventoryStatusEndpoint" 
                 [payload]="inventoryStatusPayload" 
-                [optionLabel]="'nameCode'"
-                [optionValue]="'id'"
-                [labelField]="'nameCode'"
-                [selectedOptionData]="ctrl.get('_inventoryStatusOption')?.value"
-                formControlName="inventory_status_id"
-                (optionSelect)="ctrl.get('_inventoryStatusOption')?.setValue($event)"
-                [placeholder]="t('placeholder.inventoryStatus', 'Inventory Status')"
-                [disabled]="viewOnly || !isStoreSelected"
-                appendTo="body"
+                [optionLabel]="'nameCode'" 
+                [optionValue]="'id'" 
+                [labelField]="'nameCode'" 
+                [selectedOptionData]="ctrl.get('_inventoryStatusOption')?.value" 
+                formControlName="inventory_status_id" 
+                (optionSelect)="ctrl.get('_inventoryStatusOption')?.setValue($event)" 
+                [placeholder]="t('placeholder.inventoryStatus', 'Inventory Status')" 
+                [disabled]="viewOnly || !isStoreSelected" 
+                appendTo="body" 
                 class="full-width">
               </app-lazy-dropdown>
             </div>
@@ -301,6 +302,19 @@
               <div class="error-message text-red-500 text-xs mt-1" *ngIf="ctrl.get('planned_qty')?.errors?.['max'] && ctrl.get('planned_qty')?.touched">
                 {{ t('errorMessages.qtyExceedsStock', 'Cannot exceed stock quantity') }} ({{ ctrl.get('stockQty')?.value }})
               </div>
+            </div>
+          </ng-template>
+
+          <ng-template #repairOrderSerialsTpl let-ctrl>
+            <div class="flex items-center">
+              <button 
+                type="button" 
+                pButton 
+                icon="pi pi-eye" 
+                class="p-button-sm p-button-outlined p-button-info" 
+                [label]="ctrl.get('repairOrderSerials')?.value?.length ? (t('label.serials', 'Serials') + ' (' + ctrl.get('repairOrderSerials')?.value?.length + ')') : t('label.serials', 'Serials')" 
+                (click)="openSerialsDialog(ctrl)">
+              </button>
             </div>
           </ng-template>
 
@@ -368,4 +382,84 @@
     </div>
   </div>
 </div>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     SERIAL NUMBERS READ-ONLY VIEW DIALOG
+══════════════════════════════════════════════════════════════════ -->
+<p-dialog 
+  [(visible)]="showSerialsDialog" 
+  [header]="serialsDialogHeader" 
+  [modal]="true" 
+  [style]="{ width: '45rem', maxWidth: '95vw' }" 
+  [closable]="true" 
+  [draggable]="false" 
+  [resizable]="false">
+  
+  <div class="p-2">
+    <div *ngIf="selectedItemSerials.length > 0; else noSerialsTpl">
+      <!-- Search filter if multiple serials -->
+      <div *ngIf="selectedItemSerials.length > 5" class="mb-3">
+        <div class="relative">
+          <input 
+            pInputText 
+            type="text" 
+            [(ngModel)]="serialSearchQuery" 
+            [placeholder]="t('placeholder.searchSerials', 'Search serial numbers...')" 
+            class="w-full pl-9 pr-8 text-sm"
+          />
+          <i class="pi pi-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+          <button 
+            *ngIf="serialSearchQuery" 
+            type="button" 
+            (click)="serialSearchQuery = ''" 
+            class="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+            <i class="pi pi-times text-xs"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Responsive Grid List -->
+      <div class="max-h-[60vh] overflow-y-auto pr-1">
+        <div *ngIf="filteredItemSerials.length > 0; else noMatchingSerialsTpl" class="grid grid-cols-12 gap-2.5">
+          <div *ngFor="let s of filteredItemSerials; let idx = index" class="col-span-12 sm:col-span-6 md:col-span-4">
+            <div class="px-3 py-2 rounded-lg border border-surface-200 dark:border-surface-700 bg-surface-50 dark:bg-surface-800 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 overflow-hidden">
+                <span class="text-xs font-semibold text-gray-400 font-mono">#{{ idx + 1 }}</span>
+                <span class="font-medium text-sm text-gray-800 dark:text-gray-200 font-mono truncate" [title]="s">
+                  {{ s }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <ng-template #noMatchingSerialsTpl>
+          <div class="text-center py-8 text-gray-500">
+            <i class="pi pi-search-minus text-3xl mb-2 text-gray-400"></i>
+            <p class="text-sm">No serial numbers matching "{{ serialSearchQuery }}"</p>
+          </div>
+        </ng-template>
+      </div>
+    </div>
+
+    <ng-template #noSerialsTpl>
+      <div class="text-center py-6 text-gray-500">
+        <i class="pi pi-info-circle text-3xl mb-2 text-gray-400"></i>
+        <p class="text-sm">{{ t('common.noSerialsAvailable', 'No serial numbers available for this item.') }}</p>
+      </div>
+    </ng-template>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <button 
+      type="button" 
+      pButton 
+      [label]="t('buttons.close', 'Close')" 
+      icon="pi pi-times" 
+      class="p-button-text" 
+      (click)="showSerialsDialog = false">
+    </button>
+  </ng-template>
+</p-dialog>
+
 <p-confirmDialog></p-confirmDialog>
