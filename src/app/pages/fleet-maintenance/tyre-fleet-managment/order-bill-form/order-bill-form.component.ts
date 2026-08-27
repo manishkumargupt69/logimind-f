@@ -2,6 +2,9 @@ import {
   Component,
   OnInit,
   OnDestroy,
+  OnChanges,
+  SimpleChanges,
+  Input,
   inject,
   ChangeDetectionStrategy,
   ChangeDetectorRef,
@@ -93,7 +96,12 @@ const ORDER_TYPE_OPTIONS: Array<{ label: string; value: OrderType }> = [
   templateUrl: './order-bill-form.component.html',
   styleUrl: './order-bill-form.component.scss',
 })
-export class OrderBillFormComponent implements OnInit, OnDestroy {
+export class OrderBillFormComponent implements OnInit, OnDestroy, OnChanges {
+  @Input() editId: string | null = null;
+  @Input() viewOnly = false;
+  @Input() isViewMode = false;
+  @Input() showActions = true;
+
   private fb = inject(FormBuilder);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
@@ -111,7 +119,6 @@ export class OrderBillFormComponent implements OnInit, OnDestroy {
   orderBillForm!: FormGroup;
   addTyreForm!: FormGroup;
   isEditMode = false;
-  viewOnly = false;
   orderBillId: string | null = null;
   returnUrl = '/fleet-maintenance/tyre-fleet-managment';
 
@@ -360,6 +367,19 @@ export class OrderBillFormComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    if (this.editId && this.editId !== 'form') {
+      this.orderBillId = this.editId;
+      if (!this.viewOnly && !this.isViewMode) {
+        this.isEditMode = true;
+      }
+    }
+    if (this.isViewMode) {
+      this.viewOnly = true;
+    }
+    if (this.viewOnly && this.orderBillForm) {
+      this.orderBillForm.disable();
+    }
+
     this.updateTyreTableColumns();
     this.syncBalanceQty();
 
@@ -373,15 +393,37 @@ export class OrderBillFormComponent implements OnInit, OnDestroy {
     });
 
     this.route.params.pipe(takeUntil(this.destroy$)).subscribe((params) => {
-      const id = params['id'];
-      if (id) {
-        this.isEditMode = true;
+      const id = params['id'] || this.editId || this.orderBillId;
+      if (id && id !== 'form') {
         this.orderBillId = id;
+        if (!this.viewOnly && !this.isViewMode) {
+          this.isEditMode = true;
+        }
         this.loadDetail(id);
-      } else if (this.isEditMode && this.orderBillId) {
-        this.loadDetail(this.orderBillId);
       }
     });
+
+    if (this.orderBillId && this.orderBillId !== 'form') {
+      this.loadDetail(this.orderBillId);
+    }
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['editId'] && this.editId && this.editId !== 'form') {
+      this.orderBillId = this.editId;
+      if (!this.viewOnly && !this.isViewMode) {
+        this.isEditMode = true;
+      }
+      this.loadDetail(this.editId);
+    }
+    if (changes['viewOnly'] || changes['isViewMode']) {
+      if (this.viewOnly || this.isViewMode) {
+        this.viewOnly = true;
+        if (this.orderBillForm) {
+          this.orderBillForm.disable();
+        }
+      }
+    }
   }
 
   initForm(): void {

@@ -777,6 +777,7 @@ export class OrmFormComponent implements OnInit, OnChanges {
     const partsArray = this.form.get('parts') as FormArray;
     partsArray.clear();
     this.partRowPayloads = [];
+    this.editingRowIndex = null;
     if (Array.isArray(data.parts)) {
       data.parts.forEach((p: any) => {
         const itemGroupId = p.itemGroup?.id || p.itemGroupId || null;
@@ -818,7 +819,9 @@ export class OrmFormComponent implements OnInit, OnChanges {
     }
   }
 
-  // ─── Dynamic dropdown handlers ──────────────────────────────────────────────
+  // ─── Dynamic dropdown handlers & Parts Table Management ────────────────────
+  editingRowIndex: number | null = null;
+
   get partsArray(): FormArray {
     return this.form.get('parts') as FormArray;
   }
@@ -840,6 +843,43 @@ export class OrmFormComponent implements OnInit, OnChanges {
   }
 
   addPartRow(): void {
+    if (this.isViewMode) return;
+
+    if (this.editingRowIndex !== null) {
+      const currentRow = this.partsArray.at(this.editingRowIndex) as FormGroup;
+      if (currentRow) {
+        currentRow.markAllAsTouched();
+        const currentItemId = currentRow.get('itemId')?.value;
+        if (!currentItemId) {
+          this.utilityService.showWarn(
+            this.t('errorMessages.itemRequired', 'Item is required in the current parts row before adding another.')
+          );
+          this.cdr.markForCheck();
+          return;
+        }
+
+        const isDuplicate = this.partsArray.controls.some((ctrl, idx) => {
+          return idx !== this.editingRowIndex && ctrl.get('itemId')?.value === currentItemId;
+        });
+        if (isDuplicate) {
+          const itemName = this.getPartItemName(this.editingRowIndex) || 'Item';
+          this.utilityService.showWarn(
+            this.t('errorMessages.duplicateItemInList', `Duplicate item "${itemName}" is not allowed in parts list. Each item must be unique.`)
+          );
+          this.cdr.markForCheck();
+          return;
+        }
+
+        if (currentRow.get('qty')?.invalid) {
+          this.utilityService.showWarn(
+            this.t('errorMessages.qtyRequired', 'Qty is required and must be at least 1 in the current parts row.')
+          );
+          this.cdr.markForCheck();
+          return;
+        }
+      }
+    }
+
     this.partsArray.push(this.buildPartRow(this.defaultItemGroupId));
     this.partRowPayloads.push({
       itemSubGroupPayload: this.buildItemSubGroupPayload(this.defaultItemGroupId),
@@ -848,13 +888,119 @@ export class OrmFormComponent implements OnInit, OnChanges {
       itemSelectedData: null,
       itemGroupSelectedData: null,
     });
+    this.editingRowIndex = this.partsArray.length - 1;
+    this.cdr.markForCheck();
+  }
+
+  editPartRow(index: number): void {
+    if (this.isViewMode) return;
+
+    if (this.editingRowIndex !== null && this.editingRowIndex !== index) {
+      const currentRow = this.partsArray.at(this.editingRowIndex) as FormGroup;
+      if (currentRow) {
+        currentRow.markAllAsTouched();
+        const currentItemId = currentRow.get('itemId')?.value;
+        if (!currentItemId) {
+          this.utilityService.showWarn(
+            this.t('errorMessages.itemRequired', 'Item is required in the current parts row before editing another row.')
+          );
+          this.cdr.markForCheck();
+          return;
+        }
+        const isDuplicate = this.partsArray.controls.some((ctrl, idx) => {
+          return idx !== this.editingRowIndex && ctrl.get('itemId')?.value === currentItemId;
+        });
+        if (isDuplicate) {
+          const itemName = this.getPartItemName(this.editingRowIndex) || 'Item';
+          this.utilityService.showWarn(
+            this.t('errorMessages.duplicateItemInList', `Duplicate item "${itemName}" is not allowed in parts list. Each item must be unique.`)
+          );
+          this.cdr.markForCheck();
+          return;
+        }
+        if (currentRow.get('qty')?.invalid) {
+          this.utilityService.showWarn(
+            this.t('errorMessages.qtyRequired', 'Qty is required and must be at least 1 in the current parts row.')
+          );
+          this.cdr.markForCheck();
+          return;
+        }
+      }
+    }
+
+    this.editingRowIndex = index;
+    this.cdr.markForCheck();
+  }
+
+  savePartRow(index: number): void {
+    if (this.isViewMode) return;
+
+    const row = this.partsArray.at(index) as FormGroup;
+    if (!row) return;
+
+    row.markAllAsTouched();
+    const itemId = row.get('itemId')?.value;
+    if (!itemId) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.itemRequired', 'Item is required in the parts list row.')
+      );
+      this.cdr.markForCheck();
+      return;
+    }
+
+    const isDuplicate = this.partsArray.controls.some((ctrl, idx) => {
+      return idx !== index && ctrl.get('itemId')?.value === itemId;
+    });
+
+    if (isDuplicate) {
+      const itemName = this.getPartItemName(index) || 'Item';
+      this.utilityService.showWarn(
+        this.t('errorMessages.duplicateItemInList', `Duplicate item "${itemName}" is not allowed in parts list. Each item must be unique.`)
+      );
+      this.cdr.markForCheck();
+      return;
+    }
+
+    if (row.get('qty')?.invalid) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.qtyRequired', 'Qty is required and must be at least 1 in the parts list row.')
+      );
+      this.cdr.markForCheck();
+      return;
+    }
+
+    this.editingRowIndex = null;
     this.cdr.markForCheck();
   }
 
   removePartRow(index: number): void {
+    if (this.isViewMode) return;
+
     this.partsArray.removeAt(index);
     this.partRowPayloads.splice(index, 1);
+    if (this.editingRowIndex === index) {
+      this.editingRowIndex = null;
+    } else if (this.editingRowIndex !== null && this.editingRowIndex > index) {
+      this.editingRowIndex--;
+    }
     this.cdr.markForCheck();
+  }
+
+  getPartSubGroupName(index: number): string {
+    return (
+      this.partRowPayloads[index]?.itemSubGroupSelectedData?.nameCode ||
+      this.partRowPayloads[index]?.itemSubGroupSelectedData?.name ||
+      ''
+    );
+  }
+
+  getPartItemName(index: number): string {
+    return (
+      this.partRowPayloads[index]?.itemSelectedData?.nameCode ||
+      this.partRowPayloads[index]?.itemSelectedData?.itemName ||
+      this.partRowPayloads[index]?.itemSelectedData?.name ||
+      ''
+    );
   }
 
   private buildItemSubGroupPayload(itemGroupId: any): any {
@@ -878,6 +1024,9 @@ export class OrmFormComponent implements OnInit, OnChanges {
     const row = this.partsArray.at(index) as FormGroup;
     row.patchValue({ itemSubGroupId: null, itemId: null });
     const id = option?.id ?? null;
+    this.partRowPayloads[index].itemGroupSelectedData = option
+      ? { id: option.id, nameCode: option.nameCode || option.name || '' }
+      : null;
     this.partRowPayloads[index].itemSubGroupPayload = this.buildItemSubGroupPayload(id);
     this.partRowPayloads[index].itemPayload = this.buildItemPayload(null);
     this.partRowPayloads[index].itemSubGroupSelectedData = null;
@@ -887,10 +1036,45 @@ export class OrmFormComponent implements OnInit, OnChanges {
 
   onPartItemSubGroupSelect(index: number, option: any): void {
     const row = this.partsArray.at(index) as FormGroup;
-    row.patchValue({ itemId: null });
+    row.patchValue({ itemSubGroupId: option?.id ?? null, itemId: null });
     const id = option?.id ?? null;
+    this.partRowPayloads[index].itemSubGroupSelectedData = option
+      ? { id: option.id, nameCode: option.nameCode || option.name || '' }
+      : null;
     this.partRowPayloads[index].itemPayload = this.buildItemPayload(id);
     this.partRowPayloads[index].itemSelectedData = null;
+    this.cdr.markForCheck();
+  }
+
+  onPartItemSelect(index: number, option: any): void {
+    const row = this.partsArray.at(index) as FormGroup;
+    if (!option) {
+      row.patchValue({ itemId: null });
+      this.partRowPayloads[index].itemSelectedData = null;
+      this.cdr.markForCheck();
+      return;
+    }
+
+    const selectedId = option.id;
+    const selectedName = option.nameCode || option.itemName || option.name || 'Item';
+    row.patchValue({ itemId: selectedId });
+    this.partRowPayloads[index].itemSelectedData = {
+      id: option.id,
+      nameCode: selectedName,
+    };
+
+    const isDuplicate = this.partsArray.controls.some((ctrl, idx) => {
+      return idx !== index && ctrl.get('itemId')?.value === selectedId;
+    });
+
+    if (isDuplicate) {
+      this.utilityService.showWarn(
+        this.t(
+          'errorMessages.duplicateItemInList',
+          `Duplicate item "${selectedName}" is not allowed in parts list. Each item must be unique.`
+        )
+      );
+    }
     this.cdr.markForCheck();
   }
 
@@ -988,18 +1172,108 @@ export class OrmFormComponent implements OnInit, OnChanges {
     });
   }
 
+  private getFormValidationErrorMessage(): string {
+    if (this.form.get('tripSheetId')?.invalid) {
+      return this.t('errorMessages.vehicleRequired', 'Vehicle is required.');
+    }
+    if (this.form.get('maintenanceSupervisorId')?.invalid) {
+      return this.t('errorMessages.maintenanceSupervisorRequired', 'Maintenance Supervisor is required.');
+    }
+    if (this.form.get('ormDate')?.invalid) {
+      return this.t('errorMessages.ormDateRequired', 'ORM Date is required.');
+    }
+    if (this.form.get('ormTypeId')?.invalid) {
+      return this.t('errorMessages.ormTypeRequired', 'ORM Type is required.');
+    }
+    if (this.form.get('ormPlace')?.invalid) {
+      return this.t('errorMessages.ormPlaceRequired', 'ORM Location is required.');
+    }
+    if (this.form.get('workGroupId')?.invalid) {
+      return this.t('errorMessages.workGroupRequired', 'Work Group is required.');
+    }
+    if (this.form.get('ormNatureId')?.invalid) {
+      return this.t('errorMessages.ormNatureRequired', 'ORM Nature is required.');
+    }
+    if (this.form.get('approxAmount')?.invalid) {
+      return this.t('errorMessages.approxAmountRequired', 'Requested Amount is required.');
+    }
+    for (let i = 0; i < this.partsArray.length; i++) {
+      const partCtrl = this.partsArray.at(i) as FormGroup;
+      if (partCtrl.get('itemId')?.invalid) {
+        return this.t('errorMessages.itemRequired', `Item is required in parts row #${i + 1}.`);
+      }
+      if (partCtrl.get('qty')?.invalid) {
+        return this.t('errorMessages.qtyRequired', `Qty is required in parts row #${i + 1}.`);
+      }
+    }
+    return this.t('errorMessages.invalidForm', 'Please fix validation errors before submitting.');
+  }
+
   // ─── Save / Submit ───────────────────────────────────────────────────────────────
   onSubmit(isSubmitAction = false): void {
     if (this.isViewMode || this.isSubmitting) return;
+
+    // If a row is currently in edit mode, validate and save it before submitting
+    if (this.editingRowIndex !== null) {
+      const editingRow = this.partsArray.at(this.editingRowIndex) as FormGroup;
+      if (editingRow) {
+        editingRow.markAllAsTouched();
+        if (editingRow.get('itemId')?.invalid) {
+          this.utilityService.showWarn(
+            this.t('errorMessages.itemRequired', `Item is required in parts row #${this.editingRowIndex + 1}.`)
+          );
+          return;
+        }
+        if (editingRow.get('qty')?.invalid) {
+          this.utilityService.showWarn(
+            this.t('errorMessages.qtyRequired', `Qty must be at least 1 in parts row #${this.editingRowIndex + 1}.`)
+          );
+          return;
+        }
+        const editingItemId = editingRow.get('itemId')?.value;
+        const isDuplicate = this.partsArray.controls.some((ctrl, idx) => {
+          return idx !== this.editingRowIndex && ctrl.get('itemId')?.value === editingItemId;
+        });
+        if (isDuplicate) {
+          const itemName = this.getPartItemName(this.editingRowIndex) || 'Item';
+          this.utilityService.showWarn(
+            this.t(
+              'errorMessages.duplicateItemInList',
+              `Duplicate item "${itemName}" is not allowed in parts list. Each item must be unique.`
+            )
+          );
+          return;
+        }
+      }
+      this.editingRowIndex = null;
+    }
+
+    // Final duplicate check across all rows
+    const seen = new Set<string>();
+    for (let i = 0; i < this.partsArray.length; i++) {
+      const itemId = this.partsArray.at(i)?.get('itemId')?.value;
+      if (itemId) {
+        if (seen.has(itemId)) {
+          const itemName = this.getPartItemName(i) || 'Item';
+          this.utilityService.showWarn(
+            this.t(
+              'errorMessages.duplicateItemInList',
+              `Duplicate item "${itemName}" is not allowed in parts list. Each item must be unique.`
+            )
+          );
+          return;
+        }
+        seen.add(itemId);
+      }
+    }
 
     // Mark everything touched to trigger validation UI
     this.form.markAllAsTouched();
     this.partsArray.controls.forEach((g) => (g as FormGroup).markAllAsTouched());
 
     if (this.form.invalid) {
-      this.utilityService.showWarn(
-        this.t('errorMessages.invalidForm', 'Please fix validation errors before submitting.')
-      );
+      const errorMsg = this.getFormValidationErrorMessage();
+      this.utilityService.showWarn(errorMsg);
       return;
     }
 

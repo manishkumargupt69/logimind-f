@@ -81,12 +81,15 @@
   </ng-template>
 
   <ng-template #serialNoTpl let-item let-i="rowIndex">
-    <div class="text-center">
+    <div class="text-center" *ngIf="item.serialNumberRequired; else noSerialTpl">
       <button pButton type="button" icon="pi pi-list" label="Serial No" class="p-button-sm p-button-outlined" (click)="openSerialDialog(i)"></button>
       <div *ngIf="item.serialNo?.length > 0" class="text-xs mt-1 text-green-600">
         {{ item.serialNo.length }} added
       </div>
     </div>
+    <ng-template #noSerialTpl>
+      <div class="text-center text-500 font-medium">-</div>
+    </ng-template>
   </ng-template>
 
   <ng-template pTemplate="footer">

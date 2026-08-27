@@ -1037,6 +1037,17 @@ export class GsrnFormComponent {
   updateGsrnDetail() {
     if (this.gsrnDetailsInputForm.valid && this.gsrnDetailsEditIndex !== null) {
       const formValue = { ...this.gsrnDetailsInputForm.value };
+      const selectedItemId = formValue.itemId;
+      const isDuplicate = this.gsrnDetails.controls.some((ctrl, idx) => {
+        return idx !== this.gsrnDetailsEditIndex && ctrl.get('itemId')?.value === selectedItemId;
+      });
+      if (isDuplicate) {
+        this.utilityService.showWarn(
+          this.t('errorMessages.duplicateItemInGsrnDetails', 'Duplicate item is not allowed in gsrn details. Each item must be unique.')
+        );
+        return;
+      }
+
       let itemLabel = '';
       if (this.gsrnDetailsInputForm.get('itemId')?.value && this.itemOptions && this.itemOptions.length) {
         const found = this.itemOptions.find((item: any) => item.value === this.gsrnDetailsInputForm.get('itemId')?.value);
@@ -1125,6 +1136,17 @@ export class GsrnFormComponent {
   addGsrnDetail() {
     if (this.gsrnDetailsInputForm.valid) {
       const formValue = { ...this.gsrnDetailsInputForm.value };
+      const selectedItemId = formValue.itemId;
+      const isDuplicate = this.gsrnDetails.controls.some((ctrl) => {
+        return ctrl.get('itemId')?.value === selectedItemId;
+      });
+      if (isDuplicate) {
+        this.utilityService.showWarn(
+          this.t('errorMessages.duplicateItemInGsrnDetails', 'Duplicate item is not allowed in gsrn details. Each item must be unique.')
+        );
+        return;
+      }
+
       let itemLabel = '';
       if (formValue.itemId && this.itemOptions && this.itemOptions.length) {
         const found = this.itemOptions.find((item: any) => item.value === formValue.itemId);
@@ -1155,6 +1177,17 @@ export class GsrnFormComponent {
   patchValuefromItemSelection(itemId: any) {
     if (!itemId) {
       return;
+    }
+    const isDuplicate = this.gsrnDetails.controls.some((ctrl, idx) => {
+      if (this.gsrnDetailsEditIndex !== null && idx === this.gsrnDetailsEditIndex) {
+        return false;
+      }
+      return ctrl.get('itemId')?.value === itemId;
+    });
+    if (isDuplicate) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.duplicateItemInGsrnDetails', 'Duplicate item is not allowed in gsrn details. Each item must be unique.')
+      );
     }
     const selectedItem = this.itemOptions.find((item: any) => item.value === itemId);
     if (selectedItem && selectedItem.fullData) {
@@ -1300,6 +1333,22 @@ export class GsrnFormComponent {
           return;
         }
       }
+
+      // Unique Item validation for non-PO / manual GSRN details
+      const seenItemIds = new Set<string>();
+      for (let i = 0; i < this.gsrnDetails.length; i++) {
+        const itemId = this.gsrnDetails.at(i)?.get('itemId')?.value;
+        if (itemId) {
+          if (seenItemIds.has(itemId)) {
+            this.utilityService.showWarn(
+              this.t('errorMessages.duplicateItemInGsrnDetails', 'Duplicate item is not allowed in gsrn details. Each item must be unique.')
+            );
+            return;
+          }
+          seenItemIds.add(itemId);
+        }
+      }
+
       gsrnDetails = this.gsrnDetails.getRawValue();
       if (!gsrnDetails.length) return;
     }

@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, inject, ChangeDetectionStrategy, ChangeDetectorRef, Input } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, ChangeDetectionStrategy, ChangeDetectorRef, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { FormBuilder, FormGroup, FormArray, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { Router, ActivatedRoute } from '@angular/router';
@@ -92,10 +92,11 @@ export interface GatePassPayload {
   templateUrl: './gate-pass-form.component.html',
   styleUrl: './gate-pass-form.component.scss'
 })
-export class GatePassFormComponent implements OnInit, OnDestroy {
+export class GatePassFormComponent implements OnInit, OnDestroy, OnChanges {
   @Input() editId: string | null = null;
   @Input() viewOnly = false;
   @Input() isViewMode = false;
+  @Input() showActions = true;
 
   private fb = inject(FormBuilder);
   private router = inject(Router);
@@ -352,6 +353,22 @@ export class GatePassFormComponent implements OnInit, OnDestroy {
         this.isEditMode = true;
       }
       this.loadGatePassDetails(this.gatePassId);
+    }
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['editId'] && this.editId && this.editId !== 'form') {
+      this.gatePassId = this.editId;
+      this.loadedId = null;
+      this.loadGatePassDetails(this.editId);
+    }
+    if (changes['isViewMode'] || changes['viewOnly']) {
+      if (this.isViewMode || this.viewOnly) {
+        this.viewOnly = true;
+        if (this.gatePassForm) {
+          this.gatePassForm.disable({ emitEvent: false });
+        }
+      }
     }
   }
 
