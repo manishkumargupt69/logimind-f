@@ -20,7 +20,8 @@ import { DropdownModule } from 'primeng/dropdown';
 import { SelectButtonModule } from 'primeng/selectbutton';
 import { CheckboxModule } from 'primeng/checkbox';
 import { finalize } from 'rxjs';
-import { FileUploadComponent, UploadedFile } from '@/shared/components/file-upload';
+import { FileUploadComponent, FileUploadConfig, UploadedFile } from '@/shared/components/file-upload';
+import { SimpleDocumentUploadComponent } from '@/shared/components/simple-document-upload/simple-document-upload.component';
 import { ExecutionService } from '../../execution.service';
 import { TripService } from '@/pages/masterData/fleet/trip/trip.service';
 import { HubManagementService } from '@/pages/operations/hub-management/hub.service';
@@ -172,6 +173,7 @@ interface GhuRowItem {
     ToggleSwitchModule,
     TagModule,
     FileUploadComponent,
+    SimpleDocumentUploadComponent,
     CheckboxModule,
     DropdownModule,
     SelectButtonModule,
@@ -231,6 +233,27 @@ export class TripExecutionDetailComponent implements OnInit {
     damageRemark: '',
     damageType: 'Package',
     damageSeverity: 'Minor'
+  };
+
+  // DEPS dialog states
+  showDepsDialog = signal<boolean>(false);
+  depsType = signal<'Damage' | 'Excess' | 'Pilferage'>('Damage');
+  depsImages = signal<UploadedFile[]>([]);
+  depsRemark = signal<string>('');
+
+  // GHU DEPS history dialog states
+  showGhuHistoryDialog = signal<boolean>(false);
+  loadingGhuHistory = signal<boolean>(false);
+  ghuHistoryList = signal<any[]>([]);
+
+  imageUploadConfig: FileUploadConfig = {
+    maxFileSize: 5,
+    allowedFileTypes: ['.jpg', '.jpeg', '.png'],
+    multipleFiles: true,
+    showPreview: true,
+    showDownload: false,
+    showDelete: true,
+    viewMode: 'grid'
   };
 
   // POD Upload dialog state
@@ -970,55 +993,125 @@ export class TripExecutionDetailComponent implements OnInit {
     this.closeGhuSelectionDialog();
   }
 
-  openDamageDialogForGhu(ghu: string): void {
+  openDepsDialog(ghu: string, cnNumber: string, type: 'Damage' | 'Excess' | 'Pilferage'): void {
+    console.log('openDepsDialog called with:', { ghu, cnNumber, type });
     this.selectedGhuForDamage.set(ghu);
-    this.selectedCnForDamage.set(this.currentGhuCnNumber());
-    this.damageDialogData = {
-      damageRemark: '',
-      damageType: 'Package',
-      damageSeverity: 'Minor'
-    };
-    this.showDamageDialog.set(true);
+    this.selectedCnForDamage.set(cnNumber);
+    this.depsType.set(type);
+    this.depsRemark.set('');
+    this.depsImages.set([]);
+    
+    if (type === 'Damage') {
+      this.damageDialogData = {
+        damageRemark: '',
+        damageType: 'Package',
+        damageSeverity: 'Minor'
+      };
+      this.showDamageDialog.set(true);
+    } else {
+      this.showDepsDialog.set(true);
+    }
     this.cdr.markForCheck();
   }
 
-  closeDamageDialog(): void {
+  closeDepsDialog(): void {
+    this.showDepsDialog.set(false);
     this.showDamageDialog.set(false);
     this.selectedGhuForDamage.set('');
     this.selectedCnForDamage.set('');
-    this.isMarkingDamage.set(false);
-    this.damageDialogData = {
-      damageRemark: '',
-      damageType: 'Package',
-      damageSeverity: 'Minor'
-    };
+    this.depsRemark.set('');
+    this.depsImages.set([]);
     this.cdr.markForCheck();
   }
 
-  confirmDamage(): void {
+  onDepsImagesChange(files: UploadedFile[]): void {
+    const current = this.depsImages();
+    if (current.length === files.length && current.every((f, idx) => f.id === files[idx].id)) {
+      return;
+    }
+    this.depsImages.set([...files]);
+    this.cdr.markForCheck();
+  }
+
+  onDepsFileSelect(event: any): void {
+    const files = Array.from(event.target.files) as File[];
+    const uploaded: UploadedFile[] = files.map(file => ({
+      id: crypto.randomUUID(),
+      name: file.name,
+      size: file.size,
+      type: file.type,
+      lastModified: file.lastModified,
+      objectURL: URL.createObjectURL(file),
+      originalFile: file
+    }));
+    this.depsImages.set([...this.depsImages(), ...uploaded]);
+    this.cdr.markForCheck();
+  }
+
+  removeDepsImage(index: number): void {
+    const current = [...this.depsImages()];
+    const removed = current.splice(index, 1)[0];
+    if (removed && removed.objectURL && removed.objectURL.startsWith('blob:')) {
+      URL.revokeObjectURL(removed.objectURL);
+    }
+    this.depsImages.set(current);
+    this.cdr.markForCheck();
+  }
+
+  confirmDepsSubmit(): void {
     const cnNumber = this.selectedCnForDamage();
     const ghu = this.selectedGhuForDamage();
+    const type = this.depsType();
+    
     if (!cnNumber || !ghu) return;
 
-    if (!this.damageDialogData.damageRemark || !this.damageDialogData.damageType || !this.damageDialogData.damageSeverity) {
-      this.utilityService.showWarn(
-        this.t('errorMessages.requiredValidation', 'Please fill all required fields.')
-      );
-      return;
+    let payloadData: any = {};
+
+    if (type === 'Damage') {
+      if (!this.damageDialogData.damageRemark || !this.damageDialogData.damageType || !this.damageDialogData.damageSeverity) {
+        this.utilityService.showWarn(
+          this.t('errorMessages.requiredValidation', 'Please fill all required fields.')
+        );
+        return;
+      }
+      payloadData = {
+        damagePurpose: 'loading',
+        docNumber: cnNumber,
+        packageNumber: ghu,
+        damageRemark: this.damageDialogData.damageRemark,
+        damageType: this.damageDialogData.damageType,
+        damageSeverity: this.damageDialogData.damageSeverity,
+        depsType: 'Damage'
+      };
+    } else {
+      if (!this.depsRemark().trim()) {
+        this.utilityService.showWarn(
+          this.t('errorMessages.requiredValidation', 'Please fill all required fields.')
+        );
+        return;
+      }
+      payloadData = {
+        damagePurpose: 'loading',
+        docNumber: cnNumber,
+        packageNumber: ghu,
+        damageRemark: this.depsRemark(),
+        depsType: type
+      };
     }
 
     this.isMarkingDamage.set(true);
 
-    const payload = {
-      damagePurpose: 'loading',
-      docNumber: cnNumber,
-      packageNumber: ghu,
-      damageRemark: this.damageDialogData.damageRemark,
-      damageType: this.damageDialogData.damageType,
-      damageSeverity: this.damageDialogData.damageSeverity
-    };
+    const formData = new FormData();
+    formData.append('data', JSON.stringify(payloadData));
 
-    this.hubManagementService.hubReceiptDamage(payload).pipe(
+    // Append images
+    this.depsImages().forEach((file) => {
+      if (file.originalFile instanceof File) {
+        formData.append('files', file.originalFile, file.name);
+      }
+    });
+
+    this.hubManagementService.markGhuDeps(formData).pipe(
       finalize(() => {
         this.isMarkingDamage.set(false);
         this.cdr.markForCheck();
@@ -1026,17 +1119,55 @@ export class TripExecutionDetailComponent implements OnInit {
     ).subscribe({
       next: (res: any) => {
         this.utilityService.showSuccess(
-          res?.message || this.t('info.damageMarkedSuccessfully', 'Damage marked successfully.')
+          res?.message || this.t('info.depsMarkedSuccessfully', 'Case marked successfully.')
         );
-        this.closeDamageDialog();
+        this.closeDepsDialog();
       },
       error: (err: any) => {
-        console.error('Mark damage error:', err);
+        console.error('Mark DEPS error:', err);
         this.utilityService.showError(
-          err?.error?.message || this.t('errorMessages.damageMarkFailed', 'Failed to mark damage.')
+          err?.error?.message || this.t('errorMessages.depsMarkFailed', 'Failed to mark case.')
         );
       }
     });
+  }
+
+  openGhuHistory(ghu: string): void {
+    this.selectedGhuForDamage.set(ghu);
+    this.loadingGhuHistory.set(true);
+    this.showGhuHistoryDialog.set(true);
+    this.ghuHistoryList.set([]);
+    this.cdr.markForCheck();
+
+    this.hubManagementService.getGhuDepsHistory(ghu).pipe(
+      finalize(() => {
+        this.loadingGhuHistory.set(false);
+        this.cdr.markForCheck();
+      })
+    ).subscribe({
+      next: (res: any) => {
+        const data = res?.data?.data || res?.data || res || [];
+        this.ghuHistoryList.set(Array.isArray(data) ? data : []);
+      },
+      error: (err: any) => {
+        console.error('Fetch GHU history error:', err);
+        this.utilityService.showError(
+          err?.error?.message || this.t('errorMessages.historyFetchFailed', 'Failed to load history.')
+        );
+      }
+    });
+  }
+
+  openDamageDialogForGhu(ghu: string): void {
+    this.openDepsDialog(ghu, this.currentGhuCnNumber(), 'Damage');
+  }
+
+  closeDamageDialog(): void {
+    this.closeDepsDialog();
+  }
+
+  confirmDamage(): void {
+    this.confirmDepsSubmit();
   }
 
   private getSegmentActionDate(routeSegment: TripRouteSegment, actionType: TripExecutionActionType): Date | null {
