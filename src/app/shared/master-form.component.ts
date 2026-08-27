@@ -102,11 +102,11 @@ export class MasterFormComponent implements OnInit {
         ['state', 'district', 'region', 'country', 'city', 'zone', 'subzone', 'postalCode', 'suburb', 'user-branch', 'mapping',
           'item', 'article', 'packing-material', 'equipment', 'customerContract', 'cusGhuMap', 'status', 'transaction',
           'client', 'user', 'company', 'role', 'roleComponent', 'component', 'application', 'sub-process', 'vehicle-event',
-          'language', 'financialYear', 'activityMaster', 'processLevel', 'roleBasedDataSecurity', 'oda', 'systemLevel', 'job', 'access-management', 'accessManagement',
+          'language', 'financialYear', 'activityMaster', 'roleBasedDataSecurity', 'oda', 'systemLevel', 'job', 'access-management', 'accessManagement',
           'transport-route', 'service-network', 'branch', 'ship-point', 'driver', 'carrier', 'schedule', 'api', 'problem-type', 'product-model', 'ledgerConfig',
           'customer', 'vendor', 'billing-party', 'ghu', 'quick-code', 'prefix', 'vehicle-type', 'vehicle', 'instruction', 'employee', 'happay-master',
           'itemGroup', 'itemSubGroup', 'department', 'stockTrasnfer', 'defaultComponent', 'PR', 'rfq', 'stock transfer', 'trailer', 'tyre-item', 'tyre',
-          'account-head', 'account-group', 'account-sub-group', 'account', 'store', 'workEngine', 'baytransfer', 'onHand', 'po', 'trip', 'codeType', 'tripAdvanceBudgetMatrix', 'dailyFuelRate', "skill", "mechanic", "work-item-skill-mapping", "preventive-schedule", "orm", "item-work-group", "sla-master", "tripExpense", "ai-document-type", "ai-sub-document-type"].includes(segment)
+          'account-head', 'account-group', 'account-sub-group', 'account', 'store', 'workEngine', 'baytransfer', 'onHand', 'po', 'trip', 'codeType', 'tripAdvanceBudgetMatrix', 'dailyFuelRate', "skill", "mechanic", "work-item-skill-mapping", "preventive-schedule", "orm", "item-work-group", "sla-master", "tripExpense", "ai-document-type"].includes(segment)
       );
 
       if (masterIndex !== -1) {
@@ -203,26 +203,6 @@ export class MasterFormComponent implements OnInit {
   masterConfig: any = {
     'ai-document-type': {
       endpoint: 'aiDocumentType/details-documentType'
-    },
-    'ai-sub-document-type': {
-      endpoint: 'aiDocumentSubType/details-documentSubType',
-      payload: {
-        include: {
-          documentType: {
-            select: { id: true, name: true, code: true }
-          }
-        }
-      },
-      responseTransform: (data: any) => {
-        if (data && data.documentType) {
-          data.documentTypeId = data.documentType.id;
-          data.documentTypeIdOptions = [{
-            id: data.documentType.id,
-            name: data.documentType.name
-          }];
-        }
-        return data;
-      }
     },
     'item': {
       endpoint: 'item/details-item',
@@ -986,7 +966,6 @@ export class MasterFormComponent implements OnInit {
       'userBranch': '/master/org/user-branch',
       'systemLevel': '/master/config/master-configs',
       'oda': '/masterData/operation/oda',
-      'processLevel': '/master/config/master-configs',
       'roleBasedDataSecurity': '/master/config/master-configs',
       'language': '/master/config/master-configs',
       'financialYear': '/master/config/master-configs',
@@ -1065,8 +1044,7 @@ export class MasterFormComponent implements OnInit {
       'tyre': '/masterData/fleet-maintenance/tyre-master',
       'inventory-status': '/masterData/global/inventory-status',
       'stock-status': '/masterData/global/stock-status',
-      'ai-document-type': '/ai/ai-document-type',
-      'ai-sub-document-type': '/ai/ai-document-type'
+      'ai-document-type': '/ai/ai-document-type'
     };
 
     return masterRouteMap[this.master] || this.returnUrl;
