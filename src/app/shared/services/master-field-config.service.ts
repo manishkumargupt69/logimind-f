@@ -19,7 +19,7 @@ export class MasterFieldConfigService {
               {
                 name: 'name',
                 label: 'label.name',
-                colClass: 'col-span-6',
+                colClass: 'col-span-3',
                 config: {
                   type: 'text',
                   editable: true,
@@ -35,7 +35,7 @@ export class MasterFieldConfigService {
               {
                 name: 'code',
                 label: 'label.code',
-                colClass: 'col-span-6',
+                colClass: 'col-span-3',
                 config: {
                   type: 'text',
                   editable: true,
@@ -50,9 +50,32 @@ export class MasterFieldConfigService {
                 placeholder: 'e.g. INV'
               },
               {
+                name: 'categoryId',
+                label: 'label.Category',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: {
+                    required: true
+                  },
+                  errorMessages: {
+                    required: 'Please select a category'
+                  }
+                },
+                placeholder: 'Select a Category',
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'quick/search-generalCode',
+                  payload: { filters: { codeType: 'AiDocumentTypeCategory' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                  optionLabel: 'codeValue',
+                  optionValue: 'id'
+                },
+              },
+              {
                 name: 'description',
                 label: 'label.description',
-                colClass: 'col-span-12',
+                colClass: 'col-span-3',
                 config: {
                   type: 'textarea',
                   editable: true
