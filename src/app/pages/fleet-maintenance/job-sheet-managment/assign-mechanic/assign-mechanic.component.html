@@ -89,6 +89,7 @@
         [endpoint]="mechanicDropdownConfig.endpoint" [payload]="mechanicDropdownPayload"
         [optionLabel]="mechanicDropdownConfig.optionLabel" [optionValue]="mechanicDropdownConfig.optionValue"
         [labelField]="mechanicDropdownConfig.labelField" [(value)]="selectedMechanicIds"
+        [responseTransform]="mechanicResponseTransform"
         [placeholder]="t('placeholder.selectMechanic', 'Select Mechanic')"
         appendTo="body"
         (optionSelect)="onLocalMechanicSelect($event)">
@@ -98,6 +99,7 @@
         [endpoint]="mechanicDropdownConfig.endpoint" [payload]="mechanicDropdownPayload"
         [optionLabel]="mechanicDropdownConfig.optionLabel" [optionValue]="mechanicDropdownConfig.optionValue"
         [labelField]="mechanicDropdownConfig.labelField" [value]="selectedMechanicId"
+        [responseTransform]="mechanicResponseTransform"
         [placeholder]="t('placeholder.selectNewMechanic', 'Select New Mechanic')"
         appendTo="body"
         (optionSelect)="onLocalMechanicSelect($event)" (valueChange)="selectedMechanicId = $event">
