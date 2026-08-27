@@ -51,7 +51,8 @@ export const UTILITIES_ENDPOINTS = {
     EXTRACT_GC_DETAILS: `ai/extract-gc-details`,
     EXTRACT_CONTRACT_CLAUSES: `ai/extract-contract-clauses`,
     SEARCH_VOICE_CALL_LOGS: `voiceCallLog/search-voice-call-logs`,
-    UPDATE_VOICE_CALL_LOGS: 'voiceCallLog/update-voice-call-log-feedback'
+    UPDATE_VOICE_CALL_LOGS: 'voiceCallLog/update-voice-call-log-feedback',
+    CLASSIFICATION_DOCUMENT: `ai/document-classification/extract`
 };
 
 export const DUPLICATE_IMAGE_DASHBOARD_ENDPOINTS = {
@@ -1431,3 +1432,8 @@ export const TYRE_JOBSHEET_ENDPOINTS = {
 
 export const TYRE_JOBSHEET = TYRE_JOBSHEET_ENDPOINTS;
 
+export const DEPS_ENDPOINTS = {
+    GET_ALL: 'deps/search-deps',
+    GET_DETAIL: 'deps/details-deps',
+    BY_CN: 'deps/by-cn',
+}

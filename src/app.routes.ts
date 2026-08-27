@@ -136,6 +136,11 @@ export const appRoutes: Routes = [
                 path: 'actionable',
                 data: { breadcrumb: 'My Actionable' },
                 loadChildren: () => import('@/pages/myActionable/actionable.routes').then(m => m.ACTIONABLE_ROUTES)
+            },
+            {
+                path:'order-management',
+                data: { breadcrumb: 'Order Management' },
+                loadChildren: () => import('@/pages/order-management/order-management.routes').then(m => m.ORDER_MANAGEMENT_ROUTES)
             }
         ]
     },
