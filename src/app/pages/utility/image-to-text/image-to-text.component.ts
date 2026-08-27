@@ -59,7 +59,7 @@ export class ImageToTextComponent {
       },
       sortBy: 'nameCode',
       sortOrder: 'asc',
-      select: { nameCode: true, id: true }
+      select: { nameCode: true, name: true, id: true }
     };
   }
 
