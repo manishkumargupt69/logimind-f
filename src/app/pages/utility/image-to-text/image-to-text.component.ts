@@ -25,6 +25,7 @@ export class ImageToTextComponent {
   extractContainerNumberUrl: string = environment.baseUrls.api + UTILITIES_ENDPOINTS.EXTRACT_CONTAINER_NUMBER;
   detectPersonWithLogoUrl: string = environment.baseUrls.api + UTILITIES_ENDPOINTS.DETECT_PERSON_WITH_LOGO;
   classifyDocumentUrl: string = environment.baseUrls.api + UTILITIES_ENDPOINTS.CLASSIFY_DOCUMENT;
+  extractDocumentDetailUrl: string = environment.baseUrls.api + UTILITIES_ENDPOINTS.CLASSIFICATION_DOCUMENT;
   recognizeLicensePlateUrl: string = environment.baseUrls.api + UTILITIES_ENDPOINTS.RECOGNIZE_LICENSE_PLATE;
   validateNumberPlateWithHumanDetectUrl: string = environment.baseUrls.api + UTILITIES_ENDPOINTS.VALIDATE_NUMBER_PLATE_WITH_HUMAN_DETECT;
   checkDuplicateImageUrl: string = environment.baseUrls.api + UTILITIES_ENDPOINTS.CHECK_DUPLICATE_IMAGE;
@@ -47,9 +48,20 @@ export class ImageToTextComponent {
     filters: { documentType: { name: 'Folder Name' } }
   };
 
-  readonly classifyCategoryPayload = {
-    sortBy: 'nameCode', sortOrder: 'asc', select: { nameCode: true, id: true }
-  };
+  get classifyCategoryPayload() {
+    return {
+      filters: {
+        category: {
+          codeValue: this.isExtractDocumentDetailCheck
+            ? 'Document Classification Extract'
+            : 'Document Classification'
+        }
+      },
+      sortBy: 'nameCode',
+      sortOrder: 'asc',
+      select: { nameCode: true, id: true }
+    };
+  }
 
 
   classifySubTypeOptions: { label: string; value: string }[] = [];
@@ -58,6 +70,14 @@ export class ImageToTextComponent {
 
   get isClassifyDocumentCheck(): boolean {
     return this.selectedDocType === 'Classify Document';
+  }
+
+  get isExtractDocumentDetailCheck(): boolean {
+    return this.selectedDocType === 'Extract Document Detail';
+  }
+
+  get isDocumentClassificationCheck(): boolean {
+    return this.isClassifyDocumentCheck || this.isExtractDocumentDetailCheck;
   }
 
   onClassifyCategoryChange(selectedOption: any): void {
@@ -100,7 +120,8 @@ export class ImageToTextComponent {
       this.selectedFile &&
       this.selectedDocType &&
       (!this.isDuplicateImageCheck || this.selectedDuplicateFolder) &&
-      (!this.isClassifyDocumentCheck || (this.selectedClassifyCategory && this.selectedClassifySubType)) &&
+      (!this.isDocumentClassificationCheck || this.selectedClassifyCategory) &&
+      (!this.isDocumentClassificationCheck || this.selectedClassifySubType) &&
       !this.isLoading
     );
   }
@@ -109,8 +130,11 @@ export class ImageToTextComponent {
     if (!this.isDuplicateImageCheck) {
       this.selectedDuplicateFolder = '';
     }
-    if (!this.isClassifyDocumentCheck) {
+    if (!this.isDocumentClassificationCheck) {
       this.selectedClassifyCategory = '';
+      this.selectedClassifySubType = '';
+      this.classifySubTypeOptions = [];
+    } else if (!this.isClassifyDocumentCheck) {
       this.selectedClassifySubType = '';
       this.classifySubTypeOptions = [];
     }
@@ -132,8 +156,13 @@ export class ImageToTextComponent {
       return;
     }
 
-    if (this.isClassifyDocumentCheck && (!this.selectedClassifyCategory || !this.selectedClassifySubType)) {
+    if (this.isDocumentClassificationCheck && (!this.selectedClassifyCategory || !this.selectedClassifySubType)) {
       this.utilityService.showWarn('Please select category and sub type');
+      return;
+    }
+
+    if (this.isExtractDocumentDetailCheck && !this.selectedClassifyCategory) {
+      this.utilityService.showWarn('Please select category');
       return;
     }
 
@@ -153,6 +182,11 @@ export class ImageToTextComponent {
       formData.append('file', this.selectedFile);
     } else if (this.selectedDocType === 'Classify Document') {
       url = this.classifyDocumentUrl;
+      formData.append('file', this.selectedFile);
+      formData.append('document_type', this.selectedClassifyCategory);
+      formData.append('document_sub_type', this.selectedClassifySubType);
+    } else if (this.selectedDocType === 'Extract Document Detail') {
+      url = this.extractDocumentDetailUrl;
       formData.append('file', this.selectedFile);
       formData.append('document_type', this.selectedClassifyCategory);
       formData.append('document_sub_type', this.selectedClassifySubType);

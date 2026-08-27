@@ -51,7 +51,8 @@ export const UTILITIES_ENDPOINTS = {
     EXTRACT_GC_DETAILS: `ai/extract-gc-details`,
     EXTRACT_CONTRACT_CLAUSES: `ai/extract-contract-clauses`,
     SEARCH_VOICE_CALL_LOGS: `voiceCallLog/search-voice-call-logs`,
-    UPDATE_VOICE_CALL_LOGS: 'voiceCallLog/update-voice-call-log-feedback'
+    UPDATE_VOICE_CALL_LOGS: 'voiceCallLog/update-voice-call-log-feedback',
+    CLASSIFICATION_DOCUMENT: `ai/document-classification/extract`
 };
 
 export const DUPLICATE_IMAGE_DASHBOARD_ENDPOINTS = {
@@ -794,7 +795,8 @@ export const HUB_INVENTORY_ENDPOINTS = {
     GET_DETAIL: 'hubCNInv/details-HubCNInv',
     SCAN: 'hubCNInv/scan',
     DAMAGE: 'hubCNInv/damage',
-    DEPS_HISTORY: 'hubCNInv/deps-history'
+    PILFERAGE: 'hubCNInv/pilferage',
+    DEPS_HISTORY: 'deps/by-cn'
 };
 export const HUB_LOADING_ENDPOINTS = {
     LOADING: 'hubLoading/loading'
@@ -972,13 +974,6 @@ export const EVENT_ENDPOINTS = {
     DELETE: `event/delete-event`,
     GET_DETAIL: `event/details-event`
 };
-export const CARRIER_ENDPOINTS = {
-    ADD: `carrier/add-carrier`,
-    GET_ALL: `carrier/search-carrier`,
-    UPDATE: `carrier/update-carrier`,
-    DELETE: `carrier/delete-carrier`,
-    GET_DETAIL: `carrier/details-carrier`
-}
 export const SCHEDULE_ENDPOINTS = {
     ADD: `schedule/add-schedule`,
     GET_ALL: `schedule/search-schedule`,
@@ -1437,3 +1432,8 @@ export const TYRE_JOBSHEET_ENDPOINTS = {
 
 export const TYRE_JOBSHEET = TYRE_JOBSHEET_ENDPOINTS;
 
+export const DEPS_ENDPOINTS = {
+    GET_ALL: 'deps/search-deps',
+    GET_DETAIL: 'deps/details-deps',
+    BY_CN: 'deps/by-cn',
+}

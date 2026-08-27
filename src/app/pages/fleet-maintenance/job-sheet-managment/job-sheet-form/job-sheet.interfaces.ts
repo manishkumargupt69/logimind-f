@@ -118,6 +118,9 @@ export interface MechanicRequirementItem {
   email: string;
   phone: string;
   mechanicType: string;
+  skillLevel?: string;
+  fromDate?: string | null;
+  toDate?: string | null;
   workSubGroupId: string;
   workSubGroupName?: string;
   workItemId?: string;

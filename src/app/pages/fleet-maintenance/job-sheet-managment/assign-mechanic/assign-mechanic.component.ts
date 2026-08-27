@@ -159,6 +159,36 @@ export class AssignMechanicComponent implements OnInit {
     labelField: 'name',
   };
 
+  mechanicResponseTransform = (res: any) => {
+    const data = res?.data?.data || [];
+    const targetSubGroupId = this.selectedWorkItemFullData?.workSubGroupId ||
+      this.selectedWorkItemFullData?.workSubGroup?.id ||
+      this.selectedWorkItemFullData?.itemWorkGroupMasterId;
+
+    return data.map((item: any) => {
+      const matchSkill = (item.skillMatrix || []).find((s: any) =>
+        (targetSubGroupId && (
+          s.workSubGroupId === targetSubGroupId ||
+          s.workSubGroup?.itemWorkSubGroupId === targetSubGroupId ||
+          s.workSubGroup?.id === targetSubGroupId
+        ))
+      ) || item.skillMatrix?.[0];
+
+      const skillLevel = matchSkill?.skillLevel?.codeValue || (typeof matchSkill?.skillLevel === 'string' ? matchSkill?.skillLevel : '') || '';
+      const baseName = item.name || item.nameCode || 'Unknown';
+      const displayName = skillLevel ? `${baseName} (${skillLevel})` : baseName;
+
+      return {
+        ...item,
+        name: displayName,
+        rawName: baseName,
+        skillLevel: skillLevel,
+        fromDate: matchSkill?.fromDate || null,
+        toDate: matchSkill?.toDate || null
+      };
+    });
+  };
+
   get mechanicDropdownPayload(): any {
     const payload: any = {
       sortBy: "createdAt",
@@ -174,7 +204,9 @@ export class AssignMechanicComponent implements OnInit {
                 itemWorkSubGroup: { select: { codeValue: true } }
               }
             },
-            skillLevel: { select: { codeValue: true } }
+            skillLevel: { select: { codeValue: true } },
+            "fromDate": true,
+            "toDate": true
           }
         }
       },
@@ -339,7 +371,7 @@ export class AssignMechanicComponent implements OnInit {
     const jobSheetIds = this.selectedJobSheets.map(js => js.jobSheetId || js.jobSheet?.id || js.id);
     const mechanics = this.selectedMechanicsFullData.map(m => ({
       mechanicId: m.id,
-      name: m.name || '',
+      name: m.rawName || m.name || '',
       email: m.email || '',
       phone: m.phone || '',
       mechanicType: m.mechanicType?.codeValue || 'Own',
@@ -388,7 +420,7 @@ export class AssignMechanicComponent implements OnInit {
         newMechanic: {
           mechanicId: this.selectedMechanicFullData.id,
           mechanicType: this.selectedMechanicFullData.mechanicType?.codeValue || 'Internal',
-          name: this.selectedMechanicFullData.name || '',
+          name: this.selectedMechanicFullData.rawName || this.selectedMechanicFullData.name || '',
           email: this.selectedMechanicFullData.email || '',
           phone: this.selectedMechanicFullData.phone || '',
           workSubGroupId: this.selectedWorkItemFullData?.workSubGroupId ||

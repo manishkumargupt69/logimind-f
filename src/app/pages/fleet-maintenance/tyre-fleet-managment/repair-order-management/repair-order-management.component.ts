@@ -163,7 +163,12 @@ export class RepairOrderManagementComponent implements OnInit {
           select: {
             id: true,
             plannedQty: true,
-            item: { select: { id: true, nameCode: true } }
+            item: {
+              select: {
+                id: true, nameCode: true,
+                "serialNumber": true
+              }
+            }
           }
         }
       }
@@ -177,6 +182,7 @@ export class RepairOrderManagementComponent implements OnInit {
 
         if (data && data.repairOrderItems) {
           this.dispatchItems = data.repairOrderItems.map((ri: any) => {
+            const isSerialRequired = ri.item?.serialNumber === true || ri.item?.serialNumber === 'true';
             return {
               repairOrderItemId: ri.id,
               itemName: ri.item?.nameCode || '',
@@ -184,6 +190,7 @@ export class RepairOrderManagementComponent implements OnInit {
               dispatchQty: 0,
               remarks: 'Dispatch to vendor',
               reason: 'Repair Work',
+              serialNumberRequired: isSerialRequired,
               serialNo: []
             };
           });
@@ -198,6 +205,9 @@ export class RepairOrderManagementComponent implements OnInit {
 
   openSerialDialog(index: number) {
     const item = this.dispatchItems[index];
+    if (!item.serialNumberRequired) {
+      return;
+    }
     if (item.dispatchQty <= 0) {
       this.messageService.add({ severity: 'warn', summary: 'Warning', detail: 'Please enter a dispatch quantity greater than 0 first.' });
       return;
@@ -231,7 +241,7 @@ export class RepairOrderManagementComponent implements OnInit {
         this.messageService.add({ severity: 'error', summary: 'Error', detail: `Dispatch Qty cannot exceed Planned Qty for item ${item.itemName}.` });
         return;
       }
-      if (item.dispatchQty > 0 && item.serialNo.length !== item.dispatchQty) {
+      if (item.serialNumberRequired && item.dispatchQty > 0 && item.serialNo.length !== item.dispatchQty) {
         this.messageService.add({ severity: 'error', summary: 'Error', detail: `Please enter exact ${item.dispatchQty} serial number(s) for item ${item.itemName}.` });
         return;
       }
@@ -255,7 +265,7 @@ export class RepairOrderManagementComponent implements OnInit {
           dispatchQty: item.dispatchQty,
           remarks: item.remarks,
           reason: item.reason,
-          serialNo: item.serialNo
+          serialNo: item.serialNumberRequired ? item.serialNo : []
         }))
     };
 
