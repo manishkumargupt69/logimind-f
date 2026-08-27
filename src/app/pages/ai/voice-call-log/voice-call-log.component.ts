@@ -48,6 +48,12 @@ export class VoiceCallLogComponent implements OnInit, OnDestroy {
   showRatingDialog = false;
   selectedRatingData: any = null;
   ratingMetrics: { key: string; label: string; rating: number; reason: string }[] = [];
+  showEscalationAnalysisDialog = false;
+  selectedEscalationAnalysis: Record<string, unknown> = {};
+  escalationAnalysisEntries: { key: string; value: string }[] = [];
+  get hasEscalationAnalysis(): boolean {
+    return this.escalationAnalysisEntries.length > 0;
+  }
   get isSingleRowSelected(): boolean {
     if (!this.selectedRow) return false;
     if (Array.isArray(this.selectedRow)) return this.selectedRow.length === 1;
@@ -194,6 +200,8 @@ export class VoiceCallLogComponent implements OnInit, OnDestroy {
       this.onViewCall(event.row);
     } else if (event?.field === 'rating') {
       this.onViewRating(event.row);
+    } else if (event?.field === 'enquiry_escalation_analysis') {
+      this.onViewEscalationAnalysis(event.row);
     }
   }
 
@@ -249,6 +257,46 @@ export class VoiceCallLogComponent implements OnInit, OnDestroy {
     this.showRatingDialog = false;
     this.selectedRatingData = null;
     this.ratingMetrics = [];
+  }
+
+  onViewEscalationAnalysis(row: any): void {
+    const selected = Array.isArray(row) ? row[0] : row;
+    if (!selected) {
+      this.utilityService.showWarn(this.t('errorMessages.selectRow', 'No data found.'));
+      return;
+    }
+
+    this.selectedEscalationAnalysis = this.parseEscalationAnalysis(selected.enquiry_escalation_analysis);
+    this.escalationAnalysisEntries = Object.entries(this.selectedEscalationAnalysis).map(([key, value]) => ({
+      key,
+      value: this.formatEscalationAnalysisValue(value)
+    }));
+    this.showEscalationAnalysisDialog = true;
+  }
+
+  closeEscalationAnalysisDialog(): void {
+    this.showEscalationAnalysisDialog = false;
+    this.selectedEscalationAnalysis = {};
+    this.escalationAnalysisEntries = [];
+  }
+
+  formatEscalationAnalysisValue(value: unknown): string {
+    return typeof value === 'object' && value !== null ? JSON.stringify(value) : String(value ?? '-');
+  }
+
+  private parseEscalationAnalysis(value: unknown): Record<string, unknown> {
+    if (typeof value === 'string') {
+      try {
+        const parsed = JSON.parse(value);
+        return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : { value: parsed };
+      } catch {
+        return { value };
+      }
+    }
+
+    return value && typeof value === 'object' && !Array.isArray(value)
+      ? value as Record<string, unknown>
+      : { value: value ?? '-' };
   }
 
   private parseRatingMetrics(row: any): { key: string; label: string; rating: number; reason: string }[] {
