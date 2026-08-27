@@ -4,13 +4,21 @@ import { Observable } from 'rxjs';
 import { of } from 'rxjs';
 import { delay, map } from 'rxjs/operators';
 import { environment } from 'src/environment/environment';
-import { BAY_TRANSFER_ENDPOINTS, HUB_FREIGHT_CONSOLIDATE_ENDPOINTS, HUB_INVENTORY_ENDPOINTS, HUB_LOADING_ENDPOINTS, HUB_RECEIPT_ENDPOINTS } from '@/apiEndPoint';
+import { BAY_TRANSFER_ENDPOINTS, HUB_FREIGHT_CONSOLIDATE_ENDPOINTS, HUB_INVENTORY_ENDPOINTS, HUB_LOADING_ENDPOINTS, HUB_RECEIPT_ENDPOINTS, QUICK_CODE_ENDPOINTS } from '@/apiEndPoint';
 
 @Injectable({
   providedIn: 'root'
 })
 export class HubManagementService {
   constructor(private http: HttpClient) { }
+
+  getQuickCodes(codeType: string): Observable<any> {
+    return this.http.post(`${environment.baseUrls.api}${QUICK_CODE_ENDPOINTS.GET_ALL}`, {
+      filters: { codeType },
+      sortBy: 'codeValue',
+      sortOrder: 'asc'
+    });
+  }
 
   // bay transfer
   getBaytransfer(payload: any): Observable<any> {
@@ -57,12 +65,16 @@ export class HubManagementService {
     return this.http.put(`${environment.baseUrls.api}${HUB_INVENTORY_ENDPOINTS['DAMAGE']}/${id}`, payload);
   }
 
-  getGhuDepsHistory(packageNumber: string): Observable<any> {
-    return this.http.post(`${environment.baseUrls.api}${HUB_INVENTORY_ENDPOINTS['DEPS_HISTORY']}`, { packageNumber });
+  getGhuDepsHistory(cnId: string): Observable<any> {
+    return this.http.post(`${environment.baseUrls.api}${HUB_INVENTORY_ENDPOINTS['DEPS_HISTORY']}/${cnId}`, {});
   }
 
   markGhuDeps(payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrls.api}${HUB_INVENTORY_ENDPOINTS['DAMAGE']}`, payload);
+    return this.http.put(`${environment.baseUrls.api}${HUB_INVENTORY_ENDPOINTS['DAMAGE']}`, payload);
+  }
+
+  markGhuPilferage(payload: any): Observable<any> {
+    return this.http.put(`${environment.baseUrls.api}${HUB_INVENTORY_ENDPOINTS['PILFERAGE']}`, payload);
   }
 
   // hub receipt 
