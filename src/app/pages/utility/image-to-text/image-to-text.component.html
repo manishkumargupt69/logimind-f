@@ -65,7 +65,7 @@
                   Category <span class="text-red-500">*</span>
                 </label>
                 <app-lazy-dropdown [(ngModel)]="selectedClassifyCategory" [endpoint]="aiDocumentTypeUrl"
-                  [payload]="classifyCategoryPayload" optionLabel="nameCode" optionValue="nameCode"
+                  [payload]="classifyCategoryPayload" optionLabel="nameCode" optionValue="name"
                   placeholder="Select category" [showClear]="true" (optionSelect)="onClassifyCategoryChange($event)">
                 </app-lazy-dropdown>
               </div>
@@ -76,7 +76,7 @@
                   Type <span class="text-red-500">*</span>
                 </label>
                 <app-lazy-dropdown [(ngModel)]="selectedClassifySubType" [endpoint]="aiSubDocumentTypeUrl"
-                  [payload]="classifySubTypePayload" optionLabel="nameCode" optionValue="nameCode"
+                  [payload]="classifySubTypePayload" optionLabel="nameCode" optionValue="name"
                   placeholder="Select type" [showClear]="true">
                 </app-lazy-dropdown>
               </div>
