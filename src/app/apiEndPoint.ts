@@ -794,7 +794,8 @@ export const HUB_INVENTORY_ENDPOINTS = {
     GET_DETAIL: 'hubCNInv/details-HubCNInv',
     SCAN: 'hubCNInv/scan',
     DAMAGE: 'hubCNInv/damage',
-    DEPS_HISTORY: 'hubCNInv/deps-history'
+    PILFERAGE: 'hubCNInv/pilferage',
+    DEPS_HISTORY: 'deps/by-cn'
 };
 export const HUB_LOADING_ENDPOINTS = {
     LOADING: 'hubLoading/loading'

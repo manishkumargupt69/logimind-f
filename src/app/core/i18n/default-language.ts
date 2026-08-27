@@ -394,7 +394,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "submitTyreJobSheet": "Submit Tyre JobSheet",
         "saveChecklist": "Save Checklist",
         "autoFillFromLastWp": "Auto-Fill from Last WP",
-        "clearAllCurrentWp": "Clear All Current WP"
+        "clearAllCurrentWp": "Clear All Current WP",
+        "edit": "Edit"
     },
     "group": {
         "tyres": "Tyres",
@@ -2250,7 +2251,10 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "returnedQtyNotAllowedForIssued": "Returned quantity can only be updated for Returned status.",
         "failedToConsumeMaterial": "Failed to consume material.",
         "cannotReturnIssuedItem": "Return quantity can only be updated for items with status Returned.",
-        "duplicateWheelPosition": "Duplicate Wheel Position '{wpCode}' detected on Tyre {tyre1} and Tyre {tyre2}. Each tyre must have a unique Wheel Position."
+        "duplicateWheelPosition": "Duplicate Wheel Position '{wpCode}' detected on Tyre {tyre1} and Tyre {tyre2}. Each tyre must have a unique Wheel Position.",
+        "saveCurrentRowBeforeEditing": "Please save the current row before editing another row.",
+        "duplicateItemInList": "Duplicate item is not allowed in parts list. Each item must be unique.",
+        "duplicateItemInGsrnDetails": "Duplicate item is not allowed in gsrn details. Each item must be unique."
     },
     "common": {
         "success": "Record saved successfully.",
