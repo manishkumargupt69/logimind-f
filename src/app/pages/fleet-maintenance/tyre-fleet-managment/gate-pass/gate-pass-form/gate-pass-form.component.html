@@ -392,7 +392,7 @@
   <!-- ══════════════════════════════════════════════════════════════════
        STICKY ACTION BAR
   ══════════════════════════════════════════════════════════════════ -->
-  <div *ngIf="viewOnly" class="dynamic-form-sticky-actions transport-route-form-sticky-actions split-actions mt-8 flex justify-between items-center gap-4">
+  <div *ngIf="showActions && viewOnly" class="dynamic-form-sticky-actions transport-route-form-sticky-actions split-actions mt-8 flex justify-between items-center gap-4">
     <div class="sticky-actions-left flex gap-2 flex-grow justify-start">
       <button
         type="button"
@@ -406,7 +406,7 @@
     </div>
   </div>
 
-  <div *ngIf="!viewOnly" class="dynamic-form-sticky-actions transport-route-form-sticky-actions split-actions mt-8 flex justify-between items-center gap-4">
+  <div *ngIf="showActions && !viewOnly" class="dynamic-form-sticky-actions transport-route-form-sticky-actions split-actions mt-8 flex justify-between items-center gap-4">
     <div class="sticky-actions-left flex gap-2 flex-grow justify-start">
       <button
         type="button"

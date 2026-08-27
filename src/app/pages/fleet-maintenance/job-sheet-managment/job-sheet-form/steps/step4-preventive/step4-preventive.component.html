@@ -32,7 +32,7 @@
 
   <!-- Manage Mechanics Dialog Modal -->
   <p-dialog [(visible)]="showManageMechanicsDialog" [modal]="true" [draggable]="false" [resizable]="false"
-    [style]="{ width: '600px', 'max-width': '95vw' }"
+    [style]="{ width: '850px', 'max-width': '95vw' }"
     [header]="t('label.manageMechanicsFor', 'Manage Mechanics') + (activeWorkItemName ? ' — ' + activeWorkItemName : (activeWorkGroupName ? ' — ' + activeWorkGroupName : ''))"
     appendTo=".layout-container">
 
@@ -66,19 +66,54 @@
       </div>
 
       <!-- Selection Area (only if not ReadOnly) -->
-      <div *ngIf="!isReadOnly" class="bg-gray-50 p-4 border border-gray-200 rounded-lg">
-        <h5 class="font-bold text-sm text-gray-800 mb-2">{{ t('label.assignNewMechanic', 'Assign New Mechanic') }}</h5>
+      <div *ngIf="!isReadOnly" class="bg-gray-50 p-4 border border-gray-200 rounded-lg flex flex-col gap-3">
+        <h5 class="font-bold text-sm text-gray-800 m-0">{{ t('label.assignNewMechanic', 'Assign New Mechanic') }}</h5>
         <div class="flex gap-3 items-end">
           <div class="flex-1 flex flex-col gap-1">
             <label class="font-semibold text-xs text-gray-600">{{ t('label.mechanicName', 'Mechanic Name') }}</label>
             <p-dropdown [options]="filteredMechanics" [(ngModel)]="selectedMechanicId"
               [placeholder]="t('placeholder.selectMechanic', 'Select Mechanic')" appendTo="body"
               styleClass="w-full p-inputtext-sm" [filter]="true" (onChange)="onMechanicSelect($event)"
-              [disabled]="mechanicLoading"></p-dropdown>
+              [disabled]="mechanicLoading">
+              <ng-template let-option pTemplate="item">
+                <div class="flex justify-between items-center w-full gap-2">
+                  <span class="font-medium text-sm">{{ option.data?.name || option.data?.nameCode || option.label }}</span>
+                  <p-tag *ngIf="option.skillLevel" [value]="option.skillLevel" severity="success" styleClass="text-xs"></p-tag>
+                </div>
+              </ng-template>
+              <ng-template let-selectedOption pTemplate="selectedItem">
+                <div class="flex items-center gap-2" *ngIf="selectedOption">
+                  <span class="font-medium text-sm">{{ selectedOption.data?.name || selectedOption.data?.nameCode || selectedOption.label }}</span>
+                  <p-tag *ngIf="selectedOption.skillLevel" [value]="selectedOption.skillLevel" severity="success" styleClass="text-xs"></p-tag>
+                </div>
+              </ng-template>
+            </p-dropdown>
           </div>
           <button pButton type="button" [label]="t('buttons.add', 'Add')" icon="pi pi-plus"
             class="p-button p-button-primary p-button-sm h-[38px]" [disabled]="!selectedMechanicId || mechanicLoading"
             (click)="assignMechanic()"></button>
+        </div>
+
+        <!-- Selected Mechanic Preview Info -->
+        <div *ngIf="selectedMechanicDetails && selectedMechanicSkill" class="grid grid-cols-12 gap-2 p-2.5 bg-white border border-gray-200 rounded-md text-xs">
+          <div class="col-span-4 flex flex-col gap-0.5">
+            <span class="text-gray-500 font-medium">{{ t('label.skillLevel', 'Skill Level') }}:</span>
+            <div>
+              <p-tag [value]="selectedMechanicSkill.skillLevel?.codeValue || selectedMechanicSkill.skillLevel || '—'" severity="success" styleClass="text-xs"></p-tag>
+            </div>
+          </div>
+          <div class="col-span-4 flex flex-col gap-0.5">
+            <span class="text-gray-500 font-medium">{{ t('label.fromDate', 'From Date') }}:</span>
+            <span class="font-semibold text-gray-800">
+              {{ selectedMechanicSkill.fromDate ? (selectedMechanicSkill.fromDate | date:'dd/MM/yyyy') : '—' }}
+            </span>
+          </div>
+          <div class="col-span-4 flex flex-col gap-0.5">
+            <span class="text-gray-500 font-medium">{{ t('label.toDate', 'To Date') }}:</span>
+            <span class="font-semibold text-gray-800">
+              {{ selectedMechanicSkill.toDate ? (selectedMechanicSkill.toDate | date:'dd/MM/yyyy') : '—' }}
+            </span>
+          </div>
         </div>
       </div>
 
@@ -90,9 +125,11 @@
             <tr>
               <th style="width: 3rem" class="text-center">#</th>
               <th>{{ t('label.mechanicName', 'Mechanic Name') }}</th>
-              <th>{{ t('label.email', 'Email') }}</th>
-              <th>{{ t('label.phone', 'Phone') }}</th>
+              <th>{{ t('label.skillLevel', 'Skill Level') }}</th>
+              <th>{{ t('label.fromDate', 'From Date') }}</th>
+              <th>{{ t('label.toDate', 'To Date') }}</th>
               <th>{{ t('label.mechanicType', 'Type') }}</th>
+              <th>{{ t('label.phone', 'Phone') }}</th>
               <th style="width: 4rem" class="text-center" *ngIf="!isReadOnly">{{ t('label.action', 'Action') }}</th>
             </tr>
           </ng-template>
@@ -105,16 +142,24 @@
                 </div>
               </td>
               <td>
-                <div class="truncate max-w-[150px]" [pTooltip]="item.value.email || ''" tooltipPosition="top">
-                  <span class="text-sm">{{ item.value.email || '—' }}</span>
-                </div>
+                <p-tag *ngIf="item.value.skillLevel" [value]="item.value.skillLevel" severity="success"
+                  styleClass="text-xs"></p-tag>
+                <span *ngIf="!item.value.skillLevel" class="text-gray-400 text-xs">—</span>
               </td>
-              <td class="text-sm">{{ item.value.phone || '—' }}</td>
+              <td class="text-sm">
+                <span *ngIf="item.value.fromDate">{{ item.value.fromDate | date:'dd/MM/yyyy' }}</span>
+                <span *ngIf="!item.value.fromDate" class="text-gray-400 text-xs">—</span>
+              </td>
+              <td class="text-sm">
+                <span *ngIf="item.value.toDate">{{ item.value.toDate | date:'dd/MM/yyyy' }}</span>
+                <span *ngIf="!item.value.toDate" class="text-gray-400 text-xs">—</span>
+              </td>
               <td>
                 <p-tag *ngIf="item.value.mechanicType" [value]="item.value.mechanicType" severity="info"
                   styleClass="text-xs"></p-tag>
                 <span *ngIf="!item.value.mechanicType" class="text-gray-400 text-xs">—</span>
               </td>
+              <td class="text-sm">{{ item.value.phone || '—' }}</td>
               <td class="text-center" *ngIf="!isReadOnly">
                 <button pButton type="button" icon="pi pi-trash"
                   class="p-button-rounded p-button-danger p-button-text p-button-sm"
@@ -124,7 +169,7 @@
           </ng-template>
           <ng-template pTemplate="emptymessage">
             <tr>
-              <td [attr.colspan]="isReadOnly ? 5 : 6" class="text-center p-6 text-gray-500 text-sm">
+              <td [attr.colspan]="isReadOnly ? 7 : 8" class="text-center p-6 text-gray-500 text-sm">
                 <div class="flex flex-col items-center gap-1">
                   <i class="pi pi-users text-2xl text-gray-300"></i>
                   <span>{{ t('label.noMechanicsAssigned', 'No mechanics assigned to this work item yet.') }}</span>

@@ -505,6 +505,7 @@
         >
           <ng-template pTemplate="header">
             <tr>
+              <th style="width: 3rem" class="text-center">#</th>
               <th style="min-width:180px">
                 {{ t('label.itemSubGroup', 'Item Sub Group') }}
               </th>
@@ -516,13 +517,15 @@
                 {{ t('label.quantity', 'Qty') }}
                 <span class="required-star">*</span>
               </th>
-              <th style="min-width:140px">{{ t('label.oldPartsRequired', 'Old Parts Required') }}</th>
-              <th *ngIf="!isViewMode" style="min-width:80px"></th>
+              <th style="min-width:140px" class="text-center">{{ t('label.oldPartsRequired', 'Old Parts Required') }}</th>
+              <th *ngIf="!isViewMode" style="min-width:100px" class="text-center">{{ t('label.actions', 'Actions') }}</th>
             </tr>
           </ng-template>
 
           <ng-template pTemplate="body" let-rowControl let-i="rowIndex">
-            <tr [formGroup]="$any(rowControl)">
+            <!-- EDITING ROW -->
+            <tr *ngIf="editingRowIndex === i && !isViewMode" [formGroup]="$any(rowControl)">
+              <td class="text-center text-sm font-medium">{{ i + 1 }}</td>
 
               <!-- Item Sub Group -->
               <td>
@@ -533,7 +536,6 @@
                   optionValue="id"
                   labelField="nameCode"
                   [placeholder]="t('placeholder.selectItemSubGroup', 'Select Item Sub Group')"
-                  [disabled]="isViewMode || !getPartControl(i, 'itemGroupId')?.value"
                   [value]="getPartControl(i, 'itemSubGroupId')?.value"
                   [selectedOptionData]="partRowPayloads[i].itemSubGroupSelectedData"
                   (optionSelect)="onPartItemSubGroupSelect(i, $event)"
@@ -551,10 +553,10 @@
                   optionValue="id"
                   labelField="nameCode"
                   [placeholder]="t('placeholder.selectItem', 'Select Item')"
-                  [disabled]="isViewMode || !getPartControl(i, 'itemSubGroupId')?.value"
+                  [disabled]="!getPartControl(i, 'itemSubGroupId')?.value"
                   [value]="getPartControl(i, 'itemId')?.value"
                   [selectedOptionData]="partRowPayloads[i].itemSelectedData"
-                  (valueChange)="getPartControl(i, 'itemId')?.setValue($event)"
+                  (optionSelect)="onPartItemSelect(i, $event)"
                   class="full-width"
                 ></app-lazy-dropdown>
                 <small class="field-error" *ngIf="isPartFieldInvalid(i, 'itemId')">
@@ -567,7 +569,6 @@
                 <p-inputnumber
                   formControlName="qty"
                   [placeholder]="t('placeholder.qtyPlaceholder', 'Qty')"
-                  [disabled]="isViewMode"
                   [min]="1"
                   [useGrouping]="false"
                   styleClass="full-width"
@@ -582,20 +583,80 @@
                 <p-checkbox
                   formControlName="oldPartsReturnRequired"
                   [binary]="true"
-                  [disabled]="isViewMode"
                 ></p-checkbox>
               </td>
 
-              <!-- Remove Row -->
+              <!-- Row Actions (Edit Mode): Check/Save and Delete -->
+              <td class="text-center">
+                <div class="flex justify-center items-center gap-1">
+                  <button
+                    type="button"
+                    pButton
+                    icon="pi pi-check"
+                    class="p-button-rounded p-button-success p-button-text p-button-sm"
+                    [pTooltip]="t('buttons.save', 'Save')"
+                    (click)="savePartRow(i)"
+                  ></button>
+                  <button
+                    type="button"
+                    pButton
+                    icon="pi pi-trash"
+                    class="p-button-rounded p-button-danger p-button-text p-button-sm"
+                    [pTooltip]="t('buttons.delete', 'Delete')"
+                    (click)="removePartRow(i)"
+                  ></button>
+                </div>
+              </td>
+            </tr>
+
+            <!-- DISPLAY / READ-ONLY ROW -->
+            <tr *ngIf="editingRowIndex !== i || isViewMode" [formGroup]="$any(rowControl)">
+              <td class="text-center text-sm font-medium">{{ i + 1 }}</td>
+
+              <!-- Item Sub Group (Display) -->
+              <td>
+                <span>{{ getPartSubGroupName(i) || '—' }}</span>
+              </td>
+
+              <!-- Item (Display) -->
+              <td>
+                <span class="font-medium">{{ getPartItemName(i) || '—' }}</span>
+              </td>
+
+              <!-- Qty (Display) -->
+              <td>
+                <span>{{ rowControl.get('qty')?.value ?? '—' }}</span>
+              </td>
+
+              <!-- Old Parts Return Required (Display) -->
+              <td class="text-center">
+                <p-checkbox
+                  formControlName="oldPartsReturnRequired"
+                  [binary]="true"
+                  [disabled]="true"
+                ></p-checkbox>
+              </td>
+
+              <!-- Row Actions (Display Mode): Edit and Delete -->
               <td *ngIf="!isViewMode" class="text-center">
-                <button
-                  type="button"
-                  pButton
-                  icon="pi pi-trash"
-                  class="p-button-sm p-button-text p-button-danger"
-                  [pTooltip]="t('buttons.delete', 'Delete')"
-                  (click)="removePartRow(i)"
-                ></button>
+                <div class="flex justify-center items-center gap-1">
+                  <button
+                    type="button"
+                    pButton
+                    icon="pi pi-pencil"
+                    class="p-button-rounded p-button-info p-button-text p-button-sm"
+                    [pTooltip]="t('buttons.edit', 'Edit')"
+                    (click)="editPartRow(i)"
+                  ></button>
+                  <button
+                    type="button"
+                    pButton
+                    icon="pi pi-trash"
+                    class="p-button-rounded p-button-danger p-button-text p-button-sm"
+                    [pTooltip]="t('buttons.delete', 'Delete')"
+                    (click)="removePartRow(i)"
+                  ></button>
+                </div>
               </td>
             </tr>
           </ng-template>
