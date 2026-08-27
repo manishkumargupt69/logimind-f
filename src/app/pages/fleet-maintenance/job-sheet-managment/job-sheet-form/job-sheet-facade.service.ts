@@ -397,11 +397,26 @@ export class JobSheetFacadeService {
     return this.jobSheetService.searchMechanics(workSubGroupId, search).pipe(
       map(res => {
         const data = res?.data?.data || [];
-        return data.map((item: any) => ({
-          label: item.name || item.nameCode || 'Unknown',
-          value: item.id,
-          data: item
-        }));
+        return data.map((item: any) => {
+          const matchSkill = (item.skillMatrix || []).find((s: any) =>
+            s.workSubGroupId === workSubGroupId ||
+            s.workSubGroup?.itemWorkSubGroupId === workSubGroupId ||
+            s.workSubGroup?.id === workSubGroupId
+          ) || item.skillMatrix?.[0];
+
+          const skillLevel = matchSkill?.skillLevel?.codeValue || (typeof matchSkill?.skillLevel === 'string' ? matchSkill?.skillLevel : '') || '';
+          const baseName = item.name || item.nameCode || 'Unknown';
+          const label = skillLevel ? `${baseName} (${skillLevel})` : baseName;
+
+          return {
+            label,
+            value: item.id,
+            data: item,
+            skillLevel,
+            fromDate: matchSkill?.fromDate || null,
+            toDate: matchSkill?.toDate || null
+          };
+        });
       }),
       catchError(() => of([]))
     );
@@ -643,6 +658,9 @@ export class JobSheetFacadeService {
       email: mat.email,
       phone: mat.phone,
       mechanicType: mat.mechanicType,
+      skillLevel: mat.skillLevel || null,
+      fromDate: mat.fromDate || null,
+      toDate: mat.toDate || null,
       workSubGroupId: mat.workSubGroupId,
       workSubGroupName: mat.workSubGroupName,
       workItemId: mat.workItemId || ""

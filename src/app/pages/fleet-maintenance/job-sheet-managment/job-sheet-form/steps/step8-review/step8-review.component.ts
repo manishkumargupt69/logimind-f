@@ -116,6 +116,9 @@ export class Step8ReviewComponent implements OnInit, AfterViewInit {
 
   readonly mechanicsColumns: SortableFilterColumn[] = [
     { key: 'name', header: this.t('label.mechanicName', 'Mechanic Name'), minWidth: '14rem' },
+    { key: 'skillLevel', header: this.t('label.skillLevel', 'Skill Level'), minWidth: '12rem', align: 'center' },
+    { key: 'fromDate', header: this.t('label.fromDate', 'From Date'), minWidth: '10rem', align: 'center', getValue: (row) => row?.fromDate ? new Date(row.fromDate).toLocaleDateString('en-GB') : '—' },
+    { key: 'toDate', header: this.t('label.toDate', 'To Date'), minWidth: '10rem', align: 'center', getValue: (row) => row?.toDate ? new Date(row.toDate).toLocaleDateString('en-GB') : '—' },
     { key: 'workSubGroupName', header: this.t('label.workGroup', 'Work Group'), minWidth: '14rem' },
     { key: 'phone', header: this.t('label.phone', 'Phone'), minWidth: '10rem' }
   ];

@@ -565,6 +565,27 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
     }
   }
 
+  get selectedMechanicSkill(): any {
+    if (!this.selectedMechanicDetails) return null;
+    return this.getMatchingSkill(this.selectedMechanicDetails, this.activeWorkGroupId);
+  }
+
+  getMatchingSkill(mechanicData: any, workGroupId: string | null): any {
+    if (!mechanicData) return null;
+    const matrix = mechanicData.skillMatrix || [];
+    if (!Array.isArray(matrix) || matrix.length === 0) return null;
+
+    if (workGroupId) {
+      const match = matrix.find((s: any) =>
+        s.workSubGroupId === workGroupId ||
+        s.workSubGroup?.itemWorkSubGroupId === workGroupId ||
+        s.workSubGroup?.id === workGroupId
+      );
+      if (match) return match;
+    }
+    return matrix[0];
+  }
+
   onMechanicSelect(event: any): void {
     const mechanicId = event?.value;
     if (!mechanicId) {
@@ -593,13 +614,21 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
     }
 
     const data = this.selectedMechanicDetails;
+    const matchingSkill = this.getMatchingSkill(data, this.activeWorkGroupId);
+    const skillLevel = matchingSkill?.skillLevel?.codeValue || (typeof matchingSkill?.skillLevel === 'string' ? matchingSkill?.skillLevel : '') || '';
+    const fromDate = matchingSkill?.fromDate || null;
+    const toDate = matchingSkill?.toDate || null;
+
     const group = this.fb.group({
       id: [null],
       mechanicId: [data.id, Validators.required],
       name: [data.name || data.nameCode || ''],
       email: [data.email || ''],
       phone: [data.phone || ''],
-      mechanicType: [data.mechanicType?.codeValue || ''],
+      mechanicType: [data.mechanicType?.codeValue || (typeof data.mechanicType === 'string' ? data.mechanicType : '') || ''],
+      skillLevel: [skillLevel],
+      fromDate: [fromDate],
+      toDate: [toDate],
       workSubGroupId: [this.activeWorkGroupId],
       workSubGroupName: [this.activeWorkGroupName],
       workItemId: [this.activeWorkItemId]

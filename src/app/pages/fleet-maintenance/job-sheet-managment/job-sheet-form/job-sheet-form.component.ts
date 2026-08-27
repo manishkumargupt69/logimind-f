@@ -952,12 +952,21 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     const workGroupOpt = this.workGroupOptions.find(o => o.value === formVal.workSubGroupId);
 
     const data = this.selectedMechanicDetails;
+    const matchSkill = (data.skillMatrix || []).find((s: any) =>
+      s.workSubGroupId === formVal.workSubGroupId ||
+      s.workSubGroup?.itemWorkSubGroupId === formVal.workSubGroupId ||
+      s.workSubGroup?.id === formVal.workSubGroupId
+    ) || data.skillMatrix?.[0];
+
     this.addMechanicItem({
       mechanicId: data.id,
       name: data.name || data.nameCode,
       email: data.email,
       phone: data.phone,
-      mechanicType: data.mechanicType?.codeValue || '',
+      mechanicType: data.mechanicType?.codeValue || (typeof data.mechanicType === 'string' ? data.mechanicType : '') || '',
+      skillLevel: matchSkill?.skillLevel?.codeValue || matchSkill?.skillLevel || '',
+      fromDate: matchSkill?.fromDate || null,
+      toDate: matchSkill?.toDate || null,
       workSubGroupId: formVal.workSubGroupId,
       workSubGroupName: workGroupOpt?.label || ''
     });
@@ -974,6 +983,9 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       email: [item.email || ''],
       phone: [item.phone || ''],
       mechanicType: [item.mechanicType || ''],
+      skillLevel: [item.skillLevel || ''],
+      fromDate: [item.fromDate || null],
+      toDate: [item.toDate || null],
       workSubGroupId: [item.workSubGroupId || ''],
       workSubGroupName: [item.workSubGroupName || ''],
       workItemId: [item.workItemId || '']
@@ -2424,7 +2436,22 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       this.mechanics.clear();
       detail.mechanics.forEach((mech: any) => {
         if (mech.status?.codeValue !== 'Removed') {
-          this.addMechanicItem(mech);
+          const matchSkill = (mech.mechanic?.skillMatrix || mech.skillMatrix || []).find((s: any) =>
+            s.workSubGroupId === mech.workSubGroupId ||
+            s.workSubGroup?.itemWorkSubGroupId === mech.workSubGroupId ||
+            s.workSubGroup?.id === mech.workSubGroupId
+          ) || mech.mechanic?.skillMatrix?.[0] || mech.skillMatrix?.[0];
+
+          this.addMechanicItem({
+            ...mech,
+            name: mech.name || mech.mechanic?.name || mech.mechanic?.nameCode,
+            email: mech.email || mech.mechanic?.email,
+            phone: mech.phone || mech.mechanic?.phone,
+            mechanicType: mech.mechanicType || mech.mechanic?.mechanicType?.codeValue,
+            skillLevel: mech.skillLevel || matchSkill?.skillLevel?.codeValue || matchSkill?.skillLevel || '',
+            fromDate: mech.fromDate || matchSkill?.fromDate || null,
+            toDate: mech.toDate || matchSkill?.toDate || null
+          });
         }
       });
     } else {
