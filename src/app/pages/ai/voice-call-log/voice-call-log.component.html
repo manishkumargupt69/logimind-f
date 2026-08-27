@@ -6,8 +6,8 @@
   [button1Show]="true" [button1Enable]="isSingleRowSelected" [button1Label]="t('buttons.feedback', 'Feedback')"
   [button1Icon]="'pi pi-comment'" [button1Tooltip]="t('tooltips.feedback', 'Update Feedback')"
   (button1Function)="openFeedbackModal($event)" (selectionChange)="onSelectionChange($event)"
-  [hyperLinkFields]="['transcription', 'rating']"
-  [hyperLinkLabels]="{ transcription: 'View Call', rating: 'View Rating' }"
+  [hyperLinkFields]="['transcription', 'rating', 'enquiry_escalation_analysis']"
+  [hyperLinkLabels]="{ transcription: 'View Call', rating: 'View Rating', enquiry_escalation_analysis: 'View Escalation Analysis' }"
   (hyperLinkClicked)="onHyperLinkClicked($event)">
 </app-master-list>
 <p-confirmDialog></p-confirmDialog>
@@ -106,6 +106,24 @@
       </div>
     </div>
 
+  </div>
+</p-dialog>
+
+<!-- enquiry escalation analysis -->
+<p-dialog [(visible)]="showEscalationAnalysisDialog" [modal]="true" [closable]="true" [dismissableMask]="true"
+  [style]="{ width: '45rem', maxWidth: '95vw' }" [header]="t('dialogs.enquiryEscalationAnalysis', 'Enquiry Escalation Analysis')"
+  (onHide)="closeEscalationAnalysisDialog()">
+  <div class="flex flex-col gap-1 pt-2">
+    <div *ngFor="let entry of escalationAnalysisEntries" class="grid grid-cols-1 md:grid-cols-3 gap-1 p-2 border-b">
+      <span class="font-semibold text-sm text-slate-700 break-words">{{ entry.key }}</span>
+      <span class="text-sm text-slate-600 md:col-span-2 break-words">
+        {{ entry.value }}
+      </span>
+    </div>
+
+    <div *ngIf="!hasEscalationAnalysis" class="text-sm text-gray-400 italic">
+      {{ t('info.noEscalationAnalysis', 'No escalation analysis available.') }}
+    </div>
   </div>
 </p-dialog>
 
