@@ -168,7 +168,7 @@
   </div>
 
   <div class="dialog-body"
-    *ngIf="fromPage!=='Contract' && fromPage!=='GSRN' && fromPage!=='ORM' && fromPage?.toLowerCase() !== 'jobsheet' && fromPage?.toLowerCase() !== 'repair order' && fromPage?.toLowerCase() !== 'repairorder' && fromPage?.toLowerCase() !== 'trip' && fromPage?.toLowerCase() !== 'trip advance request' && fromPage?.toLowerCase() !== 'trip advance requestst'">
+    *ngIf="fromPage!=='Contract' && fromPage!=='GSRN' && fromPage!=='ORM' && fromPage?.toLowerCase() !== 'jobsheet' && fromPage?.toLowerCase() !== 'repair order' && fromPage?.toLowerCase() !== 'repairorder' && fromPage?.toLowerCase() !== 'trip' && fromPage?.toLowerCase() !== 'trip advance request' && fromPage?.toLowerCase() !== 'trip advance requestst' && fromPage?.toLowerCase() !== 'trip expense request' && fromPage?.toLowerCase() !== 'gatepass' && fromPage?.toLowerCase() !== 'gate pass' && fromPage?.toLowerCase() !== 'gate_pass'">
     <app-master-form [selectedData]="selectedHyperlinkRow" [masterType]="masterType" [isReadOnly]="true"
       [fromUrl]="returnUrl">
     </app-master-form>
@@ -199,6 +199,10 @@
 
   <div class="dialog-body" *ngIf="fromPage?.toLowerCase() === 'trip expense request'">
     <app-trip-expenses-form [editId]="selectedHyperlinkRow.id" [isViewMode]="true"></app-trip-expenses-form>
+  </div>
+
+  <div class="dialog-body" *ngIf="fromPage?.toLowerCase() === 'gatepass' || fromPage?.toLowerCase() === 'gate pass' || fromPage?.toLowerCase() === 'gate_pass'">
+    <app-gate-pass-form [editId]="selectedHyperlinkRow.id" [viewOnly]="true" [isViewMode]="true" [showActions]="false"></app-gate-pass-form>
   </div>
 
   <ng-template pTemplate="footer">
