@@ -95,14 +95,14 @@
             <span class="vtd-trip-field__value">{{ tripData.ownershipType.codeValue }}</span>
           </div>
 
-          <div class="vtd-trip-field" *ngIf="tripData.vehicleType?.vehicleType">
+          <div class="vtd-trip-field" *ngIf="tripData.vehicleType">
             <span class="vtd-trip-field__label">{{ t('label.vehicleType', 'Vehicle Type') }}</span>
-            <span class="vtd-trip-field__value">{{ tripData.vehicleType.vehicleType }}</span>
+            <span class="vtd-trip-field__value">{{ tripData.vehicleType?.vehicleType || tripData.vehicleType }}</span>
           </div>
 
-          <div class="vtd-trip-field" *ngIf="tripData.vehicleType?.capacity">
+          <div class="vtd-trip-field" *ngIf="tripData.vehicleCapacity || tripData.vehicleType?.capacity">
             <span class="vtd-trip-field__label">{{ t('label.capacity', 'Capacity') }}</span>
-            <span class="vtd-trip-field__value">{{ convertWeightToTon(tripData.vehicleType.capacity, tripData.vehicleType.capacityUom) }}</span>
+            <span class="vtd-trip-field__value">{{ convertWeightToTon(tripData.vehicleCapacity || tripData.vehicleType?.capacity, tripData.vehicleCapacityUom || tripData.vehicleType?.capacityUom) }}</span>
           </div>
 
           <div class="vtd-trip-field" *ngIf="tripData.vehicle?.vehicleNumber">
@@ -373,6 +373,10 @@
       <span class="brd-meta-value brd-meta-value--mono">{{ data.bidNumber }}</span>
     </div>
     <div class="brd-meta-cell">
+      <span class="brd-meta-label">Ownership Type</span>
+      <span class="brd-meta-value">{{ data.ownershipType || '—' }}</span>
+    </div>
+    <div class="brd-meta-cell">
       <span class="brd-meta-label">Asking Price</span>
       <span class="brd-meta-value">{{ data.askingPrice != null ? ('₹' + (data.askingPrice | number)) : '—' }}</span>
     </div>
@@ -409,7 +413,7 @@
     <table class="brd-table">
       <thead>
         <tr>
-          <th style="min-width:180px;">Vendor</th>
+          <th class="brd-th--sticky" style="min-width:180px; left:0; z-index:5;">Vendor</th>
           <th style="min-width:130px;">Vehicle Number</th>
           <th style="min-width:130px;">Driver Name</th>
           <th style="min-width:130px;">Driver Contact</th>
@@ -425,7 +429,7 @@
         <ng-container *ngFor="let vendor of data.suppliers">
           <tr *ngIf="vendor.response !== null && vendor.interested" class="brd-table__row" style="cursor:default;"
             [class.brd-table__row--selected]="data.selectedBidSupplierId === vendor.bidSupplierId">
-            <td class="brd-td--vendor vtd-td--nowrap">
+            <td class="brd-td--sticky brd-td--vendor vtd-td--nowrap" style="left:0; z-index:4;">
               <span class="brd-vendor-name" [title]="vendor.vendorName">{{ vendor.vendorName }}</span>
               <span *ngIf="data.selectedBidSupplierId === vendor.bidSupplierId" class="brd-confirmed-badge">
                 <i class="pi pi-check-circle"></i> Confirmed
@@ -498,6 +502,10 @@
     <div class="brd-meta-cell">
       <span class="brd-meta-label">Bid Number</span>
       <span class="brd-meta-value brd-meta-value--mono">{{ data.bidNumber }}</span>
+    </div>
+    <div class="brd-meta-cell">
+      <span class="brd-meta-label">Ownership Type</span>
+      <span class="brd-meta-value">{{ data.ownershipType || '—' }}</span>
     </div>
     <div class="brd-meta-cell">
       <span class="brd-meta-label">Deadline</span>
@@ -596,7 +604,7 @@
                 </div>
                 <button
                   *ngIf="(type === 'handler' && (vd.handlerInfo?.length > 0 || vd.handlers?.length > 0)) || (type === 'equipment' && (vd.equipmentInfo?.length > 0 || vd.equipments?.length > 0))"
-                  (click)="openInfoDetail(type, type === 'handler' ? (vd.handlerInfo || vd.handlers) : (vd.equipmentInfo || vd.equipments), vd.vendorName)"
+                  (click)="$event.stopPropagation(); openInfoDetail(type, type === 'handler' ? (vd.handlerInfo || vd.handlers) : (vd.equipmentInfo || vd.equipments), vd.vendorName)"
                   class="vtd-info-btn">
                   <i class="pi pi-list"></i>
                   View Details ({{ (type === 'handler' ? (vd.handlerInfo || vd.handlers || []) : (vd.equipmentInfo || vd.equipments || [])).length }})
@@ -615,6 +623,13 @@
         </tr>
       </tbody>
     </table>
+  </div>
+
+  <div *ngIf="getDeclinedVendorsForDetails(data.details).length > 0" class="brd-declined" style="margin-top:0.6rem;">
+    <span class="brd-declined__label">Not interested:</span>
+    <ng-container *ngFor="let vendor of getDeclinedVendorsForDetails(data.details)">
+      <span class="brd-declined__chip">{{ vendor.vendorName }}</span>
+    </ng-container>
   </div>
 </ng-template>
 

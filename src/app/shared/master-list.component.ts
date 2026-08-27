@@ -232,7 +232,7 @@ export class HtmlTooltipComponent {
       [button1Enable]="button1Enable"
       (button1Function)="button1Function.emit(selectedRow)"
 
-      [button2Show]="(tableKey === 'BR-EXECUTION-PLAN'|| tableKey==='QUESTIONARY-CONFIG'|| tableKey === 'EMPTY-TRIP' || tableKey === 'CLIENT' ||tableKey==='ON-HAND-INVENTORY' || tableKey === 'TRIP'||tableKey === 'SUPPORT-TICKET' || tableKey === 'API-MODULE' || tableKey === 'USER' || tableKey === 'TRIP-ADVANCE-DISBURSE' || tableKey === 'MECHANIC-WORK' || tableKey === 'TRIPSHEET' || tableKey === 'JOB-SHEET' || tableKey === 'TYRE'|| tableKey === 'MATERIAL-AGAINST-JS')  && button2Show"
+      [button2Show]="(tableKey === 'BR-EXECUTION-PLAN' || tableKey === 'BIDDING_LIST' || tableKey==='QUESTIONARY-CONFIG'|| tableKey === 'EMPTY-TRIP' || tableKey === 'CLIENT' ||tableKey==='ON-HAND-INVENTORY' || tableKey === 'TRIP'||tableKey === 'SUPPORT-TICKET' || tableKey === 'API-MODULE' || tableKey === 'USER' || tableKey === 'TRIP-ADVANCE-DISBURSE' || tableKey === 'MECHANIC-WORK' || tableKey === 'TRIPSHEET' || tableKey === 'JOB-SHEET' || tableKey === 'TYRE'|| tableKey === 'MATERIAL-AGAINST-JS')  && button2Show"
       [button2Label]="button2Label"
       [button2Icon]="button2Icon"
       [button2Tooltip]="button2Tooltip"
@@ -1365,6 +1365,15 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
           return params.value != null ? this.maskValue(params.value) : '';
         };
       }
+      if ((def as any)?.isNested || ((def as any)?.nestedHeaders && (def as any).nestedHeaders.length > 0)) {
+        if (!updatedDef.filterValueGetter) {
+          updatedDef.filterValueGetter = (params: any) => {
+            const val = params.data ? this.getRawNestedValue(params.data, def.field || '') : null;
+            if (val == null) return '';
+            return this.extractAllValuesAsString(val);
+          };
+        }
+      }
       return updatedDef as ColDef;
     });
 
@@ -1557,10 +1566,125 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
     this.saveColumnSettingsRemote();
   }
 
+  private getNestedHeaderFields(field: string): string[] {
+    const setting = this.columnSettings?.find(s => s.field === field);
+    const colDef = this.columnDefs?.find(c => c.field === field) as any;
+    let nestedHeaders = setting?.nestedHeaders ?? colDef?.nestedHeaders ?? [];
+
+    if (typeof nestedHeaders === 'string') {
+      try {
+        nestedHeaders = JSON.parse(nestedHeaders);
+      } catch {
+        nestedHeaders = [];
+      }
+    }
+
+    if (!Array.isArray(nestedHeaders) || nestedHeaders.length === 0) {
+      return [];
+    }
+
+    return this.extractNestedFieldNames(nestedHeaders);
+  }
+
+  private extractNestedFieldNames(headers: any[]): string[] {
+    const fields: string[] = [];
+    for (const nh of headers) {
+      if (typeof nh === 'string' && nh.trim()) {
+        fields.push(nh.trim());
+      } else if (nh && typeof nh === 'object') {
+        if (nh.nestedHeaders && Array.isArray(nh.nestedHeaders) && nh.nestedHeaders.length > 0) {
+          const subFields = this.extractNestedFieldNames(nh.nestedHeaders);
+          if (subFields.length > 0) {
+            fields.push(...subFields);
+          } else if (nh.field && typeof nh.field === 'string' && nh.field.trim()) {
+            fields.push(nh.field.trim());
+          }
+        } else {
+          const key = nh.field || nh.key;
+          if (typeof key === 'string' && key.trim()) {
+            fields.push(key.trim());
+          }
+        }
+      }
+    }
+    return fields;
+  }
+
+  private buildNestedCondition(path: string, condition: any): any {
+    const parts = (path || '').split('.').map(p => p.trim()).filter(Boolean);
+    if (!parts.length) {
+      return condition;
+    }
+    let result: any = condition;
+    for (let i = parts.length - 1; i >= 0; i--) {
+      result = { [parts[i]]: result };
+    }
+    return result;
+  }
+
   parseFilterModel(model: any): any {
     const parsed: any = {};
     for (const field in model) {
       const f = model[field];
+      const nestedFields = this.getNestedHeaderFields(field);
+
+      if (nestedFields.length > 0) {
+        if (f && typeof f === 'object' && 'value' in f) {
+          if (f.value) {
+            const orConditions = nestedFields.map((childField) =>
+              this.buildNestedCondition(childField, { equals: f.value })
+            );
+            parsed[field] = { some: { OR: orConditions } };
+          }
+          continue;
+        }
+
+        if (f.operator) {
+          if (f.operator.toUpperCase() === 'OR') {
+            const orConditions: any[] = [];
+            for (const cond of f.conditions) {
+              const condObj =
+                cond.type === 'blank'
+                  ? { blank: true }
+                  : cond.type === 'notBlank'
+                    ? { blank: false }
+                    : { [cond.type || 'contains']: cond.filter };
+              for (const childField of nestedFields) {
+                orConditions.push(this.buildNestedCondition(childField, condObj));
+              }
+            }
+            parsed[field] = { some: { OR: orConditions } };
+          } else {
+            const andConditions = f.conditions.map((cond: any) => {
+              const condObj =
+                cond.type === 'blank'
+                  ? { blank: true }
+                  : cond.type === 'notBlank'
+                    ? { blank: false }
+                    : { [cond.type || 'contains']: cond.filter };
+              return {
+                OR: nestedFields.map((childField) => this.buildNestedCondition(childField, condObj))
+              };
+            });
+            parsed[field] = { some: { AND: andConditions } };
+          }
+        } else {
+          let condObj: any;
+          if (f.type === 'blank') {
+            condObj = { blank: true };
+          } else if (f.type === 'notBlank') {
+            condObj = { blank: false };
+          } else {
+            condObj = { [f.type || 'contains']: f.filter };
+          }
+          const orConditions = nestedFields.map((childField) =>
+            this.buildNestedCondition(childField, condObj)
+          );
+          parsed[field] = { some: { OR: orConditions } };
+        }
+        continue;
+      }
+
       if (f && typeof f === 'object' && 'value' in f) {
         if (f.value) {
           parsed[field] = { equals: f.value };
@@ -1943,6 +2067,8 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
           };
         }
 
+        const isNestedCol = setting.isNested ?? (col as any)?.['isNested'] ?? (setting.nestedHeaders && setting.nestedHeaders.length > 0) ?? (col as any)?.['nestedHeaders']?.length > 0;
+
         defs.push({
           ...col,
           headerName: setting.headerName || col.headerName,
@@ -1960,7 +2086,14 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
           isHtml: setting?.isHtml ?? false,
           nestedHeaders: setting.nestedHeaders ?? (col as any)['nestedHeaders'],
           masked: isMasked,
-          ...(valFormatter ? { valueFormatter: valFormatter } : {})
+          ...(valFormatter ? { valueFormatter: valFormatter } : {}),
+          ...(isNestedCol ? {
+            filterValueGetter: (params: any) => {
+              const val = params.data ? this.getRawNestedValue(params.data, setting.field) : null;
+              if (val == null) return '';
+              return this.extractAllValuesAsString(val);
+            }
+          } : {})
         } as ColDef);
 
         return defs;
@@ -2339,6 +2472,8 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
           console.warn('[ColDef Mapping][Warning] customFilter specified but filterType or filterValues missing:', setting);
         }
 
+        const isNestedCol = setting.isNested || (setting.nestedHeaders && setting.nestedHeaders.length > 0) || (matchedColDef as any)?.nestedHeaders?.length > 0 || (matchedColDef as any)?.isNested;
+
         const colDef: ColDef = {
           field: setting.field,
           headerName: setting.headerName,
@@ -2349,6 +2484,13 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
           ...(filterComponent ? { filter: filterComponent } : {}),
           ...(filterParams ? { filterParams } : {}),
           editable: setting.isEditable ?? false,
+          ...(isNestedCol ? {
+            filterValueGetter: (params: any) => {
+              const val = params.data ? this.getRawNestedValue(params.data, setting.field) : null;
+              if (val == null) return '';
+              return this.extractAllValuesAsString(val);
+            }
+          } : {}),
           ...(setting.isEditable && (setting.isDate || setting.isDateTime) ? {
             cellEditor: 'dateCellEditor',
             cellEditorParams: {
@@ -2507,6 +2649,20 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
       val = val[part];
     }
     return val;
+  }
+
+  private extractAllValuesAsString(val: any): string {
+    if (val == null) return '';
+    if (typeof val === 'string' || typeof val === 'number' || typeof val === 'boolean') {
+      return String(val);
+    }
+    if (Array.isArray(val)) {
+      return val.map(item => this.extractAllValuesAsString(item)).filter(Boolean).join(' ');
+    }
+    if (typeof val === 'object') {
+      return Object.values(val).map(item => this.extractAllValuesAsString(item)).filter(Boolean).join(' ');
+    }
+    return '';
   }
 
   onNestedButtonClick(row: any, field: string): void {

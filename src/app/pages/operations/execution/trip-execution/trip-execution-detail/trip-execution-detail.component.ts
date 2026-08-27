@@ -1,5 +1,5 @@
 import { TranslationService } from '@/core/i18n/translation.service';
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, inject, signal, computed } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
@@ -20,10 +20,13 @@ import { DropdownModule } from 'primeng/dropdown';
 import { SelectButtonModule } from 'primeng/selectbutton';
 import { CheckboxModule } from 'primeng/checkbox';
 import { finalize } from 'rxjs';
-import { FileUploadComponent, UploadedFile } from '@/shared/components/file-upload';
+import { FileUploadComponent, FileUploadConfig, UploadedFile } from '@/shared/components/file-upload';
+import { SimpleDocumentUploadComponent } from '@/shared/components/simple-document-upload/simple-document-upload.component';
 import { ExecutionService } from '../../execution.service';
 import { TripService } from '@/pages/masterData/fleet/trip/trip.service';
 import { HubManagementService } from '@/pages/operations/hub-management/hub.service';
+import { QUICK_CODE_ENDPOINTS } from '@/apiEndPoint';
+import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 
 type TripExecutionActionType = 'ARRIVE' | 'LOAD' | 'UNLOAD' | 'DEPARTURE';
 
@@ -172,9 +175,11 @@ interface GhuRowItem {
     ToggleSwitchModule,
     TagModule,
     FileUploadComponent,
+    SimpleDocumentUploadComponent,
     CheckboxModule,
     DropdownModule,
     SelectButtonModule,
+    LazyDropdownComponent,
   ],
   templateUrl: './trip-execution-detail.component.html',
   styleUrl: './trip-execution-detail.component.scss',
@@ -231,6 +236,34 @@ export class TripExecutionDetailComponent implements OnInit {
     damageRemark: '',
     damageType: 'Package',
     damageSeverity: 'Minor'
+  };
+
+  // DEPS dialog states
+  showDepsDialog = signal<boolean>(false);
+  depsType = signal<'Damage' | 'Pilferage'>('Damage');
+  depsImages = signal<UploadedFile[]>([]);
+  depsRemark = signal<string>('');
+  depsSeverityOptions = signal<Array<{ label: string; value: string }>>([]);
+  depsDamageTypeOptions = signal<Array<{ label: string; value: string }>>([]);
+  depsPilferageTypeOptions = signal<Array<{ label: string; value: string }>>([]);
+  quickCodeUrl = QUICK_CODE_ENDPOINTS.GET_ALL;
+  depsSeverityPayload = { filters: { codeType: 'DEPSDamageSeverity' } };
+  depsTypePayload = computed(() => ({ filters: { codeType: this.depsType() === 'Damage' ? 'DEPSDamageType' : 'DEPSPilferageType' } }));
+
+  // GHU DEPS history dialog states
+  showGhuHistoryDialog = signal<boolean>(false);
+  loadingGhuHistory = signal<boolean>(false);
+  ghuHistoryList = signal<any[]>([]);
+  activeHistoryImage = signal<string | null>(null);
+
+  imageUploadConfig: FileUploadConfig = {
+    maxFileSize: 5,
+    allowedFileTypes: ['.jpg', '.jpeg', '.png'],
+    multipleFiles: true,
+    showPreview: true,
+    showDownload: false,
+    showDelete: true,
+    viewMode: 'grid'
   };
 
   // POD Upload dialog state
@@ -301,6 +334,7 @@ export class TripExecutionDetailComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.loadDepsQuickCodes();
     this.tripId = this.route.snapshot.paramMap.get('id') || this.route.snapshot.queryParams['tripId'];
     if (this.tripId) {
       this.fetchTripDetails(this.tripId);
@@ -312,6 +346,50 @@ export class TripExecutionDetailComponent implements OnInit {
         this.fetchTripDetails(this.tripId!);
       }
     }
+  }
+
+  loadDepsQuickCodes(): void {
+    // Load Severity
+    this.hubManagementService.getQuickCodes('DEPSDamageSeverity').subscribe({
+      next: (res: any) => {
+        const list = res?.data?.data || res?.data || [];
+        this.depsSeverityOptions.set(list.map((item: any) => ({
+          label: item.codeValue,
+          value: item.codeValue
+        })));
+        this.cdr.markForCheck();
+      }
+    });
+
+    // Load Damage Type
+    this.hubManagementService.getQuickCodes('DEPSDamageType').subscribe({
+      next: (res: any) => {
+        const list = res?.data?.data || res?.data || [];
+        this.depsDamageTypeOptions.set(list.map((item: any) => ({
+          label: item.codeValue,
+          value: item.codeValue
+        })));
+        this.cdr.markForCheck();
+      }
+    });
+
+    // Load Pilferage Type
+    this.hubManagementService.getQuickCodes('DEPSPilferageType').subscribe({
+      next: (res: any) => {
+        const list = res?.data?.data || res?.data || [];
+        this.depsPilferageTypeOptions.set(list.map((item: any) => ({
+          label: item.codeValue,
+          value: item.codeValue
+        })));
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  get activeTypeOptions(): Array<{ label: string; value: string }> {
+    return this.depsType() === 'Damage'
+      ? this.depsDamageTypeOptions()
+      : this.depsPilferageTypeOptions();
   }
 
   fetchTripDetails(tripId: string): void {
@@ -617,6 +695,21 @@ export class TripExecutionDetailComponent implements OnInit {
     this.selectedSegment.set(routeSegment);
     this.currentAction.set(actionType);
     this.buildTripExecutionActionForm(routeSegment, actionType, targetCnNumber);
+
+    if (targetCnNumber) {
+      this.currentGhuCnNumber.set(targetCnNumber);
+      const ghus = this.availableGhusByCn.get(targetCnNumber) || [];
+      this.availableGhusForCurrentCn.set(ghus);
+      if (ghus.length > 0 && !this.selectedGhusByCn.has(targetCnNumber)) {
+        this.selectedGhusByCn.set(targetCnNumber, new Set(ghus));
+      }
+      this.selectedGhuSet.set(new Set(this.selectedGhusByCn.get(targetCnNumber) || []));
+    } else {
+      this.currentGhuCnNumber.set('');
+      this.availableGhusForCurrentCn.set([]);
+      this.selectedGhuSet.set(new Set());
+    }
+
     this.showTripExecutionActionDialog.set(true);
     this.cdr.markForCheck();
   }
@@ -641,7 +734,8 @@ export class TripExecutionDetailComponent implements OnInit {
 
   get tripExecutionActionDialogHeader(): string {
     const config = this.currentActionConfig;
-    return config ? this.t(config.titleKey, config.titleFallback) : '';
+    const base = config ? this.t(config.titleKey, config.titleFallback) : '';
+    return this.currentGhuCnNumber() ? `${base} - ${this.currentGhuCnNumber()}` : base;
   }
 
   get currentActionConfig(): TripExecutionActionConfig | null {
@@ -847,6 +941,11 @@ export class TripExecutionDetailComponent implements OnInit {
     return null;
   }
 
+  getGhuName(ghuNumber: string): string {
+    const matched = this.currentSegmentGhuList.find(g => g.ghuNumber === ghuNumber);
+    return matched ? matched.ghuName : '';
+  }
+
   getGhusForConsignment(consignment: TripExecutionConsignment, routeSegment?: TripRouteSegment | null): string[] {
     const cnNum = this.getConsignmentNumber(consignment);
     let serials: any[] = [];
@@ -925,6 +1024,25 @@ export class TripExecutionDetailComponent implements OnInit {
       current.delete(ghu);
     }
     this.selectedGhuSet.set(current);
+
+    const cnNumber = this.currentGhuCnNumber();
+    if (cnNumber) {
+      this.selectedGhusByCn.set(cnNumber, current);
+
+      // Find form control index and update loadQty / unloadQty dynamically
+      const rowIndex = this.executionItems.controls.findIndex(ctrl => ctrl.get('cnNumber')?.value === cnNumber);
+      if (rowIndex >= 0) {
+        const itemForm = this.executionItems.at(rowIndex);
+        const action = this.currentAction();
+        if (action === 'UNLOAD') {
+          itemForm.controls.unloadQty.setValue(current.size);
+          itemForm.controls.unloadQty.markAsTouched();
+        } else {
+          itemForm.controls.loadQty.setValue(current.size);
+          itemForm.controls.loadQty.markAsTouched();
+        }
+      }
+    }
     this.cdr.markForCheck();
   }
 
@@ -936,10 +1054,25 @@ export class TripExecutionDetailComponent implements OnInit {
 
   toggleSelectAllGhus(checked: boolean): void {
     const available = this.availableGhusForCurrentCn();
-    if (checked) {
-      this.selectedGhuSet.set(new Set(available));
-    } else {
-      this.selectedGhuSet.set(new Set());
+    const newSet = checked ? new Set(available) : new Set<string>();
+    this.selectedGhuSet.set(newSet);
+
+    const cnNumber = this.currentGhuCnNumber();
+    if (cnNumber) {
+      this.selectedGhusByCn.set(cnNumber, newSet);
+
+      const rowIndex = this.executionItems.controls.findIndex(ctrl => ctrl.get('cnNumber')?.value === cnNumber);
+      if (rowIndex >= 0) {
+        const itemForm = this.executionItems.at(rowIndex);
+        const action = this.currentAction();
+        if (action === 'UNLOAD') {
+          itemForm.controls.unloadQty.setValue(newSet.size);
+          itemForm.controls.unloadQty.markAsTouched();
+        } else {
+          itemForm.controls.loadQty.setValue(newSet.size);
+          itemForm.controls.loadQty.markAsTouched();
+        }
+      }
     }
     this.cdr.markForCheck();
   }
@@ -970,34 +1103,79 @@ export class TripExecutionDetailComponent implements OnInit {
     this.closeGhuSelectionDialog();
   }
 
-  openDamageDialogForGhu(ghu: string): void {
+  openDepsDialog(ghu: string, cnNumber: string, type: 'Damage' | 'Pilferage'): void {
+    console.log('openDepsDialog called with:', { ghu, cnNumber, type });
     this.selectedGhuForDamage.set(ghu);
-    this.selectedCnForDamage.set(this.currentGhuCnNumber());
+    this.selectedCnForDamage.set(cnNumber);
+    this.depsType.set(type);
+    this.depsRemark.set('');
+    this.depsImages.set([]);
+    
     this.damageDialogData = {
       damageRemark: '',
-      damageType: 'Package',
-      damageSeverity: 'Minor'
+      damageType: '',
+      damageSeverity: ''
     };
     this.showDamageDialog.set(true);
     this.cdr.markForCheck();
   }
 
-  closeDamageDialog(): void {
-    this.showDamageDialog.set(false);
-    this.selectedGhuForDamage.set('');
-    this.selectedCnForDamage.set('');
-    this.isMarkingDamage.set(false);
-    this.damageDialogData = {
-      damageRemark: '',
-      damageType: 'Package',
-      damageSeverity: 'Minor'
-    };
+  onDepsTypeChange(newType: 'Damage' | 'Pilferage'): void {
+    this.depsType.set(newType);
+    this.damageDialogData.damageType = '';
+    this.damageDialogData.damageSeverity = '';
     this.cdr.markForCheck();
   }
 
-  confirmDamage(): void {
+  closeDepsDialog(): void {
+    this.showDepsDialog.set(false);
+    this.showDamageDialog.set(false);
+    this.selectedGhuForDamage.set('');
+    this.selectedCnForDamage.set('');
+    this.depsRemark.set('');
+    this.depsImages.set([]);
+    this.cdr.markForCheck();
+  }
+
+  onDepsImagesChange(files: UploadedFile[]): void {
+    const current = this.depsImages();
+    if (current.length === files.length && current.every((f, idx) => f.id === files[idx].id)) {
+      return;
+    }
+    this.depsImages.set([...files]);
+    this.cdr.markForCheck();
+  }
+
+  onDepsFileSelect(event: any): void {
+    const files = Array.from(event.target.files) as File[];
+    const uploaded: UploadedFile[] = files.map(file => ({
+      id: crypto.randomUUID(),
+      name: file.name,
+      size: file.size,
+      type: file.type,
+      lastModified: file.lastModified,
+      objectURL: URL.createObjectURL(file),
+      originalFile: file
+    }));
+    this.depsImages.set([...this.depsImages(), ...uploaded]);
+    this.cdr.markForCheck();
+  }
+
+  removeDepsImage(index: number): void {
+    const current = [...this.depsImages()];
+    const removed = current.splice(index, 1)[0];
+    if (removed && removed.objectURL && removed.objectURL.startsWith('blob:')) {
+      URL.revokeObjectURL(removed.objectURL);
+    }
+    this.depsImages.set(current);
+    this.cdr.markForCheck();
+  }
+
+  confirmDepsSubmit(): void {
     const cnNumber = this.selectedCnForDamage();
     const ghu = this.selectedGhuForDamage();
+    const type = this.depsType();
+    
     if (!cnNumber || !ghu) return;
 
     if (!this.damageDialogData.damageRemark || !this.damageDialogData.damageType || !this.damageDialogData.damageSeverity) {
@@ -1007,18 +1185,35 @@ export class TripExecutionDetailComponent implements OnInit {
       return;
     }
 
-    this.isMarkingDamage.set(true);
+    const cnRec = this.getConsignmentByNumber(cnNumber);
+    const cnId = cnRec?.cnId || (cnRec as any)?.id || '';
 
-    const payload = {
+    const payloadData = {
+      cnId,
       damagePurpose: 'loading',
       docNumber: cnNumber,
       packageNumber: ghu,
       damageRemark: this.damageDialogData.damageRemark,
       damageType: this.damageDialogData.damageType,
-      damageSeverity: this.damageDialogData.damageSeverity
+      damageSeverity: this.damageDialogData.damageSeverity,
+      depsType: type
     };
 
-    this.hubManagementService.hubReceiptDamage(payload).pipe(
+    this.isMarkingDamage.set(true);
+
+    const formData = new FormData();
+    formData.append('data', JSON.stringify(payloadData));
+
+    // Append images
+    this.depsImages().forEach((file) => {
+      if (file.originalFile instanceof File) {
+        formData.append('files', file.originalFile, file.name);
+      }
+    });
+
+    const apiCall = this.hubManagementService.markGhuDeps(formData);
+
+    apiCall.pipe(
       finalize(() => {
         this.isMarkingDamage.set(false);
         this.cdr.markForCheck();
@@ -1026,17 +1221,95 @@ export class TripExecutionDetailComponent implements OnInit {
     ).subscribe({
       next: (res: any) => {
         this.utilityService.showSuccess(
-          res?.message || this.t('info.damageMarkedSuccessfully', 'Damage marked successfully.')
+          res?.message || this.t('info.depsMarkedSuccessfully', 'Case marked successfully.')
         );
-        this.closeDamageDialog();
+        this.closeDepsDialog();
       },
       error: (err: any) => {
-        console.error('Mark damage error:', err);
+        console.error('Mark DEPS error:', err);
         this.utilityService.showError(
-          err?.error?.message || this.t('errorMessages.damageMarkFailed', 'Failed to mark damage.')
+          err?.error?.message || this.t('errorMessages.depsMarkFailed', 'Failed to mark case.')
         );
       }
     });
+  }
+
+  getConsignmentByNumber(cnNumber: string): TripExecutionConsignmentRecord | null {
+    const list = this.currentSegmentCnList;
+    for (const item of list) {
+      if (typeof item === 'string') continue;
+      if (item.cnNumber === cnNumber) return item;
+    }
+    return null;
+  }
+
+  openGhuHistory(ghu: string, cnNumber?: string): void {
+    this.selectedGhuForDamage.set(ghu);
+    this.loadingGhuHistory.set(true);
+    this.showGhuHistoryDialog.set(true);
+    this.ghuHistoryList.set([]);
+    this.cdr.markForCheck();
+
+    let cnId = '';
+    const actualCnNumber = cnNumber || this.currentGhuCnNumber();
+    if (actualCnNumber) {
+      const cnRec = this.getConsignmentByNumber(actualCnNumber);
+      cnId = cnRec?.cnId || (cnRec as any)?.id || '';
+    }
+
+    this.hubManagementService.getGhuDepsHistory(cnId).pipe(
+      finalize(() => {
+        this.loadingGhuHistory.set(false);
+        this.cdr.markForCheck();
+      })
+    ).subscribe({
+      next: (res: any) => {
+        const data = res?.data?.data || res?.data || res || [];
+        const rawList = Array.isArray(data) ? data : (data && typeof data === 'object' ? [data] : []);
+        const flattenedList: any[] = [];
+        rawList.forEach(item => {
+          if (!item) return;
+          const incidents = Array.isArray(item.incidents) ? item.incidents : [];
+          incidents.forEach((inc: any) => {
+            if (!inc) return;
+            flattenedList.push({
+              caseId: item.id,
+              depsCaseNumber: item.depsCaseNumber,
+              createdAt: item.createdAt || inc.createdAt || inc.incidentDateTime,
+              totalClaimAmount: item.totalClaimAmount,
+              incidentId: inc.id,
+              depsIncidentNumber: inc.depsIncidentNumber,
+              incidentLocation: inc.incidentLocation,
+              incidentEvent: inc.incidentEvent,
+              incidentDescription: inc.incidentDescription,
+              incidentClaimAmount: inc.incidentClaimAmount,
+              images: Array.isArray(inc.photosVideos)
+                ? inc.photosVideos.map((img: any) => img.signedUrl || img.url)
+                : (Array.isArray(inc.images) ? inc.images : [])
+            });
+          });
+        });
+        this.ghuHistoryList.set(flattenedList);
+      },
+      error: (err: any) => {
+        console.error('Fetch GHU history error:', err);
+        this.utilityService.showError(
+          err?.error?.message || this.t('errorMessages.historyFetchFailed', 'Failed to load history.')
+        );
+      }
+    });
+  }
+
+  openDamageDialogForGhu(ghu: string): void {
+    this.openDepsDialog(ghu, this.currentGhuCnNumber(), 'Damage');
+  }
+
+  closeDamageDialog(): void {
+    this.closeDepsDialog();
+  }
+
+  confirmDamage(): void {
+    this.confirmDepsSubmit();
   }
 
   private getSegmentActionDate(routeSegment: TripRouteSegment, actionType: TripExecutionActionType): Date | null {

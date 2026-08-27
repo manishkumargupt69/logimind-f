@@ -129,6 +129,11 @@
 
   &.trip-table-panel--balanced {
     flex: 1 1 0;
+
+    @media (max-width: 1279px) {
+      flex: 1 1 auto !important;
+      width: 100% !important;
+    }
   }
 
   &.trip-table-panel--expanded {
@@ -136,6 +141,12 @@
     margin-left: 1.75rem;
     z-index: 2;
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+
+    @media (max-width: 1279px) {
+      flex: 1 1 auto !important;
+      width: 100% !important;
+      margin-left: 0 !important;
+    }
   }
 
   &.trip-table-panel--hidden {
@@ -286,7 +297,13 @@
   padding: 0.5rem 0.75rem !important;
 }
 
-// Tab view custom layout spacing
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+}
+
+// Tab view custom layout spacing & responsiveness
 :host ::ng-deep {
   .trip-planning-page {
     .p-tabs {
@@ -295,11 +312,12 @@
     }
 
     .tab-header-right-actions {
-      position: absolute;
-      right: 0.75rem;
-      top: 1.15rem;
-      transform: translateY(-50%);
-      z-index: 10;
+      position: static;
+      transform: none;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
     }
     
     p-tablist,
@@ -312,6 +330,7 @@
       border-top-right-radius: 8px;
       padding: 0 0.35rem;
       width: 100% !important;
+      flex-wrap: wrap;
       
       .p-tab {
         border-bottom: 2px solid transparent !important;
@@ -352,5 +371,30 @@
         padding: 0.25rem !important;
       }
     }
+  }
+
+  .trip-filter-dialog {
+    @media (max-width: 768px) {
+      width: 95vw !important;
+      margin: 0.5rem;
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .planning-inline-stats {
+    width: 100%;
+    justify-content: center;
+
+    span {
+      font-size: 0.75rem;
+      padding: 0.2rem 0.4rem;
+    }
+  }
+
+  .transport-route-form-sticky-actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.5rem !important;
   }
 }

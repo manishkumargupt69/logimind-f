@@ -793,7 +793,9 @@ export const HUB_INVENTORY_ENDPOINTS = {
     GET_ALL: 'hubCNInv/search-HubCNInv',
     GET_DETAIL: 'hubCNInv/details-HubCNInv',
     SCAN: 'hubCNInv/scan',
-    DAMAGE: 'hubCNInv/damage'
+    DAMAGE: 'hubCNInv/damage',
+    PILFERAGE: 'hubCNInv/pilferage',
+    DEPS_HISTORY: 'deps/by-cn'
 };
 export const HUB_LOADING_ENDPOINTS = {
     LOADING: 'hubLoading/loading'
@@ -850,6 +852,10 @@ export const GSRN_ENDPOINTS = {
     UPDATE: 'gsrn/update-gsrn',
     DELETE: 'gsrn/delete-gsrn',
     GET_DETAIL: 'gsrn/details-gsrn'
+};
+export const TYRE_ORDER_TRANSACTION_ENDPOINTS = {
+    SEARCH_ORDER_TYRE: 'tyreOrderTransaction/search-orderTyre',
+    GET_DETAIL: 'tyreOrderTransaction/details-orderTyre'
 };
 export const APPROVAL_ENDPOINTS = {
     GET_ALL: 'approval/search-approval',
@@ -1394,7 +1400,9 @@ export const REPAIR_ORDER_MANAGMENT_ENDPOINTS = {
 
 export const GATE_PASS_ENDPOINTS = {
     GET_ALL: `gatePass/search-gatepass`,
-    GET_DETAIL: `gatePass/details-gatepass`
+    GET_DETAIL: `gatePass/details-gatepass`,
+    ADD: 'gatePass/add-gatePass',
+    UPDATE: 'gatePass/update-gatePass'
 }
 
 export const AI_DOCUMENT_TYPE = {

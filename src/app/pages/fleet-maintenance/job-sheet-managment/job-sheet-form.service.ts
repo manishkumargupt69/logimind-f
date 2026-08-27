@@ -696,7 +696,9 @@ export class JobSheetFormService {
                 }
               }
             },
-            skillLevel: { select: { codeValue: true } }
+            skillLevel: { select: { codeValue: true } },
+            "fromDate": true,
+            "toDate": true
           }
         }
       },

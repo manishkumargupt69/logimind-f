@@ -26,6 +26,8 @@ import { TripViewDialogComponent } from '@/pages/masterData/fleet/trip/trip-view
 import { TripAdvanceRequestFormComponent } from '@/pages/operations/Fleet-operations/Trip-Advance-Request/trip-advance-request-form/trip-advance-request-form.component';
 import { RepairOrderFormComponent } from '@/pages/fleet-maintenance/tyre-fleet-managment/repair-order-management/repair-order-form/repair-order-form.component';
 import { TripExpensesFormComponent } from '@/pages/operations/Fleet-operations/trip-expenses/trip-expenses-form/trip-expenses-form.component';
+import { GatePassFormComponent } from '@/pages/fleet-maintenance/tyre-fleet-managment/gate-pass/gate-pass-form/gate-pass-form.component';
+import { OrderBillFormComponent } from '@/pages/fleet-maintenance/tyre-fleet-managment/order-bill-form/order-bill-form.component';
 
 @Component({
   selector: 'app-approval',
@@ -49,6 +51,8 @@ import { TripExpensesFormComponent } from '@/pages/operations/Fleet-operations/t
     TripAdvanceRequestFormComponent,
     RepairOrderFormComponent,
     TripExpensesFormComponent,
+    GatePassFormComponent,
+    OrderBillFormComponent,
     TableModule],
   templateUrl: './approval.component.html',
   styleUrl: './approval.component.scss',
@@ -249,6 +253,22 @@ export class ApprovalComponent implements OnInit, OnDestroy {
         case 'repairorder':
           documentId = this.selectedHyperlinkRow.repairOrderId || this.selectedHyperlinkRow.id;
           this.masterType = 'repairOrder';
+          break;
+
+        case 'gatepass':
+        case 'gate pass':
+        case 'gate_pass':
+          documentId = this.selectedHyperlinkRow.gatePassId || this.selectedHyperlinkRow.gatepassId || this.selectedHyperlinkRow.id;
+          this.masterType = 'gatePass';
+          break;
+
+        case 'tyreorder':
+        case 'tyre order':
+        case 'tyre_order':
+        case 'orderbill':
+        case 'order bill':
+          documentId = this.selectedHyperlinkRow.orderTyreId || this.selectedHyperlinkRow.tyreOrderId || this.selectedHyperlinkRow.orderBillId || this.selectedHyperlinkRow.tyreOrderBillId || this.selectedHyperlinkRow.orderId || this.selectedHyperlinkRow.id;
+          this.masterType = 'tyreOrder';
           break;
 
         default:

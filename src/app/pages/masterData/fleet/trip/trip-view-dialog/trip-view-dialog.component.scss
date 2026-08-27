@@ -16,7 +16,7 @@
 .vtd-dialog.p-dialog .p-dialog-content,
 .vtd-dialog .p-dialog-content {
   padding: 0 !important;
-  overflow: hidden !important;
+  overflow-y: auto !important;
   display: flex;
   flex-direction: column;
   height: calc(100% - 48px - 52px);
@@ -156,8 +156,8 @@
 
 .vtd-trip-card__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 0.75rem 1.5rem;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.75rem 1rem;
 }
 
 .vtd-trip-field {
@@ -183,10 +183,17 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  scrollbar-width: none !important;
 
-  &:hover {
-    overflow-x: auto;
-    text-overflow: clip;
+  &::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  &:hover,
+  &:focus {
+    overflow-x: auto !important;
+    text-overflow: clip !important;
+    white-space: nowrap !important;
   }
 }
 
@@ -703,14 +710,15 @@
   text-align: center;
   min-width: 170px;
   max-width: 220px;
-  background: #eff6ff;
-  border-left: 1px solid #dbeafe !important;
+  background: #1e293b !important;
+  border-left: 1px solid #334155 !important;
+  color: #ffffff !important;
 }
 
 .vtd-vendor-th-name {
-  font-size: 0.67rem;
+  font-size: 0.72rem;
   font-weight: 700;
-  color: #64748b;
+  color: #ffffff !important;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -721,7 +729,7 @@
 
 .brd-vendor-th-code {
   font-size: 0.61rem;
-  color: #93c5fd;
+  color: #93c5fd !important;
   font-family: 'Courier New', monospace;
   margin-top: 1px;
   white-space: nowrap;
@@ -762,7 +770,7 @@
   background: #f8fafc;
   white-space: nowrap;
   overflow: hidden;
-  max-width: 340px;
+  max-width: none;
   vertical-align: middle;
 }
 
@@ -825,7 +833,9 @@
   border-radius: 4px;
   font-size: 0.6rem;
   font-weight: 600;
-  cursor: pointer;
+  cursor: pointer !important;
+  pointer-events: auto !important;
+  opacity: 1 !important;
   white-space: nowrap;
   transition: background 0.1s ease;
   line-height: 1.4;
@@ -1001,5 +1011,33 @@
   padding: 0.75rem;
   background: #f8fafc;
   min-height: 80px;
+}
+
+/* ── Ellipsis Hover-Scroll Utility (without showing scrollbar) ── */
+.brd-remarks,
+.brd-vendor-name,
+.brd-cell-text,
+.brd-resp-remarks,
+.vtd-trip-field__value,
+.vtd-resp-cell__remarks,
+.vtd-info-header__vendor,
+.vtd-vendor-th-name,
+.vtd-route-text,
+.vtd-leg-text,
+.vtd-info-name,
+.brd-equip-name,
+.dialog-basic-info-field__value {
+  scrollbar-width: none !important;
+
+  &::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  &:hover,
+  &:focus {
+    overflow-x: auto !important;
+    text-overflow: clip !important;
+    white-space: nowrap !important;
+  }
 }
 
