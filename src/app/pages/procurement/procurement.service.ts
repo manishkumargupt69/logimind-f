@@ -35,6 +35,12 @@ export class ProcurementService {
     );
   }
 
+  detailPurchaseRequisition(id: string, data: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrls.api}${PR_ENDPOINTS['GET_DETAIL']}/${id}`, data
+    );
+  }
+
   addPurchaseRequisition(data: any): Observable<{ status: string; data: any }> {
     return this.http.post<{ status: string; data: any }>(
       `${environment.baseUrls.api}${PR_ENDPOINTS['ADD']}`, data
@@ -104,7 +110,7 @@ export class ProcurementService {
   }
 
   getVehicleBiddingRfqDetails(bidId: string, vendorId: string) {
-    return this.http.put(`${environment.baseUrls.api}${VENDOR_PORTAL_ENDPOINTS['GET_DETAILS_SUPPLIERS']}/${bidId}`,{vendorId: vendorId});
+    return this.http.put(`${environment.baseUrls.api}${VENDOR_PORTAL_ENDPOINTS['GET_DETAILS_SUPPLIERS']}/${bidId}`, { vendorId: vendorId });
   }
 
   vendorVehicleBiddingShowInterest(tripid: string, payload: { interested: boolean, vendorId: string, items?: any[] }) {

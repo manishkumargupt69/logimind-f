@@ -3653,11 +3653,9 @@ export class MasterFieldConfigService {
                   editable: true,
                   validations: {
                     required: true,
-                    pattern: '^[A-Za-z0-9\\s\\-()]+$'
                   },
                   errorMessages: {
                     required: 'Item name is required',
-                    pattern: 'Item name can only contain letters, numbers, spaces, hyphens, and parentheses'
                   }
                 },
                 transformType: 'capitalizeWithNumbers',

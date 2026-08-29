@@ -110,8 +110,8 @@ export class PurchaserequisitionComponent {
         },
         prDetails: {
           include: {
-            itemSubGroup: {select : { nameCode: true } },
-            item: {select : { nameCode: true } },
+            itemSubGroup: { select: { nameCode: true } },
+            item: { select: { nameCode: true } },
             preferredVendor: { select: { nameCode: true } }
           }
         }
@@ -150,21 +150,25 @@ export class PurchaserequisitionComponent {
     }
     const selected = Array.isArray(row) ? row[0] : row;
     this.router.navigate(['/procurement/purchaserequisition/purchaserequisition-form'], {
-      info: {
-        master: 'PR',
-        initialValue: selected,
-        returnUrl: this.router.url,
-        viewOnly: true
+      state: {
+        info: {
+          master: 'PR',
+          initialValue: selected,
+          returnUrl: this.router.url,
+          viewOnly: true
+        }
       }
     });
   }
   async addData() {
     this.router.navigate(['/procurement/purchaserequisition/purchaserequisition-form'], {
-      info: {
-        master: 'PR',
-        initialValue: {},
-        returnUrl: this.router.url,
-        options: { showSubmitButton: true }
+      state: {
+        info: {
+          master: 'PR',
+          initialValue: {},
+          returnUrl: this.router.url,
+          options: { showSubmitButton: true }
+        }
       }
     });
   }
@@ -176,7 +180,7 @@ export class PurchaserequisitionComponent {
     }
     const selected = Array.isArray(row) ? row[0] : row;
 
-    if(selected?.status?.codeValue && selected?.status?.codeValue === 'RFQ Created') {
+    if (selected?.status?.codeValue && selected?.status?.codeValue === 'RFQ Created') {
       this.utilityService.showWarn('RFQ Created PR cannot be edited.');
       return;
     }
@@ -185,11 +189,13 @@ export class PurchaserequisitionComponent {
       return;
     }
     this.router.navigate(['/procurement/purchaserequisition/purchaserequisition-form'], {
-      info: {
-        master: 'PR',
-        initialValue: selected,
-        returnUrl: this.router.url,
-        options: { showSubmitButton: true }
+      state: {
+        info: {
+          master: 'PR',
+          initialValue: selected,
+          returnUrl: this.router.url,
+          options: { showSubmitButton: true }
+        }
       }
     });
   }
@@ -235,10 +241,10 @@ export class PurchaserequisitionComponent {
     //   return;
     // } 
     this.router.navigate(['/procurement/prTable'], {
-        state: {
-          prRow: {},
-          returnUrl: this.router.url
-        }
+      state: {
+        prRow: {},
+        returnUrl: this.router.url
+      }
     });
   }
   onSelectionChange(selectedRow: any) {
