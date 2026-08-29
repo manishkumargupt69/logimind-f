@@ -46,5 +46,10 @@ export const FLEET_OPERATIONS_ROUTES: Routes = [
     {
         path: 'trip-management',
         loadComponent: () => import('./trip-management/trip-management.component').then((r) => r.TripManagementComponent)
+    },
+    {
+        path: 'dashboard',
+        data: { breadcrumb: 'Fleet Operation Dashboard' },
+        loadComponent: () => import('./fleet-operations-dashboard/fleet-operations-dashboard.component').then((c) => c.FleetOperationsDashboardComponent)
     }
 ];

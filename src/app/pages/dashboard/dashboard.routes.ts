@@ -20,5 +20,7 @@ export default [
     { path: 'duplicate-image-dashboard', data: { breadcrumb: 'Duplicate Image Dashboard' }, loadComponent: () => import('../operations/duplicate-image-dashboard/duplicate-image-dashboard.component').then((m) => m.DuplicateImageDashboardComponent) },
 
     { path: 'sales', data: { breadcrumb: 'Sales Dashboard' }, loadComponent: () => import('./sales/dashboardsales').then((c) => c.DashboardSales) },
-    { path: 'saas', data: { breadcrumb: 'Saas Dashboard' }, loadComponent: () => import('./saas/dashboardsaas').then((c) => c.DashboardSaas) }
+    { path: 'saas', data: { breadcrumb: 'Saas Dashboard' }, loadComponent: () => import('./saas/dashboardsaas').then((c) => c.DashboardSaas) },
+    { path: 'fleet-operation', data: { breadcrumb: 'Fleet Operation Dashboard' }, loadComponent: () => import('../operations/Fleet-operations/fleet-operations-dashboard/fleet-operations-dashboard.component').then((c) => c.FleetOperationsDashboardComponent) }
+
 ] as Routes;
