@@ -784,7 +784,7 @@ export class AppTopbar implements OnInit, OnDestroy {
         { id: 'manish@loginetra.com', password: 'admin@123' },
         { id: 'manish.gupta@dgfc.in', password: 'admin@123' },
         { id: 'manish.gupta@agarwalpackers.com', password: 'admin@123' },
-        { id: 'manishgupta@suntek.com', password: 'admin123' }
+        { id: 'manishgupta@suntek.com', password: 'admin@123' }
     ];
 
     loggedInUserId: string = '';
