@@ -143,27 +143,24 @@
         <p-selectButton [options]="ghuViewModeOptions" [ngModel]="ghuViewMode()" (ngModelChange)="onGhuViewModeChange($event)" optionLabel="label" optionValue="value" styleClass="p-selectbutton-sm"></p-selectButton>
       </div>
 
-      <!-- Action Bar for Bulk Load/Unload -->
-      <div class="flex justify-end items-center bg-gray-50 p-2 border rounded">
-        <!-- Handheld Scan Input -->
-        <div class="flex items-center gap-2">
-           <i class="pi pi-barcode text-gray-500 text-xl"></i>
-           <input type="text" pInputText [placeholder]="t('placeholder.scanGhu', 'Scan GHU...')"
-             [ngModel]="ghuScanInput()" (ngModelChange)="ghuScanInput.set($event)" (keyup.enter)="onHandheldScanEntry()" class="w-64 p-inputtext-sm" />
-        </div>
-      </div>
+      <!-- Global search removed per user request -->
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <!-- Pending Table (Left Column) -->
         <div class="flex flex-col gap-2">
           <div class="flex justify-between items-center bg-blue-50 p-2 rounded border border-blue-100">
-            <span class="font-bold text-blue-800" *ngIf="ghuViewMode() === 'LOAD'">{{ t('label.loadPendingGhus', 'Load Pending GHUs') }} ({{ pendingGhuList().length }})</span>
-            <span class="font-bold text-blue-800" *ngIf="ghuViewMode() === 'UNLOAD'">{{ t('label.unloadPendingGhus', 'Unload Pending GHUs') }} ({{ pendingGhuList().length }})</span>
-            <p-button size="small" icon="pi pi-arrow-right" [label]="t('buttons.scanSelected', 'Scan Selected')"
-              (onClick)="moveSelectedToScanned()" [disabled]="selectedPendingGhus().size === 0">
-            </p-button>
+            <div class="flex flex-col">
+              <span class="font-bold text-blue-800" *ngIf="ghuViewMode() === 'LOAD'">{{ t('label.loadPendingGhus', 'Load Pending GHUs') }} ({{ pendingGhuList().length }})</span>
+              <span class="font-bold text-blue-800" *ngIf="ghuViewMode() === 'UNLOAD'">{{ t('label.unloadPendingGhus', 'Unload Pending GHUs') }} ({{ pendingGhuList().length }})</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <input #pendingSearch pInputText type="text" (input)="dtPending.filterGlobal(pendingSearch.value, 'contains')" [placeholder]="t('placeholder.search', 'Search...')" class="p-inputtext-sm w-48" />
+              <p-button size="small" icon="pi pi-arrow-right" [label]="t('buttons.scanSelected', 'Scan Selected')"
+                (onClick)="moveSelectedToScanned()" [disabled]="selectedPendingGhus().size === 0">
+              </p-button>
+            </div>
           </div>
-          <p-table [value]="pendingGhuList()" styleClass="p-datatable-sm p-datatable-gridlines p-datatable-striped">
+          <p-table #dtPending [value]="pendingGhuList()" [globalFilterFields]="['ghuName', 'ghuNumber', 'cnNumber']" styleClass="p-datatable-sm p-datatable-gridlines p-datatable-striped">
             <ng-template pTemplate="header">
               <tr>
                 <th class="w-12 text-center">
@@ -194,13 +191,18 @@
         <!-- Scanned Table (Right Column) -->
         <div class="flex flex-col gap-2">
           <div class="flex justify-between items-center bg-green-50 p-2 rounded border border-green-100">
-            <span class="font-bold text-green-800" *ngIf="ghuViewMode() === 'LOAD'">{{ t('label.loadScannedGhus', 'Load Scanned GHUs') }} ({{ scannedGhuList().length }})</span>
-            <span class="font-bold text-green-800" *ngIf="ghuViewMode() === 'UNLOAD'">{{ t('label.unloadScannedGhus', 'Unload Scanned GHUs') }} ({{ scannedGhuList().length }})</span>
-            <p-button size="small" icon="pi pi-arrow-left" severity="warn" [label]="t('buttons.undoScan', 'Undo Scan')"
-              (onClick)="moveSelectedToPending()" [disabled]="selectedScannedGhus().size === 0">
-            </p-button>
+            <div class="flex flex-col">
+              <span class="font-bold text-green-800" *ngIf="ghuViewMode() === 'LOAD'">{{ t('label.loadScannedGhus', 'Load Scanned GHUs') }} ({{ scannedGhuList().length }})</span>
+              <span class="font-bold text-green-800" *ngIf="ghuViewMode() === 'UNLOAD'">{{ t('label.unloadScannedGhus', 'Unload Scanned GHUs') }} ({{ scannedGhuList().length }})</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <p-button size="small" icon="pi pi-arrow-left" severity="warn" [label]="t('buttons.undoScan', 'Undo Scan')"
+                (onClick)="moveSelectedToPending()" [disabled]="selectedScannedGhus().size === 0">
+              </p-button>
+              <input #scannedSearch pInputText type="text" (input)="dtScanned.filterGlobal(scannedSearch.value, 'contains')" [placeholder]="t('placeholder.search', 'Search...')" class="p-inputtext-sm w-48" />
+            </div>
           </div>
-          <p-table [value]="scannedGhuList()" styleClass="p-datatable-sm p-datatable-gridlines p-datatable-striped">
+          <p-table #dtScanned [value]="scannedGhuList()" [globalFilterFields]="['ghuName', 'ghuNumber', 'cnNumber']" styleClass="p-datatable-sm p-datatable-gridlines p-datatable-striped">
             <ng-template pTemplate="header">
               <tr>
                 <th class="w-12 text-center">
