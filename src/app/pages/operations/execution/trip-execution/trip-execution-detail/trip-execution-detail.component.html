@@ -61,7 +61,7 @@
         <p-selectbutton
           [options]="viewModeOptions"
           [ngModel]="selectedViewMode()"
-          (ngModelChange)="selectedViewMode.set($event)"
+          (ngModelChange)="onViewModeChange($event)"
           optionLabel="label"
           optionValue="value"
           styleClass="p-button-sm">
@@ -135,67 +135,126 @@
       </p-table>
     </div>
 
-    <!-- GHU Wise View Table -->
-    <div *ngIf="selectedViewMode() === 'GHU'">
-      <p-table [value]="currentSegmentGhuList" styleClass="p-datatable-sm p-datatable-gridlines p-datatable-striped">
-        <ng-template pTemplate="header">
-          <tr>
-            <th class="w-12 text-center">{{ t('label.sequence', 'Sl. No.') }}</th>
-            <th>{{ t('label.ghuName', 'GHU Name') }}</th>
-            <th>{{ t('label.ghuSl', 'GHU Sl.') }}</th>
-            <th>{{ t('label.cnNumber', 'CN Number') }}</th>
-            <th>{{ t('label.totalPackages', 'Total Packages') }}</th>
-            <th class="text-center">{{ t('label.actions', 'Actions') }}</th>
-          </tr>
-        </ng-template>
-        <ng-template pTemplate="body" let-ghuRow let-i="rowIndex">
-          <tr>
-            <td class="text-center">{{ i + 1 }}</td>
-            <td class="font-medium text-gray-700">{{ ghuRow.ghuName }}</td>
-            <td class="font-bold text-gray-800">{{ ghuRow.ghuNumber }}</td>
-            <td class="text-blue-700 font-medium">{{ ghuRow.cnNumber }}</td>
-            <td>{{ ghuRow.totalPackages ?? '-' }}</td>
-            <td class="text-center">
-              <div class="flex justify-center items-center gap-2">
-                <p-button
-                  *ngIf="isCnRowActionVisible(ghuRow.consignment, 'LOAD')"
-                  size="small"
-                  icon="pi pi-upload"
-                  [label]="t('buttons.load', 'Load')"
-                  (onClick)="openTripExecutionActionDialog(currentSeg, 'LOAD', ghuRow.cnNumber)">
-                </p-button>
-                <p-button
-                  *ngIf="isCnRowActionVisible(ghuRow.consignment, 'UNLOAD')"
-                  size="small"
-                  icon="pi pi-download"
-                  [label]="t('buttons.unload', 'Unload')"
-                  (onClick)="openTripExecutionActionDialog(currentSeg, 'UNLOAD', ghuRow.cnNumber)">
-                </p-button>
+    <!-- GHU Wise View Tables -->
+    <div *ngIf="selectedViewMode() === 'GHU'" class="flex flex-col gap-3">
+      
+      <!-- GHU Mode Toggle (Only if both exist) -->
+      <div *ngIf="hasLoadCnsAtSegment() && hasUnloadCnsAtSegment()" class="flex justify-center mb-2">
+        <p-selectButton [options]="ghuViewModeOptions" [ngModel]="ghuViewMode()" (ngModelChange)="onGhuViewModeChange($event)" optionLabel="label" optionValue="value" styleClass="p-selectbutton-sm"></p-selectButton>
+      </div>
 
-                <!-- Direct DEPS buttons for GHU-wise table -->
-                <ng-container *ngIf="isCnRowActionVisible(ghuRow.consignment, 'LOAD') || isCnRowActionVisible(ghuRow.consignment, 'UNLOAD')">
-                  <span class="text-gray-300">|</span>
-                  <button type="button" class="p-button p-component p-button-icon-only p-button-warning p-button-sm"
-                    [pTooltip]="t('buttons.damagePilferage', 'Damage / Pilferage')" (click)="openDepsDialog(ghuRow.ghuNumber, ghuRow.cnNumber, 'Damage')">
-                    <i class="p-button-icon pi pi-exclamation-triangle"></i>
-                  </button>
-                  <button type="button" class="p-button p-component p-button-icon-only p-button-warning p-button-sm"
-                    [pTooltip]="t('buttons.history', 'History')" (click)="openGhuHistory(ghuRow.ghuNumber, ghuRow.cnNumber)">
-                    <i class="p-button-icon pi pi-history"></i>
-                  </button>
-                </ng-container>
-              </div>
-            </td>
-          </tr>
-        </ng-template>
-        <ng-template pTemplate="emptymessage">
-          <tr>
-            <td colspan="6" class="text-center p-4 text-gray-500">
-              {{ t('empty.ghus', 'No GHUs found for this location.') }}
-            </td>
-          </tr>
-        </ng-template>
-      </p-table>
+      <!-- Global search removed per user request -->
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Pending Table (Left Column) -->
+        <div class="flex flex-col gap-2">
+          <div class="flex justify-between items-center bg-blue-50 p-2 rounded border border-blue-100">
+            <div class="flex flex-col">
+              <span class="font-bold text-blue-800" *ngIf="ghuViewMode() === 'LOAD'">{{ t('label.loadPendingGhus', 'Load Pending GHUs') }} ({{ pendingGhuList().length }})</span>
+              <span class="font-bold text-blue-800" *ngIf="ghuViewMode() === 'UNLOAD'">{{ t('label.unloadPendingGhus', 'Unload Pending GHUs') }} ({{ pendingGhuList().length }})</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <input #pendingSearch pInputText type="text" (input)="dtPending.filterGlobal(pendingSearch.value, 'contains')" [placeholder]="t('placeholder.search', 'Search...')" class="p-inputtext-sm w-48" />
+              <p-button size="small" icon="pi pi-arrow-right" [label]="t('buttons.scanSelected', 'Scan Selected')"
+                (onClick)="moveSelectedToScanned()" [disabled]="selectedPendingGhus().size === 0">
+              </p-button>
+            </div>
+          </div>
+          <p-table #dtPending [value]="pendingGhuList()" [globalFilterFields]="['ghuName', 'ghuNumber', 'cnNumber']" styleClass="p-datatable-sm p-datatable-gridlines p-datatable-striped">
+            <ng-template pTemplate="header">
+              <tr>
+                <th class="w-12 text-center">
+                  <p-checkbox [binary]="true" [ngModel]="pendingGhuList().length > 0 && selectedPendingGhus().size === pendingGhuList().length" 
+                    (onChange)="onToggleAllPendingChange()"></p-checkbox>
+                </th>
+                <th>{{ t('label.ghuName', 'GHU Name') }}</th>
+                <th>{{ t('label.ghuSl', 'GHU Sl.') }}</th>
+                <th>{{ t('label.cnNumber', 'CN Number') }}</th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-ghuRow>
+              <tr>
+                <td class="text-center">
+                  <p-checkbox [binary]="true" [ngModel]="selectedPendingGhus().has(ghuRow.ghuNumber)" (onChange)="togglePendingGhu(ghuRow.ghuNumber, $event.checked)"></p-checkbox>
+                </td>
+                <td class="font-medium text-gray-700">{{ ghuRow.ghuName }}</td>
+                <td class="font-bold text-gray-800">{{ ghuRow.ghuNumber }}</td>
+                <td class="text-blue-700 font-medium">{{ ghuRow.cnNumber }}</td>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="emptymessage">
+              <tr><td colspan="4" class="text-center p-4 text-gray-500">{{ t('empty.pendingGhus', 'No pending GHUs found.') }}</td></tr>
+            </ng-template>
+          </p-table>
+        </div>
+
+        <!-- Scanned Table (Right Column) -->
+        <div class="flex flex-col gap-2">
+          <div class="flex justify-between items-center bg-green-50 p-2 rounded border border-green-100">
+            <div class="flex flex-col">
+              <span class="font-bold text-green-800" *ngIf="ghuViewMode() === 'LOAD'">{{ t('label.loadScannedGhus', 'Load Scanned GHUs') }} ({{ scannedGhuList().length }})</span>
+              <span class="font-bold text-green-800" *ngIf="ghuViewMode() === 'UNLOAD'">{{ t('label.unloadScannedGhus', 'Unload Scanned GHUs') }} ({{ scannedGhuList().length }})</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <p-button size="small" icon="pi pi-arrow-left" severity="warn" [label]="t('buttons.undoScan', 'Undo Scan')"
+                (onClick)="moveSelectedToPending()" [disabled]="selectedScannedGhus().size === 0">
+              </p-button>
+              <input #scannedSearch pInputText type="text" (input)="dtScanned.filterGlobal(scannedSearch.value, 'contains')" [placeholder]="t('placeholder.search', 'Search...')" class="p-inputtext-sm w-48" />
+            </div>
+          </div>
+          <p-table #dtScanned [value]="scannedGhuList()" [globalFilterFields]="['ghuName', 'ghuNumber', 'cnNumber']" styleClass="p-datatable-sm p-datatable-gridlines p-datatable-striped">
+            <ng-template pTemplate="header">
+              <tr>
+                <th class="w-12 text-center">
+                  <p-checkbox [binary]="true" [ngModel]="scannedGhuList().length > 0 && selectedScannedGhus().size === scannedGhuList().length" 
+                    (onChange)="onToggleAllScannedChange()"></p-checkbox>
+                </th>
+                <th>{{ t('label.ghuName', 'GHU Name') }}</th>
+                <th>{{ t('label.ghuSl', 'GHU Sl.') }}</th>
+                <th>{{ t('label.cnNumber', 'CN Number') }}</th>
+                <th class="text-center">{{ t('label.actions', 'Actions') }}</th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-ghuRow>
+              <tr>
+                <td class="text-center">
+                  <p-checkbox [binary]="true" [ngModel]="selectedScannedGhus().has(ghuRow.ghuNumber)" (onChange)="toggleScannedGhu(ghuRow.ghuNumber, $event.checked)"></p-checkbox>
+                </td>
+                <td class="font-medium text-gray-700">{{ ghuRow.ghuName }}</td>
+                <td class="font-bold text-gray-800">{{ ghuRow.ghuNumber }}</td>
+                <td class="text-blue-700 font-medium">{{ ghuRow.cnNumber }}</td>
+                <td class="text-center">
+                  <div class="flex justify-center items-center gap-1">
+                    <button type="button" class="p-button p-component p-button-icon-only p-button-warning p-button-sm"
+                      [pTooltip]="t('buttons.damagePilferage', 'Damage / Pilferage')" (click)="openDepsDialog(ghuRow.ghuNumber, ghuRow.cnNumber, 'Damage')">
+                      <i class="p-button-icon pi pi-exclamation-triangle"></i>
+                    </button>
+                    <button type="button" class="p-button p-component p-button-icon-only p-button-warning p-button-sm"
+                      [pTooltip]="t('buttons.history', 'History')" (click)="openGhuHistory(ghuRow.ghuNumber, ghuRow.cnNumber)">
+                      <i class="p-button-icon pi pi-history"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="emptymessage">
+              <tr><td colspan="5" class="text-center p-4 text-gray-500">{{ t('empty.scannedGhus', 'No GHUs scanned yet.') }}</td></tr>
+            </ng-template>
+          </p-table>
+        </div>
+      </div>
+      
+      <!-- Bottom Left Action Buttons -->
+      <div class="flex justify-start mt-4">
+        <div class="flex gap-2" *ngIf="hasArrivedAtSegment()">
+          <p-button *ngIf="ghuViewMode() === 'LOAD'" size="small" icon="pi pi-upload" severity="success" [label]="t('buttons.loadScanned', 'Load Scanned')"
+            (onClick)="openBulkGhuActionDialog('LOAD')" [disabled]="scannedGhusSet().size === 0">
+          </p-button>
+          <p-button *ngIf="ghuViewMode() === 'UNLOAD'" size="small" icon="pi pi-download" severity="help" [label]="t('buttons.unloadScanned', 'Unload Scanned')"
+            (onClick)="openBulkGhuActionDialog('UNLOAD')" [disabled]="scannedGhusSet().size === 0">
+          </p-button>
+        </div>
+      </div>
     </div>
   </div>
 </div>
@@ -264,7 +323,7 @@
   </ng-template>
 
   <form [formGroup]="tripExecutionActionForm" class="p-2" *ngIf="currentActionConfig as config">
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4" *ngIf="!config.sourceKey; else cnActionForm">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4" *ngIf="!config.sourceKey || isBulkGhuAction(); else cnActionForm">
       <div class="form-field">
         <label for="eventDateTime" class="form-label">
           {{ t('label.date', 'Date') }} <span class="text-red-500">*</span>
@@ -360,7 +419,7 @@
             {{ t('label.consignmentsGhuList', 'Consignment GHU List') }}
           </span>
           <div class="flex items-center gap-2">
-            <p-checkbox [binary]="true" [ngModel]="isAllGhusSelected()" (onChange)="toggleSelectAllGhus($event.checked)">
+            <p-checkbox [binary]="true" [ngModel]="isAllGhusSelected()" [ngModelOptions]="{standalone: true}" (onChange)="toggleSelectAllGhus($event.checked)">
             </p-checkbox>
             <span class="text-sm font-semibold text-gray-700">Select All</span>
           </div>
@@ -368,7 +427,7 @@
         <div class="max-h-60 overflow-y-auto flex flex-col gap-2 p-2 bg-gray-50 rounded border">
           <div *ngFor="let ghu of availableGhusForCurrentCn()" class="flex items-center justify-between border-b pb-1 last:border-b-0 last:pb-0">
             <div class="flex items-center gap-2">
-              <p-checkbox [binary]="true" [ngModel]="isGhuSelected(ghu)" (onChange)="toggleGhuSelection(ghu, $event.checked)">
+              <p-checkbox [binary]="true" [ngModel]="selectedGhuSet().has(ghu)" [ngModelOptions]="{standalone: true}" (onChange)="toggleGhuSelection(ghu, $event.checked)">
               </p-checkbox>
               <span class="text-sm font-medium text-gray-700">{{ ghu }} - {{ getGhuName(ghu) }}</span>
             </div>
@@ -392,7 +451,7 @@
       <p-button [label]="t('buttons.cancel', 'Cancel')" icon="pi pi-times" styleClass="p-button-text"
         [disabled]="loading()" (onClick)="closeTripExecutionActionDialog()">
       </p-button>
-      <p-button [label]="t('buttons.save', 'Save')" icon="pi pi-check" [loading]="loading()"
+      <p-button [label]="(currentAction() === 'LOAD' || currentAction() === 'UNLOAD') ? t('buttons.scan', 'Scan') : t('buttons.save', 'Save')" icon="pi pi-check" [loading]="loading()"
         (onClick)="submitTripExecutionAction()">
       </p-button>
     </div>
@@ -406,7 +465,7 @@
     <div class="flex justify-between items-center pb-2 border-b">
       <span class="font-medium text-sm">{{ currentGhuCnNumber() }}</span>
       <div class="flex items-center gap-2">
-        <p-checkbox [binary]="true" [ngModel]="isAllGhusSelected()" (onChange)="toggleSelectAllGhus($event.checked)">
+        <p-checkbox [binary]="true" [ngModel]="isAllGhusSelected()" [ngModelOptions]="{standalone: true}" (onChange)="toggleSelectAllGhus($event.checked)">
         </p-checkbox>
         <span class="text-sm font-medium">Select All</span>
       </div>
@@ -414,7 +473,7 @@
     <div class="max-h-60 overflow-y-auto flex flex-col gap-2">
       <div *ngFor="let ghu of availableGhusForCurrentCn()" class="flex items-center justify-between border-b pb-1">
         <div class="flex items-center gap-2">
-          <p-checkbox [binary]="true" [ngModel]="isGhuSelected(ghu)" (onChange)="toggleGhuSelection(ghu, $event.checked)">
+          <p-checkbox [binary]="true" [ngModel]="selectedGhuSet().has(ghu)" [ngModelOptions]="{standalone: true}" (onChange)="toggleGhuSelection(ghu, $event.checked)">
           </p-checkbox>
           <span class="text-sm font-medium">{{ ghu }}</span>
         </div>
