@@ -50,9 +50,9 @@
 
         <div class="form-field col-span-3" *ngIf="gsrnForm.get('isPo')?.value === true">
             <label for="poId" class="form-label">{{ t('label.po', 'PO') }} <span style="color: black">*</span></label>
-            <p-dropdown formControlName="poId" [options]="poOptions" [readonly]="isReadOnly" optionLabel="label"
+            <p-dropdown formControlName="poId" [options]="poOptions" [disabled]="isReadOnly" [readonly]="isReadOnly" optionLabel="label"
                 optionValue="value" placeholder="Select PO" class="form-dropdown col-span-3"
-                (onFilter)="onPODropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
+                (onFilter)="onPODropdownTypeahead($event)" filter="true" [showClear]="!isReadOnly"></p-dropdown>
         </div>
 
         <div class="col-span-3 form-field">
@@ -76,7 +76,7 @@
         <div class="form-field col-span-3">
             <label for="itemGroupId" class="form-label">Item Group</label>
             <p-dropdown formControlName="itemGroupId" [options]="itemGroupOptions"
-                [readonly]="isReadOnly || isAutoFilled['itemGroupId']" optionLabel="label" optionValue="value"
+                [disabled]="isReadOnly || isAutoFilled['itemGroupId']" [readonly]="isReadOnly || isAutoFilled['itemGroupId']" optionLabel="label" optionValue="value"
                 placeholder="Select Item Group" class="form-dropdown col-span-3"
                 (onFilter)="onItemGroupDropdownTypeahead($event)" filter="true" [showClear]="!(isReadOnly || isAutoFilled['itemGroupId'])"></p-dropdown>
         </div>
@@ -120,7 +120,7 @@
         <div class="form-field col-span-3">
             <label for="gsrnDate" class="form-label">GSRN Date <span style="color: black">*</span></label>
             <p-datepicker id="gsrnDate" appendTo="body" formControlName="gsrnDate" dateFormat="dd-M-yy" placeholder="Select GSRN Date"
-                class="w-full" [disabled]="isReadOnly" [showIcon]="true" [showOnFocus]="false"
+                class="w-full" [disabled]="isReadOnly" [showIcon]="!isReadOnly" [showOnFocus]="false"
                 [readonlyInput]="isReadOnly" [style]="{
                             'width': '100%'
                             }">
@@ -149,7 +149,7 @@
             *ngIf="getGsrnBasisLabel(gsrnForm.get('gsrnBasisId')?.value) === 'DeliveryChallan'">
             <label for="deliveryChallan" class="form-label">Delivery Challan</label>
             <input id="deliveryChallan" type="text" pInputText formControlName="deliveryChallan"
-                placeholder="Enter Delivery Challan" [readonly]="isReadOnly" class="w-full" />
+                placeholder="Enter Delivery Challan" [readonly]="isReadOnly" [disabled]="isReadOnly" class="w-full" />
         </div>
 
         <div class="form-field col-span-3"
@@ -157,7 +157,7 @@
             <label for="deliveryChallanDate" class="form-label"> Delivery Challan Date</label>
             <p-datepicker id="deliveryChallanDate" appendTo="body" formControlName="deliveryChallanDate" dateFormat="dd-M-yy"
                 placeholder="Select Delivery Challan Date" class="w-full" [disabled]="isReadOnly"
-                [showIcon]="true" [showOnFocus]="false" [readonlyInput]="isReadOnly" [style]="{
+                [showIcon]="!isReadOnly" [showOnFocus]="false" [readonlyInput]="isReadOnly" [style]="{
                             'width': '100%'
                             }">
             </p-datepicker>
@@ -167,13 +167,13 @@
             *ngIf="getGsrnBasisLabel(gsrnForm.get('gsrnBasisId')?.value) === 'Invoice'">
             <label for="invoice" class="form-label">Invoice</label>
             <input id="invoice" type="text" pInputText formControlName="invoice" placeholder="Enter Invoice"
-                [readonly]="isReadOnly" class="w-full" />
+                [readonly]="isReadOnly" [disabled]="isReadOnly" class="w-full" />
         </div>
         <div class="form-field col-span-3"
             *ngIf="getGsrnBasisLabel(gsrnForm.get('gsrnBasisId')?.value) === 'Invoice'">
             <label for="invoiceDate" class="form-label"> Invoice Date</label>
             <p-datepicker id="invoiceDate" appendTo="body" formControlName="invoiceDate" dateFormat="dd-M-yy"
-                placeholder="Select Invoice Date" class="w-full" [disabled]="isReadOnly" [showIcon]="true"
+                placeholder="Select Invoice Date" class="w-full" [disabled]="isReadOnly" [showIcon]="!isReadOnly"
                 [showOnFocus]="false" [readonlyInput]="isReadOnly" [style]="{
                             'width': '100%'
                             }">
@@ -183,7 +183,7 @@
         <div class="form-field col-span-3">
             <label for="description" class="form-label">Description</label>
             <input id="description" pInputTextarea formControlName="description" rows="3" cols="30"
-                placeholder="Enter Description" pInputText [readonly]="isReadOnly" class="w-full" />
+                placeholder="Enter Description" pInputText [readonly]="isReadOnly" [disabled]="isReadOnly" class="w-full" />
         </div>
     </div>
 
@@ -232,18 +232,18 @@
                     <td>{{ detail.get('gsrnQty')?.value }}</td>
                     <td>{{ detail.get('gsrnUom')?.value }}</td>
                     <td *ngIf="isRemould">
-                        <input type="number" formControlName="amount" class="tableInput" [readonly]="isReadOnly" placeholder="Enter Amount" />
+                        <input type="number" formControlName="amount" class="tableInput" [readonly]="isReadOnly" [disabled]="isReadOnly" placeholder="Enter Amount" />
                     </td>
                     <td *ngIf="isClaim">
-                        <input type="number" formControlName="claimAmount" class="tableInput" [readonly]="isReadOnly || detail.get('sameTyre')?.value" [placeholder]="t('placeholder.enterClaimAmount', 'Enter Claim Amount')" />
+                        <input type="number" formControlName="claimAmount" class="tableInput" [readonly]="isReadOnly || detail.get('sameTyre')?.value" [disabled]="isReadOnly || detail.get('sameTyre')?.value" [placeholder]="t('placeholder.enterClaimAmount', 'Enter Claim Amount')" />
                     </td>
                     <td *ngIf="isClaim">
-                        <input type="text" formControlName="serialNumber" class="tableInput" [readonly]="isReadOnly || detail.get('sameTyre')?.value" [placeholder]="t('placeholder.enterSerialNumber', 'Enter Serial Number')" />
+                        <input type="text" formControlName="serialNumber" class="tableInput" [readonly]="isReadOnly || detail.get('sameTyre')?.value" [disabled]="isReadOnly || detail.get('sameTyre')?.value" [placeholder]="t('placeholder.enterSerialNumber', 'Enter Serial Number')" />
                     </td>
                     <td>{{ getItemStatusLabel(detail.get('itemStatusId')?.value) || detail.get('stockStatus')?.value }}</td>
                     <td>{{ getInventoryStatusLabel(detail.get('invStatusId')?.value) || detail.get('inventoryStatus')?.value }}</td>
                     <td>
-                        <input type="text" formControlName="remarks" class="tableInput" [readonly]="isReadOnly" placeholder="Enter Remarks" />
+                        <input type="text" formControlName="remarks" class="tableInput" [readonly]="isReadOnly" [disabled]="isReadOnly" placeholder="Enter Remarks" />
                     </td>
                 </tr>
             </ng-template>
@@ -369,7 +369,7 @@
                         <th>Remarks</th>
                         <th>Inventory Status</th>
                         <th>Serial No</th>
-                        <th>Actions</th>
+                        <th *ngIf="!isReadOnly">Actions</th>
                     </tr>
                 </ng-template>
                 <ng-template pTemplate="body" let-detail let-i="rowIndex">
@@ -405,8 +405,8 @@
                                 </div>
                             </ng-container>
                         </td>
-                        <td>
-                            <div *ngIf="!isReadOnly" class="action-btn-group">
+                        <td *ngIf="!isReadOnly">
+                            <div class="action-btn-group">
                                 <button pButton type="button" class="action-btn action-btn-blue"
                                     (click)="editGsrnDetail(i)"><i class="pi pi-pencil"></i></button>
                                 <button pButton type="button" class="action-btn action-btn-red"
@@ -457,19 +457,19 @@
                     <td>{{detail.get('receivedQty')?.value }}</td>
                     <td>{{ detail.get('balanceQty')?.value }}</td>
                     <td>{{ detail.get('gsrnUom')?.value }}</td>
-                    <td><input type="number" [readonly]="gsrnForm.get('isPo')?.value === true" formControlName="gsrnRate" class="tableInput" /></td>
-                    <td><input formControlName="gsrnQty" class="tableInput" type="number" /></td>
+                    <td><input type="number" [readonly]="gsrnForm.get('isPo')?.value === true || isReadOnly" [disabled]="isReadOnly" formControlName="gsrnRate" class="tableInput" /></td>
+                    <td><input formControlName="gsrnQty" class="tableInput" type="number" [readonly]="isReadOnly" [disabled]="isReadOnly" /></td>
                     <td>{{ detail.get('amount')?.value }}</td>
                     <td>
                         <p-dropdown formControlName="itemStatusId" [options]="itemStatusOptions" optionLabel="label"
-                            optionValue="value" class="w-full" appendTo="body" placeholder="Select Status"></p-dropdown>
+                            optionValue="value" class="w-full" appendTo="body" placeholder="Select Status" [disabled]="isReadOnly" [readonly]="isReadOnly"></p-dropdown>
                     </td>
                     <td>
                         <p-dropdown formControlName="invStatusId" [options]="inventoryOptions" optionLabel="label"
                             optionValue="value" class="w-full" appendTo="body" [disabled]="isReadOnly" [readonly]="isReadOnly"
                             placeholder="select Inventory"></p-dropdown>
                     </td>
-                    <td><input formControlName="remarks" class="tableInput" /></td>
+                    <td><input formControlName="remarks" class="tableInput" [readonly]="isReadOnly" [disabled]="isReadOnly" /></td>
                     <td>
                         <ng-container *ngIf="isSerialRequired(detail)">
                             <button pButton type="button" class="p-button p-button-sm p-button-info"
@@ -510,8 +510,8 @@
 </form>
 <div class="dynamic-form-sticky-actions transport-route-form-sticky-actions split-actions mt-8 flex justify-end gap-2">
     <div class="sticky-actions-left flex gap-2 flex-grow justify-start">
-        <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-primary" (click)="onCancel()">
-            <i class="pi pi-times mr-1"></i> {{ t('buttons.cancel') }}
+        <button pButton type="button" class="p-button p-button-primary" (click)="onCancel()">
+            <i class="pi pi-times mr-1"></i> {{ isReadOnly ? t('buttons.back', 'Back') : t('buttons.cancel', 'Cancel') }}
         </button>
         <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-primary" (click)="onReset()">
             <i class="pi pi-refresh mr-1"></i> {{ t('buttons.reset') }}

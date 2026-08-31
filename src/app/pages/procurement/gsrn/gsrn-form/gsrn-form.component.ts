@@ -326,20 +326,19 @@ export class GsrnFormComponent {
     this.gsrnDetailsInputForm.get('itemId')?.valueChanges.subscribe((value) => this.patchValuefromItemSelection(value));
     const navigation = (window as any).history.state;
     const info = navigation?.info;
+    const isViewOnly = Boolean(info?.viewOnly || navigation?.viewOnly || this.selectedData?.viewOnly);
+    this.isReadOnly = isViewOnly;
     this.isEditMode = info?.initialValue ? true : false;
     if (this.isEditMode && info.initialValue.id) {
       this.fetchAndPatchGsrn(info.initialValue.id);
     }
-    if (info?.viewOnly) {
-      this.isReadOnly = true;
-    }
-    let initialValue: any = null;
-    if (this.isEditMode && initialValue?.id) {
-      this.fetchAndPatchGsrn(initialValue.id);
-    }
     if (this.selectedData?.id) {
       this.isReadOnly = true;
-      this.fetchAndPatchGsrn(this.selectedData?.gsrnId);
+      this.fetchAndPatchGsrn(this.selectedData?.gsrnId || this.selectedData?.id);
+    }
+    if (this.isReadOnly) {
+      this.gsrnForm.disable();
+      this.gsrnDetailsInputForm.disable();
     }
   }
   private fb = inject(FormBuilder);
@@ -962,7 +961,7 @@ export class GsrnFormComponent {
       itemLabel = row.itemName;
     }
     const serialArray: string[] = this.extractSerialNumbers(gsrnRow);
-    return this.fb.group({
+    const group = this.fb.group({
       srNo: [{ value: row.srNumber, disabled: true }],
       itemId: [{ value: row.itemId, disabled: true }],
       itemLabel: [{ value: itemLabel, disabled: true }],
@@ -984,6 +983,10 @@ export class GsrnFormComponent {
       remarks: [gsrnRow.remarks ?? ''],
       serialNo: [serialArray]
     });
+    if (this.isReadOnly) {
+      group.disable();
+    }
+    return group;
   }
 
   // Helper to patch PO details table (add rows and set up calculations)
@@ -1107,7 +1110,7 @@ export class GsrnFormComponent {
       }
     }
     const serialArray: string[] = this.extractSerialNumbers(row);
-    return this.fb.group({
+    const group = this.fb.group({
       srNo: idx !== undefined ? idx + 1 : row.srNo ?? '',
       itemId: row.itemId ?? null,
       itemLabel: row.itemLabel ?? '',
@@ -1131,6 +1134,10 @@ export class GsrnFormComponent {
       remarks: row.remarks ?? '',
       serialNo: [serialArray]
     });
+    if (this.isReadOnly) {
+      group.disable();
+    }
+    return group;
   }
 
   addGsrnDetail() {
@@ -1816,6 +1823,14 @@ export class GsrnFormComponent {
           }
           this.gsrnDetails.push(this.createGsrnDetailFormGroup({ ...row, itemLabel }, idx));
         });
+      }
+
+      if (this.isReadOnly) {
+        this.gsrnForm.disable();
+        this.poDetailsTable.disable();
+        this.gsrnDetails.disable();
+        this.tyreOrderLines.disable();
+        this.gsrnDetailsInputForm.disable();
       }
     });
   }
