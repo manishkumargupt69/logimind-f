@@ -44,6 +44,31 @@
             </small>
         </div>
 
+        <!-- Repair Order – shown only when GSRN Type is RO -->
+        <div class="col-span-3 form-field" *ngIf="isRO">
+            <label for="repairOrderId" class="form-label">
+                {{ t('label.repairOrder', 'Repair Order') }} <span style="color: black">*</span>
+            </label>
+            <app-lazy-dropdown
+                id="repairOrderId"
+                [endpoint]="repairOrderEndpoint"
+                [payload]="repairOrderPayload"
+                [optionLabel]="'roNumber'"
+                [optionValue]="'id'"
+                [labelField]="'roNumber'"
+                [placeholder]="t('placeholder.selectRepairOrder', 'Select Repair Order')"
+                formControlName="repairOrderId"
+                [selectedOptionData]="selectedRepairOrderOption"
+                (optionSelect)="onRepairOrderSelect($event)"
+                [disabled]="isReadOnly"
+                class="w-full">
+            </app-lazy-dropdown>
+            <small class="p-error"
+                *ngIf="gsrnForm.get('repairOrderId')?.invalid && gsrnForm.get('repairOrderId')?.touched">
+                {{ t('errorMessages.repairOrderRequired', 'Repair Order is required') }}
+            </small>
+        </div>
+
 
 
         <!-- poId – shown only when GSRN Type = PO (isPo is set internally) -->
@@ -250,7 +275,57 @@
         </p-table>
     </div>
 
-    <div class="tabular-field-container mt-8" *ngIf="gsrnForm.get('isPo')?.value === false && !isTyreOrderVisible">
+    <!-- Repair Order Details Table for RO flow -->
+    <div *ngIf="isRO && repairOrderLines.length > 0" class="mt-8">
+        <h3 class="font-semibold mb-2">Repair Order Details</h3>
+        <p-table [value]="repairOrderLines.controls">
+            <ng-template pTemplate="header">
+                <tr>
+                    <th>Sr No</th>
+                    <th>Item Code</th>
+                    <th>Item Name</th>
+                    <th>Repair Qty</th>
+                    <th>UOM</th>
+                    <th>Amount</th>
+                    <th>Serial Number</th>
+                    <th>Stock Status</th>
+                    <th>Inventory Status</th>
+                    <th>Remarks</th>
+                </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-detail let-i="rowIndex">
+                <tr [formGroup]="detail">
+                    <td>{{ detail.get('srNo')?.value }}</td>
+                    <td>{{ detail.get('itemCode')?.value }}</td>
+                    <td>{{ detail.get('itemLabel')?.value }}</td>
+                    <td><input type="number" formControlName="gsrnQty" class="tableInput" [readonly]="true" [disabled]="true" /></td>
+                    <td>{{ detail.get('gsrnUom')?.value }}</td>
+                    <td><input type="number" formControlName="amount" class="tableInput" [readonly]="isReadOnly" [disabled]="isReadOnly" placeholder="Enter Amount" /></td>
+                    <td>
+                        <ng-container *ngIf="isSerialRequired(detail)">
+                            <button pButton type="button" class="p-button p-button-sm p-button-info"
+                                (click)="openROSerialDialog(i)" [disabled]="!detail.get('gsrnQty')?.value">
+                                {{ t('buttons.serial', 'Serial') }}
+                            </button>
+                            <div *ngIf="detail.value.serialNo && detail.value.serialNo.length > 0">
+                                <span
+                                    [ngClass]="{'text-red-500 font-bold': detail.value.serialNo.length !== detail.value.gsrnQty}">
+                                    {{ detail.value.serialNo.length || 0 }} / {{ detail.value.gsrnQty }}
+                                </span>
+                                <span *ngIf="detail.value.serialNo.length !== detail.value.gsrnQty"
+                                    class="text-red-500 ml-1">Count mismatch</span>
+                            </div>
+                        </ng-container>
+                    </td>
+                    <td>{{ getItemStatusLabel(detail.get('itemStatusId')?.value) || detail.get('stockStatus')?.value }}</td>
+                    <td>{{ getInventoryStatusLabel(detail.get('invStatusId')?.value) || detail.get('inventoryStatus')?.value }}</td>
+                    <td><input type="text" formControlName="remarks" class="tableInput" [readonly]="true" [disabled]="true" placeholder="Enter Remarks" /></td>
+                </tr>
+            </ng-template>
+        </p-table>
+    </div>
+
+    <div class="tabular-field-container mt-8" *ngIf="gsrnForm.get('isPo')?.value === false && !isTyreOrderVisible && !isRO">
         <div class="flex items-center justify-start px-0.5 py-0.5 cursor-pointer"
             (click)="toggleTabularVisibility('gsrnDetails')">
             <div class="flex items-center m-0 p-0 gap-1 text-gray-800 font-semibold">
@@ -493,7 +568,7 @@
     <!-- Serial Number Dialog -->
     <div *ngIf="serialDialogVisible" class="modal-backdrop">
         <app-serial-no-dialog [visible]="serialDialogVisible" [title]="'Add Serial Numbers'" [serialQty]="serialQty"
-            [initialSerials]="initialSerials" [readonly]="isReadOnly" (onClose)="closeSerialDialog()"
+            [initialSerials]="initialSerials" [readonly]="serialDialogReadOnly || isReadOnly" (onClose)="closeSerialDialog()"
             (onSave)="saveSerials($event)">
         </app-serial-no-dialog>
     </div>
