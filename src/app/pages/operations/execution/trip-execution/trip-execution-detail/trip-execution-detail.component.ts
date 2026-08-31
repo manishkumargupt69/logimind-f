@@ -39,10 +39,30 @@ interface TripExecutionConsignmentRecord {
   consignorName?: string;
   consigneeName?: string;
   gcStatus?: string;
+  ghuName?: string;
+  ghuCode?: string;
   serials?: any[];
   serialNumbers?: any[];
   ghus?: any[];
   ghuList?: any[];
+  ghuDetails?: Array<{
+    serialNo?: string;
+    serialNumber?: string;
+    ghuName?: string;
+    ghuCode?: string;
+    ghuDescription?: string;
+    ghuNameCode?: string;
+    ghuId?: string;
+  }>;
+  serialDetails?: Array<{
+    serialNo?: string;
+    serialNumber?: string;
+    ghuName?: string;
+    ghuCode?: string;
+    ghuDescription?: string;
+    ghuNameCode?: string;
+    ghuId?: string;
+  }>;
 }
 
 type TripExecutionConsignment = string | TripExecutionConsignmentRecord;
@@ -531,28 +551,56 @@ export class TripExecutionDetailComponent implements OnInit {
 
   getGhuObjectsForConsignment(consignment: TripExecutionConsignment, routeSegment?: TripRouteSegment | null): Array<{ number: string; name: string }> {
     const cnNum = this.getConsignmentNumber(consignment);
+    let details: any[] = [];
     let serials: any[] = [];
+    let rootGhuName = '';
 
     if (typeof consignment === 'object' && consignment !== null) {
-      serials = (consignment as any).serials || (consignment as any).serialNumbers || (consignment as any).ghus || (consignment as any).ghuList || [];
+      const rec = consignment as any;
+      details = rec.ghuDetails || rec.serialDetails || [];
+      serials = rec.serials || rec.serialNumbers || rec.ghus || rec.ghuList || [];
+      rootGhuName = rec.ghuName || '';
     }
 
-    if ((!serials || !serials.length) && routeSegment) {
-      const details = (routeSegment as any).loadCnsDetails || (routeSegment as any).unloadCnsDetails || [];
-      const matched = details.find((d: any) => d?.cnNumber === cnNum || d?.cnId === cnNum);
+    if (!details?.length && !serials?.length && routeSegment) {
+      const segDetails = (routeSegment as any).loadCnsDetails || (routeSegment as any).unloadCnsDetails || [];
+      const matched = segDetails.find((d: any) => d?.cnNumber === cnNum || d?.cnId === cnNum);
       if (matched) {
+        details = matched.ghuDetails || matched.serialDetails || [];
         serials = matched.serials || matched.serialNumbers || matched.ghus || matched.ghuList || [];
+        if (!rootGhuName) rootGhuName = matched.ghuName || '';
       }
     }
 
-    return (Array.isArray(serials) ? serials : []).map(s => {
-      if (typeof s === 'string') {
-        return { number: s, name: s };
-      }
-      const num = s?.serialNumber || s?.serNo || s?.ghuNumber || String(s || '-');
-      const name = s?.ghuName || s?.name || s?.serialName || num;
-      return { number: num, name: name };
-    });
+    if (Array.isArray(details) && details.length > 0) {
+      return details.map(d => {
+        const num = d?.serialNo || d?.serialNumber || d?.serNo || d?.ghuNumber || String(d || '-');
+        const name = d?.ghuName || rootGhuName || d?.name || d?.serialName || num;
+        return { number: num, name: name };
+      });
+    }
+
+    if (Array.isArray(serials) && serials.length > 0) {
+      return serials.map(s => {
+        if (typeof s === 'string') {
+          return { number: s, name: rootGhuName || s };
+        }
+        const num = s?.serialNo || s?.serialNumber || s?.serNo || s?.ghuNumber || String(s || '-');
+        const name = s?.ghuName || rootGhuName || s?.name || s?.serialName || num;
+        return { number: num, name: name };
+      });
+    }
+
+    return [];
+  }
+
+  getGhuSerialsForConsignment(consignment: TripExecutionConsignment, routeSegment?: TripRouteSegment | null): string[] {
+    return this.getGhuObjectsForConsignment(consignment, routeSegment).map(g => g.number);
+  }
+
+  getGhuNamesForConsignment(consignment: TripExecutionConsignment, routeSegment?: TripRouteSegment | null): string[] {
+    const names = this.getGhuObjectsForConsignment(consignment, routeSegment).map(g => g.name).filter(Boolean);
+    return Array.from(new Set(names));
   }
 
   get currentSegmentGhuList(): GhuRowItem[] {
