@@ -85,7 +85,8 @@
             <th class="w-12 text-center">{{ t('label.sequence', 'Sl. No.') }}</th>
             <th>{{ t('label.cnNumber', 'CN Number') }}</th>
             <th>{{ t('label.totalPackages', 'Total Packages') }}</th>
-            <th>{{ t('label.ghu', 'GHU') }}</th>
+            <th>{{ t('label.ghuName', 'GHU Name') }}</th>
+            <th>{{ t('label.ghuSl', 'GHU Sl.') }}</th>
             <th class="text-center">{{ t('label.actions', 'Actions') }}</th>
           </tr>
         </ng-template>
@@ -96,7 +97,12 @@
             <td>{{ getConsignmentTotalPackages(cnItem) ?? '-' }}</td>
             <td>
               <span class="text-xs text-gray-600">
-                {{ getGhusForConsignment(cnItem, currentSeg).join(', ') || '-' }}
+                {{ getGhuNamesForConsignment(cnItem, currentSeg).join(', ') || '-' }}
+              </span>
+            </td>
+            <td>
+              <span class="text-xs text-gray-600">
+                {{ getGhuSerialsForConsignment(cnItem, currentSeg).join(', ') || '-' }}
               </span>
             </td>
             <td class="text-center">
@@ -121,7 +127,7 @@
         </ng-template>
         <ng-template pTemplate="emptymessage">
           <tr>
-            <td colspan="5" class="text-center p-4 text-gray-500">
+            <td colspan="6" class="text-center p-4 text-gray-500">
               {{ t('empty.cns', 'No CNs found for this location.') }}
             </td>
           </tr>
@@ -136,7 +142,7 @@
           <tr>
             <th class="w-12 text-center">{{ t('label.sequence', 'Sl. No.') }}</th>
             <th>{{ t('label.ghuName', 'GHU Name') }}</th>
-            <th>{{ t('label.ghuNumber', 'GHU Number') }}</th>
+            <th>{{ t('label.ghuSl', 'GHU Sl.') }}</th>
             <th>{{ t('label.cnNumber', 'CN Number') }}</th>
             <th>{{ t('label.totalPackages', 'Total Packages') }}</th>
             <th class="text-center">{{ t('label.actions', 'Actions') }}</th>
