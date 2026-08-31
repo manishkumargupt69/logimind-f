@@ -251,8 +251,17 @@
   [resizable]="false"
   position="top"
   [style]="{ width: '480px', maxWidth: '95vw' }"
-  [header]="tripExecutionActionDialogHeader"
   (onHide)="closeTripExecutionActionDialog()">
+
+  <ng-template pTemplate="header">
+    <div class="flex items-center justify-between w-full pr-8">
+      <span class="text-xl font-bold text-gray-800">{{ tripExecutionActionDialogHeader }}</span>
+      <span *ngIf="currentAction() === 'LOAD' || currentAction() === 'UNLOAD'" class="px-2 py-0.5 rounded-full text-xs font-semibold ml-3"
+        [ngClass]="isExecutionRowSaved(0) ? 'bg-green-100 text-green-700 border border-green-300' : 'bg-yellow-100 text-yellow-800 border border-yellow-300'">
+        {{ getExecutionRowSubmitStatusLabel(0) }}
+      </span>
+    </div>
+  </ng-template>
 
   <form [formGroup]="tripExecutionActionForm" class="p-2" *ngIf="currentActionConfig as config">
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4" *ngIf="!config.sourceKey; else cnActionForm">
@@ -314,15 +323,6 @@
               </label>
               <input pInputText [disabled]="true" [value]="(currentAction() === 'UNLOAD' ? executionItems.at(0).controls.unloadQty.value : executionItems.at(0).controls.loadQty.value) ?? 0" class="w-full" />
             </div>
-          </div>
-
-          <!-- Status Info Section -->
-          <div class="flex items-center justify-between p-2 rounded bg-gray-50 border text-sm">
-            <span class="text-gray-600 font-semibold">Status:</span>
-            <span class="px-2 py-0.5 rounded-full text-xs font-semibold"
-              [ngClass]="isExecutionRowSaved(0) ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-800'">
-              {{ getExecutionRowSubmitStatusLabel(0) }}
-            </span>
           </div>
 
           <!-- POD Status and Upload (UNLOAD action only) -->
