@@ -318,9 +318,9 @@ export class PRFormComponent implements OnInit {
         }
 
         const payload = this.payload();
-        const requestPayload = isSubmit ? { ...payload, submit: true } : payload;
+        const requestPayload = isSubmit ? { ...payload, submit: true } : { ...payload, submit: false };
         const request = this.requisitionId
-            ? this.service.updatePurchaseRequisition(this.requisitionId, { ...requestPayload, submit: false })
+            ? this.service.updatePurchaseRequisition(this.requisitionId, requestPayload)
             : this.service.addPurchaseRequisition(requestPayload);
 
         request.subscribe({
