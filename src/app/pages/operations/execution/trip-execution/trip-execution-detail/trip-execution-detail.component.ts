@@ -305,14 +305,14 @@ export class TripExecutionDetailComponent implements OnInit {
   private tripExecutionActionConfigs: Record<TripExecutionActionType, TripExecutionActionConfig> = {
     ARRIVE: {
       titleKey: 'dialogs.tripExecutionArrive',
-      titleFallback: 'Record Arrival',
+      titleFallback: 'Arrival',
       dateControlName: 'eventDateTime',
       dateLabelKey: 'label.arrivalDateTime',
       dateLabelFallback: 'Arrival Date & Time',
     },
     LOAD: {
       titleKey: 'dialogs.tripExecutionLoad',
-      titleFallback: 'Record Load',
+      titleFallback: 'Load',
       sourceKey: 'loadCns',
       dateControlName: 'loadDateTime',
       dateLabelKey: 'label.loadDateTime',
@@ -323,7 +323,7 @@ export class TripExecutionDetailComponent implements OnInit {
     },
     UNLOAD: {
       titleKey: 'dialogs.tripExecutionUnload',
-      titleFallback: 'Record Unload',
+      titleFallback: 'Unload',
       sourceKey: 'unloadCns',
       dateControlName: 'unloadDateTime',
       dateLabelKey: 'label.unloadDateTime',
@@ -334,7 +334,7 @@ export class TripExecutionDetailComponent implements OnInit {
     },
     DEPARTURE: {
       titleKey: 'dialogs.tripExecutionDeparture',
-      titleFallback: 'Record Departure',
+      titleFallback: 'Departure',
       dateControlName: 'eventDateTime',
       dateLabelKey: 'label.departureDateTime',
       dateLabelFallback: 'Departure Date & Time',
@@ -745,46 +745,47 @@ export class TripExecutionDetailComponent implements OnInit {
     this.buildTripExecutionActionForm(routeSegment, actionType, targetCnNumber);
 
     if (targetCnNumber) {
-      this.currentGhuCnNumber.set(targetCnNumber);
-      const ghus = this.availableGhusByCn.get(targetCnNumber) || [];
-      this.availableGhusForCurrentCn.set(ghus);
-      if (ghus.length > 0 && !this.selectedGhusByCn.has(targetCnNumber)) {
-        this.selectedGhusByCn.set(targetCnNumber, new Set(ghus));
-      }
-      this.selectedGhuSet.set(new Set(this.selectedGhusByCn.get(targetCnNumber) || []));
-    } else {
-      this.currentGhuCnNumber.set('');
-      this.availableGhusForCurrentCn.set([]);
-      this.selectedGhuSet.set(new Set());
-    }
+       this.currentGhuCnNumber.set(targetCnNumber);
+       const ghus = this.availableGhusByCn.get(targetCnNumber) || [];
+       this.availableGhusForCurrentCn.set(ghus);
+       if (ghus.length > 0 && !this.selectedGhusByCn.has(targetCnNumber)) {
+         this.selectedGhusByCn.set(targetCnNumber, new Set(ghus));
+       }
+       this.selectedGhuSet.set(new Set(this.selectedGhusByCn.get(targetCnNumber) || ghus));
+     } else {
+       this.currentGhuCnNumber.set('');
+       this.availableGhusForCurrentCn.set([]);
+       this.selectedGhuSet.set(new Set());
+     }
 
-    this.showTripExecutionActionDialog.set(true);
-    this.cdr.markForCheck();
-  }
+     this.showTripExecutionActionDialog.set(true);
+     this.cdr.markForCheck();
+   }
 
-  closeTripExecutionActionDialog(): void {
-    this.showTripExecutionActionDialog.set(false);
-    this.showPodUploadDialog.set(false);
-    this.currentPodUploadCnNumber.set(null);
-    this.currentAction.set(null);
-    this.loading.set(false);
-    this.resetTripExecutionActionForm();
-    this.cdr.markForCheck();
-  }
+   closeTripExecutionActionDialog(): void {
+     this.showTripExecutionActionDialog.set(false);
+     this.showPodUploadDialog.set(false);
+     this.currentPodUploadCnNumber.set(null);
+     this.currentAction.set(null);
+     this.loading.set(false);
+     this.resetTripExecutionActionForm();
+     this.cdr.markForCheck();
+   }
 
-  onTripExecutionActionDialogVisibleChange(visible: boolean): void {
-    if (!visible) {
-      this.closeTripExecutionActionDialog();
-      return;
-    }
-    this.showTripExecutionActionDialog.set(true);
-  }
+   onTripExecutionActionDialogVisibleChange(visible: boolean): void {
+     if (!visible) {
+       this.closeTripExecutionActionDialog();
+       return;
+     }
+     this.showTripExecutionActionDialog.set(true);
+   }
 
-  get tripExecutionActionDialogHeader(): string {
-    const config = this.currentActionConfig;
-    const base = config ? this.t(config.titleKey, config.titleFallback) : '';
-    return this.currentGhuCnNumber() ? `${base} - ${this.currentGhuCnNumber()}` : base;
-  }
+   get tripExecutionActionDialogHeader(): string {
+     const config = this.currentActionConfig;
+     let base = config ? this.t(config.titleKey, config.titleFallback) : '';
+     base = base.replace(/^Record\s+/i, '');
+     return this.currentGhuCnNumber() ? `${base} - ${this.currentGhuCnNumber()}` : base;
+   }
 
   get currentActionConfig(): TripExecutionActionConfig | null {
     const actionType = this.currentAction();
