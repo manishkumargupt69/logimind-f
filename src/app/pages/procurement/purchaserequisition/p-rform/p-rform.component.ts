@@ -95,9 +95,27 @@ export class PRFormComponent implements OnInit {
         totalAmount: [{ value: 0, disabled: true }],
         prDetails: this.fb.array<FormGroup>([])
     });
+    readonly detailForm = this.fb.group({
+        id: [null],
+        itemSubGroupId: [null as string | null, Validators.required],
+        itemId: [null as string | null, Validators.required],
+        itemSubGroupOption: [{ value: null as Option | null, disabled: true }],
+        itemOption: [{ value: null as Option | null, disabled: true }],
+        itemCode: [{ value: '', disabled: true }],
+        uom: [{ value: '', disabled: true }],
+        preferredVendorId: [null as string | null],
+        qty: [null as number | null, [Validators.required, Validators.min(1)]],
+        estimatedCost: [null as number | null, [Validators.required, Validators.min(1), Validators.pattern(/^\d+(\.\d{1,2})?$/)]],
+        totalEstimatedCost: [{ value: 0, disabled: true }],
+        specifications: [''],
+        justification: [''],
+        remarks: ['']
+    });
     isReadOnly = false;
+    showDetailForm = false;
     readonly minDate = new Date();
     requisitionId: string | null = null;
+    editingDetailIndex: number | null = null;
     private returnUrl = '/procurement/purchaserequisition';
     selected = { department: null as Option | null, priority: null as Option | null, branch: null as Option | null, itemGroup: null as Option | null };
 
@@ -107,6 +125,11 @@ export class PRFormComponent implements OnInit {
         this.returnUrl = info.returnUrl || this.returnUrl;
         this.isReadOnly = Boolean(info.viewOnly);
         this.form.controls.itemGroupId.valueChanges.subscribe(() => this.clearItemGroupDependencies());
+        this.detailForm.get('itemSubGroupId')?.valueChanges.subscribe(() => {
+            this.detailForm.patchValue({ itemId: null, itemOption: null, itemCode: '', uom: '', preferredVendorId: null }, { emitEvent: false });
+        });
+        this.detailForm.get('qty')?.valueChanges.subscribe(() => this.calculateDetailForm());
+        this.detailForm.get('estimatedCost')?.valueChanges.subscribe(() => this.calculateDetailForm());
         if (this.requisitionId) this.load(this.requisitionId);
         if (this.isReadOnly) this.form.disable({ emitEvent: false });
     }
@@ -125,6 +148,12 @@ export class PRFormComponent implements OnInit {
         };
     }
     addDetail(detail?: Detail): void {
+        const row = this.createDetailRow(detail);
+        this.details.push(row);
+        this.calculate(row);
+        if (this.isReadOnly) row.disable({ emitEvent: false });
+    }
+    private createDetailRow(detail?: Detail): FormGroup {
         const row = this.fb.group({
             id: [detail?.id ?? null],
             itemSubGroupId: [detail?.itemSubGroupId ?? null, Validators.required],
@@ -144,16 +173,141 @@ export class PRFormComponent implements OnInit {
         row.get('itemSubGroupId')?.valueChanges.subscribe(() => row.patchValue({ itemId: null, itemOption: null, itemCode: '', uom: '', preferredVendorId: null }, { emitEvent: false }));
         row.get('qty')?.valueChanges.subscribe(() => this.calculate(row));
         row.get('estimatedCost')?.valueChanges.subscribe(() => this.calculate(row));
-        this.details.push(row);
-        this.calculate(row);
-        if (this.isReadOnly) row.disable({ emitEvent: false });
+        return row;
     }
     removeDetail(index: number): void {
+        if (this.editingDetailIndex === index) {
+            this.cancelDetailEdit();
+        }
         this.details.removeAt(index);
         this.calculateTotal();
     }
     onItemSelected(row: FormGroup, item: Option | null): void {
         row.patchValue({ itemOption: item, itemCode: item?.itemCode ?? '', uom: item?.uom ?? '', preferredVendorId: item?.preferredVendorId ?? item?.preferredVendor?.id ?? null });
+    }
+    onDetailItemSubGroupSelected(itemSubGroup: Option | null): void {
+        this.detailForm.patchValue({
+            itemSubGroupOption: itemSubGroup
+        }, { emitEvent: false });
+    }
+    onDetailItemSelected(item: Option | null): void {
+        this.detailForm.patchValue({
+            itemOption: item,
+            itemCode: item?.itemCode ?? '',
+            uom: item?.uom ?? '',
+            preferredVendorId: item?.preferredVendorId ?? item?.preferredVendor?.id ?? null
+        }, { emitEvent: false });
+    }
+    startDetailEdit(index: number): void {
+        const row = this.details.at(index);
+        if (!row) return;
+        this.editingDetailIndex = index;
+        this.showDetailForm = true;
+        const value = row.getRawValue();
+        this.detailForm.patchValue({
+            id: value.id,
+            itemSubGroupId: value.itemSubGroupId,
+            itemId: value.itemId,
+            itemSubGroupOption: value.itemSubGroupOption ?? null,
+            itemOption: value.itemOption ?? null,
+            itemCode: value.itemCode ?? '',
+            uom: value.uom ?? '',
+            preferredVendorId: value.preferredVendorId,
+            qty: value.qty,
+            estimatedCost: value.estimatedCost,
+            totalEstimatedCost: value.totalEstimatedCost ?? 0,
+            specifications: value.specifications ?? '',
+            justification: value.justification ?? '',
+            remarks: value.remarks ?? ''
+        }, { emitEvent: false });
+        this.calculateDetailForm();
+    }
+    toggleDetailForm(): void {
+        if (this.isReadOnly) return;
+        if (this.showDetailForm) {
+            this.cancelDetailEdit();
+            return;
+        }
+        this.showDetailForm = true;
+    }
+    resetDetailForm(): void {
+        this.cancelDetailEdit();
+        this.form.reset(
+            {
+                prDate: null,
+                departmentId: null,
+                needDate: null,
+                priorityId: null,
+                requiredBranchId: null,
+                remarks: '',
+                itemGroupId: null,
+                totalAmount: 0
+            },
+            { emitEvent: false }
+        );
+        this.selected = { department: null, priority: null, branch: null, itemGroup: null };
+        this.details.clear();
+        this.calculateTotal();
+
+    }
+    saveDetail(): void {
+        if (this.detailForm.invalid) {
+            this.detailForm.markAllAsTouched();
+            this.utility.showWarn(this.t('errorMessages.formInvalid'));
+            return;
+        }
+
+        const value = this.detailForm.getRawValue();
+        const row = this.createDetailRow({
+            id: value.id ?? undefined,
+            itemSubGroupId: value.itemSubGroupId,
+            itemId: value.itemId,
+            itemCode: value.itemCode,
+            uom: value.uom,
+            preferredVendorId: value.preferredVendorId,
+            qty: value.qty,
+            estimatedCost: value.estimatedCost,
+            totalEstimatedCost: Number(value.totalEstimatedCost) || 0,
+            specifications: value.specifications,
+            justification: value.justification,
+            remarks: value.remarks,
+            itemSubGroup: value.itemSubGroupOption ?? undefined,
+            item: value.itemOption ?? undefined
+        });
+
+        if (this.editingDetailIndex !== null) {
+            this.details.setControl(this.editingDetailIndex, row);
+        } else {
+            this.details.push(row);
+        }
+
+        this.calculateTotal();
+        this.cancelDetailEdit();
+    }
+    cancelDetailEdit(): void {
+        this.editingDetailIndex = null;
+        this.showDetailForm = false;
+        this.detailForm.reset({
+            id: null,
+            itemSubGroupId: null,
+            itemId: null,
+            itemSubGroupOption: null,
+            itemOption: null,
+            itemCode: '',
+            uom: '',
+            preferredVendorId: null,
+            qty: null,
+            estimatedCost: null,
+            totalEstimatedCost: 0,
+            specifications: '',
+            justification: '',
+            remarks: ''
+        }, { emitEvent: false });
+    }
+    private calculateDetailForm(): void {
+        const qty = Number(this.detailForm.get('qty')?.value) || 0;
+        const estimatedCost = Number(this.detailForm.get('estimatedCost')?.value) || 0;
+        this.detailForm.get('totalEstimatedCost')?.setValue(qty * estimatedCost, { emitEvent: false });
     }
     submit(isSubmit = false): void {
         if (this.isReadOnly) return;

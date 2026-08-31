@@ -460,9 +460,14 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "tripsheetDetails": "Tripsheet Details"
     },
     "placeholder": {
+        "selectNeedDate": "Select Need Date",
+        "enterCost": "Enter Cost",
+        "enterSpecifications": "Enter Specifications",
+        "enterJustification": "Enter Justification",
         "autofilledFromNearestCity": "Auto-filled from Nearest City",
         "enterMaterialGroupOptional": "Enter Material Group (Optional)",
         "itemType": "Select Item Type",
+        "selectPriority": "Select Priority",
         "enterCode": "Enter Code",
         "openingBalance": "Enter Opening Balance",
         "selectVehicleCategory": "Select Vehicle Category",
