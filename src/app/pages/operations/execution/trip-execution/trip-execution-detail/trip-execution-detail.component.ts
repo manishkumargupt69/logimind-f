@@ -481,12 +481,15 @@ export class TripExecutionDetailComponent implements OnInit {
 
   private buildLocationOptions(): void {
     const segments = this.routeSegments;
-    this.locationOptions = segments.map((seg, idx) => ({
-      label: `${seg.sequence || idx + 1}. ${seg.location || this.getRouteSegmentName(seg)}`,
-      value: seg.location || this.getRouteSegmentName(seg),
-      sequence: seg.sequence || idx + 1,
-      segment: seg
-    }));
+    this.locationOptions = segments.map((seg, idx) => {
+      const locName = seg.location || this.getRouteSegmentName(seg);
+      return {
+        label: `${seg.sequence || idx + 1}. ${locName}`,
+        value: `${idx}_${locName}`,
+        sequence: seg.sequence || idx + 1,
+        segment: seg
+      };
+    });
   }
 
   private setDefaultSelectedLocation(): void {
@@ -512,7 +515,9 @@ export class TripExecutionDetailComponent implements OnInit {
       targetSegment = segments[segments.length - 1];
     }
 
-    this.onLocationSelect(targetSegment.location || this.getRouteSegmentName(targetSegment));
+    const idx = segments.indexOf(targetSegment);
+    const locName = targetSegment.location || this.getRouteSegmentName(targetSegment);
+    this.onLocationSelect(`${idx}_${locName}`);
   }
 
   onLocationSelect(locationValue: string): void {
