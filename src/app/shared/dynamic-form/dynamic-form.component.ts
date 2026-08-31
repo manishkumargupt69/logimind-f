@@ -238,8 +238,6 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     });
   }
   @Input() viewOnly: boolean = false;
-  // Internal flag to ensure Proxy for prDetails is only set once
-  private _prDetailsProxyInitialized = false;
   /**
    * Auto-fill GST in the gstDetail tabular form (add/edit row form) when main PAN and tabular stateId are set
    */
@@ -1107,10 +1105,6 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     this.setupTyreItemAutoFill();
     setTimeout(() => this.setupgstDetailTabularFormGSTAutoFill(), 500);
     setTimeout(() => this.setupgstDetailGSTAutoFill(), 500);
-    setTimeout(() => {
-      this.setupPRDetailsTotalAmountSync();
-      this.updateTotalAmountFromPRDetails();
-    }, 0);
     setTimeout(() => this.setupPODetailsGSTCalculation(), 500);
     this.loadDynamicOptions();
     this.setupDependentFields();
@@ -5138,9 +5132,6 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
             this.updateSrNumbersForPODetails();
             this.handlePODetailsGSTCalculation();
           }
-          if (fieldName === 'prDetails') {
-            this.updateTotalAmountFromPRDetails();
-          }
           if (fieldName === 'gstDetail') {
             this._gstDetailAttachListenersFn?.();
             this._gstDetailAutoFillUpdateFn?.();
@@ -6198,50 +6189,6 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     });
   }
 
-  private setupPRDetailsTotalAmountSync(): void {
-    if (this.master !== 'PR') return;
-    const prDetailsField = this.tabularFields?.find(f => f.name === 'prDetails');
-    if (!prDetailsField) return;
-    const tabularForm = this.tabularForms['prDetails'];
-    if (!tabularForm) return;
-    this.subscriptions.push(
-      tabularForm.valueChanges.subscribe(() => {
-        this.updateTotalAmountFromPRDetails();
-      })
-    );
-    if (!this._prDetailsProxyInitialized) {
-      this._prDetailsProxyInitialized = true;
-      const self = this;
-      const handler = {
-        set(target: any, prop: string, value: any) {
-          if (prop === 'prDetails') {
-            // Assign array and trigger calculation
-            target[prop] = Array.isArray(value) ? [...value] : [];
-            self.updateTotalAmountFromPRDetails();
-            return true;
-          }
-          target[prop] = value;
-          return true;
-        },
-        get(target: any, prop: string) {
-          return target[prop];
-        }
-      };
-      this.tabularFieldData = new Proxy(this.tabularFieldData, handler);
-    }
-  }
-  private updateTotalAmountFromPRDetails(): void {
-    if (this.master !== 'PR') return;
-    const prDetailsRows = this.tabularFieldData['prDetails'] || [];
-    let total = 0;
-    for (const row of prDetailsRows) {
-      const val = parseFloat(row.totalEstimatedCost);
-      if (!isNaN(val)) total += val;
-    }
-    if (this.form && this.form.get('totalAmount')) {
-      this.form.get('totalAmount')!.setValue(total, { emitEvent: false });
-    }
-  }
 
   onRoleDialogConfirm(payload: any): void {
     this.clientRolePayload = payload;
