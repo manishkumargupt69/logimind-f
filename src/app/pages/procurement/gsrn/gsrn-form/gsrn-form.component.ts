@@ -26,7 +26,7 @@ import { Router } from '@angular/router';
 import { UtilityService } from '@/layout/service/utility.service';
 import { SerialNoDialogComponent } from '@/shared/components/serial-no-dialog/serialNo-dialog.component';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
-import { QUICK_CODE_ENDPOINTS, TYRE_ORDER_TRANSACTION_ENDPOINTS, VENDOR_ENDPOINTS, LOCATION_ENDPOINTS, STORE_ENDPOINTS } from '@/apiEndPoint';
+import { QUICK_CODE_ENDPOINTS, TYRE_ORDER_TRANSACTION_ENDPOINTS, VENDOR_ENDPOINTS, LOCATION_ENDPOINTS, STORE_ENDPOINTS, REPAIR_ORDER_MANAGMENT_ENDPOINTS } from '@/apiEndPoint';
 import { primeNgModules } from '@/importPrimeNg';
 import { InventoryService } from '@/pages/masterData/inventory/inventory.service';
 import { AccountService } from '@/pages/masterData/account/account.service';
@@ -174,6 +174,43 @@ export class GsrnFormComponent {
 
   selectedTyreOrderOption: any = null;
 
+  /** Endpoint for Repair Order lazy dropdown */
+  readonly repairOrderEndpoint = REPAIR_ORDER_MANAGMENT_ENDPOINTS.GET_ALL;
+  get repairOrderPayload(): any {
+    return {
+      page: 1,
+      limit: 10,
+      select: {
+        id: true,
+        roNumber: true,
+        "vendor": {
+          "select": {
+            "nameCode": true,
+            "id": true
+          }
+        },
+        "store": {
+          "select": {
+            "storeName": true,
+            "id": true
+          }
+        },
+        "location": {
+          "select": {
+            "nameCode": true,
+            "id": true
+          }
+        }
+      },
+      "filters": {
+        "status": {
+          "codeValue": "Dispatched"
+        }
+      },
+    };
+  }
+  selectedRepairOrderOption: any = null;
+
   /** Returns the codeValue of the currently selected GSRN type, or empty string. */
   get selectedGsrnTypeCodeValue(): string {
     return (this.selectedGsrnTypeOption?.codeValue ?? '').trim();
@@ -191,6 +228,12 @@ export class GsrnFormComponent {
     return cv === 'remould' || cv === 'remold';
   }
 
+  /** True when the selected GSRN Type is RO. */
+  get isRO(): boolean {
+    const cv = this.selectedGsrnTypeCodeValue.toLowerCase();
+    return cv === 'ro' || cv === 'repair order';
+  }
+
   /** True when the Tyre Order dropdown should be visible (Claim or Remould). */
   get isTyreOrderVisible(): boolean {
     return this.isClaim || this.isRemould;
@@ -200,10 +243,17 @@ export class GsrnFormComponent {
     return this.gsrnForm.get('tyreOrderLines') as FormArray;
   }
 
+  get repairOrderLines(): FormArray {
+    return this.gsrnForm.get('repairOrderLines') as FormArray;
+  }
+
   serialQty: number = 0;
   serialRowIndex: number | null = null;
   serialDialogVisible: boolean = false;
   initialSerials: string[] = [];
+  isPoTableSerial: boolean = false;
+  isRoTableSerial: boolean = false;
+  serialDialogReadOnly: boolean = false;
   @Input() selectedData: any = null;
   // Available inventory status ID
   private availableInventoryStatusId: number | null = null;
@@ -215,6 +265,7 @@ export class GsrnFormComponent {
       isPo: [null, Validators.required],
       poId: [null],
       tyreOrderId: [null],
+      repairOrderId: [null],
       vendorId: [null, Validators.required],
       itemGroupId: [null],
       branchId: [null, Validators.required],
@@ -227,7 +278,8 @@ export class GsrnFormComponent {
       invoiceDate: [null],
       description: [''],
       gsrnDetails: this.fb.array([]),
-      tyreOrderLines: this.fb.array([])
+      tyreOrderLines: this.fb.array([]),
+      repairOrderLines: this.fb.array([])
     });
     this.gsrnDetails = this.gsrnForm.get('gsrnDetails') as FormArray;
     this.gsrnForm.get('itemGroupId')?.valueChanges.subscribe((itemGroupId) => {
@@ -326,20 +378,19 @@ export class GsrnFormComponent {
     this.gsrnDetailsInputForm.get('itemId')?.valueChanges.subscribe((value) => this.patchValuefromItemSelection(value));
     const navigation = (window as any).history.state;
     const info = navigation?.info;
+    const isViewOnly = Boolean(info?.viewOnly || navigation?.viewOnly || this.selectedData?.viewOnly);
+    this.isReadOnly = isViewOnly;
     this.isEditMode = info?.initialValue ? true : false;
     if (this.isEditMode && info.initialValue.id) {
       this.fetchAndPatchGsrn(info.initialValue.id);
     }
-    if (info?.viewOnly) {
-      this.isReadOnly = true;
-    }
-    let initialValue: any = null;
-    if (this.isEditMode && initialValue?.id) {
-      this.fetchAndPatchGsrn(initialValue.id);
-    }
     if (this.selectedData?.id) {
       this.isReadOnly = true;
-      this.fetchAndPatchGsrn(this.selectedData?.gsrnId);
+      this.fetchAndPatchGsrn(this.selectedData?.gsrnId || this.selectedData?.id);
+    }
+    if (this.isReadOnly) {
+      this.gsrnForm.disable();
+      this.gsrnDetailsInputForm.disable();
     }
   }
   private fb = inject(FormBuilder);
@@ -368,7 +419,6 @@ export class GsrnFormComponent {
   gsrnDetailsEditIndex: number | null = null;
   tabularFieldData: { [key: string]: any[] } = {};
   isEditMode: boolean = false;
-  isPoTableSerial: boolean = false;
   tabularVisibility: { [key: string]: boolean } = {
     gsrnDetails: false,
   };
@@ -962,7 +1012,7 @@ export class GsrnFormComponent {
       itemLabel = row.itemName;
     }
     const serialArray: string[] = this.extractSerialNumbers(gsrnRow);
-    return this.fb.group({
+    const group = this.fb.group({
       srNo: [{ value: row.srNumber, disabled: true }],
       itemId: [{ value: row.itemId, disabled: true }],
       itemLabel: [{ value: itemLabel, disabled: true }],
@@ -984,6 +1034,10 @@ export class GsrnFormComponent {
       remarks: [gsrnRow.remarks ?? ''],
       serialNo: [serialArray]
     });
+    if (this.isReadOnly) {
+      group.disable();
+    }
+    return group;
   }
 
   // Helper to patch PO details table (add rows and set up calculations)
@@ -1107,7 +1161,7 @@ export class GsrnFormComponent {
       }
     }
     const serialArray: string[] = this.extractSerialNumbers(row);
-    return this.fb.group({
+    const group = this.fb.group({
       srNo: idx !== undefined ? idx + 1 : row.srNo ?? '',
       itemId: row.itemId ?? null,
       itemLabel: row.itemLabel ?? '',
@@ -1131,6 +1185,10 @@ export class GsrnFormComponent {
       remarks: row.remarks ?? '',
       serialNo: [serialArray]
     });
+    if (this.isReadOnly) {
+      group.disable();
+    }
+    return group;
   }
 
   addGsrnDetail() {
@@ -1228,6 +1286,20 @@ export class GsrnFormComponent {
     }
     this.serialRowIndex = rowIndex;
     this.isPoTableSerial = isPoTable;
+    this.isRoTableSerial = false;
+    this.serialDialogReadOnly = false;
+    const serials = row.get('serialNo')?.value || [];
+    this.initialSerials = Array.isArray(serials) ? serials.map((s: any) => String(s)) : [];
+    this.serialDialogVisible = true;
+  }
+
+  openROSerialDialog(rowIndex: number) {
+    const row = this.repairOrderLines.at(rowIndex);
+    this.serialQty = row.get('gsrnQty')?.value || 0;
+    this.serialRowIndex = rowIndex;
+    this.isPoTableSerial = false;
+    this.isRoTableSerial = true;
+    this.serialDialogReadOnly = true;
     const serials = row.get('serialNo')?.value || [];
     this.initialSerials = Array.isArray(serials) ? serials.map((s: any) => String(s)) : [];
     this.serialDialogVisible = true;
@@ -1238,6 +1310,8 @@ export class GsrnFormComponent {
     if (this.serialRowIndex !== null) {
       if (this.isPoTableSerial) {
         this.poDetailsTable.at(this.serialRowIndex).patchValue({ serialNo: serials });
+      } else if (this.isRoTableSerial) {
+        this.repairOrderLines.at(this.serialRowIndex).patchValue({ serialNo: serials });
       } else {
         this.gsrnDetails.at(this.serialRowIndex).patchValue({ serialNo: serials });
       }
@@ -1252,6 +1326,8 @@ export class GsrnFormComponent {
     this.serialQty = 0;
     this.initialSerials = [];
     this.isPoTableSerial = false;
+    this.isRoTableSerial = false;
+    this.serialDialogReadOnly = false;
   }
 
   onSubmitGsrn(isSubmit: boolean = false) {
@@ -1324,6 +1400,46 @@ export class GsrnFormComponent {
           serialNo: serialNo
         };
       });
+    } else if (this.isRO) {
+      if (this.repairOrderLines.length === 0) {
+        this.utilityService.showWarn('Please select a Repair Order with items.');
+        return;
+      }
+      gsrnDetails = this.repairOrderLines.controls.map(ctrl => {
+        const val = ctrl.getRawValue();
+        const amount = Number(val.amount ?? val.gsrnRate ?? 0);
+        const gsrnQty = Number(val.gsrnQty ?? 1);
+        const gsrnRate = Number(val.gsrnRate ?? (gsrnQty > 0 ? amount / gsrnQty : amount));
+
+        let serialNo: string[] = [];
+        if (Array.isArray(val.serialNo) && val.serialNo.length > 0) {
+          serialNo = val.serialNo.filter((s: any) => String(s).trim() !== '');
+        } else if (val.serialNumber && String(val.serialNumber).trim() !== '') {
+          serialNo = [String(val.serialNumber).trim()];
+        }
+
+        return {
+          ...(val.id ? { id: val.id } : {}),
+          srNo: val.srNo,
+          itemId: val.itemId,
+          itemCode: val.itemCode,
+          itemSubGroupId: val.itemSubGroupId,
+          itemGroupId: val.itemGroupId,
+          itemDescription: val.itemDescription || 'For Repair Order',
+          poUom: val.poUom || 'Each',
+          poQuantity: val.poQuantity || 1,
+          receivedQty: 1,
+          balanceQty: 0,
+          gsrnQty: gsrnQty,
+          gsrnUom: val.gsrnUom || 'Each',
+          gsrnRate: gsrnRate,
+          amount: amount,
+          itemStatusId: val.itemStatusId,
+          invStatusId: val.invStatusId,
+          remarks: val.remarks || '',
+          serialNo: serialNo
+        };
+      });
     } else {
       // Serial number required validation for non-PO mode
       for (let i = 0; i < this.gsrnDetails.length; i++) {
@@ -1353,7 +1469,7 @@ export class GsrnFormComponent {
       if (!gsrnDetails.length) return;
     }
     const formValue = this.gsrnForm.getRawValue();
-    const { tyreOrderLines, ...restFormValue } = formValue;
+    const { tyreOrderLines, repairOrderLines, ...restFormValue } = formValue;
     const payload: any = {
       ...restFormValue,
       gsrnDetails
@@ -1377,25 +1493,37 @@ export class GsrnFormComponent {
     });
   }
 
-  /** Sets or clears the Required validator on tyreOrderId based on the current GSRN type. */
+  /** Sets or clears the Required validator on tyreOrderId and repairOrderId based on the current GSRN type. */
   private updateTyreOrderValidator(): void {
     const ctrl = this.gsrnForm.get('tyreOrderId');
-    if (!ctrl) return;
-    if (this.isTyreOrderVisible) {
-      ctrl.setValidators([Validators.required]);
-    } else {
-      ctrl.clearValidators();
+    if (ctrl) {
+      if (this.isTyreOrderVisible) {
+        ctrl.setValidators([Validators.required]);
+      } else {
+        ctrl.clearValidators();
+      }
+      ctrl.updateValueAndValidity();
     }
-    ctrl.updateValueAndValidity();
+    const roCtrl = this.gsrnForm.get('repairOrderId');
+    if (roCtrl) {
+      if (this.isRO) {
+        roCtrl.setValidators([Validators.required]);
+      } else {
+        roCtrl.clearValidators();
+      }
+      roCtrl.updateValueAndValidity();
+    }
   }
 
   onGsrnTypeSelect(option: any): void {
     this.selectedGsrnTypeOption = option;
     this.tyreOrderLines.clear();
+    this.repairOrderLines.clear();
     if (!option) {
-      // Cleared — reset isPo, PO state, and Tyre Order (including auto-fills)
-      this.gsrnForm.patchValue({ isPo: null, poId: null, tyreOrderId: null });
+      // Cleared — reset isPo, PO state, and Tyre Order/RO (including auto-fills)
+      this.gsrnForm.patchValue({ isPo: null, poId: null, tyreOrderId: null, repairOrderId: null });
       this.selectedTyreOrderOption = null;
+      this.selectedRepairOrderOption = null;
       this.selectedVendorOption = null;
       this.selectedBranchOption = null;
       this.selectedStoreOption = null;
@@ -1406,9 +1534,10 @@ export class GsrnFormComponent {
       return;
     }
     const codeValue: string = (option.codeValue ?? '').trim();
-    // Reset tyre order and its auto-filled fields whenever type changes
-    this.gsrnForm.patchValue({ tyreOrderId: null, vendorId: null, branchId: null, storeId: null });
+    // Reset tyre order/RO and its auto-filled fields whenever type changes
+    this.gsrnForm.patchValue({ tyreOrderId: null, repairOrderId: null, vendorId: null, branchId: null, storeId: null });
     this.selectedTyreOrderOption = null;
+    this.selectedRepairOrderOption = null;
     this.selectedVendorOption = null;
     this.selectedBranchOption = null;
     this.selectedStoreOption = null;
@@ -1481,6 +1610,51 @@ export class GsrnFormComponent {
 
     if (option.id) {
       this.loadTyreOrderDetail(option.id);
+    }
+  }
+
+  /**
+   * Called when the user selects a Repair Order from the lazy dropdown.
+   * Pre-fills Vendor, Branch (location), and Store from the repair order record and loads details.
+   */
+  onRepairOrderSelect(option: any): void {
+    this.selectedRepairOrderOption = option;
+    if (!option) {
+      // Cleared — remove repair-order auto-fills & table
+      this.gsrnForm.patchValue({ vendorId: null, branchId: null, storeId: null });
+      this.selectedVendorOption = null;
+      this.selectedBranchOption = null;
+      this.selectedStoreOption = null;
+      this.repairOrderLines.clear();
+      delete this.isAutoFilled['vendorId'];
+      delete this.isAutoFilled['branchId'];
+      delete this.isAutoFilled['storeId'];
+      return;
+    }
+
+    const vendorId = option.vendorId ?? option.vendor?.id ?? null;
+    const branchId = option.locationId ?? option.location?.id ?? option.branchId ?? null;
+    const storeId = option.storeId ?? option.store?.id ?? null;
+
+    this.selectedVendorOption = option.vendor || (vendorId ? { id: vendorId, nameCode: option.vendor?.nameCode } : null);
+    this.selectedBranchOption = option.location || (branchId ? { id: branchId, nameCode: option.location?.nameCode } : null);
+    this.selectedStoreOption = option.store || (storeId ? { id: storeId, storeName: option.store?.storeName } : null);
+
+    // Pre-fill using vendorId, locationId → branchId, storeId from the repair order
+    this.gsrnForm.patchValue({
+      vendorId: vendorId,
+      branchId: branchId,
+      storeId: storeId,
+    });
+    this.isAutoFilled = {
+      ...this.isAutoFilled,
+      vendorId: true,
+      branchId: true,
+      storeId: true,
+    };
+
+    if (option.id) {
+      this.loadRepairOrderDetail(option.id);
     }
   }
 
@@ -1582,8 +1756,8 @@ export class GsrnFormComponent {
           const sameTyre = existingDetail?.sameTyre != null
             ? Boolean(existingDetail.sameTyre)
             : (existingDetail?.isSameTyre != null
-                ? Boolean(existingDetail.isSameTyre)
-                : (this.isClaim && !!tyreNumber && existingSerial === tyreNumber));
+              ? Boolean(existingDetail.isSameTyre)
+              : (this.isClaim && !!tyreNumber && existingSerial === tyreNumber));
 
           const initialClaimAmount = existingDetail != null
             ? Number(existingDetail.claimAmount ?? existingDetail.amount ?? existingDetail.gsrnRate ?? 0)
@@ -1604,8 +1778,8 @@ export class GsrnFormComponent {
           const initialSerialNo: string[] = sameTyre
             ? (tyreNumber ? [tyreNumber] : [])
             : (this.isRemould
-                ? (existingSerial ? [existingSerial] : (tyreNumber ? [tyreNumber] : []))
-                : (initialSerialNumber ? [initialSerialNumber] : (existingSerial ? [existingSerial] : [])));
+              ? (existingSerial ? [existingSerial] : (tyreNumber ? [tyreNumber] : []))
+              : (initialSerialNumber ? [initialSerialNumber] : (existingSerial ? [existingSerial] : [])));
 
           const remarksVal = existingDetail?.remarks != null ? existingDetail.remarks : (item.remarks ?? '');
 
@@ -1705,6 +1879,143 @@ export class GsrnFormComponent {
     });
   }
 
+  loadRepairOrderDetail(repairOrderId: string, existingGsrnDetails?: any[]): void {
+    const payload = {
+      include: {
+        repairOrderSerials: true,
+        repairOrderItems: {
+          include: {
+            item: {
+              select: {
+                id: true,
+                itemCode: true,
+                nameCode: true,
+                serialNumber: true,
+                itemSubGroupId: true,
+                itemGroupId: true
+              }
+            }
+          }
+        },
+        vendor: { select: { nameCode: true, id: true } },
+        store: { select: { storeName: true, id: true } },
+        location: { select: { nameCode: true, id: true } }
+      }
+    };
+
+    this.process_service.getRepairOrderDetail(repairOrderId, payload).subscribe({
+      next: (res: any) => {
+        const orderData = res?.data?.data || res?.data || {};
+        const items = orderData.repairOrderItems || [];
+        const availableInvId = this.getAvailableInventoryStatusId() ?? (this.inventoryOptions[0]?.value || null);
+        const availableStockId = this.getAvailableStockStatusId() ?? (this.itemStatusOptions[0]?.value || null);
+
+        if (orderData.roNumber && (!this.selectedRepairOrderOption || !this.selectedRepairOrderOption.roNumber)) {
+          this.selectedRepairOrderOption = {
+            id: orderData.id || repairOrderId,
+            roNumber: orderData.roNumber,
+            ...orderData
+          };
+        }
+        if (!this.selectedVendorOption && orderData.vendor) {
+          this.selectedVendorOption = orderData.vendor;
+        }
+        if (!this.selectedBranchOption && (orderData.location || orderData.branch)) {
+          this.selectedBranchOption = orderData.location || orderData.branch;
+        }
+        if (!this.selectedStoreOption && orderData.store) {
+          this.selectedStoreOption = orderData.store;
+        }
+
+        this.repairOrderLines.clear();
+        const roSerials = orderData.repairOrderSerials || [];
+        items.forEach((item: any, index: number) => {
+          const itemData = item.item || {};
+          let existingDetail: any = null;
+          if (existingGsrnDetails?.length) {
+            existingDetail = existingGsrnDetails.find((d: any) => d.srNo === (index + 1)) || existingGsrnDetails[index];
+          }
+
+          const initialAmount = existingDetail != null
+            ? Number(existingDetail.amount ?? existingDetail.gsrnRate ?? 0)
+            : 0;
+
+          const gsrnQty = existingDetail != null ? Number(existingDetail.gsrnQty) : (item.dispatchQty || 1);
+          const remarks = existingDetail != null ? existingDetail.remarks : (item.remark || item.reason || '');
+
+          let serialArray = this.extractSerialNumbers(existingDetail);
+          if (!serialArray || serialArray.length === 0) {
+            if (roSerials && roSerials.length > 0) {
+              const matchedSerials = roSerials
+                .filter((s: any) => s.itemId === itemData.id || s.repairOrderItemId === item.id)
+                .map((s: any) => s.serialNo || s.serialNumber);
+              if (matchedSerials.length > 0) {
+                serialArray = matchedSerials;
+              } else if (typeof roSerials[0] === 'string') {
+                serialArray = roSerials;
+              }
+            }
+          }
+          const existingSerial = serialArray[0] || '';
+
+          const group = this.fb.group({
+            id: [existingDetail?.id || null],
+            srNo: [index + 1],
+            orderId: [item.repairOrderId || repairOrderId],
+            itemId: [itemData.id, Validators.required],
+            item: [itemData],
+            itemCode: [itemData.itemCode || ''],
+            itemLabel: [itemData.nameCode || ''],
+            itemSubGroupId: [itemData.itemSubGroupId || null],
+            itemGroupId: [itemData.itemGroupId || null],
+            itemDescription: [existingDetail?.itemDescription || 'For Repair Order'],
+            poUom: [item.uom || 'Each'],
+            poQuantity: [item.dispatchQty || 1],
+            receivedQty: [1],
+            balanceQty: [0],
+            gsrnQty: [gsrnQty, [Validators.required, Validators.min(0)]],
+            gsrnUom: [item.uom || 'Each'],
+            gsrnRate: [initialAmount, [Validators.min(0)]],
+            amount: [initialAmount, [Validators.required, Validators.min(0)]],
+            serialNumber: [existingSerial || itemData.serialNumber || ''],
+            itemStatusId: [existingDetail?.itemStatusId ?? availableStockId, Validators.required],
+            invStatusId: [existingDetail?.invStatusId ?? availableInvId, Validators.required],
+            stockStatus: [existingDetail?.itemStatus?.nameCode || existingDetail?.itemStatus?.status || item.stockStatus?.nameCode || item.stockStatus?.status || ''],
+            inventoryStatus: [existingDetail?.invStatus?.nameCode || item.inventoryStatus?.nameCode || item.inventoryStatus?.status || ''],
+            remarks: [remarks],
+            serialNo: this.fb.control<string[]>(serialArray)
+          });
+
+          group.get('amount')?.valueChanges.subscribe(amt => {
+            const numAmt = Number(amt) || 0;
+            const qty = Number(group.get('gsrnQty')?.value) || 1;
+            const rate = qty > 0 ? (numAmt / qty) : numAmt;
+            group.patchValue({ gsrnRate: rate }, { emitEvent: false });
+          });
+
+          group.get('gsrnRate')?.valueChanges.subscribe(rate => {
+            const numRate = Number(rate) || 0;
+            const qty = Number(group.get('gsrnQty')?.value) || 1;
+            group.patchValue({ amount: numRate * qty }, { emitEvent: false });
+          });
+
+          group.get('serialNumber')?.valueChanges.subscribe((sn) => {
+            const val = (sn ?? '').trim();
+            group.patchValue({ serialNo: val ? [val] : [] }, { emitEvent: false });
+          });
+
+          if (this.isReadOnly) {
+            group.disable();
+          }
+          this.repairOrderLines.push(group);
+        });
+      },
+      error: (err: any) => {
+        this.utilityService.showError(err?.error?.message || 'Failed to load repair order details');
+      }
+    });
+  }
+
   /**
    * Called when user selects or clears a GSRN Basis from the lazy dropdown.
    */
@@ -1774,12 +2085,25 @@ export class GsrnFormComponent {
         };
       }
 
+      if (data.repairOrder || data.repairOrderId) {
+        const rId = data.repairOrderId || data.repairOrder?.id;
+        this.selectedRepairOrderOption = data.repairOrder || { id: rId, roNumber: data.repairOrder?.roNumber };
+        // We no longer call loadRepairOrderDetail here. Instead, we map data.gsrnDetails directly below.
+        this.isAutoFilled = {
+          ...this.isAutoFilled,
+          vendorId: true,
+          branchId: true,
+          storeId: true
+        };
+      }
+
       // Patch main form fields
       this.gsrnForm.patchValue({
         gsrnTypeId: data.gsrnTypeId ?? data.GSRNTypeId ?? data.GSRNType?.id ?? data.gsrnType?.id ?? null,
         isPo: derivedIsPo,
         poId: data.poId ?? null,
         tyreOrderId: data.tyreOrderId ?? null,
+        repairOrderId: data.repairOrderId ?? null,
         vendorId: data.vendorId ?? null,
         itemGroupId: data.itemGroupId ?? null,
         branchId: data.branchId ?? null,
@@ -1805,6 +2129,65 @@ export class GsrnFormComponent {
           return acc;
         }, {});
         this.patchPoDetailsTable(data.po.PODetails, gsrnDetailsMap);
+      } else if (data.repairOrder || data.repairOrderId) {
+        this.repairOrderLines.clear();
+        (data.gsrnDetails || []).forEach((row: any, index: number) => {
+          const initialAmount = Number(row.amount ?? row.gsrnRate ?? 0);
+          const gsrnQty = Number(row.gsrnQty ?? 1);
+          const remarks = row.remarks || '';
+          const serialArray = this.extractSerialNumbers(row);
+          const rId = data.repairOrderId || data.repairOrder?.id;
+
+          const group = this.fb.group({
+            id: [row.id || null],
+            srNo: [row.srNo || index + 1],
+            orderId: [row.repairOrderId || rId || null],
+            itemId: [row.itemId, Validators.required],
+            item: [row.item || null],
+            itemCode: [row.itemCode || row.item?.itemCode || ''],
+            itemLabel: [row.itemLabel || row.item?.nameCode || ''],
+            itemSubGroupId: [row.itemSubGroupId || row.item?.itemSubGroupId || null],
+            itemGroupId: [row.itemGroupId || row.item?.itemGroupId || null],
+            itemDescription: [row.itemDescription || 'For Repair Order'],
+            poUom: [row.poUom || 'Each'],
+            poQuantity: [row.poQuantity || 1],
+            receivedQty: [row.receivedQty || 1],
+            balanceQty: [row.balanceQty || 0],
+            gsrnQty: [gsrnQty, [Validators.required, Validators.min(0)]],
+            gsrnUom: [row.gsrnUom || 'Each'],
+            gsrnRate: [row.gsrnRate || initialAmount, [Validators.min(0)]],
+            amount: [initialAmount, [Validators.required, Validators.min(0)]],
+            serialNumber: [serialArray[0] || ''],
+            itemStatusId: [row.itemStatusId ?? this.getAvailableStockStatusId(), Validators.required],
+            invStatusId: [row.invStatusId ?? this.getAvailableInventoryStatusId(), Validators.required],
+            stockStatus: [row.itemStatus?.nameCode || row.itemStatus?.status || ''],
+            inventoryStatus: [row.invStatus?.nameCode || ''],
+            remarks: [remarks],
+            serialNo: this.fb.control<string[]>(serialArray)
+          });
+
+          group.get('amount')?.valueChanges.subscribe(amt => {
+            const numAmt = Number(amt) || 0;
+            const qty = Number(group.get('gsrnQty')?.value) || 1;
+            const rate = qty > 0 ? (numAmt / qty) : numAmt;
+            group.patchValue({ gsrnRate: rate }, { emitEvent: false });
+          });
+
+          group.get('gsrnRate')?.valueChanges.subscribe(rate => {
+            const numRate = Number(rate) || 0;
+            const qty = Number(group.get('gsrnQty')?.value) || 1;
+            group.patchValue({ amount: numRate * qty }, { emitEvent: false });
+          });
+
+          group.get('serialNumber')?.valueChanges.subscribe((sn) => {
+            const val = (sn ?? '').trim();
+            group.patchValue({ serialNo: val ? [val] : [] }, { emitEvent: false });
+          });
+
+          this.repairOrderLines.push(group);
+        });
+      } else if (data.tyreOrder || data.tyreOrderId) {
+        // tyreOrderLines are already populated by loadTyreOrderDetail above
       } else {
         this.gsrnDetails.clear();
         (data.gsrnDetails || []).forEach((row: any, idx: number) => {
@@ -1817,6 +2200,15 @@ export class GsrnFormComponent {
           this.gsrnDetails.push(this.createGsrnDetailFormGroup({ ...row, itemLabel }, idx));
         });
       }
+
+      if (this.isReadOnly) {
+        this.gsrnForm.disable();
+        this.poDetailsTable.disable();
+        this.gsrnDetails.disable();
+        this.tyreOrderLines.disable();
+        this.repairOrderLines.disable();
+        this.gsrnDetailsInputForm.disable();
+      }
     });
   }
 
@@ -1826,6 +2218,7 @@ export class GsrnFormComponent {
   onReset(): void {
     this.selectedGsrnTypeOption = null;
     this.selectedTyreOrderOption = null;
+    this.selectedRepairOrderOption = null;
     this.selectedVendorOption = null;
     this.selectedBranchOption = null;
     this.selectedStoreOption = null;
@@ -1834,6 +2227,7 @@ export class GsrnFormComponent {
     this.gsrnForm.reset();
     this.gsrnDetails.clear();
     this.tyreOrderLines.clear();
+    this.repairOrderLines.clear();
     this.gsrnDetailsInputForm.reset();
     const availableId = this.getAvailableInventoryStatusId();
     if (availableId) {
@@ -1874,6 +2268,9 @@ export class GsrnFormComponent {
     } else if (this.isTyreOrderVisible) {
       // For Claim/Remould mode, must have tyre order lines and all must be valid
       return this.tyreOrderLines.length === 0 || !this.tyreOrderLines.controls.every(ctrl => ctrl.valid);
+    } else if (this.isRO) {
+      // For RO mode, must have repair order lines and all must be valid
+      return this.repairOrderLines.length === 0 || !this.repairOrderLines.controls.every(ctrl => ctrl.valid);
     } else {
       // For non-PO, must have at least one detail row
       return this.gsrnDetails.length === 0;

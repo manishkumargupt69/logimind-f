@@ -2,6 +2,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { PLATFORM_ID } from '@angular/core';
 import { Subject } from 'rxjs';
+import { ListStateService } from '@/shared/services/list-state.service';
 
 /**
  * Canonical localStorage / sessionStorage key names used across the entire
@@ -61,6 +62,7 @@ export interface CtxThemePayload {
 @Injectable({ providedIn: 'root' })
 export class SessionContextService {
   private readonly platformId = inject(PLATFORM_ID);
+  private readonly listStateService = inject(ListStateService);
 
   // ── Reactive signals ──────────────────────────────────────────────────────
   readonly companyId    = signal<string>('');
@@ -117,6 +119,7 @@ export class SessionContextService {
 
   setCompany(id: string, name: string, broadcast = false): void {
     if (!isPlatformBrowser(this.platformId)) return;
+    this.listStateService.clearAll();
     localStorage.setItem(SESSION_KEYS.COMPANY_ID,   id   || '');
     localStorage.setItem(SESSION_KEYS.COMPANY_NAME, name || '');
     this.companyId.set(  id   || '');
@@ -126,6 +129,7 @@ export class SessionContextService {
 
   setBranch(id: string, code: string, broadcast = false): void {
     if (!isPlatformBrowser(this.platformId)) return;
+    this.listStateService.clearAll();
     localStorage.setItem(SESSION_KEYS.BRANCH_ID,   id   || '');
     localStorage.setItem(SESSION_KEYS.BRANCH_CODE, code || '');
     this.branchId.set(  id   || '');
@@ -135,6 +139,7 @@ export class SessionContextService {
 
   setRole(id: string, name: string, broadcast = false): void {
     if (!isPlatformBrowser(this.platformId)) return;
+    this.listStateService.clearAll();
     const roleObj: CtxRolePayload = { roleId: id || '', role: name || '' };
     localStorage.setItem(SESSION_KEYS.ROLE, JSON.stringify(roleObj));
     this.roleId.set(  id   || '');
@@ -144,6 +149,7 @@ export class SessionContextService {
 
   setYear(year: string, broadcast = false): void {
     if (!isPlatformBrowser(this.platformId)) return;
+    this.listStateService.clearAll();
     localStorage.setItem(SESSION_KEYS.YEAR, year || '');
     this.year.set(year || '');
     if (broadcast) this._broadcast?.('ctx/year', { year } satisfies CtxYearPayload);
@@ -151,6 +157,7 @@ export class SessionContextService {
 
   setLanguage(code: string, broadcast = false): void {
     if (!isPlatformBrowser(this.platformId)) return;
+    this.listStateService.clearAll();
     localStorage.setItem(SESSION_KEYS.LANGUAGE_CODE, code || '');
     this.languageCode.set(code || '');
     if (broadcast) this._broadcast?.('ctx/language', { languageCode: code } satisfies CtxLanguagePayload);
@@ -186,6 +193,7 @@ export class SessionContextService {
    * in-memory state stays consistent with the cleared storage.
    */
   clearContext(): void {
+    this.listStateService.clearAll();
     this.companyId.set('');
     this.companyName.set('');
     this.branchId.set('');
