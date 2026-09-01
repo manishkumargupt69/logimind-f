@@ -2507,44 +2507,152 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     return str.toString().trim();
   }
 
+  private readonly SESSION_KEY = 'job_sheet_form_session';
+
   private isEditableJobSheetStatus(_statusStr: string): boolean {
     return true;
+  }
+
+  private saveSessionData(data: Partial<{
+    jobSheetId: string | null;
+    initialValue: any;
+    returnUrl: string;
+    viewOnly: boolean;
+    isEditMode: boolean;
+    currentStep: number;
+  }>): void {
+    try {
+      const existing = this.getSessionData() || {
+        jobSheetId: this.store.jobSheetId(),
+        initialValue: this.store.initialValue() || {},
+        returnUrl: this.returnUrl || '/fleet-maintenance/job-sheet',
+        viewOnly: this.viewOnly,
+        isEditMode: this.store.isEditMode(),
+        currentStep: this.store.currentStep()
+      };
+      const merged = {
+        ...existing,
+        ...data,
+        initialValue: data.initialValue !== undefined ? data.initialValue : existing.initialValue
+      };
+      sessionStorage.setItem(this.SESSION_KEY, JSON.stringify(merged));
+    } catch (e) {
+      console.error('Failed to save job sheet session data', e);
+    }
+  }
+
+  private getSessionData(): {
+    jobSheetId: string | null;
+    initialValue: any;
+    returnUrl: string;
+    viewOnly: boolean;
+    isEditMode: boolean;
+    currentStep: number;
+  } | null {
+    try {
+      const raw = sessionStorage.getItem(this.SESSION_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) {
+      console.error('Failed to parse job sheet session data', e);
+      return null;
+    }
+  }
+
+  private clearSessionData(): void {
+    try {
+      sessionStorage.removeItem(this.SESSION_KEY);
+    } catch (e) {
+      console.error('Failed to clear job sheet session data', e);
+    }
   }
 
   private resolveNavigationState(): void {
     if (this.jobSheetId) {
       this.store.isReadOnly.set(this.viewOnly);
       this.loadDetail(this.jobSheetId);
+      this.saveSessionData({
+        jobSheetId: this.jobSheetId,
+        viewOnly: this.viewOnly,
+        returnUrl: this.returnUrl,
+        isEditMode: true
+      });
       return;
     }
 
     const routeId = this.route.snapshot.paramMap.get('id');
     const queryId = this.route.snapshot.queryParams['id'];
+    const historyInfo = (window?.history?.state?.info) || (window?.history?.state);
+    const navInfo = this.navInfo || (historyInfo?.initialValue ? historyInfo : null);
 
-    if (this.navInfo) {
-      this.store.initialValue.set(this.navInfo.initialValue || {});
-      this.returnUrl = this.navInfo.returnUrl || this.route.snapshot.queryParams['returnUrl'] || '/fleet-maintenance/job-sheet';
-      const initialStatusStr = this.getStatusString(this.navInfo.initialValue);
+    if (navInfo && (navInfo.initialValue || navInfo.id)) {
+      const initialVal = navInfo.initialValue || navInfo;
+      this.store.initialValue.set(initialVal || {});
+      this.returnUrl = navInfo.returnUrl || this.route.snapshot.queryParams['returnUrl'] || '/fleet-maintenance/job-sheet';
+      const initialStatusStr = this.getStatusString(initialVal);
       const isEditableInitial = this.isEditableJobSheetStatus(initialStatusStr);
-      this.viewOnly = !!this.navInfo.viewOnly || !isEditableInitial;
+      this.viewOnly = !!navInfo.viewOnly || !isEditableInitial;
       this.store.isReadOnly.set(this.viewOnly);
-      this.store.isEditMode.set(this.store.initialValue() && Object.keys(this.store.initialValue()).length > 0);
 
-      const id = this.store.initialValue()?.id || routeId || queryId;
+      const hasInitialData = initialVal && Object.keys(initialVal).length > 0;
+      const id = initialVal?.id || routeId || queryId;
+      const isEditMode = !!(hasInitialData && id);
+      this.store.isEditMode.set(isEditMode);
+
       if (id) {
+        this.saveSessionData({
+          jobSheetId: id,
+          initialValue: initialVal,
+          returnUrl: this.returnUrl,
+          viewOnly: this.viewOnly,
+          isEditMode: true,
+          currentStep: 1
+        });
         this.loadDetail(id);
-      } else if (this.isEditMode) {
-        this.patchJobSheetForm(this.store.initialValue());
+      } else if (hasInitialData) {
+        this.saveSessionData({
+          jobSheetId: null,
+          initialValue: initialVal,
+          returnUrl: this.returnUrl,
+          viewOnly: this.viewOnly,
+          isEditMode: true,
+          currentStep: 1
+        });
+        this.patchJobSheetForm(initialVal);
+      } else {
+        this.clearSessionData();
       }
     } else {
-      this.returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/fleet-maintenance/job-sheet';
-      const urlSegments = this.router.url.split('/');
-      const queryMode = this.route.snapshot.queryParams['mode'];
-      this.viewOnly = urlSegments.includes('view') || queryMode === 'view' || this.route.snapshot.queryParams['viewOnly'] === 'true';
-      this.store.isReadOnly.set(this.viewOnly);
+      // ── Handle Browser Reload / Direct Navigation with Session Persistence ──
+      const sessionData = this.getSessionData();
+      const id = routeId || queryId || sessionData?.jobSheetId || sessionData?.initialValue?.id;
 
-      const id = routeId || queryId;
-      if (id) this.loadDetail(id);
+      if (sessionData && (sessionData.jobSheetId || sessionData.initialValue?.id || sessionData.isEditMode)) {
+        this.returnUrl = sessionData.returnUrl || this.route.snapshot.queryParams['returnUrl'] || '/fleet-maintenance/job-sheet';
+        this.viewOnly = sessionData.viewOnly ?? (this.route.snapshot.queryParams['viewOnly'] === 'true');
+        this.store.isReadOnly.set(this.viewOnly);
+        this.store.isEditMode.set(sessionData.isEditMode ?? true);
+        this.store.initialValue.set(sessionData.initialValue || {});
+
+        if (sessionData.currentStep && sessionData.currentStep >= 1 && sessionData.currentStep <= this.totalSteps) {
+          this.store.currentStep.set(sessionData.currentStep);
+        }
+
+        if (id) {
+          this.loadDetail(id);
+        } else if (sessionData.initialValue && Object.keys(sessionData.initialValue).length > 0) {
+          this.patchJobSheetForm(sessionData.initialValue);
+        }
+      } else {
+        this.returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/fleet-maintenance/job-sheet';
+        const urlSegments = this.router.url.split('/');
+        const queryMode = this.route.snapshot.queryParams['mode'];
+        this.viewOnly = urlSegments.includes('view') || queryMode === 'view' || this.route.snapshot.queryParams['viewOnly'] === 'true';
+        this.store.isReadOnly.set(this.viewOnly);
+
+        if (id) {
+          this.loadDetail(id);
+        }
+      }
     }
   }
 
@@ -2564,8 +2672,16 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         } else {
           this.store.setReadOnly(this.viewOnly);
         }
-        this.store.initialValue.set({ ...this.store.initialValue(), ...normalizedDetail });
+        const mergedInitial = { ...this.store.initialValue(), ...normalizedDetail };
+        this.store.initialValue.set(mergedInitial);
         this.store.isEditMode.set(true);
+        this.saveSessionData({
+          jobSheetId: id,
+          initialValue: mergedInitial,
+          returnUrl: this.returnUrl,
+          viewOnly: this.viewOnly,
+          isEditMode: true
+        });
         this.patchJobSheetForm(this.store.initialValue());
       },
       error: () => {
@@ -3096,7 +3212,16 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
           const createdId = createdData.id || res?.id || this.store.jobSheetId();
           this.store.jobSheetId.set(createdId);
           this.store.isEditMode.set(true);
-          this.store.initialValue.set({ ...this.store.initialValue(), ...payload, ...createdData });
+          const updatedInitial = { ...this.store.initialValue(), ...payload, ...createdData };
+          this.store.initialValue.set(updatedInitial);
+          this.saveSessionData({
+            jobSheetId: createdId,
+            initialValue: updatedInitial,
+            returnUrl: this.returnUrl,
+            viewOnly: this.viewOnly,
+            isEditMode: true,
+            currentStep: this.store.currentStep()
+          });
           if (createdData.jobSheetNumber) {
             this.jobSheetForm.patchValue({ basic_info: { jobSheetNumber: createdData.jobSheetNumber } }, { emitEvent: false });
           }
@@ -3621,6 +3746,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
   private navigateToStep(step: number): void {
     if (step >= 1 && step <= this.totalSteps) {
       this.store.currentStep.set(step);
+      this.saveSessionData({ currentStep: step });
       if (step === 3) this.loadOrmsIfNeeded(false);
       if (step === 4 || step === 8) {
         this.loadPmScheduleIfNeeded();
@@ -3648,7 +3774,10 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       if (step === 6 && !this.store.isFormValidUpToCurrentStep()) return;
     }
 
-    const nav = () => this.router.navigate([this.returnUrl?.split('?')?.[0]]);
+    const nav = () => {
+      this.clearSessionData();
+      this.router.navigate([this.returnUrl?.split('?')?.[0]]);
+    };
 
     const extraPayload = isSubmit ? { submit: true } : undefined;
     const showMessageAndNav = () => {
@@ -3662,6 +3791,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
   }
 
   onCancel(): void {
+    this.clearSessionData();
     if (this.cancelClicked.observed) {
       this.cancelClicked.emit();
     } else {
