@@ -361,9 +361,21 @@ export class JobSheetFacadeService {
 
   /**
    * Load preventive schedule items for a vehicle model name.
+   * @deprecated Use getPreventiveWorkItems instead.
    */
   getPreventiveScheduleForVehicle(modelName: string, kmRun: number = 0, calculatedDays: number | null = null): Observable<any[]> {
     return this.jobSheetService.getPreventiveScheduleByModelId(modelName, kmRun, calculatedDays).pipe(
+      map(res => res?.data?.data || []),
+      catchError(() => of([]))
+    );
+  }
+
+  /**
+   * Fetch preventive work items directly from the new PREVENTIVE_WORK_ITEMS API.
+   * Returns the data array from data.data.
+   */
+  getPreventiveWorkItems(vehicleId: string, currentKm: number, currentDate: string): Observable<any[]> {
+    return this.jobSheetService.getPreventiveWorkItems(vehicleId, currentKm, currentDate).pipe(
       map(res => res?.data?.data || []),
       catchError(() => of([]))
     );
