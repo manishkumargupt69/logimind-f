@@ -267,10 +267,11 @@ export class TripExecutionDetailComponent implements OnInit {
   selectedGhuForDamage = signal<string>('');
   selectedCnForDamage = signal<string>('');
   isMarkingDamage = signal<boolean>(false);
-  damageDialogData = {
+  damageDialogData: { damageRemark: string; damageType: string; damageSeverity: string; incidentDateTime?: Date | null } = {
     damageRemark: '',
     damageType: 'Package',
-    damageSeverity: 'Minor'
+    damageSeverity: 'Minor',
+    incidentDateTime: new Date()
   };
 
   // DEPS dialog states
@@ -806,6 +807,7 @@ export class TripExecutionDetailComponent implements OnInit {
   }
 
   openBulkGhuActionDialog(actionType: 'LOAD' | 'UNLOAD'): void {
+    this.maxDate = new Date();
     const tripId = this.selectedTrip?.id;
     const routeSegment = this.selectedSegment();
     if (!tripId || !routeSegment) return;
@@ -926,12 +928,10 @@ export class TripExecutionDetailComponent implements OnInit {
     return this.currentSegmentCnList.some(cnItem => this.isCnRowActionVisible(cnItem, actionType));
   }
 
-  get maxDate(): Date {
-    return new Date();
-  }
+  maxDate: Date = new Date();
 
-  // Open Action Form Dialog (Top Arrive/Departure or Row Load/Unload)
   openTripExecutionActionDialog(routeSegment: TripRouteSegment, actionType: TripExecutionActionType, targetCnNumber?: string): void {
+    this.maxDate = new Date();
     const tripId = this.selectedTrip?.id;
 
     if (!tripId) {
@@ -1009,7 +1009,7 @@ export class TripExecutionDetailComponent implements OnInit {
       if (existingEvent?.remarks) this.tripExecutionActionForm.controls.remarks.setValue(existingEvent.remarks);
       this.tripExecutionActionForm.controls.eventDateTime.setValidators([Validators.required]);
       this.tripExecutionActionForm.controls.eventDateTime.setValue(
-        this.getSegmentActionDate(routeSegment, actionType) || new Date()
+        this.getSegmentActionDate(routeSegment, actionType) || this.maxDate
       );
       this.tripExecutionActionForm.controls.eventDateTime.updateValueAndValidity();
       if (alreadySaved) {
@@ -1059,11 +1059,11 @@ export class TripExecutionDetailComponent implements OnInit {
       cnNumber: this.fb.nonNullable.control(cnNumber),
       totalPackages: this.fb.control<number | null>(totalPackages ?? null),
       loadDateTime: this.fb.control<Date | null>(
-        actionType === 'LOAD' ? (this.toOptionalDate(existingEvent?.eventDateTime) || new Date()) : null
+        actionType === 'LOAD' ? (this.toOptionalDate(existingEvent?.eventDateTime) || this.maxDate) : null
       ),
       loadQty: this.fb.control<number | null>(loadQtyVal),
       unloadDateTime: this.fb.control<Date | null>(
-        actionType === 'UNLOAD' ? (this.toOptionalDate(existingEvent?.eventDateTime) || new Date()) : null
+        actionType === 'UNLOAD' ? (this.toOptionalDate(existingEvent?.eventDateTime) || this.maxDate) : null
       ),
       unloadQty: this.fb.control<number | null>(unloadQtyVal),
       podOk: this.fb.nonNullable.control(actionType === 'UNLOAD' ? existingEvent?.podOk !== false : true),
@@ -1357,6 +1357,7 @@ export class TripExecutionDetailComponent implements OnInit {
   }
 
   openDepsDialog(ghu: string, cnNumber: string, type: 'Damage' | 'Pilferage'): void {
+    this.maxDate = new Date();
     console.log('openDepsDialog called with:', { ghu, cnNumber, type });
     this.selectedGhuForDamage.set(ghu);
     this.selectedCnForDamage.set(cnNumber);
@@ -1367,7 +1368,8 @@ export class TripExecutionDetailComponent implements OnInit {
     this.damageDialogData = {
       damageRemark: '',
       damageType: '',
-      damageSeverity: ''
+      damageSeverity: '',
+      incidentDateTime: this.maxDate
     };
     this.showDamageDialog.set(true);
     this.cdr.markForCheck();
@@ -1431,9 +1433,16 @@ export class TripExecutionDetailComponent implements OnInit {
     
     if (!cnNumber || !ghu) return;
 
-    if (!this.damageDialogData.damageRemark || !this.damageDialogData.damageType || !this.damageDialogData.damageSeverity) {
+    if (!this.damageDialogData.damageRemark || !this.damageDialogData.damageType || !this.damageDialogData.damageSeverity || !this.damageDialogData.incidentDateTime) {
       this.utilityService.showWarn(
         this.t('errorMessages.requiredValidation', 'Please fill all required fields.')
+      );
+      return;
+    }
+
+    if (this.depsImages().length === 0) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.depsImageRequired', 'Please upload at least one document.')
       );
       return;
     }
@@ -1449,6 +1458,7 @@ export class TripExecutionDetailComponent implements OnInit {
       damageRemark: this.damageDialogData.damageRemark,
       damageType: this.damageDialogData.damageType,
       damageSeverity: this.damageDialogData.damageSeverity,
+      incidentDateTime: this.damageDialogData.incidentDateTime ? this.toIsoDateTime(this.damageDialogData.incidentDateTime) : null,
       depsType: type
     };
 

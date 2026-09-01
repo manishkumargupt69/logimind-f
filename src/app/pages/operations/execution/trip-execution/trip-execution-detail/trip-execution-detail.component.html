@@ -509,10 +509,10 @@
 
 <!-- Mark Damage / Pilferage Dialog -->
 <p-dialog [visible]="showDamageDialog()" [modal]="true" [closable]="!isMarkingDamage()" [draggable]="true" [resizable]="true" position="top"
-  [style]="{ width: '650px', minWidth: '400px' }" [header]="t('dialogs.markDeps', 'Mark DEPS Case') + ' - ' + selectedGhuForDamage()"
+  [style]="{ width: '550px', minWidth: '400px' }" [header]="t('dialogs.markDeps', 'Mark DEPS Case') + ' - ' + selectedGhuForDamage()"
   (visibleChange)="showDamageDialog.set($event)" (onHide)="closeDamageDialog()">
 
-  <div class="flex flex-col gap-3 p-2">
+  <div class="grid grid-cols-2 gap-3 p-2">
     <div class="form-field">
       <label class="form-label">{{ t('label.docNumber', 'Doc Number') }}</label>
       <input pInputText [value]="selectedCnForDamage()" [disabled]="true" class="w-full" />
@@ -533,6 +533,14 @@
     </div>
 
     <div class="form-field">
+      <label class="form-label">{{ t('label.incidentDate', 'Incident Date') }} <span class="text-red-500">*</span></label>
+      <p-datepicker [(ngModel)]="damageDialogData.incidentDateTime" [showTime]="true"
+        [showIcon]="true" dateFormat="dd-M-yy" [maxDate]="maxDate" [showOnFocus]="false" [hourFormat]="'12'"
+        [placeholder]="t('placeholder.selectDate', 'Select Date & Time')" appendTo="body" class="w-full" styleClass="w-full">
+      </p-datepicker>
+    </div>
+
+    <div class="form-field">
       <label class="form-label">{{ t('label.incidentType', 'Incident Type') }} <span class="text-red-500">*</span></label>
       <app-lazy-dropdown [(ngModel)]="damageDialogData.damageType"
         [endpoint]="quickCodeUrl" [payload]="depsTypePayload()"
@@ -550,15 +558,15 @@
       </app-lazy-dropdown>
     </div>
 
-    <div class="form-field">
+    <div class="form-field col-span-2">
       <label class="form-label">{{ t('label.remarks', 'Remarks') }} <span class="text-red-500">*</span></label>
       <textarea pTextarea [(ngModel)]="damageDialogData.damageRemark" rows="3"
         [placeholder]="t('placeholder.enterRemarks', 'Enter remarks...')" class="w-full">
       </textarea>
     </div>
 
-    <div class="form-field">
-      <label class="form-label">{{ t('label.uploadImages', 'Upload Images') }}</label>
+    <div class="form-field col-span-2">
+      <label class="form-label">{{ t('label.uploadImages', 'Upload Images') }} <span class="text-red-500">*</span></label>
       <app-simple-document-upload [config]="imageUploadConfig" [existingFiles]="depsImages()" (filesChange)="onDepsImagesChange($event)">
       </app-simple-document-upload>
     </div>
@@ -571,7 +579,7 @@
       </p-button>
       <p-button [label]="t('buttons.confirm', 'Confirm')" icon="pi pi-check" styleClass="p-button-danger"
         [loading]="isMarkingDamage()"
-        [disabled]="!damageDialogData.damageRemark || !damageDialogData.damageType || !damageDialogData.damageSeverity || isMarkingDamage()"
+        [disabled]="!damageDialogData.incidentDateTime || !damageDialogData.damageRemark || !damageDialogData.damageType || !damageDialogData.damageSeverity || isMarkingDamage()"
         (onClick)="confirmDamage()">
       </p-button>
     </div>
