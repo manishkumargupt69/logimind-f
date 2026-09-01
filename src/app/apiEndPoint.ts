@@ -1438,3 +1438,11 @@ export const DEPS_ENDPOINTS = {
     GET_DETAIL: 'deps/details-deps',
     BY_CN: 'deps/by-cn',
 }
+
+export const MATERIAL_REQUEST_ENDPOINTS = {
+    ADD: 'materialRequest/add-mr',
+    GET_ALL: 'materialRequest/search-mr',
+    UPDATE: 'materialRequest/update-mr',
+    GET_DETAIL: 'materialRequest/details-mr',
+    DELETE: 'materialRequest/delete-mr'
+}
