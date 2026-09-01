@@ -291,29 +291,6 @@ export class MasterFormComponent implements OnInit {
         }
       }
     },
-    'PR': {
-      endpoint: 'pr/details-pr',
-      payload: {
-        include: {
-          department: { select: { nameCode: true } },
-          priority: { select: { codeValue: true } },
-          status: { select: { codeValue: true } },
-          itemGroup: { select: { nameCode: true } },
-          requiredBranch: {
-            select: {
-              nameCode: true
-            }
-          },
-          prDetails: {
-            include: {
-              itemSubGroup: { select: { nameCode: true } },
-              item: { select: { nameCode: true } },
-              preferredVendor: { select: { nameCode: true } }
-            }
-          }
-        },
-      }
-    },
     'rfq': {
       endpoint: 'rfq/details-rfq',
       payload: {

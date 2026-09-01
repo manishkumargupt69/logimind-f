@@ -349,7 +349,7 @@ export class SortableFilterTableComponent implements OnChanges, OnInit, AfterVie
   private rawDisplayValue(col: SortableFilterColumn, row: any): string {
     if (col.getValue) { try { return col.getValue(row) ?? ''; } catch { return ''; } }
     const v = (row && typeof row.get === 'function') ? row.get(col.key)?.value : row?.[col.key];
-    return v != null ? String(v) : '';
+    return (v != null && typeof v !== 'object') ? String(v) : '';
   }
 
   getEmptyColspan(): number {
