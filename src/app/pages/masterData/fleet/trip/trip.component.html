@@ -1490,7 +1490,7 @@
   </div>
 
   <div *ngIf="getDeclinedCount(data.suppliers || []) > 0" class="brd-declined">
-    <span class="brd-declined__label">Not interested:</span>
+    <span class="brd-declined__label">Not Responded:</span>
     <ng-container *ngFor="let vendor of data.suppliers">
       <span *ngIf="!vendor.interested || vendor.response === null" class="brd-declined__chip">{{ vendor.vendorName
         }}</span>
@@ -1646,7 +1646,7 @@
   </div>
 
   <div *ngIf="getDeclinedVendorsForDetails(data.details).length > 0" class="brd-declined">
-    <span class="brd-declined__label">Not interested:</span>
+    <span class="brd-declined__label">Not Responded:</span>
     <ng-container *ngFor="let vendor of getDeclinedVendorsForDetails(data.details)">
       <span class="brd-declined__chip">{{ vendor.vendorName }}</span>
     </ng-container>
@@ -2394,7 +2394,7 @@
   </div>
 
   <div *ngIf="getViewDeclinedCount(data.suppliers || []) > 0" class="brd-declined" style="margin-top:0.6rem;">
-    <span class="brd-declined__label">Not interested / Pending:</span>
+    <span class="brd-declined__label">Not Responded / Pending:</span>
     <ng-container *ngFor="let vendor of data.suppliers">
       <span *ngIf="!vendor.interested || vendor.response === null" class="brd-declined__chip">{{ vendor.vendorName
         }}</span>
@@ -2521,7 +2521,7 @@
   </div>
 
   <div *ngIf="getDeclinedVendorsForDetails(data.details).length > 0" class="brd-declined" style="margin-top:0.6rem;">
-    <span class="brd-declined__label">Not interested:</span>
+    <span class="brd-declined__label">Not Responded:</span>
     <ng-container *ngFor="let vendor of getDeclinedVendorsForDetails(data.details)">
       <span class="brd-declined__chip">{{ vendor.vendorName }}</span>
     </ng-container>
@@ -2597,7 +2597,7 @@
                 <td class="vtd-td--nowrap">
                   <span class="vtd-interest-chip" [class.vtd-interest-chip--yes]="s.interested"
                     [class.vtd-interest-chip--no]="!s.interested">
-                    {{ s.interested ? 'Interested' : 'Not Interested' }}
+                    {{ s.interested ? 'Interested' : 'Not Responded' }}
                   </span>
                 </td>
               </tr>
@@ -2707,7 +2707,7 @@
                 <td class="vtd-td--nowrap">
                   <span class="vtd-interest-chip" [class.vtd-interest-chip--yes]="s.interested"
                     [class.vtd-interest-chip--no]="!s.interested">
-                    {{ s.interested ? 'Interested' : 'Not Interested' }}
+                    {{ s.interested ? 'Interested' : 'Not Responded' }}
                   </span>
                 </td>
               </tr>
@@ -2799,7 +2799,7 @@
                 <td class="vtd-td--nowrap">
                   <span class="vtd-interest-chip" [class.vtd-interest-chip--yes]="s.interested"
                     [class.vtd-interest-chip--no]="!s.interested">
-                    {{ s.interested ? 'Interested' : 'Not Interested' }}
+                    {{ s.interested ? 'Interested' : 'Not Responded' }}
                   </span>
                 </td>
               </tr>
