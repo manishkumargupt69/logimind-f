@@ -816,6 +816,8 @@ export class TripExecutionDetailComponent implements OnInit {
     }
 
     this.currentAction.set(actionType);
+    this.currentGhuCnNumber.set('');
+    this.availableGhusForCurrentCn.set([]);
     this.resetTripExecutionActionForm();
     
     // Prefill current date/time
@@ -965,6 +967,8 @@ export class TripExecutionDetailComponent implements OnInit {
      this.showTripExecutionActionDialog.set(false);
      this.showPodUploadDialog.set(false);
      this.currentPodUploadCnNumber.set(null);
+     this.currentGhuCnNumber.set('');
+     this.availableGhusForCurrentCn.set([]);
      this.currentAction.set(null);
      this.loading.set(false);
      this.resetTripExecutionActionForm();
