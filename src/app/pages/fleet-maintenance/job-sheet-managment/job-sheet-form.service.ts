@@ -401,6 +401,18 @@ export class JobSheetFormService {
   // ── Preventive Schedule ────────────────────────────────────────────────────
 
   /**
+   * Fetch preventive work items for a given vehicle using the new PREVENTIVE_WORK_ITEMS API.
+   * Payload: { vehicleId, currentKm, currentDate }  (currentDate = vehicleInDate)
+   */
+  getPreventiveWorkItems(vehicleId: string, currentKm: number, currentDate: string): Observable<any> {
+    return this.apiClient.post<any>(JOB_SHEET_MANAGMENT_ENDPOINTS.PREVENTIVE_WORK_ITEMS, {
+      vehicleId,
+      currentKm,
+      currentDate
+    });
+  }
+
+  /**
    * Fetch preventive schedule records filtered by modelName.
    * Returns the full details array including workItem and workGroup for display.
    */

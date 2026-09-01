@@ -35,41 +35,45 @@
 
       <thead>
         <tr>
-          <th *ngFor="let col of columns"
-            [style.min-width]="col.minWidth"
-            [class.sft-th--center]="col.align === 'center'"
-            [class.sft-th--right]="col.align === 'right'">
+          <th *ngFor="let column of columns"
+            [style.min-width]="column.minWidth"
+            [class.sft-th--center]="column.align === 'center'"
+            [class.sft-th--right]="column.align === 'right'"
+            [class.sft-th--sortable]="column.sortable !== false"
+            (click)="column.sortable !== false ? toggleSort(column.key, $event) : null">
 
             <!-- Label + sort icon + filter icon — all in one flex row -->
             <div class="sft-th-inner">
 
-              <!-- Header label (click = sort, same as AG Grid custom header) -->
+              <!-- Header label -->
               <span class="sft-th-label"
-                [title]="col.header"
-                [class.sft-th-label--sortable]="col.sortable !== false"
-                (click)="col.sortable !== false ? toggleSort(col.key, $event) : null">
-                {{ col.header }}
+                [title]="column.header"
+                [class.sft-th-label--sortable]="column.sortable !== false">
+                {{ column.header }}
               </span>
 
-              <!-- Sort icon -->
-              <button *ngIf="col.sortable !== false"
-                class="sft-icon-btn"
+              <!-- Sort icon & multi-sort priority badge -->
+              <button *ngIf="column.sortable !== false"
+                class="sft-icon-btn sft-sort-btn"
                 type="button"
-                [pTooltip]="getSortTooltip(col)"
+                [pTooltip]="getSortTooltip(column)"
                 tooltipPosition="top"
-                (click)="toggleSort(col.key, $event)">
-                <i [ngClass]="getSortIconClass(col.key)"></i>
+                (click)="toggleSort(column.key, $event)">
+                <i [ngClass]="getSortIconClass(column.key)"></i>
+                <span *ngIf="getSortOrderBadge(column.key)" class="sft-sort-badge">
+                  {{ getSortOrderBadge(column.key) }}
+                </span>
               </button>
 
               <!-- Filter icon button (matches AG Grid custom header filter icon) -->
-              <button *ngIf="col.filterable !== false"
+              <button *ngIf="column.filterable !== false"
                 class="sft-icon-btn"
                 type="button"
-                [class.sft-icon-btn--filtered]="isFiltered(col.key)"
-                [pTooltip]="isFiltered(col.key) ? ('Active filter: ' + getFilterValue(col.key)) : ('Filter ' + col.header)"
+                [class.sft-icon-btn--filtered]="isFiltered(column.key)"
+                [pTooltip]="isFiltered(column.key) ? ('Active filter: ' + getFilterValue(column.key)) : ('Filter ' + column.header)"
                 tooltipPosition="top"
-                (click)="onFilterIconClick(col.key, $event)">
-                <i [ngClass]="isFiltered(col.key) ? 'pi pi-filter' : 'pi pi-filter-slash'"></i>
+                (click)="onFilterIconClick(column.key, $event)">
+                <i [ngClass]="isFiltered(column.key) ? 'pi pi-filter' : 'pi pi-filter-slash'"></i>
               </button>
 
             </div>
@@ -86,25 +90,25 @@
 
       <tbody>
         <!-- Data rows (paginated/filtered/sorted) -->
-        <tr *ngFor="let pr of displayedRows; let ri = index; let isLast = last; let isFirst = first; trackBy: trackByOrigIdx">
-          <td *ngFor="let col of columns; let ci = index"
-            [class.sft-td--center]="col.align === 'center'"
-            [class.sft-td--right]="col.align === 'right'"
-            [class.sft-td--nowrap]="col.wrap === false">
-            <ng-container *ngIf="cellTemplates && cellTemplates[col.key]; else defaultCell">
+        <tr *ngFor="let processedRow of displayedRows; let rowIndex = index; let isLast = last; let isFirst = first; trackBy: trackByOriginalIndex">
+          <td *ngFor="let column of columns; let columnIndex = index"
+            [class.sft-td--center]="column.align === 'center'"
+            [class.sft-td--right]="column.align === 'right'"
+            [class.sft-td--nowrap]="column.wrap === false">
+            <ng-container *ngIf="cellTemplates && cellTemplates[column.key]; else defaultCell">
               <ng-container
-                *ngTemplateOutlet="cellTemplates[col.key]; context: { $implicit: pr.row, origIdx: pr.originalIndex, displayValue: pr.displayValues[ci], col: col, key: col.key, isLast: isLast, isFirst: isFirst, rowIndex: ri }">
+                *ngTemplateOutlet="cellTemplates[column.key]; context: { $implicit: processedRow.row, origIdx: processedRow.originalIndex, displayValue: processedRow.displayValues[columnIndex], col: column, key: column.key, isLast: isLast, isFirst: isFirst, rowIndex: rowIndex }">
               </ng-container>
             </ng-container>
             <ng-template #defaultCell>
-              {{ pr.displayValues[ci] }}
+              {{ processedRow.displayValues[columnIndex] }}
             </ng-template>
           </td>
           <td *ngIf="actionTemplate"
             [class.sft-td--action]="true"
             [class.sft-td--frozen-right]="frozenActionColumn">
             <ng-container
-              *ngTemplateOutlet="actionTemplate; context: { $implicit: pr.row, origIdx: pr.originalIndex, isLast: isLast, isFirst: isFirst, rowIndex: ri }">
+              *ngTemplateOutlet="actionTemplate; context: { $implicit: processedRow.row, origIdx: processedRow.originalIndex, isLast: isLast, isFirst: isFirst, rowIndex: rowIndex }">
             </ng-container>
           </td>
         </tr>
@@ -137,21 +141,21 @@
     <div class="sft-popup">
       <div class="sft-popup__title">
         <i class="pi pi-filter sft-popup__title-icon"></i>
-        {{ getActiveColHeader() }}
+        {{ getActiveColumnHeader() }}
       </div>
       <input type="text"
         class="sft-popup-input"
         pInputText
-        [ngModel]="getPendingFilterValue(activeFilterCol)"
-        (ngModelChange)="onFilterTyped(activeFilterCol, $event)"
+        [ngModel]="getPendingFilterValue(activeFilterColumnKey)"
+        (ngModelChange)="onFilterTyped(activeFilterColumnKey, $event)"
         [placeholder]="t('placeholder.typeToFilter', 'Type to filter...')" />
       <button
         type="button" pButton
         icon="pi pi-filter-slash"
         [label]="t('buttons.clear', 'Clear')"
         class="p-button-text p-button-sm p-button-danger sft-popup__clear-btn"
-        [disabled]="!getPendingFilterValue(activeFilterCol)"
-        (click)="clearFilter(activeFilterCol)">
+        [disabled]="!getPendingFilterValue(activeFilterColumnKey)"
+        (click)="clearFilter(activeFilterColumnKey)">
       </button>
     </div>
   </p-popover>

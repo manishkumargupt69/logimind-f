@@ -436,14 +436,14 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         ? item.scheduleDetail.mandatory
         : (sched?.mandatory || false));
 
-    // Baseline details
+    // Baseline details — use ?? null (not || null) so numeric 0 and ISO date strings are preserved
     const initialDueStatus = {
       lastJobKmRun: (item?.lastJobKmRun !== undefined && item?.lastJobKmRun !== null) ? item.lastJobKmRun : null,
       lastJobDate: item?.lastJobDate || null,
-      dueKm: item?.dueKm || null,
+      dueKm: (item?.dueKm !== undefined && item?.dueKm !== null) ? item.dueKm : null,
       dueDate: item?.dueDate || null,
-      overdueKm: item?.overdueKm || null,
-      overdueDays: item?.overdueDays || null,
+      overdueKm: (item?.overdueKm !== undefined && item?.overdueKm !== null) ? item.overdueKm : null,
+      overdueDays: (item?.overdueDays !== undefined && item?.overdueDays !== null) ? item.overdueDays : null,
       isDue: item?.selected ?? false
     };
 
@@ -1361,15 +1361,6 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     if (this.store.materialForm.invalid) return;
 
     const formVal = this.store.materialForm.getRawValue();
-
-    // Prevent adding material if available quantity (stockQty) is 0 or less
-    const availQtyVal = Number(formVal.availableQty) || 0;
-    if (availQtyVal <= 0) {
-      this.utilityService.showWarn(
-        this.t('errorMessages.materialAvailableQtyZero', 'Selected material cannot be added because Available Quantity is 0.')
-      );
-      return;
-    }
 
     // Duplicate material row safeguard
     const isDuplicate = this.materials.controls.some((ctrl, i) => {
@@ -2501,7 +2492,6 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     }
 
     this.cdr.markForCheck();
-    this.loadPmScheduleIfNeeded();
   }
 
   private getStatusString(source: any): string {
@@ -2940,203 +2930,104 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
     if (!vehicleId) return;
 
+    // Guard: if already loaded and not forcing a resync, skip
     if (this.store.pmScheduleLoaded) return;
 
-    const vehicleOpt = this.vehicleOptions.find(
-      opt => opt.value === this.jobSheetForm.get('basic_info.vehicleId')?.value
-    ) || this.selectedVehicleOption;
+    const rawVehicleInDate = this.jobSheetForm.get('basic_info.vehicleInDate')?.value;
+    const currentKm = this.store.currentKm;
 
-    const modelName: string =
-      (vehicleOpt as any)?.vehicle?.model?.modelName ||
-      (vehicleOpt as any)?.vehicle?.modelName ||
-      (vehicleOpt as any)?.modelName ||
-      this.store.vehicleInfo?.model || '';
-
-    if (!modelName) {
-      this.store.pmScheduleLoaded = true;
-      return;
+    // Format vehicleInDate as YYYY-MM-DD for the API
+    let currentDateStr = '';
+    if (rawVehicleInDate) {
+      const d = new Date(rawVehicleInDate);
+      if (!Number.isNaN(d.getTime())) {
+        currentDateStr = d.toISOString().split('T')[0]; // 'YYYY-MM-DD'
+      }
+    }
+    if (!currentDateStr) {
+      currentDateStr = new Date().toISOString().split('T')[0];
     }
 
     this.pmLoading = true;
     this.cdr.markForCheck();
 
-    const fetchSchedule = () => {
-      let calculatedDays = 0;
-      const vehicleInDateStr = this.jobSheetForm.get('basic_info.vehicleInDate')?.value;
-      const vehicleInDate = vehicleInDateStr ? new Date(vehicleInDateStr) : new Date();
+    this.facade.getPreventiveWorkItems(vehicleId, currentKm, currentDateStr).subscribe({
+      next: (items: any[]) => {
+        this.store.pmScheduleLoaded = true;
+        this.pmLoading = false;
 
-      const previousDateStr = this.store.prevJobSheetCompletionDate || this.store.vehicleInfo?.registrationDate;
-      if (previousDateStr) {
-        const pDate = new Date(previousDateStr);
-        if (!Number.isNaN(pDate.getTime()) && !Number.isNaN(vehicleInDate.getTime())) {
-          calculatedDays = Math.max(0, Math.floor((vehicleInDate.getTime() - pDate.getTime()) / (1000 * 60 * 60 * 24)));
+        const hasPmItems = this.preventiveMaintenances.controls.some(
+          ctrl => ctrl.get('isPreventive')?.value === true
+        );
+
+        // If PM items already exist (loaded from saved job sheet) and we are not forcing resync, skip
+        if (hasPmItems && !forceRepopulate) {
+          this.preventiveMaintenances.updateValueAndValidity();
+          this.cdr.markForCheck();
+          return;
         }
-        console.log("==> ", calculatedDays, vehicleInDate, pDate)
-      }
 
-      this.facade.getPreventiveScheduleForVehicle(modelName, this.store.kmRun, calculatedDays).subscribe({
-        next: (schedules) => {
-          this.store.preventiveScheduleDetails = schedules;
-          this.store.pmScheduleLoaded = true;
-          this.pmLoading = false;
-
-          const hasPmItems = this.preventiveMaintenances.controls.some(
-            ctrl => ctrl.get('remarks')?.value !== 'From Driver Complaint'
+        if (!this.isReadOnly) {
+          const existingWorkItemIds = new Set(
+            this.preventiveMaintenances.controls
+              .filter(c => !c.get('isPreventive')?.value) // track non-preventive items already present
+              .map(c => c.get('workItemId')?.value)
+              .filter(Boolean)
           );
 
-          if ((!hasPmItems || forceRepopulate) && !this.isReadOnly) {
-            if (!forceRepopulate) {
-              this.preventiveMaintenances.clear();
-            }
+          (items || []).forEach((apiItem: any) => {
+            // Root-level IDs (API returns these flat on each item)
+            const workItemId: string | null = apiItem.workItemId || apiItem.workItem?.id || null;
+            const workGroupId: string | null = apiItem.workGroupId || apiItem.workGroup?.id || null;
+            // workGroup.description is the display name in this API response
+            const workGroupName: string = apiItem.workGroup?.description || '';
+            const workItemName: string = apiItem.workItem?.nameCode || apiItem.workItem?.itemName || '';
 
-            const existingWorkItemIds = new Set(
-              this.preventiveMaintenances.controls.map(c => c.get('workItemId')?.value).filter(Boolean)
+            // Skip if already in list as a non-preventive row with same workItemId
+            if (workItemId && existingWorkItemIds.has(workItemId)) return;
+
+            // Skip if already in the preventive list (avoid duplicates on resync of saved data)
+            const alreadyInPm = this.preventiveMaintenances.controls.some(
+              c => c.get('workItemId')?.value === workItemId && c.get('isPreventive')?.value === true
             );
+            if (alreadyInPm) return;
 
-            const items: any[] = [];
-            schedules.forEach(schedule => {
-              const details: any[] = schedule.details || [];
-              details.forEach(detail => {
-                const workGroupId = detail.workGroup?.id || null;
-                const workGroupName = detail.workGroup?.itemWorkSubGroup?.codeValue || '';
-                const workItemId = detail.workItem?.id || null;
-                const workItemName = detail.workItem?.nameCode || detail.workItem?.itemName || '';
-
-                // Skip if this workItem is already in the list (manual/complaint row)
-                if (workItemId && existingWorkItemIds.has(workItemId)) return;
-
-                items.push({
-                  selected: undefined, // let it calculate automatically
-                  additional: false,
-                  isPreventive: true,
-                  isRemoved: false,
-                  scheduleDetailId: detail.id || null,
-                  workGroupId,
-                  workItemId,
-                  remarks: '',
-                  workGroupName,
-                  workItemName,
-                  everyRunKm: detail.everyRunKm,
-                  periodDays: detail.periodDays,
-                  mandatory: detail.mandatory
-                });
-              });
+            this.addPmItem({
+              selected: apiItem.selected ?? false,
+              additional: apiItem.additional ?? false,
+              isPreventive: true,
+              isRemoved: false,
+              scheduleDetailId: apiItem.scheduleDetailId || null,
+              workGroupId,
+              workItemId,
+              remarks: '',
+              reason: null,
+              workGroupName,
+              workItemName,
+              // Pre-calculated by the backend — pass through exactly as-is (0 is valid)
+              lastJobKmRun: (apiItem.lastJobKmRun !== undefined && apiItem.lastJobKmRun !== null) ? apiItem.lastJobKmRun : null,
+              lastJobDate: apiItem.lastJobDate || null,
+              lastJobSheetNumber: apiItem.previousJobSheet?.jobSheetNumber || null,
+              dueKm: (apiItem.dueKm !== undefined && apiItem.dueKm !== null) ? apiItem.dueKm : null,
+              dueDate: apiItem.dueDate || null,
+              overdueKm: (apiItem.overdueKm !== undefined && apiItem.overdueKm !== null) ? apiItem.overdueKm : null,
+              overdueDays: (apiItem.overdueDays !== undefined && apiItem.overdueDays !== null) ? apiItem.overdueDays : null,
+              everyRunKm: (apiItem.everyRunKm !== undefined && apiItem.everyRunKm !== null) ? apiItem.everyRunKm : null,
+              periodDays: (apiItem.periodDays !== undefined && apiItem.periodDays !== null) ? apiItem.periodDays : null,
+              mandatory: apiItem.mandatory ?? false,
+              workStatus: apiItem.workStatus || '',
+              source: apiItem.source || 'Schedule'
             });
-
-            const workItemIds = items.map(item => item.workItemId).filter(id => !!id);
-            const processAndAddItems = (latestWorkMap?: Map<string, any>) => {
-              const doMap = () => {
-                items.forEach(item => {
-                  const lastWork = latestWorkMap?.get(item.workItemId);
-                  const lastJobKmRunVal = lastWork ? (lastWork.kmReading ?? null) : null;
-                  const lastJobDateVal = lastWork ? (lastWork.currentDate || lastWork.createdAt || null) : null;
-                  const lastJobSheetNumberVal = lastWork ? (lastWork.jobSheet?.jobSheetNumber || lastWork.jobSheetId || null) : null;
-
-                  const fallbackKm = (lastJobKmRunVal !== null && lastJobKmRunVal !== undefined)
-                    ? Number(lastJobKmRunVal)
-                    : (this.store.vehicleInfo?.initialKm ?? 0);
-
-                  const fallbackDate = lastJobDateVal
-                    || this.store.vehicleInfo?.registrationDate
-                    || null;
-
-                  const res = this.store.calculateDueStatusWithValues({
-                    lastJobKmRun: fallbackKm,
-                    lastJobDate: fallbackDate,
-                    everyRunKm: item.everyRunKm,
-                    periodDays: item.periodDays,
-                    currentKm: this.store.currentKm
-                  });
-                  console.log("days : ", res)
-                  const overdueKmVal = res.overDueKm !== undefined ? res.overDueKm : null;
-                  const overdueDaysVal = res.overDueDays !== undefined ? res.overDueDays : null;
-                  const isDue = (overdueKmVal !== null && overdueKmVal > 0) || (overdueDaysVal !== null && overdueDaysVal > 0);
-
-                  item.lastJobKmRun = lastJobKmRunVal;
-                  item.lastJobDate = lastJobDateVal;
-                  item.lastJobSheetNumber = lastJobSheetNumberVal;
-                  item.dueKm = item.everyRunKm ? (fallbackKm + item.everyRunKm) : null;
-                  item.dueDate = res.dueDate || null;
-                  item.overdueKm = overdueKmVal;
-                  item.overdueDays = overdueDaysVal;
-                  item.selected = isDue;
-                });
-
-                // Auto-populate all PM schedule items (overdue items selected by default)
-                items.forEach(item => this.addPmItem(item));
-                this.cdr.markForCheck();
-              };
-              doMap();
-            };
-
-            if (workItemIds.length > 0 && this.store.vehicleNumber) {
-              this.facade.getPreviousWorkDone(workItemIds, this.store.vehicleNumber, workItemIds.length).subscribe({
-                next: (resData) => {
-                  const latestWorkMap = new Map<string, any>();
-                  (resData || []).forEach((work: any) => {
-                    const wId = work.workItem?.id || work.workItemId;
-                    if (wId && !latestWorkMap.has(wId)) {
-                      latestWorkMap.set(wId, work);
-                    }
-                  });
-                  processAndAddItems(latestWorkMap);
-                },
-                error: () => {
-                  processAndAddItems();
-                }
-              });
-            } else {
-              processAndAddItems();
-            }
-          } else {
-            // If we have PM items loaded from backend, update their schedule detail properties (like mandatory)
-            this.preventiveMaintenances.controls.forEach(ctrl => {
-              const wId = ctrl.get('workItemId')?.value;
-              if (wId) {
-                const schedDetail = this.store.findScheduleDetail(wId);
-                if (schedDetail) {
-                  if (ctrl.get('mandatory')?.value === null || ctrl.get('mandatory')?.value === undefined || ctrl.get('mandatory')?.value === false) {
-                    ctrl.get('mandatory')?.setValue(schedDetail.mandatory || false, { emitEvent: false });
-                  }
-                  if (ctrl.get('scheduleDetailId')?.value === null) {
-                    ctrl.get('scheduleDetailId')?.setValue(schedDetail.id || null, { emitEvent: false });
-                  }
-                  if (ctrl.get('everyRunKm')?.value === null || ctrl.get('everyRunKm')?.value === undefined) {
-                    ctrl.get('everyRunKm')?.setValue(schedDetail.everyRunKm || null, { emitEvent: false });
-                  }
-                  if (ctrl.get('periodDays')?.value === null || ctrl.get('periodDays')?.value === undefined) {
-                    ctrl.get('periodDays')?.setValue(schedDetail.periodDays || null, { emitEvent: false });
-                  }
-                }
-              }
-            });
-            this.preventiveMaintenances.updateValueAndValidity();
-            this.cdr.markForCheck();
-          }
-        },
-        error: () => {
-          this.store.pmScheduleLoaded = true;
-          this.pmLoading = false;
+          });
           this.cdr.markForCheck();
         }
-      });
-    };
-
-    if (this.store.vehicleNumber && !this.store.vehicleInfoFetched) {
-      this.store.vehicleInfoFetched = true;
-      this.facade.searchVehicleDetails(this.store.vehicleNumber).subscribe((details) => {
-        if (details) {
-          this.store.vehicleInfo = {
-            ...(this.store.vehicleInfo || {}),
-            initialKm: details.initialKm !== null ? details.initialKm : (this.store.vehicleInfo?.initialKm ?? null),
-            registrationDate: details.registrationDate || this.store.vehicleInfo?.registrationDate || null
-          };
-        }
-        fetchSchedule();
-      });
-    } else {
-      fetchSchedule();
-    }
+      },
+      error: () => {
+        this.store.pmScheduleLoaded = true;
+        this.pmLoading = false;
+        this.cdr.markForCheck();
+      }
+    });
   }
 
   /**
