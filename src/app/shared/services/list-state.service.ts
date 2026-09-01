@@ -25,6 +25,11 @@ export class ListStateService {
     this.states.delete(tableKey);
   }
 
+  clearAll(): void {
+    this.states.clear();
+    this.extras.clear();
+  }
+
   saveExtra(key: string, data: any): void {
     this.extras.set(key, data);
   }

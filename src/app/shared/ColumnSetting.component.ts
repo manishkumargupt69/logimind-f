@@ -26,6 +26,8 @@ export interface ColumnSetting {
   isDateTime?: boolean;
   isEditable?: boolean;
   masked?: boolean;
+  tooltipCallback?: (params: any) => string;
+  nestedTooltipCallback?: (params: any) => string;
 }
 
 @Component({
