@@ -451,7 +451,7 @@
       <p-button [label]="t('buttons.cancel', 'Cancel')" icon="pi pi-times" styleClass="p-button-text"
         [disabled]="loading()" (onClick)="closeTripExecutionActionDialog()">
       </p-button>
-      <p-button [label]="(currentAction() === 'LOAD' || currentAction() === 'UNLOAD') ? t('buttons.scan', 'Scan') : t('buttons.save', 'Save')" icon="pi pi-check" [loading]="loading()"
+      <p-button [label]="currentAction() === 'LOAD' ? t('buttons.load', 'Load') : (currentAction() === 'UNLOAD' ? t('buttons.unload', 'Unload') : t('buttons.save', 'Save'))" icon="pi pi-check" [loading]="loading()"
         (onClick)="submitTripExecutionAction()">
       </p-button>
     </div>
