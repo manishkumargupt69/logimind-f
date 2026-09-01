@@ -920,6 +920,10 @@ export class TripExecutionDetailComponent implements OnInit {
     }
   }
 
+  hasVisibleCnAction(actionType: 'LOAD' | 'UNLOAD'): boolean {
+    return this.currentSegmentCnList.some(cnItem => this.isCnRowActionVisible(cnItem, actionType));
+  }
+
   get maxDate(): Date {
     return new Date();
   }

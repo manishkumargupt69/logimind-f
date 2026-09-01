@@ -247,10 +247,10 @@
       <!-- Bottom Left Action Buttons -->
       <div class="flex justify-start mt-4">
         <div class="flex gap-2" *ngIf="hasArrivedAtSegment()">
-          <p-button *ngIf="ghuViewMode() === 'LOAD'" size="small" icon="pi pi-upload" severity="success" [label]="t('buttons.loadScanned', 'Load Scanned')"
+          <p-button *ngIf="ghuViewMode() === 'LOAD' && hasVisibleCnAction('LOAD')" size="small" icon="pi pi-upload" severity="success" [label]="t('buttons.loadScanned', 'Load Scanned')"
             (onClick)="openBulkGhuActionDialog('LOAD')" [disabled]="scannedGhusSet().size === 0">
           </p-button>
-          <p-button *ngIf="ghuViewMode() === 'UNLOAD'" size="small" icon="pi pi-download" severity="help" [label]="t('buttons.unloadScanned', 'Unload Scanned')"
+          <p-button *ngIf="ghuViewMode() === 'UNLOAD' && hasVisibleCnAction('UNLOAD')" size="small" icon="pi pi-download" severity="help" [label]="t('buttons.unloadScanned', 'Unload Scanned')"
             (onClick)="openBulkGhuActionDialog('UNLOAD')" [disabled]="scannedGhusSet().size === 0">
           </p-button>
         </div>
