@@ -66,6 +66,16 @@ export interface MasterListEditConfig {
   onError?: (error: any, event: CellEditEvent) => void;
 }
 
+export interface NestedTooltipParams {
+  data: any;
+  value?: any;
+  row?: any;
+  colDef?: any;
+  field?: string;
+  column?: any;
+  params?: any;
+}
+
 export interface NestedDialogState {
   visible: boolean;
   header: string;
@@ -442,10 +452,13 @@ export class HtmlTooltipComponent {
       </button>
     </ng-template>
 
-    <ng-template #nestedViewTemplate let-row let-key="key">
+    <ng-template #nestedViewTemplate let-row let-key="key" let-col="col">
       <button
         type="button"
         style="padding: 4px 10px; margin: 2px 0; background-color: rgb(133, 165, 197); color: #ffffff; border: 1px solid #ccc; border-radius: 4px; font-size: 12px; line-height: 1; cursor: pointer;"
+        [pTooltip]="getNestedViewTooltip(row, key, col)"
+        [tooltipDisabled]="!getNestedViewTooltip(row, key, col)"
+        tooltipPosition="top"
         (click)="onNestedViewClick(row, key)">
         View
       </button>
@@ -1091,6 +1104,7 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
   @Output() retry = new EventEmitter<void>();
   @Output() cellValueChanged = new EventEmitter<CellEditEvent>();
   @Input() editConfig?: MasterListEditConfig;
+  @Input() nestedTooltipCallback?: (params: NestedTooltipParams) => string;
 
   private apiClientService = inject(ApiClientService);
   private utilityService = inject(UtilityService);
@@ -1330,7 +1344,13 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
       resizable: !this.isReadOnlySettings,
       sortable: true,
       tooltipValueGetter: (params) => {
-        return params.value != null ? String(params.value) : '';
+        if (params.value != null) {
+          if (typeof params.value === 'object') {
+            return '';
+          }
+          return String(params.value);
+        }
+        return '';
       },
       cellStyle: {
         whiteSpace: 'nowrap',
@@ -1353,6 +1373,7 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
         ...def,
         suppressMenu: this.isReadOnlySettings
       };
+      delete updatedDef.tooltipField;
       if ((def as any)?.['masked']) {
         const baseFormatter = def.valueFormatter;
         updatedDef.valueFormatter = (params: any) => {
@@ -1362,10 +1383,11 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
         const baseTooltip = def.tooltipValueGetter;
         updatedDef.tooltipValueGetter = (params: any) => {
           if (typeof baseTooltip === 'function') return this.maskValue(baseTooltip(params));
-          return params.value != null ? this.maskValue(params.value) : '';
+          return params.value != null ? this.maskValue(params.value) : null;
         };
       }
-      if ((def as any)?.isNested || ((def as any)?.nestedHeaders && (def as any).nestedHeaders.length > 0)) {
+      const isNested = (def as any)?.isNested || ((def as any)?.nestedHeaders && (def as any).nestedHeaders.length > 0);
+      if (isNested) {
         if (!updatedDef.filterValueGetter) {
           updatedDef.filterValueGetter = (params: any) => {
             const val = params.data ? this.getRawNestedValue(params.data, def.field || '') : null;
@@ -1373,6 +1395,28 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
             return this.extractAllValuesAsString(val);
           };
         }
+        const customCallback = (def as any)?.nestedTooltipCallback ||
+                               (def as any)?.tooltipCallback ||
+                               (def as any)?.tooltipValueGetter ||
+                               this.nestedTooltipCallback;
+        updatedDef.tooltipValueGetter = (params: any) => {
+          if (typeof customCallback === 'function') {
+            try {
+              const res = customCallback({
+                data: params.value,
+                value: params.value,
+                row: params.data,
+                colDef: def,
+                field: def.field,
+                params
+              });
+              return res != null && typeof res !== 'object' ? String(res) : null;
+            } catch {
+              return null;
+            }
+          }
+          return null;
+        };
       }
       return updatedDef as ColDef;
     });
@@ -2504,7 +2548,6 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
           resizable: true,
           headerComponent: 'sortAlwaysHeader',
 
-          tooltipField: setting.field,
           tooltipValueGetter: (params) => {
             if (setting.masked) {
               const val = valueFormatter ? valueFormatter(params) : (params.value != null ? String(params.value) : '');
@@ -2514,7 +2557,7 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
               const loc = params.value;
               return loc && loc.latitude && loc.longitude
                 ? `Location: ${loc.latitude}, ${loc.longitude}`
-                : '';
+                : null;
             }
             if (setting.isDate && params.value) {
               const date = new Date(params.value);
@@ -2528,7 +2571,58 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
                 });
               }
             }
-            return params.value != null ? String(params.value) : '';
+            if (isNestedCol) {
+              const customCallback = (matchedColDef as any)?.nestedTooltipCallback || 
+                                     (matchedColDef as any)?.tooltipCallback || 
+                                     (matchedColDef as any)?.tooltipValueGetter ||
+                                     (setting as any)?.nestedTooltipCallback ||
+                                     (setting as any)?.tooltipCallback ||
+                                     this.nestedTooltipCallback;
+              if (typeof customCallback === 'function') {
+                try {
+                  const res = customCallback({
+                    data: params.value,
+                    value: params.value,
+                    row: params.data,
+                    colDef: matchedColDef || colDef,
+                    field: setting.field,
+                    params
+                  });
+                  return res != null && typeof res !== 'object' ? String(res) : null;
+                } catch {
+                  return null;
+                }
+              }
+              return null;
+            }
+            if (params.value != null) {
+              if (typeof params.value === 'object') {
+                const customCallback = (matchedColDef as any)?.nestedTooltipCallback || 
+                                       (matchedColDef as any)?.tooltipCallback || 
+                                       (matchedColDef as any)?.tooltipValueGetter ||
+                                       (setting as any)?.nestedTooltipCallback ||
+                                       (setting as any)?.tooltipCallback ||
+                                       this.nestedTooltipCallback;
+                if (typeof customCallback === 'function') {
+                  try {
+                    const res = customCallback({
+                      data: params.value,
+                      value: params.value,
+                      row: params.data,
+                      colDef: matchedColDef || colDef,
+                      field: setting.field,
+                      params
+                    });
+                    return res != null && typeof res !== 'object' ? String(res) : null;
+                  } catch {
+                    return null;
+                  }
+                }
+                return null;
+              }
+              return String(params.value);
+            }
+            return null;
           },
 
           ...(!setting.isNested && !setting.isHyperLink && {
@@ -2545,13 +2639,13 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
             headerCheckboxSelection: true,
           }),
 
-          ...(setting.isNested && {
+          ...(isNestedCol && {
             cellRenderer: () => {
               return `<button style="background: var(--topbar-menu-button-bg); border: 1px solid var(--topbar-menu-button-bg);
                   color: var(--topbar-menu-button-text-color); border: 1px solid #ccc; border-radius: 4px; cursor: pointer;"> View </button>`;
             },
             onCellClicked: (params: any) => {
-              this.openNestedDialog(params.value, { ...setting, router: this.router });
+              this.openNestedDialog(params.value, { ...setting, ...(matchedColDef || {}), router: this.router });
             }
           }),
 
@@ -2565,9 +2659,8 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
                 this.showHtmlDialog = true;
               }
             },
-            tooltipField: setting.field,
             tooltipComponent: 'htmlTooltip',
-            tooltipValueGetter: (params: any) => params.value ?? '',
+            tooltipValueGetter: (params: any) => (params.value && typeof params.value === 'string') ? params.value : null,
           }),
 
           ...(setting.isHyperLink && {
@@ -2688,6 +2781,36 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
     return dialog?.buttonConfigs[field]?.buttonLabel || this.nestedButtonConfigs[field]?.buttonLabel || 'Add';
   }
 
+  getNestedViewTooltip(row: any, field: string, col?: any): string {
+    const dialog = [...this.nestedDialogStack].reverse().find(d => d.rowData && d.rowData.includes(row)) || this.nestedDialogStack[this.nestedDialogStack.length - 1];
+    const colDef = dialog?.nestedColDefs?.[field] || { field, headerName: field };
+    const rawData = this.getRawNestedValue(row, field);
+
+    const customCallback = colDef?.nestedTooltipCallback ||
+                           colDef?.tooltipCallback ||
+                           colDef?.tooltipValueGetter ||
+                           colDef?.getTooltip ||
+                           this.nestedTooltipCallback;
+
+    if (typeof customCallback === 'function') {
+      try {
+        const res = customCallback({
+          data: rawData,
+          value: rawData,
+          row: row,
+          colDef: colDef,
+          field: field,
+          column: col
+        });
+        return res != null && typeof res !== 'object' ? String(res) : '';
+      } catch (err) {
+        console.warn('Error in nested tooltip callback', err);
+        return '';
+      }
+    }
+    return '';
+  }
+
   onNestedViewClick(row: any, field: string): void {
     const dialog = [...this.nestedDialogStack].reverse().find(d => d.rowData && d.rowData.includes(row)) || this.nestedDialogStack[this.nestedDialogStack.length - 1];
     const colDef = dialog?.nestedColDefs?.[field] || { field, headerName: field };
@@ -2736,7 +2859,9 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
     } else if (rawData.length > 0) {
       columns = Object.keys(rawData[0]).map(key => {
         const sampleVal = rawData[0][key];
-        if (Array.isArray(sampleVal) || (sampleVal != null && typeof sampleVal === 'object')) {
+        const isNested = Array.isArray(sampleVal) || (sampleVal != null && typeof sampleVal === 'object');
+        if (isNested) {
+          nestedColDefs[key] = { field: key, headerName: key, isNested: true };
           if (this.nestedViewTemplate) {
             cellTemplates[key] = this.nestedViewTemplate;
           }
