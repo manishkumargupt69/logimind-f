@@ -74,6 +74,12 @@ export class ProcurementService {
     );
   }
 
+  detailRfq(id: string, data: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrls.api}${RFQ_ENDPOINTS['GET_DETAIL']}/${id}`, data
+    );
+  }
+
   // Po API
   getPo(payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrls.api}${PO_ENDPOINTS['GET_ALL']}`, payload);

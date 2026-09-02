@@ -1,13 +1,14 @@
 import { TranslationService } from '@/core/i18n/translation.service';
-import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { Component, ViewEncapsulation, inject, OnDestroy, OnInit } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmationService } from 'primeng/api';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { Subject } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
+import { UtilityService } from '@/layout/service/utility.service';
+import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { OrderManagementService } from '../order-management.service';
-
 
 @Component({
   selector: 'app-deps',
@@ -18,12 +19,16 @@ import { OrderManagementService } from '../order-management.service';
   styleUrl: './deps.component.scss',
   encapsulation: ViewEncapsulation.None
 })
-export class DepsComponent {
+export class DepsComponent implements OnInit, OnDestroy {
   readonly translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
   private orderService = inject(OrderManagementService);
   private roleManagementService = inject(RoleManagementService);
+  private utilityService = inject(UtilityService);
+  private commonFunctionService = inject(CommonFunctionService);
   private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private confirmationService = inject(ConfirmationService);
   private destroy$ = new Subject<void>();
 
   rowData: any[] = [];
@@ -33,10 +38,9 @@ export class DepsComponent {
   showEdit = false;
   showDelete = false;
   showView = false;
-  showSubEventForm = false;
   moduleName = '';
   componentName = '';
-  columnDefs = []
+  columnDefs = [];
   defaultColDef = {
     resizable: true,
     editable: true,
@@ -66,9 +70,7 @@ export class DepsComponent {
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
       ...extra,
       include: {
-        bookingRequest: {
-          select: { bookingNo: true }
-        },
+        bookingRequest: { select: { bookingNo: true } },
         cn: { select: { gcNumber: true } },
         depsCaseStatus: { select: { codeValue: true } },
         bookingBranch: { select: { nameCode: true } },
@@ -84,6 +86,7 @@ export class DepsComponent {
     const finalPayload = this.buildPayload(payload);
     return this.orderService.getDeps(finalPayload);
   };
+
   ngOnInit(): void {
     this.route.queryParams.subscribe((params: any) => {
       if (params['moduleName'] && params['componentName']) {
@@ -112,7 +115,6 @@ export class DepsComponent {
     this.showAdd = permissions.includes('write');
     this.showEdit = permissions.includes('write');
     this.showDelete = permissions.includes('delete');
-    this.showSubEventForm = permissions.includes('write');
   }
 
   getData(payload: any) {
@@ -122,9 +124,76 @@ export class DepsComponent {
     });
   }
 
+  addData(): void {
+    this.router.navigate(['/order-management/deps/deps-form'], {
+      info: {
+        returnUrl: this.router.url
+      }
+    } as any);
+  }
+
+  editData(row: any): void {
+    if (!row) {
+      this.utilityService.showWarn('Please select a record to edit.');
+      return;
+    }
+    const selected = Array.isArray(row) ? row[0] : row;
+    if (!this.commonFunctionService.canEditByClientId(selected?.clientId)) {
+      this.utilityService.showWarn('You are not allowed to edit this record.');
+      return;
+    }
+    this.router.navigate(['/order-management/deps/deps-form'], {
+      state: {
+        info: {
+          initialValue: selected,
+          returnUrl: this.router.url
+        }
+      }
+    } as any);
+  }
+
+  viewData(row: any): void {
+    if (!row) return;
+    const selected = Array.isArray(row) ? row[0] : row;
+    this.router.navigate(['/order-management/deps/deps-form'], {
+      info: {
+        initialValue: selected,
+        returnUrl: this.router.url,
+        viewOnly: true
+      }
+    } as any);
+  }
+
+  confirmDelete(item: any): void {
+    const idArray = Array.isArray(item)
+      ? item.map((row: any) => row.id || row).filter((id: any) => !!id)
+      : typeof item === 'string'
+        ? [item]
+        : item && typeof item === 'object' && item.id
+          ? [item.id]
+          : [];
+
+    if (idArray.length === 0) {
+      this.utilityService.showWarn('Please select at least one record to delete.');
+      return;
+    }
+
+    this.confirmationService.confirm({
+      message: `Are you sure you want to delete ${idArray.length} record(s)?`,
+      header: 'Delete Confirmation',
+      icon: 'pi pi-exclamation-triangle',
+      accept: () => {
+        this.orderService.deleteDeps(idArray).subscribe({
+          next: () => {
+            this.getData(this.lastPayload);
+          }
+        });
+      }
+    });
+  }
+
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
   }
-
 }
