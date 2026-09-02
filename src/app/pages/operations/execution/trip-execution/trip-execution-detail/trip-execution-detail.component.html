@@ -206,8 +206,8 @@
             <ng-template pTemplate="header">
               <tr>
                 <th class="w-12 text-center">
-                  <p-checkbox [binary]="true" [ngModel]="scannedGhuList().length > 0 && selectedScannedGhus().size === scannedGhuList().length" 
-                    (onChange)="onToggleAllScannedChange()"></p-checkbox>
+                  <p-checkbox [binary]="true" [ngModel]="getUnsavedScannedCount() > 0 && selectedScannedGhus().size === getUnsavedScannedCount()" 
+                    (onChange)="onToggleAllScannedChange()" [disabled]="getUnsavedScannedCount() === 0"></p-checkbox>
                 </th>
                 <th>{{ t('label.ghuName', 'GHU Name') }}</th>
                 <th>{{ t('label.ghuSl', 'GHU Sl.') }}</th>
@@ -218,7 +218,7 @@
             <ng-template pTemplate="body" let-ghuRow>
               <tr>
                 <td class="text-center">
-                  <p-checkbox [binary]="true" [ngModel]="selectedScannedGhus().has(ghuRow.ghuNumber)" (onChange)="toggleScannedGhu(ghuRow.ghuNumber, $event.checked)"></p-checkbox>
+                  <p-checkbox [binary]="true" [ngModel]="selectedScannedGhus().has(ghuRow.ghuNumber)" (onChange)="toggleScannedGhu(ghuRow.ghuNumber, $event.checked)" [disabled]="isCnSaved(ghuRow.cnNumber, ghuViewMode())"></p-checkbox>
                 </td>
                 <td class="font-medium text-gray-700">{{ ghuRow.ghuName }}</td>
                 <td class="font-bold text-gray-800">{{ ghuRow.ghuNumber }}</td>
@@ -248,10 +248,10 @@
       <div class="flex justify-start mt-4">
         <div class="flex gap-2" *ngIf="hasArrivedAtSegment()">
           <p-button *ngIf="ghuViewMode() === 'LOAD' && hasVisibleCnAction('LOAD')" size="small" icon="pi pi-upload" severity="success" [label]="t('buttons.loadScanned', 'Load Scanned')"
-            (onClick)="openBulkGhuActionDialog('LOAD')" [disabled]="scannedGhusSet().size === 0">
+            (onClick)="openBulkGhuActionDialog('LOAD')" [disabled]="getUnsavedScannedCount() === 0">
           </p-button>
           <p-button *ngIf="ghuViewMode() === 'UNLOAD' && hasVisibleCnAction('UNLOAD')" size="small" icon="pi pi-download" severity="help" [label]="t('buttons.unloadScanned', 'Unload Scanned')"
-            (onClick)="openBulkGhuActionDialog('UNLOAD')" [disabled]="scannedGhusSet().size === 0">
+            (onClick)="openBulkGhuActionDialog('UNLOAD')" [disabled]="getUnsavedScannedCount() === 0">
           </p-button>
         </div>
       </div>

@@ -702,11 +702,17 @@ export class TripExecutionDetailComponent implements OnInit {
   });
 
   pendingGhuList = computed(() => {
-    return this.currentSegmentGhuList().filter(g => !this.scannedGhusSet().has(g.ghuNumber));
+    const mode = this.ghuViewMode();
+    return this.currentSegmentGhuList().filter(g => 
+      !this.scannedGhusSet().has(g.ghuNumber) && !this.isCnSaved(g.cnNumber, mode)
+    );
   });
 
   scannedGhuList = computed(() => {
-    return this.currentSegmentGhuList().filter(g => this.scannedGhusSet().has(g.ghuNumber));
+    const mode = this.ghuViewMode();
+    return this.currentSegmentGhuList().filter(g => 
+      this.scannedGhusSet().has(g.ghuNumber) || this.isCnSaved(g.cnNumber, mode)
+    );
   });
 
   hasLoadCnsAtSegment = computed(() => {
@@ -724,6 +730,13 @@ export class TripExecutionDetailComponent implements OnInit {
     if (!seg) return false;
     return !!seg.vehicleArrivedAt || (seg.operationEvents || []).some(e => e.eventType === 'ARRIVE');
   });
+
+  isCnSaved(cnNumber: string, actionType: 'LOAD' | 'UNLOAD'): boolean {
+    const seg = this.selectedSegment();
+    if (!seg) return false;
+    const events: any[] = seg.operationEvents || [];
+    return events.some(e => e.eventType === actionType && (e.cnNumber === cnNumber || e.cnNumber === null));
+  }
 
   togglePendingGhu(ghuNumber: string, checked: boolean): void {
     const set = new Set(this.selectedPendingGhus());
@@ -755,15 +768,25 @@ export class TripExecutionDetailComponent implements OnInit {
     }
   }
 
+  getUnsavedScannedCount(): number {
+    const mode = this.ghuViewMode();
+    return this.scannedGhuList().filter(g => !this.isCnSaved(g.cnNumber, mode)).length;
+  }
+
   toggleAllScanned(): void {
-    const list = this.scannedGhuList().map(g => g.ghuNumber);
+    const mode = this.ghuViewMode();
+    const list = this.scannedGhuList()
+      .filter(g => !this.isCnSaved(g.cnNumber, mode))
+      .map(g => g.ghuNumber);
     this.selectedScannedGhus.set(new Set(list));
     this.cdr.markForCheck();
   }
 
   onToggleAllScannedChange(): void {
-    if (this.scannedGhuList().length > 0) {
-      if (this.selectedScannedGhus().size === this.scannedGhuList().length) {
+    const mode = this.ghuViewMode();
+    const unsavedScanned = this.scannedGhuList().filter(g => !this.isCnSaved(g.cnNumber, mode));
+    if (unsavedScanned.length > 0) {
+      if (this.selectedScannedGhus().size === unsavedScanned.length) {
         this.selectedScannedGhus.set(new Set());
       } else {
         this.toggleAllScanned();
@@ -790,11 +813,16 @@ export class TripExecutionDetailComponent implements OnInit {
   onHandheldScanEntry(): void {
     const input = this.ghuScanInput().trim();
     if (!input) return;
+    const mode = this.ghuViewMode();
     const exists = this.currentSegmentGhuList().find(g => g.ghuNumber === input || g.ghuName === input);
     if (exists) {
-      const scanned = new Set(this.scannedGhusSet());
-      scanned.add(exists.ghuNumber);
-      this.scannedGhusSet.set(scanned);
+      if (this.isCnSaved(exists.cnNumber, mode)) {
+        this.utilityService.showWarn(`GHU ${input} is already saved for this action.`);
+      } else {
+        const scanned = new Set(this.scannedGhusSet());
+        scanned.add(exists.ghuNumber);
+        this.scannedGhusSet.set(scanned);
+      }
     } else {
       this.utilityService.showWarn(`GHU ${input} not found in this segment.`);
     }
@@ -827,10 +855,14 @@ export class TripExecutionDetailComponent implements OnInit {
     // Prefill current date/time and bulk quantity
     this.tripExecutionActionForm.controls.eventDateTime.setValue(new Date());
     this.tripExecutionActionForm.controls.bulkQty.setValue(this.scannedGhusSet().size);
-    this.tripExecutionActionForm.controls.bulkQty.enable();
+    if (actionType === 'LOAD') {
+      this.tripExecutionActionForm.controls.bulkQty.disable();
+    } else {
+      this.tripExecutionActionForm.controls.bulkQty.enable();
+    }
     
     // Group scanned GHUs by cnNumber to be used during submit
-    const scannedList = this.scannedGhuList();
+    const scannedList = this.scannedGhuList().filter(g => !this.isCnSaved(g.cnNumber, actionType));
     const cnMap = new Map<string, Set<string>>();
     scannedList.forEach(ghu => {
       if (!cnMap.has(ghu.cnNumber)) cnMap.set(ghu.cnNumber, new Set());
@@ -1085,6 +1117,7 @@ export class TripExecutionDetailComponent implements OnInit {
     }
 
     if (actionType === 'LOAD') {
+      itemForm.controls.loadQty.disable();
       const loadValidators = [Validators.min(0.01)];
       if (totalPackages != null && totalPackages > 0) {
         loadValidators.push(Validators.max(totalPackages));
