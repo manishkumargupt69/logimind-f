@@ -221,7 +221,7 @@ export class VehicleFormComponent implements OnInit {
     formData.append('data', JSON.stringify(this.cleanPayload(this.form.getRawValue())));
     this.uploadedFiles.forEach(file => { if (file?.originalFile instanceof File) { formData.append('files', file.originalFile, `${file.id}_${file.originalFile.name}`); formData.append('filesMeta', JSON.stringify({ ...file, uniqueId: file.id })); } });
     const request = this.vehicleId ? this.fleetService.updateVehicle(this.vehicleId, formData) : this.fleetService.addVehicle(formData);
-    request.subscribe({ next: () => this.router.navigateByUrl(this.returnUrl), error: () => this.utility.showError(this.t('errorMessages.saveFailed', 'Unable to save vehicle.')) });
+    request.subscribe({ next: (res: any) => { this.router.navigateByUrl(this.returnUrl); this.utility.showSuccess(res?.message); }, error: (err: any) => this.utility.showError(err?.error?.message) });
   }
   cancel(): void { this.router.navigateByUrl(this.returnUrl); }
   onFilesChange(files: any[]): void { this.uploadedFiles = files.filter(file => file?.originalFile); }
@@ -336,7 +336,6 @@ export class VehicleFormComponent implements OnInit {
   }
   private updateDealerValidator(): void {
     const dealer = this.control('dealerNameId');
-    dealer.setValidators(this.currentTyres.length ? Validators.required : []);
     dealer.updateValueAndValidity({ emitEvent: false });
   }
 

@@ -10617,494 +10617,494 @@ export class MasterFieldConfigService {
       //     }
       //   ]
       // }
-      case 'rfq': {
-        return [
-          {
-            group: 'group.basicInformation',
-            fields: [
-              {
-                name: 'rfqDate',
-                label: 'label.rfqDate',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'date',
-                  editable: true,
-                  minDate: new Date(),
-                  validations: {
-                    required: true
-                  },
-                  errorMessages: {
-                    required: 'RFQ Date is required'
-                  }
-                },
-                placeholder: 'RFQ Date'
-              },
-              {
-                name: 'departmentId',
-                label: 'label.department',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'select',
-                  editable: true
-                },
-                validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'Delivery location is required'
-                },
-                placeholder: 'Select Department',
-                options: {
-                  type: 'dynamic',
-                  endpoint: 'department/search-department',
-                  optionLabel: 'nameCode',
-                  optionValue: 'id',
-                  payload: { sortBy: 'nameCode', sortOrder: 'asc' }
-                },
-              },
-              {
-                name: 'itemGroupId',
-                label: 'label.itemGroup',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'select',
-                  editable: true,
-                  validations: {
-                    required: true
-                  },
-                  errorMessage: {
-                    required: 'Item group id required'
-                  }
-                },
-                placeholder: 'e.g., Spare',
-                options: {
-                  type: 'dynamic',
-                  endpoint: 'itemGroup/search-itemGroup',
-                  optionLabel: 'nameCode',
-                  payload: {
-                    sortBy: 'nameCode',
-                    sortOrder: 'asc'
-                  },
-                  optionValue: 'id'
-                }
-              },
-              {
-                name: 'deliveryLocationId',
-                label: 'label.deliveryLocation',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'select',
-                  editable: true
-                },
-                validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'Delivery location is required'
-                },
-                placeholder: 'Select Delivery Location',
-                options: {
-                  type: 'dynamic',
-                  endpoint: 'location/search-location',
-                  optionLabel: 'nameCode',
-                  optionValue: 'id',
-                  payload: { sortBy: 'nameCode', sortOrder: 'asc' }
-                },
-              },
-              {
-                name: 'lastResponseDate',
-                label: 'label.lastResponseDate',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'date',
-                  editable: true,
-                  minDate: new Date(),
-                  validations: {
-                    required: true
-                  },
-                  errorMessages: {
-                    required: 'Last Response Date is required'
-                  }
-                },
-                placeholder: 'Last Response Date'
-              },
-              {
-                name: 'rfqItem',
-                label: 'label.rfqItemsDetails',
-                colClass: 'col-span-12',
-                config: {
-                  type: 'tabular',
-                  editable: true,
-                  validations: {
-                    required: false
-                  },
-                  errorMessages: {
-                    required: 'At least one purchase requisition details is required'
-                  },
-                  tabular: {
-                    columns: [
-                      {
-                        name: 'itemSubGroupId',
-                        label: 'label.itemSubGroup',
+      // case 'rfq': {
+      //   return [
+      //     {
+      //       group: 'group.basicInformation',
+      //       fields: [
+      //         {
+      //           name: 'rfqDate',
+      //           label: 'label.rfqDate',
+      //           colClass: 'col-span-3',
+      //           config: {
+      //             type: 'date',
+      //             editable: true,
+      //             minDate: new Date(),
+      //             validations: {
+      //               required: true
+      //             },
+      //             errorMessages: {
+      //               required: 'RFQ Date is required'
+      //             }
+      //           },
+      //           placeholder: 'RFQ Date'
+      //         },
+      //         {
+      //           name: 'departmentId',
+      //           label: 'label.department',
+      //           colClass: 'col-span-3',
+      //           config: {
+      //             type: 'select',
+      //             editable: true
+      //           },
+      //           validations: {
+      //             required: true
+      //           },
+      //           errorMessages: {
+      //             required: 'Delivery location is required'
+      //           },
+      //           placeholder: 'Select Department',
+      //           options: {
+      //             type: 'dynamic',
+      //             endpoint: 'department/search-department',
+      //             optionLabel: 'nameCode',
+      //             optionValue: 'id',
+      //             payload: { sortBy: 'nameCode', sortOrder: 'asc' }
+      //           },
+      //         },
+      //         {
+      //           name: 'itemGroupId',
+      //           label: 'label.itemGroup',
+      //           colClass: 'col-span-3',
+      //           config: {
+      //             type: 'select',
+      //             editable: true,
+      //             validations: {
+      //               required: true
+      //             },
+      //             errorMessage: {
+      //               required: 'Item group id required'
+      //             }
+      //           },
+      //           placeholder: 'e.g., Spare',
+      //           options: {
+      //             type: 'dynamic',
+      //             endpoint: 'itemGroup/search-itemGroup',
+      //             optionLabel: 'nameCode',
+      //             payload: {
+      //               sortBy: 'nameCode',
+      //               sortOrder: 'asc'
+      //             },
+      //             optionValue: 'id'
+      //           }
+      //         },
+      //         {
+      //           name: 'deliveryLocationId',
+      //           label: 'label.deliveryLocation',
+      //           colClass: 'col-span-3',
+      //           config: {
+      //             type: 'select',
+      //             editable: true
+      //           },
+      //           validations: {
+      //             required: true
+      //           },
+      //           errorMessages: {
+      //             required: 'Delivery location is required'
+      //           },
+      //           placeholder: 'Select Delivery Location',
+      //           options: {
+      //             type: 'dynamic',
+      //             endpoint: 'location/search-location',
+      //             optionLabel: 'nameCode',
+      //             optionValue: 'id',
+      //             payload: { sortBy: 'nameCode', sortOrder: 'asc' }
+      //           },
+      //         },
+      //         {
+      //           name: 'lastResponseDate',
+      //           label: 'label.lastResponseDate',
+      //           colClass: 'col-span-3',
+      //           config: {
+      //             type: 'date',
+      //             editable: true,
+      //             minDate: new Date(),
+      //             validations: {
+      //               required: true
+      //             },
+      //             errorMessages: {
+      //               required: 'Last Response Date is required'
+      //             }
+      //           },
+      //           placeholder: 'Last Response Date'
+      //         },
+      //         {
+      //           name: 'rfqItem',
+      //           label: 'label.rfqItemsDetails',
+      //           colClass: 'col-span-12',
+      //           config: {
+      //             type: 'tabular',
+      //             editable: true,
+      //             validations: {
+      //               required: false
+      //             },
+      //             errorMessages: {
+      //               required: 'At least one purchase requisition details is required'
+      //             },
+      //             tabular: {
+      //               columns: [
+      //                 {
+      //                   name: 'itemSubGroupId',
+      //                   label: 'label.itemSubGroup',
 
-                        colClass: 'col-span-3',
-                        type: 'select',
-                        config: {
-                          editable: true,
-                          validations: {
-                            required: true
-                          }
-                        },
-                        placeholder: 'Select item sub group',
-                        options: {
-                          type: 'dependent',
-                          parentField: 'itemGroupId',
-                          endpoint: 'itemSubGroup/search-itemSubGroup',
-                          payload: {
-                            sortBy: 'nameCode',
-                            sortOrder: 'asc'
-                          },
-                          optionLabel: 'nameCode',
-                          optionValue: 'id'
-                        }
-                      },
-                      {
-                        name: 'itemId',
-                        unique: true,
-                        label: 'label.item',
-                        colClass: 'col-span-3',
-                        type: 'select',
-                        config: {
-                          editable: true,
-                          validations: {
-                            required: true
-                          },
-                          errorMessages: {
-                            required: 'Item name is required'
-                          }
-                        },
-                        placeholder: 'Select an item',
-                        linkKey: 'item', // 🔑 This identifies related fields
-                        options: {
-                          type: 'dependent',
-                          parentField: 'itemSubGroupId',
-                          endpoint: 'item/search-item',
-                          payload: {
-                            select: {
-                              id: true, nameCode: true, itemCode: true, description: true,
-                              uom: true, goodsService: { select: { codeValue: true } }
-                            },
-                            filters: { goodsService: { codeValue: "Goods" } },
-                            sortBy: 'nameCode',
-                            sortOrder: 'asc'
-                          },
-                          optionLabel: 'nameCode',
-                          optionValue: 'id'
-                        },
-                      },
-                      {
-                        name: 'itemCode',
-                        label: 'label.itemCode',
-                        colClass: 'col-span-3',
-                        type: 'text',
-                        placeholder: 'Auto-filled from item code',
-                        linkedTo: 'item',
-                        linkedField: 'itemCode',
-                        hidden: false,
-                        config: {
-                          editable: false
-                        }
-                      },
-                      {
-                        name: 'uom',
-                        label: 'label.uom',
-                        colClass: 'col-span-3',
-                        type: 'text',
-                        placeholder: 'Auto-filled from item code',
-                        linkedTo: 'item',
-                        linkedField: 'uom',
-                        hidden: false,
-                        config: {
-                          editable: false
-                        }
-                      },
-                      {
-                        name: 'itemDescription',
-                        label: 'label.description',
-                        colClass: 'col-span-3',
-                        type: 'text',
-                        linkedTo: 'item',
-                        linkedField: 'description',
-                        config: {
-                          validations: { required: true },
-                          errorMessages: { required: 'Item description is required' },
-                          editable: true
-                        },
-                        placeholder: 'Enter description',
-                        transFormType: 'firstLetterUpper'
-                      },
-                      {
-                        name: 'quantity',
-                        label: 'label.quantity',
-                        colClass: 'col-span-3',
-                        type: 'number',
-                        validations: { required: true, min: 1 },
-                        errorMessages: { required: 'Quantity is required', min: 'Quantity must be at least 1' },
-                        placeholder: 'Enter qty'
-                      },
-                      {
-                        name: 'expectedDeliveryDate',
-                        label: 'label.expectedDeliveryDate',
-                        colClass: 'col-span-3',
-                        type: 'date',
-                        minDate: new Date(),
-                        validations: { required: true },
-                        errorMessages: { required: 'Expected Delivery Date is required' },
-                        placeholder: 'Enter date'
-                      },
-                      {
-                        name: 'specifications',
-                        label: 'label.specifications',
-                        colClass: 'col-span-3',
-                        type: 'text',
-                        validations: { required: false },
-                        placeholder: 'Enter specification',
-                        transFormType: 'capitalizeWithNumbers'
-                      },
-                      {
-                        name: 'remarks',
-                        label: 'label.remarks',
-                        colClass: 'col-span-3',
-                        type: 'text',
-                        validations: { required: false },
-                        placeholder: 'Enter remarks',
-                        transFormType: 'capitalizeWithNumbers'
-                      },
-                    ],
-                    defaultData: [],
-                    allowAdd: true,
-                    allowEdit: true,
-                    allowDelete: true,
-                    allowView: true,
-                    maxRows: 20,
-                    minRows: 0
-                  }
-                }
-              },
-              {
-                name: 'rfqSupplier',
-                label: 'label.rfqSupplierDetails',
-                colClass: 'col-span-12',
-                config: {
-                  type: 'tabular',
-                  editable: true,
-                  validations: {
-                    required: false
-                  },
-                  errorMessages: {
-                    required: 'At least one purchase requisition details is required'
-                  },
-                  tabular: {
-                    columns: [
-                      {
-                        name: 'vendorId',
-                        label: 'label.vendor',
-                        colClass: 'col-span-3',
-                        unique: true,
-                        type: 'select',
-                        config: {
-                          editable: true,
-                          validations: {
-                            required: true
-                          },
-                          errorMessages: {
-                            required: 'Vendor code is required'
-                          }
-                        },
-                        placeholder: 'Select an vendor code',
-                        linkKey: 'vendor',
-                        options: {
-                          type: 'dynamic',
-                          endpoint: 'vendor/search-vendor',
-                          optionLabel: 'nameCode',
-                          optionValue: 'id',
-                          payload: {
-                            sortBy: 'nameCode', sortOrder: 'asc',
-                            select: { id: true, nameCode: true, code: true, name: true, address1: true, status: { select: { codeValue: true } } },
-                            filters: { 'status': { 'codeValue': 'Approved' } }
-                          }
-                        },
-                      },
-                      {
-                        name: 'vendorCode',
-                        label: 'label.vendorCode',
-                        colClass: 'col-span-3',
-                        type: 'text',
-                        placeholder: 'Auto-filled from vendor code',
-                        linkedTo: 'vendor',
-                        linkedField: 'code',
-                        hidden: true,
-                        config: {
-                          editable: false
-                        }
-                      },
-                      {
-                        name: 'vendorName',
-                        label: 'label.name',
-                        colClass: 'col-span-3',
-                        type: 'text',
-                        placeholder: 'Auto-filled from vendor code',
-                        linkedTo: 'vendor',
-                        linkedField: 'name',
-                        hidden: false,
-                        config: {
-                          editable: false
-                        }
-                      },
-                      {
-                        name: 'vendorAddress',
-                        label: 'label.address',
-                        colClass: 'col-span-3',
-                        type: 'text',
-                        placeholder: 'Auto-filled from vendor code',
-                        hidden: false,
-                        linkedTo: 'vendor',
-                        linkedField: 'address1',
-                        config: {
-                          editable: false
-                        }
-                      },
-                      {
-                        name: 'rfqSupplierName',
-                        label: 'label.contactPersonName',
-                        type: 'text',
-                        validations: {
-                          required: true
-                        },
-                        errorMessages: { required: 'Contact name is required' },
-                        placeholder: 'Enter contact name'
-                      },
-                      {
-                        name: 'rfqSupplierPhone',
-                        label: 'label.contactPersonPhone',
-                        type: 'text',
-                        config: {
-                          type: 'text',
-                          editable: true,
-                          validations: {
-                            required: true,
-                            pattern: '^[6-9]\\d{9}$',
-                            minlength: 10,
-                            maxlength: 10
-                          },
-                          errorMessages: {
-                            required: 'Phone number is required',
-                            pattern: 'Phone number must start with 6, 7, 8, or 9',
-                            minlength: 'Phone number must be exactly 10 digits',
-                            maxlength: 'Phone number must be exactly 10 digits'
-                          }
-                        },
-                        specialCase: 'numbers-only',
-                        placeholder: 'e.g. 9876543210',
-                      },
-                      {
-                        name: 'rfqSupplierEmail',
-                        label: 'label.contactPersonEmail',
-                        type: 'email',
-                        validations: {
-                          required: true,
-                          pattern: '^(?![.])[a-zA-Z0-9._%+-]+(?<![.])@[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+)*\\.[a-zA-Z]{2,}$'
+      //                   colClass: 'col-span-3',
+      //                   type: 'select',
+      //                   config: {
+      //                     editable: true,
+      //                     validations: {
+      //                       required: true
+      //                     }
+      //                   },
+      //                   placeholder: 'Select item sub group',
+      //                   options: {
+      //                     type: 'dependent',
+      //                     parentField: 'itemGroupId',
+      //                     endpoint: 'itemSubGroup/search-itemSubGroup',
+      //                     payload: {
+      //                       sortBy: 'nameCode',
+      //                       sortOrder: 'asc'
+      //                     },
+      //                     optionLabel: 'nameCode',
+      //                     optionValue: 'id'
+      //                   }
+      //                 },
+      //                 {
+      //                   name: 'itemId',
+      //                   unique: true,
+      //                   label: 'label.item',
+      //                   colClass: 'col-span-3',
+      //                   type: 'select',
+      //                   config: {
+      //                     editable: true,
+      //                     validations: {
+      //                       required: true
+      //                     },
+      //                     errorMessages: {
+      //                       required: 'Item name is required'
+      //                     }
+      //                   },
+      //                   placeholder: 'Select an item',
+      //                   linkKey: 'item', // 🔑 This identifies related fields
+      //                   options: {
+      //                     type: 'dependent',
+      //                     parentField: 'itemSubGroupId',
+      //                     endpoint: 'item/search-item',
+      //                     payload: {
+      //                       select: {
+      //                         id: true, nameCode: true, itemCode: true, description: true,
+      //                         uom: true, goodsService: { select: { codeValue: true } }
+      //                       },
+      //                       filters: { goodsService: { codeValue: "Goods" } },
+      //                       sortBy: 'nameCode',
+      //                       sortOrder: 'asc'
+      //                     },
+      //                     optionLabel: 'nameCode',
+      //                     optionValue: 'id'
+      //                   },
+      //                 },
+      //                 {
+      //                   name: 'itemCode',
+      //                   label: 'label.itemCode',
+      //                   colClass: 'col-span-3',
+      //                   type: 'text',
+      //                   placeholder: 'Auto-filled from item code',
+      //                   linkedTo: 'item',
+      //                   linkedField: 'itemCode',
+      //                   hidden: false,
+      //                   config: {
+      //                     editable: false
+      //                   }
+      //                 },
+      //                 {
+      //                   name: 'uom',
+      //                   label: 'label.uom',
+      //                   colClass: 'col-span-3',
+      //                   type: 'text',
+      //                   placeholder: 'Auto-filled from item code',
+      //                   linkedTo: 'item',
+      //                   linkedField: 'uom',
+      //                   hidden: false,
+      //                   config: {
+      //                     editable: false
+      //                   }
+      //                 },
+      //                 {
+      //                   name: 'itemDescription',
+      //                   label: 'label.description',
+      //                   colClass: 'col-span-3',
+      //                   type: 'text',
+      //                   linkedTo: 'item',
+      //                   linkedField: 'description',
+      //                   config: {
+      //                     validations: { required: true },
+      //                     errorMessages: { required: 'Item description is required' },
+      //                     editable: true
+      //                   },
+      //                   placeholder: 'Enter description',
+      //                   transFormType: 'firstLetterUpper'
+      //                 },
+      //                 {
+      //                   name: 'quantity',
+      //                   label: 'label.quantity',
+      //                   colClass: 'col-span-3',
+      //                   type: 'number',
+      //                   validations: { required: true, min: 1 },
+      //                   errorMessages: { required: 'Quantity is required', min: 'Quantity must be at least 1' },
+      //                   placeholder: 'Enter qty'
+      //                 },
+      //                 {
+      //                   name: 'expectedDeliveryDate',
+      //                   label: 'label.expectedDeliveryDate',
+      //                   colClass: 'col-span-3',
+      //                   type: 'date',
+      //                   minDate: new Date(),
+      //                   validations: { required: true },
+      //                   errorMessages: { required: 'Expected Delivery Date is required' },
+      //                   placeholder: 'Enter date'
+      //                 },
+      //                 {
+      //                   name: 'specifications',
+      //                   label: 'label.specifications',
+      //                   colClass: 'col-span-3',
+      //                   type: 'text',
+      //                   validations: { required: false },
+      //                   placeholder: 'Enter specification',
+      //                   transFormType: 'capitalizeWithNumbers'
+      //                 },
+      //                 {
+      //                   name: 'remarks',
+      //                   label: 'label.remarks',
+      //                   colClass: 'col-span-3',
+      //                   type: 'text',
+      //                   validations: { required: false },
+      //                   placeholder: 'Enter remarks',
+      //                   transFormType: 'capitalizeWithNumbers'
+      //                 },
+      //               ],
+      //               defaultData: [],
+      //               allowAdd: true,
+      //               allowEdit: true,
+      //               allowDelete: true,
+      //               allowView: true,
+      //               maxRows: 20,
+      //               minRows: 0
+      //             }
+      //           }
+      //         },
+      //         {
+      //           name: 'rfqSupplier',
+      //           label: 'label.rfqSupplierDetails',
+      //           colClass: 'col-span-12',
+      //           config: {
+      //             type: 'tabular',
+      //             editable: true,
+      //             validations: {
+      //               required: false
+      //             },
+      //             errorMessages: {
+      //               required: 'At least one purchase requisition details is required'
+      //             },
+      //             tabular: {
+      //               columns: [
+      //                 {
+      //                   name: 'vendorId',
+      //                   label: 'label.vendor',
+      //                   colClass: 'col-span-3',
+      //                   unique: true,
+      //                   type: 'select',
+      //                   config: {
+      //                     editable: true,
+      //                     validations: {
+      //                       required: true
+      //                     },
+      //                     errorMessages: {
+      //                       required: 'Vendor code is required'
+      //                     }
+      //                   },
+      //                   placeholder: 'Select an vendor code',
+      //                   linkKey: 'vendor',
+      //                   options: {
+      //                     type: 'dynamic',
+      //                     endpoint: 'vendor/search-vendor',
+      //                     optionLabel: 'nameCode',
+      //                     optionValue: 'id',
+      //                     payload: {
+      //                       sortBy: 'nameCode', sortOrder: 'asc',
+      //                       select: { id: true, nameCode: true, code: true, name: true, address1: true, status: { select: { codeValue: true } } },
+      //                       filters: { 'status': { 'codeValue': 'Approved' } }
+      //                     }
+      //                   },
+      //                 },
+      //                 {
+      //                   name: 'vendorCode',
+      //                   label: 'label.vendorCode',
+      //                   colClass: 'col-span-3',
+      //                   type: 'text',
+      //                   placeholder: 'Auto-filled from vendor code',
+      //                   linkedTo: 'vendor',
+      //                   linkedField: 'code',
+      //                   hidden: true,
+      //                   config: {
+      //                     editable: false
+      //                   }
+      //                 },
+      //                 {
+      //                   name: 'vendorName',
+      //                   label: 'label.name',
+      //                   colClass: 'col-span-3',
+      //                   type: 'text',
+      //                   placeholder: 'Auto-filled from vendor code',
+      //                   linkedTo: 'vendor',
+      //                   linkedField: 'name',
+      //                   hidden: false,
+      //                   config: {
+      //                     editable: false
+      //                   }
+      //                 },
+      //                 {
+      //                   name: 'vendorAddress',
+      //                   label: 'label.address',
+      //                   colClass: 'col-span-3',
+      //                   type: 'text',
+      //                   placeholder: 'Auto-filled from vendor code',
+      //                   hidden: false,
+      //                   linkedTo: 'vendor',
+      //                   linkedField: 'address1',
+      //                   config: {
+      //                     editable: false
+      //                   }
+      //                 },
+      //                 {
+      //                   name: 'rfqSupplierName',
+      //                   label: 'label.contactPersonName',
+      //                   type: 'text',
+      //                   validations: {
+      //                     required: true
+      //                   },
+      //                   errorMessages: { required: 'Contact name is required' },
+      //                   placeholder: 'Enter contact name'
+      //                 },
+      //                 {
+      //                   name: 'rfqSupplierPhone',
+      //                   label: 'label.contactPersonPhone',
+      //                   type: 'text',
+      //                   config: {
+      //                     type: 'text',
+      //                     editable: true,
+      //                     validations: {
+      //                       required: true,
+      //                       pattern: '^[6-9]\\d{9}$',
+      //                       minlength: 10,
+      //                       maxlength: 10
+      //                     },
+      //                     errorMessages: {
+      //                       required: 'Phone number is required',
+      //                       pattern: 'Phone number must start with 6, 7, 8, or 9',
+      //                       minlength: 'Phone number must be exactly 10 digits',
+      //                       maxlength: 'Phone number must be exactly 10 digits'
+      //                     }
+      //                   },
+      //                   specialCase: 'numbers-only',
+      //                   placeholder: 'e.g. 9876543210',
+      //                 },
+      //                 {
+      //                   name: 'rfqSupplierEmail',
+      //                   label: 'label.contactPersonEmail',
+      //                   type: 'email',
+      //                   validations: {
+      //                     required: true,
+      //                     pattern: '^(?![.])[a-zA-Z0-9._%+-]+(?<![.])@[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+)*\\.[a-zA-Z]{2,}$'
 
-                        },
-                        errorMessages: {
-                          required: 'Email is required',
-                          pattern: 'Invalid email format'
-                        },
-                        placeholder: 'Enter email address'
-                      },
-                    ],
-                    defaultData: [],
-                    allowAdd: true,
-                    allowEdit: true,
-                    allowDelete: true,
-                    allowView: true,
-                    maxRows: 20,
-                    minRows: 0
-                  }
-                }
-              }
-            ]
-          },
-          {
-            group: 'group.contactPersonDetails',
-            fields: [
-              {
-                name: 'rfqContactName',
-                label: 'label.name',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'text',
-                  editable: true,
-                  validations: {
-                    required: true,
-                    pattern: '^[A-Za-z\\s]+$'
-                  },
-                  errorMessages: {
-                    required: 'Name is required',
-                    pattern: 'Name can only contain letters and spaces'
-                  }
-                },
-                transformType: 'firstLetterUpper',
-                placeholder: 'Name'
-              },
-              {
-                name: 'rfqContactEmail',
-                label: 'label.email',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'email',
-                  editable: true,
-                  validations: {
-                    required: true,
-                    email: true,
-                    pattern: '^(?![.])[a-zA-Z0-9._%+-]+(?<![.])@[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+)*\\.[a-zA-Z]{2,}$'
+      //                   },
+      //                   errorMessages: {
+      //                     required: 'Email is required',
+      //                     pattern: 'Invalid email format'
+      //                   },
+      //                   placeholder: 'Enter email address'
+      //                 },
+      //               ],
+      //               defaultData: [],
+      //               allowAdd: true,
+      //               allowEdit: true,
+      //               allowDelete: true,
+      //               allowView: true,
+      //               maxRows: 20,
+      //               minRows: 0
+      //             }
+      //           }
+      //         }
+      //       ]
+      //     },
+      //     {
+      //       group: 'group.contactPersonDetails',
+      //       fields: [
+      //         {
+      //           name: 'rfqContactName',
+      //           label: 'label.name',
+      //           colClass: 'col-span-3',
+      //           config: {
+      //             type: 'text',
+      //             editable: true,
+      //             validations: {
+      //               required: true,
+      //               pattern: '^[A-Za-z\\s]+$'
+      //             },
+      //             errorMessages: {
+      //               required: 'Name is required',
+      //               pattern: 'Name can only contain letters and spaces'
+      //             }
+      //           },
+      //           transformType: 'firstLetterUpper',
+      //           placeholder: 'Name'
+      //         },
+      //         {
+      //           name: 'rfqContactEmail',
+      //           label: 'label.email',
+      //           colClass: 'col-span-3',
+      //           config: {
+      //             type: 'email',
+      //             editable: true,
+      //             validations: {
+      //               required: true,
+      //               email: true,
+      //               pattern: '^(?![.])[a-zA-Z0-9._%+-]+(?<![.])@[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+)*\\.[a-zA-Z]{2,}$'
 
-                  },
-                  errorMessages: {
-                    required: 'Email address is required',
-                    email: 'Please enter a valid email address',
-                    pattern: 'Please enter a valid email address format'
-                  }
-                },
-                placeholder: 'e.g. user@example.com',
-              },
-              {
-                name: 'rfqContactPhone',
-                label: 'label.mobile',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'text',
-                  editable: true,
-                  validations: {
-                    required: true,
-                    pattern: '^[6-9]\\d{9}$',
-                    minlength: 10,
-                    maxlength: 10
-                  },
-                  errorMessages: {
-                    required: 'Mobile number is required',
-                    pattern: 'Mobile number must start with 6, 7, 8, or 9',
-                    minlength: 'Mobile number must be exactly 10 digits',
-                    maxlength: 'Mobile number must be exactly 10 digits'
-                  }
-                },
-                placeholder: 'e.g. 9876543210',
-                specialCase: 'numbers-only'
-              }
-            ]
-          }
-        ]
-      }
+      //             },
+      //             errorMessages: {
+      //               required: 'Email address is required',
+      //               email: 'Please enter a valid email address',
+      //               pattern: 'Please enter a valid email address format'
+      //             }
+      //           },
+      //           placeholder: 'e.g. user@example.com',
+      //         },
+      //         {
+      //           name: 'rfqContactPhone',
+      //           label: 'label.mobile',
+      //           colClass: 'col-span-3',
+      //           config: {
+      //             type: 'text',
+      //             editable: true,
+      //             validations: {
+      //               required: true,
+      //               pattern: '^[6-9]\\d{9}$',
+      //               minlength: 10,
+      //               maxlength: 10
+      //             },
+      //             errorMessages: {
+      //               required: 'Mobile number is required',
+      //               pattern: 'Mobile number must start with 6, 7, 8, or 9',
+      //               minlength: 'Mobile number must be exactly 10 digits',
+      //               maxlength: 'Mobile number must be exactly 10 digits'
+      //             }
+      //           },
+      //           placeholder: 'e.g. 9876543210',
+      //           specialCase: 'numbers-only'
+      //         }
+      //       ]
+      //     }
+      //   ]
+      // }
       case 'account-head': {
         return [
           {
@@ -11654,560 +11654,560 @@ export class MasterFieldConfigService {
           }
         ]
       }
-      case 'po': {
-        return [
-          {
-            group: 'group.basicInformation',
-            fields: [
-              {
-                name: 'poDate',
-                label: 'label.date',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'date',
-                  editable: true,
-                  minDate: new Date(),
-                  validations: {
-                    required: true
-                  },
-                  errorMessages: {
-                    required: 'PO Date is required'
-                  }
-                },
-                placeholder: 'PO Date'
-              },
-              {
-                name: 'branchId',
-                label: 'label.branch',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'select',
-                  editable: true
-                },
-                validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'Delivery location is required'
-                },
-                placeholder: 'Select Delivery Location',
-                options: {
-                  type: 'dynamic',
-                  endpoint: 'location/search-location',
-                  optionLabel: 'nameCode',
-                  optionValue: 'id',
-                  payload: { sortBy: 'nameCode', sortOrder: 'asc', select: { stateId: true, id: true, nameCode: true, branchName: true, branchCode: true } }
-                },
-              },
-              {
-                name: 'deliveryStoreId',
-                label: 'label.deliveryStore',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'select',
-                  editable: true
-                },
-                validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'Store is required'
-                },
-                placeholder: 'Select Delivery Store',
-                options: {
-                  type: 'dependent',
-                  parentField: { field: 'branchId', mapTo: 'locationId' },
-                  endpoint: 'store/search-store',
-                  optionLabel: 'storeName',
-                  optionValue: 'id',
-                  payload: { sortBy: 'storeName', sortOrder: 'asc' }
-                },
-              },
-              {
-                name: 'vendorId',
-                label: 'label.vendor',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'select',
-                  editable: true,
-                  validations: {
-                    required: true
-                  },
-                  errorMessages: {
-                    required: 'Vendor selection is required'
-                  }
-                },
-                linkKey: 'vendor',
-                options: {
-                  type: 'dynamic',
-                  endpoint: 'vendor/search-vendor',
-                  payload: {
-                    sortBy: 'nameCode', sortOrder: 'asc',
-                    select: { id: true, nameCode: true, name: true, address1: true, stateId: true, status: { select: { codeValue: true } } },
-                    filters: { 'status': { 'codeValue': 'Approved' } }
-                  },
-                  optionLabel: 'nameCode',
-                  optionValue: 'id'
-                },
-                placeholder: 'Select Vendor'
-              },
-              {
-                name: 'vendorCode',
-                label: 'label.name',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'text',
-                  editable: false
-                },
-                transformType: 'firstLetterUpper',
-                linkedTo: 'vendor',     // Reference the linkKey from vendorId field
-                linkedField: 'name', // The field from selected object to fill this field
-                hidden: false,
-                placeholder: 'Auto-filled from vendor',
-              },
-              {
-                name: 'vendoraddress',
-                label: 'label.address',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'text',
-                  editable: true,
-                  validations: { required: true },
-                  errorMessages: {
-                    required: 'Vendor address is required',
-                  }
-                },
-                transformType: 'capitalizeWithNumbers',
-                linkedTo: 'vendor',
-                linkedField: 'address1',
-                hidden: false,
-                placeholder: 'Auto-filled from vendor',
-              },
-              {
-                name: 'itemGroupId',
-                label: 'label.itemGroup',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'select',
-                  editable: true,
-                  validations: {
-                    required: true
-                  },
-                  errorMessages: {
-                    required: 'Item group is required'
-                  }
-                },
-                placeholder: 'e.g., Spare',
-                options: {
-                  type: 'dynamic',
-                  endpoint: 'itemGroup/search-itemGroup',
-                  optionLabel: 'nameCode',
-                  optionValue: 'id',
-                  payload: {
-                    sortBy: 'nameCode', sortOrder: 'asc'
-                  }
-                }
-              },
-              {
-                name: 'itemNatureId',
-                label: 'label.itemNature',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'select',
-                  editable: true
-                },
-                validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'Item nature is required'
-                },
-                placeholder: 'Select Item Nature',
-                options: {
-                  payload: {
-                    filters: { codeType: 'GoodsService' },
-                    sortBy: 'codeValue',
-                    sortOrder: 'asc'
-                  },
-                  type: 'dynamic',
-                  endpoint: 'quick/search-generalCode',
-                  optionLabel: 'codeValue',
-                  optionValue: 'id'
-                }
-              },
-              {
-                name: 'expectedDeliveryDate',
-                label: 'label.expectedDeliveryDate',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'date',
-                  editable: true,
-                  minDate: new Date(),
-                  validations: {
-                    required: true
-                  },
-                  errorMessages: {
-                    required: 'Expected Delivery Date is required'
-                  }
-                },
-                placeholder: 'Expected Delivery Date'
-              },
-              {
-                name: 'actualDeliveryDate',
-                label: 'label.actualDeliveryDate',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'date',
-                  editable: true,
-                  minDate: new Date(),
-                  validations: {
-                    required: false
-                  }
-                },
-                placeholder: 'Actual Delivery Date'
-              },
-              {
-                name: 'paymentTermId',
-                label: 'label.paymentTerm',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'select',
-                  editable: true
-                },
-                validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'Payment term is required'
-                },
-                placeholder: 'Select Payment Term',
-                options: {
-                  payload: {
-                    sortBy: 'name', sortOrder: 'asc'
-                  },
-                  type: 'dynamic',
-                  endpoint: 'paymentTerm/search-paymentTerm',
-                  optionLabel: 'name',
-                  optionValue: 'id'
-                }
-              },
-              {
-                name: 'poAmount',
-                label: 'label.totalAmount',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'number',
-                  editable: false,
-                },
-                placeholder: 'Amount Will be auto-calculated',
-                validations: {
-                  required: false
-                }
-              },
-              {
-                name: 'paymentModeId',
-                label: 'label.paymentMode',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'select',
-                  editable: true
-                },
-                validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'Payment mode is required'
-                },
-                placeholder: 'Select Payment Mode',
-                options: {
-                  payload: {
-                    filters: { codeType: 'PaymentMode' },
-                    sortBy: 'codeValue',
-                    sortOrder: 'asc'
-                  },
-                  type: 'dynamic',
-                  endpoint: 'quick/search-generalCode',
-                  optionLabel: 'codeValue',
-                  optionValue: 'id'
-                }
-              },
-              {
-                name: 'deliveryModeId',
-                label: 'label.deliveryMode',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'select',
-                  editable: true
-                },
-                validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'Delivery mode is required'
-                },
-                placeholder: 'Select Delivery Mode',
-                options: {
-                  payload: {
-                    filters: { codeType: 'PODeliveryMode' },
-                    sortBy: 'codeValue',
-                    sortOrder: 'asc'
-                  },
-                  type: 'dynamic',
-                  endpoint: 'quick/search-generalCode',
-                  optionLabel: 'codeValue',
-                  optionValue: 'id'
-                }
-              },
-              {
-                name: 'poPaymentStatusId',
-                label: 'label.paymentStatus',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'select',
-                  editable: true
-                },
-                validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'PO Payment Status is required'
-                },
-                placeholder: 'Select PO Payment Status',
-                options: {
-                  payload: {
-                    filters: { codeType: 'PaymentStatus' },
-                    sortBy: 'codeValue',
-                    sortOrder: 'asc'
-                  },
-                  type: 'dynamic',
-                  endpoint: 'quick/search-generalCode',
-                  optionLabel: 'codeValue',
-                  optionValue: 'id'
-                }
-              },
-              {
-                name: 'remarks',
-                label: 'label.remarks',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'text',
-                  editable: true,
-                },
-                validations: {
-                  required: false,
-                  maxLength: 500
-                },
-                errorMessages: {
-                  maxLength: 'Remarks cannot exceed 500 characters'
-                },
-                placeholder: 'Enter Remarks',
-                transformType: 'firstLetterUpper'
-              },
-              {
-                name: 'PODetails',
-                label: 'label.poDetails',
-                colClass: 'col-span-12',
-                config: {
-                  type: 'tabular',
-                  editable: true,
-                  validations: {
-                    required: false
-                  },
-                  errorMessages: {
-                    required: 'At least one purchase order details is required'
-                  },
-                  tabular: {
-                    columns: [
-                      {
-                        name: 'srNumber',
-                        label: 'label.srNo',
-                        colClass: 'col-span-3',
-                        type: 'number',
-                        placeholder: 'Enter Sr No',
-                        hidden: true
-                      },
-                      {
-                        name: 'itemSubGroupId',
-                        label: 'label.itemSubGroup',
-                        colClass: 'col-span-3',
-                        type: 'select',
-                        config: {
-                          editable: true,
-                          validations: {
-                            required: true
-                          }
-                        },
-                        placeholder: 'Select item sub group',
-                        options: {
-                          type: 'dependent',
-                          parentField: 'itemGroupId',
-                          endpoint: 'itemSubGroup/search-itemSubGroup',
-                          payload: {
-                            sortBy: 'nameCode',
-                            sortOrder: 'asc'
-                          },
-                          optionLabel: 'nameCode',
-                          optionValue: 'id'
-                        }
-                      },
-                      {
-                        name: 'itemId',
-                        label: 'label.item',
-                        colClass: 'col-span-3',
-                        unique: true,
-                        type: 'select',
-                        config: {
-                          editable: true,
-                          validations: { required: true },
-                          errorMessages: { required: 'Item code is required' }
-                        },
-                        placeholder: 'Select an item',
-                        linkKey: 'item',
-                        options: {
-                          type: 'dependent',
-                          parentField: 'itemSubGroupId',
-                          endpoint: 'item/search-item',
-                          payload: {
-                            select: {
-                              id: true, nameCode: true, itemCode: true, itemName: true, uom: true,
-                              hsnSacCode: { select: { hsnSacCode: true, gstRate: true } }
-                            }, sortBy: 'nameCode', sortOrder: 'asc'
-                          },
-                          optionLabel: 'nameCode',
-                          optionValue: 'id'
-                        }
-                      },
-                      {
-                        name: 'itemCode',
-                        label: 'label.itemCode',
-                        colClass: 'col-span-3',
-                        type: 'text',
-                        config: { editable: false },
-                        placeholder: 'Auto-filled from item code',
-                        linkedTo: 'item',
-                        linkedField: 'itemCode',
-                        hidden: true
-                      },
-                      {
-                        name: 'itemName',
-                        label: 'label.itemName',
-                        colClass: 'col-span-3',
-                        type: 'text',
-                        config: { editable: false },
-                        placeholder: 'Auto-filled from item code',
-                        linkedTo: 'item',
-                        linkedField: 'itemName',
-                        hidden: true
-                      },
-                      {
-                        name: 'Uom',
-                        label: 'label.uom',
-                        colClass: 'col-span-3',
-                        type: 'text',
-                        config: { editable: false },
-                        placeholder: 'Auto-filled from item code',
-                        linkedTo: 'item',
-                        linkedField: 'uom'
-                      },
-                      {
-                        name: 'hsnCode',
-                        label: 'label.hsnSacCode',
-                        colClass: 'col-span-3',
-                        type: 'text',
-                        config: { editable: false, validations: { required: false }, errorMessages: { required: 'HSN Code is required' } },
-                        placeholder: 'Auto-filled from item code',
-                        linkedTo: 'item',
-                        linkedField: 'hsnSacCode.hsnSacCode'
-                      },
-                      {
-                        name: 'orderedQuantity',
-                        label: 'label.orderedQuantity',
-                        colClass: 'col-span-3',
-                        type: 'number',
-                        config: { editable: true, validations: { required: true, min: 1 }, errorMessages: { required: 'Ordered quantity is required', min: 'Quantity must be at least 1' } },
-                        placeholder: 'Enter ordered quantity'
-                      },
-                      {
-                        name: 'make',
-                        label: 'label.make',
-                        colClass: 'col-span-3',
-                        type: 'text',
-                        config: { editable: true },
-                        placeholder: 'Enter manufacturer'
-                      },
-                      {
-                        name: 'unitRate',
-                        label: 'label.unitRate',
-                        colClass: 'col-span-3',
-                        type: 'number',
-                        config: { editable: true, validations: { required: true, min: 1 }, errorMessages: { required: 'Unit rate is required', min: 'Unit rate must be at least 1' } },
-                        placeholder: 'Enter unit rate'
-                      },
-                      {
-                        name: 'amountWithoutTax',
-                        label: 'label.amountWithoutTax',
-                        colClass: 'col-span-3',
-                        type: 'number',
-                        config: { editable: false, validations: { min: 0 }, errorMessages: { min: 'Amount cannot be negative' } },
-                        placeholder: 'Enter Amount Without Tax'
-                      },
-                      {
-                        name: 'taxRate',
-                        label: 'label.taxRate',
-                        colClass: 'col-span-3',
-                        type: 'text',
-                        config: { editable: false, validations: { required: false } },
-                        placeholder: 'Auto-filled from item code',
-                        linkedTo: 'item',
-                        linkedField: 'hsnSacCode.gstRate'
-                      },
-                      {
-                        name: 'igst',
-                        label: 'label.igstAmount',
-                        colClass: 'col-span-3',
-                        type: 'number',
-                        config: { editable: false, validations: { min: 0 }, errorMessages: { min: 'IGST cannot be negative' } },
-                        placeholder: 'Enter IGST'
-                      },
-                      {
-                        name: 'cgst',
-                        label: 'label.cgstAmount',
-                        colClass: 'col-span-3',
-                        type: 'number',
-                        config: { editable: false, validations: { min: 0 }, errorMessages: { min: 'CGST cannot be negative' } },
-                        placeholder: 'Enter CGST'
-                      },
-                      {
-                        name: 'sgst',
-                        label: 'label.sgstAmount',
-                        colClass: 'col-span-3',
-                        type: 'number',
-                        config: { editable: false, validations: { min: 0 }, errorMessages: { min: 'SGST cannot be negative' } },
-                        placeholder: 'Enter SGST'
-                      },
-                      {
-                        name: 'totalAmount',
-                        label: 'label.totalAmount',
-                        colClass: 'col-span-3',
-                        type: 'number',
-                        config: { editable: false, validations: { min: 0 }, errorMessages: { min: 'Total amount cannot be negative' } },
-                        placeholder: 'Enter Total Amount'
-                      }
-                    ],
-                    defaultData: [],
-                    allowAdd: true,
-                    allowEdit: true,
-                    allowDelete: true,
-                    allowView: true,
-                    maxRows: 20,
-                    minRows: 0
-                  }
-                }
-              },
-            ]
-          }
-        ]
-      }
+      // case 'po': {
+      //   return [
+      //     {
+      //       group: 'group.basicInformation',
+      //       fields: [
+      //         {
+      //           name: 'poDate',
+      //           label: 'label.date',
+      //           colClass: 'col-span-3',
+      //           config: {
+      //             type: 'date',
+      //             editable: true,
+      //             minDate: new Date(),
+      //             validations: {
+      //               required: true
+      //             },
+      //             errorMessages: {
+      //               required: 'PO Date is required'
+      //             }
+      //           },
+      //           placeholder: 'PO Date'
+      //         },
+      //         {
+      //           name: 'branchId',
+      //           label: 'label.branch',
+      //           colClass: 'col-span-3',
+      //           config: {
+      //             type: 'select',
+      //             editable: true
+      //           },
+      //           validations: {
+      //             required: true
+      //           },
+      //           errorMessages: {
+      //             required: 'Delivery location is required'
+      //           },
+      //           placeholder: 'Select Delivery Location',
+      //           options: {
+      //             type: 'dynamic',
+      //             endpoint: 'location/search-location',
+      //             optionLabel: 'nameCode',
+      //             optionValue: 'id',
+      //             payload: { sortBy: 'nameCode', sortOrder: 'asc', select: { stateId: true, id: true, nameCode: true, branchName: true, branchCode: true } }
+      //           },
+      //         },
+      //         {
+      //           name: 'deliveryStoreId',
+      //           label: 'label.deliveryStore',
+      //           colClass: 'col-span-3',
+      //           config: {
+      //             type: 'select',
+      //             editable: true
+      //           },
+      //           validations: {
+      //             required: true
+      //           },
+      //           errorMessages: {
+      //             required: 'Store is required'
+      //           },
+      //           placeholder: 'Select Delivery Store',
+      //           options: {
+      //             type: 'dependent',
+      //             parentField: { field: 'branchId', mapTo: 'locationId' },
+      //             endpoint: 'store/search-store',
+      //             optionLabel: 'storeName',
+      //             optionValue: 'id',
+      //             payload: { sortBy: 'storeName', sortOrder: 'asc' }
+      //           },
+      //         },
+      //         {
+      //           name: 'vendorId',
+      //           label: 'label.vendor',
+      //           colClass: 'col-span-3',
+      //           config: {
+      //             type: 'select',
+      //             editable: true,
+      //             validations: {
+      //               required: true
+      //             },
+      //             errorMessages: {
+      //               required: 'Vendor selection is required'
+      //             }
+      //           },
+      //           linkKey: 'vendor',
+      //           options: {
+      //             type: 'dynamic',
+      //             endpoint: 'vendor/search-vendor',
+      //             payload: {
+      //               sortBy: 'nameCode', sortOrder: 'asc',
+      //               select: { id: true, nameCode: true, name: true, address1: true, stateId: true, status: { select: { codeValue: true } } },
+      //               filters: { 'status': { 'codeValue': 'Approved' } }
+      //             },
+      //             optionLabel: 'nameCode',
+      //             optionValue: 'id'
+      //           },
+      //           placeholder: 'Select Vendor'
+      //         },
+      //         {
+      //           name: 'vendorCode',
+      //           label: 'label.name',
+      //           colClass: 'col-span-3',
+      //           config: {
+      //             type: 'text',
+      //             editable: false
+      //           },
+      //           transformType: 'firstLetterUpper',
+      //           linkedTo: 'vendor',     // Reference the linkKey from vendorId field
+      //           linkedField: 'name', // The field from selected object to fill this field
+      //           hidden: false,
+      //           placeholder: 'Auto-filled from vendor',
+      //         },
+      //         {
+      //           name: 'vendoraddress',
+      //           label: 'label.address',
+      //           colClass: 'col-span-3',
+      //           config: {
+      //             type: 'text',
+      //             editable: true,
+      //             validations: { required: true },
+      //             errorMessages: {
+      //               required: 'Vendor address is required',
+      //             }
+      //           },
+      //           transformType: 'capitalizeWithNumbers',
+      //           linkedTo: 'vendor',
+      //           linkedField: 'address1',
+      //           hidden: false,
+      //           placeholder: 'Auto-filled from vendor',
+      //         },
+      //         {
+      //           name: 'itemGroupId',
+      //           label: 'label.itemGroup',
+      //           colClass: 'col-span-3',
+      //           config: {
+      //             type: 'select',
+      //             editable: true,
+      //             validations: {
+      //               required: true
+      //             },
+      //             errorMessages: {
+      //               required: 'Item group is required'
+      //             }
+      //           },
+      //           placeholder: 'e.g., Spare',
+      //           options: {
+      //             type: 'dynamic',
+      //             endpoint: 'itemGroup/search-itemGroup',
+      //             optionLabel: 'nameCode',
+      //             optionValue: 'id',
+      //             payload: {
+      //               sortBy: 'nameCode', sortOrder: 'asc'
+      //             }
+      //           }
+      //         },
+      //         {
+      //           name: 'itemNatureId',
+      //           label: 'label.itemNature',
+      //           colClass: 'col-span-3',
+      //           config: {
+      //             type: 'select',
+      //             editable: true
+      //           },
+      //           validations: {
+      //             required: true
+      //           },
+      //           errorMessages: {
+      //             required: 'Item nature is required'
+      //           },
+      //           placeholder: 'Select Item Nature',
+      //           options: {
+      //             payload: {
+      //               filters: { codeType: 'GoodsService' },
+      //               sortBy: 'codeValue',
+      //               sortOrder: 'asc'
+      //             },
+      //             type: 'dynamic',
+      //             endpoint: 'quick/search-generalCode',
+      //             optionLabel: 'codeValue',
+      //             optionValue: 'id'
+      //           }
+      //         },
+      //         {
+      //           name: 'expectedDeliveryDate',
+      //           label: 'label.expectedDeliveryDate',
+      //           colClass: 'col-span-3',
+      //           config: {
+      //             type: 'date',
+      //             editable: true,
+      //             minDate: new Date(),
+      //             validations: {
+      //               required: true
+      //             },
+      //             errorMessages: {
+      //               required: 'Expected Delivery Date is required'
+      //             }
+      //           },
+      //           placeholder: 'Expected Delivery Date'
+      //         },
+      //         {
+      //           name: 'actualDeliveryDate',
+      //           label: 'label.actualDeliveryDate',
+      //           colClass: 'col-span-3',
+      //           config: {
+      //             type: 'date',
+      //             editable: true,
+      //             minDate: new Date(),
+      //             validations: {
+      //               required: false
+      //             }
+      //           },
+      //           placeholder: 'Actual Delivery Date'
+      //         },
+      //         {
+      //           name: 'paymentTermId',
+      //           label: 'label.paymentTerm',
+      //           colClass: 'col-span-3',
+      //           config: {
+      //             type: 'select',
+      //             editable: true
+      //           },
+      //           validations: {
+      //             required: true
+      //           },
+      //           errorMessages: {
+      //             required: 'Payment term is required'
+      //           },
+      //           placeholder: 'Select Payment Term',
+      //           options: {
+      //             payload: {
+      //               sortBy: 'name', sortOrder: 'asc'
+      //             },
+      //             type: 'dynamic',
+      //             endpoint: 'paymentTerm/search-paymentTerm',
+      //             optionLabel: 'name',
+      //             optionValue: 'id'
+      //           }
+      //         },
+      //         {
+      //           name: 'poAmount',
+      //           label: 'label.totalAmount',
+      //           colClass: 'col-span-3',
+      //           config: {
+      //             type: 'number',
+      //             editable: false,
+      //           },
+      //           placeholder: 'Amount Will be auto-calculated',
+      //           validations: {
+      //             required: false
+      //           }
+      //         },
+      //         {
+      //           name: 'paymentModeId',
+      //           label: 'label.paymentMode',
+      //           colClass: 'col-span-3',
+      //           config: {
+      //             type: 'select',
+      //             editable: true
+      //           },
+      //           validations: {
+      //             required: true
+      //           },
+      //           errorMessages: {
+      //             required: 'Payment mode is required'
+      //           },
+      //           placeholder: 'Select Payment Mode',
+      //           options: {
+      //             payload: {
+      //               filters: { codeType: 'PaymentMode' },
+      //               sortBy: 'codeValue',
+      //               sortOrder: 'asc'
+      //             },
+      //             type: 'dynamic',
+      //             endpoint: 'quick/search-generalCode',
+      //             optionLabel: 'codeValue',
+      //             optionValue: 'id'
+      //           }
+      //         },
+      //         {
+      //           name: 'deliveryModeId',
+      //           label: 'label.deliveryMode',
+      //           colClass: 'col-span-3',
+      //           config: {
+      //             type: 'select',
+      //             editable: true
+      //           },
+      //           validations: {
+      //             required: true
+      //           },
+      //           errorMessages: {
+      //             required: 'Delivery mode is required'
+      //           },
+      //           placeholder: 'Select Delivery Mode',
+      //           options: {
+      //             payload: {
+      //               filters: { codeType: 'PODeliveryMode' },
+      //               sortBy: 'codeValue',
+      //               sortOrder: 'asc'
+      //             },
+      //             type: 'dynamic',
+      //             endpoint: 'quick/search-generalCode',
+      //             optionLabel: 'codeValue',
+      //             optionValue: 'id'
+      //           }
+      //         },
+      //         {
+      //           name: 'poPaymentStatusId',
+      //           label: 'label.paymentStatus',
+      //           colClass: 'col-span-3',
+      //           config: {
+      //             type: 'select',
+      //             editable: true
+      //           },
+      //           validations: {
+      //             required: true
+      //           },
+      //           errorMessages: {
+      //             required: 'PO Payment Status is required'
+      //           },
+      //           placeholder: 'Select PO Payment Status',
+      //           options: {
+      //             payload: {
+      //               filters: { codeType: 'PaymentStatus' },
+      //               sortBy: 'codeValue',
+      //               sortOrder: 'asc'
+      //             },
+      //             type: 'dynamic',
+      //             endpoint: 'quick/search-generalCode',
+      //             optionLabel: 'codeValue',
+      //             optionValue: 'id'
+      //           }
+      //         },
+      //         {
+      //           name: 'remarks',
+      //           label: 'label.remarks',
+      //           colClass: 'col-span-3',
+      //           config: {
+      //             type: 'text',
+      //             editable: true,
+      //           },
+      //           validations: {
+      //             required: false,
+      //             maxLength: 500
+      //           },
+      //           errorMessages: {
+      //             maxLength: 'Remarks cannot exceed 500 characters'
+      //           },
+      //           placeholder: 'Enter Remarks',
+      //           transformType: 'firstLetterUpper'
+      //         },
+      //         {
+      //           name: 'PODetails',
+      //           label: 'label.poDetails',
+      //           colClass: 'col-span-12',
+      //           config: {
+      //             type: 'tabular',
+      //             editable: true,
+      //             validations: {
+      //               required: false
+      //             },
+      //             errorMessages: {
+      //               required: 'At least one purchase order details is required'
+      //             },
+      //             tabular: {
+      //               columns: [
+      //                 {
+      //                   name: 'srNumber',
+      //                   label: 'label.srNo',
+      //                   colClass: 'col-span-3',
+      //                   type: 'number',
+      //                   placeholder: 'Enter Sr No',
+      //                   hidden: true
+      //                 },
+      //                 {
+      //                   name: 'itemSubGroupId',
+      //                   label: 'label.itemSubGroup',
+      //                   colClass: 'col-span-3',
+      //                   type: 'select',
+      //                   config: {
+      //                     editable: true,
+      //                     validations: {
+      //                       required: true
+      //                     }
+      //                   },
+      //                   placeholder: 'Select item sub group',
+      //                   options: {
+      //                     type: 'dependent',
+      //                     parentField: 'itemGroupId',
+      //                     endpoint: 'itemSubGroup/search-itemSubGroup',
+      //                     payload: {
+      //                       sortBy: 'nameCode',
+      //                       sortOrder: 'asc'
+      //                     },
+      //                     optionLabel: 'nameCode',
+      //                     optionValue: 'id'
+      //                   }
+      //                 },
+      //                 {
+      //                   name: 'itemId',
+      //                   label: 'label.item',
+      //                   colClass: 'col-span-3',
+      //                   unique: true,
+      //                   type: 'select',
+      //                   config: {
+      //                     editable: true,
+      //                     validations: { required: true },
+      //                     errorMessages: { required: 'Item code is required' }
+      //                   },
+      //                   placeholder: 'Select an item',
+      //                   linkKey: 'item',
+      //                   options: {
+      //                     type: 'dependent',
+      //                     parentField: 'itemSubGroupId',
+      //                     endpoint: 'item/search-item',
+      //                     payload: {
+      //                       select: {
+      //                         id: true, nameCode: true, itemCode: true, itemName: true, uom: true,
+      //                         hsnSacCode: { select: { hsnSacCode: true, gstRate: true } }
+      //                       }, sortBy: 'nameCode', sortOrder: 'asc'
+      //                     },
+      //                     optionLabel: 'nameCode',
+      //                     optionValue: 'id'
+      //                   }
+      //                 },
+      //                 {
+      //                   name: 'itemCode',
+      //                   label: 'label.itemCode',
+      //                   colClass: 'col-span-3',
+      //                   type: 'text',
+      //                   config: { editable: false },
+      //                   placeholder: 'Auto-filled from item code',
+      //                   linkedTo: 'item',
+      //                   linkedField: 'itemCode',
+      //                   hidden: true
+      //                 },
+      //                 {
+      //                   name: 'itemName',
+      //                   label: 'label.itemName',
+      //                   colClass: 'col-span-3',
+      //                   type: 'text',
+      //                   config: { editable: false },
+      //                   placeholder: 'Auto-filled from item code',
+      //                   linkedTo: 'item',
+      //                   linkedField: 'itemName',
+      //                   hidden: true
+      //                 },
+      //                 {
+      //                   name: 'Uom',
+      //                   label: 'label.uom',
+      //                   colClass: 'col-span-3',
+      //                   type: 'text',
+      //                   config: { editable: false },
+      //                   placeholder: 'Auto-filled from item code',
+      //                   linkedTo: 'item',
+      //                   linkedField: 'uom'
+      //                 },
+      //                 {
+      //                   name: 'hsnCode',
+      //                   label: 'label.hsnSacCode',
+      //                   colClass: 'col-span-3',
+      //                   type: 'text',
+      //                   config: { editable: false, validations: { required: false }, errorMessages: { required: 'HSN Code is required' } },
+      //                   placeholder: 'Auto-filled from item code',
+      //                   linkedTo: 'item',
+      //                   linkedField: 'hsnSacCode.hsnSacCode'
+      //                 },
+      //                 {
+      //                   name: 'orderedQuantity',
+      //                   label: 'label.orderedQuantity',
+      //                   colClass: 'col-span-3',
+      //                   type: 'number',
+      //                   config: { editable: true, validations: { required: true, min: 1 }, errorMessages: { required: 'Ordered quantity is required', min: 'Quantity must be at least 1' } },
+      //                   placeholder: 'Enter ordered quantity'
+      //                 },
+      //                 {
+      //                   name: 'make',
+      //                   label: 'label.make',
+      //                   colClass: 'col-span-3',
+      //                   type: 'text',
+      //                   config: { editable: true },
+      //                   placeholder: 'Enter manufacturer'
+      //                 },
+      //                 {
+      //                   name: 'unitRate',
+      //                   label: 'label.unitRate',
+      //                   colClass: 'col-span-3',
+      //                   type: 'number',
+      //                   config: { editable: true, validations: { required: true, min: 1 }, errorMessages: { required: 'Unit rate is required', min: 'Unit rate must be at least 1' } },
+      //                   placeholder: 'Enter unit rate'
+      //                 },
+      //                 {
+      //                   name: 'amountWithoutTax',
+      //                   label: 'label.amountWithoutTax',
+      //                   colClass: 'col-span-3',
+      //                   type: 'number',
+      //                   config: { editable: false, validations: { min: 0 }, errorMessages: { min: 'Amount cannot be negative' } },
+      //                   placeholder: 'Enter Amount Without Tax'
+      //                 },
+      //                 {
+      //                   name: 'taxRate',
+      //                   label: 'label.taxRate',
+      //                   colClass: 'col-span-3',
+      //                   type: 'text',
+      //                   config: { editable: false, validations: { required: false } },
+      //                   placeholder: 'Auto-filled from item code',
+      //                   linkedTo: 'item',
+      //                   linkedField: 'hsnSacCode.gstRate'
+      //                 },
+      //                 {
+      //                   name: 'igst',
+      //                   label: 'label.igstAmount',
+      //                   colClass: 'col-span-3',
+      //                   type: 'number',
+      //                   config: { editable: false, validations: { min: 0 }, errorMessages: { min: 'IGST cannot be negative' } },
+      //                   placeholder: 'Enter IGST'
+      //                 },
+      //                 {
+      //                   name: 'cgst',
+      //                   label: 'label.cgstAmount',
+      //                   colClass: 'col-span-3',
+      //                   type: 'number',
+      //                   config: { editable: false, validations: { min: 0 }, errorMessages: { min: 'CGST cannot be negative' } },
+      //                   placeholder: 'Enter CGST'
+      //                 },
+      //                 {
+      //                   name: 'sgst',
+      //                   label: 'label.sgstAmount',
+      //                   colClass: 'col-span-3',
+      //                   type: 'number',
+      //                   config: { editable: false, validations: { min: 0 }, errorMessages: { min: 'SGST cannot be negative' } },
+      //                   placeholder: 'Enter SGST'
+      //                 },
+      //                 {
+      //                   name: 'totalAmount',
+      //                   label: 'label.totalAmount',
+      //                   colClass: 'col-span-3',
+      //                   type: 'number',
+      //                   config: { editable: false, validations: { min: 0 }, errorMessages: { min: 'Total amount cannot be negative' } },
+      //                   placeholder: 'Enter Total Amount'
+      //                 }
+      //               ],
+      //               defaultData: [],
+      //               allowAdd: true,
+      //               allowEdit: true,
+      //               allowDelete: true,
+      //               allowView: true,
+      //               maxRows: 20,
+      //               minRows: 0
+      //             }
+      //           }
+      //         },
+      //       ]
+      //     }
+      //   ]
+      // }
       case 'onHand': {
         return [
           {

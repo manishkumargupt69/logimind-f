@@ -41,8 +41,7 @@ export const PROCUREMENT_ROUTES: Routes = [
       {
         path: "po/po-form",
         data: { breadcrumb: "PO Form" },
-        loadComponent: () => import("@/shared/master-form.component").then((m) => m.MasterFormComponent),
-        canActivate: [FormAccessGuard]
+        loadComponent: () => import("./po/po-form/po-form.component").then((m) => m.PoFormComponent),
       },
       {
         path: "gsrn",
