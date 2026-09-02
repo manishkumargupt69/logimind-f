@@ -121,6 +121,10 @@
                   [label]="t('buttons.unload', 'Unload')"
                   (onClick)="openTripExecutionActionDialog(currentSeg, 'UNLOAD', getConsignmentNumber(cnItem))">
                 </p-button>
+                <button type="button" class="p-button p-component p-button-icon-only p-button-warning p-button-sm"
+                  [pTooltip]="t('buttons.history', 'History')" (click)="openGhuHistory(null, getConsignmentNumber(cnItem))">
+                  <i class="p-button-icon pi pi-history"></i>
+                </button>
               </div>
             </td>
           </tr>

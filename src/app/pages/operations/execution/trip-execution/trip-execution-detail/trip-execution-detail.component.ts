@@ -1541,13 +1541,7 @@ export class TripExecutionDetailComponent implements OnInit {
     return null;
   }
 
-  openGhuHistory(ghu: string, cnNumber?: string): void {
-    this.selectedGhuForDamage.set(ghu);
-    this.loadingGhuHistory.set(true);
-    this.showGhuHistoryDialog.set(true);
-    this.ghuHistoryList.set([]);
-    this.cdr.markForCheck();
-
+  openGhuHistory(ghu: string | null, cnNumber?: string): void {
     let cnId = '';
     const actualCnNumber = cnNumber || this.currentGhuCnNumber();
     if (actualCnNumber) {
@@ -1555,7 +1549,15 @@ export class TripExecutionDetailComponent implements OnInit {
       cnId = cnRec?.cnId || (cnRec as any)?.id || '';
     }
 
-    this.hubManagementService.getGhuDepsHistory(cnId).pipe(
+    this.selectedGhuForDamage.set(ghu || actualCnNumber || 'Unknown');
+    this.loadingGhuHistory.set(true);
+    this.showGhuHistoryDialog.set(true);
+    this.ghuHistoryList.set([]);
+    this.cdr.markForCheck();
+
+    const payload = ghu ? { ghuSerialNo: ghu } : {};
+
+    this.hubManagementService.getGhuDepsHistory(cnId, payload).pipe(
       finalize(() => {
         this.loadingGhuHistory.set(false);
         this.cdr.markForCheck();

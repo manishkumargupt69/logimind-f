@@ -65,8 +65,8 @@ export class HubManagementService {
     return this.http.put(`${environment.baseUrls.api}${HUB_INVENTORY_ENDPOINTS['DAMAGE']}/${id}`, payload);
   }
 
-  getGhuDepsHistory(cnId: string): Observable<any> {
-    return this.http.post(`${environment.baseUrls.api}${HUB_INVENTORY_ENDPOINTS['DEPS_HISTORY']}/${cnId}`, {});
+  getGhuDepsHistory(cnId: string, payload: any = {}): Observable<any> {
+    return this.http.post(`${environment.baseUrls.api}${HUB_INVENTORY_ENDPOINTS['DEPS_HISTORY']}/${cnId}`, payload);
   }
 
   markGhuDeps(payload: any): Observable<any> {
