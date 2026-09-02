@@ -39,7 +39,7 @@
         [button1Label]="t('buttons.returnMaterial', 'Return Material')" button1Icon="pi pi-undo"
         [button1Enable]="returnLastSelectedRows.length >= 1" (button1Function)="onReturnMaterial($event)"
         [button2Show]="true" [button2Label]="t('buttons.consumeMaterial', 'Consume Material')" button2Icon="pi pi-check-square"
-        [button2Enable]="returnLastSelectedRows.length >= 1" (button2Function)="onConsumeMaterial($event)">
+        [button2Enable]="isConsumeMaterialEnabled" (button2Function)="onConsumeMaterial($event)">
       </app-master-list>
     </p-tabPanel>
 

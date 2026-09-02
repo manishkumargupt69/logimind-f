@@ -568,6 +568,16 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
     return '';
   }
 
+  get isConsumeMaterialEnabled(): boolean {
+    if (!this.returnLastSelectedRows || this.returnLastSelectedRows.length === 0) {
+      return false;
+    }
+    return !this.returnLastSelectedRows.some(row => {
+      const status = this.getStatusValue(row);
+      return status?.trim().toLowerCase() === 'returned';
+    });
+  }
+
   trackByIndex(index: number): number {
     return index;
   }
@@ -906,6 +916,15 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
   handleConsumedQtyChange(event: any, newValue: number) {
     const field = event.colDef.field;
     const row = event.data;
+
+    const status = this.getStatusValue(row);
+    if (status?.trim().toLowerCase() === 'returned') {
+      event.data[field] = event.oldValue;
+      if (event.api) event.api.applyTransaction({ update: [event.data] });
+      this.utilityService.showWarn(this.t('errorMessages.cannotConsumeReturnedMaterial', 'Cannot consume material with Returned status.'));
+      return;
+    }
+
     const issuedQty = row.issuedQty ?? 0;
 
     if (newValue > issuedQty) {
@@ -1267,6 +1286,12 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
     }
     if (rows.length === 0) {
       this.utilityService.showWarn(this.t('errorMessages.selectSingleRecord', 'Please select a record.'));
+      return;
+    }
+
+    const hasReturned = rows.some(r => this.getStatusValue(r)?.trim().toLowerCase() === 'returned');
+    if (hasReturned) {
+      this.utilityService.showWarn(this.t('errorMessages.cannotConsumeReturnedMaterial', 'Cannot consume material with Returned status.'));
       return;
     }
 

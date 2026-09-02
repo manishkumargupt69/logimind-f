@@ -268,6 +268,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "materialComplete": "Material Complete",
         "materialReturn": "Material Return",
         "jobSheetForm": "JobSheet Form",
+        "form": "Form",
         "visualTyreMap": "Visual Tyre Map",
         "completionChecklist": "Completion Checklist"
     },
@@ -2262,6 +2263,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "returnedQtyNotAllowedForIssued": "Returned quantity can only be updated for Returned status.",
         "failedToConsumeMaterial": "Failed to consume material.",
         "cannotReturnIssuedItem": "Return quantity can only be updated for items with status Returned.",
+        "cannotConsumeReturnedMaterial": "Cannot consume material with Returned status.",
         "duplicateWheelPosition": "Duplicate Wheel Position '{wpCode}' detected on Tyre {tyre1} and Tyre {tyre2}. Each tyre must have a unique Wheel Position.",
         "saveCurrentRowBeforeEditing": "Please save the current row before editing another row.",
         "duplicateItemInList": "Duplicate item is not allowed in parts list. Each item must be unique.",
