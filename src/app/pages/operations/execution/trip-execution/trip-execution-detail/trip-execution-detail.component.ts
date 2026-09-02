@@ -302,6 +302,18 @@ export class TripExecutionDetailComponent implements OnInit {
     viewMode: 'grid'
   };
 
+  readonly podFileUploadConfig: FileUploadConfig = {
+    maxFileSize: 10,
+    allowedFileTypes: ['.pdf', '.doc', '.docx', '.jpg', '.jpeg', '.png', '.xlsx', '.xls'],
+    multipleFiles: true,
+    showPreview: true,
+    showDownload: true,
+    showDelete: true,
+    viewMode: 'both',
+    groupByDocumentType: true
+  };
+  podDocType: string | null = 'CN';
+
   // POD Upload dialog state
   showPodUploadDialog = signal<boolean>(false);
   currentPodUploadCnNumber = signal<string | null>(null);
@@ -315,6 +327,8 @@ export class TripExecutionDetailComponent implements OnInit {
   tripExecutionActionForm!: FormGroup<{
     eventDateTime: FormControl<Date | null>;
     remarks: FormControl<string | null>;
+    bulkQty: FormControl<number | null>;
+    bulkPodOk: FormControl<boolean | null>;
     items: FormArray<TripExecutionItemFormGroup>;
   }>;
 
@@ -365,12 +379,13 @@ export class TripExecutionDetailComponent implements OnInit {
     this.tripExecutionActionForm = this.fb.group({
       eventDateTime: this.fb.control<Date | null>(null),
       remarks: this.fb.control<string | null>(''),
+      bulkQty: this.fb.control<number | null>(null),
+      bulkPodOk: this.fb.control<boolean | null>(false),
       items: this.fb.array<TripExecutionItemFormGroup>([])
     });
   }
 
   ngOnInit(): void {
-    this.loadDepsQuickCodes();
     this.tripId = this.route.snapshot.paramMap.get('id') || this.route.snapshot.queryParams['tripId'];
     if (this.tripId) {
       this.fetchTripDetails(this.tripId);
@@ -592,6 +607,12 @@ export class TripExecutionDetailComponent implements OnInit {
     return Array.from(map.values());
   }
 
+  isLastSegment(routeSegment: TripRouteSegment | null = this.selectedSegment()): boolean {
+    if (!routeSegment || this.routeSegments.length === 0) return false;
+    const lastSeg = this.routeSegments[this.routeSegments.length - 1];
+    return this.getRouteSegmentId(routeSegment) === this.getRouteSegmentId(lastSeg);
+  }
+
   getGhuObjectsForConsignment(consignment: TripExecutionConsignment, routeSegment?: TripRouteSegment | null): Array<{ id: string; number: string; name: string }> {
     const cnNum = this.getConsignmentNumber(consignment);
     let details: any[] = [];
@@ -700,11 +721,17 @@ export class TripExecutionDetailComponent implements OnInit {
   });
 
   pendingGhuList = computed(() => {
-    return this.currentSegmentGhuList().filter(g => !this.scannedGhusSet().has(g.ghuNumber));
+    const mode = this.ghuViewMode();
+    return this.currentSegmentGhuList().filter(g => 
+      !this.scannedGhusSet().has(g.ghuNumber) && !this.isCnSaved(g.cnNumber, mode)
+    );
   });
 
   scannedGhuList = computed(() => {
-    return this.currentSegmentGhuList().filter(g => this.scannedGhusSet().has(g.ghuNumber));
+    const mode = this.ghuViewMode();
+    return this.currentSegmentGhuList().filter(g => 
+      this.scannedGhusSet().has(g.ghuNumber) || this.isCnSaved(g.cnNumber, mode)
+    );
   });
 
   hasLoadCnsAtSegment = computed(() => {
@@ -722,6 +749,13 @@ export class TripExecutionDetailComponent implements OnInit {
     if (!seg) return false;
     return !!seg.vehicleArrivedAt || (seg.operationEvents || []).some(e => e.eventType === 'ARRIVE');
   });
+
+  isCnSaved(cnNumber: string, actionType: 'LOAD' | 'UNLOAD'): boolean {
+    const seg = this.selectedSegment();
+    if (!seg) return false;
+    const events: any[] = seg.operationEvents || [];
+    return events.some(e => e.eventType === actionType && (e.cnNumber === cnNumber || e.cnNumber === null));
+  }
 
   togglePendingGhu(ghuNumber: string, checked: boolean): void {
     const set = new Set(this.selectedPendingGhus());
@@ -753,15 +787,25 @@ export class TripExecutionDetailComponent implements OnInit {
     }
   }
 
+  getUnsavedScannedCount(): number {
+    const mode = this.ghuViewMode();
+    return this.scannedGhuList().filter(g => !this.isCnSaved(g.cnNumber, mode)).length;
+  }
+
   toggleAllScanned(): void {
-    const list = this.scannedGhuList().map(g => g.ghuNumber);
+    const mode = this.ghuViewMode();
+    const list = this.scannedGhuList()
+      .filter(g => !this.isCnSaved(g.cnNumber, mode))
+      .map(g => g.ghuNumber);
     this.selectedScannedGhus.set(new Set(list));
     this.cdr.markForCheck();
   }
 
   onToggleAllScannedChange(): void {
-    if (this.scannedGhuList().length > 0) {
-      if (this.selectedScannedGhus().size === this.scannedGhuList().length) {
+    const mode = this.ghuViewMode();
+    const unsavedScanned = this.scannedGhuList().filter(g => !this.isCnSaved(g.cnNumber, mode));
+    if (unsavedScanned.length > 0) {
+      if (this.selectedScannedGhus().size === unsavedScanned.length) {
         this.selectedScannedGhus.set(new Set());
       } else {
         this.toggleAllScanned();
@@ -788,11 +832,16 @@ export class TripExecutionDetailComponent implements OnInit {
   onHandheldScanEntry(): void {
     const input = this.ghuScanInput().trim();
     if (!input) return;
+    const mode = this.ghuViewMode();
     const exists = this.currentSegmentGhuList().find(g => g.ghuNumber === input || g.ghuName === input);
     if (exists) {
-      const scanned = new Set(this.scannedGhusSet());
-      scanned.add(exists.ghuNumber);
-      this.scannedGhusSet.set(scanned);
+      if (this.isCnSaved(exists.cnNumber, mode)) {
+        this.utilityService.showWarn(`GHU ${input} is already saved for this action.`);
+      } else {
+        const scanned = new Set(this.scannedGhusSet());
+        scanned.add(exists.ghuNumber);
+        this.scannedGhusSet.set(scanned);
+      }
     } else {
       this.utilityService.showWarn(`GHU ${input} not found in this segment.`);
     }
@@ -822,11 +871,17 @@ export class TripExecutionDetailComponent implements OnInit {
     this.availableGhusForCurrentCn.set([]);
     this.resetTripExecutionActionForm();
     
-    // Prefill current date/time
+    // Prefill current date/time and bulk quantity
     this.tripExecutionActionForm.controls.eventDateTime.setValue(new Date());
+    this.tripExecutionActionForm.controls.bulkQty.setValue(this.scannedGhusSet().size);
+    if (actionType === 'LOAD') {
+      this.tripExecutionActionForm.controls.bulkQty.disable();
+    } else {
+      this.tripExecutionActionForm.controls.bulkQty.enable();
+    }
     
     // Group scanned GHUs by cnNumber to be used during submit
-    const scannedList = this.scannedGhuList();
+    const scannedList = this.scannedGhuList().filter(g => !this.isCnSaved(g.cnNumber, actionType));
     const cnMap = new Map<string, Set<string>>();
     scannedList.forEach(ghu => {
       if (!cnMap.has(ghu.cnNumber)) cnMap.set(ghu.cnNumber, new Set());
@@ -1092,10 +1147,8 @@ export class TripExecutionDetailComponent implements OnInit {
     }
 
     if (actionType === 'UNLOAD') {
-      itemForm.controls.unloadQty.disable();
       itemForm.controls.unloadQty.setValidators([
-        Validators.min(0.01),
-        ...this.getUnloadQuantityValidators(cnNumber)
+        Validators.min(0.01)
       ]);
       itemForm.controls.unloadDateTime.updateValueAndValidity();
       itemForm.controls.unloadQty.updateValueAndValidity();
@@ -1506,13 +1559,7 @@ export class TripExecutionDetailComponent implements OnInit {
     return null;
   }
 
-  openGhuHistory(ghu: string, cnNumber?: string): void {
-    this.selectedGhuForDamage.set(ghu);
-    this.loadingGhuHistory.set(true);
-    this.showGhuHistoryDialog.set(true);
-    this.ghuHistoryList.set([]);
-    this.cdr.markForCheck();
-
+  openGhuHistory(ghu: string | null, cnNumber?: string): void {
     let cnId = '';
     const actualCnNumber = cnNumber || this.currentGhuCnNumber();
     if (actualCnNumber) {
@@ -1520,7 +1567,15 @@ export class TripExecutionDetailComponent implements OnInit {
       cnId = cnRec?.cnId || (cnRec as any)?.id || '';
     }
 
-    this.hubManagementService.getGhuDepsHistory(cnId).pipe(
+    this.selectedGhuForDamage.set(ghu || actualCnNumber || 'Unknown');
+    this.loadingGhuHistory.set(true);
+    this.showGhuHistoryDialog.set(true);
+    this.ghuHistoryList.set([]);
+    this.cdr.markForCheck();
+
+    const payload = ghu ? { ghuSerialNo: ghu } : {};
+
+    this.hubManagementService.getGhuDepsHistory(cnId, payload).pipe(
       finalize(() => {
         this.loadingGhuHistory.set(false);
         this.cdr.markForCheck();
@@ -1544,8 +1599,12 @@ export class TripExecutionDetailComponent implements OnInit {
               depsIncidentNumber: inc.depsIncidentNumber,
               incidentLocation: inc.incidentLocation,
               incidentEvent: inc.incidentEvent,
-              incidentDescription: inc.incidentDescription,
-              incidentClaimAmount: inc.incidentClaimAmount,
+              incidentDateTime: inc.incidentDateTime,
+              incidentReportingDateTime: inc.incidentReportingDateTime,
+              damageType: inc.damageType,
+              damageSeverity: inc.damageSeverity,
+              damageRemark: inc.damageRemark,
+              depsType: inc.depsType,
               images: Array.isArray(inc.photosVideos)
                 ? inc.photosVideos.map((img: any) => img.signedUrl || img.url)
                 : (Array.isArray(inc.images) ? inc.images : [])
@@ -1586,8 +1645,7 @@ export class TripExecutionDetailComponent implements OnInit {
   }
 
   private getUnloadQuantityValidators(cnNumber: string) {
-    const loadedState = this.loadedCnState.get(cnNumber);
-    return loadedState ? [Validators.max(loadedState.loadedQty)] : [];
+    return [];
   }
 
   private validateTripExecutionAction(actionInput: TripExecutionActionDialogInput): boolean {
@@ -1603,6 +1661,15 @@ export class TripExecutionDetailComponent implements OnInit {
       if (this.scannedGhusSet().size === 0) {
         this.utilityService.showWarn(this.t('errorMessages.noGhusScanned', 'Please scan at least one GHU first.'));
         return false;
+      }
+
+      if (actionInput.actionType === 'UNLOAD' && !this.isLastSegment(actionInput.routeSegment)) {
+        if (this.getPodFilesForCn('BULK_GHU').length === 0) {
+          this.utilityService.showWarn(
+            this.t('errorMessages.podDocumentRequired', 'Please upload POD documents for all CN rows.')
+          );
+          return false;
+        }
       }
       return true;
     }
@@ -1675,20 +1742,22 @@ export class TripExecutionDetailComponent implements OnInit {
       return true;
     }
 
-    this.podMissingUploadCns.clear();
-    rowsToSubmit.forEach((itemForm) => {
-      const cnNumber = itemForm.controls.cnNumber.value;
-      if (this.getPodFilesForCn(cnNumber).length === 0) {
-        this.podMissingUploadCns.add(cnNumber);
-      }
-    });
-    this.cdr.markForCheck();
+    if (!this.isLastSegment(actionInput.routeSegment)) {
+      this.podMissingUploadCns.clear();
+      rowsToSubmit.forEach((itemForm) => {
+        const cnNumber = itemForm.controls.cnNumber.value;
+        if (this.getPodFilesForCn(cnNumber).length === 0) {
+          this.podMissingUploadCns.add(cnNumber);
+        }
+      });
+      this.cdr.markForCheck();
 
-    if (this.podMissingUploadCns.size > 0) {
-      this.utilityService.showWarn(
-        this.t('errorMessages.podDocumentRequired', 'Please upload POD documents for all CN rows.')
-      );
-      return false;
+      if (this.podMissingUploadCns.size > 0) {
+        this.utilityService.showWarn(
+          this.t('errorMessages.podDocumentRequired', 'Please upload POD documents for all CN rows.')
+        );
+        return false;
+      }
     }
 
     const invalidCn = rowsToSubmit.find((itemForm) => {
@@ -1707,23 +1776,7 @@ export class TripExecutionDetailComponent implements OnInit {
       return false;
     }
 
-    const overQtyCn = rowsToSubmit.find((itemForm) => {
-      const cnNumber = itemForm.controls.cnNumber.value;
-      const loadedState = this.loadedCnState.get(cnNumber);
-      const unloadQty = Number(itemForm.controls.unloadQty.value || 0);
-      return !!loadedState && unloadQty > loadedState.loadedQty;
-    });
 
-    if (overQtyCn) {
-      overQtyCn.controls.unloadQty.setErrors({
-        ...(overQtyCn.controls.unloadQty.errors || {}),
-        max: true
-      });
-      this.utilityService.showWarn(
-        this.t('errorMessages.unloadQtyExceedsLoadQty', 'Unload quantity cannot be more than load quantity.')
-      );
-      return false;
-    }
 
     return true;
   }
@@ -1930,6 +1983,8 @@ export class TripExecutionDetailComponent implements OnInit {
     this.tripExecutionActionForm.controls.eventDateTime.reset(null);
     this.tripExecutionActionForm.controls.eventDateTime.updateValueAndValidity();
     this.tripExecutionActionForm.controls.remarks.reset('');
+    this.tripExecutionActionForm.controls.bulkQty.reset(null);
+    this.tripExecutionActionForm.controls.bulkPodOk?.reset(false);
     this.executionItems.clear();
     this.podFilesByCn.clear();
     this.podMissingUploadCns.clear();
@@ -1965,7 +2020,12 @@ export class TripExecutionDetailComponent implements OnInit {
     if (actionType === 'LOAD') {
       if (this.isBulkGhuAction()) {
         const payload: TripExecutionLoadData[] = [];
+        let remainingQty = formValue.bulkQty != null ? Number(formValue.bulkQty) : this.scannedGhusSet().size;
+        const cnsCount = this.selectedGhusByCn.size;
+        let index = 0;
+
         this.selectedGhusByCn.forEach((ghuSet, cnNumber) => {
+          index++;
           const ghus: Array<{ cnId: string; ghuId: string; ghuNumber: string; }> = [];
           const ghuList = this.currentSegmentGhuList();
           ghuSet.forEach(ghuNumber => {
@@ -1974,10 +2034,19 @@ export class TripExecutionDetailComponent implements OnInit {
               ghus.push({ cnId: matched.cnId, ghuId: matched.ghuId, ghuNumber: matched.ghuNumber });
             }
           });
+
+          let qtyForThisCn = ghuSet.size;
+          if (index === cnsCount) {
+             qtyForThisCn = Math.max(0, remainingQty);
+          } else {
+             qtyForThisCn = Math.min(qtyForThisCn, Math.max(0, remainingQty));
+             remainingQty -= qtyForThisCn;
+          }
+
           payload.push({
             cnNumber,
             loadDateTime: this.toIsoDateTime(formValue.eventDateTime),
-            loadQty: ghuSet.size,
+            loadQty: qtyForThisCn,
             remarks: formValue.remarks?.trim() || '',
             ghus
           });
@@ -2010,7 +2079,12 @@ export class TripExecutionDetailComponent implements OnInit {
 
     if (this.isBulkGhuAction()) {
       const payload: TripExecutionUnloadData[] = [];
+      let remainingQty = formValue.bulkQty != null ? Number(formValue.bulkQty) : this.scannedGhusSet().size;
+      const cnsCount = this.selectedGhusByCn.size;
+      let index = 0;
+
       this.selectedGhusByCn.forEach((ghuSet, cnNumber) => {
+        index++;
         const ghus: Array<{ cnId: string; ghuId: string; ghuNumber: string; }> = [];
         const ghuList = this.currentSegmentGhuList();
         ghuSet.forEach(ghuNumber => {
@@ -2019,13 +2093,23 @@ export class TripExecutionDetailComponent implements OnInit {
             ghus.push({ cnId: matched.cnId, ghuId: matched.ghuId, ghuNumber: matched.ghuNumber });
           }
         });
+
+        let qtyForThisCn = ghuSet.size;
+        if (index === cnsCount) {
+           qtyForThisCn = Math.max(0, remainingQty);
+        } else {
+           qtyForThisCn = Math.min(qtyForThisCn, Math.max(0, remainingQty));
+           remainingQty -= qtyForThisCn;
+        }
+
+        const bulkPodOk = formValue.bulkPodOk;
         payload.push({
           cnNumber,
           unloadDateTime: this.toIsoDateTime(formValue.eventDateTime),
-          unloadQty: ghuSet.size,
-          podOk: false,
-          podStatus: 'NOT_OK' as const,
-          podDocuments: [],
+          unloadQty: qtyForThisCn,
+          podOk: !!bulkPodOk,
+          podStatus: bulkPodOk ? 'OK' as const : 'NOT_OK' as const,
+          podDocuments: this.buildPodDocumentsMeta('BULK_GHU'),
           remarks: formValue.remarks?.trim() || '',
           ghus
         });
@@ -2162,6 +2246,17 @@ export class TripExecutionDetailComponent implements OnInit {
   getPodStatusLabel(rowIndex: number): string {
     const podOk = this.executionItems.at(rowIndex)?.controls.podOk.value;
     return podOk ? this.t('label.podOk', 'OK') : this.t('label.podNotOk', 'Not OK');
+  }
+
+  getBulkPodStatusLabel(): string {
+    const podOk = this.tripExecutionActionForm.controls.bulkPodOk?.value;
+    return podOk ? this.t('label.podOk', 'OK') : this.t('label.podNotOk', 'Not OK');
+  }
+
+  openPodUploadDialogForBulk(): void {
+    this.currentPodUploadCnNumber.set('BULK_GHU');
+    this.showPodUploadDialog.set(true);
+    this.cdr.markForCheck();
   }
 
   private mapExistingPodFiles(files: any[]): UploadedFile[] {

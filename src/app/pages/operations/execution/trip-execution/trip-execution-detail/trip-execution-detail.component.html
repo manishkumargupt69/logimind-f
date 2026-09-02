@@ -121,6 +121,10 @@
                   [label]="t('buttons.unload', 'Unload')"
                   (onClick)="openTripExecutionActionDialog(currentSeg, 'UNLOAD', getConsignmentNumber(cnItem))">
                 </p-button>
+                <button type="button" class="p-button p-component p-button-icon-only p-button-warning p-button-sm"
+                  [pTooltip]="t('buttons.history', 'History')" (click)="openGhuHistory(null, getConsignmentNumber(cnItem))">
+                  <i class="p-button-icon pi pi-history"></i>
+                </button>
               </div>
             </td>
           </tr>
@@ -206,8 +210,8 @@
             <ng-template pTemplate="header">
               <tr>
                 <th class="w-12 text-center">
-                  <p-checkbox [binary]="true" [ngModel]="scannedGhuList().length > 0 && selectedScannedGhus().size === scannedGhuList().length" 
-                    (onChange)="onToggleAllScannedChange()"></p-checkbox>
+                  <p-checkbox [binary]="true" [ngModel]="getUnsavedScannedCount() > 0 && selectedScannedGhus().size === getUnsavedScannedCount()" 
+                    (onChange)="onToggleAllScannedChange()" [disabled]="getUnsavedScannedCount() === 0"></p-checkbox>
                 </th>
                 <th>{{ t('label.ghuName', 'GHU Name') }}</th>
                 <th>{{ t('label.ghuSl', 'GHU Sl.') }}</th>
@@ -218,7 +222,7 @@
             <ng-template pTemplate="body" let-ghuRow>
               <tr>
                 <td class="text-center">
-                  <p-checkbox [binary]="true" [ngModel]="selectedScannedGhus().has(ghuRow.ghuNumber)" (onChange)="toggleScannedGhu(ghuRow.ghuNumber, $event.checked)"></p-checkbox>
+                  <p-checkbox [binary]="true" [ngModel]="selectedScannedGhus().has(ghuRow.ghuNumber)" (onChange)="toggleScannedGhu(ghuRow.ghuNumber, $event.checked)" [disabled]="isCnSaved(ghuRow.cnNumber, ghuViewMode())"></p-checkbox>
                 </td>
                 <td class="font-medium text-gray-700">{{ ghuRow.ghuName }}</td>
                 <td class="font-bold text-gray-800">{{ ghuRow.ghuNumber }}</td>
@@ -248,10 +252,10 @@
       <div class="flex justify-start mt-4">
         <div class="flex gap-2" *ngIf="hasArrivedAtSegment()">
           <p-button *ngIf="ghuViewMode() === 'LOAD' && hasVisibleCnAction('LOAD')" size="small" icon="pi pi-upload" severity="success" [label]="t('buttons.loadScanned', 'Load Scanned')"
-            (onClick)="openBulkGhuActionDialog('LOAD')" [disabled]="scannedGhusSet().size === 0">
+            (onClick)="openBulkGhuActionDialog('LOAD')" [disabled]="getUnsavedScannedCount() === 0">
           </p-button>
           <p-button *ngIf="ghuViewMode() === 'UNLOAD' && hasVisibleCnAction('UNLOAD')" size="small" icon="pi pi-download" severity="help" [label]="t('buttons.unloadScanned', 'Unload Scanned')"
-            (onClick)="openBulkGhuActionDialog('UNLOAD')" [disabled]="scannedGhusSet().size === 0">
+            (onClick)="openBulkGhuActionDialog('UNLOAD')" [disabled]="getUnsavedScannedCount() === 0">
           </p-button>
         </div>
       </div>
@@ -343,6 +347,38 @@
           [placeholder]="t('placeholder.enterRemarks', 'Enter Remarks')" class="w-full">
         </textarea>
       </div>
+
+      <div class="form-field" *ngIf="isBulkGhuAction()">
+        <label for="bulkQty" class="form-label font-semibold text-gray-700">
+          {{ t('label.selectedQty', 'Selected Qty') }}
+        </label>
+        <input id="bulkQty" pInputText type="number" formControlName="bulkQty" class="w-full" min="0" step="1" />
+      </div>
+
+      <!-- POD Status and Upload for GHU Bulk Unload -->
+      <div *ngIf="isBulkGhuAction() && currentAction() === 'UNLOAD' && !isLastSegment()" class="col-span-1 md:col-span-2 flex flex-col gap-2 p-2 bg-blue-50/50 rounded border border-blue-100 mt-2">
+        <div class="flex items-center justify-between">
+          <label class="text-sm font-semibold text-gray-700">POD Status:</label>
+          <div class="flex items-center gap-2">
+            <p-toggleswitch formControlName="bulkPodOk"></p-toggleswitch>
+            <span class="text-xs font-medium">{{ getBulkPodStatusLabel() }}</span>
+          </div>
+        </div>
+        <div class="flex items-center justify-between gap-2 mt-1">
+          <label class="text-sm font-semibold text-gray-700">POD Upload:</label>
+          <div class="flex items-center gap-2">
+            <p-button type="button" size="small" icon="pi pi-upload" [label]="t('buttons.upload', 'Upload')"
+              (onClick)="openPodUploadDialogForBulk()">
+            </p-button>
+            <span class="text-xs text-gray-500 font-semibold">
+              Files: {{ getPodFileCount('BULK_GHU') }}
+            </span>
+          </div>
+        </div>
+        <small class="text-red-500 block mt-1" *ngIf="isPodMissingForCn('BULK_GHU')">
+          {{ t('errorMessages.podDocumentRequired', 'POD document required') }}
+        </small>
+      </div>
     </div>
 
     <ng-template #cnActionForm>
@@ -380,12 +416,17 @@
               <label class="form-label font-semibold text-gray-700">
                 {{ t('label.selectedQty', 'Selected Qty') }}
               </label>
-              <input pInputText [disabled]="true" [value]="(currentAction() === 'UNLOAD' ? executionItems.at(0).controls.unloadQty.value : executionItems.at(0).controls.loadQty.value) ?? 0" class="w-full" />
+              <ng-container *ngIf="currentAction() === 'LOAD'">
+                <input pInputText type="number" formControlName="loadQty" class="w-full" min="0" step="1" />
+              </ng-container>
+              <ng-container *ngIf="currentAction() === 'UNLOAD'">
+                <input pInputText type="number" formControlName="unloadQty" class="w-full" min="0" step="1" />
+              </ng-container>
             </div>
           </div>
 
           <!-- POD Status and Upload (UNLOAD action only) -->
-          <div *ngIf="currentAction() === 'UNLOAD'" class="flex flex-col gap-2 p-2 bg-blue-50/50 rounded border border-blue-100">
+          <div *ngIf="currentAction() === 'UNLOAD' && !isLastSegment()" class="flex flex-col gap-2 p-2 bg-blue-50/50 rounded border border-blue-100">
             <div class="flex items-center justify-between">
               <label class="text-sm font-semibold text-gray-700">POD Status:</label>
               <div class="flex items-center gap-2">
@@ -396,7 +437,7 @@
             <div class="flex items-center justify-between gap-2 mt-1">
               <label class="text-sm font-semibold text-gray-700">POD Upload:</label>
               <div class="flex items-center gap-2">
-                <p-button size="small" icon="pi pi-upload" [label]="t('buttons.upload', 'Upload')"
+                <p-button type="button" size="small" icon="pi pi-upload" [label]="t('buttons.upload', 'Upload')"
                   [disabled]="executionItems.at(0).disabled" (onClick)="openPodUploadDialog(0)">
                 </p-button>
                 <span class="text-xs text-gray-500 font-semibold">
@@ -448,10 +489,10 @@
 
   <ng-template pTemplate="footer">
     <div class="flex justify-end gap-2">
-      <p-button [label]="t('buttons.cancel', 'Cancel')" icon="pi pi-times" styleClass="p-button-text"
+      <p-button type="button" [label]="t('buttons.cancel', 'Cancel')" icon="pi pi-times" styleClass="p-button-text"
         [disabled]="loading()" (onClick)="closeTripExecutionActionDialog()">
       </p-button>
-      <p-button [label]="currentAction() === 'LOAD' ? t('buttons.load', 'Load') : (currentAction() === 'UNLOAD' ? t('buttons.unload', 'Unload') : t('buttons.save', 'Save'))" icon="pi pi-check" [loading]="loading()"
+      <p-button type="submit" [label]="currentAction() === 'LOAD' ? t('buttons.load', 'Load') : (currentAction() === 'UNLOAD' ? t('buttons.unload', 'Unload') : t('buttons.save', 'Save'))" icon="pi pi-check" [loading]="loading()"
         (onClick)="submitTripExecutionAction()">
       </p-button>
     </div>
@@ -496,10 +537,10 @@
 </p-dialog>
 
 <!-- POD Upload Dialog -->
-<p-dialog [(visible)]="showPodUploadDialog" [modal]="true" [header]="t('dialogs.uploadPod', 'Upload POD')"
-  [style]="{ width: '600px' }" (onHide)="closePodUploadDialog()">
-  <div class="p-2">
-    <app-file-upload [existingFiles]="getCurrentPodFiles()" (filesChange)="onPodFilesChange($event)">
+<p-dialog [visible]="showPodUploadDialog()" (visibleChange)="onPodUploadDialogVisibleChange($event)" [modal]="true" [header]="t('dialogs.uploadPod', 'Upload POD')"
+  [style]="{ width: '70vw', maxWidth: '1000px', minWidth: '600px' }" (onHide)="closePodUploadDialog()">
+  <div class="p-2" *ngIf="showPodUploadDialog()">
+    <app-file-upload [config]="podFileUploadConfig" [docType]="podDocType" [existingFiles]="getCurrentPodFiles()" (filesChange)="onPodFilesChange($event)">
     </app-file-upload>
   </div>
   <ng-template pTemplate="footer">
@@ -598,27 +639,33 @@
         <ng-template pTemplate="header">
           <tr>
             <th class="w-12 text-center">Seq</th>
-            <th>{{ t('label.date', 'Date') }}</th>
             <th>{{ t('label.caseNumber', 'Case Number') }}</th>
             <th>{{ t('label.incidentNumber', 'Incident Number') }}</th>
             <th>{{ t('label.locationEvent', 'Location / Event') }}</th>
-            <th>{{ t('label.description', 'Description') }}</th>
-            <th>{{ t('label.claimAmount', 'Claim Amount') }}</th>
+            <th>{{ t('label.incidentDate', 'Incident Date') }}</th>
+            <th>{{ t('label.reportedDate', 'Reported Date') }}</th>
+            <th>{{ t('label.type', 'Type') }}</th>
+            <th>{{ t('label.damageType', 'Damage Type') }}</th>
+            <th>{{ t('label.severity', 'Severity') }}</th>
+            <th>{{ t('label.remarks', 'Remarks') }}</th>
             <th>{{ t('label.images', 'Images') }}</th>
           </tr>
         </ng-template>
         <ng-template pTemplate="body" let-row let-i="rowIndex">
           <tr>
             <td class="text-center">{{ i + 1 }}</td>
-            <td>{{ row.createdAt | date:'dd-MMM-yyyy hh:mm a' }}</td>
             <td class="font-semibold text-gray-700">{{ row.depsCaseNumber }}</td>
             <td class="text-gray-600">{{ row.depsIncidentNumber }}</td>
             <td>
               <span class="font-medium">{{ row.incidentEvent }}</span>
               <span class="text-xs text-gray-500 block">&#64; {{ row.incidentLocation }}</span>
             </td>
-            <td>{{ row.incidentDescription || '-' }}</td>
-            <td class="text-right font-semibold">{{ row.incidentClaimAmount | currency:'INR':'symbol-narrow' }}</td>
+            <td>{{ row.incidentDateTime | date:'dd-MMM-yyyy hh:mm a' }}</td>
+            <td>{{ row.incidentReportingDateTime | date:'dd-MMM-yyyy hh:mm a' }}</td>
+            <td>{{ row.depsType }}</td>
+            <td>{{ row.damageType }}</td>
+            <td>{{ row.damageSeverity }}</td>
+            <td>{{ row.damageRemark || '-' }}</td>
             <td>
               <div class="flex gap-1 flex-wrap">
                 <ng-container *ngFor="let imgUrl of row.images">
@@ -633,7 +680,7 @@
         </ng-template>
         <ng-template pTemplate="emptymessage">
           <tr>
-            <td colspan="8" class="text-center p-4 text-gray-500">
+            <td colspan="11" class="text-center p-4 text-gray-500">
               {{ t('empty.history', 'No history records found.') }}
             </td>
           </tr>
