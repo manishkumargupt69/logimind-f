@@ -31,7 +31,10 @@ export interface SortableFilterColumn {
   wrap?: boolean;
 }
 
-interface SortLevel { key: string; dir: 'asc' | 'desc'; }
+interface SortLevel {
+  key: string;
+  dir: 'asc' | 'desc';
+}
 
 /** Shape of each row emitted by processedData. */
 export interface ProcessedRow {
@@ -43,7 +46,7 @@ export interface ProcessedRow {
 /**
  * Generic reusable table with:
  * - Popup-based per-column filter with 150ms debounce (responsive typing)
- * - Multi-level Excel-style sorting
+ * - Multi-level Excel-style sorting with smart type-aware comparison
  * - Angular Signals + computed for zero-waste CD (only recalculates when state changes)
  * - Pre-computed display-value matrix: O(1) lookups during filter/sort/render
  *   (getValue() called once per row per column when data arrives, never again)
@@ -85,6 +88,8 @@ export class SortableFilterTableComponent implements OnChanges, OnInit, AfterVie
   @Input() rows = 10;
   /** Options for rows per page dropdown. Default: [10, 20, 50, 100]. */
   @Input() rowsPerPageOptions: number[] = [10, 20, 50, 100];
+  /** Controls whether multi-sort is enabled (allows sorting 2 or more columns simultaneously). Default: true. */
+  @Input() multiSort = true;
 
   get isPaginator(): boolean {
     return this.paginator || this.isPagination;
@@ -104,79 +109,104 @@ export class SortableFilterTableComponent implements OnChanges, OnInit, AfterVie
   private readonly _data = signal<any[]>([]);
   private readonly _columns = signal<SortableFilterColumn[]>([]);
   /**
-   * Pre-computed display matrix: [rowIdx][colIdx] = display string.
+   * Pre-computed display matrix: [rowIndex][columnIndex] = display string.
    * Built once in ngOnChanges. Filter/sort/render all use O(1) array lookups.
    */
-  private readonly _displayMatrix = signal<string[][]>([]);
-  private readonly _colKeyToIdx = signal<Map<string, number>>(new Map());
+  private readonly _displayValueMatrix = signal<string[][]>([]);
+  private readonly _columnKeyToIndexMap = signal<Map<string, number>>(new Map());
 
-  private readonly _columnFilters = signal<Record<string, string>>({});
+  private readonly _columnFilterMap = signal<Record<string, string>>({});
   private readonly _sortLevels = signal<SortLevel[]>([]);
-  private readonly _activeFilterCol = signal<string | null>(null);
+  private readonly _activeFilterColumnKey = signal<string | null>(null);
 
-  private readonly _first = signal<number>(0);
-  private readonly _rows = signal<number>(10);
+  private readonly _firstRowIndex = signal<number>(0);
+  private readonly _pageSize = signal<number>(10);
 
   // ── Private computed (not exposed directly to template) ─────────────────────
   private readonly _hasActiveFilters = computed(() =>
-    Object.values(this._columnFilters()).some(v => !!(v?.trim()))
+    Object.values(this._columnFilterMap()).some(filterValue => !!(filterValue?.trim()))
   );
 
   private readonly _hasActiveSort = computed(() => this._sortLevels().length > 0);
 
   /**
-   * Recalculates ONLY when _columnFilters, _sortLevels, or data signals change.
-   * Uses the pre-computed display matrix for O(1) per-cell lookups.
+   * Recalculates ONLY when _columnFilterMap, _sortLevels, or data signals change.
+   * Supports multi-level sorting across 2 or more columns with type-aware comparison.
    */
   private readonly _processedRows = computed<ProcessedRow[]>(() => {
-    const data = this._data();
-    const matrix = this._displayMatrix();
-    const cols = this._columns();
-    const filters = this._columnFilters();
-    const levels = this._sortLevels();
-    const colKeyToIdx = this._colKeyToIdx();
+    const sourceData = this._data();
+    const displayMatrix = this._displayValueMatrix();
+    const columnDefinitions = this._columns();
+    const activeColumnFilters = this._columnFilterMap();
+    const activeSortLevels = this._sortLevels();
+    const keyToIndexMap = this._columnKeyToIndexMap();
+    const columnDefinitionMap = new Map(columnDefinitions.map(column => [column.key, column]));
 
-    let indices = Array.from({ length: data.length }, (_, i) => i);
+    let sortedRowIndices = Array.from({ length: sourceData.length }, (_, index) => index);
 
     // Apply per-column contains filter
-    for (const col of cols) {
-      const term = (filters[col.key] ?? '').trim().toLowerCase();
-      if (!term) continue;
-      const ci = colKeyToIdx.get(col.key);
-      if (ci === undefined) continue;
-      indices = indices.filter(i => (matrix[i]?.[ci] ?? '').toLowerCase().includes(term));
+    for (const column of columnDefinitions) {
+      const filterSearchTerm = (activeColumnFilters[column.key] ?? '').trim().toLowerCase();
+      if (!filterSearchTerm) continue;
+
+      const columnIndex = keyToIndexMap.get(column.key);
+      if (columnIndex === undefined) continue;
+
+      sortedRowIndices = sortedRowIndices.filter(rowIndex =>
+        (displayMatrix[rowIndex]?.[columnIndex] ?? '').toLowerCase().includes(filterSearchTerm)
+      );
     }
 
-    // Apply multi-level sort
-    if (levels.length > 0) {
-      indices.sort((ia, ib) => {
-        for (const level of levels) {
-          const ci = colKeyToIdx.get(level.key);
-          if (ci === undefined) continue;
-          const av = (matrix[ia]?.[ci] ?? '').toLowerCase();
-          const bv = (matrix[ib]?.[ci] ?? '').toLowerCase();
-          if (av < bv) return level.dir === 'asc' ? -1 : 1;
-          if (av > bv) return level.dir === 'asc' ? 1 : -1;
+    // Apply multi-level sort across 2 or more columns
+    if (activeSortLevels.length > 0) {
+      sortedRowIndices.sort((rowIndexA, rowIndexB) => {
+        for (const sortLevel of activeSortLevels) {
+          const column = columnDefinitionMap.get(sortLevel.key);
+          const columnIndex = keyToIndexMap.get(sortLevel.key);
+          if (!column || columnIndex === undefined) continue;
+
+          let rowValueA: any;
+          let rowValueB: any;
+
+          if (column.getValue) {
+            rowValueA = displayMatrix[rowIndexA]?.[columnIndex] ?? '';
+            rowValueB = displayMatrix[rowIndexB]?.[columnIndex] ?? '';
+          } else {
+            const rawRowValueA = this.getNestedValue(sourceData[rowIndexA], sortLevel.key);
+            const rawRowValueB = this.getNestedValue(sourceData[rowIndexB], sortLevel.key);
+            rowValueA = rawRowValueA !== undefined ? rawRowValueA : (displayMatrix[rowIndexA]?.[columnIndex] ?? '');
+            rowValueB = rawRowValueB !== undefined ? rawRowValueB : (displayMatrix[rowIndexB]?.[columnIndex] ?? '');
+          }
+
+          const comparisonResult = this.compareValues(rowValueA, rowValueB, sortLevel.dir);
+          if (comparisonResult !== 0) {
+            return comparisonResult;
+          }
         }
         return 0;
       });
     }
 
-    return indices.map(i => ({ row: data[i], originalIndex: i, displayValues: matrix[i] ?? [] }));
+    return sortedRowIndices.map(rowIndex => ({
+      row: sourceData[rowIndex],
+      originalIndex: rowIndex,
+      displayValues: displayMatrix[rowIndex] ?? []
+    }));
   });
 
   private readonly _paginatedRows = computed<ProcessedRow[]>(() => {
-    const rows = this._processedRows();
-    if (!this.isPaginator) return rows;
-    const pageSize = this._rows();
-    let first = this._first();
+    const allProcessedRows = this._processedRows();
+    if (!this.isPaginator) return allProcessedRows;
 
-    if (first >= rows.length && rows.length > 0) {
-      first = Math.max(0, Math.floor((rows.length - 1) / pageSize) * pageSize);
-      setTimeout(() => this._first.set(first), 0);
+    const currentPageSize = this._pageSize();
+    let startRowIndex = this._firstRowIndex();
+
+    if (startRowIndex >= allProcessedRows.length && allProcessedRows.length > 0) {
+      startRowIndex = Math.max(0, Math.floor((allProcessedRows.length - 1) / currentPageSize) * currentPageSize);
+      setTimeout(() => this._firstRowIndex.set(startRowIndex), 0);
     }
 
-    return rows.slice(first, first + pageSize);
+    return allProcessedRows.slice(startRowIndex, startRowIndex + currentPageSize);
   });
 
   // ── Public getters — template reads these, Angular tracks underlying signals ──
@@ -184,51 +214,56 @@ export class SortableFilterTableComponent implements OnChanges, OnInit, AfterVie
   get hasActiveSort(): boolean { return this._hasActiveSort(); }
   get processedData(): ProcessedRow[] { return this._processedRows(); }
   get displayedRows(): ProcessedRow[] { return this._paginatedRows(); }
-  get activeFilterCol(): string | null { return this._activeFilterCol(); }
-  get first(): number { return this._first(); }
-  get currentRows(): number { return this._rows(); }
+  get activeFilterCol(): string | null { return this._activeFilterColumnKey(); }
+  get activeFilterColumnKey(): string | null { return this._activeFilterColumnKey(); }
+  get first(): number { return this._firstRowIndex(); }
+  get currentRows(): number { return this._pageSize(); }
 
   // ── Debounce for filter input ──────────────────────────────────────────────
-  private readonly _filterSubject = new Subject<{ key: string; value: string }>();
+  private readonly _columnFilterSubject = new Subject<{ columnKey: string; filterValue: string }>();
   /**
    * Pending (typed-but-not-yet-committed) filter values.
-   * Kept separate from _columnFilters so the popup input shows the current
+   * Kept separate from _columnFilterMap so the popup input shows the current
    * typed value even while the 150ms debounce timer is still running.
    */
-  private readonly _pendingFilters = new Map<string, string>();
+  private readonly _pendingFilterValues = new Map<string, string>();
 
   ngOnInit(): void {
-    this._rows.set(this.rows);
-    this._filterSubject.pipe(
+    this._pageSize.set(this.rows);
+    this._columnFilterSubject.pipe(
       debounceTime(150),
       takeUntilDestroyed(this.destroyRef)
-    ).subscribe(({ key, value }) => {
-      this._first.set(0);
-      this._columnFilters.update(filters => {
-        if (!value.trim()) {
-          const next = { ...filters };
-          delete next[key];
-          return next;
+    ).subscribe(({ columnKey, filterValue }) => {
+      this._firstRowIndex.set(0);
+      this._columnFilterMap.update(currentFilters => {
+        if (!filterValue.trim()) {
+          const updatedFilters = { ...currentFilters };
+          delete updatedFilters[columnKey];
+          return updatedFilters;
         }
-        return { ...filters, [key]: value };
+        return { ...currentFilters, [columnKey]: filterValue };
       });
     });
   }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['rows'] && changes['rows'].currentValue) {
-      this._rows.set(changes['rows'].currentValue);
+      this._pageSize.set(changes['rows'].currentValue);
     }
     if (changes['data'] || changes['columns']) {
-      this._first.set(0);
-      const data = Array.isArray(this.data) ? this.data : [];
-      const cols = Array.isArray(this.columns) ? this.columns : [];
-      const colKeyToIdx = new Map<string, number>(cols.map((c, i) => [c.key, i]));
-      const matrix = data.map(row => cols.map(col => this.rawDisplayValue(col, row)));
-      this._colKeyToIdx.set(colKeyToIdx);
-      this._displayMatrix.set(matrix);
-      this._data.set(data);
-      this._columns.set(cols);
+      this._firstRowIndex.set(0);
+      const sourceData = Array.isArray(this.data) ? this.data : [];
+      const columnDefinitions = Array.isArray(this.columns) ? this.columns : [];
+      const keyToIndexMap = new Map<string, number>(columnDefinitions.map((col, index) => [col.key, index]));
+      const precomputedMatrix = sourceData.map(rowData =>
+        columnDefinitions.map(column => this.rawDisplayValue(column, rowData))
+      );
+
+      this._columnKeyToIndexMap.set(keyToIndexMap);
+      this._displayValueMatrix.set(precomputedMatrix);
+      this._data.set(sourceData);
+      this._columns.set(columnDefinitions);
+
       // Re-apply scroll height after Angular renders the new rows
       this.ngZone.runOutsideAngular(() =>
         requestAnimationFrame(() => this.applyScrollHeight())
@@ -248,108 +283,235 @@ export class SortableFilterTableComponent implements OnChanges, OnInit, AfterVie
    */
   private applyScrollHeight(): void {
     if (!this.scrollContainer || this.paginator) return;
-    const el = this.scrollContainer.nativeElement as HTMLElement;
-    const thead = el.querySelector('thead') as HTMLElement | null;
-    const firstRow = el.querySelector('tbody tr') as HTMLElement | null;
-    if (!thead) return;
-    const headH = thead.getBoundingClientRect().height;
-    const rowH = firstRow ? firstRow.getBoundingClientRect().height : 28;
-    el.style.maxHeight = `${Math.ceil(headH + rowH * this.rowsVisible)}px`;
+    const scrollElement = this.scrollContainer.nativeElement as HTMLElement;
+    const tableHeaderElement = scrollElement.querySelector('thead') as HTMLElement | null;
+    const firstBodyRowElement = scrollElement.querySelector('tbody tr') as HTMLElement | null;
+    if (!tableHeaderElement) return;
+
+    const headerHeight = tableHeaderElement.getBoundingClientRect().height;
+    const rowHeight = firstBodyRowElement ? firstBodyRowElement.getBoundingClientRect().height : 28;
+    scrollElement.style.maxHeight = `${Math.ceil(headerHeight + rowHeight * this.rowsVisible)}px`;
   }
 
-  trackByOrigIdx(_: number, pr: ProcessedRow): number { return pr.originalIndex; }
+  trackByOriginalIndex(_index: number, processedRow: ProcessedRow): number {
+    return processedRow.originalIndex;
+  }
+  /** Alias for backward compatibility */
+  trackByOrigIdx = this.trackByOriginalIndex;
 
-  onPageChange(event: any): void {
-    this._first.set(event.first ?? 0);
-    if (event.rows !== undefined && event.rows !== this._rows()) {
-      this._rows.set(event.rows);
+  onPageChange(event: { first?: number; rows?: number }): void {
+    this._firstRowIndex.set(event.first ?? 0);
+    if (event.rows !== undefined && event.rows !== this._pageSize()) {
+      this._pageSize.set(event.rows);
     }
   }
 
   // ── Filter API ─────────────────────────────────────────────────────────────
-  onFilterIconClick(colKey: string, event: Event): void {
+  onFilterIconClick(columnKey: string, event: Event): void {
     event.stopPropagation();
-    this._activeFilterCol.set(colKey);
+    this._activeFilterColumnKey.set(columnKey);
     this.filterPopover.toggle(event);
     setTimeout(() => {
       (document.querySelector('.sft-popup-input') as HTMLInputElement | null)?.focus();
     }, 60);
   }
 
+  getActiveColumnHeader(): string {
+    return this._columns().find(col => col.key === this._activeFilterColumnKey())?.header ?? '';
+  }
+  /** Alias for template compatibility */
   getActiveColHeader(): string {
-    return this._columns().find(c => c.key === this._activeFilterCol())?.header ?? '';
+    return this.getActiveColumnHeader();
   }
 
-  getPendingFilterValue(colKey: string | null): string {
-    if (!colKey) return '';
-    return this._pendingFilters.get(colKey) ?? this._columnFilters()[colKey] ?? '';
+  getPendingFilterValue(columnKey: string | null): string {
+    if (!columnKey) return '';
+    return this._pendingFilterValues.get(columnKey) ?? this._columnFilterMap()[columnKey] ?? '';
   }
 
-  getFilterValue(colKey: string): string {
-    return this._columnFilters()[colKey] ?? '';
+  getFilterValue(columnKey: string): string {
+    return this._columnFilterMap()[columnKey] ?? '';
   }
 
-  onFilterTyped(colKey: string | null, value: string): void {
-    if (!colKey) return;
-    this._pendingFilters.set(colKey, value);
-    this._filterSubject.next({ key: colKey, value });
+  onFilterTyped(columnKey: string | null, filterValue: string): void {
+    if (!columnKey) return;
+    this._pendingFilterValues.set(columnKey, filterValue);
+    this._columnFilterSubject.next({ columnKey, filterValue });
   }
 
-  clearFilter(colKey: string | null): void {
-    if (!colKey) return;
-    this._pendingFilters.delete(colKey);
-    this._first.set(0);
-    this._columnFilters.update(filters => {
-      const next = { ...filters };
-      delete next[colKey];
-      return next;
+  clearFilter(columnKey: string | null): void {
+    if (!columnKey) return;
+    this._pendingFilterValues.delete(columnKey);
+    this._firstRowIndex.set(0);
+    this._columnFilterMap.update(currentFilters => {
+      const updatedFilters = { ...currentFilters };
+      delete updatedFilters[columnKey];
+      return updatedFilters;
     });
   }
 
   clearAllFilters(): void {
-    this._pendingFilters.clear();
-    this._first.set(0);
-    this._columnFilters.set({});
+    this._pendingFilterValues.clear();
+    this._firstRowIndex.set(0);
+    this._columnFilterMap.set({});
   }
 
-  isFiltered(colKey: string): boolean {
-    return !!(this._columnFilters()[colKey]?.trim());
+  isFiltered(columnKey: string): boolean {
+    return !!(this._columnFilterMap()[columnKey]?.trim());
   }
 
   // ── Sort API ───────────────────────────────────────────────────────────────
-  toggleSort(colKey: string, event: Event): void {
-    event.stopPropagation();
-    this._sortLevels.update(levels => {
-      const idx = levels.findIndex(l => l.key === colKey);
-      if (idx === -1) return [...levels, { key: colKey, dir: 'asc' }];
-      if (levels[idx].dir === 'asc') return levels.map((l, i) => i === idx ? { ...l, dir: 'desc' as const } : l);
-      return levels.filter((_, i) => i !== idx);
+  /**
+   * Toggles sort on a column.
+   * If multiSort is enabled (default: true) or event is Shift/Ctrl-click,
+   * adds or toggles column in multi-sort hierarchy across 2 or more columns.
+   */
+  toggleSort(columnKey: string, event?: Event | MouseEvent): void {
+    if (event) {
+      event.stopPropagation();
+    }
+    const isModifierKeyPressed = event instanceof MouseEvent && (event.shiftKey || event.ctrlKey);
+    const allowMultiSort = this.multiSort || isModifierKeyPressed;
+
+    this._sortLevels.update(currentSortLevels => {
+      const existingSortIndex = currentSortLevels.findIndex(sortLevel => sortLevel.key === columnKey);
+
+      if (!allowMultiSort) {
+        if (existingSortIndex === -1) return [{ key: columnKey, dir: 'asc' }];
+        if (currentSortLevels[existingSortIndex].dir === 'asc') return [{ key: columnKey, dir: 'desc' }];
+        return [];
+      }
+
+      // Multi-sort mode (supports 2 or more columns simultaneously)
+      if (existingSortIndex === -1) {
+        return [...currentSortLevels, { key: columnKey, dir: 'asc' }];
+      }
+      if (currentSortLevels[existingSortIndex].dir === 'asc') {
+        return currentSortLevels.map((sortLevel, index) =>
+          index === existingSortIndex ? { ...sortLevel, dir: 'desc' as const } : sortLevel
+        );
+      }
+      return currentSortLevels.filter((_, index) => index !== existingSortIndex);
     });
   }
 
-  clearAllSorts(): void { this._sortLevels.set([]); }
-
-  getSortDir(colKey: string): 'asc' | 'desc' | null {
-    return this._sortLevels().find(l => l.key === colKey)?.dir ?? null;
+  clearAllSorts(): void {
+    this._sortLevels.set([]);
   }
 
-  getSortIconClass(colKey: string): string {
-    const dir = this.getSortDir(colKey);
-    if (!dir) return 'pi pi-sort-alt sft-icon--neutral';
-    return dir === 'asc' ? 'pi pi-sort-amount-up sft-icon--active' : 'pi pi-sort-amount-down sft-icon--active';
+  getSortDirection(columnKey: string): 'asc' | 'desc' | null {
+    return this._sortLevels().find(sortLevel => sortLevel.key === columnKey)?.dir ?? null;
+  }
+  /** Alias for template compatibility */
+  getSortDir(columnKey: string): 'asc' | 'desc' | null {
+    return this.getSortDirection(columnKey);
   }
 
-  getSortTooltip(col: SortableFilterColumn): string {
-    const dir = this.getSortDir(col.key);
-    if (!dir) return `Sort by ${col.header}`;
-    return `Sorted ${dir} - click to ${dir === 'asc' ? 'sort descending' : 'remove sort'}`;
+  getSortOrderBadge(columnKey: string): number | null {
+    const activeSortLevels = this._sortLevels();
+    if (activeSortLevels.length <= 1) return null;
+
+    const sortLevelIndex = activeSortLevels.findIndex(sortLevel => sortLevel.key === columnKey);
+    return sortLevelIndex >= 0 ? sortLevelIndex + 1 : null;
   }
 
-  // ── Misc ────────────────────────────────────────────────────────────────────
-  private rawDisplayValue(col: SortableFilterColumn, row: any): string {
-    if (col.getValue) { try { return col.getValue(row) ?? ''; } catch { return ''; } }
-    const v = (row && typeof row.get === 'function') ? row.get(col.key)?.value : row?.[col.key];
-    return v != null ? String(v) : '';
+  getSortIconClass(columnKey: string): string {
+    const direction = this.getSortDirection(columnKey);
+    if (!direction) return 'pi pi-sort-alt sft-icon--neutral';
+    return direction === 'asc' ? 'pi pi-sort-amount-up sft-icon--active' : 'pi pi-sort-amount-down sft-icon--active';
+  }
+
+  getSortTooltip(column: SortableFilterColumn): string {
+    const direction = this.getSortDirection(column.key);
+    const orderBadge = this.getSortOrderBadge(column.key);
+    const headerName = column.header || column.key;
+
+    if (!direction) {
+      return this.t('tooltips.sortByColumn', `Sort by ${headerName}`);
+    }
+
+    const priorityText = orderBadge ? ` (Priority ${orderBadge})` : '';
+
+    if (direction === 'asc') {
+      return this.t(
+        'tooltips.sortedAsc',
+        `Sorted by ${headerName} ascending${priorityText} — click to sort descending`
+      );
+    }
+
+    return this.t(
+      'tooltips.sortedDesc',
+      `Sorted by ${headerName} descending${priorityText} — click to remove sort`
+    );
+  }
+
+  // ── Helper Utilities ────────────────────────────────────────────────────────
+  private getNestedValue(targetObject: any, propertyPath: string): any {
+    if (!targetObject || !propertyPath) return undefined;
+    if (typeof targetObject.get === 'function') {
+      const formControlValue = targetObject.get(propertyPath)?.value;
+      if (formControlValue !== undefined) return formControlValue;
+    }
+    if (propertyPath in targetObject) return targetObject[propertyPath];
+
+    const propertySegments = propertyPath.split('.');
+    let currentObject = targetObject;
+    for (const segment of propertySegments) {
+      if (currentObject == null) return undefined;
+      currentObject = currentObject[segment];
+    }
+    return currentObject;
+  }
+
+  private compareValues(firstValue: any, secondValue: any, sortDirection: 'asc' | 'desc'): number {
+    const isFirstEmpty = firstValue === null || firstValue === undefined || firstValue === '';
+    const isSecondEmpty = secondValue === null || secondValue === undefined || secondValue === '';
+
+    if (isFirstEmpty && isSecondEmpty) return 0;
+    if (isFirstEmpty) return 1;
+    if (isSecondEmpty) return -1;
+
+    let comparisonResult = 0;
+
+    // Check if both values are numbers or numeric strings (e.g. 100 vs 20, "100" vs "20", "1,250.50" vs "300")
+    const firstNumericValue = typeof firstValue === 'number'
+      ? firstValue
+      : (typeof firstValue === 'string' && firstValue.trim() !== '' && !isNaN(Number(firstValue.replace(/,/g, '')))
+        ? Number(firstValue.replace(/,/g, ''))
+        : NaN);
+
+    const secondNumericValue = typeof secondValue === 'number'
+      ? secondValue
+      : (typeof secondValue === 'string' && secondValue.trim() !== '' && !isNaN(Number(secondValue.replace(/,/g, '')))
+        ? Number(secondValue.replace(/,/g, ''))
+        : NaN);
+
+    if (!isNaN(firstNumericValue) && !isNaN(secondNumericValue)) {
+      comparisonResult = firstNumericValue < secondNumericValue ? -1 : (firstNumericValue > secondNumericValue ? 1 : 0);
+    } else if (firstValue instanceof Date && secondValue instanceof Date) {
+      comparisonResult = firstValue.getTime() - secondValue.getTime();
+    } else {
+      const firstStringValue = String(firstValue).trim();
+      const secondStringValue = String(secondValue).trim();
+      const firstParsedDate = isNaN(Number(firstStringValue)) ? Date.parse(firstStringValue) : NaN;
+      const secondParsedDate = isNaN(Number(secondStringValue)) ? Date.parse(secondStringValue) : NaN;
+
+      if (!isNaN(firstParsedDate) && !isNaN(secondParsedDate)) {
+        comparisonResult = firstParsedDate < secondParsedDate ? -1 : (firstParsedDate > secondParsedDate ? 1 : 0);
+      } else {
+        comparisonResult = firstStringValue.localeCompare(secondStringValue, undefined, { numeric: true, sensitivity: 'base' });
+      }
+    }
+
+    return sortDirection === 'asc' ? comparisonResult : -comparisonResult;
+  }
+
+  private rawDisplayValue(column: SortableFilterColumn, rowData: any): string {
+    if (column.getValue) {
+      try { return column.getValue(rowData) ?? ''; } catch { return ''; }
+    }
+    const extractedValue = this.getNestedValue(rowData, column.key);
+    return (extractedValue != null && typeof extractedValue !== 'object') ? String(extractedValue) : '';
   }
 
   getEmptyColspan(): number {
@@ -358,8 +520,8 @@ export class SortableFilterTableComponent implements OnChanges, OnInit, AfterVie
 
   async exportToExcel(): Promise<void> {
     try {
-      const rows = this.processedData;
-      if (!rows || rows.length === 0) return;
+      const exportRows = this.processedData;
+      if (!exportRows || exportRows.length === 0) return;
 
       const excelModule: any = await import('exceljs');
       const WorkbookClass = excelModule.Workbook || excelModule.default?.Workbook || (excelModule.default as any);
@@ -371,8 +533,8 @@ export class SortableFilterTableComponent implements OnChanges, OnInit, AfterVie
       const workbook = new WorkbookClass();
       const worksheet = workbook.addWorksheet('Data');
 
-      const headers = this.columns.map(c => c.header);
-      const headerRow = worksheet.addRow(headers);
+      const columnHeaders = this.columns.map(column => column.header);
+      const headerRow = worksheet.addRow(columnHeaders);
 
       headerRow.eachCell((cell: any) => {
         cell.font = { bold: true, color: { argb: 'FFFFFFFF' } };
@@ -383,16 +545,16 @@ export class SortableFilterTableComponent implements OnChanges, OnInit, AfterVie
         };
       });
 
-      rows.forEach(pr => {
-        worksheet.addRow(pr.displayValues);
+      exportRows.forEach(processedRow => {
+        worksheet.addRow(processedRow.displayValues);
       });
 
-      this.columns.forEach((col, idx) => {
-        const maxLen = Math.max(
-          (col.header || '').length,
-          ...rows.map(pr => (pr.displayValues[idx] || '').length)
+      this.columns.forEach((column, columnIndex) => {
+        const maxContentLength = Math.max(
+          (column.header || '').length,
+          ...exportRows.map(processedRow => (processedRow.displayValues[columnIndex] || '').length)
         );
-        worksheet.getColumn(idx + 1).width = Math.min(Math.max(maxLen + 4, 12), 40);
+        worksheet.getColumn(columnIndex + 1).width = Math.min(Math.max(maxContentLength + 4, 12), 40);
       });
 
       const buffer = await workbook.xlsx.writeBuffer();

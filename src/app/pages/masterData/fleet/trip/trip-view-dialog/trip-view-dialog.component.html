@@ -485,7 +485,7 @@
   </div>
 
   <div *ngIf="getViewDeclinedCount(data.suppliers || []) > 0" class="brd-declined" style="margin-top:0.6rem;">
-    <span class="brd-declined__label">Not interested / Pending:</span>
+    <span class="brd-declined__label">Not Responded / Pending:</span>
     <ng-container *ngFor="let vendor of data.suppliers">
       <span *ngIf="!vendor.interested || vendor.response === null" class="brd-declined__chip">
         {{ vendor.vendorName }}
@@ -626,7 +626,7 @@
   </div>
 
   <div *ngIf="getDeclinedVendorsForDetails(data.details).length > 0" class="brd-declined" style="margin-top:0.6rem;">
-    <span class="brd-declined__label">Not interested:</span>
+    <span class="brd-declined__label">Not Responded:</span>
     <ng-container *ngFor="let vendor of getDeclinedVendorsForDetails(data.details)">
       <span class="brd-declined__chip">{{ vendor.vendorName }}</span>
     </ng-container>
