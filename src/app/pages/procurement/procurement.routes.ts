@@ -94,6 +94,16 @@ export const PROCUREMENT_ROUTES: Routes = [
         path: "vendorEquipment",
         data: { breadcrumb: "Equipments" },
         loadComponent: () => import("./vendor-equipment/vendor-equipment.component").then((m) => m.VendorEquipmentComponent)
+      },
+      {
+        path: "material-request",
+        data: { breadcrumb: "Material Request" },
+        loadComponent: () => import("./material-request/material-request.component").then((m) => m.MaterialRequestComponent)
+      },
+      {
+        path: "material-request/material-request-form",
+        data: { breadcrumb: "Material Request Form" },
+        loadComponent: () => import("./material-request/material-request-form/material-request-form.component").then((m) => m.MaterialRequestFormComponent)
       }
     ]
   }

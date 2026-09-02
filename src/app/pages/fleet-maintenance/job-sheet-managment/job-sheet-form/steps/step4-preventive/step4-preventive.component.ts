@@ -86,6 +86,19 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
    * sees a changed input reference and rebuilds its internal signal. */
   readonly pmTableData = signal<any[]>([]);
 
+  /** Items shown in the "already covered" info dialog */
+  showDuplicatesDialog = false;
+  duplicateComplaintItems = signal<{ workItemName: string; workGroupName: string; coveredBy: 'preventive' | 'workList' }[]>([]);
+  private duplicateModalTimeout: any = null;
+
+  constructor() {
+    this.destroyRef.onDestroy(() => {
+      if (this.duplicateModalTimeout) {
+        clearTimeout(this.duplicateModalTimeout);
+      }
+    });
+  }
+
   @ViewChild('lineNoCol', { static: false }) lineNoCol!: TemplateRef<any>;
   @ViewChild('workGroupCol', { static: false }) workGroupCol!: TemplateRef<any>;
   @ViewChild('workItemCol', { static: false }) workItemCol!: TemplateRef<any>;
@@ -262,7 +275,9 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
   }
 
   ngOnInit(): void {
-    this.syncDriverComplaintsToWorkList();
+    if (!this.pmLoading) {
+      this.syncDriverComplaintsToWorkList();
+    }
     this._refreshPmTableData();
 
     // Fetch vehicle initialKm & registrationDate exactly once when step 4 is activated.
@@ -341,6 +356,9 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
     if (changes['pmScheduleLoaded'] && changes['pmScheduleLoaded'].currentValue === true) {
       this.syncDriverComplaintsToWorkList();
     }
+    if (changes['pmLoading'] && changes['pmLoading'].currentValue === false && changes['pmLoading'].previousValue === true) {
+      this.syncDriverComplaintsToWorkList();
+    }
     if (changes['showPmFormPanel'] || changes['editingPmIndex']) {
       if (this.showPmFormPanel) {
         if (this.editingPmIndex !== null && this.formArray) {
@@ -381,21 +399,43 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
       }
     }
 
-    // 3. Find active complaint items to add (not already present in formArray)
+    // 3. Find active complaint items to add — separate into new vs already-covered
     const newComplaintControls: any[] = [];
+    const alreadyCoveredItems: { workItemName: string; workGroupName: string; coveredBy: 'preventive' | 'workList' }[] = [];
+
     this.driverComplaints.controls.forEach(ctrl => {
       if (ctrl.get('moveToWorkList')?.value !== true) return;
       const workItemId = ctrl.get('workItemId')?.value;
       if (!workItemId) return;
 
-      const exists = this.formArray.controls.some(
+      const existingInList = this.formArray.controls.find(
         pmCtrl => !pmCtrl.get('isRemoved')?.value && pmCtrl.get('workItemId')?.value === workItemId
       );
 
-      if (!exists) {
+      if (existingInList) {
+        // Already present (either from preventive API or a prior manual row) — collect for dialog
+        const coveredBy = existingInList.get('isPreventive')?.value === true ? 'preventive' : 'workList';
+        const workGroupName = existingInList.get('workGroupName')?.value
+          || ctrl.get('workGroupName')?.value || '';
+        const workItemName = existingInList.get('workItemName')?.value
+          || ctrl.get('workItemName')?.value || workItemId;
+        alreadyCoveredItems.push({ workItemName, workGroupName, coveredBy });
+      } else {
         newComplaintControls.push(ctrl);
       }
     });
+
+    // Show the info dialog after a second once step 4 is properly loaded
+    if (alreadyCoveredItems.length > 0) {
+      this.duplicateComplaintItems.set(alreadyCoveredItems);
+      if (this.duplicateModalTimeout) {
+        clearTimeout(this.duplicateModalTimeout);
+      }
+      this.duplicateModalTimeout = setTimeout(() => {
+        this.showDuplicatesDialog = true;
+        this.cdr.markForCheck();
+      }, 1000);
+    }
 
     const finishSync = () => {
       // 4. Update line numbers of all items in the work list
