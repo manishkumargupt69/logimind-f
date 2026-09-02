@@ -302,6 +302,18 @@ export class TripExecutionDetailComponent implements OnInit {
     viewMode: 'grid'
   };
 
+  readonly podFileUploadConfig: FileUploadConfig = {
+    maxFileSize: 10,
+    allowedFileTypes: ['.pdf', '.doc', '.docx', '.jpg', '.jpeg', '.png', '.xlsx', '.xls'],
+    multipleFiles: true,
+    showPreview: true,
+    showDownload: true,
+    showDelete: true,
+    viewMode: 'both',
+    groupByDocumentType: true
+  };
+  podDocType: string | null = 'CN';
+
   // POD Upload dialog state
   showPodUploadDialog = signal<boolean>(false);
   currentPodUploadCnNumber = signal<string | null>(null);
@@ -316,6 +328,7 @@ export class TripExecutionDetailComponent implements OnInit {
     eventDateTime: FormControl<Date | null>;
     remarks: FormControl<string | null>;
     bulkQty: FormControl<number | null>;
+    bulkPodOk: FormControl<boolean | null>;
     items: FormArray<TripExecutionItemFormGroup>;
   }>;
 
@@ -367,12 +380,12 @@ export class TripExecutionDetailComponent implements OnInit {
       eventDateTime: this.fb.control<Date | null>(null),
       remarks: this.fb.control<string | null>(''),
       bulkQty: this.fb.control<number | null>(null),
+      bulkPodOk: this.fb.control<boolean | null>(false),
       items: this.fb.array<TripExecutionItemFormGroup>([])
     });
   }
 
   ngOnInit(): void {
-    this.loadDepsQuickCodes();
     this.tripId = this.route.snapshot.paramMap.get('id') || this.route.snapshot.queryParams['tripId'];
     if (this.tripId) {
       this.fetchTripDetails(this.tripId);
@@ -592,6 +605,12 @@ export class TripExecutionDetailComponent implements OnInit {
       if (!map.has(num)) map.set(num, cn);
     });
     return Array.from(map.values());
+  }
+
+  isLastSegment(routeSegment: TripRouteSegment | null = this.selectedSegment()): boolean {
+    if (!routeSegment || this.routeSegments.length === 0) return false;
+    const lastSeg = this.routeSegments[this.routeSegments.length - 1];
+    return this.getRouteSegmentId(routeSegment) === this.getRouteSegmentId(lastSeg);
   }
 
   getGhuObjectsForConsignment(consignment: TripExecutionConsignment, routeSegment?: TripRouteSegment | null): Array<{ id: string; number: string; name: string }> {
@@ -1129,8 +1148,7 @@ export class TripExecutionDetailComponent implements OnInit {
 
     if (actionType === 'UNLOAD') {
       itemForm.controls.unloadQty.setValidators([
-        Validators.min(0.01),
-        ...this.getUnloadQuantityValidators(cnNumber)
+        Validators.min(0.01)
       ]);
       itemForm.controls.unloadDateTime.updateValueAndValidity();
       itemForm.controls.unloadQty.updateValueAndValidity();
@@ -1627,8 +1645,7 @@ export class TripExecutionDetailComponent implements OnInit {
   }
 
   private getUnloadQuantityValidators(cnNumber: string) {
-    const loadedState = this.loadedCnState.get(cnNumber);
-    return loadedState ? [Validators.max(loadedState.loadedQty)] : [];
+    return [];
   }
 
   private validateTripExecutionAction(actionInput: TripExecutionActionDialogInput): boolean {
@@ -1644,6 +1661,15 @@ export class TripExecutionDetailComponent implements OnInit {
       if (this.scannedGhusSet().size === 0) {
         this.utilityService.showWarn(this.t('errorMessages.noGhusScanned', 'Please scan at least one GHU first.'));
         return false;
+      }
+
+      if (actionInput.actionType === 'UNLOAD' && !this.isLastSegment(actionInput.routeSegment)) {
+        if (this.getPodFilesForCn('BULK_GHU').length === 0) {
+          this.utilityService.showWarn(
+            this.t('errorMessages.podDocumentRequired', 'Please upload POD documents for all CN rows.')
+          );
+          return false;
+        }
       }
       return true;
     }
@@ -1716,20 +1742,22 @@ export class TripExecutionDetailComponent implements OnInit {
       return true;
     }
 
-    this.podMissingUploadCns.clear();
-    rowsToSubmit.forEach((itemForm) => {
-      const cnNumber = itemForm.controls.cnNumber.value;
-      if (this.getPodFilesForCn(cnNumber).length === 0) {
-        this.podMissingUploadCns.add(cnNumber);
-      }
-    });
-    this.cdr.markForCheck();
+    if (!this.isLastSegment(actionInput.routeSegment)) {
+      this.podMissingUploadCns.clear();
+      rowsToSubmit.forEach((itemForm) => {
+        const cnNumber = itemForm.controls.cnNumber.value;
+        if (this.getPodFilesForCn(cnNumber).length === 0) {
+          this.podMissingUploadCns.add(cnNumber);
+        }
+      });
+      this.cdr.markForCheck();
 
-    if (this.podMissingUploadCns.size > 0) {
-      this.utilityService.showWarn(
-        this.t('errorMessages.podDocumentRequired', 'Please upload POD documents for all CN rows.')
-      );
-      return false;
+      if (this.podMissingUploadCns.size > 0) {
+        this.utilityService.showWarn(
+          this.t('errorMessages.podDocumentRequired', 'Please upload POD documents for all CN rows.')
+        );
+        return false;
+      }
     }
 
     const invalidCn = rowsToSubmit.find((itemForm) => {
@@ -1748,23 +1776,7 @@ export class TripExecutionDetailComponent implements OnInit {
       return false;
     }
 
-    const overQtyCn = rowsToSubmit.find((itemForm) => {
-      const cnNumber = itemForm.controls.cnNumber.value;
-      const loadedState = this.loadedCnState.get(cnNumber);
-      const unloadQty = Number(itemForm.controls.unloadQty.value || 0);
-      return !!loadedState && unloadQty > loadedState.loadedQty;
-    });
 
-    if (overQtyCn) {
-      overQtyCn.controls.unloadQty.setErrors({
-        ...(overQtyCn.controls.unloadQty.errors || {}),
-        max: true
-      });
-      this.utilityService.showWarn(
-        this.t('errorMessages.unloadQtyExceedsLoadQty', 'Unload quantity cannot be more than load quantity.')
-      );
-      return false;
-    }
 
     return true;
   }
@@ -1972,6 +1984,7 @@ export class TripExecutionDetailComponent implements OnInit {
     this.tripExecutionActionForm.controls.eventDateTime.updateValueAndValidity();
     this.tripExecutionActionForm.controls.remarks.reset('');
     this.tripExecutionActionForm.controls.bulkQty.reset(null);
+    this.tripExecutionActionForm.controls.bulkPodOk?.reset(false);
     this.executionItems.clear();
     this.podFilesByCn.clear();
     this.podMissingUploadCns.clear();
@@ -2089,13 +2102,14 @@ export class TripExecutionDetailComponent implements OnInit {
            remainingQty -= qtyForThisCn;
         }
 
+        const bulkPodOk = formValue.bulkPodOk;
         payload.push({
           cnNumber,
           unloadDateTime: this.toIsoDateTime(formValue.eventDateTime),
           unloadQty: qtyForThisCn,
-          podOk: false,
-          podStatus: 'NOT_OK' as const,
-          podDocuments: [],
+          podOk: !!bulkPodOk,
+          podStatus: bulkPodOk ? 'OK' as const : 'NOT_OK' as const,
+          podDocuments: this.buildPodDocumentsMeta('BULK_GHU'),
           remarks: formValue.remarks?.trim() || '',
           ghus
         });
@@ -2232,6 +2246,17 @@ export class TripExecutionDetailComponent implements OnInit {
   getPodStatusLabel(rowIndex: number): string {
     const podOk = this.executionItems.at(rowIndex)?.controls.podOk.value;
     return podOk ? this.t('label.podOk', 'OK') : this.t('label.podNotOk', 'Not OK');
+  }
+
+  getBulkPodStatusLabel(): string {
+    const podOk = this.tripExecutionActionForm.controls.bulkPodOk?.value;
+    return podOk ? this.t('label.podOk', 'OK') : this.t('label.podNotOk', 'Not OK');
+  }
+
+  openPodUploadDialogForBulk(): void {
+    this.currentPodUploadCnNumber.set('BULK_GHU');
+    this.showPodUploadDialog.set(true);
+    this.cdr.markForCheck();
   }
 
   private mapExistingPodFiles(files: any[]): UploadedFile[] {
