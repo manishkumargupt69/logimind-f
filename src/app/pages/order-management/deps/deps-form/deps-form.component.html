@@ -1,0 +1,101 @@
+<div class="card w-full mt-1.5 p-6">
+  <form [formGroup]="form" (ngSubmit)="onSubmit()">
+    <div class="grid grid-cols-12 gap-4">
+      <!-- CN Dropdown -->
+      <div class="col-span-3">
+        <label class="form-label font-medium text-surface-700 dark:text-surface-200 block mb-1">
+          {{ t('label.cnNumber', 'Consignment Note (CN)') }} <span class="text-red-500">*</span>
+        </label>
+        <app-lazy-dropdown formControlName="cnId" [endpoint]="cnEndpoint" [payload]="cnPayload" optionLabel="gcNumber"
+          optionValue="id" labelField="gcNumber" [placeholder]="t('placeholder.selectCn', 'Select Consignment Note')"
+          [selectedOptionData]="selectedCnData" (optionSelect)="onCnSelect($event)" [readonly]="isReadOnly">
+        </app-lazy-dropdown>
+        <small class="p-error block mt-1" *ngIf="form.controls['cnId'].touched && form.controls['cnId'].invalid">
+          {{ t('errorMessages.cnRequired', 'Consignment Note is required') }}
+        </small>
+      </div>
+
+      <!-- Booking No / Request -->
+      <div class="col-span-3">
+        <label class="form-label font-medium text-surface-700 dark:text-surface-200 block mb-1">
+          {{ t('label.bookingNo', 'Booking Request No') }}
+        </label>
+        <input pInputText formControlName="bookingNo"
+          [placeholder]="t('placeholder.bookingNo', 'Autofilled Booking No')" class="w-full" readonly />
+      </div>
+
+      <!-- Customer -->
+      <div class="col-span-3">
+        <label class="form-label font-medium text-surface-700 dark:text-surface-200 block mb-1">
+          {{ t('label.customerName', 'Customer') }}
+        </label>
+        <input pInputText formControlName="customerName"
+          [placeholder]="t('placeholder.customerName', 'Autofilled Customer')" class="w-full" readonly />
+      </div>
+
+      <!-- Booking Branch -->
+      <div class="col-span-3">
+        <label class="form-label font-medium text-surface-700 dark:text-surface-200 block mb-1">
+          {{ t('label.bookingBranch', 'Booking Branch') }}
+        </label>
+        <input pInputText formControlName="bookingBranchName"
+          [placeholder]="t('placeholder.bookingBranch', 'Autofilled Booking Branch')" class="w-full" readonly />
+      </div>
+
+      <!-- Delivery Branch -->
+      <div class="col-span-3">
+        <label class="form-label font-medium text-surface-700 dark:text-surface-200 block mb-1">
+          {{ t('label.deliveryBranch', 'Delivery Branch') }}
+        </label>
+        <input pInputText formControlName="deliveryBranchName"
+          [placeholder]="t('placeholder.deliveryBranch', 'Autofilled Delivery Branch')" class="w-full" readonly />
+      </div>
+
+      <!-- Consignor Name -->
+      <div class="col-span-3">
+        <label class="form-label font-medium text-surface-700 dark:text-surface-200 block mb-1">
+          {{ t('label.consignorName', 'Consignor') }}
+        </label>
+        <input pInputText formControlName="consignorName"
+          [placeholder]="t('placeholder.consignorName', 'Autofilled Consignor')" class="w-full" readonly />
+      </div>
+
+      <!-- Consignee Name -->
+      <div class="col-span-3">
+        <label class="form-label font-medium text-surface-700 dark:text-surface-200 block mb-1">
+          {{ t('label.consigneeName', 'Consignee') }}
+        </label>
+        <input pInputText formControlName="consigneeName"
+          [placeholder]="t('placeholder.consigneeName', 'Autofilled Consignee')" class="w-full" readonly />
+      </div>
+
+      <!-- Remarks -->
+      <div class="col-span-3">
+        <label class="form-label font-medium text-surface-700 dark:text-surface-200 block mb-1">
+          {{ t('label.remarks', 'Remarks') }}
+        </label>
+        <input pInputText formControlName="remarks" [placeholder]="t('placeholder.enterRemarks', 'Enter Remarks')"
+          class="w-full" />
+      </div>
+    </div>
+  </form>
+</div>
+
+<!-- Sticky Bottom Actions Bar -->
+<div
+  class="dynamic-form-sticky-actions split-actions mt-6 flex justify-between gap-2 p-4 bg-surface-0 dark:bg-surface-900 border-t border-surface-200 dark:border-surface-700">
+  <div class="sticky-actions-left flex gap-2">
+    <button pButton type="button" class="p-button-primary" (click)="goBack()">
+      <i class="pi pi-times mr-1"></i> {{ t('buttons.cancel', 'Cancel') }}
+    </button>
+    <button *ngIf="!isReadOnly" pButton type="button" class="p-button-primary" (click)="onReset()">
+      <i class="pi pi-refresh mr-1"></i> {{ t('buttons.reset', 'Reset') }}
+    </button>
+  </div>
+
+  <div class="sticky-actions-right flex gap-2">
+    <button *ngIf="!isReadOnly" pButton type="button" class="p-button-primary" (click)="onSubmit()">
+      <i class="pi pi-save mr-1"></i> {{ editId ? t('buttons.update', 'Update') : t('buttons.save', 'Save') }}
+    </button>
+  </div>
+</div>

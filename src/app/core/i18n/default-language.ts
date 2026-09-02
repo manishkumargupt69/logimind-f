@@ -781,6 +781,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
     "label": {
         "sameTyre": "Same Tyre",
         "claimAmount": "Claim Amount",
+        "prDate": "PR Date",
         "entered": "Entered",
         "serials": "Serials",
         "totalSerials": "Total Serials",

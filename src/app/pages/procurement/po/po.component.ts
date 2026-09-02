@@ -156,22 +156,26 @@ export class PoComponent {
     }
     const selected = Array.isArray(row) ? row[0] : row;
     this.router.navigate(['/procurement/po/po-form'], {
-      info: {
-        master: 'po',
-        initialValue: selected,
-        returnUrl: this.router.url,
-        viewOnly: true
+      state: {
+        info: {
+          master: 'po',
+          initialValue: selected,
+          returnUrl: this.router.url,
+          viewOnly: true
+        }
       }
     });
   }
 
   async addData() {
     this.router.navigate(['/procurement/po/po-form'], {
-      info: {
-        master: 'po',
-        initialValue: {},
-        returnUrl: this.router.url,
-        options: { showSubmitButton: true }
+      state: {
+        info: {
+          master: 'po',
+          initialValue: {},
+          returnUrl: this.router.url,
+          options: { showSubmitButton: true }
+        }
       }
     });
   }
@@ -188,11 +192,13 @@ export class PoComponent {
       return;
     }
     this.router.navigate(['/procurement/po/po-form'], {
-      info: {
-        master: 'po',
-        initialValue: selected,
-        returnUrl: this.router.url,
-        options: { showSubmitButton: true }
+      state: {
+        info: {
+          master: 'po',
+          initialValue: selected,
+          returnUrl: this.router.url,
+          options: { showSubmitButton: true }
+        }
       }
     });
   }

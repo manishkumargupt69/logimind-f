@@ -1,7 +1,7 @@
 <form [formGroup]="form" class="card w-full mt-1.5 p-8" (ngSubmit)="submit()">
     <div class="grid grid-cols-12 gap-4">
         <div class="col-span-3 form-field">
-            <label class="form-label">{{ t('label.date') }} *</label><p-datepicker formControlName="prDate"
+            <label class="form-label">{{ t('label.prDate') }} *</label><p-datepicker formControlName="prDate"
                 [placeholder]="t('placeholder.selectDate', 'Select Date')"
                 [minDate]="(!isReadOnly && !requisitionId) ? minDate : undefined" [showIcon]="true"
                 [showOnFocus]="false" [readonlyInput]="isReadOnly" appendTo="body" class="w-full"></p-datepicker><small

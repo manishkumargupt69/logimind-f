@@ -1437,6 +1437,9 @@ export const DEPS_ENDPOINTS = {
     GET_ALL: 'deps/search-deps',
     GET_DETAIL: 'deps/details-deps',
     BY_CN: 'deps/by-cn',
+    ADD: 'deps/add-deps',
+    UPDATE: 'deps/update-deps',
+    DELETE: 'deps/delete-deps'
 }
 
 export const MATERIAL_REQUEST_ENDPOINTS = {

@@ -1,0 +1,13 @@
+.deps-form-container {
+  max-width: 1400px;
+  margin: 0 auto;
+
+  .p-card {
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .bg-gray-100 {
+    background-color: var(--surface-100, #f8f9fa) !important;
+  }
+}
