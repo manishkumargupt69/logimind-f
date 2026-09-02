@@ -598,27 +598,33 @@
         <ng-template pTemplate="header">
           <tr>
             <th class="w-12 text-center">Seq</th>
-            <th>{{ t('label.date', 'Date') }}</th>
             <th>{{ t('label.caseNumber', 'Case Number') }}</th>
             <th>{{ t('label.incidentNumber', 'Incident Number') }}</th>
             <th>{{ t('label.locationEvent', 'Location / Event') }}</th>
-            <th>{{ t('label.description', 'Description') }}</th>
-            <th>{{ t('label.claimAmount', 'Claim Amount') }}</th>
+            <th>{{ t('label.incidentDate', 'Incident Date') }}</th>
+            <th>{{ t('label.reportedDate', 'Reported Date') }}</th>
+            <th>{{ t('label.type', 'Type') }}</th>
+            <th>{{ t('label.damageType', 'Damage Type') }}</th>
+            <th>{{ t('label.severity', 'Severity') }}</th>
+            <th>{{ t('label.remarks', 'Remarks') }}</th>
             <th>{{ t('label.images', 'Images') }}</th>
           </tr>
         </ng-template>
         <ng-template pTemplate="body" let-row let-i="rowIndex">
           <tr>
             <td class="text-center">{{ i + 1 }}</td>
-            <td>{{ row.createdAt | date:'dd-MMM-yyyy hh:mm a' }}</td>
             <td class="font-semibold text-gray-700">{{ row.depsCaseNumber }}</td>
             <td class="text-gray-600">{{ row.depsIncidentNumber }}</td>
             <td>
               <span class="font-medium">{{ row.incidentEvent }}</span>
               <span class="text-xs text-gray-500 block">&#64; {{ row.incidentLocation }}</span>
             </td>
-            <td>{{ row.incidentDescription || '-' }}</td>
-            <td class="text-right font-semibold">{{ row.incidentClaimAmount | currency:'INR':'symbol-narrow' }}</td>
+            <td>{{ row.incidentDateTime | date:'dd-MMM-yyyy hh:mm a' }}</td>
+            <td>{{ row.incidentReportingDateTime | date:'dd-MMM-yyyy hh:mm a' }}</td>
+            <td>{{ row.depsType }}</td>
+            <td>{{ row.damageType }}</td>
+            <td>{{ row.damageSeverity }}</td>
+            <td>{{ row.damageRemark || '-' }}</td>
             <td>
               <div class="flex gap-1 flex-wrap">
                 <ng-container *ngFor="let imgUrl of row.images">
@@ -633,7 +639,7 @@
         </ng-template>
         <ng-template pTemplate="emptymessage">
           <tr>
-            <td colspan="8" class="text-center p-4 text-gray-500">
+            <td colspan="11" class="text-center p-4 text-gray-500">
               {{ t('empty.history', 'No history records found.') }}
             </td>
           </tr>

@@ -1544,8 +1544,12 @@ export class TripExecutionDetailComponent implements OnInit {
               depsIncidentNumber: inc.depsIncidentNumber,
               incidentLocation: inc.incidentLocation,
               incidentEvent: inc.incidentEvent,
-              incidentDescription: inc.incidentDescription,
-              incidentClaimAmount: inc.incidentClaimAmount,
+              incidentDateTime: inc.incidentDateTime,
+              incidentReportingDateTime: inc.incidentReportingDateTime,
+              damageType: inc.damageType,
+              damageSeverity: inc.damageSeverity,
+              damageRemark: inc.damageRemark,
+              depsType: inc.depsType,
               images: Array.isArray(inc.photosVideos)
                 ? inc.photosVideos.map((img: any) => img.signedUrl || img.url)
                 : (Array.isArray(inc.images) ? inc.images : [])
