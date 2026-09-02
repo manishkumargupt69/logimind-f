@@ -247,10 +247,10 @@
       <!-- Bottom Left Action Buttons -->
       <div class="flex justify-start mt-4">
         <div class="flex gap-2" *ngIf="hasArrivedAtSegment()">
-          <p-button *ngIf="ghuViewMode() === 'LOAD'" size="small" icon="pi pi-upload" severity="success" [label]="t('buttons.loadScanned', 'Load Scanned')"
+          <p-button *ngIf="ghuViewMode() === 'LOAD' && hasVisibleCnAction('LOAD')" size="small" icon="pi pi-upload" severity="success" [label]="t('buttons.loadScanned', 'Load Scanned')"
             (onClick)="openBulkGhuActionDialog('LOAD')" [disabled]="scannedGhusSet().size === 0">
           </p-button>
-          <p-button *ngIf="ghuViewMode() === 'UNLOAD'" size="small" icon="pi pi-download" severity="help" [label]="t('buttons.unloadScanned', 'Unload Scanned')"
+          <p-button *ngIf="ghuViewMode() === 'UNLOAD' && hasVisibleCnAction('UNLOAD')" size="small" icon="pi pi-download" severity="help" [label]="t('buttons.unloadScanned', 'Unload Scanned')"
             (onClick)="openBulkGhuActionDialog('UNLOAD')" [disabled]="scannedGhusSet().size === 0">
           </p-button>
         </div>
@@ -451,7 +451,7 @@
       <p-button [label]="t('buttons.cancel', 'Cancel')" icon="pi pi-times" styleClass="p-button-text"
         [disabled]="loading()" (onClick)="closeTripExecutionActionDialog()">
       </p-button>
-      <p-button [label]="(currentAction() === 'LOAD' || currentAction() === 'UNLOAD') ? t('buttons.scan', 'Scan') : t('buttons.save', 'Save')" icon="pi pi-check" [loading]="loading()"
+      <p-button [label]="currentAction() === 'LOAD' ? t('buttons.load', 'Load') : (currentAction() === 'UNLOAD' ? t('buttons.unload', 'Unload') : t('buttons.save', 'Save'))" icon="pi pi-check" [loading]="loading()"
         (onClick)="submitTripExecutionAction()">
       </p-button>
     </div>
@@ -509,10 +509,10 @@
 
 <!-- Mark Damage / Pilferage Dialog -->
 <p-dialog [visible]="showDamageDialog()" [modal]="true" [closable]="!isMarkingDamage()" [draggable]="true" [resizable]="true" position="top"
-  [style]="{ width: '650px', minWidth: '400px' }" [header]="t('dialogs.markDeps', 'Mark DEPS Case') + ' - ' + selectedGhuForDamage()"
+  [style]="{ width: '550px', minWidth: '400px' }" [header]="t('dialogs.markDeps', 'Mark DEPS Case') + ' - ' + selectedGhuForDamage()"
   (visibleChange)="showDamageDialog.set($event)" (onHide)="closeDamageDialog()">
 
-  <div class="flex flex-col gap-3 p-2">
+  <div class="grid grid-cols-2 gap-3 p-2">
     <div class="form-field">
       <label class="form-label">{{ t('label.docNumber', 'Doc Number') }}</label>
       <input pInputText [value]="selectedCnForDamage()" [disabled]="true" class="w-full" />
@@ -533,6 +533,14 @@
     </div>
 
     <div class="form-field">
+      <label class="form-label">{{ t('label.incidentDate', 'Incident Date') }} <span class="text-red-500">*</span></label>
+      <p-datepicker [(ngModel)]="damageDialogData.incidentDateTime" [showTime]="true"
+        [showIcon]="true" dateFormat="dd-M-yy" [maxDate]="maxDate" [showOnFocus]="false" [hourFormat]="'12'"
+        [placeholder]="t('placeholder.selectDate', 'Select Date & Time')" appendTo="body" class="w-full" styleClass="w-full">
+      </p-datepicker>
+    </div>
+
+    <div class="form-field">
       <label class="form-label">{{ t('label.incidentType', 'Incident Type') }} <span class="text-red-500">*</span></label>
       <app-lazy-dropdown [(ngModel)]="damageDialogData.damageType"
         [endpoint]="quickCodeUrl" [payload]="depsTypePayload()"
@@ -550,15 +558,15 @@
       </app-lazy-dropdown>
     </div>
 
-    <div class="form-field">
+    <div class="form-field col-span-2">
       <label class="form-label">{{ t('label.remarks', 'Remarks') }} <span class="text-red-500">*</span></label>
       <textarea pTextarea [(ngModel)]="damageDialogData.damageRemark" rows="3"
         [placeholder]="t('placeholder.enterRemarks', 'Enter remarks...')" class="w-full">
       </textarea>
     </div>
 
-    <div class="form-field">
-      <label class="form-label">{{ t('label.uploadImages', 'Upload Images') }}</label>
+    <div class="form-field col-span-2">
+      <label class="form-label">{{ t('label.uploadImages', 'Upload Images') }} <span class="text-red-500">*</span></label>
       <app-simple-document-upload [config]="imageUploadConfig" [existingFiles]="depsImages()" (filesChange)="onDepsImagesChange($event)">
       </app-simple-document-upload>
     </div>
@@ -571,7 +579,7 @@
       </p-button>
       <p-button [label]="t('buttons.confirm', 'Confirm')" icon="pi pi-check" styleClass="p-button-danger"
         [loading]="isMarkingDamage()"
-        [disabled]="!damageDialogData.damageRemark || !damageDialogData.damageType || !damageDialogData.damageSeverity || isMarkingDamage()"
+        [disabled]="!damageDialogData.incidentDateTime || !damageDialogData.damageRemark || !damageDialogData.damageType || !damageDialogData.damageSeverity || isMarkingDamage()"
         (onClick)="confirmDamage()">
       </p-button>
     </div>

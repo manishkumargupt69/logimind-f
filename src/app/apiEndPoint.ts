@@ -1290,7 +1290,8 @@ export const JOB_SHEET_MANAGMENT_ENDPOINTS = {
     UPDATE: `jobSheet/update-jobSheet`,
     DELETE: `jobSheet/delete-jobSheet`,
     CLOSE_JOB_SHEET: `jobSheet/close-jobSheet`,
-    CANCEL_JOB_SHEET: `jobSheet/cancel-jobSheet`
+    CANCEL_JOB_SHEET: `jobSheet/cancel-jobSheet`,
+    PREVENTIVE_WORK_ITEMS: 'jobSheet/preventive-work-items' //METHOD:POST PAYLOAD : {"vehicleId": "1cbbd97b-9b92-44bb-8de7-7cc536a68e35","currentKm": 3500,"currentDate": "2026-08-31"} currentDate = VehicleInDate  
 }
 export const JOB_SHEET_DETAIL_ENDPOINTS = {
     GET_ALL: `jobSheet/search-work-items`
@@ -1436,4 +1437,12 @@ export const DEPS_ENDPOINTS = {
     GET_ALL: 'deps/search-deps',
     GET_DETAIL: 'deps/details-deps',
     BY_CN: 'deps/by-cn',
+}
+
+export const MATERIAL_REQUEST_ENDPOINTS = {
+    ADD: 'materialRequest/add-mr',
+    GET_ALL: 'materialRequest/search-mr',
+    UPDATE: 'materialRequest/update-mr',
+    GET_DETAIL: 'materialRequest/details-mr',
+    DELETE: 'materialRequest/delete-mr'
 }
