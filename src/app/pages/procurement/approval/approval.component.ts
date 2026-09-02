@@ -28,6 +28,7 @@ import { RepairOrderFormComponent } from '@/pages/fleet-maintenance/tyre-fleet-m
 import { TripExpensesFormComponent } from '@/pages/operations/Fleet-operations/trip-expenses/trip-expenses-form/trip-expenses-form.component';
 import { GatePassFormComponent } from '@/pages/fleet-maintenance/tyre-fleet-managment/gate-pass/gate-pass-form/gate-pass-form.component';
 import { OrderBillFormComponent } from '@/pages/fleet-maintenance/tyre-fleet-managment/order-bill-form/order-bill-form.component';
+import { PRFormComponent } from '../purchaserequisition/p-rform/p-rform.component';
 
 @Component({
   selector: 'app-approval',
@@ -53,6 +54,7 @@ import { OrderBillFormComponent } from '@/pages/fleet-maintenance/tyre-fleet-man
     TripExpensesFormComponent,
     GatePassFormComponent,
     OrderBillFormComponent,
+    PRFormComponent,
     TableModule],
   templateUrl: './approval.component.html',
   styleUrl: './approval.component.scss',
@@ -94,6 +96,16 @@ export class ApprovalComponent implements OnInit, OnDestroy {
   loadingJobSheetDetails = false;
   jobSheetMaterials: any[] = [];
   isJobSheetMaterialsInvalid = false;
+  private currentJobSheetRow: any = null;
+
+  // Raise PR modal state
+  showRaisePrModal = false;
+  prPrefillDate: Date = new Date();
+  prPrefillBranchId: string | null = null;
+  prPrefillBranchOption: { id: string; nameCode: string } | null = null;
+  prPrefillItemGroupId: string | null = null;
+  prPrefillItemGroupOption: { id: string; nameCode: string } | null = null;
+  prPrefillDetails: any[] = [];
 
   // Table & Data Properties
   rowData: any[] = [];
@@ -342,9 +354,12 @@ export class ApprovalComponent implements OnInit, OnDestroy {
       this.jobSheetMaterials = [];
       this.isJobSheetMaterialsInvalid = false;
       this.remarks = '';
+      this.currentJobSheetRow = row;
 
       const payload = {
         select: {
+          "locationId": true,
+          "locationName": true,
           materialRequirements: {
             where: {
               status: 'Pending'
@@ -382,6 +397,14 @@ export class ApprovalComponent implements OnInit, OnDestroy {
         next: (response) => {
           this.loadingJobSheetDetails = false;
           const detail = response?.data?.data || response?.data || response || {};
+          // Merge location from the detail response so openRaisePrModal can read it
+          if (detail.locationId) {
+            this.currentJobSheetRow = {
+              ...this.currentJobSheetRow,
+              locationId: detail.locationId,
+              locationName: detail.locationName ?? this.currentJobSheetRow?.locationName ?? null
+            };
+          }
           const materialsList = detail?.materialRequirements || detail?.materials || [];
           this.jobSheetMaterials = materialsList.map((m: any) => {
             const itemName = m.itemName || m.item?.nameCode || m.item?.itemName || 'Unknown Item';
@@ -394,7 +417,15 @@ export class ApprovalComponent implements OnInit, OnDestroy {
               itemName,
               requiredQty,
               availableQty,
-              approvedQty
+              approvedQty,
+              // Preserve full nested data for PR prefill
+              itemGroupId: m.itemGroupId ?? null,
+              itemGroup: m.itemGroup ?? null,
+              itemSubGroupId: m.itemSubGroupId ?? null,
+              itemSubGroup: m.itemSubGroup ?? null,
+              itemId: m.itemId ?? null,
+              item: m.item ?? null,
+              uom: m.uom ?? m.item?.uom ?? null
             };
           });
           this.validateJobSheetMaterials();
@@ -590,6 +621,65 @@ export class ApprovalComponent implements OnInit, OnDestroy {
     this.isJobSheetMaterialsInvalid = false;
     this.remarks = '';
     this.selectedId = '';
+    this.currentJobSheetRow = null;
+  }
+
+  openRaisePrModal(material: any): void {
+    const row = this.currentJobSheetRow;
+    const today = new Date();
+    this.prPrefillDate = today;
+
+    // Branch (location) from job sheet
+    const locationId = row?.locationId ?? null;
+    const locationName = row?.locationName ?? null;
+    if (locationId && locationName) {
+      this.prPrefillBranchId = locationId;
+      this.prPrefillBranchOption = { id: locationId, nameCode: locationName };
+    } else {
+      this.prPrefillBranchId = null;
+      this.prPrefillBranchOption = null;
+    }
+
+    // Item Group from the clicked material
+    if (material?.itemGroupId && material?.itemGroup?.nameCode) {
+      this.prPrefillItemGroupId = material.itemGroupId;
+      this.prPrefillItemGroupOption = { id: material.itemGroupId, nameCode: material.itemGroup.nameCode };
+    } else {
+      this.prPrefillItemGroupId = null;
+      this.prPrefillItemGroupOption = null;
+    }
+
+    // Pre-build one detail row from the clicked material
+    if (material?.itemSubGroupId && material?.itemId) {
+      this.prPrefillDetails = [{
+        itemSubGroupId: material.itemSubGroupId,
+        itemId: material.itemId,
+        itemCode: material.item?.itemCode ?? null,
+        uom: material.item?.uom ?? material.uom ?? null,
+        preferredVendorId: material.item?.preferredVendorId ?? null,
+        qty: material.requiredQty ?? null,
+        estimatedCost: null,
+        itemSubGroup: material.itemSubGroup
+          ? { id: material.itemSubGroup.id, nameCode: material.itemSubGroup.nameCode }
+          : null,
+        item: material.item
+          ? { id: material.item.id, nameCode: material.item.nameCode, itemCode: material.item.itemCode, uom: material.item.uom, preferredVendorId: material.item.preferredVendorId }
+          : null
+      }];
+    } else {
+      this.prPrefillDetails = [];
+    }
+
+    this.showRaisePrModal = true;
+  }
+
+  closeRaisePrModal(): void {
+    this.showRaisePrModal = false;
+    this.prPrefillBranchId = null;
+    this.prPrefillBranchOption = null;
+    this.prPrefillItemGroupId = null;
+    this.prPrefillItemGroupOption = null;
+    this.prPrefillDetails = [];
   }
 
   getDialogHeader(): string {

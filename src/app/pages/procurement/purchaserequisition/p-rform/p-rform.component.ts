@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnInit, Output, inject } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
@@ -111,6 +111,27 @@ export class PRFormComponent implements OnInit {
         justification: [''],
         remarks: ['']
     });
+    // ── Modal mode inputs / outputs ────────────────────────────────────
+    /** When true the form is embedded in a dialog — disables router navigation */
+    @Input() isModal = false;
+    /** Pre-fill PR Date and Need Date (defaults to today when in modal mode) */
+    @Input() prefillDate: Date | null = null;
+    /** Pre-fill Required Branch id */
+    @Input() prefillBranchId: string | null = null;
+    /** Pre-fill Required Branch display option for the lazy dropdown */
+    @Input() prefillBranchOption: { id: string; nameCode: string } | null = null;
+    /** Pre-fill Item Group id */
+    @Input() prefillItemGroupId: string | null = null;
+    /** Pre-fill Item Group display option for the lazy dropdown */
+    @Input() prefillItemGroupOption: { id: string; nameCode: string } | null = null;
+    /** Pre-built detail rows to add after form initialises in modal mode */
+    @Input() prefillDetails: any[] = [];
+    /** Emitted after a successful save/submit when running in modal mode */
+    @Output() saved = new EventEmitter<void>();
+    /** Emitted when the user cancels while in modal mode */
+    @Output() cancelled = new EventEmitter<void>();
+    // ────────────────────────────────────────────────────────────────────
+
     isReadOnly = false;
     showDetailForm = false;
     readonly minDate = new Date();
@@ -120,18 +141,73 @@ export class PRFormComponent implements OnInit {
     selected = { department: null as Option | null, priority: null as Option | null, branch: null as Option | null, itemGroup: null as Option | null };
 
     ngOnInit(): void {
-        const info = (window.history.state?.info ?? {}) as { initialValue?: { id?: string }; returnUrl?: string; viewOnly?: boolean };
-        this.requisitionId = info.initialValue?.id ?? null;
-        this.returnUrl = info.returnUrl || this.returnUrl;
-        this.isReadOnly = Boolean(info.viewOnly);
+        // In modal mode we skip history.state and rely on @Input() prefill values
+        if (!this.isModal) {
+            const info = (window.history.state?.info ?? {}) as { initialValue?: { id?: string }; returnUrl?: string; viewOnly?: boolean };
+            this.requisitionId = info.initialValue?.id ?? null;
+            this.returnUrl = info.returnUrl || this.returnUrl;
+            this.isReadOnly = Boolean(info.viewOnly);
+        }
+
         this.form.controls.itemGroupId.valueChanges.subscribe(() => this.clearItemGroupDependencies());
         this.detailForm.get('itemSubGroupId')?.valueChanges.subscribe(() => {
             this.detailForm.patchValue({ itemId: null, itemOption: null, itemCode: '', uom: '', preferredVendorId: null }, { emitEvent: false });
         });
         this.detailForm.get('qty')?.valueChanges.subscribe(() => this.calculateDetailForm());
         this.detailForm.get('estimatedCost')?.valueChanges.subscribe(() => this.calculateDetailForm());
-        if (this.requisitionId) this.load(this.requisitionId);
+
+        if (this.requisitionId) {
+            this.load(this.requisitionId);
+        } else if (this.isModal) {
+            // Apply prefill values when in modal mode (new PR only)
+            this.applyPrefill();
+        }
+
         if (this.isReadOnly) this.form.disable({ emitEvent: false });
+    }
+
+    /** Applies @Input() prefill values to the form (modal mode only) */
+    private applyPrefill(): void {
+        const today = this.prefillDate ?? new Date();
+        const patchValues: Record<string, unknown> = {
+            prDate: today,
+            needDate: today
+        };
+
+        // Branch
+        if (this.prefillBranchId) {
+            patchValues['requiredBranchId'] = this.prefillBranchId;
+            if (this.prefillBranchOption) {
+                this.selected = { ...this.selected, branch: this.prefillBranchOption };
+            }
+        }
+
+        // Item Group
+        if (this.prefillItemGroupId) {
+            patchValues['itemGroupId'] = this.prefillItemGroupId;
+            if (this.prefillItemGroupOption) {
+                this.selected = { ...this.selected, itemGroup: this.prefillItemGroupOption };
+            }
+        }
+
+        this.form.patchValue(patchValues, { emitEvent: false });
+
+        // Pre-built detail rows (estimatedCost will be null — user fills it in)
+        if (this.prefillDetails?.length) {
+            this.prefillDetails.forEach(d => this.addDetail({
+                itemSubGroupId: d.itemSubGroupId ?? null,
+                itemId: d.itemId ?? null,
+                itemCode: d.itemCode ?? null,
+                uom: d.uom ?? null,
+                preferredVendorId: d.preferredVendorId ?? null,
+                qty: d.qty ?? null,
+                estimatedCost: null,         // not available from job sheet
+                itemSubGroup: d.itemSubGroup ?? undefined,
+                item: d.item ?? undefined
+            }));
+            // Expand the detail form panel so the user sees the pre-added row
+            this.showDetailForm = false;
+        }
     }
     get details(): FormArray<FormGroup> {
         return this.form.controls.prDetails;
@@ -326,13 +402,21 @@ export class PRFormComponent implements OnInit {
         request.subscribe({
             next: (res: any) => {
                 this.utility.showSuccess(res?.message);
-                this.cancel();
+                if (this.isModal) {
+                    this.saved.emit();
+                } else {
+                    this.cancel();
+                }
             },
             error: (err: any) => this.utility.showError(err?.error?.message)
         });
     }
     cancel(): void {
-        this.router.navigateByUrl(this.returnUrl);
+        if (this.isModal) {
+            this.cancelled.emit();
+        } else {
+            this.router.navigateByUrl(this.returnUrl);
+        }
     }
     private load(id: string): void {
         this.service

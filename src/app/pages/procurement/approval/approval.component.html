@@ -86,12 +86,13 @@
               <td>
                 <div class="flex align-items-center gap-2">
                   <span class="font-medium text-900">{{ material.itemName }}</span>
-                  <a *ngIf="material.availableQty < (material.requestedQty ?? material.requiredQty) || material.availableQty === 0"
-                    href="/procurement/purchaserequisition" target="_blank"
-                    class="p-button p-button-warning no-underline"
-                    style="padding: 0.15rem 0.35rem; font-size: 10px; height: 1.3rem; min-width: auto; display: inline-flex; align-items: center; gap: 3px; line-height: 1;">
+                  <button *ngIf="material.availableQty < (material.requestedQty ?? material.requiredQty) || material.availableQty === 0"
+                    pButton type="button"
+                    class="p-button-warning p-button-sm"
+                    style="padding: 0.15rem 0.35rem; font-size: 10px; height: 1.3rem; min-width: auto; display: inline-flex; align-items: center; gap: 3px; line-height: 1;"
+                    (click)="openRaisePrModal(material)">
                     <i class="pi pi-plus" style="font-size: 8px;"></i> {{ t('buttons.raisePR', 'Raise PR') }}
-                  </a>
+                  </button>
                 </div>
               </td>
               <td class="text-right font-semibold text-700">
@@ -99,9 +100,9 @@
               </td>
               <td class="text-right">
                 <span class="px-2 py-1 rounded text-sm font-semibold" [ngClass]="{
-                    'bg-green-100 text-green-800': material.availableQty >= material.requiredQty,
-                    'bg-orange-100 text-orange-800': material.availableQty < material.requiredQty && material.availableQty > 0,
-                    'bg-red-100 text-red-800': material.availableQty === 0
+                  'bg-green-100 text-green-800': material.availableQty >= material.requiredQty,
+                  'bg-orange-100 text-orange-800': material.availableQty < material.requiredQty && material.availableQty > 0,
+                  'bg-red-100 text-red-800': material.availableQty === 0
                   }">
                   {{ material.availableQty }}
                 </span>
@@ -221,3 +222,31 @@
 <!-- Trip View Dialog -->
 <app-trip-view-dialog [(visible)]="showTripViewDialog" [tripId]="tripViewId" (closed)="closeTripViewDialog()">
 </app-trip-view-dialog>
+
+<!-- Raise PR Modal -->
+<p-dialog
+  [header]="t('dialogs.raisePR', 'Raise Purchase Requisition')"
+  [(visible)]="showRaisePrModal"
+  [modal]="true"
+  [style]="{width: '95vw', maxWidth: '1200px'}"
+  [contentStyle]="{'max-height': '80vh', 'overflow-y': 'auto'}"
+  position="top"
+  [baseZIndex]="1000"
+  [closable]="true"
+  (onHide)="closeRaisePrModal()"
+  styleClass="raise-pr-dialog">
+
+  <app-p-rform
+    *ngIf="showRaisePrModal"
+    [isModal]="true"
+    [prefillDate]="prPrefillDate"
+    [prefillBranchId]="prPrefillBranchId"
+    [prefillBranchOption]="prPrefillBranchOption"
+    [prefillItemGroupId]="prPrefillItemGroupId"
+    [prefillItemGroupOption]="prPrefillItemGroupOption"
+    [prefillDetails]="prPrefillDetails"
+    (saved)="closeRaisePrModal()"
+    (cancelled)="closeRaisePrModal()">
+  </app-p-rform>
+
+</p-dialog>
