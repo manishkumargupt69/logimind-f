@@ -315,6 +315,7 @@ export class TripExecutionDetailComponent implements OnInit {
   tripExecutionActionForm!: FormGroup<{
     eventDateTime: FormControl<Date | null>;
     remarks: FormControl<string | null>;
+    bulkQty: FormControl<number | null>;
     items: FormArray<TripExecutionItemFormGroup>;
   }>;
 
@@ -365,6 +366,7 @@ export class TripExecutionDetailComponent implements OnInit {
     this.tripExecutionActionForm = this.fb.group({
       eventDateTime: this.fb.control<Date | null>(null),
       remarks: this.fb.control<string | null>(''),
+      bulkQty: this.fb.control<number | null>(null),
       items: this.fb.array<TripExecutionItemFormGroup>([])
     });
   }
@@ -822,8 +824,10 @@ export class TripExecutionDetailComponent implements OnInit {
     this.availableGhusForCurrentCn.set([]);
     this.resetTripExecutionActionForm();
     
-    // Prefill current date/time
+    // Prefill current date/time and bulk quantity
     this.tripExecutionActionForm.controls.eventDateTime.setValue(new Date());
+    this.tripExecutionActionForm.controls.bulkQty.setValue(this.scannedGhusSet().size);
+    this.tripExecutionActionForm.controls.bulkQty.enable();
     
     // Group scanned GHUs by cnNumber to be used during submit
     const scannedList = this.scannedGhuList();
@@ -1081,7 +1085,6 @@ export class TripExecutionDetailComponent implements OnInit {
     }
 
     if (actionType === 'LOAD') {
-      itemForm.controls.loadQty.disable();
       const loadValidators = [Validators.min(0.01)];
       if (totalPackages != null && totalPackages > 0) {
         loadValidators.push(Validators.max(totalPackages));
@@ -1092,7 +1095,6 @@ export class TripExecutionDetailComponent implements OnInit {
     }
 
     if (actionType === 'UNLOAD') {
-      itemForm.controls.unloadQty.disable();
       itemForm.controls.unloadQty.setValidators([
         Validators.min(0.01),
         ...this.getUnloadQuantityValidators(cnNumber)
@@ -1934,6 +1936,7 @@ export class TripExecutionDetailComponent implements OnInit {
     this.tripExecutionActionForm.controls.eventDateTime.reset(null);
     this.tripExecutionActionForm.controls.eventDateTime.updateValueAndValidity();
     this.tripExecutionActionForm.controls.remarks.reset('');
+    this.tripExecutionActionForm.controls.bulkQty.reset(null);
     this.executionItems.clear();
     this.podFilesByCn.clear();
     this.podMissingUploadCns.clear();
@@ -1969,7 +1972,12 @@ export class TripExecutionDetailComponent implements OnInit {
     if (actionType === 'LOAD') {
       if (this.isBulkGhuAction()) {
         const payload: TripExecutionLoadData[] = [];
+        let remainingQty = formValue.bulkQty != null ? Number(formValue.bulkQty) : this.scannedGhusSet().size;
+        const cnsCount = this.selectedGhusByCn.size;
+        let index = 0;
+
         this.selectedGhusByCn.forEach((ghuSet, cnNumber) => {
+          index++;
           const ghus: Array<{ cnId: string; ghuId: string; ghuNumber: string; }> = [];
           const ghuList = this.currentSegmentGhuList();
           ghuSet.forEach(ghuNumber => {
@@ -1978,10 +1986,19 @@ export class TripExecutionDetailComponent implements OnInit {
               ghus.push({ cnId: matched.cnId, ghuId: matched.ghuId, ghuNumber: matched.ghuNumber });
             }
           });
+
+          let qtyForThisCn = ghuSet.size;
+          if (index === cnsCount) {
+             qtyForThisCn = Math.max(0, remainingQty);
+          } else {
+             qtyForThisCn = Math.min(qtyForThisCn, Math.max(0, remainingQty));
+             remainingQty -= qtyForThisCn;
+          }
+
           payload.push({
             cnNumber,
             loadDateTime: this.toIsoDateTime(formValue.eventDateTime),
-            loadQty: ghuSet.size,
+            loadQty: qtyForThisCn,
             remarks: formValue.remarks?.trim() || '',
             ghus
           });
@@ -2014,7 +2031,12 @@ export class TripExecutionDetailComponent implements OnInit {
 
     if (this.isBulkGhuAction()) {
       const payload: TripExecutionUnloadData[] = [];
+      let remainingQty = formValue.bulkQty != null ? Number(formValue.bulkQty) : this.scannedGhusSet().size;
+      const cnsCount = this.selectedGhusByCn.size;
+      let index = 0;
+
       this.selectedGhusByCn.forEach((ghuSet, cnNumber) => {
+        index++;
         const ghus: Array<{ cnId: string; ghuId: string; ghuNumber: string; }> = [];
         const ghuList = this.currentSegmentGhuList();
         ghuSet.forEach(ghuNumber => {
@@ -2023,10 +2045,19 @@ export class TripExecutionDetailComponent implements OnInit {
             ghus.push({ cnId: matched.cnId, ghuId: matched.ghuId, ghuNumber: matched.ghuNumber });
           }
         });
+
+        let qtyForThisCn = ghuSet.size;
+        if (index === cnsCount) {
+           qtyForThisCn = Math.max(0, remainingQty);
+        } else {
+           qtyForThisCn = Math.min(qtyForThisCn, Math.max(0, remainingQty));
+           remainingQty -= qtyForThisCn;
+        }
+
         payload.push({
           cnNumber,
           unloadDateTime: this.toIsoDateTime(formValue.eventDateTime),
-          unloadQty: ghuSet.size,
+          unloadQty: qtyForThisCn,
           podOk: false,
           podStatus: 'NOT_OK' as const,
           podDocuments: [],

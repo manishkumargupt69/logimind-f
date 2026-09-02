@@ -343,6 +343,13 @@
           [placeholder]="t('placeholder.enterRemarks', 'Enter Remarks')" class="w-full">
         </textarea>
       </div>
+
+      <div class="form-field" *ngIf="isBulkGhuAction()">
+        <label for="bulkQty" class="form-label font-semibold text-gray-700">
+          {{ t('label.selectedQty', 'Selected Qty') }}
+        </label>
+        <input id="bulkQty" pInputText type="number" formControlName="bulkQty" class="w-full" min="0" step="1" />
+      </div>
     </div>
 
     <ng-template #cnActionForm>
@@ -380,7 +387,12 @@
               <label class="form-label font-semibold text-gray-700">
                 {{ t('label.selectedQty', 'Selected Qty') }}
               </label>
-              <input pInputText [disabled]="true" [value]="(currentAction() === 'UNLOAD' ? executionItems.at(0).controls.unloadQty.value : executionItems.at(0).controls.loadQty.value) ?? 0" class="w-full" />
+              <ng-container *ngIf="currentAction() === 'LOAD'">
+                <input pInputText type="number" formControlName="loadQty" class="w-full" min="0" step="1" />
+              </ng-container>
+              <ng-container *ngIf="currentAction() === 'UNLOAD'">
+                <input pInputText type="number" formControlName="unloadQty" class="w-full" min="0" step="1" />
+              </ng-container>
             </div>
           </div>
 
