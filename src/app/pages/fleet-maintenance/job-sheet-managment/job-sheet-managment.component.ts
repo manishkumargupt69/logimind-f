@@ -230,6 +230,9 @@ export class JobSheetManagmentComponent implements OnInit {
   }
 
   onAddAction(): void {
+    try {
+      sessionStorage.removeItem('job_sheet_form_session');
+    } catch (_) {}
     this.router.navigate(['/fleet-maintenance/job-sheet/job-sheet-form'], {
       info: {
         initialValue: {},
