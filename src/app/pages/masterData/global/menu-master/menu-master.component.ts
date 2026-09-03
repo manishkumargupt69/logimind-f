@@ -1,12 +1,9 @@
-import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../../layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
-import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
-import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
-import { Subject, takeUntil } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { GlobalService } from '../global.service';
@@ -19,15 +16,12 @@ import { GlobalService } from '../global.service';
   templateUrl: './menu-master.component.html',
   styleUrl: './menu-master.component.scss'
 })
-export class MenuMasterComponent implements OnDestroy {
+export class MenuMasterComponent {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
   private globalService = inject(GlobalService);
-  private formEvents = inject(MasterFormEventsService);
-  private configService = inject(MasterFieldConfigService);
   private roleManagementService = inject(RoleManagementService);
-  private destroy$ = new Subject<void>();
   private commonfunctionservice = inject(CommonFunctionService)
 
   rowData: any[] = [];
@@ -136,7 +130,8 @@ export class MenuMasterComponent implements OnDestroy {
         master: 'component',
         initialValue: {},
         returnUrl: this.router.url
-      }
+      },
+      state: { row: {} }
     });
   }
 
@@ -156,7 +151,8 @@ export class MenuMasterComponent implements OnDestroy {
         master: 'component',
         initialValue: selected,
         returnUrl: this.router.url
-      }
+      },
+      state: { row: selected }
     });
   }
   viewData(row: any) {
@@ -174,7 +170,8 @@ export class MenuMasterComponent implements OnDestroy {
         initialValue: selected,
         returnUrl: this.router.url,
         viewOnly: true
-      }
+      },
+      state: { row: selected, viewOnly: true }
     });
   }
   confirmDelete(item: string | any | any[]) {
@@ -205,11 +202,4 @@ export class MenuMasterComponent implements OnDestroy {
     });
   }
 
-
-
-
-  ngOnDestroy(): void {
-    this.destroy$.next();
-    this.destroy$.complete();
-  }
 }

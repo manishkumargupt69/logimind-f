@@ -128,6 +128,18 @@ export class GlobalService {
     return this.apiClient.post(COMPONENT_ENDPOINTS.GET_ALL, payload);
   }
 
+  addMenuMaster(payload: any): Observable<any> {
+    return this.apiClient.post(COMPONENT_ENDPOINTS.ADD, payload);
+  }
+
+  updateMenuMaster(id: string, payload: any): Observable<any> {
+    return this.apiClient.put(`${COMPONENT_ENDPOINTS.UPDATE}/${id}`, payload);
+  }
+
+  getMenuMasterDetail(id: string, payload: any): Observable<any> {
+    return this.apiClient.post(`${COMPONENT_ENDPOINTS.GET_DETAIL}/${id}`, payload);
+  }
+
   deleteMenuMaster(ids: string[]): Observable<any> {
     return this.apiClient.delete(COMPONENT_ENDPOINTS.DELETE, 'api', { body: { ids } });
   }
