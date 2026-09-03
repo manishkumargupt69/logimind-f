@@ -777,7 +777,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "searchSerials": "Search serial numbers...",
         "enterSerialNo": "Enter serial number...",
         "enterClaimAmount": "Enter Claim Amount",
-        "enterSerialNumber": "Enter Serial Number"
+        "enterSerialNumber": "Enter Serial Number",
+        "enterGhuSl": "Enter GHU Sl.",
+        "enterGhuName": "Enter GHU Name"
     },
     "label": {
         "alreadyConsumedQty": "Already Consumed Qty",
@@ -1974,9 +1976,19 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "mechanic": "Mechanic",
         "kmRan": "KM Ran",
         "tripSheetNumber": "Trip Sheet No.",
-        "tyreSupervisor": "Tyre Supervisor"
+        "tyreSupervisor": "Tyre Supervisor",
+        "ghuSl": "GHU Sl.",
+        "ghuName": "GHU Name",
+        "weightTon": "Weight (Ton)",
+        "volumeCft": "Volume (CFT)",
+        "scannedGhuList": "Scanned GHU List",
+        "extra": "Extra",
+        "standard": "Standard"
     },
     "errorMessages": {
+        "duplicateGhuSl": "Duplicate GHU Sl. No. '{ghuSl}' is not allowed for CN '{cnNumber}'.",
+        "duplicateGhuSlSimple": "Duplicate GHU Sl.",
+        "fillExcessGhuDetails": "Please fill GHU Sl. and GHU Name for all extra GHU rows.",
         "idMissing": "Row ID is missing.",
         "formInvalid": "Please fill all required fields correctly.",
         "tyreCountMismatch": "Number of tyres must equal the tyre list count before submitting.",

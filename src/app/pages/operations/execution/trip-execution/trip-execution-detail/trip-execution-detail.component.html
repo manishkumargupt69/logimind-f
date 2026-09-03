@@ -313,7 +313,7 @@
   [draggable]="false"
   [resizable]="false"
   position="top"
-  [style]="{ width: '480px', maxWidth: '95vw' }"
+  [style]="{ width: (currentAction() === 'LOAD' || currentAction() === 'UNLOAD') ? '650px' : '480px', maxWidth: '95vw' }"
   (onHide)="closeTripExecutionActionDialog()">
 
   <ng-template pTemplate="header">
@@ -352,7 +352,8 @@
         <label for="bulkQty" class="form-label font-semibold text-gray-700">
           {{ t('label.selectedQty', 'Selected Qty') }}
         </label>
-        <input id="bulkQty" pInputText type="number" formControlName="bulkQty" class="w-full" min="0" step="1" />
+        <input id="bulkQty" pInputText type="number" formControlName="bulkQty" class="w-full" min="0" step="1"
+          (input)="onBulkQtyChange($any($event.target).value)" />
       </div>
 
       <!-- POD Status and Upload for GHU Bulk Unload -->
@@ -378,6 +379,96 @@
         <small class="text-red-500 block mt-1" *ngIf="isPodMissingForCn('BULK_GHU')">
           {{ t('errorMessages.podDocumentRequired', 'POD document required') }}
         </small>
+      </div>
+
+      <!-- GHU-wise Scanned & Excess List Table in Dialog -->
+      <div *ngIf="isBulkGhuAction() && (currentAction() === 'LOAD' || currentAction() === 'UNLOAD')" class="col-span-1 md:col-span-2 mt-2 border-t pt-2">
+        <div class="flex justify-between items-center pb-2 mb-2 border-b">
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-gray-800 text-sm">
+              {{ t('label.scannedGhuList', 'Scanned GHU List') }}
+            </span>
+            <span class="text-xs text-gray-500 font-semibold">
+              ({{ bulkScannedGhusForAction().length }} {{ t('label.scanned', 'Scanned') }}<span *ngIf="excessGhuRows().length > 0"> + {{ excessGhuRows().length }} {{ t('label.extra', 'Extra') }}</span>)
+            </span>
+          </div>
+        </div>
+
+        <div class="max-h-64 overflow-y-auto border rounded bg-white">
+          <table class="w-full text-left text-xs text-gray-700 border-collapse">
+            <thead class="bg-gray-100 text-gray-800 sticky top-0 z-10 border-b">
+              <tr>
+                <th class="p-2 w-8 text-center">#</th>
+                <th class="p-2">{{ t('label.cnNumber', 'CN Number') }}</th>
+                <th class="p-2">{{ t('label.ghuSl', 'GHU Sl.') }}</th>
+                <th class="p-2">{{ t('label.ghuName', 'GHU Name') }}</th>
+                <th class="p-2 w-20 text-center">{{ t('label.type', 'Type') }}</th>
+                <th class="p-2 w-16 text-center">{{ t('label.actions', 'Actions') }}</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y">
+              <!-- Regular Scanned GHUs -->
+              <tr *ngFor="let g of bulkScannedGhusForAction(); let i = index" class="hover:bg-gray-50">
+                <td class="p-2 text-center text-gray-500">{{ i + 1 }}</td>
+                <td class="p-2 font-medium text-blue-700">{{ g.cnNumber }}</td>
+                <td class="p-2 font-bold text-gray-800">{{ g.ghuNumber }}</td>
+                <td class="p-2 text-gray-700">{{ g.ghuName || '-' }}</td>
+                <td class="p-2 text-center">
+                  <p-tag [value]="t('label.scanned', 'Scanned')" severity="success" styleClass="text-xs"></p-tag>
+                </td>
+                <td class="p-2 text-center">
+                  <div class="flex justify-center gap-1">
+                    <button type="button" class="p-button p-component p-button-icon-only p-button-warning p-button-sm"
+                      [pTooltip]="t('buttons.damagePilferage', 'Damage / Pilferage')" (click)="openDepsDialog(g.ghuNumber, g.cnNumber, 'Damage')">
+                      <i class="p-button-icon pi pi-exclamation-triangle"></i>
+                    </button>
+                    <button type="button" class="p-button p-component p-button-icon-only p-button-warning p-button-sm"
+                      [pTooltip]="t('buttons.history', 'History')" (click)="openGhuHistory(g.ghuNumber, g.cnNumber)">
+                      <i class="p-button-icon pi pi-history"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- Excess / Extra GHU Rows -->
+              <tr *ngFor="let exRow of excessGhuRows(); let idx = index" class="bg-amber-50/60 hover:bg-amber-100/60 border-l-4 border-l-amber-500">
+                <td class="p-2 text-center text-amber-700 font-bold">+{{ idx + 1 }}</td>
+                <td class="p-2">
+                  <ng-container *ngIf="bulkActionAvailableCns().length > 1; else singleCnDisplay">
+                    <select [(ngModel)]="exRow.cnNumber" [ngModelOptions]="{standalone: true}" (change)="onExcessRowCnChange(exRow)"
+                      class="p-inputtext p-inputtext-sm text-xs w-full py-1">
+                      <option *ngFor="let opt of bulkActionAvailableCns()" [value]="opt.cnNumber">{{ opt.cnNumber }}</option>
+                    </select>
+                  </ng-container>
+                  <ng-template #singleCnDisplay>
+                    <span class="font-medium text-blue-700">{{ exRow.cnNumber || '-' }}</span>
+                  </ng-template>
+                </td>
+                <td class="p-2">
+                  <input pInputText type="text" [(ngModel)]="exRow.ghuSl" [ngModelOptions]="{standalone: true}"
+                    [placeholder]="t('placeholder.enterGhuSl', 'GHU Sl.')" class="p-inputtext-sm w-full text-xs py-1"
+                    [ngClass]="{ 'border-red-500 text-red-700 bg-red-50': isDuplicateGhuSl(exRow) }" />
+                  <small *ngIf="isDuplicateGhuSl(exRow)" class="text-red-500 block text-[10px] leading-tight mt-0.5">
+                    {{ t('errorMessages.duplicateGhuSlSimple', 'Duplicate GHU Sl.') }}
+                  </small>
+                </td>
+                <td class="p-2">
+                  <input pInputText type="text" [(ngModel)]="exRow.ghuName" [ngModelOptions]="{standalone: true}"
+                    [placeholder]="t('placeholder.enterGhuName', 'GHU Name')" class="p-inputtext-sm w-full text-xs py-1" />
+                </td>
+                <td class="p-2 text-center">
+                  <p-tag [value]="t('label.extra', 'Extra')" severity="warn" styleClass="text-xs"></p-tag>
+                </td>
+                <td class="p-2 text-center">
+                  <button type="button" class="p-button p-component p-button-icon-only p-button-danger p-button-text p-button-sm"
+                    [pTooltip]="t('buttons.delete', 'Delete')" (click)="removeExcessRow(idx)">
+                    <i class="p-button-icon pi pi-trash text-xs"></i>
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
 
@@ -417,10 +508,12 @@
                 {{ t('label.selectedQty', 'Selected Qty') }}
               </label>
               <ng-container *ngIf="currentAction() === 'LOAD'">
-                <input pInputText type="number" formControlName="loadQty" class="w-full" min="0" step="1" />
+                <input pInputText type="number" formControlName="loadQty" class="w-full" min="0" step="1"
+                  (input)="onCnSelectedQtyChange($any($event.target).value)" />
               </ng-container>
               <ng-container *ngIf="currentAction() === 'UNLOAD'">
-                <input pInputText type="number" formControlName="unloadQty" class="w-full" min="0" step="1" />
+                <input pInputText type="number" formControlName="unloadQty" class="w-full" min="0" step="1"
+                  (input)="onCnSelectedQtyChange($any($event.target).value)" />
               </ng-container>
             </div>
           </div>
@@ -453,38 +546,90 @@
       </div>
     </ng-template>
 
-      <!-- Direct GHU selection list inside LOAD/UNLOAD dialog -->
-      <div *ngIf="(currentAction() === 'LOAD' || currentAction() === 'UNLOAD') && availableGhusForCurrentCn().length" class="mt-4 border-t pt-3">
-        <div class="flex justify-between items-center pb-2 mb-2 border-b">
+    <!-- Direct GHU selection list inside LOAD/UNLOAD dialog (CN-wise) -->
+    <div *ngIf="!isBulkGhuAction() && (currentAction() === 'LOAD' || currentAction() === 'UNLOAD') && (availableGhusForCurrentCn().length > 0 || excessGhuRows().length > 0)" class="mt-4 border-t pt-3">
+      <div class="flex justify-between items-center pb-2 mb-2 border-b">
+        <div class="flex items-center gap-2">
           <span class="font-bold text-gray-800 text-sm">
             {{ t('label.consignmentsGhuList', 'Consignment GHU List') }}
           </span>
-          <div class="flex items-center gap-2">
-            <p-checkbox [binary]="true" [ngModel]="isAllGhusSelected()" [ngModelOptions]="{standalone: true}" (onChange)="toggleSelectAllGhus($event.checked)">
-            </p-checkbox>
-            <span class="text-sm font-semibold text-gray-700">Select All</span>
-          </div>
+          <span class="text-xs text-gray-500 font-semibold" *ngIf="excessGhuRows().length > 0">
+            ({{ availableGhusForCurrentCn().length }} {{ t('label.standard', 'Standard') }} + {{ excessGhuRows().length }} {{ t('label.extra', 'Extra') }})
+          </span>
         </div>
-        <div class="max-h-60 overflow-y-auto flex flex-col gap-2 p-2 bg-gray-50 rounded border">
-          <div *ngFor="let ghu of availableGhusForCurrentCn()" class="flex items-center justify-between border-b pb-1 last:border-b-0 last:pb-0">
-            <div class="flex items-center gap-2">
-              <p-checkbox [binary]="true" [ngModel]="selectedGhuSet().has(ghu)" [ngModelOptions]="{standalone: true}" (onChange)="toggleGhuSelection(ghu, $event.checked)">
-              </p-checkbox>
-              <span class="text-sm font-medium text-gray-700">{{ ghu }} - {{ getGhuName(ghu) }}</span>
-            </div>
-            <div class="flex gap-1">
-              <button type="button" class="p-button p-component p-button-icon-only p-button-warning p-button-sm"
-                [pTooltip]="t('buttons.damagePilferage', 'Damage / Pilferage')" (click)="openDepsDialog(ghu, currentGhuCnNumber(), 'Damage')">
-                <i class="p-button-icon pi pi-exclamation-triangle"></i>
-              </button>
-              <button type="button" class="p-button p-component p-button-icon-only p-button-warning p-button-sm"
-                [pTooltip]="t('buttons.history', 'History')" (click)="openGhuHistory(ghu, currentGhuCnNumber())">
-                <i class="p-button-icon pi pi-history"></i>
-              </button>
-            </div>
-          </div>
+        <div class="flex items-center gap-2" *ngIf="availableGhusForCurrentCn().length > 0">
+          <p-checkbox [binary]="true" [ngModel]="isAllGhusSelected()" [ngModelOptions]="{standalone: true}" (onChange)="toggleSelectAllGhus($event.checked)">
+          </p-checkbox>
+          <span class="text-sm font-semibold text-gray-700">{{ t('label.selectAll', 'Select All') }}</span>
         </div>
       </div>
+
+      <div class="max-h-64 overflow-y-auto border rounded bg-white">
+        <table class="w-full text-left text-xs text-gray-700 border-collapse">
+          <thead class="bg-gray-100 text-gray-800 sticky top-0 z-10 border-b">
+            <tr>
+              <th class="p-2 w-8 text-center"></th>
+              <th class="p-2">{{ t('label.ghuSl', 'GHU Sl.') }}</th>
+              <th class="p-2">{{ t('label.ghuName', 'GHU Name') }}</th>
+              <th class="p-2 w-20 text-center">{{ t('label.type', 'Type') }}</th>
+              <th class="p-2 w-16 text-center">{{ t('label.actions', 'Actions') }}</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y">
+            <!-- Standard GHUs -->
+            <tr *ngFor="let ghu of availableGhusForCurrentCn()" class="hover:bg-gray-50">
+              <td class="p-2 text-center">
+                <p-checkbox [binary]="true" [ngModel]="selectedGhuSet().has(ghu)" [ngModelOptions]="{standalone: true}" (onChange)="toggleGhuSelection(ghu, $event.checked)">
+                </p-checkbox>
+              </td>
+              <td class="p-2 font-bold text-gray-800">{{ ghu }}</td>
+              <td class="p-2 text-gray-700">{{ getGhuName(ghu) || '-' }}</td>
+              <td class="p-2 text-center">
+                <p-tag [value]="t('label.standard', 'Standard')" severity="info" styleClass="text-xs"></p-tag>
+              </td>
+              <td class="p-2 text-center">
+                <div class="flex justify-center gap-1">
+                  <button type="button" class="p-button p-component p-button-icon-only p-button-warning p-button-sm"
+                    [pTooltip]="t('buttons.damagePilferage', 'Damage / Pilferage')" (click)="openDepsDialog(ghu, currentGhuCnNumber(), 'Damage')">
+                    <i class="p-button-icon pi pi-exclamation-triangle"></i>
+                  </button>
+                  <button type="button" class="p-button p-component p-button-icon-only p-button-warning p-button-sm"
+                    [pTooltip]="t('buttons.history', 'History')" (click)="openGhuHistory(ghu, currentGhuCnNumber())">
+                    <i class="p-button-icon pi pi-history"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+
+            <!-- Excess / Extra GHU Rows -->
+            <tr *ngFor="let exRow of excessGhuRows(); let idx = index" class="bg-amber-50/60 hover:bg-amber-100/60 border-l-4 border-l-amber-500">
+              <td class="p-2 text-center text-amber-700 font-bold">+{{ idx + 1 }}</td>
+              <td class="p-2">
+                <input pInputText type="text" [(ngModel)]="exRow.ghuSl" [ngModelOptions]="{standalone: true}"
+                  [placeholder]="t('placeholder.enterGhuSl', 'GHU Sl.')" class="p-inputtext-sm w-full text-xs py-1"
+                  [ngClass]="{ 'border-red-500 text-red-700 bg-red-50': isDuplicateGhuSl(exRow) }" />
+                <small *ngIf="isDuplicateGhuSl(exRow)" class="text-red-500 block text-[10px] leading-tight mt-0.5">
+                  {{ t('errorMessages.duplicateGhuSlSimple', 'Duplicate GHU Sl.') }}
+                </small>
+              </td>
+              <td class="p-2">
+                <input pInputText type="text" [(ngModel)]="exRow.ghuName" [ngModelOptions]="{standalone: true}"
+                  [placeholder]="t('placeholder.enterGhuName', 'GHU Name')" class="p-inputtext-sm w-full text-xs py-1" />
+              </td>
+              <td class="p-2 text-center">
+                <p-tag [value]="t('label.extra', 'Extra')" severity="warn" styleClass="text-xs"></p-tag>
+              </td>
+              <td class="p-2 text-center">
+                <button type="button" class="p-button p-component p-button-icon-only p-button-danger p-button-text p-button-sm"
+                  [pTooltip]="t('buttons.delete', 'Delete')" (click)="removeExcessRow(idx)">
+                  <i class="p-button-icon pi pi-trash text-xs"></i>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
   </form>
 
   <ng-template pTemplate="footer">
