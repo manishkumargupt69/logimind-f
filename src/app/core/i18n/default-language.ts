@@ -782,7 +782,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "searchSerials": "Search serial numbers...",
         "enterSerialNo": "Enter serial number...",
         "enterClaimAmount": "Enter Claim Amount",
-        "enterSerialNumber": "Enter Serial Number"
+        "enterSerialNumber": "Enter Serial Number",
+        "enterGhuSl": "Enter GHU Sl.",
+        "enterGhuName": "Enter GHU Name"
     },
     "label": {
         "alreadyConsumedQty": "Already Consumed Qty",
@@ -1979,9 +1981,19 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "mechanic": "Mechanic",
         "kmRan": "KM Ran",
         "tripSheetNumber": "Trip Sheet No.",
-        "tyreSupervisor": "Tyre Supervisor"
+        "tyreSupervisor": "Tyre Supervisor",
+        "ghuSl": "GHU Sl.",
+        "ghuName": "GHU Name",
+        "weightTon": "Weight (Ton)",
+        "volumeCft": "Volume (CFT)",
+        "scannedGhuList": "Scanned GHU List",
+        "extra": "Extra",
+        "standard": "Standard"
     },
     "errorMessages": {
+        "duplicateGhuSl": "Duplicate GHU Sl. No. '{ghuSl}' is not allowed for CN '{cnNumber}'.",
+        "duplicateGhuSlSimple": "Duplicate GHU Sl.",
+        "fillExcessGhuDetails": "Please fill GHU Sl. and GHU Name for all extra GHU rows.",
         "idMissing": "Row ID is missing.",
         "componentTypeRequired": "Component type is required.",
         "moduleNameRequired": "Module name is required.",
@@ -2283,7 +2295,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "saveCurrentRowBeforeEditing": "Please save the current row before editing another row.",
         "duplicateItemInList": "Duplicate item is not allowed in parts list. Each item must be unique.",
         "duplicateItemInGsrnDetails": "Duplicate item is not allowed in gsrn details. Each item must be unique.",
-        "cannotEditPRStatus": "{status} PR cannot be edited."
+        "cannotEditPRStatus": "{status} PR cannot be edited.",
+        "qtyCannotBeLessThanSelectedGhus": "Selected quantity cannot be less than selected GHUs ({count}). For shortage, please unselect GHUs."
     },
     "common": {
         "success": "Record saved successfully.",
