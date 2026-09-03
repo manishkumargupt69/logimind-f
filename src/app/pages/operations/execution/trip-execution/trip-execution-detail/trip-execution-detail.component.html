@@ -62,6 +62,7 @@
           [options]="viewModeOptions"
           [ngModel]="selectedViewMode()"
           (ngModelChange)="onViewModeChange($event)"
+          [allowEmpty]="false"
           optionLabel="label"
           optionValue="value"
           styleClass="p-button-sm">
@@ -144,7 +145,7 @@
       
       <!-- GHU Mode Toggle (Only if both exist) -->
       <div *ngIf="hasLoadCnsAtSegment() && hasUnloadCnsAtSegment()" class="flex justify-center mb-2">
-        <p-selectButton [options]="ghuViewModeOptions" [ngModel]="ghuViewMode()" (ngModelChange)="onGhuViewModeChange($event)" optionLabel="label" optionValue="value" styleClass="p-selectbutton-sm"></p-selectButton>
+        <p-selectButton [options]="ghuViewModeOptions" [ngModel]="ghuViewMode()" (ngModelChange)="onGhuViewModeChange($event)" [allowEmpty]="false" optionLabel="label" optionValue="value" styleClass="p-selectbutton-sm"></p-selectButton>
       </div>
 
       <!-- Global search removed per user request -->

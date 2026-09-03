@@ -590,7 +590,11 @@ export class TripExecutionDetailComponent implements OnInit {
     this.cdr.markForCheck();
   }
 
-  onViewModeChange(mode: 'CN' | 'GHU'): void {
+  onViewModeChange(mode: 'CN' | 'GHU' | null): void {
+    if (!mode) {
+      this.cdr.markForCheck();
+      return;
+    }
     if (mode === 'GHU' && !this.hasArrivedAtSegment()) {
       this.utilityService.showWarn(this.t('errorMessages.arriveFirstForGhu', 'Please complete ARRIVE first before using GHU mode.'));
       setTimeout(() => this.selectedViewMode.set('CN'), 0);
@@ -599,7 +603,11 @@ export class TripExecutionDetailComponent implements OnInit {
     this.selectedViewMode.set(mode);
   }
 
-  onGhuViewModeChange(mode: 'LOAD' | 'UNLOAD'): void {
+  onGhuViewModeChange(mode: 'LOAD' | 'UNLOAD' | null): void {
+    if (!mode) {
+      this.cdr.markForCheck();
+      return;
+    }
     this.ghuViewMode.set(mode);
     this.selectedPendingGhus.set(new Set());
     this.selectedScannedGhus.set(new Set());
