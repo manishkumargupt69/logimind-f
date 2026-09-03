@@ -921,6 +921,40 @@ export class TripExecutionDetailComponent implements OnInit {
     return Array.from(map.values());
   });
 
+  getBulkGhuTotalQty(): number | string {
+    const availableCns = this.bulkActionAvailableCns();
+    if (availableCns.length > 0) {
+      let sum = 0;
+      let hasPkgs = false;
+      availableCns.forEach(c => {
+        const cnRec = this.getConsignmentByNumber(c.cnNumber);
+        const pkgs = cnRec ? this.getConsignmentTotalPackages(cnRec) : null;
+        if (typeof pkgs === 'number') {
+          sum += pkgs;
+          hasPkgs = true;
+        }
+      });
+      if (hasPkgs) return sum;
+    }
+    const seg = this.selectedSegment();
+    if (seg) {
+      const action = this.currentAction();
+      const sourceList = action === 'LOAD' ? (seg.loadCns || []) : (seg.unloadCns || []);
+      let sum = 0;
+      let hasPkgs = false;
+      sourceList.forEach(c => {
+        const pkgs = this.getConsignmentTotalPackages(c);
+        if (typeof pkgs === 'number') {
+          sum += pkgs;
+          hasPkgs = true;
+        }
+      });
+      if (hasPkgs) return sum;
+    }
+    const totalGhus = this.pendingGhuList().length + this.scannedGhuList().length;
+    return totalGhus > 0 ? totalGhus : '-';
+  }
+
   onExcessRowCnChange(exRow: ExcessGhuItem): void {
     const matched = this.bulkActionAvailableCns().find(c => c.cnNumber === exRow.cnNumber);
     if (matched) {

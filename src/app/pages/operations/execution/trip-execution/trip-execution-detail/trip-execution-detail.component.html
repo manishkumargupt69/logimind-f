@@ -328,37 +328,49 @@
   </ng-template>
 
   <form [formGroup]="tripExecutionActionForm" class="p-2" *ngIf="currentActionConfig as config">
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4" *ngIf="!config.sourceKey || isBulkGhuAction(); else cnActionForm">
-      <div class="form-field">
-        <label for="eventDateTime" class="form-label">
-          {{ t('label.date', 'Date') }} <span class="text-red-500">*</span>
-        </label>
-        <p-datepicker id="eventDateTime" appendTo="body" formControlName="eventDateTime" [showTime]="true"
-          [showIcon]="true" dateFormat="dd-M-yy" [maxDate]="maxDate" [showOnFocus]="false" [hourFormat]="'12'"
-          [placeholder]="t('placeholder.selectDateTime', 'Select date time')" class="w-full"
-          [style]="{ width: '100%' }">
-        </p-datepicker>
+    <div class="flex flex-col gap-3" *ngIf="!config.sourceKey || isBulkGhuAction(); else cnActionForm">
+      <!-- Date and Remarks side-by-side -->
+      <div class="grid grid-cols-2 gap-3">
+        <div class="form-field">
+          <label for="eventDateTime" class="form-label font-semibold text-gray-700">
+            {{ t('label.date', 'Date') }} <span class="text-red-500">*</span>
+          </label>
+          <p-datepicker id="eventDateTime" appendTo="body" formControlName="eventDateTime" [showTime]="true"
+            [showIcon]="true" dateFormat="dd-M-yy" [maxDate]="maxDate" [showOnFocus]="false" [hourFormat]="'12'"
+            [placeholder]="t('placeholder.selectDateTime', 'Select date time')" class="w-full"
+            styleClass="w-full">
+          </p-datepicker>
+        </div>
+
+        <div class="form-field">
+          <label for="executionRemarks" class="form-label font-semibold text-gray-700">
+            {{ t('label.remarks', 'Remarks') }}
+          </label>
+          <input id="executionRemarks" pInputText formControlName="remarks"
+            [placeholder]="t('placeholder.enterRemarks', 'Enter Remarks')" class="w-full" />
+        </div>
       </div>
 
-      <div class="form-field">
-        <label for="executionRemarks" class="form-label">
-          {{ t('label.remarks', 'Remarks') }}
-        </label>
-        <textarea id="executionRemarks" pTextarea formControlName="remarks" rows="2"
-          [placeholder]="t('placeholder.enterRemarks', 'Enter Remarks')" class="w-full">
-        </textarea>
-      </div>
+      <!-- Total and Selected Quantities side-by-side -->
+      <div class="grid grid-cols-2 gap-3" *ngIf="isBulkGhuAction()">
+        <div class="form-field">
+          <label class="form-label font-semibold text-gray-700">
+            {{ t('label.totalQty', 'Total Qty') }}
+          </label>
+          <input pInputText [disabled]="true" [value]="getBulkGhuTotalQty()" class="w-full" />
+        </div>
 
-      <div class="form-field" *ngIf="isBulkGhuAction()">
-        <label for="bulkQty" class="form-label font-semibold text-gray-700">
-          {{ t('label.selectedQty', 'Selected Qty') }}
-        </label>
-        <input id="bulkQty" pInputText type="number" formControlName="bulkQty" class="w-full" min="0" step="1"
-          (input)="onBulkQtyChange($any($event.target).value)" />
+        <div class="form-field">
+          <label for="bulkQty" class="form-label font-semibold text-gray-700">
+            {{ t('label.selectedQty', 'Selected Qty') }}
+          </label>
+          <input id="bulkQty" pInputText type="number" formControlName="bulkQty" class="w-full" min="0" step="1"
+            (input)="onBulkQtyChange($any($event.target).value)" />
+        </div>
       </div>
 
       <!-- POD Status and Upload for GHU Bulk Unload -->
-      <div *ngIf="isBulkGhuAction() && currentAction() === 'UNLOAD' && !isLastSegment()" class="col-span-1 md:col-span-2 flex flex-col gap-2 p-2 bg-blue-50/50 rounded border border-blue-100 mt-2">
+      <div *ngIf="isBulkGhuAction() && currentAction() === 'UNLOAD' && !isLastSegment()" class="flex flex-col gap-2 p-2 bg-blue-50/50 rounded border border-blue-100">
         <div class="flex items-center justify-between">
           <label class="text-sm font-semibold text-gray-700">POD Status:</label>
           <div class="flex items-center gap-2">
@@ -383,7 +395,7 @@
       </div>
 
       <!-- GHU-wise Scanned & Excess List Table in Dialog -->
-      <div *ngIf="isBulkGhuAction() && (currentAction() === 'LOAD' || currentAction() === 'UNLOAD')" class="col-span-1 md:col-span-2 mt-2 border-t pt-2">
+      <div *ngIf="isBulkGhuAction() && (currentAction() === 'LOAD' || currentAction() === 'UNLOAD')" class="mt-2 border-t pt-2">
         <div class="flex justify-between items-center pb-2 mb-2 border-b">
           <div class="flex items-center gap-2">
             <span class="font-bold text-gray-800 text-sm">
