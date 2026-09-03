@@ -2280,7 +2280,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "duplicateWheelPosition": "Duplicate Wheel Position '{wpCode}' detected on Tyre {tyre1} and Tyre {tyre2}. Each tyre must have a unique Wheel Position.",
         "saveCurrentRowBeforeEditing": "Please save the current row before editing another row.",
         "duplicateItemInList": "Duplicate item is not allowed in parts list. Each item must be unique.",
-        "duplicateItemInGsrnDetails": "Duplicate item is not allowed in gsrn details. Each item must be unique."
+        "duplicateItemInGsrnDetails": "Duplicate item is not allowed in gsrn details. Each item must be unique.",
+        "qtyCannotBeLessThanSelectedGhus": "Selected quantity cannot be less than selected GHUs ({count}). For shortage, please unselect GHUs."
     },
     "common": {
         "success": "Record saved successfully.",

@@ -1091,7 +1091,7 @@ export class TripExecutionDetailComponent implements OnInit {
   }
 
   syncExcessGhuRowsForBulk(enteredQty: number | null): void {
-    const baseQty = this.currentActionBaseQty();
+    const baseQty = this.getMinAllowedQtyForBulk();
     const qty = enteredQty != null ? Number(enteredQty) : baseQty;
     const excessCount = Math.max(0, qty - baseQty);
     const currentRows = [...this.excessGhuRows()];
@@ -1122,18 +1122,104 @@ export class TripExecutionDetailComponent implements OnInit {
     this.cdr.markForCheck();
   }
 
+  getMinAllowedQtyForCurrentCn(): number {
+    if (this.availableGhusForCurrentCn().length > 0) {
+      return this.selectedGhuSet().size;
+    }
+    return 0;
+  }
+
+  getMinAllowedQtyForBulk(): number {
+    return this.bulkScannedGhusForAction().length || this.scannedGhusSet().size;
+  }
+
   onCnSelectedQtyChange(val: any): void {
-    const qty = val != null && val !== '' ? Number(val) : null;
-    const baseQty = this.currentActionBaseQty();
     const cnNumber = this.currentGhuCnNumber();
     const cnRec = this.getConsignmentByNumber(cnNumber);
     const cnId = cnRec?.cnId || (cnRec as any)?.id || '';
-    this.syncExcessGhuRows(qty, baseQty, cnNumber, cnId);
+    const minQty = this.getMinAllowedQtyForCurrentCn();
+
+    if (val === '' || val == null) {
+      return;
+    }
+
+    const qty = Number(val);
+    if (isNaN(qty)) return;
+
+    if (this.availableGhusForCurrentCn().length > 0 && qty < minQty) {
+      this.syncExcessGhuRows(minQty, minQty, cnNumber, cnId);
+      return;
+    }
+
+    this.syncExcessGhuRows(qty, minQty, cnNumber, cnId);
+  }
+
+  onCnSelectedQtyChangeOrBlur(val: any): void {
+    const cnNumber = this.currentGhuCnNumber();
+    const minQty = this.getMinAllowedQtyForCurrentCn();
+    const hasGhus = this.availableGhusForCurrentCn().length > 0;
+    const itemForm = this.executionItems.at(0);
+    if (!itemForm) return;
+
+    const action = this.currentAction();
+    const qtyControl = action === 'UNLOAD' ? itemForm.controls.unloadQty : itemForm.controls.loadQty;
+    const enteredQty = val !== '' && val != null ? Number(val) : null;
+
+    if (hasGhus && (enteredQty == null || isNaN(enteredQty) || enteredQty < minQty)) {
+      const restoredQty = minQty + this.excessGhuRows().length;
+      qtyControl.setValue(restoredQty, { emitEvent: false });
+      qtyControl.markAsTouched();
+      qtyControl.updateValueAndValidity();
+
+      const cnRec = this.getConsignmentByNumber(cnNumber);
+      const cnId = cnRec?.cnId || (cnRec as any)?.id || '';
+      this.syncExcessGhuRows(restoredQty, minQty, cnNumber, cnId);
+
+      const warnMsg = this.t(
+        'errorMessages.qtyCannotBeLessThanSelectedGhus',
+        'Selected quantity cannot be less than selected GHUs ({count}). For shortage, please unselect GHUs.'
+      ).replace('{count}', String(minQty));
+      this.utilityService.showWarn(warnMsg);
+    } else if (enteredQty != null && !isNaN(enteredQty)) {
+      const cnRec = this.getConsignmentByNumber(cnNumber);
+      const cnId = cnRec?.cnId || (cnRec as any)?.id || '';
+      this.syncExcessGhuRows(enteredQty, minQty, cnNumber, cnId);
+    }
   }
 
   onBulkQtyChange(val: any): void {
-    const qty = val != null && val !== '' ? Number(val) : null;
+    if (val === '' || val == null) return;
+    const qty = Number(val);
+    if (isNaN(qty)) return;
+
+    const minQty = this.getMinAllowedQtyForBulk();
+    if (qty < minQty) {
+      this.syncExcessGhuRowsForBulk(minQty);
+      return;
+    }
     this.syncExcessGhuRowsForBulk(qty);
+  }
+
+  onBulkQtyChangeOrBlur(val: any): void {
+    const minQty = this.getMinAllowedQtyForBulk();
+    const bulkControl = this.tripExecutionActionForm.controls.bulkQty;
+    const enteredQty = val !== '' && val != null ? Number(val) : null;
+
+    if (enteredQty == null || isNaN(enteredQty) || enteredQty < minQty) {
+      const restoredQty = minQty + this.excessGhuRows().length;
+      bulkControl.setValue(restoredQty, { emitEvent: false });
+      bulkControl.markAsTouched();
+      bulkControl.updateValueAndValidity();
+      this.syncExcessGhuRowsForBulk(restoredQty);
+
+      const warnMsg = this.t(
+        'errorMessages.qtyCannotBeLessThanSelectedGhus',
+        'Selected quantity cannot be less than selected GHUs ({count}). For shortage, please unselect GHUs.'
+      ).replace('{count}', String(minQty));
+      this.utilityService.showWarn(warnMsg);
+    } else {
+      this.syncExcessGhuRowsForBulk(enteredQty);
+    }
   }
 
   removeExcessRow(index: number): void {
@@ -1143,17 +1229,21 @@ export class TripExecutionDetailComponent implements OnInit {
       this.excessGhuRows.set(rows);
 
       if (this.isBulkGhuAction()) {
-        const currentBulk = Number(this.tripExecutionActionForm.controls.bulkQty.value || 0);
-        this.tripExecutionActionForm.controls.bulkQty.setValue(Math.max(0, currentBulk - 1), { emitEvent: false });
+        const minQty = this.getMinAllowedQtyForBulk();
+        const newBulk = minQty + rows.length;
+        this.tripExecutionActionForm.controls.bulkQty.setValue(newBulk, { emitEvent: false });
+        this.tripExecutionActionForm.controls.bulkQty.updateValueAndValidity();
       } else {
         const itemForm = this.executionItems.at(0);
         if (itemForm) {
+          const minQty = this.getMinAllowedQtyForCurrentCn();
+          const newQty = minQty + rows.length;
           if (this.currentAction() === 'LOAD') {
-            const cur = Number(itemForm.controls.loadQty.value || 0);
-            itemForm.controls.loadQty.setValue(Math.max(0, cur - 1), { emitEvent: false });
+            itemForm.controls.loadQty.setValue(newQty, { emitEvent: false });
+            itemForm.controls.loadQty.updateValueAndValidity();
           } else if (this.currentAction() === 'UNLOAD') {
-            const cur = Number(itemForm.controls.unloadQty.value || 0);
-            itemForm.controls.unloadQty.setValue(Math.max(0, cur - 1), { emitEvent: false });
+            itemForm.controls.unloadQty.setValue(newQty, { emitEvent: false });
+            itemForm.controls.unloadQty.updateValueAndValidity();
           }
         }
       }
@@ -1347,12 +1437,13 @@ export class TripExecutionDetailComponent implements OnInit {
        if (ghus.length > 0 && !this.selectedGhusByCn.has(targetCnNumber)) {
          this.selectedGhusByCn.set(targetCnNumber, new Set(ghus));
        }
-       this.selectedGhuSet.set(new Set(this.selectedGhusByCn.get(targetCnNumber) || ghus));
+       const selectedGhuSet = this.selectedGhusByCn.get(targetCnNumber) || new Set(ghus);
+       this.selectedGhuSet.set(new Set(selectedGhuSet));
 
        const cnRec = this.getConsignmentByNumber(targetCnNumber);
        const totalPackages = cnRec ? this.getConsignmentTotalPackages(cnRec) : null;
        const loadedQty = this.getLoadedQtyForCn(targetCnNumber);
-       const baseQty = ghus.length > 0 ? ghus.length : (actionType === 'LOAD' ? (totalPackages || 0) : (loadedQty || 0));
+       const baseQty = ghus.length > 0 ? selectedGhuSet.size : (actionType === 'LOAD' ? (totalPackages || 0) : (loadedQty || 0));
        this.currentActionBaseQty.set(baseQty);
        this.excessGhuRows.set([]);
      } else {
@@ -1451,14 +1542,17 @@ export class TripExecutionDetailComponent implements OnInit {
       this.selectedGhusByCn.set(cnNumber, new Set(ghus));
     }
 
+    const selectedGhus = this.selectedGhusByCn.get(cnNumber);
+    const selectedCount = selectedGhus ? selectedGhus.size : ghus.length;
+
     const loadQtyVal = actionType === 'LOAD'
-      ? (existingEvent?.qty != null ? existingEvent.qty : (ghus.length > 0 ? ghus.length : (totalPackages ?? null)))
+      ? (existingEvent?.qty != null ? existingEvent.qty : (ghus.length > 0 ? selectedCount : (totalPackages ?? null)))
       : null;
 
     const loadedQty = this.getLoadedQtyForCn(cnNumber);
 
     const unloadQtyVal = actionType === 'UNLOAD'
-      ? (existingEvent?.qty != null ? existingEvent.qty : (ghus.length > 0 ? ghus.length : (loadedQty ?? null)))
+      ? (existingEvent?.qty != null ? existingEvent.qty : (ghus.length > 0 ? selectedCount : (loadedQty ?? null)))
       : null;
 
     const itemForm = this.fb.group({
@@ -1712,14 +1806,18 @@ export class TripExecutionDetailComponent implements OnInit {
       if (rowIndex >= 0) {
         const itemForm = this.executionItems.at(rowIndex);
         const action = this.currentAction();
+        const newTotalQty = current.size + this.excessGhuRows().length;
         if (action === 'UNLOAD') {
-          itemForm.controls.unloadQty.setValue(current.size);
+          itemForm.controls.unloadQty.setValue(newTotalQty);
           itemForm.controls.unloadQty.markAsTouched();
+          itemForm.controls.unloadQty.updateValueAndValidity();
         } else {
-          itemForm.controls.loadQty.setValue(current.size);
+          itemForm.controls.loadQty.setValue(newTotalQty);
           itemForm.controls.loadQty.markAsTouched();
+          itemForm.controls.loadQty.updateValueAndValidity();
         }
       }
+      this.currentActionBaseQty.set(current.size);
     }
     this.cdr.markForCheck();
   }
@@ -1744,14 +1842,18 @@ export class TripExecutionDetailComponent implements OnInit {
       if (rowIndex >= 0) {
         const itemForm = this.executionItems.at(rowIndex);
         const action = this.currentAction();
+        const newTotalQty = newSet.size + this.excessGhuRows().length;
         if (action === 'UNLOAD') {
-          itemForm.controls.unloadQty.setValue(newSet.size);
+          itemForm.controls.unloadQty.setValue(newTotalQty);
           itemForm.controls.unloadQty.markAsTouched();
+          itemForm.controls.unloadQty.updateValueAndValidity();
         } else {
-          itemForm.controls.loadQty.setValue(newSet.size);
+          itemForm.controls.loadQty.setValue(newTotalQty);
           itemForm.controls.loadQty.markAsTouched();
+          itemForm.controls.loadQty.updateValueAndValidity();
         }
       }
+      this.currentActionBaseQty.set(newSet.size);
     }
     this.cdr.markForCheck();
   }
@@ -1768,16 +1870,18 @@ export class TripExecutionDetailComponent implements OnInit {
     if (rowIndex >= 0 && rowIndex < this.executionItems.length) {
       const itemForm = this.executionItems.at(rowIndex);
       const action = this.currentAction();
+      const newTotalQty = selectedSet.size + this.excessGhuRows().length;
       if (action === 'UNLOAD') {
-        itemForm.controls.unloadQty.setValue(selectedSet.size);
+        itemForm.controls.unloadQty.setValue(newTotalQty);
         itemForm.controls.unloadQty.markAsTouched();
         itemForm.controls.unloadQty.updateValueAndValidity();
       } else {
-        itemForm.controls.loadQty.setValue(selectedSet.size);
+        itemForm.controls.loadQty.setValue(newTotalQty);
         itemForm.controls.loadQty.markAsTouched();
         itemForm.controls.loadQty.updateValueAndValidity();
       }
     }
+    this.currentActionBaseQty.set(selectedSet.size);
 
     this.closeGhuSelectionDialog();
   }
@@ -2056,6 +2160,22 @@ export class TripExecutionDetailComponent implements OnInit {
         return false;
       }
 
+      const bulkQty = this.tripExecutionActionForm.controls.bulkQty.value;
+      const minBulkQty = this.getMinAllowedQtyForBulk();
+      if (bulkQty != null && Number(bulkQty) < minBulkQty) {
+        this.tripExecutionActionForm.controls.bulkQty.setErrors({
+          ...(this.tripExecutionActionForm.controls.bulkQty.errors || {}),
+          minSelectedGhus: true
+        });
+        this.tripExecutionActionForm.controls.bulkQty.markAsTouched();
+        const warnMsg = this.t(
+          'errorMessages.qtyCannotBeLessThanSelectedGhus',
+          'Selected quantity cannot be less than selected GHUs ({count}). For shortage, please unselect GHUs.'
+        ).replace('{count}', String(minBulkQty));
+        this.utilityService.showWarn(warnMsg);
+        return false;
+      }
+
       if (actionInput.actionType === 'UNLOAD' && !this.isLastSegment(actionInput.routeSegment)) {
         if (this.getPodFilesForCn('BULK_GHU').length === 0) {
           this.utilityService.showWarn(
@@ -2112,6 +2232,33 @@ export class TripExecutionDetailComponent implements OnInit {
       this.utilityService.showWarn(
         this.t('errorMessages.requiredValidation', 'Please fill all required fields.')
       );
+      return false;
+    }
+
+    const invalidMinQtyRow = rowsToSubmit.find((itemForm) => {
+      const values = this.getActionRowValues(itemForm, cnActionType);
+      const cnNumber = itemForm.controls.cnNumber.value;
+      const ghus = this.availableGhusByCn.get(cnNumber) || [];
+      if (ghus.length > 0) {
+        const selectedGhus = this.selectedGhusByCn.get(cnNumber);
+        const minQty = selectedGhus ? selectedGhus.size : ghus.length;
+        return values.qtyValue != null && Number(values.qtyValue) < minQty;
+      }
+      return false;
+    });
+
+    if (invalidMinQtyRow) {
+      const values = this.getActionRowValues(invalidMinQtyRow, cnActionType);
+      const cnNumber = invalidMinQtyRow.controls.cnNumber.value;
+      const selectedGhus = this.selectedGhusByCn.get(cnNumber);
+      const minQty = selectedGhus ? selectedGhus.size : 0;
+      values.qtyControl.setErrors({ ...(values.qtyControl.errors || {}), minSelectedGhus: true });
+      values.qtyControl.markAsTouched();
+      const warnMsg = this.t(
+        'errorMessages.qtyCannotBeLessThanSelectedGhus',
+        'Selected quantity cannot be less than selected GHUs ({count}). For shortage, please unselect GHUs.'
+      ).replace('{count}', String(minQty));
+      this.utilityService.showWarn(warnMsg);
       return false;
     }
 

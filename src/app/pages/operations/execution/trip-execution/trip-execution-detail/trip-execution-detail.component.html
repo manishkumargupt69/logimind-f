@@ -364,8 +364,11 @@
           <label for="bulkQty" class="form-label font-semibold text-gray-700">
             {{ t('label.selectedQty', 'Selected Qty') }}
           </label>
-          <input id="bulkQty" pInputText type="number" formControlName="bulkQty" class="w-full" min="0" step="1"
-            (input)="onBulkQtyChange($any($event.target).value)" />
+          <input id="bulkQty" pInputText type="number" formControlName="bulkQty" class="w-full"
+            [min]="getMinAllowedQtyForBulk()" step="1"
+            (input)="onBulkQtyChange($any($event.target).value)"
+            (change)="onBulkQtyChangeOrBlur($any($event.target).value)"
+            (blur)="onBulkQtyChangeOrBlur($any($event.target).value)" />
         </div>
       </div>
 
@@ -532,12 +535,18 @@
                 {{ t('label.selectedQty', 'Selected Qty') }}
               </label>
               <ng-container *ngIf="currentAction() === 'LOAD'">
-                <input pInputText type="number" formControlName="loadQty" class="w-full" min="0" step="1"
-                  (input)="onCnSelectedQtyChange($any($event.target).value)" />
+                <input pInputText type="number" formControlName="loadQty" class="w-full"
+                  [min]="getMinAllowedQtyForCurrentCn()" step="1"
+                  (input)="onCnSelectedQtyChange($any($event.target).value)"
+                  (change)="onCnSelectedQtyChangeOrBlur($any($event.target).value)"
+                  (blur)="onCnSelectedQtyChangeOrBlur($any($event.target).value)" />
               </ng-container>
               <ng-container *ngIf="currentAction() === 'UNLOAD'">
-                <input pInputText type="number" formControlName="unloadQty" class="w-full" min="0" step="1"
-                  (input)="onCnSelectedQtyChange($any($event.target).value)" />
+                <input pInputText type="number" formControlName="unloadQty" class="w-full"
+                  [min]="getMinAllowedQtyForCurrentCn()" step="1"
+                  (input)="onCnSelectedQtyChange($any($event.target).value)"
+                  (change)="onCnSelectedQtyChangeOrBlur($any($event.target).value)"
+                  (blur)="onCnSelectedQtyChangeOrBlur($any($event.target).value)" />
               </ng-container>
             </div>
           </div>
