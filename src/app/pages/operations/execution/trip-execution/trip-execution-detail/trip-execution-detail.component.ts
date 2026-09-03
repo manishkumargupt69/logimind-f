@@ -700,16 +700,41 @@ export class TripExecutionDetailComponent implements OnInit {
 
   isPodButtonVisible(consignment: TripExecutionConsignment, routeSegment: TripRouteSegment | null = this.selectedSegment()): boolean {
     if (!routeSegment) return false;
-    return this.isDeliveryLeg(routeSegment) && this.isCnUnloaded(consignment, routeSegment);
+    if (!this.isDeliveryLeg(routeSegment) || !this.isCnUnloaded(consignment, routeSegment)) {
+      return false;
+    }
+    if (this.isPodSubmittedForCn(consignment, routeSegment)) {
+      return false;
+    }
+    return true;
   }
 
   isPodSubmittedForCn(consignment: TripExecutionConsignment, routeSegment: TripRouteSegment | null = this.selectedSegment()): boolean {
     const cnNumber = this.getConsignmentNumber(consignment);
+    if (!cnNumber) return false;
+
     if (this.podSubmittedByCn().has(cnNumber)) {
       return true;
     }
 
+    const rec = consignment as any;
+    if (rec?.podStatusId || rec?.podStatusDetails?.id) {
+      return true;
+    }
+
     if (routeSegment) {
+      const unloadCns = (routeSegment.unloadCns || []) as any[];
+      const matchedUnload = unloadCns.find(c => this.getConsignmentNumber(c) === cnNumber);
+      if (matchedUnload?.podStatusId || matchedUnload?.podStatusDetails?.id) {
+        return true;
+      }
+
+      const loadCns = (routeSegment.loadCns || []) as any[];
+      const matchedLoad = loadCns.find(c => this.getConsignmentNumber(c) === cnNumber);
+      if (matchedLoad?.podStatusId || matchedLoad?.podStatusDetails?.id) {
+        return true;
+      }
+
       const events: any[] = routeSegment.operationEvents || [];
       const hasPodDocInEvents = events.some((e) =>
         (e.cnNumber === cnNumber || e.cnNumber === null) &&
@@ -719,11 +744,37 @@ export class TripExecutionDetailComponent implements OnInit {
     }
 
     const cnRec = this.getConsignmentByNumber(cnNumber) as any;
-    if (cnRec?.podDocuments?.length > 0 || cnRec?.podStatus || cnRec?.isPodUploaded) {
+    if (cnRec?.podStatusId || cnRec?.podStatusDetails?.id || cnRec?.podDocuments?.length > 0) {
       return true;
     }
 
     return false;
+  }
+
+  isDepartureDisabled(routeSegment: TripRouteSegment | null = this.selectedSegment()): boolean {
+    if (!routeSegment) return false;
+    if (this.isDeliveryLeg(routeSegment)) {
+      const unloadCns = routeSegment.unloadCns || [];
+      if (unloadCns.length > 0) {
+        return unloadCns.some(cn => !this.isPodSubmittedForCn(cn, routeSegment));
+      }
+    }
+    return false;
+  }
+
+  getDepartureTooltip(routeSegment: TripRouteSegment | null = this.selectedSegment()): string {
+    if (!routeSegment) return '';
+    if (this.isDeliveryLeg(routeSegment)) {
+      const unloadCns = routeSegment.unloadCns || [];
+      const missingCns = unloadCns.filter(cn => !this.isPodSubmittedForCn(cn, routeSegment));
+      if (missingCns.length > 0) {
+        return this.t(
+          'errorMessages.podMissingBeforeDeparture',
+          'Departure cannot proceed. Please upload POD for all unloaded consignments: {cns}'
+        ).replace('{cns}', missingCns.map(cn => this.getConsignmentNumber(cn)).join(', '));
+      }
+    }
+    return this.t('buttons.departure', 'Departure');
   }
 
   openDedicatedPodDialogForCn(consignment: TripExecutionConsignment): void {
@@ -743,6 +794,20 @@ export class TripExecutionDetailComponent implements OnInit {
     const map = new Map(this.podSubmittedByCn());
     map.set(event.cnNumber, true);
     this.podSubmittedByCn.set(map);
+
+    const updateCnList = (list: any[]) => {
+      list?.forEach(cn => {
+        if (this.getConsignmentNumber(cn) === event.cnNumber) {
+          cn.podStatusId = cn.podStatusId || 'temp_saved';
+          cn.podStatus = event.podStatus;
+          cn.podStatusValue = event.podStatus;
+        }
+      });
+    };
+    if (this.selectedSegment()) {
+      updateCnList(this.selectedSegment()!.unloadCns as any);
+      updateCnList(this.selectedSegment()!.loadCns as any);
+    }
 
     this.podFilesByCn.set(event.cnNumber, event.files);
     this.refreshTripDetails();

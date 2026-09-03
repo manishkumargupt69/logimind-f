@@ -43,6 +43,8 @@
           icon="pi pi-send"
           severity="info"
           [label]="t('buttons.departure', 'Departure')"
+          [disabled]="isDepartureDisabled(currentSeg)"
+          [pTooltip]="getDepartureTooltip(currentSeg)"
           (onClick)="openTripExecutionActionDialog(currentSeg, 'DEPARTURE')">
         </p-button>
       </div>
