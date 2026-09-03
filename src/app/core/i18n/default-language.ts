@@ -2292,6 +2292,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "consumedQtyExceedsDifference": "Consumed quantity cannot be greater than the difference (Issued Qty - Already Consumed Qty).",
         "consumedQtyExceedsAvailable": "Consumed quantity cannot be greater than the difference (Issued Qty - (To Be Returned + Consumed Qty)).",
         "consumedQtyExceedsToBeReturned": "Consumed quantity cannot exceed to-be-returned quantity.",
+        "returnedQtyExceedsIssued": "Returned quantity cannot be greater than issued quantity.",
+        "returnedQtyExceedsToBeReturned": "Returned quantity cannot exceed to-be-returned quantity.",
         "cannotEditOperationallyClosedJobSheet": "Operationally Closed job sheets cannot be edited.",
         "alreadyOperationallyClosed": "Job Sheet is already operationally closed.",
         "cannotCancelOperationallyClosedJobSheet": "Operationally Closed job sheets cannot be cancelled.",
