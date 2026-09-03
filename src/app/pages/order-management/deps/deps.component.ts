@@ -156,7 +156,7 @@ export class DepsComponent implements OnInit, OnDestroy {
     if (!row) return;
     const selected = Array.isArray(row) ? row[0] : row;
     this.router.navigate(['/order-management/deps/deps-form'], {
-      info: {
+      state: {
         initialValue: selected,
         returnUrl: this.router.url,
         viewOnly: true
