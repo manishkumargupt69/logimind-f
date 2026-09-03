@@ -401,7 +401,7 @@
 
       <div class="col-span-5 font-medium text-gray-600">{{ t('label.toBeReturnedQty', 'To Be Returned Qty') }}</div>
       <div class="col-span-1 text-center">:</div>
-      <div class="col-span-6 font-semibold font-bold text-blue-700">{{ selectedMaterialForConsume.toBeReturnedQty || 0 }}</div>
+      <div class="col-span-6 font-semibold font-bold text-blue-700">{{ getConsumeToBeReturnedDisplay(selectedMaterialForConsume) }}</div>
     </div>
 
     <!-- Input Fields -->

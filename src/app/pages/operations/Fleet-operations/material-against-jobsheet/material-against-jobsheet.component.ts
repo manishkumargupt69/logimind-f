@@ -1218,10 +1218,35 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
     this.showReturnDialog = true;
   }
 
-  getToBeReturnedQty(material: any): number {
+  getReturnMaxQty(material: any): number {
     if (!material) return 0;
-    const val = material.toBeReturnedQty ?? ((material.issuedQty ?? 0) - (material.consumedQty ?? 0));
-    return Math.max(0, Number(val) || 0);
+    const toBeReturned = Number(material.toBeReturnedQty);
+    if (!isNaN(toBeReturned) && toBeReturned > 0) {
+      return toBeReturned;
+    }
+    // If toBeReturnQty is zero, take issue Qty check
+    const issuedQty = Number(material.issuedQty ?? material.issueQty) || 0;
+    return Math.max(0, issuedQty);
+  }
+
+  getConsumeMaxQty(material: any): number {
+    if (!material) return 0;
+    const toBeReturned = Number(material.toBeReturnedQty);
+    if (!isNaN(toBeReturned) && toBeReturned > 0) {
+      return toBeReturned;
+    }
+    // If toBeReturnQty is zero, consider issueQty - consumeQty
+    const issuedQty = Number(material.issuedQty ?? material.issueQty) || 0;
+    const consumedQty = Number(material.consumedQty) || 0;
+    return Math.max(0, Number((issuedQty - consumedQty).toFixed(4)));
+  }
+
+  getToBeReturnedQty(material: any): number {
+    return this.getConsumeMaxQty(material);
+  }
+
+  getConsumeToBeReturnedDisplay(material: any): number {
+    return this.getConsumeMaxQty(material);
   }
 
   getReturnQtyError(): string {
@@ -1232,9 +1257,14 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
     if (this.returnedQty <= 0) {
       return this.t('errorMessages.enterValidReturnedQty', 'Please enter a valid returned quantity.');
     }
-    const maxAllowed = this.getToBeReturnedQty(this.selectedMaterialForReturn);
+    const toBeReturned = Number(this.selectedMaterialForReturn.toBeReturnedQty);
+    const hasPositiveToBeReturned = !isNaN(toBeReturned) && toBeReturned > 0;
+    const maxAllowed = this.getReturnMaxQty(this.selectedMaterialForReturn);
     if (this.returnedQty > maxAllowed) {
-      return this.t('errorMessages.returnedQtyExceedsToBeReturned', 'Returned quantity cannot exceed to-be-returned quantity.');
+      if (hasPositiveToBeReturned) {
+        return this.t('errorMessages.returnedQtyExceedsToBeReturned', 'Returned quantity cannot exceed to-be-returned quantity.');
+      }
+      return this.t('errorMessages.returnedQtyExceedsIssued', 'Returned quantity cannot be greater than issued quantity.');
     }
     return '';
   }
@@ -1250,7 +1280,7 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
     this.currentReturnIndex = index;
     this.selectedMaterialForReturn = this.returnItemsList[index];
 
-    const toBeReturned = this.getToBeReturnedQty(this.selectedMaterialForReturn);
+    const toBeReturned = this.getReturnMaxQty(this.selectedMaterialForReturn);
     this.returnedQty = toBeReturned > 0 ? toBeReturned : 0;
     this.returnRemarks = '';
     this.returnSerialNos = [];

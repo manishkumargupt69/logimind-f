@@ -664,9 +664,10 @@ export class JobSheetManagmentComponent implements OnInit {
               const itemCodeVal = m.item?.itemCode || m.itemCode || m.itemId || null;
               const issuedQty = Number(m.issuedQty) || 0;
               const alreadyConsumedQty = Number(m.consumedQty) || 0;
-              const toBeReturnedQty = m.toBeReturnedQty !== undefined && m.toBeReturnedQty !== null
-                ? Math.max(0, Number(m.toBeReturnedQty) || 0)
-                : Math.max(0, issuedQty - alreadyConsumedQty);
+              const rawToBeReturned = Number(m.toBeReturnedQty);
+              const toBeReturnedQty = !isNaN(rawToBeReturned) && rawToBeReturned > 0
+                ? rawToBeReturned
+                : Math.max(0, Number((issuedQty - alreadyConsumedQty).toFixed(4)));
 
               return {
                 id: m.materialRequestId || m.id,
@@ -708,10 +709,10 @@ export class JobSheetManagmentComponent implements OnInit {
               const itemCodeVal = m.itemCode || m.item?.itemCode || m.itemId || null;
               const issuedQty = Number(matched?.issuedQty ?? m.issuedQty) || 0;
               const alreadyConsumedQty = Number(matched?.consumedQty ?? m.consumedQty) || 0;
-              const rawToBeReturned = matched?.toBeReturnedQty ?? m.toBeReturnedQty;
-              const toBeReturnedQty = rawToBeReturned !== undefined && rawToBeReturned !== null
-                ? Math.max(0, Number(rawToBeReturned) || 0)
-                : Math.max(0, issuedQty - alreadyConsumedQty);
+              const rawVal = Number(matched?.toBeReturnedQty ?? m.toBeReturnedQty);
+              const toBeReturnedQty = !isNaN(rawVal) && rawVal > 0
+                ? rawVal
+                : Math.max(0, Number((issuedQty - alreadyConsumedQty).toFixed(4)));
 
               return {
                 id: matched?.materialRequestId || m.materialRequestId || m.id,
@@ -742,10 +743,13 @@ export class JobSheetManagmentComponent implements OnInit {
 
   getToBeReturnedQty(mat: any): number {
     if (!mat) return 0;
-    const val = mat.toBeReturnedQty !== undefined && mat.toBeReturnedQty !== null
-      ? mat.toBeReturnedQty
-      : ((Number(mat.issuedQty) || 0) - (Number(mat.alreadyConsumedQty ?? mat.consumedQty) || 0));
-    return Math.max(0, Number(val) || 0);
+    const toBeReturned = Number(mat.toBeReturnedQty);
+    if (!isNaN(toBeReturned) && toBeReturned > 0) {
+      return toBeReturned;
+    }
+    const issuedQty = Number(mat.issuedQty) || 0;
+    const consumedQty = Number(mat.alreadyConsumedQty ?? mat.consumedQty) || 0;
+    return Math.max(0, Number((issuedQty - consumedQty).toFixed(4)));
   }
 
   isCloseOperationallyDisabled(): boolean {
