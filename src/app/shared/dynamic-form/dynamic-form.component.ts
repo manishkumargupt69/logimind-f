@@ -157,8 +157,6 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
   private _isAutoFillingName = false;
   private _shipPointNameAutoFillActivated = true;
   private _shipPointInitialSignature = '';
-  // Internal watcher flag for PODetails tabular auto-calc
-  private _poDetailsTabularWatcher: boolean = false;
   isInitialPageLoad: boolean = true;
   filterStates: Record<string, WritableSignal<boolean>> = {};
   showRoleDialog = false;
@@ -899,71 +897,6 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
   private _isCompanyStorageListenerAttached = false;
   private _storageChangeHandler?: (event: StorageEvent) => void;
 
-  private setupPODetailsGSTCalculation() {
-    const poDetailsField = this.tabularFields?.find(f => f.name === 'PODetails');
-    const tabularForm = this.tabularForms['PODetails'];
-    if (!poDetailsField || !tabularForm) return; // Exit if form not found
-
-    const subscribeOnce = (control: any, callback: () => void) => {
-      if (control && !this._gstListenerControls.has(control)) {
-        control.valueChanges.subscribe(callback);
-        this._gstListenerControls.add(control);
-      }
-    };
-
-    ['amountWithoutTax', 'taxRate'].forEach(field =>
-      subscribeOnce(tabularForm.get(field), () => this.handlePODetailsGSTCalculation())
-    );
-
-    subscribeOnce(this.form.get('branchId'), () => this.handlePODetailsGSTCalculation());
-    subscribeOnce(this.form.get('vendorId'), () => this.handlePODetailsGSTCalculation());
-
-    const qtyCtrl = tabularForm.get('orderedQuantity');
-    const rateCtrl = tabularForm.get('unitRate');
-    const amtCtrl = tabularForm.get('amountWithoutTax');
-
-    if (qtyCtrl && rateCtrl && amtCtrl) {
-      const updateAmt = () => {
-        const qty = +qtyCtrl.value || 0;
-        const rate = +rateCtrl.value || 0;
-        amtCtrl.setValue(qty * rate, { emitEvent: true }); // triggers GST recalculation
-      };
-      subscribeOnce(qtyCtrl, updateAmt);
-      subscribeOnce(rateCtrl, updateAmt);
-      updateAmt(); // Initial amount setup
-    }
-
-    // --- Listen for PODetails tabular data changes to auto-update poAmount ---
-    if (this.master === 'po') {
-      // If already set up, don't set up again
-      if (!this._poDetailsTabularWatcher) {
-        this._poDetailsTabularWatcher = true;
-        // Watch for changes in tabularFieldData['PODetails'] array
-        const recalcPoAmount = () => {
-          const poDetailsRows = this.tabularFieldData['PODetails'] || [];
-          const totalPOAmount = poDetailsRows.reduce((sum: number, row: any) => {
-            const amt = +row.totalAmount || 0;
-            return sum + amt;
-          }, 0);
-          if (this.form.get('poAmount')) {
-            this.form.get('poAmount')!.setValue(+totalPOAmount.toFixed(2), { emitEvent: false });
-          }
-        };
-
-        // Patch tabular add/edit/delete handlers to recalc
-        const origAdd = this.tabularAdd.emit.bind(this.tabularAdd);
-        this.tabularAdd.emit = (event: any) => { origAdd(event); setTimeout(recalcPoAmount, 0); };
-        const origEdit = this.tabularEdit.emit.bind(this.tabularEdit);
-        this.tabularEdit.emit = (event: any) => { origEdit(event); setTimeout(recalcPoAmount, 0); };
-        const origDelete = this.tabularDelete.emit.bind(this.tabularDelete);
-        this.tabularDelete.emit = (event: any) => { origDelete(event); setTimeout(recalcPoAmount, 0); };
-
-        // Also recalc on direct array mutation (polling fallback)
-        setInterval(recalcPoAmount, 1000);
-      }
-    }
-  }
-
   private applySelectedCompanyForOwnOwnership(): void {
     const ownershipControl = this.form?.get('ownershipType');
     const companyControl = this.form?.get('companyId');
@@ -996,39 +929,6 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
 
     if (companyControl.value) {
       companyControl.setValue('', { emitEvent: false });
-    }
-  }
-
-  private handlePODetailsGSTCalculation() {
-    const tabularForm = this.tabularForms['PODetails'];
-    if (!tabularForm) return;
-
-    const amountWithoutTax = +tabularForm.get('amountWithoutTax')?.value || 0;
-    const taxRate = +tabularForm.get('taxRate')?.value || 0;
-    const branchId = this.form.get('branchId')?.value;
-    const vendorId = this.form.get('vendorId')?.value;
-    if (!branchId || !vendorId) return;
-
-    // Read stateId directly from already-loaded dropdown options — no API calls needed
-    const branchStateId = (this.fieldOptions['branchId'] || []).find((o: any) => o.id === branchId)?.stateId;
-    const vendorStateId = (this.fieldOptions['vendorId'] || []).find((o: any) => o.id === vendorId)?.stateId;
-    if (!branchStateId || !vendorStateId) return;
-
-    // Same state → CGST + SGST; different state → IGST
-    let igst = 0, cgst = 0, sgst = 0;
-    if (branchStateId === vendorStateId) {
-      cgst = sgst = +(amountWithoutTax * (taxRate / 2) / 100).toFixed(2);
-    } else {
-      igst = +(amountWithoutTax * taxRate / 100).toFixed(2);
-    }
-    const totalAmount = +(amountWithoutTax + igst + cgst + sgst).toFixed(2);
-    tabularForm.patchValue({ igst, cgst, sgst, totalAmount }, { emitEvent: false });
-
-    // Update poAmount from all PODetails rows
-    if (this.master === 'po') {
-      const poDetailsRows = this.tabularFieldData['PODetails'] || [];
-      const totalPOAmount = poDetailsRows.reduce((sum: number, row: any) => sum + (+row.totalAmount || 0), 0);
-      this.form.get('poAmount')?.setValue(+totalPOAmount.toFixed(2), { emitEvent: false });
     }
   }
 
@@ -1105,7 +1005,6 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     this.setupTyreItemAutoFill();
     setTimeout(() => this.setupgstDetailTabularFormGSTAutoFill(), 500);
     setTimeout(() => this.setupgstDetailGSTAutoFill(), 500);
-    setTimeout(() => this.setupPODetailsGSTCalculation(), 500);
     this.loadDynamicOptions();
     this.setupDependentFields();
     // Deferred retry: MobileCountryInputComponent fetches countries asynchronously and sets
@@ -1234,7 +1133,6 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       this.initializeTabularFields();
       this.buildForm();
       this.initializeVisibilityTracking();
-      setTimeout(() => this.setupPODetailsGSTCalculation(), 500);
       this.loadDynamicOptions();
       this.setupDependentFields();
       setTimeout(() => this.retriggerDependentOptionsForPrefill(), 600);
@@ -2756,10 +2654,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
         const validators = this.buildValidators(field);
         control.setValidators(validators);
         // Prevent statusId from being enabled in add mode only for master === 'rfq'
-        if (
-          (this.master === 'rfq' && field.name === 'statusId' && this.isAddMode) ||
-          (this.master === 'po' && field.name === 'poStatusId' && this.isAddMode) ||
-          (field.config?.editable === false)
+        if ((field.config?.editable === false)
         ) {
           control.disable({ emitEvent: false });
         }
@@ -4805,11 +4700,6 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     // Immediately add new row to tabularFieldData
     this.tabularFieldData[fieldName].push({ ...defaultValues });
 
-    // Auto-generate srNumber for PO Details
-    if (fieldName === 'PODetails') {
-      this.updateSrNumbersForPODetails();
-    }
-
     // Enable/disable tabular controls based on config.editable
     const tabularField = this.tabularFields.find(f => f.name === fieldName);
     const columns = tabularField?.config?.tabular?.columns || [];
@@ -4991,12 +4881,6 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
         ];
       }
 
-      // Auto-generate srNumber for PO Details
-      if (fieldName === 'PODetails') {
-        this.updateSrNumbersForPODetails();
-        this.handlePODetailsGSTCalculation();
-      }
-
       // Synchronize FormArray with tabular data
       this.syncFormArrayWithTabularData(fieldName);
 
@@ -5127,11 +5011,6 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
         } else {
           // Default: delete only the selected row
           this.tabularFieldData[fieldName].splice(index, 1);
-          // Auto-generate srNumber for PO Details
-          if (fieldName === 'PODetails') {
-            this.updateSrNumbersForPODetails();
-            this.handlePODetailsGSTCalculation();
-          }
           if (fieldName === 'gstDetail') {
             this._gstDetailAttachListenersFn?.();
             this._gstDetailAutoFillUpdateFn?.();
@@ -5146,15 +5025,6 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
         this.triggerValidationUpdate();
       }
     });
-  }
-  // Helper to auto-generate srNumber for PO Details
-  private updateSrNumbersForPODetails(): void {
-    const rows = this.tabularFieldData['PODetails'];
-    if (Array.isArray(rows)) {
-      rows.forEach((row, idx) => {
-        row.srNumber = idx + 1;
-      });
-    }
   }
 
   // Trigger change detection for validation updates
