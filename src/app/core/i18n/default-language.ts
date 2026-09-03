@@ -1750,7 +1750,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "itemGroupDescription": "Item Group Description",
         "ledgerAccount": "Ledger Account",
         "hod": "HOD",
-        "date": "Start Date",
+        "date": "PR Date",
         "needDate": "Need Date",
         "priority": "Priority",
         "requiredBranch": "Required Branch",
@@ -2268,7 +2268,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "duplicateWheelPosition": "Duplicate Wheel Position '{wpCode}' detected on Tyre {tyre1} and Tyre {tyre2}. Each tyre must have a unique Wheel Position.",
         "saveCurrentRowBeforeEditing": "Please save the current row before editing another row.",
         "duplicateItemInList": "Duplicate item is not allowed in parts list. Each item must be unique.",
-        "duplicateItemInGsrnDetails": "Duplicate item is not allowed in gsrn details. Each item must be unique."
+        "duplicateItemInGsrnDetails": "Duplicate item is not allowed in gsrn details. Each item must be unique.",
+        "cannotEditPRStatus": "{status} PR cannot be edited."
     },
     "common": {
         "success": "Record saved successfully.",

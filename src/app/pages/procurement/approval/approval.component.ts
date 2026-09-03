@@ -29,6 +29,7 @@ import { TripExpensesFormComponent } from '@/pages/operations/Fleet-operations/t
 import { GatePassFormComponent } from '@/pages/fleet-maintenance/tyre-fleet-managment/gate-pass/gate-pass-form/gate-pass-form.component';
 import { OrderBillFormComponent } from '@/pages/fleet-maintenance/tyre-fleet-managment/order-bill-form/order-bill-form.component';
 import { PRFormComponent } from '../purchaserequisition/p-rform/p-rform.component';
+import { PoFormComponent } from '../po/po-form/po-form.component';
 
 @Component({
   selector: 'app-approval',
@@ -55,6 +56,7 @@ import { PRFormComponent } from '../purchaserequisition/p-rform/p-rform.componen
     GatePassFormComponent,
     OrderBillFormComponent,
     PRFormComponent,
+    PoFormComponent,
     TableModule],
   templateUrl: './approval.component.html',
   styleUrl: './approval.component.scss',
@@ -206,12 +208,12 @@ export class ApprovalComponent implements OnInit, OnDestroy {
           break;
 
         case 'po':
-          documentId = this.selectedHyperlinkRow.poId;
+          documentId = this.selectedHyperlinkRow.poId || this.selectedHyperlinkRow.purchaseOrderId || this.selectedHyperlinkRow.documentId || this.selectedHyperlinkRow.id;
           this.masterType = 'po';
           break;
 
         case 'pr':
-          documentId = this.selectedHyperlinkRow.prId;
+          documentId = this.selectedHyperlinkRow.prId || this.selectedHyperlinkRow.purchaseRequisitionId || this.selectedHyperlinkRow.requisitionId || this.selectedHyperlinkRow.documentId || this.selectedHyperlinkRow.id;
           this.masterType = 'PR';
           break;
 

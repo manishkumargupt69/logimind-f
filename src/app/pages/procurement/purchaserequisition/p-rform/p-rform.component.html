@@ -1,7 +1,7 @@
 <form [formGroup]="form" class="card w-full mt-1.5 p-8" (ngSubmit)="submit()">
     <div class="grid grid-cols-12 gap-4">
         <div class="col-span-3 form-field">
-            <label class="form-label">{{ t('label.prDate') }} *</label><p-datepicker formControlName="prDate"
+            <label class="form-label">{{ t('label.prDate', 'PR Date') }} *</label><p-datepicker formControlName="prDate"
                 [placeholder]="t('placeholder.selectDate', 'Select Date')"
                 [minDate]="(!isReadOnly && !requisitionId) ? minDate : undefined" [showIcon]="true"
                 [showOnFocus]="false" [readonlyInput]="isReadOnly" appendTo="body" class="w-full"></p-datepicker><small
@@ -208,7 +208,7 @@
                                 {{ row.get('estimatedCost')?.value }}
                             </ng-container>
                             <ng-template #costToBeFilled>
-                                <span *ngIf="isModal" style="color: var(--orange-500); font-style: italic; font-size: 0.8rem;">
+                                <span *ngIf="isModal && !requisitionId" style="color: var(--orange-500); font-style: italic; font-size: 0.8rem;">
                                     {{ t('info.toBeFilled', 'To be filled') }}
                                 </span>
                             </ng-template>
@@ -233,7 +233,7 @@
         </div>
     </div>
 </form>
-<div class="dynamic-form-sticky-actions transport-route-form-sticky-actions split-actions mt-8 flex justify-end gap-2">
+<div *ngIf="showActions && !isReadOnly" class="dynamic-form-sticky-actions transport-route-form-sticky-actions split-actions mt-8 flex justify-end gap-2">
     <div class="sticky-actions-left flex gap-2 flex-grow justify-start">
         <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-primary" (click)="cancel()">
             <i class="pi pi-times mr-1"></i> {{ t('buttons.cancel', 'Cancel') }}
@@ -248,7 +248,7 @@
             <i class="pi pi-save mr-1"></i>{{ requisitionId ? (t('buttons.update', 'Update')) : (t('buttons.save',
             'Save')) }}
         </button>
-        <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-primary" (click)="submit(true)">
+        <button *ngIf="!isReadOnly" pButton type="button" class="p-button-primary" (click)="submit(true)">
             <i class="pi pi-send mr-1"></i>{{ t('buttons.submit', 'Submit') }}
         </button>
     </div>

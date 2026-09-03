@@ -169,10 +169,18 @@
   </div>
 
   <div class="dialog-body"
-    *ngIf="fromPage!=='Contract' && fromPage!=='GSRN' && fromPage!=='ORM' && fromPage?.toLowerCase() !== 'jobsheet' && fromPage?.toLowerCase() !== 'repair order' && fromPage?.toLowerCase() !== 'repairorder' && fromPage?.toLowerCase() !== 'trip' && fromPage?.toLowerCase() !== 'trip advance request' && fromPage?.toLowerCase() !== 'trip advance requestst' && fromPage?.toLowerCase() !== 'trip expense request' && fromPage?.toLowerCase() !== 'gatepass' && fromPage?.toLowerCase() !== 'gate pass' && fromPage?.toLowerCase() !== 'gate_pass' && fromPage?.toLowerCase() !== 'tyreorder' && fromPage?.toLowerCase() !== 'tyre order' && fromPage?.toLowerCase() !== 'tyre_order' && fromPage?.toLowerCase() !== 'orderbill' && fromPage?.toLowerCase() !== 'order bill'">
+    *ngIf="fromPage!=='Contract' && fromPage!=='GSRN' && fromPage!=='ORM' && fromPage?.toLowerCase() !== 'jobsheet' && fromPage?.toLowerCase() !== 'repair order' && fromPage?.toLowerCase() !== 'repairorder' && fromPage?.toLowerCase() !== 'trip' && fromPage?.toLowerCase() !== 'trip advance request' && fromPage?.toLowerCase() !== 'trip advance requestst' && fromPage?.toLowerCase() !== 'trip expense request' && fromPage?.toLowerCase() !== 'gatepass' && fromPage?.toLowerCase() !== 'gate pass' && fromPage?.toLowerCase() !== 'gate_pass' && fromPage?.toLowerCase() !== 'tyreorder' && fromPage?.toLowerCase() !== 'tyre order' && fromPage?.toLowerCase() !== 'tyre_order' && fromPage?.toLowerCase() !== 'orderbill' && fromPage?.toLowerCase() !== 'order bill' && fromPage?.toLowerCase() !== 'pr' && fromPage?.toLowerCase() !== 'purchaserequisition' && fromPage?.toLowerCase() !== 'purchase requisition' && fromPage?.toLowerCase() !== 'purchase_requisition' && fromPage?.toLowerCase() !== 'po' && fromPage?.toLowerCase() !== 'purchaseorder' && fromPage?.toLowerCase() !== 'purchase order' && fromPage?.toLowerCase() !== 'purchase_order'">
     <app-master-form [selectedData]="selectedHyperlinkRow" [masterType]="masterType" [isReadOnly]="true"
       [fromUrl]="returnUrl">
     </app-master-form>
+  </div>
+
+  <div class="dialog-body" *ngIf="fromPage?.toLowerCase() === 'pr' || fromPage?.toLowerCase() === 'purchaserequisition' || fromPage?.toLowerCase() === 'purchase requisition' || fromPage?.toLowerCase() === 'purchase_requisition'">
+    <app-p-rform [editId]="selectedHyperlinkRow.id" [requisitionId]="selectedHyperlinkRow.id" [viewOnly]="true" [isReadOnly]="true" [isModal]="true" [showActions]="false"></app-p-rform>
+  </div>
+
+  <div class="dialog-body" *ngIf="fromPage?.toLowerCase() === 'po' || fromPage?.toLowerCase() === 'purchaseorder' || fromPage?.toLowerCase() === 'purchase order' || fromPage?.toLowerCase() === 'purchase_order'">
+    <app-po-form [editId]="selectedHyperlinkRow.id" [poId]="selectedHyperlinkRow.id" [viewOnly]="true" [isReadOnly]="true" [isModal]="true" [showActions]="false"></app-po-form>
   </div>
 
   <div class="dialog-body" *ngIf="fromPage==='ORM'">

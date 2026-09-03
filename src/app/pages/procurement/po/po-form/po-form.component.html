@@ -55,7 +55,7 @@
 
     <div class="col-span-12 sm:col-span-6 xl:col-span-3 form-field">
       <label class="form-label">{{ t('label.itemNature', 'Item Nature') }} *</label>
-      <app-lazy-dropdown formControlName="itemNatureId" [endpoint]="endpoints.paymentMode" [payload]="{ filters: { codeType: 'GoodsService' }, sortBy: 'codeValue', sortOrder: 'asc', select: { id: true, codeValue: true } }" optionLabel="codeValue" optionValue="id" labelField="codeValue" [placeholder]="t('placeholder.itemNature', 'Select Item Nature')" [readonly]="isReadOnly"></app-lazy-dropdown>
+      <app-lazy-dropdown formControlName="itemNatureId" [endpoint]="endpoints.paymentMode" [payload]="{ filters: { codeType: 'GoodsService' }, sortBy: 'codeValue', sortOrder: 'asc', select: { id: true, codeValue: true } }" optionLabel="codeValue" optionValue="id" labelField="codeValue" [placeholder]="t('placeholder.itemNature', 'Select Item Nature')" [selectedOptionData]="selected.itemNature" (optionSelect)="selected.itemNature = $event" [readonly]="isReadOnly"></app-lazy-dropdown>
       <small class="p-error" *ngIf="form.controls.itemNatureId.touched && form.controls.itemNatureId.invalid">
         {{ t('errorMessages.required', 'Item Nature is required') }}
       </small>
@@ -263,7 +263,7 @@
 
 </form>
 
-<div class="dynamic-form-sticky-actions transport-route-form-sticky-actions split-actions mt-8 flex justify-end gap-2">
+<div *ngIf="showActions && !isReadOnly" class="dynamic-form-sticky-actions transport-route-form-sticky-actions split-actions mt-8 flex justify-end gap-2">
   <div class="sticky-actions-left flex gap-2 flex-grow justify-start">
     <button *ngIf="!isReadOnly" pButton type="button" class="p-button-primary" (click)="cancel()">
       <i class="pi pi-times mr-1"></i> {{ t('buttons.cancel', 'Cancel') }}
