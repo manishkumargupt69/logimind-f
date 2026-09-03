@@ -27,6 +27,7 @@ import { TripService } from '@/pages/masterData/fleet/trip/trip.service';
 import { HubManagementService } from '@/pages/operations/hub-management/hub.service';
 import { QUICK_CODE_ENDPOINTS, GHU_ENDPOINTS } from '@/apiEndPoint';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
+import { TripPodUploadDialogComponent } from './components/trip-pod-upload-dialog/trip-pod-upload-dialog.component';
 
 type TripExecutionActionType = 'ARRIVE' | 'LOAD' | 'UNLOAD' | 'DEPARTURE';
 
@@ -131,8 +132,8 @@ interface TripExecutionUnloadData {
   cnNumber: string;
   unloadDateTime: string;
   unloadQty: number;
-  podOk: boolean;
-  podStatus: 'OK' | 'NOT_OK';
+  podOk?: boolean;
+  podStatus?: 'OK' | 'NOT_OK';
   podDocuments?: Array<{
     id?: string;
     documentType?: string;
@@ -219,12 +220,12 @@ export interface ExcessGhuItem {
     TooltipModule,
     ToggleSwitchModule,
     TagModule,
-    FileUploadComponent,
     SimpleDocumentUploadComponent,
     CheckboxModule,
     DropdownModule,
     SelectButtonModule,
     LazyDropdownComponent,
+    TripPodUploadDialogComponent,
   ],
   templateUrl: './trip-execution-detail.component.html',
   styleUrl: './trip-execution-detail.component.scss',
@@ -351,6 +352,14 @@ export class TripExecutionDetailComponent implements OnInit {
     groupByDocumentType: true
   };
   podDocType: string | null = 'CN';
+
+  // Dedicated POD Dialog state
+  showDedicatedPodDialog = signal<boolean>(false);
+  selectedPodCnNumber = signal<string>('');
+  selectedPodCnId = signal<string>('');
+  selectedPodExistingFiles = signal<UploadedFile[]>([]);
+  selectedPodInitialOk = signal<boolean>(true);
+  podSubmittedByCn = signal<Map<string, boolean>>(new Map());
 
   // POD Upload dialog state
   showPodUploadDialog = signal<boolean>(false);
@@ -657,6 +666,92 @@ export class TripExecutionDetailComponent implements OnInit {
     if (!routeSegment || this.routeSegments.length === 0) return false;
     const lastSeg = this.routeSegments[this.routeSegments.length - 1];
     return this.getRouteSegmentId(routeSegment) === this.getRouteSegmentId(lastSeg);
+  }
+
+  isDeliveryLeg(routeSegment: TripRouteSegment | null = this.selectedSegment()): boolean {
+    if (!routeSegment) return false;
+    const seg = routeSegment as any;
+    const segLeg = seg?.legBehavior;
+    const tripLeg = this.selectedTrip?.legBehavior;
+    const isDeliveryValue = (val: any) => {
+      if (!val) return false;
+      if (Array.isArray(val)) {
+        return val.some((v) => String(v).trim().toLowerCase().includes('delivery'));
+      }
+      return String(val).trim().toLowerCase().includes('delivery');
+    };
+    return isDeliveryValue(segLeg) || isDeliveryValue(tripLeg) || !this.isLastSegment(routeSegment);
+  }
+
+  isCnUnloaded(consignment: TripExecutionConsignment, routeSegment: TripRouteSegment | null = this.selectedSegment()): boolean {
+    if (!routeSegment) return false;
+    const cnNumber = this.getConsignmentNumber(consignment);
+    const events: any[] = routeSegment.operationEvents || [];
+    const hasUnloadEvent = events.some((e) => e.eventType === 'UNLOAD' && (e.cnNumber === cnNumber || e.cnNumber === null));
+    if (hasUnloadEvent) return true;
+
+    const isUnloadCn = (routeSegment.unloadCns || []).some((cn) => this.getConsignmentNumber(cn) === cnNumber);
+    if (isUnloadCn && (routeSegment.unloadEndAt || routeSegment.unloadStartAt)) {
+      return true;
+    }
+
+    return false;
+  }
+
+  isPodButtonVisible(consignment: TripExecutionConsignment, routeSegment: TripRouteSegment | null = this.selectedSegment()): boolean {
+    if (!routeSegment) return false;
+    return this.isDeliveryLeg(routeSegment) && this.isCnUnloaded(consignment, routeSegment);
+  }
+
+  isPodSubmittedForCn(consignment: TripExecutionConsignment, routeSegment: TripRouteSegment | null = this.selectedSegment()): boolean {
+    const cnNumber = this.getConsignmentNumber(consignment);
+    if (this.podSubmittedByCn().has(cnNumber)) {
+      return true;
+    }
+
+    if (routeSegment) {
+      const events: any[] = routeSegment.operationEvents || [];
+      const hasPodDocInEvents = events.some((e) =>
+        (e.cnNumber === cnNumber || e.cnNumber === null) &&
+        ((Array.isArray(e.podDocuments) && e.podDocuments.length > 0) || e.eventType === 'POD')
+      );
+      if (hasPodDocInEvents) return true;
+    }
+
+    const cnRec = this.getConsignmentByNumber(cnNumber) as any;
+    if (cnRec?.podDocuments?.length > 0 || cnRec?.podStatus || cnRec?.isPodUploaded) {
+      return true;
+    }
+
+    return false;
+  }
+
+  openDedicatedPodDialogForCn(consignment: TripExecutionConsignment): void {
+    const cnNumber = this.getConsignmentNumber(consignment);
+    const cnRec = this.getConsignmentByNumber(cnNumber);
+    const cnId = cnRec?.cnId || (cnRec as any)?.id || '';
+
+    this.selectedPodCnNumber.set(cnNumber);
+    this.selectedPodCnId.set(cnId);
+    this.selectedPodExistingFiles.set(this.podFilesByCn.get(cnNumber) || []);
+    this.selectedPodInitialOk.set(true);
+    this.showDedicatedPodDialog.set(true);
+    this.cdr.markForCheck();
+  }
+
+  onDedicatedPodSaved(event: { cnId: string; cnNumber: string; podOk: boolean; podStatus: 'OK' | 'NOT_OK'; files: UploadedFile[] }): void {
+    const map = new Map(this.podSubmittedByCn());
+    map.set(event.cnNumber, true);
+    this.podSubmittedByCn.set(map);
+
+    this.podFilesByCn.set(event.cnNumber, event.files);
+    this.refreshTripDetails();
+    this.cdr.markForCheck();
+  }
+
+  onDedicatedPodClosed(): void {
+    this.showDedicatedPodDialog.set(false);
+    this.cdr.markForCheck();
   }
 
   getGhuObjectsForConsignment(consignment: TripExecutionConsignment, routeSegment?: TripRouteSegment | null): Array<{ id: string; number: string; name: string; nameCode: string }> {
@@ -1434,6 +1529,19 @@ export class TripExecutionDetailComponent implements OnInit {
       return;
     }
 
+    if (actionType === 'DEPARTURE' && this.isDeliveryLeg(routeSegment)) {
+      const unloadCns = routeSegment.unloadCns || [];
+      const missingPodCns = unloadCns.filter(cn => !this.isPodSubmittedForCn(cn, routeSegment));
+      if (missingPodCns.length > 0) {
+        const warnMsg = this.t(
+          'errorMessages.podMissingBeforeDeparture',
+          'Departure cannot proceed. Please upload POD for all unloaded consignments: {cns}'
+        ).replace('{cns}', missingPodCns.map(cn => this.getConsignmentNumber(cn)).join(', '));
+        this.utilityService.showWarn(warnMsg);
+        return;
+      }
+    }
+
     this.selectedSegment.set(routeSegment);
     this.currentAction.set(actionType);
     this.buildTripExecutionActionForm(routeSegment, actionType, targetCnNumber);
@@ -2134,6 +2242,19 @@ export class TripExecutionDetailComponent implements OnInit {
   }
 
   private validateTripExecutionAction(actionInput: TripExecutionActionDialogInput): boolean {
+    if (actionInput.actionType === 'DEPARTURE' && this.isDeliveryLeg(actionInput.routeSegment)) {
+      const unloadCns = actionInput.routeSegment.unloadCns || [];
+      const missingPodCns = unloadCns.filter(cn => !this.isPodSubmittedForCn(cn, actionInput.routeSegment));
+      if (missingPodCns.length > 0) {
+        const warnMsg = this.t(
+          'errorMessages.podMissingBeforeDeparture',
+          'Departure cannot proceed. Please upload POD for all unloaded consignments: {cns}'
+        ).replace('{cns}', missingPodCns.map(cn => this.getConsignmentNumber(cn)).join(', '));
+        this.utilityService.showWarn(warnMsg);
+        return false;
+      }
+    }
+
     if (!this.validateDateTimeOrder(actionInput)) {
       return false;
     }
@@ -2184,14 +2305,6 @@ export class TripExecutionDetailComponent implements OnInit {
         return false;
       }
 
-      if (actionInput.actionType === 'UNLOAD' && !this.isLastSegment(actionInput.routeSegment)) {
-        if (this.getPodFilesForCn('BULK_GHU').length === 0) {
-          this.utilityService.showWarn(
-            this.t('errorMessages.podDocumentRequired', 'Please upload POD documents for all CN rows.')
-          );
-          return false;
-        }
-      }
       return true;
     }
 
@@ -2272,24 +2385,6 @@ export class TripExecutionDetailComponent implements OnInit {
 
     if (cnActionType === 'LOAD') {
       return true;
-    }
-
-    if (!this.isLastSegment(actionInput.routeSegment)) {
-      this.podMissingUploadCns.clear();
-      rowsToSubmit.forEach((itemForm) => {
-        const cnNumber = itemForm.controls.cnNumber.value;
-        if (this.getPodFilesForCn(cnNumber).length === 0) {
-          this.podMissingUploadCns.add(cnNumber);
-        }
-      });
-      this.cdr.markForCheck();
-
-      if (this.podMissingUploadCns.size > 0) {
-        this.utilityService.showWarn(
-          this.t('errorMessages.podDocumentRequired', 'Please upload POD documents for all CN rows.')
-        );
-        return false;
-      }
     }
 
     const invalidCn = rowsToSubmit.find((itemForm) => {
@@ -2701,14 +2796,10 @@ export class TripExecutionDetailComponent implements OnInit {
            remainingQty -= qtyForThisCn;
         }
 
-        const bulkPodOk = formValue.bulkPodOk;
         payload.push({
           cnNumber,
           unloadDateTime: this.toIsoDateTime(formValue.eventDateTime),
           unloadQty: qtyForThisCn,
-          podOk: !!bulkPodOk,
-          podStatus: bulkPodOk ? 'OK' as const : 'NOT_OK' as const,
-          podDocuments: this.buildPodDocumentsMeta('BULK_GHU'),
           remarks: formValue.remarks?.trim() || '',
           ghus
         });
@@ -2756,16 +2847,14 @@ export class TripExecutionDetailComponent implements OnInit {
         });
       });
 
-      return {
+      const unloadItem: TripExecutionUnloadData = {
         cnNumber,
         unloadDateTime: this.toIsoDateTime(itemForm.controls.unloadDateTime.value),
         unloadQty: Number(itemForm.controls.unloadQty.value),
-        podOk: !!itemForm.controls.podOk.value,
-        podStatus: itemForm.controls.podOk.value ? 'OK' as const : 'NOT_OK' as const,
-        podDocuments: this.buildPodDocumentsMeta(cnNumber),
         remarks: itemForm.controls.remarks.value?.trim() || '',
         ghus
       };
+      return unloadItem;
     });
   }
 
@@ -2910,70 +2999,21 @@ export class TripExecutionDetailComponent implements OnInit {
     documentNumber?: string;
     description?: string;
     uniqueId?: string;
-    cnNumber?: string;
   }> {
     return this.getPodFilesForCn(cnNumber).map((file) => ({
       id: file.id,
       documentType: file.documentType,
       documentNumber: file.documentNumber || file.name,
-      description: file.description,
-      cnNumber
+      description: file.description
     }));
   }
 
   private buildTripExecutionRequestBody(
     payload: TripExecutionSubmitPayload,
-    actionInput: TripExecutionActionDialogInput
+    _actionInput: TripExecutionActionDialogInput
   ): FormData {
     const formData = new FormData();
     formData.append('data', JSON.stringify(payload));
-
-    if (actionInput.actionType !== 'UNLOAD' || !Array.isArray(payload.data)) {
-      return formData;
-    }
-
-    const unloadData = payload.data as TripExecutionUnloadData[];
-    const filesWithMeta: Array<{
-      file: File;
-      meta: { documentType?: string; documentNumber?: string; description?: string; cnNumber?: string; id?: string; uniqueId?: string };
-    }> = [];
-
-    unloadData.forEach((item) => {
-      const files = this.getPodFilesForCn(item.cnNumber);
-      const podDocuments: Array<{ id?: string; documentType?: string; documentNumber?: string; description?: string; uniqueId?: string; cnNumber?: string }> = [];
-
-      files.forEach((file) => {
-        const meta = {
-          id: file.id,
-          documentType: file.documentType,
-          documentNumber: file.documentNumber || file.name,
-          description: file.description,
-          cnNumber: item.cnNumber
-        };
-
-        if (file.originalFile instanceof File) {
-          const uniqueId = crypto.randomUUID();
-          filesWithMeta.push({
-            file: file.originalFile,
-            meta: { ...meta, uniqueId }
-          });
-          podDocuments.push({ ...meta, uniqueId });
-          return;
-        }
-
-        podDocuments.push(meta);
-      });
-
-      item.podDocuments = podDocuments;
-    });
-
-    filesWithMeta.forEach((item) => {
-      const fileName = item.file.name || 'pod-file';
-      const uniqueName = item.meta.uniqueId ? `${item.meta.uniqueId}_${fileName}` : fileName;
-      formData.append('files', item.file, uniqueName);
-      formData.append('filesMeta', JSON.stringify(item.meta));
-    });
-
     return formData;
   }
 

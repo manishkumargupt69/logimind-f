@@ -2296,7 +2296,11 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "duplicateItemInList": "Duplicate item is not allowed in parts list. Each item must be unique.",
         "duplicateItemInGsrnDetails": "Duplicate item is not allowed in gsrn details. Each item must be unique.",
         "cannotEditPRStatus": "{status} PR cannot be edited.",
-        "qtyCannotBeLessThanSelectedGhus": "Selected quantity cannot be less than selected GHUs ({count}). For shortage, please unselect GHUs."
+        "qtyCannotBeLessThanSelectedGhus": "Selected quantity cannot be less than selected GHUs ({count}). For shortage, please unselect GHUs.",
+        "podDocumentRequired": "POD document is mandatory. Please upload at least one document.",
+        "podMissingBeforeDeparture": "Departure cannot proceed. Please upload POD for all unloaded consignments: {cns}",
+        "podStatusRequired": "Please select POD Status (OK or NOT OK).",
+        "podUploadedSuccessfully": "POD uploaded successfully."
     },
     "common": {
         "success": "Record saved successfully.",
@@ -2452,7 +2456,10 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "allWpCleared": "All Current Wheel Positions have been cleared.",
         "wpReassigned": "Wheel position '{code}' was reassigned from Tyre {fromTyre} to Tyre {toTyre}.",
         "gatePassAddedSuccess": "Gate Pass created successfully.",
-        "gatePassUpdatedSuccess": "Gate Pass updated successfully."
+        "gatePassUpdatedSuccess": "Gate Pass updated successfully.",
+        "podOkDesc": "Consignment delivered in good condition.",
+        "podNotOkDesc": "Consignment has damage, shortage, or remarks.",
+        "podUploadedSuccessfully": "POD uploaded successfully."
     },
     "meta": {
         "lang": "en",

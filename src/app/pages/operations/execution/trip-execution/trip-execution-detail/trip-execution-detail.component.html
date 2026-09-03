@@ -126,6 +126,14 @@
                   [pTooltip]="t('buttons.history', 'History')" (click)="openGhuHistory(null, getConsignmentNumber(cnItem))">
                   <i class="p-button-icon pi pi-history"></i>
                 </button>
+                <button
+                  *ngIf="isPodButtonVisible(cnItem, currentSeg)"
+                  type="button"
+                  [class]="isPodSubmittedForCn(cnItem, currentSeg) ? 'p-button p-component p-button-icon-only p-button-success p-button-sm' : 'p-button p-component p-button-icon-only p-button-help p-button-sm'"
+                  [pTooltip]="isPodSubmittedForCn(cnItem, currentSeg) ? t('buttons.podSubmitted', 'POD Submitted') : t('buttons.uploadPod', 'Upload POD')"
+                  (click)="openDedicatedPodDialogForCn(cnItem)">
+                  <i class="p-button-icon pi pi-file-arrow-up"></i>
+                </button>
               </div>
             </td>
           </tr>
@@ -373,30 +381,6 @@
         </div>
       </div>
 
-      <!-- POD Status and Upload for GHU Bulk Unload -->
-      <div *ngIf="isBulkGhuAction() && currentAction() === 'UNLOAD' && !isLastSegment()" class="flex flex-col gap-2 p-2 bg-blue-50/50 rounded border border-blue-100">
-        <div class="flex items-center justify-between">
-          <label class="text-sm font-semibold text-gray-700">POD Status:</label>
-          <div class="flex items-center gap-2">
-            <p-toggleswitch formControlName="bulkPodOk"></p-toggleswitch>
-            <span class="text-xs font-medium">{{ getBulkPodStatusLabel() }}</span>
-          </div>
-        </div>
-        <div class="flex items-center justify-between gap-2 mt-1">
-          <label class="text-sm font-semibold text-gray-700">POD Upload:</label>
-          <div class="flex items-center gap-2">
-            <p-button type="button" size="small" icon="pi pi-upload" [label]="t('buttons.upload', 'Upload')"
-              (onClick)="openPodUploadDialogForBulk()">
-            </p-button>
-            <span class="text-xs text-gray-500 font-semibold">
-              Files: {{ getPodFileCount('BULK_GHU') }}
-            </span>
-          </div>
-        </div>
-        <small class="text-red-500 block mt-1" *ngIf="isPodMissingForCn('BULK_GHU')">
-          {{ t('errorMessages.podDocumentRequired', 'POD document required') }}
-        </small>
-      </div>
 
       <!-- GHU-wise Scanned & Excess List Table in Dialog -->
       <div *ngIf="isBulkGhuAction() && (currentAction() === 'LOAD' || currentAction() === 'UNLOAD')" class="mt-2 border-t pt-2">
@@ -552,30 +536,6 @@
             </div>
           </div>
 
-          <!-- POD Status and Upload (UNLOAD action only) -->
-          <div *ngIf="currentAction() === 'UNLOAD' && !isLastSegment()" class="flex flex-col gap-2 p-2 bg-blue-50/50 rounded border border-blue-100">
-            <div class="flex items-center justify-between">
-              <label class="text-sm font-semibold text-gray-700">POD Status:</label>
-              <div class="flex items-center gap-2">
-                <p-toggleswitch formControlName="podOk"></p-toggleswitch>
-                <span class="text-xs font-medium">{{ getPodStatusLabel(0) }}</span>
-              </div>
-            </div>
-            <div class="flex items-center justify-between gap-2 mt-1">
-              <label class="text-sm font-semibold text-gray-700">POD Upload:</label>
-              <div class="flex items-center gap-2">
-                <p-button type="button" size="small" icon="pi pi-upload" [label]="t('buttons.upload', 'Upload')"
-                  [disabled]="executionItems.at(0).disabled" (onClick)="openPodUploadDialog(0)">
-                </p-button>
-                <span class="text-xs text-gray-500 font-semibold">
-                  Files: {{ getPodFileCount(executionItems.at(0).controls.cnNumber.value) }}
-                </span>
-              </div>
-            </div>
-            <small class="text-red-500 block mt-1" *ngIf="isPodMissingForCn(executionItems.at(0).controls.cnNumber.value)">
-              {{ t('errorMessages.podDocumentRequired', 'POD document required') }}
-            </small>
-          </div>
         </div>
       </div>
     </ng-template>
@@ -726,17 +686,18 @@
   </ng-template>
 </p-dialog>
 
-<!-- POD Upload Dialog -->
-<p-dialog [visible]="showPodUploadDialog()" (visibleChange)="onPodUploadDialogVisibleChange($event)" [modal]="true" [header]="t('dialogs.uploadPod', 'Upload POD')"
-  [style]="{ width: '70vw', maxWidth: '1000px', minWidth: '600px' }" (onHide)="closePodUploadDialog()">
-  <div class="p-2" *ngIf="showPodUploadDialog()">
-    <app-file-upload [config]="podFileUploadConfig" [docType]="podDocType" [existingFiles]="getCurrentPodFiles()" (filesChange)="onPodFilesChange($event)">
-    </app-file-upload>
-  </div>
-  <ng-template pTemplate="footer">
-    <p-button [label]="t('buttons.done', 'Done')" icon="pi pi-check" (onClick)="closePodUploadDialog()"></p-button>
-  </ng-template>
-</p-dialog>
+<!-- Dedicated Trip POD Upload Dialog -->
+<app-trip-pod-upload-dialog
+  *ngIf="showDedicatedPodDialog()"
+  [visible]="showDedicatedPodDialog()"
+  [cnNumber]="selectedPodCnNumber()"
+  [cnId]="selectedPodCnId()"
+  [existingFiles]="selectedPodExistingFiles()"
+  [initialPodOk]="selectedPodInitialOk()"
+  (visibleChange)="showDedicatedPodDialog.set($event)"
+  (podSaved)="onDedicatedPodSaved($event)"
+  (closed)="onDedicatedPodClosed()">
+</app-trip-pod-upload-dialog>
 
 <!-- Mark Damage / Pilferage Dialog -->
 <p-dialog [visible]="showDamageDialog()" [modal]="true" [closable]="!isMarkingDamage()" [draggable]="true" [resizable]="true" position="top"
