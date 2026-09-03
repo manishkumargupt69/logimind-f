@@ -171,7 +171,7 @@
                   <p-checkbox [binary]="true" [ngModel]="pendingGhuList().length > 0 && selectedPendingGhus().size === pendingGhuList().length" 
                     (onChange)="onToggleAllPendingChange()"></p-checkbox>
                 </th>
-                <th>{{ t('label.ghuName', 'GHU Name') }}</th>
+                <th>{{ t('label.ghuNameCode', 'GHU Name/Code') }}</th>
                 <th>{{ t('label.ghuSl', 'GHU Sl.') }}</th>
                 <th>{{ t('label.cnNumber', 'CN Number') }}</th>
               </tr>
@@ -181,7 +181,7 @@
                 <td class="text-center">
                   <p-checkbox [binary]="true" [ngModel]="selectedPendingGhus().has(ghuRow.ghuNumber)" (onChange)="togglePendingGhu(ghuRow.ghuNumber, $event.checked)"></p-checkbox>
                 </td>
-                <td class="font-medium text-gray-700">{{ ghuRow.ghuName }}</td>
+                <td class="font-medium text-gray-700">{{ ghuRow.ghuNameCode || ghuRow.ghuName }}</td>
                 <td class="font-bold text-gray-800">{{ ghuRow.ghuNumber }}</td>
                 <td class="text-blue-700 font-medium">{{ ghuRow.cnNumber }}</td>
               </tr>
@@ -213,7 +213,7 @@
                   <p-checkbox [binary]="true" [ngModel]="getUnsavedScannedCount() > 0 && selectedScannedGhus().size === getUnsavedScannedCount()" 
                     (onChange)="onToggleAllScannedChange()" [disabled]="getUnsavedScannedCount() === 0"></p-checkbox>
                 </th>
-                <th>{{ t('label.ghuName', 'GHU Name') }}</th>
+                <th>{{ t('label.ghuNameCode', 'GHU Name/Code') }}</th>
                 <th>{{ t('label.ghuSl', 'GHU Sl.') }}</th>
                 <th>{{ t('label.cnNumber', 'CN Number') }}</th>
                 <th class="text-center">{{ t('label.actions', 'Actions') }}</th>
@@ -224,7 +224,7 @@
                 <td class="text-center">
                   <p-checkbox [binary]="true" [ngModel]="selectedScannedGhus().has(ghuRow.ghuNumber)" (onChange)="toggleScannedGhu(ghuRow.ghuNumber, $event.checked)" [disabled]="isCnSaved(ghuRow.cnNumber, ghuViewMode())"></p-checkbox>
                 </td>
-                <td class="font-medium text-gray-700">{{ ghuRow.ghuName }}</td>
+                <td class="font-medium text-gray-700">{{ ghuRow.ghuNameCode || ghuRow.ghuName }}</td>
                 <td class="font-bold text-gray-800">{{ ghuRow.ghuNumber }}</td>
                 <td class="text-blue-700 font-medium">{{ ghuRow.cnNumber }}</td>
                 <td class="text-center">
@@ -313,7 +313,8 @@
   [draggable]="false"
   [resizable]="false"
   position="top"
-  [style]="{ width: (currentAction() === 'LOAD' || currentAction() === 'UNLOAD') ? '650px' : '480px', maxWidth: '95vw' }"
+  [style]="{ width: (currentAction() === 'LOAD' || currentAction() === 'UNLOAD') ? '660px' : '480px', maxWidth: '95vw' }"
+  [contentStyle]="{ maxHeight: (currentAction() === 'LOAD' || currentAction() === 'UNLOAD') ? '82vh' : '70vh' }"
   (onHide)="closeTripExecutionActionDialog()">
 
   <ng-template pTemplate="header">
@@ -394,15 +395,15 @@
           </div>
         </div>
 
-        <div class="max-h-64 overflow-y-auto border rounded bg-white">
+        <div class="max-h-[380px] overflow-y-auto overflow-x-hidden border rounded bg-white">
           <table class="w-full text-left text-xs text-gray-700 border-collapse">
             <thead class="bg-gray-100 text-gray-800 sticky top-0 z-10 border-b">
               <tr>
                 <th class="p-2 w-8 text-center">#</th>
-                <th class="p-2">{{ t('label.cnNumber', 'CN Number') }}</th>
-                <th class="p-2">{{ t('label.ghuSl', 'GHU Sl.') }}</th>
-                <th class="p-2">{{ t('label.ghuName', 'GHU Name') }}</th>
-                <th class="p-2 w-20 text-center">{{ t('label.type', 'Type') }}</th>
+                <th class="p-2 w-28">{{ t('label.cnNumber', 'CN Number') }}</th>
+                <th class="p-2 w-28">{{ t('label.ghuSl', 'GHU Sl.') }}</th>
+                <th class="p-2">{{ t('label.ghuNameCode', 'GHU Name/Code') }}</th>
+                <th class="p-2 w-16 text-center">{{ t('label.type', 'Type') }}</th>
                 <th class="p-2 w-16 text-center">{{ t('label.actions', 'Actions') }}</th>
               </tr>
             </thead>
@@ -412,7 +413,7 @@
                 <td class="p-2 text-center text-gray-500">{{ i + 1 }}</td>
                 <td class="p-2 font-medium text-blue-700">{{ g.cnNumber }}</td>
                 <td class="p-2 font-bold text-gray-800">{{ g.ghuNumber }}</td>
-                <td class="p-2 text-gray-700">{{ g.ghuName || '-' }}</td>
+                <td class="p-2 text-gray-700 font-medium">{{ g.ghuNameCode || g.ghuName || '-' }}</td>
                 <td class="p-2 text-center">
                   <p-tag [value]="t('label.scanned', 'Scanned')" severity="success" styleClass="text-xs"></p-tag>
                 </td>
@@ -453,8 +454,19 @@
                   </small>
                 </td>
                 <td class="p-2">
-                  <input pInputText type="text" [(ngModel)]="exRow.ghuName" [ngModelOptions]="{standalone: true}"
-                    [placeholder]="t('placeholder.enterGhuName', 'GHU Name')" class="p-inputtext-sm w-full text-xs py-1" />
+                  <app-lazy-dropdown
+                    [(ngModel)]="exRow.ghuId"
+                    [ngModelOptions]="{standalone: true}"
+                    [endpoint]="ghuLazyEndpoint"
+                    [payload]="ghuLazyPayload"
+                    [optionLabel]="'nameCode'"
+                    [optionValue]="'id'"
+                    [labelField]="'nameCode'"
+                    [selectedOptionData]="exRow.selectedGhuOption"
+                    [placeholder]="t('placeholder.selectGhu', 'Select GHU')"
+                    (optionSelect)="onExcessGhuOptionSelect(exRow, $event)"
+                    class="w-full table-lazy-dropdown">
+                  </app-lazy-dropdown>
                 </td>
                 <td class="p-2 text-center">
                   <p-tag [value]="t('label.extra', 'Extra')" severity="warn" styleClass="text-xs"></p-tag>
@@ -564,14 +576,14 @@
         </div>
       </div>
 
-      <div class="max-h-64 overflow-y-auto border rounded bg-white">
+      <div class="max-h-[380px] overflow-y-auto overflow-x-hidden border rounded bg-white">
         <table class="w-full text-left text-xs text-gray-700 border-collapse">
           <thead class="bg-gray-100 text-gray-800 sticky top-0 z-10 border-b">
             <tr>
               <th class="p-2 w-8 text-center"></th>
-              <th class="p-2">{{ t('label.ghuSl', 'GHU Sl.') }}</th>
-              <th class="p-2">{{ t('label.ghuName', 'GHU Name') }}</th>
-              <th class="p-2 w-20 text-center">{{ t('label.type', 'Type') }}</th>
+              <th class="p-2 w-32">{{ t('label.ghuSl', 'GHU Sl.') }}</th>
+              <th class="p-2">{{ t('label.ghuNameCode', 'GHU Name/Code') }}</th>
+              <th class="p-2 w-16 text-center">{{ t('label.type', 'Type') }}</th>
               <th class="p-2 w-16 text-center">{{ t('label.actions', 'Actions') }}</th>
             </tr>
           </thead>
@@ -583,7 +595,7 @@
                 </p-checkbox>
               </td>
               <td class="p-2 font-bold text-gray-800">{{ ghu }}</td>
-              <td class="p-2 text-gray-700">{{ getGhuName(ghu) || '-' }}</td>
+              <td class="p-2 text-gray-700 font-medium">{{ getGhuName(ghu) || '-' }}</td>
               <td class="p-2 text-center">
                 <p-tag [value]="t('label.standard', 'Standard')" severity="info" styleClass="text-xs"></p-tag>
               </td>
@@ -613,8 +625,19 @@
                 </small>
               </td>
               <td class="p-2">
-                <input pInputText type="text" [(ngModel)]="exRow.ghuName" [ngModelOptions]="{standalone: true}"
-                  [placeholder]="t('placeholder.enterGhuName', 'GHU Name')" class="p-inputtext-sm w-full text-xs py-1" />
+                <app-lazy-dropdown
+                  [(ngModel)]="exRow.ghuId"
+                  [ngModelOptions]="{standalone: true}"
+                  [endpoint]="ghuLazyEndpoint"
+                  [payload]="ghuLazyPayload"
+                  [optionLabel]="'nameCode'"
+                  [optionValue]="'id'"
+                  [labelField]="'nameCode'"
+                  [selectedOptionData]="exRow.selectedGhuOption"
+                  [placeholder]="t('placeholder.selectGhu', 'Select GHU')"
+                  (optionSelect)="onExcessGhuOptionSelect(exRow, $event)"
+                  class="w-full table-lazy-dropdown">
+                </app-lazy-dropdown>
               </td>
               <td class="p-2 text-center">
                 <p-tag [value]="t('label.extra', 'Extra')" severity="warn" styleClass="text-xs"></p-tag>

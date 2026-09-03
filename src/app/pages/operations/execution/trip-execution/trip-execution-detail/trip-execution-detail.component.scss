@@ -3,3 +3,15 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+:host ::ng-deep {
+  .table-lazy-dropdown {
+    .lazy-dropdown-trigger {
+      padding: 0.25rem 0.5rem;
+      min-height: 28px;
+    }
+    .lazy-dropdown-value {
+      font-size: 0.75rem;
+    }
+  }
+}
