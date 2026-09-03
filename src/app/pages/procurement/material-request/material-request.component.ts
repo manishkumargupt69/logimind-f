@@ -7,6 +7,7 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { Subject } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { ProcurementService } from '../procurement.service';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 @Component({
   selector: 'app-material-request',
@@ -23,6 +24,7 @@ export class MaterialRequestComponent implements OnInit, OnDestroy {
   private utilityService = inject(UtilityService);
   private procurementService = inject(ProcurementService);
   private roleManagementService = inject(RoleManagementService);
+  private translationService = inject(TranslationService);
   private destroy$ = new Subject<void>();
   private route = inject(ActivatedRoute);
 
@@ -130,18 +132,40 @@ export class MaterialRequestComponent implements OnInit, OnDestroy {
     });
   }
 
+  private isEditableStatus(row: any): { canEdit: boolean; status?: string } {
+    const statusVal =
+      row?.status?.codeValue ||
+      (typeof row?.status === 'string' ? row.status : '') ||
+      row?.statusName ||
+      row?.statusCodeValue ||
+      row?.status?.name ||
+      '';
+    const normalized = String(statusVal).trim().toLowerCase().replace(/[\s_-]+/g, ' ');
+    if (['submitted', 'approved'].includes(normalized)) {
+      return { canEdit: false, status: String(statusVal).trim() };
+    }
+    return { canEdit: true };
+  }
+
   async editData(row: any) {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to edit.');
+      this.utilityService.showWarn(
+        this.translationService.translate('errorMessages.selectRowToEdit', 'Please select a row to edit.')
+      );
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
 
-    // Typically requests cannot be edited after submission (status dependent)
-    if (selected?.status?.codeValue && selected?.status?.codeValue !== 'Draft' && selected?.status?.codeValue !== 'Pending') {
-      // Assuming 'Draft' is the initial state, just add a basic check or remove if not needed
-      // this.utilityService.showWarn('Only Draft Material Requests can be edited.');
-      // return;
+    const statusCheck = this.isEditableStatus(selected);
+    if (!statusCheck.canEdit) {
+      const displayStatus = statusCheck.status || 'This';
+      const message = this.translationService.translate(
+        'errorMessages.cannotEditMRStatus',
+        `${displayStatus} Material Request cannot be edited.`,
+        { status: displayStatus }
+      );
+      this.utilityService.showWarn(message);
+      return;
     }
 
     this.router.navigate(['/procurement/material-request/material-request-form'], {

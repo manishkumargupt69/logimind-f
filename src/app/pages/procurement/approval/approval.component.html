@@ -53,9 +53,9 @@
   </ng-template>
 </p-dialog>
 
-<!-- Job Sheet Approval Dialog -->
+<!-- Job Sheet / Material Request Approval Dialog -->
 <p-dialog
-  [header]="t('dialogs.jobSheetApproval', 'Job Sheet Approval') + (selectedRow?.documentName ? ' - ' + selectedRow?.documentName : '')"
+  [header]="getMaterialApprovalDialogHeader()"
   [(visible)]="showJobSheetApprovalDialog" [modal]="true" [style]="{width: '80vw', maxWidth: '900px'}" position="top"
   [baseZIndex]="800" [closable]="false" styleClass="jobsheet-approval-dialog">
 
@@ -63,7 +63,7 @@
     <!-- Loading indicator if details are fetching -->
     <div *ngIf="loadingJobSheetDetails" class="flex justify-content-center align-items-center py-5">
       <i class="pi pi-spin pi-spinner" style="font-size: 2rem; color: var(--primary-color)"></i>
-      <span class="ml-2 font-medium">{{ t('info.loadingDetails', 'Loading job sheet details...') }}</span>
+      <span class="ml-2 font-medium">{{ getLoadingDetailsMessage() }}</span>
     </div>
 
     <div *ngIf="!loadingJobSheetDetails">
@@ -76,7 +76,7 @@
           <ng-template pTemplate="header">
             <tr>
               <th>{{ t('label.itemName', 'Item Name') }}</th>
-              <th style="width: 150px;" class="text-right">{{ t('label.requiredQty', 'Required Qty') }}</th>
+              <th style="width: 150px;" class="text-right">{{ isMaterialRequestDoc(currentJobSheetRow) ? t('label.requestedQty', 'Requested Qty') : t('label.requiredQty', 'Required Qty') }}</th>
               <th style="width: 150px;" class="text-right">{{ t('label.availableQty', 'Available Qty') }}</th>
               <th style="width: 180px;">{{ t('label.approvedQty', 'Approved Qty') }}</th>
             </tr>
@@ -125,7 +125,7 @@
           <ng-template pTemplate="emptystate">
             <tr>
               <td colspan="4" class="text-center py-4 text-500">
-                {{ t('info.noMaterialsRequired', 'No materials required for this job sheet.') }}
+                {{ getEmptyMaterialsMessage() }}
               </td>
             </tr>
           </ng-template>
@@ -169,10 +169,22 @@
   </div>
 
   <div class="dialog-body"
-    *ngIf="fromPage!=='Contract' && fromPage!=='GSRN' && fromPage!=='ORM' && fromPage?.toLowerCase() !== 'jobsheet' && fromPage?.toLowerCase() !== 'repair order' && fromPage?.toLowerCase() !== 'repairorder' && fromPage?.toLowerCase() !== 'trip' && fromPage?.toLowerCase() !== 'trip advance request' && fromPage?.toLowerCase() !== 'trip advance requestst' && fromPage?.toLowerCase() !== 'trip expense request' && fromPage?.toLowerCase() !== 'gatepass' && fromPage?.toLowerCase() !== 'gate pass' && fromPage?.toLowerCase() !== 'gate_pass' && fromPage?.toLowerCase() !== 'tyreorder' && fromPage?.toLowerCase() !== 'tyre order' && fromPage?.toLowerCase() !== 'tyre_order' && fromPage?.toLowerCase() !== 'orderbill' && fromPage?.toLowerCase() !== 'order bill'">
+    *ngIf="fromPage!=='Contract' && fromPage!=='GSRN' && fromPage!=='ORM' && fromPage?.toLowerCase() !== 'jobsheet' && fromPage?.toLowerCase() !== 'repair order' && fromPage?.toLowerCase() !== 'repairorder' && fromPage?.toLowerCase() !== 'trip' && fromPage?.toLowerCase() !== 'trip advance request' && fromPage?.toLowerCase() !== 'trip advance requestst' && fromPage?.toLowerCase() !== 'trip expense request' && fromPage?.toLowerCase() !== 'gatepass' && fromPage?.toLowerCase() !== 'gate pass' && fromPage?.toLowerCase() !== 'gate_pass' && fromPage?.toLowerCase() !== 'tyreorder' && fromPage?.toLowerCase() !== 'tyre order' && fromPage?.toLowerCase() !== 'tyre_order' && fromPage?.toLowerCase() !== 'orderbill' && fromPage?.toLowerCase() !== 'order bill' && fromPage?.toLowerCase() !== 'pr' && fromPage?.toLowerCase() !== 'purchaserequisition' && fromPage?.toLowerCase() !== 'purchase requisition' && fromPage?.toLowerCase() !== 'purchase_requisition' && fromPage?.toLowerCase() !== 'po' && fromPage?.toLowerCase() !== 'purchaseorder' && fromPage?.toLowerCase() !== 'purchase order' && fromPage?.toLowerCase() !== 'purchase_order' && !isMaterialRequestType(fromPage)">
     <app-master-form [selectedData]="selectedHyperlinkRow" [masterType]="masterType" [isReadOnly]="true"
       [fromUrl]="returnUrl">
     </app-master-form>
+  </div>
+
+  <div class="dialog-body" *ngIf="fromPage?.toLowerCase() === 'pr' || fromPage?.toLowerCase() === 'purchaserequisition' || fromPage?.toLowerCase() === 'purchase requisition' || fromPage?.toLowerCase() === 'purchase_requisition'">
+    <app-p-rform [editId]="selectedHyperlinkRow.id" [requisitionId]="selectedHyperlinkRow.id" [viewOnly]="true" [isReadOnly]="true" [isModal]="true" [showActions]="false"></app-p-rform>
+  </div>
+
+  <div class="dialog-body" *ngIf="fromPage?.toLowerCase() === 'po' || fromPage?.toLowerCase() === 'purchaseorder' || fromPage?.toLowerCase() === 'purchase order' || fromPage?.toLowerCase() === 'purchase_order'">
+    <app-po-form [editId]="selectedHyperlinkRow.id" [poId]="selectedHyperlinkRow.id" [viewOnly]="true" [isReadOnly]="true" [isModal]="true" [showActions]="false"></app-po-form>
+  </div>
+
+  <div class="dialog-body" *ngIf="isMaterialRequestType(fromPage)">
+    <app-material-request-form [editId]="selectedHyperlinkRow.id" [materialRequestId]="selectedHyperlinkRow.id" [viewOnly]="true" [isReadOnly]="true" [isModal]="true" [showActions]="false"></app-material-request-form>
   </div>
 
   <div class="dialog-body" *ngIf="fromPage==='ORM'">
