@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, inject, Input, OnChanges, OnInit, SimpleChanges } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
@@ -69,7 +69,7 @@ interface MaterialRequest {
     styleUrl: './material-request-form.component.scss',
     changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class MaterialRequestFormComponent implements OnInit {
+export class MaterialRequestFormComponent implements OnInit, OnChanges {
     private readonly fb = inject(FormBuilder);
     private readonly router = inject(Router);
     private readonly service = inject(ProcurementService);
@@ -115,7 +115,14 @@ export class MaterialRequestFormComponent implements OnInit {
         remarks: ['']
     });
 
-    isReadOnly = false;
+    // ── Inputs / Outputs ──────────────────────────────────────────────
+    @Input() editId: string | null = null;
+    @Input() materialRequestId: string | null = null;
+    @Input() viewOnly = false;
+    @Input() isReadOnly = false;
+    @Input() showActions = true;
+    @Input() isModal = false;
+
     showDetailForm = false;
     readonly minDate = new Date();
     requestId: string | null = null;
@@ -196,9 +203,9 @@ export class MaterialRequestFormComponent implements OnInit {
         ];
 
         const info = (window.history.state?.info ?? {}) as { initialValue?: any; returnUrl?: string; viewOnly?: boolean };
-        this.requestId = info.initialValue?.id ?? null;
+        this.requestId = this.editId || this.materialRequestId || info.initialValue?.id || null;
         this.returnUrl = info.returnUrl || this.returnUrl;
-        this.isReadOnly = Boolean(info.viewOnly);
+        this.isReadOnly = this.isReadOnly || this.viewOnly || Boolean(info.viewOnly);
 
         this.form.controls.itemGroupId.valueChanges.subscribe(() => this.clearItemGroupDependencies());
 
@@ -206,7 +213,7 @@ export class MaterialRequestFormComponent implements OnInit {
             this.detailForm.patchValue({ itemId: null, itemOption: null, itemDescription: '', uom: '' }, { emitEvent: false });
         });
 
-        if (info.initialValue && Object.keys(info.initialValue).length > 1) {
+        if (!this.editId && !this.materialRequestId && info.initialValue && Object.keys(info.initialValue).length > 1) {
             this.patch(info.initialValue);
         }
 
@@ -219,6 +226,24 @@ export class MaterialRequestFormComponent implements OnInit {
         }
 
         this.syncTableData();
+    }
+
+    ngOnChanges(changes: SimpleChanges): void {
+        const idChanged = changes['editId'] || changes['materialRequestId'];
+        if (idChanged && !idChanged.firstChange) {
+            const newId = this.editId || this.materialRequestId;
+            if (newId && newId !== this.requestId) {
+                this.requestId = newId;
+                this.load(newId);
+            }
+        }
+        if (changes['viewOnly'] || changes['isReadOnly']) {
+            this.isReadOnly = this.isReadOnly || this.viewOnly;
+            if (this.isReadOnly) {
+                this.form.disable({ emitEvent: false });
+            }
+            this.cdr.markForCheck();
+        }
     }
 
     syncTableData(): void {
@@ -432,6 +457,7 @@ export class MaterialRequestFormComponent implements OnInit {
     }
 
     cancel(): void {
+        if (this.isModal) return;
         this.router.navigateByUrl(this.returnUrl);
     }
 
@@ -485,6 +511,7 @@ export class MaterialRequestFormComponent implements OnInit {
                     department: { select: { id: true, nameCode: true, name: true } },
                     store: { select: { id: true, storeName: true } },
                     itemGroup: { select: { id: true, nameCode: true, itemGroupName: true } },
+                    status: { select: { codeValue: true } },
                     materialRequestDetails: {
                         include: {
                             itemSubGroup: { select: { id: true, nameCode: true, itemSubGroupName: true } },
@@ -508,6 +535,16 @@ export class MaterialRequestFormComponent implements OnInit {
 
     private patch(data: any): void {
         if (!data) return;
+
+        const statusVal =
+            data?.status?.codeValue ||
+            (typeof data?.status === 'string' ? data.status : '') ||
+            data?.statusName ||
+            '';
+        const normalized = String(statusVal).trim().toLowerCase().replace(/[\s_-]+/g, ' ');
+        if (['submitted', 'approved'].includes(normalized)) {
+            this.isReadOnly = true;
+        }
 
         const deptOption = data.department
             ? { id: data.department.id || data.departmentId, nameCode: data.department.nameCode || data.department.name }

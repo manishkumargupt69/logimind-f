@@ -230,10 +230,6 @@ export class VehicleFormComponent implements OnInit {
     const value = ['vehicleNumber', 'chassisNumber', 'engineNumber'].includes(name) ? input.value.toUpperCase() : input.value;
     if (value !== input.value) { input.value = value; this.form.get(name)?.setValue(value, { emitEvent: false }); }
     if (name === 'vehicleNumber' && !this.ledgerAutoFillLocked) this.control('ledgerAccountNumber').setValue(value, { emitEvent: false });
-    if (name === 'initialKm' && !this.initialTyreKmPatched) {
-      const numVal = input.value === '' ? null : Number(input.value);
-      this.tableDraft('currentTyres').controls['initialKm']?.setValue(numVal, { emitEvent: false });
-    }
   }
   onFieldBlur(name: string): void {
     if (name === 'vehicleNumber') this.ledgerAutoFillLocked = true;
@@ -576,7 +572,25 @@ export class VehicleFormComponent implements OnInit {
 
   private cleanPayload(value: Record<string, any>): Record<string, any> {
     const payload = { ...value };
+    this.normalizeNumberFields(payload, [...this.basicFields, ...this.manufacturerFields]);
+    (Object.keys(this.tableDrafts) as TableName[]).forEach(name => {
+      const columns = this.columnsFor(name);
+      payload[name] = (payload[name] || []).map((row: Record<string, any>) => {
+        const normalizedRow = { ...row };
+        this.normalizeNumberFields(normalizedRow, columns);
+        return normalizedRow;
+      });
+    });
     if (payload['ownershipType'] !== 'Own') delete payload['currentTyres'];
     return payload;
+  }
+
+  private normalizeNumberFields(value: Record<string, any>, fields: FieldDefinition[]): void {
+    fields.filter(field => field.type === 'number').forEach(field => {
+      const fieldValue = value[field.name];
+      if (fieldValue === null || fieldValue === undefined || fieldValue === '') return;
+      const parsed = Number(fieldValue);
+      if (Number.isFinite(parsed)) value[field.name] = parsed;
+    });
   }
 }

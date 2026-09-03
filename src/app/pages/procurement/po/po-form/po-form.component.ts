@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, inject, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
@@ -60,7 +60,7 @@ interface Option {
   styleUrl: './po-form.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class PoFormComponent implements OnInit {
+export class PoFormComponent implements OnInit, OnChanges {
   private readonly fb = inject(FormBuilder);
   private readonly router = inject(Router);
   private readonly service = inject(ProcurementService);
@@ -91,6 +91,7 @@ export class PoFormComponent implements OnInit {
       select: { id: true, nameCode: true, name: true, address1: true, stateId: true, status: { select: { codeValue: true } } },
       filters: { status: { codeValue: 'Approved' } }
     },
+    itemNature: { select: { id: true, codeValue: true } },
     itemGroup: { sortBy: 'nameCode', sortOrder: 'asc', select: { id: true, nameCode: true } },
     paymentTerm: { sortBy: 'name', sortOrder: 'asc', select: { id: true, name: true } },
     paymentMode: { filters: { codeType: 'PaymentMode' }, sortBy: 'codeValue', sortOrder: 'asc', select: { id: true, codeValue: true } },
@@ -139,10 +140,26 @@ export class PoFormComponent implements OnInit {
     totalAmount: [{ value: 0, disabled: true }]
   });
 
-  isReadOnly = false;
+  // ── Inputs / outputs ───────────────────────────────────────────────
+  /** ID of the PO to load (for edit or view modes) */
+  @Input() editId: string | null = null;
+  /** Alternate alias for PO ID */
+  @Input() poId: string | null = null;
+  /** Read-only view flag */
+  @Input() viewOnly = false;
+  /** Read-only flag */
+  @Input() isReadOnly = false;
+  /** When true the form is embedded in a dialog — disables router navigation */
+  @Input() isModal = false;
+  /** Whether to show form bottom action buttons (save, submit, cancel) */
+  @Input() showActions = true;
+  /** Emitted after a successful save/submit when running in modal mode */
+  @Output() saved = new EventEmitter<void>();
+  /** Emitted when the user cancels while in modal mode */
+  @Output() cancelled = new EventEmitter<void>();
+
   showDetailForm = false;
   readonly minDate = new Date();
-  poId: string | null = null;
   editingDetailIndex: number | null = null;
   private returnUrl = '/procurement/po';
 
@@ -150,6 +167,7 @@ export class PoFormComponent implements OnInit {
     branch: null as Option | null,
     deliveryStore: null as Option | null,
     vendor: null as Option | null,
+    itemNature: null as Option | null,
     itemGroup: null as Option | null,
     paymentTerm: null as Option | null,
     paymentMode: null as Option | null,
@@ -162,10 +180,18 @@ export class PoFormComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    const info = (window.history.state?.info ?? {}) as { initialValue?: { id?: string }; returnUrl?: string; viewOnly?: boolean };
-    this.poId = info.initialValue?.id ?? null;
-    this.returnUrl = info.returnUrl || this.returnUrl;
-    this.isReadOnly = Boolean(info.viewOnly);
+    const idFromInput = this.editId || this.poId;
+    const readOnlyFromInput = this.isReadOnly || this.viewOnly;
+
+    if (!this.isModal) {
+      const info = (window.history.state?.info ?? {}) as { initialValue?: { id?: string }; returnUrl?: string; viewOnly?: boolean };
+      this.poId = idFromInput || info.initialValue?.id || null;
+      this.returnUrl = info.returnUrl || this.returnUrl;
+      this.isReadOnly = readOnlyFromInput || Boolean(info.viewOnly);
+    } else {
+      this.poId = idFromInput || null;
+      this.isReadOnly = readOnlyFromInput;
+    }
 
     this.form.controls.itemGroupId.valueChanges.subscribe(() => this.clearItemGroupDependencies());
     this.detailForm.get('itemSubGroupId')?.valueChanges.subscribe(() => {
@@ -176,6 +202,24 @@ export class PoFormComponent implements OnInit {
 
     if (this.poId) this.load(this.poId);
     if (this.isReadOnly) this.form.disable({ emitEvent: false });
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    const idChanged = changes['editId'] || changes['poId'];
+    if (idChanged && !idChanged.firstChange) {
+      const newId = this.editId || this.poId;
+      if (newId && newId !== this.poId) {
+        this.poId = newId;
+        this.load(newId);
+      }
+    }
+    if (changes['viewOnly'] || changes['isReadOnly']) {
+      this.isReadOnly = this.isReadOnly || this.viewOnly;
+      if (this.isReadOnly) {
+        this.form.disable({ emitEvent: false });
+      }
+      this.cdr.markForCheck();
+    }
   }
 
   itemSubGroupPayload(): Record<string, unknown> {
@@ -499,6 +543,7 @@ export class PoFormComponent implements OnInit {
       branch: null,
       deliveryStore: null,
       vendor: null,
+      itemNature: null,
       itemGroup: null,
       paymentTerm: null,
       paymentMode: null,
@@ -527,14 +572,22 @@ export class PoFormComponent implements OnInit {
     request.subscribe({
       next: (res: any) => {
         this.utility.showSuccess(res?.message || (isSubmit ? 'Submitted successfully' : 'Saved successfully'));
-        this.cancel();
+        if (this.isModal) {
+          this.saved.emit();
+        } else {
+          this.cancel();
+        }
       },
       error: (err: any) => this.utility.showError(err?.error?.message || 'An error occurred while saving PO')
     });
   }
 
   cancel(): void {
-    this.router.navigateByUrl(this.returnUrl);
+    if (this.isModal) {
+      this.cancelled.emit();
+    } else {
+      this.router.navigateByUrl(this.returnUrl);
+    }
   }
 
   private load(id: string): void {
@@ -543,6 +596,7 @@ export class PoFormComponent implements OnInit {
         branch: { select: { id: true, nameCode: true, branchName: true, branchCode: true, stateId: true } },
         deliveryStore: { select: { id: true, storeName: true } },
         vendor: { select: { id: true, nameCode: true, name: true, address1: true, stateId: true } },
+        itemNature: { select: { id: true, codeValue: true } },
         itemGroup: { select: { id: true, nameCode: true } },
         paymentTerm: { select: { id: true, name: true } },
         paymentMode: { select: { id: true, codeValue: true } },
@@ -556,8 +610,17 @@ export class PoFormComponent implements OnInit {
         }
       }
     }).subscribe({
-      next: (response) => this.patch(this.responseData(response)),
-      error: () => this.utility.showError(this.t('errorMessages.formInvalid'))
+      next: (response) => {
+        this.patch(this.responseData(response));
+        if (this.isReadOnly) {
+          this.form.disable({ emitEvent: false });
+        }
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.utility.showError(this.t('errorMessages.formInvalid'));
+        this.cdr.markForCheck();
+      }
     });
   }
 
@@ -568,6 +631,7 @@ export class PoFormComponent implements OnInit {
       branch: data.branch ?? null,
       deliveryStore: data.deliveryStore ?? null,
       vendor: data.vendor ?? null,
+      itemNature: data.itemNature ?? null,
       itemGroup: data.itemGroup ?? null,
       paymentTerm: data.paymentTerm ?? null,
       paymentMode: data.paymentMode ?? null,
@@ -598,6 +662,7 @@ export class PoFormComponent implements OnInit {
     (data.PODetails ?? []).forEach((row: any) => this.addDetail(row));
     this.updateSrNumbers();
     this.calculateHeaderAmount();
+    this.cdr.markForCheck();
   }
 
   private payload(): any {

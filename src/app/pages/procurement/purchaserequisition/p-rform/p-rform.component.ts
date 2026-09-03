@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnInit, Output, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, inject } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
@@ -51,6 +51,7 @@ interface Requisition {
     prDetails?: Detail[];
     department?: Option;
     priority?: Option;
+    status?: Option;
     requiredBranch?: Option;
     itemGroup?: Option;
 }
@@ -63,11 +64,12 @@ interface Requisition {
     styleUrl: './p-rform.component.scss',
     changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class PRFormComponent implements OnInit {
+export class PRFormComponent implements OnInit, OnChanges {
     private readonly fb = inject(FormBuilder);
     private readonly router = inject(Router);
     private readonly service = inject(ProcurementService);
     private readonly utility = inject(UtilityService);
+    private readonly cdr = inject(ChangeDetectorRef);
     readonly translationService = inject(TranslationService);
     readonly t = this.translationService.translate.bind(this.translationService);
     readonly endpoints = {
@@ -111,6 +113,19 @@ export class PRFormComponent implements OnInit {
         justification: [''],
         remarks: ['']
     });
+
+    // ── Inputs / outputs ───────────────────────────────────────────────
+    /** ID of the purchase requisition to load (for edit or view modes) */
+    @Input() editId: string | null = null;
+    /** Alternate alias for requisition ID */
+    @Input() requisitionId: string | null = null;
+    /** Read-only view flag */
+    @Input() viewOnly = false;
+    /** Read-only flag */
+    @Input() isReadOnly = false;
+    /** Whether to show form bottom action buttons (save, submit, cancel) */
+    @Input() showActions = true;
+
     // ── Modal mode inputs / outputs ────────────────────────────────────
     /** When true the form is embedded in a dialog — disables router navigation */
     @Input() isModal = false;
@@ -132,21 +147,37 @@ export class PRFormComponent implements OnInit {
     @Output() cancelled = new EventEmitter<void>();
     // ────────────────────────────────────────────────────────────────────
 
-    isReadOnly = false;
     showDetailForm = false;
     readonly minDate = new Date();
-    requisitionId: string | null = null;
     editingDetailIndex: number | null = null;
     private returnUrl = '/procurement/purchaserequisition';
     selected = { department: null as Option | null, priority: null as Option | null, branch: null as Option | null, itemGroup: null as Option | null };
 
     ngOnInit(): void {
-        // In modal mode we skip history.state and rely on @Input() prefill values
+        const idFromInput = this.editId || this.requisitionId;
+        const readOnlyFromInput = this.isReadOnly || this.viewOnly;
+
         if (!this.isModal) {
-            const info = (window.history.state?.info ?? {}) as { initialValue?: { id?: string }; returnUrl?: string; viewOnly?: boolean };
-            this.requisitionId = info.initialValue?.id ?? null;
+            const info = (window.history.state?.info ?? {}) as { initialValue?: any; returnUrl?: string; viewOnly?: boolean };
+            this.requisitionId = idFromInput || info.initialValue?.id || null;
             this.returnUrl = info.returnUrl || this.returnUrl;
-            this.isReadOnly = Boolean(info.viewOnly);
+            this.isReadOnly = readOnlyFromInput || Boolean(info.viewOnly);
+
+            if (!this.isReadOnly && info.initialValue) {
+                const statusVal =
+                    info.initialValue.status?.codeValue ||
+                    (typeof info.initialValue.status === 'string' ? info.initialValue.status : '') ||
+                    info.initialValue.statusName ||
+                    info.initialValue.statusCodeValue ||
+                    '';
+                const normalized = String(statusVal).trim().toLowerCase().replace(/[\s_-]+/g, ' ');
+                if (['submitted', 'approved', 'partially approved', 'rfq created'].includes(normalized)) {
+                    this.isReadOnly = true;
+                }
+            }
+        } else {
+            this.requisitionId = idFromInput || null;
+            this.isReadOnly = readOnlyFromInput;
         }
 
         this.form.controls.itemGroupId.valueChanges.subscribe(() => this.clearItemGroupDependencies());
@@ -164,6 +195,24 @@ export class PRFormComponent implements OnInit {
         }
 
         if (this.isReadOnly) this.form.disable({ emitEvent: false });
+    }
+
+    ngOnChanges(changes: SimpleChanges): void {
+        const idChanged = changes['editId'] || changes['requisitionId'];
+        if (idChanged && !idChanged.firstChange) {
+            const newId = this.editId || this.requisitionId;
+            if (newId && newId !== this.requisitionId) {
+                this.requisitionId = newId;
+                this.load(newId);
+            }
+        }
+        if (changes['viewOnly'] || changes['isReadOnly']) {
+            this.isReadOnly = this.isReadOnly || this.viewOnly;
+            if (this.isReadOnly) {
+                this.form.disable({ emitEvent: false });
+            }
+            this.cdr.markForCheck();
+        }
     }
 
     /** Applies @Input() prefill values to the form (modal mode only) */
@@ -424,6 +473,7 @@ export class PRFormComponent implements OnInit {
                 include: {
                     department: { select: { id: true, nameCode: true } },
                     priority: { select: { id: true, codeValue: true } },
+                    status: { select: { id: true, codeValue: true } },
                     requiredBranch: { select: { id: true, nameCode: true } },
                     itemGroup: { select: { id: true, nameCode: true } },
                     prDetails: {
@@ -434,7 +484,30 @@ export class PRFormComponent implements OnInit {
                     }
                 }
             })
-            .subscribe({ next: (response) => this.patch(this.responseData(response)), error: () => this.utility.showError(this.t('errorMessages.formInvalid')) });
+            .subscribe({
+                next: (response) => {
+                    const data = this.responseData(response);
+                    const statusVal =
+                        data?.status?.codeValue ||
+                        (typeof (data as any)?.status === 'string' ? (data as any).status : '') ||
+                        (data as any)?.statusName ||
+                        (data as any)?.statusCodeValue ||
+                        '';
+                    const normalized = String(statusVal).trim().toLowerCase().replace(/[\s_-]+/g, ' ');
+                    if (['submitted', 'approved', 'partially approved', 'rfq created'].includes(normalized)) {
+                        this.isReadOnly = true;
+                    }
+                    this.patch(data);
+                    if (this.isReadOnly) {
+                        this.form.disable({ emitEvent: false });
+                    }
+                    this.cdr.markForCheck();
+                },
+                error: () => {
+                    this.utility.showError(this.t('errorMessages.formInvalid'));
+                    this.cdr.markForCheck();
+                }
+            });
     }
     private patch(data: Requisition): void {
         this.selected = { department: data.department ?? null, priority: data.priority ?? null, branch: data.requiredBranch ?? null, itemGroup: data.itemGroup ?? null };
@@ -454,6 +527,7 @@ export class PRFormComponent implements OnInit {
         this.details.clear();
         (data.prDetails ?? []).forEach((detail) => this.addDetail(detail));
         this.calculateTotal();
+        this.cdr.markForCheck();
     }
     private clearItemGroupDependencies(): void {
         this.details.controls.forEach((row) => row.patchValue({ itemSubGroupId: null, itemSubGroupOption: null, itemId: null, itemOption: null, itemCode: '', uom: '', preferredVendorId: null }, { emitEvent: false }));
