@@ -94,7 +94,7 @@ export const GLOBAL_ROUTES: Routes = [
   {
     path: 'menu-master/menu-master-form',
     data: { breadcrumb: 'Menu Master Form' },
-    loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
+    loadComponent: () => import('./menu-master/menu-master-form/menu-master-form.component').then((m) => m.MenuMasterFormComponent),
     canActivate: [FormAccessGuard]
   },
   {
