@@ -353,10 +353,9 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
           this.cdr.markForCheck();
         });
     }
-    if (changes['pmScheduleLoaded'] && changes['pmScheduleLoaded'].currentValue === true) {
-      this.syncDriverComplaintsToWorkList();
-    }
-    if (changes['pmLoading'] && changes['pmLoading'].currentValue === false && changes['pmLoading'].previousValue === true) {
+    const scheduleJustLoaded = changes['pmScheduleLoaded'] && changes['pmScheduleLoaded'].currentValue === true;
+    const loadingJustFinished = changes['pmLoading'] && changes['pmLoading'].currentValue === false && changes['pmLoading'].previousValue === true;
+    if (scheduleJustLoaded || loadingJustFinished) {
       this.syncDriverComplaintsToWorkList();
     }
     if (changes['showPmFormPanel'] || changes['editingPmIndex']) {
@@ -389,17 +388,26 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
         .map(ctrl => ctrl.get('workItemId')?.value)
     );
 
-    // 2. Remove any items in Maintenances (formArray) that came from driver complaints but are no longer active/selected
+    // 2. Remove any items in Maintenances (formArray) that came from driver complaints but:
+    //    a) are no longer active/selected in driverComplaints, OR
+    //    b) already exist as an active preventive work item (preventive schedule takes precedence)
     for (let i = this.formArray.length - 1; i >= 0; i--) {
       const ctrl = this.formArray.at(i);
       const isComplaintItem = ctrl.get('remarks')?.value === 'From Driver Complaint';
       const workItemId = ctrl.get('workItemId')?.value;
-      if (isComplaintItem && !activeComplaintWorkItemIds.has(workItemId)) {
-        this.formArray.removeAt(i);
+      if (isComplaintItem) {
+        const hasPreventive = this.formArray.controls.some(
+          c => !c.get('isRemoved')?.value && c.get('isPreventive')?.value === true && c.get('workItemId')?.value === workItemId
+        );
+        if (!activeComplaintWorkItemIds.has(workItemId) || hasPreventive) {
+          this.formArray.removeAt(i);
+        }
       }
     }
 
-    // 3. Find active complaint items to add — separate into new vs already-covered
+    // 3. Process active complaints with moveToWorkList:
+    //    - If the work item exists in preventive work items: ignore it, don't add to list, collect for duplicate warning dialog
+    //    - If not in preventive work items: do NOT show in warning dialog, add to list if not already present
     const newComplaintControls: any[] = [];
     const alreadyCoveredItems: { workItemName: string; workGroupName: string; coveredBy: 'preventive' | 'workList' }[] = [];
 
@@ -408,33 +416,50 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
       const workItemId = ctrl.get('workItemId')?.value;
       if (!workItemId) return;
 
-      const existingInList = this.formArray.controls.find(
-        pmCtrl => !pmCtrl.get('isRemoved')?.value && pmCtrl.get('workItemId')?.value === workItemId
+      // Check if this work item exists as an active preventive work item
+      const preventiveItem = this.formArray.controls.find(
+        pmCtrl => !pmCtrl.get('isRemoved')?.value && pmCtrl.get('isPreventive')?.value === true && pmCtrl.get('workItemId')?.value === workItemId
       );
 
-      if (existingInList) {
-        // Already present (either from preventive API or a prior manual row) — collect for dialog
-        const coveredBy = existingInList.get('isPreventive')?.value === true ? 'preventive' : 'workList';
-        const workGroupName = existingInList.get('workGroupName')?.value
+      if (preventiveItem) {
+        // Exists in preventive work items -> ignore complaint, do NOT add to list, show in warning modal
+        const workGroupName = preventiveItem.get('workGroupName')?.value
           || ctrl.get('workGroupName')?.value || '';
-        const workItemName = existingInList.get('workItemName')?.value
+        const workItemName = preventiveItem.get('workItemName')?.value
           || ctrl.get('workItemName')?.value || workItemId;
-        alreadyCoveredItems.push({ workItemName, workGroupName, coveredBy });
+
+        const alreadyAdded = alreadyCoveredItems.some(item => item.workItemName === workItemName);
+        if (!alreadyAdded) {
+          alreadyCoveredItems.push({ workItemName, workGroupName, coveredBy: 'preventive' });
+        }
       } else {
-        newComplaintControls.push(ctrl);
+        // Does NOT exist in preventive work items -> do NOT show in warning modal!
+        // Check if it's already in the work list (from a prior sync or manual entry)
+        const alreadyInList = this.formArray.controls.some(
+          pmCtrl => !pmCtrl.get('isRemoved')?.value && pmCtrl.get('workItemId')?.value === workItemId
+        );
+
+        if (!alreadyInList) {
+          newComplaintControls.push(ctrl);
+        }
       }
     });
 
-    // Show the info dialog after a second once step 4 is properly loaded
+    // Show the warning dialog only when complaints collide with preventive schedule items
+    if (this.duplicateModalTimeout) {
+      clearTimeout(this.duplicateModalTimeout);
+      this.duplicateModalTimeout = null;
+    }
+
     if (alreadyCoveredItems.length > 0) {
       this.duplicateComplaintItems.set(alreadyCoveredItems);
-      if (this.duplicateModalTimeout) {
-        clearTimeout(this.duplicateModalTimeout);
-      }
       this.duplicateModalTimeout = setTimeout(() => {
         this.showDuplicatesDialog = true;
         this.cdr.markForCheck();
       }, 1000);
+    } else {
+      this.duplicateComplaintItems.set([]);
+      this.showDuplicatesDialog = false;
     }
 
     const finishSync = () => {

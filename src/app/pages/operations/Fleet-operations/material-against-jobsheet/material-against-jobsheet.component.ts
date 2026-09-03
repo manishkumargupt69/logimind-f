@@ -323,7 +323,7 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
       ...lastFilters,
       ...extraFilters,
       status: {
-        codeValue: { in: ['Returned', 'Issued', 'Partially Issued'] }
+        codeValue: { in: ['Returned', 'Issued', 'Partially Issued', 'Return Pending'] }
       }
     };
 
@@ -629,7 +629,12 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
   }
 
   onReturnedQtyChange() {
-    // Keep existing serial numbers intact regardless of quantity changes
+    if (this.returnedQty !== null && this.returnedQty !== undefined && this.returnedQty >= 0) {
+      const floorQty = Math.floor(this.returnedQty);
+      if (this.returnSerialNos.length > floorQty) {
+        this.returnSerialNos = this.returnSerialNos.slice(0, floorQty);
+      }
+    }
   }
 
   openIssueSerialDialog() {
@@ -1213,6 +1218,31 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
     this.showReturnDialog = true;
   }
 
+  getToBeReturnedQty(material: any): number {
+    if (!material) return 0;
+    const val = material.toBeReturnedQty ?? ((material.issuedQty ?? 0) - (material.consumedQty ?? 0));
+    return Math.max(0, Number(val) || 0);
+  }
+
+  getReturnQtyError(): string {
+    if (!this.selectedMaterialForReturn) return '';
+    if (this.returnedQty === null || this.returnedQty === undefined) {
+      return this.t('errorMessages.returnedQtyRequired', 'Returned quantity is required and must be greater than 0');
+    }
+    if (this.returnedQty <= 0) {
+      return this.t('errorMessages.enterValidReturnedQty', 'Please enter a valid returned quantity.');
+    }
+    const maxAllowed = this.getToBeReturnedQty(this.selectedMaterialForReturn);
+    if (this.returnedQty > maxAllowed) {
+      return this.t('errorMessages.returnedQtyExceedsToBeReturned', 'Returned quantity cannot exceed to-be-returned quantity.');
+    }
+    return '';
+  }
+
+  isReturnSubmitDisabled(): boolean {
+    return this.isSubmittingReturn || !!this.getReturnQtyError();
+  }
+
   loadReturnItemByIndex(index: number): void {
     if (!this.returnItemsList || index < 0 || index >= this.returnItemsList.length) {
       return;
@@ -1220,7 +1250,7 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
     this.currentReturnIndex = index;
     this.selectedMaterialForReturn = this.returnItemsList[index];
 
-    const toBeReturned = this.selectedMaterialForReturn.toBeReturnedQty ?? 0;
+    const toBeReturned = this.getToBeReturnedQty(this.selectedMaterialForReturn);
     this.returnedQty = toBeReturned > 0 ? toBeReturned : 0;
     this.returnRemarks = '';
     this.returnSerialNos = [];
@@ -1269,19 +1299,14 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
   }
 
   confirmReturn() {
-    if (this.returnedQty === null || this.returnedQty <= 0) {
-      this.utilityService.showWarn(this.t('errorMessages.enterValidReturnedQty', 'Please enter a valid returned quantity.'));
-      return;
-    }
-
-    const toBeReturned = this.selectedMaterialForReturn.toBeReturnedQty ?? 0;
-    if (this.returnedQty > toBeReturned) {
-      this.utilityService.showWarn(this.t('errorMessages.returnedQtyExceedsToBeReturned', 'Returned quantity cannot exceed to-be-returned quantity.'));
+    const validationError = this.getReturnQtyError();
+    if (validationError) {
+      this.utilityService.showWarn(validationError);
       return;
     }
 
     if (this.requiresSerialNumber(this.selectedMaterialForReturn)) {
-      const requiredQty = Math.floor(this.returnedQty);
+      const requiredQty = Math.floor(this.returnedQty!);
       if (this.returnSerialNos.length !== requiredQty) {
         this.openReturnSerialDialog();
         return;
@@ -1295,7 +1320,7 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
 
     const payload = {
       materialAgainstJsId: this.selectedMaterialForReturn.id,
-      returnedQty: this.returnedQty,
+      returnedQty: Number(this.returnedQty),
       remarks: this.returnRemarks,
       serialNos: serialNos
     };
@@ -1357,13 +1382,39 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
     this.showConsumeDialog = true;
   }
 
+  getRemainingConsumeQty(material: any): number {
+    return this.getToBeReturnedQty(material);
+  }
+
+  getConsumeQtyError(): string {
+    if (!this.selectedMaterialForConsume) return '';
+    if (this.consumedQty === null || this.consumedQty === undefined) {
+      return this.t('errorMessages.consumedQtyRequired', 'Consumed quantity is required and must be greater than 0');
+    }
+    if (this.consumedQty <= 0) {
+      return this.t('errorMessages.enterValidQty', 'Please enter a valid positive number.');
+    }
+    const maxAllowed = this.getToBeReturnedQty(this.selectedMaterialForConsume);
+    if (this.consumedQty > maxAllowed) {
+      return this.t(
+        'errorMessages.consumedQtyExceedsToBeReturned',
+        'Consumed quantity cannot exceed to-be-returned quantity.'
+      );
+    }
+    return '';
+  }
+
+  isConsumeSubmitDisabled(): boolean {
+    return this.isSubmittingConsume || !!this.getConsumeQtyError();
+  }
+
   loadConsumeItemByIndex(index: number): void {
     if (!this.consumeItemsList || index < 0 || index >= this.consumeItemsList.length) {
       return;
     }
     this.currentConsumeIndex = index;
     this.selectedMaterialForConsume = this.consumeItemsList[index];
-    this.consumedQty = this.selectedMaterialForConsume.consumedQty ?? 0;
+    this.consumedQty = this.getToBeReturnedQty(this.selectedMaterialForConsume);
   }
 
   onPreviousConsumeItem(): void {
@@ -1386,13 +1437,18 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
       return;
     }
 
-    if (this.consumedQty === null || this.consumedQty < 0) {
-      this.utilityService.showWarn(this.t('errorMessages.enterValidQty', 'Please enter a valid positive number.'));
+    const validationError = this.getConsumeQtyError();
+    if (validationError) {
+      this.utilityService.showWarn(validationError);
       return;
     }
 
-    const issuedQty = this.selectedMaterialForConsume.issuedQty ?? 0;
-    if (this.consumedQty > issuedQty) {
+    const issuedQty = Number(this.selectedMaterialForConsume.issuedQty ?? 0);
+    const currentConsumedQty = Number(this.selectedMaterialForConsume.consumedQty ?? 0);
+    const userEnteredConsumedQty = Number(this.consumedQty);
+    const totalConsumedQty = Number((currentConsumedQty + userEnteredConsumedQty).toFixed(4));
+
+    if (totalConsumedQty > issuedQty) {
       this.utilityService.showWarn(this.t('errorMessages.consumedQtyExceedsIssued', 'Consumed quantity cannot be greater than issued quantity.'));
       return;
     }
@@ -1409,7 +1465,7 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
       materials: [
         {
           materialRequestId: this.selectedMaterialForConsume.materialRequestId || this.selectedMaterialForConsume.id,
-          consumedQty: this.consumedQty
+          consumedQty: totalConsumedQty
         }
       ]
     };
@@ -1418,6 +1474,7 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
       next: () => {
         this.utilityService.showSuccess(this.t('common.materialConsumed', 'Material consumed successfully.'));
         this.isSubmittingConsume = false;
+        this.selectedMaterialForConsume.consumedQty = totalConsumedQty;
         this.getReturnData(this.returnLastPayload);
 
         if (this.currentConsumeIndex < this.consumeItemsList.length - 1) {

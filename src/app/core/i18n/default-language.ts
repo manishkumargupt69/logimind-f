@@ -154,9 +154,14 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "removeTyreRow": "Remove Tyre Row",
         "addTyreRow": "Add Tyre Row",
         "autoFillFromLastWp": "Copy Last WP to Current WP for all tyres without conflicts",
-        "clearAllCurrentWp": "Clear Current WP on all tyres"
+        "clearAllCurrentWp": "Clear Current WP on all tyres",
+        "understood": "Understood"
     },
     "dialogs": {
+        "duplicateComplaintsTitle": "Driver Complaints Already Covered",
+        "duplicateComplaintsInfo": "The following driver complaint work items are already present in the preventive / work list and will be omitted to avoid duplication.",
+        "coveredByPreventive": "Preventive Schedule",
+        "coveredByWorkList": "Work List",
         "updateStockStatus": "Update Stock Status",
         "confirmRejectRequest": "Are you sure you want to reject the selected request(s)?",
         "copyPreventiveSchedule": "Copy Preventive Schedule",
@@ -2239,6 +2244,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "exportFailed": "Export failed.",
         "uploadFailed": "Failed to upload Excel.",
         "consumedQtyRequired": "Consumed quantity is required and must be greater than 0",
+        "returnedQtyRequired": "Returned quantity is required and must be greater than 0",
         "holdReasonRequired": "Hold reason is required",
         "mustBeStartedToEnd": "Work item must be in Started status to end it",
         "mustBeStartedOrOnHoldToEnd": "Work item must be in Started or On Hold status to end it",
@@ -2264,6 +2270,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "failedToCancelJobSheet": "Failed to cancel Job Sheet.",
         "consumedQtyExceedsIssued": "Consumed quantity cannot be greater than issued quantity.",
         "consumedQtyExceedsDifference": "Consumed quantity cannot be greater than the difference (Issued Qty - Already Consumed Qty).",
+        "consumedQtyExceedsAvailable": "Consumed quantity cannot be greater than the difference (Issued Qty - (To Be Returned + Consumed Qty)).",
+        "consumedQtyExceedsToBeReturned": "Consumed quantity cannot exceed to-be-returned quantity.",
         "cannotEditOperationallyClosedJobSheet": "Operationally Closed job sheets cannot be edited.",
         "alreadyOperationallyClosed": "Job Sheet is already operationally closed.",
         "cannotCancelOperationallyClosedJobSheet": "Operationally Closed job sheets cannot be cancelled.",
