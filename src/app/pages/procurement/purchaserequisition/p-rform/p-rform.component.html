@@ -134,6 +134,10 @@
                     <small class="p-error"
                         *ngIf="detailForm.get('estimatedCost')?.touched && detailForm.get('estimatedCost')?.invalid">{{
                         t('errorMessages.requiredMinOne') }}</small>
+                    <small *ngIf="isModal && !detailForm.get('estimatedCost')?.value"
+                        style="color: var(--orange-500); font-style: italic;">
+                        {{ t('info.toBeFilled', 'To be filled') }}
+                    </small>
                 </div>
 
                 <div class="col-span-12 sm:col-span-6 xl:col-span-3 form-field">
@@ -199,7 +203,16 @@
                         <td>{{ row.get('itemCode')?.value }}</td>
                         <td>{{ row.get('uom')?.value }}</td>
                         <td>{{ row.get('qty')?.value }}</td>
-                        <td>{{ row.get('estimatedCost')?.value }}</td>
+                        <td>
+                            <ng-container *ngIf="row.get('estimatedCost')?.value !== null && row.get('estimatedCost')?.value !== undefined && row.get('estimatedCost')?.value !== ''; else costToBeFilled">
+                                {{ row.get('estimatedCost')?.value }}
+                            </ng-container>
+                            <ng-template #costToBeFilled>
+                                <span *ngIf="isModal" style="color: var(--orange-500); font-style: italic; font-size: 0.8rem;">
+                                    {{ t('info.toBeFilled', 'To be filled') }}
+                                </span>
+                            </ng-template>
+                        </td>
                         <td>{{ row.get('totalEstimatedCost')?.value }}</td>
                         <td>{{ row.get('specifications')?.value }}</td>
                         <td>{{ row.get('justification')?.value }}</td>

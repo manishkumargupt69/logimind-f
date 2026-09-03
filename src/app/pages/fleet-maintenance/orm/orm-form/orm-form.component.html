@@ -1,12 +1,12 @@
 <div class="orm-form-container">
 
   <!-- Loading overlay -->
-  <div *ngIf="isLoading" class="flex align-items-center justify-content-center p-4">
+  <div *ngIf="isLoading || isConfigLoading" class="flex align-items-center justify-content-center p-4">
     <i class="pi pi-spin pi-spinner text-4xl text-primary"></i>
     <span class="ml-2">{{ t('info.loadingDetails', 'Loading details...') }}</span>
   </div>
 
-  <form *ngIf="!isLoading" [formGroup]="form" (ngSubmit)="onSubmit()" autocomplete="off">
+  <form *ngIf="!isLoading && !isConfigLoading" [formGroup]="form" (ngSubmit)="onSubmit()" autocomplete="off">
 
     <!-- ══════════════════════════════════════════════════════════════════
          SECTION 1 – BASIC INFORMATION
@@ -18,8 +18,8 @@
 
       <div class="grid grid-cols-12 gap-4 p-2">
 
-        <!-- Trip Sheet (Vehicle) -->
-        <div class="col-span-12 md:col-span-3">
+        <!-- Vehicle (when ORM_TRIPSHEET_REQUIRED is true: tripsheet dropdown) -->
+        <div class="col-span-12 md:col-span-3" *ngIf="ORM_TRIPSHEET_REQUIRED">
           <label class="form-field-label">
             {{ t('label.vehicle', 'Vehicle') }}
             <span class="required-star">*</span>
@@ -40,6 +40,31 @@
             class="full-width"
           ></app-lazy-dropdown>
           <small class="field-error" *ngIf="isFieldInvalid('tripSheetId')">
+            {{ t('errorMessages.vehicleRequired', 'Vehicle is required') }}
+          </small>
+        </div>
+
+        <!-- Vehicle (when ORM_TRIPSHEET_REQUIRED is false: vehicle search dropdown) -->
+        <div class="col-span-12 md:col-span-3" *ngIf="!ORM_TRIPSHEET_REQUIRED">
+          <label class="form-field-label">
+            {{ t('label.vehicle', 'Vehicle') }}
+            <span class="required-star">*</span>
+          </label>
+          <app-lazy-dropdown
+            [endpoint]="ENDPOINTS.vehicle"
+            [payload]="vehiclePayload"
+            optionLabel="vehicleNumber"
+            optionValue="id"
+            labelField="vehicleNumber"
+            [placeholder]="t('placeholder.selectVehicle', 'Select Vehicle')"
+            [disabled]="isViewMode"
+            [value]="form.get('vehicleId')?.value"
+            [selectedOptionData]="vehicleSelectedData"
+            (optionSelect)="onVehicleSelect($event)"
+            (valueChange)="form.get('vehicleId')?.setValue($event)"
+            class="full-width"
+          ></app-lazy-dropdown>
+          <small class="field-error" *ngIf="isFieldInvalid('vehicleId')">
             {{ t('errorMessages.vehicleRequired', 'Vehicle is required') }}
           </small>
         </div>
@@ -69,8 +94,8 @@
           </small>
         </div>
 
-        <!-- Trip Sheet No (read-only auto-fill) -->
-        <div class="col-span-12 md:col-span-3">
+        <!-- Trip Sheet No (read-only auto-fill, visible only if ORM_TRIPSHEET_REQUIRED is true) -->
+        <div class="col-span-12 md:col-span-3" *ngIf="ORM_TRIPSHEET_REQUIRED">
           <label class="form-field-label">
             {{ t('label.tripsheetNo', 'Trip Sheet No.') }}
           </label>
@@ -83,8 +108,8 @@
           />
         </div>
 
-        <!-- Trip Number (read-only auto-fill) -->
-        <div class="col-span-12 md:col-span-3">
+        <!-- Trip Number (read-only auto-fill, visible only if ORM_TRIPSHEET_REQUIRED is true) -->
+        <div class="col-span-12 md:col-span-3" *ngIf="ORM_TRIPSHEET_REQUIRED">
           <label class="form-field-label">
             {{ t('label.trip', 'Trip Number') }}
           </label>
@@ -97,8 +122,8 @@
           />
         </div>
 
-        <!-- Trip Status (read-only auto-fill) -->
-        <div class="col-span-12 md:col-span-3">
+        <!-- Trip Status (read-only auto-fill, visible only if ORM_TRIPSHEET_REQUIRED is true) -->
+        <div class="col-span-12 md:col-span-3" *ngIf="ORM_TRIPSHEET_REQUIRED">
           <label class="form-field-label">
             {{ t('label.tripStatus', 'Trip Status') }}
           </label>
@@ -120,7 +145,7 @@
             pInputText
             formControlName="driverName"
             class="full-width"
-            [placeholder]="t('placeholder.autofilledFromTripSheet', 'Auto-filled from Trip Sheet')"
+            [placeholder]="ORM_TRIPSHEET_REQUIRED ? t('placeholder.autofilledFromTripSheet', 'Auto-filled from Trip Sheet') : t('placeholder.autofilledFromVehicle', 'Auto-filled from Vehicle')"
             readonly
           />
         </div>
@@ -134,7 +159,7 @@
             pInputText
             formControlName="driverMobile"
             class="full-width"
-            [placeholder]="t('placeholder.autofilledFromTripSheet', 'Auto-filled from Trip Sheet')"
+            [placeholder]="ORM_TRIPSHEET_REQUIRED ? t('placeholder.autofilledFromTripSheet', 'Auto-filled from Trip Sheet') : t('placeholder.autofilledFromVehicle', 'Auto-filled from Vehicle')"
             readonly
           />
         </div>
@@ -148,7 +173,7 @@
             pInputText
             formControlName="fleetTrafficName"
             class="full-width"
-            [placeholder]="t('placeholder.autofilledFromTripSheet', 'Auto-filled from Trip Sheet')"
+            [placeholder]="ORM_TRIPSHEET_REQUIRED ? t('placeholder.autofilledFromTripSheet', 'Auto-filled from Trip Sheet') : t('placeholder.autofilledFromVehicle', 'Auto-filled from Vehicle')"
             readonly
           />
         </div>
@@ -176,7 +201,7 @@
             pInputText
             formControlName="currentGPSLocation"
             class="full-width"
-            [placeholder]="t('placeholder.autofilledFromTripSheet', 'Auto-filled from Trip Sheet')"
+            [placeholder]="ORM_TRIPSHEET_REQUIRED ? t('placeholder.autofilledFromTripSheet', 'Auto-filled from Trip Sheet') : t('placeholder.autofilledFromVehicle', 'Auto-filled from Vehicle')"
             readonly
           />
         </div>

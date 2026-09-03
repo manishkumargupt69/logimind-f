@@ -205,7 +205,12 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
             id: true,
             jobSheetNumber: true,
             locationId: true,
-            vehicleNumber: true
+            vehicleNumber: true,
+            status: {
+              select: {
+                codeValue: true
+              }
+            }
           }
         },
         item: {
@@ -271,7 +276,19 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
             codeValue: true
           }
         },
-        jobSheet: { select: { id: true, jobSheetNumber: true, locationId: true, vehicleNumber: true } },
+        jobSheet: {
+          select: {
+            id: true,
+            jobSheetNumber: true,
+            locationId: true,
+            vehicleNumber: true,
+            status: {
+              select: {
+                codeValue: true
+              }
+            }
+          }
+        },
         item: { select: { itemCode: true, itemName: true, id: true, serialNumber: true, uom: true } },
         store: { select: { id: true, storeName: true } },
         itemSubGroup: {
@@ -324,7 +341,19 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
             codeValue: true
           }
         },
-        jobSheet: { select: { id: true, jobSheetNumber: true, locationId: true, vehicleNumber: true } },
+        jobSheet: {
+          select: {
+            id: true,
+            jobSheetNumber: true,
+            locationId: true,
+            vehicleNumber: true,
+            status: {
+              select: {
+                codeValue: true
+              }
+            }
+          }
+        },
         item: { select: { itemCode: true, itemName: true, id: true, serialNumber: true, uom: true } },
         store: { select: { id: true, storeName: true } },
         itemSubGroup: {
@@ -566,6 +595,29 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
     if (row.statusCodeValue) return row.statusCodeValue;
     if (row.statusName) return row.statusName;
     return '';
+  }
+
+  isJobSheetOperationallyClosed(row: any): boolean {
+    if (!row) return false;
+    const js = row.jobSheet || row;
+    const statusVal =
+      js?.status?.codeValue ||
+      js?.status?.name ||
+      (typeof js?.status === 'string' ? js?.status : '') ||
+      js?.statusCodeValue ||
+      js?.statusName ||
+      row?.jobSheetStatus ||
+      row?.jobSheetStatusCodeValue ||
+      '';
+    const normalized = String(statusVal).toLowerCase().replace(/[\s_-]+/g, '');
+    return normalized === 'operationallyclosed' || normalized === 'closed';
+  }
+
+  isConsumeButtonEnabled(): boolean {
+    if (!this.returnLastSelectedRows || this.returnLastSelectedRows.length === 0) {
+      return false;
+    }
+    return !this.returnLastSelectedRows.some((row) => this.isJobSheetOperationallyClosed(row));
   }
 
   trackByIndex(index: number): number {
@@ -906,6 +958,16 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
   handleConsumedQtyChange(event: any, newValue: number) {
     const field = event.colDef.field;
     const row = event.data;
+
+    if (this.isJobSheetOperationallyClosed(row)) {
+      event.data[field] = event.oldValue;
+      if (event.api) event.api.applyTransaction({ update: [event.data] });
+      this.utilityService.showWarn(
+        this.t('errorMessages.cannotConsumeOperationallyClosedJobSheet', 'Cannot consume material for operationally closed job sheet.')
+      );
+      return;
+    }
+
     const issuedQty = row.issuedQty ?? 0;
 
     if (newValue > issuedQty) {
@@ -1259,7 +1321,6 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
     });
   }
 
-  // --- Consume Material Logic ---
   onConsumeMaterial(selectedRow: any) {
     const rows = Array.isArray(selectedRow) ? selectedRow : (selectedRow ? [selectedRow] : []);
     if (rows.length === 0 && this.returnLastSelectedRows.length > 0) {
@@ -1267,6 +1328,13 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
     }
     if (rows.length === 0) {
       this.utilityService.showWarn(this.t('errorMessages.selectSingleRecord', 'Please select a record.'));
+      return;
+    }
+
+    if (rows.some((r) => this.isJobSheetOperationallyClosed(r))) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.cannotConsumeOperationallyClosedJobSheet', 'Cannot consume material for operationally closed job sheet.')
+      );
       return;
     }
 
@@ -1311,6 +1379,13 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
   }
 
   confirmConsume() {
+    if (this.isJobSheetOperationallyClosed(this.selectedMaterialForConsume)) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.cannotConsumeOperationallyClosedJobSheet', 'Cannot consume material for operationally closed job sheet.')
+      );
+      return;
+    }
+
     if (this.consumedQty === null || this.consumedQty < 0) {
       this.utilityService.showWarn(this.t('errorMessages.enterValidQty', 'Please enter a valid positive number.'));
       return;

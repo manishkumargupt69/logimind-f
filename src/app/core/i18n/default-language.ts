@@ -268,6 +268,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "materialComplete": "Material Complete",
         "materialReturn": "Material Return",
         "jobSheetForm": "JobSheet Form",
+        "form": "Form",
         "visualTyreMap": "Visual Tyre Map",
         "completionChecklist": "Completion Checklist"
     },
@@ -779,6 +780,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "enterSerialNumber": "Enter Serial Number"
     },
     "label": {
+        "alreadyConsumedQty": "Already Consumed Qty",
+        "difference": "Difference",
         "sameTyre": "Same Tyre",
         "claimAmount": "Claim Amount",
         "prDate": "PR Date",
@@ -2254,6 +2257,11 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "saveFailed": "Failed to add work item.",
         "failedToCancelJobSheet": "Failed to cancel Job Sheet.",
         "consumedQtyExceedsIssued": "Consumed quantity cannot be greater than issued quantity.",
+        "consumedQtyExceedsDifference": "Consumed quantity cannot be greater than the difference (Issued Qty - Already Consumed Qty).",
+        "cannotEditOperationallyClosedJobSheet": "Operationally Closed job sheets cannot be edited.",
+        "alreadyOperationallyClosed": "Job Sheet is already operationally closed.",
+        "cannotCancelOperationallyClosedJobSheet": "Operationally Closed job sheets cannot be cancelled.",
+        "cannotConsumeOperationallyClosedJobSheet": "Cannot consume material for operationally closed job sheet.",
         "returnedQtyNotAllowedForIssued": "Returned quantity can only be updated for Returned status.",
         "failedToConsumeMaterial": "Failed to consume material.",
         "cannotReturnIssuedItem": "Return quantity can only be updated for items with status Returned.",

@@ -241,10 +241,22 @@ export class JobSheetManagmentComponent implements OnInit {
     } as any);
   }
 
+  isOperationallyClosed(item: any): boolean {
+    if (!item) return false;
+    const statusVal = item.status?.codeValue || (typeof item.status === 'string' ? item.status : '') || item.statusName || item.statusCodeValue || item.status?.name || '';
+    const normalized = String(statusVal).toLowerCase().replace(/[\s_-]+/g, '');
+    return normalized === 'operationallyclosed' || normalized === 'closed';
+  }
+
   onEditAction(item: any): void {
     if (!item) return;
     const selected = Array.isArray(item) ? item[0] : item;
     if (!selected || !selected.id) return;
+
+    if (this.isOperationallyClosed(selected)) {
+      this.utilityService.showWarn(this.t('errorMessages.cannotEditOperationallyClosedJobSheet', 'Operationally Closed job sheets cannot be edited.'));
+      return;
+    }
 
     this.router.navigate(['/fleet-maintenance/job-sheet/job-sheet-form'], {
       info: {
@@ -297,6 +309,20 @@ export class JobSheetManagmentComponent implements OnInit {
     if (!this.selectedRow) return false;
     if (Array.isArray(this.selectedRow)) return this.selectedRow.length === 1;
     return true;
+  }
+
+  get isOperationallyClosedSelected(): boolean {
+    if (!this.selectedRow) return false;
+    const selected = Array.isArray(this.selectedRow) ? this.selectedRow[0] : this.selectedRow;
+    return this.isOperationallyClosed(selected);
+  }
+
+  get isCloseButtonEnabled(): boolean {
+    return this.isSingleRowSelected && !this.isOperationallyClosedSelected;
+  }
+
+  get isCancelButtonEnabled(): boolean {
+    return this.isSingleRowSelected && !this.isOperationallyClosedSelected;
   }
 
   // ── Job Sheet Info ─────────────────────────────────────────────────────────
@@ -522,6 +548,11 @@ export class JobSheetManagmentComponent implements OnInit {
     const selected = Array.isArray(item) ? item[0] : item;
     if (!selected || !selected.id) return;
 
+    if (this.isOperationallyClosed(selected)) {
+      this.utilityService.showWarn(this.t('errorMessages.alreadyOperationallyClosed', 'Job Sheet is already operationally closed.'));
+      return;
+    }
+
     this.selectedJobSheetForClose = selected;
     this.showCloseDialog = true;
     this.loadingMaterials = true;
@@ -631,6 +662,9 @@ export class JobSheetManagmentComponent implements OnInit {
 
               const itemNameVal = m.item?.itemName || m.itemName || m.item?.nameCode || '';
               const itemCodeVal = m.item?.itemCode || m.itemCode || m.itemId || null;
+              const issuedQty = Number(m.issuedQty) || 0;
+              const alreadyConsumedQty = Number(m.consumedQty) || 0;
+              const diffQty = Math.max(0, issuedQty - alreadyConsumedQty);
 
               return {
                 id: m.materialRequestId || m.id,
@@ -640,8 +674,10 @@ export class JobSheetManagmentComponent implements OnInit {
                 itemCode: itemCodeVal,
                 uomName: resolvedUomName,
                 requiredQty: m.requiredQty ?? 0,
-                issuedQty: m.issuedQty ?? 0,
-                consumedQty: m.consumedQty ?? 0,
+                issuedQty: issuedQty,
+                alreadyConsumedQty: alreadyConsumedQty,
+                diffQty: diffQty,
+                consumedQty: 0,
                 status: m.status
               };
             });
@@ -667,6 +703,9 @@ export class JobSheetManagmentComponent implements OnInit {
 
               const itemNameVal = m.itemName || m.item?.nameCode || m.item?.itemName || '';
               const itemCodeVal = m.itemCode || m.item?.itemCode || m.itemId || null;
+              const issuedQty = Number(matched?.issuedQty ?? m.issuedQty) || 0;
+              const alreadyConsumedQty = Number(matched?.consumedQty ?? m.consumedQty) || 0;
+              const diffQty = Math.max(0, issuedQty - alreadyConsumedQty);
 
               return {
                 id: matched?.materialRequestId || m.materialRequestId || m.id,
@@ -676,8 +715,10 @@ export class JobSheetManagmentComponent implements OnInit {
                 itemCode: itemCodeVal,
                 uomName: resolvedUomName,
                 requiredQty: m.requiredQty ?? 0,
-                issuedQty: matched?.issuedQty ?? m.issuedQty ?? 0,
-                consumedQty: matched?.consumedQty ?? m.consumedQty ?? 0,
+                issuedQty: issuedQty,
+                alreadyConsumedQty: alreadyConsumedQty,
+                diffQty: diffQty,
+                consumedQty: 0,
                 status: matched?.status || m.status
               };
             });
@@ -699,9 +740,18 @@ export class JobSheetManagmentComponent implements OnInit {
       return;
     }
 
-    const exceedsIssued = this.materials.find(m => m.consumedQty > (m.issuedQty ?? 0));
+    const exceedsIssued = this.materials.find(m => (Number(m.consumedQty) || 0) > (Number(m.issuedQty) || 0));
     if (exceedsIssued) {
       this.utilityService.showError(this.t('errorMessages.consumedQtyExceedsIssued', 'Consumed quantity cannot be greater than issued quantity.'));
+      return;
+    }
+
+    const exceedsDiff = this.materials.find(m => {
+      const maxAllowed = m.diffQty !== undefined ? m.diffQty : Math.max(0, (Number(m.issuedQty) || 0) - (Number(m.alreadyConsumedQty) || 0));
+      return (Number(m.consumedQty) || 0) > maxAllowed;
+    });
+    if (exceedsDiff) {
+      this.utilityService.showError(this.t('errorMessages.consumedQtyExceedsDifference', 'Consumed quantity cannot be greater than the difference (Issued Qty - Already Consumed Qty).'));
       return;
     }
 
@@ -730,6 +780,27 @@ export class JobSheetManagmentComponent implements OnInit {
     });
   }
 
+  isConsumedQtyInvalid(mat: any): boolean {
+    if (mat.consumedQty === null || mat.consumedQty === undefined) return false;
+    const val = Number(mat.consumedQty);
+    if (isNaN(val) || val < 0) return true;
+    const maxAllowed = mat.diffQty !== undefined ? mat.diffQty : Math.max(0, (Number(mat.issuedQty) || 0) - (Number(mat.alreadyConsumedQty) || 0));
+    return val > maxAllowed;
+  }
+
+  getConsumedQtyErrorMessage(mat: any): string {
+    if (mat.consumedQty === null || mat.consumedQty === undefined) return '';
+    const val = Number(mat.consumedQty);
+    if (isNaN(val) || val < 0) {
+      return this.t('errorMessages.consumedQtyNonNegative', 'Consumed quantity must be greater than or equal to 0');
+    }
+    const maxAllowed = mat.diffQty !== undefined ? mat.diffQty : Math.max(0, (Number(mat.issuedQty) || 0) - (Number(mat.alreadyConsumedQty) || 0));
+    if (val > maxAllowed) {
+      return this.t('errorMessages.consumedQtyExceedsDifference', `Cannot exceed remaining difference (${maxAllowed})`);
+    }
+    return '';
+  }
+
   onCloseDialogHide(): void {
     this.selectedJobSheetForClose = null;
     this.materials = [];
@@ -740,6 +811,11 @@ export class JobSheetManagmentComponent implements OnInit {
   onCancelJobSheet(item: any): void {
     const selected = Array.isArray(item) ? item[0] : item;
     if (!selected || !selected.id) return;
+
+    if (this.isOperationallyClosed(selected)) {
+      this.utilityService.showWarn(this.t('errorMessages.cannotCancelOperationallyClosedJobSheet', 'Operationally Closed job sheets cannot be cancelled.'));
+      return;
+    }
 
     this.selectedJobSheetForCancel = selected;
     this.cancelRemarks = '';

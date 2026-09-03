@@ -39,7 +39,7 @@
         [button1Label]="t('buttons.returnMaterial', 'Return Material')" button1Icon="pi pi-undo"
         [button1Enable]="returnLastSelectedRows.length >= 1" (button1Function)="onReturnMaterial($event)"
         [button2Show]="true" [button2Label]="t('buttons.consumeMaterial', 'Consume Material')" button2Icon="pi pi-check-square"
-        [button2Enable]="returnLastSelectedRows.length >= 1" (button2Function)="onConsumeMaterial($event)">
+        [button2Enable]="isConsumeButtonEnabled()" (button2Function)="onConsumeMaterial($event)">
       </app-master-list>
     </p-tabPanel>
 
@@ -247,7 +247,7 @@
     <div class="flex flex-col gap-2 mt-2">
       <label class="font-medium text-gray-700">{{ t('label.returnedQty', 'Returned Qty') }} <span
           class="text-red-500">*</span></label>
-      <p-inputNumber [(ngModel)]="returnedQty" (ngModelChange)="onReturnedQtyChange()" [min]="0" [placeholder]="t('placeholder.qtyPlaceholder', 'e.g. 1')"
+      <p-inputNumber [(ngModel)]="returnedQty" [readonly]="true" (ngModelChange)="onReturnedQtyChange()" [min]="0" [placeholder]="t('placeholder.qtyPlaceholder', 'e.g. 1')"
         class="w-full" styleClass="w-full"></p-inputNumber>
     </div>
 
