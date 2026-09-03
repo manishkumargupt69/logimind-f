@@ -664,7 +664,9 @@ export class JobSheetManagmentComponent implements OnInit {
               const itemCodeVal = m.item?.itemCode || m.itemCode || m.itemId || null;
               const issuedQty = Number(m.issuedQty) || 0;
               const alreadyConsumedQty = Number(m.consumedQty) || 0;
-              const diffQty = Math.max(0, issuedQty - alreadyConsumedQty);
+              const toBeReturnedQty = m.toBeReturnedQty !== undefined && m.toBeReturnedQty !== null
+                ? Math.max(0, Number(m.toBeReturnedQty) || 0)
+                : Math.max(0, issuedQty - alreadyConsumedQty);
 
               return {
                 id: m.materialRequestId || m.id,
@@ -676,7 +678,8 @@ export class JobSheetManagmentComponent implements OnInit {
                 requiredQty: m.requiredQty ?? 0,
                 issuedQty: issuedQty,
                 alreadyConsumedQty: alreadyConsumedQty,
-                diffQty: diffQty,
+                toBeReturnedQty: toBeReturnedQty,
+                diffQty: toBeReturnedQty,
                 consumedQty: 0,
                 status: m.status
               };
@@ -705,7 +708,10 @@ export class JobSheetManagmentComponent implements OnInit {
               const itemCodeVal = m.itemCode || m.item?.itemCode || m.itemId || null;
               const issuedQty = Number(matched?.issuedQty ?? m.issuedQty) || 0;
               const alreadyConsumedQty = Number(matched?.consumedQty ?? m.consumedQty) || 0;
-              const diffQty = Math.max(0, issuedQty - alreadyConsumedQty);
+              const rawToBeReturned = matched?.toBeReturnedQty ?? m.toBeReturnedQty;
+              const toBeReturnedQty = rawToBeReturned !== undefined && rawToBeReturned !== null
+                ? Math.max(0, Number(rawToBeReturned) || 0)
+                : Math.max(0, issuedQty - alreadyConsumedQty);
 
               return {
                 id: matched?.materialRequestId || m.materialRequestId || m.id,
@@ -717,7 +723,8 @@ export class JobSheetManagmentComponent implements OnInit {
                 requiredQty: m.requiredQty ?? 0,
                 issuedQty: issuedQty,
                 alreadyConsumedQty: alreadyConsumedQty,
-                diffQty: diffQty,
+                toBeReturnedQty: toBeReturnedQty,
+                diffQty: toBeReturnedQty,
                 consumedQty: 0,
                 status: matched?.status || m.status
               };
@@ -733,33 +740,58 @@ export class JobSheetManagmentComponent implements OnInit {
     });
   }
 
+  getToBeReturnedQty(mat: any): number {
+    if (!mat) return 0;
+    const val = mat.toBeReturnedQty !== undefined && mat.toBeReturnedQty !== null
+      ? mat.toBeReturnedQty
+      : ((Number(mat.issuedQty) || 0) - (Number(mat.alreadyConsumedQty ?? mat.consumedQty) || 0));
+    return Math.max(0, Number(val) || 0);
+  }
+
+  isCloseOperationallyDisabled(): boolean {
+    if (this.submittingClose || this.loadingMaterials) return true;
+    if (!this.materials || this.materials.length === 0) return false;
+    return this.materials.some(m => this.isConsumedQtyInvalid(m));
+  }
+
   submitOperationallyClose(): void {
+    if (this.isCloseOperationallyDisabled()) return;
+
     const invalidMat = this.materials.find(m => m.consumedQty === null || m.consumedQty === undefined || m.consumedQty < 0);
     if (invalidMat) {
       this.utilityService.showError(this.t('errorMessages.consumedQtyNonNegative', 'Consumed quantity must be greater than or equal to 0'));
       return;
     }
 
-    const exceedsIssued = this.materials.find(m => (Number(m.consumedQty) || 0) > (Number(m.issuedQty) || 0));
+    const exceedsToBeReturned = this.materials.find(m => {
+      const maxAllowed = this.getToBeReturnedQty(m);
+      return (Number(m.consumedQty) || 0) > maxAllowed;
+    });
+    if (exceedsToBeReturned) {
+      this.utilityService.showError(this.t('errorMessages.consumedQtyExceedsToBeReturned', 'Consumed quantity cannot exceed to-be-returned quantity.'));
+      return;
+    }
+
+    const exceedsIssued = this.materials.find(m => {
+      const alreadyConsumed = Number(m.alreadyConsumedQty) || 0;
+      const userEntered = Number(m.consumedQty) || 0;
+      return (alreadyConsumed + userEntered) > (Number(m.issuedQty) || 0);
+    });
     if (exceedsIssued) {
       this.utilityService.showError(this.t('errorMessages.consumedQtyExceedsIssued', 'Consumed quantity cannot be greater than issued quantity.'));
       return;
     }
 
-    const exceedsDiff = this.materials.find(m => {
-      const maxAllowed = m.diffQty !== undefined ? m.diffQty : Math.max(0, (Number(m.issuedQty) || 0) - (Number(m.alreadyConsumedQty) || 0));
-      return (Number(m.consumedQty) || 0) > maxAllowed;
-    });
-    if (exceedsDiff) {
-      this.utilityService.showError(this.t('errorMessages.consumedQtyExceedsDifference', 'Consumed quantity cannot be greater than the difference (Issued Qty - Already Consumed Qty).'));
-      return;
-    }
-
     const payload = {
-      materials: this.materials.map(m => ({
-        materialRequestId: m.materialRequestId || m.id,
-        consumedQty: m.consumedQty
-      }))
+      materials: this.materials.map(m => {
+        const alreadyConsumed = Number(m.alreadyConsumedQty) || 0;
+        const userEntered = Number(m.consumedQty) || 0;
+        const totalConsumedQty = Number((alreadyConsumed + userEntered).toFixed(4));
+        return {
+          materialRequestId: m.materialRequestId || m.id,
+          consumedQty: totalConsumedQty
+        };
+      })
     };
 
     const id = this.selectedJobSheetForClose.id;
@@ -781,22 +813,26 @@ export class JobSheetManagmentComponent implements OnInit {
   }
 
   isConsumedQtyInvalid(mat: any): boolean {
-    if (mat.consumedQty === null || mat.consumedQty === undefined) return false;
+    if (!mat) return false;
+    if (mat.consumedQty === null || mat.consumedQty === undefined) return true;
     const val = Number(mat.consumedQty);
     if (isNaN(val) || val < 0) return true;
-    const maxAllowed = mat.diffQty !== undefined ? mat.diffQty : Math.max(0, (Number(mat.issuedQty) || 0) - (Number(mat.alreadyConsumedQty) || 0));
+    const maxAllowed = this.getToBeReturnedQty(mat);
     return val > maxAllowed;
   }
 
   getConsumedQtyErrorMessage(mat: any): string {
-    if (mat.consumedQty === null || mat.consumedQty === undefined) return '';
+    if (!mat) return '';
+    if (mat.consumedQty === null || mat.consumedQty === undefined) {
+      return this.t('errorMessages.consumedQtyRequired', 'Consumed quantity is required and must be greater than or equal to 0');
+    }
     const val = Number(mat.consumedQty);
     if (isNaN(val) || val < 0) {
       return this.t('errorMessages.consumedQtyNonNegative', 'Consumed quantity must be greater than or equal to 0');
     }
-    const maxAllowed = mat.diffQty !== undefined ? mat.diffQty : Math.max(0, (Number(mat.issuedQty) || 0) - (Number(mat.alreadyConsumedQty) || 0));
+    const maxAllowed = this.getToBeReturnedQty(mat);
     if (val > maxAllowed) {
-      return this.t('errorMessages.consumedQtyExceedsDifference', `Cannot exceed remaining difference (${maxAllowed})`);
+      return this.t('errorMessages.consumedQtyExceedsToBeReturned', 'Consumed quantity cannot exceed to-be-returned quantity.');
     }
     return '';
   }
