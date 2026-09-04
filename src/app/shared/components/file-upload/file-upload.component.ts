@@ -103,11 +103,11 @@ readonly t = this.translationService.translate.bind(this.translationService);
       // Map backend files (edit mode) to UploadedFile shape if needed
       this.selectedFiles = (this.existingFiles || []).map((file: any) => {
         // If already an UploadedFile (has objectURL or originalFile), return as is
-        if (file.objectURL || file.originalFile) return file;
+        if ((typeof file.objectURL === 'string' && file.objectURL) || file.originalFile) return file;
         // Infer type from extension if missing
         let inferredType = file.type || '';
         if (!inferredType && (file.attachmentUrl || file.signedUrl)) {
-          const url = file.attachmentUrl || file.signedUrl;
+          const url = this.getFileUrl(file);
           // Remove query params
           const baseUrl = url.split('?')[0];
           const ext = baseUrl.split('.').pop()?.toLowerCase();
@@ -124,12 +124,8 @@ readonly t = this.translationService.translate.bind(this.translationService);
         const fileSize = file.size && file.size > 0 ? file.size : 1;
         // Ensure objectURL is set to a valid image URL if available, else fallback to a placeholder
         let objectURL = '';
-        if (file.signedUrl) {
-          objectURL = file.signedUrl;
-        } else if (file.attachmentUrl) {
-          objectURL = file.attachmentUrl;
-        } else if (file.url) {
-          objectURL = file.url;
+        if (this.getFileUrl(file)) {
+          objectURL = this.getFileUrl(file);
         } else {
           // Fallback placeholder image (optional: replace with your own placeholder if needed)
           objectURL = 'https://via.placeholder.com/150?text=No+Image';
@@ -141,12 +137,12 @@ readonly t = this.translationService.translate.bind(this.translationService);
           type: inferredType,
           lastModified: file.lastModified || 0,
           objectURL: objectURL,
-          signedUrl: file.signedUrl,
+          signedUrl: this.getFileUrl(file),
           originalFile: null,
           documentType: file.documentType,
           documentNumber: file.documentNumber || file.documentName,
           description: file.description,
-          attachmentUrl: file.attachmentUrl
+          attachmentUrl: this.getFileUrl(file)
         };
       });
       // Clear cache when files change
@@ -271,7 +267,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
       // Infer type from extension if missing
       let inferredType = file.type || '';
       if (!inferredType && (file.attachmentUrl || file.signedUrl)) {
-        const url = file.attachmentUrl || file.signedUrl;
+        const url = this.getFileUrl(file);
         // Remove query params
         const baseUrl = url.split('?')[0];
         const ext = baseUrl.split('.').pop()?.toLowerCase();
@@ -292,13 +288,13 @@ readonly t = this.translationService.translate.bind(this.translationService);
         size: fileSize,
         type: inferredType,
         lastModified: file.lastModified || 0,
-        objectURL: file.signedUrl || file.attachmentUrl || '',
-        signedUrl: file.signedUrl,
+        objectURL: this.getFileUrl(file),
+        signedUrl: this.getFileUrl(file),
         originalFile: null,
         documentType: file.documentType,
         documentNumber: file.documentNumber || file.documentName,
         description: file.description,
-        attachmentUrl: file.attachmentUrl
+        attachmentUrl: this.getFileUrl(file)
       };
     });
     // this.emitFilesChange();
@@ -576,7 +572,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
   // Preview functionality
   previewFile(file: UploadedFile) {
     // Always prefer signedUrl for preview if present
-    let previewUrl = file.signedUrl || file.objectURL || file.attachmentUrl || '';
+    const previewUrl = this.getFileUrl(file);
     // If file is from backend and has no type, try to infer type from extension
     if (!file.type && file.name) {
       const ext = file.name.split('.').pop()?.toLowerCase();
@@ -603,7 +599,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
   }
 
   downloadFile(file: UploadedFile) {
-    const downloadUrl = file?.signedUrl || file?.objectURL || file?.attachmentUrl;
+    const downloadUrl = this.getFileUrl(file);
     if (downloadUrl) {
       const link = document.createElement('a');
       link.href = downloadUrl;
@@ -616,11 +612,21 @@ readonly t = this.translationService.translate.bind(this.translationService);
 
 
   // Utility methods
+  private getFileUrl(file: any): string {
+    const rawUrl = file?.signedUrl || file?.objectURL || file?.attachmentUrl || file?.url;
+    if (typeof rawUrl === 'string') return rawUrl;
+    if (rawUrl && typeof rawUrl === 'object') {
+      const nestedUrl = rawUrl.signedUrl || rawUrl.attachmentUrl || rawUrl.url;
+      return typeof nestedUrl === 'string' ? nestedUrl : '';
+    }
+    return '';
+  }
+
   isImageFile(file: UploadedFile): boolean {
     if (!file) return false;
     const name = file.name || '';
     const type = file.type || '';
-    const url = file.signedUrl || file.objectURL || file.attachmentUrl || '';
+    const url = this.getFileUrl(file);
     const ext = name.split('.').pop()?.toLowerCase() || '';
     return type.startsWith('image/') || ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp', 'svg'].includes(ext) || /\.(jpeg|jpg|gif|png|webp|svg)/i.test(url);
   }
@@ -629,7 +635,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
     if (!file) return false;
     const name = file.name || '';
     const type = file.type || '';
-    const url = file.signedUrl || file.objectURL || file.attachmentUrl || '';
+    const url = this.getFileUrl(file);
     const ext = name.split('.').pop()?.toLowerCase() || '';
     return type === 'application/pdf' || type.includes('pdf') || ext === 'pdf' || url.toLowerCase().includes('.pdf');
   }
@@ -638,14 +644,14 @@ readonly t = this.translationService.translate.bind(this.translationService);
     if (!file) return false;
     const name = file.name || '';
     const type = file.type || '';
-    const url = file.signedUrl || file.objectURL || file.attachmentUrl || '';
+    const url = this.getFileUrl(file);
     const ext = name.split('.').pop()?.toLowerCase() || '';
     return ['doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx'].includes(ext) || type.includes('word') || type.includes('document') || type.includes('excel') || type.includes('spreadsheet') || type.includes('msword') || type.includes('officedocument');
   }
 
   getDocViewerUrl(file: UploadedFile): SafeResourceUrl | null {
     if (!file) return null;
-    const url = file.signedUrl || file.objectURL || file.attachmentUrl || '';
+    const url = this.getFileUrl(file);
     if (url.startsWith('http://') || url.startsWith('https://')) {
       const viewerUrl = `https://docs.google.com/viewer?url=${encodeURIComponent(url)}&embedded=true`;
       return this.sanitizer.bypassSecurityTrustResourceUrl(viewerUrl);

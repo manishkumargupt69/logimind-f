@@ -14,4 +14,20 @@ export class OrderManagementService {
     return this.apiClient.post(DEPS_ENDPOINTS.GET_ALL, payload);
   }
 
+  addDeps(payload: any): Observable<any> {
+    return this.apiClient.post(DEPS_ENDPOINTS.ADD, payload);
+  }
+
+  updateDeps(id: string, payload: any): Observable<any> {
+    return this.apiClient.put(`${DEPS_ENDPOINTS.UPDATE}/${id}`, payload);
+  }
+
+  detailDeps(id: string, payload?: any): Observable<any> {
+    return this.apiClient.post(`${DEPS_ENDPOINTS.GET_DETAIL}/${id}`, payload);
+  }
+
+  deleteDeps(ids: string[]): Observable<any> {
+    return this.apiClient.delete(DEPS_ENDPOINTS.DELETE, 'api', { body: ids });
+  }
+
 }

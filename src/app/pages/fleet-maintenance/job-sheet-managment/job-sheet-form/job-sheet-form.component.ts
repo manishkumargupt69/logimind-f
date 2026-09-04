@@ -3084,9 +3084,24 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         }
 
         if (!this.isReadOnly) {
-          const existingWorkItemIds = new Set(
+          const apiWorkItemIds = new Set(
+            (items || []).map((apiItem: any) => apiItem.workItemId || apiItem.workItem?.id).filter(Boolean)
+          );
+
+          // If a driver complaint row was previously added for a work item that is returned by preventive API,
+          // remove the driver complaint row so the preventive item can be added cleanly.
+          for (let i = this.preventiveMaintenances.length - 1; i >= 0; i--) {
+            const ctrl = this.preventiveMaintenances.at(i);
+            const isComplaintItem = ctrl.get('remarks')?.value === 'From Driver Complaint';
+            const workItemId = ctrl.get('workItemId')?.value;
+            if (isComplaintItem && workItemId && apiWorkItemIds.has(workItemId)) {
+              this.preventiveMaintenances.removeAt(i);
+            }
+          }
+
+          const existingManualWorkItemIds = new Set(
             this.preventiveMaintenances.controls
-              .filter(c => !c.get('isPreventive')?.value) // track non-preventive items already present
+              .filter(c => !c.get('isPreventive')?.value && c.get('remarks')?.value !== 'From Driver Complaint')
               .map(c => c.get('workItemId')?.value)
               .filter(Boolean)
           );
@@ -3099,8 +3114,8 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
             const workGroupName: string = apiItem.workGroup?.description || '';
             const workItemName: string = apiItem.workItem?.nameCode || apiItem.workItem?.itemName || '';
 
-            // Skip if already in list as a non-preventive row with same workItemId
-            if (workItemId && existingWorkItemIds.has(workItemId)) return;
+            // Skip if already in list as a manual row with same workItemId
+            if (workItemId && existingManualWorkItemIds.has(workItemId)) return;
 
             // Skip if already in the preventive list (avoid duplicates on resync of saved data)
             const alreadyInPm = this.preventiveMaintenances.controls.some(

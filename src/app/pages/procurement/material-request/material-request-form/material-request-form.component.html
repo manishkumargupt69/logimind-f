@@ -165,22 +165,22 @@
     </div>
 </form>
 
-<div class="dynamic-form-sticky-actions split-actions mt-8 flex justify-end gap-2">
+<div *ngIf="showActions && !isReadOnly" class="dynamic-form-sticky-actions split-actions mt-8 flex justify-end gap-2">
     <div class="sticky-actions-left flex gap-2 flex-grow justify-start">
-        <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-outlined p-button-primary" (click)="cancel()">
+        <button pButton type="button" class="p-button p-button-outlined p-button-primary" (click)="cancel()">
             <i class="pi pi-times mr-1"></i> {{ t('buttons.cancel', 'Cancel') }}
         </button>
-        <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-outlined p-button-secondary" (click)="resetDetailForm()">
+        <button pButton type="button" class="p-button p-button-outlined p-button-secondary" (click)="resetDetailForm()">
             <i class="pi pi-refresh mr-1"></i> {{ t('buttons.reset', 'Reset') }}
         </button>
     </div>
 
     <div class="sticky-actions-right flex gap-2">
-        <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-primary" (click)="submit(false)">
+        <button pButton type="button" class="p-button p-button-primary" (click)="submit(false)">
             <i class="pi pi-save mr-1"></i>
             {{ requestId ? t('buttons.update', 'Update') : t('buttons.save', 'Save') }}
         </button>
-        <button *ngIf="!isReadOnly && !requestId" pButton type="button" class="p-button p-button-primary" (click)="submit(true)">
+        <button *ngIf="!requestId" pButton type="button" class="p-button p-button-primary" (click)="submit(true)">
             <i class="pi pi-send mr-1"></i>
             {{ t('buttons.submit', 'Submit') }}
         </button>

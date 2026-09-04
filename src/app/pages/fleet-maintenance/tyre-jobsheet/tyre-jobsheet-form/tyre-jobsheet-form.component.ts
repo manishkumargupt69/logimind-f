@@ -52,6 +52,7 @@ import { CheckboxModule } from 'primeng/checkbox';
 import { TextareaModule } from 'primeng/textarea';
 import { MessageService, ConfirmationService } from 'primeng/api';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { SelectButtonModule } from 'primeng/selectbutton';
 import { TraceTyreComponent } from '../../trace-tyre/trace-tyre.component';
 import {
   VEHICLE_CONFIGURATIONS,
@@ -133,6 +134,7 @@ const EMPTY_STATUS_META: TyreStatusMeta = { cssClass: 'status-empty', label: 'Em
     CheckboxModule,
     TextareaModule,
     ConfirmDialogModule,
+    SelectButtonModule,
     TraceTyreComponent
   ],
   providers: [MessageService, ConfirmationService],
@@ -239,6 +241,10 @@ export class TyreJobsheetFormComponent implements OnInit {
 
   // State Signals
   activeView = signal<'form' | 'visual'>('form');
+  readonly viewOptions = computed(() => [
+    { label: this.t('tabs.form', 'Form'), value: 'form', icon: 'pi pi-file' },
+    { label: this.t('tabs.visualTyreMap', 'Visual Tyre Map'), value: 'visual', icon: 'pi pi-sitemap' }
+  ]);
   isViewOnly = signal<boolean>(false);
   isEditMode = signal<boolean>(false);
   isLoading = signal<boolean>(false);
@@ -1024,8 +1030,10 @@ export class TyreJobsheetFormComponent implements OnInit {
   }
 
   switchView(view: 'form' | 'visual'): void {
-    this.activeView.set(view);
-    this.cdr.markForCheck();
+    if (view) {
+      this.activeView.set(view);
+      this.cdr.markForCheck();
+    }
   }
 
   openChecklist(): void {
