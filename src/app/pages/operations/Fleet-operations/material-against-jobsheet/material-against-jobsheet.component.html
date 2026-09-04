@@ -39,7 +39,7 @@
         [button1Label]="t('buttons.returnMaterial', 'Return Material')" button1Icon="pi pi-undo"
         [button1Enable]="returnLastSelectedRows.length >= 1" (button1Function)="onReturnMaterial($event)"
         [button2Show]="true" [button2Label]="t('buttons.consumeMaterial', 'Consume Material')" button2Icon="pi pi-check-square"
-        [button2Enable]="returnLastSelectedRows.length >= 1" (button2Function)="onConsumeMaterial($event)">
+        [button2Enable]="isConsumeButtonEnabled()" (button2Function)="onConsumeMaterial($event)">
       </app-master-list>
     </p-tabPanel>
 
@@ -247,8 +247,12 @@
     <div class="flex flex-col gap-2 mt-2">
       <label class="font-medium text-gray-700">{{ t('label.returnedQty', 'Returned Qty') }} <span
           class="text-red-500">*</span></label>
-      <p-inputNumber [(ngModel)]="returnedQty" (ngModelChange)="onReturnedQtyChange()" [min]="0" [placeholder]="t('placeholder.qtyPlaceholder', 'e.g. 1')"
-        class="w-full" styleClass="w-full"></p-inputNumber>
+      <p-inputNumber [(ngModel)]="returnedQty" (ngModelChange)="onReturnedQtyChange()" [min]="0"
+        [placeholder]="t('placeholder.qtyPlaceholder', 'e.g. 1')"
+        class="w-full" styleClass="w-full" [ngClass]="{'ng-invalid ng-dirty': !!getReturnQtyError()}"></p-inputNumber>
+      <small class="text-red-500 text-xs mt-1" *ngIf="getReturnQtyError()">
+        {{ getReturnQtyError() }}
+      </small>
     </div>
 
     <!-- Serial Numbers (if item requires serial number) -->
@@ -290,7 +294,7 @@
         <button pButton type="button" [label]="t('buttons.cancel', 'Cancel')" icon="pi pi-times"
           class="p-button-secondary" (click)="showReturnDialog = false" [disabled]="isSubmittingReturn"></button>
         <button pButton type="button" [label]="t('buttons.submit', 'Submit')" icon="pi pi-check" class="p-button-primary"
-          (click)="confirmReturn()" [loading]="isSubmittingReturn"></button>
+          (click)="confirmReturn()" [loading]="isSubmittingReturn" [disabled]="isReturnSubmitDisabled()"></button>
       </div>
     </div>
   </ng-template>
@@ -394,14 +398,22 @@
       <div class="col-span-5 font-medium text-gray-600">{{ t('label.consumedQty', 'Consumed Qty') }}</div>
       <div class="col-span-1 text-center">:</div>
       <div class="col-span-6 font-semibold">{{ selectedMaterialForConsume.consumedQty || 0 }}</div>
+
+      <div class="col-span-5 font-medium text-gray-600">{{ t('label.toBeReturnedQty', 'To Be Returned Qty') }}</div>
+      <div class="col-span-1 text-center">:</div>
+      <div class="col-span-6 font-semibold font-bold text-blue-700">{{ getConsumeToBeReturnedDisplay(selectedMaterialForConsume) }}</div>
     </div>
 
     <!-- Input Fields -->
     <div class="flex flex-col gap-2 mt-2">
       <label class="font-medium text-gray-700">{{ t('label.consumedQty', 'Consumed Qty') }} <span
           class="text-red-500">*</span></label>
-      <p-inputNumber [(ngModel)]="consumedQty" [min]="0" [max]="selectedMaterialForConsume.issuedQty || 0" [placeholder]="t('placeholder.enterConsumedQty', 'Enter consumed quantity')"
-        class="w-full" styleClass="w-full"></p-inputNumber>
+      <p-inputNumber [(ngModel)]="consumedQty" [min]="0"
+        [placeholder]="t('placeholder.enterConsumedQty', 'Enter consumed quantity')"
+        class="w-full" styleClass="w-full" [ngClass]="{'ng-invalid ng-dirty': !!getConsumeQtyError()}"></p-inputNumber>
+      <small class="text-red-500 text-xs mt-1" *ngIf="getConsumeQtyError()">
+        {{ getConsumeQtyError() }}
+      </small>
     </div>
   </div>
 
@@ -420,7 +432,7 @@
         <button pButton type="button" [label]="t('buttons.cancel', 'Cancel')" icon="pi pi-times"
           class="p-button-secondary" (click)="showConsumeDialog = false" [disabled]="isSubmittingConsume"></button>
         <button pButton type="button" [label]="t('buttons.submit', 'Submit')" icon="pi pi-check" class="p-button-primary"
-          (click)="confirmConsume()" [loading]="isSubmittingConsume"></button>
+          (click)="confirmConsume()" [loading]="isSubmittingConsume" [disabled]="isConsumeSubmitDisabled()"></button>
       </div>
     </div>
   </ng-template>

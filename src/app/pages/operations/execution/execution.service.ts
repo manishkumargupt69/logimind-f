@@ -30,4 +30,8 @@ export class ExecutionService {
         return this.apiClient.put(`${TRIP_EXECUTION_ENDPOINTS.UPDATE}/${routeSegmentId}`, data);
     }
 
+    updateCnPodStatus(cnId: string, data: FormData): Observable<any> {
+        return this.apiClient.put(`${TRIP_EXECUTION_ENDPOINTS.POD_STATUS}/${cnId}`, data);
+    }
+
 }

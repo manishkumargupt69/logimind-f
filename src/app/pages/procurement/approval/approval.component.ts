@@ -28,6 +28,10 @@ import { RepairOrderFormComponent } from '@/pages/fleet-maintenance/tyre-fleet-m
 import { TripExpensesFormComponent } from '@/pages/operations/Fleet-operations/trip-expenses/trip-expenses-form/trip-expenses-form.component';
 import { GatePassFormComponent } from '@/pages/fleet-maintenance/tyre-fleet-managment/gate-pass/gate-pass-form/gate-pass-form.component';
 import { OrderBillFormComponent } from '@/pages/fleet-maintenance/tyre-fleet-managment/order-bill-form/order-bill-form.component';
+import { PRFormComponent } from '../purchaserequisition/p-rform/p-rform.component';
+import { PoFormComponent } from '../po/po-form/po-form.component';
+import { MaterialRequestFormComponent } from '../material-request/material-request-form/material-request-form.component';
+import { SessionContextService } from '@/core/session/session-context.service';
 
 @Component({
   selector: 'app-approval',
@@ -53,6 +57,9 @@ import { OrderBillFormComponent } from '@/pages/fleet-maintenance/tyre-fleet-man
     TripExpensesFormComponent,
     GatePassFormComponent,
     OrderBillFormComponent,
+    PRFormComponent,
+    PoFormComponent,
+    MaterialRequestFormComponent,
     TableModule],
   templateUrl: './approval.component.html',
   styleUrl: './approval.component.scss',
@@ -70,6 +77,7 @@ export class ApprovalComponent implements OnInit, OnDestroy {
   private roleManagementService = inject(RoleManagementService);
   private route = inject(ActivatedRoute);
   private jobSheetService = inject(JobSheetFormService);
+  private sessionContext = inject(SessionContextService, { optional: true });
   private destroy$ = new Subject<void>();
 
   showAddApproval = true;
@@ -94,6 +102,16 @@ export class ApprovalComponent implements OnInit, OnDestroy {
   loadingJobSheetDetails = false;
   jobSheetMaterials: any[] = [];
   isJobSheetMaterialsInvalid = false;
+  currentJobSheetRow: any = null;
+
+  // Raise PR modal state
+  showRaisePrModal = false;
+  prPrefillDate: Date = new Date();
+  prPrefillBranchId: string | null = null;
+  prPrefillBranchOption: { id: string; nameCode: string } | null = null;
+  prPrefillItemGroupId: string | null = null;
+  prPrefillItemGroupOption: { id: string; nameCode: string } | null = null;
+  prPrefillDetails: any[] = [];
 
   // Table & Data Properties
   rowData: any[] = [];
@@ -194,12 +212,12 @@ export class ApprovalComponent implements OnInit, OnDestroy {
           break;
 
         case 'po':
-          documentId = this.selectedHyperlinkRow.poId;
+          documentId = this.selectedHyperlinkRow.poId || this.selectedHyperlinkRow.purchaseOrderId || this.selectedHyperlinkRow.documentId || this.selectedHyperlinkRow.id;
           this.masterType = 'po';
           break;
 
         case 'pr':
-          documentId = this.selectedHyperlinkRow.prId;
+          documentId = this.selectedHyperlinkRow.prId || this.selectedHyperlinkRow.purchaseRequisitionId || this.selectedHyperlinkRow.requisitionId || this.selectedHyperlinkRow.documentId || this.selectedHyperlinkRow.id;
           this.masterType = 'PR';
           break;
 
@@ -247,6 +265,14 @@ export class ApprovalComponent implements OnInit, OnDestroy {
         case 'jobsheet':
           documentId = this.selectedHyperlinkRow.jobSheetId;
           // this.masterType = 'jobsheet';
+          break;
+
+        case 'materialrequest':
+        case 'material request':
+        case 'material_request':
+        case 'mr':
+          documentId = this.selectedHyperlinkRow.materialRequestId || this.selectedHyperlinkRow.mrId || this.selectedHyperlinkRow.documentId || this.selectedHyperlinkRow.id;
+          this.masterType = 'MaterialRequest';
           break;
 
         case 'repair order':
@@ -330,7 +356,7 @@ export class ApprovalComponent implements OnInit, OnDestroy {
     this.selectedId = id;
 
     const docTypeCode = row?.documentType?.codeValue || '';
-    if (docTypeCode.toLowerCase() === 'jobsheet') {
+    if (this.isJobSheetDoc(row)) {
       const jobSheetId = row?.jobSheetId;
       if (!jobSheetId) {
         this.utilityService.showError('No valid Job Sheet ID found for approval.');
@@ -342,9 +368,12 @@ export class ApprovalComponent implements OnInit, OnDestroy {
       this.jobSheetMaterials = [];
       this.isJobSheetMaterialsInvalid = false;
       this.remarks = '';
+      this.currentJobSheetRow = row;
 
       const payload = {
         select: {
+          "locationId": true,
+          "locationName": true,
           materialRequirements: {
             where: {
               status: 'Pending'
@@ -382,6 +411,14 @@ export class ApprovalComponent implements OnInit, OnDestroy {
         next: (response) => {
           this.loadingJobSheetDetails = false;
           const detail = response?.data?.data || response?.data || response || {};
+          // Merge location from the detail response so openRaisePrModal can read it
+          if (detail.locationId) {
+            this.currentJobSheetRow = {
+              ...this.currentJobSheetRow,
+              locationId: detail.locationId,
+              locationName: detail.locationName ?? this.currentJobSheetRow?.locationName ?? null
+            };
+          }
           const materialsList = detail?.materialRequirements || detail?.materials || [];
           this.jobSheetMaterials = materialsList.map((m: any) => {
             const itemName = m.itemName || m.item?.nameCode || m.item?.itemName || 'Unknown Item';
@@ -394,7 +431,15 @@ export class ApprovalComponent implements OnInit, OnDestroy {
               itemName,
               requiredQty,
               availableQty,
-              approvedQty
+              approvedQty,
+              // Preserve full nested data for PR prefill
+              itemGroupId: m.itemGroupId ?? null,
+              itemGroup: m.itemGroup ?? null,
+              itemSubGroupId: m.itemSubGroupId ?? null,
+              itemSubGroup: m.itemSubGroup ?? null,
+              itemId: m.itemId ?? null,
+              item: m.item ?? null,
+              uom: m.uom ?? m.item?.uom ?? null
             };
           });
           this.validateJobSheetMaterials();
@@ -403,6 +448,84 @@ export class ApprovalComponent implements OnInit, OnDestroy {
           this.loadingJobSheetDetails = false;
           this.showJobSheetApprovalDialog = false;
           this.utilityService.showError('Failed to fetch Job Sheet details.');
+        }
+      });
+    } else if (this.isMaterialRequestDoc(row)) {
+      const materialRequestId = row?.materialRequestId || row?.mrId || row?.documentId || row?.id;
+      if (!materialRequestId) {
+        this.utilityService.showError('No valid Material Request ID found for approval.');
+        return;
+      }
+      this.dialogType = 'approve';
+      this.showJobSheetApprovalDialog = true;
+      this.loadingJobSheetDetails = true;
+      this.jobSheetMaterials = [];
+      this.isJobSheetMaterialsInvalid = false;
+      this.remarks = '';
+      this.currentJobSheetRow = row;
+
+      const payload = {
+        include: {
+          department: { select: { id: true, nameCode: true, name: true } },
+          store: { select: { id: true, storeName: true } },
+          itemGroup: { select: { id: true, nameCode: true, itemGroupName: true } },
+          materialRequestDetails: {
+            include: {
+              itemSubGroup: { select: { id: true, nameCode: true, itemSubGroupName: true } },
+              item: { select: { id: true, nameCode: true, itemCode: true, uom: true, itemName: true, itemDescription: true } }
+            }
+          }
+        }
+      };
+
+      this.process_Service.detailMaterialRequest(materialRequestId, payload).subscribe({
+        next: (response) => {
+          this.loadingJobSheetDetails = false;
+          const detail = response?.data?.data || response?.data || response || {};
+          const locationId = detail.store?.locationId || detail.locationId || this.currentJobSheetRow?.locationId || this.sessionContext?.branchId() || null;
+          const locationName = detail.store?.storeName || detail.locationName || this.currentJobSheetRow?.locationName || null;
+          if (locationId) {
+            this.currentJobSheetRow = {
+              ...this.currentJobSheetRow,
+              locationId,
+              locationName
+            };
+          }
+          if (detail.itemGroupId || detail.itemGroup) {
+            this.currentJobSheetRow = {
+              ...this.currentJobSheetRow,
+              itemGroupId: detail.itemGroupId || detail.itemGroup?.id,
+              itemGroup: detail.itemGroup
+            };
+          }
+          const materialsList = detail?.materialRequestDetails || detail?.materials || detail?.details || [];
+          this.jobSheetMaterials = materialsList.map((m: any) => {
+            const itemName = m.itemName || m.item?.nameCode || m.item?.itemName || 'Unknown Item';
+            const requiredQty = m.requestedQty ?? m.requiredQty ?? 0;
+            const availableQty = m.availableQty ?? m.stockQty ?? 0;
+            const approvedQty = m.approvedQty || requiredQty;
+
+            return {
+              id: m.id,
+              itemName,
+              requiredQty,
+              availableQty,
+              approvedQty,
+              itemGroupId: m.itemGroupId ?? detail.itemGroupId ?? null,
+              itemGroup: m.itemGroup ?? detail.itemGroup ?? null,
+              itemSubGroupId: m.itemSubGroupId ?? null,
+              itemSubGroup: m.itemSubGroup ?? null,
+              itemId: m.itemId ?? null,
+              item: m.item ?? null,
+              uom: m.uom ?? m.item?.uom ?? null
+            };
+          });
+          this.validateJobSheetMaterials();
+        },
+        error: (err) => {
+          this.loadingJobSheetDetails = false;
+          this.showJobSheetApprovalDialog = false;
+          this.utilityService.showError('Failed to fetch Material Request details.');
         }
       });
     } else {
@@ -475,7 +598,7 @@ export class ApprovalComponent implements OnInit, OnDestroy {
       remarks: this.remarks
     };
 
-    if (docTypeCode.toLowerCase() === 'jobsheet') {
+    if (this.isJobSheetDoc(row) || this.isMaterialRequestDoc(row)) {
       payload.materialApprovals = [];
     } else {
       payload.approvedAmount = this.dialogType === 'approve' ? this.approvalAmount : 0;
@@ -590,10 +713,109 @@ export class ApprovalComponent implements OnInit, OnDestroy {
     this.isJobSheetMaterialsInvalid = false;
     this.remarks = '';
     this.selectedId = '';
+    this.currentJobSheetRow = null;
+  }
+
+  openRaisePrModal(material: any): void {
+    const row = this.currentJobSheetRow;
+    const today = new Date();
+    this.prPrefillDate = today;
+
+    // Branch (location) from job sheet or material request
+    const locationId = row?.locationId ?? this.sessionContext?.branchId() ?? null;
+    const locationName = row?.locationName ?? null;
+    if (locationId) {
+      this.prPrefillBranchId = locationId;
+      this.prPrefillBranchOption = locationName ? { id: locationId, nameCode: locationName } : null;
+    } else {
+      this.prPrefillBranchId = null;
+      this.prPrefillBranchOption = null;
+    }
+
+    // Item Group from the clicked material or row
+    if (material?.itemGroupId && (material?.itemGroup?.nameCode || material?.itemGroup?.itemGroupName)) {
+      this.prPrefillItemGroupId = material.itemGroupId;
+      this.prPrefillItemGroupOption = { id: material.itemGroupId, nameCode: material.itemGroup.nameCode || material.itemGroup.itemGroupName };
+    } else if (row?.itemGroupId && (row?.itemGroup?.nameCode || row?.itemGroupName)) {
+      this.prPrefillItemGroupId = row.itemGroupId;
+      this.prPrefillItemGroupOption = { id: row.itemGroupId, nameCode: row.itemGroup?.nameCode || row.itemGroupName };
+    } else {
+      this.prPrefillItemGroupId = null;
+      this.prPrefillItemGroupOption = null;
+    }
+
+    // Pre-build one detail row from the clicked material
+    if (material?.itemSubGroupId && material?.itemId) {
+      this.prPrefillDetails = [{
+        itemSubGroupId: material.itemSubGroupId,
+        itemId: material.itemId,
+        itemCode: material.item?.itemCode ?? null,
+        uom: material.item?.uom ?? material.uom ?? null,
+        preferredVendorId: material.item?.preferredVendorId ?? null,
+        qty: material.requiredQty ?? null,
+        estimatedCost: null,
+        itemSubGroup: material.itemSubGroup
+          ? { id: material.itemSubGroup.id, nameCode: material.itemSubGroup.nameCode }
+          : null,
+        item: material.item
+          ? { id: material.item.id, nameCode: material.item.nameCode, itemCode: material.item.itemCode, uom: material.item.uom, preferredVendorId: material.item.preferredVendorId }
+          : null
+      }];
+    } else {
+      this.prPrefillDetails = [];
+    }
+
+    this.showRaisePrModal = true;
+  }
+
+  closeRaisePrModal(): void {
+    this.showRaisePrModal = false;
+    this.prPrefillBranchId = null;
+    this.prPrefillBranchOption = null;
+    this.prPrefillItemGroupId = null;
+    this.prPrefillItemGroupOption = null;
+    this.prPrefillDetails = [];
   }
 
   getDialogHeader(): string {
     return this.dialogType === 'approve' ? 'Approval Remarks' : 'Rejection Remarks';
+  }
+
+  getMaterialApprovalDialogHeader(): string {
+    const docName = this.currentJobSheetRow?.documentName ? ` - ${this.currentJobSheetRow.documentName}` : '';
+    if (this.isMaterialRequestDoc(this.currentJobSheetRow)) {
+      return this.t('dialogs.materialRequestApproval', 'Material Request Approval') + docName;
+    }
+    return this.t('dialogs.jobSheetApproval', 'Job Sheet Approval') + docName;
+  }
+
+  getLoadingDetailsMessage(): string {
+    if (this.isMaterialRequestDoc(this.currentJobSheetRow)) {
+      return this.t('info.loadingMaterialRequestDetails', 'Loading material request details...');
+    }
+    return this.t('info.loadingDetails', 'Loading job sheet details...');
+  }
+
+  getEmptyMaterialsMessage(): string {
+    if (this.isMaterialRequestDoc(this.currentJobSheetRow)) {
+      return this.t('info.noMaterialsInRequest', 'No materials found for this material request.');
+    }
+    return this.t('info.noMaterialsRequired', 'No materials required for this job sheet.');
+  }
+
+  isMaterialRequestType(type: string): boolean {
+    const cleaned = (type || '').toLowerCase().replace(/[\s_-]/g, '');
+    return cleaned === 'materialrequest' || cleaned === 'mr';
+  }
+
+  isMaterialRequestDoc(row: any): boolean {
+    const code = (row?.documentType?.codeValue || this.fromPage || '').toLowerCase().replace(/[\s_-]/g, '');
+    return code === 'materialrequest' || code === 'mr';
+  }
+
+  isJobSheetDoc(row: any): boolean {
+    const code = (row?.documentType?.codeValue || this.fromPage || '').toLowerCase().replace(/[\s_-]/g, '');
+    return code === 'jobsheet';
   }
 
   isApprovalAmountInvalid(): boolean {

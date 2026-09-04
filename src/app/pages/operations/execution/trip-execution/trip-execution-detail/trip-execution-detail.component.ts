@@ -25,8 +25,9 @@ import { SimpleDocumentUploadComponent } from '@/shared/components/simple-docume
 import { ExecutionService } from '../../execution.service';
 import { TripService } from '@/pages/masterData/fleet/trip/trip.service';
 import { HubManagementService } from '@/pages/operations/hub-management/hub.service';
-import { QUICK_CODE_ENDPOINTS } from '@/apiEndPoint';
+import { QUICK_CODE_ENDPOINTS, GHU_ENDPOINTS } from '@/apiEndPoint';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
+import { TripPodUploadDialogComponent } from './components/trip-pod-upload-dialog/trip-pod-upload-dialog.component';
 
 type TripExecutionActionType = 'ARRIVE' | 'LOAD' | 'UNLOAD' | 'DEPARTURE';
 
@@ -119,15 +120,20 @@ interface TripExecutionLoadData {
   loadDateTime: string;
   loadQty: number;
   remarks: string;
-  ghus?: Array<{ cnId: string; ghuId: string; ghuNumber: string; }>;
+  ghus?: Array<{
+    cnId: string;
+    ghuId?: string;
+    serialNo?: string;
+    ghuName?: string;
+  }>;
 }
 
 interface TripExecutionUnloadData {
   cnNumber: string;
   unloadDateTime: string;
   unloadQty: number;
-  podOk: boolean;
-  podStatus: 'OK' | 'NOT_OK';
+  podOk?: boolean;
+  podStatus?: 'OK' | 'NOT_OK';
   podDocuments?: Array<{
     id?: string;
     documentType?: string;
@@ -137,7 +143,12 @@ interface TripExecutionUnloadData {
     cnNumber?: string;
   }>;
   remarks: string;
-  ghus?: Array<{ cnId: string; ghuId: string; ghuNumber: string; }>;
+  ghus?: Array<{
+    cnId: string;
+    ghuId?: string;
+    serialNo?: string;
+    ghuName?: string;
+  }>;
 }
 
 interface TripExecutionActionConfig {
@@ -172,11 +183,22 @@ interface GhuRowItem {
   ghuId: string;
   ghuNumber: string;
   ghuName: string;
+  ghuNameCode?: string;
   cnId: string;
   cnNumber: string;
   totalPackages?: number;
   consignment: TripExecutionConsignment;
   routeSegment: TripRouteSegment;
+}
+
+export interface ExcessGhuItem {
+  id: string;
+  ghuSl: string;
+  ghuId?: string;
+  ghuName: string;
+  selectedGhuOption?: any;
+  cnNumber: string;
+  cnId: string;
 }
 
 @Component({
@@ -198,12 +220,12 @@ interface GhuRowItem {
     TooltipModule,
     ToggleSwitchModule,
     TagModule,
-    FileUploadComponent,
     SimpleDocumentUploadComponent,
     CheckboxModule,
     DropdownModule,
     SelectButtonModule,
     LazyDropdownComponent,
+    TripPodUploadDialogComponent,
   ],
   templateUrl: './trip-execution-detail.component.html',
   styleUrl: './trip-execution-detail.component.scss',
@@ -292,6 +314,23 @@ export class TripExecutionDetailComponent implements OnInit {
   ghuHistoryList = signal<any[]>([]);
   activeHistoryImage = signal<string | null>(null);
 
+  // GHU lazy dropdown endpoint and payload
+  ghuLazyEndpoint = GHU_ENDPOINTS.GET_ALL;
+  readonly ghuLazyPayload = {
+    page: 1,
+    limit: 100,
+    sortBy: 'nameCode',
+    sortOrder: 'asc',
+    select: {
+      ghuCode: { select: { itemName: true, serialNumber: true } },
+      id: true,
+      code: true,
+      description: true,
+      nameCode: true,
+      uom: true
+    }
+  };
+
   imageUploadConfig: FileUploadConfig = {
     maxFileSize: 5,
     allowedFileTypes: ['.jpg', '.jpeg', '.png'],
@@ -301,6 +340,26 @@ export class TripExecutionDetailComponent implements OnInit {
     showDelete: true,
     viewMode: 'grid'
   };
+
+  readonly podFileUploadConfig: FileUploadConfig = {
+    maxFileSize: 10,
+    allowedFileTypes: ['.pdf', '.doc', '.docx', '.jpg', '.jpeg', '.png', '.xlsx', '.xls'],
+    multipleFiles: true,
+    showPreview: true,
+    showDownload: true,
+    showDelete: true,
+    viewMode: 'both',
+    groupByDocumentType: true
+  };
+  podDocType: string | null = 'CN';
+
+  // Dedicated POD Dialog state
+  showDedicatedPodDialog = signal<boolean>(false);
+  selectedPodCnNumber = signal<string>('');
+  selectedPodCnId = signal<string>('');
+  selectedPodExistingFiles = signal<UploadedFile[]>([]);
+  selectedPodInitialOk = signal<boolean>(true);
+  podSubmittedByCn = signal<Map<string, boolean>>(new Map());
 
   // POD Upload dialog state
   showPodUploadDialog = signal<boolean>(false);
@@ -315,6 +374,8 @@ export class TripExecutionDetailComponent implements OnInit {
   tripExecutionActionForm!: FormGroup<{
     eventDateTime: FormControl<Date | null>;
     remarks: FormControl<string | null>;
+    bulkQty: FormControl<number | null>;
+    bulkPodOk: FormControl<boolean | null>;
     items: FormArray<TripExecutionItemFormGroup>;
   }>;
 
@@ -365,12 +426,13 @@ export class TripExecutionDetailComponent implements OnInit {
     this.tripExecutionActionForm = this.fb.group({
       eventDateTime: this.fb.control<Date | null>(null),
       remarks: this.fb.control<string | null>(''),
+      bulkQty: this.fb.control<number | null>(null),
+      bulkPodOk: this.fb.control<boolean | null>(false),
       items: this.fb.array<TripExecutionItemFormGroup>([])
     });
   }
 
   ngOnInit(): void {
-    this.loadDepsQuickCodes();
     this.tripId = this.route.snapshot.paramMap.get('id') || this.route.snapshot.queryParams['tripId'];
     if (this.tripId) {
       this.fetchTripDetails(this.tripId);
@@ -537,7 +599,11 @@ export class TripExecutionDetailComponent implements OnInit {
     this.cdr.markForCheck();
   }
 
-  onViewModeChange(mode: 'CN' | 'GHU'): void {
+  onViewModeChange(mode: 'CN' | 'GHU' | null): void {
+    if (!mode) {
+      this.cdr.markForCheck();
+      return;
+    }
     if (mode === 'GHU' && !this.hasArrivedAtSegment()) {
       this.utilityService.showWarn(this.t('errorMessages.arriveFirstForGhu', 'Please complete ARRIVE first before using GHU mode.'));
       setTimeout(() => this.selectedViewMode.set('CN'), 0);
@@ -546,7 +612,11 @@ export class TripExecutionDetailComponent implements OnInit {
     this.selectedViewMode.set(mode);
   }
 
-  onGhuViewModeChange(mode: 'LOAD' | 'UNLOAD'): void {
+  onGhuViewModeChange(mode: 'LOAD' | 'UNLOAD' | null): void {
+    if (!mode) {
+      this.cdr.markForCheck();
+      return;
+    }
     this.ghuViewMode.set(mode);
     this.selectedPendingGhus.set(new Set());
     this.selectedScannedGhus.set(new Set());
@@ -592,17 +662,178 @@ export class TripExecutionDetailComponent implements OnInit {
     return Array.from(map.values());
   }
 
-  getGhuObjectsForConsignment(consignment: TripExecutionConsignment, routeSegment?: TripRouteSegment | null): Array<{ id: string; number: string; name: string }> {
+  isLastSegment(routeSegment: TripRouteSegment | null = this.selectedSegment()): boolean {
+    if (!routeSegment || this.routeSegments.length === 0) return false;
+    const lastSeg = this.routeSegments[this.routeSegments.length - 1];
+    return this.getRouteSegmentId(routeSegment) === this.getRouteSegmentId(lastSeg);
+  }
+
+  isDeliveryLeg(routeSegment: TripRouteSegment | null = this.selectedSegment()): boolean {
+    if (!routeSegment) return false;
+    const seg = routeSegment as any;
+    const segLeg = seg?.legBehavior;
+    const tripLeg = this.selectedTrip?.legBehavior;
+    const isDeliveryValue = (val: any) => {
+      if (!val) return false;
+      if (Array.isArray(val)) {
+        return val.some((v) => String(v).trim().toLowerCase().includes('delivery'));
+      }
+      return String(val).trim().toLowerCase().includes('delivery');
+    };
+    return isDeliveryValue(segLeg) || isDeliveryValue(tripLeg) || !this.isLastSegment(routeSegment);
+  }
+
+  isCnUnloaded(consignment: TripExecutionConsignment, routeSegment: TripRouteSegment | null = this.selectedSegment()): boolean {
+    if (!routeSegment) return false;
+    const cnNumber = this.getConsignmentNumber(consignment);
+    const events: any[] = routeSegment.operationEvents || [];
+    const hasUnloadEvent = events.some((e) => e.eventType === 'UNLOAD' && (e.cnNumber === cnNumber || e.cnNumber === null));
+    if (hasUnloadEvent) return true;
+
+    const isUnloadCn = (routeSegment.unloadCns || []).some((cn) => this.getConsignmentNumber(cn) === cnNumber);
+    if (isUnloadCn && (routeSegment.unloadEndAt || routeSegment.unloadStartAt)) {
+      return true;
+    }
+
+    return false;
+  }
+
+  isPodButtonVisible(consignment: TripExecutionConsignment, routeSegment: TripRouteSegment | null = this.selectedSegment()): boolean {
+    if (!routeSegment) return false;
+    if (!this.isDeliveryLeg(routeSegment) || !this.isCnUnloaded(consignment, routeSegment)) {
+      return false;
+    }
+    if (this.isPodSubmittedForCn(consignment, routeSegment)) {
+      return false;
+    }
+    return true;
+  }
+
+  isPodSubmittedForCn(consignment: TripExecutionConsignment, routeSegment: TripRouteSegment | null = this.selectedSegment()): boolean {
+    const cnNumber = this.getConsignmentNumber(consignment);
+    if (!cnNumber) return false;
+
+    if (this.podSubmittedByCn().has(cnNumber)) {
+      return true;
+    }
+
+    const rec = consignment as any;
+    if (rec?.podStatusId || rec?.podStatusDetails?.id) {
+      return true;
+    }
+
+    if (routeSegment) {
+      const unloadCns = (routeSegment.unloadCns || []) as any[];
+      const matchedUnload = unloadCns.find(c => this.getConsignmentNumber(c) === cnNumber);
+      if (matchedUnload?.podStatusId || matchedUnload?.podStatusDetails?.id) {
+        return true;
+      }
+
+      const loadCns = (routeSegment.loadCns || []) as any[];
+      const matchedLoad = loadCns.find(c => this.getConsignmentNumber(c) === cnNumber);
+      if (matchedLoad?.podStatusId || matchedLoad?.podStatusDetails?.id) {
+        return true;
+      }
+
+      const events: any[] = routeSegment.operationEvents || [];
+      const hasPodDocInEvents = events.some((e) =>
+        (e.cnNumber === cnNumber || e.cnNumber === null) &&
+        ((Array.isArray(e.podDocuments) && e.podDocuments.length > 0) || e.eventType === 'POD')
+      );
+      if (hasPodDocInEvents) return true;
+    }
+
+    const cnRec = this.getConsignmentByNumber(cnNumber) as any;
+    if (cnRec?.podStatusId || cnRec?.podStatusDetails?.id || cnRec?.podDocuments?.length > 0) {
+      return true;
+    }
+
+    return false;
+  }
+
+  isDepartureDisabled(routeSegment: TripRouteSegment | null = this.selectedSegment()): boolean {
+    if (!routeSegment) return false;
+    if (this.isDeliveryLeg(routeSegment)) {
+      const unloadCns = routeSegment.unloadCns || [];
+      if (unloadCns.length > 0) {
+        return unloadCns.some(cn => !this.isPodSubmittedForCn(cn, routeSegment));
+      }
+    }
+    return false;
+  }
+
+  getDepartureTooltip(routeSegment: TripRouteSegment | null = this.selectedSegment()): string {
+    if (!routeSegment) return '';
+    if (this.isDeliveryLeg(routeSegment)) {
+      const unloadCns = routeSegment.unloadCns || [];
+      const missingCns = unloadCns.filter(cn => !this.isPodSubmittedForCn(cn, routeSegment));
+      if (missingCns.length > 0) {
+        return this.t(
+          'errorMessages.podMissingBeforeDeparture',
+          'Departure cannot proceed. Please upload POD for all unloaded consignments: {cns}'
+        ).replace('{cns}', missingCns.map(cn => this.getConsignmentNumber(cn)).join(', '));
+      }
+    }
+    return this.t('buttons.departure', 'Departure');
+  }
+
+  openDedicatedPodDialogForCn(consignment: TripExecutionConsignment): void {
+    const cnNumber = this.getConsignmentNumber(consignment);
+    const cnRec = this.getConsignmentByNumber(cnNumber);
+    const cnId = cnRec?.cnId || (cnRec as any)?.id || '';
+
+    this.selectedPodCnNumber.set(cnNumber);
+    this.selectedPodCnId.set(cnId);
+    this.selectedPodExistingFiles.set(this.podFilesByCn.get(cnNumber) || []);
+    this.selectedPodInitialOk.set(true);
+    this.showDedicatedPodDialog.set(true);
+    this.cdr.markForCheck();
+  }
+
+  onDedicatedPodSaved(event: { cnId: string; cnNumber: string; podOk: boolean; podStatus: 'OK' | 'NOT_OK'; files: UploadedFile[] }): void {
+    const map = new Map(this.podSubmittedByCn());
+    map.set(event.cnNumber, true);
+    this.podSubmittedByCn.set(map);
+
+    const updateCnList = (list: any[]) => {
+      list?.forEach(cn => {
+        if (this.getConsignmentNumber(cn) === event.cnNumber) {
+          cn.podStatusId = cn.podStatusId || 'temp_saved';
+          cn.podStatus = event.podStatus;
+          cn.podStatusValue = event.podStatus;
+        }
+      });
+    };
+    if (this.selectedSegment()) {
+      updateCnList(this.selectedSegment()!.unloadCns as any);
+      updateCnList(this.selectedSegment()!.loadCns as any);
+    }
+
+    this.podFilesByCn.set(event.cnNumber, event.files);
+    this.refreshTripDetails();
+    this.cdr.markForCheck();
+  }
+
+  onDedicatedPodClosed(): void {
+    this.showDedicatedPodDialog.set(false);
+    this.cdr.markForCheck();
+  }
+
+  getGhuObjectsForConsignment(consignment: TripExecutionConsignment, routeSegment?: TripRouteSegment | null): Array<{ id: string; number: string; name: string; nameCode: string }> {
     const cnNum = this.getConsignmentNumber(consignment);
     let details: any[] = [];
     let serials: any[] = [];
     let rootGhuName = '';
+    let rootGhuCode = '';
+    let rootGhuNameCode = '';
 
     if (typeof consignment === 'object' && consignment !== null) {
       const rec = consignment as any;
       details = rec.ghuDetails || rec.serialDetails || [];
       serials = rec.serials || rec.serialNumbers || rec.ghus || rec.ghuList || [];
       rootGhuName = rec.ghuName || '';
+      rootGhuCode = rec.ghuCode || '';
+      rootGhuNameCode = rec.ghuNameCode || (rootGhuName && rootGhuCode ? `${rootGhuName} (${rootGhuCode})` : rootGhuName);
     }
 
     if (!details?.length && !serials?.length && routeSegment) {
@@ -612,25 +843,32 @@ export class TripExecutionDetailComponent implements OnInit {
         details = matched.ghuDetails || matched.serialDetails || [];
         serials = matched.serials || matched.serialNumbers || matched.ghus || matched.ghuList || [];
         if (!rootGhuName) rootGhuName = matched.ghuName || '';
+        if (!rootGhuCode) rootGhuCode = matched.ghuCode || '';
+        if (!rootGhuNameCode) rootGhuNameCode = matched.ghuNameCode || (rootGhuName && rootGhuCode ? `${rootGhuName} (${rootGhuCode})` : rootGhuName);
       }
     }
 
     if (Array.isArray(details) && details.length > 0) {
       return details.map(d => {
         const num = d?.serialNo || d?.serialNumber || d?.serNo || d?.ghuNumber || String(d || '-');
-        const name = d?.ghuName || rootGhuName || d?.name || d?.serialName || num;
-        return { id: d?.ghuId || d?.id || '', number: num, name: name };
+        const ghuName = d?.ghuName || rootGhuName || d?.name || d?.serialName || num;
+        const ghuCode = d?.ghuCode || rootGhuCode || '';
+        const nameCode = d?.ghuNameCode || (ghuName && ghuCode ? `${ghuName} (${ghuCode})` : (rootGhuNameCode || ghuName));
+        return { id: d?.ghuId || d?.id || '', number: num, name: nameCode, nameCode };
       });
     }
 
     if (Array.isArray(serials) && serials.length > 0) {
       return serials.map(s => {
         if (typeof s === 'string') {
-          return { id: '', number: s, name: rootGhuName || s };
+          const nameCode = rootGhuNameCode || rootGhuName || s;
+          return { id: '', number: s, name: nameCode, nameCode };
         }
         const num = s?.serialNo || s?.serialNumber || s?.serNo || s?.ghuNumber || String(s || '-');
-        const name = s?.ghuName || rootGhuName || s?.name || s?.serialName || num;
-        return { id: s?.ghuId || s?.id || '', number: num, name: name };
+        const ghuName = s?.ghuName || rootGhuName || s?.name || s?.serialName || num;
+        const ghuCode = s?.ghuCode || rootGhuCode || '';
+        const nameCode = s?.ghuNameCode || (ghuName && ghuCode ? `${ghuName} (${ghuCode})` : (rootGhuNameCode || ghuName));
+        return { id: s?.ghuId || s?.id || '', number: num, name: nameCode, nameCode };
       });
     }
 
@@ -673,7 +911,8 @@ export class TripExecutionDetailComponent implements OnInit {
           ghuRows.push({
             ghuId: g.id,
             ghuNumber: g.number,
-            ghuName: g.name,
+            ghuName: g.nameCode || g.name,
+            ghuNameCode: g.nameCode || g.name,
             cnId,
             cnNumber,
             totalPackages,
@@ -687,6 +926,7 @@ export class TripExecutionDetailComponent implements OnInit {
           ghuId: '',
           ghuNumber: '-',
           ghuName: '-',
+          ghuNameCode: '-',
           cnId,
           cnNumber,
           totalPackages,
@@ -700,11 +940,17 @@ export class TripExecutionDetailComponent implements OnInit {
   });
 
   pendingGhuList = computed(() => {
-    return this.currentSegmentGhuList().filter(g => !this.scannedGhusSet().has(g.ghuNumber));
+    const mode = this.ghuViewMode();
+    return this.currentSegmentGhuList().filter(g => 
+      !this.scannedGhusSet().has(g.ghuNumber) && !this.isCnSaved(g.cnNumber, mode)
+    );
   });
 
   scannedGhuList = computed(() => {
-    return this.currentSegmentGhuList().filter(g => this.scannedGhusSet().has(g.ghuNumber));
+    const mode = this.ghuViewMode();
+    return this.currentSegmentGhuList().filter(g => 
+      this.scannedGhusSet().has(g.ghuNumber) || this.isCnSaved(g.cnNumber, mode)
+    );
   });
 
   hasLoadCnsAtSegment = computed(() => {
@@ -722,6 +968,13 @@ export class TripExecutionDetailComponent implements OnInit {
     if (!seg) return false;
     return !!seg.vehicleArrivedAt || (seg.operationEvents || []).some(e => e.eventType === 'ARRIVE');
   });
+
+  isCnSaved(cnNumber: string, actionType: 'LOAD' | 'UNLOAD'): boolean {
+    const seg = this.selectedSegment();
+    if (!seg) return false;
+    const events: any[] = seg.operationEvents || [];
+    return events.some(e => e.eventType === actionType && (e.cnNumber === cnNumber || e.cnNumber === null));
+  }
 
   togglePendingGhu(ghuNumber: string, checked: boolean): void {
     const set = new Set(this.selectedPendingGhus());
@@ -753,15 +1006,25 @@ export class TripExecutionDetailComponent implements OnInit {
     }
   }
 
+  getUnsavedScannedCount(): number {
+    const mode = this.ghuViewMode();
+    return this.scannedGhuList().filter(g => !this.isCnSaved(g.cnNumber, mode)).length;
+  }
+
   toggleAllScanned(): void {
-    const list = this.scannedGhuList().map(g => g.ghuNumber);
+    const mode = this.ghuViewMode();
+    const list = this.scannedGhuList()
+      .filter(g => !this.isCnSaved(g.cnNumber, mode))
+      .map(g => g.ghuNumber);
     this.selectedScannedGhus.set(new Set(list));
     this.cdr.markForCheck();
   }
 
   onToggleAllScannedChange(): void {
-    if (this.scannedGhuList().length > 0) {
-      if (this.selectedScannedGhus().size === this.scannedGhuList().length) {
+    const mode = this.ghuViewMode();
+    const unsavedScanned = this.scannedGhuList().filter(g => !this.isCnSaved(g.cnNumber, mode));
+    if (unsavedScanned.length > 0) {
+      if (this.selectedScannedGhus().size === unsavedScanned.length) {
         this.selectedScannedGhus.set(new Set());
       } else {
         this.toggleAllScanned();
@@ -788,16 +1051,400 @@ export class TripExecutionDetailComponent implements OnInit {
   onHandheldScanEntry(): void {
     const input = this.ghuScanInput().trim();
     if (!input) return;
+    const mode = this.ghuViewMode();
     const exists = this.currentSegmentGhuList().find(g => g.ghuNumber === input || g.ghuName === input);
     if (exists) {
-      const scanned = new Set(this.scannedGhusSet());
-      scanned.add(exists.ghuNumber);
-      this.scannedGhusSet.set(scanned);
+      if (this.isCnSaved(exists.cnNumber, mode)) {
+        this.utilityService.showWarn(`GHU ${input} is already saved for this action.`);
+      } else {
+        const scanned = new Set(this.scannedGhusSet());
+        scanned.add(exists.ghuNumber);
+        this.scannedGhusSet.set(scanned);
+      }
     } else {
       this.utilityService.showWarn(`GHU ${input} not found in this segment.`);
     }
     this.ghuScanInput.set('');
     this.cdr.markForCheck();
+  }
+
+  // Excess GHUs for Load/Unload
+  excessGhuRows = signal<ExcessGhuItem[]>([]);
+  currentActionBaseQty = signal<number>(0);
+
+  bulkScannedGhusForAction = computed(() => {
+    const actionType = this.currentAction();
+    if (!actionType || (actionType !== 'LOAD' && actionType !== 'UNLOAD')) return [];
+    return this.scannedGhuList().filter(g => !this.isCnSaved(g.cnNumber, actionType));
+  });
+
+  bulkActionAvailableCns = computed(() => {
+    const scanned = this.bulkScannedGhusForAction();
+    const map = new Map<string, { cnNumber: string; cnId: string }>();
+    scanned.forEach(s => {
+      if (!map.has(s.cnNumber)) {
+        map.set(s.cnNumber, { cnNumber: s.cnNumber, cnId: s.cnId });
+      }
+    });
+    return Array.from(map.values());
+  });
+
+  getBulkGhuTotalQty(): number | string {
+    const availableCns = this.bulkActionAvailableCns();
+    if (availableCns.length > 0) {
+      let sum = 0;
+      let hasPkgs = false;
+      availableCns.forEach(c => {
+        const cnRec = this.getConsignmentByNumber(c.cnNumber);
+        const pkgs = cnRec ? this.getConsignmentTotalPackages(cnRec) : null;
+        if (typeof pkgs === 'number') {
+          sum += pkgs;
+          hasPkgs = true;
+        }
+      });
+      if (hasPkgs) return sum;
+    }
+    const seg = this.selectedSegment();
+    if (seg) {
+      const action = this.currentAction();
+      const sourceList = action === 'LOAD' ? (seg.loadCns || []) : (seg.unloadCns || []);
+      let sum = 0;
+      let hasPkgs = false;
+      sourceList.forEach(c => {
+        const pkgs = this.getConsignmentTotalPackages(c);
+        if (typeof pkgs === 'number') {
+          sum += pkgs;
+          hasPkgs = true;
+        }
+      });
+      if (hasPkgs) return sum;
+    }
+    const totalGhus = this.pendingGhuList().length + this.scannedGhuList().length;
+    return totalGhus > 0 ? totalGhus : '-';
+  }
+
+  onExcessRowCnChange(exRow: ExcessGhuItem): void {
+    const matched = this.bulkActionAvailableCns().find(c => c.cnNumber === exRow.cnNumber);
+    if (matched) {
+      exRow.cnId = matched.cnId;
+      if (!exRow.ghuId) {
+        const info = this.getLastGhuInfoForCn(exRow.cnNumber, []);
+        exRow.ghuId = info.ghuId;
+        exRow.ghuName = info.ghuName;
+        exRow.selectedGhuOption = info.selectedOption;
+      }
+    }
+  }
+
+  onExcessGhuOptionSelect(exRow: ExcessGhuItem, option: any): void {
+    if (option) {
+      exRow.ghuId = option.id || '';
+      exRow.ghuName = option.nameCode || option.name || option.description || option.code || '';
+      exRow.selectedGhuOption = option;
+    } else {
+      exRow.ghuId = '';
+      exRow.ghuName = '';
+      exRow.selectedGhuOption = null;
+    }
+  }
+
+  private getLastGhuInfoForCn(cnNumber: string, currentRows: ExcessGhuItem[]): { ghuId: string; ghuName: string; selectedOption: any } {
+    if (currentRows && currentRows.length > 0) {
+      for (let i = currentRows.length - 1; i >= 0; i--) {
+        const row = currentRows[i];
+        if (row?.ghuId || row?.ghuName) {
+          return {
+            ghuId: row.ghuId || '',
+            ghuName: row.ghuName || '',
+            selectedOption: row.selectedGhuOption || (row.ghuId ? { id: row.ghuId, nameCode: row.ghuName, name: row.ghuName } : null)
+          };
+        }
+      }
+    }
+
+    const cnRec = this.getConsignmentByNumber(cnNumber);
+    if (cnRec) {
+      const ghuObjs = this.getGhuObjectsForConsignment(cnRec, this.selectedSegment());
+      if (ghuObjs && ghuObjs.length > 0) {
+        const lastObj = ghuObjs[ghuObjs.length - 1];
+        const ghuId = lastObj.id || (cnRec as any)?.ghuId || '';
+        const ghuName = lastObj.name || (cnRec as any)?.ghuName || '';
+        return {
+          ghuId,
+          ghuName,
+          selectedOption: ghuId ? { id: ghuId, nameCode: ghuName, name: ghuName } : null
+        };
+      }
+      if ((cnRec as any)?.ghuId || (cnRec as any)?.ghuName) {
+        const ghuId = (cnRec as any).ghuId || '';
+        const ghuName = (cnRec as any).ghuName || '';
+        return {
+          ghuId,
+          ghuName,
+          selectedOption: ghuId ? { id: ghuId, nameCode: ghuName, name: ghuName } : null
+        };
+      }
+    }
+
+    const ghus = this.availableGhusForCurrentCn();
+    if (ghus && ghus.length > 0) {
+      const lastGhu = ghus[ghus.length - 1];
+      const name = this.getGhuName(lastGhu);
+      if (name && name !== '-') {
+        return { ghuId: '', ghuName: name, selectedOption: null };
+      }
+    }
+
+    return { ghuId: '', ghuName: '', selectedOption: null };
+  }
+
+  private getLastGhuInfoForBulk(currentRows: ExcessGhuItem[]): { ghuId: string; ghuName: string; selectedOption: any } {
+    if (currentRows && currentRows.length > 0) {
+      for (let i = currentRows.length - 1; i >= 0; i--) {
+        const row = currentRows[i];
+        if (row?.ghuId || row?.ghuName) {
+          return {
+            ghuId: row.ghuId || '',
+            ghuName: row.ghuName || '',
+            selectedOption: row.selectedGhuOption || (row.ghuId ? { id: row.ghuId, nameCode: row.ghuName, name: row.ghuName } : null)
+          };
+        }
+      }
+    }
+
+    const scannedList = this.bulkScannedGhusForAction();
+    if (scannedList && scannedList.length > 0) {
+      for (let i = scannedList.length - 1; i >= 0; i--) {
+        const item = scannedList[i];
+        if (item?.ghuId || item?.ghuName) {
+          const ghuId = item.ghuId || '';
+          const ghuName = item.ghuName || '';
+          return {
+            ghuId,
+            ghuName,
+            selectedOption: ghuId ? { id: ghuId, nameCode: ghuName, name: ghuName } : null
+          };
+        }
+      }
+    }
+
+    return { ghuId: '', ghuName: '', selectedOption: null };
+  }
+
+  syncExcessGhuRows(enteredQty: number | null, baseQty: number, cnNumber: string, cnId: string): void {
+    const qty = enteredQty != null ? Number(enteredQty) : baseQty;
+    const excessCount = Math.max(0, qty - baseQty);
+    const currentRows = [...this.excessGhuRows()];
+
+    if (excessCount > currentRows.length) {
+      const toAdd = excessCount - currentRows.length;
+      for (let i = 0; i < toAdd; i++) {
+        const defaultInfo = this.getLastGhuInfoForCn(cnNumber, currentRows);
+        currentRows.push({
+          id: crypto.randomUUID(),
+          ghuSl: '',
+          ghuId: defaultInfo.ghuId,
+          ghuName: defaultInfo.ghuName,
+          selectedGhuOption: defaultInfo.selectedOption,
+          cnNumber: cnNumber || '',
+          cnId: cnId || ''
+        });
+      }
+    } else if (excessCount < currentRows.length) {
+      currentRows.splice(excessCount);
+    }
+
+    this.excessGhuRows.set(currentRows);
+    this.cdr.markForCheck();
+  }
+
+  syncExcessGhuRowsForBulk(enteredQty: number | null): void {
+    const baseQty = this.getMinAllowedQtyForBulk();
+    const qty = enteredQty != null ? Number(enteredQty) : baseQty;
+    const excessCount = Math.max(0, qty - baseQty);
+    const currentRows = [...this.excessGhuRows()];
+
+    const scannedList = this.bulkScannedGhusForAction();
+    const defaultCn = scannedList[0]?.cnNumber || '';
+    const defaultCnId = scannedList[0]?.cnId || '';
+
+    if (excessCount > currentRows.length) {
+      const toAdd = excessCount - currentRows.length;
+      for (let i = 0; i < toAdd; i++) {
+        const defaultInfo = this.getLastGhuInfoForBulk(currentRows);
+        currentRows.push({
+          id: crypto.randomUUID(),
+          ghuSl: '',
+          ghuId: defaultInfo.ghuId,
+          ghuName: defaultInfo.ghuName,
+          selectedGhuOption: defaultInfo.selectedOption,
+          cnNumber: defaultCn,
+          cnId: defaultCnId
+        });
+      }
+    } else if (excessCount < currentRows.length) {
+      currentRows.splice(excessCount);
+    }
+
+    this.excessGhuRows.set(currentRows);
+    this.cdr.markForCheck();
+  }
+
+  getMinAllowedQtyForCurrentCn(): number {
+    if (this.availableGhusForCurrentCn().length > 0) {
+      return this.selectedGhuSet().size;
+    }
+    return 0;
+  }
+
+  getMinAllowedQtyForBulk(): number {
+    return this.bulkScannedGhusForAction().length || this.scannedGhusSet().size;
+  }
+
+  onCnSelectedQtyChange(val: any): void {
+    const cnNumber = this.currentGhuCnNumber();
+    const cnRec = this.getConsignmentByNumber(cnNumber);
+    const cnId = cnRec?.cnId || (cnRec as any)?.id || '';
+    const minQty = this.getMinAllowedQtyForCurrentCn();
+
+    if (val === '' || val == null) {
+      return;
+    }
+
+    const qty = Number(val);
+    if (isNaN(qty)) return;
+
+    if (this.availableGhusForCurrentCn().length > 0 && qty < minQty) {
+      this.syncExcessGhuRows(minQty, minQty, cnNumber, cnId);
+      return;
+    }
+
+    this.syncExcessGhuRows(qty, minQty, cnNumber, cnId);
+  }
+
+  onCnSelectedQtyChangeOrBlur(val: any): void {
+    const cnNumber = this.currentGhuCnNumber();
+    const minQty = this.getMinAllowedQtyForCurrentCn();
+    const hasGhus = this.availableGhusForCurrentCn().length > 0;
+    const itemForm = this.executionItems.at(0);
+    if (!itemForm) return;
+
+    const action = this.currentAction();
+    const qtyControl = action === 'UNLOAD' ? itemForm.controls.unloadQty : itemForm.controls.loadQty;
+    const enteredQty = val !== '' && val != null ? Number(val) : null;
+
+    if (hasGhus && (enteredQty == null || isNaN(enteredQty) || enteredQty < minQty)) {
+      const restoredQty = minQty + this.excessGhuRows().length;
+      qtyControl.setValue(restoredQty, { emitEvent: false });
+      qtyControl.markAsTouched();
+      qtyControl.updateValueAndValidity();
+
+      const cnRec = this.getConsignmentByNumber(cnNumber);
+      const cnId = cnRec?.cnId || (cnRec as any)?.id || '';
+      this.syncExcessGhuRows(restoredQty, minQty, cnNumber, cnId);
+
+      const warnMsg = this.t(
+        'errorMessages.qtyCannotBeLessThanSelectedGhus',
+        'Selected quantity cannot be less than selected GHUs ({count}). For shortage, please unselect GHUs.'
+      ).replace('{count}', String(minQty));
+      this.utilityService.showWarn(warnMsg);
+    } else if (enteredQty != null && !isNaN(enteredQty)) {
+      const cnRec = this.getConsignmentByNumber(cnNumber);
+      const cnId = cnRec?.cnId || (cnRec as any)?.id || '';
+      this.syncExcessGhuRows(enteredQty, minQty, cnNumber, cnId);
+    }
+  }
+
+  onBulkQtyChange(val: any): void {
+    if (val === '' || val == null) return;
+    const qty = Number(val);
+    if (isNaN(qty)) return;
+
+    const minQty = this.getMinAllowedQtyForBulk();
+    if (qty < minQty) {
+      this.syncExcessGhuRowsForBulk(minQty);
+      return;
+    }
+    this.syncExcessGhuRowsForBulk(qty);
+  }
+
+  onBulkQtyChangeOrBlur(val: any): void {
+    const minQty = this.getMinAllowedQtyForBulk();
+    const bulkControl = this.tripExecutionActionForm.controls.bulkQty;
+    const enteredQty = val !== '' && val != null ? Number(val) : null;
+
+    if (enteredQty == null || isNaN(enteredQty) || enteredQty < minQty) {
+      const restoredQty = minQty + this.excessGhuRows().length;
+      bulkControl.setValue(restoredQty, { emitEvent: false });
+      bulkControl.markAsTouched();
+      bulkControl.updateValueAndValidity();
+      this.syncExcessGhuRowsForBulk(restoredQty);
+
+      const warnMsg = this.t(
+        'errorMessages.qtyCannotBeLessThanSelectedGhus',
+        'Selected quantity cannot be less than selected GHUs ({count}). For shortage, please unselect GHUs.'
+      ).replace('{count}', String(minQty));
+      this.utilityService.showWarn(warnMsg);
+    } else {
+      this.syncExcessGhuRowsForBulk(enteredQty);
+    }
+  }
+
+  removeExcessRow(index: number): void {
+    const rows = [...this.excessGhuRows()];
+    if (index >= 0 && index < rows.length) {
+      rows.splice(index, 1);
+      this.excessGhuRows.set(rows);
+
+      if (this.isBulkGhuAction()) {
+        const minQty = this.getMinAllowedQtyForBulk();
+        const newBulk = minQty + rows.length;
+        this.tripExecutionActionForm.controls.bulkQty.setValue(newBulk, { emitEvent: false });
+        this.tripExecutionActionForm.controls.bulkQty.updateValueAndValidity();
+      } else {
+        const itemForm = this.executionItems.at(0);
+        if (itemForm) {
+          const minQty = this.getMinAllowedQtyForCurrentCn();
+          const newQty = minQty + rows.length;
+          if (this.currentAction() === 'LOAD') {
+            itemForm.controls.loadQty.setValue(newQty, { emitEvent: false });
+            itemForm.controls.loadQty.updateValueAndValidity();
+          } else if (this.currentAction() === 'UNLOAD') {
+            itemForm.controls.unloadQty.setValue(newQty, { emitEvent: false });
+            itemForm.controls.unloadQty.updateValueAndValidity();
+          }
+        }
+      }
+      this.cdr.markForCheck();
+    }
+  }
+
+  isDuplicateGhuSl(exRow: ExcessGhuItem): boolean {
+    const sl = exRow.ghuSl?.trim().toLowerCase();
+    if (!sl) return false;
+
+    const cnNumber = exRow.cnNumber;
+
+    // Check against other excess rows for the same CN
+    const otherExcess = this.excessGhuRows().filter(r => r.id !== exRow.id && r.cnNumber === cnNumber);
+    if (otherExcess.some(r => r.ghuSl?.trim().toLowerCase() === sl)) {
+      return true;
+    }
+
+    // Check against existing GHUs for this CN
+    if (this.isBulkGhuAction()) {
+      const scannedList = this.bulkScannedGhusForAction();
+      if (scannedList.some(g => g.cnNumber === cnNumber && g.ghuNumber?.trim().toLowerCase() === sl)) {
+        return true;
+      }
+    } else {
+      const existingGhus = this.availableGhusForCurrentCn();
+      if (existingGhus.some(g => g.trim().toLowerCase() === sl)) {
+        return true;
+      }
+    }
+
+    return false;
   }
 
   isBulkGhuAction(): boolean {
@@ -822,11 +1469,17 @@ export class TripExecutionDetailComponent implements OnInit {
     this.availableGhusForCurrentCn.set([]);
     this.resetTripExecutionActionForm();
     
-    // Prefill current date/time
+    const baseQty = this.scannedGhusSet().size;
+    this.currentActionBaseQty.set(baseQty);
+    this.excessGhuRows.set([]);
+
+    // Prefill current date/time and bulk quantity
     this.tripExecutionActionForm.controls.eventDateTime.setValue(new Date());
+    this.tripExecutionActionForm.controls.bulkQty.setValue(baseQty);
+    this.tripExecutionActionForm.controls.bulkQty.enable();
     
     // Group scanned GHUs by cnNumber to be used during submit
-    const scannedList = this.scannedGhuList();
+    const scannedList = this.scannedGhuList().filter(g => !this.isCnSaved(g.cnNumber, actionType));
     const cnMap = new Map<string, Set<string>>();
     scannedList.forEach(ghu => {
       if (!cnMap.has(ghu.cnNumber)) cnMap.set(ghu.cnNumber, new Set());
@@ -941,6 +1594,19 @@ export class TripExecutionDetailComponent implements OnInit {
       return;
     }
 
+    if (actionType === 'DEPARTURE' && this.isDeliveryLeg(routeSegment)) {
+      const unloadCns = routeSegment.unloadCns || [];
+      const missingPodCns = unloadCns.filter(cn => !this.isPodSubmittedForCn(cn, routeSegment));
+      if (missingPodCns.length > 0) {
+        const warnMsg = this.t(
+          'errorMessages.podMissingBeforeDeparture',
+          'Departure cannot proceed. Please upload POD for all unloaded consignments: {cns}'
+        ).replace('{cns}', missingPodCns.map(cn => this.getConsignmentNumber(cn)).join(', '));
+        this.utilityService.showWarn(warnMsg);
+        return;
+      }
+    }
+
     this.selectedSegment.set(routeSegment);
     this.currentAction.set(actionType);
     this.buildTripExecutionActionForm(routeSegment, actionType, targetCnNumber);
@@ -952,11 +1618,21 @@ export class TripExecutionDetailComponent implements OnInit {
        if (ghus.length > 0 && !this.selectedGhusByCn.has(targetCnNumber)) {
          this.selectedGhusByCn.set(targetCnNumber, new Set(ghus));
        }
-       this.selectedGhuSet.set(new Set(this.selectedGhusByCn.get(targetCnNumber) || ghus));
+       const selectedGhuSet = this.selectedGhusByCn.get(targetCnNumber) || new Set(ghus);
+       this.selectedGhuSet.set(new Set(selectedGhuSet));
+
+       const cnRec = this.getConsignmentByNumber(targetCnNumber);
+       const totalPackages = cnRec ? this.getConsignmentTotalPackages(cnRec) : null;
+       const loadedQty = this.getLoadedQtyForCn(targetCnNumber);
+       const baseQty = ghus.length > 0 ? selectedGhuSet.size : (actionType === 'LOAD' ? (totalPackages || 0) : (loadedQty || 0));
+       this.currentActionBaseQty.set(baseQty);
+       this.excessGhuRows.set([]);
      } else {
        this.currentGhuCnNumber.set('');
        this.availableGhusForCurrentCn.set([]);
        this.selectedGhuSet.set(new Set());
+       this.currentActionBaseQty.set(0);
+       this.excessGhuRows.set([]);
      }
 
      this.showTripExecutionActionDialog.set(true);
@@ -971,6 +1647,8 @@ export class TripExecutionDetailComponent implements OnInit {
      this.availableGhusForCurrentCn.set([]);
      this.currentAction.set(null);
      this.loading.set(false);
+     this.excessGhuRows.set([]);
+     this.currentActionBaseQty.set(0);
      this.resetTripExecutionActionForm();
      this.cdr.markForCheck();
    }
@@ -1045,14 +1723,17 @@ export class TripExecutionDetailComponent implements OnInit {
       this.selectedGhusByCn.set(cnNumber, new Set(ghus));
     }
 
+    const selectedGhus = this.selectedGhusByCn.get(cnNumber);
+    const selectedCount = selectedGhus ? selectedGhus.size : ghus.length;
+
     const loadQtyVal = actionType === 'LOAD'
-      ? (existingEvent?.qty != null ? existingEvent.qty : (ghus.length > 0 ? ghus.length : (totalPackages ?? null)))
+      ? (existingEvent?.qty != null ? existingEvent.qty : (ghus.length > 0 ? selectedCount : (totalPackages ?? null)))
       : null;
 
     const loadedQty = this.getLoadedQtyForCn(cnNumber);
 
     const unloadQtyVal = actionType === 'UNLOAD'
-      ? (existingEvent?.qty != null ? existingEvent.qty : (ghus.length > 0 ? ghus.length : (loadedQty ?? null)))
+      ? (existingEvent?.qty != null ? existingEvent.qty : (ghus.length > 0 ? selectedCount : (loadedQty ?? null)))
       : null;
 
     const itemForm = this.fb.group({
@@ -1081,21 +1762,15 @@ export class TripExecutionDetailComponent implements OnInit {
     }
 
     if (actionType === 'LOAD') {
-      itemForm.controls.loadQty.disable();
-      const loadValidators = [Validators.min(0.01)];
-      if (totalPackages != null && totalPackages > 0) {
-        loadValidators.push(Validators.max(totalPackages));
-      }
-      itemForm.controls.loadQty.setValidators(loadValidators);
+      itemForm.controls.loadQty.enable();
+      itemForm.controls.loadQty.setValidators([Validators.min(0.01)]);
       itemForm.controls.loadDateTime.updateValueAndValidity();
       itemForm.controls.loadQty.updateValueAndValidity();
     }
 
     if (actionType === 'UNLOAD') {
-      itemForm.controls.unloadQty.disable();
       itemForm.controls.unloadQty.setValidators([
-        Validators.min(0.01),
-        ...this.getUnloadQuantityValidators(cnNumber)
+        Validators.min(0.01)
       ]);
       itemForm.controls.unloadDateTime.updateValueAndValidity();
       itemForm.controls.unloadQty.updateValueAndValidity();
@@ -1193,9 +1868,35 @@ export class TripExecutionDetailComponent implements OnInit {
     return null;
   }
 
-  getGhuName(ghuNumber: string): string {
+  getGhuName(ghuNumber: string, cnNumber?: string): string {
+    const targetCn = cnNumber || this.currentGhuCnNumber();
+    if (targetCn) {
+      const cnRec = this.getConsignmentByNumber(targetCn);
+      if (cnRec) {
+        const objs = this.getGhuObjectsForConsignment(cnRec, this.selectedSegment());
+        const found = objs.find(o => o.number === ghuNumber);
+        if (found && (found.nameCode || found.name) && (found.nameCode !== '-' || found.name !== '-')) return found.nameCode || found.name;
+        if ((cnRec as any)?.ghuNameCode) return (cnRec as any).ghuNameCode;
+        if ((cnRec as any)?.ghuName) return (cnRec as any).ghuCode ? `${(cnRec as any).ghuName} (${(cnRec as any).ghuCode})` : (cnRec as any).ghuName;
+      }
+    }
+
     const matched = this.currentSegmentGhuList().find(g => g.ghuNumber === ghuNumber);
-    return matched ? matched.ghuName : '';
+    if (matched && (matched.ghuNameCode || matched.ghuName) && (matched.ghuNameCode !== '-' || matched.ghuName !== '-')) return matched.ghuNameCode || matched.ghuName;
+
+    const seg = this.selectedSegment();
+    if (seg) {
+      const allCns = [...(seg.loadCns || []), ...(seg.unloadCns || [])];
+      for (const c of allCns) {
+        const objs = this.getGhuObjectsForConsignment(c, seg);
+        const found = objs.find(o => o.number === ghuNumber);
+        if (found && (found.nameCode || found.name) && (found.nameCode !== '-' || found.name !== '-')) return found.nameCode || found.name;
+        if ((c as any)?.ghuNameCode) return (c as any).ghuNameCode;
+        if ((c as any)?.ghuName) return (c as any).ghuCode ? `${(c as any).ghuName} (${(c as any).ghuCode})` : (c as any).ghuName;
+      }
+    }
+
+    return '';
   }
 
   getGhusForConsignment(consignment: TripExecutionConsignment, routeSegment?: TripRouteSegment | null): string[] {
@@ -1286,14 +1987,18 @@ export class TripExecutionDetailComponent implements OnInit {
       if (rowIndex >= 0) {
         const itemForm = this.executionItems.at(rowIndex);
         const action = this.currentAction();
+        const newTotalQty = current.size + this.excessGhuRows().length;
         if (action === 'UNLOAD') {
-          itemForm.controls.unloadQty.setValue(current.size);
+          itemForm.controls.unloadQty.setValue(newTotalQty);
           itemForm.controls.unloadQty.markAsTouched();
+          itemForm.controls.unloadQty.updateValueAndValidity();
         } else {
-          itemForm.controls.loadQty.setValue(current.size);
+          itemForm.controls.loadQty.setValue(newTotalQty);
           itemForm.controls.loadQty.markAsTouched();
+          itemForm.controls.loadQty.updateValueAndValidity();
         }
       }
+      this.currentActionBaseQty.set(current.size);
     }
     this.cdr.markForCheck();
   }
@@ -1318,14 +2023,18 @@ export class TripExecutionDetailComponent implements OnInit {
       if (rowIndex >= 0) {
         const itemForm = this.executionItems.at(rowIndex);
         const action = this.currentAction();
+        const newTotalQty = newSet.size + this.excessGhuRows().length;
         if (action === 'UNLOAD') {
-          itemForm.controls.unloadQty.setValue(newSet.size);
+          itemForm.controls.unloadQty.setValue(newTotalQty);
           itemForm.controls.unloadQty.markAsTouched();
+          itemForm.controls.unloadQty.updateValueAndValidity();
         } else {
-          itemForm.controls.loadQty.setValue(newSet.size);
+          itemForm.controls.loadQty.setValue(newTotalQty);
           itemForm.controls.loadQty.markAsTouched();
+          itemForm.controls.loadQty.updateValueAndValidity();
         }
       }
+      this.currentActionBaseQty.set(newSet.size);
     }
     this.cdr.markForCheck();
   }
@@ -1342,16 +2051,18 @@ export class TripExecutionDetailComponent implements OnInit {
     if (rowIndex >= 0 && rowIndex < this.executionItems.length) {
       const itemForm = this.executionItems.at(rowIndex);
       const action = this.currentAction();
+      const newTotalQty = selectedSet.size + this.excessGhuRows().length;
       if (action === 'UNLOAD') {
-        itemForm.controls.unloadQty.setValue(selectedSet.size);
+        itemForm.controls.unloadQty.setValue(newTotalQty);
         itemForm.controls.unloadQty.markAsTouched();
         itemForm.controls.unloadQty.updateValueAndValidity();
       } else {
-        itemForm.controls.loadQty.setValue(selectedSet.size);
+        itemForm.controls.loadQty.setValue(newTotalQty);
         itemForm.controls.loadQty.markAsTouched();
         itemForm.controls.loadQty.updateValueAndValidity();
       }
     }
+    this.currentActionBaseQty.set(selectedSet.size);
 
     this.closeGhuSelectionDialog();
   }
@@ -1506,13 +2217,7 @@ export class TripExecutionDetailComponent implements OnInit {
     return null;
   }
 
-  openGhuHistory(ghu: string, cnNumber?: string): void {
-    this.selectedGhuForDamage.set(ghu);
-    this.loadingGhuHistory.set(true);
-    this.showGhuHistoryDialog.set(true);
-    this.ghuHistoryList.set([]);
-    this.cdr.markForCheck();
-
+  openGhuHistory(ghu: string | null, cnNumber?: string): void {
     let cnId = '';
     const actualCnNumber = cnNumber || this.currentGhuCnNumber();
     if (actualCnNumber) {
@@ -1520,7 +2225,15 @@ export class TripExecutionDetailComponent implements OnInit {
       cnId = cnRec?.cnId || (cnRec as any)?.id || '';
     }
 
-    this.hubManagementService.getGhuDepsHistory(cnId).pipe(
+    this.selectedGhuForDamage.set(ghu || actualCnNumber || 'Unknown');
+    this.loadingGhuHistory.set(true);
+    this.showGhuHistoryDialog.set(true);
+    this.ghuHistoryList.set([]);
+    this.cdr.markForCheck();
+
+    const payload = ghu ? { ghuSerialNo: ghu } : {};
+
+    this.hubManagementService.getGhuDepsHistory(cnId, payload).pipe(
       finalize(() => {
         this.loadingGhuHistory.set(false);
         this.cdr.markForCheck();
@@ -1544,8 +2257,12 @@ export class TripExecutionDetailComponent implements OnInit {
               depsIncidentNumber: inc.depsIncidentNumber,
               incidentLocation: inc.incidentLocation,
               incidentEvent: inc.incidentEvent,
-              incidentDescription: inc.incidentDescription,
-              incidentClaimAmount: inc.incidentClaimAmount,
+              incidentDateTime: inc.incidentDateTime,
+              incidentReportingDateTime: inc.incidentReportingDateTime,
+              damageType: inc.damageType,
+              damageSeverity: inc.damageSeverity,
+              damageRemark: inc.damageRemark,
+              depsType: inc.depsType,
               images: Array.isArray(inc.photosVideos)
                 ? inc.photosVideos.map((img: any) => img.signedUrl || img.url)
                 : (Array.isArray(inc.images) ? inc.images : [])
@@ -1586,11 +2303,23 @@ export class TripExecutionDetailComponent implements OnInit {
   }
 
   private getUnloadQuantityValidators(cnNumber: string) {
-    const loadedState = this.loadedCnState.get(cnNumber);
-    return loadedState ? [Validators.max(loadedState.loadedQty)] : [];
+    return [];
   }
 
   private validateTripExecutionAction(actionInput: TripExecutionActionDialogInput): boolean {
+    if (actionInput.actionType === 'DEPARTURE' && this.isDeliveryLeg(actionInput.routeSegment)) {
+      const unloadCns = actionInput.routeSegment.unloadCns || [];
+      const missingPodCns = unloadCns.filter(cn => !this.isPodSubmittedForCn(cn, actionInput.routeSegment));
+      if (missingPodCns.length > 0) {
+        const warnMsg = this.t(
+          'errorMessages.podMissingBeforeDeparture',
+          'Departure cannot proceed. Please upload POD for all unloaded consignments: {cns}'
+        ).replace('{cns}', missingPodCns.map(cn => this.getConsignmentNumber(cn)).join(', '));
+        this.utilityService.showWarn(warnMsg);
+        return false;
+      }
+    }
+
     if (!this.validateDateTimeOrder(actionInput)) {
       return false;
     }
@@ -1599,11 +2328,48 @@ export class TripExecutionDetailComponent implements OnInit {
       return true;
     }
 
+    if (this.excessGhuRows().length > 0) {
+      const emptyExcess = this.excessGhuRows().find(r => !r.ghuSl?.trim() || (!r.ghuName?.trim() && !r.ghuId));
+      if (emptyExcess) {
+        this.utilityService.showWarn(
+          this.t('errorMessages.fillExcessGhuDetails', 'Please fill GHU Sl. and GHU Name for all extra GHU rows.')
+        );
+        return false;
+      }
+
+      const duplicateExcess = this.excessGhuRows().find(r => this.isDuplicateGhuSl(r));
+      if (duplicateExcess) {
+        const rawMsg = this.t('errorMessages.duplicateGhuSl', `Duplicate GHU Sl. No. '${duplicateExcess.ghuSl}' is not allowed for CN '${duplicateExcess.cnNumber}'.`);
+        const formattedMsg = rawMsg
+          .replace('{ghuSl}', duplicateExcess.ghuSl)
+          .replace('{cnNumber}', duplicateExcess.cnNumber);
+        this.utilityService.showWarn(formattedMsg);
+        return false;
+      }
+    }
+
     if (this.isBulkGhuAction()) {
       if (this.scannedGhusSet().size === 0) {
         this.utilityService.showWarn(this.t('errorMessages.noGhusScanned', 'Please scan at least one GHU first.'));
         return false;
       }
+
+      const bulkQty = this.tripExecutionActionForm.controls.bulkQty.value;
+      const minBulkQty = this.getMinAllowedQtyForBulk();
+      if (bulkQty != null && Number(bulkQty) < minBulkQty) {
+        this.tripExecutionActionForm.controls.bulkQty.setErrors({
+          ...(this.tripExecutionActionForm.controls.bulkQty.errors || {}),
+          minSelectedGhus: true
+        });
+        this.tripExecutionActionForm.controls.bulkQty.markAsTouched();
+        const warnMsg = this.t(
+          'errorMessages.qtyCannotBeLessThanSelectedGhus',
+          'Selected quantity cannot be less than selected GHUs ({count}). For shortage, please unselect GHUs.'
+        ).replace('{count}', String(minBulkQty));
+        this.utilityService.showWarn(warnMsg);
+        return false;
+      }
+
       return true;
     }
 
@@ -1655,40 +2421,35 @@ export class TripExecutionDetailComponent implements OnInit {
       return false;
     }
 
-    if (cnActionType === 'LOAD') {
-      const overPkgCn = rowsToSubmit.find((itemForm) => {
-        const totalPkg = itemForm.controls.totalPackages.value;
-        const loadQty = Number(itemForm.controls.loadQty.value || 0);
-        return totalPkg != null && totalPkg > 0 && loadQty > totalPkg;
-      });
-
-      if (overPkgCn) {
-        overPkgCn.controls.loadQty.setErrors({
-          ...(overPkgCn.controls.loadQty.errors || {}),
-          max: true
-        });
-        this.utilityService.showWarn(
-          this.t('errorMessages.loadQtyExceedsTotalPackages', 'Load quantity cannot be more than total packages.')
-        );
-        return false;
+    const invalidMinQtyRow = rowsToSubmit.find((itemForm) => {
+      const values = this.getActionRowValues(itemForm, cnActionType);
+      const cnNumber = itemForm.controls.cnNumber.value;
+      const ghus = this.availableGhusByCn.get(cnNumber) || [];
+      if (ghus.length > 0) {
+        const selectedGhus = this.selectedGhusByCn.get(cnNumber);
+        const minQty = selectedGhus ? selectedGhus.size : ghus.length;
+        return values.qtyValue != null && Number(values.qtyValue) < minQty;
       }
-      return true;
+      return false;
+    });
+
+    if (invalidMinQtyRow) {
+      const values = this.getActionRowValues(invalidMinQtyRow, cnActionType);
+      const cnNumber = invalidMinQtyRow.controls.cnNumber.value;
+      const selectedGhus = this.selectedGhusByCn.get(cnNumber);
+      const minQty = selectedGhus ? selectedGhus.size : 0;
+      values.qtyControl.setErrors({ ...(values.qtyControl.errors || {}), minSelectedGhus: true });
+      values.qtyControl.markAsTouched();
+      const warnMsg = this.t(
+        'errorMessages.qtyCannotBeLessThanSelectedGhus',
+        'Selected quantity cannot be less than selected GHUs ({count}). For shortage, please unselect GHUs.'
+      ).replace('{count}', String(minQty));
+      this.utilityService.showWarn(warnMsg);
+      return false;
     }
 
-    this.podMissingUploadCns.clear();
-    rowsToSubmit.forEach((itemForm) => {
-      const cnNumber = itemForm.controls.cnNumber.value;
-      if (this.getPodFilesForCn(cnNumber).length === 0) {
-        this.podMissingUploadCns.add(cnNumber);
-      }
-    });
-    this.cdr.markForCheck();
-
-    if (this.podMissingUploadCns.size > 0) {
-      this.utilityService.showWarn(
-        this.t('errorMessages.podDocumentRequired', 'Please upload POD documents for all CN rows.')
-      );
-      return false;
+    if (cnActionType === 'LOAD') {
+      return true;
     }
 
     const invalidCn = rowsToSubmit.find((itemForm) => {
@@ -1707,23 +2468,7 @@ export class TripExecutionDetailComponent implements OnInit {
       return false;
     }
 
-    const overQtyCn = rowsToSubmit.find((itemForm) => {
-      const cnNumber = itemForm.controls.cnNumber.value;
-      const loadedState = this.loadedCnState.get(cnNumber);
-      const unloadQty = Number(itemForm.controls.unloadQty.value || 0);
-      return !!loadedState && unloadQty > loadedState.loadedQty;
-    });
 
-    if (overQtyCn) {
-      overQtyCn.controls.unloadQty.setErrors({
-        ...(overQtyCn.controls.unloadQty.errors || {}),
-        max: true
-      });
-      this.utilityService.showWarn(
-        this.t('errorMessages.unloadQtyExceedsLoadQty', 'Unload quantity cannot be more than load quantity.')
-      );
-      return false;
-    }
 
     return true;
   }
@@ -1930,6 +2675,8 @@ export class TripExecutionDetailComponent implements OnInit {
     this.tripExecutionActionForm.controls.eventDateTime.reset(null);
     this.tripExecutionActionForm.controls.eventDateTime.updateValueAndValidity();
     this.tripExecutionActionForm.controls.remarks.reset('');
+    this.tripExecutionActionForm.controls.bulkQty.reset(null);
+    this.tripExecutionActionForm.controls.bulkPodOk?.reset(false);
     this.executionItems.clear();
     this.podFilesByCn.clear();
     this.podMissingUploadCns.clear();
@@ -1965,19 +2712,53 @@ export class TripExecutionDetailComponent implements OnInit {
     if (actionType === 'LOAD') {
       if (this.isBulkGhuAction()) {
         const payload: TripExecutionLoadData[] = [];
+        let remainingQty = formValue.bulkQty != null ? Number(formValue.bulkQty) : this.scannedGhusSet().size;
+        const cnsCount = this.selectedGhusByCn.size;
+        let index = 0;
+
         this.selectedGhusByCn.forEach((ghuSet, cnNumber) => {
-          const ghus: Array<{ cnId: string; ghuId: string; ghuNumber: string; }> = [];
+          index++;
+          const ghus: Array<{
+            cnId: string;
+            ghuId?: string;
+            serialNo?: string;
+            ghuName?: string;
+          }> = [];
           const ghuList = this.currentSegmentGhuList();
           ghuSet.forEach(ghuNumber => {
             const matched = ghuList.find(g => g.ghuNumber === ghuNumber && g.cnNumber === cnNumber);
             if (matched) {
-              ghus.push({ cnId: matched.cnId, ghuId: matched.ghuId, ghuNumber: matched.ghuNumber });
+              ghus.push({
+                cnId: matched.cnId,
+                ghuId: matched.ghuId,
+                serialNo: matched.ghuNumber,
+                ghuName: matched.ghuName
+              });
             }
           });
+
+          const excessRows = this.excessGhuRows().filter(e => e.cnNumber === cnNumber);
+          excessRows.forEach(ex => {
+            ghus.push({
+              cnId: ex.cnId,
+              ghuId: ex.ghuId || '',
+              serialNo: ex.ghuSl,
+              ghuName: ex.ghuName
+            });
+          });
+
+          let qtyForThisCn = ghuSet.size + excessRows.length;
+          if (index === cnsCount) {
+             qtyForThisCn = Math.max(0, remainingQty);
+          } else {
+             qtyForThisCn = Math.min(qtyForThisCn, Math.max(0, remainingQty));
+             remainingQty -= qtyForThisCn;
+          }
+
           payload.push({
             cnNumber,
             loadDateTime: this.toIsoDateTime(formValue.eventDateTime),
-            loadQty: ghuSet.size,
+            loadQty: qtyForThisCn,
             remarks: formValue.remarks?.trim() || '',
             ghus
           });
@@ -1988,16 +2769,43 @@ export class TripExecutionDetailComponent implements OnInit {
       return this.getRowsToSubmit('LOAD').map((itemForm) => {
         const cnNumber = itemForm.controls.cnNumber.value;
         const selectedGhuSet = this.selectedGhusByCn.get(cnNumber);
-        const ghus: Array<{ cnId: string; ghuId: string; ghuNumber: string; }> = [];
+        const ghus: Array<{
+          cnId: string;
+          ghuId?: string;
+          serialNo?: string;
+          ghuName?: string;
+        }> = [];
         if (selectedGhuSet) {
           const ghuList = this.currentSegmentGhuList();
+          const cnRec = this.getConsignmentByNumber(cnNumber);
+          const defaultCnId = cnRec?.cnId || (cnRec as any)?.id || '';
+          const ghuObjs = cnRec ? this.getGhuObjectsForConsignment(cnRec, this.selectedSegment()) : [];
+
           selectedGhuSet.forEach(ghuNumber => {
             const matched = ghuList.find(g => g.ghuNumber === ghuNumber && g.cnNumber === cnNumber);
-            if (matched) {
-              ghus.push({ cnId: matched.cnId, ghuId: matched.ghuId, ghuNumber: matched.ghuNumber });
-            }
+            const foundObj = ghuObjs.find(o => o.number === ghuNumber);
+            const ghuId = matched?.ghuId || foundObj?.id || '';
+            const ghuName = matched?.ghuName || foundObj?.name || (cnRec as any)?.ghuName || '';
+
+            ghus.push({
+              cnId: matched?.cnId || defaultCnId,
+              ghuId,
+              serialNo: ghuNumber,
+              ghuName
+            });
           });
         }
+
+        const excessRows = this.excessGhuRows().filter(e => e.cnNumber === cnNumber);
+        excessRows.forEach(ex => {
+          ghus.push({
+            cnId: ex.cnId,
+            ghuId: ex.ghuId || '',
+            serialNo: ex.ghuSl,
+            ghuName: ex.ghuName
+          });
+        });
+
         return {
           cnNumber,
           loadDateTime: this.toIsoDateTime(itemForm.controls.loadDateTime.value),
@@ -2010,22 +2818,53 @@ export class TripExecutionDetailComponent implements OnInit {
 
     if (this.isBulkGhuAction()) {
       const payload: TripExecutionUnloadData[] = [];
+      let remainingQty = formValue.bulkQty != null ? Number(formValue.bulkQty) : this.scannedGhusSet().size;
+      const cnsCount = this.selectedGhusByCn.size;
+      let index = 0;
+
       this.selectedGhusByCn.forEach((ghuSet, cnNumber) => {
-        const ghus: Array<{ cnId: string; ghuId: string; ghuNumber: string; }> = [];
+        index++;
+        const ghus: Array<{
+          cnId: string;
+          ghuId?: string;
+          serialNo?: string;
+          ghuName?: string;
+        }> = [];
         const ghuList = this.currentSegmentGhuList();
         ghuSet.forEach(ghuNumber => {
           const matched = ghuList.find(g => g.ghuNumber === ghuNumber && g.cnNumber === cnNumber);
           if (matched) {
-            ghus.push({ cnId: matched.cnId, ghuId: matched.ghuId, ghuNumber: matched.ghuNumber });
+            ghus.push({
+              cnId: matched.cnId,
+              ghuId: matched.ghuId,
+              serialNo: matched.ghuNumber,
+              ghuName: matched.ghuName
+            });
           }
         });
+
+        const excessRows = this.excessGhuRows().filter(e => e.cnNumber === cnNumber);
+        excessRows.forEach(ex => {
+          ghus.push({
+            cnId: ex.cnId,
+            ghuId: ex.ghuId || '',
+            serialNo: ex.ghuSl,
+            ghuName: ex.ghuName
+          });
+        });
+
+        let qtyForThisCn = ghuSet.size + excessRows.length;
+        if (index === cnsCount) {
+           qtyForThisCn = Math.max(0, remainingQty);
+        } else {
+           qtyForThisCn = Math.min(qtyForThisCn, Math.max(0, remainingQty));
+           remainingQty -= qtyForThisCn;
+        }
+
         payload.push({
           cnNumber,
           unloadDateTime: this.toIsoDateTime(formValue.eventDateTime),
-          unloadQty: ghuSet.size,
-          podOk: false,
-          podStatus: 'NOT_OK' as const,
-          podDocuments: [],
+          unloadQty: qtyForThisCn,
           remarks: formValue.remarks?.trim() || '',
           ghus
         });
@@ -2036,26 +2875,51 @@ export class TripExecutionDetailComponent implements OnInit {
     return this.getRowsToSubmit('UNLOAD').map((itemForm) => {
       const cnNumber = itemForm.controls.cnNumber.value;
       const selectedGhuSet = this.selectedGhusByCn.get(cnNumber);
-      const ghus: Array<{ cnId: string; ghuId: string; ghuNumber: string; }> = [];
+      const ghus: Array<{
+        cnId: string;
+        ghuId?: string;
+        serialNo?: string;
+        ghuName?: string;
+      }> = [];
       if (selectedGhuSet) {
         const ghuList = this.currentSegmentGhuList();
+        const cnRec = this.getConsignmentByNumber(cnNumber);
+        const defaultCnId = cnRec?.cnId || (cnRec as any)?.id || '';
+        const ghuObjs = cnRec ? this.getGhuObjectsForConsignment(cnRec, this.selectedSegment()) : [];
+
         selectedGhuSet.forEach(ghuNumber => {
           const matched = ghuList.find(g => g.ghuNumber === ghuNumber && g.cnNumber === cnNumber);
-          if (matched) {
-            ghus.push({ cnId: matched.cnId, ghuId: matched.ghuId, ghuNumber: matched.ghuNumber });
-          }
+          const foundObj = ghuObjs.find(o => o.number === ghuNumber);
+          const ghuId = matched?.ghuId || foundObj?.id || '';
+          const ghuName = matched?.ghuName || foundObj?.name || (cnRec as any)?.ghuName || '';
+
+          ghus.push({
+            cnId: matched?.cnId || defaultCnId,
+            ghuId,
+            serialNo: ghuNumber,
+            ghuName
+          });
         });
       }
-      return {
+
+      const excessRows = this.excessGhuRows().filter(e => e.cnNumber === cnNumber);
+      excessRows.forEach(ex => {
+        ghus.push({
+          cnId: ex.cnId,
+          ghuId: ex.ghuId || '',
+          serialNo: ex.ghuSl,
+          ghuName: ex.ghuName
+        });
+      });
+
+      const unloadItem: TripExecutionUnloadData = {
         cnNumber,
         unloadDateTime: this.toIsoDateTime(itemForm.controls.unloadDateTime.value),
         unloadQty: Number(itemForm.controls.unloadQty.value),
-        podOk: !!itemForm.controls.podOk.value,
-        podStatus: itemForm.controls.podOk.value ? 'OK' as const : 'NOT_OK' as const,
-        podDocuments: this.buildPodDocumentsMeta(cnNumber),
         remarks: itemForm.controls.remarks.value?.trim() || '',
         ghus
       };
+      return unloadItem;
     });
   }
 
@@ -2164,6 +3028,17 @@ export class TripExecutionDetailComponent implements OnInit {
     return podOk ? this.t('label.podOk', 'OK') : this.t('label.podNotOk', 'Not OK');
   }
 
+  getBulkPodStatusLabel(): string {
+    const podOk = this.tripExecutionActionForm.controls.bulkPodOk?.value;
+    return podOk ? this.t('label.podOk', 'OK') : this.t('label.podNotOk', 'Not OK');
+  }
+
+  openPodUploadDialogForBulk(): void {
+    this.currentPodUploadCnNumber.set('BULK_GHU');
+    this.showPodUploadDialog.set(true);
+    this.cdr.markForCheck();
+  }
+
   private mapExistingPodFiles(files: any[]): UploadedFile[] {
     if (!Array.isArray(files)) return [];
 
@@ -2189,70 +3064,21 @@ export class TripExecutionDetailComponent implements OnInit {
     documentNumber?: string;
     description?: string;
     uniqueId?: string;
-    cnNumber?: string;
   }> {
     return this.getPodFilesForCn(cnNumber).map((file) => ({
       id: file.id,
       documentType: file.documentType,
       documentNumber: file.documentNumber || file.name,
-      description: file.description,
-      cnNumber
+      description: file.description
     }));
   }
 
   private buildTripExecutionRequestBody(
     payload: TripExecutionSubmitPayload,
-    actionInput: TripExecutionActionDialogInput
+    _actionInput: TripExecutionActionDialogInput
   ): FormData {
     const formData = new FormData();
     formData.append('data', JSON.stringify(payload));
-
-    if (actionInput.actionType !== 'UNLOAD' || !Array.isArray(payload.data)) {
-      return formData;
-    }
-
-    const unloadData = payload.data as TripExecutionUnloadData[];
-    const filesWithMeta: Array<{
-      file: File;
-      meta: { documentType?: string; documentNumber?: string; description?: string; cnNumber?: string; id?: string; uniqueId?: string };
-    }> = [];
-
-    unloadData.forEach((item) => {
-      const files = this.getPodFilesForCn(item.cnNumber);
-      const podDocuments: Array<{ id?: string; documentType?: string; documentNumber?: string; description?: string; uniqueId?: string; cnNumber?: string }> = [];
-
-      files.forEach((file) => {
-        const meta = {
-          id: file.id,
-          documentType: file.documentType,
-          documentNumber: file.documentNumber || file.name,
-          description: file.description,
-          cnNumber: item.cnNumber
-        };
-
-        if (file.originalFile instanceof File) {
-          const uniqueId = crypto.randomUUID();
-          filesWithMeta.push({
-            file: file.originalFile,
-            meta: { ...meta, uniqueId }
-          });
-          podDocuments.push({ ...meta, uniqueId });
-          return;
-        }
-
-        podDocuments.push(meta);
-      });
-
-      item.podDocuments = podDocuments;
-    });
-
-    filesWithMeta.forEach((item) => {
-      const fileName = item.file.name || 'pod-file';
-      const uniqueName = item.meta.uniqueId ? `${item.meta.uniqueId}_${fileName}` : fileName;
-      formData.append('files', item.file, uniqueName);
-      formData.append('filesMeta', JSON.stringify(item.meta));
-    });
-
     return formData;
   }
 

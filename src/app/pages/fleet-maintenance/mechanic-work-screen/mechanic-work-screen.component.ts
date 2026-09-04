@@ -56,6 +56,7 @@ export class MechanicWorkScreenComponent implements OnInit {
   rowData: any[] = [];
   columnDefs: ColDef[] = [];
   selectedRow: any = null;
+  selectedRows: any[] = [];
   totalItems = 0;
   lastPayload: any = { page: 1, limit: 10, search: '', sortBy: '', sortOrder: '' };
 
@@ -132,6 +133,7 @@ export class MechanicWorkScreenComponent implements OnInit {
   onTablePayload(payload: any): void {
     this.lastPayload = { ...this.lastPayload, ...payload };
     this.selectedRow = null;
+    this.selectedRows = [];
     this.loadJobSheets();
   }
 
@@ -228,8 +230,13 @@ export class MechanicWorkScreenComponent implements OnInit {
   }
 
   onSelectionChanged(event: any): void {
-    const selected = Array.isArray(event) ? event[0] : event;
-    this.selectedRow = selected || null;
+    if (Array.isArray(event)) {
+      this.selectedRows = event;
+      this.selectedRow = event.length === 1 ? event[0] : null;
+    } else {
+      this.selectedRow = event || null;
+      this.selectedRows = event ? [event] : [];
+    }
     this.cdr.markForCheck();
   }
 
