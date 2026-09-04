@@ -8,7 +8,7 @@ import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.comp
 import { LazyMultiselectDropdownComponent } from '@/shared/lazy-multiselect-dropdown/lazy-multiselect-dropdown.component';
 import { ApiClientService } from '@/core/api/api-client.service';
 import { UtilityService } from '@/layout/service/utility.service';
-import { JOB_SHEET_WORK_ITEMS_ENDPOINTS, MASTER_MECHANIC, ITEM_WORK_SUB_GROUP, ITEM_SEARCH_ENDPOINTS } from '@/apiEndPoint';
+import { JOB_SHEET_WORK_ITEMS_ENDPOINTS, MASTER_MECHANIC, ITEM_WORK_SUB_GROUP, ITEM_SEARCH_ENDPOINTS, JOB_SHEET_MANAGMENT_ENDPOINTS } from '@/apiEndPoint';
 import type { ColDef } from 'ag-grid-community';
 import { primeNgModules } from '@/importPrimeNg';
 import { TranslationService } from '@/core/i18n/translation.service';
@@ -152,6 +152,45 @@ export class AssignMechanicComponent implements OnInit {
 
   reassignReason = '';
 
+  // Add Mechanic Dialog State
+  showAddMechanicDialog = false;
+  selectedAddJobSheetId: string | null = null;
+  selectedAddJobSheetAssignmentId: string | null = null;
+  selectedAddJobSheetData: any = null;
+  selectedAddMechanicIds: any[] = [];
+  selectedAddMechanicsFullData: any[] = [];
+  addMechanicReason = '';
+
+  jobSheetDropdownConfig = {
+    endpoint: JOB_SHEET_MANAGMENT_ENDPOINTS.GET_ALL,
+    optionLabel: 'displayName',
+    optionValue: 'id',
+    labelField: 'jobSheetNumber',
+  };
+
+  get jobSheetDropdownPayload(): any {
+    return {
+      sortBy: 'jobSheetNumber',
+      sortOrder: 'desc',
+      include: {
+        vehicle: { select: { vehicleNumber: true } }
+      }
+    };
+  }
+
+  jobSheetResponseTransform = (res: any) => {
+    const data = res?.data?.data || res?.data || [];
+    return data.map((item: any) => {
+      const vehicleNum = item.vehicle?.vehicleNumber || item.vehicleNumber;
+      const vehicleSuffix = vehicleNum ? ` (${vehicleNum})` : '';
+      const num = item.jobSheetNumber || item.id;
+      return {
+        ...item,
+        displayName: `${num}${vehicleSuffix}`
+      };
+    });
+  };
+
   mechanicDropdownConfig = {
     endpoint: MASTER_MECHANIC.GET_ALL,
     optionLabel: 'name',
@@ -167,11 +206,11 @@ export class AssignMechanicComponent implements OnInit {
 
     return data.map((item: any) => {
       const matchSkill = (item.skillMatrix || []).find((s: any) =>
-        (targetSubGroupId && (
-          s.workSubGroupId === targetSubGroupId ||
-          s.workSubGroup?.itemWorkSubGroupId === targetSubGroupId ||
-          s.workSubGroup?.id === targetSubGroupId
-        ))
+      (targetSubGroupId && (
+        s.workSubGroupId === targetSubGroupId ||
+        s.workSubGroup?.itemWorkSubGroupId === targetSubGroupId ||
+        s.workSubGroup?.id === targetSubGroupId
+      ))
       ) || item.skillMatrix?.[0];
 
       const skillLevel = matchSkill?.skillLevel?.codeValue || (typeof matchSkill?.skillLevel === 'string' ? matchSkill?.skillLevel : '') || '';
@@ -441,6 +480,126 @@ export class AssignMechanicComponent implements OnInit {
       },
       error: (err: any) => {
         this.utilityService.showError(err?.error?.message || this.t('info.mechanicReassignedError', 'Failed to reassign Mechanic'));
+      }
+    });
+  }
+
+  get selectedWorkItemDisplayName(): string {
+    if (!this.selectedWorkItemFullData) {
+      return this.selectedWorkItemId || '';
+    }
+    const data = this.selectedWorkItemFullData;
+    return data.nameCode || data.itemName || data.workItem?.itemName || data.itemCode || this.selectedWorkItemId || '';
+  }
+
+  openAddMechanicDialog(row?: any): void {
+    if (!this.selectedWorkItemId) {
+      this.utilityService.showError(this.t('errorMessages.selectWorkItemFirst', 'Please select a Work Item first'));
+      return;
+    }
+
+    const targetRow = row || (this.selectedJobSheets && this.selectedJobSheets.length ? this.selectedJobSheets[0] : null);
+    if (targetRow) {
+      const jsId = targetRow.jobSheetId || targetRow.jobSheet?.id || targetRow.id;
+      const jsNumber = targetRow.jobSheet?.jobSheetNumber || targetRow.jobSheetNumber || 'Job Sheet';
+      const vehicle = targetRow.jobSheet?.vehicleNumber ? ` (${targetRow.jobSheet.vehicleNumber})` : '';
+      this.selectedAddJobSheetId = jsId;
+      this.selectedAddJobSheetAssignmentId = targetRow.assignmentId || targetRow.id || targetRow.jobSheetMechanicId || targetRow.jobSheetId;
+      this.selectedAddJobSheetData = {
+        ...targetRow,
+        id: jsId,
+        jobSheetNumber: jsNumber,
+        displayName: `${jsNumber}${vehicle}`,
+        assignmentId: this.selectedAddJobSheetAssignmentId
+      };
+    } else {
+      this.selectedAddJobSheetId = null;
+      this.selectedAddJobSheetAssignmentId = null;
+      this.selectedAddJobSheetData = null;
+    }
+
+    this.selectedAddMechanicIds = [];
+    this.selectedAddMechanicsFullData = [];
+    this.addMechanicReason = '';
+    this.showAddMechanicDialog = true;
+    this.cdr.markForCheck();
+  }
+
+  onAddJobSheetSelect(jobSheetData: any): void {
+    this.selectedAddJobSheetData = jobSheetData;
+    this.selectedAddJobSheetId = jobSheetData ? (jobSheetData.id || jobSheetData.jobSheetId) : null;
+    this.selectedAddJobSheetAssignmentId = jobSheetData ? (jobSheetData.assignmentId || jobSheetData.jobSheetMechanicId || jobSheetData.id) : null;
+    this.cdr.markForCheck();
+  }
+
+  onAddMechanicSelect(mechanicData: any): void {
+    this.selectedAddMechanicsFullData = Array.isArray(mechanicData) ? mechanicData : (mechanicData ? [mechanicData] : []);
+    this.selectedAddMechanicIds = this.selectedAddMechanicsFullData.map((m: any) => m.id);
+    this.cdr.markForCheck();
+  }
+
+  addMechanic(): void {
+    const jobSheetId = this.selectedAddJobSheetId || this.selectedAddJobSheetData?.id || this.selectedAddJobSheetData?.jobSheetId;
+    if (!jobSheetId && !this.selectedAddJobSheetAssignmentId) {
+      this.utilityService.showError(this.t('errorMessages.selectJobSheet', 'Please select a Job Sheet'));
+      return;
+    }
+
+    if (!this.selectedAddMechanicIds || !this.selectedAddMechanicIds.length || !this.selectedAddMechanicsFullData.length) {
+      this.utilityService.showError(this.t('errorMessages.selectMechanicToAdd', 'Please select a mechanic to add'));
+      return;
+    }
+
+    const matchedRow = (this.rowData || []).find((r: any) =>
+      (r.jobSheetId === jobSheetId) || (r.jobSheet?.id === jobSheetId) || (r.id === jobSheetId)
+    );
+    const assignmentId = matchedRow?.assignmentId ||
+      matchedRow?.id ||
+      matchedRow?.jobSheetMechanicId ||
+      this.selectedAddJobSheetAssignmentId ||
+      this.selectedAddJobSheetData?.assignmentId ||
+      this.selectedAddJobSheetData?.jobSheetMechanicId ||
+      this.selectedAddJobSheetData?.id ||
+      jobSheetId;
+
+    const requests = this.selectedAddMechanicsFullData.map(mechanic => {
+      const targetWorkSubGroupId = matchedRow?.workSubGroupId ||
+        matchedRow?.workSubGroup?.id ||
+        this.selectedAddJobSheetData?.workSubGroupId ||
+        this.selectedAddJobSheetData?.workSubGroup?.id ||
+        this.selectedWorkItemFullData?.workSubGroupId ||
+        this.selectedWorkItemFullData?.workSubGroup?.id ||
+        mechanic.skillMatrix?.[0]?.workSubGroupId || null;
+
+      const payload = {
+        assignmentId: assignmentId,
+        newMechanic: {
+          mechanicId: mechanic.id,
+          mechanicType: mechanic.mechanicType?.codeValue || 'Internal',
+          name: mechanic.rawName || mechanic.name || '',
+          email: mechanic.email || '',
+          phone: mechanic.phone || '',
+          workSubGroupId: targetWorkSubGroupId
+        },
+        reason: this.addMechanicReason || '',
+        isAdd: true,
+        isMechanicAdd: true
+      };
+
+      return this.apiClient.post(JOB_SHEET_WORK_ITEMS_ENDPOINTS.REASSIGN_MECHANIC, payload);
+    });
+
+    forkJoin(requests).subscribe({
+      next: () => {
+        this.utilityService.showSuccess(this.t('info.mechanicAddedSuccess', 'Mechanic added successfully'));
+        this.showAddMechanicDialog = false;
+        this.getJobSheets();
+        this.selectedJobSheets = [];
+        this.cdr.markForCheck();
+      },
+      error: (err: any) => {
+        this.utilityService.showError(err?.error?.message || this.t('info.mechanicAddedError', 'Failed to add Mechanic'));
+        this.cdr.markForCheck();
       }
     });
   }

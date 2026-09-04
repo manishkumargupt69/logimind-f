@@ -161,9 +161,14 @@
               </td>
               <td class="text-sm">{{ item.value.phone || '—' }}</td>
               <td class="text-center" *ngIf="!isReadOnly">
-                <button pButton type="button" icon="pi pi-trash"
-                  class="p-button-rounded p-button-danger p-button-text p-button-sm"
-                  (click)="removeMechanic(item.index)"></button>
+                <span [pTooltip]="isMechanicSaved(item) ? t('tooltips.savedMechanicCannotRemove', 'Saved mechanic cannot be removed') : t('buttons.delete', 'Delete')"
+                  tooltipPosition="top"
+                  class="inline-flex">
+                  <button pButton type="button" icon="pi pi-trash"
+                    class="p-button-rounded p-button-danger p-button-text p-button-sm"
+                    [disabled]="isMechanicSaved(item)"
+                    (click)="removeMechanic(item.index)"></button>
+                </span>
               </td>
             </tr>
           </ng-template>
@@ -355,10 +360,11 @@
           class="p-button-rounded p-button-info p-button-text p-button-sm"
           [pTooltip]="t('buttons.edit', 'Edit')" (click)="toggleRowEdit(row)"></button>
       </ng-container>
-      <button pButton type="button" icon="pi pi-trash"
-        class="p-button-rounded p-button-danger p-button-text p-button-sm" (click)="onRemoveItem(row)"
-        [pTooltip]="t('buttons.delete', 'Delete')"
-        [disabled]="isReadOnly"></button>
+      <span [pTooltip]="getDeleteTooltip(row)" tooltipPosition="top" class="inline-flex">
+        <button pButton type="button" icon="pi pi-trash"
+          class="p-button-rounded p-button-danger p-button-text p-button-sm" (click)="onRemoveItem(row)"
+          [disabled]="isDeleteDisabled(row)"></button>
+      </span>
     </div>
   </ng-template>
 
