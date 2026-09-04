@@ -52,6 +52,7 @@ import {
   QUICK_CODE_ENDPOINTS,
   TRIPSHEET_ENDPOINTS,
   USER_ENDPOINTS,
+  VEHICLE_ENDPOINTS,
 } from '@/apiEndPoint';
 
 
@@ -143,7 +144,8 @@ export class OrmFormComponent implements OnInit, OnChanges {
   private fleetService = inject(FleetMaintenanceService);
   private utilityService = inject(UtilityService);
   private apiClient = inject(ApiClientService);
-  private http = inject(HttpClient);
+  ORM_TRIPSHEET_REQUIRED: boolean = false;
+  isConfigLoading: boolean = true;
   readonly translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
 
@@ -172,6 +174,7 @@ export class OrmFormComponent implements OnInit, OnChanges {
 
   // ─── Prefilled selected-option data for lazy-dropdowns ────────────────────
   tripSheetSelectedData: any = null;
+  vehicleSelectedData: any = null;
   supervisorSelectedData: any = null;
   ormTypeSelectedData: any = null;
   workGroupSelectedData: any = null;
@@ -182,6 +185,7 @@ export class OrmFormComponent implements OnInit, OnChanges {
   // ─── Endpoint constants (only endpoints for lazy-dropdown) ─────────────────────
   readonly ENDPOINTS = {
     tripSheet: TRIPSHEET_ENDPOINTS.GET_ALL,
+    vehicle: VEHICLE_ENDPOINTS.GET_ALL,
     supervisor: USER_ENDPOINTS.GET_ALL,
     ormType: QUICK_CODE_ENDPOINTS.GET_ALL,
     workGroup: ITEM_WORK_SUB_GROUP.GET_ALL,
@@ -230,6 +234,28 @@ export class OrmFormComponent implements OnInit, OnChanges {
           }
         }
       },
+    },
+  };
+
+  readonly vehiclePayload = {
+    page: 1,
+    limit: 25,
+    sortBy: 'vehicleNumber',
+    sortOrder: 'asc',
+    select: {
+      vehicleNumber: true,
+      id: true,
+      currentDriverId: true,
+      currentDriverName: true,
+      currentDriverCode: true,
+      currentDriverMobile: true,
+      fleetTraffic: {
+        select: {
+          fleetTrafficName: true,
+        },
+      },
+      fleetSupervisor: true,
+      gpsLastLocation: true,
     },
   };
 
@@ -345,6 +371,7 @@ export class OrmFormComponent implements OnInit, OnChanges {
 
   ngOnInit(): void {
     this.initForm();
+    this.loadORMNature();
     this.readNavigationState();
     this.rebuildWorkGroupPayload();
     this.loadSupervisorRole();
@@ -377,11 +404,11 @@ export class OrmFormComponent implements OnInit, OnChanges {
   private initForm(): void {
     this.form = this.fb.group({
       // Basic Information
-      tripSheetId: [null, Validators.required],
+      tripSheetId: [null],
+      vehicleId: [null],
       maintenanceSupervisorId: [null, Validators.required],
       tripsheetNo: [{ value: '', disabled: true }],
       vehicleNumber: [{ value: '', disabled: true }],
-      vehicleId: [null],
       tripId: [null],
       tripNumber: [{ value: '', disabled: true }],
       driverId: [null],
@@ -504,6 +531,89 @@ export class OrmFormComponent implements OnInit, OnChanges {
         this.cdr.markForCheck();
       }
     });
+  }
+
+  /**
+   * Loads the ORM nature from the process level configuration.
+   * @param OrmParameterName The parameter name to search for in the process level configuration.
+   * Default value is "ORM-TripSheet-Required".
+   * after loading this then only ORM form will render to a UI coz its very much dependent 
+   */
+  private loadORMNature(OrmParameterName: string = "ORM-TripSheet-Required") {
+    this.isConfigLoading = true;
+    const payload = {
+      "page": 1,
+      "limit": 1,
+      "select": {
+        "id": true,
+        "parameterName": true,
+        "parameterValue": true
+      },
+      "filters": {
+        "parameterName": OrmParameterName
+      }
+    };
+    this.apiClient.post<any>(PROCESS_LEVEL_ENDPOINTS.GET_ALL, payload).subscribe({
+      next: (res: any) => {
+        const data = res?.data?.data || res?.data || [];
+        this.ORM_TRIPSHEET_REQUIRED = this.checkORMStatus(data[0]?.parameterValue ?? false);
+        this.updateTripSheetValidators();
+        this.isConfigLoading = false;
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.ORM_TRIPSHEET_REQUIRED = false;
+        this.updateTripSheetValidators();
+        this.isConfigLoading = false;
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  private updateTripSheetValidators(): void {
+    const tripSheetCtrl = this.form?.get('tripSheetId');
+    const vehicleCtrl = this.form?.get('vehicleId');
+    if (this.ORM_TRIPSHEET_REQUIRED) {
+      tripSheetCtrl?.setValidators([Validators.required]);
+      vehicleCtrl?.clearValidators();
+    } else {
+      tripSheetCtrl?.clearValidators();
+      vehicleCtrl?.setValidators([Validators.required]);
+    }
+    tripSheetCtrl?.updateValueAndValidity({ emitEvent: false });
+    vehicleCtrl?.updateValueAndValidity({ emitEvent: false });
+  }
+
+  /**
+   * Checks if the given value represents an ORM status.
+   * @param value The value to check.
+   * @returns True if the value represents an ORM status, false otherwise.
+   */
+  private checkORMStatus(value: string | boolean | number | undefined): boolean {
+    if (value === undefined) return false;
+
+    if (typeof value === "boolean") {
+      return value;
+    }
+
+    if (typeof value === "number") {
+      return value === 1;
+    }
+
+    switch (value.toLowerCase()) {
+      case "true":
+      case "yes":
+      case "1":
+        return true;
+
+      case "false":
+      case "no":
+      case "0":
+        return false;
+
+      default:
+        return false;
+    }
   }
 
   private loadDefaultItemGroup(): void {
@@ -667,7 +777,14 @@ export class OrmFormComponent implements OnInit, OnChanges {
     if (data.tripSheetId) {
       this.tripSheetSelectedData = {
         id: data.tripSheetId,
-        vehicleNumber: data.vehicleNumber || data.vehicle?.vehicleNumber || '',
+        vehicleNumber: data.vehicleNumber || data.vehicle?.vehicleNumber || data.tripSheet?.vehicle?.vehicleNumber || '',
+      };
+    }
+    const vehId = data.vehicleId || data.vehicle?.id || data.tripSheet?.vehicleId || data.tripSheet?.vehicle?.id;
+    if (vehId) {
+      this.vehicleSelectedData = {
+        id: vehId,
+        vehicleNumber: data.vehicleNumber || data.vehicle?.vehicleNumber || data.tripSheet?.vehicle?.vehicleNumber || '',
       };
     }
     const supId = data.maintenanceSupervisorId || data.supervisorId || data.maintenanceSupervisor?.id || data.supervisor?.id;
@@ -713,13 +830,14 @@ export class OrmFormComponent implements OnInit, OnChanges {
     // Patch scalar fields
     this.form.patchValue({
       tripSheetId: data.tripSheetId || null,
+      vehicleId: vehId || null,
       maintenanceSupervisorId: data.maintenanceSupervisorId || data.supervisorId || data.maintenanceSupervisor?.id || data.supervisor?.id || null,
       tripsheetNo: data.tripsheetNo || data.tripSheet?.tripSheetNumber || '',
       vehicleNumber:
         data.vehicleNumber ||
+        data.vehicle?.vehicleNumber ||
         data.tripSheet?.vehicle?.vehicleNumber ||
         '',
-      vehicleId: data.vehicleId || data.tripSheet?.vehicleId || null,
       tripId: data.tripId || data.trip?.id || null,
       tripNumber: data.tripNumber || data.trip?.tripNumber || '',
       driverId:
@@ -1083,6 +1201,7 @@ export class OrmFormComponent implements OnInit, OnChanges {
     console.log('onTripSheetSelect option:', option);
     if (!option) {
       this.form.patchValue({
+        tripSheetId: null,
         tripsheetNo: '',
         vehicleNumber: '',
         vehicleId: null,
@@ -1096,12 +1215,17 @@ export class OrmFormComponent implements OnInit, OnChanges {
         fleetSupervisorName: '',
         currentGPSLocation: '',
       });
+      this.tripSheetSelectedData = null;
+      this.cdr.markForCheck();
       return;
     }
 
+    this.tripSheetSelectedData = option;
+
     this.form.patchValue({
+      tripSheetId: option.id,
       tripsheetNo: option.tripSheetNumber || '',
-      vehicleNumber: option.vehicle?.vehicleNumber || '',
+      vehicleNumber: option.vehicle?.vehicleNumber || option.vehicleNumber || '',
       vehicleId: option.vehicleId || option.vehicle?.id || null,
       tripId: option.tripId || null,
       tripNumber: option.tripNumber || '',
@@ -1112,6 +1236,56 @@ export class OrmFormComponent implements OnInit, OnChanges {
       fleetTrafficName: option.vehicle?.fleetTraffic?.fleetTrafficName || '',
       fleetSupervisorName: option.fleetSupervisor?.nameCode || option.vehicle?.fleetTraffic?.fleetSupervisor?.nameCode || '',
       currentGPSLocation: option.vehicle?.gpsLastLocation || '',
+    });
+    this.cdr.markForCheck();
+  }
+
+  // ─── Vehicle select (when tripsheet is not required) ──────────────────────
+  onVehicleSelect(option: any): void {
+    console.log('onVehicleSelect option:', option);
+    if (!option) {
+      this.form.patchValue({
+        vehicleNumber: '',
+        vehicleId: null,
+        tripSheetId: null,
+        tripsheetNo: '',
+        tripId: null,
+        tripNumber: '',
+        tripStatus: '',
+        driverId: null,
+        driverName: '',
+        driverMobile: '',
+        fleetTrafficName: '',
+        fleetSupervisorName: '',
+        currentGPSLocation: '',
+      });
+      this.vehicleSelectedData = null;
+      this.cdr.markForCheck();
+      return;
+    }
+
+    const driverNameStr = option.currentDriverName || option.currentDriverCode || '';
+    const supervisorNameStr =
+      typeof option.fleetSupervisor === 'object'
+        ? option.fleetSupervisor?.nameCode || option.fleetSupervisor?.name || ''
+        : option.fleetSupervisor || '';
+
+    this.vehicleSelectedData = option;
+
+    this.form.patchValue({
+      vehicleId: option.id,
+      vehicleNumber: option.vehicleNumber || '',
+      tripSheetId: null,
+      tripsheetNo: '',
+      tripId: null,
+      tripNumber: '',
+      tripStatus: '',
+      driverId: option.currentDriverId || null,
+      driverName: driverNameStr,
+      driverMobile: option.currentDriverMobile || '',
+      fleetTrafficName: option.fleetTraffic?.fleetTrafficName || '',
+      fleetSupervisorName: supervisorNameStr,
+      currentGPSLocation: option.gpsLastLocation || '',
     });
     this.cdr.markForCheck();
   }
@@ -1173,7 +1347,10 @@ export class OrmFormComponent implements OnInit, OnChanges {
   }
 
   private getFormValidationErrorMessage(): string {
-    if (this.form.get('tripSheetId')?.invalid) {
+    if (this.ORM_TRIPSHEET_REQUIRED && this.form.get('tripSheetId')?.invalid) {
+      return this.t('errorMessages.vehicleRequired', 'Vehicle is required.');
+    }
+    if (!this.ORM_TRIPSHEET_REQUIRED && this.form.get('vehicleId')?.invalid) {
       return this.t('errorMessages.vehicleRequired', 'Vehicle is required.');
     }
     if (this.form.get('maintenanceSupervisorId')?.invalid) {
@@ -1284,9 +1461,11 @@ export class OrmFormComponent implements OnInit, OnChanges {
     // Build final payload
     const payload: any = {
       ...restPayload,
-      tripId: restPayload.tripId || null,
+      tripSheetId: this.ORM_TRIPSHEET_REQUIRED ? restPayload.tripSheetId : null,
+      vehicleId: restPayload.vehicleId || null,
+      tripId: this.ORM_TRIPSHEET_REQUIRED ? (restPayload.tripId || null) : null,
       driverMobile: restPayload.driverMobile || '',
-      tripStatus: restPayload.tripStatus || '',
+      tripStatus: this.ORM_TRIPSHEET_REQUIRED ? (restPayload.tripStatus || '') : '',
       nearestBranch: restPayload.nearestBranch || '',
       submit: isSubmitAction,
       parts: (restPayload.parts || []).map((p: any) => ({

@@ -18,19 +18,23 @@
           </p>
         </div>
 
-        <!-- View Switcher Buttons -->
-        <div class="flex flex-wrap items-center gap-2">
-          <button pButton type="button" (click)="switchView('form')"
-            [label]="t('tabs.jobSheetForm', 'JobSheet Form')"
-            icon="pi pi-file"
-            [class]="activeView() === 'form' ? 'p-button-sm p-button-primary' : 'p-button-sm p-button-outlined p-button-secondary'">
-          </button>
-
-          <button pButton type="button" (click)="switchView('visual')"
-            [label]="t('tabs.visualTyreMap', 'Visual Tyre Map')"
-            icon="pi pi-sitemap"
-            [class]="activeView() === 'visual' ? 'p-button-sm p-button-primary' : 'p-button-sm p-button-outlined p-button-secondary'">
-          </button>
+        <!-- View Switcher Toggle Tab -->
+        <div class="flex items-center">
+          <p-selectbutton
+            [options]="viewOptions()"
+            [ngModel]="activeView()"
+            (ngModelChange)="switchView($event)"
+            optionLabel="label"
+            optionValue="value"
+            [allowEmpty]="false"
+            styleClass="p-selectbutton-sm">
+            <ng-template #item let-item>
+              <div class="flex items-center gap-1.5 px-1 py-0.5">
+                <i [class]="item.icon" class="text-xs"></i>
+                <span class="text-xs font-medium">{{ item.label }}</span>
+              </div>
+            </ng-template>
+          </p-selectbutton>
         </div>
       </div>
 
@@ -1436,6 +1440,17 @@
                       </div>
                     </div>
                     }
+
+                    <!-- DRIVER CABIN (SPACER & CHASSIS END FOR CABIN IMAGE) -->
+                    <div class="truck-cab">
+                      <div class="local-chassis">
+                        <div class="cross-member"><span class="cross-highlight"></span></div>
+                        <span class="rail-rivet rivet-upper rivet-left"></span>
+                        <span class="rail-rivet rivet-upper rivet-right"></span>
+                        <span class="rail-rivet rivet-lower rivet-left"></span>
+                        <span class="rail-rivet rivet-lower rivet-right"></span>
+                      </div>
+                    </div>
 
                   </div>
                 </div>

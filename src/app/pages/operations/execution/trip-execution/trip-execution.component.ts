@@ -1722,14 +1722,12 @@ export class TripExecutionComponent implements OnInit {
     documentNumber?: string;
     description?: string;
     uniqueId?: string;
-    cnNumber?: string;
   }> {
     return this.getPodFilesForCn(cnNumber).map((file) => ({
       id: file.id,
       documentType: file.documentType,
       documentNumber: file.documentNumber || file.name,
-      description: file.description,
-      cnNumber
+      description: file.description
     }));
   }
 
@@ -1738,54 +1736,51 @@ export class TripExecutionComponent implements OnInit {
     actionInput: TripExecutionActionDialogInput
   ): FormData {
     const formData = new FormData();
-    formData.append('data', JSON.stringify(payload));
 
-    if (actionInput.actionType !== 'UNLOAD' || !Array.isArray(payload.data)) {
-      return formData;
-    }
+    if (actionInput.actionType === 'UNLOAD' && Array.isArray(payload.data)) {
+      const unloadData = payload.data as TripExecutionUnloadData[];
+      const filesWithMeta: Array<{
+        file: File;
+        meta: { documentType?: string; documentNumber?: string; description?: string; cnNumber?: string; id?: string; uniqueId?: string };
+      }> = [];
 
-    const unloadData = payload.data as TripExecutionUnloadData[];
-    const filesWithMeta: Array<{
-      file: File;
-      meta: { documentType?: string; documentNumber?: string; description?: string; cnNumber?: string; id?: string; uniqueId?: string };
-    }> = [];
+      unloadData.forEach((item) => {
+        const files = this.getPodFilesForCn(item.cnNumber);
+        const podDocuments: Array<{ id?: string; documentType?: string; documentNumber?: string; description?: string; uniqueId?: string }> = [];
 
-    unloadData.forEach((item) => {
-      const files = this.getPodFilesForCn(item.cnNumber);
-      const podDocuments: Array<{ id?: string; documentType?: string; documentNumber?: string; description?: string; uniqueId?: string; cnNumber?: string }> = [];
+        files.forEach((file) => {
+          const meta = {
+            id: file.id,
+            documentType: file.documentType,
+            documentNumber: file.documentNumber || file.name,
+            description: file.description
+          };
 
-      files.forEach((file) => {
-        const meta = {
-          id: file.id,
-          documentType: file.documentType,
-          documentNumber: file.documentNumber || file.name,
-          description: file.description,
-          cnNumber: item.cnNumber
-        };
+          if (file.originalFile instanceof File) {
+            const uniqueId = crypto.randomUUID();
+            filesWithMeta.push({
+              file: file.originalFile,
+              meta: { ...meta, uniqueId, cnNumber: item.cnNumber }
+            });
+            podDocuments.push({ ...meta, uniqueId });
+            return;
+          }
 
-        if (file.originalFile instanceof File) {
-          const uniqueId = crypto.randomUUID();
-          filesWithMeta.push({
-            file: file.originalFile,
-            meta: { ...meta, uniqueId }
-          });
-          podDocuments.push({ ...meta, uniqueId });
-          return;
-        }
+          podDocuments.push(meta);
+        });
 
-        podDocuments.push(meta);
+        item.podDocuments = podDocuments;
       });
 
-      item.podDocuments = podDocuments;
-    });
+      filesWithMeta.forEach((item) => {
+        const fileName = item.file.name || 'pod-file';
+        const uniqueName = item.meta.uniqueId ? `${item.meta.uniqueId}_${fileName}` : fileName;
+        formData.append('files', item.file, uniqueName);
+        formData.append('filesMeta', JSON.stringify(item.meta));
+      });
+    }
 
-    filesWithMeta.forEach((item) => {
-      const fileName = item.file.name || 'pod-file';
-      const uniqueName = item.meta.uniqueId ? `${item.meta.uniqueId}_${fileName}` : fileName;
-      formData.append('files', item.file, uniqueName);
-      formData.append('filesMeta', JSON.stringify(item.meta));
-    });
-
+    formData.append('data', JSON.stringify(payload));
     return formData;
   }
 
