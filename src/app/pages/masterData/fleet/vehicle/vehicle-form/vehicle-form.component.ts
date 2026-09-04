@@ -221,7 +221,7 @@ export class VehicleFormComponent implements OnInit {
     formData.append('data', JSON.stringify(this.cleanPayload(this.form.getRawValue())));
     this.uploadedFiles.forEach(file => { if (file?.originalFile instanceof File) { formData.append('files', file.originalFile, `${file.id}_${file.originalFile.name}`); formData.append('filesMeta', JSON.stringify({ ...file, uniqueId: file.id })); } });
     const request = this.vehicleId ? this.fleetService.updateVehicle(this.vehicleId, formData) : this.fleetService.addVehicle(formData);
-    request.subscribe({ next: () => this.router.navigateByUrl(this.returnUrl), error: () => this.utility.showError(this.t('errorMessages.saveFailed', 'Unable to save vehicle.')) });
+    request.subscribe({ next: (res: any) => { this.router.navigateByUrl(this.returnUrl); this.utility.showSuccess(res?.message); }, error: (err: any) => this.utility.showError(err?.error?.message) });
   }
   cancel(): void { this.router.navigateByUrl(this.returnUrl); }
   onFilesChange(files: any[]): void { this.uploadedFiles = files.filter(file => file?.originalFile); }
@@ -230,10 +230,6 @@ export class VehicleFormComponent implements OnInit {
     const value = ['vehicleNumber', 'chassisNumber', 'engineNumber'].includes(name) ? input.value.toUpperCase() : input.value;
     if (value !== input.value) { input.value = value; this.form.get(name)?.setValue(value, { emitEvent: false }); }
     if (name === 'vehicleNumber' && !this.ledgerAutoFillLocked) this.control('ledgerAccountNumber').setValue(value, { emitEvent: false });
-    if (name === 'initialKm' && !this.initialTyreKmPatched) {
-      const numVal = input.value === '' ? null : Number(input.value);
-      this.tableDraft('currentTyres').controls['initialKm']?.setValue(numVal, { emitEvent: false });
-    }
   }
   onFieldBlur(name: string): void {
     if (name === 'vehicleNumber') this.ledgerAutoFillLocked = true;
@@ -336,7 +332,6 @@ export class VehicleFormComponent implements OnInit {
   }
   private updateDealerValidator(): void {
     const dealer = this.control('dealerNameId');
-    dealer.setValidators(this.currentTyres.length ? Validators.required : []);
     dealer.updateValueAndValidity({ emitEvent: false });
   }
 
@@ -577,7 +572,25 @@ export class VehicleFormComponent implements OnInit {
 
   private cleanPayload(value: Record<string, any>): Record<string, any> {
     const payload = { ...value };
+    this.normalizeNumberFields(payload, [...this.basicFields, ...this.manufacturerFields]);
+    (Object.keys(this.tableDrafts) as TableName[]).forEach(name => {
+      const columns = this.columnsFor(name);
+      payload[name] = (payload[name] || []).map((row: Record<string, any>) => {
+        const normalizedRow = { ...row };
+        this.normalizeNumberFields(normalizedRow, columns);
+        return normalizedRow;
+      });
+    });
     if (payload['ownershipType'] !== 'Own') delete payload['currentTyres'];
     return payload;
+  }
+
+  private normalizeNumberFields(value: Record<string, any>, fields: FieldDefinition[]): void {
+    fields.filter(field => field.type === 'number').forEach(field => {
+      const fieldValue = value[field.name];
+      if (fieldValue === null || fieldValue === undefined || fieldValue === '') return;
+      const parsed = Number(fieldValue);
+      if (Number.isFinite(parsed)) value[field.name] = parsed;
+    });
   }
 }

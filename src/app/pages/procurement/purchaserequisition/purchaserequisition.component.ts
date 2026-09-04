@@ -9,6 +9,9 @@ import { Subject } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { ProcurementService } from '../procurement.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { TranslationService } from '@/core/i18n/translation.service';
+import { ApprovalHistoryConfig } from '@/shared/services/approval-history.service';
+import { PR_ENDPOINTS } from '@/apiEndPoint';
 
 @Component({
   selector: 'app-purchaserequisition',
@@ -27,7 +30,14 @@ export class PurchaserequisitionComponent {
   private formEvents = inject(MasterFormEventsService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
-  private commonfunctionservice = inject(CommonFunctionService)
+  private commonfunctionservice = inject(CommonFunctionService);
+  private translationService = inject(TranslationService);
+
+  readonly approvalHistoryConfig: ApprovalHistoryConfig = {
+    endpoint: `${PR_ENDPOINTS.GET_DETAIL}/:id`,
+    payload: { select: { approvals: true } },
+    idResolver: (row: any) => row?.id,
+  };
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -173,6 +183,21 @@ export class PurchaserequisitionComponent {
     });
   }
 
+  private isEditableStatus(row: any): { canEdit: boolean; status?: string } {
+    const statusVal =
+      row?.status?.codeValue ||
+      (typeof row?.status === 'string' ? row.status : '') ||
+      row?.statusName ||
+      row?.statusCodeValue ||
+      row?.status?.name ||
+      '';
+    const normalized = String(statusVal).trim().toLowerCase().replace(/[\s_-]+/g, ' ');
+    if (['submitted', 'approved', 'partially approved', 'rfq created'].includes(normalized)) {
+      return { canEdit: false, status: String(statusVal).trim() };
+    }
+    return { canEdit: true };
+  }
+
   async editData(row: any) {
     if (!row) {
       this.utilityService.showWarn('Please select a row to edit.');
@@ -180,8 +205,15 @@ export class PurchaserequisitionComponent {
     }
     const selected = Array.isArray(row) ? row[0] : row;
 
-    if (selected?.status?.codeValue && selected?.status?.codeValue === 'RFQ Created') {
-      this.utilityService.showWarn('RFQ Created PR cannot be edited.');
+    const statusCheck = this.isEditableStatus(selected);
+    if (!statusCheck.canEdit) {
+      const displayStatus = statusCheck.status || 'This';
+      const message = this.translationService.translate(
+        'errorMessages.cannotEditPRStatus',
+        `${displayStatus} PR cannot be edited.`,
+        { status: displayStatus }
+      );
+      this.utilityService.showWarn(message);
       return;
     }
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {

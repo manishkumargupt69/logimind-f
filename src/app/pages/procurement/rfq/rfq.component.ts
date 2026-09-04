@@ -225,9 +225,36 @@ export class RfqComponent implements OnInit, OnDestroy {
 
   onSelectionChange(s: any) { this.selectedRows = s ? [s] : []; this.enableAddPo = this.selectedRows.length === 1; }
 
-  viewData(r: any) { this.router.navigate(['/procurement/rfq/rfq-form'], { info: { master: 'rfq', initialValue: Array.isArray(r) ? r[0] : r, viewOnly: true } }); }
-  addData() { this.router.navigate(['/procurement/rfq/rfq-form'], { info: { master: 'rfq', initialValue: {}, options: { showSubmitButton: true } } }); }
-  editData(r: any) { this.router.navigate(['/procurement/rfq/rfq-form'], { info: { master: 'rfq', initialValue: Array.isArray(r) ? r[0] : r, options: { showSubmitButton: true } } }); }
+  viewData(r: any) {
+    this.router.navigate(['/procurement/rfq/rfq-form'],
+      {
+        state: {
+          initialValue: r,
+          returnUrl: this.router.url,
+          viewOnly: true
+        }
+      });
+  }
+  addData() {
+    this.router.navigate(['/procurement/rfq/rfq-form'],
+      {
+        state: {
+          initialValue: {},
+          returnUrl: this.router.url,
+          viewOnly: false
+        }
+      }
+    );
+  }
+  editData(r: any) {
+    this.router.navigate(['/procurement/rfq/rfq-form'], {
+      state: {
+        initialValue: r,
+        returnUrl: this.router.url,
+        viewOnly: false
+      }
+    });
+  }
   confirmDelete(ids: any) { /* ... delete logic ... */ }
 
   ngOnDestroy() { this.destroy$.next(); this.destroy$.complete(); }

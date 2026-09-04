@@ -30,8 +30,8 @@ export const PROCUREMENT_ROUTES: Routes = [
       {
         path: "rfq/rfq-form",
         data: { breadcrumb: "RFQ Form" },
-        loadComponent: () => import("@/shared/master-form.component").then((m) => m.MasterFormComponent),
-        canActivate: [FormAccessGuard]
+        loadComponent: () => import("./rfq/rfq-form/rfq-form.component").then((m) => m.RfqFormComponent),
+        // canActivate: [FormAccessGuard]
       },
       {
         path: "po",
@@ -41,8 +41,7 @@ export const PROCUREMENT_ROUTES: Routes = [
       {
         path: "po/po-form",
         data: { breadcrumb: "PO Form" },
-        loadComponent: () => import("@/shared/master-form.component").then((m) => m.MasterFormComponent),
-        canActivate: [FormAccessGuard]
+        loadComponent: () => import("./po/po-form/po-form.component").then((m) => m.PoFormComponent),
       },
       {
         path: "gsrn",

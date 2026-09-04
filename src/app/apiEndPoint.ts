@@ -885,6 +885,7 @@ export const TRIP_ENDPOINTS = {
 export const TRIP_EXECUTION_ENDPOINTS = {
     ADD: 'trip/route-segment',
     UPDATE: 'trip/route-segment',
+    POD_STATUS: 'gc/pod-status',
 }
 export const EMPTY_TRIP_ENDPOINTS = {
     ADD: `trip/allocateTrip`,
@@ -1437,6 +1438,9 @@ export const DEPS_ENDPOINTS = {
     GET_ALL: 'deps/search-deps',
     GET_DETAIL: 'deps/details-deps',
     BY_CN: 'deps/by-cn',
+    ADD: 'deps/add-deps',
+    UPDATE: 'deps/update-deps',
+    DELETE: 'deps/delete-deps'
 }
 
 export const MATERIAL_REQUEST_ENDPOINTS = {
