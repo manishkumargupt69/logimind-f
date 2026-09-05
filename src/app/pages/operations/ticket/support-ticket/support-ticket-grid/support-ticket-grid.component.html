@@ -32,12 +32,35 @@
         </div>
     </header> -->
 
+    <!-- MOBILE RESPONSIVE SEGMENTED SWITCH (Visible only on <= 768px screens) -->
+    <div class="mobile-only flex items-center justify-between p-1 bg-slate-200/90 rounded-xl mx-2 mt-2 gap-1 shrink-0 text-xs font-semibold shadow-2xs">
+        <button type="button" (click)="activeMobileView.set('queue')"
+            [ngClass]="activeMobileView() === 'queue' ? 'bg-white text-primary shadow-xs font-bold' : 'text-slate-600 hover:text-slate-900'"
+            class="flex-1 py-1.5 px-2 rounded-lg transition-all text-center flex items-center justify-center gap-1.5 cursor-pointer">
+            <i class="pi pi-list text-[11px]"></i>
+            <span>Queue ({{ filteredTickets().length }})</span>
+        </button>
+        <button type="button" (click)="activeMobileView.set('details')"
+            [ngClass]="activeMobileView() === 'details' ? 'bg-white text-primary shadow-xs font-bold' : 'text-slate-600 hover:text-slate-900'"
+            class="flex-1 py-1.5 px-2 rounded-lg transition-all text-center flex items-center justify-center gap-1.5 cursor-pointer">
+            <i class="pi pi-file-edit text-[11px]"></i>
+            <span>Details</span>
+        </button>
+        <button type="button" (click)="activeMobileView.set('chat')"
+            [ngClass]="activeMobileView() === 'chat' ? 'bg-white text-primary shadow-xs font-bold' : 'text-slate-600 hover:text-slate-900'"
+            class="flex-1 py-1.5 px-2 rounded-lg transition-all text-center flex items-center justify-center gap-1.5 cursor-pointer">
+            <i class="pi pi-comments text-[11px]"></i>
+            <span>Chat</span>
+        </button>
+    </div>
+
     <!-- THREE PANEL RESIZABLE & COLLAPSIBLE WORKSPACE AS 3 DISTINCT CARDS -->
-    <main #gridContainer class="flex-1 flex flex-row overflow-hidden bg-slate-100 p-2 gap-1.5 max-h-full w-full relative">
+    <main #gridContainer class="grid-main-container flex-1 flex flex-row overflow-hidden bg-slate-100 p-2 gap-1.5 max-h-full w-full relative">
 
         <!-- PANEL 1: Tickets Queue Navigator (Card 1) -->
         @if (!isLeftCollapsed()) {
-        <section class="rounded-xl border border-slate-200/90 bg-white shadow-xs flex flex-col min-h-0 shrink-0 select-none overflow-hidden"
+        <section class="grid-panel rounded-xl border border-slate-200/90 bg-white shadow-xs flex flex-col min-h-0 shrink-0 select-none overflow-hidden"
+            [class.mobile-hidden]="activeMobileView() !== 'queue'"
             [style.width.%]="leftWidth()">
 
             <!-- Subheader with Title, Add button & Collapse button -->
@@ -56,7 +79,7 @@
                     }
 
                     <button type="button" (click)="toggleLeftCollapse()"
-                        class="grid-icon-btn" pTooltip="Collapse Queue" tooltipPosition="bottom">
+                        class="desktop-only grid-icon-btn" pTooltip="Collapse Queue" tooltipPosition="bottom">
                         <span class="pi pi-angle-double-left text-[10px]"></span>
                     </button>
                 </div>
@@ -97,7 +120,7 @@
         </section>
         } @else {
         <!-- Collapsed Strip for Left Panel -->
-        <div class="collapsed-strip rounded-xl border border-slate-200/90 bg-white shadow-xs flex flex-col items-center py-2 shrink-0 cursor-pointer"
+        <div class="desktop-only collapsed-strip rounded-xl border border-slate-200/90 bg-white shadow-xs flex flex-col items-center py-2 shrink-0 cursor-pointer"
             (click)="toggleLeftCollapse()" pTooltip="Expand Tickets Queue" tooltipPosition="right">
             <button type="button" class="grid-icon-btn mb-2">
                 <i class="pi pi-angle-double-right text-[10px]"></i>
@@ -110,7 +133,7 @@
 
         <!-- DIVIDER 1: Distinct Draggable Divider Line -->
         @if (!isLeftCollapsed()) {
-        <div class="grid-resizer" (mousedown)="onDividerDragStart($event, 'left')" pTooltip="Drag to resize Queue / Details" tooltipPosition="top">
+        <div class="desktop-only grid-resizer" (mousedown)="onDividerDragStart($event, 'left')" pTooltip="Drag to resize Queue / Details" tooltipPosition="top">
             <div class="grid-resizer-line"></div>
         </div>
         }
@@ -126,16 +149,18 @@
             [pageType]="pageType"
             [isCollapsed]="isCenterCollapsed()"
             (toggleCollapse)="toggleCenterCollapse()"
+            (backToQueue)="activeMobileView.set('queue')"
             (ticketUpdated)="onTicketUpdated()"
             (statusUpdateClick)="statusUpdateClick.emit($event)"
             (viewClick)="viewClick.emit($event)"
             (editClick)="editClick.emit($event)"
             (assignClick)="assignClick.emit($event)"
             (historyClick)="historyClick.emit($event)"
-            class="flex-1 flex flex-col min-h-0 min-w-0 bg-white rounded-xl border border-slate-200/90 shadow-xs overflow-hidden" />
+            [class.mobile-hidden]="activeMobileView() !== 'details'"
+            class="grid-panel flex-1 flex flex-col min-h-0 min-w-0 bg-white rounded-xl border border-slate-200/90 shadow-xs overflow-hidden" />
         } @else {
         <!-- Collapsed Strip for Center Panel -->
-        <div class="collapsed-strip rounded-xl border border-slate-200/90 bg-white shadow-xs flex flex-col items-center py-2 shrink-0 cursor-pointer"
+        <div class="desktop-only collapsed-strip rounded-xl border border-slate-200/90 bg-white shadow-xs flex flex-col items-center py-2 shrink-0 cursor-pointer"
             (click)="toggleCenterCollapse()" pTooltip="Expand Ticket Details" tooltipPosition="right">
             <button type="button" class="grid-icon-btn mb-2">
                 <i class="pi pi-window-maximize text-[10px]"></i>
@@ -146,7 +171,7 @@
 
         <!-- DIVIDER 2: Distinct Draggable Divider Line -->
         @if (!isRightCollapsed()) {
-        <div class="grid-resizer" (mousedown)="onDividerDragStart($event, 'right')" pTooltip="Drag to resize Details / Chat" tooltipPosition="top">
+        <div class="desktop-only grid-resizer" (mousedown)="onDividerDragStart($event, 'right')" pTooltip="Drag to resize Details / Chat" tooltipPosition="top">
             <div class="grid-resizer-line"></div>
         </div>
         }
@@ -156,11 +181,13 @@
         <app-ticket-chat [ticketManager]="ticketManager"
             (ticketUpdated)="onTicketUpdated()"
             (toggleCollapse)="toggleRightCollapse()"
-            class="flex flex-col min-h-0 shrink-0 bg-white rounded-xl border border-slate-200/90 shadow-xs overflow-hidden"
+            (backToDetails)="activeMobileView.set('details')"
+            [class.mobile-hidden]="activeMobileView() !== 'chat'"
+            class="grid-panel flex flex-col min-h-0 shrink-0 bg-white rounded-xl border border-slate-200/90 shadow-xs overflow-hidden"
             [style.width.%]="rightWidth()" />
         } @else {
         <!-- Collapsed Strip for Right Panel -->
-        <div class="collapsed-strip rounded-xl border border-slate-200/90 bg-white shadow-xs flex flex-col items-center py-2 shrink-0 cursor-pointer"
+        <div class="desktop-only collapsed-strip rounded-xl border border-slate-200/90 bg-white shadow-xs flex flex-col items-center py-2 shrink-0 cursor-pointer"
             (click)="toggleRightCollapse()" pTooltip="Expand Chat" tooltipPosition="left">
             <button type="button" class="grid-icon-btn mb-2">
                 <i class="pi pi-angle-double-left text-[10px]"></i>

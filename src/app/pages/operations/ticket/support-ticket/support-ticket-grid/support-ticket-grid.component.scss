@@ -99,3 +99,40 @@
     transform: scale(0.95);
   }
 }
+
+.grid-panel {
+  min-width: 220px;
+}
+
+@media (max-width: 768px) {
+  .mobile-only {
+    display: flex !important;
+  }
+  .desktop-only {
+    display: none !important;
+  }
+  .mobile-hidden {
+    display: none !important;
+  }
+  .grid-main-container {
+    flex-direction: column !important;
+    padding: 0.35rem !important;
+    gap: 0 !important;
+  }
+  .grid-panel {
+    width: 100% !important;
+    min-width: 100% !important;
+    max-width: 100% !important;
+    flex: 1 1 100% !important;
+    height: 100% !important;
+  }
+}
+
+@media (min-width: 769px) {
+  .mobile-only {
+    display: none !important;
+  }
+  .desktop-only {
+    display: flex !important;
+  }
+}

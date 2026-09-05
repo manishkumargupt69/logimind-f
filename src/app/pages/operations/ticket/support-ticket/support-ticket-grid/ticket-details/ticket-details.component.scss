@@ -38,7 +38,7 @@
 .ticket-action-bar {
     display: flex;
     align-items: center;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     gap: 0.35rem;
 }
 
@@ -132,5 +132,17 @@
     :where(img, video, iframe) {
         max-width: 100%;
         height: auto;
+    }
+}
+
+@media (max-width: 768px) {
+    .mobile-only {
+        display: inline-flex !important;
+    }
+}
+
+@media (min-width: 769px) {
+    .mobile-only {
+        display: none !important;
     }
 }

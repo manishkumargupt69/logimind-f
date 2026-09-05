@@ -19,6 +19,7 @@ export class TicketChatComponent {
 
   @Output() ticketUpdated = new EventEmitter<void>();
   @Output() toggleCollapse = new EventEmitter<void>();
+  @Output() backToDetails = new EventEmitter<void>();
 
   private ticketService = inject(TicketService);
   private utilityService = inject(UtilityService);

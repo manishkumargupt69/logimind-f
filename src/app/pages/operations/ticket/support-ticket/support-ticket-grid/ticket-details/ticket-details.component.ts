@@ -57,6 +57,7 @@ export class TicketDetailsComponent {
   @Output() assignClick = new EventEmitter<Ticket>();
   @Output() historyClick = new EventEmitter<Ticket>();
   @Output() toggleCollapse = new EventEmitter<void>();
+  @Output() backToQueue = new EventEmitter<void>();
 
   private router = inject(Router);
   private utilityService = inject(UtilityService);

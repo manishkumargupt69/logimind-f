@@ -178,6 +178,7 @@ export class SupportTicketGridComponent implements OnDestroy {
   isLeftCollapsed = signal<boolean>(false);
   isCenterCollapsed = signal<boolean>(false);
   isRightCollapsed = signal<boolean>(false);
+  activeMobileView = signal<'queue' | 'details' | 'chat'>('queue');
 
   private activeDrag: 'left' | 'right' | null = null;
   private onMouseMoveBound = this.onMouseMove.bind(this);
@@ -212,12 +213,16 @@ export class SupportTicketGridComponent implements OnDestroy {
 
     if (this.activeDrag === 'left') {
       const px = event.clientX - rect.left;
-      const pct = Math.min(Math.max((px / containerWidth) * 100, 15), 55);
+      const minLeftPct = Math.max((220 / containerWidth) * 100, 18);
+      const maxLeftPct = Math.min((600 / containerWidth) * 100, 50);
+      const pct = Math.min(Math.max((px / containerWidth) * 100, minLeftPct), maxLeftPct);
       this.leftWidth.set(pct);
       if (this.isLeftCollapsed()) this.isLeftCollapsed.set(false);
     } else if (this.activeDrag === 'right') {
       const px = rect.right - event.clientX;
-      const pct = Math.min(Math.max((px / containerWidth) * 100, 15), 50);
+      const minRightPct = Math.max((220 / containerWidth) * 100, 18);
+      const maxRightPct = Math.min((600 / containerWidth) * 100, 48);
+      const pct = Math.min(Math.max((px / containerWidth) * 100, minRightPct), maxRightPct);
       this.rightWidth.set(pct);
       if (this.isRightCollapsed()) this.isRightCollapsed.set(false);
     }
@@ -291,6 +296,7 @@ export class SupportTicketGridComponent implements OnDestroy {
   // Action methods
   selectTicket(id: string): void {
     this.ticketManager.selectedTicketId.set(id);
+    this.activeMobileView.set('details');
   }
 
   refreshChat(id: string): void {
