@@ -1,10 +1,10 @@
-<div class="flex gap-2 mb-3">
-  <div class="flex-1">
+<div class="flex items-center gap-2 mb-3 min-w-0 w-full">
+  <div class="flex-1 min-w-0">
     <app-quick-filter [options]="statusFilterOptions" [activeValue]="activeStatusFilter"
       (filterChange)="onStatusFilterChange($event)">
     </app-quick-filter>
   </div>
-  <div class="inline-flex overflow-hidden rounded-xl border border-primary shadow-sm h-[25px]" role="group"
+  <div class="inline-flex shrink-0 overflow-hidden rounded-xl border border-primary shadow-sm h-[25px]" role="group"
     aria-label="View mode">
     <button id="btn-list-view" type="button"
       [class]="'flex items-center justify-center w-9 h-[24px] cursor-pointer border-none border-r border-primary transition-all duration-200 active:scale-95 ' + (viewMode() === 'list' ? 'bg-primary text-white hover:opacity-90' : 'bg-transparent text-primary hover:bg-primary/10')"
@@ -30,8 +30,16 @@
 </app-master-list>
 } @else {
 <div class="support-ticket-grid-shell">
-  <app-support-ticket-grid [tickets]="rowData" (payloadChange)="onTablePayload($event)"
-    (refresh)="getData(lastPayload)" />
+  <app-ticket-grid [tickets]="rowData" (payloadChange)="onTablePayload($event)"
+    (refresh)="getData(lastPayload)"
+    [showAdd]="false"
+    [showEdit]="false"
+    [showAssign]="false"
+    [showUpdateStatus]="false"
+    [showHistory]="true"
+    [showView]="showView"
+    pageType="my"
+    (viewClick)="viewData($event)" />
 </div>
 }
 
