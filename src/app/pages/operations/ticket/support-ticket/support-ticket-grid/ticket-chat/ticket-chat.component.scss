@@ -1,5 +1,14 @@
 /* Relying purely on Tailwind dynamic theme color classes and custom theme variables */
 
+.no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
+}
+
 .theme-solid-box {
     background-color: var(--topbar-bg);
     color: var(--topbar-item-text-color);

@@ -48,6 +48,7 @@ export class TicketDetailsComponent {
   @Input() showHistory: boolean = false;
   @Input() showView: boolean = true;
   @Input() pageType: 'support' | 'assigned' | 'my' = 'support';
+  @Input() isCollapsed: boolean = false;
 
   @Output() ticketUpdated = new EventEmitter<void>();
   @Output() statusUpdateClick = new EventEmitter<Ticket>();
@@ -55,6 +56,7 @@ export class TicketDetailsComponent {
   @Output() editClick = new EventEmitter<Ticket>();
   @Output() assignClick = new EventEmitter<Ticket>();
   @Output() historyClick = new EventEmitter<Ticket>();
+  @Output() toggleCollapse = new EventEmitter<void>();
 
   private router = inject(Router);
   private utilityService = inject(UtilityService);

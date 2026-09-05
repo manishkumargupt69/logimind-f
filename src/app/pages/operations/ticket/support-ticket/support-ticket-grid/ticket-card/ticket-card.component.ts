@@ -24,6 +24,15 @@ readonly t = this.translationService.translate.bind(this.translationService);
     this.cardClick.emit(this.ticket().id);
   }
 
+  onReportedByWheel(event: WheelEvent): void {
+    const target = event.currentTarget as HTMLElement;
+    if (target && target.scrollWidth > target.clientWidth) {
+      event.stopPropagation();
+      event.preventDefault();
+      target.scrollLeft += event.deltaY * 0.7;
+    }
+  }
+
   getTypeStyle(type?: string) {
     const map: Record<string, { bg: string, text: string, border: string }> = {
       BUG: { bg: 'bg-red-50', text: 'text-red-700', border: 'border-red-200' },

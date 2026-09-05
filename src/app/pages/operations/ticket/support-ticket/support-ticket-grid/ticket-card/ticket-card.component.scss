@@ -1,3 +1,25 @@
+:host {
+    display: block;
+    width: 100%;
+    margin-bottom: 0.5rem; /* 8px clean compact gap between cards */
+
+    &:last-child {
+        margin-bottom: 0;
+    }
+}
+
+:host ::ng-deep .no-scrollbar,
+.no-scrollbar {
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+
+    &::-webkit-scrollbar {
+        display: none !important;
+        width: 0 !important;
+        height: 0 !important;
+    }
+}
+
 /* Relying purely on Tailwind dynamic theme color classes and custom theme variables */
 
 .theme-solid-box {

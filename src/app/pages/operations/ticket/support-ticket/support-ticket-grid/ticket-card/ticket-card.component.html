@@ -1,138 +1,93 @@
 <div (click)="onCardClick()" [ngClass]="{
-    'bg-white hover:bg-slate-50 border-slate-200 shadow-sm': !isSelected(),
-    'bg-white border-primary shadow-md theme-accent-box': isSelected()
-  }" class="group p-3.5 border rounded-xl transition-all duration-200 cursor-pointer flex flex-col gap-2.5 min-w-0">
+    'bg-white hover:bg-slate-50/80 border-slate-200/90 shadow-2xs hover:shadow-xs hover:border-slate-300': !isSelected(),
+    'bg-white border-primary shadow-xs ring-1 ring-primary/30': isSelected()
+  }" class="group min-h-[110px] p-3.5 border rounded-xl transition-all duration-150 cursor-pointer flex flex-col justify-between gap-2.5 min-w-0 relative">
 
-    <!-- Row 1: Ticket No + Created At | Status + Assigned To -->
-    <div class="flex items-start justify-between gap-2 min-w-0">
-
-        <!-- Left: Ticket No + Date stacked -->
-        <div class="flex flex-col gap-1 min-w-0">
-            <span class="flex items-center gap-1 text-primary font-bold text-[13px]" [pTooltip]="ticket().ticketNumber"
+    <!-- Row 1: Ticket No, Date | Status, Assigned To -->
+    <div class="flex items-center justify-between gap-1.5 min-w-0">
+        <div class="flex items-center gap-1.5 min-w-0">
+            <span class="flex items-center gap-1 text-primary font-bold text-xs shrink-0" [pTooltip]="ticket().ticketNumber"
                 tooltipPosition="top">
                 <i class="pi pi-ticket text-[11px]"></i>
                 {{ ticket().ticketNumber }}
             </span>
-            <span class="flex items-center gap-1 text-[11px] text-slate-400"
+            <span class="text-[10px] text-slate-400 truncate"
                 [pTooltip]="(ticket().createdAt | date:'dd MMM yyyy, hh:mm a') || ''" tooltipPosition="top">
-                <i class="pi pi-clock text-[10px]"></i>
-                {{ ticket().createdAt | date:'dd MMM yyyy' }}
+                {{ ticket().createdAt | date:'dd MMM' }}
             </span>
         </div>
 
-        <!-- Right: Status + Assigned To stacked -->
-        <div class="flex flex-col items-end gap-1.5 shrink-0">
+        <div class="flex items-center gap-1.5 shrink-0">
             <span
-                class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border whitespace-nowrap"
+                class="inline-flex items-center gap-1 text-[9px] font-bold px-2 py-0.5 rounded-full border whitespace-nowrap"
                 [ngClass]="getStatusStyle(ticket().status.codeValue)"
                 [pTooltip]="(t('supportTicket.status', 'Status')) + ': ' + ticket().status.codeValue"
                 tooltipPosition="top">
-                <i class="pi pi-dot" [ngClass]="getStatusDot(ticket().status.codeValue)"></i>
+                <span class="w-1.5 h-1.5 rounded-full inline-block" [ngClass]="getStatusDot(ticket().status.codeValue)"></span>
                 {{ ticket().status.codeValue }}
             </span>
-            <div class="flex items-center gap-1.5"
+
+            <span
+                class="w-5 h-5 rounded-full bg-violet-100 text-violet-700 text-[9px] font-bold flex items-center justify-center shrink-0 uppercase"
                 [pTooltip]="(t('supportTicket.assignedTo', 'Assigned To')) + ': ' + (ticket().assignedTo?.nameCode || (t('supportTicket.unassigned', 'Unassigned')))"
                 tooltipPosition="top">
-                <span
-                    class="w-5 h-5 rounded-full bg-violet-100 text-violet-700 text-[8px] font-bold flex items-center justify-center shrink-0 uppercase">
-                    {{ getInitials(ticket().assignedTo?.nameCode) }}
-                </span>
-                <span class="text-[11px] font-semibold text-slate-700 truncate max-w-[90px]">
-                    {{ ticket().assignedTo?.nameCode || (t('supportTicket.unassigned', 'Unassigned')) }}
-                </span>
-            </div>
+                {{ getInitials(ticket().assignedTo?.nameCode) }}
+            </span>
         </div>
-
     </div>
 
-    <hr class="border-slate-100">
-
-    <!-- Row 2: Summary -->
-    <p class="text-[13px] font-semibold text-slate-800 leading-snug line-clamp-2 group-hover:text-primary transition-colors"
-        [ngClass]="{ 'text-primary': isSelected() }" [pTooltip]="ticket().typeSummary" tooltipPosition="top">
+    <!-- Row 2: Summary (Full text, wrapped naturally, no 3 dots) -->
+    <p class="text-xs font-semibold text-slate-800 leading-snug break-words group-hover:text-primary transition-colors m-0"
+        [ngClass]="{ 'text-primary': isSelected() }">
         {{ ticket().typeSummary }}
     </p>
 
-    <hr class="border-slate-100">
-
-    <!-- Row 3: App Name alone -->
-    <div class="flex items-center gap-1.5"
-        [pTooltip]="(t('supportTicket.application', 'Application')) + ': ' + ticket().application?.applicationName"
-        tooltipPosition="top">
-        <i class="pi pi-th-large text-slate-400 text-[11px]"></i>
-        <span class="text-[12px] font-semibold text-slate-700">
-            {{ ticket().application?.applicationName || '-' }}
-        </span>
-    </div>
-
-    <!-- Row 4: Env + Type + Sev + Priority -->
-    <div class="flex items-center gap-1.5 flex-wrap">
-
-        @if (ticket().appEnvironment?.codeValue) {
-        <span
-            class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border border-violet-200 bg-violet-50 text-violet-700"
-            [pTooltip]="(t('supportTicket.environment', 'Environment')) + ': ' + ticket().appEnvironment?.codeValue"
+    <!-- Row 3: App + Env + Sev + Priority -->
+    <div class="flex items-center gap-1.5 flex-wrap min-w-0 pt-1.5 border-t border-slate-100">
+        @if (ticket().application?.applicationName) {
+        <span class="text-[10px] font-medium text-slate-500 truncate max-w-[120px]"
+            [pTooltip]="(t('supportTicket.application', 'Application')) + ': ' + ticket().application?.applicationName"
             tooltipPosition="top">
-            <i class="pi pi-server text-[9px]"></i>
-            {{ ticket().appEnvironment?.codeValue }}
+            <i class="pi pi-desktop text-[9px] mr-1 text-slate-400"></i>{{ ticket().application?.applicationName }}
         </span>
         }
 
         @if (ticket().type) {
-        <span class="inline-flex items-center gap-1 text-[9px] font-bold px-1.5 py-0.5 border rounded"
+        <span class="inline-flex items-center text-[8px] font-bold px-1.5 py-0.5 border rounded"
             [ngClass]="[getTypeStyle(ticket().type).bg, getTypeStyle(ticket().type).text, getTypeStyle(ticket().type).border]"
             [pTooltip]="(t('supportTicket.type', 'Type')) + ': ' + ticket().type" tooltipPosition="top">
-            <i class="pi pi-tag text-[8px]"></i>
             {{ ticket().type }}
         </span>
         }
 
         @if (ticket().severity.codeValue) {
-        <span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border"
+        <span class="inline-flex items-center text-[8px] font-bold px-1.5 py-0.5 rounded-full border"
             [ngClass]="getSeverityStyle(ticket().severity.codeValue)"
             [pTooltip]="(t('supportTicket.severity', 'Severity')) + ': ' + ticket().severity.codeValue"
             tooltipPosition="top">
-            <i class="pi pi-exclamation-circle text-[9px]"></i>
             {{ ticket().severity.codeValue }}
         </span>
         }
 
         @if (ticket().priority.codeValue) {
-        <span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border"
+        <span class="inline-flex items-center text-[8px] font-bold px-1.5 py-0.5 rounded-full border"
             [ngClass]="getPriorityBadgeStyle(ticket().priority.codeValue)"
             [pTooltip]="(t('supportTicket.priority', 'Priority')) + ': ' + ticket().priority.codeValue"
             tooltipPosition="top">
-            <i class="pi pi-bolt text-[9px]"></i>
             {{ ticket().priority.codeValue }}
         </span>
         }
-
     </div>
 
-    <hr class="border-slate-100">
-
-    <!-- Row 5: Reported By | Due Date -->
-    <div class="flex items-center justify-between gap-2 min-w-0">
-
-        <div class="flex items-center gap-1.5 min-w-0"
-            [pTooltip]="(t('supportTicket.reportedBy', 'Reported By')) + ': ' + ticket().reportedBy?.nameCode"
-            tooltipPosition="top">
-            <span
-                class="w-5 h-5 rounded-full bg-teal-100 text-teal-700 text-[8px] font-bold flex items-center justify-center shrink-0 uppercase">
-                {{ getInitials(ticket().reportedBy?.nameCode) }}
-            </span>
-            <span class="text-[11px] font-semibold text-slate-700 truncate">
-                {{ ticket().reportedBy?.nameCode || '-' }}
-            </span>
-        </div>
-
-        <span class="flex items-center gap-1 text-[10px] text-slate-400 shrink-0"
-            [pTooltip]="(t('supportTicket.dueDate', 'Due Date')) + ': ' + ((ticket().dueDate | date:'dd MMM yyyy') || 'No due date')"
-            tooltipPosition="top">
-            <i class="pi pi-calendar-times text-[10px]"></i>
-            {{ ticket().dueDate ? (ticket().dueDate | date:'dd MMM yyyy') : (t('supportTicket.noDueDate', 'No due date')) }}
-        </span>
-
+    <!-- Row 4: Reported By (Aligned to Left, maximum space, mouse wheel scroll if long) -->
+    <div class="w-full flex items-center gap-1.5 text-[10px] text-slate-500 min-w-0 overflow-x-auto no-scrollbar whitespace-nowrap cursor-default"
+        style="scrollbar-width: none !important; -ms-overflow-style: none !important;"
+        (wheel)="onReportedByWheel($event)"
+        [pTooltip]="(t('supportTicket.reportedBy', 'Reported By')) + ': ' + (ticket().reportedBy?.nameCode || '-')"
+        tooltipPosition="top">
+        <i class="pi pi-user text-[9px] text-slate-400 shrink-0"></i>
+        <span class="text-slate-400 shrink-0 font-normal">Reported By:</span>
+        <span class="font-semibold text-slate-700">{{ ticket().reportedBy?.nameCode || '-' }}</span>
     </div>
 
 </div>
