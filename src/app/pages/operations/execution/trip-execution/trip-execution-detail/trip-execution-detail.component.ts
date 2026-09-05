@@ -587,6 +587,9 @@ export class TripExecutionDetailComponent implements OnInit {
   onLocationSelect(locationValue: string): void {
     this.selectedLocation = locationValue;
     const foundOpt = this.locationOptions.find(opt => opt.value === locationValue);
+    this.selectedPendingGhus.set(new Set());
+    this.selectedScannedGhus.set(new Set());
+    this.scannedGhusSet.set(new Set());
     if (foundOpt) {
       this.selectedSegment.set(foundOpt.segment);
       if (Array.isArray(foundOpt.segment.loadCns) && foundOpt.segment.loadCns.length > 0) {
@@ -1307,7 +1310,7 @@ export class TripExecutionDetailComponent implements OnInit {
   }
 
   getMinAllowedQtyForBulk(): number {
-    return this.bulkScannedGhusForAction().length || this.scannedGhusSet().size;
+    return this.bulkScannedGhusForAction().length;
   }
 
   onCnSelectedQtyChange(val: any): void {
@@ -1473,7 +1476,8 @@ export class TripExecutionDetailComponent implements OnInit {
     const routeSegment = this.selectedSegment();
     if (!tripId || !routeSegment) return;
 
-    if (this.scannedGhusSet().size === 0) {
+    const scannedList = this.scannedGhuList().filter(g => !this.isCnSaved(g.cnNumber, actionType));
+    if (scannedList.length === 0) {
       this.utilityService.showWarn(this.t('errorMessages.noGhusScanned', 'Please scan at least one GHU first.'));
       return;
     }
@@ -1487,7 +1491,9 @@ export class TripExecutionDetailComponent implements OnInit {
     this.availableGhusForCurrentCn.set([]);
     this.resetTripExecutionActionForm();
     
-    const baseQty = this.scannedGhusSet().size;
+    // Group scanned GHUs by cnNumber to be used during submit
+    const scannedList = this.scannedGhuList().filter(g => !this.isCnSaved(g.cnNumber, actionType));
+    const baseQty = scannedList.length;
     this.currentActionBaseQty.set(baseQty);
     this.excessGhuRows.set([]);
 
@@ -1500,8 +1506,6 @@ export class TripExecutionDetailComponent implements OnInit {
       this.tripExecutionActionForm.controls.bulkQty.enable();
     }
     
-    // Group scanned GHUs by cnNumber to be used during submit
-    const scannedList = this.scannedGhuList().filter(g => !this.isCnSaved(g.cnNumber, actionType));
     const cnMap = new Map<string, Set<string>>();
     scannedList.forEach(ghu => {
       if (!cnMap.has(ghu.cnNumber)) cnMap.set(ghu.cnNumber, new Set());
@@ -1637,10 +1641,10 @@ export class TripExecutionDetailComponent implements OnInit {
        this.currentGhuCnNumber.set(targetCnNumber);
        const ghus = this.availableGhusByCn.get(targetCnNumber) || [];
        this.availableGhusForCurrentCn.set(ghus);
-       if (ghus.length > 0 && (!this.selectedGhusByCn.has(targetCnNumber) || actionType === 'LOAD')) {
+       if (ghus.length > 0) {
          this.selectedGhusByCn.set(targetCnNumber, new Set(ghus));
        }
-       const selectedGhuSet = (actionType === 'LOAD' ? new Set(ghus) : this.selectedGhusByCn.get(targetCnNumber)) || new Set(ghus);
+       const selectedGhuSet = this.selectedGhusByCn.get(targetCnNumber) || new Set(ghus);
        this.selectedGhuSet.set(new Set(selectedGhuSet));
 
        const cnRec = this.getConsignmentByNumber(targetCnNumber);
@@ -1649,6 +1653,16 @@ export class TripExecutionDetailComponent implements OnInit {
        const baseQty = ghus.length > 0 ? selectedGhuSet.size : (actionType === 'LOAD' ? (totalPackages || 0) : (loadedQty || 0));
        this.currentActionBaseQty.set(baseQty);
        this.excessGhuRows.set([]);
+
+       const rowIndex = this.executionItems.controls.findIndex(ctrl => ctrl.get('cnNumber')?.value === targetCnNumber);
+       if (rowIndex >= 0) {
+         const itemForm = this.executionItems.at(rowIndex);
+         if (actionType === 'LOAD') {
+           itemForm.controls.loadQty.setValue(baseQty);
+         } else if (actionType === 'UNLOAD') {
+           itemForm.controls.unloadQty.setValue(baseQty);
+         }
+       }
      } else {
        this.currentGhuCnNumber.set('');
        this.availableGhusForCurrentCn.set([]);
@@ -1862,6 +1876,17 @@ export class TripExecutionDetailComponent implements OnInit {
     ).subscribe({
       next: () => {
         this.captureTripExecutionActionState(payload);
+        if (payload.data && Array.isArray(payload.data)) {
+          const updatedScanned = new Set(this.scannedGhusSet());
+          (payload.data as any[]).forEach(item => {
+            if (Array.isArray(item.ghus)) {
+              item.ghus.forEach((g: any) => {
+                if (g.serialNo) updatedScanned.delete(g.serialNo);
+              });
+            }
+          });
+          this.scannedGhusSet.set(updatedScanned);
+        }
         this.closeTripExecutionActionDialog();
         this.refreshTripDetails();
       },
@@ -2439,7 +2464,7 @@ export class TripExecutionDetailComponent implements OnInit {
     }
 
     if (this.isBulkGhuAction()) {
-      if (this.scannedGhusSet().size === 0) {
+      if (this.bulkScannedGhusForAction().length === 0) {
         this.utilityService.showWarn(this.t('errorMessages.noGhusScanned', 'Please scan at least one GHU first.'));
         return false;
       }
@@ -2812,7 +2837,7 @@ export class TripExecutionDetailComponent implements OnInit {
     if (actionType === 'LOAD') {
       if (this.isBulkGhuAction()) {
         const payload: TripExecutionLoadData[] = [];
-        let remainingQty = formValue.bulkQty != null ? Number(formValue.bulkQty) : this.scannedGhusSet().size;
+        let remainingQty = formValue.bulkQty != null ? Number(formValue.bulkQty) : this.bulkScannedGhusForAction().length;
         const cnsCount = this.selectedGhusByCn.size;
         let index = 0;
 
@@ -2918,7 +2943,7 @@ export class TripExecutionDetailComponent implements OnInit {
 
     if (this.isBulkGhuAction()) {
       const payload: TripExecutionUnloadData[] = [];
-      let remainingQty = formValue.bulkQty != null ? Number(formValue.bulkQty) : this.scannedGhusSet().size;
+      let remainingQty = formValue.bulkQty != null ? Number(formValue.bulkQty) : this.bulkScannedGhusForAction().length;
       const cnsCount = this.selectedGhusByCn.size;
       let index = 0;
 
