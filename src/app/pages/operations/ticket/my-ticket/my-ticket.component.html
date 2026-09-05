@@ -30,7 +30,7 @@
 </app-master-list>
 } @else {
 <div class="support-ticket-grid-shell">
-  <app-support-ticket-grid [tickets]="rowData" (payloadChange)="onTablePayload($event)"
+  <app-ticket-grid [tickets]="rowData" (payloadChange)="onTablePayload($event)"
     (refresh)="getData(lastPayload)"
     [showAdd]="false"
     [showEdit]="false"

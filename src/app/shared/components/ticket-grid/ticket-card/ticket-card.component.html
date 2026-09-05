@@ -1,15 +1,14 @@
 <div (click)="onCardClick()" [ngClass]="{
-    'bg-white hover:bg-slate-50/80 border-slate-200/90 shadow-2xs hover:shadow-xs hover:border-slate-300': !isSelected(),
-    'bg-white border-primary shadow-xs ring-1 ring-primary/30': isSelected()
-  }" class="group min-h-[110px] p-3.5 border rounded-xl transition-all duration-150 cursor-pointer flex flex-col justify-between gap-2.5 min-w-0 relative">
+    'is-selected': isSelected()
+  }" class="ticket-item-card group min-h-[110px] p-3.5 border rounded-xl cursor-pointer flex flex-col justify-between gap-2.5 min-w-0 relative">
 
     <!-- Row 1: Ticket No & Date (Left) | Assignee Avatar (Right) -->
     <div class="flex items-center justify-between gap-1.5 min-w-0 w-full">
-        <div class="flex items-center gap-1.5 min-w-0 flex-1">
-            <span class="flex items-center gap-1 text-primary font-bold text-xs min-w-0 truncate" [pTooltip]="ticket().ticketNumber"
+        <div appWheelScroll class="flex items-center gap-1.5 min-w-0 flex-1">
+            <span class="flex items-center gap-1 text-primary font-bold text-xs shrink-0" [pTooltip]="ticket().ticketNumber"
                 tooltipPosition="top">
                 <i class="pi pi-ticket text-[11px] shrink-0"></i>
-                <span class="truncate">{{ ticket().ticketNumber }}</span>
+                <span class="shrink-0">{{ ticket().ticketNumber }}</span>
             </span>
             <span class="text-[10px] text-slate-400 shrink-0"
                 [pTooltip]="(ticket().createdAt | date:'dd MMM yyyy, hh:mm a') || ''" tooltipPosition="top">
@@ -25,28 +24,31 @@
         </span>
     </div>
 
-    <!-- Row 2: Status Badge (Dedicated line — guarantees zero collision or overlapping) -->
-    <div class="flex items-center gap-1.5 min-w-0 w-full">
+    <!-- Row 2: Status Badge (Scrolls on wheel if long, zero overlap) -->
+    <div appWheelScroll class="flex items-center gap-1.5 min-w-0 w-full">
         <span
-            class="inline-flex items-center gap-1 text-[9.5px] font-semibold px-2 py-0.5 rounded-full border max-w-full"
+            class="inline-flex items-center gap-1 text-[9.5px] font-semibold px-2 py-0.5 rounded-full border shrink-0"
             [ngClass]="getStatusStyle(ticket().status.codeValue)"
             [pTooltip]="(t('supportTicket.status', 'Status')) + ': ' + ticket().status.codeValue"
             tooltipPosition="top">
             <span class="w-1.5 h-1.5 rounded-full inline-block shrink-0" [ngClass]="getStatusDot(ticket().status.codeValue)"></span>
-            <span class="truncate">{{ ticket().status.codeValue }}</span>
+            <span class="shrink-0">{{ ticket().status.codeValue }}</span>
         </span>
     </div>
 
-    <!-- Row 2: Summary (Full text, wrapped naturally, no 3 dots) -->
-    <p class="text-xs font-semibold text-slate-800 leading-snug break-words group-hover:text-primary transition-colors m-0"
-        [ngClass]="{ 'text-primary': isSelected() }">
-        {{ ticket().typeSummary }}
-    </p>
+    <!-- Row 3: Summary (Scrolls on wheel if hidden, no scroll bars) -->
+    <div appWheelScroll class="w-full min-w-0 py-0.5">
+        <span class="text-xs font-semibold text-slate-800 leading-snug group-hover:text-primary transition-colors shrink-0 inline-block"
+            [ngClass]="{ 'text-primary': isSelected() }"
+            [pTooltip]="ticket().typeSummary" tooltipPosition="top">
+            {{ ticket().typeSummary }}
+        </span>
+    </div>
 
-    <!-- Row 3: App + Env + Sev + Priority -->
-    <div class="flex items-center gap-1.5 flex-wrap min-w-0 pt-1.5 border-t border-slate-100">
+    <!-- Row 4: App + Env + Sev + Priority (Scrolls on wheel if hidden, no scroll bars) -->
+    <div appWheelScroll class="flex items-center gap-1.5 min-w-0 pt-1.5 border-t border-slate-100">
         @if (ticket().application?.applicationName) {
-        <span class="text-[10px] font-medium text-slate-500 truncate max-w-[120px]"
+        <span class="text-[10px] font-medium text-slate-500 shrink-0"
             [pTooltip]="(t('supportTicket.application', 'Application')) + ': ' + ticket().application?.applicationName"
             tooltipPosition="top">
             <i class="pi pi-desktop text-[9px] mr-1 text-slate-400"></i>{{ ticket().application?.applicationName }}
@@ -54,7 +56,7 @@
         }
 
         @if (ticket().type) {
-        <span class="inline-flex items-center text-[8px] font-bold px-1.5 py-0.5 border rounded"
+        <span class="inline-flex items-center text-[8px] font-bold px-1.5 py-0.5 border rounded shrink-0"
             [ngClass]="[getTypeStyle(ticket().type).bg, getTypeStyle(ticket().type).text, getTypeStyle(ticket().type).border]"
             [pTooltip]="(t('supportTicket.type', 'Type')) + ': ' + ticket().type" tooltipPosition="top">
             {{ ticket().type }}
@@ -62,7 +64,7 @@
         }
 
         @if (ticket().severity.codeValue) {
-        <span class="inline-flex items-center text-[8px] font-bold px-1.5 py-0.5 rounded-full border"
+        <span class="inline-flex items-center text-[8px] font-bold px-1.5 py-0.5 rounded-full border shrink-0"
             [ngClass]="getSeverityStyle(ticket().severity.codeValue)"
             [pTooltip]="(t('supportTicket.severity', 'Severity')) + ': ' + ticket().severity.codeValue"
             tooltipPosition="top">
@@ -71,7 +73,7 @@
         }
 
         @if (ticket().priority.codeValue) {
-        <span class="inline-flex items-center text-[8px] font-bold px-1.5 py-0.5 rounded-full border"
+        <span class="inline-flex items-center text-[8px] font-bold px-1.5 py-0.5 rounded-full border shrink-0"
             [ngClass]="getPriorityBadgeStyle(ticket().priority.codeValue)"
             [pTooltip]="(t('supportTicket.priority', 'Priority')) + ': ' + ticket().priority.codeValue"
             tooltipPosition="top">
@@ -80,15 +82,13 @@
         }
     </div>
 
-    <!-- Row 4: Reported By (Aligned to Left, maximum space, mouse wheel scroll if long) -->
-    <div class="w-full flex items-center gap-1.5 text-[10px] text-slate-500 min-w-0 overflow-x-auto no-scrollbar whitespace-nowrap cursor-default"
-        style="scrollbar-width: none !important; -ms-overflow-style: none !important;"
-        (wheel)="onReportedByWheel($event)"
+    <!-- Row 5: Reported By (Scrolls on wheel if hidden, no scroll bars) -->
+    <div appWheelScroll class="w-full flex items-center gap-1.5 text-[10px] text-slate-500 min-w-0 cursor-default"
         [pTooltip]="(t('supportTicket.reportedBy', 'Reported By')) + ': ' + (ticket().reportedBy?.nameCode || '-')"
         tooltipPosition="top">
         <i class="pi pi-user text-[9px] text-slate-400 shrink-0"></i>
         <span class="text-slate-400 shrink-0 font-normal">Reported By:</span>
-        <span class="font-semibold text-slate-700">{{ ticket().reportedBy?.nameCode || '-' }}</span>
+        <span class="font-semibold text-slate-700 shrink-0">{{ ticket().reportedBy?.nameCode || '-' }}</span>
     </div>
 
 </div>

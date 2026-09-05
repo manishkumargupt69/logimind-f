@@ -349,15 +349,15 @@
 </div>
 
 <!-- Action Buttons -->
-<div *ngIf="!isReadOnly"
+<div
   class="dynamic-form-sticky-actions transport-route-form-sticky-actions split-actions mt-8 flex justify-between items-center gap-4">
   <div class="sticky-actions-left flex gap-2">
-    <button pButton type="button" (click)="onCancel()" label="Cancel" icon="pi pi-times"
-      class="p-button-primary"></button>
-    <button pButton type="reset" (click)="editForm.reset()" label="Reset" icon="pi pi-refresh"
+    <button pButton type="button" (click)="onCancel()" [label]="isReadOnly ? 'Back' : 'Cancel'"
+      [icon]="isReadOnly ? 'pi pi-arrow-left' : 'pi pi-times'" class="p-button-primary"></button>
+    <button *ngIf="!isReadOnly" pButton type="reset" (click)="editForm.reset()" label="Reset" icon="pi pi-refresh"
       class="p-button-primary"></button>
   </div>
-  <div class="sticky-actions-right flex gap-2">
+  <div *ngIf="!isReadOnly" class="sticky-actions-right flex gap-2">
     <button pButton type="button" (click)="onSubmit()" [label]="addEditType" icon="pi pi-save" class="p-button-primary"
       [disabled]="!editForm.valid"></button>
   </div>

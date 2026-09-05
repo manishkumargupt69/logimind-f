@@ -21,7 +21,7 @@ import { QuickFilterOption, QuickFilterComponent } from '@/shared/components/qui
 import { InputTextModule } from 'primeng/inputtext';
 import { TableModule } from 'primeng/table';
 import { QUICK_CODE_ENDPOINTS, USER_ENDPOINTS } from '@/apiEndPoint';
-import { SupportTicketGridComponent } from '@/pages/operations/ticket/support-ticket/support-ticket-grid/support-ticket-grid.component';
+import { TicketGridComponent } from '@/shared/components/ticket-grid/ticket-grid.component';
 import { AdminService } from '@/pages/masterData/admin/admin.service';
 import { ListStateService } from '@/shared/services/list-state.service';
 import { TicketService } from '@/pages/operations/ticket/ticket.service';
@@ -44,7 +44,7 @@ import { ConfigurationService } from '@/pages/masterData/configuration/configura
     CheckboxModule,
     CommonModule,
     TableModule,
-    SupportTicketGridComponent
+    TicketGridComponent
   ],
   templateUrl: './assigned-ticket.component.html',
   styleUrl: './assigned-ticket.component.scss',
@@ -258,10 +258,17 @@ export class AssignedTicketComponent {
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
+    if (selected?.id) {
+      try {
+        sessionStorage.setItem('ticket_grid_selected_id_assigned', selected.id);
+        sessionStorage.setItem('ticket_grid_selected_id_last', selected.id);
+      } catch {}
+    }
     this.router.navigate(['/operations/ticket/support-ticket/support-ticket-form'], {
       state: {
         row: selected,
-        viewOnly: true
+        viewOnly: true,
+        returnUrl: this.router.url
       }
     });
   }

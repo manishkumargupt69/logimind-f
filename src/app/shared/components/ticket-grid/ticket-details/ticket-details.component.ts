@@ -4,7 +4,7 @@ import { ChangeDetectionStrategy, Component, Input, signal, inject, Output, Even
 import { Router } from '@angular/router';
 import { UtilityService } from '@/layout/service/utility.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
-import { Ticket, TicketAttachment, TicketManagerService } from '../support-ticket-grid.component';
+import { Ticket, TicketAttachment, TicketManagerService } from '../ticket-grid.component';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { environment } from 'src/environment/environment';
 import { DialogModule } from 'primeng/dialog';
@@ -14,8 +14,9 @@ import { TagModule } from 'primeng/tag';
 import { ButtonModule } from 'primeng/button';
 import { TextareaModule } from 'primeng/textarea';
 import { TooltipModule } from 'primeng/tooltip';
+import { WheelScrollDirective } from '@/shared/directives/wheel-scroll.directive';
 import { AdminService } from '@/pages/masterData/admin/admin.service';
-import { TicketService } from '../../../ticket.service';
+import { TicketService } from '@/pages/operations/ticket/ticket.service';
 import { ConfigurationService } from '@/pages/masterData/configuration/configuration.service';
 
 @Component({
@@ -31,7 +32,9 @@ import { ConfigurationService } from '@/pages/masterData/configuration/configura
     TagModule,
     ButtonModule,
     TextareaModule,
-    TooltipModule],
+    TooltipModule,
+    WheelScrollDirective
+  ],
   templateUrl: './ticket-details.component.html',
   styleUrl: './ticket-details.component.scss'
 })
@@ -109,9 +112,20 @@ export class TicketDetailsComponent {
 
   // ── Actions ───────────────────────────────────────────────────────────────
 
+  private persistCurrentSelection(id: string): void {
+    try {
+      const pageKey = this.pageType || 'support';
+      sessionStorage.setItem(`ticket_grid_selected_id_${pageKey}`, id);
+      sessionStorage.setItem('ticket_grid_selected_id_last', id);
+    } catch {
+      // ignore storage access errors
+    }
+  }
+
   onView(): void {
     const selected = this.ticketManager.selectedTicket();
     if (!selected) return;
+    this.persistCurrentSelection(selected.id);
     if (this.viewClick.observed) {
       this.viewClick.emit(selected);
       return;
@@ -127,6 +141,7 @@ export class TicketDetailsComponent {
       this.utilityService.showWarn('Please select a row to edit.');
       return;
     }
+    this.persistCurrentSelection(selected.id);
     if (this.editClick.observed) {
       this.editClick.emit(selected);
       return;

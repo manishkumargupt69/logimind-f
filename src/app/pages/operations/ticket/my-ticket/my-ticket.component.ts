@@ -12,7 +12,7 @@ import { CommonModule } from '@angular/common';
 import { TableModule } from 'primeng/table';
 import { ButtonModule } from 'primeng/button';
 import { QuickFilterOption, QuickFilterComponent } from '@/shared/components/quick-filter/quick-filter.component';
-import { SupportTicketGridComponent } from '../support-ticket/support-ticket-grid/support-ticket-grid.component';
+import { TicketGridComponent } from '@/shared/components/ticket-grid/ticket-grid.component';
 import { TicketService } from '../ticket.service';
 import { SupportTicketService } from '@/pages/masterData/supportTicket/support-ticket.service';
 
@@ -20,7 +20,7 @@ import { SupportTicketService } from '@/pages/masterData/supportTicket/support-t
   selector: 'app-my-ticket',
   standalone: true,
   providers: [ConfirmationService],
-  imports: [MasterListComponent, ConfirmDialogModule, DialogModule, CommonModule, ButtonModule, QuickFilterComponent, TableModule, SupportTicketGridComponent],
+  imports: [MasterListComponent, ConfirmDialogModule, DialogModule, CommonModule, ButtonModule, QuickFilterComponent, TableModule, TicketGridComponent],
   templateUrl: './my-ticket.component.html',
   styleUrl: './my-ticket.component.scss',
   encapsulation: ViewEncapsulation.None
@@ -235,10 +235,17 @@ export class MyTicketComponent implements OnDestroy {
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
+    if (selected?.id) {
+      try {
+        sessionStorage.setItem('ticket_grid_selected_id_my', selected.id);
+        sessionStorage.setItem('ticket_grid_selected_id_last', selected.id);
+      } catch {}
+    }
     this.router.navigate(['/operations/ticket/support-ticket/support-ticket-form'], {
       state: {
         row: selected,
-        viewOnly: true
+        viewOnly: true,
+        returnUrl: this.router.url
       }
     });
   }
