@@ -77,9 +77,9 @@
                     </div>
                 </div>
 
-                <!-- Row 2: Full Title (no truncate, wraps naturally, no 3 dots) -->
-                <div class="px-4 py-2.5 bg-white min-w-0">
-                    <h2 class="text-sm font-bold text-slate-900 leading-snug tracking-tight m-0 break-words">
+                <!-- Row 2: Full Title (Scrolls horizontally with mouse wheel if long, no scrollbar) -->
+                <div appWheelScroll class="px-4 py-2.5 bg-white min-w-0 w-full">
+                    <h2 class="text-sm font-bold text-slate-900 leading-snug tracking-tight m-0 shrink-0 inline-block">
                         {{ ticket.typeSummary }}
                     </h2>
                 </div>
