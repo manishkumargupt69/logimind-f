@@ -64,7 +64,8 @@ export class MyTicketComponent implements OnDestroy {
   showChatDialog = false;
   chatMessages: any[] = [];
   chatLoading = false;
-  viewMode = signal<'list' | 'grid'>('list');
+  private readonly VIEW_MODE_KEY = 'MY-TICKET::view-mode';
+  viewMode = signal<'list' | 'grid'>((sessionStorage.getItem('MY-TICKET::view-mode') as 'list' | 'grid') || 'list');
 
   exportFn = (payload: any) => {
     const finalPayload = this.buildPayload(payload);
@@ -165,6 +166,7 @@ export class MyTicketComponent implements OnDestroy {
 
   updateView(value: 'list' | 'grid') {
     this.viewMode.set(value);
+    sessionStorage.setItem(this.VIEW_MODE_KEY, value);
   }
 
   constructor(private route: ActivatedRoute) { }

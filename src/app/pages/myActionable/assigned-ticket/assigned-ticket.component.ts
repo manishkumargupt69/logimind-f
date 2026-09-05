@@ -110,7 +110,8 @@ export class AssignedTicketComponent {
   showChatDialog = false;
   chatMessages: any[] = [];
   chatLoading = false;
-  viewMode = signal<'list' | 'grid'>('list');
+  private readonly VIEW_MODE_KEY = 'ASSIGNED-TICKET::view-mode';
+  viewMode = signal<'list' | 'grid'>((sessionStorage.getItem('ASSIGNED-TICKET::view-mode') as 'list' | 'grid') || 'list');
 
   constructor() {
     this.statusForm = this.fb.group({
@@ -367,6 +368,7 @@ export class AssignedTicketComponent {
 
   updateView(value: 'list' | 'grid') {
     this.viewMode.set(value);
+    sessionStorage.setItem(this.VIEW_MODE_KEY, value);
   }
 
   submitStatusUpdate(): void {

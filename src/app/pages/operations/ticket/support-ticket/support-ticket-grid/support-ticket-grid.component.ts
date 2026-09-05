@@ -1,7 +1,8 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, signal, computed, WritableSignal, Signal, inject, Output, EventEmitter, effect } from '@angular/core';
+import { Component, Input, signal, computed, WritableSignal, Signal, inject, Output, EventEmitter, effect, ViewChild, ElementRef, OnDestroy } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { TooltipModule } from 'primeng/tooltip';
 import { TicketCardComponent } from './ticket-card/ticket-card.component';
 import { TicketDetailsComponent } from './ticket-details/ticket-details.component';
 import { TicketChatComponent } from './ticket-chat/ticket-chat.component';
@@ -142,16 +143,18 @@ export class TicketManagerService {
 @Component({
   // changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-support-ticket-grid',
-  imports: [CommonModule, ReactiveFormsModule, TicketCardComponent, TicketDetailsComponent, TicketChatComponent],
+  imports: [CommonModule, ReactiveFormsModule, TooltipModule, TicketCardComponent, TicketDetailsComponent, TicketChatComponent],
   templateUrl: './support-ticket-grid.component.html',
   styleUrl: './support-ticket-grid.component.scss'
 })
-export class SupportTicketGridComponent {
+export class SupportTicketGridComponent implements OnDestroy {
   private router = inject(Router);
   private ticketService = inject(TicketService);
 
   // Ticket Manager Service instance (state holder)
   ticketManager = new TicketManagerService();
+
+  @ViewChild('gridContainer', { static: false }) gridContainer?: ElementRef<HTMLDivElement>;
 
   @Input() showAdd: boolean = false;
   @Input() showEdit: boolean = false;
@@ -168,6 +171,75 @@ export class SupportTicketGridComponent {
   @Output() editClick = new EventEmitter<Ticket>();
   @Output() assignClick = new EventEmitter<Ticket>();
   @Output() historyClick = new EventEmitter<Ticket>();
+
+  // Panel sizing & collapse state
+  leftWidth = signal<number>(22);     // percent
+  rightWidth = signal<number>(26);    // percent
+  isLeftCollapsed = signal<boolean>(false);
+  isCenterCollapsed = signal<boolean>(false);
+  isRightCollapsed = signal<boolean>(false);
+  activeMobileView = signal<'queue' | 'details' | 'chat'>('queue');
+
+  private activeDrag: 'left' | 'right' | null = null;
+  private onMouseMoveBound = this.onMouseMove.bind(this);
+  private onMouseUpBound = this.onMouseUp.bind(this);
+
+  toggleLeftCollapse(): void {
+    this.isLeftCollapsed.update(v => !v);
+  }
+
+  toggleCenterCollapse(): void {
+    this.isCenterCollapsed.update(v => !v);
+  }
+
+  toggleRightCollapse(): void {
+    this.isRightCollapsed.update(v => !v);
+  }
+
+  onDividerDragStart(event: MouseEvent, divider: 'left' | 'right'): void {
+    event.preventDefault();
+    this.activeDrag = divider;
+    document.body.style.cursor = 'col-resize';
+    document.body.style.userSelect = 'none';
+    window.addEventListener('mousemove', this.onMouseMoveBound);
+    window.addEventListener('mouseup', this.onMouseUpBound);
+  }
+
+  private onMouseMove(event: MouseEvent): void {
+    if (!this.activeDrag || !this.gridContainer?.nativeElement) return;
+    const rect = this.gridContainer.nativeElement.getBoundingClientRect();
+    const containerWidth = rect.width;
+    if (containerWidth <= 0) return;
+
+    if (this.activeDrag === 'left') {
+      const px = event.clientX - rect.left;
+      const minLeftPct = Math.max((220 / containerWidth) * 100, 18);
+      const maxLeftPct = Math.min((600 / containerWidth) * 100, 50);
+      const pct = Math.min(Math.max((px / containerWidth) * 100, minLeftPct), maxLeftPct);
+      this.leftWidth.set(pct);
+      if (this.isLeftCollapsed()) this.isLeftCollapsed.set(false);
+    } else if (this.activeDrag === 'right') {
+      const px = rect.right - event.clientX;
+      const minRightPct = Math.max((220 / containerWidth) * 100, 18);
+      const maxRightPct = Math.min((600 / containerWidth) * 100, 48);
+      const pct = Math.min(Math.max((px / containerWidth) * 100, minRightPct), maxRightPct);
+      this.rightWidth.set(pct);
+      if (this.isRightCollapsed()) this.isRightCollapsed.set(false);
+    }
+  }
+
+  private onMouseUp(): void {
+    this.activeDrag = null;
+    document.body.style.cursor = '';
+    document.body.style.userSelect = '';
+    window.removeEventListener('mousemove', this.onMouseMoveBound);
+    window.removeEventListener('mouseup', this.onMouseUpBound);
+  }
+
+  ngOnDestroy(): void {
+    window.removeEventListener('mousemove', this.onMouseMoveBound);
+    window.removeEventListener('mouseup', this.onMouseUpBound);
+  }
 
   constructor() {
     effect(() => {
@@ -224,6 +296,7 @@ export class SupportTicketGridComponent {
   // Action methods
   selectTicket(id: string): void {
     this.ticketManager.selectedTicketId.set(id);
+    this.activeMobileView.set('details');
   }
 
   refreshChat(id: string): void {

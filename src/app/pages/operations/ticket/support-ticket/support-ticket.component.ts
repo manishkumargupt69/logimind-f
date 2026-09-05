@@ -111,7 +111,8 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
   chatMessages: any[] = [];
   chatLoading = false;
   showChatButton = false;
-  viewMode = signal<"list" | "grid">('list');
+  private readonly VIEW_MODE_KEY = 'SUPPORT-TICKET::view-mode';
+  viewMode = signal<"list" | "grid">((sessionStorage.getItem('SUPPORT-TICKET::view-mode') as 'list' | 'grid') || 'list');
   private currentUserId: string = '';
 
   constructor() {
@@ -127,6 +128,7 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
   }
   updateView(value: "list" | "grid") {
     this.viewMode.set(value);
+    sessionStorage.setItem(this.VIEW_MODE_KEY, value);
   }
 
   ngOnInit(): void {
