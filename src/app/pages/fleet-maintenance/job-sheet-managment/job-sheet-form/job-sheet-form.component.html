@@ -181,4 +181,12 @@
     [row]="printRow">
   </app-print-preview-modal>
 
+  <!-- Confirmation dialog for critical field changes (vehicle, vehicleInDate, kmReading) -->
+  <p-confirmDialog
+    key="jobSheetFieldChangeConfirm"
+    [style]="{ width: '480px' }"
+    [baseZIndex]="10000"
+    appendTo="body">
+  </p-confirmDialog>
+
 </div>
