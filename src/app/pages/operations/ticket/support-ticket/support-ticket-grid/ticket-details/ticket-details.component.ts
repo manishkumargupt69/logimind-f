@@ -42,7 +42,19 @@ export class TicketDetailsComponent {
   /** The shared ticket manager service instance passed from the parent */
   @Input({ required: true }) ticketManager!: TicketManagerService;
 
+  @Input() showEdit: boolean = false;
+  @Input() showAssign: boolean = false;
+  @Input() showUpdateStatus: boolean = false;
+  @Input() showHistory: boolean = false;
+  @Input() showView: boolean = true;
+  @Input() pageType: 'support' | 'assigned' | 'my' = 'support';
+
   @Output() ticketUpdated = new EventEmitter<void>();
+  @Output() statusUpdateClick = new EventEmitter<Ticket>();
+  @Output() viewClick = new EventEmitter<Ticket>();
+  @Output() editClick = new EventEmitter<Ticket>();
+  @Output() assignClick = new EventEmitter<Ticket>();
+  @Output() historyClick = new EventEmitter<Ticket>();
 
   private router = inject(Router);
   private utilityService = inject(UtilityService);
@@ -94,10 +106,26 @@ export class TicketDetailsComponent {
 
   // ── Actions ───────────────────────────────────────────────────────────────
 
+  onView(): void {
+    const selected = this.ticketManager.selectedTicket();
+    if (!selected) return;
+    if (this.viewClick.observed) {
+      this.viewClick.emit(selected);
+      return;
+    }
+    this.router.navigate(['/operations/ticket/support-ticket/support-ticket-form'], {
+      state: { row: selected, viewOnly: true, returnUrl: this.router.url }
+    });
+  }
+
   onEdit(): void {
     const selected = this.ticketManager.selectedTicket();
     if (!selected) {
       this.utilityService.showWarn('Please select a row to edit.');
+      return;
+    }
+    if (this.editClick.observed) {
+      this.editClick.emit(selected);
       return;
     }
     if (!this.commonFunctionService.canEditByClientId(selected.clientId)) {
@@ -105,8 +133,32 @@ export class TicketDetailsComponent {
       return;
     }
     this.router.navigate(['/operations/ticket/support-ticket/support-ticket-form'], {
-      state: { row: selected }
+      state: { row: selected, returnUrl: this.router.url }
     });
+  }
+
+  onUpdateStatus(ticket: Ticket): void {
+    if (this.statusUpdateClick.observed) {
+      this.statusUpdateClick.emit(ticket);
+      return;
+    }
+    this.openStatusModal(ticket);
+  }
+
+  onAssign(ticket: Ticket): void {
+    if (this.assignClick.observed) {
+      this.assignClick.emit(ticket);
+      return;
+    }
+    this.openAssignModal(ticket);
+  }
+
+  onHistory(ticket: Ticket): void {
+    if (this.historyClick.observed) {
+      this.historyClick.emit(ticket);
+      return;
+    }
+    this.openHistoryDialog(ticket);
   }
 
   openCreateDrawer(): void {

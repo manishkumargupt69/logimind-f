@@ -44,11 +44,13 @@
 
                     <div class="flex items-center gap-1.5">
                         <!-- Add Ticket Button -->
+                        @if (showAdd) {
                         <button id="add-ticket-button" type="button" (click)="onAdd()"
                             class="w-7 h-7 flex items-center justify-center rounded-full border border-slate-200 transition bg-white text-slate-500 hover:text-primary hover:border-primary cursor-pointer text-xs animate-scale-in"
                             title="Add Support Ticket">
                             <span class="pi pi-plus text-xs"></span>
                         </button>
+                        }
 
                         <!-- Filter Trigger Popover Button -->
                         <div class="relative hidden">
@@ -164,7 +166,19 @@
         </section>
 
         <!-- COLUMN 2 (Left 5 cols): Detailed Diagnostic Workspace -->
-        <app-ticket-details [ticketManager]="ticketManager" (ticketUpdated)="onTicketUpdated()"
+        <app-ticket-details [ticketManager]="ticketManager"
+            [showEdit]="showEdit"
+            [showAssign]="showAssign"
+            [showUpdateStatus]="showUpdateStatus"
+            [showHistory]="showHistory"
+            [showView]="showView"
+            [pageType]="pageType"
+            (ticketUpdated)="onTicketUpdated()"
+            (statusUpdateClick)="statusUpdateClick.emit($event)"
+            (viewClick)="viewClick.emit($event)"
+            (editClick)="editClick.emit($event)"
+            (assignClick)="assignClick.emit($event)"
+            (historyClick)="historyClick.emit($event)"
             class="lg:col-span-5 flex flex-col min-h-0" />
         <!-- COLUMN 3 (Left 4 cols): Persistent Support Chats & Thread Feed Column -->
         <app-ticket-chat [ticketManager]="ticketManager" (ticketUpdated)="onTicketUpdated()"

@@ -34,33 +34,50 @@
                     </h2>
 
                     <!-- Actions Row — always fits, no overflow -->
+                    @if (showView || showEdit || showAssign || showUpdateStatus || showHistory) {
                     <div class="ticket-action-bar">
+                        @if (showView) {
+                        <button id="action-view-issue" type="button" (click)="onView()" class="ticket-action-button"
+                            [pTooltip]="t('buttons.view', 'View Form')" tooltipPosition="top">
+                            <span class="pi pi-eye text-sm text-slate-500"></span>
+                            <span>{{ t('buttons.view', 'View') }}</span>
+                        </button>
+                        }
+                        @if (showEdit) {
                         <button id="action-edit-issue" type="button" (click)="onEdit()" class="ticket-action-button"
                             [pTooltip]="t('supportTicket.editTicket', 'Edit ticket')" tooltipPosition="top">
                             <span class="pi pi-pencil text-sm text-slate-500"></span>
                             <span>{{ t('buttons.edit', 'Edit') }}</span>
                         </button>
-                        <button id="action-toggle-assign" type="button" (click)="openAssignModal(ticket)"
+                        }
+                        @if (showAssign) {
+                        <button id="action-toggle-assign" type="button" (click)="onAssign(ticket)"
                             class="ticket-action-button min-w-0"
                             [pTooltip]="(t('supportTicket.assignedTo', 'Assigned to')) + ': ' + ticketManager.getAssignedCode(ticket)"
                             tooltipPosition="top">
                             <span class="pi pi-user text-sm text-slate-500"></span>
                             <span class="truncate max-w-[100px]">{{ t('buttons.assign', 'Assign') }}</span>
                         </button>
-                        <button id="action-toggle-status" type="button" (click)="openStatusModal(ticket)"
+                        }
+                        @if (showUpdateStatus) {
+                        <button id="action-toggle-status" type="button" (click)="onUpdateStatus(ticket)"
                             class="ticket-action-button ticket-action-button--status theme-solid-box"
                             [pTooltip]="(t('supportTicket.status', 'Status')) + ': ' + ticket.status.codeValue"
                             tooltipPosition="top">
                             <span class="pi pi-refresh text-xs"></span>
                             <span>{{ t('buttons.changeStatus', 'Change Status') }}</span>
                         </button>
-                        <button id="action-view-history" type="button" (click)="openHistoryDialog(ticket)"
+                        }
+                        @if (showHistory) {
+                        <button id="action-view-history" type="button" (click)="onHistory(ticket)"
                             class="ticket-action-button" [pTooltip]="t('supportTicket.viewHistory', 'View History')"
                             tooltipPosition="top">
                             <span class="pi pi-history text-sm text-slate-500"></span>
                             <span>{{ t('buttons.activity', 'Activity') }}</span>
                         </button>
+                        }
                     </div>
+                    }
                 </div>
             </div>
 
