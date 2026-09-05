@@ -15,6 +15,7 @@ import { StepperComponent } from '@/shared/components/stepper/stepper.component'
 import type { StepChangeEvent } from '@/shared/components/stepper/stepper.interfaces';
 
 import { ConfirmationService, MessageService } from 'primeng/api';
+import { debounceTime } from 'rxjs/operators';
 import { MaterialAgainstJobsheetService } from '@/pages/operations/Fleet-operations/material-against-jobsheet/material-against-jobsheet.service';
 import { merge } from 'rxjs';
 import { JobSheetFormStore } from './job-sheet-form.store';
@@ -58,7 +59,7 @@ import type {
     JobSheetSummaryHeaderComponent,
     PrintPreviewModalComponent,
   ],
-  providers: [JobSheetFormStore, MessageService],
+  providers: [JobSheetFormStore, MessageService, ConfirmationService],
   templateUrl: './job-sheet-form.component.html',
   styleUrl: './job-sheet-form.component.scss'
 })
@@ -68,11 +69,23 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
   private route = inject(ActivatedRoute);
   private facade = inject(JobSheetFacadeService);
   private materialAgainstJobsheetService = inject(MaterialAgainstJobsheetService);
+  private confirmationService = inject(ConfirmationService);
   private messageService = inject(MessageService);
 
   private cdr = inject(ChangeDetectorRef);
   private utilityService = inject(UtilityService);
   private lastJobSheetNoFetched = false;
+
+  // ── Cascade-reset: previous-value snapshots ──────────────────────────────
+  /** Snapshot of vehicleId taken just before user attempts to change it */
+  private _prevVehicleId: any = null;
+  /** Snapshot of vehicleInDate taken just before user changes it */
+  private _prevVehicleInDate: any = null;
+  /**
+   * True while the form is being patched programmatically (e.g. on load/edit).
+   * Prevents field-change confirmation dialogs from firing during data pre-fill.
+   */
+  private _suppressFieldChangeConfirm = false;
   readonly translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
 
@@ -590,6 +603,29 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     const actualIdx = this.preventiveMaintenances.controls.indexOf(pmCtrl);
     if (actualIdx === -1) return;
 
+    const workStatusVal = pmCtrl.get('workStatus')?.value;
+    const statusCode = typeof workStatusVal === 'string'
+      ? workStatusVal
+      : (workStatusVal?.codeValue || workStatusVal?.code || '');
+    if (typeof statusCode === 'string' && statusCode.trim().toLowerCase() === 'completed') {
+      this.utilityService.showWarn(
+        this.t('errorMessages.cannotDeleteCompletedWorkItem', 'Cannot remove a completed work item.')
+      );
+      return;
+    }
+
+    if (workItemId) {
+      const hasMechanics = this.mechanics?.controls?.some(
+        (ctrl) => ctrl.get('workItemId')?.value === workItemId
+      );
+      if (hasMechanics) {
+        this.utilityService.showWarn(
+          this.t('errorMessages.cannotDeleteWorkItemWithMechanics', 'Cannot remove work item with assigned mechanics. Remove the mechanics first.')
+        );
+        return;
+      }
+    }
+
     const previousIsRemoved = pmCtrl.get('isRemoved')?.value;
     const previousReason = pmCtrl.get('reason')?.value;
     let wasRemovedFromArray = false;
@@ -976,8 +1012,10 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
   }
 
   addMechanicItem(item: any): void {
+    const isSaved = item.isSaved !== undefined ? item.isSaved : !!(item.id || item.jobSheetMechanicId || item._id);
     const group = this.fb.group({
       id: [item.id || null],
+      isSaved: [isSaved],
       mechanicId: [item.mechanicId || null, Validators.required],
       name: [item.name || ''],
       email: [item.email || ''],
@@ -996,6 +1034,13 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
   onRemoveMechanicItem(index: number): void {
     if (this.isReadOnly) return;
+    const ctrl = this.mechanics.at(index);
+    if (ctrl && (ctrl.get('isSaved')?.value === true || ctrl.get('id')?.value)) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.savedMechanicCannotRemove', 'Saved mechanic cannot be removed.')
+      );
+      return;
+    }
     this.mechanics.removeAt(index);
     this.checkMissingSkillGroups();
     this.cdr.markForCheck();
@@ -1759,6 +1804,36 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
   // ── Step 1 event handlers ─────────────────────────────────────────────────
 
+  /**
+   * Resets all downstream data that depends on the vehicle (Step 2–5 content).
+   * Called either silently (Scenario 1: unsaved) or after user confirmation (Scenario 2: saved).
+   */
+  private resetDownstreamData(): void {
+    this.driverComplaints.clear();
+    this.preventiveMaintenances.clear();
+    this.mechanics.clear();
+    this.materials.clear();
+    this.ormList = [];
+    this.store.pmScheduleLoaded = false;
+    this.store.ormLoadedFromDetail = false;
+    this.lastJobSheetNoFetched = false;
+    this.store.vehicleInfo = null;
+    this.store.driverInfo = null;
+    this.store.tripSheetNumber = '';
+    this.store.tripSheetStatus = '';
+    this.store.lastKm = 0;
+    this.jobSheetForm.patchValue({
+      basic_info: {
+        driverId: null, driverCode: null, driverName: null,
+        licenseNumber: null, licenseValidTill: null,
+        tripSheetNumber: null, tripSheetStatus: null,
+        lastJobSheetNo: null, kmReading: null, addKmRun: null,
+        totalTyres: null, modelName: null
+      }
+    }, { emitEvent: false });
+    this.cdr.markForCheck();
+  }
+
   onLocationChange(event: any): void {
     const locId = event?.value;
     const selectedLocOpt = this.locationOptions.find(o => o.value === locId);
@@ -1815,20 +1890,40 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
     const val = optionObj && typeof optionObj === 'object' ? optionObj.value : event?.value || event;
     if (!val) {
-      this.store.vehicleInfo = null;
-      this.store.driverInfo = null;
-      this.store.tripSheetNumber = '';
-      this.store.tripSheetStatus = '';
-      this.store.lastKm = 0;
-      this.store.vehicleTypeName = '';
-      this.store.modelId = null;
-      this.store.pmScheduleLoaded = false;
-      this.store.updateCurrentKmValidators();
-      this.selectedVehicleOption = null;
-      this.jobSheetForm.patchValue({
-        basic_info: { driverId: null, driverCode: null, driverName: null, licenseNumber: null }
-      }, { emitEvent: false });
-      this.cdr.markForCheck();
+      const prevVehicleId = this._prevVehicleId || this.selectedVehicleOption?.value || this.selectedVehicleOption?.id;
+      const prevVehicleOption = this.selectedVehicleOption;
+      const hasPreviousVehicle = Boolean(
+        prevVehicleId ||
+        this.store.vehicleNumber ||
+        prevVehicleOption ||
+        this.store.jobSheetId()
+      );
+
+      if (!isProgrammatic && !this._suppressFieldChangeConfirm && hasPreviousVehicle) {
+        this.confirmationService.confirm({
+          key: 'jobSheetFieldChangeConfirm',
+          header: this.t('dialogs.confirmFieldChange', 'Confirm Change'),
+          message: this.t(
+            'dialogs.vehicleChangeWarning',
+            'Changing the Vehicle will reset: Driver Details, KM Reading, Trip Sheet, Driver Complaints, Work List, Mechanics, and ORM data. This cannot be undone. Continue?'
+          ),
+          icon: 'pi pi-exclamation-triangle',
+          acceptLabel: this.t('buttons.yes', 'Yes, Continue'),
+          rejectLabel: this.t('buttons.cancel', 'Cancel'),
+          acceptButtonStyleClass: 'p-button-danger',
+          accept: () => {
+            this._clearVehicleData(isProgrammatic);
+          },
+          reject: () => {
+            this.jobSheetForm.get('basic_info.vehicleId')?.setValue(prevVehicleId ?? null, { emitEvent: false });
+            this.selectedVehicleOption = prevVehicleOption ? { ...prevVehicleOption } : null;
+            this.cdr.markForCheck();
+          }
+        });
+        return;
+      }
+
+      this._clearVehicleData(isProgrammatic);
       return;
     }
 
@@ -1845,23 +1940,98 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
     if (!sheet) return;
 
-    const newVehicleNumber = sheet.vehicle?.vehicleNumber || sheet.vehicleNumber || '';
-    if (!isProgrammatic && this.store.vehicleNumber === newVehicleNumber && this.store.vehicleInfo) {
+    const newVehicleId = sheet.value || sheet.id || sheet.vehicle?.id || sheet.vehicleId || val;
+    const newVehicleNumber = sheet.vehicle?.vehicleNumber || sheet.vehicleNumber || sheet.label || '';
+
+    const prevVehicleId = this._prevVehicleId || this.selectedVehicleOption?.value || this.selectedVehicleOption?.id;
+    const prevVehicleNumber = this.store.vehicleNumber || this.selectedVehicleOption?.vehicle?.vehicleNumber || this.selectedVehicleOption?.label || '';
+    const prevVehicleOption = this.selectedVehicleOption;
+
+    if (!isProgrammatic && (
+      (this.store.vehicleNumber && this.store.vehicleNumber === newVehicleNumber && this.store.vehicleInfo) ||
+      (this._prevVehicleId && this._prevVehicleId === newVehicleId && this.store.vehicleInfo)
+    )) {
       return; // Prevent duplicate API calls if the same vehicle is selected again
     }
 
+    // ── Check if this is a change from an existing vehicle ──
+    const hasPreviousVehicle = Boolean(
+      prevVehicleId ||
+      prevVehicleNumber ||
+      prevVehicleOption ||
+      this.store.jobSheetId()
+    );
+
+    const isVehicleChanged = hasPreviousVehicle && (
+      (newVehicleId && prevVehicleId && newVehicleId !== prevVehicleId) ||
+      (newVehicleNumber && prevVehicleNumber && newVehicleNumber !== prevVehicleNumber) ||
+      (this.store.jobSheetId() && (!prevVehicleId || newVehicleId !== prevVehicleId)) ||
+      (!prevVehicleId && Boolean(prevVehicleNumber))
+    );
+
+    if (!isProgrammatic && !this._suppressFieldChangeConfirm && isVehicleChanged) {
+      this.confirmationService.confirm({
+        key: 'jobSheetFieldChangeConfirm',
+        header: this.t('dialogs.confirmFieldChange', 'Confirm Change'),
+        message: this.t(
+          'dialogs.vehicleChangeWarning',
+          'Changing the Vehicle will reset: Driver Details, KM Reading, Trip Sheet, Driver Complaints, Work List, Mechanics, and ORM data. This cannot be undone. Continue?'
+        ),
+        icon: 'pi pi-exclamation-triangle',
+        acceptLabel: this.t('buttons.yes', 'Yes, Continue'),
+        rejectLabel: this.t('buttons.cancel', 'Cancel'),
+        acceptButtonStyleClass: 'p-button-danger',
+        accept: () => {
+          this._applyVehicleSelect(sheet, event, isProgrammatic);
+        },
+        reject: () => {
+          // Revert vehicle dropdown form control and visual selection
+          this.jobSheetForm.get('basic_info.vehicleId')
+            ?.setValue(prevVehicleId ?? null, { emitEvent: false });
+          this.selectedVehicleOption = prevVehicleOption ? { ...prevVehicleOption } : null;
+          this.cdr.markForCheck();
+        }
+      });
+      return;
+    }
+
+    this._applyVehicleSelect(sheet, event, isProgrammatic);
+  }
+
+  private _clearVehicleData(isProgrammatic: boolean): void {
+    this._prevVehicleId = null;
+    this.selectedVehicleOption = null;
+    this.store.vehicleNumber = '';
+    this.store.vehicleInfo = null;
+    this.store.driverInfo = null;
+    this.store.tripSheetNumber = '';
+    this.store.tripSheetStatus = '';
+    this.store.lastKm = 0;
+    this.store.vehicleTypeName = '';
+    this.store.modelId = null;
+    this.store.pmScheduleLoaded = false;
+    this.store.updateCurrentKmValidators();
+    this.jobSheetForm.patchValue({
+      basic_info: { driverId: null, driverCode: null, driverName: null, licenseNumber: null }
+    }, { emitEvent: false });
+    if (!isProgrammatic) {
+      this.resetDownstreamData();
+    }
+    this.cdr.markForCheck();
+  }
+
+  /** Internal: performs the actual vehicle select logic after any required confirmation. */
+  private _applyVehicleSelect(sheet: any, _event: any, isProgrammatic: boolean): void {
+    const vehicleId = sheet.value || sheet.id || sheet.vehicle?.id || sheet.vehicleId;
+    this._prevVehicleId = vehicleId;
     this.selectedVehicleOption = sheet;
-    this.store.vehicleNumber = newVehicleNumber;
+    this.store.vehicleNumber = sheet.vehicle?.vehicleNumber || sheet.vehicleNumber || '';
     this.store.vehicleInfoFetched = false; // reset so fetch fires once for the new vehicle
     this.store.vehicleTypeName = sheet.vehicle?.vehicleType?.vehicleType || sheet.vehicleType?.vehicleType || sheet.vehicleType || '';
     this.store.modelId = sheet.vehicle?.modelId || sheet.vehicle?.model?.id || sheet.modelId || null;
 
     if (!isProgrammatic) {
-      this.lastJobSheetNoFetched = false;
-      this.store.pmScheduleLoaded = false;
-      this.preventiveMaintenances.clear();
-      this.store.ormLoadedFromDetail = false;
-      this.ormList = [];
+      this.resetDownstreamData();
     }
 
     if (isProgrammatic) {
@@ -2093,6 +2263,43 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
   }
 
   onVehicleInDateSelect(date: Date): void {
+    // Always snapshot the CURRENT (old) vehicleInDate before applying the new one
+    this._prevVehicleInDate = this.jobSheetForm.get('basic_info.vehicleInDate')?.value ?? null;
+
+    // ── Scenario 2: saved job sheet → show confirmation before applying ──
+    if (this.store.jobSheetId() && !this._suppressFieldChangeConfirm) {
+      const prevDate = this._prevVehicleInDate;
+
+      this.confirmationService.confirm({
+        key: 'jobSheetFieldChangeConfirm',
+        header: this.t('dialogs.confirmFieldChange', 'Confirm Change'),
+        message: this.t(
+          'dialogs.vehicleInDateChangeWarning',
+          'Changing the Vehicle-In Date will recalculate Preventive Maintenance due statuses (date-based overdue). Continue?'
+        ),
+        icon: 'pi pi-exclamation-triangle',
+        acceptLabel: this.t('buttons.yes', 'Yes, Continue'),
+        rejectLabel: this.t('buttons.cancel', 'Cancel'),
+        acceptButtonStyleClass: 'p-button-warning',
+        accept: () => {
+          this._applyVehicleInDateChange(date);
+        },
+        reject: () => {
+          // Revert to previous date
+          const ctrl = this.jobSheetForm.get('basic_info.vehicleInDate');
+          ctrl?.setValue(prevDate ?? null, { emitEvent: false });
+          this.cdr.markForCheck();
+        }
+      });
+      return;
+    }
+
+    // ── Scenario 1: unsaved job sheet — apply silently ──
+    this._applyVehicleInDateChange(date);
+  }
+
+  /** Internal: applies vehicleInDate change after any required confirmation */
+  private _applyVehicleInDateChange(date: Date): void {
     this.store.minExpectedCompletionDate = date;
     const expectedCtrl = this.jobSheetForm.get('basic_info.expectedCompletionDate');
     if (expectedCtrl && expectedCtrl.value && new Date(expectedCtrl.value) < date) {
@@ -2100,6 +2307,8 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     }
     this.cdr.markForCheck();
     this.fetchVehicleDailyKilometerWithDate(date);
+    // Recalculate PM due statuses when date changes
+    this.recalculateAllPmDueStatuses();
   }
 
   onStoreFilter(e: any): void {
@@ -2180,6 +2389,12 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
   private patchJobSheetForm(detail: any): void {
     if (!detail) return;
 
+    // Suppress all field-change confirmation dialogs while we programmatically
+    // pre-fill the form from the API response. Clear the flag after the
+    // debounce period (400 ms) + a safety margin so no spurious popups appear.
+    this._suppressFieldChangeConfirm = true;
+    setTimeout(() => { this._suppressFieldChangeConfirm = false; }, 600);
+
     detail.vehicle = detail.vehicle || {};
     detail.driver = detail.driver || {};
 
@@ -2243,6 +2458,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     }
 
     if (detail.vehicleId) {
+      this._prevVehicleId = detail.vehicleId;
       const vehicle = detail.vehicle || {};
       this.selectedVehicleOption = {
         label: vehicle.vehicleNumber || detail.vehicleNumber || 'Selected Vehicle',
@@ -2359,6 +2575,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     }
 
     if (detail.vehicleId) {
+      this._prevVehicleId = detail.vehicleId;
       const vehicle = detail.vehicle || {};
       const driver = detail.driver || {};
       this.store.vehicleInfo = {
@@ -2435,6 +2652,8 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
           this.addMechanicItem({
             ...mech,
+            id: mech.id || mech._id || mech.jobSheetMechanicId || null,
+            isSaved: true,
             name: mech.name || mech.mechanic?.name || mech.mechanic?.nameCode,
             email: mech.email || mech.mechanic?.email,
             phone: mech.phone || mech.mechanic?.phone,
@@ -2915,9 +3134,11 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     const kmReadingCtrl = this.jobSheetForm.get('basic_info.kmReading');
     const addKmRunCtrl = this.jobSheetForm.get('basic_info.addKmRun');
     if (kmReadingCtrl && addKmRunCtrl) {
-      merge(kmReadingCtrl.valueChanges, addKmRunCtrl.valueChanges).subscribe(() => {
-        this.recalculateAllPmDueStatuses();
-      });
+      merge(kmReadingCtrl.valueChanges, addKmRunCtrl.valueChanges)
+        .pipe(debounceTime(400))
+        .subscribe(() => {
+          this.recalculateAllPmDueStatuses();
+        });
     }
   }
 
