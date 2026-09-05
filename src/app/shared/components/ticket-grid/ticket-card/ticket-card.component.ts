@@ -3,7 +3,7 @@ import {Component, input, output, inject } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { CommonModule } from '@angular/common';
 import { TooltipModule } from 'primeng/tooltip';
-import { Ticket } from '../support-ticket-grid.component';
+import { Ticket } from '../ticket-grid.component';
 
 @Component({
   selector: 'app-ticket-card',

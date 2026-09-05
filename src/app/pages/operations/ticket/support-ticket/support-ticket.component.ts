@@ -16,7 +16,7 @@ import { CommonModule } from '@angular/common';
 import { environment } from 'src/environment/environment';
 import { QuickFilterComponent, QuickFilterOption } from '@/shared/components/quick-filter/quick-filter.component';
 import { primeNgModules } from '@/importPrimeNg';
-import { SupportTicketGridComponent } from './support-ticket-grid/support-ticket-grid.component';
+import { TicketGridComponent } from '@/shared/components/ticket-grid/ticket-grid.component';
 import { AdminService } from '@/pages/masterData/admin/admin.service';
 import { ListStateService } from '@/shared/services/list-state.service';
 import { TicketService } from '../ticket.service';
@@ -37,7 +37,7 @@ import { ConfigurationService } from '@/pages/masterData/configuration/configura
     ReactiveFormsModule,
     QuickFilterComponent,
     primeNgModules,
-    SupportTicketGridComponent
+    TicketGridComponent
   ],
   templateUrl: './support-ticket.component.html',
   styleUrl: './support-ticket.component.scss',

@@ -4,7 +4,7 @@ import { ChangeDetectionStrategy, Component, Input, signal, inject, Output, Even
 import { Router } from '@angular/router';
 import { UtilityService } from '@/layout/service/utility.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
-import { Ticket, TicketAttachment, TicketManagerService } from '../support-ticket-grid.component';
+import { Ticket, TicketAttachment, TicketManagerService } from '../ticket-grid.component';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { environment } from 'src/environment/environment';
 import { DialogModule } from 'primeng/dialog';
@@ -15,7 +15,7 @@ import { ButtonModule } from 'primeng/button';
 import { TextareaModule } from 'primeng/textarea';
 import { TooltipModule } from 'primeng/tooltip';
 import { AdminService } from '@/pages/masterData/admin/admin.service';
-import { TicketService } from '../../../ticket.service';
+import { TicketService } from '@/pages/operations/ticket/ticket.service';
 import { ConfigurationService } from '@/pages/masterData/configuration/configuration.service';
 
 @Component({

@@ -2,9 +2,9 @@ import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, Input, Output, EventEmitter, inject } from '@angular/core';
 import { FormControl, Validators, ReactiveFormsModule } from '@angular/forms';
 import { TooltipModule } from 'primeng/tooltip';
-import { TicketManagerService } from '../support-ticket-grid.component';
+import { TicketManagerService } from '../ticket-grid.component';
 import { UtilityService } from '@/layout/service/utility.service';
-import { TicketService } from '../../../ticket.service';
+import { TicketService } from '@/pages/operations/ticket/ticket.service';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,

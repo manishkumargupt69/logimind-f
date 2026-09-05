@@ -21,7 +21,7 @@ import { QuickFilterOption, QuickFilterComponent } from '@/shared/components/qui
 import { InputTextModule } from 'primeng/inputtext';
 import { TableModule } from 'primeng/table';
 import { QUICK_CODE_ENDPOINTS, USER_ENDPOINTS } from '@/apiEndPoint';
-import { SupportTicketGridComponent } from '@/pages/operations/ticket/support-ticket/support-ticket-grid/support-ticket-grid.component';
+import { TicketGridComponent } from '@/shared/components/ticket-grid/ticket-grid.component';
 import { AdminService } from '@/pages/masterData/admin/admin.service';
 import { ListStateService } from '@/shared/services/list-state.service';
 import { TicketService } from '@/pages/operations/ticket/ticket.service';
@@ -44,7 +44,7 @@ import { ConfigurationService } from '@/pages/masterData/configuration/configura
     CheckboxModule,
     CommonModule,
     TableModule,
-    SupportTicketGridComponent
+    TicketGridComponent
   ],
   templateUrl: './assigned-ticket.component.html',
   styleUrl: './assigned-ticket.component.scss',

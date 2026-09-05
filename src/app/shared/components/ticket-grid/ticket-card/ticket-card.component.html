@@ -1,7 +1,6 @@
 <div (click)="onCardClick()" [ngClass]="{
-    'bg-white hover:bg-slate-50/80 border-slate-200/90 shadow-2xs hover:shadow-xs hover:border-slate-300': !isSelected(),
-    'bg-white border-primary shadow-xs ring-1 ring-primary/30': isSelected()
-  }" class="group min-h-[110px] p-3.5 border rounded-xl transition-all duration-150 cursor-pointer flex flex-col justify-between gap-2.5 min-w-0 relative">
+    'is-selected': isSelected()
+  }" class="ticket-item-card group min-h-[110px] p-3.5 border rounded-xl cursor-pointer flex flex-col justify-between gap-2.5 min-w-0 relative">
 
     <!-- Row 1: Ticket No & Date (Left) | Assignee Avatar (Right) -->
     <div class="flex items-center justify-between gap-1.5 min-w-0 w-full">
