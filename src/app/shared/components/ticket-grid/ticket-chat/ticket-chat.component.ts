@@ -1,14 +1,15 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, Input, Output, EventEmitter, inject } from '@angular/core';
 import { FormControl, Validators, ReactiveFormsModule } from '@angular/forms';
-import { TicketManagerService } from '../support-ticket-grid.component';
+import { TooltipModule } from 'primeng/tooltip';
+import { TicketManagerService } from '../ticket-grid.component';
 import { UtilityService } from '@/layout/service/utility.service';
-import { TicketService } from '../../../ticket.service';
+import { TicketService } from '@/pages/operations/ticket/ticket.service';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-ticket-chat',
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, TooltipModule],
   templateUrl: './ticket-chat.component.html',
   styleUrl: './ticket-chat.component.scss'
 })
@@ -17,6 +18,8 @@ export class TicketChatComponent {
   @Input({ required: true }) ticketManager!: TicketManagerService;
 
   @Output() ticketUpdated = new EventEmitter<void>();
+  @Output() toggleCollapse = new EventEmitter<void>();
+  @Output() backToDetails = new EventEmitter<void>();
 
   private ticketService = inject(TicketService);
   private utilityService = inject(UtilityService);

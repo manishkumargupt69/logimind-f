@@ -4,7 +4,7 @@ import { ChangeDetectionStrategy, Component, Input, signal, inject, Output, Even
 import { Router } from '@angular/router';
 import { UtilityService } from '@/layout/service/utility.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
-import { Ticket, TicketAttachment, TicketManagerService } from '../support-ticket-grid.component';
+import { Ticket, TicketAttachment, TicketManagerService } from '../ticket-grid.component';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { environment } from 'src/environment/environment';
 import { DialogModule } from 'primeng/dialog';
@@ -14,8 +14,9 @@ import { TagModule } from 'primeng/tag';
 import { ButtonModule } from 'primeng/button';
 import { TextareaModule } from 'primeng/textarea';
 import { TooltipModule } from 'primeng/tooltip';
+import { WheelScrollDirective } from '@/shared/directives/wheel-scroll.directive';
 import { AdminService } from '@/pages/masterData/admin/admin.service';
-import { TicketService } from '../../../ticket.service';
+import { TicketService } from '@/pages/operations/ticket/ticket.service';
 import { ConfigurationService } from '@/pages/masterData/configuration/configuration.service';
 
 @Component({
@@ -31,7 +32,9 @@ import { ConfigurationService } from '@/pages/masterData/configuration/configura
     TagModule,
     ButtonModule,
     TextareaModule,
-    TooltipModule],
+    TooltipModule,
+    WheelScrollDirective
+  ],
   templateUrl: './ticket-details.component.html',
   styleUrl: './ticket-details.component.scss'
 })
@@ -42,7 +45,22 @@ export class TicketDetailsComponent {
   /** The shared ticket manager service instance passed from the parent */
   @Input({ required: true }) ticketManager!: TicketManagerService;
 
+  @Input() showEdit: boolean = false;
+  @Input() showAssign: boolean = false;
+  @Input() showUpdateStatus: boolean = false;
+  @Input() showHistory: boolean = false;
+  @Input() showView: boolean = true;
+  @Input() pageType: 'support' | 'assigned' | 'my' = 'support';
+  @Input() isCollapsed: boolean = false;
+
   @Output() ticketUpdated = new EventEmitter<void>();
+  @Output() statusUpdateClick = new EventEmitter<Ticket>();
+  @Output() viewClick = new EventEmitter<Ticket>();
+  @Output() editClick = new EventEmitter<Ticket>();
+  @Output() assignClick = new EventEmitter<Ticket>();
+  @Output() historyClick = new EventEmitter<Ticket>();
+  @Output() toggleCollapse = new EventEmitter<void>();
+  @Output() backToQueue = new EventEmitter<void>();
 
   private router = inject(Router);
   private utilityService = inject(UtilityService);
@@ -94,10 +112,38 @@ export class TicketDetailsComponent {
 
   // ── Actions ───────────────────────────────────────────────────────────────
 
+  private persistCurrentSelection(id: string): void {
+    try {
+      const pageKey = this.pageType || 'support';
+      sessionStorage.setItem(`ticket_grid_selected_id_${pageKey}`, id);
+      sessionStorage.setItem('ticket_grid_selected_id_last', id);
+    } catch {
+      // ignore storage access errors
+    }
+  }
+
+  onView(): void {
+    const selected = this.ticketManager.selectedTicket();
+    if (!selected) return;
+    this.persistCurrentSelection(selected.id);
+    if (this.viewClick.observed) {
+      this.viewClick.emit(selected);
+      return;
+    }
+    this.router.navigate(['/operations/ticket/support-ticket/support-ticket-form'], {
+      state: { row: selected, viewOnly: true, returnUrl: this.router.url }
+    });
+  }
+
   onEdit(): void {
     const selected = this.ticketManager.selectedTicket();
     if (!selected) {
       this.utilityService.showWarn('Please select a row to edit.');
+      return;
+    }
+    this.persistCurrentSelection(selected.id);
+    if (this.editClick.observed) {
+      this.editClick.emit(selected);
       return;
     }
     if (!this.commonFunctionService.canEditByClientId(selected.clientId)) {
@@ -105,8 +151,32 @@ export class TicketDetailsComponent {
       return;
     }
     this.router.navigate(['/operations/ticket/support-ticket/support-ticket-form'], {
-      state: { row: selected }
+      state: { row: selected, returnUrl: this.router.url }
     });
+  }
+
+  onUpdateStatus(ticket: Ticket): void {
+    if (this.statusUpdateClick.observed) {
+      this.statusUpdateClick.emit(ticket);
+      return;
+    }
+    this.openStatusModal(ticket);
+  }
+
+  onAssign(ticket: Ticket): void {
+    if (this.assignClick.observed) {
+      this.assignClick.emit(ticket);
+      return;
+    }
+    this.openAssignModal(ticket);
+  }
+
+  onHistory(ticket: Ticket): void {
+    if (this.historyClick.observed) {
+      this.historyClick.emit(ticket);
+      return;
+    }
+    this.openHistoryDialog(ticket);
   }
 
   openCreateDrawer(): void {

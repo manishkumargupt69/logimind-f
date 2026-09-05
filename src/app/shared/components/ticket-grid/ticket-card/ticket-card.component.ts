@@ -3,11 +3,12 @@ import {Component, input, output, inject } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { CommonModule } from '@angular/common';
 import { TooltipModule } from 'primeng/tooltip';
-import { Ticket } from '../support-ticket-grid.component';
+import { WheelScrollDirective } from '@/shared/directives/wheel-scroll.directive';
+import { Ticket } from '../ticket-grid.component';
 
 @Component({
   selector: 'app-ticket-card',
-  imports: [CommonModule, DatePipe, TooltipModule],
+  imports: [CommonModule, DatePipe, TooltipModule, WheelScrollDirective],
   templateUrl: './ticket-card.component.html',
   styleUrl: './ticket-card.component.scss'
 })
@@ -22,6 +23,15 @@ readonly t = this.translationService.translate.bind(this.translationService);
 
   onCardClick() {
     this.cardClick.emit(this.ticket().id);
+  }
+
+  onReportedByWheel(event: WheelEvent): void {
+    const target = event.currentTarget as HTMLElement;
+    if (target && target.scrollWidth > target.clientWidth) {
+      event.stopPropagation();
+      event.preventDefault();
+      target.scrollLeft += event.deltaY * 0.7;
+    }
   }
 
   getTypeStyle(type?: string) {

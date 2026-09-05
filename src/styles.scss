@@ -10,6 +10,18 @@
 /* PrimeIcons */
 @use 'primeicons/primeicons.css';
 
+/* Universal scrollbar suppressor for mouse-wheel scrollable areas */
+.no-scrollbar {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+
+  &::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+  }
+}
+
 /* ── Rate-chart column filter popover (appended to body) ───────────── */
 .rc-filter-popover {
   .p-popover-content {
@@ -1186,4 +1198,16 @@ app-tracking {
   font-size: 0.75rem !important;
   line-height: 1.4 !important;
   padding: 0.4rem 0.6rem !important;
+}
+
+/* Global scrollbar hiding utility */
+.no-scrollbar {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+
+  &::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+  }
 }
