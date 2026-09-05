@@ -97,12 +97,17 @@ export class SupportTicketFormComponent implements OnInit {
     private supportTicketService: SupportTicketService
   ) { }
 
+  returnUrl: string = '';
+
   ngOnInit(): void {
     this.initForm();
     this.setupConditionalValidations();
     this.setupAppUrlAutoPopulation();
 
     const state = window.history.state;
+    if (state && state.returnUrl) {
+      this.returnUrl = state.returnUrl;
+    }
     if (state && state.row && state.row.id) {
       this.isEditMode = true;
       this.ticketId = state.row.id;
@@ -459,7 +464,11 @@ export class SupportTicketFormComponent implements OnInit {
     const request$ = this.isEditMode && this.ticketId ? this.ticketService.updateSupportTicket(this.ticketId, formData) : this.ticketService.addSupportTicket(formData);
     request$.subscribe({
       next: () => {
-        this.router.navigate(['/operations/ticket/support-ticket']);
+        if (this.returnUrl) {
+          this.router.navigateByUrl(this.returnUrl);
+        } else {
+          this.router.navigate(['/operations/ticket/support-ticket']);
+        }
       },
       error: (err: any) => {
       }
@@ -467,7 +476,11 @@ export class SupportTicketFormComponent implements OnInit {
   }
 
   onCancel(): void {
-    this.router.navigate(['/operations/ticket/support-ticket']);
+    if (this.returnUrl) {
+      this.router.navigateByUrl(this.returnUrl);
+    } else {
+      this.router.navigate(['/operations/ticket/support-ticket']);
+    }
   }
 
   onReset(): void {
