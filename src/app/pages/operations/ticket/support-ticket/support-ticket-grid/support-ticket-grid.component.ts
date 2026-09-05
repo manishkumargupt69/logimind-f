@@ -153,8 +153,21 @@ export class SupportTicketGridComponent {
   // Ticket Manager Service instance (state holder)
   ticketManager = new TicketManagerService();
 
+  @Input() showAdd: boolean = false;
+  @Input() showEdit: boolean = false;
+  @Input() showAssign: boolean = false;
+  @Input() showUpdateStatus: boolean = false;
+  @Input() showHistory: boolean = false;
+  @Input() showView: boolean = true;
+  @Input() pageType: 'support' | 'assigned' | 'my' = 'support';
+
   @Output() refresh = new EventEmitter<void>();
   @Output() payloadChange = new EventEmitter<any>();
+  @Output() statusUpdateClick = new EventEmitter<Ticket>();
+  @Output() viewClick = new EventEmitter<Ticket>();
+  @Output() editClick = new EventEmitter<Ticket>();
+  @Output() assignClick = new EventEmitter<Ticket>();
+  @Output() historyClick = new EventEmitter<Ticket>();
 
   constructor() {
     effect(() => {
