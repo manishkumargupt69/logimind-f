@@ -175,6 +175,18 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
 
   onRemoveItem(row: FormGroup): void {
     if (this.isReadOnly) return;
+    if (this.isWorkStatusCompleted(row)) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.cannotDeleteCompletedWorkItem', 'Cannot remove a completed work item.')
+      );
+      return;
+    }
+    if (this.hasMechanicAssigned(row)) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.cannotDeleteWorkItemWithMechanics', 'Cannot remove work item with assigned mechanics. Remove the mechanics first.')
+      );
+      return;
+    }
     const isPreventive = row.get('isPreventive')?.value === true;
     if (isPreventive) {
       this.pendingRemoveRow = row;
@@ -310,6 +322,14 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
         this.cdr.markForCheck();
       });
 
+    if (this.mechanics) {
+      this.mechanics.valueChanges
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe(() => {
+          this.cdr.markForCheck();
+        });
+    }
+
     // Listen for form resets to clear local audio recording variables
     this.pmForm.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -350,6 +370,13 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe(() => {
           this._refreshPmTableData();
+          this.cdr.markForCheck();
+        });
+    }
+    if (changes['mechanics'] && this.mechanics) {
+      this.mechanics.valueChanges
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe(() => {
           this.cdr.markForCheck();
         });
     }
@@ -547,8 +574,50 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
   getMechanicsForWorkItem(workItemId: string): any[] {
     if (!this.mechanics || !workItemId) return [];
     return this.mechanics.controls
-      .map((ctrl, index) => ({ value: ctrl.value, index }))
+      .map((ctrl, index) => ({ value: ctrl.value, control: ctrl, index }))
       .filter(item => item.value.workItemId === workItemId);
+  }
+
+  isMechanicSaved(item: any): boolean {
+    if (!item) return false;
+    const val = item?.value || (item?.get ? item.value : item);
+    if (val?.isSaved === true) return true;
+    if (val?.id) return true;
+    if (typeof item?.get === 'function') {
+      if (item.get('isSaved')?.value === true) return true;
+      if (item.get('id')?.value) return true;
+    }
+    return false;
+  }
+
+  isWorkStatusCompleted(row: any): boolean {
+    const rawStatus = row?.get ? row.get('workStatus')?.value : row?.workStatus;
+    if (!rawStatus) return false;
+    const code = typeof rawStatus === 'string'
+      ? rawStatus
+      : (rawStatus.codeValue || rawStatus.code || rawStatus.name || rawStatus.nameCode || '');
+    return typeof code === 'string' && code.trim().toLowerCase() === 'completed';
+  }
+
+  hasMechanicAssigned(row: any): boolean {
+    const workItemId = row?.get ? row.get('workItemId')?.value : row?.workItemId;
+    if (!workItemId) return false;
+    return this.getMechanicsForWorkItem(workItemId).length > 0;
+  }
+
+  isDeleteDisabled(row: any): boolean {
+    return this.isReadOnly || this.hasMechanicAssigned(row) || this.isWorkStatusCompleted(row);
+  }
+
+  getDeleteTooltip(row: any): string {
+    if (this.isReadOnly) return '';
+    if (this.isWorkStatusCompleted(row)) {
+      return this.t('tooltips.cannotDeleteCompletedWorkItem', 'Cannot delete completed work item');
+    }
+    if (this.hasMechanicAssigned(row)) {
+      return this.t('tooltips.cannotDeleteMechanicAssigned', 'Cannot delete work item with assigned mechanics');
+    }
+    return this.t('buttons.delete', 'Delete');
   }
 
   get missingSkillGroups(): string[] {
@@ -686,6 +755,7 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
 
     const group = this.fb.group({
       id: [null],
+      isSaved: [false],
       mechanicId: [data.id, Validators.required],
       name: [data.name || data.nameCode || ''],
       email: [data.email || ''],
@@ -707,6 +777,13 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
 
   removeMechanic(mechanicIndex: number): void {
     if (this.isReadOnly) return;
+    const ctrl = this.mechanics.at(mechanicIndex);
+    if (ctrl && this.isMechanicSaved(ctrl)) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.savedMechanicCannotRemove', 'Saved mechanic cannot be removed.')
+      );
+      return;
+    }
     this.mechanics.removeAt(mechanicIndex);
     this.cdr.markForCheck();
   }
