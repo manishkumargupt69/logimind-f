@@ -3,11 +3,12 @@ import {Component, input, output, inject } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { CommonModule } from '@angular/common';
 import { TooltipModule } from 'primeng/tooltip';
+import { WheelScrollDirective } from '@/shared/directives/wheel-scroll.directive';
 import { Ticket } from '../ticket-grid.component';
 
 @Component({
   selector: 'app-ticket-card',
-  imports: [CommonModule, DatePipe, TooltipModule],
+  imports: [CommonModule, DatePipe, TooltipModule, WheelScrollDirective],
   templateUrl: './ticket-card.component.html',
   styleUrl: './ticket-card.component.scss'
 })

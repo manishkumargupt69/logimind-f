@@ -14,6 +14,7 @@ import { TagModule } from 'primeng/tag';
 import { ButtonModule } from 'primeng/button';
 import { TextareaModule } from 'primeng/textarea';
 import { TooltipModule } from 'primeng/tooltip';
+import { WheelScrollDirective } from '@/shared/directives/wheel-scroll.directive';
 import { AdminService } from '@/pages/masterData/admin/admin.service';
 import { TicketService } from '@/pages/operations/ticket/ticket.service';
 import { ConfigurationService } from '@/pages/masterData/configuration/configuration.service';
@@ -31,7 +32,9 @@ import { ConfigurationService } from '@/pages/masterData/configuration/configura
     TagModule,
     ButtonModule,
     TextareaModule,
-    TooltipModule],
+    TooltipModule,
+    WheelScrollDirective
+  ],
   templateUrl: './ticket-details.component.html',
   styleUrl: './ticket-details.component.scss'
 })
