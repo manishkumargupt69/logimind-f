@@ -291,8 +291,14 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
       this.utilityService.showWarn('You are not allowed to edit this record.');
       return;
     }
+    if (selected?.id) {
+      try {
+        sessionStorage.setItem('ticket_grid_selected_id_support', selected.id);
+        sessionStorage.setItem('ticket_grid_selected_id_last', selected.id);
+      } catch {}
+    }
     this.router.navigate(['/operations/ticket/support-ticket/support-ticket-form'], {
-      state: { row: selected }
+      state: { row: selected, returnUrl: this.router.url }
     });
   }
 
@@ -305,8 +311,14 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
+    if (selected?.id) {
+      try {
+        sessionStorage.setItem('ticket_grid_selected_id_support', selected.id);
+        sessionStorage.setItem('ticket_grid_selected_id_last', selected.id);
+      } catch {}
+    }
     this.router.navigate(['/operations/ticket/support-ticket/support-ticket-form'], {
-      state: { row: selected, viewOnly: true }
+      state: { row: selected, viewOnly: true, returnUrl: this.router.url }
     });
   }
 

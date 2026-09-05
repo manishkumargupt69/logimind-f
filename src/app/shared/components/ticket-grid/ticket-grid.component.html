@@ -107,7 +107,7 @@
             <!-- Ticket Queue list (Taller portrait cards with clean compact gap) -->
             <div id="issue-cards-scroll-container" class="flex-1 overflow-y-auto no-scrollbar p-2.5 select-none min-h-0 bg-slate-100/50">
                 @for (t of filteredTickets(); track t.id) {
-                <app-ticket-card [ticket]="t" [isSelected]="ticketManager.selectedTicketId() === t.id"
+                <app-ticket-card [id]="'ticket-card-' + t.id" [ticket]="t" [isSelected]="ticketManager.selectedTicketId() === t.id"
                     (cardClick)="selectTicket($event)" class="block w-full"></app-ticket-card>
                 } @empty {
                 <div class="p-6 text-center bg-white rounded-lg border border-dashed border-slate-200">

@@ -258,10 +258,17 @@ export class AssignedTicketComponent {
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
+    if (selected?.id) {
+      try {
+        sessionStorage.setItem('ticket_grid_selected_id_assigned', selected.id);
+        sessionStorage.setItem('ticket_grid_selected_id_last', selected.id);
+      } catch {}
+    }
     this.router.navigate(['/operations/ticket/support-ticket/support-ticket-form'], {
       state: {
         row: selected,
-        viewOnly: true
+        viewOnly: true,
+        returnUrl: this.router.url
       }
     });
   }

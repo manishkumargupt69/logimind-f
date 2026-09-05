@@ -165,7 +165,15 @@ export class TicketGridComponent implements OnDestroy {
   @Input() showUpdateStatus: boolean = false;
   @Input() showHistory: boolean = false;
   @Input() showView: boolean = true;
-  @Input() pageType: 'support' | 'assigned' | 'my' = 'support';
+  private _pageType: 'support' | 'assigned' | 'my' = 'support';
+  @Input()
+  get pageType(): 'support' | 'assigned' | 'my' {
+    return this._pageType;
+  }
+  set pageType(val: 'support' | 'assigned' | 'my') {
+    this._pageType = val || 'support';
+    this.restoreSelectionIfPossible();
+  }
 
   @Output() refresh = new EventEmitter<void>();
   @Output() payloadChange = new EventEmitter<any>();
@@ -259,18 +267,77 @@ export class TicketGridComponent implements OnDestroy {
     this.refresh.emit();
   }
 
+  private getStorageKey(): string {
+    return `ticket_grid_selected_id_${this._pageType || 'default'}`;
+  }
+
+  private persistSelectedTicketId(id: string | null): void {
+    try {
+      const key = this.getStorageKey();
+      if (id) {
+        sessionStorage.setItem(key, id);
+        sessionStorage.setItem('ticket_grid_selected_id_last', id);
+      } else {
+        sessionStorage.removeItem(key);
+      }
+    } catch {
+      // ignore storage access errors
+    }
+  }
+
+  private getPersistedSelectedTicketId(): string | null {
+    try {
+      const key = this.getStorageKey();
+      return sessionStorage.getItem(key) || sessionStorage.getItem('ticket_grid_selected_id_last');
+    } catch {
+      return null;
+    }
+  }
+
+  private restoreSelectionIfPossible(): void {
+    const ticketList = this.ticketManager.tickets();
+    if (!ticketList || ticketList.length === 0) return;
+
+    const persistedId = this.getPersistedSelectedTicketId();
+    if (persistedId && ticketList.some(t => t.id === persistedId)) {
+      if (this.ticketManager.selectedTicketId() !== persistedId) {
+        this.ticketManager.selectedTicketId.set(persistedId);
+        this.scrollSelectedCardIntoView();
+      }
+    }
+  }
+
+  private scrollSelectedCardIntoView(): void {
+    setTimeout(() => {
+      const id = this.ticketManager.selectedTicketId();
+      if (!id) return;
+      const cardEl = document.getElementById('ticket-card-' + id);
+      if (cardEl) {
+        cardEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }, 150);
+  }
+
   /** Receives real ticket data from the parent SupportTicketComponent */
   @Input() set tickets(data: Ticket[]) {
     const ticketList = data ?? [];
     this.ticketManager.tickets.set(ticketList);
 
-    // Maintain selection if the selected ticket still exists in the new dataset.
-    // Otherwise, default to the first ticket so details/chat show immediately.
+    // Maintain selection if current selection exists in dataset.
+    // Otherwise restore persisted selection from sessionStorage.
+    // If no persisted selection exists, default to the first ticket.
     const currentId = this.ticketManager.selectedTicketId();
+    const persistedId = this.getPersistedSelectedTicketId();
+
     if (currentId && ticketList.some(t => t.id === currentId)) {
-      // Keep current selection - declarative effect handles the refetch automatically!
+      this.persistSelectedTicketId(currentId);
+      this.scrollSelectedCardIntoView();
+    } else if (persistedId && ticketList.some(t => t.id === persistedId)) {
+      this.ticketManager.selectedTicketId.set(persistedId);
+      this.scrollSelectedCardIntoView();
     } else if (ticketList.length > 0) {
       this.ticketManager.selectedTicketId.set(ticketList[0].id);
+      this.persistSelectedTicketId(ticketList[0].id);
     } else {
       this.ticketManager.selectedTicketId.set(null);
     }
@@ -299,6 +366,7 @@ export class TicketGridComponent implements OnDestroy {
   // Action methods
   selectTicket(id: string): void {
     this.ticketManager.selectedTicketId.set(id);
+    this.persistSelectedTicketId(id);
     this.activeMobileView.set('details');
   }
 

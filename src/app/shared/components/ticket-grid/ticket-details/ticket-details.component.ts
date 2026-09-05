@@ -112,9 +112,20 @@ export class TicketDetailsComponent {
 
   // ── Actions ───────────────────────────────────────────────────────────────
 
+  private persistCurrentSelection(id: string): void {
+    try {
+      const pageKey = this.pageType || 'support';
+      sessionStorage.setItem(`ticket_grid_selected_id_${pageKey}`, id);
+      sessionStorage.setItem('ticket_grid_selected_id_last', id);
+    } catch {
+      // ignore storage access errors
+    }
+  }
+
   onView(): void {
     const selected = this.ticketManager.selectedTicket();
     if (!selected) return;
+    this.persistCurrentSelection(selected.id);
     if (this.viewClick.observed) {
       this.viewClick.emit(selected);
       return;
@@ -130,6 +141,7 @@ export class TicketDetailsComponent {
       this.utilityService.showWarn('Please select a row to edit.');
       return;
     }
+    this.persistCurrentSelection(selected.id);
     if (this.editClick.observed) {
       this.editClick.emit(selected);
       return;
