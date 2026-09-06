@@ -163,6 +163,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "understood": "Understood"
     },
     "dialogs": {
+        "suffixGcWarning": "Suffix GC will be created. Do you want to proceed or cancel?",
         "confirmFieldChange": "Confirm Change",
         "vehicleChangeWarning": "Changing the Vehicle will reset: Driver Details, KM Reading, Trip Sheet, Driver Complaints, Work List, Mechanics, and ORM data. This cannot be undone. Continue?",
         "vehicleInDateChangeWarning": "Changing the Vehicle-In Date will recalculate Preventive Maintenance due statuses (date-based overdue). Continue?",
@@ -319,6 +320,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "list": "List",
         "tab": "Tab",
         "update": "Update",
+        "proceed": "Proceed",
         "cancel": "Cancel",
         "download": "Download",
         "print": "Print",
@@ -2016,6 +2018,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "standard": "Standard"
     },
     "errorMessages": {
+        "atLeastOneGhuRequiredToLoad": "Please select at least one GHU to load.",
         "duplicateGhuSl": "Duplicate GHU Sl. No. '{ghuSl}' is not allowed for CN '{cnNumber}'.",
         "duplicateGhuSlSimple": "Duplicate GHU Sl.",
         "fillExcessGhuDetails": "Please fill GHU Sl. and GHU Name for all extra GHU rows.",
