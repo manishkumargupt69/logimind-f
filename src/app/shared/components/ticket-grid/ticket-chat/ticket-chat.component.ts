@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+import { CommonModule, DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, Input, Output, EventEmitter, inject } from '@angular/core';
 import { FormControl, Validators, ReactiveFormsModule } from '@angular/forms';
 import { TooltipModule } from 'primeng/tooltip';
@@ -9,7 +9,7 @@ import { TicketService } from '@/pages/operations/ticket/ticket.service';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-ticket-chat',
-  imports: [CommonModule, ReactiveFormsModule, TooltipModule],
+  imports: [CommonModule, DatePipe, ReactiveFormsModule, TooltipModule],
   templateUrl: './ticket-chat.component.html',
   styleUrl: './ticket-chat.component.scss'
 })
@@ -27,7 +27,7 @@ export class TicketChatComponent {
   chatMessageControl = new FormControl('', Validators.required);
 
   aria = {
-    chatInputPlaceholder: 'Type a message...'
+    chatInputPlaceholder: 'Type a comment...'
   };
 
   private currentUserId: string = '';
@@ -76,8 +76,8 @@ export class TicketChatComponent {
 
         this.ticketUpdated.emit();
       },
-      error: (err: any) => {
-        this.utilityService.showWarn('Failed to send message.');
+      error: () => {
+        this.utilityService.showWarn('Failed to send comment.');
       }
     });
   }
