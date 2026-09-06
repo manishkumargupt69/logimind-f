@@ -38,6 +38,9 @@
     [showUpdateStatus]="false"
     [showHistory]="true"
     [showView]="showView"
+    [statusFilterOptions]="statusFilterOptions"
+    [activeStatusFilter]="activeStatusFilter"
+    (statusFilterChange)="onStatusFilterChange($event)"
     pageType="my"
     (viewClick)="viewData($event)" />
 </div>

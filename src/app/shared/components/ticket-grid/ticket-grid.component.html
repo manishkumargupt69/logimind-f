@@ -37,8 +37,8 @@
         <button type="button" (click)="activeMobileView.set('queue')"
             [ngClass]="activeMobileView() === 'queue' ? 'bg-white text-primary shadow-xs font-bold' : 'text-slate-600 hover:text-slate-900'"
             class="flex-1 py-1.5 px-2 rounded-lg transition-all text-center flex items-center justify-center gap-1.5 cursor-pointer">
-            <i class="pi pi-list text-[11px]"></i>
-            <span>Queue ({{ filteredTickets().length }})</span>
+            <i class="pi pi-ticket text-[11px]"></i>
+            <span>Tickets ({{ filteredTickets().length }})</span>
         </button>
         <button type="button" (click)="activeMobileView.set('details')"
             [ngClass]="activeMobileView() === 'details' ? 'bg-white text-primary shadow-xs font-bold' : 'text-slate-600 hover:text-slate-900'"
@@ -57,7 +57,7 @@
     <!-- THREE PANEL RESIZABLE & COLLAPSIBLE WORKSPACE AS 3 DISTINCT CARDS -->
     <main #gridContainer class="grid-main-container flex-1 flex flex-row overflow-hidden bg-slate-100 p-2 gap-1.5 max-h-full w-full relative">
 
-        <!-- PANEL 1: Tickets Queue Navigator (Card 1) -->
+        <!-- PANEL 1: Tickets Navigator (Card 1) -->
         @if (!isLeftCollapsed()) {
         <section class="grid-panel rounded-xl border border-slate-200/90 bg-white shadow-xs flex flex-col min-h-0 shrink-0 select-none overflow-hidden"
             [class.mobile-hidden]="activeMobileView() !== 'queue'"
@@ -66,8 +66,8 @@
             <!-- Subheader with Title, Add button & Collapse button -->
             <div class="px-3 py-2 bg-slate-50/80 border-b border-slate-200/80 flex items-center justify-between shrink-0">
                 <span class="text-[10px] font-bold text-slate-600 uppercase tracking-wider flex items-center gap-1.5 truncate">
-                    <i class="pi pi-list text-[10px] text-primary"></i>
-                    Queue ({{ filteredTickets().length }})
+                    <i class="pi pi-ticket text-[10px] text-primary"></i>
+                    Tickets ({{ filteredTickets().length }})
                 </span>
 
                 <div class="flex items-center gap-1 shrink-0">
@@ -79,7 +79,7 @@
                     }
 
                     <button type="button" (click)="toggleLeftCollapse()"
-                        class="desktop-only grid-icon-btn" pTooltip="Collapse Queue" tooltipPosition="bottom">
+                        class="desktop-only grid-icon-btn" pTooltip="Collapse Tickets" tooltipPosition="bottom">
                         <span class="pi pi-angle-double-left text-[10px]"></span>
                     </button>
                 </div>
@@ -104,7 +104,7 @@
                 }
             </div>
 
-            <!-- Ticket Queue list (Taller portrait cards with clean compact gap) -->
+            <!-- Ticket list (Taller portrait cards with clean compact gap) -->
             <div id="issue-cards-scroll-container" class="flex-1 overflow-y-auto no-scrollbar p-2.5 select-none min-h-0 bg-slate-100/50">
                 @for (t of filteredTickets(); track t.id) {
                 <app-ticket-card [id]="'ticket-card-' + t.id" [ticket]="t" [isSelected]="ticketManager.selectedTicketId() === t.id"
@@ -121,26 +121,34 @@
         } @else {
         <!-- Collapsed Strip for Left Panel -->
         <div class="desktop-only collapsed-strip rounded-xl border border-slate-200/90 bg-white shadow-xs flex flex-col items-center py-2 shrink-0 cursor-pointer"
-            (click)="toggleLeftCollapse()" pTooltip="Expand Tickets Queue" tooltipPosition="right">
+            (click)="toggleLeftCollapse()" pTooltip="Expand Tickets" tooltipPosition="right">
             <button type="button" class="grid-icon-btn mb-2">
                 <i class="pi pi-angle-double-right text-[10px]"></i>
             </button>
             <span class="vertical-text text-[9px] font-bold text-slate-500 tracking-wider uppercase">
-                Queue ({{ filteredTickets().length }})
+                Tickets ({{ filteredTickets().length }})
             </span>
         </div>
         }
 
         <!-- DIVIDER 1: Distinct Draggable Divider Line -->
-        @if (!isLeftCollapsed()) {
+        @if (!isLeftCollapsed() && !isCenterCollapsed()) {
         <div class="desktop-only grid-resizer" (mousedown)="onDividerDragStart($event, 'left')" pTooltip="Drag to resize Queue / Details" tooltipPosition="top">
             <div class="grid-resizer-line"></div>
         </div>
         }
 
-        <!-- PANEL 2: Detailed Diagnostic Workspace (Card 2) -->
+        <!-- PANEL 2: Detailed Ticket Diagnostic Workspace (Card 2) -->
         @if (!isCenterCollapsed()) {
         <app-ticket-details [ticketManager]="ticketManager"
+            (ticketUpdated)="onTicketUpdated()"
+            (toggleCollapse)="toggleCenterCollapse()"
+            (backToQueue)="activeMobileView.set('queue')"
+            (statusUpdateClick)="statusUpdateClick.emit($event)"
+            (viewClick)="viewClick.emit($event)"
+            (editClick)="editClick.emit($event)"
+            (assignClick)="assignClick.emit($event)"
+            (historyClick)="historyClick.emit($event)"
             [showEdit]="showEdit"
             [showAssign]="showAssign"
             [showUpdateStatus]="showUpdateStatus"
@@ -148,20 +156,12 @@
             [showView]="showView"
             [pageType]="pageType"
             [isCollapsed]="isCenterCollapsed()"
-            (toggleCollapse)="toggleCenterCollapse()"
-            (backToQueue)="activeMobileView.set('queue')"
-            (ticketUpdated)="onTicketUpdated()"
-            (statusUpdateClick)="statusUpdateClick.emit($event)"
-            (viewClick)="viewClick.emit($event)"
-            (editClick)="editClick.emit($event)"
-            (assignClick)="assignClick.emit($event)"
-            (historyClick)="historyClick.emit($event)"
             [class.mobile-hidden]="activeMobileView() !== 'details'"
-            class="grid-panel flex-1 flex flex-col min-h-0 min-w-0 bg-white rounded-xl border border-slate-200/90 shadow-xs overflow-hidden" />
+            class="grid-panel flex-1 flex flex-col min-h-0 bg-white rounded-xl border border-slate-200/90 shadow-xs overflow-hidden" />
         } @else {
         <!-- Collapsed Strip for Center Panel -->
         <div class="desktop-only collapsed-strip rounded-xl border border-slate-200/90 bg-white shadow-xs flex flex-col items-center py-2 shrink-0 cursor-pointer"
-            (click)="toggleCenterCollapse()" pTooltip="Expand Ticket Details" tooltipPosition="right">
+            (click)="toggleCenterCollapse()" pTooltip="Expand Details" tooltipPosition="right">
             <button type="button" class="grid-icon-btn mb-2">
                 <i class="pi pi-window-maximize text-[10px]"></i>
             </button>
@@ -197,5 +197,4 @@
         }
 
     </main>
-
 </div>
