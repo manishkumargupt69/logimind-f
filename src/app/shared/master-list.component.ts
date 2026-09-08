@@ -1293,6 +1293,49 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
     return `******${last4}`;
   }
 
+  private normalizeTextAlign(align?: string): 'left' | 'right' | 'center' {
+    if (!align) return 'left';
+    const l = String(align).toLowerCase().trim();
+    if (l === 'right') return 'right';
+    if (l === 'center' || l === 'middle') return 'center';
+    return 'left';
+  }
+
+  private getCellStyle(setting: any, matchedColDef?: any): any {
+    const alignment = this.normalizeTextAlign(setting?.textAlign ?? matchedColDef?.textAlign);
+    const justifyContent = alignment === 'right' ? 'flex-end' : alignment === 'center' ? 'center' : 'flex-start';
+    const baseStyle = matchedColDef?.cellStyle;
+
+    if (typeof baseStyle === 'function') {
+      return (params: any) => {
+        const computed = baseStyle(params) || {};
+        return {
+          whiteSpace: 'nowrap',
+          overflowX: 'auto',
+          overflowY: 'hidden',
+          textOverflow: 'unset',
+          display: 'flex',
+          alignItems: 'center',
+          ...computed,
+          textAlign: alignment,
+          justifyContent: justifyContent
+        };
+      };
+    }
+
+    return {
+      whiteSpace: 'nowrap',
+      overflowX: 'auto',
+      overflowY: 'hidden',
+      textOverflow: 'unset',
+      display: 'flex',
+      alignItems: 'center',
+      ...(baseStyle || {}),
+      textAlign: alignment,
+      justifyContent: justifyContent
+    };
+  }
+
   private mapToDto(settings: ColumnSetting[]): ColumnSettingDto[] {
     const orderedSettings = this.withNormalizedOrder(settings);
     const columnState = this.gridApi?.getColumnState?.() || [];
@@ -1312,6 +1355,7 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
         directValue: null,
         order: match?.order ?? index,
         width: this.gridApi.getColumn(field)?.getActualWidth() ?? setting.width ?? null,
+        textAlign: setting.textAlign ?? match?.textAlign ?? (colDef as any)?.['textAlign'] ?? 'Left',
         isNested: match?.isNested ?? (colDef as any)?.isNested ?? false,
         nestedHeaders: match?.nestedHeaders ?? (colDef as any)?.nestedHeaders ?? [],
         isDate: match?.isDate ?? false,
@@ -1396,9 +1440,9 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
           };
         }
         const customCallback = (def as any)?.nestedTooltipCallback ||
-                               (def as any)?.tooltipCallback ||
-                               (def as any)?.tooltipValueGetter ||
-                               this.nestedTooltipCallback;
+          (def as any)?.tooltipCallback ||
+          (def as any)?.tooltipValueGetter ||
+          this.nestedTooltipCallback;
         updatedDef.tooltipValueGetter = (params: any) => {
           if (typeof customCallback === 'function') {
             try {
@@ -2052,6 +2096,7 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
         filter: previousSetting?.filter ?? true,
         filterType: previousSetting?.filterType,
         filterValues: previousSetting?.filterValues,
+        textAlign: previousSetting?.textAlign ?? (col as any)?.['textAlign'] ?? 'Left',
         isNested: previousSetting?.isNested ?? (col as any)?.['isNested'] ?? false,
         isHyperLink: previousSetting?.isHyperLink ?? (col as any)?.['isHyperLink'] ?? false,
         nestedHeaders: previousSetting?.nestedHeaders ?? (col as any)?.['nestedHeaders'] ?? [],
@@ -2118,6 +2163,8 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
           headerName: setting.headerName || col.headerName,
           hide: !setting.visible,
           editable: setting.isEditable ?? false,
+          textAlign: setting.textAlign ?? (col as any)?.['textAlign'] ?? 'Left',
+          cellStyle: this.getCellStyle(setting, col),
           ...(setting.isEditable && (setting.isDate || setting.isDateTime) ? {
             cellEditor: 'dateCellEditor',
             cellEditorParams: {
@@ -2175,6 +2222,7 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
         visible: !state.hide,
         order: index,
         width: state.width ?? null,
+        textAlign: prevSetting?.textAlign ?? (colDef as any)?.['textAlign'] ?? 'Left',
         isNested: (colDef as any)?.['isNested'] ?? false,
         nestedHeaders: (colDef as any)?.['nestedHeaders'] ?? [],
         isDate: (colDef as any)?.['isDate'] ?? prevSetting?.isDate ?? false,
@@ -2197,6 +2245,7 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
         old.visible !== newSetting.visible ||
         old.order !== newSetting.order ||
         old.width !== newSetting.width ||
+        old.textAlign !== newSetting.textAlign ||
         old.isNested !== newSetting.isNested ||
         old.isHyperLink !== newSetting.isHyperLink ||
         old.isHtml !== newSetting.isHtml ||
@@ -2309,7 +2358,8 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
     this.columnSettings = this.columnDefs.map(col => ({
       field: col.field || '',
       headerName: col.headerName || col.field || '',
-      visible: true
+      visible: true,
+      textAlign: (col as any)?.['textAlign'] || 'Left'
     }));
     this.applySettingsToGrid(this.columnSettings);
   }
@@ -2363,6 +2413,8 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
       return {
         ...col,
         headerName: match?.headerName || col.headerName,
+        textAlign: match?.textAlign ?? (col as any)?.['textAlign'] ?? 'Left',
+        cellStyle: this.getCellStyle(match || col, col),
         isNested: match?.isNested ?? (col as any)['isNested'],
         isHyperLink: match?.isHyperLink ?? false,
         isHtml: match?.isHtml ?? false,
@@ -2447,6 +2499,7 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
           width: s.width ?? null,
           sortable: s.sortable ?? true,
           filter: s.filter ?? true,
+          textAlign: s.textAlign ?? (colDef as any)?.['textAlign'] ?? 'Left',
           isNested: s.isNested ?? (colDef as any)?.['isNested'] ?? false,
           isHyperLink: s.isHyperLink ?? (colDef as any)?.['isHyperLink'] ?? false,
           isHtml: s.isHtml ?? (colDef as any)?.['isHtml'] ?? false,
@@ -2523,6 +2576,7 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
           headerName: setting.headerName,
           hide: !setting.visible,
           sortable: setting.sortable,
+          textAlign: setting.textAlign || (matchedColDef as any)?.['textAlign'] || 'Left',
           ...(setting.masked ? { masked: true } as any : {}),
           ...(filter !== undefined ? { filter } : {}),
           ...(filterComponent ? { filter: filterComponent } : {}),
@@ -2572,12 +2626,12 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
               }
             }
             if (isNestedCol) {
-              const customCallback = (matchedColDef as any)?.nestedTooltipCallback || 
-                                     (matchedColDef as any)?.tooltipCallback || 
-                                     (matchedColDef as any)?.tooltipValueGetter ||
-                                     (setting as any)?.nestedTooltipCallback ||
-                                     (setting as any)?.tooltipCallback ||
-                                     this.nestedTooltipCallback;
+              const customCallback = (matchedColDef as any)?.nestedTooltipCallback ||
+                (matchedColDef as any)?.tooltipCallback ||
+                (matchedColDef as any)?.tooltipValueGetter ||
+                (setting as any)?.nestedTooltipCallback ||
+                (setting as any)?.tooltipCallback ||
+                this.nestedTooltipCallback;
               if (typeof customCallback === 'function') {
                 try {
                   const res = customCallback({
@@ -2597,12 +2651,12 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
             }
             if (params.value != null) {
               if (typeof params.value === 'object') {
-                const customCallback = (matchedColDef as any)?.nestedTooltipCallback || 
-                                       (matchedColDef as any)?.tooltipCallback || 
-                                       (matchedColDef as any)?.tooltipValueGetter ||
-                                       (setting as any)?.nestedTooltipCallback ||
-                                       (setting as any)?.tooltipCallback ||
-                                       this.nestedTooltipCallback;
+                const customCallback = (matchedColDef as any)?.nestedTooltipCallback ||
+                  (matchedColDef as any)?.tooltipCallback ||
+                  (matchedColDef as any)?.tooltipValueGetter ||
+                  (setting as any)?.nestedTooltipCallback ||
+                  (setting as any)?.tooltipCallback ||
+                  this.nestedTooltipCallback;
                 if (typeof customCallback === 'function') {
                   try {
                     const res = customCallback({
@@ -2625,14 +2679,7 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
             return null;
           },
 
-          ...(!setting.isNested && !setting.isHyperLink && {
-            cellStyle: {
-              whiteSpace: 'nowrap',
-              overflowX: 'auto',
-              overflowY: 'hidden',
-              textOverflow: 'unset'
-            }
-          }),
+          cellStyle: this.getCellStyle(setting, matchedColDef),
 
           ...(showCheckboxes && {
             checkboxSelection: true,
@@ -2787,10 +2834,10 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
     const rawData = this.getRawNestedValue(row, field);
 
     const customCallback = colDef?.nestedTooltipCallback ||
-                           colDef?.tooltipCallback ||
-                           colDef?.tooltipValueGetter ||
-                           colDef?.getTooltip ||
-                           this.nestedTooltipCallback;
+      colDef?.tooltipCallback ||
+      colDef?.tooltipValueGetter ||
+      colDef?.getTooltip ||
+      this.nestedTooltipCallback;
 
     if (typeof customCallback === 'function') {
       try {

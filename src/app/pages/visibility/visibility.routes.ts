@@ -20,5 +20,9 @@ export const VISIBILITY_ROUTES: Routes = [
         path: 'customer-goods-tracking',
         data: { breadcrumb: 'Customer Goods Tracking' },
         loadComponent: () => import('./customer-goods-tracking/customer-goods-tracking.component').then((m) => m.CustomerGoodsTrackingComponent)
+    },
+    {
+        path: 'ui',
+        loadComponent: () => import('./cn-tracking-ui/cn-tracking-ui.component').then((m) => m.CnTrackingUiComponent)
     }
 ];

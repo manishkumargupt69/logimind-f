@@ -18,6 +18,8 @@ import { WheelScrollDirective } from '@/shared/directives/wheel-scroll.directive
 import { AdminService } from '@/pages/masterData/admin/admin.service';
 import { TicketService } from '@/pages/operations/ticket/ticket.service';
 import { ConfigurationService } from '@/pages/masterData/configuration/configuration.service';
+import { MenuModule } from 'primeng/menu';
+import { MenuItem } from 'primeng/api';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -33,6 +35,7 @@ import { ConfigurationService } from '@/pages/masterData/configuration/configura
     ButtonModule,
     TextareaModule,
     TooltipModule,
+    MenuModule,
     WheelScrollDirective
   ],
   templateUrl: './ticket-details.component.html',
@@ -74,6 +77,10 @@ export class TicketDetailsComponent {
   isAssignDropdownOpen = signal<boolean>(false);
   isStatusDropdownOpen = signal<boolean>(false);
   isFileDragging = signal<boolean>(false);
+  activeTab = signal<'details' | 'timeline' | 'attachments'>('details');
+  activeSubTab = signal<'activity' | 'files'>('activity');
+  historyLoading = signal<boolean>(false);
+  timelineHistory = signal<any[]>([]);
 
   // Modals visibility state
   showAssignDialog = false;
@@ -109,6 +116,250 @@ export class TicketDetailsComponent {
   ];
 
   statuses = ['Draft', 'Assigned', 'InProgress', 'Testing', 'Resolved', 'Closed'];
+
+  actionItems: MenuItem[] = [];
+
+  getActionMenuItems(ticket: Ticket): MenuItem[] {
+    const items: MenuItem[] = [];
+    if (this.showView) {
+      items.push({
+        label: this.t('buttons.view', 'View Form'),
+        icon: 'pi pi-eye',
+        command: () => this.onView()
+      });
+    }
+    if (this.showEdit) {
+      items.push({
+        label: this.t('supportTicket.editTicket', 'Edit Ticket'),
+        icon: 'pi pi-pencil',
+        command: () => this.onEdit()
+      });
+    }
+    if (this.showAssign) {
+      items.push({
+        label: this.t('buttons.assign', 'Assign Agent'),
+        icon: 'pi pi-user',
+        command: () => this.onAssign(ticket)
+      });
+    }
+    if (this.showUpdateStatus) {
+      items.push({
+        label: this.t('buttons.changeStatus', 'Change Status'),
+        icon: 'pi pi-refresh',
+        command: () => this.onUpdateStatus(ticket)
+      });
+    }
+    if (this.showHistory) {
+      items.push({
+        label: this.t('buttons.activity', 'Activity / History'),
+        icon: 'pi pi-history',
+        command: () => this.onHistory(ticket)
+      });
+    }
+    items.push({
+      separator: true
+    });
+    items.push({
+      label: 'Collapse Details',
+      icon: 'pi pi-window-minimize',
+      command: () => this.toggleCollapse.emit()
+    });
+    return items;
+  }
+
+  openMenu(event: Event, menu: any, ticket: Ticket): void {
+    this.actionItems = this.getActionMenuItems(ticket);
+    menu.toggle(event);
+  }
+
+  setTab(tab: 'details' | 'timeline' | 'attachments'): void {
+    this.activeTab.set(tab);
+  }
+
+  loadHistoryForSelectedTicket(ticketId?: string): void {
+    if (!ticketId) return;
+    this.historyLoading.set(true);
+    const payload = {
+      include: {
+        history: {
+          orderBy: { changedAt: 'desc' },
+          include: {
+            changedByUser: { select: { nameCode: true } }
+          }
+        }
+      }
+    };
+    this.ticketService.detailSupportTicket(ticketId, payload).subscribe({
+      next: (res: any) => {
+        const hist = res?.data?.history || [];
+        this.selectedHistory = hist;
+        this.timelineHistory.set(hist);
+        this.historyLoading.set(false);
+      },
+      error: () => {
+        this.historyLoading.set(false);
+      }
+    });
+  }
+
+  getReportedByName(ticket: Ticket | any): string {
+    if (!ticket) return '—';
+    const rb = ticket.reportedBy;
+    if (!rb && !ticket.createdBy) return '—';
+    if (typeof rb === 'string') return rb;
+    if (rb?.fullName) {
+      return rb.employeeCode ? `${rb.fullName} (${rb.employeeCode})` : rb.fullName;
+    }
+    return rb?.nameCode || rb?.name || ticket.createdBy || '—';
+  }
+
+  getAssignedToName(ticket: Ticket | any): string {
+    if (!ticket) return 'Unassigned';
+    const at = ticket.assignedTo;
+    if (!at) return 'Unassigned';
+    if (typeof at === 'string') return at;
+    return at?.name || at?.nameCode || 'Unassigned';
+  }
+
+  getResolvedByName(ticket: Ticket | any): string {
+    if (!ticket) return '—';
+    const rb = ticket.resolvedBy;
+    if (!rb) return '—';
+    if (typeof rb === 'string') return rb;
+    return rb?.name || rb?.nameCode || '—';
+  }
+
+  getTimelineEvents(ticket: Ticket | any): any[] {
+    if (!ticket) return [];
+    let events: any[] = [];
+    if (ticket.history && Array.isArray(ticket.history) && ticket.history.length > 0) {
+      events = [...ticket.history];
+    } else if (this.timelineHistory().length > 0) {
+      events = [...this.timelineHistory()];
+    } else if (Array.isArray(this.selectedHistory) && this.selectedHistory.length > 0) {
+      events = [...this.selectedHistory];
+    }
+    return events.sort((a, b) => new Date(b.changedAt || 0).getTime() - new Date(a.changedAt || 0).getTime());
+  }
+
+  formatStepperDate(dateStr?: string): string {
+    if (!dateStr) return '—';
+    try {
+      const d = new Date(dateStr);
+      if (isNaN(d.getTime())) return dateStr;
+      return `${d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })} ${d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}`;
+    } catch {
+      return dateStr;
+    }
+  }
+
+  getStepperStages(ticket: Ticket | any): {
+    key: string;
+    label: string;
+    state: 'completed' | 'current' | 'pending';
+    timestamp: string;
+    actor?: string;
+  }[] {
+    if (!ticket) return [];
+
+    const currentStatusCode = ticket.status?.codeValue || 'Draft';
+    const isResolvedOrClosed = ['resolved', 'closed'].includes(
+      currentStatusCode.toLowerCase().replace(/[\s_-]/g, '')
+    );
+
+    const history: any[] = Array.isArray(ticket.history) ? [...ticket.history] : [];
+    // Sort oldest first
+    history.sort((a, b) => new Date(a.changedAt).getTime() - new Date(b.changedAt).getTime());
+
+    // Extract status milestones
+    const statusMilestones: { status: string; date: string; actor: string }[] = [];
+
+    for (const h of history) {
+      let st = h.status;
+      if (!st && h.changes) {
+        const ch = typeof h.changes === 'string' ? (() => { try { return JSON.parse(h.changes); } catch { return null; } })() : h.changes;
+        st = ch?.statusId?.to || ch?.status;
+      }
+      if (st) {
+        const actor = h.changedByUser?.nameCode || h.changedByName || '';
+        statusMilestones.push({ status: st, date: h.changedAt, actor });
+      }
+    }
+
+    // Fallback if no history milestones found
+    if (statusMilestones.length === 0) {
+      const createdDate = ticket.createdAt ? this.formatStepperDate(ticket.createdAt) : '—';
+      return [
+        {
+          key: 'created',
+          label: 'Draft / Created',
+          state: 'completed',
+          timestamp: createdDate,
+          actor: this.getReportedByName(ticket)
+        },
+        {
+          key: 'current',
+          label: currentStatusCode,
+          state: isResolvedOrClosed ? 'completed' : 'current',
+          timestamp: ticket.updateAt ? this.formatStepperDate(ticket.updateAt) : createdDate,
+          actor: this.getAssignedToName(ticket)
+        }
+      ];
+    }
+
+    // Deduplicate consecutive milestones with same status to keep stepper clean
+    const deduplicated: { status: string; date: string; actor: string }[] = [];
+    for (const m of statusMilestones) {
+      if (deduplicated.length === 0 || deduplicated[deduplicated.length - 1].status.toLowerCase() !== m.status.toLowerCase()) {
+        deduplicated.push(m);
+      } else {
+        deduplicated[deduplicated.length - 1] = m;
+      }
+    }
+
+    const stages: {
+      key: string;
+      label: string;
+      state: 'completed' | 'current' | 'pending';
+      timestamp: string;
+      actor?: string;
+    }[] = [];
+
+    const lastIdx = deduplicated.length - 1;
+    deduplicated.forEach((item, idx) => {
+      const isLast = idx === lastIdx;
+      let state: 'completed' | 'current' | 'pending' = 'completed';
+
+      if (isLast) {
+        state = isResolvedOrClosed ? 'completed' : 'current';
+      }
+
+      stages.push({
+        key: `step-${idx}-${item.status}`,
+        label: item.status,
+        state,
+        timestamp: this.formatStepperDate(item.date),
+        actor: item.actor
+      });
+    });
+
+    // If current status is not resolved/closed and not already the last step, add target Resolved stage
+    if (!isResolvedOrClosed && !stages.some(s => s.label.toLowerCase() === 'resolved')) {
+      stages.push({
+        key: 'target-resolved',
+        label: 'Resolved',
+        state: 'pending',
+        timestamp: ticket.dueDate ? `Due ${this.formatStepperDate(ticket.dueDate).split(' ')[0]}` : 'Target',
+        actor: 'Pending'
+      });
+    }
+
+    return stages;
+  }
+
+  isNextStageActive(stages: any[], idx: number): boolean {
+    return Array.isArray(stages) && idx + 1 < stages.length && stages[idx + 1]?.state !== 'pending';
+  }
 
   // ── Actions ───────────────────────────────────────────────────────────────
 
@@ -211,35 +462,53 @@ export class TicketDetailsComponent {
     }
   }
 
+  getAttachments(ticket: Ticket | any): any[] {
+    if (!ticket) return [];
+    const local = this.ticketManager.ticketAttachmentsMap()[ticket.id];
+    if (local) return local;
+    return ticket.attachments || [];
+  }
+
+  downloadAttachment(url: string): void {
+    window.open(url, '_blank');
+  }
+
   private attachMockFile(fileName: string): void {
-    const selectedId = this.ticketManager.selectedTicketId();
-    if (!selectedId) return;
+    const ticket = this.ticketManager.selectedTicket();
+    if (!ticket) return;
+    const newAttachment: TicketAttachment = {
+      id: 'att-' + Date.now(),
+      attachmentUrl: fileName,
+      createdByRole: 'Operator'
+    };
+    this.ticketManager.ticketAttachmentsMap.update(map => {
+      const existing = map[ticket.id] || (ticket.attachments ? [...ticket.attachments] : []);
+      return { ...map, [ticket.id]: [newAttachment, ...existing] };
+    });
     this.ticketManager.tickets.update((list: Ticket[]) =>
       list.map((t: Ticket) => {
-        if (t.id === selectedId) {
-          const newAttachment: TicketAttachment = {
-            id: 'att-' + Date.now(),
-            attachmentUrl: fileName,
-            createdByRole: 'Operator'
-          };
+        if (t.id === ticket.id) {
           return { ...t, attachments: [...(t.attachments || []), newAttachment] };
         }
         return t;
       })
-
     );
+    this.utilityService.showSuccess(`File "${fileName}" attached successfully.`);
   }
 
-  formatChanges(changesJson: string): string {
+  formatChanges(changes: any): string {
     try {
-      const parsed = JSON.parse(changesJson);
+      const parsed = typeof changes === 'string' ? JSON.parse(changes) : changes;
+      if (!parsed || typeof parsed !== 'object') return String(changes || '');
+
       const labelMap: Record<string, string> = {
         action: 'Action',
         ticketNumber: 'Ticket No.',
         statusId: 'Status',
         assignedToId: 'Assigned To',
-        RCA: 'RCA',
+        RCA: 'Root Cause',
         solutionProvide: 'Solution',
+        remarks: 'Remarks',
         repeat: 'Repeat'
       };
 
@@ -255,36 +524,74 @@ export class TicketDetailsComponent {
             v !== null && typeof v === 'object' && 'to' in (v as object)
               ? String((v as { to?: unknown }).to ?? '')
               : String(v);
-          return `${label}: Changed from "${from}" to "${to}"`;
+          return from ? `${label}: "${from}" → "${to}"` : `${label}: "${to}"`;
         })
-
         .join(', ');
     } catch {
-      return changesJson || 'Modified properties';
+      return String(changes || 'Modified properties');
     }
   }
 
-  parseChanges(changesJson: string): { label: string; from: string; to: string }[] {
+  parseChanges(changes: any): { label: string; from: string; to: string }[] {
+    if (!changes) return [];
     try {
-      const parsed = JSON.parse(changesJson);
+      const parsed = typeof changes === 'string' ? JSON.parse(changes) : changes;
+      if (!parsed || typeof parsed !== 'object') {
+        return [{ label: 'Details', from: '', to: String(changes) }];
+      }
+
       const labelMap: Record<string, string> = {
         action: 'Action',
         ticketNumber: 'Ticket No.',
         statusId: 'Status',
+        status: 'Status',
         assignedToId: 'Assigned To',
-        RCA: 'RCA',
-        solutionProvide: 'Solution',
+        assignedTo: 'Assigned To',
+        RCA: 'Root Cause (RCA)',
+        solutionProvide: 'Solution Provided',
+        remarks: 'Remarks',
         repeat: 'Repeat',
       };
 
-      return Object.entries(parsed).map(([key, val]: [string, any]) => ({
-        label: labelMap[key] ?? key,
-        from: val?.from !== undefined ? String(val.from) : '',
-        to: val?.to !== undefined ? String(val.to) : String(val),
-      }));
+      return Object.entries(parsed).map(([key, val]: [string, any]) => {
+        const label = labelMap[key] ?? key;
+        if (val !== null && typeof val === 'object' && ('from' in val || 'to' in val)) {
+          return {
+            label,
+            from: val?.from !== undefined && val?.from !== null ? String(val.from) : '',
+            to: val?.to !== undefined && val?.to !== null ? String(val.to) : '',
+          };
+        }
+        return {
+          label,
+          from: '',
+          to: val !== null && val !== undefined ? String(val) : '',
+        };
+      });
     } catch {
-      return [{ label: 'Change', from: '', to: changesJson }];
+      return [{ label: 'Change', from: '', to: String(changes) }];
     }
+  }
+
+  getFilteredChanges(changes: any, ev: any): { label: string; from: string; to: string }[] {
+    const all = this.parseChanges(changes);
+    return all.filter(c => {
+      const lbl = c.label.toLowerCase();
+      // Omit remarks (shown in dedicated quote box)
+      if (lbl.includes('remark')) return false;
+      // Omit status if identical to ev.status
+      if (lbl.includes('status') && ev.status && c.to.toLowerCase() === ev.status.toLowerCase()) return false;
+      // Omit assignedTo if identical to ev.assignedTo
+      if (lbl.includes('assigned') && (ev.assignedTo || ev.assigned) && (c.to === ev.assignedTo || c.to === ev.assigned)) return false;
+      return true;
+    });
+  }
+
+  getRemarkFromChanges(changes: any): string | null {
+    if (!changes) return null;
+    const all = this.parseChanges(changes);
+    const r = all.find(c => c.label.toLowerCase().includes('remark'));
+    return r && r.to ? r.to : null;
   }
 
   getStatusSeverity(status: string): string {

@@ -169,10 +169,31 @@ export class AssignMechanicComponent implements OnInit {
   };
 
   get jobSheetDropdownPayload(): any {
+    const filters: any = {
+      status: {
+        codeValue: {
+          not: "Operationally Closed"
+        }
+      }
+    };
+
+    const workItemId = this.selectedWorkItemId || this.selectedWorkItemFullData?.workItemId || this.selectedWorkItemFullData?.id;
+    if (workItemId) {
+      filters.preventiveMaintenances = {
+        some: {
+          workItemId: workItemId
+        }
+      };
+    }
+
     return {
       sortBy: 'jobSheetNumber',
-      sortOrder: 'desc',
-      include: {
+      sortOrder: 'asc',
+      filters,
+      select: {
+        jobSheetNumber: true,
+        id: true,
+        status: { select: { codeValue: true } },
         vehicle: { select: { vehicleNumber: true } }
       }
     };
