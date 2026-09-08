@@ -40,6 +40,9 @@
     [showUpdateStatus]="updateStatus"
     [showHistory]="true"
     [showView]="showView"
+    [statusFilterOptions]="statusFilterOptions"
+    [activeStatusFilter]="activeStatusFilter"
+    (statusFilterChange)="onStatusFilterChange($event)"
     pageType="assigned"
     (statusUpdateClick)="openStatusUpdateDialog($event)"
     (viewClick)="viewData($event)" />

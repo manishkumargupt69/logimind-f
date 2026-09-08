@@ -18,6 +18,7 @@ export interface ColumnSetting {
   filterType?: string;
   filterValues?: string[];
   width?: number | null;
+  textAlign?: string;
   isNested?: boolean;
   isHyperLink?: boolean;
   isHtml?: boolean;

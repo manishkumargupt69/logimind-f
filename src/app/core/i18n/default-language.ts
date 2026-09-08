@@ -99,6 +99,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "cannotDeleteCompletedWorkItem": "Cannot delete completed work item",
         "cannotDeleteMechanicAssigned": "Cannot delete work item with assigned mechanics",
         "savedMechanicCannotRemove": "Saved mechanic cannot be removed",
+        "cannotDeleteIssuedMaterial": "Cannot delete material with issued quantity",
+        "cannotEditIssuedMaterial": "Cannot edit material with issued quantity",
         "traceTyre": "Trace Tyre",
         "tabView": "Tab View",
         "listView": "List View",
@@ -483,6 +485,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "tripsheetDetails": "Tripsheet Details"
     },
     "placeholder": {
+        "selectVendorFirst": "Select vendor first",
+        "selectGsrn": "Select GSRN",
+        "enterReturnReason": "Enter return reason",
         "selectNeedDate": "Select Need Date",
         "enterCost": "Enter Cost",
         "enterSpecifications": "Enter Specifications",
@@ -579,6 +584,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "enterAvailableQty": "Enter Available Qty",
         "enterRequestQty": "Enter Request Qty",
         "selectVendor": "Select Vendor",
+        "selectDeliveryDocs": "Select Delivery Challan / Invoice / PO",
         "selectCustomer": "Select Customer",
         "selectRole": "Select Role",
         "enterCategoryAndPressEnter": "Enter category and press Enter",
@@ -809,6 +815,23 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "enterGhuName": "Enter GHU Name"
     },
     "label": {
+        "returnItems": "Supplier Return Items",
+        "supplierReturn": "Supplier Return",
+        "deliveryChallanInvoicePO": "Delivery Challan / Invoice / PO",
+        "deliveryChallanInvoiceReturnSheets": "Delivery Challan / Invoice Return Sheets",
+        "deliveryChallan": "Delivery Challan",
+        "invoice": "Invoice",
+        "po": "PO",
+        "selectGsrn": "Select GSRN",
+        "gsrn": "GSRN",
+        "gsrnNumber": "GSRN No",
+        "gsrnDate": "GSRN Date",
+        "returnDate": "Return Date",
+        "returnQty": "Return Qty",
+        "returnReason": "Return Reason",
+        "defective": "Defective",
+        "selectedItems": "Selected Items",
+        "totalReturnAmount": "Total Return Amount",
         "alreadyConsumedQty": "Already Consumed Qty",
         "difference": "Difference",
         "sameTyre": "Same Tyre",
@@ -2016,6 +2039,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "standard": "Standard"
     },
     "errorMessages": {
+        "gsrnRequired": "GSRN is required.",
+        "returnQtyInvalid": "Return quantity cannot exceed GSRN quantity.",
+        "atLeastOneItemRequired": "Please select at least one item to return.",
         "atLeastOneGhuRequiredToLoad": "Please select at least one GHU to load.",
         "duplicateGhuSl": "Duplicate GHU Sl. No. '{ghuSl}' is not allowed for CN '{cnNumber}'.",
         "duplicateGhuSlSimple": "Duplicate GHU Sl.",
@@ -2043,6 +2069,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "cannotDeleteCompletedWorkItem": "Cannot remove a completed work item.",
         "cannotDeleteWorkItemWithMechanics": "Cannot remove work item with assigned mechanics. Remove the mechanics first.",
         "savedMechanicCannotRemove": "Saved mechanic cannot be removed.",
+        "cannotDeleteIssuedMaterial": "Cannot delete material that has already been issued.",
+        "cannotEditIssuedMaterial": "Cannot edit material that has already been issued.",
         "ownershipTypeRequired": "Ownership Type is required",
         "askingPriceRequired": "Asking Price is required",
         "lastResponseDateRequired": "Last Response Date is required",
@@ -2341,7 +2369,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "podDocumentRequired": "POD document is mandatory. Please upload at least one document.",
         "podMissingBeforeDeparture": "Departure cannot proceed. Please upload POD for all unloaded consignments: {cns}",
         "podStatusRequired": "Please select POD Status (OK or NOT OK).",
-        "podUploadedSuccessfully": "POD uploaded successfully."
+        "podUploadedSuccessfully": "POD uploaded successfully.",
+        "deliveryDocsRequired": "At least one Delivery Challan / Invoice / PO is required.",
+        "atLeastOneItemRequiredInSheets": "Please add and select at least one item to return in the return sheets."
     },
     "common": {
         "success": "Record saved successfully.",

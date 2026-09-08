@@ -240,11 +240,20 @@
         class="p-button-rounded p-button-text p-button-success p-button-sm" (click)="onOpenPricingDialog(row.ctrl)"
         pTooltip="View Pricing Breakdown" tooltipPosition="top"></button>
       <ng-container *ngIf="!isReadOnly">
-        <button pButton type="button" icon="pi pi-pencil"
-          class="p-button-rounded p-button-text p-button-sm" (click)="openEditMaterial.emit(origIdx)"></button>
-        <button pButton type="button" icon="pi pi-trash"
-          class="p-button-rounded p-button-danger p-button-text p-button-sm"
-          (click)="removeMaterial.emit(origIdx)"></button>
+        <span [pTooltip]="isMaterialIssued(row) ? t('tooltips.cannotEditIssuedMaterial', 'Cannot edit material with issued quantity') : t('tooltips.edit', 'Edit')"
+          tooltipPosition="top" class="inline-flex">
+          <button pButton type="button" icon="pi pi-pencil"
+            class="p-button-rounded p-button-text p-button-sm"
+            [disabled]="isMaterialIssued(row)"
+            (click)="onEditMaterial(row, origIdx)"></button>
+        </span>
+        <span [pTooltip]="isMaterialIssued(row) ? t('tooltips.cannotDeleteIssuedMaterial', 'Cannot delete material with issued quantity') : t('tooltips.delete', 'Delete')"
+          tooltipPosition="top" class="inline-flex">
+          <button pButton type="button" icon="pi pi-trash"
+            class="p-button-rounded p-button-danger p-button-text p-button-sm"
+            [disabled]="isMaterialIssued(row)"
+            (click)="onRemoveMaterial(row, origIdx)"></button>
+        </span>
       </ng-container>
     </div>
   </ng-template>

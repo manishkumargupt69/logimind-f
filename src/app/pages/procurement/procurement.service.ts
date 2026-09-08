@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
 import { Observable } from 'rxjs';
-import { RFQ_ENDPOINTS, PR_ENDPOINTS, VENDOR_PORTAL_ENDPOINTS, PO_ENDPOINTS, GSRN_ENDPOINTS, APPROVAL_ENDPOINTS, VENDOR_TEAMS_ENDPOINTS, VENDOR_EQUIPMENT_ENDPOINTS, TYRE_ORDER_TRANSACTION_ENDPOINTS, REPAIR_ORDER_MANAGMENT_ENDPOINTS, MATERIAL_REQUEST_ENDPOINTS } from '@/apiEndPoint';
+import { RFQ_ENDPOINTS, PR_ENDPOINTS, VENDOR_PORTAL_ENDPOINTS, PO_ENDPOINTS, GSRN_ENDPOINTS, APPROVAL_ENDPOINTS, VENDOR_TEAMS_ENDPOINTS, VENDOR_EQUIPMENT_ENDPOINTS, TYRE_ORDER_TRANSACTION_ENDPOINTS, REPAIR_ORDER_MANAGMENT_ENDPOINTS, MATERIAL_REQUEST_ENDPOINTS, SUPPLIER_RETURN_ENDPOINTS, ON_HAND_INVENTORY_ENDPOINTS } from '@/apiEndPoint';
 
 @Injectable({
   providedIn: 'root'
@@ -277,5 +277,38 @@ export class ProcurementService {
 
   detailMaterialRequest(id: string, payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrls.api}${MATERIAL_REQUEST_ENDPOINTS['GET_DETAIL']}/${id}`, payload);
+  }
+
+  // Supplier Return API
+  getSupplierReturn(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrls.api}${SUPPLIER_RETURN_ENDPOINTS.GET_ALL}`, payload);
+  }
+
+  deleteSupplierReturn(ids: string[]): Observable<{ status: string; data: any }> {
+    return this.http.request<{ status: string; data: any }>(
+      'delete',
+      `${environment.baseUrls.api}${SUPPLIER_RETURN_ENDPOINTS.DELETE}`,
+      { body: { ids } }
+    );
+  }
+
+  updateSupplierReturn(id: string, data: any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrls.api}${SUPPLIER_RETURN_ENDPOINTS.UPDATE}/${id}`, data
+    );
+  }
+
+  addSupplierReturn(data: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrls.api}${SUPPLIER_RETURN_ENDPOINTS.ADD}`, data
+    );
+  }
+
+  detailSupplierReturn(id: string, payload?: any): Observable<any> {
+    return this.http.post(`${environment.baseUrls.api}${SUPPLIER_RETURN_ENDPOINTS.GET_DETAIL}/${id}`, payload || {});
+  }
+
+  getOnHandInventory(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrls.api}${ON_HAND_INVENTORY_ENDPOINTS.GET_ALL}`, payload);
   }
 }
