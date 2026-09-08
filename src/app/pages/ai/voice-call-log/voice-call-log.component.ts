@@ -200,7 +200,7 @@ export class VoiceCallLogComponent implements OnInit, OnDestroy {
       this.onViewCall(event.row);
     } else if (event?.field === 'rating') {
       this.onViewRating(event.row);
-    } else if (event?.field === 'enquiry_escalation_analysis') {
+    } else if (event?.field === 'enquiry_escalation_analysis.type') {
       this.onViewEscalationAnalysis(event.row);
     }
   }

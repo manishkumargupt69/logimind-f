@@ -13,6 +13,7 @@ export interface ColumnSettingDto {
   directValue: any;
   order?: number | null;
   width?: number | null;
+  textAlign?: string | null;
   masked?: boolean | null;
 }
 

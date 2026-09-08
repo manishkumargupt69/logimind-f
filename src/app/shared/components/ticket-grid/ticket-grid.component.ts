@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, Input, signal, computed, WritableSignal, Signal, inject, Output, EventEmitter, effect, ViewChild, ElementRef, OnDestroy } from '@angular/core';
-import { ReactiveFormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { TooltipModule } from 'primeng/tooltip';
 import { TicketCardComponent } from './ticket-card/ticket-card.component';
@@ -15,9 +15,13 @@ export interface TicketAttachment {
 
 export interface TicketHistory {
   id: string;
-  changedByName: string;
+  changedByName?: string;
+  changedByUser?: { nameCode: string };
   changedAt: string;
-  changes: string;
+  status?: string;
+  assignedTo?: string;
+  remarks?: string | null;
+  changes: any;
 }
 
 export interface Ticket {
@@ -25,10 +29,15 @@ export interface Ticket {
   ticketNumber: string;
   typeSummary: string;
   type: string;
-  status: { codeValue: string };
+  status: { codeValue: string; id?: string; description?: string };
   priority: { codeValue: string };
   severity: { codeValue: string };
-  application?: { applicationName: string };
+  application?: {
+    applicationName: string;
+    technologyFrontEnd?: string;
+    technologyBackEnd?: string;
+    technologyDatabase?: string;
+  };
   typeDetails: string;
   RCA?: string;
   dueDate?: string;
@@ -36,17 +45,27 @@ export interface Ticket {
   appEnvironment?: { codeValue: string };
   appUrl?: string;
   createdBy: string;
-  assignedTo: { nameCode: string } | null;
-  department?: { nameCode: string };
-  process?: { nameCode: string };
-  subProcess?: { nameCode: string };
+  createdByRole?: string;
+  assignedTo?: any;
+  reportedBy?: any;
+  resolvedBy?: any;
+  resolvedAt?: string;
+  department?: { nameCode?: string; name?: string; code?: string };
+  process?: { nameCode?: string; name?: string; code?: string };
+  subProcess?: { nameCode?: string; name?: string; code?: string };
+  company?: { nameCode?: string; name?: string; code?: string; phone?: string; email?: string };
+  problemType?: { name?: string; detail?: string; summary?: string };
+  referenceNumber?: string;
   attachments?: TicketAttachment[];
-  history?: TicketHistory[];
+  history?: TicketHistory[] | any[];
   clientId?: string | number | null;
   createdAt?: string;
-  reportedBy?: { nameCode: string };
+  updatedAt?: string;
+  updateAt?: string;
   assignedToId?: string;
   statusId?: string;
+  remarks?: string;
+  [key: string]: any;
 }
 
 export interface ChatMessage {
@@ -60,10 +79,19 @@ export class TicketManagerService {
 
   selectedTicketId: WritableSignal<string | null> = signal<string | null>(null);
 
+  selectedTicketDetail: WritableSignal<any | null> = signal<any | null>(null);
+
+  isDetailLoading: WritableSignal<boolean> = signal<boolean>(false);
+
   selectedTicket: Signal<Ticket | null> = computed(() => {
-    const list = this.tickets();
     const id = this.selectedTicketId();
-    if (!id || list.length === 0) return null;
+    if (!id) return null;
+    const detail = this.selectedTicketDetail();
+    if (detail && detail.id === id) {
+      return detail as Ticket;
+    }
+    const list = this.tickets();
+    if (list.length === 0) return null;
     return list.find(t => t.id === id) || null;
   });
 
@@ -71,8 +99,12 @@ export class TicketManagerService {
 
   ticketAttachmentsMap: WritableSignal<Record<string, TicketAttachment[]>> = signal<Record<string, TicketAttachment[]>>({});
 
-  getAssignedCode(ticket: Ticket): string {
-    return ticket?.assignedTo?.nameCode || 'Unassigned';
+  getAssignedCode(ticket: Ticket | any): string {
+    if (!ticket) return 'Unassigned';
+    const at = ticket.assignedTo;
+    if (!at) return 'Unassigned';
+    if (typeof at === 'string') return at;
+    return at.nameCode || at.name || 'Unassigned';
   }
 
   assignAgent(agentName: string, agentShort: string): void {
@@ -86,7 +118,7 @@ export class TicketManagerService {
             id: 'h-' + Date.now(),
             changedByName: 'Operator',
             changedAt: new Date().toLocaleString(),
-            changes: `{"assignedToId":{"from":"${t.assignedTo?.nameCode || 'Unassigned'}","to":"${agentName || 'Unassigned'}"}}`
+            changes: { assignedToId: { from: this.getAssignedCode(t), to: agentName || 'Unassigned' } }
           },
           ...(t.history || [])
         ];
@@ -107,7 +139,7 @@ export class TicketManagerService {
             id: 'h-' + Date.now(),
             changedByName: 'Operator',
             changedAt: new Date().toLocaleString(),
-            changes: `{"statusId":{"from":"${prevStatus}","to":"${statusValue}"}}`
+            changes: { statusId: { from: prevStatus, to: statusValue } }
           },
           ...(t.history || [])
         ];
@@ -146,7 +178,15 @@ export class TicketManagerService {
 @Component({
   // changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-ticket-grid, app-support-ticket-grid',
-  imports: [CommonModule, ReactiveFormsModule, TooltipModule, TicketCardComponent, TicketDetailsComponent, TicketChatComponent],
+  imports: [
+    CommonModule,
+    FormsModule,
+    ReactiveFormsModule,
+    TooltipModule,
+    TicketCardComponent,
+    TicketDetailsComponent,
+    TicketChatComponent
+  ],
   templateUrl: './ticket-grid.component.html',
   styleUrl: './ticket-grid.component.scss'
 })
@@ -165,6 +205,8 @@ export class TicketGridComponent implements OnDestroy {
   @Input() showUpdateStatus: boolean = false;
   @Input() showHistory: boolean = false;
   @Input() showView: boolean = true;
+  @Input() statusFilterOptions: any[] = [];
+  @Input() activeStatusFilter: any = null;
   private _pageType: 'support' | 'assigned' | 'my' = 'support';
   @Input()
   get pageType(): 'support' | 'assigned' | 'my' {
@@ -177,6 +219,7 @@ export class TicketGridComponent implements OnDestroy {
 
   @Output() refresh = new EventEmitter<void>();
   @Output() payloadChange = new EventEmitter<any>();
+  @Output() statusFilterChange = new EventEmitter<any>();
   @Output() statusUpdateClick = new EventEmitter<Ticket>();
   @Output() viewClick = new EventEmitter<Ticket>();
   @Output() editClick = new EventEmitter<Ticket>();
@@ -255,15 +298,63 @@ export class TicketGridComponent implements OnDestroy {
   constructor() {
     effect(() => {
       const id = this.ticketManager.selectedTicketId();
-      // Track the tickets queue state to automatically refetch chat when queue is updated
-      const tickets = this.ticketManager.tickets();
       if (id) {
+        this.fetchTicketDetail(id);
         this.refreshChat(id);
+      } else {
+        this.ticketManager.selectedTicketDetail.set(null);
+        this.ticketManager.isDetailLoading.set(false);
+      }
+    });
+  }
+
+  fetchTicketDetail(id: string): void {
+    if (!id) return;
+    this.ticketManager.isDetailLoading.set(true);
+    const payload = {
+      include: {
+        attachments: true,
+        application: true,
+        process: true,
+        subProcess: true,
+        department: true,
+        priority: true,
+        severity: true,
+        status: true,
+        assignedTo: true,
+        reportedBy: true,
+        resolvedBy: true,
+        problemType: true,
+        company: true,
+        history: {
+          orderBy: { changedAt: 'desc' },
+          include: {
+            changedByUser: { select: { nameCode: true } }
+          }
+        }
+      }
+    };
+
+    this.ticketService.detailSupportTicket(id, payload).subscribe({
+      next: (res: any) => {
+        this.ticketManager.isDetailLoading.set(false);
+        const detail = res?.data;
+        if (detail && detail.id === this.ticketManager.selectedTicketId()) {
+          this.ticketManager.selectedTicketDetail.set(detail);
+        }
+      },
+      error: (err: unknown) => {
+        this.ticketManager.isDetailLoading.set(false);
+        console.error('Error fetching ticket detail', err);
       }
     });
   }
 
   onTicketUpdated(): void {
+    const id = this.ticketManager.selectedTicketId();
+    if (id) {
+      this.fetchTicketDetail(id);
+    }
     this.refresh.emit();
   }
 
@@ -360,13 +451,29 @@ export class TicketGridComponent implements OnDestroy {
   // Computed signal for filtered tickets to support full local search and filtering!
 
   filteredTickets = computed<Ticket[]>(() => {
-    return this.ticketManager.tickets();
+    const list = this.ticketManager.tickets();
+    const query = this.searchQuery().toLowerCase().trim();
+    if (!query) return list;
+    return list.filter(t =>
+      t.ticketNumber?.toLowerCase().includes(query) ||
+      t.typeSummary?.toLowerCase().includes(query) ||
+      t.type?.toLowerCase().includes(query) ||
+      t.status?.codeValue?.toLowerCase().includes(query) ||
+      (typeof t.reportedBy === 'string' ? t.reportedBy : t.reportedBy?.nameCode || t.reportedBy?.name)?.toLowerCase().includes(query) ||
+      (typeof t.assignedTo === 'string' ? t.assignedTo : t.assignedTo?.nameCode || t.assignedTo?.name)?.toLowerCase().includes(query)
+    );
   });
 
   // Action methods
   selectTicket(id: string): void {
-    this.ticketManager.selectedTicketId.set(id);
-    this.persistSelectedTicketId(id);
+    if (this.ticketManager.selectedTicketId() !== id) {
+      this.ticketManager.selectedTicketDetail.set(null);
+      this.ticketManager.selectedTicketId.set(id);
+      this.persistSelectedTicketId(id);
+    } else {
+      // Re-fetch detail in case it wasn't loaded or to refresh
+      this.fetchTicketDetail(id);
+    }
     this.activeMobileView.set('details');
   }
 
@@ -447,6 +554,10 @@ export class TicketGridComponent implements OnDestroy {
     this.filterPriority.set('all');
     this.searchQuery.set('');
     this.emitPayload();
+  }
+
+  onStatusPillClick(statusId: any): void {
+    this.statusFilterChange.emit(statusId);
   }
 
   onAdd(): void {

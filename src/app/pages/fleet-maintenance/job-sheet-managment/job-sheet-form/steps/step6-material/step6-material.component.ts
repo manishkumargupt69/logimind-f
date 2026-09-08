@@ -252,7 +252,7 @@ export class Step6MaterialComponent implements OnInit, OnChanges, AfterViewInit 
         availableQty: Number(ctrl.get('availableQty')?.value) || 0,
         requiredQty: Number(ctrl.get('requiredQty')?.value) || 0,
         approvedQty: Number(ctrl.get('approvedQty')?.value) || 0,
-        issuedQty: Number(issueData?.issuedQty) || 0,
+        issuedQty: Number(issueData?.issuedQty ?? ctrl.get('issuedQty')?.value) || 0,
         balanceQty: Number(issueData?.balanceQty) || 0,
         returnedQty: Number(issueData?.returnedQty) || 0,
         consumedQty: Number(issueData?.consumedQty) || 0,
@@ -263,6 +263,21 @@ export class Step6MaterialComponent implements OnInit, OnChanges, AfterViewInit 
         issueData
       };
     });
+  }
+
+  isMaterialIssued(row: any): boolean {
+    const issuedQty = Number(row?.issuedQty ?? row?.ctrl?.get?.('issuedQty')?.value) || 0;
+    return issuedQty > 0;
+  }
+
+  onEditMaterial(row: any, origIdx: number): void {
+    if (this.isReadOnly || this.isMaterialIssued(row)) return;
+    this.openEditMaterial.emit(origIdx);
+  }
+
+  onRemoveMaterial(row: any, origIdx: number): void {
+    if (this.isReadOnly || this.isMaterialIssued(row)) return;
+    this.removeMaterial.emit(origIdx);
   }
 
   getMaterialIssueData(ctrl: any): any {

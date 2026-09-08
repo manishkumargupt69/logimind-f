@@ -18,9 +18,9 @@
 
         <span
             class="w-5 h-5 rounded-full bg-violet-100 text-violet-700 text-[9px] font-bold flex items-center justify-center shrink-0 uppercase shadow-2xs"
-            [pTooltip]="(t('supportTicket.assignedTo', 'Assigned To')) + ': ' + (ticket().assignedTo?.nameCode || (t('supportTicket.unassigned', 'Unassigned')))"
+            [pTooltip]="(t('supportTicket.assignedTo', 'Assigned To')) + ': ' + (getAssigneeName(ticket()) || (t('supportTicket.unassigned', 'Unassigned')))"
             tooltipPosition="top">
-            {{ getInitials(ticket().assignedTo?.nameCode) }}
+            {{ getInitials(getAssigneeName(ticket())) }}
         </span>
     </div>
 
@@ -45,50 +45,26 @@
         </span>
     </div>
 
-    <!-- Row 4: App + Env + Sev + Priority (Scrolls on wheel if hidden, no scroll bars) -->
+    <!-- Row 4: Problem Type (Shifted from middle bar to ticket card) -->
+    @if (ticket().problemType?.name) {
     <div appWheelScroll class="flex items-center gap-1.5 min-w-0 pt-1.5 border-t border-slate-100">
-        @if (ticket().application?.applicationName) {
-        <span class="text-[10px] font-medium text-slate-500 shrink-0"
-            [pTooltip]="(t('supportTicket.application', 'Application')) + ': ' + ticket().application?.applicationName"
+        <span class="inline-flex items-center gap-1 text-[10px] font-medium text-slate-600 bg-slate-50 border border-slate-200 px-2 py-0.5 rounded shrink-0"
+            [pTooltip]="(t('supportTicket.problemType', 'Problem Type')) + ': ' + ticket().problemType?.name"
             tooltipPosition="top">
-            <i class="pi pi-desktop text-[9px] mr-1 text-slate-400"></i>{{ ticket().application?.applicationName }}
+            <i class="pi pi-tag text-[9px] text-slate-400"></i>
+            <span class="text-slate-400 font-normal">Problem:</span>
+            <span class="font-semibold text-slate-700">{{ ticket().problemType?.name }}</span>
         </span>
-        }
-
-        @if (ticket().type) {
-        <span class="inline-flex items-center text-[8px] font-bold px-1.5 py-0.5 border rounded shrink-0"
-            [ngClass]="[getTypeStyle(ticket().type).bg, getTypeStyle(ticket().type).text, getTypeStyle(ticket().type).border]"
-            [pTooltip]="(t('supportTicket.type', 'Type')) + ': ' + ticket().type" tooltipPosition="top">
-            {{ ticket().type }}
-        </span>
-        }
-
-        @if (ticket().severity.codeValue) {
-        <span class="inline-flex items-center text-[8px] font-bold px-1.5 py-0.5 rounded-full border shrink-0"
-            [ngClass]="getSeverityStyle(ticket().severity.codeValue)"
-            [pTooltip]="(t('supportTicket.severity', 'Severity')) + ': ' + ticket().severity.codeValue"
-            tooltipPosition="top">
-            {{ ticket().severity.codeValue }}
-        </span>
-        }
-
-        @if (ticket().priority.codeValue) {
-        <span class="inline-flex items-center text-[8px] font-bold px-1.5 py-0.5 rounded-full border shrink-0"
-            [ngClass]="getPriorityBadgeStyle(ticket().priority.codeValue)"
-            [pTooltip]="(t('supportTicket.priority', 'Priority')) + ': ' + ticket().priority.codeValue"
-            tooltipPosition="top">
-            {{ ticket().priority.codeValue }}
-        </span>
-        }
     </div>
+    }
 
     <!-- Row 5: Reported By (Scrolls on wheel if hidden, no scroll bars) -->
     <div appWheelScroll class="w-full flex items-center gap-1.5 text-[10px] text-slate-500 min-w-0 cursor-default"
-        [pTooltip]="(t('supportTicket.reportedBy', 'Reported By')) + ': ' + (ticket().reportedBy?.nameCode || '-')"
+        [pTooltip]="(t('supportTicket.reportedBy', 'Reported By')) + ': ' + getReportedByName(ticket())"
         tooltipPosition="top">
         <i class="pi pi-user text-[9px] text-slate-400 shrink-0"></i>
         <span class="text-slate-400 shrink-0 font-normal">Reported By:</span>
-        <span class="font-semibold text-slate-700 shrink-0">{{ ticket().reportedBy?.nameCode || '-' }}</span>
+        <span class="font-semibold text-slate-700 shrink-0">{{ getReportedByName(ticket()) }}</span>
     </div>
 
 </div>
