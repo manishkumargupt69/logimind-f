@@ -63,6 +63,16 @@ export class LazyMultiselectDropdownComponent
   /** Emits the full array of currently selected option objects. */
   @Output() optionSelect = new EventEmitter<any[]>();
   @Input() responseTransform?: (res: any) => any[];
+  /**
+   * Optional custom filter factory for backend searching.
+   * Receives the search term and returns a filter object to merge into payload.filters.
+   */
+  @Input() customSearchFilter?: (searchTerm: string) => any;
+  /**
+   * Optional custom predicate to filter already-loaded options client-side.
+   * Receives (option, searchTerm) and returns boolean.
+   */
+  @Input() clientFilterFn?: (option: any, searchTerm: string) => boolean;
   @Input() appendToBody: boolean = true;
   @Input() showClear: boolean = true;
   /** Maximum chips shown in the trigger before "+N more" badge. 0 = unlimited. */
@@ -276,6 +286,9 @@ export class LazyMultiselectDropdownComponent
     }
     const lower = this.searchText.toLowerCase();
     this.options = this.allLoadedOptions.filter((opt) => {
+      if (this.clientFilterFn) {
+        return this.clientFilterFn(opt, lower);
+      }
       const label = String(this.getValueByPath(opt, this.optionLabel) ?? '').toLowerCase();
       return label.includes(lower);
     });
@@ -417,10 +430,17 @@ export class LazyMultiselectDropdownComponent
     this.cdr.markForCheck();
     const activeVersion = this.requestVersion;
 
-    const searchField =
-      this.labelField ||
-      (typeof this.payload?.sortBy === 'string' ? this.payload.sortBy : '');
-    const searchFilter = searchTerm ? this.buildContainsFilter(searchField, searchTerm) : {};
+    let searchFilter: any = {};
+    if (searchTerm) {
+      if (this.customSearchFilter) {
+        searchFilter = this.customSearchFilter(searchTerm);
+      } else {
+        const searchField =
+          this.labelField ||
+          (typeof this.payload?.sortBy === 'string' ? this.payload.sortBy : '');
+        searchFilter = this.buildContainsFilter(searchField, searchTerm);
+      }
+    }
     const filters = this.deepMerge(this.payload?.filters || {}, searchFilter);
 
     if (!this.payload?.include && !this.payload?.select) {
