@@ -1450,3 +1450,11 @@ export const MATERIAL_REQUEST_ENDPOINTS = {
     GET_DETAIL: 'materialRequest/details-mr',
     DELETE: 'materialRequest/delete-mr'
 }
+
+export const SUPPLIER_RETURN_ENDPOINTS = {
+    GET_ALL: 'gsrnReturn/search-gsrn-return',
+    ADD: 'gsrnReturn/add-gsrn-return',
+    UPDATE: 'gsrnReturn/update-gsrn-return',
+    DELETE: 'gsrnReturn/delete-gsrn-return',
+    GET_DETAIL: 'gsrnReturn/details-gsrn-return'
+};

@@ -1,4 +1,4 @@
-<!-- COLUMN 2: Detailed Diagnostic Workspace -->
+<!-- COLUMN 2: Detailed Diagnostic Workspace (Detail Only, No Tabs) -->
 <section id="jira-issue-details-pane"
     class="h-full flex-1 lg:col-span-6 flex flex-col bg-white overflow-hidden min-h-0">
     @if (ticketManager.selectedTicket(); as ticket) {
@@ -7,283 +7,477 @@
         <div class="ticket-details-scroll-pane flex-1 overflow-y-auto no-scrollbar space-y-0 min-h-0">
 
             <!-- ═══════════════════════════════════════════════════
-                 STICKY HEADER — Breadcrumb, Title & Action Bar Toolbar
+                 STICKY HEADER — Ticket Number on Left, Main Status & 3-Dots Menu on Right
             ════════════════════════════════════════════════════════ -->
-            <div class="sticky top-0 z-10 bg-white border-b border-slate-200/80 shrink-0 shadow-2xs">
-
-                <!-- Row 1: Ticket Number, App & ALL Action Buttons + Collapse Button in FIRST ROW -->
-                <div class="flex items-center justify-between gap-2 px-4 py-2 border-b border-slate-100 bg-slate-50/70 min-w-0">
-                    <div appWheelScroll class="flex items-center gap-1.5 text-xs text-slate-500 font-medium min-w-0">
-                        <button type="button" class="mobile-only text-xs font-bold text-primary flex items-center gap-1 py-0.5 px-1.5 -ml-1 rounded hover:bg-slate-200/70 border border-primary-200 bg-primary-50 cursor-pointer mr-1 shrink-0"
-                            (click)="backToQueue.emit()" pTooltip="Back to Queue" tooltipPosition="bottom">
-                            <i class="pi pi-chevron-left text-[9px]"></i>
-                            <span>Queue</span>
+            <div class="sticky top-0 z-10 bg-white border-b border-slate-200 shrink-0 shadow-2xs">
+                <div class="flex items-center justify-between gap-2 px-4 py-2.5 min-w-0">
+                    <!-- Left: Back Arrow (Mobile) + Ticket Number -->
+                    <div class="flex items-center gap-2 min-w-0">
+                        <button type="button" class="mobile-only text-xs font-bold text-primary flex items-center gap-1 py-0.5 px-1.5 -ml-1 rounded hover:bg-slate-200/70 border border-primary-200 bg-primary-50 cursor-pointer shrink-0"
+                            (click)="backToQueue.emit()" pTooltip="Back to Tickets" tooltipPosition="bottom">
+                            <i class="pi pi-arrow-left text-xs"></i>
                         </button>
-                        <span class="pi pi-ticket text-primary text-xs shrink-0"></span>
-                        <span class="text-primary font-bold hover:underline cursor-pointer shrink-0" (click)="onView()"
-                            [pTooltip]="t('buttons.view', 'View Form')" tooltipPosition="top">
+                        <span class="text-sm font-bold text-slate-900 tracking-tight font-mono truncate">
                             {{ ticket.ticketNumber }}
                         </span>
-                        @if (ticket.application?.applicationName) {
-                        <span class="text-slate-300 shrink-0">›</span>
-                        <span class="text-slate-600 font-semibold shrink-0" [pTooltip]="ticket.application?.applicationName" tooltipPosition="top">
-                            {{ ticket.application?.applicationName }}
+                        @if (ticket.referenceNumber) {
+                        <span class="text-[10px] bg-slate-100 text-slate-600 font-medium px-1.5 py-0.5 rounded border border-slate-200 shrink-0">
+                            Ref: {{ ticket.referenceNumber }}
                         </span>
                         }
                     </div>
 
-                    <!-- All Action Buttons + Collapse Details in FIRST ROW -->
-                    <div class="ticket-action-bar flex items-center gap-1.5 shrink-0">
-                        @if (showView) {
-                        <button id="action-view-issue" type="button" (click)="onView()" class="ticket-icon-btn"
-                            [pTooltip]="t('buttons.view', 'View Form')" tooltipPosition="bottom">
-                            <span class="pi pi-eye text-xs"></span>
-                        </button>
-                        }
-                        @if (showEdit) {
-                        <button id="action-edit-issue" type="button" (click)="onEdit()" class="ticket-icon-btn"
-                            [pTooltip]="t('supportTicket.editTicket', 'Edit Ticket')" tooltipPosition="bottom">
-                            <span class="pi pi-pencil text-xs"></span>
-                        </button>
-                        }
-                        @if (showAssign) {
-                        <button id="action-toggle-assign" type="button" (click)="onAssign(ticket)"
-                            class="ticket-icon-btn"
-                            [pTooltip]="(t('buttons.assign', 'Assign To')) + ': ' + ticketManager.getAssignedCode(ticket)"
+                    <!-- Right: Main Status with Dropdown Caret + 3-Dots Menu -->
+                    <div class="flex items-center gap-2 shrink-0">
+                        <!-- Main Status Button -->
+                        <button type="button" (click)="onUpdateStatus(ticket)"
+                            class="inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1 rounded-full border shadow-2xs cursor-pointer transition hover:opacity-90"
+                            [ngClass]="getStatusBadgeClass(ticket.status.codeValue)"
+                            [pTooltip]="'Current Status: ' + ticket.status.codeValue + ' (Click to change)'"
                             tooltipPosition="bottom">
-                            <span class="pi pi-user text-xs"></span>
+                            <span class="w-2 h-2 rounded-full inline-block" [ngClass]="getStatusDotClass(ticket.status.codeValue)"></span>
+                            <span>{{ ticket.status.codeValue }}</span>
+                            <i class="pi pi-chevron-down text-[8.5px] opacity-70 ml-0.5"></i>
                         </button>
-                        }
-                        @if (showUpdateStatus) {
-                        <button id="action-toggle-status" type="button" (click)="onUpdateStatus(ticket)"
-                            class="ticket-icon-btn ticket-icon-btn--status"
-                            [pTooltip]="(t('buttons.changeStatus', 'Change Status')) + ' (' + ticket.status.codeValue + ')'"
-                            tooltipPosition="bottom">
-                            <span class="pi pi-refresh text-xs"></span>
-                        </button>
-                        }
-                        @if (showHistory) {
-                        <button id="action-view-history" type="button" (click)="onHistory(ticket)"
-                            class="ticket-icon-btn" [pTooltip]="t('buttons.activity', 'Activity / History')"
-                            tooltipPosition="bottom">
-                            <span class="pi pi-history text-xs"></span>
-                        </button>
-                        }
-                        <div class="h-4 w-px bg-slate-200 mx-0.5"></div>
-                        <button type="button" (click)="toggleCollapse.emit()" class="ticket-icon-btn"
-                            pTooltip="Collapse Details" tooltipPosition="bottom">
-                            <i class="pi pi-window-minimize text-[10px]"></i>
+
+                        <!-- 3-Dots Actions Menu -->
+                        <p-menu #actionMenu [model]="actionItems" [popup]="true" appendTo="body" styleClass="text-xs"></p-menu>
+                        <button type="button" (click)="openMenu($event, actionMenu, ticket)"
+                            class="w-7 h-7 flex items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 hover:text-slate-800 hover:bg-slate-50 transition cursor-pointer shadow-2xs"
+                            pTooltip="More actions" tooltipPosition="bottom">
+                            <i class="pi pi-ellipsis-v text-xs"></i>
                         </button>
                     </div>
-                </div>
-
-                <!-- Row 2: Full Title (Scrolls horizontally with mouse wheel if long, no scrollbar) -->
-                <div appWheelScroll class="px-4 py-2.5 bg-white min-w-0 w-full">
-                    <h2 class="text-sm font-bold text-slate-900 leading-snug tracking-tight m-0 shrink-0 inline-block">
-                        {{ ticket.typeSummary }}
-                    </h2>
                 </div>
             </div>
 
             <!-- ═══════════════════════════════════════════════════
-                 CONTEXT STRIP — Process path + key badges
+                 TICKET TITLE & CONTEXT SUB-ROW
             ════════════════════════════════════════════════════════ -->
-            <div class="px-4 py-2 bg-slate-50/70 border-b border-slate-200/60 flex flex-col gap-1.5">
-
-                <!-- Process Breadcrumb row (full text, scroll on wheel if narrow, no 3 dots) -->
-                @if (ticket.process?.nameCode || ticket.subProcess?.nameCode) {
-                <div appWheelScroll class="flex items-center gap-1.5 min-w-0">
-                    <span class="pi pi-sitemap text-[9px] text-slate-400 shrink-0"></span>
-                    @if (ticket.process?.nameCode) {
-                    <span
-                        class="text-[10px] font-semibold text-slate-700 bg-white border border-slate-200 px-1.5 py-0.5 rounded shrink-0"
-                        [pTooltip]="ticket.process?.nameCode" tooltipPosition="top">
-                        {{ ticket.process?.nameCode }}
-                    </span>
-                    }
-                    @if (ticket.subProcess?.nameCode) {
-                    <span class="text-slate-400 pi pi-angle-right text-[9px] shrink-0"></span>
-                    <span
-                        class="text-[10px] font-semibold text-slate-700 bg-white border border-slate-200 px-1.5 py-0.5 rounded shrink-0"
-                        [pTooltip]="ticket.subProcess?.nameCode" tooltipPosition="top">
-                        {{ ticket.subProcess?.nameCode }}
+            <div class="px-4 pt-3 pb-2 bg-white">
+                <div class="flex items-center justify-between gap-2">
+                    <h1 class="text-base font-bold text-slate-900 leading-snug tracking-tight m-0">
+                        {{ ticket.typeSummary }}
+                    </h1>
+                    @if (ticketManager.isDetailLoading()) {
+                    <span class="text-[10px] text-primary font-medium flex items-center gap-1 shrink-0">
+                        <i class="pi pi-spin pi-spinner text-[10px]"></i>
+                        <span>Syncing...</span>
                     </span>
                     }
                 </div>
-                }
 
-                <!-- Status / Severity / Priority / Type pills row -->
-                <div class="flex items-center gap-1 flex-wrap">
-                    <!-- Status -->
-                    <span class="inline-flex items-center gap-1 text-[9px] font-bold px-2 py-0.5 rounded-full border"
-                        [ngClass]="getStatusBadgeClass(ticket.status.codeValue)"
-                        [pTooltip]="(t('supportTicket.status', 'Status')) + ': ' + ticket.status.codeValue"
-                        tooltipPosition="top">
-                        <span class="w-1.5 h-1.5 rounded-full inline-block"
-                            [ngClass]="getStatusDotClass(ticket.status.codeValue)"></span>
-                        {{ ticket.status.codeValue }}
+                <!-- Sub-info tags line: App • Type • Sev • Pri • Dept -->
+                <div class="flex items-center gap-2 text-xs text-slate-500 mt-2 flex-wrap">
+                    @if (ticket.application?.applicationName) {
+                    <span class="flex items-center gap-1 font-medium text-slate-600">
+                        <i class="pi pi-desktop text-slate-400 text-xs"></i>
+                        {{ ticket.application?.applicationName }}
+                        @if (ticket.appUrl) {
+                        <a [href]="ticket.appUrl" target="_blank" class="text-primary hover:underline ml-0.5 inline-flex items-center" [pTooltip]="'Open ' + ticket.application?.applicationName" tooltipPosition="top">
+                            <i class="pi pi-external-link text-[10px]"></i>
+                        </a>
+                        }
                     </span>
-
-                    <!-- Severity -->
-                    @if (ticket.severity.codeValue) {
-                    <span class="text-[9px] font-bold px-2 py-0.5 rounded-full border"
-                        [ngClass]="getSeverityBadgeClass(ticket.severity.codeValue)"
-                        [pTooltip]="(t('supportTicket.severity', 'Severity')) + ': ' + ticket.severity.codeValue"
-                        tooltipPosition="top">
-                        {{ ticket.severity.codeValue }}
-                    </span>
+                    <span class="text-slate-300">•</span>
                     }
 
-                    <!-- Priority -->
-                    <span
-                        class="text-[9px] font-bold px-2 py-0.5 rounded-full border flex items-center gap-1 bg-white border-slate-200 text-slate-600"
-                        [pTooltip]="(t('supportTicket.priority', 'Priority')) + ': ' + ticket.priority.codeValue"
-                        tooltipPosition="top">
-                        <span class="pi pi-bolt text-[9px]"
-                            [ngClass]="getPriorityDotClass(ticket.priority.codeValue)"></span>
-                        {{ ticket.priority.codeValue }}
-                    </span>
-
-                    <!-- Type -->
-                    <span class="text-[9px] font-bold px-2 py-0.5 rounded-full border"
-                        [ngClass]="[ticketManager.getTypeStyle(ticket.type).bg, ticketManager.getTypeStyle(ticket.type).text, ticketManager.getTypeStyle(ticket.type).border]"
-                        [pTooltip]="(t('supportTicket.type', 'Type')) + ': ' + ticket.type" tooltipPosition="top">
+                    @if (ticket.type) {
+                    <span class="flex items-center gap-1 font-medium text-slate-600">
+                        <i class="pi pi-star text-slate-400 text-xs"></i>
                         {{ ticket.type }}
                     </span>
+                    <span class="text-slate-300">•</span>
+                    }
 
-                    <!-- Environment -->
-                    @if (ticket.appEnvironment?.codeValue) {
-                    <span
-                        class="text-[9px] font-medium px-2 py-0.5 rounded-full border bg-slate-100 border-slate-200 text-slate-600 ml-auto"
-                        [pTooltip]="(t('supportTicket.environment', 'Environment')) + ': ' + ticket.appEnvironment?.codeValue"
-                        tooltipPosition="top">
-                        <i class="pi pi-server text-[8px] mr-0.5"></i>{{ ticket.appEnvironment?.codeValue }}
+                    @if (ticket.severity.codeValue) {
+                    <span class="text-slate-600 font-medium">
+                        {{ ticket.severity.codeValue }}
+                    </span>
+                    <span class="text-slate-300">•</span>
+                    }
+
+                    @if (ticket.priority.codeValue) {
+                    <span class="text-slate-600 font-medium">
+                        {{ ticket.priority.codeValue }}
+                    </span>
+                    }
+
+                    @if (ticket.department?.nameCode || ticket.department?.name || ticket.process?.nameCode) {
+                    <span class="text-slate-300">•</span>
+                    <span class="text-slate-600 font-medium">
+                        {{ ticket.department?.nameCode || ticket.department?.name || ticket.process?.nameCode }}
+                    </span>
+                    }
+
+                    @if (ticket.appEnvironment; as env) {
+                    <span class="ml-auto text-[10px] bg-slate-100 text-slate-600 border border-slate-200 px-1.5 py-0.5 rounded font-mono">
+                        {{ env.codeValue }}
                     </span>
                     }
                 </div>
             </div>
 
             <!-- ═══════════════════════════════════════════════════
-                 CONTENT BODY — scrollable detail sections
+                 HORIZONTAL WORKFLOW STEPPER (Connected Line & Scrollable)
             ════════════════════════════════════════════════════════ -->
-            <div class="ticket-details-body p-3 flex flex-col gap-2.5 min-w-0">
+            <div appWheelScroll class="px-4 py-2.5 bg-white border-y border-slate-200/60 shrink-0 overflow-x-auto no-scrollbar">
+                <div class="flex items-start min-w-max gap-3 py-1">
+                    @for (step of getStepperStages(ticket); track step.key; let idx = $index; let last = $last; let first = $first) {
+                    <div class="flex-1 min-w-[130px] flex flex-col items-center relative select-none">
+                        <!-- Connected node line container -->
+                        <div class="w-full flex items-center relative h-5">
+                            <!-- Left line segment -->
+                            <div class="flex-1 h-0.5"
+                                [ngClass]="first ? 'invisible' : (step.state !== 'pending' ? 'bg-emerald-500' : 'bg-slate-200')">
+                            </div>
+                            <!-- Circle node -->
+                            @if (step.state === 'completed') {
+                            <div class="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[9px] font-bold shadow-2xs ring-2 ring-white shrink-0 z-10">
+                                <i class="pi pi-check text-[9px] font-bold"></i>
+                            </div>
+                            } @else if (step.state === 'current') {
+                            <div class="w-5 h-5 rounded-full bg-primary text-white flex items-center justify-center text-[7px] font-bold shadow-2xs ring-3 ring-primary/25 animate-pulse shrink-0 z-10">
+                                <i class="pi pi-circle-fill text-[7px]"></i>
+                            </div>
+                            } @else {
+                            <div class="w-5 h-5 rounded-full bg-white border-2 border-slate-300 text-slate-300 flex items-center justify-center text-[7px] ring-2 ring-white shrink-0 z-10">
+                                <div class="w-1.5 h-1.5 rounded-full bg-slate-200"></div>
+                            </div>
+                            }
+                            <!-- Right line segment -->
+                            <div class="flex-1 h-0.5"
+                                [ngClass]="last ? 'invisible' : (isNextStageActive(getStepperStages(ticket), idx) ? 'bg-emerald-500' : 'bg-slate-200')">
+                            </div>
+                        </div>
 
-                <!-- Meta Info Grid -->
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-50/70 border border-slate-200/80 p-2 rounded-lg text-xs">
-                    <div class="flex flex-col min-w-0">
-                        <span class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Assigned To</span>
-                        <div appWheelScroll class="w-full min-w-0">
-                            <span class="text-[11px] font-semibold text-slate-700 shrink-0 inline-block" [pTooltip]="ticket.assignedTo?.nameCode || 'Unassigned'">
-                                {{ ticket.assignedTo?.nameCode || 'Unassigned' }}
+                        <!-- Node text (clean, compact font, zero collision) -->
+                        <div class="flex flex-col items-center mt-1 text-center w-full px-1 leading-tight">
+                            <span [class]="'text-[10px] font-semibold truncate w-full ' + 
+                                (step.state === 'current' ? 'font-bold text-primary' : (step.state === 'completed' ? 'text-slate-800' : 'text-slate-400'))"
+                                [pTooltip]="step.label">
+                                {{ step.label }}
+                            </span>
+                            @if (step.actor) {
+                            <span class="text-[8.5px] text-slate-500 truncate w-full" [pTooltip]="step.actor">
+                                {{ step.actor }}
+                            </span>
+                            }
+                            <span class="text-[8px] text-slate-400 font-mono whitespace-nowrap">
+                                {{ step.timestamp }}
                             </span>
                         </div>
                     </div>
-                    <div class="flex flex-col min-w-0">
-                        <span class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Department</span>
-                        <div appWheelScroll class="w-full min-w-0">
-                            <span class="text-[11px] font-semibold text-slate-700 shrink-0 inline-block" [pTooltip]="ticket.department?.nameCode || '-'">
-                                {{ ticket.department?.nameCode || '-' }}
-                            </span>
-                        </div>
-                    </div>
-                    <div class="flex flex-col min-w-0">
-                        <span class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Reported By</span>
-                        <div appWheelScroll class="w-full min-w-0">
-                            <span class="text-[11px] font-semibold text-slate-700 shrink-0 inline-block" [pTooltip]="ticket.reportedBy?.nameCode || '-'">
-                                {{ ticket.reportedBy?.nameCode || '-' }}
-                            </span>
-                        </div>
-                    </div>
-                    <div class="flex flex-col min-w-0">
-                        <span class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Due Date</span>
-                        <div appWheelScroll class="w-full min-w-0">
-                            <span class="text-[11px] font-semibold text-slate-700 shrink-0 inline-block">
-                                {{ ticket.dueDate ? (ticket.dueDate | date:'dd MMM yyyy') : '-' }}
-                            </span>
-                        </div>
-                    </div>
+                    }
+                </div>
+            </div>
+
+            <!-- ═══════════════════════════════════════════════════
+                 METADATA 4-COLUMN BOX (Assigned To • Dept • Due Date • Reported By)
+            ════════════════════════════════════════════════════════ -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 p-3 mx-4 my-3 bg-slate-50/80 border border-slate-200/80 rounded-xl text-xs">
+                <!-- Assigned To -->
+                <div class="flex flex-col gap-1 min-w-0">
+                    <span class="text-[10px] font-semibold text-slate-400 flex items-center gap-1.5 uppercase tracking-wider">
+                        <i class="pi pi-user text-[10px]"></i>
+                        Assigned To
+                    </span>
+                    <span class="font-bold text-slate-800 text-[11px] truncate" [pTooltip]="getAssignedToName(ticket)">
+                        {{ getAssignedToName(ticket) }}
+                    </span>
                 </div>
 
+                <!-- Department -->
+                <div class="flex flex-col gap-1 min-w-0">
+                    <span class="text-[10px] font-semibold text-slate-400 flex items-center gap-1.5 uppercase tracking-wider">
+                        <i class="pi pi-building text-[10px]"></i>
+                        Department
+                    </span>
+                    <span class="font-bold text-slate-800 text-[11px] truncate" [pTooltip]="ticket.department?.nameCode || ticket.department?.name || '—'">
+                        {{ ticket.department?.nameCode || ticket.department?.name || ticket.process?.nameCode || '—' }}
+                    </span>
+                </div>
+
+                <!-- Due Date -->
+                <div class="flex flex-col gap-1 min-w-0">
+                    <span class="text-[10px] font-semibold text-slate-400 flex items-center gap-1.5 uppercase tracking-wider">
+                        <i class="pi pi-calendar text-[10px]"></i>
+                        Due Date
+                    </span>
+                    <span class="font-bold text-slate-800 text-[11px] truncate">
+                        {{ ticket.dueDate ? (ticket.dueDate | date:'dd MMM yyyy') : (ticket.resolvedAt ? (ticket.resolvedAt | date:'dd MMM yyyy') : '—') }}
+                    </span>
+                </div>
+
+                <!-- Reported By -->
+                <div class="flex flex-col gap-1 min-w-0">
+                    <span class="text-[10px] font-semibold text-slate-400 flex items-center gap-1.5 uppercase tracking-wider">
+                        <i class="pi pi-id-card text-[10px]"></i>
+                        Reported By
+                    </span>
+                    <span class="font-bold text-slate-800 text-[11px] truncate" [pTooltip]="getReportedByName(ticket)">
+                        {{ getReportedByName(ticket) }}
+                    </span>
+                </div>
+            </div>
+
+            <!-- ═══════════════════════════════════════════════════
+                 TAB NAVIGATION BAR (Details • Activity • Files)
+            ════════════════════════════════════════════════════════ -->
+            <div class="flex items-center border-b border-slate-200 bg-white px-4 shrink-0 mt-1">
+                <button type="button" (click)="activeTab.set('details')"
+                    [class]="'py-2.5 px-3 text-xs font-bold border-b-2 transition-all cursor-pointer flex items-center gap-1.5 ' + 
+                        (activeTab() === 'details' ? 'border-primary text-primary' : 'border-transparent text-slate-500 hover:text-slate-800')">
+                    <i class="pi pi-align-left text-xs"></i>
+                    <span>Details</span>
+                </button>
+
+                <button type="button" (click)="activeTab.set('timeline')"
+                    [class]="'py-2.5 px-3 text-xs font-bold border-b-2 transition-all cursor-pointer flex items-center gap-1.5 ' + 
+                        (activeTab() === 'timeline' ? 'border-primary text-primary' : 'border-transparent text-slate-500 hover:text-slate-800')">
+                    <i class="pi pi-history text-xs"></i>
+                    <span>Activity</span>
+                    @if (getTimelineEvents(ticket).length > 0) {
+                    <span class="text-[9px] px-1.5 py-0.2 rounded-full bg-slate-100 text-slate-600 font-semibold">
+                        {{ getTimelineEvents(ticket).length }}
+                    </span>
+                    }
+                </button>
+
+                <button type="button" (click)="activeTab.set('attachments')"
+                    [class]="'py-2.5 px-3 text-xs font-bold border-b-2 transition-all cursor-pointer flex items-center gap-1.5 ' + 
+                        (activeTab() === 'attachments' ? 'border-primary text-primary' : 'border-transparent text-slate-500 hover:text-slate-800')">
+                    <i class="pi pi-paperclip text-xs"></i>
+                    <span>Files ({{ getAttachments(ticket).length }})</span>
+                </button>
+            </div>
+
+            <!-- ═══════════════════════════════════════════════════
+                 TAB 1: DETAILS
+            ════════════════════════════════════════════════════════ -->
+            @if (activeTab() === 'details') {
+            <div class="px-4 py-3 flex flex-col gap-3 min-w-0">
                 <!-- RCA & Solution (if present) -->
                 @if (ticket.RCA || ticket.solutionProvide) {
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     @if (ticket.RCA) {
-                    <div class="flex flex-col gap-1 bg-amber-50/50 border border-amber-200/70 p-2.5 rounded-lg min-w-0">
-                        <span class="text-[9px] font-bold text-amber-700 uppercase tracking-wider">RCA (Root Cause)</span>
-                        <p class="text-[11px] text-slate-700 leading-relaxed break-words m-0">{{ ticket.RCA }}</p>
+                    <div class="flex flex-col gap-1 bg-amber-50/70 border border-amber-200 p-2.5 rounded-lg min-w-0 shadow-2xs">
+                        <span class="text-[8.5px] font-bold text-amber-800 uppercase tracking-wider flex items-center gap-1">
+                            <i class="pi pi-exclamation-triangle text-[8.5px]"></i>
+                            RCA (Root Cause)
+                        </span>
+                        <p class="text-[10.5px] text-slate-700 leading-relaxed break-words m-0">{{ ticket.RCA }}</p>
                     </div>
                     }
                     @if (ticket.solutionProvide) {
-                    <div class="flex flex-col gap-1 bg-emerald-50/50 border border-emerald-200/70 p-2.5 rounded-lg min-w-0">
-                        <span class="text-[9px] font-bold text-emerald-700 uppercase tracking-wider">Solution Provide</span>
-                        <p class="text-[11px] text-slate-700 leading-relaxed break-words m-0">{{ ticket.solutionProvide }}</p>
+                    <div class="flex flex-col gap-1 bg-emerald-50/70 border border-emerald-200 p-2.5 rounded-lg min-w-0 shadow-2xs">
+                        <span class="text-[8.5px] font-bold text-emerald-800 uppercase tracking-wider flex items-center gap-1">
+                            <i class="pi pi-check-circle text-[8.5px]"></i>
+                            Solution Provided
+                        </span>
+                        <p class="text-[10.5px] text-slate-700 leading-relaxed break-words m-0">{{ ticket.solutionProvide }}</p>
                     </div>
                     }
                 </div>
                 }
 
                 <!-- Details Content -->
-                <div class="flex flex-col gap-1 min-w-0">
-                    <div class="flex items-center gap-1">
-                        <span class="pi pi-align-left text-[9px] text-slate-400"></span>
-                        <span class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Details</span>
+                <div class="ticket-details-content prose max-w-none text-xs text-slate-700 leading-relaxed"
+                    [innerHTML]="ticket.typeDetails"></div>
+            </div>
+            }
+
+            <!-- ═══════════════════════════════════════════════════
+                 TAB 2: ACTIVITY (Vertical Timeline - Latest on Top)
+            ════════════════════════════════════════════════════════ -->
+            @if (activeTab() === 'timeline') {
+            <div class="p-4 bg-slate-50/40 min-h-[220px]">
+                @if (getTimelineEvents(ticket).length === 0) {
+                <div class="text-center py-12 text-slate-400 italic text-xs bg-white rounded-lg border border-dashed border-slate-200">
+                    <i class="pi pi-history text-2xl text-slate-300 block mb-1.5"></i>
+                    No activity records logged for this ticket.
+                </div>
+                } @else {
+                <div class="flex flex-col">
+                    @for (ev of getTimelineEvents(ticket); track ev.id || $index; let first = $first; let last = $last) {
+                    <div class="flex gap-3 relative group">
+                        <!-- Continuous connected vertical line & bullet dot -->
+                        <div class="flex flex-col items-center shrink-0 w-4">
+                            <!-- Top line segment -->
+                            <div class="w-0.5" [ngClass]="first ? 'h-2 bg-transparent' : 'h-2.5 bg-slate-200'"></div>
+                            <!-- Bullet dot -->
+                            <div class="w-3.5 h-3.5 rounded-full bg-primary ring-2 ring-white border border-primary flex items-center justify-center shrink-0 z-10 shadow-2xs">
+                                <span class="w-1.5 h-1.5 rounded-full bg-white"></span>
+                            </div>
+                            <!-- Bottom line segment -->
+                            <div class="w-0.5 flex-1" [ngClass]="last ? 'bg-transparent' : 'bg-slate-200'"></div>
+                        </div>
+
+                        <!-- Timeline event card -->
+                        <div class="flex-1 pb-3 min-w-0">
+                            <div class="bg-white border border-slate-200/90 rounded-xl p-3 shadow-2xs hover:border-slate-300 transition min-w-0">
+                                <!-- Top header row: Action/Status (Left) | Timestamp (Right) -->
+                                <div class="flex items-center justify-between gap-2 mb-1.5 flex-wrap">
+                                    <div class="flex items-center gap-1.5 min-w-0">
+                                        @if (ev.status) {
+                                        <span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border bg-slate-50 text-slate-700 border-slate-200">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                            {{ ev.status }}
+                                        </span>
+                                        } @else if (ev.assignedTo) {
+                                        <span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border bg-blue-50 text-blue-700 border-blue-200">
+                                            <i class="pi pi-user text-[9px]"></i>
+                                            {{ ev.assignedTo }}
+                                        </span>
+                                        } @else {
+                                        <span class="text-[11px] font-bold text-slate-800">
+                                            Activity Record
+                                        </span>
+                                        }
+                                    </div>
+                                    <span class="text-[9.5px] text-slate-400 font-mono shrink-0">
+                                        {{ ev.changedAt ? (ev.changedAt | date:'dd MMM yyyy, hh:mm a') : '—' }}
+                                    </span>
+                                </div>
+
+                                <!-- Actor / User -->
+                                <div class="flex items-center gap-1.5 text-[10px] text-slate-500 mb-1.5">
+                                    <i class="pi pi-user text-[9px] text-slate-400"></i>
+                                    <span class="font-semibold text-slate-700 truncate">
+                                        {{ ev.changedByUser?.nameCode || ev.changedByName || 'System' }}
+                                    </span>
+                                    @if (ev.assignedTo && ev.status) {
+                                    <span class="text-slate-300">•</span>
+                                    <span class="text-slate-500 truncate">
+                                        Assigned to: <b class="text-slate-700 font-medium">{{ ev.assignedTo }}</b>
+                                    </span>
+                                    }
+                                </div>
+
+                                <!-- Field Changes (Diffs) -->
+                                @if (ev.changes && getFilteredChanges(ev.changes, ev).length > 0) {
+                                <div class="mt-1.5 space-y-1 bg-slate-50 p-2 rounded-lg border border-slate-100">
+                                    @for (diff of getFilteredChanges(ev.changes, ev); track diff.label) {
+                                    <div class="flex items-center gap-1 text-[9.5px] flex-wrap">
+                                        <span class="font-semibold text-slate-500">{{ diff.label }}:</span>
+                                        <span class="line-through text-red-500 bg-red-50 px-1 py-0.2 rounded font-mono">{{ diff.from }}</span>
+                                        <i class="pi pi-arrow-right text-[8px] text-slate-400"></i>
+                                        <span class="font-semibold text-emerald-700 bg-emerald-50 px-1 py-0.2 rounded font-mono">{{ diff.to }}</span>
+                                    </div>
+                                    }
+                                </div>
+                                }
+
+                                <!-- Remarks Quote -->
+                                @if (getRemarkFromChanges(ev.changes) || ev.remarks) {
+                                <div class="mt-1.5 p-2 bg-slate-50/80 rounded-lg border-l-3 border-primary text-[10px] text-slate-700 italic">
+                                    "{{ getRemarkFromChanges(ev.changes) || ev.remarks }}"
+                                </div>
+                                }
+                            </div>
+                        </div>
                     </div>
-                    <div
-                        class="ticket-details-card flex flex-col min-w-0 max-w-full text-xs text-slate-700 bg-slate-50/60 border border-slate-200 p-3 rounded-lg leading-relaxed">
-                        <div class="ticket-details-content prose max-w-none prose-sm min-w-0 max-w-full"
-                            [innerHTML]="ticket.typeDetails"></div>
-                    </div>
+                    }
+                </div>
+                }
+            </div>
+            }
+
+            <!-- ═══════════════════════════════════════════════════
+                 TAB 3: FILES (Viewing & Downloading Only - No Upload)
+            ════════════════════════════════════════════════════════ -->
+            @if (activeTab() === 'attachments') {
+            <div class="p-4 bg-white space-y-2.5">
+                <div class="flex items-center justify-between gap-2 pb-1">
+                    <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                        Ticket Attachments
+                    </span>
+                    <span class="text-[10px] text-slate-400 font-medium">
+                        {{ getAttachments(ticket).length }} file{{ getAttachments(ticket).length === 1 ? '' : 's' }}
+                    </span>
                 </div>
 
+                <!-- Attachments List for viewing & downloading only -->
+                <div class="space-y-2">
+                    @for (att of getAttachments(ticket); track att.id || $index) {
+                    <div class="flex items-center justify-between p-2.5 bg-white rounded-lg border border-slate-200 shadow-2xs hover:border-slate-300 transition">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <div class="w-8 h-8 rounded bg-primary-50 text-primary flex items-center justify-center text-sm shrink-0">
+                                <i class="pi pi-file text-xs"></i>
+                            </div>
+                            <div class="flex flex-col min-w-0">
+                                <a [href]="att.attachmentUrl" target="_blank"
+                                    class="text-[11.5px] font-semibold text-primary hover:underline truncate cursor-pointer"
+                                    [pTooltip]="att.attachmentUrl" tooltipPosition="top">
+                                    {{ att.attachmentUrl }}
+                                </a>
+                                <span class="text-[9.5px] text-slate-400">
+                                    Attached by {{ att.createdByRole || 'User' }}
+                                </span>
+                            </div>
+                        </div>
+
+                            <div class="flex items-center gap-1 shrink-0">
+                                <button type="button" (click)="downloadAttachment(att.attachmentUrl)"
+                                    class="h-7 px-2 flex items-center gap-1 rounded border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 transition cursor-pointer text-xs"
+                                    pTooltip="View / Download" tooltipPosition="left">
+                                    <i class="pi pi-download text-[10px]"></i>
+                                    <span class="text-[10px] font-medium">Download</span>
+                                </button>
+                            </div>
+                    </div>
+                    } @empty {
+                    <div class="text-center py-12 text-slate-400 italic text-xs bg-slate-50/50 rounded-lg border border-dashed border-slate-200">
+                        <i class="pi pi-folder-open text-2xl text-slate-300 block mb-1.5"></i>
+                        No attachments available for this ticket.
+                    </div>
+                    }
+                </div>
             </div>
+            }
+
         </div>
     </div>
 
     <!-- ═══════════════════════════════════════════════════
-         Assign To Dialog
+         History Dialog (Triggered via 3-dots menu)
     ════════════════════════════════════════════════════════ -->
-    <!-- History Dialog -->
     <p-dialog [(visible)]="showHistoryDialog" [modal]="true" [closable]="true" [draggable]="true" [resizable]="false"
-        [style]="{width: 'min(1200px, 94vw)'}" [header]="t('supportTicket.ticketHistory', 'Ticket History')"
-        [appendTo]="'body'">
-
-        <div class="p-history-table-container">
-            <p-table [value]="selectedHistory" [scrollable]="true" scrollHeight="400px"
-                styleClass="p-datatable-sm p-datatable-gridlines" [rowHover]="true">
+        [style]="{width: '70vw', maxWidth: '1000px'}" header="Ticket Activity History" [appendTo]="'body'">
+        <div class="p-2">
+            <p-table [value]="selectedHistory" [paginator]="true" [rows]="5" styleClass="p-datatable-sm text-xs">
                 <ng-template pTemplate="header">
                     <tr>
-                        <th style="width: 160px">{{ t('supportTicket.changedAt', 'Changed At') }}</th>
-                        <th style="width: 220px">{{ t('supportTicket.changedBy', 'Changed By') }}</th>
-                        <th style="width: 120px">{{ t('supportTicket.status', 'Status') }}</th>
-                        <th style="width: 180px">{{ t('supportTicket.assignedTo', 'Assigned To') }}</th>
-                        <th>{{ t('supportTicket.changes', 'Changes') }}</th>
-                        <th style="width: 130px">{{ t('supportTicket.remarks', 'Remarks') }}</th>
+                        <th>Date &amp; Time</th>
+                        <th>User</th>
+                        <th>Status</th>
+                        <th>Assigned To</th>
+                        <th>Remarks</th>
+                        <th>Field Changes</th>
                     </tr>
                 </ng-template>
-
-                <ng-template pTemplate="body" let-record>
+                <ng-template pTemplate="body" let-h>
                     <tr>
-                        <td>{{ record.changedAt | date: 'dd MMM yyyy, hh:mm a' }}</td>
-                        <td>{{ record.changedByUser?.nameCode || record.changedByName || '-' }}</td>
+                        <td>{{ h.changedAt | date:'dd MMM yyyy, hh:mm a' }}</td>
+                        <td>{{ h.changedByUser?.nameCode || h.changedByName || 'System' }}</td>
                         <td>
-                            <p-tag *ngIf="record.status; else noStatus" [value]="record.status"
-                                [severity]="getStatusSeverity(record.status)">
-                            </p-tag>
-                            <ng-template #noStatus>-</ng-template>
+                            <span *ngIf="h.status" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100">
+                                {{ h.status }}
+                            </span>
                         </td>
-                        <td>{{ record.assignedTo || '-' }}</td>
+                        <td>{{ h.assignedTo || '—' }}</td>
+                        <td>{{ h.remarks || '—' }}</td>
                         <td>
-                            <div *ngFor="let change of parseChanges(record.changes)" class="change-item">
-                                <span class="change-key">{{ change.label }}:</span>
-                                <span *ngIf="change.from" class="change-from">{{ change.from }}</span>
-                                <span *ngIf="change.from" class="change-arrow">→</span>
-                                <span class="change-to">{{ change.to }}</span>
+                            <div class="flex flex-col gap-0.5">
+                                @for (diff of parseChanges(h.changes); track diff.label) {
+                                <span class="text-[10px]">
+                                    <b>{{ diff.label }}:</b> {{ diff.from }} → {{ diff.to }}
+                                </span>
+                                }
                             </div>
                         </td>
-                        <td>{{ record.remarks || '-' }}</td>
                     </tr>
                 </ng-template>
-
                 <ng-template pTemplate="emptymessage">
                     <tr>
                         <td colspan="6" class="text-center p-4 text-xs text-slate-400">
@@ -295,8 +489,11 @@
         </div>
     </p-dialog>
 
+    <!-- ═══════════════════════════════════════════════════
+         Assign Dialog (Triggered via 3-dots menu)
+    ════════════════════════════════════════════════════════ -->
     <p-dialog [(visible)]="showAssignDialog" [modal]="true" [closable]="true" [draggable]="true" [resizable]="false"
-        [style]="{width: '500px'}" header="Assign To" [appendTo]="'body'">
+        [style]="{width: '500px'}" header="Assign Agent" [appendTo]="'body'">
         <form [formGroup]="assignForm">
             <div class="flex flex-col gap-4 p-4">
                 <div class="form-field">
@@ -337,7 +534,7 @@
     </p-dialog>
 
     <!-- ═══════════════════════════════════════════════════
-         Update Status Dialog
+         Update Status Dialog (Triggered via status button or 3-dots menu)
     ════════════════════════════════════════════════════════ -->
     <p-dialog [(visible)]="showUpdateStatusDialog" [modal]="true" [closable]="true" [draggable]="true"
         [resizable]="false" [style]="{width: '500px'}" header="Update Status" [appendTo]="'body'">
@@ -387,11 +584,11 @@
     <article id="no-issue-selection-placeholder"
         class="flex-1 flex flex-col items-center justify-center p-12 text-slate-400 bg-white">
         <div class="w-16 h-16 rounded-full bg-slate-50 flex items-center justify-center mb-4 border border-slate-100">
-            <span class="pi pi-microsoft text-3xl text-slate-400"></span>
+            <span class="pi pi-ticket text-3xl text-slate-400"></span>
         </div>
         <h3 class="text-sm font-bold text-slate-700 tracking-tight">No Ticket Selected</h3>
         <p class="text-xs text-slate-400 mt-1.5 max-w-[280px] text-center leading-normal">
-            Select a ticket from the queue to inspect its details, RCA, attachments, and audit history.
+            Select a ticket from the list to inspect its details, workflow progress, and updates.
         </p>
         <button id="placeholder-create-drawer-trigger" type="button" (click)="openCreateDrawer()"
             class="mt-5 bg-primary hover:bg-primary-600 active:bg-primary-700 text-primary-contrast px-5 py-1.5 rounded-full text-xs font-semibold shadow-xs hover:shadow-md transition cursor-pointer">

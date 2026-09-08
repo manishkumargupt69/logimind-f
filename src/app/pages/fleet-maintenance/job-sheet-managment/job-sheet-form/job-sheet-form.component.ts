@@ -1092,8 +1092,21 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
   onOpenEditMaterialDialog(index: number): void {
     if (this.isReadOnly) return;
-    this.editingMaterialIndex = index;
     const ctrl = this.materials.at(index);
+    if (!ctrl) return;
+
+    const id = ctrl.get('id')?.value;
+    const itemId = ctrl.get('itemCode')?.value;
+    const issueData = this.store.materialIssueDetails.get(itemId) || this.store.materialIssueDetails.get(id);
+    const issuedQty = Number(issueData?.issuedQty ?? ctrl.get('issuedQty')?.value) || 0;
+    if (issuedQty > 0) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.cannotEditIssuedMaterial', 'Cannot edit material that has already been issued.')
+      );
+      return;
+    }
+
+    this.editingMaterialIndex = index;
 
     const igId = ctrl.get('itemGroupId')?.value;
     const isgId = ctrl.get('itemSubGroupId')?.value;
@@ -1583,6 +1596,20 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
   onRemoveMaterialItem(index: number): void {
     if (this.isReadOnly) return;
+    const ctrl = this.materials.at(index);
+    if (!ctrl) return;
+
+    const id = ctrl.get('id')?.value;
+    const itemId = ctrl.get('itemCode')?.value;
+    const issueData = this.store.materialIssueDetails.get(itemId) || this.store.materialIssueDetails.get(id);
+    const issuedQty = Number(issueData?.issuedQty ?? ctrl.get('issuedQty')?.value) || 0;
+    if (issuedQty > 0) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.cannotDeleteIssuedMaterial', 'Cannot delete material that has already been issued.')
+      );
+      return;
+    }
+
     this.materials.removeAt(index);
     this.cdr.markForCheck();
   }

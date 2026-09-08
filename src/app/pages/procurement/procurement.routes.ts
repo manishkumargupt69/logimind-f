@@ -103,7 +103,23 @@ export const PROCUREMENT_ROUTES: Routes = [
         path: "material-request/material-request-form",
         data: { breadcrumb: "Material Request Form" },
         loadComponent: () => import("./material-request/material-request-form/material-request-form.component").then((m) => m.MaterialRequestFormComponent)
+      },
+      {
+        path: "return-items",
+        data: { breadcrumb: "Supplier Return Items" },
+        loadComponent: () => import("./supplier-return-items/supplier-return-items.component").then((m) => m.SupplierReturnItemsComponent)
+      },
+      {
+        path: "return-items/form",
+        data: { breadcrumb: "Return Items Form" },
+        loadComponent: () => import("./supplier-return-items/return-items-form/return-items-form.component").then((m) => m.ReturnItemsFormComponent)
+      },
+      {
+        path: "return-items/form/:id",
+        data: { breadcrumb: "Return Items Form" },
+        loadComponent: () => import("./supplier-return-items/return-items-form/return-items-form.component").then((m) => m.ReturnItemsFormComponent)
       }
     ]
   }
 ];
+
