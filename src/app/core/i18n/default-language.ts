@@ -2365,6 +2365,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "duplicateItemInList": "Duplicate item is not allowed in parts list. Each item must be unique.",
         "duplicateItemInGsrnDetails": "Duplicate item is not allowed in gsrn details. Each item must be unique.",
         "cannotEditPRStatus": "{status} PR cannot be edited.",
+        "cannotEditORMStatus": "Cannot edit an ORM that is {status}.",
         "qtyCannotBeLessThanSelectedGhus": "Selected quantity cannot be less than selected GHUs ({count}). For shortage, please unselect GHUs.",
         "podDocumentRequired": "POD document is mandatory. Please upload at least one document.",
         "podMissingBeforeDeparture": "Departure cannot proceed. Please upload POD for all unloaded consignments: {cns}",

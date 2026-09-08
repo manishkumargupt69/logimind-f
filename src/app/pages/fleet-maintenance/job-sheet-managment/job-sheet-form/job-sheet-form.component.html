@@ -37,7 +37,7 @@
               [supervisorOptions]="supervisorOptions" [tyreSupervisorOptions]="tyreSupervisorOptions"
               [storeOptions]="storeOptions" [vehicleInfo]="store.vehicleInfo" [driverInfo]="store.driverInfo"
               [lastKm]="store.lastKm" [kmRun]="kmRun" [minExpectedCompletionDate]="store.minExpectedCompletionDate"
-              [isReadOnly]="isReadOnly"
+              [isReadOnly]="isReadOnly || isStep1Locked"
               [hubSupervisorRoleName]="hubSupervisorRoleName"
               [tyreSupervisorRoleName]="tyreSupervisorRoleName"
               [selectedLocationCompanyId]="selectedLocationCompanyId"
