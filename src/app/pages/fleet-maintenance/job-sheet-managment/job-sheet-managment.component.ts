@@ -52,7 +52,19 @@ export class JobSheetManagmentComponent implements OnInit {
 
   readonly editConfig: MasterListEditConfig = {
     apiEndpoint: JOB_SHEET_MANAGMENT_ENDPOINTS.UPDATE,
-    httpMethod: 'PUT'
+    httpMethod: 'PUT',
+    beforeEdit: (event: any) => {
+      const data = event?.row || event?.data;
+      if (this.isCancelled(data)) {
+        this.utilityService.showWarn(this.t('errorMessages.cannotEditCancelledJobSheet', 'Cancelled job sheets cannot be edited.'));
+        return false;
+      }
+      if (this.isOperationallyClosed(data)) {
+        this.utilityService.showWarn(this.t('errorMessages.cannotEditOperationallyClosedJobSheet', 'Operationally Closed job sheets cannot be edited.'));
+        return false;
+      }
+      return true;
+    }
   };
 
   readonly approvalHistoryConfig: ApprovalHistoryConfig = {
@@ -241,9 +253,34 @@ export class JobSheetManagmentComponent implements OnInit {
     } as any);
   }
 
+  isCancelled(item: any): boolean {
+    if (!item) return false;
+    const statusVal =
+      item.status?.codeValue ||
+      item.status?.nameCode ||
+      item.status?.name ||
+      (typeof item.status === 'string' ? item.status : '') ||
+      item.statusName ||
+      item.statusCodeValue ||
+      item.statusCode ||
+      item.approvalStatus ||
+      '';
+    const normalized = String(statusVal).toLowerCase().replace(/[\s_-]+/g, '');
+    return normalized === 'cancelled' || normalized === 'canceled';
+  }
+
   isOperationallyClosed(item: any): boolean {
     if (!item) return false;
-    const statusVal = item.status?.codeValue || (typeof item.status === 'string' ? item.status : '') || item.statusName || item.statusCodeValue || item.status?.name || '';
+    const statusVal =
+      item.status?.codeValue ||
+      item.status?.nameCode ||
+      item.status?.name ||
+      (typeof item.status === 'string' ? item.status : '') ||
+      item.statusName ||
+      item.statusCodeValue ||
+      item.statusCode ||
+      item.approvalStatus ||
+      '';
     const normalized = String(statusVal).toLowerCase().replace(/[\s_-]+/g, '');
     return normalized === 'operationallyclosed' || normalized === 'closed';
   }
@@ -252,6 +289,11 @@ export class JobSheetManagmentComponent implements OnInit {
     if (!item) return;
     const selected = Array.isArray(item) ? item[0] : item;
     if (!selected || !selected.id) return;
+
+    if (this.isCancelled(selected)) {
+      this.utilityService.showWarn(this.t('errorMessages.cannotEditCancelledJobSheet', 'Cancelled job sheets cannot be edited.'));
+      return;
+    }
 
     if (this.isOperationallyClosed(selected)) {
       this.utilityService.showWarn(this.t('errorMessages.cannotEditOperationallyClosedJobSheet', 'Operationally Closed job sheets cannot be edited.'));
@@ -317,12 +359,18 @@ export class JobSheetManagmentComponent implements OnInit {
     return this.isOperationallyClosed(selected);
   }
 
+  get isCancelledSelected(): boolean {
+    if (!this.selectedRow) return false;
+    const selected = Array.isArray(this.selectedRow) ? this.selectedRow[0] : this.selectedRow;
+    return this.isCancelled(selected);
+  }
+
   get isCloseButtonEnabled(): boolean {
-    return this.isSingleRowSelected && !this.isOperationallyClosedSelected;
+    return this.isSingleRowSelected && !this.isOperationallyClosedSelected && !this.isCancelledSelected;
   }
 
   get isCancelButtonEnabled(): boolean {
-    return this.isSingleRowSelected && !this.isOperationallyClosedSelected;
+    return this.isSingleRowSelected && !this.isOperationallyClosedSelected && !this.isCancelledSelected;
   }
 
   // ── Job Sheet Info ─────────────────────────────────────────────────────────
@@ -547,6 +595,11 @@ export class JobSheetManagmentComponent implements OnInit {
   onOperationallyClose(item: any): void {
     const selected = Array.isArray(item) ? item[0] : item;
     if (!selected || !selected.id) return;
+
+    if (this.isCancelled(selected)) {
+      this.utilityService.showWarn(this.t('errorMessages.cannotCloseCancelledJobSheet', 'Cancelled job sheets cannot be operationally closed.'));
+      return;
+    }
 
     if (this.isOperationallyClosed(selected)) {
       this.utilityService.showWarn(this.t('errorMessages.alreadyOperationallyClosed', 'Job Sheet is already operationally closed.'));
@@ -851,6 +904,11 @@ export class JobSheetManagmentComponent implements OnInit {
   onCancelJobSheet(item: any): void {
     const selected = Array.isArray(item) ? item[0] : item;
     if (!selected || !selected.id) return;
+
+    if (this.isCancelled(selected)) {
+      this.utilityService.showWarn(this.t('errorMessages.alreadyCancelledJobSheet', 'Job Sheet is already cancelled.'));
+      return;
+    }
 
     if (this.isOperationallyClosed(selected)) {
       this.utilityService.showWarn(this.t('errorMessages.cannotCancelOperationallyClosedJobSheet', 'Operationally Closed job sheets cannot be cancelled.'));

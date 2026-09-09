@@ -227,6 +227,8 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
   get jobSheetStatusHeader(): string {
     const initVal = this.initialValue;
+    const statusStr = this.getStatusString(initVal);
+    if (statusStr) return statusStr;
     const statusObj = initVal?.status;
     if (typeof statusObj === 'string') return statusObj;
     if (statusObj?.codeValue) return statusObj.codeValue;

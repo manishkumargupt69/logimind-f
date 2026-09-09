@@ -51,7 +51,7 @@
     <label for="vehicleId" class="font-semibold text-sm">
       {{ t('label.vehicle', 'Vehicle') }} <span class="required text-red-500">*</span>
     </label>
-    <app-lazy-dropdown id="vehicleId" [disabled]="isReadOnly" [endpoint]="vehicleEndpoint" [payload]="vehiclePayload"
+    <app-lazy-dropdown id="vehicleId" [disabled]="isReadOnly || isVehicleDisabled" [readonly]="isReadOnly || isVehicleDisabled" [endpoint]="vehicleEndpoint" [payload]="vehiclePayload"
       [optionLabel]="'label'" [optionValue]="'value'" [labelField]="'vehicleNumber'" formControlName="vehicleId"
       [selectedOptionData]="selectedVehicleOption" [responseTransform]="vehicleResponseTransform"
       [placeholder]="t('placeholder.selectVehicle', 'Select Vehicle')" (optionSelect)="vehicleSelect.emit($event)">
