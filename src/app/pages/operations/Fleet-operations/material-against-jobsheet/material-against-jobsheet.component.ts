@@ -1418,14 +1418,15 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
 
   getConsumeQtyError(): string {
     if (!this.selectedMaterialForConsume) return '';
-    if (this.consumedQty === null || this.consumedQty === undefined) {
-      return this.t('errorMessages.consumedQtyRequired', 'Consumed quantity is required and must be greater than 0');
+    if (this.consumedQty === null || this.consumedQty === undefined || (this.consumedQty as any) === '') {
+      return this.t('errorMessages.consumedQtyRequired', 'Consumed quantity is required and must be greater than or equal to 0');
     }
-    if (this.consumedQty <= 0) {
-      return this.t('errorMessages.enterValidQty', 'Please enter a valid positive number.');
+    const val = Number(this.consumedQty);
+    if (isNaN(val) || val < 0) {
+      return this.t('errorMessages.consumedQtyNonNegative', 'Consumed quantity must be greater than or equal to 0');
     }
     const maxAllowed = this.getToBeReturnedQty(this.selectedMaterialForConsume);
-    if (this.consumedQty > maxAllowed) {
+    if (val > maxAllowed) {
       return this.t(
         'errorMessages.consumedQtyExceedsToBeReturned',
         'Consumed quantity cannot exceed to-be-returned quantity.'

@@ -571,19 +571,21 @@ export class AssignMechanicComponent implements OnInit {
       return;
     }
 
+    const assignmentId = this.selectedWorkItemId ||
+      this.selectedReassignWorkItemId ||
+      this.selectedWorkItemFullData?.id ||
+      this.selectedWorkItemFullData?.workItemId;
+
+    if (!assignmentId) {
+      this.utilityService.showError(this.t('errorMessages.selectWorkItemFirst', 'Please select a Work Item first'));
+      return;
+    }
+
     const matchedRow = (this.rowData || []).find((r: any) =>
       (r.jobSheetId === jobSheetId) || (r.jobSheet?.id === jobSheetId) || (r.id === jobSheetId)
     );
-    const assignmentId = matchedRow?.assignmentId ||
-      matchedRow?.id ||
-      matchedRow?.jobSheetMechanicId ||
-      this.selectedAddJobSheetAssignmentId ||
-      this.selectedAddJobSheetData?.assignmentId ||
-      this.selectedAddJobSheetData?.jobSheetMechanicId ||
-      this.selectedAddJobSheetData?.id ||
-      jobSheetId;
 
-    const requests = this.selectedAddMechanicsFullData.map(mechanic => {
+    const newMechanics = this.selectedAddMechanicsFullData.map(mechanic => {
       const targetWorkSubGroupId = matchedRow?.workSubGroupId ||
         matchedRow?.workSubGroup?.id ||
         this.selectedAddJobSheetData?.workSubGroupId ||
@@ -592,25 +594,23 @@ export class AssignMechanicComponent implements OnInit {
         this.selectedWorkItemFullData?.workSubGroup?.id ||
         mechanic.skillMatrix?.[0]?.workSubGroupId || null;
 
-      const payload = {
-        assignmentId: assignmentId,
-        newMechanic: {
-          mechanicId: mechanic.id,
-          mechanicType: mechanic.mechanicType?.codeValue || 'Internal',
-          name: mechanic.rawName || mechanic.name || '',
-          email: mechanic.email || '',
-          phone: mechanic.phone || '',
-          workSubGroupId: targetWorkSubGroupId
-        },
-        reason: this.addMechanicReason || '',
-        isAdd: true,
-        isMechanicAdd: true
+      return {
+        mechanicId: mechanic.id,
+        mechanicType: mechanic.mechanicType?.codeValue || 'Internal',
+        name: mechanic.rawName || mechanic.name || '',
+        email: mechanic.email || '',
+        phone: mechanic.phone || '',
+        workSubGroupId: targetWorkSubGroupId
       };
-
-      return this.apiClient.post(JOB_SHEET_WORK_ITEMS_ENDPOINTS.REASSIGN_MECHANIC, payload);
     });
 
-    forkJoin(requests).subscribe({
+    const payload = {
+      assignmentId: assignmentId,
+      newMechanic: newMechanics,
+      reason: this.addMechanicReason || ''
+    };
+
+    this.apiClient.post(JOB_SHEET_WORK_ITEMS_ENDPOINTS.REASSIGN_MECHANIC, payload).subscribe({
       next: () => {
         this.utilityService.showSuccess(this.t('info.mechanicAddedSuccess', 'Mechanic added successfully'));
         this.showAddMechanicDialog = false;

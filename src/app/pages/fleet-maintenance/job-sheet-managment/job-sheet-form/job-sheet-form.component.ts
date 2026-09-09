@@ -17,7 +17,6 @@ import type { StepChangeEvent } from '@/shared/components/stepper/stepper.interf
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { debounceTime } from 'rxjs/operators';
 import { MaterialAgainstJobsheetService } from '@/pages/operations/Fleet-operations/material-against-jobsheet/material-against-jobsheet.service';
-import { merge } from 'rxjs';
 import { JobSheetFormStore } from './job-sheet-form.store';
 
 import { Step1BasicInfoComponent } from './steps/step1-basic-info/step1-basic-info.component';
@@ -208,6 +207,14 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
   get materials(): FormArray { return this.store.materials; }
   get selectedPreventiveMaintenances(): any[] { return this.store.selectedPreventiveMaintenances; }
 
+  /**
+   * True when Step 1 (basic info) should be read-only:
+   *  - mechanics have been assigned to this job sheet, OR
+   *  - any material requirement has been issued (issuedQty > 0)
+   * Set from raw API detail in patchJobSheetForm; reset to false for new job sheets.
+   */
+  isStep1Locked = false;
+
   // ── Header Summary Getters ────────────────────────────────────────────────
   get jobSheetNumberHeader(): string {
     const initVal = this.initialValue;
@@ -220,6 +227,8 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
   get jobSheetStatusHeader(): string {
     const initVal = this.initialValue;
+    const statusStr = this.getStatusString(initVal);
+    if (statusStr) return statusStr;
     const statusObj = initVal?.status;
     if (typeof statusObj === 'string') return statusObj;
     if (statusObj?.codeValue) return statusObj.codeValue;
@@ -400,6 +409,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         this.store.initialValue.set({});
         this.store.isEditMode.set(false);
         this.store.initForm();
+        this.isStep1Locked = false;
         this.cdr.markForCheck();
       }
     }
@@ -2737,6 +2747,25 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       this.jobSheetForm.disable();
     }
 
+    // ── Step 1 lock: compute from raw detail data (mechanics assigned OR material issued) ──
+    const rawMechanics: any[] = detail.mechanics || [];
+    const hasMechanics = rawMechanics.some(
+      (m: any) => m.status?.codeValue !== 'Removed'
+    );
+    const rawMaterials: any[] = detail.materialRequirements || detail.materials || [];
+    const hasIssuedMaterial = rawMaterials.some(
+      (m: any) => Number(m.issuedQty ?? 0) > 0
+    );
+    this.isStep1Locked = hasMechanics || hasIssuedMaterial;
+
+    // Disable the basic_info FormGroup at the reactive-form level when step 1 is
+    // locked. This ensures the disabled state persists across *ngIf destroy/recreate
+    // cycles (the FormGroup itself is never destroyed). All save paths use
+    // getRawValue() so disabled controls are still included in submission payloads.
+    if (this.isStep1Locked && !this.isReadOnly) {
+      this.jobSheetForm.get('basic_info')?.disable({ emitEvent: false });
+    }
+
     this.cdr.markForCheck();
   }
 
@@ -3161,7 +3190,21 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     const kmReadingCtrl = this.jobSheetForm.get('basic_info.kmReading');
     const addKmRunCtrl = this.jobSheetForm.get('basic_info.addKmRun');
     if (kmReadingCtrl && addKmRunCtrl) {
-      merge(kmReadingCtrl.valueChanges, addKmRunCtrl.valueChanges)
+      let _prevKmReadingValue: any = kmReadingCtrl.value;
+      kmReadingCtrl.valueChanges
+        .pipe(debounceTime(400))
+        .subscribe((newVal) => {
+          // Reset PM list when kmReading actually changes so the work-list tab refetches
+          if (newVal !== _prevKmReadingValue && _prevKmReadingValue !== null && !this._suppressFieldChangeConfirm) {
+            this.preventiveMaintenances.clear();
+            this.store.pmScheduleLoaded = false;
+            this.cdr.markForCheck();
+          }
+          _prevKmReadingValue = newVal;
+          this.recalculateAllPmDueStatuses();
+        });
+
+      addKmRunCtrl.valueChanges
         .pipe(debounceTime(400))
         .subscribe(() => {
           this.recalculateAllPmDueStatuses();

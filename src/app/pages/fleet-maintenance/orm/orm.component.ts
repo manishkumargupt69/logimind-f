@@ -5,6 +5,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { FleetMaintenanceService } from '../fleet-maintenance.service';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { UtilityService } from '@/layout/service/utility.service';
+import { TranslationService } from '@/core/i18n/translation.service';
 import type { ColDef } from 'ag-grid-community';
 import { forkJoin } from 'rxjs';
 import { ApprovalHistoryConfig } from '@/shared/services/approval-history.service';
@@ -24,6 +25,7 @@ export class OrmComponent implements OnInit {
   private fleetService = inject(FleetMaintenanceService);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
+  private translationService = inject(TranslationService);
 
   readonly tableKey = 'ORM';
 
@@ -82,14 +84,22 @@ export class OrmComponent implements OnInit {
         "verifiedBy": true,
         "parts": {
           "select": {
-            "itemWorkSubGroup": {
+            "itemGroup": {
               "select": {
-                "codeValue": true
+                "nameCode": true,
+                "itemGroupName": true
               }
             },
-            "itemWorkGroup": {
+            "itemSubGroup": {
               "select": {
-                "codeValue": true
+                "itemSubGroupName": true,
+                "nameCode": true
+              }
+            },
+            "item": {
+              "select": {
+                "nameCode": true,
+                "itemName": true
               }
             },
             "lineNo": true,
@@ -168,6 +178,18 @@ export class OrmComponent implements OnInit {
     if (!item) return;
     const selected = Array.isArray(item) ? item[0] : item;
     if (!selected || !selected.id) return;
+
+    const statusCode = selected.status?.codeValue || (typeof selected.status === 'string' ? selected.status : '');
+    if (statusCode === 'Submitted' || statusCode === 'Approved') {
+      const message = this.translationService.translate(
+        'errorMessages.cannotEditORMStatus',
+        `Cannot edit an ORM that is ${statusCode}.`,
+        { status: statusCode }
+      );
+      this.utilityService.showWarn(message);
+      return;
+    }
+
     this.router.navigate(['/fleet-maintenance/orm/orm-form'], {
       info: {
         master: 'orm',

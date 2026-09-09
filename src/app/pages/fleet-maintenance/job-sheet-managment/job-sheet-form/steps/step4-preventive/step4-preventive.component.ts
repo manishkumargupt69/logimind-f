@@ -173,6 +173,25 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
   removalReason = '';
   removalReasonSubmitted = false;
 
+  // Warning Dialog State for Driver Complaint Work Items
+  showComplaintDeleteWarningDialog = false;
+  pendingComplaintRemoveRow: FormGroup | null = null;
+
+  isFromDriverComplaint(row: FormGroup): boolean {
+    if (!row) return false;
+    const remarks = (row.get('remarks')?.value || '').toString().trim().toLowerCase();
+    if (remarks === 'from driver complaint' || remarks.includes('driver complaint')) {
+      return true;
+    }
+    const workItemId = row.get('workItemId')?.value;
+    if (workItemId && this.driverComplaints?.controls?.length) {
+      return this.driverComplaints.controls.some(
+        c => c.get('workItemId')?.value === workItemId && c.get('moveToWorkList')?.value === true
+      );
+    }
+    return false;
+  }
+
   onRemoveItem(row: FormGroup): void {
     if (this.isReadOnly) return;
     if (this.isWorkStatusCompleted(row)) {
@@ -187,6 +206,32 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
       );
       return;
     }
+
+    if (this.isFromDriverComplaint(row)) {
+      this.pendingComplaintRemoveRow = row;
+      this.showComplaintDeleteWarningDialog = true;
+      this.cdr.markForCheck();
+      return;
+    }
+
+    this.executeRemoveWorkflow(row);
+  }
+
+  confirmComplaintRemove(): void {
+    const row = this.pendingComplaintRemoveRow;
+    this.showComplaintDeleteWarningDialog = false;
+    this.pendingComplaintRemoveRow = null;
+    if (!row) return;
+    this.executeRemoveWorkflow(row);
+  }
+
+  cancelComplaintRemove(): void {
+    this.showComplaintDeleteWarningDialog = false;
+    this.pendingComplaintRemoveRow = null;
+    this.cdr.markForCheck();
+  }
+
+  private executeRemoveWorkflow(row: FormGroup): void {
     const isPreventive = row.get('isPreventive')?.value === true;
     if (isPreventive) {
       this.pendingRemoveRow = row;
@@ -196,6 +241,7 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
     } else {
       this.removePmItem.emit(row);
     }
+    this.cdr.markForCheck();
   }
 
   confirmRemove(): void {
