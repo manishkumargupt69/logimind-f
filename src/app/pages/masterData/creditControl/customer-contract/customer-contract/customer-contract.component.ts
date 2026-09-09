@@ -111,6 +111,36 @@ export class CustomerContractComponent implements OnDestroy {
             chargeType: { select: { nameCode: true } }
           }
         },
+        labourRates: {
+            "select": {
+                "id": true,
+                "geoType": true,
+                "GeoName": true,
+                "workSubGroupId": true,
+                "workItemId": true,
+                "rate": true,
+                "startDate": true,
+                "endDate": true,
+                "workSubGroup": {
+                    "select": {
+                        "id": true,
+                        "itemWorkSubGroup": {
+                            "select": {
+                                "id": true,
+                                "codeValue": true
+                            }
+                        }
+                    }
+                },
+                "workItem": {
+                    "select": {
+                        "id": true,
+                        "nameCode": true
+                    }
+                }
+            }
+        },
+        
         status: { select: { codeValue: true } }
       }
     };
