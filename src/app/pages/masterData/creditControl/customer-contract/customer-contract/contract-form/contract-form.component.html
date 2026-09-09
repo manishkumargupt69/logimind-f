@@ -2002,18 +2002,19 @@
     <ng-template #labourGeoTypeCol let-row let-origIdx="origIdx">
         <div [formGroup]="row" class="trc-cell">
             <ng-container *ngIf="labourEditingSet.has(origIdx); else readGeoT">
-                <p-dropdown
+                <app-lazy-dropdown
                     formControlName="geoType"
-                    [appendTo]="'body'"
-                    [filter]="true"
+                    [appendToBody]="true"
+                    endpoint="quick/search-generalCode"
+                    [payload]="{ filters: { codeType: 'Geo' }, sortBy: 'codeValue', sortOrder: 'asc', select: { id: true, codeValue: true } }"
+                    optionLabel="codeValue"
+                    optionValue="codeValue"
+                    [showClear]="true"
+                    [selectedOptionData]="row.get('geoType')?.value ? { codeValue: row.get('geoType')?.value } : null"
                     (onChange)="onLabourRowGeoTypeChange(origIdx, $event)"
-                    [options]="geoTypeOptions"
-                    optionLabel="label"
-                    optionValue="value"
                     [placeholder]="t('placeholder.selectGeoType', 'Select Geo Type')"
-                    styleClass="w-full p-inputtext-sm"
                 >
-                </p-dropdown>
+                </app-lazy-dropdown>
             </ng-container>
             <ng-template #readGeoT>
                 <span class="trc-read-val">{{ getGeoTypeLabel(row.get('geoType')?.value) || '—' }}</span>
@@ -2024,20 +2025,20 @@
     <ng-template #labourGeoNameCol let-row let-origIdx="origIdx">
         <div [formGroup]="row" class="trc-cell">
             <ng-container *ngIf="labourEditingSet.has(origIdx); else readGeoN">
-                <p-dropdown
+                <app-lazy-dropdown
                     formControlName="GeoName"
-                    [appendTo]="'body'"
-                    [filter]="true"
+                    [appendToBody]="true"
+                    [endpoint]="getLabourRowGeoEndpoint(origIdx)"
+                    [payload]="getLabourRowGeoPayload(origIdx)"
+                    optionLabel="customLabel"
+                    optionValue="name"
                     [showClear]="true"
-                    [options]="getLabourRowGeoNameOptions(origIdx)"
-                    optionLabel="label"
-                    optionValue="value"
-                    (onFilter)="onLabourRowGeoNameTypeahead(origIdx, $event)"
-                    [placeholder]="t('placeholder.selectGeoName', 'Select Geo Name')"
                     [disabled]="!row.get('geoType')?.value"
-                    styleClass="w-full p-inputtext-sm"
+                    [responseTransform]="getGeoResponseTransform(row.get('geoType')?.value)"
+                    [selectedOptionData]="row.get('GeoName')?.value ? { name: row.get('GeoName')?.value, customLabel: row.get('GeoName')?.value } : null"
+                    [placeholder]="t('placeholder.selectGeoName', 'Select Geo Name')"
                 >
-                </p-dropdown>
+                </app-lazy-dropdown>
             </ng-container>
             <ng-template #readGeoN>
                 <span class="trc-read-val">{{ row.get('GeoName')?.value || '—' }}</span>

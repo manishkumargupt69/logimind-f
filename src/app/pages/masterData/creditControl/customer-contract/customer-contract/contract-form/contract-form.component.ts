@@ -292,6 +292,8 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
         {
             geoNameOptions: any[];
             workItemPayload: any;
+            geoEndpoint: string;
+            geoPayload: any;
         }
     >();
 
@@ -299,13 +301,23 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
         if (!this._labourRowOpts.has(i)) {
             this._labourRowOpts.set(i, {
                 geoNameOptions: [],
-                workItemPayload: { sortBy: 'createdAt', sortOrder: 'desc', select: { id: true, nameCode: true, itemId: true, workSubGroupId: true } }
+                workItemPayload: { sortBy: 'createdAt', sortOrder: 'desc', select: { id: true, nameCode: true, itemId: true, workSubGroupId: true } },
+                geoEndpoint: '',
+                geoPayload: {}
             });
         }
     }
 
     getLabourRowGeoNameOptions(i: number): any[] {
         return this._labourRowOpts.get(i)?.geoNameOptions ?? [];
+    }
+
+    getLabourRowGeoEndpoint(i: number): string {
+        return this._labourRowOpts.get(i)?.geoEndpoint ?? '';
+    }
+
+    getLabourRowGeoPayload(i: number): any {
+        return this._labourRowOpts.get(i)?.geoPayload ?? {};
     }
 
     getLabourRowWorkItemPayload(i: number): any {
@@ -3581,7 +3593,12 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
         if (geoTypeValue) {
             const config = this.getGeoConfig(geoTypeValue);
             if (config) {
-                this.http.post<any>(environment.baseUrls.api + config.endpoint, { ...config.payload, sortBy: config.optionValue, sortOrder: 'asc' }).subscribe((res: any) => {
+                const endpoint = config.endpoint;
+                const payload = { ...config.payload, sortBy: config.optionValue, sortOrder: 'asc' };
+                // Seed endpoint + payload for the Geo Name app-lazy-dropdown.
+                slot.geoEndpoint = endpoint;
+                slot.geoPayload = payload;
+                this.http.post<any>(environment.baseUrls.api + endpoint, payload).subscribe((res: any) => {
                     slot.geoNameOptions = this.ensureStringOption(this.mapGeoNameOptions(res?.data?.data || [], config), geoName);
                     this.cdr.markForCheck();
                 });
@@ -3651,17 +3668,29 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
     onLabourRowGeoTypeChange(index: number, event: any) {
         this._ensureLabourRowOpts(index);
         const row = this.labourRates.at(index);
-        const config = this.getGeoConfig(event.value);
+        // app-lazy-dropdown emits the full option object; p-dropdown emits {value}.
+        // Support both shapes so the handler is source-agnostic.
+        const geoTypeValue = event?.codeValue ?? event?.value ?? event;
+        const config = this.getGeoConfig(geoTypeValue);
 
         if (config) {
-            this.http.post<any>(environment.baseUrls.api + config.endpoint, { ...config.payload, sortBy: config.optionValue, sortOrder: 'asc' }).subscribe((res: any) => {
+            const endpoint = config.endpoint;
+            const payload = { ...config.payload, sortBy: config.optionValue, sortOrder: 'asc' };
+            // Persist endpoint + payload so the Geo Name lazy-dropdown can pick them up.
+            this._labourRowOpts.get(index)!.geoEndpoint = endpoint;
+            this._labourRowOpts.get(index)!.geoPayload = payload;
+            // Also keep pre-loading options for backward-compat with any remaining p-dropdown use.
+            this.http.post<any>(environment.baseUrls.api + endpoint, payload).subscribe((res: any) => {
                 this._labourRowOpts.get(index)!.geoNameOptions = this.mapGeoNameOptions(res?.data?.data || [], config);
                 this.cdr.markForCheck();
             });
         } else {
+            this._labourRowOpts.get(index)!.geoEndpoint = '';
+            this._labourRowOpts.get(index)!.geoPayload = {};
             this._labourRowOpts.get(index)!.geoNameOptions = [];
         }
         row.patchValue({ GeoName: null });
+        this.cdr.markForCheck();
     }
 
     onLabourRowGeoNameTypeahead(index: number, event: { filter: string }) {
