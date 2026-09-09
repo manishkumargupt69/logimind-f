@@ -8,7 +8,7 @@ import { Observable } from 'rxjs';
 import { environment } from 'src/environment/environment';
 import { HttpClient } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
-import { DRIVER_COUNSELLING_ENDPOINTS, DRIVER_MASTER_ENDPOINTS } from '@/apiEndPoint';
+import { DRIVER_COUNSELLING_ENDPOINTS, DRIVER_MASTER_ENDPOINTS, VEHICLE_DAILY_KILOMETER_ENDPOINTS } from '@/apiEndPoint';
 
 @Component({
   selector: 'app-master-form',
@@ -101,7 +101,7 @@ export class MasterFormComponent implements OnInit {
       const masterIndex = urlSegments.findIndex(segment =>
         ['state', 'district', 'region', 'country', 'city', 'zone', 'subzone', 'postalCode', 'suburb', 'user-branch', 'mapping',
           'item', 'article', 'packing-material', 'equipment', 'customerContract', 'cusGhuMap', 'status', 'transaction',
-          'client', 'user', 'company', 'role', 'roleComponent', 'component', 'application', 'sub-process', 'vehicle-event',
+          'client', 'user', 'company', 'role', 'roleComponent', 'component', 'application', 'sub-process', 'vehicle-event', 'vehicleDailyKilometer', 'vehicle-daily-km', 'vehicle-daily-km-form',
           'language', 'financialYear', 'activityMaster', 'roleBasedDataSecurity', 'oda', 'systemLevel', 'job', 'access-management', 'accessManagement',
           'transport-route', 'service-network', 'branch', 'ship-point', 'driver', 'carrier', 'schedule', 'api', 'problem-type', 'product-model', 'ledgerConfig',
           'customer', 'vendor', 'billing-party', 'ghu', 'quick-code', 'prefix', 'vehicle-type', 'vehicle', 'instruction', 'employee', 'happay-master',
@@ -1021,7 +1021,8 @@ export class MasterFormComponent implements OnInit {
       'tyre': '/masterData/fleet-maintenance/tyre-master',
       'inventory-status': '/masterData/global/inventory-status',
       'stock-status': '/masterData/global/stock-status',
-      'ai-document-type': '/ai/ai-document-type'
+      'ai-document-type': '/ai/ai-document-type',
+      'vehicleDailyKilometer': '/fleet-maintenance/vehicle-daily-km'
     };
 
     return masterRouteMap[this.master] || this.returnUrl;

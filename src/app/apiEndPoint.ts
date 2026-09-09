@@ -1355,7 +1355,11 @@ export const FLEET_OPERATIONS_ENDPOINTS = {
     GET_DETAIL: 'fleetTraffic/details-fleetTraffic'
 }
 export const VEHICLE_DAILY_KILOMETER_ENDPOINTS = {
-    GET_ALL: `vehicleDailyKilometer/search-vehicleDailyKilometer`
+    GET_ALL: `vehicleDailyKilometer/search-vehicleDailyKilometer`,
+    ADD: `vehicleDailyKilometer/add-vehicleDailyKilometer`,
+    UPDATE: `vehicleDailyKilometer/update-vehicleDailyKilometer`,
+    DELETE: `vehicleDailyKilometer/delete-vehicleDailyKilometer`,
+    GET_DETAIL: `vehicleDailyKilometer/details-vehicleDailyKilometer`
 }
 export const TRIP_BUDGET_ASSIGNMENT_ENDPOINTS = {
     GET_ALL: `tripBudgetAssignment/search-tripBudgetAssignment`,

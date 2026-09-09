@@ -160,7 +160,7 @@ interface TripVisibilityData {
 })
 export class TripVisibilityComponent {
 
-  activeTab: 'JOURNEY' | 'BOOKINGS' | 'JOBS' = 'JOURNEY';
+  activeTab: 'OVERVIEW' | 'JOURNEY' | 'BOOKINGS' | 'JOBS' = 'OVERVIEW';
 
   tripData: TripVisibilityData = {
     trip: {
@@ -181,9 +181,9 @@ export class TripVisibilityComponent {
       },
 
       driver: {
-        name: 'Sdfghjk',
+        name: 'Pranav Yadav',
         code: '45678',
-        contact: '2345678999'
+        contact: '9088463372'
       },
 
       customer: {
@@ -244,8 +244,8 @@ export class TripVisibilityComponent {
       lastUpdated: '2026-09-08 10:42:00',
 
       driver: {
-        name: 'Sdfghjk',
-        contact: '2345678999'
+        name: 'Rajesh Kumar',
+        contact: '9088463372'
       }
     },
     route: {
@@ -573,7 +573,7 @@ export class TripVisibilityComponent {
     volumePercentage: null
   };
 
-  setActiveTab(tab: 'JOURNEY' | 'BOOKINGS' | 'JOBS'): void {
+  setActiveTab(tab: 'OVERVIEW' | 'JOURNEY' | 'BOOKINGS' | 'JOBS'): void {
     this.activeTab = tab;
   }
 
@@ -619,13 +619,6 @@ export class TripVisibilityComponent {
   callDriver(): void {
     window.location.href =
       `tel:${this.tripData.currentMovement.driver.contact}`;
-  }
-
-  downloadReport(): void {
-    console.log('Download trip report:', this.tripData.trip.tripNumber);
-
-    // Later:
-    // this.tripService.downloadReport(this.tripData.trip.id);
   }
 
   bookingSearch = '';
