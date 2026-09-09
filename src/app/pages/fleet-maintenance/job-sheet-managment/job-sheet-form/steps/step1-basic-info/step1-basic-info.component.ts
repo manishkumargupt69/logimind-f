@@ -1,15 +1,16 @@
 import {
-  Component, Input, Output, EventEmitter, ChangeDetectionStrategy
+  Component, Input, Output, EventEmitter, ChangeDetectionStrategy,
+  inject, ChangeDetectorRef, effect
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule, FormGroup } from '@angular/forms';
 import { primeNgModules } from '@/importPrimeNg';
 import { TranslationService } from '@/core/i18n/translation.service';
-import { inject } from '@angular/core';
 // import { SimpleLazyDropdownComponent } from '@/pages/fleet-maintenance/job-sheet-managment/job-sheet-form/simple-lazy-dropdown/simple-lazy-dropdown.component';
 import type { DropdownOption } from '../../job-sheet.interfaces';
 import type { VehicleDropdowType } from '../../job-sheet-facade.service';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
+import { JobSheetFormStore } from '../../job-sheet-form.store';
 
 @Component({
   selector: 'app-step1-basic-info',
@@ -21,6 +22,8 @@ import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.comp
 export class Step1BasicInfoComponent {
   readonly translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
+  private readonly cdr = inject(ChangeDetectorRef);
+  readonly store = inject(JobSheetFormStore, { optional: true });
 
   @Input({ required: true }) formGroup!: FormGroup;
   @Input() locationOptions: DropdownOption[] = [];
@@ -37,6 +40,7 @@ export class Step1BasicInfoComponent {
   @Input() kmRun = 0;
   @Input() minExpectedCompletionDate: Date | null = null;
   @Input() isReadOnly = false;
+  @Input() jobSheetStatus?: string | null = null;
 
   // Inputs for supervisor configurations & parent selected options
   @Input() hubSupervisorRoleName = '';
@@ -67,6 +71,45 @@ export class Step1BasicInfoComponent {
   @Output() storeSelect = new EventEmitter<any>();
   @Output() supervisorSelect = new EventEmitter<any>();
   @Output() tyreSupervisorSelect = new EventEmitter<any>();
+
+  constructor() {
+    if (this.store) {
+      effect(() => {
+        this.store?.initialValue();
+        this.store?.jobSheetId();
+        this.cdr.markForCheck();
+      });
+    }
+  }
+
+  get isVehicleDisabled(): boolean {
+    if (this.isReadOnly) {
+      return true;
+    }
+    const status = this.getJobSheetStatus();
+    if (!status) {
+      return false;
+    }
+    return status.toLowerCase().trim() !== 'draft';
+  }
+
+  private getJobSheetStatus(): string {
+    if (this.jobSheetStatus && this.jobSheetStatus !== '-') {
+      return this.jobSheetStatus;
+    }
+    const initVal = this.store?.initialValue();
+    if (!initVal) return '';
+    const statusObj = initVal.status;
+    if (typeof statusObj === 'string') return statusObj;
+    if (statusObj?.codeValue) return statusObj.codeValue;
+    if (statusObj?.nameCode) return statusObj.nameCode;
+    if (statusObj?.name) return statusObj.name;
+    if (initVal.statusName) return initVal.statusName;
+    if (initVal.statusCodeValue) return initVal.statusCodeValue;
+    if (initVal.statusCode) return initVal.statusCode;
+    if (initVal.approvalStatus) return initVal.approvalStatus;
+    return '';
+  }
 
   // Endpoints
   locationEndpoint = 'location/search-location';
