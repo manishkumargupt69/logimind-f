@@ -5,7 +5,7 @@
             <label for="standardContract" class="form-label">{{ t('label.standardContract', 'Standard Contract')
                 }}</label>
             <p-checkbox id="standardContract" [disabled]="isReadOnly"
-                (onChange)="contractForm.get('customerId')?.setValue('')" [readonly]="isReadOnly"
+                (onChange)="onStandardContractChange()" [readonly]="isReadOnly"
                 formControlName="standardContract" binary="true"></p-checkbox>
         </div>
 
@@ -14,20 +14,37 @@
                     class="required-mark">*</span></label>
             <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly" formControlName="type"
                 [options]="contractTypeOptions" optionLabel="label" (onChange)="onChangeType()" optionValue="value"
-                placeholder="{{ t('placeholder.selectVendor', 'Select Vendor') }}"></p-dropdown>
+                placeholder="{{ t('placeholder.selectType', 'Select Type') }}"></p-dropdown>
         </div>
 
-        <div *ngIf="!contractForm.get('standardContract')?.value && contractForm.get('type')?.value === 'SELL'"
+        <div *ngIf="isTypeSell()"
             class="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3 form-field">
             <label for="customerId" class="form-label">{{ t('label.customer', 'Customer') }} <span
-                    class="required-mark">*</span></label>
+                    *ngIf="!contractForm.get('standardContract')?.value" class="required-mark">*</span></label>
             <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly" formControlName="customerId"
                 [options]="customers" optionLabel="label" optionValue="value" [filter]="true"
                 (onFilter)="onCustomerDropdownTypeahead($event)"
                 placeholder="{{ t('placeholder.selectCustomer', 'Select Customer') }}"></p-dropdown>
         </div>
 
-        <div *ngIf="!contractForm.get('standardContract')?.value && contractForm.get('type')?.value === 'BUY'"
+        <div *ngIf="isTypeBuy()"
+            class="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3 form-field">
+            <label for="buyType" class="form-label">{{ t('label.buyType', 'Buy Type') }} <span
+                    class="required-mark">*</span></label>
+            <p-dropdown [disabled]="isReadOnly" [appendTo]="'body'" [readonly]="isReadOnly" formControlName="buyType"
+                [options]="buyTypeOptions" optionLabel="label" (onChange)="onChangeBuyType()" optionValue="value"
+                placeholder="{{ t('placeholder.selectBuyType', 'Select Buy Type') }}"></p-dropdown>
+        </div>
+
+        <div *ngIf="isTypeBuy() && isBuyTypeInternal()"
+            class="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3 form-field">
+            <label for="buyCompany" class="form-label">{{ t('label.company', 'Company') }} <span
+                    class="required-mark">*</span></label>
+            <input pInputText [disabled]="true" [readonly]="true" [value]="selectedBuyCompanyName"
+                placeholder="{{ t('placeholder.company', 'Company') }}" class="w-full" />
+        </div>
+
+        <div *ngIf="isTypeBuy() && isBuyTypeExternal()"
             class="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3 form-field">
             <label for="vendorId" class="form-label">{{ t('label.vendor', 'Vendor') }} <span
                     class="required-mark">*</span></label>

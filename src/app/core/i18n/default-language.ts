@@ -488,6 +488,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "tripsheetDetails": "Tripsheet Details"
     },
     "placeholder": {
+        "selectBuyType": "Select Buy Type",
+        "company": "Company",
         "selectVendorFirst": "Select vendor first",
         "selectGsrn": "Select GSRN",
         "enterReturnReason": "Enter return reason",
@@ -818,6 +820,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "enterGhuName": "Enter GHU Name"
     },
     "label": {
+        "buyType": "Buy Type",
+        "internal": "INTERNAL",
+        "external": "EXTERNAL",
         "returnItems": "Supplier Return Items",
         "supplierReturn": "Supplier Return",
         "deliveryChallanInvoicePO": "Delivery Challan / Invoice / PO",

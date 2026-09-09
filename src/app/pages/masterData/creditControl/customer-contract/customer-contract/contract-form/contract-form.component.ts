@@ -35,7 +35,8 @@ import { TableModule } from 'primeng/table';
 import { primeNgModules } from '@/importPrimeNg';
 import { TabViewModule } from 'primeng/tabview';
 import { GlobalService } from '@/pages/masterData/global/global.service';
-import { CITY_ENDPOINTS, CUSTOMER_ENDPOINTS, MATERIAL_ENDPOINTS, QUICK_CODE_ENDPOINTS, SERVICE_ENDPOINTS, SUB_SERVICE_ENDPOINTS, UOM_ENDPOINTS, VEHICLE_TYPE_ENDPOINTS, VENDOR_ENDPOINTS } from '@/apiEndPoint';
+import { CITY_ENDPOINTS, COMPANY_ENDPOINTS, CUSTOMER_ENDPOINTS, MATERIAL_ENDPOINTS, QUICK_CODE_ENDPOINTS, SERVICE_ENDPOINTS, SUB_SERVICE_ENDPOINTS, UOM_ENDPOINTS, VEHICLE_TYPE_ENDPOINTS, VENDOR_ENDPOINTS } from '@/apiEndPoint';
+import { SESSION_KEYS, SessionContextService } from '@/core/session/session-context.service';
 import * as ExcelJS from 'exceljs';
 
 import { CreditControlService } from '@/pages/masterData/creditControl/credit-control.service';
@@ -620,6 +621,11 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
     { label: 'BUY', value: 'BUY' },
     { label: 'SELL', value: 'SELL' }
   ];
+  buyTypeOptions: { label: string; value: string }[] = [
+    { label: 'INTERNAL', value: 'INTERNAL' },
+    { label: 'EXTERNAL', value: 'EXTERNAL' }
+  ];
+  selectedBuyCompanyName: string = '';
   tabularVisibility: { [key: string]: boolean } = {
     rateCharts: false,
     ntRateCharts: false,
@@ -645,6 +651,62 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
   private apiClient = inject(ApiClientService);
   private utilityService = inject(UtilityService);
   private router = inject(Router);
+  private sessionContext = inject(SessionContextService);
+
+  getCurrentCompanyId(): string {
+    return this.sessionContext.companyId() || localStorage.getItem(SESSION_KEYS.COMPANY_ID) || '';
+  }
+
+  getCurrentCompanyName(): string {
+    return this.sessionContext.companyName() || localStorage.getItem(SESSION_KEYS.COMPANY_NAME) || '';
+  }
+
+  loadBuyCompanyName(companyId: string) {
+    if (!companyId) return;
+    this.apiClient.post<any>(COMPANY_ENDPOINTS.GET_ALL, {
+      filters: { id: companyId },
+      select: { id: true, name: true, nameCode: true },
+      page: 1,
+      limit: 1
+    }).subscribe({
+      next: (res: any) => {
+        const item = (res?.data?.data || res?.data || [])[0];
+        if (item) {
+          this.selectedBuyCompanyName = item.nameCode || item.name || '';
+          this.cdr.markForCheck();
+        }
+      },
+      error: () => {}
+    });
+  }
+
+  isTypeBuy(): boolean {
+    const val = this.contractForm?.get('type')?.value;
+    if (!val) return false;
+    const str = typeof val === 'object' ? (val.value || val.codeValue || '') : String(val);
+    return str.trim().toUpperCase() === 'BUY';
+  }
+
+  isTypeSell(): boolean {
+    const val = this.contractForm?.get('type')?.value;
+    if (!val) return false;
+    const str = typeof val === 'object' ? (val.value || val.codeValue || '') : String(val);
+    return str.trim().toUpperCase() === 'SELL';
+  }
+
+  isBuyTypeInternal(): boolean {
+    const val = this.contractForm?.get('buyType')?.value;
+    if (!val) return false;
+    const str = typeof val === 'object' ? (val.value || val.codeValue || '') : String(val);
+    return str.trim().toUpperCase() === 'INTERNAL';
+  }
+
+  isBuyTypeExternal(): boolean {
+    const val = this.contractForm?.get('buyType')?.value;
+    if (!val) return false;
+    const str = typeof val === 'object' ? (val.value || val.codeValue || '') : String(val);
+    return str.trim().toUpperCase() === 'EXTERNAL';
+  }
 
   serviceEndpoints = SERVICE_ENDPOINTS;
   subServiceEndpoints = SUB_SERVICE_ENDPOINTS;
@@ -1031,6 +1093,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
         this.contractId = initialValue.id || null;
         this.selectedContract = initialValue;
         this.isSubmitted = (initialValue.status?.codeValue === 'Submitted' || initialValue.status?.codeValue === 'Resubmitted') ? true : false;
+        this.patchFormWithInitialValue(initialValue);
       }
       if (nav.viewOnly) { this.isReadOnly = nav.viewOnly || false; }
     } catch (e) { this.isEditMode = false; }
@@ -1039,6 +1102,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
     if (this.selectedData?.id) {
       this.isReadOnly = true;
       this.isEditMode = true;
+      this.patchFormWithInitialValue(this.selectedData);
       this.getContractDetails(this.selectedData.contractId || this.selectedData.id);
     }
     this.loadCustomers(this.selectedContract?.customerId || this.selectedData?.customerId || null);
@@ -1176,13 +1240,33 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
     apiPayload.include = { ...apiPayload.include, versions: { include: versions } };
     const apiEndpoint = environment.baseUrls.api + this.endpoints.GET_DETAIL;
     this.commonFunctionService.postApi(apiEndpoint, { id, ...apiPayload }).subscribe((res: any) => {
-      const contractData = res?.data?.data || null;
+      const contractData = res?.data?.data || res?.data || null;
       this.patchFormWithInitialValue(contractData);
+      this.cdr.markForCheck();
     });
   }
 
   patchFormWithInitialValue(initialValue: any) {
     if (!initialValue) return;
+
+    const rawType = typeof initialValue.type === 'object'
+      ? (initialValue.type?.value || initialValue.type?.codeValue || '')
+      : (initialValue.type || '');
+    const normalizedType = String(rawType).trim().toUpperCase();
+
+    const rawBuyType = typeof initialValue.buyType === 'object'
+      ? (initialValue.buyType?.value || initialValue.buyType?.codeValue || '')
+      : (initialValue.buyType || '');
+    let buyTypeValue = String(rawBuyType).trim().toUpperCase() || null;
+
+    if (!buyTypeValue && normalizedType === 'BUY') {
+      if (initialValue.buyCompanyId) {
+        buyTypeValue = 'INTERNAL';
+      } else if (initialValue.vendorId) {
+        buyTypeValue = 'EXTERNAL';
+      }
+    }
+
     if (initialValue.customerId && initialValue.customer) {
       const custOption = { label: initialValue.customer.nameCode, value: initialValue.customerId };
       if (!this.customers.some((o: any) => o.value === initialValue.customerId)) {
@@ -1191,6 +1275,16 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
     } else if (initialValue.customerId) {
       this.loadCustomers(initialValue.customerId);
     }
+
+    if (initialValue.vendorId && initialValue.vendor) {
+      const vendOption = { label: initialValue.vendor.nameCode || initialValue.vendor.name, value: initialValue.vendorId };
+      if (!this.vendors.some((o: any) => o.value === initialValue.vendorId)) {
+        this.vendors = [vendOption, ...this.vendors];
+      }
+    } else if (initialValue.vendorId) {
+      this.loadVendors(initialValue.vendorId);
+    }
+
     this.contractForm.patchValue({
       contractName: initialValue.contractName || '',
       contractDescription: initialValue.contractDescription || '',
@@ -1211,8 +1305,26 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
       standardContract: initialValue.standardContract || false,
       customerId: initialValue.customerId || null,
       vendorId: initialValue.vendorId || null,
-      type: initialValue.type || null
+      type: normalizedType || null,
+      buyType: buyTypeValue,
+      buyCompanyId: initialValue.buyCompanyId || null
     });
+    if (normalizedType === 'BUY' && buyTypeValue === 'INTERNAL') {
+      const compId = initialValue.buyCompanyId || this.getCurrentCompanyId();
+      if (!this.contractForm.get('buyCompanyId')?.value && compId) {
+        this.contractForm.patchValue({ buyCompanyId: compId });
+      }
+      if (initialValue.buyCompany?.nameCode || initialValue.buyCompany?.name) {
+        this.selectedBuyCompanyName = initialValue.buyCompany.nameCode || initialValue.buyCompany.name;
+      } else if (compId && compId === this.getCurrentCompanyId()) {
+        this.selectedBuyCompanyName = this.getCurrentCompanyName();
+      } else if (compId) {
+        this.loadBuyCompanyName(compId);
+      }
+    } else {
+      this.selectedBuyCompanyName = '';
+    }
+    this.cdr.markForCheck();
     if (Array.isArray(initialValue.rateCharts)) {
       this.rateCharts.clear();
       this._updateRateChartsSignal();
@@ -1591,6 +1703,8 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
       customerId: [null],
       vendorId: [null],
       type: [null, Validators.required],
+      buyType: [null],
+      buyCompanyId: [null],
       rateCharts: this.fb.array([]),
       ntRateCharts: this.fb.array([]),
       fuelSurcharge: this.fb.array([]),
@@ -1948,7 +2062,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
 
   addContract(submitFlag: boolean = false) {
     if (!this.contractForm.valid) return;
-    const { documents, ...formDataWithoutDocs } = this.contractForm.value;
+    const { documents, ...formDataWithoutDocs } = this.contractForm.getRawValue();
     const convertDates = (obj: any): any => {
       if (obj instanceof File || obj instanceof Blob) return obj;
       if (obj && typeof obj === 'object' && obj.fileUpload) return obj;
@@ -1966,6 +2080,9 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
       return obj;
     };
     let payload = convertDates(this.cleanPayload(formDataWithoutDocs));
+    if (payload.buyType && typeof payload.buyType === 'object') {
+      payload.buyType = payload.buyType.value || payload.buyType.codeValue || null;
+    }
     if (Array.isArray(payload.rateCharts)) {
       payload.rateCharts = payload.rateCharts.map((rc: any) => ({
         ...rc,
@@ -1979,8 +2096,22 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
       }));
     }
     if (submitFlag) payload = { ...payload, submit: true };
-    if (payload.type === 'BUY') payload.customerId = null;
-    else if (payload.type === 'SELL') payload.vendorId = null;
+    if (payload.type === 'BUY') {
+      payload.customerId = null;
+      if (payload.buyType === 'INTERNAL') {
+        payload.vendorId = null;
+        payload.buyCompanyId = this.contractForm.get('buyCompanyId')?.value || this.getCurrentCompanyId() || null;
+      } else if (payload.buyType === 'EXTERNAL') {
+        payload.buyCompanyId = null;
+      } else if (payload.standardContract) {
+        payload.vendorId = null;
+        payload.buyCompanyId = null;
+      }
+    } else if (payload.type === 'SELL') {
+      payload.vendorId = null;
+      payload.buyType = null;
+      payload.buyCompanyId = null;
+    }
     const formData = new FormData();
     formData.append('data', JSON.stringify(payload));
     this.uploadedFiles.length && (this.uploadedFiles || []).forEach((item, idx) => {
@@ -2012,14 +2143,84 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
           }
         }
       });
-    }
-    if (!this.contractForm.valid || !this.contractForm.get('standardContract')?.value && (!this.contractForm.get('customerId')?.value && !this.contractForm.get('vendorId')?.value)) {
       return false;
+    }
+
+    if (this.isTypeSell()) {
+      if (!this.contractForm.get('standardContract')?.value && !this.contractForm.get('customerId')?.value) {
+        return false;
+      }
+    } else if (this.isTypeBuy()) {
+      if (this.isBuyTypeInternal()) {
+        if (!this.contractForm.get('buyCompanyId')?.value) {
+          return false;
+        }
+      } else if (this.isBuyTypeExternal()) {
+        if (!this.contractForm.get('vendorId')?.value) {
+          return false;
+        }
+      } else {
+        return false;
+      }
     }
     return true;
   }
 
-  onChangeType() { this.contractForm.patchValue({ customerId: null, vendorId: null }); }
+  onStandardContractChange() {
+    if (this.contractForm.get('standardContract')?.value) {
+      this.contractForm.patchValue({
+        customerId: null,
+        vendorId: null,
+        buyType: null,
+        buyCompanyId: null
+      });
+      this.selectedBuyCompanyName = '';
+    }
+  }
+
+  onChangeType() {
+    this.contractForm.patchValue({
+      customerId: null,
+      vendorId: null,
+      buyType: null,
+      buyCompanyId: null
+    });
+    this.selectedBuyCompanyName = '';
+  }
+
+  onChangeBuyType() {
+    const buyType = this.contractForm.get('buyType')?.value;
+    const str = typeof buyType === 'object' ? (buyType?.value || buyType?.codeValue || '') : String(buyType || '');
+    const norm = str.trim().toUpperCase();
+    if (norm === 'INTERNAL') {
+      const compId = this.getCurrentCompanyId();
+      const compName = this.getCurrentCompanyName();
+      this.contractForm.patchValue({
+        buyType: 'INTERNAL',
+        buyCompanyId: compId,
+        vendorId: null
+      });
+      this.selectedBuyCompanyName = compName;
+    } else if (norm === 'EXTERNAL') {
+      this.contractForm.patchValue({
+        buyType: 'EXTERNAL',
+        buyCompanyId: null
+      });
+      this.selectedBuyCompanyName = '';
+      const currentVendorId = this.contractForm.get('vendorId')?.value || this.selectedContract?.vendorId || this.selectedData?.vendorId || null;
+      if (currentVendorId && !this.contractForm.get('vendorId')?.value) {
+        this.contractForm.patchValue({ vendorId: currentVendorId });
+      }
+      this.loadVendors(currentVendorId);
+    } else {
+      this.contractForm.patchValue({
+        buyCompanyId: null,
+        vendorId: null
+      });
+      this.selectedBuyCompanyName = '';
+    }
+    this.cdr.markForCheck();
+  }
 
   formatDisplayDate(dateStr: string): string {
     if (!dateStr) return '';
