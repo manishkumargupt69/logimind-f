@@ -51,7 +51,7 @@
     <label for="vehicleId" class="font-semibold text-sm">
       {{ t('label.vehicle', 'Vehicle') }} <span class="required text-red-500">*</span>
     </label>
-    <app-lazy-dropdown id="vehicleId" [disabled]="isReadOnly" [endpoint]="vehicleEndpoint" [payload]="vehiclePayload"
+    <app-lazy-dropdown id="vehicleId" [disabled]="isReadOnly || isVehicleDisabled" [readonly]="isReadOnly || isVehicleDisabled" [endpoint]="vehicleEndpoint" [payload]="vehiclePayload"
       [optionLabel]="'label'" [optionValue]="'value'" [labelField]="'vehicleNumber'" formControlName="vehicleId"
       [selectedOptionData]="selectedVehicleOption" [responseTransform]="vehicleResponseTransform"
       [placeholder]="t('placeholder.selectVehicle', 'Select Vehicle')" (optionSelect)="vehicleSelect.emit($event)">
@@ -115,7 +115,7 @@
     </label>
     <p-dropdown id="workshopType" [appendTo]="'body'" [options]="workshopTypeOptions" formControlName="workshopType"
       [placeholder]="t('placeholder.selectWorkshopType', 'Select Workshop Type')" class="w-full" optionLabel="label"
-      optionValue="value"></p-dropdown>
+      optionValue="value" [disabled]="isReadOnly"></p-dropdown>
     <div class="error-message text-red-500 text-xs mt-1"
       *ngIf="formGroup.get('workshopType')?.invalid && formGroup.get('workshopType')?.touched">
       {{ t('errorMessages.workshopTypeRequired', 'Workshop Type is required') }}
@@ -163,7 +163,7 @@
     </label>
     <p-datepicker id="vehicleInDate" formControlName="vehicleInDate" dateFormat="dd-M-yy"
       [showIcon]="true" [showOnFocus]="false" [placeholder]="t('placeholder.selectDate', 'Select Date')" appendTo="body" class="w-full"
-      (onSelect)="vehicleInDateSelect.emit($event)"></p-datepicker>
+      [disabled]="isReadOnly" (onSelect)="vehicleInDateSelect.emit($event)"></p-datepicker>
     <div class="error-message text-red-500 text-xs mt-1"
       *ngIf="formGroup.get('vehicleInDate')?.invalid && formGroup.get('vehicleInDate')?.touched">
       {{ t('errorMessages.vehicleInDateRequired', 'Vehicle In Date is required') }}
@@ -176,7 +176,7 @@
       {{ t('label.currentKm', 'Current KM') }} <span class="required text-red-500">*</span>
     </label>
     <input pInputText type="number" id="kmReading" formControlName="kmReading"
-      [placeholder]="t('placeholder.enterCurrentKm', 'Enter Current KM')" class="w-full" />
+      [placeholder]="t('placeholder.enterCurrentKm', 'Enter Current KM')" class="w-full" [readonly]="isReadOnly" />
     <div class="error-message text-red-500 text-xs mt-1"
       *ngIf="formGroup.get('kmReading')?.invalid && formGroup.get('kmReading')?.touched">
       <span *ngIf="formGroup.get('kmReading')?.errors?.['required']">
@@ -194,7 +194,7 @@
       {{ t('label.addKmRun', 'Add KM Run') }}
     </label>
     <input pInputText type="number" id="addKmRun" formControlName="addKmRun"
-      [placeholder]="t('placeholder.enterAddKmRun', 'Enter Add KM Run')" class="w-full" />
+      [placeholder]="t('placeholder.enterAddKmRun', 'Enter Add KM Run')" class="w-full" [readonly]="isReadOnly" />
     <div class="error-message text-red-500 text-xs mt-1"
       *ngIf="formGroup.get('addKmRun')?.invalid && formGroup.get('addKmRun')?.touched">
       <span *ngIf="formGroup.get('addKmRun')?.errors?.['min']">
@@ -228,7 +228,7 @@
     </label>
     <p-datepicker id="expectedCompletionDate" formControlName="expectedCompletionDate" dateFormat="dd-M-yy"
       [showIcon]="true" [showOnFocus]="false" [placeholder]="t('placeholder.selectDate', 'Select Date')" appendTo="body" class="w-full"
-      [minDate]="minExpectedCompletionDate"></p-datepicker>
+      [minDate]="minExpectedCompletionDate" [disabled]="isReadOnly"></p-datepicker>
     <div class="error-message text-red-500 text-xs mt-1"
       *ngIf="formGroup.get('expectedCompletionDate')?.invalid && formGroup.get('expectedCompletionDate')?.touched">
       {{ t('errorMessages.expectedCompletionDateRequired', 'Expected Completion Date is required') }}
@@ -303,7 +303,7 @@
       {{ t('label.remarks', 'Remarks') }}
     </label>
     <textarea pInputTextarea id="remarks" formControlName="remarks" rows="1"
-      [placeholder]="t('placeholder.enterRemarks', 'Enter remarks')" class="w-full"></textarea>
+      [placeholder]="t('placeholder.enterRemarks', 'Enter remarks')" class="w-full" [readonly]="isReadOnly"></textarea>
   </div>
 
 </div>

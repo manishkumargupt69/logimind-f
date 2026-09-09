@@ -160,9 +160,12 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "addTyreRow": "Add Tyre Row",
         "autoFillFromLastWp": "Copy Last WP to Current WP for all tyres without conflicts",
         "clearAllCurrentWp": "Clear Current WP on all tyres",
-        "understood": "Understood"
+        "understood": "Understood",
+        "proceed": "Proceed"
     },
     "dialogs": {
+        "warning": "Warning",
+        "complaintWorkItemMaterialWarning": "If any Materials have been added to this work item. Please remove the related materials after deleting this work item.",
         "suffixGcWarning": "Suffix GC will be created. Do you want to proceed or cancel?",
         "confirmFieldChange": "Confirm Change",
         "vehicleChangeWarning": "Changing the Vehicle will reset: Driver Details, KM Reading, Trip Sheet, Driver Complaints, Work List, Mechanics, and ORM data. This cannot be undone. Continue?",
@@ -485,6 +488,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "tripsheetDetails": "Tripsheet Details"
     },
     "placeholder": {
+        "selectBuyType": "Select Buy Type",
+        "company": "Company",
         "selectVendorFirst": "Select vendor first",
         "selectGsrn": "Select GSRN",
         "enterReturnReason": "Enter return reason",
@@ -815,6 +820,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "enterGhuName": "Enter GHU Name"
     },
     "label": {
+        "buyType": "Buy Type",
+        "internal": "INTERNAL",
+        "external": "EXTERNAL",
         "returnItems": "Supplier Return Items",
         "supplierReturn": "Supplier Return",
         "deliveryChallanInvoicePO": "Delivery Challan / Invoice / PO",
@@ -1479,6 +1487,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "oemName": "OEM Name",
         "oemProduct": "OEM Product",
         "weightUom": "Weight UOM",
+        "weightUOM": "Weight UOM",
         "weight": "Weight",
         "volumeUom": "Volume UOM",
         "volume": "Volume Without Packing",
@@ -2195,6 +2204,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "cannotEditMRStatus": "{status} Material Request cannot be edited.",
         "invalidQuantities": "Please correct the approved quantities.",
         "approvedQtyMustBeNonNegative": "Approved quantity cannot be negative",
+        "minimumChargeCannotBeNegative": "Minimum Charge Qty cannot be negative",
         "firstNameRequired": "First name is required",
         "lastNameRequired": "Last name is required",
         "dobRequired": "DOB is required",
@@ -2322,7 +2332,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "failedToDownload": "Export failed: No file URL received.",
         "exportFailed": "Export failed.",
         "uploadFailed": "Failed to upload Excel.",
-        "consumedQtyRequired": "Consumed quantity is required and must be greater than 0",
+        "consumedQtyRequired": "Consumed quantity is required and must be greater than or equal to 0",
         "returnedQtyRequired": "Returned quantity is required and must be greater than 0",
         "holdReasonRequired": "Hold reason is required",
         "mustBeStartedToEnd": "Work item must be in Started status to end it",
@@ -2354,8 +2364,11 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "returnedQtyExceedsIssued": "Returned quantity cannot be greater than issued quantity.",
         "returnedQtyExceedsToBeReturned": "Returned quantity cannot exceed to-be-returned quantity.",
         "cannotEditOperationallyClosedJobSheet": "Operationally Closed job sheets cannot be edited.",
+        "cannotEditCancelledJobSheet": "Cancelled job sheets cannot be edited.",
         "alreadyOperationallyClosed": "Job Sheet is already operationally closed.",
+        "alreadyCancelledJobSheet": "Job Sheet is already cancelled.",
         "cannotCancelOperationallyClosedJobSheet": "Operationally Closed job sheets cannot be cancelled.",
+        "cannotCloseCancelledJobSheet": "Cancelled job sheets cannot be operationally closed.",
         "cannotConsumeOperationallyClosedJobSheet": "Cannot consume material for operationally closed job sheet.",
         "returnedQtyNotAllowedForIssued": "Returned quantity can only be updated for Returned status.",
         "failedToConsumeMaterial": "Failed to consume material.",
@@ -2365,6 +2378,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "duplicateItemInList": "Duplicate item is not allowed in parts list. Each item must be unique.",
         "duplicateItemInGsrnDetails": "Duplicate item is not allowed in gsrn details. Each item must be unique.",
         "cannotEditPRStatus": "{status} PR cannot be edited.",
+        "cannotEditORMStatus": "Cannot edit an ORM that is {status}.",
         "qtyCannotBeLessThanSelectedGhus": "Selected quantity cannot be less than selected GHUs ({count}). For shortage, please unselect GHUs.",
         "podDocumentRequired": "POD document is mandatory. Please upload at least one document.",
         "podMissingBeforeDeparture": "Departure cannot proceed. Please upload POD for all unloaded consignments: {cns}",

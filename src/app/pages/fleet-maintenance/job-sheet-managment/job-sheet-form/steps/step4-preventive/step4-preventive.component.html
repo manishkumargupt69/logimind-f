@@ -413,6 +413,44 @@
     </ng-template>
   </p-dialog>
 
+  <!-- ── Warning Modal for Removing Driver Complaint Work Item ────────────────── -->
+  <p-dialog [(visible)]="showComplaintDeleteWarningDialog" [modal]="true" [draggable]="false" [resizable]="false"
+    [style]="{ width: '480px', maxWidth: '95vw' }"
+    [header]="t('dialogs.warning', 'Warning')"
+    appendTo=".layout-container" (onHide)="cancelComplaintRemove()">
+
+    <div class="flex flex-col gap-3 pt-1">
+      <!-- Info banner of the item being removed -->
+      <div *ngIf="pendingComplaintRemoveRow" class="bg-gray-50 p-3 rounded-md border border-gray-200 text-xs text-gray-700 flex flex-col gap-1.5">
+        <div class="flex justify-between items-center" *ngIf="pendingComplaintRemoveRow.get('workGroupName')?.value">
+          <span class="font-medium text-gray-500">{{ t('label.workGroup', 'Work Group') }}:</span>
+          <span class="font-semibold text-gray-800">{{ pendingComplaintRemoveRow.get('workGroupName')?.value }}</span>
+        </div>
+        <div class="flex justify-between items-center">
+          <span class="font-medium text-gray-500">{{ t('label.workItem', 'Work Item') }}:</span>
+          <span class="font-semibold text-blue-700">{{ pendingComplaintRemoveRow.get('workItemName')?.value || '—' }}</span>
+        </div>
+      </div>
+
+      <!-- Warning Alert Box -->
+      <div class="bg-amber-50 border border-amber-200 rounded-lg p-3.5 flex items-start gap-3">
+        <i class="pi pi-exclamation-triangle text-amber-500 text-xl mt-0.5 shrink-0"></i>
+        <span class="text-sm text-amber-900 leading-relaxed font-normal">
+          {{ t('dialogs.complaintWorkItemMaterialWarning', 'If any Materials have been added to this work item. Please remove the related materials after deleting this work item.') }}
+        </span>
+      </div>
+    </div>
+
+    <ng-template pTemplate="footer">
+      <div class="flex justify-end gap-2 pt-1">
+        <button pButton type="button" [label]="t('buttons.cancel', 'Cancel')" icon="pi pi-times"
+          class="p-button-outlined p-button-secondary p-button-sm" (click)="cancelComplaintRemove()"></button>
+        <button pButton type="button" [label]="t('buttons.proceed', 'Proceed')" icon="pi pi-check"
+          class="p-button-danger p-button-sm" (click)="confirmComplaintRemove()"></button>
+      </div>
+    </ng-template>
+  </p-dialog>
+
   <!-- ── Duplicate Complaint Items Info Dialog ──────────────────────────────── -->
   <p-dialog
     [(visible)]="showDuplicatesDialog"
