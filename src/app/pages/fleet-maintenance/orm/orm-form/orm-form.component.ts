@@ -82,6 +82,7 @@ const DETAIL_PAYLOAD = {
     },
     ormNature: { select: { codeValue: true } },
     ormType: { select: { codeValue: true } },
+    status: { select: { codeValue: true } },
     vehicle: {
       select: {
         vehicleNumber: true,
@@ -487,6 +488,17 @@ export class OrmFormComponent implements OnInit, OnChanges {
       this.isViewMode = !!info.viewOnly;
       const initialValue = info.initialValue || {};
       this.recordId = initialValue.id || null;
+      const initialStatus = (
+        initialValue?.status?.codeValue ||
+        (typeof initialValue?.status === 'string' ? initialValue?.status : '') ||
+        ''
+      )
+        .toString()
+        .trim()
+        .toLowerCase();
+      if (initialStatus === 'submitted' || initialStatus === 'approved') {
+        this.isViewMode = true;
+      }
       this.isEditMode = !!(this.recordId && !this.isViewMode);
       this.isCreateMode = !this.recordId;
     } else {
@@ -737,8 +749,16 @@ export class OrmFormComponent implements OnInit, OnChanges {
         this.patchFormFromDetail(raw);
         this.isLoading = false;
 
-        // If the backend returns submit: true, lock the form to view mode
-        if (raw.submit) {
+        // If the backend returns submit: true, or status is Submitted / Approved, lock the form to view mode
+        const statusCode = (
+          raw?.status?.codeValue ||
+          (typeof raw?.status === 'string' ? raw?.status : '') ||
+          ''
+        )
+          .toString()
+          .trim()
+          .toLowerCase();
+        if (raw.submit || statusCode === 'submitted' || statusCode === 'approved') {
           this.isViewMode = true;
           this.isEditMode = false;
         }

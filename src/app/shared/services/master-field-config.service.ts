@@ -5177,7 +5177,7 @@ export class MasterFieldConfigService {
               },
               {
                 name: 'uom',
-                label: 'label.weightUOM',
+                label: 'label.weightUom',
                 colClass: 'col-span-3',
                 linkedTo: 'item',
                 linkedField: 'weightuom',

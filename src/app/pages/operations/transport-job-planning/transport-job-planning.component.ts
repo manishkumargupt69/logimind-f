@@ -722,9 +722,20 @@ export class TransportJobPlanningComponent implements OnInit {
       const selectedData = option.data || option;
       this.vehicleOwnershipType = selectedData.codeValue || '';
       this.selectedOwnershipOption = { id: selectedData.id, codeValue: selectedData.codeValue };
+      this.prefillSelectionMeta = {
+        ...this.prefillSelectionMeta,
+        ownershipLabel: selectedData.codeValue || ''
+      };
+      if (selectedData.id && selectedData.codeValue) {
+        this.ownershipOptions = this.ensureOption(this.ownershipOptions, selectedData.id, selectedData.codeValue);
+      }
     } else {
       this.vehicleOwnershipType = '';
       this.selectedOwnershipOption = null;
+      this.prefillSelectionMeta = {
+        ...this.prefillSelectionMeta,
+        ownershipLabel: ''
+      };
     }
     this.vehicleOptions = [];
     this.driverOptions = [];
@@ -1394,11 +1405,18 @@ export class TransportJobPlanningComponent implements OnInit {
       this.prefillSelectionMeta.vehicleTypeLabel || String(vehicleTypeValue || '')
     );
 
-    this.ownershipOptions = this.ensureOption(
-      this.ownershipOptions,
-      ownershipValue,
-      this.prefillSelectionMeta.ownershipLabel || String(ownershipValue || '')
-    );
+    const resolvedOwnershipLabel =
+      this.prefillSelectionMeta.ownershipLabel ||
+      this.selectedOwnershipOption?.codeValue ||
+      '';
+
+    if (ownershipValue && resolvedOwnershipLabel) {
+      this.ownershipOptions = this.ensureOption(
+        this.ownershipOptions,
+        ownershipValue,
+        resolvedOwnershipLabel
+      );
+    }
 
     this.vehicleOptions = this.ensureOption(
       this.vehicleOptions,
@@ -1424,7 +1442,7 @@ export class TransportJobPlanningComponent implements OnInit {
       this.selectedVehicleTypeOption = structuredClone(this.selectedVehicleType);
     }
     const matchedOwnership = this.reconcileControlValueWithOptions('ownershipType', this.ownershipOptions);
-    if (matchedOwnership) {
+    if (matchedOwnership && matchedOwnership.label && String(matchedOwnership.label) !== String(matchedOwnership.value)) {
       this.vehicleOwnershipType = matchedOwnership.label || this.vehicleOwnershipType;
       this.selectedOwnershipOption = {
         id: matchedOwnership.value,
@@ -1881,16 +1899,32 @@ export class TransportJobPlanningComponent implements OnInit {
       })));
       if (type === 'location') {
         this.locationOptions = options;
+        const sourceValue = this.hubLoadingForm?.get('from')?.value;
+        this.locationOptions = this.ensureOption(
+          this.locationOptions,
+          sourceValue,
+          this.prefillSelectionMeta.sourceLabel || String(sourceValue || '')
+        );
       } else if (type === 'destination') {
         this.destinationOptions = options;
+        const destinationValue = this.hubLoadingForm?.get('destination')?.value;
+        this.destinationOptions = this.ensureOption(
+          this.destinationOptions,
+          destinationValue,
+          this.prefillSelectionMeta.destinationLabel || String(destinationValue || '')
+        );
       } else if (type === 'via') {
         this.viaOptions = options;
+        const viaValues: string[] = this.hubLoadingForm?.get('to')?.value || [];
+        (viaValues || []).forEach((via) => {
+          this.viaOptions = this.ensureOption(this.viaOptions, via, via);
+        });
       } else {
         this.locationOptions = options;
         this.destinationOptions = options;
         this.viaOptions = options;
+        this.ensurePrefillSelectionsInOptions();
       }
-      this.ensurePrefillSelectionsInOptions();
       this.updateViaOptionState();
     }, () => {
       if (type === 'location') {

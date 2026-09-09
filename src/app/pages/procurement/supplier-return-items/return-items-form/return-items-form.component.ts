@@ -90,6 +90,7 @@ export interface GsrnSheet {
   id: string;
   gsrnNumber: string;
   branchId?: string;
+  itemGroupId?: string;
   deliveryChallan?: string;
   invoice?: string;
   poNumber?: string;
@@ -199,6 +200,7 @@ export class ReturnItemsFormComponent implements OnInit, AfterViewInit, OnDestro
       gsrnNumber: true,
       gsrnDate: true,
       vendorId: true,
+      itemGroupId: true,
       deliveryChallan: true,
       invoice: true,
       po: {
@@ -452,6 +454,7 @@ export class ReturnItemsFormComponent implements OnInit, AfterViewInit, OnDestro
     this.returnForm = this.fb.group({
       vendorId: [null, Validators.required],
       branchId: [null, Validators.required],
+      itemGroupId: [null],
       gsrnIds: [{ value: [], disabled: true }, Validators.required],
       returnDate: [new Date(), Validators.required],
       returnReason: ['', Validators.required],
@@ -558,7 +561,7 @@ export class ReturnItemsFormComponent implements OnInit, AfterViewInit, OnDestro
     this.selectedGsrnIds = [];
     this.gsrnSheets = [];
     this.gsrnDetails.clear();
-    this.returnForm.patchValue({ gsrnIds: [] });
+    this.returnForm.patchValue({ gsrnIds: [], itemGroupId: null });
     this.returnForm.updateValueAndValidity();
     this.cdr.markForCheck();
     this.cdr.detectChanges();
@@ -567,8 +570,9 @@ export class ReturnItemsFormComponent implements OnInit, AfterViewInit, OnDestro
   onGsrnOptionsSelect(options: any[]): void {
     this.selectedGsrns = options || [];
     const ids = (options || []).map(o => o.id || o.value).filter(Boolean);
+    const itemGroupId = (options || []).find(o => o.itemGroupId)?.itemGroupId || null;
     this.selectedGsrnIds = ids;
-    this.returnForm.patchValue({ gsrnIds: ids });
+    this.returnForm.patchValue({ gsrnIds: ids, ...(itemGroupId ? { itemGroupId } : {}) });
     this.returnForm.get('gsrnIds')?.updateValueAndValidity();
     this.returnForm.updateValueAndValidity();
     this.syncGsrnSheetsWithSelectedIds(ids, options);
@@ -577,7 +581,8 @@ export class ReturnItemsFormComponent implements OnInit, AfterViewInit, OnDestro
   onGsrnValuesChange(values: any[]): void {
     const ids = (values || []).map(v => typeof v === 'object' ? v.id || v.value : v).filter(Boolean);
     this.selectedGsrnIds = ids;
-    this.returnForm.patchValue({ gsrnIds: ids });
+    const itemGroupId = this.selectedGsrns.find(o => o.itemGroupId)?.itemGroupId || null;
+    this.returnForm.patchValue({ gsrnIds: ids, ...(itemGroupId ? { itemGroupId } : {}) });
     this.returnForm.get('gsrnIds')?.updateValueAndValidity();
     this.returnForm.updateValueAndValidity();
     this.syncGsrnSheetsWithSelectedIds(ids, this.selectedGsrns);
@@ -611,9 +616,11 @@ export class ReturnItemsFormComponent implements OnInit, AfterViewInit, OnDestro
         const deliveryChallan = opt?.deliveryChallan || '';
         const invoice = opt?.invoice || '';
         const label = this.formatDocumentLabel(opt) || `Doc #${id}`;
+        const itemGroupId = opt?.itemGroupId || '';
         const newSheet: GsrnSheet = {
           id,
           gsrnNumber: opt?.gsrnNumber || label,
+          itemGroupId,
           deliveryChallan,
           invoice,
           poNumber: poNum,
@@ -690,6 +697,7 @@ export class ReturnItemsFormComponent implements OnInit, AfterViewInit, OnDestro
           if (sheet) {
             sheet.isLoading = false;
             sheet.branchId = gsrn.branchId || gsrn.branch?.id || '';
+            sheet.itemGroupId = gsrn.itemGroupId || sheet.itemGroupId || '';
             sheet.gsrnNumber = gsrn.gsrnNumber || sheet.gsrnNumber;
             sheet.deliveryChallan = gsrn.deliveryChallan || sheet.deliveryChallan;
             sheet.invoice = gsrn.invoice || sheet.invoice;
@@ -748,7 +756,7 @@ export class ReturnItemsFormComponent implements OnInit, AfterViewInit, OnDestro
       const rate = Number(detail.gsrnRate ?? detail.unitRate ?? detail.rate ?? 0);
       const uom = detail.gsrnUom || detail.poUom || detail.uom || 'Each';
       const make = detail.make || detail.item?.make?.nameCode || detail.item?.make || '';
-      const itemGroupId = detail.itemGroupId || detail.item?.itemGroupId || detail.itemGroup?.id || '';
+      const itemGroupId = detail.itemGroupId || detail.item?.itemGroupId || detail.itemGroup?.id || gsrn.itemGroupId || '';
       const itemSubGroupId = detail.itemSubGroupId || detail.item?.itemSubGroupId || detail.itemSubGroup?.id || '';
       const itemSubGroupName = detail.itemSubGroup?.nameCode || '';
       const itemLabel = detail.itemLabel || detail.item?.nameCode || detail.itemDescription || 'Unknown Item';
@@ -959,7 +967,7 @@ export class ReturnItemsFormComponent implements OnInit, AfterViewInit, OnDestro
     const rate = Number(sheet.selectedGSRNItem.rate) || 0;
     const amount = returnQty * rate;
     const gsrnDetailId = sheet.selectedGSRNItem.gsrnDetailId || '';
-    const itemGroupId = sheet.selectedGSRNItem.itemGroupId || '';
+    const itemGroupId = sheet.selectedGSRNItem.itemGroupId || sheet.itemGroupId || this.returnForm.get('itemGroupId')?.value || '';
     const itemSubGroupId = sheet.selectedGSRNItem.itemSubGroupId || '';
     const deliveryChallan = sheet.deliveryChallan || sheet.selectedGSRNItem.deliveryChallan || '';
     const invoice = sheet.invoice || sheet.selectedGSRNItem.invoice || '';
@@ -1253,7 +1261,7 @@ export class ReturnItemsFormComponent implements OnInit, AfterViewInit, OnDestro
       gsrnDetailId: [row.gsrnDetailId || row.id || ''],
       deliveryChallan: [row.deliveryChallan || ''],
       invoice: [row.invoice || ''],
-      itemGroupId: [row.itemGroupId || row.item?.itemGroupId || ''],
+      itemGroupId: [row.itemGroupId || row.item?.itemGroupId || row.itemGroup?.id || this.gsrnSheets.find(s => s.id === (row.sheetId || row.gsrnId))?.itemGroupId || this.returnForm.get('itemGroupId')?.value || ''],
       itemSubGroupId: [row.itemSubGroupId || row.item?.itemSubGroupId || ''],
       itemId: [row.itemId || row.item?.id || null, Validators.required],
       itemLabel: [itemLabel],
@@ -1343,6 +1351,7 @@ export class ReturnItemsFormComponent implements OnInit, AfterViewInit, OnDestro
     this.returnForm.patchValue({
       vendorId: data.vendorId || vendorObj?.id || null,
       branchId: data.branchId || branchObj?.id || null,
+      itemGroupId: data.itemGroupId || null,
       gsrnIds: gsrnIds,
       returnDate: data.returnDate ? new Date(data.returnDate) : new Date(),
       returnReason: data.returnReason || '',
@@ -1393,7 +1402,7 @@ export class ReturnItemsFormComponent implements OnInit, AfterViewInit, OnDestro
           gsrnDetailId: val.gsrnDetailId || row.gsrnDetailId || row.id || '',
           deliveryChallan: val.deliveryChallan || sheet.deliveryChallan || '',
           invoice: val.invoice || sheet.invoice || '',
-          itemGroupId: val.itemGroupId || '',
+          itemGroupId: val.itemGroupId || sheet.itemGroupId || data.itemGroupId || '',
           itemSubGroupId: val.itemSubGroupId || '',
           itemId: val.itemId,
           itemLabel: val.itemLabel || val.itemDescription || '',
@@ -1479,6 +1488,12 @@ export class ReturnItemsFormComponent implements OnInit, AfterViewInit, OnDestro
             return;
           }
 
+          const rowItemGroupId = val.itemGroupId
+            || sheet.itemGroupId
+            || this.returnForm.get('itemGroupId')?.value
+            || this.selectedGsrns.find(g => g.itemGroupId)?.itemGroupId
+            || '';
+
           returnItems.push({
             srNo: srCounter++,
             gsrnId: sheet.id || val.gsrnId,
@@ -1486,7 +1501,7 @@ export class ReturnItemsFormComponent implements OnInit, AfterViewInit, OnDestro
             gsrnDetailId: val.gsrnDetailId || '',
             deliveryChallan: val.deliveryChallan || sheet.deliveryChallan || '',
             invoice: val.invoice || sheet.invoice || '',
-            itemGroupId: val.itemGroupId || '',
+            itemGroupId: rowItemGroupId,
             itemSubGroupId: val.itemSubGroupId || '',
             itemId: val.itemId,
             itemCode: val.itemCode || '',
@@ -1520,11 +1535,18 @@ export class ReturnItemsFormComponent implements OnInit, AfterViewInit, OnDestro
       || localStorage.getItem('branch')
       || '';
 
+    const headerItemGroupId = formRaw.itemGroupId
+      || this.selectedGsrns.find(g => g.itemGroupId)?.itemGroupId
+      || this.gsrnSheets.find(s => s.itemGroupId)?.itemGroupId
+      || returnItems.find(item => item.itemGroupId)?.itemGroupId
+      || null;
+
     const returnDateISO = formRaw.returnDate ? new Date(formRaw.returnDate).toISOString() : new Date().toISOString();
 
     const payload: any = {
       vendorId: formRaw.vendorId,
       branchId: branchId,
+      itemGroupId: headerItemGroupId,
       returnDate: returnDateISO,
       returnReason: formRaw.returnReason || '',
       description: formRaw.description || '',
@@ -1566,6 +1588,7 @@ export class ReturnItemsFormComponent implements OnInit, AfterViewInit, OnDestro
       returnDate: new Date(),
       vendorId: null,
       branchId: null,
+      itemGroupId: null,
       gsrnIds: []
     });
     this.returnForm.get('branchId')?.enable();
