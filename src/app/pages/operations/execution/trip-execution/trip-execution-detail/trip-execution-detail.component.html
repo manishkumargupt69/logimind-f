@@ -234,8 +234,6 @@
           <app-sortable-filter-table
             [data]="filteredScannedGhuList"
             [columns]="ghuScannedColumns"
-            [actionTemplate]="scannedActionTpl"
-            [actionHeader]="t('label.actions', 'Actions')"
             [cellTemplates]="{'checkbox': scannedCheckboxTpl, 'ghuNameCode': ghuNameCodeTpl, 'ghuNumber': ghuNumberTpl, 'cnNumber': ghuCnNumberTpl}"
             [headerCheckboxState]="getUnsavedScannedCount() > 0 && selectedScannedGhus().size === getUnsavedScannedCount()"
             [headerCheckboxDisabled]="getUnsavedScannedCount() === 0"
@@ -250,20 +248,15 @@
 
           <!-- Cell Templates for Scanned GHU -->
           <ng-template #scannedCheckboxTpl let-row>
-            <div class="text-center">
+            <div class="flex items-center gap-2 pl-2">
               <p-checkbox [binary]="true" [ngModel]="selectedScannedGhus().has(row.ghuNumber)" (onChange)="toggleScannedGhu(row.ghuNumber, $event.checked)" [disabled]="isCnSaved(row.cnNumber, ghuViewMode())"></p-checkbox>
-            </div>
-          </ng-template>
-          
-          <ng-template #scannedActionTpl let-row>
-            <div class="flex justify-center items-center gap-1">
-              <button type="button" class="p-button p-component p-button-icon-only p-button-warning p-button-sm"
+              <button type="button" class="p-button p-component p-button-icon-only p-button-warning p-button-sm h-6 w-6"
                 [pTooltip]="t('buttons.damagePilferage', 'Damage / Pilferage')" (click)="openDepsDialog(row.ghuNumber, row.cnNumber, 'Damage')">
-                <i class="p-button-icon pi pi-exclamation-triangle"></i>
+                <i class="p-button-icon pi pi-exclamation-triangle" style="font-size: 0.75rem;"></i>
               </button>
-              <button type="button" class="p-button p-component p-button-icon-only p-button-warning p-button-sm"
+              <button type="button" class="p-button p-component p-button-icon-only p-button-warning p-button-sm h-6 w-6"
                 [pTooltip]="t('buttons.history', 'History')" (click)="openGhuHistory(row.ghuNumber, row.cnNumber)">
-                <i class="p-button-icon pi pi-history"></i>
+                <i class="p-button-icon pi pi-history" style="font-size: 0.75rem;"></i>
               </button>
             </div>
           </ng-template>

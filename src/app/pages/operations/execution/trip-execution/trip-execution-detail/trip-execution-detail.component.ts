@@ -266,7 +266,7 @@ export class TripExecutionDetailComponent implements OnInit {
   ];
 
   ghuScannedColumns: SortableFilterColumn[] = [
-    { key: 'checkbox', type: 'checkbox', showHeaderCheckbox: true, header: '', minWidth: '50px', align: 'center', sortable: false, filterable: false },
+    { key: 'checkbox', type: 'checkbox', showHeaderCheckbox: true, header: '', minWidth: '110px', align: 'left', sortable: false, filterable: false },
     { key: 'ghuNameCode', header: 'GHU Name', minWidth: '180px' },
     { key: 'ghuNumber', header: 'GHU Sl.', minWidth: '120px' },
     { key: 'cnNumber', header: 'CN Number', minWidth: '120px' }
