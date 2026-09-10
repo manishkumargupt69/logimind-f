@@ -8,7 +8,7 @@ import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.comp
 import { LazyMultiselectDropdownComponent } from '@/shared/lazy-multiselect-dropdown/lazy-multiselect-dropdown.component';
 import { ApiClientService } from '@/core/api/api-client.service';
 import { UtilityService } from '@/layout/service/utility.service';
-import { JOB_SHEET_WORK_ITEMS_ENDPOINTS, MASTER_MECHANIC, ITEM_WORK_SUB_GROUP, ITEM_SEARCH_ENDPOINTS, JOB_SHEET_MANAGMENT_ENDPOINTS } from '@/apiEndPoint';
+import { JOB_SHEET_WORK_ITEMS_ENDPOINTS, MASTER_MECHANIC, ITEM_WORK_SUB_GROUP, JOB_SHEET_MANAGMENT_ENDPOINTS } from '@/apiEndPoint';
 import type { ColDef } from 'ag-grid-community';
 import { primeNgModules } from '@/importPrimeNg';
 import { TranslationService } from '@/core/i18n/translation.service';
@@ -76,7 +76,7 @@ export class AssignMechanicComponent implements OnInit {
   assignWorkItemConfig = {
     endpoint: JOB_SHEET_WORK_ITEMS_ENDPOINTS.LIST,
     payload: {
-      limit: 100, sortBy: 'createdAt', sortOrder: 'desc', select: {}
+      limit: 100, sortBy: 'createdAt', sortOrder: 'desc', select: {}, reAssign: false
     },
     optionLabel: 'workItem.itemName',
     optionValue: 'workItemId',
@@ -86,28 +86,17 @@ export class AssignMechanicComponent implements OnInit {
 
   // Work Item Dropdown Config for Reassign Tab (Tab 2)
   reassignWorkItemConfig = {
-    endpoint: ITEM_SEARCH_ENDPOINTS.GET_ALL,
+    endpoint: JOB_SHEET_WORK_ITEMS_ENDPOINTS.LIST,
     payload: {
-      page: 1,
-      limit: 10,
-      sortBy: 'nameCode',
-      sortOrder: 'asc',
-      select: {
-        id: true,
-        nameCode: true,
-        itemName: true,
-        itemCode: true,
-        workSubGroupId: true
-      },
-      filters: {
-        workSubGroupId: {
-          not: null
-        }
-      }
+      limit: 100,
+      sortBy: 'createdAt',
+      sortOrder: 'desc',
+      select: {},
+      reAssign: true
     },
-    optionLabel: 'nameCode',
-    optionValue: 'id',
-    labelField: 'nameCode',
+    optionLabel: 'workItem.itemName',
+    optionValue: 'workItemId',
+    labelField: 'workItem.itemName',
     placeholder: 'Select Work Item'
   };
 
@@ -172,7 +161,8 @@ export class AssignMechanicComponent implements OnInit {
     const filters: any = {
       status: {
         codeValue: {
-          not: "Operationally Closed"
+          notIn: ["Operationally Closed", "Cancelled", "Draft"]
+
         }
       }
     };
@@ -336,6 +326,7 @@ export class AssignMechanicComponent implements OnInit {
     };
 
     if (this.activeTab === 'reassign') {
+      payload.reAssign = true;
       payload.include = {
         mechanic: {
           select: {
@@ -369,9 +360,7 @@ export class AssignMechanicComponent implements OnInit {
       };
     }
 
-    const endpoint = this.activeTab === 'reassign'
-      ? JOB_SHEET_WORK_ITEMS_ENDPOINTS.JOB_SHEETS_REASSIGN_MECHANIC
-      : JOB_SHEET_WORK_ITEMS_ENDPOINTS.JOB_SHEETS;
+    const endpoint = JOB_SHEET_WORK_ITEMS_ENDPOINTS.JOB_SHEETS;
 
     this.apiClient.post(endpoint, payload).subscribe({
       next: (res: any) => {
@@ -418,7 +407,7 @@ export class AssignMechanicComponent implements OnInit {
   }
 
   assignMechanic(): void {
-    if (!this.selectedMechanicIds || !this.selectedMechanicIds.length || !this.selectedMechanicsFullData.length) {
+    if (!this.selectedMechanicIds || !this.selectedMechanicIds.length) {
       this.utilityService.showError(this.t('errorMessages.selectMechanicToAssign', 'Please select a mechanic to assign'));
       return;
     }
@@ -428,25 +417,16 @@ export class AssignMechanicComponent implements OnInit {
       return;
     }
 
-    const jobSheetIds = this.selectedJobSheets.map(js => js.jobSheetId || js.jobSheet?.id || js.id);
-    const mechanics = this.selectedMechanicsFullData.map(m => ({
-      mechanicId: m.id,
-      name: m.rawName || m.name || '',
-      email: m.email || '',
-      phone: m.phone || '',
-      mechanicType: m.mechanicType?.codeValue || 'Own',
-      workSubGroupId: this.selectedWorkItemFullData?.workSubGroupId ||
-        this.selectedWorkItemFullData?.workSubGroup?.id ||
-        m.skillMatrix?.[0]?.workSubGroupId || null,
-      workSubGroupName: this.selectedWorkItemFullData?.workSubGroup?.itemWorkSubGroup?.codeValue ||
-        this.selectedWorkItemFullData?.workSubGroup?.description ||
-        m.skillMatrix?.[0]?.workSubGroup?.itemWorkSubGroup?.codeValue || null,
-      workItemId: this.selectedWorkItemId
+    const mechanics = this.selectedMechanicIds.map(id => ({ mechanicId: id }));
+
+    const assignments = this.selectedJobSheets.map(js => ({
+      jobSheetId: js.jobSheetId || js.jobSheet?.id || js.id,
+      workItemId: js.workItemId || js.workItem?.id || this.selectedWorkItemId,
+      mechanics
     }));
 
     const payload = {
-      jobSheetIds,
-      mechanics
+      assignments
     };
 
     this.apiClient.post(JOB_SHEET_WORK_ITEMS_ENDPOINTS.ASSIGN_MECHANIC, payload).subscribe({
@@ -455,15 +435,17 @@ export class AssignMechanicComponent implements OnInit {
         this.showMechanicDialog = false;
         this.getJobSheets();
         this.selectedJobSheets = [];
+        this.cdr.markForCheck();
       },
       error: (err: any) => {
         this.utilityService.showError(err?.error?.message || this.t('info.mechanicAssignedError', 'Failed to assign Mechanic'));
+        this.cdr.markForCheck();
       }
     });
   }
 
   reassignMechanic(): void {
-    if (!this.selectedMechanicId || !this.selectedMechanicFullData) {
+    if (!this.selectedMechanicId && !this.selectedMechanicFullData?.id) {
       this.utilityService.showError(this.t('errorMessages.selectMechanicToReassign', 'Please select a new mechanic to reassign'));
       return;
     }
@@ -473,21 +455,15 @@ export class AssignMechanicComponent implements OnInit {
       return;
     }
 
+    const mechanicId = this.selectedMechanicId || this.selectedMechanicFullData?.id;
+    const remarks = this.reassignReason || '';
+
     const reassignRequests = this.selectedJobSheets.map(js => {
-      const assignmentId = js.assignmentId || js.id || js.jobSheetMechanicId || js.jobSheetId;
+      const assignmentId = js.id || js.assignmentId;
       const payload = {
         assignmentId,
-        newMechanic: {
-          mechanicId: this.selectedMechanicFullData.id,
-          mechanicType: this.selectedMechanicFullData.mechanicType?.codeValue || 'Internal',
-          name: this.selectedMechanicFullData.rawName || this.selectedMechanicFullData.name || '',
-          email: this.selectedMechanicFullData.email || '',
-          phone: this.selectedMechanicFullData.phone || '',
-          workSubGroupId: this.selectedWorkItemFullData?.workSubGroupId ||
-            this.selectedWorkItemFullData?.workSubGroup?.id ||
-            this.selectedMechanicFullData.skillMatrix?.[0]?.workSubGroupId || null
-        },
-        reason: this.reassignReason || ''
+        mechanicId,
+        remarks
       };
       return this.apiClient.post(JOB_SHEET_WORK_ITEMS_ENDPOINTS.REASSIGN_MECHANIC, payload);
     });
@@ -498,9 +474,11 @@ export class AssignMechanicComponent implements OnInit {
         this.showMechanicDialog = false;
         this.getJobSheets();
         this.selectedJobSheets = [];
+        this.cdr.markForCheck();
       },
       error: (err: any) => {
         this.utilityService.showError(err?.error?.message || this.t('info.mechanicReassignedError', 'Failed to reassign Mechanic'));
+        this.cdr.markForCheck();
       }
     });
   }
@@ -561,56 +539,35 @@ export class AssignMechanicComponent implements OnInit {
 
   addMechanic(): void {
     const jobSheetId = this.selectedAddJobSheetId || this.selectedAddJobSheetData?.id || this.selectedAddJobSheetData?.jobSheetId;
-    if (!jobSheetId && !this.selectedAddJobSheetAssignmentId) {
+    if (!jobSheetId) {
       this.utilityService.showError(this.t('errorMessages.selectJobSheet', 'Please select a Job Sheet'));
       return;
     }
 
-    if (!this.selectedAddMechanicIds || !this.selectedAddMechanicIds.length || !this.selectedAddMechanicsFullData.length) {
-      this.utilityService.showError(this.t('errorMessages.selectMechanicToAdd', 'Please select a mechanic to add'));
-      return;
-    }
-
-    const assignmentId = this.selectedWorkItemId ||
+    const workItemId = this.selectedWorkItemId ||
       this.selectedReassignWorkItemId ||
       this.selectedWorkItemFullData?.id ||
       this.selectedWorkItemFullData?.workItemId;
 
-    if (!assignmentId) {
+    if (!workItemId) {
       this.utilityService.showError(this.t('errorMessages.selectWorkItemFirst', 'Please select a Work Item first'));
       return;
     }
 
-    const matchedRow = (this.rowData || []).find((r: any) =>
-      (r.jobSheetId === jobSheetId) || (r.jobSheet?.id === jobSheetId) || (r.id === jobSheetId)
-    );
+    if (!this.selectedAddMechanicIds || !this.selectedAddMechanicIds.length) {
+      this.utilityService.showError(this.t('errorMessages.selectMechanicToAdd', 'Please select a mechanic to add'));
+      return;
+    }
 
-    const newMechanics = this.selectedAddMechanicsFullData.map(mechanic => {
-      const targetWorkSubGroupId = matchedRow?.workSubGroupId ||
-        matchedRow?.workSubGroup?.id ||
-        this.selectedAddJobSheetData?.workSubGroupId ||
-        this.selectedAddJobSheetData?.workSubGroup?.id ||
-        this.selectedWorkItemFullData?.workSubGroupId ||
-        this.selectedWorkItemFullData?.workSubGroup?.id ||
-        mechanic.skillMatrix?.[0]?.workSubGroupId || null;
-
-      return {
-        mechanicId: mechanic.id,
-        mechanicType: mechanic.mechanicType?.codeValue || 'Internal',
-        name: mechanic.rawName || mechanic.name || '',
-        email: mechanic.email || '',
-        phone: mechanic.phone || '',
-        workSubGroupId: targetWorkSubGroupId
-      };
-    });
+    const mechanics = this.selectedAddMechanicIds.map((id: string) => ({ mechanicId: id }));
 
     const payload = {
-      assignmentId: assignmentId,
-      newMechanic: newMechanics,
-      reason: this.addMechanicReason || ''
+      jobSheetId,
+      workItemId,
+      mechanics
     };
 
-    this.apiClient.post(JOB_SHEET_WORK_ITEMS_ENDPOINTS.REASSIGN_MECHANIC, payload).subscribe({
+    this.apiClient.post(JOB_SHEET_WORK_ITEMS_ENDPOINTS.ADD_MECHANIC, payload).subscribe({
       next: () => {
         this.utilityService.showSuccess(this.t('info.mechanicAddedSuccess', 'Mechanic added successfully'));
         this.showAddMechanicDialog = false;
