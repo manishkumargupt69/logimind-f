@@ -1,5 +1,5 @@
 import { TranslationService } from '@/core/i18n/translation.service';
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, inject, signal, computed, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, OnDestroy, inject, signal, computed, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
@@ -19,7 +19,7 @@ import { TagModule } from 'primeng/tag';
 import { DropdownModule } from 'primeng/dropdown';
 import { SelectButtonModule } from 'primeng/selectbutton';
 import { CheckboxModule } from 'primeng/checkbox';
-import { finalize } from 'rxjs';
+import { finalize, Subscription } from 'rxjs';
 import { FileUploadComponent, FileUploadConfig, UploadedFile } from '@/shared/components/file-upload';
 import { SimpleDocumentUploadComponent } from '@/shared/components/simple-document-upload/simple-document-upload.component';
 import { ExecutionService } from '../../execution.service';
@@ -30,6 +30,7 @@ import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.comp
 import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
 import { TripPodUploadDialogComponent } from './components/trip-pod-upload-dialog/trip-pod-upload-dialog.component';
 import { TripTranshipmentComponent } from '@/shared/components/trip-transhipment/trip-transhipment.component';
+import { ScannerService } from '@/core/services/scanner.service';
 
 type TripExecutionActionType = 'ARRIVE' | 'LOAD' | 'UNLOAD' | 'DEPARTURE';
 
@@ -235,7 +236,7 @@ export interface ExcessGhuItem {
   styleUrl: './trip-execution-detail.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class TripExecutionDetailComponent implements OnInit {
+export class TripExecutionDetailComponent implements OnInit, OnDestroy {
   private translationService = inject(TranslationService);
   private utilityService = inject(UtilityService);
   private route = inject(ActivatedRoute);
@@ -247,9 +248,18 @@ export class TripExecutionDetailComponent implements OnInit {
   private confirmationService = inject(ConfirmationService);
   private cdr = inject(ChangeDetectorRef);
 
+  private scannerService = inject(ScannerService);
+
   tripId: string | null = null;
   selectedTrip: any = null;
   loadingTrip = signal<boolean>(false);
+
+  isScanningActive = signal<boolean>(false);
+  scannerStatus = signal<'Stopped' | 'Ready' | 'Processing'>('Stopped');
+  lastScannedGhu = signal<string | null>(null);
+  private scanQueue: string[] = [];
+  private isProcessingScan = false;
+  private scannerSubscription: Subscription | null = null;
 
   // --- New Table Columns ---
   cnColumns: SortableFilterColumn[] = [
@@ -532,6 +542,10 @@ export class TripExecutionDetailComponent implements OnInit {
         this.fetchTripDetails(this.tripId!);
       }
     }
+
+    this.scannerSubscription = this.scannerService.getScanObservable().subscribe(serial => {
+      this.handleScan(serial);
+    });
   }
 
   loadDepsQuickCodes(): void {
@@ -2555,8 +2569,39 @@ export class TripExecutionDetailComponent implements OnInit {
     }
 
     if (this.isBulkGhuAction()) {
-      if (this.bulkScannedGhusForAction().length === 0) {
+      const scannedList = this.bulkScannedGhusForAction();
+      if (scannedList.length === 0) {
         this.utilityService.showWarn(this.t('errorMessages.noGhusScanned', 'Please scan at least one GHU first.'));
+        return false;
+      }
+
+      const cnGroups = new Map<string, { hasRealGhu: boolean }>();
+      scannedList.forEach(g => {
+        if (!cnGroups.has(g.cnNumber)) cnGroups.set(g.cnNumber, { hasRealGhu: false });
+        if (g.ghuNumber && g.ghuNumber !== '-') {
+          cnGroups.get(g.cnNumber)!.hasRealGhu = true;
+        }
+      });
+      this.excessGhuRows().forEach(e => {
+        if (e.cnNumber && cnGroups.has(e.cnNumber)) {
+          if (e.ghuSl && e.ghuSl.trim() !== '') {
+            cnGroups.get(e.cnNumber)!.hasRealGhu = true;
+          }
+        }
+      });
+
+      let missingGhuCn: string | null = null;
+      cnGroups.forEach((data, cn) => {
+        if (!data.hasRealGhu) {
+          missingGhuCn = cn;
+        }
+      });
+
+      if (missingGhuCn) {
+        const isLoad = actionInput.actionType === 'LOAD';
+        const msgKey = isLoad ? 'errorMessages.atLeastOneGhuRequiredToLoad' : 'errorMessages.atLeastOneGhuRequiredToUnload';
+        const fallbackMsg = isLoad ? 'Please select at least one GHU to load.' : 'Please select at least one GHU to unload.';
+        this.utilityService.showWarn(this.t(msgKey, fallbackMsg));
         return false;
       }
 
@@ -2654,17 +2699,23 @@ export class TripExecutionDetailComponent implements OnInit {
       return false;
     }
 
+    const missingGhuRow = rowsToSubmit.find((itemForm) => {
+      const cnNumber = itemForm.controls.cnNumber.value;
+      const selectedGhus = this.selectedGhusByCn.get(cnNumber);
+      const excessRows = this.excessGhuRows().filter(e => e.cnNumber === cnNumber);
+      const totalGhus = (selectedGhus ? selectedGhus.size : 0) + excessRows.length;
+      const values = this.getActionRowValues(itemForm, cnActionType);
+      return totalGhus === 0 || values.qtyValue == null || Number(values.qtyValue) <= 0;
+    });
+
+    if (missingGhuRow) {
+      const msgKey = cnActionType === 'LOAD' ? 'errorMessages.atLeastOneGhuRequiredToLoad' : 'errorMessages.atLeastOneGhuRequiredToUnload';
+      const fallbackMsg = cnActionType === 'LOAD' ? 'Please select at least one GHU to load.' : 'Please select at least one GHU to unload.';
+      this.utilityService.showWarn(this.t(msgKey, fallbackMsg));
+      return false;
+    }
+
     if (cnActionType === 'LOAD') {
-      const zeroQtyRow = rowsToSubmit.find((itemForm) => {
-        const values = this.getActionRowValues(itemForm, 'LOAD');
-        return values.qtyValue == null || Number(values.qtyValue) <= 0;
-      });
-      if (zeroQtyRow) {
-        this.utilityService.showWarn(
-          this.t('errorMessages.atLeastOneGhuRequiredToLoad', 'Please select at least one GHU to load.')
-        );
-        return false;
-      }
       return true;
     }
 
@@ -2943,7 +2994,7 @@ export class TripExecutionDetailComponent implements OnInit {
           const ghuList = this.currentSegmentGhuList();
           ghuSet.forEach(ghuNumber => {
             const matched = ghuList.find(g => g.ghuNumber === ghuNumber && g.cnNumber === cnNumber);
-            if (matched) {
+            if (matched && matched.ghuNumber !== '-') {
               ghus.push({
                 cnId: matched.cnId,
                 ghuId: matched.ghuId,
@@ -3049,7 +3100,7 @@ export class TripExecutionDetailComponent implements OnInit {
         const ghuList = this.currentSegmentGhuList();
         ghuSet.forEach(ghuNumber => {
           const matched = ghuList.find(g => g.ghuNumber === ghuNumber && g.cnNumber === cnNumber);
-          if (matched) {
+          if (matched && matched.ghuNumber !== '-') {
             ghus.push({
               cnId: matched.cnId,
               ghuId: matched.ghuId,
@@ -3325,5 +3376,76 @@ export class TripExecutionDetailComponent implements OnInit {
 
   goBack(): void {
     this.router.navigate(['/operations/execution/trip-execution']);
+  }
+
+  ngOnDestroy(): void {
+    if (this.scannerSubscription) {
+      this.scannerSubscription.unsubscribe();
+    }
+    this.scannerService.stop();
+  }
+
+  toggleScanner(): void {
+    if (this.isScanningActive()) {
+      this.scannerService.stop();
+      this.isScanningActive.set(false);
+      this.scannerStatus.set('Stopped');
+    } else {
+      this.scannerService.start();
+      this.isScanningActive.set(true);
+      this.scannerStatus.set('Ready');
+    }
+    this.cdr.markForCheck();
+  }
+
+  private handleScan(serial: string): void {
+    if (!serial) return;
+    this.scanQueue.push(serial.trim());
+    if (!this.isProcessingScan) {
+      this.processNextScan();
+    }
+  }
+
+  private async processNextScan(): Promise<void> {
+    if (this.scanQueue.length === 0) {
+      this.isProcessingScan = false;
+      this.scannerStatus.set('Ready');
+      this.cdr.markForCheck();
+      return;
+    }
+
+    this.isProcessingScan = true;
+    this.scannerStatus.set('Processing');
+    this.cdr.markForCheck();
+
+    const input = this.scanQueue.shift();
+    if (input) {
+      const mode = this.ghuViewMode();
+      const exists = this.currentSegmentGhuList().find(g => g.ghuNumber === input || g.ghuName === input);
+      
+      if (exists) {
+        if (this.isCnSaved(exists.cnNumber, mode)) {
+          this.utilityService.showWarn(this.t('errorMessages.ghuAlreadySaved', `GHU ${input} is already saved for this action.`));
+        } else if (this.scannedGhusSet().has(exists.ghuNumber)) {
+          this.utilityService.showWarn(this.t('errorMessages.ghuAlreadyScanned', `GHU ${input} is already in the Scanned list.`));
+        } else {
+          const scanned = new Set(this.scannedGhusSet());
+          scanned.add(exists.ghuNumber);
+          this.scannedGhusSet.set(scanned);
+          this.lastScannedGhu.set(exists.ghuNumber);
+          
+          const pending = new Set(this.selectedPendingGhus());
+          if (pending.has(exists.ghuNumber)) {
+            pending.delete(exists.ghuNumber);
+            this.selectedPendingGhus.set(pending);
+          }
+        }
+      } else {
+        this.utilityService.showWarn(this.t('errorMessages.ghuNotFound', `GHU ${input} not found in this segment.`));
+      }
+    }
+
+    await new Promise(resolve => setTimeout(resolve, 50));
+    this.processNextScan();
   }
 }
