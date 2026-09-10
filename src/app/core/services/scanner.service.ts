@@ -10,7 +10,7 @@ export class ScannerService implements OnDestroy {
   private buffer = '';
   private isScanning = false;
   // Increased to 500ms to allow manual keyboard testing. For strict scanner-only, use 50-100ms.
-  private readonly TIMEOUT_MS = 500;
+  private readonly TIMEOUT_MS = 5000;
   private lastKeyTime = 0;
   
   private keydownListener: (e: KeyboardEvent) => void;
