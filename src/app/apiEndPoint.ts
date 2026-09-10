@@ -1298,6 +1298,14 @@ export const JOB_SHEET_DETAIL_ENDPOINTS = {
     GET_ALL: `jobSheet/search-work-items`
 }
 
+export const EXTERNAL_JOB_SHEET_ENDPOINTS = {
+    GET_ALL:    'externalJobSheet/search-externalJobSheet',
+    GET_DETAIL: 'externalJobSheet/details-externalJobSheet',
+    ADD:        'externalJobSheet/add-externalJobSheet',
+    UPDATE:     'externalJobSheet/update-externalJobSheet',
+    DELETE:     'externalJobSheet/delete-externalJobSheet',
+}
+
 export const ITEM_WORK_GROUP = {
     GET_ALL: `itemWorkGroup/search-itemWorkGroup`,
     GET_DETAIL: `itemWorkGroup/details-itemWorkGroup`,
