@@ -256,10 +256,12 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
 
   isScanningActive = signal<boolean>(false);
   scannerStatus = signal<'Stopped' | 'Ready' | 'Processing'>('Stopped');
+  isScannerAttached = signal<boolean>(false);
   lastScannedGhu = signal<string | null>(null);
   private scanQueue: string[] = [];
   private isProcessingScan = false;
   private scannerSubscription: Subscription | null = null;
+  private deviceAttachedSubscription: Subscription | null = null;
 
   // --- New Table Columns ---
   cnColumns: SortableFilterColumn[] = [
@@ -546,7 +548,14 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     this.scannerSubscription = this.scannerService.getScanObservable().subscribe(serial => {
       this.handleScan(serial);
     });
+
+    this.deviceAttachedSubscription = this.scannerService.getDeviceAttachedObservable().subscribe(attached => {
+      this.isScannerAttached.set(attached);
+      this.cdr.markForCheck();
+    });
   }
+
+
 
   loadDepsQuickCodes(): void {
     // Load Severity
@@ -3382,20 +3391,43 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     if (this.scannerSubscription) {
       this.scannerSubscription.unsubscribe();
     }
+    if (this.deviceAttachedSubscription) {
+      this.deviceAttachedSubscription.unsubscribe();
+    }
     this.scannerService.stop();
   }
 
-  toggleScanner(): void {
+  async toggleScanner(): Promise<void> {
     if (this.isScanningActive()) {
       this.scannerService.stop();
       this.isScanningActive.set(false);
       this.scannerStatus.set('Stopped');
+      this.cdr.markForCheck();
+      
+      if (this.isScannerAttached()) {
+        this.confirmationService.confirm({
+          message: this.t('dialogs.confirmDisconnectScanner', 'Do you also want to disconnect the scanner device?'),
+          header: this.t('dialogs.disconnectScanner', 'Disconnect Scanner'),
+          icon: 'pi pi-exclamation-triangle',
+          accept: async () => {
+            await this.scannerService.disconnectScanner();
+            this.cdr.markForCheck();
+          }
+        });
+      }
     } else {
+      if (!this.isScannerAttached()) {
+        const granted = await this.scannerService.requestScannerPermission();
+        if (!granted) {
+          this.utilityService.showWarn(this.t('errorMessages.scannerNotConnected', 'Scanner is not connected. Please connect a scanner first.'));
+          return;
+        }
+      }
       this.scannerService.start();
       this.isScanningActive.set(true);
       this.scannerStatus.set('Ready');
+      this.cdr.markForCheck();
     }
-    this.cdr.markForCheck();
   }
 
   private handleScan(serial: string): void {

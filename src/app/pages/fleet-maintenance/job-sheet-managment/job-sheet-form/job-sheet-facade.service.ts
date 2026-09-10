@@ -443,6 +443,7 @@ export class JobSheetFacadeService {
       additional: item.additional,
       isPreventive: item.isPreventive ?? false,
       isRemoved: item.isRemoved ?? false,
+      isDriverComplaint: item.isDriverComplaint ?? false,
       reason: item.reason || null,
       scheduleDetailId: item.scheduleDetailId,
       workGroupId: item.workGroupId,
@@ -455,7 +456,21 @@ export class JobSheetFacadeService {
       overdueDays: item.overdueDays,
       remarks: item.remarks,
       mandatory: item.mandatory,
-      uniqueId: item.uniqueId
+      uniqueId: item.uniqueId,
+      mechanics: (item as any).mechanics?.map((mat: any) => ({
+        id: mat.id || null,
+        mechanicId: mat.mechanicId,
+        name: mat.name,
+        email: mat.email,
+        phone: mat.phone,
+        mechanicType: mat.mechanicType,
+        skillLevel: mat.skillLevel || null,
+        fromDate: mat.fromDate || null,
+        toDate: mat.toDate || null,
+        workSubGroupId: mat.workSubGroupId,
+        workSubGroupName: mat.workSubGroupName,
+        workItemId: mat.workItemId || ""
+      })) || []
     }));
 
     return {
@@ -658,28 +673,6 @@ export class JobSheetFacadeService {
       ...initialValue,
       storeId,
       materialRequirements: formattedMaterials
-    };
-  }
-
-  getStepMechanicPayload(formVal: any, initialValue: any): Partial<JobSheetPayload> | null {
-    const mechanics = formVal.step_mechanic?.mechanics || [];
-    const formattedMechanics: MechanicRequirementItem[] = mechanics.map((mat: any) => ({
-      id: mat.id || null,
-      mechanicId: mat.mechanicId,
-      name: mat.name,
-      email: mat.email,
-      phone: mat.phone,
-      mechanicType: mat.mechanicType,
-      skillLevel: mat.skillLevel || null,
-      fromDate: mat.fromDate || null,
-      toDate: mat.toDate || null,
-      workSubGroupId: mat.workSubGroupId,
-      workSubGroupName: mat.workSubGroupName,
-      workItemId: mat.workItemId || ""
-    }));
-
-    return {
-      mechanics: formattedMechanics
     };
   }
 

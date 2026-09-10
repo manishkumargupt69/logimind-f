@@ -76,7 +76,7 @@
 
           <!-- Step 4: Preventive Maintenance -->
           <div *ngIf="currentStep === 4" class="step-panel" formGroupName="step_preventive">
-            <app-step4-preventive [formArray]="preventiveMaintenances" [pmForm]="store.pmForm" [mechanics]="mechanics"
+            <app-step4-preventive [formArray]="preventiveMaintenances" [pmForm]="store.pmForm"
               [workGroupOptions]="workGroupOptions" [driverComplaints]="driverComplaints"
               [filteredDialogWorkItemOptions]="filteredDialogWorkItemOptions"
               [pmLoading]="pmLoading" [pmScheduleLoaded]="store.pmScheduleLoaded" [showPmFormPanel]="showPmFormPanel"
