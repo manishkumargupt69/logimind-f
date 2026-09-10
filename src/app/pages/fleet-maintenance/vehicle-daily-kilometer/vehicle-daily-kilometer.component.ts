@@ -8,6 +8,8 @@ import { MasterFieldConfigService } from '@/shared/services/master-field-config.
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { Subject, takeUntil } from 'rxjs';
 import { FleetMaintenanceService } from '../fleet-maintenance.service';
+import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 @Component({
   selector: 'app-vehicle-daily-kilometer',
@@ -26,6 +28,9 @@ export class VehicleDailyKilometerComponent implements OnInit, OnDestroy {
   private configService = inject(MasterFieldConfigService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
+  private commonFunctionService = inject(CommonFunctionService);
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -64,7 +69,7 @@ export class VehicleDailyKilometerComponent implements OnInit, OnDestroy {
       sortOrder: this.lastPayload.sortOrder || 'desc',
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
       ...extra,
-      include:{company:{select:{nameCode:true,name:true, id:true}}}
+      include: { company: { select: { nameCode: true, name: true, id: true } } }
     };
   }
 
@@ -97,6 +102,57 @@ export class VehicleDailyKilometerComponent implements OnInit, OnDestroy {
     this.fleetMaintenanceService.getVehicleDailyKilometer(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
+    });
+  }
+
+  async addData() {
+    this.router.navigate(['/fleet-maintenance/vehicle-daily-km-form'], {
+      info: {
+        master: 'vehicleDailyKilometer',
+        initialValue: {},
+        returnUrl: this.router.url
+      }
+    });
+  }
+
+  async editData(row: any) {
+    if (!row) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.selectRowToEdit', 'Please select a row to edit.')
+      );
+      return;
+    }
+    const selected = Array.isArray(row) ? row[0] : row;
+    if (!this.commonFunctionService.canEditByClientId(selected?.clientId)) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.')
+      );
+      return;
+    }
+    this.router.navigate(['/fleet-maintenance/vehicle-daily-km-form'], {
+      info: {
+        master: 'vehicleDailyKilometer',
+        initialValue: selected,
+        returnUrl: this.router.url
+      }
+    });
+  }
+
+  viewData(row: any) {
+    if (!row) {
+      this.fleetMaintenanceService.getVehicleDailyKilometer(this.buildPayload()).subscribe(response => {
+        this.rowData = response?.data?.data || [];
+        this.totalItems = response?.data?.totalRecords || 0;
+      }); return;
+    }
+    const selected = Array.isArray(row) ? row[0] : row;
+    this.router.navigate(['/fleet-maintenance/vehicle-daily-km-form'], {
+      info: {
+        master: 'vehicleDailyKilometer',
+        initialValue: selected,
+        returnUrl: this.router.url,
+        viewOnly: true
+      }
     });
   }
 
