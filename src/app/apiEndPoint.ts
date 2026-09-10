@@ -1299,6 +1299,14 @@ export const JOB_SHEET_DETAIL_ENDPOINTS = {
     GET_ALL: `jobSheet/search-work-items`
 }
 
+export const EXTERNAL_JOB_SHEET_ENDPOINTS = {
+    GET_ALL: 'externalJobSheet/search-externalJobSheet',
+    GET_DETAIL: 'externalJobSheet/details-externalJobSheet',
+    ADD: 'externalJobSheet/add-externalJobSheet',
+    UPDATE: 'externalJobSheet/update-externalJobSheet',
+    DELETE: 'externalJobSheet/delete-externalJobSheet',
+}
+
 export const ITEM_WORK_GROUP = {
     GET_ALL: `itemWorkGroup/search-itemWorkGroup`,
     GET_DETAIL: `itemWorkGroup/details-itemWorkGroup`,
@@ -1389,12 +1397,13 @@ export const JOBSHEET_MECHANIC_WORK = {
 }
 
 export const JOB_SHEET_WORK_ITEMS_ENDPOINTS = {
-    LIST: `jobSheetWorkItems/list`,
-    JOB_SHEETS: `jobSheetWorkItems/jobSheets`,
-    JOB_SHEETS_REASSIGN_MECHANIC: `jobSheetWorkItems/search-assignedMechanics`,
+    LIST: `jobSheetWorkItems/SearchList`,
+    JOB_SHEETS: `jobSheetWorkItems/detailList`,
+    // JOB_SHEETS_REASSIGN_MECHANIC: `jobSheetWorkItems/search-assignedMechanics`,
 
     ASSIGN_MECHANIC: `jobSheetWorkItems/assign-mechanic`,
-    REASSIGN_MECHANIC: `jobSheetWorkItems/reassign-mechanic`
+    REASSIGN_MECHANIC: `jobSheetWorkItems/reassign-mechanic`,
+    ADD_MECHANIC: 'jobSheetWorkItems/add-mechanic'
 }
 
 export const REPAIR_ORDER_MANAGMENT_ENDPOINTS = {

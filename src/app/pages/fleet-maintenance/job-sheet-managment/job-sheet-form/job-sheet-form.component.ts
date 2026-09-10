@@ -203,7 +203,6 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
   get kmRun(): number { return this.store.kmRun; }
   get driverComplaints(): FormArray { return this.store.driverComplaints; }
   get preventiveMaintenances(): FormArray { return this.store.preventiveMaintenances; }
-  get mechanics(): FormArray { return this.store.mechanics; }
   get materials(): FormArray { return this.store.materials; }
   get selectedPreventiveMaintenances(): any[] { return this.store.selectedPreventiveMaintenances; }
 
@@ -490,6 +489,38 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       }
     }
 
+    const pmMechanicsArray = new FormArray<any>([]);
+    if (item?.mechanics && Array.isArray(item.mechanics)) {
+      item.mechanics.forEach((mech: any) => {
+        if (mech.status?.codeValue !== 'Removed') {
+          const matchSkill = (mech.mechanic?.skillMatrix || mech.skillMatrix || []).find((s: any) =>
+            s.workSubGroupId === mech.workSubGroupId ||
+            s.workSubGroup?.itemWorkSubGroupId === mech.workSubGroupId ||
+            s.workSubGroup?.id === mech.workSubGroupId
+          ) || mech.mechanic?.skillMatrix?.[0] || mech.skillMatrix?.[0];
+
+          pmMechanicsArray.push(this.fb.group({
+            id: [mech.id || mech._id || mech.jobSheetMechanicId || null],
+            isSaved: [true],
+            mechanicId: [mech.mechanicId || null, Validators.required],
+            name: [mech.name || mech.mechanic?.name || mech.mechanic?.nameCode || ''],
+            email: [mech.email || mech.mechanic?.email || ''],
+            phone: [mech.phone || mech.mechanic?.phone || ''],
+            mechanicType: [mech.mechanicType || mech.mechanic?.mechanicType?.codeValue || ''],
+            skillLevel: [mech.skillLevel || matchSkill?.skillLevel?.codeValue || matchSkill?.skillLevel || ''],
+            fromDate: [mech.fromDate || matchSkill?.fromDate || null],
+            toDate: [mech.toDate || matchSkill?.toDate || null],
+            workSubGroupId: [mech.workSubGroupId || ''],
+            workSubGroupName: [mech.workSubGroupName || ''],
+            workItemId: [mech.workItemId || workItemId || '']
+          }));
+        }
+      });
+    }
+
+    const isDriverComplaint = item?.isDriverComplaint === true ||
+      (typeof item?.remarks === 'string' && item.remarks.trim().toLowerCase() === 'from driver complaint');
+
     const group = this.fb.group({
       id: [item?.id || null],
       lineNo: [item?.lineNo || (this.preventiveMaintenances.length + 1)],
@@ -497,6 +528,8 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       additional: [item?.additional ?? false],
       isPreventive: [isPreventive],
       isRemoved: [isRemoved],
+      isDriverComplaint: [isDriverComplaint],
+      complaintId: [item?.complaintId || null],
       scheduleDetailId: [item?.scheduleDetailId || sched?.id || null],
       workGroupId: [item?.workGroupId || null, Validators.required],
       workItemId: [workItemId || null, Validators.required],
@@ -516,9 +549,10 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       mandatory: [mandatory],
       workStatus: [item?.workStatus?.codeValue || item?.workStatus?.nameCode || item?.workStatus || ''],
       uniqueId: [uniqueId],
-      audioUrl: [audioUrl],
-      audioBlob: [item?.audioBlob || null]
+      audioBlob: [item?.audioBlob || null],
+      mechanics: pmMechanicsArray
     });
+
     this.preventiveMaintenances.push(group);
     this.cdr.markForCheck();
   }
@@ -581,6 +615,57 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     this.cdr.markForCheck();
   }
 
+  findMatchingComplaintCtrl(pmCtrl: FormGroup): FormGroup | undefined {
+    if (!this.driverComplaints || !this.driverComplaints.controls.length) return undefined;
+
+    const pmUniqueId = pmCtrl.get('uniqueId')?.value;
+    const pmComplaintId = pmCtrl.get('complaintId')?.value;
+    const pmWorkItemId = pmCtrl.get('workItemId')?.value;
+    const pmWorkGroupId = pmCtrl.get('workGroupId')?.value;
+
+    // 1. Match by uniqueId
+    if (pmUniqueId) {
+      const matchByUnique = this.driverComplaints.controls.find(
+        (ctrl) => ctrl.get('uniqueId')?.value && ctrl.get('uniqueId')?.value === pmUniqueId
+      );
+      if (matchByUnique) return matchByUnique as FormGroup;
+    }
+
+    // 2. Match by complaintId
+    if (pmComplaintId) {
+      const matchById = this.driverComplaints.controls.find(
+        (ctrl) => ctrl.get('id')?.value && ctrl.get('id')?.value === pmComplaintId
+      );
+      if (matchById) return matchById as FormGroup;
+    }
+
+    // 3. Match by workItemId (and workItemIds)
+    if (pmWorkItemId) {
+      const matches = this.driverComplaints.controls.filter((ctrl) => {
+        const wiId = ctrl.get('workItemId')?.value;
+        const wiIds = ctrl.get('workItemIds')?.value;
+        return (wiId && String(wiId) === String(pmWorkItemId)) ||
+          (Array.isArray(wiIds) && wiIds.some((id: any) => String(id) === String(pmWorkItemId)));
+      }) as FormGroup[];
+
+      if (matches.length === 1) return matches[0];
+      if (matches.length > 1) {
+        // Prioritize one that currently has moveToWorkList === true
+        const activeMatches = matches.filter((c) => c.get('moveToWorkList')?.value === true);
+        if (activeMatches.length === 1) return activeMatches[0];
+        if (pmWorkGroupId) {
+          const groupMatch = (activeMatches.length ? activeMatches : matches).find(
+            (c) => String(c.get('workGroupId')?.value) === String(pmWorkGroupId)
+          );
+          if (groupMatch) return groupMatch;
+        }
+        return activeMatches.length ? activeMatches[0] : matches[0];
+      }
+    }
+
+    return undefined;
+  }
+
   removePmItem(target: FormGroup | { row: FormGroup; reason?: string } | number, reason?: string): void {
     if (this.isReadOnly) return;
 
@@ -602,6 +687,15 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
     if (!pmCtrl) return;
 
+    const hasMechanics = pmCtrl && (pmCtrl.get('mechanics') as FormArray)?.length > 0;
+
+    if (hasMechanics) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.cannotDeleteWorkItemWithMechanics', 'Cannot remove work item with assigned mechanics. Remove the mechanics first.')
+      );
+      return;
+    }
+
     if (!removalReason && removalReasonFromObj) {
       removalReason = removalReasonFromObj;
     } else if (!removalReason) {
@@ -622,18 +716,6 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         this.t('errorMessages.cannotDeleteCompletedWorkItem', 'Cannot remove a completed work item.')
       );
       return;
-    }
-
-    if (workItemId) {
-      const hasMechanics = this.mechanics?.controls?.some(
-        (ctrl) => ctrl.get('workItemId')?.value === workItemId
-      );
-      if (hasMechanics) {
-        this.utilityService.showWarn(
-          this.t('errorMessages.cannotDeleteWorkItemWithMechanics', 'Cannot remove work item with assigned mechanics. Remove the mechanics first.')
-        );
-        return;
-      }
     }
 
     const previousIsRemoved = pmCtrl.get('isRemoved')?.value;
@@ -662,6 +744,30 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     };
     updateLineNos();
 
+    const isDriverComplaint = pmCtrl.get('isDriverComplaint')?.value === true ||
+      (pmCtrl.get('remarks')?.value || '').toLowerCase().includes('driver complaint');
+    const hasBackendId = !!pmCtrl.get('id')?.value;
+    const hasJobSheetId = !!this.store.jobSheetId();
+
+    if (isDriverComplaint) {
+      complaintCtrl = this.findMatchingComplaintCtrl(pmCtrl);
+      if (complaintCtrl) {
+        complaintCtrlPrevValue = complaintCtrl.get('moveToWorkList')?.value;
+        complaintCtrl.get('moveToWorkList')?.setValue(false);
+        const wgCtrl = complaintCtrl.get('workGroupId');
+        const wiCtrl = complaintCtrl.get('workItemId');
+        const wisCtrl = complaintCtrl.get('workItemIds');
+        wgCtrl?.clearValidators();
+        wiCtrl?.clearValidators();
+        wisCtrl?.clearValidators();
+        wgCtrl?.updateValueAndValidity({ emitEvent: false });
+        wiCtrl?.updateValueAndValidity({ emitEvent: false });
+        wisCtrl?.updateValueAndValidity({ emitEvent: false });
+        complaintCtrl.updateValueAndValidity({ emitEvent: false });
+        this.driverComplaints.updateValueAndValidity();
+      }
+    }
+
     const onSuccess = (res?: any) => {
       this.preventiveMaintenances.updateValueAndValidity();
       const message = res?.message || res?.data?.message || this.t('info.pmRemoved', 'Work item removed successfully.');
@@ -677,57 +783,52 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       }
       updateLineNos();
 
-      if (complaintCtrl) {
-        complaintCtrl.get('moveToWorkList')?.setValue(complaintCtrlPrevValue, { emitEvent: false });
+      if (complaintCtrl && complaintCtrlPrevValue !== undefined) {
+        complaintCtrl.get('moveToWorkList')?.setValue(complaintCtrlPrevValue);
+        if (complaintCtrlPrevValue === true) {
+          complaintCtrl.get('workGroupId')?.setValidators([Validators.required]);
+          complaintCtrl.get('workItemId')?.setValidators([Validators.required]);
+          complaintCtrl.get('workItemIds')?.setValidators([Validators.required]);
+          complaintCtrl.get('workGroupId')?.updateValueAndValidity({ emitEvent: false });
+          complaintCtrl.get('workItemId')?.updateValueAndValidity({ emitEvent: false });
+          complaintCtrl.get('workItemIds')?.updateValueAndValidity({ emitEvent: false });
+        }
+        complaintCtrl.updateValueAndValidity({ emitEvent: false });
+        this.driverComplaints.updateValueAndValidity();
       }
     };
 
-    const hasBackendId = !!pmCtrl.get('id')?.value;
-
-    if (!hasBackendId) {
-      if (workItemId) {
-        complaintCtrl = this.driverComplaints.controls.find(
-          (ctrl) => ctrl.get('workItemId')?.value === workItemId
-        ) as FormGroup;
-        if (complaintCtrl) {
-          complaintCtrl.get('moveToWorkList')?.setValue(false, { emitEvent: false });
-        }
-      }
+    if (!hasJobSheetId) {
       onSuccess();
       return;
     }
 
-    if (workItemId) {
-      complaintCtrl = this.driverComplaints.controls.find(
-        (ctrl) => ctrl.get('workItemId')?.value === workItemId
-      ) as FormGroup;
-      if (complaintCtrl) {
-        complaintCtrlPrevValue = complaintCtrl.get('moveToWorkList')?.value;
-        complaintCtrl.get('moveToWorkList')?.setValue(false, { emitEvent: false });
-        this.saveStep2(
-          () => {
+    const shouldSaveStep2 = isDriverComplaint && (!!complaintCtrl || complaintCtrlPrevValue === true);
+
+    if (shouldSaveStep2) {
+      this.saveStep2(
+        () => {
+          if (hasBackendId) {
             this.saveStep3(
               onSuccess,
               undefined,
               revertChanges
             );
-          },
-          undefined,
-          revertChanges
-        );
-      } else {
-        this.saveStep3(
-          onSuccess,
-          undefined,
-          revertChanges
-        );
-      }
-    } else {
+          } else {
+            onSuccess();
+          }
+        },
+        undefined,
+        revertChanges
+      );
+    } else if (hasBackendId) {
       this.saveStep3(
         onSuccess,
         undefined,
         revertChanges
       );
+    } else {
+      onSuccess();
     }
   }
 
@@ -903,6 +1004,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         additional: true,
         isPreventive: false,
         isRemoved: false,
+        isDriverComplaint: false,
         workGroupId: formVal.workGroupId,
         workGroupName: workGroupName,
         workItemId: formVal.workItemId,
@@ -1004,56 +1106,32 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       s.workSubGroup?.id === formVal.workSubGroupId
     ) || data.skillMatrix?.[0];
 
-    this.addMechanicItem({
-      mechanicId: data.id,
-      name: data.name || data.nameCode,
-      email: data.email,
-      phone: data.phone,
-      mechanicType: data.mechanicType?.codeValue || (typeof data.mechanicType === 'string' ? data.mechanicType : '') || '',
-      skillLevel: matchSkill?.skillLevel?.codeValue || matchSkill?.skillLevel || '',
-      fromDate: matchSkill?.fromDate || null,
-      toDate: matchSkill?.toDate || null,
-      workSubGroupId: formVal.workSubGroupId,
-      workSubGroupName: workGroupOpt?.label || ''
-    });
+    // Find the correct Preventive Maintenance row to attach to
+    const pmCtrl = this.preventiveMaintenances.controls.find(
+      ctrl => ctrl.get('workItemId')?.value === formVal.workItemId
+    );
+
+    if (pmCtrl) {
+      const mechanicsArray = pmCtrl.get('mechanics') as FormArray;
+      mechanicsArray.push(this.fb.group({
+        id: [null],
+        isSaved: [false],
+        mechanicId: [data.id, Validators.required],
+        name: [data.name || data.nameCode || ''],
+        email: [data.email || ''],
+        phone: [data.phone || ''],
+        mechanicType: [data.mechanicType?.codeValue || ''],
+        skillLevel: [matchSkill?.skillLevel?.codeValue || matchSkill?.skillLevel || ''],
+        fromDate: [matchSkill?.fromDate || null],
+        toDate: [matchSkill?.toDate || null],
+        workSubGroupId: [formVal.workSubGroupId || ''],
+        workSubGroupName: [workGroupOpt?.label || ''],
+        workItemId: [formVal.workItemId || '']
+      }));
+    }
 
     this.onCloseMechanicDialog();
     this.checkMissingSkillGroups();
-  }
-
-  addMechanicItem(item: any): void {
-    const isSaved = item.isSaved !== undefined ? item.isSaved : !!(item.id || item.jobSheetMechanicId || item._id);
-    const group = this.fb.group({
-      id: [item.id || null],
-      isSaved: [isSaved],
-      mechanicId: [item.mechanicId || null, Validators.required],
-      name: [item.name || ''],
-      email: [item.email || ''],
-      phone: [item.phone || ''],
-      mechanicType: [item.mechanicType || ''],
-      skillLevel: [item.skillLevel || ''],
-      fromDate: [item.fromDate || null],
-      toDate: [item.toDate || null],
-      workSubGroupId: [item.workSubGroupId || ''],
-      workSubGroupName: [item.workSubGroupName || ''],
-      workItemId: [item.workItemId || '']
-    });
-    this.mechanics.push(group);
-    this.cdr.markForCheck();
-  }
-
-  onRemoveMechanicItem(index: number): void {
-    if (this.isReadOnly) return;
-    const ctrl = this.mechanics.at(index);
-    if (ctrl && (ctrl.get('isSaved')?.value === true || ctrl.get('id')?.value)) {
-      this.utilityService.showWarn(
-        this.t('errorMessages.savedMechanicCannotRemove', 'Saved mechanic cannot be removed.')
-      );
-      return;
-    }
-    this.mechanics.removeAt(index);
-    this.checkMissingSkillGroups();
-    this.cdr.markForCheck();
   }
 
   checkMissingSkillGroups(): void {
@@ -1066,9 +1144,14 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     });
 
     const mechanicGroups = new Set<string>();
-    this.mechanics.controls.forEach(ctrl => {
-      const wgName = ctrl.get('workSubGroupName')?.value;
-      if (wgName) mechanicGroups.add(wgName);
+    this.preventiveMaintenances.controls.forEach(pmCtrl => {
+      const ma = pmCtrl.get('mechanics') as FormArray;
+      if (ma) {
+        ma.controls.forEach(ctrl => {
+          const wgName = ctrl.get('workSubGroupName')?.value;
+          if (wgName) mechanicGroups.add(wgName);
+        });
+      }
     });
 
     this.missingSkillGroups = Array.from(pmGroups).filter(group => !mechanicGroups.has(group));
@@ -1848,7 +1931,6 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
   private resetDownstreamData(): void {
     this.driverComplaints.clear();
     this.preventiveMaintenances.clear();
-    this.mechanics.clear();
     this.materials.clear();
     this.ormList = [];
     this.store.pmScheduleLoaded = false;
@@ -2476,21 +2558,14 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         label: detail?.type?.codeValue || 'Selected Type',
         value: detail.typeId
       };
-      console.log("selected TypeOption changed if", {
-        label: detail?.type?.codeValue || 'Selected Type',
-        value: detail.typeId
-      })
-
+      
       this.jobSheetTypeOptions = [this.selectedTypeOption];
     } else if (detail.typeId) {
       this.selectedTypeOption = {
         label: detail?.type?.codeValue || 'Selected Type',
         value: detail.typeId
       };
-      console.log("selected TypeOption changed else if", {
-        label: detail?.type?.codeValue || 'Selected Type',
-        value: detail.typeId
-      })
+      
       this.jobSheetTypeOptions = [this.selectedTypeOption];
     }
 
@@ -2535,12 +2610,6 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         value: detail.tyreSupervisorId
       };
       this.tyreSupervisorOptions = [this.selectedTyreSupervisorOption];
-    } else if (detail.tyreSupervisorId) {
-      // this.selectedTyreSupervisorOption = {
-      //   label: 'Selected Tyre Supervisor',
-      //   value: detail.tyreSupervisorId
-      // };
-      // this.tyreSupervisorOptions = [this.selectedTyreSupervisorOption];
     }
 
     if (detail.workshopVendor || detail.workshop) {
@@ -2677,33 +2746,6 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       this.store.pmScheduleLoaded = false;
     }
 
-    if (detail.mechanics && Array.isArray(detail.mechanics) && detail.mechanics.length > 0) {
-      this.mechanics.clear();
-      detail.mechanics.forEach((mech: any) => {
-        if (mech.status?.codeValue !== 'Removed') {
-          const matchSkill = (mech.mechanic?.skillMatrix || mech.skillMatrix || []).find((s: any) =>
-            s.workSubGroupId === mech.workSubGroupId ||
-            s.workSubGroup?.itemWorkSubGroupId === mech.workSubGroupId ||
-            s.workSubGroup?.id === mech.workSubGroupId
-          ) || mech.mechanic?.skillMatrix?.[0] || mech.skillMatrix?.[0];
-
-          this.addMechanicItem({
-            ...mech,
-            id: mech.id || mech._id || mech.jobSheetMechanicId || null,
-            isSaved: true,
-            name: mech.name || mech.mechanic?.name || mech.mechanic?.nameCode,
-            email: mech.email || mech.mechanic?.email,
-            phone: mech.phone || mech.mechanic?.phone,
-            mechanicType: mech.mechanicType || mech.mechanic?.mechanicType?.codeValue,
-            skillLevel: mech.skillLevel || matchSkill?.skillLevel?.codeValue || matchSkill?.skillLevel || '',
-            fromDate: mech.fromDate || matchSkill?.fromDate || null,
-            toDate: mech.toDate || matchSkill?.toDate || null
-          });
-        }
-      });
-    } else {
-      this.mechanics.clear();
-    }
     this.cdr.markForCheck();
     this.checkMissingSkillGroups();
 
@@ -2748,15 +2790,11 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     }
 
     // ── Step 1 lock: compute from raw detail data (mechanics assigned OR material issued) ──
-    const rawMechanics: any[] = detail.mechanics || [];
-    const hasMechanics = rawMechanics.some(
-      (m: any) => m.status?.codeValue !== 'Removed'
-    );
     const rawMaterials: any[] = detail.materialRequirements || detail.materials || [];
     const hasIssuedMaterial = rawMaterials.some(
       (m: any) => Number(m.issuedQty ?? 0) > 0
     );
-    this.isStep1Locked = hasMechanics || hasIssuedMaterial;
+    this.isStep1Locked = hasIssuedMaterial;
 
     // Disable the basic_info FormGroup at the reactive-form level when step 1 is
     // locked. This ensures the disabled state persists across *ngIf destroy/recreate
@@ -3119,7 +3157,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
   onJobSheetTypeSelect(option: any): void {
     this.selectedTypeOption = option;
-    console.log("selected TypeOption changed ", option)
+    
     if (option) {
       const exists = this.jobSheetTypeOptions.some(o => o.value === option.value);
       if (!exists) {
@@ -3236,6 +3274,9 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         uniqueId = attachment.uniqueId || null;
       }
     }
+    if (!uniqueId) {
+      uniqueId = complaint?.id || ('complaint_' + Date.now().toString(36) + Math.random().toString(36).substring(2, 9));
+    }
 
     const group = this.fb.group({
       id: [complaint?.id || null],
@@ -3284,7 +3325,24 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     if (this.isReadOnly) return;
 
     const complaintCtrl = this.driverComplaints.at(index);
+    const workItemId = complaintCtrl.get('workItemId')?.value;
+    const uniqueId = complaintCtrl.get('uniqueId')?.value;
+    const complaintId = complaintCtrl.get('id')?.value;
     this.driverComplaints.removeAt(index, { emitEvent: false });
+
+    // Also remove corresponding PM item if it was moved to worklist
+    for (let i = this.preventiveMaintenances.length - 1; i >= 0; i--) {
+      const pmCtrl = this.preventiveMaintenances.at(i);
+      const isComplaintItem = pmCtrl.get('isDriverComplaint')?.value === true ||
+        pmCtrl.get('remarks')?.value === 'From Driver Complaint';
+      if (isComplaintItem) {
+        if ((uniqueId && pmCtrl.get('uniqueId')?.value === uniqueId) ||
+            (complaintId && pmCtrl.get('complaintId')?.value === complaintId) ||
+            (workItemId && String(pmCtrl.get('workItemId')?.value) === String(workItemId))) {
+          this.preventiveMaintenances.removeAt(i, { emitEvent: false });
+        }
+      }
+    }
 
     const updateLineNos = () => {
       this.driverComplaints.controls.forEach((ctrl, idx) => {
@@ -3667,13 +3725,11 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     });
 
     const pmPayload = this.facade.getStep3Payload(this.jobSheetForm.getRawValue(), this.store.initialValue());
-    const mechPayload = this.facade.getStepMechanicPayload(this.jobSheetForm.getRawValue(), this.store.initialValue());
-    if (!pmPayload || !mechPayload) return;
+    if (!pmPayload) return;
 
     const mergedPayload = {
       ...this.store.initialValue(),
-      ...pmPayload,
-      ...mechPayload
+      ...pmPayload
     };
 
     const updatePayload = buildUpdatePayload(this.store.initialValue(), mergedPayload);
@@ -3723,17 +3779,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     });
   }
 
-  private saveStepMechanic(onSuccess: () => void): void {
-    if (this.isReadOnly || !this.store.jobSheetId()) { onSuccess(); return; }
-    const payload = this.facade.getStepMechanicPayload(this.jobSheetForm.getRawValue(), this.store.initialValue());
-    if (!payload) return;
-    const updatePayload = buildUpdatePayload(this.store.initialValue(), payload);
-    if (!updatePayload.hasChanges) { onSuccess(); return; }
-    this.facade.updateJobSheet(this.store.jobSheetId()!, updatePayload.changedFields).subscribe({
-      next: () => { this.store.initialValue.set({ ...this.store.initialValue(), ...updatePayload.changedFields }); onSuccess(); },
-      error: (err) => { this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToUpdateJobSheet', 'Failed to update Job Sheet')); }
-    });
-  }
+
 
   private saveStepMaterial(onSuccess: () => void, extraPayload?: any): void {
     if (this.isReadOnly || !this.store.jobSheetId()) { onSuccess(); return; }
@@ -3899,7 +3945,6 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       const step1P = this.facade.getStep1Payload(rawVal, initVal, this.store.locationName, this.locationOptions, this.jobSheetTypeOptions, this.store.vehicleNumber, this.kmRun, this.store.lastKm, supervisorName) || {};
       const step2P = this.facade.getStep2Payload(rawVal, initVal) || {};
       const step3P = this.facade.getStep3Payload(rawVal, initVal) || {};
-      const stepMechP = this.facade.getStepMechanicPayload(rawVal, initVal) || {};
       const stepMatP = this.facade.getStepMaterialPayload(rawVal, initVal) || {};
 
       const fullMergedPayload = {
@@ -3907,7 +3952,6 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         ...step1P,
         ...step2P,
         ...step3P,
-        ...stepMechP,
         ...stepMatP,
         ...(extraPayload || {})
       };

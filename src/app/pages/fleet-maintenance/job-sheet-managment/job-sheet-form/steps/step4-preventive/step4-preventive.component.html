@@ -161,14 +161,11 @@
               </td>
               <td class="text-sm">{{ item.value.phone || '—' }}</td>
               <td class="text-center" *ngIf="!isReadOnly">
-                <span [pTooltip]="isMechanicSaved(item) ? t('tooltips.savedMechanicCannotRemove', 'Saved mechanic cannot be removed') : t('buttons.delete', 'Delete')"
+                <button pButton type="button" icon="pi pi-trash"
+                  class="p-button-rounded p-button-danger p-button-text p-button-sm"
+                  [pTooltip]="t('buttons.delete', 'Delete')"
                   tooltipPosition="top"
-                  class="inline-flex">
-                  <button pButton type="button" icon="pi pi-trash"
-                    class="p-button-rounded p-button-danger p-button-text p-button-sm"
-                    [disabled]="isMechanicSaved(item)"
-                    (click)="removeMechanic(item.index)"></button>
-                </span>
+                  (click)="removeMechanic(item)"></button>
               </td>
             </tr>
           </ng-template>
@@ -352,7 +349,7 @@
 
   <ng-template #pmActions let-row let-origIdx="origIdx">
     <div class="flex justify-center gap-1">
-      <ng-container *ngIf="!isReadOnly && row.get('additional')?.value && row.get('isPreventive')?.value !== true && row.get('remarks')?.value !== 'From Driver Complaint'">
+      <ng-container *ngIf="!isReadOnly && row.get('additional')?.value && row.get('isPreventive')?.value !== true && row.get('isDriverComplaint')?.value !== true && row.get('remarks')?.value !== 'From Driver Complaint'">
         <button *ngIf="row.get('isEditing')?.value === true" pButton type="button" icon="pi pi-check"
           class="p-button-rounded p-button-success p-button-text p-button-sm"
           [pTooltip]="t('buttons.save', 'Save')" (click)="toggleRowEdit(row)"></button>
