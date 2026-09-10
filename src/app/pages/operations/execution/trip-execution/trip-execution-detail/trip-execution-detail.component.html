@@ -179,16 +179,6 @@
           </p-button>
 
           <p-tag 
-            [icon]="isScannerAttached() ? 'pi pi-check-circle' : 'pi pi-times-circle'"
-            [severity]="isScannerAttached() ? 'success' : 'danger'"
-            [value]="isScannerAttached() ? t('label.scannerAttached', 'Scanner Attached') : t('label.scannerNotAttached', 'No Scanner')" 
-            [rounded]="true"
-            [pTooltip]="isScannerAttached() ? t('tooltip.disconnectScanner', 'Click to disconnect scanner') : t('tooltip.requestScanner', 'Click to connect scanner')"
-            (click)="handleScannerConnection()"
-            styleClass="cursor-pointer">
-          </p-tag>
-
-          <p-tag 
             [icon]="isScanningActive() ? 'pi pi-barcode' : ''"
             [severity]="scannerStatus() === 'Processing' ? 'warning' : (scannerStatus() === 'Ready' ? 'success' : 'info')"
             [value]="scannerStatus()" 
