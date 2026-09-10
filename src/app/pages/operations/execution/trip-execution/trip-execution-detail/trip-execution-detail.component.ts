@@ -1,5 +1,5 @@
 import { TranslationService } from '@/core/i18n/translation.service';
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, inject, signal, computed } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, inject, signal, computed, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
@@ -29,6 +29,7 @@ import { QUICK_CODE_ENDPOINTS, GHU_ENDPOINTS } from '@/apiEndPoint';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
 import { TripPodUploadDialogComponent } from './components/trip-pod-upload-dialog/trip-pod-upload-dialog.component';
+import { TripTranshipmentComponent } from '@/shared/components/trip-transhipment/trip-transhipment.component';
 
 type TripExecutionActionType = 'ARRIVE' | 'LOAD' | 'UNLOAD' | 'DEPARTURE';
 
@@ -228,6 +229,7 @@ export interface ExcessGhuItem {
     LazyDropdownComponent,
     TripPodUploadDialogComponent,
     SortableFilterTableComponent,
+    TripTranshipmentComponent
   ],
   templateUrl: './trip-execution-detail.component.html',
   styleUrl: './trip-execution-detail.component.scss',
@@ -364,6 +366,23 @@ export class TripExecutionDetailComponent implements OnInit {
     damageSeverity: 'Minor',
     incidentDateTime: new Date()
   };
+
+  // Transhipment Modal
+  @ViewChild('tripTranshipment') tripTranshipment!: TripTranshipmentComponent;
+  
+  openTranshipmentDialog(): void {
+    if (this.tripId && this.tripTranshipment) {
+      this.tripTranshipment.open(this.tripId, this.selectedTrip?.tripNumber);
+    } else {
+      this.utilityService.showWarn(this.t('errorMessages.tripNotLoaded', 'Trip is not loaded yet.'));
+    }
+  }
+
+  onTranshipmentComplete(data: any): void {
+    if (this.tripId) {
+      this.fetchTripDetails(this.tripId);
+    }
+  }
 
   // DEPS dialog states
   showDepsDialog = signal<boolean>(false);

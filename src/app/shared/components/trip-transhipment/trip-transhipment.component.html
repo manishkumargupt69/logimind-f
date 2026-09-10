@@ -1,0 +1,108 @@
+<p-dialog [(visible)]="visible" [modal]="true" [header]="t('dialogs.transhipment', 'Trip Transhipment') + (tripNumber ? ' (' + tripNumber + ')' : '')"
+  [style]="{ width: '600px', maxWidth: '95vw' }" [closable]="!loading" [draggable]="false" [resizable]="false"
+  (onHide)="close()">
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="grid grid-cols-1 md:grid-cols-2 gap-4 p-2">
+    <!-- Vehicle Selection -->
+    <div class="form-field">
+      <label class="form-label font-semibold text-gray-700">
+        {{ t('label.vehicle', 'Vehicle') }} <span class="text-red-500">*</span>
+      </label>
+      <app-lazy-dropdown
+        formControlName="vehicleId"
+        [endpoint]="vehicleEndpoint"
+        [payload]="vehiclePayload"
+        optionLabel="vehicleNumber"
+        labelField="vehicleNumber"
+        optionValue="id"
+        [placeholder]="t('placeholder.selectVehicle', 'Select Vehicle')"
+        (optionSelect)="onVehicleSelect($event)"
+        class="w-full">
+      </app-lazy-dropdown>
+      <small class="text-red-500" *ngIf="form.get('vehicleId')?.invalid && form.get('vehicleId')?.touched">
+        {{ t('validation.vehicleRequired', 'Vehicle is required') }}
+      </small>
+    </div>
+
+    <!-- Driver Selection -->
+    <div class="form-field">
+      <label class="form-label font-semibold text-gray-700">
+        {{ t('label.driver', 'Driver') }} <span class="text-red-500">*</span>
+      </label>
+      <app-lazy-dropdown
+        formControlName="driverId"
+        [endpoint]="driverEndpoint"
+        [payload]="driverPayload"
+        optionLabel="name"
+        optionValue="id"
+        [selectedOptionData]="selectedDriverData"
+        [placeholder]="t('placeholder.selectDriver', 'Select Driver')"
+        class="w-full">
+      </app-lazy-dropdown>
+      <small class="text-red-500" *ngIf="form.get('driverId')?.invalid && form.get('driverId')?.touched">
+        {{ t('validation.driverRequired', 'Driver is required') }}
+      </small>
+    </div>
+
+    <!-- Reason Selection -->
+    <div class="form-field">
+      <label class="form-label font-semibold text-gray-700">
+        {{ t('label.reason', 'Reason') }} <span class="text-red-500">*</span>
+      </label>
+      <app-lazy-dropdown
+        formControlName="reason"
+        [endpoint]="reasonEndpoint"
+        [payload]="reasonPayload"
+        optionLabel="codeValue"
+        optionValue="codeValue"
+        [placeholder]="t('placeholder.selectReason', 'Select Reason')"
+        class="w-full">
+      </app-lazy-dropdown>
+      <small class="text-red-500" *ngIf="form.get('reason')?.invalid && form.get('reason')?.touched">
+        {{ t('validation.reasonRequired', 'Reason is required') }}
+      </small>
+    </div>
+
+    <!-- Transhipment Date Time -->
+    <div class="form-field" (click)="updateMaxDate()">
+      <label class="form-label font-semibold text-gray-700">
+        {{ t('label.transhipmentDateTime', 'Transhipment Date & Time') }} <span class="text-red-500">*</span>
+      </label>
+      <p-datepicker 
+        appendTo="body" 
+        formControlName="transhipmentDateTime" 
+        [showTime]="true"
+        [showIcon]="true" 
+        dateFormat="dd-M-yy" 
+        [maxDate]="maxDate" 
+        [showOnFocus]="false" 
+        [hourFormat]="'12'"
+        [placeholder]="t('placeholder.selectDateTime', 'Select date time')" 
+        class="w-full"
+        styleClass="w-full" 
+        (onShow)="updateMaxDate()">
+      </p-datepicker>
+      <small class="text-red-500" *ngIf="form.get('transhipmentDateTime')?.invalid && form.get('transhipmentDateTime')?.touched">
+        {{ t('validation.dateTimeRequired', 'Date & Time is required') }}
+      </small>
+    </div>
+    <!-- Remarks -->
+    <div class="form-field col-span-1 md:col-span-2">
+      <label class="form-label font-semibold text-gray-700">
+        {{ t('label.remarks', 'Remarks') }}
+      </label>
+      <input pInputText formControlName="remarks" [placeholder]="t('placeholder.enterRemarks', 'Enter remarks')" class="w-full" />
+    </div>
+  </form>
+
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end gap-2">
+      <p-button type="button" [label]="t('buttons.cancel', 'Cancel')" icon="pi pi-times" styleClass="p-button-text"
+        [disabled]="loading" (onClick)="close()">
+      </p-button>
+      <p-button type="button" [label]="t('buttons.submit', 'Submit')" icon="pi pi-check" [loading]="loading"
+        (onClick)="onSubmit()">
+      </p-button>
+    </div>
+  </ng-template>
+</p-dialog>
