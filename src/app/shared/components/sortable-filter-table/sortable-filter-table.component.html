@@ -1,7 +1,7 @@
 <div class="sft-container">
 
-  <!-- ── Toolbar: excel export & clear all filters / sorts (top-right) ──────────── -->
-  <div class="sft-toolbar" *ngIf="download || hasActiveFilters || hasActiveSort">
+  <!-- Action Buttons Template -->
+  <ng-template #actionButtons>
     <button *ngIf="download"
       type="button" pButton
       icon="pi pi-file-excel"
@@ -27,6 +27,11 @@
       tooltipPosition="top"
       (click)="clearAllSorts()">
     </button>
+  </ng-template>
+
+  <!-- ── Toolbar: excel export & clear all filters / sorts (top-right) ──────────── -->
+  <div class="sft-toolbar" *ngIf="!isPaginator && (download || hasActiveFilters || hasActiveSort)">
+    <ng-container *ngTemplateOutlet="actionButtons"></ng-container>
   </div>
 
   <!-- ── Scrollable table (sticky header; all data rendered; scroll for overflow) ── -->
@@ -46,11 +51,19 @@
             <div class="sft-th-inner">
 
               <!-- Header label -->
-              <span class="sft-th-label"
-                [title]="column.header"
-                [class.sft-th-label--sortable]="column.sortable !== false">
-                {{ column.header }}
-              </span>
+              <ng-container *ngIf="headerTemplates[column.key]; else defaultHeader">
+                <ng-container *ngTemplateOutlet="headerTemplates[column.key]; context: { $implicit: column }"></ng-container>
+              </ng-container>
+              <ng-template #defaultHeader>
+                <div *ngIf="column.type === 'checkbox' && column.showHeaderCheckbox" class="text-center w-full" (click)="$event.stopPropagation()">
+                  <p-checkbox [binary]="true" [ngModel]="headerCheckboxState" (ngModelChange)="headerCheckboxToggle.emit($event)" [disabled]="headerCheckboxDisabled"></p-checkbox>
+                </div>
+                <span *ngIf="column.type !== 'checkbox' || !column.showHeaderCheckbox" class="sft-th-label"
+                  [title]="column.header"
+                  [class.sft-th-label--sortable]="column.sortable !== false">
+                  {{ column.header }}
+                </span>
+              </ng-template>
 
               <!-- Sort icon & multi-sort priority badge -->
               <button *ngIf="column.sortable !== false"
@@ -95,14 +108,16 @@
             [class.sft-td--center]="column.align === 'center'"
             [class.sft-td--right]="column.align === 'right'"
             [class.sft-td--nowrap]="column.wrap === false">
-            <ng-container *ngIf="cellTemplates && cellTemplates[column.key]; else defaultCell">
-              <ng-container
-                *ngTemplateOutlet="cellTemplates[column.key]; context: { $implicit: processedRow.row, origIdx: processedRow.originalIndex, displayValue: processedRow.displayValues[columnIndex], col: column, key: column.key, isLast: isLast, isFirst: isFirst, rowIndex: rowIndex }">
+            <div class="sft-cell-content">
+              <ng-container *ngIf="cellTemplates && cellTemplates[column.key]; else defaultCell">
+                <ng-container
+                  *ngTemplateOutlet="cellTemplates[column.key]; context: { $implicit: processedRow.row, origIdx: processedRow.originalIndex, displayValue: processedRow.displayValues[columnIndex], col: column, key: column.key, isLast: isLast, isFirst: isFirst, rowIndex: rowIndex }">
+                </ng-container>
               </ng-container>
-            </ng-container>
-            <ng-template #defaultCell>
-              {{ processedRow.displayValues[columnIndex] }}
-            </ng-template>
+              <ng-template #defaultCell>
+                {{ processedRow.displayValues[columnIndex] }}
+              </ng-template>
+            </div>
           </td>
           <td *ngIf="actionTemplate"
             [class.sft-td--action]="true"
@@ -125,16 +140,19 @@
   </div>
 
   <!-- ── Local Pagination bar ── -->
-  <div class="sft-paginator-wrapper" *ngIf="isPaginator && processedData.length">
-    <p-paginator
-      [rows]="currentRows"
-      [totalRecords]="processedData.length"
-      [first]="first"
-      [rowsPerPageOptions]="rowsPerPageOptions"
-      (onPageChange)="onPageChange($event)"
-      [showCurrentPageReport]="true"
-      currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
-    </p-paginator>
+  <div class="sft-paginator-wrapper flex items-center justify-between" *ngIf="isPaginator && processedData.length">
+    <div class="flex items-center gap-2 pl-3">
+      <ng-container *ngTemplateOutlet="actionButtons"></ng-container>
+    </div>
+    <div class="flex-1 flex justify-end">
+      <p-paginator
+        [rows]="currentRows"
+        [totalRecords]="processedData.length"
+        [first]="first"
+        [rowsPerPageOptions]="rowsPerPageOptions"
+        (onPageChange)="onPageChange($event)">
+      </p-paginator>
+    </div>
   </div>
 
   <p-popover #filterPopover appendTo="body" styleClass="sft-filter-popover">

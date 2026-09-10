@@ -141,11 +141,22 @@
     border-left: none;
     color: #374151;
     vertical-align: middle;
-    /* Default: wrap at word boundaries and after commas; never break mid-letter. */
-    white-space: normal;
-    word-break: normal;
-    overflow-wrap: break-word;
     font-size: 0.8rem;
+  }
+
+  .sft-cell-content {
+    /* Make text scrollable horizontally without visible scrollbar */
+    white-space: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    max-width: 150px; /* needed for overflow to work */
+
+    /* Hide scrollbar */
+    &::-webkit-scrollbar {
+      display: none;
+    }
+    -ms-overflow-style: none;
+    scrollbar-width: none;
   }
 
   /* First td in every body row gets the left border */
