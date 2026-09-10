@@ -95,7 +95,7 @@
             (click)="openHistoryChangesDialog(record.changes)">
           </button>
         </td>
-        <td>{{ record.remarks || '—' }}</td>
+        <td>{{ record.remarks || record?.changes?.remarks?.to || '—' }}</td>
       </tr>
     </ng-template>
 
