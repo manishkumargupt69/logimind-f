@@ -225,9 +225,6 @@ export class JobSheetFormStore {
       step_preventive: this.fb.group({
         preventiveMaintenances: this.fb.array([])
       }),
-      step_mechanic: this.fb.group({
-        mechanics: this.fb.array([])
-      }),
       step_material: this.fb.group({
         materials: this.fb.array([])
       }),
@@ -297,10 +294,6 @@ export class JobSheetFormStore {
 
   get preventiveMaintenances(): FormArray {
     return this.jobSheetForm.get('step_preventive.preventiveMaintenances') as FormArray;
-  }
-
-  get mechanics(): FormArray {
-    return this.jobSheetForm.get('step_mechanic.mechanics') as FormArray;
   }
 
   get materials(): FormArray {
@@ -502,5 +495,160 @@ export class JobSheetFormStore {
     return (this.preventiveMaintenances?.controls || [])
       .map(ctrl => ctrl.value)
       .filter(val => !val.isRemoved);
+  }
+
+  // ── Sync Driver Complaints to Preventive Maintenance Work List ────────────
+  syncDriverComplaintsToWorkList(
+    workGroupOptions: { label: string; value: any }[] = [],
+    workItemOptions: { label: string; value: any }[] = []
+  ): { duplicateItems: { workItemName: string; workGroupName: string; coveredBy: 'preventive' | 'workList' }[] } {
+    const alreadyCoveredItems: { workItemName: string; workGroupName: string; coveredBy: 'preventive' | 'workList' }[] = [];
+    if (!this.driverComplaints || !this.preventiveMaintenances) {
+      return { duplicateItems: alreadyCoveredItems };
+    }
+
+    // 1. Ensure workItemId is populated from workItemIds if missing on complaint controls
+    this.driverComplaints.controls.forEach(ctrl => {
+      const wiId = ctrl.get('workItemId')?.value;
+      const wiIds = ctrl.get('workItemIds')?.value;
+      if (!wiId && Array.isArray(wiIds) && wiIds.length > 0 && wiIds[0]) {
+        ctrl.get('workItemId')?.setValue(wiIds[0], { emitEvent: false });
+      }
+    });
+
+    // Get active complaint controls that have moveToWorkList === true & workItemId
+    const activeComplaints = this.driverComplaints.controls.filter(
+      ctrl => ctrl.get('moveToWorkList')?.value === true && !!ctrl.get('workItemId')?.value
+    );
+    const activeComplaintWorkItemIds = new Set(
+      activeComplaints.map(ctrl => String((ctrl as FormGroup).get('workItemId')?.value))
+    );
+
+    // 2. Remove items from preventiveMaintenances that came from driver complaints but:
+    //    a) are no longer marked moveToWorkList === true in driverComplaints, OR
+    //    b) already exist as an active preventive schedule item (preventive schedule takes precedence)
+    for (let i = this.preventiveMaintenances.length - 1; i >= 0; i--) {
+      const pmCtrl = this.preventiveMaintenances.at(i) as FormGroup;
+      const isComplaintItem = pmCtrl.get('isDriverComplaint')?.value === true ||
+        pmCtrl.get('remarks')?.value === 'From Driver Complaint';
+      const workItemId = pmCtrl.get('workItemId')?.value;
+      if (isComplaintItem) {
+        const hasPreventive = this.preventiveMaintenances.controls.some(
+          c => !(c as FormGroup).get('isRemoved')?.value && (c as FormGroup).get('isPreventive')?.value === true && String((c as FormGroup).get('workItemId')?.value) === String(workItemId)
+        );
+        if (!activeComplaintWorkItemIds.has(String(workItemId)) || hasPreventive) {
+          this.preventiveMaintenances.removeAt(i, { emitEvent: false });
+        }
+      }
+    }
+
+    // 3. Process active complaints with moveToWorkList === true
+    activeComplaints.forEach(ctrl => {
+      const complaintGroup = ctrl as FormGroup;
+      const workItemId = complaintGroup.get('workItemId')?.value;
+      if (!workItemId) return;
+
+      // Check if this work item exists as an active preventive schedule item
+      const preventiveItem = this.preventiveMaintenances.controls.find(
+        pmCtrl => !(pmCtrl as FormGroup).get('isRemoved')?.value && (pmCtrl as FormGroup).get('isPreventive')?.value === true && String((pmCtrl as FormGroup).get('workItemId')?.value) === String(workItemId)
+      );
+
+      if (preventiveItem) {
+        const workGroupName = (preventiveItem as FormGroup).get('workGroupName')?.value || complaintGroup.get('workGroupName')?.value || '';
+        const workItemName = (preventiveItem as FormGroup).get('workItemName')?.value || complaintGroup.get('workItemName')?.value || workItemId;
+        const alreadyAdded = alreadyCoveredItems.some(item => item.workItemName === workItemName);
+        if (!alreadyAdded) {
+          alreadyCoveredItems.push({ workItemName, workGroupName, coveredBy: 'preventive' });
+        }
+      } else {
+        // Ensure complaint control has a stable uniqueId
+        let complaintUniqueId = complaintGroup.get('uniqueId')?.value;
+        if (!complaintUniqueId) {
+          complaintUniqueId = complaintGroup.get('id')?.value || ('complaint_' + Date.now().toString(36) + Math.random().toString(36).substring(2, 9));
+          if (!complaintGroup.contains('uniqueId')) {
+            complaintGroup.addControl('uniqueId', this.fb.control(complaintUniqueId));
+          } else {
+            complaintGroup.get('uniqueId')?.setValue(complaintUniqueId, { emitEvent: false });
+          }
+        }
+
+        // Check if already in preventiveMaintenances
+        const existingPmCtrl = this.preventiveMaintenances.controls.find(
+          pmCtrl => !(pmCtrl as FormGroup).get('isRemoved')?.value && String((pmCtrl as FormGroup).get('workItemId')?.value) === String(workItemId)
+        );
+
+        if (!existingPmCtrl) {
+          const workGroupId = complaintGroup.get('workGroupId')?.value;
+          const workGroupOpt = workGroupOptions.find(o => o.value === workGroupId);
+          const workItemOpt = workItemOptions.find(o => o.value === workItemId);
+          const sched = this.findScheduleDetail(workItemId);
+
+          const pmGroup = this.fb.group({
+            id: [null as string | null],
+            lineNo: [this.preventiveMaintenances.length + 1],
+            selected: [false],
+            additional: [true],
+            isPreventive: [false],
+            isRemoved: [false],
+            isDriverComplaint: [true],
+            complaintId: [complaintGroup.get('id')?.value || null],
+            scheduleDetailId: [sched?.id || null],
+            workGroupId: [workGroupId, Validators.required],
+            workItemId: [workItemId, Validators.required],
+            lastJobDate: [null as string | null],
+            lastJobKmRun: [null as number | null],
+            lastJobSheetNumber: [null as string | null],
+            dueKm: [null as number | null],
+            dueDate: [null as string | null],
+            overdueKm: [null as number | null],
+            overdueDays: [null as number | null],
+            remarks: ['From Driver Complaint'],
+            reason: [null as string | null],
+            workGroupName: [complaintGroup.get('workGroupName')?.value || workGroupOpt?.label || ''],
+            workItemName: [complaintGroup.get('workItemName')?.value || workItemOpt?.label || ''],
+            everyRunKm: [sched?.everyRunKm || null],
+            periodDays: [sched?.periodDays || null],
+            mandatory: [sched?.mandatory || false],
+            uniqueId: [complaintUniqueId],
+            audioUrl: [complaintGroup.get('audioUrl')?.value || null],
+            audioBlob: [complaintGroup.get('audioBlob')?.value || null],
+            mechanics: new FormArray<any>([])
+          });
+
+          this.preventiveMaintenances.push(pmGroup);
+        } else {
+          // If already in PMs, ensure isDriverComplaint is true and complaintId is linked
+          const existingPmGroup = existingPmCtrl as FormGroup;
+          if (existingPmGroup.get('isDriverComplaint')?.value !== true) {
+            if (!existingPmGroup.contains('isDriverComplaint')) {
+              existingPmGroup.addControl('isDriverComplaint', this.fb.control(true));
+            } else {
+              existingPmGroup.get('isDriverComplaint')?.setValue(true, { emitEvent: false });
+            }
+          }
+          if (complaintGroup.get('id')?.value && !existingPmGroup.get('complaintId')?.value) {
+            if (!existingPmGroup.contains('complaintId')) {
+              existingPmGroup.addControl('complaintId', this.fb.control(complaintGroup.get('id')?.value));
+            } else {
+              existingPmGroup.get('complaintId')?.setValue(complaintGroup.get('id')?.value, { emitEvent: false });
+            }
+          }
+          if (complaintUniqueId && !existingPmGroup.get('uniqueId')?.value) {
+            existingPmGroup.get('uniqueId')?.setValue(complaintUniqueId, { emitEvent: false });
+          }
+        }
+      }
+    });
+
+    // 4. Update line numbers of all active items
+    let activeLineNo = 1;
+    this.preventiveMaintenances.controls.forEach(ctrl => {
+      if (!ctrl.get('isRemoved')?.value) {
+        ctrl.get('lineNo')?.setValue(activeLineNo++, { emitEvent: false });
+      }
+    });
+    this.preventiveMaintenances.updateValueAndValidity();
+
+    return { duplicateItems: alreadyCoveredItems };
   }
 }

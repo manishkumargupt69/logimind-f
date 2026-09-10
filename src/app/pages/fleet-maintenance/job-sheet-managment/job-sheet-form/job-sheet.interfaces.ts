@@ -147,6 +147,8 @@ export interface PreventiveMaintenanceItem {
   audioBlob?: Blob | null;
   isPreventive?: boolean;
   isRemoved?: boolean;
+  isDriverComplaint?: boolean;
+  complaintId?: string | null;
   // Display-only (not sent to API)
   workGroupName?: string;
   workItemName?: string;

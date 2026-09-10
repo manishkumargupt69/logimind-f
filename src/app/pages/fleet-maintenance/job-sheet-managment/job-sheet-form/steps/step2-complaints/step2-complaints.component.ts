@@ -16,6 +16,7 @@ import { LazyMultiselectDropdownComponent } from '@/shared/lazy-multiselect-drop
 import { DomSanitizer, SafeUrl, SafeResourceUrl } from '@angular/platform-browser';
 import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
 import { ApiClientService } from '@/core/api/api-client.service';
+import { JobSheetFormStore } from '../../job-sheet-form.store';
 
 @Component({
   selector: 'app-step2-complaints',
@@ -34,6 +35,7 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
   private sanitizer = inject(DomSanitizer);
   private destroyRef = inject(DestroyRef);
   private apiService = inject(ApiClientService);
+  readonly store = inject(JobSheetFormStore);
 
   private safeUrlCache = new Map<string, SafeResourceUrl>();
   private pendingWorkGroupRequests = new Set<string>();
@@ -733,6 +735,9 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
         row.get('workItemName')?.setValue(foundOpt.label, { emitEvent: false });
       }
     }
+    if (row.get('moveToWorkList')?.value === true) {
+      this.store.syncDriverComplaintsToWorkList();
+    }
     this.cdr.markForCheck();
   }
 
@@ -752,6 +757,9 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
       row.get('workItemName')?.setValue(option ? option.label : '');
     } else {
       row.get('workItemName')?.setValue('');
+    }
+    if (row.get('moveToWorkList')?.value === true) {
+      this.store.syncDriverComplaintsToWorkList();
     }
     this.cdr.markForCheck();
   }
@@ -780,6 +788,8 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
     wgCtrl?.updateValueAndValidity({ emitEvent: false });
     wiCtrl?.updateValueAndValidity({ emitEvent: false });
     wisCtrl?.updateValueAndValidity({ emitEvent: false });
+
+    this.store.syncDriverComplaintsToWorkList();
     this.cdr.markForCheck();
   }
 

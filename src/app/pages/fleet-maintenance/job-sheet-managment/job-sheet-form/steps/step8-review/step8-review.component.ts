@@ -431,8 +431,14 @@ export class Step8ReviewComponent implements OnInit, AfterViewInit {
   }
 
   get mechanics() {
-    const list = this.formGroup?.get('step_mechanic.mechanics')?.value || [];
-    return list.map((item: any) => ({
+    const list = this.formGroup?.get('step_preventive.preventiveMaintenances')?.value || [];
+    const allMechanics: any[] = [];
+    list.forEach((pm: any) => {
+       if (pm.mechanics && Array.isArray(pm.mechanics)) {
+          allMechanics.push(...pm.mechanics);
+       }
+    });
+    return allMechanics.map((item: any) => ({
       ...item,
       name: item.name || '-',
       workSubGroupName: item.workSubGroupName || '-',
