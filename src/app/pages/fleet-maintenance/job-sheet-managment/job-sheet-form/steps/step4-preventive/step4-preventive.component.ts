@@ -147,7 +147,6 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
 
   @Input({ required: true }) formArray!: FormArray;
   @Input({ required: true }) pmForm!: FormGroup;
-  @Input({ required: true }) mechanics!: FormArray;
   @Input() driverComplaints!: FormArray;
   workItemOptions: DropdownOption[] = [];
   @Input() workGroupOptions: DropdownOption[] = [];
@@ -179,17 +178,97 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
 
   isFromDriverComplaint(row: FormGroup): boolean {
     if (!row) return false;
+    if (row.get('isDriverComplaint')?.value === true) {
+      return true;
+    }
     const remarks = (row.get('remarks')?.value || '').toString().trim().toLowerCase();
     if (remarks === 'from driver complaint' || remarks.includes('driver complaint')) {
       return true;
     }
     const workItemId = row.get('workItemId')?.value;
-    if (workItemId && this.driverComplaints?.controls?.length) {
-      return this.driverComplaints.controls.some(
-        c => c.get('workItemId')?.value === workItemId && c.get('moveToWorkList')?.value === true
-      );
+    const uniqueId = row.get('uniqueId')?.value;
+    const complaintId = row.get('complaintId')?.value;
+
+    if (this.driverComplaints?.controls?.length) {
+      return this.driverComplaints.controls.some(c => {
+        const cUniqueId = c.get('uniqueId')?.value;
+        if (uniqueId && cUniqueId && uniqueId === cUniqueId) return true;
+        const cId = c.get('id')?.value;
+        if (complaintId && cId && complaintId === cId) return true;
+        if (workItemId) {
+          const cWi = c.get('workItemId')?.value;
+          const cWis = c.get('workItemIds')?.value;
+          const matchesWi = (cWi && String(cWi) === String(workItemId)) ||
+            (Array.isArray(cWis) && cWis.some((id: any) => String(id) === String(workItemId)));
+          return matchesWi && c.get('moveToWorkList')?.value === true;
+        }
+        return false;
+      });
     }
     return false;
+  }
+
+  findMatchingComplaint(row: FormGroup): FormGroup | undefined {
+    if (!this.driverComplaints?.controls?.length) return undefined;
+
+    const pmUniqueId = row.get('uniqueId')?.value;
+    const pmComplaintId = row.get('complaintId')?.value;
+    const pmWorkItemId = row.get('workItemId')?.value;
+    const pmWorkGroupId = row.get('workGroupId')?.value;
+
+    if (pmUniqueId) {
+      const matchByUnique = this.driverComplaints.controls.find(
+        c => c.get('uniqueId')?.value && c.get('uniqueId')?.value === pmUniqueId
+      );
+      if (matchByUnique) return matchByUnique as FormGroup;
+    }
+
+    if (pmComplaintId) {
+      const matchById = this.driverComplaints.controls.find(
+        c => c.get('id')?.value && c.get('id')?.value === pmComplaintId
+      );
+      if (matchById) return matchById as FormGroup;
+    }
+
+    if (pmWorkItemId) {
+      const matches = this.driverComplaints.controls.filter(c => {
+        const wi = c.get('workItemId')?.value;
+        const wis = c.get('workItemIds')?.value;
+        return (wi && String(wi) === String(pmWorkItemId)) ||
+          (Array.isArray(wis) && wis.some((id: any) => String(id) === String(pmWorkItemId)));
+      }) as FormGroup[];
+
+      if (matches.length === 1) return matches[0];
+      if (matches.length > 1) {
+        const active = matches.filter(c => c.get('moveToWorkList')?.value === true);
+        if (active.length === 1) return active[0];
+        if (pmWorkGroupId) {
+          const groupMatch = (active.length ? active : matches).find(
+            c => String(c.get('workGroupId')?.value) === String(pmWorkGroupId)
+          );
+          if (groupMatch) return groupMatch;
+        }
+        return active.length ? active[0] : matches[0];
+      }
+    }
+
+    return undefined;
+  }
+
+  unmarkMatchingDriverComplaint(row: FormGroup): void {
+    const complaintCtrl = this.findMatchingComplaint(row);
+    if (complaintCtrl) {
+      complaintCtrl.get('moveToWorkList')?.setValue(false);
+      complaintCtrl.get('workGroupId')?.clearValidators();
+      complaintCtrl.get('workItemId')?.clearValidators();
+      complaintCtrl.get('workItemIds')?.clearValidators();
+      complaintCtrl.get('workGroupId')?.updateValueAndValidity({ emitEvent: false });
+      complaintCtrl.get('workItemId')?.updateValueAndValidity({ emitEvent: false });
+      complaintCtrl.get('workItemIds')?.updateValueAndValidity({ emitEvent: false });
+      complaintCtrl.updateValueAndValidity({ emitEvent: false });
+      this.driverComplaints.updateValueAndValidity();
+      this.cdr.markForCheck();
+    }
   }
 
   onRemoveItem(row: FormGroup): void {
@@ -222,6 +301,8 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
     this.showComplaintDeleteWarningDialog = false;
     this.pendingComplaintRemoveRow = null;
     if (!row) return;
+
+    this.unmarkMatchingDriverComplaint(row);
     this.executeRemoveWorkflow(row);
   }
 
@@ -368,14 +449,6 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
         this.cdr.markForCheck();
       });
 
-    if (this.mechanics) {
-      this.mechanics.valueChanges
-        .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe(() => {
-          this.cdr.markForCheck();
-        });
-    }
-
     // Listen for form resets to clear local audio recording variables
     this.pmForm.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -392,10 +465,11 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
   }
 
   private _getRowTypePriority(ctrl: any): number {
-    const isManual = ctrl.get('additional')?.value === true && ctrl.get('isPreventive')?.value !== true && ctrl.get('remarks')?.value !== 'From Driver Complaint';
+    const isComplaint = ctrl.get('isDriverComplaint')?.value === true || ctrl.get('remarks')?.value === 'From Driver Complaint';
+    const isManual = ctrl.get('additional')?.value === true && ctrl.get('isPreventive')?.value !== true && !isComplaint;
     if (isManual) return 0;                                               // Manually added items first at top
     if (ctrl.get('isPreventive')?.value === true) return 1;             // PM schedule items second
-    if (ctrl.get('remarks')?.value === 'From Driver Complaint') return 2; // Driver complaints third
+    if (isComplaint) return 2; // Driver complaints third
     return 0;
   }
 
@@ -416,13 +490,6 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe(() => {
           this._refreshPmTableData();
-          this.cdr.markForCheck();
-        });
-    }
-    if (changes['mechanics'] && this.mechanics) {
-      this.mechanics.valueChanges
-        .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe(() => {
           this.cdr.markForCheck();
         });
     }
@@ -452,80 +519,18 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
 
   syncDriverComplaintsToWorkList(): void {
     if (this.isReadOnly) return;
-    if (!this.driverComplaints || !this.formArray) return;
-
-    // 1. Get the list of workItemIds from driverComplaints that have moveToWorkList === true
-    const activeComplaintWorkItemIds = new Set(
-      this.driverComplaints.controls
-        .filter(ctrl => ctrl.get('moveToWorkList')?.value === true && ctrl.get('workItemId')?.value)
-        .map(ctrl => ctrl.get('workItemId')?.value)
+    const { duplicateItems } = this.store.syncDriverComplaintsToWorkList(
+      this.workGroupOptions,
+      this.workItemOptions
     );
 
-    // 2. Remove any items in Maintenances (formArray) that came from driver complaints but:
-    //    a) are no longer active/selected in driverComplaints, OR
-    //    b) already exist as an active preventive work item (preventive schedule takes precedence)
-    for (let i = this.formArray.length - 1; i >= 0; i--) {
-      const ctrl = this.formArray.at(i);
-      const isComplaintItem = ctrl.get('remarks')?.value === 'From Driver Complaint';
-      const workItemId = ctrl.get('workItemId')?.value;
-      if (isComplaintItem) {
-        const hasPreventive = this.formArray.controls.some(
-          c => !c.get('isRemoved')?.value && c.get('isPreventive')?.value === true && c.get('workItemId')?.value === workItemId
-        );
-        if (!activeComplaintWorkItemIds.has(workItemId) || hasPreventive) {
-          this.formArray.removeAt(i);
-        }
-      }
-    }
-
-    // 3. Process active complaints with moveToWorkList:
-    //    - If the work item exists in preventive work items: ignore it, don't add to list, collect for duplicate warning dialog
-    //    - If not in preventive work items: do NOT show in warning dialog, add to list if not already present
-    const newComplaintControls: any[] = [];
-    const alreadyCoveredItems: { workItemName: string; workGroupName: string; coveredBy: 'preventive' | 'workList' }[] = [];
-
-    this.driverComplaints.controls.forEach(ctrl => {
-      if (ctrl.get('moveToWorkList')?.value !== true) return;
-      const workItemId = ctrl.get('workItemId')?.value;
-      if (!workItemId) return;
-
-      // Check if this work item exists as an active preventive work item
-      const preventiveItem = this.formArray.controls.find(
-        pmCtrl => !pmCtrl.get('isRemoved')?.value && pmCtrl.get('isPreventive')?.value === true && pmCtrl.get('workItemId')?.value === workItemId
-      );
-
-      if (preventiveItem) {
-        // Exists in preventive work items -> ignore complaint, do NOT add to list, show in warning modal
-        const workGroupName = preventiveItem.get('workGroupName')?.value
-          || ctrl.get('workGroupName')?.value || '';
-        const workItemName = preventiveItem.get('workItemName')?.value
-          || ctrl.get('workItemName')?.value || workItemId;
-
-        const alreadyAdded = alreadyCoveredItems.some(item => item.workItemName === workItemName);
-        if (!alreadyAdded) {
-          alreadyCoveredItems.push({ workItemName, workGroupName, coveredBy: 'preventive' });
-        }
-      } else {
-        // Does NOT exist in preventive work items -> do NOT show in warning modal!
-        // Check if it's already in the work list (from a prior sync or manual entry)
-        const alreadyInList = this.formArray.controls.some(
-          pmCtrl => !pmCtrl.get('isRemoved')?.value && pmCtrl.get('workItemId')?.value === workItemId
-        );
-
-        if (!alreadyInList) {
-          newComplaintControls.push(ctrl);
-        }
-      }
-    });
-
-    // Show the warning dialog only when complaints collide with preventive schedule items
     if (this.duplicateModalTimeout) {
       clearTimeout(this.duplicateModalTimeout);
       this.duplicateModalTimeout = null;
     }
 
-    if (alreadyCoveredItems.length > 0) {
-      this.duplicateComplaintItems.set(alreadyCoveredItems);
+    if (duplicateItems.length > 0) {
+      this.duplicateComplaintItems.set(duplicateItems);
       this.duplicateModalTimeout = setTimeout(() => {
         this.showDuplicatesDialog = true;
         this.cdr.markForCheck();
@@ -535,57 +540,8 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
       this.showDuplicatesDialog = false;
     }
 
-    const finishSync = () => {
-      // 4. Update line numbers of all items in the work list
-      this.formArray.controls.forEach((ctrl, idx) => {
-        ctrl.get('lineNo')?.setValue(idx + 1);
-      });
-      this._refreshPmTableData();
-      this.cdr.markForCheck();
-    };
-
-    if (newComplaintControls.length > 0) {
-      newComplaintControls.forEach(ctrl => {
-        const workItemId = ctrl.get('workItemId')?.value;
-        const workGroupId = ctrl.get('workGroupId')?.value;
-        const workGroupOpt = this.workGroupOptions.find(o => o.value === workGroupId);
-        const workItemOpt = this.workItemOptions.find(o => o.value === workItemId);
-        const sched = this.store.findScheduleDetail(workItemId);
-
-        const pmGroup = this.fb.group({
-          id: [null as string | null],
-          lineNo: [this.formArray.length + 1],
-          selected: [false],
-          additional: [true],
-          isPreventive: [false],
-          isRemoved: [false],
-          scheduleDetailId: [sched?.id || null],
-          workGroupId: [workGroupId, Validators.required],
-          workItemId: [workItemId, Validators.required],
-          lastJobDate: [null as string | null],
-          lastJobKmRun: [null as number | null],
-          lastJobSheetNumber: [null as string | null],
-          dueKm: [null as number | null],
-          dueDate: [null as string | null],
-          overdueKm: [null as number | null],
-          overdueDays: [null as number | null],
-          remarks: ['From Driver Complaint'],
-          reason: [null as string | null],
-          workGroupName: [ctrl.get('workGroupName')?.value || workGroupOpt?.label || ''],
-          workItemName: [ctrl.get('workItemName')?.value || workItemOpt?.label || ''],
-          everyRunKm: [sched?.everyRunKm || null],
-          periodDays: [sched?.periodDays || null],
-          mandatory: [sched?.mandatory || false],
-          uniqueId: [ctrl.get('uniqueId')?.value || null],
-          audioUrl: [ctrl.get('audioUrl')?.value || null],
-          audioBlob: [ctrl.get('audioBlob')?.value || null]
-        });
-        this.formArray.push(pmGroup);
-      });
-      finishSync();
-    } else {
-      finishSync();
-    }
+    this._refreshPmTableData();
+    this.cdr.markForCheck();
   }
 
   // --- Local search filter for PM table (same design as master-list global search) ---
@@ -618,10 +574,16 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
   mechanicLoading = false;
 
   getMechanicsForWorkItem(workItemId: string): any[] {
-    if (!this.mechanics || !workItemId) return [];
-    return this.mechanics.controls
-      .map((ctrl, index) => ({ value: ctrl.value, control: ctrl, index }))
-      .filter(item => item.value.workItemId === workItemId);
+    if (!this.formArray || !workItemId) return [];
+    const row = this.formArray.controls.find(c => c.get('workItemId')?.value === workItemId);
+    const mechanicsArray = row?.get('mechanics') as FormArray;
+    if (!mechanicsArray) return [];
+    return mechanicsArray.controls
+      .map((ctrl, index) => ({
+        index,
+        control: ctrl,
+        value: ctrl.value
+      }));
   }
 
   isMechanicSaved(item: any): boolean {
@@ -667,19 +629,25 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
   }
 
   get missingSkillGroups(): string[] {
-    if (!this.formArray || !this.mechanics) return [];
+    if (!this.formArray) return [];
+
     const pmGroups = new Set<string>();
     this.formArray.controls.forEach(ctrl => {
-      if (ctrl.get('selected')?.value) {
-        const wgName = ctrl.get('workGroupName')?.value;
-        if (wgName) pmGroups.add(wgName);
+      const wgName = ctrl.get('workGroupName')?.value;
+      if (wgName && (!ctrl.get('isRemoved')?.value)) {
+        pmGroups.add(wgName);
       }
     });
 
     const mechanicGroups = new Set<string>();
-    this.mechanics.controls.forEach(ctrl => {
-      const wgName = ctrl.get('workSubGroupName')?.value;
-      if (wgName) mechanicGroups.add(wgName);
+    this.formArray.controls.forEach(pmCtrl => {
+      const ma = pmCtrl.get('mechanics') as FormArray;
+      if (ma) {
+        ma.controls.forEach(ctrl => {
+          const wgName = ctrl.get('workSubGroupName')?.value;
+          if (wgName) mechanicGroups.add(wgName);
+        });
+      }
     });
 
     return Array.from(pmGroups).filter(group => !mechanicGroups.has(group));
@@ -815,23 +783,38 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
       workItemId: [this.activeWorkItemId]
     });
 
-    this.mechanics.push(group);
+    const row = this.formArray.controls.find(c => c.get('workItemId')?.value === this.activeWorkItemId);
+    const mechanicsArray = row?.get('mechanics') as FormArray;
+    if (mechanicsArray) {
+      mechanicsArray.push(group);
+    }
     this.selectedMechanicId = null;
     this.selectedMechanicDetails = null;
     this.cdr.markForCheck();
   }
 
-  removeMechanic(mechanicIndex: number): void {
+  removeMechanic(itemOrIndex: any): void {
     if (this.isReadOnly) return;
-    const ctrl = this.mechanics.at(mechanicIndex);
-    if (ctrl && this.isMechanicSaved(ctrl)) {
-      this.utilityService.showWarn(
-        this.t('errorMessages.savedMechanicCannotRemove', 'Saved mechanic cannot be removed.')
-      );
-      return;
+    let idx = -1;
+    let mechanicsArray: FormArray | null = null;
+    
+    if (itemOrIndex?.control) {
+      const row = this.formArray.controls.find(c => {
+         const ma = c.get('mechanics') as FormArray;
+         return ma && ma.controls.includes(itemOrIndex.control);
+      });
+      mechanicsArray = row?.get('mechanics') as FormArray;
+      idx = mechanicsArray ? mechanicsArray.controls.indexOf(itemOrIndex.control) : -1;
+    } else if (typeof itemOrIndex === 'number') {
+      idx = itemOrIndex;
+      const row = this.formArray.controls.find(c => c.get('workItemId')?.value === this.activeWorkItemId);
+      mechanicsArray = row?.get('mechanics') as FormArray;
     }
-    this.mechanics.removeAt(mechanicIndex);
-    this.cdr.markForCheck();
+
+    if (idx >= 0 && mechanicsArray) {
+      mechanicsArray.removeAt(idx);
+      this.cdr.markForCheck();
+    }
   }
 
   // --- Inline Table Row Editing Logic ---
@@ -846,7 +829,7 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
     // Check if there is an incomplete or currently editing manually added row
     const hasIncompleteManualRow = (this.formArray?.controls || []).some(ctrl => {
       if (ctrl.get('isRemoved')?.value) return false;
-      const isManual = ctrl.get('additional')?.value === true && ctrl.get('isPreventive')?.value !== true && ctrl.get('remarks')?.value !== 'From Driver Complaint';
+      const isManual = ctrl.get('additional')?.value === true && ctrl.get('isPreventive')?.value !== true && ctrl.get('isDriverComplaint')?.value !== true && ctrl.get('remarks')?.value !== 'From Driver Complaint';
       if (!isManual) return false;
 
       const isEditing = ctrl.get('isEditing')?.value === true;
@@ -860,7 +843,7 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
         this.t('errorMessages.completeCurrentRowFirst', 'Please complete the current manual work item before adding a new row.')
       );
       (this.formArray?.controls || []).forEach(ctrl => {
-        const isManual = ctrl.get('additional')?.value === true && ctrl.get('isPreventive')?.value !== true && ctrl.get('remarks')?.value !== 'From Driver Complaint';
+        const isManual = ctrl.get('additional')?.value === true && ctrl.get('isPreventive')?.value !== true && ctrl.get('isDriverComplaint')?.value !== true && ctrl.get('remarks')?.value !== 'From Driver Complaint';
         if (isManual) {
           const hasWorkGroup = !!ctrl.get('workGroupId')?.value;
           const hasWorkItem = !!ctrl.get('workItemId')?.value;
@@ -903,7 +886,8 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
       mandatory: [false],
       uniqueId: [uniqueId],
       audioUrl: [null as string | null],
-      audioBlob: [null as Blob | null]
+      audioBlob: [null as Blob | null],
+      mechanics: this.fb.array([])
     });
     this.formArray.insert(0, pmGroup);
     this._refreshPmTableData();
@@ -929,7 +913,7 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
     } else {
       const hasOtherIncomplete = (this.formArray?.controls || []).some(ctrl => {
         if (ctrl === row || ctrl.get('isRemoved')?.value) return false;
-        const isManual = ctrl.get('additional')?.value === true && ctrl.get('isPreventive')?.value !== true && ctrl.get('remarks')?.value !== 'From Driver Complaint';
+        const isManual = ctrl.get('additional')?.value === true && ctrl.get('isPreventive')?.value !== true && ctrl.get('isDriverComplaint')?.value !== true && ctrl.get('remarks')?.value !== 'From Driver Complaint';
         if (!isManual) return false;
 
         const isEditing = ctrl.get('isEditing')?.value === true;

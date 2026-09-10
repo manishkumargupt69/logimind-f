@@ -1,0 +1,109 @@
+<!-- Review Header -->
+<div class="flex items-center gap-2 py-4 px-3 bg-surface-50 dark:bg-surface-900 border border-surface-200 dark:border-surface-700 rounded-lg mb-4">
+  <i class="pi pi-check-circle text-2xl text-green-500"></i>
+  <div>
+    <h4 class="font-bold text-lg m-0">{{ t('label.reviewAndSubmit', 'Review & Submit') }}</h4>
+    <p class="text-gray-500 text-sm mt-1 mb-0">
+      {{ t('label.reviewSubmitDescription', 'Review all sections before finalizing. Click Submit to save and complete the job sheet.') }}
+    </p>
+  </div>
+</div>
+
+<div class="flex flex-col gap-3">
+
+  <!-- Basic Information -->
+  <p-panel [header]="t('label.basicInfo', 'Basic Information')" [toggleable]="true">
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-3 text-sm">
+
+      <div class="flex flex-col">
+        <span class="text-gray-500 font-medium text-xs">{{ t('label.jobSheetType', 'Job Sheet Type') }}</span>
+        <span class="font-semibold text-gray-800 dark:text-gray-200">{{ jobSheetTypeName }}</span>
+      </div>
+
+      <div class="flex flex-col">
+        <span class="text-gray-500 font-medium text-xs">{{ t('label.vehicle', 'Vehicle') }}</span>
+        <span class="font-semibold text-gray-800 dark:text-gray-200">{{ vehicleNumber }}</span>
+      </div>
+
+      <div class="flex flex-col">
+        <span class="text-gray-500 font-medium text-xs">{{ t('label.vehicleModel', 'Model') }}</span>
+        <span class="font-semibold text-gray-800 dark:text-gray-200">{{ vehicleModel }}</span>
+      </div>
+
+      <div class="flex flex-col">
+        <span class="text-gray-500 font-medium text-xs">{{ t('label.workshop', 'Workshop') }}</span>
+        <span class="font-semibold text-gray-800 dark:text-gray-200">{{ workshopName }}</span>
+      </div>
+
+      <div class="flex flex-col">
+        <span class="text-gray-500 font-medium text-xs">{{ t('label.vehicleInDate', 'Vehicle In Date') }}</span>
+        <span class="font-semibold text-gray-800 dark:text-gray-200">
+          {{ (basicInfo.vehicleInDate | date:'dd-MMM-yyyy') || '—' }}
+        </span>
+      </div>
+
+      <div class="flex flex-col">
+        <span class="text-gray-500 font-medium text-xs">{{ t('label.currentKm', 'Current KM') }}</span>
+        <span class="font-semibold text-gray-800 dark:text-gray-200">{{ basicInfo.kmReading ?? '—' }}</span>
+      </div>
+
+      <div class="flex flex-col">
+        <span class="text-gray-500 font-medium text-xs">{{ t('label.totalTyres', 'Total Tyres') }}</span>
+        <span class="font-semibold text-gray-800 dark:text-gray-200">{{ vehicleInfo?.totalTyres || '—' }}</span>
+      </div>
+
+      <div class="flex flex-col">
+        <span class="text-gray-500 font-medium text-xs">{{ t('label.tripSheetNumber', 'Trip Sheet No.') }}</span>
+        <span class="font-semibold text-gray-800 dark:text-gray-200">{{ vehicleInfo?.tripSheetNo || '—' }}</span>
+      </div>
+
+      <div class="flex flex-col">
+        <span class="text-gray-500 font-medium text-xs">{{ t('label.tripSheetStatus', 'Trip Sheet Status') }}</span>
+        <span class="font-semibold text-gray-800 dark:text-gray-200">{{ vehicleInfo?.tripSheetStatus || '—' }}</span>
+      </div>
+
+      <div class="flex flex-col">
+        <span class="text-gray-500 font-medium text-xs">{{ t('label.driverName', 'Driver Name') }}</span>
+        <span class="font-semibold text-gray-800 dark:text-gray-200">{{ basicInfo.driverName || '—' }}</span>
+      </div>
+
+      <div class="flex flex-col">
+        <span class="text-gray-500 font-medium text-xs">{{ t('label.driverLicense', 'Driver Licence') }}</span>
+        <span class="font-semibold text-gray-800 dark:text-gray-200">{{ basicInfo.licenseNumber || '—' }}</span>
+      </div>
+
+      <div class="flex flex-col" *ngIf="basicInfo.remarks">
+        <span class="text-gray-500 font-medium text-xs">{{ t('label.remarks', 'Remarks') }}</span>
+        <span class="font-semibold text-gray-800 dark:text-gray-200">{{ basicInfo.remarks }}</span>
+      </div>
+    </div>
+  </p-panel>
+
+  <!-- Driver Complaints -->
+  <p-panel [header]="t('label.driverComplaints', 'Driver Complaints') + ' (' + complaintsData.length + ')'" [toggleable]="true">
+    <app-sortable-filter-table
+      [data]="complaintsData"
+      [columns]="complaintsColumns"
+      [emptyMessage]="t('label.noComplaints', 'No complaints added.')">
+    </app-sortable-filter-table>
+  </p-panel>
+
+  <!-- Work List -->
+  <p-panel [header]="t('label.workList', 'Work List') + ' (' + workListData.length + ')'" [toggleable]="true">
+    <app-sortable-filter-table
+      [data]="workListData"
+      [columns]="workListColumns"
+      [emptyMessage]="t('label.noWorkItems', 'No work items added.')">
+    </app-sortable-filter-table>
+  </p-panel>
+
+  <!-- Material Used -->
+  <p-panel [header]="t('label.materialUsed', 'Material Used') + ' (' + materialData.length + ')'" [toggleable]="true">
+    <app-sortable-filter-table
+      [data]="materialData"
+      [columns]="materialColumns"
+      [emptyMessage]="t('label.noMaterialsUsed', 'No materials added.')">
+    </app-sortable-filter-table>
+  </p-panel>
+
+</div>
