@@ -256,10 +256,12 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
 
   isScanningActive = signal<boolean>(false);
   scannerStatus = signal<'Stopped' | 'Ready' | 'Processing'>('Stopped');
+  isScannerAttached = signal<boolean>(false);
   lastScannedGhu = signal<string | null>(null);
   private scanQueue: string[] = [];
   private isProcessingScan = false;
   private scannerSubscription: Subscription | null = null;
+  private deviceAttachedSubscription: Subscription | null = null;
 
   // --- New Table Columns ---
   cnColumns: SortableFilterColumn[] = [
@@ -546,6 +548,22 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     this.scannerSubscription = this.scannerService.getScanObservable().subscribe(serial => {
       this.handleScan(serial);
     });
+
+    this.deviceAttachedSubscription = this.scannerService.getDeviceAttachedObservable().subscribe(attached => {
+      this.isScannerAttached.set(attached);
+      this.cdr.markForCheck();
+    });
+  }
+
+  async handleScannerConnection() {
+    if (this.isScannerAttached()) {
+      await this.scannerService.disconnectScanner();
+      if (this.isScanningActive()) {
+        this.toggleScanner();
+      }
+    } else {
+      await this.scannerService.requestScannerPermission();
+    }
   }
 
   loadDepsQuickCodes(): void {
@@ -3382,6 +3400,9 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     if (this.scannerSubscription) {
       this.scannerSubscription.unsubscribe();
     }
+    if (this.deviceAttachedSubscription) {
+      this.deviceAttachedSubscription.unsubscribe();
+    }
     this.scannerService.stop();
   }
 
@@ -3391,6 +3412,10 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
       this.isScanningActive.set(false);
       this.scannerStatus.set('Stopped');
     } else {
+      if (!this.isScannerAttached()) {
+        this.utilityService.showWarn(this.t('errorMessages.scannerNotConnected', 'Scanner is not connected. Please connect a scanner first.'));
+        return;
+      }
       this.scannerService.start();
       this.isScanningActive.set(true);
       this.scannerStatus.set('Ready');
