@@ -4060,48 +4060,6 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
 
-  /**
-   * Call this on address field blur to fetch lat/lng from address
-   */
-  public async onAddressBlur() {
-    const addressControl = this.form?.get('branchAddress1');
-    if (!addressControl) return;
-    const address = addressControl.value;
-    if (!address || typeof address !== 'string' || !address.trim()) return;
-    try {
-      const locationData = await this.dynamicOptionsService.getGeoFromLocationName(address).toPromise();
-      if (locationData) {
-        this.fillLatLng({
-          location: {
-            lat: locationData?.location?.lat ?? locationData?.lat ?? locationData?.data?.location?.lat ?? locationData?.data?.lat ?? '',
-            lng: locationData?.location?.lng ?? locationData?.lng ?? locationData?.data?.location?.lng ?? locationData?.data?.lng ?? ''
-          },
-          latCtrlPath: 'latitude',
-          lngCtrlPath: 'longitude'
-        });
-      }
-    } catch (err) {
-      // Optionally handle error (e.g., show toast)
-    }
-  }
-
-  fillLatLng(locationData: any) {
-    const { latCtrlPath, lngCtrlPath } = locationData;
-    // Use this.form for main form controls
-    const latControl = this.form?.get(latCtrlPath);
-    const lngControl = this.form?.get(lngCtrlPath);
-    if (!latControl || !lngControl) {
-      return;
-    }
-    if (locationData.location) {
-      const { lat, lng } = locationData.location;
-      if (lat && lng) {
-        latControl.setValue(lat);
-        lngControl.setValue(lng);
-      }
-    }
-  }
-
   // Helper function to get control by path safely
   getControlByPath(path: string) {
     // This depends on how your form/group is structured

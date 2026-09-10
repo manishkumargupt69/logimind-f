@@ -5614,527 +5614,527 @@ export class MasterFieldConfigService {
           }
         ]
       }
-      case 'branch': {
-        return [
-          {
-            group: 'group.basicInformation',
-            fields: [
-              {
-                name: 'branchCode',
-                label: 'label.code',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'text',
-                  editable: true,
-                },
-                transformType: 'allUppercase',
-                placeholder: 'Enter Branch Code',
-              },
-              {
-                name: 'branchName',
-                label: 'label.name',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'text',
-                  editable: true,
-                  validations: {
-                    required: true,
-                  },
-                  errorMessages: {
-                    required: 'Branch name is required',
-                  }
-                },
-                placeholder: 'Enter Branch Name',
-                transformType: 'capitalizeWithNumbers',
-              },
-              {
-                name: 'branchStatusId',
-                label: 'label.status',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'select',
-                  editable: true,
-                  validations: {
-                    required: true
-                  },
-                  errorMessages: {
-                    required: 'Please select a branch status'
-                  }
-                },
-                placeholder: 'Select Branch Status',
-                options: {
-                  type: 'dynamic',
-                  endpoint: 'quick/search-generalCode',
-                  payload: { filters: { codeType: 'BranchStatus', codeValue: { not: 'Close' } }, sortBy: 'codeValue', sortOrder: 'asc' },
-                  optionLabel: 'codeValue',
-                  optionValue: 'id'
-                }
-              },
-              {
-                name: 'branchTypes',
-                label: 'label.type',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'multi-select',
-                  mappingIdKey: 'typeId',
-                  editable: true,
-                  validations: {
-                    required: true
-                  },
-                  errorMessages: {
-                    required: 'Please select a branch type'
-                  }
-                },
-                placeholder: 'Select Branch Type',
-                options: {
-                  type: 'dynamic',
-                  endpoint: 'quick/search-generalCode',
-                  payload: { filters: { codeType: 'BranchType' }, sortBy: 'codeValue', sortOrder: 'asc' },
-                  optionLabel: 'codeValue',
-                  optionValue: 'id'
-                }
-              },
-              {
-                name: 'branchOpenDate',
-                label: 'label.openDate',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'date',
-                  editable: true,
-                  validations: {
-                    required: true
-                  },
-                  errorMessages: {
-                    required: 'Branch open date is required'
-                  }
-                },
-                placeholder: 'Select Branch Open Date'
-              },
-              {
-                name: 'branchManagerId',
-                label: 'label.manager',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'select',
-                  editable: true,
-                  validations: {
-                    required: true
-                  },
-                  errorMessages: {
-                    required: 'Please select a branch manager'
-                  }
-                },
-                placeholder: 'Select Branch Manager',
-                options: {
-                  type: 'dynamic',
-                  endpoint: 'user/search-user',
-                  payload: {
-                    sortBy: 'nameCode',
-                    sortOrder: 'asc'
-                  },
-                  optionLabel: 'nameCode',
-                  optionValue: 'id'
-                }
-              },
-              {
-                name: 'offeredService',
-                label: 'label.offeredService',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'multi-select',
-                  mappingIdKey: 'serviceId',
-                  editable: true,
-                  validations: {
-                    required: false
-                  },
-                  errorMessages: {
-                    required: ''
-                  }
-                },
-                placeholder: 'Select Offered Service',
-                options: {
-                  type: 'dynamic',
-                  endpoint: 'item/search-item',
-                  payload: {
-                    sortBy: 'nameCode',
-                    sortOrder: 'asc',
-                    filters: { goodsService: { codeValue: 'Services' } },
-                    include: { goodsService: { select: { codeValue: true } } }
-                  },
-                  optionLabel: 'nameCode',
-                  optionValue: 'id'
-                }
-              }
-            ]
-          },
-          {
-            group: 'group.addressInformation',
-            fields: [
-              {
-                name: 'branchAddress1',
-                label: 'label.address1',
-                colClass: 'col-span-6',
-                config: {
-                  type: 'text',
-                  editable: true,
-                  validations: {
-                    required: true,
-                  },
-                  errorMessages: {
-                    required: 'Address is required',
-                  }
-                },
-                placeholder: 'e.g. 123 Main St, Apt 4B',
-              },
-              {
-                name: 'branchAddress2',
-                label: 'label.address2',
-                colClass: 'col-span-6',
-                config: {
-                  type: 'text',
-                  editable: true,
-                  validations: {
-                  },
-                  errorMessages: {
-                  }
-                },
-                placeholder: 'e.g. 12 Main St, Apt 4C',
-              },
-              {
-                name: 'stateId',
-                label: 'label.stateName',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'select',
-                  editable: true,
-                  validations: {
-                    required: true
-                  },
-                  errorMessages: {
-                    required: 'Please select a state'
-                  }
-                },
-                placeholder: 'Select a State',
-                options: {
-                  type: 'dynamic',
-                  endpoint: 'state/search-state',
-                  optionLabel: 'nameCode',
-                  payload: {
-                    sortBy: 'nameCode',
-                    sortOrder: 'asc'
-                  },
-                  optionValue: 'id'
-                }
-              },
-              {
-                name: 'cityId',
-                label: 'label.cityName',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'select',
-                  editable: true,
-                  validations: {
-                    required: true
-                  },
-                  errorMessages: {
-                    required: 'Please select a city'
-                  }
-                },
-                placeholder: 'Select a city',
-                options: {
-                  type: 'dependent',
-                  endpoint: 'city/search-city',
-                  params: {},
-                  optionLabel: 'name',
-                  optionValue: 'id',
-                  parentField: 'stateId',
-                  payload: {
-                    sortBy: 'name',
-                    sortOrder: 'asc'
-                  }
-                }
-              },
-              {
-                name: 'postalCodeId',
-                label: 'label.postalCode',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'select',
-                  editable: true,
-                  validations: {
-                    required: true
-                  },
-                  errorMessages: {
-                    required: 'Please select postal code'
-                  }
-                },
-                placeholder: 'Select postal Code',
-                options: {
-                  type: 'dependent',
-                  endpoint: 'postalCode/search-postalCode',
-                  parentField: 'cityId',
-                  payload: {
-                    include: {
-                      area: { orderBy: { code: 'asc' } },
+      // case 'branch': {
+      //   return [
+      //     {
+      //       group: 'group.basicInformation',
+      //       fields: [
+      //         {
+      //           name: 'branchCode',
+      //           label: 'label.code',
+      //           colClass: 'col-span-3',
+      //           config: {
+      //             type: 'text',
+      //             editable: true,
+      //           },
+      //           transformType: 'allUppercase',
+      //           placeholder: 'Enter Branch Code',
+      //         },
+      //         {
+      //           name: 'branchName',
+      //           label: 'label.name',
+      //           colClass: 'col-span-3',
+      //           config: {
+      //             type: 'text',
+      //             editable: true,
+      //             validations: {
+      //               required: true,
+      //             },
+      //             errorMessages: {
+      //               required: 'Branch name is required',
+      //             }
+      //           },
+      //           placeholder: 'Enter Branch Name',
+      //           transformType: 'capitalizeWithNumbers',
+      //         },
+      //         {
+      //           name: 'branchStatusId',
+      //           label: 'label.status',
+      //           colClass: 'col-span-3',
+      //           config: {
+      //             type: 'select',
+      //             editable: true,
+      //             validations: {
+      //               required: true
+      //             },
+      //             errorMessages: {
+      //               required: 'Please select a branch status'
+      //             }
+      //           },
+      //           placeholder: 'Select Branch Status',
+      //           options: {
+      //             type: 'dynamic',
+      //             endpoint: 'quick/search-generalCode',
+      //             payload: { filters: { codeType: 'BranchStatus', codeValue: { not: 'Close' } }, sortBy: 'codeValue', sortOrder: 'asc' },
+      //             optionLabel: 'codeValue',
+      //             optionValue: 'id'
+      //           }
+      //         },
+      //         {
+      //           name: 'branchTypes',
+      //           label: 'label.type',
+      //           colClass: 'col-span-3',
+      //           config: {
+      //             type: 'multi-select',
+      //             mappingIdKey: 'typeId',
+      //             editable: true,
+      //             validations: {
+      //               required: true
+      //             },
+      //             errorMessages: {
+      //               required: 'Please select a branch type'
+      //             }
+      //           },
+      //           placeholder: 'Select Branch Type',
+      //           options: {
+      //             type: 'dynamic',
+      //             endpoint: 'quick/search-generalCode',
+      //             payload: { filters: { codeType: 'BranchType' }, sortBy: 'codeValue', sortOrder: 'asc' },
+      //             optionLabel: 'codeValue',
+      //             optionValue: 'id'
+      //           }
+      //         },
+      //         {
+      //           name: 'branchOpenDate',
+      //           label: 'label.openDate',
+      //           colClass: 'col-span-3',
+      //           config: {
+      //             type: 'date',
+      //             editable: true,
+      //             validations: {
+      //               required: true
+      //             },
+      //             errorMessages: {
+      //               required: 'Branch open date is required'
+      //             }
+      //           },
+      //           placeholder: 'Select Branch Open Date'
+      //         },
+      //         {
+      //           name: 'branchManagerId',
+      //           label: 'label.manager',
+      //           colClass: 'col-span-3',
+      //           config: {
+      //             type: 'select',
+      //             editable: true,
+      //             validations: {
+      //               required: true
+      //             },
+      //             errorMessages: {
+      //               required: 'Please select a branch manager'
+      //             }
+      //           },
+      //           placeholder: 'Select Branch Manager',
+      //           options: {
+      //             type: 'dynamic',
+      //             endpoint: 'user/search-user',
+      //             payload: {
+      //               sortBy: 'nameCode',
+      //               sortOrder: 'asc'
+      //             },
+      //             optionLabel: 'nameCode',
+      //             optionValue: 'id'
+      //           }
+      //         },
+      //         {
+      //           name: 'offeredService',
+      //           label: 'label.offeredService',
+      //           colClass: 'col-span-3',
+      //           config: {
+      //             type: 'multi-select',
+      //             mappingIdKey: 'serviceId',
+      //             editable: true,
+      //             validations: {
+      //               required: false
+      //             },
+      //             errorMessages: {
+      //               required: ''
+      //             }
+      //           },
+      //           placeholder: 'Select Offered Service',
+      //           options: {
+      //             type: 'dynamic',
+      //             endpoint: 'item/search-item',
+      //             payload: {
+      //               sortBy: 'nameCode',
+      //               sortOrder: 'asc',
+      //               filters: { goodsService: { codeValue: 'Services' } },
+      //               include: { goodsService: { select: { codeValue: true } } }
+      //             },
+      //             optionLabel: 'nameCode',
+      //             optionValue: 'id'
+      //           }
+      //         }
+      //       ]
+      //     },
+      //     {
+      //       group: 'group.addressInformation',
+      //       fields: [
+      //         {
+      //           name: 'branchAddress1',
+      //           label: 'label.address1',
+      //           colClass: 'col-span-6',
+      //           config: {
+      //             type: 'text',
+      //             editable: true,
+      //             validations: {
+      //               required: true,
+      //             },
+      //             errorMessages: {
+      //               required: 'Address is required',
+      //             }
+      //           },
+      //           placeholder: 'e.g. 123 Main St, Apt 4B',
+      //         },
+      //         {
+      //           name: 'branchAddress2',
+      //           label: 'label.address2',
+      //           colClass: 'col-span-6',
+      //           config: {
+      //             type: 'text',
+      //             editable: true,
+      //             validations: {
+      //             },
+      //             errorMessages: {
+      //             }
+      //           },
+      //           placeholder: 'e.g. 12 Main St, Apt 4C',
+      //         },
+      //         {
+      //           name: 'stateId',
+      //           label: 'label.stateName',
+      //           colClass: 'col-span-3',
+      //           config: {
+      //             type: 'select',
+      //             editable: true,
+      //             validations: {
+      //               required: true
+      //             },
+      //             errorMessages: {
+      //               required: 'Please select a state'
+      //             }
+      //           },
+      //           placeholder: 'Select a State',
+      //           options: {
+      //             type: 'dynamic',
+      //             endpoint: 'state/search-state',
+      //             optionLabel: 'nameCode',
+      //             payload: {
+      //               sortBy: 'nameCode',
+      //               sortOrder: 'asc'
+      //             },
+      //             optionValue: 'id'
+      //           }
+      //         },
+      //         {
+      //           name: 'cityId',
+      //           label: 'label.cityName',
+      //           colClass: 'col-span-3',
+      //           config: {
+      //             type: 'select',
+      //             editable: true,
+      //             validations: {
+      //               required: true
+      //             },
+      //             errorMessages: {
+      //               required: 'Please select a city'
+      //             }
+      //           },
+      //           placeholder: 'Select a city',
+      //           options: {
+      //             type: 'dependent',
+      //             endpoint: 'city/search-city',
+      //             params: {},
+      //             optionLabel: 'name',
+      //             optionValue: 'id',
+      //             parentField: 'stateId',
+      //             payload: {
+      //               sortBy: 'name',
+      //               sortOrder: 'asc'
+      //             }
+      //           }
+      //         },
+      //         {
+      //           name: 'postalCodeId',
+      //           label: 'label.postalCode',
+      //           colClass: 'col-span-3',
+      //           config: {
+      //             type: 'select',
+      //             editable: true,
+      //             validations: {
+      //               required: true
+      //             },
+      //             errorMessages: {
+      //               required: 'Please select postal code'
+      //             }
+      //           },
+      //           placeholder: 'Select postal Code',
+      //           options: {
+      //             type: 'dependent',
+      //             endpoint: 'postalCode/search-postalCode',
+      //             parentField: 'cityId',
+      //             payload: {
+      //               include: {
+      //                 area: { orderBy: { code: 'asc' } },
 
-                    },
-                    sortBy: "",
-                  },
-                  optionLabel: 'code',
-                  optionValue: 'id',
-                  searchPayloadKey: 'area.code',
-                  isSearchPayloadkeyArray: true,
-                  responseTransform: (response: any) => {
-                    const areas = response.data?.data?.flatMap((postalCode: any) => postalCode?.area || []) || [];
-                    return areas.sort((a: { code: string }, b: { code: string }) =>
-                      a.code.localeCompare(b.code)
-                    );
-                  }
-                }
-              },
-            ]
-          },
-          {
-            group: 'group.geographicalInformation',
-            fields: [
-              {
-                name: 'latitude',
-                label: 'label.latitude',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'number',
-                  step: 'any',
-                  editable: false,
-                  validations: {
-                    pattern: '^\\d*(\\.\\d+)?$'
-                  },
-                  errorMessages: {
-                    pattern: 'Latitude must be a valid number'
-                  }
-                },
-                placeholder: 'Autofilled from location',
-                specialCase: '.'
-              },
-              {
-                name: 'longitude',
-                label: 'label.longitude',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'number',
-                  step: 'any',
-                  editable: false,
-                  validations: {
-                    pattern: '^\\d*(\\.\\d+)?$'
-                  },
-                  errorMessages: {
-                    pattern: 'Longitude must be a valid number'
-                  }
-                },
-                placeholder: 'Autofilled from location',
-                specialCase: '.'
-              },
-              {
-                name: 'zoneId',
-                label: 'label.zone',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'select',
-                  editable: true,
-                  validations: {
-                    required: false
-                  },
-                  errorMessages: {
-                    required: 'Zone is required',
-                  }
-                },
-                options: {
-                  type: 'dynamic',
-                  endpoint: 'zone/search-zone',
-                  payload: {
-                    sortBy: 'nameCode',
-                    sortOrder: 'asc'
-                  },
-                  optionLabel: 'nameCode',
-                  optionValue: 'id'
-                },
-                placeholder: 'Select Zone'
-              }
-            ]
-          },
-          {
-            group: 'group.contactInformation',
-            fields: [
-              {
-                name: 'contactPerson',
-                label: 'label.name',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'text',
-                  editable: true,
-                  validations: {
-                    required: true,
-                    pattern: '^[A-Za-z\\s]+$'
-                  },
-                  errorMessages: {
-                    required: 'Contact person is required',
-                    pattern: 'Contact person name can only contain letters and spaces'
-                  }
-                },
-                transformType: 'firstLetterUpper',
-                placeholder: 'Enter Contact Person Name'
-              },
-              {
-                name: 'contactPhone',
-                label: 'label.phone',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'mobile',
-                  countryControlName: 'countryId',
-                  editable: true,
-                  validations: {
-                    required: true
-                  },
-                  errorMessages: {
-                    required: 'Phone number is required'
-                  }
-                },
-                specialCase: 'numbers-only',
-                placeholder: 'e.g. 9876543210',
-              },
-              {
-                name: 'contactEmail',
-                label: 'label.email',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'email',
-                  editable: true,
-                  validations: {
-                    required: true,
-                    pattern: '^(?![.])[a-zA-Z0-9._%+-]+(?<![.])@[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+)*\\.[a-zA-Z]{2,}$'
+      //               },
+      //               sortBy: "",
+      //             },
+      //             optionLabel: 'code',
+      //             optionValue: 'id',
+      //             searchPayloadKey: 'area.code',
+      //             isSearchPayloadkeyArray: true,
+      //             responseTransform: (response: any) => {
+      //               const areas = response.data?.data?.flatMap((postalCode: any) => postalCode?.area || []) || [];
+      //               return areas.sort((a: { code: string }, b: { code: string }) =>
+      //                 a.code.localeCompare(b.code)
+      //               );
+      //             }
+      //           }
+      //         },
+      //       ]
+      //     },
+      //     {
+      //       group: 'group.geographicalInformation',
+      //       fields: [
+      //         {
+      //           name: 'latitude',
+      //           label: 'label.latitude',
+      //           colClass: 'col-span-3',
+      //           config: {
+      //             type: 'number',
+      //             step: 'any',
+      //             editable: false,
+      //             validations: {
+      //               pattern: '^\\d*(\\.\\d+)?$'
+      //             },
+      //             errorMessages: {
+      //               pattern: 'Latitude must be a valid number'
+      //             }
+      //           },
+      //           placeholder: 'Autofilled from location',
+      //           specialCase: '.'
+      //         },
+      //         {
+      //           name: 'longitude',
+      //           label: 'label.longitude',
+      //           colClass: 'col-span-3',
+      //           config: {
+      //             type: 'number',
+      //             step: 'any',
+      //             editable: false,
+      //             validations: {
+      //               pattern: '^\\d*(\\.\\d+)?$'
+      //             },
+      //             errorMessages: {
+      //               pattern: 'Longitude must be a valid number'
+      //             }
+      //           },
+      //           placeholder: 'Autofilled from location',
+      //           specialCase: '.'
+      //         },
+      //         {
+      //           name: 'zoneId',
+      //           label: 'label.zone',
+      //           colClass: 'col-span-3',
+      //           config: {
+      //             type: 'select',
+      //             editable: true,
+      //             validations: {
+      //               required: false
+      //             },
+      //             errorMessages: {
+      //               required: 'Zone is required',
+      //             }
+      //           },
+      //           options: {
+      //             type: 'dynamic',
+      //             endpoint: 'zone/search-zone',
+      //             payload: {
+      //               sortBy: 'nameCode',
+      //               sortOrder: 'asc'
+      //             },
+      //             optionLabel: 'nameCode',
+      //             optionValue: 'id'
+      //           },
+      //           placeholder: 'Select Zone'
+      //         }
+      //       ]
+      //     },
+      //     {
+      //       group: 'group.contactInformation',
+      //       fields: [
+      //         {
+      //           name: 'contactPerson',
+      //           label: 'label.name',
+      //           colClass: 'col-span-3',
+      //           config: {
+      //             type: 'text',
+      //             editable: true,
+      //             validations: {
+      //               required: true,
+      //               pattern: '^[A-Za-z\\s]+$'
+      //             },
+      //             errorMessages: {
+      //               required: 'Contact person is required',
+      //               pattern: 'Contact person name can only contain letters and spaces'
+      //             }
+      //           },
+      //           transformType: 'firstLetterUpper',
+      //           placeholder: 'Enter Contact Person Name'
+      //         },
+      //         {
+      //           name: 'contactPhone',
+      //           label: 'label.phone',
+      //           colClass: 'col-span-3',
+      //           config: {
+      //             type: 'mobile',
+      //             countryControlName: 'countryId',
+      //             editable: true,
+      //             validations: {
+      //               required: true
+      //             },
+      //             errorMessages: {
+      //               required: 'Phone number is required'
+      //             }
+      //           },
+      //           specialCase: 'numbers-only',
+      //           placeholder: 'e.g. 9876543210',
+      //         },
+      //         {
+      //           name: 'contactEmail',
+      //           label: 'label.email',
+      //           colClass: 'col-span-3',
+      //           config: {
+      //             type: 'email',
+      //             editable: true,
+      //             validations: {
+      //               required: true,
+      //               pattern: '^(?![.])[a-zA-Z0-9._%+-]+(?<![.])@[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+)*\\.[a-zA-Z]{2,}$'
 
-                  },
-                  errorMessages: {
-                    required: 'Contact email is required',
-                    pattern: 'Please enter a valid email address'
-                  }
-                },
-                placeholder: 'Enter Contact Email'
-              },
+      //             },
+      //             errorMessages: {
+      //               required: 'Contact email is required',
+      //               pattern: 'Please enter a valid email address'
+      //             }
+      //           },
+      //           placeholder: 'Enter Contact Email'
+      //         },
 
-            ]
-          },
-          // {
-          //   group: 'Billing Configuration',
-          //   fields: [
-          //     {
-          //       name: 'billSeries',
-          //       label: 'Bill Series',
-          //       colClass: 'col-span-3',
-          //       config: {
-          //         type: 'text',
-          //         editable: true,
-          //         validations: {
-          //           required: false,
-          //    
-          //         },
-          //         errorMessages: {
-          //           required: 'Bill series is required',
-          //       
-          //         }
-          //       },
-          //       transformType: 'allUppercase',
-          //       placeholder: 'Enter Bill Series'
-          //     },
-          //     {
-          //       name: 'billFormat',
-          //       label: 'Bill Format',
-          //       colClass: 'col-span-3',
-          //       config: {
-          //         type: 'select',
-          //         editable: true,
-          //         validations: {
-          //           required: false
-          //         },
-          //         errorMessages: {
-          //           required: 'Please select a bill format'
-          //         }
-          //       },
-          //       placeholder: 'Select Bill Format',
-          //       options: {
-          //         type: 'dynamic',
-          //         endpoint: 'quick/search-generalCode',
-          //         payload: { filters: { codeType: 'Bill Cr Format' }, sortBy: 'codeValue', sortOrder: 'asc' },
-          //         optionLabel: 'codeValue',
-          //         optionValue: 'codeValue'
-          //       }
-          //     },
-          //     {
-          //       name: 'creditNoteSeries',
-          //       label: 'Credit Note Series',
-          //       colClass: 'col-span-3',
-          //       config: {
-          //         type: 'text',
-          //         editable: true,
-          //         validations: {
-          //           required: false,
-          //           pattern: '^[A-Z0-9\\-]+$'
-          //         },
-          //         errorMessages: {
-          //           required: 'Credit note series is required',
-          //           pattern: 'Credit note series must contain only uppercase letters, numbers, and hyphens'
-          //         }
-          //       },
-          //       transformType: 'allUppercase',
-          //       placeholder: 'Enter Credit Note Series',
-          //       specialCase: '-'
-          //     },
-          //     {
-          //       name: 'debitNoteSeries',
-          //       label: 'Debit Note Series',
-          //       colClass: 'col-span-3',
-          //       config: {
-          //         type: 'text',
-          //         editable: true,
-          //         validations: {
-          //           required: false,
-          //           pattern: '^[A-Z0-9\\-]+$'
-          //         },
-          //         errorMessages: {
-          //           required: 'Debit note series is required',
-          //           pattern: 'Debit note series must contain only uppercase letters, numbers, and hyphens'
-          //         }
-          //       },
-          //       transformType: 'allUppercase',
-          //       placeholder: 'Enter Debit Note Series',
-          //       specialCase: '-'
-          //     },
-          //     {
-          //       name: 'crdrFormat',
-          //       label: 'CR/DR Format',
-          //       colClass: 'col-span-3',
-          //       config: {
-          //         type: 'select',
-          //         editable: true,
-          //         validations: {
-          //           required: false
-          //         },
-          //         errorMessages: {
-          //           required: 'Please select a CR/DR format'
-          //         }
-          //       },
-          //       placeholder: 'Select CR/DR Format',
-          //       options: {
-          //         type: 'dynamic',
-          //         endpoint: 'quick/search-generalCode',
-          //         payload: { filters: { codeType: 'Bill Cr Format' }, sortBy: 'codeValue', sortOrder: 'asc' },
-          //         optionLabel: 'codeValue',
-          //         optionValue: 'codeValue'
-          //       }
-          //     }
-          //   ]
-          // }
-        ];
-      }
+      //       ]
+      //     },
+      //     // {
+      //     //   group: 'Billing Configuration',
+      //     //   fields: [
+      //     //     {
+      //     //       name: 'billSeries',
+      //     //       label: 'Bill Series',
+      //     //       colClass: 'col-span-3',
+      //     //       config: {
+      //     //         type: 'text',
+      //     //         editable: true,
+      //     //         validations: {
+      //     //           required: false,
+      //     //    
+      //     //         },
+      //     //         errorMessages: {
+      //     //           required: 'Bill series is required',
+      //     //       
+      //     //         }
+      //     //       },
+      //     //       transformType: 'allUppercase',
+      //     //       placeholder: 'Enter Bill Series'
+      //     //     },
+      //     //     {
+      //     //       name: 'billFormat',
+      //     //       label: 'Bill Format',
+      //     //       colClass: 'col-span-3',
+      //     //       config: {
+      //     //         type: 'select',
+      //     //         editable: true,
+      //     //         validations: {
+      //     //           required: false
+      //     //         },
+      //     //         errorMessages: {
+      //     //           required: 'Please select a bill format'
+      //     //         }
+      //     //       },
+      //     //       placeholder: 'Select Bill Format',
+      //     //       options: {
+      //     //         type: 'dynamic',
+      //     //         endpoint: 'quick/search-generalCode',
+      //     //         payload: { filters: { codeType: 'Bill Cr Format' }, sortBy: 'codeValue', sortOrder: 'asc' },
+      //     //         optionLabel: 'codeValue',
+      //     //         optionValue: 'codeValue'
+      //     //       }
+      //     //     },
+      //     //     {
+      //     //       name: 'creditNoteSeries',
+      //     //       label: 'Credit Note Series',
+      //     //       colClass: 'col-span-3',
+      //     //       config: {
+      //     //         type: 'text',
+      //     //         editable: true,
+      //     //         validations: {
+      //     //           required: false,
+      //     //           pattern: '^[A-Z0-9\\-]+$'
+      //     //         },
+      //     //         errorMessages: {
+      //     //           required: 'Credit note series is required',
+      //     //           pattern: 'Credit note series must contain only uppercase letters, numbers, and hyphens'
+      //     //         }
+      //     //       },
+      //     //       transformType: 'allUppercase',
+      //     //       placeholder: 'Enter Credit Note Series',
+      //     //       specialCase: '-'
+      //     //     },
+      //     //     {
+      //     //       name: 'debitNoteSeries',
+      //     //       label: 'Debit Note Series',
+      //     //       colClass: 'col-span-3',
+      //     //       config: {
+      //     //         type: 'text',
+      //     //         editable: true,
+      //     //         validations: {
+      //     //           required: false,
+      //     //           pattern: '^[A-Z0-9\\-]+$'
+      //     //         },
+      //     //         errorMessages: {
+      //     //           required: 'Debit note series is required',
+      //     //           pattern: 'Debit note series must contain only uppercase letters, numbers, and hyphens'
+      //     //         }
+      //     //       },
+      //     //       transformType: 'allUppercase',
+      //     //       placeholder: 'Enter Debit Note Series',
+      //     //       specialCase: '-'
+      //     //     },
+      //     //     {
+      //     //       name: 'crdrFormat',
+      //     //       label: 'CR/DR Format',
+      //     //       colClass: 'col-span-3',
+      //     //       config: {
+      //     //         type: 'select',
+      //     //         editable: true,
+      //     //         validations: {
+      //     //           required: false
+      //     //         },
+      //     //         errorMessages: {
+      //     //           required: 'Please select a CR/DR format'
+      //     //         }
+      //     //       },
+      //     //       placeholder: 'Select CR/DR Format',
+      //     //       options: {
+      //     //         type: 'dynamic',
+      //     //         endpoint: 'quick/search-generalCode',
+      //     //         payload: { filters: { codeType: 'Bill Cr Format' }, sortBy: 'codeValue', sortOrder: 'asc' },
+      //     //         optionLabel: 'codeValue',
+      //     //         optionValue: 'codeValue'
+      //     //       }
+      //     //     }
+      //     //   ]
+      //     // }
+      //   ];
+      // }
       case 'ship-point': {
         return [
           {
