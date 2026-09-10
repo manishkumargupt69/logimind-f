@@ -1,5 +1,5 @@
 import {
-  Component, Input, TemplateRef, inject, OnChanges, OnInit, AfterViewInit,
+  Component, Input, Output, EventEmitter, TemplateRef, inject, OnChanges, OnInit, AfterViewInit,
   SimpleChanges, ChangeDetectionStrategy, ViewChild,
   ElementRef, DestroyRef, NgZone, signal, computed
 } from '@angular/core';
@@ -13,6 +13,7 @@ import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { Popover, PopoverModule } from 'primeng/popover';
 import { PaginatorModule } from 'primeng/paginator';
+import { CheckboxModule } from 'primeng/checkbox';
 
 /** Column definition — pass an array to [columns]. */
 export interface SortableFilterColumn {
@@ -29,6 +30,8 @@ export interface SortableFilterColumn {
    * and commas). Set false to keep the cell on one line (nowrap).
    */
   wrap?: boolean;
+  type?: 'text' | 'checkbox';
+  showHeaderCheckbox?: boolean;
 }
 
 interface SortLevel {
@@ -59,7 +62,7 @@ export interface ProcessedRow {
   selector: 'app-sortable-filter-table',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, FormsModule, TooltipModule, ButtonModule, InputTextModule, PopoverModule, PaginatorModule],
+  imports: [CommonModule, FormsModule, TooltipModule, ButtonModule, InputTextModule, PopoverModule, PaginatorModule, CheckboxModule],
   templateUrl: './sortable-filter-table.component.html',
   styleUrl: './sortable-filter-table.component.scss'
 })
@@ -74,6 +77,7 @@ export class SortableFilterTableComponent implements OnChanges, OnInit, AfterVie
   @Input() actionTemplate: TemplateRef<{ $implicit: any; origIdx: number; isLast?: boolean; isFirst?: boolean; rowIndex?: number }> | null = null;
   @Input() actionHeader: string = '';
   @Input() cellTemplates: { [key: string]: TemplateRef<any> } = {};
+  @Input() headerTemplates: { [key: string]: TemplateRef<any> } = {};
   @Input() emptyMessage: string = '';
   /** Rows visible before scroll kicks in when paginator is false. Default: 10. */
   @Input() rowsVisible = 10;
@@ -101,6 +105,10 @@ export class SortableFilterTableComponent implements OnChanges, OnInit, AfterVie
    * Has no effect when `actionTemplate` is null.
    */
   @Input() frozenActionColumn = false;
+
+  @Input() headerCheckboxState: boolean = false;
+  @Input() headerCheckboxDisabled: boolean = false;
+  @Output() headerCheckboxToggle = new EventEmitter<boolean>();
 
   @ViewChild('filterPopover') filterPopover!: Popover;
   @ViewChild('scrollContainer', { read: ElementRef }) private scrollContainer?: ElementRef;

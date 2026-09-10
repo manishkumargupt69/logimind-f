@@ -19195,6 +19195,79 @@ export class MasterFieldConfigService {
         ]
       }
 
+      case 'vehicleDailyKilometer': {
+        return [
+          {
+            group: 'Basic Information',
+            fields: [
+              {
+                name: 'vehicleNumber',
+                label: 'label.vehicleNumber',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: {
+                    required: true
+                  },
+                  errorMessages: {
+                    required: 'Please select a vehicle Number'
+                  }
+                },
+                placeholder: 'Select a vehicle Number',
+                options: {
+                  type: 'dynamic',
+                  endpoint: VEHICLE_ENDPOINTS.GET_ALL,
+                  optionLabel: 'vehicleNumber',
+                  optionValue: 'vehicleNumber',
+                  payload: {
+                    sortBy: 'vehicleNumber',
+                    sortOrder: 'asc'
+                  }
+                }
+              },
+              {
+                name: 'date',
+                label: 'label.date',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'date',
+                  editable: true,
+                  validations: {
+                    required: true
+                  },
+                  errorMessages: {
+                    required: 'Date is required'
+                  }
+                },
+                placeholder: 'Select Date'
+              },
+              {
+                name: 'runKilometer',
+                label: 'label.runKilometer',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'number',
+                  step: 'any',
+                  editable: true,
+                  validations: {
+                    required: true,
+                    min: 0,
+                    pattern: '^\\d*(\\.\\d+)?$'
+                  },
+                  errorMessages: {
+                    required: 'Run Kilometer is required',
+                    min: 'Run Kilometer must be at least 0',
+                    pattern: 'Run Kilometer must be a valid number'
+                  }
+                },
+                placeholder: 'Enter Run Kilometer'
+              },
+            ]
+          }
+        ];
+      }
+
       default: return [];
 
     }
