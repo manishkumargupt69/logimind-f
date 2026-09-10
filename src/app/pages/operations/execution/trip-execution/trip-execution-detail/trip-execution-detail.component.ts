@@ -2555,8 +2555,39 @@ export class TripExecutionDetailComponent implements OnInit {
     }
 
     if (this.isBulkGhuAction()) {
-      if (this.bulkScannedGhusForAction().length === 0) {
+      const scannedList = this.bulkScannedGhusForAction();
+      if (scannedList.length === 0) {
         this.utilityService.showWarn(this.t('errorMessages.noGhusScanned', 'Please scan at least one GHU first.'));
+        return false;
+      }
+
+      const cnGroups = new Map<string, { hasRealGhu: boolean }>();
+      scannedList.forEach(g => {
+        if (!cnGroups.has(g.cnNumber)) cnGroups.set(g.cnNumber, { hasRealGhu: false });
+        if (g.ghuNumber && g.ghuNumber !== '-') {
+          cnGroups.get(g.cnNumber)!.hasRealGhu = true;
+        }
+      });
+      this.excessGhuRows().forEach(e => {
+        if (e.cnNumber && cnGroups.has(e.cnNumber)) {
+          if (e.ghuSl && e.ghuSl.trim() !== '') {
+            cnGroups.get(e.cnNumber)!.hasRealGhu = true;
+          }
+        }
+      });
+
+      let missingGhuCn: string | null = null;
+      cnGroups.forEach((data, cn) => {
+        if (!data.hasRealGhu) {
+          missingGhuCn = cn;
+        }
+      });
+
+      if (missingGhuCn) {
+        const isLoad = actionInput.actionType === 'LOAD';
+        const msgKey = isLoad ? 'errorMessages.atLeastOneGhuRequiredToLoad' : 'errorMessages.atLeastOneGhuRequiredToUnload';
+        const fallbackMsg = isLoad ? 'Please select at least one GHU to load.' : 'Please select at least one GHU to unload.';
+        this.utilityService.showWarn(this.t(msgKey, fallbackMsg));
         return false;
       }
 
@@ -2654,17 +2685,23 @@ export class TripExecutionDetailComponent implements OnInit {
       return false;
     }
 
+    const missingGhuRow = rowsToSubmit.find((itemForm) => {
+      const cnNumber = itemForm.controls.cnNumber.value;
+      const selectedGhus = this.selectedGhusByCn.get(cnNumber);
+      const excessRows = this.excessGhuRows().filter(e => e.cnNumber === cnNumber);
+      const totalGhus = (selectedGhus ? selectedGhus.size : 0) + excessRows.length;
+      const values = this.getActionRowValues(itemForm, cnActionType);
+      return totalGhus === 0 || values.qtyValue == null || Number(values.qtyValue) <= 0;
+    });
+
+    if (missingGhuRow) {
+      const msgKey = cnActionType === 'LOAD' ? 'errorMessages.atLeastOneGhuRequiredToLoad' : 'errorMessages.atLeastOneGhuRequiredToUnload';
+      const fallbackMsg = cnActionType === 'LOAD' ? 'Please select at least one GHU to load.' : 'Please select at least one GHU to unload.';
+      this.utilityService.showWarn(this.t(msgKey, fallbackMsg));
+      return false;
+    }
+
     if (cnActionType === 'LOAD') {
-      const zeroQtyRow = rowsToSubmit.find((itemForm) => {
-        const values = this.getActionRowValues(itemForm, 'LOAD');
-        return values.qtyValue == null || Number(values.qtyValue) <= 0;
-      });
-      if (zeroQtyRow) {
-        this.utilityService.showWarn(
-          this.t('errorMessages.atLeastOneGhuRequiredToLoad', 'Please select at least one GHU to load.')
-        );
-        return false;
-      }
       return true;
     }
 
@@ -2943,7 +2980,7 @@ export class TripExecutionDetailComponent implements OnInit {
           const ghuList = this.currentSegmentGhuList();
           ghuSet.forEach(ghuNumber => {
             const matched = ghuList.find(g => g.ghuNumber === ghuNumber && g.cnNumber === cnNumber);
-            if (matched) {
+            if (matched && matched.ghuNumber !== '-') {
               ghus.push({
                 cnId: matched.cnId,
                 ghuId: matched.ghuId,
@@ -3049,7 +3086,7 @@ export class TripExecutionDetailComponent implements OnInit {
         const ghuList = this.currentSegmentGhuList();
         ghuSet.forEach(ghuNumber => {
           const matched = ghuList.find(g => g.ghuNumber === ghuNumber && g.cnNumber === cnNumber);
-          if (matched) {
+          if (matched && matched.ghuNumber !== '-') {
             ghus.push({
               cnId: matched.cnId,
               ghuId: matched.ghuId,

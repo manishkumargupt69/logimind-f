@@ -244,6 +244,7 @@
             [data]="filteredScannedGhuList"
             [columns]="ghuScannedColumns"
             [cellTemplates]="{'checkbox': scannedCheckboxTpl, 'ghuNameCode': ghuNameCodeTpl, 'ghuNumber': ghuNumberTpl, 'cnNumber': ghuCnNumberTpl}"
+            [headerTemplates]="{'checkbox': scannedHeaderCheckboxTpl}"
             [headerCheckboxState]="getUnsavedScannedCount() > 0 && selectedScannedGhus().size === getUnsavedScannedCount()"
             [headerCheckboxDisabled]="getUnsavedScannedCount() === 0"
             (headerCheckboxToggle)="onToggleAllScannedChange()"
@@ -256,6 +257,11 @@
           </app-sortable-filter-table>
 
           <!-- Cell Templates for Scanned GHU -->
+          <ng-template #scannedHeaderCheckboxTpl let-column>
+            <div class="flex items-center pl-2 w-full" (click)="$event.stopPropagation()">
+              <p-checkbox [binary]="true" [ngModel]="getUnsavedScannedCount() > 0 && selectedScannedGhus().size === getUnsavedScannedCount()" (ngModelChange)="onToggleAllScannedChange()" [disabled]="getUnsavedScannedCount() === 0"></p-checkbox>
+            </div>
+          </ng-template>
           <ng-template #scannedCheckboxTpl let-row>
             <div class="flex items-center gap-2 pl-2">
               <p-checkbox [binary]="true" [ngModel]="selectedScannedGhus().has(row.ghuNumber)" (onChange)="toggleScannedGhu(row.ghuNumber, $event.checked)" [disabled]="isCnSaved(row.cnNumber, ghuViewMode())"></p-checkbox>
