@@ -1,0 +1,164 @@
+<div class="form-grid grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4" [formGroup]="formGroup">
+
+  <!-- Job Sheet Type -->
+  <div class="form-field flex flex-col gap-1">
+    <label for="extTypeId" class="font-semibold text-sm">
+      {{ t('label.jobSheetType', 'Job Sheet Type') }} <span class="text-red-500">*</span>
+    </label>
+    <app-lazy-dropdown id="extTypeId" [disabled]="isReadOnly"
+      [endpoint]="jobSheetTypeEndpoint" [payload]="jobSheetTypePayload"
+      [optionLabel]="'label'" [optionValue]="'value'" [labelField]="'codeValue'"
+      formControlName="typeId" [selectedOptionData]="selectedTypeOption"
+      [responseTransform]="jobSheetTypeResponseTransform"
+      [placeholder]="t('placeholder.selectJobSheetType', 'Select Job Sheet Type')"
+      (optionSelect)="typeSelect.emit($event)">
+    </app-lazy-dropdown>
+    <div class="error-message text-red-500 text-xs mt-1"
+      *ngIf="formGroup.get('typeId')?.invalid && formGroup.get('typeId')?.touched">
+      {{ t('errorMessages.jobSheetTypeRequired', 'Job Sheet Type is required') }}
+    </div>
+  </div>
+
+  <!-- Vehicle -->
+  <div class="form-field flex flex-col gap-1">
+    <label for="extVehicleId" class="font-semibold text-sm">
+      {{ t('label.vehicle', 'Vehicle') }} <span class="text-red-500">*</span>
+    </label>
+    <app-lazy-dropdown id="extVehicleId" [disabled]="isReadOnly"
+      [endpoint]="vehicleEndpoint" [payload]="vehiclePayload"
+      [optionLabel]="'label'" [optionValue]="'value'" [labelField]="'vehicleNumber'"
+      formControlName="vehicleId" [selectedOptionData]="selectedVehicleOption"
+      [responseTransform]="vehicleResponseTransform"
+      [placeholder]="t('placeholder.selectVehicle', 'Select Vehicle')"
+      (optionSelect)="vehicleSelect.emit($event)">
+    </app-lazy-dropdown>
+    <div class="error-message text-red-500 text-xs mt-1"
+      *ngIf="formGroup.get('vehicleId')?.invalid && formGroup.get('vehicleId')?.touched">
+      {{ t('errorMessages.vehicleRequired', 'Vehicle is required') }}
+    </div>
+  </div>
+
+  <!-- Vehicle Model (read-only) -->
+  <div class="form-field flex flex-col gap-1">
+    <label for="extVehicleModel" class="font-semibold text-sm">
+      {{ t('label.vehicleModel', 'Model') }}
+    </label>
+    <input pInputText id="extVehicleModel" [value]="vehicleInfo?.model || ''"
+      [readonly]="true" [disabled]="true" class="w-full bg-gray-100 cursor-not-allowed" />
+  </div>
+
+  <!-- Workshop (always required for external JS) -->
+  <div class="form-field flex flex-col gap-1">
+    <label for="extWorkshopVendorId" class="font-semibold text-sm">
+      {{ t('label.workshop', 'Workshop') }} <span class="text-red-500">*</span>
+    </label>
+    <app-lazy-dropdown id="extWorkshopVendorId" [disabled]="isReadOnly"
+      [endpoint]="workshopEndpoint" [payload]="workshopPayload"
+      [optionLabel]="'label'" [optionValue]="'value'" [labelField]="'nameCode'"
+      formControlName="workshopVendorId" [selectedOptionData]="selectedWorkshopOption"
+      [responseTransform]="workshopResponseTransform"
+      [placeholder]="t('placeholder.selectWorkshop', 'Select Workshop')"
+      (optionSelect)="workshopSelect.emit($event)">
+    </app-lazy-dropdown>
+    <div class="error-message text-red-500 text-xs mt-1"
+      *ngIf="formGroup.get('workshopVendorId')?.invalid && formGroup.get('workshopVendorId')?.touched">
+      {{ t('errorMessages.workshopRequired', 'Workshop is required') }}
+    </div>
+  </div>
+
+  <!-- Vehicle In Date -->
+  <div class="form-field flex flex-col gap-1">
+    <label for="extVehicleInDate" class="font-semibold text-sm">
+      {{ t('label.vehicleInDate', 'Vehicle In Date') }} <span class="text-red-500">*</span>
+    </label>
+    <p-datepicker id="extVehicleInDate" formControlName="vehicleInDate"
+      dateFormat="dd-M-yy" [showIcon]="true" [showOnFocus]="false"
+      [placeholder]="t('placeholder.selectDate', 'Select Date')"
+      appendTo="body" class="w-full" [disabled]="isReadOnly">
+    </p-datepicker>
+    <div class="error-message text-red-500 text-xs mt-1"
+      *ngIf="formGroup.get('vehicleInDate')?.invalid && formGroup.get('vehicleInDate')?.touched">
+      {{ t('errorMessages.vehicleInDateRequired', 'Vehicle In Date is required') }}
+    </div>
+  </div>
+
+  <!-- Current KM -->
+  <div class="form-field flex flex-col gap-1">
+    <label for="extKmReading" class="font-semibold text-sm">
+      {{ t('label.currentKm', 'Current KM') }} <span class="text-red-500">*</span>
+    </label>
+    <input pInputText type="number" id="extKmReading" formControlName="kmReading"
+      [placeholder]="t('placeholder.enterCurrentKm', 'Enter Current KM')"
+      class="w-full" [readonly]="isReadOnly" />
+    <div class="error-message text-red-500 text-xs mt-1"
+      *ngIf="formGroup.get('kmReading')?.invalid && formGroup.get('kmReading')?.touched">
+      {{ t('errorMessages.currentKmRequired', 'Current KM is required') }}
+    </div>
+  </div>
+
+  <!-- Total Tyres (read-only) -->
+  <div class="form-field flex flex-col gap-1">
+    <label for="extTotalTyres" class="font-semibold text-sm">
+      {{ t('label.totalTyres', 'Total Tyres') }}
+    </label>
+    <input pInputText id="extTotalTyres" [value]="vehicleInfo?.totalTyres || ''"
+      [readonly]="true" [disabled]="true" class="w-full bg-gray-100 cursor-not-allowed" />
+  </div>
+
+  <!-- Trip Sheet Number (read-only) -->
+  <div class="form-field flex flex-col gap-1">
+    <label for="extTripSheetNumber" class="font-semibold text-sm">
+      {{ t('label.tripSheetNumber', 'Trip Sheet No.') }}
+    </label>
+    <input pInputText id="extTripSheetNumber" [value]="vehicleInfo?.tripSheetNo || ''"
+      [readonly]="true" [disabled]="true" class="w-full bg-gray-100 cursor-not-allowed" />
+  </div>
+
+  <!-- Trip Sheet Status (read-only) -->
+  <div class="form-field flex flex-col gap-1">
+    <label for="extTripSheetStatus" class="font-semibold text-sm">
+      {{ t('label.tripSheetStatus', 'Trip Sheet Status') }}
+    </label>
+    <input pInputText id="extTripSheetStatus" [value]="vehicleInfo?.tripSheetStatus || ''"
+      [readonly]="true" [disabled]="true" class="w-full bg-gray-100 cursor-not-allowed" />
+  </div>
+
+  <!-- Driver Name (read-only) -->
+  <div class="form-field flex flex-col gap-1">
+    <label for="extDriverName" class="font-semibold text-sm">
+      {{ t('label.driverName', 'Driver Name') }}
+    </label>
+    <input pInputText id="extDriverName" formControlName="driverName"
+      [readonly]="true" class="w-full bg-gray-100 cursor-not-allowed" />
+  </div>
+
+  <!-- Driver Licence (read-only) -->
+  <div class="form-field flex flex-col gap-1">
+    <label for="extLicenseNumber" class="font-semibold text-sm">
+      {{ t('label.driverLicense', 'Driver Licence') }}
+    </label>
+    <input pInputText id="extLicenseNumber" formControlName="licenseNumber"
+      [readonly]="true" class="w-full bg-gray-100 cursor-not-allowed" />
+  </div>
+
+  <!-- Driver Lic. Expiry (read-only) -->
+  <div class="form-field flex flex-col gap-1">
+    <label for="extLicenseValidTill" class="font-semibold text-sm">
+      {{ t('label.driverLicExpiry', 'Driver Lic. Expiry') }}
+    </label>
+    <input pInputText id="extLicenseValidTill"
+      [value]="(driverInfo?.licenseValidTill | date:'dd-MMM-yyyy') || ''"
+      [readonly]="true" [disabled]="true" class="w-full bg-gray-100 cursor-not-allowed" />
+  </div>
+
+  <!-- Remarks -->
+  <div class="form-field flex flex-col gap-1">
+    <label for="extRemarks" class="font-semibold text-sm">
+      {{ t('label.remarks', 'Remarks') }}
+    </label>
+    <textarea pInputTextarea id="extRemarks" formControlName="remarks" rows="1"
+      [placeholder]="t('placeholder.enterRemarks', 'Enter remarks')"
+      class="w-full" [readonly]="isReadOnly"></textarea>
+  </div>
+
+</div>
