@@ -46,7 +46,7 @@ export const ADMIN_ROUTES: Routes = [
   {
     path: 'branch/branch-form',
     data: { breadcrumb: 'Branch Master Form' },
-    loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
+    loadComponent: () => import('./branch/branch-form/branch-form.component').then((m) => m.BranchFormComponent),
     canActivate: [FormAccessGuard]
   },
   {
