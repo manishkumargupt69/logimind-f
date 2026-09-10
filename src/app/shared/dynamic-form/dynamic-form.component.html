@@ -107,8 +107,7 @@
         [placeholder]="translateFieldPlaceholder(field)" [maxlength]="field.config?.validations?.maxlength"
         [disabled]="viewOnly ||field.config?.editable === false"
         [readonly]="viewOnly ||field.config?.editable === false" appInputTransform [transformType]="field.transformType"
-        [specialCase]="field.specialCase ?? null" class="dynamic-form-control w-full"
-        (blur)="field.name === 'branchAddress1' ? onAddressBlur() : null" />
+        [specialCase]="field.specialCase ?? null" class="dynamic-form-control w-full" />
     </ng-template>
 
     <ng-template #locationSearchField let-field>
