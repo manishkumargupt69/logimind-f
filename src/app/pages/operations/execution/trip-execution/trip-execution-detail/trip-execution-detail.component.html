@@ -60,15 +60,13 @@
 
       <!-- View Mode Toggle (CN Wise vs GHU Wise) -->
       <div class="flex items-center gap-1 border-l pl-3">
-        <p-selectbutton
-          [options]="viewModeOptions"
-          [ngModel]="selectedViewMode()"
-          (ngModelChange)="onViewModeChange($event)"
-          [allowEmpty]="false"
-          optionLabel="label"
-          optionValue="value"
-          styleClass="p-button-sm">
-        </p-selectbutton>
+        <p-button
+          [label]="selectedViewMode() === 'CN' ? t('buttons.ghuWise', 'GHU Wise') : t('buttons.cnWise', 'CN Wise')"
+          [icon]="selectedViewMode() === 'CN' ? 'pi pi-box' : 'pi pi-list'"
+          size="small"
+          styleClass="p-button-sm p-button-outlined"
+          (onClick)="onViewModeChange(selectedViewMode() === 'CN' ? 'GHU' : 'CN')">
+        </p-button>
       </div>
     </div>
   </div>
