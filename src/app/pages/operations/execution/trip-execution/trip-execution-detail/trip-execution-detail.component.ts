@@ -27,6 +27,7 @@ import { TripService } from '@/pages/masterData/fleet/trip/trip.service';
 import { HubManagementService } from '@/pages/operations/hub-management/hub.service';
 import { QUICK_CODE_ENDPOINTS, GHU_ENDPOINTS } from '@/apiEndPoint';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
+import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
 import { TripPodUploadDialogComponent } from './components/trip-pod-upload-dialog/trip-pod-upload-dialog.component';
 
 type TripExecutionActionType = 'ARRIVE' | 'LOAD' | 'UNLOAD' | 'DEPARTURE';
@@ -226,6 +227,7 @@ export interface ExcessGhuItem {
     SelectButtonModule,
     LazyDropdownComponent,
     TripPodUploadDialogComponent,
+    SortableFilterTableComponent,
   ],
   templateUrl: './trip-execution-detail.component.html',
   styleUrl: './trip-execution-detail.component.scss',
@@ -246,6 +248,72 @@ export class TripExecutionDetailComponent implements OnInit {
   tripId: string | null = null;
   selectedTrip: any = null;
   loadingTrip = signal<boolean>(false);
+
+  // --- New Table Columns ---
+  cnColumns: SortableFilterColumn[] = [
+    { key: 'sequence', header: '#', minWidth: '60px', align: 'center', sortable: false, filterable: false },
+    { key: 'cnNumber', header: 'CN Number', minWidth: '120px' },
+    { key: 'totalPackages', header: 'Total Packages', minWidth: '120px', align: 'center' },
+    { key: 'ghuName', header: 'GHU Name', minWidth: '200px' },
+    { key: 'ghuSl', header: 'GHU Sl.', minWidth: '150px' }
+  ];
+
+  ghuPendingColumns: SortableFilterColumn[] = [
+    { key: 'checkbox', type: 'checkbox', showHeaderCheckbox: true, header: '', minWidth: '50px', align: 'center', sortable: false, filterable: false },
+    { key: 'ghuNameCode', header: 'GHU Name', minWidth: '180px' },
+    { key: 'ghuNumber', header: 'GHU Sl.', minWidth: '120px' },
+    { key: 'cnNumber', header: 'CN Number', minWidth: '120px' }
+  ];
+
+  ghuScannedColumns: SortableFilterColumn[] = [
+    { key: 'checkbox', type: 'checkbox', showHeaderCheckbox: true, header: '', minWidth: '50px', align: 'center', sortable: false, filterable: false },
+    { key: 'ghuNameCode', header: 'GHU Name', minWidth: '180px' },
+    { key: 'ghuNumber', header: 'GHU Sl.', minWidth: '120px' },
+    { key: 'cnNumber', header: 'CN Number', minWidth: '120px' }
+  ];
+  
+  globalSearchTerm = signal<string>('');
+
+  onGlobalSearch(event: Event) {
+    const input = event.target as HTMLInputElement;
+    this.globalSearchTerm.set(input.value);
+  }
+
+  get filteredSegmentCnList() {
+    const term = this.globalSearchTerm().toLowerCase();
+    const list = this.currentSegmentCnList;
+    if (!term) return list;
+    return list.filter(item => {
+      const cnNumber = this.getConsignmentNumber(item).toLowerCase();
+      const ghuNames = this.getGhuNamesForConsignment(item, this.selectedSegment()!).join(', ').toLowerCase();
+      const ghuSerials = this.getGhuSerialsForConsignment(item, this.selectedSegment()!).join(', ').toLowerCase();
+      return cnNumber.includes(term) || ghuNames.includes(term) || ghuSerials.includes(term);
+    });
+  }
+
+  get filteredPendingGhuList() {
+    const term = this.globalSearchTerm().toLowerCase();
+    const list = this.pendingGhuList();
+    if (!term) return list;
+    return list.filter(item => {
+      const nameCode = (item.ghuNameCode || item.ghuName || '').toLowerCase();
+      const num = (item.ghuNumber || '').toLowerCase();
+      const cn = (item.cnNumber || '').toLowerCase();
+      return nameCode.includes(term) || num.includes(term) || cn.includes(term);
+    });
+  }
+
+  get filteredScannedGhuList() {
+    const term = this.globalSearchTerm().toLowerCase();
+    const list = this.scannedGhuList();
+    if (!term) return list;
+    return list.filter(item => {
+      const nameCode = (item.ghuNameCode || item.ghuName || '').toLowerCase();
+      const num = (item.ghuNumber || '').toLowerCase();
+      const cn = (item.cnNumber || '').toLowerCase();
+      return nameCode.includes(term) || num.includes(term) || cn.includes(term);
+    });
+  }
 
   // Locations & Selection
   locationOptions: Array<{ label: string; value: string; sequence: number; segment: TripRouteSegment }> = [];
@@ -1498,7 +1566,7 @@ export class TripExecutionDetailComponent implements OnInit {
     this.excessGhuRows.set([]);
 
     // Prefill current date/time and bulk quantity
-    this.tripExecutionActionForm.controls.eventDateTime.setValue(new Date());
+    this.tripExecutionActionForm.controls.eventDateTime.setValue(this.maxDate);
     this.tripExecutionActionForm.controls.bulkQty.setValue(baseQty);
     if (actionType === 'LOAD') {
       this.tripExecutionActionForm.controls.bulkQty.disable();
@@ -1608,6 +1676,10 @@ export class TripExecutionDetailComponent implements OnInit {
   }
 
   maxDate: Date = new Date();
+
+  updateMaxDate(): void {
+    this.maxDate = new Date();
+  }
 
   openTripExecutionActionDialog(routeSegment: TripRouteSegment, actionType: TripExecutionActionType, targetCnNumber?: string): void {
     this.maxDate = new Date();
