@@ -254,6 +254,9 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
   selectedTrip: any = null;
   loadingTrip = signal<boolean>(false);
 
+  showVehicleBalanceDialog = signal<boolean>(false);
+  vehicleBalanceItems = signal<any[]>([]);
+
   isScanningActive = signal<boolean>(false);
   scannerStatus = signal<'Stopped' | 'Ready' | 'Processing'>('Stopped');
   isScannerAttached = signal<boolean>(false);
@@ -3483,5 +3486,57 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
 
     await new Promise(resolve => setTimeout(resolve, 50));
     this.processNextScan();
+  }
+
+  openVehicleBalance(): void {
+    this.calculateVehicleBalance();
+    this.showVehicleBalanceDialog.set(true);
+  }
+
+  calculateVehicleBalance(): void {
+    if (!this.selectedTrip || !Array.isArray(this.selectedTrip.routeSegment)) {
+      this.vehicleBalanceItems.set([]);
+      return;
+    }
+
+    const loadedGhus = new Map<string, any>();
+
+    const segments = [...this.selectedTrip.routeSegment].sort((a: any, b: any) => a.sequence - b.sequence);
+
+    for (const segment of segments) {
+      const events = segment.operationEvents || segment.events || [];
+      const sortedEvents = [...events].sort((a: any, b: any) => new Date(a.eventDateTime).getTime() - new Date(b.eventDateTime).getTime());
+
+      for (const event of sortedEvents) {
+        if (event.eventType === 'LOAD' && event.cnNumber) {
+          let cnDetails = (segment.loadCnsDetails || []).find((cn: any) => cn.cnNumber === event.cnNumber);
+          if (!cnDetails) {
+            cnDetails = (segment.loadCns || []).find((cn: any) => cn.cnNumber === event.cnNumber);
+          }
+          if (cnDetails && Array.isArray(cnDetails.serialDetails)) {
+            for (const serial of cnDetails.serialDetails) {
+              const key = `${event.cnNumber}_${serial.serialNumber}`;
+              loadedGhus.set(key, {
+                cnNumber: event.cnNumber,
+                ghuSl: serial.serialNumber,
+                ghuName: serial.ghuNameCode || serial.ghuName
+              });
+            }
+          }
+        } else if (event.eventType === 'UNLOAD' && event.cnNumber) {
+          const keysToDelete: string[] = [];
+          loadedGhus.forEach((value, key) => {
+            if (value.cnNumber === event.cnNumber) {
+              keysToDelete.push(key);
+            }
+          });
+          for (const key of keysToDelete) {
+            loadedGhus.delete(key);
+          }
+        }
+      }
+    }
+
+    this.vehicleBalanceItems.set(Array.from(loadedGhus.values()));
   }
 }
