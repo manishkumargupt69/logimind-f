@@ -1,228 +1,162 @@
-// ---- Reference palette ----
-// page bg:      #0a1330
-// panel bg:     #101f45
-// text:         #e9edf5 / #c9d3e6 (muted)
-// blue bar:     #5fa8ea
-// orange bar:   #f0973b
-// negative red: #dc453a
-// positive grn: #1fa971
-// neutral blue: #1c4e9c
-
 .call-analytics-dashboard {
-  background: #e0e2e9;
-  border-radius: 18px;
-  padding: 0.75rem;
-  font-family: inherit;
-  color: #e9edf5;
+  padding: 0.5rem;
+  background-color: var(--surface-ground);
+  min-height: 100vh;
+}
 
-  .state-message {
+.dashboard-header {
+  display: flex;
+  justify-content: flex-start;
+  margin-bottom: 1rem;
+}
+
+.quick-date-selector {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background-color: var(--surface-card);
+  padding: 0.25rem;
+  border-radius: 6px;
+  border: 1px solid var(--surface-border);
+  box-shadow: 0 1px 2px 0 rgba(0,0,0,0.05);
+
+  ::ng-deep .p-selectbutton .p-button {
+    padding: 0.4rem 0.75rem;
+    font-size: 0.875rem;
+  }
+
+  ::ng-deep .p-datepicker {
+    .p-inputtext {
+      padding: 0.4rem 0.75rem;
+      font-size: 0.875rem;
+      min-width: 210px;
+    }
+  }
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 1rem;
+}
+
+// Layout assignments based on widget IDs
+.widget-wrapper {
+  grid-column: span 6;
+  display: flex;
+  flex-direction: column;
+  
+  ::ng-deep p-card {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    width: 100%;
+  }
+}
+
+@media screen and (max-width: 1200px) {
+  .widget-wrapper {
+    grid-column: span 12;
+  }
+}
+@media screen and (max-width: 768px) {
+  .widget-wrapper {
+    grid-column: span 12 !important;
+  }
+}
+
+.widget-card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  
+  ::ng-deep .p-card {
+    border: 1px solid var(--surface-border);
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+  }
+  
+  ::ng-deep .p-card-header {
+    padding: 1rem 1.25rem 0;
+  }
+  
+  ::ng-deep .p-card-body {
+    padding: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  
+  ::ng-deep .p-card-content {
+    padding: 0.5rem 1.25rem 1.25rem;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  &.has-table-card {
+    ::ng-deep .p-card-content {
+      padding: 0.5rem 0 0 0;
+    }
+  }
+
+  .widget-content {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: auto;
+  }
+}
+
+.panel-header-flex {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 1rem;
+  padding: 0.5rem 0.5rem;
+  
+  .panel-title {
+    font-weight: 600;
+    font-size: 1.125rem;
+    color: var(--surface-900);
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    padding: 1rem;
-    border-radius: 8px;
-    background: #101f45;
-    color: #c9d3e6;
-
-    &.error {
-      background: #2a1414;
-      color: #f28b82;
-    }
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
-
-  // Shared small square icon used next to titles in the reference design
-  .title-icon {
-    display: inline-block;
-    width: 12px;
-    height: 12px;
-    border: 1.5px solid #dc453a;
-    border-radius: 2px;
-    vertical-align: middle;
-    margin-left: 0.35rem;
-
-    &.light {
-      border-color: rgba(255, 255, 255, 0.85);
-    }
-  }
-
-  // ----- Bar chart row -----
-  .chart-row {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-    gap: 1.5rem;
-    margin-bottom: 1.5rem;
-
-    .chart-panel {
-      background: #ffffff;
-      border-radius: 14px;
-      padding: 1.25rem 1.25rem 0.5rem;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
-
-      .panel-header-flex {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        margin-bottom: 0.75rem;
-
-        .panel-title {
-          font-size: 1.05rem;
-          font-weight: 700;
-          color: #1e293b;
-          margin-bottom: 0;
-
-          i {
-            color: #2563eb;
-          }
-        }
-
-        .chart-toggle-group {
-          display: inline-flex;
-          background: #f1f5f9;
-          border-radius: 6px;
-          padding: 2px;
-          border: 1px solid #cbd5e1;
-
-          .toggle-btn {
-            border: 0;
-            background: transparent;
-            color: #64748b;
-            font-size: 0.72rem;
-            font-weight: 600;
-            padding: 0.25rem 0.55rem;
-            border-radius: 4px;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.25rem;
-            transition: all 0.15s ease;
-
-            i {
-              font-size: 0.7rem;
-            }
-
-            &:hover {
-              color: #0f172a;
-            }
-
-            &.active {
-              background: #2563eb;
-              color: #ffffff;
-              box-shadow: 0 1px 4px rgba(37, 99, 235, 0.3);
-            }
-          }
-        }
-      }
-
-      .chart-wrapper {
-        width: 100%;
-      }
-    }
-  }
-
-  // ----- Word cloud row -----
-  .cloud-row {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  
+  .widget-filters {
+    display: flex;
     gap: 0.5rem;
-    margin-bottom: 0.5rem;
-
-    .cloud-panel {
-      border-radius: 14px;
-      overflow: hidden;
-      background: #ffffff;
-
-      .cloud-header {
-        padding: 0.85rem 0.5rem;
-        font-weight: 700;
-        font-size: 1.02rem;
-        color: #ffffff;
-
-        &.negative {
-          background: #dc453a;
-        }
-
-        &.positive {
-          background: #1fa971;
-        }
-
-        &.neutral {
-          background: #1c4e9c;
-        }
-      }
-
-      .cloud-body {
-        padding: 0.75rem 0.5rem;
-        height: 230px;
-        position: relative;
-        overflow: hidden;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-
-        ::ng-deep angular-tag-cloud,
-        ::ng-deep .angular-tag-cloud {
-          width: 100% !important;
-          height: 100% !important;
-          position: relative !important;
-          overflow: hidden !important;
-
-          span {
-            white-space: nowrap !important;
-            word-break: normal !important;
-            line-height: 1.1 !important;
-            display: inline-block !important;
-            transition: transform 0.2s ease, filter 0.2s ease !important;
-
-            &:hover {
-              transform: scale(1.15) !important;
-              z-index: 1000 !important;
-              cursor: pointer !important;
-            }
-          }
-
-          /* Explicitly clamp w1..w10 class font sizes so words never break or overflow container bounds */
-          span.w1 {
-            font-size: 11px !important;
-          }
-
-          span.w2 {
-            font-size: 12px !important;
-          }
-
-          span.w3 {
-            font-size: 13px !important;
-          }
-
-          span.w4 {
-            font-size: 15px !important;
-          }
-
-          span.w5 {
-            font-size: 17px !important;
-          }
-
-          span.w6 {
-            font-size: 19px !important;
-          }
-
-          span.w7 {
-            font-size: 21px !important;
-          }
-
-          span.w8 {
-            font-size: 23px !important;
-          }
-
-          span.w9 {
-            font-size: 25px !important;
-          }
-
-          span.w10 {
-            font-size: 27px !important;
-          }
-        }
-      }
+    flex-shrink: 0;
+    
+    ::ng-deep .p-select {
+      width: 120px;
     }
   }
+}
 
+  .state-message {
+  padding: 3rem;
+  text-align: center;
+  font-size: 1.2rem;
+  color: var(--text-color-secondary);
+}
+
+.dash-table {
+  ::ng-deep .p-datatable-thead > tr > th {
+    font-size: 0.7rem;
+    padding: 0.4rem;
+    white-space: nowrap;
+  }
+  ::ng-deep .p-datatable-tbody > tr > td {
+    font-size: 0.7rem;
+    padding: 0.4rem;
+    white-space: nowrap;
+  }
 }
