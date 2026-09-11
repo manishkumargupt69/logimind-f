@@ -18724,7 +18724,7 @@ export class MasterFieldConfigService {
                 colClass: 'col-span-3',
                 config: {
                   type: 'text',
-                  editable: true
+                  editable: false
                 },
                 placeholder: 'Enter Make'
               },
@@ -18734,7 +18734,7 @@ export class MasterFieldConfigService {
                 colClass: 'col-span-3',
                 config: {
                   type: 'text',
-                  editable: true
+                  editable: false
                 },
                 placeholder: 'Enter Model'
               },
@@ -18889,7 +18889,7 @@ export class MasterFieldConfigService {
                 colClass: 'col-span-3',
                 config: {
                   type: 'number',
-                  editable: true
+                  editable: false
                 },
                 placeholder: 'Enter Current Depth'
               },
