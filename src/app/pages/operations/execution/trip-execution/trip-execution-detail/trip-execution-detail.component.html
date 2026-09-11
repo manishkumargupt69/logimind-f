@@ -883,8 +883,8 @@
   </ng-template>
 </p-dialog>
 
-<!-- GHU DEPS History Dialog -->
-<p-dialog [visible]="showGhuHistoryDialog()" (visibleChange)="showGhuHistoryDialog.set($event)" [modal]="true" [header]="t('dialogs.ghuHistory', 'GHU DEPS History') + ' - ' + selectedGhuForDamage()"
+<!-- DEPS History Dialog -->
+<p-dialog [visible]="showGhuHistoryDialog()" (visibleChange)="showGhuHistoryDialog.set($event)" [modal]="true" [header]="t('dialogs.depsHistory', 'DEPS History') + ' - ' + selectedGhuForDamage()"
   [style]="{ width: '85vw', maxWidth: '1100px' }">
   <div class="p-2">
     <div *ngIf="loadingGhuHistory()" class="flex justify-center p-4">
