@@ -24,6 +24,7 @@ export const OPERATION_ROUTES: Routes = [
         path: 'ship-point/ship-point-form',
         data: { breadcrumb: 'Ship Point Form' },
         loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
+        // loadComponent: () => import('./ship-point/ship-point-form/ship-point-form.component').then((m) => m.ShipPointFormComponent),
         canActivate: [FormAccessGuard]
     },
     {
