@@ -33,7 +33,7 @@
     <div class="vehicle-field">
       <label class="block mb-2 font-medium">Issue Date</label>
       <p-datepicker [ngModel]="commonIssueDate()" (ngModelChange)="commonIssueDate.set($event)" dateFormat="dd-M-yy"
-        appendTo="body" [showIcon]="true" [showTime]="true" hourFormat="24">
+        appendTo="body" [showIcon]="true" [showTime]="false">
       </p-datepicker>
     </div>
     }
@@ -42,7 +42,7 @@
     <div class="vehicle-field">
       <label class="block mb-2 font-medium">Receipt Date</label>
       <p-datepicker [ngModel]="commonReceiptDate()" (ngModelChange)="commonReceiptDate.set($event)" dateFormat="dd-M-yy"
-        appendTo="body" [showIcon]="true" [showTime]="true" hourFormat="24">
+        appendTo="body" [showIcon]="true" [showTime]="false">
       </p-datepicker>
     </div>
     }
@@ -60,9 +60,9 @@
         }
       </div>
       <div class="header-actions">
-        <button pButton type="button" label="Issue Tyre" class="p-button-primary" [disabled]="!selectedVehicleId()"
-          (click)="openGeneralIssueDialog()">
-        </button>
+        @if(actionMode() === 'issue') {<button pButton type="button" label="Issue Tyre" class="p-button-primary"
+          [disabled]="!selectedVehicleId()" (click)="openGeneralIssueDialog()">
+        </button>}
         @if (hasCommonPendingItems()) {
         <button pButton type="button" label="Submit" class="p-button-outlined p-button-secondary"
           [loading]="actionMode() === 'issue' ? submittingIssue() : submittingReceipt()" (click)="onCommonSubmit()">
