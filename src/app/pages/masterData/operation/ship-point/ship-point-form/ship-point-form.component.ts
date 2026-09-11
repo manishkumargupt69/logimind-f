@@ -1,0 +1,337 @@
+import { Component, OnInit, ChangeDetectorRef, inject, OnDestroy } from '@angular/core';
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
+import { CommonModule } from '@angular/common';
+import { Subject, merge, EMPTY } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
+import { TranslationService } from '@/core/i18n/translation.service';
+import { UtilityService } from 'src/app/layout/service/utility.service';
+import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { MasterApiService } from '@/shared/services/master-api.service';
+import { QUICK_CODE_ENDPOINTS, CUSTOMER_ENDPOINTS, STATE_ENDPOINTS, CITY_ENDPOINTS, POSTALCODE_ENDPOINTS } from '@/apiEndPoint';
+
+import { InputTextModule } from 'primeng/inputtext';
+import { ButtonModule } from 'primeng/button';
+import { DropdownModule } from 'primeng/dropdown';
+import { LazyDropdownComponent } from 'src/app/shared/lazy-dropdown/lazy-dropdown.component';
+
+@Component({
+  selector: 'app-ship-point-form',
+  standalone: true,
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    InputTextModule,
+    ButtonModule,
+    DropdownModule,
+    LazyDropdownComponent
+  ],
+  templateUrl: './ship-point-form.component.html',
+  styleUrl: './ship-point-form.component.scss'
+})
+export class ShipPointFormComponent implements OnInit, OnDestroy {
+  form!: FormGroup;
+  viewOnly = false;
+  editId: string | null = null;
+  initialValue: any = null;
+
+  private fb = inject(FormBuilder);
+  private router = inject(Router);
+  private cdr = inject(ChangeDetectorRef);
+  private utilityService = inject(UtilityService);
+  private commonFunctionService = inject(CommonFunctionService);
+  private masterApiService = inject(MasterApiService);
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
+  
+  private destroy$ = new Subject<void>();
+  private _shipPointNameManualEdit = false;
+  private _isAutoFillingName = false;
+
+  // Endpoints
+  shipPointTypeEndpoint = QUICK_CODE_ENDPOINTS.GET_ALL;
+  shipPointTypePayload = { filters: { codeType: 'ShipPointType' }, sortBy: 'codeValue', sortOrder: 'asc' };
+
+  consigneeTypeEndpoint = QUICK_CODE_ENDPOINTS.GET_ALL;
+  consigneeTypePayload = { filters: { codeType: 'ConsignorType' }, sortBy: 'codeValue', sortOrder: 'asc' };
+
+  customerEndpoint = CUSTOMER_ENDPOINTS.GET_ALL;
+  customerPayload = { sortBy: 'nameCode', sortOrder: 'asc', select: { nameCode: true, id: true, name: true } };
+
+  stateEndpoint = STATE_ENDPOINTS.GET_ALL;
+  statePayload = { sortBy: 'nameCode', sortOrder: 'asc' };
+
+  cityEndpoint = CITY_ENDPOINTS.GET_ALL;
+  cityPayload: any = { sortBy: 'name', sortOrder: 'asc' };
+
+  postalCodeEndpoint = POSTALCODE_ENDPOINTS.GET_ALL;
+  postalCodePayload: any = { include: { area: { orderBy: { code: 'asc' } } } };
+
+  postalCodeResponseTransform = (response: any) => {
+    const areas = response.data?.data?.flatMap((postalCode: any) => postalCode?.area || []) || [];
+    return areas.sort((a: { code: string }, b: { code: string }) =>
+      a.code.localeCompare(b.code)
+    );
+  };
+
+  geofencingOptions = [
+    { label: 'YES', value: 'YES' },
+    { label: 'NO', value: 'NO' },
+    { label: 'NOT_REQUIRED', value: 'NOT_REQUIRED' }
+  ];
+
+  selectedStateId: any = null;
+  selectedCityId: any = null;
+  selectedShipPointType: any = null;
+
+  ngOnInit(): void {
+    const state = window.history.state;
+    this.initialValue = state?.info?.initialValue || null;
+    this.viewOnly = !!(state?.info && state.info.viewOnly);
+    this.editId = this.initialValue?.id || null;
+
+    this.initForm();
+    this.setupShipPointNameAutoFill();
+
+    if (this.editId && this.initialValue) {
+      this.patchDetailData(this.initialValue);
+    }
+  }
+
+  initForm() {
+    this.form = this.fb.group({
+      name: [{ value: '', disabled: this.viewOnly }, [Validators.required]],
+      typeId: [{ value: null, disabled: this.viewOnly }, [Validators.required]],
+      additionalName: [{ value: '', disabled: this.viewOnly }],
+      consigneeType: [{ value: null, disabled: this.viewOnly }],
+      dealerName: [{ value: '', disabled: this.viewOnly }],
+      customerId: [{ value: null, disabled: this.viewOnly }],
+      
+      address1: [{ value: '', disabled: this.viewOnly }, [Validators.required]],
+      address2: [{ value: '', disabled: this.viewOnly }],
+      locationName: [{ value: '', disabled: this.viewOnly }, [Validators.required]],
+      stateId: [{ value: null, disabled: this.viewOnly }, [Validators.required]],
+      cityId: [{ value: null, disabled: this.viewOnly }, [Validators.required]],
+      postalCodeId: [{ value: null, disabled: this.viewOnly }, [Validators.required]],
+      Geofencing: [{ value: null, disabled: this.viewOnly }],
+
+      latitude: [{ value: null, disabled: true }],
+      longitude: [{ value: null, disabled: true }],
+      googleLocation: [{ value: '', disabled: true }],
+
+      contactPerson: [{ value: '', disabled: this.viewOnly }, [Validators.required, Validators.pattern('^[A-Za-z\\s]+$')]],
+      contactPhone: [{ value: '', disabled: this.viewOnly }, [Validators.required, Validators.pattern('^[6-9]\\d{9}$'), Validators.minLength(10), Validators.maxLength(10)]],
+      contactEmail: [{ value: '', disabled: this.viewOnly }, [Validators.required, Validators.pattern('^(?![.])[a-zA-Z0-9._%+-]+(?<![.])@[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+)*\\.[a-zA-Z]{2,}$')]]
+    });
+
+    this.form.get('stateId')?.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(stateId => {
+      this.selectedStateId = stateId;
+      if (!this._isAutoFillingName) {
+         this.cityPayload = { ...this.cityPayload, filters: { stateId: { equals: stateId } } };
+         this.form.get('postalCodeId')?.setValue(null);
+      }
+    });
+
+    this.form.get('cityId')?.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(cityId => {
+      this.selectedCityId = cityId;
+      if (!this._isAutoFillingName) {
+         this.form.get('postalCodeId')?.setValue(null);
+      }
+    });
+
+    this.form.get('typeId')?.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(type => {
+       const isConsignorConsignee = this.selectedShipPointType?.codeValue === 'Consignor-Consignee';
+       if (!isConsignorConsignee) {
+          this.form.get('consigneeType')?.setValue(null);
+          this.form.get('dealerName')?.setValue('');
+          this.form.get('customerId')?.setValue(null);
+       } else {
+          this.form.get('additionalName')?.setValue('');
+       }
+    });
+    
+    this.form.get('consigneeType')?.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(type => {
+      if (type !== 'DEALER') {
+        this.form.get('dealerName')?.setValue('');
+      }
+    });
+  }
+
+  showAdditionalName(): boolean {
+    if (!this.selectedShipPointType) return false;
+    return this.selectedShipPointType.codeValue !== 'Consignor-Consignee';
+  }
+
+  showConsignorConsigneeFields(): boolean {
+    return this.selectedShipPointType?.codeValue === 'Consignor-Consignee';
+  }
+
+  showDealerName(): boolean {
+    const val = this.form.get('consigneeType')?.value;
+    return val === 'DEALER';
+  }
+
+  private patchDetailData(data: any) {
+    if (!data) return;
+    this._isAutoFillingName = true;
+    
+    // For dropdowns, we need to ensure the ID is set correctly.
+    // We might need to map typeId based on label if it's an object in the initial data
+    this.form.patchValue({
+      name: data.name || '',
+      typeId: data.typeId || null,
+      additionalName: data.additionalName || '',
+      consigneeType: data.consigneeType || null,
+      dealerName: data.dealerName || '',
+      customerId: data.customerId || null,
+      
+      address1: data.address1 || '',
+      address2: data.address2 || '',
+      locationName: data.locationName || '',
+      stateId: data.stateId || null,
+      cityId: data.cityId || null,
+      postalCodeId: data.postalCodeId || null,
+      Geofencing: data.Geofencing || null,
+
+      latitude: data.latitude || null,
+      longitude: data.longitude || null,
+      googleLocation: data.googleLocation || '',
+
+      contactPerson: data.contactPerson || '',
+      contactPhone: data.contactPhone || '',
+      contactEmail: data.contactEmail || ''
+    });
+
+    this.selectedStateId = data.stateId;
+    this.selectedCityId = data.cityId;
+    this.selectedShipPointType = data.type || null;
+    this._isAutoFillingName = false;
+  }
+
+  private setupShipPointNameAutoFill() {
+    const nameCtrl = this.form.get('name');
+    const dealerNameCtrl = this.form.get('dealerName');
+    const additionalNameCtrl = this.form.get('additionalName');
+    const customerIdCtrl = this.form.get('customerId');
+    const cityIdCtrl = this.form.get('cityId');
+    const postalCodeIdCtrl = this.form.get('postalCodeId');
+
+    if (!nameCtrl) return;
+
+    nameCtrl.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(val => {
+      if (val && val.length > 0 && !this._isAutoFillingName) {
+        this._shipPointNameManualEdit = true;
+      }
+    });
+
+    const updateShipPointName = () => {
+      if (this._shipPointNameManualEdit || this.viewOnly) return;
+      
+      let firstLabel = '';
+      if (customerIdCtrl?.value) {
+        // Need to resolve customer label. For simplicity, if we have initialValue customer, we can use it, 
+        // else we might need to rely on the lazy dropdown's selected item if we captured it.
+        firstLabel = this.initialValue?.customer?.nameCode || customerIdCtrl.value; 
+      }
+      if (!firstLabel && dealerNameCtrl?.value) firstLabel = dealerNameCtrl.value;
+      if (!firstLabel && additionalNameCtrl?.value) firstLabel = additionalNameCtrl.value;
+
+      const cityLabel = cityIdCtrl?.value ? (this.initialValue?.city?.name || cityIdCtrl.value) : '';
+      const postalLabel = postalCodeIdCtrl?.value ? (this.initialValue?.postalCode?.code || postalCodeIdCtrl.value) : '';
+      
+      const joined = [firstLabel, cityLabel, postalLabel].filter(Boolean).join(' - ');
+
+      this._isAutoFillingName = true;
+      nameCtrl.setValue(joined, { emitEvent: false });
+      this._isAutoFillingName = false;
+    };
+
+    merge(
+      customerIdCtrl?.valueChanges || EMPTY,
+      dealerNameCtrl?.valueChanges || EMPTY,
+      additionalNameCtrl?.valueChanges || EMPTY,
+      cityIdCtrl?.valueChanges || EMPTY,
+      postalCodeIdCtrl?.valueChanges || EMPTY
+    ).pipe(takeUntil(this.destroy$)).subscribe(() => {
+      updateShipPointName();
+    });
+  }
+
+  // Handle Option selects to capture labels for auto-fill
+  onTypeSelect(option: any) {
+    this.selectedShipPointType = option;
+    if (this.initialValue) {
+      this.initialValue.type = option;
+    } else {
+      this.initialValue = { type: option };
+    }
+    this.form.get('typeId')?.setValue(option.id);
+  }
+
+  onCustomerSelect(option: any) {
+    if (this.initialValue) {
+       this.initialValue.customer = option;
+    } else {
+       this.initialValue = { customer: option };
+    }
+    this.form.get('customerId')?.setValue(option.id);
+  }
+
+  onCitySelect(option: any) {
+    if (this.initialValue) {
+       this.initialValue.city = option;
+    } else {
+       this.initialValue = { city: option };
+    }
+    this.form.get('cityId')?.setValue(option.id);
+  }
+
+  onPostalCodeSelect(option: any) {
+    if (this.initialValue) {
+       this.initialValue.postalCode = option;
+    } else {
+       this.initialValue = { postalCode: option };
+    }
+    this.form.get('postalCodeId')?.setValue(option.id);
+  }
+
+  onSubmit() {
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
+
+    const payload = this.form.getRawValue();
+
+    if (this.editId) {
+      this.masterApiService.updateMaster('ship-point', this.editId, payload).subscribe({
+        next: () => {
+          this.router.navigate(['/masterData/operation/ship-point']);
+        }
+      });
+    } else {
+      this.masterApiService.addMaster('ship-point', payload).subscribe({
+        next: () => {
+          this.router.navigate(['/masterData/operation/ship-point']);
+        }
+      });
+    }
+  }
+
+  goBack() {
+    this.router.navigate(['masterData/operation/ship-point']);
+  }
+
+  onCancel() {
+    this.goBack();
+  }
+
+  onReset() {
+    this.form.reset();
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+}

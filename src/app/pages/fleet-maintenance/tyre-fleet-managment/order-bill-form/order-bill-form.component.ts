@@ -51,6 +51,10 @@ export interface OrderBillTyreLine {
   saleAmount?: number | null;
   claimAmount?: number | null;
   remarks: string;
+  currentDepth?: number | null;
+  initialDepth?: number | null;
+  currentKm?: number | null;
+  initialKm?: number | null;
   _tyreOption?: any; // cached for display
 }
 
@@ -64,7 +68,16 @@ export interface OrderBillPayload {
   balanceQty: number;
   scrapDate: string;
   saleRemarks: string;
-  tyres: Array<{ tyreId: string; saleAmount?: number | null; claimAmount?: number | null; remarks: string }>;
+  tyres: Array<{
+    tyreId: string;
+    saleAmount?: number | null;
+    claimAmount?: number | null;
+    remarks: string;
+    currentDepth?: number | null;
+    initialDepth?: number | null;
+    currentKm?: number | null;
+    initialKm?: number | null;
+  }>;
 }
 
 const ORDER_TYPE_OPTIONS: Array<{ label: string; value: OrderType }> = [
@@ -217,9 +230,18 @@ export class OrderBillFormComponent implements OnInit, OnDestroy, OnChanges {
   get tyreSearchPayload() {
     const storeId = this.orderBillForm?.get('storeId')?.value;
     const orderType = this.orderBillForm?.get('orderType')?.value;
+    const rawVendorId = this.orderBillForm?.get('vendorId')?.value;
+    const vendorId =
+      typeof rawVendorId === 'object' && rawVendorId !== null
+        ? (rawVendorId.id ?? rawVendorId.value ?? rawVendorId)
+        : rawVendorId;
+
     const filters: any = {};
     if (storeId) {
       filters.currentStoreId = storeId;
+    }
+    if (vendorId) {
+      filters.vendorId = vendorId;
     }
     const statusFilters = this.getStatusFiltersForOrderType(orderType);
     if (statusFilters.stockStatus) {
@@ -241,6 +263,9 @@ export class OrderBillFormComponent implements OnInit, OnDestroy, OnChanges {
         size: true,
         totalKms: true,
         currentDepth: true,
+        initialDepth: true,
+        currentKm: true,
+        initialKm: true,
         purchaseDate: true,
         currentCost: true,
         purchaseCost: true,
@@ -283,10 +308,6 @@ export class OrderBillFormComponent implements OnInit, OnDestroy, OnChanges {
     return Math.max(0, this.noOfTyres - this.tyresCount);
   }
 
-  /** User can submit (noOfTyres === tyres.length && noOfTyres > 0) */
-  get canSubmit(): boolean {
-    return this.noOfTyres > 0 && this.tyresCount === this.noOfTyres;
-  }
 
   // Tyre option response transform for lazy dropdown (display tyreNumber)
   tyreResponseTransform = (res: any) => {
@@ -341,6 +362,10 @@ export class OrderBillFormComponent implements OnInit, OnDestroy, OnChanges {
       { key: '_size', header: this.t('label.size', 'Size'), sortable: false, filterable: false },
       { key: '_stockStatus', header: this.t('label.stockStatus', 'Stock Status'), sortable: false, filterable: false },
       { key: '_inventoryStatus', header: this.t('label.inventoryStatus', 'Inventory Status'), sortable: false, filterable: false },
+      { key: '_initialDepth', header: this.t('label.originalDepth', 'Original Depth'), sortable: false, filterable: false },
+      { key: '_currentDepth', header: this.t('label.currentDepth', 'Current Depth'), sortable: false, filterable: false },
+      { key: '_initialKm', header: this.t('label.initialKm', 'Initial KM'), sortable: false, filterable: false },
+      { key: '_currentKm', header: this.t('label.currentKm', 'Current KM'), sortable: false, filterable: false },
       { key: '_currentCost', header: this.t('label.currentCost', 'Current Cost'), sortable: false, filterable: false },
       { key: '_purchaseCost', header: this.t('label.purchaseCost', 'Purchase Cost'), sortable: false, filterable: false },
       { key: '_totalKms', header: this.t('label.totalKms', 'Total Kms'), sortable: false, filterable: false },
@@ -481,6 +506,15 @@ export class OrderBillFormComponent implements OnInit, OnDestroy, OnChanges {
       .pipe(takeUntil(this.destroy$))
       .subscribe(() => updateTyreDropdownState());
 
+    this.orderBillForm.get('vendorId')?.valueChanges
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(() => {
+        this.addTyreForm?.get('tyreId')?.setValue(null);
+        this.selectedTyreOption = null;
+        this.selectedTyreId = null;
+        this.cdr.markForCheck();
+      });
+
     this.orderBillForm.get('orderType')?.valueChanges
       .pipe(takeUntil(this.destroy$))
       .subscribe(() => {
@@ -495,36 +529,26 @@ export class OrderBillFormComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   initAddTyreForm(): void {
-    const isScrap = this.isScrapOrderType;
     this.addTyreForm = this.fb.group({
       tyreId: [{ value: null, disabled: true }, Validators.required],
-      saleAmount: [null, isScrap ? [Validators.required, Validators.min(0)] : [Validators.min(0)]],
+      saleAmount: [null, [Validators.min(0)]],
       remarks: [''],
     });
   }
 
   private updateSaleAmountValidation(): void {
-    const isScrap = this.isScrapOrderType;
     const addSaleAmountCtrl = this.addTyreForm?.get('saleAmount');
     if (addSaleAmountCtrl) {
-      if (isScrap) {
-        addSaleAmountCtrl.setValidators([Validators.required, Validators.min(0)]);
-      } else {
-        addSaleAmountCtrl.clearValidators();
-        addSaleAmountCtrl.setValidators([Validators.min(0)]);
-      }
+      addSaleAmountCtrl.clearValidators();
+      addSaleAmountCtrl.setValidators([Validators.min(0)]);
       addSaleAmountCtrl.updateValueAndValidity({ emitEvent: false });
     }
 
     this.tyresArray?.controls.forEach((ctrl) => {
       const rowSaleAmountCtrl = ctrl.get('saleAmount');
       if (rowSaleAmountCtrl) {
-        if (isScrap) {
-          rowSaleAmountCtrl.setValidators([Validators.required, Validators.min(0)]);
-        } else {
-          rowSaleAmountCtrl.clearValidators();
-          rowSaleAmountCtrl.setValidators([Validators.min(0)]);
-        }
+        rowSaleAmountCtrl.clearValidators();
+        rowSaleAmountCtrl.setValidators([Validators.min(0)]);
         rowSaleAmountCtrl.updateValueAndValidity({ emitEvent: false });
       }
     });
@@ -585,20 +609,29 @@ export class OrderBillFormComponent implements OnInit, OnDestroy, OnChanges {
       tyresArray.clear();
       const isScrap = this.isScrapOrderType;
       data.tyres.forEach((tyre: any) => {
-        const tyreOpt = tyre.tyre ? {
-          ...tyre.tyre,
-          displayLabel: tyre.tyre.tyreNumber
+        const tyreOpt = {
+          ...(tyre.tyre || {}),
+          id: tyre.tyreId,
+          displayLabel: tyre.tyre?.tyreNumber
             ? `${tyre.tyre.tyreNumber}${tyre.tyre.model ? ' - ' + tyre.tyre.model : ''}${tyre.tyre.size ? ' (' + tyre.tyre.size + ')' : ''}`
-            : tyre.tyre.id
-        } : { id: tyre.tyreId };
+            : tyre.tyre?.id || tyre.tyreId,
+          currentDepth: tyre.currentDepth ?? null,
+          initialDepth: tyre.initialDepth ?? null,
+          currentKm: tyre.currentKm ?? null,
+          initialKm: tyre.initialKm ?? null,
+        };
 
         const saleAmountVal = tyre.saleAmount ?? tyre.claimAmount ?? null;
-        const saleAmountValidators = isScrap ? [Validators.required, Validators.min(0)] : [Validators.min(0)];
+        const saleAmountValidators = [Validators.min(0)];
 
         const group = this.fb.group({
           tyreId: [tyre.tyreId, Validators.required],
           saleAmount: [saleAmountVal, saleAmountValidators],
           remarks: [tyre.remarks ?? ''],
+          currentDepth: [tyre.currentDepth ?? null],
+          initialDepth: [tyre.initialDepth ?? null],
+          currentKm: [tyre.currentKm ?? null],
+          initialKm: [tyre.initialKm ?? null],
           _tyreOption: [tyre._tyreOption ?? tyreOpt],
         });
         if (this.viewOnly) {
@@ -671,16 +704,20 @@ export class OrderBillFormComponent implements OnInit, OnDestroy, OnChanges {
       return;
     }
 
-    const isScrap = this.isScrapOrderType;
-    const saleAmountVal = isScrap ? saleAmount : (saleAmount ?? null);
-    const saleAmountValidators = isScrap ? [Validators.required, Validators.min(0)] : [Validators.min(0)];
+    const opt = this.selectedTyreOption;
+    const saleAmountVal = saleAmount ?? null;
+    const saleAmountValidators = [Validators.min(0)];
 
     this.tyresArray.push(
       this.fb.group({
         tyreId: [tyreId, Validators.required],
         saleAmount: [saleAmountVal, saleAmountValidators],
         remarks: [remarks ?? ''],
-        _tyreOption: [this.selectedTyreOption],
+        currentDepth: [opt?.currentDepth ?? null],
+        initialDepth: [opt?.initialDepth ?? opt?.originalDepth ?? null],
+        currentKm: [opt?.currentKm ?? opt?.currentKms ?? null],
+        initialKm: [opt?.initialKm ?? opt?.initialKms ?? opt?.originalKm ?? null],
+        _tyreOption: [opt],
       })
     );
 
@@ -736,6 +773,26 @@ export class OrderBillFormComponent implements OnInit, OnDestroy, OnChanges {
       case '_status': return opt.stockStatus?.nameCode ?? opt.stockStatus?.status ?? opt.status?.codeValue ?? '—';
       case '_stockStatus': return opt.stockStatus?.nameCode ?? opt.stockStatus?.status ?? opt.status?.codeValue ?? '—';
       case '_inventoryStatus': return opt.inventoryStatus?.nameCode ?? opt.inventoryStatus?.status ?? '—';
+      case '_initialDepth': {
+        const ctrlVal = ctrl.get('initialDepth')?.value;
+        const val = ctrlVal !== undefined ? ctrlVal : opt?.initialDepth;
+        return val != null ? String(val) : '—';
+      }
+      case '_currentDepth': {
+        const ctrlVal = ctrl.get('currentDepth')?.value;
+        const val = ctrlVal !== undefined ? ctrlVal : opt?.currentDepth;
+        return val != null ? String(val) : '—';
+      }
+      case '_initialKm': {
+        const ctrlVal = ctrl.get('initialKm')?.value;
+        const val = ctrlVal !== undefined ? ctrlVal : opt?.initialKm;
+        return val != null ? String(val) : '—';
+      }
+      case '_currentKm': {
+        const ctrlVal = ctrl.get('currentKm')?.value;
+        const val = ctrlVal !== undefined ? ctrlVal : (opt?.currentKm ?? opt?.currentKms);
+        return val != null ? String(val) : '—';
+      }
       case '_currentCost': return opt.currentCost != null ? String(opt.currentCost) : '—';
       case '_purchaseCost': return opt.purchaseCost != null ? String(opt.purchaseCost) : '—';
       case '_totalKms': return opt.totalKms != null ? String(opt.totalKms) : '—';
@@ -751,6 +808,11 @@ export class OrderBillFormComponent implements OnInit, OnDestroy, OnChanges {
       ? raw.scrapDate.toISOString().split('T')[0]
       : raw.scrapDate;
     const isScrap = this.isScrapOrderType;
+    const toNumberOrNull = (val: any) => {
+      if (val == null || val === '') return null;
+      const num = Number(val);
+      return isNaN(num) ? val : num;
+    };
 
     return {
       submit,
@@ -763,9 +825,14 @@ export class OrderBillFormComponent implements OnInit, OnDestroy, OnChanges {
       scrapDate,
       saleRemarks: raw.saleRemarks ?? '',
       tyres: (raw.tyres ?? []).map((t: any) => {
+        const opt = t._tyreOption;
         const item: any = {
           tyreId: t.tyreId,
           remarks: t.remarks ?? '',
+          currentDepth: toNumberOrNull(t.currentDepth !== undefined ? t.currentDepth : opt?.currentDepth),
+          initialDepth: toNumberOrNull(t.initialDepth !== undefined ? t.initialDepth : opt?.initialDepth),
+          currentKm: toNumberOrNull(t.currentKm !== undefined ? t.currentKm : (opt?.currentKm ?? opt?.currentKms)),
+          initialKm: toNumberOrNull(t.initialKm !== undefined ? t.initialKm : opt?.initialKm),
         };
         if (t.saleAmount != null) {
           item.saleAmount = t.saleAmount;
@@ -789,15 +856,6 @@ export class OrderBillFormComponent implements OnInit, OnDestroy, OnChanges {
 
   submitOrder(): void {
     this.updateSaleAmountValidation();
-    if (this.tyresCount !== this.noOfTyres) {
-      this.utilityService.showError(
-        this.t(
-          'errorMessages.tyreCountMismatch',
-          'Number of tyres must equal the tyre list count before submitting.'
-        )
-      );
-      return;
-    }
     if (this.orderBillForm.invalid) {
       this.orderBillForm.markAllAsTouched();
       this.utilityService.showError(
