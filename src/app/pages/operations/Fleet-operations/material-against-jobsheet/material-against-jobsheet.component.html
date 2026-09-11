@@ -37,7 +37,7 @@
         [showDelete]="false" [showView]="false" [moduleName]="moduleName" [componentName]="componentName"
         (selectionChange)="onReturnSelectionChange($event)" [button1Show]="true"
         [button1Label]="t('buttons.returnMaterial', 'Return Material')" button1Icon="pi pi-undo"
-        [button1Enable]="returnLastSelectedRows.length >= 1" (button1Function)="onReturnMaterial($event)"
+        [button1Enable]="isReturnButtonEnabled()" (button1Function)="onReturnMaterial($event)"
         [button2Show]="true" [button2Label]="t('buttons.consumeMaterial', 'Consume Material')" button2Icon="pi pi-check-square"
         [button2Enable]="isConsumeButtonEnabled()" (button2Function)="onConsumeMaterial($event)">
       </app-master-list>

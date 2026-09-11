@@ -29,7 +29,7 @@ export interface VehicleConfigurationDefinition {
   axleGroups: AxleGroupDefinition[];
 }
 
-function steeringAxle(axleCode: string): AxleGroupDefinition {
+export function steeringAxle(axleCode: string): AxleGroupDefinition {
   const suffix = axleCode.replace(/^S/, ''); // '' for 'S', '1' for 'S1', '2' for 'S2'
   return {
     axleCode,
@@ -43,7 +43,7 @@ function steeringAxle(axleCode: string): AxleGroupDefinition {
   };
 }
 
-function dualAxle(axleCode: string, axleType: 'Drive' | 'Trailer', unit: AxleUnit): AxleGroupDefinition {
+export function dualAxle(axleCode: string, axleType: 'Drive' | 'Trailer', unit: AxleUnit): AxleGroupDefinition {
   return {
     axleCode,
     axleType,
@@ -138,3 +138,19 @@ export const VEHICLE_CONFIGURATIONS: VehicleConfigurationDefinition[] = [
     ]
   }
 ];
+
+export const ALL_WHEELER_CONFIG: VehicleConfigurationDefinition = {
+  configCode: 'ALL_WHEELER',
+  name: 'All-Wheeler Full Vehicle (34 Positions)',
+  totalTyresWithoutStepney: 28,
+  axleGroups: [
+    steeringAxle('S1'),
+    steeringAxle('S2'),
+    dualAxle('D1', 'Drive', 'Tractor'),
+    dualAxle('D2', 'Drive', 'Tractor'),
+    dualAxle('D3', 'Drive', 'Tractor'),
+    dualAxle('T1', 'Trailer', 'Trailer'),
+    dualAxle('T2', 'Trailer', 'Trailer'),
+    dualAxle('T3', 'Trailer', 'Trailer')
+  ]
+};
