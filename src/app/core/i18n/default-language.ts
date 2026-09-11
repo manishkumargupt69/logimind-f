@@ -1006,6 +1006,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "totalKms": "Total Kms",
         "currentKms": "Current Kms",
         "currentDepth": "Current Depth",
+        "originalDepth": "Original Depth",
         "life": "Life",
         "oemVehicle": "OEM Vehicle",
         "currentStore": "Current Store",
@@ -2064,6 +2065,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "menuUpdated": "Menu master updated successfully.",
         "menuSaveFailed": "Unable to save menu master.",
         "formInvalid": "Please fill all required fields correctly.",
+        "saleAmountMin": "Sale amount must be greater than or equal to 0.",
         "tyreCountMismatch": "Number of tyres must equal the tyre list count before submitting.",
         "selectAtLeastOneJobSheet": "Please select at least one Job Sheet",
         "selectJobSheet": "Please select a Job Sheet",
@@ -2386,7 +2388,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "podStatusRequired": "Please select POD Status (OK or NOT OK).",
         "podUploadedSuccessfully": "POD uploaded successfully.",
         "deliveryDocsRequired": "At least one Delivery Challan / Invoice / PO is required.",
-        "atLeastOneItemRequiredInSheets": "Please add and select at least one item to return in the return sheets."
+        "atLeastOneItemRequiredInSheets": "Please add and select at least one item to return in the return sheets.",
+        "onlyReturnPendingAllowed": "Return is only allowed for materials with 'Return Pending' status."
     },
     "common": {
         "success": "Record saved successfully.",
