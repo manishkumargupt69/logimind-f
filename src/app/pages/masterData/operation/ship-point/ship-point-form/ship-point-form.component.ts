@@ -3,8 +3,9 @@ import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angula
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { Subject, merge, EMPTY } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { takeUntil, debounceTime } from 'rxjs/operators';
 import { TranslationService } from '@/core/i18n/translation.service';
+import { ShipPointFormService } from './ship-point-form.service';
 import { UtilityService } from 'src/app/layout/service/utility.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { MasterApiService } from '@/shared/services/master-api.service';
@@ -41,6 +42,7 @@ export class ShipPointFormComponent implements OnInit, OnDestroy {
   private utilityService = inject(UtilityService);
   private commonFunctionService = inject(CommonFunctionService);
   private masterApiService = inject(MasterApiService);
+  private shipPointFormService = inject(ShipPointFormService);
   readonly translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
   
@@ -92,6 +94,7 @@ export class ShipPointFormComponent implements OnInit, OnDestroy {
 
     this.initForm();
     this.setupShipPointNameAutoFill();
+    this.setupLocationNameAutoFill();
 
     if (this.editId && this.initialValue) {
       this.patchDetailData(this.initialValue);
@@ -202,6 +205,24 @@ export class ShipPointFormComponent implements OnInit, OnDestroy {
       contactEmail: data.contactEmail || ''
     });
 
+    // Handle state name mapping since dropdown expects nameCode
+    if (this.initialValue.state && !this.initialValue.state.nameCode && this.initialValue.state.name) {
+      this.initialValue.state.nameCode = this.initialValue.state.name;
+    }
+
+    // Handle customer object missing in data but customerId present
+    if (data.customerId && !data.customer) {
+      this.shipPointFormService.getCustomerById(data.customerId).subscribe({
+        next: (cust: any) => {
+          if (cust) {
+            this.initialValue.customer = cust;
+            this.initialValue = { ...this.initialValue };
+          }
+        },
+        error: () => {}
+      });
+    }
+
     this.selectedStateId = data.stateId;
     this.selectedCityId = data.cityId;
     this.selectedShipPointType = data.type || null;
@@ -254,6 +275,54 @@ export class ShipPointFormComponent implements OnInit, OnDestroy {
       postalCodeIdCtrl?.valueChanges || EMPTY
     ).pipe(takeUntil(this.destroy$)).subscribe(() => {
       updateShipPointName();
+    });
+  }
+
+  private setupLocationNameAutoFill() {
+    const locationNameCtrl = this.form.get('locationName');
+    if (!locationNameCtrl) return;
+
+    locationNameCtrl.valueChanges.pipe(
+      debounceTime(1000),
+      takeUntil(this.destroy$)
+    ).subscribe(val => {
+      if (!val?.trim()) {
+        this.form.patchValue({ latitude: null, longitude: null, googleLocation: '' });
+        return;
+      }
+
+      this.shipPointFormService.getGeoFromLocationName(val).subscribe((res: any) => {
+        let lat = null;
+        let lng = null;
+        let formatted = '';
+
+        if (res?.location?.lat && res?.location?.lng) {
+          lat = res.location.lat;
+          lng = res.location.lng;
+          formatted = res.formattedAddress || '';
+        } else if (res?.lat && res?.lng) {
+          lat = res.lat;
+          lng = res.lng;
+          formatted = res.formattedAddress || res.address || '';
+        } else if (res?.data?.location?.lat && res?.data?.location?.lng) {
+          lat = res.data.location.lat;
+          lng = res.data.location.lng;
+          formatted = res.data.formattedAddress || res.data.address || '';
+        } else if (res?.data?.lat && res?.data?.lng) {
+          lat = res.data.lat;
+          lng = res.data.lng;
+          formatted = res.data.formattedAddress || res.data.address || '';
+        }
+
+        let link = '';
+        if (lat && lng) {
+          link = `https://www.google.com/maps?q=${lat},${lng}`;
+        } else if (formatted) {
+          link = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(formatted)}`;
+        }
+
+        this.form.patchValue({ latitude: lat, longitude: lng, googleLocation: link });
+      });
     });
   }
 
