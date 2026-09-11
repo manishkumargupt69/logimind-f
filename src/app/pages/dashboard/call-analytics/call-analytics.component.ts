@@ -179,15 +179,20 @@ export class CallAnalyticsComponent implements OnInit, OnDestroy {
     const callTypes = new Set<string>();
 
     widgets.forEach(widget => {
+      const widgetAgents = new Map<string, string>();
+      const widgetCampaigns = new Map<string, string>();
+
       if (widget.data && Array.isArray(widget.data)) {
         widget.data.forEach((d: any) => {
           if (d.agentId) {
             const label = d.agentName ? `${d.agentName} (${d.agentId})` : d.agentId;
             agents.set(d.agentId, label);
+            widgetAgents.set(d.agentId, label);
           }
           const campId = d.campaignId || d.campaign;
           if (campId) {
             campaigns.set(campId, d.campaignName || d.campaign || campId);
+            widgetCampaigns.set(campId, d.campaignName || d.campaign || campId);
           }
           if (d.callTypeCategory) {
             callTypes.add(d.callTypeCategory);
@@ -199,8 +204,14 @@ export class CallAnalyticsComponent implements OnInit, OnDestroy {
       const template = this.WIDGET_TEMPLATES[widget.id] || {};
       Object.assign(widget, template);
       widget.widgetFilters = {
-        agent: { selected: null },
-        campaign: { selected: null }
+        agent: { 
+          selected: null,
+          options: Array.from(widgetAgents.entries()).map(([value, label]) => ({ label, value }))
+        },
+        campaign: { 
+          selected: null,
+          options: Array.from(widgetCampaigns.entries()).map(([value, label]) => ({ label, value }))
+        }
       };
     });
 
@@ -218,7 +229,10 @@ export class CallAnalyticsComponent implements OnInit, OnDestroy {
       this.widgets = this.rawData.map((rawWidget: any) => ({
         ...this.WIDGET_TEMPLATES[rawWidget.id],
         id: rawWidget.id,
-        widgetFilters: { agent: { selected: null }, campaign: { selected: null } }
+        widgetFilters: rawWidget.widgetFilters || {
+          agent: { selected: null, options: [] },
+          campaign: { selected: null, options: [] }
+        }
       }));
     }
     

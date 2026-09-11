@@ -39,10 +39,9 @@
                   {{ widget.title }} 
                 </div>
                 
-                <!-- Widget specific overrides -->
                 <div class="widget-filters">
                   <p-select 
-                    [options]="globalFilters.agent.options" 
+                    [options]="widget.widgetFilters.agent.options" 
                     [(ngModel)]="widget.widgetFilters.agent.selected"
                     (onChange)="onWidgetFilterChange(widget.id, 'agent', $event)"
                     placeholder="Agent"
@@ -51,7 +50,7 @@
                     optionValue="value">
                   </p-select>
                   <p-select 
-                    [options]="globalFilters.campaign.options" 
+                    [options]="widget.widgetFilters.campaign.options" 
                     [(ngModel)]="widget.widgetFilters.campaign.selected"
                     (onChange)="onWidgetFilterChange(widget.id, 'campaign', $event)"
                     placeholder="Campaign"

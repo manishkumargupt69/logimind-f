@@ -27,7 +27,9 @@ export interface WidgetFilters {
     selected: any;
     optionsRef?: string;
   };
-  campaign?: { selected: string | null; optionsRef: string };
+  campaign?: any;
+  callTypeCategory?: any;
+  freshRepeat?: any;
 }
 
 export interface RankedBarDatum {

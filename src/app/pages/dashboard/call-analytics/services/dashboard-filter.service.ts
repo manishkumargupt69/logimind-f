@@ -7,6 +7,8 @@ export interface WidgetFilterOverride {
   filters: {
     agent?: string | null;
     campaign?: string | null;
+    callTypeCategory?: string | null;
+    freshRepeat?: string | null;
   };
 }
 
@@ -18,7 +20,7 @@ export class DashboardFilterService {
   globalFilters = signal<GlobalFilters | null>(null);
 
   // Widget specific overrides
-  widgetOverrides = signal<Record<string, { agent?: string | null; campaign?: string | null }>>({});
+  widgetOverrides = signal<Record<string, { agent?: string | null; campaign?: string | null; callTypeCategory?: string | null; freshRepeat?: string | null; }>>({});
 
   // Emits when filters change to trigger data reload or local re-process
   filtersChanged$ = new Subject<{ reloadData: boolean }>();
