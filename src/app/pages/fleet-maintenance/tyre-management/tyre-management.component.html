@@ -1091,6 +1091,17 @@
     <form [formGroup]="receiptForm" class="receipt-form">
 
       <div class="field">
+        <label>Inventory Status <span class="text-red-500">*</span></label>
+        <app-lazy-dropdown [endpoint]="inventoryStatusEndpoint" [payload]="inventoryStatusPayload"
+          optionLabel="nameCode" optionValue="id" labelField="nameCode"
+          placeholder="Select Inventory Status" [value]="receiptForm.get('inventoryStatusId')?.value"
+          [selectedOptionData]="selectedReceiptInventoryStatusOption()"
+          (valueChange)="onReceiptInventoryStatusChange($event)"
+          (optionSelect)="onReceiptInventoryStatusSelect($event)">
+        </app-lazy-dropdown>
+      </div>
+
+      <div class="field">
         <label>Current Depth (mm)</label>
         <p-inputNumber formControlName="currentDepth" [min]="0" [maxFractionDigits]="2"
           placeholder="e.g. 8.5"></p-inputNumber>
@@ -1119,10 +1130,10 @@
       <div class="field">
         <label>Tyre (Stock)</label>
         @if (issueDropdownVisible()) {
-        <app-lazy-dropdown [endpoint]="onHandInventoryEndpoint" [payload]="onHandInventoryPayload()"
-          [responseTransform]="onHandSerialTransform" optionLabel="serialNo" optionValue="id" labelField="serialNo"
-          placeholder="Select Tyre Serial" [value]="selectedOnHandSerialId()"
-          [selectedOptionData]="selectedOnHandSerialOption()" (optionSelect)="onIssueTyreSelect($event)">
+        <app-lazy-dropdown [endpoint]="tyreMasterEndpoint" [payload]="tyreMasterDropdownPayload()"
+          [responseTransform]="tyreMasterTransform" optionLabel="tyreNumber" optionValue="id" labelField="tyreNumber"
+          placeholder="Select Tyre" [value]="selectedTyreIdForIssue()"
+          [selectedOptionData]="selectedTyreForIssue()" (optionSelect)="onIssueTyreSelect($event)">
         </app-lazy-dropdown>
         }
       </div>
