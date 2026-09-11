@@ -609,11 +609,6 @@
                     }
 
                     <!-- TRAILER AXLES -->
-                    @if (trailerDualAxles().length) {
-                    <div class="trailer-unit-divider">
-                      <span>Trailer</span>
-                    </div>
-                    }
                     @for (axle of trailerDualAxles(); track axle.axleCode) {
                     <div class="axle-section axle-diagram-section trailer-axle-section">
                       <span class="axle-label">{{ axle.label }}</span>
@@ -911,6 +906,13 @@
                           </div>
                         </div>
                       </div>
+                    </div>
+                    }
+
+                    <!-- TRAILER-TRACTOR HITCH DIVIDER -->
+                    @if (trailerDualAxles().length) {
+                    <div class="trailer-unit-divider">
+                      <span>Trailer</span>
                     </div>
                     }
 

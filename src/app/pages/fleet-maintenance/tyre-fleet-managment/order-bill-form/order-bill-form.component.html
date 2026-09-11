@@ -195,11 +195,8 @@
         <h3 class="text-lg font-semibold">{{ t('label.tyres', 'Tyres') }}</h3>
         <span class="text-sm text-gray-500">
           ({{ tyresCount }} / {{ noOfTyres || 0 }})
-          <ng-container *ngIf="noOfTyres > 0 && !canSubmit">
+          <ng-container *ngIf="noOfTyres > 0 && balanceQty > 0">
             — {{ balanceQty }} {{ t('label.remaining', 'remaining') }}
-          </ng-container>
-          <ng-container *ngIf="canSubmit && noOfTyres > 0">
-            — <span class="text-green-600 font-semibold">{{ t('label.ready', 'Ready to submit') }}</span>
           </ng-container>
         </span>
       </div>
@@ -263,7 +260,7 @@
         <!-- Sale Amount (only when OrderType is Scrap) -->
         <div class="form-field flex flex-col gap-1" *ngIf="isScrapOrderType">
           <label for="addSaleAmount" class="font-semibold text-sm">
-            {{ t('label.saleAmount', 'Sale Amount') }} <span class="text-red-500">*</span>
+            {{ t('label.saleAmount', 'Sale Amount') }}
           </label>
           <p-inputNumber
             id="addSaleAmount"
@@ -276,7 +273,7 @@
             class="text-red-500 text-xs mt-1"
             *ngIf="addTyreForm.get('saleAmount')?.invalid && addTyreForm.get('saleAmount')?.touched"
           >
-            {{ t('errorMessages.saleAmountRequired', 'Sale amount is required and must be >= 0') }}
+            {{ t('errorMessages.saleAmountMin', 'Sale amount must be greater than or equal to 0.') }}
           </div>
         </div>
 
@@ -361,6 +358,10 @@
       _size: tyreSizeTemplate,
       _stockStatus: tyreStockStatusTemplate,
       _inventoryStatus: tyreInventoryStatusTemplate,
+      _initialDepth: tyreInitialDepthTemplate,
+      _currentDepth: tyreCurrentDepthTemplate,
+      _initialKm: tyreInitialKmTemplate,
+      _currentKm: tyreCurrentKmTemplate,
       _currentCost: tyreCurrentCostTemplate,
       _purchaseCost: tyrePurchaseCostTemplate,
       _totalKms: tyreTotalKmsTemplate,
@@ -387,6 +388,10 @@
     <ng-template #tyreInventoryStatusTemplate let-row>
       <span class="tyre-status-badge status-other">{{ getTyreInfo(row, '_inventoryStatus') }}</span>
     </ng-template>
+    <ng-template #tyreInitialDepthTemplate let-row>{{ getTyreInfo(row, '_initialDepth') }}</ng-template>
+    <ng-template #tyreCurrentDepthTemplate let-row>{{ getTyreInfo(row, '_currentDepth') }}</ng-template>
+    <ng-template #tyreInitialKmTemplate let-row>{{ getTyreInfo(row, '_initialKm') }}</ng-template>
+    <ng-template #tyreCurrentKmTemplate let-row>{{ getTyreInfo(row, '_currentKm') }}</ng-template>
     <ng-template #tyreCurrentCostTemplate let-row>{{ getTyreInfo(row, '_currentCost') }}</ng-template>
     <ng-template #tyrePurchaseCostTemplate let-row>{{ getTyreInfo(row, '_purchaseCost') }}</ng-template>
     <ng-template #tyreTotalKmsTemplate let-row>{{ getTyreInfo(row, '_totalKms') }}</ng-template>
@@ -456,7 +461,7 @@
       class="p-button-secondary p-button-outlined"
       [label]="isEditMode ? t('buttons.update', 'Update') : t('buttons.save', 'Save Draft')"
     ></button>
-    <!-- Submit (only when noOfTyres === tyresCount) -->
+    <!-- Submit -->
     <button
       pButton
       type="button"
@@ -464,9 +469,6 @@
       icon="pi pi-send"
       class="p-button-primary"
       [label]="t('buttons.submit', 'Submit')"
-      [disabled]="!canSubmit"
-      [pTooltip]="!canSubmit ? t('tooltips.submitDisabled', 'Add all required tyres before submitting') : ''"
-      tooltipPosition="top"
     ></button>
   </div>
 

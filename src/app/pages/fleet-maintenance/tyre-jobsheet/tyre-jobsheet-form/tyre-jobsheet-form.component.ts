@@ -56,10 +56,13 @@ import { SelectButtonModule } from 'primeng/selectbutton';
 import { TraceTyreComponent } from '../../trace-tyre/trace-tyre.component';
 import {
   VEHICLE_CONFIGURATIONS,
+  ALL_WHEELER_CONFIG,
   VehicleConfigurationDefinition,
   WheelPositionCode,
   WheelSide,
-  WheelPart
+  WheelPart,
+  dualAxle,
+  steeringAxle
 } from '../../tyre-management/vehicle-tyre-configurations';
 
 export interface TyreStatusMeta {
@@ -1061,17 +1064,42 @@ export class TyreJobsheetFormComponent implements OnInit {
   ];
 
   readonly activeVehicleConfig = computed<VehicleConfigurationDefinition | null>(() => {
-    const total = Number(this.form?.get('totalTyres')?.value) || this.tyresArray.length;
-    if (total > 0) {
-      const match = VEHICLE_CONFIGURATIONS.find(
-        (c) => c.totalTyresWithoutStepney === total || c.totalTyresWithoutStepney === total - 1 || c.totalTyresWithoutStepney === total - 2
-      );
-      if (match) return match;
+    // Start with the comprehensive 34-position All-Wheeler base configuration:
+    // S1, S2 (4 wheels) + D1, D2, D3 (12 wheels) + T1, T2, T3, T4 (16 wheels) + 2 Stepneys = 34 positions
+    const baseGroups = [...ALL_WHEELER_CONFIG.axleGroups];
+    const options = this.wheelPositionOptions();
+
+    // Check if options or assigned tyres specify D4
+    const hasD4 = options.some((o) => o.codeValue && /d4|r4/i.test(o.codeValue)) ||
+      this.tyresArray.controls.some((ctrl) => {
+        const curr = this.normalize(ctrl.get('currentWp')?.value || this.getWpCodeById(ctrl.get('currentWheelPositionId')?.value));
+        const last = this.normalize(ctrl.get('lastWp')?.value || this.getWpCodeById(ctrl.get('lastWheelPositionId')?.value));
+        return curr.startsWith('d4') || curr.startsWith('r4') || last.startsWith('d4') || last.startsWith('r4');
+      });
+
+    if (hasD4 && !baseGroups.some((g) => g.axleCode === 'D4')) {
+      baseGroups.push(dualAxle('D4', 'Drive', 'Tractor'));
     }
-    return VEHICLE_CONFIGURATIONS[0];
+
+    // Check if options or assigned tyres specify T5
+    const hasT5 = options.some((o) => o.codeValue && /t5|tr5/i.test(o.codeValue)) ||
+      this.tyresArray.controls.some((ctrl) => {
+        const curr = this.normalize(ctrl.get('currentWp')?.value || this.getWpCodeById(ctrl.get('currentWheelPositionId')?.value));
+        const last = this.normalize(ctrl.get('lastWp')?.value || this.getWpCodeById(ctrl.get('lastWheelPositionId')?.value));
+        return curr.startsWith('t5') || curr.startsWith('tr5') || last.startsWith('t5') || last.startsWith('tr5');
+      });
+
+    if (hasT5 && !baseGroups.some((g) => g.axleCode === 'T5')) {
+      baseGroups.push(dualAxle('T5', 'Trailer', 'Trailer'));
+    }
+
+    return {
+      ...ALL_WHEELER_CONFIG,
+      axleGroups: baseGroups
+    };
   });
 
-  private normalize(value: string): string {
+  private normalize(value: string | null | undefined): string {
     return (value ?? '').trim().toLowerCase().replace(/[\s\-_]/g, '');
   }
 
@@ -1101,7 +1129,7 @@ export class TyreJobsheetFormComponent implements OnInit {
       }
     }
 
-    // Normalized aliases (e.g. SL <-> S1L, FL <-> SL, D1LO <-> RL1)
+    // Normalized aliases (e.g. SL <-> S1L, FL <-> SL, D1LO <-> RL1, T1LO <-> TL1)
     const aliases: Record<string, string[]> = {
       sl: ['s1l', 'fl', 'frontleft', 'steeringleft'],
       sr: ['s1r', 'fr', 'frontright', 'steeringright'],
@@ -1117,10 +1145,40 @@ export class TyreJobsheetFormComponent implements OnInit {
       d2li: ['r2l2', 'rear2leftinner'],
       d2ri: ['r2r2', 'rear2rightinner'],
       d2ro: ['r2r1', 'rear2rightouter'],
-      d3lo: ['r3l1'],
-      d3li: ['r3l2'],
-      d3ri: ['r3r2'],
-      d3ro: ['r3r1']
+      d3lo: ['r3l1', 'rear3leftouter'],
+      d3li: ['r3l2', 'rear3leftinner'],
+      d3ri: ['r3r2', 'rear3rightinner'],
+      d3ro: ['r3r1', 'rear3rightouter'],
+      d4lo: ['r4l1', 'rear4leftouter'],
+      d4li: ['r4l2', 'rear4leftinner'],
+      d4ri: ['r4r2', 'rear4rightinner'],
+      d4ro: ['r4r1', 'rear4rightouter'],
+      t1lo: ['tl1', 'trailer1leftouter', 't1l1', 'trl1'],
+      t1li: ['tl2', 'trailer1leftinner', 't1l2', 'trl2'],
+      t1ri: ['tr2', 'trailer1rightinner', 't1r2', 'trr2'],
+      t1ro: ['tr1', 'trailer1rightouter', 't1r1', 'trr1'],
+      t2lo: ['t2l1', 'trailer2leftouter', 'tr2l1'],
+      t2li: ['t2l2', 'trailer2leftinner', 'tr2l2'],
+      t2ri: ['t2r2', 'trailer2rightinner', 'tr2r2'],
+      t2ro: ['t2r1', 'trailer2rightouter', 'tr2r1'],
+      t3lo: ['t3l1', 'trailer3leftouter', 'tr3l1'],
+      t3li: ['t3l2', 'trailer3leftinner', 'tr3l2'],
+      t3ri: ['t3r2', 'trailer3rightinner', 'tr3r2'],
+      t3ro: ['t3r1', 'trailer3rightouter', 'tr3r1'],
+      t4lo: ['t4l1', 'tl4', 'trailer4leftouter', 't4l1', 'tr4l1'],
+      t4li: ['t4l2', 'tl4inner', 'trailer4leftinner', 't4l2', 'tr4l2'],
+      t4ri: ['t4r2', 'tr4inner', 'trailer4rightinner', 't4r2', 'tr4r2'],
+      t4ro: ['t4r1', 'tr4', 'trailer4rightouter', 't4r1', 'tr4r1'],
+      stepney1: ['sp1', 'st1', 'stepney', 'spare1', 'stepney01', 'stepney-1'],
+      sp1: ['stepney1', 'st1', 'stepney', 'spare1'],
+      st1: ['stepney1', 'sp1', 'stepney', 'spare1'],
+      stepney2: ['sp2', 'st2', 'spare2', 'stepney02', 'stepney-2'],
+      sp2: ['stepney2', 'st2', 'spare2'],
+      st2: ['stepney2', 'sp2', 'spare2'],
+      ext1: ['extra1', 'ext01', 'external1', 'aux1', 'ext-1'],
+      extra1: ['ext1', 'ext01', 'external1', 'aux1'],
+      ext2: ['extra2', 'ext02', 'external2', 'aux2', 'ext-2'],
+      extra2: ['ext2', 'ext02', 'external2', 'aux2']
     };
 
     const list = aliases[target] || [];
@@ -1234,22 +1292,85 @@ export class TyreJobsheetFormComponent implements OnInit {
   );
 
   readonly stepneyColumns = computed<StepneyColumn[]>(() => {
-    const stepneys: any[] = [];
-    for (const ctrl of this.tyresArray.controls) {
-      if (ctrl.get('stepney')?.value || ctrl.get('isStepney')?.value) {
-        stepneys.push(this.mapFormCtrlToTyre(ctrl));
+    const formTyres = this.tyresArray.controls.map((ctrl) => this.mapFormCtrlToTyre(ctrl));
+    const defaultCodes = ['Stepney 1', 'Stepney 2', 'EXT1', 'EXT2'];
+
+    const options = this.wheelPositionOptions();
+    const isAuxiliaryCode = (c: string) => {
+      const n = this.normalize(c);
+      return (
+        n.includes('stepney') ||
+        n.startsWith('st') ||
+        n.startsWith('sp') ||
+        n.startsWith('ext') ||
+        n.includes('spare') ||
+        n.includes('aux')
+      );
+    };
+
+    const optionAuxCodes = options
+      .map((o) => o.codeValue)
+      .filter((cv): cv is string => !!cv && isAuxiliaryCode(cv));
+
+    // Ordered slot codes: ensure Stepney 1, Stepney 2, EXT1, EXT2 first
+    const slotCodes: string[] = [];
+    for (const def of defaultCodes) {
+      const match = optionAuxCodes.find((o) => this.normalize(o) === this.normalize(def));
+      slotCodes.push(match || def);
+    }
+    for (const optCode of optionAuxCodes) {
+      if (!slotCodes.some((sc) => this.normalize(sc) === this.normalize(optCode))) {
+        slotCodes.push(optCode);
       }
     }
-    const slotCount = Math.max(stepneys.length, 1);
-    const views: StepneyView[] = Array.from({ length: slotCount }, (_, index) => {
-      const tyre = stepneys[index] ?? null;
-      const positionCode = `${STEPNEY_LABEL} ${index + 1}`;
+
+    const assignedCtrlSet = new Set<any>();
+
+    // 1. First, bind tyres specifically matching the slot code
+    const views: StepneyView[] = slotCodes.map((slotCode) => {
+      let matchedTyre: any = null;
+      for (const t of formTyres) {
+        if (!assignedCtrlSet.has(t.ctrl)) {
+          const curr = this.normalize(t.ctrl.get('currentWp')?.value || this.getWpCodeById(t.ctrl.get('currentWheelPositionId')?.value));
+          const last = this.normalize(t.ctrl.get('lastWp')?.value || this.getWpCodeById(t.ctrl.get('lastWheelPositionId')?.value));
+          const target = this.normalize(slotCode);
+          if (curr === target || last === target) {
+            matchedTyre = t;
+            assignedCtrlSet.add(t.ctrl);
+            break;
+          }
+        }
+      }
+
       return {
-        label: positionCode,
-        tyre,
-        statusMeta: this.statusMetaFor(tyre)
+        label: slotCode,
+        tyre: matchedTyre,
+        statusMeta: this.statusMetaFor(matchedTyre)
       };
     });
+
+    // 2. Second, for any remaining unassigned stepney tyres (stepney: true or isStepney: true),
+    // fill empty slots or create new ones
+    const unboundStepneys = formTyres.filter(
+      (t) => !assignedCtrlSet.has(t.ctrl) && (t.stepney || t.ctrl.get('isStepney')?.value)
+    );
+
+    for (const st of unboundStepneys) {
+      const emptySlot = views.find((v) => !v.tyre);
+      if (emptySlot) {
+        emptySlot.tyre = st;
+        emptySlot.statusMeta = this.statusMetaFor(st);
+        assignedCtrlSet.add(st.ctrl);
+      } else {
+        const newCode = `${STEPNEY_LABEL} ${views.length + 1}`;
+        views.push({
+          label: newCode,
+          tyre: st,
+          statusMeta: this.statusMetaFor(st)
+        });
+        assignedCtrlSet.add(st.ctrl);
+      }
+    }
 
     const columns: StepneyColumn[] = [];
     for (let i = 0; i < views.length; i += 2) {
