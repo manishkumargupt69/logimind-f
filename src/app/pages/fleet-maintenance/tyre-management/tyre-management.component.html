@@ -33,7 +33,7 @@
     <div class="vehicle-field">
       <label class="block mb-2 font-medium">Issue Date</label>
       <p-datepicker [ngModel]="commonIssueDate()" (ngModelChange)="commonIssueDate.set($event)" dateFormat="dd-M-yy"
-        appendTo="body" [showIcon]="true" [showTime]="true" hourFormat="24">
+        appendTo="body" [showIcon]="true" [showTime]="false">
       </p-datepicker>
     </div>
     }
@@ -42,7 +42,7 @@
     <div class="vehicle-field">
       <label class="block mb-2 font-medium">Receipt Date</label>
       <p-datepicker [ngModel]="commonReceiptDate()" (ngModelChange)="commonReceiptDate.set($event)" dateFormat="dd-M-yy"
-        appendTo="body" [showIcon]="true" [showTime]="true" hourFormat="24">
+        appendTo="body" [showIcon]="true" [showTime]="false">
       </p-datepicker>
     </div>
     }
@@ -60,9 +60,9 @@
         }
       </div>
       <div class="header-actions">
-        <button pButton type="button" label="Issue Tyre" class="p-button-primary" [disabled]="!selectedVehicleId()"
-          (click)="openGeneralIssueDialog()">
-        </button>
+        @if(actionMode() === 'issue') {<button pButton type="button" label="Issue Tyre" class="p-button-primary"
+          [disabled]="!selectedVehicleId()" (click)="openGeneralIssueDialog()">
+        </button>}
         @if (hasCommonPendingItems()) {
         <button pButton type="button" label="Submit" class="p-button-outlined p-button-secondary"
           [loading]="actionMode() === 'issue' ? submittingIssue() : submittingReceipt()" (click)="onCommonSubmit()">
@@ -1091,6 +1091,17 @@
     <form [formGroup]="receiptForm" class="receipt-form">
 
       <div class="field">
+        <label>Inventory Status <span class="text-red-500">*</span></label>
+        <app-lazy-dropdown [endpoint]="inventoryStatusEndpoint" [payload]="inventoryStatusPayload"
+          optionLabel="nameCode" optionValue="id" labelField="nameCode"
+          placeholder="Select Inventory Status" [value]="receiptForm.get('inventoryStatusId')?.value"
+          [selectedOptionData]="selectedReceiptInventoryStatusOption()"
+          (valueChange)="onReceiptInventoryStatusChange($event)"
+          (optionSelect)="onReceiptInventoryStatusSelect($event)">
+        </app-lazy-dropdown>
+      </div>
+
+      <div class="field">
         <label>Current Depth (mm)</label>
         <p-inputNumber formControlName="currentDepth" [min]="0" [maxFractionDigits]="2"
           placeholder="e.g. 8.5"></p-inputNumber>
@@ -1119,10 +1130,10 @@
       <div class="field">
         <label>Tyre (Stock)</label>
         @if (issueDropdownVisible()) {
-        <app-lazy-dropdown [endpoint]="onHandInventoryEndpoint" [payload]="onHandInventoryPayload()"
-          [responseTransform]="onHandSerialTransform" optionLabel="serialNo" optionValue="id" labelField="serialNo"
-          placeholder="Select Tyre Serial" [value]="selectedOnHandSerialId()"
-          [selectedOptionData]="selectedOnHandSerialOption()" (optionSelect)="onIssueTyreSelect($event)">
+        <app-lazy-dropdown [endpoint]="tyreMasterEndpoint" [payload]="tyreMasterDropdownPayload()"
+          [responseTransform]="tyreMasterTransform" optionLabel="tyreNumber" optionValue="id" labelField="tyreNumber"
+          placeholder="Select Tyre" [value]="selectedTyreIdForIssue()"
+          [selectedOptionData]="selectedTyreForIssue()" (optionSelect)="onIssueTyreSelect($event)">
         </app-lazy-dropdown>
         }
       </div>

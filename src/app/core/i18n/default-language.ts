@@ -227,6 +227,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "consumeMaterial": "Consume Material",
         "emptyTrip": "Empty Trip",
         "cancelTrip": "Cancel Trip",
+        "depsHistory": "DEPS History",
         "startTrip": "Start Trip",
         "endTrip": "End Trip",
         "bidResponse": "Bid Response",

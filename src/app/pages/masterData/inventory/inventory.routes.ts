@@ -63,17 +63,17 @@ export const INVENTORY_ROUTES: Routes = [
   },
   {
     path: 'oem',
-    data: { breadcrumb: 'Oem Master' },
+    data: { breadcrumb: 'OEM Master' },
     loadComponent: () => import('./oem/oem.component').then((m) => m.OemComponent)
   },
   {
     path: 'oem/oem-form',
-    data: { breadcrumb: 'Oem Master Form' },
+    data: { breadcrumb: 'OEM Master Form' },
     loadComponent: () => import('./oem/oem-form/oem-form.component').then((m) => m.OemFormComponent)
   },
   {
     path: 'oem-product/product-form',
-    data: { breadcrumb: 'Oem Master Form' },
+    data: { breadcrumb: 'OEM Master Form' },
     loadComponent: () => import('./oem/product-form/product-form.component').then((m) => m.ProductFormComponent)
   },
   {

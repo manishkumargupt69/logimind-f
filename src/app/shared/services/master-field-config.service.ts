@@ -12373,13 +12373,12 @@ export class MasterFieldConfigService {
                 placeholder: 'Select Inventory Status',
                 options: {
                   payload: {
-                    filters: { codeType: 'InventoryStatus' },
-                    sortBy: 'codeValue',
+                    sortBy: 'nameCode',
                     sortOrder: 'asc'
                   },
                   type: 'dynamic',
-                  endpoint: 'quick/search-generalCode',
-                  optionLabel: 'codeValue',
+                  endpoint: INVENTORY_STATUS_ENDPOINTS.GET_ALL,
+                  optionLabel: 'nameCode',
                   optionValue: 'id'
                 }
               },
@@ -12400,13 +12399,12 @@ export class MasterFieldConfigService {
                 placeholder: 'Select Stock Status',
                 options: {
                   payload: {
-                    filters: { codeType: 'StockStatus' },
-                    sortBy: 'codeValue',
+                    sortBy: 'nameCode',
                     sortOrder: 'asc'
                   },
                   type: 'dynamic',
-                  endpoint: 'quick/search-generalCode',
-                  optionLabel: 'codeValue',
+                  endpoint: STOCK_STATUS_ENDPOINTS.GET_ALL,
+                  optionLabel: 'nameCode',
                   optionValue: 'id'
                 }
               }
@@ -18724,7 +18722,7 @@ export class MasterFieldConfigService {
                 colClass: 'col-span-3',
                 config: {
                   type: 'text',
-                  editable: true
+                  editable: false
                 },
                 placeholder: 'Enter Make'
               },
@@ -18734,7 +18732,7 @@ export class MasterFieldConfigService {
                 colClass: 'col-span-3',
                 config: {
                   type: 'text',
-                  editable: true
+                  editable: false
                 },
                 placeholder: 'Enter Model'
               },
@@ -18889,7 +18887,7 @@ export class MasterFieldConfigService {
                 colClass: 'col-span-3',
                 config: {
                   type: 'number',
-                  editable: true
+                  editable: false
                 },
                 placeholder: 'Enter Current Depth'
               },
