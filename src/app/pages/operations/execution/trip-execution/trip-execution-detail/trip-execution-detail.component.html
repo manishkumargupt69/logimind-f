@@ -4,7 +4,9 @@
   <!-- Header / Top Bar -->
   <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
     <div class="flex items-center gap-4">
-      <div class="p-3 bg-green-100 rounded-lg text-green-700 flex items-center justify-center">
+      <div class="p-3 bg-green-100 rounded-lg text-green-700 flex items-center justify-center cursor-pointer"
+           (click)="openVehicleBalance()"
+           [pTooltip]="t('buttons.vehicleBalance', 'Vehicle Balance')">
         <i class="pi pi-truck text-2xl"></i>
       </div>
       <div>
@@ -883,8 +885,8 @@
   </ng-template>
 </p-dialog>
 
-<!-- GHU DEPS History Dialog -->
-<p-dialog [visible]="showGhuHistoryDialog()" (visibleChange)="showGhuHistoryDialog.set($event)" [modal]="true" [header]="t('dialogs.ghuHistory', 'GHU DEPS History') + ' - ' + selectedGhuForDamage()"
+<!-- DEPS History Dialog -->
+<p-dialog [visible]="showGhuHistoryDialog()" (visibleChange)="showGhuHistoryDialog.set($event)" [modal]="true" [header]="t('dialogs.depsHistory', 'DEPS History') + ' - ' + selectedGhuForDamage()"
   [style]="{ width: '85vw', maxWidth: '1100px' }">
   <div class="p-2">
     <div *ngIf="loadingGhuHistory()" class="flex justify-center p-4">
@@ -965,3 +967,34 @@
 
 <!-- Trip Transhipment Dialog -->
 <app-trip-transhipment #tripTranshipment></app-trip-transhipment>
+
+<!-- Vehicle Balance Dialog -->
+<p-dialog [visible]="showVehicleBalanceDialog()" (visibleChange)="showVehicleBalanceDialog.set($event)"
+  [modal]="true" [header]="t('dialogs.vehicleBalance', 'Vehicle Balance')" [style]="{ width: '60vw', minWidth: '600px' }">
+  
+  <p-table [value]="vehicleBalanceItems()" [paginator]="true" [rows]="10" styleClass="p-datatable-sm p-datatable-striped border">
+    <ng-template pTemplate="header">
+      <tr>
+        <th>{{ t('labels.cnNumber', 'CN Number') }}</th>
+        <th>{{ t('labels.ghuSl', 'GHU Sl.') }}</th>
+        <th>{{ t('labels.ghuName', 'GHU Name') }}</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-item>
+      <tr>
+        <td>{{ item.cnNumber }}</td>
+        <td>{{ item.ghuSl }}</td>
+        <td>{{ item.ghuName }}</td>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="3" class="text-center">{{ t('common.noDataFound', 'No data found.') }}</td>
+      </tr>
+    </ng-template>
+  </p-table>
+
+  <ng-template pTemplate="footer">
+    <p-button [label]="t('buttons.close', 'Close')" icon="pi pi-times" styleClass="p-button-secondary" (onClick)="showVehicleBalanceDialog.set(false)"></p-button>
+  </ng-template>
+</p-dialog>
