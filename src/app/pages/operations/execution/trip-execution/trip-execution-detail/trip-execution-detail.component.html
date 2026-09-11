@@ -148,9 +148,9 @@
             [label]="t('buttons.unload', 'Unload')"
             (onClick)="openTripExecutionActionDialog(currentSeg, 'UNLOAD', getConsignmentNumber(cnItem))">
           </p-button>
-          <button type="button" class="p-button p-component p-button-icon-only p-button-warning p-button-sm"
+          <button type="button" class="p-button p-component p-button-icon-only p-button-danger p-button-sm"
             [pTooltip]="t('buttons.history', 'History')" (click)="openGhuHistory(null, getConsignmentNumber(cnItem))">
-            <i class="p-button-icon pi pi-history"></i>
+            <i class="p-button-icon pi pi-exclamation-triangle"></i>
           </button>
           <button
             *ngIf="isPodButtonVisible(cnItem, currentSeg)"
@@ -288,13 +288,9 @@
           <ng-template #scannedCheckboxTpl let-row>
             <div class="flex items-center gap-2 pl-2">
               <p-checkbox [binary]="true" [ngModel]="selectedScannedGhus().has(row.ghuNumber)" (onChange)="toggleScannedGhu(row.ghuNumber, $event.checked)" [disabled]="isCnSaved(row.cnNumber, ghuViewMode())"></p-checkbox>
-              <button type="button" class="p-button p-component p-button-icon-only p-button-warning p-button-sm h-6 w-6"
+              <button type="button" class="p-button p-component p-button-icon-only p-button-danger p-button-sm h-6 w-6"
                 [pTooltip]="t('buttons.damagePilferage', 'Damage / Pilferage')" (click)="openDepsDialog(row.ghuNumber, row.cnNumber, 'Damage')">
                 <i class="p-button-icon pi pi-exclamation-triangle" style="font-size: 0.75rem;"></i>
-              </button>
-              <button type="button" class="p-button p-component p-button-icon-only p-button-warning p-button-sm h-6 w-6"
-                [pTooltip]="t('buttons.history', 'History')" (click)="openGhuHistory(row.ghuNumber, row.cnNumber)">
-                <i class="p-button-icon pi pi-history" style="font-size: 0.75rem;"></i>
               </button>
             </div>
           </ng-template>
@@ -479,13 +475,9 @@
                 </td>
                 <td class="p-2 text-center">
                   <div class="flex justify-center gap-1">
-                    <button type="button" class="p-button p-component p-button-icon-only p-button-warning p-button-sm"
+                    <button type="button" class="p-button p-component p-button-icon-only p-button-danger p-button-sm"
                       [pTooltip]="t('buttons.damagePilferage', 'Damage / Pilferage')" (click)="openDepsDialog(g.ghuNumber, g.cnNumber, 'Damage')">
                       <i class="p-button-icon pi pi-exclamation-triangle"></i>
-                    </button>
-                    <button type="button" class="p-button p-component p-button-icon-only p-button-warning p-button-sm"
-                      [pTooltip]="t('buttons.history', 'History')" (click)="openGhuHistory(g.ghuNumber, g.cnNumber)">
-                      <i class="p-button-icon pi pi-history"></i>
                     </button>
                   </div>
                 </td>
@@ -641,13 +633,9 @@
               </td>
               <td class="p-2 text-center">
                 <div class="flex justify-center gap-1">
-                  <button type="button" class="p-button p-component p-button-icon-only p-button-warning p-button-sm"
+                  <button type="button" class="p-button p-component p-button-icon-only p-button-danger p-button-sm"
                     [pTooltip]="t('buttons.damagePilferage', 'Damage / Pilferage')" (click)="openDepsDialog(ghu, currentGhuCnNumber(), 'Damage')">
                     <i class="p-button-icon pi pi-exclamation-triangle"></i>
-                  </button>
-                  <button type="button" class="p-button p-component p-button-icon-only p-button-warning p-button-sm"
-                    [pTooltip]="t('buttons.history', 'History')" (click)="openGhuHistory(ghu, currentGhuCnNumber())">
-                    <i class="p-button-icon pi pi-history"></i>
                   </button>
                 </div>
               </td>
@@ -729,13 +717,9 @@
           <span class="text-sm font-medium">{{ ghu }}</span>
         </div>
         <div class="flex gap-1">
-          <button type="button" class="p-button p-component p-button-icon-only p-button-warning p-button-sm"
+          <button type="button" class="p-button p-component p-button-icon-only p-button-danger p-button-sm"
             [pTooltip]="t('buttons.damagePilferage', 'Damage / Pilferage')" (click)="openDepsDialog(ghu, currentGhuCnNumber(), 'Damage')">
             <i class="p-button-icon pi pi-exclamation-triangle"></i>
-          </button>
-          <button type="button" class="p-button p-component p-button-icon-only p-button-warning p-button-sm"
-            [pTooltip]="t('buttons.history', 'History')" (click)="openGhuHistory(ghu, currentGhuCnNumber())">
-            <i class="p-button-icon pi pi-history"></i>
           </button>
         </div>
       </div>
@@ -761,10 +745,10 @@
 
 <!-- Mark Damage / Pilferage Dialog -->
 <p-dialog [visible]="showDamageDialog()" [modal]="true" [closable]="!isMarkingDamage()" [draggable]="true" [resizable]="true" position="top"
-  [style]="{ width: '550px', minWidth: '400px' }" [header]="t('dialogs.markDeps', 'Mark DEPS Case') + ' - ' + selectedGhuForDamage()"
+  [style]="{ width: '90vw', maxWidth: '1200px' }" [header]="'DEPS - Incident ' + selectedGhuForDamage()"
   (visibleChange)="showDamageDialog.set($event)" (onHide)="closeDamageDialog()">
 
-  <div class="grid grid-cols-2 gap-3 p-2">
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 p-2">
     <div class="form-field">
       <label class="form-label">{{ t('label.docNumber', 'Doc Number') }}</label>
       <input pInputText [value]="selectedCnForDamage()" [disabled]="true" class="w-full" />
@@ -811,17 +795,77 @@
       </app-lazy-dropdown>
     </div>
 
-    <div class="form-field col-span-2">
+    <div class="form-field md:col-span-2 lg:col-span-2">
       <label class="form-label">{{ t('label.remarks', 'Remarks') }} <span class="text-red-500">*</span></label>
       <textarea pTextarea [(ngModel)]="damageDialogData.damageRemark" rows="3"
         [placeholder]="t('placeholder.enterRemarks', 'Enter remarks...')" class="w-full">
       </textarea>
     </div>
 
-    <div class="form-field col-span-2">
+    <div class="form-field md:col-span-2 lg:col-span-4">
       <label class="form-label">{{ t('label.uploadImages', 'Upload Images') }} <span class="text-red-500">*</span></label>
       <app-simple-document-upload [config]="imageUploadConfig" [existingFiles]="depsImages()" (filesChange)="onDepsImagesChange($event)">
       </app-simple-document-upload>
+    </div>
+  </div>
+
+  <div class="mt-4 border-t pt-4 p-2">
+    <h3 class="text-lg font-bold text-gray-800 mb-2">{{ t('label.history', 'History') }}</h3>
+    <div *ngIf="loadingGhuHistory()" class="flex justify-center p-4">
+      <i class="pi pi-spin pi-spinner text-2xl"></i>
+    </div>
+    <div *ngIf="!loadingGhuHistory()">
+      <p-table [value]="ghuHistoryList()" styleClass="p-datatable-sm p-datatable-gridlines p-datatable-striped" [scrollable]="true" scrollHeight="300px">
+        <ng-template pTemplate="header">
+          <tr>
+            <th class="w-12 text-center">Seq</th>
+            <th>{{ t('label.caseNumber', 'Case Number') }}</th>
+            <th>{{ t('label.incidentNumber', 'Incident Number') }}</th>
+            <th>{{ t('label.locationEvent', 'Location / Event') }}</th>
+            <th>{{ t('label.incidentDate', 'Incident Date') }}</th>
+            <th>{{ t('label.reportedDate', 'Reported Date') }}</th>
+            <th>{{ t('label.type', 'Type') }}</th>
+            <th>{{ t('label.damageType', 'Damage Type') }}</th>
+            <th>{{ t('label.severity', 'Severity') }}</th>
+            <th>{{ t('label.remarks', 'Remarks') }}</th>
+            <th>{{ t('label.images', 'Images') }}</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-row let-i="rowIndex">
+          <tr>
+            <td class="text-center">{{ i + 1 }}</td>
+            <td class="font-semibold text-gray-700">{{ row.depsCaseNumber }}</td>
+            <td class="text-gray-600">{{ row.depsIncidentNumber }}</td>
+            <td>
+              <span class="font-medium">{{ row.incidentEvent }}</span>
+              <span class="text-xs text-gray-500 block">&#64; {{ row.incidentLocation }}</span>
+            </td>
+            <td>{{ row.incidentDateTime | date:'dd-MMM-yyyy hh:mm a' }}</td>
+            <td>{{ row.incidentReportingDateTime | date:'dd-MMM-yyyy hh:mm a' }}</td>
+            <td>{{ row.depsType }}</td>
+            <td>{{ row.damageType }}</td>
+            <td>{{ row.damageSeverity }}</td>
+            <td>{{ row.damageRemark || '-' }}</td>
+            <td>
+              <div class="flex gap-1 flex-wrap">
+                <ng-container *ngFor="let imgUrl of row.images">
+                  <div class="block border rounded p-1 hover:bg-gray-100 cursor-pointer" (click)="activeHistoryImage.set(imgUrl)">
+                    <img [src]="imgUrl" alt="DEPS Incident" class="w-8 h-8 object-cover" />
+                  </div>
+                </ng-container>
+                <span *ngIf="!row.images?.length">-</span>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td colspan="11" class="text-center p-4 text-gray-500">
+              {{ t('empty.history', 'No history records found.') }}
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
     </div>
   </div>
 
