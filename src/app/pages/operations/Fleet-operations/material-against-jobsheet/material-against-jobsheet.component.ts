@@ -592,8 +592,13 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
     if (!row) return '';
     if (typeof row.status === 'string') return row.status;
     if (row.status?.codeValue) return row.status.codeValue;
+    if (row.status?.name) return row.status.name;
     if (row.statusCodeValue) return row.statusCodeValue;
     if (row.statusName) return row.statusName;
+    if (row['status.codeValue']) return row['status.codeValue'];
+    if (row.materialStatus?.codeValue) return row.materialStatus.codeValue;
+    if (row.materialStatus?.name) return row.materialStatus.name;
+    if (typeof row.materialStatus === 'string') return row.materialStatus;
     return '';
   }
 
@@ -618,6 +623,17 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
       return false;
     }
     return !this.returnLastSelectedRows.some((row) => this.isJobSheetOperationallyClosed(row));
+  }
+
+  isReturnButtonEnabled(): boolean {
+    if (!this.returnLastSelectedRows || this.returnLastSelectedRows.length === 0) {
+      return false;
+    }
+    return this.returnLastSelectedRows.every((row) => {
+      const statusVal = this.getStatusValue(row);
+      const normalized = String(statusVal).toLowerCase().replace(/[\s_-]+/g, '');
+      return normalized === 'returnpending';
+    });
   }
 
   trackByIndex(index: number): number {
@@ -1002,6 +1018,17 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
     const maxToBeReturned = row.toBeReturnedQty ?? ((row.issuedQty ?? 0) - (row.consumedQty ?? 0));
     const maxAllowed = maxToBeReturned > 0 ? maxToBeReturned : (oldVal > 0 ? oldVal : (row.issuedQty ?? 0));
 
+    const statusVal = this.getStatusValue(row);
+    const normalized = String(statusVal).toLowerCase().replace(/[\s_-]+/g, '');
+    if (normalized !== 'returnpending') {
+      event.data[field] = event.oldValue;
+      if (event.api) event.api.applyTransaction({ update: [event.data] });
+      this.utilityService.showWarn(
+        this.t('errorMessages.onlyReturnPendingAllowed', 'Return is only allowed for materials with "Return Pending" status.')
+      );
+      return;
+    }
+
     if (newValue <= 0) {
       event.data[field] = event.oldValue;
       if (event.api) event.api.applyTransaction({ update: [event.data] });
@@ -1199,14 +1226,30 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
       return;
     }
 
+    const hasInvalidStatus = rows.some((row) => {
+      const statusVal = this.getStatusValue(row);
+      const normalized = String(statusVal).toLowerCase().replace(/[\s_-]+/g, '');
+      return normalized !== 'returnpending';
+    });
+    if (hasInvalidStatus) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.onlyReturnPendingAllowed', 'Return is only allowed for materials with "Return Pending" status.')
+      );
+      return;
+    }
+
     if (this.returnLastSelectedRows.length > 1) {
       this.returnItemsList = [...this.returnLastSelectedRows];
       this.currentReturnIndex = 0;
     } else {
       const targetRow = rows[0];
-      if (this.returnRowData && this.returnRowData.length > 0) {
-        this.returnItemsList = [...this.returnRowData];
-        const foundIndex = this.returnRowData.findIndex(r => r.id === targetRow.id);
+      const returnPendingRows = (this.returnRowData || []).filter((r) => {
+        const statusVal = this.getStatusValue(r);
+        return String(statusVal).toLowerCase().replace(/[\s_-]+/g, '') === 'returnpending';
+      });
+      if (returnPendingRows.length > 0) {
+        this.returnItemsList = returnPendingRows;
+        const foundIndex = this.returnItemsList.findIndex(r => r.id === targetRow.id);
         this.currentReturnIndex = foundIndex >= 0 ? foundIndex : 0;
       } else {
         this.returnItemsList = [targetRow];

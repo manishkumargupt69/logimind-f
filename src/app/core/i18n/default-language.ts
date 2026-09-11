@@ -2385,7 +2385,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "podStatusRequired": "Please select POD Status (OK or NOT OK).",
         "podUploadedSuccessfully": "POD uploaded successfully.",
         "deliveryDocsRequired": "At least one Delivery Challan / Invoice / PO is required.",
-        "atLeastOneItemRequiredInSheets": "Please add and select at least one item to return in the return sheets."
+        "atLeastOneItemRequiredInSheets": "Please add and select at least one item to return in the return sheets.",
+        "onlyReturnPendingAllowed": "Return is only allowed for materials with 'Return Pending' status."
     },
     "common": {
         "success": "Record saved successfully.",
