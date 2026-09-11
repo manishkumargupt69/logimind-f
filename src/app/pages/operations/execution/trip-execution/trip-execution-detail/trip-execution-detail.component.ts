@@ -2304,6 +2304,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     this.depsType.set(type);
     this.depsRemark.set('');
     this.depsImages.set([]);
+
     
     this.damageDialogData = {
       damageRemark: '',
@@ -2312,7 +2313,66 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
       incidentDateTime: this.maxDate
     };
     this.showDamageDialog.set(true);
+    this.fetchGhuDepsHistory(ghu, cnNumber);
     this.cdr.markForCheck();
+  }
+
+  fetchGhuDepsHistory(ghu: string | null, cnNumber?: string): void {
+    let cnId = '';
+    const actualCnNumber = cnNumber || this.currentGhuCnNumber();
+    if (actualCnNumber) {
+      const cnRec = this.getConsignmentByNumber(actualCnNumber);
+      cnId = cnRec?.cnId || (cnRec as any)?.id || '';
+    }
+
+    this.loadingGhuHistory.set(true);
+    this.ghuHistoryList.set([]);
+    this.cdr.markForCheck();
+
+    const payload = ghu ? { ghuSerialNo: ghu } : {};
+
+    this.hubManagementService.getGhuDepsHistory(cnId, payload).pipe(
+      finalize(() => {
+        this.loadingGhuHistory.set(false);
+        this.cdr.markForCheck();
+      })
+    ).subscribe({
+      next: (res: any) => {
+        const data = res?.data?.data || res?.data || res || [];
+        const rawList = Array.isArray(data) ? data : (data && typeof data === 'object' ? [data] : []);
+        const flattenedList: any[] = [];
+        rawList.forEach(item => {
+          if (!item) return;
+          const incidents = Array.isArray(item.incidents) ? item.incidents : [];
+          incidents.forEach((inc: any) => {
+            if (!inc) return;
+            flattenedList.push({
+              caseId: item.id,
+              depsCaseNumber: item.depsCaseNumber,
+              createdAt: item.createdAt || inc.createdAt || inc.incidentDateTime,
+              totalClaimAmount: item.totalClaimAmount,
+              incidentId: inc.id,
+              depsIncidentNumber: inc.depsIncidentNumber,
+              incidentLocation: inc.incidentLocation,
+              incidentEvent: inc.incidentEvent,
+              incidentDateTime: inc.incidentDateTime,
+              incidentReportingDateTime: inc.incidentReportingDateTime,
+              damageType: inc.damageType,
+              damageSeverity: inc.damageSeverity,
+              damageRemark: inc.damageRemark,
+              depsType: inc.depsType,
+              images: Array.isArray(inc.photosVideos)
+                ? inc.photosVideos.map((img: any) => img.signedUrl || img.url)
+                : (Array.isArray(inc.images) ? inc.images : [])
+            });
+          });
+        });
+        this.ghuHistoryList.set(flattenedList);
+      },
+      error: (err: any) => {
+        console.error('Fetch GHU history error:', err);
+      }
+    });
   }
 
   onDepsTypeChange(newType: 'Damage' | 'Pilferage'): void {
@@ -2447,66 +2507,10 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
   }
 
   openGhuHistory(ghu: string | null, cnNumber?: string): void {
-    let cnId = '';
     const actualCnNumber = cnNumber || this.currentGhuCnNumber();
-    if (actualCnNumber) {
-      const cnRec = this.getConsignmentByNumber(actualCnNumber);
-      cnId = cnRec?.cnId || (cnRec as any)?.id || '';
-    }
-
     this.selectedGhuForDamage.set(ghu || actualCnNumber || 'Unknown');
-    this.loadingGhuHistory.set(true);
     this.showGhuHistoryDialog.set(true);
-    this.ghuHistoryList.set([]);
-    this.cdr.markForCheck();
-
-    const payload = ghu ? { ghuSerialNo: ghu } : {};
-
-    this.hubManagementService.getGhuDepsHistory(cnId, payload).pipe(
-      finalize(() => {
-        this.loadingGhuHistory.set(false);
-        this.cdr.markForCheck();
-      })
-    ).subscribe({
-      next: (res: any) => {
-        const data = res?.data?.data || res?.data || res || [];
-        const rawList = Array.isArray(data) ? data : (data && typeof data === 'object' ? [data] : []);
-        const flattenedList: any[] = [];
-        rawList.forEach(item => {
-          if (!item) return;
-          const incidents = Array.isArray(item.incidents) ? item.incidents : [];
-          incidents.forEach((inc: any) => {
-            if (!inc) return;
-            flattenedList.push({
-              caseId: item.id,
-              depsCaseNumber: item.depsCaseNumber,
-              createdAt: item.createdAt || inc.createdAt || inc.incidentDateTime,
-              totalClaimAmount: item.totalClaimAmount,
-              incidentId: inc.id,
-              depsIncidentNumber: inc.depsIncidentNumber,
-              incidentLocation: inc.incidentLocation,
-              incidentEvent: inc.incidentEvent,
-              incidentDateTime: inc.incidentDateTime,
-              incidentReportingDateTime: inc.incidentReportingDateTime,
-              damageType: inc.damageType,
-              damageSeverity: inc.damageSeverity,
-              damageRemark: inc.damageRemark,
-              depsType: inc.depsType,
-              images: Array.isArray(inc.photosVideos)
-                ? inc.photosVideos.map((img: any) => img.signedUrl || img.url)
-                : (Array.isArray(inc.images) ? inc.images : [])
-            });
-          });
-        });
-        this.ghuHistoryList.set(flattenedList);
-      },
-      error: (err: any) => {
-        console.error('Fetch GHU history error:', err);
-        this.utilityService.showError(
-          err?.error?.message || this.t('errorMessages.historyFetchFailed', 'Failed to load history.')
-        );
-      }
-    });
+    this.fetchGhuDepsHistory(ghu, cnNumber);
   }
 
   openDamageDialogForGhu(ghu: string): void {

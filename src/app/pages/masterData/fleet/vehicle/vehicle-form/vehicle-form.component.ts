@@ -316,8 +316,20 @@ export class VehicleFormComponent implements OnInit {
   private applyOwnershipRules(value: string | null): void {
     const vendor = this.control('vendorId');
     const company = this.control('companyId');
+    const dealer = this.control('dealerNameId');
+    const purchaseDate = this.control('purchaseDate');
+
+    const dealerField = this.manufacturerFields.find(f => f.name === 'dealerNameId');
+    const purchaseDateField = this.manufacturerFields.find(f => f.name === 'purchaseDate');
+
     if (value === 'Dedicated' || value === 'Market' || value === 'Contracted') {
-      vendor.setValidators(Validators.required); company.clearValidators(); company.setValue(null, { emitEvent: false });
+      vendor.setValidators(Validators.required);
+      company.clearValidators();
+      company.setValue(null, { emitEvent: false });
+      dealer.clearValidators();
+      purchaseDate.clearValidators();
+      if (dealerField) dealerField.required = false;
+      if (purchaseDateField) purchaseDateField.required = false;
     }
     else if (value === 'Own') {
       vendor.clearValidators();
@@ -326,13 +338,47 @@ export class VehicleFormComponent implements OnInit {
       const companyId = this.session.companyId() || localStorage.getItem(SESSION_KEYS.COMPANY_ID);
       company.setValue(companyId, { emitEvent: false });
       if (companyId) this.selectedOptions['companyId'] = { id: companyId, nameCode: this.session.companyName() || localStorage.getItem(SESSION_KEYS.COMPANY_NAME) || companyId };
+
+      dealer.setValidators(Validators.required);
+      purchaseDate.setValidators(Validators.required);
+      if (dealerField) dealerField.required = true;
+      if (purchaseDateField) purchaseDateField.required = true;
     }
-    else { vendor.clearValidators(); company.clearValidators(); }
-    vendor.updateValueAndValidity({ emitEvent: false }); company.updateValueAndValidity({ emitEvent: false });
+    else {
+      vendor.clearValidators();
+      company.clearValidators();
+      dealer.clearValidators();
+      purchaseDate.clearValidators();
+      if (dealerField) dealerField.required = false;
+      if (purchaseDateField) purchaseDateField.required = false;
+    }
+    vendor.updateValueAndValidity({ emitEvent: false });
+    company.updateValueAndValidity({ emitEvent: false });
+    dealer.updateValueAndValidity({ emitEvent: false });
+    purchaseDate.updateValueAndValidity({ emitEvent: false });
   }
+
   private updateDealerValidator(): void {
     const dealer = this.control('dealerNameId');
+    const purchaseDate = this.control('purchaseDate');
+    const isOwn = this.control('ownershipType').value === 'Own';
+
+    const dealerField = this.manufacturerFields.find(f => f.name === 'dealerNameId');
+    const purchaseDateField = this.manufacturerFields.find(f => f.name === 'purchaseDate');
+
+    if (isOwn) {
+      dealer.setValidators(Validators.required);
+      purchaseDate.setValidators(Validators.required);
+      if (dealerField) dealerField.required = true;
+      if (purchaseDateField) purchaseDateField.required = true;
+    } else {
+      dealer.clearValidators();
+      purchaseDate.clearValidators();
+      if (dealerField) dealerField.required = false;
+      if (purchaseDateField) purchaseDateField.required = false;
+    }
     dealer.updateValueAndValidity({ emitEvent: false });
+    purchaseDate.updateValueAndValidity({ emitEvent: false });
   }
 
   private patchInitialTyreValues(row: FormGroup): void {
