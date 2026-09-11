@@ -31,36 +31,46 @@ export class TyreFleetService {
     const payload = {
       include: {
         tyres: {
-          include: {
-            tyre: {
-              select: {
-                id: true,
-                tyreNumber: true,
-                make: true,
-                model: true,
-                size: true,
-                totalKms: true,
-                currentDepth: true,
-                purchaseDate: true,
-                currentCost: true,
-                purchaseCost: true,
-                life: true,
-                stockStatus: {
-                  select: {
-                    id: true,
-                    status: true,
-                    nameCode: true
+          select: {
+
+            currentDepth: true,
+            initialDepth: true,
+            currentKm: true,
+            initialKm: true,
+            "tyre": {
+              "select": {
+                "id": true,
+                "tyreNumber": true,
+                "make": true,
+                "model": true,
+                "size": true,
+                "totalKms": true,
+                "currentDepth": true,
+                "initialDepth": true,
+                "currentKm": true,
+                "initialKm": true,
+                "purchaseDate": true,
+                "currentCost": true,
+                "purchaseCost": true,
+                "life": true,
+                "stockStatus": {
+                  "select": {
+                    "id": true,
+                    "status": true,
+                    "nameCode": true
                   }
                 },
-                inventoryStatus: {
-                  select: {
-                    id: true,
-                    status: true,
-                    nameCode: true
+                "inventoryStatus": {
+                  "select": {
+                    "id": true,
+                    "status": true,
+                    "nameCode": true
                   }
                 }
               }
-            }
+            },
+
+
           }
         },
         vendor: {
@@ -150,10 +160,13 @@ export class TyreFleetService {
 
   // ── Tyre Lookup (filtered by currentStoreId) ─────────────────────────────────
 
-  searchTyres(storeId: string, search: string = '', orderType?: string): Observable<any> {
+  searchTyres(storeId: string, search: string = '', orderType?: string, vendorId?: string): Observable<any> {
     const filters: any = {
       currentStoreId: storeId,
     };
+    if (vendorId) {
+      filters.vendorId = vendorId;
+    }
     if (orderType) {
       const typeStr = orderType.trim().toUpperCase();
       if (typeStr === 'SCRAP' || typeStr === 'SCRAPE') {
@@ -180,6 +193,9 @@ export class TyreFleetService {
         size: true,
         totalKms: true,
         currentDepth: true,
+        initialDepth: true,
+        currentKm: true,
+        initialKm: true,
         purchaseDate: true,
         currentCost: true,
         purchaseCost: true,
