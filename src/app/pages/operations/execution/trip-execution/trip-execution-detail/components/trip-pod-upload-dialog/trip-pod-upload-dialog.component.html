@@ -1,7 +1,8 @@
 <p-dialog
   [(visible)]="visible"
   [modal]="true"
-  [style]="{ width: '56rem', maxWidth: '95vw' }"
+  [style]="{ width: '90vw', minWidth: '800px', maxWidth: '1400px' }"
+  [contentStyle]="{ minHeight: '70vh' }"
   [draggable]="false"
   [resizable]="false"
   [closable]="!submitting()"
