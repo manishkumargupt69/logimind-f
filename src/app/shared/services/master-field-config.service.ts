@@ -15924,6 +15924,7 @@ export class MasterFieldConfigService {
                           errorMessages: { required: 'Vehicle is required' }
                         },
                         options: {
+                          tabularLabelKey: 'vehicle.vehicleNumber',
                           type: 'dynamic',
                           endpoint: 'vehicle/search-vehicle',
                           payload: { sortBy: 'vehicleNumber', sortOrder: 'asc' },
