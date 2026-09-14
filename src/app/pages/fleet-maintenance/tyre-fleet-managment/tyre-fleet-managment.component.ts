@@ -75,6 +75,50 @@ export class TyreFleetManagmentComponent implements OnInit {
         vendor: { select: { id: true, nameCode: true } },
         location: { select: { id: true, nameCode: true } },
         store: { select: { id: true, storeName: true } },
+        tyres: {
+          select: {
+            id: true,
+            tyreId: true,
+            remarks: true,
+            saleAmount: true,
+            currentDepth: true,
+            initialDepth: true,
+            currentKm: true,
+            initialKm: true,
+            tyre: {
+              select: {
+                id: true,
+                tyreNumber: true,
+                make: true,
+                model: true,
+                size: true,
+                totalKms: true,
+                currentDepth: true,
+                initialDepth: true,
+                currentKm: true,
+                initialKm: true,
+                purchaseDate: true,
+                currentCost: true,
+                purchaseCost: true,
+                life: true,
+                stockStatus: {
+                  select: {
+                    id: true,
+                    status: true,
+                    nameCode: true,
+                  },
+                },
+                inventoryStatus: {
+                  select: {
+                    id: true,
+                    status: true,
+                    nameCode: true,
+                  },
+                },
+              },
+            },
+          },
+        },
       },
     };
 
