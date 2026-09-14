@@ -14,7 +14,9 @@ import { QUICK_CODE_ENDPOINTS, CUSTOMER_ENDPOINTS, STATE_ENDPOINTS, CITY_ENDPOIN
 import { InputTextModule } from 'primeng/inputtext';
 import { ButtonModule } from 'primeng/button';
 import { DropdownModule } from 'primeng/dropdown';
+import { DialogModule } from 'primeng/dialog';
 import { LazyDropdownComponent } from 'src/app/shared/lazy-dropdown/lazy-dropdown.component';
+import { GeofenceMapComponent } from 'src/app/shared/components/geofence-map/geofence-map.component';
 
 @Component({
   selector: 'app-ship-point-form',
@@ -25,7 +27,9 @@ import { LazyDropdownComponent } from 'src/app/shared/lazy-dropdown/lazy-dropdow
     InputTextModule,
     ButtonModule,
     DropdownModule,
-    LazyDropdownComponent
+    LazyDropdownComponent,
+    DialogModule,
+    GeofenceMapComponent
   ],
   templateUrl: './ship-point-form.component.html',
   styleUrl: './ship-point-form.component.scss'
@@ -145,6 +149,8 @@ export class ShipPointFormComponent implements OnInit, OnDestroy {
       cityId: [{ value: null, disabled: this.viewOnly }, [Validators.required]],
       postalCodeId: [{ value: null, disabled: this.viewOnly }, [Validators.required]],
       Geofencing: [{ value: null, disabled: this.viewOnly }],
+      geofencePolygon: [{ value: null, disabled: this.viewOnly }],
+      geofenceShape: [{ value: null, disabled: this.viewOnly }],
 
       latitude: [{ value: null, disabled: true }],
       longitude: [{ value: null, disabled: true }],
@@ -208,6 +214,34 @@ export class ShipPointFormComponent implements OnInit, OnDestroy {
     return this.selectedShipPointType.codeValue !== 'Consignor-Consignee';
   }
 
+  showGeofenceModal = false;
+
+  openGeofenceModal() {
+    this.showGeofenceModal = true;
+  }
+
+  closeGeofenceModal() {
+    this.showGeofenceModal = false;
+  }
+
+  onGeofenceCaptured(data: any) {
+    if (data) {
+      this.form.get('geofencePolygon')?.setValue(data.polygon);
+      this.form.get('geofenceShape')?.setValue(data.shapeType);
+    } else {
+      this.form.get('geofencePolygon')?.setValue(null);
+      this.form.get('geofenceShape')?.setValue(null);
+    }
+    
+    this.closeGeofenceModal();
+  }
+
+  onClearGeofence() {
+    this.form.get('geofencePolygon')?.setValue(null);
+    this.form.get('geofenceShape')?.setValue(null);
+  }
+
+
   showConsignorConsigneeFields(): boolean {
     return this.selectedShipPointType?.codeValue === 'Consignor-Consignee';
   }
@@ -250,6 +284,7 @@ export class ShipPointFormComponent implements OnInit, OnDestroy {
       cityId: data.cityId || null,
       postalCodeId: data.postalCodeId || null,
       Geofencing: data.Geofencing || null,
+      geofencePolygon: data.geofencePolygon || null,
 
       latitude: data.latitude || null,
       longitude: data.longitude || null,

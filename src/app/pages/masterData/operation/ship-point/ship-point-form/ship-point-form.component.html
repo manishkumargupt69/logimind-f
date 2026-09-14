@@ -183,9 +183,18 @@
 				<label class="block text-gray-700 font-medium mb-2">
 					{{ t('label.geofencingStatus', 'Geofencing') }}
 				</label>
-				<p-dropdown [options]="geofencingOptions" formControlName="Geofencing"
-					[placeholder]="t('placeholder.selectBillFormat', 'Select Bill Format')"
-					styleClass="w-full" [ngClass]="viewOnly ? 'readonly-dropdown' : ''"></p-dropdown>
+				<div class="flex items-center gap-2">
+					<p-dropdown [options]="geofencingOptions" formControlName="Geofencing"
+						[placeholder]="t('placeholder.selectBillFormat', 'Select Bill Format')"
+						styleClass="w-full" [ngClass]="viewOnly ? 'readonly-dropdown' : ''"></p-dropdown>
+						
+					<p-button *ngIf="form.get('Geofencing')?.value === 'YES'" 
+						[label]="viewOnly ? t('button.viewGeofence', 'View Geofence') : t('button.defineGeofence', 'Define Geofence')" 
+						icon="pi pi-map" 
+						(onClick)="openGeofenceModal()"
+						styleClass="p-button-outlined p-button-sm whitespace-nowrap">
+					</p-button>
+				</div>
 			</div>
 		</div>
 
@@ -280,4 +289,20 @@
 				class="p-button-primary"></button>
 		</div>
 	</div>
+
+	<p-dialog [(visible)]="showGeofenceModal" [modal]="true" [style]="{width: '90vw', height: '90vh'}" 
+		[contentStyle]="{'display': 'flex', 'flex-direction': 'column', 'height': '100%', 'overflow': 'hidden', 'padding-bottom': '1rem'}"
+		[header]="viewOnly ? t('header.viewGeofence', 'View Geofence') : t('header.defineGeofence', 'Define Geofence')" 
+		[draggable]="false" [resizable]="false" [maximizable]="true"
+		(onHide)="closeGeofenceModal()">
+		<app-geofence-map *ngIf="showGeofenceModal"
+			class="flex flex-col flex-grow min-h-0 h-full"
+			[initialPolygon]="form.get('geofencePolygon')?.value"
+			[viewOnly]="viewOnly"
+			[centerLat]="form.get('latitude')?.value"
+			[centerLng]="form.get('longitude')?.value"
+			(polygonChange)="onGeofenceCaptured($event)"
+			(clear)="onClearGeofence()">
+		</app-geofence-map>
+	</p-dialog>
 </form>
