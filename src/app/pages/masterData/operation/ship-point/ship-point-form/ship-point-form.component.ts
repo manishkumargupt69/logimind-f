@@ -172,19 +172,34 @@ export class ShipPointFormComponent implements OnInit, OnDestroy {
 
     this.form.get('typeId')?.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(type => {
        const isConsignorConsignee = this.selectedShipPointType?.codeValue === 'Consignor-Consignee';
+       const consigneeTypeCtrl = this.form.get('consigneeType');
+       const customerIdCtrl = this.form.get('customerId');
+       
        if (!isConsignorConsignee) {
-          this.form.get('consigneeType')?.setValue(null);
+          consigneeTypeCtrl?.setValue(null);
           this.form.get('dealerName')?.setValue('');
-          this.form.get('customerId')?.setValue(null);
+          customerIdCtrl?.setValue(null);
+          
+          consigneeTypeCtrl?.clearValidators();
+          customerIdCtrl?.clearValidators();
        } else {
           this.form.get('additionalName')?.setValue('');
+          
+          consigneeTypeCtrl?.setValidators([Validators.required]);
+          customerIdCtrl?.setValidators([Validators.required]);
        }
+       
+       consigneeTypeCtrl?.updateValueAndValidity({ emitEvent: false });
+       customerIdCtrl?.updateValueAndValidity({ emitEvent: false });
     });
     
     this.form.get('consigneeType')?.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(type => {
+      const dealerNameCtrl = this.form.get('dealerName');
       if (type !== 'DEALER') {
-        this.form.get('dealerName')?.setValue('');
+        dealerNameCtrl?.setValue('');
       }
+      dealerNameCtrl?.clearValidators();
+      dealerNameCtrl?.updateValueAndValidity({ emitEvent: false });
     });
   }
 
