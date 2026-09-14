@@ -1,10 +1,11 @@
 import { Component, OnInit, ChangeDetectorRef, inject, OnDestroy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { Subject, merge, EMPTY } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { takeUntil, debounceTime } from 'rxjs/operators';
 import { TranslationService } from '@/core/i18n/translation.service';
+import { ShipPointFormService } from './ship-point-form.service';
 import { UtilityService } from 'src/app/layout/service/utility.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { MasterApiService } from '@/shared/services/master-api.service';
@@ -41,6 +42,7 @@ export class ShipPointFormComponent implements OnInit, OnDestroy {
   private utilityService = inject(UtilityService);
   private commonFunctionService = inject(CommonFunctionService);
   private masterApiService = inject(MasterApiService);
+  private shipPointFormService = inject(ShipPointFormService);
   readonly translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
   
@@ -84,17 +86,46 @@ export class ShipPointFormComponent implements OnInit, OnDestroy {
   selectedCityId: any = null;
   selectedShipPointType: any = null;
 
+  private activatedRoute = inject(ActivatedRoute);
+
   ngOnInit(): void {
     const state = window.history.state;
     this.initialValue = state?.info?.initialValue || null;
-    this.viewOnly = !!(state?.info && state.info.viewOnly);
-    this.editId = this.initialValue?.id || null;
+    
+    // Check mode
+    const mode = this.activatedRoute.snapshot.queryParamMap.get('mode');
+    this.viewOnly = mode === 'view' || !!(state?.info && state.info.viewOnly);
+    
+    // Read from route param first, fallback to initialValue
+    this.editId = this.activatedRoute.snapshot.paramMap.get('id') || this.initialValue?.id || null;
 
     this.initForm();
     this.setupShipPointNameAutoFill();
+    this.setupLocationNameAutoFill();
 
-    if (this.editId && this.initialValue) {
-      this.patchDetailData(this.initialValue);
+    if (this.editId) {
+      const payload = {
+        include: {
+          state: true,
+          city: true,
+          postalCode: true,
+          customer: true,
+          type: true
+        }
+      };
+      this.masterApiService.getMasterDetail('ship-point', this.editId, payload).subscribe({
+        next: (res: any) => {
+          const detailData = res?.data || res;
+          this.initialValue = { ...this.initialValue, ...detailData?.data };
+          this.patchDetailData(this.initialValue);
+        },
+        error: (err: any) => {
+          console.error('Error fetching ship point details', err);
+          if (this.initialValue) {
+            this.patchDetailData(this.initialValue);
+          }
+        }
+      });
     }
   }
 
@@ -120,8 +151,8 @@ export class ShipPointFormComponent implements OnInit, OnDestroy {
       googleLocation: [{ value: '', disabled: true }],
 
       contactPerson: [{ value: '', disabled: this.viewOnly }, [Validators.required, Validators.pattern('^[A-Za-z\\s]+$')]],
-      contactPhone: [{ value: '', disabled: this.viewOnly }, [Validators.required, Validators.pattern('^[6-9]\\d{9}$'), Validators.minLength(10), Validators.maxLength(10)]],
-      contactEmail: [{ value: '', disabled: this.viewOnly }, [Validators.required, Validators.pattern('^(?![.])[a-zA-Z0-9._%+-]+(?<![.])@[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+)*\\.[a-zA-Z]{2,}$')]]
+      contactPhone: [{ value: '', disabled: this.viewOnly }, [Validators.required, Validators.pattern('^[6-9]\\d{9}$')]],
+      contactEmail: [{ value: '', disabled: this.viewOnly }, [Validators.required, Validators.pattern('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,4}$')]]
     });
 
     this.form.get('stateId')?.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(stateId => {
@@ -141,19 +172,34 @@ export class ShipPointFormComponent implements OnInit, OnDestroy {
 
     this.form.get('typeId')?.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(type => {
        const isConsignorConsignee = this.selectedShipPointType?.codeValue === 'Consignor-Consignee';
+       const consigneeTypeCtrl = this.form.get('consigneeType');
+       const customerIdCtrl = this.form.get('customerId');
+       
        if (!isConsignorConsignee) {
-          this.form.get('consigneeType')?.setValue(null);
+          consigneeTypeCtrl?.setValue(null);
           this.form.get('dealerName')?.setValue('');
-          this.form.get('customerId')?.setValue(null);
+          customerIdCtrl?.setValue(null);
+          
+          consigneeTypeCtrl?.clearValidators();
+          customerIdCtrl?.clearValidators();
        } else {
           this.form.get('additionalName')?.setValue('');
+          
+          consigneeTypeCtrl?.setValidators([Validators.required]);
+          customerIdCtrl?.setValidators([Validators.required]);
        }
+       
+       consigneeTypeCtrl?.updateValueAndValidity({ emitEvent: false });
+       customerIdCtrl?.updateValueAndValidity({ emitEvent: false });
     });
     
     this.form.get('consigneeType')?.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(type => {
+      const dealerNameCtrl = this.form.get('dealerName');
       if (type !== 'DEALER') {
-        this.form.get('dealerName')?.setValue('');
+        dealerNameCtrl?.setValue('');
       }
+      dealerNameCtrl?.clearValidators();
+      dealerNameCtrl?.updateValueAndValidity({ emitEvent: false });
     });
   }
 
@@ -175,6 +221,18 @@ export class ShipPointFormComponent implements OnInit, OnDestroy {
     if (!data) return;
     this._isAutoFillingName = true;
     
+    // Set these before patchValue so any triggered valueChanges (like name autofill) have the correct references
+    this.selectedStateId = data.stateId;
+    this.selectedCityId = data.cityId;
+    this.selectedShipPointType = data.type || null;
+
+    if (data.stateId) {
+      this.cityPayload = { ...this.cityPayload, filters: { stateId: { equals: data.stateId } } };
+    }
+    if (data.cityId) {
+      this.postalCodePayload = { ...this.postalCodePayload, filters: { cityId: { equals: data.cityId } } };
+    }
+
     // For dropdowns, we need to ensure the ID is set correctly.
     // We might need to map typeId based on label if it's an object in the initial data
     this.form.patchValue({
@@ -202,14 +260,30 @@ export class ShipPointFormComponent implements OnInit, OnDestroy {
       contactEmail: data.contactEmail || ''
     });
 
-    this.selectedStateId = data.stateId;
-    this.selectedCityId = data.cityId;
-    this.selectedShipPointType = data.type || null;
+    // Handle state name mapping since dropdown expects nameCode
+    if (this.initialValue.state && !this.initialValue.state.nameCode && this.initialValue.state.name) {
+      this.initialValue.state.nameCode = this.initialValue.state.name;
+    }
+
+    // Handle customer object missing in data but customerId present
+    if (data.customerId && !data.customer) {
+      this.shipPointFormService.getCustomerById(data.customerId).subscribe({
+        next: (cust: any) => {
+          if (cust) {
+            this.initialValue.customer = cust;
+            this.initialValue = { ...this.initialValue };
+          }
+        },
+        error: () => {}
+      });
+    }
+
     this._isAutoFillingName = false;
   }
 
   private setupShipPointNameAutoFill() {
     const nameCtrl = this.form.get('name');
+    const typeIdCtrl = this.form.get('typeId');
     const dealerNameCtrl = this.form.get('dealerName');
     const additionalNameCtrl = this.form.get('additionalName');
     const customerIdCtrl = this.form.get('customerId');
@@ -227,6 +301,8 @@ export class ShipPointFormComponent implements OnInit, OnDestroy {
     const updateShipPointName = () => {
       if (this._shipPointNameManualEdit || this.viewOnly) return;
       
+      const typeLabel = this.selectedShipPointType?.codeValue || '';
+
       let firstLabel = '';
       if (customerIdCtrl?.value) {
         // Need to resolve customer label. For simplicity, if we have initialValue customer, we can use it, 
@@ -239,7 +315,7 @@ export class ShipPointFormComponent implements OnInit, OnDestroy {
       const cityLabel = cityIdCtrl?.value ? (this.initialValue?.city?.name || cityIdCtrl.value) : '';
       const postalLabel = postalCodeIdCtrl?.value ? (this.initialValue?.postalCode?.code || postalCodeIdCtrl.value) : '';
       
-      const joined = [firstLabel, cityLabel, postalLabel].filter(Boolean).join(' - ');
+      const joined = [typeLabel, firstLabel, cityLabel, postalLabel].filter(Boolean).join(' - ');
 
       this._isAutoFillingName = true;
       nameCtrl.setValue(joined, { emitEvent: false });
@@ -247,6 +323,7 @@ export class ShipPointFormComponent implements OnInit, OnDestroy {
     };
 
     merge(
+      typeIdCtrl?.valueChanges || EMPTY,
       customerIdCtrl?.valueChanges || EMPTY,
       dealerNameCtrl?.valueChanges || EMPTY,
       additionalNameCtrl?.valueChanges || EMPTY,
@@ -254,6 +331,54 @@ export class ShipPointFormComponent implements OnInit, OnDestroy {
       postalCodeIdCtrl?.valueChanges || EMPTY
     ).pipe(takeUntil(this.destroy$)).subscribe(() => {
       updateShipPointName();
+    });
+  }
+
+  private setupLocationNameAutoFill() {
+    const locationNameCtrl = this.form.get('locationName');
+    if (!locationNameCtrl) return;
+
+    locationNameCtrl.valueChanges.pipe(
+      debounceTime(1000),
+      takeUntil(this.destroy$)
+    ).subscribe(val => {
+      if (!val?.trim()) {
+        this.form.patchValue({ latitude: null, longitude: null, googleLocation: '' });
+        return;
+      }
+
+      this.shipPointFormService.getGeoFromLocationName(val).subscribe((res: any) => {
+        let lat = null;
+        let lng = null;
+        let formatted = '';
+
+        if (res?.location?.lat && res?.location?.lng) {
+          lat = res.location.lat;
+          lng = res.location.lng;
+          formatted = res.formattedAddress || '';
+        } else if (res?.lat && res?.lng) {
+          lat = res.lat;
+          lng = res.lng;
+          formatted = res.formattedAddress || res.address || '';
+        } else if (res?.data?.location?.lat && res?.data?.location?.lng) {
+          lat = res.data.location.lat;
+          lng = res.data.location.lng;
+          formatted = res.data.formattedAddress || res.data.address || '';
+        } else if (res?.data?.lat && res?.data?.lng) {
+          lat = res.data.lat;
+          lng = res.data.lng;
+          formatted = res.data.formattedAddress || res.data.address || '';
+        }
+
+        let link = '';
+        if (lat && lng) {
+          link = `https://www.google.com/maps?q=${lat},${lng}`;
+        } else if (formatted) {
+          link = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(formatted)}`;
+        }
+
+        this.form.patchValue({ latitude: lat, longitude: lng, googleLocation: link });
+      });
     });
   }
 
@@ -301,7 +426,12 @@ export class ShipPointFormComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const payload = this.form.getRawValue();
+    const rawValue = this.form.getRawValue();
+    const payload: any = {};
+    Object.keys(rawValue).forEach(key => {
+      payload[key] = rawValue[key] === '' ? null : rawValue[key];
+    });
+
 
     if (this.editId) {
       this.masterApiService.updateMaster('ship-point', this.editId, payload).subscribe({
