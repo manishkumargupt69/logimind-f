@@ -1,6 +1,6 @@
 import { Component, OnInit, ChangeDetectorRef, inject, OnDestroy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { Subject, merge, EMPTY } from 'rxjs';
 import { takeUntil, debounceTime } from 'rxjs/operators';
@@ -86,17 +86,44 @@ export class ShipPointFormComponent implements OnInit, OnDestroy {
   selectedCityId: any = null;
   selectedShipPointType: any = null;
 
+  private activatedRoute = inject(ActivatedRoute);
+
   ngOnInit(): void {
     const state = window.history.state;
     this.initialValue = state?.info?.initialValue || null;
     this.viewOnly = !!(state?.info && state.info.viewOnly);
-    this.editId = this.initialValue?.id || null;
+    
+    // Read from route param first, fallback to initialValue
+    this.editId = this.activatedRoute.snapshot.paramMap.get('id') || this.initialValue?.id || null;
 
     this.initForm();
     this.setupShipPointNameAutoFill();
     this.setupLocationNameAutoFill();
 
-    if (this.editId && this.initialValue) {
+    if (this.editId && !this.viewOnly) {
+      const payload = {
+        include: {
+          state: true,
+          city: true,
+          postalCode: true,
+          customer: true,
+          type: true
+        }
+      };
+      this.masterApiService.getMasterDetail('ship-point', this.editId, payload).subscribe({
+        next: (res: any) => {
+          const detailData = res?.data || res;
+          this.initialValue = { ...this.initialValue, ...detailData };
+          this.patchDetailData(this.initialValue);
+        },
+        error: (err: any) => {
+          console.error('Error fetching ship point details', err);
+          if (this.initialValue) {
+            this.patchDetailData(this.initialValue);
+          }
+        }
+      });
+    } else if (this.editId && this.viewOnly && this.initialValue) {
       this.patchDetailData(this.initialValue);
     }
   }

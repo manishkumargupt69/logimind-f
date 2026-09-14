@@ -135,14 +135,14 @@ export class ShipPointComponent implements OnDestroy {
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['masterData/operation/ship-point/ship-point-form'], {
+    this.router.navigate([`masterData/operation/ship-point/ship-point-form/${selected.id}`], {
       info: {
         master: 'ship-point',
         initialValue: selected,
         returnUrl: this.router.url,
         viewOnly: true
       }
-    });
+    } as any);
   }
   editData(row: any) {
     if (!row) {
@@ -155,13 +155,13 @@ export class ShipPointComponent implements OnDestroy {
       this.utilityService.showWarn('You are not allowed to edit this record.');
       return;
     }
-    this.router.navigate(['masterData/operation/ship-point/ship-point-form'], {
+    this.router.navigate([`masterData/operation/ship-point/ship-point-form/${selected.id}`], {
       info: {
         master: 'ship-point',
         initialValue: selected,
         returnUrl: this.router.url
       }
-    });
+    } as any);
   }
   confirmDelete(ids: string | string[]) {
     const idArray = Array.isArray(ids) ? ids : [ids];
