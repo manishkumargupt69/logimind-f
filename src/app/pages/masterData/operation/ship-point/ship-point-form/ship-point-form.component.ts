@@ -151,8 +151,8 @@ export class ShipPointFormComponent implements OnInit, OnDestroy {
       googleLocation: [{ value: '', disabled: true }],
 
       contactPerson: [{ value: '', disabled: this.viewOnly }, [Validators.required, Validators.pattern('^[A-Za-z\\s]+$')]],
-      contactPhone: [{ value: '', disabled: this.viewOnly }, [Validators.required, Validators.pattern('^[6-9]\\d{9}$'), Validators.minLength(10), Validators.maxLength(10)]],
-      contactEmail: [{ value: '', disabled: this.viewOnly }, [Validators.required, Validators.pattern('^(?![.])[a-zA-Z0-9._%+-]+(?<![.])@[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+)*\\.[a-zA-Z]{2,}$')]]
+      contactPhone: [{ value: '', disabled: this.viewOnly }, [Validators.required, Validators.pattern('^[6-9]\\d{9}$')]],
+      contactEmail: [{ value: '', disabled: this.viewOnly }, [Validators.required, Validators.pattern('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,4}$')]]
     });
 
     this.form.get('stateId')?.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(stateId => {
