@@ -206,6 +206,18 @@ export class ShipPointFormComponent implements OnInit, OnDestroy {
     if (!data) return;
     this._isAutoFillingName = true;
     
+    // Set these before patchValue so any triggered valueChanges (like name autofill) have the correct references
+    this.selectedStateId = data.stateId;
+    this.selectedCityId = data.cityId;
+    this.selectedShipPointType = data.type || null;
+
+    if (data.stateId) {
+      this.cityPayload = { ...this.cityPayload, filters: { stateId: { equals: data.stateId } } };
+    }
+    if (data.cityId) {
+      this.postalCodePayload = { ...this.postalCodePayload, filters: { cityId: { equals: data.cityId } } };
+    }
+
     // For dropdowns, we need to ensure the ID is set correctly.
     // We might need to map typeId based on label if it's an object in the initial data
     this.form.patchValue({
@@ -251,22 +263,12 @@ export class ShipPointFormComponent implements OnInit, OnDestroy {
       });
     }
 
-    this.selectedStateId = data.stateId;
-    this.selectedCityId = data.cityId;
-    this.selectedShipPointType = data.type || null;
-    
-    if (data.stateId) {
-      this.cityPayload = { ...this.cityPayload, filters: { stateId: { equals: data.stateId } } };
-    }
-    if (data.cityId) {
-      this.postalCodePayload = { ...this.postalCodePayload, filters: { cityId: { equals: data.cityId } } };
-    }
-
     this._isAutoFillingName = false;
   }
 
   private setupShipPointNameAutoFill() {
     const nameCtrl = this.form.get('name');
+    const typeIdCtrl = this.form.get('typeId');
     const dealerNameCtrl = this.form.get('dealerName');
     const additionalNameCtrl = this.form.get('additionalName');
     const customerIdCtrl = this.form.get('customerId');
@@ -284,6 +286,8 @@ export class ShipPointFormComponent implements OnInit, OnDestroy {
     const updateShipPointName = () => {
       if (this._shipPointNameManualEdit || this.viewOnly) return;
       
+      const typeLabel = this.selectedShipPointType?.codeValue || '';
+
       let firstLabel = '';
       if (customerIdCtrl?.value) {
         // Need to resolve customer label. For simplicity, if we have initialValue customer, we can use it, 
@@ -296,7 +300,7 @@ export class ShipPointFormComponent implements OnInit, OnDestroy {
       const cityLabel = cityIdCtrl?.value ? (this.initialValue?.city?.name || cityIdCtrl.value) : '';
       const postalLabel = postalCodeIdCtrl?.value ? (this.initialValue?.postalCode?.code || postalCodeIdCtrl.value) : '';
       
-      const joined = [firstLabel, cityLabel, postalLabel].filter(Boolean).join(' - ');
+      const joined = [typeLabel, firstLabel, cityLabel, postalLabel].filter(Boolean).join(' - ');
 
       this._isAutoFillingName = true;
       nameCtrl.setValue(joined, { emitEvent: false });
@@ -304,6 +308,7 @@ export class ShipPointFormComponent implements OnInit, OnDestroy {
     };
 
     merge(
+      typeIdCtrl?.valueChanges || EMPTY,
       customerIdCtrl?.valueChanges || EMPTY,
       dealerNameCtrl?.valueChanges || EMPTY,
       additionalNameCtrl?.valueChanges || EMPTY,
