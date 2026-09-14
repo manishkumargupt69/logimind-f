@@ -1,14 +1,16 @@
 import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { ReactiveFormsModule, FormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { DialogModule } from 'primeng/dialog';
 import { ButtonModule } from 'primeng/button';
 import { DatePickerModule } from 'primeng/datepicker';
 import { InputTextModule } from 'primeng/inputtext';
+import { CheckboxModule } from 'primeng/checkbox';
+import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { UtilityService } from '@/layout/service/utility.service';
-import { VEHICLE_ENDPOINTS, DRIVER_MASTER_ENDPOINTS, QUICK_CODE_ENDPOINTS } from '@/apiEndPoint';
+import { VEHICLE_ENDPOINTS, DRIVER_MASTER_ENDPOINTS, QUICK_CODE_ENDPOINTS, CITY_ENDPOINTS } from '@/apiEndPoint';
 import { TripTranshipmentService } from './trip-transhipment.service';
 
 @Component({
@@ -17,10 +19,13 @@ import { TripTranshipmentService } from './trip-transhipment.service';
   imports: [
     CommonModule,
     ReactiveFormsModule,
+    FormsModule,
     DialogModule,
     ButtonModule,
     DatePickerModule,
     InputTextModule,
+    CheckboxModule,
+    SortableFilterTableComponent,
     LazyDropdownComponent
   ],
   templateUrl: './trip-transhipment.component.html',
@@ -41,13 +46,36 @@ export class TripTranshipmentComponent {
   form: FormGroup;
   maxDate: Date = new Date();
   
+  balanceGhus: any[] = [];
+  shiftedGhus: any[] = [];
+  selectedBalanceGhus: any[] = [];
+  selectedShiftedGhus: any[] = [];
+  toLocation: string | null = null;
+
+  tableColumns: SortableFilterColumn[] = [
+    { key: 'select', header: '', sortable: false, filterable: false, minWidth: '40px', type: 'checkbox', showHeaderCheckbox: true, align: 'center' },
+    { key: 'ghuSl', header: 'GHU SL', sortable: true, filterable: true, minWidth: '100px' },
+    { key: 'ghuName', header: 'Name', sortable: true, filterable: true, minWidth: '150px' },
+    { key: 'cnNumber', header: 'CN Number', sortable: true, filterable: true, minWidth: '120px' }
+  ];
+
+  balanceHeaderChecked = false;
+  shiftedHeaderChecked = false;
+  
+  cityEndpoint = CITY_ENDPOINTS.GET_ALL;
   vehicleEndpoint = VEHICLE_ENDPOINTS.GET_ALL;
   driverEndpoint = DRIVER_MASTER_ENDPOINTS.GET_ALL;
   reasonEndpoint = QUICK_CODE_ENDPOINTS.GET_ALL;
 
+  cityPayload = {
+    filters: {},
+    select: { id: 1, cityName: 1 },
+    sortBy: 'cityName',
+    sortOrder: 'asc'
+  };
+
   vehiclePayload = {
     filters: {
-      ownershipType: 'Own',
       vehicleStatus:{codeValue: { in: ['DNA', 'Available'] }}
     },
     select:{
@@ -79,6 +107,9 @@ export class TripTranshipmentComponent {
 
   constructor() {
     this.form = this.fb.group({
+      fromCityId: [null, Validators.required],
+      toCityId: [null, Validators.required],
+      km: [null, [Validators.required, Validators.min(0)]],
       vehicleId: [null, Validators.required],
       driverId: [null, Validators.required],
       reason: [null, Validators.required],
@@ -91,19 +122,29 @@ export class TripTranshipmentComponent {
     return this.translationService.translate(key, fallback);
   }
 
-  open(tripId: string, tripNumber?: string) {
+  open(tripId: string, tripNumber?: string, balanceGhus?: any[], toLocation?: string, toCityId?: string) {
     this.tripId = tripId;
     this.tripNumber = tripNumber || null;
+    this.balanceGhus = balanceGhus ? [...balanceGhus] : [];
+    this.shiftedGhus = [];
+    this.selectedBalanceGhus = [];
+    this.selectedShiftedGhus = [];
+    this.toLocation = toLocation || null;
     this.form.reset({
-      transhipmentDateTime: new Date()
+      transhipmentDateTime: new Date(),
+      toCityId: toCityId || null
     });
     this.selectedDriverData = null;
     this.updateMaxDate();
-    this.visible = true;
+    this.initForm();
   }
 
   close() {
     this.visible = false;
+  }
+
+  initForm() {
+    this.visible = true;
   }
 
   updateMaxDate() {
@@ -122,6 +163,93 @@ export class TripTranshipmentComponent {
     }
   }
 
+  moveToShifted() {
+    if (!this.selectedBalanceGhus.length) return;
+    this.shiftedGhus = [...this.shiftedGhus, ...this.selectedBalanceGhus];
+    this.balanceGhus = this.balanceGhus.filter(g => !this.selectedBalanceGhus.includes(g));
+    this.selectedBalanceGhus = [];
+    this.updateHeaderCheckboxes();
+  }
+
+  moveToBalance() {
+    if (!this.selectedShiftedGhus.length) return;
+    this.balanceGhus = [...this.balanceGhus, ...this.selectedShiftedGhus];
+    this.shiftedGhus = this.shiftedGhus.filter(g => !this.selectedShiftedGhus.includes(g));
+    this.selectedShiftedGhus = [];
+    this.updateHeaderCheckboxes();
+  }
+
+  moveAllToShifted() {
+    if (!this.balanceGhus.length) return;
+    this.shiftedGhus = [...this.shiftedGhus, ...this.balanceGhus];
+    this.balanceGhus = [];
+    this.selectedBalanceGhus = [];
+    this.updateHeaderCheckboxes();
+  }
+
+  moveAllToBalance() {
+    if (!this.shiftedGhus.length) return;
+    this.balanceGhus = [...this.balanceGhus, ...this.shiftedGhus];
+    this.shiftedGhus = [];
+    this.selectedShiftedGhus = [];
+    this.updateHeaderCheckboxes();
+  }
+
+  updateHeaderCheckboxes() {
+    this.balanceHeaderChecked = this.selectedBalanceGhus.length === this.balanceGhus.length && this.balanceGhus.length > 0;
+    this.shiftedHeaderChecked = this.selectedShiftedGhus.length === this.shiftedGhus.length && this.shiftedGhus.length > 0;
+  }
+
+  toggleAllBalance(checked: boolean) {
+    this.balanceHeaderChecked = checked;
+    if (checked) {
+      this.selectedBalanceGhus = [...this.balanceGhus];
+    } else {
+      this.selectedBalanceGhus = [];
+    }
+  }
+
+  toggleAllShifted(checked: boolean) {
+    this.shiftedHeaderChecked = checked;
+    if (checked) {
+      this.selectedShiftedGhus = [...this.shiftedGhus];
+    } else {
+      this.selectedShiftedGhus = [];
+    }
+  }
+
+  toggleBalanceRow(row: any) {
+    if (!row || !row.ghuSl) return;
+    const idx = this.selectedBalanceGhus.findIndex(g => g && g.ghuSl === row.ghuSl);
+    if (idx >= 0) {
+      this.selectedBalanceGhus = this.selectedBalanceGhus.filter(g => g && g.ghuSl !== row.ghuSl);
+    } else {
+      this.selectedBalanceGhus = [...this.selectedBalanceGhus, row];
+    }
+    this.updateHeaderCheckboxes();
+  }
+
+  isBalanceSelected(row: any) {
+    if (!row || !row.ghuSl) return false;
+    return this.selectedBalanceGhus.some(g => g && g.ghuSl === row.ghuSl);
+  }
+
+  toggleShiftedRow(row: any) {
+    if (!row || !row.ghuSl) return;
+    const idx = this.selectedShiftedGhus.findIndex(g => g && g.ghuSl === row.ghuSl);
+    if (idx >= 0) {
+      this.selectedShiftedGhus = this.selectedShiftedGhus.filter(g => g && g.ghuSl !== row.ghuSl);
+    } else {
+      this.selectedShiftedGhus = [...this.selectedShiftedGhus, row];
+    }
+    this.updateHeaderCheckboxes();
+  }
+
+  isShiftedSelected(row: any) {
+    if (!row || !row.ghuSl) return false;
+    return this.selectedShiftedGhus.some(g => g && g.ghuSl === row.ghuSl);
+  }
+
   onSubmit() {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
@@ -133,14 +261,22 @@ export class TripTranshipmentComponent {
       return;
     }
 
-    const formValue = this.form.value;
+    const formValue = this.form.getRawValue();
     const payload = {
       tripId: this.tripId,
+      fromCityId: formValue.fromCityId,
+      toCityId: formValue.toCityId,
+      km: formValue.km,
       vehicleId: formValue.vehicleId,
       driverId: formValue.driverId,
       reason: formValue.reason,
       transhipmentDateTime: formValue.transhipmentDateTime,
-      remarks: formValue.remarks
+      remarks: formValue.remarks,
+      shiftedGhus: this.shiftedGhus.map(g => ({
+        cnNumber: g.cnNumber,
+        ghuSl: g.ghuSl,
+        ghuName: g.ghuName
+      }))
     };
 
     this.loading = true;
