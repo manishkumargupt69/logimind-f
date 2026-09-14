@@ -134,6 +134,8 @@ export class OrderBillFormComponent implements OnInit, OnDestroy, OnChanges {
   isEditMode = false;
   orderBillId: string | null = null;
   returnUrl = '/fleet-maintenance/tyre-fleet-managment';
+  formErrors: string[] = [];
+  formSubmitted = false;
 
   // Inline form state for adding tyre lines
   showAddTyreForm = false;
@@ -526,6 +528,15 @@ export class OrderBillFormComponent implements OnInit, OnDestroy, OnChanges {
         this.updateTyreTableColumns();
         this.cdr.markForCheck();
       });
+
+    this.orderBillForm.valueChanges
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(() => {
+        if (this.formErrors.length > 0 && this.orderBillForm.valid) {
+          this.formErrors = [];
+          this.cdr.markForCheck();
+        }
+      });
   }
 
   initAddTyreForm(): void {
@@ -609,12 +620,13 @@ export class OrderBillFormComponent implements OnInit, OnDestroy, OnChanges {
       tyresArray.clear();
       const isScrap = this.isScrapOrderType;
       data.tyres.forEach((tyre: any) => {
+        const resolvedTyreId = tyre.tyreId || tyre.tyre?.id || tyre.id;
         const tyreOpt = {
           ...(tyre.tyre || {}),
-          id: tyre.tyreId,
+          id: resolvedTyreId,
           displayLabel: tyre.tyre?.tyreNumber
             ? `${tyre.tyre.tyreNumber}${tyre.tyre.model ? ' - ' + tyre.tyre.model : ''}${tyre.tyre.size ? ' (' + tyre.tyre.size + ')' : ''}`
-            : tyre.tyre?.id || tyre.tyreId,
+            : tyre.tyre?.id || resolvedTyreId,
           currentDepth: tyre.currentDepth ?? null,
           initialDepth: tyre.initialDepth ?? null,
           currentKm: tyre.currentKm ?? null,
@@ -625,7 +637,8 @@ export class OrderBillFormComponent implements OnInit, OnDestroy, OnChanges {
         const saleAmountValidators = [Validators.min(0)];
 
         const group = this.fb.group({
-          tyreId: [tyre.tyreId, Validators.required],
+          id: [tyre.id ?? null],
+          tyreId: [resolvedTyreId, Validators.required],
           saleAmount: [saleAmountVal, saleAmountValidators],
           remarks: [tyre.remarks ?? ''],
           currentDepth: [tyre.currentDepth ?? null],
@@ -826,14 +839,18 @@ export class OrderBillFormComponent implements OnInit, OnDestroy, OnChanges {
       saleRemarks: raw.saleRemarks ?? '',
       tyres: (raw.tyres ?? []).map((t: any) => {
         const opt = t._tyreOption;
+        const resolvedTyreId = t.tyreId || opt?.id || opt?.tyreId;
         const item: any = {
-          tyreId: t.tyreId,
+          tyreId: resolvedTyreId,
           remarks: t.remarks ?? '',
           currentDepth: toNumberOrNull(t.currentDepth !== undefined ? t.currentDepth : opt?.currentDepth),
           initialDepth: toNumberOrNull(t.initialDepth !== undefined ? t.initialDepth : opt?.initialDepth),
           currentKm: toNumberOrNull(t.currentKm !== undefined ? t.currentKm : (opt?.currentKm ?? opt?.currentKms)),
           initialKm: toNumberOrNull(t.initialKm !== undefined ? t.initialKm : opt?.initialKm),
         };
+        if (t.id) {
+          item.id = t.id;
+        }
         if (t.saleAmount != null) {
           item.saleAmount = t.saleAmount;
         }
@@ -842,15 +859,86 @@ export class OrderBillFormComponent implements OnInit, OnDestroy, OnChanges {
     };
   }
 
+  getFormValidationErrors(): string[] {
+    const errors: string[] = [];
+    const fieldLabels: Record<string, string> = {
+      orderType: this.t('label.orderType', 'Order Type'),
+      locationId: this.t('label.location', 'Location'),
+      storeId: this.t('label.store', 'Store'),
+      vendorId: this.t('label.vendor', 'Vendor'),
+      noOfTyres: this.t('label.noOfTyres', 'Total Tyres'),
+      scrapDate: this.t('label.orderDate', 'Order Date'),
+      saleRemarks: this.t('label.remarks', 'Remarks'),
+    };
+
+    Object.keys(this.orderBillForm.controls).forEach((key) => {
+      if (key === 'tyres' || key === 'balanceQty') return;
+      const ctrl = this.orderBillForm.get(key);
+      if (ctrl && ctrl.enabled && ctrl.invalid) {
+        const label = fieldLabels[key] || key;
+        if (ctrl.hasError('required')) {
+          errors.push(`${label} ${this.t('errorMessages.isRequired', 'is required')}`);
+        } else if (ctrl.hasError('min')) {
+          const minVal = ctrl.getError('min')?.min;
+          errors.push(`${label} ${this.t('errorMessages.minVal', 'must be at least')} ${minVal}`);
+        } else {
+          errors.push(`${label} ${this.t('errorMessages.isInvalid', 'is invalid')}`);
+        }
+      }
+    });
+
+    const tyresArray = this.orderBillForm.get('tyres') as FormArray;
+    if (tyresArray && tyresArray.invalid) {
+      tyresArray.controls.forEach((group, idx) => {
+        if (group.invalid && group instanceof FormGroup) {
+          Object.keys(group.controls).forEach((ctrlName) => {
+            const c = group.get(ctrlName);
+            if (c && c.enabled && c.invalid) {
+              if (ctrlName === 'tyreId') {
+                errors.push(`${this.t('label.tyres', 'Tyres')} #${idx + 1}: ${this.t('errorMessages.tyreRequired', 'Tyre is required')}`);
+              } else if (ctrlName === 'saleAmount') {
+                errors.push(`${this.t('label.tyres', 'Tyres')} #${idx + 1} (${this.t('label.saleAmount', 'Sale Amount')}): ${this.t('errorMessages.saleAmountMin', 'Sale amount must be greater than or equal to 0')}`);
+              } else {
+                errors.push(`${this.t('label.tyres', 'Tyres')} #${idx + 1} (${ctrlName}): ${this.t('errorMessages.isInvalid', 'is invalid')}`);
+              }
+            }
+          });
+        }
+      });
+    }
+
+    return errors;
+  }
+
+  private scrollToFirstInvalidField(): void {
+    setTimeout(() => {
+      const firstInvalidControl = (document.querySelector(
+        '.ng-invalid:not(form):not(div):not([formgroupname]):not([formarrayname])'
+      ) as HTMLElement) || (document.querySelector('.text-red-500') as HTMLElement);
+      if (firstInvalidControl) {
+        firstInvalidControl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        firstInvalidControl.focus?.();
+      }
+    }, 50);
+  }
+
   save(): void {
     this.updateSaleAmountValidation();
     if (this.orderBillForm.invalid) {
       this.orderBillForm.markAllAsTouched();
-      this.utilityService.showError(
-        this.t('errorMessages.formInvalid', 'Please fill all required fields correctly.')
-      );
+      this.formSubmitted = true;
+      this.formErrors = this.getFormValidationErrors();
+      this.cdr.markForCheck();
+      this.scrollToFirstInvalidField();
+      const detailedMessage = this.formErrors.length
+        ? `${this.t('errorMessages.formInvalid', 'Please fill all required fields correctly')}: ${this.formErrors.join(', ')}`
+        : this.t('errorMessages.formInvalid', 'Please fill all required fields correctly.');
+      this.utilityService.showError(detailedMessage);
       return;
     }
+
+    this.formErrors = [];
+    this.cdr.markForCheck();
     this.submitForm(false);
   }
 
@@ -858,11 +946,19 @@ export class OrderBillFormComponent implements OnInit, OnDestroy, OnChanges {
     this.updateSaleAmountValidation();
     if (this.orderBillForm.invalid) {
       this.orderBillForm.markAllAsTouched();
-      this.utilityService.showError(
-        this.t('errorMessages.formInvalid', 'Please fill all required fields correctly.')
-      );
+      this.formSubmitted = true;
+      this.formErrors = this.getFormValidationErrors();
+      this.cdr.markForCheck();
+      this.scrollToFirstInvalidField();
+      const detailedMessage = this.formErrors.length
+        ? `${this.t('errorMessages.formInvalid', 'Please fill all required fields correctly')}: ${this.formErrors.join(', ')}`
+        : this.t('errorMessages.formInvalid', 'Please fill all required fields correctly.');
+      this.utilityService.showError(detailedMessage);
       return;
     }
+
+    this.formErrors = [];
+    this.cdr.markForCheck();
 
     this.confirmationService.confirm({
       message: this.t(
