@@ -136,6 +136,7 @@ export class ShipPointComponent implements OnDestroy {
     }
     const selected = Array.isArray(row) ? row[0] : row;
     this.router.navigate([`masterData/operation/ship-point/ship-point-form/${selected.id}`], {
+      queryParams: { mode: 'view' },
       info: {
         master: 'ship-point',
         initialValue: selected,
@@ -156,6 +157,7 @@ export class ShipPointComponent implements OnDestroy {
       return;
     }
     this.router.navigate([`masterData/operation/ship-point/ship-point-form/${selected.id}`], {
+      queryParams: { mode: 'edit' },
       info: {
         master: 'ship-point',
         initialValue: selected,

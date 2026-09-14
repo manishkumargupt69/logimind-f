@@ -91,7 +91,10 @@ export class ShipPointFormComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     const state = window.history.state;
     this.initialValue = state?.info?.initialValue || null;
-    this.viewOnly = !!(state?.info && state.info.viewOnly);
+    
+    // Check mode
+    const mode = this.activatedRoute.snapshot.queryParamMap.get('mode');
+    this.viewOnly = mode === 'view' || !!(state?.info && state.info.viewOnly);
     
     // Read from route param first, fallback to initialValue
     this.editId = this.activatedRoute.snapshot.paramMap.get('id') || this.initialValue?.id || null;
@@ -100,7 +103,7 @@ export class ShipPointFormComponent implements OnInit, OnDestroy {
     this.setupShipPointNameAutoFill();
     this.setupLocationNameAutoFill();
 
-    if (this.editId && !this.viewOnly) {
+    if (this.editId) {
       const payload = {
         include: {
           state: true,
@@ -123,8 +126,6 @@ export class ShipPointFormComponent implements OnInit, OnDestroy {
           }
         }
       });
-    } else if (this.editId && this.viewOnly && this.initialValue) {
-      this.patchDetailData(this.initialValue);
     }
   }
 
@@ -253,6 +254,14 @@ export class ShipPointFormComponent implements OnInit, OnDestroy {
     this.selectedStateId = data.stateId;
     this.selectedCityId = data.cityId;
     this.selectedShipPointType = data.type || null;
+    
+    if (data.stateId) {
+      this.cityPayload = { ...this.cityPayload, filters: { stateId: { equals: data.stateId } } };
+    }
+    if (data.cityId) {
+      this.postalCodePayload = { ...this.postalCodePayload, filters: { cityId: { equals: data.cityId } } };
+    }
+
     this._isAutoFillingName = false;
   }
 
@@ -397,7 +406,12 @@ export class ShipPointFormComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const payload = this.form.getRawValue();
+    const rawValue = this.form.getRawValue();
+    const payload: any = {};
+    Object.keys(rawValue).forEach(key => {
+      payload[key] = rawValue[key] === '' ? null : rawValue[key];
+    });
+
 
     if (this.editId) {
       this.masterApiService.updateMaster('ship-point', this.editId, payload).subscribe({
