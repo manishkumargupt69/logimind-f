@@ -32,7 +32,10 @@ export class TyreFleetService {
       include: {
         tyres: {
           select: {
-
+            id: true,
+            tyreId: true,
+            remarks: true,
+            saleAmount: true,
             currentDepth: true,
             initialDepth: true,
             currentKm: true,
