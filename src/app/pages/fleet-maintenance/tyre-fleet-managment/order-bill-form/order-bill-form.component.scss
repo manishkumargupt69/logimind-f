@@ -27,3 +27,19 @@
   font-size: 0.85rem;
   margin-bottom: 0.5rem;
 }
+
+
+
+:host ::ng-deep {
+  .ng-invalid.ng-touched .lazy-dropdown-trigger,
+  .ng-invalid.form-submitted .lazy-dropdown-trigger {
+    border-color: #ef4444 !important;
+  }
+
+  .p-select.ng-invalid.ng-touched,
+  .p-datepicker.ng-invalid.ng-touched,
+  .p-inputnumber.ng-invalid.ng-touched input {
+    border-color: #ef4444 !important;
+  }
+}
+
