@@ -2395,7 +2395,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "podUploadedSuccessfully": "POD uploaded successfully.",
         "deliveryDocsRequired": "At least one Delivery Challan / Invoice / PO is required.",
         "atLeastOneItemRequiredInSheets": "Please add and select at least one item to return in the return sheets.",
-        "onlyReturnPendingAllowed": "Return is only allowed for materials with 'Return Pending' status."
+        "onlyReturnPendingAllowed": "Return is only allowed for materials with 'Return Pending' status.",
+        "cannotEditSubmittedReturn": "Submitted return items cannot be edited."
     },
     "common": {
         "success": "Record saved successfully.",
@@ -2558,7 +2559,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "gatePassUpdatedSuccess": "Gate Pass updated successfully.",
         "podOkDesc": "Consignment delivered in good condition.",
         "podNotOkDesc": "Consignment has damage, shortage, or remarks.",
-        "podUploadedSuccessfully": "POD uploaded successfully."
+        "podUploadedSuccessfully": "POD uploaded successfully.",
+        "submittedReturnReadOnly": "This return is already submitted and can only be viewed in read-only mode."
     },
     "meta": {
         "lang": "en",

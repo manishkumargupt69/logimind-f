@@ -305,7 +305,60 @@ export class ProcurementService {
   }
 
   detailSupplierReturn(id: string, payload?: any): Observable<any> {
-    return this.http.post(`${environment.baseUrls.api}${SUPPLIER_RETURN_ENDPOINTS.GET_DETAIL}/${id}`, payload || {});
+    const defaultPayload = {
+      include: {
+        vendor: {
+          select: {
+            id: true,
+            nameCode: true
+          }
+        },
+        branch: {
+          select: {
+            id: true,
+            nameCode: true
+          }
+        },
+        status: {
+          select: {
+            codeValue: true
+          }
+        },
+        returnDetails: {
+          include: {
+            gsrn: {
+              select: {
+                deliveryChallan: true,
+                invoice: true,
+                gsrnDate: true,
+                po: {
+                  select: {
+                    poNumber: true,
+                    poDate: true
+                  }
+                }
+              }
+            },
+            itemSubGroup: {
+              select: {
+                nameCode: true
+              }
+            },
+            itemGroup: {
+              select: {
+                nameCode: true
+              }
+            },
+            returnSerials: {
+              select: {
+                serialNo: true
+              }
+            }
+          }
+        }
+      }
+    };
+    return this.http.post(`${environment.baseUrls.api}${SUPPLIER_RETURN_ENDPOINTS.GET_DETAIL}/${id}`, payload || defaultPayload);
   }
 
   getOnHandInventory(payload: any): Observable<any> {

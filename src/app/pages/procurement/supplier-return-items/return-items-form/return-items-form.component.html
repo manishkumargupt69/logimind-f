@@ -212,12 +212,12 @@
     <div
       *ngFor="let sheet of gsrnSheets; trackBy: trackBySheetId"
       class="border border-slate-200 rounded-xl bg-white shadow-sm hover:shadow-md transition-all duration-200 mb-5 overflow-hidden">
-      
+
       <!-- Collapsible Card Header -->
       <div
         class="flex flex-wrap items-center justify-between px-5 py-3.5 bg-gradient-to-r from-slate-50 to-slate-100/70 border-b border-slate-200 cursor-pointer select-none transition-colors hover:from-slate-100 hover:to-slate-100"
         (click)="toggleSheetCollapse(sheet)">
-        
+
         <!-- Left: Document Title & Badges -->
         <div class="flex flex-wrap items-center gap-3">
           <div class="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold text-sm shadow-sm">
@@ -284,15 +284,33 @@
         </div>
 
         <ng-container *ngIf="!sheet.isLoading">
-          <!-- Add Item Row inside this Document Sheet -->
-          <div *ngIf="!isReadOnly" class="mb-5 p-4 bg-slate-50 border border-slate-200 rounded-lg shadow-sm">
-            <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-200">
+          <!-- Add / Edit Item Row inside this Document Sheet -->
+          <div *ngIf="!isReadOnly" class="mb-5 p-4 border rounded-lg shadow-sm transition-all duration-200"
+            [ngClass]="sheet.editingRow ? 'border-amber-300 bg-amber-50/40 ring-1 ring-amber-200' : 'border-slate-200 bg-slate-50'">
+            <div class="flex items-center justify-between mb-3 pb-2 border-b"
+              [ngClass]="sheet.editingRow ? 'border-amber-200' : 'border-slate-200'">
               <div class="flex items-center gap-2">
-                <i class="pi pi-plus-circle text-blue-600 text-sm"></i>
-                <span class="text-sm font-semibold text-slate-800">Add Item from {{ getSheetShortTitle(sheet) }}</span>
-                <span class="text-xs text-slate-500">
+                <i class="pi pi-pencil text-amber-600 text-sm" *ngIf="sheet.editingRow"></i>
+                <i class="pi pi-plus-circle text-blue-600 text-sm" *ngIf="!sheet.editingRow"></i>
+                <span class="text-sm font-semibold" [ngClass]="sheet.editingRow ? 'text-amber-900' : 'text-slate-800'">
+                  {{ sheet.editingRow ? 'Edit Item to Return' : ('Add Item from ' + getSheetShortTitle(sheet)) }}
+                </span>
+                <span *ngIf="sheet.editingRow" class="text-xs px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 font-semibold">
+                  Updating Row #{{ sheet.editingRow.srNo }}: {{ sheet.editingRow.itemLabel }}
+                </span>
+                <span class="text-xs text-slate-500" *ngIf="!sheet.editingRow">
                   ({{ sheet.availableItems.length }} item{{ sheet.availableItems.length === 1 ? '' : 's' }} available)
                 </span>
+              </div>
+              <div *ngIf="sheet.editingRow">
+                <button
+                  pButton
+                  type="button"
+                  icon="pi pi-times"
+                  label="Cancel Edit"
+                  class="p-button-text p-button-secondary p-button-xs text-xs py-1 px-2"
+                  (click)="cancelEditSheetItem(sheet)">
+                </button>
               </div>
             </div>
 
@@ -309,9 +327,9 @@
                   (onChange)="onSheetItemSelect(sheet, $event.value)"
                   [filter]="true"
                   filterBy="label"
-                  [showClear]="true"
+                  [showClear]="!sheet.editingRow"
                   [placeholder]="sheet.availableItems.length === 0 ? 'No items found in this document' : 'Select item from ' + getSheetShortTitle(sheet)"
-                  [disabled]="sheet.availableItems.length === 0"
+                  [disabled]="sheet.availableItems.length === 0 || !!sheet.editingRow"
                   styleClass="w-full"
                   class="w-full">
                 </p-dropdown>
@@ -355,7 +373,7 @@
                 </div>
               </div>
 
-              <!-- 4. Return Qty Input (ONLY input field, no spinner) -->
+              <!-- 4. Return Qty Input -->
               <div class="col-span-6 sm:col-span-3 md:col-span-2 form-field">
                 <div class="flex items-center justify-between">
                   <label class="form-label font-medium text-gray-700 text-xs">
@@ -373,7 +391,7 @@
                   min="1"
                   [max]="getSheetMaxReturnQty(sheet)"
                   placeholder="Qty"
-                  [disabled]="!sheet.selectedGSRNItem || sheet.onHandStockQty === null || sheet.onHandStockQty <= 0"
+                  [disabled]="!sheet.selectedGSRNItem || (sheet.onHandStockQty !== null && sheet.onHandStockQty <= 0)"
                   class="w-full text-center font-medium h-10" />
                 <small class="text-red-500 text-[10px] block mt-0.5" *ngIf="sheet.newItemReturnQty && sheet.newItemReturnQty > getSheetMaxReturnQty(sheet)">
                   Max: {{ getSheetMaxReturnQty(sheet) }} (AVL: {{ sheet.onHandStockQty }}, GSRN: {{ sheet.selectedGSRNItem?.totalGsrnQty }})
@@ -392,8 +410,8 @@
                   [label]="sheet.newItemSerials.length > 0 ? (sheet.newItemSerials.length + ' / ' + (sheet.newItemReturnQty || 1) + ' Serials') : 'Enter Serials'"
                   [severity]="sheet.newItemSerials.length === (sheet.newItemReturnQty || 1) && sheet.newItemSerials.length > 0 ? 'success' : 'info'"
                   class="w-full p-button-sm h-10 text-xs flex items-center justify-center gap-1.5"
-                  [disabled]="!sheet.newItemReturnQty || sheet.newItemReturnQty <= 0"
-                  [pTooltip]="!sheet.newItemReturnQty ? 'Enter return quantity first' : 'Click to enter ' + sheet.newItemReturnQty + ' serial number(s) in modal'"
+                  [disabled]="!sheet.selectedGSRNItem || (sheet.onHandStockQty !== null && sheet.onHandStockQty <= 0)"
+                  [pTooltip]="!sheet.selectedGSRNItem ? 'Select an item first' : 'Click to select available serial numbers in modal'"
                   (click)="openSheetItemSerialDialog(sheet)">
                 </button>
               </div>
@@ -413,9 +431,29 @@
                   class="w-full h-10" />
               </div>
 
-              <!-- 7. Add to Return Button -->
-              <div class="col-span-12 flex justify-end mt-1">
+              <!-- 7. Action Buttons (Add to Return or Update Item + Cancel) -->
+              <div class="col-span-12 flex justify-end gap-2 mt-1">
                 <button
+                  *ngIf="sheet.editingRow"
+                  pButton
+                  type="button"
+                  icon="pi pi-times"
+                  label="Cancel"
+                  class="p-button-outlined p-button-secondary p-button-sm"
+                  (click)="cancelEditSheetItem(sheet)">
+                </button>
+                <button
+                  *ngIf="sheet.editingRow"
+                  pButton
+                  type="button"
+                  icon="pi pi-check"
+                  label="Update Item"
+                  class="p-button-warning p-button-sm font-semibold"
+                  [disabled]="!sheet.selectedGSRNItem || !sheet.newItemReturnQty || sheet.newItemReturnQty <= 0 || (sheet.onHandStockQty !== null && sheet.onHandStockQty <= 0) || (sheet.newItemReturnQty > getSheetMaxReturnQty(sheet))"
+                  (click)="updateSheetItem(sheet)">
+                </button>
+                <button
+                  *ngIf="!sheet.editingRow"
                   pButton
                   type="button"
                   icon="pi pi-plus"
@@ -534,21 +572,38 @@
       class="w-full text-xs p-1" />
   </ng-template>
 
-  <!-- 8. Serial Number Template: Modal button ONLY (No text input) -->
+  <!-- 8. Serial Number Template: View & Edit Options -->
   <ng-template #serialNoCol let-row>
-    <ng-container *ngIf="row.isSerialized; else nonSerialized">
-      <div class="flex flex-col items-center justify-center">
+    <ng-container *ngIf="row.isSerialized || getRowSerials(row).length > 0; else nonSerialized">
+      <div class="flex flex-col items-center justify-center gap-1">
         <button
           pButton
           type="button"
-          icon="pi pi-list"
-          [label]="getSerialCount(row) + ' / ' + (row.control.get('returnQty')?.value || 1) + ' Serials'"
-          [severity]="getSerialCount(row) === (row.control.get('returnQty')?.value || 1) ? 'success' : 'warn'"
+          icon="pi pi-eye"
+          [label]="getRowSerials(row).length > 0 ? ('View Serials (' + getRowSerials(row).length + ')') : 'View Serials'"
+          [severity]="getRowSerials(row).length > 0 ? 'info' : 'warn'"
           class="p-button-sm p-button-outlined text-xs py-1 px-2.5"
-          [disabled]="isReadOnly || !row.control.get('isSelected')?.value"
-          [pTooltip]="isReadOnly ? 'View serial numbers in modal' : 'Click to enter/edit serial numbers in modal'"
-          (click)="openRowSerialDialogByRow(row)">
+          pTooltip="Click to view serial numbers"
+          (click)="viewRowSerials(row)">
         </button>
+
+        <!-- Preview assigned serial chips -->
+        <div *ngIf="getRowSerials(row).length > 0" class="flex flex-wrap gap-1 justify-center max-w-[200px]">
+          <span
+            *ngFor="let s of getRowSerials(row) | slice:0:3"
+            class="inline-block px-1.5 py-0.5 rounded bg-slate-100 border border-slate-300 text-[10px] font-mono text-slate-700 font-medium cursor-pointer hover:bg-blue-50 hover:border-blue-300 hover:text-blue-700 transition-colors"
+            (click)="viewRowSerials(row)"
+            pTooltip="Click to view serial numbers">
+            {{ s }}
+          </span>
+          <span
+            *ngIf="getRowSerials(row).length > 3"
+            class="text-[10px] text-blue-600 font-semibold cursor-pointer hover:underline"
+            (click)="viewRowSerials(row)"
+            pTooltip="Click to view all {{ getRowSerials(row).length }} serial numbers">
+            +{{ getRowSerials(row).length - 3 }} more
+          </span>
+        </div>
       </div>
     </ng-container>
     <ng-template #nonSerialized>
@@ -556,33 +611,374 @@
     </ng-template>
   </ng-template>
 
-  <!-- 9. Actions Column Template (Row removal from sheet) -->
+  <!-- 9. Actions Column Template (View, Edit & Delete actions) -->
   <ng-template #actionCol let-row>
-    <div class="flex items-center justify-center">
+    <div class="flex items-center justify-center gap-1.5">
+      <!-- View Serial Numbers Action -->
+      <button
+        *ngIf="row.isSerialized || getRowSerials(row).length > 0"
+        pButton
+        type="button"
+        icon="pi pi-eye"
+        class="p-button-rounded p-button-text p-button-info p-button-sm w-7 h-7 p-0 text-blue-600 hover:bg-blue-50"
+        pTooltip="View Serial Numbers"
+        (click)="viewRowSerials(row)">
+      </button>
+
+      <!-- Edit Action (hidden in readOnly) -->
+      <button
+        *ngIf="!isReadOnly"
+        pButton
+        type="button"
+        icon="pi pi-pencil"
+        class="p-button-rounded p-button-text p-button-primary p-button-sm w-7 h-7 p-0 text-amber-600 hover:bg-amber-50"
+        pTooltip="Edit item in form above"
+        (click)="editSheetRowByRow(row)">
+      </button>
+
+      <!-- Delete Action (hidden in readOnly) -->
       <button
         *ngIf="!isReadOnly"
         pButton
         type="button"
         icon="pi pi-trash"
-        class="p-button-rounded p-button-text p-button-danger p-button-sm w-7 h-7 p-0"
+        class="p-button-rounded p-button-text p-button-danger p-button-sm w-7 h-7 p-0 text-red-600 hover:bg-red-50"
         pTooltip="Remove item from this return sheet"
         (click)="deleteSheetRow(row)">
       </button>
+
+      <!-- Placeholder if no actions available in readOnly for non-serialized items -->
+      <span *ngIf="isReadOnly && !row.isSerialized && getRowSerials(row).length === 0" class="text-xs text-gray-400">—</span>
+    </div>
+  </ng-template>
+</form>
+
+<!-- On-Hand Inventory Serial Numbers Selection Dialog -->
+<p-dialog
+  [(visible)]="serialDialogVisible"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [closable]="true"
+  [dismissableMask]="true"
+  [style]="{ width: '640px', maxWidth: '95vw' }"
+  styleClass="on-hand-serial-dialog"
+  (onHide)="closeSerialDialog()">
+
+  <ng-template #header>
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center font-bold">
+        <i class="pi pi-list text-sm"></i>
+      </div>
+      <div>
+        <h3 class="text-sm font-bold text-slate-800 m-0 leading-snug">
+          {{ isReadOnly ? 'View Serial Numbers' : 'Select Serial Numbers' }}
+        </h3>
+        <p class="text-xs text-slate-500 m-0 mt-0.5">
+          {{ (activeSerialRow ? activeSerialRow.itemLabel : activeSerialSheet?.selectedGSRNItem?.itemLabel) || 'Item' }}
+          <span *ngIf="(activeSerialRow ? activeSerialRow.itemCode : activeSerialSheet?.selectedGSRNItem?.itemCode)" class="font-mono text-slate-400">
+            ({{ (activeSerialRow ? activeSerialRow.itemCode : activeSerialSheet?.selectedGSRNItem?.itemCode) }})
+          </span>
+          <span *ngIf="activeSerialSheet?.gsrnNumber" class="text-slate-400"> • {{ activeSerialSheet?.gsrnNumber }}</span>
+        </p>
+      </div>
     </div>
   </ng-template>
 
-  <!-- Serial Number Dialog (Modal only) -->
-  <app-serial-no-dialog
-    *ngIf="serialDialogVisible"
-    [visible]="serialDialogVisible"
-    [title]="'Enter Serial Numbers for ' + ((activeSerialRow ? activeSerialRow.itemLabel : activeSerialSheet?.selectedGSRNItem?.itemLabel) || 'Item')"
-    [serialQty]="serialQty"
-    [initialSerials]="initialSerials"
-    [readonly]="isReadOnly"
-    (onClose)="closeSerialDialog()"
-    (onSave)="saveSerials($event)">
-  </app-serial-no-dialog>
-</form>
+  <div class="p-1 flex flex-col gap-3">
+    <!-- Status & Counter Banner -->
+    <div class="flex items-center justify-between p-3 rounded-lg border bg-slate-50 border-slate-200">
+      <div class="flex items-center gap-2.5">
+        <i class="pi pi-barcode text-blue-600 text-xl"></i>
+        <div>
+          <div class="text-xs font-semibold text-slate-700">
+            Selected: <span class="text-sm font-bold text-blue-700">{{ selectedSerials.length }}</span>
+            <span *ngIf="serialQty > 0" class="text-slate-500"> / {{ serialQty }}</span>
+            <span class="text-slate-500"> serial number(s)</span>
+          </div>
+          <div class="text-[11px] text-slate-500 mt-0.5">
+            Stock Status: <span class="font-medium text-green-700">Available (AVL)</span>
+            • Total Found: {{ availableOnHandSerials.length }}
+          </div>
+        </div>
+      </div>
+      <div>
+        <span *ngIf="serialQty > 0 && selectedSerials.length === serialQty && selectedSerials.length > 0"
+          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800 border border-green-200">
+          <i class="pi pi-check-circle text-xs"></i>
+          Count Matches
+        </span>
+        <span *ngIf="serialQty > 0 && selectedSerials.length !== serialQty && selectedSerials.length > 0"
+          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200">
+          <i class="pi pi-info-circle text-xs"></i>
+          {{ selectedSerials.length }} Selected
+        </span>
+        <span *ngIf="selectedSerials.length === 0"
+          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200">
+          None Selected
+        </span>
+      </div>
+    </div>
+
+    <!-- Search & Quick Selection Controls -->
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="relative flex-1 min-w-[180px]">
+        <input
+          type="text"
+          pInputText
+          [(ngModel)]="serialSearchText"
+          [ngModelOptions]="{ standalone: true }"
+          (input)="onSearchInput()"
+          placeholder="Search serial number..."
+          class="w-full pl-8 pr-8 h-8 text-xs rounded-md" />
+        <i
+          *ngIf="serialSearchText"
+          class="pi pi-times-circle absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs cursor-pointer"
+          (click)="clearSearch()">
+        </i>
+      </div>
+      <div class="flex items-center gap-1.5" *ngIf="!isReadOnly">
+        <button
+          pButton
+          type="button"
+          label="Select All"
+          icon="pi pi-check-square"
+          class="p-button-outlined p-button-secondary p-button-sm text-xs h-8 py-0 px-2.5"
+          [disabled]="isLoadingOnHandSerials || availableOnHandSerials.length === 0"
+          (click)="selectAllSerials()">
+        </button>
+        <button
+          pButton
+          type="button"
+          label="Clear"
+          icon="pi pi-times"
+          class="p-button-outlined p-button-secondary p-button-sm text-xs h-8 py-0 px-2.5"
+          [disabled]="selectedSerials.length === 0"
+          (click)="clearAllSelectedSerials()">
+        </button>
+      </div>
+    </div>
+
+    <!-- Loading State -->
+    <div *ngIf="isLoadingOnHandSerials" class="flex flex-col items-center justify-center py-10 gap-3">
+      <p-progressSpinner strokeWidth="4" [style]="{ width: '36px', height: '36px' }"></p-progressSpinner>
+      <span class="text-xs text-slate-500 font-medium">Fetching available serial numbers from On-Hand Inventory...</span>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="!isLoadingOnHandSerials && availableOnHandSerials.length === 0"
+      class="flex flex-col items-center justify-center py-8 px-4 border border-dashed border-slate-300 rounded-lg text-center bg-slate-50">
+      <i class="pi pi-exclamation-circle text-amber-500 text-2xl mb-2"></i>
+      <span class="text-xs font-semibold text-slate-700">No Available (AVL) Serial Numbers Found</span>
+      <span class="text-[11px] text-slate-500 mt-1 max-w-sm">
+        No matching serial numbers with Available (AVL) stock status were found in on-hand inventory for this item.
+      </span>
+    </div>
+
+    <!-- Selectable Chips Container -->
+    <div *ngIf="!isLoadingOnHandSerials && availableOnHandSerials.length > 0"
+      class="flex flex-col gap-1.5">
+      <div class="flex items-center justify-between text-[11px] text-slate-500 px-0.5">
+        <span>Click a serial chip to select / deselect:</span>
+        <span>Showing {{ filteredOnHandSerials.length }} of {{ availableOnHandSerials.length }}</span>
+      </div>
+
+      <div class="max-h-64 overflow-y-auto p-3 border border-slate-200 rounded-lg bg-slate-50/70 flex flex-wrap gap-2 content-start">
+        <button
+          type="button"
+          *ngFor="let item of filteredOnHandSerials"
+          (click)="toggleSerialSelection(item.serialNo)"
+          [disabled]="isReadOnly"
+          [ngClass]="isSerialSelected(item.serialNo)
+          ? 'bg-blue-600 text-white border-blue-600 shadow-sm ring-2 ring-blue-300'
+          : 'bg-white text-slate-700 border-slate-300 hover:border-blue-400 hover:bg-blue-50/50'"
+          class="group inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-medium transition-all duration-150 cursor-pointer select-none">
+          <i class="pi text-[11px]" [ngClass]="isSerialSelected(item.serialNo) ? 'pi-check-circle text-white' : 'pi-circle text-slate-400 group-hover:text-blue-500'"></i>
+          <span class="tracking-wide font-mono">{{ item.serialNo }}</span>
+          <span *ngIf="item.storeName" class="text-[10px] opacity-75 ml-0.5">({{ item.storeName }})</span>
+          <span *ngIf="item.locationName" class="text-[10px] opacity-75">[{{ item.locationName }}]</span>
+        </button>
+
+        <div *ngIf="filteredOnHandSerials.length === 0 && serialSearchText" class="w-full text-center py-4 text-xs text-slate-400">
+          No serial numbers match "{{ serialSearchText }}"
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <ng-template #footer>
+    <div class="flex items-center justify-between w-full pt-2 border-t border-slate-200">
+      <div class="text-xs text-slate-500">
+        <span *ngIf="selectedSerials.length > 0">
+          <strong class="text-blue-700">{{ selectedSerials.length }}</strong> serial(s) will be returned
+        </span>
+      </div>
+      <div class="flex gap-2">
+        <button
+          pButton
+          type="button"
+          [label]="isReadOnly ? 'Close' : 'Cancel'"
+          class="p-button-secondary p-button-outlined p-button-sm text-xs"
+          (click)="closeSerialDialog()">
+        </button>
+        <button
+          *ngIf="!isReadOnly"
+          pButton
+          type="button"
+          [icon]="'pi pi-check'"
+          [label]="selectedSerials.length > 0 ? ('Apply ' + selectedSerials.length + ' Serials') : 'Apply'"
+          class="p-button-primary p-button-sm text-xs"
+          [disabled]="selectedSerials.length === 0"
+          (click)="confirmSelectedSerials()">
+        </button>
+      </div>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<!-- Dedicated View Serial Numbers Modal Dialog -->
+<p-dialog
+  [(visible)]="viewSerialDialogVisible"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [closable]="true"
+  [dismissableMask]="true"
+  [style]="{ width: '560px', maxWidth: '95vw' }"
+  styleClass="view-serial-dialog"
+  (onHide)="closeViewSerialDialog()">
+
+  <ng-template #header>
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center font-bold">
+        <i class="pi pi-eye text-sm"></i>
+      </div>
+      <div>
+        <h3 class="text-sm font-bold text-slate-800 m-0 leading-snug">
+          View Serial Numbers
+        </h3>
+        <p class="text-xs text-slate-500 m-0 mt-0.5" *ngIf="viewingSerialRow">
+          {{ viewingSerialRow.itemLabel }}
+          <span *ngIf="viewingSerialRow.itemCode" class="font-mono text-slate-400">
+            ({{ viewingSerialRow.itemCode }})
+          </span>
+          <span *ngIf="viewingSerialRow.deliveryChallan" class="text-slate-400">
+            • DC: {{ viewingSerialRow.deliveryChallan }}
+          </span>
+          <span *ngIf="viewingSerialRow.invoice" class="text-slate-400">
+            • Inv: {{ viewingSerialRow.invoice }}
+          </span>
+        </p>
+      </div>
+    </div>
+  </ng-template>
+
+  <div class="p-1 flex flex-col gap-3" *ngIf="viewingSerialRow">
+    <!-- Header Summary & Copy All -->
+    <div class="flex items-center justify-between p-3 rounded-lg border bg-slate-50 border-slate-200">
+      <div class="flex items-center gap-2">
+        <i class="pi pi-barcode text-blue-600 text-xl"></i>
+        <div>
+          <div class="text-xs font-semibold text-slate-700">
+            Total Serials: <span class="text-sm font-bold text-blue-700">{{ getRowSerials(viewingSerialRow).length }}</span>
+            <span class="text-slate-500 font-normal"> (Return Qty: {{ viewingSerialRow.returnQty }})</span>
+          </div>
+          <div class="text-[11px] text-slate-500 mt-0.5" *ngIf="viewingSerialRow.itemSubGroupName">
+            Sub Group: <span class="font-medium text-slate-700">{{ viewingSerialRow.itemSubGroupName }}</span>
+          </div>
+        </div>
+      </div>
+      <button
+        *ngIf="getRowSerials(viewingSerialRow).length > 0"
+        pButton
+        type="button"
+        icon="pi pi-copy"
+        label="Copy All"
+        class="p-button-outlined p-button-secondary p-button-sm text-xs h-7 py-0 px-2"
+        pTooltip="Copy all serial numbers to clipboard"
+        (click)="copyAllViewingSerials()">
+      </button>
+    </div>
+
+    <!-- Search filter when more than 4 serials -->
+    <div class="relative" *ngIf="getRowSerials(viewingSerialRow).length > 4">
+      <i class="pi pi-search absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+      <input
+        type="text"
+        pInputText
+        [(ngModel)]="viewingSerialSearchText"
+        [ngModelOptions]="{ standalone: true }"
+        placeholder="Filter serial numbers..."
+        class="w-full pl-8 pr-8 h-8 text-xs rounded-md" />
+      <i
+        *ngIf="viewingSerialSearchText"
+        class="pi pi-times-circle absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs cursor-pointer"
+        (click)="viewingSerialSearchText = ''">
+      </i>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="getRowSerials(viewingSerialRow).length === 0"
+      class="flex flex-col items-center justify-center py-8 px-4 border border-dashed border-slate-300 rounded-lg text-center bg-slate-50">
+      <i class="pi pi-info-circle text-slate-400 text-2xl mb-2"></i>
+      <span class="text-xs font-semibold text-slate-700">No Serial Numbers Recorded</span>
+      <span class="text-[11px] text-slate-500 mt-1">
+        There are no serial numbers assigned to this returned item.
+      </span>
+    </div>
+
+    <!-- Serials List -->
+    <div *ngIf="getRowSerials(viewingSerialRow).length > 0" class="flex flex-col gap-1.5">
+      <div class="flex items-center justify-between text-[11px] text-slate-500 px-0.5">
+        <span>Assigned Serial Numbers:</span>
+        <span *ngIf="viewingSerialSearchText">Showing {{ getViewingSerials().length }} of {{ getRowSerials(viewingSerialRow).length }}</span>
+      </div>
+
+      <div class="max-h-64 overflow-y-auto p-3 border border-slate-200 rounded-lg bg-slate-50/70 flex flex-wrap gap-2 content-start">
+        <div
+          *ngFor="let s of getViewingSerials(); let idx = index"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border bg-white border-slate-200 shadow-xs text-xs font-medium hover:border-blue-300 hover:bg-blue-50/40 transition-colors">
+          <span class="text-[10px] text-slate-400 font-mono">#{{ idx + 1 }}</span>
+          <span class="font-mono text-slate-800 font-bold tracking-wide">{{ s }}</span>
+          <button
+            type="button"
+            class="p-0 border-0 bg-transparent text-slate-400 hover:text-blue-600 cursor-pointer ml-1"
+            pTooltip="Copy serial"
+            (click)="copyToClipboard(s)">
+            <i class="pi pi-copy text-[11px]"></i>
+          </button>
+        </div>
+
+        <div *ngIf="getViewingSerials().length === 0 && viewingSerialSearchText" class="w-full text-center py-4 text-xs text-slate-400">
+          No serial numbers match "{{ viewingSerialSearchText }}"
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <ng-template #footer>
+    <div class="flex items-center justify-between w-full">
+      <div>
+        <button
+          *ngIf="!isReadOnly && viewingSerialRow"
+          pButton
+          type="button"
+          icon="pi pi-pencil"
+          label="Edit Serials"
+          class="p-button-outlined p-button-warning p-button-sm text-xs"
+          (click)="editSerialsFromView()">
+        </button>
+      </div>
+      <button
+        pButton
+        type="button"
+        label="Close"
+        class="p-button-secondary p-button-sm text-xs"
+        (click)="closeViewSerialDialog()">
+      </button>
+    </div>
+  </ng-template>
+</p-dialog>
 
 <!-- Sticky Action Bar at Bottom -->
 <div class="dynamic-form-sticky-actions transport-route-form-sticky-actions split-actions mt-6 flex justify-between items-center bg-white p-3 border-t border-gray-200 shadow-sm sticky bottom-0 z-10 rounded-b-lg">
