@@ -4705,6 +4705,35 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
           control.enable({ emitEvent: false });
         }
       }
+      
+      // --- Handle tabularLabelKey: Push history label into options so dropdown can show it ---
+      if (col.options?.tabularLabelKey) {
+        // Use a simple nested path resolver if it contains dots
+        const getNested = (obj: any, path: string) => path.split('.').reduce((acc, key) => acc && acc[key], obj);
+        const tabularLabel = getNested(patchedItem, col.options.tabularLabelKey);
+        
+        if (patchedItem[col.name] && tabularLabel) {
+          const fieldKey = `tabular_${fieldName}_${col.name}`;
+          const optionValueKey = col.options?.optionValue || 'value';
+          const optionLabelKey = col.options?.optionLabel || 'label';
+          
+          let existingOptions = this.fieldOptions[fieldKey] || [];
+          const valToMatch = patchedItem[col.name];
+          const exists = existingOptions.some((opt: any) => {
+            const optVal = opt[optionValueKey];
+            return optVal === valToMatch || String(optVal) === String(valToMatch);
+          });
+          
+          if (!exists) {
+            const newOption = {
+              [optionValueKey]: valToMatch,
+              [optionLabelKey]: tabularLabel
+            };
+            this.fieldOptions[fieldKey] = [...existingOptions, newOption];
+            this.fieldOptions = { ...this.fieldOptions };
+          }
+        }
+      }
     });
 
     // --- Dependent autofill logic for tabular fields after edit ---
@@ -5126,6 +5155,12 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       // Otherwise, look up in options
       const match = options.find(opt => getNestedValue(opt, optionValue) === value);
       if (match) return getNestedValue(match, optionLabel);
+
+      // fallback: use tabularLabelKey if provided in column options
+      if (column.options?.tabularLabelKey) {
+        const tabularLabel = getNestedValue(item, column.options.tabularLabelKey);
+        if (tabularLabel) return tabularLabel;
+      }
 
       // fallback: show value as string
       return value !== undefined && value !== null ? String(value) : '';

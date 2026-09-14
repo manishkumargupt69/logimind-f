@@ -236,6 +236,14 @@ export class MasterApiService {
     return endpointMap[master] || null;
   }
 
+  getMasterDetail(master: string, id: string, payload: any = {}): Observable<any> {
+    const endpoints = this.getEndpoints(master);
+    if (!endpoints || !endpoints.GET_DETAIL) {
+      throw new Error(`No GET_DETAIL endpoint found for master: ${master}`);
+    }
+    return this.http.post(`${environment.baseUrls.api}${endpoints.GET_DETAIL}/${id}`, payload);
+  }
+
   addMaster(master: string, data: any): Observable<any> {
     const endpoints = this.getEndpoints(master);
     if (!endpoints) {

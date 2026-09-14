@@ -234,11 +234,12 @@
 				</label>
 				<input pInputText formControlName="contactPhone" [readonly]="viewOnly"
 					[placeholder]="t('placeholder.phoneExample', 'e.g. 9876543210')"
+                    maxlength="10"
+                    pKeyFilter="num"
 					class="w-full border rounded-md focus:ring-1 focus:ring-blue-500 outline-none min-h-[2.5rem] px-3 py-2" />
 				<div *ngIf="form.get('contactPhone')?.touched && form.get('contactPhone')?.invalid" class="text-red-500 text-sm mt-1">
 					<span *ngIf="form.get('contactPhone')?.errors?.['required']">{{ t('errorMessages.phoneRequired', 'Phone number is required') }}</span>
-					<span *ngIf="form.get('contactPhone')?.errors?.['pattern']">{{ t('errorMessages.phonePattern', 'Phone number must start with 6, 7, 8, or 9') }}</span>
-					<span *ngIf="form.get('contactPhone')?.errors?.['minlength'] || form.get('contactPhone')?.errors?.['maxlength']">{{ t('errorMessages.phoneLength', 'Phone number must be exactly 10 digits') }}</span>
+					<span *ngIf="form.get('contactPhone')?.errors?.['pattern']">{{ t('errorMessages.phonePattern', 'Enter a valid 10-digit phone number starting with 6, 7, 8, or 9') }}</span>
 				</div>
 			</div>
 
