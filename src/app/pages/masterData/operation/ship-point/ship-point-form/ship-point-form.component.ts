@@ -65,7 +65,7 @@ export class ShipPointFormComponent implements OnInit, OnDestroy {
   customerPayload = { sortBy: 'nameCode', sortOrder: 'asc', select: { nameCode: true, id: true, name: true } };
 
   stateEndpoint = STATE_ENDPOINTS.GET_ALL;
-  statePayload = { sortBy: 'nameCode', sortOrder: 'asc' };
+  statePayload = { sortBy: 'nameCode', sortOrder: 'asc', filters:{ country: { code: 'IN' } } };
 
   cityEndpoint = CITY_ENDPOINTS.GET_ALL;
   cityPayload: any = { sortBy: 'name', sortOrder: 'asc' };
@@ -165,6 +165,7 @@ export class ShipPointFormComponent implements OnInit, OnDestroy {
       this.selectedStateId = stateId;
       if (!this._isAutoFillingName) {
          this.cityPayload = { ...this.cityPayload, filters: { stateId: { equals: stateId } } };
+         this.form.get('cityId')?.setValue(null);
          this.form.get('postalCodeId')?.setValue(null);
       }
     });
@@ -172,6 +173,7 @@ export class ShipPointFormComponent implements OnInit, OnDestroy {
     this.form.get('cityId')?.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(cityId => {
       this.selectedCityId = cityId;
       if (!this._isAutoFillingName) {
+         this.postalCodePayload = { ...this.postalCodePayload, filters: { cityId: { equals: cityId } } };
          this.form.get('postalCodeId')?.setValue(null);
       }
     });
