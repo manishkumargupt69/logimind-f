@@ -71,7 +71,8 @@ export class TrailerComponent {
         controllingLocation: { select: { nameCode: true } },
         segment: { select: { codeValue: true } },
         accountLedger: { select: { accountLedgerName: true } },
-        attachedVehicle: { select: { vehicleNumber: true } }
+        attachedVehicle: { select: { vehicleNumber: true } },
+        horseHistory: { select: { vehicle: { select: { vehicleNumber: true, id: true } }, fromDate: true, toDate: true, remarks: true } }
       }
     };
   }
