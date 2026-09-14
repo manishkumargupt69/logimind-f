@@ -116,7 +116,7 @@ export class ShipPointFormComponent implements OnInit, OnDestroy {
       this.masterApiService.getMasterDetail('ship-point', this.editId, payload).subscribe({
         next: (res: any) => {
           const detailData = res?.data || res;
-          this.initialValue = { ...this.initialValue, ...detailData };
+          this.initialValue = { ...this.initialValue, ...detailData?.data };
           this.patchDetailData(this.initialValue);
         },
         error: (err: any) => {
