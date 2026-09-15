@@ -56,11 +56,11 @@ export class AuthLayoutComponent implements OnInit, OnDestroy {
     this.planes = [
       { x: 800, y: 50, speed: 0.75, altitude: 0 }
     ];
-    // Init ships (same speed to prevent overlaps)
+    // Init ships (same speed to prevent overlaps, varying scales)
     this.ships = [
-      { x: 200, y: 0, speed: 0.12 },
-      { x: 600, y: 0, speed: 0.12 },
-      { x: 1000, y: 0, speed: 0.12 }
+      { x: 300, speed: 0.15, scale: 1.0 },
+      { x: 800, speed: 0.15, scale: 0.75 },
+      { x: 1300, speed: 0.15, scale: 1.2 }
     ];
     
     // Init forklifts
@@ -199,35 +199,44 @@ export class AuthLayoutComponent implements OnInit, OnDestroy {
       // --- SHIPS ---
       this.ships.forEach(s => {
         s.x -= s.speed;
-        if (s.x < -150) s.x = w + 150;
+        if (s.x < -200) {
+          const maxX = Math.max(...this.ships.map(ship => ship.x));
+          s.x = Math.max(maxX + 500, w + 200);
+        }
         const sy = seaY + 30 + Math.sin(this.time * 3) * 2;
+        
+        this.ctx.save();
+        this.ctx.translate(s.x, sy);
+        this.ctx.scale(s.scale, s.scale);
         
         // Hull
         this.ctx.fillStyle = '#1e293b';
         this.ctx.beginPath();
-        this.ctx.moveTo(s.x - 40, sy);
-        this.ctx.lineTo(s.x + 60, sy);
-        this.ctx.lineTo(s.x + 50, sy + 20);
-        this.ctx.lineTo(s.x - 30, sy + 20);
+        this.ctx.moveTo(-40, 0);
+        this.ctx.lineTo(60, 0);
+        this.ctx.lineTo(50, 20);
+        this.ctx.lineTo(-30, 20);
         this.ctx.fill();
         
         // Logo Text
         this.ctx.fillStyle = '#ffffff';
         this.ctx.font = 'bold 6.5px Arial';
         this.ctx.textAlign = 'center';
-        this.ctx.fillText(this.brandName, s.x, sy + 13);
+        this.ctx.fillText(this.brandName, 0, 13);
         this.ctx.textAlign = 'left';
         
         // Containers
         this.ctx.fillStyle = '#ef4444';
-        this.ctx.fillRect(s.x - 20, sy - 15, 20, 15);
+        this.ctx.fillRect(-20, -15, 20, 15);
         this.ctx.fillStyle = '#3b82f6';
-        this.ctx.fillRect(s.x, sy - 15, 20, 15);
+        this.ctx.fillRect(0, -15, 20, 15);
         this.ctx.fillStyle = '#eab308';
-        this.ctx.fillRect(s.x + 20, sy - 15, 20, 15);
+        this.ctx.fillRect(20, -15, 20, 15);
         // Bridge
         this.ctx.fillStyle = '#94a3b8';
-        this.ctx.fillRect(s.x + 40, sy - 25, 15, 25);
+        this.ctx.fillRect(40, -25, 15, 25);
+        
+        this.ctx.restore();
       });
 
       // --- WAREHOUSE (Foreground right) ---
