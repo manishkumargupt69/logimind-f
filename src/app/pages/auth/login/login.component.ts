@@ -1,5 +1,5 @@
 import { TranslationService } from '@/core/i18n/translation.service';
-import { Component, inject, OnDestroy, OnInit, ViewChildren, QueryList, ElementRef } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit, ViewChildren, QueryList, ElementRef, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { Router } from '@angular/router';
@@ -10,10 +10,11 @@ import { ConfirmationService, MessageService } from 'primeng/api';
 import { environment } from 'src/environment/environment';
 import { AuthFacade } from '../auth.facade';
 import { FcmMessagingService } from '@/core/push-notification/fcm-messaging.service';
+import { AuthLayoutComponent } from '../auth-layout/auth-layout.component';
 
 @Component({
   selector: 'app-login',
-  imports: [FormsModule, RouterModule, ReactiveFormsModule, NgIf, NgClass, NgFor],
+  imports: [FormsModule, RouterModule, ReactiveFormsModule, NgIf, NgClass, NgFor, AuthLayoutComponent],
   providers: [ConfirmationService, MessageService],
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.scss'],
