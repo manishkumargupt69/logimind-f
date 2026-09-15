@@ -1,30 +1,126 @@
-<div class="login-container">
-  <div class="flex flex-1 flex-col dark:bg-surface-950 items-end p-20 justify-center">
-    <div class="w-11/12 sm:w-[30rem]">
-      <div class="card flex flex-col p-6 rounded-3xl">
-        <div class="flex flex-col items-center">
-          <div style="height: 50px; width: 50px" class="bg-primary rounded-full flex items-center justify-center mb-4">
-            <i class="pi pi-check-circle text-surface-0 dark:text-surface-900 !text-4xl"></i>
+<div class="login-shell">
+  <div class="background-shape background-shape-top"></div>
+  <div class="background-shape background-shape-bottom"></div>
+  <div class="background-wave background-wave-one"></div>
+  <div class="background-wave background-wave-two"></div>
+
+  <section class="login-card">
+    <div class="login-card__visual">
+      <div class="visual-orbit"></div>
+      <div class="visual-frame">
+        <div class="hero-art" aria-hidden="true">
+          <div class="hero-art__halo"></div>
+          <div class="hero-art__globe">
+            <span class="globe-ring globe-ring-one"></span>
+            <span class="globe-ring globe-ring-two"></span>
+            <span class="globe-dot globe-dot-one"></span>
+            <span class="globe-dot globe-dot-two"></span>
+            <span class="globe-dot globe-dot-three"></span>
+            <span class="globe-arc globe-arc-one"></span>
+            <span class="globe-arc globe-arc-two"></span>
           </div>
-          <h1 class="m-0 text-primary font-semibold text-3xl">{{ t('verification.verification', 'Verification') }}</h1>
-          <span class="block text-surface-700 dark:text-surface-100">{{ t('verification.enterCode', 'Verify your code') }}</span>
+
+          <div class="hero-art__shield">
+            <span class="shield-core"></span>
+            <span class="shield-lock"></span>
+          </div>
+
+          <div class="hero-art__user">
+            <span class="user-head"></span>
+            <span class="user-body"></span>
+            <span class="user-arm"></span>
+          </div>
+
+          <div class="hero-art__device">
+            <span class="device-screen"></span>
+            <span class="device-base"></span>
+            <span class="device-chip"></span>
+          </div>
+
+          <div class="hero-art__truck">
+            <span class="truck-cargo"></span>
+            <span class="truck-cabin"></span>
+            <span class="truck-window"></span>
+            <span class="truck-wheel truck-wheel-left"></span>
+            <span class="truck-wheel truck-wheel-right"></span>
+          </div>
+
+          <div class="hero-art__package hero-art__package-main">
+            <span class="package-lid"></span>
+            <span class="package-label"></span>
+          </div>
+
+          <div class="hero-art__package hero-art__package-small">
+            <span class="package-lid"></span>
+            <span class="package-label"></span>
+          </div>
+
+          <div class="hero-art__route route-primary">
+            <span class="route-node route-node-start"></span>
+            <span class="route-node route-node-end"></span>
+          </div>
+
+          <div class="hero-art__route route-secondary">
+            <span class="route-node route-node-start"></span>
+            <span class="route-node route-node-end"></span>
+          </div>
+
+          <span class="hero-accent accent-card"></span>
+          <span class="hero-accent accent-badge"></span>
+          <span class="hero-accent accent-tag"></span>
+          <span class="hero-accent accent-pill"></span>
+          <span class="hero-accent accent-square accent-square-one"></span>
+          <span class="hero-accent accent-square accent-square-two"></span>
         </div>
-        <form (ngSubmit)="onSubmit()">
-          <div class="flex gap-4 items-center justify-center mt-6 mb-4">
-            <input #otp1 type="tel" pattern="[0-9]*" inputmode="numeric" maxlength="1" class="otp-box" [(ngModel)]="otpValues[0]" name="otp1" (input)="onInput($event, 0, otp2)" (keydown)="onKeyDown($event, 0, otp1, null)" autocomplete="one-time-code" required />
-            <input #otp2 type="tel" pattern="[0-9]*" inputmode="numeric" maxlength="1" class="otp-box" [(ngModel)]="otpValues[1]" name="otp2" (input)="onInput($event, 1, otp3)" (keydown)="onKeyDown($event, 1, otp2, otp1)" autocomplete="one-time-code" required />
-            <input #otp3 type="tel" pattern="[0-9]*" inputmode="numeric" maxlength="1" class="otp-box" [(ngModel)]="otpValues[2]" name="otp3" (input)="onInput($event, 2, otp4)" (keydown)="onKeyDown($event, 2, otp3, otp2)" autocomplete="one-time-code" required />
-            <input #otp4 type="tel" pattern="[0-9]*" inputmode="numeric" maxlength="1" class="otp-box" [(ngModel)]="otpValues[3]" name="otp4" (input)="onInput($event, 3, otp5)" (keydown)="onKeyDown($event, 3, otp4, otp3)" autocomplete="one-time-code" required />
-            <input #otp5 type="tel" pattern="[0-9]*" inputmode="numeric" maxlength="1" class="otp-box" [(ngModel)]="otpValues[4]" name="otp5" (input)="onInput($event, 4, otp6)" (keydown)="onKeyDown($event, 4, otp5, otp4)" autocomplete="one-time-code" required />
-            <input #otp6 type="tel" pattern="[0-9]*" inputmode="numeric" maxlength="1" class="otp-box" [(ngModel)]="otpValues[5]" name="otp6" (input)="onInput($event, 5, null)" (keydown)="onKeyDown($event, 5, otp6, otp5)" autocomplete="one-time-code" required />
-          </div>
-          <button pButton pRipple class="w-full login-btn mt-2" [label]="t('verification.verify', 'VERIFY NOW')" type="submit" [disabled]="!isOtpComplete"></button>
-        </form>
-        <button pButton pRipple class="w-full text-primary-500 mt-2" text 
-        [label]="otpSent ? (t('verification.resendCode', 'SEND AGAIN')) : ((t('verification.resendCodeIn', 'SEND AGAIN')) + ' (' + resendTimer + 's)')" 
-        (click)="onResend()" [disabled]="!otpSent"></button>
       </div>
     </div>
-  </div>
-</div> 
+
+    <div class="login-card__content">
+      <div class="auth-stage">
+        <div class="auth-glow auth-glow-one"></div>
+        <div class="auth-glow auth-glow-two"></div>
+
+        <div class="login-form-container">
+          <div class="brand-block">
+            <div class="brand-copy">
+              <p class="brand-kicker">
+                {{ t('verification.verification', 'Verification') }}
+              </p>
+              <h2>LOGINETRA</h2>
+            </div>
+          </div>
+
+          <form (ngSubmit)="onSubmit()">
+            <div class="form-fields">
+              <div class="input-group">
+                <label class="input-label">{{ t('verification.enterCode', 'Verify your code') }}</label>
+                <div class="mpin-boxes-container otp-boxes-container">
+                  <input #otp1 type="tel" pattern="[0-9]*" inputmode="numeric" maxlength="1" class="mpin-box" [(ngModel)]="otpValues[0]" [ngModelOptions]="{standalone: true}" (input)="onInput($event, 0, otp2)" (keydown)="onKeyDown($event, 0, otp1, null)" autocomplete="one-time-code" required />
+                  <input #otp2 type="tel" pattern="[0-9]*" inputmode="numeric" maxlength="1" class="mpin-box" [(ngModel)]="otpValues[1]" [ngModelOptions]="{standalone: true}" (input)="onInput($event, 1, otp3)" (keydown)="onKeyDown($event, 1, otp2, otp1)" autocomplete="one-time-code" required />
+                  <input #otp3 type="tel" pattern="[0-9]*" inputmode="numeric" maxlength="1" class="mpin-box" [(ngModel)]="otpValues[2]" [ngModelOptions]="{standalone: true}" (input)="onInput($event, 2, otp4)" (keydown)="onKeyDown($event, 2, otp3, otp2)" autocomplete="one-time-code" required />
+                  <input #otp4 type="tel" pattern="[0-9]*" inputmode="numeric" maxlength="1" class="mpin-box" [(ngModel)]="otpValues[3]" [ngModelOptions]="{standalone: true}" (input)="onInput($event, 3, otp5)" (keydown)="onKeyDown($event, 3, otp4, otp3)" autocomplete="one-time-code" required />
+                  <input #otp5 type="tel" pattern="[0-9]*" inputmode="numeric" maxlength="1" class="mpin-box" [(ngModel)]="otpValues[4]" [ngModelOptions]="{standalone: true}" (input)="onInput($event, 4, otp6)" (keydown)="onKeyDown($event, 4, otp5, otp4)" autocomplete="one-time-code" required />
+                  <input #otp6 type="tel" pattern="[0-9]*" inputmode="numeric" maxlength="1" class="mpin-box" [(ngModel)]="otpValues[5]" [ngModelOptions]="{standalone: true}" (input)="onInput($event, 5, null)" (keydown)="onKeyDown($event, 5, otp6, otp5)" autocomplete="one-time-code" required />
+                </div>
+                
+                <div class="mpin-actions">
+                  <span *ngIf="!otpSent" class="timer-text">{{ t('verification.resendCodeIn', 'Resend OTP in') }} {{resendTimer}}s</span>
+                  <a *ngIf="otpSent" (click)="onResend()" class="resend-link">{{ t('verification.resendCode', 'SEND AGAIN') }}</a>
+                </div>
+              </div>
+
+              <button class="login-btn" type="submit" [disabled]="!isOtpComplete">
+                <span>{{ t('verification.verify', 'VERIFY NOW') }}</span>
+              </button>
+            </div>
+          </form>
+
+          <div class="login-footer">
+            <p>{{ t('label.poweredBy', 'Powered by') }} <strong>LogiNetra</strong> &copy; {{ year }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
 
