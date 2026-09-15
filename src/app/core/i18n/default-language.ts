@@ -835,6 +835,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "gsrn": "GSRN",
         "gsrnNumber": "GSRN No",
         "gsrnDate": "GSRN Date",
+        "gsrnUom": "GSRN UOM",
         "returnDate": "Return Date",
         "returnQty": "Return Qty",
         "returnReason": "Return Reason",
