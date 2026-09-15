@@ -9,7 +9,7 @@ import { InputTextModule } from 'primeng/inputtext';
 import { TextareaModule } from 'primeng/textarea';
 import { TableModule } from 'primeng/table';
 import { TranslationService } from '@/core/i18n/translation.service';
-import { DEPARTMENT_ENDPOINTS, ITEM_ENDPOINTS, ITEM_GROUP_ENDPOINTS, ITEM_SUB_GROUP_ENDPOINTS, STORE_ENDPOINTS } from '@/apiEndPoint';
+import { DEPARTMENT_ENDPOINTS, ITEM_ENDPOINTS, ITEM_GROUP_ENDPOINTS, ITEM_SUB_GROUP_ENDPOINTS, STORE_ENDPOINTS, VEHICLE_ENDPOINTS } from '@/apiEndPoint';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
 import { UtilityService } from '@/layout/service/utility.service';
@@ -20,17 +20,24 @@ interface Option {
     id: string;
     nameCode?: string;
     storeName?: string;
+    vehicleNumber?: string;
     itemCode?: string;
+    itemName?: string;
+    itemGroupName?: string;
+    itemSubGroupName?: string;
     uom?: string;
+    label?: string;
 }
 
 interface Detail {
     id?: string;
+    itemGroupId: string | null;
+    itemGroup?: Option;
+    itemSubGroupId: string | null;
+    itemSubGroup?: Option;
     itemId: string | null;
     item?: Option;
     itemDescription?: string | null;
-    itemSubGroupId: string | null;
-    itemSubGroup?: Option;
     requestedQty: number | null;
     uom?: string | null;
     remarks?: string | null;
@@ -42,12 +49,12 @@ interface MaterialRequest {
     mrDate: string | Date | null;
     departmentId: string | null;
     storeId: string | null;
-    itemGroupId: string | null;
+    vehicleId?: string | null;
     remarks: string | null;
     materialRequestDetails?: Detail[];
     department?: Option;
     store?: Option;
-    itemGroup?: Option;
+    vehicle?: Option;
 }
 
 @Component({
@@ -82,6 +89,7 @@ export class MaterialRequestFormComponent implements OnInit, OnChanges {
     readonly endpoints = {
         department: DEPARTMENT_ENDPOINTS.GET_ALL,
         store: STORE_ENDPOINTS.GET_ALL,
+        vehicle: VEHICLE_ENDPOINTS.GET_ALL,
         itemGroup: ITEM_GROUP_ENDPOINTS.GET_ALL,
         itemSubGroup: ITEM_SUB_GROUP_ENDPOINTS.GET_ALL,
         item: ITEM_ENDPOINTS.GET_ALL
@@ -90,6 +98,7 @@ export class MaterialRequestFormComponent implements OnInit, OnChanges {
     readonly payloads = {
         department: { sortBy: 'nameCode', sortOrder: 'asc', select: { id: true, nameCode: true } },
         store: { sortBy: 'storeName', sortOrder: 'asc', select: { id: true, storeName: true }, filters: { locationId: this.sessionContext.branchId() } },
+        vehicle: { sortBy: 'vehicleNumber', sortOrder: 'asc', select: { id: true, vehicleNumber: true } },
         itemGroup: { sortBy: 'nameCode', sortOrder: 'asc', select: { id: true, nameCode: true } }
     };
 
@@ -97,13 +106,15 @@ export class MaterialRequestFormComponent implements OnInit, OnChanges {
         mrDate: [null as Date | null, Validators.required],
         departmentId: [null as string | null, Validators.required],
         storeId: [null as string | null, Validators.required],
-        itemGroupId: [null as string | null, Validators.required],
+        vehicleId: [null as string | null],
         remarks: [''],
         materialRequestDetails: this.fb.array<FormGroup>([])
     });
 
     readonly detailForm = this.fb.group({
         id: [null as string | null],
+        itemGroupId: [null as string | null, Validators.required],
+        itemGroupOption: [null as Option | null],
         itemSubGroupId: [null as string | null, Validators.required],
         itemSubGroupOption: [null as Option | null],
         itemId: [null as string | null, Validators.required],
@@ -121,6 +132,7 @@ export class MaterialRequestFormComponent implements OnInit, OnChanges {
     @Input() viewOnly = false;
     @Input() isReadOnly = false;
     @Input() showActions = true;
+    @Input() showSubmitButton = true;
     @Input() isModal = false;
 
     showDetailForm = false;
@@ -132,7 +144,7 @@ export class MaterialRequestFormComponent implements OnInit, OnChanges {
     selected = {
         department: null as Option | null,
         store: null as Option | null,
-        itemGroup: null as Option | null
+        vehicle: null as Option | null
     };
 
     tableData: any[] = [];
@@ -141,12 +153,21 @@ export class MaterialRequestFormComponent implements OnInit, OnChanges {
     ngOnInit(): void {
         this.tableColumns = [
             {
+                key: 'itemGroupId',
+                header: this.t('label.itemGroup', 'Item Group'),
+                getValue: (row: any) => {
+                    const opt = row?.get ? row.get('itemGroupOption')?.value : row?.itemGroupOption;
+                    const id = row?.get ? row.get('itemGroupId')?.value : row?.itemGroupId;
+                    return opt?.nameCode || opt?.label || opt?.itemGroupName || id || '';
+                }
+            },
+            {
                 key: 'itemSubGroupId',
                 header: this.t('label.itemSubGroup', 'Item Sub Group'),
                 getValue: (row: any) => {
                     const opt = row?.get ? row.get('itemSubGroupOption')?.value : row?.itemSubGroupOption;
                     const id = row?.get ? row.get('itemSubGroupId')?.value : row?.itemSubGroupId;
-                    return opt?.nameCode || opt?.label || id || '';
+                    return opt?.nameCode || opt?.label || opt?.itemSubGroupName || id || '';
                 }
             },
             {
@@ -202,15 +223,32 @@ export class MaterialRequestFormComponent implements OnInit, OnChanges {
             }
         ];
 
-        const info = (window.history.state?.info ?? {}) as { initialValue?: any; returnUrl?: string; viewOnly?: boolean };
+        const info = (window.history.state?.info ?? {}) as { initialValue?: any; returnUrl?: string; viewOnly?: boolean; options?: { showSubmitButton?: boolean } };
         this.requestId = this.editId || this.materialRequestId || info.initialValue?.id || null;
         this.returnUrl = info.returnUrl || this.returnUrl;
         this.isReadOnly = this.isReadOnly || this.viewOnly || Boolean(info.viewOnly);
+        if (info.options?.showSubmitButton !== undefined) {
+            this.showSubmitButton = Boolean(info.options.showSubmitButton);
+        }
 
-        this.form.controls.itemGroupId.valueChanges.subscribe(() => this.clearItemGroupDependencies());
+        this.detailForm.get('itemGroupId')?.valueChanges.subscribe((val) => {
+            if (!val) {
+                this.detailForm.patchValue({
+                    itemGroupOption: null,
+                    itemSubGroupId: null,
+                    itemSubGroupOption: null,
+                    itemId: null,
+                    itemOption: null,
+                    itemDescription: '',
+                    uom: ''
+                }, { emitEvent: false });
+            }
+        });
 
-        this.detailForm.get('itemSubGroupId')?.valueChanges.subscribe(() => {
-            this.detailForm.patchValue({ itemId: null, itemOption: null, itemDescription: '', uom: '' }, { emitEvent: false });
+        this.detailForm.get('itemSubGroupId')?.valueChanges.subscribe((val) => {
+            if (!val) {
+                this.detailForm.patchValue({ itemId: null, itemOption: null, itemDescription: '', uom: '' }, { emitEvent: false });
+            }
         });
 
         if (!this.editId && !this.materialRequestId && info.initialValue && Object.keys(info.initialValue).length > 1) {
@@ -260,7 +298,7 @@ export class MaterialRequestFormComponent implements OnInit, OnChanges {
             sortBy: 'nameCode',
             sortOrder: 'asc',
             select: { id: true, nameCode: true },
-            filters: { itemGroupId: this.form.controls.itemGroupId.value }
+            filters: { itemGroupId: this.detailForm.get('itemGroupId')?.value }
         };
     }
 
@@ -283,6 +321,8 @@ export class MaterialRequestFormComponent implements OnInit, OnChanges {
     private createDetailRow(detail?: Detail): FormGroup {
         const row = this.fb.group({
             id: [detail?.id ?? null],
+            itemGroupId: [detail?.itemGroupId ?? null, Validators.required],
+            itemGroupOption: [detail?.itemGroup ?? null],
             itemSubGroupId: [detail?.itemSubGroupId ?? null, Validators.required],
             itemSubGroupOption: [detail?.itemSubGroup ?? null],
             itemId: [detail?.itemId ?? null, Validators.required],
@@ -294,8 +334,24 @@ export class MaterialRequestFormComponent implements OnInit, OnChanges {
             remarks: [detail?.remarks ?? '']
         });
 
-        row.get('itemSubGroupId')?.valueChanges.subscribe(() => {
-            row.patchValue({ itemId: null, itemOption: null, itemDescription: '', uom: '' }, { emitEvent: false });
+        row.get('itemGroupId')?.valueChanges.subscribe((val) => {
+            if (!val) {
+                row.patchValue({
+                    itemGroupOption: null,
+                    itemSubGroupId: null,
+                    itemSubGroupOption: null,
+                    itemId: null,
+                    itemOption: null,
+                    itemDescription: '',
+                    uom: ''
+                }, { emitEvent: false });
+            }
+        });
+
+        row.get('itemSubGroupId')?.valueChanges.subscribe((val) => {
+            if (!val) {
+                row.patchValue({ itemId: null, itemOption: null, itemDescription: '', uom: '' }, { emitEvent: false });
+            }
         });
 
         return row;
@@ -311,9 +367,26 @@ export class MaterialRequestFormComponent implements OnInit, OnChanges {
         this.syncTableData();
     }
 
+    onDetailItemGroupSelected(itemGroup: Option | null): void {
+        this.detailForm.patchValue({
+            itemGroupOption: itemGroup,
+            itemSubGroupId: null,
+            itemSubGroupOption: null,
+            itemId: null,
+            itemOption: null,
+            itemDescription: '',
+            uom: ''
+        }, { emitEvent: false });
+        this.cdr.markForCheck();
+    }
+
     onDetailItemSubGroupSelected(itemSubGroup: Option | null): void {
         this.detailForm.patchValue({
-            itemSubGroupOption: itemSubGroup
+            itemSubGroupOption: itemSubGroup,
+            itemId: null,
+            itemOption: null,
+            itemDescription: '',
+            uom: ''
         }, { emitEvent: false });
         this.cdr.markForCheck();
     }
@@ -335,6 +408,8 @@ export class MaterialRequestFormComponent implements OnInit, OnChanges {
         const value = row.getRawValue();
         this.detailForm.patchValue({
             id: value.id,
+            itemGroupId: value.itemGroupId,
+            itemGroupOption: value.itemGroupOption ?? null,
             itemSubGroupId: value.itemSubGroupId,
             itemSubGroupOption: value.itemSubGroupOption ?? null,
             itemId: value.itemId,
@@ -364,12 +439,12 @@ export class MaterialRequestFormComponent implements OnInit, OnChanges {
                 mrDate: null,
                 departmentId: null,
                 storeId: null,
-                itemGroupId: null,
+                vehicleId: null,
                 remarks: ''
             },
             { emitEvent: false }
         );
-        this.selected = { department: null, store: null, itemGroup: null };
+        this.selected = { department: null, store: null, vehicle: null };
         this.details.clear();
         this.syncTableData();
     }
@@ -377,13 +452,22 @@ export class MaterialRequestFormComponent implements OnInit, OnChanges {
     saveDetail(): void {
         if (this.detailForm.invalid) {
             this.detailForm.markAllAsTouched();
-            this.utility.showWarn(this.t('errorMessages.formInvalid', 'Please fill all required fields.'));
+            const invalidFields: string[] = [];
+            if (this.detailForm.controls.itemGroupId.invalid) invalidFields.push(this.t('label.itemGroup', 'Item Group'));
+            if (this.detailForm.controls.itemSubGroupId.invalid) invalidFields.push(this.t('label.itemSubGroup', 'Item Sub Group'));
+            if (this.detailForm.controls.itemId.invalid) invalidFields.push(this.t('label.item', 'Item'));
+            if (this.detailForm.controls.requestedQty.invalid) invalidFields.push(this.t('label.quantity', 'Quantity'));
+            if (this.detailForm.controls.needDate.invalid) invalidFields.push(this.t('label.needDate', 'Need Date'));
+            const fieldMsg = invalidFields.length > 0 ? ` (${invalidFields.join(', ')})` : '';
+            this.utility.showWarn(`${this.t('errorMessages.formInvalid', 'Please fill all required fields correctly.')}${fieldMsg}`);
             return;
         }
 
         const value = this.detailForm.getRawValue();
         const row = this.createDetailRow({
             id: value.id ?? undefined,
+            itemGroupId: value.itemGroupId,
+            itemGroup: value.itemGroupOption ?? undefined,
             itemSubGroupId: value.itemSubGroupId,
             itemSubGroup: value.itemSubGroupOption ?? undefined,
             itemId: value.itemId,
@@ -401,6 +485,7 @@ export class MaterialRequestFormComponent implements OnInit, OnChanges {
             this.details.push(row);
         }
 
+        this.form.controls.materialRequestDetails.setErrors(null);
         this.syncTableData();
         this.cancelDetailEdit();
     }
@@ -410,6 +495,8 @@ export class MaterialRequestFormComponent implements OnInit, OnChanges {
         this.showDetailForm = false;
         this.detailForm.reset({
             id: null,
+            itemGroupId: null,
+            itemGroupOption: null,
             itemSubGroupId: null,
             itemSubGroupOption: null,
             itemId: null,
@@ -425,9 +512,74 @@ export class MaterialRequestFormComponent implements OnInit, OnChanges {
 
     submit(isSubmit: boolean = false): void {
         if (this.isReadOnly) return;
+
+        // 1. Validate required form header fields and collect their labels
+        const invalidFieldLabels: string[] = [];
+        if (this.form.controls.mrDate.invalid) {
+            invalidFieldLabels.push(this.t('label.mrDate', 'MR Date'));
+            this.form.controls.mrDate.markAsTouched();
+        }
+        if (this.form.controls.departmentId.invalid) {
+            invalidFieldLabels.push(this.t('label.department', 'Department'));
+            this.form.controls.departmentId.markAsTouched();
+        }
+        if (this.form.controls.storeId.invalid) {
+            invalidFieldLabels.push(this.t('label.store', 'Store'));
+            this.form.controls.storeId.markAsTouched();
+        }
+
+        if (invalidFieldLabels.length > 0) {
+            this.form.markAllAsTouched();
+            this.utility.showWarn(
+                `${this.t('errorMessages.formInvalid', 'Please fill all required fields correctly.')} (${invalidFieldLabels.join(', ')})`
+            );
+            this.cdr.markForCheck();
+            return;
+        }
+
+        // 2. Validate details array has at least one row
+        if (this.details.length === 0) {
+            if (this.showDetailForm && (this.detailForm.get('itemId')?.value || this.detailForm.get('requestedQty')?.value)) {
+                this.utility.showWarn(
+                    this.t('errorMessages.addDetailItemFirst', 'Please click "Add" to add the item details to the list before saving.')
+                );
+            } else {
+                this.utility.showWarn(
+                    this.t('errorMessages.atLeastOneItemDetailRequired', 'At least one item detail is required in Material Request Details.')
+                );
+            }
+            this.cdr.markForCheck();
+            return;
+        }
+
+        // 3. Validate existing detail rows
+        let hasInvalidDetailRow = false;
+        const invalidDetailRowErrors: string[] = [];
+        this.details.controls.forEach((row, idx) => {
+            if (row.invalid) {
+                hasInvalidDetailRow = true;
+                row.markAllAsTouched();
+                const rowFields: string[] = [];
+                if (row.get('itemGroupId')?.invalid) rowFields.push(this.t('label.itemGroup', 'Item Group'));
+                if (row.get('itemSubGroupId')?.invalid) rowFields.push(this.t('label.itemSubGroup', 'Item Sub Group'));
+                if (row.get('itemId')?.invalid) rowFields.push(this.t('label.item', 'Item'));
+                if (row.get('requestedQty')?.invalid) rowFields.push(this.t('label.quantity', 'Quantity'));
+                if (row.get('needDate')?.invalid) rowFields.push(this.t('label.needDate', 'Need Date'));
+                invalidDetailRowErrors.push(`Row ${idx + 1} (${rowFields.join(', ')})`);
+            }
+        });
+        if (hasInvalidDetailRow) {
+            this.utility.showWarn(
+                `${this.t('errorMessages.formInvalid', 'Please fill all required fields correctly.')}: ${invalidDetailRowErrors.join('; ')}`
+            );
+            this.cdr.markForCheck();
+            return;
+        }
+
         if (this.form.invalid) {
             this.form.markAllAsTouched();
-            this.utility.showWarn(this.t('errorMessages.formInvalid', 'Please fill all required fields.'));
+            this.utility.showWarn(this.t('errorMessages.formInvalid', 'Please fill all required fields correctly.'));
+            this.cdr.markForCheck();
             return;
         }
 
@@ -436,43 +588,161 @@ export class MaterialRequestFormComponent implements OnInit, OnChanges {
         if (this.requestId) {
             this.service.updateMaterialRequest(this.requestId, payload).subscribe({
                 next: (res: any) => {
-                    this.utility.showSuccess(this.t('messages.updateSuccess', 'Material Request Form Updated Successfully.'));
+                    this.utility.showSuccess(
+                        res?.message || (isSubmit
+                            ? this.t('common.materialRequestSubmitted', 'Material Request Form Submitted Successfully.')
+                            : this.t('common.materialRequestUpdated', 'Material Request Form Updated Successfully.'))
+                    );
                     this.cancel();
                 },
                 error: (err: any) => {
-                    this.utility.showError(this.t('messages.updateError', 'Error updating material request.'));
+                    const errorMsg = this.extractErrorMessage(err);
+                    this.utility.showError(errorMsg);
+                    this.cdr.markForCheck();
                 }
             });
         } else {
             this.service.addMaterialRequest(payload).subscribe({
                 next: (res: any) => {
-                    this.utility.showSuccess(this.t('messages.saveSuccess', 'Material Request Form Saved Successfully.'));
+                    this.utility.showSuccess(
+                        res?.message || (isSubmit
+                            ? this.t('common.materialRequestSubmitted', 'Material Request Form Submitted Successfully.')
+                            : this.t('common.materialRequestSaved', 'Material Request Form Saved Successfully.'))
+                    );
                     this.cancel();
                 },
                 error: (err: any) => {
-                    this.utility.showError(this.t('messages.saveError', 'Error saving material request.'));
+                    const errorMsg = this.extractErrorMessage(err);
+                    this.utility.showError(errorMsg);
+                    this.cdr.markForCheck();
                 }
             });
         }
     }
 
+    private getFieldLabel(prop: string): string {
+        const key = prop.toLowerCase();
+        if (key.includes('mrdate') || key.includes('date')) return this.t('label.mrDate', 'MR Date');
+        if (key.includes('dept') || key.includes('department')) return this.t('label.department', 'Department');
+        if (key.includes('store')) return this.t('label.store', 'Store');
+        if (key.includes('vehicle')) return this.t('label.vehicle', 'Vehicle');
+        if (key.includes('subgroup')) return this.t('label.itemSubGroup', 'Item Sub Group');
+        if (key.includes('group')) return this.t('label.itemGroup', 'Item Group');
+        if (key.includes('item')) return this.t('label.item', 'Item');
+        if (key.includes('qty') || key.includes('quantity')) return this.t('label.quantity', 'Quantity');
+        if (key.includes('needdate')) return this.t('label.needDate', 'Need Date');
+        if (key.includes('remarks')) return this.t('label.remarks', 'Remarks');
+        if (key.includes('detail')) return this.t('label.materialRequestDetails', 'Material Request Details');
+        return prop;
+    }
+
+    private extractErrorMessage(err: any): string {
+        if (!err) {
+            return this.requestId
+                ? this.t('errorMessages.mrUpdateError', 'Error updating material request.')
+                : this.t('errorMessages.mrSaveError', 'Error saving material request.');
+        }
+
+        if (typeof err === 'string') {
+            return this.sanitizeErrorMessage(err);
+        }
+
+        const errorBody = err.error ?? err;
+
+        if (typeof errorBody === 'string') {
+            try {
+                const parsed = JSON.parse(errorBody);
+                return this.extractErrorMessage({ error: parsed });
+            } catch {
+                return this.sanitizeErrorMessage(errorBody);
+            }
+        }
+
+        const messages: string[] = [];
+
+        // 1. If errors is an array: e.g. [{ field, message }] or ['message']
+        if (Array.isArray(errorBody?.errors) && errorBody.errors.length > 0) {
+            for (const item of errorBody.errors) {
+                if (typeof item === 'string') {
+                    messages.push(item);
+                } else if (item && typeof item === 'object') {
+                    const prop = item.field || item.property || item.param || item.key;
+                    const msg = item.message || item.msg || (item.constraints ? Object.values(item.constraints).join(', ') : JSON.stringify(item));
+                    if (prop && msg) {
+                        messages.push(`${this.getFieldLabel(prop)}: ${msg}`);
+                    } else if (msg) {
+                        messages.push(msg);
+                    }
+                }
+            }
+        }
+
+        // 2. If errors is an object: e.g. { storeId: 'Store is required' }
+        if (errorBody?.errors && typeof errorBody.errors === 'object' && !Array.isArray(errorBody.errors)) {
+            for (const [key, val] of Object.entries(errorBody.errors)) {
+                let msg = '';
+                if (typeof val === 'string') {
+                    msg = val;
+                } else if (Array.isArray(val)) {
+                    msg = val.filter(Boolean).join(', ');
+                } else if (val && typeof val === 'object') {
+                    msg = (val as any).message || JSON.stringify(val);
+                }
+                if (msg) {
+                    messages.push(`${this.getFieldLabel(key)}: ${msg}`);
+                }
+            }
+        }
+
+        // 3. If message is an array: e.g. NestJS class-validator format
+        if (Array.isArray(errorBody?.message) && errorBody.message.length > 0) {
+            for (const msgItem of errorBody.message) {
+                if (typeof msgItem === 'string') {
+                    messages.push(msgItem);
+                } else if (msgItem && typeof msgItem === 'object') {
+                    const prop = msgItem.field || msgItem.property;
+                    const msg = msgItem.message || (msgItem.constraints ? Object.values(msgItem.constraints).join(', ') : JSON.stringify(msgItem));
+                    if (prop && msg) {
+                        messages.push(`${this.getFieldLabel(prop)}: ${msg}`);
+                    } else if (msg) {
+                        messages.push(msg);
+                    }
+                }
+            }
+        } else if (typeof errorBody?.message === 'string' && errorBody.message.trim()) {
+            messages.push(errorBody.message.trim());
+        }
+
+        // 4. If error property is string
+        if (messages.length === 0 && typeof errorBody?.error === 'string' && errorBody.error.trim()) {
+            messages.push(errorBody.error.trim());
+        }
+
+        // 5. If err.message is string
+        if (messages.length === 0 && typeof err?.message === 'string' && err.message.trim()) {
+            messages.push(err.message.trim());
+        }
+
+        const fallback = this.requestId
+            ? this.t('errorMessages.mrUpdateError', 'Error updating material request.')
+            : this.t('errorMessages.mrSaveError', 'Error saving material request.');
+
+        const uniqueMessages = Array.from(new Set(messages.map(m => this.sanitizeErrorMessage(m)))).filter(Boolean);
+        return uniqueMessages.length > 0 ? uniqueMessages.join('; ') : fallback;
+    }
+
+    private sanitizeErrorMessage(raw: string): string {
+        if (!raw) return '';
+        const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
+        if (lines.length > 3) {
+            return lines.slice(0, 2).join(' - ');
+        }
+        return raw.trim();
+    }
+
     cancel(): void {
         if (this.isModal) return;
         this.router.navigateByUrl(this.returnUrl);
-    }
-
-    private clearItemGroupDependencies(): void {
-        this.details.controls.forEach((row) => {
-            row.patchValue({
-                itemSubGroupId: null,
-                itemSubGroupOption: null,
-                itemId: null,
-                itemOption: null,
-                itemDescription: '',
-                uom: ''
-            }, { emitEvent: false });
-        });
-        this.syncTableData();
     }
 
     private payload(isSubmit: boolean): any {
@@ -481,11 +751,12 @@ export class MaterialRequestFormComponent implements OnInit, OnChanges {
             mrDate: value.mrDate,
             departmentId: value.departmentId,
             storeId: value.storeId,
-            itemGroupId: value.itemGroupId,
+            vehicleId: value.vehicleId || null,
             remarks: value.remarks,
             submit: isSubmit,
             materialRequestDetails: value.materialRequestDetails.map((detail: any): any => ({
                 id: detail['id'] ?? undefined,
+                itemGroupId: detail['itemGroupId'],
                 itemSubGroupId: detail['itemSubGroupId'],
                 itemId: detail['itemId'],
                 itemName: detail['itemOption']?.nameCode || undefined,
@@ -510,10 +781,11 @@ export class MaterialRequestFormComponent implements OnInit, OnChanges {
                 include: {
                     department: { select: { id: true, nameCode: true, name: true } },
                     store: { select: { id: true, storeName: true } },
-                    itemGroup: { select: { id: true, nameCode: true, itemGroupName: true } },
+                    vehicle: { select: { id: true, vehicleNumber: true } },
                     status: { select: { codeValue: true } },
                     materialRequestDetails: {
                         include: {
+                            itemGroup: { select: { id: true, nameCode: true, itemGroupName: true } },
                             itemSubGroup: { select: { id: true, nameCode: true, itemSubGroupName: true } },
                             item: { select: { id: true, nameCode: true, itemCode: true, uom: true, itemName: true, itemDescription: true } }
                         }
@@ -554,14 +826,14 @@ export class MaterialRequestFormComponent implements OnInit, OnChanges {
             ? { id: data.store.id || data.storeId, storeName: data.store.storeName }
             : (data.storeId ? { id: data.storeId, storeName: data.storeName } : null);
 
-        const itemGroupOption = data.itemGroup
-            ? { id: data.itemGroup.id || data.itemGroupId, nameCode: data.itemGroup.nameCode || data.itemGroup.itemGroupName }
-            : (data.itemGroupId ? { id: data.itemGroupId, nameCode: data.itemGroupName || data.itemGroupCode } : null);
+        const vehicleOption = data.vehicle
+            ? { id: data.vehicle.id || data.vehicleId, vehicleNumber: data.vehicle.vehicleNumber }
+            : (data.vehicleId ? { id: data.vehicleId, vehicleNumber: data.vehicleNumber } : null);
 
         this.selected = {
             department: deptOption,
             store: storeOption,
-            itemGroup: itemGroupOption
+            vehicle: vehicleOption
         };
 
         this.form.patchValue(
@@ -569,7 +841,7 @@ export class MaterialRequestFormComponent implements OnInit, OnChanges {
                 mrDate: this.date(data.mrDate),
                 departmentId: data.departmentId || data.department?.id || null,
                 storeId: data.storeId || data.store?.id || null,
-                itemGroupId: data.itemGroupId || data.itemGroup?.id || null,
+                vehicleId: data.vehicleId || data.vehicle?.id || null,
                 remarks: data.remarks || ''
             },
             { emitEvent: false }
@@ -578,6 +850,10 @@ export class MaterialRequestFormComponent implements OnInit, OnChanges {
         this.details.clear();
         const details = data.materialRequestDetails || data.details || [];
         details.forEach((detail: any) => {
+            const itemGroupOption = detail.itemGroup
+                ? { id: detail.itemGroup.id || detail.itemGroupId, nameCode: detail.itemGroup.nameCode || detail.itemGroup.itemGroupName }
+                : (detail.itemGroupId ? { id: detail.itemGroupId, nameCode: detail.itemGroupName || detail.itemGroupCode } : null);
+
             const itemSubGroupOption = detail.itemSubGroup
                 ? { id: detail.itemSubGroup.id || detail.itemSubGroupId, nameCode: detail.itemSubGroup.nameCode || detail.itemSubGroup.itemSubGroupName }
                 : (detail.itemSubGroupId ? { id: detail.itemSubGroupId, nameCode: detail.itemSubGroupName } : null);
@@ -593,6 +869,8 @@ export class MaterialRequestFormComponent implements OnInit, OnChanges {
 
             const row = this.createDetailRow({
                 id: detail.id || undefined,
+                itemGroupId: detail.itemGroupId || detail.itemGroup?.id || null,
+                itemGroup: itemGroupOption || undefined,
                 itemSubGroupId: detail.itemSubGroupId || detail.itemSubGroup?.id || null,
                 itemSubGroup: itemSubGroupOption || undefined,
                 itemId: detail.itemId || detail.item?.id || null,
