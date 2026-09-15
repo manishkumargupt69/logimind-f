@@ -17,6 +17,8 @@ import { DropdownModule } from 'primeng/dropdown';
 import { DialogModule } from 'primeng/dialog';
 import { LazyDropdownComponent } from 'src/app/shared/lazy-dropdown/lazy-dropdown.component';
 import { GeofenceMapComponent } from 'src/app/shared/components/geofence-map/geofence-map.component';
+import { AutoCompleteModule } from 'primeng/autocomplete';
+import { OlaMapsService } from '@/core/ola-maps/ola-maps.service';
 
 @Component({
   selector: 'app-ship-point-form',
@@ -29,7 +31,8 @@ import { GeofenceMapComponent } from 'src/app/shared/components/geofence-map/geo
     DropdownModule,
     LazyDropdownComponent,
     DialogModule,
-    GeofenceMapComponent
+    GeofenceMapComponent,
+    AutoCompleteModule
   ],
   templateUrl: './ship-point-form.component.html',
   styleUrl: './ship-point-form.component.scss'
@@ -50,6 +53,10 @@ export class ShipPointFormComponent implements OnInit, OnDestroy {
   readonly translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
   
+  private olaMapsService = inject(OlaMapsService);
+  locationSuggestions: any[] = [];
+  private locationMap = new Map<string, string>();
+  
   private destroy$ = new Subject<void>();
   private _shipPointNameManualEdit = false;
   private _isAutoFillingName = false;
@@ -62,13 +69,13 @@ export class ShipPointFormComponent implements OnInit, OnDestroy {
   consigneeTypePayload = { filters: { codeType: 'ConsignorType' }, sortBy: 'codeValue', sortOrder: 'asc' };
 
   customerEndpoint = CUSTOMER_ENDPOINTS.GET_ALL;
-  customerPayload = { sortBy: 'nameCode', sortOrder: 'asc', select: { nameCode: true, id: true, name: true } };
+  customerPayload = { sortBy: 'nameCode', sortOrder: 'asc', select: { nameCode: true, id: true, name: true, code: true } };
 
   stateEndpoint = STATE_ENDPOINTS.GET_ALL;
   statePayload = { sortBy: 'nameCode', sortOrder: 'asc', filters:{ country: { code: 'IN' } } };
 
   cityEndpoint = CITY_ENDPOINTS.GET_ALL;
-  cityPayload: any = { sortBy: 'name', sortOrder: 'asc' };
+  cityPayload: any = { sortBy: 'name', sortOrder: 'asc', select: { name: true, id: true, code: true } };
 
   postalCodeEndpoint = POSTALCODE_ENDPOINTS.GET_ALL;
   postalCodePayload: any = { include: { area: { orderBy: { code: 'asc' } } } };
@@ -379,44 +386,113 @@ export class ShipPointFormComponent implements OnInit, OnDestroy {
       debounceTime(1000),
       takeUntil(this.destroy$)
     ).subscribe(val => {
-      if (!val?.trim()) {
+      if (!val || (typeof val === 'string' && !val.trim())) {
         this.form.patchValue({ latitude: null, longitude: null, googleLocation: '' });
-        return;
+      }
+    });
+  }
+
+  searchLocation(event: any) {
+    const query = event.query;
+    if (!query || query.trim() === '') {
+      this.locationSuggestions = [];
+      return;
+    }
+    
+    this.olaMapsService.autocomplete({ input: query }).subscribe({
+      next: (res: any) => {
+        let predictions = res?.predictions || res?.data?.predictions || (Array.isArray(res) ? res : []);
+        
+        this.locationMap.clear();
+        this.locationSuggestions = predictions.map((p: any) => {
+           const desc = typeof p === 'string' ? p : (p.description || p.name || p.formattedAddress || 'Unknown Location');
+           const placeId = p.place_id || p.id;
+           if (placeId) {
+             this.locationMap.set(desc, placeId);
+           }
+           return desc;
+        });
+      },
+      error: () => {
+        this.locationSuggestions = [];
+      }
+    });
+  }
+
+  onLocationSelect(event: any) {
+    const selectedVal = (event && event.value !== undefined) ? event.value : event;
+    const locationNameStr = typeof selectedVal === 'string' ? selectedVal : (selectedVal?.description || selectedVal?.name || selectedVal || '');
+    
+    this.form.get('locationName')?.setValue(locationNameStr);
+
+    const placeId = this.locationMap.get(locationNameStr);
+    if (placeId) {
+       this.olaMapsService.getPlaceDetails(placeId).subscribe({
+         next: (res: any) => this.extractAndSetLatLng(res, locationNameStr),
+         error: (err: any) => console.error('Place details error', err)
+       });
+    } else {
+       this.olaMapsService.geocode({ address: locationNameStr }).subscribe({
+         next: (res: any) => this.extractAndSetLatLng(res, locationNameStr),
+         error: (err: any) => console.error('Geocode error', err)
+       });
+    }
+  }
+
+  onMapLocationSelected(event: {name: string, lat: number, lng: number, formattedAddress: string}) {
+    let link = `https://www.google.com/maps?q=${event.lat},${event.lng}`;
+    this.form.patchValue({
+        locationName: event.name,
+        latitude: event.lat,
+        longitude: event.lng,
+        googleLocation: link
+    });
+  }
+
+  private extractAndSetLatLng(res: any, formattedAddress: string) {
+      let lat = null;
+      let lng = null;
+
+      // Robust extraction for Ola Maps and Google Maps APIs
+      if (res?.result?.geometry?.location) {
+        lat = res.result.geometry.location.lat;
+        lng = res.result.geometry.location.lng;
+      } else if (res?.results?.[0]?.geometry?.location) {
+        lat = res.results[0].geometry.location.lat;
+        lng = res.results[0].geometry.location.lng;
+      } else if (res?.geometry?.location) {
+        lat = res.geometry.location.lat;
+        lng = res.geometry.location.lng;
+      } else if (res?.geocodingResults?.[0]?.geometry?.location) {
+        lat = res.geocodingResults[0].geometry.location.lat;
+        lng = res.geocodingResults[0].geometry.location.lng;
+      } else if (res?.location?.lat) {
+        lat = res.location.lat;
+        lng = res.location.lng;
+      } else if (res?.lat) {
+        lat = res.lat;
+        lng = res.lng;
+      } else if (res?.data?.location?.lat) {
+        lat = res.data.location.lat;
+        lng = res.data.location.lng;
+      } else if (res?.data?.lat) {
+        lat = res.data.lat;
+        lng = res.data.lng;
+      } else if (res?.result?.lat && res?.result?.lng) {
+        lat = res.result.lat;
+        lng = res.result.lng;
       }
 
-      this.shipPointFormService.getGeoFromLocationName(val).subscribe((res: any) => {
-        let lat = null;
-        let lng = null;
-        let formatted = '';
+      let addr = formattedAddress || res?.result?.formattedAddress || res?.results?.[0]?.formattedAddress || res?.geocodingResults?.[0]?.formattedAddress || '';
+      
+      let link = '';
+      if (lat && lng) {
+        link = `https://www.google.com/maps?q=${lat},${lng}`;
+      } else if (addr) {
+        link = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addr)}`;
+      }
 
-        if (res?.location?.lat && res?.location?.lng) {
-          lat = res.location.lat;
-          lng = res.location.lng;
-          formatted = res.formattedAddress || '';
-        } else if (res?.lat && res?.lng) {
-          lat = res.lat;
-          lng = res.lng;
-          formatted = res.formattedAddress || res.address || '';
-        } else if (res?.data?.location?.lat && res?.data?.location?.lng) {
-          lat = res.data.location.lat;
-          lng = res.data.location.lng;
-          formatted = res.data.formattedAddress || res.data.address || '';
-        } else if (res?.data?.lat && res?.data?.lng) {
-          lat = res.data.lat;
-          lng = res.data.lng;
-          formatted = res.data.formattedAddress || res.data.address || '';
-        }
-
-        let link = '';
-        if (lat && lng) {
-          link = `https://www.google.com/maps?q=${lat},${lng}`;
-        } else if (formatted) {
-          link = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(formatted)}`;
-        }
-
-        this.form.patchValue({ latitude: lat, longitude: lng, googleLocation: link });
-      });
-    });
+      this.form.patchValue({ latitude: lat, longitude: lng, googleLocation: link });
   }
 
   // Handle Option selects to capture labels for auto-fill
