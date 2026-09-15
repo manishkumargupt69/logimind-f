@@ -113,25 +113,7 @@
 					class="w-full border rounded-md focus:ring-1 focus:ring-blue-500 outline-none min-h-[2.5rem] px-3 py-2" />
 			</div>
 
-			<div class="col-span-12 md:col-span-3">
-				<label class="block text-gray-700 font-medium mb-2">
-					{{ t('label.locationName', 'Location Name') }} <span class="text-red-500">*</span>
-				</label>
-				<p-autoComplete formControlName="locationName" [readonly]="viewOnly"
-					[suggestions]="locationSuggestions" 
-					(completeMethod)="searchLocation($event)"
-					(onSelect)="onLocationSelect($event)"
-					[placeholder]="t('placeholder.name', 'Name')"
-					class="w-full" styleClass="w-full" inputStyleClass="w-full border rounded-md focus:ring-1 focus:ring-blue-500 outline-none min-h-[2.5rem] px-3 py-2 capitalize"
-                    panelStyleClass="max-w-[50vw]">
-                    <ng-template let-suggestion pTemplate="item">
-                        <div class="whitespace-normal break-words max-w-[45vw] leading-tight">{{ suggestion?.description || suggestion?.name || suggestion }}</div>
-                    </ng-template>
-				</p-autoComplete>
-				<div *ngIf="form.get('locationName')?.touched && form.get('locationName')?.invalid" class="text-red-500 text-sm mt-1">
-					{{ t('errorMessages.locationNameRequired', 'Location name is required') }}
-				</div>
-			</div>
+
 
 			<div class="col-span-12 md:col-span-3">
 				<label class="block text-gray-700 font-medium mb-2">
@@ -184,6 +166,26 @@
 				</app-lazy-dropdown>
 				<div *ngIf="form.get('postalCodeId')?.touched && form.get('postalCodeId')?.invalid" class="text-red-500 text-sm mt-1">
 					{{ t('errorMessages.selectPostalCodeRequired', 'Please select postal code') }}
+				</div>
+			</div>
+
+			<div class="col-span-12 md:col-span-3">
+				<label class="block text-gray-700 font-medium mb-2">
+					{{ t('label.locationName', 'Location Name') }} <span class="text-red-500">*</span>
+				</label>
+				<p-autoComplete formControlName="locationName" [readonly]="viewOnly"
+					[suggestions]="locationSuggestions" 
+					(completeMethod)="searchLocation($event)"
+					(onSelect)="onLocationSelect($event)"
+					[placeholder]="t('placeholder.name', 'Name')"
+					class="w-full" styleClass="w-full" inputStyleClass="w-full border rounded-md focus:ring-1 focus:ring-blue-500 outline-none min-h-[2.5rem] px-3 py-2 capitalize"
+                    panelStyleClass="max-w-[50vw]">
+                    <ng-template let-suggestion pTemplate="item">
+                        <div class="whitespace-normal break-words max-w-[45vw] leading-tight">{{ suggestion?.description || suggestion?.name || suggestion }}</div>
+                    </ng-template>
+				</p-autoComplete>
+				<div *ngIf="form.get('locationName')?.touched && form.get('locationName')?.invalid" class="text-red-500 text-sm mt-1">
+					{{ t('errorMessages.locationNameRequired', 'Location name is required') }}
 				</div>
 			</div>
 
