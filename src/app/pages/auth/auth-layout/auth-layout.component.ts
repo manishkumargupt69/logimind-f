@@ -312,8 +312,7 @@ export class AuthLayoutComponent implements OnInit, OnDestroy {
 
       this.ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
       for (let i = 0; i < w + 200; i += 80) {
-        let x = (i - (this.time * 37.5) % 80);
-        this.ctx.fillRect(x, landY + (h - landY) / 2 - 2, 40, 4);
+        this.ctx.fillRect(i, landY + (h - landY) / 2 - 2, 40, 4);
       }
 
       // --- TRUCKS ---
