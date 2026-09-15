@@ -395,7 +395,16 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
       const toLocation = lastSegment ? this.getRouteSegmentName(lastSegment) : null;
       const toCityId = (lastSegment as any)?.cityId || (lastSegment as any)?.locationId || this.selectedTrip?.destinationCity?.id || this.selectedTrip?.toCity?.id || null;
       
-      this.tripTranshipment.open(this.tripId, this.selectedTrip?.tripNumber, balanceGhus, toLocation || undefined, toCityId);
+      let currentTravelledDistance = 0;
+      for (const seg of segments) {
+        if (seg.vehicleDepartedAt || (seg.operationEvents || []).some(e => e.eventType === 'DEPARTURE')) {
+          currentTravelledDistance += Number(seg.distance || 0);
+        } else {
+          break;
+        }
+      }
+
+      this.tripTranshipment.open(this.tripId, this.selectedTrip?.tripNumber, balanceGhus, toLocation || undefined, toCityId, currentTravelledDistance);
     } else {
       this.utilityService.showWarn(this.t('errorMessages.tripNotLoaded', 'Trip is not loaded yet.'));
     }

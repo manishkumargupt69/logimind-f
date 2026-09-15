@@ -69,8 +69,8 @@ export class TripTranshipmentComponent {
 
   cityPayload = {
     filters: {},
-    select: { id: 1, cityName: 1 },
-    sortBy: 'cityName',
+    select: { id: 1, name: 1 },
+    sortBy: 'name',
     sortOrder: 'asc'
   };
 
@@ -122,7 +122,7 @@ export class TripTranshipmentComponent {
     return this.translationService.translate(key, fallback);
   }
 
-  open(tripId: string, tripNumber?: string, balanceGhus?: any[], toLocation?: string, toCityId?: string) {
+  open(tripId: string, tripNumber?: string, balanceGhus?: any[], toLocation?: string, toCityId?: string, currentTravelledDistance?: number) {
     this.tripId = tripId;
     this.tripNumber = tripNumber || null;
     this.balanceGhus = balanceGhus ? [...balanceGhus] : [];
@@ -130,9 +130,11 @@ export class TripTranshipmentComponent {
     this.selectedBalanceGhus = [];
     this.selectedShiftedGhus = [];
     this.toLocation = toLocation || null;
-    this.form.reset({
+    this.form.reset();
+    this.form.patchValue({
       transhipmentDateTime: new Date(),
-      toCityId: toCityId || null
+      toCityId: toCityId || null,
+      km: currentTravelledDistance !== undefined ? currentTravelledDistance : null
     });
     this.selectedDriverData = null;
     this.updateMaxDate();
