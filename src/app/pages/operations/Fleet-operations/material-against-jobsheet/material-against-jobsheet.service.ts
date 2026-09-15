@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiClientService } from '@/core/api/api-client.service';
-import { MATERIAL_AGAINST_JOBSHEET_ENDPOINTS, ON_HAND_INVENTORY_ENDPOINTS } from '@/apiEndPoint';
+import { MATERIAL_REQUEST_ENDPOINTS, ON_HAND_INVENTORY_ENDPOINTS } from '@/apiEndPoint';
 
 @Injectable({
   providedIn: 'root'
@@ -10,23 +10,22 @@ export class MaterialAgainstJobsheetService {
   private readonly apiClient = inject(ApiClientService);
 
   getMaterialAgainstJobsheetList(payload: any): Observable<any> {
-    return this.apiClient.post<any>(MATERIAL_AGAINST_JOBSHEET_ENDPOINTS.GET_ALL, payload);
+    return this.apiClient.post<any>(MATERIAL_REQUEST_ENDPOINTS.GET_ALL, payload);
   }
 
-  getMaterialAgainstJobsheetDetail(id: string, payload: any = {}): Observable<any> {
-    return this.apiClient.post<any>(`${MATERIAL_AGAINST_JOBSHEET_ENDPOINTS.GET_DETAIL}/${id}`, payload);
+  getMaterialRequestDetail(id: string, payload: any = {}): Observable<any> {
+    return this.apiClient.post<any>(`${MATERIAL_REQUEST_ENDPOINTS.GET_DETAIL}/${id}`, payload);
   }
 
-  issueMaterial(payload: { materialAgainstJsId: string; issueQty: number; remarks: string; serialNos?: string[] }): Observable<any> {
-    return this.apiClient.post<any>(MATERIAL_AGAINST_JOBSHEET_ENDPOINTS.ISSUE_MATERIAL, payload);
-  }
-
-  returnMaterial(payload: { materialAgainstJsId: string; returnedQty: number; remarks: string; serialNos?: string[] }): Observable<any> {
-    return this.apiClient.post<any>(MATERIAL_AGAINST_JOBSHEET_ENDPOINTS.RETURN_MATERIAL, payload);
-  }
-
-  consumeMaterial(payload: { jobSheetId: string; materials: Array<{ materialRequestId: string; consumedQty: number }> }): Observable<any> {
-    return this.apiClient.post<any>(MATERIAL_AGAINST_JOBSHEET_ENDPOINTS.CONSUME_MATERIAL, payload);
+  issueMaterial(payload: {
+    mrIssueId: string;
+    issueQty: number;
+    remarks?: string;
+    serialNos?: string[];
+    stockStatusId?: string | null;
+    inventoryStatusId?: string | null;
+  }): Observable<any> {
+    return this.apiClient.post<any>(MATERIAL_REQUEST_ENDPOINTS.ISSUE_MATERIAL, payload);
   }
 
   getOnHandQty(

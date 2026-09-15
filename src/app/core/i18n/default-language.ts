@@ -161,7 +161,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "autoFillFromLastWp": "Copy Last WP to Current WP for all tyres without conflicts",
         "clearAllCurrentWp": "Clear Current WP on all tyres",
         "understood": "Understood",
-        "proceed": "Proceed"
+        "proceed": "Proceed",
+        "alreadyFullyIssued": "Already fully issued",
+        "issueThisMaterial": "Issue this material"
     },
     "dialogs": {
         "warning": "Warning",
@@ -259,7 +261,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "deleteTyreJobSheetConfirm": "Are you sure you want to delete this Tyre JobSheet?",
         "confirmClearAllWp": "Are you sure you want to clear all Current Wheel Positions on this JobSheet?",
         "reassignMechanic": "Reassign Mechanic",
-        "addMechanic": "Add Mechanic"
+        "addMechanic": "Add Mechanic",
+        "mrDetails": "Material Request Details"
     },
     "tabs": {
         "mechanicAssign": "Mechanic Assign",
@@ -424,7 +427,10 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "saveChecklist": "Save Checklist",
         "autoFillFromLastWp": "Auto-Fill from Last WP",
         "clearAllCurrentWp": "Clear All Current WP",
-        "edit": "Edit"
+        "edit": "Edit",
+        "issue": "Issue",
+        "addSerials": "Add Serials",
+        "editSerials": "Edit Serials"
     },
     "group": {
         "tyres": "Tyres",
@@ -818,9 +824,11 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "enterClaimAmount": "Enter Claim Amount",
         "enterSerialNumber": "Enter Serial Number",
         "enterGhuSl": "Enter GHU Sl.",
-        "enterGhuName": "Enter GHU Name"
+        "enterGhuName": "Enter GHU Name",
+        "selectRequestType": "Select Request Type"
     },
     "label": {
+        "requestType": "Request Type",
         "buyType": "Buy Type",
         "internal": "INTERNAL",
         "external": "EXTERNAL",
@@ -2048,7 +2056,17 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "volumeCft": "Volume (CFT)",
         "scannedGhuList": "Scanned GHU List",
         "extra": "Extra",
-        "standard": "Standard"
+        "standard": "Standard",
+        "requestedMaterials": "Requested Materials",
+        "noMaterialsFound": "No materials found for this request.",
+        "mrNumber": "MR Number",
+        "mrDate": "MR Date",
+        "totalRequestedQty": "Total Requested",
+        "totalApprovedQty": "Total Approved",
+        "totalIssuedQty": "Total Issued",
+        "totalConsumedQty": "Total Consumed",
+        "totalReturnedQty": "Total Returned",
+        "serialsEntered": "Serial Numbers Entered"
     },
     "errorMessages": {
         "gsrnRequired": "GSRN is required.",
@@ -2144,6 +2162,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "aliasRequired": "Alias is required.",
         "departmentRequired": "Department is required.",
         "mrDateRequired": "MR Date is required.",
+        "requestTypeRequired": "Request Type is required.",
         "mrDetailsRequired": "At least one item detail is required.",
         "atLeastOneItemDetailRequired": "At least one item detail is required in Material Request Details.",
         "itemQtyRequired": "Quantity is required and must be at least 1.",
@@ -2405,10 +2424,14 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "deliveryDocsRequired": "At least one Delivery Challan / Invoice / PO is required.",
         "atLeastOneItemRequiredInSheets": "Please add and select at least one item to return in the return sheets.",
         "onlyReturnPendingAllowed": "Return is only allowed for materials with 'Return Pending' status.",
-        "cannotEditSubmittedReturn": "Submitted return items cannot be edited."
+        "cannotEditSubmittedReturn": "Submitted return items cannot be edited.",
+        "failedToIssueMaterial": "Failed to issue material.",
+        "failedToFetchDetails": "Failed to fetch material request details.",
+        "issueQtyExceedsPending": "Issue quantity cannot exceed pending quantity."
     },
     "common": {
         "success": "Record saved successfully.",
+        "selectedMaterial": "Selected material",
         "materialConsumed": "Material consumed successfully.",
         "materialIssued": "Material issued successfully.",
         "materialReturned": "Material returned successfully.",

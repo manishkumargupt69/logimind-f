@@ -12,6 +12,17 @@
         </div>
         
         <div class="col-span-12 sm:col-span-6 md:col-span-3 form-field">
+            <label class="form-label">{{ t('label.requestType', 'Request Type') }} *</label>
+            <p-select formControlName="requestType" [options]="requestTypeOptions"
+                optionLabel="label" optionValue="value"
+                [placeholder]="t('placeholder.selectRequestType', 'Select Request Type')"
+                [disabled]="isReadOnly" appendTo="body" class="w-full"></p-select>
+            <small class="p-error" *ngIf="form.controls.requestType.touched && form.controls.requestType.invalid">
+                {{ t('errorMessages.requestTypeRequired', 'Request Type is required.') }}
+            </small>
+        </div>
+
+        <div class="col-span-12 sm:col-span-6 md:col-span-3 form-field">
             <label class="form-label">{{ t('label.department', 'Department') }} *</label>
             <app-lazy-dropdown formControlName="departmentId" [endpoint]="endpoints.department" [payload]="payloads.department"
                 optionLabel="nameCode" optionValue="id" labelField="nameCode"
@@ -36,12 +47,18 @@
         </div>
 
         <div class="col-span-12 sm:col-span-6 md:col-span-3 form-field">
-            <label class="form-label">{{ t('label.vehicle', 'Vehicle') }}</label>
+            <label class="form-label">
+                {{ t('label.vehicle', 'Vehicle') }}
+                <span *ngIf="isVehicleRequired">*</span>
+            </label>
             <app-lazy-dropdown formControlName="vehicleId" [endpoint]="endpoints.vehicle" [payload]="payloads.vehicle"
                 optionLabel="vehicleNumber" optionValue="id" labelField="vehicleNumber"
                 [placeholder]="t('placeholder.selectVehicle', 'Select Vehicle')"
                 [selectedOptionData]="selected.vehicle" (optionSelect)="selected.vehicle = $event"
                 [readonly]="isReadOnly"></app-lazy-dropdown>
+            <small class="p-error" *ngIf="form.controls.vehicleId.touched && form.controls.vehicleId.invalid">
+                {{ t('errorMessages.vehicleRequired', 'Vehicle is required.') }}
+            </small>
         </div>
 
         <div class="col-span-12 form-field">
@@ -121,6 +138,26 @@
                 <div class="col-span-12 sm:col-span-6 xl:col-span-3 form-field">
                     <label class="form-label">{{ t('label.uom', 'UOM') }}</label>
                     <input pInputText formControlName="uom" [placeholder]="t('label.uom', 'UOM')" class="w-full" readonly />
+                </div>
+
+                <div class="col-span-12 sm:col-span-6 xl:col-span-3 form-field">
+                    <label class="form-label">{{ t('label.stockStatus', 'Stock Status') }}</label>
+                    <app-lazy-dropdown formControlName="stockStatusId" [endpoint]="endpoints.stockStatus"
+                        [payload]="payloads.stockStatus" optionLabel="nameCode" optionValue="id" labelField="nameCode"
+                        [placeholder]="t('placeholder.selectStockStatus', 'Select Stock Status')"
+                        [selectedOptionData]="detailForm.get('stockStatusOption')?.value"
+                        (optionSelect)="onDetailStockStatusSelected($event)"
+                        [readonly]="isReadOnly"></app-lazy-dropdown>
+                </div>
+
+                <div class="col-span-12 sm:col-span-6 xl:col-span-3 form-field">
+                    <label class="form-label">{{ t('label.inventoryStatus', 'Inventory Status') }}</label>
+                    <app-lazy-dropdown formControlName="inventoryStatusId" [endpoint]="endpoints.inventoryStatus"
+                        [payload]="payloads.inventoryStatus" optionLabel="nameCode" optionValue="id" labelField="nameCode"
+                        [placeholder]="t('placeholder.selectInventoryStatus', 'Select Inventory Status')"
+                        [selectedOptionData]="detailForm.get('inventoryStatusOption')?.value"
+                        (optionSelect)="onDetailInventoryStatusSelected($event)"
+                        [readonly]="isReadOnly"></app-lazy-dropdown>
                 </div>
 
                 <div class="col-span-12 sm:col-span-6 xl:col-span-3 form-field">

@@ -1,439 +1,312 @@
 <div class="card w-full mt-1.5 p-4">
-  <p-tabView [(activeIndex)]="activeTabIndex" (onChange)="onTabChange($event)">
-
-    <!-- Material Pending Tab -->
-    <p-tabPanel [header]="t('tabs.materialPending', 'Material Pending')">
-      <app-master-list [tableKey]="'MATERIAL-AGAINST-JS'" [rowData]="pendingRowData" [defaultColDef]="defaultColDef"
-        [gridOptions]="gridOptions" [totalItems]="pendingTotalItems" [page]="pendingLastPayload.page"
-        [limit]="pendingLastPayload.limit" (add)="addData()" (edit)="editData($event)" (delete)="confirmDelete($event)"
-        (view)="viewData($event)" [showActionToolbar]="true" [showGlobalSearch]="true" [showExportButtons]="true"
-        [showPagination]="true" [exportFn]="pendingExportFn" (payloadChange)="onPendingTablePayload($event)"
-        [showAdd]="false" [showEdit]="false" [showDelete]="false" [showView]="false" [moduleName]="moduleName"
-        [componentName]="componentName" (selectionChange)="onPendingSelectionChange($event)" [button1Show]="true"
-        [button1Label]="t('buttons.issueMaterial', 'Issue Material')" button1Icon="pi pi-check"
-        [button1Enable]="pendingLastSelectedRows.length >= 1" (button1Function)="onIssueMaterial($event)">
-      </app-master-list>
-    </p-tabPanel>
-
-    <!-- Material Complete Tab -->
-    <p-tabPanel [header]="t('tabs.materialComplete', 'Material Complete')">
-      <app-master-list [tableKey]="'MATERIAL-AGAINST-JS'" [rowData]="completeRowData" [defaultColDef]="defaultColDef"
-        [gridOptions]="gridOptions" [totalItems]="completeTotalItems" [page]="completeLastPayload.page"
-        [limit]="completeLastPayload.limit" (delete)="confirmDelete($event)" (view)="viewData($event)"
-        [showActionToolbar]="true" [showGlobalSearch]="true" [showExportButtons]="true" [showPagination]="true"
-        [exportFn]="completeExportFn" (payloadChange)="onCompleteTablePayload($event)" [showAdd]="false"
-        [showEdit]="false" [showDelete]="false" [showView]="false" [moduleName]="moduleName"
-        [componentName]="componentName" (selectionChange)="onCompleteSelectionChange($event)" [button1Show]="false">
-      </app-master-list>
-    </p-tabPanel>
-
-    <!-- Material Return Tab -->
-    <p-tabPanel [header]="t('tabs.materialReturn', 'Material Return')">
-      <app-master-list [tableKey]="'MATERIAL-AGAINST-JS'" [rowData]="returnRowData" [defaultColDef]="defaultColDef"
-        [gridOptions]="gridOptions" [totalItems]="returnTotalItems" [page]="returnLastPayload.page"
-        [limit]="returnLastPayload.limit" (delete)="confirmDelete($event)" (view)="viewData($event)"
-        [showActionToolbar]="true" [showGlobalSearch]="true" [showExportButtons]="true" [showPagination]="true"
-        [exportFn]="returnExportFn" (payloadChange)="onReturnTablePayload($event)" [showAdd]="false" [showEdit]="false"
-        [showDelete]="false" [showView]="false" [moduleName]="moduleName" [componentName]="componentName"
-        (selectionChange)="onReturnSelectionChange($event)" [button1Show]="true"
-        [button1Label]="t('buttons.returnMaterial', 'Return Material')" button1Icon="pi pi-undo"
-        [button1Enable]="isReturnButtonEnabled()" (button1Function)="onReturnMaterial($event)"
-        [button2Show]="true" [button2Label]="t('buttons.consumeMaterial', 'Consume Material')" button2Icon="pi pi-check-square"
-        [button2Enable]="isConsumeButtonEnabled()" (button2Function)="onConsumeMaterial($event)">
-      </app-master-list>
-    </p-tabPanel>
-
-  </p-tabView>
+  <app-master-list
+    [tableKey]="'MATERIAL-AGAINST-JS'"
+    [rowData]="rowData"
+    [defaultColDef]="defaultColDef"
+    [gridOptions]="gridOptions"
+    [totalItems]="totalItems"
+    [page]="lastPayload.page"
+    [limit]="lastPayload.limit"
+    (view)="viewData($event)"
+    [showActionToolbar]="true"
+    [showGlobalSearch]="true"
+    [showExportButtons]="true"
+    [showPagination]="true"
+    [exportFn]="exportFn"
+    (payloadChange)="onTablePayload($event)"
+    [showAdd]="false"
+    [showEdit]="false"
+    [showDelete]="false"
+    [showView]="false"
+    [moduleName]="moduleName"
+    [componentName]="componentName"
+    (selectionChange)="onSelectionChange($event)"
+    [button1Show]="true"
+    [button1Label]="t('buttons.issueMaterial', 'Issue Material')"
+    button1Icon="pi pi-check"
+    [button1Enable]="selectedRows.length >= 1"
+    (button1Function)="onIssueMaterial($event)">
+  </app-master-list>
 </div>
 
 <p-confirmDialog></p-confirmDialog>
 
-<!-- Issue Material Dialog -->
-<p-dialog [(visible)]="showIssueDialog" [header]="t('dialogs.issueMaterial', 'Issue Material')" [modal]="true"
-  [style]="{width: '500px'}">
-  <div class="flex flex-col gap-4 py-2" *ngIf="selectedMaterialForIssue">
+<!-- MR Details Modal Dialog -->
+<p-dialog
+  [(visible)]="showMrDetailsModal"
+  [header]="(t('dialogs.mrDetails', 'Material Request Details')) + (mrDetails?.mrNumber ? ' - ' + mrDetails.mrNumber : '')"
+  [modal]="true"
+  [style]="{ width: '92vw', maxWidth: '1280px' }"
+  [draggable]="false"
+  [resizable]="false"
+  [dismissableMask]="true"
+  (onHide)="onCloseDetailsModal()">
 
-    <!-- Item Counter & Navigation Header -->
-    <div class="flex items-center justify-between bg-blue-50 border border-blue-200 px-3 py-2 rounded-md" *ngIf="issueItemsList.length > 1">
-      <span class="text-xs font-semibold text-blue-800">
-        {{ t('label.item', 'Item') }} {{ currentIssueIndex + 1 }} {{ t('common.of', 'of') }} {{ issueItemsList.length }}
-      </span>
-      <div class="flex items-center gap-1">
-        <button pButton type="button" icon="pi pi-chevron-left" [label]="t('buttons.previous', 'Previous')"
-          class="p-button-text p-button-sm text-xs py-1 px-2"
-          [disabled]="currentIssueIndex === 0 || isSubmitting"
-          (click)="onPreviousIssueItem()"></button>
-        <button pButton type="button" icon="pi pi-chevron-right" iconPos="right" [label]="t('buttons.next', 'Next')"
-          class="p-button-text p-button-sm text-xs py-1 px-2"
-          [disabled]="currentIssueIndex === issueItemsList.length - 1 || isSubmitting"
-          (click)="onNextIssueItem()"></button>
-      </div>
-    </div>
-
-    <!-- Details Grid -->
-    <div class="grid grid-cols-12 gap-y-2 text-sm bg-gray-50 p-4 rounded-md border border-gray-200 text-gray-800">
-      <div class="col-span-5 font-medium text-gray-600">{{ t('label.jobSheetNumber', 'Job Sheet No') }}</div>
-      <div class="col-span-1 text-center">:</div>
-      <div class="col-span-6 font-semibold">{{ selectedMaterialForIssue.jobSheet?.jobSheetNumber || selectedMaterialForIssue.jobSheetNumber || '' }}</div>
-
-      <div class="col-span-5 font-medium text-gray-600">{{ t('label.itemCode', 'Item Code') }}</div>
-      <div class="col-span-1 text-center">:</div>
-      <div class="col-span-6 font-semibold">{{ selectedMaterialForIssue.item?.itemCode || selectedMaterialForIssue.itemCode || '' }}</div>
-
-      <div class="col-span-5 font-medium text-gray-600">{{ t('label.itemName', 'Item Name') }}</div>
-      <div class="col-span-1 text-center">:</div>
-      <div class="col-span-6 font-semibold">{{ selectedMaterialForIssue.item?.itemName || selectedMaterialForIssue.itemName || '' }}</div>
-
-      <div class="col-span-5 font-medium text-gray-600">{{ t('label.uom', 'UOM') }}</div>
-      <div class="col-span-1 text-center">:</div>
-      <div class="col-span-6 font-semibold">{{ getUomDisplay(selectedMaterialForIssue) }}</div>
-
-      <div class="col-span-5 font-medium text-gray-600">{{ t('label.inventoryStatus', 'Inventory Status') }}</div>
-      <div class="col-span-1 text-center">:</div>
-      <div class="col-span-6 font-semibold">{{ getInventoryStatusDisplay(selectedMaterialForIssue) }}</div>
-
-      <div class="col-span-5 font-medium text-gray-600">{{ t('label.stockStatus', 'Stock Status') }}</div>
-      <div class="col-span-1 text-center">:</div>
-      <div class="col-span-6 font-semibold">{{ getStockStatusDisplay(selectedMaterialForIssue) }}</div>
-
-      <div class="col-span-5 font-medium text-gray-600">{{ t('label.approvedQty', 'Approved Qty') }}</div>
-      <div class="col-span-1 text-center">:</div>
-      <div class="col-span-6 font-semibold">{{ selectedMaterialForIssue.approvedQty || 0 }}</div>
-
-      <div class="col-span-5 font-medium text-gray-600">{{ t('label.issuedQty', 'Issued Qty') }}</div>
-      <div class="col-span-1 text-center">:</div>
-      <div class="col-span-6 font-semibold">{{ selectedMaterialForIssue.issuedQty || 0 }}</div>
-
-      <div class="col-span-5 font-medium text-gray-600">{{ t('label.pendingQty', 'Pending Qty') }}</div>
-      <div class="col-span-1 text-center">:</div>
-      <div class="col-span-6 font-semibold">{{ selectedMaterialForIssue.pendingQty ?? ((selectedMaterialForIssue.approvedQty || 0) - (selectedMaterialForIssue.issuedQty || 0)) }}</div>
-
-      <div class="col-span-5 font-medium text-gray-600">{{ t('label.stockQuantity', 'Stock Quantity') }}</div>
-      <div class="col-span-1 text-center">:</div>
-      <div class="col-span-6 font-semibold">
-        <span
-          class="px-2 py-0.5 bg-green-100 text-green-800 rounded border border-green-200 inline-block font-semibold">
-          {{ inventoryStockQty }}
-        </span>
-      </div>
-    </div>
-
-    <!-- Input Fields -->
-    <div class="flex flex-col gap-2 mt-2">
-      <label class="font-medium text-gray-700">{{ t('label.issueQty', 'Issue Qty') }} <span
-          class="text-red-500">*</span></label>
-      <p-inputNumber [(ngModel)]="issueQty" (ngModelChange)="onIssueQtyChange()" [min]="0" [placeholder]="t('placeholder.qtyPlaceholder', 'e.g. 1')"
-        class="w-full" styleClass="w-full"></p-inputNumber>
-    </div>
-
-    <!-- Serial Numbers (if item requires serial number) -->
-    <div class="flex flex-col gap-2" *ngIf="requiresSerialNumber(selectedMaterialForIssue) && issueQty && issueQty > 0">
-      <label class="font-medium text-gray-700">
-        {{ t('label.serialNumbers', 'Serial Numbers') }} <span class="text-red-500">*</span>
-      </label>
-      <div class="flex items-center justify-between p-3 bg-gray-50 border border-gray-200 rounded-md">
-        <div class="flex flex-col">
-          <span class="text-sm font-semibold text-gray-800">
-            {{ issueSerialNos.length }} / {{ issueQty }} {{ t('label.serialsEntered', 'Serial Numbers Entered') }}
-          </span>
-        </div>
-        <button pButton type="button"
-          [label]="issueSerialNos.length === issueQty ? t('buttons.editSerials', 'Edit Serials') : t('buttons.addSerials', 'Add Serials')"
-          icon="pi pi-list" class="p-button-outlined p-button-sm" (click)="openIssueSerialDialog()"></button>
-      </div>
-    </div>
-
-    <div class="flex flex-col gap-2">
-      <label class="font-medium text-gray-700">{{ t('label.remarks', 'Remarks') }}</label>
-      <textarea pTextarea [(ngModel)]="issueRemarks" [placeholder]="t('placeholder.enterRemarks', 'Enter Remarks')"
-        rows="3" class="w-full"></textarea>
-    </div>
+  <!-- Loading State -->
+  <div *ngIf="isLoadingDetails" class="flex flex-col items-center justify-center py-12">
+    <i class="pi pi-spin pi-spinner text-3xl text-blue-600 mb-3"></i>
+    <span class="text-sm text-gray-600 dark:text-gray-300">{{ t('common.loading', 'Loading details...') }}</span>
   </div>
 
-  <ng-template pTemplate="footer">
-    <div class="flex justify-between items-center w-full">
-      <div class="flex gap-2" *ngIf="issueItemsList.length > 1">
-        <button pButton type="button" [label]="t('buttons.previous', 'Previous')" icon="pi pi-chevron-left"
-          class="p-button-outlined p-button-secondary" (click)="onPreviousIssueItem()"
-          [disabled]="currentIssueIndex === 0 || isSubmitting"></button>
-        <button pButton type="button" [label]="t('buttons.next', 'Next')" icon="pi pi-chevron-right" iconPos="right"
-          class="p-button-outlined p-button-secondary" (click)="onNextIssueItem()"
-          [disabled]="currentIssueIndex === issueItemsList.length - 1 || isSubmitting"></button>
-      </div>
-      <div *ngIf="issueItemsList.length <= 1"></div>
-      <div class="flex gap-2">
-        <button pButton type="button" [label]="t('buttons.cancel', 'Cancel')" icon="pi pi-times"
-          class="p-button-secondary" (click)="showIssueDialog = false" [disabled]="isSubmitting"></button>
-        <button pButton type="button" [label]="t('buttons.submit', 'Submit')" icon="pi pi-check" class="p-button-primary"
-          (click)="confirmIssue()" [loading]="isSubmitting"></button>
-      </div>
-    </div>
-  </ng-template>
-</p-dialog>
-
-<!-- Return Material Dialog -->
-<p-dialog [(visible)]="showReturnDialog" [header]="t('dialogs.returnMaterial', 'Return Material')" [modal]="true"
-  [style]="{width: '500px'}">
-  <div class="flex flex-col gap-4 py-2" *ngIf="selectedMaterialForReturn">
-
-    <!-- Item Counter & Navigation Header -->
-    <div class="flex items-center justify-between bg-blue-50 border border-blue-200 px-3 py-2 rounded-md" *ngIf="returnItemsList.length > 1">
-      <span class="text-xs font-semibold text-blue-800">
-        {{ t('label.item', 'Item') }} {{ currentReturnIndex + 1 }} {{ t('common.of', 'of') }} {{ returnItemsList.length }}
-      </span>
-      <div class="flex items-center gap-1">
-        <button pButton type="button" icon="pi pi-chevron-left" [label]="t('buttons.previous', 'Previous')"
-          class="p-button-text p-button-sm text-xs py-1 px-2"
-          [disabled]="currentReturnIndex === 0 || isSubmittingReturn"
-          (click)="onPreviousReturnItem()"></button>
-        <button pButton type="button" icon="pi pi-chevron-right" iconPos="right" [label]="t('buttons.next', 'Next')"
-          class="p-button-text p-button-sm text-xs py-1 px-2"
-          [disabled]="currentReturnIndex === returnItemsList.length - 1 || isSubmittingReturn"
-          (click)="onNextReturnItem()"></button>
-      </div>
-    </div>
-
-    <!-- Details Grid -->
-    <div class="grid grid-cols-12 gap-y-2 text-sm bg-gray-50 p-4 rounded-md border border-gray-200 text-gray-800">
-      <div class="col-span-5 font-medium text-gray-600">{{ t('label.jobSheetNumber', 'Job Sheet No') }}</div>
-      <div class="col-span-1 text-center">:</div>
-      <div class="col-span-6 font-semibold">{{ selectedMaterialForReturn.jobSheet?.jobSheetNumber || selectedMaterialForReturn.jobSheetNumber || '' }}</div>
-
-      <div class="col-span-5 font-medium text-gray-600">{{ t('label.itemCode', 'Item Code') }}</div>
-      <div class="col-span-1 text-center">:</div>
-      <div class="col-span-6 font-semibold">{{ selectedMaterialForReturn.item?.itemCode || selectedMaterialForReturn.itemCode || '' }}</div>
-
-      <div class="col-span-5 font-medium text-gray-600">{{ t('label.itemName', 'Item Name') }}</div>
-      <div class="col-span-1 text-center">:</div>
-      <div class="col-span-6 font-semibold">{{ selectedMaterialForReturn.item?.itemName || selectedMaterialForReturn.itemName || '' }}</div>
-
-      <div class="col-span-5 font-medium text-gray-600">{{ t('label.uom', 'UOM') }}</div>
-      <div class="col-span-1 text-center">:</div>
-      <div class="col-span-6 font-semibold">{{ getUomDisplay(selectedMaterialForReturn) }}</div>
-
-      <div class="col-span-5 font-medium text-gray-600">{{ t('label.inventoryStatus', 'Inventory Status') }}</div>
-      <div class="col-span-1 text-center">:</div>
-      <div class="col-span-6 font-semibold">{{ getInventoryStatusDisplay(selectedMaterialForReturn) }}</div>
-
-      <div class="col-span-5 font-medium text-gray-600">{{ t('label.stockStatus', 'Stock Status') }}</div>
-      <div class="col-span-1 text-center">:</div>
-      <div class="col-span-6 font-semibold">{{ getStockStatusDisplay(selectedMaterialForReturn) }}</div>
-
-      <div class="col-span-5 font-medium text-gray-600">{{ t('label.issuedQty', 'Issued Qty') }}</div>
-      <div class="col-span-1 text-center">:</div>
-      <div class="col-span-6 font-semibold">{{ selectedMaterialForReturn.issuedQty || 0 }}</div>
-
-      <div class="col-span-5 font-medium text-gray-600">{{ t('label.consumedQty', 'Consumed Qty') }}</div>
-      <div class="col-span-1 text-center">:</div>
-      <div class="col-span-6 font-semibold">{{ selectedMaterialForReturn.consumedQty || 0 }}</div>
-
-      <div class="col-span-5 font-medium text-gray-600">{{ t('label.toBeReturnedQty', 'To Be Returned Qty') }}</div>
-      <div class="col-span-1 text-center">:</div>
-      <div class="col-span-6 font-semibold font-bold text-blue-700">
-        {{ selectedMaterialForReturn.toBeReturnedQty || 0 }}
+  <!-- Content State -->
+  <div *ngIf="!isLoadingDetails && mrDetails" class="flex flex-col gap-4 py-2">
+    <!-- Header Details Card -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 bg-gray-50 dark:bg-gray-800/50 p-4 rounded-lg border border-gray-200 dark:border-gray-700 text-sm">
+      <div class="flex flex-col">
+        <span class="text-xs font-semibold text-gray-500 dark:text-gray-400">{{ t('label.mrNumber', 'MR Number') }}</span>
+        <span class="font-semibold text-gray-900 dark:text-gray-100 mt-0.5">{{ mrDetails.mrNumber || '—' }}</span>
       </div>
 
-      <div class="col-span-5 font-medium text-gray-600">{{ t('label.stockQuantity', 'Stock Quantity') }}</div>
-      <div class="col-span-1 text-center">:</div>
-      <div class="col-span-6 font-semibold">
-        <span
-          class="px-2 py-0.5 bg-green-100 text-green-800 rounded border border-green-200 inline-block font-semibold">
-          {{ inventoryStockQty }}
+      <div class="flex flex-col">
+        <span class="text-xs font-semibold text-gray-500 dark:text-gray-400">{{ t('label.mrDate', 'MR Date') }}</span>
+        <span class="font-semibold text-gray-900 dark:text-gray-100 mt-0.5">{{ mrDetails.mrDate || '—' }}</span>
+      </div>
+
+      <div class="flex flex-col">
+        <span class="text-xs font-semibold text-gray-500 dark:text-gray-400">{{ t('label.requestType', 'Request Type') }}</span>
+        <span class="font-semibold text-gray-900 dark:text-gray-100 mt-0.5">{{ mrDetails.requestType || '—' }}</span>
+      </div>
+
+      <div class="flex flex-col">
+        <span class="text-xs font-semibold text-gray-500 dark:text-gray-400">{{ t('label.vehicleNumber', 'Vehicle Number') }}</span>
+        <span class="font-semibold text-gray-900 dark:text-gray-100 mt-0.5">{{ mrDetails.vehicle?.vehicleNumber || mrDetails.vehicleNumber || '—' }}</span>
+      </div>
+
+      <div class="flex flex-col">
+        <span class="text-xs font-semibold text-gray-500 dark:text-gray-400">{{ t('label.department', 'Department') }}</span>
+        <span class="font-semibold text-gray-900 dark:text-gray-100 mt-0.5">{{ mrDetails.department?.name || mrDetails.department?.nameCode || '—' }}</span>
+      </div>
+
+      <div class="flex flex-col">
+        <span class="text-xs font-semibold text-gray-500 dark:text-gray-400">{{ t('label.store', 'Store') }}</span>
+        <span class="font-semibold text-gray-900 dark:text-gray-100 mt-0.5">{{ mrDetails.store?.storeName || '—' }}</span>
+      </div>
+
+      <div class="flex flex-col">
+        <span class="text-xs font-semibold text-gray-500 dark:text-gray-400">{{ t('label.status', 'Status') }}</span>
+        <span class="mt-0.5 inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300 w-fit">
+          {{ mrDetails.status?.codeValue || mrDetails.status || '—' }}
         </span>
       </div>
+
+      <div class="flex flex-col">
+        <span class="text-xs font-semibold text-gray-500 dark:text-gray-400">{{ t('label.remarks', 'Remarks') }}</span>
+        <span class="font-semibold text-gray-900 dark:text-gray-100 mt-0.5">{{ mrDetails.remarks || '—' }}</span>
+      </div>
     </div>
 
-    <!-- Input Fields -->
+    <!-- Summary Metrics Cards -->
+    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+      <div class="p-3 bg-blue-50/70 dark:bg-blue-950/30 rounded-lg border border-blue-200 dark:border-blue-900/40 flex flex-col">
+        <span class="text-xs text-blue-700 dark:text-blue-300 font-medium">{{ t('label.totalRequestedQty', 'Total Requested') }}</span>
+        <span class="text-lg font-bold text-blue-900 dark:text-blue-100 mt-0.5">{{ mrDetails.totalRequestedQty ?? 0 }}</span>
+      </div>
+
+      <div class="p-3 bg-emerald-50/70 dark:bg-emerald-950/30 rounded-lg border border-emerald-200 dark:border-emerald-900/40 flex flex-col">
+        <span class="text-xs text-emerald-700 dark:text-emerald-300 font-medium">{{ t('label.totalApprovedQty', 'Total Approved') }}</span>
+        <span class="text-lg font-bold text-emerald-900 dark:text-emerald-100 mt-0.5">{{ mrDetails.totalApprovedQty ?? 0 }}</span>
+      </div>
+
+      <div class="p-3 bg-indigo-50/70 dark:bg-indigo-950/30 rounded-lg border border-indigo-200 dark:border-indigo-900/40 flex flex-col">
+        <span class="text-xs text-indigo-700 dark:text-indigo-300 font-medium">{{ t('label.totalIssuedQty', 'Total Issued') }}</span>
+        <span class="text-lg font-bold text-indigo-900 dark:text-indigo-100 mt-0.5">{{ mrDetails.totalIssuedQty ?? 0 }}</span>
+      </div>
+
+      <div class="p-3 bg-amber-50/70 dark:bg-amber-950/30 rounded-lg border border-amber-200 dark:border-amber-900/40 flex flex-col">
+        <span class="text-xs text-amber-700 dark:text-amber-300 font-medium">{{ t('label.totalConsumedQty', 'Total Consumed') }}</span>
+        <span class="text-lg font-bold text-amber-900 dark:text-amber-100 mt-0.5">{{ mrDetails.totalConsumedQty ?? 0 }}</span>
+      </div>
+
+      <div class="p-3 bg-purple-50/70 dark:bg-purple-950/30 rounded-lg border border-purple-200 dark:border-purple-900/40 flex flex-col">
+        <span class="text-xs text-purple-700 dark:text-purple-300 font-medium">{{ t('label.totalReturnedQty', 'Total Returned') }}</span>
+        <span class="text-lg font-bold text-purple-900 dark:text-purple-100 mt-0.5">{{ mrDetails.totalReturnedQty ?? 0 }}</span>
+      </div>
+    </div>
+
+    <!-- Materials Table Section -->
     <div class="flex flex-col gap-2 mt-2">
-      <label class="font-medium text-gray-700">{{ t('label.returnedQty', 'Returned Qty') }} <span
-          class="text-red-500">*</span></label>
-      <p-inputNumber [(ngModel)]="returnedQty" (ngModelChange)="onReturnedQtyChange()" [min]="0"
-        [placeholder]="t('placeholder.qtyPlaceholder', 'e.g. 1')"
-        class="w-full" styleClass="w-full" [ngClass]="{'ng-invalid ng-dirty': !!getReturnQtyError()}"></p-inputNumber>
-      <small class="text-red-500 text-xs mt-1" *ngIf="getReturnQtyError()">
-        {{ getReturnQtyError() }}
-      </small>
-    </div>
-
-    <!-- Serial Numbers (if item requires serial number) -->
-    <div class="flex flex-col gap-2" *ngIf="requiresSerialNumber(selectedMaterialForReturn) && returnedQty && returnedQty > 0">
-      <label class="font-medium text-gray-700">
-        {{ t('label.serialNumbers', 'Serial Numbers') }} <span class="text-red-500">*</span>
-      </label>
-      <div class="flex items-center justify-between p-3 bg-gray-50 border border-gray-200 rounded-md">
-        <div class="flex flex-col">
-          <span class="text-sm font-semibold text-gray-800">
-            {{ returnSerialNos.length }} / {{ returnedQty }} {{ t('label.serialsEntered', 'Serial Numbers Entered') }}
-          </span>
-        </div>
-        <button pButton type="button"
-          [label]="returnSerialNos.length === returnedQty ? t('buttons.editSerials', 'Edit Serials') : t('buttons.addSerials', 'Add Serials')"
-          icon="pi pi-list" class="p-button-outlined p-button-sm" (click)="openReturnSerialDialog()"></button>
+      <div class="flex items-center justify-between">
+        <span class="text-base font-semibold text-gray-800 dark:text-gray-200">
+          {{ t('label.requestedMaterials', 'Requested Materials') }} ({{ materialItems.length }})
+        </span>
       </div>
-    </div>
 
-    <div class="flex flex-col gap-2">
-      <label class="font-medium text-gray-700">{{ t('label.remarks', 'Remarks') }}</label>
-      <textarea pTextarea [(ngModel)]="returnRemarks" [placeholder]="t('placeholder.enterRemarks', 'Enter Remarks')"
-        rows="3" class="w-full"></textarea>
-    </div>
-  </div>
+      <app-sortable-filter-table
+        [data]="materialItems"
+        [columns]="materialColumns"
+        [actionTemplate]="materialActionTpl"
+        [actionHeader]="t('label.action', 'Action')"
+        [frozenActionColumn]="true"
+        [emptyMessage]="t('label.noMaterialsFound', 'No materials found for this request.')"
+        [paginator]="materialItems.length > 10"
+        [rows]="10"
+        [rowsPerPageOptions]="[10, 20, 50]">
+      </app-sortable-filter-table>
 
-  <ng-template pTemplate="footer">
-    <div class="flex justify-between items-center w-full">
-      <div class="flex gap-2" *ngIf="returnItemsList.length > 1">
-        <button pButton type="button" [label]="t('buttons.previous', 'Previous')" icon="pi pi-chevron-left"
-          class="p-button-outlined p-button-secondary" (click)="onPreviousReturnItem()"
-          [disabled]="currentReturnIndex === 0 || isSubmittingReturn"></button>
-        <button pButton type="button" [label]="t('buttons.next', 'Next')" icon="pi pi-chevron-right" iconPos="right"
-          class="p-button-outlined p-button-secondary" (click)="onNextReturnItem()"
-          [disabled]="currentReturnIndex === returnItemsList.length - 1 || isSubmittingReturn"></button>
-      </div>
-      <div *ngIf="returnItemsList.length <= 1"></div>
-      <div class="flex gap-2">
-        <button pButton type="button" [label]="t('buttons.cancel', 'Cancel')" icon="pi pi-times"
-          class="p-button-secondary" (click)="showReturnDialog = false" [disabled]="isSubmittingReturn"></button>
-        <button pButton type="button" [label]="t('buttons.submit', 'Submit')" icon="pi pi-check" class="p-button-primary"
-          (click)="confirmReturn()" [loading]="isSubmittingReturn" [disabled]="isReturnSubmitDisabled()"></button>
-      </div>
-    </div>
-  </ng-template>
-</p-dialog>
-
-<!-- Inline Remarks / Issue Dialog -->
-<p-dialog [(visible)]="showInlineRemarksDialog" [header]="inlinePendingPayload?.requiresSerial ? t('dialogs.issueMaterialDetails', 'Issue Material Details') : t('dialogs.inlineRemarks', 'Provide Remarks')" [modal]="true"
-  [style]="{width: '450px'}" (onHide)="cancelInlineRemarks()">
-  <div class="flex flex-col gap-4 py-2" *ngIf="inlinePendingPayload">
-
-    <!-- Summary Details for Inline Issue -->
-    <div *ngIf="inlinePendingPayload.requiresSerial" class="grid grid-cols-12 gap-y-2 text-sm bg-gray-50 p-3 rounded-md border border-gray-200 text-gray-800">
-      <div class="col-span-5 font-medium text-gray-600">{{ t('label.itemCode', 'Item Code') }}</div>
-      <div class="col-span-1 text-center">:</div>
-      <div class="col-span-6 font-semibold">{{ inlinePendingPayload.row?.item?.itemCode || inlinePendingPayload.row?.itemCode || '' }}</div>
-
-      <div class="col-span-5 font-medium text-gray-600">{{ t('label.itemName', 'Item Name') }}</div>
-      <div class="col-span-1 text-center">:</div>
-      <div class="col-span-6 font-semibold">{{ inlinePendingPayload.row?.item?.itemName || inlinePendingPayload.row?.itemName || '' }}</div>
-
-      <div class="col-span-5 font-medium text-gray-600">{{ t('label.issueQty', 'Issue Qty') }}</div>
-      <div class="col-span-1 text-center">:</div>
-      <div class="col-span-6 font-semibold font-bold text-blue-700">{{ inlinePendingPayload.deltaQty }}</div>
-    </div>
-
-    <div class="flex flex-col gap-2">
-      <label class="font-medium text-gray-700">
-        {{ t('label.remarks', 'Remarks') }}
-        <span *ngIf="inlinePendingPayload.requiresRemarks" class="text-red-500">*</span>
-      </label>
-      <textarea pTextarea [(ngModel)]="inlineRemarks" [placeholder]="t('placeholder.enterRemarks', 'Enter Remarks')"
-        rows="3" class="w-full"></textarea>
+      <ng-template #materialActionTpl let-item>
+        <button
+          pButton
+          type="button"
+          [label]="t('buttons.issue', 'Issue')"
+          icon="pi pi-check"
+          class="p-button-sm p-button-primary"
+          [disabled]="(item.approvedQty ?? 0) <= (item.issuedQty ?? 0)"
+          (click)="onIssueSingleMaterial(item)"
+          [pTooltip]="(item.approvedQty ?? 0) <= (item.issuedQty ?? 0) ? t('tooltips.alreadyFullyIssued', 'Already fully issued') : t('tooltips.issueThisMaterial', 'Issue this material')"
+          tooltipPosition="left">
+        </button>
+      </ng-template>
     </div>
   </div>
 
   <ng-template pTemplate="footer">
     <div class="flex justify-end gap-2">
-      <button pButton type="button" [label]="t('buttons.cancel', 'Cancel')" icon="pi pi-times"
-        class="p-button-secondary" (click)="cancelInlineRemarks()"></button>
-      <button pButton type="button" [label]="t('buttons.submit', 'Submit')" icon="pi pi-check" class="p-button-primary"
-        (click)="confirmInlineRemarks()"></button>
+      <button
+        pButton
+        type="button"
+        [label]="t('buttons.close', 'Close')"
+        icon="pi pi-times"
+        class="p-button-secondary"
+        (click)="showMrDetailsModal = false">
+      </button>
     </div>
   </ng-template>
 </p-dialog>
 
-<!-- Common Serial Number Dialog Component -->
-<app-serial-no-dialog
-  [visible]="serialDialogVisible"
-  [title]="t('dialogs.addSerialNumbers', 'Add Serial Numbers')"
-  [serialQty]="serialQty"
-  [initialSerials]="initialSerials"
-  [readonly]="false"
-  (onClose)="closeSerialDialog()"
-  (onSave)="saveSerials($event)">
-</app-serial-no-dialog>
+<!-- Issue Single Material Dialog -->
+<p-dialog
+  [(visible)]="showIssueItemModal"
+  [header]="t('dialogs.issueMaterial', 'Issue Material')"
+  [modal]="true"
+  [style]="{ width: '540px' }"
+  [draggable]="false"
+  [resizable]="false"
+  [dismissableMask]="false">
 
-<!-- Consume Material Dialog -->
-<p-dialog [(visible)]="showConsumeDialog" [header]="t('dialogs.consumeMaterial', 'Consume Material')" [modal]="true"
-  [style]="{width: '500px'}">
-  <div class="flex flex-col gap-4 py-2" *ngIf="selectedMaterialForConsume">
+  <div class="flex flex-col gap-4 py-2" *ngIf="selectedMaterialItem">
+    <!-- Selected Item Summary -->
+    <div class="grid grid-cols-12 gap-y-2 text-sm bg-gray-50 dark:bg-gray-800/50 p-4 rounded-md border border-gray-200 dark:border-gray-700 text-gray-800 dark:text-gray-200">
+      <div class="col-span-5 font-medium text-gray-500 dark:text-gray-400">{{ t('label.itemCode', 'Item Code') }}</div>
+      <div class="col-span-1 text-center">:</div>
+      <div class="col-span-6 font-semibold">{{ selectedMaterialItem.item?.itemCode || selectedMaterialItem.itemCode || '—' }}</div>
 
-    <!-- Item Counter & Navigation Header -->
-    <div class="flex items-center justify-between bg-blue-50 border border-blue-200 px-3 py-2 rounded-md" *ngIf="consumeItemsList.length > 1">
-      <span class="text-xs font-semibold text-blue-800">
-        {{ t('label.item', 'Item') }} {{ currentConsumeIndex + 1 }} {{ t('common.of', 'of') }} {{ consumeItemsList.length }}
-      </span>
-      <div class="flex items-center gap-1">
-        <button pButton type="button" icon="pi pi-chevron-left" [label]="t('buttons.previous', 'Previous')"
-          class="p-button-text p-button-sm text-xs py-1 px-2"
-          [disabled]="currentConsumeIndex === 0 || isSubmittingConsume"
-          (click)="onPreviousConsumeItem()"></button>
-        <button pButton type="button" icon="pi pi-chevron-right" iconPos="right" [label]="t('buttons.next', 'Next')"
-          class="p-button-text p-button-sm text-xs py-1 px-2"
-          [disabled]="currentConsumeIndex === consumeItemsList.length - 1 || isSubmittingConsume"
-          (click)="onNextConsumeItem()"></button>
+      <div class="col-span-5 font-medium text-gray-500 dark:text-gray-400">{{ t('label.itemName', 'Item Name') }}</div>
+      <div class="col-span-1 text-center">:</div>
+      <div class="col-span-6 font-semibold">{{ selectedMaterialItem.item?.itemName || selectedMaterialItem.itemName || '—' }}</div>
+
+      <div class="col-span-5 font-medium text-gray-500 dark:text-gray-400">{{ t('label.uom', 'UOM') }}</div>
+      <div class="col-span-1 text-center">:</div>
+      <div class="col-span-6 font-semibold">{{ selectedMaterialItem.uom || selectedMaterialItem.item?.uom || '—' }}</div>
+
+      <div class="col-span-5 font-medium text-gray-500 dark:text-gray-400">{{ t('label.stockStatus', 'Stock Status') }}</div>
+      <div class="col-span-1 text-center">:</div>
+      <div class="col-span-6 font-semibold">{{ getStockStatusDisplay(selectedMaterialItem) }}</div>
+
+      <div class="col-span-5 font-medium text-gray-500 dark:text-gray-400">{{ t('label.inventoryStatus', 'Inventory Status') }}</div>
+      <div class="col-span-1 text-center">:</div>
+      <div class="col-span-6 font-semibold">{{ getInventoryStatusDisplay(selectedMaterialItem) }}</div>
+
+      <div class="col-span-5 font-medium text-gray-500 dark:text-gray-400">{{ t('label.approvedQty', 'Approved Qty') }}</div>
+      <div class="col-span-1 text-center">:</div>
+      <div class="col-span-6 font-semibold">{{ selectedMaterialItem.approvedQty ?? 0 }}</div>
+
+      <div class="col-span-5 font-medium text-gray-500 dark:text-gray-400">{{ t('label.issuedQty', 'Issued Qty') }}</div>
+      <div class="col-span-1 text-center">:</div>
+      <div class="col-span-6 font-semibold">{{ selectedMaterialItem.issuedQty ?? 0 }}</div>
+
+      <div class="col-span-5 font-medium text-gray-500 dark:text-gray-400">{{ t('label.pendingQty', 'Pending Qty') }}</div>
+      <div class="col-span-1 text-center">:</div>
+      <div class="col-span-6 font-bold text-blue-600 dark:text-blue-400">
+        {{ (selectedMaterialItem.approvedQty ?? 0) - (selectedMaterialItem.issuedQty ?? 0) }}
       </div>
     </div>
 
-    <!-- Details Grid -->
-    <div class="grid grid-cols-12 gap-y-2 text-sm bg-gray-50 p-4 rounded-md border border-gray-200 text-gray-800">
-      <div class="col-span-5 font-medium text-gray-600">{{ t('label.jobSheetNumber', 'Job Sheet No') }}</div>
-      <div class="col-span-1 text-center">:</div>
-      <div class="col-span-6 font-semibold">{{ selectedMaterialForConsume.jobSheet?.jobSheetNumber || selectedMaterialForConsume.jobSheetNumber || '' }}</div>
-
-      <div class="col-span-5 font-medium text-gray-600">{{ t('label.itemCode', 'Item Code') }}</div>
-      <div class="col-span-1 text-center">:</div>
-      <div class="col-span-6 font-semibold">{{ selectedMaterialForConsume.item?.itemCode || selectedMaterialForConsume.itemCode || '' }}</div>
-
-      <div class="col-span-5 font-medium text-gray-600">{{ t('label.itemName', 'Item Name') }}</div>
-      <div class="col-span-1 text-center">:</div>
-      <div class="col-span-6 font-semibold">{{ selectedMaterialForConsume.item?.itemName || selectedMaterialForConsume.itemName || '' }}</div>
-
-      <div class="col-span-5 font-medium text-gray-600">{{ t('label.uom', 'UOM') }}</div>
-      <div class="col-span-1 text-center">:</div>
-      <div class="col-span-6 font-semibold">{{ getUomDisplay(selectedMaterialForConsume) }}</div>
-
-      <div class="col-span-5 font-medium text-gray-600">{{ t('label.issuedQty', 'Issued Qty') }}</div>
-      <div class="col-span-1 text-center">:</div>
-      <div class="col-span-6 font-semibold">{{ selectedMaterialForConsume.issuedQty || 0 }}</div>
-
-      <div class="col-span-5 font-medium text-gray-600">{{ t('label.consumedQty', 'Consumed Qty') }}</div>
-      <div class="col-span-1 text-center">:</div>
-      <div class="col-span-6 font-semibold">{{ selectedMaterialForConsume.consumedQty || 0 }}</div>
-
-      <div class="col-span-5 font-medium text-gray-600">{{ t('label.toBeReturnedQty', 'To Be Returned Qty') }}</div>
-      <div class="col-span-1 text-center">:</div>
-      <div class="col-span-6 font-semibold font-bold text-blue-700">{{ getConsumeToBeReturnedDisplay(selectedMaterialForConsume) }}</div>
+    <!-- Issue Quantity Input -->
+    <div class="flex flex-col gap-2">
+      <label class="font-medium text-sm text-gray-700 dark:text-gray-300">
+        {{ t('label.issueQty', 'Issue Qty') }} <span class="text-red-500">*</span>
+      </label>
+      <p-inputNumber
+        [(ngModel)]="issueQty"
+        [min]="0"
+        [placeholder]="t('placeholder.qtyPlaceholder', 'e.g. 1')"
+        class="w-full"
+        styleClass="w-full"
+        [ngClass]="{ 'ng-invalid ng-dirty': !!getIssueQtyError() }">
+      </p-inputNumber>
+      <small class="text-red-500 text-xs" *ngIf="getIssueQtyError()">
+        {{ getIssueQtyError() }}
+      </small>
     </div>
 
-    <!-- Input Fields -->
-    <div class="flex flex-col gap-2 mt-2">
-      <label class="font-medium text-gray-700">{{ t('label.consumedQty', 'Consumed Qty') }} <span
-          class="text-red-500">*</span></label>
-      <p-inputNumber [(ngModel)]="consumedQty" [min]="0"
-        [placeholder]="t('placeholder.enterConsumedQty', 'Enter consumed quantity')"
-        class="w-full" styleClass="w-full" [ngClass]="{'ng-invalid ng-dirty': !!getConsumeQtyError()}"></p-inputNumber>
-      <small class="text-red-500 text-xs mt-1" *ngIf="getConsumeQtyError()">
-        {{ getConsumeQtyError() }}
+    <!-- Serial Numbers (Only if serialNumber is true for this item) -->
+    <div class="flex flex-col gap-2" *ngIf="requiresSerialNumber(selectedMaterialItem) && issueQty && issueQty > 0">
+      <label class="font-medium text-sm text-gray-700 dark:text-gray-300">
+        {{ t('label.serialNumbers', 'Serial Numbers') }} <span class="text-red-500">*</span>
+      </label>
+      <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 rounded-md">
+        <span class="text-xs font-semibold" [ngClass]="issueSerialNos.length === issueQty ? 'text-green-700 dark:text-green-400' : 'text-amber-700 dark:text-amber-400'">
+          {{ issueSerialNos.length }} / {{ issueQty }} {{ t('label.serialsEntered', 'Serial Numbers Entered') }}
+        </span>
+        <button
+          pButton
+          type="button"
+          [label]="issueSerialNos.length === issueQty ? t('buttons.editSerials', 'Edit Serials') : t('buttons.addSerials', 'Add Serials')"
+          icon="pi pi-list"
+          class="p-button-outlined p-button-sm"
+          (click)="openSerialDialog()">
+        </button>
+      </div>
+      <small class="text-amber-600 dark:text-amber-400 text-xs" *ngIf="issueSerialNos.length !== issueQty">
+        {{ t('errorMessages.enterAllSerialNumbers', 'Please enter serial number(s) for all issued items.') }}
       </small>
+    </div>
+
+    <!-- Remarks -->
+    <div class="flex flex-col gap-2">
+      <label class="font-medium text-sm text-gray-700 dark:text-gray-300">{{ t('label.remarks', 'Remarks') }}</label>
+      <textarea
+        pTextarea
+        [(ngModel)]="issueRemarks"
+        [placeholder]="t('placeholder.enterRemarks', 'Enter Remarks')"
+        rows="3"
+        class="w-full">
+      </textarea>
     </div>
   </div>
 
   <ng-template pTemplate="footer">
-    <div class="flex justify-between items-center w-full">
-      <div class="flex gap-2" *ngIf="consumeItemsList.length > 1">
-        <button pButton type="button" [label]="t('buttons.previous', 'Previous')" icon="pi pi-chevron-left"
-          class="p-button-outlined p-button-secondary" (click)="onPreviousConsumeItem()"
-          [disabled]="currentConsumeIndex === 0 || isSubmittingConsume"></button>
-        <button pButton type="button" [label]="t('buttons.next', 'Next')" icon="pi pi-chevron-right" iconPos="right"
-          class="p-button-outlined p-button-secondary" (click)="onNextConsumeItem()"
-          [disabled]="currentConsumeIndex === consumeItemsList.length - 1 || isSubmittingConsume"></button>
-      </div>
-      <div *ngIf="consumeItemsList.length <= 1"></div>
-      <div class="flex gap-2">
-        <button pButton type="button" [label]="t('buttons.cancel', 'Cancel')" icon="pi pi-times"
-          class="p-button-secondary" (click)="showConsumeDialog = false" [disabled]="isSubmittingConsume"></button>
-        <button pButton type="button" [label]="t('buttons.submit', 'Submit')" icon="pi pi-check" class="p-button-primary"
-          (click)="confirmConsume()" [loading]="isSubmittingConsume" [disabled]="isConsumeSubmitDisabled()"></button>
-      </div>
+    <div class="flex justify-end gap-2">
+      <button
+        pButton
+        type="button"
+        [label]="t('buttons.cancel', 'Cancel')"
+        icon="pi pi-times"
+        class="p-button-secondary"
+        (click)="showIssueItemModal = false"
+        [disabled]="isSubmittingIssue">
+      </button>
+      <button
+        pButton
+        type="button"
+        [label]="t('buttons.submit', 'Submit')"
+        icon="pi pi-check"
+        class="p-button-primary"
+        [loading]="isSubmittingIssue"
+        [disabled]="!!getIssueQtyError() || (requiresSerialNumber(selectedMaterialItem) && (!issueQty || issueSerialNos.length !== issueQty))"
+        (click)="confirmIssueItem()">
+      </button>
     </div>
   </ng-template>
 </p-dialog>
+
+<!-- Reusable TMS Serial Number Dialog -->
+<app-serial-no-dialog
+  [visible]="serialDialogVisible"
+  [title]="t('dialogs.addSerialNumbers', 'Add Serial Numbers')"
+  [serialQty]="serialQty"
+  [initialSerials]="issueSerialNos"
+  [readonly]="false"
+  (onClose)="closeSerialDialog()"
+  (onSave)="saveSerials($event)">
+</app-serial-no-dialog>
