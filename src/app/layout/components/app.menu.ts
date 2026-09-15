@@ -48,7 +48,7 @@ import { getSidebarMenuTree } from './print-sidebar-menu';
     `,
     styles: [`
         .search-container {
-            padding: 0.75rem 1rem;
+            padding: 0.4rem 0.6rem;
             width: 100%;
             max-width: 320px; /* responsive limit */
             position: sticky;
@@ -93,8 +93,8 @@ import { getSidebarMenuTree } from './print-sidebar-menu';
             box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -2px rgba(0, 0, 0, 0.3); /* strong shadow for depth */
             z-index: 40;
             position: absolute;
-            width: calc(100% - 2rem); /* match padding */
-            left: 1rem;
+            width: calc(100% - 1.2rem); /* match padding */
+            left: 0.6rem;
         }
 
         /* EACH ITEM */
