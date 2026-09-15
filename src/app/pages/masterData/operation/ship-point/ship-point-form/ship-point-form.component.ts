@@ -75,7 +75,7 @@ export class ShipPointFormComponent implements OnInit, OnDestroy {
   statePayload = { sortBy: 'nameCode', sortOrder: 'asc', filters:{ country: { code: 'IN' } } };
 
   cityEndpoint = CITY_ENDPOINTS.GET_ALL;
-  cityPayload: any = { sortBy: 'name', sortOrder: 'asc', select: { name: true, id: true, code: true } };
+  cityPayload: any = { sortBy: 'name', sortOrder: 'asc', select: { name: true, id: true, cityCode: true } };
 
   postalCodeEndpoint = POSTALCODE_ENDPOINTS.GET_ALL;
   postalCodePayload: any = { include: { area: { orderBy: { code: 'asc' } } } };
@@ -316,6 +316,7 @@ export class ShipPointFormComponent implements OnInit, OnDestroy {
           if (cust) {
             this.initialValue.customer = cust;
             this.initialValue = { ...this.initialValue };
+            this.updateShipPointName();
           }
         },
         error: () => {}
@@ -323,6 +324,56 @@ export class ShipPointFormComponent implements OnInit, OnDestroy {
     }
 
     this._isAutoFillingName = false;
+  }
+
+  updateShipPointName() {
+    if (this._shipPointNameManualEdit || this.viewOnly) return;
+    
+    const isConsignorConsignee = this.selectedShipPointType?.codeValue === 'Consignor-Consignee';
+    
+    let nameParts: string[] = [];
+
+    if (isConsignorConsignee) {
+      const customer = this.initialValue?.customer;
+      const customerCode = customer?.code || '';
+      const customerName = customer?.name || '';
+      
+      const consigneeType = this.form.get('consigneeType')?.value || '';
+      const dealerName = this.form.get('dealerName')?.value || '';
+      
+      if (customerCode) nameParts.push(customerCode);
+      if (consigneeType) nameParts.push(consigneeType);
+      
+      const namePart = dealerName ? dealerName : customerName;
+      if (namePart) nameParts.push(namePart);
+    } else {
+      const typeLabel = this.selectedShipPointType?.codeValue || '';
+      const additionalName = this.form.get('additionalName')?.value || '';
+      
+      if (typeLabel) nameParts.push(typeLabel);
+      if (additionalName) nameParts.push(additionalName);
+    }
+    
+    const cityCode = this.initialValue?.city?.cityCode || '';
+    const postalCode = this.initialValue?.postalCode?.code || '';
+    const postalCodeLastTwo = postalCode ? String(postalCode).slice(-2) : '';
+
+    if (cityCode) nameParts.push(cityCode);
+    if (postalCodeLastTwo) nameParts.push(postalCodeLastTwo);
+
+    const joined = nameParts.filter(Boolean).map(part => this.toTitleCase(part)).join('-');
+
+    this._isAutoFillingName = true;
+    this.form.get('name')?.setValue(joined, { emitEvent: false });
+    this._isAutoFillingName = false;
+  }
+
+  private toTitleCase(str: string): string {
+    if (!str) return '';
+    return str.split(' ').map(word => {
+      if (word.length === 0) return word;
+      return word.charAt(0).toUpperCase() + word.slice(1);
+    }).join(' ');
   }
 
   private setupShipPointNameAutoFill() {
@@ -333,6 +384,7 @@ export class ShipPointFormComponent implements OnInit, OnDestroy {
     const customerIdCtrl = this.form.get('customerId');
     const cityIdCtrl = this.form.get('cityId');
     const postalCodeIdCtrl = this.form.get('postalCodeId');
+    const consigneeTypeCtrl = this.form.get('consigneeType');
 
     if (!nameCtrl) return;
 
@@ -342,39 +394,16 @@ export class ShipPointFormComponent implements OnInit, OnDestroy {
       }
     });
 
-    const updateShipPointName = () => {
-      if (this._shipPointNameManualEdit || this.viewOnly) return;
-      
-      const typeLabel = this.selectedShipPointType?.codeValue || '';
-
-      let firstLabel = '';
-      if (customerIdCtrl?.value) {
-        // Need to resolve customer label. For simplicity, if we have initialValue customer, we can use it, 
-        // else we might need to rely on the lazy dropdown's selected item if we captured it.
-        firstLabel = this.initialValue?.customer?.nameCode || customerIdCtrl.value; 
-      }
-      if (!firstLabel && dealerNameCtrl?.value) firstLabel = dealerNameCtrl.value;
-      if (!firstLabel && additionalNameCtrl?.value) firstLabel = additionalNameCtrl.value;
-
-      const cityLabel = cityIdCtrl?.value ? (this.initialValue?.city?.name || cityIdCtrl.value) : '';
-      const postalLabel = postalCodeIdCtrl?.value ? (this.initialValue?.postalCode?.code || postalCodeIdCtrl.value) : '';
-      
-      const joined = [typeLabel, firstLabel, cityLabel, postalLabel].filter(Boolean).join(' - ');
-
-      this._isAutoFillingName = true;
-      nameCtrl.setValue(joined, { emitEvent: false });
-      this._isAutoFillingName = false;
-    };
-
     merge(
       typeIdCtrl?.valueChanges || EMPTY,
       customerIdCtrl?.valueChanges || EMPTY,
+      consigneeTypeCtrl?.valueChanges || EMPTY,
       dealerNameCtrl?.valueChanges || EMPTY,
       additionalNameCtrl?.valueChanges || EMPTY,
       cityIdCtrl?.valueChanges || EMPTY,
       postalCodeIdCtrl?.valueChanges || EMPTY
     ).pipe(takeUntil(this.destroy$)).subscribe(() => {
-      updateShipPointName();
+      this.updateShipPointName();
     });
   }
 
