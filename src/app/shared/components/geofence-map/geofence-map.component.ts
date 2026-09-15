@@ -1,6 +1,9 @@
 import { CommonModule } from '@angular/common';
-import { AfterViewInit, Component, ElementRef, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges, ViewChild, ViewEncapsulation } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges, ViewChild, ViewEncapsulation, inject } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
+import { AutoCompleteModule } from 'primeng/autocomplete';
+import { OlaMapsService } from '@/core/ola-maps/ola-maps.service';
 import * as L from 'leaflet';
 import '@/shared/leaflet-global';
 import 'leaflet-draw';
@@ -10,7 +13,7 @@ import 'leaflet-draw-drag';
 @Component({
   selector: 'app-geofence-map',
   standalone: true,
-  imports: [CommonModule, ButtonModule],
+  imports: [CommonModule, ButtonModule, AutoCompleteModule, FormsModule],
   templateUrl: './geofence-map.component.html',
   styleUrl: './geofence-map.component.scss',
   encapsulation: ViewEncapsulation.None
@@ -23,9 +26,12 @@ export class GeofenceMapComponent implements AfterViewInit, OnChanges, OnDestroy
   @Input() centerLat: number | string | null = null;
   @Input() centerLng: number | string | null = null;
   @Input() allowedShapes: string[] = ['polygon', 'rectangle', 'circle', 'triangle'];
+  @Input() enableSearch: boolean = false;
+  @Input() searchText: string = '';
 
   @Output() polygonChange = new EventEmitter<any>();
   @Output() clear = new EventEmitter<void>();
+  @Output() locationSelected = new EventEmitter<{name: string, lat: number, lng: number, formattedAddress: string}>();
 
   private map?: L.Map;
   private drawControl?: L.Control.Draw;
@@ -33,6 +39,97 @@ export class GeofenceMapComponent implements AfterViewInit, OnChanges, OnDestroy
   private centerMarkers: L.FeatureGroup = new L.FeatureGroup();
   private isInitialized = false;
   private resizeObserver?: ResizeObserver;
+  private olaMapsService = inject(OlaMapsService);
+
+  locationSuggestions: any[] = [];
+  private locationMap = new Map<string, string>();
+
+  searchLocation(event: any) {
+    const query = event.query;
+    if (!query || query.trim() === '') {
+      this.locationSuggestions = [];
+      return;
+    }
+    
+    this.olaMapsService.autocomplete({ input: query }).subscribe({
+      next: (res: any) => {
+        let predictions = res?.predictions || res?.data?.predictions || (Array.isArray(res) ? res : []);
+        
+        this.locationMap.clear();
+        this.locationSuggestions = predictions.map((p: any) => {
+           const desc = typeof p === 'string' ? p : (p.description || p.name || p.formattedAddress || 'Unknown Location');
+           const placeId = p.place_id || p.id;
+           if (placeId) {
+             this.locationMap.set(desc, placeId);
+           }
+           return desc;
+        });
+      },
+      error: () => {
+        this.locationSuggestions = [];
+      }
+    });
+  }
+
+  onLocationSelect(event: any) {
+    const selectedVal = (event && event.value !== undefined) ? event.value : event;
+    const locationNameStr = typeof selectedVal === 'string' ? selectedVal : (selectedVal?.description || selectedVal?.name || selectedVal || '');
+    this.searchText = locationNameStr;
+    
+    const placeId = this.locationMap.get(locationNameStr);
+    if (placeId) {
+       this.olaMapsService.getPlaceDetails(placeId).subscribe({
+         next: (res: any) => this.handleLocationResult(res, locationNameStr),
+         error: (err: any) => console.error('Place details error', err)
+       });
+    } else {
+       this.olaMapsService.geocode({ address: locationNameStr }).subscribe({
+         next: (res: any) => this.handleLocationResult(res, locationNameStr),
+         error: (err: any) => console.error('Geocode error', err)
+       });
+    }
+  }
+
+  private handleLocationResult(res: any, formattedAddress: string) {
+      let lat = null;
+      let lng = null;
+
+      if (res?.result?.geometry?.location) {
+        lat = res.result.geometry.location.lat;
+        lng = res.result.geometry.location.lng;
+      } else if (res?.results?.[0]?.geometry?.location) {
+        lat = res.results[0].geometry.location.lat;
+        lng = res.results[0].geometry.location.lng;
+      } else if (res?.geometry?.location) {
+        lat = res.geometry.location.lat;
+        lng = res.geometry.location.lng;
+      } else if (res?.geocodingResults?.[0]?.geometry?.location) {
+        lat = res.geocodingResults[0].geometry.location.lat;
+        lng = res.geocodingResults[0].geometry.location.lng;
+      } else if (res?.location?.lat) {
+        lat = res.location.lat;
+        lng = res.location.lng;
+      } else if (res?.lat) {
+        lat = res.lat;
+        lng = res.lng;
+      } else if (res?.data?.location?.lat) {
+        lat = res.data.location.lat;
+        lng = res.data.location.lng;
+      } else if (res?.data?.lat) {
+        lat = res.data.lat;
+        lng = res.data.lng;
+      } else if (res?.result?.lat && res?.result?.lng) {
+        lat = res.result.lat;
+        lng = res.result.lng;
+      }
+
+      let addr = formattedAddress || res?.result?.formattedAddress || res?.results?.[0]?.formattedAddress || res?.geocodingResults?.[0]?.formattedAddress || '';
+      
+      if (lat && lng && this.map) {
+          this.map.flyTo([lat, lng], 15);
+          this.locationSelected.emit({ name: addr, lat, lng, formattedAddress: addr });
+      }
+  }
 
   private renderCenterDot(layer: any): void {
     if (layer instanceof L.Circle) {
@@ -118,6 +215,26 @@ export class GeofenceMapComponent implements AfterViewInit, OnChanges, OnDestroy
 
     this.map.addLayer(this.drawnItems);
     this.map.addLayer(this.centerMarkers);
+
+    // Add North Arrow Control
+    const NorthControl = L.Control.extend({
+      options: { position: 'topright' },
+      onAdd: function() {
+        const div = L.DomUtil.create('div', 'leaflet-bar leaflet-control');
+        div.style.backgroundColor = 'white';
+        div.style.width = '30px';
+        div.style.height = '40px';
+        div.style.display = 'flex';
+        div.style.flexDirection = 'column';
+        div.style.alignItems = 'center';
+        div.style.justifyContent = 'center';
+        div.style.cursor = 'default';
+        div.title = 'North is always up';
+        div.innerHTML = '<span style="color:#d32f2f; font-size:14px; font-weight:900; line-height:1; margin-top:2px;">N</span><span style="font-size:12px; color:#333; line-height:1; margin-top:-2px;">▲</span>';
+        return div;
+      }
+    });
+    this.map.addControl(new NorthControl());
 
     this.resizeObserver = new ResizeObserver(() => {
       if (this.map) {
