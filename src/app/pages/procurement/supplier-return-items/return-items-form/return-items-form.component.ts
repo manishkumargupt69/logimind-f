@@ -17,12 +17,13 @@ import { ToastModule } from 'primeng/toast';
 import { TooltipModule } from 'primeng/tooltip';
 import { TagModule } from 'primeng/tag';
 import { DropdownModule } from 'primeng/dropdown';
+import { DialogModule } from 'primeng/dialog';
+import { ProgressSpinnerModule } from 'primeng/progressspinner';
 
 import { TranslationService } from '@/core/i18n/translation.service';
 import { UtilityService } from '@/layout/service/utility.service';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { LazyMultiselectDropdownComponent } from '@/shared/lazy-multiselect-dropdown/lazy-multiselect-dropdown.component';
-import { SerialNoDialogComponent } from '@/shared/components/serial-no-dialog/serialNo-dialog.component';
 import {
   SortableFilterTableComponent,
   SortableFilterColumn
@@ -118,6 +119,7 @@ export interface GsrnSheet {
   // Items added to return for this sheet
   tableRows: ReturnTableRow[];
   isAllSelected: boolean;
+  editingRow?: ReturnTableRow | null;
 }
 
 @Component({
@@ -137,9 +139,10 @@ export interface GsrnSheet {
     TooltipModule,
     TagModule,
     DropdownModule,
+    DialogModule,
+    ProgressSpinnerModule,
     LazyDropdownComponent,
     LazyMultiselectDropdownComponent,
-    SerialNoDialogComponent,
     SortableFilterTableComponent
   ],
   templateUrl: './return-items-form.component.html',
@@ -270,9 +273,9 @@ export class ReturnItemsFormComponent implements OnInit, AfterViewInit, OnDestro
   formatDocumentLabel(doc: any, withDate: boolean = false): string {
     if (!doc) return '';
     const parts: string[] = [];
-    const dc = doc.deliveryChallan;
-    const inv = doc.invoice;
-    const poNum = doc.po?.poNumber || doc.poNumber;
+    const dc = doc.deliveryChallan || doc.gsrn?.deliveryChallan;
+    const inv = doc.invoice || doc.gsrn?.invoice;
+    const poNum = doc.po?.poNumber || doc.poNumber || doc.gsrn?.po?.poNumber;
 
     if (dc) {
       parts.push(`Delivery Challan: ${dc}`);
@@ -285,8 +288,9 @@ export class ReturnItemsFormComponent implements OnInit, AfterViewInit, OnDestro
     }
 
     let dateStr = '';
-    if (withDate && doc.gsrnDate) {
-      const d = new Date(doc.gsrnDate);
+    const rawDate = doc.gsrnDate || doc.gsrn?.gsrnDate;
+    if (withDate && rawDate) {
+      const d = new Date(rawDate);
       if (!isNaN(d.getTime())) {
         dateStr = d.toLocaleDateString();
       }
@@ -298,7 +302,7 @@ export class ReturnItemsFormComponent implements OnInit, AfterViewInit, OnDestro
     }
 
     // Only fallback if none of Delivery Challan, Invoice, or PO are present
-    const num = doc.gsrnNumber || doc.gsrnNo || doc.documentNumber || `Doc #${doc.id || doc.value}`;
+    const num = doc.gsrnNumber || doc.gsrnNo || doc.documentNumber || (doc.id || doc.value ? `Doc #${doc.id || doc.value}` : '');
     return dateStr ? `${num} (${dateStr})` : `${num}`;
   }
 
@@ -352,6 +356,23 @@ export class ReturnItemsFormComponent implements OnInit, AfterViewInit, OnDestro
   activeSerialIsNewItem = false;
   serialQty = 0;
   initialSerials: string[] = [];
+
+  // Dedicated View Serials Dialog state
+  viewSerialDialogVisible = false;
+  viewingSerialRow: ReturnTableRow | null = null;
+  viewingSerialSearchText = '';
+
+  // On-Hand Inventory serial selection state
+  isLoadingOnHandSerials = false;
+  availableOnHandSerials: {
+    serialNo: string;
+    storeName?: string;
+    locationName?: string;
+    stockStatus?: string;
+    itemName?: string;
+  }[] = [];
+  selectedSerials: string[] = [];
+  serialSearchText = '';
 
   get gsrnDetails(): FormArray {
     return this.returnForm.get('gsrnDetails') as FormArray;
@@ -446,7 +467,8 @@ export class ReturnItemsFormComponent implements OnInit, AfterViewInit, OnDestro
       amount: this.amountCol,
       stockStatus: this.stockStatusCol,
       defectReason: this.defectReasonCol,
-      serialNo: this.serialNoCol
+      serialNo: this.serialNoCol,
+      action: this.actionCol
     };
   }
 
@@ -471,6 +493,17 @@ export class ReturnItemsFormComponent implements OnInit, AfterViewInit, OnDestro
     }
 
     if (info?.viewOnly) {
+      this.isReadOnly = true;
+    }
+    const initialStatus =
+      info?.initialValue?.status?.codeValue ||
+      info?.initialValue?.status?.nameCode ||
+      (typeof info?.initialValue?.status === 'string' ? info?.initialValue?.status : '') ||
+      info?.initialValue?.statusCode ||
+      info?.initialValue?.statusName ||
+      info?.initialValue?.codeValue ||
+      '';
+    if (String(initialStatus).trim().toLowerCase() === 'submitted') {
       this.isReadOnly = true;
     }
 
@@ -525,12 +558,24 @@ export class ReturnItemsFormComponent implements OnInit, AfterViewInit, OnDestro
     const bothSelected = Boolean(vendorId && branchId);
 
     const filters: any = {
-      gsrnType: {
-        codeValue: {
-          contains: 'PO',
-          mode: 'insensitive'
+      OR: [
+        {
+          gsrnType: {
+            codeValue: {
+              contains: 'PO',
+              mode: 'insensitive'
+            }
+          }
+        },
+        {
+          gsrnType: {
+            codeValue: {
+              contains: 'Manual',
+              mode: 'insensitive'
+            }
+          }
         }
-      }
+      ]
     };
 
     if (vendorId) {
@@ -641,7 +686,8 @@ export class ReturnItemsFormComponent implements OnInit, AfterViewInit, OnDestro
           newItemDefectReason: 'Defective item return',
           newItemSerials: [],
           tableRows: [],
-          isAllSelected: true
+          isAllSelected: true,
+          editingRow: null
         };
         this.gsrnSheets.push(newSheet);
       });
@@ -680,6 +726,11 @@ export class ReturnItemsFormComponent implements OnInit, AfterViewInit, OnDestro
             itemStatus: { select: { id: true, status: true, code: true, nameCode: true } },
             invStatus: { select: { id: true, nameCode: true } },
             gsrnSerial: true
+          }
+        },
+        gsrnSerial: {
+          include: {
+            item: { select: { id: true, nameCode: true } }
           }
         },
         vendor: { select: { id: true, nameCode: true } },
@@ -745,6 +796,7 @@ export class ReturnItemsFormComponent implements OnInit, AfterViewInit, OnDestro
     const itemMap = new Map<string, AvailableGSRNItem>();
     const gsrnNumber = gsrn.gsrnNumber || `GSRN #${gsrn.id}`;
     const details = gsrn.gsrnDetails || [];
+    const rootGsrnSerials: any[] = Array.isArray(gsrn.gsrnSerial) ? gsrn.gsrnSerial : [];
 
     for (const detail of details) {
       const itemId = detail.itemId || detail.item?.id;
@@ -764,19 +816,43 @@ export class ReturnItemsFormComponent implements OnInit, AfterViewInit, OnDestro
       const itemDescription = detail.itemDescription || detail.item?.nameCode || itemLabel;
       const deliveryChallan = gsrn.deliveryChallan || '';
       const invoice = gsrn.invoice || '';
+
+      const detailSerials = this.extractSerialNumbers(detail);
+      const matchingRootSerials = rootGsrnSerials
+        .filter((s: any) => {
+          const sItemId = s.itemId || s.item?.id;
+          const sDetailId = s.gsrnDetailId || s.detailId;
+          if (sDetailId && gsrnDetailId) {
+            return String(sDetailId) === String(gsrnDetailId);
+          }
+          if (sItemId && itemId) {
+            return String(sItemId) === String(itemId);
+          }
+          return details.length === 1;
+        })
+        .map((s: any) => s?.serialNo ?? s?.serialNumber ?? s)
+        .filter(Boolean)
+        .map((s: any) => String(s).trim());
+
+      const serials = Array.from(new Set([...detailSerials, ...matchingRootSerials]));
+
       const isSerialized = Boolean(
         detail.item?.serialNumber === true ||
         detail.serialNumber === true ||
         detail.isSerialized === true ||
-        (Array.isArray(detail.gsrnSerial) && detail.gsrnSerial.length > 0)
+        (Array.isArray(detail.gsrnSerial) && detail.gsrnSerial.length > 0) ||
+        matchingRootSerials.length > 0 ||
+        serials.length > 0
       );
-      const serials = this.extractSerialNumbers(detail);
 
       if (itemMap.has(key)) {
         const existing = itemMap.get(key)!;
         existing.totalGsrnQty += gsrnQty;
         if (serials.length > 0) {
           existing.existingSerials = Array.from(new Set([...existing.existingSerials, ...serials]));
+        }
+        if (isSerialized) {
+          existing.isSerialized = true;
         }
         if (rate > 0 && existing.rate === 0) {
           existing.rate = rate;
@@ -898,18 +974,25 @@ export class ReturnItemsFormComponent implements OnInit, AfterViewInit, OnDestro
 
   // Modal Dialog trigger for new item serial numbers
   openSheetItemSerialDialog(sheet: GsrnSheet): void {
+    if (!sheet.selectedGSRNItem && sheet.selectedItemId) {
+      sheet.selectedGSRNItem = sheet.availableItems.find(i => i.itemId === sheet.selectedItemId) || null;
+    }
     if (!sheet.selectedGSRNItem) {
       this.utilityService.showWarn('Please select an item first.');
       return;
     }
-    const qty = Number(sheet.newItemReturnQty) || 1;
+    const qty = Number(sheet.newItemReturnQty) || 0;
     this.activeSerialSheet = sheet;
-    this.activeSerialRow = null;
-    this.activeSerialIsNewItem = true;
+    this.activeSerialRow = sheet.editingRow || null;
+    this.activeSerialIsNewItem = !sheet.editingRow;
     this.serialQty = qty;
     this.initialSerials = [...sheet.newItemSerials];
+    this.selectedSerials = [...sheet.newItemSerials];
+    this.serialSearchText = '';
     this.serialDialogVisible = true;
     this.cdr.markForCheck();
+
+    this.loadOnHandInventorySerials(sheet, sheet.selectedGSRNItem, this.initialSerials, sheet.selectedGSRNItem.itemId);
   }
 
   addItemToSheet(sheet: GsrnSheet): void {
@@ -1053,6 +1136,7 @@ export class ReturnItemsFormComponent implements OnInit, AfterViewInit, OnDestro
     sheet.isAllSelected = sheet.tableRows.every(r => r.control.get('isSelected')?.value);
 
     // Reset sheet add item inputs
+    sheet.editingRow = null;
     sheet.selectedItemId = null;
     sheet.selectedGSRNItem = null;
     sheet.onHandStockQty = null;
@@ -1067,9 +1151,160 @@ export class ReturnItemsFormComponent implements OnInit, AfterViewInit, OnDestro
     this.cdr.detectChanges();
   }
 
+  updateSheetItem(sheet: GsrnSheet): void {
+    const row = sheet.editingRow;
+    if (!row) return;
+
+    const returnQty = Number(sheet.newItemReturnQty);
+    if (!returnQty || returnQty <= 0) {
+      this.utilityService.showWarn('Please enter a valid return quantity (greater than 0).');
+      return;
+    }
+
+    if (sheet.onHandStockQty !== null && returnQty > sheet.onHandStockQty) {
+      this.utilityService.showWarn(
+        `Return quantity (${returnQty}) cannot exceed Available stock on hand (${sheet.onHandStockQty}).`
+      );
+      return;
+    }
+
+    if (sheet.selectedGSRNItem?.totalGsrnQty && returnQty > sheet.selectedGSRNItem.totalGsrnQty) {
+      this.utilityService.showWarn(
+        `Return quantity (${returnQty}) cannot exceed GSRN quantity (${sheet.selectedGSRNItem.totalGsrnQty}).`
+      );
+      return;
+    }
+
+    // Modal-based serial validation
+    if (row.isSerialized || sheet.selectedGSRNItem?.isSerialized) {
+      if (sheet.newItemSerials.length !== returnQty) {
+        this.utilityService.showWarn(
+          `Please select exactly ${returnQty} serial number(s) using the "Enter Serials" button. Currently selected: ${sheet.newItemSerials.length}.`
+        );
+        this.openSheetItemSerialDialog(sheet);
+        return;
+      }
+    }
+
+    const rate = Number(row.control.get('rate')?.value ?? row.rate ?? sheet.selectedGSRNItem?.rate) || 0;
+    const amount = returnQty * rate;
+    const remarks = sheet.newItemDefectReason || 'Defective item return';
+    const serials = [...sheet.newItemSerials];
+
+    // Update form control group
+    row.control.patchValue({
+      returnQty: returnQty,
+      rate: rate,
+      amount: amount,
+      defectReason: remarks,
+      remarks: remarks,
+      serialNo: serials,
+      serialNos: serials
+    });
+
+    // Update row object
+    row.returnQty = returnQty;
+    row.rate = rate;
+    row.amount = amount;
+    row.defectReason = remarks;
+    row.remarks = remarks;
+    row.serialNo = serials;
+    row.serialNos = serials;
+
+    // Trigger change detection and update table rows immutably
+    sheet.tableRows = [...sheet.tableRows];
+
+    // Reset sheet editing state
+    sheet.editingRow = null;
+    sheet.selectedItemId = null;
+    sheet.selectedGSRNItem = null;
+    sheet.onHandStockQty = null;
+    sheet.onHandUom = '';
+    sheet.newItemReturnQty = null;
+    sheet.newItemDefectReason = 'Defective item return';
+    sheet.newItemSerials = [];
+
+    this.returnForm.updateValueAndValidity();
+    this.utilityService.showSuccess(`Updated item in ${this.getSheetShortTitle(sheet)}`);
+    this.cdr.markForCheck();
+    this.cdr.detectChanges();
+  }
+
+  cancelEditSheetItem(sheet: GsrnSheet): void {
+    sheet.editingRow = null;
+    sheet.selectedItemId = null;
+    sheet.selectedGSRNItem = null;
+    sheet.onHandStockQty = null;
+    sheet.onHandUom = '';
+    sheet.newItemReturnQty = null;
+    sheet.newItemDefectReason = 'Defective item return';
+    sheet.newItemSerials = [];
+    this.cdr.markForCheck();
+    this.cdr.detectChanges();
+  }
+
+  editSheetRowByRow(row: ReturnTableRow): void {
+    const sheet = this.gsrnSheets.find(s => s.id === row.sheetId);
+    if (!sheet) return;
+    this.editSheetRow(sheet, row);
+  }
+
+  editSheetRow(sheet: GsrnSheet, row: ReturnTableRow): void {
+    sheet.isCollapsed = false;
+    sheet.editingRow = row;
+    sheet.selectedItemId = row.itemId;
+
+    let item = sheet.availableItems.find(i => i.itemId === row.itemId);
+    if (!item) {
+      item = {
+        gsrnDetailId: row.gsrnDetailId,
+        itemId: row.itemId,
+        itemGroupId: row.itemGroupId,
+        itemSubGroupId: row.itemSubGroupId,
+        itemLabel: row.itemLabel,
+        itemCode: row.itemCode,
+        itemDescription: row.itemDescription,
+        deliveryChallan: row.deliveryChallan,
+        invoice: row.invoice,
+        itemSubGroupName: row.itemSubGroupName,
+        isSerialized: row.isSerialized,
+        totalGsrnQty: row.gsrnQty,
+        uom: row.uom || row.gsrnUom || 'Each',
+        rate: row.rate,
+        make: row.make,
+        item: row.item,
+        gsrnNumbers: [sheet.gsrnNumber],
+        existingSerials: []
+      };
+    }
+    sheet.selectedGSRNItem = item;
+    sheet.onHandStockQty = row.onHandQty !== null && row.onHandQty !== undefined ? row.onHandQty : null;
+    sheet.onHandUom = row.uom || row.gsrnUom || 'Each';
+    sheet.newItemReturnQty = Number(row.control.get('returnQty')?.value) || row.returnQty;
+    sheet.newItemDefectReason = row.control.get('defectReason')?.value || row.control.get('remarks')?.value || row.defectReason || '';
+    
+    const rowSerials = row.control.get('serialNos')?.value || row.control.get('serialNo')?.value || row.serialNos || row.serialNo || [];
+    sheet.newItemSerials = Array.isArray(rowSerials) ? [...rowSerials] : [];
+
+    // Also fetch live on-hand stock for this item
+    this.checkSheetOnHandStock(sheet, row.itemId);
+
+    this.cdr.markForCheck();
+    this.cdr.detectChanges();
+  }
+
+  getRowSerials(row: ReturnTableRow): string[] {
+    const s = row.control.get('serialNos')?.value || row.control.get('serialNo')?.value || row.serialNos || row.serialNo || [];
+    return Array.isArray(s) ? s : (s ? [String(s)] : []);
+  }
+
   deleteSheetTableRow(sheet: GsrnSheet, rowIndex: number): void {
     const row = sheet.tableRows[rowIndex];
     if (!row) return;
+
+    if (sheet.editingRow === row) {
+      this.cancelEditSheetItem(sheet);
+    }
 
     const formIndex = this.gsrnDetails.controls.findIndex(ctrl => ctrl === row.control);
     if (formIndex >= 0) {
@@ -1161,14 +1396,256 @@ export class ReturnItemsFormComponent implements OnInit, AfterViewInit, OnDestro
     return Array.isArray(list) ? list.length : 0;
   }
 
+  get filteredOnHandSerials(): {
+    serialNo: string;
+    storeName?: string;
+    locationName?: string;
+    stockStatus?: string;
+    itemName?: string;
+  }[] {
+    if (!this.serialSearchText || !this.serialSearchText.trim()) {
+      return this.availableOnHandSerials;
+    }
+    const q = this.serialSearchText.trim().toLowerCase();
+    return this.availableOnHandSerials.filter(s =>
+      String(s.serialNo || '').toLowerCase().includes(q) ||
+      String(s.storeName || '').toLowerCase().includes(q) ||
+      String(s.locationName || '').toLowerCase().includes(q) ||
+      String(s.itemName || '').toLowerCase().includes(q)
+    );
+  }
+
+  onSearchInput(): void {
+    this.cdr.markForCheck();
+  }
+
+  clearSearch(): void {
+    this.serialSearchText = '';
+    this.cdr.markForCheck();
+  }
+
+  isSerialSelected(serialNo: string): boolean {
+    return this.selectedSerials.includes(serialNo);
+  }
+
+  toggleSerialSelection(serialNo: string): void {
+    if (this.isReadOnly) return;
+    const idx = this.selectedSerials.indexOf(serialNo);
+    if (idx >= 0) {
+      this.selectedSerials = this.selectedSerials.filter(s => s !== serialNo);
+    } else {
+      const maxAllowed = this.activeSerialSheet
+        ? (this.activeSerialRow ? this.getRowMaxReturnQty(this.activeSerialRow) : this.getSheetMaxReturnQty(this.activeSerialSheet))
+        : Infinity;
+      if (maxAllowed > 0 && this.selectedSerials.length >= maxAllowed) {
+        this.utilityService.showWarn(`Cannot select more than the available stock / GSRN quantity (${maxAllowed}).`);
+        return;
+      }
+      this.selectedSerials = [...this.selectedSerials, serialNo];
+    }
+    this.cdr.markForCheck();
+  }
+
+  selectAllSerials(): void {
+    if (this.isReadOnly) return;
+    const available = this.filteredOnHandSerials.map(s => s.serialNo);
+    const targetQty = this.serialQty || 0;
+    const maxAllowed = this.activeSerialSheet
+      ? (this.activeSerialRow ? this.getRowMaxReturnQty(this.activeSerialRow) : this.getSheetMaxReturnQty(this.activeSerialSheet))
+      : Infinity;
+    const limit = Math.min(targetQty > 0 ? targetQty : available.length, maxAllowed);
+
+    this.selectedSerials = Array.from(new Set([...this.selectedSerials, ...available.slice(0, limit)]));
+    this.cdr.markForCheck();
+  }
+
+  clearAllSelectedSerials(): void {
+    if (this.isReadOnly) return;
+    this.selectedSerials = [];
+    this.cdr.markForCheck();
+  }
+
+  confirmSelectedSerials(): void {
+    if (this.selectedSerials.length === 0) {
+      this.utilityService.showWarn('Please select at least one serial number.');
+      return;
+    }
+
+    const count = this.selectedSerials.length;
+
+    if (this.activeSerialIsNewItem && this.activeSerialSheet) {
+      this.activeSerialSheet.newItemSerials = [...this.selectedSerials];
+      this.activeSerialSheet.newItemReturnQty = count;
+    } else if (this.activeSerialRow) {
+      this.activeSerialRow.control.patchValue({
+        serialNo: this.selectedSerials,
+        serialNos: this.selectedSerials,
+        returnQty: count
+      });
+      this.activeSerialRow.serialNo = [...this.selectedSerials];
+      this.activeSerialRow.serialNos = [...this.selectedSerials];
+      this.activeSerialRow.returnQty = count;
+      if (this.activeSerialSheet) {
+        this.onSheetReturnQtyInput(this.activeSerialSheet, this.activeSerialRow);
+      }
+    }
+
+    this.closeSerialDialog();
+    this.utilityService.showSuccess(`Applied ${count} serial number(s).`);
+    this.returnForm.updateValueAndValidity();
+    this.cdr.markForCheck();
+    this.cdr.detectChanges();
+  }
+
+  loadOnHandInventorySerials(
+    sheet: GsrnSheet,
+    gsrnItem: AvailableGSRNItem | null,
+    existingSelectedSerials: string[],
+    fallbackItemId?: string
+  ): void {
+    const itemId = gsrnItem?.itemId || fallbackItemId || '';
+    let gsrnSerials = [...(gsrnItem?.existingSerials || [])];
+
+    if (gsrnSerials.length === 0 && sheet) {
+      const matchInSheet = sheet.availableItems?.find(i => String(i.itemId) === String(itemId));
+      if (matchInSheet?.existingSerials?.length) {
+        gsrnSerials = [...matchInSheet.existingSerials];
+      }
+    }
+    if (gsrnSerials.length === 0 && existingSelectedSerials?.length) {
+      gsrnSerials = [...existingSelectedSerials];
+    }
+    if (gsrnSerials.length === 0 && sheet?.newItemSerials?.length) {
+      gsrnSerials = [...sheet.newItemSerials];
+    }
+
+    this.isLoadingOnHandSerials = true;
+    this.availableOnHandSerials = [];
+    this.selectedSerials = [...existingSelectedSerials];
+    this.serialSearchText = '';
+    this.cdr.markForCheck();
+
+    const serialFilters = gsrnSerials.map((s: string) => ({
+      serialNo: { contains: s }
+    }));
+    const serialWhereFilters = gsrnSerials.map((s: string) => ({
+      serialNo: { contains: s, mode: 'insensitive' }
+    }));
+
+    const orFilter: any = {
+      stockStatus: {
+        nameCode: {
+          contains: 'AVL'
+        }
+      }
+    };
+
+    if (itemId) {
+      orFilter.itemId = itemId;
+    } else if (serialFilters.length > 0) {
+      orFilter.onHandInventorySerial = {
+        some: {
+          OR: serialFilters
+        }
+      };
+    }
+
+    const payload: any = {
+      page: 1,
+      limit: 100,
+      sortBy: 'createdAt',
+      sortOrder: 'desc',
+      filters: {
+        OR: [orFilter]
+      },
+      include: {
+        onHandInventorySerial: {
+          ...(!itemId && serialWhereFilters.length > 0 ? {
+            where: {
+              OR: serialWhereFilters
+            }
+          } : {}),
+          include: {
+            item: { select: { nameCode: true } },
+            location: { select: { nameCode: true } },
+            inventoryStatus: { select: { nameCode: true } },
+            stockStatus: { select: { nameCode: true } },
+            store: { select: { storeName: true } }
+          }
+        }
+      }
+    };
+
+    this.procurementService.getOnHandInventory(payload).subscribe({
+      next: (res: any) => {
+        this.isLoadingOnHandSerials = false;
+        const records: any[] = Array.isArray(res?.data?.data)
+          ? res.data.data
+          : (Array.isArray(res?.data) ? res.data : []);
+
+        const serialMap = new Map<string, {
+          serialNo: string;
+          storeName?: string;
+          locationName?: string;
+          stockStatus?: string;
+          itemName?: string;
+        }>();
+
+        records.forEach((rec: any) => {
+          const serials = Array.isArray(rec.onHandInventorySerial) ? rec.onHandInventorySerial : [];
+          serials.forEach((s: any) => {
+            const sNo = String(s.serialNo || s.serialNumber || '').trim();
+            if (sNo && !serialMap.has(sNo)) {
+              serialMap.set(sNo, {
+                serialNo: sNo,
+                storeName: s.store?.storeName || rec.store?.storeName || '',
+                locationName: s.location?.nameCode || rec.location?.nameCode || '',
+                stockStatus: s.stockStatus?.nameCode || rec.stockStatus?.nameCode || 'AVL',
+                itemName: s.item?.nameCode || rec.item?.nameCode || ''
+              });
+            }
+          });
+        });
+
+        // Ensure previously selected serials remain in the list so selections aren't dropped
+        existingSelectedSerials.forEach(sNo => {
+          if (sNo && !serialMap.has(sNo)) {
+            serialMap.set(sNo, {
+              serialNo: sNo,
+              stockStatus: 'Selected'
+            });
+          }
+        });
+
+        this.availableOnHandSerials = Array.from(serialMap.values());
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.isLoadingOnHandSerials = false;
+        this.utilityService.showWarn('Could not load on-hand serial numbers.');
+        const fallback = Array.from(new Set([...existingSelectedSerials, ...gsrnSerials]));
+        this.availableOnHandSerials = fallback.map(s => ({
+          serialNo: s,
+          stockStatus: 'AVL'
+        }));
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
   openRowSerialDialog(sheet: GsrnSheet, row: ReturnTableRow): void {
     this.activeSerialSheet = sheet;
     this.activeSerialRow = row;
     this.activeSerialIsNewItem = false;
     this.serialQty = Number(row.control.get('returnQty')?.value) || 1;
     this.initialSerials = row.control.get('serialNos')?.value || row.control.get('serialNo')?.value || [];
+    this.selectedSerials = [...this.initialSerials];
+    this.serialSearchText = '';
     this.serialDialogVisible = true;
     this.cdr.markForCheck();
+
+    const gsrnItem = sheet.availableItems?.find(i => i.itemId === row.itemId) || null;
+    this.loadOnHandInventorySerials(sheet, gsrnItem, this.initialSerials, row.itemId);
   }
 
   openRowSerialDialogByRow(row: ReturnTableRow): void {
@@ -1186,8 +1663,11 @@ export class ReturnItemsFormComponent implements OnInit, AfterViewInit, OnDestro
       if (this.activeSerialSheet) {
         this.activeSerialSheet.tableRows = [...this.activeSerialSheet.tableRows];
       }
-    } else if (this.activeSerialSheet && this.activeSerialIsNewItem) {
-      this.activeSerialSheet.newItemSerials = serials;
+      if (this.activeSerialSheet?.editingRow === this.activeSerialRow) {
+        this.activeSerialSheet.newItemSerials = [...serials];
+      }
+    } else if (this.activeSerialSheet) {
+      this.activeSerialSheet.newItemSerials = [...serials];
     }
     this.closeSerialDialog();
     this.returnForm.updateValueAndValidity();
@@ -1200,30 +1680,92 @@ export class ReturnItemsFormComponent implements OnInit, AfterViewInit, OnDestro
     this.activeSerialSheet = null;
     this.activeSerialRow = null;
     this.activeSerialIsNewItem = false;
+    this.availableOnHandSerials = [];
+    this.selectedSerials = [];
+    this.serialSearchText = '';
     this.cdr.markForCheck();
+  }
+
+  // --- Dedicated View Serial Numbers Modal Helpers ---
+  viewRowSerials(row: ReturnTableRow): void {
+    this.viewingSerialRow = row;
+    this.viewingSerialSearchText = '';
+    this.viewSerialDialogVisible = true;
+    this.cdr.markForCheck();
+  }
+
+  closeViewSerialDialog(): void {
+    this.viewSerialDialogVisible = false;
+    this.viewingSerialRow = null;
+    this.viewingSerialSearchText = '';
+    this.cdr.markForCheck();
+  }
+
+  getViewingSerials(): string[] {
+    if (!this.viewingSerialRow) return [];
+    const list = this.getRowSerials(this.viewingSerialRow);
+    if (!this.viewingSerialSearchText || !this.viewingSerialSearchText.trim()) {
+      return list;
+    }
+    const q = this.viewingSerialSearchText.trim().toLowerCase();
+    return list.filter(s => s.toLowerCase().includes(q));
+  }
+
+  copyToClipboard(text: string): void {
+    if (!text) return;
+    navigator.clipboard?.writeText(text).then(
+      () => this.utilityService.showSuccess(`Copied "${text}" to clipboard.`),
+      () => this.utilityService.showWarn('Could not copy to clipboard.')
+    );
+  }
+
+  copyAllViewingSerials(): void {
+    if (!this.viewingSerialRow) return;
+    const list = this.getRowSerials(this.viewingSerialRow);
+    if (list.length === 0) return;
+    const text = list.join(', ');
+    navigator.clipboard?.writeText(text).then(
+      () => this.utilityService.showSuccess(`Copied all ${list.length} serial numbers.`),
+      () => this.utilityService.showWarn('Could not copy to clipboard.')
+    );
+  }
+
+  editSerialsFromView(): void {
+    const row = this.viewingSerialRow;
+    this.closeViewSerialDialog();
+    if (row) {
+      this.editSheetRowByRow(row);
+    }
   }
 
   private extractSerialNumbers(detail: any): string[] {
     if (!detail) return [];
-    if (Array.isArray(detail.gsrnSerial) && detail.gsrnSerial.length > 0) {
-      const list = detail.gsrnSerial.map((s: any) => s?.serialNo ?? s?.serialNumber ?? s).filter(Boolean);
-      if (list.length > 0) return list.map((s: any) => String(s));
-    }
-    if (Array.isArray(detail.serialNos) && detail.serialNos.length > 0) {
-      const list = detail.serialNos.filter(Boolean);
-      if (list.length > 0) return list.map((s: any) => String(s));
-    }
-    if (Array.isArray(detail.serialNo) && detail.serialNo.length > 0) {
-      const list = detail.serialNo.filter(Boolean);
-      if (list.length > 0) return list.map((s: any) => String(s));
-    }
-    if (detail.serialNumber && String(detail.serialNumber).trim() !== '') {
-      return [String(detail.serialNumber).trim()];
-    }
-    if (detail.serialNo && typeof detail.serialNo === 'string' && detail.serialNo.trim() !== '') {
-      return [detail.serialNo.trim()];
-    }
-    return [];
+    const list: string[] = [];
+
+    const append = (val: any) => {
+      if (!val) return;
+      if (Array.isArray(val)) {
+        val.forEach(item => append(item));
+      } else if (typeof val === 'object') {
+        const s = val.serialNo ?? val.serialNumber ?? val.serial ?? val.no;
+        if (s) list.push(String(s).trim());
+      } else if (typeof val === 'string' && val.trim() !== '') {
+        list.push(val.trim());
+      }
+    };
+
+    append(detail.gsrnSerial);
+    append(detail.gsrnSerials);
+    append(detail.serialNos);
+    append(detail.serialNo);
+    append(detail.serialNumber);
+    append(detail.serials);
+    append(detail.itemSerial);
+    append(detail.itemSerials);
+    append(detail.returnSerials);
+    append(detail.returnSerial);
+
+    return Array.from(new Set(list.filter(Boolean)));
   }
 
   private createGsrnDetailFormGroup(row: any, _index: number): FormGroup {
@@ -1249,7 +1791,9 @@ export class ReturnItemsFormComponent implements OnInit, AfterViewInit, OnDestro
       row.isSerialized === true ||
       (Array.isArray(row.gsrnSerial) && row.gsrnSerial.length > 0) ||
       (Array.isArray(row.serialNo) && row.serialNo.length > 0) ||
-      (Array.isArray(row.serialNos) && row.serialNos.length > 0)
+      (Array.isArray(row.serialNos) && row.serialNos.length > 0) ||
+      (Array.isArray(row.returnSerials) && row.returnSerials.length > 0) ||
+      (Array.isArray(serialArray) && serialArray.length > 0)
     );
 
     const group = this.fb.group({
@@ -1257,12 +1801,12 @@ export class ReturnItemsFormComponent implements OnInit, AfterViewInit, OnDestro
       id: [row.id || null],
       sheetId: [row.sheetId || row.gsrnId || null],
       gsrnId: [row.gsrnId || row.sheetId || null],
-      gsrnNumber: [row.gsrnNumber || ''],
+      gsrnNumber: [row.gsrnNumber || row.gsrn?.gsrnNumber || ''],
       gsrnDetailId: [row.gsrnDetailId || row.id || ''],
-      deliveryChallan: [row.deliveryChallan || ''],
-      invoice: [row.invoice || ''],
-      itemGroupId: [row.itemGroupId || row.item?.itemGroupId || row.itemGroup?.id || this.gsrnSheets.find(s => s.id === (row.sheetId || row.gsrnId))?.itemGroupId || this.returnForm.get('itemGroupId')?.value || ''],
-      itemSubGroupId: [row.itemSubGroupId || row.item?.itemSubGroupId || ''],
+      deliveryChallan: [row.deliveryChallan || row.gsrn?.deliveryChallan || ''],
+      invoice: [row.invoice || row.gsrn?.invoice || ''],
+      itemGroupId: [row.itemGroupId || row.itemGroup?.id || row.item?.itemGroupId || this.gsrnSheets.find(s => s.id === (row.sheetId || row.gsrnId))?.itemGroupId || this.returnForm.get('itemGroupId')?.value || ''],
+      itemSubGroupId: [row.itemSubGroupId || row.itemSubGroup?.id || row.item?.itemSubGroupId || ''],
       itemId: [row.itemId || row.item?.id || null, Validators.required],
       itemLabel: [itemLabel],
       itemCode: [row.itemCode || row.item?.itemCode || ''],
@@ -1294,12 +1838,66 @@ export class ReturnItemsFormComponent implements OnInit, AfterViewInit, OnDestro
   }
 
   loadExistingReturn(id: string, cachedData?: any): void {
-    if (cachedData) {
+    const detailsPayload = {
+      include: {
+        vendor: {
+          select: {
+            id: true,
+            nameCode: true
+          }
+        },
+        branch: {
+          select: {
+            id: true,
+            nameCode: true
+          }
+        },
+        status: {
+          select: {
+            codeValue: true
+          }
+        },
+        returnDetails: {
+          include: {
+            gsrn: {
+              select: {
+                deliveryChallan: true,
+                invoice: true,
+                gsrnDate: true,
+                po: {
+                  select: {
+                    poNumber: true,
+                    poDate: true
+                  }
+                }
+              }
+            },
+            itemSubGroup: {
+              select: {
+                nameCode: true
+              }
+            },
+            itemGroup: {
+              select: {
+                nameCode: true
+              }
+            },
+            returnSerials: {
+              select: {
+                serialNo: true
+              }
+            }
+          }
+        }
+      }
+    };
+
+    if (cachedData && (cachedData.returnDetails?.length || cachedData.returnItems?.length)) {
       this.patchExistingData(cachedData);
       return;
     }
 
-    this.procurementService.detailSupplierReturn(id).subscribe({
+    this.procurementService.detailSupplierReturn(id, detailsPayload).subscribe({
       next: (res: any) => {
         const data = res?.data?.data || res?.data;
         if (data) {
@@ -1313,6 +1911,18 @@ export class ReturnItemsFormComponent implements OnInit, AfterViewInit, OnDestro
   }
 
   private patchExistingData(data: any): void {
+    const status =
+      data?.status?.codeValue ||
+      data?.status?.nameCode ||
+      (typeof data?.status === 'string' ? data?.status : '') ||
+      data?.statusCode ||
+      data?.statusName ||
+      data?.codeValue ||
+      '';
+    if (String(status).trim().toLowerCase() === 'submitted') {
+      this.isReadOnly = true;
+    }
+
     const vendorObj = data.vendor || (data.vendorId ? { id: data.vendorId, nameCode: data.vendor?.nameCode } : null);
     this.selectedVendorOption = vendorObj;
 
@@ -1320,7 +1930,7 @@ export class ReturnItemsFormComponent implements OnInit, AfterViewInit, OnDestro
     this.selectedBranchOption = branchObj;
     this.selectedBranchId = data.branchId || branchObj?.id || null;
 
-    const details = data.returnItems || data.returnedDetails || data.gsrnDetails || [];
+    const details: any[] = data.returnDetails || data.returnItems || data.returnedDetails || data.gsrnDetails || [];
     const gsrnIdsFromDetails = details.map((d: any) => d.gsrnId || d.gsrn?.id).filter(Boolean);
     const gsrnIds = Array.from(new Set([...(data.gsrnIds || (data.gsrnId ? [data.gsrnId] : [])), ...gsrnIdsFromDetails])) as string[];
 
@@ -1336,17 +1946,26 @@ export class ReturnItemsFormComponent implements OnInit, AfterViewInit, OnDestro
     if (this.selectedGsrns.length === 0 && gsrnIds.length > 0) {
       this.selectedGsrns = gsrnIds.map((id: any) => {
         const itemWithGsrn = details.find((d: any) => (d.gsrnId || d.gsrn?.id) === id);
-        return {
+        const gsrnData = itemWithGsrn?.gsrn || {};
+        const docObj = {
           id,
-          label: this.formatDocumentLabel(itemWithGsrn, true) || `Doc #${id}`,
-          deliveryChallan: itemWithGsrn?.deliveryChallan,
-          invoice: itemWithGsrn?.invoice
+          deliveryChallan: itemWithGsrn?.deliveryChallan || gsrnData.deliveryChallan || '',
+          invoice: itemWithGsrn?.invoice || gsrnData.invoice || '',
+          gsrnDate: gsrnData.gsrnDate || itemWithGsrn?.gsrnDate,
+          po: gsrnData.po || (itemWithGsrn?.poNumber ? { poNumber: itemWithGsrn.poNumber } : undefined),
+          poNumber: gsrnData.po?.poNumber || itemWithGsrn?.poNumber || ''
+        };
+        return {
+          ...docObj,
+          label: this.formatDocumentLabel(docObj, true) || `Doc #${id}`
         };
       });
     }
 
-    this.returnForm.get('branchId')?.enable();
-    this.returnForm.get('gsrnIds')?.enable();
+    if (!this.isReadOnly) {
+      this.returnForm.get('branchId')?.enable();
+      this.returnForm.get('gsrnIds')?.enable();
+    }
 
     this.returnForm.patchValue({
       vendorId: data.vendorId || vendorObj?.id || null,
@@ -1389,7 +2008,7 @@ export class ReturnItemsFormComponent implements OnInit, AfterViewInit, OnDestro
         sheet = this.gsrnSheets[0];
       }
       if (sheet) {
-        const val = group.value;
+        const val = group.getRawValue();
         const newIndex = sheet.tableRows.length;
         const serials = val.serialNos || val.serialNo || [];
         const newRow: ReturnTableRow = {
@@ -1400,15 +2019,15 @@ export class ReturnItemsFormComponent implements OnInit, AfterViewInit, OnDestro
           gsrnId: sheet.id,
           gsrnNumber: sheet.gsrnNumber,
           gsrnDetailId: val.gsrnDetailId || row.gsrnDetailId || row.id || '',
-          deliveryChallan: val.deliveryChallan || sheet.deliveryChallan || '',
-          invoice: val.invoice || sheet.invoice || '',
-          itemGroupId: val.itemGroupId || sheet.itemGroupId || data.itemGroupId || '',
-          itemSubGroupId: val.itemSubGroupId || '',
+          deliveryChallan: val.deliveryChallan || sheet.deliveryChallan || row.deliveryChallan || row.gsrn?.deliveryChallan || '',
+          invoice: val.invoice || sheet.invoice || row.invoice || row.gsrn?.invoice || '',
+          itemGroupId: val.itemGroupId || sheet.itemGroupId || row.itemGroupId || row.itemGroup?.id || data.itemGroupId || '',
+          itemSubGroupId: val.itemSubGroupId || row.itemSubGroupId || '',
           itemId: val.itemId,
           itemLabel: val.itemLabel || val.itemDescription || '',
           itemCode: val.itemCode || '',
           itemDescription: val.itemDescription || val.itemLabel || '',
-          itemSubGroupName: val.itemSubGroupName || '',
+          itemSubGroupName: val.itemSubGroupName || row.itemSubGroup?.nameCode || '',
           make: val.make || '',
           onHandQty: Number(val.onHandQty) || 0,
           gsrnQty: Number(val.gsrnQty) || 0,
@@ -1535,18 +2154,11 @@ export class ReturnItemsFormComponent implements OnInit, AfterViewInit, OnDestro
       || localStorage.getItem('branch')
       || '';
 
-    const headerItemGroupId = formRaw.itemGroupId
-      || this.selectedGsrns.find(g => g.itemGroupId)?.itemGroupId
-      || this.gsrnSheets.find(s => s.itemGroupId)?.itemGroupId
-      || returnItems.find(item => item.itemGroupId)?.itemGroupId
-      || null;
-
     const returnDateISO = formRaw.returnDate ? new Date(formRaw.returnDate).toISOString() : new Date().toISOString();
 
     const payload: any = {
       vendorId: formRaw.vendorId,
       branchId: branchId,
-      itemGroupId: headerItemGroupId,
       returnDate: returnDateISO,
       returnReason: formRaw.returnReason || '',
       description: formRaw.description || '',

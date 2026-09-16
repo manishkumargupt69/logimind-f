@@ -1,0 +1,137 @@
+<div class="step-tools-verification">
+  <!-- Header -->
+  <div class="flex align-items-center justify-content-between mb-3">
+    <div>
+      <h3 class="m-0 text-lg font-semibold text-primary">
+        <i class="pi pi-wrench mr-2"></i>
+        {{ t('group.toolsVerification', 'Tools Verification') }}
+      </h3>
+      <p class="m-0 text-sm text-color-secondary mt-1">
+        {{ t('info.toolsVerificationDesc', 'Review all tools and materials currently issued to this vehicle.') }}
+      </p>
+    </div>
+    <div class="flex gap-2">
+      <button
+        pButton
+        type="button"
+        icon="pi pi-refresh"
+        [label]="t('buttons.refresh', 'Refresh')"
+        class="p-button p-button-outlined p-button-sm"
+        [loading]="toolsLoading"
+        (click)="resyncTools.emit()">
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading state -->
+  <div *ngIf="toolsLoading" class="flex justify-content-center align-items-center py-6">
+    <p-progressSpinner
+      styleClass="w-4rem h-4rem"
+      strokeWidth="4"
+      animationDuration=".8s">
+    </p-progressSpinner>
+    <span class="ml-3 text-color-secondary">
+      {{ t('info.loadingTools', 'Loading tools...') }}
+    </span>
+  </div>
+
+  <!-- Empty state -->
+  <div *ngIf="!toolsLoading && toolsList.length === 0" class="text-center py-6">
+    <i class="pi pi-inbox text-5xl text-color-secondary mb-3" style="display:block"></i>
+    <p class="text-color-secondary text-base m-0">
+      {{ t('info.noToolsIssued', 'No tools are currently issued to this vehicle.') }}
+    </p>
+  </div>
+
+  <!-- Tools Table -->
+  <p-table
+    *ngIf="!toolsLoading && toolsList.length > 0"
+    [value]="toolsList"
+    [paginator]="toolsList.length > 10"
+    [rows]="10"
+    [rowsPerPageOptions]="[10, 20, 50]"
+    styleClass="p-datatable-sm p-datatable-gridlines p-datatable-striped"
+    [scrollable]="true"
+    scrollHeight="420px"
+    responsiveLayout="scroll">
+
+    <ng-template pTemplate="header">
+      <tr>
+        <th style="min-width:50px">#</th>
+        <th style="min-width:160px">{{ t('label.toolName', 'Tool / Item Name') }}</th>
+        <th style="min-width:130px">{{ t('label.toolCode', 'Code / Serial No.') }}</th>
+        <th style="min-width:100px">{{ t('label.toolType', 'Type') }}</th>
+        <th style="min-width:90px" class="text-center">{{ t('label.issuedQty', 'Issued Qty') }}</th>
+        <th style="min-width:130px">{{ t('label.issuedDate', 'Issued Date') }}</th>
+        <th style="min-width:110px">{{ t('label.issuedBy', 'Issued By') }}</th>
+        <th style="min-width:110px" class="text-center">{{ t('label.status', 'Status') }}</th>
+        <th style="min-width:160px">{{ t('label.remarks', 'Remarks') }}</th>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="body" let-tool let-i="rowIndex">
+      <tr>
+        <td class="text-center text-color-secondary">{{ i + 1 }}</td>
+
+        <td>
+          <div class="font-medium">
+            {{ tool.toolName || tool.itemName || tool.nameCode || '-' }}
+          </div>
+          <div *ngIf="tool.toolCategory" class="text-xs text-color-secondary mt-1">
+            {{ tool.toolCategory }}
+          </div>
+        </td>
+
+        <td>
+          <div>{{ tool.toolCode || tool.itemCode || '-' }}</div>
+          <div *ngIf="tool.serialNumber" class="text-xs text-color-secondary mt-1">
+            S/N: {{ tool.serialNumber }}
+          </div>
+        </td>
+
+        <td>{{ tool.toolType || tool.toolTypeName || '-' }}</td>
+
+        <td class="text-center">
+          <span class="font-semibold">{{ tool.issuedQty ?? '-' }}</span>
+          <span *ngIf="tool.uom" class="text-xs text-color-secondary ml-1">{{ tool.uom }}</span>
+        </td>
+
+        <td>
+          <span *ngIf="tool.issuedDate">
+            {{ tool.issuedDate | date:'dd MMM yyyy' }}
+          </span>
+          <span *ngIf="!tool.issuedDate" class="text-color-secondary">-</span>
+        </td>
+
+        <td>{{ tool.issuedBy || tool.issuedByName || '-' }}</td>
+
+        <td class="text-center">
+          <p-tag
+            [value]="tool.status || 'Active'"
+            [severity]="getStatusSeverity(tool.status)">
+          </p-tag>
+        </td>
+
+        <td>
+          <span class="text-sm">{{ tool.remarks || '-' }}</span>
+        </td>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td [attr.colspan]="9" class="text-center text-color-secondary py-4">
+          {{ t('info.noToolsIssued', 'No tools are currently issued to this vehicle.') }}
+        </td>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="footer">
+      <tr *ngIf="toolsList.length > 0">
+        <td [attr.colspan]="9" class="text-right text-sm text-color-secondary">
+          {{ t('info.totalTools', 'Total') }}: <strong>{{ toolsList.length }}</strong> {{ t('label.tools', 'tool(s)') }}
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
