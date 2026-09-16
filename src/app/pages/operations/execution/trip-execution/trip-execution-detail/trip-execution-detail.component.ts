@@ -387,7 +387,24 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
   
   openTranshipmentDialog(): void {
     if (this.tripId && this.tripTranshipment) {
-      this.tripTranshipment.open(this.tripId, this.selectedTrip?.tripNumber);
+      this.calculateVehicleBalance();
+      const balanceGhus = this.vehicleBalanceItems();
+      
+      const segments = this.routeSegments || [];
+      const lastSegment = segments.length > 0 ? segments[segments.length - 1] : null;
+      const toLocation = lastSegment ? this.getRouteSegmentName(lastSegment) : null;
+      const toCityId = (lastSegment as any)?.cityId || (lastSegment as any)?.locationId || this.selectedTrip?.destinationCity?.id || this.selectedTrip?.toCity?.id || null;
+      
+      let currentTravelledDistance = 0;
+      for (const seg of segments) {
+        if (seg.vehicleDepartedAt || (seg.operationEvents || []).some(e => e.eventType === 'DEPARTURE')) {
+          currentTravelledDistance += Number(seg.distance || 0);
+        } else {
+          break;
+        }
+      }
+
+      this.tripTranshipment.open(this.tripId, this.selectedTrip?.tripNumber, balanceGhus, toLocation || undefined, toCityId, currentTravelledDistance);
     } else {
       this.utilityService.showWarn(this.t('errorMessages.tripNotLoaded', 'Trip is not loaded yet.'));
     }
@@ -637,6 +654,12 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
         this.cdr.markForCheck();
       }
     });
+  }
+
+  get isTripReachedLastDestination(): boolean {
+    if (!this.selectedTrip || this.routeSegments.length === 0) return false;
+    const lastSeg = this.routeSegments[this.routeSegments.length - 1];
+    return !!lastSeg.vehicleArrivedAt;
   }
 
   get routeSegments(): TripRouteSegment[] {

@@ -40,7 +40,7 @@
     <div class="lazy-dropdown-list" (scroll)="onScroll($event)">
 
       <div
-        *ngFor="let option of options"
+        *ngFor="let option of options; trackBy: trackByOptionValue"
         class="lazy-dropdown-item"
         [class.selected]="getValueByPath(option, optionValue) === value"
         (click)="selectOption(option)">
