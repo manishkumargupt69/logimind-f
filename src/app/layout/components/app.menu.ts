@@ -21,12 +21,14 @@ import { getSidebarMenuTree } from './print-sidebar-menu';
                [(ngModel)]="searchTerm"
                appendTo="body"
                (input)="onSearchChange()"
+               (keydown)="onKeyDown($event)"
                class="search-input" />
 
         <ul *ngIf="searchResults && searchResults.length"
             class="search-results">
             <li *ngFor="let res of searchResults; let i = index"
                 (click)="navigateToResult(res)"
+                [class.active]="i === focusedIndex"
                 class="search-item">
                 {{ res.componentName }}
             </li>
@@ -46,29 +48,36 @@ import { getSidebarMenuTree } from './print-sidebar-menu';
     `,
     styles: [`
         .search-container {
-            padding: 0.25rem;
+            padding: 0.4rem 0.6rem;
             width: 100%;
             max-width: 320px; /* responsive limit */
             position: sticky;
             top: 0;
             z-index: 30;
-            background: #ffffff; /* keep readable when sticky */
-            border-bottom: 1px solid rgba(0,0,0,0.04);
+            background: transparent; /* syncs with sidebar color */
         }
 
         /* INPUT FIELD */
         .search-input {
             width: 100%;
-            padding: 0;
+            padding: 0.35rem 0.75rem; /* reduced vertical padding to match table search box */
             font-size: 14px;
-            border: 1px solid #ccc;
-            border-radius: 4px;
+            background: var(--menuitem-hover-bg, rgba(255, 255, 255, 0.05));
+            color: var(--menuitem-text-color, rgba(255, 255, 255, 0.87));
+            border: 1px solid var(--inline-menu-border-color, rgba(255, 255, 255, 0.2));
+            border-radius: 6px;
             outline: none;
-            transition: border-color .2s ease;
+            transition: all .2s ease;
+        }
+
+        .search-input::placeholder {
+            color: var(--root-menuitem-text-color, rgba(255, 255, 255, 0.6));
         }
 
         .search-input:focus {
-            border-color: #4099ff;
+            background: var(--active-menuitem-bg, rgba(255, 255, 255, 0.1));
+            border-color: var(--active-menuitem-text-color, rgba(255, 255, 255, 0.4));
+            box-shadow: 0 0 0 1px var(--active-menuitem-text-color, rgba(255, 255, 255, 0.1));
         }
 
         /* SEARCH DROPDOWN LIST */
@@ -76,27 +85,34 @@ import { getSidebarMenuTree } from './print-sidebar-menu';
             list-style: none;
             margin: 0.35rem 0 0 0;
             padding: 0.35rem;
-            max-height: 150px;
+            max-height: 250px;
             overflow-y: auto;
-            background: #ffffff;
-            border: 1px solid #dcdcdc;
-            border-radius: 4px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            background: var(--menu-bg, #1e293b); /* dynamic theme matching sidebar */
+            border: 1px solid var(--inline-menu-border-color, rgba(255, 255, 255, 0.15)); /* to separate from menu */
+            border-radius: 6px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -2px rgba(0, 0, 0, 0.3); /* strong shadow for depth */
             z-index: 40;
+            position: absolute;
+            width: calc(100% - 1.2rem); /* match padding */
+            left: 0.6rem;
         }
 
         /* EACH ITEM */
         .search-item {
-            padding: 0.5rem;
+            padding: 0.5rem 0.75rem;
             cursor: pointer;
-            border-bottom: 1px solid #efefef;
+            border-bottom: 1px solid var(--inline-menu-border-color, rgba(255, 255, 255, 0.05));
+            color: var(--menuitem-text-color, rgba(255, 255, 255, 0.87));
             white-space: normal;  /* MULTILINE text allowed */
             overflow: visible;    /* No hiding */
             text-overflow: unset; /* No ... */
             word-wrap: break-word; /* Long words bhi wrap ho jayenge */
+            border-radius: 4px;
+            transition: background-color 0.2s, color 0.2s;
         }
-        .search-item:hover {
-            background: #f6f8fa;
+        .search-item:hover, .search-item.active {
+            background: var(--menuitem-hover-bg, rgba(255, 255, 255, 0.1));
+            color: var(--active-menuitem-text-color, rgba(255, 255, 255, 0.87));
         }
 
         .search-item:last-child {
@@ -115,9 +131,11 @@ import { getSidebarMenuTree } from './print-sidebar-menu';
 export class AppMenu implements OnInit {
     searchTerm: string = '';
     searchResults: any[] = [];
+    focusedIndex: number = -1;
     private flatMenuItems: any[] = [];
 
     public onSearchChange() {
+        this.focusedIndex = -1;
         const term = this.searchTerm?.trim()?.toLowerCase() || '';
         if (!term) {
             this.searchResults = [];
@@ -127,6 +145,23 @@ export class AppMenu implements OnInit {
         this.searchResults = this.flatMenuItems
             .filter(item => item?.componentName && item?.routerLink && String(item?.componentName)?.toLowerCase()?.includes(term))
             .slice(0, 10);
+    }
+
+    public onKeyDown(event: KeyboardEvent) {
+        if (!this.searchResults || !this.searchResults.length) return;
+
+        if (event.key === 'ArrowDown') {
+            event.preventDefault();
+            this.focusedIndex = (this.focusedIndex + 1) % this.searchResults.length;
+        } else if (event.key === 'ArrowUp') {
+            event.preventDefault();
+            this.focusedIndex = this.focusedIndex <= 0 ? this.searchResults.length - 1 : this.focusedIndex - 1;
+        } else if (event.key === 'Enter') {
+            event.preventDefault();
+            if (this.focusedIndex >= 0 && this.focusedIndex < this.searchResults.length) {
+                this.navigateToResult(this.searchResults[this.focusedIndex]);
+            }
+        }
     }
 
     public async navigateToResult(result: any) {
@@ -151,6 +186,7 @@ export class AppMenu implements OnInit {
         }
         this.searchTerm = '';
         this.searchResults = [];
+        this.focusedIndex = -1;
         if (this.layoutService.isMobile()) {
             this.layoutService.layoutState.update(state => ({
                 ...state,

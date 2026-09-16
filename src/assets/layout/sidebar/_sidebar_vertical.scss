@@ -1,7 +1,7 @@
 .layout-sidebar {
     position: fixed;
-    height: calc(100% - 4rem);
-    top: 4rem;
+    height: calc(100% - 5.1rem); /* matching styles.scss */
+    top: 3.2rem; /* perfectly aligns with the 3.2rem layout-topbar */
     left: 0;
     width: 17rem;
     background: var(--menu-bg);

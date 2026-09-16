@@ -455,7 +455,7 @@
                 <ng-container *ngFor="let column of getTabularColumns(field); trackBy: trackByColumn">
                   <th *ngIf="!column?.hidden">{{ translateKey(column.label, column.label) }}</th>
                 </ng-container>
-                <th *ngIf="!viewOnly">{{ translateKey('label.remove', 'Remove') }}</th>
+                <th *ngIf="!viewOnly">{{ translateKey('label.action', 'Action') }}</th>
               </tr>
             </ng-template>
 

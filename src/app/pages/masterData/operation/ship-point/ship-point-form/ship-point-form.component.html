@@ -45,7 +45,7 @@
 
 			<div class="col-span-12 md:col-span-3" *ngIf="showConsignorConsigneeFields()">
 				<label class="block text-gray-700 font-medium mb-2">
-					{{ t('label.consigneeType', 'Consignee Type') }}
+					{{ t('label.consigneeType', 'Consignee Type') }} <span class="text-red-500">*</span>
 				</label>
 				<app-lazy-dropdown id="consigneeType" [endpoint]="consigneeTypeEndpoint" [payload]="consigneeTypePayload"
 					[optionLabel]="'codeValue'" [optionValue]="'codeValue'" [labelField]="'codeValue'"
@@ -54,6 +54,9 @@
 					(valueChange)="form.get('consigneeType')?.setValue($event); form.get('consigneeType')?.markAsTouched()"
 					class="w-full border rounded-md focus:ring-1 focus:ring-blue-500 outline-none min-h-[2.5rem]">
 				</app-lazy-dropdown>
+				<div *ngIf="form.get('consigneeType')?.touched && form.get('consigneeType')?.invalid" class="text-red-500 text-sm mt-1">
+					{{ t('errorMessages.consigneeTypeRequired', 'Please select a consignee type') }}
+				</div>
 			</div>
 
 			<div class="col-span-12 md:col-span-3" *ngIf="showDealerName()">
@@ -67,7 +70,7 @@
 
 			<div class="col-span-12 md:col-span-3" *ngIf="showConsignorConsigneeFields()">
 				<label class="block text-gray-700 font-medium mb-2">
-					{{ t('label.customerName', 'Customer Name') }}
+					{{ t('label.customerName', 'Customer Name') }} <span class="text-red-500">*</span>
 				</label>
 				<app-lazy-dropdown id="customerId" [endpoint]="customerEndpoint" [payload]="customerPayload"
 					[optionLabel]="'nameCode'" [optionValue]="'id'" [labelField]="'nameCode'"
@@ -78,6 +81,9 @@
                     (optionSelect)="onCustomerSelect($event)"
 					class="w-full border rounded-md focus:ring-1 focus:ring-blue-500 outline-none min-h-[2.5rem]">
 				</app-lazy-dropdown>
+				<div *ngIf="form.get('customerId')?.touched && form.get('customerId')?.invalid" class="text-red-500 text-sm mt-1">
+					{{ t('errorMessages.customerNameRequired', 'Please select a customer') }}
+				</div>
 			</div>
 
 		</div>
@@ -107,17 +113,7 @@
 					class="w-full border rounded-md focus:ring-1 focus:ring-blue-500 outline-none min-h-[2.5rem] px-3 py-2" />
 			</div>
 
-			<div class="col-span-12 md:col-span-3">
-				<label class="block text-gray-700 font-medium mb-2">
-					{{ t('label.locationName', 'Location Name') }} <span class="text-red-500">*</span>
-				</label>
-				<input pInputText formControlName="locationName" [readonly]="viewOnly"
-					[placeholder]="t('placeholder.name', 'Name')"
-					class="w-full border rounded-md focus:ring-1 focus:ring-blue-500 outline-none min-h-[2.5rem] px-3 py-2 capitalize" />
-				<div *ngIf="form.get('locationName')?.touched && form.get('locationName')?.invalid" class="text-red-500 text-sm mt-1">
-					{{ t('errorMessages.locationNameRequired', 'Location name is required') }}
-				</div>
-			</div>
+
 
 			<div class="col-span-12 md:col-span-3">
 				<label class="block text-gray-700 font-medium mb-2">
@@ -175,11 +171,40 @@
 
 			<div class="col-span-12 md:col-span-3">
 				<label class="block text-gray-700 font-medium mb-2">
+					{{ t('label.locationName', 'Location Name') }} <span class="text-red-500">*</span>
+				</label>
+				<p-autoComplete formControlName="locationName" [readonly]="viewOnly"
+					[suggestions]="locationSuggestions" 
+					(completeMethod)="searchLocation($event)"
+					(onSelect)="onLocationSelect($event)"
+					[placeholder]="t('placeholder.name', 'Name')"
+					class="w-full" styleClass="w-full" inputStyleClass="w-full border rounded-md focus:ring-1 focus:ring-blue-500 outline-none min-h-[2.5rem] px-3 py-2 capitalize"
+                    panelStyleClass="max-w-[50vw]">
+                    <ng-template let-suggestion pTemplate="item">
+                        <div class="whitespace-normal break-words max-w-[45vw] leading-tight">{{ suggestion?.description || suggestion?.name || suggestion }}</div>
+                    </ng-template>
+				</p-autoComplete>
+				<div *ngIf="form.get('locationName')?.touched && form.get('locationName')?.invalid" class="text-red-500 text-sm mt-1">
+					{{ t('errorMessages.locationNameRequired', 'Location name is required') }}
+				</div>
+			</div>
+
+			<div class="col-span-12 md:col-span-3">
+				<label class="block text-gray-700 font-medium mb-2">
 					{{ t('label.geofencingStatus', 'Geofencing') }}
 				</label>
-				<p-dropdown [options]="geofencingOptions" formControlName="Geofencing"
-					[placeholder]="t('placeholder.selectBillFormat', 'Select Bill Format')"
-					styleClass="w-full" [ngClass]="viewOnly ? 'readonly-dropdown' : ''"></p-dropdown>
+				<div class="flex items-center gap-2">
+					<p-dropdown [options]="geofencingOptions" formControlName="Geofencing"
+						[placeholder]="t('placeholder.selectBillFormat', 'Select Bill Format')"
+						styleClass="w-full" [ngClass]="viewOnly ? 'readonly-dropdown' : ''"></p-dropdown>
+						
+					<p-button *ngIf="form.get('Geofencing')?.value === 'YES'" 
+						[label]="viewOnly ? t('button.viewGeofence', 'View Geofence') : t('button.defineGeofence', 'Define Geofence')" 
+						icon="pi pi-map" 
+						(onClick)="openGeofenceModal()"
+						styleClass="p-button-outlined p-button-sm whitespace-nowrap">
+					</p-button>
+				</div>
 			</div>
 		</div>
 
@@ -234,11 +259,12 @@
 				</label>
 				<input pInputText formControlName="contactPhone" [readonly]="viewOnly"
 					[placeholder]="t('placeholder.phoneExample', 'e.g. 9876543210')"
+                    maxlength="10"
+                    pKeyFilter="num"
 					class="w-full border rounded-md focus:ring-1 focus:ring-blue-500 outline-none min-h-[2.5rem] px-3 py-2" />
 				<div *ngIf="form.get('contactPhone')?.touched && form.get('contactPhone')?.invalid" class="text-red-500 text-sm mt-1">
 					<span *ngIf="form.get('contactPhone')?.errors?.['required']">{{ t('errorMessages.phoneRequired', 'Phone number is required') }}</span>
-					<span *ngIf="form.get('contactPhone')?.errors?.['pattern']">{{ t('errorMessages.phonePattern', 'Phone number must start with 6, 7, 8, or 9') }}</span>
-					<span *ngIf="form.get('contactPhone')?.errors?.['minlength'] || form.get('contactPhone')?.errors?.['maxlength']">{{ t('errorMessages.phoneLength', 'Phone number must be exactly 10 digits') }}</span>
+					<span *ngIf="form.get('contactPhone')?.errors?.['pattern']">{{ t('errorMessages.phonePattern', 'Enter a valid 10-digit phone number starting with 6, 7, 8, or 9') }}</span>
 				</div>
 			</div>
 
@@ -273,4 +299,23 @@
 				class="p-button-primary"></button>
 		</div>
 	</div>
+
+	<p-dialog [(visible)]="showGeofenceModal" [modal]="true" [style]="{width: '90vw', height: '90vh'}" 
+		[contentStyle]="{'display': 'flex', 'flex-direction': 'column', 'height': '100%', 'overflow': 'hidden', 'padding-bottom': '1rem'}"
+		[header]="viewOnly ? t('header.viewGeofence', 'View Geofence') : t('header.defineGeofence', 'Define Geofence')" 
+		[draggable]="false" [resizable]="false" [maximizable]="true"
+		(onHide)="closeGeofenceModal()">
+		<app-geofence-map *ngIf="showGeofenceModal"
+			class="flex flex-col flex-grow min-h-0 h-full"
+			[initialPolygon]="form.get('geofencePolygon')?.value"
+			[viewOnly]="viewOnly"
+			[centerLat]="form.get('latitude')?.value"
+			[centerLng]="form.get('longitude')?.value"
+			[enableSearch]="true"
+			[searchText]="form.get('locationName')?.value"
+			(locationSelected)="onMapLocationSelected($event)"
+			(polygonChange)="onGeofenceCaptured($event)"
+			(clear)="onClearGeofence()">
+		</app-geofence-map>
+	</p-dialog>
 </form>
