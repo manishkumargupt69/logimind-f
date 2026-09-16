@@ -1,15 +1,17 @@
 import { TranslationService } from '@/core/i18n/translation.service';
 import { Component, inject } from '@angular/core';
 import { ButtonModule } from 'primeng/button';
-import { Ripple } from 'primeng/ripple';
+
 import { RouterModule, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { CommonModule } from '@angular/common';
 import { AuthService } from '../auth.service';
+import { AuthLayoutComponent } from '../auth-layout/auth-layout.component';
 
 @Component({
     selector: 'app-verification',
     standalone: true,
-    imports: [ButtonModule, Ripple, RouterModule, FormsModule],
+    imports: [ButtonModule, RouterModule, FormsModule, CommonModule, AuthLayoutComponent],
     templateUrl: './verification.component.html',
     styleUrls: ['./verification.component.scss']
 })
@@ -22,6 +24,7 @@ export class Verification {
     resetType: 'password' | 'mpin' = 'password';
     readonly translationService = inject(TranslationService);
     readonly t = this.translationService.translate.bind(this.translationService);
+    year = new Date().getFullYear();
 
     constructor(private authService: AuthService, private router: Router) { }
 

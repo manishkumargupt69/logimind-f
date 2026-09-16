@@ -1,0 +1,18 @@
+<div class="login-shell">
+  <div class="background-shape background-shape-top"></div>
+  <div class="background-shape background-shape-bottom"></div>
+  <div class="background-wave background-wave-one"></div>
+  <div class="background-wave background-wave-two"></div>
+
+  <section class="login-card">
+    <div class="login-card__visual" (mousemove)="onVisualMouseMove($event)" (mouseleave)="onVisualMouseLeave()">
+      <div class="hero-canvas-wrapper">
+        <canvas #heroCanvas class="w-full h-full block"></canvas>
+      </div>
+    </div>
+
+    <div class="login-card__content">
+      <ng-content></ng-content>
+    </div>
+  </section>
+</div>
