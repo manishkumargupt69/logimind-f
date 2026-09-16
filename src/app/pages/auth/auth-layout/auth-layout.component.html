@@ -3,28 +3,30 @@
     
     <!-- Left Side: Image Slider -->
     <div class="split-card__slider">
-      <!-- Crossfading Images -->
-      <div class="slider-image" 
-           *ngFor="let img of images; let i = index"
-           [class.active]="i === activeIndex"
-           [style.backgroundImage]="'url(' + img.src + ')'">
-      </div>
-      
-      <!-- Overlay Content -->
-      <div class="slider-overlay">
-        <a href="#" class="back-link">Back to website &rarr;</a>
+      <div class="slider-inner-card">
+        <!-- Crossfading Images -->
+        <div class="slider-image" 
+             *ngFor="let img of images; let i = index"
+             [class.active]="i === activeIndex"
+             [style.backgroundImage]="'url(' + img.src + ')'">
+        </div>
         
-        <!-- Text and Dots at the bottom -->
-        <div class="slider-text">
-          <h3>{{ images[activeIndex].title }}</h3>
-          <p>{{ images[activeIndex].desc }}</p>
+        <!-- Overlay Content -->
+        <div class="slider-overlay">
+          <a href="#" class="back-link">Back to website &rarr;</a>
           
-          <div class="slider-dots">
-            <span class="dot" 
-                  *ngFor="let img of images; let i = index" 
-                  [class.active]="i === activeIndex"
-                  (click)="setSlide(i)">
-            </span>
+          <!-- Text and Dots at the bottom -->
+          <div class="slider-text">
+            <h3>{{ images[activeIndex].title }}</h3>
+            <p>{{ images[activeIndex].desc }}</p>
+            
+            <div class="slider-dots">
+              <span class="dot" 
+                    *ngFor="let img of images; let i = index" 
+                    [class.active]="i === activeIndex"
+                    (click)="setSlide(i)">
+              </span>
+            </div>
           </div>
         </div>
       </div>
