@@ -167,9 +167,15 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "noQtyToConsume": "No quantity available to consume",
         "consumeThisMaterial": "Consume this material",
         "noQtyToReturn": "No quantity available to return",
-        "returnThisMaterial": "Return this material"
+        "returnThisMaterial": "Return this material",
+        "verify": "Verify",
+        "verifyTools": "Verify Tools",
+        "previous": "Previous",
+        "next": "Next",
+        "close": "Close"
     },
     "dialogs": {
+        "verifyTool": "Verify Tool",
         "warning": "Warning",
         "complaintWorkItemMaterialWarning": "If any Materials have been added to this work item. Please remove the related materials after deleting this work item.",
         "suffixGcWarning": "Suffix GC will be created. Do you want to proceed or cancel?",
@@ -2077,6 +2083,17 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "totalConsumedQty": "Total Consumed",
         "totalReturnedQty": "Total Returned",
         "serialsEntered": "Serial Numbers Entered",
+        "verificationStatus": "Verification Status",
+        "isVerified": "Is Verified",
+        "present": "Present",
+        "missing": "Missing",
+        "damaged": "Damaged",
+        "replaced": "Replaced",
+        "itemProgress": "Item {current} of {total}",
+        "equipmentQuantity": "Equipment Quantity",
+        "yes": "Yes",
+        "no": "No",
+        "verificationDetails": "Verification Details",
         "consumeQty": "Consume Qty"
     },
     "errorMessages": {
@@ -2307,6 +2324,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "rddRequired": "RDD is required and cannot be earlier than EDD",
         "bookingBranchRequired": "Booking Branch is required",
         "servingBranchRequired": "Serving/Origin Branch is required",
+        "branchRequired": "Branch is required.",
         "missingLocation": "Missing Location",
         "noArticlesInUploadedFile": "No articles found in the uploaded file.",
         "cityRequired": "Please select a city.",
@@ -2443,6 +2461,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "consumeQtyExceedsAvailable": "Consume quantity cannot exceed available quantity.",
         "enterValidReturnQty": "Please enter a valid return quantity.",
         "returnQtyExceedsAvailable": "Return quantity cannot exceed available quantity.",
+        "failedToVerifyTool": "Failed to verify tool.",
+        "jobSheetOrVehicleMissingForVerification": "Job Sheet ID and Vehicle ID are required for tool verification.",
+        "itemIdRequired": "Item ID is required for verification.",
         "failedToReturnMaterial": "Failed to return material."
     },
     "common": {
@@ -2611,7 +2632,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "podOkDesc": "Consignment delivered in good condition.",
         "podNotOkDesc": "Consignment has damage, shortage, or remarks.",
         "podUploadedSuccessfully": "POD uploaded successfully.",
-        "submittedReturnReadOnly": "This return is already submitted and can only be viewed in read-only mode."
+        "submittedReturnReadOnly": "This return is already submitted and can only be viewed in read-only mode.",
+        "toolVerifiedSuccess": "Tool verified successfully."
     },
     "meta": {
         "lang": "en",
