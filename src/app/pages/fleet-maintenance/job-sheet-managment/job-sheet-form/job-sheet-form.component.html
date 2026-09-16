@@ -7,7 +7,7 @@
       </app-stepper>
 
       <!-- Common Summary Header Section -->
-      @if(currentStep !== 8) {
+      @if(currentStep !== 9) {
         <app-job-sheet-summary-header
           [jobSheetNumber]="jobSheetNumberHeader"
           [jobSheetStatus]="jobSheetStatusHeader"
@@ -113,18 +113,28 @@
             </app-step6-material>
           </div>
 
-          <!-- Step 6 & 7: Documents & Missed PM -->
-          <div *ngIf="currentStep === 6" class="step-panel" formGroupName="step_document">
+          <!-- Step 6: Tools Verification -->
+          <div *ngIf="currentStep === 6" class="step-panel">
+            <app-step6-tools-verification
+              [toolsList]="toolsList"
+              [toolsLoading]="toolsLoading"
+              [isReadOnly]="isReadOnly"
+              (resyncTools)="loadToolsIfNeeded(true)">
+            </app-step6-tools-verification>
+          </div>
+
+          <!-- Step 7: Documents -->
+          <div *ngIf="currentStep === 7" class="step-panel" formGroupName="step_document">
             <app-step7-document-attachment [formGroup]="$any(jobSheetForm.get('step_document'))"
               [isReadOnly]="isReadOnly" [existingFiles]="existingFiles">
             </app-step7-document-attachment>
           </div>
 
-          <div *ngIf="currentStep === 7" class="step-panel">
+          <div *ngIf="currentStep === 8" class="step-panel">
             <app-step7-missed-preventive (onMoveToWorkList)="addMissedPmAndSave($event)"></app-step7-missed-preventive>
           </div>
 
-          <div *ngIf="currentStep === 8" class="step-panel">
+          <div *ngIf="currentStep === 9" class="step-panel">
             <app-step8-review [formGroup]="jobSheetForm" [isReadOnly]="isReadOnly" [ormList]="ormList"
               [vehicleInfo]="store.vehicleInfo" [driverInfo]="store.driverInfo" [lastKm]="store.lastKm"
               [prevJobSheetCompletionDate]="store.prevJobSheetCompletionDate"
