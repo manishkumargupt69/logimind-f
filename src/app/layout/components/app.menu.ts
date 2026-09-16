@@ -62,22 +62,22 @@ import { getSidebarMenuTree } from './print-sidebar-menu';
             width: 100%;
             padding: 0.35rem 0.75rem; /* reduced vertical padding to match table search box */
             font-size: 14px;
-            background: rgba(255, 255, 255, 0.05);
-            color: rgba(255, 255, 255, 0.87); /* strictly light text for dark sidebar */
-            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: var(--menuitem-hover-bg, rgba(255, 255, 255, 0.05));
+            color: var(--menuitem-text-color, rgba(255, 255, 255, 0.87));
+            border: 1px solid var(--inline-menu-border-color, rgba(255, 255, 255, 0.2));
             border-radius: 6px;
             outline: none;
             transition: all .2s ease;
         }
 
         .search-input::placeholder {
-            color: rgba(255, 255, 255, 0.6);
+            color: var(--root-menuitem-text-color, rgba(255, 255, 255, 0.6));
         }
 
         .search-input:focus {
-            background: rgba(255, 255, 255, 0.1);
-            border-color: rgba(255, 255, 255, 0.4);
-            box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.1);
+            background: var(--active-menuitem-bg, rgba(255, 255, 255, 0.1));
+            border-color: var(--active-menuitem-text-color, rgba(255, 255, 255, 0.4));
+            box-shadow: 0 0 0 1px var(--active-menuitem-text-color, rgba(255, 255, 255, 0.1));
         }
 
         /* SEARCH DROPDOWN LIST */
@@ -88,7 +88,7 @@ import { getSidebarMenuTree } from './print-sidebar-menu';
             max-height: 250px;
             overflow-y: auto;
             background: var(--menu-bg, #1e293b); /* dynamic theme matching sidebar */
-            border: 1px solid rgba(255, 255, 255, 0.15); /* to separate from menu */
+            border: 1px solid var(--inline-menu-border-color, rgba(255, 255, 255, 0.15)); /* to separate from menu */
             border-radius: 6px;
             box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -2px rgba(0, 0, 0, 0.3); /* strong shadow for depth */
             z-index: 40;
@@ -101,17 +101,18 @@ import { getSidebarMenuTree } from './print-sidebar-menu';
         .search-item {
             padding: 0.5rem 0.75rem;
             cursor: pointer;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-            color: rgba(255, 255, 255, 0.87);
+            border-bottom: 1px solid var(--inline-menu-border-color, rgba(255, 255, 255, 0.05));
+            color: var(--menuitem-text-color, rgba(255, 255, 255, 0.87));
             white-space: normal;  /* MULTILINE text allowed */
             overflow: visible;    /* No hiding */
             text-overflow: unset; /* No ... */
             word-wrap: break-word; /* Long words bhi wrap ho jayenge */
             border-radius: 4px;
-            transition: background-color 0.2s;
+            transition: background-color 0.2s, color 0.2s;
         }
         .search-item:hover, .search-item.active {
-            background: rgba(255, 255, 255, 0.1);
+            background: var(--menuitem-hover-bg, rgba(255, 255, 255, 0.1));
+            color: var(--active-menuitem-text-color, rgba(255, 255, 255, 0.87));
         }
 
         .search-item:last-child {
