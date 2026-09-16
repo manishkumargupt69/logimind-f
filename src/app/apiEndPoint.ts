@@ -953,7 +953,8 @@ export const ORM_ENDPOINTS = {
     ADD: 'orm/add-orm',
     UPDATE: 'orm/update-orm',
     DELETE: 'orm/delete-orm',
-    GET_DETAIL: 'orm/details-orm'
+    GET_DETAIL: 'orm/details-orm',
+    ORM_COMPLETE: 'onRoadMaintenance/complete-onRoadMaintenance' // PUT /{ORM.ID}
 };
 export const DAILY_FUEL_RATE_ENDPOINTS = {
     GET_ALL: 'dailyFuelRate/search-dailyFuelRate',
