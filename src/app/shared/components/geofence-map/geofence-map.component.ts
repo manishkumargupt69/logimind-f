@@ -133,7 +133,7 @@ export class GeofenceMapComponent implements AfterViewInit, OnChanges, OnDestroy
       let addr = formattedAddress || res?.result?.formattedAddress || res?.results?.[0]?.formattedAddress || res?.geocodingResults?.[0]?.formattedAddress || '';
       
       if (lat && lng && this.map) {
-          this.map.flyTo([lat, lng], 15);
+          this.map.flyTo([lat, lng], 17);
           this.updateSearchMarker(lat, lng, addr);
           this.locationSelected.emit({ name: addr, lat, lng, formattedAddress: addr });
       }
@@ -236,7 +236,7 @@ export class GeofenceMapComponent implements AfterViewInit, OnChanges, OnDestroy
 
     if (this.centerLat && this.centerLng) {
       initialCenter = [Number(this.centerLat), Number(this.centerLng)];
-      initialZoom = 14;
+      initialZoom = 17;
     }
 
     this.map = L.map(this.mapContainer.nativeElement, {
