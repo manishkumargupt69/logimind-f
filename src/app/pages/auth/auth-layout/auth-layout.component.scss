@@ -117,37 +117,37 @@
     pointer-events: none;
     animation: cardShine 3.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
   }
+  
+  @media (max-width: 991px) {
+    grid-template-columns: 1fr;
+  }
 }
 
 .login-card__visual {
   position: relative;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 2.25rem 1.5rem;
   background: transparent;
+  
+  @media (max-width: 991px) {
+    display: none;
+  }
 }
 
-.login-card__visual::after {
-  content: '';
+.hero-image-wrapper {
   position: absolute;
-  inset: 1.1rem auto 1.1rem 1rem;
-  width: min(100%, 33rem);
-  border-radius: 0 55% 55% 0 / 0 50% 50% 0;
-  border: 1px solid rgba(176, 176, 194, 0.44);
-  pointer-events: none;
-}
-
-.hero-canvas-wrapper {
-  position: absolute;
-  inset: 1.1rem auto 1.1rem 1rem;
-  width: min(calc(100% - 1rem), 33rem);
-  height: calc(100% - 2.2rem);
-  border-radius: 0 55% 55% 0 / 0 50% 50% 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 2.2rem 0 0 2.2rem;
   overflow: hidden;
   z-index: 0;
-  background: linear-gradient(135deg, #a7b8e6 0%, #dbe3f3 100%);
-  pointer-events: auto;
+}
+
+.hero-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 .login-card__content {
