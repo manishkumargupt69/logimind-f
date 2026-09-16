@@ -45,6 +45,26 @@
       </small>
     </div>
 
+    <!-- Ownership Selection -->
+    <div class="form-field">
+      <label class="form-label font-semibold text-gray-700">
+        {{ t('label.ownershipType', 'Ownership Type') }}
+      </label>
+      <app-lazy-dropdown
+        formControlName="ownershipType"
+        [endpoint]="ownershipEndpoint"
+        [payload]="ownershipPayload"
+        optionLabel="codeValue"
+        labelField="codeValue"
+        optionValue="id"
+        [placeholder]="t('placeholder.selectAll', 'All')"
+        [showClear]="true"
+        (optionSelect)="onOwnershipSelect($event)"
+        (onClear)="onOwnershipClear()"
+        class="w-full">
+      </app-lazy-dropdown>
+    </div>
+
     <!-- Vehicle Selection -->
     <div class="form-field">
       <label class="form-label font-semibold text-gray-700">

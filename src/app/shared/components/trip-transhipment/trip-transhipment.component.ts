@@ -87,6 +87,7 @@ export class TripTranshipmentComponent implements OnDestroy {
   vehicleEndpoint = VEHICLE_ENDPOINTS.GET_ALL;
   driverEndpoint = DRIVER_MASTER_ENDPOINTS.GET_ALL;
   reasonEndpoint = QUICK_CODE_ENDPOINTS.GET_ALL;
+  ownershipEndpoint = QUICK_CODE_ENDPOINTS.GET_ALL;
 
   cityPayload = {
     filters: {},
@@ -95,7 +96,16 @@ export class TripTranshipmentComponent implements OnDestroy {
     sortOrder: 'asc'
   };
 
-  vehiclePayload = {
+  ownershipPayload = {
+    sortOrder: 'asc',
+    sortBy: 'codeValue',
+    page: 1,
+    limit: 10,
+    filters: { codeType: 'OwnershipType' },
+    select: { codeValue: true, id: true }
+  };
+
+  vehiclePayload: any = {
     filters: {
       vehicleStatus:{codeValue: { in: ['DNA', 'Available'] }}
     },
@@ -128,6 +138,7 @@ export class TripTranshipmentComponent implements OnDestroy {
 
   constructor() {
     this.form = this.fb.group({
+      ownershipType: [null],
       fromCityId: [null, Validators.required],
       toCityId: [null, Validators.required],
       km: [null, [Validators.required, Validators.min(0)]],
@@ -173,6 +184,7 @@ export class TripTranshipmentComponent implements OnDestroy {
       : null;
 
     this.form.reset({
+      ownershipType: null,
       fromCityId: null,
       toCityId: toCityId || null,
       km: kmValue,
@@ -182,6 +194,8 @@ export class TripTranshipmentComponent implements OnDestroy {
       transhipmentDateTime: now,
       remarks: null
     });
+    
+    this.onOwnershipClear();
     
     this.isScanningActive.set(false);
     this.scannerStatus.set('Stopped');
@@ -311,6 +325,35 @@ export class TripTranshipmentComponent implements OnDestroy {
     const endOfDay = new Date();
     endOfDay.setHours(23, 59, 59, 999);
     this.maxDate = endOfDay;
+  }
+
+  onOwnershipSelect(event: any) {
+    const selectedData = event?.data || event;
+    const ownershipLabel = selectedData?.codeValue;
+    if (ownershipLabel) {
+      this.vehiclePayload = {
+        ...this.vehiclePayload,
+        filters: {
+          ...this.vehiclePayload.filters,
+          ownershipType: ownershipLabel
+        }
+      };
+    } else {
+      this.onOwnershipClear();
+    }
+    // Reset vehicle and driver selection
+    this.form.patchValue({ vehicleId: null, driverId: null });
+    this.selectedDriverData = null;
+  }
+
+  onOwnershipClear() {
+    const { ownershipType, ...otherFilters } = this.vehiclePayload.filters;
+    this.vehiclePayload = {
+      ...this.vehiclePayload,
+      filters: otherFilters
+    };
+    this.form.patchValue({ vehicleId: null, driverId: null });
+    this.selectedDriverData = null;
   }
 
   onVehicleSelect(vehicleData: any) {
