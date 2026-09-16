@@ -835,7 +835,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "enterSerialNumber": "Enter Serial Number",
         "enterGhuSl": "Enter GHU Sl.",
         "enterGhuName": "Enter GHU Name",
-        "selectRequestType": "Select Request Type"
+        "selectRequestType": "Select Request Type",
+        "selectVehicleNumber": "Select Vehicle Number"
     },
     "label": {
         "requestType": "Request Type",
