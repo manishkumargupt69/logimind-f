@@ -1,4 +1,4 @@
-import { Component, ElementRef, inject, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, inject, OnInit, ViewChild, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -17,7 +17,7 @@ import { getSidebarMenuTree } from './print-sidebar-menu';
     template: `
     <div class="search-container">
         <input type="text"
-               placeholder="Search menu..."
+               placeholder="Search menu... (Ctrl+K)"
                [(ngModel)]="searchTerm"
                appendTo="body"
                (input)="onSearchChange()"
@@ -133,6 +133,19 @@ export class AppMenu implements OnInit {
     searchResults: any[] = [];
     focusedIndex: number = -1;
     private flatMenuItems: any[] = [];
+
+    @HostListener('document:keydown', ['$event'])
+    handleKeyboardEvent(event: KeyboardEvent) {
+        if (event.ctrlKey && (event.key === 'k' || event.key === 'K')) {
+            event.preventDefault();
+            setTimeout(() => {
+                const searchInput = this.el.nativeElement.querySelector('.search-input') as HTMLInputElement;
+                if (searchInput) {
+                    searchInput.focus();
+                }
+            });
+        }
+    }
 
     public onSearchChange() {
         this.focusedIndex = -1;
