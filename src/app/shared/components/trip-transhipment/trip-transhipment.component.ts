@@ -140,14 +140,28 @@ export class TripTranshipmentComponent {
     this.selectedBalanceGhus = [];
     this.selectedShiftedGhus = [];
     this.toLocation = toLocation || null;
-    this.form.reset();
-    this.form.patchValue({
-      transhipmentDateTime: new Date(),
-      toCityId: toCityId || null,
-      km: currentTravelledDistance !== undefined ? currentTravelledDistance : null
-    });
     this.selectedDriverData = null;
+    
     this.updateMaxDate();
+    
+    const now = new Date();
+    now.setSeconds(0, 0);
+
+    const kmValue = currentTravelledDistance !== undefined && currentTravelledDistance !== null
+      ? Number((currentTravelledDistance / 1000).toFixed(2))
+      : null;
+
+    this.form.reset({
+      fromCityId: null,
+      toCityId: toCityId || null,
+      km: kmValue,
+      vehicleId: null,
+      driverId: null,
+      reason: null,
+      transhipmentDateTime: now,
+      remarks: null
+    });
+    
     this.initForm();
   }
 
