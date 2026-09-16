@@ -37,7 +37,7 @@ export class JobSheetFormStore {
 
   // ── Wizard signals ────────────────────────────────────────────────────────
   currentStep = signal<number>(1);
-  totalSteps = 8;
+  totalSteps = 9;
 
   isReadOnly = signal<boolean>(false);
   isEditMode = signal<boolean>(false);
@@ -310,7 +310,7 @@ export class JobSheetFormStore {
       case 2: return this.jobSheetForm.get('step_complaints');
       case 4: return this.jobSheetForm.get('step_preventive');
       case 5: return this.jobSheetForm.get('step_material');
-      case 6: return this.jobSheetForm.get('step_document');
+      case 7: return this.jobSheetForm.get('step_document');
       default: return null;
     }
   }
@@ -457,10 +457,10 @@ export class JobSheetFormStore {
         return false;
       }
     }
-    if (step >= 6) {
+    if (step >= 7) {
       const documentGroup = this.jobSheetForm.get('step_document');
       if (documentGroup && documentGroup.invalid) {
-        console.warn('isFormValidUpToCurrentStep: step 6 (step_document) is invalid.');
+        console.warn('isFormValidUpToCurrentStep: step 7 (step_document) is invalid.');
         return false;
       }
     }
