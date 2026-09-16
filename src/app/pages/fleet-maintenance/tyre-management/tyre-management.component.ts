@@ -40,6 +40,7 @@ interface VehicleDetail {
   controllingLocationId?: string | null;
   controllingLocation?: { nameCode?: string | null } | null;
   currentTyres?: TyreDetail[];
+  ownershipType?: string;
   [key: string]: unknown;
 }
 
@@ -150,7 +151,8 @@ export class TyreManagementComponent {
   readonly vehiclePayload = {
     sortBy: 'vehicleNumber',
     sortOrder: 'asc',
-    select: { id: true, vehicleNumber: true, controllingLocationId: true, totalKilometer: true }
+    filters: { ownershipType: "Own" },
+    select: { id: true, vehicleNumber: true, controllingLocationId: true, totalKilometer: true, ownershipType: true }
   };
   readonly vehicleTotalKilometer = signal<number | null>(null);
   readonly selectedVehicle = signal<VehicleOption | null>(null);
@@ -158,6 +160,47 @@ export class TyreManagementComponent {
   readonly vehicleDetail = signal<VehicleDetail | null>(null);
   readonly loading = signal(false);
   readonly treadRows = Array.from({ length: 9 });
+
+  readonly summaryVehicleNumber = computed<string>(() => {
+    return this.vehicleDetail()?.vehicleNumber || this.selectedVehicle()?.vehicleNumber || '';
+  });
+
+  readonly summaryLocation = computed<string>(() => {
+    return this.vehicleDetail()?.controllingLocation?.nameCode || this.commonLocationOption()?.nameCode || 'N/A';
+  });
+
+  readonly summaryOwnership = computed<string>(() => {
+    return this.vehicleDetail()?.ownershipType || 'Own';
+  });
+
+  readonly summaryTotalKm = computed<string>(() => {
+    const km = this.vehicleTotalKilometer() ?? this.vehicleDetail()?.totalKilometer;
+    return km != null ? `${km.toLocaleString()} KM` : 'N/A';
+  });
+
+  readonly summaryTotalTyres = computed<number>(() => {
+    return this.vehicleDetail()?.totalTyres ?? 0;
+  });
+
+  readonly summaryRunningTyres = computed<number>(() => {
+    return this.vehicleDetail()?.noOfTyresWithoutStepney ?? 0;
+  });
+
+  readonly summaryStepneyTyres = computed<number>(() => {
+    return this.vehicleDetail()?.noOfStepney ?? 0;
+  });
+
+  readonly summaryInstalledTyres = computed<number>(() => {
+    const tyres = this.vehicleDetail()?.currentTyres;
+    if (!Array.isArray(tyres)) return 0;
+    return tyres.filter((t) => t && t.tyreNumber && t.tyreNumber.trim().length > 0).length;
+  });
+
+  readonly summaryEmptyTyres = computed<number>(() => {
+    const total = this.summaryTotalTyres();
+    const installed = this.summaryInstalledTyres();
+    return Math.max(0, total - installed);
+  });
   private readonly fleetMaintenanceService = inject(FleetMaintenanceService);
   private readonly fb = inject(FormBuilder);
   readonly actionMode = signal<ActionMode>(null);
@@ -511,6 +554,7 @@ export class TyreManagementComponent {
     ...Object.values(TYRE_STATUS_META).filter(
       (meta, index, all) => all.findIndex((m) => m.label === meta.label) === index
     ),
+    { cssClass: 'status-pending', label: 'Pending', legendColor: '#818cf8' },
     EMPTY_STATUS_META,
     OTHER_STATUS_META
   ];

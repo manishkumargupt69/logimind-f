@@ -1462,7 +1462,11 @@ export const MATERIAL_REQUEST_ENDPOINTS = {
     GET_ALL: 'materialRequest/search-mr',
     UPDATE: 'materialRequest/update-mr',
     GET_DETAIL: 'materialRequest/details-mr',
-    DELETE: 'materialRequest/delete-mr'
+    DELETE: 'materialRequest/delete-mr',
+    ISSUE_MATERIAL: 'materialRequest/issue-mr-material',
+    CONSUME_MATERIAL: 'materialRequest/consume-mr-material',
+    RETURN_MATERIAL: 'materialRequest/return-mr-material',
+
 }
 
 export const SUPPLIER_RETURN_ENDPOINTS = {
@@ -1472,3 +1476,10 @@ export const SUPPLIER_RETURN_ENDPOINTS = {
     DELETE: 'gsrnReturn/delete-gsrn-return',
     GET_DETAIL: 'gsrnReturn/details-gsrn-return'
 };
+
+export const VEHICLE_TOOLS = {
+    GET_ALL_ACTIVE_TOOLS: 'vehicleTool/active-tools-by-vehicle',
+    VERIFY_TOOLS: 'vehicleTool/verify-tools',
+    VERIFICATION_HISTORY: 'vehicleTool/verification-history',
+    TOOLS_BY_VEHICLE_NUMBER: 'vehicleTool/tools-by-vehicle-number'
+}

@@ -24,6 +24,7 @@ import { Step2ComplaintsComponent } from './steps/step2-complaints/step2-complai
 import { Step3OrmComponent } from './steps/step3-orm/step3-orm.component';
 import { Step4PreventiveComponent } from './steps/step4-preventive/step4-preventive.component';
 import { Step6MaterialComponent } from './steps/step6-material/step6-material.component';
+import { Step6ToolsVerificationComponent } from './steps/step6-tools-verification/step6-tools-verification.component';
 import { Step7DocumentAttachmentComponent } from './steps/step7-document-attachment/step7-document-attachment.component';
 import { Step7MissedPreventiveComponent } from './steps/step7-missed-preventive/step7-missed-preventive.component';
 import { Step8ReviewComponent } from './steps/step8-review/step8-review.component';
@@ -34,7 +35,8 @@ import { JOB_SHEET_MANAGMENT_ENDPOINTS } from '@/apiEndPoint';
 
 import type {
   StepConfig, DropdownOption,
-  PreventiveMaintenanceItem
+  PreventiveMaintenanceItem,
+  JobSheetToolPayload
 } from './job-sheet.interfaces';
 
 @Component({
@@ -52,6 +54,7 @@ import type {
     Step3OrmComponent,
     Step4PreventiveComponent,
     Step6MaterialComponent,
+    Step6ToolsVerificationComponent,
     Step7DocumentAttachmentComponent,
     Step7MissedPreventiveComponent,
     Step8ReviewComponent,
@@ -185,9 +188,10 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     { index: 3, label: 'On-Road Maintenance', key: 'step_orm', icon: 'pi pi-exclamation-triangle' },
     { index: 4, label: 'Work List', key: 'step_preventive', icon: 'pi pi-shield' },
     { index: 5, label: 'Material Requirements', key: 'step_material', icon: 'pi pi-box' },
-    { index: 6, label: 'Documents', key: 'step_document', icon: 'pi pi-file' },
-    { index: 7, label: 'Missed Preventive', key: 'step_missed_preventive', icon: 'pi pi-exclamation-circle' },
-    { index: 8, label: 'Review & Submit', key: 'step_review', icon: 'pi pi-check-circle' }
+    { index: 6, label: 'Tools Verification', key: 'step_tools', icon: 'pi pi-wrench' },
+    { index: 7, label: 'Documents', key: 'step_document', icon: 'pi pi-file' },
+    { index: 8, label: 'Missed Preventive', key: 'step_missed_preventive', icon: 'pi pi-exclamation-circle' },
+    { index: 9, label: 'Review & Submit', key: 'step_review', icon: 'pi pi-check-circle' }
   ];
 
   private navInfo: any = null;
@@ -359,6 +363,16 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     this.cdr.markForCheck();
   }
 
+  // ── Step 6 (Tools Verification) state ────────────────────────────────────
+  toolsList: any[] = [];
+  toolsLoading = false;
+  private toolsLoaded = false;
+
+  get currentVehicleId(): string | null {
+    const rawVehicleId = this.jobSheetForm?.get('basic_info.vehicleId')?.value;
+    return rawVehicleId && typeof rawVehicleId === 'object' ? rawVehicleId.value : (rawVehicleId || null);
+  }
+
   constructor() {
     const nav: any = this.router.getCurrentNavigation();
     if (nav?.extras?.info) {
@@ -367,8 +381,11 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
     effect(() => {
       const step = this.store.currentStep();
-      if ((step === 5 || step === 8) && this.store.jobSheetId()) {
+      if ((step === 5 || step === 9) && this.store.jobSheetId()) {
         this.loadMaterialIssueDetailsIfNeeded();
+      }
+      if (step === 6) {
+        this.loadToolsIfNeeded();
       }
     });
   }
@@ -1922,6 +1939,94 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     });
   }
 
+  loadToolsIfNeeded(force = false): void {
+    const hasCachedTools = (this.toolsList && this.toolsList.length > 0) ||
+      (this.store.initialValue()?.tools && this.store.initialValue().tools.length > 0);
+
+    if (!force && (this.toolsLoaded || hasCachedTools)) {
+      if ((!this.toolsList || this.toolsList.length === 0) && this.store.initialValue()?.tools?.length > 0) {
+        this.toolsList = this.normalizeToolsList(this.store.initialValue().tools);
+        this.toolsLoaded = true;
+        this.cdr.markForCheck();
+      }
+      return;
+    }
+
+    const rawVehicleId = this.jobSheetForm.get('basic_info.vehicleId')?.value;
+    const vehicleId = rawVehicleId && typeof rawVehicleId === 'object' ? rawVehicleId.value : rawVehicleId;
+
+    if (!vehicleId) {
+      this.toolsList = [];
+      this.toolsLoaded = false;
+      this.cdr.markForCheck();
+      return;
+    }
+
+    this.toolsLoading = true;
+    this.toolsLoaded = false;
+    this.cdr.markForCheck();
+
+    this.facade.getActiveToolsByVehicle(vehicleId).subscribe({
+      next: (tools: any[]) => {
+        this.toolsList = this.normalizeToolsList(tools);
+        this.toolsLoading = false;
+        this.toolsLoaded = true;
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.toolsList = [];
+        this.toolsLoading = false;
+        this.toolsLoaded = false;
+        this.utilityService.showError(this.t('errorMessages.failedToLoadTools', 'Failed to load vehicle tools.'));
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  private normalizeToolsList(tools: any[]): any[] {
+    if (!Array.isArray(tools)) return [];
+    return tools.map(tool => {
+      const vt = (tool && typeof tool.vehicleTool === 'object' && tool.vehicleTool) ? tool.vehicleTool : {};
+      return {
+        ...vt,
+        ...tool,
+        id: tool.id || vt.id,
+        itemId: tool.itemId || tool.item?.id || vt.itemId || vt.item?.id,
+        itemGroupId: tool.itemGroupId || tool.itemGroup?.id || vt.itemGroupId || vt.itemGroup?.id,
+        itemSubGroupId: tool.itemSubGroupId || tool.itemSubGroup?.id || vt.itemSubGroupId || vt.itemSubGroup?.id,
+        serialNo: tool.serialNo ?? vt.serialNo ?? null,
+        item: {
+          ...(vt.item || {}),
+          ...(tool.item || {}),
+          nameCode: tool.item?.nameCode || vt.item?.nameCode,
+          itemName: tool.item?.itemName || vt.item?.itemName || tool.item?.nameCode || vt.item?.nameCode,
+          itemCode: tool.item?.itemCode || vt.item?.itemCode,
+          partModel: tool.item?.partModel ?? vt.item?.partModel ?? null,
+          uom: tool.item?.uom || vt.item?.uom || tool.uom || vt.uom
+        },
+        itemGroup: {
+          ...(vt.itemGroup || {}),
+          ...(tool.itemGroup || {}),
+          nameCode: tool.itemGroup?.nameCode || vt.itemGroup?.nameCode,
+          itemGroupName: tool.itemGroup?.itemGroupName || vt.itemGroup?.itemGroupName || tool.itemGroup?.nameCode || vt.itemGroup?.nameCode
+        },
+        itemSubGroup: {
+          ...(vt.itemSubGroup || {}),
+          ...(tool.itemSubGroup || {}),
+          nameCode: tool.itemSubGroup?.nameCode || vt.itemSubGroup?.nameCode,
+          itemSubGroupName: tool.itemSubGroup?.itemSubGroupName || vt.itemSubGroup?.itemSubGroupName || tool.itemSubGroup?.nameCode || vt.itemSubGroup?.nameCode
+        },
+        quantity: tool.quantity ?? vt.quantity ?? 1,
+        uom: tool.uom || vt.uom || tool.item?.uom || vt.item?.uom || '',
+        materialRequest: tool.materialRequest || vt.materialRequest || null,
+        issuedDate: tool.issuedDate || vt.issuedDate || null,
+        status: tool.status || tool.verificationStatus || vt.status || 'Active',
+        remarks: tool.remarks ?? vt.remarks ?? null,
+        createdBy: tool.createdBy || vt.createdBy || null
+      };
+    });
+  }
+
   // ── Step 1 event handlers ─────────────────────────────────────────────────
 
   /**
@@ -1933,6 +2038,8 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     this.preventiveMaintenances.clear();
     this.materials.clear();
     this.ormList = [];
+    this.toolsList = [];
+    this.toolsLoaded = false;
     this.store.pmScheduleLoaded = false;
     this.store.ormLoadedFromDetail = false;
     this.lastJobSheetNoFetched = false;
@@ -2768,6 +2875,12 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       this.store.ormLoadedFromDetail = true;
     } else {
       this.store.ormLoadedFromDetail = !!this.isEditMode;
+    }
+
+    const toolsSource = detail.tools;
+    if (toolsSource && Array.isArray(toolsSource) && toolsSource.length > 0) {
+      this.toolsList = this.normalizeToolsList(toolsSource);
+      this.toolsLoaded = true;
     }
 
     this.store.locationName = detail.locationName || '';
@@ -3871,6 +3984,41 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     });
   }
 
+  getToolsPayload(): JobSheetToolPayload[] {
+    if (this.toolsList && this.toolsList.length > 0) {
+      return this.facade.getStepToolsPayload(this.toolsList).tools;
+    }
+    const initialTools = this.store.initialValue()?.tools;
+    if (initialTools && Array.isArray(initialTools) && initialTools.length > 0) {
+      return this.facade.getStepToolsPayload(initialTools).tools;
+    }
+    return [];
+  }
+
+  private saveStepTools(onSuccess: () => void, extraPayload?: any): void {
+    if (this.isReadOnly || !this.store.jobSheetId()) {
+      onSuccess();
+      return;
+    }
+    const tools = this.getToolsPayload();
+    const originalTools = this.store.initialValue()?.tools || [];
+    const updatePayload = buildUpdatePayload({ tools: originalTools }, { tools });
+    if (!updatePayload.hasChanges && !extraPayload) {
+      onSuccess();
+      return;
+    }
+    const finalPayload = { ...updatePayload.changedFields, ...(extraPayload || {}) };
+    this.facade.updateJobSheet(this.store.jobSheetId()!, finalPayload).subscribe({
+      next: () => {
+        this.store.initialValue.set({ ...this.store.initialValue(), tools });
+        onSuccess();
+      },
+      error: (err) => {
+        this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToUpdateJobSheet', 'Failed to update Job Sheet'));
+      }
+    });
+  }
+
   private saveCurrentStep(onSuccess: () => void, extraPayload?: any): void {
     const step = this.store.currentStep();
     if (step === 1) this.saveStep1((_newId) => onSuccess(), extraPayload);
@@ -3878,7 +4026,8 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     else if (step === 3) this.saveStepOrm(onSuccess, extraPayload);
     else if (step === 4) this.saveStep3(onSuccess, extraPayload);
     else if (step === 5) this.saveStepMaterial(onSuccess, extraPayload);
-    else if (step === 6) this.saveStepDocument(onSuccess, extraPayload);
+    else if (step === 6) this.saveStepTools(onSuccess, extraPayload);
+    else if (step === 7) this.saveStepDocument(onSuccess, extraPayload);
     else if (this.store.jobSheetId()) {
       const rawVal = this.jobSheetForm.getRawValue();
       const initVal = this.store.initialValue();
@@ -3953,6 +4102,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         ...step2P,
         ...step3P,
         ...stepMatP,
+        tools: this.getToolsPayload(),
         ...(extraPayload || {})
       };
 
@@ -4035,8 +4185,19 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       this.saveStep3(() => { this.store.currentStep.set(step + 1); this.scrollToTop(); this.cdr.markForCheck(); });
     } else if (step === 5) {
       if (!this.store.validateStepMaterial()) return;
-      this.saveStepMaterial(() => { this.store.currentStep.set(step + 1); this.scrollToTop(); this.cdr.markForCheck(); });
+      this.saveStepMaterial(() => {
+        this.store.currentStep.set(step + 1);
+        this.loadToolsIfNeeded();
+        this.scrollToTop();
+        this.cdr.markForCheck();
+      });
     } else if (step === 6) {
+      this.saveStepTools(() => {
+        this.store.currentStep.set(step + 1);
+        this.scrollToTop();
+        this.cdr.markForCheck();
+      });
+    } else if (step === 7) {
       if (!this.store.isFormValidUpToCurrentStep()) return;
       this.saveStepDocument(() => { this.store.currentStep.set(step + 1); this.scrollToTop(); this.cdr.markForCheck(); });
     } else {
@@ -4054,6 +4215,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         this.loadPmScheduleIfNeeded();
         this.recalculateAllPmDueStatuses();
       }
+      if (newStep === 6) this.loadToolsIfNeeded();
       this.scrollToTop();
     }
   }
@@ -4086,6 +4248,8 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       if (!this.store.validateStepMaterial()) { proceed?.(false); return; }
       this.saveStepMaterial(() => done(true));
     } else if (current === 6 && step > 6) {
+      this.saveStepTools(() => done(true));
+    } else if (current === 7 && step > 7) {
       if (!this.store.isFormValidUpToCurrentStep()) { proceed?.(false); return; }
       this.saveStepDocument(() => done(true));
     } else {
@@ -4098,9 +4262,10 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       this.store.currentStep.set(step);
       this.saveSessionData({ currentStep: step });
       if (step === 3) this.loadOrmsIfNeeded(false);
-      if (step === 4 || step === 8) {
+      if (step === 4 || step === 9) {
         this.loadPmScheduleIfNeeded();
       }
+      if (step === 6) this.loadToolsIfNeeded();
       this.scrollToTop();
       this.cdr.markForCheck();
     }
@@ -4121,7 +4286,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       if (step === 2 && !this.store.validateStep2()) return;
       if (step === 4 && !this.store.validateStep3()) return;
       if (step === 5 && !this.store.validateStepMaterial()) return;
-      if (step === 6 && !this.store.isFormValidUpToCurrentStep()) return;
+      if (step === 7 && !this.store.isFormValidUpToCurrentStep()) return;
     }
 
     const nav = () => {

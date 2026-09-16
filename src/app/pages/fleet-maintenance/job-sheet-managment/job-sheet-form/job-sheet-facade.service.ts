@@ -7,6 +7,7 @@ import { formatToISODate } from './job-sheet-utils';
 import type {
   DropdownOption,
   JobSheetPayload,
+  JobSheetToolPayload,
   PreventiveMaintenanceItem,
   MechanicRequirementItem
 } from './job-sheet.interfaces';
@@ -708,5 +709,37 @@ export class JobSheetFacadeService {
 
   searchItemGroups(payload: any): Observable<any> {
     return this.jobSheetService.searchItemGroups(payload);
+  }
+
+  getActiveToolsByVehicle(vehicleId: string): Observable<any[]> {
+    return this.jobSheetService.getActiveToolsByVehicle(vehicleId).pipe(
+      map((res: any) => res?.data?.data || res?.data || []),
+      catchError(() => of([]))
+    );
+  }
+
+  getStepToolsPayload(toolsList: any[]): { tools: JobSheetToolPayload[] } {
+    const tools: JobSheetToolPayload[] = (toolsList || []).map((tool: any) => ({
+      itemId: tool.itemId || tool.item?.id,
+      itemSubGroupId: tool.itemSubGroupId || tool.itemSubGroup?.id,
+      itemGroupId: tool.itemGroupId || tool.itemGroup?.id,
+      serialNo: tool.serialNo ?? tool.serialNumber ?? null,
+      isVerified: tool.isVerified !== undefined ? !!tool.isVerified : !!(tool.verificationStatus && tool.verificationStatus !== 'PENDING'),
+      verificationStatus: tool.verificationStatus || (tool.isVerified ? 'Present' : 'PENDING'),
+      verifiedAt: tool.verifiedAt || (tool.isVerified ? (tool.verifiedAt || new Date().toISOString()) : null)
+    }));
+    return { tools };
+  }
+
+  verifyTools(payload: {
+    jobSheetId: string;
+    vehicleId: string;
+    verifications: Array<{
+      itemId: string;
+      isVerified?: boolean;
+      verificationStatus: string;
+    }>;
+  }): Observable<any> {
+    return this.jobSheetService.verifyTools(payload);
   }
 }
