@@ -102,6 +102,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "cannotDeleteIssuedMaterial": "Cannot delete material with issued quantity",
         "cannotEditIssuedMaterial": "Cannot edit material with issued quantity",
         "traceTyre": "Trace Tyre",
+        "complete": "Complete",
         "tabView": "Tab View",
         "listView": "List View",
         "updateInventoryStatus": "Update Inventory Status",
@@ -272,7 +273,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "confirmClearAllWp": "Are you sure you want to clear all Current Wheel Positions on this JobSheet?",
         "reassignMechanic": "Reassign Mechanic",
         "addMechanic": "Add Mechanic",
-        "mrDetails": "Material Request Details"
+        "mrDetails": "Material Request Details",
+        "confirmCompleteORM": "Are you sure you want to complete this ORM?",
+        "confirmComplete": "Confirm Complete"
     },
     "tabs": {
         "mechanicAssign": "Mechanic Assign",
@@ -318,6 +321,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "consumeReturn": "Consume / Return",
         "consume": "Consume",
         "return": "Return",
+        "complete": "Complete",
         "traceTyre": "Trace Tyre",
         "updateStockStatus": "Update Stock Status",
         "continueReceive": "Continue & Receive",
@@ -2473,6 +2477,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "duplicateItemInGsrnDetails": "Duplicate item is not allowed in gsrn details. Each item must be unique.",
         "cannotEditPRStatus": "{status} PR cannot be edited.",
         "cannotEditORMStatus": "Cannot edit an ORM that is {status}.",
+        "onlySubmittedOrmCanBeCompleted": "Only ORM with status Submitted can be completed.",
+        "failedToCompleteORM": "Failed to complete ORM.",
         "qtyCannotBeLessThanSelectedGhus": "Selected quantity cannot be less than selected GHUs ({count}). For shortage, please unselect GHUs.",
         "podDocumentRequired": "POD document is mandatory. Please upload at least one document.",
         "podMissingBeforeDeparture": "Departure cannot proceed. Please upload POD for all unloaded consignments: {cns}",
@@ -2661,7 +2667,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "podNotOkDesc": "Consignment has damage, shortage, or remarks.",
         "podUploadedSuccessfully": "POD uploaded successfully.",
         "submittedReturnReadOnly": "This return is already submitted and can only be viewed in read-only mode.",
-        "toolVerifiedSuccess": "Tool verified successfully."
+        "toolVerifiedSuccess": "Tool verified successfully.",
+        "ormCompleted": "ORM completed successfully."
     },
     "meta": {
         "lang": "en",

@@ -26,6 +26,7 @@ export class OrmComponent implements OnInit {
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
   private translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
   readonly tableKey = 'ORM';
 
@@ -36,11 +37,30 @@ export class OrmComponent implements OnInit {
     idResolver: (row: any) => row?.id,
   };
 
+  selectedRow: any = null;
   rowData: any[] = [];
   totalItems = 0;
   lastPayload: any = {
     page: 1, limit: 10, search: '', sortBy: '', sortOrder: ''
   };
+
+  get isSingleRowSelected(): boolean {
+    if (!this.selectedRow) return false;
+    return Array.isArray(this.selectedRow) ? this.selectedRow.length === 1 : true;
+  }
+
+  get selectedItem(): any {
+    if (!this.selectedRow) return null;
+    return Array.isArray(this.selectedRow) ? this.selectedRow[0] : this.selectedRow;
+  }
+
+  get isCompleteButtonEnabled(): boolean {
+    if (!this.isSingleRowSelected) return false;
+    const selected = this.selectedItem;
+    if (!selected || !selected.id) return false;
+    const statusCode = selected.status?.codeValue || selected.status?.nameCode || (typeof selected.status === 'string' ? selected.status : '');
+    return statusCode?.toLowerCase() === 'submitted';
+  }
 
   columnDefs: (ColDef & { isDate?: boolean; isDateTime?: boolean })[] = []
   printConfig = {
@@ -51,7 +71,12 @@ export class OrmComponent implements OnInit {
     this.getData(this.lastPayload);
   }
 
+  onSelectionChange(selected: any): void {
+    this.selectedRow = selected;
+  }
+
   onTablePayload(payload: any): void {
+    this.selectedRow = null;
     this.lastPayload = { ...this.lastPayload, ...payload };
     this.getData(this.lastPayload);
   }
@@ -251,10 +276,51 @@ export class OrmComponent implements OnInit {
         forkJoin(deleteCalls).subscribe({
           next: () => {
             this.utilityService.showSuccess('ORM deleted successfully');
+            this.selectedRow = null;
             this.getData(this.lastPayload);
           },
           error: () => {
             this.utilityService.showError('Failed to delete ORM');
+          }
+        });
+      }
+    });
+  }
+
+  onCompleteAction(item?: any): void {
+    const selected = item || this.selectedItem;
+    if (!selected || !selected.id) return;
+
+    const statusCode = selected.status?.codeValue || selected.status?.nameCode || (typeof selected.status === 'string' ? selected.status : '');
+    if (statusCode?.toLowerCase() !== 'submitted') {
+      const message = this.t(
+        'errorMessages.onlySubmittedOrmCanBeCompleted',
+        'Only ORM with status Submitted can be completed.'
+      );
+      this.utilityService.showWarn(message);
+      return;
+    }
+
+    this.confirmationService.confirm({
+      message: this.t(
+        'dialogs.confirmCompleteORM',
+        'Are you sure you want to complete this ORM?'
+      ),
+      header: this.t('dialogs.confirmComplete', 'Confirm Complete'),
+      icon: 'pi pi-exclamation-triangle',
+      accept: () => {
+        this.fleetService.completeOrm(selected.id).subscribe({
+          next: () => {
+            this.utilityService.showSuccess(
+              this.t('info.ormCompleted', 'ORM completed successfully.')
+            );
+            this.selectedRow = null;
+            this.getData(this.lastPayload);
+          },
+          error: () => {
+            this.utilityService.showError(
+              this.t('errorMessages.failedToCompleteORM', 'Failed to complete ORM.')
+            );
           }
         });
       }
