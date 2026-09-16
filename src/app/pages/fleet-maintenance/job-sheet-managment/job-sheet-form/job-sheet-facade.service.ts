@@ -709,4 +709,11 @@ export class JobSheetFacadeService {
   searchItemGroups(payload: any): Observable<any> {
     return this.jobSheetService.searchItemGroups(payload);
   }
+
+  getActiveToolsByVehicle(vehicleId: string): Observable<any[]> {
+    return this.jobSheetService.getActiveToolsByVehicle(vehicleId).pipe(
+      map((res: any) => res?.data?.data || res?.data || []),
+      catchError(() => of([]))
+    );
+  }
 }

@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiClientService } from '@/core/api/api-client.service';
-import { MATERIAL_AGAINST_JOBSHEET_ENDPOINTS, ON_HAND_INVENTORY_ENDPOINTS } from '@/apiEndPoint';
+import { MATERIAL_REQUEST_ENDPOINTS, ON_HAND_INVENTORY_ENDPOINTS } from '@/apiEndPoint';
 
 @Injectable({
   providedIn: 'root'
@@ -10,61 +10,104 @@ export class MaterialAgainstJobsheetService {
   private readonly apiClient = inject(ApiClientService);
 
   getMaterialAgainstJobsheetList(payload: any): Observable<any> {
-    return this.apiClient.post<any>(MATERIAL_AGAINST_JOBSHEET_ENDPOINTS.GET_ALL, payload);
+    return this.apiClient.post<any>(MATERIAL_REQUEST_ENDPOINTS.GET_ALL, payload);
   }
 
-  getMaterialAgainstJobsheetDetail(id: string, payload: any = {}): Observable<any> {
-    return this.apiClient.post<any>(`${MATERIAL_AGAINST_JOBSHEET_ENDPOINTS.GET_DETAIL}/${id}`, payload);
+  getMaterialRequestDetail(id: string, payload: any = {}): Observable<any> {
+    return this.apiClient.post<any>(`${MATERIAL_REQUEST_ENDPOINTS.GET_DETAIL}/${id}`, payload);
   }
 
-  issueMaterial(payload: { materialAgainstJsId: string; issueQty: number; remarks: string; serialNos?: string[] }): Observable<any> {
-    return this.apiClient.post<any>(MATERIAL_AGAINST_JOBSHEET_ENDPOINTS.ISSUE_MATERIAL, payload);
+  issueMaterial(payload: {
+    mrIssueId: string;
+    issueQty?: number;
+    consumeQty?: number;
+    returnQty?: number;
+    remarks?: string;
+    serialNos?: string[];
+    stockStatusId?: string | null;
+    inventoryStatusId?: string | null;
+  }): Observable<any> {
+    return this.apiClient.post<any>(MATERIAL_REQUEST_ENDPOINTS.ISSUE_MATERIAL, payload);
   }
 
-  returnMaterial(payload: { materialAgainstJsId: string; returnedQty: number; remarks: string; serialNos?: string[] }): Observable<any> {
-    return this.apiClient.post<any>(MATERIAL_AGAINST_JOBSHEET_ENDPOINTS.RETURN_MATERIAL, payload);
+  consumeMaterial(payload: {
+    mrDetailId: string;
+    consumeQty: number;
+    remarks?: string;
+  }): Observable<any> {
+    return this.apiClient.post<any>(MATERIAL_REQUEST_ENDPOINTS.CONSUME_MATERIAL, payload);
   }
 
-  consumeMaterial(payload: { jobSheetId: string; materials: Array<{ materialRequestId: string; consumedQty: number }> }): Observable<any> {
-    return this.apiClient.post<any>(MATERIAL_AGAINST_JOBSHEET_ENDPOINTS.CONSUME_MATERIAL, payload);
+  returnMaterial(payload: {
+    mrDetailId: string;
+    returnQty: number;
+    remarks?: string;
+    serialNos?: string[];
+  }): Observable<any> {
+    return this.apiClient.post<any>(MATERIAL_REQUEST_ENDPOINTS.RETURN_MATERIAL, payload);
   }
 
   getOnHandQty(
-    locationId: string,
-    storeId: string,
-    itemId: string,
+    paramsOrLocationId: any,
+    storeId?: string,
+    itemId?: string,
     itemSubGroupId?: string,
     inventoryStatus?: any,
     stockStatus?: any
   ): Observable<any> {
     const filters: any = {};
-    if (locationId) filters.locationId = locationId;
-    if (storeId) filters.storeId = storeId;
-    if (itemId) filters.itemId = itemId;
-    if (itemSubGroupId) filters.itemSubGroupId = itemSubGroupId;
+    let locId = '';
+    let stId = '';
+    let itId = '';
+    let subGrpId = '';
+    let invStatus: any = null;
+    let stkStatus: any = null;
 
-    if (stockStatus) {
-      if (typeof stockStatus === 'object' && stockStatus.nameCode) {
-        filters.stockStatus = { nameCode: stockStatus.nameCode };
-      } else if (typeof stockStatus === 'string') {
-        filters.stockStatus = { nameCode: stockStatus };
-      } else {
-        filters.stockStatus = stockStatus;
-      }
+    if (paramsOrLocationId && typeof paramsOrLocationId === 'object' && !Array.isArray(paramsOrLocationId)) {
+      locId = paramsOrLocationId.locationId || '';
+      stId = paramsOrLocationId.storeId || '';
+      itId = paramsOrLocationId.itemId || '';
+      subGrpId = paramsOrLocationId.itemSubGroupId || '';
+      invStatus = paramsOrLocationId.inventoryStatusId || paramsOrLocationId.inventoryStatus || null;
+      stkStatus = paramsOrLocationId.stockStatusId || paramsOrLocationId.stockStatus || null;
     } else {
-      filters.stockStatus = { nameCode: 'Available (AVL)' };
+      locId = paramsOrLocationId || '';
+      stId = storeId || '';
+      itId = itemId || '';
+      subGrpId = itemSubGroupId || '';
+      invStatus = inventoryStatus;
+      stkStatus = stockStatus;
     }
 
-    if (inventoryStatus) {
-      if (typeof inventoryStatus === 'object' && inventoryStatus.nameCode) {
-        filters.inventoryStatus = { nameCode: inventoryStatus.nameCode };
-      } else if (typeof inventoryStatus === 'string') {
-        filters.inventoryStatus = { nameCode: inventoryStatus };
-      } else {
-        filters.inventoryStatus = inventoryStatus;
+    if (locId) filters.locationId = locId;
+    if (stId) filters.storeId = stId;
+    if (itId) filters.itemId = itId;
+    if (subGrpId) filters.itemSubGroupId = subGrpId;
+
+    if (stkStatus) {
+      if (typeof stkStatus === 'object') {
+        if (stkStatus.id) filters.stockStatusId = stkStatus.id;
+        else if (stkStatus.nameCode) filters.stockStatus = { nameCode: stkStatus.nameCode };
+      } else if (typeof stkStatus === 'string') {
+        if (/^[0-9a-fA-F-]{36}$/.test(stkStatus)) {
+          filters.stockStatusId = stkStatus;
+        } else {
+          filters.stockStatus = { nameCode: stkStatus };
+        }
       }
-    } else {
-      filters.inventoryStatus = { nameCode: 'New (NEW)' };
+    }
+
+    if (invStatus) {
+      if (typeof invStatus === 'object') {
+        if (invStatus.id) filters.inventoryStatusId = invStatus.id;
+        else if (invStatus.nameCode) filters.inventoryStatus = { nameCode: invStatus.nameCode };
+      } else if (typeof invStatus === 'string') {
+        if (/^[0-9a-fA-F-]{36}$/.test(invStatus)) {
+          filters.inventoryStatusId = invStatus;
+        } else {
+          filters.inventoryStatus = { nameCode: invStatus };
+        }
+      }
     }
 
     return this.apiClient.post<any>(ON_HAND_INVENTORY_ENDPOINTS.GET_ALL, {
@@ -74,6 +117,9 @@ export class MaterialAgainstJobsheetService {
       sortOrder: 'desc',
       select: {
         id: true,
+        itemId: true,
+        stockStatusId: true,
+        inventoryStatusId: true,
         item: {
           select: {
             nameCode: true,
@@ -92,6 +138,68 @@ export class MaterialAgainstJobsheetService {
         },
         inventoryStatus: {
           select: {
+            id: true,
+            nameCode: true
+          }
+        }
+      },
+      filters
+    });
+  }
+
+  getCombinedOnHandQty(params: {
+    locationId?: string | null;
+    storeId?: string | null;
+    items: Array<{
+      itemId: string;
+      stockStatusId?: string | null;
+      inventoryStatusId?: string | null;
+    }>;
+  }): Observable<any> {
+    const filters: any = {};
+    if (params.locationId) filters.locationId = params.locationId;
+    if (params.storeId) filters.storeId = params.storeId;
+
+    const orConditions = params.items
+      .filter(item => Boolean(item.itemId))
+      .map(item => {
+        const cond: any = { itemId: item.itemId };
+        if (item.stockStatusId) cond.stockStatusId = item.stockStatusId;
+        if (item.inventoryStatusId) cond.inventoryStatusId = item.inventoryStatusId;
+        return cond;
+      });
+
+    if (orConditions.length > 0) {
+      filters.OR = orConditions;
+    }
+
+    return this.apiClient.post<any>(ON_HAND_INVENTORY_ENDPOINTS.GET_ALL, {
+      page: 1,
+      limit: Math.max(100, params.items.length * 25),
+      sortBy: 'locationId',
+      sortOrder: 'desc',
+      select: {
+        id: true,
+        itemId: true,
+        stockQty: true,
+        uom: true,
+        stockStatusId: true,
+        inventoryStatusId: true,
+        item: {
+          select: {
+            id: true,
+            nameCode: true
+          }
+        },
+        stockStatus: {
+          select: {
+            id: true,
+            nameCode: true
+          }
+        },
+        inventoryStatus: {
+          select: {
+            id: true,
             nameCode: true
           }
         }
