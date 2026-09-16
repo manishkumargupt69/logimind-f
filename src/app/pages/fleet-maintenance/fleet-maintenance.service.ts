@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiClientService } from '@/core/api/api-client.service';
-import { ORM_FLEET_MAINTENANCE, JOBSHEET_MECHANIC_WORK, MASTER_MECHANIC, VEHICLE_DAILY_KILOMETER_ENDPOINTS, VEHICLE_STATUS_LOG_ENDPOINTS, TYRE_MASTER_ENDPOINTS, JOB_SHEET_MANAGMENT_ENDPOINTS } from '@/apiEndPoint';
+import { ORM_FLEET_MAINTENANCE, ORM_ENDPOINTS, JOBSHEET_MECHANIC_WORK, MASTER_MECHANIC, VEHICLE_DAILY_KILOMETER_ENDPOINTS, VEHICLE_STATUS_LOG_ENDPOINTS, TYRE_MASTER_ENDPOINTS, JOB_SHEET_MANAGMENT_ENDPOINTS } from '@/apiEndPoint';
 
 @Injectable({
   providedIn: 'root'
@@ -27,6 +27,10 @@ export class FleetMaintenanceService {
 
   deleteOrm(id: string): Observable<any> {
     return this.apiClient.delete<any>(`${ORM_FLEET_MAINTENANCE.DELETE}/${id}`);
+  }
+
+  completeOrm(id: string, payload: any = {}): Observable<any> {
+    return this.apiClient.put<any>(`${ORM_ENDPOINTS.ORM_COMPLETE}/${id}`, payload);
   }
 
   searchJobSheets(payload: any): Observable<any> {

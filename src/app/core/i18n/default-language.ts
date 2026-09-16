@@ -102,6 +102,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "cannotDeleteIssuedMaterial": "Cannot delete material with issued quantity",
         "cannotEditIssuedMaterial": "Cannot edit material with issued quantity",
         "traceTyre": "Trace Tyre",
+        "complete": "Complete",
         "tabView": "Tab View",
         "listView": "List View",
         "updateInventoryStatus": "Update Inventory Status",
@@ -272,7 +273,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "confirmClearAllWp": "Are you sure you want to clear all Current Wheel Positions on this JobSheet?",
         "reassignMechanic": "Reassign Mechanic",
         "addMechanic": "Add Mechanic",
-        "mrDetails": "Material Request Details"
+        "mrDetails": "Material Request Details",
+        "confirmCompleteORM": "Are you sure you want to complete this ORM?",
+        "confirmComplete": "Confirm Complete"
     },
     "tabs": {
         "mechanicAssign": "Mechanic Assign",
@@ -318,6 +321,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "consumeReturn": "Consume / Return",
         "consume": "Consume",
         "return": "Return",
+        "complete": "Complete",
         "traceTyre": "Trace Tyre",
         "updateStockStatus": "Update Stock Status",
         "continueReceive": "Continue & Receive",
@@ -343,6 +347,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "list": "List",
         "tab": "Tab",
         "update": "Update",
+        "addPart": "Add Part",
+        "updatePart": "Update Part",
         "proceed": "Proceed",
         "cancel": "Cancel",
         "download": "Download",
@@ -511,6 +517,16 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "tripsheetDetails": "Tripsheet Details"
     },
     "placeholder": {
+        "selectPaidByDriver": "Select Paid by Driver",
+        "selectVendorRegister": "Select Vendor Registered",
+        "enterVendorName": "Enter Vendor Name",
+        "enterVendorAddress": "Enter Vendor Address",
+        "enterVendorPhone": "Enter Vendor Phone",
+        "enterVendorContactNo": "Enter Vendor Contact No",
+        "enterVendorEmail": "Enter Vendor Email",
+        "selectOldPartsRequired": "Select Old Parts Required",
+        "enterPaidAmount": "Enter Amount Paid",
+        "autofilledFromTripAdvance": "Auto-filled from Trip Advance",
         "selectBuyType": "Select Buy Type",
         "company": "Company",
         "selectVendorFirst": "Select vendor first",
@@ -845,6 +861,17 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "selectVehicleNumber": "Select Vehicle Number"
     },
     "label": {
+        "paidByDriver": "Paid by Driver",
+        "tripAdvRequestNo": "Trip Adv Request#",
+        "tripAdvStatus": "Trip Adv Status",
+        "isVendorRegister": "Vendor Registered",
+        "registeredVendor": "Vendor Registered",
+        "vendorPhone": "Vendor Phone",
+        "vendorContactNo": "Vendor Contact No",
+        "vendorEmail": "Vendor Email",
+        "addPart": "Add Part",
+        "editPart": "Edit Part",
+        "paidAmount": "Amount Paid",
         "requestType": "Request Type",
         "buyType": "Buy Type",
         "internal": "INTERNAL",
@@ -2098,6 +2125,11 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "consumeQty": "Consume Qty"
     },
     "errorMessages": {
+        "vendorNameRequired": "Vendor Name is required.",
+        "vendorAddressRequired": "Vendor Address is required.",
+        "vendorPhoneRequired": "Vendor Phone is required.",
+        "vendorContactNoRequired": "Vendor Contact No is required.",
+        "paidAmountRequired": "Paid Amount is required.",
         "gsrnRequired": "GSRN is required.",
         "returnQtyInvalid": "Return quantity cannot exceed GSRN quantity.",
         "atLeastOneItemRequired": "Please select at least one item to return.",
@@ -2446,6 +2478,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "duplicateItemInGsrnDetails": "Duplicate item is not allowed in gsrn details. Each item must be unique.",
         "cannotEditPRStatus": "{status} PR cannot be edited.",
         "cannotEditORMStatus": "Cannot edit an ORM that is {status}.",
+        "onlySubmittedOrmCanBeCompleted": "Only ORM with status Submitted can be completed.",
+        "failedToCompleteORM": "Failed to complete ORM.",
         "qtyCannotBeLessThanSelectedGhus": "Selected quantity cannot be less than selected GHUs ({count}). For shortage, please unselect GHUs.",
         "podDocumentRequired": "POD document is mandatory. Please upload at least one document.",
         "podMissingBeforeDeparture": "Departure cannot proceed. Please upload POD for all unloaded consignments: {cns}",
@@ -2634,7 +2668,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "podNotOkDesc": "Consignment has damage, shortage, or remarks.",
         "podUploadedSuccessfully": "POD uploaded successfully.",
         "submittedReturnReadOnly": "This return is already submitted and can only be viewed in read-only mode.",
-        "toolVerifiedSuccess": "Tool verified successfully."
+        "toolVerifiedSuccess": "Tool verified successfully.",
+        "ormCompleted": "ORM completed successfully."
     },
     "meta": {
         "lang": "en",
