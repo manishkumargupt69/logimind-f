@@ -22,9 +22,9 @@
 .vehicle-row {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 16px;
+    gap: 10px;
     align-items: flex-start;
-    margin-bottom: 16px;
+    margin-bottom: 8px;
 
     @media (min-width: 576px) {
         grid-template-columns: repeat(2, 1fr);
@@ -40,6 +40,12 @@
 
     .vehicle-field {
         width: 100%;
+
+        label {
+            margin-bottom: 4px !important;
+            font-size: 12px;
+            color: #475569;
+        }
     }
 }
 
@@ -55,8 +61,139 @@
     display: flex;
     font-size: 13px;
     justify-content: center;
-    min-height: 160px;
-    padding: 16px;
+    min-height: 140px;
+    padding: 12px;
+}
+
+/* ============================================================
+   VEHICLE SUMMARY HEADER BANNER (COMPACT LIGHT THEME)
+============================================================ */
+.vehicle-summary-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 6px 12px;
+    margin-bottom: 6px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+
+.vehicle-main-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.card-icon {
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 8px;
+}
+
+.summary-truck-svg {
+    width: 22px;
+    height: 22px;
+}
+
+.card-details {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.vehicle-title-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.vehicle-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: 0.03em;
+}
+
+.ownership-tag {
+    font-size: 9px;
+    font-weight: 700;
+    color: #0284c7;
+    background: #e0f2fe;
+    border: 1px solid #bae6fd;
+    padding: 0px 5px;
+    border-radius: 4px;
+    text-transform: uppercase;
+}
+
+.location-sub {
+    font-size: 11px;
+    color: #64748b;
+    font-weight: 500;
+}
+
+.summary-metrics-grid {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.metric-card {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 4px 10px;
+    min-width: 85px;
+
+    .metric-label {
+        font-size: 9px;
+        color: #64748b;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+    }
+
+    .metric-value {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 12px;
+        font-weight: 700;
+        color: #0f172a;
+    }
+
+    .km-val {
+        color: #0284c7;
+    }
+
+    .count-green {
+        color: #16a34a;
+    }
+
+    .count-red {
+        color: #dc2626;
+    }
+}
+
+.status-card.installed {
+    border-color: #bbf7d0;
+    background: #f0fdf4;
+}
+
+.status-card.empty {
+    border-color: #fecaca;
+    background: #fef2f2;
 }
 
 // ----------------------------------------------------------------
@@ -66,8 +203,8 @@
 .truck-panel {
     background: #ffffff;
     border: 1px solid #e2e8f0;
-    border-radius: 16px;
-    padding: 20px;
+    border-radius: 12px;
+    padding: 8px 12px;
 }
 
 .truck-panel-header {
@@ -276,6 +413,18 @@
     flex-direction: column;
     padding: 0;
     position: relative;
+    outline: none;
+    user-select: none;
+    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+
+    &:hover {
+        transform: translateY(-3px) scale(1.04);
+        z-index: 25;
+    }
+
+    &:active {
+        transform: translateY(-1px) scale(0.99);
+    }
 }
 
 .tyre-tooltip {
@@ -313,223 +462,273 @@
     opacity: 1;
 }
 
-/* =================================
-   MAIN HORIZONTAL TYRE
-================================= */
-.tyre {
+/* ============================================================
+   REAL 3D RUBBER TYRE & METALLIC ALLOY WHEEL HUB
+============================================================ */
+.tyre-container {
     position: relative;
     width: 110px;
-    height: 58px;
+    height: 56px;
     display: flex;
     flex-direction: column;
-    border-radius: 6px;
+    justify-content: space-between;
+    border-radius: 18px;
     background: linear-gradient(180deg,
-            #050505 0%,
-            #151515 20%,
-            #222222 50%,
-            #151515 80%,
-            #050505 100%);
-    border: 1.5px solid #334155;
+            #2b3138 0%,
+            #1b1e22 25%,
+            #0f1114 75%,
+            #1c2025 100%);
+    border: 2px solid #334155;
     box-shadow:
-        inset 0 4px 6px rgba(0, 0, 0, 0.9),
-        inset 0 -4px 6px rgba(0, 0, 0, 0.9),
-        0 4px 8px rgba(15, 23, 42, 0.3);
+        inset 0 3px 6px rgba(255, 255, 255, 0.15),
+        inset 0 -4px 8px rgba(0, 0, 0, 0.85),
+        0 6px 14px rgba(15, 23, 42, 0.4);
     overflow: hidden;
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
-}
-
-/* =================================
-   SIDE SHOULDERS (TOP/BOTTOM)
-================================= */
-.tyre-shoulder {
-    height: 6px;
-    width: 100%;
-    background: repeating-linear-gradient(45deg,
-            #080808 0px,
-            #080808 4px,
-            #202020 4px,
-            #202020 6px);
-}
-
-.tyre-shoulder.top {
-    border-bottom: 1px solid #000000;
-}
-
-.tyre-shoulder.bottom {
-    border-top: 1px solid #000000;
-}
-
-/* =================================
-   CENTER TREAD
-================================= */
-.tyre-tread {
-    flex: 1;
-    display: flex;
-    flex-direction: row;
-    justify-content: space-around;
-    background: linear-gradient(180deg,
-            #111111,
-            #262626,
-            #111111);
-    padding: 1px 2px;
-}
-
-/* =================================
-   INDIVIDUAL TREAD COLUMNS
-================================= */
-.tread-col {
-    width: 5px;
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-around;
-    align-items: center;
-    border-left: 1px solid #2d3748;
-    border-right: 1px solid #050505;
-    transform: skewX(-6deg);
-}
-
-/* =================================
-   GROOVES
-================================= */
-.groove {
-    display: block;
-    width: 5px;
-    height: 3px;
-    background: #020617;
-    border-radius: 1px;
-    box-shadow:
-        inset 0.5px 0.5px 1px #000,
-        0 0.5px 0.5px #333;
-}
-
-.groove-top {
-    transform: rotate(25deg);
-}
-
-.groove-center {
-    width: 7px;
-    transform: rotate(-20deg);
-}
-
-.groove-bottom {
-    transform: rotate(25deg);
-}
-
-/* =================================
-   INFORMATION CARD OVERLAY
-================================= */
-.tyre-info {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 100px;
-    height: 40px;
-    padding: 2px 4px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    background: rgba(15, 23, 42, 0.85);
-    border-radius: 4px;
-    backdrop-filter: blur(3px);
-    z-index: 10;
+    box-sizing: border-box;
     transition: all 0.2s ease;
 }
 
+/* Rubber Tread Ribs (Top & Bottom Edges) */
+.tyre-tread-rib {
+    height: 7px;
+    width: 100%;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    background: repeating-linear-gradient(90deg,
+            #090b0d 0px,
+            #090b0d 4px,
+            #2d343d 4px,
+            #2d343d 8px);
+    box-sizing: border-box;
+}
+
+.top-rib {
+    border-bottom: 1px solid rgba(0, 0, 0, 0.6);
+}
+
+.bottom-rib {
+    border-top: 1px solid rgba(0, 0, 0, 0.6);
+}
+
+.tread-groove {
+    width: 3px;
+    height: 3px;
+    background: #000000;
+    border-radius: 1px;
+    box-shadow: inset 0.5px 0.5px 1px rgba(255, 255, 255, 0.1);
+}
+
+/* Main Rubber Body & Central Hub Section */
+.tyre-body {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 4px;
+    position: relative;
+    background: radial-gradient(ellipse at center,
+            #21262c 0%,
+            #14171a 70%,
+            #0a0c0e 100%);
+}
+
+.tyre-sidewall {
+    width: 6px;
+    height: 100%;
+    background: linear-gradient(180deg,
+            #353d46 0%,
+            #191d21 50%,
+            #0d0f11 100%);
+    border-radius: 3px;
+}
+
+/* Central Metallic Alloy Wheel Hub */
+.alloy-wheel-hub {
+    flex: 1;
+    height: 34px;
+    margin: 0 2px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(ellipse at 35% 30%,
+            #3b424a 0%,
+            #22272e 55%,
+            #121518 100%);
+    border: 1.5px solid rgba(255, 255, 255, 0.22);
+    border-radius: 12px;
+    box-shadow:
+        inset 0 2px 3px rgba(255, 255, 255, 0.25),
+        inset 0 -3px 5px rgba(0, 0, 0, 0.8),
+        0 2px 6px rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(4px);
+    overflow: hidden;
+}
+
+/* Lug Nut / Bolt Dots on Wheel Hub */
+.hub-bolt {
+    position: absolute;
+    width: 3.5px;
+    height: 3.5px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #ffffff, #94a3b8);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+.top-left {
+    top: 3px;
+    left: 5px;
+}
+
+.top-right {
+    top: 3px;
+    right: 5px;
+}
+
+.bottom-left {
+    bottom: 3px;
+    left: 5px;
+}
+
+.bottom-right {
+    bottom: 3px;
+    right: 5px;
+}
+
+.hub-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    z-index: 5;
+    width: 100%;
+    padding: 0 4px;
+}
+
 .tyre-code {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 8px;
-    font-weight: 700;
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 11px;
+    font-weight: 800;
     color: #ffffff;
-    text-align: center;
+    letter-spacing: 0.04em;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+    white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    white-space: nowrap;
-    width: 100%;
+    max-width: 100%;
 }
 
-.health {
+.health-tag {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 9.5px;
-    font-weight: 800;
-    margin-top: 1px;
+    font-size: 9px;
+    font-weight: 700;
+    color: #4ade80;
+    background: rgba(34, 197, 94, 0.18);
+    border: 1px solid rgba(34, 197, 94, 0.35);
+    padding: 0px 5px;
+    border-radius: 4px;
+    line-height: 1.2;
 }
 
-/* Hover effects on the card and tyre */
-.tyre-node:hover .tyre {
-    transform: translateY(-2px);
+/* ============================================================
+   STATUS SPECIFIC GLOWS & BORDERS
+============================================================ */
+
+/* ISSUED / RUNNING TYRE — Glowing Neon Green */
+.status-issued .tyre-container {
+    border: 2px solid #22c55e;
     box-shadow:
-        inset 0 4px 6px rgba(0, 0, 0, 0.9),
-        inset 0 -4px 6px rgba(0, 0, 0, 0.9),
-        0 8px 16px rgba(15, 23, 42, 0.5);
+        0 0 14px rgba(34, 197, 94, 0.45),
+        inset 0 2px 4px rgba(255, 255, 255, 0.2),
+        inset 0 -4px 8px rgba(0, 0, 0, 0.85);
 }
 
-.tyre-node:hover .tyre-info {
-    background: rgba(15, 23, 42, 0.95);
-    transform: translate(-50%, -55%);
+.status-issued .alloy-wheel-hub {
+    border-color: rgba(34, 197, 94, 0.45);
 }
 
-/* =================================
-   STATUS SPECIFIC HIGHLIGHTS
-================================= */
-.status-scrapped .tyre-info {
-    border: 1px solid #f87171;
-    box-shadow: 0 0 10px rgba(248, 113, 113, 0.35);
+.status-issued .health-tag {
+    color: #4ade80;
+    background: rgba(34, 197, 94, 0.22);
+    border-color: rgba(34, 197, 94, 0.45);
 }
 
-.status-scrapped .health {
-    color: #f87171;
+/* STOCK / SPARE TYRE — Glowing Royal Blue */
+.status-stock .tyre-container {
+    border: 2px solid #3b82f6;
+    box-shadow:
+        0 0 14px rgba(59, 130, 246, 0.45),
+        inset 0 2px 4px rgba(255, 255, 255, 0.2),
+        inset 0 -4px 8px rgba(0, 0, 0, 0.85);
 }
 
-.status-issued .tyre-info {
-    border: 1px solid #34d399;
-    box-shadow: 0 0 10px rgba(52, 211, 153, 0.35);
+.status-stock .alloy-wheel-hub {
+    border-color: rgba(59, 130, 246, 0.45);
 }
 
-.status-issued .health {
-    color: #34d399;
-}
-
-.status-stock .tyre-info {
-    border: 1px solid #60a5fa;
-    box-shadow: 0 0 10px rgba(96, 165, 250, 0.35);
-}
-
-.status-stock .health {
+.status-stock .health-tag {
     color: #60a5fa;
+    background: rgba(59, 130, 246, 0.22);
+    border-color: rgba(59, 130, 246, 0.45);
 }
 
-.status-other .tyre-info {
-    border: 1px solid #fbbf24;
-    box-shadow: 0 0 10px rgba(251, 191, 36, 0.35);
+/* OTHER / WORN OUT TYRE — Glowing Amber / Yellow */
+.status-other .tyre-container {
+    border: 2px solid #eab308;
+    box-shadow:
+        0 0 14px rgba(234, 179, 8, 0.45),
+        inset 0 2px 4px rgba(255, 255, 255, 0.2),
+        inset 0 -4px 8px rgba(0, 0, 0, 0.85);
 }
 
-.status-other .health {
-    color: #fbbf24;
+.status-other .alloy-wheel-hub {
+    border-color: rgba(234, 179, 8, 0.45);
 }
 
-.status-empty .tyre {
-    background: transparent;
-    border: 1.5px dashed #f87171;
-    box-shadow: none;
+.status-other .health-tag {
+    color: #facc15;
+    background: rgba(234, 179, 8, 0.22);
+    border-color: rgba(234, 179, 8, 0.45);
 }
 
-.status-empty .tyre-shoulder,
-.status-empty .tyre-tread {
-    visibility: hidden;
+/* SCRAPPED / DAMAGED TYRE — Glowing Red */
+.status-scrapped .tyre-container {
+    border: 2px solid #ef4444;
+    box-shadow:
+        0 0 14px rgba(239, 68, 68, 0.45),
+        inset 0 2px 4px rgba(255, 255, 255, 0.2),
+        inset 0 -4px 8px rgba(0, 0, 0, 0.85);
 }
 
-.status-empty .tyre-info {
-    border: 1.5px dashed #f87171;
-    background: rgba(30, 41, 59, 0.9);
-    box-shadow: none;
+.status-scrapped .alloy-wheel-hub {
+    border-color: rgba(239, 68, 68, 0.45);
+}
+
+.status-scrapped .health-tag {
+    color: #f87171;
+    background: rgba(239, 68, 68, 0.22);
+    border-color: rgba(239, 68, 68, 0.45);
+}
+
+/* EMPTY POSITION — Clean Dashed Outline Ghost Tyre */
+.status-empty .tyre-container {
+    border: 2px dashed rgba(226, 232, 240, 0.55);
+    background: linear-gradient(180deg,
+            rgba(30, 41, 59, 0.6) 0%,
+            rgba(15, 23, 42, 0.7) 100%);
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+
+.status-empty .alloy-wheel-hub {
+    background: rgba(15, 23, 42, 0.6);
+    border: 1px dashed rgba(255, 255, 255, 0.2);
 }
 
 .status-empty .tyre-code {
-    color: #f87171;
-    font-size: 8px;
+    color: #94a3b8;
+    font-weight: 700;
 }
 
 // ----------------------------------------------------------------
@@ -720,13 +919,63 @@
 ============================================================ */
 .chassis-frame {
     position: absolute;
-    right: 100px;
-    /* Extended to the start (back) of the cabin */
+    right: 150px;
+    /* Terminate inside rear wall of cabin */
     top: 50%;
     transform: translateY(-50%);
     height: 82px;
     z-index: 2;
     pointer-events: none;
+}
+
+/* ============================================================
+   PROPELLER SHAFT ASSEMBLY (HORIZONTAL MAIN DRIVE LINE)
+============================================================ */
+
+.propeller-shaft-assembly {
+    position: absolute;
+    left: 160px;
+    right: 150px;
+    /* Terminate inside cabin engine bay */
+    top: 50%;
+    transform: translateY(-50%);
+    height: 48px;
+    display: flex;
+    align-items: center;
+    z-index: 3;
+    pointer-events: none;
+}
+
+/* ============================================================
+   TRANSMISSION CONNECTOR (CABIN-SIDE ADAPTER)
+============================================================ */
+
+.transmission-connector {
+    position: absolute;
+    right: 140px;
+    /* Terminate under cabin hood */
+    top: 50%;
+    transform: translateY(-50%);
+    width: 64px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    z-index: 4;
+    pointer-events: none;
+}
+
+.truck-cab {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 160px;
+    min-height: 360px;
+    padding: 0;
+    position: relative;
+    width: 160px;
+    margin-right: 0;
+    z-index: 10;
 }
 
 .main-rail {
@@ -2286,8 +2535,8 @@ DIFFERENTIAL
 .propeller-shaft-assembly {
     position: absolute;
     left: 160px;
-    right: 20px;
-    /* Extended to meet the shifted transmission */
+    right: 150px;
+    /* Terminate inside cabin engine bay */
     top: 50%;
     transform: translateY(-50%);
     height: 48px;
@@ -2429,8 +2678,8 @@ DIFFERENTIAL
 
 .transmission-connector {
     position: absolute;
-    right: -30px;
-    /* Shifted rightward to connect with the cabin */
+    right: 140px;
+    /* Terminate inside cabin under bonnet */
     top: 50%;
     transform: translateY(-50%);
     width: 64px;
@@ -2526,12 +2775,12 @@ DIFFERENTIAL
     flex-direction: row;
     align-items: center;
     justify-content: center;
-    flex: 0 0 120px;
+    flex: 0 0 160px;
     min-height: 360px;
     padding: 0;
     position: relative;
-    width: 120px;
-    margin-right: 180px;
+    width: 160px;
+    margin-right: 0;
     z-index: 10;
 }
 
@@ -2558,7 +2807,7 @@ DIFFERENTIAL
 
 .stepney-section {
     flex: 0 0 auto;
-    min-height: 360px;
+    min-height: 310px;
     background: rgba(59, 130, 246, 0.04);
     border-left: 1.5px dashed rgba(59, 130, 246, 0.35);
     border-right: 1.5px dashed rgba(59, 130, 246, 0.35);
@@ -2722,18 +2971,92 @@ DIFFERENTIAL
    it's visually obvious the click is "locked" until removed.
 ============================================================ */
 
-.tyre-node.pending .tyre {
-    border: 1.5px dashed #818cf8;
-    box-shadow: 0 0 0 2px rgba(129, 140, 248, 0.15);
+/* ============================================================
+   PENDING STATE & PULSING ANIMATIONS
+============================================================ */
+
+@keyframes pulse-pending-glow {
+    0% {
+        border-color: #818cf8;
+        box-shadow: 0 0 10px rgba(129, 140, 248, 0.75), inset 0 2px 4px rgba(255, 255, 255, 0.3);
+    }
+    50% {
+        border-color: #c084fc;
+        box-shadow: 0 0 24px rgba(192, 132, 252, 0.95), 0 0 35px rgba(129, 140, 248, 0.6), inset 0 2px 4px rgba(255, 255, 255, 0.5);
+    }
+    100% {
+        border-color: #818cf8;
+        box-shadow: 0 0 10px rgba(129, 140, 248, 0.75), inset 0 2px 4px rgba(255, 255, 255, 0.3);
+    }
 }
 
-.tyre-node.pending .tyre-info {
-    border: 1.5px dashed #818cf8;
-    background: rgba(99, 102, 241, 0.12);
+@keyframes pulse-badge-glow {
+    0% {
+        transform: scale(1);
+        opacity: 0.9;
+    }
+    50% {
+        transform: scale(1.08);
+        opacity: 1;
+    }
+    100% {
+        transform: scale(1);
+        opacity: 0.9;
+    }
 }
 
+.status-pending .tyre-container,
+.tyre-node.pending .tyre-container {
+    border: 2px solid #818cf8 !important;
+    animation: pulse-pending-glow 1.8s infinite ease-in-out !important;
+}
+
+.status-pending .alloy-wheel-hub,
+.tyre-node.pending .alloy-wheel-hub {
+    border-color: rgba(129, 140, 248, 0.65) !important;
+    background: radial-gradient(ellipse at 35% 30%, #312e81 0%, #1e1b4b 60%, #0f172a 100%) !important;
+}
+
+.status-pending .tyre-code,
 .tyre-node.pending .tyre-code {
-    color: #818cf8;
+    color: #c084fc !important;
+    font-weight: 800 !important;
+    text-shadow: 0 0 8px rgba(192, 132, 252, 0.8) !important;
+}
+
+.pending-tag {
+    position: absolute;
+    top: -6px;
+    right: 4px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 8px;
+    font-weight: 800;
+    color: #ffffff;
+    background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+    border: 1px solid #c084fc;
+    padding: 0px 5px;
+    border-radius: 4px;
+    line-height: 1.2;
+    letter-spacing: 0.04em;
+    box-shadow: 0 2px 8px rgba(99, 102, 241, 0.6);
+    z-index: 10;
+    text-transform: uppercase;
+    animation: pulse-badge-glow 1.8s infinite ease-in-out;
+}
+
+.pending-count-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #4f46e5;
+    background: #e0e7ff;
+    border: 1px solid #c7d2fe;
+    padding: 3px 10px;
+    border-radius: 16px;
+    box-shadow: 0 2px 6px rgba(99, 102, 241, 0.15);
+    animation: pulse-badge-glow 2s infinite ease-in-out;
 }
 
 .tyre-node.pending:not(.clickable) {
@@ -2749,4 +3072,44 @@ DIFFERENTIAL
         width: 100%;
         flex: 1 1 auto;
     }
+}
+
+.truck-cab {
+    flex: 0 0 160px;
+    min-height: 310px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 5;
+}
+
+/* ============================================================
+   TOP-VIEW TRUCK CABIN VECTOR SVG
+============================================================ */
+.truck-cabin-svg-wrap {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 160px;
+    height: 280px;
+    z-index: 6;
+
+    .truck-cabin-svg {
+        width: 100%;
+        height: 100%;
+        filter: drop-shadow(6px 4px 12px rgba(15, 23, 42, 0.28));
+        transition: transform 0.2s ease;
+
+        &:hover {
+            transform: scale(1.02);
+        }
+    }
+}
+
+.summary-truck-svg {
+    width: 24px;
+    height: 24px;
+    filter: drop-shadow(0 1px 2px rgba(15, 23, 42, 0.1));
 }

@@ -6,11 +6,12 @@ import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.comp
 import { TranslationService } from '@/core/i18n/translation.service';
 import { TYRE_MASTER_ENDPOINTS } from '@/apiEndPoint';
 import { FleetMaintenanceService } from '../fleet-maintenance.service';
+import { TabViewModule } from 'primeng/tabview';
 
 @Component({
   selector: 'app-trace-tyre',
   standalone: true,
-  imports: [CommonModule, FormsModule, LazyDropdownComponent],
+  imports: [CommonModule, FormsModule, LazyDropdownComponent, TabViewModule],
   templateUrl: './trace-tyre.component.html',
   styleUrl: './trace-tyre.component.scss'
 })
