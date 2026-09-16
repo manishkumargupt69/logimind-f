@@ -10,7 +10,7 @@ import { TextareaModule } from 'primeng/textarea';
 import { TableModule } from 'primeng/table';
 import { SelectModule } from 'primeng/select';
 import { TranslationService } from '@/core/i18n/translation.service';
-import { DEPARTMENT_ENDPOINTS, INVENTORY_STATUS_ENDPOINTS, ITEM_ENDPOINTS, ITEM_GROUP_ENDPOINTS, ITEM_SUB_GROUP_ENDPOINTS, STOCK_STATUS_ENDPOINTS, STORE_ENDPOINTS, VEHICLE_ENDPOINTS } from '@/apiEndPoint';
+import { EMPLOYEE_ENDPOINTS, INVENTORY_STATUS_ENDPOINTS, ITEM_ENDPOINTS, ITEM_GROUP_ENDPOINTS, ITEM_SUB_GROUP_ENDPOINTS, LOCATION_ENDPOINTS, STOCK_STATUS_ENDPOINTS, STORE_ENDPOINTS, VEHICLE_ENDPOINTS } from '@/apiEndPoint';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
 import { UtilityService } from '@/layout/service/utility.service';
@@ -22,6 +22,7 @@ interface Option {
     nameCode?: string;
     storeName?: string;
     vehicleNumber?: string;
+    fullName?: string;
     itemCode?: string;
     itemName?: string;
     itemGroupName?: string;
@@ -53,14 +54,18 @@ interface MaterialRequest {
     id?: string;
     mrDate: string | Date | null;
     requestType?: string | null;
-    departmentId: string | null;
+    branchId?: string | null;
+    departmentId?: string | null;
     storeId: string | null;
     vehicleId?: string | null;
+    employeeId?: string | null;
     remarks: string | null;
     materialRequestDetails?: Detail[];
+    branch?: Option;
     department?: Option;
     store?: Option;
     vehicle?: Option;
+    employee?: Option;
 }
 
 @Component({
@@ -94,7 +99,8 @@ export class MaterialRequestFormComponent implements OnInit, OnChanges {
     readonly t = this.translationService.translate.bind(this.translationService);
 
     readonly endpoints = {
-        department: DEPARTMENT_ENDPOINTS.GET_ALL,
+        branch: LOCATION_ENDPOINTS.GET_ALL,
+        employee: EMPLOYEE_ENDPOINTS.GET_ALL,
         store: STORE_ENDPOINTS.GET_ALL,
         vehicle: VEHICLE_ENDPOINTS.GET_ALL,
         itemGroup: ITEM_GROUP_ENDPOINTS.GET_ALL,
@@ -105,20 +111,41 @@ export class MaterialRequestFormComponent implements OnInit, OnChanges {
     };
 
     readonly payloads = {
-        department: { sortBy: 'nameCode', sortOrder: 'asc', select: { id: true, nameCode: true } },
-        store: { sortBy: 'storeName', sortOrder: 'asc', select: { id: true, storeName: true }, filters: { locationId: this.sessionContext.branchId() } },
+        branch: { sortBy: 'nameCode', sortOrder: 'asc', select: { id: true, nameCode: true } },
+        employee: {
+            page: 1,
+            limit: 25,
+            sortBy: 'createdAt',
+            sortOrder: 'desc',
+            include: {
+                designation: { select: { codeValue: true } },
+                department: { select: { nameCode: true } },
+                role: { select: { nameCode: true } }
+            }
+        },
         vehicle: { sortBy: 'vehicleNumber', sortOrder: 'asc', select: { id: true, vehicleNumber: true } },
         itemGroup: { sortBy: 'nameCode', sortOrder: 'asc', select: { id: true, nameCode: true } },
         stockStatus: { sortBy: 'nameCode', sortOrder: 'asc', select: { id: true, nameCode: true, status: true, code: true } },
         inventoryStatus: { sortBy: 'nameCode', sortOrder: 'asc', select: { id: true, nameCode: true, usable: true } }
     };
 
+    get storePayload(): Record<string, unknown> {
+        const branchId = this.form?.get('branchId')?.value || this.sessionContext.branchId();
+        return {
+            sortBy: 'storeName',
+            sortOrder: 'asc',
+            select: { id: true, storeName: true },
+            filters: branchId ? { locationId: branchId } : {}
+        };
+    }
+
     readonly form = this.fb.group({
         mrDate: [null as Date | null, Validators.required],
         requestType: [null as string | null, Validators.required],
-        departmentId: [null as string | null, Validators.required],
+        branchId: [null as string | null, Validators.required],
         storeId: [null as string | null, Validators.required],
         vehicleId: [null as string | null],
+        employeeId: [null as string | null],
         remarks: [''],
         materialRequestDetails: this.fb.array<FormGroup>([])
     });
@@ -158,9 +185,10 @@ export class MaterialRequestFormComponent implements OnInit, OnChanges {
     private returnUrl = '/procurement/material-request';
 
     selected = {
-        department: null as Option | null,
+        branch: null as Option | null,
         store: null as Option | null,
-        vehicle: null as Option | null
+        vehicle: null as Option | null,
+        employee: null as Option | null
     };
 
     requestTypeOptions: Array<{ label: string; value: string }> = [
@@ -170,6 +198,19 @@ export class MaterialRequestFormComponent implements OnInit, OnChanges {
 
     get isVehicleRequired(): boolean {
         return String(this.form.get('requestType')?.value || '').trim().toLowerCase() === 'vehicle';
+    }
+
+    get isEmployeeRequired(): boolean {
+        return String(this.form.get('requestType')?.value || '').trim().toLowerCase() === 'employee';
+    }
+
+    onBranchSelected(branch: Option | null): void {
+        this.selected.branch = branch;
+        if (this.form.get('storeId')?.value) {
+            this.form.patchValue({ storeId: null }, { emitEvent: false });
+            this.selected.store = null;
+        }
+        this.cdr.markForCheck();
     }
 
     tableData: any[] = [];
@@ -295,14 +336,34 @@ export class MaterialRequestFormComponent implements OnInit, OnChanges {
         });
 
         this.form.get('requestType')?.valueChanges.subscribe((type) => {
-            const isVehicle = String(type || '').trim().toLowerCase() === 'vehicle';
+            const lower = String(type || '').trim().toLowerCase();
+            const isVehicle = lower === 'vehicle';
+            const isEmployee = lower === 'employee';
+
             const vehicleControl = this.form.get('vehicleId');
+            const employeeControl = this.form.get('employeeId');
+
             if (isVehicle) {
                 vehicleControl?.setValidators(Validators.required);
+                employeeControl?.clearValidators();
+                employeeControl?.setValue(null, { emitEvent: false });
+                this.selected.employee = null;
+            } else if (isEmployee) {
+                employeeControl?.setValidators(Validators.required);
+                vehicleControl?.clearValidators();
+                vehicleControl?.setValue(null, { emitEvent: false });
+                this.selected.vehicle = null;
             } else {
                 vehicleControl?.clearValidators();
+                employeeControl?.clearValidators();
+                vehicleControl?.setValue(null, { emitEvent: false });
+                employeeControl?.setValue(null, { emitEvent: false });
+                this.selected.vehicle = null;
+                this.selected.employee = null;
             }
-            vehicleControl?.updateValueAndValidity();
+
+            vehicleControl?.updateValueAndValidity({ emitEvent: false });
+            employeeControl?.updateValueAndValidity({ emitEvent: false });
             this.cdr.markForCheck();
         });
 
@@ -514,18 +575,22 @@ export class MaterialRequestFormComponent implements OnInit, OnChanges {
         const vehicleControl = this.form.get('vehicleId');
         vehicleControl?.clearValidators();
         vehicleControl?.updateValueAndValidity({ emitEvent: false });
+        const employeeControl = this.form.get('employeeId');
+        employeeControl?.clearValidators();
+        employeeControl?.updateValueAndValidity({ emitEvent: false });
         this.form.reset(
             {
                 mrDate: null,
                 requestType: null,
-                departmentId: null,
+                branchId: null,
                 storeId: null,
                 vehicleId: null,
+                employeeId: null,
                 remarks: ''
             },
             { emitEvent: false }
         );
-        this.selected = { department: null, store: null, vehicle: null };
+        this.selected = { branch: null, store: null, vehicle: null, employee: null };
         this.details.clear();
         this.syncTableData();
     }
@@ -612,15 +677,19 @@ export class MaterialRequestFormComponent implements OnInit, OnChanges {
             invalidFieldLabels.push(this.t('label.requestType', 'Request Type'));
             this.form.controls.requestType.markAsTouched();
         }
-        if (this.form.controls.departmentId.invalid) {
-            invalidFieldLabels.push(this.t('label.department', 'Department'));
-            this.form.controls.departmentId.markAsTouched();
+        if (this.form.controls.branchId.invalid) {
+            invalidFieldLabels.push(this.t('label.branch', 'Branch'));
+            this.form.controls.branchId.markAsTouched();
         }
         if (this.form.controls.storeId.invalid) {
             invalidFieldLabels.push(this.t('label.store', 'Store'));
             this.form.controls.storeId.markAsTouched();
         }
-        if (this.form.controls.vehicleId.invalid) {
+        if (this.isEmployeeRequired && this.form.controls.employeeId.invalid) {
+            invalidFieldLabels.push(this.t('label.employee', 'Employee'));
+            this.form.controls.employeeId.markAsTouched();
+        }
+        if (this.isVehicleRequired && this.form.controls.vehicleId.invalid) {
             invalidFieldLabels.push(this.t('label.vehicle', 'Vehicle'));
             this.form.controls.vehicleId.markAsTouched();
         }
@@ -721,8 +790,10 @@ export class MaterialRequestFormComponent implements OnInit, OnChanges {
         const key = prop.toLowerCase();
         if (key.includes('mrdate') || key.includes('date')) return this.t('label.mrDate', 'MR Date');
         if (key.includes('requesttype') || key.includes('request_type')) return this.t('label.requestType', 'Request Type');
+        if (key.includes('branch') || key.includes('location')) return this.t('label.branch', 'Branch');
         if (key.includes('dept') || key.includes('department')) return this.t('label.department', 'Department');
         if (key.includes('store')) return this.t('label.store', 'Store');
+        if (key.includes('employee')) return this.t('label.employee', 'Employee');
         if (key.includes('vehicle')) return this.t('label.vehicle', 'Vehicle');
         if (key.includes('stockstatus') || key.includes('stock_status')) return this.t('label.stockStatus', 'Stock Status');
         if (key.includes('inventorystatus') || key.includes('inventory_status')) return this.t('label.inventoryStatus', 'Inventory Status');
@@ -850,9 +921,10 @@ export class MaterialRequestFormComponent implements OnInit, OnChanges {
         return {
             mrDate: value.mrDate,
             requestType: value.requestType || null,
-            departmentId: value.departmentId,
+            branchId: value.branchId,
             storeId: value.storeId,
-            vehicleId: value.vehicleId || null,
+            vehicleId: this.isVehicleRequired ? value.vehicleId || null : null,
+            employeeId: this.isEmployeeRequired ? value.employeeId || null : null,
             remarks: value.remarks,
             submit: isSubmit,
             materialRequestDetails: value.materialRequestDetails.map((detail: any): any => ({
@@ -882,7 +954,10 @@ export class MaterialRequestFormComponent implements OnInit, OnChanges {
         this.service
             .detailMaterialRequest(id, {
                 include: {
+                    branch: { select: { id: true, nameCode: true } },
+                    location: { select: { id: true, nameCode: true } },
                     department: { select: { id: true, nameCode: true, name: true } },
+                    employee: { select: { id: true, nameCode: true, fullName: true } },
                     store: { select: { id: true, storeName: true } },
                     vehicle: { select: { id: true, vehicleNumber: true } },
                     status: { select: { codeValue: true } },
@@ -923,9 +998,19 @@ export class MaterialRequestFormComponent implements OnInit, OnChanges {
             this.isReadOnly = true;
         }
 
-        const deptOption = data.department
-            ? { id: data.department.id || data.departmentId, nameCode: data.department.nameCode || data.department.name }
-            : (data.departmentId ? { id: data.departmentId, nameCode: data.departmentName || data.departmentCode } : null);
+        const branchOption = data.branch
+            ? { id: data.branch.id || data.branchId, nameCode: data.branch.nameCode || data.branch.branchName || data.branch.name }
+            : (data.location
+                ? { id: data.location.id || data.locationId, nameCode: data.location.nameCode || data.location.locationName }
+                : (data.branchId
+                    ? { id: data.branchId, nameCode: data.branchName || data.branchCode }
+                    : (data.locationId
+                        ? { id: data.locationId, nameCode: data.locationName || data.locationCode }
+                        : (data.department
+                            ? { id: data.department.id || data.departmentId, nameCode: data.department.nameCode || data.department.name }
+                            : (data.departmentId
+                                ? { id: data.departmentId, nameCode: data.departmentName || data.departmentCode }
+                                : null)))));
 
         const storeOption = data.store
             ? { id: data.store.id || data.storeId, storeName: data.store.storeName }
@@ -934,6 +1019,10 @@ export class MaterialRequestFormComponent implements OnInit, OnChanges {
         const vehicleOption = data.vehicle
             ? { id: data.vehicle.id || data.vehicleId, vehicleNumber: data.vehicle.vehicleNumber }
             : (data.vehicleId ? { id: data.vehicleId, vehicleNumber: data.vehicleNumber } : null);
+
+        const employeeOption = data.employee
+            ? { id: data.employee.id || data.employeeId, nameCode: data.employee.nameCode || data.employee.fullName || data.employee.name }
+            : (data.employeeId ? { id: data.employeeId, nameCode: data.employeeName || data.employeeCode } : null);
 
         const rawType = data.requestType;
         let matchedType: string | null = null;
@@ -957,26 +1046,38 @@ export class MaterialRequestFormComponent implements OnInit, OnChanges {
         }
 
         const vehicleControl = this.form.get('vehicleId');
-        if (String(matchedType || '').trim().toLowerCase() === 'vehicle') {
+        const employeeControl = this.form.get('employeeId');
+        const isVehicle = String(matchedType || '').trim().toLowerCase() === 'vehicle';
+        const isEmployee = String(matchedType || '').trim().toLowerCase() === 'employee';
+
+        if (isVehicle) {
             vehicleControl?.setValidators(Validators.required);
+            employeeControl?.clearValidators();
+        } else if (isEmployee) {
+            employeeControl?.setValidators(Validators.required);
+            vehicleControl?.clearValidators();
         } else {
             vehicleControl?.clearValidators();
+            employeeControl?.clearValidators();
         }
         vehicleControl?.updateValueAndValidity({ emitEvent: false });
+        employeeControl?.updateValueAndValidity({ emitEvent: false });
 
         this.selected = {
-            department: deptOption,
+            branch: branchOption,
             store: storeOption,
-            vehicle: vehicleOption
+            vehicle: vehicleOption,
+            employee: employeeOption
         };
 
         this.form.patchValue(
             {
                 mrDate: this.date(data.mrDate),
                 requestType: matchedType,
-                departmentId: data.departmentId || data.department?.id || null,
+                branchId: data.branchId || data.branch?.id || data.locationId || data.location?.id || data.departmentId || data.department?.id || null,
                 storeId: data.storeId || data.store?.id || null,
                 vehicleId: data.vehicleId || data.vehicle?.id || null,
+                employeeId: data.employeeId || data.employee?.id || null,
                 remarks: data.remarks || ''
             },
             { emitEvent: false }

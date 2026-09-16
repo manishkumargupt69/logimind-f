@@ -119,6 +119,8 @@
               [toolsList]="toolsList"
               [toolsLoading]="toolsLoading"
               [isReadOnly]="isReadOnly"
+              [jobSheetId]="store.jobSheetId() || jobSheetId"
+              [vehicleId]="currentVehicleId"
               (resyncTools)="loadToolsIfNeeded(true)">
             </app-step6-tools-verification>
           </div>
