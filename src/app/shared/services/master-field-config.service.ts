@@ -15962,7 +15962,147 @@ export class MasterFieldConfigService {
                     allowDelete: true
                   }
                 }
-              }
+              },
+              {
+                name: 'dealerNameId',
+                label: 'label.dealerName',
+                colClass: 'col-span-3',
+                requiredWhen: { field: 'tyres', hasRows: true },
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: {
+                    required: false
+                  }
+                },
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'vendor/search-vendor',
+                  optionLabel: 'nameCode',
+                  optionValue: 'id',
+                  payload: {
+                    sortBy: 'nameCode',
+                    sortOrder: 'asc',
+                    filters: {
+                      status: { codeValue: 'Approved' },
+                      vendorTypes: {
+                        some: { type: { codeValue: 'Dealer' } }
+                      }
+                    }
+                  }
+                },
+                placeholder: 'Select a dealer',
+              },
+              {
+                name: 'currentTyres',
+                label: 'label.tyres',
+                colClass: 'col-span-12',
+                showWhen: { field: 'ownershipType', value: 'Own' },
+                config: {
+                  type: 'tabular',
+                  editable: true,
+                  tabular: {
+                    columns: [
+                      {
+                        name: 'tyreNumber',
+                        label: 'label.tyreNumber',
+                        type: 'text',
+                        validations: { required: true },
+                        errorMessages: {
+                          required: 'Tyre Number is required'
+                        },
+                        placeholder: 'Enter Tyre Number',
+                        transformType: 'allUppercase'
+                      },
+                      {
+                        name: 'tyreItemId',
+                        label: 'label.tyreItem',
+                        linkKey: 'oem',
+                        preserveValue: true,
+                        type: 'select',
+                        validations: { required: true },
+                        errorMessages: {
+                          required: 'Tyre Item is required'
+                        },
+                        options: {
+                          type: 'dynamic',
+                          endpoint: 'item/search-item',
+                          payload: {
+                            select: {
+                              itemSubGroup: { select: { itemSubGroupName: true } },
+                              id: true, nameCode: true
+                            },
+                            filters: { itemSubGroup: { itemSubGroupName: 'Tyre' } },
+                            sortBy: 'nameCode',
+                            sortOrder: 'asc'
+                          },
+                          optionLabel: 'nameCode',
+                          optionValue: 'id'
+                        },
+                        placeholder: 'Select Tyre Item'
+                      },
+                      {
+                        name: 'currentCost',
+                        label: 'label.currentCost',
+                        preserveValue: true,
+                        type: 'number',
+                        validations: { required: true },
+                        errorMessages: {
+                          required: 'Current Cost is required'
+                        },
+                        placeholder: 'Enter Current Cost'
+                      },
+                      {
+                        name: 'initialKm',
+                        label: 'label.initialKm',
+                        preserveValue: true,
+                        type: 'number',
+                        validations: { required: true },
+                        errorMessages: {
+                          required: 'Initial Km is required'
+                        },
+                        placeholder: 'Enter Initial Km'
+                      },
+                      {
+                        name: 'initialKmDate',
+                        label: 'label.initialKmDate',
+                        preserveValue: true,
+                        type: 'date',
+                        validations: { required: true },
+                        errorMessages: {
+                          required: 'Initial Km Date is required'
+                        }
+                      },
+                      {
+                        name: 'wheelPositionId',
+                        label: 'label.tyrePosition',
+                        type: 'select',
+                        validations: { required: true },
+                        errorMessages: {
+                          required: 'Tyre Position is required'
+                        },
+                        options: {
+                          type: 'dynamic',
+                          endpoint: 'quick/search-generalCode',
+                          payload: {
+                            filters: {
+                              codeType: 'TyreWheelPosition'
+                            },
+                            sortBy: 'codeValue',
+                            sortOrder: 'asc'
+                          },
+                          optionLabel: 'codeValue',
+                          optionValue: 'id'
+                        },
+                        placeholder: 'Select Wheel Position'
+                      }
+                    ],
+                    allowAdd: true,
+                    allowEdit: true,
+                    allowDelete: true
+                  }
+                }
+              },
             ]
           }
         ];

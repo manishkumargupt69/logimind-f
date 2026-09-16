@@ -8,17 +8,6 @@
     gap: 1px;
 }
 
-.tyre-toolbar {
-    align-items: center;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-}
-
-.status-pending {
-    background: #fde68a;
-}
-
 .vehicle-row {
     display: grid;
     grid-template-columns: 1fr;
@@ -47,10 +36,6 @@
             color: #475569;
         }
     }
-}
-
-.vehicle-field {
-    width: 100%;
 }
 
 .layout-state {
@@ -100,8 +85,9 @@
 }
 
 .summary-truck-svg {
-    width: 22px;
-    height: 22px;
+    width: 24px;
+    height: 24px;
+    filter: drop-shadow(0 1px 2px rgba(15, 23, 42, 0.1));
 }
 
 .card-details {
@@ -251,26 +237,31 @@
 .truck-diagram {
     overflow-x: auto;
     overflow-y: visible;
-    padding: 56px 4px 6px;
+    padding: 24px 0;
 }
 
 .truck-diagram-inner {
-    align-items: stretch;
+    align-items: center;
     display: flex;
+    justify-content: center;
+    min-height: 360px;
     min-width: 820px;
+    width: max-content;
+    margin: 0 auto;
+    padding: 16px 20px;
+    position: relative;
+    z-index: 1;
 }
 
 .axle-section {
-    flex: 1;
-    padding: 32px 16px 8px;
+    flex: 0 0 120px;
+    min-height: 360px;
+    padding: 18px 4px;
     position: relative;
+    z-index: 5;
 
     &:not(:last-of-type) {
         border-right: 1px dashed #dbe3ec;
-    }
-
-    &.wide {
-        flex: 1.4;
     }
 }
 
@@ -285,41 +276,6 @@
     top: 4px;
     transform: translateX(-50%);
     white-space: nowrap;
-}
-
-// Layered chassis rail: top hairline + shiny metal shaft + bottom hairline
-.chassis-rail {
-    background: #1e293b;
-    border-bottom: 2px solid rgba(51, 65, 85, 0.6);
-    border-top: 2px solid rgba(51, 65, 85, 0.6);
-    display: flex;
-    flex-direction: column;
-    height: 40px;
-    justify-content: space-between;
-    left: 0;
-    padding: 6px 0;
-    position: absolute;
-    right: 0;
-    top: 50%;
-    transform: translateY(-50%);
-    z-index: 0;
-}
-
-.rail-line {
-    background: #334155;
-    display: block;
-    height: 2px;
-    width: 100%;
-}
-
-.rail-shaft {
-    background: linear-gradient(90deg, #64748b, #f1f5f9 50%, #64748b);
-    border-radius: 2px;
-    box-shadow: 0 0 4px rgb(255 255 255 / 40%);
-    display: block;
-    height: 8px;
-    opacity: 0.95;
-    width: 100%;
 }
 
 .axle-columns {
@@ -351,44 +307,6 @@
     transform: translateX(-50%);
     width: 10px;
     z-index: -1;
-}
-
-.gear-circle {
-    align-items: center;
-    background: #0f172a;
-    border: 2px solid #64748b;
-    border-radius: 50%;
-    display: flex;
-    height: 26px;
-    justify-content: center;
-    width: 26px;
-}
-
-.gear-dot-circle {
-    background: #475569;
-    border-radius: 50%;
-    display: block;
-    height: 10px;
-    width: 10px;
-}
-
-.gear-square {
-    align-items: center;
-    background: #1e293b;
-    border: 1px solid #64748b;
-    border-radius: 6px;
-    display: flex;
-    height: 26px;
-    justify-content: center;
-    width: 26px;
-}
-
-.gear-dot-square {
-    background: #64748b;
-    border-radius: 2px;
-    display: block;
-    height: 8px;
-    width: 8px;
 }
 
 .suspension-block {
@@ -731,83 +649,12 @@
     font-weight: 700;
 }
 
-// ----------------------------------------------------------------
-// Driver cabin
-// ----------------------------------------------------------------
-
-// .cab-front-axle {
-//     align-items: center;
-//     display: flex;
-//     flex-direction: column;
-//     gap: 0;
-//     position: absolute;
-//     left: -66px;
-//     top: 50%;
-//     transform: translateY(-50%);
-//     z-index: 6;
-// }
-
-// .cab-front-axle-bar {
-//     background: linear-gradient(180deg, #64748b, #cbd5e1, #64748b);
-//     border-radius: 2px;
-//     height: 44px;
-//     width: 6px;
-// }
-
-.truck-cab-body {
-    background: linear-gradient(180deg, #f8fafc, #e2e8f0);
-    border: 2px solid #cbd5e1;
-    border-radius: 6px 24px 24px 6px;
-    box-shadow: 4px 4px 12px rgb(15 23 42 / 12%);
-    height: 288px;
-    position: relative;
-    width: 96px;
-}
-
-.truck-cab-window {
-    background: #1e293b;
-    border-radius: 0 10px 10px 0;
-    bottom: 20px;
-    position: absolute;
-    right: 14px;
-    top: 20px;
-    width: 26px;
-}
-
-.truck-cab-mirror {
-    background: #334155;
-    border-radius: 4px;
-    height: 10px;
-    position: absolute;
-    right: 22px;
-    width: 30px;
-}
-
 .mirror-top {
     top: -10px;
 }
 
 .mirror-bottom {
     bottom: -10px;
-}
-
-.truck-cab-bumper {
-    background: linear-gradient(180deg, #cbd5e1, #f8fafc, #cbd5e1);
-    border-left: 1px solid #94a3b8;
-    border-radius: 0 999px 999px 0;
-    bottom: 0;
-    position: absolute;
-    right: 0;
-    top: 0;
-    width: 10px;
-}
-
-.truck-cab-label {
-    color: #64748b;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
 }
 
 .tyre-node.clickable {
@@ -869,45 +716,9 @@
     }
 }
 
-.stepney-section {
-    border-right: 1px dashed #dbe3ec;
-}
-
 .stepney-columns {
     align-items: center;
     justify-content: center;
-}
-
-// ----------------------------------------------------------------
-// Image-like axle diagram overrides
-// ----------------------------------------------------------------
-
-.truck-diagram {
-    padding: 24px 0;
-}
-
-.truck-diagram-inner {
-    align-items: center;
-    min-height: 360px;
-    padding: 16px 20px;
-    position: relative;
-    display: flex;
-    justify-content: center;
-    z-index: 1;
-    width: max-content;
-    margin: 0 auto;
-}
-
-.axle-section {
-    flex: 0 0 120px;
-    min-height: 360px;
-    padding: 18px 4px;
-    position: relative;
-    z-index: 5;
-
-    &:not(:last-of-type) {
-        border-right: 1px dashed #dbe3ec;
-    }
 }
 
 .axle-diagram-section {
@@ -970,12 +781,12 @@
     align-items: center;
     justify-content: center;
     flex: 0 0 160px;
-    min-height: 360px;
+    min-height: 310px;
     padding: 0;
     position: relative;
     width: 160px;
     margin-right: 0;
-    z-index: 10;
+    z-index: 5;
 }
 
 .main-rail {
@@ -2850,27 +2661,6 @@ DIFFERENTIAL
     top: 10px;
 }
 
-/* ============================================================
-   ACTION MODE DROPDOWN (Issue Tyre / Receipt Tyre selector)
-============================================================ */
-
-.action-mode-select {
-    width: 100%;
-    height: 40px;
-    padding: 0 12px;
-    border: 1px solid #cbd5e1;
-    border-radius: 8px;
-    background: #ffffff;
-    color: #0f172a;
-    font-size: 14px;
-    cursor: pointer;
-
-    &:focus {
-        outline: none;
-        border-color: #6366f1;
-        box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.15);
-    }
-}
 
 /* ============================================================
    TRUCK PANEL BODY — diagram + optional side panel, side by side
@@ -3074,15 +2864,6 @@ DIFFERENTIAL
     }
 }
 
-.truck-cab {
-    flex: 0 0 160px;
-    min-height: 310px;
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 5;
-}
 
 /* ============================================================
    TOP-VIEW TRUCK CABIN VECTOR SVG
@@ -3106,10 +2887,4 @@ DIFFERENTIAL
             transform: scale(1.02);
         }
     }
-}
-
-.summary-truck-svg {
-    width: 24px;
-    height: 24px;
-    filter: drop-shadow(0 1px 2px rgba(15, 23, 42, 0.1));
 }
