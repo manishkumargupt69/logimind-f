@@ -1385,12 +1385,12 @@ export class GsrnFormComponent {
           itemDescription: val.itemDescription || 'For Tyre Module',
           tyreId: val.tyreId,
           sameTyre: sameTyre,
-          poUom: val.poUom || 'Each',
+          poUom: this.extractUom(val.poUom) || '',
           poQuantity: val.poQuantity || 1,
           receivedQty: 1,
           balanceQty: 0,
           gsrnQty: gsrnQty,
-          gsrnUom: val.gsrnUom || 'Each',
+          gsrnUom: this.extractUom(val.gsrnUom) || '',
           gsrnRate: gsrnRate,
           amount: amount,
           claimAmount: amount,
@@ -1682,7 +1682,8 @@ export class GsrnFormComponent {
                     id: true,
                     itemCode: true,
                     itemSubGroupId: true,
-                    itemGroupId: true
+                    itemGroupId: true,
+                    uom: true
                   }
                 }
               }
@@ -1783,6 +1784,10 @@ export class GsrnFormComponent {
 
           const remarksVal = existingDetail?.remarks != null ? existingDetail.remarks : (item.remarks ?? '');
 
+          const tyreUom = this.extractUom(tyreItem.uom) || this.extractUom(tyre.uom);
+          const resolvedGsrnUom = tyreUom || this.extractUom(existingDetail?.gsrnUom) || this.extractUom(existingDetail?.poUom) || 'Each';
+          const resolvedPoUom = tyreUom || this.extractUom(existingDetail?.poUom) || 'Each';
+
           const group = this.fb.group({
             id: [existingDetail?.id || null],
             srNo: [index + 1],
@@ -1803,12 +1808,12 @@ export class GsrnFormComponent {
             itemSubGroupId: [tyreItem.itemSubGroupId || existingDetail?.itemSubGroupId || null],
             itemGroupId: [tyreItem.itemGroupId || existingDetail?.itemGroupId || null],
             itemDescription: [existingDetail?.itemDescription || 'For Tyre Module'],
-            poUom: ['Each'],
+            poUom: [resolvedPoUom],
             poQuantity: [1],
             receivedQty: [1],
             balanceQty: [0],
             gsrnQty: [existingDetail?.gsrnQty ?? 1],
-            gsrnUom: [existingDetail?.gsrnUom ?? 'Each'],
+            gsrnUom: [resolvedGsrnUom],
             gsrnRate: [sameTyre ? 0 : initialRate, [Validators.min(0)]],
             claimAmount: [sameTyre ? 0 : initialClaimAmount, [Validators.min(0)]],
             amount: [sameTyre ? 0 : initialAmount, [Validators.required, Validators.min(0)]],
@@ -2028,7 +2033,7 @@ export class GsrnFormComponent {
       include: {
         gsrnDetails: {
           include: {
-            item: { select: { nameCode: true, serialNumber: true } },
+            item: { select: { nameCode: true, serialNumber: true, uom: true } },
             itemSubGroup: { select: { nameCode: true } },
             itemStatus: { select: { status: true, code: true, id: true, nameCode: true } },
             gsrnSerial: true
@@ -2251,6 +2256,19 @@ export class GsrnFormComponent {
   getInventoryStatusLabel(id: number | string): string {
     const status = this.inventoryOptions.find(m => m.value === id || m.value === Number(id));
     return status ? status.label : '';
+  }
+
+  extractUom(uomVal: any): string {
+    if (!uomVal) return '';
+    if (typeof uomVal === 'string') return uomVal;
+    if (typeof uomVal === 'object') {
+      const nested = uomVal.codeValue || uomVal.nameCode || uomVal.name || uomVal.uomName || uomVal.uom || '';
+      if (typeof nested === 'object') {
+        return this.extractUom(nested);
+      }
+      return String(nested);
+    }
+    return String(uomVal);
   }
 
   getGsrnBasisLabel(id: number): string {

@@ -23,6 +23,7 @@ import {
   MASTER_MECHANIC,
   VEHICLE_DAILY_KILOMETER_ENDPOINTS,
   PROCESS_LEVEL_ENDPOINTS,
+  VEHICLE_TOOLS,
   // USER_ENDPOINTS
 } from '@/apiEndPoint';
 import { environment } from 'src/environment/environment';
@@ -899,5 +900,9 @@ export class JobSheetFormService {
 
   searchWorkItems(payload: any): Observable<any> {
     return this.apiClient.post<any>(JOB_SHEET_DETAIL_ENDPOINTS.GET_ALL, payload);
+  }
+
+  getActiveToolsByVehicle(vehicleId: string): Observable<any> {
+    return this.apiClient.post<any>(VEHICLE_TOOLS.GET_ALL_ACTIVE_TOOLS, { vehicleId });
   }
 }

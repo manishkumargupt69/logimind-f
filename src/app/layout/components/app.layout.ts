@@ -25,8 +25,8 @@ import { AppBreadcrumb } from './app.breadcrumb';
                 <div class="layout-content">
                     <router-outlet></router-outlet>
                 </div>
-                <div app-footer></div>
             </div>
+            <div app-footer class="layout-footer-full"></div>
         </div>
         <app-configurator />
     `, styles: [`
