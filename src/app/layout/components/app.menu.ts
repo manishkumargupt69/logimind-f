@@ -153,15 +153,26 @@ export class AppMenu implements OnInit {
         if (event.key === 'ArrowDown') {
             event.preventDefault();
             this.focusedIndex = (this.focusedIndex + 1) % this.searchResults.length;
+            this.scrollToFocusedItem();
         } else if (event.key === 'ArrowUp') {
             event.preventDefault();
             this.focusedIndex = this.focusedIndex <= 0 ? this.searchResults.length - 1 : this.focusedIndex - 1;
+            this.scrollToFocusedItem();
         } else if (event.key === 'Enter') {
             event.preventDefault();
             if (this.focusedIndex >= 0 && this.focusedIndex < this.searchResults.length) {
                 this.navigateToResult(this.searchResults[this.focusedIndex]);
             }
         }
+    }
+
+    private scrollToFocusedItem() {
+        setTimeout(() => {
+            const items = this.el.nativeElement.querySelectorAll('.search-item');
+            if (items && items.length > this.focusedIndex && this.focusedIndex >= 0) {
+                items[this.focusedIndex].scrollIntoView({ block: 'nearest' });
+            }
+        });
     }
 
     public async navigateToResult(result: any) {
