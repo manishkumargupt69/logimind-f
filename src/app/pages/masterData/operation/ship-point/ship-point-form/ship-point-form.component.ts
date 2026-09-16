@@ -428,7 +428,18 @@ export class ShipPointFormComponent implements OnInit, OnDestroy {
       return;
     }
     
-    this.olaMapsService.autocomplete({ input: query }).subscribe({
+    let searchQuery = query;
+    const cityName = this.initialValue?.city?.name;
+    const stateName = this.initialValue?.state?.nameCode || this.initialValue?.state?.name;
+    
+    if (cityName) {
+        searchQuery += ` ${cityName}`;
+    }
+    if (stateName) {
+        searchQuery += ` ${stateName}`;
+    }
+    
+    this.olaMapsService.autocomplete({ input: searchQuery }).subscribe({
       next: (res: any) => {
         let predictions = res?.predictions || res?.data?.predictions || (Array.isArray(res) ? res : []);
         
@@ -542,6 +553,15 @@ export class ShipPointFormComponent implements OnInit, OnDestroy {
        this.initialValue = { customer: option };
     }
     this.form.get('customerId')?.setValue(option.id);
+  }
+
+  onStateSelect(option: any) {
+    if (this.initialValue) {
+       this.initialValue.state = option;
+    } else {
+       this.initialValue = { state: option };
+    }
+    this.form.get('stateId')?.setValue(option.id);
   }
 
   onCitySelect(option: any) {
