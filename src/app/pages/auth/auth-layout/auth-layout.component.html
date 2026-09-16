@@ -1,18 +1,44 @@
 <div class="login-shell">
-  <div class="background-shape background-shape-top"></div>
-  <div class="background-shape background-shape-bottom"></div>
-  <div class="background-wave background-wave-one"></div>
-  <div class="background-wave background-wave-two"></div>
-
-  <section class="login-card">
-    <div class="login-card__visual">
-      <div class="hero-image-wrapper">
-        <img src="layout/images/login-illustration.jpg" alt="Logistics Illustration" class="hero-image">
+  <div class="split-card">
+    
+    <!-- Left Side: Image Slider -->
+    <div class="split-card__slider">
+      <!-- Crossfading Images -->
+      <div class="slider-image" 
+           *ngFor="let img of images; let i = index"
+           [class.active]="i === activeIndex"
+           [style.backgroundImage]="'url(' + img.src + ')'">
+      </div>
+      
+      <!-- Overlay Content -->
+      <div class="slider-overlay">
+        <a href="#" class="back-link">Back to website &rarr;</a>
+        
+        <!-- Text and Dots at the bottom -->
+        <div class="slider-text">
+          <h3>{{ images[activeIndex].title }}</h3>
+          <p>{{ images[activeIndex].desc }}</p>
+          
+          <div class="slider-dots">
+            <span class="dot" 
+                  *ngFor="let img of images; let i = index" 
+                  [class.active]="i === activeIndex"
+                  (click)="setSlide(i)">
+            </span>
+          </div>
+        </div>
       </div>
     </div>
 
-    <div class="login-card__content">
+    <!-- Right Side: Form Content -->
+    <div class="split-card__form">
+      <!-- Decorative Material Design shapes for glassmorphism background -->
+      <div class="shape shape-1"></div>
+      <div class="shape shape-2"></div>
+      <div class="shape shape-3"></div>
+      
       <ng-content></ng-content>
     </div>
-  </section>
+
+  </div>
 </div>
