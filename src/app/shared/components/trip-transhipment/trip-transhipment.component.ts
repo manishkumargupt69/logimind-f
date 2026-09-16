@@ -6,12 +6,17 @@ import { ButtonModule } from 'primeng/button';
 import { DatePickerModule } from 'primeng/datepicker';
 import { InputTextModule } from 'primeng/inputtext';
 import { CheckboxModule } from 'primeng/checkbox';
+import { TagModule } from 'primeng/tag';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { UtilityService } from '@/layout/service/utility.service';
+import { ScannerService } from '@/core/services/scanner.service';
 import { VEHICLE_ENDPOINTS, DRIVER_MASTER_ENDPOINTS, QUICK_CODE_ENDPOINTS, CITY_ENDPOINTS } from '@/apiEndPoint';
 import { TripTranshipmentService } from './trip-transhipment.service';
+import { ChangeDetectorRef, signal, WritableSignal, computed, OnDestroy } from '@angular/core';
+import { ConfirmationService } from 'primeng/api';
 
 @Component({
   selector: 'app-trip-transhipment',
@@ -25,21 +30,37 @@ import { TripTranshipmentService } from './trip-transhipment.service';
     DatePickerModule,
     InputTextModule,
     CheckboxModule,
+    TagModule,
+    ConfirmDialogModule,
     SortableFilterTableComponent,
     LazyDropdownComponent
   ],
   templateUrl: './trip-transhipment.component.html',
   styleUrl: './trip-transhipment.component.scss'
 })
-export class TripTranshipmentComponent {
+export class TripTranshipmentComponent implements OnDestroy {
   private fb = inject(FormBuilder);
   private translationService = inject(TranslationService);
   private utilityService = inject(UtilityService);
   private transhipmentService = inject(TripTranshipmentService);
+  private scannerService = inject(ScannerService);
+  private cdr = inject(ChangeDetectorRef);
+  private confirmationService = inject(ConfirmationService);
 
   @Input() tripId: string | null = null;
   tripNumber: string | null = null;
   @Output() onTranshipmentComplete = new EventEmitter<any>();
+
+  isScanningActive = signal<boolean>(false);
+  scannerStatus = signal<string>('Stopped');
+  lastScannedGhu = signal<string | null>(null);
+  
+  private scanQueue: string[] = [];
+  private isProcessingScan = false;
+  private scannerSubscription: any;
+  private deviceAttachedSubscription: any;
+  
+  isScannerAttached = signal<boolean>(false);
 
   visible: boolean = false;
   loading: boolean = false;
@@ -54,7 +75,7 @@ export class TripTranshipmentComponent {
 
   tableColumns: SortableFilterColumn[] = [
     { key: 'select', header: '', sortable: false, filterable: false, minWidth: '40px', type: 'checkbox', showHeaderCheckbox: true, align: 'center' },
-    { key: 'ghuSl', header: 'GHU SL', sortable: true, filterable: true, minWidth: '100px' },
+    { key: 'ghuSl', header: 'GHU #', sortable: true, filterable: true, minWidth: '100px' },
     { key: 'ghuName', header: 'Name', sortable: true, filterable: true, minWidth: '150px' },
     { key: 'cnNumber', header: 'CN Number', sortable: true, filterable: true, minWidth: '120px' }
   ];
@@ -162,7 +183,120 @@ export class TripTranshipmentComponent {
       remarks: null
     });
     
+    this.isScanningActive.set(false);
+    this.scannerStatus.set('Stopped');
+    this.lastScannedGhu.set(null);
+    this.scanQueue = [];
+    this.isProcessingScan = false;
+
+    if (!this.scannerSubscription) {
+      this.scannerSubscription = this.scannerService.getScanObservable().subscribe(data => {
+        if (data && this.isScanningActive()) {
+          this.handleScan(data);
+        }
+      });
+    }
+
+    if (!this.deviceAttachedSubscription) {
+      this.deviceAttachedSubscription = this.scannerService.getDeviceAttachedObservable().subscribe(attached => {
+        this.isScannerAttached.set(attached);
+        if (!attached && this.isScanningActive()) {
+          this.isScanningActive.set(false);
+          this.scannerStatus.set('Stopped');
+          this.cdr.markForCheck();
+        }
+      });
+    }
+
     this.initForm();
+  }
+
+  ngOnDestroy(): void {
+    if (this.scannerSubscription) {
+      this.scannerSubscription.unsubscribe();
+    }
+    if (this.deviceAttachedSubscription) {
+      this.deviceAttachedSubscription.unsubscribe();
+    }
+    this.scannerService.stop();
+  }
+
+  async toggleScanner(): Promise<void> {
+    if (this.isScanningActive()) {
+      this.scannerService.stop();
+      this.isScanningActive.set(false);
+      this.scannerStatus.set('Stopped');
+      this.cdr.markForCheck();
+      
+      if (this.isScannerAttached()) {
+        this.confirmationService.confirm({
+          message: this.t('dialogs.confirmDisconnectScanner', 'Do you also want to disconnect the scanner device?'),
+          header: this.t('dialogs.disconnectScanner', 'Disconnect Scanner'),
+          icon: 'pi pi-exclamation-triangle',
+          accept: async () => {
+            await this.scannerService.disconnectScanner();
+            this.cdr.markForCheck();
+          }
+        });
+      }
+    } else {
+      if (!this.isScannerAttached()) {
+        const granted = await this.scannerService.requestScannerPermission();
+        if (!granted) {
+          this.utilityService.showWarn(this.t('errorMessages.scannerNotConnected', 'Scanner is not connected. Please connect a scanner first.'));
+          return;
+        }
+      }
+      this.scannerService.start();
+      this.isScanningActive.set(true);
+      this.scannerStatus.set('Ready');
+      this.cdr.markForCheck();
+    }
+  }
+
+  private handleScan(serial: string): void {
+    if (!serial) return;
+    this.scanQueue.push(serial.trim());
+    if (!this.isProcessingScan) {
+      this.processNextScan();
+    }
+  }
+
+  private async processNextScan(): Promise<void> {
+    if (this.scanQueue.length === 0) {
+      this.isProcessingScan = false;
+      this.scannerStatus.set('Ready');
+      this.cdr.markForCheck();
+      return;
+    }
+
+    this.isProcessingScan = true;
+    this.scannerStatus.set('Processing');
+    this.cdr.markForCheck();
+
+    const input = this.scanQueue.shift();
+    if (input) {
+      const existsInBalance = this.balanceGhus.find(g => g.ghuNumber === input || g.ghuName === input || g.ghuSl === input);
+      if (existsInBalance) {
+        this.balanceGhus = this.balanceGhus.filter(g => g.ghuSl !== existsInBalance.ghuSl);
+        this.shiftedGhus = [...this.shiftedGhus, existsInBalance];
+        
+        // Remove from selected balance if present
+        this.selectedBalanceGhus = this.selectedBalanceGhus.filter(g => g.ghuSl !== existsInBalance.ghuSl);
+        this.updateHeaderCheckboxes();
+        this.lastScannedGhu.set(existsInBalance.ghuNumber || existsInBalance.ghuSl || input);
+      } else {
+        const existsInShifted = this.shiftedGhus.find(g => g.ghuNumber === input || g.ghuName === input || g.ghuSl === input);
+        if (existsInShifted) {
+          this.utilityService.showWarn(this.t('errorMessages.ghuAlreadyScanned', `GHU ${input} is already scanned (shifted).`));
+        } else {
+          this.utilityService.showWarn(this.t('errorMessages.ghuNotFound', `GHU ${input} not found in balance list.`));
+        }
+      }
+    }
+
+    await new Promise(resolve => setTimeout(resolve, 50));
+    this.processNextScan();
   }
 
   close() {
