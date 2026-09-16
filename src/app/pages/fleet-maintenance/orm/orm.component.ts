@@ -75,6 +75,16 @@ export class OrmComponent implements OnInit {
         "ormPlace": true,
         "approxAmount": true,
         "approvedAmount": true,
+        "paidByDriver": true,
+        "paidToVendorId": true,
+        "paidAmount": true,
+        "isVendorRegister": true,
+        "registeredVendor": true,
+        "vendorName": true,
+        "vendorAddress": true,
+        "vendorPhone": true,
+        "vendorContactNo": true,
+        "vendorEmail": true,
         "createdBy": true,
         "createdAt": true,
         "driverComments": true,
@@ -104,7 +114,17 @@ export class OrmComponent implements OnInit {
             },
             "lineNo": true,
             "qty": true,
-            "oldPartsReturnRequired": true
+            "oldPartsReturnRequired": true,
+            "stockStatus": {
+              "select": {
+                "nameCode": true
+              }
+            },
+            "inventoryStatus": {
+              "select": {
+                "nameCode": true
+              }
+            }
           }
         },
         "status": {
