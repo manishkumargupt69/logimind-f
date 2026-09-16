@@ -28,6 +28,7 @@ export class GeofenceMapComponent implements AfterViewInit, OnChanges, OnDestroy
   @Input() allowedShapes: string[] = ['polygon', 'rectangle', 'circle', 'triangle'];
   @Input() enableSearch: boolean = false;
   @Input() searchText: string = '';
+  @Input() searchContext: string = '';
 
   @Output() polygonChange = new EventEmitter<any>();
   @Output() clear = new EventEmitter<void>();
@@ -51,7 +52,12 @@ export class GeofenceMapComponent implements AfterViewInit, OnChanges, OnDestroy
       return;
     }
     
-    this.olaMapsService.autocomplete({ input: query }).subscribe({
+    let searchQuery = query;
+    if (this.searchContext) {
+        searchQuery += ` ${this.searchContext.trim()}`;
+    }
+    
+    this.olaMapsService.autocomplete({ input: searchQuery }).subscribe({
       next: (res: any) => {
         let predictions = res?.predictions || res?.data?.predictions || (Array.isArray(res) ? res : []);
         

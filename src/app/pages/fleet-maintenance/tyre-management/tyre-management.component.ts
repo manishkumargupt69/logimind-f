@@ -151,7 +151,8 @@ export class TyreManagementComponent {
   readonly vehiclePayload = {
     sortBy: 'vehicleNumber',
     sortOrder: 'asc',
-    select: { id: true, vehicleNumber: true, controllingLocationId: true, totalKilometer: true }
+    filters: { ownershipType: "Own" },
+    select: { id: true, vehicleNumber: true, controllingLocationId: true, totalKilometer: true, ownershipType: true }
   };
   readonly vehicleTotalKilometer = signal<number | null>(null);
   readonly selectedVehicle = signal<VehicleOption | null>(null);

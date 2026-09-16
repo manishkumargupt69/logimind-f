@@ -203,6 +203,34 @@ export class JobSheetFormService {
             status: { select: { codeValue: true } }
           }
         },
+        tools: {
+          select: {
+            id: true,
+            item: {
+              select: {
+                id: true,
+                nameCode: true
+              }
+            },
+            itemGroup: {
+              select: {
+                id: true,
+                nameCode: true
+              }
+            },
+            itemSubGroup: {
+              select: {
+                id: true,
+                nameCode: true
+              }
+            },
+            serialNo: true,
+            isVerified: true,
+            verificationStatus: true,
+            verifiedAt: true,
+            vehicleTool: true
+          }
+        },
       },
     };
     return this.apiClient.post<any>(`${JOB_SHEET_MANAGMENT_ENDPOINTS.GET_DETAIL}/${id}`, payload);
@@ -904,5 +932,17 @@ export class JobSheetFormService {
 
   getActiveToolsByVehicle(vehicleId: string): Observable<any> {
     return this.apiClient.post<any>(VEHICLE_TOOLS.GET_ALL_ACTIVE_TOOLS, { vehicleId });
+  }
+
+  verifyTools(payload: {
+    jobSheetId: string;
+    vehicleId: string;
+    verifications: Array<{
+      itemId: string;
+      isVerified?: boolean;
+      verificationStatus: string;
+    }>;
+  }): Observable<any> {
+    return this.apiClient.post<any>(VEHICLE_TOOLS.VERIFY_TOOLS, payload);
   }
 }
