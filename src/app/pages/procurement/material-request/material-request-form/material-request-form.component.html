@@ -23,20 +23,20 @@
         </div>
 
         <div class="col-span-12 sm:col-span-6 md:col-span-3 form-field">
-            <label class="form-label">{{ t('label.department', 'Department') }} *</label>
-            <app-lazy-dropdown formControlName="departmentId" [endpoint]="endpoints.department" [payload]="payloads.department"
+            <label class="form-label">{{ t('label.branch', 'Branch') }} *</label>
+            <app-lazy-dropdown formControlName="branchId" [endpoint]="endpoints.branch" [payload]="payloads.branch"
                 optionLabel="nameCode" optionValue="id" labelField="nameCode"
-                [placeholder]="t('placeholder.department', 'Select a Department')"
-                [selectedOptionData]="selected.department" (optionSelect)="selected.department = $event"
+                [placeholder]="t('placeholder.selectBranch', 'Select Branch')"
+                [selectedOptionData]="selected.branch" (optionSelect)="onBranchSelected($event)"
                 [readonly]="isReadOnly"></app-lazy-dropdown>
-            <small class="p-error" *ngIf="form.controls.departmentId.touched && form.controls.departmentId.invalid">
-                {{ t('errorMessages.departmentRequired', 'Department is required.') }}
+            <small class="p-error" *ngIf="form.controls.branchId.touched && form.controls.branchId.invalid">
+                {{ t('errorMessages.branchRequired', 'Branch is required.') }}
             </small>
         </div>
 
         <div class="col-span-12 sm:col-span-6 md:col-span-3 form-field">
             <label class="form-label">{{ t('label.store', 'Store') }} *</label>
-            <app-lazy-dropdown formControlName="storeId" [endpoint]="endpoints.store" [payload]="payloads.store"
+            <app-lazy-dropdown formControlName="storeId" [endpoint]="endpoints.store" [payload]="storePayload"
                 optionLabel="storeName" optionValue="id" labelField="storeName"
                 [placeholder]="t('placeholder.selectStore', 'Select Store')"
                 [selectedOptionData]="selected.store" (optionSelect)="selected.store = $event"
@@ -46,10 +46,23 @@
             </small>
         </div>
 
-        <div class="col-span-12 sm:col-span-6 md:col-span-3 form-field">
+        <div class="col-span-12 sm:col-span-6 md:col-span-3 form-field" *ngIf="isEmployeeRequired">
             <label class="form-label">
-                {{ t('label.vehicle', 'Vehicle') }}
-                <span *ngIf="isVehicleRequired">*</span>
+                {{ t('label.employee', 'Employee') }} *
+            </label>
+            <app-lazy-dropdown formControlName="employeeId" [endpoint]="endpoints.employee" [payload]="payloads.employee"
+                optionLabel="nameCode" optionValue="id" labelField="nameCode"
+                [placeholder]="t('placeholder.selectEmployee', 'Select Employee')"
+                [selectedOptionData]="selected.employee" (optionSelect)="selected.employee = $event"
+                [readonly]="isReadOnly"></app-lazy-dropdown>
+            <small class="p-error" *ngIf="form.controls.employeeId.touched && form.controls.employeeId.invalid">
+                {{ t('errorMessages.employeeRequired', 'Please select an employee.') }}
+            </small>
+        </div>
+
+        <div class="col-span-12 sm:col-span-6 md:col-span-3 form-field" *ngIf="isVehicleRequired">
+            <label class="form-label">
+                {{ t('label.vehicle', 'Vehicle') }} *
             </label>
             <app-lazy-dropdown formControlName="vehicleId" [endpoint]="endpoints.vehicle" [payload]="payloads.vehicle"
                 optionLabel="vehicleNumber" optionValue="id" labelField="vehicleNumber"
@@ -61,11 +74,11 @@
             </small>
         </div>
 
-        <div class="col-span-12 form-field">
+        <div class="col-span-12 sm:col-span-6 md:col-span-3 form-field">
             <label class="form-label">{{ t('label.remarks', 'Remarks') }}</label>
-            <textarea pTextarea formControlName="remarks" rows="2"
+            <input pInputText formControlName="remarks"
                 [placeholder]="t('placeholder.enterRemarks', 'Enter Remarks')" [readonly]="isReadOnly"
-                class="w-full"></textarea>
+                class="w-full" />
         </div>
     </div>
 
@@ -78,8 +91,8 @@
         </div>
 
         <div *ngIf="!isReadOnly && showDetailForm" [formGroup]="detailForm" class="pr-details-form mb-4">
-            <div class="grid grid-cols-12 gap-3">
-                <div class="col-span-12 sm:col-span-6 xl:col-span-3 form-field">
+            <div class="grid grid-cols-12 gap-4">
+                <div class="col-span-12 sm:col-span-6 md:col-span-3 form-field">
                     <label class="form-label">{{ t('label.itemGroup', 'Item Group') }} *</label>
                     <app-lazy-dropdown formControlName="itemGroupId" [endpoint]="endpoints.itemGroup"
                         [payload]="payloads.itemGroup" optionLabel="nameCode" optionValue="id" labelField="nameCode"
@@ -93,7 +106,7 @@
                     </small>
                 </div>
 
-                <div class="col-span-12 sm:col-span-6 xl:col-span-3 form-field">
+                <div class="col-span-12 sm:col-span-6 md:col-span-3 form-field">
                     <label class="form-label">{{ t('label.itemSubGroup', 'Item Sub Group') }} *</label>
                     <app-lazy-dropdown formControlName="itemSubGroupId" [endpoint]="endpoints.itemSubGroup"
                         [payload]="itemSubGroupPayload()" optionLabel="nameCode" optionValue="id" labelField="nameCode"
@@ -107,7 +120,7 @@
                     </small>
                 </div>
 
-                <div class="col-span-12 sm:col-span-6 xl:col-span-3 form-field">
+                <div class="col-span-12 sm:col-span-6 md:col-span-3 form-field">
                     <label class="form-label">{{ t('label.item', 'Item') }} *</label>
                     <app-lazy-dropdown formControlName="itemId" [endpoint]="endpoints.item"
                         [payload]="itemPayload(detailForm)" optionLabel="nameCode" optionValue="id" labelField="nameCode"
@@ -121,12 +134,12 @@
                     </small>
                 </div>
 
-                <div class="col-span-12 sm:col-span-6 xl:col-span-3 form-field">
+                <div class="col-span-12 sm:col-span-6 md:col-span-3 form-field">
                     <label class="form-label">{{ t('label.itemDescription', 'Item Description') }}</label>
                     <input pInputText formControlName="itemDescription" [placeholder]="t('label.itemDescription', 'Item Description')" class="w-full" readonly />
                 </div>
 
-                <div class="col-span-12 sm:col-span-6 xl:col-span-3 form-field">
+                <div class="col-span-12 sm:col-span-6 md:col-span-3 form-field">
                     <label class="form-label">{{ t('label.quantity', 'Quantity') }} *</label>
                     <p-inputNumber formControlName="requestedQty"
                         [placeholder]="t('placeholder.enterQuantity', 'Enter Quantity')" [min]="1" class="w-full"></p-inputNumber>
@@ -135,12 +148,12 @@
                     </small>
                 </div>
                 
-                <div class="col-span-12 sm:col-span-6 xl:col-span-3 form-field">
+                <div class="col-span-12 sm:col-span-6 md:col-span-3 form-field">
                     <label class="form-label">{{ t('label.uom', 'UOM') }}</label>
                     <input pInputText formControlName="uom" [placeholder]="t('label.uom', 'UOM')" class="w-full" readonly />
                 </div>
 
-                <div class="col-span-12 sm:col-span-6 xl:col-span-3 form-field">
+                <div class="col-span-12 sm:col-span-6 md:col-span-3 form-field">
                     <label class="form-label">{{ t('label.stockStatus', 'Stock Status') }}</label>
                     <app-lazy-dropdown formControlName="stockStatusId" [endpoint]="endpoints.stockStatus"
                         [payload]="payloads.stockStatus" optionLabel="nameCode" optionValue="id" labelField="nameCode"
@@ -150,7 +163,7 @@
                         [readonly]="isReadOnly"></app-lazy-dropdown>
                 </div>
 
-                <div class="col-span-12 sm:col-span-6 xl:col-span-3 form-field">
+                <div class="col-span-12 sm:col-span-6 md:col-span-3 form-field">
                     <label class="form-label">{{ t('label.inventoryStatus', 'Inventory Status') }}</label>
                     <app-lazy-dropdown formControlName="inventoryStatusId" [endpoint]="endpoints.inventoryStatus"
                         [payload]="payloads.inventoryStatus" optionLabel="nameCode" optionValue="id" labelField="nameCode"
@@ -160,7 +173,7 @@
                         [readonly]="isReadOnly"></app-lazy-dropdown>
                 </div>
 
-                <div class="col-span-12 sm:col-span-6 xl:col-span-3 form-field">
+                <div class="col-span-12 sm:col-span-6 md:col-span-3 form-field">
                     <label class="form-label">{{ t('label.needDate', 'Need Date') }} *</label>
                     <p-datepicker formControlName="needDate"
                         [placeholder]="t('placeholder.selectNeedDate', 'Select Need Date')"
@@ -171,19 +184,19 @@
                     </small>
                 </div>
 
-                <div class="col-span-12 sm:col-span-6 xl:col-span-3 form-field">
+                <div class="col-span-12 sm:col-span-6 md:col-span-3 form-field">
                     <label class="form-label">{{ t('label.remarks', 'Remarks') }}</label>
                     <input pInputText formControlName="remarks" [placeholder]="t('placeholder.enterRemarks', 'Enter Remarks')" class="w-full" />
                 </div>
 
-                <div class="col-span-12 flex items-end">
+                <div class="col-span-12 sm:col-span-6 md:col-span-6 flex items-end pb-0.5">
                     <div class="flex flex-wrap gap-2">
                         <button pButton type="button" class="p-button-success" (click)="saveDetail()">
-                            {{ editingDetailIndex !== null ? t('buttons.update') : t('buttons.add') }}
+                            {{ editingDetailIndex !== null ? t('buttons.update', 'Update') : t('buttons.add', 'Add') }}
                         </button>
                         <button *ngIf="editingDetailIndex !== null" pButton type="button"
                             class="p-button-secondary p-button-outlined" (click)="cancelDetailEdit()">
-                            {{ t('buttons.cancel') }}
+                            {{ t('buttons.cancel', 'Cancel') }}
                         </button>
                     </div>
                 </div>
