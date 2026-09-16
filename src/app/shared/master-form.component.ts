@@ -8,7 +8,7 @@ import { Observable } from 'rxjs';
 import { environment } from 'src/environment/environment';
 import { HttpClient } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
-import { DRIVER_COUNSELLING_ENDPOINTS, DRIVER_MASTER_ENDPOINTS, VEHICLE_DAILY_KILOMETER_ENDPOINTS } from '@/apiEndPoint';
+import { DRIVER_COUNSELLING_ENDPOINTS, DRIVER_MASTER_ENDPOINTS,TRAILER_ENDPOINTS, VEHICLE_DAILY_KILOMETER_ENDPOINTS } from '@/apiEndPoint';
 
 @Component({
   selector: 'app-master-form',
@@ -352,6 +352,15 @@ export class MasterFormComponent implements OnInit {
               }
             }
           }
+        }
+      }
+    },
+    'trailer':{
+      endpoint: TRAILER_ENDPOINTS.GET_DETAIL,
+      payload: {
+        include: {
+          currentTyres: true,
+          horseHistory: true
         }
       }
     },
