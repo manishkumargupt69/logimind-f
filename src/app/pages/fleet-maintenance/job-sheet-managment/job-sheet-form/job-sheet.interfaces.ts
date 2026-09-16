@@ -158,6 +158,17 @@ export interface PreventiveMaintenanceItem {
   lastJobSheetNumber?: string | null;
 }
 
+export interface JobSheetToolPayload {
+  id?: string;
+  itemId: string;
+  itemSubGroupId: string;
+  itemGroupId: string;
+  serialNo: string | null;
+  isVerified?: boolean;
+  verificationStatus?: string;
+  verifiedAt?: string | null;
+}
+
 export interface JobSheetPayload {
   id?: string;
   typeId?: string;
@@ -172,6 +183,7 @@ export interface JobSheetPayload {
   workItems: WorkItemRow[];
   mechanics?: MechanicRequirementItem[];
   materialRequirements?: any[];
+  tools?: JobSheetToolPayload[];
   storeId?: string;
   store?: any;
   documents?: JobSheetDocument[];

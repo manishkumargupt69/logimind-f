@@ -308,7 +308,7 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
     } else if (this.activeTab === 'consume-return') {
       statusFilter = {
         codeValue: {
-          in: ['Consumed', 'Partially Consumed', 'Issued', 'Partially Issued'],
+          in: ['Consumed', 'Partially Consumed', 'Issued', 'Partially Issued', 'Partially Returned'],
           "mode": "insensitive"
 
         }
