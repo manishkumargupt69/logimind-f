@@ -479,6 +479,15 @@ export class ShipPointFormComponent implements OnInit, OnDestroy {
     }
   }
 
+  get mapSearchContext(): string {
+    const cityName = this.initialValue?.city?.name;
+    const stateName = this.initialValue?.state?.nameCode || this.initialValue?.state?.name;
+    let context = '';
+    if (cityName) context += ` ${cityName}`;
+    if (stateName) context += ` ${stateName}`;
+    return context.trim();
+  }
+
   onMapLocationSelected(event: {name: string, lat: number, lng: number, formattedAddress: string}) {
     let link = `https://www.google.com/maps?q=${event.lat},${event.lng}`;
     this.form.patchValue({

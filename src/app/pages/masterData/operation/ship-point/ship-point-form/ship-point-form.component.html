@@ -314,6 +314,7 @@
 			[centerLng]="form.get('longitude')?.value"
 			[enableSearch]="true"
 			[searchText]="form.get('locationName')?.value"
+			[searchContext]="mapSearchContext"
 			(locationSelected)="onMapLocationSelected($event)"
 			(polygonChange)="onGeofenceCaptured($event)"
 			(clear)="onClearGeofence()">
