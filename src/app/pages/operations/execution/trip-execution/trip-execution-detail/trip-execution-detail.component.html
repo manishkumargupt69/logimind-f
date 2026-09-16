@@ -65,6 +65,7 @@
 
       <!-- Transhipment Button -->
       <p-button
+        *ngIf="!isTripReachedLastDestination"
         icon="pi pi-sort-alt"
         [label]="t('buttons.transhipment', 'Transhipment')"
         styleClass="p-button-outlined p-button-secondary p-button-sm"
