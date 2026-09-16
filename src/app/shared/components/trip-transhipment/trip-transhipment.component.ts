@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule, FormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { ReactiveFormsModule, FormsModule, FormBuilder, FormGroup, Validators, AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 import { DialogModule } from 'primeng/dialog';
 import { ButtonModule } from 'primeng/button';
 import { DatePickerModule } from 'primeng/datepicker';
@@ -69,8 +69,8 @@ export class TripTranshipmentComponent {
 
   cityPayload = {
     filters: {},
-    select: { id: 1, cityName: 1 },
-    sortBy: 'cityName',
+    select: { id: 1, name: 1 },
+    sortBy: 'name',
     sortOrder: 'asc'
   };
 
@@ -113,16 +113,26 @@ export class TripTranshipmentComponent {
       vehicleId: [null, Validators.required],
       driverId: [null, Validators.required],
       reason: [null, Validators.required],
-      transhipmentDateTime: [new Date(), Validators.required],
+      transhipmentDateTime: [new Date(), [Validators.required, this.futureDateValidator()]],
       remarks: [null]
     });
+  }
+
+  futureDateValidator(): ValidatorFn {
+    return (control: AbstractControl): ValidationErrors | null => {
+      if (!control.value) return null;
+      const selectedTime = new Date(control.value).getTime();
+      const now = new Date().getTime();
+      // Add a 1 minute buffer (60000ms) since the UI doesn't allow selecting seconds
+      return selectedTime > now + 60000 ? { futureDate: true } : null;
+    };
   }
 
   t(key: string, fallback: string): string {
     return this.translationService.translate(key, fallback);
   }
 
-  open(tripId: string, tripNumber?: string, balanceGhus?: any[], toLocation?: string, toCityId?: string) {
+  open(tripId: string, tripNumber?: string, balanceGhus?: any[], toLocation?: string, toCityId?: string, currentTravelledDistance?: number) {
     this.tripId = tripId;
     this.tripNumber = tripNumber || null;
     this.balanceGhus = balanceGhus ? [...balanceGhus] : [];
@@ -130,12 +140,28 @@ export class TripTranshipmentComponent {
     this.selectedBalanceGhus = [];
     this.selectedShiftedGhus = [];
     this.toLocation = toLocation || null;
-    this.form.reset({
-      transhipmentDateTime: new Date(),
-      toCityId: toCityId || null
-    });
     this.selectedDriverData = null;
+    
     this.updateMaxDate();
+    
+    const now = new Date();
+    now.setSeconds(0, 0);
+
+    const kmValue = currentTravelledDistance !== undefined && currentTravelledDistance !== null
+      ? Number((currentTravelledDistance / 1000).toFixed(2))
+      : null;
+
+    this.form.reset({
+      fromCityId: null,
+      toCityId: toCityId || null,
+      km: kmValue,
+      vehicleId: null,
+      driverId: null,
+      reason: null,
+      transhipmentDateTime: now,
+      remarks: null
+    });
+    
     this.initForm();
   }
 
@@ -148,7 +174,9 @@ export class TripTranshipmentComponent {
   }
 
   updateMaxDate() {
-    this.maxDate = new Date();
+    const endOfDay = new Date();
+    endOfDay.setHours(23, 59, 59, 999);
+    this.maxDate = endOfDay;
   }
 
   onVehicleSelect(vehicleData: any) {
@@ -251,6 +279,8 @@ export class TripTranshipmentComponent {
   }
 
   onSubmit() {
+    this.form.get('transhipmentDateTime')?.updateValueAndValidity();
+    
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;

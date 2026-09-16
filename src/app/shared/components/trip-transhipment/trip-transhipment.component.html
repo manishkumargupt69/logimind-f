@@ -13,8 +13,8 @@
         formControlName="fromCityId"
         [endpoint]="cityEndpoint"
         [payload]="cityPayload"
-        optionLabel="cityName"
-        labelField="cityName"
+        optionLabel="name"
+        labelField="name"
         optionValue="id"
         [placeholder]="t('placeholder.selectCity', 'Select City')"
         class="w-full">
@@ -122,8 +122,11 @@
         styleClass="w-full" 
         (onShow)="updateMaxDate()">
       </p-datepicker>
-      <small class="text-red-500" *ngIf="form.get('transhipmentDateTime')?.invalid && form.get('transhipmentDateTime')?.touched">
+      <small class="text-red-500" *ngIf="form.get('transhipmentDateTime')?.errors?.['required'] && form.get('transhipmentDateTime')?.touched">
         {{ t('validation.dateTimeRequired', 'Date & Time is required') }}
+      </small>
+      <small class="text-red-500" *ngIf="form.get('transhipmentDateTime')?.errors?.['futureDate'] && form.get('transhipmentDateTime')?.touched">
+        {{ t('validation.futureDate', 'Date & Time cannot be in the future') }}
       </small>
     </div>
     <!-- Remarks -->

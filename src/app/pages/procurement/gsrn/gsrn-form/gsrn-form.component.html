@@ -230,7 +230,7 @@
                     <th>Current Depth</th>
                     <th>Life</th>
                     <th>GSRN Qty</th>
-                    <th>GSRN UOM</th>
+                    <th>{{ isRemould ? t('label.uom', 'UOM') : t('label.gsrnUom', 'GSRN UOM') }}</th>
                     <th *ngIf="isRemould">Amount</th>
                     <th *ngIf="isClaim">{{ t('label.claimAmount', 'Claim Amount') }}</th>
                     <th *ngIf="isClaim">{{ t('label.serialNumber', 'Serial Number') }}</th>
@@ -255,7 +255,7 @@
                     <td>{{ detail.get('currentDepth')?.value }}</td>
                     <td>{{ detail.get('life')?.value }}</td>
                     <td>{{ detail.get('gsrnQty')?.value }}</td>
-                    <td>{{ detail.get('gsrnUom')?.value }}</td>
+                    <td>{{ extractUom(detail.get('gsrnUom')?.value) || detail.get('gsrnUom')?.value || '—' }}</td>
                     <td *ngIf="isRemould">
                         <input type="number" formControlName="amount" class="tableInput" [readonly]="isReadOnly" [disabled]="isReadOnly" placeholder="Enter Amount" />
                     </td>
@@ -299,7 +299,7 @@
                     <td>{{ detail.get('itemCode')?.value }}</td>
                     <td>{{ detail.get('itemLabel')?.value }}</td>
                     <td><input type="number" formControlName="gsrnQty" class="tableInput" [readonly]="true" [disabled]="true" /></td>
-                    <td>{{ detail.get('gsrnUom')?.value }}</td>
+                    <td>{{ extractUom(detail.get('gsrnUom')?.value) || detail.get('gsrnUom')?.value || '—' }}</td>
                     <td><input type="number" formControlName="amount" class="tableInput" [readonly]="isReadOnly" [disabled]="isReadOnly" placeholder="Enter Amount" /></td>
                     <td>
                         <ng-container *ngIf="isSerialRequired(detail)">

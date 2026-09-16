@@ -161,7 +161,13 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "autoFillFromLastWp": "Copy Last WP to Current WP for all tyres without conflicts",
         "clearAllCurrentWp": "Clear Current WP on all tyres",
         "understood": "Understood",
-        "proceed": "Proceed"
+        "proceed": "Proceed",
+        "alreadyFullyIssued": "Already fully issued",
+        "issueThisMaterial": "Issue this material",
+        "noQtyToConsume": "No quantity available to consume",
+        "consumeThisMaterial": "Consume this material",
+        "noQtyToReturn": "No quantity available to return",
+        "returnThisMaterial": "Return this material"
     },
     "dialogs": {
         "warning": "Warning",
@@ -259,7 +265,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "deleteTyreJobSheetConfirm": "Are you sure you want to delete this Tyre JobSheet?",
         "confirmClearAllWp": "Are you sure you want to clear all Current Wheel Positions on this JobSheet?",
         "reassignMechanic": "Reassign Mechanic",
-        "addMechanic": "Add Mechanic"
+        "addMechanic": "Add Mechanic",
+        "mrDetails": "Material Request Details"
     },
     "tabs": {
         "mechanicAssign": "Mechanic Assign",
@@ -294,11 +301,17 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "jobSheetForm": "JobSheet Form",
         "form": "Form",
         "visualTyreMap": "Visual Tyre Map",
-        "completionChecklist": "Completion Checklist"
+        "completionChecklist": "Completion Checklist",
+        "issueMaterial": "Issue Material",
+        "consumeReturnMaterial": "Consume / Return Material",
+        "completedMaterial": "Completed Material"
     },
     "buttons": {
         "viewSerials": "View Serials",
         "consumeMaterial": "Consume Material",
+        "consumeReturn": "Consume / Return",
+        "consume": "Consume",
+        "return": "Return",
         "traceTyre": "Trace Tyre",
         "updateStockStatus": "Update Stock Status",
         "continueReceive": "Continue & Receive",
@@ -424,7 +437,10 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "saveChecklist": "Save Checklist",
         "autoFillFromLastWp": "Auto-Fill from Last WP",
         "clearAllCurrentWp": "Clear All Current WP",
-        "edit": "Edit"
+        "edit": "Edit",
+        "issue": "Issue",
+        "addSerials": "Add Serials",
+        "editSerials": "Edit Serials"
     },
     "group": {
         "tyres": "Tyres",
@@ -818,9 +834,11 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "enterClaimAmount": "Enter Claim Amount",
         "enterSerialNumber": "Enter Serial Number",
         "enterGhuSl": "Enter GHU Sl.",
-        "enterGhuName": "Enter GHU Name"
+        "enterGhuName": "Enter GHU Name",
+        "selectRequestType": "Select Request Type"
     },
     "label": {
+        "requestType": "Request Type",
         "buyType": "Buy Type",
         "internal": "INTERNAL",
         "external": "EXTERNAL",
@@ -835,6 +853,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "gsrn": "GSRN",
         "gsrnNumber": "GSRN No",
         "gsrnDate": "GSRN Date",
+        "gsrnUom": "GSRN UOM",
         "returnDate": "Return Date",
         "returnQty": "Return Qty",
         "returnReason": "Return Reason",
@@ -887,6 +906,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "soldPartyPAN": "Sold Party PAN",
         "soldRemarks": "Sold Remarks",
         "trailer": "Trailer",
+        "action": "Action",
         "currentDriver": "Current Driver",
         "noOfStepney": "No Of Stepney",
         "controllingLocation": "Controlling Location",
@@ -1310,7 +1330,6 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "to": "To",
         "mode": "Mode",
         "transitTimeHrs": "Transit Time (hrs)",
-        "action": "Action",
         "vehicle": "Vehicle",
         "driver": "Driver",
         "fromDate": "From Date",
@@ -2047,7 +2066,18 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "volumeCft": "Volume (CFT)",
         "scannedGhuList": "Scanned GHU List",
         "extra": "Extra",
-        "standard": "Standard"
+        "standard": "Standard",
+        "requestedMaterials": "Requested Materials",
+        "noMaterialsFound": "No materials found for this request.",
+        "mrNumber": "MR Number",
+        "mrDate": "MR Date",
+        "totalRequestedQty": "Total Requested",
+        "totalApprovedQty": "Total Approved",
+        "totalIssuedQty": "Total Issued",
+        "totalConsumedQty": "Total Consumed",
+        "totalReturnedQty": "Total Returned",
+        "serialsEntered": "Serial Numbers Entered",
+        "consumeQty": "Consume Qty"
     },
     "errorMessages": {
         "gsrnRequired": "GSRN is required.",
@@ -2142,6 +2172,15 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "salesOfficeRequired": "Sales Office is required.",
         "aliasRequired": "Alias is required.",
         "departmentRequired": "Department is required.",
+        "mrDateRequired": "MR Date is required.",
+        "requestTypeRequired": "Request Type is required.",
+        "mrDetailsRequired": "At least one item detail is required.",
+        "atLeastOneItemDetailRequired": "At least one item detail is required in Material Request Details.",
+        "itemQtyRequired": "Quantity is required and must be at least 1.",
+        "needDateRequired": "Need Date is required.",
+        "addDetailItemFirst": "Please click \"Add\" to add the item details to the list before saving.",
+        "mrSaveError": "Error saving material request.",
+        "mrUpdateError": "Error updating material request.",
         "descriptionRequired": "Description is required.",
         "documentTypeRequired": "At least one transaction document type is required.",
         "eventNameRequired": "Event name is required.",
@@ -2395,10 +2434,20 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "podUploadedSuccessfully": "POD uploaded successfully.",
         "deliveryDocsRequired": "At least one Delivery Challan / Invoice / PO is required.",
         "atLeastOneItemRequiredInSheets": "Please add and select at least one item to return in the return sheets.",
-        "onlyReturnPendingAllowed": "Return is only allowed for materials with 'Return Pending' status."
+        "onlyReturnPendingAllowed": "Return is only allowed for materials with 'Return Pending' status.",
+        "cannotEditSubmittedReturn": "Submitted return items cannot be edited.",
+        "failedToIssueMaterial": "Failed to issue material.",
+        "failedToFetchDetails": "Failed to fetch material request details.",
+        "issueQtyExceedsPending": "Issue quantity cannot exceed pending quantity.",
+        "enterValidConsumeQty": "Please enter a valid consume quantity.",
+        "consumeQtyExceedsAvailable": "Consume quantity cannot exceed available quantity.",
+        "enterValidReturnQty": "Please enter a valid return quantity.",
+        "returnQtyExceedsAvailable": "Return quantity cannot exceed available quantity.",
+        "failedToReturnMaterial": "Failed to return material."
     },
     "common": {
         "success": "Record saved successfully.",
+        "selectedMaterial": "Selected material",
         "materialConsumed": "Material consumed successfully.",
         "materialIssued": "Material issued successfully.",
         "materialReturned": "Material returned successfully.",
@@ -2430,6 +2479,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "userUpdatedSuccessfully": "User updated successfully",
         "userCreateFailed": "Failed to create user.",
         "userUpdateFailed": "Failed to update user.",
+        "materialRequestSaved": "Material Request Form Saved Successfully.",
+        "materialRequestUpdated": "Material Request Form Updated Successfully.",
+        "materialRequestSubmitted": "Material Request Form Submitted Successfully.",
         "yes": "Yes",
         "no": "No",
         "noDataFound": "No data found",
@@ -2558,7 +2610,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "gatePassUpdatedSuccess": "Gate Pass updated successfully.",
         "podOkDesc": "Consignment delivered in good condition.",
         "podNotOkDesc": "Consignment has damage, shortage, or remarks.",
-        "podUploadedSuccessfully": "POD uploaded successfully."
+        "podUploadedSuccessfully": "POD uploaded successfully.",
+        "submittedReturnReadOnly": "This return is already submitted and can only be viewed in read-only mode."
     },
     "meta": {
         "lang": "en",

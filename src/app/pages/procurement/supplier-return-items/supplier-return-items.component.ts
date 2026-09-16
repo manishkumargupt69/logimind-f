@@ -123,12 +123,30 @@ export class SupplierReturnItemsComponent implements OnInit, OnDestroy {
     });
   }
 
+  private isSubmittedStatus(row: any): boolean {
+    const code =
+      row?.status?.codeValue ||
+      row?.status?.nameCode ||
+      (typeof row?.status === 'string' ? row?.status : '') ||
+      row?.statusCode ||
+      row?.statusName ||
+      row?.codeValue ||
+      '';
+    return String(code).trim().toLowerCase() === 'submitted';
+  }
+
   editData(row: any) {
     if (!row) {
       this.utilityService.showWarn(this.t('errorMessages.selectRowToEdit', 'Please select a row to edit.'));
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
+    if (this.isSubmittedStatus(selected)) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.cannotEditSubmittedReturn', 'Submitted return items cannot be edited.')
+      );
+      return;
+    }
     this.router.navigate(['/procurement/return-items/form', selected.id], {
       state: {
         info: {

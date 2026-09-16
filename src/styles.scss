@@ -444,6 +444,8 @@ small.p-error,
 .app-footer__text {
   display: flex;
   align-items: center;
+  justify-content: center;
+  text-align: center;
   min-height: 1.1rem;
   white-space: nowrap;
   overflow: hidden;
@@ -744,7 +746,8 @@ table td {
 }
 
 .layout-sidebar {
-  top: 3.4rem;
+  top: 3.2rem;
+  height: calc(100dvh - 5.1rem); /* Precisely touches the footer */
   // z-index: 1101 !important;
 }
 
@@ -1060,8 +1063,8 @@ table {
 
   .app-footer__text {
     flex-basis: auto;
-    justify-content: flex-start;
-    text-align: left;
+    justify-content: center;
+    text-align: center;
     white-space: nowrap;
     font-size: 0.68rem;
     overflow-x: auto;
