@@ -364,4 +364,121 @@ export class ProcurementService {
   getOnHandInventory(payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrls.api}${ON_HAND_INVENTORY_ENDPOINTS.GET_ALL}`, payload);
   }
+
+  getOnHandQty(params: {
+    locationId?: string | null;
+    storeId?: string | null;
+    itemId: string;
+    itemSubGroupId?: string | null;
+    stockStatusId?: string | null;
+    inventoryStatusId?: string | null;
+  }): Observable<any> {
+    const filters: any = {};
+    if (params.locationId) filters.locationId = params.locationId;
+    if (params.storeId) filters.storeId = params.storeId;
+    if (params.itemId) filters.itemId = params.itemId;
+    if (params.itemSubGroupId) filters.itemSubGroupId = params.itemSubGroupId;
+    if (params.stockStatusId) filters.stockStatusId = params.stockStatusId;
+    if (params.inventoryStatusId) filters.inventoryStatusId = params.inventoryStatusId;
+
+    const payload = {
+      page: 1,
+      limit: 25,
+      sortBy: 'locationId',
+      sortOrder: 'desc',
+      select: {
+        id: true,
+        stockQty: true,
+        uom: true,
+        stockStatus: {
+          select: {
+            id: true,
+            nameCode: true
+          }
+        },
+        inventoryStatus: {
+          select: {
+            id: true,
+            nameCode: true
+          }
+        },
+        totalValue: true,
+        onHandInventoryLot: {
+          select: {
+            totalValue: true
+          }
+        }
+      },
+      filters
+    };
+    return this.getOnHandInventory(payload);
+  }
+
+  getCombinedOnHandQty(params: {
+    locationId?: string | null;
+    storeId?: string | null;
+    items: Array<{
+      itemId: string;
+      stockStatusId?: string | null;
+      inventoryStatusId?: string | null;
+    }>;
+  }): Observable<any> {
+    const filters: any = {};
+    if (params.locationId) filters.locationId = params.locationId;
+    if (params.storeId) filters.storeId = params.storeId;
+
+    const orConditions = params.items
+      .filter(item => Boolean(item.itemId))
+      .map(item => {
+        const cond: any = { itemId: item.itemId };
+        if (item.stockStatusId) cond.stockStatusId = item.stockStatusId;
+        if (item.inventoryStatusId) cond.inventoryStatusId = item.inventoryStatusId;
+        return cond;
+      });
+
+    if (orConditions.length > 0) {
+      filters.OR = orConditions;
+    }
+
+    const payload = {
+      page: 1,
+      limit: Math.max(100, params.items.length * 25),
+      sortBy: 'locationId',
+      sortOrder: 'desc',
+      select: {
+        id: true,
+        itemId: true,
+        stockQty: true,
+        uom: true,
+        stockStatusId: true,
+        inventoryStatusId: true,
+        item: {
+          select: {
+            id: true,
+            nameCode: true
+          }
+        },
+        stockStatus: {
+          select: {
+            id: true,
+            nameCode: true
+          }
+        },
+        inventoryStatus: {
+          select: {
+            id: true,
+            nameCode: true
+          }
+        },
+        totalValue: true,
+        onHandInventoryLot: {
+          select: {
+            totalValue: true
+          }
+        }
+      },
+      filters
+    };
+    return this.getOnHandInventory(payload);
+  }
 }

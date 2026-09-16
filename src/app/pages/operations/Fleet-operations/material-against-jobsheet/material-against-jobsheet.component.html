@@ -1,4 +1,22 @@
-<div class="card w-full mt-1.5 p-4">
+<div class="card w-full mt-1.5 p-4 flex flex-col gap-3">
+  <!-- Tabs: Issue Material | Consume / Return Material | Completed Material -->
+  <p-tabs [value]="activeTab" (valueChange)="onTabChange($event)" class="w-full">
+    <p-tablist>
+      <p-tab value="issue">
+        <i class="pi pi-send mr-2"></i>
+        {{ t('tabs.issueMaterial', 'Issue Material') }}
+      </p-tab>
+      <p-tab value="consume-return">
+        <i class="pi pi-sync mr-2"></i>
+        {{ t('tabs.consumeReturnMaterial', 'Consume / Return Material') }}
+      </p-tab>
+      <p-tab value="completed">
+        <i class="pi pi-check-circle mr-2"></i>
+        {{ t('tabs.completedMaterial', 'Completed Material') }}
+      </p-tab>
+    </p-tablist>
+  </p-tabs>
+
   <app-master-list
     [tableKey]="'MATERIAL-AGAINST-JS'"
     [rowData]="rowData"
@@ -21,11 +39,11 @@
     [moduleName]="moduleName"
     [componentName]="componentName"
     (selectionChange)="onSelectionChange($event)"
-    [button1Show]="true"
-    [button1Label]="t('buttons.issueMaterial', 'Issue Material')"
-    button1Icon="pi pi-check"
+    [button1Show]="activeTab !== 'completed'"
+    [button1Label]="activeTab === 'issue' ? t('buttons.issueMaterial', 'Issue Material') : t('buttons.consumeReturn', 'Consume / Return')"
+    [button1Icon]="activeTab === 'issue' ? 'pi pi-check' : 'pi pi-sync'"
     [button1Enable]="selectedRows.length >= 1"
-    (button1Function)="onIssueMaterial($event)">
+    (button1Function)="onToolbarAction($event)">
   </app-master-list>
 </div>
 
@@ -144,17 +162,53 @@
       </app-sortable-filter-table>
 
       <ng-template #materialActionTpl let-item>
-        <button
-          pButton
-          type="button"
-          [label]="t('buttons.issue', 'Issue')"
-          icon="pi pi-check"
-          class="p-button-sm p-button-primary"
-          [disabled]="(item.approvedQty ?? 0) <= (item.issuedQty ?? 0)"
-          (click)="onIssueSingleMaterial(item)"
-          [pTooltip]="(item.approvedQty ?? 0) <= (item.issuedQty ?? 0) ? t('tooltips.alreadyFullyIssued', 'Already fully issued') : t('tooltips.issueThisMaterial', 'Issue this material')"
-          tooltipPosition="left">
-        </button>
+        <!-- Tab 1: Issue Material Mode -->
+        <ng-container *ngIf="activeTab === 'issue'">
+          <button
+            pButton
+            type="button"
+            [label]="t('buttons.issue', 'Issue')"
+            icon="pi pi-check"
+            class="p-button-sm p-button-primary"
+            [disabled]="(item.approvedQty ?? 0) <= (item.issuedQty ?? 0)"
+            (click)="onIssueSingleMaterial(item)"
+            [pTooltip]="(item.approvedQty ?? 0) <= (item.issuedQty ?? 0) ? t('tooltips.alreadyFullyIssued', 'Already fully issued') : t('tooltips.issueThisMaterial', 'Issue this material')"
+            tooltipPosition="left">
+          </button>
+        </ng-container>
+
+        <!-- Tab 2: Consume / Return Material Mode -->
+        <ng-container *ngIf="activeTab === 'consume-return'">
+          <div class="flex items-center gap-1.5 justify-center">
+            <button
+              pButton
+              type="button"
+              [label]="t('buttons.consume', 'Consume')"
+              icon="pi pi-box"
+              class="p-button-sm p-button-warning"
+              [disabled]="getAvailableToConsumeOrReturn(item) < 0"
+              (click)="onOpenConsumeItemModal(item)"
+              [pTooltip]="t('tooltips.consumeThisMaterial', 'Consume this material')"
+              tooltipPosition="left">
+            </button>
+            <button
+              pButton
+              type="button"
+              [label]="t('buttons.return', 'Return')"
+              icon="pi pi-replay"
+              class="p-button-sm p-button-secondary"
+              [disabled]="getAvailableToConsumeOrReturn(item) <= 0"
+              (click)="onOpenReturnItemModal(item)"
+              [pTooltip]="getAvailableToConsumeOrReturn(item) <= 0 ? t('tooltips.noQtyToReturn', 'No quantity available to return') : t('tooltips.returnThisMaterial', 'Return this material')"
+              tooltipPosition="left">
+            </button>
+          </div>
+        </ng-container>
+
+        <!-- Tab 3: Completed Mode -->
+        <ng-container *ngIf="activeTab === 'completed'">
+          <span class="text-xs text-gray-400 dark:text-gray-500 italic">—</span>
+        </ng-container>
       </ng-template>
     </div>
   </div>
@@ -181,7 +235,8 @@
   [style]="{ width: '540px' }"
   [draggable]="false"
   [resizable]="false"
-  [dismissableMask]="false">
+  [dismissableMask]="false"
+  (onHide)="onCloseIssueModal()">
 
   <div class="flex flex-col gap-4 py-2" *ngIf="selectedMaterialItem">
     <!-- Selected Item Summary -->
@@ -205,6 +260,13 @@
       <div class="col-span-5 font-medium text-gray-500 dark:text-gray-400">{{ t('label.inventoryStatus', 'Inventory Status') }}</div>
       <div class="col-span-1 text-center">:</div>
       <div class="col-span-6 font-semibold">{{ getInventoryStatusDisplay(selectedMaterialItem) }}</div>
+
+      <div class="col-span-5 font-medium text-gray-500 dark:text-gray-400">{{ t('label.stockQty', 'Stock Qty') }}</div>
+      <div class="col-span-1 text-center">:</div>
+      <div class="col-span-6 font-bold" [ngClass]="(onHandStockQty !== null ? onHandStockQty : (selectedMaterialItem.stockQty ?? 0)) > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'">
+        <i *ngIf="isLoadingOnHandStock" class="pi pi-spin pi-spinner text-xs mr-1"></i>
+        <span>{{ onHandStockQty !== null ? onHandStockQty : (selectedMaterialItem.stockQty !== undefined ? selectedMaterialItem.stockQty : '—') }}</span>
+      </div>
 
       <div class="col-span-5 font-medium text-gray-500 dark:text-gray-400">{{ t('label.approvedQty', 'Approved Qty') }}</div>
       <div class="col-span-1 text-center">:</div>
@@ -283,7 +345,7 @@
         [label]="t('buttons.cancel', 'Cancel')"
         icon="pi pi-times"
         class="p-button-secondary"
-        (click)="showIssueItemModal = false"
+        (click)="onCloseIssueModal()"
         [disabled]="isSubmittingIssue">
       </button>
       <button
@@ -300,12 +362,139 @@
   </ng-template>
 </p-dialog>
 
+<!-- Consume / Return Single Material Dialog -->
+<p-dialog
+  [(visible)]="showConsumeReturnModal"
+  [header]="consumeReturnAction === 'consume' ? t('dialogs.consumeMaterial', 'Consume Material') : t('dialogs.returnMaterial', 'Return Material')"
+  [modal]="true"
+  [style]="{ width: '540px' }"
+  [draggable]="false"
+  [resizable]="false"
+  [dismissableMask]="false"
+  (onHide)="onCloseConsumeReturnModal()">
+
+  <div class="flex flex-col gap-4 py-2" *ngIf="selectedConsumeReturnItem">
+    <!-- Selected Item Summary -->
+    <div class="grid grid-cols-12 gap-y-2 text-sm bg-gray-50 dark:bg-gray-800/50 p-4 rounded-md border border-gray-200 dark:border-gray-700 text-gray-800 dark:text-gray-200">
+      <div class="col-span-5 font-medium text-gray-500 dark:text-gray-400">{{ t('label.itemCode', 'Item Code') }}</div>
+      <div class="col-span-1 text-center">:</div>
+      <div class="col-span-6 font-semibold">{{ selectedConsumeReturnItem.item?.itemCode || selectedConsumeReturnItem.itemCode || '—' }}</div>
+
+      <div class="col-span-5 font-medium text-gray-500 dark:text-gray-400">{{ t('label.itemName', 'Item Name') }}</div>
+      <div class="col-span-1 text-center">:</div>
+      <div class="col-span-6 font-semibold">{{ selectedConsumeReturnItem.item?.itemName || selectedConsumeReturnItem.itemName || '—' }}</div>
+
+      <div class="col-span-5 font-medium text-gray-500 dark:text-gray-400">{{ t('label.uom', 'UOM') }}</div>
+      <div class="col-span-1 text-center">:</div>
+      <div class="col-span-6 font-semibold">{{ selectedConsumeReturnItem.uom || selectedConsumeReturnItem.item?.uom || '—' }}</div>
+
+      <div class="col-span-5 font-medium text-gray-500 dark:text-gray-400">{{ t('label.issuedQty', 'Issued Qty') }}</div>
+      <div class="col-span-1 text-center">:</div>
+      <div class="col-span-6 font-semibold">{{ selectedConsumeReturnItem.issuedQty ?? 0 }}</div>
+
+      <div class="col-span-5 font-medium text-gray-500 dark:text-gray-400">{{ t('label.consumedQty', 'Consumed Qty') }}</div>
+      <div class="col-span-1 text-center">:</div>
+      <div class="col-span-6 font-semibold">{{ selectedConsumeReturnItem.consumedQty ?? 0 }}</div>
+
+      <div class="col-span-5 font-medium text-gray-500 dark:text-gray-400">{{ t('label.returnedQty', 'Returned Qty') }}</div>
+      <div class="col-span-1 text-center">:</div>
+      <div class="col-span-6 font-semibold">{{ selectedConsumeReturnItem.returnedQty ?? 0 }}</div>
+
+      <div class="col-span-5 font-medium text-gray-500 dark:text-gray-400">{{ t('label.availableQty', 'Available Qty') }}</div>
+      <div class="col-span-1 text-center">:</div>
+      <div class="col-span-6 font-bold text-amber-600 dark:text-amber-400">
+        {{ getAvailableToConsumeOrReturn(selectedConsumeReturnItem) }}
+      </div>
+    </div>
+
+    <!-- Quantity Input -->
+    <div class="flex flex-col gap-2">
+      <label class="font-medium text-sm text-gray-700 dark:text-gray-300">
+        {{ consumeReturnAction === 'consume' ? t('label.consumeQty', 'Consume Qty') : t('label.returnQty', 'Return Qty') }} <span class="text-red-500">*</span>
+      </label>
+      <p-inputNumber
+        [(ngModel)]="consumeReturnQty"
+        [min]="0"
+        [max]="getAvailableToConsumeOrReturn(selectedConsumeReturnItem)"
+        [placeholder]="consumeReturnAction === 'consume' ? '0' : t('placeholder.qtyPlaceholder', 'e.g. 1')"
+        class="w-full"
+        styleClass="w-full"
+        [ngClass]="{ 'ng-invalid ng-dirty': !!getConsumeReturnQtyError() }">
+      </p-inputNumber>
+      <small class="text-red-500 text-xs" *ngIf="getConsumeReturnQtyError()">
+        {{ getConsumeReturnQtyError() }}
+      </small>
+    </div>
+
+    <!-- Serial Numbers (Only for return if serialNumber is true for this item and qty > 0) -->
+    <div class="flex flex-col gap-2" *ngIf="consumeReturnAction === 'return' && requiresSerialNumber(selectedConsumeReturnItem) && consumeReturnQty !== null && consumeReturnQty > 0">
+      <label class="font-medium text-sm text-gray-700 dark:text-gray-300">
+        {{ t('label.serialNumbers', 'Serial Numbers') }} <span class="text-red-500">*</span>
+      </label>
+      <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 rounded-md">
+        <span class="text-xs font-semibold" [ngClass]="consumeReturnSerialNos.length === consumeReturnQty ? 'text-green-700 dark:text-green-400' : 'text-amber-700 dark:text-amber-400'">
+          {{ consumeReturnSerialNos.length }} / {{ consumeReturnQty }} {{ t('label.serialsEntered', 'Serial Numbers Entered') }}
+        </span>
+        <button
+          pButton
+          type="button"
+          [label]="consumeReturnSerialNos.length > 0 ? t('buttons.editSerials', 'Edit Serials') : t('buttons.addSerials', 'Add Serials')"
+          icon="pi pi-list"
+          class="p-button-sm p-button-outlined"
+          (click)="openConsumeReturnSerialDialog()">
+        </button>
+      </div>
+      <small class="text-amber-600 text-xs" *ngIf="consumeReturnSerialNos.length !== consumeReturnQty">
+        {{ t('dialogs.enterAllSerialNumbers', 'Please enter serial number(s) for all items.') }}
+      </small>
+    </div>
+
+    <!-- Remarks Input -->
+    <div class="flex flex-col gap-2">
+      <label class="font-medium text-sm text-gray-700 dark:text-gray-300">
+        {{ t('label.remarks', 'Remarks') }}
+      </label>
+      <textarea
+        pTextarea
+        [(ngModel)]="consumeReturnRemarks"
+        rows="3"
+        [placeholder]="t('placeholder.remarks', 'Enter remarks here...')"
+        class="w-full">
+      </textarea>
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end gap-2">
+      <button
+        pButton
+        type="button"
+        [label]="t('buttons.cancel', 'Cancel')"
+        icon="pi pi-times"
+        class="p-button-secondary"
+        [disabled]="isSubmittingConsumeReturn"
+        (click)="onCloseConsumeReturnModal()">
+      </button>
+      <button
+        pButton
+        type="button"
+        [label]="consumeReturnAction === 'consume' ? t('buttons.consume', 'Consume') : t('buttons.return', 'Return')"
+        [icon]="consumeReturnAction === 'consume' ? 'pi pi-box' : 'pi pi-replay'"
+        [class]="consumeReturnAction === 'consume' ? 'p-button-warning' : 'p-button-secondary'"
+        [loading]="isSubmittingConsumeReturn"
+        [disabled]="isSubmittingConsumeReturn || !!getConsumeReturnQtyError()"
+        (click)="confirmConsumeOrReturnItem()">
+      </button>
+    </div>
+  </ng-template>
+</p-dialog>
+
 <!-- Reusable TMS Serial Number Dialog -->
 <app-serial-no-dialog
   [visible]="serialDialogVisible"
   [title]="t('dialogs.addSerialNumbers', 'Add Serial Numbers')"
   [serialQty]="serialQty"
-  [initialSerials]="issueSerialNos"
+  [initialSerials]="currentSerialTarget === 'issue' ? issueSerialNos : consumeReturnSerialNos"
   [readonly]="false"
   (onClose)="closeSerialDialog()"
   (onSave)="saveSerials($event)">

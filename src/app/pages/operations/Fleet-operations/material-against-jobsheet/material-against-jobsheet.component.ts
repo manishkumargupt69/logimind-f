@@ -10,6 +10,7 @@ import { ButtonModule } from 'primeng/button';
 import { TooltipModule } from 'primeng/tooltip';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { TextareaModule } from 'primeng/textarea';
+import { TabsModule } from 'primeng/tabs';
 
 import { MasterListComponent } from '@/shared/master-list.component';
 import { RoleManagementService } from '@/shared/services/role-management.service';
@@ -33,6 +34,7 @@ import { SerialNoDialogComponent } from '@/shared/components/serial-no-dialog/se
     TooltipModule,
     InputNumberModule,
     TextareaModule,
+    TabsModule,
     SortableFilterTableComponent,
     SerialNoDialogComponent
   ],
@@ -78,6 +80,9 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
   lastPayload: any = { page: 1, limit: 25, search: '', sortBy: 'createdAt', sortOrder: 'desc' };
   selectedRows: any[] = [];
 
+  // Active Tab
+  activeTab: 'issue' | 'consume-return' | 'completed' = 'issue';
+
   // Toolbar permissions
   showAdd = false;
   showEdit = false;
@@ -97,10 +102,22 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
   issueQty: number | null = null;
   issueRemarks = '';
   issueSerialNos: string[] = [];
+  onHandStockQty: number | null = null;
+  isLoadingOnHandStock = false;
+
+  // Consume / Return Material Dialog State
+  showConsumeReturnModal = false;
+  consumeReturnAction: 'consume' | 'return' = 'consume';
+  isSubmittingConsumeReturn = false;
+  selectedConsumeReturnItem: any = null;
+  consumeReturnQty: number | null = null;
+  consumeReturnRemarks = '';
+  consumeReturnSerialNos: string[] = [];
 
   // Serial Number Dialog State
   serialDialogVisible = false;
   serialQty = 0;
+  currentSerialTarget: 'issue' | 'consume-return' = 'issue';
 
   // SortableFilterTable Columns for Material Request Details
   materialColumns: SortableFilterColumn[] = [
@@ -162,6 +179,15 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
       minWidth: '150px'
     },
     {
+      key: 'stockQty',
+      header: this.t('label.stockQty', 'Stock Qty'),
+      getValue: (row) => row?.stockQty !== undefined && row?.stockQty !== null ? String(row.stockQty) : '0',
+      sortable: true,
+      filterable: true,
+      minWidth: '110px',
+      align: 'right'
+    },
+    {
       key: 'requestedQty',
       header: this.t('label.requestedQty', 'Requested Qty'),
       getValue: (row) => String(row?.requestedQty ?? 0),
@@ -186,6 +212,33 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
       sortable: true,
       filterable: true,
       minWidth: '110px',
+      align: 'right'
+    },
+    {
+      key: 'consumedQty',
+      header: this.t('label.consumedQty', 'Consumed Qty'),
+      getValue: (row) => String(row?.consumedQty ?? 0),
+      sortable: true,
+      filterable: true,
+      minWidth: '120px',
+      align: 'right'
+    },
+    {
+      key: 'returnedQty',
+      header: this.t('label.returnedQty', 'Returned Qty'),
+      getValue: (row) => String(row?.returnedQty ?? 0),
+      sortable: true,
+      filterable: true,
+      minWidth: '120px',
+      align: 'right'
+    },
+    {
+      key: 'availableQty',
+      header: this.t('label.availableQty', 'Available Qty'),
+      getValue: (row) => String(this.getAvailableToConsumeOrReturn(row)),
+      sortable: true,
+      filterable: true,
+      minWidth: '120px',
       align: 'right'
     },
     {
@@ -243,12 +296,38 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
   buildPayload(extra: any = {}): any {
     const lastFilters = this.lastPayload.filters || {};
     const extraFilters = extra?.filters || {};
+    let statusFilter: any;
+    if (this.activeTab === 'issue') {
+      statusFilter = {
+        codeValue: {
+          in: ['Approved', 'Partially Issued'],
+          "mode": "insensitive"
+
+        }
+      };
+    } else if (this.activeTab === 'consume-return') {
+      statusFilter = {
+        codeValue: {
+          in: ['Consumed', 'Partially Consumed', 'Issued', 'Partially Issued'],
+          "mode": "insensitive"
+
+        }
+      };
+    } else if (this.activeTab === 'completed') {
+      statusFilter = {
+        codeValue: {
+          in: ['Returned', 'Closed'],
+          "mode": "insensitive"
+
+
+        }
+      };
+    }
+
     const mergedFilters = {
       ...lastFilters,
       ...extraFilters,
-      status: {
-        codeValue: 'Approved'
-      }
+      ...(statusFilter ? { status: statusFilter } : {})
     };
 
     const searchValue = extra?.search !== undefined ? extra.search : (this.lastPayload.search || '');
@@ -338,13 +417,64 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
     }
   }
 
+  onTabChange(tab: string | number): void {
+    const tabStr = String(tab) as 'issue' | 'consume-return' | 'completed';
+    if (this.activeTab === tabStr) return;
+    this.activeTab = tabStr;
+    this.selectedRows = [];
+    this.lastPayload = {
+      ...this.lastPayload,
+      page: 1,
+      filters: {}
+    };
+    this.getData();
+  }
+
   viewData(row: any): void {
     if (!row) {
       this.getData(this.lastPayload);
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    this.onIssueMaterial(selected);
+    if (this.activeTab === 'issue') {
+      this.onIssueMaterial(selected);
+    } else if (this.activeTab === 'consume-return') {
+      this.onConsumeReturnMaterial(selected);
+    } else {
+      if (selected?.id) {
+        this.showMrDetailsModal = true;
+        this.mrDetails = null;
+        this.materialItems = [];
+        this.fetchMrDetails(selected.id);
+      }
+    }
+  }
+
+  onToolbarAction(selectedRow?: any): void {
+    if (this.activeTab === 'issue') {
+      this.onIssueMaterial(selectedRow);
+    } else if (this.activeTab === 'consume-return') {
+      this.onConsumeReturnMaterial(selectedRow);
+    }
+  }
+
+  onConsumeReturnMaterial(selectedRow?: any): void {
+    let target = selectedRow;
+    if (Array.isArray(target) && target.length > 0) {
+      target = target[0];
+    } else if (!target && this.selectedRows.length > 0) {
+      target = this.selectedRows[0];
+    }
+
+    if (!target || !target.id) {
+      this.utilityService.showWarn(this.t('errorMessages.selectSingleRecord', 'Please select a record.'));
+      return;
+    }
+
+    this.showMrDetailsModal = true;
+    this.mrDetails = null;
+    this.materialItems = [];
+    this.fetchMrDetails(target.id);
   }
 
   onIssueMaterial(selectedRow?: any): void {
@@ -443,12 +573,128 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
         this.isLoadingDetails = false;
         this.mrDetails = res?.data?.data || res?.data || null;
         this.materialItems = this.mrDetails?.materialRequestDetails || [];
+        this.fetchStockForMaterialItems();
       },
       error: (err: any) => {
         this.isLoadingDetails = false;
         this.utilityService.showError(
           err?.error?.message || this.t('errorMessages.failedToFetchDetails', 'Failed to fetch material request details.')
         );
+      }
+    });
+  }
+
+  fetchStockForMaterialItems(): void {
+    if (!this.materialItems || this.materialItems.length === 0) return;
+
+    const storeId = this.mrDetails?.storeId || this.mrDetails?.store?.id || null;
+    const locationId = this.mrDetails?.locationId || this.mrDetails?.location?.id || null;
+
+    const itemsToQuery = this.materialItems
+      .map((m: any) => ({
+        itemId: m.itemId || m.item?.id,
+        stockStatusId: m.stockStatusId || m.stockStatus?.id || null,
+        inventoryStatusId: m.inventoryStatusId || m.inventoryStatus?.id || null
+      }))
+      .filter((i: any) => Boolean(i.itemId));
+
+    if (itemsToQuery.length === 0) return;
+
+    this.materialAgainstJobsheetService.getCombinedOnHandQty({
+      storeId,
+      locationId,
+      items: itemsToQuery
+    }).subscribe({
+      next: (res: any) => {
+        const dataArray = Array.isArray(res?.data?.data)
+          ? res.data.data
+          : Array.isArray(res?.data)
+            ? res.data
+            : Array.isArray(res)
+              ? res
+              : [];
+
+        this.materialItems = this.materialItems.map((m: any) => {
+          const targetItemId = m.itemId || m.item?.id;
+          const targetStockStatusId = m.stockStatusId || m.stockStatus?.id;
+          const targetInvStatusId = m.inventoryStatusId || m.inventoryStatus?.id;
+
+          const matchedRecords = dataArray.filter((rec: any) => {
+            const recItemId = rec.itemId || rec.item?.id;
+            const matchesItem = recItemId === targetItemId;
+            const matchesStockStatus = !targetStockStatusId || !rec.stockStatusId || rec.stockStatusId === targetStockStatusId;
+            const matchesInvStatus = !targetInvStatusId || !rec.inventoryStatusId || rec.inventoryStatusId === targetInvStatusId;
+            return matchesItem && matchesStockStatus && matchesInvStatus;
+          });
+
+          let stockQty = 0;
+          if (matchedRecords.length > 0) {
+            stockQty = matchedRecords.reduce((acc: number, item: any) => {
+              const q = item?.stockQty ?? item?.availableQty ?? item?.stockQuantity ?? 0;
+              return acc + (Number(q) || 0);
+            }, 0);
+          } else if (m.stockQty !== undefined && m.stockQty !== null) {
+            stockQty = Number(m.stockQty) || 0;
+          }
+
+          return {
+            ...m,
+            stockQty
+          };
+        });
+      },
+      error: (err: any) => {
+        console.warn('Failed to fetch on-hand stock for material items:', err);
+      }
+    });
+  }
+
+  fetchOnHandStockForItem(item: any): void {
+    const itemId = item.itemId || item.item?.id;
+    if (!itemId) return;
+
+    this.isLoadingOnHandStock = true;
+    const storeId = this.mrDetails?.storeId || this.mrDetails?.store?.id || item.storeId || null;
+    const locationId = this.mrDetails?.locationId || this.mrDetails?.location?.id || item.locationId || null;
+    const stockStatusId = item.stockStatusId || item.stockStatus?.id || null;
+    const inventoryStatusId = item.inventoryStatusId || item.inventoryStatus?.id || null;
+
+    this.materialAgainstJobsheetService.getOnHandQty({
+      itemId,
+      storeId,
+      locationId,
+      stockStatusId,
+      inventoryStatusId
+    }).subscribe({
+      next: (res: any) => {
+        this.isLoadingOnHandStock = false;
+        const dataArray = Array.isArray(res?.data?.data)
+          ? res.data.data
+          : Array.isArray(res?.data)
+            ? res.data
+            : Array.isArray(res)
+              ? res
+              : [];
+
+        if (dataArray.length > 0) {
+          this.onHandStockQty = dataArray.reduce((acc: number, r: any) => {
+            const q = r?.stockQty ?? r?.availableQty ?? r?.stockQuantity ?? 0;
+            return acc + (Number(q) || 0);
+          }, 0);
+        } else {
+          this.onHandStockQty = 0;
+        }
+
+        if (this.selectedMaterialItem) {
+          this.selectedMaterialItem.stockQty = this.onHandStockQty;
+        }
+        this.materialItems = this.materialItems.map((m: any) =>
+          m.id === item.id ? { ...m, stockQty: this.onHandStockQty } : m
+        );
+      },
+      error: (err: any) => {
+        this.isLoadingOnHandStock = false;
+        console.warn('Failed to fetch on-hand stock for single item:', err);
       }
     });
   }
@@ -479,7 +725,19 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
     this.issueQty = pending > 0 ? pending : null;
     this.issueRemarks = '';
     this.issueSerialNos = [];
+    this.onHandStockQty = item.stockQty !== undefined && item.stockQty !== null ? item.stockQty : null;
     this.showIssueItemModal = true;
+    this.fetchOnHandStockForItem(item);
+  }
+
+  onCloseIssueModal(): void {
+    this.showIssueItemModal = false;
+    this.selectedMaterialItem = null;
+    this.issueQty = null;
+    this.issueRemarks = '';
+    this.issueSerialNos = [];
+    this.onHandStockQty = null;
+    this.isLoadingOnHandStock = false;
   }
 
   getIssueQtyError(): string {
@@ -494,12 +752,34 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
     return '';
   }
 
+  getAvailableToConsumeOrReturn(item: any): number {
+    if (!item) return 0;
+    const issued = Number(item.issuedQty ?? 0);
+    const consumed = Number(item.consumedQty ?? 0);
+    const returned = Number(item.returnedQty ?? 0);
+    return Math.max(0, issued - (consumed + returned));
+  }
+
   openSerialDialog(): void {
     if (!this.issueQty || this.issueQty <= 0) {
       this.utilityService.showWarn(this.t('errorMessages.enterValidIssueQty', 'Please enter a valid issue quantity.'));
       return;
     }
+    this.currentSerialTarget = 'issue';
     this.serialQty = Math.floor(this.issueQty);
+    this.serialDialogVisible = true;
+  }
+
+  openConsumeReturnSerialDialog(): void {
+    if (!this.consumeReturnQty || this.consumeReturnQty <= 0) {
+      const msg = this.consumeReturnAction === 'consume'
+        ? this.t('errorMessages.enterValidConsumeQty', 'Please enter a valid consume quantity.')
+        : this.t('errorMessages.enterValidReturnQty', 'Please enter a valid return quantity.');
+      this.utilityService.showWarn(msg);
+      return;
+    }
+    this.currentSerialTarget = 'consume-return';
+    this.serialQty = Math.floor(this.consumeReturnQty);
     this.serialDialogVisible = true;
   }
 
@@ -508,8 +788,147 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
   }
 
   saveSerials(serials: string[]): void {
-    this.issueSerialNos = serials;
+    if (this.currentSerialTarget === 'issue') {
+      this.issueSerialNos = serials;
+    } else {
+      this.consumeReturnSerialNos = serials;
+    }
     this.serialDialogVisible = false;
+  }
+
+  onOpenConsumeItemModal(item: any): void {
+    if (!item) return;
+    this.selectedConsumeReturnItem = item;
+    this.consumeReturnAction = 'consume';
+    const available = this.getAvailableToConsumeOrReturn(item);
+    this.consumeReturnQty = available >= 0 ? available : 0;
+    this.consumeReturnRemarks = '';
+    this.consumeReturnSerialNos = [];
+    this.showConsumeReturnModal = true;
+  }
+
+  onOpenReturnItemModal(item: any): void {
+    if (!item) return;
+    this.selectedConsumeReturnItem = item;
+    this.consumeReturnAction = 'return';
+    const available = this.getAvailableToConsumeOrReturn(item);
+    this.consumeReturnQty = available > 0 ? available : null;
+    this.consumeReturnRemarks = '';
+    this.consumeReturnSerialNos = [];
+    this.showConsumeReturnModal = true;
+  }
+
+  onCloseConsumeReturnModal(): void {
+    this.showConsumeReturnModal = false;
+    this.selectedConsumeReturnItem = null;
+    this.consumeReturnQty = null;
+    this.consumeReturnRemarks = '';
+    this.consumeReturnSerialNos = [];
+  }
+
+  getConsumeReturnQtyError(): string {
+    if (!this.selectedConsumeReturnItem) return '';
+    if (this.consumeReturnQty === null || this.consumeReturnQty === undefined) {
+      return this.consumeReturnAction === 'consume'
+        ? this.t('errorMessages.enterValidConsumeQty', 'Please enter a valid consume quantity.')
+        : this.t('errorMessages.enterValidReturnQty', 'Please enter a valid return quantity.');
+    }
+    if (this.consumeReturnAction === 'consume') {
+      if (this.consumeReturnQty < 0) {
+        return this.t('errorMessages.enterValidConsumeQty', 'Please enter a valid consume quantity.');
+      }
+    } else {
+      if (this.consumeReturnQty <= 0) {
+        return this.t('errorMessages.enterValidReturnQty', 'Please enter a valid return quantity.');
+      }
+    }
+    const available = this.getAvailableToConsumeOrReturn(this.selectedConsumeReturnItem);
+    if (this.consumeReturnQty > available) {
+      return this.consumeReturnAction === 'consume'
+        ? this.t('errorMessages.consumeQtyExceedsAvailable', 'Consume quantity cannot exceed available quantity.')
+        : this.t('errorMessages.returnQtyExceedsAvailable', 'Return quantity cannot exceed available quantity.');
+    }
+    return '';
+  }
+
+  confirmConsumeOrReturnItem(): void {
+    const validationError = this.getConsumeReturnQtyError();
+    if (validationError) {
+      this.utilityService.showWarn(validationError);
+      return;
+    }
+
+    if (this.consumeReturnAction === 'return' && this.requiresSerialNumber(this.selectedConsumeReturnItem) && (this.consumeReturnQty ?? 0) > 0) {
+      const requiredQty = Math.floor(this.consumeReturnQty!);
+      if (this.consumeReturnSerialNos.length !== requiredQty) {
+        this.openConsumeReturnSerialDialog();
+        return;
+      }
+    }
+
+    this.isSubmittingConsumeReturn = true;
+
+    if (this.consumeReturnAction === 'consume') {
+      const payload: {
+        mrDetailId: string;
+        consumeQty: number;
+        remarks?: string;
+      } = {
+        mrDetailId: this.selectedConsumeReturnItem.id,
+        consumeQty: Number(this.consumeReturnQty),
+        remarks: this.consumeReturnRemarks || ''
+      };
+
+      this.materialAgainstJobsheetService.consumeMaterial(payload).subscribe({
+        next: () => {
+          this.isSubmittingConsumeReturn = false;
+          this.showConsumeReturnModal = false;
+          this.utilityService.showSuccess(this.t('common.materialConsumed', 'Material consumed successfully.'));
+          if (this.mrDetails?.id) {
+            this.fetchMrDetails(this.mrDetails.id);
+          }
+          this.getData();
+        },
+        error: (err: any) => {
+          this.isSubmittingConsumeReturn = false;
+          this.utilityService.showError(
+            err?.error?.message || this.t('errorMessages.failedToConsumeMaterial', 'Failed to consume material.')
+          );
+        }
+      });
+    } else {
+      const payload: {
+        mrDetailId: string;
+        returnQty: number;
+        remarks?: string;
+        serialNos?: string[];
+      } = {
+        mrDetailId: this.selectedConsumeReturnItem.id,
+        returnQty: Number(this.consumeReturnQty),
+        remarks: this.consumeReturnRemarks || ''
+      };
+      if (this.requiresSerialNumber(this.selectedConsumeReturnItem)) {
+        payload.serialNos = this.consumeReturnSerialNos;
+      }
+
+      this.materialAgainstJobsheetService.returnMaterial(payload).subscribe({
+        next: () => {
+          this.isSubmittingConsumeReturn = false;
+          this.showConsumeReturnModal = false;
+          this.utilityService.showSuccess(this.t('common.materialReturned', 'Material returned successfully.'));
+          if (this.mrDetails?.id) {
+            this.fetchMrDetails(this.mrDetails.id);
+          }
+          this.getData();
+        },
+        error: (err: any) => {
+          this.isSubmittingConsumeReturn = false;
+          this.utilityService.showError(
+            err?.error?.message || this.t('errorMessages.failedToReturnMaterial', 'Failed to return material.')
+          );
+        }
+      });
+    }
   }
 
   confirmIssueItem(): void {

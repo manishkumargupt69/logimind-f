@@ -1464,6 +1464,8 @@ export const MATERIAL_REQUEST_ENDPOINTS = {
     GET_DETAIL: 'materialRequest/details-mr',
     DELETE: 'materialRequest/delete-mr',
     ISSUE_MATERIAL: 'materialRequest/issue-mr-material',
+    CONSUME_MATERIAL: 'materialRequest/consume-mr-material',
+    RETURN_MATERIAL: 'materialRequest/return-mr-material',
 
 }
 

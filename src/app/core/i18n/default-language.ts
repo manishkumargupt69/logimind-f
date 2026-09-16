@@ -163,7 +163,11 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "understood": "Understood",
         "proceed": "Proceed",
         "alreadyFullyIssued": "Already fully issued",
-        "issueThisMaterial": "Issue this material"
+        "issueThisMaterial": "Issue this material",
+        "noQtyToConsume": "No quantity available to consume",
+        "consumeThisMaterial": "Consume this material",
+        "noQtyToReturn": "No quantity available to return",
+        "returnThisMaterial": "Return this material"
     },
     "dialogs": {
         "warning": "Warning",
@@ -297,11 +301,17 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "jobSheetForm": "JobSheet Form",
         "form": "Form",
         "visualTyreMap": "Visual Tyre Map",
-        "completionChecklist": "Completion Checklist"
+        "completionChecklist": "Completion Checklist",
+        "issueMaterial": "Issue Material",
+        "consumeReturnMaterial": "Consume / Return Material",
+        "completedMaterial": "Completed Material"
     },
     "buttons": {
         "viewSerials": "View Serials",
         "consumeMaterial": "Consume Material",
+        "consumeReturn": "Consume / Return",
+        "consume": "Consume",
+        "return": "Return",
         "traceTyre": "Trace Tyre",
         "updateStockStatus": "Update Stock Status",
         "continueReceive": "Continue & Receive",
@@ -2066,7 +2076,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "totalIssuedQty": "Total Issued",
         "totalConsumedQty": "Total Consumed",
         "totalReturnedQty": "Total Returned",
-        "serialsEntered": "Serial Numbers Entered"
+        "serialsEntered": "Serial Numbers Entered",
+        "consumeQty": "Consume Qty"
     },
     "errorMessages": {
         "gsrnRequired": "GSRN is required.",
@@ -2427,7 +2438,12 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "cannotEditSubmittedReturn": "Submitted return items cannot be edited.",
         "failedToIssueMaterial": "Failed to issue material.",
         "failedToFetchDetails": "Failed to fetch material request details.",
-        "issueQtyExceedsPending": "Issue quantity cannot exceed pending quantity."
+        "issueQtyExceedsPending": "Issue quantity cannot exceed pending quantity.",
+        "enterValidConsumeQty": "Please enter a valid consume quantity.",
+        "consumeQtyExceedsAvailable": "Consume quantity cannot exceed available quantity.",
+        "enterValidReturnQty": "Please enter a valid return quantity.",
+        "returnQtyExceedsAvailable": "Return quantity cannot exceed available quantity.",
+        "failedToReturnMaterial": "Failed to return material."
     },
     "common": {
         "success": "Record saved successfully.",
