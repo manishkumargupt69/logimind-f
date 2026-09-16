@@ -244,6 +244,7 @@ export class TripTranshipmentComponent implements OnDestroy {
       
       if (this.isScannerAttached()) {
         this.confirmationService.confirm({
+          key: 'transhipmentConfirm',
           message: this.t('dialogs.confirmDisconnectScanner', 'Do you also want to disconnect the scanner device?'),
           header: this.t('dialogs.disconnectScanner', 'Disconnect Scanner'),
           icon: 'pi pi-exclamation-triangle',
