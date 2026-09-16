@@ -125,6 +125,7 @@
 					[value]="form.get('stateId')?.value"
                     [selectedOptionData]="initialValue?.state"
 					(valueChange)="form.get('stateId')?.setValue($event); form.get('stateId')?.markAsTouched()"
+                    (optionSelect)="onStateSelect($event)"
 					class="w-full border rounded-md focus:ring-1 focus:ring-blue-500 outline-none min-h-[2.5rem]">
 				</app-lazy-dropdown>
 				<div *ngIf="form.get('stateId')?.touched && form.get('stateId')?.invalid" class="text-red-500 text-sm mt-1">
