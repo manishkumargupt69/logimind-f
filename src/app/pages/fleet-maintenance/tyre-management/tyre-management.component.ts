@@ -6,7 +6,7 @@ import { DialogModule } from 'primeng/dialog';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { ButtonModule } from 'primeng/button';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
-import { TYRE_MASTER_ENDPOINTS, VEHICLE_ENDPOINTS, QUICK_CODE_ENDPOINTS, LOCATION_ENDPOINTS, STORE_ENDPOINTS, ON_HAND_INVENTORY_ENDPOINTS, INVENTORY_STATUS_ENDPOINTS } from '@/apiEndPoint';
+import { TYRE_MASTER_ENDPOINTS, VEHICLE_ENDPOINTS, TRAILER_ENDPOINTS, QUICK_CODE_ENDPOINTS, LOCATION_ENDPOINTS, STORE_ENDPOINTS, ON_HAND_INVENTORY_ENDPOINTS, INVENTORY_STATUS_ENDPOINTS } from '@/apiEndPoint';
 import { FleetService } from '@/pages/masterData/fleet/fleet.service';
 import { FleetMaintenanceService } from '@/pages/fleet-maintenance/fleet-maintenance.service';
 import { DatePicker } from 'primeng/datepicker';
@@ -16,12 +16,18 @@ import { FormsModule } from '@angular/forms';
 import { UtilityService } from '@/layout/service/utility.service';
 import {
   VEHICLE_CONFIGURATIONS,
+  TRAILER_CONFIGURATIONS,
   VehicleConfigurationDefinition,
   WheelPositionCode,
   WheelSide,
   WheelPart
 } from './vehicle-tyre-configurations';
 import { DropdownModule } from 'primeng/dropdown';
+import { VehicleTyreDiagramComponent } from '@/shared/components/vehicle-tyre-diagram/vehicle-tyre-diagram.component';
+import { TyreClickEvent } from '@/shared/components/vehicle-tyre-diagram/vehicle-tyre-diagram.types';
+
+type AssetType = 'Vehicle' | 'Trailer';
+
 interface VehicleOption {
   id: string;
   vehicleNumber?: string;
@@ -29,9 +35,16 @@ interface VehicleOption {
   totalKilometer?: number | null;
 }
 
+interface TrailerOption {
+  id: string;
+  trailerNumber?: string;
+  [key: string]: unknown;
+}
+
 interface VehicleDetail {
   id?: string;
   vehicleNumber?: string;
+  trailerNumber?: string;
   totalKilometer?: number | null;
   totalTyres?: number | null;
   noOfTyresWithoutStepney?: number | null;
@@ -136,7 +149,7 @@ const OTHER_STATUS_META: TyreStatusMeta = { cssClass: 'status-other', label: 'Ot
 @Component({
   selector: 'app-tyre-management',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, DatePicker, FormsModule, LazyDropdownComponent, DialogModule, InputNumberModule, ButtonModule, DropdownModule],
+  imports: [CommonModule, ReactiveFormsModule, DatePicker, FormsModule, LazyDropdownComponent, DialogModule, InputNumberModule, ButtonModule, DropdownModule, VehicleTyreDiagramComponent],
   templateUrl: './tyre-management.component.html',
   styleUrl: './tyre-management.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -145,6 +158,12 @@ export class TyreManagementComponent {
   private readonly fleetService = inject(FleetService);
   readonly translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
+
+  readonly selectedAssetType = signal<AssetType>('Vehicle');
+  readonly assetTypeOptions = [
+    { label: this.t('label.vehicle', 'Vehicle'), value: 'Vehicle' },
+    { label: this.t('label.trailer', 'Trailer'), value: 'Trailer' }
+  ];
 
   readonly vehicleEndpoint = VEHICLE_ENDPOINTS.GET_ALL;
   readonly vehiclePayload = {
@@ -157,10 +176,31 @@ export class TyreManagementComponent {
   readonly selectedVehicle = signal<VehicleOption | null>(null);
   readonly selectedVehicleId = signal<string | null>(null);
   readonly vehicleDetail = signal<VehicleDetail | null>(null);
+
+  readonly trailerEndpoint = TRAILER_ENDPOINTS.GET_ALL;
+  readonly trailerPayload = {
+    sortBy: 'trailerNumber',
+    sortOrder: 'asc',
+    select: { id: true, trailerNumber: true }
+  };
+  readonly selectedTrailer = signal<TrailerOption | null>(null);
+  readonly selectedTrailerId = signal<string | null>(null);
+
   readonly loading = signal(false);
 
-  readonly summaryVehicleNumber = computed<string>(() => {
+  readonly activeEntityId = computed<string | null>(() => {
+    return this.selectedAssetType() === 'Trailer' ? this.selectedTrailerId() : this.selectedVehicleId();
+  });
+
+  readonly activeEntityNumber = computed<string>(() => {
+    if (this.selectedAssetType() === 'Trailer') {
+      return this.vehicleDetail()?.trailerNumber || this.selectedTrailer()?.trailerNumber || '';
+    }
     return this.vehicleDetail()?.vehicleNumber || this.selectedVehicle()?.vehicleNumber || '';
+  });
+
+  readonly summaryVehicleNumber = computed<string>(() => {
+    return this.activeEntityNumber();
   });
 
   readonly summaryLocation = computed<string>(() => {
@@ -181,7 +221,7 @@ export class TyreManagementComponent {
   });
 
   readonly summaryRunningTyres = computed<number>(() => {
-    return this.vehicleDetail()?.noOfTyresWithoutStepney ?? 0;
+    return this.vehicleDetail()?.noOfTyresWithoutStepney ?? this.vehicleDetail()?.totalTyres ?? 0;
   });
 
   readonly summaryStepneyTyres = computed<number>(() => {
@@ -406,17 +446,25 @@ export class TyreManagementComponent {
 
   readonly activeVehicleConfig = computed<VehicleConfigurationDefinition | null>(() => {
     const detail = this.vehicleDetail();
-    const total = detail?.noOfTyresWithoutStepney;
+    const total = detail?.noOfTyresWithoutStepney ?? detail?.totalTyres;
     if (total == null) {
       return null;
+    }
+    if (this.selectedAssetType() === 'Trailer') {
+      return (
+        TRAILER_CONFIGURATIONS.find((c) => c.totalTyresWithoutStepney === total) ??
+        VEHICLE_CONFIGURATIONS.find((c) => c.totalTyresWithoutStepney === total) ??
+        null
+      );
     }
     return VEHICLE_CONFIGURATIONS.find((c) => c.totalTyresWithoutStepney === total) ?? null;
   });
 
-  /** True once a vehicle is loaded but its tyre count doesn't match any known configuration. */
+  /** True once an asset is loaded but its tyre count doesn't match any known configuration. */
   readonly configNotFound = computed<boolean>(() => {
     const detail = this.vehicleDetail();
-    return !!detail && detail.noOfTyresWithoutStepney != null && !this.activeVehicleConfig();
+    const total = detail?.noOfTyresWithoutStepney ?? detail?.totalTyres;
+    return !!detail && total != null && !this.activeVehicleConfig();
   });
 
   private buildPositionView(pos: WheelPositionCode, tyres: TyreDetail[]): GenericPositionView {
@@ -557,6 +605,29 @@ export class TyreManagementComponent {
     OTHER_STATUS_META
   ];
 
+  onAssetTypeChange(type: AssetType): void {
+    this.selectedAssetType.set(type);
+    this.selectedVehicle.set(null);
+    this.selectedVehicleId.set(null);
+    this.vehicleDetail.set(null);
+    this.selectedTrailer.set(null);
+    this.selectedTrailerId.set(null);
+    this.pendingIssueItems.set([]);
+    this.pendingReceiptItems.set([]);
+  }
+
+  onTrailerSelect(option: TrailerOption | null): void {
+    this.selectedTrailer.set(option);
+    this.selectedTrailerId.set(option?.id ?? null);
+    this.vehicleDetail.set(null);
+    this.vehicleTotalKilometer.set(null);
+    this.pendingIssueItems.set([]);
+    this.pendingReceiptItems.set([]);
+
+    if (!option?.id) return;
+    this.loadTrailerDetail(option.id);
+  }
+
   onVehicleSelect(option: VehicleOption | null): void {
     this.selectedVehicle.set(option);
     this.selectedVehicleId.set(option?.id ?? null);
@@ -567,6 +638,64 @@ export class TyreManagementComponent {
 
     if (!option?.id) return;
     this.loadVehicleDetail(option.id);
+  }
+
+  private loadTrailerDetail(trailerId: string): void {
+    this.loading.set(true);
+
+    const payload = {
+      include: {
+        controllingLocation: { select: { id: true, nameCode: true } },
+        currentTyres: {
+          include: {
+            wheelPosition: { select: { id: true, codeValue: true } },
+            status: { select: { id: true, codeValue: true } },
+            stockStatus: { select: { id: true, nameCode: true, status: true } },
+            oemVehicle: { select: { id: true, vehicleNumber: true } },
+            currentVehicle: { select: { id: true, vehicleNumber: true } }
+          }
+        },
+        attachedVehicle: { select: { id: true, vehicleNumber: true, totalKilometer: true } }
+      }
+    };
+
+    this.fleetService.detailTrailer(trailerId, payload)
+      .pipe(finalize(() => this.loading.set(false)))
+      .subscribe({
+        next: (response: unknown) => {
+          const detail = this.extractData<any>(response) ?? {};
+          const currentTyres = Array.isArray(detail.currentTyres) ? detail.currentTyres : [];
+          const totalTyres = detail.totalTyres ?? detail.noOfTyresWithoutStepney ?? detail.noOfTyres ?? (currentTyres.length || 0);
+          const noOfTyresWithoutStepney = detail.noOfTyresWithoutStepney ?? totalTyres;
+          const mappedDetail: VehicleDetail = {
+            ...detail,
+            vehicleNumber: detail.trailerNumber || detail.vehicleNumber || '',
+            trailerNumber: detail.trailerNumber,
+            totalTyres,
+            noOfTyresWithoutStepney,
+            totalKilometer: detail.attachedVehicle?.totalKilometer ?? detail.totalKilometer ?? null,
+            payloadCapacity: detail.payloadCapacity ?? detail.capacity ?? null,
+            ownershipType: detail.ownershipType ?? null,
+            controllingLocation: detail.controllingLocation ?? null,
+            currentTyres
+          };
+          this.vehicleDetail.set(mappedDetail);
+          this.vehicleTotalKilometer.set((mappedDetail.totalKilometer as number | null) ?? null);
+        },
+        error: () => {
+          this.vehicleDetail.set(null);
+        }
+      });
+  }
+
+  private reloadCurrentDetail(): void {
+    const id = this.activeEntityId();
+    if (!id) return;
+    if (this.selectedAssetType() === 'Trailer') {
+      this.loadTrailerDetail(id);
+    } else {
+      this.loadVehicleDetail(id);
+    }
   }
 
   private loadVehicleDetail(vehicleId: string): void {
@@ -640,14 +769,14 @@ export class TyreManagementComponent {
     }
 
     const tyre = this.selectedTyreForReceipt();
-    const vehicleId = this.selectedVehicleId();
+    const entityId = this.activeEntityId();
     const locationId = this.commonLocationId();
     const storeId = this.commonStoreId();
     const positionCode = this.selectedTyrePositionLabel();
     const { currentDepth, inventoryStatusId } = this.receiptForm.getRawValue();
     const selectedOpt = this.selectedReceiptInventoryStatusOption();
 
-    if (!tyre?.id || !vehicleId || !locationId || !storeId) {
+    if (!tyre?.id || !entityId || !locationId || !storeId) {
       return;
     }
 
@@ -673,20 +802,23 @@ export class TyreManagementComponent {
   }
 
   submitAllReceipts(): void {
-    const vehicleId = this.selectedVehicleId();
+    const entityId = this.activeEntityId();
     const locationId = this.commonLocationId();
     const storeId = this.commonStoreId();
     const receiptDate = this.commonReceiptDate();
     const items = this.pendingReceiptItems();
+    const type = this.selectedAssetType();
 
-    if (!vehicleId || !locationId || !storeId || !receiptDate || !items.length) {
+    if (!entityId || !locationId || !storeId || !receiptDate || !items.length) {
       return;
     }
 
+    const isTrailer = this.selectedAssetType() === 'Trailer';
     const payload = {
-      vehicleId,
+      ...(isTrailer ? { trailerId: entityId } : { vehicleId: entityId }),
       locationId,
       storeId,
+      type,
       receiptDate: this.formatDateForApi(receiptDate),
       vehicleCurrentKm: this.vehicleTotalKilometer(),
       tyres: items.map((item) => ({
@@ -703,7 +835,7 @@ export class TyreManagementComponent {
         next: (response: any) => {
           this.utilityService.showSuccess(response?.message || 'Tyres receipted successfully');
           this.pendingReceiptItems.set([]);
-          this.loadVehicleDetail(vehicleId);
+          this.reloadCurrentDetail();
           this.onHandInventoryRefreshTick.update((v) => v + 1);
         },
         error: (err: any) => {
@@ -825,6 +957,10 @@ export class TyreManagementComponent {
     } else {
       this.openReceiptDialog(tyre as TyreDetail, positionCode);
     }
+  }
+
+  onDiagramTyreClick(event: TyreClickEvent): void {
+    this.onTyreNodeClick(event.tyre, event.positionCode);
   }
 
   private loadDefaultUsedInventoryStatus(): void {
@@ -1015,20 +1151,23 @@ export class TyreManagementComponent {
   }
 
   submitAllIssues(): void {
-    const vehicleId = this.selectedVehicleId();
+    const entityId = this.activeEntityId();
     const locationId = this.commonLocationId();
     const storeId = this.commonStoreId();
     const issueDate = this.commonIssueDate();
     const items = this.pendingIssueItems();
+    const type = this.selectedAssetType();
 
-    if (!vehicleId || !locationId || !storeId || !issueDate || !items.length) {
+    if (!entityId || !locationId || !storeId || !issueDate || !items.length) {
       return;
     }
 
+    const isTrailer = this.selectedAssetType() === 'Trailer';
     const payload = {
-      vehicleId,
+      ...(isTrailer ? { trailerId: entityId } : { vehicleId: entityId }),
       locationId,
       storeId,
+      type,
       issueDate: this.formatDateForApi(issueDate),
       vehicleCurrentKm: this.vehicleTotalKilometer(),
       tyres: items.map((item) => ({
@@ -1046,7 +1185,7 @@ export class TyreManagementComponent {
         next: (res: any) => {
           this.utilityService.showSuccess(res?.message || 'Tyres issued successfully');
           this.pendingIssueItems.set([]);
-          this.loadVehicleDetail(vehicleId);
+          this.reloadCurrentDetail();
           this.onHandInventoryRefreshTick.update((v) => v + 1);
         },
         error: (err: any) => {
@@ -1066,7 +1205,7 @@ export class TyreManagementComponent {
       return;
     }
 
-    const vehicleId = this.selectedVehicleId();
+    const entityId = this.activeEntityId();
     const tyreId = this.selectedTyreIdForIssue();
     const wheelPositionId = this.selectedWheelPositionId();
     const locationId = this.commonLocationId();
@@ -1074,7 +1213,7 @@ export class TyreManagementComponent {
     const issueDate = this.commonIssueDate();
     const { issueNsd } = this.issueForm.getRawValue();
 
-    if (!vehicleId || !locationId || !storeId || !tyreId || !wheelPositionId || !issueDate) {
+    if (!entityId || !locationId || !storeId || !tyreId || !wheelPositionId || !issueDate) {
       return;
     }
 
@@ -1082,8 +1221,9 @@ export class TyreManagementComponent {
       ? this.selectedPositionLabelForIssue()
       : (this.selectedWheelPositionOption()?.codeValue ?? '');
 
+    const isTrailer = this.selectedAssetType() === 'Trailer';
     const payload = {
-      vehicleId,
+      ...(isTrailer ? { trailerId: entityId, vehicleId: entityId } : { vehicleId: entityId }),
       locationId,
       storeId,
       issueDate: this.formatDateForApi(issueDate),
@@ -1103,7 +1243,7 @@ export class TyreManagementComponent {
         next: (res: any) => {
           this.utilityService.showSuccess(res?.message || 'Tyre issued successfully');
           this.closeIssueDialog();
-          this.loadVehicleDetail(vehicleId);
+          this.reloadCurrentDetail();
           this.onHandInventoryRefreshTick.update((v) => v + 1);
         },
         error: (err: any) => {

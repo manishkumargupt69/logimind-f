@@ -650,6 +650,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "to": "To",
         "mode": "Mode",
         "selectVehicle": "Select a vehicle",
+        "selectTrailer": "Select Trailer",
         "selectDriver": "Select a driver",
         "selectFromDate": "Select From Date",
         "selectToDate": "Select To Date",
