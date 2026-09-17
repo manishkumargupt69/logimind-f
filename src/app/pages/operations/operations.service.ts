@@ -1,4 +1,4 @@
-import { CFR_EVENT_ENDPOINTS } from '@/apiEndPoint';
+import { CFR_EVENT_ENDPOINTS, VEHICLE_TOOLS } from '@/apiEndPoint';
 import { ApiClientService } from '@/core/api/api-client.service';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
@@ -12,5 +12,9 @@ export class OperationsService {
 
     getCfrEvent(payload: any): Observable<any> {
         return this.apiClient.post(CFR_EVENT_ENDPOINTS.GET_ALL, payload);
+    }
+
+    getToolsByVehicleNumber(payload: { vehicleNumber: string }): Observable<any> {
+        return this.apiClient.post(VEHICLE_TOOLS.TOOLS_BY_VEHICLE_NUMBER, payload);
     }
 }

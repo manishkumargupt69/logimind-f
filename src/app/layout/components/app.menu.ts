@@ -1,4 +1,4 @@
-import { Component, ElementRef, inject, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, inject, OnInit, ViewChild, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -17,7 +17,7 @@ import { getSidebarMenuTree } from './print-sidebar-menu';
     template: `
     <div class="search-container">
         <input type="text"
-               placeholder="Search menu..."
+               placeholder="Search menu... (Ctrl+K)"
                [(ngModel)]="searchTerm"
                appendTo="body"
                (input)="onSearchChange()"
@@ -134,6 +134,19 @@ export class AppMenu implements OnInit {
     focusedIndex: number = -1;
     private flatMenuItems: any[] = [];
 
+    @HostListener('document:keydown', ['$event'])
+    handleKeyboardEvent(event: KeyboardEvent) {
+        if (event.ctrlKey && (event.key === 'k' || event.key === 'K')) {
+            event.preventDefault();
+            setTimeout(() => {
+                const searchInput = this.el.nativeElement.querySelector('.search-input') as HTMLInputElement;
+                if (searchInput) {
+                    searchInput.focus();
+                }
+            });
+        }
+    }
+
     public onSearchChange() {
         this.focusedIndex = -1;
         const term = this.searchTerm?.trim()?.toLowerCase() || '';
@@ -153,15 +166,26 @@ export class AppMenu implements OnInit {
         if (event.key === 'ArrowDown') {
             event.preventDefault();
             this.focusedIndex = (this.focusedIndex + 1) % this.searchResults.length;
+            this.scrollToFocusedItem();
         } else if (event.key === 'ArrowUp') {
             event.preventDefault();
             this.focusedIndex = this.focusedIndex <= 0 ? this.searchResults.length - 1 : this.focusedIndex - 1;
+            this.scrollToFocusedItem();
         } else if (event.key === 'Enter') {
             event.preventDefault();
             if (this.focusedIndex >= 0 && this.focusedIndex < this.searchResults.length) {
                 this.navigateToResult(this.searchResults[this.focusedIndex]);
             }
         }
+    }
+
+    private scrollToFocusedItem() {
+        setTimeout(() => {
+            const items = this.el.nativeElement.querySelectorAll('.search-item');
+            if (items && items.length > this.focusedIndex && this.focusedIndex >= 0) {
+                items[this.focusedIndex].scrollIntoView({ block: 'nearest' });
+            }
+        });
     }
 
     public async navigateToResult(result: any) {

@@ -1481,5 +1481,6 @@ export const SUPPLIER_RETURN_ENDPOINTS = {
 export const VEHICLE_TOOLS = {
     GET_ALL_ACTIVE_TOOLS: 'vehicleTool/active-tools-by-vehicle',
     VERIFY_TOOLS: 'vehicleTool/verify-tools',
-    VERIFICATION_HISTORY: 'vehicleTool/verification-history'
+    VERIFICATION_HISTORY: 'vehicleTool/verification-history',
+    TOOLS_BY_VEHICLE_NUMBER: 'vehicleTool/tools-by-vehicle-number'
 }

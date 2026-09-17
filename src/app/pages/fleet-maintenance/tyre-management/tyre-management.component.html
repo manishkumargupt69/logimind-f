@@ -49,6 +49,57 @@
   </div>
 
   <div class="truck-panel">
+    @if (selectedVehicleId() && vehicleDetail()) {
+    <div class="vehicle-summary-banner">
+      <div class="summary-card vehicle-main-card">
+        <div class="card-icon">
+          <svg class="summary-truck-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="2" y="5" width="14" height="11" rx="2" fill="#1E293B" stroke="#38BDF8" stroke-width="1.5" />
+            <path
+              d="M16 8H19.5858C19.851 8 20.1054 8.10536 20.2929 8.29289L21.7071 9.70711C21.8946 9.89464 22 10.149 22 10.4142V14C22 15.1046 21.1046 16 20 16H16V8Z"
+              fill="#3B82F6" />
+            <circle cx="6" cy="17" r="2.5" fill="#0F172A" stroke="#22C55E" stroke-width="1.5" />
+            <circle cx="17" cy="17" r="2.5" fill="#0F172A" stroke="#22C55E" stroke-width="1.5" />
+          </svg>
+        </div>
+        <div class="card-details">
+          <div class="vehicle-title-row">
+            <span class="vehicle-num">{{ summaryVehicleNumber() }}</span>
+            <span class="ownership-tag">{{ summaryOwnership() }}</span>
+          </div>
+          <span class="location-sub">{{ summaryLocation() }}</span>
+        </div>
+      </div>
+
+      <div class="summary-metrics-grid">
+        <div class="metric-card">
+          <span class="metric-label">Total Odometer</span>
+          <span class="metric-value km-val">{{ summaryTotalKm() }}</span>
+        </div>
+
+        <div class="metric-card">
+          <span class="metric-label">Total Capacity</span>
+          <span class="metric-value">{{ summaryTotalTyres() }} Tyres</span>
+        </div>
+
+        <div class="metric-card">
+          <span class="metric-label">Running / Stepney</span>
+          <span class="metric-value">{{ summaryRunningTyres() }} / {{ summaryStepneyTyres() }}</span>
+        </div>
+
+        <div class="metric-card status-card installed">
+          <span class="metric-label">Mounted Tyres</span>
+          <span class="metric-value count-green">{{ summaryInstalledTyres() }}</span>
+        </div>
+
+        <div class="metric-card status-card empty">
+          <span class="metric-label">Empty Positions</span>
+          <span class="metric-value count-red">{{ summaryEmptyTyres() }}</span>
+        </div>
+      </div>
+    </div>
+    }
+
     <div class="truck-panel-header">
       @if (selectedVehicleId()) {
       <div class="legend">
@@ -64,6 +115,11 @@
           [disabled]="!selectedVehicleId()" (click)="openGeneralIssueDialog()">
         </button>}
         @if (hasCommonPendingItems()) {
+        <span class="pending-count-badge">
+          <i class="pi pi-clock"></i>
+          {{ actionMode() === 'issue' ? pendingIssueItems().length : pendingReceiptItems().length }} Pending {{
+          actionMode() === 'issue' ? 'Issue' : 'Receipt' }}
+        </span>
         <button pButton type="button" label="Submit" class="p-button-outlined p-button-secondary"
           [loading]="actionMode() === 'issue' ? submittingIssue() : submittingReceipt()" (click)="onCommonSubmit()">
         </button>
@@ -135,97 +191,24 @@
               </div>
             </div>
 
-            <!-- Global Cabin Image aligned at the front of the chassis -->
-            <img src="images/vehicle/truckCabin.png" class="truck-cabin-img" alt="Truck Cabin">
-
             @if (stepneyColumns().length) {
             <div class="axle-section stepney-section" [style.width.px]="stepneyColumns().length * 120">
               <span class="axle-label">Stepney</span>
 
               <!-- Local Chassis Elements (Cross-member & Rivets) -->
-              <div class="local-chassis">
-                <div class="cross-member"><span class="cross-highlight"></span></div>
-                <span class="rail-rivet rivet-upper rivet-left"></span>
-                <span class="rail-rivet rivet-upper rivet-right"></span>
-                <span class="rail-rivet rivet-lower rivet-left"></span>
-                <span class="rail-rivet rivet-lower rivet-right"></span>
-              </div>
+              <ng-container *ngTemplateOutlet="localChassisTpl"></ng-container>
 
               <div class="axle-columns stepney-columns">
                 @for (column of stepneyColumns(); track column.left.label) {
                 <div class="axle-column">
                   <div class="axle-bar"></div>
 
-                  <button type="button" class="tyre-node tyre-node-3d"
-                    [class]="getNodeStatusClass(column.left.tyre, column.left.label, column.left.statusMeta.cssClass)"
-                    [class.clickable]="isPositionClickable(column.left.tyre, column.left.label)"
-                    [class.pending]="isPending(column.left.tyre, column.left.label)"
-                    (click)="onTyreNodeClick(column.left.tyre, column.left.label)">
-                    <span class="tyre-tooltip">
-                      <strong>{{ getNodeLabel(column.left.tyre, column.left.label, 'Empty') }}</strong>
-                      <span>Position: {{ column.left.label }}</span>
-                      <span>Status: {{ column.left.statusMeta.label }}</span>
-                    </span>
-                    <div class="tyre">
-                      <div class="tyre-shoulder top"></div>
-                      <div class="tyre-tread">
-                        @for (col of treadRows; track $index) {
-                        <div class="tread-col">
-                          <span class="groove groove-top"></span>
-                          <span class="groove groove-center"></span>
-                          <span class="groove groove-bottom"></span>
-                        </div>
-                        }
-                      </div>
-                      <div class="tyre-shoulder bottom"></div>
-                    </div>
-                    <div class="tyre-info">
-                      <span class="tyre-code">{{ getNodeLabel(column.left.tyre, column.left.label, column.left.label)
-                        }}</span>
-                      @if (column.left.tyre && column.left.tyre['health'] !== undefined && column.left.tyre['health']
-                      !==
-                      null) {
-                      <span class="health">{{ column.left.tyre['health'] }}%</span>
-                      }
-                    </div>
-                  </button>
+                  <ng-container *ngTemplateOutlet="tyreNodeTpl; context: { pos: column.left }"></ng-container>
 
                   <div class="suspension-block"></div>
 
                   @if (column.right) {
-                  <button type="button" class="tyre-node tyre-node-3d"
-                    [class]="getNodeStatusClass(column.right.tyre, column.right.label, column.right.statusMeta.cssClass)"
-                    [class.clickable]="isPositionClickable(column.right.tyre, column.right.label)"
-                    [class.pending]="isPending(column.right.tyre, column.right.label)"
-                    (click)="onTyreNodeClick(column.right.tyre, column.right.label)">
-                    <span class="tyre-tooltip">
-                      <strong>{{ getNodeLabel(column.right.tyre, column.right.label, 'Empty') }}</strong>
-                      <span>Position: {{ column.right.label }}</span>
-                      <span>Status: {{ column.right.statusMeta.label }}</span>
-                    </span>
-                    <div class="tyre">
-                      <div class="tyre-shoulder top"></div>
-                      <div class="tyre-tread">
-                        @for (col of treadRows; track $index) {
-                        <div class="tread-col">
-                          <span class="groove groove-top"></span>
-                          <span class="groove groove-center"></span>
-                          <span class="groove groove-bottom"></span>
-                        </div>
-                        }
-                      </div>
-                      <div class="tyre-shoulder bottom"></div>
-                    </div>
-                    <div class="tyre-info">
-                      <span class="tyre-code">{{ getNodeLabel(column.right.tyre, column.right.label, column.right.label)
-                        }}</span> @if (column.right.tyre && column.right.tyre['health'] !== undefined &&
-                      column.right.tyre['health']
-                      !==
-                      null) {
-                      <span class="health">{{ column.right.tyre['health'] }}%</span>
-                      }
-                    </div>
-                  </button>
+                  <ng-container *ngTemplateOutlet="tyreNodeTpl; context: { pos: column.right }"></ng-container>
                   }
                 </div>
                 }
@@ -239,20 +222,14 @@
           ====================================================== -->
             @if (trailerDualAxles().length) {
             <div class="trailer-unit-divider">
-              <span>Trailer</span>
+              <!-- <span>Trailer</span> -->
             </div>
             }
             @for (axle of trailerDualAxles(); track axle.axleCode) {
             <div class="axle-section axle-diagram-section trailer-axle-section">
               <span class="axle-label">{{ axle.label }}</span>
 
-              <div class="local-chassis">
-                <div class="cross-member"><span class="cross-highlight"></span></div>
-                <span class="rail-rivet rivet-upper rivet-left"></span>
-                <span class="rail-rivet rivet-upper rivet-right"></span>
-                <span class="rail-rivet rivet-lower rivet-left"></span>
-                <span class="rail-rivet rivet-lower rivet-right"></span>
-              </div>
+              <ng-container *ngTemplateOutlet="localChassisTpl"></ng-container>
 
               <div class="axle-assembly rear-axle">
                 <div class="axle-tube">
@@ -269,190 +246,17 @@
 
                   <div class="wheel-tyres">
                     @if (axle.leftOuter; as position) {
-                    <button type="button" class="tyre-node tyre-node-3d top-outer"
-                      [class]="getNodeStatusClass(position.tyre, position.code, position.statusMeta.cssClass)"
-                      [class.clickable]="isPositionClickable(position.tyre, position.code)"
-                      [class.pending]="isPending(position.tyre, position.code)"
-                      (click)="onTyreNodeClick(position.tyre, position.code)">
-                      <span class="tyre-tooltip">
-                        <strong>{{ getNodeLabel(position.tyre, position.code, 'Empty') }}</strong>
-                        <span>Position: {{ position.label }}</span>
-                        <span>Status: {{ position.statusMeta.label }}</span>
-                      </span>
-                      <div class="tyre">
-                        <div class="tyre-shoulder top"></div>
-                        <div class="tyre-tread">
-                          @for (col of treadRows; track $index) {
-                          <div class="tread-col">
-                            <span class="groove groove-top"></span>
-                            <span class="groove groove-center"></span>
-                            <span class="groove groove-bottom"></span>
-                          </div>
-                          }
-                        </div>
-                        <div class="tyre-shoulder bottom"></div>
-                      </div>
-                      <div class="tyre-info">
-                        <span class="tyre-code">{{ getNodeLabel(position.tyre, position.code, position.label) }}</span>
-                        @if (position.tyre && position.tyre['health'] !== undefined && position.tyre['health'] !== null)
-                        {
-                        <span class="health">{{ position.tyre['health'] }}%</span>
-                        }
-                      </div>
-                    </button>
+                    <ng-container *ngTemplateOutlet="tyreNodeTpl; context: { pos: position, extraClass: 'top-outer' }"></ng-container>
                     }
 
                     @if (axle.leftInner; as position) {
-                    <button type="button" class="tyre-node tyre-node-3d top-inner"
-                      [class]="getNodeStatusClass(position.tyre, position.code, position.statusMeta.cssClass)"
-                      [class.clickable]="isPositionClickable(position.tyre, position.code)"
-                      [class.pending]="isPending(position.tyre, position.code)"
-                      (click)="onTyreNodeClick(position.tyre, position.code)">
-                      <span class="tyre-tooltip">
-                        <strong>{{ getNodeLabel(position.tyre, position.code, 'Empty') }}</strong> <span>Position: {{
-                          position.label }}</span>
-                        <span>Status: {{ position.statusMeta.label }}</span>
-                      </span>
-                      <div class="tyre">
-                        <div class="tyre-shoulder top"></div>
-                        <div class="tyre-tread">
-                          @for (col of treadRows; track $index) {
-                          <div class="tread-col">
-                            <span class="groove groove-top"></span>
-                            <span class="groove groove-center"></span>
-                            <span class="groove groove-bottom"></span>
-                          </div>
-                          }
-                        </div>
-                        <div class="tyre-shoulder bottom"></div>
-                      </div>
-                      <div class="tyre-info">
-                        <span class="tyre-code">{{ getNodeLabel(position.tyre, position.code, position.label) }}</span>
-                        @if (position.tyre && position.tyre['health'] !== undefined && position.tyre['health'] !== null)
-                        {
-                        <span class="health">{{ position.tyre['health'] }}%</span>
-                        }
-                      </div>
-                    </button>
+                    <ng-container *ngTemplateOutlet="tyreNodeTpl; context: { pos: position, extraClass: 'top-inner' }"></ng-container>
                     }
                   </div>
                 </div>
 
-                <div class="differential-housing">
-                  <div class="differential">
-                    <div class="gusset gusset-top-left"></div>
-                    <div class="gusset gusset-top-right"></div>
-                    <div class="gusset gusset-bottom-left"></div>
-                    <div class="gusset gusset-bottom-right"></div>
-                    <div class="gusset gusset-left-top"></div>
-                    <div class="gusset gusset-left-bottom"></div>
-                    <div class="gusset gusset-right-top"></div>
-                    <div class="gusset gusset-right-bottom"></div>
-                    <div class="web web-left-upper"></div>
-                    <div class="web web-left-lower"></div>
-                    <div class="web web-right-upper"></div>
-                    <div class="web web-right-lower"></div>
-                    <div class="cast-rib rib-left"></div>
-                    <div class="cast-rib rib-right"></div>
-                    <div class="cast-rib rib-top"></div>
-                    <div class="cast-rib rib-bottom"></div>
-                    <div class="cast-boss boss-top-left"><span class="boss-hole"></span></div>
-                    <div class="cast-boss boss-top-right"><span class="boss-hole"></span></div>
-                    <div class="cast-boss boss-bottom-left"><span class="boss-hole"></span></div>
-                    <div class="cast-boss boss-bottom-right"><span class="boss-hole"></span></div>
-                    <div class="cast-web cast-web-left"></div>
-                    <div class="cast-web cast-web-right"></div>
-                    <div class="housing-highlight highlight-top"></div>
-                    <div class="housing-highlight highlight-bottom"></div>
-                    <div class="diff-axle-tube tube-left">
-                      <div class="tube-transition"></div>
-                      <div class="tube-sleeve sleeve-1"></div>
-                      <div class="tube-sleeve sleeve-2"></div>
-                      <div class="tube-highlight"></div>
-                      <div class="tube-weld weld-inner"></div>
-                      <div class="tube-weld weld-outer"></div>
-                    </div>
-                    <div class="diff-axle-tube tube-right">
-                      <div class="tube-transition"></div>
-                      <div class="tube-sleeve sleeve-1"></div>
-                      <div class="tube-sleeve sleeve-2"></div>
-                      <div class="tube-highlight"></div>
-                      <div class="tube-weld weld-inner"></div>
-                      <div class="tube-weld weld-outer"></div>
-                    </div>
-                    <div class="axle-flange flange-left">
-                      <div class="flange-face">
-                        <span class="flange-ring"></span>
-                        <span class="flange-cap"></span>
-                        <span class="flange-bolt bolt-a"></span>
-                        <span class="flange-bolt bolt-b"></span>
-                        <span class="flange-bolt bolt-c"></span>
-                        <span class="flange-bolt bolt-d"></span>
-                        <span class="flange-bolt bolt-e"></span>
-                        <span class="flange-bolt bolt-f"></span>
-                      </div>
-                    </div>
-                    <div class="axle-flange flange-right">
-                      <div class="flange-face">
-                        <span class="flange-ring"></span>
-                        <span class="flange-cap"></span>
-                        <span class="flange-bolt bolt-a"></span>
-                        <span class="flange-bolt bolt-b"></span>
-                        <span class="flange-bolt bolt-c"></span>
-                        <span class="flange-bolt bolt-d"></span>
-                        <span class="flange-bolt bolt-e"></span>
-                        <span class="flange-bolt bolt-f"></span>
-                      </div>
-                    </div>
-                    <div class="casting-ear ear-top">
-                      <div class="ear-hole"></div>
-                    </div>
-                    <div class="casting-ear ear-bottom">
-                      <div class="ear-hole"></div>
-                    </div>
-                    <div class="casting-ear ear-left">
-                      <div class="ear-hole"></div>
-                    </div>
-                    <div class="casting-ear ear-right">
-                      <div class="ear-hole"></div>
-                    </div>
-                    <div class="housing-neck neck-left"></div>
-                    <div class="housing-neck neck-right"></div>
-                    <div class="rib rib-left-1"></div>
-                    <div class="rib rib-left-2"></div>
-                    <div class="rib rib-right-1"></div>
-                    <div class="rib rib-right-2"></div>
-                    <div class="drain-plug"></div>
-                    <div class="fill-plug"></div>
-                    <div class="housing">
-                      <div class="housing-rib rib-top"></div>
-                      <div class="housing-rib rib-bottom"></div>
-                      <div class="cover">
-                        <div class="ao-ring"></div>
-                        <div class="weld-ring"></div>
-                        <div class="wear-ring"></div>
-                        <div class="cast-texture"></div>
-                        <div class="cover-ring">
-                          <div class="machined-ring">
-                            <span class="bolt bolt-1"></span>
-                            <span class="bolt bolt-2"></span>
-                            <span class="bolt bolt-3"></span>
-                            <span class="bolt bolt-4"></span>
-                            <span class="bolt bolt-5"></span>
-                            <span class="bolt bolt-6"></span>
-                            <span class="bolt bolt-7"></span>
-                            <span class="bolt bolt-8"></span>
-                            <span class="bolt bolt-9"></span>
-                            <span class="bolt bolt-10"></span>
-                            <span class="bolt bolt-11"></span>
-                            <span class="bolt bolt-12"></span>
-                            <div class="center-cap"></div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+                <ng-container *ngTemplateOutlet="differentialHousingTpl"></ng-container>
+
                 <div class="wheel-end wheel-end-lower">
                   <div class="bearing-housing">
                     <span class="bearing-ring"></span>
@@ -461,71 +265,11 @@
 
                   <div class="wheel-tyres">
                     @if (axle.rightInner; as position) {
-                    <button type="button" class="tyre-node tyre-node-3d bottom-inner"
-                      [class]="getNodeStatusClass(position.tyre, position.code, position.statusMeta.cssClass)"
-                      [class.clickable]="isPositionClickable(position.tyre, position.code)"
-                      [class.pending]="isPending(position.tyre, position.code)"
-                      (click)="onTyreNodeClick(position.tyre, position.code)">
-                      <span class="tyre-tooltip">
-                        <strong>{{ getNodeLabel(position.tyre, position.code, 'Empty') }}</strong> <span>Position: {{
-                          position.label }}</span>
-                        <span>Status: {{ position.statusMeta.label }}</span>
-                      </span>
-                      <div class="tyre">
-                        <div class="tyre-shoulder top"></div>
-                        <div class="tyre-tread">
-                          @for (col of treadRows; track $index) {
-                          <div class="tread-col">
-                            <span class="groove groove-top"></span>
-                            <span class="groove groove-center"></span>
-                            <span class="groove groove-bottom"></span>
-                          </div>
-                          }
-                        </div>
-                        <div class="tyre-shoulder bottom"></div>
-                      </div>
-                      <div class="tyre-info">
-                        <span class="tyre-code">{{ getNodeLabel(position.tyre, position.code, position.label) }}</span>
-                        @if (position.tyre && position.tyre['health'] !== undefined && position.tyre['health'] !== null)
-                        {
-                        <span class="health">{{ position.tyre['health'] }}%</span>
-                        }
-                      </div>
-                    </button>
+                    <ng-container *ngTemplateOutlet="tyreNodeTpl; context: { pos: position, extraClass: 'bottom-inner' }"></ng-container>
                     }
 
                     @if (axle.rightOuter; as position) {
-                    <button type="button" class="tyre-node tyre-node-3d bottom-outer"
-                      [class]="getNodeStatusClass(position.tyre, position.code, position.statusMeta.cssClass)"
-                      [class.clickable]="isPositionClickable(position.tyre, position.code)"
-                      [class.pending]="isPending(position.tyre, position.code)"
-                      (click)="onTyreNodeClick(position.tyre, position.code)">
-                      <span class="tyre-tooltip">
-                        <strong>{{ getNodeLabel(position.tyre, position.code, 'Empty') }}</strong> <span>Position: {{
-                          position.label }}</span>
-                        <span>Status: {{ position.statusMeta.label }}</span>
-                      </span>
-                      <div class="tyre">
-                        <div class="tyre-shoulder top"></div>
-                        <div class="tyre-tread">
-                          @for (col of treadRows; track $index) {
-                          <div class="tread-col">
-                            <span class="groove groove-top"></span>
-                            <span class="groove groove-center"></span>
-                            <span class="groove groove-bottom"></span>
-                          </div>
-                          }
-                        </div>
-                        <div class="tyre-shoulder bottom"></div>
-                      </div>
-                      <div class="tyre-info">
-                        <span class="tyre-code">{{ getNodeLabel(position.tyre, position.code, position.label) }}</span>
-                        @if (position.tyre && position.tyre['health'] !== undefined && position.tyre['health'] !== null)
-                        {
-                        <span class="health">{{ position.tyre['health'] }}%</span>
-                        }
-                      </div>
-                    </button>
+                    <ng-container *ngTemplateOutlet="tyreNodeTpl; context: { pos: position, extraClass: 'bottom-outer' }"></ng-container>
                     }
                   </div>
                 </div>
@@ -538,13 +282,7 @@
               <span class="axle-label">{{ axle.label }}</span>
 
               <!-- Local Chassis Elements (Cross-member & Rivets) -->
-              <div class="local-chassis">
-                <div class="cross-member"><span class="cross-highlight"></span></div>
-                <span class="rail-rivet rivet-upper rivet-left"></span>
-                <span class="rail-rivet rivet-upper rivet-right"></span>
-                <span class="rail-rivet rivet-lower rivet-left"></span>
-                <span class="rail-rivet rivet-lower rivet-right"></span>
-              </div>
+              <ng-container *ngTemplateOutlet="localChassisTpl"></ng-container>
 
               <div class="axle-assembly rear-axle">
                 <!-- COMPLETE VERTICAL AXLE TUBE -->
@@ -564,191 +302,17 @@
                   <!-- Tyres container -->
                   <div class="wheel-tyres">
                     @if (axle.leftOuter; as position) {
-                    <button type="button" class="tyre-node tyre-node-3d top-outer"
-                      [class]="getNodeStatusClass(position.tyre, position.code, position.statusMeta.cssClass)"
-                      [class.clickable]="isPositionClickable(position.tyre, position.code)"
-                      [class.pending]="isPending(position.tyre, position.code)"
-                      (click)="onTyreNodeClick(position.tyre, position.code)">
-                      <span class="tyre-tooltip">
-                        <strong>{{ getNodeLabel(position.tyre, position.code, 'Empty') }}</strong> <span>Position: {{
-                          position.label }}</span>
-                        <span>Status: {{ position.statusMeta.label }}</span>
-                      </span>
-                      <div class="tyre">
-                        <div class="tyre-shoulder top"></div>
-                        <div class="tyre-tread">
-                          @for (col of treadRows; track $index) {
-                          <div class="tread-col">
-                            <span class="groove groove-top"></span>
-                            <span class="groove groove-center"></span>
-                            <span class="groove groove-bottom"></span>
-                          </div>
-                          }
-                        </div>
-                        <div class="tyre-shoulder bottom"></div>
-                      </div>
-                      <div class="tyre-info">
-                        <span class="tyre-code">{{ getNodeLabel(position.tyre, position.code, position.label) }}</span>
-                        @if (position.tyre && position.tyre['health'] !== undefined && position.tyre['health'] !== null)
-                        {
-                        <span class="health">{{ position.tyre['health'] }}%</span>
-                        }
-                      </div>
-                    </button>
+                    <ng-container *ngTemplateOutlet="tyreNodeTpl; context: { pos: position, extraClass: 'top-outer' }"></ng-container>
                     }
 
                     @if (axle.leftInner; as position) {
-                    <button type="button" class="tyre-node tyre-node-3d top-inner"
-                      [class]="getNodeStatusClass(position.tyre, position.code, position.statusMeta.cssClass)"
-                      [class.clickable]="isPositionClickable(position.tyre, position.code)"
-                      [class.pending]="isPending(position.tyre, position.code)"
-                      (click)="onTyreNodeClick(position.tyre, position.code)">
-                      <span class="tyre-tooltip">
-                        <strong>{{ getNodeLabel(position.tyre, position.code, 'Empty') }}</strong> <span>Position: {{
-                          position.label }}</span>
-                        <span>Status: {{ position.statusMeta.label }}</span>
-                      </span>
-                      <div class="tyre">
-                        <div class="tyre-shoulder top"></div>
-                        <div class="tyre-tread">
-                          @for (col of treadRows; track $index) {
-                          <div class="tread-col">
-                            <span class="groove groove-top"></span>
-                            <span class="groove groove-center"></span>
-                            <span class="groove groove-bottom"></span>
-                          </div>
-                          }
-                        </div>
-                        <div class="tyre-shoulder bottom"></div>
-                      </div>
-                      <div class="tyre-info">
-                        <span class="tyre-code">{{ getNodeLabel(position.tyre, position.code, position.label) }}</span>
-                        @if (position.tyre && position.tyre['health'] !== undefined && position.tyre['health'] !== null)
-                        {
-                        <span class="health">{{ position.tyre['health'] }}%</span>
-                        }
-                      </div>
-                    </button>
+                    <ng-container *ngTemplateOutlet="tyreNodeTpl; context: { pos: position, extraClass: 'top-inner' }"></ng-container>
                     }
                   </div>
                 </div>
 
                 <!-- DIFFERENTIAL HOUSING -->
-                <div class="differential-housing">
-                  <div class="differential">
-                    <div class="gusset gusset-top-left"></div>
-                    <div class="gusset gusset-top-right"></div>
-                    <div class="gusset gusset-bottom-left"></div>
-                    <div class="gusset gusset-bottom-right"></div>
-                    <div class="gusset gusset-left-top"></div>
-                    <div class="gusset gusset-left-bottom"></div>
-                    <div class="gusset gusset-right-top"></div>
-                    <div class="gusset gusset-right-bottom"></div>
-                    <div class="web web-left-upper"></div>
-                    <div class="web web-left-lower"></div>
-                    <div class="web web-right-upper"></div>
-                    <div class="web web-right-lower"></div>
-                    <div class="cast-rib rib-left"></div>
-                    <div class="cast-rib rib-right"></div>
-                    <div class="cast-rib rib-top"></div>
-                    <div class="cast-rib rib-bottom"></div>
-                    <div class="cast-boss boss-top-left"><span class="boss-hole"></span></div>
-                    <div class="cast-boss boss-top-right"><span class="boss-hole"></span></div>
-                    <div class="cast-boss boss-bottom-left"><span class="boss-hole"></span></div>
-                    <div class="cast-boss boss-bottom-right"><span class="boss-hole"></span></div>
-                    <div class="cast-web cast-web-left"></div>
-                    <div class="cast-web cast-web-right"></div>
-                    <div class="housing-highlight highlight-top"></div>
-                    <div class="housing-highlight highlight-bottom"></div>
-                    <div class="diff-axle-tube tube-left">
-                      <div class="tube-transition"></div>
-                      <div class="tube-sleeve sleeve-1"></div>
-                      <div class="tube-sleeve sleeve-2"></div>
-                      <div class="tube-highlight"></div>
-                      <div class="tube-weld weld-inner"></div>
-                      <div class="tube-weld weld-outer"></div>
-                    </div>
-                    <div class="diff-axle-tube tube-right">
-                      <div class="tube-transition"></div>
-                      <div class="tube-sleeve sleeve-1"></div>
-                      <div class="tube-sleeve sleeve-2"></div>
-                      <div class="tube-highlight"></div>
-                      <div class="tube-weld weld-inner"></div>
-                      <div class="tube-weld weld-outer"></div>
-                    </div>
-                    <div class="axle-flange flange-left">
-                      <div class="flange-face">
-                        <span class="flange-ring"></span>
-                        <span class="flange-cap"></span>
-                        <span class="flange-bolt bolt-a"></span>
-                        <span class="flange-bolt bolt-b"></span>
-                        <span class="flange-bolt bolt-c"></span>
-                        <span class="flange-bolt bolt-d"></span>
-                        <span class="flange-bolt bolt-e"></span>
-                        <span class="flange-bolt bolt-f"></span>
-                      </div>
-                    </div>
-                    <div class="axle-flange flange-right">
-                      <div class="flange-face">
-                        <span class="flange-ring"></span>
-                        <span class="flange-cap"></span>
-                        <span class="flange-bolt bolt-a"></span>
-                        <span class="flange-bolt bolt-b"></span>
-                        <span class="flange-bolt bolt-c"></span>
-                        <span class="flange-bolt bolt-d"></span>
-                        <span class="flange-bolt bolt-e"></span>
-                        <span class="flange-bolt bolt-f"></span>
-                      </div>
-                    </div>
-                    <div class="casting-ear ear-top">
-                      <div class="ear-hole"></div>
-                    </div>
-                    <div class="casting-ear ear-bottom">
-                      <div class="ear-hole"></div>
-                    </div>
-                    <div class="casting-ear ear-left">
-                      <div class="ear-hole"></div>
-                    </div>
-                    <div class="casting-ear ear-right">
-                      <div class="ear-hole"></div>
-                    </div>
-                    <div class="housing-neck neck-left"></div>
-                    <div class="housing-neck neck-right"></div>
-                    <div class="rib rib-left-1"></div>
-                    <div class="rib rib-left-2"></div>
-                    <div class="rib rib-right-1"></div>
-                    <div class="rib rib-right-2"></div>
-                    <div class="drain-plug"></div>
-                    <div class="fill-plug"></div>
-                    <div class="housing">
-                      <div class="housing-rib rib-top"></div>
-                      <div class="housing-rib rib-bottom"></div>
-                      <div class="cover">
-                        <div class="ao-ring"></div>
-                        <div class="weld-ring"></div>
-                        <div class="wear-ring"></div>
-                        <div class="cast-texture"></div>
-                        <div class="cover-ring">
-                          <div class="machined-ring">
-                            <span class="bolt bolt-1"></span>
-                            <span class="bolt bolt-2"></span>
-                            <span class="bolt bolt-3"></span>
-                            <span class="bolt bolt-4"></span>
-                            <span class="bolt bolt-5"></span>
-                            <span class="bolt bolt-6"></span>
-                            <span class="bolt bolt-7"></span>
-                            <span class="bolt bolt-8"></span>
-                            <span class="bolt bolt-9"></span>
-                            <span class="bolt bolt-10"></span>
-                            <span class="bolt bolt-11"></span>
-                            <span class="bolt bolt-12"></span>
-                            <div class="center-cap"></div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+                <ng-container *ngTemplateOutlet="differentialHousingTpl"></ng-container>
 
                 <!-- LOWER WHEEL END CONNECTOR -->
                 <div class="wheel-end wheel-end-lower">
@@ -760,71 +324,11 @@
                   <!-- Tyres container -->
                   <div class="wheel-tyres">
                     @if (axle.rightInner; as position) {
-                    <button type="button" class="tyre-node tyre-node-3d bottom-inner"
-                      [class]="getNodeStatusClass(position.tyre, position.code, position.statusMeta.cssClass)"
-                      [class.clickable]="isPositionClickable(position.tyre, position.code)"
-                      [class.pending]="isPending(position.tyre, position.code)"
-                      (click)="onTyreNodeClick(position.tyre, position.code)">
-                      <span class="tyre-tooltip">
-                        <strong>{{ getNodeLabel(position.tyre, position.code, 'Empty') }}</strong> <span>Position: {{
-                          position.label }}</span>
-                        <span>Status: {{ position.statusMeta.label }}</span>
-                      </span>
-                      <div class="tyre">
-                        <div class="tyre-shoulder top"></div>
-                        <div class="tyre-tread">
-                          @for (col of treadRows; track $index) {
-                          <div class="tread-col">
-                            <span class="groove groove-top"></span>
-                            <span class="groove groove-center"></span>
-                            <span class="groove groove-bottom"></span>
-                          </div>
-                          }
-                        </div>
-                        <div class="tyre-shoulder bottom"></div>
-                      </div>
-                      <div class="tyre-info">
-                        <span class="tyre-code">{{ getNodeLabel(position.tyre, position.code, position.label) }}</span>
-                        @if (position.tyre && position.tyre['health'] !== undefined && position.tyre['health'] !== null)
-                        {
-                        <span class="health">{{ position.tyre['health'] }}%</span>
-                        }
-                      </div>
-                    </button>
+                    <ng-container *ngTemplateOutlet="tyreNodeTpl; context: { pos: position, extraClass: 'bottom-inner' }"></ng-container>
                     }
 
                     @if (axle.rightOuter; as position) {
-                    <button type="button" class="tyre-node tyre-node-3d bottom-outer"
-                      [class]="getNodeStatusClass(position.tyre, position.code, position.statusMeta.cssClass)"
-                      [class.clickable]="isPositionClickable(position.tyre, position.code)"
-                      [class.pending]="isPending(position.tyre, position.code)"
-                      (click)="onTyreNodeClick(position.tyre, position.code)">
-                      <span class="tyre-tooltip">
-                        <strong>{{ getNodeLabel(position.tyre, position.code, 'Empty') }}</strong> <span>Position: {{
-                          position.label }}</span>
-                        <span>Status: {{ position.statusMeta.label }}</span>
-                      </span>
-                      <div class="tyre">
-                        <div class="tyre-shoulder top"></div>
-                        <div class="tyre-tread">
-                          @for (col of treadRows; track $index) {
-                          <div class="tread-col">
-                            <span class="groove groove-top"></span>
-                            <span class="groove groove-center"></span>
-                            <span class="groove groove-bottom"></span>
-                          </div>
-                          }
-                        </div>
-                        <div class="tyre-shoulder bottom"></div>
-                      </div>
-                      <div class="tyre-info">
-                        <span class="tyre-code">{{ getNodeLabel(position.tyre, position.code, position.label) }}</span>
-                        @if (position.tyre && position.tyre['health'] !== undefined && position.tyre['health'] !== null)
-                        {
-                        <span class="health">{{ position.tyre['health'] }}%</span>
-                        }
-                      </div>
-                    </button>
+                    <ng-container *ngTemplateOutlet="tyreNodeTpl; context: { pos: position, extraClass: 'bottom-outer' }"></ng-container>
                     }
                   </div>
                 </div>
@@ -839,13 +343,7 @@
             <div class="axle-section axle-diagram-section steering-axle-section">
               <span class="axle-label">{{ axle.label }}</span>
 
-              <div class="local-chassis">
-                <div class="cross-member"><span class="cross-highlight"></span></div>
-                <span class="rail-rivet rivet-upper rivet-left"></span>
-                <span class="rail-rivet rivet-upper rivet-right"></span>
-                <span class="rail-rivet rivet-lower rivet-left"></span>
-                <span class="rail-rivet rivet-lower rivet-right"></span>
-              </div>
+              <ng-container *ngTemplateOutlet="localChassisTpl"></ng-container>
 
               <div class="axle-assembly front-axle">
                 <div class="axle-tube">
@@ -861,156 +359,11 @@
                   </div>
 
                   <div class="wheel-tyres">
-                    <button type="button" class="tyre-node tyre-node-3d front-left-tyre"
-                      [class]="getNodeStatusClass(axle.left.tyre, axle.left.code, axle.left.statusMeta.cssClass)"
-                      [class.clickable]="isPositionClickable(axle.left.tyre, axle.left.code)"
-                      [class.pending]="isPending(axle.left.tyre, axle.left.code)"
-                      (click)="onTyreNodeClick(axle.left.tyre, axle.left.code)">
-                      <span class="tyre-tooltip">
-                        <strong>{{ getNodeLabel(axle.left.tyre, axle.left.code, 'Empty') }}</strong>
-                        <span>Position: {{ axle.left.label }}</span>
-                        <span>Status: {{ axle.left.statusMeta.label }}</span>
-                      </span>
-                      <div class="tyre">
-                        <div class="tyre-shoulder top"></div>
-                        <div class="tyre-tread">
-                          @for (col of treadRows; track $index) {
-                          <div class="tread-col">
-                            <span class="groove groove-top"></span>
-                            <span class="groove groove-center"></span>
-                            <span class="groove groove-bottom"></span>
-                          </div>
-                          }
-                        </div>
-                        <div class="tyre-shoulder bottom"></div>
-                      </div>
-                      <div class="tyre-info">
-                        <span class="tyre-code">{{ getNodeLabel(axle.left.tyre, axle.left.code, axle.left.label)
-                          }}</span>
-                        @if (axle.left.tyre && axle.left.tyre['health'] !== undefined && axle.left.tyre['health'] !==
-                        null) {
-                        <span class="health">{{ axle.left.tyre['health'] }}%</span>
-                        }
-                      </div>
-                    </button>
+                    <ng-container *ngTemplateOutlet="tyreNodeTpl; context: { pos: axle.left, extraClass: 'front-left-tyre' }"></ng-container>
                   </div>
                 </div>
 
-                <div class="differential-housing">
-                  <div class="differential">
-                    <div class="gusset gusset-top-left"></div>
-                    <div class="gusset gusset-top-right"></div>
-                    <div class="gusset gusset-bottom-left"></div>
-                    <div class="gusset gusset-bottom-right"></div>
-                    <div class="gusset gusset-left-top"></div>
-                    <div class="gusset gusset-left-bottom"></div>
-                    <div class="gusset gusset-right-top"></div>
-                    <div class="gusset gusset-right-bottom"></div>
-                    <div class="web web-left-upper"></div>
-                    <div class="web web-left-lower"></div>
-                    <div class="web web-right-upper"></div>
-                    <div class="web web-right-lower"></div>
-                    <div class="cast-rib rib-left"></div>
-                    <div class="cast-rib rib-right"></div>
-                    <div class="cast-rib rib-top"></div>
-                    <div class="cast-rib rib-bottom"></div>
-                    <div class="cast-boss boss-top-left"><span class="boss-hole"></span></div>
-                    <div class="cast-boss boss-top-right"><span class="boss-hole"></span></div>
-                    <div class="cast-boss boss-bottom-left"><span class="boss-hole"></span></div>
-                    <div class="cast-boss boss-bottom-right"><span class="boss-hole"></span></div>
-                    <div class="cast-web cast-web-left"></div>
-                    <div class="cast-web cast-web-right"></div>
-                    <div class="housing-highlight highlight-top"></div>
-                    <div class="housing-highlight highlight-bottom"></div>
-                    <div class="diff-axle-tube tube-left">
-                      <div class="tube-transition"></div>
-                      <div class="tube-sleeve sleeve-1"></div>
-                      <div class="tube-sleeve sleeve-2"></div>
-                      <div class="tube-highlight"></div>
-                      <div class="tube-weld weld-inner"></div>
-                      <div class="tube-weld weld-outer"></div>
-                    </div>
-                    <div class="diff-axle-tube tube-right">
-                      <div class="tube-transition"></div>
-                      <div class="tube-sleeve sleeve-1"></div>
-                      <div class="tube-sleeve sleeve-2"></div>
-                      <div class="tube-highlight"></div>
-                      <div class="tube-weld weld-inner"></div>
-                      <div class="tube-weld weld-outer"></div>
-                    </div>
-                    <div class="axle-flange flange-left">
-                      <div class="flange-face">
-                        <span class="flange-ring"></span>
-                        <span class="flange-cap"></span>
-                        <span class="flange-bolt bolt-a"></span>
-                        <span class="flange-bolt bolt-b"></span>
-                        <span class="flange-bolt bolt-c"></span>
-                        <span class="flange-bolt bolt-d"></span>
-                        <span class="flange-bolt bolt-e"></span>
-                        <span class="flange-bolt bolt-f"></span>
-                      </div>
-                    </div>
-                    <div class="axle-flange flange-right">
-                      <div class="flange-face">
-                        <span class="flange-ring"></span>
-                        <span class="flange-cap"></span>
-                        <span class="flange-bolt bolt-a"></span>
-                        <span class="flange-bolt bolt-b"></span>
-                        <span class="flange-bolt bolt-c"></span>
-                        <span class="flange-bolt bolt-d"></span>
-                        <span class="flange-bolt bolt-e"></span>
-                        <span class="flange-bolt bolt-f"></span>
-                      </div>
-                    </div>
-                    <div class="casting-ear ear-top">
-                      <div class="ear-hole"></div>
-                    </div>
-                    <div class="casting-ear ear-bottom">
-                      <div class="ear-hole"></div>
-                    </div>
-                    <div class="casting-ear ear-left">
-                      <div class="ear-hole"></div>
-                    </div>
-                    <div class="casting-ear ear-right">
-                      <div class="ear-hole"></div>
-                    </div>
-                    <div class="housing-neck neck-left"></div>
-                    <div class="housing-neck neck-right"></div>
-                    <div class="rib rib-left-1"></div>
-                    <div class="rib rib-left-2"></div>
-                    <div class="rib rib-right-1"></div>
-                    <div class="rib rib-right-2"></div>
-                    <div class="drain-plug"></div>
-                    <div class="fill-plug"></div>
-                    <div class="housing">
-                      <div class="housing-rib rib-top"></div>
-                      <div class="housing-rib rib-bottom"></div>
-                      <div class="cover">
-                        <div class="ao-ring"></div>
-                        <div class="weld-ring"></div>
-                        <div class="wear-ring"></div>
-                        <div class="cast-texture"></div>
-                        <div class="cover-ring">
-                          <div class="machined-ring">
-                            <span class="bolt bolt-1"></span>
-                            <span class="bolt bolt-2"></span>
-                            <span class="bolt bolt-3"></span>
-                            <span class="bolt bolt-4"></span>
-                            <span class="bolt bolt-5"></span>
-                            <span class="bolt bolt-6"></span>
-                            <span class="bolt bolt-7"></span>
-                            <span class="bolt bolt-8"></span>
-                            <span class="bolt bolt-9"></span>
-                            <span class="bolt bolt-10"></span>
-                            <span class="bolt bolt-11"></span>
-                            <span class="bolt bolt-12"></span>
-                            <div class="center-cap"></div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+                <ng-container *ngTemplateOutlet="differentialHousingTpl"></ng-container>
 
                 <div class="wheel-end wheel-end-lower">
                   <div class="bearing-housing">
@@ -1019,37 +372,7 @@
                   </div>
 
                   <div class="wheel-tyres">
-                    <button type="button" class="tyre-node tyre-node-3d front-right-tyre"
-                      [class]="getNodeStatusClass(axle.right.tyre, axle.right.code, axle.right.statusMeta.cssClass)"
-                      [class.clickable]="isPositionClickable(axle.right.tyre, axle.right.code)"
-                      [class.pending]="isPending(axle.right.tyre, axle.right.code)"
-                      (click)="onTyreNodeClick(axle.right.tyre, axle.right.code)">
-                      <span class="tyre-tooltip">
-                        <strong>{{ axle.right.tyre?.tyreNumber || 'Empty' }}</strong>
-                        <span>Position: {{ axle.right.label }}</span>
-                        <span>Status: {{ axle.right.statusMeta.label }}</span>
-                      </span>
-                      <div class="tyre">
-                        <div class="tyre-shoulder top"></div>
-                        <div class="tyre-tread">
-                          @for (col of treadRows; track $index) {
-                          <div class="tread-col">
-                            <span class="groove groove-top"></span>
-                            <span class="groove groove-center"></span>
-                            <span class="groove groove-bottom"></span>
-                          </div>
-                          }
-                        </div>
-                        <div class="tyre-shoulder bottom"></div>
-                      </div>
-                      <div class="tyre-info">
-                        <span class="tyre-code">{{ axle.right.tyre?.tyreNumber || axle.right.label }}</span>
-                        @if (axle.right.tyre && axle.right.tyre['health'] !== undefined && axle.right.tyre['health'] !==
-                        null) {
-                        <span class="health">{{ axle.right.tyre['health'] }}%</span>
-                        }
-                      </div>
-                    </button>
+                    <ng-container *ngTemplateOutlet="tyreNodeTpl; context: { pos: axle.right, extraClass: 'front-right-tyre' }"></ng-container>
                   </div>
                 </div>
               </div>
@@ -1062,12 +385,108 @@
           this container no longer holds any axle-assembly itself.
           ====================================================== -->
             <div class="truck-cab">
-              <div class="local-chassis">
-                <div class="cross-member"><span class="cross-highlight"></span></div>
-                <span class="rail-rivet rivet-upper rivet-left"></span>
-                <span class="rail-rivet rivet-upper rivet-right"></span>
-                <span class="rail-rivet rivet-lower rivet-left"></span>
-                <span class="rail-rivet rivet-lower rivet-right"></span>
+              <ng-container *ngTemplateOutlet="localChassisTpl"></ng-container>
+              <div class="truck-cabin-svg-wrap">
+                <svg class="truck-cabin-svg" viewBox="0 0 200 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <linearGradient id="cabBodyGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#991b1b" />
+                      <stop offset="25%" stop-color="#dc2626" />
+                      <stop offset="65%" stop-color="#ef4444" />
+                      <stop offset="90%" stop-color="#b91c1c" />
+                      <stop offset="100%" stop-color="#7f1d1d" />
+                    </linearGradient>
+                    <linearGradient id="windshieldGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#0f172a" />
+                      <stop offset="40%" stop-color="#1e293b" />
+                      <stop offset="80%" stop-color="#334155" />
+                      <stop offset="100%" stop-color="#0f172a" />
+                    </linearGradient>
+                    <linearGradient id="chromeGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                      <stop offset="0%" stop-color="#94a3b8" />
+                      <stop offset="30%" stop-color="#f8fafc" />
+                      <stop offset="70%" stop-color="#cbd5e1" />
+                      <stop offset="100%" stop-color="#64748b" />
+                    </linearGradient>
+                    <linearGradient id="hoodShadow" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="rgba(0,0,0,0.3)" />
+                      <stop offset="100%" stop-color="rgba(0,0,0,0)" />
+                    </linearGradient>
+                  </defs>
+
+                  <!-- Side Mirror Assemblies -->
+                  <g class="mirror-top">
+                    <path d="M 115 35 L 125 12 L 145 10 L 140 32 Z" fill="#1e293b" />
+                    <rect x="126" y="8" width="18" height="8" rx="2" fill="url(#chromeGrad)" />
+                    <line x1="120" y1="35" x2="130" y2="14" stroke="#475569" stroke-width="2" />
+                  </g>
+                  <g class="mirror-bottom">
+                    <path d="M 115 245 L 125 268 L 145 270 L 140 248 Z" fill="#1e293b" />
+                    <rect x="126" y="264" width="18" height="8" rx="2" fill="url(#chromeGrad)" />
+                    <line x1="120" y1="245" x2="130" y2="266" stroke="#475569" stroke-width="2" />
+                  </g>
+
+                  <!-- Main Outer Cab Shell (Top View Facing Right) -->
+                  <path
+                    d="M 15 42 C 15 35, 25 32, 40 32 L 125 32 C 145 32, 160 38, 175 42 C 185 45, 192 55, 192 70 L 192 210 C 192 225, 185 235, 175 238 C 160 242, 145 248, 125 248 L 40 248 C 25 248, 15 245, 15 238 Z"
+                    fill="url(#cabBodyGrad)" stroke="#7f1d1d" stroke-width="2" />
+
+                  <!-- Rear Wall & Chassis Connection Plate -->
+                  <rect x="10" y="45" width="8" height="190" rx="3" fill="#1e293b" />
+                  <line x1="18" y1="42" x2="18" y2="238" stroke="#450a0a" stroke-width="2" />
+
+                  <!-- Roof Structure Panel -->
+                  <path d="M 25 46 L 115 46 L 118 234 L 25 234 Z" fill="#b91c1c" stroke="#7f1d1d" stroke-width="1.5" />
+                  <!-- Roof Ribs -->
+                  <line x1="35" y1="60" x2="105" y2="60" stroke="#7f1d1d" stroke-width="1.5" />
+                  <line x1="35" y1="80" x2="105" y2="80" stroke="#7f1d1d" stroke-width="1.5" />
+                  <line x1="35" y1="200" x2="105" y2="200" stroke="#7f1d1d" stroke-width="1.5" />
+                  <line x1="35" y1="220" x2="105" y2="220" stroke="#7f1d1d" stroke-width="1.5" />
+
+                  <!-- Sunroof / Escape Hatch -->
+                  <rect x="45" y="105" width="40" height="70" rx="4" fill="#0f172a" stroke="#475569"
+                    stroke-width="1.5" />
+                  <rect x="48" y="108" width="34" height="64" rx="2" fill="#1e293b" />
+
+                  <!-- Roof Amber Marker LEDs (x=116) -->
+                  <circle cx="116" cy="55" r="3.5" fill="#fbbf24" stroke="#d97706" stroke-width="1" />
+                  <circle cx="116" cy="95" r="3.5" fill="#fbbf24" stroke="#d97706" stroke-width="1" />
+                  <circle cx="116" cy="140" r="4" fill="#f59e0b" stroke="#d97706" stroke-width="1" />
+                  <circle cx="116" cy="185" r="3.5" fill="#fbbf24" stroke="#d97706" stroke-width="1" />
+                  <circle cx="116" cy="225" r="3.5" fill="#fbbf24" stroke="#d97706" stroke-width="1" />
+
+                  <!-- Windshield Glass Curve (x = 120 to 148) -->
+                  <path d="M 120 46 C 138 48, 148 65, 148 140 C 148 215, 138 232, 120 234 L 124 140 Z"
+                    fill="url(#windshieldGrad)" stroke="#0f172a" stroke-width="2" />
+
+                  <!-- Windshield Wipers -->
+                  <line x1="124" y1="90" x2="142" y2="105" stroke="#94a3b8" stroke-width="1.5" />
+                  <line x1="124" y1="170" x2="142" y2="185" stroke="#94a3b8" stroke-width="1.5" />
+
+                  <!-- Windshield Glare -->
+                  <path d="M 126 65 L 138 75 L 135 125 L 124 115 Z" fill="#ffffff" opacity="0.18" />
+
+                  <!-- Engine Hood / Bonnet (x = 148 to 188) -->
+                  <path d="M 148 44 C 162 45, 175 48, 185 52 L 188 140 L 185 228 C 175 232, 162 235, 148 236 Z"
+                    fill="url(#cabBodyGrad)" stroke="#7f1d1d" stroke-width="1.5" />
+
+                  <!-- Hood Crease Lines -->
+                  <path d="M 148 100 L 184 105 L 184 175 L 148 180 Z" fill="url(#hoodShadow)" />
+                  <line x1="148" y1="140" x2="186" y2="140" stroke="#7f1d1d" stroke-width="2" />
+                  <line x1="150" y1="85" x2="182" y2="90" stroke="#7f1d1d" stroke-width="1.5" />
+                  <line x1="150" y1="195" x2="182" y2="190" stroke="#7f1d1d" stroke-width="1.5" />
+
+                  <!-- Front Bumper & Chrome Grille (Far Right Edge x = 186..198) -->
+                  <path d="M 186 38 L 194 42 C 197 60, 198 100, 198 140 C 198 180, 197 220, 194 238 L 186 242 Z"
+                    fill="url(#chromeGrad)" stroke="#475569" stroke-width="1.5" />
+
+                  <!-- Front Headlight Lenses -->
+                  <path d="M 184 44 L 194 48 L 193 68 L 184 64 Z" fill="#fef08a" stroke="#ca8a04" stroke-width="1.5" />
+                  <circle cx="188" cy="56" r="3" fill="#ffffff" />
+                  <path d="M 184 216 L 193 212 L 194 232 L 184 236 Z" fill="#fef08a" stroke="#ca8a04"
+                    stroke-width="1.5" />
+                  <circle cx="188" cy="224" r="3" fill="#ffffff" />
+                </svg>
               </div>
             </div>
 
@@ -1077,6 +496,184 @@
       </div>
     </div>
   </div>
+
+  <!-- Reusable Templates for Chassis, Differential & Tyre Nodes -->
+  <ng-template #localChassisTpl>
+    <div class="local-chassis">
+      <div class="cross-member"><span class="cross-highlight"></span></div>
+      <span class="rail-rivet rivet-upper rivet-left"></span>
+      <span class="rail-rivet rivet-upper rivet-right"></span>
+      <span class="rail-rivet rivet-lower rivet-left"></span>
+      <span class="rail-rivet rivet-lower rivet-right"></span>
+    </div>
+  </ng-template>
+
+  <ng-template #differentialHousingTpl>
+    <div class="differential-housing">
+      <div class="differential">
+        <div class="gusset gusset-top-left"></div>
+        <div class="gusset gusset-top-right"></div>
+        <div class="gusset gusset-bottom-left"></div>
+        <div class="gusset gusset-bottom-right"></div>
+        <div class="gusset gusset-left-top"></div>
+        <div class="gusset gusset-left-bottom"></div>
+        <div class="gusset gusset-right-top"></div>
+        <div class="gusset gusset-right-bottom"></div>
+        <div class="web web-left-upper"></div>
+        <div class="web web-left-lower"></div>
+        <div class="web web-right-upper"></div>
+        <div class="web web-right-lower"></div>
+        <div class="cast-rib rib-left"></div>
+        <div class="cast-rib rib-right"></div>
+        <div class="cast-rib rib-top"></div>
+        <div class="cast-rib rib-bottom"></div>
+        <div class="cast-boss boss-top-left"><span class="boss-hole"></span></div>
+        <div class="cast-boss boss-top-right"><span class="boss-hole"></span></div>
+        <div class="cast-boss boss-bottom-left"><span class="boss-hole"></span></div>
+        <div class="cast-boss boss-bottom-right"><span class="boss-hole"></span></div>
+        <div class="cast-web cast-web-left"></div>
+        <div class="cast-web cast-web-right"></div>
+        <div class="housing-highlight highlight-top"></div>
+        <div class="housing-highlight highlight-bottom"></div>
+        <div class="diff-axle-tube tube-left">
+          <div class="tube-transition"></div>
+          <div class="tube-sleeve sleeve-1"></div>
+          <div class="tube-sleeve sleeve-2"></div>
+          <div class="tube-highlight"></div>
+          <div class="tube-weld weld-inner"></div>
+          <div class="tube-weld weld-outer"></div>
+        </div>
+        <div class="diff-axle-tube tube-right">
+          <div class="tube-transition"></div>
+          <div class="tube-sleeve sleeve-1"></div>
+          <div class="tube-sleeve sleeve-2"></div>
+          <div class="tube-highlight"></div>
+          <div class="tube-weld weld-inner"></div>
+          <div class="tube-weld weld-outer"></div>
+        </div>
+        <div class="axle-flange flange-left">
+          <div class="flange-face">
+            <span class="flange-ring"></span>
+            <span class="flange-cap"></span>
+            <span class="flange-bolt bolt-a"></span>
+            <span class="flange-bolt bolt-b"></span>
+            <span class="flange-bolt bolt-c"></span>
+            <span class="flange-bolt bolt-d"></span>
+            <span class="flange-bolt bolt-e"></span>
+            <span class="flange-bolt bolt-f"></span>
+          </div>
+        </div>
+        <div class="axle-flange flange-right">
+          <div class="flange-face">
+            <span class="flange-ring"></span>
+            <span class="flange-cap"></span>
+            <span class="flange-bolt bolt-a"></span>
+            <span class="flange-bolt bolt-b"></span>
+            <span class="flange-bolt bolt-c"></span>
+            <span class="flange-bolt bolt-d"></span>
+            <span class="flange-bolt bolt-e"></span>
+            <span class="flange-bolt bolt-f"></span>
+          </div>
+        </div>
+        <div class="casting-ear ear-top">
+          <div class="ear-hole"></div>
+        </div>
+        <div class="casting-ear ear-bottom">
+          <div class="ear-hole"></div>
+        </div>
+        <div class="casting-ear ear-left">
+          <div class="ear-hole"></div>
+        </div>
+        <div class="casting-ear ear-right">
+          <div class="ear-hole"></div>
+        </div>
+        <div class="housing-neck neck-left"></div>
+        <div class="housing-neck neck-right"></div>
+        <div class="rib rib-left-1"></div>
+        <div class="rib rib-left-2"></div>
+        <div class="rib rib-right-1"></div>
+        <div class="rib rib-right-2"></div>
+        <div class="drain-plug"></div>
+        <div class="fill-plug"></div>
+        <div class="housing">
+          <div class="housing-rib rib-top"></div>
+          <div class="housing-rib rib-bottom"></div>
+          <div class="cover">
+            <div class="ao-ring"></div>
+            <div class="weld-ring"></div>
+            <div class="wear-ring"></div>
+            <div class="cast-texture"></div>
+            <div class="cover-ring">
+              <div class="machined-ring">
+                <span class="bolt bolt-1"></span>
+                <span class="bolt bolt-2"></span>
+                <span class="bolt bolt-3"></span>
+                <span class="bolt bolt-4"></span>
+                <span class="bolt bolt-5"></span>
+                <span class="bolt bolt-6"></span>
+                <span class="bolt bolt-7"></span>
+                <span class="bolt bolt-8"></span>
+                <span class="bolt bolt-9"></span>
+                <span class="bolt bolt-10"></span>
+                <span class="bolt bolt-11"></span>
+                <span class="bolt bolt-12"></span>
+                <div class="center-cap"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+
+  <ng-template #tyreNodeTpl let-pos="pos" let-extraClass="extraClass">
+    <button type="button" class="tyre-node tyre-node-3d"
+      [ngClass]="[extraClass || '', getNodeStatusClass(pos?.tyre, pos?.code || pos?.label, pos?.statusMeta?.cssClass)]"
+      [class.clickable]="isPositionClickable(pos?.tyre, pos?.code || pos?.label)"
+      [class.pending]="isPending(pos?.tyre, pos?.code || pos?.label)"
+      (click)="onTyreNodeClick(pos?.tyre, pos?.code || pos?.label)">
+      <span class="tyre-tooltip">
+        <strong>{{ getNodeLabel(pos?.tyre, pos?.code || pos?.label, 'Empty') }}</strong>
+        <span>Position: {{ pos?.label }}</span>
+        <span>Status: {{ pos?.statusMeta?.label }}</span>
+      </span>
+      <div class="tyre-container">
+        @if (isPending(pos?.tyre, pos?.code || pos?.label)) {
+        <span class="pending-tag">Pending</span>
+        }
+        <div class="tyre-tread-rib top-rib">
+          <span class="tread-groove"></span>
+          <span class="tread-groove"></span>
+          <span class="tread-groove"></span>
+          <span class="tread-groove"></span>
+          <span class="tread-groove"></span>
+        </div>
+        <div class="tyre-body">
+          <div class="tyre-sidewall left-sidewall"></div>
+          <div class="alloy-wheel-hub">
+            <span class="hub-bolt top-left"></span>
+            <span class="hub-bolt top-right"></span>
+            <span class="hub-bolt bottom-left"></span>
+            <span class="hub-bolt bottom-right"></span>
+            <div class="hub-content">
+              <span class="tyre-code">{{ getNodeLabel(pos?.tyre, pos?.code || pos?.label, pos?.label) }}</span>
+              @if (pos?.tyre && pos?.tyre['health'] !== undefined && pos?.tyre['health'] !== null) {
+              <span class="health-tag">{{ pos?.tyre['health'] }}%</span>
+              }
+            </div>
+          </div>
+          <div class="tyre-sidewall right-sidewall"></div>
+        </div>
+        <div class="tyre-tread-rib bottom-rib">
+          <span class="tread-groove"></span>
+          <span class="tread-groove"></span>
+          <span class="tread-groove"></span>
+          <span class="tread-groove"></span>
+          <span class="tread-groove"></span>
+        </div>
+      </div>
+    </button>
+  </ng-template>
 
   <p-dialog header="Receipt Tyre" [(visible)]="receiptDialogVisible" [modal]="true" [style]="{ width: '420px' }"
     [closable]="!submittingReceipt()" (onHide)="closeReceiptDialog()">
@@ -1093,8 +690,8 @@
       <div class="field">
         <label>Inventory Status <span class="text-red-500">*</span></label>
         <app-lazy-dropdown [endpoint]="inventoryStatusEndpoint" [payload]="inventoryStatusPayload"
-          optionLabel="nameCode" optionValue="id" labelField="nameCode"
-          placeholder="Select Inventory Status" [value]="receiptForm.get('inventoryStatusId')?.value"
+          optionLabel="nameCode" optionValue="id" labelField="nameCode" placeholder="Select Inventory Status"
+          [value]="receiptForm.get('inventoryStatusId')?.value"
           [selectedOptionData]="selectedReceiptInventoryStatusOption()"
           (valueChange)="onReceiptInventoryStatusChange($event)"
           (optionSelect)="onReceiptInventoryStatusSelect($event)">
@@ -1132,8 +729,8 @@
         @if (issueDropdownVisible()) {
         <app-lazy-dropdown [endpoint]="tyreMasterEndpoint" [payload]="tyreMasterDropdownPayload()"
           [responseTransform]="tyreMasterTransform" optionLabel="tyreNumber" optionValue="id" labelField="tyreNumber"
-          placeholder="Select Tyre" [value]="selectedTyreIdForIssue()"
-          [selectedOptionData]="selectedTyreForIssue()" (optionSelect)="onIssueTyreSelect($event)">
+          placeholder="Select Tyre" [value]="selectedTyreIdForIssue()" [selectedOptionData]="selectedTyreForIssue()"
+          (optionSelect)="onIssueTyreSelect($event)">
         </app-lazy-dropdown>
         }
       </div>

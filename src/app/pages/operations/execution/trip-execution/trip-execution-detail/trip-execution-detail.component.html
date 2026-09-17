@@ -460,7 +460,7 @@
               <tr>
                 <th class="p-2 w-8 text-center">#</th>
                 <th class="p-2 w-28">{{ t('label.cnNumber', 'CN Number') }}</th>
-                <th class="p-2 w-28">{{ t('label.ghuSl', 'GHU Sl.') }}</th>
+                <th class="p-2 w-28">{{ t('label.ghuSl', 'GHU #') }}</th>
                 <th class="p-2">{{ t('label.ghuNameCode', 'GHU Name/Code') }}</th>
                 <th class="p-2 w-16 text-center">{{ t('label.type', 'Type') }}</th>
                 <th class="p-2 w-16 text-center">{{ t('label.actions', 'Actions') }}</th>
@@ -503,10 +503,10 @@
                   </td>
                   <td class="p-2">
                     <input pInputText type="text" [(ngModel)]="exRow.ghuSl" [ngModelOptions]="{standalone: true}"
-                      [placeholder]="t('placeholder.enterGhuSl', 'GHU Sl.')" class="p-inputtext-sm w-full text-xs py-1"
+                      [placeholder]="t('placeholder.enterGhuSl', 'GHU #')" class="p-inputtext-sm w-full text-xs py-1"
                       [ngClass]="{ 'border-red-500 text-red-700 bg-red-50': isDuplicateGhuSl(exRow) }" />
                     <small *ngIf="isDuplicateGhuSl(exRow)" class="text-red-500 block text-[10px] leading-tight mt-0.5">
-                      {{ t('errorMessages.duplicateGhuSlSimple', 'Duplicate GHU Sl.') }}
+                      {{ t('errorMessages.duplicateGhuSlSimple', 'Duplicate GHU #') }}
                     </small>
                   </td>
                   <td class="p-2">
@@ -616,7 +616,7 @@
           <thead class="bg-gray-100 text-gray-800 sticky top-0 z-10 border-b">
             <tr>
               <th class="p-2 w-8 text-center"></th>
-              <th class="p-2 w-32">{{ t('label.ghuSl', 'GHU Sl.') }}</th>
+              <th class="p-2 w-32">{{ t('label.ghuSl', 'GHU #') }}</th>
               <th class="p-2">{{ t('label.ghuNameCode', 'GHU Name/Code') }}</th>
               <th class="p-2 w-16 text-center">{{ t('label.type', 'Type') }}</th>
               <th class="p-2 w-16 text-center">{{ t('label.actions', 'Actions') }}</th>
@@ -650,10 +650,10 @@
                 <td class="p-2 text-center text-amber-700 font-bold">+{{ idx + 1 }}</td>
                 <td class="p-2">
                   <input pInputText type="text" [(ngModel)]="exRow.ghuSl" [ngModelOptions]="{standalone: true}"
-                    [placeholder]="t('placeholder.enterGhuSl', 'GHU Sl.')" class="p-inputtext-sm w-full text-xs py-1"
+                    [placeholder]="t('placeholder.enterGhuSl', 'GHU #')" class="p-inputtext-sm w-full text-xs py-1"
                     [ngClass]="{ 'border-red-500 text-red-700 bg-red-50': isDuplicateGhuSl(exRow) }" />
                   <small *ngIf="isDuplicateGhuSl(exRow)" class="text-red-500 block text-[10px] leading-tight mt-0.5">
-                    {{ t('errorMessages.duplicateGhuSlSimple', 'Duplicate GHU Sl.') }}
+                    {{ t('errorMessages.duplicateGhuSlSimple', 'Duplicate GHU #') }}
                   </small>
                 </td>
                 <td class="p-2">
@@ -977,7 +977,7 @@
     <ng-template pTemplate="header">
       <tr>
         <th>{{ t('labels.cnNumber', 'CN Number') }}</th>
-        <th>{{ t('labels.ghuSl', 'GHU Sl.') }}</th>
+        <th>{{ t('labels.ghuSl', 'GHU #') }}</th>
         <th>{{ t('labels.ghuName', 'GHU Name') }}</th>
       </tr>
     </ng-template>

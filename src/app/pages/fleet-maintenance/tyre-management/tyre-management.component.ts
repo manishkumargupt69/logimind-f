@@ -3,7 +3,6 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { finalize } from 'rxjs';
 import { DialogModule } from 'primeng/dialog';
-import { CalendarModule } from 'primeng/calendar';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { ButtonModule } from 'primeng/button';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
@@ -40,6 +39,7 @@ interface VehicleDetail {
   controllingLocationId?: string | null;
   controllingLocation?: { nameCode?: string | null } | null;
   currentTyres?: TyreDetail[];
+  ownershipType?: string;
   [key: string]: unknown;
 }
 
@@ -136,7 +136,7 @@ const OTHER_STATUS_META: TyreStatusMeta = { cssClass: 'status-other', label: 'Ot
 @Component({
   selector: 'app-tyre-management',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, DatePicker, FormsModule, LazyDropdownComponent, DialogModule, CalendarModule, InputNumberModule, ButtonModule, DropdownModule],
+  imports: [CommonModule, ReactiveFormsModule, DatePicker, FormsModule, LazyDropdownComponent, DialogModule, InputNumberModule, ButtonModule, DropdownModule],
   templateUrl: './tyre-management.component.html',
   styleUrl: './tyre-management.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -150,14 +150,55 @@ export class TyreManagementComponent {
   readonly vehiclePayload = {
     sortBy: 'vehicleNumber',
     sortOrder: 'asc',
-    select: { id: true, vehicleNumber: true, controllingLocationId: true, totalKilometer: true }
+    filters: { ownershipType: "Own" },
+    select: { id: true, vehicleNumber: true, controllingLocationId: true, totalKilometer: true, ownershipType: true }
   };
   readonly vehicleTotalKilometer = signal<number | null>(null);
   readonly selectedVehicle = signal<VehicleOption | null>(null);
   readonly selectedVehicleId = signal<string | null>(null);
   readonly vehicleDetail = signal<VehicleDetail | null>(null);
   readonly loading = signal(false);
-  readonly treadRows = Array.from({ length: 9 });
+
+  readonly summaryVehicleNumber = computed<string>(() => {
+    return this.vehicleDetail()?.vehicleNumber || this.selectedVehicle()?.vehicleNumber || '';
+  });
+
+  readonly summaryLocation = computed<string>(() => {
+    return this.vehicleDetail()?.controllingLocation?.nameCode || this.commonLocationOption()?.nameCode || 'N/A';
+  });
+
+  readonly summaryOwnership = computed<string>(() => {
+    return this.vehicleDetail()?.ownershipType || 'Own';
+  });
+
+  readonly summaryTotalKm = computed<string>(() => {
+    const km = this.vehicleTotalKilometer() ?? this.vehicleDetail()?.totalKilometer;
+    return km != null ? `${km.toLocaleString()} KM` : 'N/A';
+  });
+
+  readonly summaryTotalTyres = computed<number>(() => {
+    return this.vehicleDetail()?.totalTyres ?? 0;
+  });
+
+  readonly summaryRunningTyres = computed<number>(() => {
+    return this.vehicleDetail()?.noOfTyresWithoutStepney ?? 0;
+  });
+
+  readonly summaryStepneyTyres = computed<number>(() => {
+    return this.vehicleDetail()?.noOfStepney ?? 0;
+  });
+
+  readonly summaryInstalledTyres = computed<number>(() => {
+    const tyres = this.vehicleDetail()?.currentTyres;
+    if (!Array.isArray(tyres)) return 0;
+    return tyres.filter((t) => t && t.tyreNumber && t.tyreNumber.trim().length > 0).length;
+  });
+
+  readonly summaryEmptyTyres = computed<number>(() => {
+    const total = this.summaryTotalTyres();
+    const installed = this.summaryInstalledTyres();
+    return Math.max(0, total - installed);
+  });
   private readonly fleetMaintenanceService = inject(FleetMaintenanceService);
   private readonly fb = inject(FormBuilder);
   readonly actionMode = signal<ActionMode>(null);
@@ -511,6 +552,7 @@ export class TyreManagementComponent {
     ...Object.values(TYRE_STATUS_META).filter(
       (meta, index, all) => all.findIndex((m) => m.label === meta.label) === index
     ),
+    { cssClass: 'status-pending', label: 'Pending', legendColor: '#818cf8' },
     EMPTY_STATUS_META,
     OTHER_STATUS_META
   ];
@@ -520,6 +562,8 @@ export class TyreManagementComponent {
     this.selectedVehicleId.set(option?.id ?? null);
     this.vehicleDetail.set(null);
     this.vehicleTotalKilometer.set(option?.totalKilometer ?? null);
+    this.pendingIssueItems.set([]);
+    this.pendingReceiptItems.set([]);
 
     if (!option?.id) return;
     this.loadVehicleDetail(option.id);
@@ -657,13 +701,13 @@ export class TyreManagementComponent {
       .pipe(finalize(() => this.submittingReceipt.set(false)))
       .subscribe({
         next: (response: any) => {
-          this.utilityService.showWarn(response?.message);
+          this.utilityService.showSuccess(response?.message || 'Tyres receipted successfully');
           this.pendingReceiptItems.set([]);
           this.loadVehicleDetail(vehicleId);
           this.onHandInventoryRefreshTick.update((v) => v + 1);
         },
         error: (err: any) => {
-          this.utilityService.showWarn(err?.error?.message);
+          this.utilityService.showError(err?.error?.message || 'Failed to receipt tyres');
         }
       });
   }
@@ -705,9 +749,6 @@ export class TyreManagementComponent {
     return !tyre;
   }
 
-  isClickable(tyre: TyreDetail | null): boolean {
-    return this.isIssued(tyre) || this.isEmpty(tyre);
-  }
   isPositionClickable(tyre: TyreDetail | null, positionCode: string): boolean {
     const mode = this.actionMode();
     if (mode === 'issue') {
@@ -1003,13 +1044,13 @@ export class TyreManagementComponent {
       .pipe(finalize(() => this.submittingIssue.set(false)))
       .subscribe({
         next: (res: any) => {
-          this.utilityService.showWarn(res?.message);
+          this.utilityService.showSuccess(res?.message || 'Tyres issued successfully');
           this.pendingIssueItems.set([]);
           this.loadVehicleDetail(vehicleId);
           this.onHandInventoryRefreshTick.update((v) => v + 1);
         },
         error: (err: any) => {
-          this.utilityService.showWarn(err?.error?.message);
+          this.utilityService.showError(err?.error?.message || 'Failed to issue tyres');
         }
       });
   }
@@ -1059,12 +1100,15 @@ export class TyreManagementComponent {
     this.fleetMaintenanceService.issuedTyre(payload)
       .pipe(finalize(() => this.submittingIssue.set(false)))
       .subscribe({
-        next: () => {
+        next: (res: any) => {
+          this.utilityService.showSuccess(res?.message || 'Tyre issued successfully');
           this.closeIssueDialog();
           this.loadVehicleDetail(vehicleId);
           this.onHandInventoryRefreshTick.update((v) => v + 1);
         },
-        error: () => { }
+        error: (err: any) => {
+          this.utilityService.showError(err?.error?.message || 'Failed to issue tyre');
+        }
       });
   }
 }

@@ -272,20 +272,20 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     { key: 'cnNumber', header: 'CN Number', minWidth: '120px' },
     { key: 'totalPackages', header: 'Total Packages', minWidth: '120px', align: 'center' },
     { key: 'ghuName', header: 'GHU Name', minWidth: '200px' },
-    { key: 'ghuSl', header: 'GHU Sl.', minWidth: '150px' }
+    { key: 'ghuSl', header: 'GHU #', minWidth: '150px' }
   ];
 
   ghuPendingColumns: SortableFilterColumn[] = [
     { key: 'checkbox', type: 'checkbox', showHeaderCheckbox: true, header: '', minWidth: '50px', align: 'center', sortable: false, filterable: false },
     { key: 'ghuNameCode', header: 'GHU Name', minWidth: '180px' },
-    { key: 'ghuNumber', header: 'GHU Sl.', minWidth: '120px' },
+    { key: 'ghuNumber', header: 'GHU #', minWidth: '120px' },
     { key: 'cnNumber', header: 'CN Number', minWidth: '120px' }
   ];
 
   ghuScannedColumns: SortableFilterColumn[] = [
     { key: 'checkbox', type: 'checkbox', showHeaderCheckbox: true, header: '', minWidth: '110px', align: 'left', sortable: false, filterable: false },
     { key: 'ghuNameCode', header: 'GHU Name', minWidth: '180px' },
-    { key: 'ghuNumber', header: 'GHU Sl.', minWidth: '120px' },
+    { key: 'ghuNumber', header: 'GHU #', minWidth: '120px' },
     { key: 'cnNumber', header: 'CN Number', minWidth: '120px' }
   ];
   
@@ -1189,6 +1189,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
   }
 
   onHandheldScanEntry(): void {
+    if (this.tripTranshipment?.visible) return;
     const input = this.ghuScanInput().trim();
     if (!input) return;
     const mode = this.ghuViewMode();
@@ -2591,14 +2592,14 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
       const emptyExcess = this.excessGhuRows().find(r => !r.ghuSl?.trim() || (!r.ghuName?.trim() && !r.ghuId));
       if (emptyExcess) {
         this.utilityService.showWarn(
-          this.t('errorMessages.fillExcessGhuDetails', 'Please fill GHU Sl. and GHU Name for all extra GHU rows.')
+          this.t('errorMessages.fillExcessGhuDetails', 'Please fill GHU # and GHU Name for all extra GHU rows.')
         );
         return false;
       }
 
       const duplicateExcess = this.excessGhuRows().find(r => this.isDuplicateGhuSl(r));
       if (duplicateExcess) {
-        const rawMsg = this.t('errorMessages.duplicateGhuSl', `Duplicate GHU Sl. No. '${duplicateExcess.ghuSl}' is not allowed for CN '${duplicateExcess.cnNumber}'.`);
+        const rawMsg = this.t('errorMessages.duplicateGhuSl', `Duplicate GHU # '${duplicateExcess.ghuSl}' is not allowed for CN '${duplicateExcess.cnNumber}'.`);
         const formattedMsg = rawMsg
           .replace('{ghuSl}', duplicateExcess.ghuSl)
           .replace('{cnNumber}', duplicateExcess.cnNumber);
@@ -3461,6 +3462,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
   }
 
   private handleScan(serial: string): void {
+    if (this.tripTranshipment?.visible) return;
     if (!serial) return;
     this.scanQueue.push(serial.trim());
     if (!this.isProcessingScan) {
