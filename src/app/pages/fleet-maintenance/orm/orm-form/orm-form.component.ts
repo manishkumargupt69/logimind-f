@@ -32,9 +32,11 @@ import { DividerModule } from 'primeng/divider';
 import { TableModule } from 'primeng/table';
 import { TooltipModule } from 'primeng/tooltip';
 import { AutoCompleteModule } from 'primeng/autocomplete';
+import { SelectModule } from 'primeng/select';
 
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { FileUploadComponent } from '@/shared/components/file-upload/file-upload.component';
+import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { FleetMaintenanceService } from '../../fleet-maintenance.service';
 import { UtilityService } from '@/layout/service/utility.service';
@@ -42,6 +44,7 @@ import { ApiClientService } from '@/core/api/api-client.service';
 
 import {
   CITY_ENDPOINTS,
+  INVENTORY_STATUS_ENDPOINTS,
   ITEM_ENDPOINTS,
   ITEM_GROUP_ENDPOINTS,
   ITEM_SUB_GROUP_ENDPOINTS,
@@ -50,9 +53,13 @@ import {
   LONGITUDE_LATITUDE_ENDPOINTS,
   PROCESS_LEVEL_ENDPOINTS,
   QUICK_CODE_ENDPOINTS,
+  STOCK_STATUS_ENDPOINTS,
+  STORE_ENDPOINTS,
+  TRIP_ADVANCE_REQUEST_ENDPOINTS,
   TRIPSHEET_ENDPOINTS,
   USER_ENDPOINTS,
   VEHICLE_ENDPOINTS,
+  VENDOR_ENDPOINTS,
 } from '@/apiEndPoint';
 
 
@@ -75,6 +82,33 @@ const DETAIL_PAYLOAD = {
         qty: true,
         lineNo: true,
         oldPartsReturnRequired: true,
+        locationId: true,
+        storeId: true,
+        stockStatusId: true,
+        inventoryStatusId: true,
+        location: {
+          select: {
+            id: true,
+            nameCode: true,
+            locationName: true
+          }
+        },
+        store: {
+          select: {
+            id: true,
+            storeName: true
+          }
+        },
+        stockStatus: {
+          select: {
+            nameCode: true
+          }
+        },
+        inventoryStatus: {
+          select: {
+            nameCode: true
+          }
+        },
         itemSubGroup: { select: { nameCode: true, id: true } },
         itemGroup: { select: { nameCode: true, id: true } },
         item: { select: { nameCode: true, id: true } },
@@ -130,8 +164,10 @@ const DETAIL_PAYLOAD = {
     TableModule,
     TooltipModule,
     AutoCompleteModule,
+    SelectModule,
     LazyDropdownComponent,
     FileUploadComponent,
+    SortableFilterTableComponent,
   ],
   templateUrl: './orm-form.component.html',
   styleUrl: './orm-form.component.scss',
@@ -183,7 +219,6 @@ export class OrmFormComponent implements OnInit, OnChanges {
   nearestCitySelectedData: any = null;
   ormNatureSelectedData: any = null;
 
-  // ─── Endpoint constants (only endpoints for lazy-dropdown) ─────────────────────
   readonly ENDPOINTS = {
     tripSheet: TRIPSHEET_ENDPOINTS.GET_ALL,
     vehicle: VEHICLE_ENDPOINTS.GET_ALL,
@@ -196,6 +231,24 @@ export class OrmFormComponent implements OnInit, OnChanges {
     itemGroup: ITEM_GROUP_ENDPOINTS.GET_ALL,
     itemSubGroup: ITEM_SUB_GROUP_ENDPOINTS.GET_ALL,
     item: ITEM_ENDPOINTS.GET_ALL,
+    vendor: VENDOR_ENDPOINTS.GET_ALL,
+    location: LOCATION_ENDPOINTS.GET_ALL,
+    store: STORE_ENDPOINTS.GET_ALL,
+    stockStatus: STOCK_STATUS_ENDPOINTS.GET_ALL,
+    inventoryStatus: INVENTORY_STATUS_ENDPOINTS.GET_ALL,
+  };
+
+  paidToVendorSelectedData: any = null;
+
+  readonly yesNoOptions = [
+    { label: this.t('common.yes', 'Yes'), value: true },
+    { label: this.t('common.no', 'No'), value: false },
+  ];
+
+  readonly vendorPayload = {
+    sortBy: 'nameCode',
+    sortOrder: 'asc',
+    select: { id: true, nameCode: true, name: true },
   };
 
   // ─── Payload builders ─────────────────────────────────────────────────────
@@ -293,18 +346,42 @@ export class OrmFormComponent implements OnInit, OnChanges {
 
   readonly itemGroupPayload = { sortBy: 'nameCode', sortOrder: 'asc' };
 
+  readonly locationPayload = {
+    sortBy: 'nameCode',
+    sortOrder: 'asc',
+    select: { id: true, nameCode: true, locationName: true },
+  };
+
+  partStorePayload: any = {
+    sortBy: 'storeName',
+    sortOrder: 'asc',
+    select: { id: true, storeName: true },
+    filters: { locationId: '__NONE__' },
+  };
+
+  readonly stockStatusPayload = {
+    sortBy: 'nameCode',
+    sortOrder: 'asc',
+    select: { id: true, nameCode: true, status: true, code: true },
+  };
+
+  readonly inventoryStatusPayload = {
+    sortBy: 'nameCode',
+    sortOrder: 'asc',
+    select: { id: true, nameCode: true, usable: true },
+  };
+
+  partItemSubGroupPayload: any = { sortBy: 'nameCode', sortOrder: 'asc' };
+  partItemPayload: any = { sortBy: 'nameCode', sortOrder: 'asc', select: { id: true, nameCode: true } };
+
+  partsTableData: any[] = [];
+  partsTableColumns: SortableFilterColumn[] = [];
+  editingPartIndex: number | null = null;
+  partForm!: FormGroup;
+
   // ─── Dynamic payloads (rebuilt when parent changes) ───────────────────────
   supervisorPayload: any = {};
   workItemPayload: any = {};
-
-  // ─── Per-row payloads for parts table ────────────────────────────────────
-  partRowPayloads: Array<{
-    itemSubGroupPayload: any;
-    itemPayload: any;
-    itemSubGroupSelectedData: any;
-    itemSelectedData: any;
-    itemGroupSelectedData: any;
-  }> = [];
 
   // ─── Response transforms ─────────────────────────────────────────────────
   readonly tripSheetTransform = (res: any): any[] => {
@@ -372,6 +449,8 @@ export class OrmFormComponent implements OnInit, OnChanges {
 
   ngOnInit(): void {
     this.initForm();
+    this.initPartForm();
+    this.initPartsTableColumns();
     this.loadORMNature();
     this.readNavigationState();
     this.rebuildWorkGroupPayload();
@@ -396,6 +475,8 @@ export class OrmFormComponent implements OnInit, OnChanges {
       } else {
         this.form.reset();
         this.partsArray.clear();
+        this.resetPartForm();
+        this.syncPartsTableData();
         this.cdr.markForCheck();
       }
     }
@@ -433,10 +514,23 @@ export class OrmFormComponent implements OnInit, OnChanges {
       lat: [null],
       lng: [null],
       approxAmount: [null, Validators.required],
+      approvedAmount: [{ value: 0, disabled: true }],
       driverComments: [''],
       fleetSupervisorRemarks: [''],
       maintenanceSupervisorRemarks: [''],
       remark: [''],
+
+      // Payment & Vendor Details
+      paidByDriver: [false, Validators.required],
+      tripAdvRequestNo: [{ value: '', disabled: true }],
+      tripAdvStatus: [{ value: '', disabled: true }],
+      registeredVendor: [true],
+      paidToVendorId: [null],
+      vendorName: [''],
+      vendorAddress: [''],
+      vendorContactNo: [''],
+      vendorEmail: [''],
+      paidAmount: [null],
 
       // Attachments (managed via file-upload component)
       attachments: [[]],
@@ -444,6 +538,8 @@ export class OrmFormComponent implements OnInit, OnChanges {
       // Parts
       parts: this.fb.array([]),
     });
+
+    this.updatePaymentValidators();
 
     // Setup location search debouncing
     this.locationSearchSubject
@@ -642,14 +738,10 @@ export class OrmFormComponent implements OnInit, OnChanges {
         const itemGroupId = igRes?.data?.data?.[0]?.id || igRes?.data?.[0]?.id;
         if (itemGroupId) {
           this.defaultItemGroupId = itemGroupId;
-
-          // If any empty part row was added before this loaded, update it
-          this.partsArray.controls.forEach((ctrl, i) => {
-            if (!ctrl.get('itemGroupId')?.value) {
-              ctrl.get('itemGroupId')?.setValue(this.defaultItemGroupId);
-              this.partRowPayloads[i].itemSubGroupPayload = this.buildItemSubGroupPayload(this.defaultItemGroupId);
-            }
-          });
+          this.rebuildPartItemSubGroupPayload(this.defaultItemGroupId);
+          if (this.partForm && !this.partForm.get('itemGroupId')?.value) {
+            this.partForm.patchValue({ itemGroupId: this.defaultItemGroupId });
+          }
           this.cdr.markForCheck();
         }
       }
@@ -905,38 +997,99 @@ export class OrmFormComponent implements OnInit, OnChanges {
       lat: data.lat ?? null,
       lng: data.lng ?? null,
       approxAmount: data.approxAmount ?? null,
+      approvedAmount: data.approvedAmount ?? 0,
       driverComments: data.driverComments || '',
       fleetSupervisorRemarks: data.fleetSupervisorRemarks || '',
       maintenanceSupervisorRemarks: data.maintenanceSupervisorRemarks || '',
       remark: data.remark || '',
+
+      paidByDriver: typeof data.paidByDriver === 'boolean' ? data.paidByDriver : false,
+      registeredVendor: typeof data.registeredVendor === 'boolean'
+        ? data.registeredVendor
+        : (typeof data.isVendorRegister === 'boolean' ? data.isVendorRegister : (data.paidToVendorId ? true : false)),
+      paidToVendorId: data.paidToVendorId || data.paidToVendor?.id || null,
+      vendorName: data.vendorName || '',
+      vendorAddress: data.vendorAddress || '',
+      vendorContactNo: data.vendorContactNo || data.vendorPhone || '',
+      vendorEmail: data.vendorEmail || '',
+      paidAmount: data.paidAmount ?? null,
+      tripAdvRequestNo: data.tripAdvRequestNo || data.advanceRequestNo || data.tripAdvanceRequest?.advanceRequestNo || data.tripAdvance?.advanceRequestNo || '',
+      tripAdvStatus: data.tripAdvStatus || data.tripAdvanceStatus || data.tripAdvanceRequest?.status?.codeValue || data.tripAdvance?.status?.codeValue || data.tripAdvanceRequest?.status || '',
     });
+
+    const vId = data.paidToVendorId || data.paidToVendor?.id;
+    if (vId) {
+      this.paidToVendorSelectedData = data.paidToVendor
+        ? { id: vId, nameCode: data.paidToVendor.nameCode || data.paidToVendor.name || '' }
+        : { id: vId, nameCode: '' };
+
+      if (!this.paidToVendorSelectedData?.nameCode) {
+        this.apiClient.post<any>(VENDOR_ENDPOINTS.GET_ALL, {
+          filters: { id: vId },
+          limit: 1,
+          select: { id: true, nameCode: true, name: true }
+        }).subscribe({
+          next: (res: any) => {
+            const v = res?.data?.data?.[0] || res?.data?.[0];
+            if (v) {
+              this.paidToVendorSelectedData = { id: v.id, nameCode: v.nameCode || v.name || '' };
+              this.cdr.markForCheck();
+            }
+          }
+        });
+      }
+    } else {
+      this.paidToVendorSelectedData = null;
+    }
+
+    if (data.paidByDriver && !this.form.get('tripAdvRequestNo')?.value) {
+      this.loadTripAdvanceInfo();
+    }
+
+    this.updatePaymentValidators();
 
     // Patch parts array
     const partsArray = this.form.get('parts') as FormArray;
     partsArray.clear();
-    this.partRowPayloads = [];
-    this.editingRowIndex = null;
+    this.editingPartIndex = null;
+    this.resetPartForm();
     if (Array.isArray(data.parts)) {
       data.parts.forEach((p: any) => {
         const itemGroupId = p.itemGroup?.id || p.itemGroupId || null;
         const itemSubGroupId = p.itemSubGroup?.id || p.itemSubGroupId || null;
         const itemId = p.item?.id || p.itemId || null;
-        partsArray.push(this.buildPartRow(itemGroupId, itemSubGroupId, itemId, p.qty, !!p.oldPartsReturnRequired));
-        this.partRowPayloads.push({
-          itemSubGroupPayload: this.buildItemSubGroupPayload(itemGroupId),
-          itemPayload: this.buildItemPayload(itemSubGroupId),
-          itemSubGroupSelectedData: p.itemSubGroup
-            ? { id: p.itemSubGroup.id, nameCode: p.itemSubGroup.nameCode }
-            : null,
-          itemSelectedData: p.item
-            ? { id: p.item.id, nameCode: p.item.nameCode }
-            : null,
-          itemGroupSelectedData: p.itemGroup
-            ? { id: p.itemGroup.id, nameCode: p.itemGroup.nameCode }
-            : null,
-        });
+        const locationId = p.location?.id || p.locationId || null;
+        const storeId = p.store?.id || p.storeId || null;
+        const stockStatusId = p.stockStatus?.id || p.stockStatusId || null;
+        const inventoryStatusId = p.inventoryStatus?.id || p.inventoryStatusId || null;
+        const stockStatusNameCode = p.stockStatus?.nameCode || p.stockStatusName || '';
+        const inventoryStatusNameCode = p.inventoryStatus?.nameCode || p.inventoryStatusName || '';
+
+        partsArray.push(
+          this.buildPartRow({
+            itemGroupId,
+            itemSubGroupId,
+            itemId,
+            locationId,
+            storeId,
+            stockStatusId,
+            inventoryStatusId,
+            qty: p.qty,
+            oldPartsReturnRequired: p.oldPartsReturnRequired !== undefined ? p.oldPartsReturnRequired : true,
+            itemGroupOption: p.itemGroup ? { id: p.itemGroup.id, nameCode: p.itemGroup.nameCode } : null,
+            itemSubGroupOption: p.itemSubGroup ? { id: p.itemSubGroup.id, nameCode: p.itemSubGroup.nameCode } : null,
+            itemOption: p.item ? { id: p.item.id, nameCode: p.item.nameCode || p.item.itemName } : null,
+            locationOption: p.location ? { id: p.location.id, nameCode: p.location.nameCode || p.location.locationName } : (locationId ? { id: locationId, nameCode: p.locationName || locationId } : null),
+            storeOption: p.store ? { id: p.store.id, storeName: p.store.storeName } : (storeId ? { id: storeId, storeName: p.storeName || storeId } : null),
+            stockStatusOption: p.stockStatus ? { id: stockStatusId, nameCode: stockStatusNameCode } : (stockStatusId ? { id: stockStatusId, nameCode: stockStatusNameCode || stockStatusId } : null),
+            inventoryStatusOption: p.inventoryStatus ? { id: inventoryStatusId, nameCode: inventoryStatusNameCode } : (inventoryStatusId ? { id: inventoryStatusId, nameCode: inventoryStatusNameCode || inventoryStatusId } : null),
+            stockStatus: p.stockStatus ? { nameCode: stockStatusNameCode } : (stockStatusNameCode ? { nameCode: stockStatusNameCode } : null),
+            inventoryStatus: p.inventoryStatus ? { nameCode: inventoryStatusNameCode } : (inventoryStatusNameCode ? { nameCode: inventoryStatusNameCode } : null),
+          })
+        );
       });
     }
+    this.syncPartsTableData();
 
     // Existing attachments
     if (Array.isArray(data.attachments)) {
@@ -957,252 +1110,350 @@ export class OrmFormComponent implements OnInit, OnChanges {
     }
   }
 
-  // ─── Dynamic dropdown handlers & Parts Table Management ────────────────────
-  editingRowIndex: number | null = null;
+  onPaidByDriverChange(val: boolean): void {
+    if (val === true) {
+      this.form.patchValue({
+        paidToVendorId: null,
+        vendorName: '',
+        vendorAddress: '',
+        vendorContactNo: '',
+        vendorEmail: '',
+        paidAmount: null,
+      });
+      this.paidToVendorSelectedData = null;
+      this.loadTripAdvanceInfo();
+    } else if (val === false) {
+      this.form.patchValue({
+        tripAdvRequestNo: '',
+        tripAdvStatus: '',
+      });
+      if (this.form.get('registeredVendor')?.value === null || this.form.get('registeredVendor')?.value === undefined) {
+        this.form.patchValue({ registeredVendor: true });
+      }
+    }
+    this.updatePaymentValidators();
+    this.cdr.markForCheck();
+  }
 
+  onVendorRegisterChange(val: boolean): void {
+    if (val === true) {
+      this.form.patchValue({
+        vendorName: '',
+        vendorAddress: '',
+        vendorContactNo: '',
+        vendorEmail: '',
+      });
+    } else if (val === false) {
+      this.form.patchValue({
+        paidToVendorId: null,
+      });
+      this.paidToVendorSelectedData = null;
+    }
+    this.updatePaymentValidators();
+    this.cdr.markForCheck();
+  }
+
+  onVendorSelect(option: any): void {
+    this.paidToVendorSelectedData = option;
+    this.form.patchValue({
+      paidToVendorId: option?.id ?? null,
+    });
+    this.cdr.markForCheck();
+  }
+
+  private updatePaymentValidators(): void {
+    const paidByDriver = this.form?.get('paidByDriver')?.value;
+    const registeredVendor = this.form?.get('registeredVendor')?.value;
+
+    const paidToVendorIdCtrl = this.form?.get('paidToVendorId');
+    const vendorNameCtrl = this.form?.get('vendorName');
+    const vendorAddressCtrl = this.form?.get('vendorAddress');
+    const vendorContactNoCtrl = this.form?.get('vendorContactNo');
+    const vendorEmailCtrl = this.form?.get('vendorEmail');
+    const paidAmountCtrl = this.form?.get('paidAmount');
+
+    if (paidByDriver === true) {
+      paidToVendorIdCtrl?.clearValidators();
+      vendorNameCtrl?.clearValidators();
+      vendorAddressCtrl?.clearValidators();
+      vendorContactNoCtrl?.clearValidators();
+      vendorEmailCtrl?.clearValidators();
+      paidAmountCtrl?.clearValidators();
+    } else if (paidByDriver === false) {
+      paidAmountCtrl?.setValidators([Validators.required, Validators.min(0)]);
+      if (registeredVendor === true) {
+        paidToVendorIdCtrl?.setValidators([Validators.required]);
+        vendorNameCtrl?.clearValidators();
+        vendorAddressCtrl?.clearValidators();
+        vendorContactNoCtrl?.clearValidators();
+        vendorEmailCtrl?.clearValidators();
+      } else if (registeredVendor === false) {
+        paidToVendorIdCtrl?.clearValidators();
+        vendorNameCtrl?.setValidators([Validators.required]);
+        vendorAddressCtrl?.setValidators([Validators.required]);
+        vendorContactNoCtrl?.setValidators([Validators.required]);
+        vendorEmailCtrl?.clearValidators();
+      } else {
+        paidToVendorIdCtrl?.clearValidators();
+        vendorNameCtrl?.clearValidators();
+        vendorAddressCtrl?.clearValidators();
+        vendorContactNoCtrl?.clearValidators();
+        vendorEmailCtrl?.clearValidators();
+      }
+    } else {
+      paidToVendorIdCtrl?.clearValidators();
+      vendorNameCtrl?.clearValidators();
+      vendorAddressCtrl?.clearValidators();
+      vendorContactNoCtrl?.clearValidators();
+      vendorEmailCtrl?.clearValidators();
+      paidAmountCtrl?.clearValidators();
+    }
+
+    paidToVendorIdCtrl?.updateValueAndValidity({ emitEvent: false });
+    vendorNameCtrl?.updateValueAndValidity({ emitEvent: false });
+    vendorAddressCtrl?.updateValueAndValidity({ emitEvent: false });
+    vendorContactNoCtrl?.updateValueAndValidity({ emitEvent: false });
+    vendorEmailCtrl?.updateValueAndValidity({ emitEvent: false });
+    paidAmountCtrl?.updateValueAndValidity({ emitEvent: false });
+  }
+
+  private loadTripAdvanceInfo(): void {
+    const tripId = this.form?.get('tripId')?.value;
+    const vehicleId = this.form?.get('vehicleId')?.value;
+    if (!tripId && !vehicleId) {
+      return;
+    }
+
+    const payload = {
+      page: 1,
+      limit: 1,
+      sortBy: 'createdAt',
+      sortOrder: 'desc',
+      filters: tripId ? { tripId } : { vehicleId },
+      select: {
+        id: true,
+        advanceRequestNo: true,
+        status: {
+          select: {
+            codeValue: true
+          }
+        }
+      }
+    };
+
+    this.apiClient.post<any>(TRIP_ADVANCE_REQUEST_ENDPOINTS.GET_ALL, payload).subscribe({
+      next: (res: any) => {
+        const item = res?.data?.data?.[0] || res?.data?.[0];
+        if (item) {
+          this.form.patchValue({
+            tripAdvRequestNo: item.advanceRequestNo || item.id || '',
+            tripAdvStatus: item.status?.codeValue || item.status || '',
+          });
+        }
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  // ─── Line Items & Parts Table Management ────────────────────────────────────
   get partsArray(): FormArray {
     return this.form.get('parts') as FormArray;
   }
 
-  private buildPartRow(
-    itemGroupId: any = null,
-    itemSubGroupId: any = null,
-    itemId: any = null,
-    qty: any = null,
-    oldPartsReturnRequired = true
-  ): FormGroup {
+  private buildPartRow(data: any = {}): FormGroup {
+    const stockStatusObj = data.stockStatus ?? (data.stockStatusOption ? { nameCode: data.stockStatusOption.nameCode } : null);
+    const inventoryStatusObj = data.inventoryStatus ?? (data.inventoryStatusOption ? { nameCode: data.inventoryStatusOption.nameCode } : null);
+
     return this.fb.group({
-      itemGroupId: [itemGroupId],
-      itemSubGroupId: [itemSubGroupId],
-      itemId: [itemId, Validators.required],
-      qty: [qty, [Validators.required, Validators.min(1)]],
-      oldPartsReturnRequired: [oldPartsReturnRequired],
+      itemGroupId: [data.itemGroupId ?? this.defaultItemGroupId],
+      itemSubGroupId: [data.itemSubGroupId ?? null],
+      itemId: [data.itemId ?? null, Validators.required],
+      locationId: [data.locationId ?? null],
+      storeId: [data.storeId ?? null],
+      stockStatusId: [data.stockStatusId ?? null],
+      inventoryStatusId: [data.inventoryStatusId ?? null],
+      qty: [data.qty ?? null, [Validators.required, Validators.min(1)]],
+      oldPartsReturnRequired: [data.oldPartsReturnRequired !== undefined ? data.oldPartsReturnRequired : true],
+      itemGroupOption: [data.itemGroupOption ?? null],
+      itemSubGroupOption: [data.itemSubGroupOption ?? null],
+      itemOption: [data.itemOption ?? null],
+      locationOption: [data.locationOption ?? null],
+      storeOption: [data.storeOption ?? null],
+      stockStatusOption: [data.stockStatusOption ?? null],
+      inventoryStatusOption: [data.inventoryStatusOption ?? null],
+      stockStatus: [stockStatusObj],
+      inventoryStatus: [inventoryStatusObj],
     });
   }
 
-  addPartRow(): void {
-    if (this.isViewMode) return;
-
-    if (this.editingRowIndex !== null) {
-      const currentRow = this.partsArray.at(this.editingRowIndex) as FormGroup;
-      if (currentRow) {
-        currentRow.markAllAsTouched();
-        const currentItemId = currentRow.get('itemId')?.value;
-        if (!currentItemId) {
-          this.utilityService.showWarn(
-            this.t('errorMessages.itemRequired', 'Item is required in the current parts row before adding another.')
-          );
-          this.cdr.markForCheck();
-          return;
-        }
-
-        const isDuplicate = this.partsArray.controls.some((ctrl, idx) => {
-          return idx !== this.editingRowIndex && ctrl.get('itemId')?.value === currentItemId;
-        });
-        if (isDuplicate) {
-          const itemName = this.getPartItemName(this.editingRowIndex) || 'Item';
-          this.utilityService.showWarn(
-            this.t('errorMessages.duplicateItemInList', `Duplicate item "${itemName}" is not allowed in parts list. Each item must be unique.`)
-          );
-          this.cdr.markForCheck();
-          return;
-        }
-
-        if (currentRow.get('qty')?.invalid) {
-          this.utilityService.showWarn(
-            this.t('errorMessages.qtyRequired', 'Qty is required and must be at least 1 in the current parts row.')
-          );
-          this.cdr.markForCheck();
-          return;
-        }
-      }
-    }
-
-    this.partsArray.push(this.buildPartRow(this.defaultItemGroupId));
-    this.partRowPayloads.push({
-      itemSubGroupPayload: this.buildItemSubGroupPayload(this.defaultItemGroupId),
-      itemPayload: { sortBy: 'nameCode', sortOrder: 'asc' },
-      itemSubGroupSelectedData: null,
-      itemSelectedData: null,
-      itemGroupSelectedData: null,
+  initPartForm(): void {
+    this.partForm = this.fb.group({
+      itemGroupId: [this.defaultItemGroupId],
+      itemSubGroupId: [null],
+      itemId: [null, Validators.required],
+      locationId: [null],
+      storeId: [{ value: null, disabled: true }],
+      stockStatusId: [{ value: null, disabled: true }],
+      inventoryStatusId: [{ value: null, disabled: true }],
+      qty: [null, [Validators.required, Validators.min(1)]],
+      oldPartsReturnRequired: [true],
+      itemGroupOption: [null],
+      itemSubGroupOption: [null],
+      itemOption: [null],
+      locationOption: [null],
+      storeOption: [null],
+      stockStatusOption: [null],
+      inventoryStatusOption: [null],
+      stockStatus: [null],
+      inventoryStatus: [null],
     });
-    this.editingRowIndex = this.partsArray.length - 1;
+  }
+
+  initPartsTableColumns(): void {
+    this.partsTableColumns = [
+      {
+        key: 'itemSubGroup',
+        header: this.t('label.itemSubGroup', 'Item Sub Group'),
+        minWidth: '160px',
+        getValue: (row: any) => {
+          const opt = row?.get ? row.get('itemSubGroupOption')?.value : row?.itemSubGroupOption;
+          return opt?.nameCode || opt?.name || '';
+        },
+      },
+      {
+        key: 'item',
+        header: this.t('label.item', 'Item'),
+        minWidth: '180px',
+        getValue: (row: any) => {
+          const opt = row?.get ? row.get('itemOption')?.value : row?.itemOption;
+          return opt?.nameCode || opt?.itemName || opt?.name || '';
+        },
+      },
+      {
+        key: 'location',
+        header: this.t('label.location', 'Location'),
+        minWidth: '150px',
+        getValue: (row: any) => {
+          const opt = row?.get ? row.get('locationOption')?.value : row?.locationOption;
+          return opt?.nameCode || opt?.locationName || opt?.name || '';
+        },
+      },
+      {
+        key: 'store',
+        header: this.t('label.store', 'Store'),
+        minWidth: '150px',
+        getValue: (row: any) => {
+          const opt = row?.get ? row.get('storeOption')?.value : row?.storeOption;
+          return opt?.storeName || opt?.nameCode || opt?.name || '';
+        },
+      },
+      {
+        key: 'stockStatus',
+        header: this.t('label.stockStatus', 'Stock Status'),
+        minWidth: '140px',
+        getValue: (row: any) => {
+          const direct = row?.get ? row.get('stockStatus')?.value : row?.stockStatus;
+          const opt = row?.get ? row.get('stockStatusOption')?.value : row?.stockStatusOption;
+          return direct?.nameCode || direct?.name || opt?.nameCode || opt?.name || '';
+        },
+      },
+      {
+        key: 'inventoryStatus',
+        header: this.t('label.inventoryStatus', 'Inventory Status'),
+        minWidth: '150px',
+        getValue: (row: any) => {
+          const direct = row?.get ? row.get('inventoryStatus')?.value : row?.inventoryStatus;
+          const opt = row?.get ? row.get('inventoryStatusOption')?.value : row?.inventoryStatusOption;
+          return direct?.nameCode || direct?.name || opt?.nameCode || opt?.name || '';
+        },
+      },
+      {
+        key: 'qty',
+        header: this.t('label.quantity', 'Qty'),
+        minWidth: '90px',
+        align: 'center',
+        getValue: (row: any) => {
+          const val = row?.get ? row.get('qty')?.value : row?.qty;
+          return val != null ? String(val) : '';
+        },
+      },
+      {
+        key: 'oldPartsReturnRequired',
+        header: this.t('label.oldPartsRequired', 'Old Parts Required'),
+        minWidth: '140px',
+        align: 'center',
+        getValue: (row: any) => {
+          const val = row?.get ? row.get('oldPartsReturnRequired')?.value : row?.oldPartsReturnRequired;
+          return val ? this.t('common.yes', 'Yes') : this.t('common.no', 'No');
+        },
+      },
+    ];
+  }
+
+  syncPartsTableData(): void {
+    this.partsTableData = [...this.partsArray.controls];
     this.cdr.markForCheck();
   }
 
-  editPartRow(index: number): void {
-    if (this.isViewMode) return;
-
-    if (this.editingRowIndex !== null && this.editingRowIndex !== index) {
-      const currentRow = this.partsArray.at(this.editingRowIndex) as FormGroup;
-      if (currentRow) {
-        currentRow.markAllAsTouched();
-        const currentItemId = currentRow.get('itemId')?.value;
-        if (!currentItemId) {
-          this.utilityService.showWarn(
-            this.t('errorMessages.itemRequired', 'Item is required in the current parts row before editing another row.')
-          );
-          this.cdr.markForCheck();
-          return;
-        }
-        const isDuplicate = this.partsArray.controls.some((ctrl, idx) => {
-          return idx !== this.editingRowIndex && ctrl.get('itemId')?.value === currentItemId;
-        });
-        if (isDuplicate) {
-          const itemName = this.getPartItemName(this.editingRowIndex) || 'Item';
-          this.utilityService.showWarn(
-            this.t('errorMessages.duplicateItemInList', `Duplicate item "${itemName}" is not allowed in parts list. Each item must be unique.`)
-          );
-          this.cdr.markForCheck();
-          return;
-        }
-        if (currentRow.get('qty')?.invalid) {
-          this.utilityService.showWarn(
-            this.t('errorMessages.qtyRequired', 'Qty is required and must be at least 1 in the current parts row.')
-          );
-          this.cdr.markForCheck();
-          return;
-        }
-      }
-    }
-
-    this.editingRowIndex = index;
+  rebuildPartItemSubGroupPayload(itemGroupId: any): void {
+    this.partItemSubGroupPayload = {
+      sortBy: 'nameCode',
+      sortOrder: 'asc',
+      ...(itemGroupId ? { filters: { itemGroupId } } : {}),
+    };
     this.cdr.markForCheck();
   }
 
-  savePartRow(index: number): void {
-    if (this.isViewMode) return;
+  rebuildPartItemPayload(itemSubGroupId: any): void {
+    this.partItemPayload = {
+      sortBy: 'nameCode',
+      sortOrder: 'asc',
+      select: { id: true, nameCode: true },
+      ...(itemSubGroupId ? { filters: { itemSubGroupId } } : { filters: { itemSubGroupId: '__NONE__' } }),
+    };
+    this.cdr.markForCheck();
+  }
 
-    const row = this.partsArray.at(index) as FormGroup;
-    if (!row) return;
+  rebuildPartStorePayload(locationId: string | null): void {
+    this.partStorePayload = {
+      sortBy: 'storeName',
+      sortOrder: 'asc',
+      select: { id: true, storeName: true },
+      filters: locationId ? { locationId } : { locationId: '__NONE__' },
+    };
+    this.cdr.markForCheck();
+  }
 
-    row.markAllAsTouched();
-    const itemId = row.get('itemId')?.value;
-    if (!itemId) {
-      this.utilityService.showWarn(
-        this.t('errorMessages.itemRequired', 'Item is required in the parts list row.')
-      );
-      this.cdr.markForCheck();
-      return;
-    }
-
-    const isDuplicate = this.partsArray.controls.some((ctrl, idx) => {
-      return idx !== index && ctrl.get('itemId')?.value === itemId;
+  onPartItemSubGroupSelect(option: any): void {
+    const subGroupId = option?.id ?? null;
+    this.partForm.patchValue({
+      itemSubGroupId: subGroupId,
+      itemSubGroupOption: option ? { id: option.id, nameCode: option.nameCode || option.name || '' } : null,
+      itemId: null,
+      itemOption: null,
     });
-
-    if (isDuplicate) {
-      const itemName = this.getPartItemName(index) || 'Item';
-      this.utilityService.showWarn(
-        this.t('errorMessages.duplicateItemInList', `Duplicate item "${itemName}" is not allowed in parts list. Each item must be unique.`)
-      );
-      this.cdr.markForCheck();
-      return;
-    }
-
-    if (row.get('qty')?.invalid) {
-      this.utilityService.showWarn(
-        this.t('errorMessages.qtyRequired', 'Qty is required and must be at least 1 in the parts list row.')
-      );
-      this.cdr.markForCheck();
-      return;
-    }
-
-    this.editingRowIndex = null;
+    this.rebuildPartItemPayload(subGroupId);
     this.cdr.markForCheck();
   }
 
-  removePartRow(index: number): void {
-    if (this.isViewMode) return;
-
-    this.partsArray.removeAt(index);
-    this.partRowPayloads.splice(index, 1);
-    if (this.editingRowIndex === index) {
-      this.editingRowIndex = null;
-    } else if (this.editingRowIndex !== null && this.editingRowIndex > index) {
-      this.editingRowIndex--;
-    }
-    this.cdr.markForCheck();
-  }
-
-  getPartSubGroupName(index: number): string {
-    return (
-      this.partRowPayloads[index]?.itemSubGroupSelectedData?.nameCode ||
-      this.partRowPayloads[index]?.itemSubGroupSelectedData?.name ||
-      ''
-    );
-  }
-
-  getPartItemName(index: number): string {
-    return (
-      this.partRowPayloads[index]?.itemSelectedData?.nameCode ||
-      this.partRowPayloads[index]?.itemSelectedData?.itemName ||
-      this.partRowPayloads[index]?.itemSelectedData?.name ||
-      ''
-    );
-  }
-
-  private buildItemSubGroupPayload(itemGroupId: any): any {
-    const payload: any = { sortBy: 'nameCode', sortOrder: 'asc' };
-    if (itemGroupId) {
-      payload.filters = { itemGroupId };
-    }
-    return payload;
-  }
-
-  private buildItemPayload(itemSubGroupId: any): any {
-    const payload: any = { sortBy: 'nameCode', sortOrder: 'asc', select: { id: true, nameCode: true } };
-    if (itemSubGroupId) {
-      payload.filters = { itemSubGroupId };
-    }
-    return payload;
-  }
-
-  // ─── Cascade handlers for parts rows ─────────────────────────────────────
-  onPartItemGroupSelect(index: number, option: any): void {
-    const row = this.partsArray.at(index) as FormGroup;
-    row.patchValue({ itemSubGroupId: null, itemId: null });
-    const id = option?.id ?? null;
-    this.partRowPayloads[index].itemGroupSelectedData = option
-      ? { id: option.id, nameCode: option.nameCode || option.name || '' }
-      : null;
-    this.partRowPayloads[index].itemSubGroupPayload = this.buildItemSubGroupPayload(id);
-    this.partRowPayloads[index].itemPayload = this.buildItemPayload(null);
-    this.partRowPayloads[index].itemSubGroupSelectedData = null;
-    this.partRowPayloads[index].itemSelectedData = null;
-    this.cdr.markForCheck();
-  }
-
-  onPartItemSubGroupSelect(index: number, option: any): void {
-    const row = this.partsArray.at(index) as FormGroup;
-    row.patchValue({ itemSubGroupId: option?.id ?? null, itemId: null });
-    const id = option?.id ?? null;
-    this.partRowPayloads[index].itemSubGroupSelectedData = option
-      ? { id: option.id, nameCode: option.nameCode || option.name || '' }
-      : null;
-    this.partRowPayloads[index].itemPayload = this.buildItemPayload(id);
-    this.partRowPayloads[index].itemSelectedData = null;
-    this.cdr.markForCheck();
-  }
-
-  onPartItemSelect(index: number, option: any): void {
-    const row = this.partsArray.at(index) as FormGroup;
+  onPartItemSelect(option: any): void {
     if (!option) {
-      row.patchValue({ itemId: null });
-      this.partRowPayloads[index].itemSelectedData = null;
+      this.partForm.patchValue({ itemId: null, itemOption: null });
       this.cdr.markForCheck();
       return;
     }
-
     const selectedId = option.id;
     const selectedName = option.nameCode || option.itemName || option.name || 'Item';
-    row.patchValue({ itemId: selectedId });
-    this.partRowPayloads[index].itemSelectedData = {
-      id: option.id,
-      nameCode: selectedName,
-    };
+    this.partForm.patchValue({
+      itemId: selectedId,
+      itemOption: { id: selectedId, nameCode: selectedName },
+    });
 
     const isDuplicate = this.partsArray.controls.some((ctrl, idx) => {
-      return idx !== index && ctrl.get('itemId')?.value === selectedId;
+      return idx !== this.editingPartIndex && ctrl.get('itemId')?.value === selectedId;
     });
 
     if (isDuplicate) {
@@ -1213,6 +1464,197 @@ export class OrmFormComponent implements OnInit, OnChanges {
         )
       );
     }
+    this.cdr.markForCheck();
+  }
+
+  onPartLocationSelect(option: any): void {
+    const locId = option?.id ?? null;
+    this.partForm.patchValue({
+      locationId: locId,
+      locationOption: option ? { id: option.id, nameCode: option.nameCode || option.locationName || '' } : null,
+      storeId: null,
+      storeOption: null,
+      stockStatusId: null,
+      stockStatusOption: null,
+      inventoryStatusId: null,
+      inventoryStatusOption: null,
+    });
+
+    if (locId) {
+      this.partForm.get('storeId')?.enable();
+      this.partForm.get('stockStatusId')?.enable();
+      this.partForm.get('inventoryStatusId')?.enable();
+      this.rebuildPartStorePayload(locId);
+    } else {
+      this.partForm.get('storeId')?.disable();
+      this.partForm.get('stockStatusId')?.disable();
+      this.partForm.get('inventoryStatusId')?.disable();
+      this.rebuildPartStorePayload(null);
+    }
+    this.cdr.markForCheck();
+  }
+
+  onPartStoreSelect(option: any): void {
+    this.partForm.patchValue({
+      storeId: option?.id ?? null,
+      storeOption: option ? { id: option.id, storeName: option.storeName || option.nameCode || '' } : null,
+    });
+    this.cdr.markForCheck();
+  }
+
+  onPartStockStatusSelect(option: any): void {
+    this.partForm.patchValue({
+      stockStatusId: option?.id ?? null,
+      stockStatusOption: option ? { id: option.id, nameCode: option.nameCode || option.name || '' } : null,
+      stockStatus: option ? { nameCode: option.nameCode || option.name || '' } : null,
+    });
+    this.cdr.markForCheck();
+  }
+
+  onPartInventoryStatusSelect(option: any): void {
+    this.partForm.patchValue({
+      inventoryStatusId: option?.id ?? null,
+      inventoryStatusOption: option ? { id: option.id, nameCode: option.nameCode || option.name || '' } : null,
+      inventoryStatus: option ? { nameCode: option.nameCode || option.name || '' } : null,
+    });
+    this.cdr.markForCheck();
+  }
+
+  savePart(): void {
+    if (this.isViewMode) return;
+    this.partForm.markAllAsTouched();
+    if (this.partForm.get('itemId')?.invalid) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.itemRequired', 'Item is required in parts.')
+      );
+      return;
+    }
+    if (this.partForm.get('qty')?.invalid) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.qtyRequired', 'Qty is required and must be at least 1.')
+      );
+      return;
+    }
+
+    const raw = this.partForm.getRawValue();
+    const itemId = raw.itemId;
+
+    const isDuplicate = this.partsArray.controls.some((ctrl, idx) => {
+      return idx !== this.editingPartIndex && ctrl.get('itemId')?.value === itemId;
+    });
+
+    if (isDuplicate) {
+      const itemName = raw.itemOption?.nameCode || 'Item';
+      this.utilityService.showWarn(
+        this.t(
+          'errorMessages.duplicateItemInList',
+          `Duplicate item "${itemName}" is not allowed in parts list. Each item must be unique.`
+        )
+      );
+      return;
+    }
+
+    const rowGroup = this.buildPartRow(raw);
+
+    if (this.editingPartIndex !== null) {
+      this.partsArray.setControl(this.editingPartIndex, rowGroup);
+      this.editingPartIndex = null;
+    } else {
+      this.partsArray.push(rowGroup);
+    }
+
+    this.resetPartForm();
+    this.syncPartsTableData();
+  }
+
+  editPart(index: number): void {
+    if (this.isViewMode) return;
+    const row = this.partsArray.at(index) as FormGroup;
+    if (!row) return;
+    this.editingPartIndex = index;
+    const raw = row.getRawValue();
+
+    const locId = raw.locationId || null;
+    if (locId) {
+      this.partForm.get('storeId')?.enable();
+      this.partForm.get('stockStatusId')?.enable();
+      this.partForm.get('inventoryStatusId')?.enable();
+      this.rebuildPartStorePayload(locId);
+    } else {
+      this.partForm.get('storeId')?.disable();
+      this.partForm.get('stockStatusId')?.disable();
+      this.partForm.get('inventoryStatusId')?.disable();
+      this.rebuildPartStorePayload(null);
+    }
+
+    this.rebuildPartItemSubGroupPayload(raw.itemGroupId || this.defaultItemGroupId);
+    this.rebuildPartItemPayload(raw.itemSubGroupId);
+
+    this.partForm.patchValue({
+      itemGroupId: raw.itemGroupId || this.defaultItemGroupId,
+      itemSubGroupId: raw.itemSubGroupId,
+      itemId: raw.itemId,
+      locationId: raw.locationId,
+      storeId: raw.storeId,
+      stockStatusId: raw.stockStatusId,
+      inventoryStatusId: raw.inventoryStatusId,
+      qty: raw.qty,
+      oldPartsReturnRequired: raw.oldPartsReturnRequired ?? true,
+      itemGroupOption: raw.itemGroupOption || null,
+      itemSubGroupOption: raw.itemSubGroupOption || null,
+      itemOption: raw.itemOption || null,
+      locationOption: raw.locationOption || null,
+      storeOption: raw.storeOption || null,
+      stockStatusOption: raw.stockStatusOption || null,
+      inventoryStatusOption: raw.inventoryStatusOption || null,
+      stockStatus: raw.stockStatus || (raw.stockStatusOption ? { nameCode: raw.stockStatusOption.nameCode } : null),
+      inventoryStatus: raw.inventoryStatus || (raw.inventoryStatusOption ? { nameCode: raw.inventoryStatusOption.nameCode } : null),
+    });
+    this.cdr.markForCheck();
+  }
+
+  cancelPartEdit(): void {
+    this.editingPartIndex = null;
+    this.resetPartForm();
+  }
+
+  removePart(index: number): void {
+    if (this.isViewMode) return;
+    this.partsArray.removeAt(index);
+    if (this.editingPartIndex === index) {
+      this.cancelPartEdit();
+    } else if (this.editingPartIndex !== null && this.editingPartIndex > index) {
+      this.editingPartIndex--;
+    }
+    this.syncPartsTableData();
+  }
+
+  resetPartForm(): void {
+    this.partForm?.reset({
+      itemGroupId: this.defaultItemGroupId,
+      itemSubGroupId: null,
+      itemId: null,
+      locationId: null,
+      storeId: null,
+      stockStatusId: null,
+      inventoryStatusId: null,
+      qty: null,
+      oldPartsReturnRequired: true,
+      itemGroupOption: null,
+      itemSubGroupOption: null,
+      itemOption: null,
+      locationOption: null,
+      storeOption: null,
+      stockStatusOption: null,
+      inventoryStatusOption: null,
+      stockStatus: null,
+      inventoryStatus: null,
+    });
+    this.partForm?.get('storeId')?.disable();
+    this.partForm?.get('stockStatusId')?.disable();
+    this.partForm?.get('inventoryStatusId')?.disable();
+    this.rebuildPartStorePayload(null);
+    this.rebuildPartItemPayload(null);
     this.cdr.markForCheck();
   }
 
@@ -1235,6 +1677,9 @@ export class OrmFormComponent implements OnInit, OnChanges {
         fleetSupervisorName: '',
         currentGPSLocation: '',
       });
+      if (this.form.get('paidByDriver')?.value === true) {
+        this.form.patchValue({ tripAdvRequestNo: '', tripAdvStatus: '' });
+      }
       this.tripSheetSelectedData = null;
       this.cdr.markForCheck();
       return;
@@ -1257,6 +1702,9 @@ export class OrmFormComponent implements OnInit, OnChanges {
       fleetSupervisorName: option.fleetSupervisor?.nameCode || option.vehicle?.fleetTraffic?.fleetSupervisor?.nameCode || '',
       currentGPSLocation: option.vehicle?.gpsLastLocation || '',
     });
+    if (this.form.get('paidByDriver')?.value === true) {
+      this.loadTripAdvanceInfo();
+    }
     this.cdr.markForCheck();
   }
 
@@ -1279,6 +1727,9 @@ export class OrmFormComponent implements OnInit, OnChanges {
         fleetSupervisorName: '',
         currentGPSLocation: '',
       });
+      if (this.form.get('paidByDriver')?.value === true) {
+        this.form.patchValue({ tripAdvRequestNo: '', tripAdvStatus: '' });
+      }
       this.vehicleSelectedData = null;
       this.cdr.markForCheck();
       return;
@@ -1307,6 +1758,9 @@ export class OrmFormComponent implements OnInit, OnChanges {
       fleetSupervisorName: supervisorNameStr,
       currentGPSLocation: option.gpsLastLocation || '',
     });
+    if (this.form.get('paidByDriver')?.value === true) {
+      this.loadTripAdvanceInfo();
+    }
     this.cdr.markForCheck();
   }
 
@@ -1394,6 +1848,29 @@ export class OrmFormComponent implements OnInit, OnChanges {
     if (this.form.get('approxAmount')?.invalid) {
       return this.t('errorMessages.approxAmountRequired', 'Requested Amount is required.');
     }
+    if (this.form.get('paidByDriver')?.invalid) {
+      return this.t('errorMessages.paidByDriverRequired', 'Paid by Driver selection is required.');
+    }
+    if (this.form.get('paidByDriver')?.value === false) {
+      const isVendorRegister = this.form.get('registeredVendor')?.value;
+      if (isVendorRegister === true && this.form.get('paidToVendorId')?.invalid) {
+        return this.t('errorMessages.vendorRequired', 'Vendor is required.');
+      }
+      if (isVendorRegister === false) {
+        if (this.form.get('vendorName')?.invalid) {
+          return this.t('errorMessages.vendorNameRequired', 'Vendor Name is required.');
+        }
+        if (this.form.get('vendorAddress')?.invalid) {
+          return this.t('errorMessages.vendorAddressRequired', 'Vendor Address is required.');
+        }
+        if (this.form.get('vendorContactNo')?.invalid) {
+          return this.t('errorMessages.vendorContactNoRequired', 'Vendor Contact No is required.');
+        }
+      }
+      if (this.form.get('paidAmount')?.invalid) {
+        return this.t('errorMessages.paidAmountRequired', 'Paid Amount is required.');
+      }
+    }
     for (let i = 0; i < this.partsArray.length; i++) {
       const partCtrl = this.partsArray.at(i) as FormGroup;
       if (partCtrl.get('itemId')?.invalid) {
@@ -1410,48 +1887,24 @@ export class OrmFormComponent implements OnInit, OnChanges {
   onSubmit(isSubmitAction = false): void {
     if (this.isViewMode || this.isSubmitting) return;
 
-    // If a row is currently in edit mode, validate and save it before submitting
-    if (this.editingRowIndex !== null) {
-      const editingRow = this.partsArray.at(this.editingRowIndex) as FormGroup;
-      if (editingRow) {
-        editingRow.markAllAsTouched();
-        if (editingRow.get('itemId')?.invalid) {
-          this.utilityService.showWarn(
-            this.t('errorMessages.itemRequired', `Item is required in parts row #${this.editingRowIndex + 1}.`)
-          );
-          return;
-        }
-        if (editingRow.get('qty')?.invalid) {
-          this.utilityService.showWarn(
-            this.t('errorMessages.qtyRequired', `Qty must be at least 1 in parts row #${this.editingRowIndex + 1}.`)
-          );
-          return;
-        }
-        const editingItemId = editingRow.get('itemId')?.value;
-        const isDuplicate = this.partsArray.controls.some((ctrl, idx) => {
-          return idx !== this.editingRowIndex && ctrl.get('itemId')?.value === editingItemId;
-        });
-        if (isDuplicate) {
-          const itemName = this.getPartItemName(this.editingRowIndex) || 'Item';
-          this.utilityService.showWarn(
-            this.t(
-              'errorMessages.duplicateItemInList',
-              `Duplicate item "${itemName}" is not allowed in parts list. Each item must be unique.`
-            )
-          );
-          return;
-        }
-      }
-      this.editingRowIndex = null;
+    if (this.partForm && this.partForm.get('itemId')?.value) {
+      this.utilityService.showWarn(
+        this.t(
+          'errorMessages.unsavedPartInForm',
+          'You have an unsaved part in the form. Please click Add Part/Update Part or clear the fields before submitting.'
+        )
+      );
+      return;
     }
 
-    // Final duplicate check across all rows
+    // Duplicate check across all rows
     const seen = new Set<string>();
     for (let i = 0; i < this.partsArray.length; i++) {
       const itemId = this.partsArray.at(i)?.get('itemId')?.value;
       if (itemId) {
         if (seen.has(itemId)) {
-          const itemName = this.getPartItemName(i) || 'Item';
+          const itemOpt = this.partsArray.at(i)?.get('itemOption')?.value;
+          const itemName = itemOpt?.nameCode || 'Item';
           this.utilityService.showWarn(
             this.t(
               'errorMessages.duplicateItemInList',
@@ -1478,6 +1931,8 @@ export class OrmFormComponent implements OnInit, OnChanges {
     const rawValue = this.form.getRawValue();
     const { attachments, ...restPayload } = rawValue;
 
+    const isPaidByDriver = !!restPayload.paidByDriver;
+
     // Build final payload
     const payload: any = {
       ...restPayload,
@@ -1487,15 +1942,55 @@ export class OrmFormComponent implements OnInit, OnChanges {
       driverMobile: restPayload.driverMobile || '',
       tripStatus: this.ORM_TRIPSHEET_REQUIRED ? (restPayload.tripStatus || '') : '',
       nearestBranch: restPayload.nearestBranch || '',
+      fleetSupervisor: restPayload.fleetSupervisorName || restPayload.fleetSupervisor || '',
+      gpsLocation: restPayload.currentGPSLocation || restPayload.gpsLocation || '',
+      approvedAmount: restPayload.approvedAmount != null ? Number(restPayload.approvedAmount) : 0,
+      paidByDriver: isPaidByDriver,
       submit: isSubmitAction,
       parts: (restPayload.parts || []).map((p: any) => ({
-        itemGroupId: p.itemGroupId,
-        itemSubGroupId: p.itemSubGroupId,
+        itemGroupId: p.itemGroupId || null,
+        itemSubGroupId: p.itemSubGroupId || null,
         itemId: p.itemId,
-        qty: p.qty,
+        qty: Number(p.qty),
         oldPartsReturnRequired: !!p.oldPartsReturnRequired,
+        locationId: p.locationId || null,
+        storeId: p.storeId || null,
+        stockStatusId: p.stockStatusId || null,
+        inventoryStatusId: p.inventoryStatusId || null,
       })),
     };
+
+    if (isPaidByDriver) {
+      payload.registeredVendor = null;
+      payload.isVendorRegister = null;
+      payload.paidToVendorId = null;
+      payload.vendorName = null;
+      payload.vendorAddress = null;
+      payload.vendorContactNo = null;
+      payload.vendorPhone = null;
+      payload.vendorEmail = null;
+      payload.paidAmount = null;
+    } else {
+      const isRegistered = !!restPayload.registeredVendor;
+      payload.registeredVendor = isRegistered;
+      payload.isVendorRegister = isRegistered;
+      payload.paidAmount = restPayload.paidAmount != null ? Number(restPayload.paidAmount) : null;
+      if (isRegistered) {
+        payload.paidToVendorId = restPayload.paidToVendorId || null;
+        payload.vendorName = null;
+        payload.vendorAddress = null;
+        payload.vendorContactNo = null;
+        payload.vendorPhone = null;
+        payload.vendorEmail = null;
+      } else {
+        payload.paidToVendorId = null;
+        payload.vendorName = restPayload.vendorName || '';
+        payload.vendorAddress = restPayload.vendorAddress || '';
+        payload.vendorContactNo = restPayload.vendorContactNo || '';
+        payload.vendorPhone = restPayload.vendorContactNo || '';
+        payload.vendorEmail = restPayload.vendorEmail || '';
+      }
+    }
 
     // Check for new files with originalFile
     const newFiles = (this.uploadedFiles || []).filter(
@@ -1556,14 +2051,5 @@ export class OrmFormComponent implements OnInit, OnChanges {
   isFieldInvalid(controlName: string): boolean {
     const ctrl = this.form.get(controlName);
     return !!(ctrl && ctrl.invalid && ctrl.touched);
-  }
-
-  isPartFieldInvalid(rowIndex: number, controlName: string): boolean {
-    const ctrl = this.partsArray.at(rowIndex)?.get(controlName);
-    return !!(ctrl && ctrl.invalid && ctrl.touched);
-  }
-
-  getPartControl(rowIndex: number, controlName: string) {
-    return this.partsArray.at(rowIndex)?.get(controlName);
   }
 }

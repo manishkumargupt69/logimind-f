@@ -28,6 +28,7 @@ export class GeofenceMapComponent implements AfterViewInit, OnChanges, OnDestroy
   @Input() allowedShapes: string[] = ['polygon', 'rectangle', 'circle', 'triangle'];
   @Input() enableSearch: boolean = false;
   @Input() searchText: string = '';
+  @Input() searchContext: string = '';
 
   @Output() polygonChange = new EventEmitter<any>();
   @Output() clear = new EventEmitter<void>();
@@ -37,6 +38,7 @@ export class GeofenceMapComponent implements AfterViewInit, OnChanges, OnDestroy
   private drawControl?: L.Control.Draw;
   private drawnItems: L.FeatureGroup = new L.FeatureGroup();
   private centerMarkers: L.FeatureGroup = new L.FeatureGroup();
+  private searchMarker?: L.Marker;
   private isInitialized = false;
   private resizeObserver?: ResizeObserver;
   private olaMapsService = inject(OlaMapsService);
@@ -51,7 +53,12 @@ export class GeofenceMapComponent implements AfterViewInit, OnChanges, OnDestroy
       return;
     }
     
-    this.olaMapsService.autocomplete({ input: query }).subscribe({
+    let searchQuery = query;
+    if (this.searchContext) {
+        searchQuery += ` ${this.searchContext.trim()}`;
+    }
+    
+    this.olaMapsService.autocomplete({ input: searchQuery }).subscribe({
       next: (res: any) => {
         let predictions = res?.predictions || res?.data?.predictions || (Array.isArray(res) ? res : []);
         
@@ -126,8 +133,31 @@ export class GeofenceMapComponent implements AfterViewInit, OnChanges, OnDestroy
       let addr = formattedAddress || res?.result?.formattedAddress || res?.results?.[0]?.formattedAddress || res?.geocodingResults?.[0]?.formattedAddress || '';
       
       if (lat && lng && this.map) {
-          this.map.flyTo([lat, lng], 15);
+          this.map.flyTo([lat, lng], 17);
+          this.updateSearchMarker(lat, lng, addr);
           this.locationSelected.emit({ name: addr, lat, lng, formattedAddress: addr });
+      }
+  }
+
+  private updateSearchMarker(lat: number, lng: number, title?: string): void {
+      if (!this.map) return;
+
+      if (!this.searchMarker) {
+          // Use a custom divIcon with PrimeIcons to avoid broken default image paths
+          const icon = L.divIcon({
+              className: 'custom-search-marker',
+              html: `<i class="pi pi-map-marker" style="font-size: 2rem; color: #ef4444; text-shadow: 1px 1px 3px rgba(0,0,0,0.3);"></i>`,
+              iconSize: [32, 32],
+              iconAnchor: [16, 32],
+              popupAnchor: [0, -32]
+          });
+          this.searchMarker = L.marker([lat, lng], { icon }).addTo(this.map);
+      } else {
+          this.searchMarker.setLatLng([lat, lng]);
+      }
+
+      if (title) {
+          this.searchMarker.bindPopup(`<b>${title}</b>`);
       }
   }
 
@@ -153,6 +183,14 @@ export class GeofenceMapComponent implements AfterViewInit, OnChanges, OnDestroy
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['initialPolygon'] && this.isInitialized) {
       this.loadInitialPolygon();
+    }
+    if ((changes['centerLat'] || changes['centerLng']) && this.isInitialized) {
+      if (this.centerLat && this.centerLng) {
+         this.updateSearchMarker(Number(this.centerLat), Number(this.centerLng), this.searchText);
+      } else if (this.searchMarker && this.map) {
+         this.searchMarker.remove();
+         this.searchMarker = undefined;
+      }
     }
   }
 
@@ -198,7 +236,7 @@ export class GeofenceMapComponent implements AfterViewInit, OnChanges, OnDestroy
 
     if (this.centerLat && this.centerLng) {
       initialCenter = [Number(this.centerLat), Number(this.centerLng)];
-      initialZoom = 14;
+      initialZoom = 17;
     }
 
     this.map = L.map(this.mapContainer.nativeElement, {
@@ -307,6 +345,10 @@ export class GeofenceMapComponent implements AfterViewInit, OnChanges, OnDestroy
 
     this.isInitialized = true;
     this.loadInitialPolygon();
+    
+    if (this.centerLat && this.centerLng) {
+      this.updateSearchMarker(Number(this.centerLat), Number(this.centerLng), this.searchText);
+    }
     
     // Fix map rendering issues in modal
     setTimeout(() => {
