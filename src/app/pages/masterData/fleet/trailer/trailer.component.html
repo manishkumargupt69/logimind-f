@@ -1,9 +1,114 @@
 <p-confirmDialog></p-confirmDialog>
 
-<app-master-list [tableKey]="'TRAILER'" [rowData]="rowData" [columnDefs]="columnDefs" [defaultColDef]="defaultColDef"
-    [gridOptions]="gridOptions" [totalItems]="totalItems" [page]="lastPayload.page" [limit]="lastPayload.limit"
-    (add)="addData()" (edit)="editData($event)" (view)="viewData($event)" (delete)="confirmDelete($event)"
-    [showActionToolbar]="true" [showGlobalSearch]="true" [showExportButtons]="true" [showPagination]="true"
-    [exportFn]="exportFn" (payloadChange)="onTablePayload($event)" [showAdd]="showAdd" [showEdit]="showEdit"
-    [showDelete]="showDelete" [showView]="showView" [moduleName]="moduleName" [componentName]="componentName">
+<!-- Attach / Detach Vehicle Dialog -->
+<p-dialog
+  [header]="attachDetachDialogHeader"
+  [(visible)]="showAttachDetachDialog"
+  [modal]="true"
+  [style]="{ width: '450px', maxWidth: '90vw' }"
+  [draggable]="false"
+  [resizable]="false"
+  styleClass="attach-detach-dialog"
+  (onHide)="resetAttachDetachForm()">
+
+  <div class="dialog-form-container">
+    <!-- Date Field -->
+    <div class="form-field">
+      <label for="attachDetachDate">
+        {{ isVehicleAttached ? t('label.toDate', 'To Date') : t('label.fromDate', 'From Date') }} <span class="text-red-500">*</span>
+      </label>
+      <p-datepicker
+        id="attachDetachDate"
+        [(ngModel)]="attachDetachDate"
+        dateFormat="dd-M-yy"
+        [showIcon]="true"
+        [showOnFocus]="false"
+        appendTo="body"
+        styleClass="w-full"
+        [placeholder]="t('placeholder.selectDate', 'Select Date')">
+      </p-datepicker>
+    </div>
+
+    <!-- Attached Vehicle Field -->
+    <div class="form-field">
+      <label for="attachDetachVehicle">
+        {{ t('label.attachedVehicle', 'Attached Vehicle') }} <span *ngIf="!isVehicleAttached" class="text-red-500">*</span>
+      </label>
+      <app-lazy-dropdown
+        id="attachDetachVehicle"
+        [endpoint]="vehicleEndpoint"
+        [payload]="{ sortBy: 'vehicleNumber', sortOrder: 'asc' }"
+        [optionLabel]="'vehicleNumber'"
+        [optionValue]="'id'"
+        [placeholder]="t('placeholder.selectVehicle', 'Select Vehicle')"
+        [(ngModel)]="selectedVehicleId"
+        [selectedOptionData]="selectedVehicleData"
+        [readonly]="isVehicleAttached"
+        (optionSelect)="onVehicleSelect($event)">
+      </app-lazy-dropdown>
+    </div>
+
+    <!-- Remarks Field -->
+    <div class="form-field">
+      <label for="attachDetachRemarks">
+        {{ t('label.remarks', 'Remarks') }}
+      </label>
+      <input
+        pInputText
+        id="attachDetachRemarks"
+        [(ngModel)]="remarks"
+        class="w-full p-2 border-round border-1 surface-border"
+        [placeholder]="t('placeholder.enterRemarks', 'Enter Remarks')" />
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="flex justify-content-end gap-2 mt-3">
+      <p-button
+        [label]="t('buttons.cancel', 'Cancel')"
+        icon="pi pi-times"
+        styleClass="p-button-secondary p-button-outlined"
+        (onClick)="showAttachDetachDialog = false">
+      </p-button>
+      <p-button
+        [label]="t('buttons.save', 'Save')"
+        icon="pi pi-check"
+        [loading]="isSubmittingAttachDetach"
+        (onClick)="submitAttachDetach()">
+      </p-button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<app-master-list
+  [tableKey]="'TRAILER'"
+  [rowData]="rowData"
+  [columnDefs]="columnDefs"
+  [defaultColDef]="defaultColDef"
+  [gridOptions]="gridOptions"
+  [totalItems]="totalItems"
+  [page]="lastPayload.page"
+  [limit]="lastPayload.limit"
+  (add)="addData()"
+  (edit)="editData($event)"
+  (view)="viewData($event)"
+  (delete)="confirmDelete($event)"
+  [showActionToolbar]="true"
+  [showGlobalSearch]="true"
+  [showExportButtons]="true"
+  [showPagination]="true"
+  [exportFn]="exportFn"
+  (payloadChange)="onTablePayload($event)"
+  (selectionChange)="onRowSelectionChange($event)"
+  [button1Show]="true"
+  [button1Label]="attachDetachButtonLabel"
+  [button1Icon]="'pi pi-link'"
+  [button1Tooltip]="attachDetachButtonLabel"
+  (button1Function)="openAttachDetachDialog($event)"
+  [showAdd]="showAdd"
+  [showEdit]="showEdit"
+  [showDelete]="showDelete"
+  [showView]="showView"
+  [moduleName]="moduleName"
+  [componentName]="componentName">
 </app-master-list>
