@@ -95,6 +95,39 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
   mrDetails: any = null;
   materialItems: any[] = [];
 
+  get requestTypeLower(): string {
+    const raw =
+      this.mrDetails?.requestType?.codeValue ||
+      this.mrDetails?.requestType?.nameCode ||
+      this.mrDetails?.requestType?.name ||
+      this.mrDetails?.requestType?.value ||
+      this.mrDetails?.requestType?.code ||
+      this.mrDetails?.requestType;
+    return String(raw || '').trim().toLowerCase();
+  }
+
+  get isEmployeeRequestType(): boolean {
+    return this.requestTypeLower === 'employee' || this.requestTypeLower.includes('employee');
+  }
+
+  get isOrmRequestType(): boolean {
+    return this.requestTypeLower === 'orm' || this.requestTypeLower.includes('orm');
+  }
+
+  get isJobSheetRequestType(): boolean {
+    return (
+      this.requestTypeLower === 'jobsheet' ||
+      this.requestTypeLower === 'job sheet' ||
+      this.requestTypeLower === 'job_sheet' ||
+      this.requestTypeLower.includes('jobsheet') ||
+      this.requestTypeLower.includes('job sheet')
+    );
+  }
+
+  get isVehicleRequestType(): boolean {
+    return this.requestTypeLower === 'vehicle' || this.requestTypeLower.includes('vehicle');
+  }
+
   // Issue Single Material Dialog State
   showIssueItemModal = false;
   isSubmittingIssue = false;
@@ -392,6 +425,21 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
             nameCode: true,
             vehicleTypeName: true
           }
+        },
+        orm: {
+          select: {
+            ormNumber: true
+          }
+        },
+        jobSheet: {
+          select: {
+            jobSheetNumber: true
+          }
+        },
+        employee: {
+          select: {
+            nameCode: true
+          }
         }
       },
       filters: mergedFilters,
@@ -463,8 +511,8 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
     } else {
       if (selected?.id) {
         this.showMrDetailsModal = true;
-        this.mrDetails = null;
-        this.materialItems = [];
+        this.mrDetails = selected ? { ...selected } : null;
+        this.materialItems = selected?.materialRequestDetails || [];
         this.fetchMrDetails(selected.id);
       }
     }
@@ -492,8 +540,8 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
     }
 
     this.showMrDetailsModal = true;
-    this.mrDetails = null;
-    this.materialItems = [];
+    this.mrDetails = target ? { ...target } : null;
+    this.materialItems = target?.materialRequestDetails || [];
     this.fetchMrDetails(target.id);
   }
 
@@ -511,8 +559,8 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
     }
 
     this.showMrDetailsModal = true;
-    this.mrDetails = null;
-    this.materialItems = [];
+    this.mrDetails = target ? { ...target } : null;
+    this.materialItems = target?.materialRequestDetails || [];
     this.fetchMrDetails(target.id);
   }
 
@@ -542,6 +590,21 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
         status: {
           select: {
             codeValue: true
+          }
+        },
+        orm: {
+          select: {
+            ormNumber: true
+          }
+        },
+        jobSheet: {
+          select: {
+            jobSheetNumber: true
+          }
+        },
+        employee: {
+          select: {
+            nameCode: true
           }
         },
         materialRequestDetails: {
@@ -591,7 +654,8 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
     this.materialAgainstJobsheetService.getMaterialRequestDetail(mrId, detailPayload).subscribe({
       next: (res) => {
         this.isLoadingDetails = false;
-        this.mrDetails = res?.data?.data || res?.data || null;
+        const fresh = res?.data?.data || res?.data || {};
+        this.mrDetails = { ...(this.mrDetails || {}), ...fresh };
         this.materialItems = this.mrDetails?.materialRequestDetails || [];
         this.fetchStockForMaterialItems();
       },
