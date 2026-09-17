@@ -109,6 +109,8 @@ const DETAIL_PAYLOAD = {
             nameCode: true
           }
         },
+        "availableQty": true,
+        "issueQty": true,
         itemSubGroup: { select: { nameCode: true, id: true } },
         itemGroup: { select: { nameCode: true, id: true } },
         item: { select: { nameCode: true, id: true } },
@@ -1079,6 +1081,8 @@ export class OrmFormComponent implements OnInit, OnChanges {
             stockStatusId,
             inventoryStatusId,
             qty: p.qty,
+            availableQty: p.availableQty ?? 0,
+            issueQty: p.issueQty ?? 0,
             oldPartsReturnRequired: p.oldPartsReturnRequired !== undefined ? p.oldPartsReturnRequired : true,
             itemGroupOption: p.itemGroup ? { id: p.itemGroup.id, nameCode: p.itemGroup.nameCode } : null,
             itemSubGroupOption: p.itemSubGroup ? { id: p.itemSubGroup.id, nameCode: p.itemSubGroup.nameCode } : null,
@@ -1279,6 +1283,8 @@ export class OrmFormComponent implements OnInit, OnChanges {
       storeId: [data.storeId ?? null],
       stockStatusId: [data.stockStatusId ?? null],
       inventoryStatusId: [data.inventoryStatusId ?? null],
+      availableQty: [data.availableQty != null ? Number(data.availableQty) : 0],
+      issueQty: [data.issueQty != null ? Number(data.issueQty) : 0],
       qty: [data.qty ?? null, [Validators.required, Validators.min(1)]],
       oldPartsReturnRequired: [data.oldPartsReturnRequired !== undefined ? data.oldPartsReturnRequired : true],
       itemGroupOption: [data.itemGroupOption ?? null],
@@ -1302,6 +1308,8 @@ export class OrmFormComponent implements OnInit, OnChanges {
       storeId: [{ value: null, disabled: true }],
       stockStatusId: [{ value: null, disabled: true }],
       inventoryStatusId: [{ value: null, disabled: true }],
+      availableQty: [0],
+      issueQty: [0],
       qty: [null, [Validators.required, Validators.min(1)]],
       oldPartsReturnRequired: [true],
       itemGroupOption: [null],
@@ -1374,6 +1382,16 @@ export class OrmFormComponent implements OnInit, OnChanges {
           return direct?.nameCode || direct?.name || opt?.nameCode || opt?.name || '';
         },
       },
+      // {
+      //   key: 'availableQty',
+      //   header: this.t('label.availableQty', 'Available Qty'),
+      //   minWidth: '110px',
+      //   align: 'center',
+      //   getValue: (row: any) => {
+      //     const val = row?.get ? row.get('availableQty')?.value : row?.availableQty;
+      //     return val != null ? String(val) : '0';
+      //   },
+      // },
       {
         key: 'qty',
         header: this.t('label.quantity', 'Qty'),
@@ -1384,6 +1402,17 @@ export class OrmFormComponent implements OnInit, OnChanges {
           return val != null ? String(val) : '';
         },
       },
+      {
+        key: 'issueQty',
+        header: this.t('label.issueQty', 'Issue Qty'),
+        minWidth: '100px',
+        align: 'center',
+        getValue: (row: any) => {
+          const val = row?.get ? row.get('issueQty')?.value : row?.issueQty;
+          return val != null ? String(val) : '0';
+        },
+      },
+
       {
         key: 'oldPartsReturnRequired',
         header: this.t('label.oldPartsRequired', 'Old Parts Required'),
@@ -1445,15 +1474,17 @@ export class OrmFormComponent implements OnInit, OnChanges {
 
   onPartItemSelect(option: any): void {
     if (!option) {
-      this.partForm.patchValue({ itemId: null, itemOption: null });
+      this.partForm.patchValue({ itemId: null, itemOption: null, availableQty: 0 });
       this.cdr.markForCheck();
       return;
     }
     const selectedId = option.id;
     const selectedName = option.nameCode || option.itemName || option.name || 'Item';
+    const availQty = option.availableQty ?? option.stockQty ?? 0;
     this.partForm.patchValue({
       itemId: selectedId,
       itemOption: { id: selectedId, nameCode: selectedName },
+      availableQty: availQty,
     });
 
     const isDuplicate = this.partsArray.controls.some((ctrl, idx) => {
@@ -1602,6 +1633,8 @@ export class OrmFormComponent implements OnInit, OnChanges {
       storeId: raw.storeId,
       stockStatusId: raw.stockStatusId,
       inventoryStatusId: raw.inventoryStatusId,
+      availableQty: raw.availableQty ?? 0,
+      issueQty: raw.issueQty ?? 0,
       qty: raw.qty,
       oldPartsReturnRequired: raw.oldPartsReturnRequired ?? true,
       itemGroupOption: raw.itemGroupOption || null,
@@ -1642,6 +1675,8 @@ export class OrmFormComponent implements OnInit, OnChanges {
       storeId: null,
       stockStatusId: null,
       inventoryStatusId: null,
+      availableQty: 0,
+      issueQty: 0,
       qty: null,
       oldPartsReturnRequired: true,
       itemGroupOption: null,
@@ -1956,6 +1991,8 @@ export class OrmFormComponent implements OnInit, OnChanges {
         itemSubGroupId: p.itemSubGroupId || null,
         itemId: p.itemId,
         qty: Number(p.qty),
+        availableQty: Number(p.availableQty ?? 0),
+        issueQty: Number(p.issueQty ?? 0),
         oldPartsReturnRequired: !!p.oldPartsReturnRequired,
         locationId: p.locationId || null,
         storeId: p.storeId || null,
