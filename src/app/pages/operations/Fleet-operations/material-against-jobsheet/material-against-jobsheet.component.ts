@@ -113,6 +113,7 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
   consumeReturnQty: number | null = null;
   consumeReturnRemarks = '';
   consumeReturnSerialNos: string[] = [];
+  consumeReturnTouched = false;
 
   // Serial Number Dialog State
   serialDialogVisible = false;
@@ -296,38 +297,57 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
   buildPayload(extra: any = {}): any {
     const lastFilters = this.lastPayload.filters || {};
     const extraFilters = extra?.filters || {};
-    let statusFilter: any;
+    let tabFilter: any = {};
     if (this.activeTab === 'issue') {
-      statusFilter = {
-        codeValue: {
-          in: ['Approved', 'Partially Issued'],
-          "mode": "insensitive"
-
-        }
+      tabFilter = {
+        OR: [
+          {
+            status: {
+              codeValue: {
+                in: ['Approved', 'Partially Issued'],
+                mode: 'insensitive'
+              }
+            }
+          },
+          {
+            totalIssuedQty: {
+              lt: 'totalApprovedQty'
+            }
+          }
+          // {
+          //   totalIssuedQty: {
+          //     lt: 'totalApprovedQty'
+          //   }
+          // }
+        ]
       };
     } else if (this.activeTab === 'consume-return') {
-      statusFilter = {
-        codeValue: {
-          in: ['Consumed', 'Partially Consumed', 'Issued', 'Partially Issued', 'Partially Returned'],
-          "mode": "insensitive"
-
+      tabFilter = {
+        status: {
+          codeValue: {
+            in: ['Consumed', 'Partially Consumed', 'Issued', 'Partially Issued', 'Partially Returned'],
+            mode: 'insensitive'
+          }
         }
       };
     } else if (this.activeTab === 'completed') {
-      statusFilter = {
-        codeValue: {
-          in: ['Returned', 'Closed'],
-          "mode": "insensitive"
-
-
+      tabFilter = {
+        status: {
+          codeValue: {
+            in: ['Returned', 'Closed'],
+            mode: 'insensitive'
+          }
         }
       };
     }
 
+    const { status: _lastStatus, OR: _lastOR, ...cleanLastFilters } = lastFilters;
+    const { status: _extraStatus, OR: _extraOR, ...cleanExtraFilters } = extraFilters;
+
     const mergedFilters = {
-      ...lastFilters,
-      ...extraFilters,
-      ...(statusFilter ? { status: statusFilter } : {})
+      ...cleanLastFilters,
+      ...cleanExtraFilters,
+      ...tabFilter
     };
 
     const searchValue = extra?.search !== undefined ? extra.search : (this.lastPayload.search || '');
@@ -770,8 +790,45 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
     this.serialDialogVisible = true;
   }
 
+  getCurrentConsumeReturnQty(item: any): number {
+    if (!item) return 0;
+    return this.consumeReturnAction === 'consume'
+      ? Number(item.consumedQty ?? 0)
+      : Number(item.returnedQty ?? 0);
+  }
+
+  getMaxConsumeReturnQty(item: any): number {
+    if (!item) return 0;
+    const available = this.getAvailableToConsumeOrReturn(item);
+    const current = this.getCurrentConsumeReturnQty(item);
+    return current + available;
+  }
+
+  getIncrementalConsumeReturnQty(): number {
+    if (!this.selectedConsumeReturnItem || this.consumeReturnQty === null || this.consumeReturnQty === undefined) {
+      return 0;
+    }
+    const current = this.getCurrentConsumeReturnQty(this.selectedConsumeReturnItem);
+    return Math.max(0, Number(this.consumeReturnQty) - current);
+  }
+
+  getIncrementalReturnQty(): number {
+    if (!this.selectedConsumeReturnItem || this.consumeReturnQty === null || this.consumeReturnQty === undefined) {
+      return 0;
+    }
+    const currentReturned = Number(this.selectedConsumeReturnItem.returnedQty ?? 0);
+    return Math.max(0, Math.floor(Number(this.consumeReturnQty) - currentReturned));
+  }
+
+  getConsumeReturnPlaceholder(): string {
+    if (!this.selectedConsumeReturnItem) return '0';
+    const current = this.getCurrentConsumeReturnQty(this.selectedConsumeReturnItem);
+    return current > 0 ? `e.g. ${current + 1}` : 'e.g. 1';
+  }
+
   openConsumeReturnSerialDialog(): void {
-    if (!this.consumeReturnQty || this.consumeReturnQty <= 0) {
+    const requiredQty = this.getIncrementalReturnQty();
+    if (requiredQty <= 0) {
       const msg = this.consumeReturnAction === 'consume'
         ? this.t('errorMessages.enterValidConsumeQty', 'Please enter a valid consume quantity.')
         : this.t('errorMessages.enterValidReturnQty', 'Please enter a valid return quantity.');
@@ -779,7 +836,7 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
       return;
     }
     this.currentSerialTarget = 'consume-return';
-    this.serialQty = Math.floor(this.consumeReturnQty);
+    this.serialQty = requiredQty;
     this.serialDialogVisible = true;
   }
 
@@ -800,10 +857,11 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
     if (!item) return;
     this.selectedConsumeReturnItem = item;
     this.consumeReturnAction = 'consume';
-    const available = this.getAvailableToConsumeOrReturn(item);
-    this.consumeReturnQty = available >= 0 ? available : 0;
+    const currentConsumed = Number(item.consumedQty ?? 0);
+    this.consumeReturnQty = currentConsumed > 0 ? currentConsumed : null;
     this.consumeReturnRemarks = '';
     this.consumeReturnSerialNos = [];
+    this.consumeReturnTouched = false;
     this.showConsumeReturnModal = true;
   }
 
@@ -811,10 +869,11 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
     if (!item) return;
     this.selectedConsumeReturnItem = item;
     this.consumeReturnAction = 'return';
-    const available = this.getAvailableToConsumeOrReturn(item);
-    this.consumeReturnQty = available > 0 ? available : null;
+    const currentReturned = Number(item.returnedQty ?? 0);
+    this.consumeReturnQty = currentReturned > 0 ? currentReturned : null;
     this.consumeReturnRemarks = '';
     this.consumeReturnSerialNos = [];
+    this.consumeReturnTouched = false;
     this.showConsumeReturnModal = true;
   }
 
@@ -824,43 +883,64 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
     this.consumeReturnQty = null;
     this.consumeReturnRemarks = '';
     this.consumeReturnSerialNos = [];
+    this.consumeReturnTouched = false;
   }
 
   getConsumeReturnQtyError(): string {
     if (!this.selectedConsumeReturnItem) return '';
-    if (this.consumeReturnQty === null || this.consumeReturnQty === undefined) {
+    const currentQty = this.getCurrentConsumeReturnQty(this.selectedConsumeReturnItem);
+    const maxQty = this.getMaxConsumeReturnQty(this.selectedConsumeReturnItem);
+
+    if (this.consumeReturnQty === null || this.consumeReturnQty === undefined || (this.consumeReturnQty as any) === '') {
       return this.consumeReturnAction === 'consume'
         ? this.t('errorMessages.enterValidConsumeQty', 'Please enter a valid consume quantity.')
         : this.t('errorMessages.enterValidReturnQty', 'Please enter a valid return quantity.');
     }
-    if (this.consumeReturnAction === 'consume') {
-      if (this.consumeReturnQty < 0) {
-        return this.t('errorMessages.enterValidConsumeQty', 'Please enter a valid consume quantity.');
-      }
-    } else {
-      if (this.consumeReturnQty <= 0) {
-        return this.t('errorMessages.enterValidReturnQty', 'Please enter a valid return quantity.');
-      }
-    }
-    const available = this.getAvailableToConsumeOrReturn(this.selectedConsumeReturnItem);
-    if (this.consumeReturnQty > available) {
+
+    const enteredQty = Number(this.consumeReturnQty);
+    if (isNaN(enteredQty) || enteredQty < 0) {
       return this.consumeReturnAction === 'consume'
-        ? this.t('errorMessages.consumeQtyExceedsAvailable', 'Consume quantity cannot exceed available quantity.')
-        : this.t('errorMessages.returnQtyExceedsAvailable', 'Return quantity cannot exceed available quantity.');
+        ? this.t('errorMessages.enterValidConsumeQty', 'Please enter a valid consume quantity.')
+        : this.t('errorMessages.enterValidReturnQty', 'Please enter a valid return quantity.');
     }
+
+    if (enteredQty < currentQty) {
+      return this.consumeReturnAction === 'consume'
+        ? this.t('errorMessages.consumeQtyLessThanCurrent', 'Consume quantity cannot be less than current consumed quantity ({qty}).', { qty: currentQty })
+        : this.t('errorMessages.returnQtyLessThanCurrent', 'Return quantity cannot be less than current returned quantity ({qty}).', { qty: currentQty });
+    }
+
+    if (enteredQty === currentQty) {
+      if (currentQty === 0) {
+        return this.consumeReturnAction === 'consume'
+          ? this.t('errorMessages.consumeQtyMustBeGreaterThanZero', 'Consume quantity must be greater than 0.')
+          : this.t('errorMessages.returnQtyMustBeGreaterThanZero', 'Return quantity must be greater than 0.');
+      }
+      return this.consumeReturnAction === 'consume'
+        ? this.t('errorMessages.consumeQtyMustBeGreaterThanCurrent', 'Consume quantity must be greater than current consumed quantity ({qty}).', { qty: currentQty })
+        : this.t('errorMessages.returnQtyMustBeGreaterThanCurrent', 'Return quantity must be greater than current returned quantity ({qty}).', { qty: currentQty });
+    }
+
+    if (enteredQty > maxQty) {
+      return this.consumeReturnAction === 'consume'
+        ? this.t('errorMessages.consumeQtyExceedsMax', 'Consume quantity cannot exceed maximum allowed quantity ({max}).', { max: maxQty })
+        : this.t('errorMessages.returnQtyExceedsMax', 'Return quantity cannot exceed maximum allowed quantity ({max}).', { max: maxQty });
+    }
+
     return '';
   }
 
   confirmConsumeOrReturnItem(): void {
+    this.consumeReturnTouched = true;
     const validationError = this.getConsumeReturnQtyError();
     if (validationError) {
       this.utilityService.showWarn(validationError);
       return;
     }
 
-    if (this.consumeReturnAction === 'return' && this.requiresSerialNumber(this.selectedConsumeReturnItem) && (this.consumeReturnQty ?? 0) > 0) {
-      const requiredQty = Math.floor(this.consumeReturnQty!);
-      if (this.consumeReturnSerialNos.length !== requiredQty) {
+    if (this.consumeReturnAction === 'return' && this.requiresSerialNumber(this.selectedConsumeReturnItem)) {
+      const requiredQty = this.getIncrementalReturnQty();
+      if (requiredQty > 0 && this.consumeReturnSerialNos.length !== requiredQty) {
         this.openConsumeReturnSerialDialog();
         return;
       }

@@ -186,9 +186,9 @@
               [label]="t('buttons.consume', 'Consume')"
               icon="pi pi-box"
               class="p-button-sm p-button-warning"
-              [disabled]="getAvailableToConsumeOrReturn(item) < 0"
+              [disabled]="getAvailableToConsumeOrReturn(item) <= 0"
               (click)="onOpenConsumeItemModal(item)"
-              [pTooltip]="t('tooltips.consumeThisMaterial', 'Consume this material')"
+              [pTooltip]="getAvailableToConsumeOrReturn(item) <= 0 ? t('buttons.noQtyToConsume', 'No quantity available to consume') : t('buttons.consumeThisMaterial', 'Consume this material')"
               tooltipPosition="left">
             </button>
             <button
@@ -199,7 +199,7 @@
               class="p-button-sm p-button-secondary"
               [disabled]="getAvailableToConsumeOrReturn(item) <= 0"
               (click)="onOpenReturnItemModal(item)"
-              [pTooltip]="getAvailableToConsumeOrReturn(item) <= 0 ? t('tooltips.noQtyToReturn', 'No quantity available to return') : t('tooltips.returnThisMaterial', 'Return this material')"
+              [pTooltip]="getAvailableToConsumeOrReturn(item) <= 0 ? t('buttons.noQtyToReturn', 'No quantity available to return') : t('buttons.returnThisMaterial', 'Return this material')"
               tooltipPosition="left">
             </button>
           </div>
@@ -409,31 +409,41 @@
 
     <!-- Quantity Input -->
     <div class="flex flex-col gap-2">
-      <label class="font-medium text-sm text-gray-700 dark:text-gray-300">
-        {{ consumeReturnAction === 'consume' ? t('label.consumeQty', 'Consume Qty') : t('label.returnQty', 'Return Qty') }} <span class="text-red-500">*</span>
-      </label>
+      <div class="flex items-center justify-between">
+        <label class="font-medium text-sm text-gray-700 dark:text-gray-300">
+          {{ consumeReturnAction === 'consume' ? t('label.consumeQty', 'Consume Qty') : t('label.returnQty', 'Return Qty') }} <span class="text-red-500">*</span>
+        </label>
+        <span class="text-xs text-gray-500 dark:text-gray-400">
+          {{ t('common.current', 'Current') }}: {{ getCurrentConsumeReturnQty(selectedConsumeReturnItem) }} |
+          {{ t('label.maxAllowed', 'Max Allowed') }}: {{ getMaxConsumeReturnQty(selectedConsumeReturnItem) }}
+        </span>
+      </div>
       <p-inputNumber
         [(ngModel)]="consumeReturnQty"
+        (ngModelChange)="consumeReturnTouched = true"
         [min]="0"
-        [max]="getAvailableToConsumeOrReturn(selectedConsumeReturnItem)"
-        [placeholder]="consumeReturnAction === 'consume' ? '0' : t('placeholder.qtyPlaceholder', 'e.g. 1')"
+        [max]="getMaxConsumeReturnQty(selectedConsumeReturnItem)"
+        [placeholder]="getConsumeReturnPlaceholder()"
         class="w-full"
         styleClass="w-full"
-        [ngClass]="{ 'ng-invalid ng-dirty': !!getConsumeReturnQtyError() }">
+        [ngClass]="{ 'ng-invalid ng-dirty': consumeReturnTouched && !!getConsumeReturnQtyError() }">
       </p-inputNumber>
-      <small class="text-red-500 text-xs" *ngIf="getConsumeReturnQtyError()">
+      <small class="text-red-500 text-xs" *ngIf="consumeReturnTouched && getConsumeReturnQtyError()">
         {{ getConsumeReturnQtyError() }}
+      </small>
+      <small class="text-gray-500 dark:text-gray-400 text-xs" *ngIf="!getConsumeReturnQtyError() && getIncrementalConsumeReturnQty() > 0">
+        +{{ getIncrementalConsumeReturnQty() }} {{ consumeReturnAction === 'consume' ? t('label.additionalToConsume', 'additional to consume') : t('label.additionalToReturn', 'additional to return') }}
       </small>
     </div>
 
     <!-- Serial Numbers (Only for return if serialNumber is true for this item and qty > 0) -->
-    <div class="flex flex-col gap-2" *ngIf="consumeReturnAction === 'return' && requiresSerialNumber(selectedConsumeReturnItem) && consumeReturnQty !== null && consumeReturnQty > 0">
+    <div class="flex flex-col gap-2" *ngIf="consumeReturnAction === 'return' && requiresSerialNumber(selectedConsumeReturnItem) && getIncrementalReturnQty() > 0">
       <label class="font-medium text-sm text-gray-700 dark:text-gray-300">
         {{ t('label.serialNumbers', 'Serial Numbers') }} <span class="text-red-500">*</span>
       </label>
       <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 rounded-md">
-        <span class="text-xs font-semibold" [ngClass]="consumeReturnSerialNos.length === consumeReturnQty ? 'text-green-700 dark:text-green-400' : 'text-amber-700 dark:text-amber-400'">
-          {{ consumeReturnSerialNos.length }} / {{ consumeReturnQty }} {{ t('label.serialsEntered', 'Serial Numbers Entered') }}
+        <span class="text-xs font-semibold" [ngClass]="consumeReturnSerialNos.length === getIncrementalReturnQty() ? 'text-green-700 dark:text-green-400' : 'text-amber-700 dark:text-amber-400'">
+          {{ consumeReturnSerialNos.length }} / {{ getIncrementalReturnQty() }} {{ t('label.serialsEntered', 'Serial Numbers Entered') }}
         </span>
         <button
           pButton
@@ -444,7 +454,7 @@
           (click)="openConsumeReturnSerialDialog()">
         </button>
       </div>
-      <small class="text-amber-600 text-xs" *ngIf="consumeReturnSerialNos.length !== consumeReturnQty">
+      <small class="text-amber-600 text-xs" *ngIf="consumeReturnSerialNos.length !== getIncrementalReturnQty()">
         {{ t('dialogs.enterAllSerialNumbers', 'Please enter serial number(s) for all items.') }}
       </small>
     </div>
@@ -482,7 +492,7 @@
         [icon]="consumeReturnAction === 'consume' ? 'pi pi-box' : 'pi pi-replay'"
         [class]="consumeReturnAction === 'consume' ? 'p-button-warning' : 'p-button-secondary'"
         [loading]="isSubmittingConsumeReturn"
-        [disabled]="isSubmittingConsumeReturn || !!getConsumeReturnQtyError()"
+        [disabled]="isSubmittingConsumeReturn || !!getConsumeReturnQtyError() || (consumeReturnAction === 'return' && requiresSerialNumber(selectedConsumeReturnItem) && getIncrementalReturnQty() > 0 && consumeReturnSerialNos.length !== getIncrementalReturnQty())"
         (click)="confirmConsumeOrReturnItem()">
       </button>
     </div>
