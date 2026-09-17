@@ -330,7 +330,9 @@ export const TRAILER_ENDPOINTS = {
     GET_ALL: `trailer/search-trailer`,
     UPDATE: `trailer/update-trailer`,
     DELETE: `trailer/delete-trailer`,
-    GET_DETAIL: `trailer/details-trailer`
+    GET_DETAIL: `trailer/details-trailer`,
+    ATTACH_VEHICLE: `trailer/attach-vehicle`,
+    DETACH_VEHICLE: `trailer/detach-vehicle`
 };
 
 export const TRANSPORT_ROUTE_ENDPOINTS = {

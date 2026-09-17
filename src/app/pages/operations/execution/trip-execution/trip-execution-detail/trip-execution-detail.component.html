@@ -52,6 +52,14 @@
           [pTooltip]="getDepartureTooltip(currentSeg)"
           (onClick)="openTripExecutionActionDialog(currentSeg, 'DEPARTURE')">
         </p-button>
+        <p-button
+          *ngIf="isSkipVisible(currentSeg, currentSegmentRowIndex)"
+          size="small"
+          icon="pi pi-forward"
+          severity="warn"
+          [label]="t('buttons.skip', 'Skip')"
+          (onClick)="openSkipDialog(currentSeg)">
+        </p-button>
       </div>
 
       <!-- Dispatched History Button -->
@@ -997,5 +1005,101 @@
 
   <ng-template pTemplate="footer">
     <p-button [label]="t('buttons.close', 'Close')" icon="pi pi-times" styleClass="p-button-secondary" (onClick)="showVehicleBalanceDialog.set(false)"></p-button>
+  </ng-template>
+</p-dialog>
+
+<!-- Skip / Reschedule Dialog -->
+<p-dialog
+  [header]="t('dialogs.skipRescheduleLocation', 'Skip / Reschedule Location')"
+  [(visible)]="showSkipDialog"
+  [modal]="true"
+  [style]="{ width: '450px' }"
+  [draggable]="false"
+  [resizable]="false"
+  (onHide)="closeSkipDialog()">
+  <div class="flex flex-col gap-4 p-4" [formGroup]="skipForm">
+    
+    <!-- Action Type Toggle -->
+    <div class="flex flex-col gap-2">
+      <label class="text-sm font-semibold text-gray-700">
+        {{ t('label.actionType', 'Action Type') }} <span class="text-red-500">*</span>
+      </label>
+      <p-selectButton 
+        [options]="skipActionOptions" 
+        formControlName="actionType" 
+        optionLabel="label" 
+        optionValue="value"
+        (onChange)="onSkipActionTypeChange($event.value)">
+      </p-selectButton>
+    </div>
+
+    <!-- Info Message for Skip -->
+    <div class="bg-blue-50 border border-blue-200 p-3 rounded-lg flex gap-3 text-sm text-blue-800" *ngIf="skipForm.get('actionType')?.value === 'SKIP'">
+      <i class="pi pi-info-circle mt-0.5"></i>
+      <div>
+        {{ t('info.skipLocationInfo', 'The whole location will be skipped. You will no longer be able to arrive, load, unload, or depart from this location.') }}
+      </div>
+    </div>
+
+    <!-- Info Message for Reschedule -->
+    <div class="bg-blue-50 border border-blue-200 p-3 rounded-lg flex gap-3 text-sm text-blue-800" *ngIf="skipForm.get('actionType')?.value === 'RESCHEDULE'">
+      <i class="pi pi-info-circle mt-0.5"></i>
+      <div>
+        {{ t('info.rescheduleLocationInfo', 'The location sequence will be changed. Please select the location after which this location should be rescheduled.') }}
+      </div>
+    </div>
+
+    <!-- Upcoming Locations Dropdown (Only for Reschedule) -->
+    <div class="flex flex-col gap-2" *ngIf="skipForm.get('actionType')?.value === 'RESCHEDULE'">
+      <label class="text-sm font-semibold text-gray-700">
+        {{ t('label.afterLocation', 'After Location') }} <span class="text-red-500">*</span>
+      </label>
+      <p-dropdown
+        [options]="upcomingLocationsForSkip"
+        formControlName="afterLocationId"
+        optionLabel="label"
+        optionValue="value"
+        [placeholder]="t('placeholder.selectLocation', 'Select Location')"
+        styleClass="w-full"
+        appendTo="body">
+      </p-dropdown>
+      <small class="text-red-500" *ngIf="skipForm.get('afterLocationId')?.invalid && skipForm.get('afterLocationId')?.touched">
+        {{ t('errorMessages.afterLocationRequired', 'Please select a location.') }}
+      </small>
+    </div>
+
+    <!-- Reason Textarea -->
+    <div class="flex flex-col gap-2">
+      <label class="text-sm font-semibold text-gray-700">
+        {{ t('label.reason', 'Reason') }} <span class="text-red-500">*</span>
+      </label>
+      <textarea 
+        pInputTextarea 
+        formControlName="reason" 
+        [rows]="3" 
+        class="w-full" 
+        [placeholder]="t('placeholder.enterReason', 'Enter reason...')">
+      </textarea>
+      <small class="text-red-500" *ngIf="skipForm.get('reason')?.invalid && skipForm.get('reason')?.touched">
+        {{ t('errorMessages.reasonRequired', 'Reason is mandatory.') }}
+      </small>
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end gap-2 border-t pt-4">
+      <p-button 
+        [label]="t('buttons.cancel', 'Cancel')" 
+        icon="pi pi-times" 
+        styleClass="p-button-text p-button-secondary" 
+        (onClick)="closeSkipDialog()">
+      </p-button>
+      <p-button 
+        [label]="t('buttons.submit', 'Submit')" 
+        icon="pi pi-check" 
+        [loading]="loading()" 
+        (onClick)="submitSkipAction()">
+      </p-button>
+    </div>
   </ng-template>
 </p-dialog>
