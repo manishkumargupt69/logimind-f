@@ -2478,6 +2478,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "cannotEditPRStatus": "{status} PR cannot be edited.",
         "cannotEditORMStatus": "Cannot edit an ORM that is {status}.",
         "onlySubmittedOrmCanBeCompleted": "Only ORM with status Submitted can be completed.",
+        "onlyApprovedOrmCanBeCompleted": "Only ORM with status Approved can be completed.",
         "failedToCompleteORM": "Failed to complete ORM.",
         "qtyCannotBeLessThanSelectedGhus": "Selected quantity cannot be less than selected GHUs ({count}). For shortage, please unselect GHUs.",
         "podDocumentRequired": "POD document is mandatory. Please upload at least one document.",

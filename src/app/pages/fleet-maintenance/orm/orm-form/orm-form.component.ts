@@ -586,13 +586,15 @@ export class OrmFormComponent implements OnInit, OnChanges {
       this.recordId = initialValue.id || null;
       const initialStatus = (
         initialValue?.status?.codeValue ||
+        initialValue?.status?.nameCode ||
         (typeof initialValue?.status === 'string' ? initialValue?.status : '') ||
         ''
       )
         .toString()
         .trim()
         .toLowerCase();
-      if (initialStatus === 'submitted' || initialStatus === 'approved') {
+      const blockedStatuses = ['submitted', 'submited', 'approved', 'complete', 'completed', 'settled'];
+      if (blockedStatuses.includes(initialStatus)) {
         this.isViewMode = true;
       }
       this.isEditMode = !!(this.recordId && !this.isViewMode);
@@ -844,13 +846,15 @@ export class OrmFormComponent implements OnInit, OnChanges {
         // If the backend returns submit: true, or status is Submitted / Approved, lock the form to view mode
         const statusCode = (
           raw?.status?.codeValue ||
+          raw?.status?.nameCode ||
           (typeof raw?.status === 'string' ? raw?.status : '') ||
           ''
         )
           .toString()
           .trim()
           .toLowerCase();
-        if (raw.submit || statusCode === 'submitted' || statusCode === 'approved') {
+        const blockedStatuses = ['submitted', 'submited', 'approved', 'complete', 'completed', 'settled'];
+        if (raw.submit || blockedStatuses.includes(statusCode)) {
           this.isViewMode = true;
           this.isEditMode = false;
         }

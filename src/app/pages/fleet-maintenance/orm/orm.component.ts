@@ -59,7 +59,7 @@ export class OrmComponent implements OnInit {
     const selected = this.selectedItem;
     if (!selected || !selected.id) return false;
     const statusCode = selected.status?.codeValue || selected.status?.nameCode || (typeof selected.status === 'string' ? selected.status : '');
-    return statusCode?.toLowerCase() === 'submitted';
+    return statusCode?.toLowerCase() === 'approved';
   }
 
   columnDefs: (ColDef & { isDate?: boolean; isDateTime?: boolean })[] = []
@@ -224,12 +224,21 @@ export class OrmComponent implements OnInit {
     const selected = Array.isArray(item) ? item[0] : item;
     if (!selected || !selected.id) return;
 
-    const statusCode = selected.status?.codeValue || (typeof selected.status === 'string' ? selected.status : '');
-    if (statusCode === 'Submitted' || statusCode === 'Approved') {
+    const rawStatus = (
+      selected.status?.codeValue ||
+      selected.status?.nameCode ||
+      (typeof selected.status === 'string' ? selected.status : '') ||
+      ''
+    ).toString().trim();
+    const statusLower = rawStatus.toLowerCase();
+
+    const blockedStatuses = ['submitted', 'submited', 'approved', 'complete', 'completed', 'settled'];
+    if (blockedStatuses.includes(statusLower)) {
+      const displayStatus = rawStatus || statusLower;
       const message = this.translationService.translate(
         'errorMessages.cannotEditORMStatus',
-        `Cannot edit an ORM that is ${statusCode}.`,
-        { status: statusCode }
+        `Cannot edit an ORM that is ${displayStatus}.`,
+        { status: displayStatus }
       );
       this.utilityService.showWarn(message);
       return;
@@ -292,10 +301,10 @@ export class OrmComponent implements OnInit {
     if (!selected || !selected.id) return;
 
     const statusCode = selected.status?.codeValue || selected.status?.nameCode || (typeof selected.status === 'string' ? selected.status : '');
-    if (statusCode?.toLowerCase() !== 'submitted') {
+    if (statusCode?.toLowerCase() !== 'approved') {
       const message = this.t(
-        'errorMessages.onlySubmittedOrmCanBeCompleted',
-        'Only ORM with status Submitted can be completed.'
+        'errorMessages.onlyApprovedOrmCanBeCompleted',
+        'Only ORM with status Approved can be completed.'
       );
       this.utilityService.showWarn(message);
       return;
