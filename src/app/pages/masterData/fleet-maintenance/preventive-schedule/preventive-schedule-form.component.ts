@@ -64,16 +64,20 @@ export class PreventiveScheduleFormComponent implements OnInit, AfterViewInit, O
   modelEndpoint = PRODUCT_MODEL_ENDPOINTS.GET_ALL;
 
   workGroupEndpoint = 'itemWorkSubGroup/search-itemWorkSubGroup';
-  workGroupPayload = {
+  workGroupPayload: any = {
     page: 0,
-    limit: 100,
+    limit: 25,
+    sortOrder: 'asc',
+    sortBy: 'itemWorkSubGroup.codeValue',
     select: {
       id: true,
       itemWorkGroupMasterId: true,
       itemWorkSubGroup: { select: { id: true, codeType: true, codeValue: true } }
     },
     filters: {
-      itemWorkGroupMaster: { itemWorkGroup: { codeValue: 'Fleet Maintenance' } }
+      itemWorkGroupMaster: {
+        itemWorkGroup: { codeValue: 'Fleet Maintenance' }
+      }
     }
   };
 
@@ -302,10 +306,10 @@ export class PreventiveScheduleFormComponent implements OnInit, AfterViewInit, O
 
   getRowWorkItemPayload(workGroupId: string | null): any {
     return {
-      page: 0,
+      page: 1,
       limit: 100,
-      sortBy: 'createdAt',
-      sortOrder: 'desc',
+      sortBy: 'nameCode',
+      sortOrder: 'asc',
       select: {
         id: true,
         nameCode: true,
