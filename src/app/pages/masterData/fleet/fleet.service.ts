@@ -69,6 +69,14 @@ export class FleetService {
     return this.apiClient.delete(TRAILER_ENDPOINTS.DELETE, 'api', { body: { ids } });
   }
 
+  attachTrailerVehicle(payload: any): Observable<any> {
+    return this.apiClient.post(TRAILER_ENDPOINTS.ATTACH_VEHICLE, payload);
+  }
+
+  detachTrailerVehicle(payload: any): Observable<any> {
+    return this.apiClient.post(TRAILER_ENDPOINTS.DETACH_VEHICLE, payload);
+  }
+
   // Service Network
   getServiceNetworks(payload: any): Observable<any> {
     return this.apiClient.post(SERVICE_NETWORK_ENDPOINTS.GET_ALL, payload);

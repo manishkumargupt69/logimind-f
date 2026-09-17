@@ -370,6 +370,18 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
   selectedScannedGhus = signal<Set<string>>(new Set());
   ghuScanInput = signal<string>('');
 
+  // Skip / Reschedule state
+  showSkipDialog = signal<boolean>(false);
+  skipActionOptions = [
+    { label: this.t('buttons.skip', 'Skip'), value: 'SKIP' },
+    { label: this.t('buttons.reschedule', 'Reschedule'), value: 'RESCHEDULE' }
+  ];
+  skipForm = this.fb.group({
+    actionType: ['SKIP', Validators.required],
+    afterLocationId: [null],
+    reason: ['', Validators.required]
+  });
+
   // Damage dialog state
   showDamageDialog = signal<boolean>(false);
   selectedGhuForDamage = signal<string>('');
@@ -1672,6 +1684,12 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     return true;
   }
 
+  isSkipVisible(routeSegment: TripRouteSegment, rowIndex: number): boolean {
+    if (!this.isSegmentActionEnabled(routeSegment, 'ARRIVE', rowIndex)) return false;
+    const hasArrived = !!routeSegment.vehicleArrivedAt || (routeSegment.operationEvents || []).some(e => e.eventType === 'ARRIVE');
+    return !hasArrived;
+  }
+
   isSegmentActionSaved(routeSegment: TripRouteSegment, actionType: TripExecutionActionType): boolean {
     if (!routeSegment || !actionType) return false;
     const events: any[] = routeSegment.operationEvents || [];
@@ -1836,6 +1854,99 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
        return;
      }
      this.showTripExecutionActionDialog.set(true);
+   }
+
+   // Skip Dialog Logic
+   get upcomingLocationsForSkip(): Array<{ label: string; value: string }> {
+     const currentSeg = this.selectedSegment();
+     if (!currentSeg) return [];
+     const currentIndex = this.routeSegments.findIndex(s => this.getRouteSegmentId(s) === this.getRouteSegmentId(currentSeg));
+     if (currentIndex < 0) return [];
+     
+     // Only include locations after current, excluding the last destination
+     return this.routeSegments.slice(currentIndex + 1, -1).map((seg, idx) => {
+       const locName = seg.location || this.getRouteSegmentName(seg);
+       return {
+         label: `${currentIndex + idx + 2}. ${locName}`,
+         value: this.getRouteSegmentId(seg) || ''
+       };
+     });
+   }
+
+   openSkipDialog(routeSegment: TripRouteSegment): void {
+     this.selectedSegment.set(routeSegment);
+     this.skipForm.reset({ actionType: 'SKIP', afterLocationId: null, reason: '' });
+     this.skipForm.get('afterLocationId')?.clearValidators();
+     this.skipForm.get('afterLocationId')?.updateValueAndValidity();
+     this.showSkipDialog.set(true);
+     this.cdr.markForCheck();
+   }
+
+   closeSkipDialog(): void {
+     this.showSkipDialog.set(false);
+     this.cdr.markForCheck();
+   }
+
+   onSkipActionTypeChange(actionType: string): void {
+     if (actionType === 'RESCHEDULE') {
+       this.skipForm.get('afterLocationId')?.setValidators([Validators.required]);
+     } else {
+       this.skipForm.get('afterLocationId')?.clearValidators();
+       this.skipForm.get('afterLocationId')?.setValue(null);
+     }
+     this.skipForm.get('afterLocationId')?.updateValueAndValidity();
+   }
+
+   submitSkipAction(): void {
+     if (this.skipForm.invalid) {
+       this.skipForm.markAllAsTouched();
+       return;
+     }
+
+     const val = this.skipForm.value;
+     const currentSeg = this.selectedSegment();
+     if (!currentSeg) return;
+
+     const payload: any = {
+       tripId: this.selectedTrip?.id,
+       routeSegmentId: this.getRouteSegmentId(currentSeg),
+       eventType: val.actionType,
+       data: {
+         reason: val.reason
+       }
+     };
+
+     if (val.actionType === 'RESCHEDULE' && val.afterLocationId) {
+       const currentIds = this.routeSegments.map(s => this.getRouteSegmentId(s) || '');
+       const currentId = this.getRouteSegmentId(currentSeg) || '';
+       
+       const newSequence = currentIds.filter(id => id !== currentId);
+        const insertIndex = newSequence.findIndex(id => id === (val.afterLocationId as unknown as string));
+       
+       if (insertIndex >= 0) {
+         newSequence.splice(insertIndex + 1, 0, currentId);
+         payload.data.sequence = newSequence;
+       }
+     }
+
+     this.loading.set(true);
+     this.executionService.saveTripExecution(payload).pipe(
+       finalize(() => {
+         this.loading.set(false);
+         this.cdr.markForCheck();
+       })
+     ).subscribe({
+       next: () => {
+         this.closeSkipDialog();
+         // We can use refreshTripDetails directly
+         if (this.tripId) {
+           this.fetchTripDetails(this.tripId);
+         }
+       },
+       error: (err: any) => {
+         this.utilityService.showError(err?.error?.message || this.t('errorMessages.tripExecutionSaveFailed', 'Trip execution action failed'));
+       }
+     });
    }
 
    get tripExecutionActionDialogHeader(): string {
