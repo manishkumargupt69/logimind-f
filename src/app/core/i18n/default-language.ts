@@ -2128,7 +2128,10 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "yes": "Yes",
         "no": "No",
         "verificationDetails": "Verification Details",
-        "consumeQty": "Consume Qty"
+        "consumeQty": "Consume Qty",
+        "maxAllowed": "Max Allowed",
+        "additionalToConsume": "additional to consume",
+        "additionalToReturn": "additional to return"
     },
     "errorMessages": {
         "vendorNameRequired": "Vendor Name is required.",
@@ -2485,6 +2488,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "cannotEditPRStatus": "{status} PR cannot be edited.",
         "cannotEditORMStatus": "Cannot edit an ORM that is {status}.",
         "onlySubmittedOrmCanBeCompleted": "Only ORM with status Submitted can be completed.",
+        "onlyApprovedOrmCanBeCompleted": "Only ORM with status Approved can be completed.",
         "failedToCompleteORM": "Failed to complete ORM.",
         "qtyCannotBeLessThanSelectedGhus": "Selected quantity cannot be less than selected GHUs ({count}). For shortage, please unselect GHUs.",
         "podDocumentRequired": "POD document is mandatory. Please upload at least one document.",
@@ -2504,8 +2508,15 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "returnQtyExceedsAvailable": "Return quantity cannot exceed available quantity.",
         "failedToVerifyTool": "Failed to verify tool.",
         "jobSheetOrVehicleMissingForVerification": "Job Sheet ID and Vehicle ID are required for tool verification.",
-        "itemIdRequired": "Item ID is required for verification.",
-        "failedToReturnMaterial": "Failed to return material."
+        "failedToReturnMaterial": "Failed to return material.",
+        "consumeQtyLessThanCurrent": "Consume quantity cannot be less than current consumed quantity ({qty}).",
+        "returnQtyLessThanCurrent": "Return quantity cannot be less than current returned quantity ({qty}).",
+        "consumeQtyMustBeGreaterThanCurrent": "Consume quantity must be greater than current consumed quantity ({qty}).",
+        "returnQtyMustBeGreaterThanCurrent": "Return quantity must be greater than current returned quantity ({qty}).",
+        "consumeQtyMustBeGreaterThanZero": "Consume quantity must be greater than 0.",
+        "returnQtyMustBeGreaterThanZero": "Return quantity must be greater than 0.",
+        "consumeQtyExceedsMax": "Consume quantity cannot exceed maximum allowed quantity ({max}).",
+        "returnQtyExceedsMax": "Return quantity cannot exceed maximum allowed quantity ({max})."
     },
     "common": {
         "success": "Record saved successfully.",

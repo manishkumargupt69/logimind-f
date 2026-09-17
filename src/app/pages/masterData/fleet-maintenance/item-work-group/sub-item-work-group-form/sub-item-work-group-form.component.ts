@@ -130,21 +130,34 @@ export class SubItemWorkGroupFormComponent implements OnInit {
           itemWorkGroupMasterId: true,
           itemWorkSubGroupId: true,
           itemWorkSubGroupName: true,
-          description: true
+          description: true,
+          itemWorkSubGroup: {
+            select: {
+              id: true,
+              codeValue: true
+            }
+          }
         }, filters: { itemWorkGroupMasterId: this.model.itemWorkGroupMasterId }
       };
       this.fleetMaintenanceService.getAllItemWorkSubGroup(subPayload).subscribe((subResponse: any) => {
-        const subGroups = subResponse?.data?.data || [];
-        this.selectedSubItemGroups = subGroups.map((sub: any) => ({
-          id: sub.id,
-          itemWorkSubGroupId: sub.itemWorkSubGroupId,
-          itemWorkSubGroupName: sub.itemWorkSubGroupName,
-          description: sub.description,
-          selectedSubGroupOption: sub.itemWorkSubGroupId
-            ? { id: sub.itemWorkSubGroupId, codeValue: sub.itemWorkSubGroupName }
-            : null,
-          editing: false
-        }));
+        const rawList = subResponse?.data?.data || subResponse?.data || [];
+        const subGroups = Array.isArray(rawList) ? rawList : [];
+        this.selectedSubItemGroups = subGroups.map((sub: any) => {
+          const subGroupName = sub.itemWorkSubGroup?.codeValue || sub.itemWorkSubGroupName || '';
+          const subGroupId = sub.itemWorkSubGroupId || sub.itemWorkSubGroup?.id || null;
+          return {
+            id: sub.id,
+            itemWorkGroupMasterId: sub.itemWorkGroupMasterId,
+            itemWorkSubGroupId: subGroupId,
+            itemWorkSubGroupName: subGroupName,
+            itemWorkSubGroup: sub.itemWorkSubGroup || (subGroupId ? { id: subGroupId, codeValue: subGroupName } : null),
+            description: sub.description,
+            selectedSubGroupOption: subGroupId
+              ? { id: subGroupId, codeValue: subGroupName }
+              : null,
+            editing: false
+          };
+        });
         this.loading = false;
         this.editingRow = null;
       });
@@ -162,8 +175,10 @@ export class SubItemWorkGroupFormComponent implements OnInit {
       }
     }
     const newSubItem = {
+      id: null,
       itemWorkSubGroupId: null,
       itemWorkSubGroupName: '',
+      itemWorkSubGroup: null,
       description: '',
       selectedSubGroupOption: null,
       editing: true
@@ -183,23 +198,40 @@ export class SubItemWorkGroupFormComponent implements OnInit {
   }
 
   editSubItemRow(sub: any) {
-    if (sub.itemWorkSubGroupId && !sub.selectedSubGroupOption) {
+    const codeValue = sub.itemWorkSubGroup?.codeValue || sub.itemWorkSubGroupName || sub.selectedSubGroupOption?.codeValue || '';
+    if (sub.itemWorkSubGroupId && (!sub.selectedSubGroupOption || !sub.selectedSubGroupOption.codeValue)) {
       sub.selectedSubGroupOption = {
         id: sub.itemWorkSubGroupId,
-        codeValue: sub.itemWorkSubGroupName
+        codeValue: codeValue
       };
     }
+    if (!sub.itemWorkSubGroupName && codeValue) {
+      sub.itemWorkSubGroupName = codeValue;
+    }
+    sub._original = {
+      itemWorkSubGroupId: sub.itemWorkSubGroupId,
+      itemWorkSubGroupName: sub.itemWorkSubGroupName,
+      itemWorkSubGroup: sub.itemWorkSubGroup,
+      description: sub.description,
+      selectedSubGroupOption: sub.selectedSubGroupOption ? { ...sub.selectedSubGroupOption } : null
+    };
     sub.editing = true;
     this.editingRow = sub;
   }
 
   onSubGroupValueChange(sub: any, subGroupId: any): void {
     sub.itemWorkSubGroupId = subGroupId;
+    if (!subGroupId) {
+      sub.selectedSubGroupOption = null;
+      sub.itemWorkSubGroupName = '';
+      sub.itemWorkSubGroup = null;
+    }
   }
 
   onSubGroupSelect(sub: any, option: any): void {
     sub.selectedSubGroupOption = option;
     sub.itemWorkSubGroupName = option?.codeValue || '';
+    sub.itemWorkSubGroup = option ? { id: option.id, codeValue: option.codeValue } : null;
   }
 
   saveSubItemEdit(sub: any) {
@@ -221,7 +253,7 @@ export class SubItemWorkGroupFormComponent implements OnInit {
 
     const payload = {
       itemWorkSubGroupId: sub.itemWorkSubGroupId,
-      itemWorkSubGroupName: sub.itemWorkSubGroupName,
+      itemWorkSubGroupName: sub.itemWorkSubGroupName || sub.itemWorkSubGroup?.codeValue || '',
       description: sub.description,
       itemWorkGroupMasterId: this.model.itemWorkGroupMasterId
     };
@@ -231,12 +263,14 @@ export class SubItemWorkGroupFormComponent implements OnInit {
         if (response?.data?.id) {
           sub.id = response.data.id;
         }
+        delete sub._original;
         sub.editing = false;
         this.editingRow = null;
         this.utilityService.showSuccess(response?.message || 'Added successfully');
       });
     } else {
       this.fleetMaintenanceService.updateItemWorkSubGroup(sub.id, payload).subscribe((response: any) => {
+        delete sub._original;
         sub.editing = false;
         this.editingRow = null;
         this.utilityService.showSuccess(response?.message || 'Updated successfully');
@@ -248,6 +282,14 @@ export class SubItemWorkGroupFormComponent implements OnInit {
     if (!sub.id) {
       this.selectedSubItemGroups = this.selectedSubItemGroups.filter(s => s !== sub);
     } else {
+      if (sub._original) {
+        sub.itemWorkSubGroupId = sub._original.itemWorkSubGroupId;
+        sub.itemWorkSubGroupName = sub._original.itemWorkSubGroupName;
+        sub.itemWorkSubGroup = sub._original.itemWorkSubGroup;
+        sub.description = sub._original.description;
+        sub.selectedSubGroupOption = sub._original.selectedSubGroupOption;
+        delete sub._original;
+      }
       sub.editing = false;
     }
     this.editingRow = null;
@@ -288,6 +330,9 @@ export class SubItemWorkGroupFormComponent implements OnInit {
   }
 
   getQuickCodeName(sub: any): string {
-    return sub?.selectedSubGroupOption?.codeValue || '';
+    return sub?.selectedSubGroupOption?.codeValue
+      || sub?.itemWorkSubGroup?.codeValue
+      || sub?.itemWorkSubGroupName
+      || '';
   }
 }

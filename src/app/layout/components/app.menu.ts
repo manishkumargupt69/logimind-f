@@ -54,7 +54,7 @@ import { getSidebarMenuTree } from './print-sidebar-menu';
             position: sticky;
             top: 0;
             z-index: 30;
-            background: transparent; /* syncs with sidebar color */
+            background: var(--menu-bg, #1e293b); /* matches sidebar color to prevent transparency issue */
         }
 
         /* INPUT FIELD */
