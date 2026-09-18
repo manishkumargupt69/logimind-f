@@ -157,7 +157,7 @@ export class TripTranshipmentComponent implements OnDestroy {
     this.form = this.fb.group({
       ownershipType: [null],
       fromCityId: [null, Validators.required],
-      toCityId: [null, Validators.required],
+      toCityId: [null],
       km: [null, [Validators.required, Validators.min(0)]],
       vehicleId: [null, Validators.required],
       driverId: [null, Validators.required],
@@ -702,8 +702,8 @@ export class TripTranshipmentComponent implements OnDestroy {
     const formValue = this.form.getRawValue();
     const payload = {
       tripId: this.tripId,
-      fromCityId: formValue.fromCityId,
-      toCityId: formValue.toCityId,
+      fromCity: this.selectedFromCityName,
+      toCity: this.toLocation,
       km: formValue.km,
       vehicleId: formValue.vehicleId,
       driverId: formValue.driverId,
