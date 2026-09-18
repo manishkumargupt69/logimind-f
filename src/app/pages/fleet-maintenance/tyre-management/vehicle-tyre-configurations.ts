@@ -154,3 +154,44 @@ export const ALL_WHEELER_CONFIG: VehicleConfigurationDefinition = {
     dualAxle('T3', 'Trailer', 'Trailer')
   ]
 };
+
+export const TRAILER_CONFIGURATIONS: VehicleConfigurationDefinition[] = [
+  {
+    configCode: '4W_TRAILER',
+    name: '4-Wheeler Trailer (1 Axle)',
+    totalTyresWithoutStepney: 4,
+    axleGroups: [
+      dualAxle('T1', 'Trailer', 'Trailer')
+    ]
+  },
+  {
+    configCode: '8W_TRAILER',
+    name: '8-Wheeler Trailer (2 Axles)',
+    totalTyresWithoutStepney: 8,
+    axleGroups: [
+      dualAxle('T1', 'Trailer', 'Trailer'),
+      dualAxle('T2', 'Trailer', 'Trailer')
+    ]
+  },
+  {
+    configCode: '12W_TRAILER',
+    name: '12-Wheeler Trailer (3 Axles)',
+    totalTyresWithoutStepney: 12,
+    axleGroups: [
+      dualAxle('T1', 'Trailer', 'Trailer'),
+      dualAxle('T2', 'Trailer', 'Trailer'),
+      dualAxle('T3', 'Trailer', 'Trailer')
+    ]
+  },
+  {
+    configCode: '16W_TRAILER',
+    name: '16-Wheeler Trailer (4 Axles)',
+    totalTyresWithoutStepney: 16,
+    axleGroups: [
+      dualAxle('T1', 'Trailer', 'Trailer'),
+      dualAxle('T2', 'Trailer', 'Trailer'),
+      dualAxle('T3', 'Trailer', 'Trailer'),
+      dualAxle('T4', 'Trailer', 'Trailer')
+    ]
+  }
+];

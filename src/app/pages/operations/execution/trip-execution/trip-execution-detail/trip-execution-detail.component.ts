@@ -408,15 +408,21 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
       const toCityId = (lastSegment as any)?.cityId || (lastSegment as any)?.locationId || this.selectedTrip?.destinationCity?.id || this.selectedTrip?.toCity?.id || null;
       
       let currentTravelledDistance = 0;
+      let remainingRouteSegments = [];
+      let foundCurrent = false;
+
       for (const seg of segments) {
-        if (seg.vehicleDepartedAt || (seg.operationEvents || []).some(e => e.eventType === 'DEPARTURE')) {
+        if (seg.vehicleDepartedAt || (seg.operationEvents || []).some((e: any) => e.eventType === 'DEPARTURE')) {
           currentTravelledDistance += Number(seg.distance || 0);
         } else {
-          break;
+          foundCurrent = true;
+        }
+        if (foundCurrent) {
+          remainingRouteSegments.push(seg);
         }
       }
 
-      this.tripTranshipment.open(this.tripId, this.selectedTrip?.tripNumber, balanceGhus, toLocation || undefined, toCityId, currentTravelledDistance);
+      this.tripTranshipment.open(this.tripId, this.selectedTrip?.tripNumber, balanceGhus, toLocation || undefined, toCityId, currentTravelledDistance, remainingRouteSegments);
     } else {
       this.utilityService.showWarn(this.t('errorMessages.tripNotLoaded', 'Trip is not loaded yet.'));
     }
@@ -427,6 +433,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
       this.fetchTripDetails(this.tripId);
     }
   }
+
 
   // DEPS dialog states
   showDepsDialog = signal<boolean>(false);
