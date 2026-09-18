@@ -10,6 +10,7 @@ import { TagModule } from 'primeng/tag';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
+import { TooltipModule } from 'primeng/tooltip';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { UtilityService } from '@/layout/service/utility.service';
 import { ScannerService } from '@/core/services/scanner.service';
@@ -33,7 +34,8 @@ import { ConfirmationService } from 'primeng/api';
     TagModule,
     ConfirmDialogModule,
     SortableFilterTableComponent,
-    LazyDropdownComponent
+    LazyDropdownComponent,
+    TooltipModule
   ],
   templateUrl: './trip-transhipment.component.html',
   styleUrl: './trip-transhipment.component.scss'
@@ -72,6 +74,11 @@ export class TripTranshipmentComponent implements OnDestroy {
   selectedBalanceGhus: any[] = [];
   selectedShiftedGhus: any[] = [];
   toLocation: string | null = null;
+  remainingRouteSegments: any[] = [];
+  displayRouteSegments: any[] = [];
+  originalRemainingSegments: any[] = [];
+  selectedFromCityName: string | null = null;
+  remainingDistance: number | null = null;
 
   tableColumns: SortableFilterColumn[] = [
     { key: 'select', header: '', sortable: false, filterable: false, minWidth: '40px', type: 'checkbox', showHeaderCheckbox: true, align: 'center' },
@@ -164,7 +171,7 @@ export class TripTranshipmentComponent implements OnDestroy {
     return this.translationService.translate(key, fallback);
   }
 
-  open(tripId: string, tripNumber?: string, balanceGhus?: any[], toLocation?: string, toCityId?: string, currentTravelledDistance?: number) {
+  open(tripId: string, tripNumber?: string, balanceGhus?: any[], toLocation?: string, toCityId?: string, currentTravelledDistance?: number, remainingRouteSegments?: any[]) {
     this.tripId = tripId;
     this.tripNumber = tripNumber || null;
     this.balanceGhus = balanceGhus ? [...balanceGhus] : [];
@@ -182,6 +189,11 @@ export class TripTranshipmentComponent implements OnDestroy {
     const kmValue = currentTravelledDistance !== undefined && currentTravelledDistance !== null
       ? Number((currentTravelledDistance / 1000).toFixed(2))
       : null;
+
+    this.originalRemainingSegments = remainingRouteSegments ? JSON.parse(JSON.stringify(remainingRouteSegments)) : [];
+    this.displayRouteSegments = [];
+    this.selectedFromCityName = null;
+    this.remainingDistance = this.originalRemainingSegments.reduce((sum, seg) => sum + Number(seg.distance || 0), 0);
 
     this.form.reset({
       ownershipType: null,
@@ -233,6 +245,45 @@ export class TripTranshipmentComponent implements OnDestroy {
       this.deviceAttachedSubscription.unsubscribe();
     }
     this.scannerService.stop();
+  }
+
+  onFromCitySelect(event: any) {
+    const selectedCity = event?.data || event;
+    this.selectedFromCityName = selectedCity?.name || null;
+    this.updateDisplayRouteSegments();
+  }
+
+  onFromCityClear() {
+    this.selectedFromCityName = null;
+    this.updateDisplayRouteSegments();
+  }
+
+  updateDisplayRouteSegments() {
+    if (!this.selectedFromCityName) {
+      this.displayRouteSegments = [];
+      return;
+    }
+    
+    let segments: any[] = [];
+    segments.push({
+      location: this.selectedFromCityName,
+      sequenceCode: 'S'
+    });
+
+    this.originalRemainingSegments.forEach(seg => {
+      if (seg.location === this.selectedFromCityName || seg.segmentName === this.selectedFromCityName) {
+        return;
+      }
+      segments.push({...seg});
+    });
+
+    segments.forEach((seg, index) => {
+      if (index === 0) seg.sequenceCode = 'S';
+      else if (index === segments.length - 1) seg.sequenceCode = 'D';
+      else seg.sequenceCode = (index).toString();
+    });
+
+    this.displayRouteSegments = segments;
   }
 
   async toggleScanner(): Promise<void> {
@@ -480,6 +531,8 @@ export class TripTranshipmentComponent implements OnDestroy {
       reason: formValue.reason,
       transhipmentDateTime: formValue.transhipmentDateTime,
       remarks: formValue.remarks,
+      remainingKm: this.remainingDistance,
+      remainingRouteSegments: this.displayRouteSegments.length > 0 ? this.displayRouteSegments : this.originalRemainingSegments,
       shiftedGhus: this.shiftedGhus.map(g => ({
         cnNumber: g.cnNumber,
         ghuSl: g.ghuSl,
