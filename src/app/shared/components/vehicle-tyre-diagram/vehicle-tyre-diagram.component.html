@@ -2,9 +2,7 @@
   <div class="truck-diagram-inner">
 
     <!-- VEHICLE MECHANICAL FRAME (CHASSIS & SHAFT BACKGROUND) -->
-    <div class="chassis-frame"
-      [style.left.px]="stepneyColumns.length ? (stepneyColumns.length * 120) : 20"
-      [style.right.px]="(steeringAxles.length || tractorDualAxles.length) ? 150 : 20">
+    <div class="chassis-frame" [style.left.px]="stepneyColumns.length ? (stepneyColumns.length * 120) : 20">
       <div class="main-rail rail-upper">
         <span class="rail-highlight"></span>
       </div>
@@ -13,7 +11,6 @@
       </div>
     </div>
 
-    @if (steeringAxles.length || tractorDualAxles.length) {
     <div class="propeller-shaft-assembly"
       [style.left.px]="stepneyColumns.length ? (stepneyColumns.length * 120 + 70) : 80">
       <div class="universal-joint universal-joint-rear">
@@ -47,7 +44,6 @@
         <span class="coupling-center"></span>
       </div>
     </div>
-    }
 
     <!-- STEPNEY SECTION -->
     @if (stepneyColumns.length) {
@@ -62,12 +58,14 @@
         <div class="axle-column">
           <div class="axle-bar"></div>
 
-          <ng-container *ngTemplateOutlet="tyreNodeTpl; context: { pos: column.left, extraClass: 'stepney-top' }"></ng-container>
+          <ng-container
+            *ngTemplateOutlet="tyreNodeTpl; context: { pos: column.left, extraClass: 'stepney-top' }"></ng-container>
 
           <div class="suspension-block"></div>
 
           @if (column.right) {
-          <ng-container *ngTemplateOutlet="tyreNodeTpl; context: { pos: column.right, extraClass: 'stepney-bottom' }"></ng-container>
+          <ng-container
+            *ngTemplateOutlet="tyreNodeTpl; context: { pos: column.right, extraClass: 'stepney-bottom' }"></ng-container>
           }
         </div>
         }
@@ -76,7 +74,7 @@
     }
 
     <!-- TRAILER AXLES -->
-    @if (trailerDualAxles.length && (tractorDualAxles.length || steeringAxles.length)) {
+    @if (trailerDualAxles.length) {
     <div class="trailer-unit-divider">
       <!-- <span>Trailer</span> -->
     </div>
@@ -102,11 +100,13 @@
 
           <div class="wheel-tyres">
             @if (axle.leftOuter; as position) {
-            <ng-container *ngTemplateOutlet="tyreNodeTpl; context: { pos: position, extraClass: 'top-outer' }"></ng-container>
+            <ng-container
+              *ngTemplateOutlet="tyreNodeTpl; context: { pos: position, extraClass: 'top-outer' }"></ng-container>
             }
 
             @if (axle.leftInner; as position) {
-            <ng-container *ngTemplateOutlet="tyreNodeTpl; context: { pos: position, extraClass: 'top-inner' }"></ng-container>
+            <ng-container
+              *ngTemplateOutlet="tyreNodeTpl; context: { pos: position, extraClass: 'top-inner' }"></ng-container>
             }
           </div>
         </div>
@@ -121,11 +121,13 @@
 
           <div class="wheel-tyres">
             @if (axle.rightInner; as position) {
-            <ng-container *ngTemplateOutlet="tyreNodeTpl; context: { pos: position, extraClass: 'bottom-inner' }"></ng-container>
+            <ng-container
+              *ngTemplateOutlet="tyreNodeTpl; context: { pos: position, extraClass: 'bottom-inner' }"></ng-container>
             }
 
             @if (axle.rightOuter; as position) {
-            <ng-container *ngTemplateOutlet="tyreNodeTpl; context: { pos: position, extraClass: 'bottom-outer' }"></ng-container>
+            <ng-container
+              *ngTemplateOutlet="tyreNodeTpl; context: { pos: position, extraClass: 'bottom-outer' }"></ng-container>
             }
           </div>
         </div>
@@ -155,11 +157,13 @@
 
           <div class="wheel-tyres">
             @if (axle.leftOuter; as position) {
-            <ng-container *ngTemplateOutlet="tyreNodeTpl; context: { pos: position, extraClass: 'top-outer' }"></ng-container>
+            <ng-container
+              *ngTemplateOutlet="tyreNodeTpl; context: { pos: position, extraClass: 'top-outer' }"></ng-container>
             }
 
             @if (axle.leftInner; as position) {
-            <ng-container *ngTemplateOutlet="tyreNodeTpl; context: { pos: position, extraClass: 'top-inner' }"></ng-container>
+            <ng-container
+              *ngTemplateOutlet="tyreNodeTpl; context: { pos: position, extraClass: 'top-inner' }"></ng-container>
             }
           </div>
         </div>
@@ -174,11 +178,13 @@
 
           <div class="wheel-tyres">
             @if (axle.rightInner; as position) {
-            <ng-container *ngTemplateOutlet="tyreNodeTpl; context: { pos: position, extraClass: 'bottom-inner' }"></ng-container>
+            <ng-container
+              *ngTemplateOutlet="tyreNodeTpl; context: { pos: position, extraClass: 'bottom-inner' }"></ng-container>
             }
 
             @if (axle.rightOuter; as position) {
-            <ng-container *ngTemplateOutlet="tyreNodeTpl; context: { pos: position, extraClass: 'bottom-outer' }"></ng-container>
+            <ng-container
+              *ngTemplateOutlet="tyreNodeTpl; context: { pos: position, extraClass: 'bottom-outer' }"></ng-container>
             }
           </div>
         </div>
@@ -207,7 +213,8 @@
           </div>
 
           <div class="wheel-tyres">
-            <ng-container *ngTemplateOutlet="tyreNodeTpl; context: { pos: axle.left, extraClass: 'front-left-tyre' }"></ng-container>
+            <ng-container
+              *ngTemplateOutlet="tyreNodeTpl; context: { pos: axle.left, extraClass: 'front-left-tyre' }"></ng-container>
           </div>
         </div>
 
@@ -220,7 +227,8 @@
           </div>
 
           <div class="wheel-tyres">
-            <ng-container *ngTemplateOutlet="tyreNodeTpl; context: { pos: axle.right, extraClass: 'front-right-tyre' }"></ng-container>
+            <ng-container
+              *ngTemplateOutlet="tyreNodeTpl; context: { pos: axle.right, extraClass: 'front-right-tyre' }"></ng-container>
           </div>
         </div>
       </div>
@@ -228,7 +236,6 @@
     }
 
     <!-- DRIVER CABIN (VECTOR TRUCK CABIN SVG) -->
-    @if (showCabin && (steeringAxles.length || tractorDualAxles.length)) {
     <div class="truck-cab">
       <ng-container *ngTemplateOutlet="localChassisTpl"></ng-container>
       <div class="truck-cabin-svg-wrap">
@@ -332,7 +339,6 @@
         </svg>
       </div>
     </div>
-    }
 
   </div>
 </div>
@@ -475,14 +481,15 @@
     [class.clickable]="isClickable(pos?.tyre, pos?.code || pos?.label)"
     [class.pending]="isPending(pos?.tyre, pos?.code || pos?.label)"
     (click)="onNodeClick(pos?.tyre, pos?.code || pos?.label, pos?.label)">
-    
+
     <span class="tyre-tooltip">
       @if (tooltipTemplate) {
-        <ng-container *ngTemplateOutlet="tooltipTemplate; context: { $implicit: pos, tyre: pos?.tyre, code: pos?.code || pos?.label, label: pos?.label, statusMeta: pos?.statusMeta }"></ng-container>
+      <ng-container
+        *ngTemplateOutlet="tooltipTemplate; context: { $implicit: pos, tyre: pos?.tyre, code: pos?.code || pos?.label, label: pos?.label, statusMeta: pos?.statusMeta }"></ng-container>
       } @else {
-        <strong>{{ getLabel(pos?.tyre, pos?.code || pos?.label, 'Empty') }}</strong>
-        <span>Position: {{ pos?.label }}</span>
-        <span>Status: {{ pos?.statusMeta?.label }}</span>
+      <strong>{{ getLabel(pos?.tyre, pos?.code || pos?.label, 'Empty') }}</strong>
+      <span>Position: {{ pos?.label }}</span>
+      <span>Status: {{ pos?.statusMeta?.label }}</span>
       }
     </span>
 
@@ -506,12 +513,13 @@
           <span class="hub-bolt bottom-right"></span>
           <div class="hub-content">
             @if (hubContentTemplate) {
-              <ng-container *ngTemplateOutlet="hubContentTemplate; context: { $implicit: pos, tyre: pos?.tyre, code: pos?.code || pos?.label, label: pos?.label, statusMeta: pos?.statusMeta }"></ng-container>
+            <ng-container
+              *ngTemplateOutlet="hubContentTemplate; context: { $implicit: pos, tyre: pos?.tyre, code: pos?.code || pos?.label, label: pos?.label, statusMeta: pos?.statusMeta }"></ng-container>
             } @else {
-              <span class="tyre-code">{{ getLabel(pos?.tyre, pos?.code || pos?.label, pos?.label) }}</span>
-              @if (pos?.tyre && pos?.tyre['health'] !== undefined && pos?.tyre['health'] !== null) {
-              <span class="health-tag">{{ pos?.tyre['health'] }}%</span>
-              }
+            <span class="tyre-code">{{ getLabel(pos?.tyre, pos?.code || pos?.label, pos?.label) }}</span>
+            @if (pos?.tyre && pos?.tyre['health'] !== undefined && pos?.tyre['health'] !== null) {
+            <span class="health-tag">{{ pos?.tyre['health'] }}%</span>
+            }
             }
           </div>
         </div>
@@ -527,4 +535,3 @@
     </div>
   </button>
 </ng-template>
-
