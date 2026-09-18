@@ -8,29 +8,12 @@
         [style]="{'width':'100%'}" />
     </div>
     <div class="vehicle-field">
-      <label class="block mb-2 font-medium">{{ t('label.type', 'Type') }}</label>
-      <p-dropdown [options]="assetTypeOptions" optionLabel="label" optionValue="value"
-        [placeholder]="t('placeholder.selectType', 'Select Type')"
-        [ngModel]="selectedAssetType()" (ngModelChange)="onAssetTypeChange($event)" styleClass="w-full"
-        [style]="{'width':'100%'}" />
-    </div>
-    @if (selectedAssetType() === 'Vehicle') {
-    <div class="vehicle-field">
-      <label class="block mb-2 font-medium">{{ t('label.vehicle', 'Select Vehicle') }}</label>
+      <label class="block mb-2 font-medium">Select Vehicle</label>
       <app-lazy-dropdown [endpoint]="vehicleEndpoint" [payload]="vehiclePayload" optionLabel="vehicleNumber"
-        optionValue="id" labelField="vehicleNumber" [placeholder]="t('placeholder.selectVehicle', 'Select Vehicle')" [value]="selectedVehicleId()"
+        optionValue="id" labelField="vehicleNumber" placeholder="Select Vehicle" [value]="selectedVehicleId()"
         [selectedOptionData]="selectedVehicle()" (optionSelect)="onVehicleSelect($event)">
       </app-lazy-dropdown>
     </div>
-    } @else {
-    <div class="vehicle-field">
-      <label class="block mb-2 font-medium">{{ t('label.trailer', 'Select Trailer') }}</label>
-      <app-lazy-dropdown [endpoint]="trailerEndpoint" [payload]="trailerPayload" optionLabel="trailerNumber"
-        optionValue="id" labelField="trailerNumber" [placeholder]="t('placeholder.selectTrailer', 'Select Trailer')" [value]="selectedTrailerId()"
-        [selectedOptionData]="selectedTrailer()" (optionSelect)="onTrailerSelect($event)">
-      </app-lazy-dropdown>
-    </div>
-    }
     <div class="vehicle-field">
       <label class="block mb-2 font-medium">Location</label>
       <app-lazy-dropdown [endpoint]="locationEndpoint" [payload]="locationPayload" optionLabel="nameCode"
@@ -66,7 +49,7 @@
   </div>
 
   <div class="truck-panel">
-    @if (activeEntityId() && vehicleDetail()) {
+    @if (selectedVehicleId() && vehicleDetail()) {
     <div class="vehicle-summary-banner">
       <div class="summary-card vehicle-main-card">
         <div class="card-icon">
@@ -118,7 +101,7 @@
     }
 
     <div class="truck-panel-header">
-      @if (activeEntityId()) {
+      @if (selectedVehicleId()) {
       <div class="legend">
         @for (item of legendItems; track item.label) {
         <span class="legend-item">
@@ -129,7 +112,7 @@
       </div>
       <div class="header-actions">
         @if(actionMode() === 'issue') {<button pButton type="button" label="Issue Tyre" class="p-button-primary"
-          [disabled]="!activeEntityId()" (click)="openGeneralIssueDialog()">
+          [disabled]="!selectedVehicleId()" (click)="openGeneralIssueDialog()">
         </button>}
         @if (hasCommonPendingItems()) {
         <span class="pending-count-badge">
@@ -148,19 +131,18 @@
     <div class="truck-panel-body">
       <div class="truck-diagram-area">
         @if (loading()) {
-        <div class="layout-state">Loading {{ selectedAssetType() === 'Trailer' ? 'Trailer' : 'Vehicle' }} tyres...</div>
-        } @else if (!activeEntityId()) {
-        <div class="layout-state">Select a {{ selectedAssetType() === 'Trailer' ? 'Trailer' : 'Vehicle' }} to view tyre layout.</div>
+        <div class="layout-state">Loading vehicle tyres...</div>
+        } @else if (!selectedVehicleId()) {
+        <div class="layout-state">Select a vehicle to view tyre layout.</div>
         } @else if (configNotFound()) {
         <div class="layout-state">
           Configuration not defined for {{ vehicleDetail()?.noOfTyresWithoutStepney }} tyres.
-          Please contact admin to add this {{ selectedAssetType() === 'Trailer' ? 'Trailer' : 'Vehicle' }} Configuration.
+          Please contact admin to add this Vehicle Configuration.
         </div>
         } @else if (!steeringAxles().length && !dualAxles().length) {
-        <div class="layout-state">No tyre positions found for this {{ selectedAssetType() === 'Trailer' ? 'Trailer' : 'Vehicle' }}.</div>
+        <div class="layout-state">No tyre positions found for this vehicle.</div>
         } @else {
         <app-vehicle-tyre-diagram
-          [showCabin]="selectedAssetType() !== 'Trailer'"
           [stepneyColumns]="stepneyColumns()"
           [steeringAxles]="steeringAxlesForDiagram()"
           [tractorDualAxles]="tractorDualAxles()"
@@ -183,7 +165,7 @@
     <div class="receipt-tyre-info">
       <div class="info-row"><span>Tyre No.</span><strong>{{ tyre.tyreNumber }}</strong></div>
       <div class="info-row"><span>Position</span><strong>{{ selectedTyrePositionLabel() }}</strong></div>
-      <div class="info-row"><span>{{ selectedAssetType() === 'Trailer' ? 'Trailer' : 'Vehicle' }}</span><strong>{{ activeEntityNumber() }}</strong></div>
+      <div class="info-row"><span>Vehicle</span><strong>{{ selectedVehicle()?.vehicleNumber }}</strong></div>
     </div>
 
     <form [formGroup]="receiptForm" class="receipt-form">
@@ -218,7 +200,7 @@
     [closable]="!submittingIssue()" (onHide)="closeIssueDialog()">
 
     <div class="receipt-tyre-info">
-      <div class="info-row"><span>{{ selectedAssetType() === 'Trailer' ? 'Trailer' : 'Vehicle' }}</span><strong>{{ activeEntityNumber() }}</strong></div>
+      <div class="info-row"><span>Vehicle</span><strong>{{ selectedVehicle()?.vehicleNumber }}</strong></div>
       @if (issueMode() === 'position') {
       <div class="info-row"><span>Position</span><strong>{{ selectedPositionLabelForIssue() }}</strong></div>
       }
