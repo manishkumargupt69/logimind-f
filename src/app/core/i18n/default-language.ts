@@ -2299,6 +2299,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "toDateRequiredAndNotPast": "To Date is required and cannot be in the past.",
         "statusRequired": "Status is Required",
         "shipPointRequired": "Ship Point is required.",
+        "codeRequired": "Code is required.",
         "selectTripsheetToDelete": "Please select at least one tripsheet to delete.",
         "selectTripsheetForSettlement": "Please select a tripsheet for settlement.",
         "serialsRequired": "At least one serial number is required",
