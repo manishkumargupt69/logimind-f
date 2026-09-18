@@ -16,7 +16,6 @@ export class VehicleTyreDiagramComponent {
   @Input() tractorDualAxles: DualAxleView[] = [];
   @Input() trailerDualAxles: DualAxleView[] = [];
   @Input() showPending: boolean = true;
-  @Input() showCabin: boolean = true;
 
   @Input() nodeStatusClassFn?: (tyre: any, positionCode: string, fallbackClass: string) => string;
   @Input() nodeLabelFn?: (tyre: any, positionCode: string, fallbackLabel: string) => string;
