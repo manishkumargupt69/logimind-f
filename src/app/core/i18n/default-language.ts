@@ -173,7 +173,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "verifyTools": "Verify Tools",
         "previous": "Previous",
         "next": "Next",
-        "close": "Close"
+        "close": "Close",
+        "clearPartForm": "Clear Part Form"
     },
     "dialogs": {
         "verifyTool": "Verify Tool",
@@ -356,6 +357,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "updatePart": "Update Part",
         "proceed": "Proceed",
         "cancel": "Cancel",
+        "clear": "Clear",
         "download": "Download",
         "print": "Print",
         "addCodeType": "Add CodeType",
@@ -517,9 +519,12 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "ormDetails": "ORM Details",
         "jobSheetInformation": "Job Sheet Information",
         "locationStoreInfo": "Location & Store",
-        "vehicleTripInformation": "Vehicle Information",
+        "vehicleTripInformation": "Vehicle & Trip Information",
         "supervisorInformation": "Supervisor Information",
-        "tripsheetDetails": "Tripsheet Details"
+        "tripsheetDetails": "Tripsheet Details",
+        "driverFleetInformation": "Driver & Fleet Information",
+        "paymentInformation": "Payment Information",
+        "remarksAndComments": "Remarks & Comments"
     },
     "placeholder": {
         "selectPaidByDriver": "Select Paid by Driver",
@@ -863,9 +868,19 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "enterGhuSl": "Enter GHU #",
         "enterGhuName": "Enter GHU Name",
         "selectRequestType": "Select Request Type",
-        "selectVehicleNumber": "Select Vehicle Number"
+        "selectVehicleNumber": "Select Vehicle Number",
+        "selectSourceType": "Select Source Type",
+        "costPlaceholder": "e.g. 0",
+        "unitRatePlaceholder": "e.g. 0",
+        "gstPercentagePlaceholder": "e.g. 18"
     },
     "label": {
+        "sourceType": "Source Type",
+        "market": "Market",
+        "taxableAmount": "Taxable Amount",
+        "gstPercentage": "GST (%)",
+        "gstAmount": "GST Amount",
+        "cost": "Cost",
         "paidByDriver": "Paid by Driver",
         "tripAdvRequestNo": "Trip Adv Request#",
         "tripAdvStatus": "Trip Adv Status",
@@ -2124,6 +2139,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "replaced": "Replaced",
         "itemProgress": "Item {current} of {total}",
         "equipmentQuantity": "Equipment Quantity",
+        "equipmentQty": "Equipment Qty",
         "yes": "Yes",
         "no": "No",
         "verificationDetails": "Verification Details",
@@ -2425,6 +2441,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "fillAllRequiredFieldsTrip": "Please fill all required fields and ensure a valid trip exists.",
         "failedToSubmitTripAdvance": "Failed to submit Trip Advance Request.",
         "storeRequired": "Store is required",
+        "stockStatusRequired": "Stock Status is required",
+        "inventoryStatusRequired": "Inventory Status is required",
         "itemSubGroupRequired": "Item Sub Group is required",
         "itemCodeRequired": "Item is required",
         "requiredQtyRequired": "Required Qty is required",
