@@ -1222,4 +1222,29 @@
       ></button>
     </div>
   </div>
+
+  <!-- ══════════════════════════════════════════════════════════════════
+       FLOATING ACTION CHAT WIDGET
+  ══════════════════════════════════════════════════════════════════ -->
+  <app-chat
+    [floating]="true"
+    position="bottom-right"
+    [messages]="chatMessages"
+    [currentUser]="chatCurrentUser"
+    [recipientUser]="chatRecipient"
+    [title]="t('label.chat', 'ORM Chat') + (recordId ? ' #' + recordId : '')"
+    [isOpen]="isChatOpen"
+    [unreadCount]="chatUnreadCount"
+    [isTyping]="isChatTyping"
+    [allowPhotos]="true"
+    [allowVideos]="true"
+    [allowVoiceNotes]="true"
+    [allowFiles]="true"
+    [allowDelete]="true"
+    (sendMessage)="onChatSendMessage($event)"
+    (deleteMessage)="onChatDeleteMessage($event)"
+    (retryMessage)="onChatRetryMessage($event)"
+    (isOpenChange)="onChatOpenChange($event)"
+  ></app-chat>
 </div>
+

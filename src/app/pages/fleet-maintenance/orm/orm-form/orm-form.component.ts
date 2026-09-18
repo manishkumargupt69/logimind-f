@@ -37,6 +37,7 @@ import { SelectModule } from 'primeng/select';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { FileUploadComponent } from '@/shared/components/file-upload/file-upload.component';
 import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
+import { ChatComponent, ChatMessage, ChatSendEvent, ChatUser } from '@/shared/components/chat';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { FleetMaintenanceService } from '../../fleet-maintenance.service';
 import { UtilityService } from '@/layout/service/utility.service';
@@ -176,6 +177,7 @@ const DETAIL_PAYLOAD = {
     LazyDropdownComponent,
     FileUploadComponent,
     SortableFilterTableComponent,
+    ChatComponent,
   ],
   templateUrl: './orm-form.component.html',
   styleUrl: './orm-form.component.scss',
@@ -247,6 +249,23 @@ export class OrmFormComponent implements OnInit, OnChanges {
   };
 
   paidToVendorSelectedData: any = null;
+
+  // ─── Chat Subsystem ───────────────────────────────────────────────────────
+  chatMessages: ChatMessage[] = [];
+  isChatOpen = false;
+  chatUnreadCount = 0;
+  isChatTyping = false;
+  chatCurrentUser: ChatUser = {
+    id: 'current_user',
+    name: 'You',
+    role: 'Operator'
+  };
+  chatRecipient: ChatUser = {
+    id: 'fleet_support',
+    name: 'ORM Fleet Support',
+    role: 'Fleet Operations',
+    status: 'online'
+  };
 
   readonly yesNoOptions = [
     { label: this.t('common.yes', 'Yes'), value: true },
@@ -476,6 +495,7 @@ export class OrmFormComponent implements OnInit, OnChanges {
     this.rebuildWorkGroupPayload();
     this.loadSupervisorRole();
     this.loadItemGroupParam();
+    this.initChatSession();
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -2493,4 +2513,98 @@ export class OrmFormComponent implements OnInit, OnChanges {
     const ctrl = this.form.get(controlName);
     return !!(ctrl && ctrl.invalid && ctrl.touched);
   }
+
+  // ─── Chat Subsystem Handlers ──────────────────────────────────────────────
+  private initChatSession(): void {
+    const userDataRaw = localStorage.getItem('userData');
+    if (userDataRaw) {
+      try {
+        const userData = JSON.parse(userDataRaw);
+        this.chatCurrentUser = {
+          id: userData.id || userData.userId || 'current_user',
+          name: userData.name || userData.username || 'You',
+          role: userData.roleName || userData.role || 'Operator'
+        };
+      } catch {}
+    }
+
+    const ormCode = this.recordId || this.ormId || 'Draft';
+    this.chatMessages = [
+      {
+        id: 'sys_1',
+        senderId: 'system',
+        type: 'system',
+        content: `Chat session initiated for ORM #${ormCode}`,
+        timestamp: new Date(Date.now() - 300000)
+      },
+      {
+        id: 'msg_welcome',
+        senderId: 'fleet_support',
+        senderName: 'ORM Fleet Support',
+        senderRole: 'Maintenance Desk',
+        type: 'text',
+        content: `Hello! Connect with the fleet supervisor or workshop mechanics here regarding this on-road breakdown. You can send text, photos, videos, or record voice notes.`,
+        timestamp: new Date(Date.now() - 60000),
+        status: 'read',
+        isOutgoing: false
+      }
+    ];
+  }
+
+  onChatSendMessage(event: ChatSendEvent): void {
+    const msgId = 'msg_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6);
+    const newMsg: ChatMessage = {
+      id: msgId,
+      senderId: this.chatCurrentUser.id,
+      senderName: this.chatCurrentUser.name,
+      senderRole: this.chatCurrentUser.role,
+      type: event.type,
+      content: event.content,
+      mediaUrl: event.mediaUrl,
+      fileName: event.fileName,
+      fileSize: event.fileSize,
+      duration: event.duration,
+      timestamp: new Date(),
+      status: 'sending',
+      isOutgoing: true
+    };
+
+    this.chatMessages = [...this.chatMessages, newMsg];
+    this.cdr.markForCheck();
+
+    // Progressive status update: sending -> sent -> delivered
+    setTimeout(() => {
+      this.updateChatMessageStatus(msgId, 'sent');
+    }, 600);
+
+    setTimeout(() => {
+      this.updateChatMessageStatus(msgId, 'delivered');
+    }, 1500);
+  }
+
+  private updateChatMessageStatus(id: string, status: 'sending' | 'sent' | 'delivered' | 'read' | 'error'): void {
+    this.chatMessages = this.chatMessages.map(m => m.id === id ? { ...m, status } : m);
+    this.cdr.markForCheck();
+  }
+
+  onChatDeleteMessage(msg: ChatMessage): void {
+    this.chatMessages = this.chatMessages.filter(m => m.id !== msg.id);
+    this.cdr.markForCheck();
+  }
+
+  onChatRetryMessage(msg: ChatMessage): void {
+    this.updateChatMessageStatus(msg.id, 'sending');
+    setTimeout(() => {
+      this.updateChatMessageStatus(msg.id, 'sent');
+    }, 600);
+  }
+
+  onChatOpenChange(isOpen: boolean): void {
+    this.isChatOpen = isOpen;
+    if (isOpen) {
+      this.chatUnreadCount = 0;
+    }
+    this.cdr.markForCheck();
+  }
 }
+
