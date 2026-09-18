@@ -1,6 +1,6 @@
 :host {
-  display: block;
-  width: 100%;
+    display: block;
+    width: 100%;
 }
 
 .truck-diagram {
@@ -202,8 +202,8 @@
 .bottom-outer .tyre-tooltip,
 .front-right-tyre .tyre-tooltip,
 .stepney-bottom .tyre-tooltip,
-.stepney-columns .axle-column > .tyre-node:nth-child(3) .tyre-tooltip,
-.stepney-columns .axle-column > .tyre-node:last-child:not(:first-child) .tyre-tooltip {
+.stepney-columns .axle-column>.tyre-node:nth-child(3) .tyre-tooltip,
+.stepney-columns .axle-column>.tyre-node:last-child:not(:first-child) .tyre-tooltip {
     top: auto;
     bottom: calc(100% + 6px);
     transform: translateX(-50%) translateY(4px);
@@ -219,10 +219,10 @@
 .front-right-tyre:focus-visible .tyre-tooltip,
 .stepney-bottom:hover .tyre-tooltip,
 .stepney-bottom:focus-visible .tyre-tooltip,
-.stepney-columns .axle-column > .tyre-node:nth-child(3):hover .tyre-tooltip,
-.stepney-columns .axle-column > .tyre-node:nth-child(3):focus-visible .tyre-tooltip,
-.stepney-columns .axle-column > .tyre-node:last-child:not(:first-child):hover .tyre-tooltip,
-.stepney-columns .axle-column > .tyre-node:last-child:not(:first-child):focus-visible .tyre-tooltip {
+.stepney-columns .axle-column>.tyre-node:nth-child(3):hover .tyre-tooltip,
+.stepney-columns .axle-column>.tyre-node:nth-child(3):focus-visible .tyre-tooltip,
+.stepney-columns .axle-column>.tyre-node:last-child:not(:first-child):hover .tyre-tooltip,
+.stepney-columns .axle-column>.tyre-node:last-child:not(:first-child):focus-visible .tyre-tooltip {
     opacity: 1;
     transform: translateX(-50%) translateY(0);
 }
@@ -2474,10 +2474,12 @@ DIFFERENTIAL
         border-color: #818cf8;
         box-shadow: 0 0 10px rgba(129, 140, 248, 0.75), inset 0 2px 4px rgba(255, 255, 255, 0.3);
     }
+
     50% {
         border-color: #c084fc;
         box-shadow: 0 0 24px rgba(192, 132, 252, 0.95), 0 0 35px rgba(129, 140, 248, 0.6), inset 0 2px 4px rgba(255, 255, 255, 0.5);
     }
+
     100% {
         border-color: #818cf8;
         box-shadow: 0 0 10px rgba(129, 140, 248, 0.75), inset 0 2px 4px rgba(255, 255, 255, 0.3);
@@ -2489,10 +2491,12 @@ DIFFERENTIAL
         transform: scale(1);
         opacity: 0.9;
     }
+
     50% {
         transform: scale(1.08);
         opacity: 1;
     }
+
     100% {
         transform: scale(1);
         opacity: 0.9;
