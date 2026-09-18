@@ -65,6 +65,10 @@ export class FleetService {
     return this.apiClient.post(TRAILER_ENDPOINTS.GET_ALL, payload);
   }
 
+  detailTrailer(id: string, payload?: any): Observable<any> {
+    return this.apiClient.post(`${TRAILER_ENDPOINTS.GET_DETAIL}/${id}`, payload);
+  }
+
   deleteTrailer(ids: string[]): Observable<any> {
     return this.apiClient.delete(TRAILER_ENDPOINTS.DELETE, 'api', { body: { ids } });
   }

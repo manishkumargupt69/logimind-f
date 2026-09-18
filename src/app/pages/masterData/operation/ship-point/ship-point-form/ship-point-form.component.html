@@ -86,6 +86,27 @@
 				</div>
 			</div>
 
+			<div class="col-span-12 md:col-span-3" *ngIf="showAutoCodeGenerated()">
+				<label class="block text-gray-700 font-medium mb-2">
+					{{ t('label.autoCodeGenerated', 'Auto Code Generated') }}
+				</label>
+				<div class="flex items-center min-h-[2.5rem]">
+					<p-checkbox id="autoCodeGenerated" inputId="autoCodeGenerated" formControlName="autoCodeGenerated" [binary]="true" [disabled]="viewOnly"></p-checkbox>
+				</div>
+			</div>
+
+			<div class="col-span-12 md:col-span-3" *ngIf="showCodeField()">
+				<label class="block text-gray-700 font-medium mb-2">
+					{{ t('label.code', 'Code') }} <span class="text-red-500">*</span>
+				</label>
+				<input pInputText formControlName="code" [readonly]="viewOnly"
+					[placeholder]="t('placeholder.enterCode', 'Enter Code')"
+					class="w-full border rounded-md focus:ring-1 focus:ring-blue-500 outline-none min-h-[2.5rem] px-3 py-2 uppercase" />
+				<div *ngIf="form.get('code')?.touched && form.get('code')?.invalid" class="text-red-500 text-sm mt-1">
+					{{ t('errorMessages.codeRequired', 'Code is required.') }}
+				</div>
+			</div>
+
 		</div>
 
 		<!-- Address Information Group -->
