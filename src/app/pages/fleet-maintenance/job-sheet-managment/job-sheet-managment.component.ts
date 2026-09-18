@@ -431,55 +431,160 @@ export class JobSheetManagmentComponent implements OnInit {
           selected.vehicleNumber ||
           '—';
 
-        const rawMechanics: any[] = detail.mechanics || detail.jobSheetMechanics || detail.mechanicAssignments || [];
-        const rawWorkItems: any[] = detail.jobSheetWorkItems || detail.workItems || detail.jobSheetWorkItem || [];
+        const getWorkItemDisplayName = (wi: any): string => {
+          if (!wi) return '—';
+          return (
+            wi.workItem?.nameCode ||
+            wi.workItem?.itemName ||
+            wi.workItem?.name ||
+            wi.workItemName ||
+            wi.itemName ||
+            wi.workGroup?.itemWorkSubGroup?.codeValue ||
+            wi.workSubGroup?.itemWorkSubGroup?.codeValue ||
+            wi.workGroup?.codeValue ||
+            wi.workSubGroup?.codeValue ||
+            wi.workGroupName ||
+            wi.workSubGroupName ||
+            wi.description ||
+            '—'
+          );
+        };
+
+        const workItemCandidates: any[] = [
+          ...(Array.isArray(detail.preventiveMaintenances) ? detail.preventiveMaintenances : []),
+          ...(Array.isArray(detail.driverComplaints) ? detail.driverComplaints : []),
+          ...(Array.isArray(detail.jobSheetWorkItems) ? detail.jobSheetWorkItems : []),
+          ...(Array.isArray(detail.workItems) ? detail.workItems : []),
+          ...(Array.isArray(detail.jobSheetWorkItem) ? detail.jobSheetWorkItem : []),
+          ...(Array.isArray(detail.workList) ? detail.workList : []),
+          ...(Array.isArray(detail.workLists) ? detail.workLists : [])
+        ];
+
+        const workItemMap = new Map<string, any>();
+        const workItemsList: any[] = [];
+        workItemCandidates.forEach((wi: any) => {
+          if (!wi || wi.isRemoved === true) return;
+          const key = wi.id || `${wi.workItemId || ''}_${wi.lineNo || ''}_${wi.workGroupId || ''}`;
+          if (key && !workItemMap.has(key)) {
+            workItemMap.set(key, wi);
+            workItemsList.push(wi);
+          } else if (!key) {
+            workItemsList.push(wi);
+          }
+        });
 
         let mechanics: { name: string; workItem: string; status: string; startDate: string | Date | null; endDate: string | Date | null; }[] = [];
+        const seenMechs = new Set<string>();
 
-        if (rawMechanics.length > 0) {
-          mechanics = rawMechanics.map((m: any) => ({
-            name:
+        // 1. Extract mechanics from work items (e.g. preventiveMaintenances, driverComplaints)
+        workItemsList.forEach((wi: any) => {
+          const wiName = getWorkItemDisplayName(wi);
+          const wiMechanics: any[] = Array.isArray(wi.mechanics)
+            ? wi.mechanics
+            : (Array.isArray(wi.assignedMechanics)
+              ? wi.assignedMechanics
+              : (wi.mechanic ? [wi.mechanic] : []));
+
+          wiMechanics.forEach((m: any) => {
+            if (!m) return;
+            if (
+              m.isRemoved === true ||
+              m.status === 'Removed' ||
+              m.status?.codeValue === 'Removed' ||
+              m.workStatus === 'Removed' ||
+              m.workStatus?.codeValue === 'Removed'
+            ) {
+              return;
+            }
+
+            const mechName =
               m.mechanic?.nameCode ||
               m.mechanic?.name ||
               m.nameCode ||
               m.name ||
               m.mechanicName ||
-              '—',
-            workItem:
+              m.fullName ||
+              '—';
+
+            const assignedWorkItem =
+              m.workItem?.nameCode ||
+              m.workItem?.itemName ||
+              m.workItem?.name ||
+              m.workItemName ||
+              m.currentWorkItem ||
+              m.workSubGroupName ||
+              m.workGroupName ||
+              wiName;
+
+            const mechKey = `${m.id || m.mechanicId || mechName}_${assignedWorkItem}`;
+            if (seenMechs.has(mechKey)) return;
+            seenMechs.add(mechKey);
+
+            mechanics.push({
+              name: mechName,
+              workItem: assignedWorkItem,
+              status: this.extractStatus(m, this.extractStatus(wi, 'Pending')),
+              startDate: m.startDate || m.startedAt || m.startTime || m.startDateTime || m.fromDate || wi.startDate || wi.startedAt || null,
+              endDate: m.endDate || m.endedAt || m.endTime || m.endDateTime || m.toDate || wi.endDate || wi.endedAt || null,
+            });
+          });
+        });
+
+        // 2. Fallback / supplementary extraction from header-level mechanics
+        const rawHeaderMechanics: any[] = Array.isArray(detail.mechanics)
+          ? detail.mechanics
+          : (Array.isArray(detail.jobSheetMechanics)
+            ? detail.jobSheetMechanics
+            : (Array.isArray(detail.mechanicAssignments) ? detail.mechanicAssignments : []));
+
+        if (rawHeaderMechanics.length > 0) {
+          rawHeaderMechanics.forEach((m: any) => {
+            if (!m) return;
+            if (
+              m.isRemoved === true ||
+              m.status === 'Removed' ||
+              m.status?.codeValue === 'Removed' ||
+              m.workStatus === 'Removed' ||
+              m.workStatus?.codeValue === 'Removed'
+            ) {
+              return;
+            }
+
+            const mechName =
+              m.mechanic?.nameCode ||
+              m.mechanic?.name ||
+              m.nameCode ||
+              m.name ||
+              m.mechanicName ||
+              m.fullName ||
+              '—';
+
+            const assignedWorkItem =
               m.workItem?.itemName ||
               m.workItem?.nameCode ||
               m.workItem?.name ||
               m.workSubGroup?.itemWorkSubGroup?.codeValue ||
+              m.workGroup?.itemWorkSubGroup?.codeValue ||
               m.workSubGroup?.codeValue ||
+              m.workGroup?.codeValue ||
               m.workSubGroup?.description ||
               m.workSubGroupName ||
+              m.workGroupName ||
               m.workItemName ||
               m.itemName ||
               m.currentWorkItem ||
-              '—',
-            status: this.extractStatus(m),
-            startDate: m.startDate || m.startedAt || m.startTime || m.startDateTime || null,
-            endDate: m.endDate || m.endedAt || m.endTime || m.endDateTime || null,
-          }));
-        } else if (rawWorkItems.length > 0) {
-          rawWorkItems.forEach((wi: any) => {
-            const wiName =
-              wi.workItem?.itemName ||
-              wi.workItem?.nameCode ||
-              wi.workSubGroup?.itemWorkSubGroup?.codeValue ||
-              wi.workSubGroup?.codeValue ||
-              wi.itemName ||
-              wi.description ||
               '—';
-            const wiMechanics: any[] = wi.mechanics || wi.assignedMechanics || (wi.mechanic ? [wi.mechanic] : []);
-            wiMechanics.forEach((m: any) => {
-              mechanics.push({
-                name: m.mechanic?.nameCode || m.mechanic?.name || m.nameCode || m.name || m.mechanicName || '—',
-                workItem: wiName,
-                status: this.extractStatus(m, this.extractStatus(wi)),
-                startDate: m.startDate || m.startedAt || wi.startDate || wi.startedAt || null,
-                endDate: m.endDate || m.endedAt || wi.endDate || wi.endedAt || null,
-              });
+
+            const mechKey = `${m.id || m.mechanicId || mechName}_${assignedWorkItem}`;
+            if (seenMechs.has(mechKey)) return;
+            seenMechs.add(mechKey);
+
+            mechanics.push({
+              name: mechName,
+              workItem: assignedWorkItem,
+              status: this.extractStatus(m),
+              startDate: m.startDate || m.startedAt || m.startTime || m.startDateTime || m.fromDate || null,
+              endDate: m.endDate || m.endedAt || m.endTime || m.endDateTime || m.toDate || null,
             });
           });
         }
@@ -554,9 +659,17 @@ export class JobSheetManagmentComponent implements OnInit {
       if (s.name) return s.name;
       if (s.description) return s.description;
     }
-    if (m.statusName) return m.statusName;
-    if (m.workStatus) return m.workStatus;
-    if (m.statusCode) return m.statusCode;
+    const ws = m.workStatus;
+    if (typeof ws === 'string' && ws.trim()) return ws.trim();
+    if (ws && typeof ws === 'object') {
+      if (ws.codeValue) return ws.codeValue;
+      if (ws.nameCode) return ws.nameCode;
+      if (ws.name) return ws.name;
+      if (ws.description) return ws.description;
+    }
+    if (m.statusName && typeof m.statusName === 'string' && m.statusName.trim()) return m.statusName.trim();
+    if (m.statusCode && typeof m.statusCode === 'string' && m.statusCode.trim()) return m.statusCode.trim();
+    if (m.approvalStatus && typeof m.approvalStatus === 'string' && m.approvalStatus.trim()) return m.approvalStatus.trim();
     return defaultStatus;
   }
 
