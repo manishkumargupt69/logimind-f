@@ -463,34 +463,6 @@
           </small>
         </div>
 
-        <!-- If Yes: Trip Adv Request# -->
-        <div class="col-span-12 md:col-span-3" *ngIf="form.get('paidByDriver')?.value === true">
-          <label class="form-field-label">
-            {{ t('label.tripAdvRequestNo', 'Trip Adv Request#') }}
-          </label>
-          <input
-            pInputText
-            formControlName="tripAdvRequestNo"
-            class="full-width"
-            [placeholder]="t('placeholder.autofilledFromTripAdvance', 'Auto-filled from Trip Advance')"
-            readonly
-          />
-        </div>
-
-        <!-- If Yes: Trip Adv Status -->
-        <div class="col-span-12 md:col-span-3" *ngIf="form.get('paidByDriver')?.value === true">
-          <label class="form-field-label">
-            {{ t('label.tripAdvStatus', 'Trip Adv Status') }}
-          </label>
-          <input
-            pInputText
-            formControlName="tripAdvStatus"
-            class="full-width"
-            [placeholder]="t('placeholder.autofilledFromTripAdvance', 'Auto-filled from Trip Advance')"
-            readonly
-          />
-        </div>
-
         <!-- If No: Vendor Registered (registeredVendor) Yes/No -->
         <div class="col-span-12 md:col-span-3" *ngIf="form.get('paidByDriver')?.value === false">
           <label class="form-field-label">
