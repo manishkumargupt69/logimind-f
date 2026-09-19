@@ -10,10 +10,12 @@ import { TagModule } from 'primeng/tag';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
+import { DynamicMapViewerComponent, DynamicMapPoint } from '@/shared/components/dynamic-map-viewer/dynamic-map-viewer.component';
 import { TooltipModule } from 'primeng/tooltip';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { UtilityService } from '@/layout/service/utility.service';
 import { ScannerService } from '@/core/services/scanner.service';
+import { OlaMapsService } from '@/core/ola-maps/ola-maps.service';
 import { VEHICLE_ENDPOINTS, DRIVER_MASTER_ENDPOINTS, QUICK_CODE_ENDPOINTS, CITY_ENDPOINTS } from '@/apiEndPoint';
 import { TripTranshipmentService } from './trip-transhipment.service';
 import { ChangeDetectorRef, signal, WritableSignal, computed, OnDestroy } from '@angular/core';
@@ -35,6 +37,7 @@ import { ConfirmationService } from 'primeng/api';
     ConfirmDialogModule,
     SortableFilterTableComponent,
     LazyDropdownComponent,
+    DynamicMapViewerComponent,
     TooltipModule
   ],
   templateUrl: './trip-transhipment.component.html',
@@ -46,6 +49,7 @@ export class TripTranshipmentComponent implements OnDestroy {
   private utilityService = inject(UtilityService);
   private transhipmentService = inject(TripTranshipmentService);
   private scannerService = inject(ScannerService);
+  private olaMapsService = inject(OlaMapsService);
   private cdr = inject(ChangeDetectorRef);
   private confirmationService = inject(ConfirmationService);
 
@@ -79,6 +83,12 @@ export class TripTranshipmentComponent implements OnDestroy {
   originalRemainingSegments: any[] = [];
   selectedFromCityName: string | null = null;
   remainingDistance: number | null = null;
+  remainingEta: string | null = null;
+
+  routeMapVisible = false;
+  routeMapPoints: DynamicMapPoint[] = [];
+  isRouteLoading = false;
+  waypointRequestId = 0;
 
   tableColumns: SortableFilterColumn[] = [
     { key: 'select', header: '', sortable: false, filterable: false, minWidth: '40px', type: 'checkbox', showHeaderCheckbox: true, align: 'center' },
@@ -147,7 +157,7 @@ export class TripTranshipmentComponent implements OnDestroy {
     this.form = this.fb.group({
       ownershipType: [null],
       fromCityId: [null, Validators.required],
-      toCityId: [null, Validators.required],
+      toCityId: [null],
       km: [null, [Validators.required, Validators.min(0)]],
       vehicleId: [null, Validators.required],
       driverId: [null, Validators.required],
@@ -247,14 +257,21 @@ export class TripTranshipmentComponent implements OnDestroy {
     this.scannerService.stop();
   }
 
+  selectedFromCityLat: number | null = null;
+  selectedFromCityLng: number | null = null;
+
   onFromCitySelect(event: any) {
     const selectedCity = event?.data || event;
     this.selectedFromCityName = selectedCity?.name || null;
+    this.selectedFromCityLat = selectedCity?.latitude || selectedCity?.lat || null;
+    this.selectedFromCityLng = selectedCity?.longitude || selectedCity?.lng || null;
     this.updateDisplayRouteSegments();
   }
 
   onFromCityClear() {
     this.selectedFromCityName = null;
+    this.selectedFromCityLat = null;
+    this.selectedFromCityLng = null;
     this.updateDisplayRouteSegments();
   }
 
@@ -267,7 +284,9 @@ export class TripTranshipmentComponent implements OnDestroy {
     let segments: any[] = [];
     segments.push({
       location: this.selectedFromCityName,
-      sequenceCode: 'S'
+      sequenceCode: 'S',
+      lat: this.selectedFromCityLat,
+      lng: this.selectedFromCityLng
     });
 
     this.originalRemainingSegments.forEach(seg => {
@@ -284,6 +303,166 @@ export class TripTranshipmentComponent implements OnDestroy {
     });
 
     this.displayRouteSegments = segments;
+    this.syncRouteKmFromOlaDirections(this.displayRouteSegments);
+  }
+
+  get routeString(): string {
+    if (!this.displayRouteSegments || !this.displayRouteSegments.length) {
+      return '';
+    }
+    return this.displayRouteSegments.map(seg => seg.location || seg.segmentName).join(' -> ');
+  }
+
+  onOpenRouteMap(): void {
+    if (!this.displayRouteSegments || !this.displayRouteSegments.length) {
+      this.utilityService.showWarn(this.t('errorMessages.noRouteLocationsForMap', 'No route locations available to show on map.'), this.t('buttons.close', 'Close'));
+      return;
+    }
+    
+    this.updateRouteMapPoints();
+    this.routeMapVisible = true;
+  }
+
+  private updateRouteMapPoints(): void {
+    this.routeMapPoints = this.displayRouteSegments.map((segment, index) => ({
+      id: segment.location || segment.segmentName || `segment-${index}`,
+      location: segment.location || segment.segmentName,
+      lat: Number(segment.lat || 0),
+      lng: Number(segment.lng || 0),
+      sequence: index,
+      distance: Number(segment.distance || 0),
+      duration: Number(segment.duration || 0),
+      pickupWeight: Number(segment.pickupWeight || 0),
+      deliveryWeight: Number(segment.deliveryWeight || 0),
+      label: segment.location || segment.segmentName,
+      sequenceCode: segment.sequenceCode
+    }));
+  }
+
+  onRouteMapPointsReordered(points: DynamicMapPoint[]): void {
+    if (!(points || []).length) {
+      return;
+    }
+    
+    // Boundary validation
+    if (points.length >= 2) {
+      if (points[0].sequenceCode !== 'S') {
+        this.utilityService.showWarn(this.t('errorMessages.sourceCannotChange', 'Source location cannot be changed.'), this.t('buttons.close', 'Close'));
+        return;
+      }
+      if (points[points.length - 1].sequenceCode !== 'D') {
+        this.utilityService.showWarn(this.t('errorMessages.destinationCannotChange', 'Destination location cannot be changed.'), this.t('buttons.close', 'Close'));
+        return;
+      }
+    }
+    
+    const validation = this.validateRouteSequence(points);
+    if (!validation.valid) {
+      this.utilityService.showWarn(validation.message, this.t('buttons.close', 'Close'));
+      return;
+    }
+    
+    // Apply order
+    const newSegments = points.map((p, index) => {
+      const origSeg = this.displayRouteSegments.find(s => (s.location || s.segmentName) === p.label);
+      return {
+        ...origSeg,
+        sequenceCode: index === 0 ? 'S' : (index === points.length - 1 ? 'D' : index.toString())
+      };
+    });
+    
+    this.displayRouteSegments = newSegments;
+    this.updateRouteMapPoints();
+    this.syncRouteKmFromOlaDirections(this.displayRouteSegments);
+  }
+  
+  private validateRouteSequence(points: DynamicMapPoint[]): { valid: boolean; message: string } {
+    let runningBalance = 0;
+    
+    for (const point of points) {
+      runningBalance += Number(point.pickupWeight || 0);
+      runningBalance -= Number(point.deliveryWeight || 0);
+      
+      if (runningBalance < 0) {
+        return {
+          valid: false,
+          message: 'Without loading, unloading cannot be done. Balance weight cannot be negative.'
+        };
+      }
+    }
+    
+    return { valid: true, message: '' };
+  }
+  
+  private syncRouteKmFromOlaDirections(path: any[]): void {
+    const validPath = (path || []).filter((point) => point.lat && point.lng);
+    if (validPath.length < 2) {
+      return;
+    }
+    
+    const origin = `${validPath[0].lat},${validPath[0].lng}`;
+    const destination = `${validPath[validPath.length - 1].lat},${validPath[validPath.length - 1].lng}`;
+    const intermediateWaypoints = validPath.slice(1, -1).map((point) => `${point.lat},${point.lng}`);
+    
+    this.isRouteLoading = true;
+    const requestId = ++this.waypointRequestId;
+    
+    this.olaMapsService.getDirections({
+      origin,
+      destination,
+      waypoints: intermediateWaypoints,
+      mode: 'driving',
+      alternatives: false
+    }).subscribe({
+      next: (response: any) => {
+        if (requestId !== this.waypointRequestId) return;
+        this.isRouteLoading = false;
+        
+        let distanceKm = 0;
+        let durationSeconds = 0;
+        if (response?.routes?.[0]?.legs) {
+          const legs = response.routes[0].legs;
+          const distanceMeters = legs.reduce((sum: number, leg: any) => sum + Number(leg.distance || 0), 0);
+          durationSeconds = legs.reduce((sum: number, leg: any) => sum + Number(leg.duration || 0), 0);
+          distanceKm = Math.round((distanceMeters / 1000) * 100) / 100;
+          
+          this.displayRouteSegments = this.displayRouteSegments.map((segment, index) => {
+            if (index < this.displayRouteSegments.length - 1) {
+              const leg = legs[index];
+              return {
+                ...segment,
+                distance: leg ? Number(leg.distance || 0) : 0,
+                duration: leg ? Number(leg.duration || 0) : 0
+              };
+            }
+            return { ...segment, distance: 0, duration: 0 };
+          });
+          this.updateRouteMapPoints();
+        }
+        
+        if (distanceKm > 0) {
+          this.remainingDistance = distanceKm;
+          this.remainingEta = this.formatDuration(durationSeconds);
+        }
+        this.cdr.markForCheck();
+      },
+      error: (e: any) => {
+        if (requestId !== this.waypointRequestId) return;
+        this.isRouteLoading = false;
+        console.error('Failed to fetch route from Ola Maps API', e);
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  private formatDuration(seconds: number): string {
+    if (!seconds) return '0 hrs 0 mins';
+    const h = Math.floor(seconds / 3600);
+    const m = Math.floor((seconds % 3600) / 60);
+    if (h > 0) {
+      return `${h} hrs ${m} mins`;
+    }
+    return `${m} mins`;
   }
 
   async toggleScanner(): Promise<void> {
@@ -523,8 +702,8 @@ export class TripTranshipmentComponent implements OnDestroy {
     const formValue = this.form.getRawValue();
     const payload = {
       tripId: this.tripId,
-      fromCityId: formValue.fromCityId,
-      toCityId: formValue.toCityId,
+      fromCity: this.selectedFromCityName,
+      toCity: this.toLocation,
       km: formValue.km,
       vehicleId: formValue.vehicleId,
       driverId: formValue.driverId,

@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiClientService } from '@/core/api/api-client.service';
-import { ORM_FLEET_MAINTENANCE, ORM_ENDPOINTS, JOBSHEET_MECHANIC_WORK, MASTER_MECHANIC, VEHICLE_DAILY_KILOMETER_ENDPOINTS, VEHICLE_STATUS_LOG_ENDPOINTS, TYRE_MASTER_ENDPOINTS, JOB_SHEET_MANAGMENT_ENDPOINTS } from '@/apiEndPoint';
+import { ORM_FLEET_MAINTENANCE, ORM_ENDPOINTS, JOBSHEET_MECHANIC_WORK, MASTER_MECHANIC, VEHICLE_DAILY_KILOMETER_ENDPOINTS, VEHICLE_STATUS_LOG_ENDPOINTS, TYRE_MASTER_ENDPOINTS, JOB_SHEET_MANAGMENT_ENDPOINTS, ON_HAND_INVENTORY_ENDPOINTS } from '@/apiEndPoint';
 
 @Injectable({
   providedIn: 'root'
@@ -86,5 +86,9 @@ export class FleetMaintenanceService {
 
   detailTyre(id: string, payload?: any): Observable<any> {
     return this.apiClient.post(`${TYRE_MASTER_ENDPOINTS.GET_DETAIL}/${id}`, payload);
+  }
+
+  getOnHandInventory(payload: any): Observable<any> {
+    return this.apiClient.post<any>(ON_HAND_INVENTORY_ENDPOINTS.GET_ALL, payload);
   }
 }
