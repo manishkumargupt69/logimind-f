@@ -52,8 +52,8 @@ import { TranslationService } from '@/core/i18n/translation.service';
 
         <!-- Message Bubble Body -->
         <div class="chat-message-content">
-          <!-- Sender Name (Incoming only) -->
-          <div *ngIf="!isOutgoing && showSenderName && message.senderName" class="chat-sender-name">
+          <!-- Sender Name and Role -->
+          <div *ngIf="showSenderName && message.senderName" class="chat-sender-name">
             <span>{{ message.senderName }}</span>
             <span *ngIf="message.senderRole" class="chat-sender-role">{{ message.senderRole }}</span>
           </div>
@@ -76,6 +76,14 @@ import { TranslationService } from '@/core/i18n/translation.service';
                   preload="metadata"
                   playsinline
                 ></video>
+                <button
+                  type="button"
+                  class="video-preview-btn"
+                  (click)="onPreviewMedia('video')"
+                  [pTooltip]="t('tooltips.expand', 'Fullscreen Preview')"
+                >
+                  <i class="pi pi-arrows-alt"></i>
+                </button>
               </div>
 
               <!-- 3. Voice Note / Audio Message -->
@@ -161,23 +169,14 @@ import { TranslationService } from '@/core/i18n/translation.service';
               </div>
             </div>
 
-            <!-- Hover Actions (Delete & Retry) -->
-            <div class="message-hover-actions">
+            <!-- Hover Actions (Retry on Error) -->
+            <div class="message-hover-actions" *ngIf="message.status === 'error' && allowRetry">
               <button
-                *ngIf="message.status === 'error' && allowRetry"
                 type="button"
                 (click)="onRetryClick()"
                 [pTooltip]="t('tooltips.retryMessage', 'Retry')"
               >
                 <i class="pi pi-refresh"></i>
-              </button>
-              <button
-                *ngIf="allowDelete"
-                type="button"
-                (click)="onDeleteClick()"
-                [pTooltip]="t('tooltips.deleteMessage', 'Delete message')"
-              >
-                <i class="pi pi-trash"></i>
               </button>
             </div>
           </div>
