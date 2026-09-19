@@ -1982,6 +1982,16 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
       const alreadySaved = !!existingEvent;
       if (existingEvent?.remarks) this.tripExecutionActionForm.controls.remarks.setValue(existingEvent.remarks);
       this.tripExecutionActionForm.controls.eventDateTime.setValidators([Validators.required]);
+      
+      if (actionType === 'DEPARTURE') {
+        const events = (routeSegment as any).operationEvents || [];
+        const hasLoadOrUnload = events.some((e: any) => e.eventType === 'LOAD' || e.eventType === 'UNLOAD');
+        if (!hasLoadOrUnload) {
+          this.tripExecutionActionForm.controls.remarks.setValidators([Validators.required]);
+        }
+      }
+      this.tripExecutionActionForm.controls.remarks.updateValueAndValidity();
+
       this.tripExecutionActionForm.controls.eventDateTime.setValue(
         this.getSegmentActionDate(routeSegment, actionType) || this.maxDate
       );
@@ -2073,6 +2083,10 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     }
 
     return itemForm;
+  }
+
+  isRemarksRequired(): boolean {
+    return this.tripExecutionActionForm.controls.remarks.hasValidator(Validators.required);
   }
 
   submitTripExecutionAction(): void {
@@ -3100,6 +3114,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     this.tripExecutionActionForm.controls.eventDateTime.clearValidators();
     this.tripExecutionActionForm.controls.eventDateTime.reset(null);
     this.tripExecutionActionForm.controls.eventDateTime.updateValueAndValidity();
+    this.tripExecutionActionForm.controls.remarks.clearValidators();
     this.tripExecutionActionForm.controls.remarks.reset('');
     this.tripExecutionActionForm.controls.bulkQty.reset(null);
     this.tripExecutionActionForm.controls.bulkPodOk?.reset(false);

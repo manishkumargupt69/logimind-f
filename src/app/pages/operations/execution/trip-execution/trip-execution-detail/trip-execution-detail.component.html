@@ -416,6 +416,7 @@
         <div class="form-field">
           <label for="executionRemarks" class="form-label font-semibold text-gray-700">
             {{ t('label.remarks', 'Remarks') }}
+            <span class="text-red-500" *ngIf="isRemarksRequired()">*</span>
           </label>
           <input id="executionRemarks" pInputText formControlName="remarks"
             [placeholder]="t('placeholder.enterRemarks', 'Enter Remarks')" class="w-full" />
@@ -567,6 +568,7 @@
             <div class="form-field">
               <label class="form-label font-semibold text-gray-700">
                 {{ t('label.remarks', 'Remarks') }}
+                <span class="text-red-500" *ngIf="isRemarksRequired()">*</span>
               </label>
               <input pInputText formControlName="remarks" [placeholder]="t('placeholder.enterRemarks', 'Enter Remarks')" class="w-full" />
             </div>

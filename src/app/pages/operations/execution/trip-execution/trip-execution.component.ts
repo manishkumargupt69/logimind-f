@@ -789,6 +789,10 @@ export class TripExecutionComponent implements OnInit {
     return consignments.map((consignment) => this.getConsignmentNumber(consignment)).join(', ');
   }
 
+  isRemarksRequired(): boolean {
+    return this.tripExecutionActionForm.controls.remarks.hasValidator(Validators.required);
+  }
+
   submitTripExecutionAction(): void {
     const actionInput = this.getTripExecutionActionDialogInput();
 
@@ -870,6 +874,16 @@ export class TripExecutionComponent implements OnInit {
       const alreadySaved = !!existingEvent;
       if (existingEvent?.remarks) this.tripExecutionActionForm.controls.remarks.setValue(existingEvent.remarks);
       this.tripExecutionActionForm.controls.eventDateTime.setValidators([Validators.required]);
+      
+      if (actionType === 'DEPARTURE') {
+        const events = (routeSegment as any).operationEvents || [];
+        const hasLoadOrUnload = events.some((e: any) => e.eventType === 'LOAD' || e.eventType === 'UNLOAD');
+        if (!hasLoadOrUnload) {
+          this.tripExecutionActionForm.controls.remarks.setValidators([Validators.required]);
+        }
+      }
+      this.tripExecutionActionForm.controls.remarks.updateValueAndValidity();
+
       this.tripExecutionActionForm.controls.eventDateTime.setValue(
         this.getSegmentActionDate(routeSegment, actionType) || new Date()
       );
@@ -1530,6 +1544,7 @@ export class TripExecutionComponent implements OnInit {
     this.tripExecutionActionForm.controls.eventDateTime.clearValidators();
     this.tripExecutionActionForm.controls.eventDateTime.reset(null);
     this.tripExecutionActionForm.controls.eventDateTime.updateValueAndValidity();
+    this.tripExecutionActionForm.controls.remarks.clearValidators();
     this.tripExecutionActionForm.controls.remarks.reset('');
     this.executionItems.clear();
     this.podFilesByCn.clear();
