@@ -3,6 +3,29 @@ import { Observable } from 'rxjs';
 import { ApiClientService } from '@/core/api/api-client.service';
 import { MATERIAL_REQUEST_ENDPOINTS, ON_HAND_INVENTORY_ENDPOINTS } from '@/apiEndPoint';
 
+export interface MaterialIssueItemPayload {
+  mrDetailId: string;
+  mrIssueId?: string;
+  issueQty: number;
+  remarks?: string;
+  serialNos?: string[];
+  stockStatusId?: string | null;
+  inventoryStatusId?: string | null;
+}
+
+export interface MaterialConsumeItemPayload {
+  mrDetailId: string;
+  consumeQty: number;
+  remarks?: string;
+}
+
+export interface MaterialReturnItemPayload {
+  mrDetailId: string;
+  returnQty: number;
+  remarks?: string;
+  serialNos?: string[];
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -17,34 +40,19 @@ export class MaterialAgainstJobsheetService {
     return this.apiClient.post<any>(`${MATERIAL_REQUEST_ENDPOINTS.GET_DETAIL}/${id}`, payload);
   }
 
-  issueMaterial(payload: {
-    mrIssueId: string;
-    issueQty?: number;
-    consumeQty?: number;
-    returnQty?: number;
-    remarks?: string;
-    serialNos?: string[];
-    stockStatusId?: string | null;
-    inventoryStatusId?: string | null;
-  }): Observable<any> {
-    return this.apiClient.post<any>(MATERIAL_REQUEST_ENDPOINTS.ISSUE_MATERIAL, payload);
+  issueMaterial(payload: { materials: MaterialIssueItemPayload[] } | any): Observable<any> {
+    const finalPayload = Array.isArray(payload?.materials) ? payload : { materials: [payload] };
+    return this.apiClient.post<any>(MATERIAL_REQUEST_ENDPOINTS.ISSUE_MATERIAL, finalPayload);
   }
 
-  consumeMaterial(payload: {
-    mrDetailId: string;
-    consumeQty: number;
-    remarks?: string;
-  }): Observable<any> {
-    return this.apiClient.post<any>(MATERIAL_REQUEST_ENDPOINTS.CONSUME_MATERIAL, payload);
+  consumeMaterial(payload: { materials: MaterialConsumeItemPayload[] } | any): Observable<any> {
+    const finalPayload = Array.isArray(payload?.materials) ? payload : { materials: [payload] };
+    return this.apiClient.post<any>(MATERIAL_REQUEST_ENDPOINTS.CONSUME_MATERIAL, finalPayload);
   }
 
-  returnMaterial(payload: {
-    mrDetailId: string;
-    returnQty: number;
-    remarks?: string;
-    serialNos?: string[];
-  }): Observable<any> {
-    return this.apiClient.post<any>(MATERIAL_REQUEST_ENDPOINTS.RETURN_MATERIAL, payload);
+  returnMaterial(payload: { materials: MaterialReturnItemPayload[] } | any): Observable<any> {
+    const finalPayload = Array.isArray(payload?.materials) ? payload : { materials: [payload] };
+    return this.apiClient.post<any>(MATERIAL_REQUEST_ENDPOINTS.RETURN_MATERIAL, finalPayload);
   }
 
   getOnHandQty(

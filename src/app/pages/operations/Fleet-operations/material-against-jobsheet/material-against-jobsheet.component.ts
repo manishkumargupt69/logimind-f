@@ -11,14 +11,57 @@ import { TooltipModule } from 'primeng/tooltip';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { TextareaModule } from 'primeng/textarea';
 import { TabsModule } from 'primeng/tabs';
+import { CheckboxModule } from 'primeng/checkbox';
+import { InputTextModule } from 'primeng/inputtext';
 
 import { MasterListComponent } from '@/shared/master-list.component';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { UtilityService } from '@/layout/service/utility.service';
 import { TranslationService } from '@/core/i18n/translation.service';
-import { MaterialAgainstJobsheetService } from './material-against-jobsheet.service';
+import {
+  MaterialAgainstJobsheetService,
+  MaterialIssueItemPayload,
+  MaterialConsumeItemPayload,
+  MaterialReturnItemPayload
+} from './material-against-jobsheet.service';
 import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
 import { SerialNoDialogComponent } from '@/shared/components/serial-no-dialog/serialNo-dialog.component';
+
+export interface BatchIssueItem {
+  id: string;
+  rawItem: any;
+  itemCode: string;
+  itemName: string;
+  uom: string;
+  stockQty: number;
+  approvedQty: number;
+  issuedQty: number;
+  pendingQty: number;
+  issueQty: number | null;
+  remarks: string;
+  serialNos: string[];
+  requiresSerial: boolean;
+  stockStatusId?: string | null;
+  inventoryStatusId?: string | null;
+}
+
+export interface BatchConsumeReturnItem {
+  id: string;
+  rawItem: any;
+  itemCode: string;
+  itemName: string;
+  uom: string;
+  issuedQty: number;
+  currentConsumedQty: number;
+  currentReturnedQty: number;
+  availableQty: number;
+  currentQty: number;
+  maxAllowedQty: number;
+  targetQty: number | null;
+  remarks: string;
+  serialNos: string[];
+  requiresSerial: boolean;
+}
 
 @Component({
   selector: 'app-material-against-jobsheet',
@@ -35,6 +78,8 @@ import { SerialNoDialogComponent } from '@/shared/components/serial-no-dialog/se
     InputNumberModule,
     TextareaModule,
     TabsModule,
+    CheckboxModule,
+    InputTextModule,
     SortableFilterTableComponent,
     SerialNoDialogComponent
   ],
@@ -151,10 +196,35 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
   // Serial Number Dialog State
   serialDialogVisible = false;
   serialQty = 0;
-  currentSerialTarget: 'issue' | 'consume-return' = 'issue';
+  currentSerialTarget: 'issue' | 'consume-return' | 'batch-issue' | 'batch-consume-return' = 'issue';
+  activeBatchSerialItem: BatchIssueItem | BatchConsumeReturnItem | null = null;
+
+  // Multi-Selection State for Materials in MR Details
+  selectedMaterialIds = new Set<string>();
+
+  // Batch Issue State
+  showBatchIssueModal = false;
+  isSubmittingBatchIssue = false;
+  batchIssueItems: BatchIssueItem[] = [];
+
+  // Batch Consume / Return State
+  showBatchConsumeReturnModal = false;
+  batchConsumeReturnAction: 'consume' | 'return' = 'consume';
+  isSubmittingBatchConsumeReturn = false;
+  batchConsumeReturnItems: BatchConsumeReturnItem[] = [];
 
   // SortableFilterTable Columns for Material Request Details
   materialColumns: SortableFilterColumn[] = [
+    {
+      key: 'select',
+      header: '',
+      type: 'checkbox',
+      showHeaderCheckbox: true,
+      minWidth: '50px',
+      align: 'center',
+      sortable: false,
+      filterable: false
+    },
     {
       key: 'itemCode',
       header: this.t('label.itemCode', 'Item Code'),
@@ -301,6 +371,60 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
       minWidth: '160px'
     }
   ];
+
+  get activeMaterialColumns(): SortableFilterColumn[] {
+    if (this.activeTab === 'completed') {
+      return this.materialColumns.filter(c => c.key !== 'select');
+    }
+    return this.materialColumns;
+  }
+
+  isMaterialSelectDisabled(row: any): boolean {
+    if (!row) return true;
+    if (this.activeTab === 'issue') {
+      const pending = Math.max(0, (row.approvedQty ?? 0) - (row.issuedQty ?? 0));
+      return pending <= 0;
+    } else if (this.activeTab === 'consume-return') {
+      return this.getAvailableToConsumeOrReturn(row) <= 0;
+    }
+    return true;
+  }
+
+  isMaterialSelected(row: any): boolean {
+    return Boolean(row?.id && this.selectedMaterialIds.has(row.id));
+  }
+
+  onMaterialCheckboxChange(row: any, checked: boolean): void {
+    if (!row?.id || this.isMaterialSelectDisabled(row)) return;
+    if (checked) {
+      this.selectedMaterialIds.add(row.id);
+    } else {
+      this.selectedMaterialIds.delete(row.id);
+    }
+  }
+
+  getSelectableMaterials(): any[] {
+    if (this.activeTab === 'completed') return [];
+    return (this.materialItems || []).filter(item => !this.isMaterialSelectDisabled(item));
+  }
+
+  isAllMaterialsSelected(): boolean {
+    const selectable = this.getSelectableMaterials();
+    return selectable.length > 0 && selectable.every(item => this.selectedMaterialIds.has(item.id));
+  }
+
+  isHeaderCheckboxDisabled(): boolean {
+    return this.getSelectableMaterials().length === 0;
+  }
+
+  onToggleAllMaterials(checked: boolean): void {
+    const selectable = this.getSelectableMaterials();
+    if (checked) {
+      selectable.forEach(item => this.selectedMaterialIds.add(item.id));
+    } else {
+      this.selectedMaterialIds.clear();
+    }
+  }
 
   ngOnInit(): void {
     this.route.queryParams.subscribe((params: any) => {
@@ -490,6 +614,7 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
     if (this.activeTab === tabStr) return;
     this.activeTab = tabStr;
     this.selectedRows = [];
+    this.selectedMaterialIds.clear();
     this.lastPayload = {
       ...this.lastPayload,
       page: 1,
@@ -904,15 +1029,29 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
     this.serialDialogVisible = true;
   }
 
+  get activeInitialSerials(): string[] {
+    if (this.currentSerialTarget === 'issue') return this.issueSerialNos;
+    if (this.currentSerialTarget === 'consume-return') return this.consumeReturnSerialNos;
+    if (this.activeBatchSerialItem) return this.activeBatchSerialItem.serialNos || [];
+    return [];
+  }
+
   closeSerialDialog(): void {
     this.serialDialogVisible = false;
+    this.activeBatchSerialItem = null;
   }
 
   saveSerials(serials: string[]): void {
     if (this.currentSerialTarget === 'issue') {
       this.issueSerialNos = serials;
-    } else {
+    } else if (this.currentSerialTarget === 'consume-return') {
       this.consumeReturnSerialNos = serials;
+    } else if (this.currentSerialTarget === 'batch-issue' && this.activeBatchSerialItem) {
+      (this.activeBatchSerialItem as BatchIssueItem).serialNos = serials;
+      this.activeBatchSerialItem = null;
+    } else if (this.currentSerialTarget === 'batch-consume-return' && this.activeBatchSerialItem) {
+      (this.activeBatchSerialItem as BatchConsumeReturnItem).serialNos = serials;
+      this.activeBatchSerialItem = null;
     }
     this.serialDialogVisible = false;
   }
@@ -1014,19 +1153,22 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
 
     if (this.consumeReturnAction === 'consume') {
       const payload: {
-        mrDetailId: string;
-        consumeQty: number;
-        remarks?: string;
+        materials: MaterialConsumeItemPayload[];
       } = {
-        mrDetailId: this.selectedConsumeReturnItem.id,
-        consumeQty: Number(this.consumeReturnQty),
-        remarks: this.consumeReturnRemarks || ''
+        materials: [
+          {
+            mrDetailId: this.selectedConsumeReturnItem.id,
+            consumeQty: Number(this.consumeReturnQty),
+            remarks: this.consumeReturnRemarks || ''
+          }
+        ]
       };
 
       this.materialAgainstJobsheetService.consumeMaterial(payload).subscribe({
         next: () => {
           this.isSubmittingConsumeReturn = false;
           this.showConsumeReturnModal = false;
+          this.selectedMaterialIds.delete(this.selectedConsumeReturnItem?.id);
           this.utilityService.showSuccess(this.t('common.materialConsumed', 'Material consumed successfully.'));
           if (this.mrDetails?.id) {
             this.fetchMrDetails(this.mrDetails.id);
@@ -1041,24 +1183,26 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
         }
       });
     } else {
-      const payload: {
-        mrDetailId: string;
-        returnQty: number;
-        remarks?: string;
-        serialNos?: string[];
-      } = {
+      const itemPayload: MaterialReturnItemPayload = {
         mrDetailId: this.selectedConsumeReturnItem.id,
         returnQty: Number(this.consumeReturnQty),
         remarks: this.consumeReturnRemarks || ''
       };
       if (this.requiresSerialNumber(this.selectedConsumeReturnItem)) {
-        payload.serialNos = this.consumeReturnSerialNos;
+        itemPayload.serialNos = this.consumeReturnSerialNos;
       }
+
+      const payload: {
+        materials: MaterialReturnItemPayload[];
+      } = {
+        materials: [itemPayload]
+      };
 
       this.materialAgainstJobsheetService.returnMaterial(payload).subscribe({
         next: () => {
           this.isSubmittingConsumeReturn = false;
           this.showConsumeReturnModal = false;
+          this.selectedMaterialIds.delete(this.selectedConsumeReturnItem?.id);
           this.utilityService.showSuccess(this.t('common.materialReturned', 'Material returned successfully.'));
           if (this.mrDetails?.id) {
             this.fetchMrDetails(this.mrDetails.id);
@@ -1091,14 +1235,8 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
     }
 
     this.isSubmittingIssue = true;
-    const payload: {
-      mrIssueId: string;
-      issueQty: number;
-      remarks?: string;
-      serialNos?: string[];
-      stockStatusId?: string | null;
-      inventoryStatusId?: string | null;
-    } = {
+    const itemPayload: MaterialIssueItemPayload = {
+      mrDetailId: this.selectedMaterialItem.id,
       mrIssueId: this.selectedMaterialItem.id,
       issueQty: Number(this.issueQty),
       remarks: this.issueRemarks || '',
@@ -1107,13 +1245,20 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
     };
 
     if (this.requiresSerialNumber(this.selectedMaterialItem)) {
-      payload.serialNos = this.issueSerialNos;
+      itemPayload.serialNos = this.issueSerialNos;
     }
+
+    const payload: {
+      materials: MaterialIssueItemPayload[];
+    } = {
+      materials: [itemPayload]
+    };
 
     this.materialAgainstJobsheetService.issueMaterial(payload).subscribe({
       next: () => {
         this.isSubmittingIssue = false;
         this.showIssueItemModal = false;
+        this.selectedMaterialIds.delete(this.selectedMaterialItem?.id);
         this.utilityService.showSuccess(this.t('common.materialIssued', 'Material issued successfully.'));
 
         if (this.mrDetails?.id) {
@@ -1130,10 +1275,323 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
     });
   }
 
+  // ── Batch Issue Methods ──────────────────────────────────────────
+  onOpenBatchIssueModal(): void {
+    const selected = this.materialItems.filter(item => this.selectedMaterialIds.has(item.id));
+    if (selected.length === 0) {
+      this.utilityService.showWarn(this.t('errorMessages.selectAtLeastOneRecord', 'Please select at least one material.'));
+      return;
+    }
+
+    this.batchIssueItems = selected.map(item => {
+      const pending = Math.max(0, (item.approvedQty ?? 0) - (item.issuedQty ?? 0));
+      return {
+        id: item.id,
+        rawItem: item,
+        itemCode: item.item?.itemCode || item.itemCode || '—',
+        itemName: item.item?.itemName || item.itemName || '—',
+        uom: item.uom || item.item?.uom || '—',
+        stockQty: Number(item.stockQty ?? 0),
+        approvedQty: Number(item.approvedQty ?? 0),
+        issuedQty: Number(item.issuedQty ?? 0),
+        pendingQty: pending,
+        issueQty: pending > 0 ? pending : null,
+        remarks: '',
+        serialNos: [],
+        requiresSerial: this.requiresSerialNumber(item),
+        stockStatusId: item.stockStatusId || item.stockStatus?.id || null,
+        inventoryStatusId: item.inventoryStatusId || item.inventoryStatus?.id || null
+      };
+    });
+
+    this.showBatchIssueModal = true;
+  }
+
+  onCloseBatchIssueModal(): void {
+    this.showBatchIssueModal = false;
+    this.batchIssueItems = [];
+  }
+
+  getBatchIssueItemError(item: BatchIssueItem): string {
+    if (item.issueQty === null || item.issueQty === undefined || item.issueQty <= 0) {
+      return this.t('errorMessages.enterValidIssueQty', 'Please enter a valid issue quantity.');
+    }
+    if (item.issueQty > item.pendingQty) {
+      return this.t('errorMessages.issueQtyExceedsPending', 'Issue quantity cannot exceed pending quantity.');
+    }
+    return '';
+  }
+
+  openBatchIssueSerialDialog(item: BatchIssueItem): void {
+    const qty = Math.floor(Number(item.issueQty || 0));
+    if (qty <= 0) {
+      this.utilityService.showWarn(this.t('errorMessages.enterValidIssueQty', 'Please enter a valid issue quantity.'));
+      return;
+    }
+    this.activeBatchSerialItem = item;
+    this.currentSerialTarget = 'batch-issue';
+    this.serialQty = qty;
+    this.serialDialogVisible = true;
+  }
+
+  hasBatchIssueErrors(): boolean {
+    return this.batchIssueItems.some(item => {
+      if (this.getBatchIssueItemError(item)) return true;
+      if (item.requiresSerial) {
+        const requiredQty = Math.floor(Number(item.issueQty || 0));
+        if (item.serialNos.length !== requiredQty) return true;
+      }
+      return false;
+    });
+  }
+
+  confirmBatchIssue(): void {
+    for (const item of this.batchIssueItems) {
+      const err = this.getBatchIssueItemError(item);
+      if (err) {
+        this.utilityService.showWarn(`${item.itemCode}: ${err}`);
+        return;
+      }
+      if (item.requiresSerial) {
+        const requiredQty = Math.floor(Number(item.issueQty || 0));
+        if (item.serialNos.length !== requiredQty) {
+          this.utilityService.showWarn(
+            this.t('errorMessages.enterAllSerialNumbers', 'Please enter serial number(s) for all issued items.') + ` (${item.itemCode})`
+          );
+          return;
+        }
+      }
+    }
+
+    this.isSubmittingBatchIssue = true;
+    const payload: { materials: MaterialIssueItemPayload[] } = {
+      materials: this.batchIssueItems.map(item => {
+        const p: MaterialIssueItemPayload = {
+          mrDetailId: item.id,
+          mrIssueId: item.id,
+          issueQty: Number(item.issueQty),
+          remarks: item.remarks || '',
+          stockStatusId: item.stockStatusId,
+          inventoryStatusId: item.inventoryStatusId
+        };
+        if (item.requiresSerial) {
+          p.serialNos = item.serialNos;
+        }
+        return p;
+      })
+    };
+
+    this.materialAgainstJobsheetService.issueMaterial(payload).subscribe({
+      next: () => {
+        this.isSubmittingBatchIssue = false;
+        this.showBatchIssueModal = false;
+        this.selectedMaterialIds.clear();
+        this.utilityService.showSuccess(this.t('common.materialsIssued', 'Materials issued successfully.'));
+        if (this.mrDetails?.id) {
+          this.fetchMrDetails(this.mrDetails.id);
+        }
+        this.getData();
+      },
+      error: (err: any) => {
+        this.isSubmittingBatchIssue = false;
+        this.utilityService.showError(
+          err?.error?.message || this.t('errorMessages.failedToIssueMaterial', 'Failed to issue material.')
+        );
+      }
+    });
+  }
+
+  // ── Batch Consume / Return Methods ───────────────────────────────
+  onOpenBatchConsumeReturnModal(action: 'consume' | 'return'): void {
+    const selected = this.materialItems.filter(item => this.selectedMaterialIds.has(item.id));
+    if (selected.length === 0) {
+      this.utilityService.showWarn(this.t('errorMessages.selectAtLeastOneRecord', 'Please select at least one material.'));
+      return;
+    }
+
+    this.batchConsumeReturnAction = action;
+    this.batchConsumeReturnItems = selected.map(item => {
+      const issued = Number(item.issuedQty ?? 0);
+      const currentConsumed = Number(item.consumedQty ?? 0);
+      const currentReturned = Number(item.returnedQty ?? 0);
+      const available = this.getAvailableToConsumeOrReturn(item);
+      const currentQty = action === 'consume' ? currentConsumed : currentReturned;
+      const maxAllowed = currentQty + available;
+      const targetQty = available > 0 ? currentQty + available : currentQty;
+
+      return {
+        id: item.id,
+        rawItem: item,
+        itemCode: item.item?.itemCode || item.itemCode || '—',
+        itemName: item.item?.itemName || item.itemName || '—',
+        uom: item.uom || item.item?.uom || '—',
+        issuedQty: issued,
+        currentConsumedQty: currentConsumed,
+        currentReturnedQty: currentReturned,
+        availableQty: available,
+        currentQty,
+        maxAllowedQty: maxAllowed,
+        targetQty,
+        remarks: '',
+        serialNos: [],
+        requiresSerial: this.requiresSerialNumber(item)
+      };
+    });
+
+    this.showBatchConsumeReturnModal = true;
+  }
+
+  onCloseBatchConsumeReturnModal(): void {
+    this.showBatchConsumeReturnModal = false;
+    this.batchConsumeReturnItems = [];
+  }
+
+  getBatchIncrementalQty(item: BatchConsumeReturnItem): number {
+    if (item.targetQty === null || item.targetQty === undefined) return 0;
+    return Math.max(0, Math.floor(Number(item.targetQty) - item.currentQty));
+  }
+
+  getBatchConsumeReturnItemError(item: BatchConsumeReturnItem): string {
+    if (item.targetQty === null || item.targetQty === undefined || (item.targetQty as any) === '') {
+      return this.batchConsumeReturnAction === 'consume'
+        ? this.t('errorMessages.enterValidConsumeQty', 'Please enter a valid consume quantity.')
+        : this.t('errorMessages.enterValidReturnQty', 'Please enter a valid return quantity.');
+    }
+    const entered = Number(item.targetQty);
+    if (isNaN(entered) || entered < 0) {
+      return this.batchConsumeReturnAction === 'consume'
+        ? this.t('errorMessages.enterValidConsumeQty', 'Please enter a valid consume quantity.')
+        : this.t('errorMessages.enterValidReturnQty', 'Please enter a valid return quantity.');
+    }
+    if (entered < item.currentQty) {
+      return this.batchConsumeReturnAction === 'consume'
+        ? this.t('errorMessages.consumeQtyLessThanCurrent', 'Consume quantity cannot be less than current consumed quantity ({qty}).', { qty: item.currentQty })
+        : this.t('errorMessages.returnQtyLessThanCurrent', 'Return quantity cannot be less than current returned quantity ({qty}).', { qty: item.currentQty });
+    }
+    if (entered === item.currentQty) {
+      return this.batchConsumeReturnAction === 'consume'
+        ? this.t('errorMessages.consumeQtyMustBeGreaterThanCurrent', 'Consume quantity must be greater than current consumed quantity ({qty}).', { qty: item.currentQty })
+        : this.t('errorMessages.returnQtyMustBeGreaterThanCurrent', 'Return quantity must be greater than current returned quantity ({qty}).', { qty: item.currentQty });
+    }
+    if (entered > item.maxAllowedQty) {
+      return this.batchConsumeReturnAction === 'consume'
+        ? this.t('errorMessages.consumeQtyExceedsMax', 'Consume quantity cannot exceed maximum allowed quantity ({max}).', { max: item.maxAllowedQty })
+        : this.t('errorMessages.returnQtyExceedsMax', 'Return quantity cannot exceed maximum allowed quantity ({max}).', { max: item.maxAllowedQty });
+    }
+    return '';
+  }
+
+  openBatchConsumeReturnSerialDialog(item: BatchConsumeReturnItem): void {
+    const qty = this.getBatchIncrementalQty(item);
+    if (qty <= 0) {
+      this.utilityService.showWarn(this.t('errorMessages.enterValidReturnQty', 'Please enter a valid return quantity.'));
+      return;
+    }
+    this.activeBatchSerialItem = item;
+    this.currentSerialTarget = 'batch-consume-return';
+    this.serialQty = qty;
+    this.serialDialogVisible = true;
+  }
+
+  hasBatchConsumeReturnErrors(): boolean {
+    return this.batchConsumeReturnItems.some(item => {
+      if (this.getBatchConsumeReturnItemError(item)) return true;
+      if (this.batchConsumeReturnAction === 'return' && item.requiresSerial) {
+        const requiredQty = this.getBatchIncrementalQty(item);
+        if (item.serialNos.length !== requiredQty) return true;
+      }
+      return false;
+    });
+  }
+
+  confirmBatchConsumeReturn(): void {
+    for (const item of this.batchConsumeReturnItems) {
+      const err = this.getBatchConsumeReturnItemError(item);
+      if (err) {
+        this.utilityService.showWarn(`${item.itemCode}: ${err}`);
+        return;
+      }
+      if (this.batchConsumeReturnAction === 'return' && item.requiresSerial) {
+        const requiredQty = this.getBatchIncrementalQty(item);
+        if (requiredQty > 0 && item.serialNos.length !== requiredQty) {
+          this.utilityService.showWarn(
+            this.t('errorMessages.enterAllSerialNumbers', 'Please enter serial number(s) for all items.') + ` (${item.itemCode})`
+          );
+          return;
+        }
+      }
+    }
+
+    this.isSubmittingBatchConsumeReturn = true;
+
+    if (this.batchConsumeReturnAction === 'consume') {
+      const payload: { materials: MaterialConsumeItemPayload[] } = {
+        materials: this.batchConsumeReturnItems.map(item => ({
+          mrDetailId: item.id,
+          consumeQty: Number(item.targetQty),
+          remarks: item.remarks || ''
+        }))
+      };
+
+      this.materialAgainstJobsheetService.consumeMaterial(payload).subscribe({
+        next: () => {
+          this.isSubmittingBatchConsumeReturn = false;
+          this.showBatchConsumeReturnModal = false;
+          this.selectedMaterialIds.clear();
+          this.utilityService.showSuccess(this.t('common.materialsConsumed', 'Materials consumed successfully.'));
+          if (this.mrDetails?.id) {
+            this.fetchMrDetails(this.mrDetails.id);
+          }
+          this.getData();
+        },
+        error: (err: any) => {
+          this.isSubmittingBatchConsumeReturn = false;
+          this.utilityService.showError(
+            err?.error?.message || this.t('errorMessages.failedToConsumeMaterial', 'Failed to consume material.')
+          );
+        }
+      });
+    } else {
+      const payload: { materials: MaterialReturnItemPayload[] } = {
+        materials: this.batchConsumeReturnItems.map(item => {
+          const p: MaterialReturnItemPayload = {
+            mrDetailId: item.id,
+            returnQty: Number(item.targetQty),
+            remarks: item.remarks || ''
+          };
+          if (item.requiresSerial) {
+            p.serialNos = item.serialNos;
+          }
+          return p;
+        })
+      };
+
+      this.materialAgainstJobsheetService.returnMaterial(payload).subscribe({
+        next: () => {
+          this.isSubmittingBatchConsumeReturn = false;
+          this.showBatchConsumeReturnModal = false;
+          this.selectedMaterialIds.clear();
+          this.utilityService.showSuccess(this.t('common.materialsReturned', 'Materials returned successfully.'));
+          if (this.mrDetails?.id) {
+            this.fetchMrDetails(this.mrDetails.id);
+          }
+          this.getData();
+        },
+        error: (err: any) => {
+          this.isSubmittingBatchConsumeReturn = false;
+          this.utilityService.showError(
+            err?.error?.message || this.t('errorMessages.failedToReturnMaterial', 'Failed to return material.')
+          );
+        }
+      });
+    }
+  }
+
   onCloseDetailsModal(): void {
     this.showMrDetailsModal = false;
     this.mrDetails = null;
     this.materialItems = [];
+    this.selectedMaterialIds.clear();
   }
 
   ngOnDestroy(): void {
