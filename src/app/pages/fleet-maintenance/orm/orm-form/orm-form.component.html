@@ -1227,6 +1227,7 @@
        FLOATING ACTION CHAT WIDGET
   ══════════════════════════════════════════════════════════════════ -->
   <app-chat
+    *ngIf="isDetailLoaded && (recordId || ormId)"
     [floating]="true"
     position="bottom-right"
     [messages]="chatMessages"
@@ -1240,9 +1241,8 @@
     [allowVideos]="true"
     [allowVoiceNotes]="true"
     [allowFiles]="true"
-    [allowDelete]="true"
+    [allowDelete]="false"
     (sendMessage)="onChatSendMessage($event)"
-    (deleteMessage)="onChatDeleteMessage($event)"
     (retryMessage)="onChatRetryMessage($event)"
     (isOpenChange)="onChatOpenChange($event)"
   ></app-chat>

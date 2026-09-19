@@ -204,6 +204,7 @@ export class OrmFormComponent implements OnInit, OnChanges {
   isSubmitting = false;
 
   recordId: string | null = null;
+  isDetailLoaded = false;
   returnUrl = '/fleet-maintenance/orm';
 
   // ─── Form ─────────────────────────────────────────────────────────────────
@@ -516,6 +517,7 @@ export class OrmFormComponent implements OnInit, OnChanges {
         this.hasLoadedChatHistory = false;
         this.loadDetail(newId);
       } else {
+        this.isDetailLoaded = false;
         this.form.reset();
         this.partsArray.clear();
         this.resetPartForm();
@@ -652,6 +654,7 @@ export class OrmFormComponent implements OnInit, OnChanges {
     if (this.recordId) {
       this.loadDetail(this.recordId);
     } else {
+      this.isDetailLoaded = false;
       this.applyModeRestrictions();
     }
     this.cdr.markForCheck();
@@ -878,6 +881,7 @@ export class OrmFormComponent implements OnInit, OnChanges {
   // ─── Load detail for edit/view ────────────────────────────────────────────
   private loadDetail(id: string): void {
     this.isLoading = true;
+    this.isDetailLoaded = false;
     this.cdr.markForCheck();
 
     this.fleetService.getOrmDetail(id, DETAIL_PAYLOAD).subscribe({
@@ -886,6 +890,7 @@ export class OrmFormComponent implements OnInit, OnChanges {
         this.patchFormFromDetail(raw);
         this.loadChatHistory(id);
         this.isLoading = false;
+        this.isDetailLoaded = !!(id || raw?.id);
 
         // If the backend returns submit: true, or status is Submitted / Approved, lock the form to view mode
         const statusCode = (
@@ -908,6 +913,7 @@ export class OrmFormComponent implements OnInit, OnChanges {
       },
       error: () => {
         this.isLoading = false;
+        this.isDetailLoaded = false;
         this.utilityService.showError(
           this.t('errorMessages.invalidForm', 'Failed to load ORM details.')
         );
@@ -2378,35 +2384,34 @@ export class OrmFormComponent implements OnInit, OnChanges {
 
     if (isPaidByDriver) {
       payload.registeredVendor = false;
-      payload.isVendorRegister = false;
       payload.paidToVendorId = null;
       payload.vendorName = null;
       payload.vendorAddress = null;
       payload.vendorContactNo = null;
-      payload.vendorPhone = null;
       payload.vendorEmail = null;
       payload.paidAmount = null;
     } else {
       const isRegistered = !!restPayload.registeredVendor;
       payload.registeredVendor = isRegistered;
-      payload.isVendorRegister = isRegistered;
       payload.paidAmount = restPayload.paidAmount != null ? Number(restPayload.paidAmount) : null;
       if (isRegistered) {
         payload.paidToVendorId = restPayload.paidToVendorId || null;
         payload.vendorName = null;
         payload.vendorAddress = null;
         payload.vendorContactNo = null;
-        payload.vendorPhone = null;
         payload.vendorEmail = null;
       } else {
         payload.paidToVendorId = null;
         payload.vendorName = restPayload.vendorName || '';
         payload.vendorAddress = restPayload.vendorAddress || '';
         payload.vendorContactNo = restPayload.vendorContactNo || '';
-        payload.vendorPhone = restPayload.vendorContactNo || '';
         payload.vendorEmail = restPayload.vendorEmail || '';
       }
     }
+
+    // Remove redundant keys so only registeredVendor and vendorContactNo are sent
+    delete payload.vendorPhone;
+    delete payload.isVendorRegister;
 
     // Check for new files with originalFile
     const newFiles = (this.uploadedFiles || []).filter(
@@ -2419,12 +2424,16 @@ export class OrmFormComponent implements OnInit, OnChanges {
       formData.append('data', JSON.stringify(payload));
       newFiles.forEach((item: any) => {
         const uniqueId = item.id;
-        const meta = { ...item, uniqueId };
         const fileName =
           item.originalFile instanceof File
             ? item.originalFile.name
-            : 'unnamed_blob';
-        formData.append('files', item.originalFile, `${uniqueId}_${fileName}`);
+            : (item.name || 'unnamed_blob');
+        const updatedFileName = `${uniqueId}_${fileName}`;
+        const meta = {
+          ...item,
+          uniqueId
+        };
+        formData.append('files', item.originalFile, updatedFileName);
         formData.append('filesMeta', JSON.stringify(meta));
       });
       this.sendRequest(formData);
@@ -2541,9 +2550,25 @@ export class OrmFormComponent implements OnInit, OnChanges {
         const currentUserId = String(this.chatCurrentUser.id || '').trim().toLowerCase();
         const currentUserName = (this.chatCurrentUser.name || '').trim().toLowerCase();
 
-        const historyMessages: ChatMessage[] = rawList
-          .filter((item: any) => item && (item.remark || item.remarks || item.message || item.content))
-          .map((item: any, idx: number) => {
+        const historyMessages: ChatMessage[] = [];
+        rawList
+          .filter((item: any) =>
+            item && (
+              item.remark ||
+              item.remarks ||
+              item.message ||
+              item.content ||
+              (Array.isArray(item.attachments) && item.attachments.length > 0) ||
+              (Array.isArray(item.files) && item.files.length > 0) ||
+              (Array.isArray(item.documents) && item.documents.length > 0) ||
+              item.attachment ||
+              item.file ||
+              item.fileMeta ||
+              item.signedUrl ||
+              item.mediaUrl
+            )
+          )
+          .forEach((item: any, idx: number) => {
             const rawSenderId = item.createdById || item.userId || item.senderId || (typeof item.createdBy === 'object' ? item.createdBy?.id : null);
             const senderIdStr = rawSenderId != null ? String(rawSenderId).trim() : '';
 
@@ -2563,74 +2588,120 @@ export class OrmFormComponent implements OnInit, OnChanges {
             const content = item.remark || item.remarks || item.message || item.content || '';
             const timestamp = item.createdAt || item.createdDate || item.timestamp || item.date || item.updatedAt || new Date();
 
-            let mediaUrl: string | undefined = undefined;
-            let fileName: string | undefined = undefined;
-            let fileSize: number | undefined = undefined;
-            let messageType: ChatMessageType = 'text';
-
-            const rawFiles = Array.isArray(item.files)
-              ? item.files
-              : Array.isArray(item.attachments)
+            const rawFiles = Array.isArray(item.attachments)
               ? item.attachments
+              : Array.isArray(item.files)
+              ? item.files
               : Array.isArray(item.documents)
               ? item.documents
-              : (item.file || item.attachment || item.fileMeta) ? [item.file || item.attachment || item.fileMeta] : [];
+              : (item.attachment || item.file || item.fileMeta) ? [item.attachment || item.file || item.fileMeta] : [];
 
             if (rawFiles.length > 0) {
-              const f = rawFiles[0];
-              fileName = f.fileName || f.name || f.originalName || f.documentName || undefined;
-              fileSize = f.fileSize || f.size || undefined;
-              let url = f.url || f.mediaUrl || f.fileUrl || f.filePath || f.documentPath || (typeof f === 'string' ? f : undefined);
+              rawFiles.forEach((f: any, fIdx: number) => {
+                let fileName = f.fileName || f.name || f.originalName || f.documentName || undefined;
+                const fileSize = f.fileSize || f.size || undefined;
+
+                if (!fileName && f.attachmentUrl) {
+                  const parts = f.attachmentUrl.split('/');
+                  fileName = parts[parts.length - 1];
+                } else if (!fileName && f.signedUrl) {
+                  try {
+                    const urlObj = new URL(f.signedUrl);
+                    const pathParts = urlObj.pathname.split('/');
+                    fileName = pathParts[pathParts.length - 1];
+                  } catch {
+                    fileName = f.signedUrl.split('?')[0].split('/').pop();
+                  }
+                }
+
+                // Prefer signedUrl for viewing/previewing images and videos
+                let url = f.signedUrl || f.url || f.mediaUrl || f.fileUrl || f.attachmentUrl || f.filePath || f.documentPath || (typeof f === 'string' ? f : undefined);
+                if (url && !url.startsWith('http') && !url.startsWith('blob:') && !url.startsWith('data:')) {
+                  url = `${environment.baseUrls.api}${url.replace(/^\//, '')}`;
+                }
+
+                // Strip query string when determining file extension from signed URL
+                const cleanUrl = (url || f.attachmentUrl || '').split('?')[0];
+                const ext = (fileName || cleanUrl || '').split('.').pop()?.toLowerCase() || '';
+                const mime = (f.fileType || f.type || f.mimeType || '').toLowerCase();
+
+                let messageType: ChatMessageType = 'file';
+                if (mime.startsWith('image/') || ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'bmp', 'ico'].includes(ext)) {
+                  messageType = 'image';
+                } else if (mime.startsWith('video/') || ['mp4', 'webm', 'mov', 'ogg', 'm4v', 'mkv'].includes(ext)) {
+                  messageType = 'video';
+                } else if (mime.startsWith('audio/') || ['mp3', 'wav', 'ogg', 'webm', 'm4a', 'aac', 'flac'].includes(ext)) {
+                  messageType = 'audio';
+                }
+
+                historyMessages.push({
+                  id: f.id || `${item.id || 'hist_' + idx}_att_${fIdx}`,
+                  senderId: senderIdStr || (isOutgoing ? this.chatCurrentUser.id : 'support'),
+                  senderName: senderName || (isOutgoing ? this.chatCurrentUser.name : 'User'),
+                  senderRole: senderRole || (isOutgoing ? this.chatCurrentUser.role : ''),
+                  type: messageType,
+                  content: fIdx === 0 ? content : '',
+                  mediaUrl: url,
+                  fileName,
+                  fileSize,
+                  timestamp: new Date(timestamp),
+                  status: 'read' as const,
+                  isOutgoing
+                });
+              });
+            } else if (item.signedUrl || item.mediaUrl || item.fileUrl || item.attachmentUrl || item.filePath || item.url) {
+              let url = item.signedUrl || item.mediaUrl || item.fileUrl || item.attachmentUrl || item.filePath || item.url;
               if (url && !url.startsWith('http') && !url.startsWith('blob:') && !url.startsWith('data:')) {
                 url = `${environment.baseUrls.api}${url.replace(/^\//, '')}`;
               }
-              mediaUrl = url;
+              let fileName = item.fileName || item.name || undefined;
+              if (!fileName && item.attachmentUrl) {
+                fileName = item.attachmentUrl.split('/').pop();
+              } else if (!fileName && item.signedUrl) {
+                try {
+                  fileName = new URL(item.signedUrl).pathname.split('/').pop();
+                } catch {
+                  fileName = item.signedUrl.split('?')[0].split('/').pop();
+                }
+              }
 
-              const ext = (fileName || mediaUrl || '').split('.').pop()?.toLowerCase() || '';
-              const mime = (f.fileType || f.type || f.mimeType || '').toLowerCase();
+              const cleanUrl = (url || item.attachmentUrl || '').split('?')[0];
+              const ext = (fileName || cleanUrl || '').split('.').pop()?.toLowerCase() || '';
+              let messageType: ChatMessageType = 'file';
+              if (['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'bmp', 'ico'].includes(ext)) {
+                messageType = 'image';
+              } else if (['mp4', 'webm', 'mov', 'ogg', 'm4v', 'mkv'].includes(ext)) {
+                messageType = 'video';
+              } else if (['mp3', 'wav', 'ogg', 'webm', 'm4a', 'aac', 'flac'].includes(ext)) {
+                messageType = 'audio';
+              }
 
-              if (mime.startsWith('image/') || ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'].includes(ext)) {
-                messageType = 'image';
-              } else if (mime.startsWith('video/') || ['mp4', 'webm', 'mov', 'ogg'].includes(ext)) {
-                messageType = 'video';
-              } else if (mime.startsWith('audio/') || ['mp3', 'wav', 'ogg', 'webm', 'm4a'].includes(ext)) {
-                messageType = 'audio';
-              } else {
-                messageType = 'file';
-              }
-            } else if (item.mediaUrl || item.fileUrl || item.filePath || item.url) {
-              let url = item.mediaUrl || item.fileUrl || item.filePath || item.url;
-              if (url && !url.startsWith('http') && !url.startsWith('blob:') && !url.startsWith('data:')) {
-                url = `${environment.baseUrls.api}${url.replace(/^\//, '')}`;
-              }
-              mediaUrl = url;
-              fileName = item.fileName || item.name || undefined;
-              const ext = (fileName || mediaUrl || '').split('.').pop()?.toLowerCase() || '';
-              if (['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'].includes(ext)) {
-                messageType = 'image';
-              } else if (['mp4', 'webm', 'mov', 'ogg'].includes(ext)) {
-                messageType = 'video';
-              } else if (['mp3', 'wav', 'ogg', 'webm', 'm4a'].includes(ext)) {
-                messageType = 'audio';
-              } else {
-                messageType = 'file';
-              }
+              historyMessages.push({
+                id: item.id || item._id || `hist_${idx}_${new Date(timestamp).getTime()}`,
+                senderId: senderIdStr || (isOutgoing ? this.chatCurrentUser.id : 'support'),
+                senderName: senderName || (isOutgoing ? this.chatCurrentUser.name : 'User'),
+                senderRole: senderRole || (isOutgoing ? this.chatCurrentUser.role : ''),
+                type: messageType,
+                content,
+                mediaUrl: url,
+                fileName,
+                timestamp: new Date(timestamp),
+                status: 'read' as const,
+                isOutgoing
+              });
+            } else {
+              historyMessages.push({
+                id: item.id || item._id || `hist_${idx}_${new Date(timestamp).getTime()}`,
+                senderId: senderIdStr || (isOutgoing ? this.chatCurrentUser.id : 'support'),
+                senderName: senderName || (isOutgoing ? this.chatCurrentUser.name : 'User'),
+                senderRole: senderRole || (isOutgoing ? this.chatCurrentUser.role : ''),
+                type: 'text',
+                content,
+                timestamp: new Date(timestamp),
+                status: 'read' as const,
+                isOutgoing
+              });
             }
-
-            return {
-              id: item.id || item._id || `hist_${idx}_${new Date(timestamp).getTime()}`,
-              senderId: senderIdStr || (isOutgoing ? this.chatCurrentUser.id : 'support'),
-              senderName: senderName || (isOutgoing ? this.chatCurrentUser.name : 'User'),
-              senderRole: senderRole || (isOutgoing ? this.chatCurrentUser.role : ''),
-              type: messageType,
-              content,
-              mediaUrl,
-              fileName,
-              fileSize,
-              timestamp: new Date(timestamp),
-              status: 'read' as const,
-              isOutgoing
-            };
           });
 
         // Sort chronologically ascending (oldest first, newest last) so chat history flows naturally downwards
@@ -2665,25 +2736,46 @@ export class OrmFormComponent implements OnInit, OnChanges {
     const targetId = this.recordId || this.ormId;
     const msgId = 'msg_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6);
 
+    let fileToUpload: File | undefined = undefined;
+    let uniqueId = '';
+    let updatedFileName = '';
+    let rawFileName = '';
+
+    if (hasFile && fileObj) {
+      // Follow the exact file-upload common component pattern: generateId()
+      uniqueId = Date.now().toString(36) + Math.random().toString(36).substr(2);
+      rawFileName = event.fileName || (fileObj instanceof File ? fileObj.name : (event.type === 'audio' ? `voice_note_${Date.now()}.webm` : `file_${Date.now()}`));
+      updatedFileName = `${uniqueId}_${rawFileName}`;
+
+      fileToUpload = fileObj instanceof File
+        ? fileObj
+        : new File([fileObj], updatedFileName, {
+            type: fileObj.type || (event.type === 'audio' ? 'audio/webm' : 'application/octet-stream')
+          });
+    }
+
     const newMsg: ChatMessage = {
       id: msgId,
       senderId: this.chatCurrentUser.id,
       senderName: this.chatCurrentUser.name,
       senderRole: this.chatCurrentUser.role,
       type: event.type || (hasFile ? 'file' : 'text'),
-      content: remarkText || (event.fileName ? event.fileName : ''),
+      content: remarkText || rawFileName,
       mediaUrl: event.mediaUrl,
-      fileName: event.fileName || (fileObj instanceof File ? fileObj.name : undefined),
-      fileSize: event.fileSize || (fileObj ? (fileObj as any).size : undefined),
+      fileName: rawFileName || undefined,
+      fileSize: event.fileSize || (fileToUpload ? fileToUpload.size : (fileObj ? (fileObj as any).size : undefined)),
       duration: event.duration,
       timestamp: new Date(),
       status: 'sending',
       isOutgoing: true,
-      file: event.file,
+      file: fileToUpload || event.file,
       blob: event.blob,
       metadata: {
-        ['file']: event.file,
-        ['blob']: event.blob
+        ['file']: fileToUpload || event.file,
+        ['blob']: event.blob,
+        ['uniqueId']: uniqueId,
+        ['rawFileName']: rawFileName,
+        ['fileName']: updatedFileName
       }
     };
 
@@ -2701,30 +2793,29 @@ export class OrmFormComponent implements OnInit, OnChanges {
 
     let payload: any;
 
-    if (hasFile) {
+    if (hasFile && fileToUpload) {
       // Build FormData with data, files, and filesMeta matching project pattern
       const formData = new FormData();
-      const remarkContent = remarkText || event.fileName || 'Attachment';
+      const remarkContent = remarkText || rawFileName || 'Attachment';
       formData.append('data', JSON.stringify({ remark: remarkContent }));
 
-      const uniqueId = 'att_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7);
-      const fileName = event.fileName || (fileObj instanceof File ? fileObj.name : (event.type === 'audio' ? `voice_note_${Date.now()}.webm` : `file_${Date.now()}`));
-
-      const fileToUpload: File = fileObj instanceof File
-        ? fileObj
-        : new File([fileObj], fileName, { type: fileObj.type || (event.type === 'audio' ? 'audio/webm' : 'application/octet-stream') });
+      const objectUrl = event.mediaUrl || (typeof URL !== 'undefined' && fileObj ? URL.createObjectURL(fileObj) : '');
 
       const meta = {
         id: uniqueId,
-        uniqueId: uniqueId,
-        fileName: fileName,
-        fileSize: fileToUpload.size,
-        fileType: fileToUpload.type,
-        type: event.type || 'file',
-        documentType: 'OrmRemarkAttachment'
+        name: rawFileName,
+        size: fileObj.size,
+        type: fileObj.type || (event.type === 'audio' ? 'audio/webm' : 'application/octet-stream'),
+        lastModified: (fileObj as any)?.lastModified || Date.now(),
+        objectURL: objectUrl,
+        originalFile: {},
+        documentType: 'ORM',
+        documentNumber: '',
+        description: remarkText || '',
+        uniqueId: uniqueId
       };
 
-      formData.append('files', fileToUpload, `${uniqueId}_${fileName}`);
+      formData.append('files', fileToUpload, updatedFileName);
       formData.append('filesMeta', JSON.stringify(meta));
       payload = formData;
     } else {
@@ -2778,26 +2869,39 @@ export class OrmFormComponent implements OnInit, OnChanges {
 
     if (fileObj) {
       const formData = new FormData();
-      const remarkContent = (msg.content || '').trim() || msg.fileName || 'Attachment';
-      formData.append('data', JSON.stringify({ remark: remarkContent }));
+      const uniqueId = msg.metadata?.['uniqueId'] || (Date.now().toString(36) + Math.random().toString(36).substr(2));
+      const rawFileName = msg.metadata?.['rawFileName'] || msg.fileName || (fileObj instanceof File ? fileObj.name : (msg.type === 'audio' ? `voice_note_${Date.now()}.webm` : `file_${Date.now()}`));
+      const cleanRawName = rawFileName.includes('_') && rawFileName.startsWith(uniqueId)
+        ? rawFileName.substring(uniqueId.length + 1)
+        : rawFileName;
+      const updatedFileName = `${uniqueId}_${cleanRawName}`;
 
-      const uniqueId = 'att_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7);
-      const fileName = msg.fileName || (fileObj instanceof File ? fileObj.name : (msg.type === 'audio' ? `voice_note_${Date.now()}.webm` : `file_${Date.now()}`));
-      const fileToUpload: File = fileObj instanceof File
+      const remarkContent = (msg.content || '').trim();
+      formData.append('data', JSON.stringify({ remark: remarkContent || cleanRawName || 'Attachment' }));
+
+      const fileToUpload = fileObj instanceof File
         ? fileObj
-        : new File([fileObj], fileName, { type: fileObj.type || (msg.type === 'audio' ? 'audio/webm' : 'application/octet-stream') });
+        : new File([fileObj], updatedFileName, {
+            type: fileObj.type || (msg.type === 'audio' ? 'audio/webm' : 'application/octet-stream')
+          });
+
+      const objectUrl = msg.mediaUrl || (typeof URL !== 'undefined' && fileObj ? URL.createObjectURL(fileObj) : '');
 
       const meta = {
         id: uniqueId,
-        uniqueId: uniqueId,
-        fileName: fileName,
-        fileSize: fileToUpload.size,
-        fileType: fileToUpload.type,
-        type: msg.type || 'file',
-        documentType: 'OrmRemarkAttachment'
+        name: cleanRawName,
+        size: fileObj.size,
+        type: fileObj.type || (msg.type === 'audio' ? 'audio/webm' : 'application/octet-stream'),
+        lastModified: (fileObj as any)?.lastModified || Date.now(),
+        objectURL: objectUrl,
+        originalFile: {},
+        documentType: 'ORM',
+        documentNumber: '',
+        description: remarkContent || '',
+        uniqueId: uniqueId
       };
 
-      formData.append('files', fileToUpload, `${uniqueId}_${fileName}`);
+      formData.append('files', fileToUpload, updatedFileName);
       formData.append('filesMeta', JSON.stringify(meta));
       payload = formData;
     } else {
