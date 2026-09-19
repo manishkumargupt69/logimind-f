@@ -37,6 +37,7 @@ import { SelectModule } from 'primeng/select';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { FileUploadComponent } from '@/shared/components/file-upload/file-upload.component';
 import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
+import { ChatComponent, ChatMessage, ChatSendEvent, ChatUser } from '@/shared/components/chat';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { FleetMaintenanceService } from '../../fleet-maintenance.service';
 import { UtilityService } from '@/layout/service/utility.service';
@@ -79,6 +80,12 @@ const DETAIL_PAYLOAD = {
     },
     parts: {
       select: {
+        sourceType: true,
+        unitRate: true,
+        taxableAmount: true,
+        gstPercentage: true,
+        gstAmount: true,
+        totalAmount: true,
         qty: true,
         lineNo: true,
         oldPartsReturnRequired: true,
@@ -170,6 +177,7 @@ const DETAIL_PAYLOAD = {
     LazyDropdownComponent,
     FileUploadComponent,
     SortableFilterTableComponent,
+    ChatComponent,
   ],
   templateUrl: './orm-form.component.html',
   styleUrl: './orm-form.component.scss',
@@ -241,6 +249,23 @@ export class OrmFormComponent implements OnInit, OnChanges {
   };
 
   paidToVendorSelectedData: any = null;
+
+  // ─── Chat Subsystem ───────────────────────────────────────────────────────
+  chatMessages: ChatMessage[] = [];
+  isChatOpen = false;
+  chatUnreadCount = 0;
+  isChatTyping = false;
+  chatCurrentUser: ChatUser = {
+    id: 'current_user',
+    name: 'You',
+    role: 'Operator'
+  };
+  chatRecipient: ChatUser = {
+    id: 'fleet_support',
+    name: 'ORM Fleet Support',
+    role: 'Fleet Operations',
+    status: 'online'
+  };
 
   readonly yesNoOptions = [
     { label: this.t('common.yes', 'Yes'), value: true },
@@ -373,12 +398,24 @@ export class OrmFormComponent implements OnInit, OnChanges {
     select: { id: true, nameCode: true, usable: true },
   };
 
+  get sourceTypeOptions(): Array<{ label: string; value: 'STORE' | 'MARKET' }> {
+    return [
+      { label: this.t('label.store', 'Store'), value: 'STORE' },
+      { label: this.t('label.market', 'Market'), value: 'MARKET' },
+    ];
+  }
+
+  isNonStoreType(type: string | null | undefined): boolean {
+    return type === 'MARKET';
+  }
+
   partItemSubGroupPayload: any = { sortBy: 'nameCode', sortOrder: 'asc' };
   partItemPayload: any = { sortBy: 'nameCode', sortOrder: 'asc', select: { id: true, nameCode: true } };
 
   partsTableData: any[] = [];
   partsTableColumns: SortableFilterColumn[] = [];
   editingPartIndex: number | null = null;
+  isPartFormCollapsed: boolean = true; // collapsed by default; expands when user clicks header or edits a row
   partForm!: FormGroup;
 
   // ─── Dynamic payloads (rebuilt when parent changes) ───────────────────────
@@ -458,6 +495,7 @@ export class OrmFormComponent implements OnInit, OnChanges {
     this.rebuildWorkGroupPayload();
     this.loadSupervisorRole();
     this.loadItemGroupParam();
+    this.initChatSession();
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -1071,8 +1109,28 @@ export class OrmFormComponent implements OnInit, OnChanges {
         const stockStatusNameCode = p.stockStatus?.nameCode || p.stockStatusName || '';
         const inventoryStatusNameCode = p.inventoryStatus?.nameCode || p.inventoryStatusName || '';
 
+        const sourceType = p.sourceType || 'STORE';
+        const qtyNum = p.qty != null ? Number(p.qty) : null;
+        const unitRate = p.unitRate != null ? Number(p.unitRate) : 0;
+        const gstPercentage = p.gstPercentage != null ? Number(p.gstPercentage) : 0;
+        const taxableAmount = p.taxableAmount != null
+          ? Number(p.taxableAmount)
+          : Math.round(((qtyNum || 0) * unitRate) * 100) / 100;
+        const gstAmount = p.gstAmount != null
+          ? Number(p.gstAmount)
+          : Math.round((taxableAmount * (gstPercentage / 100)) * 100) / 100;
+        const totalAmount = p.totalAmount != null
+          ? Number(p.totalAmount)
+          : Math.round((taxableAmount + gstAmount) * 100) / 100;
+
         partsArray.push(
           this.buildPartRow({
+            sourceType,
+            unitRate,
+            taxableAmount,
+            gstPercentage,
+            gstAmount,
+            totalAmount,
             itemGroupId,
             itemSubGroupId,
             itemId,
@@ -1274,18 +1332,38 @@ export class OrmFormComponent implements OnInit, OnChanges {
   private buildPartRow(data: any = {}): FormGroup {
     const stockStatusObj = data.stockStatus ?? (data.stockStatusOption ? { nameCode: data.stockStatusOption.nameCode } : null);
     const inventoryStatusObj = data.inventoryStatus ?? (data.inventoryStatusOption ? { nameCode: data.inventoryStatusOption.nameCode } : null);
+    const qtyNum = data.qty != null ? Number(data.qty) : null;
+    const unitRateNum = data.unitRate != null ? Number(data.unitRate) : 0;
+    const gstPercentageNum = data.gstPercentage != null ? Number(data.gstPercentage) : 0;
+    const taxableAmountNum = data.taxableAmount != null
+      ? Number(data.taxableAmount)
+      : Math.round(((qtyNum || 0) * unitRateNum) * 100) / 100;
+    const gstAmountNum = data.gstAmount != null
+      ? Number(data.gstAmount)
+      : Math.round((taxableAmountNum * (gstPercentageNum / 100)) * 100) / 100;
+    const totalAmountNum = data.totalAmount != null
+      ? Number(data.totalAmount)
+      : Math.round((taxableAmountNum + gstAmountNum) * 100) / 100;
+
+    const isStore = (data.sourceType || 'STORE') === 'STORE';
 
     return this.fb.group({
+      sourceType: [data.sourceType || 'STORE', Validators.required],
+      unitRate: [unitRateNum],
+      taxableAmount: [taxableAmountNum],
+      gstPercentage: [gstPercentageNum],
+      gstAmount: [gstAmountNum],
+      totalAmount: [totalAmountNum],
       itemGroupId: [data.itemGroupId ?? this.defaultItemGroupId],
       itemSubGroupId: [data.itemSubGroupId ?? null],
       itemId: [data.itemId ?? null, Validators.required],
-      locationId: [data.locationId ?? null],
-      storeId: [data.storeId ?? null],
-      stockStatusId: [data.stockStatusId ?? null],
-      inventoryStatusId: [data.inventoryStatusId ?? null],
+      locationId: [data.locationId ?? null, isStore ? [Validators.required] : []],
+      storeId: [data.storeId ?? null, isStore ? [Validators.required] : []],
+      stockStatusId: [data.stockStatusId ?? null, isStore ? [Validators.required] : []],
+      inventoryStatusId: [data.inventoryStatusId ?? null, isStore ? [Validators.required] : []],
       availableQty: [data.availableQty != null ? Number(data.availableQty) : 0],
       issueQty: [data.issueQty != null ? Number(data.issueQty) : 0],
-      qty: [data.qty ?? null, [Validators.required, Validators.min(1)]],
+      qty: [qtyNum, [Validators.required, Validators.min(1)]],
       oldPartsReturnRequired: [data.oldPartsReturnRequired !== undefined ? data.oldPartsReturnRequired : true],
       itemGroupOption: [data.itemGroupOption ?? null],
       itemSubGroupOption: [data.itemSubGroupOption ?? null],
@@ -1301,14 +1379,20 @@ export class OrmFormComponent implements OnInit, OnChanges {
 
   initPartForm(): void {
     this.partForm = this.fb.group({
+      sourceType: ['STORE', Validators.required],
+      unitRate: [0],
+      taxableAmount: [{ value: 0, disabled: true }],
+      gstPercentage: [0],
+      gstAmount: [{ value: 0, disabled: true }],
+      totalAmount: [{ value: 0, disabled: true }],
       itemGroupId: [this.defaultItemGroupId],
       itemSubGroupId: [null],
       itemId: [null, Validators.required],
-      locationId: [null],
-      storeId: [{ value: null, disabled: true }],
-      stockStatusId: [{ value: null, disabled: true }],
-      inventoryStatusId: [{ value: null, disabled: true }],
-      availableQty: [0],
+      locationId: [null, Validators.required],
+      storeId: [{ value: null, disabled: true }, Validators.required],
+      stockStatusId: [{ value: null, disabled: true }, Validators.required],
+      inventoryStatusId: [{ value: null, disabled: true }, Validators.required],
+      availableQty: [{ value: 0, disabled: true }],
       issueQty: [0],
       qty: [null, [Validators.required, Validators.min(1)]],
       oldPartsReturnRequired: [true],
@@ -1322,10 +1406,153 @@ export class OrmFormComponent implements OnInit, OnChanges {
       stockStatus: [null],
       inventoryStatus: [null],
     });
+
+    this.partForm.get('qty')?.valueChanges.subscribe(() => this.updatePartTotalAmount());
+    this.partForm.get('unitRate')?.valueChanges.subscribe(() => this.updatePartTotalAmount());
+    this.partForm.get('gstPercentage')?.valueChanges.subscribe(() => this.updatePartTotalAmount());
+  }
+
+  updatePartTotalAmount(): void {
+    const qtyRaw = this.partForm?.get('qty')?.value;
+    const unitRateRaw = this.partForm?.get('unitRate')?.value;
+    const gstPercentageRaw = this.partForm?.get('gstPercentage')?.value;
+
+    const qty = (qtyRaw != null && !isNaN(Number(qtyRaw))) ? Math.max(0, Number(qtyRaw)) : 0;
+    const unitRate = (unitRateRaw != null && !isNaN(Number(unitRateRaw))) ? Math.max(0, Number(unitRateRaw)) : 0;
+    const gstPercentage = (gstPercentageRaw != null && !isNaN(Number(gstPercentageRaw))) ? Math.max(0, Number(gstPercentageRaw)) : 0;
+
+    // 1. Taxable Amount = qty * unitRate
+    const taxableAmount = Math.round(qty * unitRate * 100) / 100;
+
+    // 2. GST Amount = taxableAmount * (gstPercentage / 100)
+    const gstAmount = Math.round(taxableAmount * (gstPercentage / 100) * 100) / 100;
+
+    // 3. Total Amount = taxableAmount + gstAmount
+    const totalAmount = Math.round((taxableAmount + gstAmount) * 100) / 100;
+
+    this.partForm?.patchValue(
+      {
+        taxableAmount: isNaN(taxableAmount) ? 0 : taxableAmount,
+        gstAmount: isNaN(gstAmount) ? 0 : gstAmount,
+        totalAmount: isNaN(totalAmount) ? 0 : totalAmount,
+      },
+      { emitEvent: false }
+    );
+    this.cdr.markForCheck();
+  }
+
+  onSourceTypeChange(type: 'MARKET' | 'STORE'): void {
+    if (this.isNonStoreType(type)) {
+      this.partForm.get('locationId')?.clearValidators();
+      this.partForm.get('storeId')?.clearValidators();
+      this.partForm.get('stockStatusId')?.clearValidators();
+      this.partForm.get('inventoryStatusId')?.clearValidators();
+      this.partForm.get('locationId')?.updateValueAndValidity();
+      this.partForm.get('storeId')?.updateValueAndValidity();
+      this.partForm.get('stockStatusId')?.updateValueAndValidity();
+      this.partForm.get('inventoryStatusId')?.updateValueAndValidity();
+
+      this.partForm.patchValue({
+        locationId: null,
+        locationOption: null,
+        storeId: null,
+        storeOption: null,
+        stockStatusId: null,
+        stockStatusOption: null,
+        stockStatus: null,
+        inventoryStatusId: null,
+        inventoryStatusOption: null,
+        inventoryStatus: null,
+        availableQty: 0,
+        oldPartsReturnRequired: true,
+      });
+      this.partForm.get('storeId')?.disable();
+      this.partForm.get('stockStatusId')?.disable();
+      this.partForm.get('inventoryStatusId')?.disable();
+      this.updatePartTotalAmount();
+    } else {
+      this.partForm.get('locationId')?.setValidators(Validators.required);
+      this.partForm.get('storeId')?.setValidators(Validators.required);
+      this.partForm.get('stockStatusId')?.setValidators(Validators.required);
+      this.partForm.get('inventoryStatusId')?.setValidators(Validators.required);
+      this.partForm.get('locationId')?.updateValueAndValidity();
+      this.partForm.get('storeId')?.updateValueAndValidity();
+      this.partForm.get('stockStatusId')?.updateValueAndValidity();
+      this.partForm.get('inventoryStatusId')?.updateValueAndValidity();
+
+      this.partForm.patchValue({
+        unitRate: 0,
+        taxableAmount: 0,
+        gstPercentage: 0,
+        gstAmount: 0,
+        totalAmount: 0,
+        oldPartsReturnRequired: true,
+      });
+      this.fetchOnHandAvailableQty();
+    }
+    this.cdr.markForCheck();
+  }
+
+  fetchOnHandAvailableQty(): void {
+    if (this.partForm?.get('sourceType')?.value !== 'STORE') {
+      return;
+    }
+    const itemId = this.partForm?.get('itemId')?.value;
+    const storeId = this.partForm?.get('storeId')?.value;
+    const stockStatusId = this.partForm?.get('stockStatusId')?.value;
+    const inventoryStatusId = this.partForm?.get('inventoryStatusId')?.value;
+    const locationId = this.partForm?.get('locationId')?.value;
+
+    // Do not call onHandInventory API until all dependent filter fields (item, store, stock status, inventory status) are selected
+    if (!itemId || !storeId || !stockStatusId || !inventoryStatusId) {
+      this.partForm?.patchValue({ availableQty: 0 });
+      this.cdr.markForCheck();
+      return;
+    }
+
+    const payload: any = {
+      filters: {
+        itemId,
+        storeId,
+        stockStatusId,
+        inventoryStatusId,
+        ...(locationId ? { locationId } : {}),
+      }
+    };
+
+    this.fleetService.getOnHandInventory(payload).subscribe({
+      next: (res: any) => {
+        const records = res?.data?.data;
+        let qty = 0;
+        if (Array.isArray(records) && records.length > 0) {
+          qty = records.reduce((sum: number, r: any) => sum + (r.stockQty ?? r.availableQty ?? 0), 0);
+        } else if (res?.data && typeof res.data.stockQty === 'number') {
+          qty = res.data.stockQty;
+        }
+        this.partForm?.patchValue({ availableQty: qty });
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.partForm?.patchValue({ availableQty: 0 });
+        this.cdr.markForCheck();
+      }
+    });
   }
 
   initPartsTableColumns(): void {
     this.partsTableColumns = [
+      {
+        key: 'sourceType',
+        header: this.t('label.sourceType', 'Source Type'),
+        minWidth: '120px',
+        align: 'center',
+        getValue: (row: any) => {
+          const val = row?.get ? row.get('sourceType')?.value : row?.sourceType;
+          return val === 'MARKET'
+            ? this.t('label.market', 'Market')
+            : this.t('label.store', 'Store');
+        },
+      },
       {
         key: 'itemSubGroup',
         header: this.t('label.itemSubGroup', 'Item Sub Group'),
@@ -1349,8 +1576,10 @@ export class OrmFormComponent implements OnInit, OnChanges {
         header: this.t('label.location', 'Location'),
         minWidth: '150px',
         getValue: (row: any) => {
+          const isMarket = (row?.get ? row.get('sourceType')?.value : row?.sourceType) === 'MARKET';
+          if (isMarket) return '-';
           const opt = row?.get ? row.get('locationOption')?.value : row?.locationOption;
-          return opt?.nameCode || opt?.locationName || opt?.name || '';
+          return opt?.nameCode || opt?.locationName || opt?.name || '-';
         },
       },
       {
@@ -1358,8 +1587,10 @@ export class OrmFormComponent implements OnInit, OnChanges {
         header: this.t('label.store', 'Store'),
         minWidth: '150px',
         getValue: (row: any) => {
+          const isMarket = (row?.get ? row.get('sourceType')?.value : row?.sourceType) === 'MARKET';
+          if (isMarket) return '-';
           const opt = row?.get ? row.get('storeOption')?.value : row?.storeOption;
-          return opt?.storeName || opt?.nameCode || opt?.name || '';
+          return opt?.storeName || opt?.nameCode || opt?.name || '-';
         },
       },
       {
@@ -1367,9 +1598,11 @@ export class OrmFormComponent implements OnInit, OnChanges {
         header: this.t('label.stockStatus', 'Stock Status'),
         minWidth: '140px',
         getValue: (row: any) => {
+          const isMarket = (row?.get ? row.get('sourceType')?.value : row?.sourceType) === 'MARKET';
+          if (isMarket) return '-';
           const direct = row?.get ? row.get('stockStatus')?.value : row?.stockStatus;
           const opt = row?.get ? row.get('stockStatusOption')?.value : row?.stockStatusOption;
-          return direct?.nameCode || direct?.name || opt?.nameCode || opt?.name || '';
+          return direct?.nameCode || direct?.name || opt?.nameCode || opt?.name || '-';
         },
       },
       {
@@ -1377,21 +1610,25 @@ export class OrmFormComponent implements OnInit, OnChanges {
         header: this.t('label.inventoryStatus', 'Inventory Status'),
         minWidth: '150px',
         getValue: (row: any) => {
+          const isMarket = (row?.get ? row.get('sourceType')?.value : row?.sourceType) === 'MARKET';
+          if (isMarket) return '-';
           const direct = row?.get ? row.get('inventoryStatus')?.value : row?.inventoryStatus;
           const opt = row?.get ? row.get('inventoryStatusOption')?.value : row?.inventoryStatusOption;
-          return direct?.nameCode || direct?.name || opt?.nameCode || opt?.name || '';
+          return direct?.nameCode || direct?.name || opt?.nameCode || opt?.name || '-';
         },
       },
-      // {
-      //   key: 'availableQty',
-      //   header: this.t('label.availableQty', 'Available Qty'),
-      //   minWidth: '110px',
-      //   align: 'center',
-      //   getValue: (row: any) => {
-      //     const val = row?.get ? row.get('availableQty')?.value : row?.availableQty;
-      //     return val != null ? String(val) : '0';
-      //   },
-      // },
+      {
+        key: 'availableQty',
+        header: this.t('label.availableQty', 'Available Qty'),
+        minWidth: '110px',
+        align: 'center',
+        getValue: (row: any) => {
+          const isMarket = (row?.get ? row.get('sourceType')?.value : row?.sourceType) === 'MARKET';
+          if (isMarket) return '-';
+          const val = row?.get ? row.get('availableQty')?.value : row?.availableQty;
+          return val != null ? String(val) : '0';
+        },
+      },
       {
         key: 'qty',
         header: this.t('label.quantity', 'Qty'),
@@ -1400,6 +1637,66 @@ export class OrmFormComponent implements OnInit, OnChanges {
         getValue: (row: any) => {
           const val = row?.get ? row.get('qty')?.value : row?.qty;
           return val != null ? String(val) : '';
+        },
+      },
+      {
+        key: 'unitRate',
+        header: this.t('label.unitRate', 'Unit Rate'),
+        minWidth: '100px',
+        align: 'right',
+        getValue: (row: any) => {
+          const type = row?.get ? row.get('sourceType')?.value : row?.sourceType;
+          if (!this.isNonStoreType(type)) return '-';
+          const val = row?.get ? row.get('unitRate')?.value : row?.unitRate;
+          return val != null ? Number(val).toFixed(2) : '0.00';
+        },
+      },
+      {
+        key: 'taxableAmount',
+        header: this.t('label.taxableAmount', 'Taxable Amount'),
+        minWidth: '110px',
+        align: 'right',
+        getValue: (row: any) => {
+          const type = row?.get ? row.get('sourceType')?.value : row?.sourceType;
+          if (!this.isNonStoreType(type)) return '-';
+          const val = row?.get ? row.get('taxableAmount')?.value : row?.taxableAmount;
+          return val != null ? Number(val).toFixed(2) : '0.00';
+        },
+      },
+      {
+        key: 'gstPercentage',
+        header: this.t('label.gstPercentage', 'GST (%)'),
+        minWidth: '90px',
+        align: 'center',
+        getValue: (row: any) => {
+          const type = row?.get ? row.get('sourceType')?.value : row?.sourceType;
+          if (!this.isNonStoreType(type)) return '-';
+          const val = row?.get ? row.get('gstPercentage')?.value : row?.gstPercentage;
+          return val != null ? `${val}%` : '0%';
+        },
+      },
+      {
+        key: 'gstAmount',
+        header: this.t('label.gstAmount', 'GST Amount'),
+        minWidth: '100px',
+        align: 'right',
+        getValue: (row: any) => {
+          const type = row?.get ? row.get('sourceType')?.value : row?.sourceType;
+          if (!this.isNonStoreType(type)) return '-';
+          const val = row?.get ? row.get('gstAmount')?.value : row?.gstAmount;
+          return val != null ? Number(val).toFixed(2) : '0.00';
+        },
+      },
+      {
+        key: 'totalAmount',
+        header: this.t('label.totalAmount', 'Total Amount'),
+        minWidth: '110px',
+        align: 'right',
+        getValue: (row: any) => {
+          const type = row?.get ? row.get('sourceType')?.value : row?.sourceType;
+          if (!this.isNonStoreType(type)) return '-';
+          const val = row?.get ? row.get('totalAmount')?.value : row?.totalAmount;
+          return val != null ? Number(val).toFixed(2) : '0.00';
         },
       },
       {
@@ -1412,7 +1709,6 @@ export class OrmFormComponent implements OnInit, OnChanges {
           return val != null ? String(val) : '0';
         },
       },
-
       {
         key: 'oldPartsReturnRequired',
         header: this.t('label.oldPartsRequired', 'Old Parts Required'),
@@ -1460,6 +1756,21 @@ export class OrmFormComponent implements OnInit, OnChanges {
     this.cdr.markForCheck();
   }
 
+  onPartItemGroupSelect(option: any): void {
+    const groupId = option?.id ?? null;
+    this.partForm.patchValue({
+      itemGroupId: groupId,
+      itemGroupOption: option ? { id: option.id, nameCode: option.nameCode || option.name || '' } : null,
+      itemSubGroupId: null,
+      itemSubGroupOption: null,
+      itemId: null,
+      itemOption: null,
+    });
+    this.rebuildPartItemSubGroupPayload(groupId);
+    this.rebuildPartItemPayload(null);
+    this.cdr.markForCheck();
+  }
+
   onPartItemSubGroupSelect(option: any): void {
     const subGroupId = option?.id ?? null;
     this.partForm.patchValue({
@@ -1480,11 +1791,9 @@ export class OrmFormComponent implements OnInit, OnChanges {
     }
     const selectedId = option.id;
     const selectedName = option.nameCode || option.itemName || option.name || 'Item';
-    const availQty = option.availableQty ?? option.stockQty ?? 0;
     this.partForm.patchValue({
       itemId: selectedId,
       itemOption: { id: selectedId, nameCode: selectedName },
-      availableQty: availQty,
     });
 
     const isDuplicate = this.partsArray.controls.some((ctrl, idx) => {
@@ -1499,6 +1808,7 @@ export class OrmFormComponent implements OnInit, OnChanges {
         )
       );
     }
+    this.fetchOnHandAvailableQty();
     this.cdr.markForCheck();
   }
 
@@ -1526,6 +1836,7 @@ export class OrmFormComponent implements OnInit, OnChanges {
       this.partForm.get('inventoryStatusId')?.disable();
       this.rebuildPartStorePayload(null);
     }
+    this.fetchOnHandAvailableQty();
     this.cdr.markForCheck();
   }
 
@@ -1534,6 +1845,7 @@ export class OrmFormComponent implements OnInit, OnChanges {
       storeId: option?.id ?? null,
       storeOption: option ? { id: option.id, storeName: option.storeName || option.nameCode || '' } : null,
     });
+    this.fetchOnHandAvailableQty();
     this.cdr.markForCheck();
   }
 
@@ -1543,6 +1855,7 @@ export class OrmFormComponent implements OnInit, OnChanges {
       stockStatusOption: option ? { id: option.id, nameCode: option.nameCode || option.name || '' } : null,
       stockStatus: option ? { nameCode: option.nameCode || option.name || '' } : null,
     });
+    this.fetchOnHandAvailableQty();
     this.cdr.markForCheck();
   }
 
@@ -1552,6 +1865,7 @@ export class OrmFormComponent implements OnInit, OnChanges {
       inventoryStatusOption: option ? { id: option.id, nameCode: option.nameCode || option.name || '' } : null,
       inventoryStatus: option ? { nameCode: option.nameCode || option.name || '' } : null,
     });
+    this.fetchOnHandAvailableQty();
     this.cdr.markForCheck();
   }
 
@@ -1569,6 +1883,33 @@ export class OrmFormComponent implements OnInit, OnChanges {
         this.t('errorMessages.qtyRequired', 'Qty is required and must be at least 1.')
       );
       return;
+    }
+
+    if (this.partForm.get('sourceType')?.value === 'STORE') {
+      if (this.partForm.get('locationId')?.invalid || !this.partForm.get('locationId')?.value) {
+        this.utilityService.showWarn(
+          this.t('errorMessages.locationRequired', 'Location is required in parts.')
+        );
+        return;
+      }
+      if (this.partForm.get('storeId')?.invalid || !this.partForm.get('storeId')?.value) {
+        this.utilityService.showWarn(
+          this.t('errorMessages.storeRequired', 'Store is required in parts.')
+        );
+        return;
+      }
+      if (this.partForm.get('stockStatusId')?.invalid || !this.partForm.get('stockStatusId')?.value) {
+        this.utilityService.showWarn(
+          this.t('errorMessages.stockStatusRequired', 'Stock Status is required in parts.')
+        );
+        return;
+      }
+      if (this.partForm.get('inventoryStatusId')?.invalid || !this.partForm.get('inventoryStatusId')?.value) {
+        this.utilityService.showWarn(
+          this.t('errorMessages.inventoryStatusRequired', 'Inventory Status is required in parts.')
+        );
+        return;
+      }
     }
 
     const raw = this.partForm.getRawValue();
@@ -1607,6 +1948,7 @@ export class OrmFormComponent implements OnInit, OnChanges {
     const row = this.partsArray.at(index) as FormGroup;
     if (!row) return;
     this.editingPartIndex = index;
+    this.isPartFormCollapsed = false;
     const raw = row.getRawValue();
 
     const locId = raw.locationId || null;
@@ -1626,6 +1968,12 @@ export class OrmFormComponent implements OnInit, OnChanges {
     this.rebuildPartItemPayload(raw.itemSubGroupId);
 
     this.partForm.patchValue({
+      sourceType: raw.sourceType || 'STORE',
+      unitRate: raw.unitRate ?? 0,
+      taxableAmount: raw.taxableAmount ?? 0,
+      gstPercentage: raw.gstPercentage ?? 0,
+      gstAmount: raw.gstAmount ?? 0,
+      totalAmount: raw.totalAmount ?? 0,
       itemGroupId: raw.itemGroupId || this.defaultItemGroupId,
       itemSubGroupId: raw.itemSubGroupId,
       itemId: raw.itemId,
@@ -1647,10 +1995,32 @@ export class OrmFormComponent implements OnInit, OnChanges {
       stockStatus: raw.stockStatus || (raw.stockStatusOption ? { nameCode: raw.stockStatusOption.nameCode } : null),
       inventoryStatus: raw.inventoryStatus || (raw.inventoryStatusOption ? { nameCode: raw.inventoryStatusOption.nameCode } : null),
     });
+    if (raw.sourceType === 'STORE') {
+      this.partForm.get('locationId')?.setValidators(Validators.required);
+      this.partForm.get('storeId')?.setValidators(Validators.required);
+      this.partForm.get('stockStatusId')?.setValidators(Validators.required);
+      this.partForm.get('inventoryStatusId')?.setValidators(Validators.required);
+      this.fetchOnHandAvailableQty();
+    } else {
+      this.partForm.get('locationId')?.clearValidators();
+      this.partForm.get('storeId')?.clearValidators();
+      this.partForm.get('stockStatusId')?.clearValidators();
+      this.partForm.get('inventoryStatusId')?.clearValidators();
+      this.updatePartTotalAmount();
+    }
+    this.partForm.get('locationId')?.updateValueAndValidity();
+    this.partForm.get('storeId')?.updateValueAndValidity();
+    this.partForm.get('stockStatusId')?.updateValueAndValidity();
+    this.partForm.get('inventoryStatusId')?.updateValueAndValidity();
     this.cdr.markForCheck();
   }
 
   cancelPartEdit(): void {
+    this.editingPartIndex = null;
+    this.resetPartForm();
+  }
+
+  clearPartForm(): void {
     this.editingPartIndex = null;
     this.resetPartForm();
   }
@@ -1668,6 +2038,12 @@ export class OrmFormComponent implements OnInit, OnChanges {
 
   resetPartForm(): void {
     this.partForm?.reset({
+      sourceType: 'STORE',
+      unitRate: 0,
+      taxableAmount: 0,
+      gstPercentage: 0,
+      gstAmount: 0,
+      totalAmount: 0,
       itemGroupId: this.defaultItemGroupId,
       itemSubGroupId: null,
       itemId: null,
@@ -1692,6 +2068,14 @@ export class OrmFormComponent implements OnInit, OnChanges {
     this.partForm?.get('storeId')?.disable();
     this.partForm?.get('stockStatusId')?.disable();
     this.partForm?.get('inventoryStatusId')?.disable();
+    this.partForm?.get('locationId')?.setValidators(Validators.required);
+    this.partForm?.get('storeId')?.setValidators(Validators.required);
+    this.partForm?.get('stockStatusId')?.setValidators(Validators.required);
+    this.partForm?.get('inventoryStatusId')?.setValidators(Validators.required);
+    this.partForm?.get('locationId')?.updateValueAndValidity();
+    this.partForm?.get('storeId')?.updateValueAndValidity();
+    this.partForm?.get('stockStatusId')?.updateValueAndValidity();
+    this.partForm?.get('inventoryStatusId')?.updateValueAndValidity();
     this.rebuildPartStorePayload(null);
     this.rebuildPartItemPayload(null);
     this.cdr.markForCheck();
@@ -1918,6 +2302,20 @@ export class OrmFormComponent implements OnInit, OnChanges {
       if (partCtrl.get('qty')?.invalid) {
         return this.t('errorMessages.qtyRequired', `Qty is required in parts row #${i + 1}.`);
       }
+      if (partCtrl.get('sourceType')?.value === 'STORE') {
+        if (partCtrl.get('locationId')?.invalid) {
+          return this.t('errorMessages.locationRequired', `Location is required in parts row #${i + 1}.`);
+        }
+        if (partCtrl.get('storeId')?.invalid) {
+          return this.t('errorMessages.storeRequired', `Store is required in parts row #${i + 1}.`);
+        }
+        if (partCtrl.get('stockStatusId')?.invalid) {
+          return this.t('errorMessages.stockStatusRequired', `Stock Status is required in parts row #${i + 1}.`);
+        }
+        if (partCtrl.get('inventoryStatusId')?.invalid) {
+          return this.t('errorMessages.inventoryStatusRequired', `Inventory Status is required in parts row #${i + 1}.`);
+        }
+      }
     }
     return this.t('errorMessages.invalidForm', 'Please fix validation errors before submitting.');
   }
@@ -1986,19 +2384,41 @@ export class OrmFormComponent implements OnInit, OnChanges {
       approvedAmount: restPayload.approvedAmount != null ? Number(restPayload.approvedAmount) : 0,
       paidByDriver: isPaidByDriver,
       submit: isSubmitAction,
-      parts: (restPayload.parts || []).map((p: any) => ({
-        itemGroupId: p.itemGroupId || null,
-        itemSubGroupId: p.itemSubGroupId || null,
-        itemId: p.itemId,
-        qty: Number(p.qty),
-        availableQty: Number(p.availableQty ?? 0),
-        issueQty: Number(p.issueQty ?? 0),
-        oldPartsReturnRequired: !!p.oldPartsReturnRequired,
-        locationId: p.locationId || null,
-        storeId: p.storeId || null,
-        stockStatusId: p.stockStatusId || null,
-        inventoryStatusId: p.inventoryStatusId || null,
-      })),
+      parts: (restPayload.parts || []).map((p: any) => {
+        const isNonStore = this.isNonStoreType(p.sourceType);
+        const qty = Number(p.qty || 0);
+        const unitRate = Number(p.unitRate || 0);
+        const gstPercentage = Number(p.gstPercentage || 0);
+        const taxableAmount = p.taxableAmount != null
+          ? Number(p.taxableAmount)
+          : Math.round(qty * unitRate * 100) / 100;
+        const gstAmount = p.gstAmount != null
+          ? Number(p.gstAmount)
+          : Math.round(taxableAmount * (gstPercentage / 100) * 100) / 100;
+        const totalAmount = p.totalAmount != null
+          ? Number(p.totalAmount)
+          : Math.round((taxableAmount + gstAmount) * 100) / 100;
+
+        return {
+          sourceType: p.sourceType || 'STORE',
+          itemGroupId: p.itemGroupId || null,
+          itemSubGroupId: p.itemSubGroupId || null,
+          itemId: p.itemId,
+          qty,
+          availableQty: isNonStore ? 0 : Number(p.availableQty ?? 0),
+          issueQty: Number(p.issueQty ?? 0),
+          unitRate: isNonStore ? unitRate : 0,
+          taxableAmount: isNonStore ? taxableAmount : 0,
+          gstPercentage: isNonStore ? gstPercentage : 0,
+          gstAmount: isNonStore ? gstAmount : 0,
+          totalAmount: isNonStore ? totalAmount : 0,
+          oldPartsReturnRequired: !!p.oldPartsReturnRequired,
+          locationId: isNonStore ? null : (p.locationId || null),
+          storeId: isNonStore ? null : (p.storeId || null),
+          stockStatusId: isNonStore ? null : (p.stockStatusId || null),
+          inventoryStatusId: isNonStore ? null : (p.inventoryStatusId || null),
+        };
+      }),
     };
 
     if (isPaidByDriver) {
@@ -2093,4 +2513,98 @@ export class OrmFormComponent implements OnInit, OnChanges {
     const ctrl = this.form.get(controlName);
     return !!(ctrl && ctrl.invalid && ctrl.touched);
   }
+
+  // ─── Chat Subsystem Handlers ──────────────────────────────────────────────
+  private initChatSession(): void {
+    const userDataRaw = localStorage.getItem('userData');
+    if (userDataRaw) {
+      try {
+        const userData = JSON.parse(userDataRaw);
+        this.chatCurrentUser = {
+          id: userData.id || userData.userId || 'current_user',
+          name: userData.name || userData.username || 'You',
+          role: userData.roleName || userData.role || 'Operator'
+        };
+      } catch {}
+    }
+
+    const ormCode = this.recordId || this.ormId || 'Draft';
+    this.chatMessages = [
+      {
+        id: 'sys_1',
+        senderId: 'system',
+        type: 'system',
+        content: `Chat session initiated for ORM #${ormCode}`,
+        timestamp: new Date(Date.now() - 300000)
+      },
+      {
+        id: 'msg_welcome',
+        senderId: 'fleet_support',
+        senderName: 'ORM Fleet Support',
+        senderRole: 'Maintenance Desk',
+        type: 'text',
+        content: `Hello! Connect with the fleet supervisor or workshop mechanics here regarding this on-road breakdown. You can send text, photos, videos, or record voice notes.`,
+        timestamp: new Date(Date.now() - 60000),
+        status: 'read',
+        isOutgoing: false
+      }
+    ];
+  }
+
+  onChatSendMessage(event: ChatSendEvent): void {
+    const msgId = 'msg_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6);
+    const newMsg: ChatMessage = {
+      id: msgId,
+      senderId: this.chatCurrentUser.id,
+      senderName: this.chatCurrentUser.name,
+      senderRole: this.chatCurrentUser.role,
+      type: event.type,
+      content: event.content,
+      mediaUrl: event.mediaUrl,
+      fileName: event.fileName,
+      fileSize: event.fileSize,
+      duration: event.duration,
+      timestamp: new Date(),
+      status: 'sending',
+      isOutgoing: true
+    };
+
+    this.chatMessages = [...this.chatMessages, newMsg];
+    this.cdr.markForCheck();
+
+    // Progressive status update: sending -> sent -> delivered
+    setTimeout(() => {
+      this.updateChatMessageStatus(msgId, 'sent');
+    }, 600);
+
+    setTimeout(() => {
+      this.updateChatMessageStatus(msgId, 'delivered');
+    }, 1500);
+  }
+
+  private updateChatMessageStatus(id: string, status: 'sending' | 'sent' | 'delivered' | 'read' | 'error'): void {
+    this.chatMessages = this.chatMessages.map(m => m.id === id ? { ...m, status } : m);
+    this.cdr.markForCheck();
+  }
+
+  onChatDeleteMessage(msg: ChatMessage): void {
+    this.chatMessages = this.chatMessages.filter(m => m.id !== msg.id);
+    this.cdr.markForCheck();
+  }
+
+  onChatRetryMessage(msg: ChatMessage): void {
+    this.updateChatMessageStatus(msg.id, 'sending');
+    setTimeout(() => {
+      this.updateChatMessageStatus(msg.id, 'sent');
+    }, 600);
+  }
+
+  onChatOpenChange(isOpen: boolean): void {
+    this.isChatOpen = isOpen;
+    if (isOpen) {
+      this.chatUnreadCount = 0;
+    }
+    this.cdr.markForCheck();
+  }
 }
+
