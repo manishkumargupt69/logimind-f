@@ -1692,6 +1692,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
   }
 
   isSkipVisible(routeSegment: TripRouteSegment, rowIndex: number): boolean {
+    if (rowIndex === 0 || rowIndex === (this.routeSegments?.length || 0) - 1) return false;
     if (!this.isSegmentActionEnabled(routeSegment, 'ARRIVE', rowIndex)) return false;
     const hasArrived = !!routeSegment.vehicleArrivedAt || (routeSegment.operationEvents || []).some(e => e.eventType === 'ARRIVE');
     return !hasArrived;
